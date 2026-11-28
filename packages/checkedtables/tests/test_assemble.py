@@ -228,6 +228,19 @@ def test_an_unreadable_cell_with_no_reading_blocks_and_an_accepting_reading_clea
     assert (cell.reason, cell.accepted_by) == (UnreadableReason.NOT_A_NUMBER, "r1")
 
 
+def test_a_cell_of_two_numbers_lexes_every_word_and_blocks_as_two_tokens() -> None:
+    cut = cut_of(values("Parks", "12 3", "3", "14", "4", "2"))
+    assert [word.text for word in cut.raws[0].cells[0][1]] == ["12", "3"]
+    built = assembled(cut)
+    assert [(f.severity, f.code, f.subject) for f in built.findings] == [
+        (Severity.BLOCK, "unreadable_cell", "aaaaaaaa:staff:dept=parks")
+    ]
+    assert built.table is not None
+    assert built.table.rows[0].cells[0] == Unreadable(
+        "12 3", refs(cut, 0, 0), UnreadableReason.TWO_TOKENS
+    )
+
+
 def test_an_ocr_number_under_the_confidence_floor_is_low_confidence_until_a_reading_reads_it() -> (
     None
 ):
