@@ -397,6 +397,10 @@ What these make impossible:
 - mapping a column by its count from the right, because no type carries a right-to-left index;
 - a silent decimal repair, because no format says "insert a decimal point".
 
+A column's `caption` regex must match on the first printed line of the caption it names, because
+`Binding.captions` reads the lane's words from the first header line that the regex matches down
+to the last header line, and no lane word above that line is read for that caption.
+
 ```python
 # checkedtables/pipeline.py
 @dataclass(frozen=True, slots=True)
@@ -3552,7 +3556,8 @@ def _usd(name: str, caption: str, presence: Presence = Presence.REQUIRED) -> Col
 
 
 _OPT = Presence.OPTIONAL
-_HEAD = (_usd("prior_year_final", r"FINAL", _OPT), _usd("prior_year_budget", r"PRIOR.*BUDGET", _OPT),
+_HEAD = (_usd("prior_year_final", r"JULY.*FINAL", _OPT),
+         _usd("prior_year_budget", r"PRIOR.*BUDGET", _OPT),
          _usd("budget", r"BUDGET\s+ESTIMATE"), _usd("current_estimate", r"CURRENT\s+ESTIMATE", _OPT),
          _usd("revised_budget", r"REVISED", _OPT),
          _usd("month", r"MONTH\s+OF"), _usd("month_prior", r"MONTH\s+OF"))

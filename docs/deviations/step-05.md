@@ -228,3 +228,15 @@ to `docs/plans/step-05.md`.
   `test_two_columns_of_one_caption_regex_each_keep_the_period_printed_under_it`. The answer was
   taken on November 28, 2026 while the owner was away, under his standing permission of
   November 27, and he has not seen the question. Design sections 2.1, 3.1 and 5.1.
+- **A caption regex matches on the first line of its caption** (November 28, 2026, S5-C). Design
+  section 2.1 now says that a column's `caption` regex must match on the first printed line of
+  the caption it names, since no lane word above the first header line that it matches is read
+  for that caption. On page 1 of the May 2015 City report, bound at `15096a0`, the regex `FINAL`
+  that section 5.3 gave `prior_year_final` reads `FINAL` where the lane prints `JULY, 2013 TO
+  JUNE, 2014 FINAL`, and `JULY.*FINAL` reads the whole caption (finding 1 of Codex's read of the
+  second fix round). So section 5.3 now gives `JULY.*FINAL`, and a note in `docs/plan-notes.md`
+  has the step 9 plan write each City regex that way. On November 28, 2026 the owner chose to keep
+  the kit's rule, the first of the three choices that the pull request's text gave him.
+  `test_two_columns_of_one_caption_regex_each_keep_the_period_printed_under_it` holds the rule.
+  Its `month` lane prints `COMPARATIVE` above the line that `MONTH\s+OF` matches, and the caption
+  leaves it out. Design sections 2.1 and 5.3.
