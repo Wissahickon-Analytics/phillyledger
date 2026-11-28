@@ -270,6 +270,7 @@ def test_each_department_label_is_a_registry_label() -> None:
                     assert parent is not None and parent.entity is not None, where
                 continue
             label = printed_label(run.edition, row)
+            assert label == row.label.text, (run.edition, row.entity)
             assert entities.get(label) == row.entity, (run.edition, label)
             spellings = {
                 form.replace("{name}", name)
