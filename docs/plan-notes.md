@@ -258,9 +258,6 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
   - The record lint meets the record ids, at the step that builds the first record loader
     (`docs/plans/step-05.md`, shape 17). `Dash` accepts an empty `rule_id`, and
     `Unreadable` accepts an empty `accepted_by`.
-  - The catalog test of step 5 meets the column declarations. `NumberFormat` accepts
-    `decimals=-1`. `ColumnSpec` accepts the caption `"Adopted ("`, which `re.compile` refuses
-    with `missing ), unterminated subpattern at position 8`.
   - `parse_label` of S2-C and its tests keep the label facts. `Label` accepts a `squash` that is
     not its `norm` without spaces, a `line_no` that is not in `printed`, and a `text` that is not
     drawn from `printed`.
@@ -537,3 +534,46 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
   `JULY.*FINAL` gives `JULY, 2013 TO JUNE, 2014 FINAL`. Section 5.3 now gives `JULY.*FINAL`. The
   step 9 plan writes each City column's regex to match on the first printed line of its caption,
   and checks the captions on its word fixtures.
+- **The catalog rule on a row override's row, a note for the step 8 plan** (November 28, 2026,
+  S5-F). Design section 11.2 has the catalog test require that every `RowMeasure` names a
+  declared row and column. `catalog_problems` in `tests/test_table_catalog.py` reads the
+  `MeasureSet` alone, so it checks the column and that two overrides of one column disagree on a
+  key part, and not that a row of the table's schema or grammar carries an override's `match`.
+  P-1 has no override. The first ones are those of O-3 on `metric=positions` and of the cash
+  lifecycle rows (design section 2.2), so the step 8 plan gives the rule the row keys it reads.
+- **How the kit finds columns does not hold on City and School pages, a note for the step 9
+  plan** (November 28, 2026, from the interrogation of that day; pull request 55 holds its
+  history). `lanes_from_values` builds the lanes from the right edges of the value cells. It was
+  run over the old repo's copies of the reports, with the kit's reader and no table module, the
+  body taken from the first full row to the last. A page counts as right when it gets the printed
+  number of lanes and every full row is cut one value to a cell. That holds on 135 of 606 monthly
+  City pages and 44 of 161 monthly School pages. On the rest the lane count is another one, so
+  the cut stops. On none of the 767 pages does it give the printed lane count with a wrong cell.
+  Two causes were shown. A centered dash placeholder ends several points left of its column's
+  right edge and seeds a lane of its own (City `2014_07.pdf` page 1, School `2016_12.pdf` page
+  1). A `$` word between the amounts ends the run of value words, so only the rightmost columns
+  seed lanes (realty transfer `2013_03.pdf` page 1 and `2020_06.pdf` page 2).
+
+  Three other ways were tried on the same pages. Page-wide whitespace gaps of 8 points over the
+  amount lines, the old repo's rule (`tables/column_detection.py`), cut the 40 P-1 grids as the
+  kit does and are right on 545 of 606 City pages and 116 of 161 School pages. On 6 City pages
+  they put a dash placeholder in the neighbouring cell with no finding (`2021_08.pdf` page 3, row
+  `INTEREST INCOME`), and on School `2018_01.pdf` page 1 they merge two columns that stand 4.75
+  points apart, so the cut stops. Lanes from the captions miscut every P-1 grid in three of four
+  variants while `bind_columns` reports no finding, and 69 of 606 City pages print rows under no
+  caption. No City or School table page has a vertical rule.
+
+  Split amounts are real. School `2016_11.pdf` page 1 prints `6 4,725,923` as two words, and
+  seven School files (`2016_04`, `2016_10`, `2016_11`, `2017_02`, `2017_05`, `2018_04`,
+  `2018_05`) print 81 broken amounts such as `650,4 94,000`. None of the 143 monthly City files
+  prints one through the kit's reader. The kit stops on the split page. Rule R2, which split
+  close numbers only where other rows showed an edge, was built and taken off on the owner's
+  word. It read one built page two ways, 100 million apart, on a shift of one point, and it put
+  two printed columns of School `2015_04.pdf` page 1 in one cell. The built page of VAL row 36,
+  `1 37,332,523` with a blank Budget, which the kit cuts into Budget 1 and Actual 37,332,523 with
+  no finding, stays a follow-up of pull request 55 for this step.
+
+  The step 9 plan settles how lanes and cells are found for City and School on word fixtures of
+  real pages, before a table module is written. The files named here are the old repo's copies
+  under `../gov-budget-data/data/phila/collections/`, and some are cut from the publisher's
+  files, so the plan probes the archived bytes first.
