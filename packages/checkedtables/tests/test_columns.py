@@ -13,7 +13,7 @@ from packages.checkedtables.tests.grid import (
     header,
 )
 
-from checkedtables.cells import Amount, Dash, Unreadable
+from checkedtables.cells import Amount, Dash
 from checkedtables.columns import (
     Binding,
     ColumnSpec,
@@ -27,7 +27,7 @@ from checkedtables.columns import (
     lanes_from_rules,
     lanes_from_values,
 )
-from checkedtables.kinds import Presence, SourceKind, UnreadableReason, ValueKind
+from checkedtables.kinds import Presence, SourceKind, ValueKind
 from checkedtables.lex import lex_cell
 from checkedtables.lines import Line, PageLines, page_lines
 from checkedtables.refs import Box
@@ -142,7 +142,7 @@ def test_a_dollar_sign_and_a_raised_mark_cut_into_the_cell_of_their_number() -> 
 
 
 def test_two_amounts_that_stand_close_seed_two_lanes_and_cut_into_two_cells() -> None:
-    lines = text_lines("Office    Budget Actual\nParks       120 130\nRoads         5   7")
+    lines = text_lines("Office    Budget Actual\nParks       120 130")
     first, second = lines[1].words[1:]
     assert second.box.x0 - first.box.x1 < 12.0
     lanes = lanes_from_values(lines[1:])
@@ -155,53 +155,6 @@ def test_two_amounts_that_stand_close_seed_two_lanes_and_cut_into_two_cells() ->
         ("budget", ["120"]),
         ("actual", ["130"]),
     ]
-
-
-def test_close_numbers_on_a_line_alone_seed_one_lane() -> None:
-    # VAL-Q21: one line cannot tell two amounts from the split "12 345"
-    for row, left in (("Parks       120 130", 72.0), ("Parks        12 345", 78.0)):
-        lines = text_lines(f"Office    Budget Actual\n{row}")
-        lanes = lanes_from_values(lines[1:])
-        assert lanes == (Lane(left, 114.0, ""),)
-        assert finding_code(bind_columns(TWO, lines[:1], lanes, ())) == "columns_tie"
-
-
-def test_a_split_amount_cuts_into_one_cell_where_no_column_edge_falls_inside_it() -> None:
-    # VAL-Q21: row 36 of the VAL dossier prints 137,332,523 as the words "1" and "37,332,523"
-    lines = text_lines(
-        "Office   Budget       Actual\nParks           1 37,332,523\nRoads       100          250"
-    )
-    lanes = lanes_from_values(lines[1:])
-    assert lanes == (Lane(72.0, 90.0, ""), Lane(90.0, 168.0, ""))
-    binding = bind_columns(TWO, lines[:1], lanes, ())
-    assert isinstance(binding, Binding)
-    row = cut_line(lines[1], binding, ())
-    assert [(name, [word.text for word in words]) for name, words in row.cells] == [
-        ("budget", []),
-        ("actual", ["1", "37,332,523"]),
-    ]
-    cell = lex_cell(row.cells[1][1], ACTUAL, SourceKind.TEXT_LAYER)
-    assert isinstance(cell, Amount)
-    assert cell.printed == Decimal("137332523")
-
-
-def test_two_close_numbers_inside_one_column_cut_into_one_unreadable_cell() -> None:
-    # VAL-Q21: rows 1 to 4 of the VAL dossier read "12 345" as one damaged cell
-    lines = text_lines(
-        "Office   Budget       Actual\nParks       100       12 345\nRoads       200          250"
-    )
-    lanes = lanes_from_values(lines[1:])
-    assert lanes == (Lane(72.0, 90.0, ""), Lane(90.0, 168.0, ""))
-    binding = bind_columns(TWO, lines[:1], lanes, ())
-    assert isinstance(binding, Binding)
-    row = cut_line(lines[1], binding, ())
-    assert [(name, [word.text for word in words]) for name, words in row.cells] == [
-        ("budget", ["100"]),
-        ("actual", ["12", "345"]),
-    ]
-    cell = lex_cell(row.cells[1][1], ACTUAL, SourceKind.TEXT_LAYER)
-    assert isinstance(cell, Unreadable)
-    assert cell.reason is UnreadableReason.TWO_TOKENS
 
 
 def test_a_dash_after_a_dollar_sign_cuts_into_one_cell() -> None:

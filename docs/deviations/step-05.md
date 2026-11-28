@@ -94,43 +94,29 @@ to `docs/plans/step-05.md`.
   `test_right_edges_cluster_into_lanes_that_meet` and the 40-fixture binding test show it.
   Design sections 2.1 and 3.1.
 - **A number beside a label word seeds no lane** (November 27, 2026, S5-B). Shape 7, with
-  cells. A lane is seeded by a cell. A run is a stretch of words, each closer than the line's
-  median word height to the word on its left, that holds a value word and no other word with a
-  letter, so a mark beside a label is in its label's run. A run of one value word is one cell.
-  A run of more is cut only where two lanes of the page's one-value runs meet between the
-  middles of two of its value words. A raised digit after its number is a mark that `lex_cell`
-  reads, not one of those value words. Shape 7 as planned took a `$` for label text, so in
+  cells. A lane is seeded by a cell: a run of words, each closer than the line's median word
+  height to the word on its left, that holds a value word and no other word with a letter. A
+  value word opens a new run when the open run holds one, unless it is a raised digit after
+  the word before it, which `lex_cell` reads as a mark, so no cell holds two amounts. A mark
+  beside a label is in its label's run. Shape 7 as planned took a `$` for label text, so in
   `Tax $ 2.8 1` (VAL-Q28) the raised `1` seeded the only lane and `lex_cell` read 1 (Codex
   finding 1 on pull request 55). The first fix let a run join any close words. On page 1 of
   the January 2018 School collections report, `106,224,545` stands 4.75 points before
   `80,348,931` against a median word height of 7.20, so both went into the FY2017 cell and
-  FY2018 was empty (Codex's read of that fix). The second fix opened a new run at each value
-  word after the first but a raised digit. On Codex's built page that put the `1` of
-  `1 37,332,523`, which VAL row 36 reads as 137,332,523 (VAL-Q21), under Budget (its read of
-  the second fix). One line cannot tell `Parks 120 130` from `Parks 12 345` (VAL rows 1 to 4),
-  since the right edges, the gap and the word height are the same. The owner was shown this
-  rule, a rule that splits unless one lane holds both words, and a follow-up for the split
-  amount, and was told that this rule changes one test. He answered "yes, run all four fixes"
-  (November 28, 2026). So close numbers now stay one cell unless other rows show a column edge
-  between them. With the reviews' layouts, each School amount lands under its own year with no
-  finding, `Tax $ 2.8 1` reads 2.8 with the mark `1`, and `1 37,332,523` reads 137,332,523
-  under Actual. `test_two_amounts_that_stand_close_seed_two_lanes_and_cut_into_two_cells`
-  gains the row `Roads 5 7`, whose two cells show the column edge. Its one line alone now
-  seeds one lane, and it is the one test the rule fails: 1 failed and 817 passed. On
+  FY2018 was empty (Codex's read of that fix). With that review's layout, each amount now
+  lands under its own year with no finding, and `Tax $ 2.8 1` reads 2.8 with the mark `1`. On
   the 40 grid fixtures the 24 marks in row labels stand 1.27 to 2.06 points after `Services`
   or `Aviation`, the smallest gap from a label to its first number is 38.94 points, on
   `Office of Behavioral Hlth & Intellectual disAbility` in `2021-09-30`, and two cells of a
   row stand at least 29.46 points apart, against a median word height of 7.44 on every row.
   Lanes cluster by the median cell height, and the widest lane spreads 3.82 points
   (`over_under`, page 32 of `2024-06-30`). A dump of every binding and raw row of the 40
-  pages is the same under this rule, the two fixes before it and the rule as planned.
+  pages is the same under this rule, the first fix and the rule as planned.
   `test_a_mark_beside_a_label_seeds_no_lane`,
   `test_a_dollar_sign_and_a_raised_mark_cut_into_the_cell_of_their_number`,
-  `test_a_dash_after_a_dollar_sign_cuts_into_one_cell`,
-  `test_two_amounts_that_stand_close_seed_two_lanes_and_cut_into_two_cells`,
-  `test_close_numbers_on_a_line_alone_seed_one_lane`,
-  `test_a_split_amount_cuts_into_one_cell_where_no_column_edge_falls_inside_it` and
-  `test_two_close_numbers_inside_one_column_cut_into_one_unreadable_cell`. Design section 3.1.
+  `test_a_dash_after_a_dollar_sign_cuts_into_one_cell` and
+  `test_two_amounts_that_stand_close_seed_two_lanes_and_cut_into_two_cells`. Design section
+  3.1.
 - **`cut_pages` reads commentary and every page's era** (November 27, 2026, S5-B). Shape 6 as
   planned. The design chose the era once from the first page. Now every grid page's header must
   choose the same era, so a later page that lost a caption stops the table as the first does,

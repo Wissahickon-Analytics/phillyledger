@@ -1819,23 +1819,19 @@ def lanes_from_values(body: Sequence[Line]) -> tuple[Lane, ...]: ...
     # has_values. As built:
     # cluster right edges of the cells of value words. A value word is a numeric word with no
     # non-numeric word to its right on its line but mark words, so "Class 100 Total" never
-    # seeds a lane. A run is a stretch of words, each closer than the line's median word
-    # height to the word on its left, that holds a value word and no other word with a
-    # letter. A mark beside a label is in the label's run and seeds no lane (QPOS-Q11). The
-    # "(1)" after "Human Services" in Table P-1 stands at most 2.06 points off, and a label
-    # ends at least 38.94 points before its first number, against a median height of 7.44 on
-    # all 40 grid pages. A raised digit after the word before it is a mark that lex_cell
-    # reads, not one of the run's value words, so "$ 2.8 1" with a raised mark is one cell
-    # (VAL-Q28). A run of one value word is one cell. A run of more is cut into cells only
-    # where two lanes of the page's one-value runs meet between the middles of two of its
-    # value words. One line cannot tell two close amounts from one split amount, so close
-    # numbers stay one cell unless other rows show a column edge between them, and
-    # "1 37,332,523" or "12 345" under one column is one cell (VAL-Q21). Sorted, an edge
-    # joins the open lane when it is within the median height of the cells of the lane's
-    # first edge, so lanes never chain. A lane runs from the right edge of the lane before it
-    # to its own rightmost edge, so lanes meet and a caption over the left part of a column
-    # lands over its lane. The first lane starts at the leftmost left edge of its cells, so a
-    # "$" that opens a cell is in it.
+    # seeds a lane. A cell is a run of words, each closer than the line's median word height
+    # to the word on its left, that holds a value word and no other word with a letter. A
+    # value word opens a new run when the open run holds one, unless it is a raised digit
+    # after the word before it, which lex_cell reads as a mark. So two amounts that stand
+    # close are two cells, and "$ 2.8 1" with a raised mark is one (VAL-Q28). A mark
+    # beside a label is in the label's run and seeds no lane (QPOS-Q11). The "(1)" after
+    # "Human Services" in Table P-1 stands at most 2.06 points off, and a label ends at least
+    # 38.94 points before its first number, against a median height of 7.44 on all 40 grid
+    # pages. Sorted, an edge joins the open lane when it is within the median height of the
+    # cells of the lane's first edge, so lanes never chain. A lane runs from the right edge of
+    # the lane before it to its own rightmost edge, so lanes meet and a caption over the left
+    # part of a column lands over its lane. The first lane starts at the leftmost left edge of
+    # its cells, so a "$" that opens a cell is in it.
 def lanes_from_rules(rules: Sequence[Rule], region: Box) -> tuple[Lane, ...]: ...
     # lanes between consecutive vertical rules that run from the region's top or above to its
     # bottom or below; the region's x0 and x1 are not read. A rule is vertical when under 1 pt

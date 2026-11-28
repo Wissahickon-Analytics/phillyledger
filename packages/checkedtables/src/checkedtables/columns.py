@@ -207,18 +207,15 @@ def lanes_from_values(body: Sequence[Line]) -> tuple[Lane, ...]:
     """Return the lanes that the right edges of the cells of a page's value words make.
 
     A value word is a number, a dash placeholder or N/A with no word right of it on its line
-    but other value words and mark words, so "Class 100 Total" seeds no lane. A run is a
-    stretch of words, each closer than its line's median word height to the word on its left,
-    that holds a value word and no other word with a letter. A mark beside a label, such as the
-    "(1)" about 2 points after "Human Services", is in the label's run and seeds no lane
-    (QPOS-Q11). A raised digit after the word before it is a mark that `lex_cell` reads, not one
-    of the run's value words, so "$ 2.8 1" with a raised mark is one cell (VAL-Q28). A run of
-    one value word is one cell. A run of more is cut into cells only where two lanes of the
-    page's one-value runs meet between the middles of two of its value words. One line cannot
-    tell two close amounts from one split amount, so close numbers stay one cell unless other
-    rows show a column edge between them, and "1 37,332,523" or "12 345" under one column is one
-    cell (VAL-Q21). Sorted, a right edge joins the open lane when it is within the median height
-    of the cells of the lane's first edge, so lanes never chain.
+    but other value words and mark words, so "Class 100 Total" seeds no lane. A cell is a run
+    of words, each closer than its line's median word height to the word on its left, that
+    holds a value word and no other word with a letter. A value word opens a new run when the
+    open run holds one, unless it is a raised digit after the word before it, which `lex_cell`
+    reads as a mark. So two amounts that stand close are two cells, and "$ 2.8 1" with a raised
+    mark is one (VAL-Q28). A mark beside a label, such as the "(1)" about 2 points after "Human
+    Services", is in the label's run and seeds no lane (QPOS-Q11). Sorted, a right edge joins
+    the open lane when it is within the median height of the cells of the lane's first edge,
+    so lanes never chain.
 
     Parameters
     ----------
@@ -233,10 +230,22 @@ def lanes_from_values(body: Sequence[Line]) -> tuple[Lane, ...]:
         first lane starts at the leftmost left edge of its cells, so a "$" that opens a cell is
         in it. Empty when no cell seeds one.
     """
-    runs = [run for line in body for run in _runs(line)]
-    single = [Box.around(word.box for word in words) for words, held in runs if len(held) == 1]
-    edges = [lane.x1 for lane in _lanes(single)[:-1]]
-    return _lanes([box for words, held in runs for box in _cells(words, held, edges)])
+    seeds = [box for line in body for box in _seeds(line)]
+    if not seeds:
+        return ()
+    tolerance = median(box.bottom - box.top for box in seeds)
+    clusters: list[list[float]] = []
+    for edge in sorted(box.x1 for box in seeds):
+        if clusters and edge - clusters[-1][0] <= tolerance:
+            clusters[-1].append(edge)
+        else:
+            clusters.append([edge])
+    left = min(box.x0 for box in seeds if box.x1 <= clusters[0][-1])
+    lanes: list[Lane] = []
+    for cluster in clusters:
+        lanes.append(Lane(left, cluster[-1], ""))
+        left = cluster[-1]
+    return tuple(lanes)
 
 
 def lanes_from_rules(rules: Sequence[Rule], region: Box) -> tuple[Lane, ...]:
@@ -432,76 +441,29 @@ def _height(word: Word) -> float:
     return word.box.bottom - word.box.top
 
 
-def _middle(word: Word) -> float:
-    return (word.box.x0 + word.box.x1) / 2
-
-
-def _lanes(seeds: Sequence[Box]) -> tuple[Lane, ...]:
-    """Return the lanes that the right edges of some cells make, as `lanes_from_values` says."""
-    if not seeds:
-        return ()
-    tolerance = median(box.bottom - box.top for box in seeds)
-    clusters: list[list[float]] = []
-    for edge in sorted(box.x1 for box in seeds):
-        if clusters and edge - clusters[-1][0] <= tolerance:
-            clusters[-1].append(edge)
-        else:
-            clusters.append([edge])
-    left = min(box.x0 for box in seeds if box.x1 <= clusters[0][-1])
-    lanes: list[Lane] = []
-    for cluster in clusters:
-        lanes.append(Lane(left, cluster[-1], ""))
-        left = cluster[-1]
-    return tuple(lanes)
-
-
-def _runs(line: Line) -> list[tuple[list[Word], list[Word]]]:
-    """Return each run of a line that seeds a lane, with its value words less a raised digit.
-
-    A label's mark is in the label's run, which holds a word with a letter, so it seeds no lane.
-    """
+def _seeds(line: Line) -> list[Box]:
+    """Return the box of each cell of a line that seeds a lane, leaving out a label's mark."""
     values = _value_words(line.words)
     if not values:
         return []
     height = median(_height(word) for word in line.words)
     runs: list[list[Word]] = []
     for word in line.words:
-        if runs and word.box.x0 - runs[-1][-1].box.x1 < height:
+        joins = bool(runs) and word.box.x0 - runs[-1][-1].box.x1 < height
+        if joins and word in values and any(other in values for other in runs[-1]):
+            joins = _is_raised_digit((runs[-1][-1], word))
+        if joins:
             runs[-1].append(word)
         else:
             runs.append([word])
-    found: list[tuple[list[Word], list[Word]]] = []
-    for run in runs:
-        held = [
-            word
-            for index, word in enumerate(run)
-            if word in values and not _is_raised_digit(run[: index + 1])
-        ]
-        lettered = any(
+    return [
+        Box.around(word.box for word in run)
+        for run in runs
+        if any(word in values for word in run)
+        and not any(
             word not in values and any(glyph.isalpha() for glyph in word.text) for word in run
         )
-        if held and not lettered:
-            found.append((run, held))
-    return found
-
-
-def _cells(words: list[Word], held: list[Word], edges: Sequence[float]) -> list[Box]:
-    """Return the boxes of a run's cells, cut where a column edge falls between two value words.
-
-    The run is cut right after a value word when one of `edges` lies between its middle and the
-    middle of the run's next value word.
-    """
-    cuts = [
-        held[index]
-        for index in range(len(held) - 1)
-        if any(_middle(held[index]) < x < _middle(held[index + 1]) for x in edges)
     ]
-    cells: list[list[Word]] = [[]]
-    for word in words:
-        cells[-1].append(word)
-        if word in cuts:
-            cells.append([])
-    return [Box.around(word.box for word in cell) for cell in cells]
 
 
 def _joined(rules: Sequence[Rule]) -> list[tuple[float, float, float]]:
