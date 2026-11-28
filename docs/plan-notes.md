@@ -465,8 +465,9 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
     from 2025 (lines 4492 to 4494). Whether they are one entity is the owner's call.
   - Two rows that shrink as new rows first print, at `2025-09-30` (S5-E, from the Fable read
     of pull request 59). `Managing Director's Office` prints 634 positions as its month-end
-    actual at `2025-06-30` and 493 at `2025-09-30`, and 716 then 558 adopted, while its
-    prior-year total stays 634. In the same edition `Office of Public Safety` (108 actual, 161
+    actual at `2025-06-30` and 493 at `2025-09-30`, and 716 then 558 adopted. Its prior-year
+    total is 568 at `2025-06-30` and 634 at `2025-09-30`.
+    In the same edition `Office of Public Safety` (108 actual, 161
     adopted) and `Citizens Police Oversight Commission` (16 and 30) first print, each with a
     prior-year total of 0. `Mayor's Office-Comm. Empowerment & Opp.` goes from 86 to 61 actual
     and from 109 to 80 adopted, as `Mayor's Office-Neighborhood Comm. Act. Ctrs.` first prints
