@@ -295,3 +295,10 @@ to `docs/plans/step-05.md`.
   one-row schema that writes `label_editions = []` is refused with `rowschema_unknown_field`, as
   the `unknown_field` case of `test_load_row_schema_refuses_text_that_breaks_a_rule` refuses
   another field. Design section 6.1.
+- **An entity id has a shape of its own** (November 28, 2026, the S5-D third fix round). The
+  design gave an entity id no shape. The C3b test cuts each registry id out of a string before
+  it looks for a spelling, so an id that was itself a printed name hid that name. With
+  `phl_dept_revenue` renamed to `Revenue` in the registry and the schema, the C3b tests gave 16
+  passed. Every id now matches `phl_[a-z0-9]+(_[a-z0-9]+)*` and squashes to no printed spelling,
+  as all 61 shipped ids do, and `test_the_positions_schema_spells_no_department` fails on that
+  rename. Design section 7.2.

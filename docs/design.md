@@ -4227,6 +4227,8 @@ One home for each spelling (change 11):
 
 - A department, fund or tax spelling lives only in the registry: an official name with a year
   range, or a table-scoped alias.
+- An entity id has the shape `phl_[a-z0-9]+(_[a-z0-9]+)*`, as `phl_dept_police` does, and is
+  never a printed spelling.
 - A row definition that names an entity carries no labels. `schema_for` fills them from
   `labels_for` and the row's `forms` templates. `load_row_schema` refuses an entity row with
   labels, and the lint repeats the check in CI.

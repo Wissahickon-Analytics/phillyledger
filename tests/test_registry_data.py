@@ -32,6 +32,7 @@ SCHEMA_LABELS = {"Civilian", "Uniform", "TOTAL ALL FUNDS"}
 FORMS = {"{name}", "{name} - Total"}
 DROP = [r"^\(\d+\)\s", r"^NOTE:"]
 ESCAPE = re.compile(r"\\.")
+ID_SHAPE = re.compile(r"phl_[a-z0-9]+(_[a-z0-9]+)*")
 # Design section 5.1 gives the Streets group row its key, and shape 15 of docs/plans/step-05.md
 # the Commerce one. Each key holds the words of the departments its group joins.
 GROUP_KEYS = {
@@ -214,6 +215,11 @@ def test_the_positions_schema_spells_no_department() -> None:
     assert isinstance(
         load_row_schema(TABLE, SCHEMA_FILE.read_text(encoding="utf-8")), RowSchemaSource
     )
+    assert [
+        entity.id
+        for entity in registry().entities
+        if not ID_SHAPE.fullmatch(entity.id) or squash(normalize_label(entity.id)) in spellings()
+    ] == []
     assert schema_problems(parsed()) == []
 
 
