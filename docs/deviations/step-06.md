@@ -42,6 +42,10 @@ to `docs/plans/step-06.md`.
   left cell of a `CellsEqual` names is named as a total. The tests of
   `packages/checkedtables/tests/test_check_engine.py` and `test_check_coverage.py` hold each
   rule, and `test_each_positions_check_evaluates_in_every_edition` gives the 5,476 results of
-  fact 1. Follow-ups 4 and 7 of pull request 64 stay open. Two `CellsEqual` checks of one id
-  with one first left cell give two results of one key, and coverage counts the result of either
-  for both. Design sections 2.1, 3.1, 8.2 and 12.1.
+  fact 1. The Codex review of the pull request ran the engine at a caller's precision of 4, and
+  the June 2026 TOTAL ALL FUNDS row, where 22,712 and 6,549 make 29,261, failed. The engine now
+  computes in decimal contexts it owns, exact but for a `Ratio`'s quotient of 28 digits, and
+  `test_the_callers_decimal_context_changes_no_result_and_gains_no_flag` holds it. Follow-ups 4
+  and 7 of pull request 64 stay open. Two `CellsEqual` checks of one id with one first left cell
+  give two results of one key, and coverage counts the result of either for both. Design sections
+  2.1, 3.1, 8.2 and 12.1.

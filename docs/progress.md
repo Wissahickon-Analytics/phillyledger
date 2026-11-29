@@ -254,11 +254,12 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   estimate of 90. `checks_for` is 30 of them, where the sketch of design section 5.1 has 16,
   because ruff's formatter splits each `add` call. Its imports and the two column lists add 12.
 - **The check engine and coverage against their estimates** (November 29, 2026, S6-B).
-  Counted as design section 12 counts: `checks/engine.py` 347 lines (estimate 270) and
-  `checks/coverage.py` 86 (90). `engine.py` runs 77 lines past its estimate. Its imports take
-  40 lines, 31 of them the 29 names it takes from `checks/dsl.py`, one to a line as ruff's
-  formatter puts them. The seven types of section 2.1 take 47, its private types 18, and
-  its functions 242. The kit size report prints 2,229 lines.
+  Counted as design section 12 counts: `checks/engine.py` 373 lines (estimate 270) and
+  `checks/coverage.py` 86 (90). `engine.py` runs 103 lines past its estimate. Its imports take
+  51 lines, one name to a line as ruff's formatter puts them. The 29 names it takes from
+  `checks/dsl.py` take 31, and the 10 it takes from `decimal` take 12. The seven types of
+  section 2.1 take 47, its private types 18, its one constant 1, and its functions 256. The kit
+  size report prints 2,255 lines.
 - **Kit modules against their estimates** (November 23, 2026, step 2. Updated November 25,
   2026, standards sweep B, and November 27, 2026, S5-B and S5-C). The kit size report counts lines that
   are not blank, a comment or a docstring, as design section 12 counts. At the head of sweep B,

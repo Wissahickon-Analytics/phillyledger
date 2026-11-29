@@ -4408,8 +4408,12 @@ that passed in every edition. The owner promotes one by changing its severity in
      zero: `MISSING_OPERAND`;
    - a `Ratio` whose denominator is zero: `MISSING_OPERAND`;
    - otherwise the residual is the total minus the signed sum of parts, exact in `Decimal`, and
-     for a `Ratio` the total minus the scaled quotient. `PASS` when `|residual| < bound`
-     (strict, VAL-Q49), or `residual == 0` for `Exact`. Else `FAIL`.
+     for a `Ratio` the total minus the scaled quotient, which is rounded half even to 28
+     significant digits. `PASS` when `|residual| < bound` (strict, VAL-Q49), or `residual == 0`
+     for `Exact`. Else `FAIL`.
+
+   The engine computes in decimal contexts it owns, exact for sums, residuals and bounds, so the
+   caller's context changes no result and gains no flag.
 6. Bound. `PerOperand(i)` gives `i x (1 + n) / 2` with n parts, the old bound at
    `tables/checks.py:80-100`. `Ratio` uses half the printed increment of the result cell.
 7. Coverage (change 1). A `CellsEqual`'s scope is the tables its cells name, and every other

@@ -1,5 +1,5 @@
 from dataclasses import replace
-from decimal import Decimal
+from decimal import Context, Decimal, DecimalException, Inexact, Rounded, localcontext
 from typing import get_args
 
 import pytest
@@ -50,6 +50,7 @@ from checkedtables.checks.dsl import (
 )
 from checkedtables.checks.engine import (
     CellKind,
+    CheckReport,
     Evidence,
     FailureKey,
     Outcome,
@@ -168,6 +169,56 @@ def test_a_residual_must_stay_strictly_under_the_bound() -> None:
 def test_a_residual_is_exact_in_decimal() -> None:
     result = only(SPLIT, table(row("a", n("0.3"), n("0.1"), n("0.1"))))
     assert (result.outcome, result.residual) == (Outcome.FAIL, Decimal("0.1"))
+
+
+ARITHMETIC = table(
+    row("june", n("29261"), n("22712"), n("6549")),
+    row("wide", n("1" + "0" * 29 + "1"), n("1" + "0" * 30), n("1")),
+    row("near", n("6"), n("3"), n("2")),
+    row("share", n("33.33"), n("1"), n("3")),
+)
+ARITHMETIC_CHECKS = (
+    declare("t", EXACT)
+    .add(RowSum("sum", "total", ("general", "other"), rows=Keys((key("june"), key("wide")))))
+    .add(
+        RowSum(
+            "bound",
+            "total",
+            ("general", "other"),
+            rows=Keys((key("near"),)),
+            tolerance=PerOperand(Decimal("1.2345")),
+        )
+    )
+    .add(Ratio("share", "general", "other", "total", rows=Keys((key("share"),))))
+)
+
+
+def judged() -> tuple[CheckReport, tuple[tuple[Result, ...], ...]]:
+    each = tuple(evaluate(check, [ARITHMETIC]) for check in ARITHMETIC_CHECKS.checks)
+    return run_checks([ARITHMETIC], [ARITHMETIC_CHECKS]), each
+
+
+def enabled(signals: dict[type[DecimalException], bool]) -> set[type[DecimalException]]:
+    return {signal for signal, on in signals.items() if on}
+
+
+@pytest.mark.parametrize(
+    "caller",
+    [Context(prec=4), Context(prec=4, traps=[Inexact, Rounded])],
+    ids=("four_digits", "trapping"),
+)
+def test_the_callers_decimal_context_changes_no_result_and_gains_no_flag(caller: Context) -> None:
+    report, each = judged()
+    assert [(r.key.row, r.outcome, r.residual, r.bound) for r in report.results] == [
+        (key("near"), Outcome.PASS, 1, Decimal("1.85175")),
+        (key("share"), Outcome.PASS, Decimal("-0.00333333333333333333333333"), Decimal("0.005")),
+        (key("june"), Outcome.PASS, 0, 0),
+        (key("wide"), Outcome.PASS, 0, 0),
+    ]
+    with localcontext(caller) as inside:
+        assert judged() == (report, each)
+    assert (inside.prec, enabled(inside.flags)) == (4, set())
+    assert enabled(inside.traps) == enabled(caller.traps)
 
 
 def test_a_zero_dash_is_zero_and_a_plain_dash_has_no_value() -> None:

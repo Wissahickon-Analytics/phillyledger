@@ -8,7 +8,18 @@ engine reads `Table` values alone, never words.
 
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
-from decimal import Decimal
+from decimal import (
+    MAX_EMAX,
+    MAX_PREC,
+    MIN_EMIN,
+    ROUND_HALF_EVEN,
+    Context,
+    Decimal,
+    DivisionByZero,
+    InvalidOperation,
+    Overflow,
+    localcontext,
+)
 from enum import StrEnum
 from typing import assert_never
 
@@ -230,6 +241,7 @@ class _Quotient:
 
 
 _Part = tuple[Operand, int]
+_QUOTIENT_DIGITS = 28
 
 
 @dataclass(frozen=True, slots=True)
@@ -315,9 +327,14 @@ def evaluate(check: Check, tables: Sequence[Table]) -> tuple[Result, ...]:
     instance whose total and parts all have no value gives no result (SUPOP-Q23). A column the
     table lacks, a total row it lacks and a `FirstPresent` with no printed column give no
     instance, and `check_coverage` reports the check. A tolerance of None reads as `EXACT`.
+
+    Sums, residuals and bounds are exact, and a `Ratio`'s quotient is rounded half even to 28
+    significant digits. The engine computes in decimal contexts it owns, so the caller's context
+    changes no result and gains no flag.
     """
-    judged = (_judge(instance) for instance in _instances(check, tables))
-    return tuple(result for result in judged if result is not None)
+    with localcontext(_context(MAX_PREC)):
+        judged = (_judge(instance) for instance in _instances(check, tables))
+        return tuple(result for result in judged if result is not None)
 
 
 def _scope(check_set: CheckSet, check: Check, tables: Sequence[Table]) -> tuple[Table, ...]:
@@ -508,7 +525,9 @@ def _expected(instance: _Instance) -> Decimal | None:
             return sum((sign * value for sign, value in zip(signs, known, strict=True)), Decimal(0))
         case _Quotient(scale=scale):
             numerator, denominator = known
-            return None if denominator == 0 else scale * numerator / denominator
+            if denominator == 0:
+                return None
+            return _context(_QUOTIENT_DIGITS).divide(scale * numerator, denominator)
         case _:
             assert_never(instance.rule.combine)
 
@@ -526,6 +545,25 @@ def _holds(tolerance: Tolerance, residual: Decimal, bound: Decimal) -> bool:
 
 def _tolerance(tolerance: Tolerance | None) -> Tolerance:
     return EXACT if tolerance is None else tolerance
+
+
+def _context(digits: int) -> Context:
+    """Return a decimal context the engine owns, which rounds half even to `digits` digits.
+
+    It sets every field, so none comes from the caller's context or from `DefaultContext`. At
+    `MAX_PREC` digits, with the widest exponent range `decimal` has, a sum, a product or a
+    halving is exact.
+    """
+    return Context(
+        prec=digits,
+        rounding=ROUND_HALF_EVEN,
+        Emin=MIN_EMIN,
+        Emax=MAX_EMAX,
+        capitals=1,
+        clamp=0,
+        flags=[],
+        traps=[InvalidOperation, DivisionByZero, Overflow],
+    )
 
 
 def _half_increment(value: Decimal | None) -> Decimal:
