@@ -474,9 +474,6 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
     no grid or commentary page of the 20 editions prints a note on it, and the counts do not
     net. The owner was asked about
     `Commerce` alone (decision 21). Whether either row is an entity seam is his call.
-  - The check DSL. `checks/dsl.py`, `checks_for` and the `checks_for` field of `TableEntry` are
-    step 6's (shape 18). So is the catalog rule that compares a check's operands with the
-    operands of a derived column (shape 19).
   - A total with no parts. Design section 11.2 says that every total or subtotal row of an
     assembled table has children or holds no `Amount`, but for a row that a declared
     `ColumnSum` or `CellsEqual` names. The exception needs the check DSL, so the rule is for the

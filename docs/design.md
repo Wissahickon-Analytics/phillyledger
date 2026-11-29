@@ -1590,8 +1590,8 @@ def entry(name: str) -> TableEntry: ...       # linear search; KeyError names th
 ```
 
 `TABLES` is a tuple literal. Importing the module runs no code beyond building it. There is no
-dispatch by module-name string and no `PARSER_REVISION`. Step 5 builds `TableEntry` without
-`checks_for`, which joins with the check DSL at step 6, the first step whose check names a check.
+dispatch by module-name string and no `PARSER_REVISION`. Step 5 built `TableEntry` without
+`checks_for`, and step 6 added it with the check DSL, the first step whose check names a check.
 
 ```python
 # datadesk/core/registry/model.py
@@ -3338,8 +3338,9 @@ def checks_for(era: str, period: Period) -> CheckSet:
 
 106 lines, with no blank line, docstring or path comment counted. Step 5 built `TABLE`,
 `COLUMNS`, `ERAS`, `measures`, `_layout` and `parse` as shown and ran them on the 20 editions of
-FY2022 to FY2026. Its fund and group tables are tuples. The row schema is data. Department
-spellings are not in it (change 11):
+FY2022 to FY2026, and step 6 built `_FUND_COLUMNS`, `_ALL_COLUMNS` and `checks_for` as shown.
+Its fund and group tables are tuples. The row schema is data. Department spellings are not in it
+(change 11):
 
 ```toml
 # datadesk/data/rows/qcmr_positions.toml (an excerpt)
@@ -4673,7 +4674,7 @@ outside the list changes the list and the pin together.
     repo would have failed for O-2's three columns under `budget_estimate` (QOBL-Q34);
   - every operand in a `Derived.of` is a published column of the same table, and where a
     `RowDifference` or `Ratio` check names the column as its `result`, the check's operands are
-    the same columns;
+    the same columns in the same order (minuend then subtrahend, numerator then denominator);
   - every `Dim.FUND` value is a registry fund id or `ALL`, and other dimension values come from
     `DIM_VALUES`;
   - every list member has a line in `DEFINITIONS`, and every `Quantity` member is used by at
@@ -4684,7 +4685,9 @@ outside the list changes the list and the pin together.
   requires each caption, group, signature and excludes regex to compile, each `decimals` to be
   None or at least 0, and a percent change, ratio, share or annual growth to have the unit
   `percent`, as the prototype did. `packages/datadesk/tests/core/test_vocab.py` holds the rule on
-  `DEFINITIONS`. Three rules wait. The one on a check's operands needs the check DSL of step 6.
+  `DEFINITIONS`. Step 6 adds the rule on a check's operands. For it `catalog_problems` calls
+  `checks_for` with the era's name and each scope's period, and reads a `FirstPresent` operand
+  as the first of its columns that the scope prints, as section 8.2 resolves it. Two rules wait.
   "Every `RowMeasure` names a declared row" needs the table's row keys, and the first override
   is built at step 8. Until then the rules check that an override names a column and that two
   overrides of one column disagree on a key part. "Every `Quantity` member is used" holds only
