@@ -1913,9 +1913,8 @@ def cut_pages(layout: Layout, pages: Sequence[PageLines], on: date,
     # commentary page after a grid page stops the table with commentary_after_grid. A page
     # that `positional` names is a grid page whatever it prints.
     # The era is chosen from the first grid page that `positional` does not name, and every
-    # such page's header must choose it: a choose_era finding stops the table, so a grid page
-    # that lost one signature caption is never taken for commentary, and another era gives
-    # eras_differ_by_page. No such page at all gives no_grid_page.
+    # such page's header must choose it: a choose_era finding stops the table, and another era
+    # gives eras_differ_by_page. No such page at all gives no_grid_page.
     # For each grid page: slice_body, split_line_prefix on every body line, lanes_from_values,
     # then bind_by_position for a page that `positional` names, else bind_columns with the
     # bands of lanes_from_rules over the last header line, then cut_line. Lanes always come

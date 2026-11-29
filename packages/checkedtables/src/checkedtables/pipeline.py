@@ -134,8 +134,7 @@ def cut_pages(
         subject ``"<doc sha8>:<table>"``: ``commentary_after_grid`` for a commentary page after
         a grid page, ``no_grid_page`` when no page that the caller did not name prints an
         era's caption, a finding of `choose_era` when a page's header names no one era in
-        range, so a grid page that lost one signature caption stops the table,
-        ``eras_differ_by_page`` when a page names another era than the first, a finding of
+        range, ``eras_differ_by_page`` when a page names another era than the first, a finding of
         `bind_columns` or `bind_by_position`, and ``columns_differ_by_page`` when a page binds
         other column names than the first.
     """
