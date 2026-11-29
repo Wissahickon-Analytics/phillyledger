@@ -399,7 +399,7 @@ What these make impossible:
 
 A column's `caption` regex must match on the first printed line of the caption it names, because
 `Binding.captions` reads the lane's words from the first header line that the regex matches down
-to the last header line, and no lane word above that line is read for that caption.
+to the last header line.
 
 ```python
 # checkedtables/pipeline.py

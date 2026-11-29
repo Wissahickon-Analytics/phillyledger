@@ -525,9 +525,9 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
   that every `Quantity` member is used by at least one table. With one table it cannot hold, so
   step 5 leaves it out (`docs/plans/step-05.md`, shape 19).
 - **A City column's caption regex starts at the first line of its caption, a note for the step
-  9 plan** (November 28, 2026, S5-C, finding 1 of `.codex-review/step-05-fix-15096a0d.md`). No
-  lane word above the first header line that a column's caption regex matches is read for that
-  caption (design section 2.1). On page 1 of the May 2015 City report
+  9 plan** (November 28, 2026, S5-C, finding 1 of `.codex-review/step-05-fix-15096a0d.md`).
+  `Binding.captions` reads a column's lane words from the first header line that its caption
+  regex matches (design section 2.1). On page 1 of the May 2015 City report
   (`../gov-budget-data/data/phila/collections/monthly-city/2015_05.pdf`), the first lane prints
   `JULY, 2013`, `TO`, `JUNE, 2014` and `FINAL` on four header lines. Bound over the page's first
   eight lines at `15096a0`, the regex `FINAL` gives `prior_year_final` the caption `FINAL`, and

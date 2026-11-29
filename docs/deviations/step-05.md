@@ -230,8 +230,7 @@ to `docs/plans/step-05.md`.
   November 27, and he has not seen the question. Design sections 2.1, 3.1 and 5.1.
 - **A caption regex matches on the first line of its caption** (November 28, 2026, S5-C). Design
   section 2.1 now says that a column's `caption` regex must match on the first printed line of
-  the caption it names, since no lane word above the first header line that it matches is read
-  for that caption. On page 1 of the May 2015 City report, bound at `15096a0`, the regex `FINAL`
+  the caption it names. On page 1 of the May 2015 City report, bound at `15096a0`, the regex `FINAL`
   that section 5.3 gave `prior_year_final` reads `FINAL` where the lane prints `JULY, 2013 TO
   JUNE, 2014 FINAL`, and `JULY.*FINAL` reads the whole caption (finding 1 of Codex's read of the
   second fix round). So section 5.3 now gives `JULY.*FINAL`, and a note in `docs/plan-notes.md`
