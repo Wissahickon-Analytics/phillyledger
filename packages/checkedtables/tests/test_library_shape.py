@@ -20,6 +20,7 @@ from typing import (
 )
 
 import checkedtables
+from checkedtables.checks.dsl import Check, RowSel
 from checkedtables.kinds import UnreadableReason
 from datadesk.core.fetch import PeriodRefusal
 from datadesk.core.listings.titles import SkipReason
@@ -85,6 +86,27 @@ FIELD_SNAPSHOT: dict[str, tuple[str, ...]] = {
     "KeyedRow": ("raw", "label", "key", "kind", "parent", "entity", "unit"),
     "RowMatch": ("rows", "findings"),
     "Assembly": ("table", "findings", "used"),
+    "Exact": (),
+    "PerOperand": ("increment",),
+    "Absolute": ("bound",),
+    "AllRows": (),
+    "Keys": ("keys",),
+    "Kinds": ("kinds",),
+    "AdditiveRows": (),
+    "Has": ("column",),
+    "Except": ("base", "keys"),
+    "FirstPresent": ("columns",),
+    "CellSel": ("table", "row", "column"),
+    "Plus": ("rows",),
+    "Minus": ("rows",),
+    "PlusIfPrinted": ("rows",),
+    "RowSum": ("id", "total", "parts", "rows", "tolerance", "severity"),
+    "RowDifference": ("id", "minuend", "subtrahend", "result", "rows", "tolerance", "severity"),
+    "ColumnSum": ("id", "total", "terms", "columns", "na_excluded", "tolerance", "severity"),
+    "ChildrenSum": ("id", "parents", "columns", "na_excluded", "tolerance", "severity"),
+    "Ratio": ("id", "numerator", "denominator", "result", "scale", "rows", "severity"),
+    "CellsEqual": ("id", "left", "right", "tolerance", "severity"),
+    "CheckSet": ("table", "checks", "default_tolerance"),
 }
 
 
@@ -387,6 +409,22 @@ def test_source_lines_leaves_out_docstrings(tmp_path: Path) -> None:
 
 
 def test_closed_lists_are_pinned() -> None:
+    assert [c.__name__ for c in get_args(Check)] == [
+        "RowSum",
+        "RowDifference",
+        "ColumnSum",
+        "ChildrenSum",
+        "Ratio",
+        "CellsEqual",
+    ]
+    assert [c.__name__ for c in get_args(RowSel)] == [
+        "AllRows",
+        "Keys",
+        "Kinds",
+        "AdditiveRows",
+        "Has",
+        "Except",
+    ]
     assert [k.value for k in NoteKind] == [
         "printed_period",
         "cutoff",
