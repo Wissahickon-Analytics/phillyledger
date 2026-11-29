@@ -522,8 +522,8 @@ def _printed_caption(
 
     The band's words on the header lines that the group regex matches come first, then the
     lane's words from the first line that the caption regex matches to the last header line.
-    So a title over the lane, or a fiscal year printed across several groups, is left out, and
-    the month and year printed under "MONTH OF" stay in (MCITY-Q11, MCITY-Q12).
+    So a fiscal year printed across several groups is left out, and the month and year printed
+    under "MONTH OF" stay in (MCITY-Q11, MCITY-Q12).
     """
     first, _ = _matched_lines(column.caption, header, _over(lane))
     own = _caption(header[first:], _over(lane))

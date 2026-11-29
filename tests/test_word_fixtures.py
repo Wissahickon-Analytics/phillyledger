@@ -1,6 +1,7 @@
 import os
 import shutil
 from collections import defaultdict
+from datetime import date
 from hashlib import sha256
 from importlib import import_module
 from pathlib import Path
@@ -35,6 +36,11 @@ def stem(edition: str, page: int) -> str:
     series, end, stage = edition.split(":")
     edition_part = "_".join([series, end.replace("-", "_"), *([] if stage == "none" else [stage])])
     return f"{edition_part}_p{page}"
+
+
+def quarter_start(edition: str) -> date:
+    end = date.fromisoformat(edition.split(":")[1])
+    return date(end.year, end.month - 2, 1)
 
 
 def p1_pages() -> list[tuple[str, int, int]]:
@@ -88,7 +94,8 @@ def test_each_p1_page_has_a_fixture_of_its_indexed_sha() -> None:
         module = fixture(stem(edition, page))
         version = index.by_sha(module.SHA)
         assert version is not None, stem(edition, page)
-        assert version.edition.id() == edition, stem(edition, page)
+        filed = (version.edition.id(), version.edition.period.start)
+        assert filed == (edition, quarter_start(edition)), stem(edition, page)
         assert module.PAGE.number == page
         assert module.PAGE.rotation == rotation, stem(edition, page)
         assert [word.text for word in module.PAGE.words[:2]] == ["TABLE", "P-1"]

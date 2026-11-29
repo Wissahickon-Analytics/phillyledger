@@ -97,8 +97,8 @@ to `docs/plans/step-05.md`.
   cells. A lane is seeded by a cell: a run of words, each closer than the line's median word
   height to the word on its left, that holds a value word and no other word with a letter. A
   value word opens a new run when the open run holds one, unless it is a raised digit after
-  the word before it, which `lex_cell` reads as a mark, so no cell holds two amounts. A mark
-  beside a label is in its label's run. Shape 7 as planned took a `$` for label text, so in
+  the word before it, which `lex_cell` reads as a mark. A mark beside a label is in its
+  label's run. Shape 7 as planned took a `$` for label text, so in
   `Tax $ 2.8 1` (VAL-Q28) the raised `1` seeded the only lane and `lex_cell` read 1 (Codex
   finding 1 on pull request 55). The first fix let a run join any close words. On page 1 of
   the January 2018 School collections report, `106,224,545` stands 4.75 points before
@@ -230,13 +230,15 @@ to `docs/plans/step-05.md`.
   November 27, and he has not seen the question. Design sections 2.1, 3.1 and 5.1.
 - **A caption regex matches on the first line of its caption** (November 28, 2026, S5-C). Design
   section 2.1 now says that a column's `caption` regex must match on the first printed line of
-  the caption it names, since no lane word above the first header line that it matches is read
-  for that caption. On page 1 of the May 2015 City report, bound at `15096a0`, the regex `FINAL`
-  that section 5.3 gave `prior_year_final` reads `FINAL` where the lane prints `JULY, 2013 TO
-  JUNE, 2014 FINAL`, and `JULY.*FINAL` reads the whole caption (finding 1 of Codex's read of the
-  second fix round). So section 5.3 now gives `JULY.*FINAL`, and a note in `docs/plan-notes.md`
-  has the step 9 plan write each City regex that way. On November 28, 2026 the owner chose to keep
-  the kit's rule, the first of the three choices that the pull request's text gave him.
+  the caption it names. On page 1 of the May 2015 City report, bound at `15096a0`, the regex
+  `FINAL` that section 5.3 gave `prior_year_final` reads `FINAL` where the lane prints `JULY,
+  2013 TO JUNE, 2014 FINAL`, and `JULY.*FINAL` reads the whole caption (finding 1 of Codex's
+  read of the second fix round). So section 5.3 now gives `JULY.*FINAL`, and a note in
+  `docs/plan-notes.md` has the step 9 plan write each City regex that way. On November 28, 2026
+  the owner was shown "A caption starts at the line its pattern first matches, so words printed
+  above that line are lost. P-1 is right on all 40 pages. I recommend keeping the rule and
+  adding one design sentence that a pattern starts at the first line of its caption." and
+  answered "yes, run all four fixes".
   `test_two_columns_of_one_caption_regex_each_keep_the_period_printed_under_it` holds the rule.
   Its `month` lane prints `COMPARATIVE` above the line that `MONTH\s+OF` matches, and the caption
   leaves it out. Design sections 2.1 and 5.3.
@@ -375,7 +377,8 @@ to `docs/plans/step-05.md`.
 - **How `period_of` dates a window** (November 28, 2026, S5-F). The prototype took a quarter as
   the three months that end with the edition's last month, which runs across two years for a
   January or a February end. A quarter is now the fiscal quarter that holds that month, and a
-  fiscal month of a grid is a month of the edition's fiscal year, each `year` years back.
+  fiscal month of a grid is a month of the edition's fiscal year, each with `year` added to its
+  year.
   `fiscal_period` takes the first and the last month and refuses a month outside 1 to 12 and a
   span that runs back. For the quarter of each of the 20 indexed editions, and the quarter a year
   back, both rules give the same days, 40 of 40.
@@ -411,8 +414,20 @@ to `docs/plans/step-05.md`.
   values, as it does for the other five lists, and every list is the one of section 2.2. Design
   section 11.4.
 - **The 37 definitions** (November 28, 2026, S5-F). The prototype has no `DEFINITIONS` (fact
-  15). Each line comes from the comments of section 2.2 and the captions that the prototype
-  records, and the five `Quantity` members whose meaning is provisional name their caption. The
+  15). The five `Quantity` members whose meaning is provisional name their caption. The
   release manifest publishes the lines at step 6. The answer was taken on November 28, 2026
   while the owner was away, under his standing permission of November 27, and he has not seen
   the question. Design section 2.2.
+- **The step 5 cleanup** (November 28, 2026, the step 5 cleanup). Seven design sentences said
+  more than the code or the record holds, and each is cut or shortened. Section 2.1 no longer says
+  that no lane word above a caption's first line is read, since the group band of `prior_other`
+  reads `YEAR END` there on the June 2026 P-1 fixture. Section 2.2 no longer says each of the 37
+  definitions comes from the design's comments and the prototype's captions, which six do not.
+  In section 3.1, `group_lines` drops "its own among them", since a word's own line holds it
+  only by the same span and size tests, and `cut_pages` no longer says a page
+  that lost one signature caption is never taken for commentary, which a page that lost its
+  era's only one is. Section 3.2 says `period_of` adds `year` to the edition's year in place of
+  "each `year` years back". Section 5.1 drops a reason the purity test does not hold, since it
+  allows `MappingProxyType({...})` at module level. Decision 19 of section 16 no longer says the
+  owner was shown the S5-A question in the S5-A Build session, which follow-up 6 of pull request
+  54 disputes. Design sections 2.1, 2.2, 3.1, 3.2, 5.1 and 16.

@@ -399,7 +399,7 @@ What these make impossible:
 
 A column's `caption` regex must match on the first printed line of the caption it names, because
 `Binding.captions` reads the lane's words from the first header line that the regex matches down
-to the last header line, and no lane word above that line is read for that caption.
+to the last header line.
 
 ```python
 # checkedtables/pipeline.py
@@ -1380,10 +1380,10 @@ DIM_VALUES: MappingProxyType[Dim, tuple[str, ...]]   # RESIDENCY and TAX_BASE; F
 DEFINITIONS: MappingProxyType[str, str]              # "kind.actual" -> one line, for the release manifest
 ```
 
-Step 5 wrote the 37 lines of `DEFINITIONS` from the comments above and the captions that the
-prototype records. The lines of five `Quantity` members, `encumbered_authorizations`,
-`authorizations_merged`, `not_accrued`, `vouchers_payable` and `mergers`, name the caption that
-prints the column, since their meaning is provisional until their table is built (section 17.3).
+Step 5 wrote the 37 lines of `DEFINITIONS`. The lines of five `Quantity` members,
+`encumbered_authorizations`, `authorizations_merged`, `not_accrued`, `vouchers_payable` and
+`mergers`, name the caption that prints the column, since their meaning is provisional until
+their table is built (section 17.3).
 
 ```python
 # datadesk/core/measures.py
@@ -1815,10 +1815,10 @@ def group_lines(page: Page) -> tuple[Line, ...]: ...
     # that does not join the open line opens the next.
     # Then decision 14 (section 16), built at step 5: one of those lines holds a word when
     # the line's top is above the word's bottom, its bottom is at or below it, and the word's
-    # box height is under 0.7 of the line's median. Of the lines that hold a word, its own
-    # among them, it joins the one with the nearest bottom. Boxes and medians are those before
-    # any move, so moves never chain. No two lines share a bottom, so no tie occurs. A line's
-    # words sort by x0, lines by top.
+    # box height is under 0.7 of the line's median. Of the lines that hold a word, it joins
+    # the one with the nearest bottom. Boxes and medians are those before any move, so moves
+    # never chain. No two lines share a bottom, so no tie occurs. A line's words sort by x0,
+    # lines by top.
 def page_lines(page: Page) -> PageLines: ...             # group_lines, and the page's rules
 def has_values(line: Line) -> bool: ...                  # a value word, as lanes_from_values defines it
     # Decision 15 (section 16) adds value words at the step decision 18 names: N/A and NA in
@@ -1913,9 +1913,8 @@ def cut_pages(layout: Layout, pages: Sequence[PageLines], on: date,
     # commentary page after a grid page stops the table with commentary_after_grid. A page
     # that `positional` names is a grid page whatever it prints.
     # The era is chosen from the first grid page that `positional` does not name, and every
-    # such page's header must choose it: a choose_era finding stops the table, so a grid page
-    # that lost one signature caption is never taken for commentary, and another era gives
-    # eras_differ_by_page. No such page at all gives no_grid_page.
+    # such page's header must choose it: a choose_era finding stops the table, and another era
+    # gives eras_differ_by_page. No such page at all gives no_grid_page.
     # For each grid page: slice_body, split_line_prefix on every body line, lanes_from_values,
     # then bind_by_position for a page that `positional` names, else bind_columns with the
     # bands of lanes_from_rules over the last header line, then cut_line. Lanes always come
@@ -2519,7 +2518,7 @@ def measure_for(measures: MeasureSet, row: RowKey, column: str) -> MeasureSpec: 
 def period_of(stated: Stated, scope: Scope) -> Period: ...
     # the dates a stated column covers, through periods.fiscal_period; a quarter is the fiscal
     # quarter that holds the last month of the edition's period, and a fiscal month of a grid is
-    # a month of the edition's fiscal year, each `year` years back
+    # a month of the edition's fiscal year, each with `year` added to its year
 def subject_of(spec: MeasureSpec, scope: Scope) -> Subject | None: ...
     # None for Derived and NotPublished: computed columns are never matched across editions
 def description(meaning: Meaning) -> tuple[object, ...]: ...   # the comparable form the catalog test uses
@@ -3339,8 +3338,8 @@ def checks_for(era: str, period: Period) -> CheckSet:
 
 106 lines, with no blank line, docstring or path comment counted. Step 5 built `TABLE`,
 `COLUMNS`, `ERAS`, `measures`, `_layout` and `parse` as shown and ran them on the 20 editions of
-FY2022 to FY2026. Its fund and group tables are tuples, since the purity test refuses a dict
-display at module level. The row schema is data. Department spellings are not in it (change 11):
+FY2022 to FY2026. Its fund and group tables are tuples. The row schema is data. Department
+spellings are not in it (change 11):
 
 ```toml
 # datadesk/data/rows/qcmr_positions.toml (an excerpt)
@@ -5496,7 +5495,7 @@ decision 18 now names the step.
 | 16 | When may a leading digit join a grouped number? | Only when the two words have the same size and the gap between them is under a limit. Step 5 sizes the limit on word fixtures. It must keep every row of VAL section 3.2.1 as documented, and it must leave `6` and `30,223` as two cells, which page 1 of the held FY2006 obligation-history excerpt prints 51.55 points apart. |
 | 17 | Is a bare digit at the end of a label a footnote mark? | Off by default. It is a mark only when it is small and raised, or when the table's row schema says its pages use digit footnotes ("Sheriff 2", ENT-Q07). Otherwise it stays in the label, so the project label that ends in "PHASE 2" on page 107 of the FY2023 supplemental report keeps its 2. The recommendation asked for this to be settled before step 12. Section 16.3 proposes building it at step 5, with the row schemas. |
 | 18 | Which of decisions 13 to 17 does step 5 build? | "Only 14 now (Recommended)". Its text: "Step 5 builds decision 14 and proves it on the 16 editions that print a raised mark. Decisions 13, 15, 16 and 17 each move to the first step whose pages print the case, and are sized there on word fixtures of real pages. Step 5 cannot hold those fixtures, because the reports that print the cases are not archived yet. I reword the four rows of section 16 and the pointers in section 3.1. Step 5 is six pull requests." He was shown that all 11,620 value words of Table P-1 in the 20 archived reports read as numbers and that no page prints the cases of the other four decisions. Two numbers he was shown were wrong: 12 editions print a raised mark, not 16, and the value words are 11,740 (`docs/plans/step-05.md`, facts 7 and 11). All of them read as numbers. Shown the corrected counts the same day, he answered "Answers stand". |
-| 19 | Are the three details of decision 14 in section 16.3 confirmed? | "Confirm as proposed (Recommended)". Its text: "Step 5 builds decision 14 with the three details of section 16.3, and the row of section 16.3 is marked confirmed with your words." He was shown that 16 editions print raised marks and that exactly one line holds each. Twelve editions do, with 32 marks, and one line holds each. Found after he answered: the rule also moves the lone digit of a margin page number onto its row, on 14 pages (`docs/plans/step-05.md`, fact 9). Shown the corrected count and that result the same day, he answered "Answers stand". After the Plan session, on November 27, 2026, in the S5-A Build session, he was shown "The S5-A Build session stopped at the plan's risk 1 and needs your answer. The decision 14 rule moves 54 words on the 56 fixture pages, not the 46 the plan states: the 32 raised marks, the 14 margin digits on grid pages, and 8 more margin digits on the commentary pages of 2022-06-30, 2022-09-30, 2022-12-31 and 2023-03-31, where both digits of the sideways page number join the prose line "Note for FY.. Q.:". My own rerun confirms the 54. My earlier check skipped the commentary pages, which is how the plan got 46. Commentary pages are reported and not parsed, so no value, label or row changes. The session also reports that two step 2 property tests fail under the rule: test_a_line_never_spans_more_than_the_tolerance and test_a_word_within_the_tolerance_never_opens_a_line hold every word of a line to the old 0.35 tolerance, and a raised mark sits 4.2 points above its row against a tolerance of 2.60. How should S5-A go on?" He chose "Build as confirmed (Recommended)". Its text: "S5-A builds decision 14 as you confirmed it. Its test pins all 54 moved words by ref. It corrects the plan's sentence that says 46. It restates the two step 2 properties so they hold for every word the new rule did not move, and the pull request shows each property before and after." The other option was "Stop, revisit decision 14". |
+| 19 | Are the three details of decision 14 in section 16.3 confirmed? | "Confirm as proposed (Recommended)". Its text: "Step 5 builds decision 14 with the three details of section 16.3, and the row of section 16.3 is marked confirmed with your words." He was shown that 16 editions print raised marks and that exactly one line holds each. Twelve editions do, with 32 marks, and one line holds each. Found after he answered: the rule also moves the lone digit of a margin page number onto its row, on 14 pages (`docs/plans/step-05.md`, fact 9). Shown the corrected count and that result the same day, he answered "Answers stand". On November 27, 2026, he was shown "The S5-A Build session stopped at the plan's risk 1 and needs your answer. The decision 14 rule moves 54 words on the 56 fixture pages, not the 46 the plan states: the 32 raised marks, the 14 margin digits on grid pages, and 8 more margin digits on the commentary pages of 2022-06-30, 2022-09-30, 2022-12-31 and 2023-03-31, where both digits of the sideways page number join the prose line "Note for FY.. Q.:". My own rerun confirms the 54. My earlier check skipped the commentary pages, which is how the plan got 46. Commentary pages are reported and not parsed, so no value, label or row changes. The session also reports that two step 2 property tests fail under the rule: test_a_line_never_spans_more_than_the_tolerance and test_a_word_within_the_tolerance_never_opens_a_line hold every word of a line to the old 0.35 tolerance, and a raised mark sits 4.2 points above its row against a tolerance of 2.60. How should S5-A go on?" He chose "Build as confirmed (Recommended)". Its text: "S5-A builds decision 14 as you confirmed it. Its test pins all 54 moved words by ref. It corrects the plan's sentence that says 46. It restates the two step 2 properties so they hold for every word the new rule did not move, and the pull request shows each property before and after." The other option was "Stop, revisit decision 14". |
 | 20 | What does step 5 do with `RawRow.bold`? | "Pin it as a page fact (Recommended)". Its text: "RawRow.bold is built as designed and joins the pinned set beside Word.bold and Column.printed. Section 11.4 changes in the same pull request. It is a fact read from the page, like the other two." |
 | 21 | Is `Commerce` an entity seam like `Streets`? | "Yes, two entities (Recommended)". Its text: "Through FY2023 Q4 the row is a group entity, Commerce with Aviation, with its own row key. From FY2024 Q1 it is the Commerce department. A paired-fixture test covers FY2023 Q4 and FY2024 Q1, as for Streets. One thing stays as printed: in the four FY2024 editions the Commerce row's prior-year columns still hold the combined FY2023 number, and Aviation's are 0. I leave that for the step 6 plan." The FY2024 grid prints the footnote "In FY23 and prior, positions for the Department of Aviation was reported under the Department of Commerce." |
 

@@ -406,8 +406,10 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
 - **An empty lane for a caption printed over no values, a note for the step 8 plan** (November
   27, 2026, S5-B). Step 2 of `bind_columns` in design section 3.1 adds an empty lane for a
   required caption that a page prints over no values (QCASH-Q35). S5-B left it out, since no
-  P-1 page prints the case and where the lane goes needs a real page. Until it is built such a
-  column is `column_unbound`. The plan of the step that parses the first page that prints it,
+  P-1 page prints the case and where the lane goes needs a real page. Until it is built, lanes
+  meet, so such a column can take the next lane's values with no finding, as a required
+  `BUDGET ESTIMATE` printed over no value takes the `200` under `REVISED` in Codex's probe 3 of
+  pull request 55. The plan of the step that parses the first page that prints it,
   most likely the cash pages of step 8, builds it on a word fixture of that page.
 - **The archive prints no font code in the cash pages, a note for the step 8 plan** (November
   25, 2026, the step 4 plan). QCASH-Q14 and VAL-Q05 describe `E(cid:121)PENSES` in the cash pages
@@ -479,6 +481,9 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
     assembled table has children or holds no `Amount`, but for a row that a declared
     `ColumnSum` or `CellsEqual` names. The exception needs the check DSL, so the rule is for the
     coverage of step 6 and not for `assemble`.
+  - No test tells two subjects apart by fund, or a budget from an actual (the Fable read of
+    pull request 60). With `subject_of` building every subject with no dimensions, or with
+    `Kind.ACTUAL` and `Version.NONE`, the whole suite passes.
 - **What step 5 leaves for the step 7 plan** (November 27, 2026, the step 5 plan).
   - A group caption binds by the band between two drawn rules (shape 4). A scanned page has no
     rule, so a column with a `group` cannot bind there. Step 7 reads the scans and decides what
@@ -487,8 +492,8 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
     is half of a sideways page number in the left margin (fact 9). QPOS-Q10 lists leading
     numbers in older editions, such as `24 First Judicial District`, and leaves their origin
     open. Step 7 checks whether they are the same thing.
-  - The P-1 captions of step 5 are written as FY2022 to FY2026 print them, in capitals (shape
-    5). Older editions may print other forms.
+  - The P-1 captions of step 5 are written as FY2022 to FY2026 print them (shape 5). Older
+    editions may print other forms.
   - The positions row schema and the registry hold FY2022 to FY2026 alone (S5-D). A row that
     some of those 20 editions do not print has periods that start at FY2022 Q1 or later, so an
     older edition has no row for Streets, Commerce, Aviation, City Representative, the Office of
@@ -525,15 +530,18 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
   that every `Quantity` member is used by at least one table. With one table it cannot hold, so
   step 5 leaves it out (`docs/plans/step-05.md`, shape 19).
 - **A City column's caption regex starts at the first line of its caption, a note for the step
-  9 plan** (November 28, 2026, S5-C, finding 1 of `.codex-review/step-05-fix-15096a0d.md`). No
-  lane word above the first header line that a column's caption regex matches is read for that
-  caption (design section 2.1). On page 1 of the May 2015 City report
+  9 plan** (November 28, 2026, S5-C, finding 1 of `.codex-review/step-05-fix-15096a0d.md`).
+  `Binding.captions` reads a column's lane words from the first header line that its caption
+  regex matches (design section 2.1). On page 1 of the May 2015 City report
   (`../gov-budget-data/data/phila/collections/monthly-city/2015_05.pdf`), the first lane prints
   `JULY, 2013`, `TO`, `JUNE, 2014` and `FINAL` on four header lines. Bound over the page's first
   eight lines at `15096a0`, the regex `FINAL` gives `prior_year_final` the caption `FINAL`, and
-  `JULY.*FINAL` gives `JULY, 2013 TO JUNE, 2014 FINAL`. Section 5.3 now gives `JULY.*FINAL`. The
-  step 9 plan writes each City column's regex to match on the first printed line of its caption,
-  and checks the captions on its word fixtures.
+  `JULY.*FINAL` gives `JULY, 2013 TO JUNE, 2014 FINAL`. Section 5.3 now gives `JULY.*FINAL`. On
+  page 1 of the January 2015 report (`2015_01.pdf`), `JULY,` and `JUNE,` print left of the first
+  value lane, so `bind_columns` refuses `JULY.*FINAL` with `lane_unclaimed`, where `FINAL` reads
+  `FINAL` (finding 1 of `.codex-review/step-05-fix-3413bbda.md`). The step 9 plan writes each
+  City column's regex to match on the first printed line of its caption, and checks the
+  captions on its word fixtures.
 - **The catalog rule on a row override's row, a note for the step 8 plan** (November 28, 2026,
   S5-F). Design section 11.2 has the catalog test require that every `RowMeasure` names a
   declared row and column. `catalog_problems` in `tests/test_table_catalog.py` reads the
@@ -577,3 +585,26 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
   real pages, before a table module is written. The files named here are the old repo's copies
   under `../gov-budget-data/data/phila/collections/`, and some are cut from the publisher's
   files, so the plan probes the archived bytes first.
+- **The FY2022 year-end of `Managing Director's Office` differs between editions, a note for the
+  step 6 plan** (November 28, 2026, from the hub's arithmetic pass over the 20 parsed P-1 tables at
+  `6848f2e`; pull request 59 holds the run). The four FY2023 editions (`2022-09-30`, `2022-12-31`,
+  `2023-03-31` and `2023-06-30`) print the row's prior year, the FY2022 year-end actual, as 324
+  General and 439 Total. The `2022-06-30` edition prints its month-end actual as 311 General and
+  426 Total. `TOTAL ALL FUNDS` carries the same 13: 21,055 against 21,042 General, and 26,432
+  against 26,419 Total. The numbers were recounted from the word fixtures. On the other 2,690 of
+  the 2,706 cells compared, the prior-year block of an edition equals the month-end actual block
+  of the June edition before it. 44 rows had no row of the same key in that June edition and were
+  not compared. The QPOS dossier had this comparison as unknown. Step 6's check says the Q4
+  FY2024 quarter-end count and the FY2025 "Year-End Actual" are one subject. The same pair for
+  FY2022 and FY2023 prints two values, so the step 6 plan decides how that stands in the release
+  before a cross-edition check is declared.
+- **The step 5 follow-ups that belong to a later step, for the plans of steps 6, 7, 8, 9, 10
+  and 13** (November 28, 2026, the step 5 cleanup). 31 of the 58 items kept in
+  `docs/followups.md`, under "Follow-ups after step 5", name a later step's plan. Each step's
+  Plan run reads its own there, by id:
+  - step 6: F064, F069 and F084;
+  - step 7: F007, F027, F028, F029, F038, F039, F055, F065, F066, F074, F075, F076 and F078;
+  - step 8: F031, F049, F080, F081 and F082;
+  - step 9: F015, F022, F025, F026 and F042;
+  - step 10: F019 and F030;
+  - step 13: F051, F054 and F057.
