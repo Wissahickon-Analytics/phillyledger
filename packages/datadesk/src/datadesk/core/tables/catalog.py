@@ -7,9 +7,11 @@ code finds a table by the text of a module name. Each table module joins with on
 from collections.abc import Callable
 from dataclasses import dataclass
 
+from checkedtables.checks.dsl import CheckSet
 from checkedtables.columns import Era
 from checkedtables.words import Document
 from datadesk.core.context import ParseContext, ParseResult
+from datadesk.core.domain import Period
 from datadesk.core.measures import MeasureSet, Scope
 from datadesk.core.tables import qcmr_positions
 
@@ -28,6 +30,9 @@ class TableEntry:
         The `EditionKey.series` of the files that print the table.
     parse : Callable[[Document, ParseContext], ParseResult]
         Reads the table from the words of one whole file.
+    checks_for : Callable[[str, Period], CheckSet]
+        Declares the table's checks from the era's name and the edition's period alone, never
+        from the parsed table, so a check never depends on a value.
     eras : tuple[Era, ...]
         The table's printed formats.
     measures : Callable[[Era, Scope], MeasureSet]
@@ -38,6 +43,7 @@ class TableEntry:
     dataset: str
     series: str
     parse: Callable[[Document, ParseContext], ParseResult]
+    checks_for: Callable[[str, Period], CheckSet]
     eras: tuple[Era, ...]
     measures: Callable[[Era, Scope], MeasureSet]
 
@@ -48,6 +54,7 @@ TABLES: tuple[TableEntry, ...] = (
         "qcmr_positions",
         "qcmr",
         qcmr_positions.parse,
+        qcmr_positions.checks_for,
         qcmr_positions.ERAS,
         qcmr_positions.measures,
     ),
