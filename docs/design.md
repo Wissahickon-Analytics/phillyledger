@@ -1815,10 +1815,10 @@ def group_lines(page: Page) -> tuple[Line, ...]: ...
     # that does not join the open line opens the next.
     # Then decision 14 (section 16), built at step 5: one of those lines holds a word when
     # the line's top is above the word's bottom, its bottom is at or below it, and the word's
-    # box height is under 0.7 of the line's median. Of the lines that hold a word, its own
-    # among them, it joins the one with the nearest bottom. Boxes and medians are those before
-    # any move, so moves never chain. No two lines share a bottom, so no tie occurs. A line's
-    # words sort by x0, lines by top.
+    # box height is under 0.7 of the line's median. Of the lines that hold a word, it joins
+    # the one with the nearest bottom. Boxes and medians are those before any move, so moves
+    # never chain. No two lines share a bottom, so no tie occurs. A line's words sort by x0,
+    # lines by top.
 def page_lines(page: Page) -> PageLines: ...             # group_lines, and the page's rules
 def has_values(line: Line) -> bool: ...                  # a value word, as lanes_from_values defines it
     # Decision 15 (section 16) adds value words at the step decision 18 names: N/A and NA in

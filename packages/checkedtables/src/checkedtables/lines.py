@@ -101,11 +101,11 @@ def group_lines(page: Page) -> tuple[Line, ...]:
     is at or below it, and the word's height is under 0.7 of the line's median word height,
     the ratio of the lexer's raised-digit rule (decision 14). Heights are box heights, in the
     page's units. Every line keeps the box and the median it had before any word moved, so
-    moves never chain. Of the lines that hold a word, its own among them, it joins the one
-    with the nearest bottom. No two lines share a bottom, so no tie can occur. A
-    line that loses all its words is gone. QPOS-Q11: from FY2024 Q1, the bottom of the "(1)"
-    after "Human Services" in Table P-1 is about 4.2 points above the label's, past the
-    tolerance of 2.60, and this puts the mark back on its row.
+    moves never chain. Of the lines that hold a word, it joins the one with the nearest bottom.
+    No two lines share a bottom, so no tie can occur. A line that loses all its words is gone.
+    QPOS-Q11: from FY2024 Q1, the bottom of the mark after "Human Services" in Table P-1 is
+    about 4.2 points above the label's, past the tolerance of 2.60, and this puts the mark back
+    on its row.
 
     Parameters
     ----------
