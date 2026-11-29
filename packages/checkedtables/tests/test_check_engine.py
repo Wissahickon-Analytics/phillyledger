@@ -1,3 +1,4 @@
+from dataclasses import replace
 from decimal import Decimal
 from typing import get_args
 
@@ -57,6 +58,7 @@ from checkedtables.checks.engine import (
     run_checks,
 )
 from checkedtables.kinds import SourceKind, UnreadableReason, ValueKind
+from checkedtables.refs import Sha256
 from checkedtables.table import Column, RowKey, RowKind, Table, TableId
 
 SPLIT = RowSum("split", total="total", parts=("general", "other"), tolerance=EXACT)
@@ -279,9 +281,18 @@ def test_first_present_reads_the_first_column_the_table_prints() -> None:
     assert (result.key.column, result.outcome) == ("adopted", Outcome.PASS)
 
 
-def test_a_check_that_names_a_column_the_table_lacks_gives_no_instance() -> None:
-    check = RowSum("split", "remaining", ("general", "other"), tolerance=EXACT)
-    assert evaluate(check, [table(row("a", n("5"), n("3"), n("2")))]) == ()
+@pytest.mark.parametrize(
+    "check",
+    [
+        RowSum("split", "remaining", ("general", "other"), tolerance=EXACT),
+        ColumnSum("sum", ROOT, (Plus(AllRows()),), ("remaining",), tolerance=EXACT),
+        ColumnSum("sum", key("lost"), (Plus(AllRows()),), ("total",), tolerance=EXACT),
+        CellsEqual("cells", (CellSel(T, ROOT, "total"),), (CellSel(T, key("lost"), "total"),)),
+    ],
+    ids=("row_column", "sum_column", "total_row", "cell"),
+)
+def test_a_check_that_names_what_the_table_lacks_gives_no_instance(check: Check) -> None:
+    assert evaluate(check, [table(root(n("5"), n("3"), n("2")), row("a", n("5")))]) == ()
 
 
 def test_a_ratio_passes_within_half_the_increment_its_result_prints() -> None:
@@ -314,6 +325,23 @@ def test_cells_equal_compares_cells_of_two_tables_of_one_file() -> None:
     assert [(p.table, p.row) for p in result.parts] == [
         (schedule.id, key("a")),
         (schedule.id, key("b")),
+    ]
+
+
+def test_cells_equal_runs_once_in_each_file_and_takes_its_later_left_cells_away() -> None:
+    first = table(root(n("9")), row("a", n("4")), row("b", n("13")))
+    off = table(root(n("9")), row("a", n("4")), row("b", n("14")))
+    second = replace(off, doc_sha256=Sha256("b" * 64))
+    check = CellsEqual(
+        "feeds",
+        left=(CellSel(T, ROOT, "total"), CellSel(T, key("a"), "total")),
+        right=(CellSel(T, key("b"), "total"),),
+        tolerance=EXACT,
+    )
+    results = evaluate(check, [first, second])
+    assert [(r.key.doc_sha256, r.outcome, r.residual) for r in results] == [
+        (first.doc_sha256, Outcome.PASS, 0),
+        (second.doc_sha256, Outcome.FAIL, -1),
     ]
 
 

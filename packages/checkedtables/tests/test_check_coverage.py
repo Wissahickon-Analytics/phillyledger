@@ -121,6 +121,11 @@ def test_a_total_that_holds_no_number_is_not_without_parts() -> None:
     assert without_parts(table(root(DASH, ZERO, BLANK)), []) == []
 
 
+def test_a_subtotal_that_is_its_own_parent_has_no_child() -> None:
+    looped = table(root(BLANK), row("loop", n("4"), kind=RowKind.SUBTOTAL, parent=key("loop")))
+    assert without_parts(looped, []) == [(Severity.BLOCK, f"{SUBJECT}:line=loop", 1)]
+
+
 NAMES_OF_ROWS = ("r0", "r1", "r2", "r3", "r4")
 OTHER = TableId("other")
 row_cells = st.sampled_from((BLANK, DASH, ZERO, n("1"), n("2")))

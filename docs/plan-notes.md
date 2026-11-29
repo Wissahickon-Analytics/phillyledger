@@ -474,10 +474,6 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
     no grid or commentary page of the 20 editions prints a note on it, and the counts do not
     net. The owner was asked about
     `Commerce` alone (decision 21). Whether either row is an entity seam is his call.
-  - A total with no parts. Design section 11.2 says that every total or subtotal row of an
-    assembled table has children or holds no `Amount`, but for a row that a declared
-    `ColumnSum` or `CellsEqual` names. The exception needs the check DSL, so the rule is for the
-    coverage of step 6 and not for `assemble`.
   - No test tells two subjects apart by fund, or a budget from an actual (the Fable read of
     pull request 60). With `subject_of` building every subject with no dimensions, or with
     `Kind.ACTUAL` and `Version.NONE`, the whole suite passes.

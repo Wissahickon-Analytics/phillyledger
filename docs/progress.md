@@ -11,7 +11,7 @@ Every session reads this file first, so it stays short.
 | 3 | Archive for the QCMR from FY2022 | check passed | `step-03/a-index`, `step-03/b-listing`, `step-03/c-fetch-plan`, `step-03/d-shell`, `step-03/e-archive` | November 24, 2026, head `647b868b`, run 45538468977 |
 | 4 | Words: PDF adapter, word cache, codec | check passed | `step-04/a-font-code-cells`, `step-04/b-codec-cache`, `step-04/c-words`, `step-04/d-fixtures`, `step-04/e-crops` | November 26, 2026, head `3c3d6df`, run 45927301261, and the owner's words on the row crops |
 | 5 | QCMR positions parser, registry, row schemas, column vocabulary | check passed | `step-05/a-raised-marks`, `step-05/b-cut`, `step-05/c-rows`, `step-05/d-registry`, `step-05/e-positions`, `step-05/f-vocabulary` | November 28, 2026, head `6848f2e`, run 46194041311 |
-| 6 | Checks, gate and release for positions (first release-quality dataset) | in progress | `step-06/a-check-dsl` | |
+| 6 | Checks, gate and release for positions (first release-quality dataset) | in progress | `step-06/a-check-dsl`, `step-06/b-engine` | |
 | 7 | Older QCMR positions | not started | | |
 | 8 | Cash, O-2, O-3, source comparison, `suggest` | not started | | |
 | 9 | Monthly City and School collections | not started | | |
@@ -253,6 +253,12 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   `core/tables/catalog.py` 34 (90). `core/tables/qcmr_positions.py` holds 144, 54 past its
   estimate of 90. `checks_for` is 30 of them, where the sketch of design section 5.1 has 16,
   because ruff's formatter splits each `add` call. Its imports and the two column lists add 12.
+- **The check engine and coverage against their estimates** (November 29, 2026, S6-B).
+  Counted as design section 12 counts: `checks/engine.py` 347 lines (estimate 270) and
+  `checks/coverage.py` 86 (90). `engine.py` runs 77 lines past its estimate. Its imports take
+  40 lines, 31 of them the 29 names it takes from `checks/dsl.py`, one to a line as ruff's
+  formatter puts them. The seven types of section 2.1 take 47, its private types 18, and
+  its functions 242. The kit size report prints 2,229 lines.
 - **Kit modules against their estimates** (November 23, 2026, step 2. Updated November 25,
   2026, standards sweep B, and November 27, 2026, S5-B and S5-C). The kit size report counts lines that
   are not blank, a comment or a docstring, as design section 12 counts. At the head of sweep B,
