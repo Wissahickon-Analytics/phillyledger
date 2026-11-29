@@ -3338,8 +3338,8 @@ def checks_for(era: str, period: Period) -> CheckSet:
 
 106 lines, with no blank line, docstring or path comment counted. Step 5 built `TABLE`,
 `COLUMNS`, `ERAS`, `measures`, `_layout` and `parse` as shown and ran them on the 20 editions of
-FY2022 to FY2026. Its fund and group tables are tuples, since the purity test refuses a dict
-display at module level. The row schema is data. Department spellings are not in it (change 11):
+FY2022 to FY2026. Its fund and group tables are tuples. The row schema is data. Department
+spellings are not in it (change 11):
 
 ```toml
 # datadesk/data/rows/qcmr_positions.toml (an excerpt)
