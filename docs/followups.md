@@ -349,3 +349,212 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     `and row.crop_label` removed from `crops_command`, 82 tests pass (51-11).
   - No test holds `CropsStopped` for a checkout that cannot be read. With a `RuntimeError` there,
     82 tests pass (51-12).
+- **Follow-ups after step 5** (November 28, 2026). Step 5's six pull requests, 54, 55, 57, 58, 59
+  and 60, found these and did not fix them. On November 28, 2026 the owner was shown the 92 items on
+  a page with a proposed pick for each, answered "Go with your recommendations" and changed no pick,
+  which kept these 58. The step 5 cleanup closed 18 others (`docs/plans/step-05-cleanup.md`).
+  - `test_only_the_54_pinned_words_leave_the_lines_of_the_step_2_rule` in `tests/test_p1_pages.py`
+    takes each pinned word's ref from `page.words[index]` of the fixture itself, so two refs swapped
+    inside a fixture file still pass (F002, pull request 54).
+  - `Box` in `checkedtables/refs.py` refuses an inverted or NaN edge and takes an infinite one,
+    since `Box.__post_init__` checks only `x0 <= x1` and `top <= bottom`. So two lines can share a
+    bottom, which the `group_lines` docstring and design section 3.1 say cannot happen (F005, pull
+    request 54).
+  - `docs/evidence/coverage.tsv`, line 319, still gives QPOS-Q11 to `checkedtables.text.parse_label`
+    alone, though `group_lines` now puts the raised form of the mark back on its row. This is for
+    the step 7 plan (F007, pull request 54).
+  - When a page prints two lanes whose captions both match the actual column's regex, such as two
+    lanes of `Prior Year Actual`, `bind_columns` gives the second one to `actual` once `prior` takes
+    the first, with no finding. The binding rules of `columns.py` are unchanged since pull request
+    57 (F011, pull request 55).
+  - `Layout` in `checkedtables/pipeline.py` has no `__post_init__` and takes two eras of one name,
+    and `cut_pages` compares eras by name, so two such eras look like one (F013, pull request 55).
+  - `_value_words` in `checkedtables/lines.py` stops at a `$` word, so a row that prints `$` in two
+    columns, such as `Parks 120 $ 30`, seeds a lane for its last cell only, and the cut stops with
+    `columns_tie`. This is for the step 9 plan, whose note "How the kit finds columns does not hold
+    on City and School pages" names this cause on realty transfer pages (F015, pull request 55).
+  - No test covers a later grid page whose header lost a caption. With `cut_pages` changed to ignore
+    a `choose_era` finding after the first page, `test_pipeline.py` and the P-1 tests still pass.
+    Only a first page that lost a caption is tested (F016, pull request 55).
+  - The Center City heading on page 1 of the March 2013 Realty Transfer Tax report lists ZIP codes
+    and ends in `92)`, so it counts as a value line and seeds 11 lanes for an 8-column grid. This is
+    for the step 10 plan, and the note "A heading of ZIP codes has values, for the step 10 plan"
+    carries it (F019, pull request 55).
+  - On a built page from VAL row 36 with a blank Budget cell, the cut reads `1 37,332,523` as Budget
+    1 and Actual 37,332,523 with no finding, where the page means 137,332,523. No archived page is
+    known to print it. This is for the step 9 plan, whose note "How the kit finds columns does not
+    hold on City and School pages" names it (F022, pull request 55).
+  - `assemble` takes the document sha from the first word of the cut with `next()` and no default
+    (`assemble.py`, line 93), so a hand-built `CutPages` with no word raises `StopIteration`.
+    `cut_pages` never builds one (F023, pull request 57).
+  - `misplaced` in `packages/checkedtables/tests/ink.py` names each stray by page, printed label and
+    quoted word, so two equal strays in rows of one printed label on one page are told apart only by
+    their order. Clause C2 stands on this helper (F024, pull requests 57 and 59).
+  - An unknown line leaves its block of rows open, so `PRIOR YEARS` after an `UNKNOWN NEW TAX`
+    heading keys under real estate, where MSCH-Q18 says such a heading clears the parent.
+    `match_rows` leaves the blocks as they are on an unmatched row (`rows.py`, lines 321 to 324).
+    The `unknown_row` finding still blocks. This is for the step 9 plan (F025, pull request 57).
+  - Under `UNIQUE_PREFIX`, `TOTAL U&O TAX COLLECTIONS &` matches a School total by prefix, so its
+    `SETTLEMENTS` line never joins it and is a BLOCK `unknown_row`. This is for the step 9 plan
+    (F026, pull request 57).
+  - The design gives two outcomes for a low-confidence OCR dash. The assemble note of section 3.1
+    says the confidence floor reads no `Dash`, and section 9 blocks every OCR value under the floor.
+    An OCR dash at confidence 10.0 under a ZERO rule publishes 0 with no finding. No P-1 word has an
+    OCR confidence. This is for the step 7 plan, and the last bullet of the note "What step 5 leaves
+    for the step 7 plan" carries the dash case (F027, pull request 57).
+  - An OCR `12` at confidence 94.9 keeps its `Amount` when its reading is refused or stale, since
+    `_read` in `assemble.py` returns the cell unchanged with the finding. The BLOCK finding still
+    fails the gate. This is for the step 7 plan (F028, pull request 57).
+  - The body starts at the first line that `starts_known_row` knows. Pull request 59 added a second
+    start rule for P-1, a line that ends with ten counts, which makes most lost first rows loud. A
+    first row that the schema lacks and whose variance is blank still goes into the header with no
+    finding. In the kit, `starts_known_row` (`rows.py`, line 257) normalizes the line's text with
+    its line-number prefix. QPOS-Q21's blanks are three FY2010 offices, none a first row. This is
+    for the step 7 plan (F029, pull requests 57 and 59).
+  - A BIRT row inside Professional Services matches both the child and the sector, since a `RowDef`
+    cannot say "only outside a block", so Other Services is a BLOCK `ambiguous_row` (BSALES-Q26).
+    This is for the step 10 plan (F030, pull request 57).
+  - A line that holds only a footnote mark, such as `*` after Parks, matches a required row with an
+    empty label and gives no finding, where QCASH-Q27 asks for a line with values. Its cells are all
+    `Blank`. This is for the step 8 plan (F031, pull request 57).
+  - The `truncated_label` warning in `rows.py` quotes the first alias that the print starts, so its
+    text follows the order of the aliases, not the label printed. The row key is right either way
+    (F032, pull request 57).
+  - No test notices if only a row's parent, never its within, opens a block (`rows.py`, line 301).
+    With `(row.parent,)` in place of `(row.parent, row.within)`, the whole suite gave 1,027 passed
+    and 9 skipped at `70280a6` (F034, pull request 57).
+  - No test notices if a row's home is always its parent and never its within (`rows.py`, line 329),
+    since P-1 rows give within and parent the same key. With `home = row.parent`, the whole suite
+    gave 1,027 passed and 9 skipped at `70280a6` (F035, pull request 57).
+  - No test notices if a row's home is always its within and never its parent (`rows.py`, line 329).
+    With `home = row.within`, the whole suite gave 1,027 passed and 9 skipped at `70280a6` (F036,
+    pull request 57).
+  - No test notices if an unknown row stops clearing the row before it for `follows` (`rows.py`,
+    line 324, QCASH-Q27). With the `unknown_row` branch keeping the previous key, the whole suite
+    gave 1,027 passed and 9 skipped at `70280a6` (F037, pull request 57).
+  - No test notices if `assemble` lexes every cell with the source of the cut's first page
+    (`assemble.py`, line 102). With `source = cut.pages[0].source`, the whole suite gave 1,027
+    passed and 9 skipped at `70280a6`. A run that mixes a text page and an OCR page would lex one of
+    them under the other's rules. This is for the step 7 plan (F038, pull request 57).
+  - No test notices if the confidence floor of `_read` in `assemble.py` needs every OCR word of a
+    cell under it, not any (line 183). With `all(` in place of `any(`, the whole suite gave 1,027
+    passed and 9 skipped at `70280a6`. This is for the step 7 plan (F039, pull request 57).
+  - A label-only line joins the row below even when that row matches alone. `Parks and` over `Zoo`
+    files Zoo's numbers under `parks_and_zoo` with no finding when Zoo is optional, where ENT-Q54 in
+    `docs/evidence/coverage.tsv`, line 134, says the join is tried only when the parts do not match.
+    `match_rows` (`rows.py`, lines 312 to 318) joins whenever the label-only line has no candidate
+    (F041, pull request 57).
+  - `Binding.captions` reads a lane's words from the first header line that the caption regex
+    matches, so words printed above it drop out, as on a made-up City page and on page 1 of the May
+    2015 City report under the pattern `FINAL`. No test holds a City caption, so the suite passes
+    with the sketch pattern `FINAL` or `JULY.*FINAL`. This is for the step 9 plan, whose note "A
+    City column's caption regex starts at the first line of its caption" asks it to check the
+    captions on its word fixtures (F042, pull request 57).
+  - For 8 of the 57 departments the registry's only name is the P-1 abbreviation, such as `Mayor's
+    Office-Neighborhood Comm. Act. Ctrs.`, so O-2 would get the abbreviation as the department's
+    name. `packages/datadesk/src/datadesk/data/registry/departments.toml` is unchanged since pull
+    request 58. This is for the step 8 plan (F049, pull request 58).
+  - Section 8.7 of `docs/principles.md` asks for a run of a hand-written loader and a strict
+    pydantic loader on the same TOML before the choice between them is made. The step 5 loaders were
+    written by hand and that run was not made, since pydantic is not in the uv cache and installing
+    it is a download (F050, pull request 58).
+  - With only the alias file loaded, `labels_for` gives `('Fleet Management',)` for an id that no
+    file defines, though its docstring says the result is empty for an id the registry lacks.
+    `core/registry/resolve.py` reads aliases without checking that the entity exists. This is for
+    the step 13 plan (F051, pull request 58).
+  - A drop pattern that is not a valid regex, such as `drop = ['[']`, loads in `load_row_schema`,
+    and `slice_body` then raises `re.error`. `core/rowschemas.py` compiles only its own `_FORM`
+    regex (F052, pull request 58).
+  - The findings of `core/registry/load.py` and `core/rowschemas.py` come out in input order, so two
+    file orders give two finding orders, and a two-row schema's findings are not sorted, against
+    design section 10 (F053, pull request 58).
+  - A `[[group]]` with names loads, and `labels_for` gives `('Streets',)` in `collections_city`,
+    against design section 7.2, which keeps groups nameless. This is for the step 13 plan (F054,
+    pull request 58).
+  - Design section 7.2 says a group has no name "since no page names it", but QPOS-Q13 prints a
+    combined `City Rep. / Commerce` row in four FY2008 editions. This is for the step 7 plan (F055,
+    pull request 58).
+  - `Refused` in `core/registry/load.py` builds from one WARN finding, where design section 3.2 says
+    every one is BLOCK. `Refused.__post_init__` checks only that a finding is present (F056, pull
+    request 58).
+  - The `Creative Philadelphia` alias, held in two FY2025 files, equals a name of its own entity
+    from FY2026. Rule 3 of `lint_registry` in design section 7.2 blocks such an alias unless the
+    lint compares an alias with the names of its own years. This is for the step 13 plan. Its note
+    "Two spellings that the registry lint must read with the row periods" names `Streets` and
+    `Commerce`, not this one (F057, pull request 58).
+  - `department_spellings` in `tests/test_registry_data.py` cuts each regex escape before it looks,
+    so a row key holding `\Police` passes the C3b tests, since `\P` reads as an escape and is cut
+    (F059, pull request 58).
+  - `test_the_positions_schema_spells_no_department` holds every registry id to
+    `phl_[a-z0-9]+(_[a-z0-9]+)*`, even an unreferenced fund's (`tests/test_registry_data.py`, line
+    35), and design section 7.2 gained that sentence. That is a naming rule for the whole registry,
+    more than C3b asks, so a later step with ids of another prefix changes both (F062, pull request
+    58).
+  - `parse` never compares the document's sha with `ctx.version.sha256`, so the December 2022 report
+    parsed with the September 2022 context gives `Parsed`, and its table would carry the September
+    period. `ParseContext` checks its records' shas against its version, not the document's
+    (`core/context.py`, lines 58 to 65). This is for the step 6 plan (F064, pull request 59).
+  - `illegible_pages` in `core/records.py` never looks for a note's printed text, so a
+    HEADER_ILLEGIBLE note whose text no page holds empties the ten captions of FY2026 Q4. The rows
+    and cells stay the same. This is for the step 7 plan (F065, pull request 59).
+  - A HEADER_ILLEGIBLE note joins the used set when it names any page of its file, in the run or
+    not, so a note on a wrong page is never `unused_record`. This is for the step 7 plan, and the
+    note "What step 5 leaves for the step 7 plan" holds it (F066, pull request 59).
+  - `_is_p1` in `qcmr_positions.py` looks for `TABLE P-1` as a substring of the band, so a band that
+    prints `TABLE P-10` passes, and `parse` gives 63 rows on FY2026 Q4 with both P-1 words changed
+    (F067, pull request 59).
+  - `_named` in `packages/checkedtables/tests/ink.py` does not read the middle part of a finding's
+    subject, so an `unknown_row` finding renamed to `wrong_table` still places its six refs. Every
+    finding of `parse` names `qcmr_positions` (F068, pull request 59).
+  - `Parsed` accepts the cut of another report. `replace(parsed(September 2022),
+    cuts=parsed(December 2022).cuts)` builds, since `CutPages` holds no sha and
+    `Parsed.__post_init__` (`core/context.py`, line 124) checks only the counts. This is for the
+    step 6 plan (F069, pull request 59).
+  - `declared_run` in `core/records.py` raises `ValueError` for two `TablePages` records of one
+    table (line 134), where a records loader should refuse the pair as a finding first. This is for
+    the step 7 plan, and the note "What step 5 leaves for the step 7 plan" asks its records loader
+    to refuse such a pair (F074, pull request 59).
+  - `docs/evidence/coverage.tsv`, line 338, says the QPOS-Q37 subtotal row declares `{name} Total`
+    and `{name} - Total`. The schema holds `{name} - Total` alone, which all 20 editions print. This
+    is for the step 7 plan (F075, pull request 59).
+  - `scope_for` raises `ValueError` for two CUTOFF notes of one file or a value that is not
+    `YYYY-MM`. No records loader exists yet to refuse such a note as a finding first (shape 17).
+    This is for the step 7 plan (F076, pull request 60).
+  - `period_of` builds whole months through `fiscal_period`, so it ends every window on the last day
+    of a month. All 20 editions end on a quarter's last day, so an edition that ended mid-month
+    would get the whole month (F077, pull request 60).
+  - `test_the_ten_positions_columns_have_ten_descriptions` in `tests/test_table_catalog.py` asserts
+    `seen == 60` (line 188), so a 21st indexed QCMR edition fails it even with ten descriptions
+    everywhere. This is for the step 7 plan (F078, pull request 60).
+  - `period_of` reads the edition's listed period and never `version.printed_period`, so a December
+    cover under a September listing would date `actual_total` 2021-09-30. On all 20 archived
+    editions the printed period equals the listed one (F079, pull request 60).
+  - `catalog_problems` in `tests/test_table_catalog.py` runs the duplicate, operand and unit rules
+    on `MeasureSet.columns` only. So a Finance override leaves 9 distinct descriptions with both
+    clause tests passing, and a RATIO override with a typo in an operand gives no problem. P-1
+    declares no override. This is for the step 8 plan. Its note "The catalog rule on a row
+    override's row" covers only whether an override's row is declared (F080, pull request 60).
+  - `scope_for` adds a CUTOFF note's id to the used set whether or not the measures read
+    `actual_through`, so a cutoff note on a positions-only file would never be `unused_record`. No
+    CUTOFF record exists at `70280a6`. This is for the step 8 plan (F081, pull request 60).
+  - `DEFINITIONS` in `core/vocab.py` and design section 2.2 give `quantity.budget_basis` as cash
+    plus accruals. By Codex's reading, page 1 of the FY2025 Q2 cash report also adds Not Accrued
+    (6,229.6 + 1.7 + 35.9 = 6,267.2). The cash page was not read again for this list, and no table
+    uses the member yet. This is for the step 8 plan (F082, pull request 60).
+  - `tests/test_table_catalog.py` builds its scopes from indexed editions only, so an era with no
+    indexed edition gives 0 scopes and no problems, and two optional columns are never checked
+    absent together (F083, pull request 60).
+  - `core/measures.py` keeps a subject's `dims` as a tuple in the order given, so one fund and one
+    residency in opposite orders give two subjects and two descriptions. Every P-1 column has one
+    dimension. This is for the step 6 plan (F084, pull request 60).
+  - `Subject` is declared with `order=True`, and comparing `quantity=None` with `Quantity.ACCRUALS`
+    raises `TypeError`, so subjects cannot always be sorted. Nothing outside `measures.py` uses
+    `Subject` (F085, pull request 60).
+  - Six weakened versions of the catalog rules each give 17 passed: the description rule on stated
+    columns alone, the first scope alone, a catalog test that asserts nothing, the group regex never
+    compiled, the excludes regex never compiled, and the fund rule on the columns alone.
+    `catalog_problems` is unchanged since the Fable read that ran them (F090, pull request 60).
+  - `docs/prototype/vocab/test_vocab.py`, lines 240 to 242, requires every `Window`, `Version` and
+    `How` member to be used. The `Quantity` rule is kept for the last table (the note "The catalog
+    rule on `Quantity`"), and the other three are recorded nowhere in `docs/design.md`,
+    `docs/deviations/step-05.md` or `docs/plan-notes.md` (F091, pull request 60).
