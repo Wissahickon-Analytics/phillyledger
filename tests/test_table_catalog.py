@@ -10,19 +10,22 @@ import pytest
 from tests.test_registry_data import registry, versions
 
 from checkedtables.checks.dsl import (
+    EXACT,
     CellsEqual,
+    Check,
     CheckSet,
     ChildrenSum,
     ColumnRef,
     ColumnSum,
     FirstPresent,
+    Kinds,
     Ratio,
     RowDifference,
     RowSum,
 )
 from checkedtables.columns import Era
 from checkedtables.kinds import Presence, ValueKind
-from checkedtables.table import TableId
+from checkedtables.table import RowKind, TableId
 from datadesk.core.domain import DocumentVersion, Period
 from datadesk.core.measures import (
     Basis,
@@ -218,6 +221,15 @@ def positions_with(column: str, change: Callable[[MeasureSpec], MeasureSpec]) ->
     return replace(table, measures=measures)
 
 
+def positions_adding(check: Check) -> TableEntry:
+    table = entry("qcmr_positions")
+
+    def checks_for(era: str, period: Period) -> CheckSet:
+        return table.checks_for(era, period).add(check)
+
+    return replace(table, checks_for=checks_for)
+
+
 def by_name(table: TableEntry, end: str) -> dict[str, MeasureSpec]:
     (era,) = table.eras
     return {spec.column: spec for spec in table.measures(era, scope_of(table, end)).columns}
@@ -329,6 +341,98 @@ def test_a_check_whose_operands_are_not_its_columns_fails_the_catalog_rules() ->
         "p1_ten_columns: variance reads prior_total and actual_total for over_under, which "
         "derives from adopted_total and actual_total"
     ]
+
+
+def test_a_ratio_whose_operands_are_not_its_columns_fails_the_catalog_rules() -> None:
+    share = Ratio(
+        "share", numerator="actual_total", denominator="adopted_total", result="over_under"
+    )
+    assert catalog_problems(positions_adding(share), fund_ids()) == [
+        "p1_ten_columns: share reads actual_total and adopted_total for over_under, which "
+        "derives from adopted_total and actual_total"
+    ]
+
+
+def test_a_first_present_operand_reads_the_first_column_the_scope_prints() -> None:
+    minuend = FirstPresent(("prior_total", "adopted_total"))
+    misread = RowDifference(
+        "misread", minuend=minuend, subtrahend="actual_total", result="over_under"
+    )
+    assert catalog_problems(positions_adding(misread), fund_ids()) == [
+        "p1_ten_columns: misread reads prior_total and actual_total for over_under, which "
+        "derives from adopted_total and actual_total"
+    ]
+
+
+def test_the_catalog_rules_read_the_checks_of_each_era_and_period() -> None:
+    table = entry("qcmr_positions")
+    misread = RowDifference(
+        "misread", minuend="prior_total", subtrahend="actual_total", result="over_under"
+    )
+
+    def checks_for(era: str, period: Period) -> CheckSet:
+        got = table.checks_for(era, period)
+        if (era, period.end) == ("p1_ten_columns", date(2024, 9, 30)):
+            return got.add(misread)
+        return got
+
+    assert catalog_problems(replace(table, checks_for=checks_for), fund_ids()) == [
+        "p1_ten_columns: misread reads prior_total and actual_total for over_under, which "
+        "derives from adopted_total and actual_total"
+    ]
+
+
+def test_the_positions_checks_are_the_six_of_p1_in_every_era_and_edition() -> None:
+    expected = CheckSet(
+        "qcmr_positions",
+        (
+            RowSum(
+                "fund_split_prior",
+                total="prior_total",
+                parts=("prior_general", "prior_other"),
+                tolerance=EXACT,
+            ),
+            RowSum(
+                "fund_split_adopted",
+                total="adopted_total",
+                parts=("adopted_general", "adopted_other"),
+                tolerance=EXACT,
+            ),
+            RowSum(
+                "fund_split_actual",
+                total="actual_total",
+                parts=("actual_general", "actual_other"),
+                tolerance=EXACT,
+            ),
+            RowDifference(
+                "variance",
+                minuend="adopted_total",
+                subtrahend="actual_total",
+                result="over_under",
+                tolerance=EXACT,
+            ),
+            ChildrenSum(
+                "civilian_plus_uniform",
+                parents=Kinds((RowKind.SUBTOTAL,)),
+                columns=POSITIONS,
+                tolerance=EXACT,
+            ),
+            ChildrenSum(
+                "all_funds_total",
+                parents=Kinds((RowKind.TOTAL,)),
+                columns=POSITIONS[:-1],
+                tolerance=EXACT,
+            ),
+        ),
+        EXACT,
+    )
+    table = entry("qcmr_positions")
+    declared = {
+        table.checks_for(era.name, scope.edition.period)
+        for era in table.eras
+        for scope in scopes(table, era)
+    }
+    assert declared == {expected}
 
 
 def test_an_operand_that_is_not_published_fails_the_catalog_rules() -> None:
