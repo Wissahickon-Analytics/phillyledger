@@ -233,31 +233,47 @@ _Part = tuple[Operand, int]
 
 
 @dataclass(frozen=True, slots=True)
-class _Instance:
-    """One instance of a check with its operands read, before its outcome is decided.
+class _Rule:
+    """What the instances of one check share.
 
     Attributes
     ----------
-    key, total, severity
-        As `Result` holds them.
-    parts : tuple[_Part, ...]
-        Each part with the sign it enters the sum with, 1 or -1.
     combine : _Sum or _Quotient
         How the parts give the value the total should print.
     tolerance : Tolerance
-        The allowance. A `Ratio`'s is half the increment its result cell prints.
+        The allowance. A `Ratio`'s is half the increment its result cell prints, so each of
+        its instances has its own.
+    severity : Severity
+        Whether a failure blocks the gate.
     missing_total : Outcome
         The outcome when the total has no value over parts that give a value other than zero:
         MISSING_OPERAND for a row relation, MISSING_TOTAL for the others.
     """
 
-    key: FailureKey
-    total: Operand
-    parts: tuple[_Part, ...]
     combine: _Sum | _Quotient
     tolerance: Tolerance
     severity: Severity
     missing_total: Outcome
+
+
+@dataclass(frozen=True, slots=True)
+class _Instance:
+    """One instance of a check with its operands read, before its outcome is decided.
+
+    Attributes
+    ----------
+    key, total
+        As `Result` holds them.
+    parts : tuple[_Part, ...]
+        Each part with the sign it enters the sum with, 1 or -1.
+    rule : _Rule
+        What the check's instances share.
+    """
+
+    key: FailureKey
+    total: Operand
+    parts: tuple[_Part, ...]
+    rule: _Rule
 
 
 def run_checks(tables: Sequence[Table], checks: Sequence[CheckSet]) -> CheckReport:
@@ -271,7 +287,7 @@ def run_checks(tables: Sequence[Table], checks: Sequence[CheckSet]) -> CheckRepo
     CheckReport
         Every result, sorted by key, and the findings of `check_coverage`.
     """
-    # coverage.py imports this module's types, so its import waits for the first call.
+    # coverage.py imports this module's types, so this import runs here and not at load.
     from checkedtables.checks.coverage import check_coverage
 
     results = sorted(
@@ -320,44 +336,26 @@ def _instances(check: Check, tables: Sequence[Table]) -> Iterable[_Instance]:
     """Expand a check into its instances, as design section 8.2 item 1 gives each relation."""
     match check:
         case RowSum():
+            rule = _row_rule(check)
             for key, total, parts in _rows(check.id, check.rows, check.total, check.parts, tables):
-                yield _Instance(
-                    key,
-                    total,
-                    tuple((part, 1) for part in parts),
-                    _Sum(),
-                    _tolerance(check.tolerance),
-                    check.severity,
-                    Outcome.MISSING_OPERAND,
-                )
+                yield _Instance(key, total, tuple((part, 1) for part in parts), rule)
         case RowDifference():
+            rule = _row_rule(check)
             columns = (check.minuend, check.subtrahend)
             for key, total, (minuend, subtrahend) in _rows(
                 check.id, check.rows, check.result, columns, tables
             ):
-                yield _Instance(
-                    key,
-                    total,
-                    ((minuend, 1), (subtrahend, -1)),
-                    _Sum(),
-                    _tolerance(check.tolerance),
-                    check.severity,
-                    Outcome.MISSING_OPERAND,
-                )
+                yield _Instance(key, total, ((minuend, 1), (subtrahend, -1)), rule)
         case Ratio():
             columns = (check.numerator, check.denominator)
             for key, total, (numerator, denominator) in _rows(
                 check.id, check.rows, check.result, columns, tables
             ):
-                yield _Instance(
-                    key,
-                    total,
-                    ((numerator, 1), (denominator, 1)),
-                    _Quotient(check.scale),
-                    Absolute(_half_increment(total.value)),
-                    check.severity,
-                    Outcome.MISSING_OPERAND,
+                tolerance = Absolute(_half_increment(total.value))
+                rule = _Rule(
+                    _Quotient(check.scale), tolerance, check.severity, Outcome.MISSING_OPERAND
                 )
+                yield _Instance(key, total, ((numerator, 1), (denominator, 1)), rule)
         case ColumnSum():
             yield from _column_sums(check, tables)
         case ChildrenSum():
@@ -395,26 +393,17 @@ def _column_sums(check: ColumnSum, tables: Sequence[Table]) -> Iterable[_Instanc
             continue
         for column in (name for name in check.columns if _has_column(table, name)):
             parts = tuple(
-                part
-                for term in check.terms
-                for part in _term_parts(term, table, column, check)
-                if not _excluded(part[0], check.na_excluded)
+                part for term in check.terms for part in _term_parts(term, table, column, check)
             )
-            yield _Instance(
-                FailureKey(table.doc_sha256, check.id, table.id, total.key, column),
-                _operand(table, total, column),
-                parts,
-                _Sum(),
-                _tolerance(check.tolerance),
-                check.severity,
-                Outcome.MISSING_TOTAL,
-            )
+            key = FailureKey(table.doc_sha256, check.id, table.id, total.key, column)
+            yield _Instance(key, _operand(table, total, column), parts, _column_rule(check))
 
 
 def _term_parts(term: Term, table: Table, column: str, check: ColumnSum) -> tuple[_Part, ...]:
     """Read the rows one term selects, less the total row, each with the term's sign.
 
-    A `PlusIfPrinted` row with no value is dropped, never a missing operand (QCASH-Q43).
+    A `PlusIfPrinted` row with no value is dropped, never a missing operand (QCASH-Q43), and so
+    is an N/A cell of a row that `na_excluded` names.
     """
     match term:
         case Plus() | PlusIfPrinted():
@@ -428,7 +417,8 @@ def _term_parts(term: Term, table: Table, column: str, check: ColumnSum) -> tupl
     return tuple(
         (operand, sign)
         for operand in operands
-        if operand.value is not None or not isinstance(term, PlusIfPrinted)
+        if (operand.value is not None or not isinstance(term, PlusIfPrinted))
+        and not _excluded(operand, check.na_excluded)
     )
 
 
@@ -445,16 +435,10 @@ def _children_sums(check: ChildrenSum, tables: Sequence[Table]) -> Iterable[_Ins
                 continue
             summed = tuple(row for row in children if row.additivity is not Additivity.NONE)
             for column in (name for name in check.columns if _has_column(table, name)):
-                parts = (_operand(table, row, column) for row in summed)
-                yield _Instance(
-                    FailureKey(table.doc_sha256, check.id, table.id, parent.key, column),
-                    _operand(table, parent, column),
-                    tuple((p, 1) for p in parts if not _excluded(p, check.na_excluded)),
-                    _Sum(),
-                    _tolerance(check.tolerance),
-                    check.severity,
-                    Outcome.MISSING_TOTAL,
-                )
+                key = FailureKey(table.doc_sha256, check.id, table.id, parent.key, column)
+                operands = (_operand(table, row, column) for row in summed)
+                parts = tuple((p, 1) for p in operands if not _excluded(p, check.na_excluded))
+                yield _Instance(key, _operand(table, parent, column), parts, _column_rule(check))
 
 
 def _cells_equal(check: CellsEqual, tables: Sequence[Table]) -> Iterable[_Instance]:
@@ -471,15 +455,19 @@ def _cells_equal(check: CellsEqual, tables: Sequence[Table]) -> Iterable[_Instan
             continue
         total, *rest = cells
         lefts = len(check.left) - 1
-        yield _Instance(
-            FailureKey(doc, check.id, total.table, total.row, total.column),
-            total,
-            (*((part, -1) for part in rest[:lefts]), *((part, 1) for part in rest[lefts:])),
-            _Sum(),
-            _tolerance(check.tolerance),
-            check.severity,
-            Outcome.MISSING_TOTAL,
-        )
+        parts = (*((part, -1) for part in rest[:lefts]), *((part, 1) for part in rest[lefts:]))
+        key = FailureKey(doc, check.id, total.table, total.row, total.column)
+        yield _Instance(key, total, parts, _column_rule(check))
+
+
+def _row_rule(check: RowSum | RowDifference) -> _Rule:
+    """Return the rule of a row sum or difference, whose missing total is MISSING_OPERAND."""
+    return _Rule(_Sum(), _tolerance(check.tolerance), check.severity, Outcome.MISSING_OPERAND)
+
+
+def _column_rule(check: ColumnSum | ChildrenSum | CellsEqual) -> _Rule:
+    """Return the rule of a check whose total has no value over valued parts: MISSING_TOTAL."""
+    return _Rule(_Sum(), _tolerance(check.tolerance), check.severity, Outcome.MISSING_TOTAL)
 
 
 def _judge(instance: _Instance) -> Result | None:
@@ -489,7 +477,8 @@ def _judge(instance: _Instance) -> Result | None:
     """
     parts = tuple(operand for operand, _ in instance.parts)
     total = instance.total.value
-    bound = bound_of(instance.tolerance, len(parts))
+    rule = instance.rule
+    bound = bound_of(rule.tolerance, len(parts))
     if total is None and all(part.value is None for part in parts):
         return None
     expected = _expected(instance)
@@ -497,11 +486,11 @@ def _judge(instance: _Instance) -> Result | None:
     if expected is None:
         outcome = Outcome.MISSING_OPERAND
     elif total is None:
-        outcome = Outcome.MISSING_OPERAND if expected == 0 else instance.missing_total
+        outcome = Outcome.MISSING_OPERAND if expected == 0 else rule.missing_total
     else:
         residual = total - expected
-        outcome = Outcome.PASS if _holds(instance.tolerance, residual, bound) else Outcome.FAIL
-    return Result(instance.key, outcome, residual, bound, instance.total, parts, instance.severity)
+        outcome = Outcome.PASS if _holds(rule.tolerance, residual, bound) else Outcome.FAIL
+    return Result(instance.key, outcome, residual, bound, instance.total, parts, rule.severity)
 
 
 def _expected(instance: _Instance) -> Decimal | None:
@@ -513,7 +502,7 @@ def _expected(instance: _Instance) -> Decimal | None:
     known = tuple(value for value in values if value is not None)
     if len(known) != len(values):
         return None
-    match instance.combine:
+    match instance.rule.combine:
         case _Sum():
             signs = (sign for _, sign in instance.parts)
             return sum((sign * value for sign, value in zip(signs, known, strict=True)), Decimal(0))
@@ -521,7 +510,7 @@ def _expected(instance: _Instance) -> Decimal | None:
             numerator, denominator = known
             return None if denominator == 0 else scale * numerator / denominator
         case _:
-            assert_never(instance.combine)
+            assert_never(instance.rule.combine)
 
 
 def _holds(tolerance: Tolerance, residual: Decimal, bound: Decimal) -> bool:
