@@ -406,8 +406,10 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
 - **An empty lane for a caption printed over no values, a note for the step 8 plan** (November
   27, 2026, S5-B). Step 2 of `bind_columns` in design section 3.1 adds an empty lane for a
   required caption that a page prints over no values (QCASH-Q35). S5-B left it out, since no
-  P-1 page prints the case and where the lane goes needs a real page. Until it is built such a
-  column is `column_unbound`. The plan of the step that parses the first page that prints it,
+  P-1 page prints the case and where the lane goes needs a real page. Until it is built, lanes
+  meet, so such a column can take the next lane's values with no finding, as a required
+  `BUDGET ESTIMATE` printed over no value takes the `200` under `REVISED` in Codex's probe 3 of
+  pull request 55. The plan of the step that parses the first page that prints it,
   most likely the cash pages of step 8, builds it on a word fixture of that page.
 - **The archive prints no font code in the cash pages, a note for the step 8 plan** (November
   25, 2026, the step 4 plan). QCASH-Q14 and VAL-Q05 describe `E(cid:121)PENSES` in the cash pages
@@ -479,6 +481,9 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
     assembled table has children or holds no `Amount`, but for a row that a declared
     `ColumnSum` or `CellsEqual` names. The exception needs the check DSL, so the rule is for the
     coverage of step 6 and not for `assemble`.
+  - No test tells two subjects apart by fund, or a budget from an actual (the Fable read of
+    pull request 60). With `subject_of` building every subject with no dimensions, or with
+    `Kind.ACTUAL` and `Version.NONE`, the whole suite passes.
 - **What step 5 leaves for the step 7 plan** (November 27, 2026, the step 5 plan).
   - A group caption binds by the band between two drawn rules (shape 4). A scanned page has no
     rule, so a column with a `group` cannot bind there. Step 7 reads the scans and decides what
@@ -531,9 +536,12 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
   (`../gov-budget-data/data/phila/collections/monthly-city/2015_05.pdf`), the first lane prints
   `JULY, 2013`, `TO`, `JUNE, 2014` and `FINAL` on four header lines. Bound over the page's first
   eight lines at `15096a0`, the regex `FINAL` gives `prior_year_final` the caption `FINAL`, and
-  `JULY.*FINAL` gives `JULY, 2013 TO JUNE, 2014 FINAL`. Section 5.3 now gives `JULY.*FINAL`. The
-  step 9 plan writes each City column's regex to match on the first printed line of its caption,
-  and checks the captions on its word fixtures.
+  `JULY.*FINAL` gives `JULY, 2013 TO JUNE, 2014 FINAL`. Section 5.3 now gives `JULY.*FINAL`. On
+  page 1 of the January 2015 report (`2015_01.pdf`), `JULY,` and `JUNE,` print left of the first
+  value lane, so `bind_columns` refuses `JULY.*FINAL` with `lane_unclaimed`, where `FINAL` reads
+  `FINAL` (finding 1 of `.codex-review/step-05-fix-3413bbda.md`). The step 9 plan writes each
+  City column's regex to match on the first printed line of its caption, and checks the
+  captions on its word fixtures.
 - **The catalog rule on a row override's row, a note for the step 8 plan** (November 28, 2026,
   S5-F). Design section 11.2 has the catalog test require that every `RowMeasure` names a
   declared row and column. `catalog_problems` in `tests/test_table_catalog.py` reads the
