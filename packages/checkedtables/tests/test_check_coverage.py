@@ -122,9 +122,18 @@ def test_a_total_that_holds_no_number_is_not_without_parts() -> None:
 
 
 NAMES_OF_ROWS = ("r0", "r1", "r2", "r3", "r4")
-row_cells = st.sampled_from((BLANK, DASH, ZERO, n("1")))
-named_keys = st.lists(st.sampled_from(NAMES_OF_ROWS).map(key), max_size=3)
-table_ids = st.sampled_from((T, TableId("other")))
+OTHER = TableId("other")
+row_cells = st.sampled_from((BLANK, DASH, ZERO, n("1"), n("2")))
+NAMINGS = (
+    "none",
+    "column_sum",
+    "column_sum_of_other_table",
+    "first_left_cell",
+    "later_left_cell",
+    "left_cell_of_other_table",
+    "right_cell",
+)
+NAMED_AS_TOTAL = {"column_sum", "first_left_cell", "later_left_cell"}
 
 
 @st.composite
@@ -143,39 +152,35 @@ def tree_tables(draw: st.DrawFn) -> Table:
     return table(*rows, columns=("total",))
 
 
-def column_sums(name: str, totals: list[RowKey]) -> CheckSet:
-    checks = declare(name, EXACT)
-    for index, total in enumerate(totals):
-        checks = checks.add(ColumnSum(f"sum{index}", total, (Plus(AllRows()),), ("total",)))
-    return checks
+def naming_checks(namings: dict[RowKey, str]) -> list[CheckSet]:
+    own, elsewhere, cross = declare("t", EXACT), declare("other", EXACT), declare("cross", EXACT)
+    anchor = CellSel(OTHER, ROOT, "total")
+    for index, (at, naming) in enumerate(namings.items()):
+        cell = CellSel(T, at, "total")
+        summed = ColumnSum(f"sum{index}", at, (Plus(AllRows()),), ("total",))
+        match naming:
+            case "column_sum":
+                own = own.add(summed)
+            case "column_sum_of_other_table":
+                elsewhere = elsewhere.add(summed)
+            case "first_left_cell":
+                cross = cross.add(CellsEqual("feeds", (cell,), (anchor,)))
+            case "later_left_cell":
+                cross = cross.add(CellsEqual("feeds", (anchor, cell), (anchor,)))
+            case "left_cell_of_other_table":
+                cross = cross.add(CellsEqual("feeds", (CellSel(OTHER, at, "total"),), (cell,)))
+            case "right_cell":
+                cross = cross.add(CellsEqual("feeds", (anchor,), (cell,)))
+    return [own, elsewhere, cross]
 
 
-@given(
-    rows=tree_tables(),
-    summed=named_keys,
-    elsewhere=named_keys,
-    left=st.lists(st.tuples(table_ids, st.sampled_from(NAMES_OF_ROWS).map(key)), max_size=3),
-    right=st.lists(st.tuples(table_ids, st.sampled_from(NAMES_OF_ROWS).map(key)), max_size=3),
-)
+@given(rows=tree_tables(), namings=st.lists(st.sampled_from(NAMINGS), min_size=5, max_size=5))
 def test_every_total_has_children_holds_no_number_or_is_named_as_a_total(
-    rows: Table,
-    summed: list[RowKey],
-    elsewhere: list[RowKey],
-    left: list[tuple[TableId, RowKey]],
-    right: list[tuple[TableId, RowKey]],
+    rows: Table, namings: list[str]
 ) -> None:
-    cells = declare("cross", EXACT).add(
-        CellsEqual(
-            "feeds",
-            tuple(CellSel(each, at, "total") for each, at in left),
-            tuple(CellSel(each, at, "total") for each, at in right),
-        )
-    )
-    checks = [column_sums("t", summed), column_sums("other", elsewhere), cells]
-    flagged = {
-        f.subject for f in run_checks([rows], checks).findings if f.code == "total_without_parts"
-    }
-    named = {*summed, *(at for each, at in left if each == T)}
+    by_row = dict(zip((r.key for r in rows.rows), namings, strict=True))
+    findings = run_checks([rows], naming_checks(by_row)).findings
+    flagged = {f.subject for f in findings if f.code == "total_without_parts"}
     for each in rows.rows:
         has_children = any(other.parent == each.key for other in rows.rows)
         has_number = any(isinstance(cell, Amount) for cell in each.cells)
@@ -183,6 +188,6 @@ def test_every_total_has_children_holds_no_number_or_is_named_as_a_total(
             each.kind in (RowKind.TOTAL, RowKind.SUBTOTAL)
             and has_number
             and not has_children
-            and each.key not in named
+            and by_row[each.key] not in NAMED_AS_TOTAL
         )
-        assert (f"{SUBJECT}:{each.key}" in flagged) is unchecked, each
+        assert (f"{SUBJECT}:{each.key}" in flagged) is unchecked, (each, by_row[each.key])

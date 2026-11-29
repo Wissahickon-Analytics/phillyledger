@@ -256,6 +256,17 @@ def test_a_row_relation_runs_once_for_each_selected_row() -> None:
     assert [r.key.row for r in evaluate(check, [rows])] == [key("a"), key("b")]
 
 
+@pytest.mark.parametrize(
+    "rows",
+    [Has("other"), Except(AllRows(), (key("b"),)), Keys((key("a"), key("lost")))],
+    ids=lambda selector: type(selector).__name__,
+)
+def test_a_selector_runs_a_row_relation_on_the_rows_it_names(rows: RowSel) -> None:
+    check = RowSum("split", "total", ("general", "other"), rows=rows, tolerance=EXACT)
+    printed = table(row("a", n("5"), n("3"), n("2")), row("b", n("5"), n("5"), BLANK))
+    assert [r.key.row for r in evaluate(check, [printed])] == [key("a")]
+
+
 def test_first_present_reads_the_first_column_the_table_prints() -> None:
     printed = (
         Column("revised", ValueKind.COUNT, "", False),
