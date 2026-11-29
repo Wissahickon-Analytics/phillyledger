@@ -2518,7 +2518,7 @@ def measure_for(measures: MeasureSet, row: RowKey, column: str) -> MeasureSpec: 
 def period_of(stated: Stated, scope: Scope) -> Period: ...
     # the dates a stated column covers, through periods.fiscal_period; a quarter is the fiscal
     # quarter that holds the last month of the edition's period, and a fiscal month of a grid is
-    # a month of the edition's fiscal year, each `year` years back
+    # a month of the edition's fiscal year, each with `year` added to its year
 def subject_of(spec: MeasureSpec, scope: Scope) -> Subject | None: ...
     # None for Derived and NotPublished: computed columns are never matched across editions
 def description(meaning: Meaning) -> tuple[object, ...]: ...   # the comparable form the catalog test uses

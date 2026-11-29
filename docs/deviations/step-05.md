@@ -377,7 +377,8 @@ to `docs/plans/step-05.md`.
 - **How `period_of` dates a window** (November 28, 2026, S5-F). The prototype took a quarter as
   the three months that end with the edition's last month, which runs across two years for a
   January or a February end. A quarter is now the fiscal quarter that holds that month, and a
-  fiscal month of a grid is a month of the edition's fiscal year, each `year` years back.
+  fiscal month of a grid is a month of the edition's fiscal year, each with `year` added to its
+  year.
   `fiscal_period` takes the first and the last month and refuses a month outside 1 to 12 and a
   span that runs back. For the quarter of each of the 20 indexed editions, and the quarter a year
   back, both rules give the same days, 40 of 40.

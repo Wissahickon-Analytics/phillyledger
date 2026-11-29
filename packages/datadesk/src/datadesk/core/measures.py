@@ -289,8 +289,8 @@ def period_of(stated: Stated, scope: Scope) -> Period:
     """Return the days that a stated column covers in its edition, through `fiscal_period`.
 
     A quarter is the fiscal quarter that holds the last month of the edition's period, and a
-    month column of a grid covers its fiscal month of the edition's fiscal year, each
-    `stated.year` years back.
+    month column of a grid covers its fiscal month of the edition's fiscal year, each with
+    `stated.year` added to its year.
     """
     end = scope.edition.period.end
     calendar_year = end.year + stated.year
