@@ -585,3 +585,26 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
   real pages, before a table module is written. The files named here are the old repo's copies
   under `../gov-budget-data/data/phila/collections/`, and some are cut from the publisher's
   files, so the plan probes the archived bytes first.
+- **The FY2022 year-end of `Managing Director's Office` differs between editions, a note for the
+  step 6 plan** (November 28, 2026, from the hub's arithmetic pass over the 20 parsed P-1 tables at
+  `6848f2e`; pull request 59 holds the run). The four FY2023 editions (`2022-09-30`, `2022-12-31`,
+  `2023-03-31` and `2023-06-30`) print the row's prior year, the FY2022 year-end actual, as 324
+  General and 439 Total. The `2022-06-30` edition prints its month-end actual as 311 General and
+  426 Total. `TOTAL ALL FUNDS` carries the same 13: 21,055 against 21,042 General, and 26,432
+  against 26,419 Total. The numbers were recounted from the word fixtures. On the other 2,690 of
+  the 2,706 cells compared, the prior-year block of an edition equals the month-end actual block
+  of the June edition before it. 44 rows had no row of the same key in that June edition and were
+  not compared. The QPOS dossier had this comparison as unknown. Step 6's check says the Q4
+  FY2024 quarter-end count and the FY2025 "Year-End Actual" are one subject. The same pair for
+  FY2022 and FY2023 prints two values, so the step 6 plan decides how that stands in the release
+  before a cross-edition check is declared.
+- **The step 5 follow-ups that belong to a later step, for the plans of steps 6, 7, 8, 9, 10
+  and 13** (November 28, 2026, the step 5 cleanup). 31 of the 58 items kept in
+  `docs/followups.md`, under "Follow-ups after step 5", name a later step's plan. Each step's
+  Plan run reads its own there, by id:
+  - step 6: F064, F069 and F084;
+  - step 7: F007, F027, F028, F029, F038, F039, F055, F065, F066, F074, F075, F076 and F078;
+  - step 8: F031, F049, F080, F081 and F082;
+  - step 9: F015, F022, F025, F026 and F042;
+  - step 10: F019 and F030;
+  - step 13: F051, F054 and F057.
