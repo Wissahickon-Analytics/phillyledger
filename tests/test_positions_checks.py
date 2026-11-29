@@ -1,9 +1,9 @@
 from collections import Counter
 
-from checkedtables.checks.engine import FailureKey, Operand, Outcome, run_checks
 from packages.datadesk.tests.fixtures.p1 import RUNS
 from tests.test_qcmr_positions import context, table_of
 
+from checkedtables.checks.engine import FailureKey, Operand, Outcome, run_checks
 from checkedtables.table import RowKey, RowKind, Table, TableId
 from datadesk.core.tables.qcmr_positions import checks_for
 

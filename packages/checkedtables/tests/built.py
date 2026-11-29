@@ -43,7 +43,13 @@ def root(*cells: Cell) -> Row:
 
 def table(*rows: Row, columns: tuple[str, ...] = COLUMNS, table_id: TableId = T) -> Table:
     printed = tuple(Column(name, ValueKind.COUNT, name, True) for name in columns)
-    padded = tuple(
-        replace(r, cells=r.cells + (BLANK,) * (len(columns) - len(r.cells))) for r in rows
+    keys = {r.key for r in rows}
+    built = tuple(
+        replace(
+            r,
+            cells=r.cells + (BLANK,) * (len(columns) - len(r.cells)),
+            parent=r.parent if r.parent in keys else None,
+        )
+        for r in rows
     )
-    return Table(table_id, SHA, "e1", (1,), printed, padded)
+    return Table(table_id, SHA, "e1", (1,), printed, built)

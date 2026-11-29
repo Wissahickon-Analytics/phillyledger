@@ -2,15 +2,6 @@ from decimal import Decimal
 from typing import get_args
 
 import pytest
-from checkedtables.checks.engine import (
-    CellKind,
-    Evidence,
-    FailureKey,
-    Outcome,
-    Result,
-    evaluate,
-    run_checks,
-)
 from hypothesis import given
 from hypothesis import strategies as st
 from packages.checkedtables.tests.built import (
@@ -55,6 +46,15 @@ from checkedtables.checks.dsl import (
     RowSel,
     RowSum,
     declare,
+)
+from checkedtables.checks.engine import (
+    CellKind,
+    Evidence,
+    FailureKey,
+    Outcome,
+    Result,
+    evaluate,
+    run_checks,
 )
 from checkedtables.kinds import SourceKind, UnreadableReason, ValueKind
 from checkedtables.table import Column, RowKey, RowKind, Table, TableId
@@ -262,7 +262,7 @@ def test_first_present_reads_the_first_column_the_table_prints() -> None:
         Column("adopted", ValueKind.COUNT, "Adopted", True),
         Column("general", ValueKind.COUNT, "General", True),
     )
-    rows = (row("a", BLANK, n("4"), n("4")),)
+    rows = (row("a", BLANK, n("4"), n("4"), parent=None),)
     check = RowSum("split", FirstPresent(("revised", "adopted")), ("general",), tolerance=EXACT)
     result = only(check, Table(T, SHA, "e1", (1,), printed, rows))
     assert (result.key.column, result.outcome) == ("adopted", Outcome.PASS)

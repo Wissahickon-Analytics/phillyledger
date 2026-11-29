@@ -1,5 +1,3 @@
-from checkedtables.checks.coverage import check_coverage
-from checkedtables.checks.engine import run_checks
 from hypothesis import given
 from hypothesis import strategies as st
 from packages.checkedtables.tests.built import (
@@ -17,6 +15,7 @@ from packages.checkedtables.tests.built import (
 )
 
 from checkedtables.cells import Amount
+from checkedtables.checks.coverage import check_coverage
 from checkedtables.checks.dsl import (
     EXACT,
     AllRows,
@@ -28,6 +27,7 @@ from checkedtables.checks.dsl import (
     RowDifference,
     declare,
 )
+from checkedtables.checks.engine import run_checks
 from checkedtables.table import RowKey, RowKind, Severity, Table, TableId
 
 NAMES = ("budget", "actual", "remaining")

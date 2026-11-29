@@ -1,0 +1,644 @@
+"""Evaluate declared checks over tables: instances, operands, residuals and outcomes.
+
+Each relation of `checkedtables.checks.dsl` expands into a fixed set of instances (design
+section 8.2). An instance reads its total and parts from the cells, computes the residual
+exactly in `Decimal` and compares it with the bound. No operand value is ever changed, and the
+engine reads `Table` values alone, never words.
+"""
+
+from collections.abc import Iterable, Sequence
+from dataclasses import dataclass
+from decimal import Decimal
+from enum import StrEnum
+from typing import assert_never
+
+from checkedtables.cells import Amount, Blank, Dash, NotApplicable, Reading, Text, Unreadable
+from checkedtables.checks.dsl import (
+    EXACT,
+    Absolute,
+    AdditiveRows,
+    AllRows,
+    CellSel,
+    CellsEqual,
+    Check,
+    CheckSet,
+    ChildrenSum,
+    ColumnRef,
+    ColumnSum,
+    Exact,
+    Except,
+    FirstPresent,
+    Has,
+    Keys,
+    Kinds,
+    Minus,
+    PerOperand,
+    Plus,
+    PlusIfPrinted,
+    Ratio,
+    RowDifference,
+    RowSel,
+    RowSum,
+    Term,
+    Tolerance,
+    _with_tolerance,
+    bound_of,
+)
+from checkedtables.kinds import DashMeaning, SourceKind
+from checkedtables.refs import Sha256
+from checkedtables.table import Additivity, Finding, Row, RowKey, Severity, Table, TableId
+
+
+class Outcome(StrEnum):
+    """What one instance of a check found (design section 8.2, item 5).
+
+    Attributes
+    ----------
+    PASS
+        Every operand has a value, and the residual is under the bound, or zero for `Exact`.
+    FAIL
+        Every operand has a value, and the residual reaches the bound, or is not zero for
+        `Exact`.
+    MISSING_TOTAL
+        The total of a `ColumnSum`, `ChildrenSum` or `CellsEqual` has no value while its parts
+        sum to a number other than zero. A dash or a blank printed under valued parts is a fault
+        of the source (SUPOP-Q24, BIB-Q51).
+    MISSING_OPERAND
+        A part has no value, or the total of a row relation has none, or a column total has none
+        over parts that sum to zero. It is never a failure and never read as zero.
+    """
+
+    PASS = "pass"
+    FAIL = "fail"
+    MISSING_TOTAL = "missing_total"
+    MISSING_OPERAND = "missing_operand"
+
+
+class Evidence(StrEnum):
+    """What an `Amount` operand rests on, which decides the proof a pass gives it (section 8.3).
+
+    Attributes
+    ----------
+    TEXT_LAYER
+        Words of the PDF's text layer.
+    OCR
+        OCR words with no reviewed reading, whose digits a passing sum does not prove.
+    REVIEWED
+        A reviewed reading, whatever the source of the words.
+    """
+
+    TEXT_LAYER = "text_layer"
+    OCR = "ocr"
+    REVIEWED = "reviewed"
+
+
+class CellKind(StrEnum):
+    """Which member of the cell union an operand was read from."""
+
+    AMOUNT = "amount"
+    DASH = "dash"
+    NA = "na"
+    BLANK = "blank"
+    UNREADABLE = "unreadable"
+    TEXT = "text"
+
+
+@dataclass(frozen=True, slots=True, order=True)
+class FailureKey:
+    """The identity of one instance of a check, which an acknowledgment names.
+
+    Every part comes from something printed or declared, so a re-extraction that moves rows
+    leaves the key alone (design section 8.4).
+
+    Attributes
+    ----------
+    doc_sha256 : Sha256
+        The sha256 of the publisher file.
+    check_id : str
+        The check's stable id.
+    table : TableId
+        The table of the total, with its instance parts.
+    row : RowKey or None
+        The key of the total's row.
+    column : str or None
+        The name of the total's column.
+    """
+
+    doc_sha256: Sha256
+    check_id: str
+    table: TableId
+    row: RowKey | None
+    column: str | None
+
+
+@dataclass(frozen=True, slots=True)
+class Operand:
+    """One cell as a check read it: where it is, and the value it gives the check.
+
+    Attributes
+    ----------
+    table : TableId
+        The cell's table.
+    row : RowKey
+        The cell's row.
+    column : str
+        The cell's column.
+    page : int
+        The 1-based page of the cell's row in the publisher file.
+    value : Decimal or None
+        The printed value of an `Amount`, 0 for a dash that a rule reads as zero, and None for
+        every other cell.
+    cell : CellKind
+        Which member of the cell union the cell is.
+    evidence : Evidence or None
+        REVIEWED for a reviewed `Amount`, else its source, and None for a cell that is not an
+        `Amount`.
+    """
+
+    table: TableId
+    row: RowKey
+    column: str
+    page: int
+    value: Decimal | None
+    cell: CellKind
+    evidence: Evidence | None
+
+
+@dataclass(frozen=True, slots=True)
+class Result:
+    """The outcome of one instance of a check, with every operand it read.
+
+    Attributes
+    ----------
+    key : FailureKey
+        The instance.
+    outcome : Outcome
+        What the instance found.
+    residual : Decimal or None
+        The total less the signed sum of the parts, exact, or the total less the scaled
+        quotient of a `Ratio`. None unless the outcome is PASS or FAIL.
+    bound : Decimal
+        The allowance the residual must stay under.
+    total : Operand
+        The cell that prints the total, or the result of a `RowDifference` or `Ratio`.
+    parts : tuple[Operand, ...]
+        The cells that give the total, in the order the check reads them. A dropped operand is
+        not among them.
+    severity : Severity
+        Whether a failure blocks the gate.
+    """
+
+    key: FailureKey
+    outcome: Outcome
+    residual: Decimal | None
+    bound: Decimal
+    total: Operand
+    parts: tuple[Operand, ...]
+    severity: Severity
+
+
+@dataclass(frozen=True, slots=True)
+class CheckReport:
+    """Every result of the checks on some tables, and what the checks leave unchecked.
+
+    Attributes
+    ----------
+    results : tuple[Result, ...]
+        Every instance's result, sorted by key.
+    findings : tuple[Finding, ...]
+        The BLOCK findings of `check_coverage`, sorted.
+    """
+
+    results: tuple[Result, ...]
+    findings: tuple[Finding, ...]
+
+    def failures(self) -> tuple[Result, ...]:
+        """Return the results that an acknowledgment must cover: FAIL and MISSING_TOTAL."""
+        return tuple(r for r in self.results if r.outcome in (Outcome.FAIL, Outcome.MISSING_TOTAL))
+
+
+@dataclass(frozen=True, slots=True)
+class _Sum:
+    """Parts whose signed sum is the total."""
+
+
+@dataclass(frozen=True, slots=True)
+class _Quotient:
+    """A numerator and a denominator whose quotient, times `scale`, is the total."""
+
+    scale: Decimal
+
+
+_Part = tuple[Operand, int]
+
+
+@dataclass(frozen=True, slots=True)
+class _Instance:
+    """One instance of a check with its operands read, before its outcome is decided.
+
+    Attributes
+    ----------
+    key, total, severity
+        As `Result` holds them.
+    parts : tuple[_Part, ...]
+        Each part with the sign it enters the sum with, 1 or -1.
+    combine : _Sum or _Quotient
+        How the parts give the value the total should print.
+    tolerance : Tolerance
+        The allowance. A `Ratio`'s is half the increment its result cell prints.
+    missing_total : Outcome
+        The outcome when the total has no value over parts that give a value other than zero:
+        MISSING_OPERAND for a row relation, MISSING_TOTAL for the others.
+    """
+
+    key: FailureKey
+    total: Operand
+    parts: tuple[_Part, ...]
+    combine: _Sum | _Quotient
+    tolerance: Tolerance
+    severity: Severity
+    missing_total: Outcome
+
+
+def run_checks(tables: Sequence[Table], checks: Sequence[CheckSet]) -> CheckReport:
+    """Evaluate every declared check on the tables in its scope, and report what none covers.
+
+    A `CellsEqual` runs on the tables its cells name, and every other relation on each table
+    named as its set is. A check that names no tolerance takes its set's default.
+
+    Returns
+    -------
+    CheckReport
+        Every result, sorted by key, and the findings of `check_coverage`.
+    """
+    # coverage.py imports this module's types, so its import waits for the first call.
+    from checkedtables.checks.coverage import check_coverage
+
+    results = sorted(
+        (
+            result
+            for check_set in checks
+            for check in check_set.checks
+            for result in evaluate(
+                _with_tolerance(check, check_set.default_tolerance),
+                _scope(check_set, check, tables),
+            )
+        ),
+        key=lambda result: result.key,
+    )
+    return CheckReport(tuple(results), check_coverage(tables, checks, results))
+
+
+def evaluate(check: Check, tables: Sequence[Table]) -> tuple[Result, ...]:
+    """Expand one check into its instances on `tables`, and decide each instance's outcome.
+
+    `tables` are the tables in the check's scope. A row relation runs once for each selected
+    row, a `ColumnSum` once for each named column, a `ChildrenSum` once for each selected parent
+    with a child and each column, and a `CellsEqual` once in each file whose tables hold every
+    cell it names. A total row is never one of its own parts, whatever a selector says. An
+    instance whose total and parts all have no value gives no result (SUPOP-Q23). A column the
+    table lacks, a total row it lacks and a `FirstPresent` with no printed column give no
+    instance, and `check_coverage` reports the check. A tolerance of None reads as `EXACT`.
+    """
+    judged = (_judge(instance) for instance in _instances(check, tables))
+    return tuple(result for result in judged if result is not None)
+
+
+def _scope(check_set: CheckSet, check: Check, tables: Sequence[Table]) -> tuple[Table, ...]:
+    """Return the tables a declared check runs on, which `check_coverage` holds it to."""
+    match check:
+        case CellsEqual():
+            named = {cell.table for cell in (*check.left, *check.right)}
+            return tuple(table for table in tables if table.id in named)
+        case RowSum() | RowDifference() | ColumnSum() | ChildrenSum() | Ratio():
+            return tuple(table for table in tables if table.id.name == check_set.table)
+        case _:
+            assert_never(check)
+
+
+def _instances(check: Check, tables: Sequence[Table]) -> Iterable[_Instance]:
+    """Expand a check into its instances, as design section 8.2 item 1 gives each relation."""
+    match check:
+        case RowSum():
+            for key, total, parts in _rows(check.id, check.rows, check.total, check.parts, tables):
+                yield _Instance(
+                    key,
+                    total,
+                    tuple((part, 1) for part in parts),
+                    _Sum(),
+                    _tolerance(check.tolerance),
+                    check.severity,
+                    Outcome.MISSING_OPERAND,
+                )
+        case RowDifference():
+            columns = (check.minuend, check.subtrahend)
+            for key, total, (minuend, subtrahend) in _rows(
+                check.id, check.rows, check.result, columns, tables
+            ):
+                yield _Instance(
+                    key,
+                    total,
+                    ((minuend, 1), (subtrahend, -1)),
+                    _Sum(),
+                    _tolerance(check.tolerance),
+                    check.severity,
+                    Outcome.MISSING_OPERAND,
+                )
+        case Ratio():
+            columns = (check.numerator, check.denominator)
+            for key, total, (numerator, denominator) in _rows(
+                check.id, check.rows, check.result, columns, tables
+            ):
+                yield _Instance(
+                    key,
+                    total,
+                    ((numerator, 1), (denominator, 1)),
+                    _Quotient(check.scale),
+                    Absolute(_half_increment(total.value)),
+                    check.severity,
+                    Outcome.MISSING_OPERAND,
+                )
+        case ColumnSum():
+            yield from _column_sums(check, tables)
+        case ChildrenSum():
+            yield from _children_sums(check, tables)
+        case CellsEqual():
+            yield from _cells_equal(check, tables)
+        case _:
+            assert_never(check)
+
+
+def _rows(
+    check_id: str,
+    rows: RowSel,
+    total: ColumnRef,
+    parts: Sequence[ColumnRef],
+    tables: Sequence[Table],
+) -> Iterable[tuple[FailureKey, Operand, tuple[Operand, ...]]]:
+    """Read the total and the parts of a row relation in each selected row of each table."""
+    for table in tables:
+        resolved = (_resolve(ref, table) for ref in (total, *parts))
+        columns = tuple(name for name in resolved if name is not None)
+        if len(columns) != 1 + len(parts):
+            continue
+        for row in _select(rows, table):
+            key = FailureKey(table.doc_sha256, check_id, table.id, row.key, columns[0])
+            operands = tuple(_operand(table, row, column) for column in columns[1:])
+            yield key, _operand(table, row, columns[0]), operands
+
+
+def _column_sums(check: ColumnSum, tables: Sequence[Table]) -> Iterable[_Instance]:
+    """Read a column sum in each named column of each table that holds its total row."""
+    for table in tables:
+        total = table.row(check.total)
+        if total is None:
+            continue
+        for column in (name for name in check.columns if _has_column(table, name)):
+            parts = tuple(
+                part
+                for term in check.terms
+                for part in _term_parts(term, table, column, check)
+                if not _excluded(part[0], check.na_excluded)
+            )
+            yield _Instance(
+                FailureKey(table.doc_sha256, check.id, table.id, total.key, column),
+                _operand(table, total, column),
+                parts,
+                _Sum(),
+                _tolerance(check.tolerance),
+                check.severity,
+                Outcome.MISSING_TOTAL,
+            )
+
+
+def _term_parts(term: Term, table: Table, column: str, check: ColumnSum) -> tuple[_Part, ...]:
+    """Read the rows one term selects, less the total row, each with the term's sign.
+
+    A `PlusIfPrinted` row with no value is dropped, never a missing operand (QCASH-Q43).
+    """
+    match term:
+        case Plus() | PlusIfPrinted():
+            sign = 1
+        case Minus():
+            sign = -1
+        case _:
+            assert_never(term)
+    rows = (row for row in _select(term.rows, table) if row.key != check.total)
+    operands = (_operand(table, row, column) for row in rows)
+    return tuple(
+        (operand, sign)
+        for operand in operands
+        if operand.value is not None or not isinstance(term, PlusIfPrinted)
+    )
+
+
+def _children_sums(check: ChildrenSum, tables: Sequence[Table]) -> Iterable[_Instance]:
+    """Read a children sum for each selected parent with a child, in each named column.
+
+    The parts are the children whose additivity is ADDITIVE or COMPONENT, so a memo or heading
+    child adds nothing.
+    """
+    for table in tables:
+        for parent in _select(check.parents, table):
+            children = tuple(row for row in table.children(parent.key) if row.key != parent.key)
+            if not children:
+                continue
+            summed = tuple(row for row in children if row.additivity is not Additivity.NONE)
+            for column in (name for name in check.columns if _has_column(table, name)):
+                parts = (_operand(table, row, column) for row in summed)
+                yield _Instance(
+                    FailureKey(table.doc_sha256, check.id, table.id, parent.key, column),
+                    _operand(table, parent, column),
+                    tuple((p, 1) for p in parts if not _excluded(p, check.na_excluded)),
+                    _Sum(),
+                    _tolerance(check.tolerance),
+                    check.severity,
+                    Outcome.MISSING_TOTAL,
+                )
+
+
+def _cells_equal(check: CellsEqual, tables: Sequence[Table]) -> Iterable[_Instance]:
+    """Read a `CellsEqual` once in each file whose tables hold every cell it names.
+
+    The first left cell is the total. The other left cells come off the right cells, so the
+    residual is the left sum less the right sum.
+    """
+    for doc in sorted({table.doc_sha256 for table in tables}):
+        in_file = tuple(table for table in tables if table.doc_sha256 == doc)
+        read = (_cell(in_file, sel) for sel in (*check.left, *check.right))
+        cells = tuple(operand for operand in read if operand is not None)
+        if not check.left or len(cells) != len(check.left) + len(check.right):
+            continue
+        total, *rest = cells
+        lefts = len(check.left) - 1
+        yield _Instance(
+            FailureKey(doc, check.id, total.table, total.row, total.column),
+            total,
+            (*((part, -1) for part in rest[:lefts]), *((part, 1) for part in rest[lefts:])),
+            _Sum(),
+            _tolerance(check.tolerance),
+            check.severity,
+            Outcome.MISSING_TOTAL,
+        )
+
+
+def _judge(instance: _Instance) -> Result | None:
+    """Decide an instance's outcome in the order of design section 8.2 item 5.
+
+    Returns None when the total and every part have no value, since that is no instance.
+    """
+    parts = tuple(operand for operand, _ in instance.parts)
+    total = instance.total.value
+    bound = bound_of(instance.tolerance, len(parts))
+    if total is None and all(part.value is None for part in parts):
+        return None
+    expected = _expected(instance)
+    residual = None
+    if expected is None:
+        outcome = Outcome.MISSING_OPERAND
+    elif total is None:
+        outcome = Outcome.MISSING_OPERAND if expected == 0 else instance.missing_total
+    else:
+        residual = total - expected
+        outcome = Outcome.PASS if _holds(instance.tolerance, residual, bound) else Outcome.FAIL
+    return Result(instance.key, outcome, residual, bound, instance.total, parts, instance.severity)
+
+
+def _expected(instance: _Instance) -> Decimal | None:
+    """Return the value the total should print, or None when a part has none to give.
+
+    A `Ratio` over a zero denominator gives none either.
+    """
+    values = tuple(operand.value for operand, _ in instance.parts)
+    known = tuple(value for value in values if value is not None)
+    if len(known) != len(values):
+        return None
+    match instance.combine:
+        case _Sum():
+            signs = (sign for _, sign in instance.parts)
+            return sum((sign * value for sign, value in zip(signs, known, strict=True)), Decimal(0))
+        case _Quotient(scale=scale):
+            numerator, denominator = known
+            return None if denominator == 0 else scale * numerator / denominator
+        case _:
+            assert_never(instance.combine)
+
+
+def _holds(tolerance: Tolerance, residual: Decimal, bound: Decimal) -> bool:
+    """Return whether a residual passes: zero for `Exact`, else strictly under the bound."""
+    match tolerance:
+        case Exact():
+            return residual == 0
+        case PerOperand() | Absolute():
+            return abs(residual) < bound
+        case _:
+            assert_never(tolerance)
+
+
+def _tolerance(tolerance: Tolerance | None) -> Tolerance:
+    return EXACT if tolerance is None else tolerance
+
+
+def _half_increment(value: Decimal | None) -> Decimal:
+    """Return half the step a printed value rounds to, the bound of a `Ratio` (section 8.2)."""
+    exponent = None if value is None else value.as_tuple().exponent
+    return Decimal(1).scaleb(exponent) / 2 if isinstance(exponent, int) else Decimal(0)
+
+
+def _select(rows: RowSel, table: Table) -> tuple[Row, ...]:
+    """Return the rows of a table that a selector names, in print order."""
+    match rows:
+        case AllRows():
+            return table.rows
+        case Keys(keys=keys):
+            return tuple(row for row in table.rows if row.key in keys)
+        case Kinds(kinds=kinds):
+            return tuple(row for row in table.rows if row.kind in kinds)
+        case AdditiveRows():
+            return tuple(row for row in table.rows if row.additivity is Additivity.ADDITIVE)
+        case Has(column=column):
+            if not _has_column(table, column):
+                return ()
+            index = _index(table, column)
+            return tuple(row for row in table.rows if not isinstance(row.cells[index], Blank))
+        case Except(base=base, keys=keys):
+            return tuple(row for row in _select(base, table) if row.key not in keys)
+        case _:
+            assert_never(rows)
+
+
+def _resolve(ref: ColumnRef, table: Table) -> str | None:
+    """Return the column a reference names in a table, or None when the table has none.
+
+    A `FirstPresent` names the first of its columns that the table printed.
+    """
+    match ref:
+        case str():
+            return ref if _has_column(table, ref) else None
+        case FirstPresent(columns=columns):
+            printed = {column.name for column in table.columns if column.printed}
+            return next((name for name in columns if name in printed), None)
+        case _:
+            assert_never(ref)
+
+
+def _has_column(table: Table, name: str) -> bool:
+    return any(column.name == name for column in table.columns)
+
+
+def _index(table: Table, column: str) -> int:
+    """Return the position of a column that the table holds."""
+    return [each.name for each in table.columns].index(column)
+
+
+def _cell(tables: Sequence[Table], sel: CellSel) -> Operand | None:
+    """Read the cell a `CellSel` names, or None when the tables do not hold it."""
+    table = next((each for each in tables if each.id == sel.table), None)
+    row = None if table is None else table.row(sel.row)
+    if table is None or row is None or not _has_column(table, sel.column):
+        return None
+    return _operand(table, row, sel.column)
+
+
+def _operand(table: Table, row: Row, column: str) -> Operand:
+    """Read one cell as an operand (design section 8.2 item 3).
+
+    An `Amount` gives its printed value, a dash that a rule reads as zero gives 0, and every
+    other cell gives no value.
+    """
+    cell = row.cells[_index(table, column)]
+    where = (table.id, row.key, column, row.page)
+    match cell:
+        case Amount():
+            return Operand(*where, cell.printed, CellKind.AMOUNT, _evidence(cell))
+        case Dash():
+            zero = Decimal(0) if cell.meaning is DashMeaning.ZERO else None
+            return Operand(*where, zero, CellKind.DASH, None)
+        case NotApplicable():
+            return Operand(*where, None, CellKind.NA, None)
+        case Blank():
+            return Operand(*where, None, CellKind.BLANK, None)
+        case Unreadable():
+            return Operand(*where, None, CellKind.UNREADABLE, None)
+        case Text():
+            return Operand(*where, None, CellKind.TEXT, None)
+        case _:
+            assert_never(cell)
+
+
+def _evidence(amount: Amount) -> Evidence:
+    """Return REVIEWED for a reviewed `Amount`, else the source of its words."""
+    if amount.reading is Reading.REVIEWED:
+        return Evidence.REVIEWED
+    match amount.source:
+        case SourceKind.TEXT_LAYER:
+            return Evidence.TEXT_LAYER
+        case SourceKind.OCR:
+            return Evidence.OCR
+        case _:
+            assert_never(amount.source)
+
+
+def _excluded(operand: Operand, na_excluded: Sequence[RowKey]) -> bool:
+    """Return whether an N/A part is dropped, which only `na_excluded` allows (VAL-Q25)."""
+    return operand.cell is CellKind.NA and operand.row in na_excluded
