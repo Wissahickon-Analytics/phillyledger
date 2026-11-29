@@ -418,3 +418,16 @@ to `docs/plans/step-05.md`.
   release manifest publishes the lines at step 6. The answer was taken on November 28, 2026
   while the owner was away, under his standing permission of November 27, and he has not seen
   the question. Design section 2.2.
+- **The step 5 cleanup** (November 28, 2026, the step 5 cleanup). Seven design sentences said
+  more than the code or the record holds, and each is cut or shortened. Section 2.1 no longer says
+  that no lane word above a caption's first line is read, since the group band of `prior_other`
+  reads `YEAR END` there on the June 2026 P-1 fixture. Section 2.2 no longer says each of the 37
+  definitions comes from the design's comments and the prototype's captions, which six do not.
+  In section 3.1, `group_lines` no longer counts a word's own line among the lines that hold it,
+  since `MOVED_OPENER` moves the word that opened its line, and `cut_pages` no longer says a page
+  that lost one signature caption is never taken for commentary, which a page that lost its
+  era's only one is. Section 3.2 says `period_of` adds `year` to the edition's year in place of
+  "each `year` years back". Section 5.1 drops a reason the purity test does not hold, since it
+  allows `MappingProxyType({...})` at module level. Decision 19 of section 16 no longer says the
+  owner was shown the S5-A question in the S5-A Build session, which follow-up 6 of pull request
+  54 disputes. Design sections 2.1, 2.2, 3.1, 3.2, 5.1 and 16.
