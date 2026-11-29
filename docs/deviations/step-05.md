@@ -423,8 +423,8 @@ to `docs/plans/step-05.md`.
   that no lane word above a caption's first line is read, since the group band of `prior_other`
   reads `YEAR END` there on the June 2026 P-1 fixture. Section 2.2 no longer says each of the 37
   definitions comes from the design's comments and the prototype's captions, which six do not.
-  In section 3.1, `group_lines` no longer counts a word's own line among the lines that hold it,
-  since `MOVED_OPENER` moves the word that opened its line, and `cut_pages` no longer says a page
+  In section 3.1, `group_lines` drops "its own among them", since a word's own line holds it
+  only by the same span and size tests, and `cut_pages` no longer says a page
   that lost one signature caption is never taken for commentary, which a page that lost its
   era's only one is. Section 3.2 says `period_of` adds `year` to the edition's year in place of
   "each `year` years back". Section 5.1 drops a reason the purity test does not hold, since it
