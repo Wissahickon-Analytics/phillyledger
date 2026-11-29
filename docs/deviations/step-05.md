@@ -97,8 +97,8 @@ to `docs/plans/step-05.md`.
   cells. A lane is seeded by a cell: a run of words, each closer than the line's median word
   height to the word on its left, that holds a value word and no other word with a letter. A
   value word opens a new run when the open run holds one, unless it is a raised digit after
-  the word before it, which `lex_cell` reads as a mark, so no cell holds two amounts. A mark
-  beside a label is in its label's run. Shape 7 as planned took a `$` for label text, so in
+  the word before it, which `lex_cell` reads as a mark. A mark beside a label is in its
+  label's run. Shape 7 as planned took a `$` for label text, so in
   `Tax $ 2.8 1` (VAL-Q28) the raised `1` seeded the only lane and `lex_cell` read 1 (Codex
   finding 1 on pull request 55). The first fix let a run join any close words. On page 1 of
   the January 2018 School collections report, `106,224,545` stands 4.75 points before
