@@ -1,10 +1,12 @@
 from collections import Counter
+from dataclasses import replace
 
 from packages.datadesk.tests.fixtures.p1 import RUNS
 from tests.test_qcmr_positions import context, table_of
 
+from checkedtables.cells import Amount
 from checkedtables.checks.engine import FailureKey, Operand, Outcome, run_checks
-from checkedtables.table import RowKey, RowKind, Table, TableId
+from checkedtables.table import Row, RowKey, RowKind, Table, TableId
 from datadesk.core.tables.qcmr_positions import checks_for
 
 FUND_COLUMNS = tuple(
@@ -52,11 +54,35 @@ def expected_instances(table: Table) -> dict[FailureKey, Instance]:
     return found
 
 
+def planted(table: Table, cell: CellAt) -> Table:
+    _, key, column = cell
+    index = [each.name for each in table.columns].index(column)
+
+    def one_more(row: Row) -> Row:
+        if row.key != key:
+            return row
+        amount = row.cells[index]
+        assert isinstance(amount, Amount), cell
+        cells = list(row.cells)
+        cells[index] = replace(amount, printed=amount.printed + 1)
+        return replace(row, cells=tuple(cells))
+
+    return replace(table, rows=tuple(one_more(row) for row in table.rows))
+
+
+def first_totals(expected: dict[FailureKey, Instance]) -> list[CellAt]:
+    totals: dict[str, CellAt] = {}
+    for key, (total, _) in expected.items():
+        totals.setdefault(key.check_id, total)
+    return list(totals.values())
+
+
 def test_each_positions_check_evaluates_in_every_edition() -> None:
     evaluated = 0
     for run in RUNS:
         table = table_of(run.edition)
-        report = run_checks([table], [checks_for("p1_ten_columns", context(run.edition).period)])
+        checks = [checks_for("p1_ten_columns", context(run.edition).period)]
+        report = run_checks([table], checks)
         expected = expected_instances(table)
         keys = [result.key for result in report.results]
         assert sorted(set(expected) - set(keys)) == [], run.edition
@@ -67,5 +93,17 @@ def test_each_positions_check_evaluates_in_every_edition() -> None:
             assert got == expected[result.key], (run.edition, result.key)
             assert result.outcome is Outcome.PASS, (run.edition, result)
         assert report.findings == (), run.edition
+        totals = first_totals(expected)
+        assert len(totals) == 6, run.edition
+        for cell in totals:
+            moved = run_checks([planted(table, cell)], checks)
+            reads = {key for key, (total, parts) in expected.items() if cell in (total, *parts)}
+            assert [result.key for result in moved.results] == keys, (run.edition, cell)
+            for result in moved.results:
+                if result.key in reads:
+                    assert result.outcome is Outcome.FAIL, (run.edition, cell, result)
+                    assert result.residual in (1, -1), (run.edition, cell, result)
+                else:
+                    assert result.outcome is Outcome.PASS, (run.edition, cell, result)
         evaluated += len(report.results)
     assert evaluated == 4 * 1_174 + 600 + 180
