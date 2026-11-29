@@ -79,7 +79,7 @@ class CutPages:
     Attributes
     ----------
     era : Era
-        The era that the first grid page's header names.
+        The era every page is cut under.
     binding : Binding
         The first grid page's binding. Every page binds the same column names.
     pages : tuple[CutPage, ...]
@@ -108,12 +108,13 @@ def cut_pages(
     """Cut the pages of a table's run into raw rows, one binding of columns for all of them.
 
     A page is commentary when its text holds no signature regex of any era. A commentary page
-    before the first grid page is not cut and gives a WARN finding. The era is the one that the
-    first grid page's header names, and every later grid page must name it too. On each grid
-    page, the line number prefix leaves every body line, lanes come from the values, the bands
-    of group captions come from the vertical rules that cross the last header line, and each
-    body line is cut against the binding. Lanes never come from the rules, since the rules of
-    the positions table bound each group of three fund columns, not one column (QPOS-Q01).
+    before the first grid page is not cut and gives a WARN finding. The era is chosen from the
+    header of the first grid page that `positional` does not name, and the header of every such
+    page must choose it too. On each grid page, the line number prefix leaves every body line,
+    lanes come from the values, the bands of group captions come from the vertical rules that
+    cross the last header line, and each body line is cut against the binding. Lanes never come
+    from the rules, since the rules of the positions table bound each group of three fund
+    columns, not one column (QPOS-Q01).
 
     Parameters
     ----------
@@ -130,8 +131,8 @@ def cut_pages(
     Returns
     -------
     CutPages | Finding
-        The cut pages. Otherwise the BLOCK finding that stops the table, on its page, with the
-        subject ``"<doc sha8>:<table>"``: ``commentary_after_grid`` for a commentary page after
+        The cut pages. Otherwise the BLOCK finding that stops the table, with the subject
+        ``"<doc sha8>:<table>"``: ``commentary_after_grid`` for a commentary page after
         a grid page, ``no_grid_page`` when no page that the caller did not name prints an
         era's caption, a finding of `choose_era` when a page's header names no one era in
         range, ``eras_differ_by_page`` when a page names another era than the first, a finding of

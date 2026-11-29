@@ -487,8 +487,8 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
     is half of a sideways page number in the left margin (fact 9). QPOS-Q10 lists leading
     numbers in older editions, such as `24 First Judicial District`, and leaves their origin
     open. Step 7 checks whether they are the same thing.
-  - The P-1 captions of step 5 are written as FY2022 to FY2026 print them, in capitals (shape
-    5). Older editions may print other forms.
+  - The P-1 captions of step 5 are written as FY2022 to FY2026 print them (shape 5). Older
+    editions may print other forms.
   - The positions row schema and the registry hold FY2022 to FY2026 alone (S5-D). A row that
     some of those 20 editions do not print has periods that start at FY2022 Q1 or later, so an
     older edition has no row for Streets, Commerce, Aviation, City Representative, the Office of
