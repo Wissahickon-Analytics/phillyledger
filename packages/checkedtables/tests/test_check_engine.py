@@ -155,6 +155,26 @@ def test_exact_passes_a_zero_residual_and_fails_any_other() -> None:
     assert (off.outcome, off.residual, off.bound) == (Outcome.FAIL, 1, 0)
 
 
+ONE_OVER = table(root(n("8")), row("a", n("3")), row("b", n("4")))
+
+
+@pytest.mark.parametrize(
+    ("check", "rows"),
+    [
+        (
+            RowDifference("variance", "total", "general", "other", tolerance=EXACT),
+            table(row("a", n("10"), n("4"), n("7"))),
+        ),
+        (column_sum(Plus(Keys((key("a"), key("b"))))), ONE_OVER),
+        (CHILDREN, ONE_OVER),
+    ],
+    ids=("RowDifference", "ColumnSum", "ChildrenSum"),
+)
+def test_a_total_one_over_its_parts_fails(check: Check, rows: Table) -> None:
+    result = only(check, rows)
+    assert (result.outcome, result.residual) == (Outcome.FAIL, 1)
+
+
 def test_a_residual_must_stay_strictly_under_the_bound() -> None:
     per_unit = RowSum("split", "total", ("general", "other"), tolerance=PerOperand(Decimal(1)))
     near = only(per_unit, table(row("a", n("6"), n("3"), n("2"))))
