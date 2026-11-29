@@ -414,8 +414,7 @@ to `docs/plans/step-05.md`.
   values, as it does for the other five lists, and every list is the one of section 2.2. Design
   section 11.4.
 - **The 37 definitions** (November 28, 2026, S5-F). The prototype has no `DEFINITIONS` (fact
-  15). Each line comes from the comments of section 2.2 and the captions that the prototype
-  records, and the five `Quantity` members whose meaning is provisional name their caption. The
+  15). The five `Quantity` members whose meaning is provisional name their caption. The
   release manifest publishes the lines at step 6. The answer was taken on November 28, 2026
   while the owner was away, under his standing permission of November 27, and he has not seen
   the question. Design section 2.2.

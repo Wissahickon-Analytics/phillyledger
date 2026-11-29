@@ -1380,10 +1380,10 @@ DIM_VALUES: MappingProxyType[Dim, tuple[str, ...]]   # RESIDENCY and TAX_BASE; F
 DEFINITIONS: MappingProxyType[str, str]              # "kind.actual" -> one line, for the release manifest
 ```
 
-Step 5 wrote the 37 lines of `DEFINITIONS` from the comments above and the captions that the
-prototype records. The lines of five `Quantity` members, `encumbered_authorizations`,
-`authorizations_merged`, `not_accrued`, `vouchers_payable` and `mergers`, name the caption that
-prints the column, since their meaning is provisional until their table is built (section 17.3).
+Step 5 wrote the 37 lines of `DEFINITIONS`. The lines of five `Quantity` members,
+`encumbered_authorizations`, `authorizations_merged`, `not_accrued`, `vouchers_payable` and
+`mergers`, name the caption that prints the column, since their meaning is provisional until
+their table is built (section 17.3).
 
 ```python
 # datadesk/core/measures.py
