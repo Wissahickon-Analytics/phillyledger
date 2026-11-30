@@ -25,7 +25,10 @@ from checkedtables.kinds import UnreadableReason
 from datadesk.core.fetch import PeriodRefusal
 from datadesk.core.listings.titles import SkipReason
 from datadesk.core.records import NoteKind
+from datadesk.core.release.proof import Proof
+from datadesk.core.release.rows import BoundBy, EntityStatus
 from datadesk.core.tables import bib_common, collections_common, qcmr_common, supp_common
+from datadesk.core.vintage import VintagePolicy
 from datadesk.core.vocab import Dim, How, Kind, Quantity, Version, Window
 
 if TYPE_CHECKING:
@@ -504,6 +507,10 @@ def test_closed_lists_are_pinned() -> None:
         "transactions",
         "accounts",
     ]
+    assert [p.value for p in VintagePolicy] == ["all_vintages"]
+    assert [p.value for p in Proof] == ["arithmetic", "ocr_arithmetic", "acknowledged", "unchecked"]
+    assert [b.value for b in BoundBy] == ["caption", "position", "declared"]
+    assert [s.value for s in EntityStatus] == ["linked", "unknown", "none"]
 
 
 def report_budget() -> None:
