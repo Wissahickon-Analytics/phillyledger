@@ -4496,9 +4496,8 @@ Matching, in `match_acknowledgments`:
 2. An expectation in scope whose row key has an occurrence part is `refused` (change 6). An
    expectation of a document outside scope is in no list.
 3. For each other expectation in scope, find the failure with that key. None found gives `unused`.
-   A different residual, total page or operand gives `mismatched`, so two operands that change by
-   amounts that cancel reopen the failure (section 18.1). Otherwise the expectation claims the
-   failure.
+   A different residual, total page or `operands` tuple gives `mismatched`. Otherwise the
+   expectation claims the failure.
 4. A failure that one expectation claims is covered. One that two or more claim, in one
    acknowledgment or in several, gives `double_covered` and is in no other list.
 5. A `BLOCK` failure with no claim is `blocking`. A `WARN` failure with no claim is in no list.

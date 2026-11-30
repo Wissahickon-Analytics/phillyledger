@@ -45,8 +45,7 @@ class AckKind(StrEnum):
 class ExpectedFailure:
     """One failure that an acknowledgment covers, as a person read it on the page.
 
-    It claims a failure only when the residual, the page and every operand agree, so a changed
-    value reopens the failure even when the residual stays the same (design section 18.1).
+    It claims a failure only when the residual, the page and the `operands` tuple agree.
 
     Attributes
     ----------
@@ -128,7 +127,7 @@ class Gate:
     unused : tuple[tuple[str, ExpectedFailure], ...]
         Each expectation whose key no failure has, with the id of its acknowledgment.
     mismatched : tuple[tuple[str, ExpectedFailure, Result], ...]
-        Each expectation whose failure differs from it in residual, page or an operand, with
+        Each expectation whose failure differs from it in residual, page or `operands`, with
         the id of its acknowledgment and the failure.
     double_covered : tuple[Result, ...]
         Each failure that two or more expectations claim. It is in no other list.
@@ -171,7 +170,7 @@ def match_acknowledgments(
 
     Each expectation in scope is refused when its row key has an occurrence part, else unused
     when no failure has its key, else mismatched when the failure differs from it in residual,
-    page or an operand, and else it claims the failure. A failure that one expectation claims is
+    page or `operands`, and else it claims the failure. A failure that one expectation claims is
     covered, one that two or more claim is double covered, and a BLOCK failure that none claims
     blocks.
 
