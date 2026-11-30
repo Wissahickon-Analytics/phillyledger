@@ -1,45 +1,128 @@
 """Read the checkout's files once, and hand their text to the pure loaders."""
 
-from dataclasses import dataclass
 from pathlib import Path
+from typing import assert_never
 
 from checkedtables.table import Finding, Severity
 from datadesk.core.catalog import SourceCatalog, load_catalog
+from datadesk.core.context import RepoSnapshot
 from datadesk.core.domain import ArchiveIndex
 from datadesk.core.fetch import INDEX_PATH
 from datadesk.core.index import parse_index
+from datadesk.core.registry.load import Refused, load_registry
+from datadesk.core.registry.model import Registry
+from datadesk.core.rowschemas import RowSchemaSource, load_row_schema
 
 CATALOG_PATH = "packages/datadesk/src/datadesk/data/catalog.toml"
+REGISTRY_PATH = "packages/datadesk/src/datadesk/data/registry"
+ROWS_PATH = "packages/datadesk/src/datadesk/data/rows"
 
 
-@dataclass(frozen=True, slots=True)
-class RepoSnapshot:
-    """What a command reads from the checkout: the source catalog and the archive index."""
+def gather_repo(root: Path) -> RepoSnapshot | Refused:
+    """Read the catalog, the index, the registry and the row schemas from the checkout at `root`.
 
-    catalog: SourceCatalog
-    index: ArchiveIndex
+    The registry is every ``.toml`` file under `REGISTRY_PATH`, in path order, and the row
+    schemas are the ``<table>.toml`` files of `ROWS_PATH`, each named by its table.
 
-
-def gather_repo(root: Path) -> RepoSnapshot | tuple[Finding, ...]:
-    """Read the catalog and the index from the checkout at `root`.
-
-    Every problem comes back as a BLOCK finding: catalog_unreadable or index_unreadable for a
-    file that cannot be read or is not UTF-8, each finding of `load_catalog`, and
-    index_unreadable for an index that `parse_index` refuses.
+    Returns
+    -------
+    RepoSnapshot or Refused
+        The snapshot, or every problem of the checkout as a BLOCK finding: catalog_unreadable,
+        index_unreadable, registry_unreadable or rowschema_unreadable for a file that cannot be
+        read or is not UTF-8, and for a registry or rows folder that is not there; each finding
+        of `load_catalog`, `load_registry` and `load_row_schema`; and index_unreadable for an
+        index that `parse_index` refuses.
     """
-    catalog_text = _read(root, CATALOG_PATH, "catalog_unreadable")
-    index_text = _read(root, INDEX_PATH, "index_unreadable")
-    catalog = load_catalog(catalog_text) if isinstance(catalog_text, str) else (catalog_text,)
-    index = _read_index(index_text) if isinstance(index_text, str) else index_text
-    match catalog, index:
-        case SourceCatalog(), ArchiveIndex():
-            return RepoSnapshot(catalog, index)
-        case SourceCatalog(), Finding():
-            return (index,)
-        case tuple(), Finding():
-            return (*catalog, index)
-        case tuple(), ArchiveIndex():
-            return catalog
+    catalog = _catalog(root)
+    index = _index(root)
+    registry = _registry(root)
+    rows = _rows(root)
+    match catalog, index, registry, rows:
+        case SourceCatalog(), ArchiveIndex(), Registry(), tuple():
+            return RepoSnapshot(catalog, index, registry, rows)
+        case _:
+            parts = (catalog, index, registry, rows)
+            refused = (part for part in parts if isinstance(part, Refused))
+            return Refused(tuple(finding for part in refused for finding in part.findings))
+
+
+def _catalog(root: Path) -> SourceCatalog | Refused:
+    match _read(root, CATALOG_PATH, "catalog_unreadable"):
+        case str() as text:
+            return load_catalog(text)
+        case Finding() as finding:
+            return Refused((finding,))
+        case unhandled:
+            assert_never(unhandled)
+
+
+def _index(root: Path) -> ArchiveIndex | Refused:
+    match _read(root, INDEX_PATH, "index_unreadable"):
+        case str() as text:
+            try:
+                return parse_index(text)
+            except (KeyError, TypeError, ValueError) as error:
+                return Refused((_unreadable("index_unreadable", INDEX_PATH, error),))
+        case Finding() as finding:
+            return Refused((finding,))
+        case unhandled:
+            assert_never(unhandled)
+
+
+def _registry(root: Path) -> Registry | Refused:
+    match _texts(root, REGISTRY_PATH, "**/*.toml", "registry_unreadable"):
+        case tuple() as texts:
+            return load_registry(texts)
+        case Refused() as refused:
+            return refused
+        case unhandled:
+            assert_never(unhandled)
+
+
+def _rows(root: Path) -> tuple[RowSchemaSource, ...] | Refused:
+    """Load each row schema file under the name of its table, or refuse every file that fails."""
+    match _texts(root, ROWS_PATH, "*.toml", "rowschema_unreadable"):
+        case tuple() as texts:
+            pass
+        case Refused() as refused:
+            return refused
+        case unhandled:
+            assert_never(unhandled)
+    sources: list[RowSchemaSource] = []
+    findings: list[Finding] = []
+    for path, text in texts:
+        match load_row_schema(Path(path).stem, text):
+            case RowSchemaSource() as source:
+                sources.append(source)
+            case Refused() as refused:
+                findings += refused.findings
+            case unhandled:
+                assert_never(unhandled)
+    return Refused(tuple(findings)) if findings else tuple(sources)
+
+
+def _texts(
+    root: Path, folder: str, pattern: str, code: str
+) -> tuple[tuple[str, str], ...] | Refused:
+    """Read each file of a checkout folder that `pattern` matches, as its path and its text.
+
+    The paths are relative to `root`, in order. A folder that is not there is one finding, and
+    so is each file that cannot be read.
+    """
+    if not (root / folder).is_dir():
+        return Refused((Finding(Severity.BLOCK, code, folder, "no such folder"),))
+    paths = sorted(str(path.relative_to(root)) for path in (root / folder).glob(pattern))
+    texts: list[tuple[str, str]] = []
+    findings: list[Finding] = []
+    for path in paths:
+        match _read(root, path, code):
+            case str() as text:
+                texts.append((path, text))
+            case Finding() as finding:
+                findings.append(finding)
+            case unhandled:
+                assert_never(unhandled)
+    return Refused(tuple(findings)) if findings else tuple(texts)
 
 
 def _read(root: Path, path: str, code: str) -> str | Finding:
@@ -47,13 +130,6 @@ def _read(root: Path, path: str, code: str) -> str | Finding:
         return (root / path).read_text(encoding="utf-8")
     except (OSError, UnicodeDecodeError) as error:
         return _unreadable(code, path, error)
-
-
-def _read_index(text: str) -> ArchiveIndex | Finding:
-    try:
-        return parse_index(text)
-    except (KeyError, TypeError, ValueError) as error:
-        return _unreadable("index_unreadable", INDEX_PATH, error)
 
 
 def _unreadable(code: str, path: str, error: Exception) -> Finding:

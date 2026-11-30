@@ -149,7 +149,11 @@ def test_a_parse_context_refuses_a_file_the_index_lacks() -> None:
 def test_run_parse_job_parses_the_job_s_table_from_the_document() -> None:
     parsed = run_parse_job(JOB, Document(SHA, ()), parse_context(JOB, REPO))
     assert isinstance(parsed, ParsedDocument)
-    assert (parsed.version, parsed.table, parsed.doc) == (VERSION, "qcmr_positions", Document(SHA, ()))
+    assert (parsed.version, parsed.table, parsed.doc) == (
+        VERSION,
+        "qcmr_positions",
+        Document(SHA, ()),
+    )
     assert isinstance(parsed.result, Failed)
     assert {finding.severity for finding in parsed.result.findings} == {Severity.BLOCK}
 

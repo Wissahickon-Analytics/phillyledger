@@ -42,8 +42,16 @@ TABLE = Table(
     (PAGE,),
     (Column("count", ValueKind.COUNT, "COUNT", True), Column("other", ValueKind.COUNT, "", True)),
     (
-        row(FINANCE, "Finance", (FINANCE_126, Amount(Decimal(14), "14", (ref(2),), SourceKind.TEXT_LAYER))),
-        row(POLICE, "Police", (Amount(Decimal(1234), "1,234", (ref(4),), SourceKind.TEXT_LAYER), Blank())),
+        row(
+            FINANCE,
+            "Finance",
+            (FINANCE_126, Amount(Decimal(14), "14", (ref(2),), SourceKind.TEXT_LAYER)),
+        ),
+        row(
+            POLICE,
+            "Police",
+            (Amount(Decimal(1234), "1,234", (ref(4),), SourceKind.TEXT_LAYER), Blank()),
+        ),
     ),
 )
 READING = ReviewedReading(

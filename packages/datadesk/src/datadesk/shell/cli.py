@@ -19,16 +19,18 @@ from checkedtables.refs import Sha256
 from checkedtables.table import Finding
 from checkedtables.words import Page
 from datadesk.core.codec import render_fixture
+from datadesk.core.context import RepoSnapshot
 from datadesk.core.domain import EditionKey, Stage
 from datadesk.core.fetch import FetchPlan, pdf_key
 from datadesk.core.listings import Listing, parse_listing
 from datadesk.core.parse_plan import WordJob, word_key
+from datadesk.core.registry.load import Refused
 from datadesk.core.watch import plan_watch
 from datadesk.shell.adapters.cache_dir import DirCache
 from datadesk.shell.adapters.http_saved import SavedFolderError, SavedHttp
 from datadesk.shell.adapters.pdf_pdfplumber import PdfPlumberReader
 from datadesk.shell.adapters.s3 import s3_store
-from datadesk.shell.gather import RepoSnapshot, gather_repo
+from datadesk.shell.gather import gather_repo
 from datadesk.shell.ports import (
     Deps,
     EffectError,
@@ -108,8 +110,8 @@ def fetch_command(deps: Deps, root: Path, source: str, today: date) -> FetchRun:
     match repo:
         case RepoSnapshot():
             pass
-        case tuple():
-            raise FetchStopped(_findings("the checkout cannot be read", repo))
+        case Refused():
+            raise FetchStopped(_findings("the checkout cannot be read", repo.findings))
         case _:
             assert_never(repo)
     if source not in (listed.id for listed in repo.catalog.entries):
@@ -182,8 +184,8 @@ def fixture_command(
     match repo:
         case RepoSnapshot():
             pass
-        case tuple():
-            raise FixtureStopped(_findings("the checkout cannot be read", repo))
+        case Refused():
+            raise FixtureStopped(_findings("the checkout cannot be read", repo.findings))
         case _:
             assert_never(repo)
     version = repo.index.by_sha(doc_sha256)
@@ -250,8 +252,8 @@ def crops_command(
     match repo:
         case RepoSnapshot():
             pass
-        case tuple():
-            raise CropsStopped(_findings("the checkout cannot be read", repo))
+        case Refused():
+            raise CropsStopped(_findings("the checkout cannot be read", repo.findings))
         case _:
             assert_never(repo)
     stems: dict[Sha256, str] = {}

@@ -10,6 +10,7 @@ from types import MappingProxyType
 from typing import Any
 
 from checkedtables.table import Finding, Severity
+from datadesk.core.registry.load import Refused
 
 
 class ListingShape(StrEnum):
@@ -79,8 +80,8 @@ FIELDS: MappingProxyType[str, type] = MappingProxyType(
 )
 
 
-def load_catalog(text: str) -> SourceCatalog | tuple[Finding, ...]:
-    """Read the text of catalog.toml, or return every problem in it as a BLOCK finding.
+def load_catalog(text: str) -> SourceCatalog | Refused:
+    """Read the text of catalog.toml, or refuse it with every problem in it as a BLOCK finding.
 
     The file holds one `[[source]]` table for each listing, with the six fields of `SourceEntry`.
     The codes are catalog_not_toml, catalog_unknown_field for a key other than `source` or a field
@@ -90,7 +91,7 @@ def load_catalog(text: str) -> SourceCatalog | tuple[Finding, ...]:
     try:
         tables = loads(text)
     except TOMLDecodeError as error:
-        return (_block("catalog_not_toml", "catalog", str(error)),)
+        return Refused((_block("catalog_not_toml", "catalog", str(error)),))
     findings = [
         _block("catalog_unknown_field", "catalog", f"unknown key {key}")
         for key in tables
@@ -98,7 +99,9 @@ def load_catalog(text: str) -> SourceCatalog | tuple[Finding, ...]:
     ]
     sources = tables.get("source", [])
     if not isinstance(sources, list) or not all(isinstance(fields, dict) for fields in sources):
-        return (*findings, _block("catalog_wrong_type", "source", "not an array of tables"))
+        return Refused(
+            (*findings, _block("catalog_wrong_type", "source", "not an array of tables"))
+        )
     entries: list[SourceEntry] = []
     for number, fields in enumerate(sources, 1):
         read = _entry(number, fields)
@@ -111,7 +114,7 @@ def load_catalog(text: str) -> SourceCatalog | tuple[Finding, ...]:
         _block("catalog_duplicate_id", id, f"{id} names more than one source")
         for id in _repeated(ids)
     ]
-    return tuple(findings) or SourceCatalog(tuple(entries))
+    return Refused(tuple(findings)) if findings else SourceCatalog(tuple(entries))
 
 
 def _entry(number: int, fields: dict[str, Any]) -> SourceEntry | list[Finding]:

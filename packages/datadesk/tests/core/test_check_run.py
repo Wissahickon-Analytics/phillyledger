@@ -51,6 +51,4 @@ def test_check_all_refuses_two_files_of_one_edition() -> None:
 
 def test_checks_for_document_declares_the_checks_of_each_table_s_era() -> None:
     table = Table(TableId(TABLE), Sha256("a" * 64), "p1_ten_columns", (35,), (), ())
-    assert checks_for_document(entry(TABLE), [table], JUNE) == (
-        checks_for("p1_ten_columns", JUNE),
-    )
+    assert checks_for_document(entry(TABLE), [table], JUNE) == (checks_for("p1_ten_columns", JUNE),)
