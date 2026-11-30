@@ -1,17 +1,20 @@
-from decimal import Decimal
+from dataclasses import replace
+from decimal import ROUND_FLOOR, Context, Decimal, Inexact, Rounded, localcontext
 
 from packages.checkedtables.tests.built import SHA, n, row, table
 from packages.checkedtables.tests.gated import (
     SCENARIO,
     SCENARIO_ACKS,
     SCOPE,
+    SPLIT,
     ack,
     checked,
     expect,
     failure_of,
 )
 
-from checkedtables.checks.acks import match_acknowledgments
+from checkedtables.checks.acks import Gate, match_acknowledgments
+from checkedtables.checks.dsl import EXACT, Absolute, declare
 from checkedtables.checks.report import render_text, report_rows
 
 REPORT = checked(
@@ -22,6 +25,22 @@ REPORT = checked(
     )
 )
 GATE = match_acknowledgments(REPORT, [ack("ack-1", expect(failure_of(REPORT, "covered")))], SCOPE)
+SMALL = checked(
+    table(
+        row("covered", n("0.000000125"), n("0.000000061"), n("0.000000062")),
+        row("open", n("0.000000135"), n("0.000000061"), n("0.000000062")),
+    ),
+    checks=declare("t", EXACT).add(replace(SPLIT, tolerance=Absolute(Decimal("0.0000000005")))),
+)
+SMALL_ACKS = (
+    ack("small", expect(failure_of(SMALL, "covered"))),
+    ack("stale", replace(expect(failure_of(SMALL, "open")), residual=Decimal("0.000000011"))),
+)
+
+
+def small_gate() -> tuple[Gate, tuple[tuple[str, ...], ...], str]:
+    gate = match_acknowledgments(SMALL, SMALL_ACKS, SCOPE)
+    return gate, report_rows(SMALL, gate), render_text(SMALL, gate)
 
 
 def test_report_rows_give_the_header_then_one_row_for_each_result() -> None:
@@ -104,4 +123,28 @@ def test_render_text_groups_every_kind_of_open_item_by_document_and_check() -> N
         "no document\n"
         "  findings\n"
         "    missing_row :t:line=x: m\n"
+    )
+
+
+def test_the_callers_decimal_context_changes_no_gate_row_or_text() -> None:
+    gate, rows, text = small_gate()
+    assert ([ack_id for _, ack_id in gate.covered], len(gate.mismatched)) == (["small"], 1)
+    caller = Context(prec=2, rounding=ROUND_FLOOR, capitals=0, traps=[Inexact, Rounded])
+    with localcontext(caller):
+        assert small_gate() == (gate, rows, text)
+
+
+def test_a_residual_and_a_bound_are_written_in_fixed_point() -> None:
+    _, rows, text = small_gate()
+    assert [line[7:9] for line in rows[1:]] == [
+        ("0.000000002", "0.0000000005"),
+        ("0.000000012", "0.0000000005"),
+    ]
+    assert text == (
+        "gate blocked: results 2, failures 2, covered 1\n"
+        "aaaaaaaa\n"
+        "  split\n"
+        "    blocking t line=open total: fail, residual 0.000000012, bound 0.0000000005, page 1\n"
+        "    mismatched stale t line=open total: expects residual 0.000000011, page 1;"
+        " differs in residual\n"
     )
