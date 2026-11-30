@@ -448,9 +448,6 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
     for Commerce with Aviation, 690, under the key of the Commerce department, and Aviation's
     read 0 (fact 13, answer 4). The publisher restated the prior-year columns for `Streets` in
     FY2026 and did not for `Commerce`.
-  - Rows that some editions do not print. `City Representative` is absent from nine editions
-    and `Office of Arts and Culture` from five, and no page says where their positions are
-    counted then (fact 12). The all-funds check will show whether the totals still tie.
   - Two ids that the old release lacks. A department keeps its id from the old
     `config/entities.yml`, so step 6 can compare by entity. The old file files `Streets` through
     FY2025 under `phl_rollup_streets_and_sanitation`, where step 5 has
@@ -578,19 +575,39 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
   real pages, before a table module is written. The files named here are the old repo's copies
   under `../gov-budget-data/data/phila/collections/`, and some are cut from the publisher's
   files, so the plan probes the archived bytes first.
-- **The FY2022 year-end of `Managing Director's Office` differs between editions, a note for the
-  step 6 plan** (November 28, 2026, from the hub's arithmetic pass over the 20 parsed P-1 tables at
-  `6848f2e`; pull request 59 holds the run). The four FY2023 editions (`2022-09-30`, `2022-12-31`,
-  `2023-03-31` and `2023-06-30`) print the row's prior year, the FY2022 year-end actual, as 324
-  General and 439 Total. The `2022-06-30` edition prints its month-end actual as 311 General and
-  426 Total. `TOTAL ALL FUNDS` carries the same 13: 21,055 against 21,042 General, and 26,432
-  against 26,419 Total. The numbers were recounted from the word fixtures. On the other 2,690 of
-  the 2,706 cells compared, the prior-year block of an edition equals the month-end actual block
-  of the June edition before it. 44 rows had no row of the same key in that June edition and were
-  not compared. The QPOS dossier had this comparison as unknown. Step 6's check says the Q4
-  FY2024 quarter-end count and the FY2025 "Year-End Actual" are one subject. The same pair for
-  FY2022 and FY2023 prints two values, so the step 6 plan decides how that stands in the release
-  before a cross-edition check is declared.
+- **The cross-edition checks, a note for the step 8 plan** (November 28, 2026, from the hub's
+  arithmetic pass over the 20 parsed P-1 tables at `6848f2e`; pull request 59 holds the run.
+  Updated November 30, 2026, S6-D). The owner moved the cross-edition checks of
+  `core/checks/series.py` to step 8, with the first cross-table check (decision 24). A `CellSel`
+  names a table, a row and a column and no file, so the kit's closed check types change for a
+  check that compares two editions, with their pin test and the design (hard rule 6). The first
+  such check on P-1 reports 16 known differences (`docs/plans/step-06.md`, fact 6). The four
+  FY2023 editions (`2022-09-30`, `2022-12-31`, `2023-03-31` and `2023-06-30`) print the prior
+  year of `Managing Director's Office`, the FY2022 year-end actual, as 324 General and 439 Total.
+  The `2022-06-30` edition prints its month-end actual as 311 General and 426 Total. `TOTAL ALL
+  FUNDS` carries the same 13: 21,055 against 21,042 General, and 26,432 against 26,419 Total. The
+  numbers were recounted from the word fixtures. On the other 2,690 of the 2,706 cells compared,
+  the prior-year block of an edition equals the month-end actual block of the June edition before
+  it. 44 rows had no row of the same key in that June edition and were not compared. Both June
+  2022 values publish, each canonical in its own window (`docs/plans/step-06.md`, shape 10), and
+  the check is WARN (section 8.1), so it reports them and blocks no edition.
+- **The acknowledgment loader, a note for the step 7 plan** (November 30, 2026, S6-D). Design
+  section 8.4 keeps one file of acknowledgments for each edition at
+  `datadesk/data/acks/<dataset>/<edition id>.toml`, and an edition id holds colons, as
+  `qcmr:2008-12-31:none` does. Windows refuses a colon in a file name, so the loader's plan
+  names the files in a form with no colon, such as the fixture stem
+  `qcmr_2008_12_31` that `_fixture_stem` in `shell/cli.py` writes. The loader and `load_records`
+  are built at step 7 with the first record, and `check_all` matches against no acknowledgment
+  until then. `RepoSnapshot` gains the records, and `parse_context` and `check_all` both read the
+  readings of a file from them, since `verify_cell_provenance` applies the reading that a cell
+  names and a reading the records lack is a `provenance_mismatch`.
+- **`verify_cell_provenance` applies no dash rule and no confidence floor, a note for the plans
+  of steps 7 and 9** (November 30, 2026, S6-D). It lexes a cell's words and applies the reading
+  the cell names, and `assemble` also gives a dash the meaning of the `DashRule` that covers it
+  and makes an OCR `Amount` with a word under the floor `Unreadable`. So a cell that a dash rule
+  or the floor changed is a `provenance_mismatch`. No P-1 cell of FY2022 to FY2026 is either.
+  Step 7 reads the first OCR pages and step 9 has the first dash rule (August 2026), and each
+  extends the function before its first such cell, with its signature in design section 3.2.
 - **The step 5 follow-ups that belong to a later step, for the plans of steps 6, 7, 8, 9, 10
   and 13** (November 28, 2026, the step 5 cleanup). 31 of the 58 items kept in
   `docs/followups.md`, under "Follow-ups after step 5", name a later step's plan. Each step's
