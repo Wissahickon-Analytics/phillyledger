@@ -1,6 +1,9 @@
-"""The word key and the word job: which pages of a file to read, and where the words are cached.
+"""Which pages of a file to read and where their words are cached, and one table's parse of it.
 
-`ParseJob`, `ParsePlan`, `plan_parse` and `plan_ocr` join at the steps that have tables and OCR.
+A `WordJob` names the pages and the cache key of their words. A `ParseJob` names one table of
+one file, `parse_context` gives the parser what it reads beside the words, and `run_parse_job`
+runs the table's parser. `ParsePlan`, `plan_parse` and `plan_ocr` join at the steps that run
+the parser on the archive and read OCR.
 """
 
 from dataclasses import dataclass
@@ -9,8 +12,15 @@ from json import dumps
 from re import compile
 
 from checkedtables.kinds import SourceKind
+from checkedtables.records import CellRecords
 from checkedtables.refs import Sha256
+from checkedtables.words import Document
 from datadesk.core.codec import FORMAT
+from datadesk.core.context import ParseContext, ParsedDocument, RepoSnapshot
+from datadesk.core.rowschemas import schema_for
+from datadesk.core.tables.catalog import entry
+
+CONFIDENCE_FLOOR = 95.0
 
 _WORD_KEY = compile(r"[0-9a-f]{64}")
 
@@ -96,3 +106,67 @@ class WordJob:
             raise ValueError(f"a word job asks for a page below 1: {self.pages}")
         if list(self.pages) != sorted(set(self.pages)):
             raise ValueError(f"a word job's pages are not strictly ascending: {self.pages}")
+
+
+@dataclass(frozen=True, slots=True)
+class ParseJob:
+    """One table to read from the words of one file.
+
+    The parse result is not cached, so the job holds no key of its own (design section 18.4).
+
+    Attributes
+    ----------
+    doc_sha256 : Sha256
+        The sha256 of the publisher file.
+    table : str
+        The name of a `TABLES` entry.
+    word_keys : tuple[WordKey, ...]
+        The cache entries whose pages join into the document the parser reads.
+    """
+
+    doc_sha256: Sha256
+    table: str
+    word_keys: tuple[WordKey, ...]
+
+
+def parse_context(job: ParseJob, repo: RepoSnapshot) -> ParseContext:
+    """Give the parser of a job what it reads beside the words of the job's file.
+
+    The context holds the file's index entry, the job's row schema narrowed by `schema_for` to
+    the file's edition, when the table has a schema file, and the registry. It holds no reading,
+    dash rule, note or `TablePages` record, since `RepoSnapshot` holds no records. Its
+    confidence floor is `CONFIDENCE_FLOOR`, the one floor of every series (decision 8). An OCR
+    word under it needs a reviewed reading.
+
+    Raises
+    ------
+    KeyError
+        When the index holds no file of the job's sha, which is a bug of the job's builder.
+    """
+    version = repo.index.by_sha(job.doc_sha256)
+    if version is None:
+        raise KeyError(job.doc_sha256)
+    schemas = tuple(
+        schema_for(source, version, repo.registry)
+        for source in repo.rows
+        if source.table == job.table
+    )
+    records = CellRecords((), (), CONFIDENCE_FLOOR)
+    return ParseContext(version, schemas, repo.registry, records, (), ())
+
+
+def run_parse_job(job: ParseJob, doc: Document, ctx: ParseContext) -> ParsedDocument:
+    """Run the parser of the job's table on the words of the job's file.
+
+    Raises
+    ------
+    ValueError
+        When the document, the job and the context are not all of one file, so a table never
+        takes the period of another edition (F064).
+    KeyError
+        When `TABLES` has no entry of the job's table.
+    """
+    if not doc.sha256 == job.doc_sha256 == ctx.version.sha256:
+        shas = ", ".join(sha[:8] for sha in (doc.sha256, job.doc_sha256, ctx.version.sha256))
+        raise ValueError(f"the document, the job and the context name the files {shas}")
+    return ParsedDocument(ctx.version, job.table, doc, entry(job.table).parse(doc, ctx))
