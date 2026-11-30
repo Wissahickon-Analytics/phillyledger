@@ -213,6 +213,9 @@ class Subject:
 
     Attributes
     ----------
+    dims : Dims
+        The column's slices, sorted, so two columns that give them in two orders are one
+        subject.
     start : date or None
         The window's first day, or None for a level, which only its end date dates.
     end : date
@@ -333,7 +336,7 @@ def subject_of(spec: MeasureSpec, scope: Scope) -> Subject | None:
                 stated.kind,
                 stated.version,
                 stated.quantity,
-                stated.dims,
+                tuple(sorted(stated.dims)),
                 spec.unit,
                 start,
                 period.end,
@@ -345,7 +348,11 @@ def subject_of(spec: MeasureSpec, scope: Scope) -> Subject | None:
 
 
 def description(meaning: Meaning) -> tuple[object, ...]:
-    """Return a meaning in the form the catalog rules compare, so no two columns share one."""
+    """Return a meaning in the form the catalog rules compare, so no two columns share one.
+
+    The dims are sorted, so two meanings that give one set of slices in two orders are one
+    description.
+    """
     match meaning:
         case Stated():
             return (
@@ -356,10 +363,10 @@ def description(meaning: Meaning) -> tuple[object, ...]:
                 meaning.year,
                 meaning.month,
                 meaning.quantity,
-                meaning.dims,
+                tuple(sorted(meaning.dims)),
             )
         case Derived():
-            return ("derived", meaning.how, meaning.of, meaning.dims)
+            return ("derived", meaning.how, meaning.of, tuple(sorted(meaning.dims)))
         case NotPublished():
             return ("not_published", meaning.reason)
         case _:

@@ -256,6 +256,21 @@ def test_the_description_tells_apart_every_field_but_nothing_else() -> None:
     assert len(set(descriptions)) == len(descriptions)
 
 
+def test_two_columns_with_the_same_dims_in_another_order_are_one_subject_and_description() -> None:
+    dims = ((Dim.FUND, "phl_fund_general"), (Dim.RESIDENCY, "resident"))
+    given = replace(ACTUAL, dims=dims)
+    turned = replace(ACTUAL, dims=dims[::-1])
+    assert description(given) == description(turned)
+    assert description(Derived(How.SHARE, ("all",), dims)) == description(
+        Derived(How.SHARE, ("all",), dims[::-1])
+    )
+    subjects = [
+        subject_of(spec("c", meaning, Basis.FLOW), scope(Q2_FY2024)) for meaning in (given, turned)
+    ]
+    assert subjects[0] == subjects[1]
+    assert subjects[0] is not None and subjects[0].dims == dims
+
+
 def test_a_row_override_replaces_the_column_spec_on_the_rows_that_carry_its_parts() -> None:
     adopted = spec(
         "adopted", Stated(Kind.BUDGET, Window.FISCAL_YEAR, version=Version.ADOPTED), Basis.FLOW
