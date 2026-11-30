@@ -1484,7 +1484,7 @@ class Subject:                         # what a stated value is about, apart fro
     kind: Kind
     version: Version
     quantity: Quantity | None
-    dims: Dims
+    dims: Dims                         # sorted, so one set of slices given in two orders is one subject
     unit: str                          # added after the Codex review: counts never meet dollars
     start: date | None                 # None for a point value: only the date matters
     end: date
@@ -1522,7 +1522,9 @@ overrides on `line=opening_balance` and `line=closing_balance` say so. O-3 does 
 must disagree on some key part, so no cell matches two.
 
 `subject_of` turns a stated column and a scope into a `Subject`: kind, version, quantity,
-dimensions and dates. The window is left out, so a fiscal year to date that ends June 30 and a
+dimensions and dates. It sorts the dimensions, and `description` sorts them too, so two columns
+that give one set of dimensions in two orders are one subject and one description (F084). The
+window is left out, so a fiscal year to date that ends June 30 and a
 prior-year actual for the same fiscal year are one subject. A point value keeps only its end
 date, so a quarter-end count on June 30 and next year's "Year-End Actual" are one subject.
 `select_canonical` and the cross-edition checks group by subject (section 6.4).
@@ -1737,17 +1739,35 @@ What this makes impossible:
 # datadesk/core/vintage.py
 class VintagePolicy(StrEnum):
     ALL_VINTAGES = "all_vintages"          # QCMR, collections, BiB, supplemental, QSMR
-    NEWEST_COVERING = "newest_covering"    # BIRT, wage residency
-    CURRENT_COLUMN = "current_column"      # sales, RTT, wage by industry
+    # step 10 adds NEWEST_COVERING (BIRT, wage residency) and CURRENT_COLUMN (sales, RTT,
+    # wage by industry), with the datasets that use them
+```
+
+```python
+# datadesk/core/release/proof.py
+class Proof(StrEnum):
+    ARITHMETIC = "arithmetic"          # text-layer or reviewed cell in a PASS; says nothing about binding
+    OCR_ARITHMETIC = "ocr_arithmetic"  # OCR cell in a PASS: totals tie, digits not proven (change 4)
+    ACKNOWLEDGED = "acknowledged"      # in a covered failure and no open one; wins over a PASS
+    UNCHECKED = "unchecked"
+
+
+CellAt = tuple[TableId, RowKey, str]   # table, row key, column
+
+
+@dataclass(frozen=True, slots=True)
+class CellProof:
+    proof: Proof
+    check_ids: tuple[str, ...]     # the checks with a PASS that reads the cell, sorted, each once
+    ack_ids: tuple[str, ...]       # the acknowledgments of covered failures that read it, sorted
+
+
+ProofMap = MappingProxyType[CellAt, CellProof]   # one for each Amount cell
 ```
 
 ```python
 # datadesk/core/release/rows.py
-class Proof(StrEnum):
-    ARITHMETIC = "arithmetic"          # text-layer or reviewed cell in a PASS; says nothing about binding
-    OCR_ARITHMETIC = "ocr_arithmetic"  # OCR cell in a PASS: totals tie, digits not proven (change 4)
-    ACKNOWLEDGED = "acknowledged"      # in a covered failure; wins over a PASS on the same cell
-    UNCHECKED = "unchecked"
+DERIVED = "derived"                    # the kind of a derived column's rows, outside Kind
 
 
 class BoundBy(StrEnum):
@@ -1756,54 +1776,63 @@ class BoundBy(StrEnum):
     DECLARED = "declared"              # TablePages record chose the pages
 
 
+class EntityStatus(StrEnum):
+    LINKED = "linked"
+    UNKNOWN = "unknown"                # registry Unknown (section 7.3)
+    NONE = "none"                      # a total, a Civilian row
+
+
 @dataclass(frozen=True, slots=True)
 class ReleaseRow:
     dataset: str
-    edition_id: str
+    edition_id: str                # EditionKey.id(): "qcmr:2024-06-30:none"
     doc_sha256: Sha256
     table: str
-    table_instance: str            # "fund=phl_fund_general"
-    row_key: str
-    row_kind: str
-    label_printed: str
-    marks: str
+    table_instance: str            # "fund=phl_fund_general"; empty for a table printed once
+    row_key: str                   # str(RowKey): "breakdown=civilian|dept=phl_dept_police"
+    row_kind: RowKind
+    label_printed: str             # the label's words, marks kept, line number dropped
+    marks: str                     # the label's marks in print order, joined by a space
     entity_id: str | None
-    entity_status: str             # linked, unknown, none
+    entity_status: EntityStatus    # LINKED or NONE in a closed table
     column: str
-    caption_printed: str
-    kind: str                      # actual, budget, projection, derived
-    version: str                   # adopted, revised, proposed, target; "none" unless kind is budget
-    window: str                    # month, quarter, fiscal_ytd, calendar_ytd, fiscal_year, calendar_year, tax_year
-    quantity: str | None           # set when the column counts something other than the table's main quantity
-    dims: str                      # "fund=phl_fund_general", sorted and joined; empty when the column carries none
-    how: str | None                # derived columns: difference, percent_change, ratio, share, annual_growth
-    derived_from: str | None       # derived columns: the operand columns, "actual,prior_actual"
-    value: Decimal | None          # after scale; None unless the cell is an Amount
+    caption_printed: str           # Column.caption
+    kind: str                      # a Kind value, or DERIVED; any other raises ValueError
+    version: Version               # NONE unless kind is budget
+    window: Window
+    quantity: Quantity | None      # set when the column counts something other than the table's main quantity
+    dims: str                      # "fund=phl_fund_general", sorted and joined by "|"; empty when the column carries none
+    how: How | None                # derived columns only
+    derived_from: str | None       # derived columns: the operand columns joined by ",", "adopted_total,actual_total"
+    value: Decimal | None          # printed x scale, exact in a context the function owns; None unless the cell is an Amount
     printed: str | None            # verbatim cell text
     mark_meaning: str | None       # "zero", "no_value", "not_applicable"
     unit: str
     scale: Decimal
-    value_year: int
+    value_year: int                # the period end's fiscal year for fiscal_ytd and fiscal_year, its calendar year otherwise
     period_start: date
     period_end: date
-    basis: str
-    reading: str                   # direct, reviewed
+    basis: Basis
+    reading: Reading
     review_id: str | None
     page: int
     box: str                       # "x0,top,x1,bottom" rounded to 0.01 pt
-    word_source: str
+    word_source: SourceKind
     proof: Proof
     bound_by: BoundBy
-    check_ids: str                 # sorted, joined
-    ack_ids: str
+    check_ids: str                 # CellProof.check_ids joined by ","
+    ack_ids: str                   # CellProof.ack_ids joined by ","
     is_canonical: bool
+    # __post_init__: ValueError for a kind outside Kind and DERIVED, and for an optional text
+    # field that is "" rather than None
 ```
 
 The row carries what a reader needs to open the page and see the number (VAL section 6.1). That
 is the file hash, page, box, source, method and proof. It also carries the column's description
 in the vocabulary of section 2.2, so a reader filters on `kind`, `version` and `window` and never
-on a column name. A derived column takes `window`, `value_year` and the period from its first
-operand. `NotPublished` columns produce no rows.
+on a column name. A derived column's kind is `derived`, outside `Kind`, and its version is `none`.
+It takes `window`, `value_year` and the period from its first operand. `NotPublished` columns
+produce no rows.
 
 ## 3. The functional core
 
@@ -2223,8 +2252,8 @@ def match_month(token: str) -> int | None: ...                # one-edit match, 
 
 # datadesk/core/catalog.py
 # datadesk/data/catalog.toml holds one [[source]] table for each listing, with the six fields of
-# SourceEntry. Later steps add the lag, the recheck interval, missing_ok, slug exceptions and
-# DatasetSpec.
+# SourceEntry, and one [[dataset]] table for each dataset, with its [[dataset.withheld]] records.
+# Later steps add the lag, the recheck interval, missing_ok and slug exceptions.
 class ListingShape(StrEnum):
     DOCUMENT_FINDER = "document_finder"
     PHILA_DOCUMENTS = "phila_documents"
@@ -2238,13 +2267,33 @@ class SourceEntry:
     category: str            # document-finder: the category whose documents are read
     first_period_end: date   # an edition that ends earlier is never fetched
 @dataclass(frozen=True, slots=True)
+class Withheld:              # cells parsed and checked and never written (decision 23)
+    rows: tuple[RowKey, ...]         # RowKey text in the file
+    columns: tuple[str, ...]
+    editions: tuple[str, ...]        # EditionKey.id() text: "qcmr:2023-09-30:none"
+    reason: str                      # published in the manifest
+    # ValueError when rows, columns or editions is empty, or the reason is ""
+@dataclass(frozen=True, slots=True)
+class DatasetSpec:
+    id: str                          # TableEntry.dataset
+    tables: tuple[str, ...]
+    vintage: VintagePolicy
+    notes: tuple[str, ...]           # lines for the manifest
+    withheld: tuple[Withheld, ...]
+    def withheld_in(self, edition: EditionKey) -> frozenset[tuple[RowKey, str]]: ...
+        # each (row, column) of each record that names the edition, for to_release_rows
+@dataclass(frozen=True, slots=True)
 class SourceCatalog:
     entries: tuple[SourceEntry, ...]           # an id repeated raises ValueError
-    def entry(self, id: str) -> SourceEntry: ...   # KeyError for an id it lacks
+    datasets: tuple[DatasetSpec, ...] = ()     # an id repeated raises ValueError
+    def entry(self, id: str) -> SourceEntry: ...     # KeyError for an id it lacks
+    def dataset(self, id: str) -> DatasetSpec: ...   # KeyError for an id it lacks
 def load_catalog(text: str) -> SourceCatalog | Refused: ...
     # pure; Refused from registry/load.py, every problem a BLOCK finding: catalog_not_toml,
     # catalog_unknown_field, catalog_missing_field, catalog_wrong_type (a date and time is not
-    # a date), catalog_unknown_shape, catalog_duplicate_id
+    # a date), catalog_unknown_shape, catalog_bad_value (a vintage that is no member, a row
+    # key that RowKey.parse refuses, a withheld record that names nothing), catalog_duplicate_id.
+    # A source gives a finding for each of its problems, and a dataset one for its first
 
 
 # datadesk/core/listings/*.py   (one module per publisher page shape)
@@ -2664,7 +2713,8 @@ class CheckedEdition:
     version: DocumentVersion
     parsed: tuple[ParsedDocument, ...]   # the file's parse of each of the dataset's tables
     report: CheckReport                  # the edition's results alone, and every BLOCK finding of
-                                         # coverage, of the parse and of verify_cell_provenance
+                                         # coverage, of the parse, of verify_cell_provenance and
+                                         # of the dataset's withheld records
     gate: Gate
 def checks_for_document(entry: TableEntry, tables: Sequence[Table], period: Period) -> tuple[CheckSet, ...]: ...
     # entry.checks_for(table.era, period) for each table, plus the family's cross-table checks
@@ -2674,12 +2724,23 @@ def check_all(parsed: Sequence[ParsedDocument], repo: RepoSnapshot) -> tuple[Che
     # edition's results, and match_acknowledgments gives its gate with scope its file's sha. A
     # parse that gave no table adds the BLOCK finding no_table, so a Failed or empty parse
     # never passes. It matches no acknowledgment and reads each cell again with no reading
-    # until step 7 loads the records
+    # until step 7 loads the records. KeyError when the catalog has no dataset of a table.
+    # Each (row, column) that a withheld record of the dataset names in an edition must be on
+    # a row of one of the edition's tables, in a column the table prints; each that is not is
+    # the BLOCK finding unused_record on that edition's gate, so a record that names two rows
+    # stops an edition that lacks one of them. A record that names an edition the index lacks
+    # gives an unused_record finding whose subject names no file, on every gate of the dataset
 
 
 # datadesk/core/vintage.py
+def subject_key(row: ReleaseRow) -> Subject | None: ...
+    # a stated row's kind, version, quantity, dims, unit and dates, with no start for a point
+    # basis: subject_of of its column. None for a derived row, never matched across editions
 def select_canonical(policy: VintagePolicy, rows: Sequence[ReleaseRow]) -> tuple[ReleaseRow, ...]: ...
-    # groups rows by (table, instance, row key, window, Subject), never by column name
+    # every row, in the order given, with is_canonical set. ALL_VINTAGES groups the stated rows
+    # by (table, instance, row key, window, subject_key), never by column name, and marks the
+    # row of the edition whose period ends last, read from edition_id. Every derived row is
+    # canonical. ValueError for two rows of one group whose editions end on one day
 
 
 # datadesk/core/tables/<table>.py: the interface every table module has (section 5)
@@ -2723,10 +2784,18 @@ def grammar_for(version: DocumentVersion, sources: Sequence[SourceKind]) -> RowG
 
 
 # datadesk/core/release/*.py
-def to_release_rows(dataset: DatasetSpec, version: DocumentVersion, table: Table,
-                    measures: MeasureSet, proof: ProofMap) -> tuple[ReleaseRow, ...]: ...
-    # DatasetSpec.withheld lists row keys parsed and checked but not written (BSALES-Q32)
+def to_release_rows(dataset: str, scope: Scope, table: Table, doc: Document, measures: MeasureSet,
+                    proof: ProofMap, withheld: frozenset[tuple[RowKey, str]]) -> tuple[ReleaseRow, ...]: ...
+    # scope is the one measures was built for, and gives the edition; doc gives the boxes;
+    # withheld is DatasetSpec.withheld_in(edition), cells parsed and checked but not written
+    # (decision 23, BSALES-Q32), so rows.py never imports the catalog. bound_by is CAPTION
+    # until step 7 gives it its inputs, and is_canonical is False until select_canonical.
+    # ValueError for a cell to publish that is not an Amount, whose row the step that first
+    # publishes one gives a shape, and for a derived column whose first operand is not stated
 def proof_of(report: CheckReport, gate: Gate, tables: Sequence[Table]) -> ProofMap: ...
+    # the proof of each Amount of the tables (section 8.3). An instance reads its total and its
+    # parts; a covered failure is one in gate.covered, an open failure any other FAIL or
+    # MISSING_TOTAL. ValueError when the report holds a result of a file no table is of
 def verify_cell_provenance(table: Table, doc: Document, cut_formats: Sequence[ColumnSpec],
                            readings: Sequence[ReviewedReading]) -> tuple[Finding, ...]: ...
     # for each cell with words: lex_cell of the words that its refs name in doc, with the
@@ -4286,15 +4355,19 @@ prints the same period. `select_canonical` sets `is_canonical` per dataset polic
 
 | Policy | Rule for `is_canonical` | Datasets |
 |---|---|---|
-| `ALL_VINTAGES` | the newest edition that prints this (table, instance, row key, window, `Subject`) | QCMR four tables, collections City and School, Budget in Brief, supplemental, QSMR |
-| `NEWEST_COVERING` | the newest version by upload stamp whose coverage holds the year | BIRT (BSALES-Q01, Q03), wage residency (WAGE-Q49, Q55) |
-| `CURRENT_COLUMN` | the edition whose own window is the period; if none, the newest edition that prints it | sales (BSALES-Q13: FY2019 from FY2020's prior column), RTT (RTT-Q48), wage by industry (WAGE-Q47) |
+| `ALL_VINTAGES` | the newest edition, by its period end, that prints this (table, instance, row key, window, `subject_key`); every derived row | QCMR four tables, collections City and School, Budget in Brief, supplemental, QSMR |
+| `NEWEST_COVERING` (step 10) | the newest version by upload stamp whose coverage holds the year | BIRT (BSALES-Q01, Q03), wage residency (WAGE-Q49, Q55) |
+| `CURRENT_COLUMN` (step 10) | the edition whose own window is the period; if none, the newest edition that prints it | sales (BSALES-Q13: FY2019 from FY2020's prior column), RTT (RTT-Q48), wage by industry (WAGE-Q47) |
 
-The policy is computed once, in code, from the index. It is never typed again as data
-(BSALES-Q05 is gone). Rows are grouped by `Subject` (section 2.2), never by column name. A
-prior-year column and the earlier edition's current column have different names and the same
-subject, so they land in one group. `is_canonical` is chosen inside one window: a quarter and a
-year to date that cover the same months stay two series.
+The canonical row is computed once, in code, by the policy that the dataset's `DatasetSpec`
+names. No canonical edition is typed again as data (BSALES-Q05 is gone). Stated rows are grouped
+by `subject_key`, the `Subject` of section 2.2, never by column name. A prior-year column and the
+earlier edition's current column have different names and the same subject, so they land in one
+group. `is_canonical` is chosen inside one window: a quarter and a year to date that cover the
+same months stay two series. So a June count and the next year's prior-year count are one
+subject in two windows, each canonical in its own. A derived row is never matched across
+editions (section 3.2), so every derived row is canonical: the four `over_under` cells that the
+FY2026 editions print for `TOTAL ALL FUNDS` are four observations.
 
 Cross-edition relations run in `datadesk.core.checks.series.cross_edition_checks`. Four of the
 six relations first listed here are one statement, `same_subject_agrees`: two editions that print
@@ -4503,7 +4576,15 @@ Cell proof for the release:
 | `arithmetic` | the cell is a text-layer or reviewed value, and the total or a part in at least one `PASS`. It says the sums tie. It does not say the number sits under the right row or column: swapping two funds or two departments preserves every sum (Codex review, problem 1). |
 | `ocr_arithmetic` | the cell is an OCR value with no reviewed reading, in at least one `PASS`. The totals tie, and a tie does not prove digits (change 4, R3 case F4). |
 | `acknowledged` | the cell is in a covered failure and in no open failure. It wins over a `PASS` on the same cell. |
-| `unchecked` | the cell is in no evaluated instance, or only in `MISSING_OPERAND` instances |
+| `unchecked` | the cell is in no evaluated instance, or only in `MISSING_OPERAND` instances, or in an open failure and in no `PASS` |
+
+`proof_of` gives an `Amount` cell `acknowledged` when that row holds, else `arithmetic` or
+`ocr_arithmetic` when the cell is in a `PASS`, and else `unchecked`. So an open failure takes
+nothing from a `PASS`. An instance
+reads its total and its parts. A covered failure is one that `Gate.covered` lists, and an open
+failure is any other `FAIL` or `MISSING_TOTAL`. A cell's `check_ids` are the checks with a `PASS`
+that reads it, and its `ack_ids` the acknowledgments of the covered failures that read it. No
+row is written for a cell that is not an `Amount` yet, so it has no proof.
 
 Binding is shown separately in `bound_by`. Evidence that a number is under the right name comes
 from three places, none of them arithmetic: caption binding on every page, labeled page fixtures
@@ -4925,6 +5006,11 @@ def test_closed_lists_are_pinned() -> None:
                                            "authorizations_merged", "cash", "budget_basis",
                                            "accruals", "not_accrued", "vouchers_payable",
                                            "mergers", "transactions", "accounts"]
+    assert [p.value for p in VintagePolicy] == ["all_vintages"]
+    assert [p.value for p in Proof] == ["arithmetic", "ocr_arithmetic", "acknowledged",
+                                        "unchecked"]
+    assert [b.value for b in BoundBy] == ["caption", "position", "declared"]
+    assert [s.value for s in EntityStatus] == ["linked", "unknown", "none"]
 
 
 def report_budget() -> None:                    # printed in CI and in the PR; never fails the build
@@ -4952,7 +5038,8 @@ with `Column` at step 5.
 `NoteKind` lives in `datadesk`, but its list is pinned in the same test file. A new kind of
 per-edition switch is then as visible as a new kit field (R1). The six vocabulary lists are pinned
 the same way, so a new word for a column is a reviewed change with a definition, never a string
-typed into one table module. The `*_common` family modules in
+typed into one table module. So are the four lists that a release row publishes, which step 6
+adds: `VintagePolicy`, `Proof`, `BoundBy` and `EntityStatus`. The `*_common` family modules in
 `datadesk` run the first test too.
 
 ### 11.5 Contract tests
@@ -5031,7 +5118,7 @@ kit size report that CI prints does.
 | `core/measures.py` | `Basis`, `Stated`, `Derived`, `NotPublished`, `MeasureSpec`, `RowMeasure`, `MeasureSet`, `Scope`, `Subject`, `scope_for`, `measure_for`, `period_of`, `subject_of`, `description` | 230 |
 | `core/context.py` | `RepoSnapshot`, `ParseContext`, `Parsed`, `Failed`, `ParsedDocument` | 80 |
 | `core/periods.py` | fiscal mapping, month matching, window year basis | 200 |
-| `core/catalog.py` | `SourceCatalog`, `SourceEntry`, `DatasetSpec` and their TOML loaders | 160 |
+| `core/catalog.py` | `SourceCatalog`, `SourceEntry`, `DatasetSpec`, `Withheld` and their TOML loaders | 160 |
 | `core/listings/document_finder.py` | listing parser for document-finder posts | 160 |
 | `core/listings/phila_documents.py` | listing parser for phila.gov document pages | 170 |
 | `core/listings/manual.py` | catalog-typed URLs for sources with no listing (QSMR) | 40 |
@@ -5049,12 +5136,12 @@ kit size report that CI prints does.
 | `core/codec.py` | encode and decode `Document` and `ParseResult`; `render_fixture` | 220 |
 | `core/words_audit.py` | `compare_sources` | 90 |
 | `core/parse_plan.py` | `WordKey`, `word_key`, `WordJob`, `ParseJob`, `ParsePlan`, `OcrPlan`, `plan_parse`, `plan_ocr`, `CONFIDENCE_FLOOR`, `parse_context`, `run_parse_job` | 215 |
-| `core/vintage.py` | `VintagePolicy`, `select_canonical` by `Subject` | 100 |
+| `core/vintage.py` | `VintagePolicy`, `subject_key`, `select_canonical` by `Subject` | 100 |
 | `core/checks/series.py` | `cross_edition_checks`, `same_subject_agrees` | 200 |
 | `core/checks/run.py` | `CheckedEdition`, `checks_for_document`, `check_all`: checks, coverage, provenance, one gate per edition | 150 |
 | `core/acks_migrate.py` | `propose_rekey` for the 215 old records | 140 |
-| `core/release/rows.py` | `ReleaseRow`, `Proof`, `to_release_rows` | 180 |
-| `core/release/proof.py` | `proof_of` | 110 |
+| `core/release/rows.py` | `ReleaseRow`, `BoundBy`, `EntityStatus`, `to_release_rows` | 180 |
+| `core/release/proof.py` | `Proof`, `CellProof`, `ProofMap`, `proof_of` | 110 |
 | `core/release/provenance.py` | `verify_cell_provenance` | 90 |
 | `core/release/encode.py` | `encode_parquet`, `encode_csv` | 130 |
 | `core/release/diff.py` | `diff_rows`, `RowDiff` | 150 |
@@ -5514,12 +5601,14 @@ prints the `TABLE P-1` band (`docs/plans/step-04.md`, facts 1, 2 and 8).
    fund caption. This step ships the files, the manifest and a checksum command. Both the CSV and
    the Parquet file are read back, and their typed contents equal the approved rows.
    **First release-quality dataset.**
-   Step 6 leaves three parts for later steps (`docs/plans/step-06.md`, shape 1). The
+   Step 6 leaves four parts for later steps (`docs/plans/step-06.md`, shape 1). The
    cross-edition checks of `checks/series.py` wait for step 8 and its first cross-table check,
    since a `CellSel` cannot name an edition (decision 24). The acknowledgment loader and
    `load_records` wait for step 7, which has the first record, so `check_all` matches no
    acknowledgment. The parse cache stays dropped (section 18.4), so `ParseJob` has no cache key,
-   `gather_repo` computes no code tree sha, and `codec` gains nothing.
+   `gather_repo` computes no code tree sha, and `codec` gains nothing. `VintagePolicy` has
+   `ALL_VINTAGES` alone, and step 10 adds `NEWEST_COVERING` and `CURRENT_COLUMN` with the
+   datasets that use them.
 7. **Older QCMR positions.** The owner's whole reports from FY2008 to FY2021 indexed by sha;
    `TablePages` records for reports whose P-1 pages code cannot find, scans first;
    `WordSourcePlan` records for scans; `datadesk ocr --spend` for declared pages with no archived

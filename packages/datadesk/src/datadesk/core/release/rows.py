@@ -62,7 +62,7 @@ class EntityStatus(StrEnum):
     Attributes
     ----------
     LINKED
-        The row names its entity, as every row of a closed table that names one does.
+        The row names a registry entity.
     UNKNOWN
         The registry has no entity for the row's label (design section 7.3).
     NONE
