@@ -131,7 +131,7 @@ def _blocks(document: ParsedDocument) -> tuple[Finding, ...]:
 
 
 def _columns(table_entry: TableEntry, era: str) -> tuple[ColumnSpec, ...]:
-    """Return the columns of the era of the entry's that a table names.
+    """Return the columns of the entry's era called `era`, the era a table names.
 
     Raises
     ------

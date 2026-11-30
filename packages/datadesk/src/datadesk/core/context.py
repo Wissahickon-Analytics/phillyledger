@@ -200,8 +200,8 @@ class ParsedDocument:
     Raises
     ------
     ValueError
-        When the words or a table are of another file than `version`, or a table is not
-        `table`.
+        When the words or a table are of another file than `version`, or a table has another
+        name than `table`.
     """
 
     version: DocumentVersion
