@@ -1,5 +1,7 @@
 from collections import Counter
+from collections.abc import Callable
 from dataclasses import replace
+from decimal import Decimal
 from functools import cache
 
 import pytest
@@ -68,20 +70,22 @@ def expected_instances(table: Table) -> dict[FailureKey, Instance]:
     return found
 
 
-def planted(table: Table, cell: CellAt) -> Table:
+def planted(
+    table: Table, cell: CellAt, printed: Callable[[Decimal], Decimal] = lambda p: p + 1
+) -> Table:
     _, key, column = cell
     index = [each.name for each in table.columns].index(column)
 
-    def one_more(row: Row) -> Row:
+    def edited(row: Row) -> Row:
         if row.key != key:
             return row
         amount = row.cells[index]
         assert isinstance(amount, Amount), cell
         cells = list(row.cells)
-        cells[index] = replace(amount, printed=amount.printed + 1)
+        cells[index] = replace(amount, printed=printed(amount.printed))
         return replace(row, cells=tuple(cells))
 
-    return replace(table, rows=tuple(one_more(row) for row in table.rows))
+    return replace(table, rows=tuple(edited(row) for row in table.rows))
 
 
 def first_totals(expected: dict[FailureKey, Instance]) -> list[CellAt]:
@@ -205,7 +209,11 @@ def test_a_hand_edited_cell_value_is_caught() -> None:
     row = table.row(FINANCE)
     assert row is not None
     other_file = versions()[FIRST].sha256
-    for changed in (planted(table, cell), in_another_file(table, cell, other_file)):
+    for changed in (
+        planted(table, cell),
+        planted(table, cell, lambda _: Decimal(0)),
+        in_another_file(table, cell, other_file),
+    ):
         found = verify_cell_provenance(changed, parsed.doc, columns, ())
         subject = f"{table.doc_sha256[:8]}:{TABLE}:{FINANCE}"
         assert [(f.severity, f.code, f.subject, f.page) for f in found] == [
