@@ -23,6 +23,7 @@ from datadesk.core.measures import (
     Stated,
     measure_for,
     scope_for,
+    subject_of,
 )
 from datadesk.core.release.proof import Proof, proof_of
 from datadesk.core.release.rows import DERIVED, BoundBy, ReleaseRow, to_release_rows
@@ -150,11 +151,13 @@ def test_every_release_row_carries_its_columns_description() -> None:
     for edition in checked():
         for document in edition.parsed:
             for table in document.tables:
-                measures = measures_of(table, scope_of(edition, table))
+                scope = scope_of(edition, table)
+                measures = measures_of(table, scope)
                 for release in (r for r in rows_of(edition) if r.table == table.id.name):
                     key = RowKey.parse(release.row_key)
                     spec = measure_for(measures, key, release.column)
                     assert described(release) == expected(spec, measures, key), release
+                    assert subject_key(release) == subject_of(spec, scope), release
                     by_column.setdefault(release.column, set()).add(described(release))
                     rows += 1
     assert rows == 11_704
