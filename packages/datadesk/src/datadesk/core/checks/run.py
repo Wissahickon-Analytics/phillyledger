@@ -1,0 +1,144 @@
+"""The checks of each edition: its tables' declared checks, coverage, provenance and one gate.
+
+`check_all` checks each edition of each dataset on its own, so no edition's report holds another
+edition's results, and a finding blocks the gate of its own edition alone (design section 3.2,
+change 17).
+"""
+
+from collections.abc import Sequence
+from dataclasses import dataclass
+from typing import assert_never
+
+from checkedtables.checks.acks import Gate, match_acknowledgments
+from checkedtables.checks.dsl import CheckSet
+from checkedtables.checks.engine import CheckReport, run_checks
+from checkedtables.columns import ColumnSpec
+from checkedtables.table import Finding, Severity, Table
+from datadesk.core.context import Failed, Parsed, ParsedDocument, RepoSnapshot
+from datadesk.core.domain import DocumentVersion, EditionKey, Period
+from datadesk.core.release.provenance import verify_cell_provenance
+from datadesk.core.tables.catalog import TableEntry, entry
+
+
+@dataclass(frozen=True, slots=True)
+class CheckedEdition:
+    """One edition of one dataset, checked, with the gate that decides whether it releases.
+
+    Attributes
+    ----------
+    dataset : str
+        The release dataset that the edition's tables feed.
+    version : DocumentVersion
+        The edition's file.
+    parsed : tuple[ParsedDocument, ...]
+        The parse of each of the dataset's tables in the file, by table name.
+    report : CheckReport
+        The results of the declared checks on the edition's tables alone, and every BLOCK
+        finding of coverage, of the parse and of `verify_cell_provenance`, sorted.
+    gate : Gate
+        The gate of the edition's file.
+    """
+
+    dataset: str
+    version: DocumentVersion
+    parsed: tuple[ParsedDocument, ...]
+    report: CheckReport
+    gate: Gate
+
+
+def checks_for_document(
+    entry: TableEntry, tables: Sequence[Table], period: Period
+) -> tuple[CheckSet, ...]:
+    """Declare the checks of each table of one file, from the table's era and the edition's period.
+
+    No family declares cross-table checks yet, so the sets are those of `entry.checks_for`, one
+    for each table.
+    """
+    return tuple(entry.checks_for(table.era, period) for table in tables)
+
+
+def check_all(parsed: Sequence[ParsedDocument], repo: RepoSnapshot) -> tuple[CheckedEdition, ...]:
+    """Check each edition of each dataset on its own, and decide its gate.
+
+    The documents of one edition are its file's parses of the dataset's tables. Their declared
+    checks run on their tables alone. The gate holds every BLOCK finding of the parses, of
+    coverage and of `verify_cell_provenance`, and a BLOCK ``no_table`` finding for a parse that
+    gave no table, so an edition whose parse `Failed` or gave no table never passes. `repo`
+    holds no acknowledgment and no reviewed reading yet, so the gate matches none and each cell
+    is read again with no reading.
+
+    Returns
+    -------
+    tuple[CheckedEdition, ...]
+        One for each dataset and edition, sorted by dataset and then by edition.
+
+    Raises
+    ------
+    ValueError
+        When two files are parsed for one edition of a dataset.
+    """
+    editions: dict[tuple[str, EditionKey], list[ParsedDocument]] = {}
+    for document in parsed:
+        key = (entry(document.table).dataset, document.version.edition)
+        editions.setdefault(key, []).append(document)
+    return tuple(_checked(key[0], editions[key]) for key in sorted(editions))
+
+
+def _checked(dataset: str, documents: Sequence[ParsedDocument]) -> CheckedEdition:
+    """Check one edition of one dataset from the parses of its file."""
+    if len(files := sorted({document.version.sha256 for document in documents})) > 1:
+        named = ", ".join(sha[:8] for sha in files)
+        raise ValueError(f"one edition of {dataset} is parsed from the files {named}")
+    version = documents[0].version
+    checks = tuple(
+        check_set
+        for document in documents
+        for check_set in checks_for_document(
+            entry(document.table), document.tables, version.edition.period
+        )
+    )
+    checked = run_checks(
+        tuple(table for document in documents for table in document.tables), checks
+    )
+    findings = (*checked.findings, *(f for document in documents for f in _blocks(document)))
+    report = CheckReport(checked.results, tuple(sorted(findings)))
+    gate = match_acknowledgments(report, (), frozenset({version.sha256}))
+    ordered = tuple(sorted(documents, key=lambda document: document.table))
+    return CheckedEdition(dataset, version, ordered, report, gate)
+
+
+def _blocks(document: ParsedDocument) -> tuple[Finding, ...]:
+    """Return the BLOCK findings of a parse, of provenance, and of a parse with no table."""
+    parse = tuple(f for f in document.result.findings if f.severity is Severity.BLOCK)
+    table_entry = entry(document.table)
+    provenance = tuple(
+        finding
+        for table in document.tables
+        for finding in verify_cell_provenance(
+            table, document.doc, _columns(table_entry, table.era), ()
+        )
+    )
+    match document.result:
+        case Parsed(tables=()):
+            subject = f"{document.version.sha256[:8]}:{document.table}"
+            message = f"the parse gave no table of {document.table}"
+            empty = (Finding(Severity.BLOCK, "no_table", subject, message),)
+        case Parsed() | Failed():
+            empty = ()
+        case _:
+            assert_never(document.result)
+    return (*parse, *provenance, *empty)
+
+
+def _columns(table_entry: TableEntry, era: str) -> tuple[ColumnSpec, ...]:
+    """Return the columns of the era of the entry's that a table names.
+
+    Raises
+    ------
+    KeyError
+        When the entry has no era of the name, which is a bug of its parser.
+    """
+    for each in table_entry.eras:
+        if each.name == era:
+            return each.columns
+    raise KeyError(era)
