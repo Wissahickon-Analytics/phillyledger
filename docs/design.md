@@ -3203,7 +3203,7 @@ def release_command(deps: Deps, repo: RepoSnapshot, release_id: str, now: dateti
                     accepted_diff: str | None) -> int:
     parsed = run_parse(deps, repo)                            # editions that need OCR come back
     report_ocr_needed(parsed.ocr_needed)                      # as withheld, not as a stop
-    checked = check_all(parsed, repo)                         # pure: checks, coverage, gates
+    checked = check_all(parsed.parsed, repo)                  # pure: checks, coverage, gates
     previous = load_previous_release(deps.public)             # effect: manifest, rows, pointer etag
     outcome = plan_release(ReleaseInputs(checked, previous, release_id, now, accepted_diff))
     if isinstance(outcome, ReleaseBlocked):
@@ -4843,8 +4843,8 @@ def test_bold_rule_on_a_scan_blocks() -> None:                     # change 5, B
 
 
 def test_fy07_q4_text_layer_disagrees_with_textract() -> None:     # change 3, QCASH-Q23
-    result = run_parse_job(FY07_Q4_JOB, FY07_Q4_TEXT, FY07_Q4_OCR, context(FY07_Q4))
-    flagged = {f.message for f in result.findings if f.code == "source_disagreement"}
+    parsed = run_parse_job(FY07_Q4_JOB, FY07_Q4_TEXT, FY07_Q4_OCR, context(FY07_Q4))
+    flagged = {f.message for f in parsed.result.findings if f.code == "source_disagreement"}
     assert flagged == {"85.8 / 65.8", "109.7 / 108.7", "1,185.9 / 1,165.9"}
 
 
