@@ -28,10 +28,10 @@ def verify_cell_provenance(
     For each cell with words, the words come from `doc` by ref and are lexed with the column's
     spec and the source of their page, as `assemble` lexes them. When the cell names a reviewed
     reading, as a reviewed `Amount` or an accepted `Unreadable` does, that reading is applied.
-    The cell must equal the result. A word of another file, a ref that names no word of `doc`,
-    and a reading that `readings` lacks or that does not apply are mismatches too. No dash rule
-    and no confidence floor is applied, so a cell that a `DashRule` or the floor changed is a
-    mismatch.
+    The cell must equal the result. A ref that names no word of `doc`, as a ref of another file
+    does, and a reading that `readings` lacks or that does not apply are mismatches too. No
+    dash rule and no confidence floor is applied, so a cell that a `DashRule` or the floor
+    changed is a mismatch.
 
     Parameters
     ----------
@@ -74,10 +74,8 @@ def _problem(
     refs = _refs(cell)
     if not refs:
         return None
-    if others := sorted({ref.doc_sha256 for ref in refs} - {doc.sha256}):
-        return f"a word of the cell is in the file {others[0][:8]}"
     if missing := [ref for ref in refs if ref not in words]:
-        return f"the file has no word {missing[0]}"
+        return f"no word of the file has the ref {missing[0]}"
     read = lex_cell([words[ref] for ref in refs], spec, doc.page(refs[0].page).source.kind)
     review = _review_id(cell)
     if review is not None:
