@@ -57,9 +57,9 @@ class ExpectedFailure:
         The 1-based page of the total.
     operands : tuple[tuple[str, str, str], ...]
         Each operand as its row key, its column and its value, the total first and then the
-        parts sorted. A value is the printed number with its sign, as ``str`` writes a
-        `Decimal`, such as "-134" or "1.50". An operand with no number gives the kind of its
-        cell, such as "blank" or "dash". No coordinates, so a moved line still matches.
+        parts sorted. A value is the printed number with its sign, in fixed point, such as
+        "-134" or "1.50". An operand with no number gives the kind of its cell, such as "blank"
+        or "dash". No coordinates, so a moved line still matches.
     """
 
     key: FailureKey
@@ -250,8 +250,17 @@ def _operands(failure: Result) -> tuple[tuple[str, str, str], ...]:
 
 def _printed(operand: Operand) -> tuple[str, str, str]:
     """Return an operand's row key, column and value, or its cell's kind when it has none."""
-    value = operand.cell.value if operand.value is None else str(operand.value)
+    value = operand.cell.value if operand.value is None else _fixed_point(operand.value)
     return (str(operand.row), operand.column, value)
+
+
+def _fixed_point(value: Decimal) -> str:
+    """Return a number as text with no exponent, such as "-134" or "0.000000002".
+
+    ``str`` and an f-string read the thread's decimal context, whose ``capitals`` turns "2E-9"
+    into "2e-9". The "f" format gives the same text under any context.
+    """
+    return format(value, "f")
 
 
 def _document(subject: str) -> str | None:

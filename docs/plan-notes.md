@@ -605,7 +605,7 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
   (November 30, 2026, S6-C). The example record of design section 8.4 has no `operands`, and
   `match_acknowledgments` compares them. An expectation with no operands mismatches the failure
   its key names, since a failure always has its total. So the loader reads each operand as section 8.4
-  writes it: the `str` of the row key, the column, and the `str` of the printed `Decimal` or the
+  writes it: the `str` of the row key, the column, and the printed `Decimal` in fixed point or the
   `CellKind` value, with the total first and the parts sorted. A record whose parts are in
   another order mismatches. The loader can sort them or refuse them, and `propose_rekey` writes
   them from the failure. An expectation with no row or no column is `unused`. Two failures in

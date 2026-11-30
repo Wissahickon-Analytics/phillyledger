@@ -32,7 +32,7 @@ def ack(ack_id: str, *expects: ExpectedFailure) -> Acknowledgment:
 
 
 def printed(operand: Operand) -> tuple[str, str, str]:
-    value = operand.cell.value if operand.value is None else str(operand.value)
+    value = operand.cell.value if operand.value is None else format(operand.value, "f")
     return (str(operand.row), operand.column, value)
 
 

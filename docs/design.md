@@ -1102,8 +1102,9 @@ class ExpectedFailure:
     operands: tuple[tuple[str, str, str], ...]   # (row key, column, signed printed value), sorted;
                                                  # total first. No coordinates, so a moved line still
                                                  # matches and a changed operand reopens the failure.
-                                                 # The value is str of the Decimal, as "-134", or the
-                                                 # CellKind value, as "blank", when there is none
+                                                 # The value is the Decimal in fixed point, as
+                                                 # "-134", or the CellKind value, as "blank", when
+                                                 # there is none
 
 
 @dataclass(frozen=True, slots=True)
@@ -2113,7 +2114,8 @@ def match_acknowledgments(report: CheckReport, acks: Sequence[Acknowledgment],
 def report_rows(report: CheckReport, gate: Gate) -> tuple[tuple[str, ...], ...]: ...
     # the header, then one row per result in report order: doc_sha256, check_id, table, row,
     # column, outcome, severity, residual, bound, page, n_parts, acknowledgment. Each is the str
-    # of its value; None, and a result no acknowledgment covers, give "". No operand's value
+    # of its value, or fixed point for a Decimal; None, and a result no acknowledgment covers,
+    # give "". No operand's value
 def render_text(report: CheckReport, gate: Gate) -> str: ...
     # the verdict, then the open items under each doc's sha8 and check id: blocking and double
     # covered failures, WARN failures no acknowledgment covers, mismatched, unused and refused
@@ -4510,8 +4512,8 @@ Matching, in `match_acknowledgments`:
    with `scope` set to that edition's document shas (change 17).
 
 An expectation's operands are the total and then the parts in sorted order, each as the `str` of
-its row key, its column, and the `str` of its printed `Decimal`, such as `"-134"`, or the value of
-its `CellKind`, such as `"blank"`, when it has none. The value keeps its printed sign, and a
+its row key, its column, and its printed `Decimal` in fixed point, such as `"-134"`, or the value
+of its `CellKind`, such as `"blank"`, when it has none. The value keeps its printed sign, and a
 subtrahend is not negated. Failures and expectations sort by a key that puts a `None` row or
 column first, since `FailureKey` orders its fields as they are and cannot compare `None` with a
 `RowKey`. An expectation with a `None` row or column matches no failure the engine gives, so it

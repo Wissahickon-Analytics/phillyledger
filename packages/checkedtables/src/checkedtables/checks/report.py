@@ -4,7 +4,13 @@ Neither prints a cell's value, so a checks file names a withheld cell and never 
 (decision 23, design section 8.3).
 """
 
-from checkedtables.checks.acks import ExpectedFailure, Gate, _differences, _document
+from checkedtables.checks.acks import (
+    ExpectedFailure,
+    Gate,
+    _differences,
+    _document,
+    _fixed_point,
+)
 from checkedtables.checks.engine import CheckReport, FailureKey, Result
 from checkedtables.table import Finding, Severity
 
@@ -31,9 +37,10 @@ def report_rows(report: CheckReport, gate: Gate) -> tuple[tuple[str, ...], ...]:
 
     A row holds the file's sha, the check's id, the table, the total's row key and column, the
     outcome, the severity, the residual, the bound, the total's page, the count of parts and the
-    id of the acknowledgment that covers the result. A value is the text ``str`` gives it, and
-    None gives "". A result that no acknowledgment covers, a double-covered one included, gives
-    "" as its acknowledgment. No field holds an operand's value.
+    id of the acknowledgment that covers the result. A `Decimal` is written in fixed point, any
+    other value as ``str`` writes it, and None gives "". A result that no acknowledgment covers,
+    a double-covered one included, gives "" as its acknowledgment. No field holds an operand's
+    value.
     """
     covered = dict(gate.covered)
     return (_HEADER, *(_row(result, covered.get(result, "")) for result in report.results))
@@ -90,8 +97,8 @@ def _row(result: Result, acknowledgment: str) -> tuple[str, ...]:
         _text(key.column),
         str(result.outcome),
         str(result.severity),
-        _text(result.residual),
-        str(result.bound),
+        "" if result.residual is None else _fixed_point(result.residual),
+        _fixed_point(result.bound),
         str(result.total.page),
         str(len(result.parts)),
         acknowledgment,
@@ -109,15 +116,16 @@ def _where(key: FailureKey) -> str:
 
 def _failure_item(label: str, result: Result) -> _Item:
     """Return a failure's document, check and line, with its residual, bound and page."""
-    residual = "none" if result.residual is None else result.residual
-    shown = f"{result.outcome}, residual {residual}, bound {result.bound}, page {result.total.page}"
+    residual = "none" if result.residual is None else _fixed_point(result.residual)
+    bound = _fixed_point(result.bound)
+    shown = f"{result.outcome}, residual {residual}, bound {bound}, page {result.total.page}"
     key = result.key
     return (key.doc_sha256[:8], key.check_id, f"{label} {_where(key)}: {shown}")
 
 
 def _expected_item(label: str, expected: ExpectedFailure, note: str) -> _Item:
     """Return an expectation's document, check and line, with what it expects."""
-    residual = "none" if expected.residual is None else expected.residual
+    residual = "none" if expected.residual is None else _fixed_point(expected.residual)
     key = expected.key
     shown = f"expects residual {residual}, page {expected.page}; {note}"
     return (key.doc_sha256[:8], key.check_id, f"{label} {_where(key)}: {shown}")

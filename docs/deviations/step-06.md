@@ -56,8 +56,8 @@ to `docs/plans/step-06.md`.
   now says so. `test_operands_that_change_by_amounts_that_cancel_reopen_the_failure` changes 40
   and 50 to 45 and 45 under one residual, and the expectation is `mismatched`. The build chose
   six more rules, and section 8.4 holds each. An operand is the `str` of its row key, its column
-  and its printed `Decimal`, sign kept, or its `CellKind` value when it has none, with the total
-  first and the parts sorted
+  and its printed `Decimal` in fixed point, sign kept, or its `CellKind` value when it has none,
+  with the total first and the parts sorted
   (`test_an_operand_with_no_value_is_named_by_its_cell_kind_and_parts_are_sorted`). A
   `FailureKey` may hold a `None` row or column (follow-up 9 of pull request 65), so the gate
   sorts by a key of its own that puts `None` first, and `FailureKey` is unchanged
@@ -72,4 +72,8 @@ to `docs/plans/step-06.md`.
   `report_rows` the header names the fields of `FailureKey`, then `outcome`, `severity`,
   `residual`, `bound`, `page`, `n_parts` and `acknowledgment`. `None` and an uncovered result give
   "" (`test_report_rows_give_the_header_then_one_row_for_each_result`,
-  `test_no_report_row_holds_an_operands_value`). Design sections 2.1, 3.1, 8.3 and 8.4.
+  `test_no_report_row_holds_an_operands_value`). Each `Decimal` in an operand, a row or the text
+  is written by `format(value, "f")`, since `str` reads the caller's decimal context, where
+  `capitals = 0` turned a covered failure into a mismatch
+  (`test_the_callers_decimal_context_changes_no_gate_row_or_text`). Design sections 2.1, 3.1, 8.3
+  and 8.4.
