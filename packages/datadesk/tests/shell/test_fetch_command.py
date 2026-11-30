@@ -29,6 +29,7 @@ from datadesk.shell import cli
 from datadesk.shell.adapters.http_saved import SavedHttp
 from datadesk.shell.adapters.s3 import S3Store, s3_store
 from datadesk.shell.cli import FetchRun, FetchStopped, fetch_command, main
+from datadesk.shell.gather import REGISTRY_PATH, ROWS_PATH
 from datadesk.shell.ports import Deps, EffectError, Http, ObjectStore, PreconditionFailed
 from datadesk.shell.settings import Settings
 
@@ -127,6 +128,8 @@ def checkout(root: Path, index: str = "") -> Path:
     (root / INDEX_FILE).parent.mkdir(parents=True)
     shutil.copyfile(REPO / CATALOG_FILE, root / CATALOG_FILE)
     (root / INDEX_FILE).write_text(index, encoding="utf-8")
+    for folder in (REGISTRY_PATH, ROWS_PATH):
+        shutil.copytree(REPO / folder, root / folder)
     return root
 
 

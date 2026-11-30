@@ -2,8 +2,9 @@ from datetime import date
 
 import pytest
 
-from checkedtables.table import Finding, Severity
+from checkedtables.table import Severity
 from datadesk.core.catalog import ListingShape, SourceCatalog, SourceEntry, load_catalog
+from datadesk.core.registry.load import Refused
 
 QCMR = SourceEntry(
     id="qcmr",
@@ -24,10 +25,10 @@ first_period_end = 2021-09-30
 """
 
 
-def codes(loaded: SourceCatalog | tuple[Finding, ...]) -> list[tuple[str, str]]:
-    assert isinstance(loaded, tuple), loaded
-    assert {finding.severity for finding in loaded} == {Severity.BLOCK}
-    return [(finding.code, finding.subject) for finding in loaded]
+def codes(loaded: SourceCatalog | Refused) -> list[tuple[str, str]]:
+    assert isinstance(loaded, Refused), loaded
+    assert {finding.severity for finding in loaded.findings} == {Severity.BLOCK}
+    return [(finding.code, finding.subject) for finding in loaded.findings]
 
 
 def test_load_catalog_reads_each_source_entry() -> None:
