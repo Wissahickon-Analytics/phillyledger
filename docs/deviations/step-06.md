@@ -331,3 +331,9 @@ to `docs/plans/step-06.md`.
   bucket it cannot read stops it at once. `load_previous_release` reads the Parquet rows file and
   not the CSV, and raises `EffectError` when the pointer changed under each of three reads. A
   `PreconditionFailed` prints the key and asks for a new plan. Design sections 4.5 and 9.
+- **The S6-I fix round** (December 1, 2026, findings 1 to 3 of the Codex review of S6-I).
+  `release` loads its settings before it reads its two arguments, so a refused argument prints
+  through `hide_keys` (`test_no_line_either_command_prints_holds_a_key`). Both forms of the
+  canary require both editions whole, and
+  `test_a_slower_writer_cannot_move_the_pointer_back_on_a_retry` holds a retried pointer put to
+  the plan's etag. Design sections 4.5, 9 and 11.5.
