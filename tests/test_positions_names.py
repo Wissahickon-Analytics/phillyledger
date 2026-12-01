@@ -1,0 +1,218 @@
+import os
+import re
+from collections.abc import Iterable
+from datetime import date
+from decimal import Decimal
+from functools import cache
+from hashlib import sha256
+from json import loads
+from pathlib import Path
+from typing import Any, assert_never
+
+import pyarrow.parquet as pq
+import pytest
+from packages.datadesk.tests.fixtures.p1 import RUNS
+from pyarrow import BufferReader
+from tests.test_positions_release import release_rows
+from tests.test_qcmr_positions import table_of
+from tests.test_registry_data import FIRST, between
+
+from checkedtables.cells import Amount
+from checkedtables.table import Row, RowKey, RowKind
+
+REPO = Path(__file__).parents[1]
+BASELINE = REPO / "docs" / "evidence" / "baseline" / "qcmr_positions_2026.08.02.tsv"
+OLD_RELEASE = "DATADESK_OLD_RELEASE"
+ARCHIVE = "75ce4ac7aa996275e63a3c1e62a8063d4786729cd217422d67309a5b7d2a25e5"
+MANIFEST_SHA256 = "1b9c558e6761e3384d63f9e564a0ff0699dfa17f4e06fea9d611ddaab942f638"
+COLUMNS = {
+    ("prior_year_final", "General Fund"): "prior_general",
+    ("prior_year_final", "Other Funds"): "prior_other",
+    ("prior_year_final", "All Funds"): "prior_total",
+    ("budget_estimate", "General Fund"): "adopted_general",
+    ("budget_estimate", "Other Funds"): "adopted_other",
+    ("budget_estimate", "All Funds"): "adopted_total",
+    ("month_actual", "General Fund"): "actual_general",
+    ("month_actual", "Other Funds"): "actual_other",
+    ("month_actual", "All Funds"): "actual_total",
+    ("remaining_estimate", ""): "over_under",
+}
+HEADER = ("edition", "entity_id", "entity_qualifier", "label", *COLUMNS.values())
+TOTAL_ALL_FUNDS = "phl_positions_all_funds_total"
+RENAMED = {
+    (edition, new): old
+    for new, old, editions in (
+        (
+            "phl_group_streets_sanitation",
+            "phl_rollup_streets_and_sanitation",
+            between(FIRST, "2025-06-30"),
+        ),
+        ("phl_group_commerce_aviation", "phl_dept_commerce", between(FIRST, "2023-06-30")),
+    )
+    for edition in editions
+}
+WITHHELD = {
+    (edition, entity, "", column)
+    for editions, entities in (
+        (between("2023-09-30", "2024-06-30"), ("phl_dept_commerce", "phl_dept_aviation")),
+        (between("2024-09-30", "2025-06-30"), ("phl_dept_office_of_education",)),
+    )
+    for edition in editions
+    for entity in entities
+    for column in ("prior_general", "prior_other", "prior_total")
+}
+NUMBER = re.compile(r"(\()?(\d{1,3}(?:,\d{3})*)(?(1)\))")
+OldCell = tuple[str, str, str, str]
+
+
+def as_number(text: str) -> Decimal:
+    match = NUMBER.fullmatch(text)
+    assert match, f"{text!r} is not a count as printed"
+    count = Decimal(match[2].replace(",", ""))
+    return -count if match[1] else count
+
+
+def unique[K, V](pairs: Iterable[tuple[K, V]]) -> dict[K, V]:
+    found: dict[K, V] = {}
+    for key, value in pairs:
+        assert key not in found, f"two rows share the key {key}"
+        found[key] = value
+    return found
+
+
+def old_document(edition: str) -> str:
+    end = date.fromisoformat(edition.split(":")[1])
+    fiscal_year = end.year + 1 if end.month >= 7 else end.year
+    return f"qcmr_positions_fy{fiscal_year % 100:02d}_q{(end.month - 7) % 12 // 3 + 1}"
+
+
+def baseline_lines(edition: str, cells: list[dict[str, Any]]) -> list[str]:
+    rows: dict[int, list[dict[str, Any]]] = {}
+    for cell in cells:
+        assert Decimal(cell["value"]) == as_number(cell["value_text"]), cell
+        rows.setdefault(cell["row_index"], []).append(cell)
+    lines = []
+    for _, row in sorted(rows.items()):
+        (head,) = {
+            (cell["entity_id"], cell["entity_qualifier"] or "", cell["label"]) for cell in row
+        }
+        texts = unique(
+            (COLUMNS[(cell["column_role"], cell["column_tag"])], cell["value_text"]) for cell in row
+        )
+        assert len(texts) == len(COLUMNS), row
+        fields = (edition, *head, *(texts[column] for column in COLUMNS.values()))
+        assert not any(re.search(r"[\t\r\n]", field) for field in fields), fields
+        lines.append("\t".join(fields))
+    return lines
+
+
+def baseline_bytes(folder: Path) -> bytes:
+    data = folder / ARCHIVE / "data"
+    manifest = (data / "manifest.json").read_bytes()
+    assert sha256(manifest).hexdigest() == MANIFEST_SHA256
+    shas = unique(
+        (artifact["path"], artifact["sha256"]) for artifact in loads(manifest)["artifacts"]
+    )
+    lines = ["\t".join(HEADER)]
+    for run in RUNS:
+        path = f"resolved/{old_document(run.edition)}/geometric.parquet"
+        content = (data / path).read_bytes()
+        assert sha256(content).hexdigest() == shas[path], path
+        lines += baseline_lines(run.edition, pq.read_table(BufferReader(content)).to_pylist())
+    return "".join(f"{line}\n" for line in lines).encode()
+
+
+@cache
+def baseline() -> dict[OldCell, str]:
+    header, *lines = (
+        line.split("\t") for line in BASELINE.read_text(encoding="utf-8").splitlines()
+    )
+    assert tuple(header) == HEADER
+    rows = unique(
+        ((edition, entity, qualifier), values) for edition, entity, qualifier, _, *values in lines
+    )
+    assert len(rows) == 1_174
+    return {
+        (*row, column): text
+        for row, values in rows.items()
+        for column, text in zip(COLUMNS.values(), values, strict=True)
+    }
+
+
+def old_key(edition: str, row: Row, entities: dict[RowKey, str | None]) -> tuple[str, str]:
+    kind = row.kind
+    match kind:
+        case RowKind.ITEM | RowKind.SUBTOTAL:
+            assert row.entity is not None, row.key
+            return RENAMED.get((edition, row.entity), row.entity), ""
+        case RowKind.BREAKDOWN:
+            assert row.parent is not None, row.key
+            parent, qualifier = entities[row.parent], dict(row.key.parts)["breakdown"]
+            assert parent is not None and qualifier in {"civilian", "uniform"}, row.key
+            return parent, qualifier
+        case RowKind.TOTAL:
+            assert row.key == RowKey.of(line="total_all_funds"), row.key
+            return TOTAL_ALL_FUNDS, ""
+        case RowKind.HEADING | RowKind.MEMO:
+            raise AssertionError(f"Table P-1 prints no {kind} row: {row.key}")
+        case _:
+            assert_never(kind)
+
+
+@cache
+def old_keys() -> dict[tuple[str, str], tuple[str, str]]:
+    keys: dict[tuple[str, str], tuple[str, str]] = {}
+    for run in RUNS:
+        rows = table_of(run.edition).rows
+        entities = {row.key: row.entity for row in rows}
+        for row in rows:
+            keys[(run.edition, str(row.key))] = old_key(run.edition, row, entities)
+    unique(((edition, *old), key) for (edition, key), old in keys.items())
+    return keys
+
+
+def test_the_baseline_is_the_pinned_old_release() -> None:
+    folder = os.environ.get(OLD_RELEASE)
+    if not folder:
+        pytest.skip(f"set {OLD_RELEASE} to the folder of the gov-budget-data release 2026.08.02")
+    assert baseline_bytes(Path(folder)) == BASELINE.read_bytes()
+
+
+def test_every_released_cell_matches_the_pinned_old_release() -> None:
+    keys = old_keys()
+    released = unique(
+        ((row.edition_id, *keys[(row.edition_id, row.row_key)], row.column), row)
+        for row in release_rows()
+    )
+    old = baseline()
+    assert len(WITHHELD) == 36
+    assert len(released) == 11_704
+    assert set(released) - set(old) == set()
+    assert set(old) - set(released) == WITHHELD
+    unequal = [
+        (key, row.page, row.value, row.printed, old[key])
+        for key, row in released.items()
+        if (row.value, row.printed) != (as_number(old[key]), old[key])
+    ]
+    assert unequal == []
+
+
+def test_every_parsed_cell_matches_the_pinned_old_release() -> None:
+    keys = old_keys()
+    parsed = unique(
+        ((run.edition, *keys[(run.edition, str(row.key))], column.name), (row.page, cell))
+        for run in RUNS
+        for table in (table_of(run.edition),)
+        for row in table.rows
+        for column, cell in zip(table.columns, row.cells, strict=True)
+    )
+    old = baseline()
+    assert len(parsed) == 11_740
+    assert set(parsed) == set(old)
+    unequal = [
+        (key, page, cell, old[key])
+        for key, (page, cell) in parsed.items()
+        if not isinstance(cell, Amount)
+        or (cell.printed, cell.text) != (as_number(old[key]), old[key])
+    ]
+    assert unequal == []
