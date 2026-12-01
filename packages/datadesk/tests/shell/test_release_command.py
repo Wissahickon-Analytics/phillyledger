@@ -154,6 +154,13 @@ class EchoingStore(DictStore):
         pytest.param(["check"], "store", "get", id="check"),
         pytest.param(["release", RELEASE_ID], "public", "head", id="release"),
         pytest.param(["release", RELEASE_ID, "--publish"], "public", "put", id="publish"),
+        pytest.param(["release", ACCESS_KEY + SECRET], "public", "head", id="release_id"),
+        pytest.param(
+            ["release", RELEASE_ID, "--accept-diff", ACCESS_KEY + SECRET],
+            "public",
+            "head",
+            id="accept_diff",
+        ),
     ],
 )
 def test_no_line_either_command_prints_holds_a_key(
