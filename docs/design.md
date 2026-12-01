@@ -1809,7 +1809,7 @@ class ReleaseRow:
     mark_meaning: str | None       # "zero", "no_value", "not_applicable"
     unit: str
     scale: Decimal
-    value_year: int                # the period end's fiscal year for fiscal_ytd and fiscal_year, its calendar year otherwise
+    value_year: int                # the period end's fiscal year for quarter, fiscal_ytd and fiscal_year (decision 25); its calendar year for the other windows, as built, which no decision covers
     period_start: date
     period_end: date
     basis: Basis
@@ -5684,7 +5684,7 @@ decision 18 now names the step.
 
 Decisions 22 to 24 came on November 29, 2026, in the Plan session of step 6. Each row gives the
 option he chose and its text as he saw it, and `docs/plans/step-06.md` holds each question in
-full.
+full. Decision 25 came on November 30, 2026, during the S6-E build.
 
 | # | Question | Answer |
 |---|---|---|
@@ -5712,6 +5712,7 @@ full.
 | 22 | Where does the first release go? | "New private bucket (Recommended)". Its text: "You create one more R2 bucket and add DATADESK_R2_RELEASE_BUCKET to .env. The last pull request runs the store's contract suite against it once, since the pointer's If-Match has never run on R2, then runs one real release after your go in that session. Nothing is public. Its public address waits for step 13, with the reader." |
 | 23 | What does the release do with the 36 prior-year cells of Table P-1 that print another row's number? | "Leave out all 36 (Recommended)". Its text: "The cells are parsed and checked but not written. A catalog record names the rows, columns and editions with its reason, and the manifest lists the record. A record that matches no cell blocks." He was shown that in the four FY2024 editions Commerce prints 53, 637 and 690 as its prior year and Aviation 0, 0 and 0, under the footnote of decision 21, and that in the four FY2025 editions Office of Education prints 3, 0 and 3, the June 2024 count of Office of Children and Families, with no note. One sentence he was shown was wrong: "Each number also publishes from the June edition before, under the row that held it then." No earlier edition prints an Aviation row, so no other page prints Aviation's 12 zeros (`docs/plans/step-06.md`, fact 5). Shown that correction the same day, with "Left out, those 12 zeros are in no file of the release", he answered "Answer stands (Recommended)". |
 | 24 | When is the cross-edition check built? | "Step 8, as planned (Recommended)". Its text: "The step 6 release holds the six within-edition checks alone, and its manifest says so. Both June 2022 values still publish, each with its edition. Step 8 builds the cross-edition check with the first cross-table check." He was shown that on Table P-1 the check would report at least 16 known differences, the June 30, 2022 counts of Managing Director's Office and TOTAL ALL FUNDS, which the four FY2023 editions print 13 higher than the June 2022 edition did, and that the step 6 release is private. |
+| 25 | Which do you want for `value_year` on a September or December quarter-end count: the fiscal year, the calendar year, or drop the column? | "Fiscal year". Before the question he asked "Why do we do value year and not an as of date". He was shown that the September 30, 2024 count in the FY2025 Q1 report publishes as 2025 under the fiscal year and as 2024 under the calendar year; that it touches 1,764 of the 11,704 rows, the quarter-end actual counts in the 10 September and December editions, and March and June editions come out the same either way; that the build at `1450ccd` uses the calendar year, and the old release 2026.08.02 uses the fiscal year on every quarter-end count in all 20 editions; that the design named the field and gave no rule for it; that every row also publishes `period_end` and `basis`, and for a headcount `basis` is `point`, so the as-of date is published under either choice, and design section 2.2 says "as of a date" is not a window; and that `value_year` is set in one place, `rows.py`, from `window` and `period_end`, and no check, canonical choice or test names it. He was given three choices, the fiscal year, the calendar year or drop the column, and the recommendation was the fiscal year. The question covered the `quarter` window, which Table P-1's `actual` columns use. He was not asked about `month`, `calendar_ytd`, `calendar_year` or `tax_year`. |
 
 ### 16.1 Supplemental reports the City posts
 

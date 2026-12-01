@@ -272,12 +272,13 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   `shell/cli.py` holds 311 against 246, 2 more than at S4-E, for the import of the moved type
   and of `Refused`.
 - **Release rows, proof, vintage and the datasets against their estimates** (November 30, 2026,
-  S6-E). Counted as design section 12 counts: `core/release/rows.py` 231 lines (estimate 180),
+  S6-E). Counted as design section 12 counts: `core/release/rows.py` 245 lines (estimate 180),
   `core/release/proof.py` 64 (110), `core/vintage.py` 42 (100), `core/catalog.py` 179 (160) and
-  `core/checks/run.py` 117 (150). `rows.py` runs 51 lines past its estimate. `ReleaseRow`
+  `core/checks/run.py` 117 (150). `rows.py` runs 65 lines past its estimate. `ReleaseRow`
   declares 39 fields, one to a line, `to_release_rows` passes 39 by name, one to a line as ruff's
-  formatter puts them, and the imports take 27. `catalog.py` runs 19 past with `DatasetSpec`,
-  `Withheld` and their loader.
+  formatter puts them, the imports take 37, and the decimal context of `_scaled` sets its eight
+  fields one to a line. `catalog.py` runs 19 past with `DatasetSpec`, `Withheld` and their
+  loader.
 - **Kit modules against their estimates** (November 23, 2026, step 2. Updated November 25,
   2026, standards sweep B, and November 27, 2026, S5-B and S5-C). The kit size report counts lines that
   are not blank, a comment or a docstring, as design section 12 counts. At the head of sweep B,

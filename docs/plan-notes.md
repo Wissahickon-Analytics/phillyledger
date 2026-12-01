@@ -474,9 +474,8 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
   - Two editions with one period end, for the step 11 plan. `select_canonical` reads an
     edition's period end from its `edition_id` and raises `ValueError` for two rows of one subject
     and window whose editions end on one day, such as two stages of one period.
-  - The `value_year` of a month column of a grid, for the step 8 plan. It is the calendar year of
-    the month, as for every window but `fiscal_ytd` and `fiscal_year`, while `period_of` counts
-    the column's `Stated.year` in fiscal years.
+  - The year of a `month` window's `value_year` is undecided, for the plan of the step that first
+    publishes a `month` column.
 - **What step 5 leaves for the step 7 plan** (November 27, 2026, the step 5 plan).
   - A group caption binds by the band between two drawn rules (shape 4). A scanned page has no
     rule, so a column with a `group` cannot bind there. Step 7 reads the scans and decides what

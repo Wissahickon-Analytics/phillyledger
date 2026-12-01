@@ -111,12 +111,10 @@ to `docs/plans/step-06.md`.
   `Reading` and `SourceKind`. `kind` stays a `str` that is a `Kind` value or `derived` (fact 13),
   checked in its constructor. The build chose these rules, and the design holds each. A
   `name=value` list joins with `|` as a row key does, a list of names with `,` as
-  `derived_from` does, and a label's marks with a space. `value_year` is the period end's
-  fiscal year for `fiscal_ytd` and `fiscal_year` and its calendar year otherwise, the basis that
-  `fiscal_period` gives each window. `value` is multiplied in a decimal context the function
-  owns (`test_the_caller_s_decimal_context_changes_no_value`). A cell that is not an `Amount`
-  raises `ValueError`, since every P-1 cell is one (fact 2) and no step has shaped another row.
-  `acknowledged` wins first, a cell in an open failure and no `PASS` is `unchecked`, and
+  `derived_from` does, and a label's marks with a space. `value` is multiplied in a decimal context
+  the function owns (`test_the_caller_s_decimal_context_changes_no_value`). A cell that is not an
+  `Amount` raises `ValueError`, since every P-1 cell is one (fact 2) and no step has shaped another
+  row. `acknowledged` wins first, a cell in an open failure and no `PASS` is `unchecked`, and
   `check_ids` names the checks with a `PASS` that reads the cell
   (`test_each_amount_gets_the_proof_of_the_checks_that_read_it`). `select_canonical` reads the
   edition's period end from `edition_id` and raises for two rows of one group whose editions end
@@ -127,3 +125,16 @@ to `docs/plans/step-06.md`.
   gate would otherwise see it (`test_a_withheld_record_that_names_an_edition_the_index_lacks_stops_every_gate`).
   `check_all` raises `KeyError` for a table whose dataset the catalog lacks. Design sections
   2.2, 3.2, 6.4, 8.3, 11.4, 12 and 15.
+- **A quarter-end count's `value_year` is its fiscal year (decision 25)** (November 30, 2026, the
+  S6-E fix round). The S6-E build gave a `quarter` window the calendar year of its period end. Asked
+  which year a September or December quarter-end count publishes, the owner answered "Fiscal year".
+  So `quarter`, `fiscal_ytd` and `fiscal_year` take the City's fiscal year of the period end, and
+  the other windows keep the calendar year as built, which no decision covers. On the 20 tables
+  1,764 of the 11,704 rows change, the three `actual_*` columns in the 10 September and December
+  editions, and the September 30, 2024 count of `2024-09-30` publishes 2025
+  (`test_every_release_row_publishes_the_fiscal_year_of_its_period_end`). The old release 2026.08.02
+  gives each of its 3,522 quarter-end counts in the 20 editions the edition's fiscal year, 1,764 of
+  them in September and December editions. Its `qcmr_positions` profile sets no `value_year_basis`,
+  so it takes the default `"document"`
+  (`packages/gov-budget-etl/src/gov_budget_etl/semantics.py:949` in `../gov-budget-data`), which
+  uses the document's fiscal year (`normalization.py:824`). Design sections 2.2 and 16.
