@@ -26,7 +26,7 @@ from datadesk.core.measures import (
     subject_of,
 )
 from datadesk.core.release.proof import Proof, proof_of
-from datadesk.core.release.rows import DERIVED, BoundBy, ReleaseRow, to_release_rows
+from datadesk.core.release.rows import BoundBy, ReleaseRow, to_release_rows
 from datadesk.core.tables.catalog import entry
 from datadesk.core.vintage import VintagePolicy, select_canonical, subject_key
 from datadesk.core.vocab import Version, Window
@@ -129,7 +129,7 @@ def expected(spec: MeasureSpec, measures: MeasureSet, row: RowKey) -> Described:
             first = measure_for(measures, row, derived.of[0]).meaning
             assert isinstance(first, Stated), spec
             return (
-                DERIVED,
+                "derived",
                 Version.NONE,
                 first.window,
                 None,
@@ -146,21 +146,23 @@ def described(row: ReleaseRow) -> Described:
 
 
 def test_every_release_row_carries_its_columns_description() -> None:
+    measured = {
+        (edition.version.edition.id(), table.id.name): (scope, measures_of(table, scope))
+        for edition in checked()
+        for document in edition.parsed
+        for table in document.tables
+        for scope in (scope_of(edition, table),)
+    }
     by_column: dict[str, set[Described]] = {}
-    rows = 0
-    for edition in checked():
-        for document in edition.parsed:
-            for table in document.tables:
-                scope = scope_of(edition, table)
-                measures = measures_of(table, scope)
-                for release in (r for r in rows_of(edition) if r.table == table.id.name):
-                    key = RowKey.parse(release.row_key)
-                    spec = measure_for(measures, key, release.column)
-                    assert described(release) == expected(spec, measures, key), release
-                    assert subject_key(release) == subject_of(spec, scope), release
-                    by_column.setdefault(release.column, set()).add(described(release))
-                    rows += 1
-    assert rows == 11_704
+    for release in release_rows():
+        scope, measures = measured[(release.edition_id, release.table)]
+        key = RowKey.parse(release.row_key)
+        spec = measure_for(measures, key, release.column)
+        assert described(release) == expected(spec, measures, key), release
+        assert subject_key(release) == subject_of(spec, scope), release
+        by_column.setdefault(release.column, set()).add(described(release))
+    assert len(measured) == 20
+    assert len(release_rows()) == 11_704
     assert len(by_column) == 10
     assert all(len(descriptions) == 1 for descriptions in by_column.values()), by_column
     assert len({only for (only,) in by_column.values()}) == 10
@@ -231,7 +233,7 @@ def test_every_over_under_row_is_derived_and_canonical() -> None:
     variances = [row for row in release_rows() if row.column == "over_under"]
     assert len(variances) == 1_174
     assert {(row.kind, row.version, row.is_canonical) for row in variances} == {
-        (DERIVED, Version.NONE, True)
+        ("derived", Version.NONE, True)
     }
     totals = {row.edition_id: row for row in variances if row.row_key == ROOT}
     assert {edition: totals[edition].value for edition in FY2026} == {
