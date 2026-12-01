@@ -1,3 +1,4 @@
+import csv
 import os
 from collections.abc import Iterator, MutableMapping
 from dataclasses import fields, replace
@@ -274,6 +275,21 @@ def test_the_encoders_and_decoders_read_no_environment_variable() -> None:
     assert spy.accesses == []
 
 
+def test_the_csv_reads_back_under_any_field_limit_of_the_csv_module() -> None:
+    data = encode_csv([ROW, DERIVED_ROW])
+    limit = csv.field_size_limit(10)
+    try:
+        assert decode_csv(data) == (ROW, DERIVED_ROW)
+    finally:
+        csv.field_size_limit(limit)
+
+
+def test_a_label_past_the_csv_module_s_default_field_limit_reads_back_from_both_files() -> None:
+    long = replace(ROW, label_printed="x" * 131_073)
+    assert decode_parquet(encode_parquet([long])) == (long,)
+    assert decode_csv(encode_csv([long])) == (long,)
+
+
 def test_the_parquet_file_names_its_writer_and_no_time_and_holds_no_statistics() -> None:
     metadata = pq.read_metadata(BufferReader(encode_parquet([ROW, DERIVED_ROW])))
     assert metadata.created_by == "parquet-cpp-arrow version 26.0.1"
@@ -316,6 +332,8 @@ def test_the_files_hold_every_field_of_a_release_row_in_order() -> None:
         pytest.param(b"dataset,", b"data_set,", "the first line is not", id="a_header"),
         pytest.param(b",true\n", b",true,x\n", "holds 40 fields", id="an_extra_field"),
         pytest.param(b',"Over', b',"Ov"er', "not CSV", id="a_quote_inside_a_quoted_field"),
+        pytest.param(b",Finance,", b',"Finance",', "not CSV", id="a_quote_no_field_needs"),
+        pytest.param(b"canonical\n", b"canonical\r\n", "not CSV", id="a_carriage_return"),
     ],
 )
 def test_the_csv_reads_only_the_form_the_encoder_writes(

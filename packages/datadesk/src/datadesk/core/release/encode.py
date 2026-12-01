@@ -7,8 +7,8 @@ the same values, so the two files of one set of rows never differ in what they h
 is on bytes in memory.
 """
 
-from collections.abc import Callable, Iterable, Sequence
-from csv import Error, reader, writer
+from collections.abc import Callable, Iterable, Iterator, Sequence
+from csv import writer
 from dataclasses import dataclass
 from datetime import date
 from decimal import (
@@ -23,6 +23,7 @@ from decimal import (
 from enum import StrEnum
 from io import StringIO
 from itertools import accumulate, pairwise
+from re import compile
 from types import MappingProxyType
 from typing import Any
 
@@ -271,6 +272,8 @@ _COLUMNS = (
 )
 _NAMES = tuple(column.field.name for column in _COLUMNS)
 _SCHEMA = schema(column.field for column in _COLUMNS)
+_FIELD = compile(r'(?:"((?:[^"]|"")*)"|([^,"\r\n]*))([,\n])')
+_QUOTED = compile(r'[,"\r\n]')
 
 
 def encode_parquet(rows: Iterable[ReleaseRow]) -> bytes:
@@ -352,13 +355,10 @@ def decode_csv(data: bytes) -> tuple[ReleaseRow, ...]:
         When the bytes are not UTF-8 CSV, the first line is not the field names, a line holds
         another count of fields, or a field is not in the form `encode_csv` writes.
     """
-    lines = reader(StringIO(data.decode(), newline=""), strict=True)
-    try:
-        if next(lines, None) != list(_NAMES):
-            raise ValueError("the first line is not the field names of a release row")
-        return tuple(_row_of(number, texts) for number, texts in enumerate(lines, 2))
-    except Error as error:
-        raise ValueError(f"not CSV: {error}") from error
+    lines = _lines(data.decode())
+    if next(lines, None) != list(_NAMES):
+        raise ValueError("the first line is not the field names of a release row")
+    return tuple(_row_of(number, texts) for number, texts in enumerate(lines, 2))
 
 
 def encode_checks(rows: Sequence[Sequence[str]]) -> bytes:
@@ -431,6 +431,34 @@ def _parsed(column: _Column, record: dict[str, Any]) -> Any:
 
 def _text_of(column: _Column, value: object) -> str:
     return "" if value is None else column.codec.write(column.codec.fit(value))
+
+
+def _lines(text: str) -> Iterator[list[str]]:
+    """Split CSV text into lines of fields, reading only the form that `encode_csv` writes.
+
+    A field is quoted, with each quote doubled, when it holds a comma, a quote or a line break,
+    and plain otherwise, and every line ends in a line feed. Unlike the `csv` module's reader,
+    this reads no global setting such as `csv.field_size_limit`.
+
+    Raises
+    ------
+    ValueError
+        At the first line that is not in that form.
+    """
+    fields: list[str] = []
+    end = number = 0
+    for match in _FIELD.finditer(text):
+        quoted, plain, after = match.groups()
+        if match.start() != end or (quoted is not None and not _QUOTED.search(quoted)):
+            break
+        fields.append(plain if quoted is None else quoted.replace('""', '"'))
+        end = match.end()
+        if after == "\n":
+            yield fields
+            fields = []
+            number += 1
+    if end != len(text):
+        raise ValueError(f"not CSV: line {number + 1} is not fields as encode_csv writes them")
 
 
 def _row_of(number: int, texts: list[str]) -> ReleaseRow:
