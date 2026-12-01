@@ -1,9 +1,10 @@
-"""What the shell draws for a person to look at, starting with the row crops of step 4.
+"""What the shell prints and draws for a person to look at.
 
-Design section 12.3 gives this module the printing of findings, plans and gates. Step 4 puts
-the crop check here first (step 4 plan, shape 13): the crop file, which holds what fresh
-readers typed from images alone, the one rule that finds the line a typed label names, and the
-images that `datadesk crops` writes.
+Design section 12.3 gives this module the printing of findings, plans and gates: the gate of
+each checked edition, which `datadesk check` prints, and a release plan, which `datadesk
+release` prints. Step 4 put the crop check here first (step 4 plan, shape 13): the crop file,
+which holds what fresh readers typed from images alone, the one rule that finds the line a
+typed label names, and the images that `datadesk crops` writes.
 """
 
 from collections.abc import Sequence
@@ -12,12 +13,23 @@ from enum import StrEnum
 from io import BytesIO
 from math import ceil, floor
 from re import compile
+from typing import assert_never
 
 from PIL import Image, ImageDraw, ImageFont
 
+from checkedtables.checks.report import render_text
 from checkedtables.lines import Line, group_lines
 from checkedtables.refs import Sha256
 from checkedtables.words import Page
+from datadesk.core.checks.run import CheckedEdition
+from datadesk.core.release.diff import RowChange, RowDiff, RowState
+from datadesk.core.release.plan import (
+    PointerAbsent,
+    PointerAt,
+    PointerMove,
+    ReleaseBlocked,
+    ReleasePlanned,
+)
 
 ROW_PAD = 1.0
 
@@ -92,6 +104,98 @@ class TwoLines:
 
     label: str
     lines: tuple[Line, ...]
+
+
+def render_gates(checked: Sequence[CheckedEdition]) -> str:
+    """Return each edition's dataset and id, then the text of its gate that `render_text` gives."""
+    return "".join(
+        f"{each.dataset} {each.version.edition.id()} {render_text(each.report, each.gate)}"
+        for each in checked
+    )
+
+
+def render_plan(outcome: ReleasePlanned | ReleaseBlocked) -> str:
+    """Return a release plan as lines a person reads before publishing it or accepting its diff.
+
+    A plan gives its release id and previous release, each file with its size and sha, each
+    dataset with its counts, each blocked edition and withheld record, the diff, and the
+    pointer's move. A blocked plan gives each finding that stops it, and its diff. The diff is
+    its sha and the count of each list, and then each key and entity change, which the owner
+    reads before he accepts the sha. No row that is added, removed or changes its value is
+    printed, so the first release of 11,704 rows prints in a few lines.
+    """
+    match outcome:
+        case ReleasePlanned(plan=plan):
+            manifest = plan.manifest
+            lines = [
+                f"release {plan.release_id}, previous {manifest.previous or 'none'}",
+                *(f"file {f.path}: {f.size} bytes, sha256 {f.sha256}" for f in plan.files),
+                *(
+                    f"dataset {d.id}: {len(d.editions)} editions, {d.rows} rows, "
+                    f"{len(d.checks)} checks"
+                    for d in manifest.datasets
+                ),
+                *(f"blocked {e.dataset} {e.edition}" for e in plan.withheld.editions),
+                *(
+                    f"withheld {c.dataset} {', '.join(c.rows)} in {', '.join(c.columns)} of "
+                    f"{len(c.editions)} editions: {c.reason}"
+                    for c in plan.withheld.cells
+                ),
+                *_diff_lines(plan.diff),
+                _pointer_line(plan.pointer),
+            ]
+        case ReleaseBlocked(findings=findings, diff=diff):
+            lines = [
+                "release blocked",
+                *(f"{f.severity} {f.code} {f.subject}: {f.message}" for f in findings),
+                *_diff_lines(diff),
+            ]
+        case _:
+            assert_never(outcome)
+    return "\n".join(lines) + "\n"
+
+
+def _diff_lines(diff: RowDiff) -> list[str]:
+    """Return the diff's sha and counts, then one line for each key or entity change."""
+    counts = (
+        f"added {len(diff.added)}, removed {len(diff.removed)}, "
+        f"value changed {len(diff.value_changed)}, entity changed {len(diff.entity_changed)}, "
+        f"key changed {len(diff.key_changed)}"
+    )
+    return [
+        f"diff {diff.sha}: {counts}",
+        *(_change_line("key changed", change) for change in diff.key_changed),
+        *(_change_line("entity changed", change) for change in diff.entity_changed),
+    ]
+
+
+def _change_line(label: str, change: RowChange) -> str:
+    """Return one change as its key's fields and what each release holds there."""
+    key = change.key
+    where = " ".join(
+        (key.dataset, key.edition_id, key.table, key.table_instance, key.row_key, key.column)
+    )
+    return f"{label} {where}: {_state(change.before)} -> {_state(change.after)}"
+
+
+def _state(state: RowState | None) -> str:
+    """Return what one release holds at a key: no row, or the value and the entity."""
+    if state is None:
+        return "no row"
+    value = "no value" if state.value is None else format(state.value, "f")
+    return f"{value} entity {state.entity_id or 'none'}"
+
+
+def _pointer_line(pointer: PointerMove) -> str:
+    """Return the pointer's move with the condition it is written under."""
+    match pointer.precondition:
+        case PointerAbsent():
+            condition = "which must not exist"
+        case PointerAt(etag=etag):
+            condition = f"whose etag must still be {etag}"
+        case unhandled:
+            assert_never(unhandled)
+    return f"pointer {pointer.key} to sha256 {pointer.new_sha256}, {condition}"
 
 
 def read_crop_rows(text: str) -> tuple[CropRow, ...]:
