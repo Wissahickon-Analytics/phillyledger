@@ -213,9 +213,14 @@ class ReleasePlanned:
 
 @dataclass(frozen=True, slots=True)
 class ReleaseBlocked:
-    """The BLOCK findings that stop a release, sorted."""
+    """The BLOCK findings that stop a release, sorted, and the diff the release would have had.
+
+    The diff names each key and entity that changed, which the owner reads before he accepts
+    its sha.
+    """
 
     findings: tuple[Finding, ...]
+    diff: RowDiff
 
 
 @dataclass(frozen=True, slots=True)
@@ -263,7 +268,7 @@ def plan_release(inputs: ReleaseInputs) -> ReleasePlanned | ReleaseBlocked:
     rows = {spec.id: _release_rows(spec, released, _previous(inputs)) for spec in specs}
     diff = diff_rows(_previous(inputs), [row for each in rows.values() for row in each])
     if findings := _findings(inputs, diff, rows):
-        return ReleaseBlocked(tuple(sorted(findings)))
+        return ReleaseBlocked(tuple(sorted(findings)), diff)
     blocked = (
         BlockedEdition(each.dataset, each.version.edition.id())
         for each in inputs.checked

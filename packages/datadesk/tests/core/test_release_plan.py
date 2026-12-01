@@ -360,6 +360,9 @@ def test_a_key_or_entity_change_blocks_until_the_diff_s_sha_is_accepted(
     assert accepted.plan.diff.sha == sha_in(message)
     changes = getattr(accepted.plan.diff, listed)
     assert len(changes) == {"key_changed": 2, "entity_changed": 1}[listed]
+    blocked = plan_release(unaccepted)
+    assert isinstance(blocked, ReleaseBlocked)
+    assert blocked.diff == accepted.plan.diff
     wrong = replace(unaccepted, accepted_diff=Sha256("0" * 64))
     assert [code for code, _ in findings(plan_release(wrong))] == ["accepted_diff_differs"]
 
