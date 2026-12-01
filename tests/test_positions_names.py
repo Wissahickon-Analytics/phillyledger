@@ -7,7 +7,7 @@ from functools import cache
 from hashlib import sha256
 from json import loads
 from pathlib import Path
-from typing import Any, assert_never
+from typing import Any
 
 import pyarrow.parquet as pq
 import pytest
@@ -18,7 +18,6 @@ from tests.test_qcmr_positions import table_of
 from tests.test_registry_data import FIRST, between
 
 from checkedtables.cells import Amount
-from checkedtables.table import Row, RowKey, RowKind
 from datadesk.core.release.rows import ReleaseRow
 
 REPO = Path(__file__).parents[1]
@@ -41,17 +40,18 @@ COLUMNS = {
 HEADER = ("edition", "entity_id", "entity_qualifier", "label", *COLUMNS.values())
 TOTAL_ALL_FUNDS = "phl_positions_all_funds_total"
 RENAMED = {
-    (edition, new): old
-    for new, old, editions in (
+    (edition, key): old
+    for key, old, editions in (
         (
-            "phl_group_streets_sanitation",
+            "group=streets_with_sanitation",
             "phl_rollup_streets_and_sanitation",
             between(FIRST, "2025-06-30"),
         ),
-        ("phl_group_commerce_aviation", "phl_dept_commerce", between(FIRST, "2023-06-30")),
+        ("group=commerce_with_aviation", "phl_dept_commerce", between(FIRST, "2023-06-30")),
     )
     for edition in editions
 }
+DEPARTMENT = re.compile(r"(?:breakdown=(?P<qualifier>civilian|uniform)\|)?dept=(?P<id>[a-z0-9_]+)")
 WITHHELD = {
     (edition, entity, "", column)
     for editions, entities in (
@@ -161,36 +161,14 @@ def baseline() -> dict[OldCell, str]:
     }
 
 
-def old_key(edition: str, row: Row, entities: dict[RowKey, str | None]) -> tuple[str, str]:
-    kind = row.kind
-    match kind:
-        case RowKind.ITEM | RowKind.SUBTOTAL:
-            assert row.entity is not None, row.key
-            return RENAMED.get((edition, row.entity), row.entity), ""
-        case RowKind.BREAKDOWN:
-            assert row.parent is not None, row.key
-            parent, qualifier = entities[row.parent], dict(row.key.parts)["breakdown"]
-            assert parent is not None and qualifier in {"civilian", "uniform"}, row.key
-            return parent, qualifier
-        case RowKind.TOTAL:
-            assert row.key == RowKey.of(line="total_all_funds"), row.key
-            return TOTAL_ALL_FUNDS, ""
-        case RowKind.HEADING | RowKind.MEMO:
-            raise AssertionError(f"Table P-1 prints no {kind} row: {row.key}")
-        case _:
-            assert_never(kind)
-
-
-@cache
-def old_keys() -> dict[tuple[str, str], tuple[str, str]]:
-    keys: dict[tuple[str, str], tuple[str, str]] = {}
-    for run in RUNS:
-        rows = table_of(run.edition).rows
-        entities = {row.key: row.entity for row in rows}
-        for row in rows:
-            keys[(run.edition, str(row.key))] = old_key(run.edition, row, entities)
-    unique(((edition, *old), key) for (edition, key), old in keys.items())
-    return keys
+def old_key(edition: str, key: str) -> tuple[str, str]:
+    if key == "line=total_all_funds":
+        return TOTAL_ALL_FUNDS, ""
+    if (edition, key) in RENAMED:
+        return RENAMED[(edition, key)], ""
+    department = DEPARTMENT.fullmatch(key)
+    assert department, f"no rule of fact 4 names the key {key} in {edition}"
+    return department["id"], department["qualifier"] or ""
 
 
 def test_the_baseline_is_the_pinned_old_release() -> None:
@@ -201,9 +179,8 @@ def test_the_baseline_is_the_pinned_old_release() -> None:
 
 
 def test_every_released_cell_matches_the_pinned_old_release() -> None:
-    keys = old_keys()
     released = unique(
-        ((row.edition_id, *keys[(row.edition_id, row.row_key)], row.column), row)
+        ((row.edition_id, *old_key(row.edition_id, row.row_key), row.column), row)
         for row in release_rows()
     )
     old = baseline()
@@ -220,9 +197,8 @@ def test_every_released_cell_matches_the_pinned_old_release() -> None:
 
 
 def test_every_parsed_cell_matches_the_pinned_old_release() -> None:
-    keys = old_keys()
     parsed = unique(
-        ((run.edition, *keys[(run.edition, str(row.key))], column.name), (row.page, cell))
+        ((run.edition, *old_key(run.edition, str(row.key)), column.name), (row.page, cell))
         for run in RUNS
         for table in (table_of(run.edition),)
         for row in table.rows
@@ -270,8 +246,10 @@ def test_each_labeled_cell_is_released_under_its_label_and_captions() -> None:
         on_page.setdefault((row.edition_id, row.doc_sha256, row.page), []).append(row)
     records = labeled()
     found = []
+    shape: dict[tuple[str, str, int], dict[str, set[str]]] = {}
     for record in records:
-        page = on_page.get((record["edition"], record["sha256"], int(record["page"])), [])
+        where = (record["edition"], record["sha256"], int(record["page"]))
+        page = on_page.get(where, [])
         named = (spaced(record["under"]), spaced(record["row_label"]))
         cells = [
             row
@@ -289,7 +267,10 @@ def test_each_labeled_cell_is_released_under_its_label_and_captions() -> None:
         assert cell.value == as_number(record["value"]), (record, cell.value)
         assert cell.value_year == int(heading["year"]), (record, cell.value_year)
         found.append((cell.edition_id, cell.row_key, cell.column))
+        shape.setdefault(where, {}).setdefault(cell.row_key, set()).add(cell.column)
     assert len(records) == len(set(found)) == 120
-    assert {(each["edition"], each["sha256"], int(each["page"])) for each in records} == (
-        LABELED_PAGES
-    )
+    ten = set(COLUMNS.values())
+    assert {where: list(rows.values()) for where, rows in shape.items()} == {
+        where: [ten] * 3 for where in LABELED_PAGES
+    }
+    assert {"Civilian", "TOTAL ALL FUNDS"} <= {spaced(record["row_label"]) for record in records}

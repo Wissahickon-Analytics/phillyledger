@@ -195,12 +195,13 @@ to `docs/plans/step-06.md`.
   is `edition`, `entity_id`, `entity_qualifier` and `label`, then the ten new column names, which
   a literal table in `tests/test_positions_names.py` maps from the old `column_role` and
   `column_tag`. An empty `entity_qualifier` stands for none. The lines run in the order of the
-  editions and then of the old `row_index`, which is the printed order. In C9 a row's `under` is
-  the `label_printed` of its parent, and is empty for the root and for a row under the root. Each
-  grid page prints `FISCAL YEAR 2021` and `FISCAL YEAR 2022` on the line above the group captions
-  (page 35 of `2021-09-30`), and every `group_caption` of the labeled file starts with that line.
-  `caption_printed` starts at the line its caption regex matches, so it lacks the line. So a
-  column holds a record's captions when its `caption_printed` equals the record's
+  editions and then of the old `row_index`, which is the printed order. C8 maps a row to its old
+  id and qualifier from its published key alone, never from an entity: `dept=<id>` and
+  `breakdown=<qualifier>|dept=<id>` give that id, and literals give `line=total_all_funds` and the
+  two group keys theirs. In C9 a row's `under` is the `label_printed` of its parent, and is empty
+  for the root and for a row under the root. Every `group_caption` of the labeled file starts
+  with `FISCAL YEAR` and a year, which `caption_printed` lacks, since it starts at the line its
+  caption regex matches. So a column holds a record's captions when its `caption_printed` equals the record's
   `group_caption` without its leading `FISCAL YEAR` and year, then the `fund_caption`, with each
   run of whitespace read as one space. The test also requires that year to be the row's
   `value_year`. Both tests read a printed count as digits in comma groups of three, negative in
