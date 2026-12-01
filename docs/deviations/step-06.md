@@ -256,7 +256,9 @@ to `docs/plans/step-06.md`.
   run takes the checked editions and the previous rows from the Parquet file of a first release.
   The other runs `check_all` again over the parsed documents in reverse, and gives the editions,
   the datasets and the previous rows from the CSV in reverse. Both add a second dataset of two
-  editions and block one edition, so a kept edition, an absent one and an added one are in it. A
+  editions and block one edition, so a kept edition, an absent one and an added one are in it.
+  The test plans a first release of the same editions the same two ways, with no previous
+  release, since the release S6-I makes is a first one. A
   mutant that wrote the manifest's editions from a set passed that one-process test on the 20
   tables under `PYTHONHASHSEED` 1, 2 and 3, since two calls in one process share one hash order.
   So the test also starts two processes under seeds 1 and 2, which plan the same inputs and must

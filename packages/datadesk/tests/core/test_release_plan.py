@@ -167,22 +167,36 @@ def with_copy(positions: Iterable[CheckedEdition]) -> tuple[CheckedEdition, ...]
     return (*held, *copies)
 
 
-def next_inputs(positions: Iterable[CheckedEdition], previous: PreviousRelease) -> ReleaseInputs:
+def two_datasets(
+    positions: Iterable[CheckedEdition], previous: PreviousRelease | None
+) -> ReleaseInputs:
     edited = (blocked(e) if edition_id(e) == MARCH else e for e in with_copy(positions))
-    return inputs(edited, previous, NEXT, (spec(), replace(spec(), id=COPY)))
+    release_id = FIRST if previous is None else NEXT
+    return inputs(edited, previous, release_id, (spec(), replace(spec(), id=COPY)))
 
 
-def next_inputs_a() -> ReleaseInputs:
-    return next_inputs(checked(*FIVE), previous_of(first()))
-
-
-def next_inputs_b() -> ReleaseInputs:
-    apart = checked_editions(reversed(FIVE))
-    rows = reversed(decode_csv(blob(first(), f"{DATASET}.csv")))
-    built = next_inputs(apart, previous_of(first(), rows))
+def built_apart(previous: PreviousRelease | None) -> ReleaseInputs:
+    built = two_datasets(checked_editions(reversed(FIVE)), previous)
     return replace(
         built, checked=tuple(reversed(built.checked)), datasets=tuple(reversed(built.datasets))
     )
+
+
+def first_inputs_a() -> ReleaseInputs:
+    return two_datasets(checked(*FIVE), None)
+
+
+def first_inputs_b() -> ReleaseInputs:
+    return built_apart(None)
+
+
+def next_inputs_a() -> ReleaseInputs:
+    return two_datasets(checked(*FIVE), previous_of(first()))
+
+
+def next_inputs_b() -> ReleaseInputs:
+    rows = reversed(decode_csv(blob(first(), f"{DATASET}.csv")))
+    return built_apart(previous_of(first(), rows))
 
 
 def digests(release: ReleasePlanned) -> dict[str, str]:
@@ -193,9 +207,11 @@ def digests(release: ReleasePlanned) -> dict[str, str]:
 def under_hash_seed(seed: str, folder: Path) -> Popen[str]:
     child = (
         "from json import dumps\n"
-        "from packages.datadesk.tests.core.test_release_plan import digests, next_inputs_a\n"
+        "from packages.datadesk.tests.core.test_release_plan import (\n"
+        "    digests, first_inputs_a, next_inputs_a\n"
+        ")\n"
         "from datadesk.core.release.plan import plan_release\n"
-        "print(dumps(digests(plan_release(next_inputs_a()))))\n"
+        "print(dumps([digests(plan_release(f())) for f in (first_inputs_a, next_inputs_a)]))\n"
     )
     env = {**os.environ, "PYTHONHASHSEED": seed, "PYTHONPATH": str(ROOT)}
     command = [sys.executable, "-c", child]
@@ -204,17 +220,21 @@ def under_hash_seed(seed: str, folder: Path) -> Popen[str]:
 
 def test_release_bytes_are_deterministic(tmp_path: Path) -> None:
     children = {seed: under_hash_seed(seed, tmp_path) for seed in ("1", "2")}
-    a = planned(plan_release(next_inputs_a()))
-    b = planned(plan_release(next_inputs_b()))
-    assert {file.path for file in a.plan.files} == FILES
-    for path in sorted(FILES):
-        assert blob(a, path) == blob(b, path), path
-    assert dict(a.blobs) == dict(b.blobs)
-    assert a.plan == b.plan
+    pairs = {"first": (first_inputs_a, first_inputs_b), "next": (next_inputs_a, next_inputs_b)}
+    releases = []
+    for name, (inputs_a, inputs_b) in pairs.items():
+        a = planned(plan_release(inputs_a()))
+        b = planned(plan_release(inputs_b()))
+        assert {file.path for file in a.plan.files} == FILES
+        for path in sorted(FILES):
+            assert blob(a, path) == blob(b, path), f"{name} {path}"
+        assert dict(a.blobs) == dict(b.blobs)
+        assert a.plan == b.plan
+        releases.append(digests(a))
     for seed, child in children.items():
         out, err = child.communicate(timeout=600)
         assert child.returncode == 0, err
-        assert loads(out) == digests(a), f"PYTHONHASHSEED={seed}"
+        assert loads(out) == releases, f"PYTHONHASHSEED={seed}"
 
 
 def test_no_file_of_a_plan_holds_a_withheld_cell_and_the_checks_file_has_no_value() -> None:

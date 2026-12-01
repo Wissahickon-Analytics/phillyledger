@@ -5206,12 +5206,16 @@ def test_plan_watch_is_idempotent() -> None:
 
 def test_release_bytes_are_deterministic(tmp_path: Path) -> None:   # five editions, two datasets
     children = {seed: under_hash_seed(seed, tmp_path) for seed in ("1", "2")}
-    a = planned(plan_release(next_inputs_a()))     # a blocked edition kept, a previous release
-    b = planned(plan_release(next_inputs_b()))     # built apart, in another order, read from CSV
-    assert dict(a.blobs) == dict(b.blobs) and a.plan == b.plan
+    pairs = {"first": (first_inputs_a, first_inputs_b), "next": (next_inputs_a, next_inputs_b)}
+    releases = []
+    for inputs_a, inputs_b in pairs.values():          # no previous release, then first()'s rows
+        a = planned(plan_release(inputs_a()))
+        b = planned(plan_release(inputs_b()))         # built apart, in another order
+        assert dict(a.blobs) == dict(b.blobs) and a.plan == b.plan
+        releases.append(digests(a))
     for seed, child in children.items():
         out, err = child.communicate(timeout=600)
-        assert loads(out) == digests(a), f"PYTHONHASHSEED={seed}"
+        assert loads(out) == releases, f"PYTHONHASHSEED={seed}"
 ```
 
 ### 11.4 Library shape tests (from B)

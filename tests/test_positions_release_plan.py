@@ -71,8 +71,11 @@ def test_no_file_of_the_plan_of_the_20_tables_holds_a_withheld_cell() -> None:
 
 
 def test_two_plans_of_the_20_tables_give_identical_bytes() -> None:
-    a = planned(plan_release(next_inputs(checked(), None)))
     apart = check_all([parsed_document(run.edition) for run in reversed(RUNS)], repo())
+    first = planned(plan_release(inputs(reversed(apart))))
+    assert dict(first.blobs) == dict(twenty().blobs)
+    assert first.plan == twenty().plan
+    a = planned(plan_release(next_inputs(checked(), None)))
     built = next_inputs(apart, reversed(decode_csv(blob(twenty(), f"{DATASET}.csv"))))
     b = planned(plan_release(replace(built, checked=tuple(reversed(built.checked)))))
     assert dict(a.blobs) == dict(b.blobs)
