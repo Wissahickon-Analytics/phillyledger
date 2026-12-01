@@ -158,7 +158,9 @@ def held(folder: str) -> list[Report]:
         sha = indexed[report.edition.id()]
         assert sha in by_sha, f"{HELD_PDFS} holds no file of {report.edition.id()}"
         served.append(replace(report, body=by_sha[sha].read_bytes()))
-    assert [report.sha for report in served] == [indexed[edition] for edition in EDITIONS]
+    assert sorted((report.edition.id(), report.sha) for report in served) == [
+        (edition, indexed[edition]) for edition in EDITIONS
+    ]
     return served
 
 
@@ -175,4 +177,3 @@ def test_the_canary_on_the_two_held_reports_gives_the_same_release(tmp_path: Pat
     assert real.public.objects == fixtures.public.objects
     assert isinstance(real.cache, DictCache)
     assert len(real.cache.keys()) == len(served)
-
