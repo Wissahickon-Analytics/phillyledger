@@ -14,6 +14,7 @@ from packages.datadesk.tests.shell.fakes import (
     LostReplyStore,
 )
 
+from datadesk.core.release.encode import decode_parquet, encode_parquet
 from datadesk.core.release.plan import (
     MANIFEST,
     POINTER_KEY,
@@ -181,10 +182,6 @@ def test_load_previous_release_reads_again_when_the_pointer_s_etag_changed_under
     assert previous.pointer_etag == public.head(POINTER_KEY)
 
 
-def flipped(data: bytes) -> bytes:
-    return bytes([data[0] ^ 1]) + data[1:]
-
-
 def renamed(public: DictStore, manifest: Manifest) -> None:
     text = render_manifest(manifest).encode()
     public.objects[f"releases/{FIRST_ID}/{MANIFEST}"] = text
@@ -195,9 +192,9 @@ def renamed(public: DictStore, manifest: Manifest) -> None:
 @pytest.mark.parametrize(
     ("part", "refused"),
     [
-        pytest.param("manifest", MANIFEST, id="manifest"),
-        pytest.param("rows_file", "qcmr_positions.parquet", id="rows_file"),
-        pytest.param("row_count", "rows", id="row_count"),
+        pytest.param("manifest", f"{MANIFEST} holds bytes of sha256", id="manifest"),
+        pytest.param("rows_file", "parquet holds bytes of sha256", id="rows_file"),
+        pytest.param("row_count", "rows, and the manifest says", id="row_count"),
         pytest.param("editions", "editions", id="editions"),
     ],
 )
@@ -210,10 +207,14 @@ def test_load_previous_release_refuses_a_part_that_does_not_match_what_names_it(
     (dataset,) = manifest.datasets
     match part:
         case "manifest":
-            public.objects[f"{folder}/{MANIFEST}"] = flipped(public.objects[f"{folder}/{MANIFEST}"])
+            later = render_manifest(replace(manifest, created_at=LATER)).encode()
+            public.objects[f"{folder}/{MANIFEST}"] = later
         case "rows_file":
             key = f"{folder}/qcmr_positions.parquet"
-            public.objects[key] = public.objects[key][:-1]
+            first_row, *rest = decode_parquet(public.objects[key])
+            assert first_row.value is not None
+            changed = replace(first_row, value=first_row.value + 1)
+            public.objects[key] = encode_parquet([changed, *rest])
         case "row_count":
             renamed(public, replace(manifest, datasets=(replace(dataset, rows=dataset.rows - 1),)))
         case "editions":
