@@ -94,10 +94,10 @@ class RowDiff:
     def sha(self) -> Sha256:
         """The sha256 of the diff's one text, the name an owner accepts it by.
 
-        The text is JSON with no spaces: each list under its name, each change by its key as
-        the key sorts, then what each release holds there. A value is written as plain digits
-        with no trailing zero after the point, so the text depends on the changes alone and
-        not on their order, a value's exponent or the caller's decimal context.
+        The text is JSON with no spaces: each list under its name, each change in its list's
+        order as its key's fields, then what each release holds there. A value is written as
+        plain digits with no trailing zero after the point, so the text depends on no value's
+        exponent and not on the caller's decimal context.
         """
         lists = {
             "added": self.added,
@@ -107,10 +107,7 @@ class RowDiff:
             "key_changed": self.key_changed,
         }
         text = dumps(
-            {
-                name: [_written(change) for change in sorted(changes, key=lambda each: each.key)]
-                for name, changes in lists.items()
-            },
+            {name: [_written(change) for change in changes] for name, changes in lists.items()},
             separators=(",", ":"),
             sort_keys=True,
         )
