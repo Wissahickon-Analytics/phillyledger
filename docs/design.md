@@ -2656,12 +2656,21 @@ class ParseJob:                          # no cache key: the parse cache is drop
     table: str                           # a TABLES entry name, looked up in a static tuple
     word_keys: tuple[WordKey, ...]
 @dataclass(frozen=True, slots=True)
+class ParseSnapshot:                     # what plan_parse reads; the shell builds it in run_parse
+    index: ArchiveIndex
+    cached: frozenset[WordKey]           # LocalCache.keys(), read once
+    tool: str                            # PdfReader.tool(), which every word key holds
+@dataclass(frozen=True, slots=True)
 class ParsePlan:
-    extract: tuple[WordJob, ...]         # word jobs not in the cache, text layer only
-    ocr_missing: tuple[WordJob, ...]     # OCR pages with no archived Textract response
-    parse: tuple[ParseJob, ...]
+    extract: tuple[WordJob, ...]         # whole-document text-layer jobs whose key the cache lacks
+    parse: tuple[ParseJob, ...]          # one for each current version and table of its series
 def plan_parse(snapshot: ParseSnapshot) -> ParsePlan: ...
-def plan_ocr(missing: Sequence[WordJob], config: str) -> OcrPlan: ...
+    # a version is current when no version of its edition supersedes it; each is read whole
+    # under word_key(sha, (), tool) and gets a ParseJob for each TABLES entry of its series; a
+    # series no entry names gets no job. Steps 7 and 8 add ocr_missing, the OCR pages with no
+    # archived Textract response, and plan_ocr with the first page that needs OCR (shape 1 of
+    # the step 6 plan)
+def plan_ocr(missing: Sequence[WordJob], config: str) -> OcrPlan: ...   # step 7
     # pages, Textract config and the archive key for each response; printed with a page count
 CONFIDENCE_FLOOR = 95.0                  # decision 8: one OCR floor for every series
 def parse_context(job: ParseJob, repo: RepoSnapshot) -> ParseContext: ...
@@ -2933,6 +2942,8 @@ class ReleasePlanned:
 @dataclass(frozen=True, slots=True)
 class ReleaseBlocked:
     findings: tuple[Finding, ...]       # BLOCK, sorted
+    diff: RowDiff                       # the diff the release would have had, so its report
+                                        # shows each key and entity change before it is accepted
 
 
 def plan_release(inputs: ReleaseInputs) -> ReleasePlanned | ReleaseBlocked: ...
@@ -3105,6 +3116,10 @@ class PreconditionFailed(Exception): ...   # the condition did not hold; never t
 class EffectError(Exception): ...          # an effect failed and may be tried again
 
 
+class IntegrityError(Exception): ...       # bytes read from a store are not what their sha, or
+                                           # the file that names them, says; never read again
+
+
 class ObjectStore(Protocol):               # bound to one bucket
     def put(self, key: str, data: bytes, condition: Condition) -> str: ...   # new etag
     def head(self, key: str) -> str | None: ...                               # etag
@@ -3137,9 +3152,16 @@ class GitHost(Protocol):
 
 @dataclass(frozen=True, slots=True)
 class Deps:
-    http: Http
-    store: ObjectStore                     # the archive bucket
+    http: Http | None                      # None: the command sends no request (check, release)
+    store: ObjectStore                     # the archive bucket, which also stages each release
     pdf: PdfReader
+    cache: LocalCache                      # the word cache, .cache/words
+    public: ObjectStore | None             # the release bucket; None: the command reads and
+                                           # writes no release (fetch, check)
+
+
+def given[T](port: T | None, name: str) -> T: ...   # the port an executor reads; ValueError
+                                                    # for None, a bug of the command
 ```
 
 Step 3 builds `HttpResponse`, `Http`, the conditions, both exceptions, `ObjectStore` with `put`,
@@ -3153,6 +3175,14 @@ its library's failures into `EffectError`, chained with `from`, and `Preconditio
 `EffectError`. R2 has no setting that makes one object public, because its S3 API does not take
 `x-amz-acl` (step 3 plan, fact 7). So `put` takes no `public` flag, and each store is bound to one
 bucket. A step that needs another bucket adds a store for it to `Deps`.
+
+Step 6 adds `cache` and `public`, the store of the release bucket (decision 22). A command builds
+each port it has an input for. `check` and `release` have no saved folder, so their `http` is
+`None`, and `fetch` and `check` read and write no release, so their `public` is `None` and only
+`release` needs `DATADESK_R2_RELEASE_BUCKET`. The type says which ports a command may leave out,
+and the executor that reads one takes it through `given`, so a command that left out a port its
+executor reads fails with `ValueError` before any effect. `run_fetch` and `fetch_command` take
+`http` that way, and `run_release` and `release_command` take `public`.
 
 `textract_to_document` is a pure function in `datadesk.core.ocr`; only the call to Textract is an
 effect. Archived responses live privately at `ocr/<sha>/<page>/<config-hash>.json` (VAL-Q07).
@@ -3175,7 +3205,11 @@ both to pure functions only (R3 purity finding).
 `DATADESK_R2_SECRET_ACCESS_KEY` and `DATADESK_R2_ARCHIVE_BUCKET`, and no other variable. It returns
 `Settings(endpoint_url, access_key_id, secret_access_key, archive_bucket)`, frozen, with both keys
 left out of its `repr`. An absent or empty variable is missing, and one `MissingSettings` names
-every missing variable and holds no value. `s3_store(settings)` builds the S3 adapter's client with
+every missing variable and holds no value. `load_release_settings(environ)` reads those four and
+`DATADESK_R2_RELEASE_BUCKET`, names every missing one of the five the same way, and returns
+`ReleaseSettings(archive, release_bucket)`. Only `datadesk release` calls it. The release bucket
+opens with the archive's endpoint and keys, and `release_store(settings)` is the store of
+`s3_store(settings.archive)` bound to `release_bucket`. `s3_store(settings)` builds the S3 adapter's client with
 region `auto`, path-style addressing and botocore's own retries off. Its botocore session maps none
 of its session variables to an environment variable and reads `os.devnull` as its config and
 credentials files, so no environment variable behind a session variable, `AWS_PROFILE` and
@@ -3362,8 +3396,8 @@ help and usage errors as click's plain lines, not in a box drawn with rich.
 0.28.0, from printing a line that skips `hide_keys`. Libraries read variables of their own. typer
 reads `TYPER_USE_RICH` when it is imported, `_DATADESK_COMPLETE` on every run, and
 `TYPER_STANDARD_TRACEBACK` when an exception reaches Python's hook, and click reads `COLUMNS`,
-`LINES` and the locale variables to lay out help and usage errors. Only `load_settings` reads
-the R2 settings.
+`LINES` and the locale variables to lay out help and usage errors. Only `load_settings` and
+`load_release_settings` read the R2 settings.
 
 Each later command takes the same shape. A typer command in `cli.py` reads the clock and the
 settings, builds `Deps`, calls one plain function that tests call directly, as `fetch` calls
@@ -3450,21 +3484,22 @@ def extract_words(store: ObjectStore, pdf: PdfReader, cache: LocalCache,
                   jobs: Sequence[WordJob]) -> None: ...
     # for each job, pdf.words of store.get(pdf_key(job.doc_sha256)), encoded and put under
     # job.cache_key; reads no cache entry; ValueError before any read when a job's source is
-    # not TEXT_LAYER, since the reader reads the text layer alone
+    # not TEXT_LAYER, since the reader reads the text layer alone; IntegrityError, before the
+    # reader reads them, when the bytes under the key have another sha
 def merged_document(cache: LocalCache, keys: Sequence[WordKey]) -> Document: ...
     # decodes each key's entry and joins the pages ascending; KeyError for a key the cache
     # lacks; ValueError for no key, entries of two files, or a page in two entries
-def run_parse(deps: Deps, repo: RepoSnapshot) -> ParseOutcome | OcrNeeded:
-    plan = plan_parse(parse_snapshot(deps, repo))                       # pure
-    if plan.ocr_missing:
-        return OcrNeeded(plan.ocr_missing)
+def run_parse(deps: Deps, repo: RepoSnapshot) -> tuple[ParsedDocument, ...]:
+    plan = plan_parse(ParseSnapshot(repo.index, deps.cache.keys(), deps.pdf.tool()))   # pure
     extract_words(deps.store, deps.pdf, deps.cache, plan.extract)       # only what the plan lists
-    parsed: list[ParsedDocument] = []
-    for job in plan.parse:
-        doc = merged_document(deps.cache, job.word_keys)                # decode and join pages
-        parsed.append(run_parse_job(job, doc, parse_context(job, repo)))   # pure
-    return ParseOutcome(plan, tuple(parsed))
+    return tuple(
+        run_parse_job(job, merged_document(deps.cache, job.word_keys), parse_context(job, repo))
+        for job in plan.parse                                           # pure, from cached words
+    )
 ```
+
+Steps 7 and 8 add `ocr_missing`: `run_parse` then returns `OcrNeeded(plan.ocr_missing)` before
+it extracts anything, and `ocr_command` builds its `ParseSnapshot` the same way.
 
 `plan_parse` decides which words to extract and which OCR responses exist. The executor does not
 re-read the cache to decide again (R1, R2). `merged_document` builds one `Document` whose pages
@@ -3476,15 +3511,19 @@ a `ValueError`. Each word function takes the ports it reads.
 ```python
 # datadesk/shell/run_release.py
 def run_release(deps: Deps, planned: ReleasePlanned) -> Released:
+    public = given(deps.public, "the release bucket")
     plan, blobs = planned.plan, planned.blobs                 # plan lists files by sha only
-    prefix = f"releases/{plan.release_id}"
-    for f in plan.files:
-        put_immutable(deps.store, f"{prefix}/staged/{f.path}", blobs[f.sha256], f.sha256)
-    for f in plan.files:                                      # gate step 2: what was staged
-        if sha256(deps.store.get(f"{prefix}/staged/{f.path}")).hexdigest() != f.sha256:
-            raise StagingCorrupted(f.path)
-    for f in plan.files:
-        put_immutable(deps.public, f"{prefix}/{f.path}", blobs[f.sha256], f.sha256)
+    files = _manifest_first(plan.files)                       # the staged manifest claims the id
+    for f in files:
+        key = staged_key(plan.release_id, f.path)             # releases/<id>/staged/<path>
+        retried(partial(put_immutable, deps.store, key, blobs[f.sha256], _kit(f.sha256)))
+    for f in files:                                           # gate step 2: what was staged
+        key = staged_key(plan.release_id, f.path)
+        if _sha(retried(partial(deps.store.get, key))) != f.sha256:
+            raise StagingCorrupted(key)
+    for f in files:
+        key = release_key(plan.release_id, f.path)            # releases/<id>/<path>
+        retried(partial(put_immutable, public, key, blobs[f.sha256], _kit(f.sha256)))
     match plan.pointer.precondition:
         case PointerAbsent():
             condition: Condition = CreateOnly()
@@ -3492,8 +3531,34 @@ def run_release(deps: Deps, planned: ReleasePlanned) -> Released:
             condition = IfMatch(etag)
         case unhandled:
             assert_never(unhandled)
-    deps.public.put(plan.pointer.key, blobs[plan.pointer.new_sha256], condition)
-    return Released(plan.manifest)                            # PreconditionFailed: replan
+    data = blobs[plan.pointer.new_sha256]
+    try:
+        retried(partial(public.put, plan.pointer.key, data, condition))
+    except PreconditionFailed:                                # a lost reply looks the same
+        if retried(partial(public.get, plan.pointer.key)) != data:
+            raise                                             # another release moved it: replan
+    return Released(plan.manifest)
+
+
+def load_previous_release(public: ObjectStore) -> PreviousRelease | None:
+    for _ in range(TRIES):
+        etag = retried(partial(public.head, POINTER_KEY))
+        if etag is None:
+            return None                                       # before the first release
+        body = retried(partial(public.get, POINTER_KEY))
+        if retried(partial(public.head, POINTER_KEY)) == etag:
+            return _previous(public, body, etag)              # every part checked, below
+    raise EffectError(f"{POINTER_KEY} changed under each of {TRIES} reads")
+
+
+# datadesk/shell/cli.py (excerpt)
+def release_command(deps: Deps, root: Path, release_id: ReleaseId, created_at: datetime,
+                    accepted_diff: Sha256 | None) -> ReleasePlanned | ReleaseBlocked:
+    repo = _snapshot(root, ReleaseStopped)                    # a checkout it cannot read stops it
+    previous = load_previous_release(given(deps.public, "the release bucket"))
+    checked = check_all(run_parse(deps, repo), repo)          # as check_command does
+    return plan_release(ReleaseInputs(checked, repo.catalog.datasets, previous, release_id,
+                                      created_at, accepted_diff))   # puts no object
 
 
 # datadesk/shell/run_fetch.py (excerpt)
@@ -3505,9 +3570,36 @@ def put_immutable(store: ObjectStore, key: str, data: bytes, sha: Sha256) -> Non
             raise
 ```
 
-Each store is bound to one bucket (section 4). This sketch stages in the private archive bucket
-through `deps.store` and publishes through `deps.public`, a store bound to a public bucket. That
-store and the choice of buckets are a proposal. The step that builds the release decides them.
+Each store is bound to one bucket (section 4). `run_release` stages in the private archive bucket
+through `deps.store` and publishes through `deps.public`, the store of the release bucket, which
+is private until step 13 gives it a public address (decision 22). Each put and each read is tried
+up to three times while it raises `EffectError` (section 4.2). The manifest is staged first, and
+create-only, so a second run of one release id with other bytes, such as another `created_at`,
+stops at the staged manifest with `PreconditionFailed`, before any public put, and the owner takes
+a new id. The pointer moves last. When its put is refused and `latest.json` already holds this
+release's pointer bytes, the move is done, since a put whose reply was lost looks the same.
+Otherwise the error stands and the owner plans again. A rerun of a release the pointer already
+names plans to `release_id_taken`.
+
+`load_previous_release` reads the pointer's etag before and after its body and reads again when
+the two differ, so the etag the plan keeps is that of the body it read. It then holds each part
+to what names it: the manifest's bytes to the sha in the pointer, each dataset's Parquet rows file
+to its sha in the manifest, and the rows to the dataset's id, its row count and its editions, since
+`decode_csv` of a file cut short gives fewer rows with no error. A part that does not match raises
+`IntegrityError`.
+
+`datadesk check` reads the four archive variables, builds `Deps` with no `http` and no `public`,
+runs `check_command(deps, root)`, prints each edition's dataset, id and `render_text` of its gate,
+and exits 1 when one gate does not pass and 0 when all pass. `datadesk release <release id>`
+reads the five variables, prints `render_plan` of what `release_command` gives and puts no object
+in either store. Both commands may fill the local word cache. With `--publish` a planned release
+runs `run_release`, and `--accept-diff <sha>` passes the sha the owner accepts. The plan prints
+each file, each dataset's counts, each blocked edition and withheld record, the diff's sha, the
+count of each of its lists and each key and entity change, and the pointer's move. It prints no
+added, removed or changed value, so a first release of 11,704 rows prints in a few lines. A
+blocked plan exits 1, and prints its findings and the same diff. `release` reads the clock once,
+for `created_at` in whole seconds, and `check` reads none. Both print every line through
+`hide_keys`.
 
 `ReleasePlan` holds `files` (path, sha, size), `manifest`, `diff`, `withheld` and `pointer`. The
 bytes travel beside it in `ReleasePlanned.blobs`, keyed by sha. A dry run prints the plan without
@@ -4944,14 +5036,20 @@ command.
 `fetch` catches every exception raised after the settings load, while it builds `Deps`, runs the
 fetch or prints the plan. `fixture` does the same while it builds its ports, writes the fixtures
 or prints their paths, and `crops` while it reads the working directory, builds its ports, writes
-the images or prints their paths. The `datadesk` script exits with these codes for these reasons.
+the images or prints their paths. `check` and `release` do the same while they read the working
+directory, build `Deps`, parse, check, plan, publish or print. The `datadesk` script exits with
+these codes for these reasons.
 
 - **0.** A run that ends normally, or help.
 - **2.** A usage error. typer and click write it on stderr.
 - **1.**
   - A refused input (a `MissingSettings`, a saved folder that `SavedHttp` refuses, a
-    `FetchStopped`, a `FixtureStopped` or a `CropsStopped`), an `EffectError` or, from `fetch`, a
-    `PreconditionFailed`. The command writes a message on stderr.
+    `FetchStopped`, a `FixtureStopped`, a `CropsStopped`, a `CheckStopped`, a `ReleaseStopped`, or
+    a release id or accepted sha that is not one), an `EffectError`, an `IntegrityError`, a
+    `StagingCorrupted` or, from `fetch` and `release`, a `PreconditionFailed`. The command writes
+    a message on stderr.
+  - From `check`, an edition whose gate does not pass, and from `release`, a blocked plan. The
+    command prints the gates or the plan on stdout.
   - Any other exception that the command catches, a `KeyboardInterrupt` included. The command
     writes its traceback on stderr through `hide_keys`. A checkout file that cannot be written
     ends here, as it did under `argparse`.
@@ -4964,8 +5062,8 @@ the images or prints their paths. The `datadesk` script exits with these codes f
 `main` returns the integer code of a `SystemExit` that reaches it. It lets any other exception
 propagate.
 
-From the settings load on, everything `fetch`, `fixture` and `crops` print passes through
-`hide_keys`.
+From the settings load on, everything `fetch`, `fixture`, `crops`, `check` and `release` print
+passes through `hide_keys`.
 Before it, no key is loaded.
 
 Help is `--help` alone. typer adds no `-h`, and click takes no abbreviation of an option, so `-h`
@@ -5022,7 +5120,7 @@ Determinism rules:
 | Records | every TOML record loads, every ack and reading is used, lint passes | the data directory, read by a shell-side conftest | every commit |
 | Adapter contracts | each port's fake and real adapter pass the same tests | network or MinIO for some real ones | every commit for an adapter that needs neither, such as `http_saved` and `pdf_pdfplumber`; nightly and before release for the others |
 | Corpus | every archived edition parses and its gate passes | the archive | before release |
-| Canary | one full run from bytes to a staged release | fakes plus two archived PDFs | every commit |
+| Canary | one full run from bytes to a published release (section 11.5) | fakes and the word fixtures of two editions; the two held reports of those editions | every commit; the held reports' form skips in CI |
 | Purity | AST scan of `checkedtables`, `datadesk.core` and `phillyledger.manifest` for `open`, `print`, `input`, `.now()`, `.today()`, `os.`, `random`, `time.`, `builtins`, `__import__`, and mutable module state: a module-level assignment of a list, dict or set display, a comprehension of one, or a call to `list`, `dict`, `set` or `bytearray`. The scan also fails every relative import, and every import from outside the package that the import pin below does not hold | nothing | every commit |
 
 The core suites run under `pytest-socket` with sockets disabled and an empty temporary directory
@@ -5302,7 +5400,19 @@ One suite per port, run against the fake and the real adapter:
 
 The canary runs `fetch` of two pinned PDFs from the fake HTTP; from build step 13 it begins with
 `watch` on a recorded listing. It then runs `parse`, `check` and `release` into a
-fake store and compares the manifest with a golden file.
+fake store and compares the manifest with a golden file. It has two forms, since PDFs are not in
+git (step 6 plan, shape 15). The first runs on every commit. It copies the data folder with an
+empty index, fetches two stand-in files from the fake HTTP, and reads the word fixtures of
+`2026-03-31` and `2026-06-30` under the stand-in shas from a fake reader. It runs
+`release_command`, which runs `run_parse`, `check_all` and `plan_release`, and then `run_release`
+into two dict stores, and compares the manifest with `tests/golden/canary_manifest.json`, which
+holds each data file's sha. The copied catalog keeps only the withheld records that name an
+edition the canary indexes, since a record that names an edition the index lacks blocks every gate
+of its dataset (section 3.2, `check_all`), and a test that stays runs the canary on the whole
+catalog and requires that block. The second form skips in CI unless `DATADESK_HELD_PDFS` names the
+held reports. It serves the two held reports of those editions, checked against their shas in the
+index, runs the same path with the real reader and an empty word cache, and requires every object
+the same path publishes from a fake reader that serves the fixture pages under those shas.
 
 ## 12. Module layout
 
@@ -5380,7 +5490,7 @@ kit size report that CI prints does.
 | `core/ocr.py` | `textract_to_document` | 90 |
 | `core/codec.py` | encode and decode `Document` and `ParseResult`; `render_fixture` | 220 |
 | `core/words_audit.py` | `compare_sources` | 90 |
-| `core/parse_plan.py` | `WordKey`, `word_key`, `WordJob`, `ParseJob`, `ParsePlan`, `OcrPlan`, `plan_parse`, `plan_ocr`, `CONFIDENCE_FLOOR`, `parse_context`, `run_parse_job` | 215 |
+| `core/parse_plan.py` | `WordKey`, `word_key`, `WordJob`, `ParseJob`, `ParseSnapshot`, `ParsePlan`, `OcrPlan`, `plan_parse`, `plan_ocr`, `CONFIDENCE_FLOOR`, `parse_context`, `run_parse_job` | 215 |
 | `core/vintage.py` | `VintagePolicy`, `subject_key`, `select_canonical` by `Subject` | 100 |
 | `core/checks/series.py` | `cross_edition_checks`, `same_subject_agrees` | 200 |
 | `core/checks/run.py` | `CheckedEdition`, `checks_for_document`, `check_all`: checks, coverage, provenance, one gate per edition | 150 |
@@ -5417,12 +5527,12 @@ kit size report that CI prints does.
 | `core/tables/supp_by_source.py` | revenues by major source | 90 |
 | `core/tables/supp_summaries.py` | summary activity, summary revenues | 110 |
 | `core/tables/supp_capital.py` | capital activity, prior, summary | 140 |
-| `shell/ports.py` | the six protocols | 80 |
-| `shell/settings.py` | `Settings`, `load_settings(environ)` | 50 |
+| `shell/ports.py` | the six protocols, the conditions, `PreconditionFailed`, `EffectError`, `IntegrityError`, `Deps`, `given` | 80 |
+| `shell/settings.py` | `Settings`, `ReleaseSettings`, `load_settings(environ)`, `load_release_settings(environ)`, `hide_keys` | 50 |
 | `shell/gather.py` | `gather_repo` | 110 |
 | `shell/adapters/http_saved.py` | `Http` adapter over a folder that a browser saved (step 3) | 50 |
 | `shell/adapters/http_httpx.py` | live `Http` adapter (step 13) | 60 |
-| `shell/adapters/s3.py` | `ObjectStore` adapter | 140 |
+| `shell/adapters/s3.py` | `ObjectStore` adapter, `s3_store`, `release_store` | 140 |
 | `shell/adapters/textract.py` | `OcrService` adapter | 80 |
 | `shell/adapters/pdf_pdfplumber.py` | `PdfReader` adapter | 210 |
 | `shell/adapters/cache_dir.py` | `LocalCache` adapter | 60 |
@@ -5431,8 +5541,8 @@ kit size report that CI prints does.
 | `shell/run_fetch.py` | fetch executor | 60 |
 | `shell/run_ocr.py` | OCR executor, only behind `--spend` | 50 |
 | `shell/run_parse.py` | parse executor | 90 |
-| `shell/run_release.py` | release executor | 75 |
-| `shell/report.py` | printing findings, plans and gates; from step 4, the crop file's `CropRow` and `read_crop_rows`, `row_line`, and the row bands and sheet that `datadesk crops` draws | 140 |
+| `shell/run_release.py` | release executor: `Released`, `StagingCorrupted`, `staged_key`, `release_key`, `run_release`, `load_previous_release` | 75 |
+| `shell/report.py` | printing findings, plans and gates: `render_gates`, `render_plan`; from step 4, the crop file's `CropRow` and `read_crop_rows`, `row_line`, and the row bands and sheet that `datadesk crops` draws | 140 |
 | `shell/cli.py` | `datadesk` commands on typer | 246 |
 | **total** | 76 modules | **10,161** |
 
@@ -5866,7 +5976,9 @@ prints the `TABLE P-1` band (`docs/plans/step-04.md`, facts 1, 2 and 8).
    datasets that use them. `Withdrawal` waits for step 13, where section 18.3 rehearses a
    correction before the first public release, so until then `plan_release` keeps the previous
    rows of every edition it does not release, less the cells its dataset withholds. The `registry` dataset of section 7.2 waits for
-   step 13, with the reader.
+   step 13, with the reader. `ocr_missing`, `OcrNeeded`, `plan_ocr` and the compared source of a
+   word job wait for steps 7 and 8, which have the first page that needs OCR, so `ParsePlan`
+   holds `extract` and `parse` alone.
 7. **Older QCMR positions.** The owner's whole reports from FY2008 to FY2021 indexed by sha;
    `TablePages` records for reports whose P-1 pages code cannot find, scans first;
    `WordSourcePlan` records for scans; `datadesk ocr --spend` for declared pages with no archived

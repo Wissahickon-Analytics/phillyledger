@@ -111,6 +111,14 @@ Step 1 creates these. Keep this list true as tooling changes.
   at 200 dpi to `<folder>/pages/`, the band of each row with a `page_label` to `<folder>/rows/`,
   and `<folder>/sheet.png` once every row has its crop label and values. It caches the words in
   `.cache/words` and only reads the bucket. Keep its images out of git.
+- `uv run --env-file .env datadesk check` parses and checks every edition the index holds and
+  prints each edition's gate. It exits 1 when one gate does not pass. It caches the words in
+  `.cache/words` and only reads the bucket.
+- `uv run --env-file .env datadesk release <release id>` checks every edition as `check` does,
+  plans a release on top of the one `releases/latest.json` names, and prints the plan. It also
+  needs `DATADESK_R2_RELEASE_BUCKET` in `.env`, and it only reads the two buckets. With
+  `--publish` it stages the plan in the archive bucket, publishes it to the release bucket and
+  moves the pointer. `--accept-diff <sha>` accepts the diff whose sha the plan printed.
 
 ## Hard rules
 

@@ -279,3 +279,55 @@ to `docs/plans/step-06.md`.
   built apart that give equal bytes. The core folder takes about 11 s, against 5.8 s before this
   pull request. Design section 11.1 gives the core unit layer literal values, and these tests
   read the word fixtures and the data folder. Design sections 10, 11.1 and 11.3.
+- **S6-I built the executor, the commands and the canary, and the shapes it changed** (December
+  1, 2026, S6-I). Shapes 14, 15 and 16 are built in `core/parse_plan.py`, `shell/run_parse.py`,
+  `shell/run_release.py`, `shell/ports.py`, `shell/settings.py`, `shell/report.py` and
+  `shell/cli.py`. `Deps` gains `cache` and `public` as shape 14 gives them. `check` and `release`
+  have no saved folder, and `fetch` and `check` read and write no release, so `http` and
+  `public` are each `X | None`, the docstring and design section 4 say which command leaves which
+  out, and the executor that reads one takes it through `given`, which raises `ValueError` for
+  `None` (`test_run_release_refuses_deps_without_the_release_bucket`). `load_release_settings`
+  reads the archive's four variables and `DATADESK_R2_RELEASE_BUCKET`, and `release_store` binds
+  the archive's client to the release bucket, so `check` needs no fifth variable
+  (`test_check_needs_no_release_bucket_and_release_names_it_when_it_is_missing`). `ParsePlan`
+  holds `extract` and `parse` alone, since shape 1 leaves `ocr_missing` to steps 7 and 8, and
+  `plan_parse` reads a `ParseSnapshot` of the index, the cache's keys and the reader's tool.
+  `run_parse` returns the parsed documents, and `extract_words` raises `IntegrityError` for bytes
+  of another sha before the reader reads them, which closes the note "`extract_words` never
+  hashes the bytes it reads". `ReleaseBlocked` gains `diff`, so the report of a blocked plan
+  names each key and entity change (follow-up 2 of pull request 72). `run_release` gives
+  `put_immutable` the kit's `Sha256` built from the plan's sha, and `put_immutable` keeps its
+  signature (follow-up 1 of pull request 72). `load_previous_release` holds the manifest to the
+  pointer's sha, each Parquet rows file to the manifest's sha, and the rows to the dataset's id,
+  row count and editions (follow-up 3 of pull request 72 with follow-up 2 of pull request 70,
+  `test_load_previous_release_refuses_a_part_that_does_not_match_what_names_it`). The
+  `release_command` sketch is in design section 4.5 again. Design sections 3.2, 4, 4.4, 4.5, 9,
+  11.1, 11.5, 12.3 and 15.
+- **The canary keeps only the withheld records of the editions it indexes** (December 1, 2026,
+  S6-I). Run as shape 15 gives it, with the whole catalog, the canary's two gates each hold 291
+  results, every one `PASS`, and 8 BLOCK `unused_record` findings, one for each edition the two
+  withheld records name, "a withheld record names the edition qcmr:2023-09-30:none, which the
+  index lacks" among them. `plan_release` then gives `ReleaseBlocked` with the one finding
+  `release_without_rows`. The rule of design section 3.2 does not change. The canary's copied
+  catalog drops each `[[dataset.withheld]]` record that names no edition the canary indexes,
+  which is both records, and `test_the_canary_s_catalog_drops_only_the_withheld_records_of_editions_it_does_not_index`
+  requires the copy to equal the catalog with no record. `test_a_withheld_record_of_an_edition_the_index_lacks_still_blocks_every_gate`
+  runs the canary on the whole catalog and requires those findings and that block, and it fails
+  when the rule is turned off. This is a choice of the build that the owner may overturn, and not
+  his decision. Design section 11.5.
+- **The publishing calls of S6-I** (December 1, 2026, S6-I). The build chose these, and none is a
+  decision of the owner. A release's files are staged in the archive bucket under
+  `releases/<id>/staged/<path>`, the key of the design's sketch. The manifest is staged first and
+  create-only, so a second run of one id with another `created_at` stops at the staged manifest
+  before any public put, and the files are published in the same order
+  (`test_two_writers_of_one_release_id_never_mix_their_files`). A rerun of a release the pointer
+  names plans to `release_id_taken` and exits 1. `created_at` is the clock in whole seconds.
+  `datadesk check` prints each edition's dataset, id and `render_text` of its gate, and exits 1
+  when one gate does not pass. `datadesk release` prints each file, each dataset's counts, each
+  blocked edition and withheld record, the diff's sha and the count of each list, each key and
+  entity change, and the pointer's move, and no added, removed or changed value, since a first
+  release adds 11,704 rows. A plan exits 0, and says "not published" without `--publish`, and a
+  blocked plan exits 1. `release` reads the previous release before it parses, so a release
+  bucket it cannot read stops it at once. `load_previous_release` reads the Parquet rows file and
+  not the CSV, and raises `EffectError` when the pointer changed under each of three reads. A
+  `PreconditionFailed` prints the key and asks for a new plan. Design sections 4.5 and 9.
