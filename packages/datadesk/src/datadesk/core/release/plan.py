@@ -239,9 +239,11 @@ def plan_release(inputs: ReleaseInputs) -> ReleasePlanned | ReleaseBlocked:
 
     The release is blocked when its diff has a key or entity change and `accepted_diff` is not
     the diff's sha, when `accepted_diff` is given and is not the diff's sha, when the previous
-    release has its id, or when a dataset has no row.
+    release has its id, or when no dataset has a row. A dataset with no row is absent from the
+    release, with no entry and no files, and the manifest still lists its blocked editions and
+    its withheld cells (design section 4.5, decision 7).
 
-    Each dataset writes ``<id>.parquet`` and ``<id>.csv``, one line for each row, and
+    Each other dataset writes ``<id>.parquet`` and ``<id>.csv``, one line for each row, and
     ``<id>.checks.parquet``, the `report_rows` of the editions whose rows this run releases, in
     the order of their ids. The manifest lists each with its sha, and `SHA256SUMS` lists the
     manifest and every data file, sorted by path, as ``shasum -a 256 -c`` reads it.
@@ -271,7 +273,7 @@ def plan_release(inputs: ReleaseInputs) -> ReleasePlanned | ReleaseBlocked:
         tuple(sorted(blocked, key=lambda edition: (edition.dataset, edition.edition))),
         _withheld_records(specs),
     )
-    datasets = [_dataset_files(spec, rows[spec.id], released) for spec in specs]
+    datasets = [_dataset_files(spec, rows[spec.id], released) for spec in specs if rows[spec.id]]
     manifest = Manifest(
         format=FORMAT,
         format_version=FORMAT_VERSION,
@@ -384,11 +386,9 @@ def _findings(
     if inputs.previous is not None and inputs.previous.manifest.release_id == inputs.release_id:
         message = "the previous release has this id"
         found.append(Finding(Severity.BLOCK, "release_id_taken", subject, message))
-    found += [
-        Finding(Severity.BLOCK, "dataset_without_rows", f"{subject}:{id}", "no row to release")
-        for id, held in rows.items()
-        if not held
-    ]
+    if not any(rows.values()):
+        message = "no dataset has a row to release"
+        found.append(Finding(Severity.BLOCK, "release_without_rows", subject, message))
     return found
 
 

@@ -292,9 +292,9 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   `DERIVED_DEFINITION`.
 - **The release diff and plan against their estimates** (December 1, 2026, S6-H). Counted as
   design section 12 counts: `core/release/diff.py` 105 lines (estimate 150) and
-  `core/release/plan.py` 277 (210). `plan.py` runs 67 lines past its estimate. Its imports take
+  `core/release/plan.py` 275 (210). `plan.py` runs 65 lines past its estimate. Its imports take
   43, one name to a line as ruff's formatter puts them, 14 of them from `phillyledger.manifest`.
-  Its ten types and the pointer's union take 57, its constants 4 and its functions 173.
+  Its ten types and the pointer's union take 57, its constants 4 and its functions 171.
 - **Kit modules against their estimates** (November 23, 2026, step 2. Updated November 25,
   2026, standards sweep B, and November 27, 2026, S5-B and S5-C). The kit size report counts lines that
   are not blank, a comment or a docstring, as design section 12 counts. At the head of sweep B,

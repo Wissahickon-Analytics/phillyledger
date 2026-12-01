@@ -248,9 +248,13 @@ to `docs/plans/step-06.md`.
   Four more calls block more. A kept row of a cell its dataset now withholds is dropped, and
   the dropped key is a `key_changed` that needs acceptance
   (`test_a_kept_row_of_a_withheld_cell_is_not_written_and_its_removal_needs_acceptance`). The
-  previous release's id blocks as `release_id_taken`, and a dataset with no row as
-  `dataset_without_rows`. Each table's scope is built with no notes, since none exists until
-  step 7. Design sections 3.2 and 4.5.
+  previous release's id blocks as `release_id_taken`, and a release in which no dataset has a
+  row as `release_without_rows`, since it has nothing to release. A dataset with no row is
+  absent from the release, with no entry and no files, and its blocked editions and `Withheld`
+  records are still listed, since design section 4.5 has the others release and decision 7 has
+  an edition never released absent
+  (`test_a_dataset_with_no_rows_is_absent_and_its_blocked_edition_is_withheld`). Each table's
+  scope is built with no notes, since none exists until step 7. Design sections 3.2 and 4.5.
 - **C4 runs in three processes on five editions, and the 20 tables get a test of their own**
   (December 1, 2026, S6-H). `test_release_bytes_are_deterministic` stays at the plan's path. One
   run takes the checked editions and the previous rows from the Parquet file of a first release.

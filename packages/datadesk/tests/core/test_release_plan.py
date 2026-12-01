@@ -400,9 +400,26 @@ def test_a_release_id_the_previous_release_holds_blocks() -> None:
     assert [code for code, _ in findings(plan_release(again))] == ["release_id_taken"]
 
 
-def test_a_dataset_with_no_rows_blocks() -> None:
+def test_a_dataset_with_no_rows_is_absent_and_its_blocked_edition_is_withheld() -> None:
+    (june,), (march,) = checked(JUNE), checked(MARCH)
+    copy = replace(march, dataset=COPY)
+    given = inputs([june, blocked(copy)], datasets=(spec(), replace(spec(), id=COPY)))
+    release = planned(plan_release(given))
+    manifest = parse_manifest(blob(release, "manifest.json").decode())
+    assert [dataset.id for dataset in manifest.datasets] == [DATASET]
+    assert {file.path for file in release.plan.files} == {
+        "manifest.json",
+        "SHA256SUMS",
+        *(f"{DATASET}.{end}" for end in ("parquet", "csv", "checks.parquet")),
+    }
+    assert manifest.withheld.editions == (BlockedEdition(COPY, MARCH),)
+    assert {cells.dataset for cells in manifest.withheld.cells} == {DATASET, COPY}
+    assert manifest == release.plan.manifest
+
+
+def test_a_release_with_no_row_in_any_dataset_blocks() -> None:
     outcome = plan_release(inputs([blocked(checked(JUNE)[0])]))
-    assert [code for code, _ in findings(outcome)] == ["dataset_without_rows"]
+    assert [code for code, _ in findings(outcome)] == ["release_without_rows"]
 
 
 def test_release_inputs_refuse_an_edition_of_a_dataset_they_do_not_describe() -> None:

@@ -2942,12 +2942,14 @@ def plan_release(inputs: ReleaseInputs) -> ReleasePlanned | ReleaseBlocked: ...
     # not in checked keeps its rows; a kept row of a withheld cell is dropped. Blocked by
     # diff_not_accepted (a key or entity change, and no accepted_diff), accepted_diff_differs
     # (an accepted_diff that is not diff.sha, whatever the diff holds), release_id_taken (the
-    # previous release's id) and dataset_without_rows. Writes <id>.parquet, <id>.csv and
-    # <id>.checks.parquet (the report_rows of the editions it releases, the header once,
-    # editions by id) for each dataset, manifest.json, and SHA256SUMS, each other file sorted by
-    # path as "<sha256>  <path>\n"; latest.json is JSON of release_id and manifest_sha256 with
-    # sorted keys, two spaces to a level and a final newline. ValueError when a rows file does
-    # not decode as its rows in key order, or vocabulary_problems names a word of its rows
+    # previous release's id) and release_without_rows (no dataset has a row). A dataset with no
+    # row is absent, with no entry and no files; its blocked editions and withheld cells are
+    # still listed. Writes <id>.parquet, <id>.csv and <id>.checks.parquet (the report_rows of the
+    # editions it releases, the header once, editions by id) for each dataset with a row,
+    # manifest.json, and SHA256SUMS, each other file sorted by path as "<sha256>  <path>\n";
+    # latest.json is JSON of release_id and manifest_sha256 with sorted keys, two spaces to a
+    # level and a final newline. ValueError when a rows file does not decode as its rows in key
+    # order, or vocabulary_problems names a word of its rows
 ```
 
 `release/encode.py` imports names from `pyarrow` and `pyarrow.parquet`, never a module, so the
