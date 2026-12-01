@@ -1769,7 +1769,7 @@ ProofMap = MappingProxyType[CellAt, CellProof]   # one for each Amount cell
 ```python
 # datadesk/core/release/rows.py
 DERIVED = "derived"                    # the kind of a derived column's rows, outside Kind
-DERIVED_DEFINITION = "A value the publisher computed from other columns of its row, as how and derived_from say."
+DERIVED_DEFINITION = "A value the publisher computed from other values, as how and derived_from say."
 
 
 class BoundBy(StrEnum):

@@ -85,10 +85,7 @@ VOCABULARY = {
         "actual": "A recorded result.",
         "budget": "An amount authorized or planned, with the version of the budget it is.",
         "projection": "The publisher's forecast for a window that has not closed.",
-        "derived": (
-            "A value the publisher computed from other columns of its row, as how and "
-            "derived_from say."
-        ),
+        "derived": "A value the publisher computed from other values, as how and derived_from say.",
     },
     "version": {
         "none": "Not a budget amount.",

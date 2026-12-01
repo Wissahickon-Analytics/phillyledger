@@ -47,7 +47,7 @@ from datadesk.core.vocab import How, Kind, Quantity, Version, Window
 
 DERIVED = "derived"
 DERIVED_DEFINITION = (
-    "A value the publisher computed from other columns of its row, as how and derived_from say."
+    "A value the publisher computed from other values, as how and derived_from say."
 )
 
 
