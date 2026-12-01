@@ -1397,7 +1397,8 @@ DEFINITIONS: MappingProxyType[str, str]              # "kind.actual" -> one line
 Step 5 wrote the 37 lines of `DEFINITIONS`. The lines of five `Quantity` members,
 `encumbered_authorizations`, `authorizations_merged`, `not_accrued`, `vouchers_payable` and
 `mergers`, name the caption that prints the column, since their meaning is provisional until
-their table is built (section 17.3).
+their table is built (section 17.3). The release manifest publishes the 37 lines and a 38th,
+`DERIVED_DEFINITION` of `release/rows.py`, for the kind `derived` (section 3.3).
 
 ```python
 # datadesk/core/measures.py
@@ -1768,6 +1769,7 @@ ProofMap = MappingProxyType[CellAt, CellProof]   # one for each Amount cell
 ```python
 # datadesk/core/release/rows.py
 DERIVED = "derived"                    # the kind of a derived column's rows, outside Kind
+DERIVED_DEFINITION = "A value the publisher computed from other columns of its row, as how and derived_from say."
 
 
 class BoundBy(StrEnum):
@@ -2804,8 +2806,28 @@ def verify_cell_provenance(table: Table, doc: Document, cut_formats: Sequence[Co
     # no word of doc, as a ref of another file does, and a named reading that readings lack or
     # that does not apply are the BLOCK finding provenance_mismatch, on the row's page. No dash
     # rule and no confidence floor applies, so the step that first has either extends it
-def encode_parquet(rows: Sequence[ReleaseRow]) -> bytes: ...   # fixed schema, no timestamps
-def encode_csv(rows: Sequence[ReleaseRow]) -> bytes: ...
+def encode_parquet(rows: Iterable[ReleaseRow]) -> bytes: ...
+def decode_parquet(data: bytes) -> tuple[ReleaseRow, ...]: ...
+def encode_csv(rows: Iterable[ReleaseRow]) -> bytes: ...
+def decode_csv(data: bytes) -> tuple[ReleaseRow, ...]: ...
+    # in release/encode.py. Both files hold one line for each row, sorted by the key of
+    # diff_rows, and the encoders raise ValueError for two rows of one key, so the bytes depend
+    # only on the set of rows (section 10). Parquet: one field for each field of ReleaseRow, in
+    # order and under its name; text, a Sha256 and a member of a list as string, value and scale
+    # as decimal128(38, 6), dates as date32, value_year and page as int32, is_canonical as bool,
+    # and only the optional fields nullable. CSV: the field names, then one line for each row;
+    # an empty field is None in an optional field and "" in another. Both encoders raise
+    # ValueError for the same values and round none: a decimal that is not finite or needs more
+    # than 6 digits after the point or 32 before it, a whole number outside int32, and text
+    # UTF-8 cannot write. decode_csv reads a field only in the one form encode_csv writes, and
+    # decode_parquet refuses a file of another schema, each with ValueError
+def encode_checks(rows: Sequence[Sequence[str]]) -> bytes: ...
+    # the rows of report_rows, the field names first, as Parquet with every field a string that
+    # is not nullable, in the order given. ValueError for no first row, a name given twice or a
+    # row of another length
+def release_vocabulary() -> Vocabulary: ...
+    # the manifest's vocabulary: each member of the six lists with its line of DEFINITIONS, and
+    # DERIVED under kind with DERIVED_DEFINITION. 38 members
 def diff_rows(previous: Sequence[ReleaseRow], current: Sequence[ReleaseRow]) -> RowDiff: ...
     # keyed by (dataset, edition_id, table, table_instance, row_key, column): added, removed,
     # value_changed, entity_changed, key_changed for a document present in both releases
@@ -2814,15 +2836,108 @@ def plan_release(inputs: ReleaseInputs) -> ReleasePlanned | ReleaseBlocked: ...
     # manifest and its rows, release id, created_at, and the accepted diff sha if any
 ```
 
-`encode_parquet` imports `pyarrow`. That is computation over values, so it sits in the core. A
-test asserts byte-identical output for identical input (section 10).
+`release/encode.py` imports names from `pyarrow` and `pyarrow.parquet`, never a module, so the
+purity pin of section 11.1 holds them. That is computation over values in memory, so it sits in
+the core. pyarrow is pinned to one version in `packages/datadesk/pyproject.toml`, since a
+Parquet file names its writer. A test pins the sha256 of the Parquet bytes of fixed rows, and
+another holds equal rows, in any order, to equal bytes (section 10).
 
 ### 3.3 `phillyledger`
 
 ```python
-# phillyledger/manifest.py
+# phillyledger/manifest.py: the standard library alone, since the reader may not import the kit
+FORMAT = "phillyledger-release"
+FORMAT_VERSION = 1
+class Sha256(str): ...                 # the kit's rule written again: 64 lowercase hex characters
+class ReleaseId(str): ...              # "YYYY.MM.DD" of a day, with an optional ".N", N from 1, no leading zero
+class FileRole(StrEnum): ...           # rows, checks
+class FileFormat(StrEnum): ...         # parquet, csv
+
+
+@dataclass(frozen=True, slots=True)
+class FileEntry:
+    path: str                          # from the release folder: "qcmr_positions.parquet"
+    sha256: Sha256
+    size: int                          # bytes, 0 or more
+    role: FileRole
+    format: FileFormat
+
+
+@dataclass(frozen=True, slots=True)
+class DatasetEntry:
+    id: str
+    editions: tuple[str, ...]          # EditionKey.id() of each edition
+    rows: int                          # release rows in each rows file
+    vintage: str                       # a VintagePolicy value
+    checks: tuple[str, ...]            # the ids of the checks its report holds
+    notes: tuple[str, ...]             # DatasetSpec.notes
+    files: tuple[FileEntry, ...]
+
+
+Terms = MappingProxyType[str, str]     # a member to its one-line definition
+
+
+@dataclass(frozen=True, slots=True)
+class Vocabulary:                      # ValueError for an empty member or definition
+    kind: Terms                        # Kind and derived
+    version: Terms
+    window: Terms
+    quantity: Terms
+    how: Terms
+    dim: Terms                         # the names a row's dims may hold
+
+
+@dataclass(frozen=True, slots=True)
+class BlockedEdition:                  # an edition whose gate did not pass (decision 7)
+    dataset: str
+    edition: str
+
+
+@dataclass(frozen=True, slots=True)
+class WithheldCells:                   # a Withheld record of the catalog, with its dataset (decision 23)
+    dataset: str
+    rows: tuple[str, ...]
+    columns: tuple[str, ...]
+    editions: tuple[str, ...]
+    reason: str
+
+
+@dataclass(frozen=True, slots=True)
+class WithheldEntries:
+    editions: tuple[BlockedEdition, ...]
+    cells: tuple[WithheldCells, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class Manifest:
+    format: str                        # FORMAT
+    format_version: int                # FORMAT_VERSION
+    release_id: ReleaseId
+    created_at: datetime               # UTC
+    previous: ReleaseId | None
+    datasets: tuple[DatasetEntry, ...]
+    vocabulary: Vocabulary
+    withheld: WithheldEntries
+    verify: str                        # "shasum -a 256 -c SHA256SUMS"
+    # ValueError for another format or version, a created_at not in UTC, two datasets of one id
+    # and two files of one path
+
+
+@dataclass(frozen=True, slots=True, order=True)
+class VocabularyProblem:
+    vocabulary: str                    # kind, version, window, quantity, how or dim
+    value: str
+
+
 def parse_manifest(text: str) -> Manifest: ...
-def render_manifest(m: Manifest) -> str: ...      # sorted keys, stable
+    # each object exactly its keys, each once; ValueError naming where, for anything else
+def render_manifest(m: Manifest) -> str: ...
+    # JSON, keys sorted at every level, two spaces to a level, a final newline, created_at as
+    # "2026-11-30T12:00:00Z"; parse_manifest(render_manifest(m)) == m
+def vocabulary_problems(manifest: Manifest, rows: Iterable[Mapping[str, str | None]]) -> tuple[VocabularyProblem, ...]: ...
+    # rows as a reader reads them from a release file, a field name to its text. Each kind,
+    # version, window, quantity, how and dims name that the vocabulary lacks, once, sorted.
+    # kind, version and window must each be a member; quantity, how and dims may be empty
 
 
 # phillyledger/plan.py
@@ -4770,9 +4885,16 @@ Determinism rules:
 - Money and counts are `Decimal`, from text. No float reaches a value, a residual or a bound.
   Residuals in TOML are decimal strings.
 - `release_id` and `created_at` are arguments. They appear only in the manifest.
-- Parquet is written with a fixed Arrow schema, dictionary encoding off, a pinned writer version
-  and no timestamps in metadata. CSV uses `\n`, UTF-8, quoting only when needed, rows in key
-  order.
+- A file of release rows holds them sorted by the release key, `(dataset, edition_id, table,
+  table_instance, row_key, column)`, the key of `diff_rows`, and its encoder refuses two rows of
+  one key. So the bytes depend only on the set of rows, and a file does not keep the order in
+  which a table prints its rows. `to_release_rows` and `select_canonical` keep the order given.
+- Parquet is written with a fixed Arrow schema, zstd, dictionary encoding off, no statistics, a
+  pinned writer version and no timestamps in metadata. Its key-value metadata holds the Arrow
+  schema alone. CSV uses `\n`, UTF-8, quoting only when needed. In the CSV a value has one text
+  form: a decimal in plain digits with no trailing zero after the point and "0" for zero, a date
+  as `2024-06-30` and a bool as `true` or `false`. So equal rows give equal bytes, a value of
+  `Decimal("1")` and one of `Decimal("1.0")` alike.
 - JSON (index, manifest, plans) is rendered with sorted keys and no whitespace variation.
 - A test runs `plan_release` twice on the same inputs and compares plans and blobs byte for byte.
 
@@ -4791,7 +4913,7 @@ Determinism rules:
 | Adapter contracts | each port's fake and real adapter pass the same tests | network or MinIO for some real ones | every commit for an adapter that needs neither, such as `http_saved` and `pdf_pdfplumber`; nightly and before release for the others |
 | Corpus | every archived edition parses and its gate passes | the archive | before release |
 | Canary | one full run from bytes to a staged release | fakes plus two archived PDFs | every commit |
-| Purity | AST scan of `checkedtables` and `datadesk.core` for `open`, `print`, `input`, `.now()`, `.today()`, `os.`, `random`, `time.`, `builtins`, `__import__`, and mutable module state: a module-level assignment of a list, dict or set display, a comprehension of one, or a call to `list`, `dict`, `set` or `bytearray`. The scan also fails every relative import, and every import from outside the package that the import pin below does not hold | nothing | every commit |
+| Purity | AST scan of `checkedtables`, `datadesk.core` and `phillyledger.manifest` for `open`, `print`, `input`, `.now()`, `.today()`, `os.`, `random`, `time.`, `builtins`, `__import__`, and mutable module state: a module-level assignment of a list, dict or set display, a comprehension of one, or a call to `list`, `dict`, `set` or `bytearray`. The scan also fails every relative import, and every import from outside the package that the import pin below does not hold | nothing | every commit |
 
 The core suites run under `pytest-socket` with sockets disabled and an empty temporary directory
 as the working directory (from A). Word fixtures of real pages are generated once by
@@ -4822,7 +4944,8 @@ does, coding cookie included. An import statement that binds an outside module, 
 from outside, and a pinned name that is itself a module all fail, so no import, read as written,
 gives pure code a module object from outside. A star import from outside fails whatever the pin
 holds. `checkedtables` counts its own modules as inside. `datadesk.core` counts its own modules and
-`checkedtables` as inside. A name taken from an outside module counts as inside when its full name
+`checkedtables` as inside. `phillyledger.manifest` counts itself as inside, and imports the
+standard library alone. A name taken from an outside module counts as inside when its full name
 is at or under an inside name, as `from datadesk import core` is. A relative import fails, inside or
 out. Python resolves it through the module global `__package__`, which source can rebind, so pure
 code imports by absolute name. The scan reads source as written. Source that changes a module global
@@ -4835,7 +4958,8 @@ outside the list changes the list and the pin together.
 | Package | Outside modules it imports from |
 |---|---|
 | `checkedtables` | `collections.abc`, `dataclasses`, `datetime`, `decimal`, `enum`, `re`, `statistics`, `typing` |
-| `datadesk.core` | `collections`, `collections.abc`, `dataclasses`, `datetime`, `decimal`, `enum`, `hashlib`, `json`, `re`, `tomllib`, `types`, `typing` |
+| `datadesk.core` | `collections`, `collections.abc`, `csv`, `dataclasses`, `datetime`, `decimal`, `enum`, `hashlib`, `io`, `itertools`, `json`, `phillyledger.manifest`, `pyarrow`, `pyarrow.parquet`, `re`, `tomllib`, `types`, `typing` |
+| `phillyledger.manifest` | `collections.abc`, `dataclasses`, `datetime`, `enum`, `json`, `re`, `types`, `typing` |
 
 ### 11.2 Property tests
 
@@ -5099,7 +5223,7 @@ kit size report that CI prints does.
 | Module | Job | Lines |
 |---|---|---:|
 | `__init__.py` | public re-exports | 20 |
-| `manifest.py` | release format schema, the `vocabulary` block, `parse_manifest`, `render_manifest`; rejects a file whose `kind`, `version`, `window`, `quantity`, `how` or dimension name is not in its manifest | 240 |
+| `manifest.py` | release format schema, the `vocabulary` block, `Sha256`, `ReleaseId`, `parse_manifest`, `render_manifest`, `vocabulary_problems`, which names each `kind`, `version`, `window`, `quantity`, `how` or dimension name of a file that its manifest lacks | 240 |
 | `plan.py` | `LoadRequest`, `LoadPlan`, `plan_load`, `cite` | 130 |
 | `api.py` | `load`, `path`, `datasets`, `cite`: thin shell | 170 |
 | `pin.py` | `phillyledger.lock` model | 60 |
@@ -5139,10 +5263,10 @@ kit size report that CI prints does.
 | `core/checks/series.py` | `cross_edition_checks`, `same_subject_agrees` | 200 |
 | `core/checks/run.py` | `CheckedEdition`, `checks_for_document`, `check_all`: checks, coverage, provenance, one gate per edition | 150 |
 | `core/acks_migrate.py` | `propose_rekey` for the 215 old records | 140 |
-| `core/release/rows.py` | `ReleaseRow`, `BoundBy`, `EntityStatus`, `to_release_rows` | 180 |
+| `core/release/rows.py` | `ReleaseRow`, `BoundBy`, `EntityStatus`, `DERIVED`, `DERIVED_DEFINITION`, `to_release_rows` | 180 |
 | `core/release/proof.py` | `Proof`, `CellProof`, `ProofMap`, `proof_of` | 110 |
 | `core/release/provenance.py` | `verify_cell_provenance` | 90 |
-| `core/release/encode.py` | `encode_parquet`, `encode_csv` | 130 |
+| `core/release/encode.py` | `encode_parquet`, `encode_csv`, their decoders, `encode_checks`, `release_vocabulary` | 130 |
 | `core/release/diff.py` | `diff_rows`, `RowDiff` | 150 |
 | `core/release/plan.py` | `ReleaseInputs`, `ReleasePlan`, `plan_release`, per-edition withholding | 210 |
 | `core/articles.py` | `ArticleFigure` records and `recompute_figures` against a pinned release (section 18) | 80 |
@@ -5290,6 +5414,12 @@ forbidden_modules = ["datadesk.shell", "pdfplumber", "pypdfium2", "fitz", "boto3
                      "shutil", "importlib"]
 
 [[tool.importlinter.contracts]]
+name = "datadesk imports the reader's pure modules alone"
+type = "forbidden"
+source_modules = ["datadesk"]
+forbidden_modules = ["phillyledger.api", "phillyledger._shell"]
+
+[[tool.importlinter.contracts]]
 name = "shell over core"
 type = "layers"
 layers = ["datadesk.shell", "datadesk.core"]
@@ -5334,6 +5464,10 @@ source_modules = ["checkedtables", "phillyledger", "datadesk"]
 forbidden_modules = ["typer"]
 ignore_imports = ["datadesk.shell.cli -> typer"]
 ```
+
+`datadesk` depends on `phillyledger` and imports names of the reader's pure modules, as
+`release/encode.py` imports `Vocabulary` from `phillyledger.manifest`, never `phillyledger.api`
+or `phillyledger._shell`. The reader never imports `datadesk`.
 
 The QSMR table modules join the independence list and the forbidden list of the helper contract
 in build step 14, and `qsmr_common` joins the helper contract's sources. Ruff's
