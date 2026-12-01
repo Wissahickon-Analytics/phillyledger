@@ -219,7 +219,7 @@ to `docs/plans/step-06.md`.
   `RowState(value, entity_id)` or None where that release has no row of the key. `ReleaseFile`
   names each file of the folder. `ReleaseInputs` refuses a dataset or an edition given twice,
   and an edition or a previous row of a dataset it does not give. No closed list is added. The
-  purity pin gains `datetime.datetime` and 13 names of `phillyledger.manifest`, so the modules
+  purity pin gains `datetime.datetime` and 14 names of `phillyledger.manifest`, so the modules
   of design section 11.1 do not change. Design sections 3.2, 4.5, 7.3, 10, 11.1, 11.3, 12.3
   and 15.
 - **The publishing calls of S6-H** (December 1, 2026, S6-H). The build chose these, and none is
@@ -251,20 +251,25 @@ to `docs/plans/step-06.md`.
   previous release's id blocks as `release_id_taken`, and a dataset with no row as
   `dataset_without_rows`. Each table's scope is built with no notes, since none exists until
   step 7. Design sections 3.2 and 4.5.
-- **C4 runs in three processes, and takes the 20 editions from the root tests' helpers**
-  (December 1, 2026, S6-H). `test_release_bytes_are_deterministic` plans the 20 tables twice.
-  One run takes the cached `checked()` of `tests/test_positions_release.py` and the previous
-  rows from the Parquet file of a first release. The other runs `check_all` again over the
-  parsed documents in reverse, and gives the editions, the datasets and the previous rows from
-  the CSV in reverse. Both add a second dataset of two editions and block one edition, so a
-  kept edition, an absent one and an added one are in it. A mutant that wrote the manifest's
-  editions from a set passed that one-process test under `PYTHONHASHSEED` 1, 2 and 3, since two
-  calls in one process share one hash order. So the test also starts two processes under seeds
-  1 and 2, which plan the same inputs and must give the same shas, and they caught the mutant.
-  They run while the first process plans, and the test takes about 8 s with them, as it did without.
-  Design section 11.1 gives the core unit layer literal values, and no other core test reads the
-  data folder. The plan's path for C4 stands, and the release plan's tests take the editions
-  from `checked()` and `repo()`, which hold the index of all 20 editions, so follow-up 10 of pull
-  request 69 decides no result. The 20 checked editions take 1.0 s once in a process, and one
-  plan of the 20 tables about 2 s, most of it the encoders and the read-back. Design sections
-  10, 11.1 and 11.3.
+- **C4 runs in three processes on five editions, and the 20 tables get a test of their own**
+  (December 1, 2026, S6-H). `test_release_bytes_are_deterministic` stays at the plan's path. One
+  run takes the checked editions and the previous rows from the Parquet file of a first release.
+  The other runs `check_all` again over the parsed documents in reverse, and gives the editions,
+  the datasets and the previous rows from the CSV in reverse. Both add a second dataset of two
+  editions and block one edition, so a kept edition, an absent one and an added one are in it. A
+  mutant that wrote the manifest's editions from a set passed that one-process test on the 20
+  tables under `PYTHONHASHSEED` 1, 2 and 3, since two calls in one process share one hash order.
+  So the test also starts two processes under seeds 1 and 2, which plan the same inputs and must
+  give the same shas, and they catch the mutant. They run while the first process plans. The
+  test planned the 20 tables at first, through the root tests' `checked()`. `just gates` then
+  failed three tests of `tests/test_gates.py`, which copy `packages/` alone and run the core test
+  folder there, so a core test may import nothing from the root `tests/` folder. Those tests run
+  the core folder eight times, and the 20 tables took about 17 s of it each time. So the core
+  tests build their editions through `packages/datadesk/tests/core/editions.py`, from the word
+  fixtures and `gather_repo` on the checkout, whose index holds all 20 editions, so follow-up 10
+  of pull request 69 decides no result. C4 plans `2025-06-30` and the four FY2026 editions, and
+  the set mutant still fails it. `tests/test_positions_release_plan.py` holds the 20 tables: the
+  11,704 rows of each rows file, the 36 withheld cells, the 5,476 check results, and two plans
+  built apart that give equal bytes. The core folder takes about 11 s, against 5.8 s before this
+  pull request. Design section 11.1 gives the core unit layer literal values, and these tests
+  read the word fixtures and the data folder. Design sections 10, 11.1 and 11.3.

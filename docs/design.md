@@ -5033,7 +5033,7 @@ Determinism rules:
 | `checkedtables` unit | every pure function, on pages built by `testing.page_from_text` | nothing | every commit |
 | `checkedtables` property | lexer, line grouping, ink ledger, engine, matcher invariants (Hypothesis) | nothing | every commit |
 | `checkedtables` shape | parameter rules, field snapshots, relation and note lists, size budget | nothing | every commit |
-| `datadesk.core` unit | listing parsers, period readers, `plan_watch`, `plan_fetch`, `plan_parse`, registry lint, vintage, release plan | literal strings and values; the release plan's tests also take the 20 checked editions of Table P-1 from the root tests' helpers, which read the word fixtures and the data folder | every commit |
+| `datadesk.core` unit | listing parsers, period readers, `plan_watch`, `plan_fetch`, `plan_parse`, registry lint, vintage, release plan | literal strings and values; the release plan's tests also build checked editions of Table P-1 from the word fixtures and the data folder, through a helper under `packages/datadesk/tests/core` | every commit |
 | Table fixtures | each table parser on frozen word fixtures of real pages | fixture modules (Python values) | every commit |
 | Records | every TOML record loads, every ack and reading is used, lint passes | the data directory, read by a shell-side conftest | every commit |
 | Adapter contracts | each port's fake and real adapter pass the same tests | network or MinIO for some real ones | every commit for an adapter that needs neither, such as `http_saved` and `pdf_pdfplumber`; nightly and before release for the others |
@@ -5204,7 +5204,7 @@ def test_plan_watch_is_idempotent() -> None:
     assert plan_watch(CATALOG, LISTINGS, after, date(2026, 11, 22)).fetch == ()
 
 
-def test_release_bytes_are_deterministic(tmp_path: Path) -> None:   # the 20 tables, two datasets
+def test_release_bytes_are_deterministic(tmp_path: Path) -> None:   # five editions, two datasets
     children = {seed: under_hash_seed(seed, tmp_path) for seed in ("1", "2")}
     a = planned(plan_release(next_inputs_a()))     # a blocked edition kept, a previous release
     b = planned(plan_release(next_inputs_b()))     # built apart, in another order, read from CSV
