@@ -460,11 +460,6 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
   `run_parse`.
 - **What step 5 leaves for the step 6 plan** (November 27, 2026, the step 5 plan). Fact, shape
   and answer numbers are those of `docs/plans/step-05.md`.
-  - Two ids that the old release lacks. A department keeps its id from the old
-    `config/entities.yml`, so step 6 can compare by entity. The old file files `Streets` through
-    FY2025 under `phl_rollup_streets_and_sanitation`, where step 5 has
-    `phl_group_streets_sanitation`. It files `Commerce` through FY2023 under `phl_dept_commerce`,
-    where step 5 has `phl_group_commerce_aviation` (shapes 14 and 15).
   - Two rows that shrink as new rows first print, at `2025-09-30` (S5-E, from the Fable read
     of pull request 59). `Managing Director's Office` prints 634 positions as its month-end
     actual at `2025-06-30` and 493 at `2025-09-30`, and 716 then 558 adopted. Its prior-year
