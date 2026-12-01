@@ -86,7 +86,7 @@ CHECK_ROWS = (
 )
 EDGE_TEXT = st.text(st.characters(exclude_categories=["Cs"]) | st.sampled_from(',"\r\n\x00 \u2028'))
 OPTIONAL_TEXT = st.none() | EDGE_TEXT.filter(bool)
-DECIMALS = st.integers(0, 6).flatmap(
+DECIMALS = st.sampled_from([Decimal(0), Decimal("-0.0")]) | st.integers(0, 6).flatmap(
     lambda places: st.integers(-(10 ** (32 + places)) + 1, 10 ** (32 + places) - 1).map(
         lambda digits: Decimal(f"{digits}E-{places}")
     )
