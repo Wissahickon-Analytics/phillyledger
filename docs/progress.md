@@ -280,13 +280,14 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   formatter puts them, the imports take 37, and the decimal context of `_scaled` sets its eight
   fields one to a line. `catalog.py` runs 19 past with `DatasetSpec`, `Withheld` and their
   loader.
-- **The encoders and the manifest against their estimates** (November 30, 2026, S6-F). Counted as
-  design section 12 counts: `core/release/encode.py` 236 lines (estimate 130) and
-  `phillyledger/manifest.py` 279 (240). `encode.py` runs 106 lines past its estimate, which was for
-  `encode_parquet` and `encode_csv` alone. It also holds the two decoders, `encode_checks` and
-  `release_vocabulary`. Its imports take 48 lines, one name to a line as ruff's formatter puts them,
-  and its table of the 39 fields of `ReleaseRow`, with the names and the schema built from it, takes
-  43. `manifest.py` runs 39 past with the reader's own `Sha256` and `ReleaseId` and the strict
+- **The encoders and the manifest against their estimates** (November 30, 2026, S6-F. Updated the
+  same day, the S6-F fix round). Counted as design section 12 counts: `core/release/encode.py` 293
+  lines (estimate 130) and `phillyledger/manifest.py` 279 (240). `encode.py` runs 163 lines past
+  its estimate, which was for `encode_parquet` and `encode_csv` alone. It also holds the two
+  decoders, `encode_checks` and `release_vocabulary`. Its imports take 51 lines, one name to a line
+  as ruff's formatter puts them, and its table of the 39 fields of `ReleaseRow`, with the names and
+  the schema built from it, takes 43. The fix round added 57: the packers that build each Parquet
+  column from bytes, so no Python code reads the environment, and the CSV reader of its own. `manifest.py` runs 39 past with the reader's own `Sha256` and `ReleaseId` and the strict
   reader of each object of `parse_manifest`. `core/release/rows.py` holds 248 with
   `DERIVED_DEFINITION`.
 - **Kit modules against their estimates** (November 23, 2026, step 2. Updated November 25,

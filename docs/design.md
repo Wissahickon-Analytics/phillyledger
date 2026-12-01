@@ -4880,15 +4880,14 @@ and options, so the cache cannot serve words from another extractor.
 
 Determinism rules:
 
-- Every tuple a core function returns is sorted by a declared key. Findings sort by `Finding`
-  order, results by `FailureKey`, rows by table then key.
+- Findings sort by `Finding` order and results by `FailureKey`.
 - Money and counts are `Decimal`, from text. No float reaches a value, a residual or a bound.
   Residuals in TOML are decimal strings.
 - `release_id` and `created_at` are arguments. They appear only in the manifest.
 - A file of release rows holds them sorted by the release key, `(dataset, edition_id, table,
   table_instance, row_key, column)`, the key of `diff_rows`, and its encoder refuses two rows of
   one key. So the bytes depend only on the set of rows, and a file does not keep the order in
-  which a table prints its rows. `to_release_rows` and `select_canonical` keep the order given.
+  which a table prints its rows.
 - Parquet is written with a fixed Arrow schema, zstd, dictionary encoding off, no statistics, a
   pinned writer version and no timestamps in metadata. Its key-value metadata holds the Arrow
   schema alone. CSV uses `\n`, UTF-8, quoting only when needed. In the CSV a value has one text

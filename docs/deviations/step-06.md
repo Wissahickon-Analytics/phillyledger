@@ -179,3 +179,13 @@ to `docs/plans/step-06.md`.
   reads as a named exception (decision 26). Both pinned shas of
   `test_the_parquet_bytes_of_fixed_rows_are_pinned` came out the same in six runs of seven
   settings, which `docs/plan-notes.md` lists. Design sections 11.1 and 16.
+- **The S6-F fix round cut two sentences of the design** (November 30, 2026, the S6-F fix round,
+  findings 5 and 6 of the Codex review of S6-F). The 38th definition said the publisher computed a
+  derived value "from other columns of its row". A share's whole is in another row (BSALES-Q39,
+  and the prototype's `Derived(How.SHARE, of=("local_tax",))` in
+  `docs/prototype/vocab/tables.py`), so `DERIVED_DEFINITION` now reads "A value the publisher
+  computed from other values, as how and derived_from say." C6b's literal holds it. Section 10
+  gave two rules for the order of release rows: every tuple a core function returns is sorted by
+  a declared key, rows by table then key, and `to_release_rows` and `select_canonical` keep the
+  order given. Both sentences are cut, so the file rule is the one rule for release rows, and
+  `to_release_rows` and `select_canonical` are unchanged. Design sections 2.2 and 10.
