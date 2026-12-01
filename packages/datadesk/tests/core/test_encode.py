@@ -1,6 +1,6 @@
 import csv
 import os
-from collections.abc import Callable, Iterator, MutableMapping
+from collections.abc import Iterator, MutableMapping
 from dataclasses import fields, replace
 from datetime import date
 from decimal import Context, Decimal, localcontext
@@ -240,28 +240,20 @@ def test_a_refused_amount_leaves_the_callers_decimal_flags_clear() -> None:
 
 def refusals() -> list[str]:
     data = encode_csv([ROW, DERIVED_ROW])
-    calls: list[Callable[[], object]] = [
-        *(
-            lambda amount=amount: decode_csv(data.replace(b",29261,", amount, 1))
-            for amount in (b",oops,", b",NaN,", b",29261.0,", b",0.0000001,", b",1E+2,")
-        ),
-        *(
-            lambda encode=encode, value=value: encode([replace(ROW, value=Decimal(value))])
-            for encode in ENCODERS
-            for value in ("0.0000001", "1E+32", "NaN")
-        ),
-    ]
     messages = []
-    for call in calls:
+    for amount in (b",oops,", b",NaN,", b",29261.0,", b",0.0000001,", b",1E+2,"):
         with pytest.raises(ValueError) as refused:
-            call()
+            decode_csv(data.replace(b",29261,", amount, 1))
         messages.append(str(refused.value))
+    for encode in ENCODERS:
+        for value in ("0.0000001", "1E+32", "NaN"):
+            with pytest.raises(ValueError) as refused:
+                encode([replace(ROW, value=Decimal(value))])
+            messages.append(str(refused.value))
     return messages
 
 
-def test_a_context_that_traps_nothing_at_a_precision_of_1_gives_the_same_rows_and_refusals() -> (
-    None
-):
+def test_an_untrapped_context_of_precision_1_gives_the_same_rows_and_refusals() -> None:
     files = [encode([ROW, DERIVED_ROW]) for encode in ENCODERS]
     expected = refusals()
     with localcontext(Context(prec=1, traps=[])):
