@@ -606,15 +606,40 @@ def test_the_manifest_defines_every_member_of_the_vocabulary() -> None:
     assert parse_manifest(text).vocabulary == release_vocabulary()
 
 
-def test_a_release_file_with_a_value_outside_the_vocabulary_fails_validation() -> None:
+@pytest.mark.parametrize(
+    ("described", "problem"),
+    [
+        pytest.param(b"estimate,none,fiscal_year,,,difference", ("kind", "estimate"), id="kind"),
+        pytest.param(b"derived,final,fiscal_year,,,difference", ("version", "final"), id="version"),
+        pytest.param(b"derived,none,semester,,,difference", ("window", "semester"), id="window"),
+        pytest.param(
+            b"derived,none,fiscal_year,headcount,,difference",
+            ("quantity", "headcount"),
+            id="quantity",
+        ),
+        pytest.param(b"derived,none,fiscal_year,,,sum", ("how", "sum"), id="how"),
+        pytest.param(
+            b"derived,none,fiscal_year,,district=north|fund=all,difference",
+            ("dim", "district"),
+            id="the_first_dimension",
+        ),
+        pytest.param(
+            b"derived,none,fiscal_year,,fund=all|district=north,difference",
+            ("dim", "district"),
+            id="a_dimension_after_the_first",
+        ),
+    ],
+)
+def test_a_release_file_with_a_value_outside_the_vocabulary_fails_validation(
+    described: bytes, problem: tuple[str, str]
+) -> None:
     manifest = manifest_of(release_vocabulary())
     variance = encode_csv([by_cell()[(JUNE_2024, FINANCE, "over_under")]])
-    assert variance.count(b",derived,") == 1
+    defined = b",derived,none,fiscal_year,,,difference,"
+    assert variance.count(defined) == 1
     assert vocabulary_problems(manifest, read_csv(variance)) == ()
-    outside = variance.replace(b",derived,", b",estimate,")
-    assert vocabulary_problems(manifest, read_csv(outside)) == (
-        VocabularyProblem("kind", "estimate"),
-    )
+    outside = variance.replace(defined, b"," + described + b",")
+    assert vocabulary_problems(manifest, read_csv(outside)) == (VocabularyProblem(*problem),)
     assert vocabulary_problems(manifest, read_csv(csv_bytes())) == ()
 
 
