@@ -1,15 +1,21 @@
 import re
+from csv import DictReader
 from dataclasses import replace
-from datetime import date
+from datetime import UTC, date, datetime
 from decimal import Clamped, Context, Decimal, DefaultContext, localcontext
 from functools import cache
+from io import StringIO
+from json import loads
 
+import pyarrow.parquet as pq
 import pytest
 from packages.datadesk.tests.fixtures.p1 import RUNS
+from pyarrow import BufferReader
 from tests.test_positions_checks import blanked, parsed_document, repo, table_in, with_table
 from tests.test_qcmr_positions import table_of
 from tests.test_registry_data import versions
 
+from checkedtables.checks.report import report_rows
 from checkedtables.table import RowKey, Table
 from datadesk.core.catalog import Withheld
 from datadesk.core.checks.run import CheckedEdition, check_all
@@ -25,11 +31,29 @@ from datadesk.core.measures import (
     scope_for,
     subject_of,
 )
+from datadesk.core.release.encode import (
+    decode_csv,
+    decode_parquet,
+    encode_checks,
+    encode_csv,
+    encode_parquet,
+    release_vocabulary,
+)
 from datadesk.core.release.proof import Proof, proof_of
 from datadesk.core.release.rows import BoundBy, ReleaseRow, to_release_rows
 from datadesk.core.tables.catalog import entry
 from datadesk.core.vintage import VintagePolicy, select_canonical, subject_key
 from datadesk.core.vocab import Version, Window
+from phillyledger.manifest import (
+    Manifest,
+    ReleaseId,
+    Vocabulary,
+    VocabularyProblem,
+    WithheldEntries,
+    parse_manifest,
+    render_manifest,
+    vocabulary_problems,
+)
 
 DATASET = "qcmr_positions"
 PRIOR = ("prior_general", "prior_other", "prior_total")
@@ -56,6 +80,130 @@ WITHHELD = {
 FINANCE = str(RowKey.of(dept="phl_dept_finance"))
 ROOT = str(RowKey.of(line="total_all_funds"))
 Described = tuple[object, ...]
+VOCABULARY = {
+    "kind": {
+        "actual": "A recorded result.",
+        "budget": "An amount authorized or planned, with the version of the budget it is.",
+        "projection": "The publisher's forecast for a window that has not closed.",
+        "derived": (
+            "A value the publisher computed from other columns of its row, as how and "
+            "derived_from say."
+        ),
+    },
+    "version": {
+        "none": "Not a budget amount.",
+        "adopted": "The budget as first enacted, printed as Adopted or Original.",
+        "revised": (
+            "The budget as changed after adoption, at the edition's date, printed as Final or "
+            "Revised."
+        ),
+        "proposed": "The Mayor's proposed budget, before City Council acts on it.",
+        "target": "The administration's target, printed as Target Budget or YTD Target Plan.",
+    },
+    "window": {
+        "month": "One calendar month.",
+        "quarter": (
+            "One quarter of the fiscal year: July to September, October to December, January to "
+            "March or April to June."
+        ),
+        "fiscal_ytd": "From July 1 to the end of the edition's period.",
+        "calendar_ytd": "From January 1 to the end of the edition's period.",
+        "fiscal_year": "The City's fiscal year, from July 1 to June 30.",
+        "calendar_year": "A calendar year, from January 1 to December 31.",
+        "tax_year": "The tax year that a return is filed for.",
+    },
+    "quantity": {
+        "obligations": "Expenditures plus encumbrances.",
+        "expenditures": "Amounts spent.",
+        "encumbrances": "Amounts committed and not yet spent.",
+        "not_financed": "Capital authorizations with no financing yet.",
+        "encumbered_authorizations": (
+            "Encumbered capital authorizations, printed as Beginning or Ending Encumbered "
+            "Authorizations."
+        ),
+        "authorizations_merged": (
+            "Capital authorizations merged, printed as Financed Authorizations Merged."
+        ),
+        "cash": "Cash received, before accruals.",
+        "budget_basis": "The amount as the budget counts it: cash plus accruals.",
+        "accruals": "Amounts accrued to the year and not yet received as cash.",
+        "not_accrued": "The amount printed as Not Accrued in the QCMR cash report.",
+        "vouchers_payable": "The amount printed as Vouchers Payable in the QCMR cash report.",
+        "mergers": "The amount printed as Mergers in the QCMR cash report of FY2007 to FY2010.",
+        "transactions": "Recorded deed transfers, printed as Records.",
+        "accounts": "Taxpayer accounts or filers.",
+    },
+    "how": {
+        "difference": "The first operand minus each later operand.",
+        "percent_change": "The first operand less the second, as a percent of the second.",
+        "ratio": "The first operand as a percent of the second.",
+        "share": "The part, as a percent of the whole that the one operand holds.",
+        "annual_growth": (
+            "The compound yearly rate of growth from the second operand to the first."
+        ),
+    },
+    "dim": {
+        "fund": "The fund: a fund id of the registry, or all for every fund.",
+        "residency": "Whether the taxpayer is a resident: resident, nonresident or all.",
+        "tax_base": "The base of the tax: net_income, gross_receipts or all.",
+    },
+}
+KEY = ("dataset", "edition_id", "table", "table_instance", "row_key", "column")
+ROW_SCHEMA = (
+    ("dataset", "string", False),
+    ("edition_id", "string", False),
+    ("doc_sha256", "string", False),
+    ("table", "string", False),
+    ("table_instance", "string", False),
+    ("row_key", "string", False),
+    ("row_kind", "string", False),
+    ("label_printed", "string", False),
+    ("marks", "string", False),
+    ("entity_id", "string", True),
+    ("entity_status", "string", False),
+    ("column", "string", False),
+    ("caption_printed", "string", False),
+    ("kind", "string", False),
+    ("version", "string", False),
+    ("window", "string", False),
+    ("quantity", "string", True),
+    ("dims", "string", False),
+    ("how", "string", True),
+    ("derived_from", "string", True),
+    ("value", "decimal128(38, 6)", True),
+    ("printed", "string", True),
+    ("mark_meaning", "string", True),
+    ("unit", "string", False),
+    ("scale", "decimal128(38, 6)", False),
+    ("value_year", "int32", False),
+    ("period_start", "date32[day]", False),
+    ("period_end", "date32[day]", False),
+    ("basis", "string", False),
+    ("reading", "string", False),
+    ("review_id", "string", True),
+    ("page", "int32", False),
+    ("box", "string", False),
+    ("word_source", "string", False),
+    ("proof", "string", False),
+    ("bound_by", "string", False),
+    ("check_ids", "string", False),
+    ("ack_ids", "string", False),
+    ("is_canonical", "bool", False),
+)
+CHECKS_HEADER = (
+    "doc_sha256",
+    "check_id",
+    "table",
+    "row",
+    "column",
+    "outcome",
+    "severity",
+    "residual",
+    "bound",
+    "page",
+    "n_parts",
+    "acknowledgment",
+)
 
 
 @cache
@@ -400,3 +548,106 @@ def test_a_withheld_cell_that_an_edition_lacks_stops_that_edition_s_gate_alone()
         found = [(f.code, f.subject, f.message.split(":")[0]) for f in gates[edition].findings]
         assert found == [("unused_record", f"{sha8}:{DATASET}:{row}", column)], edition
         assert not gates[edition].passed
+
+
+def manifest_of(vocabulary: Vocabulary) -> Manifest:
+    return Manifest(
+        format="phillyledger-release",
+        format_version=1,
+        release_id=ReleaseId("2026.11.30"),
+        created_at=datetime(2026, 11, 30, tzinfo=UTC),
+        previous=None,
+        datasets=(),
+        vocabulary=vocabulary,
+        withheld=WithheldEntries((), ()),
+        verify="shasum -a 256 -c SHA256SUMS",
+    )
+
+
+@cache
+def csv_bytes() -> bytes:
+    return encode_csv(release_rows())
+
+
+@cache
+def parquet_bytes() -> bytes:
+    return encode_parquet(release_rows())
+
+
+def read_csv(data: bytes) -> list[dict[str, str]]:
+    return list(DictReader(StringIO(data.decode(), newline="")))
+
+
+def in_key_order(rows: tuple[ReleaseRow, ...]) -> tuple[ReleaseRow, ...]:
+    return tuple(sorted(rows, key=lambda row: tuple(getattr(row, name) for name in KEY)))
+
+
+def typed(kind: str, nullable: bool, text: str) -> object:
+    if nullable and text == "":
+        return None
+    match kind:
+        case "string":
+            return text
+        case "decimal128(38, 6)":
+            return Decimal(text)
+        case "date32[day]":
+            return date.fromisoformat(text)
+        case "int32":
+            return int(text)
+        case "bool":
+            return {"true": True, "false": False}[text]
+    raise AssertionError(kind)
+
+
+def test_the_manifest_defines_every_member_of_the_vocabulary() -> None:
+    text = render_manifest(manifest_of(release_vocabulary()))
+    assert loads(text)["vocabulary"] == VOCABULARY
+    assert sum(len(terms) for terms in VOCABULARY.values()) == 38
+    assert parse_manifest(text).vocabulary == release_vocabulary()
+
+
+def test_a_release_file_with_a_value_outside_the_vocabulary_fails_validation() -> None:
+    manifest = manifest_of(release_vocabulary())
+    variance = encode_csv([by_cell()[(JUNE_2024, FINANCE, "over_under")]])
+    assert variance.count(b",derived,") == 1
+    assert vocabulary_problems(manifest, read_csv(variance)) == ()
+    outside = variance.replace(b",derived,", b",estimate,")
+    assert vocabulary_problems(manifest, read_csv(outside)) == (
+        VocabularyProblem("kind", "estimate"),
+    )
+    assert vocabulary_problems(manifest, read_csv(csv_bytes())) == ()
+
+
+def test_the_csv_and_the_parquet_file_read_back_as_the_approved_rows() -> None:
+    approved = in_key_order(release_rows())
+    assert len(approved) == 11_704
+    lines = DictReader(StringIO(csv_bytes().decode(), newline=""))
+    assert lines.fieldnames == [name for name, _, _ in ROW_SCHEMA]
+    read = list(lines)
+    assert len(read) == len(approved)
+    for line, row in zip(read, approved, strict=True):
+        for name, kind, nullable in ROW_SCHEMA:
+            assert typed(kind, nullable, line[name]) == getattr(row, name), (name, line)
+    table = pq.read_table(BufferReader(parquet_bytes()))
+    assert [(f.name, str(f.type), f.nullable) for f in table.schema] == list(ROW_SCHEMA)
+    records = table.to_pylist()
+    assert len(records) == len(approved)
+    for record, row in zip(records, approved, strict=True):
+        for name, _, _ in ROW_SCHEMA:
+            assert record[name] == getattr(row, name), (name, record)
+
+
+def test_the_decoders_read_back_the_approved_rows() -> None:
+    approved = in_key_order(release_rows())
+    assert decode_csv(csv_bytes()) == approved
+    assert decode_parquet(parquet_bytes()) == approved
+
+
+def test_the_checks_file_reads_back_as_the_report_rows_and_holds_no_value() -> None:
+    reports = [report_rows(edition.report, edition.gate) for edition in checked()]
+    assert {report[0] for report in reports} == {CHECKS_HEADER}
+    results = [result for report in reports for result in report[1:]]
+    assert len(results) == 5_476
+    table = pq.read_table(BufferReader(encode_checks((CHECKS_HEADER, *results))))
+    assert table.column_names == list(CHECKS_HEADER)
+    assert [tuple(record.values()) for record in table.to_pylist()] == results
