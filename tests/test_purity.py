@@ -62,6 +62,7 @@ PURE_IMPORTS: dict[str, tuple[str, ...]] = {
         "itertools.pairwise",
         "json.dumps",
         "json.loads",
+        "phillyledger.manifest.Sha256",
         "phillyledger.manifest.Vocabulary",
         "pyarrow.Array",
         "pyarrow.BufferOutputStream",
