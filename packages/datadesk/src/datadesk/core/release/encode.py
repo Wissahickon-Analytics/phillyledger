@@ -22,11 +22,12 @@ from decimal import (
 )
 from enum import StrEnum
 from io import StringIO
-from itertools import pairwise
+from itertools import accumulate, pairwise
 from types import MappingProxyType
 from typing import Any
 
 from pyarrow import (
+    Array,
     BufferOutputStream,
     BufferReader,
     DataType,
@@ -37,10 +38,11 @@ from pyarrow import (
     decimal128,
     field,
     int32,
+    py_buffer,
     schema,
     string,
 )
-from pyarrow.parquet import read_table, write_table
+from pyarrow.parquet import ParquetFile, write_table
 
 from checkedtables.cells import Reading
 from checkedtables.kinds import SourceKind
@@ -64,12 +66,17 @@ class _Codec:
     """How the values of one type are written to each file and read back.
 
     `fit` gives the value both files write, or raises `ValueError` for one that does not fit,
-    so the two encoders refuse alike. `write` gives a fitted value's one text form in the CSV,
-    and `read` reads that text. `parse` turns the value pyarrow reads into the field's value.
+    so the two encoders refuse alike. `pack` gives the Arrow buffers of a column of fitted
+    values, None among them, after its validity bitmap. A column is built from those bytes
+    because pyarrow's conversion of Python values reads the environment variable
+    `PYARROW_IGNORE_TIMEZONE` for each column. `write` gives a fitted value's one text form in
+    the CSV, and `read` reads that text. `parse` turns the value pyarrow reads into the field's
+    value.
     """
 
     type: DataType
     fit: Callable[[Any], Any]
+    pack: Callable[[list[Any]], list[bytes]]
     write: Callable[[Any], str]
     read: Callable[[str], Any]
     parse: Callable[[Any], Any]
@@ -87,16 +94,13 @@ def _same(value: Any) -> Any:
     return value
 
 
-def _fitted(value: Decimal) -> Decimal:
-    """Return the value at six places, the scale of `decimal128(38, 6)`, without rounding.
+def _context() -> Context:
+    """Return a new decimal context for this module's decimal work, which traps what rounds.
 
-    Raises
-    ------
-    ValueError
-        For a value that is not finite, or needs more than 6 digits after the point or more
-        than 32 before it.
+    It sets every field, so no result depends on the caller's context or on `DefaultContext`,
+    and a signal sets a flag of this context alone.
     """
-    context = Context(
+    return Context(
         prec=38,
         rounding=ROUND_HALF_EVEN,
         Emin=MIN_EMIN,
@@ -106,8 +110,20 @@ def _fitted(value: Decimal) -> Decimal:
         flags=[],
         traps=[InvalidOperation, Inexact],
     )
+
+
+def _fitted(value: Decimal) -> Decimal:
+    """Return the value at six places, the scale of `decimal128(38, 6)`, without rounding.
+
+    Raises
+    ------
+    ValueError
+        For a value that is not finite, or needs more than 6 digits after the point or more
+        than 32 before it.
+    """
     if not value.is_finite():
         raise ValueError(f"{value!r} does not fit decimal128(38, 6)")
+    context = _context()
     try:
         return value.quantize(Decimal("1E-6"), context=context)
     except (InvalidOperation, Inexact) as error:
@@ -118,6 +134,17 @@ def _decimal_text(value: Decimal) -> str:
     """Write a fitted value in plain digits, with no trailing zero after the point, "0" for zero."""
     text = format(value, "f").rstrip("0").removesuffix(".")
     return "0" if text == "-0" else text
+
+
+def _unscaled(value: Decimal) -> int:
+    """Return a fitted value times 10**6, the whole number that `decimal128(38, 6)` stores."""
+    sign, digits, _ = value.as_tuple()
+    return (-1) ** sign * int("".join(map(str, digits)))
+
+
+def _days(value: date) -> int:
+    """Return the days from 1970-01-01 to the date, the number that `date32` stores."""
+    return (value - date(1970, 1, 1)).days
 
 
 def _int32(value: int) -> int:
@@ -137,16 +164,60 @@ def _bool_of(text: str) -> bool:
     return text == "true"
 
 
+def _bits(flags: list[bool]) -> bytes:
+    """Pack flags eight to a byte, the first in the lowest bit, as an Arrow bitmap holds them."""
+    return bytes(
+        sum(1 << n for n, flag in enumerate(flags[start : start + 8]) if flag)
+        for start in range(0, len(flags), 8)
+    )
+
+
+def _texts(values: list[str | None]) -> list[bytes]:
+    """Return a string column's int32 offsets and its UTF-8 bytes, with None as no bytes.
+
+    Raises
+    ------
+    ValueError
+        When the column's text passes 2**31 - 1 bytes, the most an int32 offset reaches.
+    """
+    data = [b"" if value is None else value.encode() for value in values]
+    ends = accumulate((len(text) for text in data), initial=0)
+    return [
+        b"".join(_int32(end).to_bytes(4, "little", signed=True) for end in ends),
+        b"".join(data),
+    ]
+
+
+def _numbers(width: int, number: Callable[[Any], int]) -> Callable[[list[Any]], list[bytes]]:
+    """Return the packer of a column whose values `number` stores in `width` bytes, 0 for None."""
+
+    def pack(values: list[Any]) -> list[bytes]:
+        return [
+            b"".join(
+                (0 if value is None else number(value)).to_bytes(width, "little", signed=True)
+                for value in values
+            )
+        ]
+
+    return pack
+
+
+def _booleans(values: list[bool | None]) -> list[bytes]:
+    return [_bits([value is True for value in values])]
+
+
 def _named(kind: Callable[[str], object]) -> _Codec:
     """Return the codec of text that `kind` checks, such as a `Sha256` or a member of a list."""
-    return _Codec(string(), str, str, kind, kind)
+    return _Codec(string(), str, _texts, str, kind, kind)
 
 
 _TEXT = _named(str)
-_DECIMAL = _Codec(decimal128(38, 6), _fitted, _decimal_text, Decimal, _same)
-_INT32 = _Codec(int32(), _int32, str, int, _same)
-_DATE = _Codec(date32(), _same, date.isoformat, date.fromisoformat, _same)
-_BOOL = _Codec(bool_(), _same, _bool_text, _bool_of, _same)
+_DECIMAL = _Codec(
+    decimal128(38, 6), _fitted, _numbers(16, _unscaled), _decimal_text, Decimal, _same
+)
+_INT32 = _Codec(int32(), _int32, _numbers(4, int), str, int, _same)
+_DATE = _Codec(date32(), _same, _numbers(4, _days), date.isoformat, date.fromisoformat, _same)
+_BOOL = _Codec(bool_(), _same, _booleans, _bool_text, _bool_of, _same)
 
 
 def _required(name: str, codec: _Codec) -> _Column:
@@ -216,14 +287,14 @@ def encode_parquet(rows: Iterable[ReleaseRow]) -> bytes:
     ValueError
         For two rows with one key, or a value that does not fit its field: a decimal that needs
         more than 6 digits after the point or 32 before it, or a whole number outside int32.
-        Nothing rounds.
+        Nothing rounds. Also for a text field whose values pass 2**31 - 1 bytes in all.
     """
     ordered = _in_key_order(rows)
-    values = {
-        column.field.name: [_fit(column, getattr(row, column.field.name)) for row in ordered]
+    arrays = [
+        _array(column.codec, [_fit(column, getattr(row, column.field.name)) for row in ordered])
         for column in _COLUMNS
-    }
-    return _written(Table.from_pydict(values, schema=_SCHEMA))
+    ]
+    return _written(Table.from_arrays(arrays, schema=_SCHEMA))
 
 
 def decode_parquet(data: bytes) -> tuple[ReleaseRow, ...]:
@@ -235,7 +306,7 @@ def decode_parquet(data: bytes) -> tuple[ReleaseRow, ...]:
         When the file's schema is not the release rows' schema, or a value breaks its field's
         rule.
     """
-    table = read_table(BufferReader(data))
+    table = ParquetFile(BufferReader(data)).read()
     if not table.schema.equals(_SCHEMA):
         raise ValueError("the file's schema is not the schema of release rows")
     return tuple(
@@ -256,7 +327,8 @@ def encode_csv(rows: Iterable[ReleaseRow]) -> bytes:
     Raises
     ------
     ValueError
-        As `encode_parquet` does, for the same rows.
+        For two rows with one key, or a value that does not fit its field, as `encode_parquet`
+        does.
     """
     ordered = _in_key_order(rows)
     text = StringIO()
@@ -308,8 +380,8 @@ def encode_checks(rows: Sequence[Sequence[str]]) -> bytes:
     if any(len(result) != len(header) for result in results):
         raise ValueError("a row holds another count of fields than the first")
     shape = schema(field(name, string(), nullable=False) for name in header)
-    columns = {name: [result[n] for result in results] for n, name in enumerate(header)}
-    return _written(Table.from_pydict(columns, schema=shape))
+    arrays = [_array(_TEXT, [result[n] for result in results]) for n in range(len(header))]
+    return _written(Table.from_arrays(arrays, schema=shape))
 
 
 def release_vocabulary() -> Vocabulary:
@@ -382,6 +454,14 @@ def _value_of(number: int, column: _Column, text: str) -> Any:
     if written != text:
         raise ValueError(f"line {number}: {column.field.name} {text!r} is not written {written!r}")
     return value
+
+
+def _array(codec: _Codec, values: list[Any]) -> Array:
+    """Build a column from the bytes of its fitted values, with a bitmap when one is None."""
+    present = [value is not None for value in values]
+    validity = None if all(present) else py_buffer(_bits(present))
+    data = [py_buffer(part) for part in codec.pack(values)]
+    return Array.from_buffers(codec.type, len(values), [validity, *data])
 
 
 def _written(table: Table) -> bytes:

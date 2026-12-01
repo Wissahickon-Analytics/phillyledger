@@ -1,3 +1,5 @@
+import os
+from collections.abc import Iterator, MutableMapping
 from dataclasses import fields, replace
 from datetime import date
 from decimal import Context, Decimal, localcontext
@@ -224,6 +226,52 @@ def test_the_callers_decimal_context_changes_no_byte() -> None:
     with localcontext(Context(prec=2, capitals=0, Emax=3)):
         assert [encode([ROW, DERIVED_ROW]) for encode in ENCODERS] == expected
         assert decode_csv(expected[1]) == (ROW, DERIVED_ROW)
+
+
+class EnvironmentSpy(MutableMapping[str, str]):
+    def __init__(self, real: MutableMapping[str, str]) -> None:
+        self.real = real
+        self.accesses: list[str] = []
+
+    def __getitem__(self, key: str) -> str:
+        self.accesses.append(f"get {key}")
+        return self.real[key]
+
+    def __setitem__(self, key: str, value: str) -> None:
+        self.accesses.append(f"set {key}")
+        self.real[key] = value
+
+    def __delitem__(self, key: str) -> None:
+        self.accesses.append(f"delete {key}")
+        del self.real[key]
+
+    def __iter__(self) -> Iterator[str]:
+        self.accesses.append("iterate")
+        return iter(self.real)
+
+    def __len__(self) -> int:
+        self.accesses.append("count")
+        return len(self.real)
+
+    def __getattr__(self, name: str) -> object:
+        self.accesses.append(f"attribute {name}")
+        return getattr(self.real, name)
+
+
+def test_the_encoders_and_decoders_read_no_environment_variable() -> None:
+    parquet, text = encode_parquet([ROW, DERIVED_ROW]), encode_csv([ROW, DERIVED_ROW])
+    real = os.environ
+    spy = EnvironmentSpy(real)
+    vars(os)["environ"] = spy
+    try:
+        encode_parquet([ROW, DERIVED_ROW])
+        decode_parquet(parquet)
+        encode_checks(CHECK_ROWS)
+        encode_csv([ROW, DERIVED_ROW])
+        decode_csv(text)
+    finally:
+        vars(os)["environ"] = real
+    assert spy.accesses == []
 
 
 def test_the_parquet_file_names_its_writer_and_no_time_and_holds_no_statistics() -> None:
