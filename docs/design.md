@@ -5038,9 +5038,8 @@ with `Column` at step 5.
 `NoteKind` lives in `datadesk`, but its list is pinned in the same test file. A new kind of
 per-edition switch is then as visible as a new kit field (R1). The six vocabulary lists are pinned
 the same way, so a new word for a column is a reviewed change with a definition, never a string
-typed into one table module. So are the four lists that a release row publishes, which step 6
-adds: `VintagePolicy`, `Proof`, `BoundBy` and `EntityStatus`. The `*_common` family modules in
-`datadesk` run the first test too.
+typed into one table module. So are the four lists that step 6 adds: `VintagePolicy`, `Proof`,
+`BoundBy` and `EntityStatus`. The `*_common` family modules in `datadesk` run the first test too.
 
 ### 11.5 Contract tests
 
