@@ -247,6 +247,22 @@ def test_every_over_under_row_is_derived_and_canonical() -> None:
     }
 
 
+def test_every_release_row_publishes_the_fiscal_year_of_its_period_end() -> None:
+    def fiscal_year(end: date) -> int:
+        return end.year + 1 if end.month >= 7 else end.year
+
+    assert all(row.value_year == fiscal_year(row.period_end) for row in release_rows())
+    moved = [row for row in release_rows() if row.value_year != row.period_end.year]
+    assert len(moved) == 1_764
+    assert {row.column for row in moved} == {"actual_general", "actual_other", "actual_total"}
+    september = by_cell()[(FY2025[0], FINANCE, "actual_total")]
+    assert (september.window, september.period_end, september.value_year) == (
+        Window.QUARTER,
+        date(2024, 9, 30),
+        2025,
+    )
+
+
 def test_select_canonical_marks_the_newest_edition_in_any_order() -> None:
     rows = [by_cell()[(edition, FINANCE, "prior_total")] for edition in FY2025]
     unmarked = [replace(row, is_canonical=False) for row in reversed(rows)]

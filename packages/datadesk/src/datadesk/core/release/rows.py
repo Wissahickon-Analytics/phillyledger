@@ -133,8 +133,8 @@ class ReleaseRow:
         What the printed number is multiplied by, such as 1000 for a column printed in
         thousands.
     value_year : int
-        The year of the period's end on the window's basis: the City's fiscal year, which
-        starts on July 1, for fiscal_ytd and fiscal_year, and the calendar year otherwise.
+        The year of the period's end: the City's fiscal year, which starts on July 1, for
+        quarter, fiscal_ytd and fiscal_year (decision 25), and the calendar year otherwise.
     period_start, period_end : date
         The first and last day the column covers in this edition, both included.
     reading : Reading
@@ -418,17 +418,11 @@ def _without_line_no(label: Label) -> str:
 
 
 def _value_year(window: Window, period: Period) -> int:
-    """Return the year of a period's end on its window's basis, fiscal or calendar."""
+    """Return the year of a period's end, fiscal for a quarter and the fiscal windows."""
     match window:
-        case Window.FISCAL_YTD | Window.FISCAL_YEAR:
+        case Window.QUARTER | Window.FISCAL_YTD | Window.FISCAL_YEAR:
             return fiscal_year_of(period.end)
-        case (
-            Window.MONTH
-            | Window.QUARTER
-            | Window.CALENDAR_YTD
-            | Window.CALENDAR_YEAR
-            | Window.TAX_YEAR
-        ):
+        case Window.MONTH | Window.CALENDAR_YTD | Window.CALENDAR_YEAR | Window.TAX_YEAR:
             return period.end.year
         case _:
             assert_never(window)
