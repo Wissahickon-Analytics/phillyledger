@@ -355,12 +355,9 @@ def test_a_value_change_and_an_added_edition_never_block() -> None:
 def test_a_kept_row_of_a_withheld_cell_is_not_written_and_its_removal_needs_acceptance() -> None:
     september = "qcmr:2023-09-30:none"
     rows = [row for row in parquet_rows(twenty()) if row.edition_id == september]
-    (commerce,) = [
-        row
-        for row in rows
-        if (row.row_key, row.column) == ("dept=phl_dept_commerce", "adopted_total")
-    ]
-    printed = replace(commerce, column="prior_total")
+    (finance,) = [row for row in rows if (row.row_key, row.column) == (FINANCE, "prior_total")]
+    commerce = "phl_dept_commerce"
+    printed = replace(finance, row_key=f"dept={commerce}", entity_id=commerce, label_printed="C")
     assert cell(printed) in WITHHELD
     previous = previous_of(twenty(), [*rows, printed])
     unaccepted = inputs([blocked(editions(september)[0])], previous, NEXT)
@@ -442,8 +439,10 @@ def test_the_caller_s_decimal_context_changes_no_byte_and_no_diff_sha() -> None:
     given = inputs(editions(MARCH, JUNE), previous_of(twenty(), raised), NEXT)
     expected = planned(plan_release(given))
     assert expected.plan.diff.value_changed
+    accepted = replace(given, accepted_diff=expected.plan.diff.sha)
     with localcontext(hostile()):
-        local = planned(plan_release(given))
+        local = planned(plan_release(accepted))
+        shas = [local.plan.diff.sha]
     saved = (
         DefaultContext.prec,
         DefaultContext.capitals,
@@ -453,10 +452,10 @@ def test_the_caller_s_decimal_context_changes_no_byte_and_no_diff_sha() -> None:
     DefaultContext.prec, DefaultContext.capitals, DefaultContext.clamp = 3, 0, 1
     DefaultContext.traps.update({Inexact: True, Rounded: True, Clamped: True})
     try:
-        default = planned(plan_release(given))
+        default = planned(plan_release(accepted))
+        shas.append(default.plan.diff.sha)
     finally:
         DefaultContext.prec, DefaultContext.capitals, DefaultContext.clamp = saved[:3]
         DefaultContext.traps.update(saved[3])
-    for each in (local, default):
-        assert dict(each.blobs) == dict(expected.blobs)
-        assert each.plan.diff.sha == expected.plan.diff.sha
+    assert dict(local.blobs) == dict(default.blobs) == dict(expected.blobs)
+    assert shas == [expected.plan.diff.sha] * 2
