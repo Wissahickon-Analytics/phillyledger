@@ -563,9 +563,8 @@ def release(
         raise typer.Exit(1) from None
     except PreconditionFailed as error:
         message = (
-            f"datadesk: {error} holds other bytes. A staged file of this id means another run "
-            "of the id staged first, so plan again with a new id. The pointer means another "
-            "release moved it, so plan again"
+            f"datadesk: {error} holds other bytes. Plan again, with a new release id when it is "
+            "a staged file"
         )
         print(hide_keys(message, settings.archive), file=sys.stderr)
         raise typer.Exit(1) from None

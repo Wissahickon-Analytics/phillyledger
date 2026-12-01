@@ -221,7 +221,7 @@ def _checked(public: ObjectStore, key: str, sha: Sha256) -> bytes:
 
 
 def _kit(sha: Sha256) -> refs.Sha256:
-    """Give a plan's sha the kit's type, which `put_immutable` takes (follow-up 1 of PR 72)."""
+    """Give a plan's sha, of the reader's `Sha256`, the kit's type, which `put_immutable` takes."""
     return refs.Sha256(sha)
 
 
