@@ -1,6 +1,12 @@
 import pytest
 
-from datadesk.shell.settings import MissingSettings, Settings, load_settings
+from datadesk.shell.settings import (
+    MissingSettings,
+    ReleaseSettings,
+    Settings,
+    load_release_settings,
+    load_settings,
+)
 
 ENDPOINT = "https://account-PLANTED.r2.cloudflarestorage.com"
 ACCESS_KEY = "access-key-PLANTED"
@@ -51,3 +57,23 @@ def test_load_settings_names_each_missing_variable_and_prints_no_value(
 def test_an_empty_variable_is_missing() -> None:
     with pytest.raises(MissingSettings, match="DATADESK_R2_ACCESS_KEY_ID"):
         load_settings({**ENVIRON, "DATADESK_R2_ACCESS_KEY_ID": ""})
+
+
+def test_load_release_settings_reads_the_archive_s_four_variables_and_the_release_bucket() -> None:
+    environ = {**ENVIRON, "DATADESK_R2_RELEASE_BUCKET": "releases-PLANTED"}
+    assert load_release_settings(environ) == ReleaseSettings(
+        Settings(ENDPOINT, ACCESS_KEY, SECRET, BUCKET), "releases-PLANTED"
+    )
+
+
+def test_load_release_settings_names_every_missing_variable_of_the_five() -> None:
+    environ = {k: v for k, v in ENVIRON.items() if k != "DATADESK_R2_ENDPOINT_URL"}
+    with pytest.raises(MissingSettings) as raised:
+        load_release_settings(environ)
+    message = str(raised.value)
+    assert "DATADESK_R2_ENDPOINT_URL, DATADESK_R2_RELEASE_BUCKET" in message
+    assert not [value for value in ENVIRON.values() if value in message]
+
+
+def test_load_settings_does_not_need_the_release_bucket() -> None:
+    assert load_settings(ENVIRON).archive_bucket == BUCKET

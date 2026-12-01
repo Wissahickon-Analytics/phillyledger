@@ -10,6 +10,7 @@ from typing import Any
 import pytest
 from packages.datadesk.tests.core.fixtures.qcmr_feed import FEED
 from packages.datadesk.tests.shell.fakes import (
+    DictCache,
     DictStore,
     FakeHttp,
     FakePdf,
@@ -165,7 +166,9 @@ def stored(listed: list[Report]) -> dict[str, bytes]:
 
 
 def run(http: Http, store: ObjectStore, listed: list[Report], root: Path) -> FetchRun:
-    return fetch_command(Deps(http, store, fake_pdf(listed)), root, "qcmr", TODAY)
+    return fetch_command(
+        Deps(http, store, fake_pdf(listed), DictCache(), None), root, "qcmr", TODAY
+    )
 
 
 def test_the_fixture_lists_19_reports_from_fy2022_q1_to_fy2026_q3() -> None:
@@ -320,7 +323,7 @@ def test_a_checkout_the_command_cannot_read_stops_it_before_any_request(
     listed = reports(FEED)
     http, store = fake_http(FEED, listed), DictStore()
     with pytest.raises(FetchStopped):
-        fetch_command(Deps(http, store, fake_pdf(listed)), root, source, TODAY)
+        fetch_command(Deps(http, store, fake_pdf(listed), DictCache(), None), root, source, TODAY)
     assert (http.calls, store.puts) == ([], [])
     assert (root / INDEX_FILE).read_text() == index
 

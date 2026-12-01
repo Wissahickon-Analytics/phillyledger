@@ -38,6 +38,7 @@ from datadesk.shell.ports import (
     ObjectStore,
     PdfReader,
     PreconditionFailed,
+    given,
 )
 from datadesk.shell.report import (
     CropRow,
@@ -117,7 +118,7 @@ def fetch_command(deps: Deps, root: Path, source: str, today: date) -> FetchRun:
     if source not in (listed.id for listed in repo.catalog.entries):
         raise FetchStopped(f"the catalog has no source {source!r}")
     entry = repo.catalog.entry(source)
-    response = retried(partial(deps.http.get, entry.listing_url))
+    response = retried(partial(given(deps.http, "http").get, entry.listing_url))
     if response.status != 200:
         raise FetchStopped(f"the listing {entry.listing_url} answered {response.status}")
     try:
@@ -332,8 +333,10 @@ def fetch(
         print(f"datadesk: {error}", file=sys.stderr)
         raise typer.Exit(1) from None
     try:
-        deps = Deps(SavedHttp(saved), s3_store(settings), PdfPlumberReader())
-        run = fetch_command(deps, Path.cwd(), source, today)
+        root = Path.cwd()
+        cache = DirCache(root / _WORD_CACHE)
+        deps = Deps(SavedHttp(saved), s3_store(settings), PdfPlumberReader(), cache, None)
+        run = fetch_command(deps, root, source, today)
         lines = [
             f"listing sha256 {run.listing_sha256}",
             *(f"{f.severity} {f.code} {f.subject}: {f.message}" for f in run.findings),

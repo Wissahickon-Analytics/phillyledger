@@ -1,6 +1,6 @@
 """An `ObjectStore` adapter for an S3 bucket, such as the archive bucket on R2."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from os import devnull
 from typing import Any
 
@@ -10,7 +10,7 @@ from botocore.exceptions import BotoCoreError, ClientError
 from botocore.session import Session as BotocoreSession
 
 from datadesk.shell.ports import Condition, CreateOnly, EffectError, IfMatch, PreconditionFailed
-from datadesk.shell.settings import Settings
+from datadesk.shell.settings import ReleaseSettings, Settings
 
 # botocore reads each session variable from its AWS_* environment variable even when a client is
 # given its keys, and a profile that the config file lacks raises ProfileNotFound.
@@ -111,3 +111,8 @@ def s3_store(settings: Settings) -> S3Store:
         config=CLIENT_CONFIG,
     )
     return S3Store(client, settings.archive_bucket)
+
+
+def release_store(settings: ReleaseSettings) -> S3Store:
+    """Build the store for the release bucket, with the archive's endpoint, keys and client."""
+    return replace(s3_store(settings.archive), bucket=settings.release_bucket)
