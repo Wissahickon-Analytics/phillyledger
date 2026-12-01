@@ -66,7 +66,12 @@ ignore = ["ANN401"]
 convention = "numpy"
 
 [tool.pytest.ini_options]
-testpaths = ["tests", "packages/checkedtables/tests", "packages/datadesk/tests"]
+testpaths = [
+  "tests",
+  "packages/checkedtables/tests",
+  "packages/phillyledger/tests",
+  "packages/datadesk/tests",
+]
 addopts = "--import-mode=importlib --disable-socket"
 pythonpath = ["."]
 
@@ -123,6 +128,12 @@ forbidden_modules = ["datadesk.shell", "pdfplumber", "pypdfium2", "fitz", "boto3
                      "httpx", "requests", "urllib", "http", "logging", "subprocess", "socket",
                      "asyncio", "threading", "os", "pathlib", "time", "random", "tempfile",
                      "shutil", "importlib"]
+
+[[tool.importlinter.contracts]]
+name = "datadesk imports the reader's pure modules alone"
+type = "forbidden"
+source_modules = ["datadesk"]
+forbidden_modules = ["phillyledger.api", "phillyledger._shell"]
 
 [[tool.importlinter.contracts]]
 name = "shell over core"
