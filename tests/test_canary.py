@@ -1,11 +1,15 @@
 import os
 import shlex
 import subprocess
+from collections import Counter
+from csv import DictReader
 from dataclasses import replace
 from hashlib import sha256
+from io import StringIO
 from json import loads
 from pathlib import Path
 
+import pyarrow.parquet as pq
 import pytest
 from packages.datadesk.tests.shell.canary import (
     CREATED,
@@ -19,6 +23,7 @@ from packages.datadesk.tests.shell.canary import (
 )
 from packages.datadesk.tests.shell.fakes import DictCache, DictStore
 from packages.datadesk.tests.shell.test_fetch_command import Report
+from pyarrow import BufferReader
 from tests.test_registry_data import versions
 
 from checkedtables.refs import Sha256
@@ -28,12 +33,20 @@ from datadesk.shell.adapters.pdf_pdfplumber import PdfPlumberReader
 from datadesk.shell.cli import check_command, release_command
 from datadesk.shell.ports import Deps, PdfReader
 from datadesk.shell.run_release import Released, run_release
-from phillyledger.manifest import FileFormat, FileRole, parse_manifest
+from phillyledger.manifest import FileFormat, FileRole, WithheldEntries, parse_manifest
 
 GOLDEN = Path(__file__).parent / "golden" / "canary_manifest.json"
 HELD_PDFS = "DATADESK_HELD_PDFS"
 FOLDER = f"releases/{RELEASE_ID}"
 DATA_FILES = ("qcmr_positions.checks.parquet", "qcmr_positions.csv", "qcmr_positions.parquet")
+EACH_EDITION = dict.fromkeys(EDITIONS, 63 * 10)
+BOTH_EDITIONS = {
+    "editions": EDITIONS,
+    "rows": 2 * 63 * 10,
+    "withheld": WithheldEntries((), ()),
+    "csv rows": EACH_EDITION,
+    "parquet rows": EACH_EDITION,
+}
 
 
 def released(root: Path, served: list[Report], reader: PdfReader) -> Deps:
@@ -54,13 +67,26 @@ def manifest_bytes(public: DictStore) -> bytes:
     return public.objects[f"{FOLDER}/{MANIFEST}"]
 
 
+def what_was_released(public: DictStore) -> dict[str, object]:
+    manifest = parse_manifest(manifest_bytes(public).decode())
+    (dataset,) = manifest.datasets
+    csv = DictReader(StringIO(public.objects[f"{FOLDER}/qcmr_positions.csv"].decode()))
+    parquet = pq.read_table(BufferReader(public.objects[f"{FOLDER}/qcmr_positions.parquet"]))
+    return {
+        "editions": dataset.editions,
+        "rows": dataset.rows,
+        "withheld": manifest.withheld,
+        "csv rows": Counter(row["edition_id"] for row in csv),
+        "parquet rows": Counter(parquet.column("edition_id").to_pylist()),
+    }
+
+
 def test_the_canary_runs_from_bytes_to_a_release(tmp_path: Path) -> None:
     public = canary(tmp_path)
     assert manifest_bytes(public) == GOLDEN.read_bytes()
+    assert what_was_released(public) == BOTH_EDITIONS
     manifest = parse_manifest(GOLDEN.read_text(encoding="utf-8"))
     (dataset,) = manifest.datasets
-    assert dataset.editions == EDITIONS
-    assert dataset.rows == 2 * 63 * 10
     assert dataset.checks == (
         "all_funds_total",
         "civilian_plus_uniform",
@@ -69,7 +95,7 @@ def test_the_canary_runs_from_bytes_to_a_release(tmp_path: Path) -> None:
         "fund_split_prior",
         "variance",
     )
-    assert (manifest.withheld.editions, manifest.previous) == ((), None)
+    assert manifest.previous is None
 
 
 def test_the_canary_s_catalog_drops_only_the_withheld_records_of_editions_it_does_not_index() -> (
@@ -173,6 +199,7 @@ def test_the_canary_on_the_two_held_reports_gives_the_same_release(tmp_path: Pat
     fixtures = released(tmp_path / "fixtures", served, fixture_reader(served))
     assert isinstance(real.public, DictStore)
     assert isinstance(fixtures.public, DictStore)
+    assert what_was_released(real.public) == BOTH_EDITIONS
     assert manifest_bytes(real.public) == manifest_bytes(fixtures.public)
     assert real.public.objects == fixtures.public.objects
     assert isinstance(real.cache, DictCache)
