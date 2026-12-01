@@ -19,6 +19,7 @@ from tests.test_registry_data import FIRST, between
 
 from checkedtables.cells import Amount
 from checkedtables.table import Row, RowKey, RowKind
+from datadesk.core.release.rows import ReleaseRow
 
 REPO = Path(__file__).parents[1]
 BASELINE = REPO / "docs" / "evidence" / "baseline" / "qcmr_positions_2026.08.02.tsv"
@@ -61,6 +62,27 @@ WITHHELD = {
     for entity in entities
     for column in ("prior_general", "prior_other", "prior_total")
 }
+LABELED = REPO / "docs" / "evidence" / "labeled" / "qcmr_positions.tsv"
+LABELED_HEADER = (
+    "edition",
+    "sha256",
+    "page",
+    "under",
+    "row_label",
+    "group_caption",
+    "fund_caption",
+    "value",
+    "read_by",
+)
+FIRST_SHA = "7c4a2e5abb00a5084cdb24fb35325cd1f2cdee42cfd9b30cf7c62c46c2f22918"
+LAST_SHA = "48fd9aa936df05a28bb7f37083720afac85d1ee2a2c9a70be832382f0dc55020"
+LABELED_PAGES = {
+    ("qcmr:2021-09-30:none", FIRST_SHA, 35),
+    ("qcmr:2021-09-30:none", FIRST_SHA, 36),
+    ("qcmr:2026-06-30:none", LAST_SHA, 33),
+    ("qcmr:2026-06-30:none", LAST_SHA, 34),
+}
+FISCAL_YEAR = re.compile(r"FISCAL YEAR (?P<year>\d{4}) (?P<caption>.+)")
 NUMBER = re.compile(r"(\()?(\d{1,3}(?:,\d{3})*)(?(1)\))")
 OldCell = tuple[str, str, str, str]
 
@@ -216,3 +238,58 @@ def test_every_parsed_cell_matches_the_pinned_old_release() -> None:
         or (cell.printed, cell.text) != (as_number(old[key]), old[key])
     ]
     assert unequal == []
+
+
+def spaced(text: str) -> str:
+    return " ".join(text.split())
+
+
+def labeled() -> list[dict[str, str]]:
+    header, *lines = (line.split("\t") for line in LABELED.read_text(encoding="utf-8").splitlines())
+    assert tuple(header) == LABELED_HEADER
+    return [dict(zip(LABELED_HEADER, line, strict=True)) for line in lines]
+
+
+def unders() -> dict[tuple[str, str], str]:
+    labels = {(row.edition_id, row.row_key): row.label_printed for row in release_rows()}
+    found: dict[tuple[str, str], str] = {}
+    for run in RUNS:
+        rows = table_of(run.edition).rows
+        roots = {row.key for row in rows if row.parent is None}
+        for row in rows:
+            parent = row.parent
+            under = "" if parent is None or parent in roots else labels[(run.edition, str(parent))]
+            found[(run.edition, str(row.key))] = spaced(under)
+    return found
+
+
+def test_each_labeled_cell_is_released_under_its_label_and_captions() -> None:
+    under = unders()
+    on_page: dict[tuple[str, str, int], list[ReleaseRow]] = {}
+    for row in release_rows():
+        on_page.setdefault((row.edition_id, row.doc_sha256, row.page), []).append(row)
+    records = labeled()
+    found = []
+    for record in records:
+        page = on_page.get((record["edition"], record["sha256"], int(record["page"])), [])
+        named = (spaced(record["under"]), spaced(record["row_label"]))
+        cells = [
+            row
+            for row in page
+            if (under[(row.edition_id, row.row_key)], spaced(row.label_printed)) == named
+        ]
+        keys = sorted({row.row_key for row in cells})
+        assert len(keys) == 1, f"{record}: rows {keys}"
+        heading = FISCAL_YEAR.fullmatch(spaced(record["group_caption"]))
+        assert heading, f"{record}: no fiscal year line"
+        captions = spaced(f"{heading['caption']} {record['fund_caption']}")
+        columns = [row for row in cells if spaced(row.caption_printed) == captions]
+        assert len(columns) == 1, f"{record}: columns {[row.column for row in columns]}"
+        (cell,) = columns
+        assert cell.value == as_number(record["value"]), (record, cell.value)
+        assert cell.value_year == int(heading["year"]), (record, cell.value_year)
+        found.append((cell.edition_id, cell.row_key, cell.column))
+    assert len(records) == len(set(found)) == 120
+    assert {(each["edition"], each["sha256"], int(each["page"])) for each in records} == (
+        LABELED_PAGES
+    )
