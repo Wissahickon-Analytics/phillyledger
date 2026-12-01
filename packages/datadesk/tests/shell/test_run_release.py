@@ -1,3 +1,4 @@
+from collections.abc import Callable
 from dataclasses import replace
 from datetime import UTC, datetime
 from functools import cache
@@ -23,7 +24,14 @@ from datadesk.core.release.plan import (
     ReleasePlanned,
     plan_release,
 )
-from datadesk.shell.ports import Deps, IntegrityError, ObjectStore, PreconditionFailed
+from datadesk.shell.ports import (
+    Condition,
+    Deps,
+    EffectError,
+    IntegrityError,
+    ObjectStore,
+    PreconditionFailed,
+)
 from datadesk.shell.run_release import (
     Released,
     StagingCorrupted,
@@ -93,6 +101,30 @@ def test_a_slower_writer_cannot_move_the_pointer_back() -> None:
     after = load_previous_release(public)
     assert after is not None
     assert after.manifest == faster.plan.manifest
+
+
+class RacedPointer(FlakyStore):
+    def __init__(self, inner: DictStore, race: Callable[[], object]) -> None:
+        super().__init__(inner, 1, POINTER_KEY)
+        self.race = race
+
+    def put(self, key: str, data: bytes, condition: Condition) -> str:
+        if self.fails(key):
+            self.race()
+            raise EffectError(f"planted failure for {key}")
+        return self.inner.put(key, data, condition)
+
+
+def test_a_slower_writer_cannot_move_the_pointer_back_on_a_retry() -> None:
+    store, public = DictStore(), published()
+    previous = load_previous_release(public)
+    faster = planned("2026.12.02", previous=previous)
+    slower = planned("2026.12.03", previous=previous)
+    raced = RacedPointer(public, lambda: run_release(deps(store, public), faster))
+    with pytest.raises(PreconditionFailed, match=POINTER_KEY):
+        run_release(deps(store, raced), slower)
+    assert public.objects[POINTER_KEY] == pointer(faster)
+    assert holds(public, faster)
 
 
 def test_two_writers_of_one_release_id_never_mix_their_files() -> None:
