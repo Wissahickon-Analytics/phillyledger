@@ -3503,24 +3503,6 @@ def put_immutable(store: ObjectStore, key: str, data: bytes, sha: Sha256) -> Non
     except PreconditionFailed:                                # a retry or a racing run wrote it
         if sha256(store.get(key)).hexdigest() != sha:
             raise
-
-# datadesk/shell/cli.py (excerpt)
-def release_command(deps: Deps, repo: RepoSnapshot, release_id: ReleaseId, now: datetime,
-                    accepted_diff: Sha256 | None) -> int:
-    parsed = run_parse(deps, repo)                            # editions that need OCR come back
-    report_ocr_needed(parsed.ocr_needed)                      # as withheld, not as a stop
-    checked = check_all(parsed.parsed, repo)                  # pure: checks, coverage, gates
-    previous = load_previous_release(deps.public)             # effect: manifest, rows, pointer etag
-    inputs = ReleaseInputs(checked, repo.catalog.datasets, previous, release_id, now,
-                           accepted_diff)
-    match plan_release(inputs):
-        case ReleaseBlocked() as blocked:
-            return report_blocked(blocked)
-        case ReleasePlanned() as planned:
-            run_release(deps, planned)
-            return 0
-        case unhandled:
-            assert_never(unhandled)
 ```
 
 Each store is bound to one bucket (section 4). This sketch stages in the private archive bucket
@@ -5010,7 +4992,7 @@ Determinism rules:
 - Findings sort by `Finding` order and results by `FailureKey`.
 - Money and counts are `Decimal`, from text. No float reaches a value, a residual or a bound.
   Residuals in TOML are decimal strings.
-- `release_id` and `created_at` are arguments. They appear only in the manifest.
+- `release_id` and `created_at` are arguments.
 - A file of release rows holds them sorted by the release key, `(dataset, edition_id, table,
   table_instance, row_key, column)`, the key of `diff_rows`, and its encoder refuses two rows of
   one key. So the bytes depend only on the set of rows, and a file does not keep the order in
