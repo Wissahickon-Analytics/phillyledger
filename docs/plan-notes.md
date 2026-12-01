@@ -87,6 +87,26 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
     global that source changes at run time, the family that Appendix B of the step 2 plan leaves
     to a separate decision for the owner. A rule against assigning `__path__` would also miss
     `__path__.append(...)`. Review reads for it, as design section 11.1 says.
+  - libarrow, the C++ library under `pyarrow`, reads settings of its own from the environment, which
+    no Python spy and no import pin sees (November 30, 2026, the S6-F fix round, finding 1 of the
+    Codex review of S6-F). `ARROW_DEFAULT_MEMORY_POOL`, `ARROW_USER_SIMD_LEVEL`, `ARROW_IO_THREADS`,
+    `OMP_NUM_THREADS` and `ARROW_DEBUG_MEMORY_POOL` are strings in the macOS wheel's
+    `libarrow.2600.dylib`. The fix round removed every read the Python side made: at `9d70aea`, with
+    `os.environ` replaced by a spy, `encode_parquet` of two rows read `PYARROW_IGNORE_TIMEZONE` 39
+    times, `encode_checks` of four columns 4 times, and in a fresh process `decode_parquet` read
+    `PYTHONDOCS` once, when `read_table` imported `pyarrow.dataset` and with it `pydoc`. After the
+    fix the five encoders and decoders make no access, in a fresh process and in
+    `test_the_encoders_and_decoders_read_no_environment_variable`. That test sees a read made on
+    each call. A read made once, on a lazy import, shows only when nothing earlier in the process
+    made that import. The pinned rows of `test_the_parquet_bytes_of_fixed_rows_are_pinned` gave both
+    pinned shas, unchanged, in six runs of seven settings at the fix round's code:
+    `ARROW_DEFAULT_MEMORY_POOL=system`, `ARROW_DEFAULT_MEMORY_POOL=jemalloc`,
+    `ARROW_USER_SIMD_LEVEL=none`, `OMP_NUM_THREADS=1` with `ARROW_IO_THREADS=1`,
+    `PYARROW_IGNORE_TIMEZONE=1` and `ARROW_DEBUG_MEMORY_POOL=abort`. Under
+    `ARROW_DEFAULT_MEMORY_POOL=jemalloc`, libarrow wrote one line to stderr, `Unsupported backend
+    'jemalloc' specified in ARROW_DEFAULT_MEMORY_POOL (supported backends are 'mimalloc',
+    'system')`, and the bytes were the same. Decision 26 keeps the encoder in the core with
+    libarrow's reads as a named exception (design sections 11.1 and 16).
 - **What an OCR word carries, a note for the step 7 plan** (November 23, 2026, step 2, S2-B.
   Updated November 25, 2026, the step 4 plan). `Page` refuses a word with an OCR confidence on a
   text layer page. It does not refuse the converse states: a word on an OCR page with no

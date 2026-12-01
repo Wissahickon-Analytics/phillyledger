@@ -168,3 +168,14 @@ to `docs/plans/step-06.md`.
   imports the standard library alone. A new import contract keeps `datadesk` from
   `phillyledger.api` and `phillyledger._shell`. Design sections 2.2, 3.2, 3.3, 10, 11.1, 12.2,
   12.3 and 12.5.
+- **The Parquet encoder stays in the core, with libarrow's own reads of the environment as a
+  named exception (decision 26)** (November 30, 2026, the S6-F fix round). Codex found that
+  `encode_parquet` and `encode_checks` read `PYARROW_IGNORE_TIMEZONE` through pyarrow's
+  conversion of Python values, which hard rule 3 forbids in `datadesk.core`. The fix round builds
+  each column from bytes and reads the file with `ParquetFile`, so no Python code of the encoders
+  reads the environment. libarrow's C++ code still reads settings of its own from the
+  environment, such as the memory pool, the CPU instruction level and the thread count, and no
+  Python code can remove those reads. The owner chose to keep the encoder in the core with those
+  reads as a named exception (decision 26). Both pinned shas of
+  `test_the_parquet_bytes_of_fixed_rows_are_pinned` came out the same in six runs of seven
+  settings, which `docs/plan-notes.md` lists. Design sections 11.1 and 16.
