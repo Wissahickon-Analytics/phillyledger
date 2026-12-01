@@ -530,15 +530,15 @@ def release(
     """Plan a release of every checked edition, and publish it with --publish."""
     created_at = datetime.now(UTC).replace(microsecond=0)
     try:
-        planned_id = ReleaseId(release_id)
-        accepted = None if accept_diff is None else ManifestSha256(accept_diff)
-    except ValueError as error:
-        print(f"datadesk: {error}", file=sys.stderr)
-        raise typer.Exit(1) from None
-    try:
         settings = load_release_settings(environ)
     except MissingSettings as error:
         print(f"datadesk: {error}", file=sys.stderr)
+        raise typer.Exit(1) from None
+    try:
+        planned_id = ReleaseId(release_id)
+        accepted = None if accept_diff is None else ManifestSha256(accept_diff)
+    except ValueError as error:
+        print(hide_keys(f"datadesk: {error}", settings.archive), file=sys.stderr)
         raise typer.Exit(1) from None
     try:
         root = Path.cwd()
