@@ -9,7 +9,17 @@ reader filters on `kind`, `version` and `window` and never on a column name.
 from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import date
-from decimal import MAX_EMAX, MAX_PREC, MIN_EMIN, Context, Decimal
+from decimal import (
+    MAX_EMAX,
+    MAX_PREC,
+    MIN_EMIN,
+    ROUND_HALF_EVEN,
+    Context,
+    Decimal,
+    DivisionByZero,
+    InvalidOperation,
+    Overflow,
+)
 from enum import StrEnum
 from typing import assert_never
 
@@ -384,10 +394,20 @@ def _joined(parts: Iterable[tuple[str, str]]) -> str:
 def _scaled(printed: Decimal, scale: Decimal) -> Decimal:
     """Multiply a printed number by its column's scale exactly, whatever the caller's context.
 
-    At `MAX_PREC` digits and the widest exponent range, a product never rounds, and no field
-    comes from the caller's decimal context.
+    At `MAX_PREC` digits and the widest exponent range, a product never rounds. The context sets
+    every field, so none comes from the caller's context or from `DefaultContext`.
     """
-    return Context(prec=MAX_PREC, Emin=MIN_EMIN, Emax=MAX_EMAX).multiply(printed, scale)
+    context = Context(
+        prec=MAX_PREC,
+        rounding=ROUND_HALF_EVEN,
+        Emin=MIN_EMIN,
+        Emax=MAX_EMAX,
+        capitals=1,
+        clamp=0,
+        flags=[],
+        traps=[InvalidOperation, DivisionByZero, Overflow],
+    )
+    return context.multiply(printed, scale)
 
 
 def _without_line_no(label: Label) -> str:

@@ -1,7 +1,7 @@
 import re
 from dataclasses import replace
 from datetime import date
-from decimal import Context, Decimal, localcontext
+from decimal import Clamped, Context, Decimal, DefaultContext, localcontext
 from functools import cache
 
 import pytest
@@ -294,6 +294,28 @@ def test_the_caller_s_decimal_context_changes_no_value() -> None:
     values = [by_cell()[(row.edition_id, row.row_key, row.column)].value for row in rows]
     assert [row.value for row in rows] == values
     assert by_cell()[(LAST, ROOT, "actual_total")].value == Decimal(29_261)
+
+
+def test_a_changed_default_decimal_context_changes_no_value() -> None:
+    (edition,) = [each for each in checked() if each.version.edition.id() == LAST]
+    (document,) = edition.parsed
+    table = table_in(document)
+    scope = scope_of(edition, table)
+    measures = measures_of(table, scope)
+    thousands = replace(
+        measures, columns=tuple(replace(spec, scale=Decimal("1E3")) for spec in measures.columns)
+    )
+    proof = proof_of(edition.report, edition.gate, [table])
+    saved = DefaultContext.clamp, DefaultContext.traps[Clamped]
+    DefaultContext.clamp, DefaultContext.traps[Clamped] = 1, True
+    try:
+        rows = to_release_rows(DATASET, scope, table, document.doc, thousands, proof, frozenset())
+    finally:
+        DefaultContext.clamp, DefaultContext.traps[Clamped] = saved
+    values = [by_cell()[(row.edition_id, row.row_key, row.column)].value for row in rows]
+    assert [row.value for row in rows] == [value * 1000 for value in values if value is not None]
+    total = [row for row in rows if (row.row_key, row.column) == (ROOT, "actual_total")]
+    assert [row.value for row in total] == [Decimal(29_261_000)]
 
 
 def test_an_unpublished_column_gives_no_row_and_a_cell_that_is_no_amount_is_refused() -> None:
