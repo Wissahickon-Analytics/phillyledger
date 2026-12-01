@@ -11,7 +11,7 @@ Every session reads this file first, so it stays short.
 | 3 | Archive for the QCMR from FY2022 | check passed | `step-03/a-index`, `step-03/b-listing`, `step-03/c-fetch-plan`, `step-03/d-shell`, `step-03/e-archive` | November 24, 2026, head `647b868b`, run 45538468977 |
 | 4 | Words: PDF adapter, word cache, codec | check passed | `step-04/a-font-code-cells`, `step-04/b-codec-cache`, `step-04/c-words`, `step-04/d-fixtures`, `step-04/e-crops` | November 26, 2026, head `3c3d6df`, run 45927301261, and the owner's words on the row crops |
 | 5 | QCMR positions parser, registry, row schemas, column vocabulary | check passed | `step-05/a-raised-marks`, `step-05/b-cut`, `step-05/c-rows`, `step-05/d-registry`, `step-05/e-positions`, `step-05/f-vocabulary` | November 28, 2026, head `6848f2e`, run 46194041311 |
-| 6 | Checks, gate and release for positions (first release-quality dataset) | in progress | `step-06/a-check-dsl`, `step-06/b-engine`, `step-06/c-gate`, `step-06/d-check-all`, `step-06/e-release-rows`, `step-06/f-files`, `step-06/g-names` | |
+| 6 | Checks, gate and release for positions (first release-quality dataset) | in progress | `step-06/a-check-dsl`, `step-06/b-engine`, `step-06/c-gate`, `step-06/d-check-all`, `step-06/e-release-rows`, `step-06/f-files`, `step-06/g-names`, `step-06/h-plan` | |
 | 7 | Older QCMR positions | not started | | |
 | 8 | Cash, O-2, O-3, source comparison, `suggest` | not started | | |
 | 9 | Monthly City and School collections | not started | | |
@@ -290,6 +290,11 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   column from bytes, so no Python code reads the environment, and the CSV reader of its own. `manifest.py` runs 39 past with the reader's own `Sha256` and `ReleaseId` and the strict
   reader of each object of `parse_manifest`. `core/release/rows.py` holds 248 with
   `DERIVED_DEFINITION`.
+- **The release diff and plan against their estimates** (December 1, 2026, S6-H). Counted as
+  design section 12 counts: `core/release/diff.py` 105 lines (estimate 150) and
+  `core/release/plan.py` 277 (210). `plan.py` runs 67 lines past its estimate. Its imports take
+  43, one name to a line as ruff's formatter puts them, 14 of them from `phillyledger.manifest`.
+  Its ten types and the pointer's union take 57, its constants 4 and its functions 173.
 - **Kit modules against their estimates** (November 23, 2026, step 2. Updated November 25,
   2026, standards sweep B, and November 27, 2026, S5-B and S5-C). The kit size report counts lines that
   are not blank, a comment or a docstring, as design section 12 counts. At the head of sweep B,

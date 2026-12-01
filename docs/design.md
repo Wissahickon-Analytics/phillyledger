@@ -2828,12 +2828,126 @@ def encode_checks(rows: Sequence[Sequence[str]]) -> bytes: ...
 def release_vocabulary() -> Vocabulary: ...
     # the manifest's vocabulary: each member of the six lists with its line of DEFINITIONS, and
     # DERIVED under kind with DERIVED_DEFINITION. 38 members
+@dataclass(frozen=True, slots=True, order=True)
+class ReleaseKey:                       # in release/diff.py; no two rows of a release share one
+    dataset: str
+    edition_id: str
+    table: str
+    table_instance: str
+    row_key: str
+    column: str
+
+
+@dataclass(frozen=True, slots=True)
+class RowState:                         # what one release holds at a key
+    value: Decimal | None
+    entity_id: str | None
+
+
+@dataclass(frozen=True, slots=True)
+class RowChange:                        # ValueError when both sides are None
+    key: ReleaseKey
+    before: RowState | None             # None: the previous release has no row of the key
+    after: RowState | None              # None: the current release has no row of the key
+
+
+@dataclass(frozen=True, slots=True)
+class RowDiff:
+    added: tuple[RowChange, ...]        # editions only the current rows hold
+    removed: tuple[RowChange, ...]      # editions only the previous rows hold
+    value_changed: tuple[RowChange, ...]
+    entity_changed: tuple[RowChange, ...]
+    key_changed: tuple[RowChange, ...]  # a key on one side alone, in an edition both hold
+    @property
+    def sha(self) -> Sha256: ...        # phillyledger.manifest.Sha256 of the diff's one text
+
+
 def diff_rows(previous: Sequence[ReleaseRow], current: Sequence[ReleaseRow]) -> RowDiff: ...
-    # keyed by (dataset, edition_id, table, table_instance, row_key, column): added, removed,
-    # value_changed, entity_changed, key_changed for a document present in both releases
+    # keyed by ReleaseKey. An edition is (dataset, edition_id); in an edition both releases
+    # hold, a key on both sides goes in value_changed, entity_changed or both. Each list sorted
+    # by key. The sha's text is JSON with no spaces of the five lists by name, each change as its
+    # key's fields, then before and after as [value, entity_id] or null, a value in plain digits
+    # with no trailing zero after the point, so no exponent and no decimal context changes it.
+    # ValueError for two rows of one side with one key
+
+
+@dataclass(frozen=True, slots=True)
+class PreviousRelease:                  # in release/plan.py
+    manifest: Manifest
+    rows: tuple[ReleaseRow, ...]        # every row, of every dataset, as a rows file reads back
+    pointer_etag: str                   # the etag of releases/latest.json read with the manifest
+
+
+@dataclass(frozen=True, slots=True)
+class ReleaseInputs:                    # ValueError for a dataset or an edition given twice, or
+    checked: tuple[CheckedEdition, ...] # an edition or a previous row of a dataset not given
+    datasets: tuple[DatasetSpec, ...]
+    previous: PreviousRelease | None    # None for the first release
+    release_id: ReleaseId
+    created_at: datetime                # UTC
+    accepted_diff: Sha256 | None
+
+
+@dataclass(frozen=True, slots=True)
+class PointerAbsent: ...                # the pointer must not exist: the first release
+
+
+@dataclass(frozen=True, slots=True)
+class PointerAt:
+    etag: str                           # the pointer must still be the object read at planning
+
+
+type PointerPrecondition = PointerAbsent | PointerAt
+
+
+@dataclass(frozen=True, slots=True)
+class PointerMove:
+    key: str                            # POINTER_KEY, "releases/latest.json"
+    new_sha256: Sha256                  # of the new latest.json, a key of the blobs
+    precondition: PointerPrecondition
+
+
+@dataclass(frozen=True, slots=True)
+class ReleaseFile:
+    path: str                           # from the release folder, as "qcmr_positions.parquet"
+    sha256: Sha256
+    size: int
+
+
+@dataclass(frozen=True, slots=True)
+class ReleasePlan:
+    release_id: ReleaseId
+    files: tuple[ReleaseFile, ...]      # every file of the folder, sorted by path
+    manifest: Manifest
+    diff: RowDiff
+    withheld: WithheldEntries           # as the manifest lists it
+    pointer: PointerMove
+
+
+@dataclass(frozen=True, slots=True)
+class ReleasePlanned:
+    plan: ReleasePlan
+    blobs: MappingProxyType[Sha256, bytes]   # each file's bytes and the pointer's, by sha
+
+
+@dataclass(frozen=True, slots=True)
+class ReleaseBlocked:
+    findings: tuple[Finding, ...]       # BLOCK, sorted
+
+
 def plan_release(inputs: ReleaseInputs) -> ReleasePlanned | ReleaseBlocked: ...
-    # ReleaseInputs: checked datasets with one Gate per (dataset, edition), the previous
-    # manifest and its rows, release id, created_at, and the accepted diff sha if any
+    # a passed edition releases its rows from proof_of, to_release_rows with the dataset's
+    # withheld_in(edition), and select_canonical over every row its dataset's release holds; a
+    # blocked edition keeps the previous rows (decision 7) and is listed; a previous edition
+    # not in checked keeps its rows; a kept row of a withheld cell is dropped. Blocked by
+    # diff_not_accepted (a key or entity change, and no accepted_diff), accepted_diff_differs
+    # (an accepted_diff that is not diff.sha, whatever the diff holds), release_id_taken (the
+    # previous release's id) and dataset_without_rows. Writes <id>.parquet, <id>.csv and
+    # <id>.checks.parquet (the report_rows of the editions it releases, the header once,
+    # editions by id) for each dataset, manifest.json, and SHA256SUMS, each other file sorted by
+    # path as "<sha256>  <path>\n"; latest.json is JSON of release_id and manifest_sha256 with
+    # sorted keys, two spaces to a level and a final newline. ValueError when a rows file does
+    # not decode as its rows in key order, or vocabulary_problems names a word of its rows
 ```
 
 `release/encode.py` imports names from `pyarrow` and `pyarrow.parquet`, never a module, so the
@@ -3369,9 +3483,15 @@ def run_release(deps: Deps, planned: ReleasePlanned) -> Released:
             raise StagingCorrupted(f.path)
     for f in plan.files:
         put_immutable(deps.public, f"{prefix}/{f.path}", blobs[f.sha256], f.sha256)
-    deps.public.put("releases/latest.json", blobs[plan.pointer.new_sha256],
-                    IfMatch(plan.pointer.previous_etag))     # PreconditionFailed: replan
-    return Released(plan.manifest)
+    match plan.pointer.precondition:
+        case PointerAbsent():
+            condition: Condition = CreateOnly()
+        case PointerAt(etag=etag):
+            condition = IfMatch(etag)
+        case unhandled:
+            assert_never(unhandled)
+    deps.public.put(plan.pointer.key, blobs[plan.pointer.new_sha256], condition)
+    return Released(plan.manifest)                            # PreconditionFailed: replan
 
 
 # datadesk/shell/run_fetch.py (excerpt)
@@ -3383,17 +3503,22 @@ def put_immutable(store: ObjectStore, key: str, data: bytes, sha: Sha256) -> Non
             raise
 
 # datadesk/shell/cli.py (excerpt)
-def release_command(deps: Deps, repo: RepoSnapshot, release_id: str, now: datetime,
-                    accepted_diff: str | None) -> int:
+def release_command(deps: Deps, repo: RepoSnapshot, release_id: ReleaseId, now: datetime,
+                    accepted_diff: Sha256 | None) -> int:
     parsed = run_parse(deps, repo)                            # editions that need OCR come back
     report_ocr_needed(parsed.ocr_needed)                      # as withheld, not as a stop
     checked = check_all(parsed.parsed, repo)                  # pure: checks, coverage, gates
     previous = load_previous_release(deps.public)             # effect: manifest, rows, pointer etag
-    outcome = plan_release(ReleaseInputs(checked, previous, release_id, now, accepted_diff))
-    if isinstance(outcome, ReleaseBlocked):
-        return report_blocked(outcome)
-    run_release(deps, outcome)
-    return 0
+    inputs = ReleaseInputs(checked, repo.catalog.datasets, previous, release_id, now,
+                           accepted_diff)
+    match plan_release(inputs):
+        case ReleaseBlocked() as blocked:
+            return report_blocked(blocked)
+        case ReleasePlanned() as planned:
+            run_release(deps, planned)
+            return 0
+        case unhandled:
+            assert_never(unhandled)
 ```
 
 Each store is bound to one bucket (section 4). This sketch stages in the private archive bucket
@@ -3406,13 +3531,13 @@ megabytes of Parquet (change 13). The release executor runs no parse. The CLI co
 check and release, and each step is a value the next one reads (R1, R2).
 
 Gating is per (dataset, edition) (change 17). `plan_release` withholds a blocked edition, keeps
-the previous release's rows for it, and lists it in the release notes. An edition that still needs
+the previous release's rows for it, and lists it in the manifest's `withheld`. An edition that still needs
 OCR is withheld the same way and the others release. A `Withdrawal` record (section 18) stops the
 carry-forward: rows it names are removed and the release notes point to the correction. The
-pointer moves only if its etag is the one read when the release was planned, so a slower run
-cannot undo a newer release. A key change or an entity change in a
-document present in both releases blocks unless `--accept-diff <sha>` names the sha of the
-reviewed diff (from A).
+pointer moves only if its etag is the one read when the release was planned, or for the first
+release only if it does not exist, so a slower run cannot undo a newer release. A key change or an
+entity change in an edition present in both releases blocks unless `--accept-diff <sha>` names the
+sha of the reviewed diff (from A).
 
 ### 4.6 The reader's `load`
 
@@ -4590,7 +4715,7 @@ read department ids without owning a copy (ENT-Q65).
 | Registry `Unknown` for a shared part | not applicable: labels come from the registry | WARN; `entity_status="unknown"`; a dataset can declare `identity_required` to block | not applicable |
 | Registry `Ambiguous` | not applicable | BLOCK | not applicable |
 | Entity of a key changes between releases | row diff `entity_changed`; blocks without `--accept-diff` (Codex review) | same | same |
-| A key disappears and another appears in one document between releases | row diff `key_changed`; blocks without `--accept-diff` | same | same |
+| A key disappears and another appears in one edition between releases | row diff `key_changed`; blocks without `--accept-diff` | same | same |
 
 ## 8. Checks and acknowledgments
 
@@ -4895,7 +5020,9 @@ Determinism rules:
   as `2024-06-30` and a bool as `true` or `false`. So equal rows give equal bytes, a value of
   `Decimal("1")` and one of `Decimal("1.0")` alike.
 - JSON (index, manifest, plans) is rendered with sorted keys and no whitespace variation.
-- A test runs `plan_release` twice on the same inputs and compares plans and blobs byte for byte.
+- A test runs `plan_release` twice on equal inputs, built apart and given in another order, and
+  compares plans and blobs byte for byte. Two more processes, under `PYTHONHASHSEED` 1 and 2, plan
+  the same inputs and must give the same shas, since two calls in one process share one hash order.
 
 ## 11. Tests
 
@@ -4906,7 +5033,7 @@ Determinism rules:
 | `checkedtables` unit | every pure function, on pages built by `testing.page_from_text` | nothing | every commit |
 | `checkedtables` property | lexer, line grouping, ink ledger, engine, matcher invariants (Hypothesis) | nothing | every commit |
 | `checkedtables` shape | parameter rules, field snapshots, relation and note lists, size budget | nothing | every commit |
-| `datadesk.core` unit | listing parsers, period readers, `plan_watch`, `plan_fetch`, `plan_parse`, registry lint, vintage, release plan | literal strings and values | every commit |
+| `datadesk.core` unit | listing parsers, period readers, `plan_watch`, `plan_fetch`, `plan_parse`, registry lint, vintage, release plan | literal strings and values; the release plan's tests also take the 20 checked editions of Table P-1 from the root tests' helpers, which read the word fixtures and the data folder | every commit |
 | Table fixtures | each table parser on frozen word fixtures of real pages | fixture modules (Python values) | every commit |
 | Records | every TOML record loads, every ack and reading is used, lint passes | the data directory, read by a shell-side conftest | every commit |
 | Adapter contracts | each port's fake and real adapter pass the same tests | network or MinIO for some real ones | every commit for an adapter that needs neither, such as `http_saved` and `pdf_pdfplumber`; nightly and before release for the others |
@@ -5077,10 +5204,14 @@ def test_plan_watch_is_idempotent() -> None:
     assert plan_watch(CATALOG, LISTINGS, after, date(2026, 11, 22)).fetch == ()
 
 
-def test_release_bytes_are_deterministic() -> None:
-    a = plan_release(RELEASE_INPUTS)
-    b = plan_release(RELEASE_INPUTS)
-    assert isinstance(a, ReleasePlanned) and a == b and a.blobs == b.blobs
+def test_release_bytes_are_deterministic(tmp_path: Path) -> None:   # the 20 tables, two datasets
+    children = {seed: under_hash_seed(seed, tmp_path) for seed in ("1", "2")}
+    a = planned(plan_release(next_inputs_a()))     # a blocked edition kept, a previous release
+    b = planned(plan_release(next_inputs_b()))     # built apart, in another order, read from CSV
+    assert dict(a.blobs) == dict(b.blobs) and a.plan == b.plan
+    for seed, child in children.items():
+        out, err = child.communicate(timeout=600)
+        assert loads(out) == digests(a), f"PYTHONHASHSEED={seed}"
 ```
 
 ### 11.4 Library shape tests (from B)
@@ -5270,8 +5401,8 @@ kit size report that CI prints does.
 | `core/release/proof.py` | `Proof`, `CellProof`, `ProofMap`, `proof_of` | 110 |
 | `core/release/provenance.py` | `verify_cell_provenance` | 90 |
 | `core/release/encode.py` | `encode_parquet`, `encode_csv`, their decoders, `encode_checks`, `release_vocabulary` | 130 |
-| `core/release/diff.py` | `diff_rows`, `RowDiff` | 150 |
-| `core/release/plan.py` | `ReleaseInputs`, `ReleasePlan`, `plan_release`, per-edition withholding | 210 |
+| `core/release/diff.py` | `ReleaseKey`, `RowState`, `RowChange`, `RowDiff`, `diff_rows`, `key_of` | 150 |
+| `core/release/plan.py` | `PreviousRelease`, `ReleaseInputs`, `PointerAbsent`, `PointerAt`, `PointerMove`, `ReleaseFile`, `ReleasePlan`, `ReleasePlanned`, `ReleaseBlocked`, `plan_release`, per-edition withholding | 210 |
 | `core/articles.py` | `ArticleFigure` records and `recompute_figures` against a pinned release (section 18) | 80 |
 | `core/tables/catalog.py` | `TableEntry`, `TABLES`, `entry` | 90 |
 | `core/tables/qcmr_common.py` | QCMR band test and quarter helpers | 60 |
@@ -5737,14 +5868,17 @@ prints the `TABLE P-1` band (`docs/plans/step-04.md`, facts 1, 2 and 8).
    fund caption. This step ships the files, the manifest and a checksum command. Both the CSV and
    the Parquet file are read back, and their typed contents equal the approved rows.
    **First release-quality dataset.**
-   Step 6 leaves four parts for later steps (`docs/plans/step-06.md`, shape 1). The
+   Step 6 leaves these parts for later steps (`docs/plans/step-06.md`, shape 1). The
    cross-edition checks of `checks/series.py` wait for step 8 and its first cross-table check,
    since a `CellSel` cannot name an edition (decision 24). The acknowledgment loader and
    `load_records` wait for step 7, which has the first record, so `check_all` matches no
    acknowledgment. The parse cache stays dropped (section 18.4), so `ParseJob` has no cache key,
    `gather_repo` computes no code tree sha, and `codec` gains nothing. `VintagePolicy` has
    `ALL_VINTAGES` alone, and step 10 adds `NEWEST_COVERING` and `CURRENT_COLUMN` with the
-   datasets that use them.
+   datasets that use them. `Withdrawal` waits for step 13, where section 18.3 rehearses a
+   correction before the first public release, so until then `plan_release` keeps the previous
+   rows of every edition it does not release, less the cells its dataset withholds. The `registry` dataset of section 7.2 waits for
+   step 13, with the reader.
 7. **Older QCMR positions.** The owner's whole reports from FY2008 to FY2021 indexed by sha;
    `TablePages` records for reports whose P-1 pages code cannot find, scans first;
    `WordSourcePlan` records for scans; `datadesk ocr --spend` for declared pages with no archived

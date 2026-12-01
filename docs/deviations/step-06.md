@@ -207,3 +207,64 @@ to `docs/plans/step-06.md`.
   `value_year`. Both tests read a printed count as digits in comma groups of three, negative in
   parentheses. `test_the_baseline_is_the_pinned_old_release` rebuilt the committed file byte for
   byte from the old release. The design does not change.
+- **S6-H built the release plan, and settled what the plan left open** (December 1, 2026, S6-H).
+  Shape 13 is built as the plan gives it, in `core/release/diff.py` and `core/release/plan.py`.
+  `ReleaseInputs` takes `datasets` and `created_at` where design section 4.5 had `now`, and
+  `accepted_diff` is a `Sha256 | None` and `RowDiff.sha` a `Sha256`, both of
+  `phillyledger.manifest`, since every sha of a release ends in the manifest, `SHA256SUMS` or
+  `latest.json`. The pointer is `PointerMove(key, new_sha256, precondition)`, and the
+  precondition is the closed union `PointerAbsent | PointerAt(etag)`, so the executor matches it
+  to `CreateOnly` or `IfMatch(etag)` and ends in `assert_never`. `previous_etag` is gone. A
+  `RowDiff` lists `RowChange(key, before, after)` values, keyed by `ReleaseKey`, each side a
+  `RowState(value, entity_id)` or None where that release has no row of the key. `ReleaseFile`
+  names each file of the folder. `ReleaseInputs` refuses a dataset or an edition given twice,
+  and an edition or a previous row of a dataset it does not give. No closed list is added. The
+  purity pin gains `datetime.datetime` and 13 names of `phillyledger.manifest`, so the modules
+  of design section 11.1 do not change. Design sections 3.2, 4.5, 7.3, 10, 11.1, 11.3, 12.3
+  and 15.
+- **The publishing calls of S6-H** (December 1, 2026, S6-H). The build chose these, and none is
+  a decision of the owner. "A document present in both releases" is an edition, `(dataset,
+  edition_id)`. `ReleaseRow` holds `doc_sha256`, but by edition a new file of an edition is still
+  compared with the old one, which blocks more. In an edition both releases hold, a key on one
+  side alone is `key_changed`, and the keys of an edition one release alone holds are `added` or
+  `removed` (`test_diff_rows_puts_each_changed_key_in_its_list`). Only `key_changed` and
+  `entity_changed` block (`test_a_value_change_and_an_added_edition_never_block`). `RowDiff.sha`
+  is the sha256 of JSON with no spaces of the five lists, each sorted by key, a value written in
+  plain digits with no trailing zero after the point by `format(value, "f")`, which reads no
+  decimal context (`test_the_sha_is_the_sha256_of_the_diff_s_one_text`,
+  `test_the_sha_writes_a_value_in_one_form_whatever_its_exponent`). So the diff of rows read
+  back from the CSV against the same rows read back from the Parquet file is empty, and a diff's
+  sha is one whichever decoder gave the previous rows (follow-up 16 of pull request 70,
+  `test_rows_read_back_from_the_csv_and_the_parquet_file_have_an_empty_diff_and_one_sha`). An
+  `accepted_diff` that is not the diff's sha blocks even when nothing needs acceptance, as an
+  unused record blocks. Every edition whose gate does not pass is in `withheld.editions`, and
+  every `Withheld` record of each dataset is in `withheld.cells` with its dataset. A previous
+  edition that this run does not release keeps its rows, whether its gate failed or `checked`
+  lacks it, since only a `Withdrawal` removes published rows. The checks file holds the
+  `report_rows` of the editions whose rows this run releases, the header once, editions by id,
+  and `DatasetEntry.checks` the ids of their checks. `latest.json` is JSON of `release_id` and
+  `manifest_sha256` with sorted keys, two spaces to a level and a final newline. `SHA256SUMS`
+  lists the manifest and every data file, sorted by path. The plan's files are sorted by path.
+  Four more calls block more. A kept row of a cell its dataset now withholds is dropped, and
+  the dropped key is a `key_changed` that needs acceptance
+  (`test_a_kept_row_of_a_withheld_cell_is_not_written_and_its_removal_needs_acceptance`). The
+  previous release's id blocks as `release_id_taken`, and a dataset with no row as
+  `dataset_without_rows`. Each table's scope is built with no notes, since none exists until
+  step 7. Design sections 3.2 and 4.5.
+- **C4 runs in three processes, and takes the 20 editions from the root tests' helpers**
+  (December 1, 2026, S6-H). `test_release_bytes_are_deterministic` plans the 20 tables twice.
+  One run takes the cached `checked()` of `tests/test_positions_release.py` and the previous
+  rows from the Parquet file of a first release. The other runs `check_all` again over the
+  parsed documents in reverse, and gives the editions, the datasets and the previous rows from
+  the CSV in reverse. Both add a second dataset of two editions and block one edition, so a
+  kept edition, an absent one and an added one are in it. A mutant that wrote the manifest's
+  editions from a set passed that one-process test under `PYTHONHASHSEED` 1, 2 and 3, since two
+  calls in one process share one hash order. So the test also starts two processes under seeds
+  1 and 2, which plan the same inputs and must give the same shas, and they caught the mutant.
+  They run while the first process plans, and the test takes about 8 s with them, as it did without.
+  Design section 11.1 gives the core unit layer literal values, and no other core test reads the
+  data folder. The plan's path for C4 stands, and the release plan's tests take the editions
+  from `checked()` and `repo()`, which hold the index of all 20 editions, so follow-up 10 of pull
+  request 69 decides no result. The 20 checked editions take 1.0 s once in a process, and one
+  plan of the 20 tables about 2 s, most of it the encoders and the read-back. Design sections
+  10, 11.1 and 11.3.

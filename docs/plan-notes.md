@@ -491,6 +491,20 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
     and window whose editions end on one day, such as two stages of one period.
   - The year of a `month` window's `value_year` is undecided, for the plan of the step that first
     publishes a `month` column.
+- **What the release plan of step 6 leaves for later steps** (December 1, 2026, S6-H).
+  - The notes of a scope, for the step 7 plan. `plan_release` builds each table's scope with
+    `scope_for` and no notes, since none exists yet. A CUTOFF note moves `actual_through`
+    (QCASH-Q41), so the step that first has one passes the notes to `plan_release`.
+  - The carry-forward and `Withdrawal`, for the step 13 plan. `plan_release` keeps the previous
+    rows of every edition it does not release, whether its gate failed or `checked` lacks it, less
+    the cells its dataset withholds. A `Withdrawal` (design section 18.3) is the one way to remove
+    the rest. The `registry` dataset of design section 7.2 waits for step 13 too.
+  - A kept edition's check results, for the step 13 plan. A release's checks file holds the
+    results of the editions that release writes, and `PreviousRelease` holds no checks file, so a
+    kept edition's results are in the release that last wrote its rows and in no later one.
+  - The order of release ids, for the step 13 plan. `plan_release` blocks a release whose id is
+    the previous release's, and not one whose id is older. Text order is not the order of ids,
+    since "2026.12.01.10" sorts before "2026.12.01.2".
 - **What step 5 leaves for the step 7 plan** (November 27, 2026, the step 5 plan).
   - A group caption binds by the band between two drawn rules (shape 4). A scanned page has no
     rule, so a column with a `group` cannot bind there. Step 7 reads the scans and decides what
