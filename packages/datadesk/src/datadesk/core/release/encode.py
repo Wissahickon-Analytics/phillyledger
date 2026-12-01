@@ -126,9 +126,14 @@ def _fitted(value: Decimal) -> Decimal:
         raise ValueError(f"{value!r} does not fit decimal128(38, 6)")
     context = _context()
     try:
-        return value.quantize(Decimal("1E-6"), context=context)
+        return value.quantize(Decimal("1E-6", context), context=context)
     except (InvalidOperation, Inexact) as error:
         raise ValueError(f"{value!r} does not fit decimal128(38, 6) exactly") from error
+
+
+def _decimal_of(text: str) -> Decimal:
+    """Read decimal text exactly, raising `InvalidOperation` for text that is not a decimal."""
+    return Decimal(text, _context())
 
 
 def _decimal_text(value: Decimal) -> str:
@@ -214,7 +219,7 @@ def _named(kind: Callable[[str], object]) -> _Codec:
 
 _TEXT = _named(str)
 _DECIMAL = _Codec(
-    decimal128(38, 6), _fitted, _numbers(16, _unscaled), _decimal_text, Decimal, _same
+    decimal128(38, 6), _fitted, _numbers(16, _unscaled), _decimal_text, _decimal_of, _same
 )
 _INT32 = _Codec(int32(), _int32, _numbers(4, int), str, int, _same)
 _DATE = _Codec(date32(), _same, _numbers(4, _days), date.isoformat, date.fromisoformat, _same)

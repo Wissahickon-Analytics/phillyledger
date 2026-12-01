@@ -1,6 +1,6 @@
 import csv
 import os
-from collections.abc import Iterator, MutableMapping
+from collections.abc import Callable, Iterator, MutableMapping
 from dataclasses import fields, replace
 from datetime import date
 from decimal import Context, Decimal, localcontext
@@ -227,6 +227,48 @@ def test_the_callers_decimal_context_changes_no_byte() -> None:
     with localcontext(Context(prec=2, capitals=0, Emax=3)):
         assert [encode([ROW, DERIVED_ROW]) for encode in ENCODERS] == expected
         assert decode_csv(expected[1]) == (ROW, DERIVED_ROW)
+
+
+def test_a_refused_amount_leaves_the_callers_decimal_flags_clear() -> None:
+    oops = encode_csv([ROW]).replace(b",29261,", b",oops,", 1)
+    with localcontext() as context:
+        context.clear_flags()
+        with pytest.raises(ValueError, match="line 2: value 'oops'"):
+            decode_csv(oops)
+        assert not any(context.flags.values())
+
+
+def refusals() -> list[str]:
+    data = encode_csv([ROW, DERIVED_ROW])
+    calls: list[Callable[[], object]] = [
+        *(
+            lambda amount=amount: decode_csv(data.replace(b",29261,", amount, 1))
+            for amount in (b",oops,", b",NaN,", b",29261.0,", b",0.0000001,", b",1E+2,")
+        ),
+        *(
+            lambda encode=encode, value=value: encode([replace(ROW, value=Decimal(value))])
+            for encode in ENCODERS
+            for value in ("0.0000001", "1E+32", "NaN")
+        ),
+    ]
+    messages = []
+    for call in calls:
+        with pytest.raises(ValueError) as refused:
+            call()
+        messages.append(str(refused.value))
+    return messages
+
+
+def test_a_context_that_traps_nothing_at_a_precision_of_1_gives_the_same_rows_and_refusals() -> (
+    None
+):
+    files = [encode([ROW, DERIVED_ROW]) for encode in ENCODERS]
+    expected = refusals()
+    with localcontext(Context(prec=1, traps=[])):
+        assert [encode([ROW, DERIVED_ROW]) for encode in ENCODERS] == files
+        assert decode_parquet(files[0]) == (ROW, DERIVED_ROW)
+        assert decode_csv(files[1]) == (ROW, DERIVED_ROW)
+        assert refusals() == expected
 
 
 class EnvironmentSpy(MutableMapping[str, str]):
