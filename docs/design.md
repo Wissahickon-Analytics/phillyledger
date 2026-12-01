@@ -3305,7 +3305,7 @@ def run_fetch(deps: Deps, plan: WatchPlan, repo: RepoSnapshot) -> FetchPlan:
     held: dict[Sha256, bytes] = {}                                # bytes by sha, in memory
     fetched: list[Fetched] = []
     for req in plan.fetch:
-        r = retried(partial(deps.http.get, req.url))
+        r = retried(partial(given(deps.http, "http").get, req.url))
         if r.status != 200:
             fetched.append(Fetched(req, r.status, None, 0, None))
             continue
@@ -3329,7 +3329,7 @@ class FetchRun:
 def fetch_command(deps: Deps, root: Path, source: str, today: date) -> FetchRun:
     repo = gather_repo(root)                       # findings: FetchStopped
     entry = repo.catalog.entry(source)             # a source the catalog lacks: FetchStopped
-    r = retried(partial(deps.http.get, entry.listing_url))     # not 200: FetchStopped
+    r = retried(partial(given(deps.http, "http").get, entry.listing_url))   # not 200: FetchStopped
     listing = parse_listing(entry, entry.listing_url, r.text)   # a finding: FetchStopped
     watch = plan_watch(repo.catalog, [listing], repo.index, today)
     plan = run_fetch(deps, watch, repo)
