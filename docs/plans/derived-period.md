@@ -70,10 +70,10 @@ Every count here comes from a run of this Plan session at `main` `9c9b203`, on t
    reported. The checks Parquet stays
    `b157155f22e15517fab51bad204911d5cd4ad812b8572cffa367086dd7ee3293`.
 6. **Set back, the new rows are release `2026.12.02` byte for byte.** With each `over_under`
-   row's `window`, `value_year`, `period_start` and `period_end` replaced by those of its
-   `adopted_total` row, `encode_parquet` and `encode_csv` give the two rows files of
-   `2026.12.02`, by sha. So one test can hold every other field to the published release with
-   no bucket and no new fixture.
+   row's `window`, `period_start` and `period_end` replaced by those of its `adopted_total`
+   row, `encode_parquet` and `encode_csv` give the two rows files of `2026.12.02`, by sha. With
+   `value_year` of each variance changed first, they do not. So one test can hold every other
+   field to the published release with no bucket and no new fixture.
 7. **The corrected release plans with an empty diff.** `plan_release` of the 20 checked
    editions on top of the old rows gives `ReleasePlanned`. Its diff is
    `c61e0fc20821a5e1c31af555d1fe4727b886c93479f3b8c1f66be349700078de`, the sha of a diff with
@@ -93,13 +93,15 @@ Every count here comes from a run of this Plan session at `main` `9c9b203`, on t
 ## The rule, for every derived column
 
 The prototype `docs/prototype/vocab/tables.py` declares 121 derived columns in 19 tables, Table
-P-1's among them. Sorted by how the periods of their operands relate:
+P-1's among them. The counts below describe those declarations and their sample scopes. Only
+P-1's is built and read against its pages. The rest are provisional until their step reads a
+page (design section 17.3). Sorted by how the periods of their operands relate:
 
 | Class | Columns | The old rule gives | The new rule gives |
 | --- | ---: | --- | --- |
 | Every operand covers one window and period | 41 | that window and period | the same, with no operand named |
-| A budget and an actual inside the budget's year, the budget first | 8 | the budget's fiscal year | the actual's window and period (the owner's decision) |
-| The same, the actual first | 5 | the actual's window and period | the same, with the actual named |
+| A budget less an actual inside the budget's own year | 8 | the budget's fiscal year | the actual's window and period: P-1 by the owner's decision, the other 7 by the hub's reading of it |
+| An actual as a percent of the budget of its year | 5 | the actual's window and period | the same, with the actual named (question 1) |
 | A change from an earlier period to a later one, the later first | 60 | the later period | the later period, with that operand named (question 1) |
 | An operand is itself derived | 7 | refused with `ValueError` | dated: 6 as a change, 1 as one period |
 
@@ -112,12 +114,16 @@ The columns, by table and era of the prototype:
   `supp_revenues` `percent`, `supp_capital_activity` `net_adjustments` and `net_available`,
   `wage_residency_detail` the resident and nonresident percents (10), `wage_residency_summary`
   the shares (10), and `qsmr_operating/of_2023` `over_under`.
-- **Budget first, 8.** `qcmr_positions` `over_under` (fiscal year to `quarter`),
-  `collections_city` and `collections_school` `remaining` in both eras (4, fiscal year to
-  `fiscal_ytd`), and `qsmr_positions` `variance_operating`, `variance_categorical` and
-  `variance_total` (fiscal year to `quarter`).
-- **Actual first, 5.** `collections_city` and `collections_school` `pct` in both eras (4), and
-  `qsmr_operating/of_2016` `pct_of_budget`.
+- **A budget less an actual of its year, 8.** `qcmr_positions` `over_under` (fiscal year to
+  `quarter`), `collections_city` and `collections_school` `remaining` in both eras (4, fiscal
+  year to `fiscal_ytd`), and `qsmr_positions` `variance_operating`, `variance_categorical` and
+  `variance_total` (fiscal year to `quarter`). The three QSMR columns are the prototype's
+  declaration, adopted less actual. The dossier says of the District's P-1 "Difference is
+  filled minus projected", and that the FY2016 Q2 table "extracts scrambled"
+  (`docs/evidence/dossiers/QSMR.md`). Step 14 reads a rendered heading and row before it
+  chooses the operands or the one that dates them.
+- **A percent of budget, 5.** `collections_city` and `collections_school` `pct` in both eras
+  (4), and `qsmr_operating/of_2016` `pct_of_budget`.
 - **A change, 60.** `collections_city` `increase` (2), `collections_school` `increase` and
   `month_increase` (4), `rtt` the changes and percents of its five comparison eras (24),
   `sales/eleven` (5), `wage_industry` (5), `wage_residency_detail/first` the four changes,
@@ -129,15 +135,20 @@ The columns, by table and era of the prototype:
   years' shares, and `supp_capital_activity` `ending_net_available`, whose operands cover one
   fiscal year.
 
-His decision covers a budget less an actual. Two readings here are this Plan session's:
+He was asked about a budget-less-actual variance and shown P-1's. So three kinds stay apart
+wherever this plan, the design or a note names them:
 
-- A budget's year holds its actual's window in all 13 columns of the second and third rows.
-  `bib_history/seven` `prior_increase` is the FY2025 adopted budget less the FY2024 actual, a
-  budget and an actual of two years. It is a change between two periods and belongs to
-  question 1, not to his decision.
-- The five percents of the third row are an actual as a percent of its budget, not a
-  difference. They come out the same under the old rule and the new, and question 1 asks him
-  about them with the changes.
+- **A variance against the actual of the budget's own year.** P-1's `over_under` is his
+  decision. That it covers the other seven columns of the second row is the hub's reading.
+- **A percent of budget.** The five columns of the third row are an actual as a percent of its
+  budget, not a difference. They come out the same under the old rule and the new. Question 1
+  asks him.
+- **A change across periods.** The 60 columns of the fourth row and six of the fifth. One of
+  them is a budget less an actual: `bib_history/seven` `prior_increase`, which the FY2027
+  books print as the FY2026 adopted obligations less the FY2025 actual obligations
+  (`docs/evidence/dossiers/BIB.md`, the seven-column era). The prototype's sample scope puts
+  it a year earlier. It is a budget and an actual of two years, so it is a change, and this
+  Plan session reads it as outside his decision. Question 1 asks him.
 
 ### The mechanism
 
@@ -189,12 +200,20 @@ recorded in the pull request.
 | --- | --- | --- |
 | V1 | Each `over_under` row is published under the window and period of its `actual_total` row. | `test_every_over_under_row_is_dated_as_its_actual_total_row` in `tests/test_positions_release.py`: each of the 1,174 rows equals the `actual_total` row of its edition and row key in `window`, `value_year`, `period_start` and `period_end`. It fails at `9c9b203` on all 1,174. `test_every_over_under_row_is_derived_and_canonical` now requires `(Window.QUARTER, 2026)` of the four FY2026 totals, and 1,174 distinct pairs of row key and `period_end`. |
 | V2 | A row under MONTH END ACTUAL ends on the day its page prints. | `test_a_month_end_row_ends_on_the_day_its_page_prints` in `tests/test_positions_release.py`: for the 40 grid pages of the 20 fixtures, the day after `FOR THE PERIOD ENDING` is the `period_end` of each of the 4,696 rows of `actual_general`, `actual_other`, `actual_total` and `over_under` on that page. It fails at `9c9b203` on 880 rows in 15 editions. |
-| V3 | No other field of any row differs from release `2026.12.02`. | `test_only_the_variance_s_window_and_period_differ_from_release_2026_12_02` in `tests/test_positions_release_plan.py`: the rows of the plan, with each `over_under` row's `window`, `value_year`, `period_start` and `period_end` set to those of its `adopted_total` row, encode to the Parquet and CSV shas of `RELEASE_2026_12_02`, and the plan's checks file has that release's sha as it stands. It fails when the fix changes any other field of any row, such as `is_canonical` or `dims`. |
+| V3 | No other field of any row differs from release `2026.12.02`. | `test_only_the_variance_s_window_and_period_differ_from_release_2026_12_02` in `tests/test_positions_release_plan.py`: the rows of the plan, with each `over_under` row's `window`, `period_start` and `period_end` set to those of its `adopted_total` row, encode to the Parquet and CSV shas of `RELEASE_2026_12_02`, and the plan's checks file has that release's sha as it stands. It fails when the fix changes any other field of any row, such as `value_year`, `is_canonical` or `dims`. |
 | V4 | The plan of the 20 tables gives the three pinned data files. | `test_the_plan_of_the_20_tables_gives_the_pinned_data_files` in `tests/test_positions_release_plan.py`, which requires the three shas of fact 5 under the name `PINNED_DATA_FILES`. It replaces `test_the_plan_of_the_20_tables_gives_the_data_files_of_release_2026_12_02`. |
-| V5 | A derived column is dated by the operand it names, through a derived operand to a stated one, and a column of two periods that names none is refused. | In `packages/datadesk/tests/core/test_measures.py`, on measure sets built in the test: `test_a_derived_column_is_dated_as_the_operand_it_names`, `test_a_dating_operand_that_is_derived_is_followed_to_a_stated_column` (a change between two shares), `test_operands_of_one_window_and_period_date_a_column_that_names_none` (stated operands, and `ending_net_available`'s shape), `test_operands_of_two_periods_with_no_dating_operand_are_refused` (P-1's variance without the name, and two fiscal years), `test_a_column_dated_by_an_unpublished_column_or_by_itself_is_refused`, `test_derived_refuses_a_dating_operand_it_does_not_read`, and one case where a `RowMeasure` replaces the dating operand's spec on a row. |
-| V6 | The catalog rules refuse a published derived column that `dated_as` refuses. | `measure_problems` in `tests/test_table_catalog.py` gives a problem for each column, and for each row override under a row key of its match parts, whose `dated_as` raises. `test_a_variance_that_names_no_dating_operand_fails_the_catalog_rules` plants P-1's `over_under` without `dated_by` and requires that problem. `test_each_positions_column_means_what_the_page_prints_over_it` expects the declaration with `dated_by="actual_total"`. |
+| V5 | A derived column is dated by the operand it names, through a derived operand to a stated one, and a column of two periods that names none is refused. | In `packages/datadesk/tests/core/test_measures.py`, on measure sets built in the test: `test_a_derived_column_is_dated_as_the_operand_it_names`, `test_a_dating_operand_that_is_derived_is_followed_to_a_stated_column` (a change between two shares), `test_operands_of_one_window_and_period_date_a_column_that_names_none` (stated operands, and `ending_net_available`'s shape), `test_operands_of_two_periods_with_no_dating_operand_are_refused` (P-1's variance without the name, two fiscal years, and two month columns of one year with `month=1` and `month=2`, which also give the month of the one that is named), `test_a_column_dated_by_an_unpublished_column_or_by_itself_is_refused`, `test_derived_refuses_a_dating_operand_it_does_not_read`, and one case where a `RowMeasure` replaces the dating operand's spec on a row. |
+| V6 | The catalog rules refuse a published derived column that `dated_as` refuses on a row the overrides can meet. | `measure_problems` in `tests/test_table_catalog.py` calls `dated_as` for each published derived column under the empty row key and under the union of each set of the overrides' `match` parts that names no part with two values, since `measure_for` applies every override whose parts a row carries. It gives a problem that names the column and the row key when `dated_as` raises. `test_a_variance_that_names_no_dating_operand_fails_the_catalog_rules` plants P-1's `over_under` without `dated_by`. `test_two_overrides_that_meet_on_one_row_fail_the_catalog_rules` plants one override of the variance's operands on `dept=phl_dept_fire` and one of an operand's window on `breakdown=civilian`, which each pass alone, and requires the problem for the row that carries both. `test_each_positions_column_means_what_the_page_prints_over_it` expects the declaration with `dated_by="actual_total"`. |
 | V7 | Each sentence of the design, the docstrings and the rules that states the old rule is gone or true. | The sentences are listed under "The design". Codex reads each against the code. |
+| V9 | The release writer publishes a derived column under the period `dated_as` gives, whatever it is. | `test_a_column_dated_through_a_derived_operand_publishes_the_stated_column_s_period` in `tests/test_positions_release.py`: `to_release_rows` of one P-1 table, with a planted measure set in which `adopted_other` is the difference of `adopted_total` and `adopted_general`, and `over_under` is derived from `adopted_other` and `actual_total` and dated by `adopted_other`. Each `over_under` row has `window` `fiscal_year` and the `value_year`, `period_start` and `period_end` of its `adopted_total` row. It fails at `9c9b203`, where the writer raises for a derived first operand, and on a writer that gives every derived column `Window.QUARTER`, which passes V1 to V4. |
 | V8 | The canary's golden manifest is the canary's manifest. | `tests/golden/canary_manifest.json` is rebuilt with the command of `docs/progress.md`. Its diff is four lines, the sha and the size of the two rows files, as this Plan session's run of that command gave, and the pull request shows the diff. |
+
+V10 is the one clause that the pull request cannot prove. The docs pull request that records
+the corrected release owns it, and "The pin, and the corrected release" gives its evidence.
+
+| Clause | What it says | The run that proves it |
+| --- | --- | --- |
+| V10 | The corrected release holds the pinned files and follows `2026.12.02`. | The plan that the `--publish` run printed, which is the `ReleasePlanned` it passed to `run_release`, names `previous 2026.12.02`, the three shas of `PINNED_DATA_FILES` and the diff of fact 7. The run ended with `released <id>: the pointer names it`. A later run with the next id and no `--publish` prints `previous <id>` and an empty diff. The docs pull request quotes the three outputs. |
 
 Three tests of fact 8 change what they expect. The helper of
 `test_every_release_row_carries_its_columns_description` takes a derived column's window from
@@ -220,10 +239,14 @@ It may touch:
 - `docs/design.md`, `docs/deviations/step-06.md`, `docs/progress.md`, `docs/plan-notes.md` and
   `docs/followups.md`.
 
-It does not touch `docs/prototype/vocab/`, `CLAUDE.md`, a word fixture, a TOML file, an encoder
-or `core/vintage.py`. The code and the design are one commit and the notes of "What rides
+It does not touch `docs/prototype/vocab/`, a word fixture, an encoder or `core/vintage.py`. Two
+of the owner's choices add files, and only on his word. With his yes to question 2 it changes
+the one sentence of `CLAUDE.md`. If he overturns the call on the manifest's note, it adds the
+line to `packages/datadesk/src/datadesk/data/catalog.toml` and to the `DatasetSpec` that
+`tests/test_catalog_data.py` expects, and V8's diff of the golden manifest then also holds the
+note and the manifest's own sha. The code and the design are one commit and the notes of "What rides
 along" a second, so a reader can take them apart. They are one pull request because the notes
-add eight short entries to two files and change no code. A second pull request would cost the
+add nine short entries to two files and change no code. A second pull request would cost the
 owner a second landing.
 
 The notes cite `docs/reviews/codex-2026-12-03.md`, which pull request 76 adds. The pull request
@@ -253,11 +276,22 @@ In order:
    command again with `--publish`. No `--accept-diff` is needed, since the diff has no key or
    entity change. The executor stages the files, publishes them, reads each back and moves the
    pointer from `2026.12.02`. The folder `releases/2026.12.02/` stays in the bucket.
-4. The session checks the published shas against the pin: the plan that `--publish` printed
-   names the three shas of `PINNED_DATA_FILES`, the read-back of each file passed, and a second
-   run of `datadesk release` with the next id prints `previous <id>` and an empty diff.
+4. The session checks the release it published, which is V10. The `--publish` run plans again
+   and prints that plan before its first write, so the printed plan is the one it published.
+   It must name `previous 2026.12.02`, the three shas of `PINNED_DATA_FILES` and the diff of
+   fact 7, and the run must end with `released <id>: the pointer names it`, which follows the
+   read-back of each published file. A second run of `datadesk release` with the next id and
+   no `--publish` then prints `previous <id>` and an empty diff.
 5. A docs pull request records the release in `docs/progress.md` and
-   `docs/deviations/step-06.md`: its id, the commit, the owner's words and the three shas.
+   `docs/deviations/step-06.md`: its id, the commit, the owner's words, the manifest's
+   `previous`, the three shas and the three outputs of V10.
+
+The command plans and publishes in one run, so nothing stops between the plan it prints and its
+first write. A stop there would change the release protocol, which this fix does not. The plan
+of step 2 and the plan of step 3 differ only if the pointer moved between them, and the
+pointer moves only on the owner's go. The pointer's precondition holds the published plan to
+the pointer it read. If step 4 finds another predecessor, the session reports it to the owner
+and publishes nothing more.
 
 What the owner sees in step 2 does not show the change, because the diff has no period. Two
 things show it: the Parquet and CSV shas differ from those of `2026.12.02` and the checks sha
@@ -277,7 +311,7 @@ runs of facts 1 to 6 and the sections below. It also records the new pin and the
 | --- | --- |
 | Section 2.2, the `Derived` sketch (line 1435) | It gains `dated_by`, with its comment. |
 | Section 2.2, "What these make impossible" (line 1497) | It gains: a derived column whose operands cover two periods and that names none to date it. |
-| Section 2.2, after `ReleaseRow` (line 1836) | "It takes `window`, `value_year` and the period from its first operand" becomes the rule: the column is published under the window and period of the stated column that `dated_as` gives, a budget less an actual is dated by the actual (decision 27), and Table P-1's `over_under` takes the quarter of `actual_total`. The sentence on a change between two periods is written only with the owner's answer to question 1. |
+| Section 2.2, after `ReleaseRow` (line 1836) | "It takes `window`, `value_year` and the period from its first operand" becomes the rule: the column is published under the window and period of the stated column that `dated_as` gives, and Table P-1's `over_under`, the adopted budget less the month-end actual of the same fiscal year, takes the quarter of `actual_total` (decision 27). A sentence on a percent of budget or on a change across periods is written only with the owner's answer to question 1. |
 | Section 3.2, the signatures of `measures.py` (line 2619) | `dated_as` joins them, with its comment. |
 | Section 3.2, the comment on `to_release_rows` (line 2808) | "for a derived column whose first operand is not stated" becomes "for a derived column that `dated_as` refuses". |
 | Section 5.1, the P-1 sketch (line 3728) | The variance carries `dated_by="actual_total"`. |
@@ -309,18 +343,26 @@ claim.
     and that the older editions of `p1_ten_columns` take the variance's period from this rule.
   - Step 8: finding 9 (the July and year columns of the cash opening and closing balances
     share a subject, and `select_canonical` raises).
-  - Step 9: the eight collections columns of the rule's second and third rows name `fytd`, by
-    the hub's reading of decision 27, which the step's plan confirms on the page.
+  - Step 9: the collections tables declare three kinds. `remaining` (4) is a budget less the
+    actual of its year, and names `fytd` by the hub's reading of decision 27, which the step's
+    plan confirms on the page. `pct` (4) is a percent of budget, and `increase` and
+    `month_increase` (6) are changes across periods.
   - Steps 10 and 12: what is left of finding 10. The writer no longer refuses a column derived
     from a derived column. The six residency share changes of step 10 each name an operand,
-    and `ending_net_available` of step 12 needs none. The 60 changes and these six are dated
-    as decision 28 says.
+    and `ending_net_available` of step 12 needs none. The changes across periods of the tax
+    families (44) and of `supp_revenues` (1) name an operand too.
+  - Step 11: Budget in Brief's nine changes across periods, with `prior_increase` of the
+    seven-column books and the prototype's sample scope, as "The rule" gives them.
+  Each of these entries says, for a percent of budget and for a change across periods, what
+  the owner answered to question 1, in his words. If he has not answered when the pull request
+  is built, the entry says that the question is open and that the step's plan asks it.
   - Step 13: findings 6 (the manifest is published first in the release bucket), 11 (sections
-    3.2 and 4.2 disagree on whether `watch` downloads a PDF), 12 (the reader sketch checks no
+    3.2 and 4.1 disagree on whether `watch` downloads a PDF), 12 (the reader sketch checks no
     pinned sha) and 13 (`ArticleFigure.cells` and `Withdrawal.archive_bytes` name too little).
     Also whether `releases/2026.12.02/` stays when the bucket opens to the public.
   - Step 14: finding 14 (the release drops `line_no`, and three design sentences disagree on
-    whether it is published), and the four QSMR columns of the rule's second and third rows.
+    whether it is published), and the four QSMR columns of the rule's second and third rows,
+    with the dossier's "filled minus projected" against the prototype's adopted less actual.
   Findings 11 and 14 are conflicts between design sentences that their own steps' plans
   settle, so they are notes and no sentence changes here.
 - **`docs/followups.md`.** Finding 7 (`bound_of` computes in the caller's decimal context) and
@@ -333,9 +375,11 @@ Finding 8 also shows that one sentence of `CLAUDE.md`, under Code, is false of a
 "Keep typer's own traceback printing off, so every line `datadesk` prints passes through
 `hide_keys` (hard rule 8)." typer prints a usage error before a command runs, and that line
 does not pass through `hide_keys`. A secret reaches it only when it is typed as an argument.
+A command also prints its `MissingSettings` message directly, before it has settings to hide.
 
-The proposed words: "Keep typer's own traceback printing off, and print every line of a command
-through `hide_keys` (hard rule 8)."
+The proposed words, which follow design section 4.2's "Once `Settings` is loaded": "Keep typer's
+own traceback printing off, so that once a command has loaded its settings every line it prints
+passes through `hide_keys` (hard rule 8)."
 
 `CLAUDE.md` is the rules, so this pull request changes it only on the owner's word (question
 2). Without it the sentence stays and follow-up 8 says it is false.
@@ -351,9 +395,9 @@ through `hide_keys` (hard rule 8)."
    Brief's "Increase (Decrease)", the FY2026 budget less the FY2025 estimate, is dated FY2026.
    City collections' "Pct. of Budget Collected" is dated July to the month, not the fiscal
    year. The old rule gave the same periods for 65 of the 71 and refused the six. The answer
-   changes no row of this pull request. It decides one sentence of section 2.2 and the notes
-   for steps 9 to 12 and 14. Without an answer the design says only that such a column names
-   its operand, and each step's plan asks.
+   changes no row of this pull request. It decides one sentence of section 2.2, decision 28
+   and the notes for steps 9 to 12 and 14. Without an answer the design says only that such a
+   column names its operand, no decision 28 is written, and each step's plan asks.
 2. **The `CLAUDE.md` sentence**, as proposed above, or left alone.
 
 ## Calls the owner may overturn
@@ -382,8 +426,9 @@ through `hide_keys` (hard rule 8)."
 - **A cycle.** The catalog rule that every operand is a published column does not stop
   `a` dated by `b` and `b` by `a`. `dated_as` raises, and V5 holds it.
 - **Mutants that no P-1 input tells apart.** Plan note 69-12 lists a constant derived window.
-  V1 and V2 now kill it for P-1. The cases of V5 are the only ones that reach a derived
-  operand and the refusal.
+  P-1 has one derived column, so a writer that gives every derived column `Window.QUARTER`
+  passes V1 to V4 and gives the pinned shas. V9 is the test that fails on it, and on a writer
+  that still refuses a derived operand. V5 holds `dated_as` alone.
 
 ## For the short-forms plan
 
@@ -396,9 +441,15 @@ That plan changes no published byte and leans on the pin. After this pull reques
 - `qcmr_positions.checks.parquet`:
   `b157155f22e15517fab51bad204911d5cd4ad812b8572cffa367086dd7ee3293`
 
-`RELEASE_2026_12_02` and V3's test stay beside it. The short-forms pull request keeps both
-tests passing and changes neither set of shas. Until this pull request lands, its base holds
-the old test name and the old three shas.
+`RELEASE_2026_12_02` and V3's test stay beside it. This pull request lands first, by the hub's
+sequencing. The short-forms plan, `docs/plans/rows-short-forms.md` on
+`claude/rows-short-forms-32302c` at `4da70b7`, was written against the old pin: its clause R7
+requires `test_the_plan_of_the_20_tables_gives_the_data_files_of_release_2026_12_02` to pass
+"unedited, with the three shas of release `2026.12.02`", G4 repeats R7, and its first risk
+stops the build on other shas. Before that build starts, its Plan session changes R7, G4 and
+the stop condition to the landed pin: `PINNED_DATA_FILES` and V3's test both pass unedited. Both
+pull requests edit `docs/design.md`, `docs/progress.md` and `docs/deviations/step-06.md`, so
+the short-forms branch is cut from `main` after this one lands.
 
 ## Verification
 
@@ -411,4 +462,21 @@ the Build session runs them after the landing and records each printed plan.
 
 ## Codex review
 
-Not yet run.
+Codex reviewed this plan at `52fa327` on December 3, 2026
+(`.codex-review/derived-period-plan-52fa3274.md`). It reproduced the fixture counts and both
+corrected row-file shas, and raised 11 findings. Each was confirmed by a run or by the quoted
+lines, and all 11 are kept. Finding 4 is kept in part.
+
+| # | Finding | How it was confirmed | What changed |
+| --- | --- | --- | --- |
+| 1 | A writer that still refuses a derived operand, or gives every derived column `quarter`, passes V1 to V5 | P-1 has one derived column, and its new window is `quarter` in all 1,174 rows | V9, a `to_release_rows` test dated through a derived operand to a fiscal-year column. The risk that said V1 and V2 kill the constant window is corrected |
+| 2 | V6 checked each override alone, and two overrides can meet on one row | `measure_for` in `core/measures.py` applies every override whose parts a row carries, one column at a time | V6 checks the union of each set of match parts that can hold on one row, with a planted pair |
+| 3 | V5 never told two fiscal months of one year apart | `Stated.month`, and `period_of` for `Window.MONTH` | V5's refusal case gains two month columns, and the named month |
+| 4 | The release checks could pass with another predecessor, and the docs pull request had no clause | `release` in `shell/cli.py` plans again under `--publish`, and prints that plan before `run_release` | V10, and steps 4 and 5 check `previous` on the plan the publish run printed. Not taken: a check before the first write, which needs a stop inside the command and so a change to the release protocol. The reason is under the steps |
+| 5 | The dossier gives the District's P-1 difference as "filled minus projected", and the prototype as adopted less actual | `docs/evidence/dossiers/QSMR.md`, lines 21 and 77 | The three columns are labeled as the prototype's declaration, and step 14's note carries the discrepancy |
+| 6 | The notes and the design sentence gave decision 27 more than he was asked, and step 11 had no note | This plan's own lines: the step 9 note put four percents under decision 27, and one note assumed decision 28 | "The rule" keeps three kinds apart. The design sentence names P-1 alone. Each step's note, step 11's among them, records his answer to question 1 or that it is open |
+| 7 | The seven-column Budget in Brief example had the wrong fiscal years | `docs/evidence/dossiers/BIB.md`: the seven-column era is the FY2027 books | The example is the FY2026 adopted less the FY2025 actual, and says the prototype's scope is a year earlier |
+| 8 | V3 reset `value_year`, which the fix must not change | A run: with `value_year` changed first, the three-field set-back no longer gives the old CSV sha | V3 and fact 6 set back three fields |
+| 9 | The short-forms plan requires the old test and shas unedited | `git show 4da70b7:docs/plans/rows-short-forms.md`, R7, G4 and risk 1 | "For the short-forms plan" names the order and what that plan changes before its build |
+| 10 | The owner's two choices needed files the list forbade, and the proposed rules sentence was false of the `MissingSettings` message | `tests/test_catalog_data.py` compares the whole `DatasetSpec`, and `release` prints `MissingSettings` directly | The file list is conditional on his choices, and the proposed words start at the settings load |
+| 11 | The `watch` note named section 4.2 | "`watch` downloads no PDF" is at line 3288, under 4.1 | The step 13 note cites 3.2 and 4.1 |
