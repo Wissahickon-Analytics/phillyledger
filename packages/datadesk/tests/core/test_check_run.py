@@ -101,5 +101,7 @@ def test_a_checked_edition_refuses_a_parse_of_another_version() -> None:
     september = failed(Sha256("b" * 64), SEPTEMBER)
     with pytest.raises(ValueError, match="bbbbbbbb"):
         replace(june, parsed=(*june.parsed, september))
+    with pytest.raises(ValueError, match="the parse of aaaaaaaa"):
+        replace(june, parsed=(*june.parsed, failed(Sha256("a" * 64), SEPTEMBER)))
     with pytest.raises(ValueError, match="aaaaaaaa"):
         replace(june, version=september.version)
