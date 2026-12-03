@@ -156,7 +156,7 @@ def test_a_failure_that_two_expectations_claim_is_double_covered_and_not_covered
     assert not gate.passed
 
 
-def test_ack_on_an_occurrence_key_is_refused() -> None:  # change 6
+def test_ack_on_an_occurrence_key_is_refused() -> None:
     listed = row("acme", n("10"), n("4"), n("5"))
     report = checked(table(replace(listed, key=RowKey.of(label="acme", occurrence="2"))))
     [failure] = report.failures()
