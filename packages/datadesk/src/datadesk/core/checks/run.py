@@ -65,10 +65,12 @@ def check_all(parsed: Sequence[ParsedDocument], repo: RepoSnapshot) -> tuple[Che
 
     The documents of one edition are its file's parses of the dataset's tables. Their declared
     checks run on their tables alone. The gate holds every BLOCK finding of the parses, of
-    coverage and of `verify_cell_provenance`, and a BLOCK ``no_table`` finding for a parse that
-    gave no table, so an edition whose parse `Failed` or gave no table never passes. `repo`
-    holds no acknowledgment and no reviewed reading yet, so the gate matches none and each cell
-    is read again with no reading.
+    coverage and of `verify_cell_provenance`, a BLOCK ``parse_failed`` finding for a parse that
+    `Failed` and a BLOCK ``no_table`` finding for a parse that gave no table. Each of the last
+    two names the document's own file, so an edition whose parse `Failed` or gave no table
+    never passes, whatever file the parse's own findings name. `repo` holds no acknowledgment
+    and no reviewed reading yet, so the gate matches none and each cell is read again with no
+    reading.
 
     Each cell that a withheld record of the dataset names in an edition must be on a row of
     one of the edition's tables, in a column that the table prints. Each cell that is not is a
@@ -124,7 +126,11 @@ def _checked(
 
 
 def _blocks(document: ParsedDocument) -> tuple[Finding, ...]:
-    """Return the BLOCK findings of a parse, of provenance, and of a parse with no table."""
+    """Return the BLOCK findings of a parse, of provenance, of a failed parse and of no table.
+
+    The ``parse_failed`` and ``no_table`` findings name the document's own file, so they block
+    its gate whatever file the parse's own findings name.
+    """
     parse = tuple(f for f in document.result.findings if f.severity is Severity.BLOCK)
     table_entry = entry(document.table)
     provenance = tuple(
@@ -134,16 +140,19 @@ def _blocks(document: ParsedDocument) -> tuple[Finding, ...]:
             table, document.doc, _columns(table_entry, table.era), ()
         )
     )
+    subject = f"{document.version.sha256[:8]}:{document.table}"
     match document.result:
         case Parsed(tables=()):
-            subject = f"{document.version.sha256[:8]}:{document.table}"
             message = f"the parse gave no table of {document.table}"
-            empty = (Finding(Severity.BLOCK, "no_table", subject, message),)
-        case Parsed() | Failed():
-            empty = ()
+            own = (Finding(Severity.BLOCK, "no_table", subject, message),)
+        case Parsed():
+            own = ()
+        case Failed():
+            message = f"the parse of {document.table} failed"
+            own = (Finding(Severity.BLOCK, "parse_failed", subject, message),)
         case _:
             assert_never(document.result)
-    return (*parse, *provenance, *empty)
+    return (*parse, *provenance, *own)
 
 
 def _unused(

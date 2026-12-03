@@ -337,3 +337,10 @@ to `docs/plans/step-06.md`.
   canary require both editions whole, and
   `test_a_slower_writer_cannot_move_the_pointer_back_on_a_retry` holds a retried pointer put to
   the plan's etag. Design sections 4.5, 9 and 11.5.
+- **A failed parse blocks its own gate** (December 2, 2026, the cleanup, K3). `check_all` gives
+  every `Failed` parse one BLOCK finding `parse_failed`, whose subject is `<sha8>:<table>` of
+  the document's own file, beside the parse's own findings, as it gives `no_table` to a parse
+  with no table. A finding whose subject names another file is out of the gate's scope, so a
+  failure whose findings named another file passed its gate (follow-up 1 of pull request 68).
+  `test_a_failed_parse_blocks_its_own_gate_whatever_its_findings_name` failed at `613d37d` in
+  both its cases. No pinned list holds finding codes. Design section 3.2.

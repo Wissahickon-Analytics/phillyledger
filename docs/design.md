@@ -2733,9 +2733,11 @@ def check_all(parsed: Sequence[ParsedDocument], repo: RepoSnapshot) -> tuple[Che
     # one CheckedEdition for each (dataset, edition), sorted; ValueError for two files of one
     # edition. Each edition's checks run on its own tables, so no report holds another
     # edition's results, and match_acknowledgments gives its gate with scope its file's sha. A
-    # parse that gave no table adds the BLOCK finding no_table, so a Failed or empty parse
-    # never passes. It matches no acknowledgment and reads each cell again with no reading
-    # until step 7 loads the records. KeyError when the catalog has no dataset of a table.
+    # Failed parse adds the BLOCK finding parse_failed and a parse that gave no table the BLOCK
+    # finding no_table, each with the subject "<sha8>:<table>" of the document's own file, so
+    # a Failed or empty parse never passes, whatever file its own findings name. It matches no
+    # acknowledgment and reads each cell again with no reading until step 7 loads the records.
+    # KeyError when the catalog has no dataset of a table.
     # Each (row, column) that a withheld record of the dataset names in an edition must be on
     # a row of one of the edition's tables, in a column the table prints; each that is not is
     # the BLOCK finding unused_record on that edition's gate, so a record that names two rows

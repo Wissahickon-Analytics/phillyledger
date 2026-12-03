@@ -265,7 +265,9 @@ def test_a_parse_that_failed_gives_a_gate_that_does_not_pass() -> None:
     (checked,) = check_all([failed], repo())
     blocks = tuple(f for f in failed.result.findings if f.severity is Severity.BLOCK)
     assert blocks != ()
-    assert checked.gate.findings == tuple(sorted(blocks))
+    (parse_failed,) = [f for f in checked.gate.findings if f.code == "parse_failed"]
+    assert parse_failed.subject == f"{doc.sha256[:8]}:{TABLE}"
+    assert checked.gate.findings == tuple(sorted((*blocks, parse_failed)))
     assert checked.report.results == ()
     assert not checked.gate.passed
 
