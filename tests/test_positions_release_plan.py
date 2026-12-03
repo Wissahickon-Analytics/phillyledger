@@ -6,7 +6,6 @@ from io import StringIO
 
 import pyarrow.parquet as pq
 from packages.datadesk.tests.core.test_release_plan import (
-    CHECKS_HEADER,
     DATASET,
     NEXT,
     blob,
@@ -21,6 +20,7 @@ from packages.datadesk.tests.fixtures.p1 import RUNS
 from pyarrow import BufferReader
 from tests.test_positions_checks import parsed_document, repo
 from tests.test_positions_release import WITHHELD, checked
+from tests.test_release_plan import CHECKS_HEADER
 
 from checkedtables.checks.engine import Outcome
 from datadesk.core.checks.run import CheckedEdition, check_all
