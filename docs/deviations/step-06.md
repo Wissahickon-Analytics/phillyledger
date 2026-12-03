@@ -363,9 +363,51 @@ to `docs/plans/step-06.md`.
   `BANNED_METHOD_CALLS` in `tests/test_purity.py` gains `utcnow`, which read the clock past the
   scan (follow-up 8 of pull request 72). A `utcnow()` planted in `core/tables/birt.py` passed
   the purity test at `613d37d` and fails it now. Design section 11.1.
+- **The cleanup cut or shortened sentences of the design** (December 2, 2026, the cleanup). The
+  K3, K4, K5 and K7 entries above record its other changes to the design. These are the rest,
+  in design sections 2.1, 2.2, 3.2, 4, 4.2, 4.5, 8.2, 8.3, 8.4, 12.3 and 16.
+  - Section 2.1's comment on `Gate.double_covered` and step 4 of section 8.4 drop "in no other
+    list", since a third expectation of the same failure that mismatches puts it in
+    `mismatched` too. Section 8.4 no longer says an expectation with a `None` row or column is
+    `unused`, since one with an occurrence key and a `None` column is `refused` (follow-up 8 of
+    pull request 67).
+  - Section 2.2's comment on `ReleaseRow.value_year` credits decision 25 with the `quarter`
+    window alone. The decision asked about a quarter-end count, and the rule for `fiscal_ytd`
+    and `fiscal_year` dates from the build (follow-up 13 of pull request 69).
+  - Section 3.2 drops "Both encoders raise ValueError for the same values", since only Parquet
+    refuses a text column past `2**31 - 1` bytes in all (follow-up 6 of pull request 70).
+  - Section 3.2's comment on `diff_rows` drops "a key on both sides goes in value_changed,
+    entity_changed or both", since an unchanged key goes in none (follow-up 9 of pull request
+    72).
+  - Section 4 no longer says a command that leaves out a port its executor reads fails "before
+    any effect", since `fetch_command` and `release_command` read the checkout first (follow-up
+    16 of pull request 73).
+  - Section 4.2 drops the reason that `fixture` and `crops` build no `Deps`, "because its `http`
+    needs a saved folder", since `http` is now `Http | None` (follow-up 25 of pull request 73).
+  - Section 4.5 drops the reason it gave for the row-count and edition checks of
+    `load_previous_release`, that `decode_csv` of a file cut short gives fewer rows. The loader
+    holds the Parquet file to its sha before it decodes it, so those checks catch only a
+    manifest that disagrees with its own file (follow-up 24 of pull request 73).
+  - Section 4.5 drops the sentence that the plan prints no added, removed or changed value,
+    since a key or entity change prints the values on both sides (follow-up 13 of pull request
+    73).
+  - Section 8.2 no longer says that coverage reports a check whose column, total row or cell the
+    tables lack, since a `ColumnSum` over `("total", "missing")` gives one result and no finding
+    (follow-up 6 of pull request 65).
+  - Section 8.3 drops "The floor is a catalog value per series", since section 3.2 and
+    `core/parse_plan.py` give one `CONFIDENCE_FLOOR` for every series (follow-up 12 of pull
+    request 68).
+  - Section 12.3's row for `core/codec.py` drops the `ParseResult` codec, which section 3.2 says
+    is not built (follow-up 15 of pull request 68).
+  - Decision 25's row in section 16 now says that one thing the owner was shown was wrong.
+    `tests/test_positions_release.py` at `1450ccd`, lines 243 to 245, read `value_year`, so "no
+    check, canonical choice or test names it" did not hold (follow-up 7 of pull request 69).
+  - Decision 26's row now says that he was not shown that under
+    `ARROW_DEFAULT_MEMORY_POOL=jemalloc` libarrow prints one line to stderr and the bytes stay
+    the same (follow-up 14 of pull request 70).
 - **The owner kept the calls and the definitions** (December 1, 2026). Pull request 73 records
   that on December 1, 2026 the owner read the 60 calls of pull requests 69 to 73 and the 38
-  vocabulary definitions on one page and answered "Keep all". Each call above stays worded as a
+  vocabulary definitions on one page and answered "Keep all". Each call stays worded as a
   choice of the build, which he read and kept.
 - **Release `2026.12.02`** (December 2, 2026). The release was published from `613d37d`, on the
   owner's words "Publish 2026.12.02" in the session of pull request 73. Its three data files
