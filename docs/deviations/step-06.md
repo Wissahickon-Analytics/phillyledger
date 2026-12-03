@@ -359,3 +359,7 @@ to `docs/plans/step-06.md`.
   count under another's period (follow-up 7 of pull request 72).
   `test_a_checked_edition_refuses_a_parse_of_another_version` failed at `613d37d`. Design section
   3.2.
+- **The purity scan refuses `datetime.utcnow()`** (December 2, 2026, the cleanup, K7).
+  `BANNED_METHOD_CALLS` in `tests/test_purity.py` gains `utcnow`, which read the clock past the
+  scan (follow-up 8 of pull request 72). A `utcnow()` planted in `core/tables/birt.py` passed
+  the purity test at `613d37d` and fails it now. Design section 11.1.
