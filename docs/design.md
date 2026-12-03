@@ -1101,7 +1101,10 @@ class ExpectedFailure:
     page: int                       # page of the total operand
     operands: tuple[tuple[str, str, str], ...]   # (row key, column, signed printed value), sorted;
                                                  # total first. No coordinates, so a moved line still
-                                                 # matches and a changed operand reopens the failure
+                                                 # matches and a changed operand reopens the failure.
+                                                 # The value is the Decimal in fixed point, as
+                                                 # "-134", or the CellKind value, as "blank", when
+                                                 # there is none
 
 
 @dataclass(frozen=True, slots=True)
@@ -1121,12 +1124,12 @@ class Acknowledgment:
 
 @dataclass(frozen=True, slots=True)
 class Gate:
-    covered: tuple[tuple[Result, str], ...]          # (failure, acknowledgment id)
+    covered: tuple[tuple[Result, str], ...]          # (failure, acknowledgment id), claimed once
     blocking: tuple[Result, ...]                     # BLOCK failures with no acknowledgment
     findings: tuple[Finding, ...]                    # BLOCK findings in scope (parse, coverage)
     unused: tuple[tuple[str, ExpectedFailure], ...]
     mismatched: tuple[tuple[str, ExpectedFailure, Result], ...]
-    double_covered: tuple[Result, ...]
+    double_covered: tuple[Result, ...]               # claimed twice or more; in no other list
     refused: tuple[tuple[str, ExpectedFailure], ...] # expectations on occurrence-numbered keys
 
     @property
@@ -2101,12 +2104,22 @@ def check_coverage(tables: Sequence[Table], checks: Sequence[CheckSet],
 # checkedtables/checks/acks.py
 def match_acknowledgments(report: CheckReport, acks: Sequence[Acknowledgment],
                           scope: frozenset[Sha256]) -> Gate: ...
-    # scope: doc shas this gate decides; expectations for other docs are out of scope
+    # scope: doc shas this gate decides; expectations for other docs are out of scope, and so
+    # are failures of other docs. A finding is out of scope when its subject opens with a sha8
+    # and a colon and no sha in scope starts with it; one that names no doc is in every scope
+    # ValueError: two failures in scope share a key, which is a bug (section 9)
 
 
 # checkedtables/checks/report.py
 def report_rows(report: CheckReport, gate: Gate) -> tuple[tuple[str, ...], ...]: ...
+    # the header, then one row per result in report order: doc_sha256, check_id, table, row,
+    # column, outcome, severity, residual, bound, page, n_parts, acknowledgment. Each is the str
+    # of its value, or fixed point for a Decimal; None, and a result no acknowledgment covers,
+    # give "". No operand's value
 def render_text(report: CheckReport, gate: Gate) -> str: ...
+    # the verdict, then the open items under each doc's sha8 and check id: blocking and double
+    # covered failures, WARN failures no acknowledgment covers, mismatched, unused and refused
+    # expectations; findings under the sha8 their subject opens with, or "no document"
 
 
 # checkedtables/suggest.py
@@ -4431,7 +4444,12 @@ that passed in every edition. The owner promotes one by changing its severity in
 
 `CheckReport.results` holds every instance with outcome, residual, bound and operands, each with
 its page and evidence. `report_rows` flattens it for the release (`checks.parquet`) and
-`render_text` prints the open items grouped by document and check. Cell proof for the release:
+`render_text` prints the open items grouped by document and check. A row of `report_rows` names
+its instance by key and gives its outcome, severity, residual, bound, the total's page, the count
+of parts and the id of the acknowledgment that covers it. It gives no operand's value, so the
+checks file of a release names a withheld cell and never prints it (decision 23). `render_text`
+also prints each `WARN` failure that no acknowledgment covers, and such a failure never blocks.
+Cell proof for the release:
 
 | Proof | Meaning |
 |---|---|
@@ -4474,15 +4492,32 @@ reviewed_on = 2026-07-30
 
 Matching, in `match_acknowledgments`:
 
-1. Index failures (`FAIL`, `MISSING_TOTAL`) by `FailureKey`.
-2. An expectation whose row key has an occurrence part is `refused` (change 6).
+1. Index the failures (`FAIL`, `MISSING_TOTAL`) of the documents in scope by `FailureKey`. Two
+   failures in scope with one key raise `ValueError`, since no expectation could tell them apart.
+   The engine gives each instance its own key, so reaching the raise is a bug (section 9).
+2. An expectation in scope whose row key has an occurrence part is `refused` (change 6). An
+   expectation of a document outside scope is in no list.
 3. For each other expectation in scope, find the failure with that key. None found gives `unused`.
-   A different residual or total page gives `mismatched`. Otherwise the failure is covered.
-4. A failure claimed by two expectations gives `double_covered`.
-5. A `BLOCK` failure with no expectation is `blocking`.
-6. BLOCK findings in scope (parse, coverage, unused records) are carried as `findings`.
+   A different residual, total page or `operands` tuple gives `mismatched`. Otherwise the
+   expectation claims the failure.
+4. A failure that one expectation claims is covered. One that two or more claim, in one
+   acknowledgment or in several, gives `double_covered` and is in no other list.
+5. A `BLOCK` failure with no claim is `blocking`. A `WARN` failure with no claim is in no list.
+6. BLOCK findings in scope (parse, coverage, unused records) are carried as `findings`. The kit
+   writes a finding's subject as `"<doc sha8>:<table>:<row key or label>"`, so a finding is out of
+   scope only when its subject opens with eight lowercase hex characters and a colon, and no sha
+   in scope starts with those characters. A BLOCK finding that names no document blocks every
+   gate.
 7. `Gate.passed` only when all six lists are empty. One gate is computed per (dataset, edition),
    with `scope` set to that edition's document shas (change 17).
+
+An expectation's operands are the total and then the parts in sorted order, each as the `str` of
+its row key, its column, and its printed `Decimal` in fixed point, such as `"-134"`, or the value
+of its `CellKind`, such as `"blank"`, when it has none. The value keeps its printed sign, and a
+subtrahend is not negated. Failures and expectations sort by a key that puts a `None` row or
+column first, since `FailureKey` orders its fields as they are and cannot compare `None` with a
+`RowKey`. An expectation with a `None` row or column matches no failure the engine gives, so it
+is `unused`.
 
 Why the key does not shift. Every part of `FailureKey` comes from something printed or declared:
 

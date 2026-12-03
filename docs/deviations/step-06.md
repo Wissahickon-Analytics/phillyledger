@@ -49,3 +49,31 @@ to `docs/plans/step-06.md`.
   and 7 of pull request 64 stay open. Two `CellsEqual` checks of one id with one first left cell
   give two results of one key, and coverage counts the result of either for both. Design sections
   2.1, 3.1, 8.2 and 12.1.
+- **S6-C built the gate and the report, and settled what the design left open** (November 30,
+  2026, S6-C). `checks/acks.py` and `checks/report.py` keep every name, field and signature of
+  design sections 2.1 and 3.1. Section 8.4 said a different residual or total page mismatches,
+  and sections 2.1 and 18.1 pin each operand, so the matcher compares the operands too and 8.4
+  now says so. `test_operands_that_change_by_amounts_that_cancel_reopen_the_failure` changes 40
+  and 50 to 45 and 45 under one residual, and the expectation is `mismatched`. The build chose
+  six more rules, and section 8.4 holds each. An operand is the `str` of its row key, its column
+  and its printed `Decimal` in fixed point, sign kept, or its `CellKind` value when it has none,
+  with the total first and the parts sorted
+  (`test_an_operand_with_no_value_is_named_by_its_cell_kind_and_parts_are_sorted`). A
+  `FailureKey` may hold a `None` row or column (follow-up 9 of pull request 65), so the gate
+  sorts by a key of its own that puts `None` first, and `FailureKey` is unchanged
+  (`test_an_expectation_with_no_row_or_column_is_unused_and_sorts_before_keyed_ones`). Scope
+  bounds failures, expectations and refusals alike, so one edition's bad record blocks that
+  edition alone. A finding names its document by the sha8 that opens its subject, and one that
+  names none blocks every gate, since dropping it would let a BLOCK finding pass in silence
+  (`test_block_findings_go_to_the_gate_unless_they_name_another_document`). A double-covered
+  failure is in no other list, since `covered` holds one acknowledgment id for each failure. Two
+  failures in scope with one key raise `ValueError`, since a dictionary index would keep one and
+  drop the other. Follow-up 3 of pull request 65 can give a report two results of one key. For
+  `report_rows` the header names the fields of `FailureKey`, then `outcome`, `severity`,
+  `residual`, `bound`, `page`, `n_parts` and `acknowledgment`. `None` and an uncovered result give
+  "" (`test_report_rows_give_the_header_then_one_row_for_each_result`,
+  `test_no_report_row_holds_an_operands_value`). Each `Decimal` in an operand, a row or the text
+  is written by `format(value, "f")`, since `str` reads the caller's decimal context, where
+  `capitals = 0` turned a covered failure into a mismatch
+  (`test_the_callers_decimal_context_changes_no_gate_row_or_text`). Design sections 2.1, 3.1, 8.3
+  and 8.4.

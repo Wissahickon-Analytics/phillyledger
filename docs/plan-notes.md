@@ -601,3 +601,14 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
   - step 9: F015, F022, F025, F026 and F042;
   - step 10: F019 and F030;
   - step 13: F051, F054 and F057.
+- **What an acknowledgment record must hold for the gate, a note for the step 7 plan**
+  (November 30, 2026, S6-C). The example record of design section 8.4 has no `operands`, and
+  `match_acknowledgments` compares them. An expectation with no operands mismatches the failure
+  its key names, since a failure always has its total. So the loader reads each operand as section 8.4
+  writes it: the `str` of the row key, the column, and the printed `Decimal` in fixed point or the
+  `CellKind` value, with the total first and the parts sorted. A record whose parts are in
+  another order mismatches. The loader can sort them or refuse them, and `propose_rekey` writes
+  them from the failure. An expectation with no row or no column is `unused`. Two failures in
+  scope with one key raise `ValueError`, and follow-up 3 of pull request 65 gives a report two
+  results of one key when two check sets share a table name. The step that first declares a
+  check set for each table instance settles that first.

@@ -111,6 +111,17 @@ FIELD_SNAPSHOT: dict[str, tuple[str, ...]] = {
     "Operand": ("table", "row", "column", "page", "value", "cell", "evidence"),
     "Result": ("key", "outcome", "residual", "bound", "total", "parts", "severity"),
     "CheckReport": ("results", "findings"),
+    "ExpectedFailure": ("key", "residual", "page", "operands"),
+    "Acknowledgment": ("id", "kind", "expects", "reason", "reviewed_by", "reviewed_on", "root"),
+    "Gate": (
+        "covered",
+        "blocking",
+        "findings",
+        "unused",
+        "mismatched",
+        "double_covered",
+        "refused",
+    ),
 }
 
 
