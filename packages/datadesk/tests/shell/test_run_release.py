@@ -7,6 +7,7 @@ from json import dumps
 
 import pytest
 from packages.datadesk.tests.core.editions import checked_editions, repo
+from packages.datadesk.tests.core.test_release_plan import FILES, FIVE, checked, two_datasets
 from packages.datadesk.tests.shell.fakes import (
     DictCache,
     DictStore,
@@ -268,26 +269,26 @@ class ChangedByteStore(DictStore):
         return bytes([data[0] ^ 1]) + data[1:]
 
 
-RELEASE_FILES = (
-    MANIFEST,
-    "SHA256SUMS",
-    "qcmr_positions.checks.parquet",
-    "qcmr_positions.csv",
-    "qcmr_positions.parquet",
-)
+@cache
+def of_two_datasets(later: bool) -> ReleasePlanned:
+    previous = load_previous_release(published()) if later else None
+    outcome = plan_release(two_datasets(checked(*FIVE), previous))
+    assert isinstance(outcome, ReleasePlanned), outcome
+    assert {file.path for file in outcome.plan.files} == FILES
+    return outcome
 
 
 @pytest.mark.parametrize("later", [False, True], ids=["first_release", "later_release"])
-@pytest.mark.parametrize("path", RELEASE_FILES)
+@pytest.mark.parametrize("path", sorted(FILES))
 def test_a_published_file_that_reads_back_short_stops_before_the_pointer_moves(
     path: str, later: bool
 ) -> None:
     objects = published().objects if later else {}
     before = objects.get(POINTER_KEY)
-    release = planned("2026.12.02", previous=load_previous_release(DictStore(objects)))
-    assert sorted(file.path for file in release.plan.files) == sorted(RELEASE_FILES)
-    public = ChangedByteStore(objects, f"releases/2026.12.02/{path}")
-    with pytest.raises(IntegrityError, match=f"releases/2026.12.02/{path}"):
+    release = of_two_datasets(later)
+    key = f"releases/{release.plan.release_id}/{path}"
+    public = ChangedByteStore(objects, key)
+    with pytest.raises(IntegrityError, match=key):
         run_release(deps(DictStore(), public), release)
     assert public.objects.get(POINTER_KEY) == before
 
@@ -307,12 +308,12 @@ class RecordingStore(DictStore):
 
 
 def test_the_pointer_moves_after_every_public_file() -> None:
-    public = RecordingStore()
-    run_release(deps(DictStore(), public), first())
+    public, release = RecordingStore(), of_two_datasets(False)
+    run_release(deps(DictStore(), public), release)
     calls = public.calls
     assert calls[-1] == ("put", POINTER_KEY)
     assert calls.count(("put", POINTER_KEY)) == 1
-    for file in first().plan.files:
-        key = f"releases/{FIRST_ID}/{file.path}"
+    for file in release.plan.files:
+        key = f"releases/{release.plan.release_id}/{file.path}"
         put = calls.index(("put", key))
         assert ("get", key) in calls[put + 1 : -1], key
