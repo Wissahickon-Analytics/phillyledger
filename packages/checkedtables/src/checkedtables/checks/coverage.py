@@ -1,0 +1,131 @@
+"""What the declared checks leave unchecked, as BLOCK findings beside the results.
+
+A declared check that gives no result would otherwise pass in silence, as a remaining-budget
+check did when its column was not bound (MSCH-Q14), and so would a total whose parts were lost
+(design section 8.2 item 7, changes 1 and 2).
+"""
+
+from collections.abc import Sequence
+from typing import assert_never
+
+from checkedtables.cells import Amount
+from checkedtables.checks.dsl import (
+    CellsEqual,
+    Check,
+    CheckSet,
+    ChildrenSum,
+    ColumnSum,
+    Ratio,
+    RowDifference,
+    RowSum,
+)
+from checkedtables.checks.engine import FailureKey, Outcome, Result, _scope
+from checkedtables.table import Finding, Row, RowKey, RowKind, Severity, Table
+
+
+def check_coverage(
+    tables: Sequence[Table], checks: Sequence[CheckSet], results: Sequence[Result]
+) -> tuple[Finding, ...]:
+    """Return a BLOCK finding for each check or total that the results leave unchecked.
+
+    - ``check_not_evaluated``: a declared check with no result on a table in its scope. A
+      `CellsEqual` runs on the tables its cells name, and every other relation on each table
+      named as its set is.
+    - ``check_all_missing``: every result of a check on one table is MISSING_OPERAND, so
+      evidence that disappears does not pass.
+    - ``total_without_parts``: a TOTAL or SUBTOTAL row of any table that holds an `Amount`, has
+      no child, and is named as its total by no `ColumnSum` in scope and no `CellsEqual`.
+
+    Returns
+    -------
+    tuple[Finding, ...]
+        The findings, sorted. A check finding's subject ends with the check's id, and a total's
+        with its row key.
+    """
+    found = (
+        *(
+            finding
+            for check_set in checks
+            for check in check_set.checks
+            for table in _scope(check_set, check, tables)
+            for finding in _unevaluated(check, table, results)
+        ),
+        *(finding for table in tables for finding in _totals_without_parts(table, checks)),
+    )
+    return tuple(sorted(found))
+
+
+def _unevaluated(check: Check, table: Table, results: Sequence[Result]) -> tuple[Finding, ...]:
+    """Return the finding for a check that gave a table no result, or only missing operands."""
+    own = [result for result in results if _answers(result.key, check, table)]
+    subject = f"{table.doc_sha256[:8]}:{table.id}:{check.id}"
+    if not own:
+        message = f"{check.id} gives no result on this table"
+        return (Finding(Severity.BLOCK, "check_not_evaluated", subject, message),)
+    if all(result.outcome is Outcome.MISSING_OPERAND for result in own):
+        message = f"every result of {check.id} misses an operand"
+        return (Finding(Severity.BLOCK, "check_all_missing", subject, message),)
+    return ()
+
+
+def _answers(key: FailureKey, check: Check, table: Table) -> bool:
+    """Return whether a result's key is one of the check's on this table.
+
+    A `CellsEqual` gives one result in a file, keyed on its first left cell, which answers for
+    every table it names.
+    """
+    if (key.doc_sha256, key.check_id) != (table.doc_sha256, check.id):
+        return False
+    match check:
+        case CellsEqual(left=(first, *_)):
+            return (key.table, key.row, key.column) == (first.table, first.row, first.column)
+        case CellsEqual():
+            return False
+        case RowSum() | RowDifference() | ColumnSum() | ChildrenSum() | Ratio():
+            return key.table == table.id
+        case _:
+            assert_never(check)
+
+
+def _totals_without_parts(table: Table, checks: Sequence[CheckSet]) -> tuple[Finding, ...]:
+    """Return a finding for each total or subtotal with a number, no child, and no check."""
+    named = _named_totals(table, checks)
+    return tuple(
+        Finding(
+            Severity.BLOCK,
+            "total_without_parts",
+            f"{table.doc_sha256[:8]}:{table.id}:{row.key}",
+            f"{row.label.text} holds a number and has no child, and no check names it as a total",
+            row.page,
+        )
+        for row in table.rows
+        if row.kind in (RowKind.TOTAL, RowKind.SUBTOTAL)
+        and any(isinstance(cell, Amount) for cell in row.cells)
+        and not _has_child(table, row)
+        and row.key not in named
+    )
+
+
+def _has_child(table: Table, row: Row) -> bool:
+    """Return whether another row of the table names this row as its parent."""
+    return any(child.key != row.key for child in table.children(row.key))
+
+
+def _named_totals(table: Table, checks: Sequence[CheckSet]) -> frozenset[RowKey]:
+    """Return the rows of a table that a `ColumnSum` in scope or a `CellsEqual` names as total."""
+    summed = (
+        check.total
+        for check_set in checks
+        if check_set.table == table.id.name
+        for check in check_set.checks
+        if isinstance(check, ColumnSum)
+    )
+    equal = (
+        cell.row
+        for check_set in checks
+        for check in check_set.checks
+        if isinstance(check, CellsEqual)
+        for cell in check.left
+        if cell.table == table.id
+    )
+    return frozenset((*summed, *equal))

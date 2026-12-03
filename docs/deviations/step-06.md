@@ -27,3 +27,25 @@ to `docs/plans/step-06.md`.
   table of the catalog uses `FirstPresent` yet. The test
   `test_a_check_whose_operands_are_not_its_columns_fails_the_catalog_rules` fails on a
   `variance` that reads `prior_total`. Design sections 2.2, 5.1 and 11.2.
+- **S6-B built the engine and coverage, and settled what the design left open** (November 29,
+  2026, S6-B). `checks/engine.py` and `checks/coverage.py` keep every name, field and signature
+  of design sections 2.1 and 3.1, but one. `Operand.cell` is the `StrEnum` `CellKind` and not a
+  `str`, since `CLAUDE.md` (Code) gives a closed list a `StrEnum`. Its six values are the
+  design's strings, and section 11.4 does not pin it. Shape 2 is built as the plan gives it, for
+  an operand's evidence and for a column total with no value over parts that sum to zero. The
+  design left five cases open, and the build chose these. A `CellsEqual` runs once in each file
+  whose tables hold its cells, since a `CellSel` names no file. Its first left cell is the total
+  and the key, its other left cells are taken away, and its scope is the tables its cells name.
+  A `Ratio` over a zero denominator is `MISSING_OPERAND`. A column, a total row or a cell that
+  the table lacks gives no instance, so coverage reports the check. A parent is never one of its
+  own children, and `total_without_parts` reads a row's children the same way. A row that any
+  left cell of a `CellsEqual` names is named as a total. The tests of
+  `packages/checkedtables/tests/test_check_engine.py` and `test_check_coverage.py` hold each
+  rule, and `test_each_positions_check_evaluates_in_every_edition` gives the 5,476 results of
+  fact 1. The Codex review of the pull request ran the engine at a caller's precision of 4, and
+  the June 2026 TOTAL ALL FUNDS row, where 22,712 and 6,549 make 29,261, failed. The engine now
+  computes in decimal contexts it owns, exact but for a `Ratio`'s quotient of 28 digits, and
+  `test_the_callers_decimal_context_changes_no_result_and_gains_no_flag` holds it. Follow-ups 4
+  and 7 of pull request 64 stay open. Two `CellsEqual` checks of one id with one first left cell
+  give two results of one key, and coverage counts the result of either for both. Design sections
+  2.1, 3.1, 8.2 and 12.1.

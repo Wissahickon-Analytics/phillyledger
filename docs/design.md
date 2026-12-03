@@ -1031,13 +1031,22 @@ class Evidence(StrEnum):
     REVIEWED = "reviewed"
 
 
+class CellKind(StrEnum):              # which member of the Cell union an operand was read from
+    AMOUNT = "amount"
+    DASH = "dash"
+    NA = "na"
+    BLANK = "blank"
+    UNREADABLE = "unreadable"
+    TEXT = "text"
+
+
 @dataclass(frozen=True, slots=True, order=True)
 class FailureKey:
     doc_sha256: Sha256
     check_id: str
     table: TableId                    # with its instance part (from A)
     row: RowKey | None                # the total's row
-    column: str | None                # the total's column
+    column: str | None                # the total's column; a RowDifference's or Ratio's result
 
 
 @dataclass(frozen=True, slots=True)
@@ -1047,15 +1056,18 @@ class Operand:
     column: str
     page: int
     value: Decimal | None             # printed value; None when not numeric
-    cell: str                         # "amount", "dash", "na", "blank", "unreadable", "text"
-    evidence: Evidence | None         # None when the cell has no words
+    cell: CellKind
+    evidence: Evidence | None         # REVIEWED for a reviewed Amount, else its source;
+                                      # None for a cell that is not an Amount
 
 
 @dataclass(frozen=True, slots=True)
 class Result:
     key: FailureKey
     outcome: Outcome
-    residual: Decimal | None          # total minus the signed sum of parts, exact
+    residual: Decimal | None          # total minus the signed sum of parts, exact; a Ratio's
+                                      # is the total minus the scaled quotient. None unless
+                                      # the outcome is PASS or FAIL
     bound: Decimal
     total: Operand
     parts: tuple[Operand, ...]
@@ -2069,9 +2081,11 @@ def assemble(table_id: TableId, cut: CutPages, rows: Sequence[KeyedRow],
 
 # checkedtables/checks/engine.py
 def run_checks(tables: Sequence[Table], checks: Sequence[CheckSet]) -> CheckReport: ...
+    # runs each check on the tables in its scope (section 8.2 item 7), a None tolerance filled
+    # from its set's default, and adds the findings of check_coverage
 def evaluate(check: Check, tables: Sequence[Table]) -> tuple[Result, ...]: ...
     # expands a check into instances, reads operands, computes the residual exactly in Decimal,
-    # compares with the bound. No operand value is ever changed.
+    # compares with the bound. No operand value is ever changed. A None tolerance is EXACT.
 
 
 # checkedtables/checks/coverage.py
@@ -2079,8 +2093,9 @@ def check_coverage(tables: Sequence[Table], checks: Sequence[CheckSet],
                    results: Sequence[Result]) -> tuple[Finding, ...]: ...
     # check_not_evaluated (BLOCK): a declared check with no result for a table in its scope.
     # check_all_missing (BLOCK): every result of a check on one table is MISSING_OPERAND.
-    # total_without_parts (BLOCK): a TOTAL or SUBTOTAL row with an Amount, no children, and no
-    # declared ColumnSum or CellsEqual that names it as total (change 2).
+    # total_without_parts (BLOCK): a TOTAL or SUBTOTAL row with an Amount, no child other than
+    # itself, and no declared ColumnSum in scope or CellsEqual left cell that names it as
+    # total (change 2).
 
 
 # checkedtables/checks/acks.py
@@ -4366,15 +4381,22 @@ that passed in every edition. The owner promotes one by changing its severity in
    - `RowSum`, `RowDifference`, `Ratio`: once per selected row.
    - `ColumnSum`: once per named column.
    - `ChildrenSum`: once per (selected parent that has at least one child, column).
-   - `CellsEqual`: once per check value.
-2. A total row is never one of its own parts, whatever the selector says. A test asserts it for
-   every selector (change 1, R1, R2).
+   - `CellsEqual`: once in each file whose tables hold every cell it names, since a `CellSel`
+     names no file. Its first left cell is the total, and its other left cells are parts taken
+     away.
+
+   The total of a `RowDifference` or `Ratio` is its result column, and a `RowDifference` takes
+   its subtrahend away. A column, a `ColumnSum` total row or a `CellSel` cell that the tables
+   lack gives no instance, so coverage reports the check (item 7).
+2. A total row is never one of its own parts, whatever the selector says, and a parent is never
+   one of its own children. A test asserts it for every selector (change 1, R1, R2).
 3. Operands. `Amount` gives its printed value. `Dash(ZERO)` gives 0. Everything else gives no
    value. An N/A operand whose row key is in `na_excluded` is dropped. A `PlusIfPrinted` operand
    with no value is dropped. `ChildrenSum` sums children whose additivity is `ADDITIVE` or
    `COMPONENT`; `AdditiveRows` selects `ADDITIVE` only.
 4. `FirstPresent` resolves once per table: the first listed column the table printed. Its last
-   column must be required, so it always resolves.
+   column must be required, so it always resolves. A table that prints none of them gives the
+   check no instance.
 5. Outcome, in this order:
    - the total and every part have no value: no instance (an empty Sub-Total, SUPOP-Q23);
    - a required part has no value: `MISSING_OPERAND`, never a failure, never zero;
@@ -4382,17 +4404,26 @@ that passed in every edition. The owner promotes one by changing its severity in
    - the total has no value in a `ColumnSum`, `ChildrenSum` or `CellsEqual` and the parts sum to
      non-zero: `MISSING_TOTAL`. A total printed as a dash or left blank under valued parts is a
      source fault (SUPOP-Q24, BIB-Q51);
-   - otherwise the residual is the total minus the signed sum of parts, exact in `Decimal`.
-     `PASS` when `|residual| < bound` (strict, VAL-Q49), or `residual == 0` for `Exact`. Else
-     `FAIL`.
+   - the total has no value in a `ColumnSum`, `ChildrenSum` or `CellsEqual` and the parts sum to
+     zero: `MISSING_OPERAND`;
+   - a `Ratio` whose denominator is zero: `MISSING_OPERAND`;
+   - otherwise the residual is the total minus the signed sum of parts, exact in `Decimal`, and
+     for a `Ratio` the total minus the scaled quotient, which is rounded half even to 28
+     significant digits. `PASS` when `|residual| < bound` (strict, VAL-Q49), or `residual == 0`
+     for `Exact`. Else `FAIL`.
+
+   The engine computes in decimal contexts it owns, exact for sums, residuals and bounds, so the
+   caller's context changes no result and gains no flag.
 6. Bound. `PerOperand(i)` gives `i x (1 + n) / 2` with n parts, the old bound at
    `tables/checks.py:80-100`. `Ratio` uses half the printed increment of the result cell.
-7. Coverage (change 1). For every table in a check's scope, a declared check must return at
-   least one result, else BLOCK `check_not_evaluated`. A check whose every result on a table is
-   `MISSING_OPERAND` gives BLOCK `check_all_missing` (changed after the Codex review: evidence
-   that disappears must not pass). A TOTAL or SUBTOTAL row with an Amount and
-   no children gives BLOCK `total_without_parts` (change 2). The exception is a row that a
-   declared `ColumnSum` or `CellsEqual` names as its total. This closes the silent loss of MSCH-Q14.
+7. Coverage (change 1). A `CellsEqual`'s scope is the tables its cells name, and every other
+   relation's is the tables named as its `CheckSet`. For every table in a check's scope, a declared
+   check must return at least one result, else BLOCK `check_not_evaluated`. A check whose every
+   result on a table is `MISSING_OPERAND` gives BLOCK `check_all_missing` (changed after the Codex
+   review: evidence that disappears must not pass). A TOTAL or SUBTOTAL row with an Amount and no
+   child other than itself gives BLOCK `total_without_parts` (change 2). The exception is a row that
+   a declared `ColumnSum` in scope names as its total, or that a `CellsEqual` names among its left
+   cells. This closes the silent loss of MSCH-Q14.
 8. The engine reads `Table` values only. It cannot import words, lines or the lexer, and it
    never writes to a cell.
 
@@ -4890,7 +4921,7 @@ kit size report that CI prints does.
 | `grammar.py` | `Values`, `Style`, `AllSlots`, `RowRule`, `Unique`, `Occurrences`, `RowGrammar`, `read_grammar` | 260 |
 | `assemble.py` | `Assembly`, `assemble` | 140 |
 | `checks/dsl.py` | tolerance, selector and term unions, the six relations, `CheckSet`, `declare` | 280 |
-| `checks/engine.py` | `Outcome`, `Evidence`, `FailureKey`, `Operand`, `Result`, `CheckReport`, `run_checks`, `evaluate` | 270 |
+| `checks/engine.py` | `Outcome`, `Evidence`, `CellKind`, `FailureKey`, `Operand`, `Result`, `CheckReport`, `run_checks`, `evaluate` | 270 |
 | `checks/coverage.py` | `check_coverage`: unevaluated checks, totals without parts | 90 |
 | `checks/acks.py` | `AckKind`, `ExpectedFailure`, `Acknowledgment`, `Gate`, `match_acknowledgments` | 190 |
 | `checks/report.py` | `report_rows`, `render_text` | 100 |

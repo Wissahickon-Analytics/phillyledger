@@ -107,6 +107,10 @@ FIELD_SNAPSHOT: dict[str, tuple[str, ...]] = {
     "Ratio": ("id", "numerator", "denominator", "result", "scale", "rows", "severity"),
     "CellsEqual": ("id", "left", "right", "tolerance", "severity"),
     "CheckSet": ("table", "checks", "default_tolerance"),
+    "FailureKey": ("doc_sha256", "check_id", "table", "row", "column"),
+    "Operand": ("table", "row", "column", "page", "value", "cell", "evidence"),
+    "Result": ("key", "outcome", "residual", "bound", "total", "parts", "severity"),
+    "CheckReport": ("results", "findings"),
 }
 
 
