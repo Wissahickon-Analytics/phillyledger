@@ -6,7 +6,13 @@ this work, so the plan holds its own check table. Its design changes are recorde
 
 It is two pull requests in one stack. The first moves the rows loader to pydantic and gives the
 rows file its short forms. The second moves the registry and catalog loaders to pydantic.
-Neither may change a byte of release `2026.12.02`, and R7 and G4 hold that.
+Neither may change a byte that the plan of the 20 tables gives, and R7 and G4 hold that.
+
+The plan is rebased on `main` at `53414e8`, where the derived-period fix landed (pull request
+77). That fix changed the rows Parquet and the CSV of the plan on purpose and left release
+`2026.12.02` as published, so R7, G4 and risk 1 name the pin it left in
+`tests/test_positions_release_plan.py`. The names and the shas were read from that file at
+`53414e8`. Codex reviewed the plan before this revision and has not read it.
 
 ## The owner's words
 
@@ -27,9 +33,18 @@ Neither may change a byte of release `2026.12.02`, and R7 and G4 hold that.
   runs and told him it would plan pydantic "on the stable API with the loaders in the shell, as
   a recorded design change you read in the plan before your go", as two pull requests, with
   the typer cap going. Asked the same question again, he answered "Pydantic, all three".
+- December 3, 2026, in the planning hub, as design decision 28 and
+  `docs/plans/derived-period.md` record it. Shown one message that covered this plan, the plan
+  of the derived-period fix and pull request 76, and asked "Do you give the go to build both
+  plans as recommended and to merge pull request 76: 'Go on all three' or 'I have changes'?",
+  he answered "Go on all three". The hub says the message showed this plan's two pull requests
+  and its five calls, with the `CLAUDE.md` sentence quoted, and that the second pull request
+  was not measured. The planning session of this plan did not see that message.
 
 What is not his decision, and is marked so where it appears: everything under "Calls the owner
 may overturn", and the list of what is left alone, which is the planning hub's later check.
+That "Go on all three" lets each of the five calls stand is the hub's reading. He named no
+call.
 
 Left alone: the long shape of `data/registry/departments.toml`, an alias's `editions` shas,
 `tables` on each alias, the two withheld records of the catalog, periods as an idea, and the
@@ -168,19 +183,19 @@ from here on, and no clause holds them.
 
 | Clause | Pull request | What it says | The test, and the run that proves it |
 | --- | --- | --- | --- |
-| R1 | 1 | The short file and a copy of today's file load to equal values. | `test_the_short_rows_file_equals_the_long_file_it_replaces` in the new `tests/test_rows_short_forms.py`. It loads `data/rows/qcmr_positions.toml` and `tests/golden/qcmr_positions_rows_at_9c9b203.toml` and requires `==` of the two `RowSchemaSource`. The copy is git blob `3e8e8d6` of `main` at `9c9b203`, and the test requires its sha256, `df5d8069ac1f4c436cdaed40d732bf871e65ce653e64c20909159286e23f0cae`. A recorded run, by "Across two revisions" below, shows that the base's hand loader gives the same value from the copy. |
+| R1 | 1 | The short file and a copy of today's file load to equal values. | `test_the_short_rows_file_equals_the_long_file_it_replaces` in the new `tests/test_rows_short_forms.py`. It loads `data/rows/qcmr_positions.toml` and `tests/golden/qcmr_positions_rows_at_9c9b203.toml` and requires `==` of the two `RowSchemaSource`. The copy is git blob `3e8e8d6` of `main` at `9c9b203`, and the test requires its sha256, `df5d8069ac1f4c436cdaed40d732bf871e65ce653e64c20909159286e23f0cae`. A recorded run, by "Across two revisions" below, shows that the base's hand loader gives the same value from the copy. The derived-period fix did not touch the file: `main` at `53414e8` holds the same blob, 378 lines. |
 | R2 | 1 | No rows file writes the long way what a short form says. | `test_no_row_writes_out_what_a_short_form_says` in the same file, over each file of `ROWS_PATH` as `tomllib` reads it: no row has `kind = "item"`, a `key` of one part whose value is the row's `entity`, a `within` equal to its `parent`, or `periods` of one span. It fails on the copy of today's file, and on the short file with its 57 keys written back and `key_part` cut. `test_the_positions_file_names_its_key_part_and_its_two_group_keys` requires `key_part = "dept"` and that the rows with a `key` and an `entity` are the two group rows, by their keys. |
 | R3 | 1 | Each short form gives the long form's value, and each refusal of "The short forms" comes back with its code and subject. | In the new `packages/datadesk/tests/shell/test_load_rows.py`: `test_an_entity_row_with_no_key_takes_its_file_s_key_part`, `test_a_key_the_row_writes_wins`, `test_a_row_with_no_kind_is_an_item`, `test_a_row_with_no_within_sits_within_its_parent`, `test_a_within_the_row_writes_wins` with a `within` that is not the `parent`, `test_since_and_until_give_one_span` with its three cases, and `test_load_row_schema_refuses_a_short_form_that_breaks_a_rule`, parametrized over the refusals of the table: the two missing keys, the two bad `key_part` values, an entity id with `\|` in a row with no key, `since` beside `periods`, `until` beside `periods`, `since = 5`, a date that is none, `since = ""` and `until = ""`. Each case that loads returns `RowSchemaSource`, and each refusal names its row. |
 | R4 | 1 | The pydantic loader refuses what the hand loader refused. | The 19 parametrized cases and `test_an_entity_row_with_labels_is_refused` move from `tests/core/test_rowschemas.py` to `tests/shell/test_load_rows.py` with each code and subject unedited. The parametrized test gains the 21 other cases of `compare/run.py`, among them the 8 of the two kinds that section 8.7 of `docs/principles.md` names: a value that is not a string where one is required (`table`, `key`, `entity`, `kind`), a sha that is not a string, and a list with an item that is not a string (`labels`, `forms`, `drop`). For 37 of the 41 the expected code and subject are what both loaders gave in the comparison run. None of the 41 is a short form that now loads, since the comparison's pydantic loader took the short forms and refused all 41. "The four that differed" says what R4 holds for the other four. |
 | R5 | 1 | No exception leaves the loader. | Every refusal of R3 and R4 returns `Refused`. `test_an_integer_too_long_to_read_is_refused` passes `table`, then `root = ` and 4,500 digits, and requires the hand loader's answer, `rowschema_bad_value` with the table as subject. It fails for a loader that catches `TOMLDecodeError` alone. `test_a_pydantic_error_the_map_does_not_name_is_a_wrong_type` builds a `ValidationError` of a type outside the map and requires `rowschema_wrong_type`. |
 | R6 | 1 | `datadesk.core`, `checkedtables` and `phillyledger` import no pydantic, and nothing imports `pydantic.experimental`. | A new import-linter contract, `only the loaders import pydantic`: sources `checkedtables`, `phillyledger` and `datadesk`, forbidden `pydantic` and `pydantic_core`, ignored `datadesk.shell.loaders.* -> pydantic` and `-> pydantic_core`. `test_no_module_imports_pydantic_experimental` in `tests/test_workspace.py` reads the imports of every module under the three `packages/*/src` trees. Ruff's `banned-api` cannot hold this, since `pyproject.toml`, line 57, turns `TID251` off outside `checkedtables` and `datadesk.core`. `test_no_installed_package_is_a_pydantic_plugin` in the same file requires that `importlib.metadata.entry_points(group="pydantic")` is empty. `PURE_IMPORTS["datadesk.core"]` in `tests/test_purity.py` gains no name and loses each name that only the loader imported. Recorded runs: `from pydantic import BaseModel` planted in `core/rowschemas.py` fails `lint-imports` and the purity test, and `from pydantic.experimental.pipeline import validate_as` planted in the loader, and used there, fails the new test by name. |
-| R7 | 1 | No published byte changes. | `test_the_plan_of_the_20_tables_gives_the_data_files_of_release_2026_12_02` in `tests/test_positions_release_plan.py` passes unedited, with the three shas of release `2026.12.02`. That test hashes the three data files alone, so a recorded run, by "Across two revisions", also prints the path and sha256 of every blob that the test module's `twenty()` plans, `manifest.json`, `SHA256SUMS` and `latest.json` among them, and the two listings are equal. The planted change: one row's key changed in the rows file, which the test fails on. |
+| R7 | 1 | No byte of the release plan changes. | `test_the_plan_of_the_20_tables_gives_the_pinned_data_files` in `tests/test_positions_release_plan.py` passes unedited, with the three shas of `PINNED_DATA_FILES` as `main` holds them at `53414e8`: the rows Parquet `5d72955b409441884c47dec51fa487dde0a20ccfa7f3a134a8dfb92614c86d48`, the CSV `1a439c59ba0da5c71d2d7454ab98db08b6347431494d48deca226c504b5eb425` and the checks Parquet `b157155f22e15517fab51bad204911d5cd4ad812b8572cffa367086dd7ee3293`. `test_only_the_variance_s_window_and_period_differ_from_release_2026_12_02` passes unedited too, with the three shas of `RELEASE_2026_12_02`. The two tests hash the three data files alone, so a recorded run, by "Across two revisions", also prints the path and sha256 of every blob that the test module's `twenty()` plans, `manifest.json`, `SHA256SUMS` and `latest.json` among them, and the two listings are equal. The planted change: one row's key changed in the rows file, which the first test fails on. |
 | R8 | 1 | `datadesk` depends on pydantic, and typer is no longer capped. | `test_datadesk_requires_pydantic_and_typer_with_no_upper_bound` in `tests/test_workspace.py` reads `packages/datadesk/pyproject.toml`: one requirement names `pydantic`, and the typer requirement has no `<`. The lock alone cannot show either, since typer 0.29 brings pydantic with it. `just gates` at the head, with `uv.lock` holding pydantic 2.14 or later and typer 0.29 or later. The shell tests pass unedited, and the contract `only the command line imports typer` is kept. The pull request records the count of passed and skipped shell tests at the base and at the head. |
 | R9 | 1 | Each sentence of "The design changes" that the first pull request owns is true at its head. | Read against the code at the head. `rg -n "0\.28" docs/design.md docs/principles.md CLAUDE.md` gives no sentence that says typer is held at 0.28. |
 | G1 | 2 | The registry and catalog loaders refuse what the hand loaders refused. | Every case of `test_load_registry_refuses_text_that_breaks_a_rule`, `test_load_catalog_returns_a_finding_for_each_problem`, `test_load_catalog_returns_every_problem_it_finds` and `test_an_entry_s_field_shape_and_repeated_id_are_each_a_finding` moves to `tests/shell/test_load_registry.py` and `tests/shell/test_load_catalog.py` with each code and subject unedited. The last requires three findings for one source, `catalog_unknown_field`, `catalog_unknown_shape` and `catalog_duplicate_id`. `test_an_alias_needs_a_table` and `test_a_withheld_record_that_names_nothing_is_refused` build a value and expect `ValueError`, so they stay in the core tests. Each loader test gains, by the base-first rule above: the cases of section 8.7's two kinds for its own fields, the integer of 4,500 digits, and for the catalog a withheld record with no rows, no columns, no editions and an empty reason, each through `load_catalog`. The five refusal cases of `tests/shell/test_gather.py` pass with only their imports edited. |
 | G2 | 2 | The registry and the catalog of the checkout load to the values they loaded to. | A recorded run, by "Across two revisions": the `Registry` of every file under `REGISTRY_PATH` and the `SourceCatalog` of `CATALOG_PATH`, at the first pull request's head and at the second's. The planted change: one alias's `last_fy` changed, which the listings differ on. `tests/test_registry_data.py`, `tests/test_catalog_data.py` and `tests/test_canary.py` pass with only their imports edited. |
 | G3 | 2 | The hand-written record readers are gone, and the core reads no TOML. | `rg -n "tomllib\|RecordError\|fields_of" packages/datadesk/src/datadesk/core` gives nothing. `PURE_IMPORTS["datadesk.core"]` holds no `tomllib` name. `test_refused_needs_a_finding` passes with `Refused` imported from `datadesk.core.context`. |
-| G4 | 2 | No published byte changes. | As R7, the test and the listing of every blob, between the first head and the second. The planted change: one character of a withheld reason in `data/catalog.toml`, which leaves the three data files as they are and changes `manifest.json`, `SHA256SUMS` and `latest.json`. The listing differs on it and the test does not. |
+| G4 | 2 | No byte of the release plan changes. | As R7, the two tests with `PINNED_DATA_FILES` and `RELEASE_2026_12_02` unedited, and the listing of every blob, between the first head and the second. The planted change: one character of a withheld reason in `data/catalog.toml`, which leaves the three data files as they are and changes `manifest.json`, `SHA256SUMS` and `latest.json`. The listing differs on it and the two tests do not. |
 | G5 | 2 | Each sentence of "The design changes" that the second pull request owns is true at its head. | Read against the code at the head. |
 | G6 | 2 | `gather_repo` handles every outcome of every loader. | `test_gather_repo_gives_every_finding_of_the_checkout_at_once` in `tests/shell/test_gather.py` passes with only its imports edited. A recorded run: a third outcome added to `load_catalog`'s return type fails `ty check` in `gather.py`. |
 
@@ -317,8 +332,9 @@ No word fixture and no file under `data/registry/` or `data/catalog.toml` change
 
 ## Risks to probe
 
-1. **R7 must hold as written.** If the test gives other shas, the session stops and reports
-   the first differing row to the owner. It pins no other sha.
+1. **R7 must hold as written.** If either test gives other shas, the session stops and
+   reports the first differing row to the owner. It pins no other sha, and it edits neither
+   `PINNED_DATA_FILES` nor `RELEASE_2026_12_02`.
 2. **The second pull request was not measured.** The comparison ran the rows loader alone.
    `core/registry/load.py` gives each record its first problem, and `core/catalog.py` gives a
    source every problem and a dataset its first. G1 holds every case to its code and subject,
@@ -341,8 +357,11 @@ No word fixture and no file under `data/registry/` or `data/catalog.toml` change
 8. **Start time.** The loader module took 207 ms to import with pydantic, against 58.5 ms. The
    pull request records `datadesk --help` wall time at the base and at the head. No budget is
    named, so no test holds it.
-9. **Another session works on `main`.** The stack is rebased on `main` as it stands when the
-   Build starts, and `docs/design.md` is the likely place of a conflict.
+9. **Another session works on `main`.** The stack is cut from `main` as it stands when the
+   Build starts, which is `53414e8` or later, and `docs/design.md` is the likely place of a
+   conflict. The derived-period fix added an entry to `docs/deviations/step-06.md`, notes to
+   `docs/plan-notes.md` and a note to `docs/progress.md`, and this stack adds its own beside
+   them.
 10. **Kept as they are.** F052, a `drop` pattern that is no regex, and F053, the order of
     findings, are not fixed here.
 
