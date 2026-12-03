@@ -157,7 +157,8 @@ def under_hash_seed(seed: str, folder: Path) -> Popen[str]:
         "from datadesk.core.release.plan import plan_release\n"
         "print(dumps([digests(plan_release(f())) for f in (first_inputs_a, next_inputs_a)]))\n"
     )
-    env = {**os.environ, "PYTHONHASHSEED": seed, "PYTHONPATH": str(ROOT)}
+    paths = os.pathsep.join(filter(None, (str(ROOT), os.environ.get("PYTHONPATH"))))
+    env = {**os.environ, "PYTHONHASHSEED": seed, "PYTHONPATH": paths}
     command = [sys.executable, "-c", child]
     return Popen(command, cwd=folder, env=env, stdout=PIPE, stderr=PIPE, text=True)
 
