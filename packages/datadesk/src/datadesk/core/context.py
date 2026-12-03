@@ -1,19 +1,51 @@
-"""What a table parser reads beside the words of one file, and what it gives back.
+"""What the checkout holds, what a table parser reads beside the words, and what it gives back.
 
-The shell builds a `ParseContext` from the index entry, the row schemas, the registry and the
-records of one file, and a table's `parse` returns `Parsed` or `Failed` (design section 2.2).
+The shell reads the checkout into a `RepoSnapshot`. `parse_context` builds a `ParseContext` from
+it for one file, a table's `parse` returns `Parsed` or `Failed`, and `run_parse_job` keeps the
+result with its file as a `ParsedDocument` (design section 2.2).
 """
 
 from dataclasses import dataclass
+from typing import assert_never
 
 from checkedtables.pipeline import CutPages
 from checkedtables.records import CellRecords
+from checkedtables.refs import Sha256
 from checkedtables.rows import RowSchema
 from checkedtables.table import Finding, Severity, Table
-from datadesk.core.domain import DocumentVersion, Period
+from checkedtables.words import Document
+from datadesk.core.catalog import SourceCatalog
+from datadesk.core.domain import ArchiveIndex, DocumentVersion, Period
 from datadesk.core.periods import fiscal_year_of
 from datadesk.core.records import EditionNote, TablePages
 from datadesk.core.registry.model import Registry
+from datadesk.core.rowschemas import RowSchemaSource
+
+
+@dataclass(frozen=True, slots=True)
+class RepoSnapshot:
+    """What a command reads from the checkout, each file put through its pure loader.
+
+    `gather_repo` in the shell reads the files once and builds it, so the functions that plan,
+    parse and check read the checkout as this value (design section 4).
+
+    Attributes
+    ----------
+    catalog : SourceCatalog
+        The sources of catalog.toml.
+    index : ArchiveIndex
+        Every archived version of every file.
+    registry : Registry
+        The entities, aliases and relations of the registry's files.
+    rows : tuple[RowSchemaSource, ...]
+        The row schema of each table that has a schema file, before `schema_for` narrows it to
+        an edition.
+    """
+
+    catalog: SourceCatalog
+    index: ArchiveIndex
+    registry: Registry
+    rows: tuple[RowSchemaSource, ...]
 
 
 @dataclass(frozen=True, slots=True)
@@ -110,7 +142,8 @@ class Parsed:
     Raises
     ------
     ValueError
-        When the tables and the cuts differ in number.
+        When the tables and the cuts differ in number, or a cut holds a word of another file
+        than its table's, as the cut of another report does.
     """
 
     tables: tuple[Table, ...]
@@ -119,9 +152,13 @@ class Parsed:
     used: frozenset[str]
 
     def __post_init__(self) -> None:
-        """Refuse a table with no cut, and a cut with no table."""
+        """Refuse a table with no cut, a cut with no table, and a cut of another file."""
         if len(self.cuts) != len(self.tables):
             raise ValueError(f"{len(self.tables)} tables and {len(self.cuts)} cuts")
+        for table, cut in zip(self.tables, self.cuts, strict=True):
+            if others := sorted(_files_of(cut) - {table.doc_sha256}):
+                named = ", ".join(sha[:8] for sha in others)
+                raise ValueError(f"the cut of {table.id} holds words of {named}")
 
 
 @dataclass(frozen=True, slots=True)
@@ -143,3 +180,64 @@ class Failed:
 
 
 ParseResult = Parsed | Failed
+
+
+@dataclass(frozen=True, slots=True)
+class ParsedDocument:
+    """What one table's parser gave for one file, kept with the file and the words it read.
+
+    Attributes
+    ----------
+    version : DocumentVersion
+        The file's index entry, with its edition.
+    table : str
+        The name of the `TABLES` entry whose parser ran.
+    doc : Document
+        The words the parser read, which `verify_cell_provenance` reads again.
+    result : ParseResult
+        What the parser gave.
+
+    Raises
+    ------
+    ValueError
+        When the words or a table are of another file than `version`, or a table has another
+        name than `table`.
+    """
+
+    version: DocumentVersion
+    table: str
+    doc: Document
+    result: ParseResult
+
+    def __post_init__(self) -> None:
+        """Refuse words or a table of another file, and a table of another name."""
+        shas = {self.doc.sha256, *(table.doc_sha256 for table in self.tables)}
+        if others := sorted(shas - {self.version.sha256}):
+            named = ", ".join(sha[:8] for sha in others)
+            raise ValueError(f"the parse of {self.version.sha256[:8]} holds {named}")
+        if names := sorted({table.id.name for table in self.tables} - {self.table}):
+            raise ValueError(f"the parse of {self.table} holds the table {', '.join(names)}")
+
+    @property
+    def tables(self) -> tuple[Table, ...]:
+        """The tables of a `Parsed` result, and none of a `Failed` one."""
+        match self.result:
+            case Parsed(tables=tables):
+                return tables
+            case Failed():
+                return ()
+            case _:
+                assert_never(self.result)
+
+
+def _files_of(cut: CutPages) -> frozenset[Sha256]:
+    """Return the file of each word of a cut: its header, its raw rows and its furniture."""
+    lines = tuple(line for page in cut.pages for line in (*page.header, *page.furniture))
+    raws = tuple(raw for page in cut.pages for raw in page.raws)
+    cells = (word for raw in raws for _, words in raw.cells for word in words)
+    words = (
+        *(word for line in lines for word in line.words),
+        *(word for raw in raws for word in (*raw.prefix, *raw.label_words, *raw.stray)),
+        *cells,
+    )
+    return frozenset(word.ref.doc_sha256 for word in words)

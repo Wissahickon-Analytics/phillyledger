@@ -265,8 +265,7 @@ does not report a comparison of a sha with text that no builder checked, so each
 that is not a `Sha256`, so a caller with no type checker gets a `ValueError` at the constructor. A
 key computed from several inputs is also a sha256, but of no one file's bytes. A word key is such a
 key, so it is a `WordKey` (section 3.2), which holds the same rule as `Sha256` and is kept apart
-from it. A word job's `cache_key` and each key in `word_keys` and `compare_keys` are word keys.
-The code tree sha and a parse job's `cache_key` stay `str` until the steps that build them. Two
+from it. A word job's `cache_key` and each key in a parse job's `word_keys` are word keys. Two
 caches in section 10 are keyed by the sha of a file itself: the PDFs by the doc sha and the
 reader's downloads by the file sha. The desk's sha of a PDF is a `Sha256`. Step 13 decides how the
 reader types the sha of a download, since `phillyledger` does not import the kit.
@@ -1543,6 +1542,14 @@ judgment between two readings (section 16, decision 11).
 ```python
 # datadesk/core/context.py
 @dataclass(frozen=True, slots=True)
+class RepoSnapshot:                        # what gather_repo reads from the checkout (section 4)
+    catalog: SourceCatalog
+    index: ArchiveIndex
+    registry: Registry
+    rows: tuple[RowSchemaSource, ...]      # each table's row schema, before schema_for narrows it
+
+
+@dataclass(frozen=True, slots=True)
 class ParseContext:
     version: DocumentVersion
     schemas: tuple[RowSchema, ...]         # narrowed to this edition by schema_for(), one per table
@@ -1564,7 +1571,8 @@ class ParseContext:
 class Parsed:
     tables: tuple[Table, ...]
     cuts: tuple[CutPages, ...]             # each table's cut, kept for the ink ledger; the
-                                           # constructor refuses a table with no cut
+                                           # constructor refuses a table with no cut, and a cut
+                                           # with a word of another file than its table's (F069)
     findings: tuple[Finding, ...]
     used: frozenset[str]                   # record ids that changed a cell or a line
 
@@ -1575,6 +1583,18 @@ class Failed:
 
 
 ParseResult = Parsed | Failed
+
+
+@dataclass(frozen=True, slots=True)
+class ParsedDocument:                      # what run_parse_job gives
+    version: DocumentVersion
+    table: str                             # the TABLES entry whose parser ran
+    doc: Document                          # the words it read, which provenance reads again
+    result: ParseResult
+    # the constructor refuses words or a table of another file than version, and a table of
+    # another name
+    @property
+    def tables(self) -> tuple[Table, ...]: ...   # a Parsed result's tables; none for Failed
 ```
 
 A record that was passed in and not used becomes a BLOCK finding `unused_record`. This is one
@@ -2221,10 +2241,10 @@ class SourceEntry:
 class SourceCatalog:
     entries: tuple[SourceEntry, ...]           # an id repeated raises ValueError
     def entry(self, id: str) -> SourceEntry: ...   # KeyError for an id it lacks
-def load_catalog(text: str) -> SourceCatalog | tuple[Finding, ...]: ...
-    # pure; every problem is a BLOCK finding: catalog_not_toml, catalog_unknown_field,
-    # catalog_missing_field, catalog_wrong_type (a date and time is not a date),
-    # catalog_unknown_shape, catalog_duplicate_id
+def load_catalog(text: str) -> SourceCatalog | Refused: ...
+    # pure; Refused from registry/load.py, every problem a BLOCK finding: catalog_not_toml,
+    # catalog_unknown_field, catalog_missing_field, catalog_wrong_type (a date and time is not
+    # a date), catalog_unknown_shape, catalog_duplicate_id
 
 
 # datadesk/core/listings/*.py   (one module per publisher page shape)
@@ -2580,12 +2600,10 @@ class WordJob:
     def __post_init__(self) -> None: ...  # ValueError: a page below 1, or pages that are not
                                           # strictly ascending, a repeat included
 @dataclass(frozen=True, slots=True)
-class ParseJob:
+class ParseJob:                          # no cache key: the parse cache is dropped (section 18.4)
     doc_sha256: Sha256
     table: str                           # a TABLES entry name, looked up in a static tuple
     word_keys: tuple[WordKey, ...]
-    compare_keys: tuple[WordKey, ...]
-    cache_key: str                       # sha256(word keys, code tree sha, record and registry shas)
 @dataclass(frozen=True, slots=True)
 class ParsePlan:
     extract: tuple[WordJob, ...]         # word jobs not in the cache, text layer only
@@ -2594,12 +2612,16 @@ class ParsePlan:
 def plan_parse(snapshot: ParseSnapshot) -> ParsePlan: ...
 def plan_ocr(missing: Sequence[WordJob], config: str) -> OcrPlan: ...
     # pages, Textract config and the archive key for each response; printed with a page count
+CONFIDENCE_FLOOR = 95.0                  # decision 8: one OCR floor for every series
 def parse_context(job: ParseJob, repo: RepoSnapshot) -> ParseContext: ...
-def run_parse_job(job: ParseJob, doc: Document, compare: Document | None,
-                  ctx: ParseContext) -> ParseResult: ...
-    # TABLES lookup, then entry.parse; when `compare` is given, compare_sources runs on each
-    # compared page and its findings join the result; readings that settle a disagreement
-    # count as used
+    # the file's index entry (KeyError for a sha the index lacks), the job's row schema
+    # narrowed by schema_for, the registry, and CellRecords((), (), CONFIDENCE_FLOOR) with no
+    # note and no TablePages record until step 7 loads the records
+def run_parse_job(job: ParseJob, doc: Document, ctx: ParseContext) -> ParsedDocument: ...
+    # ValueError unless the document, the job and the context are of one file (F064), then
+    # TABLES lookup and entry.parse. Step 8 adds the compared source: compare_keys on the job,
+    # a compare document, compare_sources on each compared page with its findings joining the
+    # result, and readings that settle a disagreement counted as used
 
 
 # datadesk/core/ocr.py
@@ -2622,19 +2644,37 @@ def render_fixture(page: Page) -> str: ...
     # PAGE = Page(...), each field written out, one Word or Rule on a line, words' refs naming
     # SHA, every number and text as its repr, so an int width stays an int; run, it gives a
     # PAGE equal to the page, which renders to the same text; ValueError for a NaN or infinity
-def encode_parse_result(result: ParseResult) -> bytes: ...
-def decode_parse_result(data: bytes) -> ParseResult: ...
+def encode_parse_result(result: ParseResult) -> bytes: ...   # not built: the parse cache is
+def decode_parse_result(data: bytes) -> ParseResult: ...    # dropped (section 18.4)
 
 
-# datadesk/core/checks/series.py
+# datadesk/core/checks/series.py: built at step 8, with the first cross-table check (decision 24)
 def cross_edition_checks(dataset: str, tables: Sequence[tuple[DocumentVersion, Table]]) -> CheckSet: ...
     # WARN severity. One generic relation, same_subject_agrees: two editions that print the same
     # (table, instance, row key, Subject) should print the same value. It covers prior columns
     # against earlier editions, the adopted budget across a year's quarters, and Q4 against the
     # next FY-1 actual. Declared beside it: FYTD deltas, and the occurrence counts of a list
     # table's labels between editions
+
+
+# datadesk/core/checks/run.py
+@dataclass(frozen=True, slots=True)
+class CheckedEdition:
+    dataset: str
+    version: DocumentVersion
+    parsed: tuple[ParsedDocument, ...]   # the file's parse of each of the dataset's tables
+    report: CheckReport                  # the edition's results alone, and every BLOCK finding of
+                                         # coverage, of the parse and of verify_cell_provenance
+    gate: Gate
 def checks_for_document(entry: TableEntry, tables: Sequence[Table], period: Period) -> tuple[CheckSet, ...]: ...
     # entry.checks_for(table.era, period) for each table, plus the family's cross-table checks
+def check_all(parsed: Sequence[ParsedDocument], repo: RepoSnapshot) -> tuple[CheckedEdition, ...]: ...
+    # one CheckedEdition for each (dataset, edition), sorted; ValueError for two files of one
+    # edition. Each edition's checks run on its own tables, so no report holds another
+    # edition's results, and match_acknowledgments gives its gate with scope its file's sha. A
+    # parse that gave no table adds the BLOCK finding no_table, so a Failed or empty parse
+    # never passes. It matches no acknowledgment and reads each cell again with no reading
+    # until step 7 loads the records
 
 
 # datadesk/core/vintage.py
@@ -2689,6 +2729,12 @@ def to_release_rows(dataset: DatasetSpec, version: DocumentVersion, table: Table
 def proof_of(report: CheckReport, gate: Gate, tables: Sequence[Table]) -> ProofMap: ...
 def verify_cell_provenance(table: Table, doc: Document, cut_formats: Sequence[ColumnSpec],
                            readings: Sequence[ReviewedReading]) -> tuple[Finding, ...]: ...
+    # for each cell with words: lex_cell of the words that its refs name in doc, with the
+    # column's spec of the era and its page's source, then the reading the cell names
+    # (review_id or accepted_by) through apply_reading. A cell that differs, a ref that names
+    # no word of doc, as a ref of another file does, and a named reading that readings lack or
+    # that does not apply are the BLOCK finding provenance_mismatch, on the row's page. No dash
+    # rule and no confidence floor applies, so the step that first has either extends it
 def encode_parquet(rows: Sequence[ReleaseRow]) -> bytes: ...   # fixed schema, no timestamps
 def encode_csv(rows: Sequence[ReleaseRow]) -> bytes: ...
 def diff_rows(previous: Sequence[ReleaseRow], current: Sequence[ReleaseRow]) -> RowDiff: ...
@@ -2812,15 +2858,18 @@ bucket. A step that needs another bucket adds a store for it to `Deps`.
 effect. Archived responses live privately at `ocr/<sha>/<page>/<config-hash>.json` (VAL-Q07).
 
 The shell reads repository files once. `gather_repo(root)` reads each file's text at its path in
-the checkout and passes it to a pure loader, and the values make a `RepoSnapshot`. At step 3 the
-snapshot holds `catalog: SourceCatalog` and `index: ArchiveIndex`, from `CATALOG_PATH` in
-`gather.py` and `INDEX_PATH` in `core/fetch.py`, and `gather_repo` returns
-`RepoSnapshot | tuple[Finding, ...]`. The findings are the catalog's, the BLOCK finding
-`catalog_unreadable` when the catalog file cannot be read or is not UTF-8, and the BLOCK finding
-`index_unreadable` when the index file cannot be read, is not UTF-8, or makes `parse_index` raise.
-Later steps add the TOML records, row schemas, the registry and the code tree sha (section 10). An
-executor then holds the snapshot and the plan, and passes both to pure functions only (R3 purity
-finding).
+the checkout and passes it to a pure loader, and the values make a `RepoSnapshot`, which
+`core/context.py` defines (section 2.2). The snapshot holds `catalog: SourceCatalog` and
+`index: ArchiveIndex`, from `CATALOG_PATH` in `gather.py` and `INDEX_PATH` in `core/fetch.py`,
+`registry: Registry`, from every `.toml` file under `REGISTRY_PATH`, and `rows`, one
+`RowSchemaSource` for each `<table>.toml` of `ROWS_PATH`. `gather_repo` returns
+`RepoSnapshot | Refused` (`Refused` of `registry/load.py`), with every finding of the checkout:
+each finding of the four loaders; `catalog_unreadable`, `index_unreadable`,
+`registry_unreadable` or `rowschema_unreadable` for a file that cannot be read or is not UTF-8,
+or a registry or rows folder that is not there; and `index_unreadable` when the index makes
+`parse_index` raise. Step 7 adds the TOML records. The parse cache is dropped (section 18.4), so
+the snapshot holds no code tree sha. An executor then holds the snapshot and the plan, and passes
+both to pure functions only (R3 purity finding).
 
 `load_settings(environ)` reads `DATADESK_R2_ENDPOINT_URL`, `DATADESK_R2_ACCESS_KEY_ID`,
 `DATADESK_R2_SECRET_ACCESS_KEY` and `DATADESK_R2_ARCHIVE_BUCKET`, and no other variable. It returns
@@ -3110,13 +3159,11 @@ def run_parse(deps: Deps, repo: RepoSnapshot) -> ParseOutcome | OcrNeeded:
     if plan.ocr_missing:
         return OcrNeeded(plan.ocr_missing)
     extract_words(deps.store, deps.pdf, deps.cache, plan.extract)       # only what the plan lists
-    results: dict[str, ParseResult] = {}
+    parsed: list[ParsedDocument] = []
     for job in plan.parse:
         doc = merged_document(deps.cache, job.word_keys)                # decode and join pages
-        other = merged_document(deps.cache, job.compare_keys) if job.compare_keys else None
-        result = run_parse_job(job, doc, other, parse_context(job, repo))   # pure
-        results[job.cache_key] = result
-    return ParseOutcome(plan, results)
+        parsed.append(run_parse_job(job, doc, parse_context(job, repo)))   # pure
+    return ParseOutcome(plan, tuple(parsed))
 ```
 
 `plan_parse` decides which words to extract and which OCR responses exist. The executor does not
@@ -3156,7 +3203,7 @@ def release_command(deps: Deps, repo: RepoSnapshot, release_id: str, now: dateti
                     accepted_diff: str | None) -> int:
     parsed = run_parse(deps, repo)                            # editions that need OCR come back
     report_ocr_needed(parsed.ocr_needed)                      # as withheld, not as a stop
-    checked = check_all(parsed, repo)                         # pure: checks, coverage, gates
+    checked = check_all(parsed.parsed, repo)                  # pure: checks, coverage, gates
     previous = load_previous_release(deps.public)             # effect: manifest, rows, pointer etag
     outcome = plan_release(ReleaseInputs(checked, previous, release_id, now, accepted_diff))
     if isinstance(outcome, ReleaseBlocked):
@@ -4631,12 +4678,9 @@ Words are cached because extraction is slow and OCR costs money. There is no sta
 | PDFs | doc sha | bytes | the archive bucket, private at step 3, where the step that first needs a public read decides whether they get a public copy; git-ignored local copy |
 | Reader downloads | file sha | bytes | `phillyledger` cache dir |
 
-The code tree sha is the SHA-256 of every source file under `checkedtables/` and
-`datadesk/core/`, sorted by path (from B). `gather_repo` computes it and passes it in as a value.
-It is coarse on purpose. Any code change re-parses every table, which takes minutes from cached
-words. A per-module key would need an import graph, which is the staleness machinery the old
-system grew. The tool string carries the extraction library version and options, so the cache
-cannot serve words from another extractor.
+The parse-result cache, and the code tree sha its key held, are dropped (section 18.4), so every
+run parses every table from cached words. The tool string carries the extraction library version
+and options, so the cache cannot serve words from another extractor.
 
 Determinism rules:
 
@@ -4799,8 +4843,8 @@ def test_bold_rule_on_a_scan_blocks() -> None:                     # change 5, B
 
 
 def test_fy07_q4_text_layer_disagrees_with_textract() -> None:     # change 3, QCASH-Q23
-    result = run_parse_job(FY07_Q4_JOB, FY07_Q4_TEXT, FY07_Q4_OCR, context(FY07_Q4))
-    flagged = {f.message for f in result.findings if f.code == "source_disagreement"}
+    parsed = run_parse_job(FY07_Q4_JOB, FY07_Q4_TEXT, FY07_Q4_OCR, context(FY07_Q4))
+    flagged = {f.message for f in parsed.result.findings if f.code == "source_disagreement"}
     assert flagged == {"85.8 / 65.8", "109.7 / 108.7", "1,185.9 / 1,165.9"}
 
 
@@ -4985,7 +5029,7 @@ kit size report that CI prints does.
 | `core/domain.py` | `Stage`, `Period`, `EditionKey`, `Via`, `Holding`, `DocumentVersion`, `ArchiveIndex`, `sort_versions`, `index_problem` | 150 |
 | `core/vocab.py` | `Kind`, `Version`, `Window`, `How`, `Dim`, `Quantity`, `DIM_VALUES`, `DEFINITIONS` | 120 |
 | `core/measures.py` | `Basis`, `Stated`, `Derived`, `NotPublished`, `MeasureSpec`, `RowMeasure`, `MeasureSet`, `Scope`, `Subject`, `scope_for`, `measure_for`, `period_of`, `subject_of`, `description` | 230 |
-| `core/context.py` | `ParseContext`, `Parsed`, `Failed` | 80 |
+| `core/context.py` | `RepoSnapshot`, `ParseContext`, `Parsed`, `Failed`, `ParsedDocument` | 80 |
 | `core/periods.py` | fiscal mapping, month matching, window year basis | 200 |
 | `core/catalog.py` | `SourceCatalog`, `SourceEntry`, `DatasetSpec` and their TOML loaders | 160 |
 | `core/listings/document_finder.py` | listing parser for document-finder posts | 160 |
@@ -5004,10 +5048,10 @@ kit size report that CI prints does.
 | `core/ocr.py` | `textract_to_document` | 90 |
 | `core/codec.py` | encode and decode `Document` and `ParseResult`; `render_fixture` | 220 |
 | `core/words_audit.py` | `compare_sources` | 90 |
-| `core/parse_plan.py` | `WordKey`, `word_key`, `WordJob`, `ParseJob`, `ParsePlan`, `OcrPlan`, `plan_parse`, `plan_ocr`, `parse_context`, `run_parse_job` | 215 |
+| `core/parse_plan.py` | `WordKey`, `word_key`, `WordJob`, `ParseJob`, `ParsePlan`, `OcrPlan`, `plan_parse`, `plan_ocr`, `CONFIDENCE_FLOOR`, `parse_context`, `run_parse_job` | 215 |
 | `core/vintage.py` | `VintagePolicy`, `select_canonical` by `Subject` | 100 |
 | `core/checks/series.py` | `cross_edition_checks`, `same_subject_agrees` | 200 |
-| `core/checks/run.py` | `checks_for_document`, `check_all`: checks, coverage, one gate per edition | 150 |
+| `core/checks/run.py` | `CheckedEdition`, `checks_for_document`, `check_all`: checks, coverage, provenance, one gate per edition | 150 |
 | `core/acks_migrate.py` | `propose_rekey` for the 215 old records | 140 |
 | `core/release/rows.py` | `ReleaseRow`, `Proof`, `to_release_rows` | 180 |
 | `core/release/proof.py` | `proof_of` | 110 |
@@ -5043,7 +5087,7 @@ kit size report that CI prints does.
 | `core/tables/supp_capital.py` | capital activity, prior, summary | 140 |
 | `shell/ports.py` | the six protocols | 80 |
 | `shell/settings.py` | `Settings`, `load_settings(environ)` | 50 |
-| `shell/gather.py` | `gather_repo`, `RepoSnapshot`, code tree sha | 110 |
+| `shell/gather.py` | `gather_repo` | 110 |
 | `shell/adapters/http_saved.py` | `Http` adapter over a folder that a browser saved (step 3) | 50 |
 | `shell/adapters/http_httpx.py` | live `Http` adapter (step 13) | 60 |
 | `shell/adapters/s3.py` | `ObjectStore` adapter | 140 |
@@ -5470,6 +5514,12 @@ prints the `TABLE P-1` band (`docs/plans/step-04.md`, facts 1, 2 and 8).
    fund caption. This step ships the files, the manifest and a checksum command. Both the CSV and
    the Parquet file are read back, and their typed contents equal the approved rows.
    **First release-quality dataset.**
+   Step 6 leaves three parts for later steps (`docs/plans/step-06.md`, shape 1). The
+   cross-edition checks of `checks/series.py` wait for step 8 and its first cross-table check,
+   since a `CellSel` cannot name an edition (decision 24). The acknowledgment loader and
+   `load_records` wait for step 7, which has the first record, so `check_all` matches no
+   acknowledgment. The parse cache stays dropped (section 18.4), so `ParseJob` has no cache key,
+   `gather_repo` computes no code tree sha, and `codec` gains nothing.
 7. **Older QCMR positions.** The owner's whole reports from FY2008 to FY2021 indexed by sha;
    `TablePages` records for reports whose P-1 pages code cannot find, scans first;
    `WordSourcePlan` records for scans; `datadesk ocr --spend` for declared pages with no archived

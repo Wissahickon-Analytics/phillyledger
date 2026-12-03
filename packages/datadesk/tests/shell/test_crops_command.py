@@ -21,7 +21,7 @@ from datadesk.core.index import render_index
 from datadesk.shell import cli
 from datadesk.shell.adapters.pdf_pdfplumber import PdfPlumberReader
 from datadesk.shell.cli import CropsStopped, crops_command, main
-from datadesk.shell.gather import CATALOG_PATH
+from datadesk.shell.gather import CATALOG_PATH, REGISTRY_PATH, ROWS_PATH
 from datadesk.shell.report import (
     ROW_PAD,
     CropRow,
@@ -111,6 +111,8 @@ def checkout(root: Path, sha: Sha256 = SHA) -> Path:
         None,
     )
     (root / INDEX_PATH).write_text(render_index(ArchiveIndex((version,))), encoding="utf-8")
+    for folder in (REGISTRY_PATH, ROWS_PATH):
+        shutil.copytree(REPO / folder, root / folder)
     return root
 
 

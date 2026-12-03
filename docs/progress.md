@@ -11,7 +11,7 @@ Every session reads this file first, so it stays short.
 | 3 | Archive for the QCMR from FY2022 | check passed | `step-03/a-index`, `step-03/b-listing`, `step-03/c-fetch-plan`, `step-03/d-shell`, `step-03/e-archive` | November 24, 2026, head `647b868b`, run 45538468977 |
 | 4 | Words: PDF adapter, word cache, codec | check passed | `step-04/a-font-code-cells`, `step-04/b-codec-cache`, `step-04/c-words`, `step-04/d-fixtures`, `step-04/e-crops` | November 26, 2026, head `3c3d6df`, run 45927301261, and the owner's words on the row crops |
 | 5 | QCMR positions parser, registry, row schemas, column vocabulary | check passed | `step-05/a-raised-marks`, `step-05/b-cut`, `step-05/c-rows`, `step-05/d-registry`, `step-05/e-positions`, `step-05/f-vocabulary` | November 28, 2026, head `6848f2e`, run 46194041311 |
-| 6 | Checks, gate and release for positions (first release-quality dataset) | in progress | `step-06/a-check-dsl`, `step-06/b-engine`, `step-06/c-gate` | |
+| 6 | Checks, gate and release for positions (first release-quality dataset) | in progress | `step-06/a-check-dsl`, `step-06/b-engine`, `step-06/c-gate`, `step-06/d-check-all` | |
 | 7 | Older QCMR positions | not started | | |
 | 8 | Cash, O-2, O-3, source comparison, `suggest` | not started | | |
 | 9 | Monthly City and School collections | not started | | |
@@ -54,22 +54,24 @@ Commands that matter and traps in the tooling. A note belongs here only when eve
 session needs it. A note for one later step goes in `docs/plan-notes.md`.
 
 - **What the type rules leave for later steps** (November 25, 2026. Updated November 25, 2026,
-  standards sweep B, and November 26, 2026, S4-B). The owner asked for typer, docstrings and the
-  type rules of the book Robust Python. `CLAUDE.md` (Code) and section 8 of `docs/principles.md`
-  hold them. Standards sweep A brought the code of steps 1 to 3 to the typer and docstring rules,
+  standards sweep B, November 26, 2026, S4-B, and November 30, 2026, S6-D). The owner asked for
+  typer, docstrings and the type rules of the book Robust Python. `CLAUDE.md` (Code) and section
+  8 of `docs/principles.md` hold them. Standards sweep A brought the code of steps 1 to 3 to the
+  typer and docstring rules,
   and ruff checks docstrings in all three packages. Sweep B gave a sha256 the type `Sha256` and
   named the readers' refusals `PeriodRefusal` and `SkipReason`. New code follows the rules. No later
   sweep takes the rest. Asked whether each should wait for the step that next changes its file, the
   owner answered "Yes, wait per step", so each waits for the plan of that step:
-  - `SourceCatalog | tuple[Finding, ...]` and the result of `gather_repo`, which sweep B kept;
   - `Rejection.reason`, which holds `http_<status>` and finding codes beside the period codes;
-  - a URL, a store key, the parse cache key, a `listed_at` stamp and an edition id. The word
-    cache key has its type, `WordKey` (S4-B);
+  - a URL, a store key, a `listed_at` stamp and an edition id. The word cache key has its type,
+    `WordKey` (S4-B). The parse cache is dropped, so no parse cache key needs one (S6-D);
   - the other callers in `datadesk` that tell a union apart with an early `isinstance` return,
     or with a `match` that has no `assert_never`, which
     `rg 'isinstance\(|^\s*match ' packages/datadesk/src` lists. S4-D turned the two in
     `fetch_command` into `match` statements that end in `assert_never`;
   - `phillyledger`, which may not import the kit, so step 13's plan decides how it types a sha.
+  S6-D gave `load_catalog` and `gather_repo` the refusal `Refused` of `core/registry/load.py`,
+  and each command that calls `gather_repo` ends its `match` in `assert_never`.
   `checkedtables/__init__.py` exports nothing yet, so `Sha256` is imported from
   `checkedtables.refs`.
 - **`uv.lock` and `exclude-newer`** (November 22, 2026, step 1). The owner's uv config and
@@ -260,6 +262,15 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   `checks/dsl.py` take 31, and the 10 it takes from `decimal` take 12. The seven types of
   section 2.1 take 47, its private types 18, its one constant 1, and its functions 256. The kit
   size report prints 2,255 lines.
+- **The snapshot, the parse job, `check_all` and provenance against their estimates** (November
+  30, 2026, S6-D). Counted as design section 12 counts: `core/context.py` 103 lines (estimate
+  80), `core/parse_plan.py` 59 before `ParsePlan`, `plan_parse` and `plan_ocr` (215 for the
+  whole module), `core/checks/run.py` 74 (150), `core/release/provenance.py` 81 (90),
+  `shell/gather.py` 96 (110) and `core/catalog.py` 107 (160 with `DatasetSpec`).
+  `core/context.py` held 56 at the head of S5-E, and runs 23 lines past its estimate with
+  `RepoSnapshot`, `ParsedDocument` and the check that a cut holds no word of another file.
+  `shell/cli.py` holds 311 against 246, 2 more than at S4-E, for the import of the moved type
+  and of `Refused`.
 - **Kit modules against their estimates** (November 23, 2026, step 2. Updated November 25,
   2026, standards sweep B, and November 27, 2026, S5-B and S5-C). The kit size report counts lines that
   are not blank, a comment or a docstring, as design section 12 counts. At the head of sweep B,

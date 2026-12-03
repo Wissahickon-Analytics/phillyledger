@@ -1,0 +1,132 @@
+"""Read each cell of a table again from its words, so that a cell changed after parsing is caught.
+
+A hand-edited cell that keeps its words would pass every check that its row still adds up for,
+and a cell may change in a way that keeps every sum. Reading the words again ties each published
+cell to the page (design section 3.2, decision 10).
+"""
+
+from collections.abc import Sequence
+from typing import assert_never
+
+from checkedtables.cells import Amount, Blank, Cell, Dash, NotApplicable, Text, Unreadable
+from checkedtables.columns import ColumnSpec
+from checkedtables.lex import lex_cell
+from checkedtables.records import ReviewedReading, apply_reading
+from checkedtables.refs import WordRef
+from checkedtables.table import Finding, Row, Severity, Table
+from checkedtables.words import Document, Word
+
+
+def verify_cell_provenance(
+    table: Table,
+    doc: Document,
+    cut_formats: Sequence[ColumnSpec],
+    readings: Sequence[ReviewedReading],
+) -> tuple[Finding, ...]:
+    """Return a BLOCK ``provenance_mismatch`` finding for each cell that its words do not give.
+
+    For each cell with words, the words come from `doc` by ref and are lexed with the column's
+    spec and the source of their page, as `assemble` lexes them. When the cell names a reviewed
+    reading, as a reviewed `Amount` or an accepted `Unreadable` does, that reading is applied.
+    The cell must equal the result. A ref that names no word of `doc`, as a ref of another file
+    does, and a reading that `readings` lacks or that does not apply are mismatches too. No
+    dash rule and no confidence floor is applied, so a cell that a `DashRule` or the floor
+    changed is a mismatch.
+
+    Parameters
+    ----------
+    cut_formats : Sequence[ColumnSpec]
+        The columns of the table's era.
+    readings : Sequence[ReviewedReading]
+        The reviewed readings of the document.
+
+    Returns
+    -------
+    tuple[Finding, ...]
+        One finding for each cell that differs, sorted, on its row's page, with the subject
+        ``"<doc sha8>:<table id>:<row key>"`` and a message that opens with the column's name.
+
+    Raises
+    ------
+    KeyError
+        When a column of the table is not in `cut_formats`.
+    """
+    specs = {spec.name: spec for spec in cut_formats}
+    words = {word.ref: word for page in doc.pages for word in page.words}
+    named = {reading.id: reading for reading in readings}
+    found = (
+        _mismatch(table, row, column.name, problem)
+        for row in table.rows
+        for column, cell in zip(table.columns, row.cells, strict=True)
+        if (problem := _problem(cell, specs[column.name], doc, words, named)) is not None
+    )
+    return tuple(sorted(found))
+
+
+def _problem(
+    cell: Cell,
+    spec: ColumnSpec,
+    doc: Document,
+    words: dict[WordRef, Word],
+    readings: dict[str, ReviewedReading],
+) -> str | None:
+    """Return why a cell is not what its words give, or None when it is."""
+    refs = _refs(cell)
+    if not refs:
+        return None
+    if missing := [ref for ref in refs if ref not in words]:
+        return f"no word of the file has the ref {missing[0]}"
+    read = lex_cell([words[ref] for ref in refs], spec, doc.page(refs[0].page).source.kind)
+    review = _review_id(cell)
+    if review is not None:
+        if review not in readings:
+            return f"the cell names the reading {review}, which the records lack"
+        match apply_reading(read, readings[review]):
+            case Finding() as refused:
+                return f"the reading {review} does not apply: {refused.message}"
+            case Amount() | Blank() | Dash() | NotApplicable() | Unreadable() | Text() as applied:
+                read = applied
+            case unhandled:
+                assert_never(unhandled)
+    if read != cell:
+        return f"its words read as {_shown(read)}, and the cell holds {_shown(cell)}"
+    return None
+
+
+def _mismatch(table: Table, row: Row, column: str, problem: str) -> Finding:
+    subject = f"{table.doc_sha256[:8]}:{table.id}:{row.key}"
+    return Finding(Severity.BLOCK, "provenance_mismatch", subject, f"{column}: {problem}", row.page)
+
+
+def _refs(cell: Cell) -> tuple[WordRef, ...]:
+    match cell:
+        case Blank():
+            return ()
+        case Amount() | Dash() | NotApplicable() | Unreadable() | Text():
+            return cell.words
+        case _:
+            assert_never(cell)
+
+
+def _review_id(cell: Cell) -> str | None:
+    """Return the reviewed reading that a cell names: a reviewed `Amount`'s or an acceptance."""
+    match cell:
+        case Amount():
+            return cell.review_id
+        case Unreadable():
+            return cell.accepted_by
+        case Blank() | Dash() | NotApplicable() | Text():
+            return None
+        case _:
+            assert_never(cell)
+
+
+def _shown(cell: Cell) -> str:
+    """Name a cell for a person: an `Amount` by its number, any other cell by its type."""
+    match cell:
+        case Amount():
+            return format(cell.printed, "f")
+        case Blank() | Dash() | NotApplicable() | Unreadable() | Text():
+            return type(cell).__name__
+        case _:
+            assert_never(cell)

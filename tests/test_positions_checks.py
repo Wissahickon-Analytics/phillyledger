@@ -1,13 +1,26 @@
 from collections import Counter
+from collections.abc import Callable
 from dataclasses import replace
+from decimal import Decimal
+from functools import cache
 
+import pytest
 from packages.datadesk.tests.fixtures.p1 import RUNS
-from tests.test_qcmr_positions import context, table_of
+from tests.test_qcmr_positions import BY_EDITION, context, document, run_pages, table_of
+from tests.test_registry_data import REPO, versions
 
-from checkedtables.cells import Amount
+from checkedtables.cells import Amount, Blank
 from checkedtables.checks.engine import FailureKey, Operand, Outcome, run_checks
-from checkedtables.table import Row, RowKey, RowKind, Table, TableId
-from datadesk.core.tables.qcmr_positions import checks_for
+from checkedtables.checks.report import render_text
+from checkedtables.refs import Sha256
+from checkedtables.table import Row, RowKey, RowKind, Severity, Table, TableId
+from checkedtables.words import Document
+from datadesk.core.checks.run import check_all
+from datadesk.core.context import Failed, Parsed, ParsedDocument, RepoSnapshot
+from datadesk.core.parse_plan import ParseJob, parse_context, run_parse_job
+from datadesk.core.release.provenance import verify_cell_provenance
+from datadesk.core.tables.qcmr_positions import ERAS, TABLE, checks_for
+from datadesk.shell.gather import gather_repo
 
 FUND_COLUMNS = tuple(
     f"{group}_{fund}"
@@ -23,6 +36,9 @@ ROW_CHECKS = (
 )
 CellAt = tuple[TableId, RowKey, str]
 Instance = tuple[CellAt, tuple[CellAt, ...]]
+FIRST, LAST = RUNS[0].edition, RUNS[-1].edition
+SEPTEMBER_2022, DECEMBER_2022 = "qcmr:2022-09-30:none", "qcmr:2022-12-31:none"
+FINANCE = RowKey.of(dept="phl_dept_finance")
 
 
 def at(operand: Operand) -> CellAt:
@@ -54,20 +70,22 @@ def expected_instances(table: Table) -> dict[FailureKey, Instance]:
     return found
 
 
-def planted(table: Table, cell: CellAt) -> Table:
+def planted(
+    table: Table, cell: CellAt, printed: Callable[[Decimal], Decimal] = lambda p: p + 1
+) -> Table:
     _, key, column = cell
     index = [each.name for each in table.columns].index(column)
 
-    def one_more(row: Row) -> Row:
+    def edited(row: Row) -> Row:
         if row.key != key:
             return row
         amount = row.cells[index]
         assert isinstance(amount, Amount), cell
         cells = list(row.cells)
-        cells[index] = replace(amount, printed=amount.printed + 1)
+        cells[index] = replace(amount, printed=printed(amount.printed))
         return replace(row, cells=tuple(cells))
 
-    return replace(table, rows=tuple(one_more(row) for row in table.rows))
+    return replace(table, rows=tuple(edited(row) for row in table.rows))
 
 
 def first_totals(expected: dict[FailureKey, Instance]) -> list[CellAt]:
@@ -107,3 +125,189 @@ def test_each_positions_check_evaluates_in_every_edition() -> None:
                     assert result.outcome is Outcome.PASS, (run.edition, cell, result)
         evaluated += len(report.results)
     assert evaluated == 4 * 1_174 + 600 + 180
+
+
+@cache
+def repo() -> RepoSnapshot:
+    snapshot = gather_repo(REPO)
+    assert isinstance(snapshot, RepoSnapshot), snapshot
+    return snapshot
+
+
+def job(edition: str) -> ParseJob:
+    return ParseJob(versions()[edition].sha256, TABLE, ())
+
+
+@cache
+def parsed_document(edition: str) -> ParsedDocument:
+    run = BY_EDITION[edition]
+    return run_parse_job(
+        job(edition), document(run, run_pages(run)), parse_context(job(edition), repo())
+    )
+
+
+def table_in(parsed: ParsedDocument) -> Table:
+    assert isinstance(parsed.result, Parsed), parsed.result
+    (table,) = parsed.result.tables
+    return table
+
+
+def with_table(parsed: ParsedDocument, table: Table) -> ParsedDocument:
+    assert isinstance(parsed.result, Parsed), parsed.result
+    return replace(parsed, result=replace(parsed.result, tables=(table,)))
+
+
+def in_another_file(table: Table, cell: CellAt, sha: Sha256) -> Table:
+    _, key, column = cell
+    index = [each.name for each in table.columns].index(column)
+
+    def moved(row: Row) -> Row:
+        if row.key != key:
+            return row
+        amount = row.cells[index]
+        assert isinstance(amount, Amount), cell
+        words = tuple(replace(ref, doc_sha256=sha) for ref in amount.words)
+        cells = list(row.cells)
+        cells[index] = replace(amount, words=words)
+        return replace(row, cells=tuple(cells))
+
+    return replace(table, rows=tuple(moved(row) for row in table.rows))
+
+
+def blanked(table: Table, column: str) -> Table:
+    index = [each.name for each in table.columns].index(column)
+    rows = tuple(
+        replace(row, cells=tuple(Blank() if at == index else c for at, c in enumerate(row.cells)))
+        for row in table.rows
+    )
+    return replace(table, rows=rows)
+
+
+def test_the_gate_passes_for_each_of_the_20_editions() -> None:
+    checked = check_all([parsed_document(run.edition) for run in RUNS], repo())
+    assert [each.version.edition.id() for each in checked] == [run.edition for run in RUNS]
+    for each in checked:
+        edition = each.version.edition.id()
+        assert each.dataset == "qcmr_positions", edition
+        assert each.parsed == (parsed_document(edition),), edition
+        table = table_in(parsed_document(edition))
+        assert table == table_of(edition), edition
+        assert each.gate.passed, render_text(each.report, each.gate)
+        assert each.gate.covered == (), edition
+        keys = [result.key for result in each.report.results]
+        assert len(keys) == len(set(keys)), edition
+        assert set(keys) == set(expected_instances(table)), edition
+        assert each.report.findings == (), edition
+
+
+def test_a_hand_edited_cell_value_is_caught() -> None:
+    parsed = parsed_document(LAST)
+    table = table_in(parsed)
+    columns = ERAS[0].columns
+    assert verify_cell_provenance(table, parsed.doc, columns, ()) == ()
+    cell = (table.id, FINANCE, "actual_total")
+    row = table.row(FINANCE)
+    assert row is not None
+    other_file = versions()[FIRST].sha256
+    for changed in (
+        planted(table, cell),
+        planted(table, cell, lambda _: Decimal(0)),
+        in_another_file(table, cell, other_file),
+    ):
+        found = verify_cell_provenance(changed, parsed.doc, columns, ())
+        subject = f"{table.doc_sha256[:8]}:{TABLE}:{FINANCE}"
+        assert [(f.severity, f.code, f.subject, f.page) for f in found] == [
+            (Severity.BLOCK, "provenance_mismatch", subject, row.page)
+        ]
+        assert found[0].message.startswith("actual_total: ")
+        (checked,) = check_all([with_table(parsed, changed)], repo())
+        assert not checked.gate.passed
+        assert found[0] in checked.gate.findings
+
+
+def test_no_edition_s_report_holds_another_edition_s_results() -> None:
+    clean = parsed_document(FIRST)
+    broken = parsed_document(LAST)
+    changed = planted(table_in(broken), (table_in(broken).id, FINANCE, "actual_total"))
+    checked = check_all([with_table(broken, changed), clean], repo())
+    assert [each.version for each in checked] == [clean.version, broken.version]
+    for each in checked:
+        sha = each.version.sha256
+        assert {result.key.doc_sha256 for result in each.report.results} == {sha}
+        assert all(finding.subject.startswith(sha[:8]) for finding in each.report.findings)
+    first, last = checked
+    assert render_text(first.report, first.gate) == (
+        f"gate passed: results {len(first.report.results)}, failures 0, covered 0\n"
+    )
+    assert not last.gate.passed
+    assert len(last.report.failures()) == 3
+
+
+def test_a_coverage_finding_blocks_its_own_edition_and_no_other() -> None:
+    clean = parsed_document(FIRST)
+    blank = parsed_document(LAST)
+    without = with_table(blank, blanked(table_in(blank), "over_under"))
+    checked = check_all([without, clean], repo())
+    first, last = checked
+    assert first.version == clean.version and first.gate.passed
+    sha8 = blank.version.sha256[:8]
+    assert [(f.code, f.subject) for f in last.gate.findings] == [
+        ("check_all_missing", f"{sha8}:{TABLE}:variance")
+    ]
+    assert last.gate.blocking == ()
+    assert not last.gate.passed
+
+
+def test_a_parse_that_failed_gives_a_gate_that_does_not_pass() -> None:
+    doc = Document(versions()[LAST].sha256, ())
+    failed = run_parse_job(job(LAST), doc, parse_context(job(LAST), repo()))
+    assert isinstance(failed.result, Failed)
+    (checked,) = check_all([failed], repo())
+    blocks = tuple(f for f in failed.result.findings if f.severity is Severity.BLOCK)
+    assert blocks != ()
+    assert checked.gate.findings == tuple(sorted(blocks))
+    assert checked.report.results == ()
+    assert not checked.gate.passed
+
+
+def test_an_edition_whose_parse_gives_no_table_does_not_pass() -> None:
+    parsed = parsed_document(LAST)
+    empty = replace(parsed, result=Parsed((), (), (), frozenset()))
+    (checked,) = check_all([empty], repo())
+    assert checked.report.results == ()
+    sha8 = parsed.version.sha256[:8]
+    assert [(f.severity, f.code, f.subject) for f in checked.gate.findings] == [
+        (Severity.BLOCK, "no_table", f"{sha8}:{TABLE}")
+    ]
+    assert not checked.gate.passed
+
+
+def test_a_wrong_sha_stops_run_parse_job() -> None:
+    run = BY_EDITION[DECEMBER_2022]
+    december = document(run, run_pages(run))
+    for job_of, context_of in (
+        (DECEMBER_2022, SEPTEMBER_2022),
+        (SEPTEMBER_2022, SEPTEMBER_2022),
+        (SEPTEMBER_2022, DECEMBER_2022),
+    ):
+        with pytest.raises(ValueError, match=december.sha256[:8]):
+            run_parse_job(job(job_of), december, parse_context(job(context_of), repo()))
+
+
+def test_a_parsed_table_refuses_the_cut_of_another_report() -> None:
+    september = parsed_document(SEPTEMBER_2022).result
+    december = parsed_document(DECEMBER_2022).result
+    assert isinstance(september, Parsed) and isinstance(december, Parsed)
+    with pytest.raises(ValueError, match=december.tables[0].doc_sha256[:8]):
+        replace(september, cuts=december.cuts)
+
+
+def test_a_parsed_document_refuses_parts_of_another_file_or_table() -> None:
+    september = parsed_document(SEPTEMBER_2022)
+    december = parsed_document(DECEMBER_2022)
+    with pytest.raises(ValueError, match=december.version.sha256[:8]):
+        replace(september, doc=december.doc)
+    with pytest.raises(ValueError, match=december.version.sha256[:8]):
+        replace(september, result=december.result)
+    with pytest.raises(ValueError, match="qcmr_cash"):
+        replace(september, table="qcmr_cash")

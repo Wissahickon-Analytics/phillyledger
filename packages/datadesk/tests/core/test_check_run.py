@@ -1,0 +1,54 @@
+from datetime import date
+
+import pytest
+
+from checkedtables.refs import Sha256
+from checkedtables.table import Finding, Severity, Table, TableId
+from checkedtables.words import Document
+from datadesk.core.catalog import SourceCatalog
+from datadesk.core.checks.run import check_all, checks_for_document
+from datadesk.core.context import Failed, ParsedDocument, RepoSnapshot
+from datadesk.core.domain import ArchiveIndex, DocumentVersion, EditionKey, Period
+from datadesk.core.registry.model import Registry
+from datadesk.core.tables.catalog import entry
+from datadesk.core.tables.qcmr_positions import TABLE, checks_for
+
+JUNE = Period(date(2025, 4, 1), date(2025, 6, 30))
+SEPTEMBER = Period(date(2025, 7, 1), date(2025, 9, 30))
+REPO = RepoSnapshot(SourceCatalog(()), ArchiveIndex(()), Registry((), (), ()), ())
+
+
+def version(sha: Sha256, period: Period) -> DocumentVersion:
+    return DocumentVersion(sha, EditionKey("qcmr", period), "1", (), "title", period, None)
+
+
+def failed(sha: Sha256, period: Period) -> ParsedDocument:
+    finding = Finding(Severity.BLOCK, "table_not_found", f"{sha[:8]}:{TABLE}", "no band")
+    return ParsedDocument(version(sha, period), TABLE, Document(sha, ()), Failed((finding,)))
+
+
+def test_check_all_gives_one_checked_edition_for_each_edition_sorted() -> None:
+    september = failed(Sha256("a" * 64), SEPTEMBER)
+    june = failed(Sha256("b" * 64), JUNE)
+    checked = check_all([september, june], REPO)
+    assert [(each.dataset, each.version, each.parsed) for each in checked] == [
+        ("qcmr_positions", june.version, (june,)),
+        ("qcmr_positions", september.version, (september,)),
+    ]
+    for each, document in zip(checked, (june, september), strict=True):
+        assert isinstance(document.result, Failed)
+        assert each.report.results == ()
+        assert each.gate.findings == document.result.findings
+        assert not each.gate.passed
+
+
+def test_check_all_refuses_two_files_of_one_edition() -> None:
+    first = failed(Sha256("a" * 64), JUNE)
+    second = failed(Sha256("b" * 64), JUNE)
+    with pytest.raises(ValueError, match="aaaaaaaa"):
+        check_all([first, second], REPO)
+
+
+def test_checks_for_document_declares_the_checks_of_each_table_s_era() -> None:
+    table = Table(TableId(TABLE), Sha256("a" * 64), "p1_ten_columns", (35,), (), ())
+    assert checks_for_document(entry(TABLE), [table], JUNE) == (checks_for("p1_ten_columns", JUNE),)

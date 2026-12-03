@@ -77,3 +77,26 @@ to `docs/plans/step-06.md`.
   `capitals = 0` turned a covered failure into a mismatch
   (`test_the_callers_decimal_context_changes_no_gate_row_or_text`). Design sections 2.1, 3.1, 8.3
   and 8.4.
+- **S6-D built one gate for each edition, and settled what the design left open** (November 30,
+  2026, S6-D). Shapes 1, 4, 5, 6 and 7 are built as the plan gives them. `RepoSnapshot` moves to
+  `core/context.py` with `registry` and `rows`, and `gather_repo` and `load_catalog` return
+  `Refused`. `ParseJob` loses `compare_keys` and `cache_key`, and `run_parse_job` loses its
+  `compare` document and returns a `ParsedDocument`. Step 8 adds the compared source back. The
+  build chose six rules. `gather_repo` refuses a checkout with no registry or rows folder, and
+  reads each `<table>.toml` as that table's schema, so the shell tests' checkouts copy both
+  folders. `ParsedDocument` refuses words or a table of another file, and a table of another
+  name. `check_all` runs each edition's checks on that edition's tables alone (follow-up 2 of
+  pull request 67, `test_no_edition_s_report_holds_another_edition_s_results`). It gives a parse
+  with no table the BLOCK finding `no_table`, since a check set whose name matches no table gives
+  an empty report with no finding (follow-up 17 of pull request 65,
+  `test_an_edition_whose_parse_gives_no_table_does_not_pass`). It raises `ValueError` for two
+  files of one edition, since a `CheckedEdition` has one version. Its report holds the BLOCK
+  findings of the parse and of provenance beside coverage's, since `match_acknowledgments` reads
+  a gate's findings from the report. `verify_cell_provenance` keeps the design's signature. It
+  finds a reading by the id the cell names, not by its box, and applies no dash rule and no
+  confidence floor, so a cell that either one changed would be a mismatch. No P-1 cell has a
+  dash, a reading or an OCR word, and `docs/plan-notes.md` leaves the rest to steps 7 and 9. A
+  ref of another file names no word of the document, so it gives the finding of a ref that
+  names no word, and a separate check for it caught nothing more. P-1 gives one table
+  for each file, so `check_all` settles none of follow-ups 2 and 3 of pull request 65 or 3 and 7
+  of pull request 67. Design sections 2.2, 3.2, 4, 4.4, 10, 12 and 15.

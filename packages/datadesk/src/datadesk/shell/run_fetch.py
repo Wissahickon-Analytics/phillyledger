@@ -6,9 +6,9 @@ from functools import partial
 from hashlib import sha256
 
 from checkedtables.refs import Sha256
+from datadesk.core.context import RepoSnapshot
 from datadesk.core.fetch import Fetched, FetchPlan, plan_fetch
 from datadesk.core.watch import WatchPlan
-from datadesk.shell.gather import RepoSnapshot
 from datadesk.shell.ports import CreateOnly, Deps, EffectError, ObjectStore, PreconditionFailed
 
 TRIES = 3
