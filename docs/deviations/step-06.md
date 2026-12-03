@@ -363,3 +363,15 @@ to `docs/plans/step-06.md`.
   `BANNED_METHOD_CALLS` in `tests/test_purity.py` gains `utcnow`, which read the clock past the
   scan (follow-up 8 of pull request 72). A `utcnow()` planted in `core/tables/birt.py` passed
   the purity test at `613d37d` and fails it now. Design section 11.1.
+- **The owner kept the calls and the definitions** (December 1, 2026). Pull request 73 records
+  that on December 1, 2026 the owner read the 60 calls of pull requests 69 to 73 and the 38
+  vocabulary definitions on one page and answered "Keep all". Each call above stays worded as a
+  choice of the build, which he read and kept.
+- **Release `2026.12.02`** (December 2, 2026). The release was published from `613d37d`, on the
+  owner's words "Publish 2026.12.02" in the session of pull request 73. Its three data files
+  have these shas, which
+  `test_the_plan_of_the_20_tables_gives_the_data_files_of_release_2026_12_02` requires:
+  - `qcmr_positions.parquet`: `10eeb21f3efcc61d6d44ccf09e0edfd4c30d9094d7a27b17a68c163ac599d35c`
+  - `qcmr_positions.csv`: `a2331b51606bb1641164ba9419802985fbc87c8bb10ed52b603e60cf255a8a72`
+  - `qcmr_positions.checks.parquet`:
+    `b157155f22e15517fab51bad204911d5cd4ad812b8572cffa367086dd7ee3293`
