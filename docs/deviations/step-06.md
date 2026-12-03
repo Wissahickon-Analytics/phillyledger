@@ -353,3 +353,9 @@ to `docs/plans/step-06.md`.
   (follow-up 8 of pull request 73).
   `test_a_published_file_that_reads_back_short_stops_before_the_pointer_moves` and
   `test_the_pointer_moves_after_every_public_file` failed at `613d37d`. Design section 4.5.
+- **A checked edition refuses a parse of another version** (December 2, 2026, the cleanup, K5).
+  `CheckedEdition` raises `ValueError` when a member of `parsed` has another `version` than
+  the edition's. `check_all` never builds one, and such an edition would publish one edition's
+  count under another's period (follow-up 7 of pull request 72).
+  `test_a_checked_edition_refuses_a_parse_of_another_version` failed at `613d37d`. Design section
+  3.2.

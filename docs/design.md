@@ -2727,6 +2727,7 @@ class CheckedEdition:
                                          # coverage, of the parse, of verify_cell_provenance and
                                          # of the dataset's withheld records
     gate: Gate
+    # the constructor refuses a member of parsed whose version is not version
 def checks_for_document(entry: TableEntry, tables: Sequence[Table], period: Period) -> tuple[CheckSet, ...]: ...
     # entry.checks_for(table.era, period) for each table, plus the family's cross-table checks
 def check_all(parsed: Sequence[ParsedDocument], repo: RepoSnapshot) -> tuple[CheckedEdition, ...]: ...

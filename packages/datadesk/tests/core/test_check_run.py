@@ -94,3 +94,12 @@ def test_a_failed_parse_blocks_its_own_gate_whatever_its_findings_name(
     found = [(f.severity, f.code, f.subject) for f in checked.gate.findings]
     assert found == [(Severity.BLOCK, code, f"{sha8}:{TABLE}") for code, sha8 in expected]
     assert not checked.gate.passed
+
+
+def test_a_checked_edition_refuses_a_parse_of_another_version() -> None:
+    (june,) = check_all([failed(Sha256("a" * 64), JUNE)], REPO)
+    september = failed(Sha256("b" * 64), SEPTEMBER)
+    with pytest.raises(ValueError, match="bbbbbbbb"):
+        replace(june, parsed=(*june.parsed, september))
+    with pytest.raises(ValueError, match="aaaaaaaa"):
+        replace(june, version=september.version)

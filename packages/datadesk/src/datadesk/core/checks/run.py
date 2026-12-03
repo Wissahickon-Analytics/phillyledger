@@ -40,6 +40,11 @@ class CheckedEdition:
         withheld records, sorted.
     gate : Gate
         The gate of the edition's file.
+
+    Raises
+    ------
+    ValueError
+        When a member of `parsed` is a parse of another version than `version`.
     """
 
     dataset: str
@@ -47,6 +52,12 @@ class CheckedEdition:
     parsed: tuple[ParsedDocument, ...]
     report: CheckReport
     gate: Gate
+
+    def __post_init__(self) -> None:
+        """Refuse a parse of another version."""
+        if others := sorted({d.version.sha256 for d in self.parsed if d.version != self.version}):
+            named = ", ".join(sha[:8] for sha in others)
+            raise ValueError(f"the edition of {self.version.sha256[:8]} holds the parse of {named}")
 
 
 def checks_for_document(
