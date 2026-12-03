@@ -417,3 +417,39 @@ to `docs/plans/step-06.md`.
   - `qcmr_positions.csv`: `a2331b51606bb1641164ba9419802985fbc87c8bb10ed52b603e60cf255a8a72`
   - `qcmr_positions.checks.parquet`:
     `b157155f22e15517fab51bad204911d5cd4ad812b8572cffa367086dd7ee3293`
+- **A derived column is dated by the operand it names** (December 3, 2026, the derived-period
+  fix, `docs/plans/derived-period.md`). Codex's review of the design after step 6 found that
+  release `2026.12.02` dates each `over_under` row by the fiscal year of the adopted budget,
+  where the page prints it under MONTH END ACTUAL for the period ending at the quarter end
+  (`docs/reviews/codex-2026-12-03.md`, finding 1). The cause was the rule of section 2.2 that a
+  derived column takes its window and period from its first operand. `Derived` gains
+  `dated_by`, and `dated_as` follows it to a stated column. A column whose operands are dated in
+  more than one window, year or month and that names none is refused, so the next table cannot
+  repeat the defect by leaving the field out. A rule by `How` cannot tell `over_under` from
+  `bib_history` `budget_increase`, and a window of the column's own would repeat an operand.
+  Table P-1 names `actual_total` (decision 27). The writer no longer refuses a column derived
+  from a derived column (finding 10). The catalog rule dates each column on a row that no
+  override meets, since a `RowKey` has at least one part, and on each row that a set of
+  overrides can meet together.
+  - The runs at the head. Only the 1,174 `over_under` rows change: `window` in all 1,174,
+    `period_start` in 880 and `period_end` in 880, and no other field of the 11,704 rows (fact
+    1). Each takes its `actual_total` row's window, `value_year` and period
+    (`test_every_over_under_row_is_dated_as_its_actual_total_row`). The 4,696 rows under MONTH
+    END ACTUAL end on the day their page prints, where 880 did not
+    (`test_a_month_end_row_ends_on_the_day_its_page_prints`). Set back, the rows encode to the
+    two rows files of `2026.12.02` by sha
+    (`test_only_the_variance_s_window_and_period_differ_from_release_2026_12_02`).
+  - The pin. `PINNED_DATA_FILES` in `tests/test_positions_release_plan.py` holds the shas of the
+    plan of the 20 tables: Parquet
+    `5d72955b409441884c47dec51fa487dde0a20ccfa7f3a134a8dfb92614c86d48`, CSV
+    `1a439c59ba0da5c71d2d7454ab98db08b6347431494d48deca226c504b5eb425`, and the checks file
+    unchanged at `b157155f22e15517fab51bad204911d5cd4ad812b8572cffa367086dd7ee3293`.
+    `test_the_plan_of_the_20_tables_gives_the_pinned_data_files` requires them and replaces
+    `test_the_plan_of_the_20_tables_gives_the_data_files_of_release_2026_12_02`.
+    `RELEASE_2026_12_02` stays for the set-back test.
+  - The call. The manifest gets no line about `2026.12.02`, since the bucket is private until
+    step 13 and a dataset note prints in every later manifest. That the call stands is the
+    planning hub's reading of the owner's "Go on all three", which decision 28 records. A later
+    release can add the line.
+  - Design sections 2.2, 3.2, 5.1, 5.2, 6.4, 11.2, 12.3 and 16 (decisions 27 and 28). Section
+    17.2 now counts 39 fields of `ReleaseRow` (finding 15).

@@ -88,14 +88,18 @@ def measures(era: Era, scope: Scope) -> MeasureSet:
 
     Each count is a level, so the quarter-end count of a Q4 edition and the prior-year count of
     the next Q1 are one subject. The tenth column is the adopted total less the quarter-end
-    total, so a positive value is under budget.
+    total, so a positive value is under budget. It prints under MONTH END ACTUAL, and is dated
+    at the quarter end, as `actual_total` is (decision 27).
     """
     by_fund = tuple(
         _count(f"{group}_{fund}", replace(meaning, dims=((Dim.FUND, fund_id),)))
         for group, meaning in _GROUP_MEANINGS
         for fund, fund_id in _FUND_IDS
     )
-    variance = _count("over_under", Derived(How.DIFFERENCE, of=("adopted_total", "actual_total")))
+    variance = _count(
+        "over_under",
+        Derived(How.DIFFERENCE, of=("adopted_total", "actual_total"), dated_by="actual_total"),
+    )
     return MeasureSet((*by_fund, variance))
 
 

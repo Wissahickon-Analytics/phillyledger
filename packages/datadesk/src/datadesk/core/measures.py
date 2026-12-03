@@ -99,19 +99,26 @@ class Derived:
         whole. The other ways take two.
     dims : Dims
         For a share, the part of the whole that the column holds.
+    dated_by : str or None
+        The operand whose window and period the column is published under, followed by
+        `dated_as` to a stated column. None when every operand covers one window and period.
 
     Raises
     ------
     ValueError
-        When `of` names another count of operands than `how` takes.
+        When `of` names another count of operands than `how` takes, or `dated_by` is not one
+        of `of`.
     """
 
     how: How
     of: tuple[str, ...]
     dims: Dims = ()
+    dated_by: str | None = None
 
     def __post_init__(self) -> None:
-        """Refuse a count of operands that `how` does not take."""
+        """Refuse a dating operand outside `of`, and a count of operands `how` does not take."""
+        if self.dated_by is not None and self.dated_by not in self.of:
+            raise ValueError(f"{self.dated_by} is not an operand of {self.of}")
         if self.how is How.DIFFERENCE and len(self.of) < 2:
             raise ValueError(f"a difference takes two or more operands, not {self.of}")
         if self.how is How.SHARE and len(self.of) != 1:
@@ -317,6 +324,50 @@ def period_of(stated: Stated, scope: Scope) -> Period:
             return fiscal_period(stated.window, calendar_year, (1, 12))
         case _:
             assert_never(stated.window)
+
+
+def dated_as(measures: MeasureSet, row: RowKey, column: str) -> Stated:
+    """Return the stated column whose window and period a column is published under.
+
+    A stated column is dated as itself. A derived column that names `dated_by` is dated as that
+    operand is, so an operand that is itself derived is followed to a stated column. A derived
+    column that names none is dated as its first operand, when every operand is dated in one
+    window, year and month. Each column on the way takes its spec on `row`, through
+    `measure_for`.
+
+    Raises
+    ------
+    ValueError
+        When the operands of a column that names none are dated in more than one window, year
+        or month, a column on the way is `NotPublished`, a column dates itself, or two
+        overrides of a column on the way match the row.
+    KeyError
+        When the set holds no spec of a column on the way.
+    """
+    return _dated_as(measures, row, column, ())
+
+
+def _dated_as(measures: MeasureSet, row: RowKey, column: str, through: tuple[str, ...]) -> Stated:
+    """Date a column as `dated_as` does, where `through` holds the columns that led to it."""
+    if column in through:
+        raise ValueError(f"{column} dates itself, through {', '.join(through)}")
+    on_the_way = (*through, column)
+    match measure_for(measures, row, column).meaning:
+        case Stated() as stated:
+            return stated
+        case Derived(dated_by=str() as dating):
+            return _dated_as(measures, row, dating, on_the_way)
+        case Derived(of=of):
+            found = [_dated_as(measures, row, operand, on_the_way) for operand in of]
+            if len({(each.window, each.year, each.month) for each in found}) > 1:
+                raise ValueError(
+                    f"{column} reads columns of more than one period and names none to date it"
+                )
+            return found[0]
+        case NotPublished():
+            raise ValueError(f"{column} is not published, so it dates no column")
+        case unhandled:
+            assert_never(unhandled)
 
 
 def subject_of(spec: MeasureSpec, scope: Scope) -> Subject | None:

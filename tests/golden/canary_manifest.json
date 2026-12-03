@@ -26,15 +26,15 @@
           "format": "csv",
           "path": "qcmr_positions.csv",
           "role": "rows",
-          "sha256": "c005d4461fbbed86ad6a7fbccd07b586f42fc3b6992269a0b6c492a18db9e6b7",
-          "size": 585264
+          "sha256": "c001a2366f6c790abb8550674ad85f01a06960b9d8d73f97e78891bf5b13f569",
+          "size": 584760
         },
         {
           "format": "parquet",
           "path": "qcmr_positions.parquet",
           "role": "rows",
-          "sha256": "498ddcb061ff95c37157557cffed35d00e2003792ddb220fc2d9fced32515a6a",
-          "size": 22648
+          "sha256": "705dc647bd822dfaafbe93413afecb5af3e1b24be7d4ce37920534b9f3e0ee35",
+          "size": 22301
         }
       ],
       "id": "qcmr_positions",
