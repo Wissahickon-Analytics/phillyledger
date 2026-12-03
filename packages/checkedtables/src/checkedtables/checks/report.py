@@ -1,6 +1,6 @@
 """The rows of a release's checks file, and the text a person reads, from a report and its gate.
 
-Neither prints a cell's value, so a checks file names a withheld cell and never shows it
+`report_rows` writes no cell's value, so a checks file names a withheld cell and never shows it
 (decision 23, design section 8.3).
 """
 

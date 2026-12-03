@@ -121,8 +121,7 @@ def render_plan(outcome: ReleasePlanned | ReleaseBlocked) -> str:
     dataset with its counts, each blocked edition and withheld record, the diff, and the
     pointer's move. A blocked plan gives each finding that stops it, and its diff. The diff is
     its sha and the count of each list, and then each key and entity change, which the owner
-    reads before he accepts the sha. No row that is added, removed or changes its value is
-    printed, so the first release of 11,704 rows prints in a few lines.
+    reads before he accepts the sha.
     """
     match outcome:
         case ReleasePlanned(plan=plan):

@@ -122,7 +122,7 @@ def load_previous_release(public: ObjectStore) -> PreviousRelease | None:
     when the two differ, so the etag kept is that of the body read. The manifest's bytes must
     have the sha the pointer gives, and each dataset's Parquet rows file the sha the manifest
     gives. Its rows must be of that dataset, as many as the manifest's count, and of exactly
-    the manifest's editions, since a file cut short can decode with fewer rows and no error.
+    the manifest's editions.
 
     Returns
     -------

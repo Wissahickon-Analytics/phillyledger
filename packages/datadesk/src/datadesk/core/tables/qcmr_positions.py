@@ -12,8 +12,6 @@ counts positions at a point in time, in the General fund, in the other funds or 
 the end of the prior fiscal year, in the year's adopted budget, or at the end of the edition's
 quarter. The tenth is the adopted total less the quarter-end total.
 
-`checks_for` declares the arithmetic of QPOS section 5, all of it exact.
-
 The rows are the closed schema of ``datadesk/data/rows/qcmr_positions.toml``, and the registry
 spells every department (design section 7.2).
 """

@@ -137,7 +137,7 @@ class ReleaseRow:
         thousands.
     value_year : int
         The year of the period's end: the City's fiscal year, which starts on July 1, for
-        quarter, fiscal_ytd and fiscal_year (decision 25), and the calendar year otherwise.
+        quarter (decision 25), fiscal_ytd and fiscal_year, and the calendar year otherwise.
     period_start, period_end : date
         The first and last day the column covers in this edition, both included.
     reading : Reading
@@ -395,10 +395,10 @@ def _joined(parts: Iterable[tuple[str, str]]) -> str:
 
 
 def _scaled(printed: Decimal, scale: Decimal) -> Decimal:
-    """Multiply a printed number by its column's scale exactly, whatever the caller's context.
+    """Multiply a printed number by its column's scale, whatever the caller's context.
 
-    At `MAX_PREC` digits and the widest exponent range, a product never rounds. The context sets
-    every field, so none comes from the caller's context or from `DefaultContext`.
+    The context sets every field, so none comes from the caller's context or from
+    `DefaultContext`.
     """
     context = Context(
         prec=MAX_PREC,

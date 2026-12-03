@@ -130,7 +130,7 @@ class Gate:
         Each expectation whose failure differs from it in residual, page or `operands`, with
         the id of its acknowledgment and the failure.
     double_covered : tuple[Result, ...]
-        Each failure that two or more expectations claim. It is in no other list.
+        Each failure that two or more expectations claim.
     refused : tuple[tuple[str, ExpectedFailure], ...]
         Each expectation whose row key has an occurrence part, which print order gives, so it
         is never matched (change 6).

@@ -1128,7 +1128,7 @@ class Gate:
     findings: tuple[Finding, ...]                    # BLOCK findings in scope (parse, coverage)
     unused: tuple[tuple[str, ExpectedFailure], ...]
     mismatched: tuple[tuple[str, ExpectedFailure, Result], ...]
-    double_covered: tuple[Result, ...]               # claimed twice or more; in no other list
+    double_covered: tuple[Result, ...]               # claimed twice or more
     refused: tuple[tuple[str, ExpectedFailure], ...] # expectations on occurrence-numbered keys
 
     @property
@@ -1811,7 +1811,7 @@ class ReleaseRow:
     mark_meaning: str | None       # "zero", "no_value", "not_applicable"
     unit: str
     scale: Decimal
-    value_year: int                # the period end's fiscal year for quarter, fiscal_ytd and fiscal_year (decision 25); its calendar year for the other windows, as built, which no decision covers
+    value_year: int                # the period end's fiscal year for quarter (decision 25), fiscal_ytd and fiscal_year; its calendar year for the other windows
     period_start: date
     period_end: date
     basis: Basis
@@ -2828,10 +2828,10 @@ def decode_csv(data: bytes) -> tuple[ReleaseRow, ...]: ...
     # order and under its name; text, a Sha256 and a member of a list as string, value and scale
     # as decimal128(38, 6), dates as date32, value_year and page as int32, is_canonical as bool,
     # and only the optional fields nullable. CSV: the field names, then one line for each row;
-    # an empty field is None in an optional field and "" in another. Both encoders raise
-    # ValueError for the same values and round none: a decimal that is not finite or needs more
-    # than 6 digits after the point or 32 before it, a whole number outside int32, and text
-    # UTF-8 cannot write. decode_csv reads a field only in the one form encode_csv writes, and
+    # an empty field is None in an optional field and "" in another. Both encoders round no
+    # value and raise ValueError for a decimal that is not finite or needs more than 6 digits
+    # after the point or 32 before it, a whole number outside int32, and text UTF-8 cannot
+    # write. decode_csv reads a field only in the one form encode_csv writes, and
     # decode_parquet refuses a file of another schema, each with ValueError
 def encode_checks(rows: Sequence[Sequence[str]]) -> bytes: ...
     # the rows of report_rows, the field names first, as Parquet with every field a string that
@@ -2875,11 +2875,10 @@ class RowDiff:
 
 
 def diff_rows(previous: Sequence[ReleaseRow], current: Sequence[ReleaseRow]) -> RowDiff: ...
-    # keyed by ReleaseKey. An edition is (dataset, edition_id); in an edition both releases
-    # hold, a key on both sides goes in value_changed, entity_changed or both. Each list sorted
-    # by key. The sha's text is JSON with no spaces of the five lists by name, each change as its
-    # key's fields, then before and after as [value, entity_id] or null, a value in plain digits
-    # with no trailing zero after the point, so no exponent and no decimal context changes it.
+    # keyed by ReleaseKey. An edition is (dataset, edition_id). Each list sorted by key. The
+    # sha's text is JSON with no spaces of the five lists by name, each change as its key's
+    # fields, then before and after as [value, entity_id] or null, a value in plain digits with
+    # no trailing zero after the point, so no exponent and no decimal context changes it.
     # ValueError for two rows of one side with one key
 
 
@@ -3184,8 +3183,8 @@ each port it has an input for. `check` and `release` have no saved folder, so th
 `None`, and `fetch` and `check` read and write no release, so their `public` is `None` and only
 `release` needs `DATADESK_R2_RELEASE_BUCKET`. The type says which ports a command may leave out,
 and the executor that reads one takes it through `given`, so a command that left out a port its
-executor reads fails with `ValueError` before any effect. `run_fetch` and `fetch_command` take
-`http` that way, and `run_release` and `release_command` take `public`.
+executor reads fails with `ValueError`. `run_fetch` and `fetch_command` take `http` that way,
+and `run_release` and `release_command` take `public`.
 
 `textract_to_document` is a pure function in `datadesk.core.ocr`; only the call to Textract is an
 effect. Archived responses live privately at `ocr/<sha>/<page>/<config-hash>.json` (VAL-Q07).
@@ -3406,9 +3405,8 @@ Each later command takes the same shape. A typer command in `cli.py` reads the c
 settings, builds `Deps`, calls one plain function that tests call directly, as `fetch` calls
 `fetch_command`, prints through `hide_keys`, and turns the result into an exit code. Only
 `cli.py` imports typer, and an import-linter contract holds it (section 12.5). The word
-commands of step 4, `fixture` and `crops`, read no clock and build no `Deps`, because its `http`
-needs a saved folder. Each builds the ports it reads and passes them to its plain function
-(step 4 plan, shape 10).
+commands of step 4, `fixture` and `crops`, read no clock and build no `Deps`. Each builds the
+ports it reads and passes them to its plain function (step 4 plan, shape 10).
 
 `datadesk crops <tsv> <folder>` draws what the step 4 check compares: a rendered crop of a row
 against its extracted digits (step 4 plan, shape 13). `<tsv>` is a crop file, such as
@@ -3591,9 +3589,8 @@ names plans to `release_id_taken`.
 `load_previous_release` reads the pointer's etag before and after its body and reads again when
 the two differ, so the etag the plan keeps is that of the body it read. It then holds each part
 to what names it: the manifest's bytes to the sha in the pointer, each dataset's Parquet rows file
-to its sha in the manifest, and the rows to the dataset's id, its row count and its editions, since
-`decode_csv` of a file cut short gives fewer rows with no error. A part that does not match raises
-`IntegrityError`.
+to its sha in the manifest, and the rows to the dataset's id, its row count and its editions. A
+part that does not match raises `IntegrityError`.
 
 `datadesk check` reads the four archive variables, builds `Deps` with no `http` and no `public`,
 runs `check_command(deps, root)`, prints each edition's dataset, id and `render_text` of its gate,
@@ -3602,11 +3599,9 @@ reads the five variables, prints `render_plan` of what `release_command` gives a
 in either store. Both commands may fill the local word cache. With `--publish` a planned release
 runs `run_release`, and `--accept-diff <sha>` passes the sha the owner accepts. The plan prints
 each file, each dataset's counts, each blocked edition and withheld record, the diff's sha, the
-count of each of its lists and each key and entity change, and the pointer's move. It prints no
-added, removed or changed value, so a first release of 11,704 rows prints in a few lines. A
-blocked plan exits 1, and prints its findings and the same diff. `release` reads the clock once,
-for `created_at` in whole seconds, and `check` reads none. Both print every line through
-`hide_keys`.
+count of each of its lists and each key and entity change, and the pointer's move. A blocked
+plan exits 1, and prints its findings and the same diff. `release` reads the clock once, for
+`created_at` in whole seconds, and `check` reads none. Both print every line through `hide_keys`.
 
 `ReleasePlan` holds `files` (path, sha, size), `manifest`, `diff`, `withheld` and `pointer`. The
 bytes travel beside it in `ReleasePlanned.blobs`, keyed by sha. A dry run prints the plan without
@@ -4843,7 +4838,7 @@ that passed in every edition. The owner promotes one by changing its severity in
 
    The total of a `RowDifference` or `Ratio` is its result column, and a `RowDifference` takes
    its subtrahend away. A column, a `ColumnSum` total row or a `CellSel` cell that the tables
-   lack gives no instance, so coverage reports the check (item 7).
+   lack gives no instance.
 2. A total row is never one of its own parts, whatever the selector says, and a parent is never
    one of its own children. A test asserts it for every selector (change 1, R1, R2).
 3. Operands. `Amount` gives its printed value. `Dash(ZERO)` gives 0. Everything else gives no
@@ -4914,8 +4909,7 @@ from three places, none of them arithmetic: caption binding on every page, label
 per layout that tie a number to its row label and column caption, and the cell-by-cell
 comparison with a pinned earlier release before a table first publishes (section 15, step 6).
 
-OCR words below the confidence floor need a reviewed reading before they lex as a number. The
-floor is a catalog value per series (section 16, decision 8).
+OCR words below the confidence floor need a reviewed reading before they lex as a number.
 
 ### 8.4 Acknowledgments
 
@@ -4952,7 +4946,7 @@ Matching, in `match_acknowledgments`:
    A different residual, total page or `operands` tuple gives `mismatched`. Otherwise the
    expectation claims the failure.
 4. A failure that one expectation claims is covered. One that two or more claim, in one
-   acknowledgment or in several, gives `double_covered` and is in no other list.
+   acknowledgment or in several, gives `double_covered`.
 5. A `BLOCK` failure with no claim is `blocking`. A `WARN` failure with no claim is in no list.
 6. BLOCK findings in scope (parse, coverage, unused records) are carried as `findings`. The kit
    writes a finding's subject as `"<doc sha8>:<table>:<row key or label>"`, so a finding is out of
@@ -4967,8 +4961,7 @@ its row key, its column, and its printed `Decimal` in fixed point, such as `"-13
 of its `CellKind`, such as `"blank"`, when it has none. The value keeps its printed sign, and a
 subtrahend is not negated. Failures and expectations sort by a key that puts a `None` row or
 column first, since `FailureKey` orders its fields as they are and cannot compare `None` with a
-`RowKey`. An expectation with a `None` row or column matches no failure the engine gives, so it
-is `unused`.
+`RowKey`. An expectation with a `None` row or column matches no failure the engine gives.
 
 Why the key does not shift. Every part of `FailureKey` comes from something printed or declared:
 
@@ -5495,7 +5488,7 @@ kit size report that CI prints does.
 | `core/registry/resolve.py` | `resolve`, `resolve_fund`, `labels_for`, `normalize_printed_code` | 190 |
 | `core/registry/lint.py` | `lint_registry` | 170 |
 | `core/ocr.py` | `textract_to_document` | 90 |
-| `core/codec.py` | encode and decode `Document` and `ParseResult`; `render_fixture` | 220 |
+| `core/codec.py` | encode and decode `Document`; `render_fixture` | 220 |
 | `core/words_audit.py` | `compare_sources` | 90 |
 | `core/parse_plan.py` | `WordKey`, `word_key`, `WordJob`, `ParseJob`, `ParseSnapshot`, `ParsePlan`, `OcrPlan`, `plan_parse`, `plan_ocr`, `CONFIDENCE_FLOOR`, `parse_context`, `run_parse_job` | 215 |
 | `core/vintage.py` | `VintagePolicy`, `subject_key`, `select_canonical` by `Subject` | 100 |
