@@ -100,7 +100,7 @@ def as_number(text: str) -> Decimal:
     match = NUMBER.fullmatch(text)
     assert match, f"{text!r} is not a count as printed"
     count = Decimal(match[2].replace(",", ""))
-    return -count if match[1] else count
+    return count.copy_negate() if match[1] else count
 
 
 def unique[K, V](pairs: Iterable[tuple[K, V]]) -> dict[K, V]:
