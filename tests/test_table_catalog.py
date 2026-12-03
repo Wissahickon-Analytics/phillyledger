@@ -4,14 +4,29 @@ from dataclasses import replace
 from datetime import date
 from decimal import Decimal
 from functools import cache
+from typing import assert_never
 
 import pytest
 from tests.test_registry_data import registry, versions
 
+from checkedtables.checks.dsl import (
+    EXACT,
+    CellsEqual,
+    Check,
+    CheckSet,
+    ChildrenSum,
+    ColumnRef,
+    ColumnSum,
+    FirstPresent,
+    Kinds,
+    Ratio,
+    RowDifference,
+    RowSum,
+)
 from checkedtables.columns import Era
 from checkedtables.kinds import Presence, ValueKind
-from checkedtables.table import TableId
-from datadesk.core.domain import DocumentVersion
+from checkedtables.table import RowKind, TableId
+from datadesk.core.domain import DocumentVersion, Period
 from datadesk.core.measures import (
     Basis,
     Derived,
@@ -150,12 +165,48 @@ def measure_problems(era: Era, measures: MeasureSet, funds: frozenset[str]) -> I
                 yield f"{era.name}: two overrides of {row.column} match one row"
 
 
+def column_of(ref: ColumnRef, printed: frozenset[str]) -> str:
+    match ref:
+        case str():
+            return ref
+        case FirstPresent(columns=columns):
+            return next((name for name in columns if name in printed), columns[-1])
+        case _:
+            assert_never(ref)
+
+
+def operand_problems(
+    era: Era, checks: CheckSet, measures: MeasureSet, scope: Scope
+) -> Iterator[str]:
+    derived = {s.column: s.meaning.of for s in measures.columns if isinstance(s.meaning, Derived)}
+    for check in checks.checks:
+        match check:
+            case RowDifference():
+                operands = (check.minuend, check.subtrahend)
+            case Ratio():
+                operands = (check.numerator, check.denominator)
+            case RowSum() | ColumnSum() | ChildrenSum() | CellsEqual():
+                continue
+            case _:
+                assert_never(check)
+        result = column_of(check.result, scope.printed)
+        named = tuple(column_of(operand, scope.printed) for operand in operands)
+        if result in derived and named != derived[result]:
+            yield (
+                f"{era.name}: {check.id} reads {' and '.join(named)} for {result}, which derives "
+                f"from {' and '.join(derived[result])}"
+            )
+
+
 def catalog_problems(table: TableEntry, funds: frozenset[str]) -> list[str]:
     problems = set()
     for era in table.eras:
         problems.update(regex_problems(era))
         for scope in scopes(table, era):
-            problems.update(measure_problems(era, table.measures(era, scope), funds))
+            measures = table.measures(era, scope)
+            checks = table.checks_for(era.name, scope.edition.period)
+            problems.update(measure_problems(era, measures, funds))
+            problems.update(operand_problems(era, checks, measures, scope))
     return sorted(problems)
 
 
@@ -168,6 +219,15 @@ def positions_with(column: str, change: Callable[[MeasureSpec], MeasureSpec]) ->
         return replace(got, columns=specs)
 
     return replace(table, measures=measures)
+
+
+def positions_adding(check: Check) -> TableEntry:
+    table = entry("qcmr_positions")
+
+    def checks_for(era: str, period: Period) -> CheckSet:
+        return table.checks_for(era, period).add(check)
+
+    return replace(table, checks_for=checks_for)
 
 
 def by_name(table: TableEntry, end: str) -> dict[str, MeasureSpec]:
@@ -261,8 +321,118 @@ def test_an_operand_that_is_not_a_column_fails_the_catalog_rules() -> None:
     misread = Derived(How.DIFFERENCE, of=("adopted_total", "actual_totl"))
     copy = positions_with("over_under", lambda spec: replace(spec, meaning=misread))
     assert catalog_problems(copy, fund_ids()) == [
-        "p1_ten_columns: over_under reads actual_totl, which is no published column"
+        "p1_ten_columns: over_under reads actual_totl, which is no published column",
+        "p1_ten_columns: variance reads adopted_total and actual_total for over_under, which "
+        "derives from adopted_total and actual_totl",
     ]
+
+
+def test_a_check_whose_operands_are_not_its_columns_fails_the_catalog_rules() -> None:
+    table = entry("qcmr_positions")
+    misread = RowDifference(
+        "variance", minuend="prior_total", subtrahend="actual_total", result="over_under"
+    )
+
+    def checks_for(era: str, period: Period) -> CheckSet:
+        got = table.checks_for(era, period)
+        return replace(got, checks=tuple(misread if c.id == "variance" else c for c in got.checks))
+
+    assert catalog_problems(replace(table, checks_for=checks_for), fund_ids()) == [
+        "p1_ten_columns: variance reads prior_total and actual_total for over_under, which "
+        "derives from adopted_total and actual_total"
+    ]
+
+
+def test_a_ratio_whose_operands_are_not_its_columns_fails_the_catalog_rules() -> None:
+    share = Ratio(
+        "share", numerator="actual_total", denominator="adopted_total", result="over_under"
+    )
+    assert catalog_problems(positions_adding(share), fund_ids()) == [
+        "p1_ten_columns: share reads actual_total and adopted_total for over_under, which "
+        "derives from adopted_total and actual_total"
+    ]
+
+
+def test_a_first_present_operand_reads_the_first_column_the_scope_prints() -> None:
+    minuend = FirstPresent(("prior_total", "adopted_total"))
+    misread = RowDifference(
+        "misread", minuend=minuend, subtrahend="actual_total", result="over_under"
+    )
+    assert catalog_problems(positions_adding(misread), fund_ids()) == [
+        "p1_ten_columns: misread reads prior_total and actual_total for over_under, which "
+        "derives from adopted_total and actual_total"
+    ]
+
+
+def test_the_catalog_rules_read_the_checks_of_each_era_and_period() -> None:
+    table = entry("qcmr_positions")
+    misread = RowDifference(
+        "misread", minuend="prior_total", subtrahend="actual_total", result="over_under"
+    )
+
+    def checks_for(era: str, period: Period) -> CheckSet:
+        got = table.checks_for(era, period)
+        if (era, period.end) == ("p1_ten_columns", date(2024, 9, 30)):
+            return got.add(misread)
+        return got
+
+    assert catalog_problems(replace(table, checks_for=checks_for), fund_ids()) == [
+        "p1_ten_columns: misread reads prior_total and actual_total for over_under, which "
+        "derives from adopted_total and actual_total"
+    ]
+
+
+def test_the_positions_checks_are_the_six_of_p1_in_every_era_and_edition() -> None:
+    expected = CheckSet(
+        "qcmr_positions",
+        (
+            RowSum(
+                "fund_split_prior",
+                total="prior_total",
+                parts=("prior_general", "prior_other"),
+                tolerance=EXACT,
+            ),
+            RowSum(
+                "fund_split_adopted",
+                total="adopted_total",
+                parts=("adopted_general", "adopted_other"),
+                tolerance=EXACT,
+            ),
+            RowSum(
+                "fund_split_actual",
+                total="actual_total",
+                parts=("actual_general", "actual_other"),
+                tolerance=EXACT,
+            ),
+            RowDifference(
+                "variance",
+                minuend="adopted_total",
+                subtrahend="actual_total",
+                result="over_under",
+                tolerance=EXACT,
+            ),
+            ChildrenSum(
+                "civilian_plus_uniform",
+                parents=Kinds((RowKind.SUBTOTAL,)),
+                columns=POSITIONS,
+                tolerance=EXACT,
+            ),
+            ChildrenSum(
+                "all_funds_total",
+                parents=Kinds((RowKind.TOTAL,)),
+                columns=POSITIONS[:-1],
+                tolerance=EXACT,
+            ),
+        ),
+        EXACT,
+    )
+    table = entry("qcmr_positions")
+    declared = {
+        table.checks_for(era.name, scope.edition.period)
+        for era in table.eras
+        for scope in scopes(table, era)
+    }
+    assert declared == {expected}
 
 
 def test_an_operand_that_is_not_published_fails_the_catalog_rules() -> None:
@@ -307,7 +477,9 @@ def test_a_percent_derived_in_positions_fails_the_catalog_rules() -> None:
     ratio = Derived(How.RATIO, of=("actual_total", "adopted_total"))
     copy = positions_with("over_under", lambda spec: replace(spec, meaning=ratio))
     assert catalog_problems(copy, fund_ids()) == [
-        "p1_ten_columns: over_under is a ratio in positions"
+        "p1_ten_columns: over_under is a ratio in positions",
+        "p1_ten_columns: variance reads adopted_total and actual_total for over_under, which "
+        "derives from actual_total and adopted_total",
     ]
 
 

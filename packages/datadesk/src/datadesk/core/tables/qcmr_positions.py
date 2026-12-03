@@ -12,6 +12,8 @@ counts positions at a point in time, in the General fund, in the other funds or 
 the end of the prior fiscal year, in the year's adopted budget, or at the end of the edition's
 quarter. The tenth is the adopted total less the quarter-end total.
 
+`checks_for` declares the arithmetic of QPOS section 5, all of it exact.
+
 The rows are the closed schema of ``datadesk/data/rows/qcmr_positions.toml``, and the registry
 spells every department (design section 7.2).
 """
@@ -23,15 +25,25 @@ from re import compile
 from typing import assert_never
 
 from checkedtables.assemble import assemble
+from checkedtables.checks.dsl import (
+    EXACT,
+    CheckSet,
+    ChildrenSum,
+    Kinds,
+    RowDifference,
+    RowSum,
+    declare,
+)
 from checkedtables.columns import ColumnSpec, Era, NumberFormat
 from checkedtables.kinds import ValueKind
 from checkedtables.lines import Line, page_lines
 from checkedtables.pages import BodyRule, PageRun, find_runs, only_run
 from checkedtables.pipeline import CutPages, Layout, cut_pages
 from checkedtables.rows import RowSchema, match_rows, starts_known_row, stray_findings
-from checkedtables.table import Finding, TableId
+from checkedtables.table import Finding, RowKind, TableId
 from checkedtables.words import Document
 from datadesk.core.context import Failed, ParseContext, Parsed, ParseResult
+from datadesk.core.domain import Period
 from datadesk.core.measures import Basis, Derived, Meaning, MeasureSet, MeasureSpec, Scope, Stated
 from datadesk.core.records import declared_run, illegible_pages
 from datadesk.core.vocab import ALL, Dim, How, Kind, Version, Window
@@ -54,6 +66,8 @@ COLUMNS: tuple[ColumnSpec, ...] = (
     ),
     ColumnSpec("over_under", rf"MONTH\s+END\s+ACTUAL\s+{_OVER}\s*UNDER", ValueKind.COUNT, _COUNT),
 )
+_FUND_COLUMNS = tuple(c.name for c in COLUMNS if c.name != "over_under")
+_ALL_COLUMNS = tuple(c.name for c in COLUMNS)
 ERAS = (
     Era(
         "p1_ten_columns",
@@ -163,6 +177,46 @@ def parse(doc: Document, ctx: ParseContext) -> ParseResult:
         return Failed(tuple(sorted(findings)))
     used = built.used | notes_used | pages_used
     return Parsed((built.table,), (cut,), tuple(sorted(findings)), used)
+
+
+def checks_for(era: str, period: Period) -> CheckSet:
+    """Declare the six checks of Table P-1, which are the same in every era and edition.
+
+    In every row, General and Other add to Total under each of the three groups, and the
+    adopted total less the quarter-end total is the tenth column. Civilian and Uniform add to
+    their parent in all ten columns. The rows under TOTAL ALL FUNDS add to it in the nine fund
+    columns, and its tenth column is checked by its own row difference alone (QPOS-Q22). A
+    count has no rounding, so the tolerance is `EXACT` (QPOS-Q03).
+    """
+    return (
+        declare(TABLE, tolerance=EXACT)
+        .add(
+            RowSum("fund_split_prior", total="prior_total", parts=("prior_general", "prior_other"))
+        )
+        .add(
+            RowSum(
+                "fund_split_adopted",
+                total="adopted_total",
+                parts=("adopted_general", "adopted_other"),
+            )
+        )
+        .add(
+            RowSum(
+                "fund_split_actual", total="actual_total", parts=("actual_general", "actual_other")
+            )
+        )
+        .add(
+            RowDifference(
+                "variance", minuend="adopted_total", subtrahend="actual_total", result="over_under"
+            )
+        )
+        .add(
+            ChildrenSum(
+                "civilian_plus_uniform", parents=Kinds((RowKind.SUBTOTAL,)), columns=_ALL_COLUMNS
+            )
+        )
+        .add(ChildrenSum("all_funds_total", parents=Kinds((RowKind.TOTAL,)), columns=_FUND_COLUMNS))
+    )
 
 
 def _is_p1(band: str) -> bool:
