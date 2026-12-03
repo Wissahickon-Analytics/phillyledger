@@ -139,8 +139,8 @@ Step 1 creates these. Keep this list true as tooling changes.
 3. `checkedtables` and `datadesk.core` are pure: no files, sockets, processes, clock,
    environment, randomness, logging or mutable module state. A problem comes back as a finding,
    not a log line. The purity test enforces this. One exception stands, by decision 26:
-   libarrow's own C++ code reads process settings from the environment when the Parquet
-   encoder runs, and no Python code of the core reads them.
+   libarrow's own C++ code reads process settings from the environment, and no Python code of
+   the core reads them.
 4. A number is published only from words on the page. No value repair, no guessing, no search
    over hypotheses. A human reading of a cell is a record with a page and a reason.
 5. Public functions in `checkedtables` take no `bool` parameters, and its types have no flag
