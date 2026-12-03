@@ -425,31 +425,43 @@ def test_a_month_end_row_ends_on_the_day_its_page_prints() -> None:
     assert not late, f"{len(late)} rows in {len(editions)} editions"
 
 
-def test_a_column_dated_through_a_derived_operand_publishes_the_stated_column_s_period() -> None:
+@pytest.mark.parametrize(
+    ("group", "window", "month"),
+    [
+        pytest.param("adopted", Window.FISCAL_YEAR, None, id="the_edition_s_fiscal_year"),
+        pytest.param("prior", Window.FISCAL_YEAR, None, id="the_fiscal_year_before"),
+        pytest.param("actual", Window.MONTH, 1, id="july_in_a_september_edition"),
+    ],
+)
+def test_a_column_dated_through_a_derived_operand_publishes_the_stated_column_s_period(
+    group: str, window: Window, month: int | None
+) -> None:
     (edition,) = [each for each in checked() if each.version.edition.id() == FY2026[0]]
     (document,) = edition.parsed
     table = table_in(document)
     scope = scope_of(edition, table)
-    planted = {
-        "adopted_other": Derived(How.DIFFERENCE, of=("adopted_total", "adopted_general")),
-        "over_under": Derived(
-            How.DIFFERENCE, of=("adopted_other", "actual_total"), dated_by="adopted_other"
-        ),
+    total, general, other = (f"{group}_{fund}" for fund in ("total", "general", "other"))
+    derived = {
+        other: Derived(How.DIFFERENCE, of=(total, general)),
+        "over_under": Derived(How.DIFFERENCE, of=(other, "actual_total"), dated_by=other),
     }
-    chained = MeasureSet(
-        tuple(
-            replace(spec, meaning=planted.get(spec.column, spec.meaning))
-            for spec in measures_of(table, scope).columns
-        )
-    )
+
+    def planted(spec: MeasureSpec) -> MeasureSpec:
+        match spec.meaning:
+            case Stated() as stated if spec.column in (total, general):
+                return replace(spec, meaning=replace(stated, window=window, month=month))
+            case meaning:
+                return replace(spec, meaning=derived.get(spec.column, meaning))
+
+    chained = MeasureSet(tuple(map(planted, measures_of(table, scope).columns)))
     proof = proof_of(edition.report, edition.gate, [table])
     rows = to_release_rows(DATASET, scope, table, document.doc, chained, proof, frozenset())
-    adopted = {row.row_key: row for row in rows if row.column == "adopted_total"}
+    ending = {row.row_key: row for row in rows if row.column == total}
     variances = [row for row in rows if row.column == "over_under"]
     assert len(variances) == len(table.rows) == 63
     for row in variances:
-        assert row.window is Window.FISCAL_YEAR
-        assert dated(row) == dated(adopted[row.row_key]), row.row_key
+        assert row.window is window
+        assert dated(row) == dated(ending[row.row_key]), row.row_key
 
 
 def test_every_release_row_publishes_the_fiscal_year_of_its_period_end() -> None:

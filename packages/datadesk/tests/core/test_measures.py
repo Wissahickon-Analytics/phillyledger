@@ -352,25 +352,29 @@ def test_operands_of_one_window_and_period_date_a_column_that_names_none() -> No
 
 
 @pytest.mark.parametrize(
-    ("first", "second"),
+    "operands",
     [
-        pytest.param(ADOPTED, QUARTER_END, id="the_variance_of_table_p1"),
-        pytest.param(ACTUAL, replace(ACTUAL, year=-1), id="two_fiscal_years"),
+        pytest.param((ADOPTED, QUARTER_END), id="the_variance_of_table_p1"),
+        pytest.param((ACTUAL, replace(ACTUAL, year=-1)), id="two_fiscal_years"),
         pytest.param(
-            Stated(Kind.ACTUAL, Window.MONTH, month=1),
-            Stated(Kind.ACTUAL, Window.MONTH, month=2),
+            (
+                Stated(Kind.ACTUAL, Window.MONTH, month=1),
+                Stated(Kind.ACTUAL, Window.MONTH, month=2),
+            ),
             id="two_months_of_one_year",
         ),
+        pytest.param((ADOPTED, ACTUAL, QUARTER_END), id="a_third_operand_of_another_period"),
     ],
 )
 def test_operands_of_two_periods_with_no_dating_operand_are_refused(
-    first: Stated, second: Stated
+    operands: tuple[Stated, ...],
 ) -> None:
-    unnamed = Derived(How.DIFFERENCE, of=("first", "second"))
+    columns = dict(zip(("first", "second", "third"), operands, strict=False))
+    unnamed = Derived(How.DIFFERENCE, of=tuple(columns))
     with pytest.raises(ValueError, match="gap reads columns of more than one period"):
-        dated_as(measure_set(first=first, second=second, gap=unnamed), ROW, "gap")
-    named = replace(unnamed, dated_by="second")
-    assert dated_as(measure_set(first=first, second=second, gap=named), ROW, "gap") == second
+        dated_as(measure_set(**columns, gap=unnamed), ROW, "gap")
+    named = replace(unnamed, dated_by=unnamed.of[-1])
+    assert dated_as(measure_set(**columns, gap=named), ROW, "gap") == operands[-1]
 
 
 def test_a_column_dated_by_an_unpublished_column_or_by_itself_is_refused() -> None:
