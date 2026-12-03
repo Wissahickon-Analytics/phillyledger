@@ -303,14 +303,16 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   43, one name to a line as ruff's formatter puts them, 14 of them from `phillyledger.manifest`.
   Its ten types and the pointer's union take 57, its constants 4 and its functions 171.
 - **The executor, the commands and the canary against their estimates** (December 1, 2026,
-  S6-I). Counted as design section 12 counts: `core/parse_plan.py` 85 lines (estimate 215),
+  S6-I. Updated December 2, 2026, the step 6 cleanup). Counted as design section 12 counts: `core/parse_plan.py` 85 lines (estimate 215),
   `shell/run_parse.py` 50 (90), `shell/run_release.py` 119 (75), `shell/ports.py` 59 (80),
   `shell/settings.py` 37 (50), `shell/adapters/s3.py` 78 (140), `shell/report.py` 174 (140) and
   `shell/cli.py` 437 (246). `run_release.py` runs 44 lines past its estimate, and its imports take
   36 of its lines, one name to a line as ruff's formatter puts them. `report.py` runs 34 past with
   `render_gates` and `render_plan`. `cli.py` held 311 at the head of S6-H, and `check`,
   `release`, their plain functions and their imports add 126. Each command repeats the settings
-  load and the three `except` clauses that print through `hide_keys`.
+  load and the three `except` clauses that print through `hide_keys`. The cleanup's read-back of
+  each published file brings `shell/run_release.py` to 121 lines, and `parse_failed` and the
+  check of a parse's version bring `core/checks/run.py` to 124 (150).
 - **Kit modules against their estimates** (November 23, 2026, step 2. Updated November 25,
   2026, standards sweep B, and November 27, 2026, S5-B and S5-C). The kit size report counts lines that
   are not blank, a comment or a docstring, as design section 12 counts. At the head of sweep B,
