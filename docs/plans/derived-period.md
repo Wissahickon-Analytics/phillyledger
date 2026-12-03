@@ -38,6 +38,33 @@ Three readings are the hub's and not his words:
 The pull request records the decision as decision 27 of design section 16, in these words and
 with the three readings marked as the hub's.
 
+## The owner's go (December 3, 2026)
+
+On December 3, 2026, in the planning hub, the owner was shown one message that covered this
+plan, the short-forms plan and pull request 76. For this plan it said: one pull request, then
+the corrected release, then a docs record; only the 1,174 variance rows change, in window and
+period; a derived column names the operand that dates it; publishing still needs his go typed in
+the build session. It put the plan's two questions and its call to him in these words:
+
+- "The other columns of two periods (71 in later tables, none built): date a change at its
+  later period, and a percent of budget by its actual. This is what the old rule already gave
+  for 65 of them."
+- "One `CLAUDE.md` sentence is false for a usage error. Proposed: "Keep typer's own traceback
+  printing off, so that once a command has loaded its settings every line it prints passes
+  through `hide_keys` (hard rule 8).""
+- "Its call: no line in the manifest about `2026.12.02`, since the bucket is private."
+
+The hub wrote "I recommend going ahead with both as written", and asked "Do you give the go to
+build both plans as recommended and to merge pull request 76: 'Go on all three' or 'I have
+changes'?" He answered "Go on all three".
+
+Three readings are the hub's and not his words:
+
+- that "as recommended" answers question 1 as this plan recommends, so decision 28 is written;
+- that it takes the `CLAUDE.md` sentence as proposed, so this pull request changes that one
+  sentence;
+- that the call on the manifest stands, so no note is added.
+
 ## What a run found
 
 Every count here comes from a run of this Plan session at `main` `9c9b203`, on the plan of the
