@@ -560,8 +560,9 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     `docs/deviations/step-05.md` or `docs/plan-notes.md` (F091, pull request 60).
 - **Follow-ups after step 6** (December 2, 2026). Step 6's nine pull requests, 64, 65 and 67 to 73,
   found these and did not fix them. On December 2, 2026 the owner was shown the 138 on one page with
-  a pick for each, and answered "Yes to both" and changed no pick, which kept these 43. The step 6
-  cleanup (`docs/plans/cleanup-step-06.md`) fixed, closed or noted the others. An id such as 68-3 is
+  a pick for each, and answered "Yes to both" and changed no pick, which kept 43 of these. The last
+  is the third part of 67-8, kept by the plan's rule. The step 6 cleanup
+  (`docs/plans/cleanup-step-06.md`) fixed, closed or noted the others. An id such as 68-3 is
   follow-up 3 of pull request 68.
   - A `FirstPresent` whose columns are none of them printed resolves to its last column in the
     catalog rules (`column_of` in `tests/test_table_catalog.py`), so the catalog passes it. Design
@@ -670,3 +671,7 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     give the release store's `head` an error that holds both keys, so they still pass when `release`
     skips its argument checks. At the cleanup's head every test in `packages/datadesk/tests/shell`
     passes with both checks skipped (73-18, pull request 73).
+  - The `Gate.mismatched` docstring leaves out that a refusal comes first, and no test holds that
+    an expectation with an occurrence key that differs from its failure is refused and not
+    mismatched. The cleanup fixed the other two sentences of this item (the third part of 67-8,
+    pull request 67).
