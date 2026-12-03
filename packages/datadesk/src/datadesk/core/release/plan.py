@@ -1,0 +1,485 @@
+"""The release plan: every byte of one release folder and the move of its pointer (shape 13).
+
+A release is one folder and one pointer. Under ``releases/<release id>/`` the folder holds
+`manifest.json`, each dataset's two rows files and its checks file, and `SHA256SUMS`, and
+``releases/latest.json`` names the newest release. `plan_release` gives every byte of them, or
+the findings that stop the release, so the executor only copies bytes and two runs on equal
+inputs give equal bytes (design sections 4.5 and 10).
+"""
+
+from collections.abc import Iterable, Sequence
+from dataclasses import dataclass
+from datetime import datetime
+from hashlib import sha256
+from json import dumps
+from types import MappingProxyType
+
+from checkedtables.checks.acks import match_acknowledgments
+from checkedtables.checks.engine import CheckReport
+from checkedtables.checks.report import report_rows
+from checkedtables.table import Finding, RowKey, Severity, Table
+from datadesk.core.catalog import DatasetSpec
+from datadesk.core.checks.run import CheckedEdition
+from datadesk.core.context import ParsedDocument
+from datadesk.core.measures import scope_for
+from datadesk.core.release.diff import RowDiff, diff_rows, key_of
+from datadesk.core.release.encode import (
+    decode_csv,
+    decode_parquet,
+    encode_checks,
+    encode_csv,
+    encode_parquet,
+    release_vocabulary,
+)
+from datadesk.core.release.proof import ProofMap, proof_of
+from datadesk.core.release.rows import ReleaseRow, to_release_rows
+from datadesk.core.tables.catalog import entry
+from datadesk.core.vintage import select_canonical
+from phillyledger.manifest import (
+    FORMAT,
+    FORMAT_VERSION,
+    BlockedEdition,
+    DatasetEntry,
+    FileEntry,
+    FileFormat,
+    FileRole,
+    Manifest,
+    ReleaseId,
+    Sha256,
+    WithheldCells,
+    WithheldEntries,
+    render_manifest,
+    vocabulary_problems,
+)
+
+POINTER_KEY = "releases/latest.json"
+MANIFEST = "manifest.json"
+SUMS = "SHA256SUMS"
+VERIFY = f"shasum -a 256 -c {SUMS}"
+
+
+@dataclass(frozen=True, slots=True)
+class PreviousRelease:
+    """The release that the pointer names when the plan is made.
+
+    Attributes
+    ----------
+    rows : tuple[ReleaseRow, ...]
+        Every row of the release, of every dataset, as either of its rows files reads back.
+    pointer_etag : str
+        The etag of ``releases/latest.json`` read with the manifest, which the pointer's move
+        requires.
+    """
+
+    manifest: Manifest
+    rows: tuple[ReleaseRow, ...]
+    pointer_etag: str
+
+
+@dataclass(frozen=True, slots=True)
+class ReleaseInputs:
+    """Everything one release is planned from, and nothing read from a clock or a store.
+
+    Attributes
+    ----------
+    checked : tuple[CheckedEdition, ...]
+        The editions `check_all` gives, each with its gate.
+    datasets : tuple[DatasetSpec, ...]
+        The catalog's datasets: what each writes, withholds and marks canonical.
+    previous : PreviousRelease or None
+        The release the pointer names. None for the first release.
+    created_at : datetime
+        When the release is planned, in UTC, as the manifest publishes it.
+    accepted_diff : Sha256 or None
+        The sha of the diff the owner accepts, when there is one to accept.
+
+    Raises
+    ------
+    ValueError
+        When two datasets have one id, an edition of a dataset is checked twice, or an edition
+        or a previous row names a dataset that `datasets` lacks.
+    """
+
+    checked: tuple[CheckedEdition, ...]
+    datasets: tuple[DatasetSpec, ...]
+    previous: PreviousRelease | None
+    release_id: ReleaseId
+    created_at: datetime
+    accepted_diff: Sha256 | None
+
+    def __post_init__(self) -> None:
+        """Refuse inputs that name a dataset twice, an edition twice or a dataset with no spec."""
+        ids = [spec.id for spec in self.datasets]
+        editions = [(each.dataset, each.version.edition) for each in self.checked]
+        if len(set(ids)) < len(ids) or len(set(editions)) < len(editions):
+            raise ValueError("a dataset or an edition of a dataset is given twice")
+        named = {each.dataset for each in self.checked} | {row.dataset for row in _previous(self)}
+        if unknown := sorted(named - set(ids)):
+            raise ValueError(f"no dataset is given for {', '.join(unknown)}")
+
+
+@dataclass(frozen=True, slots=True)
+class PointerAbsent:
+    """The pointer must not exist yet, as before the first release."""
+
+
+@dataclass(frozen=True, slots=True)
+class PointerAt:
+    """The pointer must still be the object read when the release was planned.
+
+    Attributes
+    ----------
+    etag : str
+        The etag of ``releases/latest.json`` that `PreviousRelease` holds.
+    """
+
+    etag: str
+
+
+type PointerPrecondition = PointerAbsent | PointerAt
+
+
+@dataclass(frozen=True, slots=True)
+class PointerMove:
+    """The write of the pointer that makes this release the newest.
+
+    Attributes
+    ----------
+    key : str
+        `POINTER_KEY`, from the bucket's root.
+    new_sha256 : Sha256
+        The sha of the pointer's new bytes, a key of `ReleasePlanned.blobs`. They are JSON of
+        `release_id` and `manifest_sha256`, with sorted keys, two spaces to a level and a final
+        newline.
+    precondition : PointerPrecondition
+        What the pointer must be for the move to take place, so a slower run cannot undo a
+        newer release.
+    """
+
+    key: str
+    new_sha256: Sha256
+    precondition: PointerPrecondition
+
+
+@dataclass(frozen=True, slots=True)
+class ReleaseFile:
+    """One file of the release folder.
+
+    Attributes
+    ----------
+    path : str
+        The file's path from the release folder, as "qcmr_positions.parquet".
+    sha256 : Sha256
+        The sha of its bytes, a key of `ReleasePlanned.blobs`.
+    size : int
+        Its length in bytes.
+    """
+
+    path: str
+    sha256: Sha256
+    size: int
+
+
+@dataclass(frozen=True, slots=True)
+class ReleasePlan:
+    """What one release writes, without the bytes, so it prints in a few lines.
+
+    Attributes
+    ----------
+    files : tuple[ReleaseFile, ...]
+        Every file of the release folder, sorted by path: the manifest, each dataset's files and
+        `SHA256SUMS`.
+    diff : RowDiff
+        The change from the previous release's rows to this one's.
+    withheld : WithheldEntries
+        The blocked editions and the withheld cells, as the manifest lists them.
+    """
+
+    release_id: ReleaseId
+    files: tuple[ReleaseFile, ...]
+    manifest: Manifest
+    diff: RowDiff
+    withheld: WithheldEntries
+    pointer: PointerMove
+
+
+@dataclass(frozen=True, slots=True)
+class ReleasePlanned:
+    """A release to write: its plan, and the bytes of each file and of the pointer by sha."""
+
+    plan: ReleasePlan
+    blobs: MappingProxyType[Sha256, bytes]
+
+
+@dataclass(frozen=True, slots=True)
+class ReleaseBlocked:
+    """The BLOCK findings that stop a release, sorted."""
+
+    findings: tuple[Finding, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class _DatasetFiles:
+    """One dataset's entry in the manifest, the bytes of its files, and its rows read back."""
+
+    entry: DatasetEntry
+    data: MappingProxyType[str, bytes]
+    read: tuple[ReleaseRow, ...]
+
+
+def plan_release(inputs: ReleaseInputs) -> ReleasePlanned | ReleaseBlocked:
+    """Plan one release from the checked editions and the previous release.
+
+    An edition whose gate passes releases the rows `to_release_rows` gives it, less the cells
+    its dataset withholds in it (decision 23). An edition whose gate does not pass keeps the
+    previous release's rows, or is absent when it had none (decision 7), and the manifest lists
+    it. A previous edition that `checked` lacks keeps its rows too, since only a `Withdrawal`
+    removes published rows (step 13). A kept row is never a withheld cell. `select_canonical`
+    marks each dataset's rows over the whole release, the kept ones among them.
+
+    The release is blocked when its diff has a key or entity change and `accepted_diff` is not
+    the diff's sha, when `accepted_diff` is given and is not the diff's sha, when the previous
+    release has its id, or when no dataset has a row. A dataset with no row is absent from the
+    release, with no entry and no files, and the manifest still lists its blocked editions and
+    its withheld cells (design section 4.5, decision 7).
+
+    Each other dataset writes ``<id>.parquet`` and ``<id>.csv``, one line for each row, and
+    ``<id>.checks.parquet``, the `report_rows` of the editions whose rows this run releases, in
+    the order of their ids. The manifest lists each with its sha, and `SHA256SUMS` lists the
+    manifest and every data file, sorted by path, as ``shasum -a 256 -c`` reads it.
+
+    Raises
+    ------
+    ValueError
+        When a rows file does not read back as its rows, or the manifest's vocabulary lacks a
+        word of a row, each a bug of this module or of the encoders. Also when `created_at` is
+        not in UTC, or `to_release_rows` or `select_canonical` raises.
+    """
+    released = sorted(
+        (e for e in inputs.checked if e.gate.passed),
+        key=lambda e: (e.dataset, e.version.edition.id()),
+    )
+    specs = sorted(inputs.datasets, key=lambda spec: spec.id)
+    rows = {spec.id: _release_rows(spec, released, _previous(inputs)) for spec in specs}
+    diff = diff_rows(_previous(inputs), [row for each in rows.values() for row in each])
+    if findings := _findings(inputs, diff, rows):
+        return ReleaseBlocked(tuple(sorted(findings)))
+    blocked = (
+        BlockedEdition(each.dataset, each.version.edition.id())
+        for each in inputs.checked
+        if not each.gate.passed
+    )
+    withheld = WithheldEntries(
+        tuple(sorted(blocked, key=lambda edition: (edition.dataset, edition.edition))),
+        _withheld_records(specs),
+    )
+    datasets = [_dataset_files(spec, rows[spec.id], released) for spec in specs if rows[spec.id]]
+    manifest = Manifest(
+        format=FORMAT,
+        format_version=FORMAT_VERSION,
+        release_id=inputs.release_id,
+        created_at=inputs.created_at,
+        previous=None if inputs.previous is None else inputs.previous.manifest.release_id,
+        datasets=tuple(each.entry for each in datasets),
+        vocabulary=release_vocabulary(),
+        withheld=withheld,
+        verify=VERIFY,
+    )
+    if problems := vocabulary_problems(manifest, (_words(r) for d in datasets for r in d.read)):
+        named = ", ".join(f"{problem.vocabulary} {problem.value!r}" for problem in problems)
+        raise ValueError(f"the manifest's vocabulary lacks {named}")
+    folder = {MANIFEST: render_manifest(manifest).encode()}
+    for each in datasets:
+        folder |= each.data
+    folder[SUMS] = "".join(f"{_sha(b)}  {path}\n" for path, b in sorted(folder.items())).encode()
+    files = tuple(ReleaseFile(path, _sha(b), len(b)) for path, b in sorted(folder.items()))
+    latest = _pointer_bytes(inputs.release_id, _sha(folder[MANIFEST]))
+    pointer = PointerMove(POINTER_KEY, _sha(latest), _precondition(inputs.previous))
+    blobs = {**{file.sha256: folder[file.path] for file in files}, pointer.new_sha256: latest}
+    plan = ReleasePlan(inputs.release_id, files, manifest, diff, withheld, pointer)
+    return ReleasePlanned(plan, MappingProxyType(blobs))
+
+
+def _previous(inputs: ReleaseInputs) -> tuple[ReleaseRow, ...]:
+    """Return the previous release's rows, none for a first release."""
+    return () if inputs.previous is None else inputs.previous.rows
+
+
+def _release_rows(
+    spec: DatasetSpec, released: Sequence[CheckedEdition], previous: Sequence[ReleaseRow]
+) -> tuple[ReleaseRow, ...]:
+    """Return every row one dataset's release holds, with its canonical marks.
+
+    The rows are the new rows of each released edition and the previous rows of every other
+    edition, less the cells the dataset withholds.
+    """
+    fresh = {each.version.edition.id() for each in released if each.dataset == spec.id}
+    withheld = {
+        (edition, str(row), column)
+        for record in spec.withheld
+        for edition in record.editions
+        for row in record.rows
+        for column in record.columns
+    }
+    kept = (
+        row
+        for row in previous
+        if row.dataset == spec.id
+        and row.edition_id not in fresh
+        and (row.edition_id, row.row_key, row.column) not in withheld
+    )
+    new = (row for each in released if each.dataset == spec.id for row in _rows(each, spec))
+    return select_canonical(spec.vintage, (*new, *kept))
+
+
+def _rows(edition: CheckedEdition, spec: DatasetSpec) -> tuple[ReleaseRow, ...]:
+    """Write the release rows of each table of an edition whose gate passed.
+
+    Each table's scope is built with no notes, since no note exists until step 7.
+    """
+    tables = tuple(table for document in edition.parsed for table in document.tables)
+    proof = proof_of(edition.report, edition.gate, tables)
+    withheld = spec.withheld_in(edition.version.edition)
+    return tuple(
+        row
+        for document in edition.parsed
+        for table in document.tables
+        for row in _table_rows(edition, document, table, proof, withheld)
+    )
+
+
+def _table_rows(
+    edition: CheckedEdition,
+    document: ParsedDocument,
+    table: Table,
+    proof: ProofMap,
+    withheld: frozenset[tuple[RowKey, str]],
+) -> tuple[ReleaseRow, ...]:
+    """Write the release rows of one table, with the measures of its era and scope.
+
+    Raises
+    ------
+    KeyError
+        When the table's entry has no era of the name the table gives, a bug of its parser.
+    """
+    table_entry = entry(table.id.name)
+    printed = frozenset(column.name for column in table.columns if column.printed)
+    scope, _ = scope_for(edition.version, table.id, printed, ())
+    eras = {era.name: era for era in table_entry.eras}
+    measures = table_entry.measures(eras[table.era], scope)
+    return to_release_rows(edition.dataset, scope, table, document.doc, measures, proof, withheld)
+
+
+def _findings(
+    inputs: ReleaseInputs, diff: RowDiff, rows: dict[str, tuple[ReleaseRow, ...]]
+) -> list[Finding]:
+    """Return the BLOCK findings that stop the release, with the release id as their subject."""
+    subject = f"release:{inputs.release_id}"
+    found: list[Finding] = []
+    if inputs.accepted_diff is not None and inputs.accepted_diff != diff.sha:
+        message = f"the accepted diff {inputs.accepted_diff} is not this release's diff {diff.sha}"
+        found.append(Finding(Severity.BLOCK, "accepted_diff_differs", subject, message))
+    elif inputs.accepted_diff is None and (diff.key_changed or diff.entity_changed):
+        changes = f"{len(diff.key_changed)} key and {len(diff.entity_changed)} entity changes"
+        message = f"{changes} release only when the diff {diff.sha} is accepted"
+        found.append(Finding(Severity.BLOCK, "diff_not_accepted", subject, message))
+    if inputs.previous is not None and inputs.previous.manifest.release_id == inputs.release_id:
+        message = "the previous release has this id"
+        found.append(Finding(Severity.BLOCK, "release_id_taken", subject, message))
+    if not any(rows.values()):
+        message = "no dataset has a row to release"
+        found.append(Finding(Severity.BLOCK, "release_without_rows", subject, message))
+    return found
+
+
+def _withheld_records(specs: Iterable[DatasetSpec]) -> tuple[WithheldCells, ...]:
+    """Return each withheld record of each dataset as the manifest lists it, sorted."""
+    records = (
+        WithheldCells(
+            spec.id,
+            tuple(str(row) for row in record.rows),
+            record.columns,
+            record.editions,
+            record.reason,
+        )
+        for spec in specs
+        for record in spec.withheld
+    )
+    return tuple(
+        sorted(records, key=lambda c: (c.dataset, c.rows, c.columns, c.editions, c.reason))
+    )
+
+
+def _dataset_files(
+    spec: DatasetSpec, rows: Sequence[ReleaseRow], released: Sequence[CheckedEdition]
+) -> _DatasetFiles:
+    """Write one dataset's three files and its manifest entry, and read its rows files back.
+
+    Raises
+    ------
+    ValueError
+        When a rows file does not read back as `rows` in key order, as a file cut short does.
+    """
+    ran = [each for each in released if each.dataset == spec.id]
+    parquet, csv = encode_parquet(rows), encode_csv(rows)
+    ordered = tuple(sorted(rows, key=key_of))
+    read = decode_csv(csv)
+    for name, decoded in (("parquet", decode_parquet(parquet)), ("csv", read)):
+        if decoded != ordered:
+            raise ValueError(f"the {name} file of {spec.id} does not read back as its rows")
+    files = (
+        (f"{spec.id}.checks.parquet", encode_checks(_check_rows(ran)), FileRole.CHECKS),
+        (f"{spec.id}.csv", csv, FileRole.ROWS),
+        (f"{spec.id}.parquet", parquet, FileRole.ROWS),
+    )
+    entry = DatasetEntry(
+        id=spec.id,
+        editions=tuple(sorted({row.edition_id for row in rows})),
+        rows=len(rows),
+        vintage=spec.vintage.value,
+        checks=tuple(sorted({r.key.check_id for each in ran for r in each.report.results})),
+        notes=spec.notes,
+        files=tuple(
+            FileEntry(path, _sha(data), len(data), role, FileFormat(path.rpartition(".")[2]))
+            for path, data, role in files
+        ),
+    )
+    return _DatasetFiles(entry, MappingProxyType({path: data for path, data, _ in files}), read)
+
+
+def _check_rows(editions: Sequence[CheckedEdition]) -> tuple[tuple[str, ...], ...]:
+    """Return the header of `report_rows` once, then the result rows of each edition in order.
+
+    The header comes from an empty report, so a dataset whose editions are all kept from the
+    previous release still has it.
+    """
+    empty = CheckReport((), ())
+    (header,) = report_rows(empty, match_acknowledgments(empty, (), frozenset()))
+    return (header, *(row for each in editions for row in report_rows(each.report, each.gate)[1:]))
+
+
+def _words(row: ReleaseRow) -> dict[str, str | None]:
+    """Return the fields of a row's description as a reader reads them from a release file."""
+    return {
+        "kind": row.kind,
+        "version": row.version,
+        "window": row.window,
+        "quantity": row.quantity,
+        "how": row.how,
+        "dims": row.dims,
+    }
+
+
+def _precondition(previous: PreviousRelease | None) -> PointerPrecondition:
+    """Return what the pointer must be: absent for a first release, else as it was read."""
+    return PointerAbsent() if previous is None else PointerAt(previous.pointer_etag)
+
+
+def _pointer_bytes(release_id: ReleaseId, manifest_sha: Sha256) -> bytes:
+    """Write ``releases/latest.json``: sorted keys, two spaces to a level, a final newline."""
+    pointer = {"manifest_sha256": manifest_sha, "release_id": release_id}
+    return (dumps(pointer, indent=2, sort_keys=True) + "\n").encode()
+
+
+def _sha(data: bytes) -> Sha256:
+    return Sha256(sha256(data).hexdigest())
