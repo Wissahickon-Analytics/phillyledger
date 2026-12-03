@@ -7,7 +7,7 @@ from types import ModuleType
 
 import pytest
 
-PURE_PACKAGES = ("checkedtables", "datadesk.core")
+PURE_PACKAGES = ("checkedtables", "datadesk.core", "phillyledger.manifest")
 PURE_IMPORTS: dict[str, tuple[str, ...]] = {
     "checkedtables": (
         "collections.abc.Callable",
@@ -37,7 +37,9 @@ PURE_IMPORTS: dict[str, tuple[str, ...]] = {
         "collections.Counter",
         "collections.abc.Callable",
         "collections.abc.Iterable",
+        "collections.abc.Iterator",
         "collections.abc.Sequence",
+        "csv.writer",
         "dataclasses.asdict",
         "dataclasses.dataclass",
         "dataclasses.replace",
@@ -46,6 +48,7 @@ PURE_IMPORTS: dict[str, tuple[str, ...]] = {
         "decimal.Context",
         "decimal.Decimal",
         "decimal.DivisionByZero",
+        "decimal.Inexact",
         "decimal.InvalidOperation",
         "decimal.MAX_EMAX",
         "decimal.MAX_PREC",
@@ -54,8 +57,28 @@ PURE_IMPORTS: dict[str, tuple[str, ...]] = {
         "decimal.ROUND_HALF_EVEN",
         "enum.StrEnum",
         "hashlib.sha256",
+        "io.StringIO",
+        "itertools.accumulate",
+        "itertools.pairwise",
         "json.dumps",
         "json.loads",
+        "phillyledger.manifest.Vocabulary",
+        "pyarrow.Array",
+        "pyarrow.BufferOutputStream",
+        "pyarrow.BufferReader",
+        "pyarrow.DataType",
+        "pyarrow.Field",
+        "pyarrow.Table",
+        "pyarrow.bool_",
+        "pyarrow.date32",
+        "pyarrow.decimal128",
+        "pyarrow.field",
+        "pyarrow.int32",
+        "pyarrow.parquet.ParquetFile",
+        "pyarrow.parquet.write_table",
+        "pyarrow.py_buffer",
+        "pyarrow.schema",
+        "pyarrow.string",
         "re.compile",
         "re.escape",
         "tomllib.TOMLDecodeError",
@@ -65,10 +88,25 @@ PURE_IMPORTS: dict[str, tuple[str, ...]] = {
         "typing.Never",
         "typing.assert_never",
     ),
+    "phillyledger.manifest": (
+        "collections.abc.Iterable",
+        "collections.abc.Mapping",
+        "dataclasses.dataclass",
+        "datetime.date",
+        "datetime.datetime",
+        "datetime.timedelta",
+        "enum.StrEnum",
+        "json.dumps",
+        "json.loads",
+        "re.compile",
+        "types.MappingProxyType",
+        "typing.Self",
+    ),
 }
 INSIDE = {
     "checkedtables": ("checkedtables",),
     "datadesk.core": ("datadesk.core", "checkedtables"),
+    "phillyledger.manifest": ("phillyledger.manifest",),
 }
 BANNED_CALLS = frozenset({"open", "print", "input", "__import__"})
 BANNED_METHOD_CALLS = frozenset({"now", "today"})
@@ -145,7 +183,10 @@ GBK_FILE_HIDING_IMPORT = b'# coding: gbk\nX = "\xe3\x81\x81\\"; import sys #\'"\
 
 def package_sources(name: str) -> list[tuple[str, Path]]:
     spec = importlib.util.find_spec(name)
-    assert spec is not None and spec.submodule_search_locations, name
+    assert spec is not None, name
+    if spec.submodule_search_locations is None:
+        assert spec.origin is not None, name
+        return [(name, Path(spec.origin))]
     return sorted(
         (".".join((name, *path.relative_to(folder).with_suffix("").parts)), path)
         for folder in map(Path, spec.submodule_search_locations)
@@ -270,6 +311,13 @@ def test_pure_imports_are_pinned() -> None:
             for _, pair in outside_imports(parse_file(path), module)
         }
         assert tuple(sorted(pairs)) == PURE_IMPORTS[name], name
+
+
+def test_the_reader_s_manifest_imports_the_standard_library_alone() -> None:
+    owners = {pair.partition(".")[0] for pair in PURE_IMPORTS["phillyledger.manifest"]}
+    assert owners <= sys.stdlib_module_names
+    [(module, path)] = package_sources("phillyledger.manifest")
+    assert (module, path.name) == ("phillyledger.manifest", "manifest.py")
 
 
 def test_scan_reads_a_file_as_the_importer_does(tmp_path: Path) -> None:

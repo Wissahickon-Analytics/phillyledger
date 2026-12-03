@@ -138,3 +138,54 @@ to `docs/plans/step-06.md`.
   so it takes the default `"document"`
   (`packages/gov-budget-etl/src/gov_budget_etl/semantics.py:949` in `../gov-budget-data`), which
   uses the document's fiscal year (`normalization.py:824`). Design sections 2.2 and 16.
+- **S6-F built the manifest and the two file formats, and settled what the design left open**
+  (November 30, 2026, S6-F). Shapes 11 and 12 are built as the plan gives them. The design gave
+  `encode_parquet` and `encode_csv` alone, and `render_manifest` and `parse_manifest` with no
+  types. `encode.py` adds the two decoders, `encode_checks` and `release_vocabulary`, which S6-H's
+  `plan_release` calls. `manifest.py` adds `Sha256`, `ReleaseId` (shape 13 gives its rule, and
+  the reader must check the field too, so it lives here and S6-H imports it), `FileRole`,
+  `FileFormat`, `Vocabulary`, `BlockedEdition`, `WithheldCells`, `WithheldEntries` and
+  `VocabularyProblem`. `vocabulary_problems` takes rows as a reader reads them from a file, a
+  field name to its text, since the reader cannot import `ReleaseRow`. The encoders take an
+  `Iterable` where the design gave a `Sequence`. Design section 10 said release rows sort "by
+  table then key", section 3.2 that `select_canonical` keeps "the order given", and
+  `to_release_rows` gives a table's printed order (follow-up 6 of pull request 69). The build
+  chose one rule for files alone: each file holds its rows sorted by the key of `diff_rows`, and
+  its encoder refuses two rows of one key, so the bytes depend only on the set of rows. It costs
+  a reader the printed order of the rows. `test_equal_rows_in_any_order_encode_to_equal_bytes`
+  holds it. The build chose these too, and none is a decision of the owner: in the CSV a decimal
+  is written in plain digits with no trailing zero after the point and "0" for zero, a date as
+  ISO 8601 and a bool as `true` or `false`; a value fits when it is finite with at most 6 digits
+  after the point and 32 before it, and both encoders refuse the rest and a lone surrogate, which
+  UTF-8 cannot write; the manifest's `format` is "phillyledger-release" at `format_version` 1;
+  `created_at` is a `datetime` in UTC, written as "2026-11-30T12:00:00Z"; the JSON has two
+  spaces to a level and a final newline; `vocabulary` is an object of the six lists, each a
+  member to its definition; `withheld` is an object of `editions` and `cells`; `role` and
+  `format` of a file are closed lists; and only the optional fields of a row are nullable in the
+  Parquet file. The 38th definition, `DERIVED_DEFINITION`, is new, and the owner has read none of
+  the 38 (fact 12). `pyarrow` 26.0.1, `csv`, `io`, `itertools` and `phillyledger.manifest`
+  enter `datadesk.core` by name, and the purity scan now covers `phillyledger.manifest`, which
+  imports the standard library alone. A new import contract keeps `datadesk` from
+  `phillyledger.api` and `phillyledger._shell`. Design sections 2.2, 3.2, 3.3, 10, 11.1, 12.2,
+  12.3 and 12.5.
+- **The Parquet encoder stays in the core, with libarrow's own reads of the environment as a
+  named exception (decision 26)** (November 30, 2026, the S6-F fix round). Codex found that
+  `encode_parquet` and `encode_checks` read `PYARROW_IGNORE_TIMEZONE` through pyarrow's
+  conversion of Python values, which hard rule 3 forbids in `datadesk.core`. The fix round builds
+  each column from bytes and reads the file with `ParquetFile`, so no Python code of the encoders
+  reads the environment. libarrow's C++ code still reads settings of its own from the
+  environment, such as the memory pool, the CPU instruction level and the thread count, and no
+  Python code can remove those reads. The owner chose to keep the encoder in the core with those
+  reads as a named exception (decision 26). Both pinned shas of
+  `test_the_parquet_bytes_of_fixed_rows_are_pinned` came out the same in six runs of seven
+  settings, which `docs/plan-notes.md` lists. Design sections 11.1 and 16.
+- **The S6-F fix round cut two sentences of the design** (November 30, 2026, the S6-F fix round,
+  findings 5 and 6 of the Codex review of S6-F). The 38th definition said the publisher computed a
+  derived value "from other columns of its row". A share's whole is in another row (BSALES-Q39,
+  and the prototype's `Derived(How.SHARE, of=("local_tax",))` in
+  `docs/prototype/vocab/tables.py`), so `DERIVED_DEFINITION` now reads "A value the publisher
+  computed from other values, as how and derived_from say." C6b's literal holds it. Section 10
+  gave two rules for the order of release rows: every tuple a core function returns is sorted by
+  a declared key, rows by table then key, and `to_release_rows` and `select_canonical` keep the
+  order given. Both sentences are cut, so the file rule is the one rule for release rows, and
+  `to_release_rows` and `select_canonical` are unchanged. Design sections 2.2 and 10.

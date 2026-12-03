@@ -46,6 +46,9 @@ from datadesk.core.release.proof import Proof, ProofMap
 from datadesk.core.vocab import How, Kind, Quantity, Version, Window
 
 DERIVED = "derived"
+DERIVED_DEFINITION = (
+    "A value the publisher computed from other values, as how and derived_from say."
+)
 
 
 class BoundBy(StrEnum):

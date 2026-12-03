@@ -5,7 +5,9 @@ requires-python = ">=3.12"
 dependencies = [
     "boto3>=1.40",
     "pdfplumber>=0.11",
+    "phillyledger",
     "pillow>=13",
+    "pyarrow==26.0.1",
     "typer>=0.28,<0.29",
 ]
 
