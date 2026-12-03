@@ -35,6 +35,15 @@ step is finished when its check passes.
   round needs the owner's go. `docs/plans/README.md` says which confirmed findings block. Every
   other one is a follow-up, listed in the pull request's text. A false sentence can open the
   fix round and never a second one, and its fix cuts the sentence where it can.
+- **Fewer stops in a build.** The owner's go to build a step covers each pull request of its
+  plan, in order. After the fix round a confirmed finding is a follow-up without asking,
+  unless it falls under rule 1, 3 or 4 of "What blocks a pull request". One under rule 2 is
+  listed first among the follow-ups. While every release is private, which is until step 13,
+  a publishing call that the plan left open does not stop a build. The session builds the
+  recommended choice that a later release can replace, lists it in the pull request under
+  "Calls the owner may overturn", and records it in `docs/deviations/` as a choice of the
+  build. The owner reads a step's calls in one sitting before its release. Each write to R2,
+  any spend, each real release and each landing still need his go.
 - **Codex verifies, and no Claude agent does.** No Claude agent verifies a pull request, reviews
   its comments or reviews a decision trail, and no swarm runs. The Opus owner applies
   `no-comments` and `deslop` to its own diff, and both keep the docstrings that the Code section
@@ -129,7 +138,9 @@ Step 1 creates these. Keep this list true as tooling changes.
    finding to report, not a test to change.
 3. `checkedtables` and `datadesk.core` are pure: no files, sockets, processes, clock,
    environment, randomness, logging or mutable module state. A problem comes back as a finding,
-   not a log line. The purity test enforces this.
+   not a log line. The purity test enforces this. One exception stands, by decision 26:
+   libarrow's own C++ code reads process settings from the environment when the Parquet
+   encoder runs, and no Python code of the core reads them.
 4. A number is published only from words on the page. No value repair, no guessing, no search
    over hypotheses. A human reading of a cell is a record with a page and a reason.
 5. Public functions in `checkedtables` take no `bool` parameters, and its types have no flag
@@ -141,7 +152,8 @@ Step 1 creates these. Keep this list true as tooling changes.
    reversible choice, and record it. Stop for the owner only on calls no run can settle: what a
    printed number means, what gets published, money, or anything touching `../gov-budget-data`.
    A design change is recorded in `docs/design.md` and in `docs/deviations/step-NN.md` in the
-   same pull request.
+   same pull request. A publishing call that the plan left open waits for the owner's one
+   reading before the release, as "Fewer stops in a build" says.
 8. Credentials (R2, Textract) come from the environment. Never commit or print them. Textract
    calls through `datadesk ocr --spend` need the owner's go-ahead.
 9. Agents open pull requests ready for review. The owner decides every landing. An agent merges

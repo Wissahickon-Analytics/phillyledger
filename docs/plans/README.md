@@ -16,7 +16,8 @@ A plan is short. The design says how the code works, and the plan says who prove
   the test that proves it, by name.
 - The pull requests in landing order, with what each builds on and the files it may touch.
 - The risks the build should probe, each with the quirk id or the design line behind it.
-- The questions only the owner can answer, asked before the build.
+- The questions only the owner can answer, asked before the build. A question covers its whole
+  class, such as the year of every window and not the quarter's alone.
 
 A plan does not follow the Multi-phase plan format of `/pstack:poteto-mode`. It has no lanes, no
 perf boxes and no list of edits. This differs from pstack, and the project rule wins. The plans
@@ -40,6 +41,10 @@ From step 3 on, the pull requests of a step that build on one another are one Gi
 - A branch takes its parent's new head by a rebase (`gh stack rebase`), never by a merge
   commit, and is pushed with a lease (`gh stack push`). Hard rule 9 of `CLAUDE.md` allows that
   force-push inside the step's own stack and nowhere else.
+- A stack that `gh stack link` linked on GitHub alone is not tracked in a session's worktree,
+  where `gh stack rebase` answers "current branch is not part of a stack". There a branch
+  takes its parent's new head by `git rebase --onto <new parent head> <old parent head>` and
+  a push with a lease.
 - A rebase gives a branch new commit SHAs. Its verdict carries over when the pull request's
   diff against its base is unchanged, shown by an equal `git patch-id` of
   `git diff <base>...<head>` before and after, and `CI` passes at the new head.
@@ -112,8 +117,9 @@ owner the step's follow-ups. The ones he keeps go into `docs/followups.md`, and 
 request fixes the ones he picks.
 
 A pull request gets one Codex review and one fix round. A second round needs the owner's go,
-and only a finding under rules 1 to 4 can ask for it: one in the fix diff, or one from the
-Fable read after the fix round is spent.
+and only a finding under rules 1, 3 and 4 can ask for it: one in the fix diff, or one from the
+Fable read after the fix round is spent. A finding under rule 2 found then is the first of the
+follow-ups.
 
 pstack draws nearly the same line for a verified queue: only a bug a user would hit, a failed
 gate or a wrong shipped doc blocks, and everything else goes in a follow-up (the Autopilot-full
