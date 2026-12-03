@@ -189,3 +189,21 @@ to `docs/plans/step-06.md`.
   a declared key, rows by table then key, and `to_release_rows` and `select_canonical` keep the
   order given. Both sentences are cut, so the file rule is the one rule for release rows, and
   `to_release_rows` and `select_canonical` are unchanged. Design sections 2.2 and 10.
+- **S6-G built the two evidence files of shape 17, and settled what the plan left open**
+  (November 30, 2026, S6-G). `docs/evidence/baseline/qcmr_positions_2026.08.02.tsv` writes each
+  edition as its new id, `qcmr:2021-09-30:none` for the old `qcmr_positions_fy22_q1`. Its header
+  is `edition`, `entity_id`, `entity_qualifier` and `label`, then the ten new column names, which
+  a literal table in `tests/test_positions_names.py` maps from the old `column_role` and
+  `column_tag`. An empty `entity_qualifier` stands for none. The lines run in the order of the
+  editions and then of the old `row_index`, which is the printed order. C8 maps a row to its old
+  id and qualifier from its published key alone, never from an entity: `dept=<id>` and
+  `breakdown=<qualifier>|dept=<id>` give that id, and literals give `line=total_all_funds` and the
+  two group keys theirs. In C9 a row's `under` is the `label_printed` of its parent, and is empty
+  for the root and for a row under the root. Every `group_caption` of the labeled file starts
+  with `FISCAL YEAR` and a year, which `caption_printed` lacks, since it starts at the line its
+  caption regex matches. So a column holds a record's captions when its `caption_printed` equals the record's
+  `group_caption` without its leading `FISCAL YEAR` and year, then the `fund_caption`, with each
+  run of whitespace read as one space. The test also requires that year to be the row's
+  `value_year`. Both tests read a printed count as digits in comma groups of three, negative in
+  parentheses. `test_the_baseline_is_the_pinned_old_release` rebuilt the committed file byte for
+  byte from the old release. The design does not change.
