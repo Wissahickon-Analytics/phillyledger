@@ -5,3 +5,33 @@ shape = "document_finder"
 listing_url = "https://api.phila.gov/phila/document-finder/v1/151831"
 category = "Quarterly City Managers Report"
 first_period_end = 2021-09-30
+
+[[dataset]]
+id = "qcmr_positions"
+tables = ["qcmr_positions"]
+vintage = "all_vintages"
+notes = [
+  "Every check compares cells within one edition, and no check compares a value across editions.",
+]
+
+[[dataset.withheld]]
+rows = ["dept=phl_dept_commerce", "dept=phl_dept_aviation"]
+columns = ["prior_general", "prior_other", "prior_total"]
+editions = [
+  "qcmr:2023-09-30:none",
+  "qcmr:2023-12-31:none",
+  "qcmr:2024-03-31:none",
+  "qcmr:2024-06-30:none",
+]
+reason = 'Each FY2024 edition prints the footnote "In FY23 and prior, positions for the Department of Aviation was reported under the Department of Commerce."'
+
+[[dataset.withheld]]
+rows = ["dept=phl_dept_office_of_education"]
+columns = ["prior_general", "prior_other", "prior_total"]
+editions = [
+  "qcmr:2024-09-30:none",
+  "qcmr:2024-12-31:none",
+  "qcmr:2025-03-31:none",
+  "qcmr:2025-06-30:none",
+]
+reason = "The three prior-year cells equal the June 30, 2024 cells of Office of Children and Families in the 2024-06-30 edition, and no page prints a note."

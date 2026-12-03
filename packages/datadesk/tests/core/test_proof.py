@@ -1,0 +1,83 @@
+from dataclasses import replace
+from decimal import Decimal
+
+import pytest
+from packages.checkedtables.tests.built import BLANK, WORDS, T, key, n, row, table
+from packages.checkedtables.tests.gated import OTHER, SCOPE, ack, expect, failure_of
+
+from checkedtables.cells import Amount, Reading
+from checkedtables.checks.acks import match_acknowledgments
+from checkedtables.checks.dsl import EXACT, Keys, RowSum, declare
+from checkedtables.checks.engine import run_checks
+from checkedtables.kinds import SourceKind
+from checkedtables.table import RowKey, TableId
+from datadesk.core.release.proof import CellProof, Proof, proof_of
+
+COLUMNS = ("total", "general", "other", "extra")
+SPLIT = RowSum("split", "total", ("general", "other"))
+MIRROR = RowSum("mirror", "general", ("other",), rows=Keys((key("shared"), key("open"))))
+REVIEWED = Amount(Decimal(2), "2", WORDS, SourceKind.OCR, Reading.REVIEWED, "r1")
+TABLE = table(
+    row("text", n("7"), n("3"), n("4"), n("1")),
+    row("ocr", n("6"), n("2", SourceKind.OCR), n("4")),
+    row("reviewed", n("5"), REVIEWED, n("3")),
+    row("missing", n("5"), BLANK, n("5")),
+    row("shared", n("9"), n("4"), n("4")),
+    row("open", n("9"), n("4"), n("3")),
+    columns=COLUMNS,
+)
+REPORT = run_checks([TABLE], [declare("t", EXACT).add(SPLIT).add(MIRROR)])
+GATE = match_acknowledgments(
+    REPORT,
+    (
+        ack("a", expect(failure_of(REPORT, "shared"))),
+        ack("b", expect(failure_of(REPORT, "open"))),
+    ),
+    SCOPE,
+)
+
+
+def proven(proof: Proof, checks: tuple[str, ...] = (), acks: tuple[str, ...] = ()) -> CellProof:
+    return CellProof(proof, checks, acks)
+
+
+def at(name: str, column: str) -> tuple[TableId, RowKey, str]:
+    return (T, key(name), column)
+
+
+def test_each_amount_gets_the_proof_of_the_checks_that_read_it() -> None:
+    split = proven(Proof.ARITHMETIC, ("split",))
+    assert dict(proof_of(REPORT, GATE, [TABLE])) == {
+        at("text", "total"): split,
+        at("text", "general"): split,
+        at("text", "other"): split,
+        at("text", "extra"): proven(Proof.UNCHECKED),
+        at("ocr", "total"): split,
+        at("ocr", "general"): proven(Proof.OCR_ARITHMETIC, ("split",)),
+        at("ocr", "other"): split,
+        at("reviewed", "total"): split,
+        at("reviewed", "general"): split,
+        at("reviewed", "other"): split,
+        at("missing", "total"): proven(Proof.UNCHECKED),
+        at("missing", "other"): proven(Proof.UNCHECKED),
+        at("shared", "total"): proven(Proof.ACKNOWLEDGED, (), ("a",)),
+        at("shared", "general"): proven(Proof.ACKNOWLEDGED, ("mirror",), ("a",)),
+        at("shared", "other"): proven(Proof.ACKNOWLEDGED, ("mirror",), ("a",)),
+        at("open", "total"): proven(Proof.ACKNOWLEDGED, (), ("b",)),
+        at("open", "general"): proven(Proof.UNCHECKED, (), ("b",)),
+        at("open", "other"): proven(Proof.UNCHECKED, (), ("b",)),
+    }
+
+
+def test_an_open_failure_proves_nothing_and_takes_nothing_from_a_pass() -> None:
+    gate = match_acknowledgments(REPORT, (), SCOPE)
+    proofs = proof_of(REPORT, gate, [TABLE])
+    assert proofs[at("shared", "total")] == proven(Proof.UNCHECKED)
+    assert proofs[at("shared", "general")] == proven(Proof.ARITHMETIC, ("mirror",))
+    assert proofs[at("open", "general")] == proven(Proof.UNCHECKED)
+
+
+def test_proof_of_refuses_a_report_of_another_file() -> None:
+    other = replace(TABLE, doc_sha256=OTHER)
+    with pytest.raises(ValueError, match=OTHER[:8]):
+        proof_of(run_checks([other], [declare("t", EXACT).add(SPLIT)]), GATE, [TABLE])

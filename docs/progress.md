@@ -11,7 +11,7 @@ Every session reads this file first, so it stays short.
 | 3 | Archive for the QCMR from FY2022 | check passed | `step-03/a-index`, `step-03/b-listing`, `step-03/c-fetch-plan`, `step-03/d-shell`, `step-03/e-archive` | November 24, 2026, head `647b868b`, run 45538468977 |
 | 4 | Words: PDF adapter, word cache, codec | check passed | `step-04/a-font-code-cells`, `step-04/b-codec-cache`, `step-04/c-words`, `step-04/d-fixtures`, `step-04/e-crops` | November 26, 2026, head `3c3d6df`, run 45927301261, and the owner's words on the row crops |
 | 5 | QCMR positions parser, registry, row schemas, column vocabulary | check passed | `step-05/a-raised-marks`, `step-05/b-cut`, `step-05/c-rows`, `step-05/d-registry`, `step-05/e-positions`, `step-05/f-vocabulary` | November 28, 2026, head `6848f2e`, run 46194041311 |
-| 6 | Checks, gate and release for positions (first release-quality dataset) | in progress | `step-06/a-check-dsl`, `step-06/b-engine`, `step-06/c-gate`, `step-06/d-check-all` | |
+| 6 | Checks, gate and release for positions (first release-quality dataset) | in progress | `step-06/a-check-dsl`, `step-06/b-engine`, `step-06/c-gate`, `step-06/d-check-all`, `step-06/e-release-rows` | |
 | 7 | Older QCMR positions | not started | | |
 | 8 | Cash, O-2, O-3, source comparison, `suggest` | not started | | |
 | 9 | Monthly City and School collections | not started | | |
@@ -271,6 +271,14 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   `RepoSnapshot`, `ParsedDocument` and the check that a cut holds no word of another file.
   `shell/cli.py` holds 311 against 246, 2 more than at S4-E, for the import of the moved type
   and of `Refused`.
+- **Release rows, proof, vintage and the datasets against their estimates** (November 30, 2026,
+  S6-E). Counted as design section 12 counts: `core/release/rows.py` 245 lines (estimate 180),
+  `core/release/proof.py` 64 (110), `core/vintage.py` 42 (100), `core/catalog.py` 179 (160) and
+  `core/checks/run.py` 117 (150). `rows.py` runs 65 lines past its estimate. `ReleaseRow`
+  declares 39 fields, one to a line, `to_release_rows` passes 39 by name, one to a line as ruff's
+  formatter puts them, the imports take 37, and the decimal context of `_scaled` sets its eight
+  fields one to a line. `catalog.py` runs 19 past with `DatasetSpec`, `Withheld` and their
+  loader.
 - **Kit modules against their estimates** (November 23, 2026, step 2. Updated November 25,
   2026, standards sweep B, and November 27, 2026, S5-B and S5-C). The kit size report counts lines that
   are not blank, a comment or a docstring, as design section 12 counts. At the head of sweep B,

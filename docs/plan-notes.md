@@ -440,25 +440,11 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
   `run_parse`.
 - **What step 5 leaves for the step 6 plan** (November 27, 2026, the step 5 plan). Fact, shape
   and answer numbers are those of `docs/plans/step-05.md`.
-  - Which label a release prints. On 14 rows of seven editions the two digits of the margin
-    page number end up on the row's line, before a label such as `First Judicial District`
-    (fact 9). The prefix rule takes them off, so `Label.text` is right and `Label.printed` keeps
-    the digits (shape 9).
-  - The prior-year columns of `Commerce` in the four FY2024 editions. They hold the FY2023 number
-    for Commerce with Aviation, 690, under the key of the Commerce department, and Aviation's
-    read 0 (fact 13, answer 4). The publisher restated the prior-year columns for `Streets` in
-    FY2026 and did not for `Commerce`.
   - Two ids that the old release lacks. A department keeps its id from the old
     `config/entities.yml`, so step 6 can compare by entity. The old file files `Streets` through
     FY2025 under `phl_rollup_streets_and_sanitation`, where step 5 has
     `phl_group_streets_sanitation`. It files `Commerce` through FY2023 under `phl_dept_commerce`,
     where step 5 has `phl_group_commerce_aviation` (shapes 14 and 15).
-  - The prior-year columns of `Office of Education` in the four FY2025 editions (S5-D). Each
-    prints 3, 0 and 3, which `2024-06-30` prints as the month-end actual of `Office of Children
-    and Families`, and no FY2025 edition prints that row. The registry gives the two rows two ids
-    and no relation. The old `config/entities.yml` also has two ids, and gives department number
-    66 to Education through 2020, to Children and Families from 2021 to 2024, and to Education
-    from 2025 (lines 4492 to 4494). Whether they are one entity is the owner's call.
   - Two rows that shrink as new rows first print, at `2025-09-30` (S5-E, from the Fable read
     of pull request 59). `Managing Director's Office` prints 634 positions as its month-end
     actual at `2025-06-30` and 493 at `2025-09-30`, and 716 then 558 adopted. Its prior-year
@@ -471,9 +457,25 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
     no grid or commentary page of the 20 editions prints a note on it, and the counts do not
     net. The owner was asked about
     `Commerce` alone (decision 21). Whether either row is an entity seam is his call.
-  - No test tells two subjects apart by fund, or a budget from an actual (the Fable read of
-    pull request 60). With `subject_of` building every subject with no dimensions, or with
-    `Kind.ACTUAL` and `Version.NONE`, the whole suite passes.
+- **What the release rows of step 6 leave for later steps** (November 30, 2026, S6-E).
+  - The inputs of `bound_by`, for the step 7 plan. `to_release_rows` writes `caption` for every
+    cell, since no HEADER_ILLEGIBLE note and no `TablePages` record exists for FY2022 to FY2026.
+    `Column.caption` holds the caption of a table's first page alone, so it cannot tell a page
+    bound by position from one bound by caption. Step 7 has the first note and record, and
+    passes `to_release_rows` what each page was bound by.
+  - A cell that is not an `Amount`, for the plans of steps 7 and 9. `to_release_rows` raises
+    `ValueError` for one, since every P-1 cell is an `Amount`. The step that first publishes a
+    dash, a not-applicable mark, a blank or an accepted `Unreadable` gives its row a shape:
+    `value` None, `printed`, `mark_meaning`, and a `box` for a cell with no words. `proof_of`
+    gives such a cell no proof.
+  - What a withheld record covers, for the plan of the first dataset with two tables or two
+    table instances. A record names rows, columns and editions and no table, so it withholds the
+    cell in each table of the dataset that has the row and the column.
+  - Two editions with one period end, for the step 11 plan. `select_canonical` reads an
+    edition's period end from its `edition_id` and raises `ValueError` for two rows of one subject
+    and window whose editions end on one day, such as two stages of one period.
+  - The year of a `month` window's `value_year` is undecided, for the plan of the step that first
+    publishes a `month` column.
 - **What step 5 leaves for the step 7 plan** (November 27, 2026, the step 5 plan).
   - A group caption binds by the band between two drawn rules (shape 4). A scanned page has no
     rule, so a column with a `group` cannot bind there. Step 7 reads the scans and decides what

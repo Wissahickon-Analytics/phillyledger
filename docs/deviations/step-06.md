@@ -100,3 +100,41 @@ to `docs/plans/step-06.md`.
   names no word, and a separate check for it caught nothing more. P-1 gives one table
   for each file, so `check_all` settles none of follow-ups 2 and 3 of pull request 65 or 3 and 7
   of pull request 67. Design sections 2.2, 3.2, 4, 4.4, 10, 12 and 15.
+- **S6-E built the release rows, their proof, the canonical choice and the withheld cells, and
+  settled what the design left open** (November 30, 2026, S6-E). Shapes 8, 9 and 10 are built as
+  the plan gives them, and F084 with them. `to_release_rows` takes the dataset's id, the
+  document and the withheld cells, as shape 8 says, and a `Scope` in place of the
+  `DocumentVersion`, since `period_of` reads the scope that the measures were built for and the
+  scope gives the edition. `Proof` moves to `release/proof.py` beside `CellProof` and
+  `ProofMap`. `ReleaseRow` takes the closed lists that exist for its fields, as `CLAUDE.md`
+  (Code) asks: `RowKind`, `EntityStatus`, `Version`, `Window`, `Quantity`, `How`, `Basis`,
+  `Reading` and `SourceKind`. `kind` stays a `str` that is a `Kind` value or `derived` (fact 13),
+  checked in its constructor. The build chose these rules, and the design holds each. A
+  `name=value` list joins with `|` as a row key does, a list of names with `,` as
+  `derived_from` does, and a label's marks with a space. `value` is multiplied in a decimal context
+  the function owns (`test_the_caller_s_decimal_context_changes_no_value`). A cell that is not an
+  `Amount` raises `ValueError`, since every P-1 cell is one (fact 2) and no step has shaped another
+  row. `acknowledged` wins first, a cell in an open failure and no `PASS` is `unchecked`, and
+  `check_ids` names the checks with a `PASS` that reads the cell
+  (`test_each_amount_gets_the_proof_of_the_checks_that_read_it`). `select_canonical` reads the
+  edition's period end from `edition_id` and raises for two rows of one group whose editions end
+  on one day. A withheld record must match every cell it names in each edition it names, so a
+  record that names two rows stops an edition that lacks one of them
+  (`test_a_withheld_cell_that_an_edition_lacks_stops_that_edition_s_gate_alone`). A record that
+  names an edition the index lacks is `unused_record` on every gate of the dataset, since no
+  gate would otherwise see it (`test_a_withheld_record_that_names_an_edition_the_index_lacks_stops_every_gate`).
+  `check_all` raises `KeyError` for a table whose dataset the catalog lacks. Design sections
+  2.2, 3.2, 6.4, 8.3, 11.4, 12 and 15.
+- **A quarter-end count's `value_year` is its fiscal year (decision 25)** (November 30, 2026, the
+  S6-E fix round). The S6-E build gave a `quarter` window the calendar year of its period end. Asked
+  which year a September or December quarter-end count publishes, the owner answered "Fiscal year".
+  So `quarter`, `fiscal_ytd` and `fiscal_year` take the City's fiscal year of the period end, and
+  the other windows keep the calendar year as built, which no decision covers. On the 20 tables
+  1,764 of the 11,704 rows change, the three `actual_*` columns in the 10 September and December
+  editions, and the September 30, 2024 count of `2024-09-30` publishes 2025
+  (`test_every_release_row_publishes_the_fiscal_year_of_its_period_end`). The old release 2026.08.02
+  gives each of its 3,522 quarter-end counts in the 20 editions the edition's fiscal year, 1,764 of
+  them in September and December editions. Its `qcmr_positions` profile sets no `value_year_basis`,
+  so it takes the default `"document"`
+  (`packages/gov-budget-etl/src/gov_budget_etl/semantics.py:949` in `../gov-budget-data`), which
+  uses the document's fiscal year (`normalization.py:824`). Design sections 2.2 and 16.

@@ -2,7 +2,8 @@
 
 `check_all` checks each edition of each dataset on its own, so no edition's report holds another
 edition's results, and a finding blocks the gate of its own edition alone (design section 3.2,
-change 17).
+change 17). It also holds the dataset's withheld records to the cells each edition prints
+(decision 23).
 """
 
 from collections.abc import Sequence
@@ -14,8 +15,9 @@ from checkedtables.checks.dsl import CheckSet
 from checkedtables.checks.engine import CheckReport, run_checks
 from checkedtables.columns import ColumnSpec
 from checkedtables.table import Finding, Severity, Table
+from datadesk.core.catalog import DatasetSpec
 from datadesk.core.context import Failed, Parsed, ParsedDocument, RepoSnapshot
-from datadesk.core.domain import DocumentVersion, EditionKey, Period
+from datadesk.core.domain import ArchiveIndex, DocumentVersion, EditionKey, Period
 from datadesk.core.release.provenance import verify_cell_provenance
 from datadesk.core.tables.catalog import TableEntry, entry
 
@@ -34,7 +36,8 @@ class CheckedEdition:
         The parse of each of the dataset's tables in the file, by table name.
     report : CheckReport
         The results of the declared checks on the edition's tables alone, and every BLOCK
-        finding of coverage, of the parse and of `verify_cell_provenance`, sorted.
+        finding of coverage, of the parse, of `verify_cell_provenance` and of the dataset's
+        withheld records, sorted.
     gate : Gate
         The gate of the edition's file.
     """
@@ -67,6 +70,12 @@ def check_all(parsed: Sequence[ParsedDocument], repo: RepoSnapshot) -> tuple[Che
     holds no acknowledgment and no reviewed reading yet, so the gate matches none and each cell
     is read again with no reading.
 
+    Each cell that a withheld record of the dataset names in an edition must be on a row of
+    one of the edition's tables, in a column that the table prints. Each cell that is not is a
+    BLOCK ``unused_record`` finding on that edition's gate. A record that names an edition the
+    index lacks matches no cell anywhere, so it is an ``unused_record`` finding on the gate of
+    every edition of the dataset.
+
     Returns
     -------
     tuple[CheckedEdition, ...]
@@ -76,15 +85,19 @@ def check_all(parsed: Sequence[ParsedDocument], repo: RepoSnapshot) -> tuple[Che
     ------
     ValueError
         When two files are parsed for one edition of a dataset.
+    KeyError
+        When the catalog has no dataset of a parsed table.
     """
     editions: dict[tuple[str, EditionKey], list[ParsedDocument]] = {}
     for document in parsed:
         key = (entry(document.table).dataset, document.version.edition)
         editions.setdefault(key, []).append(document)
-    return tuple(_checked(key[0], editions[key]) for key in sorted(editions))
+    return tuple(_checked(key[0], editions[key], repo) for key in sorted(editions))
 
 
-def _checked(dataset: str, documents: Sequence[ParsedDocument]) -> CheckedEdition:
+def _checked(
+    dataset: str, documents: Sequence[ParsedDocument], repo: RepoSnapshot
+) -> CheckedEdition:
     """Check one edition of one dataset from the parses of its file."""
     if len(files := sorted({document.version.sha256 for document in documents})) > 1:
         named = ", ".join(sha[:8] for sha in files)
@@ -97,10 +110,13 @@ def _checked(dataset: str, documents: Sequence[ParsedDocument]) -> CheckedEditio
             entry(document.table), document.tables, version.edition.period
         )
     )
-    checked = run_checks(
-        tuple(table for document in documents for table in document.tables), checks
+    tables = tuple(table for document in documents for table in document.tables)
+    checked = run_checks(tables, checks)
+    findings = (
+        *checked.findings,
+        *(f for document in documents for f in _blocks(document)),
+        *_unused(repo.catalog.dataset(dataset), version, tables, repo.index),
     )
-    findings = (*checked.findings, *(f for document in documents for f in _blocks(document)))
     report = CheckReport(checked.results, tuple(sorted(findings)))
     gate = match_acknowledgments(report, (), frozenset({version.sha256}))
     ordered = tuple(sorted(documents, key=lambda document: document.table))
@@ -128,6 +144,51 @@ def _blocks(document: ParsedDocument) -> tuple[Finding, ...]:
         case _:
             assert_never(document.result)
     return (*parse, *provenance, *empty)
+
+
+def _unused(
+    spec: DatasetSpec, version: DocumentVersion, tables: Sequence[Table], index: ArchiveIndex
+) -> tuple[Finding, ...]:
+    """Return an ``unused_record`` finding for each withheld cell that the edition lacks.
+
+    A cell the edition lacks is one that a record names in this edition and that no printed
+    column of a row of the tables holds. A record that names an edition the index lacks gives
+    a finding whose subject names no file, so it is on every edition's gate.
+    """
+    edition = version.edition.id()
+    printed = {
+        (row.key, column.name)
+        for table in tables
+        for row in table.rows
+        for column in table.columns
+        if column.printed
+    }
+    lacked = (
+        Finding(
+            Severity.BLOCK,
+            "unused_record",
+            f"{version.sha256[:8]}:{spec.id}:{row}",
+            f"{column}: a withheld record names the cell, which the edition does not print",
+        )
+        for record in spec.withheld
+        if edition in record.editions
+        for row in record.rows
+        for column in record.columns
+        if (row, column) not in printed
+    )
+    indexed = {each.edition.id() for each in index.versions}
+    unindexed = (
+        Finding(
+            Severity.BLOCK,
+            "unused_record",
+            f"{spec.id}:{named}",
+            f"a withheld record names the edition {named}, which the index lacks",
+        )
+        for record in spec.withheld
+        for named in record.editions
+        if named not in indexed
+    )
+    return (*lacked, *unindexed)
 
 
 def _columns(table_entry: TableEntry, era: str) -> tuple[ColumnSpec, ...]:

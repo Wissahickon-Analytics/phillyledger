@@ -1,21 +1,24 @@
+from dataclasses import replace
 from datetime import date
 
 import pytest
 
 from checkedtables.refs import Sha256
-from checkedtables.table import Finding, Severity, Table, TableId
+from checkedtables.table import Finding, RowKey, Severity, Table, TableId
 from checkedtables.words import Document
-from datadesk.core.catalog import SourceCatalog
+from datadesk.core.catalog import DatasetSpec, SourceCatalog, Withheld
 from datadesk.core.checks.run import check_all, checks_for_document
 from datadesk.core.context import Failed, ParsedDocument, RepoSnapshot
 from datadesk.core.domain import ArchiveIndex, DocumentVersion, EditionKey, Period
 from datadesk.core.registry.model import Registry
 from datadesk.core.tables.catalog import entry
 from datadesk.core.tables.qcmr_positions import TABLE, checks_for
+from datadesk.core.vintage import VintagePolicy
 
 JUNE = Period(date(2025, 4, 1), date(2025, 6, 30))
 SEPTEMBER = Period(date(2025, 7, 1), date(2025, 9, 30))
-REPO = RepoSnapshot(SourceCatalog(()), ArchiveIndex(()), Registry((), (), ()), ())
+POSITIONS = DatasetSpec(TABLE, (TABLE,), VintagePolicy.ALL_VINTAGES, (), ())
+REPO = RepoSnapshot(SourceCatalog((), (POSITIONS,)), ArchiveIndex(()), Registry((), (), ()), ())
 
 
 def version(sha: Sha256, period: Period) -> DocumentVersion:
@@ -52,3 +55,19 @@ def test_check_all_refuses_two_files_of_one_edition() -> None:
 def test_checks_for_document_declares_the_checks_of_each_table_s_era() -> None:
     table = Table(TableId(TABLE), Sha256("a" * 64), "p1_ten_columns", (35,), (), ())
     assert checks_for_document(entry(TABLE), [table], JUNE) == (checks_for("p1_ten_columns", JUNE),)
+
+
+def test_a_withheld_record_that_names_an_edition_the_index_lacks_stops_every_gate() -> None:
+    record = Withheld((RowKey.of(dept="phl_dept_aviation"),), ("prior_total",), ("qcmr:x",), "r")
+    planted = replace(POSITIONS, withheld=(record,))
+    repo = replace(REPO, catalog=SourceCatalog((), (planted,)))
+    september = failed(Sha256("a" * 64), SEPTEMBER)
+    june = failed(Sha256("b" * 64), JUNE)
+    unused = Finding(
+        Severity.BLOCK,
+        "unused_record",
+        f"{TABLE}:qcmr:x",
+        "a withheld record names the edition qcmr:x, which the index lacks",
+    )
+    for each in check_all([september, june], repo):
+        assert unused in each.gate.findings

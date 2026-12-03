@@ -1,15 +1,38 @@
 from datetime import date
 from importlib.resources import files
 
-from datadesk.core.catalog import ListingShape, SourceCatalog, SourceEntry, load_catalog
+from checkedtables.table import RowKey
+from datadesk.core.catalog import (
+    DatasetSpec,
+    ListingShape,
+    SourceCatalog,
+    SourceEntry,
+    Withheld,
+    load_catalog,
+)
+from datadesk.core.tables.catalog import TABLES
+from datadesk.core.vintage import VintagePolicy
 
 CATALOG = files("datadesk") / "data" / "catalog.toml"
+PRIOR = ("prior_general", "prior_other", "prior_total")
+FOOTNOTE = (
+    'Each FY2024 edition prints the footnote "In FY23 and prior, positions for the Department '
+    'of Aviation was reported under the Department of Commerce."'
+)
+EDUCATION = (
+    "The three prior-year cells equal the June 30, 2024 cells of Office of Children and "
+    "Families in the 2024-06-30 edition, and no page prints a note."
+)
+
+
+def catalog() -> SourceCatalog:
+    loaded = load_catalog(CATALOG.read_text(encoding="utf-8"))
+    assert isinstance(loaded, SourceCatalog), loaded
+    return loaded
 
 
 def test_the_catalog_loads_with_its_qcmr_entry() -> None:
-    catalog = load_catalog(CATALOG.read_text(encoding="utf-8"))
-    assert isinstance(catalog, SourceCatalog), catalog
-    assert catalog.entries == (
+    assert catalog().entries == (
         SourceEntry(
             id="qcmr",
             series="qcmr",
@@ -17,5 +40,48 @@ def test_the_catalog_loads_with_its_qcmr_entry() -> None:
             listing_url="https://api.phila.gov/phila/document-finder/v1/151831",
             category="Quarterly City Managers Report",
             first_period_end=date(2021, 9, 30),
+        ),
+    )
+
+
+def test_each_dataset_of_the_tables_has_one_spec_that_names_its_tables() -> None:
+    datasets = {table.dataset for table in TABLES}
+    assert {spec.id for spec in catalog().datasets} == datasets
+    for spec in catalog().datasets:
+        assert spec.tables == tuple(table.name for table in TABLES if table.dataset == spec.id)
+
+
+def test_positions_withholds_the_36_prior_year_cells_of_decision_23() -> None:
+    assert catalog().dataset("qcmr_positions") == DatasetSpec(
+        id="qcmr_positions",
+        tables=("qcmr_positions",),
+        vintage=VintagePolicy.ALL_VINTAGES,
+        notes=(
+            "Every check compares cells within one edition, and no check compares a value "
+            "across editions.",
+        ),
+        withheld=(
+            Withheld(
+                rows=(RowKey.of(dept="phl_dept_commerce"), RowKey.of(dept="phl_dept_aviation")),
+                columns=PRIOR,
+                editions=(
+                    "qcmr:2023-09-30:none",
+                    "qcmr:2023-12-31:none",
+                    "qcmr:2024-03-31:none",
+                    "qcmr:2024-06-30:none",
+                ),
+                reason=FOOTNOTE,
+            ),
+            Withheld(
+                rows=(RowKey.of(dept="phl_dept_office_of_education"),),
+                columns=PRIOR,
+                editions=(
+                    "qcmr:2024-09-30:none",
+                    "qcmr:2024-12-31:none",
+                    "qcmr:2025-03-31:none",
+                    "qcmr:2025-06-30:none",
+                ),
+                reason=EDUCATION,
+            ),
         ),
     )

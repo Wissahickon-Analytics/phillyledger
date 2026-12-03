@@ -1,0 +1,136 @@
+"""What the checks of an edition prove about each published cell (design section 8.3).
+
+A proof says whether the sums that a cell is in tie. It never says that the number sits under
+the right row or column, since a swap of two departments keeps every sum. `bound_by` and the
+comparisons of design section 8.3 hold that evidence.
+"""
+
+from collections.abc import Sequence
+from dataclasses import dataclass
+from enum import StrEnum
+from types import MappingProxyType
+from typing import assert_never
+
+from checkedtables.cells import Amount, Reading
+from checkedtables.checks.acks import Gate
+from checkedtables.checks.engine import CheckReport, Outcome
+from checkedtables.kinds import SourceKind
+from checkedtables.table import RowKey, Table, TableId
+
+
+class Proof(StrEnum):
+    """What the checks of its edition prove about one `Amount` cell.
+
+    Attributes
+    ----------
+    ARITHMETIC
+        A text-layer or reviewed value that is the total or a part of at least one PASS. The
+        sums tie.
+    OCR_ARITHMETIC
+        An OCR value with no reviewed reading in at least one PASS. The totals tie, and a tie
+        does not prove digits (change 4).
+    ACKNOWLEDGED
+        A value in a covered failure and in no open failure. It wins over a PASS.
+    UNCHECKED
+        Any other value: in no instance, only in MISSING_OPERAND instances, or in an open
+        failure and no PASS.
+    """
+
+    ARITHMETIC = "arithmetic"
+    OCR_ARITHMETIC = "ocr_arithmetic"
+    ACKNOWLEDGED = "acknowledged"
+    UNCHECKED = "unchecked"
+
+
+CellAt = tuple[TableId, RowKey, str]
+
+
+@dataclass(frozen=True, slots=True)
+class CellProof:
+    """The proof of one cell, with the checks and the acknowledgments behind it.
+
+    Attributes
+    ----------
+    check_ids : tuple[str, ...]
+        The ids of the checks with a PASS instance that reads the cell, sorted, each once.
+    ack_ids : tuple[str, ...]
+        The ids of the acknowledgments that cover a failure that reads the cell, sorted, each
+        once.
+    """
+
+    proof: Proof
+    check_ids: tuple[str, ...]
+    ack_ids: tuple[str, ...]
+
+
+ProofMap = MappingProxyType[CellAt, CellProof]
+
+
+def proof_of(report: CheckReport, gate: Gate, tables: Sequence[Table]) -> ProofMap:
+    """Give each `Amount` cell of the tables its proof from one edition's report and gate.
+
+    An instance reads a cell when the cell is its total or one of its parts. A failure is FAIL
+    or MISSING_TOTAL, and it is covered when the gate lists it in `covered` and open otherwise.
+
+    Returns
+    -------
+    ProofMap
+        The proof of each `Amount` cell, by table, row key and column. A cell of another kind
+        has none, since no release row is written for it yet.
+
+    Raises
+    ------
+    ValueError
+        When the report holds a result of a file that no table is of, since its cells would
+        prove nothing about these.
+    """
+    files = {table.doc_sha256 for table in tables}
+    if others := sorted({result.key.doc_sha256 for result in report.results} - files):
+        raise ValueError(f"the report holds results of {', '.join(s[:8] for s in others)}")
+    covered = {result.key: ack_id for result, ack_id in gate.covered}
+    passes: dict[CellAt, set[str]] = {}
+    acks: dict[CellAt, set[str]] = {}
+    failing: set[CellAt] = set()
+    for result in report.results:
+        cells = [(each.table, each.row, each.column) for each in (result.total, *result.parts)]
+        match result.outcome:
+            case Outcome.PASS:
+                for cell in cells:
+                    passes.setdefault(cell, set()).add(result.key.check_id)
+            case Outcome.FAIL | Outcome.MISSING_TOTAL if result.key in covered:
+                for cell in cells:
+                    acks.setdefault(cell, set()).add(covered[result.key])
+            case Outcome.FAIL | Outcome.MISSING_TOTAL:
+                failing.update(cells)
+            case Outcome.MISSING_OPERAND:
+                pass
+            case _:
+                assert_never(result.outcome)
+    proofs: dict[CellAt, CellProof] = {}
+    for table in tables:
+        for row in table.rows:
+            for column, cell in zip(table.columns, row.cells, strict=True):
+                at = (table.id, row.key, column.name)
+                if isinstance(cell, Amount):
+                    passed, acked = passes.get(at, set()), acks.get(at, set())
+                    proofs[at] = _proven(cell, passed, acked, at in failing)
+    return MappingProxyType(proofs)
+
+
+def _proven(cell: Amount, passed: set[str], acked: set[str], failing: bool) -> CellProof:
+    """Decide one cell's proof from the checks that passed and the acknowledgments it is in.
+
+    Parameters
+    ----------
+    failing : bool
+        Whether an open failure reads the cell, which keeps it from ACKNOWLEDGED.
+    """
+    if acked and not failing:
+        proof = Proof.ACKNOWLEDGED
+    elif passed and cell.reading is Reading.DIRECT and cell.source is SourceKind.OCR:
+        proof = Proof.OCR_ARITHMETIC
+    elif passed:
+        proof = Proof.ARITHMETIC
+    else:
+        proof = Proof.UNCHECKED
+    return CellProof(proof, tuple(sorted(passed)), tuple(sorted(acked)))
