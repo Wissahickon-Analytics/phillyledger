@@ -8,8 +8,8 @@ paths:
 
 These modules decide; they never act. Design sections 1.4, 3 and 11.4 are the reference.
 
-- No `open`, `print`, `input`, `os.`, `time.`, `random`, `.now()`, `.today()`, `logging`,
-  sockets, subprocesses or environment reads. The purity test scans for them.
+- No `open`, `print`, `input`, `os.`, `time.`, `random`, `.now()`, `.today()`, `.utcnow()`,
+  `logging`, sockets, subprocesses or environment reads. The purity test scans for them.
 - No mutable module state: no module-level dicts or lists that change, no caches, no
   `initial={}` defaults.
 - A function that would do something returns a plan or a value instead. The shell executes plans

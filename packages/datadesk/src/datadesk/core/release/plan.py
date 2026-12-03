@@ -258,7 +258,10 @@ def plan_release(inputs: ReleaseInputs) -> ReleasePlanned | ReleaseBlocked:
     ValueError
         When a rows file does not read back as its rows, or the manifest's vocabulary lacks a
         word of a row, each a bug of this module or of the encoders. Also when `created_at` is
-        not in UTC, or `to_release_rows` or `select_canonical` raises.
+        not in UTC, the previous release has two rows of one key, or `to_release_rows` or
+        `select_canonical` raises.
+    KeyError
+        When a table's entry has no era of the name the table gives, a bug of its parser.
     """
     released = sorted(
         (e for e in inputs.checked if e.gate.passed),

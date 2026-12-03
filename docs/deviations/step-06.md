@@ -24,9 +24,9 @@ to `docs/plans/step-06.md`.
   result is a derived column reads that column's `of` in order. S6-A chose the second. The rule
   reads a `FirstPresent` operand as the first of its columns that the scope prints, because the
   catalog test has a scope and no table, and section 8.2 resolves it that way on a table. No
-  table of the catalog uses `FirstPresent` yet. The test
-  `test_a_check_whose_operands_are_not_its_columns_fails_the_catalog_rules` fails on a
-  `variance` that reads `prior_total`. Design sections 2.2, 5.1 and 11.2.
+  table of the catalog uses `FirstPresent` yet. With the real `variance` reading `prior_total`,
+  `test_every_table_of_the_catalog_keeps_the_catalog_rules` fails. Design sections 2.2, 5.1 and
+  11.2.
 - **S6-B built the engine and coverage, and settled what the design left open** (November 29,
   2026, S6-B). `checks/engine.py` and `checks/coverage.py` keep every name, field and signature
   of design sections 2.1 and 3.1, but one. `Operand.cell` is the `StrEnum` `CellKind` and not a
@@ -37,9 +37,9 @@ to `docs/plans/step-06.md`.
   whose tables hold its cells, since a `CellSel` names no file. Its first left cell is the total
   and the key, its other left cells are taken away, and its scope is the tables its cells name.
   A `Ratio` over a zero denominator is `MISSING_OPERAND`. A column, a total row or a cell that
-  the table lacks gives no instance, so coverage reports the check. A parent is never one of its
-  own children, and `total_without_parts` reads a row's children the same way. A row that any
-  left cell of a `CellsEqual` names is named as a total. The tests of
+  the table lacks gives no instance. A parent is never one of its own children, and
+  `total_without_parts` reads a row's children the same way. A row that any left cell of a
+  `CellsEqual` names is named as a total. The tests of
   `packages/checkedtables/tests/test_check_engine.py` and `test_check_coverage.py` hold each
   rule, and `test_each_positions_check_evaluates_in_every_edition` gives the 5,476 results of
   fact 1. The Codex review of the pull request ran the engine at a caller's precision of 4, and
@@ -66,7 +66,7 @@ to `docs/plans/step-06.md`.
   edition alone. A finding names its document by the sha8 that opens its subject, and one that
   names none blocks every gate, since dropping it would let a BLOCK finding pass in silence
   (`test_block_findings_go_to_the_gate_unless_they_name_another_document`). A double-covered
-  failure is in no other list, since `covered` holds one acknowledgment id for each failure. Two
+  failure is not in `covered`, since `covered` holds one acknowledgment id for each failure. Two
   failures in scope with one key raise `ValueError`, since a dictionary index would keep one and
   drop the other. Follow-up 3 of pull request 65 can give a report two results of one key. For
   `report_rows` the header names the fields of `FailureKey`, then `outcome`, `severity`,
@@ -99,7 +99,7 @@ to `docs/plans/step-06.md`.
   ref of another file names no word of the document, so it gives the finding of a ref that
   names no word, and a separate check for it caught nothing more. P-1 gives one table
   for each file, so `check_all` settles none of follow-ups 2 and 3 of pull request 65 or 3 and 7
-  of pull request 67. Design sections 2.2, 3.2, 4, 4.4, 10, 12 and 15.
+  of pull request 67. Design sections 2.1, 2.2, 3.2, 4, 4.4, 4.5, 10, 11.3, 12 and 15.
 - **S6-E built the release rows, their proof, the canonical choice and the withheld cells, and
   settled what the design left open** (November 30, 2026, S6-E). Shapes 8, 9 and 10 are built as
   the plan gives them, and F084 with them. `to_release_rows` takes the dataset's id, the
@@ -112,10 +112,10 @@ to `docs/plans/step-06.md`.
   checked in its constructor. The build chose these rules, and the design holds each. A
   `name=value` list joins with `|` as a row key does, a list of names with `,` as
   `derived_from` does, and a label's marks with a space. `value` is multiplied in a decimal context
-  the function owns (`test_the_caller_s_decimal_context_changes_no_value`). A cell that is not an
-  `Amount` raises `ValueError`, since every P-1 cell is one (fact 2) and no step has shaped another
-  row. `acknowledged` wins first, a cell in an open failure and no `PASS` is `unchecked`, and
-  `check_ids` names the checks with a `PASS` that reads the cell
+  the function owns (`test_the_caller_s_decimal_context_changes_no_value`). A cell to publish that
+  is not an `Amount` raises `ValueError`, since every P-1 cell is one (fact 2) and no step has
+  shaped another row. `acknowledged` wins first, a cell in an open failure and no `PASS` is
+  `unchecked`, and `check_ids` names the checks with a `PASS` that reads the cell
   (`test_each_amount_gets_the_proof_of_the_checks_that_read_it`). `select_canonical` reads the
   edition's period end from `edition_id` and raises for two rows of one group whose editions end
   on one day. A withheld record must match every cell it names in each edition it names, so a
@@ -179,12 +179,12 @@ to `docs/plans/step-06.md`.
   reads as a named exception (decision 26). Both pinned shas of
   `test_the_parquet_bytes_of_fixed_rows_are_pinned` came out the same in six runs of seven
   settings, which `docs/plan-notes.md` lists. Design sections 11.1 and 16.
-- **The S6-F fix round cut two sentences of the design** (November 30, 2026, the S6-F fix round,
-  findings 5 and 6 of the Codex review of S6-F). The 38th definition said the publisher computed a
-  derived value "from other columns of its row". A share's whole is in another row (BSALES-Q39,
-  and the prototype's `Derived(How.SHARE, of=("local_tax",))` in
-  `docs/prototype/vocab/tables.py`), so `DERIVED_DEFINITION` now reads "A value the publisher
-  computed from other values, as how and derived_from say." C6b's literal holds it. Section 10
+- **The S6-F fix round cut two sentences of the design** (November 30, 2026, the S6-F fix
+  round). The 38th definition said the publisher computed a derived value "from other columns
+  of its row". A share's whole is in another row (BSALES-Q39, and the prototype's
+  `Derived(How.SHARE, of=("local_tax",))` in `docs/prototype/vocab/tables.py`), so
+  `DERIVED_DEFINITION` now reads "A value the publisher computed from other values, as how and
+  derived_from say." C6b's literal holds it. Section 10
   gave two rules for the order of release rows: every tuple a core function returns is sorted by
   a declared key, rows by table then key, and `to_release_rows` and `select_canonical` keep the
   order given. Both sentences are cut, so the file rule is the one rule for release rows, and
@@ -201,12 +201,12 @@ to `docs/plans/step-06.md`.
   two group keys theirs. In C9 a row's `under` is the `label_printed` of its parent, and is empty
   for the root and for a row under the root. Every `group_caption` of the labeled file starts
   with `FISCAL YEAR` and a year, which `caption_printed` lacks, since it starts at the line its
-  caption regex matches. So a column holds a record's captions when its `caption_printed` equals the record's
-  `group_caption` without its leading `FISCAL YEAR` and year, then the `fund_caption`, with each
-  run of whitespace read as one space. The test also requires that year to be the row's
-  `value_year`. Both tests read a printed count as digits in comma groups of three, negative in
-  parentheses. `test_the_baseline_is_the_pinned_old_release` rebuilt the committed file byte for
-  byte from the old release. The design does not change.
+  caption regex matches. So a column holds a record's captions when its `caption_printed`
+  equals the record's `group_caption` without its leading `FISCAL YEAR` and year, then the
+  `fund_caption`, with each run of whitespace read as one space. The test also requires that
+  year to be the row's `value_year`. A printed count is read as digits in comma groups of three,
+  negative in parentheses. `test_the_baseline_is_the_pinned_old_release` rebuilt the committed
+  file byte for byte from the old release. The design does not change.
 - **S6-H built the release plan, and settled what the plan left open** (December 1, 2026, S6-H).
   Shape 13 is built as the plan gives it, in `core/release/diff.py` and `core/release/plan.py`.
   `ReleaseInputs` takes `datasets` and `created_at` where design section 4.5 had `now`, and
@@ -245,8 +245,8 @@ to `docs/plans/step-06.md`.
   and `DatasetEntry.checks` the ids of their checks. `latest.json` is JSON of `release_id` and
   `manifest_sha256` with sorted keys, two spaces to a level and a final newline. `SHA256SUMS`
   lists the manifest and every data file, sorted by path. The plan's files are sorted by path.
-  Four more calls block more. A kept row of a cell its dataset now withholds is dropped, and
-  the dropped key is a `key_changed` that needs acceptance
+  A kept row of a cell its dataset now withholds is dropped, and the dropped key is a
+  `key_changed` that needs acceptance
   (`test_a_kept_row_of_a_withheld_cell_is_not_written_and_its_removal_needs_acceptance`). The
   previous release's id blocks as `release_id_taken`, and a release in which no dataset has a
   row as `release_without_rows`, since it has nothing to release. A dataset with no row is
@@ -287,8 +287,8 @@ to `docs/plans/step-06.md`.
   `public` are each `X | None`, the docstring and design section 4 say which command leaves which
   out, and the executor that reads one takes it through `given`, which raises `ValueError` for
   `None` (`test_run_release_refuses_deps_without_the_release_bucket`). `load_release_settings`
-  reads the archive's four variables and `DATADESK_R2_RELEASE_BUCKET`, and `release_store` binds
-  the archive's client to the release bucket, so `check` needs no fifth variable
+  reads the archive's four variables and `DATADESK_R2_RELEASE_BUCKET`, and `release_store` opens
+  the release bucket with the archive's endpoint and keys, so `check` needs no fifth variable
   (`test_check_needs_no_release_bucket_and_release_names_it_when_it_is_missing`). `ParsePlan`
   holds `extract` and `parse` alone, since shape 1 leaves `ocr_missing` to steps 7 and 8, and
   `plan_parse` reads a `ParseSnapshot` of the index, the cache's keys and the reader's tool.
@@ -337,3 +337,83 @@ to `docs/plans/step-06.md`.
   canary require both editions whole, and
   `test_a_slower_writer_cannot_move_the_pointer_back_on_a_retry` holds a retried pointer put to
   the plan's etag. Design sections 4.5, 9 and 11.5.
+- **A failed parse blocks its own gate** (December 2, 2026, the cleanup, K3). `check_all` gives
+  every `Failed` parse one BLOCK finding `parse_failed`, whose subject is `<sha8>:<table>` of
+  the document's own file, beside the parse's own findings, as it gives `no_table` to a parse
+  with no table. A finding whose subject names another file is out of the gate's scope, so a
+  failure whose findings named another file passed its gate (follow-up 1 of pull request 68).
+  `test_a_failed_parse_blocks_its_own_gate_whatever_its_findings_name` failed at `613d37d` in
+  both its cases. No pinned list holds finding codes. Design section 3.2.
+- **The executor reads back each published file before the pointer moves** (December 2, 2026,
+  the cleanup, K4). After its puts to the release bucket, `run_release` reads each published
+  file back and raises `IntegrityError` when its bytes do not have the plan's sha, and the
+  pointer's put stays the last put. It read back the staged copies alone, and with a release
+  store that kept the CSV 1,000 bytes short it returned `Released` and moved the pointer
+  (follow-up 19 of pull request 73). No test held the pointer to move after every public file
+  (follow-up 8 of pull request 73).
+  `test_a_published_file_that_reads_back_short_stops_before_the_pointer_moves` and
+  `test_the_pointer_moves_after_every_public_file` failed at `613d37d`. Design section 4.5.
+- **A checked edition refuses a parse of another version** (December 2, 2026, the cleanup, K5).
+  `CheckedEdition` raises `ValueError` when a member of `parsed` has another `version` than
+  the edition's. `check_all` never builds one, and such an edition would publish one edition's
+  count under another's period (follow-up 7 of pull request 72).
+  `test_a_checked_edition_refuses_a_parse_of_another_version` failed at `613d37d`. Design section
+  3.2.
+- **The purity scan refuses `datetime.utcnow()`** (December 2, 2026, the cleanup, K7).
+  `BANNED_METHOD_CALLS` in `tests/test_purity.py` gains `utcnow`, which read the clock past the
+  scan (follow-up 8 of pull request 72). A `utcnow()` planted in `core/tables/birt.py` passed
+  the purity test at `613d37d` and fails it now. Design section 11.1.
+- **The cleanup cut or shortened sentences of the design** (December 2, 2026, the cleanup). The
+  K3, K4, K5 and K7 entries above record its other changes to the design. These are the rest,
+  in design sections 2.1, 2.2, 3.2, 4, 4.2, 4.5, 8.2, 8.3, 8.4, 12.3 and 16.
+  - Section 2.1's comment on `Gate.double_covered` and step 4 of section 8.4 drop "in no other
+    list", since a third expectation of the same failure that mismatches puts it in
+    `mismatched` too. Section 8.4 no longer says an expectation with a `None` row or column is
+    `unused`, since one with an occurrence key and a `None` column is `refused` (follow-up 8 of
+    pull request 67).
+  - Section 2.2's comment on `ReleaseRow.value_year` credits decision 25 with the `quarter`
+    window alone. The decision asked about a quarter-end count, and the rule for `fiscal_ytd`
+    and `fiscal_year` dates from the build (follow-up 13 of pull request 69).
+  - Section 3.2 drops "Both encoders raise ValueError for the same values", since only Parquet
+    refuses a text column past `2**31 - 1` bytes in all (follow-up 6 of pull request 70).
+  - Section 3.2's comment on `diff_rows` drops "a key on both sides goes in value_changed,
+    entity_changed or both", since an unchanged key goes in none (follow-up 9 of pull request
+    72).
+  - Section 4 no longer says a command that leaves out a port its executor reads fails "before
+    any effect", since `fetch_command` and `release_command` read the checkout first (follow-up
+    16 of pull request 73).
+  - Section 4.2 drops the reason that `fixture` and `crops` build no `Deps`, "because its `http`
+    needs a saved folder", since `http` is now `Http | None` (follow-up 25 of pull request 73).
+  - Section 4.5 drops the reason it gave for the row-count and edition checks of
+    `load_previous_release`, that `decode_csv` of a file cut short gives fewer rows. The loader
+    holds the Parquet file to its sha before it decodes it, so those checks catch only a
+    manifest that disagrees with its own file (follow-up 24 of pull request 73).
+  - Section 4.5 drops the sentence that the plan prints no added, removed or changed value,
+    since a key or entity change prints the values on both sides (follow-up 13 of pull request
+    73).
+  - Section 8.2 no longer says that coverage reports a check whose column, total row or cell the
+    tables lack, since a `ColumnSum` over `("total", "missing")` gives one result and no finding
+    (follow-up 6 of pull request 65).
+  - Section 8.3 drops "The floor is a catalog value per series", since section 3.2 and
+    `core/parse_plan.py` give one `CONFIDENCE_FLOOR` for every series (follow-up 12 of pull
+    request 68).
+  - Section 12.3's row for `core/codec.py` drops the `ParseResult` codec, which section 3.2 says
+    is not built (follow-up 15 of pull request 68).
+  - Decision 25's row in section 16 now says that one thing the owner was shown was wrong.
+    `tests/test_positions_release.py` at `1450ccd`, lines 243 to 245, read `value_year`, so "no
+    check, canonical choice or test names it" did not hold (follow-up 7 of pull request 69).
+  - Decision 26's row now says that he was not shown that under
+    `ARROW_DEFAULT_MEMORY_POOL=jemalloc` libarrow prints one line to stderr and the bytes stay
+    the same (follow-up 14 of pull request 70).
+- **The owner kept the calls and the definitions** (December 1, 2026). Pull request 73 records
+  that on December 1, 2026 the owner read the 60 calls of pull requests 69 to 73 and the 38
+  vocabulary definitions on one page and answered "Keep all". Each call stays worded as a
+  choice of the build, which he read and kept.
+- **Release `2026.12.02`** (December 2, 2026). The release was published from `613d37d`, on the
+  owner's words "Publish 2026.12.02" in the session of pull request 73. Its three data files
+  have these shas, which
+  `test_the_plan_of_the_20_tables_gives_the_data_files_of_release_2026_12_02` requires:
+  - `qcmr_positions.parquet`: `10eeb21f3efcc61d6d44ccf09e0edfd4c30d9094d7a27b17a68c163ac599d35c`
+  - `qcmr_positions.csv`: `a2331b51606bb1641164ba9419802985fbc87c8bb10ed52b603e60cf255a8a72`
+  - `qcmr_positions.checks.parquet`:
+    `b157155f22e15517fab51bad204911d5cd4ad812b8572cffa367086dd7ee3293`

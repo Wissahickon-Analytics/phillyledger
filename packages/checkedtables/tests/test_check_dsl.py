@@ -9,6 +9,7 @@ from checkedtables.checks.dsl import (
     AllRows,
     CellSel,
     CellsEqual,
+    Check,
     CheckSet,
     ChildrenSum,
     ColumnSum,
@@ -41,6 +42,7 @@ WITH_TOLERANCE = (
 )
 RATIO = Ratio("share", numerator="actual", denominator="adopted", result="percent")
 NOT_CELLS_EQUAL = (*WITH_TOLERANCE[:-1], RATIO)
+WithTolerance = RowSum | RowDifference | ColumnSum | ChildrenSum | CellsEqual
 
 
 def kind(check: object) -> str:
@@ -48,7 +50,7 @@ def kind(check: object) -> str:
 
 
 @pytest.mark.parametrize("check", NOT_CELLS_EQUAL, ids=kind)
-def test_two_checks_of_one_id_are_refused(check) -> None:
+def test_two_checks_of_one_id_are_refused(check: Check) -> None:
     first = RowSum(check.id, total="total", parts=("general", "other"))
     with pytest.raises(ValueError, match="positions: duplicate check id"):
         declare("positions", EXACT).add(first).add(check)
@@ -72,7 +74,7 @@ def test_two_cells_equal_checks_of_one_id_are_kept() -> None:
 
 
 @pytest.mark.parametrize("check", WITH_TOLERANCE, ids=kind)
-def test_add_fills_a_missing_tolerance_from_the_default(check) -> None:
+def test_add_fills_a_missing_tolerance_from_the_default(check: WithTolerance) -> None:
     empty = declare("positions", PER_UNIT)
     added = empty.add(check)
     assert added.checks == (replace(check, tolerance=PER_UNIT),)
@@ -81,7 +83,7 @@ def test_add_fills_a_missing_tolerance_from_the_default(check) -> None:
 
 
 @pytest.mark.parametrize("check", WITH_TOLERANCE, ids=kind)
-def test_add_keeps_a_tolerance_the_check_names(check) -> None:
+def test_add_keeps_a_tolerance_the_check_names(check: WithTolerance) -> None:
     named = replace(check, tolerance=TWO)
     assert declare("positions", PER_UNIT).add(named).checks == (named,)
 

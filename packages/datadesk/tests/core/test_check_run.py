@@ -25,8 +25,9 @@ def version(sha: Sha256, period: Period) -> DocumentVersion:
     return DocumentVersion(sha, EditionKey("qcmr", period), "1", (), "title", period, None)
 
 
-def failed(sha: Sha256, period: Period) -> ParsedDocument:
-    finding = Finding(Severity.BLOCK, "table_not_found", f"{sha[:8]}:{TABLE}", "no band")
+def failed(sha: Sha256, period: Period, named: Sha256 | None = None) -> ParsedDocument:
+    subject = f"{(named or sha)[:8]}:{TABLE}"
+    finding = Finding(Severity.BLOCK, "table_not_found", subject, "no band")
     return ParsedDocument(version(sha, period), TABLE, Document(sha, ()), Failed((finding,)))
 
 
@@ -41,7 +42,9 @@ def test_check_all_gives_one_checked_edition_for_each_edition_sorted() -> None:
     for each, document in zip(checked, (june, september), strict=True):
         assert isinstance(document.result, Failed)
         assert each.report.results == ()
-        assert each.gate.findings == document.result.findings
+        (parse_failed,) = [f for f in each.gate.findings if f.code == "parse_failed"]
+        assert parse_failed.subject == f"{document.version.sha256[:8]}:{TABLE}"
+        assert each.gate.findings == tuple(sorted((*document.result.findings, parse_failed)))
         assert not each.gate.passed
 
 
@@ -71,3 +74,34 @@ def test_a_withheld_record_that_names_an_edition_the_index_lacks_stops_every_gat
     )
     for each in check_all([september, june], repo):
         assert unused in each.gate.findings
+
+
+@pytest.mark.parametrize(
+    ("named", "expected"),
+    [
+        pytest.param(Sha256("c" * 64), [("parse_failed", "aaaaaaaa")], id="another_file"),
+        pytest.param(
+            None,
+            [("parse_failed", "aaaaaaaa"), ("table_not_found", "aaaaaaaa")],
+            id="its_own_file",
+        ),
+    ],
+)
+def test_a_failed_parse_blocks_its_own_gate_whatever_its_findings_name(
+    named: Sha256 | None, expected: list[tuple[str, str]]
+) -> None:
+    (checked,) = check_all([failed(Sha256("a" * 64), JUNE, named)], REPO)
+    found = [(f.severity, f.code, f.subject) for f in checked.gate.findings]
+    assert found == [(Severity.BLOCK, code, f"{sha8}:{TABLE}") for code, sha8 in expected]
+    assert not checked.gate.passed
+
+
+def test_a_checked_edition_refuses_a_parse_of_another_version() -> None:
+    (june,) = check_all([failed(Sha256("a" * 64), JUNE)], REPO)
+    september = failed(Sha256("b" * 64), SEPTEMBER)
+    with pytest.raises(ValueError, match="bbbbbbbb"):
+        replace(june, parsed=(*june.parsed, september))
+    with pytest.raises(ValueError, match="the parse of aaaaaaaa"):
+        replace(june, parsed=(*june.parsed, failed(Sha256("a" * 64), SEPTEMBER)))
+    with pytest.raises(ValueError, match="aaaaaaaa"):
+        replace(june, version=september.version)

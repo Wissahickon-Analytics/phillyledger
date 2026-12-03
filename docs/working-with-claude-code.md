@@ -100,8 +100,9 @@ To rerun a Codex review by hand, commit and run `/codex-review plan N`,
 `.codex-review/`, which git ignores.
 
 A second fix round, or a finding that blocks after the first one, waits for your go. Only a
-failed gate, an unproven clause, a broken hard rule or a wrong number can ask for one. For a
-design question the plan leaves open, or a pull request that feels wrong:
+failed gate, a broken hard rule or a wrong number can ask for one. An unproven clause found
+then is the first of the follow-ups. For a design question the plan leaves open, or a pull
+request that feels wrong:
 
 ```text
 /pstack:interrogate

@@ -114,5 +114,5 @@ def s3_store(settings: Settings) -> S3Store:
 
 
 def release_store(settings: ReleaseSettings) -> S3Store:
-    """Build the store for the release bucket, with the archive's endpoint, keys and client."""
+    """Build the store for the release bucket, with the archive's endpoint and keys."""
     return replace(s3_store(settings.archive), bucket=settings.release_bucket)

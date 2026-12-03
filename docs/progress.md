@@ -11,7 +11,7 @@ Every session reads this file first, so it stays short.
 | 3 | Archive for the QCMR from FY2022 | check passed | `step-03/a-index`, `step-03/b-listing`, `step-03/c-fetch-plan`, `step-03/d-shell`, `step-03/e-archive` | November 24, 2026, head `647b868b`, run 45538468977 |
 | 4 | Words: PDF adapter, word cache, codec | check passed | `step-04/a-font-code-cells`, `step-04/b-codec-cache`, `step-04/c-words`, `step-04/d-fixtures`, `step-04/e-crops` | November 26, 2026, head `3c3d6df`, run 45927301261, and the owner's words on the row crops |
 | 5 | QCMR positions parser, registry, row schemas, column vocabulary | check passed | `step-05/a-raised-marks`, `step-05/b-cut`, `step-05/c-rows`, `step-05/d-registry`, `step-05/e-positions`, `step-05/f-vocabulary` | November 28, 2026, head `6848f2e`, run 46194041311 |
-| 6 | Checks, gate and release for positions (first release-quality dataset) | in progress: all nine pull requests built; the store's contract suite on the release bucket and the first real release wait for the owner's go | `step-06/a-check-dsl`, `step-06/b-engine`, `step-06/c-gate`, `step-06/d-check-all`, `step-06/e-release-rows`, `step-06/f-files`, `step-06/g-names`, `step-06/h-plan`, `step-06/i-release` | |
+| 6 | Checks, gate and release for positions (first release-quality dataset) | in progress: all nine pull requests built; the store's contract suite ran on the release bucket on December 1, 2026, and release `2026.12.02` was published on December 2, 2026 | `step-06/a-check-dsl`, `step-06/b-engine`, `step-06/c-gate`, `step-06/d-check-all`, `step-06/e-release-rows`, `step-06/f-files`, `step-06/g-names`, `step-06/h-plan`, `step-06/i-release`, `step-06/j-cleanup` | |
 | 7 | Older QCMR positions | not started | | |
 | 8 | Cash, O-2, O-3, source comparison, `suggest` | not started | | |
 | 9 | Monthly City and School collections | not started | | |
@@ -224,6 +224,13 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   `[tool.pytest.ini_options]` puts the checkout on `sys.path` (S4-D). Without that line, the
   whole suite collected `tests/test_word_fixtures.py`, and `uv run pytest tests/` failed on it
   with `ModuleNotFoundError: No module named 'packages'`.
+- **Rebuilding the canary's golden manifest** (December 2, 2026, the step 6 cleanup).
+  `tests/golden/canary_manifest.json` is the manifest of the canary's release. It holds the 38
+  definitions and the dataset's note, so a changed word fails
+  `test_the_canary_runs_from_bytes_to_a_release`. After a change made on purpose, this command
+  writes the file again from the canary, run in memory with no network and no `.env`:
+  `uv run python -c "from pathlib import Path; from tempfile import mkdtemp; from tests.test_canary import GOLDEN, canary, manifest_bytes; GOLDEN.write_bytes(manifest_bytes(canary(Path(mkdtemp()))))"`.
+  On December 2, 2026 it gave the committed file byte for byte.
 - **The archive bucket from a worktree** (November 24, 2026, step 3, S3-E). The archive bucket
   on R2 holds the 20 QCMR reports from FY2022 Q1 to FY2026 Q4, each under
   `pdf/<sha[:2]>/<sha>.pdf`, and `index.jsonl` lists them. git ignores `.env`, so a worktree has
@@ -296,14 +303,16 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   43, one name to a line as ruff's formatter puts them, 14 of them from `phillyledger.manifest`.
   Its ten types and the pointer's union take 57, its constants 4 and its functions 171.
 - **The executor, the commands and the canary against their estimates** (December 1, 2026,
-  S6-I). Counted as design section 12 counts: `core/parse_plan.py` 85 lines (estimate 215),
-  `shell/run_parse.py` 50 (90), `shell/run_release.py` 119 (75), `shell/ports.py` 59 (80),
+  S6-I. Updated December 2, 2026, the step 6 cleanup). Counted as design section 12 counts:
+  `core/parse_plan.py` 85 lines (estimate 215), `shell/run_parse.py` 50 (90), `shell/run_release.py` 119 (75), `shell/ports.py` 59 (80),
   `shell/settings.py` 37 (50), `shell/adapters/s3.py` 78 (140), `shell/report.py` 174 (140) and
   `shell/cli.py` 437 (246). `run_release.py` runs 44 lines past its estimate, and its imports take
   36 of its lines, one name to a line as ruff's formatter puts them. `report.py` runs 34 past with
   `render_gates` and `render_plan`. `cli.py` held 311 at the head of S6-H, and `check`,
   `release`, their plain functions and their imports add 126. Each command repeats the settings
-  load and the three `except` clauses that print through `hide_keys`.
+  load and the three `except` clauses that print through `hide_keys`. The cleanup's read-back of
+  each published file brings `shell/run_release.py` to 121 lines, and `parse_failed` and the
+  check of a parse's version bring `core/checks/run.py` to 124 (150).
 - **Kit modules against their estimates** (November 23, 2026, step 2. Updated November 25,
   2026, standards sweep B, and November 27, 2026, S5-B and S5-C). The kit size report counts lines that
   are not blank, a comment or a docstring, as design section 12 counts. At the head of sweep B,

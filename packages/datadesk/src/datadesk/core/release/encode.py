@@ -2,9 +2,8 @@
 
 `encode_parquet` and `encode_csv` write release rows, and `decode_parquet` and `decode_csv` read
 them back. Each file holds one line for each row, in the order of the release key that
-`diff_rows` reads, so its bytes depend only on the set of rows (design section 10). Both refuse
-the same values, so the two files of one set of rows never differ in what they hold. All work
-is on bytes in memory.
+`diff_rows` reads, so its bytes depend only on the set of rows (design section 10). All work is
+on bytes in memory.
 """
 
 from collections.abc import Callable, Iterable, Iterator, Sequence
@@ -98,8 +97,7 @@ def _same(value: Any) -> Any:
 def _context() -> Context:
     """Return a new decimal context for this module's decimal work, which traps what rounds.
 
-    It sets every field, so no result depends on the caller's context or on `DefaultContext`,
-    and a signal sets a flag of this context alone.
+    It sets every field, and a signal sets a flag of this context alone.
     """
     return Context(
         prec=38,

@@ -265,7 +265,9 @@ def test_a_parse_that_failed_gives_a_gate_that_does_not_pass() -> None:
     (checked,) = check_all([failed], repo())
     blocks = tuple(f for f in failed.result.findings if f.severity is Severity.BLOCK)
     assert blocks != ()
-    assert checked.gate.findings == tuple(sorted(blocks))
+    (parse_failed,) = [f for f in checked.gate.findings if f.code == "parse_failed"]
+    assert parse_failed.subject == f"{doc.sha256[:8]}:{TABLE}"
+    assert checked.gate.findings == tuple(sorted((*blocks, parse_failed)))
     assert checked.report.results == ()
     assert not checked.gate.passed
 
@@ -311,3 +313,26 @@ def test_a_parsed_document_refuses_parts_of_another_file_or_table() -> None:
         replace(september, result=december.result)
     with pytest.raises(ValueError, match="qcmr_cash"):
         replace(september, table="qcmr_cash")
+
+
+def test_a_subtotal_one_off_in_over_under_fails_its_children_sum() -> None:
+    table = table_of(LAST)
+    parent = RowKey.of(dept="phl_dept_district_attorney")
+    children = [
+        RowKey.of(breakdown=part, dept="phl_dept_district_attorney")
+        for part in ("civilian", "uniform")
+    ]
+    index = [column.name for column in table.columns].index("over_under")
+    printed = []
+    for key in (parent, *children):
+        row = table.row(key)
+        assert row is not None, key
+        cell = row.cells[index]
+        assert isinstance(cell, Amount), key
+        printed.append(cell.printed)
+    assert printed == [84, 44, 40]
+    checks = [checks_for("p1_ten_columns", context(LAST).period)]
+    raised = run_checks([planted(table, (table.id, parent, "over_under"))], checks)
+    key = FailureKey(table.doc_sha256, "civilian_plus_uniform", table.id, parent, "over_under")
+    (result,) = [result for result in raised.results if result.key == key]
+    assert (result.outcome, result.residual) == (Outcome.FAIL, 1)

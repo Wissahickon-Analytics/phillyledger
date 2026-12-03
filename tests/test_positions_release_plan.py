@@ -2,11 +2,11 @@ from collections.abc import Iterable
 from csv import DictReader
 from dataclasses import replace
 from functools import cache
+from hashlib import sha256
 from io import StringIO
 
 import pyarrow.parquet as pq
 from packages.datadesk.tests.core.test_release_plan import (
-    CHECKS_HEADER,
     DATASET,
     NEXT,
     blob,
@@ -21,6 +21,7 @@ from packages.datadesk.tests.fixtures.p1 import RUNS
 from pyarrow import BufferReader
 from tests.test_positions_checks import parsed_document, repo
 from tests.test_positions_release import WITHHELD, checked
+from tests.test_release_plan import CHECKS_HEADER
 
 from checkedtables.checks.engine import Outcome
 from datadesk.core.checks.run import CheckedEdition, check_all
@@ -30,6 +31,13 @@ from datadesk.core.release.rows import ReleaseRow
 from phillyledger.manifest import parse_manifest, vocabulary_problems
 
 BLOCKED = "qcmr:2026-03-31:none"
+RELEASE_2026_12_02 = {
+    "qcmr_positions.parquet": "10eeb21f3efcc61d6d44ccf09e0edfd4c30d9094d7a27b17a68c163ac599d35c",
+    "qcmr_positions.csv": "a2331b51606bb1641164ba9419802985fbc87c8bb10ed52b603e60cf255a8a72",
+    "qcmr_positions.checks.parquet": (
+        "b157155f22e15517fab51bad204911d5cd4ad812b8572cffa367086dd7ee3293"
+    ),
+}
 
 
 @cache
@@ -81,3 +89,10 @@ def test_two_plans_of_the_20_tables_give_identical_bytes() -> None:
     assert dict(a.blobs) == dict(b.blobs)
     assert a.plan == b.plan
     assert parquet_rows(a) == parquet_rows(twenty())
+
+
+def test_the_plan_of_the_20_tables_gives_the_data_files_of_release_2026_12_02() -> None:
+    files = {file.path: str(file.sha256) for file in twenty().plan.files}
+    assert {path: files[path] for path in RELEASE_2026_12_02} == RELEASE_2026_12_02
+    hashed = {path: sha256(blob(twenty(), path)).hexdigest() for path in RELEASE_2026_12_02}
+    assert hashed == RELEASE_2026_12_02

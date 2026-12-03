@@ -3,8 +3,8 @@
 `run_release` is the sketch of design section 4.5. It copies the bytes `plan_release` gave and
 decides nothing. The staged manifest claims the release id: it is put first, create-only, so a
 second run of one id with other bytes stops there, before any public put (shape 14). The
-pointer moves last, under the condition the plan gives, so it never names a release whose files
-are not all written and a slower run cannot undo a newer release.
+pointer's put is the last put, under the condition the plan gives, so it comes after every
+published file reads back with the plan's sha, and a slower run cannot undo a newer release.
 """
 
 from collections.abc import Sequence
@@ -72,13 +72,14 @@ def release_key(release_id: ReleaseId, path: str) -> str:
 
 
 def run_release(deps: Deps, planned: ReleasePlanned) -> Released:
-    """Stage every file of a planned release, check what was staged, publish it, move the pointer.
+    """Stage and publish every file of a planned release, check each copy, then move the pointer.
 
     The files are staged in the archive bucket and published in the release bucket, the
-    manifest first and then the others in the plan's order. Each put and each read is tried up
-    to `TRIES` times while it raises EffectError. When the pointer's put is refused and the
-    pointer already holds this release's pointer bytes, the move is done, since a put whose
-    reply was lost looks the same.
+    manifest first and then the others in the plan's order. Each published file is read back
+    from the release bucket before the pointer's put. Each put and each read is tried up to
+    `TRIES` times while it raises EffectError. When the pointer's put is refused and the pointer
+    already holds this release's pointer bytes, the move is done, since a put whose reply was
+    lost looks the same.
 
     Raises
     ------
@@ -88,6 +89,8 @@ def run_release(deps: Deps, planned: ReleasePlanned) -> Released:
         holds another release. Plan again, with a new id for the first.
     StagingCorrupted
         When a staged file reads back with another sha, before any public put.
+    IntegrityError
+        When a published file reads back with another sha, before the pointer moves.
     ValueError
         When `deps` holds no release bucket.
     EffectError
@@ -106,6 +109,8 @@ def run_release(deps: Deps, planned: ReleasePlanned) -> Released:
     for file in files:
         key = release_key(plan.release_id, file.path)
         retried(partial(put_immutable, public, key, blobs[file.sha256], _kit(file.sha256)))
+    for file in files:
+        _checked(public, release_key(plan.release_id, file.path), file.sha256)
     _move(public, plan.pointer, blobs[plan.pointer.new_sha256])
     return Released(plan.manifest)
 
@@ -117,7 +122,7 @@ def load_previous_release(public: ObjectStore) -> PreviousRelease | None:
     when the two differ, so the etag kept is that of the body read. The manifest's bytes must
     have the sha the pointer gives, and each dataset's Parquet rows file the sha the manifest
     gives. Its rows must be of that dataset, as many as the manifest's count, and of exactly
-    the manifest's editions, since a file cut short can decode with fewer rows and no error.
+    the manifest's editions.
 
     Returns
     -------

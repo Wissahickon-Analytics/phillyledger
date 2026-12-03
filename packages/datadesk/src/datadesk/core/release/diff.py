@@ -1,9 +1,9 @@
 """What changed between the rows of two releases, keyed by the release key (design section 3.2).
 
 The diff compares the editions that both releases hold, `(dataset, edition_id)`, key by key: a
-key on one side only is a key change, and a key on both sides is a value change, an entity
-change or both. The keys of an edition that one release alone holds are added or removed. A key
-or entity change needs the owner's acceptance by the diff's sha before it releases.
+key on one side only is a key change. The keys of an edition that one release alone holds are
+added or removed. A key or entity change needs the owner's acceptance by the diff's sha before
+it releases.
 """
 
 from collections.abc import Sequence
@@ -119,8 +119,8 @@ def diff_rows(previous: Sequence[ReleaseRow], current: Sequence[ReleaseRow]) -> 
 
     An edition is ``(dataset, edition_id)``, since one edition has one file. The keys of an
     edition only the current rows hold are added, and those of an edition only the previous rows
-    hold are removed. In an edition both hold, a key on one side alone is a key change, and a
-    key on both sides is a value change, an entity change, or both. Each list is sorted by key.
+    hold are removed. In an edition both hold, a key on one side alone is a key change. Each
+    list is sorted by key.
 
     Raises
     ------

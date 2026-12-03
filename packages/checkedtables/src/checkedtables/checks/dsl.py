@@ -37,7 +37,7 @@ class PerOperand:
 
 @dataclass(frozen=True, slots=True)
 class Absolute:
-    """A fixed allowance, whatever the count of parts (RTT-Q25).
+    """A fixed allowance, whatever the count of parts.
 
     Attributes
     ----------
@@ -379,8 +379,7 @@ class Ratio:
 class CellsEqual:
     """The sum of some cells equals the sum of others, which may be in other tables.
 
-    One `CellsEqual` is one instance, so a cross-table relation adds one for each pair of cell
-    sets, all with one id.
+    A cross-table relation adds one for each pair of cell sets, all with one id.
 
     Attributes
     ----------
@@ -422,7 +421,7 @@ class CheckSet:
     Raises
     ------
     ValueError
-        When two checks share an id and they are not both `CellsEqual`.
+        When two checks that are not `CellsEqual` share an id.
     """
 
     table: str
@@ -430,7 +429,7 @@ class CheckSet:
     default_tolerance: Tolerance
 
     def __post_init__(self) -> None:
-        """Refuse an id that two checks share, unless each of them is a `CellsEqual`."""
+        """Refuse an id that two checks that are not `CellsEqual` share."""
         ids = [c.id for c in self.checks if not isinstance(c, CellsEqual)]
         if len(ids) != len(set(ids)):
             raise ValueError(f"{self.table}: duplicate check id")

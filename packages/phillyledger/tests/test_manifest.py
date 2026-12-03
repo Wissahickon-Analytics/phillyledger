@@ -403,3 +403,22 @@ def test_vocabulary_problems_name_each_word_once_and_sorted() -> None:
         VocabularyProblem("kind", "estimate"),
         VocabularyProblem("window", "month"),
     )
+
+
+DIMS = ("fund", "residency", "tax_base")
+NAMES = st.text("abcdefghijklmnopqrstuvwxyz_", min_size=1, max_size=8)
+DEFINED_DIMS = st.lists(st.sampled_from(DIMS).map(lambda name: f"{name}=all"), max_size=4)
+UNDEFINED_DIMS = st.one_of(NAMES, st.tuples(st.sampled_from(DIMS), NAMES).map("".join)).filter(
+    lambda name: name not in DIMS
+)
+
+
+@given(DEFINED_DIMS, UNDEFINED_DIMS, st.data())
+def test_a_dimension_name_outside_the_vocabulary_is_a_problem_at_any_place(
+    defined: list[str], undefined: str, data: st.DataObject
+) -> None:
+    place = data.draw(st.integers(0, len(defined)))
+    dims = "|".join([*defined[:place], f"{undefined}=all", *defined[place:]])
+    words = replace(WORDS, dim=MappingProxyType(dict.fromkeys(DIMS, "A dimension.")))
+    manifest = replace(SMALL, vocabulary=words)
+    assert vocabulary_problems(manifest, [row(dims=dims)]) == (VocabularyProblem("dim", undefined),)

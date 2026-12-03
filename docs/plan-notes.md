@@ -475,10 +475,10 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
     bound by position from one bound by caption. Step 7 has the first note and record, and
     passes `to_release_rows` what each page was bound by.
   - A cell that is not an `Amount`, for the plans of steps 7 and 9. `to_release_rows` raises
-    `ValueError` for one, since every P-1 cell is an `Amount`. The step that first publishes a
-    dash, a not-applicable mark, a blank or an accepted `Unreadable` gives its row a shape:
-    `value` None, `printed`, `mark_meaning`, and a `box` for a cell with no words. `proof_of`
-    gives such a cell no proof.
+    `ValueError` for one to publish, since every P-1 cell is an `Amount`. The step that first
+    publishes a dash, a not-applicable mark, a blank or an accepted `Unreadable` gives its row a
+    shape: `value` None, `printed`, `mark_meaning`, and a `box` for a cell with no words.
+    `proof_of` gives such a cell no proof.
   - What a withheld record covers, for the plan of the first dataset with two tables or two
     table instances. A record names rows, columns and editions and no table, so it withholds the
     cell in each table of the dataset that has the row and the column.
@@ -634,7 +634,8 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
   and makes an OCR `Amount` with a word under the floor `Unreadable`. So a cell that a dash rule
   or the floor changed is a `provenance_mismatch`. No P-1 cell of FY2022 to FY2026 is either.
   Step 7 reads the first OCR pages and step 9 has the first dash rule (August 2026), and each
-  extends the function before its first such cell, with its signature in design section 3.2.
+  extends the function before its first such cell, with its signature in design section 3.2
+  (68-16, pull request 68).
 - **The step 5 follow-ups that belong to a later step, for the plans of steps 6, 7, 8, 9, 10
   and 13** (November 28, 2026, the step 5 cleanup). 31 of the 58 items kept in
   `docs/followups.md`, under "Follow-ups after step 5", name a later step's plan. Each step's
@@ -652,7 +653,128 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
   writes it: the `str` of the row key, the column, and the printed `Decimal` in fixed point or the
   `CellKind` value, with the total first and the parts sorted. A record whose parts are in
   another order mismatches. The loader can sort them or refuse them, and `propose_rekey` writes
-  them from the failure. An expectation with no row or no column is `unused`. Two failures in
-  scope with one key raise `ValueError`, and follow-up 3 of pull request 65 gives a report two
-  results of one key when two check sets share a table name. The step that first declares a
-  check set for each table instance settles that first.
+  them from the failure. Two failures in scope with one key raise `ValueError`, and follow-up 3
+  of pull request 65 gives a report two results of one key when two check sets share a table
+  name. The step that first declares a check set for each table instance settles that first.
+- **The public address of the release bucket, a note for the step 13 plan** (December 2, 2026,
+  the step 6 cleanup, 73-25). Release `2026.12.02` is in the private release bucket. Decision 22
+  and design section 4.5 leave its public address to step 13, with the reader.
+- **The step 6 follow-ups for the step 7 plan** (December 2, 2026, the step 6 cleanup). The owner
+  kept each as a note for this plan. An id such as 68-2 is follow-up 2 of pull request 68.
+  - A printed number read as blank passes the gate, since provenance reads only the cells that have
+    words, and coverage blocks only when every result of a check lacks an operand. This note is
+    first because step 7 reads scans, where a missed number is real. Codex's review of the cleanup
+    plan ran it, and the cleanup ran it again at its head with the same counts. With Finance's
+    `actual_total` of `2026-06-30`, printed as 133 on page 33, made blank, the gate passed with 288
+    results that pass and 3 that lack an operand. The planner then stops with `ValueError`, since
+    `to_release_rows` raises for a cell to publish that is not an `Amount` (design section 3.2). A
+    key that one side alone holds, in an edition both releases hold, is `key_changed`, which blocks
+    until the diff is accepted. So nothing publishes without the number today, but the gate does not
+    say so, and the stop is an exception and not a finding. Release `2026.12.02` is not affected,
+    since every one of its 5,476 results passed. The FY2010 editions print twelve cells that are
+    truly blank (`QPOS.md`, line 215), so the plan must tell the two apart. The fix changes what a
+    gate blocks (68-2, pull request 68).
+  - `FailureKey` orders by its fields, and its `row` and `column` may be None, so sorting a key with
+    a None row against one with a `RowKey` raises `TypeError`. The engine never makes a None row,
+    and keys that a loader reads from records could hold one (65-9, pull request 65).
+  - An operand of an `ExpectedFailure` names its row, column and value and no table, and the parts
+    are sorted, so a swap of two values between tables at one row and column keeps a cover. A
+    matcher that compares only the sorted values still passes
+    `test_operands_that_change_by_amounts_that_cancel_reopen_the_failure`, and the comment in design
+    section 2.1 that a changed operand reopens the failure is false for the swap across tables. On
+    November 30, 2026 the owner chose to keep it a follow-up. Step 7 writes the first records and
+    their operand form, and can name the table there (67-1, pull request 67).
+  - A finding's scope matches by the eight characters of sha that open its subject, so two documents
+    whose shas share them block each other's gates. The 20 positions fixtures have 20 distinct
+    prefixes (67-3, pull request 67).
+  - `Acknowledgment` accepts an empty id, and the failure it covers then writes `""` as its
+    acknowledgment in the checks file, as an open failure does (67-5, pull request 67).
+  - No test shows that `render_text` leaves a covered WARN failure out. With only the double-covered
+    failures settled, every test outside `tests/test_gates.py` still passes (67-10, pull request
+    67).
+  - `AckKind` is a closed list that no test pins, and design section 11.4 leaves it out of
+    `test_closed_lists_are_pinned`. Step 7's TOML records name its values (67-11, pull request 67).
+  - An operand that is a dash a rule reads as zero is written `"0"`, since the engine gives it the
+    value 0. Neither the `ExpectedFailure` docstring nor the note "What an acknowledgment record
+    must hold for the gate" says so, so a record that writes `"dash"` for that cell would mismatch
+    (67-12, pull request 67).
+  - `apply_reading` holds a reviewed reading to the cell's file, page and text, and never to its box
+    or its word source, so a reading made for another box or another source layer can authorize a
+    value. Step 6 passes no reading, so this waits for step 7's records (68-4, pull request 68).
+  - No test reaches four paths of `core/release/provenance.py`: a reading that does not apply,
+    `accepted_by`, a `Dash`, `NotApplicable` or `Text` cell with words, and the naming of a cell
+    that is not an `Amount`. C5 stands on `Amount` cells, and step 7 brings the readings, dashes and
+    scans that reach them (68-13, pull request 68).
+  - `proof_of` matches a covered failure by its key alone, so a gate built from another report gives
+    `acknowledged` to a failure whose residual changed. Step 6 matches no acknowledgment, and step 7
+    writes the first (69-3, pull request 69).
+  - A withheld record that covers every kept row of an edition puts those keys in the diff's
+    `removed`, which never blocks, where the deviation says a dropped kept row needs acceptance. A
+    record over all 630 rows of `2026-06-30`, with that edition not checked, gave a plan with 630
+    removed and no finding (72-4, pull request 72).
+  - A carried edition is listed as blocked only while it is in `checked`. `2026-06-30`, blocked in
+    one run, was listed with its 630 kept rows, and the next run without it kept the 630 rows and
+    listed no blocked edition (72-5, pull request 72).
+  - `shell/cli.py` holds 436 lines against an estimate of 246, counted as design section 12 counts.
+    Each of the five commands repeats the settings load and the `except` clauses that print through
+    `hide_keys`, and one runner for them would cut most of the difference. `fetch`, `fixture` and
+    `crops` still inline the `gather_repo` match that `_snapshot` holds. Step 7 adds a command to
+    this file (73-1, pull request 73).
+  - `extract_words` reads each PDF with `store.get` outside `retried`, so one transient archive read
+    stops `check` and a release plan, where design section 9 tries an effect three times (73-10,
+    pull request 73).
+  - `fixture` and `crops` do not catch `IntegrityError`, so wrong bytes under a PDF key print a
+    traceback, through `hide_keys`, where design section 9 gives a message (73-14, pull request 73).
+  - `release --publish` plans again and publishes that plan in one run, so nothing holds the
+    published bytes to the plan the owner read. `--accept-diff` holds the diff's sha, which covers
+    keys, values and entities and no label or period (`diff.py`, lines 178 to 188), so the data
+    files' printed shas are the one way to compare the two runs, by eye (73-20, pull request 73).
+  - A blocked plan prints a value of the previous release as Parquet reads it and the new value
+    plain, as `125.000000 entity phl_dept_other -> 125 entity ...`, since `_state` in
+    `shell/report.py` uses `format(value, "f")` (73-21, pull request 73).
+- **The step 6 follow-ups for the step 8 plan** (December 2, 2026, the step 6 cleanup). The owner
+  kept each as a note for this plan. An id such as 68-2 is follow-up 2 of pull request 68.
+  - The catalog's operand rule reads `MeasureSet.columns` alone and ignores row overrides. P-1 has
+    none. F080 tracks the related catalog gap for step 8 (64-2, pull request 64).
+  - A `CellsEqual` may share an id with any other relation, so a `FailureKey` can collide when the
+    two name one total cell. A `CellsEqual` with the id `fund_split_actual` on Finance's
+    `actual_total`, added to P-1's checks, gave two results with one key (64-7, pull request 64).
+  - The catalog's operand rule compares a check's operands with `Derived.of`, and never its relation
+    with `Derived.how`. A `RowDifference` whose result is a `Derived(How.RATIO, ...)` with the same
+    operands passes (64-8, pull request 64).
+  - Coverage matches a result to a check by id and table alone (`_answers` in `coverage.py`), so a
+    passing `CellsEqual` with the id of a row check hides that check's `check_all_missing`. With
+    P-1's `over_under` blanked, a `CellsEqual` named `variance` removed the one coverage finding
+    (65-2, pull request 65).
+  - Two check sets with one table name each run on both instance tables, so per-fund declarations
+    give each fund's row two results with one key. Two copies of P-1's set over two fund instances
+    gave 1,164 results over 582 keys (65-3, pull request 65).
+  - A `CellsEqual` whose left and right name one cell passes, with the total as its own part, and
+    gives no finding (65-5, pull request 65).
+  - Two `CellsEqual` checks with one id and one first left cell share a `FailureKey`, and the gate
+    then raises `ValueError` ("two failures in scope share a key"). This ties to 64-7. Design
+    section 8.4 step 1 says the engine gives each instance its own key (67-7, pull request 67).
+  - Mutants survive that no Table P-1 input tells apart, in `rows.py`, `vintage.py` and `proof.py`:
+    a dropped `quantity`, a constant derived window, `how` and dims, a group key without its table,
+    `value_year` on windows P-1 lacks, and an open `MISSING_TOTAL`. Pull request 69 counted nine.
+    Rebuilt at the cleanup's head, seven of these pass every test outside `tests/test_gates.py`
+    (69-12, pull request 69).
+- **The step 6 follow-ups for the step 13 plan** (December 2, 2026, the step 6 cleanup). The owner
+  kept each as a note for this plan. An id such as 68-2 is follow-up 2 of pull request 68.
+  - A truncated CSV loses rows with no error. `decode_csv` of two rows cut after the last comma
+    gives one row, and cut after the first data row's last comma gives none. `load_previous_release`
+    reads the Parquet file, so it does not meet this (70-2, pull request 70).
+  - No test holds the decoders to the field types. The tests compare with `==`, and a `StrEnum`
+    equals its text, so a decoder that reads any one of `version`, `window`, `row_kind`,
+    `entity_status`, `reading`, `word_source`, `proof` or `bound_by` as plain text passes every test
+    outside `tests/test_gates.py` (70-7, pull request 70).
+  - `VocabularyProblem.vocabulary` is a bare `str` for a closed list of six, where `CLAUDE.md`
+    (Code) asks for a `StrEnum` (70-8, pull request 70).
+  - `parse_manifest` reports a repeated key without its place, as `an object gives a key twice:
+    ['format', 'path', 'role', 'sha256', 'size', 'size']`, where design section 3.3 says "ValueError
+    naming where" (70-10, pull request 70).
+  - `encode.py` imports from `phillyledger.manifest`, so Python runs `phillyledger/__init__.py`
+    first. That file is one docstring today, and design section 12.2 gives it "public re-exports",
+    which live in `api.py`, the reader's shell. Once it re-exports them, `datadesk.core` loads the
+    reader's shell at import, and no import contract sees it. With that import added, all 10
+    contracts are kept (70-15, pull request 70).

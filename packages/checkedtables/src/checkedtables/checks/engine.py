@@ -75,8 +75,9 @@ class Outcome(StrEnum):
         sum to a number other than zero. A dash or a blank printed under valued parts is a fault
         of the source (SUPOP-Q24, BIB-Q51).
     MISSING_OPERAND
-        A part has no value, or the total of a row relation has none, or a column total has none
-        over parts that sum to zero. It is never a failure and never read as zero.
+        A part has no value, a `Ratio`'s denominator is zero, the total of a row relation has
+        none, or a column total has none over parts that sum to zero. It is never a failure and
+        never read as zero.
     """
 
     PASS = "pass"
@@ -326,7 +327,7 @@ def evaluate(check: Check, tables: Sequence[Table]) -> tuple[Result, ...]:
     cell it names. A total row is never one of its own parts, whatever a selector says. An
     instance whose total and parts all have no value gives no result (SUPOP-Q23). A column the
     table lacks, a total row it lacks and a `FirstPresent` with no printed column give no
-    instance, and `check_coverage` reports the check. A tolerance of None reads as `EXACT`.
+    instance. A tolerance of None reads as `EXACT`.
 
     Sums, residuals and bounds are exact, and a `Ratio`'s quotient is rounded half even to 28
     significant digits. The engine computes in decimal contexts it owns, so the caller's context
@@ -550,9 +551,7 @@ def _tolerance(tolerance: Tolerance | None) -> Tolerance:
 def _context(digits: int) -> Context:
     """Return a decimal context the engine owns, which rounds half even to `digits` digits.
 
-    It sets every field, so none comes from the caller's context or from `DefaultContext`. At
-    `MAX_PREC` digits, with the widest exponent range `decimal` has, a sum, a product or a
-    halving is exact.
+    It sets every field, so none comes from the caller's context or from `DefaultContext`.
     """
     return Context(
         prec=digits,

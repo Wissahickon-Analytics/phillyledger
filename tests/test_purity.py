@@ -124,7 +124,7 @@ INSIDE = {
     "phillyledger.manifest": ("phillyledger.manifest",),
 }
 BANNED_CALLS = frozenset({"open", "print", "input", "__import__"})
-BANNED_METHOD_CALLS = frozenset({"now", "today"})
+BANNED_METHOD_CALLS = frozenset({"now", "today", "utcnow"})
 BANNED_READS_ON = frozenset({"os", "time", "builtins"})
 BANNED_NAMES = frozenset({"random"})
 MUTABLE_DISPLAYS = (ast.List, ast.Dict, ast.Set, ast.ListComp, ast.DictComp, ast.SetComp)
@@ -139,6 +139,7 @@ BANNED_FORMS = {
         "input()",
         "datetime.now()",
         "date.today()",
+        "datetime.utcnow()",
         "os.getcwd()",
         "import random",
         "from random import choice",

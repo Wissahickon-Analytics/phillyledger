@@ -7,6 +7,7 @@ from json import dumps
 
 import pytest
 from packages.datadesk.tests.core.editions import checked_editions, repo
+from packages.datadesk.tests.core.test_release_plan import FILES, FIVE, checked, two_datasets
 from packages.datadesk.tests.shell.fakes import (
     DictCache,
     DictStore,
@@ -254,3 +255,65 @@ def test_load_previous_release_refuses_a_part_that_does_not_match_what_names_it(
             renamed(public, replace(manifest, datasets=(replace(dataset, editions=editions),)))
     with pytest.raises(IntegrityError, match=refused):
         load_previous_release(public)
+
+
+class ChangedByteStore(DictStore):
+    def __init__(self, objects: dict[str, bytes], changed: str) -> None:
+        super().__init__(objects)
+        self.changed = changed
+
+    def get(self, key: str) -> bytes:
+        data = super().get(key)
+        if key != self.changed:
+            return data
+        return bytes([data[0] ^ 1]) + data[1:]
+
+
+@cache
+def of_two_datasets(later: bool) -> ReleasePlanned:
+    previous = load_previous_release(published()) if later else None
+    outcome = plan_release(two_datasets(checked(*FIVE), previous))
+    assert isinstance(outcome, ReleasePlanned), outcome
+    assert {file.path for file in outcome.plan.files} == FILES
+    return outcome
+
+
+@pytest.mark.parametrize("later", [False, True], ids=["first_release", "later_release"])
+@pytest.mark.parametrize("path", sorted(FILES))
+def test_a_published_file_that_reads_back_short_stops_before_the_pointer_moves(
+    path: str, later: bool
+) -> None:
+    objects = published().objects if later else {}
+    before = objects.get(POINTER_KEY)
+    release = of_two_datasets(later)
+    key = f"releases/{release.plan.release_id}/{path}"
+    public = ChangedByteStore(objects, key)
+    with pytest.raises(IntegrityError, match=key):
+        run_release(deps(DictStore(), public), release)
+    assert public.objects.get(POINTER_KEY) == before
+
+
+class RecordingStore(DictStore):
+    def __init__(self) -> None:
+        super().__init__()
+        self.calls: list[tuple[str, str]] = []
+
+    def put(self, key: str, data: bytes, condition: Condition) -> str:
+        self.calls.append(("put", key))
+        return super().put(key, data, condition)
+
+    def get(self, key: str) -> bytes:
+        self.calls.append(("get", key))
+        return super().get(key)
+
+
+def test_the_pointer_moves_after_every_public_file() -> None:
+    public, release = RecordingStore(), of_two_datasets(False)
+    run_release(deps(DictStore(), public), release)
+    calls = public.calls
+    assert calls[-1] == ("put", POINTER_KEY)
+    assert calls.count(("put", POINTER_KEY)) == 1
+    for file in release.plan.files:
+        key = f"releases/{release.plan.release_id}/{file.path}"
+        put = calls.index(("put", key))
+        assert ("get", key) in calls[put + 1 : -1], key
