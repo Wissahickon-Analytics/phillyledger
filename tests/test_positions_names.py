@@ -1,5 +1,6 @@
 import os
 import re
+from collections import Counter
 from collections.abc import Iterable
 from datetime import date
 from decimal import Decimal
@@ -83,6 +84,14 @@ LABELED_PAGES = {
     ("qcmr:2026-06-30:none", LAST_SHA, 34),
 }
 FISCAL_YEAR = re.compile(r"FISCAL YEAR (?P<year>\d{4}) (?P<caption>.+)")
+FUND_CAPTIONS = {
+    **{
+        f"{group}_{fund}": fund.capitalize()
+        for group in ("prior", "adopted", "actual")
+        for fund in ("general", "other", "total")
+    },
+    "over_under": "",
+}
 NUMBER = re.compile(r"(\()?(\d{1,3}(?:,\d{3})*)(?(1)\))")
 OldCell = tuple[str, str, str, str]
 
@@ -239,15 +248,13 @@ def unders() -> dict[tuple[str, str], str]:
     return found
 
 
-def test_each_labeled_cell_is_released_under_its_label_and_captions() -> None:
+def labeled_cells() -> list[tuple[dict[str, str], re.Match[str], ReleaseRow]]:
     under = unders()
     on_page: dict[tuple[str, str, int], list[ReleaseRow]] = {}
     for row in release_rows():
         on_page.setdefault((row.edition_id, row.doc_sha256, row.page), []).append(row)
-    records = labeled()
     found = []
-    shape: dict[tuple[str, str, int], dict[str, set[str]]] = {}
-    for record in records:
+    for record in labeled():
         where = (record["edition"], record["sha256"], int(record["page"]))
         page = on_page.get(where, [])
         named = (spaced(record["under"]), spaced(record["row_label"]))
@@ -263,7 +270,16 @@ def test_each_labeled_cell_is_released_under_its_label_and_captions() -> None:
         captions = spaced(f"{heading['caption']} {record['fund_caption']}")
         columns = [row for row in cells if spaced(row.caption_printed) == captions]
         assert len(columns) == 1, f"{record}: columns {[row.column for row in columns]}"
-        (cell,) = columns
+        found.append((record, heading, columns[0]))
+    return found
+
+
+def test_each_labeled_cell_is_released_under_its_label_and_captions() -> None:
+    records = labeled()
+    found = []
+    shape: dict[tuple[str, str, int], dict[str, set[str]]] = {}
+    for record, heading, cell in labeled_cells():
+        where = (record["edition"], record["sha256"], int(record["page"]))
         assert cell.value == as_number(record["value"]), (record, cell.value)
         assert cell.value_year == int(heading["year"]), (record, cell.value_year)
         found.append((cell.edition_id, cell.row_key, cell.column))
@@ -274,3 +290,11 @@ def test_each_labeled_cell_is_released_under_its_label_and_captions() -> None:
         where: [ten] * 3 for where in LABELED_PAGES
     }
     assert {"Civilian", "TOTAL ALL FUNDS"} <= {spaced(record["row_label"]) for record in records}
+
+
+def test_each_labeled_record_names_its_fund_in_fund_caption() -> None:
+    funds: Counter[str] = Counter()
+    for record, _, cell in labeled_cells():
+        assert record["fund_caption"] == FUND_CAPTIONS[cell.column], (record, cell.column)
+        funds[record["fund_caption"]] += 1
+    assert funds == {"General": 36, "Other": 36, "Total": 36, "": 12}
