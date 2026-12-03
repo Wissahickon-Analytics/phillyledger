@@ -224,6 +224,13 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   `[tool.pytest.ini_options]` puts the checkout on `sys.path` (S4-D). Without that line, the
   whole suite collected `tests/test_word_fixtures.py`, and `uv run pytest tests/` failed on it
   with `ModuleNotFoundError: No module named 'packages'`.
+- **Rebuilding the canary's golden manifest** (December 2, 2026, the step 6 cleanup).
+  `tests/golden/canary_manifest.json` is the manifest of the canary's release. It holds the 38
+  definitions and the dataset's note, so a changed word fails
+  `test_the_canary_runs_from_bytes_to_a_release`. After a change made on purpose, this command
+  writes the file again from the canary, run in memory with no network and no `.env`:
+  `uv run python -c "from pathlib import Path; from tempfile import mkdtemp; from tests.test_canary import GOLDEN, canary, manifest_bytes; GOLDEN.write_bytes(manifest_bytes(canary(Path(mkdtemp()))))"`.
+  On December 2, 2026 it gave the committed file byte for byte.
 - **The archive bucket from a worktree** (November 24, 2026, step 3, S3-E). The archive bucket
   on R2 holds the 20 QCMR reports from FY2022 Q1 to FY2026 Q4, each under
   `pdf/<sha[:2]>/<sha>.pdf`, and `index.jsonl` lists them. git ignores `.env`, so a worktree has
