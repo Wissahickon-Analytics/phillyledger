@@ -37,9 +37,9 @@ to `docs/plans/step-06.md`.
   whose tables hold its cells, since a `CellSel` names no file. Its first left cell is the total
   and the key, its other left cells are taken away, and its scope is the tables its cells name.
   A `Ratio` over a zero denominator is `MISSING_OPERAND`. A column, a total row or a cell that
-  the table lacks gives no instance, so coverage reports the check. A parent is never one of its
-  own children, and `total_without_parts` reads a row's children the same way. A row that any
-  left cell of a `CellsEqual` names is named as a total. The tests of
+  the table lacks gives no instance. A parent is never one of its own children, and
+  `total_without_parts` reads a row's children the same way. A row that any left cell of a
+  `CellsEqual` names is named as a total. The tests of
   `packages/checkedtables/tests/test_check_engine.py` and `test_check_coverage.py` hold each
   rule, and `test_each_positions_check_evaluates_in_every_edition` gives the 5,476 results of
   fact 1. The Codex review of the pull request ran the engine at a caller's precision of 4, and
