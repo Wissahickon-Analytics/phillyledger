@@ -558,3 +558,115 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     `How` member to be used. The `Quantity` rule is kept for the last table (the note "The catalog
     rule on `Quantity`"), and the other three are recorded nowhere in `docs/design.md`,
     `docs/deviations/step-05.md` or `docs/plan-notes.md` (F091, pull request 60).
+- **Follow-ups after step 6** (December 2, 2026). Step 6's nine pull requests, 64, 65 and 67 to 73,
+  found these and did not fix them. On December 2, 2026 the owner was shown the 138 on one page with
+  a pick for each, and answered "Yes to both" and changed no pick, which kept these 43. The step 6
+  cleanup (`docs/plans/cleanup-step-06.md`) fixed, closed or noted the others. An id such as 68-3 is
+  follow-up 3 of pull request 68.
+  - A `FirstPresent` whose columns are none of them printed resolves to its last column in the
+    catalog rules (`column_of` in `tests/test_table_catalog.py`), so the catalog passes it. Design
+    section 8.2 needs the last candidate to be a required column (64-1, pull request 64).
+  - `PerOperand(Decimal("Infinity"))` builds and gives an infinite bound, so every finite residual
+    passes. The old repo's `tables/checks.py:100` refuses it. P-1 uses `EXACT` (64-4, pull request
+    64).
+  - `test_a_first_present_operand_reads_the_first_column_the_scope_prints` in
+    `tests/test_table_catalog.py` still passes when the resolver returns the first column, whichever
+    columns are printed. P-1 has no optional column, so a test needs a planted one (64-11, pull
+    request 64).
+  - `test_the_catalog_rules_read_the_checks_of_each_era_and_period` still passes when each
+    `checks_for` call gets the period of the scope before it. It asserts that the complaint appears,
+    not that each call got its own scope's period (64-12, pull request 64).
+  - The engine drops an N/A part of a `PlusIfPrinted` term even when `na_excluded` does not list it,
+    so the sum passes without it. The `ColumnSum` docstring in `dsl.py` (VAL-Q25) calls such a part
+    a missing operand. Design section 8.2 item 3 drops it, and the engine follows 8.2 (65-4, pull
+    request 65).
+  - `evaluate` returns results in print order, while design section 10 says results sort by
+    `FailureKey`. `run_checks` sorts them (65-7, pull request 65).
+  - Read literally, design section 8.2 means `Absolute(0)` and `PerOperand(0)` never pass, even on a
+    zero residual, and the engine is built as written. A `RowSum` with residual 0 fails under each
+    (65-10, pull request 65).
+  - `run_checks` imports `check_coverage` inside its body, since `coverage.py` imports the engine's
+    types (65-11, pull request 65).
+  - `checks/engine.py` holds 373 lines against its estimate of 270, counted as design section 12
+    counts (65-12, pull request 65).
+  - A `Ratio` rounds its quotient to 28 significant digits before it compares, so a result printed
+    to more digits can fail when the exact quotient passes. A probe of 1 over 3 printed to 31 digits
+    gave `FAIL`. Seen only on synthetic input (65-13, pull request 65).
+  - A `ColumnSum` whose selector names no row of the table, with a total of 0, passes with residual
+    0, no part and no finding (65-15, pull request 65).
+  - `test_no_report_row_holds_an_operands_value` builds no `MISSING_OPERAND` result, so a report row
+    that writes the total's value in place of a missing residual still passes every kit test (67-4,
+    pull request 67).
+  - In `render_text`, a check whose id is `findings` shares the group that holds the findings, so
+    its failures and the findings print under one heading (67-13, pull request 67).
+  - `verify_cell_provenance` compares a cell with its words by value, so `-0` or `0.00` in place of
+    a printed `0` gives no finding (68-3, pull request 68).
+  - `verify_cell_provenance`, called alone, does not check the table's sha against the document's.
+    On the `check_all` path `ParsedDocument` checks it (68-5, pull request 68).
+  - `verify_cell_provenance` reports a cell whose ref is a child that `split_numeric_runs` cut
+    (VAL-Q34) as a ref that names no word of the file. P-1 has none (68-6, pull request 68).
+  - `check_all` given one parse twice multiplies the report, 1,164 results over 291 keys for the
+    June 2026 edition, and the gate still passes (68-7, pull request 68).
+  - `gather_repo` reads a rows folder it cannot list as empty. After `chmod 0` on it, the snapshot
+    builds with no row schema and no finding, and `run_parse_job` later raises `KeyError:
+    'qcmr_positions'` (68-8, pull request 68).
+  - In `gather_repo`, one unreadable row schema file hides the findings of its readable siblings.
+    Its docstring and design section 4 say every finding comes at once (68-9, pull request 68).
+  - `gather_repo` ends its four-part `match` in `case _`, with no `assert_never`, so a new outcome
+    of a loader still passes `ty`. `docs/progress.md` says why it waits (68-10, pull request 68).
+  - A withheld record that names an edition of another series passes the index check of `_unused` in
+    `core/checks/run.py`, since the index holds the editions of every series. Such a record matches
+    no cell and gives no `unused_record` finding (69-1, pull request 69).
+  - A release row takes its `page` from `Row.page` and its `box` from the cell's words, and nothing
+    checks that the two agree. A `Row.page` changed from 33 to 34 passes the gate and publishes page
+    34 with the box of page 33 (69-2, pull request 69).
+  - Design section 3.2 says `select_canonical` raises `ValueError` for two rows of one group whose
+    editions end on one day. A newer row in the group hides the tie (69-4, pull request 69).
+  - A malformed `dataset` table, as in `dataset = 0`, hides the source catalog's missing-field
+    findings (69-5, pull request 69).
+  - The two files disagree on an `is_canonical` that is not a bool. `replace(ROW, is_canonical=1)`
+    reads back `True` from the CSV and `False` from Parquet (70-3, pull request 70).
+  - A `bool` given for an `int` field is handled two ways. `encode_csv` writes `page=True` and
+    `decode_csv` refuses it, `encode_parquet` writes it as 1, and `render_manifest` writes
+    `format_version=True`, which `parse_manifest` refuses (70-4, pull request 70).
+  - A `datetime` given for a date field is handled two ways. `encode_csv` writes the date, and
+    `encode_parquet` raises `TypeError` (70-5, pull request 70).
+  - Two `FileEntry` paths, `p.parquet` and `./p.parquet`, can name one file with two shas, and both
+    render and parse (70-9, pull request 70).
+  - `ReleaseInputs` compares whole `EditionKey`s, so two checked editions with one published
+    `edition_id` and other start dates pass it. For Table P-1 the plan then stops on the
+    `ValueError` of `select_canonical` for a tie (72-6, pull request 72).
+  - `_decimal_text` in `core/release/encode.py` is right only for a value `_fitted` has quantized,
+    and on `Decimal("2000")` it gives "2". Its caller fits first, so no file is wrong (72-12, pull
+    request 72).
+  - `tests/test_positions_checks.py` and `packages/datadesk/tests/core/editions.py` each build a
+    parsed document from the word fixtures (72-13, pull request 72).
+  - The release key is written twice, as `_key` in `encode.py` and `key_of` in `diff.py`. They agree
+    (72-19, pull request 72).
+  - `shell/run_release.py` holds 121 lines against its estimate of 75, and `shell/report.py` 174
+    against 140, counted as design section 12 counts (73-2, pull request 73).
+  - A writer that loses the pointer race leaves its files in the release bucket under its id and in
+    the archive bucket under `staged/`, named by no pointer, and the id cannot be planned again.
+    Nothing removes them (73-3, pull request 73).
+  - `load_previous_release` reads neither the CSV nor the checks file, so a changed CSV in the
+    bucket is found only by a reader's `shasum -c` (73-4, pull request 73).
+  - The canary's helper `packages/datadesk/tests/shell/canary.py` imports helpers from
+    `test_fetch_command.py`, a test module (73-5, pull request 73).
+  - The canary's release holds no withheld cell, so `withheld` in the golden manifest is empty. The
+    36 cells of decision 23 are held by the 20-table tests (73-6, pull request 73).
+  - `given` checks at run time what one `Deps` type per command would check in `ty` (73-7, pull
+    request 73).
+  - `load_previous_release` reads the rows under the manifest's `release_id` and never compares it
+    with the pointer's. A valid manifest copied under another id and named by the pointer with its
+    right sha loads the other release's rows (73-9, pull request 73).
+  - When the last try of the pointer's put writes but loses its reply, `run_release` raises
+    `EffectError` though the pointer names the release. A last read could tell a done move from an
+    unknown one (73-11, pull request 73).
+  - The printed plan gives a withheld record's count of editions, not the editions (73-12, pull
+    request 73).
+  - A pointer of `{}` makes `load_previous_release` raise `KeyError`, and one of `[]` `TypeError`,
+    where its docstring gives `ValueError` (73-15, pull request 73).
+  - The cases `release_id` and `accept_diff` of `test_no_line_either_command_prints_holds_a_key`
+    give the release store's `head` an error that holds both keys, so they still pass when `release`
+    skips its argument checks. At the cleanup's head every test in `packages/datadesk/tests/shell`
+    passes with both checks skipped (73-18, pull request 73).
