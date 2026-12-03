@@ -65,6 +65,13 @@ class EffectError(Exception):
     """An effect failed, and trying it again may succeed."""
 
 
+class IntegrityError(Exception):
+    """Bytes read from a store are not the bytes that their sha, or the file that names them, says.
+
+    It is not an EffectError, so nothing reads them again.
+    """
+
+
 class ObjectStore(Protocol):
     """Objects stored by key in one bucket."""
 
@@ -180,8 +187,38 @@ class LocalCache(Protocol):
 
 @dataclass(frozen=True, slots=True)
 class Deps:
-    """The adapters a command runs with."""
+    """The adapters a command runs with.
 
-    http: Http
+    A command builds each port it has an input for. `http` is None for a command that sends no
+    request, as `check` and `release`, which have no saved folder. `public` is None for a
+    command that reads and writes no release, as `fetch` and `check`, so only `release` needs
+    the release bucket's variable. An executor takes either through `given`.
+
+    Attributes
+    ----------
+    store : ObjectStore
+        The archive bucket. It also holds the staged files of each release.
+    cache : LocalCache
+        The word cache.
+    public : ObjectStore or None
+        The release bucket, which holds each release folder and the pointer (decision 22).
+    """
+
+    http: Http | None
     store: ObjectStore
     pdf: PdfReader
+    cache: LocalCache
+    public: ObjectStore | None
+
+
+def given[T](port: T | None, name: str) -> T:
+    """Return a port of `Deps` that a command may leave out, for an executor that reads it.
+
+    Raises
+    ------
+    ValueError
+        When the port is None, a bug of the command that built `Deps`.
+    """
+    if port is None:
+        raise ValueError(f"the command built Deps without {name}")
+    return port

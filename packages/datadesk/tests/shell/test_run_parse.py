@@ -1,4 +1,5 @@
 from collections.abc import Callable, Sequence
+from datetime import date
 from hashlib import sha256
 from pathlib import Path
 
@@ -8,14 +9,20 @@ from packages.datadesk.tests.shell.pdfs import RULES, STYLED, drawn_pdf, text_pd
 
 from checkedtables.kinds import SourceKind
 from checkedtables.refs import Sha256
+from checkedtables.table import RowKey, RowKind
 from checkedtables.words import Document
+from datadesk.core.catalog import SourceCatalog
 from datadesk.core.codec import decode_document
+from datadesk.core.context import Failed, RepoSnapshot
+from datadesk.core.domain import ArchiveIndex, DocumentVersion, EditionKey, Period
 from datadesk.core.fetch import pdf_key
 from datadesk.core.parse_plan import WordJob, WordKey, word_key
+from datadesk.core.registry.model import Registry
+from datadesk.core.rowschemas import RowSchemaSource, RowSource, SchemaLabels
 from datadesk.shell.adapters.cache_dir import DirCache
 from datadesk.shell.adapters.pdf_pdfplumber import PdfPlumberReader
-from datadesk.shell.ports import LocalCache, PdfReader
-from datadesk.shell.run_parse import extract_words, merged_document
+from datadesk.shell.ports import Deps, IntegrityError, LocalCache, PdfReader
+from datadesk.shell.run_parse import extract_words, merged_document, run_parse
 
 STYLED_PDF = drawn_pdf(
     f"{STYLED} {RULES}",
@@ -127,6 +134,37 @@ def test_extract_words_refuses_a_job_of_another_source_before_reading_any() -> N
         extract_words(store(), reader, cache, jobs)
     assert reader.kept == []
     assert cache.keys() == frozenset()
+
+
+def test_extract_words_stops_when_the_bytes_it_read_have_another_sha() -> None:
+    reader = KeepingReader(PdfPlumberReader())
+    cache = DictCache()
+    swapped = DictStore({pdf_key(TWO_PAGES_SHA): STYLED_PDF})
+    with pytest.raises(IntegrityError, match=STYLED_SHA):
+        extract_words(swapped, reader, cache, [job(TWO_PAGES_SHA, ())])
+    assert reader.kept == []
+    assert cache.keys() == frozenset()
+
+
+def test_run_parse_reads_each_file_the_cache_lacks_once_and_parses_it() -> None:
+    quarter = Period(date(2025, 7, 1), date(2025, 9, 30))
+    version = DocumentVersion(
+        TWO_PAGES_SHA, EditionKey("qcmr", quarter), "1" * 14, (), "", quarter, None
+    )
+    root = RowKey.of(line="total_all_funds")
+    total = RowSource(root, RowKind.TOTAL, SchemaLabels(("TOTAL ALL FUNDS",)))
+    rows = (RowSchemaSource("qcmr_positions", (total,), root=root),)
+    repo = RepoSnapshot(SourceCatalog(()), ArchiveIndex((version,)), Registry((), (), ()), rows)
+    reader = KeepingReader(PdfPlumberReader())
+    deps = Deps(None, store(), reader, DictCache(), None)
+    first = run_parse(deps, repo)
+    second = run_parse(deps, repo)
+    assert len(reader.kept) == 1
+    assert first == second
+    (parsed,) = first
+    assert (parsed.version, parsed.table) == (version, "qcmr_positions")
+    assert [page.number for page in parsed.doc.pages] == [1, 2]
+    assert isinstance(parsed.result, Failed)
 
 
 def cached(*jobs: WordJob) -> DictCache:

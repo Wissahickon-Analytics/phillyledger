@@ -1,0 +1,72 @@
+import shutil
+import tomllib
+from collections.abc import Sequence
+from datetime import UTC, date, datetime
+from importlib import import_module
+from pathlib import Path
+
+from packages.datadesk.tests.core.fixtures.qcmr_feed import FEED
+from packages.datadesk.tests.fixtures.p1 import RUNS
+from packages.datadesk.tests.shell.fakes import DictCache, DictStore, FixtureReader
+from packages.datadesk.tests.shell.test_fetch_command import (
+    CATALOG_FILE,
+    INDEX_FILE,
+    Report,
+    fake_http,
+    only,
+    reports,
+    with_fy2026_q4,
+)
+
+from checkedtables.words import Page
+from datadesk.shell.cli import fetch_command
+from datadesk.shell.gather import REGISTRY_PATH, ROWS_PATH
+from datadesk.shell.ports import Deps, PdfReader
+from phillyledger.manifest import ReleaseId
+
+REPO = Path(__file__).parents[4]
+EDITIONS = ("qcmr:2026-03-31:none", "qcmr:2026-06-30:none")
+RELEASE_ID = ReleaseId("2026.12.01")
+CREATED = datetime(2026, 12, 1, 12, 0, tzinfo=UTC)
+TODAY = date(2026, 11, 24)
+WORDS = "packages.datadesk.tests.fixtures.words"
+WITHHELD = "\n[[dataset.withheld]]\n"
+
+
+def listed() -> list[Report]:
+    return [report for report in reports(with_fy2026_q4(FEED)) if report.edition.id() in EDITIONS]
+
+
+def fixture_pages(edition: str) -> tuple[Page, ...]:
+    (run,) = (run for run in RUNS if run.edition == edition)
+    numbers = (*(() if run.commentary is None else (run.commentary,)), *run.grid)
+    stem = f"qcmr_{edition.split(':')[1].replace('-', '_')}"
+    return tuple(import_module(f"{WORDS}.{stem}_p{number}").PAGE for number in numbers)
+
+
+def fixture_reader(served: Sequence[Report]) -> FixtureReader:
+    covers = {report.body: report.cover for report in served}
+    pages = {report.body: fixture_pages(report.edition.id()) for report in served}
+    return FixtureReader(covers, pages)
+
+
+def full_catalog() -> str:
+    return (REPO / CATALOG_FILE).read_text(encoding="utf-8")
+
+
+def canary_catalog() -> str:
+    head, *records = full_catalog().split(WITHHELD)
+    kept = [record for record in records if set(tomllib.loads(record)["editions"]) & {*EDITIONS}]
+    return WITHHELD.join([head, *kept])
+
+
+def fetched(root: Path, served: Sequence[Report], reader: PdfReader, catalog: str) -> Deps:
+    (root / INDEX_FILE).parent.mkdir(parents=True)
+    (root / CATALOG_FILE).write_text(catalog, encoding="utf-8")
+    (root / INDEX_FILE).write_text("", encoding="utf-8")
+    for folder in (REGISTRY_PATH, ROWS_PATH):
+        shutil.copytree(REPO / folder, root / folder)
+    feed = only(with_fy2026_q4(FEED), *(report.title for report in served))
+    deps = Deps(fake_http(feed, list(served)), DictStore(), reader, DictCache(), DictStore())
+    fetch_command(deps, root, "qcmr", TODAY)
+    return deps

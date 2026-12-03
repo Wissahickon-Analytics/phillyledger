@@ -7,9 +7,9 @@ from botocore.awsrequest import AWSPreparedRequest
 from botocore.exceptions import EndpointConnectionError
 from packages.datadesk.tests.shell.fakes import answer
 
-from datadesk.shell.adapters.s3 import S3Store, s3_store
+from datadesk.shell.adapters.s3 import S3Store, release_store, s3_store
 from datadesk.shell.ports import CreateOnly, EffectError, IfMatch, PreconditionFailed
-from datadesk.shell.settings import Settings
+from datadesk.shell.settings import ReleaseSettings, Settings
 
 SETTINGS = Settings(
     endpoint_url="http://store.invalid:9000",
@@ -169,3 +169,12 @@ def test_a_failure_to_connect_is_an_effect_error() -> None:
     store.client.meta.events.register("before-send.s3", refuse)
     with pytest.raises(EffectError):
         store.put("key", b"data", CreateOnly())
+
+
+def test_the_release_store_puts_to_the_release_bucket_with_the_archive_s_keys() -> None:
+    store = release_store(ReleaseSettings(SETTINGS, "releases"))
+    sent = answer(store, 200, {"ETag": '"etag-1"'})
+    assert store.put("releases/latest.json", b"{}", CreateOnly()) == '"etag-1"'
+    (request,) = sent
+    assert "Credential=SETTINGSKEYPLANTED/" in header(request, "Authorization")
+    assert request.url == "http://store.invalid:9000/releases/releases/latest.json"

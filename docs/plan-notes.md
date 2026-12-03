@@ -12,9 +12,10 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
   - Target: the release protocol in design section 4.5. The promise is that `latest.json` never
     names a release whose files are not all written, and that a slower run cannot undo a newer
     release. Racing runs and retries suit a TLA+ model.
-  - Open question for the model, not verified: `created_at` goes into the manifest (section 10).
-    If the manifest is one of the create-only files, a retry with the same release id and a new
-    `now` may fail in `put_immutable` instead of resuming.
+  - The question this note left open is settled by S6-I (step 6 plan, shape 14). The staged
+    manifest is create-only, so a retry with the same release id and a new `created_at` stops at
+    it, before any public put, and the owner takes a new id
+    (`test_two_writers_of_one_release_id_never_mix_their_files`).
 - **The loader's digit check and a footnoted reading disagree, a note for the plan of the step
   that builds decision 13**
   (November 23, 2026, step 2, S2-E fix round 2, finding 3 of the second Codex review of S2-E.
@@ -453,11 +454,6 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
   page reads as 612 by 792 and renders as 512 by 692. On page 39 of `qcmr-2021-09-30.pdf`, bbox
   `(-8.39, -8.39, 783.6, 603.6)`, `crops` cuts the band of another row. The 20 grid pages have
   both boxes at the origin.
-- **`extract_words` never hashes the bytes it reads, a note for the step 6 plan** (November 27,
-  2026, the step 4 cleanup, from pull request 49). `extract_words` labels the bytes it reads from
-  the store with `job.doc_sha256` and never hashes them. A check would be a design change. Step
-  5 adds no command (`docs/plans/step-05.md`, shape 20), so this waits for the step that builds
-  `run_parse`.
 - **What step 5 leaves for the step 6 plan** (November 27, 2026, the step 5 plan). Fact, shape
   and answer numbers are those of `docs/plans/step-05.md`.
   - Two rows that shrink as new rows first print, at `2025-09-30` (S5-E, from the Fable read

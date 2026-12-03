@@ -1,4 +1,5 @@
 from collections.abc import Iterator, Mapping, Sequence
+from dataclasses import replace
 from hashlib import sha256
 from io import BytesIO
 from typing import Any
@@ -6,7 +7,7 @@ from typing import Any
 from botocore.awsrequest import AWSPreparedRequest, AWSResponse
 
 from checkedtables.refs import Sha256
-from checkedtables.words import Document
+from checkedtables.words import Document, Page
 from datadesk.core.parse_plan import WordKey
 from datadesk.shell.adapters.s3 import S3Store
 from datadesk.shell.ports import (
@@ -18,6 +19,11 @@ from datadesk.shell.ports import (
     IfMatch,
     ObjectStore,
     PreconditionFailed,
+)
+
+FIXTURE_TOOL = (
+    "pdfplumber==0.11.10;pdfminer.six==20260107;words=1;x_tolerance=2;y_tolerance=2;"
+    'use_text_flow=true;extra_attrs=["fontname"]'
 )
 
 
@@ -103,13 +109,19 @@ class FlakyHttp:
 
 
 class FlakyStore:
-    def __init__(self, inner: ObjectStore, failures: int) -> None:
+    def __init__(self, inner: ObjectStore, failures: int, key: str | None = None) -> None:
         self.inner = inner
         self.failures = failures
+        self.key = key
+
+    def fails(self, key: str) -> bool:
+        if self.failures and self.key in (None, key):
+            self.failures -= 1
+            return True
+        return False
 
     def put(self, key: str, data: bytes, condition: Condition) -> str:
-        if self.failures:
-            self.failures -= 1
+        if self.fails(key):
             raise EffectError(f"planted failure for {key}")
         return self.inner.put(key, data, condition)
 
@@ -122,11 +134,38 @@ class FlakyStore:
 
 class LostReplyStore(FlakyStore):
     def put(self, key: str, data: bytes, condition: Condition) -> str:
-        if self.failures:
-            self.failures -= 1
+        if self.fails(key):
             self.inner.put(key, data, condition)
             raise EffectError(f"planted lost reply for {key}")
         return self.inner.put(key, data, condition)
+
+
+class FixtureReader:
+    def __init__(
+        self, covers: Mapping[bytes, str], pages: Mapping[bytes, tuple[Page, ...]]
+    ) -> None:
+        self.covers = dict(covers)
+        self.pages = dict(pages)
+        self.read: list[Sha256] = []
+
+    def page1_text(self, pdf: bytes) -> str:
+        return self.covers[pdf]
+
+    def words(self, pdf: bytes, sha256: Sha256, pages: Sequence[int]) -> Document:
+        self.read.append(sha256)
+        held = (page for page in self.pages[pdf] if not pages or page.number in pages)
+        return Document(sha256, tuple(under(page, sha256) for page in held))
+
+    def render(self, pdf: bytes, page: int, dpi: int) -> bytes:
+        raise NotImplementedError
+
+    def tool(self) -> str:
+        return FIXTURE_TOOL
+
+
+def under(page: Page, sha: Sha256) -> Page:
+    words = tuple(replace(word, ref=replace(word.ref, doc_sha256=sha)) for word in page.words)
+    return replace(page, doc_sha256=sha, words=words)
 
 
 class Body(BytesIO):

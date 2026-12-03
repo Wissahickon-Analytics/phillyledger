@@ -1,0 +1,109 @@
+{
+  "created_at": "2026-12-01T12:00:00Z",
+  "datasets": [
+    {
+      "checks": [
+        "all_funds_total",
+        "civilian_plus_uniform",
+        "fund_split_actual",
+        "fund_split_adopted",
+        "fund_split_prior",
+        "variance"
+      ],
+      "editions": [
+        "qcmr:2026-03-31:none",
+        "qcmr:2026-06-30:none"
+      ],
+      "files": [
+        {
+          "format": "parquet",
+          "path": "qcmr_positions.checks.parquet",
+          "role": "checks",
+          "sha256": "323d9609459cd5e852f2772ba64671f5515ae345f5f14081bf5c8dab1e96d370",
+          "size": 3811
+        },
+        {
+          "format": "csv",
+          "path": "qcmr_positions.csv",
+          "role": "rows",
+          "sha256": "c005d4461fbbed86ad6a7fbccd07b586f42fc3b6992269a0b6c492a18db9e6b7",
+          "size": 585264
+        },
+        {
+          "format": "parquet",
+          "path": "qcmr_positions.parquet",
+          "role": "rows",
+          "sha256": "498ddcb061ff95c37157557cffed35d00e2003792ddb220fc2d9fced32515a6a",
+          "size": 22648
+        }
+      ],
+      "id": "qcmr_positions",
+      "notes": [
+        "Every check compares cells within one edition, and no check compares a value across editions."
+      ],
+      "rows": 1260,
+      "vintage": "all_vintages"
+    }
+  ],
+  "format": "phillyledger-release",
+  "format_version": 1,
+  "previous": null,
+  "release_id": "2026.12.01",
+  "verify": "shasum -a 256 -c SHA256SUMS",
+  "vocabulary": {
+    "dim": {
+      "fund": "The fund: a fund id of the registry, or all for every fund.",
+      "residency": "Whether the taxpayer is a resident: resident, nonresident or all.",
+      "tax_base": "The base of the tax: net_income, gross_receipts or all."
+    },
+    "how": {
+      "annual_growth": "The compound yearly rate of growth from the second operand to the first.",
+      "difference": "The first operand minus each later operand.",
+      "percent_change": "The first operand less the second, as a percent of the second.",
+      "ratio": "The first operand as a percent of the second.",
+      "share": "The part, as a percent of the whole that the one operand holds."
+    },
+    "kind": {
+      "actual": "A recorded result.",
+      "budget": "An amount authorized or planned, with the version of the budget it is.",
+      "derived": "A value the publisher computed from other values, as how and derived_from say.",
+      "projection": "The publisher's forecast for a window that has not closed."
+    },
+    "quantity": {
+      "accounts": "Taxpayer accounts or filers.",
+      "accruals": "Amounts accrued to the year and not yet received as cash.",
+      "authorizations_merged": "Capital authorizations merged, printed as Financed Authorizations Merged.",
+      "budget_basis": "The amount as the budget counts it: cash plus accruals.",
+      "cash": "Cash received, before accruals.",
+      "encumbered_authorizations": "Encumbered capital authorizations, printed as Beginning or Ending Encumbered Authorizations.",
+      "encumbrances": "Amounts committed and not yet spent.",
+      "expenditures": "Amounts spent.",
+      "mergers": "The amount printed as Mergers in the QCMR cash report of FY2007 to FY2010.",
+      "not_accrued": "The amount printed as Not Accrued in the QCMR cash report.",
+      "not_financed": "Capital authorizations with no financing yet.",
+      "obligations": "Expenditures plus encumbrances.",
+      "transactions": "Recorded deed transfers, printed as Records.",
+      "vouchers_payable": "The amount printed as Vouchers Payable in the QCMR cash report."
+    },
+    "version": {
+      "adopted": "The budget as first enacted, printed as Adopted or Original.",
+      "none": "Not a budget amount.",
+      "proposed": "The Mayor's proposed budget, before City Council acts on it.",
+      "revised": "The budget as changed after adoption, at the edition's date, printed as Final or Revised.",
+      "target": "The administration's target, printed as Target Budget or YTD Target Plan."
+    },
+    "window": {
+      "calendar_year": "A calendar year, from January 1 to December 31.",
+      "calendar_ytd": "From January 1 to the end of the edition's period.",
+      "fiscal_year": "The City's fiscal year, from July 1 to June 30.",
+      "fiscal_ytd": "From July 1 to the end of the edition's period.",
+      "month": "One calendar month.",
+      "quarter": "One quarter of the fiscal year: July to September, October to December, January to March or April to June.",
+      "tax_year": "The tax year that a return is filed for."
+    }
+  },
+  "withheld": {
+    "cells": [],
+    "editions": []
+  }
+}

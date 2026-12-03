@@ -3,7 +3,7 @@
 import sys
 from collections.abc import Sequence
 from dataclasses import dataclass
-from datetime import date
+from datetime import UTC, date, datetime
 from functools import partial
 from os import environ
 from pathlib import Path
@@ -18,6 +18,7 @@ from checkedtables.lines import Line
 from checkedtables.refs import Sha256
 from checkedtables.table import Finding
 from checkedtables.words import Page
+from datadesk.core.checks.run import CheckedEdition, check_all
 from datadesk.core.codec import render_fixture
 from datadesk.core.context import RepoSnapshot
 from datadesk.core.domain import EditionKey, Stage
@@ -25,19 +26,27 @@ from datadesk.core.fetch import FetchPlan, pdf_key
 from datadesk.core.listings import Listing, parse_listing
 from datadesk.core.parse_plan import WordJob, word_key
 from datadesk.core.registry.load import Refused
+from datadesk.core.release.plan import (
+    ReleaseBlocked,
+    ReleaseInputs,
+    ReleasePlanned,
+    plan_release,
+)
 from datadesk.core.watch import plan_watch
 from datadesk.shell.adapters.cache_dir import DirCache
 from datadesk.shell.adapters.http_saved import SavedFolderError, SavedHttp
 from datadesk.shell.adapters.pdf_pdfplumber import PdfPlumberReader
-from datadesk.shell.adapters.s3 import s3_store
+from datadesk.shell.adapters.s3 import release_store, s3_store
 from datadesk.shell.gather import gather_repo
 from datadesk.shell.ports import (
     Deps,
     EffectError,
+    IntegrityError,
     LocalCache,
     ObjectStore,
     PdfReader,
     PreconditionFailed,
+    given,
 )
 from datadesk.shell.report import (
     CropRow,
@@ -45,12 +54,22 @@ from datadesk.shell.report import (
     TwoLines,
     contact_sheet,
     read_crop_rows,
+    render_gates,
+    render_plan,
     row_band,
     row_line,
 )
 from datadesk.shell.run_fetch import retried, run_fetch
-from datadesk.shell.run_parse import extract_words, merged_document
-from datadesk.shell.settings import MissingSettings, hide_keys, load_settings
+from datadesk.shell.run_parse import extract_words, merged_document, run_parse
+from datadesk.shell.run_release import StagingCorrupted, load_previous_release, run_release
+from datadesk.shell.settings import (
+    MissingSettings,
+    hide_keys,
+    load_release_settings,
+    load_settings,
+)
+from phillyledger.manifest import ReleaseId
+from phillyledger.manifest import Sha256 as ManifestSha256
 
 FIXTURE_FOLDER = "packages/datadesk/tests/fixtures/words"
 CROP_DPI = 200
@@ -87,6 +106,14 @@ class CropsStopped(Exception):
     """A crops run stopped before it wrote any row crop or the sheet. The message says why."""
 
 
+class CheckStopped(Exception):
+    """A check stopped before it read the archive. The message says why."""
+
+
+class ReleaseStopped(Exception):
+    """A release stopped before it read the archive or the release bucket. The message says why."""
+
+
 def fetch_command(deps: Deps, root: Path, source: str, today: date) -> FetchRun:
     """Fetch the reports that a source's listing names, store them, and index them.
 
@@ -117,7 +144,7 @@ def fetch_command(deps: Deps, root: Path, source: str, today: date) -> FetchRun:
     if source not in (listed.id for listed in repo.catalog.entries):
         raise FetchStopped(f"the catalog has no source {source!r}")
     entry = repo.catalog.entry(source)
-    response = retried(partial(deps.http.get, entry.listing_url))
+    response = retried(partial(given(deps.http, "http").get, entry.listing_url))
     if response.status != 200:
         raise FetchStopped(f"the listing {entry.listing_url} answered {response.status}")
     try:
@@ -314,6 +341,63 @@ def crops_command(
     return tuple(written)
 
 
+def check_command(deps: Deps, root: Path) -> tuple[CheckedEdition, ...]:
+    """Parse every current version that the checkout's index holds, and check each edition.
+
+    `root` is the checkout. The words of a file the word cache lacks are read from the archive
+    first and cached, so a check may fill the cache. It puts no object in a store.
+
+    Raises
+    ------
+    CheckStopped
+        Before the archive is read, for a checkout that cannot be read.
+    IntegrityError
+        When the archive holds other bytes under a file's key.
+    KeyError
+        When the archive holds no PDF of a file the cache lacks.
+    EffectError
+        When the store, the reader or the cache fails.
+    """
+    repo = _snapshot(root, CheckStopped)
+    return check_all(run_parse(deps, repo), repo)
+
+
+def release_command(
+    deps: Deps,
+    root: Path,
+    release_id: ReleaseId,
+    created_at: datetime,
+    accepted_diff: ManifestSha256 | None,
+) -> ReleasePlanned | ReleaseBlocked:
+    """Plan a release of every checked edition on top of the release the pointer names.
+
+    `root` is the checkout. The previous release is read first, then every current version is
+    parsed and checked as `check_command` does, and `plan_release` decides. It puts no object in
+    a store, and like a check it may fill the word cache. `run_release` publishes the plan.
+
+    Raises
+    ------
+    ReleaseStopped
+        Before the archive or the release bucket is read, for a checkout that cannot be read.
+    IntegrityError
+        When a part of the previous release does not match what names it, or the archive holds
+        other bytes under a file's key.
+    ValueError
+        When `deps` holds no release bucket.
+    KeyError
+        When the archive holds no PDF of a file the cache lacks.
+    EffectError
+        When a store, the reader or the cache fails.
+    """
+    repo = _snapshot(root, ReleaseStopped)
+    previous = load_previous_release(given(deps.public, "the release bucket"))
+    checked = check_all(run_parse(deps, repo), repo)
+    datasets = repo.catalog.datasets
+    return plan_release(
+        ReleaseInputs(checked, datasets, previous, release_id, created_at, accepted_diff)
+    )
+
+
 @app.callback()
 def datadesk() -> None:
     """Archive Philadelphia's budget and finance reports."""
@@ -332,8 +416,10 @@ def fetch(
         print(f"datadesk: {error}", file=sys.stderr)
         raise typer.Exit(1) from None
     try:
-        deps = Deps(SavedHttp(saved), s3_store(settings), PdfPlumberReader())
-        run = fetch_command(deps, Path.cwd(), source, today)
+        root = Path.cwd()
+        cache = DirCache(root / _WORD_CACHE)
+        deps = Deps(SavedHttp(saved), s3_store(settings), PdfPlumberReader(), cache, None)
+        run = fetch_command(deps, root, source, today)
         lines = [
             f"listing sha256 {run.listing_sha256}",
             *(f"{f.severity} {f.code} {f.subject}: {f.message}" for f in run.findings),
@@ -407,6 +493,88 @@ def crops(
         raise typer.Exit(1) from None
 
 
+@app.command()
+def check() -> None:
+    """Parse and check every archived edition, and print each edition's gate."""
+    try:
+        settings = load_settings(environ)
+    except MissingSettings as error:
+        print(f"datadesk: {error}", file=sys.stderr)
+        raise typer.Exit(1) from None
+    try:
+        root = Path.cwd()
+        cache = DirCache(root / _WORD_CACHE)
+        deps = Deps(None, s3_store(settings), PdfPlumberReader(), cache, None)
+        checked = check_command(deps, root)
+        print(hide_keys(render_gates(checked), settings), end="")
+    except (CheckStopped, IntegrityError, EffectError) as error:
+        print(hide_keys(f"datadesk: {error}", settings), file=sys.stderr)
+        raise typer.Exit(1) from None
+    except BaseException:  # noqa: BLE001
+        print(hide_keys(format_exc(), settings), end="", file=sys.stderr)
+        raise typer.Exit(1) from None
+    if not all(each.gate.passed for each in checked):
+        raise typer.Exit(1)
+
+
+@app.command()
+def release(
+    release_id: Annotated[str, typer.Argument(help="the new release's id, such as 2026.12.01")],
+    publish: Annotated[
+        bool, typer.Option("--publish", help="stage the plan, publish it and move the pointer")
+    ] = False,
+    accept_diff: Annotated[
+        str | None, typer.Option("--accept-diff", help="the sha of the diff the owner accepts")
+    ] = None,
+) -> None:
+    """Plan a release of every checked edition, and publish it with --publish."""
+    created_at = datetime.now(UTC).replace(microsecond=0)
+    try:
+        settings = load_release_settings(environ)
+    except MissingSettings as error:
+        print(f"datadesk: {error}", file=sys.stderr)
+        raise typer.Exit(1) from None
+    try:
+        planned_id = ReleaseId(release_id)
+        accepted = None if accept_diff is None else ManifestSha256(accept_diff)
+    except ValueError as error:
+        print(hide_keys(f"datadesk: {error}", settings.archive), file=sys.stderr)
+        raise typer.Exit(1) from None
+    try:
+        root = Path.cwd()
+        cache = DirCache(root / _WORD_CACHE)
+        archive, public = s3_store(settings.archive), release_store(settings)
+        deps = Deps(None, archive, PdfPlumberReader(), cache, public)
+        outcome = release_command(deps, root, planned_id, created_at, accepted)
+        print(hide_keys(render_plan(outcome), settings.archive), end="")
+        code = 0
+        match outcome:
+            case ReleasePlanned() if publish:
+                released = run_release(deps, outcome).manifest.release_id
+                print(hide_keys(f"released {released}: the pointer names it", settings.archive))
+            case ReleasePlanned():
+                print(hide_keys("not published: run again with --publish", settings.archive))
+            case ReleaseBlocked():
+                code = 1
+            case _:
+                assert_never(outcome)
+    except (ReleaseStopped, IntegrityError, StagingCorrupted, EffectError) as error:
+        print(hide_keys(f"datadesk: {error}", settings.archive), file=sys.stderr)
+        raise typer.Exit(1) from None
+    except PreconditionFailed as error:
+        message = (
+            f"datadesk: {error} holds other bytes. Plan again, with a new release id when it is "
+            "a staged file"
+        )
+        print(hide_keys(message, settings.archive), file=sys.stderr)
+        raise typer.Exit(1) from None
+    except BaseException:  # noqa: BLE001
+        print(hide_keys(format_exc(), settings.archive), end="", file=sys.stderr)
+        raise typer.Exit(1) from None
+    if code:
+        raise typer.Exit(code)
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     """Run the `datadesk` command line on `argv`, or on `sys.argv[1:]`, and return its exit code.
 
@@ -420,6 +588,18 @@ def main(argv: Sequence[str] | None = None) -> int:
             return stop.code
         raise
     return 0
+
+
+def _snapshot(root: Path, stopped: type[Exception]) -> RepoSnapshot:
+    """Read the checkout, or raise `stopped` with every finding of a checkout it cannot read."""
+    repo = gather_repo(root)
+    match repo:
+        case RepoSnapshot():
+            return repo
+        case Refused():
+            raise stopped(_findings("the checkout cannot be read", repo.findings))
+        case _:
+            assert_never(repo)
 
 
 def _findings(heading: str, findings: Sequence[Finding]) -> str:

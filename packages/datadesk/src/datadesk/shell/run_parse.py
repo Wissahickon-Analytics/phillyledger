@@ -1,18 +1,49 @@
-"""The words executor: read the pages that word jobs name into the word cache, and join them.
+"""The parse executor: read the words a plan names into the word cache, join them, and parse.
 
-These are the word lines of `run_parse` in design section 4.4. The caller reads
-`LocalCache.keys` once and passes only the jobs whose keys are missing, so `extract_words`
-never reads the cache to decide again.
+`run_parse` is design section 4.4. `plan_parse` decides from the cache's keys, read once, which
+files to read, so `extract_words` never reads the cache to decide again.
 """
 
 from collections.abc import Sequence
+from hashlib import sha256
 
 from checkedtables.kinds import SourceKind
 from checkedtables.words import Document
 from datadesk.core.codec import decode_document, encode_document
+from datadesk.core.context import ParsedDocument, RepoSnapshot
 from datadesk.core.fetch import pdf_key
-from datadesk.core.parse_plan import WordJob, WordKey
-from datadesk.shell.ports import LocalCache, ObjectStore, PdfReader
+from datadesk.core.parse_plan import (
+    ParseSnapshot,
+    WordJob,
+    WordKey,
+    parse_context,
+    plan_parse,
+    run_parse_job,
+)
+from datadesk.shell.ports import Deps, IntegrityError, LocalCache, ObjectStore, PdfReader
+
+
+def run_parse(deps: Deps, repo: RepoSnapshot) -> tuple[ParsedDocument, ...]:
+    """Parse every table of every current version that the index holds, from cached words.
+
+    The words of a file that the cache lacks are read first, whole and once, from its archived
+    PDF. The documents come back in the order of `plan_parse`'s jobs.
+
+    Raises
+    ------
+    IntegrityError
+        When the archive holds other bytes under a file's key.
+    KeyError
+        When the archive holds no PDF of a file the cache lacks.
+    EffectError
+        When the store, the reader or the cache fails.
+    """
+    plan = plan_parse(ParseSnapshot(repo.index, deps.cache.keys(), deps.pdf.tool()))
+    extract_words(deps.store, deps.pdf, deps.cache, plan.extract)
+    return tuple(
+        run_parse_job(job, merged_document(deps.cache, job.word_keys), parse_context(job, repo))
+        for job in plan.parse
+    )
 
 
 def extract_words(
@@ -22,6 +53,7 @@ def extract_words(
 
     Each job is read and put, in place of any entry its key has, whether or not the cache
     holds the key. A job's `compare` source is for the planner to schedule as a job of its own.
+    The bytes are hashed before they are read, so a page never names a file it is not of.
 
     Raises
     ------
@@ -30,6 +62,8 @@ def extract_words(
         reads the text layer alone.
     KeyError
         When the archive holds no PDF of a job's sha.
+    IntegrityError
+        When the bytes under a job's key have another sha, before the reader reads them.
     EffectError
         When the store, the reader or the cache fails.
     """
@@ -38,8 +72,11 @@ def extract_words(
             f"the PDF reader reads the text layer alone, and these jobs ask for another: {refused}"
         )
     for job in jobs:
-        document = pdf.words(store.get(pdf_key(job.doc_sha256)), job.doc_sha256, job.pages)
-        cache.put(job.cache_key, encode_document(document))
+        key = pdf_key(job.doc_sha256)
+        data = store.get(key)
+        if (read := sha256(data).hexdigest()) != job.doc_sha256:
+            raise IntegrityError(f"{key} holds bytes of sha256 {read}")
+        cache.put(job.cache_key, encode_document(pdf.words(data, job.doc_sha256, job.pages)))
 
 
 def merged_document(cache: LocalCache, keys: Sequence[WordKey]) -> Document:

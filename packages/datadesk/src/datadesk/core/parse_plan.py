@@ -2,8 +2,9 @@
 
 A `WordJob` names the pages and the cache key of their words. A `ParseJob` names one table of
 one file, `parse_context` gives the parser what it reads beside the words, and `run_parse_job`
-runs the table's parser. `ParsePlan`, `plan_parse` and `plan_ocr` join at the steps that run
-the parser on the archive and read OCR.
+runs the table's parser. `plan_parse` decides both kinds of job for the whole archive from a
+`ParseSnapshot`. The OCR half of design section 3.2, `ocr_missing` and `plan_ocr`, joins at
+steps 7 and 8 with the first page that needs OCR.
 """
 
 from dataclasses import dataclass
@@ -17,8 +18,9 @@ from checkedtables.refs import Sha256
 from checkedtables.words import Document
 from datadesk.core.codec import FORMAT
 from datadesk.core.context import ParseContext, ParsedDocument, RepoSnapshot
+from datadesk.core.domain import ArchiveIndex
 from datadesk.core.rowschemas import schema_for
-from datadesk.core.tables.catalog import entry
+from datadesk.core.tables.catalog import TABLES, entry
 
 CONFIDENCE_FLOOR = 95.0
 
@@ -127,6 +129,65 @@ class ParseJob:
     doc_sha256: Sha256
     table: str
     word_keys: tuple[WordKey, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class ParseSnapshot:
+    """What `plan_parse` reads: the archive, the word cache's keys and the reader's tool.
+
+    Attributes
+    ----------
+    cached : frozenset[WordKey]
+        The keys the word cache holds, read once by the shell.
+    tool : str
+        The tool string of the PDF reader, which every word key holds.
+    """
+
+    index: ArchiveIndex
+    cached: frozenset[WordKey]
+    tool: str
+
+
+@dataclass(frozen=True, slots=True)
+class ParsePlan:
+    """The words to extract and the tables to parse, in index order.
+
+    Attributes
+    ----------
+    extract : tuple[WordJob, ...]
+        One whole-document text-layer job for each parsed file whose key the cache lacks.
+    parse : tuple[ParseJob, ...]
+        One job for each current version and each table of its series.
+    """
+
+    extract: tuple[WordJob, ...]
+    parse: tuple[ParseJob, ...]
+
+
+def plan_parse(snapshot: ParseSnapshot) -> ParsePlan:
+    """Plan the parse of every table of every current version that the index holds.
+
+    A version is current when no other version of its edition supersedes it. Each one is read
+    whole, from its text layer, under one word key, and gets a `ParseJob` for each `TABLES`
+    entry of its series. A version of a series that no entry names gets no job. The word job
+    is planned only when the cache lacks its key, so the executor never reads the cache to
+    decide again (design section 4.4).
+    """
+    current = (snapshot.index.current(version.edition) for version in snapshot.index.versions)
+    versions = tuple(dict.fromkeys(version for version in current if version is not None))
+    keys = {version.sha256: word_key(version.sha256, (), snapshot.tool) for version in versions}
+    jobs = tuple(
+        ParseJob(version.sha256, table.name, (keys[version.sha256],))
+        for version in versions
+        for table in TABLES
+        if table.series == version.edition.series
+    )
+    extract = tuple(
+        WordJob(sha, (), SourceKind.TEXT_LAYER, None, keys[sha])
+        for sha in dict.fromkeys(job.doc_sha256 for job in jobs)
+        if keys[sha] not in snapshot.cached
+    )
+    return ParsePlan(extract, jobs)
 
 
 def parse_context(job: ParseJob, repo: RepoSnapshot) -> ParseContext:

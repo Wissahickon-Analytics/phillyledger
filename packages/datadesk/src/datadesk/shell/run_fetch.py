@@ -9,7 +9,14 @@ from checkedtables.refs import Sha256
 from datadesk.core.context import RepoSnapshot
 from datadesk.core.fetch import Fetched, FetchPlan, plan_fetch
 from datadesk.core.watch import WatchPlan
-from datadesk.shell.ports import CreateOnly, Deps, EffectError, ObjectStore, PreconditionFailed
+from datadesk.shell.ports import (
+    CreateOnly,
+    Deps,
+    EffectError,
+    ObjectStore,
+    PreconditionFailed,
+    given,
+)
 
 TRIES = 3
 
@@ -51,10 +58,11 @@ def run_fetch(deps: Deps, plan: WatchPlan, repo: RepoSnapshot) -> FetchPlan:
     put is tried up to `TRIES` times while it raises EffectError. It writes no file in the
     checkout.
     """
+    http = given(deps.http, "http")
     held: dict[Sha256, bytes] = {}
     fetched: list[Fetched] = []
     for request in plan.fetch:
-        response = retried(partial(deps.http.get, request.url))
+        response = retried(partial(http.get, request.url))
         if response.status != 200:
             fetched.append(Fetched(request, response.status, None, 0, None))
             continue

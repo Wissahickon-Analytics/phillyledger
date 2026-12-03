@@ -1,3 +1,4 @@
+from dataclasses import replace
 from datetime import date
 from hashlib import sha256
 from re import escape
@@ -13,13 +14,22 @@ from checkedtables.words import Document
 from datadesk.core import parse_plan
 from datadesk.core.catalog import SourceCatalog
 from datadesk.core.context import Failed, ParsedDocument, RepoSnapshot
-from datadesk.core.domain import ArchiveIndex, DocumentVersion, EditionKey, Period
+from datadesk.core.domain import (
+    ArchiveIndex,
+    DocumentVersion,
+    EditionKey,
+    Period,
+    sort_versions,
+)
 from datadesk.core.parse_plan import (
     CONFIDENCE_FLOOR,
     ParseJob,
+    ParsePlan,
+    ParseSnapshot,
     WordJob,
     WordKey,
     parse_context,
+    plan_parse,
     run_parse_job,
     word_key,
 )
@@ -161,3 +171,39 @@ def test_run_parse_job_parses_the_job_s_table_from_the_document() -> None:
 def test_run_parse_job_refuses_a_document_of_another_file() -> None:
     with pytest.raises(ValueError, match=OTHER_SHA[:8]):
         run_parse_job(JOB, Document(OTHER_SHA, ()), parse_context(JOB, REPO))
+
+
+def version(edition: EditionKey, sha: Sha256, supersedes: Sha256 | None = None) -> DocumentVersion:
+    return DocumentVersion(sha, edition, sha[:14], (), "", edition.period, supersedes)
+
+
+def test_plan_parse_gives_a_word_job_only_for_a_version_whose_key_the_cache_lacks() -> None:
+    held, lacked = Sha256("1" * 64), Sha256("2" * 64)
+    older = EditionKey("qcmr", Period(date(2025, 4, 1), date(2025, 6, 30)))
+    index = ArchiveIndex((version(older, held), version(EditionKey("qcmr", QUARTER), lacked)))
+    snapshot = ParseSnapshot(index, frozenset({word_key(held, (), TOOL)}), TOOL)
+    lacked_key = word_key(lacked, (), TOOL)
+    assert plan_parse(snapshot).extract == (
+        WordJob(lacked, (), SourceKind.TEXT_LAYER, None, lacked_key),
+    )
+    every = ParseSnapshot(index, frozenset({word_key(held, (), TOOL), lacked_key}), TOOL)
+    assert plan_parse(every).extract == ()
+
+
+def test_plan_parse_gives_one_parse_job_for_each_current_version_and_table_of_its_series() -> None:
+    first, second, other = Sha256("1" * 64), Sha256("2" * 64), Sha256("3" * 64)
+    quarter = EditionKey("qcmr", QUARTER)
+    versions = (
+        version(EditionKey("qcmr", Period(date(2025, 4, 1), date(2025, 6, 30))), other),
+        version(quarter, first),
+        replace(version(quarter, second, supersedes=first), listed_at="9" * 14),
+        version(EditionKey("collections_city", QUARTER), Sha256("4" * 64)),
+    )
+    index = ArchiveIndex(sort_versions(versions))
+    plan = plan_parse(ParseSnapshot(index, frozenset(), TOOL))
+    assert plan.parse == (
+        ParseJob(other, "qcmr_positions", (word_key(other, (), TOOL),)),
+        ParseJob(second, "qcmr_positions", (word_key(second, (), TOOL),)),
+    )
+    assert [job.doc_sha256 for job in plan.extract] == [other, second]
+    assert plan == ParsePlan(plan.extract, plan.parse)
