@@ -3526,6 +3526,8 @@ def run_release(deps: Deps, planned: ReleasePlanned) -> Released:
     for f in files:
         key = release_key(plan.release_id, f.path)            # releases/<id>/<path>
         retried(partial(put_immutable, public, key, blobs[f.sha256], _kit(f.sha256)))
+    for f in files:                                           # what was published
+        _checked(public, release_key(plan.release_id, f.path), f.sha256)  # IntegrityError
     match plan.pointer.precondition:
         case PointerAbsent():
             condition: Condition = CreateOnly()
@@ -3578,7 +3580,9 @@ is private until step 13 gives it a public address (decision 22). Each put and e
 up to three times while it raises `EffectError` (section 4.2). The manifest is staged first, and
 create-only, so a second run of one release id with other bytes, such as another `created_at`,
 stops at the staged manifest with `PreconditionFailed`, before any public put, and the owner takes
-a new id. The pointer moves last. When its put is refused and `latest.json` already holds this
+a new id. Each published file is then read back from the release bucket, and one whose bytes
+have another sha than the plan gives raises `IntegrityError` before the pointer moves. The
+pointer's put is the last put. When it is refused and `latest.json` already holds this
 release's pointer bytes, the move is done, since a put whose reply was lost looks the same.
 Otherwise the error stands and the owner plans again. A rerun of a release the pointer already
 names plans to `release_id_taken`.

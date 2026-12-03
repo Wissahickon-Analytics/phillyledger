@@ -344,3 +344,12 @@ to `docs/plans/step-06.md`.
   failure whose findings named another file passed its gate (follow-up 1 of pull request 68).
   `test_a_failed_parse_blocks_its_own_gate_whatever_its_findings_name` failed at `613d37d` in
   both its cases. No pinned list holds finding codes. Design section 3.2.
+- **The executor reads back each published file before the pointer moves** (December 2, 2026,
+  the cleanup, K4). After its puts to the release bucket, `run_release` reads each published
+  file back and raises `IntegrityError` when its bytes do not have the plan's sha, and the
+  pointer's put stays the last put. It read back the staged copies alone, and with a release
+  store that kept the CSV 1,000 bytes short it returned `Released` and moved the pointer
+  (follow-up 19 of pull request 73). No test held the pointer to move after every public file
+  (follow-up 8 of pull request 73).
+  `test_a_published_file_that_reads_back_short_stops_before_the_pointer_moves` and
+  `test_the_pointer_moves_after_every_public_file` failed at `613d37d`. Design section 4.5.
