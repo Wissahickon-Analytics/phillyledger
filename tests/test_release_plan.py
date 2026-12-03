@@ -325,6 +325,16 @@ def test_plan_release_raises_when_the_manifest_s_vocabulary_lacks_a_word(
         plan_release(inputs(checked(JUNE)))
 
 
+def test_plan_release_refuses_a_row_with_a_dimension_outside_the_vocabulary() -> None:
+    dims = "fund=all|residency=all|sector=north"
+    rows = rows_of(first(), JUNE)
+    kept = [replace(row, dims=dims) if row.kind == "derived" else row for row in rows]
+    assert kept != rows
+    given = inputs([blocked(checked(JUNE)[0])], previous_of(first(), kept), NEXT)
+    with pytest.raises(ValueError, match="dim 'sector'"):
+        plan_release(given)
+
+
 def hostile() -> Context:
     traps = [Clamped, DivisionByZero, Inexact, InvalidOperation, Overflow, Rounded]
     return Context(prec=3, Emin=-2, Emax=3, capitals=0, clamp=1, traps=traps)
