@@ -195,7 +195,8 @@ Step 1 creates these. Keep this list true as tooling changes.
 - Build the `datadesk` command line with typer, and import typer only in `datadesk.shell.cli`. A
   command there is a thin typed function. It builds the ports it reads (`fetch` builds `Deps`),
   calls a plain function that tests call directly, and prints. Keep typer's own traceback
-  printing off, so every line `datadesk` prints passes through `hide_keys` (hard rule 8).
+  printing off, so that once a command has loaded its settings every line it prints passes
+  through `hide_keys` (hard rule 8).
 - Keep the names and signatures the design gives. Where the design gives a looser type than the
   type rule asks for, change the design in the same pull request (hard rule 7). If a module
   runs well past its estimate in section 12, say so in progress.md. Docstrings do not count

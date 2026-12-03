@@ -38,6 +38,7 @@ from datadesk.core.measures import (
     NotPublished,
     Scope,
     Stated,
+    dated_as,
     measure_for,
     period_of,
 )
@@ -114,7 +115,8 @@ class ReleaseRow:
     version : Version
         Which budget a budget column holds. NONE for every other column, a derived one included.
     window : Window
-        The span of days the column covers. A derived column takes its first operand's.
+        The span of days the column covers. A derived column takes the window of the stated
+        column that `dated_as` gives.
     quantity : Quantity or None
         What the column counts, when that is not what the table mainly counts.
     dims : str
@@ -246,9 +248,9 @@ def to_release_rows(
 
     A cell gives no row when `withheld` names its row key and column (decision 23) or its
     column is `NotPublished`. A derived column's row has the kind `DERIVED` and the version
-    NONE, and takes its window, `value_year` and period from its first operand. `bound_by` is
-    CAPTION, since no record that binds a column otherwise exists yet. Every row has
-    `is_canonical` False until `select_canonical` decides it.
+    NONE, and takes its window, `value_year` and period from the stated column that `dated_as`
+    gives. `bound_by` is CAPTION, since no record that binds a column otherwise exists yet.
+    Every row has `is_canonical` False until `select_canonical` decides it.
 
     Parameters
     ----------
@@ -266,7 +268,7 @@ def to_release_rows(
     ------
     ValueError
         When a cell to publish is not an `Amount`, whose row no step has given a shape yet, or
-        a derived column's first operand is not a stated column.
+        `dated_as` refuses a derived column.
     KeyError
         When `proof` has no proof of a cell to publish, or `doc` has no word that a cell names.
     """
@@ -331,10 +333,12 @@ def _described(
 ) -> _Description | None:
     """Describe a column for a release row, or return None for a `NotPublished` one.
 
+    A derived column takes the window and period of the stated column that `dated_as` gives.
+
     Raises
     ------
     ValueError
-        When a derived column's first operand is not a stated column.
+        When `dated_as` refuses a derived column.
     """
     match spec.meaning:
         case Stated() as stated:
@@ -349,22 +353,17 @@ def _described(
                 period=period_of(stated, scope),
             )
         case Derived(how=how, of=of, dims=dims):
-            match measure_for(measures, row, of[0]).meaning:
-                case Stated() as first:
-                    return _Description(
-                        kind=DERIVED,
-                        version=Version.NONE,
-                        window=first.window,
-                        quantity=None,
-                        dims=_joined(sorted(dims)),
-                        how=how,
-                        derived_from=",".join(of),
-                        period=period_of(first, scope),
-                    )
-                case Derived() | NotPublished():
-                    raise ValueError(f"{spec.column} is derived from {of[0]}, which is not stated")
-                case unhandled:
-                    assert_never(unhandled)
+            dating = dated_as(measures, row, spec.column)
+            return _Description(
+                kind=DERIVED,
+                version=Version.NONE,
+                window=dating.window,
+                quantity=None,
+                dims=_joined(sorted(dims)),
+                how=how,
+                derived_from=",".join(of),
+                period=period_of(dating, scope),
+            )
         case NotPublished():
             return None
         case _:

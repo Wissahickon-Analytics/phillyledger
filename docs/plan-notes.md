@@ -778,3 +778,119 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
     which live in `api.py`, the reader's shell. Once it re-exports them, `datadesk.core` loads the
     reader's shell at import, and no import contract sees it. With that import added, all 10
     contracts are kept (70-15, pull request 70).
+- **Codex's review of the design after step 6, a note for the step 7 plan** (December 3, 2026,
+  the derived-period fix). A finding number is one of `docs/reviews/codex-2026-12-03.md`.
+  - Finding 2. A check set that names no table gives no result, and every gate passes. With
+    P-1's six checks declared against `qcmr_position` and Aviation's FY2026 Q4 actual total
+    changed from 845 to 846, the plan of the 20 tables gave 20 passing gates and 0 results.
+    `check_coverage` looks for an unevaluated check only among the tables a check set matches.
+  - Finding 3. An indexed edition that is never parsed is neither released nor listed as
+    withheld. With the last parsed document dropped, `plan_release` gave `20 indexed, 19
+    checked, 19 passed, 11074 rows, withheld editions ()`. It is related to 72-5.
+  - Finding 4. A grid's own `PERIOD ENDING` line and fiscal-year heading are never checked.
+    With FY2026 Q4 page 34 printing `JUNE 30, 2025`, or `FISCAL YEAR 2027` as its current
+    heading, the gate, labeled-cell and published hash tests passed. It is related to F079.
+  - `test_a_month_end_row_ends_on_the_day_its_page_prints` holds the four MONTH END ACTUAL
+    columns to the day each page prints, over the 20 fixtures. It is a test and no check of the
+    gate, so finding 4 stays open.
+  - The older editions of `p1_ten_columns` take the variance's period from the same declaration,
+    `dated_by="actual_total"` (decision 27).
+- **Two cash balances of one edition share a subject, a note for the step 8 plan** (December 3,
+  2026, the derived-period fix, finding 9 of `docs/reviews/codex-2026-12-03.md`). In the
+  prototype's cash meanings, July's opening balance and the annual opening balance are one
+  subject, and so are June's closing balance and the annual closing balance
+  (`docs/prototype/vocab/tables.py`, lines 238 to 242). `select_canonical` groups each pair and
+  raises `ValueError: two rows of one subject are of editions that end on one day:
+  qcmr:2024-09-30:none`. Both are printed cells of one edition, so step 8 needs a canonical rule
+  that keeps both.
+- **The periods of the collections' derived columns, a note for the step 9 plan** (December 3,
+  2026, the derived-period fix). The prototype declares three kinds in `collections_city` and
+  `collections_school`, over both eras (`docs/plans/derived-period.md`, "The rule").
+  - `remaining` (4), "Necessary to Meet Budget Estimates", is the budget less the fiscal year to
+    date of its year. That it names `fytd` is the planning hub's reading of decision 27, which
+    the step's plan confirms on the page. A fiscal year and a fiscal year to date that both end
+    on June 30 are two periods, so it names its operand in every era.
+  - `pct` (4), "Pct. of Budget Collected", is a percent of budget.
+  - `increase` (4) and `month_increase` (2) are changes across periods.
+  - Asked "The other columns of two periods (71 in later tables, none built): date a change at
+    its later period, and a percent of budget by its actual. This is what the old rule already
+    gave for 65 of them.", in one message that also held a proposed `CLAUDE.md` sentence and a
+    call on the manifest, the owner answered "Go on all three" on December 3, 2026 (decision
+    28). That this dates a change at its later period
+    and a percent of budget by its actual is the planning hub's reading and not his words.
+- **What is left of finding 10, a note for the plans of steps 10 and 12** (December 3, 2026,
+  the derived-period fix). Finding 10 of `docs/reviews/codex-2026-12-03.md`: seven
+  declarations of the prototype gave no release row, since the writer refused a column derived
+  from a derived column. The writer no longer refuses one, since `dated_as` follows a derived
+  operand to a stated column.
+  - The six changes between two years' shares of `wage_residency_summary` (step 10) each name an
+    operand. `ending_net_available` of `supp_capital_activity` (step 12) needs none, since its
+    operands all cover one fiscal year.
+  - The changes across periods of the tax families (44) and `supp_revenues` `increase` (1) name
+    an operand too (`docs/plans/derived-period.md`, "The rule").
+  - Asked "The other columns of two periods (71 in later tables, none built): date a change at
+    its later period, and a percent of budget by its actual. This is what the old rule already
+    gave for 65 of them.", in one message that also held a proposed `CLAUDE.md` sentence and a
+    call on the manifest, the owner answered "Go on all three" on December 3, 2026 (decision
+    28). That this dates a change at its later period
+    and a percent of budget by its actual is the planning hub's reading and not his words.
+- **Budget in Brief's changes across periods, a note for the step 11 plan** (December 3, 2026,
+  the derived-period fix). The prototype declares nine changes across periods in Budget in
+  Brief: `bib_history` `budget_increase` (3), `estimate_increase` in the era `five` and
+  `prior_increase`, and `increase` and `percent` of `bib_fund_summary` and
+  `bib_revenue_schedule` (4) (`docs/plans/derived-period.md`, "The rule").
+  - `prior_increase` of the seven-column books is a budget less an actual of two years. The
+    FY2027 books print the FY2026 adopted obligations less the FY2025 actual obligations
+    (`docs/evidence/dossiers/BIB.md`, the seven-column era), and the prototype's sample scope
+    puts it a year earlier. The Plan session of the fix read it as a change, outside decision
+    27.
+  - Asked "The other columns of two periods (71 in later tables, none built): date a change at
+    its later period, and a percent of budget by its actual. This is what the old rule already
+    gave for 65 of them.", in one message that also held a proposed `CLAUDE.md` sentence and a
+    call on the manifest, the owner answered "Go on all three" on December 3, 2026 (decision
+    28). That this dates a change at its later period
+    and a percent of budget by its actual is the planning hub's reading and not his words.
+- **Codex's review of the design after step 6, a note for the step 13 plan** (December 3, 2026,
+  the derived-period fix). A finding number is one of `docs/reviews/codex-2026-12-03.md`.
+  - Finding 6. The executor puts the manifest first among the files it writes, so an
+    interrupted upload leaves a release id whose folder holds a manifest and no data files. In
+    the fake store, with three failed tries on the new checks Parquet, the new id held exactly
+    `SHA256SUMS` and `manifest.json`, and `latest.json` still named the earlier release. Design
+    section 9 says the pointer is written last "so nothing is half committed".
+  - Finding 11. Sections 3.2 and 4.1 disagree on whether `watch` downloads a PDF. Section 3.2
+    says the executor downloads and hashes the URLs due for a recheck, and section 4.1 says
+    "`watch` downloads no PDF". Step 13's plan settles which operation reads the bytes, when a recheck
+    is recorded and how the new sha reaches the pull request.
+  - Finding 12. The reader sketch of section 4 parses a release's manifest with no check of a
+    pinned sha, then trusts the shas of the files it names. The reader needs to check the
+    manifest's bytes against a pin, and its read path needs the vocabulary check.
+  - Finding 13. `ArticleFigure.cells` names a cell by dataset, edition, row and column, where a
+    release key also has the table and its instance, so two rows that differ by fund give two
+    release keys and one article key. `Withdrawal.archive_bytes` is a `Holding`, `whole` or
+    `excerpt`, which cannot name one of two shas of one edition.
+  - Whether `releases/2026.12.02/` stays in the bucket when it opens to the public. The
+    corrected release leaves the folder in place (`docs/plans/derived-period.md`, "The pin, and
+    the corrected release").
+- **QSMR labels and variances, a note for the step 14 plan** (December 3, 2026, the
+  derived-period fix).
+  - Finding 14 of `docs/reviews/codex-2026-12-03.md`. The release drops `line_no`: `rows.py`
+    writes `_without_line_no(row.label)`, and `ReleaseRow` has no `line_no` field, so a vendor
+    number or a numeric first word leaves the published label. The review's run gave `C01234
+    ACME` as `ACME` and `2023 SERVICES` as `SERVICES`. Three design sentences disagree on
+    whether it is published: section 5.5 says the 2016 number is "published as
+    `Label.line_no`" and that a 2023 printed label "still carries every word", and section 17.3
+    says of CF-3 that "The printed label keeps every word".
+  - The four QSMR columns of the second and third rows of "The rule" in
+    `docs/plans/derived-period.md`. `qsmr_positions` `variance_operating`,
+    `variance_categorical` and `variance_total` are the prototype's declaration, adopted less
+    actual, and that decision 27 covers them is the planning hub's reading. The dossier says of
+    the District's P-1 "Difference is filled minus projected", and that the FY2016 Q2 table
+    "extracts scrambled" (`docs/evidence/dossiers/QSMR.md`). Step 14 reads a rendered heading
+    and row before it chooses the operands or the one that dates them.
+    `qsmr_operating/of_2016` `pct_of_budget` is a percent of budget.
+  - Asked "The other columns of two periods (71 in later tables, none built): date a change at
+    its later period, and a percent of budget by its actual. This is what the old rule already
+    gave for 65 of them.", in one message that also held a proposed `CLAUDE.md` sentence and a
+    call on the manifest, the owner answered "Go on all three" on December 3, 2026 (decision
+    28). That this dates a change at its later period
+    and a percent of budget by its actual is the planning hub's reading and not his words.

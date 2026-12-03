@@ -231,6 +231,18 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   writes the file again from the canary, run in memory with no network and no `.env`:
   `uv run python -c "from pathlib import Path; from tempfile import mkdtemp; from tests.test_canary import GOLDEN, canary, manifest_bytes; GOLDEN.write_bytes(manifest_bytes(canary(Path(mkdtemp()))))"`.
   On December 2, 2026 it gave the committed file byte for byte.
+- **A derived column of two periods names `dated_by`** (December 3, 2026, the derived-period
+  fix). A derived column is published under the window and period of the stated column that
+  `dated_as` gives. A column whose operands are dated in more than one window, year or month
+  names the operand that dates it, or the catalog rules and the release writer refuse it
+  (decisions 27 and 28, design section 2.2). `tests/test_positions_release_plan.py` holds two
+  sets of shas. `PINNED_DATA_FILES` are the three data files that the plan of the 20 tables
+  gives, which `test_the_plan_of_the_20_tables_gives_the_pinned_data_files` requires.
+  `RELEASE_2026_12_02` are the files of the published release, which
+  `test_only_the_variance_s_window_and_period_differ_from_release_2026_12_02` requires of the
+  rows with each variance's window and period set back. Counted as design section 12 counts,
+  `core/measures.py` holds 198 lines against its estimate of 230, and `core/release/rows.py` 244
+  against 180.
 - **The archive bucket from a worktree** (November 24, 2026, step 3, S3-E). The archive bucket
   on R2 holds the 20 QCMR reports from FY2022 Q1 to FY2026 Q4, each under
   `pdf/<sha[:2]>/<sha>.pdf`, and `index.jsonl` lists them. git ignores `.env`, so a worktree has

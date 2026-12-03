@@ -1437,9 +1437,11 @@ class Derived:                         # a number the publisher computed from ot
     of: tuple[str, ...]                # operand columns of the same table, in the order `how` reads them;
                                        # a difference takes two or more: of[0] minus each later one
     dims: Dims = ()                    # for a share: which part of the whole
+    dated_by: str | None = None        # the operand whose window and period the column is published
+                                       # under; None when every operand covers one window and period
 
     def __post_init__(self) -> None:   # a difference takes two or more operands, a share one,
-        ...                            # and the other three ways two each
+        ...                            # and the other three ways two each; dated_by is one of `of`
 
 
 @dataclass(frozen=True, slots=True)
@@ -1495,6 +1497,7 @@ What these make impossible:
 
 - a budget column with no version, or a version on a column that is not a budget;
 - a derived column that does not name what it was computed from;
+- a derived column whose operands cover two periods and that names none to date it;
 - a published column with no description: the only other choice is `NotPublished`, which carries
   a reason and produces no release rows;
 - a description that depends on a cell value, because `Scope` holds none.
@@ -1833,8 +1836,13 @@ The row carries what a reader needs to open the page and see the number (VAL sec
 is the file hash, page, box, source, method and proof. It also carries the column's description
 in the vocabulary of section 2.2, so a reader filters on `kind`, `version` and `window` and never
 on a column name. A derived column's kind is `derived`, outside `Kind`, and its version is `none`.
-It takes `window`, `value_year` and the period from its first operand. `NotPublished` columns
-produce no rows.
+It is published under the window, `value_year` and period of the stated column that `dated_as`
+gives: the operand that `dated_by` names, followed to a stated column, or the first operand when
+every operand covers one window and period. Table P-1's `over_under`, the adopted budget less the
+month-end actual of the same fiscal year, takes the quarter of `actual_total` (decision 27). A
+change from an earlier period to a later one is dated at the later period, and an actual as a
+percent of its budget is dated by the actual (decision 28). `NotPublished` columns produce no
+rows.
 
 ## 3. The functional core
 
@@ -2618,6 +2626,12 @@ def period_of(stated: Stated, scope: Scope) -> Period: ...
     # the dates a stated column covers, through periods.fiscal_period; a quarter is the fiscal
     # quarter that holds the last month of the edition's period, and a fiscal month of a grid is
     # a month of the edition's fiscal year, each with `year` added to its year
+def dated_as(measures: MeasureSet, row: RowKey, column: str) -> Stated: ...
+    # the stated column whose window and period a column is published under. A stated column:
+    # itself. A derived column with dated_by: dated_as of that operand, so an operand that is
+    # itself derived is followed to a stated one. A derived column with none: every operand's
+    # dated_as has one window, year and month, and it returns the first. ValueError when they
+    # differ, when a column on the way is NotPublished, and when a column dates itself
 def subject_of(spec: MeasureSpec, scope: Scope) -> Subject | None: ...
     # None for Derived and NotPublished: computed columns are never matched across editions
 def description(meaning: Meaning) -> tuple[object, ...]: ...   # the comparable form the catalog test uses
@@ -2805,7 +2819,7 @@ def to_release_rows(dataset: str, scope: Scope, table: Table, doc: Document, mea
     # (decision 23, BSALES-Q32), so rows.py never imports the catalog. bound_by is CAPTION
     # until step 7 gives it its inputs, and is_canonical is False until select_canonical.
     # ValueError for a cell to publish that is not an Amount, whose row the step that first
-    # publishes one gives a shape, and for a derived column whose first operand is not stated
+    # publishes one gives a shape, and for a derived column that `dated_as` refuses
 def proof_of(report: CheckReport, gate: Gate, tables: Sequence[Table]) -> ProofMap: ...
     # the proof of each Amount of the tables (section 8.3). An instance reads its total and its
     # parts; a covered failure is one in gate.covered, an open failure any other FAIL or
@@ -3725,7 +3739,8 @@ def measures(era: Era, scope: Scope) -> MeasureSet:
     by_fund = tuple(
         _count(f"{g}_{f}", replace(meaning, dims=((Dim.FUND, fund_id),)))
         for g, meaning in _GROUP_MEANINGS for f, fund_id in _FUND_IDS)
-    variance = _count("over_under", Derived(How.DIFFERENCE, of=("adopted_total", "actual_total")))
+    variance = _count("over_under", Derived(How.DIFFERENCE, of=("adopted_total", "actual_total"),
+                                            dated_by="actual_total"))   # the quarter (decision 27)
     return MeasureSet((*by_fund, variance))
 
 
@@ -3975,7 +3990,8 @@ _MEANING: dict[str, Meaning] = {
     "actual": Stated(Kind.ACTUAL, _FY),
     "percent": Derived(How.RATIO, of=("actual", "final")),
     "prior_actual": Stated(Kind.ACTUAL, _FY, year=-1),
-    "increase": Derived(How.DIFFERENCE, of=("actual", "prior_actual")),
+    # a change between two fiscal years, dated at the later (decision 28)
+    "increase": Derived(How.DIFFERENCE, of=("actual", "prior_actual"), dated_by="actual"),
 }
 
 
@@ -4685,7 +4701,8 @@ group. `is_canonical` is chosen inside one window: a quarter and a year to date 
 same months stay two series. So a June count and the next year's prior-year count are one
 subject in two windows, each canonical in its own. A derived row is never matched across
 editions (section 3.2), so every derived row is canonical: the four `over_under` cells that the
-FY2026 editions print for `TOTAL ALL FUNDS` are four observations.
+FY2026 editions print for `TOTAL ALL FUNDS` are four observations, each dated at its own
+quarter end.
 
 Cross-edition relations run in `datadesk.core.checks.series.cross_edition_checks`. Four of the
 six relations first listed here are one statement, `same_subject_agrees`: two editions that print
@@ -5202,6 +5219,8 @@ and decision 26 keeps the Parquet encoder in the core with those reads as its na
   - every operand in a `Derived.of` is a published column of the same table, and where a
     `RowDifference` or `Ratio` check names the column as its `result`, the check's operands are
     the same columns in the same order (minuend then subtrahend, numerator then denominator);
+  - every published derived column is dated: `dated_as` raises for none, on a row that no
+    override meets and on each row that a set of overrides can meet together;
   - every `Dim.FUND` value is a registry fund id or `ALL`, and other dimension values come from
     `DIM_VALUES`;
   - every list member has a line in `DEFINITIONS`, and every `Quantity` member is used by at
@@ -5470,7 +5489,7 @@ kit size report that CI prints does.
 |---|---|---:|
 | `core/domain.py` | `Stage`, `Period`, `EditionKey`, `Via`, `Holding`, `DocumentVersion`, `ArchiveIndex`, `sort_versions`, `index_problem` | 150 |
 | `core/vocab.py` | `Kind`, `Version`, `Window`, `How`, `Dim`, `Quantity`, `DIM_VALUES`, `DEFINITIONS` | 120 |
-| `core/measures.py` | `Basis`, `Stated`, `Derived`, `NotPublished`, `MeasureSpec`, `RowMeasure`, `MeasureSet`, `Scope`, `Subject`, `scope_for`, `measure_for`, `period_of`, `subject_of`, `description` | 230 |
+| `core/measures.py` | `Basis`, `Stated`, `Derived`, `NotPublished`, `MeasureSpec`, `RowMeasure`, `MeasureSet`, `Scope`, `Subject`, `scope_for`, `measure_for`, `period_of`, `dated_as`, `subject_of`, `description` | 230 |
 | `core/context.py` | `RepoSnapshot`, `ParseContext`, `Parsed`, `Failed`, `ParsedDocument` | 80 |
 | `core/periods.py` | fiscal mapping, month matching, window year basis | 200 |
 | `core/catalog.py` | `SourceCatalog`, `SourceEntry`, `DatasetSpec`, `Withheld` and their TOML loaders | 160 |
@@ -6058,6 +6077,11 @@ option he chose and its text as he saw it, and `docs/plans/step-06.md` holds eac
 full. Decision 25 came on November 30, 2026, during the S6-E build. Decision 26 came the same
 day, during the S6-F build, through the Step 6 planning session.
 
+Decisions 27 and 28 came on December 3, 2026, in the planning hub, after Codex's review of the
+design after step 6 (`docs/reviews/codex-2026-12-03.md`, finding 1). `docs/plans/derived-period.md`
+holds each question in full. Where a row gives a reading of his answer, it says whose reading it
+is.
+
 | # | Question | Answer |
 |---|---|---|
 | 1 | Excerpts and the "no cut PDFs" rule | Whole documents only. The owner holds most or all full QCMR reports from before FY2022. Page-finding code must work on the FY2022-on reports; older reports, scans above all, get a `TablePages` record naming each table's pages (section 2.2). An edition with no full document is listed as a `Gap` and decided then; `Holding.EXCERPT` stays for that case only. The same rule applies to the Budget in Brief books held as excerpts. |
@@ -6086,6 +6110,8 @@ day, during the S6-F build, through the Step 6 planning session.
 | 24 | When is the cross-edition check built? | "Step 8, as planned (Recommended)". Its text: "The step 6 release holds the six within-edition checks alone, and its manifest says so. Both June 2022 values still publish, each with its edition. Step 8 builds the cross-edition check with the first cross-table check." He was shown that on Table P-1 the check would report at least 16 known differences, the June 30, 2022 counts of Managing Director's Office and TOTAL ALL FUNDS, which the four FY2023 editions print 13 higher than the June 2022 edition did, and that the step 6 release is private. |
 | 25 | Which do you want for `value_year` on a September or December quarter-end count: the fiscal year, the calendar year, or drop the column? | "Fiscal year". Before the question he asked "Why do we do value year and not an as of date". He was shown that the September 30, 2024 count in the FY2025 Q1 report publishes as 2025 under the fiscal year and as 2024 under the calendar year; that it touches 1,764 of the 11,704 rows, the quarter-end actual counts in the 10 September and December editions, and March and June editions come out the same either way; that the build at `1450ccd` uses the calendar year, and the old release 2026.08.02 uses the fiscal year on every quarter-end count in all 20 editions; that the design named the field and gave no rule for it; that every row also publishes `period_end` and `basis`, and for a headcount `basis` is `point`, so the as-of date is published under either choice, and design section 2.2 says "as of a date" is not a window; and that `value_year` is set in one place, `rows.py`, from `window` and `period_end`, and no check, canonical choice or test names it. One thing he was shown was wrong. "No check, canonical choice or test names it" did not hold, since `tests/test_positions_release.py` at `1450ccd`, lines 243 to 245, read `value_year` and expected 2026 under `fiscal_year` (follow-up 7 of pull request 69). He was given three choices, the fiscal year, the calendar year or drop the column, and the recommendation was the fiscal year. The question covered the `quarter` window, which Table P-1's `actual` columns use. He was not asked about `month`, `calendar_ytd`, `calendar_year` or `tax_year`. |
 | 26 | Should the Parquet encoder stay in the core, or move to the shell? | "Follow your recommendation", which was to keep it in the core. He was shown that pyarrow's own C++ library reads process settings from the environment (the memory pool, the CPU instruction level and the thread count); that the fix round removes every read the Python side makes, but these cannot be removed and the purity test cannot see them; and that hard rule 3 allows no environment read in the core. Keeping it records the reads as a named exception, and the design and the plan stay as they are. Moving it to the shell means the pure `plan_release` can no longer make the Parquet file, so the release shapes change, and S6-H and S6-I with them. The recommendation gave three reasons: the settings change how the library works and not what it writes, since the S6-F session ran the pinned rows under seven settings and got the same bytes each time; the Parquet bytes are pinned to one sha256 by a test that CI passes on Python 3.12 and 3.14, and the session reports the same sha on his Mac; and moving it buys no determinism, since the same library would run in the shell. He was told that hard rule 3 needs one sentence for the exception, whose wording goes in the step's cleanup pull request for him to read. He was also shown the five blocking findings of Codex's review of pull request 70, and that three more are follow-ups. He was not shown that under `ARROW_DEFAULT_MEMORY_POOL=jemalloc` libarrow prints one line to stderr, `Unsupported backend 'jemalloc'`, and the bytes stay the same (follow-up 14 of pull request 70). The exception: the settings that libarrow's own C++ code reads from the environment for itself, which no Python code of the core reads. |
+| 27 | "The variance's period: 'Quarter end, fix now', 'Quarter end, fix in step 7' or 'Keep as published'?" | "Quarter end, fix now". He was shown the planning hub's count from the published CSV of release `2026.12.02`: `over_under` has 1,174 rows, all `window=fiscal_year`, and in 880 of them, in 15 editions, `period_end` is June 30 of the fiscal year where the page prints a quarter end. The example was `TOTAL ALL FUNDS` of FY2026 Q1: adopted 34,408 (fiscal year, to 2026-06-30), month-end actual 28,651 (quarter, to 2025-09-30), variance 5,757 published to 2026-06-30. He was told that the values, labels and edition ids are right, that the bucket is private, and that a fix changes the CSV and the rows Parquet and means a corrected release and a change to the design's rule. He was asked first "Which period does a budget-less-actual variance take, in every table: 'The actual's quarter' or 'Keep fiscal year'?", and then, with the recommendation to fix it now in its own small pull request with a corrected release before step 7's plan, the question in this row. Three readings are the planning hub's and not his words: that the answer covers every budget-less-actual variance in every table; that "fix now" is the go for the Plan run of the fix; and that the review's false sentences and its notes for later plans ride in the fix's pull request, which he was shown as a recommendation and did not change. |
+| 28 | The period of the other derived columns of two periods | "Go on all three". He was shown one message that covered the plan of this fix, the short-forms plan and pull request 76. For the fix it said: one pull request, then the corrected release, then a docs record; only the 1,174 variance rows change, in window and period; a derived column names the operand that dates it; publishing still needs his go typed in the build session. It put this question in these words: "The other columns of two periods (71 in later tables, none built): date a change at its later period, and a percent of budget by its actual. This is what the old rule already gave for 65 of them." It also put a proposed sentence of `CLAUDE.md` and the call to put no line about `2026.12.02` in the manifest. The hub wrote "I recommend going ahead with both as written", and asked "Do you give the go to build both plans as recommended and to merge pull request 76: 'Go on all three' or 'I have changes'?" That "as recommended" answers this question as the plan recommends, so that this row is written, is the planning hub's reading and not his words. |
 
 ### 16.1 Supplemental reports the City posts
 
@@ -6384,7 +6410,7 @@ here with the section that answers it.
 | `refs.py` and `kinds.py` | R3 | They let `checks` import cell and key types without importing words, which the "arithmetic never sees words" contract needs. |
 | `verify_cell_provenance` | R2 | Decision 10. |
 | `ObjectStore.list` | R2 | One caller, `plan_parse`, needs the set of archived OCR keys; one listing per run is cheaper than one `exists` per page. |
-| `ReleaseRow` with 33 fields | R2 | It is the published schema; each field is something a reader asked for (VAL section 6.1). Values are now typed (`Decimal`, `date`, `Proof`). |
+| `ReleaseRow` with 39 fields | R2 | It is the published schema; each field is something a reader asked for (VAL section 6.1). Values are now typed (`Decimal`, `date`, `Proof`). |
 | `PageRun`, `Lane`, `Dated` as dataclasses | R2 | Named fields cost nothing and read better than tuples. `Offset` is gone: the window carries the year basis (section 2.2). |
 | `used` record ids from `assemble` and note helpers | R2 | Readings and dash rules already leave ids on cells; notes change lines that leave no trace, so their helpers return the ids. |
 | A Python module plus a TOML schema per table | R1 | Two files per table; the schema no longer repeats registry names, which was the drift risk. |

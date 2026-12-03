@@ -10,6 +10,7 @@ from datadesk.core.domain import DocumentVersion, EditionKey, Period
 from datadesk.core.measures import (
     Basis,
     Derived,
+    Meaning,
     MeasureSet,
     MeasureSpec,
     NotPublished,
@@ -17,6 +18,7 @@ from datadesk.core.measures import (
     Scope,
     Stated,
     Subject,
+    dated_as,
     description,
     measure_for,
     period_of,
@@ -33,7 +35,10 @@ Q2_FY2024 = Period(date(2023, 10, 1), date(2023, 12, 31))
 Q3_FY2024 = Period(date(2024, 1, 1), date(2024, 3, 31))
 Q4_FY2024 = Period(date(2024, 4, 1), date(2024, 6, 30))
 ACTUAL = Stated(Kind.ACTUAL, Window.FISCAL_YEAR)
+ADOPTED = Stated(Kind.BUDGET, Window.FISCAL_YEAR, version=Version.ADOPTED)
+QUARTER_END = Stated(Kind.ACTUAL, Window.QUARTER)
 GENERAL = ((Dim.FUND, "phl_fund_general"),)
+ROW = RowKey.of(line="total")
 
 
 def version(period: Period) -> DocumentVersion:
@@ -299,6 +304,120 @@ def test_two_overrides_that_match_one_row_are_refused() -> None:
     )
     with pytest.raises(ValueError, match="two overrides of adopted"):
         measure_for(measures, RowKey.of(metric="positions", section="phl_dept_police"), "adopted")
+
+
+def measure_set(**meanings: Meaning) -> MeasureSet:
+    return MeasureSet(
+        tuple(spec(column, meaning, Basis.POINT) for column, meaning in meanings.items())
+    )
+
+
+def test_a_derived_column_is_dated_as_the_operand_it_names() -> None:
+    variance = Derived(How.DIFFERENCE, of=("adopted", "actual"), dated_by="actual")
+    measures = measure_set(adopted=ADOPTED, actual=QUARTER_END, over_under=variance)
+    assert dated_as(measures, ROW, "over_under") == QUARTER_END
+    assert dated_as(measures, ROW, "adopted") == ADOPTED
+
+
+def test_a_dating_operand_that_is_derived_is_followed_to_a_stated_column() -> None:
+    this_year = Stated(Kind.ACTUAL, Window.TAX_YEAR)
+    last_year = Stated(Kind.ACTUAL, Window.TAX_YEAR, year=-1)
+    resident = ((Dim.RESIDENCY, "resident"),)
+    measures = measure_set(
+        total=this_year,
+        prior_total=last_year,
+        share=Derived(How.SHARE, of=("total",), dims=resident),
+        prior_share=Derived(How.SHARE, of=("prior_total",), dims=resident),
+        change=Derived(How.DIFFERENCE, of=("share", "prior_share"), dated_by="share"),
+    )
+    assert dated_as(measures, ROW, "change") == this_year
+    assert dated_as(measures, ROW, "prior_share") == last_year
+
+
+def test_operands_of_one_window_and_period_date_a_column_that_names_none() -> None:
+    final = Stated(Kind.BUDGET, Window.FISCAL_YEAR, version=Version.REVISED)
+    stated = measure_set(
+        final=final, actual=ACTUAL, unspent=Derived(How.DIFFERENCE, of=("final", "actual"))
+    )
+    assert dated_as(stated, ROW, "unspent") == final
+    not_financed = Stated(Kind.ACTUAL, Window.FISCAL_YEAR, quantity=Quantity.NOT_FINANCED)
+    capital = measure_set(
+        final=final,
+        not_financed=not_financed,
+        net_available=Derived(How.DIFFERENCE, of=("final", "not_financed")),
+        obligations=Stated(Kind.ACTUAL, Window.FISCAL_YEAR, quantity=Quantity.OBLIGATIONS),
+        ending_net_available=Derived(How.DIFFERENCE, of=("net_available", "obligations")),
+    )
+    assert dated_as(capital, ROW, "ending_net_available") == final
+
+
+@pytest.mark.parametrize(
+    "operands",
+    [
+        pytest.param((ADOPTED, QUARTER_END), id="the_variance_of_table_p1"),
+        pytest.param((ACTUAL, replace(ACTUAL, year=-1)), id="two_fiscal_years"),
+        pytest.param(
+            (
+                Stated(Kind.ACTUAL, Window.MONTH, month=1),
+                Stated(Kind.ACTUAL, Window.MONTH, month=2),
+            ),
+            id="two_months_of_one_year",
+        ),
+        pytest.param((ADOPTED, ACTUAL, QUARTER_END), id="a_third_operand_of_another_period"),
+    ],
+)
+def test_operands_of_two_periods_with_no_dating_operand_are_refused(
+    operands: tuple[Stated, ...],
+) -> None:
+    columns = dict(zip(("first", "second", "third"), operands, strict=False))
+    unnamed = Derived(How.DIFFERENCE, of=tuple(columns))
+    with pytest.raises(ValueError, match="gap reads columns of more than one period"):
+        dated_as(measure_set(**columns, gap=unnamed), ROW, "gap")
+    named = replace(unnamed, dated_by=unnamed.of[-1])
+    assert dated_as(measure_set(**columns, gap=named), ROW, "gap") == operands[-1]
+
+
+def test_a_column_dated_by_an_unpublished_column_or_by_itself_is_refused() -> None:
+    hidden = measure_set(
+        adopted=ADOPTED,
+        famis=NotPublished("SUPOP-Q15: what the column holds is unknown"),
+        gap=Derived(How.DIFFERENCE, of=("adopted", "famis"), dated_by="famis"),
+    )
+    with pytest.raises(ValueError, match="famis is not published"):
+        dated_as(hidden, ROW, "gap")
+    itself = measure_set(
+        adopted=ADOPTED, gap=Derived(How.DIFFERENCE, of=("gap", "adopted"), dated_by="gap")
+    )
+    with pytest.raises(ValueError, match="gap dates itself"):
+        dated_as(itself, ROW, "gap")
+    circle = measure_set(
+        a=Derived(How.DIFFERENCE, of=("a", "b"), dated_by="b"),
+        b=Derived(How.DIFFERENCE, of=("a", "b"), dated_by="a"),
+    )
+    with pytest.raises(ValueError, match="a dates itself"):
+        dated_as(circle, ROW, "a")
+
+
+def test_derived_refuses_a_dating_operand_it_does_not_read() -> None:
+    with pytest.raises(ValueError, match="prior is not an operand"):
+        Derived(How.DIFFERENCE, of=("adopted", "actual"), dated_by="prior")
+
+
+def test_a_row_override_of_the_dating_operand_dates_the_column_on_the_rows_it_meets() -> None:
+    year_to_date = Stated(Kind.ACTUAL, Window.FISCAL_YTD)
+    variance = Derived(How.DIFFERENCE, of=("adopted", "actual"), dated_by="actual")
+    measures = replace(
+        measure_set(adopted=ADOPTED, actual=QUARTER_END, over_under=variance),
+        rows=(
+            RowMeasure(
+                (("metric", "dollars"),), "actual", spec("actual", year_to_date, Basis.FLOW)
+            ),
+        ),
+    )
+    dollars = RowKey.of(metric="dollars", section="phl_dept_police")
+    positions = RowKey.of(metric="positions", section="phl_dept_police")
+    assert dated_as(measures, dollars, "over_under") == year_to_date
+    assert dated_as(measures, positions, "over_under") == QUARTER_END
 
 
 def test_a_column_with_no_spec_is_a_key_error() -> None:

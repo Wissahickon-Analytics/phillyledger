@@ -675,3 +675,18 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     an expectation with an occurrence key that differs from its failure is refused and not
     mismatched. The cleanup fixed the other two sentences of this item (the third part of 67-8,
     pull request 67).
+- **Follow-ups from Codex's review of the design after step 6** (December 3, 2026,
+  `docs/reviews/codex-2026-12-03.md`). Codex labels finding 7 hard rule 3 and finding 8 hard
+  rule 8. The review session confirmed both, and reads neither as a break of the rule as
+  written.
+  - Finding 7. `bound_of` in `checks/dsl.py` computes `increment * (1 + n_parts) / 2` in the
+    caller's decimal context. With one set of arguments,
+    `bound_of(PerOperand(Decimal("0.1234")), 3)` returned `0.24` under precision 2, setting
+    `Inexact` and `Rounded` in the caller, and `0.2468` under precision 28. The engine gives it a
+    context of its own in normal evaluation.
+  - Finding 8. A typer usage error prints its arguments before any `hide_keys` applies. With
+    `DATADESK_R2_SECRET_ACCESS_KEY=AUDIT_ONLY_PLACEHOLDER`,
+    `main(["check", "AUDIT_ONLY_PLACEHOLDER"])` exited 2 and printed `Error: Got unexpected extra
+    argument(s) (AUDIT_ONLY_PLACEHOLDER)`. A secret reaches it only when it is typed as an
+    argument. The sentence of `CLAUDE.md` on typer's traceback printing now says that a line
+    passes through `hide_keys` once a command has loaded its settings.

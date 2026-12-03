@@ -11,11 +11,13 @@ import pyarrow.parquet as pq
 import pytest
 from packages.datadesk.tests.fixtures.p1 import RUNS
 from pyarrow import BufferReader
+from tests.test_p1_pages import fixture_page, stem
 from tests.test_positions_checks import blanked, parsed_document, repo, table_in, with_table
 from tests.test_qcmr_positions import table_of
 from tests.test_registry_data import versions
 
 from checkedtables.checks.report import report_rows
+from checkedtables.lines import page_lines
 from checkedtables.table import RowKey, Table
 from datadesk.core.catalog import Withheld
 from datadesk.core.checks.run import CheckedEdition, check_all
@@ -43,7 +45,7 @@ from datadesk.core.release.proof import Proof, proof_of
 from datadesk.core.release.rows import BoundBy, ReleaseRow, to_release_rows
 from datadesk.core.tables.catalog import entry
 from datadesk.core.vintage import VintagePolicy, select_canonical, subject_key
-from datadesk.core.vocab import Version, Window
+from datadesk.core.vocab import How, Version, Window
 from phillyledger.manifest import (
     Manifest,
     ReleaseId,
@@ -79,6 +81,8 @@ WITHHELD = {
 }
 FINANCE = str(RowKey.of(dept="phl_dept_finance"))
 ROOT = str(RowKey.of(line="total_all_funds"))
+MONTH_END = ("actual_general", "actual_other", "actual_total", "over_under")
+PERIOD_ENDING = re.compile(r"FOR THE PERIOD ENDING (\w+ \d{1,2}, \d{4})")
 Described = tuple[object, ...]
 VOCABULARY = {
     "kind": {
@@ -271,12 +275,13 @@ def expected(spec: MeasureSpec, measures: MeasureSet, row: RowKey) -> Described:
                 None,
             )
         case Derived() as derived:
-            first = measure_for(measures, row, derived.of[0]).meaning
-            assert isinstance(first, Stated), spec
+            assert derived.dated_by is not None, spec
+            dating = measure_for(measures, row, derived.dated_by).meaning
+            assert isinstance(dating, Stated), spec
             return (
                 "derived",
                 Version.NONE,
-                first.window,
+                dating.window,
                 None,
                 joined(derived.dims),
                 derived.how,
@@ -388,8 +393,75 @@ def test_every_over_under_row_is_derived_and_canonical() -> None:
         FY2026[3]: Decimal(5147),
     }
     assert {(totals[edition].window, totals[edition].value_year) for edition in FY2026} == {
-        (Window.FISCAL_YEAR, 2026)
+        (Window.QUARTER, 2026)
     }
+    assert len({(row.row_key, row.period_end) for row in variances}) == 1_174
+
+
+def dated(row: ReleaseRow) -> tuple[object, ...]:
+    return (row.window, row.value_year, row.period_start, row.period_end)
+
+
+def test_every_over_under_row_is_dated_as_its_actual_total_row() -> None:
+    variances = [row for row in release_rows() if row.column == "over_under"]
+    assert len(variances) == 1_174
+    actual = {row: by_cell()[(row.edition_id, row.row_key, "actual_total")] for row in variances}
+    undated = [row for row in variances if dated(row) != dated(actual[row])]
+    assert not undated, f"{len(undated)} of {len(variances)} rows"
+
+
+def test_a_month_end_row_ends_on_the_day_its_page_prints() -> None:
+    printed: dict[tuple[str, int], date] = {}
+    for run in RUNS:
+        for number in range(run.grid[0], run.grid[1] + 1):
+            lines = page_lines(fixture_page(stem(run.edition, number))).lines
+            (day,) = [found[1] for line in lines if (found := PERIOD_ENDING.fullmatch(line.text))]
+            printed[(run.edition, number)] = datetime.strptime(day, "%B %d, %Y").date()
+    assert len(printed) == 40
+    month_end = [row for row in release_rows() if row.column in MONTH_END]
+    assert len(month_end) == 4_696
+    late = [row for row in month_end if row.period_end != printed[(row.edition_id, row.page)]]
+    editions = {row.edition_id for row in late}
+    assert not late, f"{len(late)} rows in {len(editions)} editions"
+
+
+@pytest.mark.parametrize(
+    ("group", "window", "month"),
+    [
+        pytest.param("adopted", Window.FISCAL_YEAR, None, id="the_edition_s_fiscal_year"),
+        pytest.param("prior", Window.FISCAL_YEAR, None, id="the_fiscal_year_before"),
+        pytest.param("actual", Window.MONTH, 1, id="july_in_a_september_edition"),
+    ],
+)
+def test_a_column_dated_through_a_derived_operand_publishes_the_stated_column_s_period(
+    group: str, window: Window, month: int | None
+) -> None:
+    (edition,) = [each for each in checked() if each.version.edition.id() == FY2026[0]]
+    (document,) = edition.parsed
+    table = table_in(document)
+    scope = scope_of(edition, table)
+    total, general, other = (f"{group}_{fund}" for fund in ("total", "general", "other"))
+    derived = {
+        other: Derived(How.DIFFERENCE, of=(total, general)),
+        "over_under": Derived(How.DIFFERENCE, of=(other, "actual_total"), dated_by=other),
+    }
+
+    def planted(spec: MeasureSpec) -> MeasureSpec:
+        match spec.meaning:
+            case Stated() as stated if spec.column in (total, general):
+                return replace(spec, meaning=replace(stated, window=window, month=month))
+            case meaning:
+                return replace(spec, meaning=derived.get(spec.column, meaning))
+
+    chained = MeasureSet(tuple(map(planted, measures_of(table, scope).columns)))
+    proof = proof_of(edition.report, edition.gate, [table])
+    rows = to_release_rows(DATASET, scope, table, document.doc, chained, proof, frozenset())
+    ending = {row.row_key: row for row in rows if row.column == total}
+    variances = [row for row in rows if row.column == "over_under"]
+    assert len(variances) == len(table.rows) == 63
+    for row in variances:
+        assert row.window is window
+        assert dated(row) == dated(ending[row.row_key]), row.row_key
 
 
 def test_every_release_row_publishes_the_fiscal_year_of_its_period_end() -> None:
@@ -398,8 +470,8 @@ def test_every_release_row_publishes_the_fiscal_year_of_its_period_end() -> None
 
     assert all(row.value_year == fiscal_year(row.period_end) for row in release_rows())
     moved = [row for row in release_rows() if row.value_year != row.period_end.year]
-    assert len(moved) == 1_764
-    assert {row.column for row in moved} == {"actual_general", "actual_other", "actual_total"}
+    assert len(moved) == 2_352
+    assert {row.column for row in moved} == set(MONTH_END)
     september = by_cell()[(FY2025[0], FINANCE, "actual_total")]
     assert (september.window, september.period_end, september.value_year) == (
         Window.QUARTER,
@@ -606,22 +678,22 @@ def test_the_manifest_defines_every_member_of_the_vocabulary() -> None:
 @pytest.mark.parametrize(
     ("described", "problem"),
     [
-        pytest.param(b"estimate,none,fiscal_year,,,difference", ("kind", "estimate"), id="kind"),
-        pytest.param(b"derived,final,fiscal_year,,,difference", ("version", "final"), id="version"),
+        pytest.param(b"estimate,none,quarter,,,difference", ("kind", "estimate"), id="kind"),
+        pytest.param(b"derived,final,quarter,,,difference", ("version", "final"), id="version"),
         pytest.param(b"derived,none,semester,,,difference", ("window", "semester"), id="window"),
         pytest.param(
-            b"derived,none,fiscal_year,headcount,,difference",
+            b"derived,none,quarter,headcount,,difference",
             ("quantity", "headcount"),
             id="quantity",
         ),
-        pytest.param(b"derived,none,fiscal_year,,,sum", ("how", "sum"), id="how"),
+        pytest.param(b"derived,none,quarter,,,sum", ("how", "sum"), id="how"),
         pytest.param(
-            b"derived,none,fiscal_year,,district=north|fund=all,difference",
+            b"derived,none,quarter,,district=north|fund=all,difference",
             ("dim", "district"),
             id="the_first_dimension",
         ),
         pytest.param(
-            b"derived,none,fiscal_year,,fund=all|district=north,difference",
+            b"derived,none,quarter,,fund=all|district=north,difference",
             ("dim", "district"),
             id="a_dimension_after_the_first",
         ),
@@ -632,7 +704,7 @@ def test_a_release_file_with_a_value_outside_the_vocabulary_fails_validation(
 ) -> None:
     manifest = manifest_of(release_vocabulary())
     variance = encode_csv([by_cell()[(JUNE_2024, FINANCE, "over_under")]])
-    defined = b",derived,none,fiscal_year,,,difference,"
+    defined = b",derived,none,quarter,,,difference,"
     assert variance.count(defined) == 1
     assert vocabulary_problems(manifest, read_csv(variance)) == ()
     outside = variance.replace(defined, b"," + described + b",")

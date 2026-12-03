@@ -4,6 +4,7 @@ from dataclasses import replace
 from datetime import date
 from decimal import Decimal
 from functools import cache
+from itertools import combinations
 from typing import assert_never
 
 import pytest
@@ -25,7 +26,7 @@ from checkedtables.checks.dsl import (
 )
 from checkedtables.columns import Era
 from checkedtables.kinds import Presence, ValueKind
-from checkedtables.table import RowKind, TableId
+from checkedtables.table import RowKey, RowKind, TableId
 from datadesk.core.domain import DocumentVersion, Period
 from datadesk.core.measures import (
     Basis,
@@ -37,6 +38,7 @@ from datadesk.core.measures import (
     RowMeasure,
     Scope,
     Stated,
+    dated_as,
     description,
     scope_for,
     subject_of,
@@ -64,6 +66,8 @@ PERCENT_HOWS = frozenset({How.PERCENT_CHANGE, How.RATIO, How.SHARE, How.ANNUAL_G
 GENERAL = ((Dim.FUND, "phl_fund_general"),)
 OTHER = ((Dim.FUND, "phl_fund_other"),)
 EVERY_FUND = ((Dim.FUND, ALL),)
+ANY_ROW = RowKey.of(row="any")
+UNDATED = "over_under reads columns of more than one period and names none to date it"
 
 
 @cache
@@ -130,6 +134,23 @@ def dims_of(meaning: Meaning) -> tuple[tuple[Dim, str], ...]:
             return ()
 
 
+def met_rows(measures: MeasureSet) -> Iterator[RowKey]:
+    yield ANY_ROW
+    for size in range(1, len(measures.rows) + 1):
+        for overrides in combinations(measures.rows, size):
+            parts = {part for override in overrides for part in override.match}
+            if len({name for name, _ in parts}) == len(parts):
+                yield RowKey(tuple(sorted(parts)))
+
+
+def dating_problems(era: Era, measures: MeasureSet, column: str) -> Iterator[str]:
+    for row in met_rows(measures):
+        try:
+            dated_as(measures, row, column)
+        except (KeyError, ValueError) as error:
+            yield f"{era.name}: {column} is not dated on the row {row}: {error}"
+
+
 def measure_problems(era: Era, measures: MeasureSet, funds: frozenset[str]) -> Iterator[str]:
     names = [column.name for column in era.columns if column.kind in MEASURED]
     described = [spec.column for spec in measures.columns]
@@ -144,9 +165,11 @@ def measure_problems(era: Era, measures: MeasureSet, funds: frozenset[str]) -> I
         first_of.setdefault(key, spec.column)
     for spec in published.values():
         if isinstance(spec.meaning, Derived):
-            for operand in spec.meaning.of:
-                if operand not in published:
-                    yield f"{era.name}: {spec.column} reads {operand}, which is no published column"
+            missing = [operand for operand in spec.meaning.of if operand not in published]
+            for operand in missing:
+                yield f"{era.name}: {spec.column} reads {operand}, which is no published column"
+            if not missing:
+                yield from dating_problems(era, measures, spec.column)
             if spec.meaning.how in PERCENT_HOWS and spec.unit != "percent":
                 yield f"{era.name}: {spec.column} is a {spec.meaning.how} in {spec.unit}"
     for spec in (*measures.columns, *(row.spec for row in measures.rows)):
@@ -271,7 +294,9 @@ def test_each_positions_column_means_what_the_page_prints_over_it() -> None:
         for group, meaning in (("prior", prior), ("adopted", adopted), ("actual", actual))
         for fund, dims in (("general", GENERAL), ("other", OTHER), ("total", EVERY_FUND))
     }
-    meanings["over_under"] = Derived(How.DIFFERENCE, of=("adopted_total", "actual_total"))
+    meanings["over_under"] = Derived(
+        How.DIFFERENCE, of=("adopted_total", "actual_total"), dated_by="actual_total"
+    )
     expected = {
         name: MeasureSpec(name, meaning, "positions", Decimal(1), Basis.POINT)
         for name, meaning in meanings.items()
@@ -478,6 +503,7 @@ def test_a_percent_derived_in_positions_fails_the_catalog_rules() -> None:
     copy = positions_with("over_under", lambda spec: replace(spec, meaning=ratio))
     assert catalog_problems(copy, fund_ids()) == [
         "p1_ten_columns: over_under is a ratio in positions",
+        f"p1_ten_columns: over_under is not dated on the row row=any: {UNDATED}",
         "p1_ten_columns: variance reads adopted_total and actual_total for over_under, which "
         "derives from actual_total and adopted_total",
     ]
@@ -495,9 +521,53 @@ def test_an_override_of_no_column_and_two_overrides_of_one_row_fail_the_catalog_
     def measures(era: Era, scope: Scope) -> MeasureSet:
         return replace(table.measures(era, scope), rows=rows)
 
+    met = "breakdown=civilian|dept=phl_dept_police"
     assert catalog_problems(replace(table, measures=measures), fund_ids()) == [
         "p1_ten_columns: an override names actual_totl, which is no column",
+        f"p1_ten_columns: over_under is not dated on the row {met}: two overrides of "
+        f"actual_total match the row {met}",
         "p1_ten_columns: two overrides of actual_total match one row",
+    ]
+
+
+def test_a_variance_that_names_no_dating_operand_fails_the_catalog_rules() -> None:
+    undated = Derived(How.DIFFERENCE, of=("adopted_total", "actual_total"))
+    copy = positions_with("over_under", lambda spec: replace(spec, meaning=undated))
+    assert catalog_problems(copy, fund_ids()) == [
+        f"p1_ten_columns: over_under is not dated on the row row=any: {UNDATED}"
+    ]
+
+
+def test_two_overrides_that_meet_on_one_row_fail_the_catalog_rules() -> None:
+    table = entry("qcmr_positions")
+    specs = by_name(table, "2026-06-30")
+    general = specs["adopted_general"]
+    assert isinstance(general.meaning, Stated)
+    operands = RowMeasure(
+        (("dept", "phl_dept_fire"),),
+        "over_under",
+        replace(
+            specs["over_under"],
+            meaning=Derived(How.DIFFERENCE, of=("adopted_total", "adopted_general")),
+        ),
+    )
+    window = RowMeasure(
+        (("breakdown", "civilian"),),
+        "adopted_general",
+        replace(general, meaning=replace(general.meaning, window=Window.FISCAL_YTD)),
+    )
+
+    def overridden(*rows: RowMeasure) -> TableEntry:
+        def measures(era: Era, scope: Scope) -> MeasureSet:
+            return replace(table.measures(era, scope), rows=rows)
+
+        return replace(table, measures=measures)
+
+    assert catalog_problems(overridden(operands), fund_ids()) == []
+    assert catalog_problems(overridden(window), fund_ids()) == []
+    assert catalog_problems(overridden(operands, window), fund_ids()) == [
+        "p1_ten_columns: over_under is not dated on the row "
+        f"breakdown=civilian|dept=phl_dept_fire: {UNDATED}"
     ]
 
 
