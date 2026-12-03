@@ -55,8 +55,8 @@ Every other one is a follow-up. Codex labels each finding, and its label is a le
   reason for a drop, so the fix review can account for each. Then run `just gates` on the new
   head and, on the full track, `fix N <reviewed-head>`. The light track has no fix review.
 - **Fix review.** Rules 1, 3 and 4 alone block in a fix diff. A finding under rule 2 found
-  there is the first of the follow-ups, and a false sentence there is a follow-up. A finding that blocks goes to the owner. So does any second round. Do not start
-  one without his go.
+  there is the first of the follow-ups, and a false sentence there is a follow-up. A finding
+  that blocks goes to the owner. So does any second round. Do not start one without his go.
 - List the follow-ups under `## Follow-ups` in the pull request's text.
 - Add a short summary to the pull request's `## Verification` section: each Codex report's path
   and commit, the findings fixed, and the findings dropped with the reason for each.

@@ -475,10 +475,10 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
     bound by position from one bound by caption. Step 7 has the first note and record, and
     passes `to_release_rows` what each page was bound by.
   - A cell that is not an `Amount`, for the plans of steps 7 and 9. `to_release_rows` raises
-    `ValueError` for one to publish, since every P-1 cell is an `Amount`. The step that first publishes a
-    dash, a not-applicable mark, a blank or an accepted `Unreadable` gives its row a shape:
-    `value` None, `printed`, `mark_meaning`, and a `box` for a cell with no words. `proof_of`
-    gives such a cell no proof.
+    `ValueError` for one to publish, since every P-1 cell is an `Amount`. The step that first
+    publishes a dash, a not-applicable mark, a blank or an accepted `Unreadable` gives its row a
+    shape: `value` None, `printed`, `mark_meaning`, and a `box` for a cell with no words.
+    `proof_of` gives such a cell no proof.
   - What a withheld record covers, for the plan of the first dataset with two tables or two
     table instances. A record names rows, columns and editions and no table, so it withholds the
     cell in each table of the dataset that has the row and the column.
