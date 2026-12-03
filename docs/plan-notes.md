@@ -652,7 +652,9 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
   writes it: the `str` of the row key, the column, and the printed `Decimal` in fixed point or the
   `CellKind` value, with the total first and the parts sorted. A record whose parts are in
   another order mismatches. The loader can sort them or refuse them, and `propose_rekey` writes
-  them from the failure. An expectation with no row or no column is `unused`. Two failures in
-  scope with one key raise `ValueError`, and follow-up 3 of pull request 65 gives a report two
-  results of one key when two check sets share a table name. The step that first declares a
-  check set for each table instance settles that first.
+  them from the failure. Two failures in scope with one key raise `ValueError`, and follow-up 3
+  of pull request 65 gives a report two results of one key when two check sets share a table
+  name. The step that first declares a check set for each table instance settles that first.
+- **The public address of the release bucket, a note for the step 13 plan** (December 2, 2026,
+  the step 6 cleanup, 73-25). Release `2026.12.02` is in the private release bucket. Decision 22
+  and design section 4.5 leave its public address to step 13, with the reader.
