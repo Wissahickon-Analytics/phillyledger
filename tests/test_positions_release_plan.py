@@ -2,6 +2,7 @@ from collections.abc import Iterable
 from csv import DictReader
 from dataclasses import replace
 from functools import cache
+from hashlib import sha256
 from io import StringIO
 
 import pyarrow.parquet as pq
@@ -93,3 +94,5 @@ def test_two_plans_of_the_20_tables_give_identical_bytes() -> None:
 def test_the_plan_of_the_20_tables_gives_the_data_files_of_release_2026_12_02() -> None:
     files = {file.path: str(file.sha256) for file in twenty().plan.files}
     assert {path: files[path] for path in RELEASE_2026_12_02} == RELEASE_2026_12_02
+    hashed = {path: sha256(blob(twenty(), path)).hexdigest() for path in RELEASE_2026_12_02}
+    assert hashed == RELEASE_2026_12_02
