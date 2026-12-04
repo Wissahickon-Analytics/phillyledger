@@ -223,21 +223,21 @@ def load_row_schema(table: str, toml_text: str) -> RowSchemaSource | Refused:
     RowSchemaSource or Refused
         The rows in file order. Or every problem as a BLOCK finding, and no exception: for the
         file, with `table` as subject, rowschema_not_toml, rowschema_bad_value for TOML that
-        `tomllib` cannot read for another reason, such as an integer too long to convert, or
-        the first problem of the file's own keys, among them rowschema_wrong_table; for each
-        row, with the subject ``"<table>:row <n>"``, the row's first problem, among them
-        rowschema_entity_with_labels for a row that names an entity and has labels (change 11)
-        and rowschema_missing_field for a row with no key that cannot take one; and
-        rowschema_duplicate_key, with ``"<table>:<key>"``, among the rows that were read. A
-        problem is rowschema_unknown_field, rowschema_missing_field, rowschema_wrong_type or
-        rowschema_bad_value as `_CODES` maps pydantic's error type, and its message is
-        pydantic's after the field's place.
+        `tomllib` cannot read for another reason, such as an integer too long to convert or a
+        key or an array nested too deep, or the first problem of the file's own keys, among
+        them rowschema_wrong_table; for each row, with the subject ``"<table>:row <n>"``, the
+        row's first problem, among them rowschema_entity_with_labels for a row that names an
+        entity and has labels (change 11) and rowschema_missing_field for a row with no key
+        that cannot take one; and rowschema_duplicate_key, with ``"<table>:<key>"``, among the
+        rows that were read. A problem is rowschema_unknown_field, rowschema_missing_field,
+        rowschema_wrong_type or rowschema_bad_value as `_CODES` maps pydantic's error type, and
+        its message is pydantic's after the field's place.
     """
     try:
         top = loads(toml_text)
     except TOMLDecodeError as error:
         return Refused((Finding(Severity.BLOCK, "rowschema_not_toml", table, str(error)),))
-    except ValueError as error:
+    except (ValueError, RecursionError) as error:
         return Refused((Finding(Severity.BLOCK, "rowschema_bad_value", table, str(error)),))
     try:
         file = _File.model_validate(top, context=table)

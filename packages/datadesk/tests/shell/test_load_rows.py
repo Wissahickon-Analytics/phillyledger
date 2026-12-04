@@ -452,6 +452,18 @@ def test_an_integer_too_long_to_read_is_refused() -> None:
     assert codes(load_row_schema(TABLE, text)) == [("rowschema_bad_value", TABLE)]
 
 
+@pytest.mark.parametrize(
+    "nested",
+    [
+        pytest.param(".".join(["a"] * 1001) + " = 1", id="key_of_1001_parts"),
+        pytest.param("x = " + "[" * 2000 + "]" * 2000, id="array_2000_deep"),
+    ],
+)
+def test_a_key_or_an_array_nested_too_deep_to_read_is_refused(nested: str) -> None:
+    text = f'table = "{TABLE}"\n{nested}\n'
+    assert codes(load_row_schema(TABLE, text)) == [("rowschema_bad_value", TABLE)]
+
+
 def test_a_pydantic_error_the_map_does_not_name_is_a_wrong_type() -> None:
     details = InitErrorDetails(type="bool_type", loc=("unit",), input=5)
     error = ValidationError.from_exception_data("row", [details])
