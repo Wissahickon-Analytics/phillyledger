@@ -20,12 +20,11 @@ from checkedtables.table import Finding
 from checkedtables.words import Page
 from datadesk.core.checks.run import CheckedEdition, check_all
 from datadesk.core.codec import render_fixture
-from datadesk.core.context import RepoSnapshot
+from datadesk.core.context import Refused, RepoSnapshot
 from datadesk.core.domain import EditionKey, Stage
 from datadesk.core.fetch import FetchPlan, pdf_key
 from datadesk.core.listings import Listing, parse_listing
 from datadesk.core.parse_plan import WordJob, word_key
-from datadesk.core.registry.load import Refused
 from datadesk.core.release.plan import (
     ReleaseBlocked,
     ReleaseInputs,

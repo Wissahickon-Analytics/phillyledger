@@ -4,14 +4,15 @@ from pathlib import Path
 from typing import assert_never
 
 from checkedtables.table import Finding, Severity
-from datadesk.core.catalog import SourceCatalog, load_catalog
-from datadesk.core.context import RepoSnapshot
+from datadesk.core.catalog import SourceCatalog
+from datadesk.core.context import Refused, RepoSnapshot
 from datadesk.core.domain import ArchiveIndex
 from datadesk.core.fetch import INDEX_PATH
 from datadesk.core.index import parse_index
-from datadesk.core.registry.load import Refused, load_registry
 from datadesk.core.registry.model import Registry
 from datadesk.core.rowschemas import RowSchemaSource
+from datadesk.shell.loaders.catalog import load_catalog
+from datadesk.shell.loaders.registry import load_registry
 from datadesk.shell.loaders.rows import load_row_schema
 
 CATALOG_PATH = "packages/datadesk/src/datadesk/data/catalog.toml"
@@ -41,18 +42,30 @@ def gather_repo(root: Path) -> RepoSnapshot | Refused:
     match catalog, index, registry, rows:
         case SourceCatalog(), ArchiveIndex(), Registry(), tuple():
             return RepoSnapshot(catalog, index, registry, rows)
-        case _:
+        case (
+            (Refused(), _, _, _)
+            | (_, Refused(), _, _)
+            | (_, _, Refused(), _)
+            | (_, _, _, Refused())
+        ):
             parts = (catalog, index, registry, rows)
             refused = (part for part in parts if isinstance(part, Refused))
             return Refused(tuple(finding for part in refused for finding in part.findings))
+        case unhandled:
+            assert_never(unhandled)
 
 
 def _catalog(root: Path) -> SourceCatalog | Refused:
     match _read(root, CATALOG_PATH, "catalog_unreadable"):
         case str() as text:
-            return load_catalog(text)
+            pass
         case Finding() as finding:
             return Refused((finding,))
+        case unhandled:
+            assert_never(unhandled)
+    match load_catalog(text):
+        case SourceCatalog() | Refused() as loaded:
+            return loaded
         case unhandled:
             assert_never(unhandled)
 
@@ -73,9 +86,14 @@ def _index(root: Path) -> ArchiveIndex | Refused:
 def _registry(root: Path) -> Registry | Refused:
     match _texts(root, REGISTRY_PATH, "**/*.toml", "registry_unreadable"):
         case tuple() as texts:
-            return load_registry(texts)
+            pass
         case Refused() as refused:
             return refused
+        case unhandled:
+            assert_never(unhandled)
+    match load_registry(texts):
+        case Registry() | Refused() as loaded:
+            return loaded
         case unhandled:
             assert_never(unhandled)
 
