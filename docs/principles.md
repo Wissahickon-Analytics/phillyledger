@@ -285,14 +285,14 @@ the code.
 ### 8.7 What this repo does not take
 
 - `checkedtables` takes no runtime validation library such as pydantic, because it is
-  published with no dependencies. `datadesk` reads a rows file with strict pydantic models,
-  in `datadesk.shell.loaders` alone. The owner chose pydantic for `datadesk`'s three TOML
-  loaders on December 3, 2026, with the words "Pydantic, all three", after a run that read
-  the rows file with the hand-written loader and with a strict pydantic loader
-  (`docs/deviations/step-06.md`). A model is private to its loader, which returns the core's
-  dataclasses or `Refused`, so `datadesk.core` imports no pydantic. The loaders use nothing
-  of `pydantic.experimental`. typer is no longer held below 0.29: the cap of November 25,
-  2026 existed only to keep pydantic out.
+  published with no dependencies. `datadesk` reads its catalog, its registry and its rows
+  files with strict pydantic models, in `datadesk.shell.loaders` alone. The owner chose
+  pydantic for `datadesk`'s three TOML loaders on December 3, 2026, with the words
+  "Pydantic, all three", after a run that read the rows file with the hand-written loader and
+  with a strict pydantic loader (`docs/deviations/step-06.md`). A model is private to its
+  loader, which returns the core's dataclasses or `Refused`, so `datadesk.core` imports no
+  pydantic. The loaders use nothing of `pydantic.experimental`. typer is no longer held below
+  0.29: the cap of November 25, 2026 existed only to keep pydantic out.
 - No event system and no plug-in loading of our own. Plans are small dataclasses and
   executors are short loops (section 6). pydantic loads any plug-in that an installed
   package declares. The locked environment declares none, and
