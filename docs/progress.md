@@ -243,6 +243,10 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   rows with each variance's window and period set back. Counted as design section 12 counts,
   `core/measures.py` holds 198 lines against its estimate of 230, and `core/release/rows.py` 244
   against 180.
+- **The rows loader reads with pydantic, in the shell** (December 3, 2026, rows-short-forms A).
+  `load_row_schema` is in `datadesk.shell.loaders.rows`. Only `datadesk.shell.loaders` imports
+  pydantic, and the rows file takes four short forms (design sections 5.1 and 12.5). Counted as
+  design section 12 counts, `shell/loaders/rows.py` holds 179 lines and `core/rowschemas.py` 67.
 - **The archive bucket from a worktree** (November 24, 2026, step 3, S3-E). The archive bucket
   on R2 holds the 20 QCMR reports from FY2022 Q1 to FY2026 Q4, each under
   `pdf/<sha[:2]>/<sha>.pdf`, and `index.jsonl` lists them. git ignores `.env`, so a worktree has

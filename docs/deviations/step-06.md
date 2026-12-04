@@ -453,3 +453,60 @@ to `docs/plans/step-06.md`.
     release can add the line.
   - Design sections 2.2, 3.2, 5.1, 5.2, 6.4, 11.2, 12.3 and 16 (decisions 27 and 28). Section
     17.2 now counts 39 fields of `ReleaseRow` (finding 15).
+- **A rows file says four things the short way** (December 3, 2026, the first pull request of
+  `docs/plans/rows-short-forms.md`). On December 1, 2026 the owner was shown the short forms as
+  measured at `d771455` and answered "Yes, note it". A row with `entity` and no `key` takes the
+  key `RowKey.of(**{key_part: entity})` under the file's `key_part`, a row with no `kind` is an
+  `item`, a row with a `parent` and no `within` sits within its parent, and `since` and `until`
+  give one span. The long way still loads to the same value, so `RowSource` and
+  `RowSchemaSource` do not change. `key_part` in the file, in place of a `dept` written into the
+  loader, is the planning session's call 2, not his words. That his "Go on all three" of
+  December 3 lets it stand is the planning hub's reading, and he named no call.
+  - The runs. In `qcmr_positions.toml` 57 keys, 56 kinds and 6 withins go, the 11 rows of one
+    span take `since` and `until`, and `key_part` adds a line, so the file goes from 378 lines to
+    263 with its comments kept. The two group rows keep their keys. The file and
+    `tests/golden/qcmr_positions_rows_at_9c9b203.toml`, git blob `3e8e8d6`, load to equal values
+    (`test_the_short_rows_file_equals_the_long_file_it_replaces`), and printed field by field,
+    the head's value of the short file equals the base's value of the long one as text. Both
+    pins of `tests/test_positions_release_plan.py` pass unedited, and each of the six blobs of
+    the plan of the 20 tables keeps its sha256.
+  - Design sections 3.2, 5.1, 6.1 and 7.2.
+- **The rows loader reads with pydantic, in the shell** (December 3, 2026, the first pull
+  request of `docs/plans/rows-short-forms.md`). On December 3, 2026 the owner was shown the
+  comparison page, `compare/REPORT.md` on the branch `compare/rows-loader-pydantic` at head
+  `63cc330`, which is never pushed and never merges. Asked "Hand-written or pydantic for
+  `datadesk`'s TOML loaders: 'Hand-written', 'Pydantic, rows loader alone' or 'Pydantic, all
+  three loaders'?", he answered "Pydantic, all three". `load_row_schema` moves to
+  `datadesk.shell.loaders.rows`. Strict pydantic models private to the module read the file's
+  own keys and then each row on its own, and return the dataclasses of `core/rowschemas.py` or
+  `Refused`. No pydantic model or name reaches the core. That the loaders live in the shell, the
+  `CLAUDE.md` sentence on pydantic, and the test that no installed package is a pydantic plug-in
+  are the planning session's calls 1, 3 and 5, not his words. That his "Go on all three" lets
+  them stand is the planning hub's reading, and he named no call.
+  - The comparison gave both loaders 41 bad inputs, and in four the pydantic loader named
+    another problem of the same record. `tests/shell/test_load_rows.py` holds pydantic's answer
+    in three: a row with an unknown field and a wrong type is `rowschema_wrong_type` (the hand
+    loader gave `rowschema_unknown_field`), a file of another table with an unknown key is
+    `rowschema_wrong_table` (`rowschema_unknown_field`), and a row that holds `key = 5` alone is
+    `rowschema_wrong_type` (`rowschema_missing_field`). In the fourth, a bad row beside two rows
+    with one key, it holds the hand loader's two findings, since each row is read on its own.
+    The other 37 give the code and subject that both loaders gave. A finding's words are
+    pydantic's from here on.
+  - Counted as design section 12 counts, `shell/loaders/rows.py` holds 179 lines and
+    `core/rowschemas.py` 67, against the 200 that section 12.3 estimated for
+    `core/rowschemas.py` with its loader. At `53414e8` the hand loader held 109 of the 176
+    lines of `core/rowschemas.py` and used the record readers of `core/registry/load.py`. The
+    new loader's imports take 25 lines and its map of pydantic's error types 15.
+  - The step 5 entry "The TOML loaders are written by hand" stays as history. The registry and
+    catalog loaders move in the second pull request of the plan.
+  - Design sections 1.4, 3.2, 4, 7.2, 12.3, 12.4 and 12.5, and `docs/principles.md` section 8.7.
+- **typer is no longer held below 0.29** (December 3, 2026, the first pull request of
+  `docs/plans/rows-short-forms.md`). On November 25, 2026 the owner kept typer below 0.29 with
+  the words "Keep the cap", because typer 0.29.0 depends on pydantic and the choice of pydantic
+  for `datadesk` was not made. With pydantic chosen, the cap has no reason left.
+  `typer>=0.28,<0.29` becomes `typer>=0.29`, and `datadesk` requires `pydantic>=2.14,<3`
+  itself. The lock holds typer 0.29.3, pydantic 2.14.4 and pydantic-core 2.50.5. With the new
+  lock and no test changed, the shell tests gave 280 passed and 7 skipped, as at the base.
+  typer 0.29.3 still turns its own traceback printing on by default, so
+  `pretty_exceptions_enable=False` stays. Design section 4 and `docs/principles.md` sections
+  8.5 and 8.7.

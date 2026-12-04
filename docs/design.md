@@ -66,7 +66,7 @@ publisher listings --watch--> WatchPlan --exec--> pull request (index lines, gap
 | Git and pull requests | `GitHost`, from step 13 | `datadesk.shell.adapters.github` | the `watch` executor. At step 3, `fetch_command` writes the index file into the checkout and the session opens the pull request |
 | Clock | none; `cli.py` reads the time and passes it down, as a `date` to `fetch_command` and `run_watch` and a `datetime` to `release_command` | `datadesk.shell.cli` | CLI entry only |
 | Environment | none; `load_settings(environ)` returns a frozen `Settings` once | `datadesk.shell.settings` | CLI entry only |
-| Repository files (TOML records, index, schemas) | none; `gather_repo` reads each file's text once and passes it to a pure loader, and the values make a `RepoSnapshot` | `datadesk.shell.gather` | CLI entry only |
+| Repository files (TOML records, index, schemas) | none; `gather_repo` reads each file's text once and passes it to a loader, and the values make a `RepoSnapshot`. The rows files go to `load_row_schema` in `datadesk.shell.loaders.rows`, and the catalog, the registry and the index to pure functions of the core | `datadesk.shell.gather` | CLI entry only |
 | Logging and progress | none; findings are values | `datadesk.shell.report` | executors |
 
 ## 2. Domain model
@@ -2553,7 +2553,7 @@ def load_registry(texts: Sequence[tuple[str, str]]) -> Registry | Refused: ...
     # [[department]], [[fund]], [[group]] and the rest, then [[alias]] and [[relation]]. A
     # name, code or parent is an inline table { value, first_fy, last_fy }. Each record gives
     # its first problem, and a repeated entity id is registry_duplicate_id. The module also
-    # holds the record readers that rowschemas shares: fields_of, required, optional, items_of,
+    # holds the record readers that the catalog shares: fields_of, required, optional, items_of,
     # texts_of, shas_of, member_of and refusal, with RecordError for a record's shape
 
 
@@ -2592,7 +2592,8 @@ class RowSource:                     # one [[row]], before schema_for narrows it
     presence: Presence = Presence.REQUIRED
     unit: str | None = None
     periods: tuple[Period, ...] = ()          # empty: every edition; an open end is date.min
-                                              # or date.max, written "" in the file
+                                              # or date.max, written "" in `periods`, or
+                                              # left out of `since` and `until` (section 5.1)
     absent_editions: tuple[Sha256, ...] = ()
 
 
@@ -2605,12 +2606,18 @@ class RowSchemaSource:
     truncation: Truncation = Truncation.NONE
 
 
-def load_row_schema(table: str, toml_text: str) -> RowSchemaSource | Refused: ...
-    # a [[row]] with `entity` and `labels` is refused: one home per spelling (change 11)
 def schema_for(source: RowSchemaSource, version: DocumentVersion, reg: Registry) -> RowSchema: ...
     # keeps RowDefs with no periods or a period that holds the edition's period end, and whose
     # `absent_editions` do not name its sha (MSCH-Q23); fills an entity row's labels from
     # labels_for() and the row's `forms` templates ("{name} Total", "{name} - Total", QPOS-Q37)
+
+
+# datadesk/shell/loaders/rows.py: in the shell (section 4), and listed here beside its values
+def load_row_schema(table: str, toml_text: str) -> RowSchemaSource | Refused: ...
+    # strict pydantic models private to the module read the file's own keys, then each [[row]]
+    # on its own, which gives its first problem; a [[row]] with `entity` and `labels` is
+    # refused: one home per spelling (change 11). The four short forms of a row are in
+    # section 5.1
 
 
 # datadesk/core/measures.py
@@ -3204,18 +3211,20 @@ and `run_release` and `release_command` take `public`.
 effect. Archived responses live privately at `ocr/<sha>/<page>/<config-hash>.json` (VAL-Q07).
 
 The shell reads repository files once. `gather_repo(root)` reads each file's text at its path in
-the checkout and passes it to a pure loader, and the values make a `RepoSnapshot`, which
-`core/context.py` defines (section 2.2). The snapshot holds `catalog: SourceCatalog` and
-`index: ArchiveIndex`, from `CATALOG_PATH` in `gather.py` and `INDEX_PATH` in `core/fetch.py`,
-`registry: Registry`, from every `.toml` file under `REGISTRY_PATH`, and `rows`, one
-`RowSchemaSource` for each `<table>.toml` of `ROWS_PATH`. `gather_repo` returns
-`RepoSnapshot | Refused` (`Refused` of `registry/load.py`), with every finding of the checkout:
-each finding of the four loaders; `catalog_unreadable`, `index_unreadable`,
-`registry_unreadable` or `rowschema_unreadable` for a file that cannot be read or is not UTF-8,
-or a registry or rows folder that is not there; and `index_unreadable` when the index makes
-`parse_index` raise. Step 7 adds the TOML records. The parse cache is dropped (section 18.4), so
-the snapshot holds no code tree sha. An executor then holds the snapshot and the plan, and passes
-both to pure functions only (R3 purity finding).
+the checkout and passes it to a loader, and the values make a `RepoSnapshot`, which
+`core/context.py` defines (section 2.2). The rows files go to `load_row_schema` in
+`datadesk.shell.loaders.rows`, which reads them with strict pydantic models (section 12.5), and
+the catalog, the registry and the index to pure functions of the core. The snapshot holds
+`catalog: SourceCatalog` and `index: ArchiveIndex`, from `CATALOG_PATH` in `gather.py` and
+`INDEX_PATH` in `core/fetch.py`, `registry: Registry`, from every `.toml` file under
+`REGISTRY_PATH`, and `rows`, one `RowSchemaSource` for each `<table>.toml` of `ROWS_PATH`.
+`gather_repo` returns `RepoSnapshot | Refused` (`Refused` of `registry/load.py`), with every
+finding of the checkout: each finding of the four loaders; `catalog_unreadable`,
+`index_unreadable`, `registry_unreadable` or `rowschema_unreadable` for a file that cannot be read
+or is not UTF-8, or a registry or rows folder that is not there; and `index_unreadable` when the
+index makes `parse_index` raise. Step 7 adds the TOML records. The parse cache is dropped (section
+18.4), so the snapshot holds no code tree sha. An executor then holds the snapshot and the plan,
+and passes both to pure functions only (R3 purity finding).
 
 `load_settings(environ)` reads `DATADESK_R2_ENDPOINT_URL`, `DATADESK_R2_ACCESS_KEY_ID`,
 `DATADESK_R2_SECRET_ACCESS_KEY` and `DATADESK_R2_ARCHIVE_BUCKET`, and no other variable. It returns
@@ -3409,11 +3418,11 @@ codes. The app turns three typer features off. `add_completion=False` drops
 `--install-completion`, which writes `~/.bashrc` or `~/.zshrc`. `rich_markup_mode=None` prints
 help and usage errors as click's plain lines, not in a box drawn with rich.
 `pretty_exceptions_enable=False` keeps typer's own traceback printing, on by default in typer
-0.28.0, from printing a line that skips `hide_keys`. Libraries read variables of their own. typer
-reads `TYPER_USE_RICH` when it is imported, `_DATADESK_COMPLETE` on every run, and
-`TYPER_STANDARD_TRACEBACK` when an exception reaches Python's hook, and click reads `COLUMNS`,
-`LINES` and the locale variables to lay out help and usage errors. Only `load_settings` and
-`load_release_settings` read the R2 settings.
+0.29.3, the version the lock holds, from printing a line that skips `hide_keys`. Libraries read
+variables of their own. typer reads `TYPER_USE_RICH` when it is imported, `_DATADESK_COMPLETE` on
+every run, and `TYPER_STANDARD_TRACEBACK` when an exception reaches Python's hook, and click reads
+`COLUMNS`, `LINES` and the locale variables to lay out help and usage errors. Only `load_settings`
+and `load_release_settings` read the R2 settings.
 
 Each later command takes the same shape. A typer command in `cli.py` reads the clock and the
 settings, builds `Deps`, calls one plain function that tests call directly, as `fetch` calls
@@ -3822,11 +3831,11 @@ Its fund and group tables are tuples. The row schema is data. Department spellin
 ```toml
 # datadesk/data/rows/qcmr_positions.toml (an excerpt)
 table = "qcmr_positions"
+key_part = "dept"                 # an entity row with no key has the key dept=<entity>
 root = "line=total_all_funds"     # every department hangs under the grand total (change 2)
 drop = ['^\(\d+\)\s', '^NOTE:']  # the footnotes and the notice under the first grid page's rows
 
 [[row]]
-key = "dept=phl_dept_police"
 kind = "subtotal"
 entity = "phl_dept_police"
 forms = ["{name} - Total"]        # QPOS-Q37; "Police" itself lives in the registry
@@ -3834,27 +3843,32 @@ forms = ["{name} - Total"]        # QPOS-Q37; "Police" itself lives in the regis
 [[row]]
 key = "breakdown=civilian|dept=phl_dept_police"
 kind = "breakdown"
-parent = "dept=phl_dept_police"
-within = "dept=phl_dept_police"
+parent = "dept=phl_dept_police"   # no within: the row sits within its parent
 labels = ["Civilian"]
 
 [[row]]
-key = "group=streets_with_sanitation"
-kind = "item"
+key = "group=streets_with_sanitation"   # a group's key is not its entity id
 entity = "phl_group_streets_sanitation"
-periods = [["2021-07-01", "2025-06-30"]]
+since = "2021-07-01"
+until = "2025-06-30"
 
 [[row]]
-key = "dept=phl_dept_streets"
-kind = "item"
-entity = "phl_dept_streets"
-periods = [["2025-07-01", ""]]    # "" leaves the end open
+entity = "phl_dept_streets"       # no kind: an item
+since = "2025-07-01"              # no until: the end is open
 
 [[row]]
 key = "line=total_all_funds"
 kind = "total"
 labels = ["TOTAL ALL FUNDS"]
 ```
+
+A row says four things the short way, and the long way still loads to the same `RowSource`. A
+row with `entity` and no `key` takes the key `RowKey.of(**{key_part: entity})`, of one part, so
+its file names `key_part`. A key the row writes wins, as each group row's does. A row with no
+`kind` is an `item`. A row with a `parent` and no `within` sits within its parent. `since` and
+`until` give one span, and either one left out leaves that end open. A row of two or more spans
+keeps `periods`, where `""` is an open end, as City Representative does. `since` or `until`
+beside `periods` is refused, and so is `""` as either one.
 
 The file holds the rows of FY2022 to FY2026. A row that every one of those 20 editions prints
 has no periods. Another row's period starts on the first day of the first quarter that prints
@@ -4545,7 +4559,7 @@ There are four kinds of era, and each lives in one place.
 | Kind of era | Lives in | Chosen by | Cross-check |
 |---|---|---|---|
 | Column layout | `ERAS` tuple in the table module | printed captions: `signature` all present, `excludes` all absent | `expected` date range; a mismatch is a BLOCK finding, fixed by widening the range in code |
-| Row set and labels | `periods` and `absent_editions` in `datadesk/data/rows/<table>.toml`; entity spellings in the registry | the edition's period and sha, in `schema_for` | `match_rows` fails on unknown, missing and duplicate rows |
+| Row set and labels | `periods`, or `since` and `until` for one span, and `absent_editions` in `datadesk/data/rows/<table>.toml`; entity spellings in the registry | the edition's period and sha, in `schema_for` | `match_rows` fails on unknown, missing and duplicate rows |
 | Line repairs and style rules | a named `Period` or a (fiscal year, fund) constant in the table module | the edition's period | a repair outside its window does not run |
 | Word source | `WordSourcePlan` records | the document sha and page | `compare_sources` where a record asks for it |
 
@@ -4770,8 +4784,11 @@ One home for each spelling (change 11):
 - An entity id has the shape `phl_[a-z0-9]+(_[a-z0-9]+)*`, as `phl_dept_police` does, and is
   never a printed spelling.
 - A row definition that names an entity carries no labels. `schema_for` fills them from
-  `labels_for` and the row's `forms` templates. `load_row_schema` refuses an entity row with
-  labels, and the lint repeats the check in CI.
+  `labels_for` and the row's `forms` templates. Such a row carries no key either when its file
+  names `key_part`, and takes the key of its entity under that part (section 5.1). A group row
+  keeps its key, since a group's key is not its entity id. `load_row_schema`, in
+  `datadesk.shell.loaders.rows`, refuses an entity row with labels, and the lint repeats the
+  check in CI.
 - An OCR misspelling or a one-edition misprint is an alias with an `editions` list of file
   hashes. It matches in that file only (QPOS-Q09, SUPOP-Q34).
 - A name's span is whole fiscal years. A spelling that changes inside a year is an alias with
@@ -5501,9 +5518,9 @@ kit size report that CI prints does.
 | `core/fetch.py` | `confirm_period`, `plan_fetch` | 230 |
 | `core/index.py` | archive index parse, render, add | 100 |
 | `core/records.py` | record types, TOML loaders, `records_for`, `unused_records`, `drop_noted_lines`, `illegible_pages`, `declared_run` | 370 |
-| `core/rowschemas.py` | `RegistryLabels`, `SchemaLabels`, `RowSource`, `RowSchemaSource`, `load_row_schema`, `schema_for` with registry labels and forms | 200 |
+| `core/rowschemas.py` | `RegistryLabels`, `SchemaLabels`, `RowSource`, `RowSchemaSource`, `schema_for` with registry labels and forms | 67 |
 | `core/registry/model.py` | entity, alias, relation and resolution types | 120 |
-| `core/registry/load.py` | `Refused`, `load_registry`, and the TOML record readers that `rowschemas` shares | 110 |
+| `core/registry/load.py` | `Refused`, `load_registry`, and the TOML record readers that the catalog shares | 110 |
 | `core/registry/resolve.py` | `resolve`, `resolve_fund`, `labels_for`, `normalize_printed_code` | 190 |
 | `core/registry/lint.py` | `lint_registry` | 170 |
 | `core/ocr.py` | `textract_to_document` | 90 |
@@ -5549,6 +5566,7 @@ kit size report that CI prints does.
 | `shell/ports.py` | the six protocols, the conditions, `PreconditionFailed`, `EffectError`, `IntegrityError`, `Deps`, `given` | 80 |
 | `shell/settings.py` | `Settings`, `ReleaseSettings`, `load_settings(environ)`, `load_release_settings(environ)`, `hide_keys` | 50 |
 | `shell/gather.py` | `gather_repo` | 110 |
+| `shell/loaders/rows.py` | `load_row_schema`, its private pydantic models and the four short forms of a row | 179 |
 | `shell/adapters/http_saved.py` | `Http` adapter over a folder that a browser saved (step 3) | 50 |
 | `shell/adapters/http_httpx.py` | live `Http` adapter (step 13) | 60 |
 | `shell/adapters/s3.py` | `ObjectStore` adapter, `s3_store`, `release_store` | 140 |
@@ -5563,10 +5581,14 @@ kit size report that CI prints does.
 | `shell/run_release.py` | release executor: `Released`, `StagingCorrupted`, `staged_key`, `release_key`, `run_release`, `load_previous_release` | 75 |
 | `shell/report.py` | printing findings, plans and gates: `render_gates`, `render_plan`; from step 4, the crop file's `CropRow` and `read_crop_rows`, `row_line`, and the row bands and sheet that `datadesk crops` draws | 140 |
 | `shell/cli.py` | `datadesk` commands on typer | 246 |
-| **total** | 76 modules | **10,161** |
+| **total** | 77 modules | **10,207** |
 
 `datadesk/data/` holds data, not code: `catalog.toml`, `rows/*.toml` (one per table),
 `registry/`, `acks/` and `records/`. It is not in the line counts.
+
+The lines of `core/rowschemas.py` and `shell/loaders/rows.py` are counted, not estimated. They
+were counted when `load_row_schema` moved to the shell, where the two held 246 lines against the
+200 estimated for `core/rowschemas.py` alone (`docs/deviations/step-06.md`).
 
 ### 12.4 Totals
 
@@ -5574,10 +5596,10 @@ kit size report that CI prints does.
 |---|---:|---:|
 | `checkedtables` | 24 | 3,680 |
 | `phillyledger` | 8 | 840 |
-| `datadesk` (core 8,465, shell 1,696) | 76 | 10,161 |
-| **Grand total** | **108** | **14,681** |
+| `datadesk` (core 8,332, shell 1,875) | 77 | 10,207 |
+| **Grand total** | **109** | **14,727** |
 | QSMR, added in build step 14 | 13 | 1,290 |
-| Grand total with the QSMR | 121 | 15,971 |
+| Grand total with the QSMR | 122 | 16,017 |
 
 QSMR modules, for the last build step:
 
@@ -5714,7 +5736,22 @@ type = "forbidden"
 source_modules = ["checkedtables", "phillyledger", "datadesk"]
 forbidden_modules = ["typer"]
 ignore_imports = ["datadesk.shell.cli -> typer"]
+
+[[tool.importlinter.contracts]]
+name = "only the loaders import pydantic"
+type = "forbidden"
+source_modules = ["checkedtables", "phillyledger", "datadesk"]
+forbidden_modules = ["pydantic", "pydantic_core"]
+ignore_imports = ["datadesk.shell.loaders.* -> pydantic",
+                  "datadesk.shell.loaders.* -> pydantic_core"]
 ```
+
+Only `datadesk.shell.loaders` imports pydantic. A model there is private to its loader, which
+returns the core's dataclasses or `Refused`, so `datadesk.core`, `checkedtables` and
+`phillyledger` import none of it. No module imports `pydantic.experimental`. Ruff's `banned-api`
+is off outside `checkedtables` and `datadesk.core`, so
+`test_no_module_imports_pydantic_experimental` in `tests/test_workspace.py` reads the imports of
+every module under the three `packages/*/src` trees.
 
 `datadesk` depends on `phillyledger` and imports names of the reader's pure modules, as
 `release/encode.py` imports `Vocabulary` from `phillyledger.manifest`, never `phillyledger.api`
