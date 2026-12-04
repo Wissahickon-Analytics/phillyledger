@@ -1,13 +1,13 @@
 import ast
 import importlib
 import importlib.metadata
-import re
 import tomllib
 from pathlib import Path
 from types import ModuleType, SimpleNamespace
 
 import pytest
 from hypothesis import settings
+from packaging.requirements import Requirement
 
 REPO = Path(__file__).parents[1]
 ROOT_CONFTEST = REPO / "conftest.py"
@@ -33,13 +33,11 @@ def test_workspace_packages_import() -> None:
 
 def test_datadesk_requires_pydantic_and_typer_with_no_upper_bound() -> None:
     project = tomllib.loads(DATADESK_PROJECT.read_text(encoding="utf-8"))["project"]
-    named = {}
-    for requirement in project["dependencies"]:
-        name = re.match(r"[A-Za-z0-9._-]+", requirement)
-        assert name is not None, requirement
-        named[name.group()] = requirement
-    assert "pydantic" in named
-    assert "<" not in named["typer"]
+    named = {
+        requirement.name: requirement for requirement in map(Requirement, project["dependencies"])
+    }
+    assert (named["pydantic"].marker, named["typer"].marker) == (None, None)
+    assert named["typer"].specifier.contains("1000")
 
 
 def test_no_module_imports_pydantic_experimental() -> None:
