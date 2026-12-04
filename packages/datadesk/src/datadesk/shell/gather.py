@@ -1,4 +1,4 @@
-"""Read the checkout's files once, and hand their text to the pure loaders."""
+"""Read the checkout's files once, and hand their text to the loaders."""
 
 from pathlib import Path
 from typing import assert_never
@@ -11,7 +11,8 @@ from datadesk.core.fetch import INDEX_PATH
 from datadesk.core.index import parse_index
 from datadesk.core.registry.load import Refused, load_registry
 from datadesk.core.registry.model import Registry
-from datadesk.core.rowschemas import RowSchemaSource, load_row_schema
+from datadesk.core.rowschemas import RowSchemaSource
+from datadesk.shell.loaders.rows import load_row_schema
 
 CATALOG_PATH = "packages/datadesk/src/datadesk/data/catalog.toml"
 REGISTRY_PATH = "packages/datadesk/src/datadesk/data/registry"
