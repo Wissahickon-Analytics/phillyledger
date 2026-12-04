@@ -4784,11 +4784,10 @@ One home for each spelling (change 11):
 - An entity id has the shape `phl_[a-z0-9]+(_[a-z0-9]+)*`, as `phl_dept_police` does, and is
   never a printed spelling.
 - A row definition that names an entity carries no labels. `schema_for` fills them from
-  `labels_for` and the row's `forms` templates. Such a row carries no key either when its file
-  names `key_part`, and takes the key of its entity under that part (section 5.1). A group row
-  keeps its key, since a group's key is not its entity id. `load_row_schema`, in
-  `datadesk.shell.loaders.rows`, refuses an entity row with labels, and the lint repeats the
-  check in CI.
+  `labels_for` and the row's `forms` templates. Such a row may leave out its key when its file
+  names `key_part`, and then takes the key of its entity under that part (section 5.1).
+  `load_row_schema`, in `datadesk.shell.loaders.rows`, refuses an entity row with labels, and
+  the lint repeats the check in CI.
 - An OCR misspelling or a one-edition misprint is an alias with an `editions` list of file
   hashes. It matches in that file only (QPOS-Q09, SUPOP-Q34).
 - A name's span is whole fiscal years. A spelling that changes inside a year is an alias with
