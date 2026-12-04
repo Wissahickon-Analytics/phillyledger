@@ -1,16 +1,59 @@
+import ast
 import importlib
+import importlib.metadata
+import re
+import tomllib
 from pathlib import Path
 from types import ModuleType, SimpleNamespace
 
 import pytest
 from hypothesis import settings
 
-ROOT_CONFTEST = Path(__file__).parents[1] / "conftest.py"
+REPO = Path(__file__).parents[1]
+ROOT_CONFTEST = REPO / "conftest.py"
+DATADESK_PROJECT = REPO / "packages/datadesk/pyproject.toml"
+EXPERIMENTAL = "pydantic.experimental"
+
+
+def imports_experimental(node: ast.Import | ast.ImportFrom) -> bool:
+    match node:
+        case ast.Import(names=aliases):
+            names = [alias.name for alias in aliases]
+        case ast.ImportFrom(module=str(module), names=aliases, level=0):
+            names = [module, *(f"{module}.{alias.name}" for alias in aliases)]
+        case _:
+            names = []
+    return any(name == EXPERIMENTAL or name.startswith(f"{EXPERIMENTAL}.") for name in names)
 
 
 def test_workspace_packages_import() -> None:
     for name in ("checkedtables", "phillyledger", "datadesk.core", "datadesk.shell"):
         importlib.import_module(name)
+
+
+def test_datadesk_requires_pydantic_and_typer_with_no_upper_bound() -> None:
+    project = tomllib.loads(DATADESK_PROJECT.read_text(encoding="utf-8"))["project"]
+    named = {}
+    for requirement in project["dependencies"]:
+        name = re.match(r"[A-Za-z0-9._-]+", requirement)
+        assert name is not None, requirement
+        named[name.group()] = requirement
+    assert "pydantic" in named
+    assert "<" not in named["typer"]
+
+
+def test_no_module_imports_pydantic_experimental() -> None:
+    found = [
+        f"{path.relative_to(REPO)}:{node.lineno}"
+        for path in sorted(REPO.glob("packages/*/src/**/*.py"))
+        for node in ast.walk(ast.parse(path.read_bytes(), filename=str(path)))
+        if isinstance(node, ast.Import | ast.ImportFrom) and imports_experimental(node)
+    ]
+    assert found == []
+
+
+def test_no_installed_package_is_a_pydantic_plugin() -> None:
+    assert list(importlib.metadata.entry_points(group="pydantic")) == []
 
 
 def test_hypothesis_profile_is_derandomized() -> None:
