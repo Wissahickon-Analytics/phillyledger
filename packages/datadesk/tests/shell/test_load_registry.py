@@ -109,6 +109,21 @@ def test_no_text_is_the_empty_registry() -> None:
             id="unknown_field",
         ),
         pytest.param(
+            (("departments.toml", DEPARTMENTS.replace("first_fy = 2022", "first_fyy = 2022")),),
+            [("registry_unknown_field", "departments.toml:department 1")],
+            id="unknown_field_of_a_name",
+        ),
+        pytest.param(
+            (("aliases.toml", ALIASES.replace("last_fy = 2025", "last_fyy = 2025")),),
+            [("registry_unknown_field", "aliases.toml:alias 2")],
+            id="unknown_field_of_an_alias",
+        ),
+        pytest.param(
+            (("relations.toml", RELATIONS.replace("last_fy = 2023", "last_fyy = 2023")),),
+            [("registry_unknown_field", "relations.toml:relation 1")],
+            id="unknown_field_of_a_relation",
+        ),
+        pytest.param(
             (("departments.toml", '[[department]]\nid = "phl_dept_law"\nnames = ["Law"]\n'),),
             [("registry_wrong_type", "departments.toml:department 1")],
             id="name_not_a_table",

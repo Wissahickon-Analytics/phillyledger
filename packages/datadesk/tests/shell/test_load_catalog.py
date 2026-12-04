@@ -139,6 +139,11 @@ def test_the_empty_text_is_the_empty_catalog() -> None:
             id="an_unknown_field_of_a_withheld_record",
         ),
         pytest.param(
+            POSITIONS_TEXT.replace("[[dataset.withheld]]", "[[dataset.withhled]]"),
+            [("catalog_unknown_field", "qcmr_positions")],
+            id="an_unknown_field_of_a_dataset",
+        ),
+        pytest.param(
             POSITIONS_TEXT.replace('id = "qcmr_positions"', "id = 7"),
             [("catalog_wrong_type", "dataset 1")],
             id="a_dataset_id_that_is_not_a_string",
@@ -214,6 +219,12 @@ def test_the_empty_text_is_the_empty_catalog() -> None:
             POSITIONS_TEXT.replace('"The grid prints a footnote."', '""'),
             [("catalog_bad_value", "qcmr_positions")],
             id="a_withheld_record_with_an_empty_reason",
+        ),
+        pytest.param(
+            '[[dataset]]\nid = "qcmr_positions"\nvintage = "all_vintages"\n'
+            '[[dataset.withheld]]\nreason = ""\n',
+            [("catalog_bad_value", "qcmr_positions")],
+            id="a_withheld_record_with_every_field_empty",
         ),
     ],
 )
