@@ -523,7 +523,7 @@ to `docs/plans/step-06.md`.
   beside the `RepoSnapshot` that `gather_repo` returns it with.
   - The runs. Every case of the old refusal tests moved to `tests/shell/test_load_registry.py`
     and `tests/shell/test_load_catalog.py` with its code and subject unedited, and each new case
-    gave the code and subject it holds on the hand loaders first. The 4,500-digit integer and the
+    the hand loaders refused gave its code and subject there first. The 4,500-digit integer and the
     2,000-deep array, which raised out of the hand loaders, are now `registry_bad_value` and
     `catalog_bad_value`. The registry and the catalog of the checkout, printed field by field,
     are equal at `89b5390` and at this head, and so is the listing of the six blobs of the plan
