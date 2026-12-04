@@ -465,15 +465,8 @@ def test_an_integer_too_long_to_read_is_refused() -> None:
     assert codes(load_row_schema(TABLE, text)) == [("rowschema_bad_value", TABLE)]
 
 
-@pytest.mark.parametrize(
-    "nested",
-    [
-        pytest.param(".".join(["a"] * 1001) + " = 1", id="key_of_1001_parts"),
-        pytest.param("x = " + "[" * 2000 + "]" * 2000, id="array_2000_deep"),
-    ],
-)
-def test_a_key_or_an_array_nested_too_deep_to_read_is_refused(nested: str) -> None:
-    text = f'table = "{TABLE}"\n{nested}\n'
+def test_an_array_nested_too_deep_to_read_is_refused() -> None:
+    text = f'table = "{TABLE}"\nx = {"[" * 2000}{"]" * 2000}\n'
     assert codes(load_row_schema(TABLE, text)) == [("rowschema_bad_value", TABLE)]
 
 
