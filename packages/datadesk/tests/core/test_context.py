@@ -8,7 +8,7 @@ from checkedtables.records import CellRecords, ReviewedReading
 from checkedtables.refs import Box, Sha256
 from checkedtables.rows import RowSchema
 from checkedtables.table import Finding, Severity, Table, TableId
-from datadesk.core.context import Failed, ParseContext, Parsed
+from datadesk.core.context import Failed, ParseContext, Parsed, Refused
 from datadesk.core.domain import DocumentVersion, EditionKey, Period
 from datadesk.core.records import EditionNote, NoteKind, TablePages
 from datadesk.core.registry.model import Registry
@@ -105,3 +105,8 @@ def test_a_parsed_table_needs_its_cut() -> None:
     with pytest.raises(ValueError, match="1 tables and 0 cuts"):
         Parsed((table,), (), (), frozenset())
     assert Parsed((), (), (), frozenset()).tables == ()
+
+
+def test_refused_needs_a_finding() -> None:
+    with pytest.raises(ValueError, match="finding"):
+        Refused(())

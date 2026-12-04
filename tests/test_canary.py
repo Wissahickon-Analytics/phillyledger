@@ -27,10 +27,11 @@ from pyarrow import BufferReader
 from tests.test_registry_data import versions
 
 from checkedtables.refs import Sha256
-from datadesk.core.catalog import SourceCatalog, load_catalog
+from datadesk.core.catalog import SourceCatalog
 from datadesk.core.release.plan import MANIFEST, POINTER_KEY, SUMS, ReleaseBlocked, ReleasePlanned
 from datadesk.shell.adapters.pdf_pdfplumber import PdfPlumberReader
 from datadesk.shell.cli import check_command, release_command
+from datadesk.shell.loaders.catalog import load_catalog
 from datadesk.shell.ports import Deps, PdfReader
 from datadesk.shell.run_release import Released, run_release
 from phillyledger.manifest import FileFormat, FileRole, WithheldEntries, parse_manifest

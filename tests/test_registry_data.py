@@ -14,10 +14,10 @@ from checkedtables.text import normalize_label, parse_label, squash
 from datadesk.core.domain import DocumentVersion
 from datadesk.core.fetch import INDEX_PATH
 from datadesk.core.index import parse_index
-from datadesk.core.registry.load import load_registry
 from datadesk.core.registry.model import Registry
 from datadesk.core.rowschemas import RegistryLabels, RowSchemaSource, SchemaLabels, schema_for
 from datadesk.core.tables.qcmr_positions import TABLE
+from datadesk.shell.loaders.registry import load_registry
 from datadesk.shell.loaders.rows import load_row_schema
 
 REPO = Path(__file__).parents[1]

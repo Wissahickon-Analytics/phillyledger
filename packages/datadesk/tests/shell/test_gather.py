@@ -4,12 +4,12 @@ from pathlib import Path
 
 import pytest
 
-from datadesk.core.catalog import load_catalog
-from datadesk.core.context import RepoSnapshot
+from datadesk.core.context import Refused, RepoSnapshot
 from datadesk.core.fetch import INDEX_PATH
 from datadesk.core.index import parse_index
-from datadesk.core.registry.load import Refused, load_registry
 from datadesk.shell.gather import CATALOG_PATH, REGISTRY_PATH, ROWS_PATH, gather_repo
+from datadesk.shell.loaders.catalog import load_catalog
+from datadesk.shell.loaders.registry import load_registry
 from datadesk.shell.loaders.rows import load_row_schema
 
 REPO = Path(__file__).parents[4]
