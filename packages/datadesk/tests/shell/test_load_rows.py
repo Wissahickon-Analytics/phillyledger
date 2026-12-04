@@ -193,6 +193,11 @@ def test_since_and_until_give_one_span(ends: str, period: Period) -> None:
             id="key_part_with_a_separator",
         ),
         pytest.param(
+            short('entity = "phl_dept_police"', key_part="dept=fund"),
+            [("rowschema_bad_value", TABLE)],
+            id="key_part_with_an_equals_sign",
+        ),
+        pytest.param(
             short('entity = "phl_dept_police|fund=phl_fund_general"'),
             [("rowschema_bad_value", f"{TABLE}:row 1")],
             id="entity_id_with_a_separator",
@@ -324,6 +329,14 @@ def test_an_entity_row_with_labels_is_refused() -> None:
             row(f'{X_ROW}\nfollows = "line=total"'),
             [("rowschema_bad_value", f"{TABLE}:row 1")],
             id="follows_on_a_row_with_a_label",
+        ),
+        pytest.param(
+            row(
+                'key = "dept=phl_dept_law"\nkind = "item"\nentity = "phl_dept_law"\n'
+                'follows = "line=total"'
+            ),
+            [("rowschema_bad_value", f"{TABLE}:row 1")],
+            id="follows_on_an_entity_row",
         ),
         pytest.param(
             row('key = "line=x"\nkind = "item"\nlabel = "X"'),
