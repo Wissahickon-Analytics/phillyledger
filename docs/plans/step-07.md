@@ -162,11 +162,32 @@ the end of this plan lists the 56 files.
     index.
 17. **FY2007.** The feed also lists three FY2007 reports, and the 2010 page a fourth. Step 7
     does not index them, and step 8's check names FY07 Q4.
+18. **Most scanned grids lie sideways.** A scan's P-1 page holds one image and no glyph, so
+    fact 7's rule cannot see it. Tesseract read 48 of the 52 pages upright only after a
+    quarter turn, and the four of FY2008 Q1 and Q2 as they lie. Page 34 of FY2009 Q4 renders
+    as a portrait page with the table on its side.
+19. **A Textract response names no file and no page.** In three of the old responses,
+    `DocumentMetadata` is `{"Pages": 1}`, no block holds a page, and each box is a fraction
+    of the image, such as `Left` 0.468 and `Top` 0.069 for the word `TABLE`.
+20. **The reading rule of decision 13 is not built.** `transliteration_ok("(134)", "134")`
+    and `transliteration_ok("12 345", "12345")` are both true at `f2b2588`. Clause 5 of design
+    section 16.2 refuses the first and clause 4 the second. Decision 18 moved the rule to the
+    first step whose pages print its cases.
+21. **One wrong cell can fail two checks.** The old record of the District Attorney's total in
+    FY2008 Q2 says that General 424 and Other 111 give 535, that Civilian and Uniform also
+    give 535, and that the page prints 635. So `fund_split_prior` and `civilian_plus_uniform`
+    both fail by 100 on that one cell.
+22. **A row can print another row's prior year.** FY2020 Q4 page 33 prints 40, 0 and 40 as
+    the quarter-end counts of `Office of Education`. FY2021 Q1 page 35 prints 40, 0 and 40 as
+    the prior year of `Office of Children and Families`, whose quarter-end counts are 3, 0
+    and 3. Decision 23 left out 36 such cells of FY2024 and FY2025.
+23. **`datadesk crops` cannot make a sheet of readings.** It reads the text layer, takes a
+    page's first or last department row, and writes one `sheet.png`.
 
 ## The owner's answers
 
-The owner answered four questions in the Plan session, on December 5, 2026. Each row quotes
-what he was shown and his words or the option he picked.
+The owner answered five questions in the Plan session, on December 5, 2026, and one is open.
+Each row quotes what he was shown and his words or the option he picked.
 
 | # | What he was shown | His choice |
 |---|---|---|
@@ -174,20 +195,32 @@ what he was shown and his words or the option he picked.
 | 2 | That Python got HTTP 403 from the City on both hosts, and that sending a browser's name from a script "stays off the table for me whoever asks". Then: "Which way do you want for the City's 55 files: connect Chrome, or run the snippet yourself?" | "Connect Chrome" |
 | 3 | "Step 7 plan, question 1 of 2. The City's feed lists no report for June 30, 2009 (FY2009 Q4). The Wayback Machine's copy of the City's file is now saved: 65 scanned pages, cover "FOR THE PERIOD ENDING JUNE 30, 2009", Table P-1 on pages 34 and 35. The design's check for step 7 says "75 editions parse and 74 release", a count made before this file and FY2026 Q4 were known. With it there are 76 whole reports from FY2008 Q1 to FY2026 Q4. What should step 7 do with FY2009 Q4?" The option: "The Wayback file is indexed as a whole document, with its capture address and the way it came. The step's check becomes "76 editions parse and 75 release", recorded in design section 15 with your answer. FY2008 Q2 is still the one edition withheld." | "Index it: 76 and 75 (Recommended)" |
 | 4 | "Step 7 plan, question 2 of 2. 26 editions, FY2008 Q1 to FY2014 Q2, are scans that Textract reads. By decision 8, a number word under confidence 95 is unreadable until a reviewed reading record gives its value, and the design says the owner writes that record. In the old repo's Textract responses for these 52 pages, 322 of 16,532 number words are under 95, and 62 of them are in FY2008 Q2. The City's scans may give more or fewer. Who reads those cells?" The option: "The Build agent reads each such cell from a 200 dpi crop and writes the reading record with its page and reason. Each pull request gives you one contact sheet for each edition, crop beside value. A reading is released only after your look at its sheet, and every reading is still held to the exact row and column sums." | "Agent reads, you check (Recommended)" |
+| 5 | "Step 7 plan, question 4 of 4, from the Codex review. Decision 13, which you confirmed on November 23, lets a reviewed reading confirm the digits that extraction read, or restore a point, a sign or a pinned look-alike such as o for 0. It refuses a reading that changes a digit, as 65.8 to 85.8. So when the crop of a scanned cell shows other digits than Textract read, no reading can give the cell its number. What should happen to such a cell?" The option: "A null reading accepts the cell as unreadable. It publishes as a row with no value, beside the words Textract read, and the sums that need it go unchecked. Its edition still releases, and the manifest's notes count such cells. A second word source can fill it at a later step." | "No value for that cell (Recommended)" |
 
 The other option of question 3 was to leave FY2009 Q4 a gap and keep 75 and 74. The other
-options of question 4 were that he reads each cell himself, and a lower floor. He had asked
-for the Wayback search himself, and for a download by Python, which fact 1 answers.
+options of question 4 were that he reads each cell himself, and a lower floor. Those of
+question 5 were to hold the edition, and to let a reading change digits, which would change
+decision 13. He had asked for the Wayback search himself, and for a download by Python, which
+fact 1 answers.
 
-S7-A records answers 3 and 4 in design section 16 as decisions 29 and 30. Answer 4 changes
-design section 9, where the owner writes each reading.
+**Open question.** He was asked "question 3 of 4" with question 5, about fact 22: "What
+should the release do with every such cell from FY2008 to FY2021?" The options were "Leave
+them out (Recommended)", as decision 23 did, and "Publish as printed". His words: "I don't
+understnd this can you give me more detaik". The session then showed him the two rows of
+fact 22 as a table and both choices in plain words. Until he answers, shape 6 takes the
+recommended choice as a call he may overturn.
+
+S7-A records answers 3, 4 and 5 in design section 16 as decisions 29, 30 and 31, and the open
+question's answer as decision 32 once he gives it. Answer 4 changes design section 9, where
+the owner writes each reading.
 
 He was not asked about the rest of this plan, and reads it with the Codex review. Five of its
 choices decide what the release holds or how a number gets there. The archive takes the City's
 current files and not his copies (fact 3, shape 2). A scan's period is confirmed by its grid's
-title and not by its cover (shape 3). The reader turns a sideways page (shape 4). The scans are
-read by 52 new Textract calls, which cost money and need his go at the run (shape 7). The 12
-blank cells of FY2010 publish as rows with no value (shape 9).
+title and not by its cover (shape 3). The reader turns a sideways page, and a record turns a
+scanned one (shape 4). The scans are read by 52 new Textract calls, which cost money and need
+his go at the run (shape 7). The 12 blank cells of FY2010 publish as rows with no value
+(shape 9).
 
 ## Clauses
 
@@ -198,18 +231,19 @@ Root tests are in `tests/`. "The 76 tables" are those that `table_of` in
 | # | Clause | Owner | Test that proves it |
 |---|---|---|---|
 | C1a | 76 editions parse | S7-F | `test_each_edition_parses` in `tests/test_qcmr_positions.py`, and `test_each_held_report_parses_whole` in `tests/test_held_reports.py` |
-| C1b | 75 editions release | S7-I | `test_the_plan_releases_every_edition_but_fy2008_q2` in `tests/test_positions_release_plan.py`, and the release run |
-| C2 | The 12 known residual cells reproduce | S7-G | `test_the_twelve_known_residuals_reproduce` in `tests/test_positions_checks.py` |
+| C1b | 75 editions release | S7-I | `test_the_plan_releases_every_edition_but_fy2008_q2`, `test_an_indexed_edition_with_no_parse_is_left_out_by_name` and `test_an_edition_that_waits_for_ocr_is_left_out_and_the_others_release` in `tests/test_positions_release_plan.py`, and the release run |
+| C2 | The 12 known residual cells reproduce | S7-G | `test_the_twelve_known_residual_cells_reproduce` in `tests/test_positions_checks.py` |
 | C3 | FY2008 Q2 is withheld with its 11 open failures until the owner reviews it (decision 5) | S7-G | `test_fy2008_q2_is_withheld_with_its_open_failures` in `tests/test_positions_checks.py` |
 | C4 | Every other edition still releases (per-edition gate) | S7-G | `test_the_gate_of_fy2008_q2_stops_no_other_edition` in `tests/test_positions_checks.py` |
-| C5 | Every `TablePages` record is used | S7-F | `test_every_table_pages_record_is_used` and `test_an_unused_table_pages_record_stops_its_edition` in `tests/test_qcmr_positions.py` |
-| C6a | Each entity seam from FY2014 Q3 to FY2021 has paired fixtures | S7-C | `test_streets_is_two_departments_then_one_group_across_fy2018`, and one test for each other seam of shape 6 that the pages confirm, in `tests/test_qcmr_positions.py` |
-| C6b | Each entity seam from FY2008 to FY2014 Q2 has paired fixtures | S7-F | `test_city_rep_and_commerce_are_one_group_then_two_departments_across_fy2009`, and one test for each other seam of shape 6 that the pages confirm, same file |
-| L1 | From the step's list: the reports are indexed by sha | S7-A | `test_each_inventory_pair_is_indexed_once` and `test_each_edition_is_indexed_under_its_inventory_sha` in `tests/test_archive_inventory.py`, on 76 rows |
+| C5 | Every `TablePages` record is used | S7-F | `test_every_table_pages_record_is_used`, `test_an_unused_table_pages_record_stops_its_edition` and `test_a_wrong_table_pages_record_fails_its_edition` in `tests/test_qcmr_positions.py` |
+| C6a | Each entity seam from FY2014 Q3 to FY2021 has paired fixtures | S7-C | `test_streets_is_two_rows_then_one_group_across_fy2018`, and one test for each other seam of shape 6 that the pages confirm, in `tests/test_qcmr_positions.py` |
+| C6b | Each entity seam from FY2008 to FY2014 Q2 has paired fixtures | S7-F | `test_city_rep_and_commerce_are_one_group_then_two_departments_across_fy2009` and `test_streets_is_the_department_then_streets_transportation_across_fy2014`, and one test for each other seam of shape 6 that the pages confirm, same file |
+| L1 | From the step's list: the reports are indexed by sha | S7-A | `test_each_inventory_pair_is_indexed_once` and `test_each_edition_is_indexed_under_its_inventory_sha` in `tests/test_archive_inventory.py`, on 76 rows, and `test_the_saved_folder_gives_the_56_older_reports_once` in `packages/datadesk/tests/shell/test_fetch_command.py` |
 | L2 | From the step's list: `WordSourcePlan` records for scans | S7-D | `test_a_scan_is_read_from_its_archived_responses_alone` in `packages/datadesk/tests/core/test_parse_plan.py` |
 | L3 | From the step's list: `datadesk ocr --spend` for declared pages with no archived response | S7-D | `test_ocr_without_spend_calls_no_service` and `test_ocr_plans_only_declared_pages_that_lack_a_response` in `packages/datadesk/tests/shell/test_run_ocr.py` |
 | L4 | From the step's list: the seven records migrated | S7-G | `test_the_seven_old_records_give_seven_acknowledgments` in `packages/datadesk/tests/core/test_acks_migrate.py` |
-| P1 | From the head of section 15: every cell is compared with the pinned old release, and every difference is resolved on the page | S7-H | `test_every_released_cell_of_the_older_editions_matches_the_old_release` in `tests/test_positions_names.py` |
+| L5 | From decisions 13 and 18: the reading rule, for the cases the scans print | S7-E | `test_the_reading_rule_gives_each_result_of_section_16_2` in `packages/checkedtables/tests/test_lex.py`, and `test_a_count_cell_takes_no_reading_with_a_point` in `packages/checkedtables/tests/test_assemble.py` |
+| P1 | From the head of section 15: every cell is compared with the pinned old release, and every difference is resolved on the page | S7-H | `test_every_parsed_cell_of_the_older_editions_matches_the_old_release` and `test_every_released_cell_of_the_older_editions_matches_the_old_release` in `tests/test_positions_names.py` |
 
 C1a's first test builds a `Document` for each of the 76 editions from the fixtures of its two
 grid pages, with the commentary page where one prints. It requires a `Parsed` with one table,
@@ -218,20 +252,32 @@ FY2008 Q2 it requires no BLOCK finding. The second test takes the 76 editions fr
 and parses each whole report of the folder that `DATADESK_HELD_PDFS` names, the scans from
 their archived responses. It skips in CI, and the S7-F owner records the run.
 
-C2's test runs `check_all` on the 76 tables with the committed acknowledgments. It requires
-the 12 residuals of fact 13, each as a failure with that residual on that row and column, in
-its edition, and each covered by its acknowledgment. C4's test requires, from the same run, 76
-gates of which only FY2008 Q2's does not pass.
+C1b's first test plans a release from the 76 tables and requires rows of 75 editions, none of
+FY2008 Q2, and FY2008 Q2 named as left out with its reason. The second drops one edition's
+whole parse and requires that edition named as left out, on a first release and again after a
+release that held it, where its previous rows stay. The third takes one scan's response away
+and requires the same of that edition, with the rows of every other edition written
+(design section 4.5).
+
+C2's test runs `check_all` on the 76 tables with the committed acknowledgments. For each of
+the 12 cells of fact 13 it requires every failure whose total is that cell, by check id,
+residual, printed operands and whole-report page, and requires each one covered. One cell can
+fail two checks (fact 21), so the failures outnumber the cells, and S7-G lists them. C4's
+test requires, from the same run, 76 gates of which only FY2008 Q2's does not pass.
 
 C3's test requires that the gate of FY2008 Q2 does not pass, and pins each of its open
-failures by check, row, column, residual and printed operands. The 11 of the clause is the old
+failures by check, row, column, residual and printed operands, the fund splits and the
+variances apart from the one of Fire's Civilian and Uniform. The 11 of the clause is the old
 pipeline's count of its own reading (fact 13). If the new reading gives another set, S7-G
 does not reword the clause. It shows the two sets side by side with the page crops, and the
 difference waits for the owner's review, which decision 5 asks for anyway (hard rule 2).
 
 C5's first test parses the 76 and requires the used sets to hold every `TablePages` id in
 the checkout. The second gives one edition a second record for a table it lacks and requires
-`unused_record` on that edition's gate alone.
+`unused_record` on that edition's gate alone. The third builds a scan's document with a page
+before its grid, points the P-1 record at that page, and requires the parse to fail. With the
+right record it requires the two declared pages and the record's id. So a parser that
+searched for the band and ignored the record fails it (design section 2.2).
 
 C6a and C6b follow step 5's C5. Each test parses a fixture pair on the two sides of one seam
 and requires the row key and the entity on both sides. A seam is a quarter where a printed
@@ -239,10 +285,20 @@ label starts to name another entity, or where rows merge or split. Shape 6 lists
 candidates. A respelling of one entity is not a seam, and C1a's rule that every label resolves
 through the registry covers it.
 
-P1's test joins the release rows of the 56 older editions to the baseline by edition, mapped
-row key and column, one to one, as `test_every_released_cell_matches_the_pinned_old_release`
-does for the 20. A pair may differ only when `docs/evidence/resolved/qcmr_positions.tsv` holds
-it, with both values, the page and what the page prints there.
+L1's third test starts from the index of 20 lines and the 26 word source records, runs
+`fetch_command` on a saved folder twice, and requires 56 new lines after the first run and
+none after the second.
+
+L5's first test holds `transliteration_ok` to every row of the table of design section 16.2
+that names clauses 1 to 5.
+
+P1's first test joins the parsed cells of all 56 older editions to the baseline by edition,
+mapped row key and column, one to one, FY2008 Q2's 600 values among them. The 12 blank cells
+of fact 14 must be `Blank` cells with no old value. Its second test joins the release rows of
+the 55 that release, as `test_every_released_cell_matches_the_pinned_old_release` does for the
+20. In either test a pair may differ only when `docs/evidence/resolved/qcmr_positions.tsv`
+holds it, with both values, the page and what the page prints there. A cell with a null
+reading (answer 5) is such a pair.
 
 ## Shapes the design leaves open
 
@@ -257,17 +313,21 @@ pull request that builds a shape records it in `docs/design.md` and in
    8.4). `<stem>` is the fixture stem, such as `qcmr_2007_12_31`, since an edition id holds
    colons. `load_records` is in `datadesk.shell.loaders.records`, reads with private pydantic
    models and returns `RepoRecords | Refused`, as the other three loaders do. The types,
-   `records_for` and `unused_records` stay in `core/records.py`. Each table's reader lands
-   with its first record, as that module's docstring says, so step 7 builds no dash rule
-   reader. The
-   loader refuses, as findings: a record whose sha the index lacks or files under another
-   edition than its file's, two `TablePages` records of one file and table (F074), two CUTOFF
-   notes of one file or a value that is not `YYYY-MM` (F076), a reading whose digits fail
-   `transliteration_ok`, and an acknowledgment with an empty id (67-5) or an expectation with
-   no row or column (65-9). `RepoSnapshot` gains `records`. `parse_context` passes a file its
-   own notes, table pages and readings, and `check_all` adds `unused_record` for each record
-   of an edition's files that no parse used. A HEADER_ILLEGIBLE note counts as used only for
-   a page that `parse` cut and that prints the note's text (F065, F066).
+   `records_for` and `unused_records` stay in `core/records.py`. `RepoSnapshot` gains
+   `records`. `parse_context` passes a file its own notes, table pages and readings, and
+   `check_all` adds `unused_record` for each record of an edition's files that no parse used.
+   Each table's reader lands with its first record, as that module's docstring says, and
+   brings its own refusals:
+   - S7-A, `[[word_source]]`. A record's sha must be a version of the edition its file
+     names, once the index holds that edition. Before then the record waits, since a scan's
+     record must exist before its file is indexed (shape 3).
+   - S7-D, `[[table_pages]]`. Two records of one file and table (F074), and a turn that is
+     not 0, 90, 180 or 270.
+   - S7-E, `[[note]]` and `[[reading]]`. A reading whose text fails clause 1 or clause 6 of
+     the reading rule (shape 10). A HEADER_ILLEGIBLE note counts as used only for a page that
+     `parse` cut and that prints the note's text (F065, F066).
+   - S7-G, `[[acknowledgment]]`. An empty id (67-5), an expectation with no row or column
+     (65-9), and an expectation whose row key has an occurrence part (design section 3.2).
 2. **The archive takes the City's 55 files and one capture.** The catalog's
    `first_period_end` becomes `2007-09-30`. A `[[source.capture]]` table gives a file that the
    listing lacks: `period_end`, `url`, `title` and `found_on`, the page that links it.
@@ -275,21 +335,26 @@ pull request that builds a shape records it in `docs/design.md` and in
    digits of the capture's stamp. `FetchRequest` gains `via`, and the index line of FY2009 Q4
    says `wayback`. `fetch qcmr --saved` reads it from the saved folder, so S7-A copies the
    Wayback file there and lists its address in `responses.tsv`.
-3. **A scan's period is confirmed by its grid's title.** `plan_fetch` takes the word source
-   records. A new sha that a `WordSourcePlan` gives to Textract whole, with no pages named,
-   skips `confirm_period`, and its index line holds a null `printed_period`. Any other file
-   still needs its cover, so FY2027 Q1 stays out (QPOS-Q38). In `qcmr_positions.parse`, each
-   grid page must print `PERIOD ENDING` with the edition's period end, and the two `FISCAL
-   YEAR` headings must be the edition's fiscal year and the one before. Another date is BLOCK
-   `period_mismatch`, another year BLOCK `heading_mismatch`, and a file with a null
+3. **A scan's period is confirmed by its grid's title.** `fetch_command` gives `run_fetch`
+   the word source records of the snapshot, and `run_fetch` gives them to `plan_fetch`, which
+   takes `()` today. A new sha that a `WordSourcePlan` gives to OCR whole, with no pages
+   named, skips `confirm_period`, and its index line holds a null `printed_period`. Any other
+   file still needs its cover, so FY2027 Q1 stays out (QPOS-Q38). In `qcmr_positions.parse`,
+   each grid page must print `PERIOD ENDING` with the edition's period end, and the two
+   `FISCAL YEAR` headings must be the edition's fiscal year and the one before. Another date
+   is BLOCK `period_mismatch`, another year BLOCK `heading_mismatch`, and a file with a null
    `printed_period` whose grid pages print no date is BLOCK `period_unconfirmed`. The rule
    runs on all 76 editions, which closes finding 4 of `docs/reviews/codex-2026-12-03.md`.
-4. **The reader turns a sideways page.** When more than half of a page's glyphs are drawn a
-   quarter turn round the same way, `PdfPlumberReader` reads the page in the frame a quarter
-   turn on from its `/Rotate` (fact 7). `words`, `render` and `Page.rotation` use that one
-   frame, so a crop of such a page is upright. Every other page reads as today. `WORDS`
-   becomes 2, so every word key changes, and the 56 fixtures regenerate on purpose with
-   another tool string and the same words and rules.
+4. **Each page is read in one upright frame.** One function gives a page's frame, and
+   `words`, `render`, `Page.rotation`, the Textract call and every crop use it.
+   - A page with glyphs. When more than half of them are drawn a quarter turn round the same
+     way, the frame is a quarter turn on from the page's `/Rotate` (fact 7). Every other such
+     page reads as today. `WORDS` becomes 2, so every word key changes, and the 56 fixtures
+     regenerate on purpose with another tool string and the same words and rules.
+   - A page with no glyph has no frame of its own (fact 18). Its `TablePages` record gains
+     `turn`, the clockwise turn that sets its pages upright, which a person reads from the
+     rendered page. A wrong turn gives Textract a page on its side, and the title rule of
+     shape 3 then stops the edition.
 5. **The band is `TABLE P-1` in capitals, as whole words.** `_is_p1` no longer upper-cases
    the band and no longer takes `TABLE P-10` (F067, fact 9). So no text edition needs a
    `TablePages` record, and the 26 records are the scans'.
@@ -299,64 +364,95 @@ pull request that builds a shape records it in `docs/design.md` and in
    `tests/golden/qcmr_positions_rows_at_9c9b203.toml` and its test. A name takes fiscal
    years, and a spelling that the scans alone print is an alias with the shas of its files
    (design section 7.2). The seam candidates, from facts 10 and 11:
-   - S7-C: the two Streets rows to FY2017 Q4, then `group=streets_with_sanitation` from FY2018
-     Q1. Community Schools and Pre-K, Education, and Children and Families, FY2019 Q4 to
-     FY2021 Q1. The two Planning and Development rows of FY2018.
-   - S7-F: `City Rep. / Commerce` to FY2008 Q4, then two departments. Fairmount Park and
-     Recreation, then Parks and Recreation, FY2010 Q4 to FY2011 Q4. `Streets` to FY2013 Q4
-     against `Streets - Transportation` from FY2014 Q1.
-   - `Commerce` is `group=commerce_with_aviation` in every edition to FY2023, by the footnote
-     the FY2024 editions print (decision 21). `Streets` and `Commerce` get years in the
-     registry so that neither resolves to its department before FY2026 and FY2024.
-   - `City Rep. / Commerce` is a group that the page names, so design section 7.2 loses the
-     sentence that no page names a group (F055).
+   - `Streets` is the department in FY2008 to FY2013 and from FY2026 (QPOS-Q12, design
+     section 5.1). No row prints the bare label in FY2014 to FY2017, where `Streets -
+     Transportation` and `Streets - Sanitation` print. It is `group=streets_with_sanitation`
+     in FY2018 to FY2025. S7-F pins the ids on the two sides of FY2013 Q4 and FY2014 Q1, and
+     S7-C those of FY2017 Q4 and FY2018 Q1.
+   - `Commerce` is `group=commerce_with_aviation` in every edition from FY2009 to FY2023, by
+     the footnote the FY2024 editions print (decision 21). In FY2008 the row is `City Rep. /
+     Commerce`, a group that the page names, so design section 7.2 loses the sentence that no
+     page names a group (F055). The registry's names `Streets` and `Commerce` take years.
+   - S7-C also: Community Schools and Pre-K, Education, and Children and Families, FY2019 Q4
+     to FY2021 Q1, and the two Planning and Development rows of FY2018.
+   - S7-F also: Fairmount Park and Recreation, then Parks and Recreation, FY2010 Q4 to FY2011
+     Q4.
+   - A prior-year cell that prints the count of the row its row replaced (fact 22) is left
+     out by a `[[dataset.withheld]]` record with its reason, as decision 23 did. This is the
+     open question, so each record is a call the owner may overturn. The pull request that
+     adds one tests the release rows of that row's prior year on both sides.
 
    Whether two labels are one entity is often not printed. The Build takes the old registry's
    reading where no page settles it, lists each such choice in its pull request under "Calls
    the owner may overturn", and records it in `docs/deviations/step-07.md` (`CLAUDE.md`,
    "Fewer stops in a build").
-7. **OCR.** A scan has one `WordSourcePlan`, with source `textract`, no pages and no compared
+7. **OCR.** A scan has one `WordSourcePlan`, with source `ocr`, no pages and no compared
    source, and one `TablePages` record. `plan_parse` gives such a file one word job for its
-   declared pages alone, read from the archived responses at
-   `ocr/<sha>/<page>/<config-hash>.json` (design section 4), and `ocr_missing` lists the
-   declared pages with no response. `run_parse` returns `OcrNeeded` before it reads anything
-   when one is missing. `datadesk ocr` prints the plan, and with `--spend` renders each page at
-   300 dpi, calls `AnalyzeDocument` with `TABLES`, as the old repo did, and writes the raw
-   response once with `put_immutable`. `textract_to_document` maps each WORD block to a word
-   with its box in page points and its confidence, in the frame of `render`. `Page` refuses
-   an OCR word with no confidence or with a style (the note "What an OCR word carries").
-   `ObjectStore` gains `list`, and `Deps` gains `ocr`. `load_settings` reads
-   `DATADESK_TEXTRACT_ACCESS_KEY_ID`, `DATADESK_TEXTRACT_SECRET_ACCESS_KEY` and
-   `DATADESK_TEXTRACT_REGION`, and only `ocr` needs them. `datadesk fixture` writes an OCR
-   page's fixture from its archived response.
-8. **A page with no drawn rule binds a shared caption in order.** A scan has no rule band, so
-   a caption that several groups share, such as `General`, binds its occurrences from left to
-   right to the groups in the order their own captions print. Groups out of the era's order
-   are still `columns_out_of_order`. `bound_by` stays `caption` on such a page, and
-   `to_release_rows` takes what each page was bound by from the cut. A page whose captions
-   Textract cannot give gets a HEADER_ILLEGIBLE note and binds by lane order (design section
-   2.2). S7-E reports how many of the 52 pages need one.
-9. **Blank cells and the confidence floor.**
+   declared pages alone, and `ocr_missing` lists the declared pages with no archived
+   response.
+   - An edition with a missing response stops alone. Its tables are not parsed, its gate
+     holds BLOCK `ocr_missing`, and every other edition parses, checks and releases (design
+     sections 4.5 and 18). Design section 4.4 loses the `OcrNeeded` that stopped the run.
+   - `datadesk ocr` prints the plan. With `--spend` it renders each page at 300 dpi in its
+     frame, calls `AnalyzeDocument` with `TABLES`, as the old repo did, and writes one object
+     with `put_immutable` at `ocr/<sha>/<page>/<config-hash>.json` (design section 4).
+   - A response names no file, page or size (fact 19). So the object is an envelope that a
+     pure function of `core/ocr.py` builds: the file's sha, the page, the config, the turn,
+     the page's width and height in points in its frame, the sha256 of the raw response, and
+     the raw response as text. `textract_to_document` takes the envelopes. It refuses one
+     whose sha, page or config is not its key's, or whose response has another sha256, and it
+     gives each WORD block a word with its confidence and its box in page points.
+   - `Page` refuses an OCR word with no confidence or with a style (the note "What an OCR
+     word carries"). `ObjectStore` gains `list`, and `Deps` gains `ocr`. `load_settings`
+     reads `DATADESK_TEXTRACT_ACCESS_KEY_ID`, `DATADESK_TEXTRACT_SECRET_ACCESS_KEY` and
+     `DATADESK_TEXTRACT_REGION`, and only `ocr` needs them. `datadesk fixture` writes an OCR
+     page's fixture from its archived envelope.
+8. **A page with no drawn rule binds a shared caption in printed order.** A scan has no rule
+   band. There the k-th occurrence, from the left, of a caption that several groups share,
+   such as `General`, binds to the group whose own caption prints k-th from the left. The
+   binding follows the printed order of the groups and never the era's, so a page that swaps
+   two groups gives `columns_out_of_order` (design section 2.2). `bound_by` stays `caption`
+   on such a page, and `to_release_rows` takes what each page was bound by from the cut. A
+   page whose captions Textract cannot give gets a HEADER_ILLEGIBLE note and binds by lane
+   order. S7-E reports how many of the 52 pages need one.
+9. **Blank cells, the floor, and cells with no value.**
    - A value cell with no word is BLOCK `blank_cell` on its edition, unless a note of the new
      kind `BLANK_CELL` names its page, its row's printed label and its column. This closes
      68-2, where a number read as blank passed the gate. `NoteKind` gains the member with its
      pin and its design line (hard rule 6). Fact 14's 12 cells get 12 notes.
-   - A cell that a note makes blank publishes as a row with `value` null, an empty `printed`,
-     the box of its lane and line, and the proof `unchecked`. `to_release_rows` still raises
-     for a dash, a not-applicable mark and an accepted `Unreadable`, which step 9 shapes.
+   - A cell that a note makes blank publishes as a row with `value` and `printed` null, the
+     box of its lane and line, and the proof `unchecked`. The CSV reader gives null for an
+     empty field, so an empty `printed` would not read back.
+   - A cell with a null reading publishes as a row with `value` null, `printed` the words
+     Textract read, `review_id` the reading's id and the proof `unchecked` (answer 5). The
+     dataset's notes say how many such rows a release holds, and a test holds the count.
+   - `to_release_rows` still raises for a dash and a not-applicable mark, which step 9
+     shapes.
    - A cell with any OCR word under the floor is `Unreadable` with `low_confidence`, an OCR
      dash or not-applicable mark included (F027, F039). A reading that is refused or stale
      leaves it `Unreadable` (F028). `verify_cell_provenance` applies the floor as `assemble`
      does (68-16). `apply_reading` holds a reading to the cell's box and word source as well
      as its text (68-4). The source of a cell's rules is its own page's (F038).
-10. **Readings follow answer 4.** For each cell under the floor the Build agent reads a 200
-    dpi crop and writes a `[[reading]]` with the fields of `ReviewedReading`: the page, the
-    box, the source, the text seen, the value and a reason that names the crop.
-    `docs/evidence/crops/qcmr_positions_readings.tsv` lists every such cell, and `datadesk
-    crops` makes one sheet for each edition from it. The owner's look at the sheets comes
-    before the release run of S7-I, and that pull request records his words, as step 4
-    recorded his look at the row crops. A reading he corrects is edited before the run.
-11. **Acknowledgments.** The loader reads each expectation as design section 8.4 writes it,
+10. **The reading rule is decision 13's, for the cases the scans print.** `transliteration_ok`
+    takes clauses 1 to 5 of design section 16.2. `apply_reading` takes clause 6, where every
+    step 7 reading is on an OCR page, and clause 8, a reading that confirms the number the
+    words already read. `load_records` runs clauses 1 and 6, which need only the record's
+    text and source. `assemble` knows the column, so it refuses a reading with a point in a
+    count column, and a count cell with two number words takes a null reading alone, since
+    VAL calls that two cells in one lane. Clause 7, clause 8 on a text layer and the marks
+    of an `Unreadable` cell wait for step 8, whose cash pages print them (decision 18).
+11. **Readings and their sheets follow answers 4 and 5.** For each cell under the floor the
+    Build agent reads a 200 dpi crop and writes a `[[reading]]` with the fields of
+    `ReviewedReading`. The reading confirms Textract's digits, restores a sign or a pinned
+    look-alike, or is null when the crop shows other digits. A sum that fails on a scan sends
+    the agent to the crops of its operands, and a cell that Textract misread at any
+    confidence gets a null reading. `datadesk readings <folder>` is a new command, since
+    `crops` cannot do it (fact 23). For each reading in the checkout it cuts the reading's
+    box from the page in its frame, and it writes one sheet for each edition with the crop,
+    the words seen and the value. A test holds the sheets to the records one to one. The
+    owner's look at the sheets comes before the release run of S7-I, and that pull request
+    records his words, as step 4 recorded his look at the row crops.
+12. **Acknowledgments.** The loader reads each expectation as design section 8.4 writes it,
     with `operands`, the total first and the parts sorted, and sorts parts that a record
     gives in another order. A dash read as zero is written `"0"` (67-12). `AckKind` joins
     `test_closed_lists_are_pinned` (67-11). `check_all` matches the acknowledgments of an
@@ -364,15 +460,19 @@ pull request that builds a shape records it in `docs/design.md` and in
     matches no table is BLOCK `check_set_unmatched` (finding 2 of the December 3 review).
     `propose_rekey` and `LegacyAck` are in `core/acks_migrate.py`. `datadesk acks migrate
     <file>` reads the old records, runs the new checks and prints the proposed TOML, which
-    the pull request shows beside the old records. The seven land in six files of
+    the pull request shows beside the old records. An old record becomes one acknowledgment
+    with an expectation for every failure its cell causes, each with its check id, its
+    operands and its page in the whole report. The seven land in six files of
     `data/acks/qcmr_positions/`.
-12. **The release lists every edition it leaves out.** `plan_release` names each indexed
-    edition that it does not write, whether its gate is closed or no parse gave it a table
-    (finding 3, 72-5). The dataset's notes in `catalog.toml` name FY2008 Q2 and say why
-    (decision 5), and the manifest carries them.
-13. **What step 7 leaves for a later step.** Each waits for the step that first needs it, and
+13. **The release accounts for every indexed edition.** `check_all` reads the index. A
+    current edition of a dataset's series that no parse gave a table gets a `CheckedEdition`
+    whose gate holds BLOCK `not_parsed`, so `plan_release` names it as left out and keeps its
+    previous rows (finding 3, 72-5). The dataset's notes in `catalog.toml` name FY2008 Q2 and
+    say why (decision 5), and the manifest carries them.
+14. **What step 7 leaves for a later step.** Each waits for the step that first needs it, and
     S7-I moves its note in `docs/plan-notes.md`.
     - Step 8: an operand that names its table (67-1), the compared source of a word job, the
+      rest of the reading rule (shape 10), the refusal of a second CUTOFF note (F076), the
       FY2007 reports (fact 17), and `datadesk fixture` and `crops` messages for wrong bytes
       (73-14) with the retry of an archive read (73-10).
     - Step 9: the dash rule reader, and the row of a dash or a not-applicable mark.
@@ -388,8 +488,9 @@ One GitHub stack, bottom first. Each pull request also touches `docs/design.md`,
 `packages/checkedtables/tests/test_library_shape.py` for the kit types and lists it changes,
 `tests/test_purity.py` for the outside names its pure modules import, and `CLAUDE.md` when it
 adds a command. Paths below drop `packages/` and the `src` folders. A test of step 5 or 6 that
-walks the index or counts 20 (fact 16) is held to "the 20 editions of FY2022 to FY2026" by a
-named range, and never loosened.
+holds a claim about the 20 editions of FY2022 to FY2026 (fact 16) keeps that claim under a
+named range, and is never loosened. A test that the design asks of every indexed edition
+grows with the index.
 
 ### S7-A, `step-07/a-archive`: the records file and the 56 older reports
 
@@ -397,16 +498,18 @@ Builds on `main`. `feat(datadesk): archive the QCMR reports of FY2008 to FY2021`
 
 - Files: `datadesk/core/records.py`, `context.py`, `parse_plan.py`, `checks/run.py`,
   `fetch.py`, `watch.py`, `catalog.py`, `datadesk/shell/loaders/records.py` and its
-  `catalog.py`, `datadesk/shell/gather.py`, `cli.py`, their tests,
-  `datadesk/data/catalog.toml`, `data/index.jsonl`,
-  `data/records/qcmr/` with 26 `[[word_source]]` tables, `docs/evidence/inventory/qcmr.tsv`,
-  `tests/test_archive_inventory.py`, `tests/test_held_reports.py`.
-- Owns L1. Builds shapes 1 to 3 but the title rule, and records decisions 29 and 30 and the
-  check's new first sentence. Proves on built texts each refusal of shape 1, that an unused
-  record stops its own edition alone, that a scan's sha is indexed with a null period, and
-  that the same sha with no record is refused as `period_unreadable`. Proves that fetching
-  the saved folder again adds nothing. The inventory's 56 new rows hold the shas of the table
-  at the end, and `checked` holds the day `shasum` of the saved file equalled that sha.
+  `catalog.py`, `datadesk/shell/gather.py`, `run_fetch.py`, `cli.py`, their tests,
+  `datadesk/data/catalog.toml`, `data/index.jsonl`, `data/records/qcmr/` with 26
+  `[[word_source]]` tables, `docs/evidence/inventory/qcmr.tsv`,
+  `tests/test_archive_inventory.py`, `tests/test_held_reports.py`,
+  `tests/test_table_catalog.py`.
+- Owns L1. Builds shapes 1 to 3 but the title rule, and records the decisions and the
+  check's new first sentence. Proves on built texts the refusals of a word source, that an
+  unused record stops its own edition alone, that a scan's sha is indexed with a null
+  period, and that the same sha with no record is refused as `period_unreadable`. The
+  catalog test counts three scopes for each of the 76 indexed editions, 228 in all (F078).
+  The inventory's 56 new rows hold the shas of the table at the end, and `checked` holds the
+  day `shasum` of the saved file equalled that sha.
 - Runs, recorded in the pull request, after the owner's go: `datadesk fetch qcmr --saved`,
   which writes 56 PDFs of 260,217,898 bytes to the archive bucket.
 
@@ -416,11 +519,11 @@ Builds on S7-A. `feat(datadesk): read a page whose text is drawn sideways`.
 
 - Files: `datadesk/shell/adapters/pdf_pdfplumber.py`, its tests, the 56 word fixtures, four
   new ones for FY2014 Q3 and FY2016 Q2, `tests/test_word_fixtures.py`.
-- Builds shape 4. Proves that a page of each `/Rotate` of fact 7 reads as whole words that
-  start `TABLE P-1`, that its render is upright, and that a page with two turned glyphs reads
-  as before. Shows that each of the 56 fixtures differs from `main` in its tool string alone,
-  and that `test_only_the_variance_s_window_and_period_differ_from_release_2026_12_02`
-  passes untouched.
+- Builds the first half of shape 4. Proves that a page of each `/Rotate` of fact 7 reads as
+  whole words that start `TABLE P-1`, that its render is upright, and that a page with two
+  turned glyphs reads as before. Shows that each of the 56 fixtures differs from `main` in
+  its tool string alone, and that
+  `test_the_plan_of_the_20_tables_gives_the_pinned_data_files` passes untouched.
 - Runs, recorded: the fixture regeneration test on the saved folder.
 
 ### S7-C, `step-07/c-text-editions`: FY2014 Q3 to FY2021 Q4
@@ -428,62 +531,71 @@ Builds on S7-A. `feat(datadesk): read a page whose text is drawn sideways`.
 Builds on S7-B. `feat(datadesk): parse and check Table P-1 of FY2014 Q3 to FY2021 Q4`.
 
 - Files: `datadesk/core/tables/qcmr_positions.py`, `data/rows/qcmr_positions.toml`,
-  `data/registry/`, 60 word fixtures, `tests/test_qcmr_positions.py`,
-  `tests/test_p1_pages.py`, `tests/test_registry_data.py`, `tests/test_table_catalog.py`,
-  `tests/test_positions_checks.py`, `tests/test_rows_short_forms.py`, the golden rows file.
+  `data/registry/`, `data/catalog.toml`, 60 word fixtures, `tests/test_qcmr_positions.py`,
+  `tests/test_p1_pages.py`, `tests/test_registry_data.py`, `tests/test_positions_checks.py`,
+  `tests/test_positions_release.py`, `tests/test_rows_short_forms.py`, the golden rows file.
 - Owns C6a. Builds shapes 5 and 6 and the title rule of shape 3. Proves on the fixtures: the
   30 editions parse with no BLOCK finding, each with its two grid pages, its row count and
   ten columns bound by caption. No ink is lost on the 60 pages. Every department label
   resolves through the registry. The 30 gates pass with no acknowledgment (fact 8). A page
-  of FY2026 Q4 made to print `JUNE 30, 2025`, or `FISCAL YEAR 2027`, stops its gate. The
-  release rows of the 20 newer editions are unchanged.
+  of FY2026 Q4 made to print `JUNE 30, 2025`, or `FISCAL YEAR 2027`, stops its gate. No
+  release row gives Children and Families the 40 of fact 22. The pinned data files of the 20
+  newer editions are unchanged.
 - Runs, recorded: `test_each_held_report_parses_whole` on the 50 text reports.
 
 ### S7-D, `step-07/d-ocr`: Textract responses for the declared pages
 
 Builds on S7-C. `feat(datadesk): read declared pages of a scan through Textract`.
 
-- Files: `datadesk/core/ocr.py`, `parse_plan.py`, `records.py`,
-  `datadesk/shell/adapters/textract.py`, `s3.py`, `ports.py`, `settings.py`, `run_ocr.py`,
-  `run_parse.py`, `report.py`, `cli.py`, `loaders/records.py`, `checkedtables/words.py`,
-  their tests, `tests/shell/fakes.py`, `data/records/qcmr/` with 26 `[[table_pages]]`
-  tables.
-- Owns L2 and L3. Builds shape 7. Proves on built responses that a word's box, text and
-  confidence come from its WORD block, that a response of another page or file is refused,
-  and that a second `ocr` run plans nothing. Before the spend, the owner agent renders each
-  of the 52 declared pages and confirms its title by eye, since fact 5 is Tesseract's.
+- Files: `datadesk/core/ocr.py`, `parse_plan.py`, `records.py`, `checks/run.py`,
+  `datadesk/shell/adapters/textract.py`, `s3.py`, `pdf_pdfplumber.py`, `ports.py`,
+  `settings.py`, `run_ocr.py`, `run_parse.py`, `report.py`, `cli.py`, `loaders/records.py`,
+  `checkedtables/words.py`, their tests, `tests/shell/fakes.py`, `data/records/qcmr/` with
+  26 `[[table_pages]]` tables.
+- Owns L2 and L3. Builds shape 7 and the second half of shape 4. Proves on built envelopes
+  that a word's box, text and confidence come from its WORD block, that two envelopes
+  swapped under each other's keys are refused, that a second `ocr` run plans nothing, and
+  that one missing response closes its own edition's gate alone. Before the spend, the
+  owner agent renders each of the 52 declared pages, confirms its title by eye and reads
+  its turn, since facts 5 and 18 are Tesseract's. Page 34 of FY2009 Q4 is a test of the
+  turn.
 - Before the runs, the owner adds the three `DATADESK_TEXTRACT_*` values to `.env`.
-- Runs, each recorded and each after the owner's go in that session: one page against
-  Textract as the adapter's contract test, then `datadesk ocr --spend` for the 52 pages. The
-  pull request records the page count that Textract billed.
+- Runs, each recorded and each after the owner's go in that session: the adapter's contract
+  test on the first of the 52 pages, whose response is archived, then `datadesk ocr`, which
+  must plan 51, with `--spend`. That is 52 paid calls in all. The pull request records the
+  page count that Textract billed.
 
 ### S7-E, `step-07/e-ocr-pages`: what the kit does with an OCR page
 
 Builds on S7-D. `feat(checkedtables): bind and read a page that has no drawn rule`.
 
-- Files: `checkedtables/columns.py`, `pipeline.py`, `assemble.py`, `records.py`,
+- Files: `checkedtables/columns.py`, `pipeline.py`, `assemble.py`, `records.py`, `lex.py`,
   `datadesk/core/records.py`, `checks/run.py`, `release/provenance.py`, `release/rows.py`,
-  `loaders/records.py`, their tests, 52 word fixtures of the scans' grid pages,
-  `tests/test_p1_captions.py`.
-- Builds shapes 8 and 9. Proves on built pages each case of shape 9, with a number made
-  blank in a copy of a fixture stopping its gate. Proves on the 52 fixtures that each page
-  binds ten columns, and reports the pages that need a HEADER_ILLEGIBLE note and the count of
-  cells under the floor, edition by edition, beside fact 12.
+  `release/encode.py`, `datadesk/shell/loaders/records.py`, `report.py`, `cli.py`, their
+  tests, 52 word fixtures of the scans' grid pages, `tests/test_p1_captions.py`,
+  `tests/test_positions_release.py`.
+- Owns L5. Builds shapes 8 to 10 and the command of shape 11. Proves on built pages each
+  case of shape 9, with a number made blank in a copy of a fixture stopping its gate. Proves
+  that a blank cell's row and a null reading's row pass the release planner and read back
+  from both file formats. Proves on a fixture with no rule that two swapped group captions
+  give `columns_out_of_order`. Proves on the 52 fixtures that each page binds ten columns,
+  and holds the three groups' columns of each page to their printed places. Reports the
+  pages that need a HEADER_ILLEGIBLE note and the count of cells under the floor, edition
+  by edition, beside fact 12.
 
 ### S7-F, `step-07/f-scans`: FY2008 Q1 to FY2014 Q2
 
 Builds on S7-E. `feat(datadesk): parse Table P-1 of the 26 scanned editions`.
 
-- Files: `datadesk/data/rows/qcmr_positions.toml`, `data/registry/`, `data/records/qcmr/`
-  with the readings and the notes, `docs/evidence/crops/qcmr_positions_readings.tsv`,
-  `tests/test_qcmr_positions.py`, `tests/test_registry_data.py`, `tests/test_row_crops.py`,
-  `tests/test_held_reports.py`.
-- Owns C1a, C5 and C6b. Builds shapes 6 and 10 for the scans. Proves that every reading,
+- Files: `datadesk/data/rows/qcmr_positions.toml`, `data/registry/`, `data/catalog.toml`,
+  `data/records/qcmr/` with the readings and the notes, `tests/test_qcmr_positions.py`,
+  `tests/test_registry_data.py`, `tests/test_held_reports.py`.
+- Owns C1a, C5 and C6b. Builds shapes 6 and 11 for the scans. Proves that every reading,
   every note and every word source record is used, that each alias of an OCR spelling names
   its files, and that no ink is lost on the 52 pages.
-- Runs, recorded: `datadesk crops` for the reading sheets, and
+- Runs, recorded: `datadesk readings` for the sheets, and
   `test_each_held_report_parses_whole` on all 76. The pull request gives the owner the
-  sheets.
+  sheets and the count of null readings.
 
 ### S7-G, `step-07/g-acks`: acknowledgments, and FY2008 Q2 stays closed
 
@@ -492,7 +604,7 @@ Builds on S7-F. `feat(datadesk): load acknowledgments and migrate the seven old 
 - Files: `datadesk/shell/loaders/acks.py`, `datadesk/core/acks_migrate.py`, `checks/run.py`,
   `release/proof.py`, `cli.py`, `checkedtables/checks/acks.py`, their tests,
   `data/acks/qcmr_positions/`, `tests/test_positions_checks.py`.
-- Owns C2, C3, C4 and L4. Builds shape 11. Proves that a covered WARN failure is left out of
+- Owns C2, C3, C4 and L4. Builds shape 12. Proves that a covered WARN failure is left out of
   `render_text` (67-10), and that an acknowledgment whose residual no failure has stops its
   edition.
 - Runs, recorded: `datadesk acks migrate` on the old repo's file. If `uv.lock` still has no
@@ -507,20 +619,19 @@ Builds on S7-G. `test(datadesk): hold the older editions to the old release and 
   `tests/test_positions_names.py`, `tests/test_evidence.py`.
 - Owns P1. Tests and evidence alone. The baseline gains the 3,474 rows of fact 14, rebuilt
   from the old release under its pinned manifest. The labeled file gains cells of two scan
-  pages and two sideways pages, each tied to its row label and captions. Shows P1's test
-  failing on two departments swapped in one edition.
+  pages and two sideways pages, each tied to its row label and captions. Shows P1's tests
+  failing on two departments swapped in one edition, and the first failing on a changed
+  value of FY2008 Q2.
 - Stops for the owner's look at the four rendered pages and at the reading sheets of S7-F.
 
 ### S7-I, `step-07/i-release`: the release of 75 editions
 
 Builds on S7-H. `feat(datadesk): release Table P-1 from FY2008`.
 
-- Files: `datadesk/core/release/plan.py`, `shell/report.py`, their tests,
+- Files: `datadesk/core/checks/run.py`, `release/plan.py`, `shell/report.py`, their tests,
   `data/catalog.toml`, `tests/test_positions_release_plan.py`, `tests/test_canary.py`,
   `tests/test_catalog_data.py`, `docs/followups.md`.
-- Owns C1b. Builds shapes 12 and 13. Proves that the plan of the 76 tables writes 75
-  editions, names FY2008 Q2 as left out with its reason, and holds no row of it. Pins the
-  new data files.
+- Owns C1b. Builds shapes 13 and 14. Pins the new data files.
 - Runs, each recorded and each after the owner's go: `datadesk check`, `datadesk release
   <id>` as a plan, and then with `--publish`. Before the last, the owner reads the step's
   "Calls the owner may overturn" in one sitting.
@@ -531,28 +642,34 @@ Builds on S7-H. `feat(datadesk): release Table P-1 from FY2008`.
 1. **The City's scans may read worse than the old cuts.** Fact 12 counts other bytes, and the
    City's files of FY2008 are less than half the size of the owner's copies. S7-E reports the
    real count of cells under the floor before S7-F reads any.
-2. **Fact 5 is Tesseract's.** A wrong page in a `TablePages` record costs a paid call and
-   fails the title rule of shape 3. S7-D looks at each page first.
+2. **Facts 5 and 18 are Tesseract's.** A wrong page or turn in a `TablePages` record costs a
+   paid call and fails the title rule of shape 3. S7-D looks at each page first.
 3. **The frame rule on pages nobody looked at.** Fact 7 rests on five pages. S7-B counts the
    turned glyphs of every page of the 56 files, and shows that no page sits near one half.
-4. **A shared caption on a real scan.** Shape 8 is untried on OCR geometry. If the 52
-   fixtures show that it binds wrongly on any page, S7-E stops and proposes a scan of the 52
-   real pages before it writes a second rule.
+4. **A shared caption on a real scan.** Shape 8 is untried on OCR geometry, and a caption
+   word that Textract drops shifts every occurrence after it. If the 52 fixtures show that
+   it binds wrongly on any page, S7-E stops and proposes a scan of the 52 real pages before
+   it writes a second rule.
 5. **Margin digits and wrapped rows on scans.** Fact 11's prefixes may be the sideways page
    number, as on the text pages, or OCR noise (QPOS-Q10). `_LINE_NO` takes one or two digits
    and `I`. S7-F reads the word boxes and says which.
 6. **FY2008 Q2 may not give the 11.** C3's paragraph says what happens then.
-7. **The release bytes of the 20.** `WORDS` and the registry both change. S7-B, S7-C and S7-F
-   each show the pinned rows of release `2026.12.02` unchanged, or stop.
-8. **Textract is not repeatable.** A response is written once and never asked for again, so
+7. **A digit misread above the floor.** The floor does not see it. Only a sum that fails
+   does, and a row whose misread cell is in no failing sum publishes the wrong number.
+   Every P-1 cell is in a fund split or a variance and in a column sum, so one wrong digit
+   fails at least one. P1's comparison with the old release is the second net.
+8. **The release bytes of the 20.** `WORDS` and the registry both change. S7-B, S7-C and S7-F
+   each show `PINNED_DATA_FILES` of `tests/test_positions_release_plan.py` unchanged, or
+   stop.
+9. **Textract is not repeatable.** A response is written once and never asked for again, so
    the fixtures of S7-E come from the archived bytes. The first whole run reads 76 reports
-   and 52 responses, and S7-I records its time with no budget.
-9. **Codex's sandbox has no network.** It cannot reach R2 or Textract, so the owner agents
-   record the runs of S7-A, S7-D, S7-F and S7-I, and Codex reads the saved folder and the
-   fixtures.
-10. **Sizes.** Design section 12 gives `core/ocr.py` 90 lines, `adapters/textract.py` 80,
+   and 52 envelopes, and S7-I records its time with no budget.
+10. **Codex's sandbox has no network.** It cannot reach R2 or Textract, so the owner agents
+    record the runs of S7-A, S7-D, S7-F and S7-I, and Codex reads the saved folder and the
+    fixtures.
+11. **Sizes.** Design section 12 gives `core/ocr.py` 90 lines, `adapters/textract.py` 80,
     `core/acks_migrate.py` 140 and `core/records.py` 370. `shell/cli.py` is at 437 against 246
-    and gains two commands. S7-A, S7-D and S7-F are the largest diffs, and the readings of
+    and gains three commands. S7-A, S7-D and S7-E are the largest diffs, and the readings of
     S7-F may run to several hundred records.
 
 ## Notes this plan leaves
@@ -561,10 +678,11 @@ Builds on S7-H. `feat(datadesk): release Table P-1 from FY2008`.
 notes that name the step 7 plan: "What an OCR word carries", "The City's feed lists QCMR
 reports back to 2006", "What step 5 leaves for the step 7 plan", "The acknowledgment loader",
 "What an acknowledgment record must hold for the gate", "`verify_cell_provenance` applies no
-dash rule and no confidence floor", the step 5 and step 6 follow-ups for this plan, the three
-findings of the December 3 review, and "The short forms of the rows file". New notes: for
-step 8, the items of shape 13 and the FY2007 reports. For step 13, that the owner's copies
-are never a source (fact 3) and that the Wayback Machine holds the City's older uploads at
+dash rule and no confidence floor", "The loader's digit check and a footnoted reading
+disagree", the step 5 and step 6 follow-ups for this plan, the three findings of the December
+3 review, and "The short forms of the rows file". New notes: for step 8, the items of shape
+14. For step 13, that none of the owner's 55 copies of the QCMR of FY2008 to FY2021 has the
+City's sha (fact 3), and that the Wayback Machine holds the City's older uploads at
 `phila.gov/finance/pdfs/`, `phila.gov/investor/pdfs/` and `phila.gov/reports/pdfs/`. The note
 on FY2027 Q1 stays.
 
@@ -635,4 +753,31 @@ of a text edition are the run that fact 8's parse found. "Sideways" is fact 7.
 
 ## Codex review
 
-Not yet run.
+Codex reviewed commit `7799641f` on December 5, 2026. Its report is
+`.codex-review/step-07-plan-7799641f.md`. It checked the byte count and the sha of all 56
+saved files against the table above, and the old release's 3,474 rows and 34,728 cells. It
+raised 19 findings, 12 as blocking. Each was checked against the plan's own lines, the
+design, the code or a run. All 19 held, and the plan above is revised for each. Findings 8
+and 14 led to two more questions for the owner: answer 5, and the open question.
+
+| # | Finding | How it was confirmed | What changed |
+|---|---|---|---|
+| 1 | S7-A could not fetch the scans: the loader refused a record of a sha the index lacks, and the fetch passes no record | `run_fetch.py`, line 73, `plan_fetch(fetched, repo.index, ())`, and the plan's own shapes 1 and 3 | Shape 1: a word source record waits until its edition is indexed. Shape 3: the fetch passes the records. L1 gains a test from the index of 20 lines, run twice |
+| 2 | One missing OCR response stopped every edition | Design section 4.5: "An edition that still needs OCR is withheld the same way and the others release", and section 18 | Shape 7: that edition's gate holds `ocr_missing` and the rest go on. Tests in S7-D and in C1b |
+| 3 | Nothing accounted for an indexed edition with no parse | `ReleaseInputs` holds `checked`, `datasets` and `previous`, and finding 3 of the December 3 review | Shape 13: `check_all` reads the index and gives such an edition a closed gate. C1b gains a test, on a first release and a later one |
+| 4 | The frame rule cannot see a sideways scan, which has no glyph | Tesseract's best turn on the 52 pages: a quarter turn on 48, none on 4. Page 34 of FY2009 Q4 renders on its side | Fact 18. Shape 4: a `TablePages` record gives the turn of its pages, and S7-D reads it by eye |
+| 5 | An archived response cannot prove its file, page or page size | Three old responses: `{"Pages": 1}`, no page in any block, boxes as fractions | Fact 19. Shape 7: an envelope binds the response to its file, page, frame and config, and S7-D swaps two |
+| 6 | The registry would give the early `Streets` rows the wrong entity | `QPOS.md`, line 100, design section 5.1, and the plan's own fact 11 | Shape 6: the department in FY2008 to FY2013 and from FY2026. C6b pins FY2013 Q4 and FY2014 Q1 |
+| 7 | No code makes the owner's reading sheets | `report.py`, line 200: a crop row is `first` or `last`. `cli.py`, line 301, reads the text layer | Fact 23. Shape 11 and S7-E: `datadesk readings`, with a test that holds the sheets to the records one to one |
+| 8 | The reading check accepts a dropped sign and a joined pair | A run at `f2b2588`: both calls of fact 20 return true. Design section 16.2, clauses 4 and 5, and decision 18 | Fact 20, shape 10, L5 and S7-E. The owner's answer 5 says what a misread digit gets |
+| 9 | An empty `printed` does not read back, and an accepted unreadable cell stops the planner | `encode.py`, `_value_of`: an empty nullable field reads as null. `to_release_rows` raises for a cell that is not an `Amount` | Shape 9: `printed` null for a blank cell, and a row shape for a null reading. S7-E runs both through the planner and both formats |
+| 10 | P1 skipped the 600 values of FY2008 Q2, which has no release row | The plan's own P1 and C1b | P1 has two tests, on the parsed cells of all 56 and on the release rows of 55 |
+| 11 | A known residual could be covered under the wrong check | `qcmr-positions.yml`, lines 48 to 52 of the old repo: 424 and 111 give 535, and so do Civilian and Uniform | Fact 21, C2, C3 and shape 12: every failure of each cell, by check id, operands and page |
+| 12 | C5 passed with a parser that ignores the declared pages | The plan's own C5, and `qcmr_positions.py`, line 157, where the used id and the run are two values | C5 gains a third test, with a wrong record for P-1 itself |
+| 13 | Ten bound columns do not show that a shared caption bound rightly | Design section 2.2: "Binding equal fund captions by order would pass a page that swaps two groups" | Shape 8 binds by the groups' printed order. S7-E swaps two group captions and holds each group's columns to their printed places. Risk 4 |
+| 14 | The education seam left open who owns a prior-year count | A run on the City's bytes: the two rows of fact 22 | Fact 22 and shape 6. The owner was asked and asked for more detail, so the question is open |
+| 15 | The loader's refusals had two owners, and one was missing | The plan's own shape 1 and S7-A, and design section 3.2 on an occurrence key | Shape 1 gives each record kind's refusals to the pull request that lands its reader |
+| 16 | The catalog test would lose coverage if held to 20 | `tests/test_table_catalog.py`, lines 95 and 271: every indexed version, three scopes each | S7-A owns it and counts 228. The rule for old tests now tells a claim about the 20 from a claim about the index |
+| 17 | The paid run was 52 calls in one place and 53 in another | The plan's own answers section and S7-D | S7-D: the contract test's page is the first of the 52, and `ocr` then plans 51 |
+| 18 | The note for step 13 said more than fact 3 shows, against decision 4 | Design section 16, decision 4, on held copies of the supplemental reports | The note names the 55 QCMR copies alone |
+| 19 | Risk 7 named release `2026.12.02`, whose variance rows the pins no longer equal | `docs/progress.md`, the note on `PINNED_DATA_FILES` | Risk 8 and S7-B name `PINNED_DATA_FILES` |
