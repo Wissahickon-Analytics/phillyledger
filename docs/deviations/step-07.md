@@ -23,7 +23,7 @@ to `docs/plans/step-07.md`.
   2026, S7-A). Shape 1 puts the records in `data/records/<series>/<stem>.toml` and
   `load_records` in `datadesk.shell.loaders.records`. Design section 3.2 gave it
   `load_records(texts)` with a tuple of findings. It now takes the index too and returns
-  `RepoRecords | Refused`, because shape 1's refusal needs the index: once the index holds a
+  `RepoRecords | Refused`, because shape 1's refusal needs the index. Once the index holds a
   record's file, or the edition its records file names, the file must be a version of that
   edition, and before then the record waits. The build chose four more refusals: a sha indexed
   under another edition, two word sources of one file, a missing records folder, and an array of
