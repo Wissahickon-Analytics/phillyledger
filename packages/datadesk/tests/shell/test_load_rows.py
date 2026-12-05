@@ -14,8 +14,8 @@ from pydantic_core import InitErrorDetails
 from checkedtables.kinds import Presence
 from checkedtables.rows import RowDef, Truncation
 from checkedtables.table import RowKey, RowKind, Severity
+from datadesk.core.context import Refused
 from datadesk.core.domain import Period
-from datadesk.core.registry.load import Refused
 from datadesk.core.rowschemas import (
     RegistryLabels,
     RowSchemaSource,
@@ -23,7 +23,8 @@ from datadesk.core.rowschemas import (
     SchemaLabels,
     schema_for,
 )
-from datadesk.shell.loaders.rows import _finding, load_row_schema
+from datadesk.shell.loaders.findings import finding
+from datadesk.shell.loaders.rows import load_row_schema
 
 SCHEMA = """
 table = "qcmr_positions"
@@ -473,5 +474,5 @@ def test_an_array_nested_too_deep_to_read_is_refused() -> None:
 def test_a_pydantic_error_the_map_does_not_name_is_a_wrong_type() -> None:
     details = InitErrorDetails(type="bool_type", loc=("unit",), input=5)
     error = ValidationError.from_exception_data("row", [details])
-    finding = _finding(f"{TABLE}:row 1", error)
-    assert (finding.code, finding.subject) == ("rowschema_wrong_type", f"{TABLE}:row 1")
+    found = finding("rowschema", f"{TABLE}:row 1", error)
+    assert (found.code, found.subject) == ("rowschema_wrong_type", f"{TABLE}:row 1")

@@ -24,7 +24,7 @@ from datadesk.core.rowschemas import RowSchemaSource
 
 @dataclass(frozen=True, slots=True)
 class RepoSnapshot:
-    """What a command reads from the checkout, each file put through its pure loader.
+    """What a command reads from the checkout, each file put through its loader.
 
     `gather_repo` in the shell reads the files once and builds it, so the functions that plan,
     parse and check read the checkout as this value (design section 4).
@@ -46,6 +46,24 @@ class RepoSnapshot:
     index: ArchiveIndex
     registry: Registry
     rows: tuple[RowSchemaSource, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class Refused:
+    """Checkout text that a loader or `gather_repo` refuses, each problem as a BLOCK finding.
+
+    Raises
+    ------
+    ValueError
+        When there is no finding.
+    """
+
+    findings: tuple[Finding, ...]
+
+    def __post_init__(self) -> None:
+        """Refuse a refusal with no finding."""
+        if not self.findings:
+            raise ValueError("a refusal needs a finding")
 
 
 @dataclass(frozen=True, slots=True)

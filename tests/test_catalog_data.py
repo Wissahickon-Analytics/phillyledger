@@ -8,10 +8,10 @@ from datadesk.core.catalog import (
     SourceCatalog,
     SourceEntry,
     Withheld,
-    load_catalog,
 )
 from datadesk.core.tables.catalog import TABLES
 from datadesk.core.vintage import VintagePolicy
+from datadesk.shell.loaders.catalog import load_catalog
 
 CATALOG = files("datadesk") / "data" / "catalog.toml"
 PRIOR = ("prior_general", "prior_other", "prior_total")

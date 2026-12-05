@@ -96,8 +96,6 @@ PURE_IMPORTS: dict[str, tuple[str, ...]] = {
         "pyarrow.string",
         "re.compile",
         "re.escape",
-        "tomllib.TOMLDecodeError",
-        "tomllib.loads",
         "types.MappingProxyType",
         "typing.Any",
         "typing.Never",

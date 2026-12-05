@@ -510,3 +510,27 @@ to `docs/plans/step-06.md`.
   typer 0.29.3 still turns its own traceback printing on by default, so
   `pretty_exceptions_enable=False` stays. Design section 4 and `docs/principles.md` sections
   8.5 and 8.7.
+- **The registry and the catalog read with pydantic, in the shell, and `Refused` moves to
+  `core/context.py`** (December 4, 2026, the second pull request of
+  `docs/plans/rows-short-forms.md`). The owner's "Pydantic, all three" of December 3, 2026 covers
+  these two loaders. `load_registry` moves to `datadesk.shell.loaders.registry` and
+  `load_catalog` to `datadesk.shell.loaders.catalog`. Strict pydantic models private to each
+  read every record on its own, build the core's dataclasses, and turn a `ValueError` of a
+  dataclass's rule, such as an alias with no table, into the record's bad_value finding.
+  `datadesk.shell.loaders.findings` holds what the three loaders share: `built_by` and the map
+  from pydantic's error types to codes. `core/registry/load.py` is deleted with `RecordError`
+  and the eight record readers, and the core reads no TOML. `Refused` moves to `core/context.py`,
+  beside the `RepoSnapshot` that `gather_repo` returns it with.
+  - The runs. Every case of the old refusal tests moved to `tests/shell/test_load_registry.py`
+    and `tests/shell/test_load_catalog.py` with its code and subject unedited, and each new case
+    the hand loaders refused gave its code and subject there first. The 4,500-digit integer and the
+    2,000-deep array, which raised out of the hand loaders, are now `registry_bad_value` and
+    `catalog_bad_value`. The registry and the catalog of the checkout, printed field by field,
+    are equal at `89b5390` and at this head, and so is the listing of the six blobs of the plan
+    of the 20 tables.
+  - A source still gives every problem, in the hand loader's order, and a registry record or a
+    dataset its first. A record with two problems may name another first problem than the hand
+    loader did: an unknown field beside a wrong type gives the wrong type, as in the rows
+    loader. A finding's words are pydantic's.
+  - Design sections 1.4, 2.2, 3.2, 4, 9, 11.1, 12.3 and 12.4, and `docs/principles.md` section
+    8.7.

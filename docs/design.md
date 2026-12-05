@@ -66,7 +66,7 @@ publisher listings --watch--> WatchPlan --exec--> pull request (index lines, gap
 | Git and pull requests | `GitHost`, from step 13 | `datadesk.shell.adapters.github` | the `watch` executor. At step 3, `fetch_command` writes the index file into the checkout and the session opens the pull request |
 | Clock | none; `cli.py` reads the time and passes it down, as a `date` to `fetch_command` and `run_watch` and a `datetime` to `release_command` | `datadesk.shell.cli` | CLI entry only |
 | Environment | none; `load_settings(environ)` returns a frozen `Settings` once | `datadesk.shell.settings` | CLI entry only |
-| Repository files (TOML records, index, schemas) | none; `gather_repo` reads each file's text once and passes it to a loader, and the values make a `RepoSnapshot`. The rows files go to `load_row_schema` in `datadesk.shell.loaders.rows`, and the catalog, the registry and the index to pure functions of the core | `datadesk.shell.gather` | CLI entry only |
+| Repository files (TOML records, index, schemas) | none; `gather_repo` reads each file's text once and passes it to a loader, and the values make a `RepoSnapshot`. The catalog, the registry and the rows files go to `load_catalog`, `load_registry` and `load_row_schema` in `datadesk.shell.loaders`, which return the core's values or `Refused` of `core/context.py`, and the index to `parse_index` of the core | `datadesk.shell.gather` | CLI entry only |
 | Logging and progress | none; findings are values | `datadesk.shell.report` | executors |
 
 ## 2. Domain model
@@ -1556,6 +1556,11 @@ class RepoSnapshot:                        # what gather_repo reads from the che
 
 
 @dataclass(frozen=True, slots=True)
+class Refused:                             # what a loader or gather_repo gives for text it refuses
+    findings: tuple[Finding, ...]          # never empty, every one BLOCK
+
+
+@dataclass(frozen=True, slots=True)
 class ParseContext:
     version: DocumentVersion
     schemas: tuple[RowSchema, ...]         # narrowed to this edition by schema_for(), one per table
@@ -2298,12 +2303,17 @@ class SourceCatalog:
     datasets: tuple[DatasetSpec, ...] = ()     # an id repeated raises ValueError
     def entry(self, id: str) -> SourceEntry: ...     # KeyError for an id it lacks
     def dataset(self, id: str) -> DatasetSpec: ...   # KeyError for an id it lacks
+
+
+# datadesk/shell/loaders/catalog.py: in the shell (section 4), and listed here beside its values
 def load_catalog(text: str) -> SourceCatalog | Refused: ...
-    # pure; Refused from registry/load.py, every problem a BLOCK finding: catalog_not_toml,
-    # catalog_unknown_field, catalog_missing_field, catalog_wrong_type (a date and time is not
-    # a date), catalog_unknown_shape, catalog_bad_value (a vintage that is no member, a row
-    # key that RowKey.parse refuses, a withheld record that names nothing), catalog_duplicate_id.
-    # A source gives a finding for each of its problems, and a dataset one for its first
+    # strict pydantic models private to the module read each [[source]] and [[dataset]] on its
+    # own, and every problem is a BLOCK finding: catalog_not_toml, catalog_unknown_field,
+    # catalog_missing_field, catalog_wrong_type (a date and time is not a date),
+    # catalog_unknown_shape, catalog_bad_value (TOML that tomllib cannot read for another
+    # reason, a vintage that is no member, a row key that RowKey.parse refuses, a withheld
+    # record that names nothing), catalog_duplicate_id. A source gives a finding for each of
+    # its problems, and a dataset one for its first
 
 
 # datadesk/core/listings/*.py   (one module per publisher page shape)
@@ -2542,19 +2552,13 @@ def declared_run(records: Sequence[TablePages], table: str) -> tuple[PageRun | N
     # ValueError when two records name the table
 
 
-# datadesk/core/registry/load.py
-@dataclass(frozen=True, slots=True)
-class Refused:
-    findings: tuple[Finding, ...]          # never empty, every one BLOCK
-
-
+# datadesk/shell/loaders/registry.py: in the shell (section 4), and listed here beside its values
 def load_registry(texts: Sequence[tuple[str, str]]) -> Registry | Refused: ...
     # (path, text) of each file. A file holds arrays of tables named by EntityKind values,
     # [[department]], [[fund]], [[group]] and the rest, then [[alias]] and [[relation]]. A
-    # name, code or parent is an inline table { value, first_fy, last_fy }. Each record gives
-    # its first problem, and a repeated entity id is registry_duplicate_id. The module also
-    # holds the record readers that the catalog shares: fields_of, required, optional, items_of,
-    # texts_of, shas_of, member_of and refusal, with RecordError for a record's shape
+    # name, code or parent is an inline table { value, first_fy, last_fy }. Strict pydantic
+    # models private to the module read each record on its own, which gives its first
+    # problem, and a repeated entity id is registry_duplicate_id
 
 
 # datadesk/core/registry/resolve.py
@@ -3212,13 +3216,14 @@ effect. Archived responses live privately at `ocr/<sha>/<page>/<config-hash>.jso
 
 The shell reads repository files once. `gather_repo(root)` reads each file's text at its path in
 the checkout and passes it to a loader, and the values make a `RepoSnapshot`, which
-`core/context.py` defines (section 2.2). The rows files go to `load_row_schema` in
-`datadesk.shell.loaders.rows`, which reads them with strict pydantic models (section 12.5), and
-the catalog, the registry and the index to pure functions of the core. The snapshot holds
-`catalog: SourceCatalog` and `index: ArchiveIndex`, from `CATALOG_PATH` in `gather.py` and
-`INDEX_PATH` in `core/fetch.py`, `registry: Registry`, from every `.toml` file under
-`REGISTRY_PATH`, and `rows`, one `RowSchemaSource` for each `<table>.toml` of `ROWS_PATH`.
-`gather_repo` returns `RepoSnapshot | Refused` (`Refused` of `registry/load.py`), with every
+`core/context.py` defines (section 2.2). The catalog, the registry and the rows files go to
+`load_catalog`, `load_registry` and `load_row_schema` in `datadesk.shell.loaders`, which read
+them with strict pydantic models (section 12.5) and return the core's values, and the index to
+`parse_index` of the core. The snapshot holds `catalog: SourceCatalog` and `index:
+ArchiveIndex`, from `CATALOG_PATH` in `gather.py` and `INDEX_PATH` in `core/fetch.py`, `registry:
+Registry`, from every `.toml` file under `REGISTRY_PATH`, and `rows`, one `RowSchemaSource` for
+each `<table>.toml` of `ROWS_PATH`.
+`gather_repo` returns `RepoSnapshot | Refused` (`Refused` of `core/context.py`), with every
 finding of the checkout: each finding of the four loaders; `catalog_unreadable`,
 `index_unreadable`, `registry_unreadable` or `rowschema_unreadable` for a file that cannot be read
 or is not UTF-8, or a registry or rows folder that is not there; and `index_unreadable` when the
@@ -5053,16 +5058,19 @@ nothing below it can be read. A line-level problem becomes a finding and the par
 one run shows every problem in an edition.
 
 A core function may catch the exception a library raises on bad input, to return a finding or a
-code for that input. `load_catalog` returns the `TOMLDecodeError` of `tomllib` as the BLOCK
-finding `catalog_not_toml`, `document_finder.parse` returns the `ValueError` of `json.loads` as
-the BLOCK finding `listing_unreadable`, and `_printed_date` catches the `ValueError` of `date`,
-so `qcmr_period` returns `period_unreadable`. `checkedtables` catches no exception. The shell
-catches effect exceptions. Reading text is an effect, so the `UnicodeDecodeError` of a checkout
-file, a saved `responses.tsv` or a listing body that is not UTF-8 is an effect exception, and the
-shell turns it into a finding or a stop. `gather_repo` is the one place the shell turns a core
-exception into a finding. `parse_index` raises on an index file it cannot read, and
-`gather_repo` returns that as the BLOCK finding `index_unreadable`, because the file is input
-from the checkout (section 4). A `KeyboardInterrupt` is the operator's stop, wherever it is
+code for that input. `document_finder.parse` returns the `ValueError` of `json.loads` as the
+BLOCK finding `listing_unreadable`, and `_printed_date` catches the `ValueError` of `date`, so
+`qcmr_period` returns `period_unreadable`. The loaders of `datadesk.shell.loaders` do the same in
+the shell: `load_catalog`, in `datadesk.shell.loaders.catalog`, returns the `TOMLDecodeError` of
+`tomllib` as the BLOCK finding `catalog_not_toml`, and any other `ValueError` or `RecursionError`
+of `tomllib` as `catalog_bad_value`. `checkedtables` catches no exception. The shell catches
+effect exceptions. Reading text is an effect, so the `UnicodeDecodeError` of a checkout file, a
+saved `responses.tsv` or a listing body that is not UTF-8 is an effect exception, and the shell
+turns it into a finding or a stop. The shell turns a core exception into a finding in two
+places. A loader reads the `ValueError` of a core value's rule, such as an alias that names no
+table, as a bad_value finding of its record. `parse_index` raises on an index file it cannot
+read, and `gather_repo` returns that as the BLOCK finding `index_unreadable`, because the file is
+input from the checkout (section 4). A `KeyboardInterrupt` is the operator's stop, wherever it is
 raised, and is not a bug. Any other exception that escapes the core is a bug and fails the
 command.
 
@@ -5199,7 +5207,7 @@ outside the list changes the list and the pin together.
 | Package | Outside modules it imports from |
 |---|---|
 | `checkedtables` | `collections.abc`, `dataclasses`, `datetime`, `decimal`, `enum`, `re`, `statistics`, `typing` |
-| `datadesk.core` | `collections`, `collections.abc`, `csv`, `dataclasses`, `datetime`, `decimal`, `enum`, `hashlib`, `io`, `itertools`, `json`, `phillyledger.manifest`, `pyarrow`, `pyarrow.parquet`, `re`, `tomllib`, `types`, `typing` |
+| `datadesk.core` | `collections`, `collections.abc`, `csv`, `dataclasses`, `datetime`, `decimal`, `enum`, `hashlib`, `io`, `itertools`, `json`, `phillyledger.manifest`, `pyarrow`, `pyarrow.parquet`, `re`, `types`, `typing` |
 | `phillyledger.manifest` | `collections.abc`, `dataclasses`, `datetime`, `enum`, `json`, `re`, `types`, `typing` |
 
 libarrow, the C++ library under `pyarrow`, reads settings of its own from the environment, such
@@ -5506,9 +5514,9 @@ kit size report that CI prints does.
 | `core/domain.py` | `Stage`, `Period`, `EditionKey`, `Via`, `Holding`, `DocumentVersion`, `ArchiveIndex`, `sort_versions`, `index_problem` | 150 |
 | `core/vocab.py` | `Kind`, `Version`, `Window`, `How`, `Dim`, `Quantity`, `DIM_VALUES`, `DEFINITIONS` | 120 |
 | `core/measures.py` | `Basis`, `Stated`, `Derived`, `NotPublished`, `MeasureSpec`, `RowMeasure`, `MeasureSet`, `Scope`, `Subject`, `scope_for`, `measure_for`, `period_of`, `dated_as`, `subject_of`, `description` | 230 |
-| `core/context.py` | `RepoSnapshot`, `ParseContext`, `Parsed`, `Failed`, `ParsedDocument` | 80 |
+| `core/context.py` | `RepoSnapshot`, `Refused`, `ParseContext`, `Parsed`, `Failed`, `ParsedDocument` | 80 |
 | `core/periods.py` | fiscal mapping, month matching, window year basis | 200 |
-| `core/catalog.py` | `SourceCatalog`, `SourceEntry`, `DatasetSpec`, `Withheld` and their TOML loaders | 160 |
+| `core/catalog.py` | `ListingShape`, `SourceCatalog`, `SourceEntry`, `DatasetSpec`, `Withheld` | 67 |
 | `core/listings/document_finder.py` | listing parser for document-finder posts | 160 |
 | `core/listings/phila_documents.py` | listing parser for phila.gov document pages | 170 |
 | `core/listings/manual.py` | catalog-typed URLs for sources with no listing (QSMR) | 40 |
@@ -5519,7 +5527,6 @@ kit size report that CI prints does.
 | `core/records.py` | record types, TOML loaders, `records_for`, `unused_records`, `drop_noted_lines`, `illegible_pages`, `declared_run` | 370 |
 | `core/rowschemas.py` | `RegistryLabels`, `SchemaLabels`, `RowSource`, `RowSchemaSource`, `schema_for` with registry labels and forms | 67 |
 | `core/registry/model.py` | entity, alias, relation and resolution types | 120 |
-| `core/registry/load.py` | `Refused`, `load_registry`, and the TOML record readers that the catalog shares | 110 |
 | `core/registry/resolve.py` | `resolve`, `resolve_fund`, `labels_for`, `normalize_printed_code` | 190 |
 | `core/registry/lint.py` | `lint_registry` | 170 |
 | `core/ocr.py` | `textract_to_document` | 90 |
@@ -5565,7 +5572,10 @@ kit size report that CI prints does.
 | `shell/ports.py` | the six protocols, the conditions, `PreconditionFailed`, `EffectError`, `IntegrityError`, `Deps`, `given` | 80 |
 | `shell/settings.py` | `Settings`, `ReleaseSettings`, `load_settings(environ)`, `load_release_settings(environ)`, `hide_keys` | 50 |
 | `shell/gather.py` | `gather_repo` | 110 |
-| `shell/loaders/rows.py` | `load_row_schema`, its private pydantic models and the four short forms of a row | 179 |
+| `shell/loaders/rows.py` | `load_row_schema`, its private pydantic models and the four short forms of a row | 152 |
+| `shell/loaders/registry.py` | `load_registry` and its private pydantic models | 135 |
+| `shell/loaders/catalog.py` | `load_catalog` and its private pydantic models | 105 |
+| `shell/loaders/findings.py` | what the three loaders share: `built_by`, and `findings` and `finding`, which turn pydantic's errors into BLOCK findings | 43 |
 | `shell/adapters/http_saved.py` | `Http` adapter over a folder that a browser saved (step 3) | 50 |
 | `shell/adapters/http_httpx.py` | live `Http` adapter (step 13) | 60 |
 | `shell/adapters/s3.py` | `ObjectStore` adapter, `s3_store`, `release_store` | 140 |
@@ -5580,14 +5590,18 @@ kit size report that CI prints does.
 | `shell/run_release.py` | release executor: `Released`, `StagingCorrupted`, `staged_key`, `release_key`, `run_release`, `load_previous_release` | 75 |
 | `shell/report.py` | printing findings, plans and gates: `render_gates`, `render_plan`; from step 4, the crop file's `CropRow` and `read_crop_rows`, `row_line`, and the row bands and sheet that `datadesk crops` draws | 140 |
 | `shell/cli.py` | `datadesk` commands on typer | 246 |
-| **total** | 77 modules | **10,207** |
+| **total** | 79 modules | **10,260** |
 
 `datadesk/data/` holds data, not code: `catalog.toml`, `rows/*.toml` (one per table),
 `registry/`, `acks/` and `records/`. It is not in the line counts.
 
-The lines of `core/rowschemas.py` and `shell/loaders/rows.py` are counted, not estimated. They
-were counted when `load_row_schema` moved to the shell, where the two held 246 lines against the
-200 estimated for `core/rowschemas.py` alone (`docs/deviations/step-06.md`).
+The lines of `core/rowschemas.py`, `core/catalog.py` and the modules of `shell/loaders/` are
+counted, not estimated. `core/rowschemas.py` and `shell/loaders/rows.py` were counted when
+`load_row_schema` moved to the shell, where the two held 246 lines against the 200 estimated for
+`core/rowschemas.py` alone. The rest were counted when `load_registry` and `load_catalog` moved
+there too: `core/catalog.py` and the four modules of `shell/loaders/` hold 502 lines, where
+`core/catalog.py`, `core/registry/load.py` and `shell/loaders/rows.py` held 505
+(`docs/deviations/step-06.md`).
 
 ### 12.4 Totals
 
@@ -5595,10 +5609,10 @@ were counted when `load_row_schema` moved to the shell, where the two held 246 l
 |---|---:|---:|
 | `checkedtables` | 24 | 3,680 |
 | `phillyledger` | 8 | 840 |
-| `datadesk` (core 8,332, shell 1,875) | 77 | 10,207 |
-| **Grand total** | **109** | **14,727** |
+| `datadesk` (core 8,129, shell 2,131) | 79 | 10,260 |
+| **Grand total** | **111** | **14,780** |
 | QSMR, added in build step 14 | 13 | 1,290 |
-| Grand total with the QSMR | 122 | 16,017 |
+| Grand total with the QSMR | 124 | 16,070 |
 
 QSMR modules, for the last build step:
 

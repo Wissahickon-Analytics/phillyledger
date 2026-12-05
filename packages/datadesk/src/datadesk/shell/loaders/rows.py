@@ -7,62 +7,33 @@ on a row that names an entity, which then takes the key of its entity under the 
 """
 
 from collections import Counter
-from collections.abc import Callable
 from datetime import date
 from re import compile
 from tomllib import TOMLDecodeError, loads
-from types import MappingProxyType
 from typing import Annotated, Self
 
 from pydantic import (
     BaseModel,
     ConfigDict,
     Field,
-    GetPydanticSchema,
     ValidationError,
     ValidationInfo,
     field_validator,
     model_validator,
 )
-from pydantic_core import PydanticCustomError, core_schema
+from pydantic_core import PydanticCustomError
 
 from checkedtables.kinds import Presence
 from checkedtables.refs import Sha256
 from checkedtables.rows import Truncation
 from checkedtables.table import Finding, RowKey, RowKind, Severity
+from datadesk.core.context import Refused
 from datadesk.core.domain import Period
-from datadesk.core.registry.load import Refused
 from datadesk.core.rowschemas import RegistryLabels, RowSchemaSource, RowSource, SchemaLabels
+from datadesk.shell.loaders.findings import built_by, finding
 
 _NAME = "{name}"
 _FORM = compile(r"[^{}]*\{name\}[^{}]*")
-_CODES = MappingProxyType(
-    {
-        "missing": "missing_field",
-        "missing_field": "missing_field",
-        "extra_forbidden": "unknown_field",
-        "value_error": "bad_value",
-        "entity_with_labels": "entity_with_labels",
-        "wrong_table": "wrong_table",
-        "string_type": "wrong_type",
-        "list_type": "wrong_type",
-        "model_type": "wrong_type",
-        "too_short": "wrong_type",
-        "too_long": "wrong_type",
-    }
-)
-
-
-def _built_by(build: Callable[..., object], given: object = str) -> GetPydanticSchema:
-    """Read a value of the type `given`, strictly, and build a field's value from it.
-
-    A `ValueError` of `build` is pydantic's ``value_error``, so a value that breaks the rule of
-    the type it builds is rowschema_bad_value, and one that is not of the type `given` is
-    rowschema_wrong_type.
-    """
-    return GetPydanticSchema(
-        lambda _type, handler: core_schema.no_info_after_validator_function(build, handler(given))
-    )
 
 
 def _span(ends: list[str]) -> Period:
@@ -87,9 +58,9 @@ def _part(name: str) -> str:
     return name
 
 
-_Key = Annotated[RowKey, _built_by(RowKey.parse)]
-_Date = Annotated[date, _built_by(date.fromisoformat)]
-_Span = Annotated[Period, _built_by(_span, Annotated[list[str], Field(min_length=2, max_length=2)])]
+_Key = Annotated[RowKey, built_by(RowKey.parse)]
+_Date = Annotated[date, built_by(date.fromisoformat)]
+_Span = Annotated[Period, built_by(_span, Annotated[list[str], Field(min_length=2, max_length=2)])]
 
 
 class _Row(BaseModel):
@@ -98,19 +69,19 @@ class _Row(BaseModel):
     model_config = ConfigDict(strict=True, extra="forbid")
 
     key: _Key
-    kind: Annotated[RowKind, _built_by(RowKind)] = RowKind.ITEM
+    kind: Annotated[RowKind, built_by(RowKind)] = RowKind.ITEM
     entity: str | None = None
-    forms: list[Annotated[str, _built_by(_form)]] | None = None
+    forms: list[Annotated[str, built_by(_form)]] | None = None
     labels: list[str] | None = None
     parent: _Key | None = None
     within: _Key | None = None
     follows: _Key | None = None
-    presence: Annotated[Presence, _built_by(Presence)] = Presence.REQUIRED
+    presence: Annotated[Presence, built_by(Presence)] = Presence.REQUIRED
     unit: str | None = None
     periods: list[_Span] = []
     since: _Date | None = None
     until: _Date | None = None
-    absent_editions: list[Annotated[Sha256, _built_by(Sha256)]] = []
+    absent_editions: list[Annotated[Sha256, built_by(Sha256)]] = []
 
     @model_validator(mode="before")
     @classmethod
@@ -184,10 +155,10 @@ class _File(BaseModel):
     model_config = ConfigDict(strict=True, extra="forbid")
 
     table: str
-    key_part: Annotated[str, _built_by(_part)] | None = None
+    key_part: Annotated[str, built_by(_part)] | None = None
     root: _Key | None = None
     drop: list[str] = []
-    truncation: Annotated[Truncation, _built_by(Truncation)] = Truncation.NONE
+    truncation: Annotated[Truncation, built_by(Truncation)] = Truncation.NONE
     row: list[object] = []
 
     @field_validator("table")
@@ -230,8 +201,8 @@ def load_row_schema(table: str, toml_text: str) -> RowSchemaSource | Refused:
         entity and has labels (change 11) and rowschema_missing_field for a row with no key
         that cannot take one; and rowschema_duplicate_key, with ``"<table>:<key>"``, among the
         rows that were read. A problem is rowschema_unknown_field, rowschema_missing_field,
-        rowschema_wrong_type or rowschema_bad_value as `_CODES` maps pydantic's error type, and
-        its message is pydantic's after the field's place.
+        rowschema_wrong_type or rowschema_bad_value as `finding` maps pydantic's error type,
+        and its message is pydantic's after the field's place.
     """
     try:
         top = loads(toml_text)
@@ -242,14 +213,14 @@ def load_row_schema(table: str, toml_text: str) -> RowSchemaSource | Refused:
     try:
         file = _File.model_validate(top, context=table)
     except ValidationError as error:
-        return Refused((_finding(table, error),))
+        return Refused((finding("rowschema", table, error),))
     rows: list[RowSource] = []
     findings: list[Finding] = []
     for number, record in enumerate(file.row, 1):
         try:
             rows.append(_Row.model_validate(record, context=file.key_part).source())
         except ValidationError as error:
-            findings.append(_finding(f"{table}:row {number}", error))
+            findings.append(finding("rowschema", f"{table}:row {number}", error))
     findings += [
         Finding(
             Severity.BLOCK,
@@ -263,17 +234,3 @@ def load_row_schema(table: str, toml_text: str) -> RowSchemaSource | Refused:
     if findings:
         return Refused(tuple(findings))
     return RowSchemaSource(table, tuple(rows), file.root, tuple(file.drop), file.truncation)
-
-
-def _finding(subject: str, error: ValidationError) -> Finding:
-    """Return the BLOCK finding of a record's first problem, as pydantic reports it.
-
-    The code is ``rowschema_`` and what `_CODES` maps the error's type to, and a type that
-    `_CODES` does not name is wrong_type. The message is pydantic's, after the field's place,
-    and never holds the value or a link.
-    """
-    first = error.errors(include_url=False, include_input=False, include_context=False)[0]
-    place = ".".join(map(str, first["loc"]))
-    message = f"{place}: {first['msg']}" if place else first["msg"]
-    code = _CODES.get(first["type"], "wrong_type")
-    return Finding(Severity.BLOCK, f"rowschema_{code}", subject, message)

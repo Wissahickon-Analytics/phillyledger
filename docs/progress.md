@@ -69,7 +69,7 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
     or with a `match` that has no `assert_never`, which
     `rg 'isinstance\(|^\s*match ' packages/datadesk/src` lists. S4-D turned the two in
     `fetch_command` into `match` statements that end in `assert_never`.
-  S6-D gave `load_catalog` and `gather_repo` the refusal `Refused` of `core/registry/load.py`,
+  S6-D gave `load_catalog` and `gather_repo` the refusal `Refused`, now of `core/context.py`,
   and each command that calls `gather_repo` ends its `match` in `assert_never`.
   `checkedtables/__init__.py` exports nothing yet, so `Sha256` is imported from
   `checkedtables.refs`.
@@ -247,6 +247,11 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   `load_row_schema` is in `datadesk.shell.loaders.rows`. Only `datadesk.shell.loaders` imports
   pydantic, and the rows file takes four short forms (design sections 5.1 and 12.5). Counted as
   design section 12 counts, `shell/loaders/rows.py` holds 179 lines and `core/rowschemas.py` 67.
+- **The registry and the catalog read with pydantic, in the shell** (December 4, 2026,
+  rows-short-forms B). `load_registry` and `load_catalog` are in `datadesk.shell.loaders`,
+  `Refused` is in `core/context.py`, and `datadesk.core` reads no TOML. Counted as design section
+  12 counts, `shell/loaders/registry.py` holds 135 lines, `catalog.py` 105, `findings.py` 43 and
+  `rows.py` 152, and `core/catalog.py` 67.
 - **The archive bucket from a worktree** (November 24, 2026, step 3, S3-E). The archive bucket
   on R2 holds the 20 QCMR reports from FY2022 Q1 to FY2026 Q4, each under
   `pdf/<sha[:2]>/<sha>.pdf`, and `index.jsonl` lists them. git ignores `.env`, so a worktree has
