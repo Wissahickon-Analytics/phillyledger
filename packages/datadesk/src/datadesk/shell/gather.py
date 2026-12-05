@@ -9,46 +9,53 @@ from datadesk.core.context import Refused, RepoSnapshot
 from datadesk.core.domain import ArchiveIndex
 from datadesk.core.fetch import INDEX_PATH
 from datadesk.core.index import parse_index
+from datadesk.core.records import RepoRecords
 from datadesk.core.registry.model import Registry
 from datadesk.core.rowschemas import RowSchemaSource
 from datadesk.shell.loaders.catalog import load_catalog
+from datadesk.shell.loaders.records import load_records
 from datadesk.shell.loaders.registry import load_registry
 from datadesk.shell.loaders.rows import load_row_schema
 
 CATALOG_PATH = "packages/datadesk/src/datadesk/data/catalog.toml"
 REGISTRY_PATH = "packages/datadesk/src/datadesk/data/registry"
 ROWS_PATH = "packages/datadesk/src/datadesk/data/rows"
+RECORDS_PATH = "packages/datadesk/src/datadesk/data/records"
 
 
 def gather_repo(root: Path) -> RepoSnapshot | Refused:
-    """Read the catalog, the index, the registry and the row schemas from the checkout at `root`.
+    """Read the catalog, the index, the registry, the row schemas and the records at `root`.
 
-    The registry is every ``.toml`` file under `REGISTRY_PATH`, in path order, and the row
-    schemas are the ``<table>.toml`` files of `ROWS_PATH`, each named by its table.
+    The registry is every ``.toml`` file under `REGISTRY_PATH`, in path order, the row schemas
+    are the ``<table>.toml`` files of `ROWS_PATH`, each named by its table, and the records are
+    every ``.toml`` file under `RECORDS_PATH`, in path order, held to the index. When the index
+    cannot be read, the records are held to an empty index, so their own problems still show.
 
     Returns
     -------
     RepoSnapshot or Refused
         The snapshot, or every problem of the checkout as a BLOCK finding: catalog_unreadable,
-        index_unreadable, registry_unreadable or rowschema_unreadable for a file that cannot be
-        read or is not UTF-8, and for a registry or rows folder that is not there; each finding
-        of `load_catalog`, `load_registry` and `load_row_schema`; and index_unreadable for an
-        index that `parse_index` refuses.
+        index_unreadable, registry_unreadable, rowschema_unreadable or records_unreadable for a
+        file that cannot be read or is not UTF-8, and for a registry, rows or records folder
+        that is not there; each finding of `load_catalog`, `load_registry`, `load_row_schema`
+        and `load_records`; and index_unreadable for an index that `parse_index` refuses.
     """
     catalog = _catalog(root)
     index = _index(root)
     registry = _registry(root)
     rows = _rows(root)
-    match catalog, index, registry, rows:
-        case SourceCatalog(), ArchiveIndex(), Registry(), tuple():
-            return RepoSnapshot(catalog, index, registry, rows)
+    records = _records(root, index)
+    match catalog, index, registry, rows, records:
+        case SourceCatalog(), ArchiveIndex(), Registry(), tuple(), RepoRecords():
+            return RepoSnapshot(catalog, index, registry, rows, records)
         case (
-            (Refused(), _, _, _)
-            | (_, Refused(), _, _)
-            | (_, _, Refused(), _)
-            | (_, _, _, Refused())
+            (Refused(), _, _, _, _)
+            | (_, Refused(), _, _, _)
+            | (_, _, Refused(), _, _)
+            | (_, _, _, Refused(), _)
+            | (_, _, _, _, Refused())
         ):
-            parts = (catalog, index, registry, rows)
+            parts = (catalog, index, registry, rows, records)
             refused = (part for part in parts if isinstance(part, Refused))
             return Refused(tuple(finding for part in refused for finding in part.findings))
         case unhandled:
@@ -93,6 +100,29 @@ def _registry(root: Path) -> Registry | Refused:
             assert_never(unhandled)
     match load_registry(texts):
         case Registry() | Refused() as loaded:
+            return loaded
+        case unhandled:
+            assert_never(unhandled)
+
+
+def _records(root: Path, index: ArchiveIndex | Refused) -> RepoRecords | Refused:
+    """Load the records files, held to the index, or to no index when it cannot be read."""
+    match _texts(root, RECORDS_PATH, "**/*.toml", "records_unreadable"):
+        case tuple() as texts:
+            pass
+        case Refused() as refused:
+            return refused
+        case unhandled:
+            assert_never(unhandled)
+    match index:
+        case ArchiveIndex():
+            held = index
+        case Refused():
+            held = ArchiveIndex(())
+        case unhandled:
+            assert_never(unhandled)
+    match load_records(texts, held):
+        case RepoRecords() | Refused() as loaded:
             return loaded
         case unhandled:
             assert_never(unhandled)

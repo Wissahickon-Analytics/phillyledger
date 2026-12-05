@@ -6,7 +6,7 @@ from datetime import date
 
 from checkedtables.table import Finding, Severity
 from datadesk.core.catalog import SourceCatalog
-from datadesk.core.domain import ArchiveIndex, EditionKey
+from datadesk.core.domain import ArchiveIndex, EditionKey, Via
 from datadesk.core.listings import ListedLink, Listing
 from datadesk.core.listings.titles import SkipReason
 
@@ -16,7 +16,8 @@ class FetchRequest:
     """One report to download, with the listing facts that its index line will carry.
 
     `reason` is "new" when the index holds no version of the edition, and "revision" when it
-    holds one.
+    holds one. `via` says how the archive gets the file: from the publisher's listing, or from
+    a Wayback capture that the catalog names.
     """
 
     edition: EditionKey
@@ -24,6 +25,7 @@ class FetchRequest:
     title: str
     listed_at: str
     reason: str
+    via: Via = Via.PUBLISHER
 
 
 @dataclass(frozen=True, slots=True)
@@ -78,15 +80,17 @@ class PullRequestPlan:
 def plan_watch(
     catalog: SourceCatalog, listings: Sequence[Listing], index: ArchiveIndex, today: date
 ) -> WatchPlan:
-    """Choose the listed reports to fetch.
+    """Choose the listed reports to fetch, and the captures of reports the listings lack.
 
     The last link for each edition wins: the greatest listed_at, and on equal stamps the latest
     position, since the City appends a revised attachment after the original (QPOS-Q32). An
     edition that ends before its source's `first_period_end` is dropped. A kept link is requested
     unless an indexed version of its own edition holds its URL. A URL that another edition holds
-    is still requested, and `plan_fetch` judges the bytes by their sha. Each link skipped as
-    `SkipReason.NOT_A_QUARTER_END` is a WARN finding with the code not_a_quarter_end. `today` is
-    not read yet.
+    is still requested, and `plan_fetch` judges the bytes by their sha. A capture of a listed
+    source is requested, with its stamp as listed_at and `Via.WAYBACK`, when its edition is not
+    dropped, has no indexed version and has no kept link. The requests are in edition order.
+    Each link skipped as `SkipReason.NOT_A_QUARTER_END` is a WARN finding with the code
+    not_a_quarter_end. `today` is not read yet.
     """
     kept = [
         (link.edition, link)
@@ -96,11 +100,21 @@ def plan_watch(
         and link.edition.period.end >= catalog.entry(listing.source).first_period_end
     ]
     last = dict(sorted(kept, key=_recency))
-    fetch = tuple(
+    listed = (
         request
-        for edition, link in sorted(last.items())
+        for edition, link in last.items()
         if (request := _request(edition, link, index)) is not None
     )
+    indexed = {version.edition for version in index.versions}
+    captured = (
+        FetchRequest(edition, capture.url, capture.title, capture.stamp, "new", Via.WAYBACK)
+        for source in (catalog.entry(listing.source) for listing in listings)
+        for capture in source.captures
+        if (edition := capture.edition(source.series)).period.end >= source.first_period_end
+        and edition not in indexed
+        and edition not in last
+    )
+    fetch = tuple(sorted((*listed, *captured), key=lambda request: request.edition))
     findings = tuple(
         Finding(
             Severity.WARN,

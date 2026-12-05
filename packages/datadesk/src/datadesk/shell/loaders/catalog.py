@@ -1,10 +1,11 @@
 """Read catalog.toml with strict pydantic models.
 
-The file holds one ``[[source]]`` table for each listing, with the six fields of `SourceEntry`,
-and one ``[[dataset]]`` table for each dataset, with the fields of `DatasetSpec`, its withheld
-records as ``[[dataset.withheld]]`` tables and their rows as `RowKey` text. Each record is read on
-its own, and its reader builds the core's value, so a withheld record that names nothing is a
-finding of its dataset.
+The file holds one ``[[source]]`` table for each listing, with the fields of `SourceEntry` and its
+captures as ``[[source.capture]]`` tables, and one ``[[dataset]]`` table for each dataset, with
+the fields of `DatasetSpec`, its withheld records as ``[[dataset.withheld]]`` tables and their
+rows as `RowKey` text. Each record is read on its own, and its reader builds the core's value, so
+a withheld record that names nothing is a finding of its dataset, and a capture that names no
+quarter one of its source.
 """
 
 from collections import Counter
@@ -17,7 +18,14 @@ from pydantic import BaseModel, ConfigDict, TypeAdapter, ValidationError
 from pydantic_core import PydanticCustomError
 
 from checkedtables.table import Finding, RowKey, Severity
-from datadesk.core.catalog import DatasetSpec, ListingShape, SourceCatalog, SourceEntry, Withheld
+from datadesk.core.catalog import (
+    Capture,
+    DatasetSpec,
+    ListingShape,
+    SourceCatalog,
+    SourceEntry,
+    Withheld,
+)
 from datadesk.core.context import Refused
 from datadesk.core.vintage import VintagePolicy
 from datadesk.shell.loaders.findings import built_by, finding, findings
@@ -34,6 +42,21 @@ def _shape(name: str) -> ListingShape:
     return ListingShape(name)
 
 
+class _Capture(BaseModel):
+    """One ``[[source.capture]]``."""
+
+    model_config = ConfigDict(strict=True, extra="forbid")
+
+    period_end: date
+    url: str
+    title: str
+    found_on: str
+
+    def capture(self) -> Capture:
+        """Return the capture as the core holds it, which refuses a day that ends no quarter."""
+        return Capture(self.period_end, self.url, self.title, self.found_on)
+
+
 class _Source(BaseModel):
     """One ``[[source]]``. A date and time is not a date."""
 
@@ -45,6 +68,7 @@ class _Source(BaseModel):
     listing_url: str
     category: str
     first_period_end: date
+    capture: list[Annotated[Capture, built_by(_Capture.capture, _Capture)]] = []
 
     def entry(self) -> SourceEntry:
         """Return the source as the core holds it."""
@@ -55,6 +79,7 @@ class _Source(BaseModel):
             self.listing_url,
             self.category,
             self.first_period_end,
+            tuple(self.capture),
         )
 
 

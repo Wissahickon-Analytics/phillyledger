@@ -54,8 +54,9 @@ def put_immutable(store: ObjectStore, key: str, data: bytes, sha: Sha256) -> Non
 def run_fetch(deps: Deps, plan: WatchPlan, repo: RepoSnapshot) -> FetchPlan:
     """Download each report the watch plan requests, then store each file the fetch plan names.
 
-    Bytes stay in memory, keyed by their `Sha256`, until `plan_fetch` decides. Each GET and each
-    put is tried up to `TRIES` times while it raises EffectError. It writes no file in the
+    Bytes stay in memory, keyed by their `Sha256`, until `plan_fetch` decides, with the
+    checkout's records, whose word sources tell a scan from a cover it cannot read. Each GET and
+    each put is tried up to `TRIES` times while it raises EffectError. It writes no file in the
     checkout.
     """
     http = given(deps.http, "http")
@@ -70,7 +71,7 @@ def run_fetch(deps: Deps, plan: WatchPlan, repo: RepoSnapshot) -> FetchPlan:
         held[sha] = response.body
         page1 = deps.pdf.page1_text(response.body)
         fetched.append(Fetched(request, 200, sha, len(response.body), page1))
-    result = plan_fetch(fetched, repo.index, ())
+    result = plan_fetch(fetched, repo.index, (), repo.records)
     for item in result.store:
         retried(partial(put_immutable, deps.store, item.dest_key, held[item.sha256], item.sha256))
     return result

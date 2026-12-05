@@ -2,37 +2,30 @@ from collections import Counter
 from datetime import date
 from pathlib import Path
 
+from checkedtables.kinds import SourceKind
 from checkedtables.refs import Sha256
-from datadesk.core.domain import DocumentVersion, EditionKey, Period
+from datadesk.core.context import RepoSnapshot
+from datadesk.core.domain import DocumentVersion, EditionKey, Period, Via
 from datadesk.core.fetch import INDEX_PATH
 from datadesk.core.index import parse_index, render_index
+from datadesk.shell.gather import gather_repo
 
 REPO = Path(__file__).parents[1]
 INVENTORY = REPO / "docs" / "evidence" / "inventory" / "qcmr.tsv"
 INDEX = REPO / INDEX_PATH
 
+QUARTER_ENDS = ((3, 31), (6, 30), (9, 30), (12, 31))
+FIRST, LAST = date(2007, 9, 30), date(2026, 6, 30)
 EDITIONS = {
-    "qcmr:2021-09-30:none": EditionKey("qcmr", Period(date(2021, 7, 1), date(2021, 9, 30))),
-    "qcmr:2021-12-31:none": EditionKey("qcmr", Period(date(2021, 10, 1), date(2021, 12, 31))),
-    "qcmr:2022-03-31:none": EditionKey("qcmr", Period(date(2022, 1, 1), date(2022, 3, 31))),
-    "qcmr:2022-06-30:none": EditionKey("qcmr", Period(date(2022, 4, 1), date(2022, 6, 30))),
-    "qcmr:2022-09-30:none": EditionKey("qcmr", Period(date(2022, 7, 1), date(2022, 9, 30))),
-    "qcmr:2022-12-31:none": EditionKey("qcmr", Period(date(2022, 10, 1), date(2022, 12, 31))),
-    "qcmr:2023-03-31:none": EditionKey("qcmr", Period(date(2023, 1, 1), date(2023, 3, 31))),
-    "qcmr:2023-06-30:none": EditionKey("qcmr", Period(date(2023, 4, 1), date(2023, 6, 30))),
-    "qcmr:2023-09-30:none": EditionKey("qcmr", Period(date(2023, 7, 1), date(2023, 9, 30))),
-    "qcmr:2023-12-31:none": EditionKey("qcmr", Period(date(2023, 10, 1), date(2023, 12, 31))),
-    "qcmr:2024-03-31:none": EditionKey("qcmr", Period(date(2024, 1, 1), date(2024, 3, 31))),
-    "qcmr:2024-06-30:none": EditionKey("qcmr", Period(date(2024, 4, 1), date(2024, 6, 30))),
-    "qcmr:2024-09-30:none": EditionKey("qcmr", Period(date(2024, 7, 1), date(2024, 9, 30))),
-    "qcmr:2024-12-31:none": EditionKey("qcmr", Period(date(2024, 10, 1), date(2024, 12, 31))),
-    "qcmr:2025-03-31:none": EditionKey("qcmr", Period(date(2025, 1, 1), date(2025, 3, 31))),
-    "qcmr:2025-06-30:none": EditionKey("qcmr", Period(date(2025, 4, 1), date(2025, 6, 30))),
-    "qcmr:2025-09-30:none": EditionKey("qcmr", Period(date(2025, 7, 1), date(2025, 9, 30))),
-    "qcmr:2025-12-31:none": EditionKey("qcmr", Period(date(2025, 10, 1), date(2025, 12, 31))),
-    "qcmr:2026-03-31:none": EditionKey("qcmr", Period(date(2026, 1, 1), date(2026, 3, 31))),
-    "qcmr:2026-06-30:none": EditionKey("qcmr", Period(date(2026, 4, 1), date(2026, 6, 30))),
+    edition.id(): edition
+    for edition in (
+        EditionKey("qcmr", Period(date(year, month - 2, 1), date(year, month, day)))
+        for year in range(FIRST.year, LAST.year + 1)
+        for month, day in QUARTER_ENDS
+        if FIRST <= date(year, month, day) <= LAST
+    )
 }
+CAPTURE = "qcmr:2009-06-30:none"
 
 
 def inventory() -> list[dict[str, str]]:
@@ -61,14 +54,14 @@ def test_each_expected_edition_has_a_row_and_an_indexed_version() -> None:
 def test_each_inventory_pair_is_indexed_once() -> None:
     pairs = [(EDITIONS[row["edition"]], Sha256(row["sha256"])) for row in inventory()]
     lines = Counter((version.edition, version.sha256) for version in indexed())
-    assert len(pairs) == len(EDITIONS)
+    assert len(pairs) == len(EDITIONS) == 76
     assert {pair: lines[pair] for pair in pairs} == dict.fromkeys(pairs, 1)
 
 
 def test_each_edition_is_indexed_under_its_inventory_sha() -> None:
     rows = inventory()
     filed = {version.sha256: version.edition for version in indexed()}
-    assert len(rows) == len(EDITIONS)
+    assert len(rows) == len(EDITIONS) == 76
     assert [(row["sha256"], filed.get(row["sha256"])) for row in rows] == [
         (row["sha256"], EDITIONS[row["edition"]]) for row in rows
     ]
@@ -83,3 +76,33 @@ def test_every_inventory_row_is_checked() -> None:
 def test_render_index_gives_back_the_committed_index_byte_for_byte() -> None:
     committed = INDEX.read_bytes()
     assert render_index(parse_index(committed.decode("utf-8"))).encode("utf-8") == committed
+
+
+def test_each_line_holds_its_inventory_url_and_only_the_capture_came_from_the_wayback() -> None:
+    by_sha = {version.sha256: version for version in indexed()}
+    rows = inventory()
+    assert [
+        row["edition"] for row in rows if row["url"] not in by_sha[Sha256(row["sha256"])].urls
+    ] == []
+    assert [v.edition.id() for v in by_sha.values() if v.via is Via.WAYBACK] == [CAPTURE]
+
+
+def test_each_edition_whose_cover_prints_no_period_has_one_word_source_of_ocr_on_every_page() -> (
+    None
+):
+    repo = gather_repo(REPO)
+    assert isinstance(repo, RepoSnapshot), repo
+    unread = {
+        Sha256(row["sha256"]): row["edition"] for row in inventory() if not row["page1_period"]
+    }
+    sources = [plan for file in repo.records.files for plan in file.word_sources]
+    assert len(unread) == len(sources) == 26
+    assert {plan.doc_sha256: (plan.source, plan.pages, plan.compare) for plan in sources} == (
+        dict.fromkeys(unread, (SourceKind.OCR, (), None))
+    )
+    filed = {
+        plan.doc_sha256: file.stem for file in repo.records.files for plan in file.word_sources
+    }
+    assert {sha: EDITIONS[edition].stem() for sha, edition in unread.items()} == filed
+    lines = {version.sha256: version for version in indexed()}
+    assert [lines[sha].printed_period for sha in unread] == [None] * 26

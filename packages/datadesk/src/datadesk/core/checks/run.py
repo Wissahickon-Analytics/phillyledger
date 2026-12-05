@@ -3,7 +3,7 @@
 `check_all` checks each edition of each dataset on its own, so no edition's report holds another
 edition's results, and a finding blocks the gate of its own edition alone (design section 3.2,
 change 17). It also holds the dataset's withheld records to the cells each edition prints
-(decision 23).
+(decision 23), and each record of the edition's file to a parse that used it.
 """
 
 from collections.abc import Sequence
@@ -18,6 +18,7 @@ from checkedtables.table import Finding, Severity, Table
 from datadesk.core.catalog import DatasetSpec
 from datadesk.core.context import Failed, Parsed, ParsedDocument, RepoSnapshot
 from datadesk.core.domain import ArchiveIndex, DocumentVersion, EditionKey, Period
+from datadesk.core.records import records_for, unused_records
 from datadesk.core.release.provenance import verify_cell_provenance
 from datadesk.core.tables.catalog import TableEntry, entry
 
@@ -81,7 +82,8 @@ def check_all(parsed: Sequence[ParsedDocument], repo: RepoSnapshot) -> tuple[Che
     two names the document's own file, so an edition whose parse `Failed` or gave no table
     never passes, whatever file the parse's own findings name. `repo` holds no acknowledgment
     and no reviewed reading yet, so the gate matches none and each cell is read again with no
-    reading.
+    reading. Each record of the edition's file whose id no `Parsed` result of the file used is
+    a BLOCK ``unused_record`` finding on that edition's gate alone.
 
     Each cell that a withheld record of the dataset names in an edition must be on a row of
     one of the edition's tables, in a column that the table prints. Each cell that is not is a
@@ -125,15 +127,28 @@ def _checked(
     )
     tables = tuple(table for document in documents for table in document.tables)
     checked = run_checks(tables, checks)
+    used = frozenset(record for document in documents for record in _used(document.result))
     findings = (
         *checked.findings,
         *(f for document in documents for f in _blocks(document)),
         *_unused(repo.catalog.dataset(dataset), version, tables, repo.index),
+        *unused_records(records_for(repo.records, version.sha256, version.edition.period), used),
     )
     report = CheckReport(checked.results, tuple(sorted(findings)))
     gate = match_acknowledgments(report, (), frozenset({version.sha256}))
     ordered = tuple(sorted(documents, key=lambda document: document.table))
     return CheckedEdition(dataset, version, ordered, report, gate)
+
+
+def _used(result: Parsed | Failed) -> frozenset[str]:
+    """Return the ids of the records a parse used, and none for a parse that failed."""
+    match result:
+        case Parsed(used=used):
+            return used
+        case Failed():
+            return frozenset()
+        case _:
+            assert_never(result)
 
 
 def _blocks(document: ParsedDocument) -> tuple[Finding, ...]:

@@ -12,12 +12,14 @@ from tests.test_registry_data import REPO, versions
 from checkedtables.cells import Amount, Blank
 from checkedtables.checks.engine import FailureKey, Operand, Outcome, run_checks
 from checkedtables.checks.report import render_text
+from checkedtables.kinds import SourceKind
 from checkedtables.refs import Sha256
 from checkedtables.table import Row, RowKey, RowKind, Severity, Table, TableId
 from checkedtables.words import Document
 from datadesk.core.checks.run import check_all
 from datadesk.core.context import Failed, Parsed, ParsedDocument, RepoSnapshot
 from datadesk.core.parse_plan import ParseJob, parse_context, run_parse_job
+from datadesk.core.records import RecordsFile, RepoRecords, WordSourcePlan
 from datadesk.core.release.provenance import verify_cell_provenance
 from datadesk.core.tables.qcmr_positions import ERAS, TABLE, checks_for
 from datadesk.shell.gather import gather_repo
@@ -256,6 +258,24 @@ def test_a_coverage_finding_blocks_its_own_edition_and_no_other() -> None:
     ]
     assert last.gate.blocking == ()
     assert not last.gate.passed
+
+
+def test_an_unused_record_stops_its_own_edition_alone() -> None:
+    first, last = parsed_document(FIRST), parsed_document(LAST)
+    sha = first.version.sha256
+    plan = WordSourcePlan("planted", sha, (), SourceKind.OCR, None, "planted for the test")
+    records = RepoRecords((RecordsFile(first.version.edition.stem(), (plan,)),))
+    planted = replace(repo(), records=records)
+    assert [each.gate.passed for each in check_all([first, last], repo())] == [True, True]
+    checked = check_all([first, last], planted)
+    assert [each.version.edition.id() for each in checked] == [FIRST, LAST]
+    assert [(f.severity, f.code, f.subject) for f in checked[0].gate.findings] == [
+        (Severity.BLOCK, "unused_record", f"{sha[:8]}:planted")
+    ]
+    assert [each.gate.passed for each in checked] == [False, True]
+    assert isinstance(first.result, Parsed)
+    used = replace(first, result=replace(first.result, used=first.result.used | {"planted"}))
+    assert [each.gate.passed for each in check_all([used, last], planted)] == [True, True]
 
 
 def test_a_parse_that_failed_gives_a_gate_that_does_not_pass() -> None:

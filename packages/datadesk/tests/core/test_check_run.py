@@ -10,6 +10,7 @@ from datadesk.core.catalog import DatasetSpec, SourceCatalog, Withheld
 from datadesk.core.checks.run import check_all, checks_for_document
 from datadesk.core.context import Failed, ParsedDocument, RepoSnapshot
 from datadesk.core.domain import ArchiveIndex, DocumentVersion, EditionKey, Period
+from datadesk.core.records import RepoRecords
 from datadesk.core.registry.model import Registry
 from datadesk.core.tables.catalog import entry
 from datadesk.core.tables.qcmr_positions import TABLE, checks_for
@@ -18,7 +19,9 @@ from datadesk.core.vintage import VintagePolicy
 JUNE = Period(date(2025, 4, 1), date(2025, 6, 30))
 SEPTEMBER = Period(date(2025, 7, 1), date(2025, 9, 30))
 POSITIONS = DatasetSpec(TABLE, (TABLE,), VintagePolicy.ALL_VINTAGES, (), ())
-REPO = RepoSnapshot(SourceCatalog((), (POSITIONS,)), ArchiveIndex(()), Registry((), (), ()), ())
+REPO = RepoSnapshot(
+    SourceCatalog((), (POSITIONS,)), ArchiveIndex(()), Registry((), (), ()), (), RepoRecords(())
+)
 
 
 def version(sha: Sha256, period: Period) -> DocumentVersion:

@@ -109,8 +109,9 @@ Step 1 creates these. Keep this list true as tooling changes.
 - `just check`, `just test`, `just fix` and `just gates` wrap the commands above (`Justfile`).
   `just gates` runs the six gates that CI runs, and a test keeps the two lists equal.
 - `uv run --env-file .env datadesk fetch qcmr --saved <folder>` archives the reports that a folder
-  of saved City responses lists, then writes the index file. `.env` holds the four
-  `DATADESK_R2_*` variables. The command sends the City no request.
+  of saved City responses lists, and each Wayback capture that the catalog names and the folder
+  holds, then writes the index file. `.env` holds the four `DATADESK_R2_*` variables. The command
+  sends the City no request.
 - `uv run --env-file .env datadesk fixture <sha> <pages>` reads the archived PDF of an indexed
   sha from the bucket and writes a word fixture of each page, as `35,36`, to
   `packages/datadesk/tests/fixtures/words/<series>_<YYYY_MM_DD>_p<n>.py`, with the stage before
@@ -230,5 +231,6 @@ section. The pull request holds the history of its rounds.
 ## Data this repo does not hold
 
 PDFs never go in git. From step 3 they live in the archive bucket on Cloudflare R2, keyed by
-sha256. The City's feed and 21 QCMR reports, as a browser saved them on November 23, 2026, are in
+sha256. The City's feed and 76 of its QCMR reports, as a browser saved them on November 23 and
+December 5, 2026, and the Wayback Machine's copy of the report for June 30, 2009 are in
 `/Users/nhand/DataProjects/phillyledger-held/qcmr-city`, which `datadesk fetch qcmr --saved` reads.

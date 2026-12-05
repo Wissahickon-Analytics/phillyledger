@@ -8,11 +8,12 @@ from typing import Any
 from hypothesis import given
 from hypothesis import strategies as st
 from packages.datadesk.tests.core.fixtures.qcmr_feed import FEED
+from packages.datadesk.tests.core.test_catalog import CAPTURE, JUNE_2009
 
 from checkedtables.refs import Sha256
 from checkedtables.table import Severity
 from datadesk.core.catalog import ListingShape, SourceCatalog, SourceEntry
-from datadesk.core.domain import ArchiveIndex, DocumentVersion, EditionKey, Period
+from datadesk.core.domain import ArchiveIndex, DocumentVersion, EditionKey, Period, Via
 from datadesk.core.listings import Listing, parse_listing
 from datadesk.core.watch import FetchRequest, WatchPlan, plan_watch
 
@@ -191,3 +192,36 @@ def test_a_url_that_another_edition_holds_is_still_asked_for() -> None:
     fetch = plan(index=indexed(q3, edition=FY2026_Q2)).fetch
     assert fetch[-1] == q3
     assert [request.reason for request in fetch if request.edition == FY2026_Q2] == ["revision"]
+
+
+def test_a_capture_whose_edition_has_no_version_is_asked_for_by_its_stamp_from_the_wayback() -> (
+    None
+):
+    source = replace(QCMR, first_period_end=date(2007, 9, 30), captures=(CAPTURE,))
+    watch = plan(source=source)
+    request = FetchRequest(
+        JUNE_2009, CAPTURE.url, CAPTURE.title, "20101001204248", "new", Via.WAYBACK
+    )
+    assert watch.fetch[0] == request
+    assert watch.fetch[1:] == plan(source=replace(source, captures=())).fetch
+    assert {each.via for each in watch.fetch[1:]} == {Via.PUBLISHER}
+
+
+def test_a_capture_whose_edition_has_a_version_is_not_asked_for() -> None:
+    source = replace(QCMR, first_period_end=date(2007, 9, 30), captures=(CAPTURE,))
+    other = FetchRequest(JUNE_2009, f"{MEDIA}/2009/qcmr.pdf", "title", "20090818000000", "new")
+    without = tuple(
+        request for request in plan(source=source).fetch if request.via is Via.PUBLISHER
+    )
+    assert plan(source=source, index=indexed(other)).fetch == without
+
+
+def test_a_capture_of_an_edition_the_listing_names_is_not_asked_for() -> None:
+    late = replace(CAPTURE, period_end=date(2026, 3, 31))
+    watch = plan(source=replace(QCMR, captures=(late,)))
+    assert watch.fetch == plan().fetch
+    assert [request.url for request in watch.fetch if request.edition == FY2026_Q3] == [Q3_URL]
+
+
+def test_a_capture_that_ends_before_the_floor_is_not_asked_for() -> None:
+    assert plan(source=replace(QCMR, captures=(CAPTURE,))).fetch == plan().fetch

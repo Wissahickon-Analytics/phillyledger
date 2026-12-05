@@ -1,19 +1,31 @@
 from dataclasses import replace
+from datetime import date
 
 import pytest
 
+from checkedtables.kinds import SourceKind
 from checkedtables.pages import PageRun
 from checkedtables.refs import Sha256
+from checkedtables.table import Finding, Severity
+from datadesk.core.domain import Period
 from datadesk.core.records import (
     EditionNote,
+    EditionRecords,
     NoteKind,
+    RecordsFile,
+    RepoRecords,
     TablePages,
+    WordSourcePlan,
     declared_run,
     illegible_pages,
+    records_for,
+    unused_records,
 )
 
 SHA = Sha256("a" * 64)
 OTHER = Sha256("b" * 64)
+SCAN = WordSourcePlan("ws1", SHA, (), SourceKind.OCR, None, "a scan: no page has a text layer")
+DECEMBER = Period(date(2007, 10, 1), date(2007, 12, 31))
 PAGES = TablePages("tp1", SHA, "qcmr_positions", 35, 36, "scan; no text to find the band")
 ILLEGIBLE = EditionNote("n1", NoteKind.HEADER_ILLEGIBLE, SHA, 36, "", "", "the header is a blur")
 
@@ -55,3 +67,45 @@ def test_the_illegible_pages_are_the_header_illegible_notes_of_the_file() -> Non
 
 def test_a_header_illegible_note_on_no_page_makes_no_page_illegible() -> None:
     assert illegible_pages((replace(ILLEGIBLE, page=None),), SHA) == (frozenset(), frozenset())
+
+
+@pytest.mark.parametrize(
+    ("change", "message"),
+    [
+        pytest.param({"id": " "}, "an id", id="a_blank_id"),
+        pytest.param({"reason": ""}, "a reason", id="no_reason"),
+        pytest.param({"pages": (0, 1)}, "page below 1", id="a_page_below_1"),
+        pytest.param({"pages": (35, 34)}, "strictly ascending", id="pages_out_of_order"),
+        pytest.param({"pages": (34, 34)}, "strictly ascending", id="a_page_twice"),
+        pytest.param({"compare": SourceKind.OCR}, "compare", id="compared_with_itself"),
+    ],
+)
+def test_a_word_source_plan_refuses_what_no_word_job_could_read(
+    change: dict[str, object], message: str
+) -> None:
+    with pytest.raises(ValueError, match=message):
+        replace(SCAN, **change)
+
+
+def test_a_word_source_plan_keeps_named_pages_and_a_compared_source() -> None:
+    plan = replace(SCAN, pages=(34, 35), compare=SourceKind.TEXT_LAYER)
+    assert (plan.pages, plan.compare) == ((34, 35), SourceKind.TEXT_LAYER)
+
+
+def test_records_for_gives_the_word_sources_of_one_file_from_every_records_file() -> None:
+    other = replace(SCAN, id="ws2", doc_sha256=OTHER)
+    records = RepoRecords(
+        (RecordsFile("qcmr_2007_12_31", (SCAN,)), RecordsFile("qcmr_2008_03_31", (other,)))
+    )
+    assert records_for(records, SHA, DECEMBER) == EditionRecords((SCAN,))
+    assert records_for(records, OTHER, DECEMBER) == EditionRecords((other,))
+    assert records_for(records, Sha256("c" * 64), DECEMBER) == EditionRecords(())
+
+
+def test_each_record_no_parse_used_is_a_block_finding_on_its_file() -> None:
+    other = replace(SCAN, id="ws2")
+    unused = Finding(
+        Severity.BLOCK, "unused_record", "aaaaaaaa:ws2", "no parse used the word source record ws2"
+    )
+    assert unused_records(EditionRecords((SCAN, other)), frozenset({"ws1"})) == (unused,)
+    assert unused_records(EditionRecords((SCAN, other)), frozenset({"ws1", "ws2"})) == ()
