@@ -19,3 +19,43 @@ to `docs/plans/step-07.md`.
   FY2008 to FY2021, he answered "Leave them out" (answer 6, decision 32), as decision 23 did
   for 36 cells. This pull request changes design sections 15 and 16. The pull requests that
   build these, S7-A, S7-C, S7-E and S7-F, change sections 2.2, 3.2, 4.2, 6.3 and 9.
+- **S7-A loads the word source records in the shell and holds them to the index** (December 5,
+  2026, S7-A). Shape 1 puts the records in `data/records/<series>/<stem>.toml` and
+  `load_records` in `datadesk.shell.loaders.records`. Design section 3.2 gave it
+  `load_records(texts)` with a tuple of findings. It now takes the index too and returns
+  `RepoRecords | Refused`, because shape 1's refusal needs the index: once the index holds a
+  record's file, or the edition its records file names, the file must be a version of that
+  edition, and before then the record waits. The build chose four more refusals: a sha indexed
+  under another edition, two word sources of one file, a missing records folder, and an array of
+  a kind whose reader has not landed. `RecordsFile` keeps the stem of each file, and
+  `EditionKey.stem` replaces `_fixture_stem` of `shell/cli.py`. `EditionRecords` holds
+  `word_sources` alone, and each other kind joins with its reader at S7-D, S7-E and S7-G.
+  `test_load_records_refuses_a_word_source_it_cannot_use` and the two tests after it show each
+  refusal on built texts. Design sections 2.2, 3.2, 4 and 12.3.
+- **The catalog names the Wayback capture of FY2009 Q4** (December 5, 2026, S7-A). Shape 2
+  gives a `[[source.capture]]` four fields. The build made `Capture` refuse a `period_end` that
+  ends no quarter and a `url` that does not give a capture's bytes, and gave it the edition of
+  `quarter_ending`, which moved `QUARTER_ENDS` from `listings/titles.py` to `core/periods.py`.
+  `plan_watch` asks for a capture only when its edition is on or after the floor and no kept
+  link names it. The public CDX index, read with `curl` on December 5, 2026, gives the City's page
+  `http://www.phila.gov/finance/reports-Quarterly.html` one capture in December 2010,
+  `20101223203003`, which `found_on` names, and gives the PDF's capture `20101001204248` the
+  SHA-1 of the saved file. No listing gives the file a title, and the 2010 page lists it under
+  "06/31/2009" (fact 2), so the catalog's title is written in the feed's form, "Quarterly City
+  Managers Report - June 30, 2009". Design sections 3.2, 4.2 and 6.3.
+- **A scan skips its cover only by the records file of its own edition** (December 5, 2026,
+  S7-A). Shape 3 lets a new sha that a `WordSourcePlan` gives to OCR whole skip
+  `confirm_period`. `plan_fetch` reads the records of the request's edition alone, by its stem,
+  so a record filed under another edition cannot index a scan under the listing's edition before
+  the loader can see the mistake. `plan_fetch` takes the records as a fourth argument, and
+  `run_fetch` passes the snapshot's. The dry run on the saved folder, an in-memory store and a
+  copy of the checkout added 56 lines, 26 of them with no printed period, and refused FY2027 Q1
+  as `period_unreadable`. Design sections 3.2 and 6.3.
+- **The older reports are the City's files** (December 5, 2026, S7-A). Design section 6.3 said
+  the whole documents come from the owner's copies, and none of his 55 copies has the City's sha
+  (fact 3). The row now says the City's current files and one capture, and the step's list in
+  section 15 drops "The owner's" before "whole reports". The check of section 15 is unchanged.
+- **The size of the records modules** (December 5, 2026, S7-A). Counted as design section 12
+  counts, `shell/loaders/records.py` holds 97 lines and `core/records.py` 102. The estimate of
+  `core/records.py` included its TOML loaders, so it gives up the 97 the shell module holds, and
+  the totals of section 12.4 keep their lines with one more module.

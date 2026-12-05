@@ -373,12 +373,11 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
     so the idea of counting a confusable only inside a word with a digit would still take
     `0.0%`. The other two ideas would refuse it, since the page is a text layer and `I` and `V`
     are not pinned confusables. That is read from the rule and not run.
-- **The City's feed lists QCMR reports back to 2006, a note for the step 7 plan** (November 24,
-  2026, step 3, S3-E). Read in a browser on November 23, 2026, the City's feed
-  `https://api.phila.gov/phila/document-finder/v1/151831` has a category titled "Quarterly City
-  Managers Report" with 99 documents, back to December 31, 2006 (step 3 plan, fact 4). The
-  catalog entry of step 3 starts at September 30, 2021 (`first_period_end`), so the fetch asks
-  for none of the older ones. Step 7 indexes the owner's whole reports from FY2008 to FY2021.
+- **The owner's copies and the City's older uploads, a note for the step 13 plan** (December 5,
+  2026, S7-A). None of the owner's 55 copies of the QCMR of FY2008 to FY2021 has the City's sha
+  (`docs/plans/step-07.md`, fact 3), so step 7 archives the City's current files and one Wayback
+  capture. The Wayback Machine holds the City's older uploads at `phila.gov/finance/pdfs/`,
+  `phila.gov/investor/pdfs/` and `phila.gov/reports/pdfs/`.
 - **The City refuses a client without a browser's User-Agent, a note for the step 13 plan**
   (November 24, 2026, step 3, S3-E). On November 23, 2026, `curl` asked for the feed as
   `datadesk/0.1` and as `datadesk/0.1 (+https://github.com/Wissahickon-Analytics/phillyledger)`,
@@ -618,16 +617,16 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
   it. 44 rows had no row of the same key in that June edition and were not compared. Both June
   2022 values publish, each canonical in its own window (`docs/plans/step-06.md`, shape 10), and
   the check is WARN (section 8.1), so it reports them and blocks no edition.
-- **The acknowledgment loader, a note for the step 7 plan** (November 30, 2026, S6-D). Design
-  section 8.4 keeps one file of acknowledgments for each edition at
-  `datadesk/data/acks/<dataset>/<edition id>.toml`, and an edition id holds colons, as
-  `qcmr:2008-12-31:none` does. Windows refuses a colon in a file name, so the loader's plan
-  names the files in a form with no colon, such as the fixture stem
-  `qcmr_2008_12_31` that `_fixture_stem` in `shell/cli.py` writes. The loader and `load_records`
-  are built at step 7 with the first record, and `check_all` matches against no acknowledgment
-  until then. `RepoSnapshot` gains the records, and `parse_context` and `check_all` both read the
-  readings of a file from them, since `verify_cell_provenance` applies the reading that a cell
-  names and a reading the records lack is a `provenance_mismatch`.
+- **The acknowledgment loader, a note for the step 7 plan** (November 30, 2026, S6-D. Updated
+  December 5, 2026, S7-A). Design section 8.4 keeps one file of acknowledgments for each edition
+  at `datadesk/data/acks/<dataset>/<edition id>.toml`, and an edition id holds colons, as
+  `qcmr:2008-12-31:none` does. Windows refuses a colon in a file name, so the acknowledgment
+  loader names the files by `EditionKey.stem`, as `qcmr_2008_12_31`, the stem that S7-A gave the
+  records files. S7-A built `load_records` and `RepoSnapshot.records`, for word sources alone.
+  The acknowledgment loader lands at S7-G, and `check_all` matches against no acknowledgment
+  until then. `parse_context` and `check_all` both read the readings of a file from the records
+  once S7-E loads them, since `verify_cell_provenance` applies the reading that a cell names and
+  a reading the records lack is a `provenance_mismatch`.
 - **`verify_cell_provenance` applies no dash rule and no confidence floor, a note for the plans
   of steps 7 and 9** (November 30, 2026, S6-D). It lexes a cell's words and applies the reading
   the cell names, and `assemble` also gives a dash the meaning of the `DashRule` that covers it
