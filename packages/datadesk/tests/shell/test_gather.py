@@ -9,8 +9,8 @@ from datadesk.core.context import RepoSnapshot
 from datadesk.core.fetch import INDEX_PATH
 from datadesk.core.index import parse_index
 from datadesk.core.registry.load import Refused, load_registry
-from datadesk.core.rowschemas import load_row_schema
 from datadesk.shell.gather import CATALOG_PATH, REGISTRY_PATH, ROWS_PATH, gather_repo
+from datadesk.shell.loaders.rows import load_row_schema
 
 REPO = Path(__file__).parents[4]
 ROWS_FILE = f"{ROWS_PATH}/qcmr_positions.toml"

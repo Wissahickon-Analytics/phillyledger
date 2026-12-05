@@ -16,14 +16,9 @@ from datadesk.core.fetch import INDEX_PATH
 from datadesk.core.index import parse_index
 from datadesk.core.registry.load import load_registry
 from datadesk.core.registry.model import Registry
-from datadesk.core.rowschemas import (
-    RegistryLabels,
-    RowSchemaSource,
-    SchemaLabels,
-    load_row_schema,
-    schema_for,
-)
+from datadesk.core.rowschemas import RegistryLabels, RowSchemaSource, SchemaLabels, schema_for
 from datadesk.core.tables.qcmr_positions import TABLE
+from datadesk.shell.loaders.rows import load_row_schema
 
 REPO = Path(__file__).parents[1]
 DATA = REPO / "packages/datadesk/src/datadesk/data"
@@ -134,8 +129,14 @@ def parsed() -> dict[str, Any]:
     return tomllib.loads(SCHEMA_FILE.read_text(encoding="utf-8"))
 
 
+def key_of(file: dict[str, Any], row: dict[str, Any]) -> str:
+    if "key" in row or "entity" not in row or "key_part" not in file:
+        return row.get("key", "")
+    return str(RowKey.of(**{file["key_part"]: row["entity"]}))
+
+
 def row_index(file: dict[str, Any], key: str) -> int:
-    (index,) = [index for index, row in enumerate(file["row"]) if row["key"] == key]
+    (index,) = [index for index, row in enumerate(file["row"]) if key_of(file, row) == key]
     return index
 
 
@@ -189,7 +190,7 @@ def schema_problems(file: dict[str, Any]) -> list[str]:
     if file.get("drop") != DROP:
         problems.append(f"drop is {file.get('drop')!r}, not the two patterns of shape 10")
     for row in rows:
-        key = row.get("key")
+        key = key_of(file, row)
         if "entity" in row:
             entity = row["entity"]
             if "labels" in row:
@@ -281,6 +282,7 @@ def test_a_row_key_of_another_entity_or_parent_fails_the_schema_test() -> None:
     civilian = row_index(file, "breakdown=civilian|dept=phl_dept_fire")
     law = row_index(file, "dept=phl_dept_law")
     file["row"][civilian]["parent"] = "dept=phl_dept_police"
+    file["row"][law]["key"] = "dept=phl_dept_law"
     file["row"][law]["entity"] = "phl_dept_labor_mayors_office_of"
     assert schema_problems(file) == [
         "breakdown=civilian|dept=phl_dept_fire does not hold its parent dept=phl_dept_police",

@@ -179,3 +179,11 @@ type = "forbidden"
 source_modules = ["checkedtables", "phillyledger", "datadesk"]
 forbidden_modules = ["typer"]
 ignore_imports = ["datadesk.shell.cli -> typer"]
+
+[[tool.importlinter.contracts]]
+name = "only the loaders import pydantic"
+type = "forbidden"
+source_modules = ["checkedtables", "phillyledger", "datadesk"]
+forbidden_modules = ["pydantic", "pydantic_core"]
+ignore_imports = ["datadesk.shell.loaders.* -> pydantic",
+                  "datadesk.shell.loaders.* -> pydantic_core"]

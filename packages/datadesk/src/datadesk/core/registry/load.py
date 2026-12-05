@@ -1,4 +1,4 @@
-"""Read the registry's TOML files, with the record readers that the row schemas share.
+"""Read the registry's TOML files, with the record readers that the catalog shares.
 
 The shell reads each file's text and passes it in, so nothing here opens a file. A file holds
 arrays of tables: one array for each `EntityKind`, named by its value, such as

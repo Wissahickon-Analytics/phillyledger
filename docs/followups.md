@@ -457,7 +457,9 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
   - Section 8.7 of `docs/principles.md` asks for a run of a hand-written loader and a strict
     pydantic loader on the same TOML before the choice between them is made. The step 5 loaders were
     written by hand and that run was not made, since pydantic is not in the uv cache and installing
-    it is a download (F050, pull request 58).
+    it is a download (F050, pull request 58). Closed on December 3, 2026: the run was made on the
+    branch `compare/rows-loader-pydantic` at head `63cc330`, and the owner chose pydantic
+    (`docs/deviations/step-06.md`, "The rows loader reads with pydantic, in the shell").
   - With only the alias file loaded, `labels_for` gives `('Fleet Management',)` for an id that no
     file defines, though its docstring says the result is empty for an id the registry lacks.
     `core/registry/resolve.py` reads aliases without checking that the entity exists. This is for

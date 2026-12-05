@@ -259,8 +259,8 @@ keep it inside the shell's job.
   what tests call, as they call `fetch_command` at head `3643f40`. A command function holds no
   branch on the data (section 1).
 - typer's own traceback printing is switched off with `pretty_exceptions_enable=False`. typer
-  0.28.0, the version the lock pins, has it on by default (read from the signature of
-  `typer.Typer` in the installed package on November 25, 2026). `main` sends
+  0.29.3, the version the lock pins, has it on by default (read from the signature of
+  `typer.Typer` in the installed package on December 3, 2026). `main` sends
   every line it prints through `hide_keys`, and a traceback that typer prints itself would not
   pass through it (hard rule 8).
 - Design section 9 says how each kind of stop exits. typer and click have their own handling
@@ -285,15 +285,18 @@ the code.
 ### 8.7 What this repo does not take
 
 - `checkedtables` takes no runtime validation library such as pydantic, because it is
-  published with no dependencies. For `datadesk` the choice is not made. The owner makes it at
-  the step that builds the TOML loaders, most likely step 5, from a run that reads the same TOML
-  with a hand-written loader and with a strict pydantic loader. The run includes the two cases
-  that the review of pull request 38 found in `parse_index`: a sha that was not a string, and a
-  `urls` list whose items were not strings. Until then typer stays below 0.29, because typer
-  0.29.0 depends on pydantic, so pydantic is not installed. The owner chose this on November 25,
-  2026, with the words "Keep the cap".
-- No event system and no plug-in loading. Plans are small dataclasses and executors are short
-  loops (section 6).
+  published with no dependencies. `datadesk` reads a rows file with strict pydantic models,
+  in `datadesk.shell.loaders` alone. The owner chose pydantic for `datadesk`'s three TOML
+  loaders on December 3, 2026, with the words "Pydantic, all three", after a run that read
+  the rows file with the hand-written loader and with a strict pydantic loader
+  (`docs/deviations/step-06.md`). A model is private to its loader, which returns the core's
+  dataclasses or `Refused`, so `datadesk.core` imports no pydantic. The loaders use nothing
+  of `pydantic.experimental`. typer is no longer held below 0.29: the cap of November 25,
+  2026 existed only to keep pydantic out.
+- No event system and no plug-in loading of our own. Plans are small dataclasses and
+  executors are short loops (section 6). pydantic loads any plug-in that an installed
+  package declares. The locked environment declares none, and
+  `test_no_installed_package_is_a_pydantic_plugin` holds that.
 - No inheritance trees.
 - No separate language for acceptance tests. A step's check is prose in design section 15, and
   a named test proves each clause.

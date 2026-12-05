@@ -795,6 +795,28 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
     gate, so finding 4 stays open.
   - The older editions of `p1_ten_columns` take the variance's period from the same declaration,
     `dated_by="actual_total"` (decision 27).
+- **The short forms of the rows file, a note for the step 7 plan** (December 3, 2026, the first
+  pull request of `docs/plans/rows-short-forms.md`).
+  - Each short form gives the long form's value before `schema_for` runs, so a seam that the long
+    form can say, the short form can say. The plan's section "What step 7's seams need" goes
+    through the seams of QPOS-Q12 to QPOS-Q14: Streets in two spans keeps `periods`, a group
+    row keeps its key and takes `since` and `until`, and a department that starts or ends inside
+    the range takes `since` or `until`.
+  - `tests/golden/qcmr_positions_rows_at_9c9b203.toml` is the rows file before the short forms,
+    and `test_the_short_rows_file_equals_the_long_file_it_replaces` holds the two to one value.
+    The first change to the rows file after the short-forms stack, such as step 7's wider
+    periods, deletes the copy and that test, whose work is then done.
+    `test_no_row_writes_out_what_a_short_form_says` and the loader tests stay.
+  - A row with a `parent` and no `within` sits within its parent, so a row that does not sit
+    within its parent can no longer be written. The kit closes a row's blocks at its `within`
+    or else its `parent` either way (`checkedtables/rows.py`, line 329). What differs is line
+    396: with no `within` a row is a candidate anywhere, and with one only inside the open
+    block. If a P-1 edition of FY2008 to FY2021 prints Civilian or Uniform outside its
+    department's block, the step 7 plan adds a way to say so.
+  - Design section 3.2 lists `load_records` in `core/records.py` as a pure loader of TOML text.
+    The owner chose pydantic for the three TOML loaders of `datadesk`, those of the rows, the
+    registry and the catalog, and the rows loader reads in `datadesk.shell.loaders`. The step 7
+    plan says where `load_records` lives and what reads its TOML.
 - **Two cash balances of one edition share a subject, a note for the step 8 plan** (December 3,
   2026, the derived-period fix, finding 9 of `docs/reviews/codex-2026-12-03.md`). In the
   prototype's cash meanings, July's opening balance and the annual opening balance are one

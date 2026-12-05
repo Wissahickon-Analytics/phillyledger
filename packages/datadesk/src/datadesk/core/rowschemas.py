@@ -1,55 +1,24 @@
-"""A closed table's row schema, read from TOML and narrowed to the rows of one edition.
+"""A closed table's row schema, narrowed to the rows of one edition.
 
 A row that names a registry entity carries no labels, so each department spelling has one home,
 the registry (design section 7.2, change 11). `schema_for` fills such a row's labels from
-`labels_for` and the row's `forms`. The shell reads ``datadesk/data/rows/<table>.toml`` and
-passes its text in, so nothing here opens a file.
+`labels_for` and the row's `forms`. The shell's loader, `datadesk.shell.loaders.rows`, reads
+``datadesk/data/rows/<table>.toml`` and returns these values, so nothing here reads TOML.
 """
 
-from collections import Counter
 from dataclasses import dataclass
-from datetime import date
-from re import compile
-from tomllib import TOMLDecodeError, loads
-from typing import Any, assert_never
+from typing import assert_never
 
 from checkedtables.kinds import Presence
 from checkedtables.refs import Sha256
 from checkedtables.rows import RowDef, RowSchema, Truncation
-from checkedtables.table import Finding, RowKey, RowKind, Severity
+from checkedtables.table import RowKey, RowKind
 from datadesk.core.domain import DocumentVersion, Period
 from datadesk.core.periods import fiscal_year_of
-from datadesk.core.registry.load import (
-    RecordError,
-    Refused,
-    fields_of,
-    items_of,
-    member_of,
-    optional,
-    refusal,
-    required,
-    shas_of,
-    texts_of,
-)
 from datadesk.core.registry.model import LookupScope, Registry
 from datadesk.core.registry.resolve import labels_for
 
 _NAME = "{name}"
-_FORM = compile(r"[^{}]*\{name\}[^{}]*")
-_ROW_FIELDS = (
-    "key",
-    "kind",
-    "entity",
-    "forms",
-    "labels",
-    "parent",
-    "within",
-    "follows",
-    "presence",
-    "unit",
-    "periods",
-    "absent_editions",
-)
 
 
 @dataclass(frozen=True, slots=True)
@@ -124,70 +93,6 @@ class RowSchemaSource:
     truncation: Truncation = Truncation.NONE
 
 
-def load_row_schema(table: str, toml_text: str) -> RowSchemaSource | Refused:
-    """Read a table's row schema file.
-
-    The file holds ``table``, which must be `table`, then ``root``, ``drop`` and
-    ``truncation`` as `RowSchema` has them, and one ``[[row]]`` for each row. A row holds
-    ``key`` and ``kind``, then either ``entity`` with optional ``forms`` or ``labels``. It may
-    hold ``parent``, ``within`` and ``follows`` as row keys, ``presence``, ``unit``,
-    ``periods`` as an array of ``[start, end]`` ISO dates with ``""`` for an open end, and
-    ``absent_editions`` as file shas.
-
-    Parameters
-    ----------
-    table : str
-        The table whose file this is, which the findings name.
-    toml_text : str
-        The file's text.
-
-    Returns
-    -------
-    RowSchemaSource or Refused
-        The rows in file order. Or every problem as a BLOCK finding: for the file, with
-        `table` as subject, rowschema_not_toml, rowschema_wrong_table, or the first problem of
-        its top-level keys; for a row, with the subject ``"<table>:row <n>"`` and the row's
-        first problem, rowschema_entity_with_labels for a row that names an entity and has
-        labels (change 11), rowschema_unknown_field, rowschema_missing_field,
-        rowschema_wrong_type or rowschema_bad_value, such as a key that is not one, a form
-        without ``{name}``, a date that is not one, a sha that is not one, or `follows` on a
-        row that prints a label; and rowschema_duplicate_key, with ``"<table>:<key>"``.
-    """
-    try:
-        top = fields_of(loads(toml_text), ("table", "root", "drop", "truncation", "row"))
-        named = required(top, "table", str)
-        if named != table:
-            raise RecordError("wrong_table", f"the file is the row schema of {named}")
-        root = _key(top, "root")
-        drop = texts_of(top, "drop")
-        truncation = member_of(Truncation, top, "truncation", Truncation.NONE)
-        records = items_of(top, "row")
-    except TOMLDecodeError as error:
-        return Refused((Finding(Severity.BLOCK, "rowschema_not_toml", table, str(error)),))
-    except ValueError as error:
-        return Refused((refusal("rowschema", table, error),))
-    rows: list[RowSource] = []
-    findings: list[Finding] = []
-    for number, record in enumerate(records, 1):
-        try:
-            rows.append(_row(record))
-        except ValueError as error:
-            findings.append(refusal("rowschema", f"{table}:row {number}", error))
-    findings += [
-        Finding(
-            Severity.BLOCK,
-            "rowschema_duplicate_key",
-            f"{table}:{key}",
-            f"{count} rows have this key",
-        )
-        for key, count in Counter(row.key for row in rows).items()
-        if count > 1
-    ]
-    if findings:
-        return Refused(tuple(findings))
-    return RowSchemaSource(table, tuple(rows), root, drop, truncation)
-
-
 def schema_for(source: RowSchemaSource, version: DocumentVersion, reg: Registry) -> RowSchema:
     """Narrow a row schema to the rows and labels of one edition.
 
@@ -219,60 +124,6 @@ def schema_for(source: RowSchemaSource, version: DocumentVersion, reg: Registry)
         and version.sha256 not in row.absent_editions
     )
     return RowSchema(source.table, rows, source.root, source.drop, source.truncation)
-
-
-def _row(record: object) -> RowSource:
-    fields = fields_of(record, _ROW_FIELDS)
-    labels = _labels(fields)
-    follows = _key(fields, "follows")
-    if follows is not None and labels != SchemaLabels(("",)):
-        raise RecordError("bad_value", "only a row that prints no label may use follows")
-    return RowSource(
-        key=RowKey.parse(required(fields, "key", str)),
-        kind=RowKind(required(fields, "kind", str)),
-        labels=labels,
-        parent=_key(fields, "parent"),
-        within=_key(fields, "within"),
-        follows=follows,
-        presence=member_of(Presence, fields, "presence", Presence.REQUIRED),
-        unit=optional(fields, "unit", str),
-        periods=tuple(_period(item) for item in items_of(fields, "periods")),
-        absent_editions=shas_of(fields, "absent_editions"),
-    )
-
-
-def _labels(fields: dict[str, Any]) -> RegistryLabels | SchemaLabels:
-    """Return the home of a row's labels, refusing a row that has two homes or none."""
-    entity = optional(fields, "entity", str)
-    if entity is None:
-        if "forms" in fields:
-            raise RecordError("bad_value", "forms belong to a row that names an entity")
-        if "labels" not in fields:
-            raise RecordError("missing_field", "no entity and no labels")
-        return SchemaLabels(texts_of(fields, "labels"))
-    if "labels" in fields:
-        message = f"the row names {entity}, whose labels come from the registry alone"
-        raise RecordError("entity_with_labels", message)
-    forms = texts_of(fields, "forms") or (_NAME,)
-    if bad := [form for form in forms if not _FORM.fullmatch(form)]:
-        raise RecordError("bad_value", f"the form {bad[0]!r} needs {_NAME} once and no other field")
-    return RegistryLabels(entity, forms)
-
-
-def _key(fields: dict[str, Any], name: str) -> RowKey | None:
-    text = optional(fields, name, str)
-    return None if text is None else RowKey.parse(text)
-
-
-def _period(item: object) -> Period:
-    """Read ``[start, end]`` as a `Period`. An open end, ``""``, is `date.min` or `date.max`."""
-    if not isinstance(item, list) or len(item) != 2 or not all(type(end) is str for end in item):
-        raise RecordError("wrong_type", "a period is not an array of two date strings")
-    start, end = item
-    return Period(
-        date.fromisoformat(start) if start else date.min,
-        date.fromisoformat(end) if end else date.max,
-    )
 
 
 def _row_def(row: RowSource, reg: Registry, scope: LookupScope) -> RowDef:
