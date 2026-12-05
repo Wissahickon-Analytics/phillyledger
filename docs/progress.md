@@ -261,8 +261,9 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   `core/catalog.py` 91 and `shell/loaders/catalog.py` 122, against the 67 and 105 counted at
   rows-short-forms B. `gather.py` runs 30 past its estimate with the fifth loader's match.
 - **The archive bucket from a worktree** (November 24, 2026, step 3, S3-E). The archive bucket
-  on R2 holds the 20 QCMR reports from FY2022 Q1 to FY2026 Q4, each under
-  `pdf/<sha[:2]>/<sha>.pdf`, and `index.jsonl` lists them. git ignores `.env`, so a worktree has
+  on R2 holds the 76 QCMR reports from FY2008 Q1 to FY2026 Q4, each under
+  `pdf/<sha[:2]>/<sha>.pdf`, and `index.jsonl` lists them. S7-A's run added the 56 before
+  FY2022 on December 5, 2026. git ignores `.env`, so a worktree has
   none, and a command that needs the bucket runs as
   `uv run --env-file /Users/nhand/DataProjects/phillyledger/.env ...` from the worktree's root.
   The `aws` CLI reads the bucket with the keys passed through the environment, as "Setting up
