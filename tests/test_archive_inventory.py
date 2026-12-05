@@ -81,7 +81,9 @@ def test_render_index_gives_back_the_committed_index_byte_for_byte() -> None:
 def test_each_line_holds_its_inventory_url_and_only_the_capture_came_from_the_wayback() -> None:
     by_sha = {version.sha256: version for version in indexed()}
     rows = inventory()
-    assert [row["edition"] for row in rows if row["url"] not in by_sha[row["sha256"]].urls] == []
+    assert [
+        row["edition"] for row in rows if row["url"] not in by_sha[Sha256(row["sha256"])].urls
+    ] == []
     assert [v.edition.id() for v in by_sha.values() if v.via is Via.WAYBACK] == [CAPTURE]
 
 
@@ -90,13 +92,17 @@ def test_each_edition_whose_cover_prints_no_period_has_one_word_source_of_ocr_on
 ):
     repo = gather_repo(REPO)
     assert isinstance(repo, RepoSnapshot), repo
-    unread = {row["sha256"]: row["edition"] for row in inventory() if not row["page1_period"]}
+    unread = {
+        Sha256(row["sha256"]): row["edition"] for row in inventory() if not row["page1_period"]
+    }
     sources = [plan for file in repo.records.files for plan in file.word_sources]
     assert len(unread) == len(sources) == 26
     assert {plan.doc_sha256: (plan.source, plan.pages, plan.compare) for plan in sources} == (
         dict.fromkeys(unread, (SourceKind.OCR, (), None))
     )
-    filed = {plan.doc_sha256: file.stem for file in repo.records.files for plan in file.word_sources}
+    filed = {
+        plan.doc_sha256: file.stem for file in repo.records.files for plan in file.word_sources
+    }
     assert {sha: EDITIONS[edition].stem() for sha, edition in unread.items()} == filed
     lines = {version.sha256: version for version in indexed()}
     assert [lines[sha].printed_period for sha in unread] == [None] * 26

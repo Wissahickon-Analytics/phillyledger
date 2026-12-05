@@ -17,7 +17,7 @@ from checkedtables.words import Document
 from datadesk.core.catalog import SourceCatalog
 from datadesk.core.domain import ArchiveIndex, DocumentVersion, Period
 from datadesk.core.periods import fiscal_year_of
-from datadesk.core.records import EditionNote, TablePages
+from datadesk.core.records import EditionNote, RepoRecords, TablePages
 from datadesk.core.registry.model import Registry
 from datadesk.core.rowschemas import RowSchemaSource
 
@@ -40,12 +40,16 @@ class RepoSnapshot:
     rows : tuple[RowSchemaSource, ...]
         The row schema of each table that has a schema file, before `schema_for` narrows it to
         an edition.
+    records : RepoRecords
+        The records that people wrote about the files, one `RecordsFile` for each file of
+        ``data/records``.
     """
 
     catalog: SourceCatalog
     index: ArchiveIndex
     registry: Registry
     rows: tuple[RowSchemaSource, ...]
+    records: RepoRecords
 
 
 @dataclass(frozen=True, slots=True)

@@ -7,9 +7,8 @@ from re import compile
 from types import MappingProxyType
 
 from datadesk.core.domain import EditionKey, Period
-from datadesk.core.periods import MONTHS
+from datadesk.core.periods import MONTHS, QUARTER_ENDS
 
-QUARTER_ENDS = frozenset({(3, 31), (6, 30), (9, 30), (12, 31)})
 QCMR_REPORT = compile(
     r"Quarterly City Manager'?s Report\s+[-–]\s+"
     r"(?P<month>\w+)\s+(?P<day>\d{1,2}),\s+(?P<year>[1-9]\d{3})"

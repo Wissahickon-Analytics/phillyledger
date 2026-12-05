@@ -28,6 +28,7 @@ MONTHS: MappingProxyType[str, int] = MappingProxyType(
         )
     }
 )
+QUARTER_ENDS = frozenset({(3, 31), (6, 30), (9, 30), (12, 31)})
 _FISCAL_BASIS = frozenset({Window.FISCAL_YTD, Window.FISCAL_YEAR})
 
 
@@ -39,6 +40,19 @@ def fiscal_year_of(d: date) -> int:
 def fiscal_quarter(period_end: date) -> tuple[int, int]:
     """Return the fiscal year and quarter a day falls in, so 2021-09-30 gives (2022, 1)."""
     return fiscal_year_of(period_end), (period_end.month - 7) % 12 // 3 + 1
+
+
+def quarter_ending(end: date) -> Period:
+    """Return the quarter that ends on a day, from its first day, so 2009-06-30 gives April 1 on.
+
+    Raises
+    ------
+    ValueError
+        When the day ends no quarter.
+    """
+    if (end.month, end.day) not in QUARTER_ENDS:
+        raise ValueError(f"{end} ends no quarter")
+    return Period(date(end.year, end.month - 2, 1), end)
 
 
 def fiscal_period(kind: Window, label_year: int, months: tuple[int, int]) -> Period:

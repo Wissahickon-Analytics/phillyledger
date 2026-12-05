@@ -411,7 +411,9 @@ def test_the_current_sha_at_a_new_url_listed_earlier_keeps_the_later_stamp() -> 
 
 
 def test_older_bytes_after_a_repost_of_the_current_sha_are_listed_before_current() -> None:
-    plan = plan_fetch([ok(Q1_THIRD, Q1_SHA), ok(Q1_REPOST, NEW_Q1_SHA)], ArchiveIndex((Q1,)), (), NO_RECORDS)
+    plan = plan_fetch(
+        [ok(Q1_THIRD, Q1_SHA), ok(Q1_REPOST, NEW_Q1_SHA)], ArchiveIndex((Q1,)), (), NO_RECORDS
+    )
     assert plan.rejections == (Rejection(Q1_REPOST, "listed_before_current"),)
     assert plan.store == ()
     assert plan.index_add == (replace(Q1, urls=(Q1_THIRD_URL,), listed_at="20220601090000"),)
@@ -421,7 +423,10 @@ def test_older_bytes_after_a_repost_of_the_current_sha_are_listed_before_current
 
 def test_a_superseded_sha_listed_again_is_rejected_and_the_newer_bytes_stay_current() -> None:
     plan = plan_fetch(
-        [ok(Q1_REQUEST, Q1_SHA), ok(Q1_REPOST, NEW_Q1_SHA), ok(Q1_THIRD, Q1_SHA)], EMPTY, (), NO_RECORDS
+        [ok(Q1_REQUEST, Q1_SHA), ok(Q1_REPOST, NEW_Q1_SHA), ok(Q1_THIRD, Q1_SHA)],
+        EMPTY,
+        (),
+        NO_RECORDS,
     )
     new = DocumentVersion(
         NEW_Q1_SHA, FY2022_Q1, "20220301090000", (Q1_REPOST_URL,), Q1_TITLE, Q1_PERIOD, Q1_SHA
@@ -526,7 +531,11 @@ def test_the_same_scan_with_no_word_source_is_refused_as_period_unreadable() -> 
         ),
         pytest.param(
             RepoRecords(
-                (RecordsFile("qcmr_2007_12_31", (replace(SCAN_PLAN, source=SourceKind.TEXT_LAYER),)),)
+                (
+                    RecordsFile(
+                        "qcmr_2007_12_31", (replace(SCAN_PLAN, source=SourceKind.TEXT_LAYER),)
+                    ),
+                )
             ),
             id="a_word_source_of_the_text_layer",
         ),
@@ -535,7 +544,9 @@ def test_the_same_scan_with_no_word_source_is_refused_as_period_unreadable() -> 
             id="a_word_source_in_the_file_of_another_edition",
         ),
         pytest.param(
-            RepoRecords((RecordsFile("qcmr_2007_12_31", (replace(SCAN_PLAN, doc_sha256=Q1_SHA),)),)),
+            RepoRecords(
+                (RecordsFile("qcmr_2007_12_31", (replace(SCAN_PLAN, doc_sha256=Q1_SHA),)),)
+            ),
             id="a_word_source_of_another_file",
         ),
     ],

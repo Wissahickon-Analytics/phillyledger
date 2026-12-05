@@ -1,16 +1,19 @@
 """Records that a person writes about an edition's file, such as a note on what it prints.
 
-Step 5 builds `TablePages`, `declared_run` and `illegible_pages`, which the parsers call. No
-record exists for the editions that step 5 parses, so each record's loader lands with its first
-record (design section 4.2).
+Step 5 builds `TablePages`, `declared_run` and `illegible_pages`, which the parsers call. Each
+kind of record joins `RecordsFile` and `EditionRecords` with its loader, at the step that writes
+the first record of the kind (design section 4.2). Step 7 starts with `WordSourcePlan`.
 """
 
 from collections.abc import Sequence
 from dataclasses import dataclass
 from enum import StrEnum
 
+from checkedtables.kinds import SourceKind
 from checkedtables.pages import PageRun
 from checkedtables.refs import Sha256
+from checkedtables.table import Finding, Severity
+from datadesk.core.domain import Period
 
 
 class NoteKind(StrEnum):
@@ -99,6 +102,116 @@ class TablePages:
         """Refuse pages that start before page 1 or end before they start."""
         if not 1 <= self.first <= self.last:
             raise ValueError(f"{self.id}: pages {self.first} to {self.last} are not a run")
+
+
+@dataclass(frozen=True, slots=True)
+class WordSourcePlan:
+    """A person's record of where the words of one file come from, when not its text layer alone.
+
+    A scan has no text layer, so its words come from OCR (docs/plans/step-07.md, fact 5).
+
+    Attributes
+    ----------
+    doc_sha256 : Sha256
+        The file the record is about.
+    pages : tuple[int, ...]
+        The 1-based pages the source reads, strictly ascending. Empty means every page.
+    source : SourceKind
+        The source that reads the pages.
+    compare : SourceKind or None
+        A second source that also reads these pages, whose digits are compared with the first.
+    reason : str
+        Why the file's words come from this source, such as "a scan: no page has a text layer".
+
+    Raises
+    ------
+    ValueError
+        When `id` or `reason` is blank, a page is below 1, the pages are not strictly ascending,
+        or `compare` is `source`.
+    """
+
+    id: str
+    doc_sha256: Sha256
+    pages: tuple[int, ...]
+    source: SourceKind
+    compare: SourceKind | None
+    reason: str
+
+    def __post_init__(self) -> None:
+        """Refuse a blank id or reason, pages no word job reads, and a source compared to itself."""
+        if not self.id.strip():
+            raise ValueError("a word source record needs an id")
+        if not self.reason.strip():
+            raise ValueError(f"{self.id}: a word source record needs a reason")
+        if any(page < 1 for page in self.pages):
+            raise ValueError(f"{self.id}: a page below 1 in {self.pages}")
+        if list(self.pages) != sorted(set(self.pages)):
+            raise ValueError(f"{self.id}: pages {self.pages} are not strictly ascending")
+        if self.compare is self.source:
+            raise ValueError(f"{self.id}: compare names the source it compares, {self.source}")
+
+
+@dataclass(frozen=True, slots=True)
+class RecordsFile:
+    """The records of one file ``data/records/<series>/<stem>.toml``, which names one edition.
+
+    Attributes
+    ----------
+    stem : str
+        The file's stem, which names its edition as `EditionKey.stem` writes it, such as
+        "qcmr_2007_12_31".
+    word_sources : tuple[WordSourcePlan, ...]
+        Its ``[[word_source]]`` tables, in file order.
+    """
+
+    stem: str
+    word_sources: tuple[WordSourcePlan, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class RepoRecords:
+    """Every records file of the checkout, in path order."""
+
+    files: tuple[RecordsFile, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class EditionRecords:
+    """The records of one file, gathered from every records file, which its parse should use."""
+
+    word_sources: tuple[WordSourcePlan, ...]
+
+
+def records_for(records: RepoRecords, sha: Sha256, period: Period) -> EditionRecords:
+    """Return the records of the file whose sha is `sha`, from every records file.
+
+    `period` is the edition's, for the records of a period rather than a file, of which no kind
+    is loaded yet.
+    """
+    return EditionRecords(
+        tuple(
+            plan for file in records.files for plan in file.word_sources if plan.doc_sha256 == sha
+        )
+    )
+
+
+def unused_records(records: EditionRecords, used: frozenset[str]) -> tuple[Finding, ...]:
+    """Return a BLOCK unused_record finding for each record whose id is not in `used`.
+
+    A record passed in and not used blocks, like every record (design section 2.2). The subject
+    opens with the eight characters of the record's file, so the finding stops that file's gate
+    alone.
+    """
+    return tuple(
+        Finding(
+            Severity.BLOCK,
+            "unused_record",
+            f"{plan.doc_sha256[:8]}:{plan.id}",
+            f"no parse used the word source record {plan.id}",
+        )
+        for plan in records.word_sources
+        if plan.id not in used
+    )
 
 
 def declared_run(

@@ -1,6 +1,6 @@
-import pytest
 from dataclasses import replace
 
+import pytest
 from packages.datadesk.tests.core.test_catalog import CAPTURE, POSITIONS, QCMR
 
 from checkedtables.table import Severity

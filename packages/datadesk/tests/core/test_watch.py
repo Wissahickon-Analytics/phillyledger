@@ -194,7 +194,9 @@ def test_a_url_that_another_edition_holds_is_still_asked_for() -> None:
     assert [request.reason for request in fetch if request.edition == FY2026_Q2] == ["revision"]
 
 
-def test_a_capture_whose_edition_has_no_version_is_asked_for_by_its_stamp_from_the_wayback() -> None:
+def test_a_capture_whose_edition_has_no_version_is_asked_for_by_its_stamp_from_the_wayback() -> (
+    None
+):
     source = replace(QCMR, first_period_end=date(2007, 9, 30), captures=(CAPTURE,))
     watch = plan(source=source)
     request = FetchRequest(
@@ -208,7 +210,9 @@ def test_a_capture_whose_edition_has_no_version_is_asked_for_by_its_stamp_from_t
 def test_a_capture_whose_edition_has_a_version_is_not_asked_for() -> None:
     source = replace(QCMR, first_period_end=date(2007, 9, 30), captures=(CAPTURE,))
     other = FetchRequest(JUNE_2009, f"{MEDIA}/2009/qcmr.pdf", "title", "20090818000000", "new")
-    without = tuple(request for request in plan(source=source).fetch if request.via is Via.PUBLISHER)
+    without = tuple(
+        request for request in plan(source=source).fetch if request.via is Via.PUBLISHER
+    )
     assert plan(source=source, index=indexed(other)).fetch == without
 
 

@@ -56,6 +56,15 @@ class EditionKey:
         """
         return f"{self.series}:{self.period.end.isoformat()}:{self.stage}"
 
+    def stem(self) -> str:
+        """Name the edition's files, as "qcmr_2022_09_30" for "qcmr:2022-09-30:none".
+
+        It is the stem of the edition's word fixtures and of its records file, so it holds no
+        colon. The stage follows the date only when it is not NONE.
+        """
+        stage = "" if self.stage is Stage.NONE else f"_{self.stage}"
+        return f"{self.series}_{self.period.end:%Y_%m_%d}{stage}"
+
 
 class Via(StrEnum):
     """How the archive got a file: from the publisher's listing, a Wayback capture, or by hand."""
