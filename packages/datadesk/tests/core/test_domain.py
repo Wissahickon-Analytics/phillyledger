@@ -49,6 +49,12 @@ def test_edition_id_names_the_series_the_period_end_and_the_stage() -> None:
     assert budget.id() == "bib:2027-06-30:proposed"
 
 
+def test_edition_stem_names_its_files_with_the_stage_only_when_it_has_one() -> None:
+    assert FY2026_Q4.stem() == "qcmr_2026_06_30"
+    budget = EditionKey("bib", Period(date(2026, 7, 1), date(2027, 6, 30)), Stage.PROPOSED)
+    assert budget.stem() == "bib_2027_06_30_proposed"
+
+
 def test_period_holds_its_own_days_and_refuses_an_end_before_its_start() -> None:
     assert FY2026_Q4.period.holds(date(2026, 4, 1))
     assert FY2026_Q4.period.holds(date(2026, 6, 30))

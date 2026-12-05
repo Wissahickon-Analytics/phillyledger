@@ -3,9 +3,10 @@ from datetime import date
 
 import pytest
 
+from checkedtables.kinds import SourceKind
 from checkedtables.refs import Sha256
 from checkedtables.table import Finding, Severity
-from datadesk.core.domain import ArchiveIndex, DocumentVersion, EditionKey, Period
+from datadesk.core.domain import ArchiveIndex, DocumentVersion, EditionKey, Period, Via
 from datadesk.core.fetch import (
     Fetched,
     FetchPlan,
@@ -17,7 +18,7 @@ from datadesk.core.fetch import (
     qcmr_period,
 )
 from datadesk.core.index import render_index
-from datadesk.core.records import EditionNote, NoteKind
+from datadesk.core.records import EditionNote, NoteKind, RecordsFile, RepoRecords, WordSourcePlan
 from datadesk.core.watch import FetchRequest
 
 Q1_PERIOD = Period(date(2021, 7, 1), date(2021, 9, 30))
@@ -46,6 +47,14 @@ Q2_REQUEST = FetchRequest(
     FY2022_Q2, Q2_URL, "Quarterly City Managers Report - December 31, 2021", "20220217152839", "new"
 )
 Q1 = DocumentVersion(Q1_SHA, FY2022_Q1, "20211116102946", (Q1_URL,), Q1_TITLE, Q1_PERIOD, None)
+NO_RECORDS = RepoRecords(())
+SCAN_SHA = Sha256("27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182")
+FY2008_Q2 = EditionKey("qcmr", Period(date(2007, 10, 1), date(2007, 12, 31)))
+SCAN_URL = f"{MEDIA}/20210305120000/qcmr-200712.pdf"
+SCAN_TITLE = "Quarterly City Managers Report – December 31, 2007"
+SCAN_REQUEST = FetchRequest(FY2008_Q2, SCAN_URL, SCAN_TITLE, "20210305120000", "new")
+SCAN_PLAN = WordSourcePlan("qcmr_2007_12_31_ocr", SCAN_SHA, (), SourceKind.OCR, None, "a scan")
+SCANS = RepoRecords((RecordsFile("qcmr_2007_12_31", (SCAN_PLAN,)),))
 Q1_COVER = "QUARTERLY CITY MANAGERS REPORT\nFOR THE PERIOD ENDING SEPTEMBER 30, 2021\n"
 Q2_COVER = "QUARTERLY CITY MANAGERS REPORT\nFOR THE PERIOD ENDING DECEMBER 31, 2021\n"
 NOTE = EditionNote(
@@ -327,7 +336,7 @@ def listed(body: str, *words: str) -> list[str]:
 
 
 def test_a_confirmed_report_is_stored_once_and_indexed() -> None:
-    plan = plan_fetch([ok(Q1_REQUEST, Q1_SHA)], EMPTY, ())
+    plan = plan_fetch([ok(Q1_REQUEST, Q1_SHA)], EMPTY, (), NO_RECORDS)
     assert plan.store == (StoreObject(Q1_SHA, f"pdf/7c/{Q1_SHA}.pdf"),)
     assert plan.index_add == (Q1,)
     assert plan.rejections == ()
@@ -336,14 +345,14 @@ def test_a_confirmed_report_is_stored_once_and_indexed() -> None:
 
 
 def test_a_sha_indexed_under_another_edition_is_a_content_alias() -> None:
-    plan = plan_fetch([ok(Q2_REQUEST, Q1_SHA)], ArchiveIndex((Q1,)), ())
+    plan = plan_fetch([ok(Q2_REQUEST, Q1_SHA)], ArchiveIndex((Q1,)), (), NO_RECORDS)
     assert plan.rejections == (Rejection(Q2_REQUEST, "content_alias"),)
     assert written(plan) == ((), (), ())
     assert len(listed(plan.pull_request.body, "qcmr:2021-12-31:none", Q2_URL, "content_alias")) == 1
 
 
 def test_one_sha_fetched_for_two_editions_in_one_batch_is_a_content_alias() -> None:
-    plan = plan_fetch([ok(Q1_REQUEST, Q1_SHA), ok(Q2_REQUEST, Q1_SHA)], EMPTY, ())
+    plan = plan_fetch([ok(Q1_REQUEST, Q1_SHA), ok(Q2_REQUEST, Q1_SHA)], EMPTY, (), NO_RECORDS)
     assert plan.store == (StoreObject(Q1_SHA, pdf_key(Q1_SHA)),)
     assert plan.index_add == (Q1,)
     assert plan.rejections == (Rejection(Q2_REQUEST, "content_alias"),)
@@ -351,7 +360,7 @@ def test_one_sha_fetched_for_two_editions_in_one_batch_is_a_content_alias() -> N
 
 @pytest.mark.parametrize(("status", "reason"), [(404, "http_404"), (503, "http_503")])
 def test_a_status_other_than_200_is_a_rejection(status: int, reason: str) -> None:
-    plan = plan_fetch([Fetched(Q1_REQUEST, status, None, 0, None)], EMPTY, ())
+    plan = plan_fetch([Fetched(Q1_REQUEST, status, None, 0, None)], EMPTY, (), NO_RECORDS)
     assert plan.rejections == (Rejection(Q1_REQUEST, reason),)
     assert written(plan) == ((), (), ())
 
@@ -371,7 +380,7 @@ def test_a_status_other_than_200_is_a_rejection(status: int, reason: str) -> Non
 def test_new_bytes_of_an_indexed_edition_supersede_its_current_version(
     revision: FetchRequest, listed_at: str, url: str
 ) -> None:
-    plan = plan_fetch([ok(revision, NEW_Q1_SHA)], ArchiveIndex((Q1,)), ())
+    plan = plan_fetch([ok(revision, NEW_Q1_SHA)], ArchiveIndex((Q1,)), (), NO_RECORDS)
     new = DocumentVersion(NEW_Q1_SHA, FY2022_Q1, listed_at, (url,), Q1_TITLE, Q1_PERIOD, Q1_SHA)
     assert plan.store == (StoreObject(NEW_Q1_SHA, pdf_key(NEW_Q1_SHA)),)
     assert plan.index_add == (new,)
@@ -380,13 +389,13 @@ def test_new_bytes_of_an_indexed_edition_supersede_its_current_version(
 
 
 def test_plan_fetch_adds_nothing_for_an_indexed_sha() -> None:
-    plan = plan_fetch([ok(Q1_REQUEST, Q1_SHA)], ArchiveIndex((Q1,)), ())
+    plan = plan_fetch([ok(Q1_REQUEST, Q1_SHA)], ArchiveIndex((Q1,)), (), NO_RECORDS)
     assert plan.rejections == ()
     assert written(plan) == ((), (), ())
 
 
 def test_the_current_sha_at_a_new_url_adds_the_url_and_stores_nothing() -> None:
-    plan = plan_fetch([ok(Q1_REPOST, Q1_SHA)], ArchiveIndex((Q1,)), ())
+    plan = plan_fetch([ok(Q1_REPOST, Q1_SHA)], ArchiveIndex((Q1,)), (), NO_RECORDS)
     assert plan.store == ()
     assert plan.index_add == (replace(Q1, urls=(Q1_REPOST_URL,), listed_at="20220301090000"),)
     assert plan.rejections == ()
@@ -395,14 +404,14 @@ def test_the_current_sha_at_a_new_url_adds_the_url_and_stores_nothing() -> None:
 
 
 def test_the_current_sha_at_a_new_url_listed_earlier_keeps_the_later_stamp() -> None:
-    plan = plan_fetch([ok(Q1_EARLY, Q1_SHA)], ArchiveIndex((Q1,)), ())
+    plan = plan_fetch([ok(Q1_EARLY, Q1_SHA)], ArchiveIndex((Q1,)), (), NO_RECORDS)
     assert plan.index_add == (replace(Q1, urls=(Q1_EARLY_URL,), listed_at="20211101090000"),)
     merged = replace(Q1, urls=(Q1_URL, Q1_EARLY_URL))
     assert plan.pull_request.files == ((INDEX_FILE, render_index(ArchiveIndex((merged,)))),)
 
 
 def test_older_bytes_after_a_repost_of_the_current_sha_are_listed_before_current() -> None:
-    plan = plan_fetch([ok(Q1_THIRD, Q1_SHA), ok(Q1_REPOST, NEW_Q1_SHA)], ArchiveIndex((Q1,)), ())
+    plan = plan_fetch([ok(Q1_THIRD, Q1_SHA), ok(Q1_REPOST, NEW_Q1_SHA)], ArchiveIndex((Q1,)), (), NO_RECORDS)
     assert plan.rejections == (Rejection(Q1_REPOST, "listed_before_current"),)
     assert plan.store == ()
     assert plan.index_add == (replace(Q1, urls=(Q1_THIRD_URL,), listed_at="20220601090000"),)
@@ -412,7 +421,7 @@ def test_older_bytes_after_a_repost_of_the_current_sha_are_listed_before_current
 
 def test_a_superseded_sha_listed_again_is_rejected_and_the_newer_bytes_stay_current() -> None:
     plan = plan_fetch(
-        [ok(Q1_REQUEST, Q1_SHA), ok(Q1_REPOST, NEW_Q1_SHA), ok(Q1_THIRD, Q1_SHA)], EMPTY, ()
+        [ok(Q1_REQUEST, Q1_SHA), ok(Q1_REPOST, NEW_Q1_SHA), ok(Q1_THIRD, Q1_SHA)], EMPTY, (), NO_RECORDS
     )
     new = DocumentVersion(
         NEW_Q1_SHA, FY2022_Q1, "20220301090000", (Q1_REPOST_URL,), Q1_TITLE, Q1_PERIOD, Q1_SHA
@@ -427,7 +436,7 @@ def test_a_superseded_sha_listed_again_is_rejected_and_the_newer_bytes_stay_curr
 
 
 def test_new_bytes_listed_before_the_current_version_are_rejected() -> None:
-    plan = plan_fetch([ok(Q1_EARLY, NEW_Q1_SHA)], ArchiveIndex((Q1,)), ())
+    plan = plan_fetch([ok(Q1_EARLY, NEW_Q1_SHA)], ArchiveIndex((Q1,)), (), NO_RECORDS)
     assert plan.rejections == (Rejection(Q1_EARLY, "listed_before_current"),)
     assert written(plan) == ((), (), ())
 
@@ -441,25 +450,25 @@ def test_new_bytes_listed_before_the_current_version_are_rejected() -> None:
     ],
 )
 def test_a_cover_that_confirm_period_refuses_stores_nothing(page1: str | None, reason: str) -> None:
-    plan = plan_fetch([ok(Q1_REQUEST, Q1_SHA, page1)], EMPTY, ())
+    plan = plan_fetch([ok(Q1_REQUEST, Q1_SHA, page1)], EMPTY, (), NO_RECORDS)
     assert plan.rejections == (Rejection(Q1_REQUEST, reason),)
     assert written(plan) == ((), (), ())
 
 
 def test_plan_fetch_clears_a_mismatch_only_with_a_note_for_the_fetched_sha() -> None:
-    cleared = plan_fetch([ok(Q1_REQUEST, Q1_SHA, Q2_COVER)], EMPTY, (NOTE,))
+    cleared = plan_fetch([ok(Q1_REQUEST, Q1_SHA, Q2_COVER)], EMPTY, (NOTE,), NO_RECORDS)
     assert cleared.index_add == (replace(Q1, printed_period=Q2_PERIOD),)
     other = plan_fetch(
-        [ok(Q1_REQUEST, Q1_SHA, Q2_COVER)], EMPTY, (replace(NOTE, doc_sha256=Q2_SHA),)
+        [ok(Q1_REQUEST, Q1_SHA, Q2_COVER)], EMPTY, (replace(NOTE, doc_sha256=Q2_SHA),), NO_RECORDS
     )
     assert other.rejections == (Rejection(Q1_REQUEST, "period_mismatch"),)
     assert written(other) == ((), (), ())
 
 
 def test_the_body_of_the_fetch_pull_request_is_exact() -> None:
-    added = plan_fetch([ok(Q1_REQUEST, Q1_SHA)], EMPTY, ())
-    refused = plan_fetch([ok(Q1_REQUEST, Q1_SHA, "")], EMPTY, ())
-    unchanged = plan_fetch([ok(Q1_REQUEST, Q1_SHA)], ArchiveIndex((Q1,)), ())
+    added = plan_fetch([ok(Q1_REQUEST, Q1_SHA)], EMPTY, (), NO_RECORDS)
+    refused = plan_fetch([ok(Q1_REQUEST, Q1_SHA, "")], EMPTY, (), NO_RECORDS)
+    unchanged = plan_fetch([ok(Q1_REQUEST, Q1_SHA)], ArchiveIndex((Q1,)), (), NO_RECORDS)
     assert added.pull_request.body == (
         "Index lines added:\n"
         "- qcmr:2021-09-30:none "
@@ -488,3 +497,60 @@ def test_the_body_of_the_fetch_pull_request_is_exact() -> None:
     assert unchanged.pull_request.body == "Index lines added:\n- none\n\nRejected:\n- none\n"
     bodies = (added, refused, unchanged)
     assert [type(plan.pull_request.body) for plan in bodies] == [str, str, str]
+
+
+def test_a_scan_that_a_word_source_gives_to_ocr_whole_is_indexed_with_no_printed_period() -> None:
+    plan = plan_fetch([ok(SCAN_REQUEST, SCAN_SHA, "")], EMPTY, (), SCANS)
+    scan = DocumentVersion(
+        SCAN_SHA, FY2008_Q2, "20210305120000", (SCAN_URL,), SCAN_TITLE, None, None
+    )
+    assert plan.store == (StoreObject(SCAN_SHA, pdf_key(SCAN_SHA)),)
+    assert plan.index_add == (scan,)
+    assert plan.rejections == ()
+    assert plan.pull_request.files == ((INDEX_FILE, render_index(ArchiveIndex((scan,)))),)
+    assert '"printed_period": null' in plan.pull_request.files[0][1]
+
+
+def test_the_same_scan_with_no_word_source_is_refused_as_period_unreadable() -> None:
+    plan = plan_fetch([ok(SCAN_REQUEST, SCAN_SHA, "")], EMPTY, (), NO_RECORDS)
+    assert plan.rejections == (Rejection(SCAN_REQUEST, "period_unreadable"),)
+    assert written(plan) == ((), (), ())
+
+
+@pytest.mark.parametrize(
+    "records",
+    [
+        pytest.param(
+            RepoRecords((RecordsFile("qcmr_2007_12_31", (replace(SCAN_PLAN, pages=(39, 40)),)),)),
+            id="a_word_source_of_named_pages",
+        ),
+        pytest.param(
+            RepoRecords(
+                (RecordsFile("qcmr_2007_12_31", (replace(SCAN_PLAN, source=SourceKind.TEXT_LAYER),)),)
+            ),
+            id="a_word_source_of_the_text_layer",
+        ),
+        pytest.param(
+            RepoRecords((RecordsFile("qcmr_2007_09_30", (SCAN_PLAN,)),)),
+            id="a_word_source_in_the_file_of_another_edition",
+        ),
+        pytest.param(
+            RepoRecords((RecordsFile("qcmr_2007_12_31", (replace(SCAN_PLAN, doc_sha256=Q1_SHA),)),)),
+            id="a_word_source_of_another_file",
+        ),
+    ],
+)
+def test_a_sha_that_no_word_source_gives_to_ocr_whole_still_needs_its_cover(
+    records: RepoRecords,
+) -> None:
+    plan = plan_fetch([ok(SCAN_REQUEST, SCAN_SHA, "")], EMPTY, (), records)
+    assert plan.rejections == (Rejection(SCAN_REQUEST, "period_unreadable"),)
+    assert written(plan) == ((), (), ())
+
+
+def test_the_line_of_a_capture_says_it_came_from_the_wayback() -> None:
+    capture = replace(SCAN_REQUEST, via=Via.WAYBACK)
+    (added,) = plan_fetch([ok(capture, SCAN_SHA, "")], EMPTY, (), SCANS).index_add
+    assert added.via is Via.WAYBACK
+    (listed,) = plan_fetch([ok(Q1_REQUEST, Q1_SHA)], EMPTY, (), NO_RECORDS).index_add
+    assert listed.via is Via.PUBLISHER

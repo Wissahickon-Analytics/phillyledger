@@ -1,3 +1,4 @@
+import os
 import shutil
 from copy import deepcopy
 from dataclasses import dataclass, replace
@@ -22,15 +23,16 @@ from packages.datadesk.tests.shell.fakes import (
 from packages.datadesk.tests.shell.pdfs import text_pdf
 
 from checkedtables.refs import Sha256
-from datadesk.core.domain import ArchiveIndex, DocumentVersion, EditionKey, Period
+from datadesk.core.domain import ArchiveIndex, DocumentVersion, EditionKey, Period, Via
 from datadesk.core.fetch import Rejection
-from datadesk.core.index import render_index
+from datadesk.core.index import parse_index, render_index
 from datadesk.core.watch import FetchRequest
 from datadesk.shell import cli
 from datadesk.shell.adapters.http_saved import SavedHttp
+from datadesk.shell.adapters.pdf_pdfplumber import PdfPlumberReader
 from datadesk.shell.adapters.s3 import S3Store, s3_store
 from datadesk.shell.cli import FetchRun, FetchStopped, fetch_command, main
-from datadesk.shell.gather import REGISTRY_PATH, ROWS_PATH
+from datadesk.shell.gather import RECORDS_PATH, REGISTRY_PATH, ROWS_PATH
 from datadesk.shell.ports import Deps, EffectError, Http, ObjectStore, PreconditionFailed
 from datadesk.shell.settings import Settings
 
@@ -45,6 +47,25 @@ FY2026_Q4_URL = (
     "https://admin.phila.gov/media/20260817162758/Quarterly-City-Managers-Report-June-30-2026.pdf"
 )
 FY2027_Q1_URL = "https://admin.phila.gov/media/20261117093015/Quarterly-City-Managers-Report-September-30-2026.pdf"
+HELD_PDFS = "DATADESK_HELD_PDFS"
+SOURCE = """[[source]]
+id = "qcmr"
+series = "qcmr"
+shape = "document_finder"
+listing_url = "https://api.phila.gov/phila/document-finder/v1/151831"
+category = "Quarterly City Managers Report"
+first_period_end = 2021-09-30
+"""
+CAPTURE_URL = (
+    "https://web.archive.org/web/20101001204248id_/http://www.phila.gov/pdfs/qcmr_081809.pdf"
+)
+CAPTURE = f"""
+[[source.capture]]
+period_end = 2009-06-30
+url = "{CAPTURE_URL}"
+title = "Quarterly City Managers Report - June 30, 2009"
+found_on = "https://web.archive.org/web/20101223203003/http://www.phila.gov/finance/reports-Quarterly.html"
+"""
 ENVIRON = {
     "DATADESK_R2_ENDPOINT_URL": "http://store.invalid:9000",
     "DATADESK_R2_ACCESS_KEY_ID": "access-key-PLANTED",
@@ -125,11 +146,11 @@ def fake_pdf(listed: list[Report]) -> FakePdf:
     return FakePdf({report.body: report.cover for report in listed})
 
 
-def checkout(root: Path, index: str = "") -> Path:
+def checkout(root: Path, index: str = "", catalog: str = SOURCE) -> Path:
     (root / INDEX_FILE).parent.mkdir(parents=True)
-    shutil.copyfile(REPO / CATALOG_FILE, root / CATALOG_FILE)
+    (root / CATALOG_FILE).write_text(catalog, encoding="utf-8")
     (root / INDEX_FILE).write_text(index, encoding="utf-8")
-    for folder in (REGISTRY_PATH, ROWS_PATH):
+    for folder in (REGISTRY_PATH, ROWS_PATH, RECORDS_PATH):
         shutil.copytree(REPO / folder, root / folder)
     return root
 
@@ -725,3 +746,87 @@ def test_fetch_prints_exact_lines(
         "Quarterly-City-Managers-Report-September-30-2021.pdf period_unreadable\n"
         "\n"
     )
+
+
+def test_a_capture_the_catalog_names_is_fetched_from_the_saved_folder_and_indexed_as_wayback(
+    tmp_path: Path,
+) -> None:
+    catalog = SOURCE.replace("2021-09-30", "2007-09-30") + CAPTURE
+    root = checkout(tmp_path / "checkout", catalog=catalog)
+    feed = only(FEED, *(report.title for report in reports(FEED)[:2]))
+    listed = reports(feed)
+    scan = b"%PDF-1.4 a scan with no word on its cover\n"
+    sha = Sha256(sha256(scan).hexdigest())
+    (root / RECORDS_PATH / "qcmr" / "qcmr_2009_06_30.toml").write_text(
+        f'[[word_source]]\nid = "scan"\ndoc_sha256 = "{sha}"\npages = []\nsource = "ocr"\n'
+        'reason = "a scan"\n',
+        encoding="utf-8",
+    )
+    folder = saved_folder(tmp_path / "saved", feed, listed)
+    (folder / "qcmr-2009-06-30.pdf").write_bytes(scan)
+    with (folder / "responses.tsv").open("a") as responses:
+        responses.write(f"{CAPTURE_URL}\tqcmr-2009-06-30.pdf\n")
+    store = DictStore()
+    reader = FakePdf({**fake_pdf(listed).texts, scan: ""})
+    deps = Deps(SavedHttp(folder), store, reader, DictCache(), None)
+    first = fetch_command(deps, root, "qcmr", TODAY)
+    june = EditionKey("qcmr", Period(date(2009, 4, 1), date(2009, 6, 30)))
+    line = DocumentVersion(
+        sha,
+        june,
+        "20101001204248",
+        (CAPTURE_URL,),
+        "Quarterly City Managers Report - June 30, 2009",
+        None,
+        None,
+        Via.WAYBACK,
+    )
+    assert first.plan.rejections == ()
+    assert first.plan.index_add[0] == line
+    assert parse_index((root / INDEX_FILE).read_text()).by_sha(sha) == line
+    assert store.objects == {f"pdf/{sha[:2]}/{sha}.pdf": scan, **stored(listed)}
+    assert index_lines(root) == sorted(
+        [*expected_lines(listed), ("qcmr", "2009-04-01", "2009-06-30", "none", sha)]
+    )
+    index_after_first = (root / INDEX_FILE).read_bytes()
+    second = fetch_command(deps, root, "qcmr", TODAY)
+    assert (second.plan.index_add, second.plan.rejections) == ((), ())
+    assert (root / INDEX_FILE).read_bytes() == index_after_first
+
+
+def test_the_saved_folder_gives_the_56_older_reports_once(tmp_path: Path) -> None:
+    folder = os.environ.get(HELD_PDFS)
+    if not folder:
+        pytest.skip(f"set {HELD_PDFS} to the saved folder of the City's QCMR reports")
+    committed = parse_index((REPO / INDEX_FILE).read_text(encoding="utf-8"))
+    newer = tuple(v for v in committed.versions if v.edition.period.end >= date(2021, 9, 30))
+    assert len(newer) == 20
+    catalog = (REPO / CATALOG_FILE).read_text(encoding="utf-8")
+    root = checkout(tmp_path / "checkout", render_index(ArchiveIndex(newer)), catalog)
+    scans = sorted((root / RECORDS_PATH / "qcmr").glob("*.toml"))
+    assert len(scans) == 26
+    store = DictStore()
+    deps = Deps(SavedHttp(Path(folder)), store, PdfPlumberReader(), DictCache(), None)
+
+    first = fetch_command(deps, root, "qcmr", date(2026, 12, 5))
+    added = first.plan.index_add
+    assert len(added) == 56
+    assert sorted(v.edition.period.end for v in added) == [
+        date(year, month, day)
+        for year in range(2007, 2022)
+        for month, day in ((3, 31), (6, 30), (9, 30), (12, 31))
+        if date(2007, 9, 30) <= date(year, month, day) <= date(2021, 6, 30)
+    ]
+    assert len(store.objects) == 56
+    unread = sorted(v.edition.stem() for v in added if v.printed_period is None)
+    assert unread == [path.stem for path in scans]
+    (wayback,) = [v for v in added if v.via is Via.WAYBACK]
+    assert (wayback.edition.id(), wayback.urls) == ("qcmr:2009-06-30:none", (CAPTURE_URL,))
+    index_after_first = (root / INDEX_FILE).read_bytes()
+    assert len(parse_index(index_after_first.decode()).versions) == 76
+
+    puts = list(store.puts)
+    second = fetch_command(deps, root, "qcmr", date(2026, 12, 5))
+    assert second.plan.index_add == ()
+    assert store.puts == puts
+    assert (root / INDEX_FILE).read_bytes() == index_after_first

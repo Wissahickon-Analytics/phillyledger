@@ -3,6 +3,7 @@ from importlib.resources import files
 
 from checkedtables.table import RowKey
 from datadesk.core.catalog import (
+    Capture,
     DatasetSpec,
     ListingShape,
     SourceCatalog,
@@ -39,7 +40,17 @@ def test_the_catalog_loads_with_its_qcmr_entry() -> None:
             shape=ListingShape.DOCUMENT_FINDER,
             listing_url="https://api.phila.gov/phila/document-finder/v1/151831",
             category="Quarterly City Managers Report",
-            first_period_end=date(2021, 9, 30),
+            first_period_end=date(2007, 9, 30),
+            captures=(
+                Capture(
+                    period_end=date(2009, 6, 30),
+                    url="https://web.archive.org/web/20101001204248id_/"
+                    "http://www.phila.gov/pdfs/qcmr_081809.pdf",
+                    title="Quarterly City Managers Report - June 30, 2009",
+                    found_on="https://web.archive.org/web/20101223203003/"
+                    "http://www.phila.gov/finance/reports-Quarterly.html",
+                ),
+            ),
         ),
     )
 

@@ -18,14 +18,19 @@ from datadesk.shell.adapters.pdf_pdfplumber import PdfPlumberReader
 from datadesk.shell.gather import gather_repo
 
 HELD_PDFS = "DATADESK_HELD_PDFS"
+PARSED = ("2021-09-30", "2026-06-30")
 
 
 def held_reports() -> list[tuple[str, DocumentVersion, Path]]:
     folder = os.environ.get(HELD_PDFS)
     if not folder:
         pytest.skip(f"set {HELD_PDFS} to a folder that holds the archived QCMR reports")
+    first, last = PARSED
     indexed = {
-        name: version for name, version in versions().items() if version.edition.series == "qcmr"
+        name: version
+        for name, version in versions().items()
+        if version.edition.series == "qcmr"
+        and first <= version.edition.period.end.isoformat() <= last
     }
     assert sorted(indexed) == sorted(run.edition for run in RUNS)
     held = {
