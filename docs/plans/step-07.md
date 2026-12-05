@@ -11,7 +11,7 @@ residual cells reproduce. FY2008 Q2 is withheld with its 11 open failures until 
 reviews it (decision 5), and every other edition still releases (per-edition gate). Every
 `TablePages` record is used. Each entity seam from FY2008 to FY2021 has paired fixtures, as at
 step 5." The owner's answer 3 makes its first sentence "76 editions parse and 75 release", and
-S7-A records that in design section 15.
+design section 15 now says so (decision 29).
 
 ## Track
 
@@ -186,7 +186,7 @@ the end of this plan lists the 56 files.
 
 ## The owner's answers
 
-The owner answered five questions in the Plan session, on December 5, 2026, and one is open.
+The owner answered six questions in the Plan session, on December 5, 2026.
 Each row quotes what he was shown and his words or the option he picked.
 
 | # | What he was shown | His choice |
@@ -196,23 +196,18 @@ Each row quotes what he was shown and his words or the option he picked.
 | 3 | "Step 7 plan, question 1 of 2. The City's feed lists no report for June 30, 2009 (FY2009 Q4). The Wayback Machine's copy of the City's file is now saved: 65 scanned pages, cover "FOR THE PERIOD ENDING JUNE 30, 2009", Table P-1 on pages 34 and 35. The design's check for step 7 says "75 editions parse and 74 release", a count made before this file and FY2026 Q4 were known. With it there are 76 whole reports from FY2008 Q1 to FY2026 Q4. What should step 7 do with FY2009 Q4?" The option: "The Wayback file is indexed as a whole document, with its capture address and the way it came. The step's check becomes "76 editions parse and 75 release", recorded in design section 15 with your answer. FY2008 Q2 is still the one edition withheld." | "Index it: 76 and 75 (Recommended)" |
 | 4 | "Step 7 plan, question 2 of 2. 26 editions, FY2008 Q1 to FY2014 Q2, are scans that Textract reads. By decision 8, a number word under confidence 95 is unreadable until a reviewed reading record gives its value, and the design says the owner writes that record. In the old repo's Textract responses for these 52 pages, 322 of 16,532 number words are under 95, and 62 of them are in FY2008 Q2. The City's scans may give more or fewer. Who reads those cells?" The option: "The Build agent reads each such cell from a 200 dpi crop and writes the reading record with its page and reason. Each pull request gives you one contact sheet for each edition, crop beside value. A reading is released only after your look at its sheet, and every reading is still held to the exact row and column sums." | "Agent reads, you check (Recommended)" |
 | 5 | "Step 7 plan, question 4 of 4, from the Codex review. Decision 13, which you confirmed on November 23, lets a reviewed reading confirm the digits that extraction read, or restore a point, a sign or a pinned look-alike such as o for 0. It refuses a reading that changes a digit, as 65.8 to 85.8. So when the crop of a scanned cell shows other digits than Textract read, no reading can give the cell its number. What should happen to such a cell?" The option: "A null reading accepts the cell as unreadable. It publishes as a row with no value, beside the words Textract read, and the sums that need it go unchecked. Its edition still releases, and the manifest's notes count such cells. A second word source can fill it at a later step." | "No value for that cell (Recommended)" |
+| 6 | "Step 7 plan, question 3 of 4, from the Codex review. At a seam, a new row's prior-year cells can print the count of the row it replaced. FY2021 Q1 page 35 prints 40, 0 and 40 as the prior year of Office of Children and Families, whose own quarter-end count is 3. Those are Office of Education's June 30, 2020 counts, on page 33 of FY2020 Q4. Decision 23 left out 36 such cells of FY2024 and FY2025. The older editions have more seams, such as City Rep. / Commerce in FY2009 and Parks and Recreation in FY2011. What should the release do with every such cell from FY2008 to FY2021?" The option: "As decision 23: each such cell is parsed and checked but not written. A catalog record names its rows, columns and editions with the reason, and the manifest lists it. The count still publishes from the June edition, under the row that held it then. Each record is listed in its pull request for your one reading before the release." His first words were "I don't understnd this can you give me more detaik". He was then shown the two rows of fact 22 as a table and both choices in plain words. He asked: "are we still parsing and storing all values, we just aren't releasing prior year values in the specific scenario where entities change?" He was told yes, that a record names each case, that deleting a record publishes its cells again, and that a number the page prints nowhere else is then in no release file. Then: "Leave those cells out, or publish them as printed?" | "Leave them out" |
 
 The other option of question 3 was to leave FY2009 Q4 a gap and keep 75 and 74. The other
 options of question 4 were that he reads each cell himself, and a lower floor. Those of
 question 5 were to hold the edition, and to let a reading change digits, which would change
-decision 13. He had asked for the Wayback search himself, and for a download by Python, which
+decision 13. The other option of question 6 was to publish each such cell as printed. He
+had asked for the Wayback search himself, and for a download by Python, which
 fact 1 answers.
 
-**Open question.** He was asked "question 3 of 4" with question 5, about fact 22: "What
-should the release do with every such cell from FY2008 to FY2021?" The options were "Leave
-them out (Recommended)", as decision 23 did, and "Publish as printed". His words: "I don't
-understnd this can you give me more detaik". The session then showed him the two rows of
-fact 22 as a table and both choices in plain words. Until he answers, shape 6 takes the
-recommended choice as a call he may overturn.
-
-S7-A records answers 3, 4 and 5 in design section 16 as decisions 29, 30 and 31, and the open
-question's answer as decision 32 once he gives it. Answer 4 changes design section 9, where
-the owner writes each reading.
+This pull request records answers 3 to 6 in design section 16 as decisions 29 to 32, and the
+check's new first sentence in section 15. S7-E rewords design section 9, where the owner
+writes each reading.
 
 He was not asked about the rest of this plan, and reads it with the Codex review. Five of its
 choices decide what the release holds or how a number gets there. The archive takes the City's
@@ -378,8 +373,9 @@ pull request that builds a shape records it in `docs/design.md` and in
    - S7-F also: Fairmount Park and Recreation, then Parks and Recreation, FY2010 Q4 to FY2011
      Q4.
    - A prior-year cell that prints the count of the row its row replaced (fact 22) is left
-     out by a `[[dataset.withheld]]` record with its reason, as decision 23 did. This is the
-     open question, so each record is a call the owner may overturn. The pull request that
+     out by a `[[dataset.withheld]]` record with its reason, as decision 23 did (answer 6).
+     Whether a seam is one office that replaces another is a call the owner may overturn, so
+     each record is listed for his reading. The pull request that
      adds one tests the release rows of that row's prior year on both sides.
 
    Whether two labels are one entity is often not printed. The Build takes the old registry's
@@ -503,10 +499,10 @@ Builds on `main`. `feat(datadesk): archive the QCMR reports of FY2008 to FY2021`
   `[[word_source]]` tables, `docs/evidence/inventory/qcmr.tsv`,
   `tests/test_archive_inventory.py`, `tests/test_held_reports.py`,
   `tests/test_table_catalog.py`.
-- Owns L1. Builds shapes 1 to 3 but the title rule, and records the decisions and the
-  check's new first sentence. Proves on built texts the refusals of a word source, that an
-  unused record stops its own edition alone, that a scan's sha is indexed with a null
-  period, and that the same sha with no record is refused as `period_unreadable`. The
+- Owns L1. Builds shapes 1 to 3 but the title rule. Proves on built texts the refusals of a
+  word source, that an unused record stops its own edition alone, that a scan's sha is
+  indexed with a null period, and that the same sha with no record is refused as
+  `period_unreadable`. The
   catalog test counts three scopes for each of the 76 indexed editions, 228 in all (F078).
   The inventory's 56 new rows hold the shas of the table at the end, and `checked` holds the
   day `shasum` of the saved file equalled that sha.
@@ -758,7 +754,7 @@ Codex reviewed commit `7799641f` on December 5, 2026. Its report is
 saved files against the table above, and the old release's 3,474 rows and 34,728 cells. It
 raised 19 findings, 12 as blocking. Each was checked against the plan's own lines, the
 design, the code or a run. All 19 held, and the plan above is revised for each. Findings 8
-and 14 led to two more questions for the owner: answer 5, and the open question.
+and 14 led to two more questions for the owner, answers 5 and 6.
 
 | # | Finding | How it was confirmed | What changed |
 |---|---|---|---|
@@ -775,7 +771,7 @@ and 14 led to two more questions for the owner: answer 5, and the open question.
 | 11 | A known residual could be covered under the wrong check | `qcmr-positions.yml`, lines 48 to 52 of the old repo: 424 and 111 give 535, and so do Civilian and Uniform | Fact 21, C2, C3 and shape 12: every failure of each cell, by check id, operands and page |
 | 12 | C5 passed with a parser that ignores the declared pages | The plan's own C5, and `qcmr_positions.py`, line 157, where the used id and the run are two values | C5 gains a third test, with a wrong record for P-1 itself |
 | 13 | Ten bound columns do not show that a shared caption bound rightly | Design section 2.2: "Binding equal fund captions by order would pass a page that swaps two groups" | Shape 8 binds by the groups' printed order. S7-E swaps two group captions and holds each group's columns to their printed places. Risk 4 |
-| 14 | The education seam left open who owns a prior-year count | A run on the City's bytes: the two rows of fact 22 | Fact 22 and shape 6. The owner was asked and asked for more detail, so the question is open |
+| 14 | The education seam left open who owns a prior-year count | A run on the City's bytes: the two rows of fact 22 | Fact 22 and shape 6. The owner chose to leave such cells out (answer 6) |
 | 15 | The loader's refusals had two owners, and one was missing | The plan's own shape 1 and S7-A, and design section 3.2 on an occurrence key | Shape 1 gives each record kind's refusals to the pull request that lands its reader |
 | 16 | The catalog test would lose coverage if held to 20 | `tests/test_table_catalog.py`, lines 95 and 271: every indexed version, three scopes each | S7-A owns it and counts 228. The rule for old tests now tells a claim about the 20 from a claim about the index |
 | 17 | The paid run was 52 calls in one place and 53 in another | The plan's own answers section and S7-D | S7-D: the contract test's page is the first of the 52, and `ocr` then plans 51 |
