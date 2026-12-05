@@ -817,6 +817,7 @@ def test_the_saved_folder_gives_the_56_older_reports_once(tmp_path: Path) -> Non
         for month, day in ((3, 31), (6, 30), (9, 30), (12, 31))
         if date(2007, 9, 30) <= date(year, month, day) <= date(2021, 6, 30)
     ]
+    assert [committed.by_sha(v.sha256) for v in added] == list(added)
     assert len(store.objects) == 56
     unread = sorted(v.edition.stem() for v in added if v.printed_period is None)
     assert unread == [path.stem for path in scans]
