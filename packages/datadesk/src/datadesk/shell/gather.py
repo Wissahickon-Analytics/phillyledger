@@ -44,7 +44,7 @@ def gather_repo(root: Path) -> RepoSnapshot | Refused:
     index = _index(root)
     registry = _registry(root)
     rows = _rows(root)
-    records = _records(root, index if isinstance(index, ArchiveIndex) else ArchiveIndex(()))
+    records = _records(root, index)
     match catalog, index, registry, rows, records:
         case SourceCatalog(), ArchiveIndex(), Registry(), tuple(), RepoRecords():
             return RepoSnapshot(catalog, index, registry, rows, records)
@@ -105,7 +105,8 @@ def _registry(root: Path) -> Registry | Refused:
             assert_never(unhandled)
 
 
-def _records(root: Path, index: ArchiveIndex) -> RepoRecords | Refused:
+def _records(root: Path, index: ArchiveIndex | Refused) -> RepoRecords | Refused:
+    """Load the records files, held to the index, or to no index when it cannot be read."""
     match _texts(root, RECORDS_PATH, "**/*.toml", "records_unreadable"):
         case tuple() as texts:
             pass
@@ -113,7 +114,14 @@ def _records(root: Path, index: ArchiveIndex) -> RepoRecords | Refused:
             return refused
         case unhandled:
             assert_never(unhandled)
-    match load_records(texts, index):
+    match index:
+        case ArchiveIndex():
+            held = index
+        case Refused():
+            held = ArchiveIndex(())
+        case unhandled:
+            assert_never(unhandled)
+    match load_records(texts, held):
         case RepoRecords() | Refused() as loaded:
             return loaded
         case unhandled:

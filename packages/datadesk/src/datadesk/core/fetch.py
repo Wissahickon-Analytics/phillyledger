@@ -184,7 +184,7 @@ def plan_fetch(
        page. Such a scan has no cover a reader can read, so its line holds no printed period
        (docs/plans/step-07.md, fact 4). New bytes listed before the current version are refused
        as listed_before_current. Otherwise the sha gets one object to store and a line that
-       supersedes the current version, by the request's way.
+       supersedes the current version, with the request's `via`.
 
     A finding from `add_versions` refuses the fetch with its code.
     """

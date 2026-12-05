@@ -121,7 +121,7 @@ class WordSourcePlan:
     compare : SourceKind or None
         A second source that also reads these pages, whose digits are compared with the first.
     reason : str
-        Why the file's words come from this source, such as "a scan: no page has a text layer".
+        Why the file's words come from this source, such as "The report is a scan".
 
     Raises
     ------

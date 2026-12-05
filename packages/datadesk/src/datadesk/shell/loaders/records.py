@@ -69,11 +69,12 @@ def load_records(texts: Sequence[tuple[str, str]], index: ArchiveIndex) -> RepoR
         One `RecordsFile` for each path, in order. Or every problem as a BLOCK finding, and no
         exception: for a file, with the path as subject, records_not_toml, records_bad_value for
         TOML that `tomllib` cannot read for another reason, and records_unknown_field for an
-        array of a kind with no reader; records_wrong_type, with ``"<path>:<array>"``, for an
-        array that is not an array; for a record, with the subject ``"<path>:<array> <n>"``, its
-        first problem as pydantic reports it, which is records_unknown_field,
-        records_missing_field, records_wrong_type or records_bad_value, such as a sha that is not
-        one, a source that is no `SourceKind` or pages that `WordSourcePlan` refuses;
+        array of a kind with no reader; records_wrong_type, with ``"<path>:<array>"``, for a
+        key of a kind that holds no array; for a record, with the subject
+        ``"<path>:<array> <n>"``, its first problem as pydantic reports it, which is
+        records_unknown_field, records_missing_field, records_wrong_type or records_bad_value,
+        such as a sha that is not one, a source that is no `SourceKind` or pages that
+        `WordSourcePlan` refuses;
         records_duplicate_id, with the id as subject; records_two_word_sources, with the sha as
         subject, for two word sources of one file; and records_wrong_edition, with the record's
         id as subject, for a record whose file is no version of the edition its records file
