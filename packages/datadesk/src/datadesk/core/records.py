@@ -2,12 +2,13 @@
 
 Step 5 builds `TablePages`, `declared_run` and `illegible_pages`, which the parsers call. Each
 kind of record joins `RecordsFile` and `EditionRecords` with its loader, at the step that writes
-the first record of the kind (design section 4.2). Step 7 starts with `WordSourcePlan`.
+the first record of the kind (design section 2.2). Step 7 starts with `WordSourcePlan`, and
+`TablePages` joins with the turn of a scan's pages.
 """
 
 from collections.abc import Sequence
 from dataclasses import dataclass
-from enum import StrEnum
+from enum import IntEnum, StrEnum
 
 from checkedtables.kinds import SourceKind
 from checkedtables.pages import PageRun
@@ -66,6 +67,20 @@ class EditionNote:
     reason: str
 
 
+class Turn(IntEnum):
+    """The clockwise turn, in degrees, that sets a page with no glyph upright.
+
+    It is counted from the page as pdfium draws it with the file's ``/Rotate`` applied, so the
+    page's frame is ``/Rotate`` plus the turn, modulo 360. A person reads it from the rendered
+    page, since a scan has no glyph whose matrix could say it (docs/plans/step-07.md, fact 18).
+    """
+
+    NONE = 0
+    QUARTER = 90
+    HALF = 180
+    THREE_QUARTERS = 270
+
+
 @dataclass(frozen=True, slots=True)
 class TablePages:
     """A person's record of the pages that hold a table in one file, which code cannot find.
@@ -82,13 +97,16 @@ class TablePages:
         The table's name, such as "qcmr_positions".
     first, last
         The first and the last page of the table, both included, 1-based in the whole report.
+    turn
+        The `Turn` that sets each of the pages upright. Only a page with no glyph reads it,
+        since a page with glyphs takes its frame from them.
     reason
         Why code cannot find the pages, such as "scan; no text to find the TABLE P-1 band".
 
     Raises
     ------
     ValueError
-        When `first` is under 1 or `last` is before `first`.
+        When `first` is under 1, `last` is before `first`, or `turn` is not a `Turn`.
     """
 
     id: str
@@ -96,12 +114,15 @@ class TablePages:
     table: str
     first: int
     last: int
+    turn: Turn
     reason: str
 
     def __post_init__(self) -> None:
-        """Refuse pages that start before page 1 or end before they start."""
+        """Refuse pages that are not a run from page 1, and a turn that is not a `Turn`."""
         if not 1 <= self.first <= self.last:
             raise ValueError(f"{self.id}: pages {self.first} to {self.last} are not a run")
+        if not isinstance(self.turn, Turn):
+            raise ValueError(f"{self.id}: the turn {self.turn!r} is not a Turn")
 
 
 @dataclass(frozen=True, slots=True)
@@ -162,10 +183,13 @@ class RecordsFile:
         "qcmr_2007_12_31".
     word_sources : tuple[WordSourcePlan, ...]
         Its ``[[word_source]]`` tables, in file order.
+    table_pages : tuple[TablePages, ...]
+        Its ``[[table_pages]]`` tables, in file order.
     """
 
     stem: str
     word_sources: tuple[WordSourcePlan, ...]
+    table_pages: tuple[TablePages, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -180,6 +204,7 @@ class EditionRecords:
     """The records of one file, gathered from every records file, which its parse should use."""
 
     word_sources: tuple[WordSourcePlan, ...]
+    table_pages: tuple[TablePages, ...] = ()
 
 
 def records_for(records: RepoRecords, sha: Sha256, period: Period) -> EditionRecords:
@@ -191,7 +216,31 @@ def records_for(records: RepoRecords, sha: Sha256, period: Period) -> EditionRec
     return EditionRecords(
         tuple(
             plan for file in records.files for plan in file.word_sources if plan.doc_sha256 == sha
-        )
+        ),
+        tuple(
+            pages for file in records.files for pages in file.table_pages if pages.doc_sha256 == sha
+        ),
+    )
+
+
+def ocr_source(records: EditionRecords) -> WordSourcePlan | None:
+    """Return the word source that sends a scan's declared pages to OCR, or None.
+
+    It is the file's word source of source OCR with no pages named and no compared source,
+    when a `TablePages` record declares some of the file's pages. The plan then reads those
+    pages alone, each from its archived OCR envelope (shape 7 of docs/plans/step-07.md). A word
+    source of another form, or one with no declared page, changes no word job, so no parse uses
+    it and it stays an ``unused_record``.
+    """
+    if not records.table_pages:
+        return None
+    return next(
+        (
+            plan
+            for plan in records.word_sources
+            if plan.source is SourceKind.OCR and not plan.pages and plan.compare is None
+        ),
+        None,
     )
 
 
@@ -202,15 +251,19 @@ def unused_records(records: EditionRecords, used: frozenset[str]) -> tuple[Findi
     opens with the eight characters of the record's file, so the finding stops that file's gate
     alone.
     """
+    named = (
+        *((plan.doc_sha256, plan.id, "word source") for plan in records.word_sources),
+        *((pages.doc_sha256, pages.id, "table pages") for pages in records.table_pages),
+    )
     return tuple(
         Finding(
             Severity.BLOCK,
             "unused_record",
-            f"{plan.doc_sha256[:8]}:{plan.id}",
-            f"no parse used the word source record {plan.id}",
+            f"{sha[:8]}:{id}",
+            f"no parse used the {kind} record {id}",
         )
-        for plan in records.word_sources
-        if plan.id not in used
+        for sha, id, kind in named
+        if id not in used
     )
 
 
