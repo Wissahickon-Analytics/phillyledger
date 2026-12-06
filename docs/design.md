@@ -4783,7 +4783,7 @@ editions never overlap and FY2026 Q4 is `qcmr:2026-06-30:none`.
 | No listing page (QSMR-Q01) | Catalog entries with shape `manual` hold the URLs; `Via.MANUAL` in the index | `parse_listing`, index |
 | Old editions once held only as cut sections or excerpts (QCMR before FY2022, BiB FY2006 to FY2008 and proposed) | The whole documents are indexed (section 16, decision 1). For the QCMR of FY2008 to FY2021 they are the City's current files and one Wayback capture, since none of the owner's 55 copies has the City's sha (`docs/plans/step-07.md`, fact 3). Where code cannot find a table's pages, a `TablePages` record names them. An edition with no full document is a `Gap` in the watch pull request, decided then | index, `declared_run` |
 | A report the listing lacks (QCMR FY2009 Q4) | A `Capture` in the catalog names the Wayback Machine's copy of the City's file, and the index line says `wayback` (decision 29) | `plan_watch`, `plan_fetch` |
-| A scan whose cover no reader can read (QCMR FY2008 Q1 to FY2014 Q2) | A `WordSourcePlan` that gives the file to OCR on every page skips `confirm_period`, and the index line holds no printed period. Any other file still needs its cover | `plan_fetch` |
+| A scan whose cover no reader can read (QCMR FY2008 Q1 to FY2014 Q2) | A `WordSourcePlan` that gives the file to OCR on every page, with no compared source, skips `confirm_period`, and the index line holds no printed period. Any other file still needs its cover | `plan_fetch` |
 | Missing editions (QCASH-Q08, SUPCAP-Q02, SUPOP-Q38) | The catalog declares expected editions and lag; the difference is a `Gap` in the watch pull request | `plan_watch` |
 
 ### 6.4 Restatements
