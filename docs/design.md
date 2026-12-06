@@ -180,7 +180,7 @@ class UnreadableReason(StrEnum):   # why a cell's words give no value of its col
 class WordSource:
     kind: SourceKind
     tool: str                  # "textract:AnalyzeDocument;dpi=300", or for the pdfplumber reader
-                               # "pdfplumber==0.11.10;pdfminer.six==20260107;words=1;x_tolerance=2;
+                               # "pdfplumber==0.11.10;pdfminer.six==20260107;words=2;x_tolerance=2;
                                # y_tolerance=2;use_text_flow=true;extra_attrs=["fontname"]"
 
 
@@ -3351,10 +3351,24 @@ shorter shape gives none, and so does a slanted line whose box is wider and tall
 Lines come before rects, each in pdfplumber's order. Every coordinate, width and height is a
 `float`. pdfplumber gives a page's `/Rotate` as written, while pdfminer lays the page out at
 rotation 0 when `/Rotate` is not an integer, so a rotation that is not an `int` is an `EffectError`.
+Each page is read in its upright frame, which one function of the adapter gives. pdfminer gives
+each glyph's matrix in the frame of the page as shown, and a glyph drawn a quarter turn runs up
+the page, as `(0, 1, -1, 0)` does, or down it. When more than half of a page's glyphs run one of
+those ways, the frame is a quarter turn on from `/Rotate`, clockwise for glyphs that run up and
+counterclockwise for glyphs that run down. The reader then builds the page again with `/Rotate`
+set to the frame, which pdfplumber and pdfminer both read, so the words, the rules, the width,
+the height and `Page.rotation` all come in that frame. Every other page, one with no glyph
+included, keeps its `/Rotate`. Twenty QCMR editions, FY2014 Q3 to FY2015 Q4 and FY2016 Q2 to
+FY2019 Q3, print Table P-1 with its glyphs running up a page whose `/Rotate` is 270 or 0, and
+read upright this way (step 7 plan, fact 7). No page of the 76 indexed QCMR reports has between a
+quarter and three quarters of its glyphs running one way sideways, which a test on the held
+reports checks (step 7 plan, risk 3).
 The tool string is `pdfplumber==<version>;pdfminer.six==<version>;words=<n>` and then each option
-with its value in JSON. `<n>` is `WORDS` in the adapter, and a pull request raises it when it
-changes what the adapter gives for a page: the size, the style, the rules or the order. `render`
-gives the whole page as PNG bytes from `to_image`, saved with every color pdfium draws.
+with its value in JSON. `<n>` is `WORDS` in the adapter, 2 since the frame rule, and a pull request
+raises it when it changes what the adapter gives for a page: the frame, the size, the style, the
+rules or the order. `render` gives the whole page as PNG bytes from `to_image`, saved with every
+color pdfium draws. pdfium draws the page by the `/Rotate` of the file's bytes, so `render` turns
+the image to the frame that `words` uses.
 
 ### 4.1 `watch`
 
@@ -5507,7 +5521,7 @@ One suite per port, run against the fake and the real adapter:
 |---|---|---|
 | `ObjectStore` | dict store | S3 API via MinIO. The real half reads its target from `DATADESK_CONTRACT_S3_ENDPOINT_URL`, `DATADESK_CONTRACT_S3_ACCESS_KEY_ID`, `DATADESK_CONTRACT_S3_SECRET_ACCESS_KEY` and `DATADESK_CONTRACT_S3_BUCKET`, and skips with a message naming them when one is unset, as in CI |
 | `Http` | replays recorded responses | `http_saved` on a folder the test writes, every commit; from step 13, one phila.gov listing, nightly |
-| `PdfReader` | none needed | `page1_text`, `words` and `render` on PDFs the test builds: a text page, an image page, pages with a box the libraries cannot read or a rotation that is not an integer, a text layer with bold words in two sizes, drawn lines with thin and thick rects, and a page turned by `/Rotate 90` |
+| `PdfReader` | none needed | `page1_text`, `words` and `render` on PDFs the test builds: a text page, an image page, pages with a box the libraries cannot read or a rotation that is not an integer, a text layer with bold words in two sizes, drawn lines with thin and thick rects, a page turned by `/Rotate 90`, pages whose glyphs run up the page on `/Rotate` 0 and 270 and down it on `/Rotate` 0, which read as the same page with `/Rotate` set to the frame and render like it outside the word boxes, and pages with two, half or more than half of their glyphs turned, or with none |
 | `OcrService` | returns archived responses | one page against Textract, by hand, with `--spend` |
 | `GitHost` | records the plan | a sandbox repository, before release |
 | `LocalCache` | dict | temp directory |
