@@ -91,4 +91,4 @@ def test_each_sideways_p1_page_renders_upright_with_ink_in_its_title_words() -> 
             assert image.size == (round(page.width), round(page.height)), (name, page.number)
             for word in page.words[: len(TITLE)]:
                 box = (int(word.box.x0), int(word.box.top), int(word.box.x1), int(word.box.bottom))
-                assert image.crop(box).getextrema()[0] < 128, (name, page.number, word.text)
+                assert image.crop(box).getextrema() == (0, 255), (name, page.number, word.text)
