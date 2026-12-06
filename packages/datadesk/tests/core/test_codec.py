@@ -63,14 +63,16 @@ def boxes(draw: st.DrawFn) -> Box:
 @st.composite
 def pages(draw: st.DrawFn, sha: Sha256, number: int) -> Page:
     kind = draw(st.sampled_from(SourceKind))
-    confidences = st.none() | st.floats(0, 100) if kind is SourceKind.OCR else st.none()
+    ocr = kind is SourceKind.OCR
+    confidences = st.floats(0, 100) if ocr else st.none()
+    styles = st.none() if ocr else st.none() | st.booleans()
     places = st.tuples(st.integers(0, 40), st.none() | st.integers(0, 4))
     words = tuple(
         Word(
             WordRef(sha, number, index, child),
             draw(any_text),
             draw(boxes()),
-            draw(st.none() | st.booleans()),
+            draw(styles),
             draw(st.none() | finite_floats),
             draw(confidences),
         )
