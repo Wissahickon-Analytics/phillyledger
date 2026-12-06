@@ -3,7 +3,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 import pytest
-from packages.datadesk.tests.shell.fakes import DictCache, DictStore
+from packages.datadesk.tests.shell.fakes import ArchivedOcr, DictCache, DictStore
 from packages.datadesk.tests.shell.test_run_ocr import FIRST, SCAN, SHA, archived_ocr
 
 from datadesk.core.context import RepoSnapshot
@@ -25,6 +25,7 @@ from datadesk.shell.settings import (
 )
 
 ROOT = Path(__file__).parents[4]
+SPEND = "DATADESK_CONTRACT_TEXTRACT_SPEND"
 
 type Setup = tuple[Deps, OcrPage]
 
@@ -48,6 +49,10 @@ def textract() -> Setup:
     except MissingSettings:
         names = ", ".join((*VARIABLES, *TEXTRACT_VARIABLES))
         pytest.skip(f"set {names} to run the Textract half, which may make one paid call")
+    if os.environ.get(SPEND) != "1":
+        pytest.skip(
+            f"set {SPEND}=1 on the command line of the approved run, which may make one paid call"
+        )
     repo = gather_repo(ROOT)
     assert isinstance(repo, RepoSnapshot), repo
     deps = Deps(
@@ -88,3 +93,30 @@ def test_a_declared_page_is_asked_for_once_and_its_envelope_reads_back_upright(
         assert -1 <= word.box.top <= word.box.bottom <= read.height + 1
     title = next(word for word in read.words if word.text == "TABLE")
     assert title.box.bottom < read.height / 4
+
+
+def test_the_textract_half_builds_no_service_unless_the_spend_variable_is_set(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    built: list[object] = []
+    service = archived_ocr()
+
+    def store(settings: object) -> DictStore:
+        built.append(settings)
+        return DictStore()
+
+    def client(settings: object) -> ArchivedOcr:
+        built.append(settings)
+        return service
+
+    monkeypatch.setitem(globals(), "s3_store", store)
+    monkeypatch.setitem(globals(), "textract_ocr", client)
+    for name in (*VARIABLES, *TEXTRACT_VARIABLES):
+        monkeypatch.setenv(name, "planted")
+    monkeypatch.delenv(SPEND, raising=False)
+    with pytest.raises(pytest.skip.Exception, match=SPEND):
+        textract()
+    assert (built, service.calls) == ([], [])
+    monkeypatch.setenv(SPEND, "1")
+    deps, _ = textract()
+    assert (len(built), deps.ocr, service.calls) == (2, service, [])

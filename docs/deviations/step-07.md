@@ -193,3 +193,11 @@ to `docs/plans/step-07.md`.
   files. `test_ocr_without_spend_calls_no_service`,
   `test_ocr_plans_only_declared_pages_that_lack_a_response` and
   `test_the_client_ignores_the_ambient_aws_settings` show it. Design sections 1.4, 4, 4.3 and 9.
+- **The paid half of the OCR contract test has its own switch** (December 5, 2026, the S7-D
+  fix round). The Textract half of `test_ocr_service_contract.py` ran whenever the seven archive
+  and Textract variables were set, so `uv run --env-file .env pytest` could make a paid call and
+  write to the archive bucket once `.env` held the Textract keys. It now also skips unless
+  `DATADESK_CONTRACT_TEXTRACT_SPEND` is `1`, which the owner's approved run sets on its command
+  line (hard rule 8). With the seven set and no switch, the run skipped and named the switch.
+  `test_the_textract_half_builds_no_service_unless_the_spend_variable_is_set` shows it. Design
+  section 11.5.
