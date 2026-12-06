@@ -8,13 +8,20 @@ from typing import Any
 import pytest
 from packages.datadesk.tests.shell.fakes import DictCache, DictStore
 from packages.datadesk.tests.shell.pdfs import text_pdf
+from packages.datadesk.tests.shell.test_run_ocr import EDITION as SCAN_EDITION
+from packages.datadesk.tests.shell.test_run_ocr import FIRST as SCAN_FIRST
+from packages.datadesk.tests.shell.test_run_ocr import RECORDS as SCAN_RECORDS
+from packages.datadesk.tests.shell.test_run_ocr import SECOND as SCAN_SECOND
+from packages.datadesk.tests.shell.test_run_ocr import SHA as SCAN_SHA
+from packages.datadesk.tests.shell.test_run_ocr import envelope as scan_envelope
 
 from checkedtables.refs import Sha256
 from checkedtables.words import Document
 from datadesk.core.domain import ArchiveIndex, DocumentVersion, EditionKey, Period
 from datadesk.core.fetch import INDEX_PATH, pdf_key
 from datadesk.core.index import render_index
-from datadesk.core.parse_plan import word_key
+from datadesk.core.ocr import textract_to_document
+from datadesk.core.parse_plan import ocr_word_key, word_key
 from datadesk.core.records import Turn
 from datadesk.shell import cli
 from datadesk.shell.adapters.cache_dir import DirCache
@@ -258,3 +265,44 @@ def test_main_prints_neither_r2_key_on_the_line_an_effect_error_prints(
         "datadesk: no key $DATADESK_R2_ACCESS_KEY_ID with secret $DATADESK_R2_SECRET_ACCESS_KEY\n"
     )
     assert not [key for key in keys if key in out + err]
+
+
+def scan_checkout(root: Path) -> Path:
+    scan = DocumentVersion(SCAN_SHA, SCAN_EDITION, "20101001204248", (), "a scan", None, None)
+    checkout(root, scan)
+    (root / RECORDS_PATH / "qcmr" / f"{SCAN_EDITION.stem()}.toml").write_text(
+        SCAN_RECORDS, encoding="utf-8"
+    )
+    return root
+
+
+def test_a_scan_s_page_is_written_from_its_archived_envelope_and_its_pdf_is_never_read(
+    tmp_path: Path,
+) -> None:
+    root = scan_checkout(tmp_path / "checkout")
+    held = DictStore({page.key: scan_envelope(page) for page in (SCAN_FIRST, SCAN_SECOND)})
+    reader, cache = KeepingReader(PdfPlumberReader()), DictCache()
+    (written,) = fixture_command(held, reader, cache, root, sha=SCAN_SHA, pages="3")
+    assert written == root / FIXTURE_FOLDER / "qcmr_2007_06_30_p3.py"
+    namespace: dict[str, Any] = {}
+    exec(written.read_text(encoding="utf-8"), namespace)
+    (page,) = textract_to_document(SCAN_SHA, [(SCAN_SECOND, scan_envelope(SCAN_SECOND))]).pages
+    assert namespace["PAGE"] == page
+    assert reader.kept == []
+    assert cache.keys() == {ocr_word_key(SCAN_SECOND)}
+
+
+def test_a_page_of_a_scan_that_no_record_declares_is_refused_before_any_read(
+    tmp_path: Path,
+) -> None:
+    root = scan_checkout(tmp_path / "checkout")
+    held = DictStore({page.key: scan_envelope(page) for page in (SCAN_FIRST, SCAN_SECOND)})
+    with pytest.raises(FixtureStopped, match=r"declares \[1\]"):
+        fixture_command(held, PdfPlumberReader(), DictCache(), root, sha=SCAN_SHA, pages="1,2")
+    assert fixtures(root) == {}
+
+
+def test_a_scan_s_page_with_no_envelope_is_a_key_error(tmp_path: Path) -> None:
+    root = scan_checkout(tmp_path / "checkout")
+    with pytest.raises(KeyError, match=SCAN_SECOND.key):
+        fixture_command(DictStore(), PdfPlumberReader(), DictCache(), root, sha=SCAN_SHA, pages="3")

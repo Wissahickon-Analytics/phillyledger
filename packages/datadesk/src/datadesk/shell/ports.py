@@ -123,6 +123,24 @@ class ObjectStore(Protocol):
         ...
 
 
+class OcrService(Protocol):
+    """Read the words of one page image, a call that costs money."""
+
+    def analyze(self, page_png: bytes, config: str) -> bytes:
+        """Return the service's raw response to the PNG of one page, as the service sent it.
+
+        `config` names what the service is asked, and the adapter refuses one it does not make.
+
+        Raises
+        ------
+        ValueError
+            When the adapter does not make the call `config` names.
+        EffectError
+            When the call fails.
+        """
+        ...
+
+
 @dataclass(frozen=True, slots=True)
 class Rendered:
     """One page drawn as an image, with the page's size in the frame it was drawn in.
@@ -229,7 +247,9 @@ class Deps:
     A command builds each port it has an input for. `http` is None for a command that sends no
     request, as `check` and `release`, which have no saved folder. `public` is None for a
     command that reads and writes no release, as `fetch` and `check`, so only `release` needs
-    the release bucket's variable. An executor takes either through `given`.
+    the release bucket's variable. `ocr` is None for every command but ``ocr --spend``, so no
+    other command builds a client that can spend and only that one needs the Textract
+    variables. An executor takes each through `given`.
 
     Attributes
     ----------
@@ -239,6 +259,8 @@ class Deps:
         The word cache.
     public : ObjectStore or None
         The release bucket, which holds each release folder and the pointer (decision 22).
+    ocr : OcrService or None
+        The OCR service, which costs money for each page.
     """
 
     http: Http | None
@@ -246,6 +268,7 @@ class Deps:
     pdf: PdfReader
     cache: LocalCache
     public: ObjectStore | None
+    ocr: OcrService | None
 
 
 def given[T](port: T | None, name: str) -> T:

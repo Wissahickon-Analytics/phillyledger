@@ -174,7 +174,7 @@ def test_no_line_either_command_prints_holds_a_key(
 ) -> None:
     deps = canary(tmp_path, canary_catalog())
     stores = {"store": deps.store, "public": deps.public, echoing: EchoingStore(error, method)}
-    held = Deps(None, stores["store"], deps.pdf, deps.cache, stores["public"])
+    held = Deps(None, stores["store"], deps.pdf, deps.cache, stores["public"], None)
     commanded(monkeypatch, tmp_path, held, RELEASE)
     assert main(argv) == 1
     out, err = capsys.readouterr()

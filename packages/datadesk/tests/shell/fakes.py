@@ -8,6 +8,7 @@ from botocore.awsrequest import AWSPreparedRequest, AWSResponse
 
 from checkedtables.refs import Sha256
 from checkedtables.words import Document, Page
+from datadesk.core.ocr import OCR_CONFIG
 from datadesk.core.parse_plan import WordKey
 from datadesk.core.records import Turn
 from datadesk.shell.adapters.s3 import S3Store
@@ -169,6 +170,17 @@ class FixtureReader:
 
     def tool(self) -> str:
         return FIXTURE_TOOL
+
+
+class ArchivedOcr:
+    def __init__(self, responses: Mapping[bytes, bytes]) -> None:
+        self.responses = dict(responses)
+        self.calls: list[bytes] = []
+
+    def analyze(self, page_png: bytes, config: str) -> bytes:
+        assert config == OCR_CONFIG
+        self.calls.append(page_png)
+        return self.responses[page_png]
 
 
 def under(page: Page, sha: Sha256) -> Page:

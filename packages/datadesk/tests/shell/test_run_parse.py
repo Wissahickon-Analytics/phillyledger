@@ -161,7 +161,7 @@ def test_run_parse_reads_each_file_the_cache_lacks_once_and_parses_it() -> None:
         SourceCatalog(()), ArchiveIndex((version,)), Registry((), (), ()), rows, RepoRecords(())
     )
     reader = KeepingReader(PdfPlumberReader())
-    deps = Deps(None, store(), reader, DictCache(), None)
+    deps = Deps(None, store(), reader, DictCache(), None, None)
     first = run_parse(deps, repo)
     second = run_parse(deps, repo)
     assert len(reader.kept) == 1

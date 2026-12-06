@@ -67,6 +67,6 @@ def fetched(root: Path, served: Sequence[Report], reader: PdfReader, catalog: st
     for folder in (REGISTRY_PATH, ROWS_PATH, RECORDS_PATH):
         shutil.copytree(REPO / folder, root / folder)
     feed = only(with_fy2026_q4(FEED), *(report.title for report in served))
-    deps = Deps(fake_http(feed, list(served)), DictStore(), reader, DictCache(), DictStore())
+    deps = Deps(fake_http(feed, list(served)), DictStore(), reader, DictCache(), DictStore(), None)
     fetch_command(deps, root, "qcmr", TODAY)
     return deps

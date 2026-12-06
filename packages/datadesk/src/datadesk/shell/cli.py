@@ -23,8 +23,9 @@ from datadesk.core.codec import render_fixture
 from datadesk.core.context import Refused, RepoSnapshot
 from datadesk.core.fetch import FetchPlan, pdf_key
 from datadesk.core.listings import Listing, parse_listing
-from datadesk.core.parse_plan import WordJob, word_key
-from datadesk.core.records import Turn
+from datadesk.core.ocr import ocr_pages
+from datadesk.core.parse_plan import ParsePlan, WordJob, ocr_word_key, plan_parse, word_key
+from datadesk.core.records import Turn, records_for
 from datadesk.core.release.plan import (
     ReleaseBlocked,
     ReleaseInputs,
@@ -36,6 +37,7 @@ from datadesk.shell.adapters.cache_dir import DirCache
 from datadesk.shell.adapters.http_saved import SavedFolderError, SavedHttp
 from datadesk.shell.adapters.pdf_pdfplumber import PdfPlumberReader
 from datadesk.shell.adapters.s3 import release_store, s3_store
+from datadesk.shell.adapters.textract import textract_ocr
 from datadesk.shell.gather import gather_repo
 from datadesk.shell.ports import (
     Deps,
@@ -54,18 +56,27 @@ from datadesk.shell.report import (
     contact_sheet,
     read_crop_rows,
     render_gates,
+    render_ocr_plan,
     render_plan,
     row_band,
     row_line,
 )
 from datadesk.shell.run_fetch import retried, run_fetch
-from datadesk.shell.run_parse import extract_words, merged_document, run_parse
+from datadesk.shell.run_ocr import run_ocr
+from datadesk.shell.run_parse import (
+    decode_ocr,
+    extract_words,
+    merged_document,
+    parse_snapshot,
+    run_parse,
+)
 from datadesk.shell.run_release import StagingCorrupted, load_previous_release, run_release
 from datadesk.shell.settings import (
     MissingSettings,
     hide_keys,
     load_release_settings,
     load_settings,
+    load_textract_settings,
 )
 from phillyledger.manifest import ReleaseId
 from phillyledger.manifest import Sha256 as ManifestSha256
@@ -111,6 +122,10 @@ class CheckStopped(Exception):
 
 class ReleaseStopped(Exception):
     """A release stopped before it read the archive or the release bucket. The message says why."""
+
+
+class OcrStopped(Exception):
+    """An OCR run stopped before it read the archive. The message says why."""
 
 
 def fetch_command(deps: Deps, root: Path, source: str, today: date) -> FetchRun:
@@ -178,8 +193,10 @@ def fixture_command(
     read once each. Each page's fixture is ``<series>_<YYYY_MM_DD>_p<n>.py`` in
     `FIXTURE_FOLDER`, named by the indexed edition of the sha, with ``_<stage>`` before ``_p``
     when the stage is not none. The words come from the cache when it holds the key of these
-    pages, and otherwise from one read of the PDF, cached under that key. Each file is written
-    to a temporary file with a fixed name in the same folder and then renamed.
+    pages, and otherwise from one read of the PDF, cached under that key. The words of a scan's
+    declared page come from its archived OCR envelope, cached under the page's word key, as a
+    parse reads them. Each file is written to a temporary file with a fixed name in the same
+    folder and then renamed.
 
     Returns
     -------
@@ -191,11 +208,13 @@ def fixture_command(
     FixtureStopped
         Before the PDF is read and before any file is written, for a sha that is not 64
         lowercase hex characters, pages that are not such a list, a checkout that cannot be
-        read, a sha the index lacks, and a fixture of that name that holds no sha or another
-        sha, as a fixture of another version of the same edition does. That file is left as
-        it was.
+        read, a sha the index lacks, a page of a scan that no `TablePages` record declares,
+        and a fixture of that name that holds no sha or another sha, as a fixture of another
+        version of the same edition does. That file is left as it was.
     KeyError
-        When the store holds no PDF of the sha.
+        When the store holds no PDF of the sha, or no envelope of a scan's page.
+    IntegrityError
+        When an envelope is not one its page takes.
     EffectError
         When the store, the reader or the cache fails, or the PDF lacks a page asked for.
     """
@@ -223,12 +242,24 @@ def fixture_command(
         if target.exists() and (held := _fixture_sha(target)) != doc_sha256:
             named = "no sha" if held is None else f"the sha {held}"
             raise FixtureStopped(f"{target} names {named}, not {doc_sha256}, and stays as it was")
-    key = word_key(doc_sha256, numbers, pdf.tool())
+    scan = {
+        page.number: page
+        for page in ocr_pages(records_for(repo.records, doc_sha256, version.edition.period))
+    }
+    if scan and (undeclared := [number for number in numbers if number not in scan]):
+        raise FixtureStopped(
+            f"no table pages record of the scan {doc_sha256} declares {undeclared}"
+        )
     cached = cache.keys()
-    if key not in cached:
-        job = WordJob(doc_sha256, numbers, SourceKind.TEXT_LAYER, None, key)
-        extract_words(store, pdf, cache, [job])
-    document = merged_document(cache, [key])
+    if scan:
+        keys = [ocr_word_key(scan[number]) for number in numbers]
+        decode_ocr(store, cache, [scan[n] for n in numbers if ocr_word_key(scan[n]) not in cached])
+    else:
+        keys = [word_key(doc_sha256, numbers, pdf.tool())]
+        if keys[0] not in cached:
+            job = WordJob(doc_sha256, numbers, SourceKind.TEXT_LAYER, None, keys[0])
+            extract_words(store, pdf, cache, [job])
+    document = merged_document(cache, keys)
     folder.mkdir(parents=True, exist_ok=True)
     for target, page in zip(targets, document.pages, strict=True):
         written = target.with_name(f".{target.name}.tmp")
@@ -361,6 +392,23 @@ def check_command(deps: Deps, root: Path) -> tuple[CheckedEdition, ...]:
     return check_all(run_parse(deps, repo), repo)
 
 
+def ocr_command(deps: Deps, root: Path) -> ParsePlan:
+    """Plan the parse of every current version, whose `ocr_missing` the ``ocr`` command reads.
+
+    `root` is the checkout. It lists the archived envelopes and reads the word cache's keys,
+    and reads no PDF, draws no page and calls no service.
+
+    Raises
+    ------
+    OcrStopped
+        Before the archive is read, for a checkout that cannot be read.
+    EffectError
+        When the store or the cache fails.
+    """
+    repo = _snapshot(root, OcrStopped)
+    return plan_parse(parse_snapshot(deps, repo))
+
+
 def release_command(
     deps: Deps,
     root: Path,
@@ -417,7 +465,7 @@ def fetch(
     try:
         root = Path.cwd()
         cache = DirCache(root / _WORD_CACHE)
-        deps = Deps(SavedHttp(saved), s3_store(settings), PdfPlumberReader(), cache, None)
+        deps = Deps(SavedHttp(saved), s3_store(settings), PdfPlumberReader(), cache, None, None)
         run = fetch_command(deps, root, source, today)
         lines = [
             f"listing sha256 {run.listing_sha256}",
@@ -503,7 +551,7 @@ def check() -> None:
     try:
         root = Path.cwd()
         cache = DirCache(root / _WORD_CACHE)
-        deps = Deps(None, s3_store(settings), PdfPlumberReader(), cache, None)
+        deps = Deps(None, s3_store(settings), PdfPlumberReader(), cache, None, None)
         checked = check_command(deps, root)
         print(hide_keys(render_gates(checked), settings), end="")
     except (CheckStopped, IntegrityError, EffectError) as error:
@@ -514,6 +562,45 @@ def check() -> None:
         raise typer.Exit(1) from None
     if not all(each.gate.passed for each in checked):
         raise typer.Exit(1)
+
+
+@app.command()
+def ocr(
+    spend: Annotated[
+        bool,
+        typer.Option("--spend", help="ask Textract for each page the plan lists, at a cost"),
+    ] = False,
+) -> None:
+    """Plan the Textract calls of scans' declared pages, and make them with --spend."""
+    try:
+        settings = load_settings(environ)
+        textract = load_textract_settings(environ) if spend else None
+    except MissingSettings as error:
+        print(f"datadesk: {error}", file=sys.stderr)
+        raise typer.Exit(1) from None
+    loaded = (settings,) if textract is None else (settings, textract)
+    try:
+        root = Path.cwd()
+        cache = DirCache(root / _WORD_CACHE)
+        service = None if textract is None else textract_ocr(textract)
+        deps = Deps(None, s3_store(settings), PdfPlumberReader(), cache, None, service)
+        plan = ocr_command(deps, root)
+        print(hide_keys(render_ocr_plan(plan), *loaded), end="")
+        if not spend:
+            print(hide_keys("not asked: run again with --spend, which costs money", *loaded))
+            return
+        for key in run_ocr(deps, plan.ocr_missing):
+            print(hide_keys(f"wrote {key}", *loaded))
+    except (OcrStopped, IntegrityError, EffectError) as error:
+        print(hide_keys(f"datadesk: {error}", *loaded), file=sys.stderr)
+        raise typer.Exit(1) from None
+    except PreconditionFailed as error:
+        message = f"datadesk: the store holds another envelope under {error}"
+        print(hide_keys(message, *loaded), file=sys.stderr)
+        raise typer.Exit(1) from None
+    except BaseException:  # noqa: BLE001
+        print(hide_keys(format_exc(), *loaded), end="", file=sys.stderr)
+        raise typer.Exit(1) from None
 
 
 @app.command()
@@ -543,7 +630,7 @@ def release(
         root = Path.cwd()
         cache = DirCache(root / _WORD_CACHE)
         archive, public = s3_store(settings.archive), release_store(settings)
-        deps = Deps(None, archive, PdfPlumberReader(), cache, public)
+        deps = Deps(None, archive, PdfPlumberReader(), cache, public, None)
         outcome = release_command(deps, root, planned_id, created_at, accepted)
         print(hide_keys(render_plan(outcome), settings.archive), end="")
         code = 0
