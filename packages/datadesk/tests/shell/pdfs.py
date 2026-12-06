@@ -71,3 +71,17 @@ RULES = " ".join(
 NOT_RULES = "100 100 m 200 200 l S 72 500 400 4 re f 72 450 2 5 re f"
 
 SIDEWAYS = "BT /F1 12 Tf 0 1 -1 0 300 72 Tm (TABLE P-1) Tj ET 400 100 200 1.44 re f"
+
+SIDEWAYS_DOWN = "BT /F1 12 Tf 0 -1 1 0 300 720 Tm (TABLE P-1) Tj ET 100 400 200 1.44 re f"
+
+UPRIGHT = "BT /F1 12 Tf 72 720 Td (TABLE P-1) Tj ET 100 400 200 1.44 re f"
+
+
+def mixed(upright: str, up: str, down: str) -> str:
+    return " ".join(
+        (
+            f"BT /F1 12 Tf 72 720 Td ({upright}) Tj ET",
+            f"BT /F1 12 Tf 0 1 -1 0 500 72 Tm ({up}) Tj ET",
+            f"BT /F1 12 Tf 0 -1 1 0 560 720 Tm ({down}) Tj ET",
+        )
+    )
