@@ -110,6 +110,18 @@ class ObjectStore(Protocol):
         """
         ...
 
+    def list(self, prefix: str) -> tuple[str, ...]:
+        """Return every key that starts with `prefix`, sorted.
+
+        Its one caller is the parse plan, which lists the archived OCR envelopes once.
+
+        Raises
+        ------
+        EffectError
+            When the listing fails.
+        """
+        ...
+
 
 @dataclass(frozen=True, slots=True)
 class Rendered:

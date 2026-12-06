@@ -3,9 +3,9 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from botocore.awsrequest import AWSPreparedRequest
+from botocore.awsrequest import AWSPreparedRequest, AWSResponse
 from botocore.exceptions import EndpointConnectionError
-from packages.datadesk.tests.shell.fakes import answer
+from packages.datadesk.tests.shell.fakes import Body, answer
 
 from datadesk.shell.adapters.s3 import S3Store, release_store, s3_store
 from datadesk.shell.ports import CreateOnly, EffectError, IfMatch, PreconditionFailed
@@ -178,3 +178,36 @@ def test_the_release_store_puts_to_the_release_bucket_with_the_archive_s_keys() 
     (request,) = sent
     assert "Credential=SETTINGSKEYPLANTED/" in header(request, "Authorization")
     assert request.url == "http://store.invalid:9000/releases/releases/latest.json"
+
+
+def listing(keys: list[str], token: str | None) -> bytes:
+    contents = "".join(f"<Contents><Key>{key}</Key></Contents>" for key in keys)
+    more = "" if token is None else f"<NextContinuationToken>{token}</NextContinuationToken>"
+    truncated = "false" if token is None else "true"
+    return (
+        '<ListBucketResult xmlns="http://s3.amazonaws.com/doc/2006-03-01/">'
+        f"<IsTruncated>{truncated}</IsTruncated>{contents}{more}</ListBucketResult>"
+    ).encode()
+
+
+def test_a_list_reads_every_page_of_keys_and_sorts_them() -> None:
+    store = s3_store(SETTINGS)
+    pages = [listing(["ocr/b.json", "ocr/a.json"], "next"), listing(["ocr/c.json"], None)]
+    sent: list[AWSPreparedRequest] = []
+
+    def send(request: AWSPreparedRequest, **_: Any) -> AWSResponse:
+        sent.append(request)
+        return AWSResponse(request.url, 200, {}, Body(pages[len(sent) - 1]))
+
+    store.client.meta.events.register("before-send.s3", send)
+    assert store.list("ocr/") == ("ocr/a.json", "ocr/b.json", "ocr/c.json")
+    assert len(sent) == 2
+    assert "prefix=ocr%2F" in sent[0].url
+    assert "continuation-token=next" in sent[1].url
+
+
+def test_a_list_that_fails_is_an_effect_error() -> None:
+    store = s3_store(SETTINGS)
+    answer(store, 403, {}, error("AccessDenied"))
+    with pytest.raises(EffectError, match="list ocr/"):
+        store.list("ocr/")

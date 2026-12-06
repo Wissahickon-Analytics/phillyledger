@@ -65,6 +65,9 @@ class DictStore:
     def get(self, key: str) -> bytes:
         return self.objects[key]
 
+    def list(self, prefix: str) -> tuple[str, ...]:
+        return tuple(sorted(key for key in self.objects if key.startswith(prefix)))
+
 
 class DictCache:
     def __init__(self, entries: Mapping[WordKey, bytes] | None = None) -> None:
@@ -132,6 +135,9 @@ class FlakyStore:
 
     def get(self, key: str) -> bytes:
         return self.inner.get(key)
+
+    def list(self, prefix: str) -> tuple[str, ...]:
+        return self.inner.list(prefix)
 
 
 class LostReplyStore(FlakyStore):

@@ -3,7 +3,8 @@
 `check_all` checks each edition of each dataset on its own, so no edition's report holds another
 edition's results, and a finding blocks the gate of its own edition alone (design section 3.2,
 change 17). It also holds the dataset's withheld records to the cells each edition prints
-(decision 23), and each record of the edition's file to a parse that used it.
+(decision 23), and each record of the edition's file to a parse that used it. An edition whose
+scan waits for OCR stops alone, with ``ocr_missing``.
 """
 
 from collections.abc import Sequence
@@ -16,9 +17,9 @@ from checkedtables.checks.engine import CheckReport, run_checks
 from checkedtables.columns import ColumnSpec
 from checkedtables.table import Finding, Severity, Table
 from datadesk.core.catalog import DatasetSpec
-from datadesk.core.context import Failed, Parsed, ParsedDocument, RepoSnapshot
+from datadesk.core.context import Failed, Parsed, ParsedDocument, RepoSnapshot, Waiting
 from datadesk.core.domain import ArchiveIndex, DocumentVersion, EditionKey, Period
-from datadesk.core.records import records_for, unused_records
+from datadesk.core.records import ocr_source, records_for, unused_records
 from datadesk.core.release.provenance import verify_cell_provenance
 from datadesk.core.tables.catalog import TableEntry, entry
 
@@ -83,13 +84,18 @@ def check_all(parsed: Sequence[ParsedDocument], repo: RepoSnapshot) -> tuple[Che
     never passes, whatever file the parse's own findings name. `repo` holds no acknowledgment
     and no reviewed reading yet, so the gate matches none and each cell is read again with no
     reading. Each record of the edition's file whose id no `Parsed` result of the file used is
-    a BLOCK ``unused_record`` finding on that edition's gate alone.
+    a BLOCK ``unused_record`` finding on that edition's gate alone. The `ocr_source` of a scan
+    counts as used, since the plan read the scan's words through it.
 
     Each cell that a withheld record of the dataset names in an edition must be on a row of
     one of the edition's tables, in a column that the table prints. Each cell that is not is a
     BLOCK ``unused_record`` finding on that edition's gate. A record that names an edition the
     index lacks matches no cell anywhere, so it is an ``unused_record`` finding on the gate of
     every edition of the dataset.
+
+    A document whose result is `Waiting` gives a BLOCK ``ocr_missing`` finding for each page
+    with no envelope. Its edition's records and withheld cells are not held to it, since no
+    parser ran that could use them, so ``ocr_missing`` is the only finding of its own.
 
     Returns
     -------
@@ -127,12 +133,17 @@ def _checked(
     )
     tables = tuple(table for document in documents for table in document.tables)
     checked = run_checks(tables, checks)
+    records = records_for(repo.records, version.sha256, version.edition.period)
     used = frozenset(record for document in documents for record in _used(document.result))
+    if (source := ocr_source(records)) is not None:
+        used |= {source.id}
+    waits = any(isinstance(document.result, Waiting) for document in documents)
+    lacked, unindexed = _unused(repo.catalog.dataset(dataset), version, tables, repo.index)
     findings = (
         *checked.findings,
         *(f for document in documents for f in _blocks(document)),
-        *_unused(repo.catalog.dataset(dataset), version, tables, repo.index),
-        *unused_records(records_for(repo.records, version.sha256, version.edition.period), used),
+        *unindexed,
+        *(() if waits else (*lacked, *unused_records(records, used))),
     )
     report = CheckReport(checked.results, tuple(sorted(findings)))
     gate = match_acknowledgments(report, (), frozenset({version.sha256}))
@@ -140,24 +151,23 @@ def _checked(
     return CheckedEdition(dataset, version, ordered, report, gate)
 
 
-def _used(result: Parsed | Failed) -> frozenset[str]:
-    """Return the ids of the records a parse used, and none for a parse that failed."""
+def _used(result: Parsed | Failed | Waiting) -> frozenset[str]:
+    """Return the ids of the records a parse used, and none for a parse that failed or waits."""
     match result:
         case Parsed(used=used):
             return used
-        case Failed():
+        case Failed() | Waiting():
             return frozenset()
         case _:
             assert_never(result)
 
 
 def _blocks(document: ParsedDocument) -> tuple[Finding, ...]:
-    """Return the BLOCK findings of a parse, of provenance, of a failed parse and of no table.
+    """Return the BLOCK findings of a parse, its provenance, a failure, no table or a wait.
 
-    The ``parse_failed`` and ``no_table`` findings name the document's own file, so they block
-    its gate whatever file the parse's own findings name.
+    The ``parse_failed``, ``no_table`` and ``ocr_missing`` findings name the document's own
+    file, so they block its gate whatever file the parse's own findings name.
     """
-    parse = tuple(f for f in document.result.findings if f.severity is Severity.BLOCK)
     table_entry = entry(document.table)
     provenance = tuple(
         finding
@@ -166,29 +176,41 @@ def _blocks(document: ParsedDocument) -> tuple[Finding, ...]:
             table, document.doc, _columns(table_entry, table.era), ()
         )
     )
-    subject = f"{document.version.sha256[:8]}:{document.table}"
+    sha8 = document.version.sha256[:8]
+    subject = f"{sha8}:{document.table}"
     match document.result:
-        case Parsed(tables=()):
+        case Parsed(tables=(), findings=found):
             message = f"the parse gave no table of {document.table}"
-            own = (Finding(Severity.BLOCK, "no_table", subject, message),)
-        case Parsed():
-            own = ()
-        case Failed():
+            own = (*found, Finding(Severity.BLOCK, "no_table", subject, message))
+        case Parsed(findings=found):
+            own = found
+        case Failed(findings=found):
             message = f"the parse of {document.table} failed"
-            own = (Finding(Severity.BLOCK, "parse_failed", subject, message),)
+            own = (*found, Finding(Severity.BLOCK, "parse_failed", subject, message))
+        case Waiting(pages=pages):
+            own = tuple(
+                Finding(
+                    Severity.BLOCK,
+                    "ocr_missing",
+                    f"{sha8}:p{page.number}",
+                    f"{document.table} waits for the OCR envelope {page.key}",
+                )
+                for page in pages
+            )
         case _:
             assert_never(document.result)
-    return (*parse, *provenance, *own)
+    return (*(f for f in own if f.severity is Severity.BLOCK), *provenance)
 
 
 def _unused(
     spec: DatasetSpec, version: DocumentVersion, tables: Sequence[Table], index: ArchiveIndex
-) -> tuple[Finding, ...]:
-    """Return an ``unused_record`` finding for each withheld cell that the edition lacks.
+) -> tuple[tuple[Finding, ...], tuple[Finding, ...]]:
+    """Return the ``unused_record`` findings of the withheld cells that the edition lacks.
 
     A cell the edition lacks is one that a record names in this edition and that no printed
-    column of a row of the tables holds. A record that names an edition the index lacks gives
-    a finding whose subject names no file, so it is on every edition's gate.
+    column of a row of the tables holds. Those come first. Then, apart, a record that names an
+    edition the index lacks gives a finding whose subject names no file, so it is on every
+    edition's gate.
     """
     edition = version.edition.id()
     printed = {
@@ -223,7 +245,7 @@ def _unused(
         for named in record.editions
         if named not in indexed
     )
-    return (*lacked, *unindexed)
+    return tuple(lacked), tuple(unindexed)
 
 
 def _columns(table_entry: TableEntry, era: str) -> tuple[ColumnSpec, ...]:

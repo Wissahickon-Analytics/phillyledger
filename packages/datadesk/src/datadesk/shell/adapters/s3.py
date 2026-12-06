@@ -91,6 +91,16 @@ class S3Store:
         except BotoCoreError as error:
             raise EffectError(f"get {key}: {error}") from error
 
+    def list(self, prefix: str) -> tuple[str, ...]:
+        """Return every key under `prefix`, sorted, page by page. Any error raises EffectError."""
+        try:
+            pages = self.client.get_paginator("list_objects_v2").paginate(
+                Bucket=self.bucket, Prefix=prefix
+            )
+            return tuple(sorted(item["Key"] for page in pages for item in page.get("Contents", ())))
+        except (ClientError, BotoCoreError) as error:
+            raise EffectError(f"list {prefix}: {error}") from error
+
 
 def s3_store(settings: Settings) -> S3Store:
     """Build the store for the archive bucket from `settings` alone.

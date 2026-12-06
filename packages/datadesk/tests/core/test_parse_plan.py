@@ -13,7 +13,7 @@ from checkedtables.table import RowKey, RowKind, Severity
 from checkedtables.words import Document
 from datadesk.core import parse_plan
 from datadesk.core.catalog import SourceCatalog
-from datadesk.core.context import Failed, ParsedDocument, RepoSnapshot
+from datadesk.core.context import Failed, ParsedDocument, RepoSnapshot, Waiting
 from datadesk.core.domain import (
     ArchiveIndex,
     DocumentVersion,
@@ -21,6 +21,7 @@ from datadesk.core.domain import (
     Period,
     sort_versions,
 )
+from datadesk.core.ocr import OCR_CONFIG, OcrPage
 from datadesk.core.parse_plan import (
     CONFIDENCE_FLOOR,
     ParseJob,
@@ -28,12 +29,13 @@ from datadesk.core.parse_plan import (
     ParseSnapshot,
     WordJob,
     WordKey,
+    ocr_word_key,
     parse_context,
     plan_parse,
     run_parse_job,
     word_key,
 )
-from datadesk.core.records import RepoRecords
+from datadesk.core.records import RecordsFile, RepoRecords, TablePages, Turn, WordSourcePlan
 from datadesk.core.registry.model import Registry
 from datadesk.core.rowschemas import RowSchemaSource, RowSource, SchemaLabels, schema_for
 
@@ -69,6 +71,14 @@ REPO = RepoSnapshot(
     records=RepoRecords(()),
 )
 JOB = ParseJob(SHA, "qcmr_positions", ())
+NONE = RepoRecords(())
+SCAN_SHA = Sha256("dd05f1236aeb94dd0abd5eec080efee193daf95b175103213da8c1b73ca51d7b")
+SCAN_EDITION = EditionKey("qcmr", Period(date(2009, 4, 1), date(2009, 6, 30)))
+SCAN_SOURCE = WordSourcePlan("ws", SCAN_SHA, (), SourceKind.OCR, None, "a scan")
+SCAN_PAGES = TablePages("tp", SCAN_SHA, "qcmr_positions", 34, 35, Turn.QUARTER, "a scan")
+SCAN_RECORDS = RepoRecords((RecordsFile(SCAN_EDITION.stem(), (SCAN_SOURCE,), (SCAN_PAGES,)),))
+FIRST = OcrPage(SCAN_SHA, 34, Turn.QUARTER, OCR_CONFIG)
+SECOND = replace(FIRST, number=35)
 
 
 def test_a_word_key_is_the_sha256_of_the_format_the_sha_the_pages_and_the_tool() -> None:
@@ -183,12 +193,13 @@ def test_plan_parse_gives_a_word_job_only_for_a_version_whose_key_the_cache_lack
     held, lacked = Sha256("1" * 64), Sha256("2" * 64)
     older = EditionKey("qcmr", Period(date(2025, 4, 1), date(2025, 6, 30)))
     index = ArchiveIndex((version(older, held), version(EditionKey("qcmr", QUARTER), lacked)))
-    snapshot = ParseSnapshot(index, frozenset({word_key(held, (), TOOL)}), TOOL)
+    snapshot = ParseSnapshot(index, NONE, frozenset({word_key(held, (), TOOL)}), TOOL, frozenset())
     lacked_key = word_key(lacked, (), TOOL)
     assert plan_parse(snapshot).extract == (
         WordJob(lacked, (), SourceKind.TEXT_LAYER, None, lacked_key),
     )
-    every = ParseSnapshot(index, frozenset({word_key(held, (), TOOL), lacked_key}), TOOL)
+    keys = frozenset({word_key(held, (), TOOL), lacked_key})
+    every = ParseSnapshot(index, NONE, keys, TOOL, frozenset())
     assert plan_parse(every).extract == ()
 
 
@@ -202,10 +213,72 @@ def test_plan_parse_gives_one_parse_job_for_each_current_version_and_table_of_it
         version(EditionKey("collections_city", QUARTER), Sha256("4" * 64)),
     )
     index = ArchiveIndex(sort_versions(versions))
-    plan = plan_parse(ParseSnapshot(index, frozenset(), TOOL))
+    plan = plan_parse(ParseSnapshot(index, NONE, frozenset(), TOOL, frozenset()))
     assert plan.parse == (
         ParseJob(other, "qcmr_positions", (word_key(other, (), TOOL),)),
         ParseJob(second, "qcmr_positions", (word_key(second, (), TOOL),)),
     )
     assert [job.doc_sha256 for job in plan.extract] == [other, second]
-    assert plan == ParsePlan(plan.extract, plan.parse)
+    assert plan == ParsePlan(plan.extract, (), plan.parse, (), ())
+
+
+def scan_index() -> ArchiveIndex:
+    text = version(EditionKey("qcmr", QUARTER), SHA)
+    return ArchiveIndex(sort_versions((version(SCAN_EDITION, SCAN_SHA), text)))
+
+
+def test_a_scan_is_read_from_its_archived_responses_alone() -> None:
+    index = scan_index()
+    archived = frozenset({FIRST.key, SECOND.key})
+    plan = plan_parse(ParseSnapshot(index, SCAN_RECORDS, frozenset(), TOOL, archived))
+    text_key = word_key(SHA, (), TOOL)
+    assert plan.extract == (WordJob(SHA, (), SourceKind.TEXT_LAYER, None, text_key),)
+    assert plan.decode == (FIRST, SECOND)
+    assert plan.parse == (
+        ParseJob(SCAN_SHA, "qcmr_positions", (ocr_word_key(FIRST), ocr_word_key(SECOND))),
+        ParseJob(SHA, "qcmr_positions", (text_key,)),
+    )
+    assert (plan.waiting, plan.ocr_missing) == ((), ())
+    assert ocr_word_key(FIRST) == word_key(SCAN_SHA, (34,), f"{OCR_CONFIG};turn=90;words=1")
+    cached = frozenset({ocr_word_key(FIRST), ocr_word_key(SECOND), text_key})
+    again = plan_parse(ParseSnapshot(index, SCAN_RECORDS, cached, TOOL, archived))
+    assert (again.extract, again.decode, again.parse) == ((), (), plan.parse)
+
+
+def test_a_scan_with_a_page_that_has_no_envelope_waits_and_every_other_file_is_parsed() -> None:
+    index = scan_index()
+    plan = plan_parse(ParseSnapshot(index, SCAN_RECORDS, frozenset(), TOOL, frozenset({FIRST.key})))
+    scan = index.by_sha(SCAN_SHA)
+    assert scan is not None
+    assert plan.waiting == (
+        ParsedDocument(scan, "qcmr_positions", Document(SCAN_SHA, ()), Waiting((SECOND,))),
+    )
+    assert plan.ocr_missing == (SECOND,)
+    assert [job.doc_sha256 for job in plan.parse] == [SHA]
+    assert [job.doc_sha256 for job in plan.extract] == [SHA]
+    assert plan.decode == ()
+    none = plan_parse(ParseSnapshot(index, SCAN_RECORDS, frozenset(), TOOL, frozenset()))
+    assert none.ocr_missing == (FIRST, SECOND)
+
+
+def test_a_word_source_that_sends_no_page_to_ocr_leaves_the_file_on_its_text_layer() -> None:
+    named = replace(SCAN_SOURCE, pages=(34, 35))
+    records = RepoRecords((RecordsFile(SCAN_EDITION.stem(), (named,), (SCAN_PAGES,)),))
+    plan = plan_parse(ParseSnapshot(scan_index(), records, frozenset(), TOOL, frozenset()))
+    assert [job.doc_sha256 for job in plan.extract] == [SCAN_SHA, SHA]
+    assert (plan.decode, plan.waiting, plan.ocr_missing) == ((), (), ())
+
+
+def test_a_parse_context_holds_the_table_pages_records_of_its_file_alone() -> None:
+    index = scan_index()
+    other = replace(SCAN_PAGES, id="tp2", doc_sha256=SHA)
+    records = RepoRecords(
+        (
+            *SCAN_RECORDS.files,
+            RecordsFile(EditionKey("qcmr", QUARTER).stem(), (), (other,)),
+        )
+    )
+    repo = replace(REPO, index=index, records=records)
+    scan = parse_context(ParseJob(SCAN_SHA, "qcmr_positions", ()), repo)
+    assert scan.table_pages == (SCAN_PAGES,)
+    assert parse_context(JOB, repo).table_pages == (other,)
