@@ -43,6 +43,7 @@ from checkedtables.words import Document
 from datadesk.core.context import Failed, ParseContext, Parsed, ParseResult
 from datadesk.core.domain import Period
 from datadesk.core.measures import Basis, Derived, Meaning, MeasureSet, MeasureSpec, Scope, Stated
+from datadesk.core.periods import MONTHS
 from datadesk.core.records import declared_run, illegible_pages
 from datadesk.core.vocab import ALL, Dim, How, Kind, Version, Window
 
@@ -189,22 +190,8 @@ def parse(doc: Document, ctx: ParseContext) -> ParseResult:
     return Parsed((built.table,), (cut,), tuple(sorted(findings)), used)
 
 
-_MONTHS = (
-    "JANUARY",
-    "FEBRUARY",
-    "MARCH",
-    "APRIL",
-    "MAY",
-    "JUNE",
-    "JULY",
-    "AUGUST",
-    "SEPTEMBER",
-    "OCTOBER",
-    "NOVEMBER",
-    "DECEMBER",
-)
 # FY2020 Q2 prints ENDINGDECEMBER as one word, so no space need follow ENDING.
-_PERIOD_ENDING = compile(r"PERIOD\s+ENDING\s*(.*)")
+_PERIOD_ENDING = compile(r"PERIOD\s+ENDING\s*(\S.*)")
 _FISCAL_YEAR = compile(r"FISCAL\s+YEAR\s+(\d{4})")
 
 
@@ -212,43 +199,38 @@ def _title_findings(cut: CutPages, ctx: ParseContext, subject: str) -> tuple[Fin
     """Hold the title of each grid page to the edition's period end and fiscal years.
 
     Every grid page of the 50 text editions prints ``FOR THE PERIOD ENDING JUNE 30, 2026`` and
-    ``FISCAL YEAR 2025 FISCAL YEAR 2026`` above its captions, the heading of the prior-year
-    group and then of the adopted budget and the quarter. A page that prints another date
-    after PERIOD ENDING is a BLOCK ``period_mismatch`` finding on that page, and one whose
-    FISCAL YEAR headings are not the year before the edition's and then its own is a BLOCK
-    ``heading_mismatch``. A page that prints neither gives no finding, since the cover
-    confirmed the period at fetch. A file whose cover confirmed none, as a scan's, is a BLOCK
-    ``period_unconfirmed`` finding when no grid page prints a date (``docs/plans/step-07.md``,
-    shape 3).
+    then ``FISCAL YEAR 2025 FISCAL YEAR 2026``, over the prior-year group and over the adopted
+    and quarter-end groups. A page that prints another date after PERIOD ENDING is a BLOCK
+    ``period_mismatch`` finding on that page. A page whose FISCAL YEAR headings are not the
+    year before the edition's and then its own is a BLOCK ``heading_mismatch``. A page that
+    prints no date, or no heading, gives no finding of its own. When no grid page prints a
+    date, a file whose cover confirmed no period at fetch, as a scan's, is a BLOCK
+    ``period_unconfirmed`` finding (``docs/plans/step-07.md``, shape 3).
     """
     end = ctx.period.end
-    expected = f"{_MONTHS[end.month - 1]} {end.day}, {end.year}"
+    month = next(name for name, number in MONTHS.items() if number == end.month)
+    expected = f"{month.upper()} {end.day}, {end.year}"
     years = (ctx.fiscal_year - 1, ctx.fiscal_year)
+
+    def block(code: str, message: str, page: int | None = None) -> Finding:
+        return Finding(Severity.BLOCK, code, subject, message, page)
+
     findings: list[Finding] = []
     dated = False
     for page in cut.pages:
-        dates = [
-            found[1].strip()
-            for line in page.header
-            if (found := _PERIOD_ENDING.search(line.text)) and found[1].strip()
-        ]
-        headings = tuple(
-            int(year) for line in page.header for year in _FISCAL_YEAR.findall(line.text)
-        )
+        texts = [line.text for line in page.header]
+        dates = [found[1] for text in texts if (found := _PERIOD_ENDING.search(text))]
+        headings = tuple(int(year) for text in texts for year in _FISCAL_YEAR.findall(text))
         if any(date != expected for date in dates):
             message = f"the title prints {', '.join(dates)}, not {expected}"
-            findings.append(
-                Finding(Severity.BLOCK, "period_mismatch", subject, message, page.number)
-            )
+            findings.append(block("period_mismatch", message, page.number))
         if headings and headings != years:
             message = f"the headings print fiscal years {headings}, not {years}"
-            findings.append(
-                Finding(Severity.BLOCK, "heading_mismatch", subject, message, page.number)
-            )
+            findings.append(block("heading_mismatch", message, page.number))
         dated = dated or bool(dates)
     if not dated and ctx.version.printed_period is None:
         message = "no grid page prints the period end, and the cover confirmed none"
-        findings.append(Finding(Severity.BLOCK, "period_unconfirmed", subject, message))
+        findings.append(block("period_unconfirmed", message))
     return tuple(findings)
 
 
