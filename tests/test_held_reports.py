@@ -3,7 +3,7 @@ from hashlib import sha256
 from pathlib import Path
 
 import pytest
-from packages.datadesk.tests.fixtures.p1 import RUNS
+from packages.datadesk.tests.fixtures.p1 import TEXT_RUNS
 from tests.test_qcmr_positions import BY_EDITION, checked_table, context
 from tests.test_registry_data import REPO, versions
 
@@ -18,7 +18,7 @@ from datadesk.shell.adapters.pdf_pdfplumber import PdfPlumberReader
 from datadesk.shell.gather import gather_repo
 
 HELD_PDFS = "DATADESK_HELD_PDFS"
-PARSED = ("2021-09-30", "2026-06-30")
+PARSED = ("2014-03-31", "2026-06-30")
 
 
 def held_reports() -> list[tuple[str, DocumentVersion, Path]]:
@@ -32,7 +32,7 @@ def held_reports() -> list[tuple[str, DocumentVersion, Path]]:
         if version.edition.series == "qcmr"
         and first <= version.edition.period.end.isoformat() <= last
     }
-    assert sorted(indexed) == sorted(run.edition for run in RUNS)
+    assert sorted(indexed) == sorted(run.edition for run in TEXT_RUNS)
     held = {
         Sha256(sha256(path.read_bytes()).hexdigest()): path for path in Path(folder).glob("*.pdf")
     }

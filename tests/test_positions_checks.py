@@ -5,8 +5,15 @@ from decimal import Decimal
 from functools import cache
 
 import pytest
-from packages.datadesk.tests.fixtures.p1 import RUNS
-from tests.test_qcmr_positions import BY_EDITION, context, document, run_pages, table_of
+from packages.datadesk.tests.fixtures.p1 import OLDER_RUNS, RUNS, TEXT_RUNS
+from tests.test_qcmr_positions import (
+    BY_EDITION,
+    context,
+    document,
+    retitled,
+    run_pages,
+    table_of,
+)
 from tests.test_registry_data import REPO, versions
 
 from checkedtables.cells import Amount, Blank
@@ -16,7 +23,7 @@ from checkedtables.kinds import SourceKind
 from checkedtables.refs import Sha256
 from checkedtables.table import Row, RowKey, RowKind, Severity, Table, TableId
 from checkedtables.words import Document
-from datadesk.core.checks.run import check_all
+from datadesk.core.checks.run import CheckedEdition, check_all
 from datadesk.core.context import Failed, Parsed, ParsedDocument, RepoSnapshot
 from datadesk.core.parse_plan import ParseJob, parse_context, run_parse_job
 from datadesk.core.records import RecordsFile, RepoRecords, WordSourcePlan
@@ -98,8 +105,8 @@ def first_totals(expected: dict[FailureKey, Instance]) -> list[CellAt]:
 
 
 def test_each_positions_check_evaluates_in_every_edition() -> None:
-    evaluated = 0
-    for run in RUNS:
+    evaluated = {"older": 0, "newer": 0}
+    for run in TEXT_RUNS:
         table = table_of(run.edition)
         checks = [checks_for("p1_ten_columns", context(run.edition).period)]
         report = run_checks([table], checks)
@@ -125,8 +132,8 @@ def test_each_positions_check_evaluates_in_every_edition() -> None:
                     assert result.residual in (1, -1), (run.edition, cell, result)
                 else:
                     assert result.outcome is Outcome.PASS, (run.edition, cell, result)
-        evaluated += len(report.results)
-    assert evaluated == 4 * 1_174 + 600 + 180
+        evaluated["newer" if run in RUNS else "older"] += len(report.results)
+    assert evaluated == {"newer": 4 * 1_174 + 600 + 180, "older": 4 * 1_846 + 900 + 270}
 
 
 @cache
@@ -200,6 +207,41 @@ def test_the_gate_passes_for_each_of_the_20_editions() -> None:
         assert len(keys) == len(set(keys)), edition
         assert set(keys) == set(expected_instances(table)), edition
         assert each.report.findings == (), edition
+
+
+def test_the_gate_passes_for_each_of_the_30_older_text_editions_with_no_acknowledgment() -> None:
+    checked = check_all([parsed_document(run.edition) for run in OLDER_RUNS], repo())
+    assert [each.version.edition.id() for each in checked] == [run.edition for run in OLDER_RUNS]
+    for each in checked:
+        edition = each.version.edition.id()
+        table = table_in(parsed_document(edition))
+        assert each.gate.passed, render_text(each.report, each.gate)
+        assert each.gate.covered == (), edition
+        assert {result.key for result in each.report.results} == set(expected_instances(table))
+        assert {result.outcome for result in each.report.results} == {Outcome.PASS}, edition
+        assert each.report.findings == (), edition
+
+
+def gate_of(edition: str, doc: Document) -> CheckedEdition:
+    parsed = run_parse_job(job(edition), doc, parse_context(job(edition), repo()))
+    (checked,) = check_all([parsed], repo())
+    return checked
+
+
+def test_a_page_of_fy2026_q4_that_prints_another_period_or_year_stops_its_gate() -> None:
+    sha8 = versions()[LAST].sha256[:8]
+    for line, words, code in (
+        ("FOR THE PERIOD ENDING", {"2026": "2025"}, "period_mismatch"),
+        ("FISCAL YEAR", {"2026": "2027"}, "heading_mismatch"),
+    ):
+        checked = gate_of(LAST, retitled(LAST, 34, line, words))
+        assert not checked.gate.passed, code
+        assert [(f.severity, f.code, f.subject, f.page) for f in checked.gate.findings] == [
+            (Severity.BLOCK, code, f"{sha8}:{TABLE}", 34)
+        ]
+        assert {result.outcome for result in checked.report.results} == {Outcome.PASS}, code
+    run = BY_EDITION[LAST]
+    assert gate_of(LAST, document(run, run.grid)).gate.passed
 
 
 def test_a_hand_edited_cell_value_is_caught() -> None:

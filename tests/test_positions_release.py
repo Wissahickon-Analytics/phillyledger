@@ -9,13 +9,14 @@ from json import loads
 
 import pyarrow.parquet as pq
 import pytest
-from packages.datadesk.tests.fixtures.p1 import RUNS
+from packages.datadesk.tests.fixtures.p1 import OLDER_RUNS, RUNS, TEXT_RUNS
 from pyarrow import BufferReader
 from tests.test_p1_pages import fixture_page, stem
 from tests.test_positions_checks import blanked, parsed_document, repo, table_in, with_table
 from tests.test_qcmr_positions import table_of
 from tests.test_registry_data import versions
 
+from checkedtables.cells import Amount
 from checkedtables.checks.report import report_rows
 from checkedtables.lines import page_lines
 from checkedtables.table import RowKey, Table
@@ -68,7 +69,18 @@ FY2025 = tuple(
 FY2026 = tuple(
     f"qcmr:{end}:none" for end in ("2025-09-30", "2025-12-31", "2026-03-31", "2026-06-30")
 )
+FY2020 = tuple(
+    f"qcmr:{end}:none" for end in ("2019-09-30", "2019-12-31", "2020-03-31", "2020-06-30")
+)
+FY2021 = tuple(
+    f"qcmr:{end}:none" for end in ("2020-09-30", "2020-12-31", "2021-03-31", "2021-06-30")
+)
 JUNE_2023, JUNE_2024, LAST = "qcmr:2023-06-30:none", FY2024[-1], FY2026[-1]
+JUNE_2019, SEPTEMBER_2021 = "qcmr:2019-06-30:none", "qcmr:2021-09-30:none"
+SCHOOLS = str(RowKey.of(dept="phl_dept_office_of_community_schools_and_pre_k"))
+EDUCATION = str(RowKey.of(dept="phl_dept_office_of_education"))
+FAMILIES = str(RowKey.of(dept="phl_dept_office_of_children_and_families"))
+QUARTER_END = ("actual_general", "actual_other", "actual_total")
 WITHHELD = {
     (edition, f"dept={dept}", column)
     for editions, depts in (
@@ -77,6 +89,12 @@ WITHHELD = {
     )
     for edition in editions
     for dept in depts
+    for column in PRIOR
+}
+OLDER_WITHHELD = {
+    (edition, row, column)
+    for editions, row in ((FY2020, EDUCATION), (FY2021, FAMILIES))
+    for edition in editions
     for column in PRIOR
 }
 FINANCE = str(RowKey.of(dept="phl_dept_finance"))
@@ -352,6 +370,69 @@ def test_the_20_tables_release_every_cell_but_the_36_withheld() -> None:
     assert len(release_rows()) == len(by_cell()) == 11_704
     assert parsed - set(by_cell()) == WITHHELD
     assert set(by_cell()) <= parsed
+
+
+@cache
+def text_cells() -> dict[tuple[str, str, str], ReleaseRow]:
+    checked = check_all([parsed_document(run.edition) for run in TEXT_RUNS], repo())
+    rows = select_canonical(vintage(), [row for edition in checked for row in rows_of(edition)])
+    return {(row.edition_id, row.row_key, row.column): row for row in rows}
+
+
+def released(edition: str, row: str, columns: tuple[str, ...]) -> list[Decimal | None]:
+    return [text_cells()[(edition, row, column)].value for column in columns]
+
+
+def printed(edition: str, row: str, columns: tuple[str, ...]) -> list[Decimal]:
+    table = table_of(edition)
+    cells = [table.cell(RowKey.parse(row), column) for column in columns]
+    return [cell.printed for cell in cells if isinstance(cell, Amount)]
+
+
+def test_the_30_older_tables_release_every_cell_but_the_24_withheld() -> None:
+    older = {run.edition for run in OLDER_RUNS}
+    parsed = {
+        (run.edition, str(row.key), column.name)
+        for run in OLDER_RUNS
+        for table in (table_of(run.edition),)
+        for row in table.rows
+        for column in table.columns
+    }
+    cells = {cell for cell in text_cells() if cell[0] in older}
+    assert len(parsed) == 18_460
+    assert len(OLDER_WITHHELD) == 24
+    assert parsed - cells == OLDER_WITHHELD
+    assert cells <= parsed
+
+
+def test_education_s_prior_year_in_fy2020_publishes_from_june_2019_under_community_schools() -> (
+    None
+):
+    assert released(JUNE_2019, SCHOOLS, QUARTER_END) == [32, 0, 32]
+    assert [printed(edition, EDUCATION, PRIOR) for edition in FY2020] == [[32, 0, 32]] * 4
+    for edition in FY2020:
+        assert [(edition, EDUCATION, column) in text_cells() for column in PRIOR] == [False] * 3
+        assert len(released(edition, EDUCATION, (*QUARTER_END, "adopted_total"))) == 4
+    assert released(FY2020[-1], EDUCATION, QUARTER_END) == [40, 0, 40]
+
+
+def test_children_and_families_prior_year_in_fy2021_publishes_from_june_2020_under_education() -> (
+    None
+):
+    assert released(FY2020[-1], EDUCATION, QUARTER_END) == [40, 0, 40]
+    assert [printed(edition, FAMILIES, PRIOR) for edition in FY2021] == [[40, 0, 40]] * 4
+    for edition in FY2021:
+        assert [(edition, FAMILIES, column) in text_cells() for column in PRIOR] == [False] * 3
+        assert len(released(edition, FAMILIES, (*QUARTER_END, "adopted_total"))) == 4
+    assert released(FY2021[-1], FAMILIES, QUARTER_END) == [3, 0, 3]
+    assert released(SEPTEMBER_2021, FAMILIES, PRIOR) == [3, 0, 3]
+
+
+def test_no_release_row_gives_children_and_families_the_40_of_office_of_education() -> None:
+    families = [row for row in text_cells().values() if row.row_key == FAMILIES]
+    assert len(families) == 16 * 10 - 12
+    assert Decimal(40) not in {row.value for row in families}
+    assert released(FY2020[-1], EDUCATION, ("actual_total",)) == [40]
 
 
 def test_every_released_cell_is_proven_by_arithmetic_and_bound_by_its_caption() -> None:
