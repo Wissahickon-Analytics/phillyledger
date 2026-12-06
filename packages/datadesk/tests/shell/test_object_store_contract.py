@@ -99,3 +99,14 @@ def test_an_absent_key_has_no_etag_and_no_bytes(store: ObjectStore, key: str) ->
     assert store.head(key) is None
     with pytest.raises(KeyError):
         store.get(key)
+
+
+def test_list_gives_every_key_under_a_prefix_sorted(store: ObjectStore, key: str) -> None:
+    folder = key.rsplit("/", 1)[0]
+    for name in ("b/2.json", "a/1.json", "b/1.json"):
+        store.put(f"{folder}/{name}", b"x", CreateOnly())
+    assert store.list(f"{folder}/b/") == (f"{folder}/b/1.json", f"{folder}/b/2.json")
+    assert store.list(f"{folder}/") == tuple(
+        f"{folder}/{name}" for name in ("a/1.json", "b/1.json", "b/2.json")
+    )
+    assert store.list(f"{folder}/c/") == ()

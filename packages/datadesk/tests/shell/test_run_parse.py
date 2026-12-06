@@ -4,6 +4,7 @@ from hashlib import sha256
 from pathlib import Path
 
 import pytest
+from packages.datadesk.tests.core.fixtures.textract import TITLE, response
 from packages.datadesk.tests.shell.fakes import DictCache, DictStore
 from packages.datadesk.tests.shell.pdfs import RULES, STYLED, drawn_pdf, text_pdf
 
@@ -16,14 +17,15 @@ from datadesk.core.codec import decode_document
 from datadesk.core.context import Failed, RepoSnapshot
 from datadesk.core.domain import ArchiveIndex, DocumentVersion, EditionKey, Period
 from datadesk.core.fetch import pdf_key
-from datadesk.core.parse_plan import WordJob, WordKey, word_key
-from datadesk.core.records import RepoRecords
+from datadesk.core.ocr import OCR_CONFIG, OcrPage, ocr_envelope, textract_to_document
+from datadesk.core.parse_plan import WordJob, WordKey, ocr_word_key, word_key
+from datadesk.core.records import RepoRecords, Turn
 from datadesk.core.registry.model import Registry
 from datadesk.core.rowschemas import RowSchemaSource, RowSource, SchemaLabels
 from datadesk.shell.adapters.cache_dir import DirCache
 from datadesk.shell.adapters.pdf_pdfplumber import PdfPlumberReader
-from datadesk.shell.ports import Deps, IntegrityError, LocalCache, PdfReader
-from datadesk.shell.run_parse import extract_words, merged_document, run_parse
+from datadesk.shell.ports import Deps, IntegrityError, LocalCache, PdfReader, Rendered
+from datadesk.shell.run_parse import decode_ocr, extract_words, merged_document, run_parse
 
 STYLED_PDF = drawn_pdf(
     f"{STYLED} {RULES}",
@@ -51,8 +53,8 @@ class KeepingReader:
         self.kept.append(document)
         return document
 
-    def render(self, pdf: bytes, page: int, dpi: int) -> bytes:
-        return self.inner.render(pdf, page, dpi)
+    def render(self, pdf: bytes, page: int, dpi: int, turn: Turn) -> Rendered:
+        return self.inner.render(pdf, page, dpi, turn)
 
     def tool(self) -> str:
         return self.inner.tool()
@@ -159,7 +161,7 @@ def test_run_parse_reads_each_file_the_cache_lacks_once_and_parses_it() -> None:
         SourceCatalog(()), ArchiveIndex((version,)), Registry((), (), ()), rows, RepoRecords(())
     )
     reader = KeepingReader(PdfPlumberReader())
-    deps = Deps(None, store(), reader, DictCache(), None)
+    deps = Deps(None, store(), reader, DictCache(), None, None)
     first = run_parse(deps, repo)
     second = run_parse(deps, repo)
     assert len(reader.kept) == 1
@@ -202,3 +204,35 @@ def test_merged_document_refuses_keys_that_make_no_one_document(jobs: tuple[Word
     keys: tuple[WordKey, ...] = tuple(each.cache_key for each in jobs)
     with pytest.raises(ValueError):
         merged_document(cached(*jobs), keys)
+
+
+SCAN_SHA = Sha256("dd05f1236aeb94dd0abd5eec080efee193daf95b175103213da8c1b73ca51d7b")
+OCR_FIRST = OcrPage(SCAN_SHA, 34, Turn.QUARTER, OCR_CONFIG)
+OCR_SECOND = OcrPage(SCAN_SHA, 35, Turn.QUARTER, OCR_CONFIG)
+
+
+def envelope(page: OcrPage) -> bytes:
+    return ocr_envelope(page, 792.0, 612.0, 90, response(TITLE))
+
+
+def test_decode_ocr_caches_each_page_s_words_from_its_envelope_under_its_own_key() -> None:
+    held = {page.key: envelope(page) for page in (OCR_FIRST, OCR_SECOND)}
+    cache = DictCache()
+    decode_ocr(DictStore(held), cache, [OCR_FIRST, OCR_SECOND])
+    assert cache.keys() == {ocr_word_key(OCR_FIRST), ocr_word_key(OCR_SECOND)}
+    merged = merged_document(cache, [ocr_word_key(OCR_SECOND), ocr_word_key(OCR_FIRST)])
+    expected = [(page, held[page.key]) for page in (OCR_FIRST, OCR_SECOND)]
+    assert merged == textract_to_document(SCAN_SHA, expected)
+
+
+def test_an_envelope_under_another_page_s_key_is_an_integrity_error_and_caches_nothing() -> None:
+    cache = DictCache()
+    swapped = DictStore({OCR_FIRST.key: envelope(OCR_SECOND)})
+    with pytest.raises(IntegrityError, match="page is 35, not 34"):
+        decode_ocr(swapped, cache, [OCR_FIRST])
+    assert cache.keys() == frozenset()
+
+
+def test_a_page_with_no_envelope_is_a_key_error() -> None:
+    with pytest.raises(KeyError):
+        decode_ocr(DictStore(), DictCache(), [OCR_FIRST])

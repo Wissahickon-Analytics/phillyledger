@@ -188,7 +188,7 @@ def stored(listed: list[Report]) -> dict[str, bytes]:
 
 def run(http: Http, store: ObjectStore, listed: list[Report], root: Path) -> FetchRun:
     return fetch_command(
-        Deps(http, store, fake_pdf(listed), DictCache(), None), root, "qcmr", TODAY
+        Deps(http, store, fake_pdf(listed), DictCache(), None, None), root, "qcmr", TODAY
     )
 
 
@@ -344,7 +344,9 @@ def test_a_checkout_the_command_cannot_read_stops_it_before_any_request(
     listed = reports(FEED)
     http, store = fake_http(FEED, listed), DictStore()
     with pytest.raises(FetchStopped):
-        fetch_command(Deps(http, store, fake_pdf(listed), DictCache(), None), root, source, TODAY)
+        fetch_command(
+            Deps(http, store, fake_pdf(listed), DictCache(), None, None), root, source, TODAY
+        )
     assert (http.calls, store.puts) == ([], [])
     assert (root / INDEX_FILE).read_text() == index
 
@@ -768,7 +770,7 @@ def test_a_capture_the_catalog_names_is_fetched_from_the_saved_folder_and_indexe
         responses.write(f"{CAPTURE_URL}\tqcmr-2009-06-30.pdf\n")
     store = DictStore()
     reader = FakePdf({**fake_pdf(listed).texts, scan: ""})
-    deps = Deps(SavedHttp(folder), store, reader, DictCache(), None)
+    deps = Deps(SavedHttp(folder), store, reader, DictCache(), None, None)
     first = fetch_command(deps, root, "qcmr", TODAY)
     june = EditionKey("qcmr", Period(date(2009, 4, 1), date(2009, 6, 30)))
     line = DocumentVersion(
@@ -806,7 +808,7 @@ def test_the_saved_folder_gives_the_56_older_reports_once(tmp_path: Path) -> Non
     scans = sorted((root / RECORDS_PATH / "qcmr").glob("*.toml"))
     assert len(scans) == 26
     store = DictStore()
-    deps = Deps(SavedHttp(Path(folder)), store, PdfPlumberReader(), DictCache(), None)
+    deps = Deps(SavedHttp(Path(folder)), store, PdfPlumberReader(), DictCache(), None, None)
 
     first = fetch_command(deps, root, "qcmr", date(2026, 12, 5))
     added = first.plan.index_add

@@ -56,6 +56,7 @@ PURE_IMPORTS: dict[str, tuple[str, ...]] = {
         "decimal.MIN_EMIN",
         "decimal.Overflow",
         "decimal.ROUND_HALF_EVEN",
+        "enum.IntEnum",
         "enum.StrEnum",
         "hashlib.sha256",
         "io.StringIO",

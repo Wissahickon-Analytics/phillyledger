@@ -329,7 +329,7 @@ QPOS-Q20	checkedtables.checks.acks.match_acknowledgments	Blocks with FY2008 Q2 u
 QPOS-Q21	checkedtables.lex.lex_cell	Blank lane cell lexes to Blank and stays null.
 QPOS-Q22	checkedtables.checks.dsl.CheckSet	Variance is a RowDifference, and over_under is not a column of the all_funds_total ChildrenSum.
 QPOS-Q29	checkedtables.table.Additivity	Civilian and Uniform are BREAKDOWN rows, additivity COMPONENT.
-QPOS-Q30	checkedtables.pages.find_runs	The band rule runs on whole reports and takes TABLE P-1 in capitals, as whole words, so the pages of FY2015 Q1 to FY2017 Q3 that print Table P-1 and a band of TABLE P-10 start no run (F067). The reports of FY2008 to FY2021 are archived whole from the City's files and one Wayback capture (step 7, S7-A). The 30 text editions of FY2014 Q3 to FY2021 Q4 parse from their bands (S7-C), and the scans' pages wait for S7-D.
+QPOS-Q30	checkedtables.pages.find_runs	The band rule runs on whole reports and takes TABLE P-1 in capitals, as whole words, so the pages of FY2015 Q1 to FY2017 Q3 that print Table P-1 and a band of TABLE P-10 start no run (F067). The reports of FY2008 to FY2021 are archived whole from the City's files and one Wayback capture (step 7, S7-A). The 30 text editions of FY2014 Q3 to FY2021 Q4 parse from their bands (S7-C), and the scans' pages are named by a TablePages record with the turn a person read from each drawn page (S7-D).
 QPOS-Q32	datadesk.core.watch.plan_watch	Later attachment for one quarter supersedes the earlier one.
 QPOS-Q33	datadesk.core.listings.parse_listing	Infographics skipped by title.
 QPOS-Q34	datadesk.core.fetch.qcmr_period	Quarter mapping from period end.
@@ -447,8 +447,8 @@ SUPOP-Q46	NOT_HANDLED	Comparison with budget books is budget detail work and sta
 VAL-Q02	DATA:WordSourcePlan	Declared source per page, with compare where a record asks; no arithmetic choice.
 VAL-Q03	DATA:WordSourcePlan	OCR source or reviewed unreadable cells for the two overprinted editions.
 VAL-Q05	datadesk.core.tables.qcmr_cash.split_grids	Caption regex tolerates the cid glyph.
-VAL-Q06	DATA:WordSourcePlan	Scan pages declared with OCR source.
-VAL-Q07	checkedtables.words.WordSource	WordSource.tool records engine, API version and dpi.
+VAL-Q06	DATA:WordSourcePlan	Scan pages declared with OCR source. For the 26 QCMR scans, the word source sends the pages a TablePages record declares to OCR, and their text layer is never read (step 7, S7-D).
+VAL-Q07	datadesk.core.ocr.textract_to_document	Each declared page is drawn at 300 dpi in its frame and asked of Textract once. Its response is archived at ocr/<sha>/<page>/<hash of config and turn>.json in an envelope that binds it to the file, page, config, turn and page size, and textract_to_document refuses an envelope its page does not name. An OCR page's WordSource.tool names the config, the turn and OCR_WORDS (step 7, S7-D).
 VAL-Q08	checkedtables.lex.split_numeric_runs	Child words carry parent refs and proportional boxes, marked approximate.
 VAL-Q09	checkedtables.lex.lex_cell	Currency symbols stripped inside the cell lexer.
 VAL-Q12	datadesk.core.tables.qcmr_cash.split_grids	Split at captions.

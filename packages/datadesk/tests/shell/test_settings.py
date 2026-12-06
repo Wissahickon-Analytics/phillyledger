@@ -4,8 +4,11 @@ from datadesk.shell.settings import (
     MissingSettings,
     ReleaseSettings,
     Settings,
+    TextractSettings,
+    hide_keys,
     load_release_settings,
     load_settings,
+    load_textract_settings,
 )
 
 ENDPOINT = "https://account-PLANTED.r2.cloudflarestorage.com"
@@ -77,3 +80,47 @@ def test_load_release_settings_names_every_missing_variable_of_the_five() -> Non
 
 def test_load_settings_does_not_need_the_release_bucket() -> None:
     assert load_settings(ENVIRON).archive_bucket == BUCKET
+
+
+TEXTRACT = {
+    "DATADESK_TEXTRACT_ACCESS_KEY_ID": "textract-key-PLANTED",
+    "DATADESK_TEXTRACT_SECRET_ACCESS_KEY": "textract-secret-PLANTED",
+    "DATADESK_TEXTRACT_REGION": "us-east-1",
+}
+
+
+def test_load_textract_settings_reads_the_three_variables_and_keeps_the_keys_out_of_its_repr() -> (
+    None
+):
+    settings = load_textract_settings({**ENVIRON, **TEXTRACT, "AWS_REGION": "eu-west-1"})
+    assert settings == TextractSettings(*TEXTRACT.values())
+    shown = repr(settings)
+    assert "us-east-1" in shown
+    assert not [value for value in list(TEXTRACT.values())[:2] if value in shown]
+
+
+def test_load_textract_settings_names_each_missing_variable_and_prints_no_value() -> None:
+    environ = {**TEXTRACT, "DATADESK_TEXTRACT_REGION": ""}
+    del environ["DATADESK_TEXTRACT_ACCESS_KEY_ID"]
+    with pytest.raises(MissingSettings) as raised:
+        load_textract_settings(environ)
+    message = str(raised.value)
+    assert "DATADESK_TEXTRACT_ACCESS_KEY_ID, DATADESK_TEXTRACT_REGION" in message
+    assert not [value for value in TEXTRACT.values() if value in message]
+
+
+def test_load_settings_does_not_need_the_textract_variables() -> None:
+    assert load_settings(ENVIRON).archive_bucket == BUCKET
+
+
+def test_hide_keys_hides_the_keys_of_every_settings_it_is_given() -> None:
+    archive, textract = load_settings(ENVIRON), load_textract_settings(TEXTRACT)
+    text = " ".join((ACCESS_KEY, SECRET, *TEXTRACT.values()))
+    assert hide_keys(text, archive, textract) == (
+        "$DATADESK_R2_ACCESS_KEY_ID $DATADESK_R2_SECRET_ACCESS_KEY "
+        "$DATADESK_TEXTRACT_ACCESS_KEY_ID $DATADESK_TEXTRACT_SECRET_ACCESS_KEY us-east-1"
+    )
+    assert hide_keys(text, archive) == (
+        "$DATADESK_R2_ACCESS_KEY_ID $DATADESK_R2_SECRET_ACCESS_KEY "
+        "textract-key-PLANTED textract-secret-PLANTED us-east-1"
+    )

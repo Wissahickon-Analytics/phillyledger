@@ -16,6 +16,7 @@ from checkedtables.table import Finding, Severity, Table
 from checkedtables.words import Document
 from datadesk.core.catalog import SourceCatalog
 from datadesk.core.domain import ArchiveIndex, DocumentVersion, Period
+from datadesk.core.ocr import OcrPage
 from datadesk.core.periods import fiscal_year_of
 from datadesk.core.records import EditionNote, RepoRecords, TablePages
 from datadesk.core.registry.model import Registry
@@ -205,6 +206,32 @@ ParseResult = Parsed | Failed
 
 
 @dataclass(frozen=True, slots=True)
+class Waiting:
+    """A table of a scan that no parser read, since a declared page has no archived envelope.
+
+    The plan gives it in place of a parse, so the edition stops alone with ``ocr_missing``
+    while every other edition parses (design section 4.5).
+
+    Attributes
+    ----------
+    pages : tuple[OcrPage, ...]
+        The file's declared pages that lack an envelope, by number.
+
+    Raises
+    ------
+    ValueError
+        When there is no page.
+    """
+
+    pages: tuple[OcrPage, ...]
+
+    def __post_init__(self) -> None:
+        """Refuse a wait for no page."""
+        if not self.pages:
+            raise ValueError("a table waits for at least one page")
+
+
+@dataclass(frozen=True, slots=True)
 class ParsedDocument:
     """What one table's parser gave for one file, kept with the file and the words it read.
 
@@ -215,9 +242,10 @@ class ParsedDocument:
     table : str
         The name of the `TABLES` entry whose parser ran.
     doc : Document
-        The words the parser read, which `verify_cell_provenance` reads again.
-    result : ParseResult
-        What the parser gave.
+        The words the parser read, which `verify_cell_provenance` reads again. A table that
+        waits holds its file with no page.
+    result : ParseResult or Waiting
+        What the parser gave, or `Waiting` when the plan ran no parser.
 
     Raises
     ------
@@ -229,7 +257,7 @@ class ParsedDocument:
     version: DocumentVersion
     table: str
     doc: Document
-    result: ParseResult
+    result: ParseResult | Waiting
 
     def __post_init__(self) -> None:
         """Refuse words or a table of another file, and a table of another name."""
@@ -242,11 +270,11 @@ class ParsedDocument:
 
     @property
     def tables(self) -> tuple[Table, ...]:
-        """The tables of a `Parsed` result, and none of a `Failed` one."""
+        """The tables of a `Parsed` result, and none of a `Failed` or `Waiting` one."""
         match self.result:
             case Parsed(tables=tables):
                 return tables
-            case Failed():
+            case Failed() | Waiting():
                 return ()
             case _:
                 assert_never(self.result)

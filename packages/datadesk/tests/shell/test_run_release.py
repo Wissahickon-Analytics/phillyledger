@@ -69,7 +69,7 @@ def first() -> ReleasePlanned:
 
 
 def deps(store: ObjectStore, public: ObjectStore | None) -> Deps:
-    return Deps(None, store, FakePdf({}), DictCache(), public)
+    return Deps(None, store, FakePdf({}), DictCache(), public, None)
 
 
 def pointer(release: ReleasePlanned) -> bytes:

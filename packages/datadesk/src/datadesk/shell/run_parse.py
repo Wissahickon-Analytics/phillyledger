@@ -1,7 +1,8 @@
 """The parse executor: read the words a plan names into the word cache, join them, and parse.
 
-`run_parse` is design section 4.4. `plan_parse` decides from the cache's keys, read once, which
-files to read, so `extract_words` never reads the cache to decide again.
+`run_parse` is design section 4.4. `plan_parse` decides from the cache's keys and the archived
+OCR envelopes, each read once, which files to read and which envelopes to decode, so
+`extract_words` and `decode_ocr` never read the cache to decide again.
 """
 
 from collections.abc import Sequence
@@ -12,10 +13,12 @@ from checkedtables.words import Document
 from datadesk.core.codec import decode_document, encode_document
 from datadesk.core.context import ParsedDocument, RepoSnapshot
 from datadesk.core.fetch import pdf_key
+from datadesk.core.ocr import OCR_PREFIX, OcrPage, textract_to_document
 from datadesk.core.parse_plan import (
     ParseSnapshot,
     WordJob,
     WordKey,
+    ocr_word_key,
     parse_context,
     plan_parse,
     run_parse_job,
@@ -27,23 +30,39 @@ def run_parse(deps: Deps, repo: RepoSnapshot) -> tuple[ParsedDocument, ...]:
     """Parse every table of every current version that the index holds, from cached words.
 
     The words of a file that the cache lacks are read first, whole and once, from its archived
-    PDF. The documents come back in the order of `plan_parse`'s jobs.
+    PDF, and those of a scan's declared page from its archived envelope. The documents come
+    back in the order of `plan_parse`'s jobs, then the `Waiting` result of each table of a
+    scan that lacks an envelope.
 
     Raises
     ------
     IntegrityError
-        When the archive holds other bytes under a file's key.
+        When the archive holds other bytes under a file's key, or an envelope its page refuses.
     KeyError
         When the archive holds no PDF of a file the cache lacks.
     EffectError
         When the store, the reader or the cache fails.
     """
-    plan = plan_parse(ParseSnapshot(repo.index, deps.cache.keys(), deps.pdf.tool()))
+    plan = plan_parse(parse_snapshot(deps, repo))
     extract_words(deps.store, deps.pdf, deps.cache, plan.extract)
-    return tuple(
+    decode_ocr(deps.store, deps.cache, plan.decode)
+    parsed = tuple(
         run_parse_job(job, merged_document(deps.cache, job.word_keys), parse_context(job, repo))
         for job in plan.parse
     )
+    return (*parsed, *plan.waiting)
+
+
+def parse_snapshot(deps: Deps, repo: RepoSnapshot) -> ParseSnapshot:
+    """Read what `plan_parse` decides from: the word cache's keys and the archived envelopes.
+
+    Raises
+    ------
+    EffectError
+        When the cache or the store fails.
+    """
+    archived = frozenset(deps.store.list(OCR_PREFIX))
+    return ParseSnapshot(repo.index, repo.records, deps.cache.keys(), deps.pdf.tool(), archived)
 
 
 def extract_words(
@@ -77,6 +96,28 @@ def extract_words(
         if (read := sha256(data).hexdigest()) != job.doc_sha256:
             raise IntegrityError(f"{key} holds bytes of sha256 {read}")
         cache.put(job.cache_key, encode_document(pdf.words(data, job.doc_sha256, job.pages)))
+
+
+def decode_ocr(store: ObjectStore, cache: LocalCache, pages: Sequence[OcrPage]) -> None:
+    """Read each page's archived envelope, and cache its words under the page's word key.
+
+    Raises
+    ------
+    KeyError
+        When the archive holds no envelope of a page.
+    IntegrityError
+        When an envelope is not one that `textract_to_document` takes for its page, as when it
+        names another file, page, config or turn, or its response has another sha256.
+    EffectError
+        When the store or the cache fails.
+    """
+    for page in pages:
+        data = store.get(page.key)
+        try:
+            document = textract_to_document(page.doc_sha256, [(page, data)])
+        except ValueError as error:
+            raise IntegrityError(f"{page.key}: {error}") from error
+        cache.put(ocr_word_key(page), encode_document(document))
 
 
 def merged_document(cache: LocalCache, keys: Sequence[WordKey]) -> Document:

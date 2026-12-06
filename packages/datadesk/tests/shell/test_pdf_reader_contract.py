@@ -21,6 +21,7 @@ from PIL import Image
 from checkedtables.kinds import SourceKind
 from checkedtables.refs import Sha256, WordRef
 from checkedtables.words import WordSource
+from datadesk.core.records import Turn
 from datadesk.shell.adapters import pdf_pdfplumber
 from datadesk.shell.adapters.pdf_pdfplumber import PdfPlumberReader
 from datadesk.shell.ports import EffectError
@@ -316,7 +317,7 @@ def test_the_tool_string_changes_with_the_adapter_number(monkeypatch: pytest.Mon
 def test_render_gives_the_page_at_the_dpi_with_ink_where_a_word_is(
     pdf: bytes, dpi: int, size: tuple[int, int]
 ) -> None:
-    image = Image.open(BytesIO(READER.render(pdf, 1, dpi)))
+    image = Image.open(BytesIO(READER.render(pdf, 1, dpi, Turn.NONE).png))
     assert (image.format, image.size) == ("PNG", size)
     scale = dpi / 72
     box = READER.words(pdf, SHA, ()).page(1).words[0].box
@@ -332,7 +333,7 @@ def test_render_gives_the_page_at_the_dpi_with_ink_where_a_word_is(
 
 
 def outside_words(pdf: bytes) -> Image.Image:
-    image = Image.open(BytesIO(READER.render(pdf, 1, 72))).convert("L")
+    image = Image.open(BytesIO(READER.render(pdf, 1, 72, Turn.NONE).png)).convert("L")
     for word in READER.words(pdf, SHA, ()).page(1).words:
         box = word.box
         image.paste(255, (int(box.x0), int(box.top), ceil(box.x1), ceil(box.bottom)))
@@ -362,4 +363,38 @@ def test_render_of_a_page_whose_glyphs_run_sideways_is_its_twins_outside_the_wor
 )
 def test_render_of_a_page_it_cannot_read_is_an_effect_error(pdf: bytes, page: int) -> None:
     with pytest.raises(EffectError):
-        READER.render(pdf, page, 72)
+        READER.render(pdf, page, 72, Turn.NONE)
+
+
+BOX = "100 700 50 50 re f"
+
+
+@pytest.mark.parametrize(
+    ("rotate", "turn"),
+    [
+        pytest.param(0, Turn.NONE, id="as_it_lies"),
+        pytest.param(0, Turn.QUARTER, id="a_portrait_scan_on_its_side"),
+        pytest.param(270, Turn.QUARTER, id="rotate_270_turned_back_upright_as_fy2011_q2"),
+        pytest.param(90, Turn.HALF, id="rotate_90_turned_half"),
+        pytest.param(0, Turn.THREE_QUARTERS, id="three_quarters"),
+    ],
+)
+def test_render_of_a_page_with_no_glyph_turns_it_on_from_its_rotate(
+    rotate: int, turn: Turn
+) -> None:
+    frame = (rotate + turn) % 360
+    drawn = READER.render(drawn_pdf(BOX, entries={1: f"/Rotate {rotate}"}), 1, 72, turn)
+    twin = READER.render(drawn_pdf(BOX, entries={1: f"/Rotate {frame}"}), 1, 72, Turn.NONE)
+    size = (792.0, 612.0) if frame % 180 else (612.0, 792.0)
+    assert (drawn.width, drawn.height, drawn.rotation) == (*size, frame)
+    assert (twin.width, twin.height, twin.rotation) == (*size, frame)
+    image, upright = Image.open(BytesIO(drawn.png)), Image.open(BytesIO(twin.png))
+    assert image.size == tuple(int(edge) for edge in size)
+    assert image.convert("L").getextrema() == (0, 255)
+    assert image.tobytes() == upright.tobytes()
+
+
+def test_render_refuses_a_turn_on_a_page_whose_glyphs_give_its_frame() -> None:
+    assert READER.render(text_pdf("ONE"), 1, 72, Turn.NONE).rotation == 0
+    with pytest.raises(EffectError, match="glyphs give its frame"):
+        READER.render(text_pdf("ONE"), 1, 72, Turn.QUARTER)

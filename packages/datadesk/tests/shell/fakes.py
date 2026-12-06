@@ -8,7 +8,9 @@ from botocore.awsrequest import AWSPreparedRequest, AWSResponse
 
 from checkedtables.refs import Sha256
 from checkedtables.words import Document, Page
+from datadesk.core.ocr import OCR_CONFIG
 from datadesk.core.parse_plan import WordKey
+from datadesk.core.records import Turn
 from datadesk.shell.adapters.s3 import S3Store
 from datadesk.shell.ports import (
     Condition,
@@ -19,6 +21,7 @@ from datadesk.shell.ports import (
     IfMatch,
     ObjectStore,
     PreconditionFailed,
+    Rendered,
 )
 
 FIXTURE_TOOL = (
@@ -63,6 +66,9 @@ class DictStore:
     def get(self, key: str) -> bytes:
         return self.objects[key]
 
+    def list(self, prefix: str) -> tuple[str, ...]:
+        return tuple(sorted(key for key in self.objects if key.startswith(prefix)))
+
 
 class DictCache:
     def __init__(self, entries: Mapping[WordKey, bytes] | None = None) -> None:
@@ -88,7 +94,7 @@ class FakePdf:
     def words(self, pdf: bytes, sha256: Sha256, pages: Sequence[int]) -> Document:
         raise NotImplementedError
 
-    def render(self, pdf: bytes, page: int, dpi: int) -> bytes:
+    def render(self, pdf: bytes, page: int, dpi: int, turn: Turn) -> Rendered:
         raise NotImplementedError
 
     def tool(self) -> str:
@@ -131,6 +137,9 @@ class FlakyStore:
     def get(self, key: str) -> bytes:
         return self.inner.get(key)
 
+    def list(self, prefix: str) -> tuple[str, ...]:
+        return self.inner.list(prefix)
+
 
 class LostReplyStore(FlakyStore):
     def put(self, key: str, data: bytes, condition: Condition) -> str:
@@ -156,11 +165,22 @@ class FixtureReader:
         held = (page for page in self.pages[pdf] if not pages or page.number in pages)
         return Document(sha256, tuple(under(page, sha256) for page in held))
 
-    def render(self, pdf: bytes, page: int, dpi: int) -> bytes:
+    def render(self, pdf: bytes, page: int, dpi: int, turn: Turn) -> Rendered:
         raise NotImplementedError
 
     def tool(self) -> str:
         return FIXTURE_TOOL
+
+
+class ArchivedOcr:
+    def __init__(self, responses: Mapping[bytes, bytes]) -> None:
+        self.responses = dict(responses)
+        self.calls: list[bytes] = []
+
+    def analyze(self, page_png: bytes, config: str) -> bytes:
+        assert config == OCR_CONFIG
+        self.calls.append(page_png)
+        return self.responses[page_png]
 
 
 def under(page: Page, sha: Sha256) -> Page:

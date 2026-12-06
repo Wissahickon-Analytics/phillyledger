@@ -1,10 +1,10 @@
 """Which pages of a file to read and where their words are cached, and one table's parse of it.
 
-A `WordJob` names the pages and the cache key of their words. A `ParseJob` names one table of
-one file, `parse_context` gives the parser what it reads beside the words, and `run_parse_job`
-runs the table's parser. `plan_parse` decides both kinds of job for the whole archive from a
-`ParseSnapshot`. The OCR half of design section 3.2, `ocr_missing` and `plan_ocr`, joins at
-steps 7 and 8 with the first page that needs OCR.
+A `WordJob` names the pages of a text layer and the cache key of their words, and an `OcrPage`
+names one page of a scan whose words come from its archived Textract envelope. A `ParseJob`
+names one table of one file, `parse_context` gives the parser what it reads beside the words,
+and `run_parse_job` runs the table's parser. `plan_parse` decides every job for the whole
+archive from a `ParseSnapshot`, and the declared pages of a scan that still lack an envelope.
 """
 
 from dataclasses import dataclass
@@ -17,8 +17,10 @@ from checkedtables.records import CellRecords
 from checkedtables.refs import Sha256
 from checkedtables.words import Document
 from datadesk.core.codec import FORMAT
-from datadesk.core.context import ParseContext, ParsedDocument, RepoSnapshot
+from datadesk.core.context import ParseContext, ParsedDocument, RepoSnapshot, Waiting
 from datadesk.core.domain import ArchiveIndex
+from datadesk.core.ocr import OcrPage, ocr_pages
+from datadesk.core.records import RepoRecords, records_for
 from datadesk.core.rowschemas import schema_for
 from datadesk.core.tables.catalog import TABLES, entry
 
@@ -131,73 +133,115 @@ class ParseJob:
     word_keys: tuple[WordKey, ...]
 
 
+def ocr_word_key(page: OcrPage) -> WordKey:
+    """Return the key under which the word cache keeps the words of one OCR page.
+
+    It is the word key of the page alone with the page's tool string, which names the config,
+    the turn and `OCR_WORDS`, so a change to any of them gives another key.
+    """
+    return word_key(page.doc_sha256, (page.number,), page.tool)
+
+
 @dataclass(frozen=True, slots=True)
 class ParseSnapshot:
-    """What `plan_parse` reads: the archive, the word cache's keys and the reader's tool.
+    """What `plan_parse` reads: the archive, the records and what the caches hold.
 
     Attributes
     ----------
+    records : RepoRecords
+        The checkout's records, whose word sources and `TablePages` name a scan's OCR pages.
     cached : frozenset[WordKey]
         The keys the word cache holds, read once by the shell.
     tool : str
-        The tool string of the PDF reader, which every word key holds.
+        The tool string of the PDF reader, which every word key of a text layer holds.
+    archived : frozenset[str]
+        The keys of the OCR envelopes the archive holds, listed once by the shell.
     """
 
     index: ArchiveIndex
+    records: RepoRecords
     cached: frozenset[WordKey]
     tool: str
+    archived: frozenset[str]
 
 
 @dataclass(frozen=True, slots=True)
 class ParsePlan:
-    """The words to extract and the tables to parse, in index order.
+    """The words to extract and decode, the tables to parse and those that wait, in index order.
 
     Attributes
     ----------
     extract : tuple[WordJob, ...]
-        One whole-document text-layer job for each parsed file whose key the cache lacks.
+        One whole-document text-layer job for each parsed file that is not a scan and whose
+        key the cache lacks.
+    decode : tuple[OcrPage, ...]
+        Each declared page of a scan whose words the cache lacks, when every declared page of
+        the scan has an archived envelope.
     parse : tuple[ParseJob, ...]
-        One job for each current version and each table of its series.
+        One job for each current version and each table of its series, but a scan that waits.
+    waiting : tuple[ParsedDocument, ...]
+        For each table of a scan with a declared page that has no envelope, the `Waiting`
+        result that stands for its parse.
+    ocr_missing : tuple[OcrPage, ...]
+        The declared pages with no archived envelope, which ``datadesk ocr --spend`` reads.
     """
 
     extract: tuple[WordJob, ...]
+    decode: tuple[OcrPage, ...]
     parse: tuple[ParseJob, ...]
+    waiting: tuple[ParsedDocument, ...]
+    ocr_missing: tuple[OcrPage, ...]
 
 
 def plan_parse(snapshot: ParseSnapshot) -> ParsePlan:
     """Plan the parse of every table of every current version that the index holds.
 
-    A version is current when no other version of its edition supersedes it. Each one is read
-    whole, from its text layer, under one word key, and gets a `ParseJob` for each `TABLES`
-    entry of its series. A version of a series that no entry names gets no job. The word job
-    is planned only when the cache lacks its key, so the executor never reads the cache to
-    decide again (design section 4.4).
+    A version is current when no other version of its edition supersedes it. A version of a
+    series that no `TABLES` entry names gets no job. A scan, whose records give `ocr_pages`, is
+    read from the archived envelopes of its declared pages alone, each page under a word key of
+    its own (`ocr_word_key`), and its text layer is never read. When one of those pages has no
+    envelope, each table of the scan gets a `Waiting` result in place of a parse, and its pages
+    with no envelope join `ocr_missing`. Every other version is read whole, from its text
+    layer, under one word key. A word job is planned only when the cache lacks its key, so the
+    executor never reads the cache to decide again (design section 4.4).
     """
     current = (snapshot.index.current(version.edition) for version in snapshot.index.versions)
     versions = tuple(dict.fromkeys(version for version in current if version is not None))
-    keys = {version.sha256: word_key(version.sha256, (), snapshot.tool) for version in versions}
-    jobs = tuple(
-        ParseJob(version.sha256, table.name, (keys[version.sha256],))
-        for version in versions
-        for table in TABLES
-        if table.series == version.edition.series
-    )
-    extract = tuple(
-        WordJob(sha, (), SourceKind.TEXT_LAYER, None, keys[sha])
-        for sha in dict.fromkeys(job.doc_sha256 for job in jobs)
-        if keys[sha] not in snapshot.cached
-    )
-    return ParsePlan(extract, jobs)
+    extract: list[WordJob] = []
+    decode: list[OcrPage] = []
+    jobs: list[ParseJob] = []
+    waiting: list[ParsedDocument] = []
+    missing: list[OcrPage] = []
+    for version in versions:
+        sha = version.sha256
+        tables = [table.name for table in TABLES if table.series == version.edition.series]
+        if not tables:
+            continue
+        pages = ocr_pages(records_for(snapshot.records, sha, version.edition.period))
+        if lacking := tuple(page for page in pages if page.key not in snapshot.archived):
+            missing += lacking
+            empty = Document(sha, ())
+            waiting += (ParsedDocument(version, name, empty, Waiting(lacking)) for name in tables)
+            continue
+        if pages:
+            keys = tuple(ocr_word_key(page) for page in pages)
+            decode += (page for page in pages if ocr_word_key(page) not in snapshot.cached)
+        else:
+            keys = (word_key(sha, (), snapshot.tool),)
+            if keys[0] not in snapshot.cached:
+                extract.append(WordJob(sha, (), SourceKind.TEXT_LAYER, None, keys[0]))
+        jobs += (ParseJob(sha, name, keys) for name in tables)
+    return ParsePlan(tuple(extract), tuple(decode), tuple(jobs), tuple(waiting), tuple(missing))
 
 
 def parse_context(job: ParseJob, repo: RepoSnapshot) -> ParseContext:
     """Give the parser of a job what it reads beside the words of the job's file.
 
     The context holds the file's index entry, the job's row schema narrowed by `schema_for` to
-    the file's edition, when the table has a schema file, and the registry. It holds no reading,
-    dash rule, note or `TablePages` record, since the checkout's records hold word sources
-    alone, which a parser does not read. Its confidence floor is `CONFIDENCE_FLOOR`, the one
-    floor of every series (decision 8). An OCR word under it needs a reviewed reading.
+    the file's edition, when the table has a schema file, the registry, and the file's
+    `TablePages` records. It holds no reading, dash rule or note, since the checkout's records
+    hold none yet. Its confidence floor is `CONFIDENCE_FLOOR`, the one floor of every series
+    (decision 8). An OCR word under it needs a reviewed reading.
 
     Raises
     ------
@@ -212,8 +256,9 @@ def parse_context(job: ParseJob, repo: RepoSnapshot) -> ParseContext:
         for source in repo.rows
         if source.table == job.table
     )
+    pages = records_for(repo.records, version.sha256, version.edition.period).table_pages
     records = CellRecords((), (), CONFIDENCE_FLOOR)
-    return ParseContext(version, schemas, repo.registry, records, (), ())
+    return ParseContext(version, schemas, repo.registry, records, (), pages)
 
 
 def run_parse_job(job: ParseJob, doc: Document, ctx: ParseContext) -> ParsedDocument:

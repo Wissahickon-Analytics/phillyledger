@@ -37,7 +37,7 @@ texts = st.sampled_from(
 ) | st.text(max_size=5)
 bolds = st.sampled_from((None, True, False))
 font_sizes = st.none() | st.floats()
-ocr_confidences = st.none() | st.floats(min_value=0.0, max_value=100.0)
+ocr_confidences = st.floats(min_value=0.0, max_value=100.0)
 page_sizes = st.floats(min_value=0.0, exclude_min=True, allow_infinity=False)
 rotations = st.sampled_from((0, 90, 180, 270))
 rules = st.lists(st.builds(Rule, boxes), max_size=3).map(tuple)
@@ -98,11 +98,12 @@ def pages(draw: st.DrawFn) -> Page:
     sha = draw(st.sampled_from((SHA, OTHER_SHA)))
     number = draw(st.integers(min_value=1, max_value=3))
     source = draw(st.sampled_from(SOURCES))
-    confidences = ocr_confidences if source.kind is SourceKind.OCR else st.none()
+    ocr = source.kind is SourceKind.OCR
+    confidences, styles = (ocr_confidences, st.none()) if ocr else (st.none(), bolds)
     runs = draw(st.lists(splits, max_size=12))
     refs = [WordRef(sha, number, index, child) for index, run in enumerate(runs) for child in run]
     words = tuple(
-        Word(ref, draw(texts), draw(boxes), draw(bolds), draw(font_sizes), draw(confidences))
+        Word(ref, draw(texts), draw(boxes), draw(styles), draw(font_sizes), draw(confidences))
         for ref in refs
     )
     return Page(

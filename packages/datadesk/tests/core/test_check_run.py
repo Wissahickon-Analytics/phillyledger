@@ -3,14 +3,16 @@ from datetime import date
 
 import pytest
 
+from checkedtables.kinds import SourceKind
 from checkedtables.refs import Sha256
 from checkedtables.table import Finding, RowKey, Severity, Table, TableId
 from checkedtables.words import Document
 from datadesk.core.catalog import DatasetSpec, SourceCatalog, Withheld
 from datadesk.core.checks.run import check_all, checks_for_document
-from datadesk.core.context import Failed, ParsedDocument, RepoSnapshot
+from datadesk.core.context import Failed, ParsedDocument, RepoSnapshot, Waiting
 from datadesk.core.domain import ArchiveIndex, DocumentVersion, EditionKey, Period
-from datadesk.core.records import RepoRecords
+from datadesk.core.ocr import OCR_CONFIG, OcrPage
+from datadesk.core.records import RecordsFile, RepoRecords, TablePages, Turn, WordSourcePlan
 from datadesk.core.registry.model import Registry
 from datadesk.core.tables.catalog import entry
 from datadesk.core.tables.qcmr_positions import TABLE, checks_for
@@ -108,3 +110,44 @@ def test_a_checked_edition_refuses_a_parse_of_another_version() -> None:
         replace(june, parsed=(*june.parsed, failed(Sha256("a" * 64), SEPTEMBER)))
     with pytest.raises(ValueError, match="aaaaaaaa"):
         replace(june, version=september.version)
+
+
+def waiting(sha: Sha256, period: Period, *numbers: int) -> ParsedDocument:
+    pages = tuple(OcrPage(sha, number, Turn.QUARTER, OCR_CONFIG) for number in numbers)
+    return ParsedDocument(version(sha, period), TABLE, Document(sha, ()), Waiting(pages))
+
+
+def test_a_scan_that_waits_for_an_envelope_stops_its_own_gate_alone_with_ocr_missing() -> None:
+    scan, other = Sha256("a" * 64), Sha256("b" * 64)
+    source = WordSourcePlan("ws", scan, (), SourceKind.OCR, None, "a scan")
+    pages = TablePages("tp", scan, TABLE, 34, 35, Turn.QUARTER, "a scan")
+    note = Withheld((RowKey.of(dept="phl_dept_aviation"),), ("prior_total",), ("qcmr:x",), "r")
+    lacked = Withheld(
+        (RowKey.of(dept="phl_dept_aviation"),), ("prior_total",), (f"qcmr:{JUNE.end}:none",), "r"
+    )
+    repo = replace(
+        REPO,
+        index=ArchiveIndex((version(scan, JUNE), version(other, SEPTEMBER))),
+        catalog=SourceCatalog((), (replace(POSITIONS, withheld=(note, lacked)),)),
+        records=RepoRecords((RecordsFile("qcmr_2025_06_30", (source,), (pages,)),)),
+    )
+    june = waiting(scan, JUNE, 35)
+    checked = check_all([june, failed(other, SEPTEMBER)], repo)
+    own = [(f.code, f.subject) for f in checked[0].gate.findings if f.subject.startswith("aaaa")]
+    assert own == [("ocr_missing", "aaaaaaaa:p35")]
+    (missing,) = (f for f in checked[0].gate.findings if f.code == "ocr_missing")
+    assert OcrPage(scan, 35, Turn.QUARTER, OCR_CONFIG).key in missing.message
+    assert [f.code for f in checked[0].gate.findings] == ["ocr_missing", "unused_record"]
+    assert not checked[0].gate.passed
+    assert "ocr_missing" not in {f.code for f in checked[1].gate.findings}
+    assert checked[0].parsed == (june,)
+
+
+def test_a_scan_s_word_source_counts_as_used_once_its_words_are_parsed() -> None:
+    scan = Sha256("a" * 64)
+    source = WordSourcePlan("ws", scan, (), SourceKind.OCR, None, "a scan")
+    pages = TablePages("tp", scan, TABLE, 34, 35, Turn.QUARTER, "a scan")
+    repo = replace(REPO, records=RepoRecords((RecordsFile("x", (source,), (pages,)),)))
+    (checked,) = check_all([failed(scan, JUNE)], repo)
+    unused = [f.subject for f in checked.gate.findings if f.code == "unused_record"]
+    assert unused == ["aaaaaaaa:tp"]

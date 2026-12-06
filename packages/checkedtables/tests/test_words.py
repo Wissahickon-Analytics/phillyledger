@@ -43,6 +43,16 @@ def test_text_layer_page_refuses_an_ocr_confidence() -> None:
     assert Page(SHA, 1, 612.0, 792.0, 0, OCR, (ocr_word,)).words == (ocr_word,)
 
 
+def test_an_ocr_page_refuses_a_word_with_no_confidence_or_with_a_style() -> None:
+    read = replace(word(SHA, 1, 0), confidence=97.5)
+    assert Page(SHA, 1, 612.0, 792.0, 0, OCR, (read,)).words == (read,)
+    with pytest.raises(ValueError, match="no OCR confidence on an OCR page"):
+        Page(SHA, 1, 612.0, 792.0, 0, OCR, (replace(read, confidence=None),))
+    for bold in (True, False):
+        with pytest.raises(ValueError, match="a style on an OCR page"):
+            Page(SHA, 1, 612.0, 792.0, 0, OCR, (replace(read, bold=bold),))
+
+
 def test_page_refuses_two_words_with_one_ref() -> None:
     first = word(SHA, 1, 0)
     with pytest.raises(ValueError, match="share the ref"):

@@ -10,7 +10,7 @@ from checkedtables.rows import RowSchema
 from checkedtables.table import Finding, Severity, Table, TableId
 from datadesk.core.context import Failed, ParseContext, Parsed, Refused
 from datadesk.core.domain import DocumentVersion, EditionKey, Period
-from datadesk.core.records import EditionNote, NoteKind, TablePages
+from datadesk.core.records import EditionNote, NoteKind, TablePages, Turn
 from datadesk.core.registry.model import Registry
 
 SHA = Sha256("a" * 64)
@@ -36,7 +36,7 @@ CONTEXT = ParseContext(
 )
 NOTE = EditionNote("n1", NoteKind.HEADER_ILLEGIBLE, OTHER, 36, "", "", "the header is a blur")
 BOX = Box(0.0, 0.0, 1.0, 1.0)
-PAGES = TablePages("tp1", OTHER, "qcmr_positions", 35, 36, "scan")
+PAGES = TablePages("tp1", OTHER, "qcmr_positions", 35, 36, Turn.NONE, "scan")
 
 
 def test_a_context_names_the_period_and_fiscal_year_of_its_edition() -> None:
