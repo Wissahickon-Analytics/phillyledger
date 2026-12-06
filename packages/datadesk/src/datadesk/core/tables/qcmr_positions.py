@@ -221,8 +221,17 @@ def checks_for(era: str, period: Period) -> CheckSet:
     )
 
 
+_BAND = compile(r"(?<!\S)TABLE\s+P-1(?!\S)")
+
+
 def _is_p1(band: str) -> bool:
-    return "TABLE P-1" in band.upper()
+    """Return whether a page's band prints TABLE P-1 in capitals, as whole words.
+
+    FY2015 Q1 to FY2017 Q3 print ``Table P-1`` in mixed case in the band of other pages, such
+    as TOTAL LEAVE USAGE ANALYSIS, and a band that prints ``TABLE P-10`` names another table
+    (``docs/plans/step-07.md``, fact 9, and F067).
+    """
+    return _BAND.search(band) is not None
 
 
 def _is_grand_total(line: Line) -> bool:
