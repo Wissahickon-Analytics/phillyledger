@@ -38,11 +38,12 @@ from checkedtables.lines import Line, page_lines
 from checkedtables.pages import BodyRule, PageRun, find_runs, only_run
 from checkedtables.pipeline import CutPages, Layout, cut_pages
 from checkedtables.rows import RowSchema, match_rows, starts_known_row, stray_findings
-from checkedtables.table import Finding, RowKind, TableId
+from checkedtables.table import Finding, RowKind, Severity, TableId
 from checkedtables.words import Document
 from datadesk.core.context import Failed, ParseContext, Parsed, ParseResult
 from datadesk.core.domain import Period
 from datadesk.core.measures import Basis, Derived, Meaning, MeasureSet, MeasureSpec, Scope, Stated
+from datadesk.core.periods import MONTHS
 from datadesk.core.records import declared_run, illegible_pages
 from datadesk.core.vocab import ALL, Dim, How, Kind, Version, Window
 
@@ -141,8 +142,10 @@ def parse(doc: Document, ctx: ParseContext) -> ParseResult:
     The run is the pages that a `TablePages` record names, or else the one run of pages whose
     two-line band prints TABLE P-1. A page of the run before the grid that prints no caption of
     the era's signature, such as the commentary page of 16 of the 20 editions of FY2022 to
-    FY2026, is a WARN ``commentary_page`` finding and is not cut. The rows match the edition's
-    schema, and a page that a HEADER_ILLEGIBLE note names binds its columns by position.
+    FY2026, is a WARN ``commentary_page`` finding and is not cut. Each grid page's title must
+    print the edition's period end and fiscal years (`_title_findings`). The rows match the
+    edition's schema, and a page that a HEADER_ILLEGIBLE note names binds its columns by
+    position.
 
     Returns
     -------
@@ -174,11 +177,61 @@ def parse(doc: Document, ctx: ParseContext) -> ParseResult:
             assert_never(cut)
     matched = match_rows(cut.raws, schema)
     built = assemble(TableId(TABLE), cut, matched.rows, ctx.cell_records)
-    findings = (*cut.findings, *matched.findings, *built.findings, *stray_findings(cut.raws))
+    findings = (
+        *cut.findings,
+        *_title_findings(cut, ctx, f"{doc.sha256[:8]}:{TABLE}"),
+        *matched.findings,
+        *built.findings,
+        *stray_findings(cut.raws),
+    )
     if built.table is None:
         return Failed(tuple(sorted(findings)))
     used = built.used | notes_used | pages_used
     return Parsed((built.table,), (cut,), tuple(sorted(findings)), used)
+
+
+_PERIOD_ENDING = compile(r"PERIOD\s+ENDING\s*(\S.*)")
+_FISCAL_YEAR = compile(r"FISCAL\s+YEAR\s+(\d{4})")
+
+
+def _title_findings(cut: CutPages, ctx: ParseContext, subject: str) -> tuple[Finding, ...]:
+    """Hold the title of each grid page to the edition's period end and fiscal years.
+
+    Every grid page of the 50 text editions prints ``FOR THE PERIOD ENDING JUNE 30, 2026`` and
+    then ``FISCAL YEAR 2025 FISCAL YEAR 2026``, over the prior-year group and over the adopted
+    and quarter-end groups. FY2020 Q2 prints ``ENDINGDECEMBER`` as one word, so no space need
+    follow ENDING. A page that prints another date after PERIOD ENDING is a BLOCK
+    ``period_mismatch`` finding on that page. A page whose FISCAL YEAR headings are not the
+    year before the edition's and then its own is a BLOCK ``heading_mismatch``. A page that
+    prints no date, or no heading, gives no finding of its own. When no grid page prints a
+    date, a file whose cover confirmed no period at fetch, as a scan's, is a BLOCK
+    ``period_unconfirmed`` finding (``docs/plans/step-07.md``, shape 3).
+    """
+    end = ctx.period.end
+    month = next(name for name, number in MONTHS.items() if number == end.month)
+    expected = f"{month.upper()} {end.day}, {end.year}"
+    years = (ctx.fiscal_year - 1, ctx.fiscal_year)
+
+    def block(code: str, message: str, page: int | None = None) -> Finding:
+        return Finding(Severity.BLOCK, code, subject, message, page)
+
+    findings: list[Finding] = []
+    dated = False
+    for page in cut.pages:
+        texts = [line.text for line in page.header]
+        dates = [found[1] for text in texts if (found := _PERIOD_ENDING.search(text))]
+        headings = tuple(int(year) for text in texts for year in _FISCAL_YEAR.findall(text))
+        if any(date != expected for date in dates):
+            message = f"the title prints {', '.join(dates)}, not {expected}"
+            findings.append(block("period_mismatch", message, page.number))
+        if headings and headings != years:
+            message = f"the headings print fiscal years {headings}, not {years}"
+            findings.append(block("heading_mismatch", message, page.number))
+        dated = dated or bool(dates)
+    if not dated and ctx.version.printed_period is None:
+        message = "no grid page prints the period end, and the cover confirmed none"
+        findings.append(block("period_unconfirmed", message))
+    return tuple(findings)
 
 
 def checks_for(era: str, period: Period) -> CheckSet:
@@ -221,8 +274,17 @@ def checks_for(era: str, period: Period) -> CheckSet:
     )
 
 
+_BAND = compile(r"(?<!\S)TABLE\s+P-1(?!\S)")
+
+
 def _is_p1(band: str) -> bool:
-    return "TABLE P-1" in band.upper()
+    """Return whether a page's band prints TABLE P-1 in capitals, as whole words.
+
+    FY2015 Q1 to FY2017 Q3 print ``Table P-1`` in mixed case in the band of other pages, such
+    as TOTAL LEAVE USAGE ANALYSIS, and a band that prints ``TABLE P-10`` names another table
+    (``docs/plans/step-07.md``, fact 9, and F067).
+    """
+    return _BAND.search(band) is not None
 
 
 def _is_grand_total(line: Line) -> bool:

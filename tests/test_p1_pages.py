@@ -5,7 +5,7 @@ from importlib import import_module
 from statistics import median
 
 from packages.checkedtables.tests.step_2_rule import step_2_rule_lines
-from packages.datadesk.tests.fixtures.p1 import RUNS, P1Run
+from packages.datadesk.tests.fixtures.p1 import RUNS, TEXT_RUNS, P1Run
 
 from checkedtables.columns import lanes_from_rules
 from checkedtables.lines import Line, PageLines, group_lines, page_lines
@@ -243,7 +243,7 @@ def band_text(lines: Sequence[Line], x0: float, x1: float) -> str:
 
 def test_the_ten_columns_bind_left_to_right_under_the_group_each_band_prints() -> None:
     names = [column.name for column in COLUMNS]
-    for run in RUNS:
+    for run in TEXT_RUNS:
         pages, cut = grid_of(run)
         assert cut.findings == (), run.edition
         for page, cut_page in zip(pages, cut.pages, strict=True):
@@ -270,7 +270,7 @@ def test_the_ten_columns_bind_left_to_right_under_the_group_each_band_prints() -
 
 
 def test_each_body_row_cuts_to_a_label_and_ten_cells_of_one_word() -> None:
-    for run in RUNS:
+    for run in TEXT_RUNS:
         _, cut = grid_of(run)
         assert len(cut.raws) == run.rows, run.edition
         for raw in cut.raws:

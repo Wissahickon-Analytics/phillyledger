@@ -502,16 +502,15 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
   - In seven text-layer editions, a digit that leads a row, as in `5 First Judicial District`,
     is half of a sideways page number in the left margin (fact 9). QPOS-Q10 lists leading
     numbers in older editions, such as `24 First Judicial District`, and leaves their origin
-    open. Step 7 checks whether they are the same thing.
-  - The P-1 captions of step 5 are written as FY2022 to FY2026 print them (shape 5). Older
-    editions may print other forms.
-  - The positions row schema and the registry hold FY2022 to FY2026 alone (S5-D). A row that
-    some of those 20 editions do not print has periods that start at FY2022 Q1 or later, so an
-    older edition has no row for Streets, Commerce, Aviation, City Representative, the Office of
-    Arts and Culture or the Office of Children and Families. QPOS section 3 gives the
-    Streets eras (QPOS-Q12) and the City Rep. / Commerce row (QPOS-Q13). `Fleet Management` is
-    an alias of one FY2022 file and no name, and the alias years of `Streets` and `Commerce`
-    start at FY2022. Step 7 widens each with its paired fixtures.
+    open. Every grid page of FY2014 Q3 to FY2021 Q4 prints the sideways page number in its
+    margin too (S7-C), and S7-F checks the scans.
+  - The P-1 captions of step 5 are written as FY2022 to FY2026 print them (shape 5). The 60
+    grid pages of FY2014 Q3 to FY2021 Q4 print the same captions (S7-C). The scans may print
+    other forms.
+  - The positions row schema and the registry hold FY2014 Q3 to FY2026 Q4 (S7-C). A row that
+    FY2014 Q3 prints starts open, so a scan has the rows of FY2014 Q3, and S7-F narrows them
+    with its paired fixtures: Streets the department in FY2008 to FY2013 (QPOS-Q12), the City
+    Rep. / Commerce row (QPOS-Q13), and the alias years of `Commerce`, which start open.
   - Two `TablePages` records of one file and table (S5-E). `declared_run` raises `ValueError`
     for them, since the file prints the table on one run of pages, so the records loader of
     step 7 refuses such a pair as a finding before `parse` runs.
@@ -523,12 +522,14 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
     the floor publishes as it lexes, and a ZERO dash publishes 0. The first OCR pages show
     whether a low-confidence dash hides a digit.
 - **Two spellings that the registry lint must read with the row periods, a note for the step
-  13 plan** (November 28, 2026, S5-D). Rule 1 of `lint_registry` in design section 7.2 blocks a
-  label that two entities claim in one table and period. In Table P-1, `Streets` is the name of
-  `phl_dept_streets` in every year and an alias of `phl_group_streets_sanitation` in FY2022 to
-  FY2025, and `Commerce` is the same for `phl_dept_commerce` and `phl_group_commerce_aviation`
-  in FY2022 and FY2023. No edition's schema holds both rows of a pair, so the lint reads the
-  rows' periods before it calls the label claimed twice.
+  13 plan** (November 28, 2026, S5-D. Updated December 5, 2026, S7-C). Rule 1 of
+  `lint_registry` in design section 7.2 blocks a label that two entities claim in one table and
+  period. In Table P-1, `Streets` and `Commerce` each name a department and are the alias of a
+  group. S7-C gave the names years: `Streets` names `phl_dept_streets` through FY2013 and from
+  FY2026 and is the alias of `phl_group_streets_sanitation` in FY2018 to FY2025, and
+  `Commerce` names `phl_dept_commerce` from FY2024 and is the alias of
+  `phl_group_commerce_aviation` through FY2023. So no year has two claimants of either label,
+  and the lint need not read the rows' periods for them.
 - **A table line's label in one file, a note for the step 9 plan** (November 28, 2026, the S5-D
   fix round). MSCH-Q23: June 2020 prints the School PILOT row as `MISCELLANEOUS NON TAX
   REVENUES`. `docs/evidence/coverage.tsv`, line 205, has the PILOT `RowDef` carry that label
@@ -781,12 +782,6 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
   - Finding 3. An indexed edition that is never parsed is neither released nor listed as
     withheld. With the last parsed document dropped, `plan_release` gave `20 indexed, 19
     checked, 19 passed, 11074 rows, withheld editions ()`. It is related to 72-5.
-  - Finding 4. A grid's own `PERIOD ENDING` line and fiscal-year heading are never checked.
-    With FY2026 Q4 page 34 printing `JUNE 30, 2025`, or `FISCAL YEAR 2027` as its current
-    heading, the gate, labeled-cell and published hash tests passed. It is related to F079.
-  - `test_a_month_end_row_ends_on_the_day_its_page_prints` holds the four MONTH END ACTUAL
-    columns to the day each page prints, over the 20 fixtures. It is a test and no check of the
-    gate, so finding 4 stays open.
   - The older editions of `p1_ten_columns` take the variance's period from the same declaration,
     `dated_by="actual_total"` (decision 27).
 - **The short forms of the rows file, a note for the step 7 plan** (December 3, 2026, the first
@@ -796,17 +791,13 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
     through the seams of QPOS-Q12 to QPOS-Q14: Streets in two spans keeps `periods`, a group
     row keeps its key and takes `since` and `until`, and a department that starts or ends inside
     the range takes `since` or `until`.
-  - `tests/golden/qcmr_positions_rows_at_9c9b203.toml` is the rows file before the short forms,
-    and `test_the_short_rows_file_equals_the_long_file_it_replaces` holds the two to one value.
-    The first change to the rows file after the short-forms stack, such as step 7's wider
-    periods, deletes the copy and that test, whose work is then done.
-    `test_no_row_writes_out_what_a_short_form_says` and the loader tests stay.
   - A row with a `parent` and no `within` sits within its parent, so a row that does not sit
     within its parent can no longer be written. The kit closes a row's blocks at its `within`
     or else its `parent` either way (`checkedtables/rows.py`, line 329). What differs is line
     396: with no `within` a row is a candidate anywhere, and with one only inside the open
-    block. If a P-1 edition of FY2008 to FY2021 prints Civilian or Uniform outside its
-    department's block, the step 7 plan adds a way to say so.
+    block. The 30 text editions of FY2014 Q3 to FY2021 Q4 print Civilian and Uniform inside
+    their department's block (S7-C). If a scan prints them outside it, S7-F adds a way to say
+    so.
   - Design section 3.2 lists `load_records` in `core/records.py` as a pure loader of TOML text.
     The owner chose pydantic for the three TOML loaders of `datadesk`, those of the rows, the
     registry and the catalog, and the rows loader reads in `datadesk.shell.loaders`. The step 7

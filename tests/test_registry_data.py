@@ -5,7 +5,7 @@ from functools import cache
 from pathlib import Path
 from typing import Any
 
-from packages.datadesk.tests.fixtures.p1 import RUNS
+from packages.datadesk.tests.fixtures.p1 import RUNS, TEXT_RUNS
 from tests.test_p1_pages import grid_of
 
 from checkedtables.rows import RowSchema, match_rows
@@ -122,7 +122,8 @@ def versions() -> dict[str, DocumentVersion]:
 
 @cache
 def schemas() -> dict[str, RowSchema]:
-    return {name: schema_for(source(), versions()[name], registry()) for name in EDITIONS}
+    names = [run.edition for run in TEXT_RUNS]
+    return {name: schema_for(source(), versions()[name], registry()) for name in names}
 
 
 def parsed() -> dict[str, Any]:
@@ -300,7 +301,7 @@ def test_every_entity_that_a_row_or_an_alias_names_is_in_the_registry() -> None:
 
 
 def test_each_edition_has_a_schema_row_for_each_row_its_grid_pages_print() -> None:
-    for run in RUNS:
+    for run in TEXT_RUNS:
         rows = schemas()[run.edition].rows
         assert len(rows) == run.rows, run.edition
         parents = {(row.key, row.labels) for row in rows if row.kind is RowKind.SUBTOTAL}
@@ -320,7 +321,7 @@ def test_each_label_that_changes_is_a_label_of_the_editions_that_print_it() -> N
         holding = {
             name
             for name, schema in schemas().items()
-            if any(label in row.labels for row in schema.rows)
+            if name in EDITIONS and any(label in row.labels for row in schema.rows)
         }
         whole_year = {name for spelled, name in WHOLE_YEAR_NAMES if spelled == label}
         assert holding == printed | whole_year, label
@@ -350,8 +351,8 @@ def test_streets_and_commerce_are_two_entities_across_their_seams() -> None:
             assert other not in [row.key for row in rows], (label, name)
 
 
-def test_every_cut_row_of_the_40_grid_pages_matches_one_schema_row() -> None:
-    for run in RUNS:
+def test_every_cut_row_of_the_100_grid_pages_matches_one_schema_row() -> None:
+    for run in TEXT_RUNS:
         _, cut = grid_of(run)
         matched = match_rows(cut.raws, schemas()[run.edition])
         assert matched.findings == (), run.edition
@@ -360,7 +361,7 @@ def test_every_cut_row_of_the_40_grid_pages_matches_one_schema_row() -> None:
 
 def test_every_spelling_the_positions_rows_take_from_the_files_is_printed_on_a_grid_page() -> None:
     printed: set[str] = set()
-    for run in RUNS:
+    for run in TEXT_RUNS:
         _, cut = grid_of(run)
         printed |= {parse_label(raw.prefix, raw.label_words).text for raw in cut.raws}
     forms = {
@@ -382,5 +383,18 @@ def test_every_spelling_the_positions_rows_take_from_the_files_is_printed_on_a_g
         if isinstance(row.labels, SchemaLabels)
         for text in row.labels.labels
     }
-    assert len(printed) == 62
+    assert len(printed) == 80
     assert spelled | aliases | labels == printed
+
+
+def test_each_text_edition_s_schema_holds_the_labels_its_grid_pages_print_and_no_other() -> None:
+    whole_year = 0
+    for run in TEXT_RUNS:
+        _, cut = grid_of(run)
+        printed = {parse_label(raw.prefix, raw.label_words).text for raw in cut.raws}
+        held = {label for row in schemas()[run.edition].rows for label in row.labels}
+        names = {label for label, name in WHOLE_YEAR_NAMES if name == run.edition}
+        assert held - printed == names, run.edition
+        assert printed <= held, run.edition
+        whole_year += len(names)
+    assert whole_year == len(WHOLE_YEAR_NAMES) == 3

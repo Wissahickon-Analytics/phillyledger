@@ -3792,13 +3792,14 @@ from checkedtables.lines import Line, page_lines
 from checkedtables.pages import BodyRule, PageRun, find_runs, only_run
 from checkedtables.pipeline import CutPages, Layout, cut_pages
 from checkedtables.rows import RowSchema, match_rows, starts_known_row, stray_findings
-from checkedtables.table import Finding, RowKind, TableId
+from checkedtables.table import Finding, RowKind, Severity, TableId
 from checkedtables.words import Document
 
 from datadesk.core.context import Failed, ParseContext, Parsed, ParseResult
 from datadesk.core.domain import Period
 from datadesk.core.measures import (Basis, Derived, Meaning, MeasureSet, MeasureSpec, Scope,
                                     Stated)
+from datadesk.core.periods import MONTHS
 from datadesk.core.records import declared_run, illegible_pages
 from datadesk.core.vocab import ALL, Dim, How, Kind, Version, Window
 
@@ -3822,6 +3823,9 @@ ERAS = (Era("p1_ten_columns", signature=(*(gcap for _, gcap in _GROUPS), _OVER),
 
 _LINE_NO = r"(?:\d{1,2}|I)"          # "23 Civilian", "I Uniform" (QPOS-Q08), "2 5 Records"
 _COUNT_WORD = compile(r"\(?\d[\d,]*\)?")
+_BAND = compile(r"(?<!\S)TABLE\s+P-1(?!\S)")           # in capitals, as whole words (F067)
+_PERIOD_ENDING = compile(r"PERIOD\s+ENDING\s*(\S.*)")   # FY2020 Q2 prints ENDINGDECEMBER
+_FISCAL_YEAR = compile(r"FISCAL\s+YEAR\s+(\d{4})")
 
 
 _FUND_IDS = (("general", "phl_fund_general"), ("other", "phl_fund_other"), ("total", ALL))
@@ -3845,8 +3849,8 @@ def _count(column: str, meaning: Meaning) -> MeasureSpec:
     return MeasureSpec(column, meaning, unit="positions", scale=Decimal(1), basis=Basis.POINT)
 
 
-def _is_p1(band: str) -> bool:
-    return "TABLE P-1" in band.upper()
+def _is_p1(band: str) -> bool:     # other pages of FY2015 Q1 to FY2017 Q3 print "Table P-1"
+    return _BAND.search(band) is not None
 
 
 def _is_grand_total(line: Line) -> bool:
@@ -3885,11 +3889,36 @@ def parse(doc: Document, ctx: ParseContext) -> ParseResult:
         case _: assert_never(cut)
     matched = match_rows(cut.raws, schema)
     built = assemble(TableId(TABLE), cut, matched.rows, ctx.cell_records)
-    findings = tuple(sorted((*cut.findings, *matched.findings, *built.findings,
-                             *stray_findings(cut.raws))))
+    findings = tuple(sorted((*cut.findings, *_title_findings(cut, ctx, f"{doc.sha256[:8]}:{TABLE}"),
+                             *matched.findings, *built.findings, *stray_findings(cut.raws))))
     if built.table is None:
         return Failed(findings)
     return Parsed((built.table,), (cut,), findings, built.used | notes_used | pages_used)
+
+
+def _title_findings(cut: CutPages, ctx: ParseContext, subject: str) -> tuple[Finding, ...]:
+    end = ctx.period.end
+    month = next(name for name, number in MONTHS.items() if number == end.month)
+    expected = f"{month.upper()} {end.day}, {end.year}"         # JUNE 30, 2026
+    years = (ctx.fiscal_year - 1, ctx.fiscal_year)              # FISCAL YEAR 2025 FISCAL YEAR 2026
+
+    def block(code: str, message: str, page: int | None = None) -> Finding:
+        return Finding(Severity.BLOCK, code, subject, message, page)
+
+    findings: list[Finding] = []
+    dated = False
+    for page in cut.pages:
+        texts = [line.text for line in page.header]
+        dates = [found[1] for text in texts if (found := _PERIOD_ENDING.search(text))]
+        headings = tuple(int(year) for text in texts for year in _FISCAL_YEAR.findall(text))
+        if any(date != expected for date in dates):
+            findings.append(block("period_mismatch", f"prints {dates}", page.number))
+        if headings and headings != years:
+            findings.append(block("heading_mismatch", f"prints {headings}", page.number))
+        dated = dated or bool(dates)
+    if not dated and ctx.version.printed_period is None:   # a scan, whose cover no reader reads
+        findings.append(block("period_unconfirmed", "no grid page prints the period end"))
+    return tuple(findings)
 
 
 def checks_for(era: str, period: Period) -> CheckSet:
@@ -3910,11 +3939,12 @@ def checks_for(era: str, period: Period) -> CheckSet:
     )
 ```
 
-106 lines, with no blank line, docstring or path comment counted. Step 5 built `TABLE`,
+131 lines, with no blank line, docstring or path comment counted. Step 5 built `TABLE`,
 `COLUMNS`, `ERAS`, `measures`, `_layout` and `parse` as shown and ran them on the 20 editions of
 FY2022 to FY2026, and step 6 built `_FUND_COLUMNS`, `_ALL_COLUMNS` and `checks_for` as shown.
-Its fund and group tables are tuples. The row schema is data. Department spellings are not in it
-(change 11):
+Step 7 built `_is_p1` and `_title_findings` as shown and ran them on the 50 text editions of
+FY2014 Q3 to FY2026 Q4. Its fund and group tables are tuples. The row schema is data. Department
+spellings are not in it (change 11):
 
 ```toml
 # datadesk/data/rows/qcmr_positions.toml (an excerpt)
@@ -3937,7 +3967,7 @@ labels = ["Civilian"]
 [[row]]
 key = "group=streets_with_sanitation"   # a group's key is not its entity id
 entity = "phl_group_streets_sanitation"
-since = "2021-07-01"
+since = "2017-07-01"
 until = "2025-06-30"
 
 [[row]]
@@ -3958,11 +3988,14 @@ its file names `key_part`. A key the row writes wins, as each group row's does. 
 keeps `periods`, where `""` is an open end, as City Representative does. `since` or `until`
 beside `periods` is refused, and so is `""` as either one.
 
-The file holds the rows of FY2022 to FY2026. A row that every one of those 20 editions prints
-has no periods. Another row's period starts on the first day of the first quarter that prints
-it, and its end stays open when FY2026 Q4 prints it. So an older edition has neither Streets
-row until step 7 reads it and widens each period. QPOS-Q12 has Streets as the department in
-FY2008 to FY2013 and as Streets with Sanitation from FY2018.
+The file holds the rows of the 50 text editions, FY2014 Q3 to FY2026 Q4. A row that every one
+of them prints has no periods. Another row's period starts on the first day of the first
+quarter that prints it and ends on the last day of the last quarter that prints it. Its start
+stays open when FY2014 Q3 prints it, and its end when FY2026 Q4 does. So a scan of FY2008 to
+FY2014 Q2 has the rows of FY2014 Q3 until step 7 reads the scans and narrows each start.
+`Streets - Sanitation` and `Streets - Transportation` print through FY2017 Q4, two departments,
+and `Streets` labels the group Streets with Sanitation from FY2018 Q1 (QPOS-Q12). QPOS-Q12 has
+Streets as the department in FY2008 to FY2013.
 
 ```toml
 # datadesk/data/registry/aliases/qcmr_positions.toml (an excerpt)
@@ -3970,7 +4003,7 @@ FY2008 to FY2013 and as Streets with Sanitation from FY2018.
 entity = "phl_group_streets_sanitation"
 label = "Streets"                           # P-1 only (QPOS-Q12, ENT-Q02); a group has no name
 tables = ["qcmr_positions"]
-first_fy = 2022
+first_fy = 2018
 last_fy = 2025
 
 [[alias]]
@@ -3985,14 +4018,26 @@ in FY2012 Q3 (QPOS-Q09).
 
 What the module shows:
 
+- The run is the pages whose band prints `TABLE P-1` in capitals, as whole words. Pages of
+  FY2015 Q1 to FY2017 Q3 that are not the table print `Table P-1` in their band, and a band of
+  `TABLE P-10` names another table (`docs/plans/step-07.md`, fact 9, F067).
+- Each grid page's title must print `PERIOD ENDING` with the edition's period end, and its two
+  `FISCAL YEAR` headings must be the year before the edition's and then its own. Another date
+  is BLOCK `period_mismatch` and another year BLOCK `heading_mismatch`, on that page. A page
+  that prints no date or no heading gives no finding of its own, since the cover confirmed the
+  period at fetch. A file whose index line holds no printed period, as a scan's, is BLOCK
+  `period_unconfirmed` when no grid page prints a date. All 100 grid pages of the 50 text
+  editions print both.
 - Columns bind by caption. A lost column on a scan is a binding finding, never a shifted role.
   The three fund captions repeat in each group, so each binds only inside the rule band whose
   caption prints its group. On a page bound by caption, two groups that trade places give
-  `columns_out_of_order`. On all 40 grid pages of FY2022 to FY2026 the ten columns bind so
-  (QPOS-Q02).
+  `columns_out_of_order`. On all 100 grid pages of FY2014 Q3 to FY2026 Q4 the ten columns bind
+  so (QPOS-Q02).
 - The `prefix` rule takes "23" and "I" off a line before lanes are found. A column of OCR
-  prefixes cannot form a lane (R3, QPOS-Q08). On 14 grid pages of FY2022 Q1 to FY2023 Q3 it
-  takes the two digits of the sideways page number off the row they join (QPOS-Q10).
+  prefixes cannot form a lane (R3, QPOS-Q08). On every grid page of FY2014 Q3 to FY2023 Q3 it
+  takes the digits of the sideways page number off the rows they join (QPOS-Q10). On the four
+  grid pages of FY2014 Q3 and Q4, one of the two digits prints on a line of its own, which is
+  furniture.
 - The body starts at the first line that opens with a schema label or ends with a count for
   each column. Its drop patterns are the schema's `drop`, `^\(\d+\)\s` and `^NOTE:`, so the
   footnotes and the notice under the first grid page's rows are furniture, and so is a line
@@ -4783,7 +4828,7 @@ editions never overlap and FY2026 Q4 is `qcmr:2026-06-30:none`.
 | No listing page (QSMR-Q01) | Catalog entries with shape `manual` hold the URLs; `Via.MANUAL` in the index | `parse_listing`, index |
 | Old editions once held only as cut sections or excerpts (QCMR before FY2022, BiB FY2006 to FY2008 and proposed) | The whole documents are indexed (section 16, decision 1). For the QCMR of FY2008 to FY2021 they are the City's current files and one Wayback capture, since none of the owner's 55 copies has the City's sha (`docs/plans/step-07.md`, fact 3). Where code cannot find a table's pages, a `TablePages` record names them. An edition with no full document is a `Gap` in the watch pull request, decided then | index, `declared_run` |
 | A report the listing lacks (QCMR FY2009 Q4) | A `Capture` in the catalog names the Wayback Machine's copy of the City's file, and the index line says `wayback` (decision 29) | `plan_watch`, `plan_fetch` |
-| A scan whose cover no reader can read (QCMR FY2008 Q1 to FY2014 Q2) | A `WordSourcePlan` that gives the file to OCR on every page skips `confirm_period`, and the index line holds no printed period. Any other file still needs its cover | `plan_fetch` |
+| A scan whose cover no reader can read (QCMR FY2008 Q1 to FY2014 Q2) | A `WordSourcePlan` that gives the file to OCR on every page, with no compared source, skips `confirm_period`, and the index line holds no printed period. Any other file still needs its cover | `plan_fetch` |
 | Missing editions (QCASH-Q08, SUPCAP-Q02, SUPOP-Q38) | The catalog declares expected editions and lag; the difference is a `Gap` in the watch pull request | `plan_watch` |
 
 ### 6.4 Restatements
@@ -4884,6 +4929,12 @@ One home for each spelling (change 11):
   the shas of the files that print it in that year, and the other spelling stays a name for
   the whole year, since either one gives the row its one key. P-1 prints `Fleet Management` in
   FY2022 Q1 alone and `Creative Philadelphia` from FY2025 Q3.
+- A spelling that changes at the start of a fiscal year is a name with years. P-1 prints
+  `Labor Relations, Mayor's Office of` through FY2016, `Labor, Mayor's Office of` in FY2017 to
+  FY2020 and `Labor` from FY2021, all one department. One name may hold two spans:
+  `Streets` names the department through FY2013 and from FY2026, and in FY2018 to FY2025 the
+  group Streets with Sanitation alone claims it, by its alias. `Commerce` names the department
+  from FY2024, and the group Commerce with Aviation through FY2023.
 - A group has no name, since no page names it. A table that prints it as one row reaches it
   through a table-scoped alias, as P-1 prints `Streets` and `Commerce`.
 - Lines that belong to one table (cohorts, cash lines, collection lines, industries, RTT
