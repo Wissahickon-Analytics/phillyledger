@@ -122,3 +122,74 @@ to `docs/plans/step-07.md`.
   compared source. A fifth case of
   `test_a_sha_that_no_word_source_gives_to_ocr_whole_still_needs_its_cover` holds it. Design
   section 6.3.
+- **An OCR page's words carry a confidence and no style** (December 5, 2026, S7-D, the plan
+  note "What an OCR word carries"). `Page` refused an OCR confidence on a text layer page but
+  took an OCR word with no confidence or with `bold` set. Textract gives a confidence for every
+  word and reads no font, so `Page` now refuses both. The two property tests that drew such
+  words now draw OCR words with a confidence and no style. `test_an_ocr_page_refuses_a_word_with_no_confidence_or_with_a_style`
+  shows it. Design section 2.1.
+- **The envelope of an archived Textract response and its key** (December 5, 2026, S7-D, shape
+  7). A response names no file, page or page size (fact 19), so `ocr_envelope` writes one JSON
+  object, keys sorted and in ASCII, with the file's sha, the page, the config, the turn, the
+  page's width, height and rotation in the frame of the image, the response as text and the
+  sha256 of its bytes. The rotation is beyond the plan's list, so an OCR page's `rotation`
+  states its frame as a text page's does. The key is `ocr/<sha>/<page>/<hash>.json`, where the
+  hash is the sha256 of the JSON list of the config and the turn, so a corrected turn gives a
+  new key and never reuses a response to a sideways image. The config,
+  `textract:AnalyzeDocument;FeatureTypes=TABLES;image=png;dpi=300`, names no library version
+  and no region: a response is asked for once, so a new pdfium must not orphan the paid
+  envelopes, and the region is read only with `--spend`, while the plan is printed without it.
+  The adapter keeps the body botocore hands its `before-parse` event, so the sha256 is of the
+  bytes Textract sent. The tests of `packages/datadesk/tests/core/test_ocr.py` and
+  `test_analyze_asks_for_tables_on_the_png_and_returns_the_bytes_textract_sent` show it.
+  Design sections 3.2, 4 and 10.
+- **A box in page points, from the image's fractions** (December 5, 2026, S7-D). The page is
+  drawn upright before Textract reads it, so a `BoundingBox` is a fraction of the upright
+  image, and a word's box is each fraction times the envelope's width or height, which
+  `render` gives in the frame it drew. The turn enters through that frame and the size, and no
+  box is turned after the read. `test_each_word_block_gives_one_word_in_page_points` holds it
+  for any box. Design section 3.2.
+- **A scan's words reach the parse through the word cache** (December 5, 2026, S7-D). The plan
+  gives each declared page of a scan one cache entry, under `ocr_word_key`, whose tool string
+  names the config, the turn and `OCR_WORDS`, and `decode_ocr` fills it from the page's
+  envelope once. So `merged_document` joins a scan's pages as it joins a text layer's, and a
+  check reads no envelope from the bucket after the first, where decoding on each run would
+  read 52 envelopes from R2 each time. An envelope its page refuses is an `IntegrityError`.
+  The plan's "one word job for its declared pages" is one entry for each page, so a fixture of
+  one page and the parse share it. `test_a_scan_is_read_from_its_archived_responses_alone`
+  shows it. Design sections 3.2, 4 and 10.
+- **A missing envelope stops its own edition with `ocr_missing`** (December 5, 2026, S7-D,
+  shape 7). Design section 4.4 had `run_parse` return `OcrNeeded` and stop every edition, which
+  section 4.5 and the Codex review of November 22, 2026 do not allow. `plan_parse` now gives
+  each table of such a scan a `ParsedDocument` whose result is the new `Waiting`, and
+  `check_all` gives it BLOCK `ocr_missing` for each page with no envelope. Its edition's records
+  and the withheld cells that name it are not held to it, since no parser ran that could use
+  them, so no `unused_record` of its own stands beside `ocr_missing`. A scan whose words were
+  read counts its OCR word source as used. `OcrNeeded`, `OcrPlan` and `plan_ocr` are not built:
+  `ocr_missing` is the OCR plan. `test_one_missing_envelope_closes_its_own_edition_s_gate_alone`
+  and `test_a_scan_that_waits_for_one_envelope_stops_its_own_gate_alone` show it. Design
+  sections 2.2, 3.2, 4.4 and 4.5.
+- **A record's turn, and one frame for render** (December 5, 2026, S7-D, shape 4). `TablePages`
+  gains `turn`, a new `Turn` of 0, 90, 180 or 270: the clockwise turn from the page as pdfium
+  draws it with its `/Rotate` to the page upright. The frame is `/Rotate` plus the turn, so
+  FY2011 Q2 pages 34 and 35, which hold `/Rotate 270` and need a quarter turn, draw in frame 0.
+  `render` takes the turn and returns `Rendered`, the PNG with the page's size and rotation in
+  its frame. A page with glyphs takes its frame from them, and `render` refuses a turn other
+  than `Turn.NONE` there, so a turn is never passed over in silence. The records loader reads
+  `[[table_pages]]` and refuses two records of one file and table (F074) and a turn of no
+  `Turn`. The 26 records hold the pages and turns a helper read by eye from each drawn page on
+  December 5, 2026, which equal the plan's pages and facts 5 and 18: 0 for the four pages of
+  FY2008 Q1 and Q2 and 90 for the other 48. The render tests of
+  `test_pdf_reader_contract.py` and `test_load_records_refuses_a_table_pages_record_it_cannot_use`
+  show it. Design sections 2.2, 3.2 and 4.
+- **`datadesk ocr`, its settings and `Deps.ocr`** (December 5, 2026, S7-D). `Deps.ocr` is
+  `OcrService | None`, built only for `ocr --spend` and read through `given`, so `datadesk ocr`
+  without `--spend` builds no client and needs only the archive's variables. The three
+  `DATADESK_TEXTRACT_*` variables load in their own `TextractSettings`, and `hide_keys` takes
+  every settings a command loaded. The adapter is isolated from AWS_* variables as `s3_store`
+  is, and also ignores a configured endpoint. `ocr_command` returns the parse plan, and the
+  command prints `ocr_missing` and, with `--spend`, runs `run_ocr`. `ObjectStore` gains `list`
+  for the envelopes. A run without `--spend` against the archive bucket planned 52 pages of 26
+  files. `test_ocr_without_spend_calls_no_service`,
+  `test_ocr_plans_only_declared_pages_that_lack_a_response` and
+  `test_the_client_ignores_the_ambient_aws_settings` show it. Design sections 1.4, 4, 4.3 and 9.

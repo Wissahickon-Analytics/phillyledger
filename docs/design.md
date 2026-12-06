@@ -26,7 +26,7 @@ publisher listings --watch--> WatchPlan --exec--> pull request (index lines, gap
    fetch: FetchPlan --exec--> object store (PDF by sha256) + pull request (index lines)
         |
         v
-   words: WordJob --exec--> pdf adapter or archived Textract response --> Document (cached)
+   words: WordJob or OcrPage --exec--> pdf adapter or archived Textract envelope --> Document (cached)
         |                     (Textract itself runs only in `datadesk ocr --spend`)
         v
    parse (pure): TABLES[name].parse(Document, ParseContext) --> Parsed | Failed
@@ -50,7 +50,7 @@ publisher listings --watch--> WatchPlan --exec--> pull request (index lines, gap
 | Package | Core types |
 |---|---|
 | `checkedtables` | `Box`, `Sha256`, `WordRef`, `Word`, `WordSource`, `Page`, `Document`, `Line`, `PageLines`, `PageRun`, `BodyRule`, `ColumnSpec`, `Era`, `Lane`, `Binding`, `Layout`, `CutPage`, `CutPages`, `Cell` (`Amount`, `Dash`, `NotApplicable`, `Blank`, `Unreadable`, `Text`), `Label`, `RawRow`, `RowKey`, `RowDef`, `RowSchema`, `RowRule`, `RowGrammar`, `KeyedRow`, `RowMatch`, `Table`, `Finding`, `ReviewedReading`, `DashRule`, `CellRecords`, the `Check` union, `CheckSet`, `Tolerance`, `RowSel`, `Result`, `CheckReport`, `FailureKey`, `ExpectedFailure`, `Acknowledgment`, `Gate` |
-| `datadesk.core` | `EditionKey`, `Period`, `DocumentVersion`, `ArchiveIndex`, `Listing`, `SkipReason`, `WatchPlan`, `FetchPlan`, `PeriodRefusal`, `WordSourcePlan`, `EditionNote`, `Kind`, `Version`, `Window`, `How`, `Dim`, `Quantity`, `Stated`, `Derived`, `NotPublished`, `MeasureSpec`, `RowMeasure`, `MeasureSet`, `Scope`, `Subject`, `ParseContext`, `Parsed`, `Failed`, `TableEntry`, `Registry`, `Entity`, `Alias`, `Resolution`, `VintagePolicy`, `ParsePlan`, `OcrPlan`, `ReleaseRow`, `ReleasePlan` |
+| `datadesk.core` | `EditionKey`, `Period`, `DocumentVersion`, `ArchiveIndex`, `Listing`, `SkipReason`, `WatchPlan`, `FetchPlan`, `PeriodRefusal`, `WordSourcePlan`, `EditionNote`, `Kind`, `Version`, `Window`, `How`, `Dim`, `Quantity`, `Stated`, `Derived`, `NotPublished`, `MeasureSpec`, `RowMeasure`, `MeasureSet`, `Scope`, `Subject`, `ParseContext`, `Parsed`, `Failed`, `TableEntry`, `Registry`, `Entity`, `Alias`, `Resolution`, `VintagePolicy`, `ParsePlan`, `OcrPage`, `Waiting`, `ReleaseRow`, `ReleasePlan` |
 | `phillyledger` | `Manifest`, `DatasetEntry`, `FileEntry`, `LoadRequest`, `LoadPlan` |
 
 ### 1.4 Where every effect lives
@@ -65,7 +65,7 @@ publisher listings --watch--> WatchPlan --exec--> pull request (index lines, gap
 | The reader's local cache of downloads | the reader's cache port (section 4.6) | `phillyledger._shell.cache_dir` | the reader's `load` |
 | Git and pull requests | `GitHost`, from step 13 | `datadesk.shell.adapters.github` | the `watch` executor. At step 3, `fetch_command` writes the index file into the checkout and the session opens the pull request |
 | Clock | none; `cli.py` reads the time and passes it down, as a `date` to `fetch_command` and `run_watch` and a `datetime` to `release_command` | `datadesk.shell.cli` | CLI entry only |
-| Environment | none; `load_settings(environ)` returns a frozen `Settings` once | `datadesk.shell.settings` | CLI entry only |
+| Environment | none; `load_settings(environ)` returns a frozen `Settings` once, and `load_textract_settings(environ)` a `TextractSettings` for `ocr --spend` alone | `datadesk.shell.settings` | CLI entry only |
 | Repository files (TOML records, index, schemas) | none; `gather_repo` reads each file's text once and passes it to a loader, and the values make a `RepoSnapshot`. The catalog, the registry, the rows files and the records files go to `load_catalog`, `load_registry`, `load_row_schema` and `load_records` in `datadesk.shell.loaders`, which return the core's values or `Refused` of `core/context.py`, and the index to `parse_index` of the core | `datadesk.shell.gather` | CLI entry only |
 | Logging and progress | none; findings are values | `datadesk.shell.report` | executors |
 
@@ -226,8 +226,15 @@ class Page:
             if w.ref in seen:
                 raise ValueError(f"two words on page {self.number} share the ref {w.ref}")
             seen.add(w.ref)
-            if self.source.kind is SourceKind.TEXT_LAYER and w.confidence is not None:
-                raise ValueError(f"word {w.ref} has an OCR confidence on a text layer page")
+            match self.source.kind:
+                case SourceKind.TEXT_LAYER if w.confidence is not None:
+                    raise ValueError(f"word {w.ref} has an OCR confidence on a text layer page")
+                case SourceKind.OCR if w.confidence is None:
+                    raise ValueError(f"word {w.ref} has no OCR confidence on an OCR page")
+                case SourceKind.OCR if w.bold is not None:
+                    raise ValueError(f"word {w.ref} has a style on an OCR page")
+                case _:
+                    pass
 
 
 @dataclass(frozen=True, slots=True)
@@ -247,6 +254,9 @@ What these make impossible:
 - a word without its file hash and page;
 - a file hash that is not 64 lowercase hex characters, or plain text that no builder checked;
 - a page with two word sources;
+- an OCR word with no confidence or with a style, and a text layer word with a confidence
+  (step 7, S7-D, the plan note "What an OCR word carries"). OCR reads no font, so a style on an
+  OCR page would be invented;
 - a page number that refers to a cut file, because no type stands for a cut file;
 - "not bold" and "style unknown" as one state.
 
@@ -1267,6 +1277,13 @@ class EditionNote:
     reason: str
 
 
+class Turn(IntEnum):                 # the clockwise turn that sets a page with no glyph upright,
+    NONE = 0                         # counted from the page as pdfium draws it with the file's
+    QUARTER = 90                     # /Rotate applied; the frame is (/Rotate + turn) % 360
+    HALF = 180
+    THREE_QUARTERS = 270
+
+
 @dataclass(frozen=True, slots=True)
 class TablePages:
     id: str
@@ -1274,6 +1291,8 @@ class TablePages:
     table: str
     first: int                       # 1-based page numbers in the whole report; the
     last: int                        # constructor refuses first < 1 and last < first
+    turn: Turn                       # read only for a page with no glyph; the constructor
+                                     # refuses a value that is not a Turn (step 7, S7-D)
     reason: str                      # "scan; no text to find the TABLE P-1 band"
 
 
@@ -1281,6 +1300,7 @@ class TablePages:
 class RecordsFile:                   # one file data/records/<series>/<stem>.toml
     stem: str                        # names its edition, as EditionKey.stem writes it
     word_sources: tuple[WordSourcePlan, ...]
+    table_pages: tuple[TablePages, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -1298,17 +1318,27 @@ class EditionRecords:
     acks: tuple[Acknowledgment, ...]
 ```
 
-`RecordsFile` and `EditionRecords` hold `word_sources` alone from step 7's S7-A. Each other
-kind of record joins them with its reader, at the pull request that writes the first record of
-the kind: `table_pages` at S7-D, `notes` and `readings` at S7-E, and the acknowledgments, kept in
-`data/acks/<dataset>/<stem>.toml` (section 8.4), at S7-G (`docs/plans/step-07.md`, shape 1).
+`RecordsFile` and `EditionRecords` hold `word_sources` from step 7's S7-A and `table_pages`
+from S7-D, which gives `table_pages` the default `()`. Each other kind of record joins them
+with its reader, at the pull request that writes the first record of the kind: `notes` and
+`readings` at S7-E, and the acknowledgments, kept in `data/acks/<dataset>/<stem>.toml` (section
+8.4), at S7-G (`docs/plans/step-07.md`, shape 1).
 
 `TablePages` exists because of decision 1 (section 16). The archive holds whole reports only. The
 code that finds a table's pages by its header band must work on the FY2022-on QCMR reports, which
 have a text layer. For older reports, above all the scans, a record names the pages instead. The
-parser then skips the search, and `plan_ocr` sends only those pages to Textract. A wrong range
-is caught by the row schema and the checks, as any other misread would be. An unused record
-blocks, like every record.
+parser then skips the search, and `plan_parse` sends only the declared pages of a scan to OCR
+(`ocr_pages`, section 3.2). A wrong range is caught by the row schema and the checks, as any
+other misread would be. An unused record blocks, like every record.
+
+`turn` exists because a scan has no glyph whose matrix could say which way its page lies
+(`docs/plans/step-07.md`, fact 18). It is the clockwise quarter turns that set the page upright
+as pdfium draws it with the file's `/Rotate` applied, so the page's frame is `/Rotate` plus
+`turn`, modulo 360. A person reads it from the drawn page. FY2011 Q2 pages 34 and 35 hold
+`/Rotate 270` and lie on their side as drawn, so their turn is 90 and their frame is 0, the
+page drawn with no rotation. A page with glyphs takes its frame from them (section 4), so a
+record's turn applies to a page with no glyph alone, and `render` refuses any turn but
+`Turn.NONE` on a page with glyphs, so a turn is never silently passed over.
 
 `ERA_OVERRIDE` from design C is gone. A date outside an era's expected range is fixed by widening
 the range in code, which is a reviewed change (R1, R3 regrowth finding).
@@ -1617,11 +1647,18 @@ ParseResult = Parsed | Failed
 
 
 @dataclass(frozen=True, slots=True)
-class ParsedDocument:                      # what run_parse_job gives
+class Waiting:                             # a table of a scan that no parser read (step 7, S7-D)
+    pages: tuple[OcrPage, ...]             # its declared pages with no archived envelope; never
+                                           # empty, which the constructor checks
+
+
+@dataclass(frozen=True, slots=True)
+class ParsedDocument:                      # what run_parse_job gives, or plan_parse for a wait
     version: DocumentVersion
     table: str                             # the TABLES entry whose parser ran
-    doc: Document                          # the words it read, which provenance reads again
-    result: ParseResult
+    doc: Document                          # the words it read, which provenance reads again;
+                                           # a table that waits holds its file with no page
+    result: ParseResult | Waiting
     # the constructor refuses words or a table of another file than version, and a table of
     # another name
     @property
@@ -2590,18 +2627,27 @@ def load_records(texts: Sequence[tuple[str, str]], index: ArchiveIndex) -> RepoR
     # records_wrong_type, records_duplicate_id, records_two_word_sources (two word sources of one
     # file), and records_wrong_edition: once the index holds a record's file, or the edition its
     # records file names, the file must be a version of that edition. Before then the record
-    # waits, since a scan's record must exist before its fetch indexes it. Later kinds add their
-    # own refusals: an acknowledgment whose expectation names an occurrence-numbered row key
-    # (change 6) and a reading whose digits fail transliteration_ok
+    # waits, since a scan's record must exist before its fetch indexes it. S7-D reads
+    # [[table_pages]], whose turn is an integer that Turn holds, and adds records_two_table_pages
+    # (two records of one file and table, which declared_run cannot choose between, F074) and
+    # records_bad_value for a turn that is not 0, 90, 180 or 270; an id is unique across every
+    # kind, and records_wrong_edition holds a table pages record as it holds a word source.
+    # Later kinds add their own refusals: an acknowledgment whose expectation names an
+    # occurrence-numbered row key (change 6) and a reading whose digits fail transliteration_ok
 
 
 # datadesk/core/records.py
 def records_for(records: RepoRecords, sha: Sha256, period: Period) -> EditionRecords: ...
     # the records of the file, from every records file; period is for the records of a period,
     # of which no kind is loaded yet
+def ocr_source(records: EditionRecords) -> WordSourcePlan | None: ...
+    # the file's word source of source OCR with no pages and no compared source, when a
+    # TablePages record declares some of its pages; the plan then reads those pages alone from
+    # their archived envelopes. A word source of another form changes no word job yet, so it
+    # stays an unused_record (step 7, S7-D)
 def unused_records(records: EditionRecords, used: frozenset[str]) -> tuple[Finding, ...]: ...
-    # a BLOCK unused_record finding, with the subject "<sha8>:<record id>", for each record
-    # whose id is not in used
+    # a BLOCK unused_record finding, with the subject "<sha8>:<record id>", for each word
+    # source and table pages record whose id is not in used
 def drop_noted_lines(lines: Sequence[Line], notes: Sequence[EditionNote],
                      page: int) -> tuple[tuple[Line, ...], frozenset[str]]: ...
     # removes a line whose text equals a DROP_LINE note's printed text on that page
@@ -2741,28 +2787,41 @@ class ParseJob:                          # no cache key: the parse cache is drop
     doc_sha256: Sha256
     table: str                           # a TABLES entry name, looked up in a static tuple
     word_keys: tuple[WordKey, ...]
+def ocr_word_key(page: OcrPage) -> WordKey: ...
+    # word_key(page.doc_sha256, (page.number,), page.tool): one cache entry for each OCR page,
+    # whose tool string names the config, the turn and OCR_WORDS (step 7, S7-D)
 @dataclass(frozen=True, slots=True)
-class ParseSnapshot:                     # what plan_parse reads; the shell builds it in run_parse
+class ParseSnapshot:                     # what plan_parse reads; the shell builds it once
     index: ArchiveIndex
+    records: RepoRecords                 # whose word sources and TablePages name a scan's pages
     cached: frozenset[WordKey]           # LocalCache.keys(), read once
-    tool: str                            # PdfReader.tool(), which every word key holds
+    tool: str                            # PdfReader.tool(), which every text-layer key holds
+    archived: frozenset[str]             # ObjectStore.list(OCR_PREFIX), read once
 @dataclass(frozen=True, slots=True)
 class ParsePlan:
     extract: tuple[WordJob, ...]         # whole-document text-layer jobs whose key the cache lacks
-    parse: tuple[ParseJob, ...]          # one for each current version and table of its series
+    decode: tuple[OcrPage, ...]          # a scan's declared pages whose words the cache lacks,
+                                         # when every declared page of the scan is archived
+    parse: tuple[ParseJob, ...]          # one for each current version and table of its series,
+                                         # but a scan that waits
+    waiting: tuple[ParsedDocument, ...]  # a Waiting result for each table of a scan with a
+                                         # declared page that has no envelope
+    ocr_missing: tuple[OcrPage, ...]     # those pages, which datadesk ocr --spend reads
 def plan_parse(snapshot: ParseSnapshot) -> ParsePlan: ...
-    # a version is current when no version of its edition supersedes it; each is read whole
-    # under word_key(sha, (), tool) and gets a ParseJob for each TABLES entry of its series; a
-    # series no entry names gets no job. Steps 7 and 8 add ocr_missing, the OCR pages with no
-    # archived Textract response, and plan_ocr with the first page that needs OCR (shape 1 of
-    # the step 6 plan)
-def plan_ocr(missing: Sequence[WordJob], config: str) -> OcrPlan: ...   # step 7
-    # pages, Textract config and the archive key for each response; printed with a page count
+    # a version is current when no version of its edition supersedes it, and a series no
+    # TABLES entry names gets no job. A scan, whose records give ocr_pages, is read from the
+    # archived envelopes of its declared pages alone, each page under ocr_word_key, and its text
+    # layer is never read. When one of those pages has no envelope, each table of the scan gets
+    # a Waiting result in place of a parse, and the pages with no envelope join ocr_missing, so
+    # the edition stops alone (section 4.5). Every other version is read whole under
+    # word_key(sha, (), tool). Each version gets a ParseJob for each TABLES entry of its series.
+    # The design's OcrPlan and plan_ocr are not built: ocr_missing is the OCR plan, each
+    # OcrPage names its config and its archive key, and the ocr command prints it (step 7, S7-D)
 CONFIDENCE_FLOOR = 95.0                  # decision 8: one OCR floor for every series
 def parse_context(job: ParseJob, repo: RepoSnapshot) -> ParseContext: ...
     # the file's index entry (KeyError for a sha the index lacks), the job's row schema
-    # narrowed by schema_for, the registry, and CellRecords((), (), CONFIDENCE_FLOOR) with no
-    # note and no TablePages record until step 7 loads the records
+    # narrowed by schema_for, the registry, the file's TablePages records from records_for, and
+    # CellRecords((), (), CONFIDENCE_FLOOR) with no note until step 7's S7-E loads the notes
 def run_parse_job(job: ParseJob, doc: Document, ctx: ParseContext) -> ParsedDocument: ...
     # ValueError unless the document, the job and the context are of one file (F064), then
     # TABLES lookup and entry.parse. Step 8 adds the compared source: compare_keys on the job,
@@ -2770,8 +2829,39 @@ def run_parse_job(job: ParseJob, doc: Document, ctx: ParseContext) -> ParsedDocu
     # result, and readings that settle a disagreement counted as used
 
 
-# datadesk/core/ocr.py
-def textract_to_document(responses: Sequence[tuple[int, bytes]], sha: Sha256, tool: str) -> Document: ...
+# datadesk/core/ocr.py: built at step 7, S7-D (VAL-Q07)
+OCR_DPI = 300
+OCR_CONFIG = "textract:AnalyzeDocument;FeatureTypes=TABLES;image=png;dpi=300"
+OCR_PREFIX = "ocr/"
+OCR_WORDS = 1                            # numbers what textract_to_document makes of a response
+ENVELOPE = 1                             # numbers the envelope's layout
+@dataclass(frozen=True, slots=True)
+class OcrPage:                           # one declared page of a scan, read by OCR
+    doc_sha256: Sha256
+    number: int
+    turn: Turn                           # from its TablePages record
+    config: str                          # OCR_CONFIG
+    @property
+    def key(self) -> str: ...            # ocr/<sha>/<page>/<sha256 of [config, turn]>.json
+    @property
+    def tool(self) -> str: ...           # "<config>;turn=<turn>;words=<OCR_WORDS>"
+def ocr_pages(records: EditionRecords) -> tuple[OcrPage, ...]: ...
+    # every page a TablePages record of the file declares, by number, when ocr_source gives a
+    # word source; none otherwise
+def ocr_envelope(page: OcrPage, width: float, height: float, rotation: int,
+                 response: bytes) -> bytes: ...
+    # one JSON object, keys sorted, no spaces, ASCII: config, doc_sha256, format (ENVELOPE),
+    # height, page, response (the raw response as text), response_sha256 (of its bytes),
+    # rotation, turn and width; ValueError for a response that is not UTF-8, or a NaN or
+    # infinite size
+def textract_to_document(sha: Sha256, envelopes: Sequence[tuple[OcrPage, bytes]]) -> Document: ...
+    # each WORD block of a response gives one word: its text verbatim, its confidence, and its
+    # box in points in the page's frame, each BoundingBox fraction times the envelope's width
+    # or height; its index counts the WORD blocks from 0 in the response's order; no style,
+    # no size and no rule. ValueError for an envelope of another layout or format, one whose
+    # sha, page, config or turn is not its OcrPage's, a response whose sha256 is not the
+    # envelope's, blocks that are not Textract's as read here, a page of another file than
+    # sha, and two envelopes of one page
 
 
 # datadesk/core/codec.py
@@ -2825,7 +2915,14 @@ def check_all(parsed: Sequence[ParsedDocument], repo: RepoSnapshot) -> tuple[Che
     # a Failed or empty parse never passes, whatever file its own findings name. It matches no
     # acknowledgment and reads each cell again with no reading until step 7 loads those records.
     # unused_records of records_for the edition's file, with the ids that its Parsed results
-    # used, joins the edition's report, so an unused record stops its own edition alone.
+    # used, joins the edition's report, so an unused record stops its own edition alone. The
+    # ocr_source of a scan counts as used, since the plan read the scan's words through it, and a
+    # TablePages record is used when the parser's declared_run took its run (step 7, S7-D).
+    # A Waiting result gives the BLOCK finding ocr_missing for each page with no envelope, with
+    # the subject "<sha8>:p<page>" and the envelope's key in its message. Its edition's records
+    # and the withheld cells that name it are not held to it, since no parser ran that could use
+    # them, so no unused_record of its own stands beside ocr_missing; a withheld record that
+    # names an edition the index lacks still blocks every gate.
     # KeyError when the catalog has no dataset of a table.
     # Each (row, column) that a withheld record of the dataset names in an edition must be on
     # a row of one of the edition's tables, in a column the table prints; each that is not is
@@ -3215,18 +3312,30 @@ class ObjectStore(Protocol):               # bound to one bucket
     def head(self, key: str) -> str | None: ...                               # etag
     def get(self, key: str) -> bytes: ...                                     # KeyError if absent
     def exists(self, key: str) -> bool: ...
-    def list(self, prefix: str) -> tuple[str, ...]: ...   # one caller: archived OCR keys for plan_parse
+    def list(self, prefix: str) -> tuple[str, ...]: ...   # sorted; one caller: the archived OCR
+                                                          # envelopes for plan_parse
 
 
 class OcrService(Protocol):
-    def analyze(self, page_png: bytes, config: str) -> bytes: ...   # raw Textract JSON
+    def analyze(self, page_png: bytes, config: str) -> bytes: ...   # the raw response body; an
+                                                                    # adapter refuses a config
+                                                                    # it does not make
+
+
+@dataclass(frozen=True, slots=True)
+class Rendered:                            # one page drawn, with its size in the frame drawn
+    png: bytes
+    width: float                           # points
+    height: float
+    rotation: int                          # the /Rotate of that frame
 
 
 class PdfReader(Protocol):
     def page1_text(self, pdf: bytes) -> str: ...                     # "" for a page with no text
     def words(self, pdf: bytes, sha256: Sha256, pages: Sequence[int]) -> Document: ...
                                                                      # empty pages: every page
-    def render(self, pdf: bytes, page: int, dpi: int) -> bytes: ...  # for OCR and review images
+    def render(self, pdf: bytes, page: int, dpi: int, turn: Turn) -> Rendered: ...
+                                                                     # for OCR and review images
     def tool(self) -> str: ...                                       # the tool string words gives
 
 
@@ -3248,6 +3357,7 @@ class Deps:
     cache: LocalCache                      # the word cache, .cache/words
     public: ObjectStore | None             # the release bucket; None: the command reads and
                                            # writes no release (fetch, check)
+    ocr: OcrService | None                 # None for every command but ocr --spend
 
 
 def given[T](port: T | None, name: str) -> T: ...   # the port an executor reads; ValueError
@@ -3256,7 +3366,7 @@ def given[T](port: T | None, name: str) -> T: ...   # the port an executor reads
 
 Step 3 builds `HttpResponse`, `Http`, the conditions, both exceptions, `ObjectStore` with `put`,
 `head` and `get`, `PdfReader` with `page1_text`, and `Deps` with those three ports. `exists` and
-`list` join `ObjectStore` at the step that first calls them, `words`, `render` and `tool` join
+`list` join `ObjectStore` at the step that first calls them, `list` at step 7's S7-D, `words`, `render` and `tool` join
 `PdfReader` at step 4, and each later port joins `Deps` at the step that builds it. The exception is
 `LocalCache`: step 4 builds it and `cache_dir`, which keeps one file for each key, written under
 another name and then renamed. It joins `Deps` at the step that builds `run_parse`, since step 5
@@ -3274,8 +3384,29 @@ and the executor that reads one takes it through `given`, so a command that left
 executor reads fails with `ValueError`. `run_fetch` and `fetch_command` take `http` that way,
 and `run_release` and `release_command` take `public`.
 
+Step 7's S7-D adds `ocr`, the `OcrService`. Only `datadesk ocr --spend` builds it, so no other
+command builds a client that can spend, and `datadesk ocr` without `--spend` needs only the
+archive's four variables and prints its plan before the Textract keys exist. `run_ocr` takes it
+through `given`. S7-D also gives `render` a `turn` and has it return `Rendered`, the page's
+size in the frame it was drawn in, which the envelope of a Textract response needs, since a
+response gives each box as a fraction of the image (`docs/plans/step-07.md`, fact 19).
+
 `textract_to_document` is a pure function in `datadesk.core.ocr`; only the call to Textract is an
-effect. Archived responses live privately at `ocr/<sha>/<page>/<config-hash>.json` (VAL-Q07).
+effect. Archived responses live privately at `ocr/<sha>/<page>/<config-hash>.json` (VAL-Q07),
+each in the envelope that `ocr_envelope` writes (section 3.2). A response names no file, page
+or page size, so the envelope binds it to its file, page, config, turn and the page's size and
+rotation in the frame of the image, and holds the sha256 of the response's bytes beside the
+response as text. The config hash is the sha256 of the JSON list of the config and the turn, so
+a new config or a corrected turn gives a new key and an old envelope is never read for an image
+drawn in another frame. The config names what decides the call: the operation, its feature
+`TABLES`, a PNG and 300 dpi. It names no library version and no region. A response is archived
+once and never asked for again (step 7 plan, risk 9), so a new pdfium or pdfplumber must not
+orphan the 52 paid envelopes. The region is a setting that only `ocr --spend` reads, and the
+plan is printed without it. A scan's words reach the parse through the word cache: `decode_ocr`
+reads each envelope once, decodes it with `textract_to_document` and caches the page under
+`ocr_word_key`, whose tool string names the config, the turn and `OCR_WORDS`, so
+`merged_document` joins a scan's pages as it joins a text layer's, and a check reads no
+envelope from the bucket once its words are cached.
 
 The shell reads repository files once. `gather_repo(root)` reads each file's text at its path in
 the checkout and passes it to a loader, and the values make a `RepoSnapshot`, which
@@ -3295,6 +3426,19 @@ from every `.toml` file under `RECORDS_PATH`, `data/records`, in path order, whi
 `load_records` holds to the index, or to an empty index when the index cannot be read. The parse
 cache is dropped (section 18.4), so the snapshot holds no code tree sha. An executor then holds
 the snapshot and the plan, and passes both to pure functions only (R3 purity finding).
+
+`load_textract_settings(environ)` reads `DATADESK_TEXTRACT_ACCESS_KEY_ID`,
+`DATADESK_TEXTRACT_SECRET_ACCESS_KEY` and `DATADESK_TEXTRACT_REGION`, names every missing one of
+the three, and returns `TextractSettings(access_key_id, secret_access_key, region)`, frozen, with
+both keys left out of its `repr`. Only `datadesk ocr --spend` calls it. `hide_keys(text,
+*settings)` hides the keys of every settings a command has loaded, the archive's and Textract's.
+`textract_ocr(settings)` builds the Textract adapter with the explicit keys and region, the
+botocore session of `s3_store` that maps no session variable to the environment, botocore's own
+retries off, and `ignore_configured_endpoint_urls`, so neither `AWS_ENDPOINT_URL_TEXTRACT` nor
+`AWS_ENDPOINT_URL` sends a page elsewhere. It asks `AnalyzeDocument` with `FeatureTypes` of
+`TABLES` and the PNG's bytes, as the old repo asked it, and keeps the response body that
+botocore's `before-parse` event hands over, so the archive holds the bytes Textract sent and
+not botocore's dict. Every client or botocore error becomes `EffectError`, chained.
 
 `load_settings(environ)` reads `DATADESK_R2_ENDPOINT_URL`, `DATADESK_R2_ACCESS_KEY_ID`,
 `DATADESK_R2_SECRET_ACCESS_KEY` and `DATADESK_R2_ARCHIVE_BUCKET`, and no other variable. It returns
@@ -3367,8 +3511,13 @@ The tool string is `pdfplumber==<version>;pdfminer.six==<version>;words=<n>` and
 with its value in JSON. `<n>` is `WORDS` in the adapter, 2 since the frame rule, and a pull request
 raises it when it changes what the adapter gives for a page: the frame, the size, the style, the
 rules or the order. `render` gives the whole page as PNG bytes from `to_image`, saved with every
-color pdfium draws. pdfium draws the page by the `/Rotate` of the file's bytes, so `render` turns
-the image to the frame that `words` uses.
+color pdfium draws, with the page's width, height and rotation in the frame it was drawn in.
+pdfium draws the page by the `/Rotate` of the file's bytes, so `render` turns the image to the
+page's frame. One function of the adapter gives that frame. A page with glyphs takes it from
+them, as above, and is the frame `words` uses. A page with no glyph, such as a scan, takes its
+`/Rotate` turned on by the `turn` its `TablePages` record gives (section 2.2), which `datadesk
+ocr` passes, and a crop of a text page passes `Turn.NONE`. A turn on a page with glyphs would
+contradict them, so `render` refuses it as `EffectError`.
 
 ### 4.1 `watch`
 
@@ -3563,30 +3712,57 @@ and any other URL with 404.
 
 ```python
 # datadesk/shell/run_ocr.py
-def run_ocr(deps: Deps, plan: OcrPlan) -> tuple[str, ...]:
+def run_ocr(deps: Deps, pages: Sequence[OcrPage]) -> tuple[str, ...]:
+    service = given(deps.ocr, "the OCR service")
+    held: dict[Sha256, bytes] = {}
     written: list[str] = []
-    for item in plan.items:
-        pdf = deps.store.get(item.pdf_key)
-        image = deps.pdf.render(pdf, item.page, item.dpi)
-        response = deps.ocr.analyze(image, item.config)
-        put_immutable(deps.store, item.archive_key, response, Sha256(sha256(response).hexdigest()))
-        written.append(item.archive_key)
+    for page in pages:
+        if page.doc_sha256 not in held:                       # a file's PDF is read once
+            data = retried(partial(deps.store.get, pdf_key(page.doc_sha256)))
+            if sha256(data).hexdigest() != page.doc_sha256:
+                raise IntegrityError(pdf_key(page.doc_sha256))
+            held[page.doc_sha256] = data
+        drawn = deps.pdf.render(held[page.doc_sha256], page.number, OCR_DPI, page.turn)
+        response = retried(partial(service.analyze, drawn.png, page.config))
+        envelope = ocr_envelope(page, drawn.width, drawn.height, drawn.rotation, response)
+        digest = Sha256(sha256(envelope).hexdigest())
+        retried(partial(put_immutable, deps.store, page.key, envelope, digest))
+        written.append(page.key)
     return tuple(written)
 
 
 # datadesk/shell/cli.py (excerpt)
-def ocr_command(deps: Deps, repo: RepoSnapshot, spend: bool) -> int:
-    plan = plan_ocr(plan_parse(parse_snapshot(deps, repo)).ocr_missing, TEXTRACT_CONFIG)
-    print(render_ocr_plan(plan))                     # pages, documents and the page count to pay for
-    if not spend:
-        return 0
-    run_ocr(deps, plan)
-    return 0
+def ocr_command(deps: Deps, root: Path) -> ParsePlan:
+    repo = _snapshot(root, OcrStopped)
+    return plan_parse(parse_snapshot(deps, repo))             # lists the envelopes; reads no PDF
+
+
+@app.command()
+def ocr(spend: bool = False) -> None:                         # --spend
+    settings = load_settings(environ)
+    textract = load_textract_settings(environ) if spend else None
+    service = None if textract is None else textract_ocr(textract)
+    deps = Deps(None, s3_store(settings), PdfPlumberReader(), cache, None, service)
+    plan = ocr_command(deps, Path.cwd())
+    print(render_ocr_plan(plan))        # each page, its edition, turn and key, and the count
+    if spend:
+        for key in run_ocr(deps, plan.ocr_missing):
+            print(f"wrote {key}")
 ```
 
 Textract runs only here. No other command calls `OcrService`, so `watch`, `parse` and `release`
 can never spend money (change 15). The CLI flag decides whether to spend.
-No executor branches on data to decide it.
+No executor branches on data to decide it. The plan is `ocr_missing`, the declared pages of a
+scan with no archived envelope, so a page whose envelope exists is never asked for again and a
+second run after a whole run plans nothing. `datadesk ocr` without `--spend` builds no Textract
+client, reads only the four archive variables, lists the envelopes and reads the word cache's
+keys, and prints the plan. With `--spend` it also reads the three Textract variables, then
+draws each page at `OCR_DPI` in its frame, asks Textract, and puts each envelope create-only at
+its page's key. Each read of a PDF, each call and each put is tried up to three times while it
+raises `EffectError`. Every line it prints passes through `hide_keys` with every settings it
+loaded. The 52 pages of step 7 draw as PNGs of 122,677 to 347,168 bytes and at most 3,317 pixels
+a side at 300 dpi, against the synchronous limits of 10 MB and 10,000 pixels a side that AWS
+documents for `AnalyzeDocument` (step 7, S7-D).
 
 ### 4.4 `parse`
 
@@ -3601,17 +3777,29 @@ def extract_words(store: ObjectStore, pdf: PdfReader, cache: LocalCache,
 def merged_document(cache: LocalCache, keys: Sequence[WordKey]) -> Document: ...
     # decodes each key's entry and joins the pages ascending; KeyError for a key the cache
     # lacks; ValueError for no key, entries of two files, or a page in two entries
+def decode_ocr(store: ObjectStore, cache: LocalCache, pages: Sequence[OcrPage]) -> None: ...
+    # for each page, textract_to_document of store.get(page.key), encoded and put under
+    # ocr_word_key(page); KeyError for a page with no envelope; IntegrityError, chained, for an
+    # envelope its page refuses, such as one swapped under another page's key
+def parse_snapshot(deps: Deps, repo: RepoSnapshot) -> ParseSnapshot: ...
+    # the index, the records, LocalCache.keys() and ObjectStore.list(OCR_PREFIX), each read once
 def run_parse(deps: Deps, repo: RepoSnapshot) -> tuple[ParsedDocument, ...]:
-    plan = plan_parse(ParseSnapshot(repo.index, deps.cache.keys(), deps.pdf.tool()))   # pure
+    plan = plan_parse(parse_snapshot(deps, repo))                       # pure
     extract_words(deps.store, deps.pdf, deps.cache, plan.extract)       # only what the plan lists
-    return tuple(
+    decode_ocr(deps.store, deps.cache, plan.decode)
+    parsed = tuple(
         run_parse_job(job, merged_document(deps.cache, job.word_keys), parse_context(job, repo))
         for job in plan.parse                                           # pure, from cached words
     )
+    return (*parsed, *plan.waiting)
 ```
 
-Steps 7 and 8 add `ocr_missing`: `run_parse` then returns `OcrNeeded(plan.ocr_missing)` before
-it extracts anything, and `ocr_command` builds its `ParseSnapshot` the same way.
+A scan with a declared page that has no archived envelope is not parsed. `plan_parse` gives
+each of its tables a `Waiting` result, `run_parse` returns it beside the other parses, and
+`check_all` gives that edition's gate BLOCK `ocr_missing`, so the edition stops alone and every
+other edition parses, checks and releases (sections 4.5 and 18). Step 7's S7-D builds this in
+place of the `OcrNeeded` that stopped the whole run. `ocr_command` builds its `ParseSnapshot`
+the same way.
 
 `plan_parse` decides which words to extract and which OCR responses exist. The executor does not
 re-read the cache to decide again (R1, R2). `merged_document` builds one `Document` whose pages
@@ -3721,7 +3909,8 @@ check and release, and each step is a value the next one reads (R1, R2).
 
 Gating is per (dataset, edition) (change 17). `plan_release` withholds a blocked edition, keeps
 the previous release's rows for it, and lists it in the manifest's `withheld`. An edition that still needs
-OCR is withheld the same way and the others release. A `Withdrawal` record (section 18) stops the
+OCR is withheld the same way and the others release: its gate holds BLOCK `ocr_missing` (section
+4.4). A `Withdrawal` record (section 18) stops the
 carry-forward: rows it names are removed and the release notes point to the correction. The
 pointer moves only if its etag is the one read when the release was planned, or for the first
 release only if it does not exist, so a slower run cannot undo a newer release. A key change or an
@@ -5179,6 +5368,8 @@ failed effect, a bug or the operator's stop, a `KeyboardInterrupt`.
 | Stale reading (the text in its box changed) | `Finding` (BLOCK) | the owner re-reviews |
 | Two word sources disagree on a digit | `Finding` (BLOCK) `source_disagreement` | a `ReviewedReading` on the primary source |
 | Unused record of any kind | `Finding` (BLOCK) `unused_record` | the owner removes or fixes it |
+| A declared page of a scan with no archived OCR envelope | `Finding` (BLOCK) `ocr_missing` on its edition alone | the owner runs `datadesk ocr --spend` |
+| An archived OCR envelope that its page refuses | `IntegrityError` | stop; never read again |
 | Declared check with no evaluation, or a total with an Amount and no parts | `Finding` (BLOCK) | the owner fixes the declaration or the schema |
 | Arithmetic failure | `Result` in the report; blocks its edition through `Gate` | the owner acknowledges after reading the page |
 | `MISSING_OPERAND` | `Result`; never blocks; a check that is all missing on a table is a BLOCK (Codex review) | listed; cells stay `unchecked` |
@@ -5214,16 +5405,18 @@ command.
 fetch or prints the plan. `fixture` does the same while it builds its ports, writes the fixtures
 or prints their paths, and `crops` while it reads the working directory, builds its ports, writes
 the images or prints their paths. `check` and `release` do the same while they read the working
-directory, build `Deps`, parse, check, plan, publish or print. The `datadesk` script exits with
-these codes for these reasons.
+directory, build `Deps`, parse, check, plan, publish or print, and `ocr` while it builds its
+ports, plans, calls Textract, puts an envelope or prints. The `datadesk` script exits with these
+codes for these reasons.
 
 - **0.** A run that ends normally, or help.
 - **2.** A usage error. typer and click write it on stderr.
 - **1.**
   - A refused input (a `MissingSettings`, a saved folder that `SavedHttp` refuses, a
-    `FetchStopped`, a `FixtureStopped`, a `CropsStopped`, a `CheckStopped`, a `ReleaseStopped`, or
-    a release id or accepted sha that is not one), an `EffectError`, an `IntegrityError`, a
-    `StagingCorrupted` or, from `fetch` and `release`, a `PreconditionFailed`. The command writes
+    `FetchStopped`, a `FixtureStopped`, a `CropsStopped`, a `CheckStopped`, a `ReleaseStopped`,
+    an `OcrStopped`, or a release id or accepted sha that is not one), an `EffectError`, an
+    `IntegrityError`, a `StagingCorrupted` or, from `fetch`, `ocr` and `release`, a
+    `PreconditionFailed`. The command writes
     a message on stderr.
   - From `check`, an edition whose gate does not pass, and from `release`, a blocked plan. The
     command prints the gates or the plan on stdout.
@@ -5239,8 +5432,8 @@ these codes for these reasons.
 `main` returns the integer code of a `SystemExit` that reaches it. It lets any other exception
 propagate.
 
-From the settings load on, everything `fetch`, `fixture`, `crops`, `check` and `release` print
-passes through `hide_keys`.
+From the settings load on, everything `fetch`, `fixture`, `crops`, `check`, `ocr` and `release`
+print passes through `hide_keys`.
 Before it, no key is loaded.
 
 Help is `--help` alone. typer adds no `-h`, and click takes no abbreviation of an option, so `-h`
@@ -5254,7 +5447,8 @@ Words are cached because extraction is slow and OCR costs money. There is no sta
 | Cache | Key | Value | Where |
 |---|---|---|---|
 | Words, text layer | `sha256(codec format number, doc sha, page set, tool string)`, a `WordKey` | encoded `Document` | `LocalCache`; optional shared copy in the object store |
-| Words, OCR | `sha256(doc sha, page, Textract config)` | raw Textract JSON | private object store, permanent (it costs money) |
+| OCR responses | `ocr/<sha>/<page>/<sha256 of [config, turn]>.json` | the envelope of one raw Textract response (section 4) | private archive bucket, permanent (it costs money), written once |
+| Words, OCR | `ocr_word_key(page)`: `sha256(codec format number, doc sha, [page], tool string)`, whose tool string names the config, the turn and `OCR_WORDS` | encoded `Document` of one page, decoded from its envelope | `LocalCache`, beside the text layer's words |
 | PDFs | doc sha | bytes | the archive bucket, private at step 3, where the step that first needs a public read decides whether they get a public copy; git-ignored local copy |
 | Reader downloads | file sha | bytes | `phillyledger` cache dir |
 
@@ -5572,8 +5766,8 @@ One suite per port, run against the fake and the real adapter:
 |---|---|---|
 | `ObjectStore` | dict store | S3 API via MinIO. The real half reads its target from `DATADESK_CONTRACT_S3_ENDPOINT_URL`, `DATADESK_CONTRACT_S3_ACCESS_KEY_ID`, `DATADESK_CONTRACT_S3_SECRET_ACCESS_KEY` and `DATADESK_CONTRACT_S3_BUCKET`, and skips with a message naming them when one is unset, as in CI |
 | `Http` | replays recorded responses | `http_saved` on a folder the test writes, every commit; from step 13, one phila.gov listing, nightly |
-| `PdfReader` | none needed | `page1_text`, `words` and `render` on PDFs the test builds: a text page, an image page, pages with a box the libraries cannot read or a rotation that is not an integer, a text layer with bold words in two sizes, drawn lines with thin and thick rects, a page turned by `/Rotate 90`, pages whose glyphs run up the page on `/Rotate` 0 and 270 and down it on `/Rotate` 0, which read as the same page with `/Rotate` set to the frame and render like it outside the word boxes, and pages with two, half or more than half of their glyphs turned, or with none |
-| `OcrService` | returns archived responses | one page against Textract, by hand, with `--spend` |
+| `PdfReader` | none needed | `page1_text`, `words` and `render` on PDFs the test builds: a text page, an image page, pages with a box the libraries cannot read or a rotation that is not an integer, a text layer with bold words in two sizes, drawn lines with thin and thick rects, a page turned by `/Rotate 90`, pages whose glyphs run up the page on `/Rotate` 0 and 270 and down it on `/Rotate` 0, which read as the same page with `/Rotate` set to the frame and render like it outside the word boxes, pages with two, half or more than half of their glyphs turned, or with none, and a page with no glyph drawn with each turn, which draws as the page with `/Rotate` set to its frame, `/Rotate 270` with a quarter turn among them |
+| `OcrService` | returns archived responses, keyed by the page's PNG | the first of the 52 declared pages of step 7, through `run_ocr`, archived in the archive bucket. It skips with a message that names the four `DATADESK_R2_*` and three `DATADESK_TEXTRACT_*` variables when one is unset, as in CI, and reads the archived envelope instead of calling Textract when the page's key holds one |
 | `GitHost` | records the plan | a sandbox repository, before release |
 | `LocalCache` | dict | temp directory |
 
@@ -5665,10 +5859,10 @@ kit size report that CI prints does.
 | `core/registry/model.py` | entity, alias, relation and resolution types | 120 |
 | `core/registry/resolve.py` | `resolve`, `resolve_fund`, `labels_for`, `normalize_printed_code` | 190 |
 | `core/registry/lint.py` | `lint_registry` | 170 |
-| `core/ocr.py` | `textract_to_document` | 90 |
+| `core/ocr.py` | `OcrPage`, `ocr_pages`, `ocr_envelope`, `textract_to_document` and their constants | 90 |
 | `core/codec.py` | encode and decode `Document`; `render_fixture` | 220 |
 | `core/words_audit.py` | `compare_sources` | 90 |
-| `core/parse_plan.py` | `WordKey`, `word_key`, `WordJob`, `ParseJob`, `ParseSnapshot`, `ParsePlan`, `OcrPlan`, `plan_parse`, `plan_ocr`, `CONFIDENCE_FLOOR`, `parse_context`, `run_parse_job` | 215 |
+| `core/parse_plan.py` | `WordKey`, `word_key`, `ocr_word_key`, `WordJob`, `ParseJob`, `ParseSnapshot`, `ParsePlan`, `plan_parse`, `CONFIDENCE_FLOOR`, `parse_context`, `run_parse_job` | 215 |
 | `core/vintage.py` | `VintagePolicy`, `subject_key`, `select_canonical` by `Subject` | 100 |
 | `core/checks/series.py` | `cross_edition_checks`, `same_subject_agrees` | 200 |
 | `core/checks/run.py` | `CheckedEdition`, `checks_for_document`, `check_all`: checks, coverage, provenance, one gate per edition | 150 |
@@ -5705,8 +5899,8 @@ kit size report that CI prints does.
 | `core/tables/supp_by_source.py` | revenues by major source | 90 |
 | `core/tables/supp_summaries.py` | summary activity, summary revenues | 110 |
 | `core/tables/supp_capital.py` | capital activity, prior, summary | 140 |
-| `shell/ports.py` | the six protocols, the conditions, `PreconditionFailed`, `EffectError`, `IntegrityError`, `Deps`, `given` | 80 |
-| `shell/settings.py` | `Settings`, `ReleaseSettings`, `load_settings(environ)`, `load_release_settings(environ)`, `hide_keys` | 50 |
+| `shell/ports.py` | the six protocols, the conditions, `PreconditionFailed`, `EffectError`, `IntegrityError`, `Rendered`, `Deps`, `given` | 80 |
+| `shell/settings.py` | `Settings`, `ReleaseSettings`, `TextractSettings`, `load_settings(environ)`, `load_release_settings(environ)`, `load_textract_settings(environ)`, `hide_keys` | 50 |
 | `shell/gather.py` | `gather_repo` | 110 |
 | `shell/loaders/rows.py` | `load_row_schema`, its private pydantic models and the four short forms of a row | 152 |
 | `shell/loaders/registry.py` | `load_registry` and its private pydantic models | 135 |
@@ -5716,14 +5910,14 @@ kit size report that CI prints does.
 | `shell/adapters/http_saved.py` | `Http` adapter over a folder that a browser saved (step 3) | 50 |
 | `shell/adapters/http_httpx.py` | live `Http` adapter (step 13) | 60 |
 | `shell/adapters/s3.py` | `ObjectStore` adapter, `s3_store`, `release_store` | 140 |
-| `shell/adapters/textract.py` | `OcrService` adapter | 80 |
+| `shell/adapters/textract.py` | `OcrService` adapter, `textract_ocr` | 80 |
 | `shell/adapters/pdf_pdfplumber.py` | `PdfReader` adapter | 210 |
 | `shell/adapters/cache_dir.py` | `LocalCache` adapter | 60 |
 | `shell/adapters/github.py` | `GitHost` adapter | 110 |
 | `shell/run_watch.py` | watch executor | 85 |
 | `shell/run_fetch.py` | fetch executor | 60 |
 | `shell/run_ocr.py` | OCR executor, only behind `--spend` | 50 |
-| `shell/run_parse.py` | parse executor | 90 |
+| `shell/run_parse.py` | parse executor: `run_parse`, `parse_snapshot`, `extract_words`, `decode_ocr`, `merged_document` | 90 |
 | `shell/run_release.py` | release executor: `Released`, `StagingCorrupted`, `staged_key`, `release_key`, `run_release`, `load_previous_release` | 75 |
 | `shell/report.py` | printing findings, plans and gates: `render_gates`, `render_plan`; from step 4, the crop file's `CropRow` and `read_crop_rows`, `row_line`, and the row bands and sheet that `datadesk crops` draws | 140 |
 | `shell/cli.py` | `datadesk` commands on typer | 246 |

@@ -108,13 +108,6 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
     'jemalloc' specified in ARROW_DEFAULT_MEMORY_POOL (supported backends are 'mimalloc',
     'system')`, and the bytes were the same. Decision 26 keeps the encoder in the core with
     libarrow's reads as a named exception (design sections 11.1 and 16).
-- **What an OCR word carries, a note for the step 7 plan** (November 23, 2026, step 2, S2-B.
-  Updated November 25, 2026, the step 4 plan). `Page` refuses a word with an OCR confidence on a
-  text layer page. It does not refuse the converse states: a word on an OCR page with no
-  confidence, or with a style, which the design says no OCR word has. Step 4 builds the pdfplumber
-  adapter alone, so it does not learn what Textract returns. Step 7 builds the OCR path, so its
-  plan decides whether `Page` refuses those states too, and records the choice in design section
-  2.1.
 - **What the step 2 rules do on real pages, for the plans of steps 5, 8, 10, 11
   and 12** (November 23, 2026, step 2, S2-C, found in the Codex reviews). Decisions 15 to 17 of
   design section 16 settle three of the results below, and decision 18 moves them to the first
@@ -270,9 +263,8 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
   no constructor checks them. The verifier's log of fix round 2 and the third Codex review of S2-B
   found them. Each value was built again in a scratch copy of `aec4c6c` on Python 3.12.15, and
   each constructor accepted it.
-  - The adapters of step 4 meet the word facts. On an OCR page, `Page` accepts a word with
-    `bold=True` and a word with no confidence (the note "What an OCR word carries"). Standards
-    sweep B made `WordRef`, `Page`, `Document` and `ReviewedReading` refuse a hash that is not a
+  - The adapters of step 4 meet the word facts. Step 7's S7-D made `Page` refuse a word with
+    a style or with no confidence on an OCR page (design section 2.1). Standards sweep B made `WordRef`, `Page`, `Document` and `ReviewedReading` refuse a hash that is not a
     `Sha256`, so they no longer accept the hash `"unknown"`. A subclass of `WordRef` with the
     same four fields as a ref on the page compares unequal to that ref, so `Page` holds both
     words.
@@ -511,9 +503,6 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
     FY2014 Q3 prints starts open, so a scan has the rows of FY2014 Q3, and S7-F narrows them
     with its paired fixtures: Streets the department in FY2008 to FY2013 (QPOS-Q12), the City
     Rep. / Commerce row (QPOS-Q13), and the alias years of `Commerce`, which start open.
-  - Two `TablePages` records of one file and table (S5-E). `declared_run` raises `ValueError`
-    for them, since the file prints the table on one run of pages, so the records loader of
-    step 7 refuses such a pair as a finding before `parse` runs.
   - A HEADER_ILLEGIBLE note joins the used set of `parse` when it names a page of its file,
     whether or not that page is in the table's run (S5-E). So a note on a wrong page is never
     `unused_record`. Step 7 decides whether `parse` counts only the pages it cut.
@@ -636,7 +625,7 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
   `docs/followups.md`, under "Follow-ups after step 5", name a later step's plan. Each step's
   Plan run reads its own there, by id:
   - step 6: F064, F069 and F084;
-  - step 7: F007, F027, F028, F029, F038, F039, F055, F065, F066, F074, F075, F076 and F078;
+  - step 7: F007, F027, F028, F029, F038, F039, F055, F065, F066, F075, F076 and F078;
   - step 8: F031, F049, F080, F081 and F082;
   - step 9: F015, F022, F025, F026 and F042;
   - step 10: F019 and F030;
