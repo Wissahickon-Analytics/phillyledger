@@ -13,7 +13,7 @@ from packages.datadesk.tests.shell.canary import (
     fixture_reader,
     listed,
 )
-from packages.datadesk.tests.shell.fakes import ArchivedOcr, DictStore, FixtureReader
+from packages.datadesk.tests.shell.fakes import ArchivedOcr, DictCache, DictStore, FixtureReader
 from packages.datadesk.tests.shell.test_fetch_command import INDEX_FILE
 from PIL import Image
 
@@ -46,14 +46,14 @@ TEXTRACT = {
 }
 
 
-def scan_pdf() -> bytes:
-    pages = [Image.new("L", (612, 792), shade) for shade in SHADES]
+def scan_pdf(shades: Sequence[int]) -> bytes:
+    pages = [Image.new("L", (612, 792), shade) for shade in shades]
     data = BytesIO()
     pages[0].save(data, "PDF", save_all=True, append_images=pages[1:])
     return data.getvalue()
 
 
-SCAN = scan_pdf()
+SCAN = scan_pdf(SHADES)
 SHA = Sha256(sha256(SCAN).hexdigest())
 
 
@@ -322,6 +322,32 @@ def test_run_ocr_reads_each_file_once_and_draws_each_page_in_its_turn(tmp_path: 
     assert deps.pdf.drawn == [(2, 300, Turn.QUARTER), (3, 300, Turn.QUARTER)]
     for page in (FIRST, SECOND):
         assert counted.store.get(page.key) == envelope(page)
+
+
+def test_each_envelope_holds_the_response_to_its_own_page_s_image_across_two_files() -> None:
+    other = scan_pdf((90, 60, 30))
+    other_sha = Sha256(sha256(other).hexdigest())
+    pdfs = {SHA: SCAN, other_sha: other}
+    pages = (FIRST, replace(FIRST, doc_sha256=other_sha))
+    reader = PdfPlumberReader()
+    images = {
+        page: reader.render(pdfs[page.doc_sha256], page.number, OCR_DPI, page.turn)
+        for page in pages
+    }
+    assert len({image.png for image in images.values()}) == 2
+    answers = {
+        page: response(((page.doc_sha256[:8], 99.0, (0.1, 0.1, 0.1, 0.1)),)) for page in pages
+    }
+    service = ArchivedOcr({images[page].png: answers[page] for page in pages})
+    store = DictStore({pdf_key(sha): pdf for sha, pdf in pdfs.items()})
+    deps = Deps(None, store, reader, DictCache(), None, service)
+    assert run_ocr(deps, pages) == tuple(page.key for page in pages)
+    read = [textract_to_document(page.doc_sha256, [(page, store.get(page.key))]) for page in pages]
+    assert [[word.text for word in doc.pages[0].words] for doc in read] == [
+        [SHA[:8]],
+        [other_sha[:8]],
+    ]
+    assert service.calls == [images[page].png for page in pages]
 
 
 def test_run_ocr_refuses_other_bytes_under_a_file_s_key_before_any_call(tmp_path: Path) -> None:
