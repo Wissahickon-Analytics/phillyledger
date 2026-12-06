@@ -96,8 +96,8 @@ class PdfPlumberReader:
         Raises
         ------
         EffectError
-            When the file lacks the page, and for any error the libraries raise, a rotation
-            that is not an integer included.
+            When the file lacks the page or the page's rotation is not an integer, and for any
+            error the libraries raise.
         """
         return _guarded(f"page {page}", partial(_png, _page_at(pdf, page), dpi))
 

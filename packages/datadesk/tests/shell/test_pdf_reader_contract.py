@@ -31,7 +31,6 @@ SHA = Sha256("7c4a8d09ca3762af61e59520943dc26494f8941b7c4a8d09ca3762af61e59520")
 READER = PdfPlumberReader()
 TURNED = {1: "/Rotate 90"}
 TURNED_BACK = {1: "/Rotate 270"}
-TITLE = "TABLE P-1"
 SIDEWAYS_PAGES = [
     pytest.param(drawn_pdf(SIDEWAYS), drawn_pdf(SIDEWAYS, entries=TURNED), 90, id="up_on_0"),
     pytest.param(
@@ -156,11 +155,16 @@ def test_a_page_whose_glyphs_run_sideways_reads_as_the_rotate_that_sets_them_upr
     assert READER.words(pdf, SHA, ()) == READER.words(twin, SHA, ())
 
 
+@pytest.mark.parametrize(("up", "down"), [("", "36"), ("36", "")])
+def test_a_page_with_two_turned_glyphs_reads_as_it_is_shown(up: str, down: str) -> None:
+    page = READER.words(drawn_pdf(mixed("TABLE P-1 QUARTERLY", up, down)), SHA, ()).page(1)
+    assert (page.width, page.height, page.rotation) == (612, 792, 0)
+    assert [w.text for w in page.words[:3]] == ["TABLE", "P-1", "QUARTERLY"]
+
+
 @pytest.mark.parametrize(
     ("upright", "up", "down", "rotation"),
     [
-        pytest.param("TABLE P-1 QUARTERLY", "", "36", 0, id="two_glyphs_run_down"),
-        pytest.param("TABLE P-1 QUARTERLY", "36", "", 0, id="two_glyphs_run_up"),
         pytest.param("AB", "CD", "", 0, id="half_run_up"),
         pytest.param("AB", "CDE", "", 90, id="more_than_half_run_up"),
         pytest.param("AB", "", "CDE", 270, id="more_than_half_run_down"),
@@ -170,11 +174,7 @@ def test_a_page_whose_glyphs_run_sideways_reads_as_the_rotate_that_sets_them_upr
 def test_a_page_turns_only_when_more_than_half_its_glyphs_run_one_way_sideways(
     upright: str, up: str, down: str, rotation: int
 ) -> None:
-    page = READER.words(drawn_pdf(mixed(upright, up, down)), SHA, ()).page(1)
-    assert page.rotation == rotation
-    if upright.startswith(TITLE):
-        assert [w.text for w in page.words[:3]] == ["TABLE", "P-1", "QUARTERLY"]
-        assert (page.width, page.height) == (612, 792)
+    assert READER.words(drawn_pdf(mixed(upright, up, down)), SHA, ()).page(1).rotation == rotation
 
 
 @pytest.mark.parametrize(("entries", "rotation"), [(None, 0), (TURNED, 90), (TURNED_BACK, 270)])
@@ -343,12 +343,10 @@ def outside_words(pdf: bytes) -> Image.Image:
 def test_render_of_a_page_whose_glyphs_run_sideways_is_its_twins_outside_the_words(
     pdf: bytes, twin: bytes, rotation: int
 ) -> None:
-    image = outside_words(pdf)
+    image, upright = outside_words(pdf), outside_words(twin)
+    assert image.size == ((792, 612) if rotation % 180 else (612, 792))
     assert image.getextrema() == (0, 255)
-    assert (image.size, image.tobytes()) == (
-        outside_words(twin).size,
-        outside_words(twin).tobytes(),
-    )
+    assert (image.size, image.tobytes()) == (upright.size, upright.tobytes())
 
 
 @pytest.mark.parametrize(
