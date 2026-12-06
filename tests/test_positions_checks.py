@@ -25,8 +25,15 @@ from checkedtables.table import Row, RowKey, RowKind, Severity, Table, TableId
 from checkedtables.words import Document
 from datadesk.core.checks.run import CheckedEdition, check_all
 from datadesk.core.context import Failed, Parsed, ParsedDocument, RepoSnapshot
-from datadesk.core.parse_plan import ParseJob, parse_context, run_parse_job
-from datadesk.core.records import RecordsFile, RepoRecords, WordSourcePlan
+from datadesk.core.ocr import ocr_pages
+from datadesk.core.parse_plan import (
+    ParseJob,
+    ParseSnapshot,
+    parse_context,
+    plan_parse,
+    run_parse_job,
+)
+from datadesk.core.records import RecordsFile, RepoRecords, Turn, WordSourcePlan, records_for
 from datadesk.core.release.provenance import verify_cell_provenance
 from datadesk.core.tables.qcmr_positions import ERAS, TABLE, checks_for
 from datadesk.shell.gather import gather_repo
@@ -318,6 +325,24 @@ def test_an_unused_record_stops_its_own_edition_alone() -> None:
     assert isinstance(first.result, Parsed)
     used = replace(first, result=replace(first.result, used=first.result.used | {"planted"}))
     assert [each.gate.passed for each in check_all([used, last], planted)] == [True, True]
+
+
+def test_a_scan_that_waits_for_one_envelope_stops_its_own_gate_alone() -> None:
+    (scan,) = [v for v in repo().index.versions if v.edition.id() == "qcmr:2009-06-30:none"]
+    pages = ocr_pages(records_for(repo().records, scan.sha256, scan.edition.period))
+    assert [(page.number, page.turn) for page in pages] == [(34, Turn.QUARTER), (35, Turn.QUARTER)]
+    archived = frozenset({pages[0].key})
+    snapshot = ParseSnapshot(repo().index, repo().records, frozenset(), "tool", archived)
+    (waiting,) = [each for each in plan_parse(snapshot).waiting if each.version == scan]
+    checked = check_all([parsed_document(FIRST), waiting, parsed_document(LAST)], repo())
+    gates = {each.version.edition.id(): each.gate for each in checked}
+    assert [(f.code, f.subject) for f in gates.pop(scan.edition.id()).findings] == [
+        ("ocr_missing", f"{scan.sha256[:8]}:p35")
+    ]
+    assert [(edition, gate.passed) for edition, gate in gates.items()] == [
+        (FIRST, True),
+        (LAST, True),
+    ]
 
 
 def test_a_parse_that_failed_gives_a_gate_that_does_not_pass() -> None:
