@@ -1,11 +1,13 @@
 """A `PdfReader` adapter on pdfplumber.
 
-`WORDS` numbers what the adapter makes of pdfplumber's output: each word's size and style, the
-rules and the order. A pull request that changes any of them raises it. `OPTIONS` holds the
-options that `extract_words` runs with, those of the old backend. The tool string names
-`WORDS` and each option, so a change to either gives every page new word keys.
+`WORDS` numbers what the adapter makes of pdfplumber's output: the frame each page is read in,
+each word's size and style, the rules and the order. A pull request that changes any of them
+raises it. `OPTIONS` holds the options that `extract_words` runs with, those of the old backend.
+The tool string names `WORDS` and each option, so a change to either gives every page new word
+keys.
 """
 
+from collections import Counter
 from collections.abc import Callable, Iterator, Sequence
 from functools import partial
 from io import BytesIO
@@ -26,7 +28,7 @@ from checkedtables.refs import Box, Sha256, WordRef
 from checkedtables.words import Document, Page, Rule, Word, WordSource
 from datadesk.shell.ports import EffectError
 
-WORDS = 1
+WORDS = 2
 OPTIONS = MappingProxyType(
     {"x_tolerance": 2, "y_tolerance": 2, "use_text_flow": True, "extra_attrs": ("fontname",)}
 )
@@ -63,8 +65,9 @@ class PdfPlumberReader:
         index counts the words of its page from 0 in pdfplumber's order. It is bold when its
         font's name holds bold, semibold, demibold, demi, black or heavy in any case, the old
         classifier's rule. Its size is the median size of its glyphs. The pages come back
-        ascending, each with pdfplumber's width, height and rotation. Words and rules sit in
-        the frame of the page as shown, so a page with ``/Rotate 90`` reads upright.
+        ascending, each read in its upright frame, with pdfplumber's width, height and rotation
+        in that frame. A page with ``/Rotate 90`` reads upright, and so does a page whose glyphs
+        mostly run sideways (`_frame`).
 
         Raises
         ------
@@ -87,13 +90,14 @@ class PdfPlumberReader:
     def render(self, pdf: bytes, page: int, dpi: int) -> bytes:
         """Return the whole page as a PNG at `dpi`, drawn by pdfplumber's `to_image`.
 
-        The image is the page turned by its rotation, in the frame that `words` uses, at
-        `dpi` / 72 pixels to the point. It keeps every color pdfium draws.
+        The image is the page in the upright frame that `words` uses, at `dpi` / 72 pixels to
+        the point. It keeps every color pdfium draws.
 
         Raises
         ------
         EffectError
-            When the file lacks the page, and for any error the libraries raise.
+            When the file lacks the page or the page's rotation is not an integer, and for any
+            error the libraries raise.
         """
         return _guarded(f"page {page}", partial(_png, _page_at(pdf, page), dpi))
 
@@ -143,17 +147,60 @@ def _page_at(pdf: bytes, number: int) -> PlumberPage:
     return page
 
 
-def _page(page: PlumberPage, sha256: Sha256, source: WordSource) -> Page:
-    """Build the kit's page from pdfplumber's, each value of the type the kit declares.
+def _frame(page: PlumberPage) -> int:
+    """Return the rotation that reads the page's glyphs upright, its upright frame.
 
-    pdfplumber gives a whole-number width or height, such as 792, as an `int`, and the page
-    holds it as a `float`. pdfplumber also gives the number the page's ``/Rotate`` holds, while
-    pdfminer lays the page out by that number read as an integer, and as 0 when it is not one.
-    So a rotation that is not an `int`, such as ``90.0``, would put the words in another frame
-    than the page's width and height, and it raises ValueError.
+    pdfminer gives each glyph's matrix in the frame of the page as shown. A glyph drawn a
+    quarter turn has a matrix ``(a, b, c, d)`` whose ``b`` and ``c`` outweigh ``a`` and ``d``
+    and differ in sign. It runs up the page when ``b`` is above 0, as every glyph but two of the
+    sideways P-1 pages does with ``(0, 1, -1, 0)``, and down the page when ``b`` is below 0.
+    When more than half of the page's glyphs run one of those ways, the frame is a quarter turn
+    on from ``/Rotate``, clockwise for glyphs that run up and counterclockwise for glyphs that
+    run down (step 7 plan, fact 7). Any other page, one with no glyph included, keeps its
+    ``/Rotate``.
+
+    pdfplumber gives the number the page's ``/Rotate`` holds, while pdfminer lays the page out
+    by that number read as an integer, and as 0 when it is not one. So a rotation that is not
+    an `int`, such as ``90.0``, would put the words in another frame than the page's width and
+    height, and it raises ValueError.
     """
     if not isinstance(page.rotation, int):
         raise ValueError(f"the page's rotation {page.rotation!r} is not an integer")
+    turns = Counter(turn for char in page.chars if (turn := _turn(char["matrix"])))
+    turn = next((turn for turn, glyphs in turns.items() if 2 * glyphs > len(page.chars)), 0)
+    return (page.rotation + turn) % 360
+
+
+def _turn(matrix: tuple[float, ...]) -> int:
+    """Return the clockwise turn that sets a glyph upright when it is drawn a quarter turn, or 0."""
+    a, b, c, d = matrix[:4]
+    if abs(b) > abs(a) and abs(c) > abs(d) and b * c < 0:
+        return 90 if b > 0 else 270
+    return 0
+
+
+def _upright(page: PlumberPage) -> PlumberPage:
+    """Return pdfplumber's page in its upright frame.
+
+    A page whose frame is not its ``/Rotate`` is built again from pdfminer's page with
+    ``/Rotate`` set to the frame, which both pdfplumber and pdfminer read, so the words, the
+    rules, the width and the height all come in that frame.
+    """
+    frame = _frame(page)
+    if frame == page.rotation:
+        return page
+    built = page.page_obj
+    turned = PDFPage(built.doc, built.pageid, {**built.attrs, "Rotate": frame}, built.label)
+    return PlumberPage(page.pdf, turned, page_number=page.page_number)
+
+
+def _page(page: PlumberPage, sha256: Sha256, source: WordSource) -> Page:
+    """Build the kit's page from pdfplumber's, in its upright frame.
+
+    Each value has the type the kit declares. pdfplumber gives a whole-number width or height,
+    such as 792, as an `int`, and the page holds it as a `float`.
+    """
+    page = _upright(page)
     number = page.page_number
     words = tuple(
         Word(
@@ -199,8 +246,16 @@ def _rule(box: Box) -> Rule | None:
 
 
 def _png(page: PlumberPage, dpi: int) -> bytes:
+    """Return the PNG of the page in its upright frame.
+
+    pdfium draws the page by the ``/Rotate`` of the file's bytes. ``/Rotate`` counts clockwise
+    and PIL's `rotate` counterclockwise, so the image turns by the page's rotation less its
+    frame.
+    """
+    shown = page.to_image(resolution=dpi)
+    shown.original = shown.original.rotate(page.rotation - _frame(page), expand=True)
     image = BytesIO()
-    page.to_image(resolution=dpi).save(image, format="PNG", quantize=False)
+    shown.reset().save(image, format="PNG", quantize=False)
     return image.getvalue()
 
 
