@@ -190,7 +190,6 @@ def parse(doc: Document, ctx: ParseContext) -> ParseResult:
     return Parsed((built.table,), (cut,), tuple(sorted(findings)), used)
 
 
-# FY2020 Q2 prints ENDINGDECEMBER as one word, so no space need follow ENDING.
 _PERIOD_ENDING = compile(r"PERIOD\s+ENDING\s*(\S.*)")
 _FISCAL_YEAR = compile(r"FISCAL\s+YEAR\s+(\d{4})")
 
@@ -200,7 +199,8 @@ def _title_findings(cut: CutPages, ctx: ParseContext, subject: str) -> tuple[Fin
 
     Every grid page of the 50 text editions prints ``FOR THE PERIOD ENDING JUNE 30, 2026`` and
     then ``FISCAL YEAR 2025 FISCAL YEAR 2026``, over the prior-year group and over the adopted
-    and quarter-end groups. A page that prints another date after PERIOD ENDING is a BLOCK
+    and quarter-end groups. FY2020 Q2 prints ``ENDINGDECEMBER`` as one word, so no space need
+    follow ENDING. A page that prints another date after PERIOD ENDING is a BLOCK
     ``period_mismatch`` finding on that page. A page whose FISCAL YEAR headings are not the
     year before the edition's and then its own is a BLOCK ``heading_mismatch``. A page that
     prints no date, or no heading, gives no finding of its own. When no grid page prints a

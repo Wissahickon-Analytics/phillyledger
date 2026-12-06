@@ -25,8 +25,7 @@ HELD_PDFS = "DATADESK_HELD_PDFS"
 # Fact 7 of docs/plans/step-07.md: the P-1 pages of these 20 editions draw their glyphs a quarter
 # turn round, and the reader reads them upright.
 SIDEWAYS = ("2014-03-31", "2015-06-30"), ("2015-12-31", "2019-03-31")
-# The grid pages of these older editions read upright with rotation 0, and the rest with 90.
-AT_0 = ("2014-03-31", "2015-09-30"), ("2020-03-31", "2020-06-30")
+READ_AT_ROTATION_0 = ("2014-03-31", "2015-09-30"), ("2020-03-31", "2020-06-30")
 TITLE = ["TABLE", "P-1", "QUARTERLY", "CITY", "MANAGERS", "REPORT"]
 
 
@@ -61,7 +60,7 @@ def p1_pages() -> list[tuple[str, int, int]]:
 
 def older_grid_pages() -> list[tuple[str, int, int]]:
     return [
-        (run.edition, page, 0 if within(run.edition, AT_0) else 90)
+        (run.edition, page, 0 if within(run.edition, READ_AT_ROTATION_0) else 90)
         for run in OLDER_RUNS
         for page in run.grid
     ]
