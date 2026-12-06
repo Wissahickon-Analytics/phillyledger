@@ -227,21 +227,33 @@ def scan_index() -> ArchiveIndex:
     return ArchiveIndex(sort_versions((version(SCAN_EDITION, SCAN_SHA), text)))
 
 
-def test_a_scan_is_read_from_its_archived_responses_alone() -> None:
+@pytest.mark.parametrize(
+    ("turn", "degrees"),
+    [
+        pytest.param(Turn.NONE, 0, id="upright_as_fy2008_q1"),
+        pytest.param(Turn.QUARTER, 90, id="a_quarter_turn"),
+    ],
+)
+def test_a_scan_is_read_from_its_archived_responses_alone(turn: Turn, degrees: int) -> None:
     index = scan_index()
-    archived = frozenset({FIRST.key, SECOND.key})
-    plan = plan_parse(ParseSnapshot(index, SCAN_RECORDS, frozenset(), TOOL, archived))
+    records = RepoRecords(
+        (RecordsFile(SCAN_EDITION.stem(), (SCAN_SOURCE,), (replace(SCAN_PAGES, turn=turn),)),)
+    )
+    first, second = (replace(page, turn=turn) for page in (FIRST, SECOND))
+    archived = frozenset({first.key, second.key})
+    plan = plan_parse(ParseSnapshot(index, records, frozenset(), TOOL, archived))
     text_key = word_key(SHA, (), TOOL)
     assert plan.extract == (WordJob(SHA, (), SourceKind.TEXT_LAYER, None, text_key),)
-    assert plan.decode == (FIRST, SECOND)
+    assert plan.decode == (first, second)
     assert plan.parse == (
-        ParseJob(SCAN_SHA, "qcmr_positions", (ocr_word_key(FIRST), ocr_word_key(SECOND))),
+        ParseJob(SCAN_SHA, "qcmr_positions", (ocr_word_key(first), ocr_word_key(second))),
         ParseJob(SHA, "qcmr_positions", (text_key,)),
     )
     assert (plan.waiting, plan.ocr_missing) == ((), ())
-    assert ocr_word_key(FIRST) == word_key(SCAN_SHA, (34,), f"{OCR_CONFIG};turn=90;words=1")
-    cached = frozenset({ocr_word_key(FIRST), ocr_word_key(SECOND), text_key})
-    again = plan_parse(ParseSnapshot(index, SCAN_RECORDS, cached, TOOL, archived))
+    tool = f"{OCR_CONFIG};turn={degrees};words=1"
+    assert ocr_word_key(first) == word_key(SCAN_SHA, (34,), tool)
+    cached = frozenset({ocr_word_key(first), ocr_word_key(second), text_key})
+    again = plan_parse(ParseSnapshot(index, records, cached, TOOL, archived))
     assert (again.extract, again.decode, again.parse) == ((), (), plan.parse)
 
 

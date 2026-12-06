@@ -10,10 +10,10 @@ from packages.datadesk.tests.shell.fakes import DictCache, DictStore
 from packages.datadesk.tests.shell.pdfs import text_pdf
 from packages.datadesk.tests.shell.test_run_ocr import EDITION as SCAN_EDITION
 from packages.datadesk.tests.shell.test_run_ocr import FIRST as SCAN_FIRST
-from packages.datadesk.tests.shell.test_run_ocr import RECORDS as SCAN_RECORDS
 from packages.datadesk.tests.shell.test_run_ocr import SECOND as SCAN_SECOND
 from packages.datadesk.tests.shell.test_run_ocr import SHA as SCAN_SHA
 from packages.datadesk.tests.shell.test_run_ocr import envelope as scan_envelope
+from packages.datadesk.tests.shell.test_run_ocr import scan_records
 
 from checkedtables.refs import Sha256
 from checkedtables.words import Document
@@ -271,7 +271,7 @@ def scan_checkout(root: Path) -> Path:
     scan = DocumentVersion(SCAN_SHA, SCAN_EDITION, "20101001204248", (), "a scan", None, None)
     checkout(root, scan)
     (root / RECORDS_PATH / "qcmr" / f"{SCAN_EDITION.stem()}.toml").write_text(
-        SCAN_RECORDS, encoding="utf-8"
+        scan_records(Turn.QUARTER), encoding="utf-8"
     )
     return root
 

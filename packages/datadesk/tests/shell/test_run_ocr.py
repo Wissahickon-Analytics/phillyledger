@@ -55,8 +55,17 @@ def scan_pdf() -> bytes:
 
 SCAN = scan_pdf()
 SHA = Sha256(sha256(SCAN).hexdigest())
-FIRST, SECOND = (OcrPage(SHA, n, Turn.QUARTER, OCR_CONFIG) for n in (2, 3))
-RECORDS = f"""
+
+
+def scan_pages(turn: Turn) -> tuple[OcrPage, OcrPage]:
+    return OcrPage(SHA, 2, turn, OCR_CONFIG), OcrPage(SHA, 3, turn, OCR_CONFIG)
+
+
+FIRST, SECOND = scan_pages(Turn.QUARTER)
+
+
+def scan_records(turn: Turn) -> str:
+    return f"""
 [[word_source]]
 id = "scan_ocr"
 doc_sha256 = "{SHA}"
@@ -70,7 +79,7 @@ doc_sha256 = "{SHA}"
 table = "qcmr_positions"
 first = 2
 last = 3
-turn = 90
+turn = {int(turn)}
 reason = "A scan: no text to find the TABLE P-1 band."
 """
 
@@ -99,8 +108,8 @@ def drawn(page: OcrPage) -> Rendered:
     return PdfPlumberReader().render(SCAN, page.number, OCR_DPI, page.turn)
 
 
-def archived_ocr() -> ArchivedOcr:
-    return ArchivedOcr({drawn(page).png: response(TITLE) for page in (FIRST, SECOND)})
+def archived_ocr(pages: Sequence[OcrPage] = (FIRST, SECOND)) -> ArchivedOcr:
+    return ArchivedOcr({drawn(page).png: response(TITLE) for page in pages})
 
 
 def envelope(page: OcrPage) -> bytes:
@@ -108,7 +117,7 @@ def envelope(page: OcrPage) -> bytes:
     return ocr_envelope(page, image.width, image.height, image.rotation, response(TITLE))
 
 
-def with_scan(root: Path) -> Deps:
+def with_scan(root: Path, turn: Turn = Turn.QUARTER) -> Deps:
     served = listed()
     deps = fetched(root, served, fixture_reader(served), canary_catalog())
     scan = DocumentVersion(SHA, EDITION, "20101001204248", (), "a scan", None, None)
@@ -116,7 +125,8 @@ def with_scan(root: Path) -> Deps:
     (root / INDEX_FILE).write_text(
         render_index(replace(index, versions=(scan, *index.versions))), encoding="utf-8"
     )
-    (root / RECORDS_PATH / "qcmr" / f"{EDITION.stem()}.toml").write_text(RECORDS, encoding="utf-8")
+    records = root / RECORDS_PATH / "qcmr" / f"{EDITION.stem()}.toml"
+    records.write_text(scan_records(turn), encoding="utf-8")
     assert isinstance(deps.store, DictStore)
     deps.store.objects[pdf_key(SHA)] = SCAN
     assert isinstance(deps.pdf, FixtureReader)
@@ -148,23 +158,35 @@ def commanded(
     return built
 
 
-def plan_line(page: OcrPage) -> str:
-    return f"ocr qcmr:2007-06-30:none {SHA[:8]} page {page.number} turn 90: {page.key}"
+def plan_line(page: OcrPage, degrees: int) -> str:
+    return f"ocr qcmr:2007-06-30:none {SHA[:8]} page {page.number} turn {degrees}: {page.key}"
 
 
+@pytest.mark.parametrize(
+    ("turn", "degrees"),
+    [
+        pytest.param(Turn.NONE, 0, id="upright_as_fy2008_q1"),
+        pytest.param(Turn.QUARTER, 90, id="a_quarter_turn"),
+    ],
+)
 def test_ocr_without_spend_calls_no_service(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    turn: Turn,
+    degrees: int,
 ) -> None:
-    deps = with_scan(tmp_path)
+    deps = with_scan(tmp_path, turn)
     assert isinstance(deps.store, DictStore)
     puts = list(deps.store.puts)
     service = archived_ocr()
+    first, second = scan_pages(turn)
     built = commanded(monkeypatch, tmp_path, deps, None, {**ARCHIVE, **TEXTRACT})
     assert main(["ocr"]) == 0
     out, err = capsys.readouterr()
     assert out.splitlines() == [
-        plan_line(FIRST),
-        plan_line(SECOND),
+        plan_line(first, degrees),
+        plan_line(second, degrees),
         "2 pages of 1 files lack an envelope, at one call a page",
         "not asked: run again with --spend, which costs money",
     ]
@@ -174,32 +196,45 @@ def test_ocr_without_spend_calls_no_service(
     assert deps.pdf.drawn == []
 
 
+@pytest.mark.parametrize(
+    ("turn", "degrees", "size"),
+    [
+        pytest.param(Turn.NONE, 0, (612, 792), id="upright_as_fy2008_q1"),
+        pytest.param(Turn.QUARTER, 90, (792, 612), id="a_quarter_turn"),
+    ],
+)
 def test_ocr_plans_only_declared_pages_that_lack_a_response(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    turn: Turn,
+    degrees: int,
+    size: tuple[int, int],
 ) -> None:
-    deps = with_scan(tmp_path)
+    deps = with_scan(tmp_path, turn)
     assert isinstance(deps.store, DictStore)
-    deps.store.objects[FIRST.key] = envelope(FIRST)
+    first, second = scan_pages(turn)
+    deps.store.objects[first.key] = envelope(first)
     puts = list(deps.store.puts)
-    service = archived_ocr()
+    service = archived_ocr((first, second))
     commanded(monkeypatch, tmp_path, deps, service, {**ARCHIVE, **TEXTRACT})
     assert main(["ocr", "--spend"]) == 0
     out, err = capsys.readouterr()
     assert out.splitlines() == [
-        plan_line(SECOND),
+        plan_line(second, degrees),
         "1 pages of 1 files lack an envelope, at one call a page",
-        f"wrote {SECOND.key}",
+        f"wrote {second.key}",
     ]
     assert err == ""
-    assert service.calls == [drawn(SECOND).png]
+    assert service.calls == [drawn(second).png]
     width, height = Image.open(BytesIO(service.calls[0])).size
-    assert (round(width * 72 / OCR_DPI), round(height * 72 / OCR_DPI)) == (792, 612)
-    assert deps.store.puts == [*puts, SECOND.key]
-    assert deps.store.objects[SECOND.key] == envelope(SECOND)
+    assert (round(width * 72 / OCR_DPI), round(height * 72 / OCR_DPI)) == size
+    assert deps.store.puts == [*puts, second.key]
+    assert deps.store.objects[second.key] == envelope(second)
     assert main(["ocr", "--spend"]) == 0
     out, _ = capsys.readouterr()
     assert out.splitlines() == ["0 pages of 0 files lack an envelope, at one call a page"]
-    assert (len(service.calls), deps.store.puts) == (1, [*puts, SECOND.key])
+    assert (len(service.calls), deps.store.puts) == (1, [*puts, second.key])
 
 
 def test_one_missing_envelope_closes_its_own_edition_s_gate_alone(tmp_path: Path) -> None:
