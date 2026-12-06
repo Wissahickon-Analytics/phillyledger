@@ -1,13 +1,19 @@
-# The rows of QCMR Table P-1, full-time positions by department, in FY2022 Q1 to FY2026 Q4.
+# The rows of QCMR Table P-1, full-time positions by department, in FY2014 Q3 to FY2026 Q4.
 # A row that names an entity carries no labels: the registry spells it (design section 7.2).
 # A row that some editions do not print has periods for the editions that do. A period starts
-# on the first day of the first quarter that prints the row, and ends open when FY2026 Q4,
-# the newest edition, prints it. Fact and shape numbers are those of docs/plans/step-05.md.
+# on the first day of the first quarter that prints the row, and ends on the last day of the
+# last quarter that prints it. It starts open when FY2014 Q3, the oldest edition with a text
+# layer, prints the row, and ends open when FY2026 Q4, the newest, prints it. Fact numbers
+# are those of docs/plans/step-05.md, and step 7's those of docs/plans/step-07.md.
 table = "qcmr_positions"
 key_part = "dept"
 root = "line=total_all_funds"
 # The footnotes and the notice under the rows of the first grid page (shape 10).
 drop = ['^\(\d+\)\s', '^NOTE:']
+
+[[row]]
+entity = "phl_dept_atwater_kent_museum"
+until = "2020-06-30"
 
 [[row]]
 entity = "phl_dept_auditing_city_controllers_office"
@@ -36,9 +42,13 @@ entity = "phl_dept_city_commissioners_election_board"
 entity = "phl_dept_city_council"
 
 [[row]]
+entity = "phl_dept_city_planning_commission"
+until = "2018-06-30"
+
+[[row]]
 entity = "phl_dept_city_representative"
 periods = [
-  ["2021-07-01", "2021-12-31"],
+  ["", "2021-12-31"],
   ["2022-07-01", "2023-06-30"],
   ["2024-04-01", "2024-06-30"],
   ["2025-07-01", ""],
@@ -54,7 +64,6 @@ entity = "phl_dept_civil_service_commission"
 [[row]]
 key = "group=commerce_with_aviation"
 entity = "phl_group_commerce_aviation"
-since = "2021-07-01"
 until = "2023-06-30"
 
 [[row]]
@@ -108,6 +117,10 @@ entity = "phl_dept_fleet_management"
 entity = "phl_dept_free_library"
 
 [[row]]
+entity = "phl_dept_historical_commission"
+until = "2018-06-30"
+
+[[row]]
 entity = "phl_dept_human_relations_commission"
 
 [[row]]
@@ -129,6 +142,10 @@ entity = "phl_dept_l_and_i_board_of_building_standards"
 entity = "phl_dept_l_and_i_board_of_l_and_i_review"
 
 [[row]]
+entity = "phl_dept_l_and_i_zoning_board_of_adjustment"
+until = "2018-06-30"
+
+[[row]]
 entity = "phl_dept_managing_directors_office"
 
 [[row]]
@@ -136,6 +153,10 @@ entity = "phl_dept_mayors_office"
 
 [[row]]
 entity = "phl_dept_mayors_office_of_community_empowerment_and_oppo"
+
+[[row]]
+entity = "phl_dept_mayors_office_of_transportation_and_utilities"
+until = "2018-06-30"
 
 [[row]]
 entity = "phl_dept_neighborhood_community_action_centers"
@@ -147,7 +168,7 @@ entity = "phl_dept_mural_arts_program"
 [[row]]
 entity = "phl_dept_office_of_arts_and_culture"
 periods = [
-  ["2021-07-01", "2021-12-31"],
+  ["", "2021-12-31"],
   ["2022-07-01", "2023-06-30"],
   ["2024-04-01", ""],
 ]
@@ -157,24 +178,48 @@ entity = "phl_dept_office_of_behavioral_health_and_intellectual_dis"
 
 [[row]]
 entity = "phl_dept_office_of_the_chief_administrative_officer"
+since = "2016-07-01"
 
+# Community Schools and Pre-K, then Office of Education, then Children and Families, then
+# Office of Education again, each a row of its own as the old registry reads them. FY2020 and
+# FY2021 print the counts of the row before as each new row's prior year (fact 22), and the
+# catalog withholds those cells (decision 32).
 [[row]]
 entity = "phl_dept_office_of_children_and_families"
-since = "2021-07-01"
+since = "2020-07-01"
 until = "2024-06-30"
 
 [[row]]
+entity = "phl_dept_office_of_community_schools_and_pre_k"
+since = "2016-07-01"
+until = "2019-06-30"
+
+[[row]]
 entity = "phl_dept_office_of_education"
-since = "2024-07-01"
+periods = [
+  ["2019-07-01", "2020-06-30"],
+  ["2024-07-01", ""],
+]
 
 [[row]]
 entity = "phl_dept_office_of_homeless_services"
+
+[[row]]
+entity = "phl_dept_office_of_housing_and_community_development"
+until = "2019-06-30"
 
 [[row]]
 entity = "phl_dept_office_of_human_resources"
 
 [[row]]
 entity = "phl_dept_office_of_innovation_and_technology"
+
+# FY2018 prints the Office of Planning and Development beside Planning & Development, the
+# office with its prior year and zeros, the department with a prior year of zero.
+[[row]]
+entity = "phl_dept_office_of_planning_and_development"
+since = "2016-07-01"
+until = "2018-06-30"
 
 [[row]]
 entity = "phl_dept_office_of_the_inspector_general"
@@ -188,12 +233,14 @@ since = "2025-07-01"
 
 [[row]]
 entity = "phl_dept_office_of_sustainability"
+since = "2015-07-01"
 
 [[row]]
 entity = "phl_dept_parks_and_recreation"
 
 [[row]]
 entity = "phl_dept_planning_and_development"
+since = "2017-07-01"
 
 [[row]]
 kind = "subtotal"
@@ -235,16 +282,20 @@ entity = "phl_dept_revenue"
 
 [[row]]
 entity = "phl_dept_streets_sanitation"
-since = "2025-07-01"
+periods = [
+  ["", "2017-06-30"],
+  ["2025-07-01", ""],
+]
 
 [[row]]
 entity = "phl_dept_sheriff"
 
-# Streets labels this group through FY2025 Q4, and the department from FY2026 Q1 (QPOS-Q12).
+# Streets - Sanitation and Streets - Transportation print through FY2017 Q4. Streets labels
+# the group from FY2018 Q1 through FY2025 Q4, and the department from FY2026 Q1 (QPOS-Q12).
 [[row]]
 key = "group=streets_with_sanitation"
 entity = "phl_group_streets_sanitation"
-since = "2021-07-01"
+since = "2017-07-01"
 until = "2025-06-30"
 
 [[row]]
@@ -252,10 +303,19 @@ entity = "phl_dept_streets"
 since = "2025-07-01"
 
 [[row]]
+entity = "phl_dept_streets_transportation"
+until = "2017-06-30"
+
+[[row]]
 entity = "phl_dept_water"
 
 [[row]]
 entity = "phl_dept_water_sewer_and_stormwater_rate_board"
+since = "2017-07-01"
+
+[[row]]
+entity = "phl_dept_youth_commission"
+until = "2018-06-30"
 
 [[row]]
 key = "line=total_all_funds"
