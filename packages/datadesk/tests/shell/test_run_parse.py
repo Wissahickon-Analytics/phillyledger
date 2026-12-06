@@ -17,12 +17,12 @@ from datadesk.core.context import Failed, RepoSnapshot
 from datadesk.core.domain import ArchiveIndex, DocumentVersion, EditionKey, Period
 from datadesk.core.fetch import pdf_key
 from datadesk.core.parse_plan import WordJob, WordKey, word_key
-from datadesk.core.records import RepoRecords
+from datadesk.core.records import RepoRecords, Turn
 from datadesk.core.registry.model import Registry
 from datadesk.core.rowschemas import RowSchemaSource, RowSource, SchemaLabels
 from datadesk.shell.adapters.cache_dir import DirCache
 from datadesk.shell.adapters.pdf_pdfplumber import PdfPlumberReader
-from datadesk.shell.ports import Deps, IntegrityError, LocalCache, PdfReader
+from datadesk.shell.ports import Deps, IntegrityError, LocalCache, PdfReader, Rendered
 from datadesk.shell.run_parse import extract_words, merged_document, run_parse
 
 STYLED_PDF = drawn_pdf(
@@ -51,8 +51,8 @@ class KeepingReader:
         self.kept.append(document)
         return document
 
-    def render(self, pdf: bytes, page: int, dpi: int) -> bytes:
-        return self.inner.render(pdf, page, dpi)
+    def render(self, pdf: bytes, page: int, dpi: int, turn: Turn) -> Rendered:
+        return self.inner.render(pdf, page, dpi, turn)
 
     def tool(self) -> str:
         return self.inner.tool()

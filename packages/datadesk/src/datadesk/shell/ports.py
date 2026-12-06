@@ -7,6 +7,7 @@ from typing import Protocol
 from checkedtables.refs import Sha256
 from checkedtables.words import Document
 from datadesk.core.parse_plan import WordKey
+from datadesk.core.records import Turn
 
 
 @dataclass(frozen=True, slots=True)
@@ -110,6 +111,26 @@ class ObjectStore(Protocol):
         ...
 
 
+@dataclass(frozen=True, slots=True)
+class Rendered:
+    """One page drawn as an image, with the page's size in the frame it was drawn in.
+
+    Attributes
+    ----------
+    png : bytes
+        The whole page as a PNG.
+    width, height : float
+        The page's size in points, in the frame of the image.
+    rotation : int
+        The page's ``/Rotate`` in that frame, its upright frame.
+    """
+
+    png: bytes
+    width: float
+    height: float
+    rotation: int
+
+
 class PdfReader(Protocol):
     """Read the text, words and drawn rules a PDF prints, and draw its pages."""
 
@@ -136,13 +157,17 @@ class PdfReader(Protocol):
         """
         ...
 
-    def render(self, pdf: bytes, page: int, dpi: int) -> bytes:
-        """Return the whole 1-based `page` as a PNG at `dpi`, for OCR and review images.
+    def render(self, pdf: bytes, page: int, dpi: int, turn: Turn) -> Rendered:
+        """Draw the whole 1-based `page` at `dpi` in its upright frame, for OCR and review images.
+
+        A page with glyphs takes its frame from them, as `words` does. A page with none takes
+        its ``/Rotate`` turned on by `turn`, which a `TablePages` record gives.
 
         Raises
         ------
         EffectError
-            When the file lacks the page, or the reader cannot draw it.
+            When the file lacks the page, the reader cannot draw it, or `turn` is not
+            `Turn.NONE` on a page whose glyphs give its frame.
         """
         ...
 

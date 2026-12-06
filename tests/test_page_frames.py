@@ -13,6 +13,7 @@ from PIL import Image
 from tests.test_registry_data import versions
 
 from checkedtables.refs import Sha256
+from datadesk.core.records import Turn
 from datadesk.shell.adapters.pdf_pdfplumber import PdfPlumberReader
 
 HELD_PDFS = "DATADESK_HELD_PDFS"
@@ -87,7 +88,9 @@ def test_each_sideways_p1_page_renders_upright_with_ink_in_its_title_words() -> 
     for name, numbers in SIDEWAYS_P1.items():
         sha, data = reports[name]
         for page in READER.words(data, sha, numbers).pages:
-            image = Image.open(BytesIO(READER.render(data, page.number, 72))).convert("L")
+            image = Image.open(
+                BytesIO(READER.render(data, page.number, 72, Turn.NONE).png)
+            ).convert("L")
             assert image.size == (round(page.width), round(page.height)), (name, page.number)
             for word in page.words[: len(TITLE)]:
                 box = (int(word.box.x0), int(word.box.top), int(word.box.x1), int(word.box.bottom))

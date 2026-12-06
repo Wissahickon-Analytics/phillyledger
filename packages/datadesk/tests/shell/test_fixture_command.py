@@ -15,12 +15,13 @@ from datadesk.core.domain import ArchiveIndex, DocumentVersion, EditionKey, Peri
 from datadesk.core.fetch import INDEX_PATH, pdf_key
 from datadesk.core.index import render_index
 from datadesk.core.parse_plan import word_key
+from datadesk.core.records import Turn
 from datadesk.shell import cli
 from datadesk.shell.adapters.cache_dir import DirCache
 from datadesk.shell.adapters.pdf_pdfplumber import PdfPlumberReader
 from datadesk.shell.cli import FIXTURE_FOLDER, FixtureStopped, fixture_command, main
 from datadesk.shell.gather import CATALOG_PATH, RECORDS_PATH, REGISTRY_PATH, ROWS_PATH
-from datadesk.shell.ports import EffectError, LocalCache, PdfReader
+from datadesk.shell.ports import EffectError, LocalCache, PdfReader, Rendered
 
 REPO = Path(__file__).parents[4]
 EDITION = EditionKey("qcmr", Period(date(2022, 7, 1), date(2022, 9, 30)))
@@ -50,8 +51,8 @@ class KeepingReader:
         self.kept.append(document)
         return document
 
-    def render(self, pdf: bytes, page: int, dpi: int) -> bytes:
-        return self.inner.render(pdf, page, dpi)
+    def render(self, pdf: bytes, page: int, dpi: int, turn: Turn) -> Rendered:
+        return self.inner.render(pdf, page, dpi, turn)
 
     def tool(self) -> str:
         return self.inner.tool()

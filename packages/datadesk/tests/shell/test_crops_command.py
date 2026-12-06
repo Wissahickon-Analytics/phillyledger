@@ -18,10 +18,12 @@ from checkedtables.words import Document
 from datadesk.core.domain import ArchiveIndex, DocumentVersion, EditionKey, Period
 from datadesk.core.fetch import INDEX_PATH, pdf_key
 from datadesk.core.index import render_index
+from datadesk.core.records import Turn
 from datadesk.shell import cli
 from datadesk.shell.adapters.pdf_pdfplumber import PdfPlumberReader
 from datadesk.shell.cli import CropsStopped, crops_command, main
 from datadesk.shell.gather import CATALOG_PATH, RECORDS_PATH, REGISTRY_PATH, ROWS_PATH
+from datadesk.shell.ports import Rendered
 from datadesk.shell.report import (
     ROW_PAD,
     CropRow,
@@ -89,9 +91,9 @@ class KeepingReader:
         self.calls.append(f"words {list(pages)}")
         return self.inner.words(pdf, sha256, pages)
 
-    def render(self, pdf: bytes, page: int, dpi: int) -> bytes:
+    def render(self, pdf: bytes, page: int, dpi: int, turn: Turn) -> Rendered:
         self.calls.append(f"render {page} at {dpi}")
-        return self.inner.render(pdf, page, dpi)
+        return self.inner.render(pdf, page, dpi, turn)
 
     def tool(self) -> str:
         return self.inner.tool()
@@ -235,7 +237,7 @@ def test_each_band_is_cut_from_the_page_its_row_names(tmp_path: Path) -> None:
 
 @pytest.mark.parametrize("page", [1, 2], ids=["upright", "turned"])
 def test_a_band_of_an_empty_stretch_holds_no_ink(page: int) -> None:
-    png = PdfPlumberReader().render(PDF, page, DPI)
+    png = PdfPlumberReader().render(PDF, page, DPI, Turn.NONE).png
     band = Image.open(BytesIO(row_band(png, Line(page, (), Box(72, 300, 400, 307.44)), DPI)))
     assert band.width == SIZES[page][0]
     assert 0 <= band.height - (7.44 + 2 * ROW_PAD) * SCALE < 2
@@ -244,7 +246,7 @@ def test_a_band_of_an_empty_stretch_holds_no_ink(page: int) -> None:
 
 @pytest.mark.parametrize("page", [1, 2], ids=["upright", "turned"])
 def test_a_band_at_the_edge_of_the_page_stays_inside_the_image(page: int) -> None:
-    png = PdfPlumberReader().render(PDF, page, DPI)
+    png = PdfPlumberReader().render(PDF, page, DPI, Turn.NONE).png
     bottom = SIZES[page][1] / SCALE
     for box in (Box(72, 0, 400, 7.44), Box(72, bottom - 7.44, 400, bottom)):
         band = Image.open(BytesIO(row_band(png, Line(page, (), box), DPI)))

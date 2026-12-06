@@ -24,6 +24,7 @@ from datadesk.core.context import Refused, RepoSnapshot
 from datadesk.core.fetch import FetchPlan, pdf_key
 from datadesk.core.listings import Listing, parse_listing
 from datadesk.core.parse_plan import WordJob, word_key
+from datadesk.core.records import Turn
 from datadesk.core.release.plan import (
     ReleaseBlocked,
     ReleaseInputs,
@@ -302,7 +303,7 @@ def crops_command(
         data = store.get(pdf_key(sha))
         for page in merged_document(cache, [key]).pages:
             pages[sha, page.number] = page
-            images[sha, page.number] = pdf.render(data, page.number, CROP_DPI)
+            images[sha, page.number] = pdf.render(data, page.number, CROP_DPI, Turn.NONE).png
     written = [
         _write(folder / "pages" / f"{stems[sha]}_p{number}.png", image)
         for (sha, number), image in images.items()

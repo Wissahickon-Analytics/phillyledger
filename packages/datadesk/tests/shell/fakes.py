@@ -9,6 +9,7 @@ from botocore.awsrequest import AWSPreparedRequest, AWSResponse
 from checkedtables.refs import Sha256
 from checkedtables.words import Document, Page
 from datadesk.core.parse_plan import WordKey
+from datadesk.core.records import Turn
 from datadesk.shell.adapters.s3 import S3Store
 from datadesk.shell.ports import (
     Condition,
@@ -19,6 +20,7 @@ from datadesk.shell.ports import (
     IfMatch,
     ObjectStore,
     PreconditionFailed,
+    Rendered,
 )
 
 FIXTURE_TOOL = (
@@ -88,7 +90,7 @@ class FakePdf:
     def words(self, pdf: bytes, sha256: Sha256, pages: Sequence[int]) -> Document:
         raise NotImplementedError
 
-    def render(self, pdf: bytes, page: int, dpi: int) -> bytes:
+    def render(self, pdf: bytes, page: int, dpi: int, turn: Turn) -> Rendered:
         raise NotImplementedError
 
     def tool(self) -> str:
@@ -156,7 +158,7 @@ class FixtureReader:
         held = (page for page in self.pages[pdf] if not pages or page.number in pages)
         return Document(sha256, tuple(under(page, sha256) for page in held))
 
-    def render(self, pdf: bytes, page: int, dpi: int) -> bytes:
+    def render(self, pdf: bytes, page: int, dpi: int, turn: Turn) -> Rendered:
         raise NotImplementedError
 
     def tool(self) -> str:
