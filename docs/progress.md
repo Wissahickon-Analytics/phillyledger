@@ -327,7 +327,7 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   December 11 rewords the check (decision 35): nine of the 12 known residual cells reproduce,
   and the three of FY2008 Q2 whose sums hold a null reading are named. A check set that names
   no table now stops its edition, and `proof_of` matches a covered failure whole. Counted as
-  design section 12 counts: `core/acks_migrate.py` 134 (estimate 140), `shell/loaders/acks.py`
+  design section 12 counts: `core/acks_migrate.py` 145 (estimate 140), `shell/loaders/acks.py`
   197 (new), `checks/acks.py` 137 (190, from 130), `core/checks/run.py` 172 (150, from 152),
   `core/release/proof.py` 67 (110, from 64), `core/context.py` 118 (80, from 117),
   `core/records.py` 183 (from 177, and 380 with `shell/loaders/records.py` against 370),

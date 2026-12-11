@@ -426,7 +426,7 @@ to `docs/plans/step-07.md`.
   forbid `yaml`. `load_legacy_acks` is its one reader. Design sections 3.2 and 12.5.
 - **The size of the acknowledgment modules** (December 11, 2026, S7-G). Counted as design
   section 12 counts, `shell/loaders/acks.py` holds 197 lines, which no estimate held, so the
-  totals of section 12.4 take it with one more module. `core/acks_migrate.py` holds 134
+  totals of section 12.4 take it with one more module. `core/acks_migrate.py` holds 145
   (estimate 140). Design section 12.
 - **The held reports' gates hold the 76** (December 11, 2026, S7-G).
   `test_each_held_report_passes_its_gate` held the 50 text editions until the scans' residuals
