@@ -877,7 +877,7 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
   - `CLAUDE.md` says `datadesk fixture` reads the archived PDF. For a scan's page it reads the
     envelope and never the PDF, and design section 11's paragraph on fixtures has the same gap
     (86-18, pull request 86). Pull request 87 put the envelope in `CLAUDE.md`'s line, and the
-    design's paragraph still has the gap..
+    design's paragraph still has the gap.
   - Design section 2.2 says "a turn is never silently passed over". A `[[table_pages]]` record with
     a turn, on a file with no OCR word source, loads and sends nothing to OCR. No record does this
     (86-19, pull request 86).
@@ -1067,7 +1067,9 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
   - The released test builds its rows with `rows_of`, not `plan_release`. S7-I's pinned release
     files must hold none of the 48 older withheld cells. Nested under it: no test holds the Fire
     line's `note` and `read_by` to the owner's reading; restoring the agent's note and `read_by`
-    passes (90-2, pull request 90).
+    passes (90-2, pull request 90). The first half closed by pull request 91:
+    `test_no_file_of_the_plan_of_the_76_tables_holds_a_withheld_cell_or_a_row_of_fy2008_q2` reads
+    the rows of the Parquet and CSV files of `plan_release`. The Fire line's half stays open.
   - A resolved line's `entity_id` is never read (90-3, pull request 90).
   - Design section 8.3 says the baseline holds "each old `value_text` as printed". It holds the old
     release's text, misreads included, as Fire's 2,426 shows (90-4, pull request 90).
@@ -1075,3 +1077,25 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     None exists (90-5, pull request 90).
   - The rows file cannot swap two departments in one edition, since the schema refuses a key used
     twice. A test of a one-edition swap would need another way in (90-7, pull request 90).
+  - `test_an_edition_that_waits_for_ocr_is_left_out_and_the_others_release` parses each job's file
+    but not its word keys. A mutant of the OCR key selection that drops a page number from every
+    later scan once one scan lacks it blocks five more editions, and the test still passes. The
+    test should parse each job from its own `word_keys`, as `run_parse` does. From Codex's read of
+    the fix, under rule 2 (91-1, pull request 91).
+  - A superseded file's parse passes its gate when the index's current file has no parse, so its
+    rows would release in place of the current file's. No index holds a superseding version, and
+    `plan_parse` plans current versions only (91-2, pull request 91).
+  - F007, F029 and F075 named the step 7 plan, and no pull request of step 7 built them.
+    `docs/plan-notes.md` gives them to step 8 (91-3, pull request 91).
+  - `core/checks/run.py` holds 202 lines against 150, and `shell/report.py` 218 against 140
+    (91-4, pull request 91).
+  - `BlockedEdition` carries no reason, so the reason FY2008 Q2 is withheld lives in a dataset
+    note. A reason on the manifest's withheld entry would change the manifest's shape, which the
+    reader of step 13 reads (91-5, pull request 91).
+  - `docs/plan-notes.md` says S7-I moved 67-3 to the step 8 notes, and 72-4 and 73-21 to the step
+    13 notes, by shape 14 of `docs/plans/step-07.md`. Shape 14 places 67-1, 73-10, 73-14, 73-20
+    and 73-1 only, and `docs/deviations/step-07.md` says the build placed the other three. From
+    the Fable read (91-6, pull request 91).
+  - `docs/deviations/step-07.md` says `render_plan` prints each note "after the dataset's counts".
+    It prints every dataset's notes after every dataset's counts, which is the same with one
+    dataset. From the Fable read (91-7, pull request 91).
