@@ -1,8 +1,18 @@
-# Scopes that Table P-1 prints as one row and the City runs as several departments. No page
-# names a group, so a group has no name. Its P-1 label is an alias in aliases/qcmr_positions.toml.
+# Scopes that Table P-1 prints as one row and the City runs as several departments. A group
+# that a page names has that name, and a group that no page names reaches its P-1 label through
+# an alias in aliases/qcmr_positions.toml.
 
-# Streets with Sanitation through FY2025 (QPOS-Q12). FY2025 Q4 prints Streets as 1,652 General
-# and 674 Other actual. FY2026 Q1 prints those prior-year counts under Sanitation and Streets.
+# City Rep. / Commerce, which the four FY2008 editions print as one row and FY2009 Q1 prints as
+# City Representative and Commerce (QPOS-Q13). Aviation is a member as it is of Commerce with
+# Aviation below, by the footnote of the FY2024 grids.
+[[group]]
+id = "phl_group_city_representative_commerce"
+names = [{ value = "City Rep. / Commerce", last_fy = 2008 }]
+members = ["phl_dept_city_representative", "phl_dept_commerce", "phl_dept_aviation"]
+
+# Streets with Sanitation in FY2018 to FY2025 (QPOS-Q12). FY2025 Q4 prints Streets as 1,652
+# General and 674 Other actual. FY2026 Q1 prints those prior-year counts under Sanitation and
+# Streets. Its Streets is the department of FY2008 to FY2017 (decision 33).
 [[group]]
 id = "phl_group_streets_sanitation"
 members = ["phl_dept_streets", "phl_dept_streets_sanitation"]

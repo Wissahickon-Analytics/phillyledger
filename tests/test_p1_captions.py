@@ -2,7 +2,7 @@ import re
 from dataclasses import replace
 from functools import cache
 
-from packages.datadesk.tests.fixtures.p1 import RUNS, SCAN_RUNS, ScanRun
+from packages.datadesk.tests.fixtures.p1 import RUNS, SCAN_RUNS, P1Run
 from tests.test_p1_pages import fixture_page, grid_of, stem
 from tests.test_qcmr_positions import context
 from tests.test_registry_data import versions
@@ -47,12 +47,12 @@ def test_each_p1_caption_is_printed_over_its_column_and_holds_no_title_or_fiscal
 
 
 @cache
-def scan_parse(run: ScanRun) -> ParseResult:
+def scan_parse(run: P1Run) -> ParseResult:
     pages = tuple(fixture_page(stem(run.edition, number)) for number in run.grid)
     return parse(Document(versions()[run.edition].sha256, pages), context(run.edition))
 
 
-def scan_cut(run: ScanRun) -> CutPages:
+def scan_cut(run: P1Run) -> CutPages:
     result = scan_parse(run)
     assert isinstance(result, Parsed), f"{run.edition}: {result}"
     (cut,) = result.cuts

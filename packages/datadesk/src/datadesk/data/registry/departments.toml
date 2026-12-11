@@ -1,6 +1,8 @@
 # Departments, with each name as the pages print it and the fiscal years it holds in.
 # A department keeps its id from the old repo's config/entities.yml. A spelling that changes
-# inside a fiscal year is an alias with the shas of its editions, in aliases/.
+# inside a fiscal year is an alias with the shas of its editions, in aliases/. Where no page
+# says whether two names are one department, the old registry's reading holds (shape 6 of
+# docs/plans/step-07.md).
 
 [[department]]
 id = "phl_dept_atwater_kent_museum"
@@ -20,11 +22,25 @@ names = [{ value = "Board of Ethics" }]
 
 [[department]]
 id = "phl_dept_board_of_pensions"
-names = [{ value = "Board of Pensions" }]
+names = [
+  { value = "Bd. of Pensions", last_fy = 2010 },
+  { value = "Board of Pensions", first_fy = 2011 },
+]
 
 [[department]]
 id = "phl_dept_board_of_revision_of_taxes"
-names = [{ value = "Board of Revision of Taxes" }]
+names = [
+  { value = "Bd. of Revision of Taxes", last_fy = 2010 },
+  { value = "Board of Revision of Taxes", first_fy = 2011 },
+]
+
+[[department]]
+id = "phl_dept_camp_william_penn"
+names = [{ value = "Camp William Penn" }]
+
+[[department]]
+id = "phl_dept_capital_program_office"
+names = [{ value = "Capital Program Office, Mayor-" }]
 
 [[department]]
 id = "phl_dept_citizens_police_oversight_commission"
@@ -54,6 +70,10 @@ names = [{ value = "City Treasurer" }]
 id = "phl_dept_civil_service_commission"
 names = [{ value = "Civil Service Commission" }]
 
+[[department]]
+id = "phl_dept_clerk_of_quarter_sessions"
+names = [{ value = "Clerk of Quarter Sessions" }]
+
 # Commerce labels the group Commerce with Aviation through FY2023 (decision 21).
 [[department]]
 id = "phl_dept_commerce"
@@ -62,6 +82,11 @@ names = [{ value = "Commerce", first_fy = 2024 }]
 [[department]]
 id = "phl_dept_district_attorney"
 names = [{ value = "District Attorney" }]
+
+# Fairmount Park prints beside Parks and Recreation through FY2011 (QPOS.md, section 11).
+[[department]]
+id = "phl_dept_fairmount_park"
+names = [{ value = "Fairmount Park" }]
 
 [[department]]
 id = "phl_dept_finance"
@@ -116,34 +141,53 @@ names = [{ value = "Licenses & Inspections" }]
 
 [[department]]
 id = "phl_dept_l_and_i_board_of_building_standards"
-names = [{ value = "L&I-Board of Building Standards" }]
+names = [
+  { value = "Board of Building Standards", last_fy = 2013 },
+  { value = "L&I-Board of Building Standards", first_fy = 2014 },
+]
 
 [[department]]
 id = "phl_dept_l_and_i_board_of_l_and_i_review"
-names = [{ value = "L&I-Board of L & I Review" }]
+names = [
+  { value = "Board of L & I Review", last_fy = 2013 },
+  { value = "L&I-Board of L & I Review", first_fy = 2014 },
+]
 
 [[department]]
 id = "phl_dept_l_and_i_zoning_board_of_adjustment"
-names = [{ value = "L&I-Zoning Board of Adjustment" }]
+names = [
+  { value = "Zoning Board of Adjustment", last_fy = 2013 },
+  { value = "L&I-Zoning Board of Adjustment", first_fy = 2014 },
+]
 
 [[department]]
 id = "phl_dept_managing_directors_office"
-names = [{ value = "Managing Director's Office" }]
+names = [
+  { value = "Managing Director (MDO)", last_fy = 2013 },
+  { value = "Managing Director's Office", first_fy = 2014 },
+]
 
 [[department]]
 id = "phl_dept_mayors_office"
-names = [{ value = "Mayor's Office" }]
+names = [
+  { value = "Mayor", last_fy = 2013 },
+  { value = "Mayor's Office", first_fy = 2014 },
+]
 
 [[department]]
 id = "phl_dept_mayors_office_of_community_empowerment_and_oppo"
 names = [
-  { value = "Mayor's Off. of Comm Empowerment/Oppor.", last_fy = 2020 },
+  { value = "Mayor's Office of Comm. Svcs.", last_fy = 2013 },
+  { value = "Mayor's Off. of Comm Empowerment/Oppor.", first_fy = 2014, last_fy = 2020 },
   { value = "Mayor's Office-Comm. Empowerment & Opp.", first_fy = 2021 },
 ]
 
 [[department]]
 id = "phl_dept_mayors_office_of_transportation_and_utilities"
-names = [{ value = "Mayor's Office of Transportation & Utilities" }]
+names = [
+  { value = "Mayor's Office of Transportation", last_fy = 2013 },
+  { value = "Mayor's Office of Transportation & Utilities", first_fy = 2014 },
+]
 
 [[department]]
 id = "phl_dept_neighborhood_community_action_centers"
@@ -156,14 +200,16 @@ names = [{ value = "Mural Arts Program" }]
 [[department]]
 id = "phl_dept_office_of_arts_and_culture"
 names = [
-  { value = "Office of Arts and Culture", last_fy = 2025 },
+  { value = "Mayor - Office of Arts and Culture", last_fy = 2013 },
+  { value = "Office of Arts and Culture", first_fy = 2014, last_fy = 2025 },
   { value = "Creative Philadelphia", first_fy = 2026 },
 ]
 
 [[department]]
 id = "phl_dept_office_of_behavioral_health_and_intellectual_dis"
 names = [
-  { value = "Office of Behavioral Hlth/Intel. disAbility", last_fy = 2020 },
+  { value = "Off. of Behavioral Hlth/Mental Retard. Svcs.", last_fy = 2013 },
+  { value = "Office of Behavioral Hlth/Intel. disAbility", first_fy = 2014, last_fy = 2020 },
   { value = "Office of Behavioral Hlth & Intellectual disAbility", first_fy = 2021 },
 ]
 
@@ -190,21 +236,32 @@ names = [{ value = "Office of Education" }]
 [[department]]
 id = "phl_dept_office_of_homeless_services"
 names = [
-  { value = "Office of Supportive Housing", last_fy = 2016 },
+  { value = "Off. of Supportive Housing", last_fy = 2013 },
+  { value = "Office of Supportive Housing", first_fy = 2014, last_fy = 2016 },
   { value = "Office of Homeless Services", first_fy = 2017 },
 ]
 
 [[department]]
 id = "phl_dept_office_of_housing_and_community_development"
-names = [{ value = "Office of Housing & Comm. Development" }]
+names = [
+  { value = "Office of Housing and Community Develop.", last_fy = 2013 },
+  { value = "Office of Housing & Comm. Development", first_fy = 2014 },
+]
 
 [[department]]
 id = "phl_dept_office_of_human_resources"
-names = [{ value = "Office of Human Resources" }]
+names = [
+  { value = "Personnel", last_fy = 2009 },
+  { value = "Office of Human Resources", first_fy = 2010 },
+]
 
 [[department]]
 id = "phl_dept_office_of_innovation_and_technology"
-names = [{ value = "Office of Innovation and Technology" }]
+names = [
+  { value = "Information Services, Mayor's Office of", last_fy = 2009 },
+  { value = "Division of Technology", first_fy = 2010, last_fy = 2011 },
+  { value = "Office of Innovation and Technology", first_fy = 2012 },
+]
 
 [[department]]
 id = "phl_dept_office_of_planning_and_development"
@@ -212,7 +269,10 @@ names = [{ value = "Office of Planning and Development" }]
 
 [[department]]
 id = "phl_dept_office_of_the_inspector_general"
-names = [{ value = "Office of the Inspector General" }]
+names = [
+  { value = "Mayor - Office of the Inspector General", last_fy = 2013 },
+  { value = "Office of the Inspector General", first_fy = 2014 },
+]
 
 [[department]]
 id = "phl_dept_office_of_property_assessment"
@@ -258,6 +318,11 @@ names = [{ value = "Public Property" }]
 id = "phl_dept_records"
 names = [{ value = "Records" }]
 
+# Recreation prints through FY2010, and Parks and Recreation from FY2011 (QPOS.md, section 11).
+[[department]]
+id = "phl_dept_recreation"
+names = [{ value = "Recreation" }]
+
 [[department]]
 id = "phl_dept_register_of_wills"
 names = [{ value = "Register of Wills" }]
@@ -277,17 +342,15 @@ names = [
 id = "phl_dept_sheriff"
 names = [{ value = "Sheriff" }]
 
-# Streets labels the group Streets with Sanitation in FY2018 to FY2025 (QPOS-Q12).
+# One department, named Streets - Transportation in FY2014 to FY2017 (decision 33). Streets
+# labels the group Streets with Sanitation in FY2018 to FY2025 (QPOS-Q12).
 [[department]]
 id = "phl_dept_streets"
 names = [
   { value = "Streets", last_fy = 2013 },
+  { value = "Streets - Transportation", first_fy = 2014, last_fy = 2017 },
   { value = "Streets", first_fy = 2026 },
 ]
-
-[[department]]
-id = "phl_dept_streets_transportation"
-names = [{ value = "Streets - Transportation" }]
 
 [[department]]
 id = "phl_dept_water"
@@ -303,3 +366,7 @@ names = [
 [[department]]
 id = "phl_dept_youth_commission"
 names = [{ value = "Youth Commission" }]
+
+[[department]]
+id = "phl_dept_zoning_code_commission"
+names = [{ value = "Zoning Code Commission" }]

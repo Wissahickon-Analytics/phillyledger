@@ -126,7 +126,7 @@ PRINTED_ENTITIES = {
     "Sanitation": "phl_dept_streets_sanitation",
     "Sheriff": "phl_dept_sheriff",
     "Streets - Sanitation": "phl_dept_streets_sanitation",
-    "Streets - Transportation": "phl_dept_streets_transportation",
+    "Streets - Transportation": "phl_dept_streets",
     "Water": "phl_dept_water",
     "Water Rate Board": "phl_dept_water_sewer_and_stormwater_rate_board",
     "Water,Sewer & Stormwater Rate Board": "phl_dept_water_sewer_and_stormwater_rate_board",
@@ -365,10 +365,7 @@ def test_streets_is_two_rows_then_one_group_across_fy2018() -> None:
         RowKey.of(dept="phl_dept_streets_sanitation"),
         "phl_dept_streets_sanitation",
     )
-    assert transportation == (
-        RowKey.of(dept="phl_dept_streets_transportation"),
-        "phl_dept_streets_transportation",
-    )
+    assert transportation == (RowKey.of(dept="phl_dept_streets"), "phl_dept_streets")
     assert group == (RowKey.of(group="streets_with_sanitation"), "phl_group_streets_sanitation")
     assert {sanitation[0], transportation[0]} & keys_of(september) == set()
     assert group[0] not in keys_of(june)
