@@ -1887,7 +1887,8 @@ class ReleaseRow:
     reading: Reading
     review_id: str | None          # the reading that gave the value, or accepted the cell as null
     page: int
-    box: str                       # "x0,top,x1,bottom" rounded to 0.01 pt; a blank cell's lane across its line
+    box: str                       # "x0,top,x1,bottom" rounded to 0.01 pt; for a blank cell,
+                                   # its lane across its row's line
     word_source: SourceKind
     proof: Proof
     bound_by: BoundBy
@@ -2722,7 +2723,9 @@ def illegible_pages(notes: Sequence[EditionNote], sha: Sha256,
 def declared_run(records: Sequence[TablePages], table: str) -> tuple[PageRun | None, frozenset[str]]: ...
     # the run a TablePages record names for this table, and its id for the used set; raises
     # ValueError when two records name the table
-def blank_cells(table: Table, notes: Sequence[EditionNote]) -> tuple[tuple[Finding, ...], frozenset[str]]: ...
+def blank_cells(
+    table: Table, notes: Sequence[EditionNote]
+) -> tuple[tuple[Finding, ...], frozenset[str]]: ...
     # step 7 (S7-E, 68-2): a BLOCK blank_cell finding, on the row's page with the subject
     # "<sha8>:<table>:<row key>", for each cell of a printed column that holds no word, unless
     # a BLANK_CELL note on the table's file names its page, label_printed(row.label) and its
@@ -5514,11 +5517,11 @@ command.
 
 `fetch` catches every exception raised after the settings load, while it builds `Deps`, runs the
 fetch or prints the plan. `fixture` does the same while it builds its ports, writes the fixtures
-or prints their paths, and `crops` while it reads the working directory, builds its ports, writes
+or prints their paths, `crops` while it reads the working directory, builds its ports, writes
 the images or prints their paths, and `readings` while it reads the working directory, builds
-its ports, writes the sheets or prints their paths. `check` and `release` do the same while they read the working
-directory, build `Deps`, parse, check, plan, publish or print, and `ocr` while it builds its
-ports, plans, calls Textract, puts an envelope or prints. The `datadesk` script exits with these
+its ports, writes the sheets or prints their paths. `check` and `release` do the same while
+they read the working directory, build `Deps`, parse, check, plan, publish or print, and `ocr`
+while it builds its ports, plans, calls Textract, puts an envelope or prints. The `datadesk` script exits with these
 codes for these reasons.
 
 - **0.** A run that ends normally, or help.
@@ -5526,10 +5529,9 @@ codes for these reasons.
 - **1.**
   - A refused input (a `MissingSettings`, a saved folder that `SavedHttp` refuses, a
     `FetchStopped`, a `FixtureStopped`, a `CropsStopped`, a `ReadingsStopped`, a `CheckStopped`,
-    a `ReleaseStopped`, an `OcrStopped`, or a release id or accepted sha that is not one), an `EffectError`, an
-    `IntegrityError`, a `StagingCorrupted` or, from `fetch`, `ocr` and `release`, a
-    `PreconditionFailed`. The command writes
-    a message on stderr.
+    a `ReleaseStopped`, an `OcrStopped`, or a release id or accepted sha that is not one), an
+    `EffectError`, an `IntegrityError`, a `StagingCorrupted` or, from `fetch`, `ocr` and
+    `release`, a `PreconditionFailed`. The command writes a message on stderr.
   - From `check`, an edition whose gate does not pass, and from `release`, a blocked plan. The
     command prints the gates or the plan on stdout.
   - Any other exception that the command catches, a `KeyboardInterrupt` included. The command
