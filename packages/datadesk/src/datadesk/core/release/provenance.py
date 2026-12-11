@@ -87,9 +87,9 @@ def _problem(
     review = _review_id(cell)
     if review is None:
         read = floored(read, own, floor)
+    elif review not in readings:
+        return f"the cell names the reading {review}, which the records lack"
     else:
-        if review not in readings:
-            return f"the cell names the reading {review}, which the records lack"
         match apply_reading(read, own, source, readings[review]):
             case Finding() as refused:
                 return f"the reading {review} does not apply: {refused.message}"

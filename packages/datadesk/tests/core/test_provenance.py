@@ -135,7 +135,6 @@ def ocr_table(first: Cell) -> Table:
 
 
 def test_the_floor_applies_as_assemble_applies_it() -> None:
-    # 68-16
     low = Unreadable("126", (ref(1),), UnreadableReason.LOW_CONFIDENCE)
     assert mismatches(ocr_table(low), doc=LOW_DOC) == []
     [kept] = mismatches(ocr_table(ocr(FINANCE_126)), doc=LOW_DOC)
@@ -144,7 +143,6 @@ def test_the_floor_applies_as_assemble_applies_it() -> None:
 
 
 def test_a_named_reading_of_another_box_or_source_does_not_apply() -> None:
-    # 68-4
     elsewhere = replace(READING, box=Box(200.0, 0.0, 230.0, 12.0))
     other = replace(READING, source=SourceKind.OCR)
     for reading in (elsewhere, other):

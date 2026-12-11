@@ -22,6 +22,7 @@ from checkedtables.words import Page
 from datadesk.core.checks.run import CheckedEdition, check_all
 from datadesk.core.codec import render_fixture
 from datadesk.core.context import Refused, RepoSnapshot
+from datadesk.core.domain import DocumentVersion
 from datadesk.core.fetch import FetchPlan, pdf_key
 from datadesk.core.listings import Listing, parse_listing
 from datadesk.core.ocr import ocr_pages
@@ -425,6 +426,7 @@ def readings_command(
         case _:
             assert_never(repo)
     editions: dict[str, list[ReviewedReading]] = {}
+    versions: dict[Sha256, DocumentVersion] = {}
     for reading in (reading for file in repo.records.files for reading in file.readings):
         version = repo.index.by_sha(reading.doc_sha256)
         if version is None:
@@ -432,6 +434,7 @@ def readings_command(
                 f"the index holds no file with sha256 {reading.doc_sha256}, which the reading "
                 f"{reading.id} names"
             )
+        versions[reading.doc_sha256] = version
         editions.setdefault(version.edition.stem(), []).append(reading)
     images: dict[tuple[Sha256, int], bytes] = {}
     sheets: list[ReadingSheet] = []
@@ -440,7 +443,7 @@ def readings_command(
         for reading in readings:
             at = (reading.doc_sha256, reading.page)
             if at not in images:
-                turn = _turn_of(repo, reading.doc_sha256, reading.page)
+                turn = _turn_of(repo, versions[reading.doc_sha256], reading.page)
                 data = store.get(pdf_key(reading.doc_sha256))
                 images[at] = pdf.render(data, reading.page, CROP_DPI, turn).png
         crops = [
@@ -452,12 +455,9 @@ def readings_command(
     return tuple(sheets)
 
 
-def _turn_of(repo: RepoSnapshot, sha: Sha256, page: int) -> Turn:
+def _turn_of(repo: RepoSnapshot, version: DocumentVersion, page: int) -> Turn:
     """Return the turn of the `TablePages` record that declares a page of a file, or NONE."""
-    version = repo.index.by_sha(sha)
-    if version is None:
-        return Turn.NONE
-    declared = records_for(repo.records, sha, version.edition.period).table_pages
+    declared = records_for(repo.records, version.sha256, version.edition.period).table_pages
     turns = [record.turn for record in declared if record.first <= page <= record.last]
     return turns[0] if turns else Turn.NONE
 

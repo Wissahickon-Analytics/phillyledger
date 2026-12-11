@@ -631,7 +631,6 @@ def test_a_reading_the_rule_accepts_keeps_the_digits_seen(
 
 
 def test_a_reading_of_another_source_or_box_is_stale_for_the_cell() -> None:
-    # 68-4
     _, cell_words = cash_row("2918")
     cell = lex_cell(cell_words, CASH, OCR)
     reading = record("2918", "291.8", cell_words)
@@ -651,7 +650,6 @@ def test_apply_reading_refuses_words_that_are_not_the_cell_s() -> None:
 
 
 def test_a_text_layer_reading_of_a_confusable_is_refused_and_an_ocr_one_is_not() -> None:
-    # Design section 16.2, clause 6
     page = page_from_text("15030B", SHA, PAGE)
     cell = lex_cell(page.words, MONEY, TEXT_LAYER)
     printed = replace(record("15030B", "150308", page.words), source=TEXT_LAYER)
@@ -662,7 +660,7 @@ def test_a_text_layer_reading_of_a_confusable_is_refused_and_an_ocr_one_is_not()
 
 
 def test_a_confirmation_on_a_text_layer_waits_for_step_8() -> None:
-    # Design section 16.2, clause 8: rows 36 and 37 of VAL section 3.2.1 join on a text layer
+    # Rows 36 and 37 of VAL section 3.2.1, which join on a text layer
     for texts in (("1", "37,332,523"), ("67,215,504.0", "0")):
         page = page_from_text(" ".join(texts), SHA, PAGE)
         cell = lex_cell(page.words, MONEY, TEXT_LAYER)
@@ -674,7 +672,6 @@ def test_a_confirmation_on_a_text_layer_waits_for_step_8() -> None:
 
 
 def test_an_ocr_reading_that_confirms_its_amount_keeps_its_number_and_sign() -> None:
-    # Design section 16.2, clause 8
     for text in ("(0.0)", "-0.0", "1,234.5 *", "291.8"):
         page = page_from_text(f"#ocr\n{text}", SHA, PAGE)
         cell = lex_cell(page.words, CASH, OCR)

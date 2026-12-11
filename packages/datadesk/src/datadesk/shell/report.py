@@ -323,7 +323,7 @@ def reading_crop(page_png: bytes, box: Box, dpi: int) -> bytes:
     `page_png` is the page as `PdfReader.render` draws it at `dpi` in its upright frame, the
     frame of its words and of the reading's box, so a point is `dpi` / 72 pixels. The pad of
     four points shows a little of the cell's neighbours, so a person sees which cell it is.
-    The crop is out to whole pixels and inside the image.
+    The crop rounds out to whole pixels and stays inside the image.
 
     Returns
     -------

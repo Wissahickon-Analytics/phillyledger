@@ -1,10 +1,10 @@
 """Records that a person writes about an edition's file, such as a note on what it prints.
 
 Step 5 builds `TablePages`, `declared_run` and `illegible_pages`, which the parsers call, and
-step 7 `blank_cells`. Each
-kind of record joins `RecordsFile` and `EditionRecords` with its loader, at the step that writes
-the first record of the kind (design section 2.2). Step 7 starts with `WordSourcePlan`, and
-`TablePages` joins with the turn of a scan's pages.
+step 7 `blank_cells`. Each kind of record joins `RecordsFile` and `EditionRecords` with its
+loader, at the step that writes the first record of the kind (design section 2.2). Step 7
+starts with `WordSourcePlan`, then `TablePages` joins with the turn of a scan's pages, and
+notes and readings join for the scans' cells.
 """
 
 from collections.abc import Sequence

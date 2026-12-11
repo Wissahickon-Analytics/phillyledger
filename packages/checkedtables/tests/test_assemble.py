@@ -196,7 +196,6 @@ def test_a_reading_changes_a_cell_and_is_named_in_used() -> None:
 
 
 def test_a_text_layer_that_prints_a_confusable_takes_no_reading_of_it_as_a_digit() -> None:
-    # Design section 16.2, clause 6
     cut = cut_of(values("Parks", "1o4", "3", "14", "4", "2"))
     record = reading(cut, "1o4", seen="1o4", read="104", source=SourceKind.TEXT_LAYER)
     built = assembled(cut, CellRecords((record,), (), FLOOR))
@@ -405,7 +404,6 @@ def test_a_count_cell_of_two_number_words_takes_a_null_reading_alone() -> None:
 
 
 def test_an_ocr_dash_under_the_floor_is_low_confidence_whatever_a_dash_rule_says() -> None:
-    # F027
     cut = cut_of(values("Parks", "-", "3", "14", "4", "2"), confidence={"-": 10.0})
     zero = DashRule("d1", "staff", ("first_general",), EveryRow(), DashMeaning.ZERO, "page 2")
     built = assembled(cut, CellRecords((), (zero,), FLOOR))
@@ -416,7 +414,6 @@ def test_an_ocr_dash_under_the_floor_is_low_confidence_whatever_a_dash_rule_says
 
 
 def test_one_ocr_word_of_a_cell_under_the_floor_makes_the_cell_low_confidence() -> None:
-    # F039
     cut = cut_of(values("Parks", "12 *", "3", "14", "4", "2"), confidence={"*": 50.0})
     built = assembled(cut)
     assert codes(built) == ["unreadable_cell"]
@@ -424,7 +421,6 @@ def test_one_ocr_word_of_a_cell_under_the_floor_makes_the_cell_low_confidence() 
 
 
 def test_a_refused_or_stale_reading_leaves_a_cell_under_the_floor_unreadable() -> None:
-    # F028
     cut = cut_of(values("Parks", "12", "3", "14", "4", "2"), confidence={"12": 94.9})
     refused = reading(cut, "12", seen="12", read="13", source=SourceKind.OCR)
     stale = reading(cut, "Parks", "12", seen="12", read="12", source=SourceKind.OCR)
@@ -436,7 +432,6 @@ def test_a_refused_or_stale_reading_leaves_a_cell_under_the_floor_unreadable() -
 
 
 def test_each_cell_is_lexed_with_the_source_of_its_own_page() -> None:
-    # F038
     def lines_of(number: int, ocr: str, *rows: str) -> PageLines:
         text = "\n".join((header(), *rows))
         built = page_from_text(f"{ocr}{text}", SHA, number)

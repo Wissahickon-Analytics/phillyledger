@@ -292,7 +292,7 @@ def checked_with(doc: Document, snapshot: RepoSnapshot) -> CheckedEdition:
 
 
 def test_a_number_made_blank_in_a_copy_of_a_fixture_stops_its_gate() -> None:
-    # 68-2: a number the words miss fails no check, since a check that lacks an operand passes
+    # A number the words miss fails no check, since a check that lacks an operand passes
     amount, blank = finance_133()
     (ref,) = amount.words
     checked = gate_of(LAST, blank)

@@ -480,10 +480,7 @@ def _null_notes(rows: Sequence[ReleaseRow]) -> tuple[str, ...]:
     """
     blank = sum(row.value is None and row.printed is None for row in rows)
     null = sum(row.value is None and row.review_id is not None for row in rows)
-    counted = (
-        (blank, _BLANK_NOTE),
-        (null, _NULL_NOTE),
-    )
+    counted = ((blank, _BLANK_NOTE), (null, _NULL_NOTE))
     return tuple(f"{text}: {count}." for count, text in counted if count)
 
 

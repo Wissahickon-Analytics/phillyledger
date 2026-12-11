@@ -85,13 +85,11 @@ def test_the_illegible_pages_are_the_header_illegible_notes_of_the_file_on_its_r
 
 
 def test_a_header_illegible_note_names_no_page_off_the_run_or_on_no_page() -> None:
-    # F066
     for note in (ILLEGIBLE, replace(ILLEGIBLE, page=None)):
         assert illegible_pages((note,), SHA, run_of(35, 37)) == (frozenset(), frozenset())
 
 
 def test_a_header_illegible_note_whose_text_its_page_does_not_print_names_no_page() -> None:
-    # F065
     for printed in ("GENERAL FUNDS", "", "Fire"):
         note = replace(ILLEGIBLE, printed=printed)
         assert illegible_pages((note,), SHA, run_of(36)) == (frozenset(), frozenset()), printed
