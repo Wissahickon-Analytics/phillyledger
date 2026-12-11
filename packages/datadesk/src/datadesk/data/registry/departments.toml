@@ -83,7 +83,6 @@ names = [{ value = "Commerce", first_fy = 2024 }]
 id = "phl_dept_district_attorney"
 names = [{ value = "District Attorney" }]
 
-# Fairmount Park prints beside Parks and Recreation through FY2011 (QPOS.md, section 11).
 [[department]]
 id = "phl_dept_fairmount_park"
 names = [{ value = "Fairmount Park" }]
@@ -318,7 +317,6 @@ names = [{ value = "Public Property" }]
 id = "phl_dept_records"
 names = [{ value = "Records" }]
 
-# Recreation prints through FY2010, and Parks and Recreation from FY2011 (QPOS.md, section 11).
 [[department]]
 id = "phl_dept_recreation"
 names = [{ value = "Recreation" }]

@@ -31,9 +31,6 @@ FORMS = {"{name}", "{name} - Total"}
 DROP = [r"^\(\d+\)\s", r"^NOTE:"]
 ESCAPE = re.compile(r"\\.")
 ID_SHAPE = re.compile(r"phl_[a-z0-9]+(_[a-z0-9]+)*")
-# Design section 5.1 gives the Streets group row its key, shape 15 of docs/plans/step-05.md the
-# Commerce one, and shape 6 of docs/plans/step-07.md the City Rep. / Commerce one. Each key holds
-# the words of the departments its group joins.
 GROUP_KEYS = {
     "phl_group_streets_sanitation": "group=streets_with_sanitation",
     "phl_group_commerce_aviation": "group=commerce_with_aviation",
@@ -366,8 +363,6 @@ def test_each_edition_alias_holds_in_the_editions_that_print_it_alone() -> None:
         for alias in registry().aliases
         if alias.editions
     }
-    # QPOS-Q09: the six spellings of the scans that OCR damaged, and the two Bd. of spellings of
-    # FY2011 Q1, the last edition to print them
     assert held == {
         "Fleet Management": {edition(FIRST)},
         "Creative Philadelphia": {edition("2025-03-31"), edition("2025-06-30")},

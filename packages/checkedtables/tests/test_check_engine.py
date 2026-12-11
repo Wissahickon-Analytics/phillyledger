@@ -145,7 +145,6 @@ def test_a_column_total_with_no_value_over_valued_parts_is_a_missing_total(check
 def test_an_unreadable_column_total_over_valued_parts_is_a_missing_operand(
     check: Check, accepted_by: str | None
 ) -> None:
-    # Decision 31: a null reading leaves the sums that need its cell unchecked
     unreadable = Unreadable("1o", WORDS, UnreadableReason.LOW_CONFIDENCE, accepted_by)
     rows = table(
         root(unreadable, BLANK, BLANK),

@@ -660,7 +660,6 @@ def test_a_text_layer_reading_of_a_confusable_is_refused_and_an_ocr_one_is_not()
 
 
 def test_a_lone_o_reads_as_zero_through_an_ocr_reading_alone() -> None:
-    # Decision 34: OCR read three printed zeros of the FY2008 scans as a letter
     for letter in ("O", "o"):
         ocr = page_from_text(f"#ocr\n{letter}", SHA, PAGE)
         cell = lex_cell(ocr.words, COUNT, OCR)

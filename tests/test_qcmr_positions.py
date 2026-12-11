@@ -50,8 +50,8 @@ DIGIT = re.compile(r"\d")
 # Each department and group label that the 152 grid pages print, without its footnote mark or
 # the page number in its margin, with the entity of its row. A label that names its entity in
 # some editions only is in SCOPED with them: the two seams (QPOS-Q12, decision 21), and Fleet
-# Management and Office of Arts and Culture with the names that replace them. The scans' OCR
-# spellings, as Sherlff, are aliases bound to their files (QPOS-Q09).
+# Management and Office of Arts and Culture with the names that replace them. A scan's OCR
+# spelling with a damaged letter, as Sherlff, is an alias bound to its file (QPOS-Q09).
 PRINTED_ENTITIES = {
     "Atwater Kent Musoum": "phl_dept_atwater_kent_museum",
     "Bd. of Pensions": "phl_dept_board_of_pensions",
@@ -401,6 +401,12 @@ def printed_label(edition: str, row: Row) -> str:
     return " ".join(w.text for w in kept if w.box.x1 >= left and not MARK.fullmatch(w.text))
 
 
+def exact_or_normalized_on_a_scan(run: P1Run, label: str, spellings: set[str]) -> bool:
+    if run in SCAN_RUNS:
+        return normalize_label(label) in {normalize_label(spelling) for spelling in spellings}
+    return label in spellings
+
+
 def test_each_department_label_is_a_registry_label() -> None:
     schema_file = tomllib.loads(SCHEMA_FILE.read_text(encoding="utf-8"))
     forms = {
@@ -432,12 +438,7 @@ def test_each_department_label_is_a_registry_label() -> None:
                 for name in written_spellings(row.entity, year, version.sha256)
                 for form in forms[row.entity]
             }
-            if run in SCAN_RUNS:
-                # The parse matches a scan's label through normalize_label, as "Fire Total"
-                found = normalize_label(label) in {normalize_label(s) for s in spellings}
-            else:
-                found = label in spellings
-            assert found, (run.edition, label, row.entity)
+            assert exact_or_normalized_on_a_scan(run, label, spellings), (run.edition, label)
             printed.add((label, row.entity))
             span = "scans" if run in SCAN_RUNS else "newer" if run in RUNS else "older"
             resolved[span] = resolved.get(span, 0) + 1
@@ -521,13 +522,11 @@ def test_city_rep_and_commerce_are_one_group_then_two_departments_across_fy2009(
     assert group[0] not in keys_of(september)
     (joined,) = [entity for entity in registry().entities if entity.id == group[1]]
     assert set(joined.members) == {city[1], "phl_dept_commerce", "phl_dept_aviation"}
-    # Commerce's prior year prints the group's count, so decision 32 withholds it
     assert printed_count(june, group[0], "actual_total") == 795
     assert printed_count(september, commerce[0], "prior_total") == 795
 
 
 def test_streets_is_the_department_then_streets_transportation_across_fy2014() -> None:
-    # Decision 33: Streets - Transportation is the Streets department in FY2014 to FY2017
     june, september = "qcmr:2013-06-30:none", "qcmr:2013-09-30:none"
     streets = (RowKey.of(dept="phl_dept_streets"), "phl_dept_streets")
     sanitation = (RowKey.of(dept="phl_dept_streets_sanitation"), "phl_dept_streets_sanitation")
@@ -556,7 +555,6 @@ def test_fairmount_park_and_recreation_then_parks_and_recreation_across_fy2011()
         ], edition
         absent = {fairmount[0], recreation[0], parks[0]} - {row[0] for _, row in printed}
         assert absent & keys_of(edition) == set(), edition
-    # Parks and Recreation's prior year prints Recreation's count, so decision 32 withholds it
     assert printed_count("qcmr:2010-06-30:none", recreation[0], "actual_total") == 456
     assert printed_count("qcmr:2010-09-30:none", parks[0], "prior_total") == 456
 

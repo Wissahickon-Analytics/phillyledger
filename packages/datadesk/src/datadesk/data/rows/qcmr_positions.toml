@@ -2,9 +2,8 @@
 # A row that names an entity carries no labels: the registry spells it (design section 7.2).
 # A row that some editions do not print has periods for the editions that do. A period starts
 # on the first day of the first quarter that prints the row, and ends on the last day of the
-# last quarter that prints it. It starts open when FY2008 Q1, the oldest edition, prints the
-# row, and ends open when FY2026 Q4, the newest, prints it. Fact numbers are those of
-# docs/plans/step-05.md, and step 7's those of docs/plans/step-07.md.
+# last quarter that prints it. Fact numbers are those of docs/plans/step-05.md, and step 7's
+# those of docs/plans/step-07.md.
 table = "qcmr_positions"
 key_part = "dept"
 root = "line=total_all_funds"
@@ -79,8 +78,6 @@ entity = "phl_dept_civil_service_commission"
 entity = "phl_dept_clerk_of_quarter_sessions"
 until = "2011-06-30"
 
-# Commerce labels this group from FY2009 Q1 through FY2023 Q4, and the department from FY2024
-# Q1 (fact 13).
 [[row]]
 key = "group=commerce_with_aviation"
 entity = "phl_group_commerce_aviation"
@@ -108,8 +105,6 @@ kind = "breakdown"
 parent = "dept=phl_dept_district_attorney"
 labels = ["Uniform"]
 
-# Fairmount Park and Recreation print through FY2010 Q4, Parks and Recreation from FY2011 Q1,
-# and Fairmount Park beside it through FY2011 Q4.
 [[row]]
 entity = "phl_dept_fairmount_park"
 until = "2011-06-30"

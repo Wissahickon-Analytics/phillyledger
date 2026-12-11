@@ -342,8 +342,6 @@ def test_a_null_reading_in_the_records_accepts_its_cell_through_parse_and_proven
 
 
 def test_a_null_reading_on_a_total_leaves_its_sums_unchecked_and_its_gate_passing() -> None:
-    # Decision 31, and follow-up 3 of pull request 87: a null reading on a total gave
-    # missing_total, which stopped its edition's release
     table = table_in(parsed_document(LAST))
     index = [column.name for column in table.columns].index("actual_total")
     root = table.row(RowKey.of(line="total_all_funds"))
