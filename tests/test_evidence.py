@@ -1,6 +1,7 @@
 import importlib.util
+import re
 from decimal import Decimal
-from itertools import takewhile
+from itertools import product, takewhile
 from pathlib import Path
 
 from tests.test_positions_names import KINDS, old_value, resolved, unique
@@ -27,6 +28,7 @@ CROP_HEADER = (
     "zoom_dpi",
 )
 NEEDED = ("edition", "entity_id", "column", "page", "old", "prints", "kind", "note", "read_by")
+GLYPH = re.compile(r"\[(\d+)\]|(.)")
 
 
 def probes() -> tuple[tuple[str, str, str, str, str], ...]:
@@ -77,6 +79,23 @@ def test_each_resolved_line_has_a_known_kind_and_the_fields_its_kind_needs() -> 
                 assert line["new"] != line["old"], line
             case _:
                 assert Decimal(line["value"]) != old_value(cell, line["old"]), line
+
+
+def readings(prints: str) -> set[str]:
+    glyphs = (digits or char for digits, char in GLYPH.findall(prints))
+    return {"".join(text) for text in product(*glyphs)}
+
+
+def test_each_resolved_line_prints_what_its_kind_claims() -> None:
+    for line in resolved().values():
+        match line["kind"]:
+            case "withheld":
+                assert line["prints"] == line["old"], line
+            case "same_value":
+                assert line["prints"] in {line["old"], line["new"]}, line
+            case _:
+                texts = readings(line["prints"])
+                assert len(texts) > 1 and {line["old"], line["new"]} <= texts, line
 
 
 def test_each_resolved_line_names_one_crop_of_its_page_in_the_city_s_file() -> None:
