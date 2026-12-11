@@ -10,7 +10,13 @@ from hypothesis import strategies as st
 from checkedtables.cells import Amount, Blank, Cell, Dash, NotApplicable, Text, Unreadable
 from checkedtables.columns import ColumnSpec, NumberFormat
 from checkedtables.kinds import DashMeaning, PercentSign, SourceKind, UnreadableReason, ValueKind
-from checkedtables.lex import lex_cell, split_numeric_runs, transliteration_ok
+from checkedtables.lex import (
+    digits_kept,
+    lex_cell,
+    prints_confusable,
+    split_numeric_runs,
+    transliteration_ok,
+)
 from checkedtables.lines import group_lines, has_values
 from checkedtables.refs import Box, Sha256, WordRef
 from checkedtables.testing import page_from_text
@@ -398,7 +404,8 @@ def test_transliteration_refuses_digits_that_are_not_ascii() -> None:
         assert not transliteration_ok(seven, "7"), seven
         assert not transliteration_ok("7", seven), seven
     assert transliteration_ok("1,234\xb9", "1234")
-    assert transliteration_ok("1234", "1,234\xb9")
+    assert digits_kept("1234", "1,234\xb9")
+    assert not transliteration_ok("1234", "1,234\xb9")
 
 
 def test_a_font_code_is_no_evidence_of_a_digit() -> None:
@@ -419,11 +426,63 @@ def test_confusable_glyphs_are_pinned() -> None:
 
 def test_transliteration_reads_every_glyph_in_order() -> None:
     assert transliteration_ok("(59.8j", "(59.8)")
-    assert transliteration_ok("B&D", "860")
-    assert not transliteration_ok("B&D", "806")
+    assert transliteration_ok("1B&D", "1860")
+    assert not transliteration_ok("1B&D", "1806")
+    assert digits_kept("B&D", "860")
+    assert not transliteration_ok("B&D", "860")
     assert not transliteration_ok("291.8", "2918.1")
     assert not transliteration_ok("291.8", "291.")
     assert not transliteration_ok("1,185.9", "1,165.9")
+
+
+# Design section 16.2: each row of its table that clauses 1 to 5 decide, as seen, reading,
+# whether the rule passes it, and the clause that fails.
+SECTION_16_2 = (
+    ("408,491,218 NET PROFITS TAX", "4084912180", False, 2),
+    ("TOTAL TAX REVENUE *", "0", False, 2),
+    ("#DIV/0!", "0.0%", False, 2),
+    ("29l8", "29.8", False, 2),
+    ("10( cid:28)", "10028", False, 2),
+    ("Bob", "808", False, 2),
+    ("5-3", "53", False, 2),
+    ("408,491,218 1,234", "4084912181234", False, 3),
+    ("110,626,142.01 92.31", "1106261420192.31", False, 3),
+    ("29.18", "291.8", False, 4),
+    ("29.", "2.9", False, 4),
+    ("(29.1)", "29.1", False, 5),
+    ("$-5", "5", False, 5),
+    ("6 30,223", "630223", False, 3),
+    ("B $23,014", "823014", False, 2),
+    (".5", "5", False, 4),
+    ("(29.8l", "(29.8)", False, 2),
+    ("Q2", "0.2", False, 2),
+    ("69,2", "6.92", False, 4),
+    ("67:3", "673", False, 4),
+    ("\u20102.75", "2.75", False, 5),
+    ("2918", "291.8", True, None),
+    ("1o4.o", "104.0", True, None),
+    ("(29 1)", "(29.1)", True, None),
+    ("67: 3", "67.3", True, None),
+    ("69,2", "69.2", True, None),
+    ("1,370,4", "1370.4", True, None),
+    ("(59.8j", "(59.8)", True, None),
+    ("$ 2.8", "2.8", True, None),
+    ("$(1,234)", "(1234)", True, None),
+    ("2Q", "20", True, None),
+    ("15030B", "150308", True, None),
+    ("\u2010435.43%", "-435.43%", True, None),
+    ("65.8", "85.8", False, 1),
+    ("77,500,000", "7,500,000", False, 1),
+)
+
+
+def test_the_reading_rule_gives_each_result_of_section_16_2() -> None:
+    assert len(SECTION_16_2) == 35
+    for seen, reading, passes, clause in SECTION_16_2:
+        assert transliteration_ok(seen, reading) is passes, (seen, reading)
+        assert digits_kept(seen, reading) is (clause != 1), (seen, reading)
+    assert prints_confusable("15030B")
+    assert not prints_confusable("150,308")
 
 
 def test_bare_integers_never_join() -> None:  # QPOS-Q27, VAL-Q21

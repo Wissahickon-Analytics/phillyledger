@@ -11,7 +11,7 @@ from hypothesis import strategies as st
 from checkedtables.cells import Amount, Blank, Dash, NotApplicable, Reading, Text, Unreadable
 from checkedtables.columns import ColumnSpec, NumberFormat
 from checkedtables.kinds import DashMeaning, SourceKind, UnreadableReason, ValueKind
-from checkedtables.lex import lex_cell, transliteration_ok
+from checkedtables.lex import digits_kept, lex_cell, transliteration_ok
 from checkedtables.records import (
     CellRecords,
     DashRule,
@@ -49,14 +49,7 @@ CONFUSABLE_GLYPHS = (
 SEEN_SEPARATORS = ("", " ", ",", ".", ": ")
 SIGNED = ("{}", "({})", "-{}", "−{}", "–{}", "${}", "$({})", "(${})", "$-{}")
 DASH_RULE = DashRule("d1", "cash", ("cash",), EveryRow(), DashMeaning.ZERO, "confirmed on page 2")
-seen_parts = st.lists(
-    st.tuples(
-        st.sampled_from(SEEN_SEPARATORS),
-        st.text(digits + "".join(glyph for glyph, _ in CONFUSABLE_GLYPHS), min_size=1, max_size=4),
-    ),
-    min_size=1,
-    max_size=4,
-)
+CONFUSABLE_TEXT = "".join(glyph for glyph, _ in CONFUSABLE_GLYPHS)
 
 
 def cash_row(cell: str, page: int = PAGE) -> tuple[Page, tuple[Word, ...]]:
@@ -323,7 +316,8 @@ def test_a_reading_that_is_not_one_signed_number_is_refused() -> None:
     _, cell_words = cash_row("2918")
     cell = lex_cell(cell_words, CASH, OCR)
     for reading in ("29,18", "+291.8", "291.8-", "2 91.8", "((291.8))", "2.9.18", "291.8 B"):
-        assert transliteration_ok("2918", reading), reading
+        assert digits_kept("2918", reading), reading
+        assert not transliteration_ok("2918", reading), reading
         result = apply_reading(cell, record("2918", reading, cell_words))
         assert_finding(result, "reading_refused")
 
@@ -559,24 +553,42 @@ def test_a_reading_joins_the_cell_words_as_given_and_not_by_left_edge() -> None:
     assert_finding(reading_for(cell_words, cell_words, TEXT_LAYER, (stale,)), "stale_reading")
 
 
-@given(seen_parts, st.integers(1, 16), st.sampled_from(("", ",")), st.sampled_from(SIGNED))
-@example([("", "2918")], 3, "", "{}")
-@example([("", "2918")], 2, "", "{}")
-@example([("", "29"), (" ", "1")], 2, "", "({})")
-@example([("", "69"), (",", "2")], 2, ",", "{}")
-@example([("", "67"), (": ", "3")], 2, "", "-{}")
-@example([("", "1o4.o")], 3, "", "{}")
-@example([("", "0o7")], 3, ",", "$({})")
-@example([("", "0"), (".", "0")], 1, "", "({})")
-def test_a_reviewed_amount_keeps_the_digits_seen(
-    parts: list[tuple[str, str]], point: int, grouping: str, sign: str
+@given(
+    st.sampled_from("123456789"),
+    st.text(digits + CONFUSABLE_TEXT, max_size=3),
+    st.sampled_from(SEEN_SEPARATORS),
+    st.sampled_from(digits),
+    st.text(digits + CONFUSABLE_TEXT, max_size=3),
+    st.integers(1, 8),
+    st.sampled_from(("", ",")),
+    st.sampled_from(SIGNED),
+)
+@example("2", "918", "", "0", "", 3, "", "{}")
+@example("2", "9", " ", "1", "", 2, "", "({})")
+@example("6", "9", ",", "2", "", 2, ",", "{}")
+@example("6", "7", ": ", "3", "", 2, "", "-{}")
+@example("1", "o4", ".", "0", "", 3, "", "{}")
+@example("1", "", ",", "2", "34", 2, ",", "$({})")
+def test_a_reading_the_rule_accepts_keeps_the_digits_seen(
+    first: str,
+    rest: str,
+    separator: str,
+    second: str,
+    tail: str,
+    point: int,
+    grouping: str,
+    sign: str,
 ) -> None:
-    seen = parts[0][1] + "".join(separator + chunk for separator, chunk in parts[1:])
+    head, after = first + rest, second + tail
+    seen = head + separator + after
     seen_digits = transliterated(seen)
-    whole = 1 if seen_digits[0] == "0" else min(point, len(seen_digits))
+    grouped = separator == "," and len(after) == 3
+    printed = separator not in ("", ",") or (separator == "," and not grouped)
+    whole = len(transliterated(head)) if printed else min(point, len(seen_digits))
     number = format(int(seen_digits[:whole]), grouping)
     fraction = seen_digits[whole:]
     reading = sign.format(f"{number}.{fraction}" if fraction else number)
+    assert transliteration_ok(seen, reading), (seen, reading)
     page, cell_words = cash_row(seen)
     found = reading_for(cell_words, page.words, OCR, (record(seen, reading, cell_words),))
     assert isinstance(found, ReviewedReading), (seen, found)

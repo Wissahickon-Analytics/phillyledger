@@ -2136,7 +2136,13 @@ def lex_cell(words: Sequence[Word], col: ColumnSpec, source: SourceKind) -> Cell
     # is not one strictly grouped number, a misplaced "$", "%" or mark included), decimals.
     # Amount and Unreadable keep the word texts joined by one space and the ref of every word.
 def transliteration_ok(seen: str, reading: str) -> bool: ...
-    # Decision 13 (section 16.2) tightens this rule at the step decision 18 names. As built:
+    # Step 7 (S7-E) builds decision 13 here: true when `reading` reads as one signed number
+    # through the reader of lex_cell and clauses 1 to 5 of section 16.2 hold (digits, word
+    # shape, one number, the point, the sign). Every row of the table of section 16.2 that
+    # those clauses decide gives its result. apply_reading makes clauses 6 and 8, assemble
+    # the count column's two tests, and clause 7 waits for step 8.
+def digits_kept(seen: str, reading: str) -> bool: ...
+    # clause 1 alone, which load_records makes with a record's two texts. As built at step 2:
     # the digits of `reading`, in order, equal the digit-or-OCR-confusable glyphs of `seen`;
     # B and b read as 8, D, d, O, o, Q and q as 0, & as 6, and every other glyph as nothing,
     # except that a decimal digit that is not ASCII (str.isdecimal, so not a superscript) in
@@ -2144,6 +2150,9 @@ def transliteration_ok(seen: str, reading: str) -> bool: ...
     # fails; "77,500,000" -> "7,500,000" fails; "７7,500,000" -> "7,500,000" fails). A `seen`
     # that holds "(cid:" fails against every reading, since a font code that extraction could
     # not decode is no evidence of any digit ("10(cid:28)" -> "10028" and -> "109" fail, VAL-Q05)
+def prints_confusable(seen: str) -> bool: ...
+    # whether `seen` holds one of the nine confusable glyphs, which clause 6 refuses on a
+    # text layer that the publisher's software wrote
 
 
 # checkedtables/records.py
@@ -5840,7 +5849,7 @@ kit size report that CI prints does.
 | `columns.py` | `NumberFormat`, `ColumnSpec`, `Era`, `Lane`, `Binding`, `choose_era`, lanes, `bind_columns`, `bind_by_position`, `cut_line` | 330 |
 | `pipeline.py` | `Layout`, `CutPage`, `CutPages`, `cut_pages` with the page agreement check | 130 |
 | `cells.py` | the `Cell` union and `Reading` | 90 |
-| `lex.py` | `split_numeric_runs`, `lex_cell`, `transliteration_ok` | 230 |
+| `lex.py` | `split_numeric_runs`, `lex_cell`, `transliteration_ok`, `digits_kept`, `prints_confusable` | 230 |
 | `records.py` | `ReviewedReading`, `DashRule`, `CellRecords`, `reading_for`, `apply_reading` | 140 |
 | `table.py` | `RowKind`, `Additivity`, `RowKey`, `Finding`, `TableId`, `Column`, `Row`, `Table` | 190 |
 | `rows.py` | `RawRow`, `RowDef`, `RowSchema`, `KeyedRow`, `RowMatch`, `match_rows`, `join_rows`, `starts_known_row`, `stray_findings` | 290 |
