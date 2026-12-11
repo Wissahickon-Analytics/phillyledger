@@ -266,7 +266,8 @@ over the departments is pinned by its count of parts and their sum, and the ackn
 that covers it pins each part. For each of the three cells of FY2008 Q2, District Attorney's
 and TOTAL ALL FUNDS' prior-year totals and TOTAL ALL FUNDS' adopted total, it requires no
 failure whose total is that cell, names the null reading in its sum by record id, and requires
-each sum that holds the null cell to be `MISSING_OPERAND` (decision 35). C4's test requires,
+every result that reads the null cell, as its total or as a part, to be `MISSING_OPERAND`, with
+at least one such result (decision 35). C4's test requires,
 from the same run, 76 gates of which only FY2008 Q2's does not pass.
 
 C3's test requires that the gate of FY2008 Q2 does not pass, and pins each of its open

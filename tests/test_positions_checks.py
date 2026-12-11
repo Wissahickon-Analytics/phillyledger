@@ -483,8 +483,7 @@ def test_nine_known_residual_cells_reproduce_and_three_of_fy2008_q2_are_named() 
         sums = [
             result
             for result in q2.report.results
-            if (result.total.row, result.total.column) == (row, column)
-            and (row, null_column) in {(o.row, o.column) for o in (result.total, *result.parts)}
+            if (row, null_column) in {(o.row, o.column) for o in (result.total, *result.parts)}
         ]
         assert sums != [] and {r.outcome for r in sums} == {Outcome.MISSING_OPERAND}, (row, column)
 
