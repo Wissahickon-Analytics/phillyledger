@@ -4,8 +4,9 @@
 edition's results, and a finding blocks the gate of its own edition alone (design section 3.2,
 change 17). It also holds the dataset's withheld records to the cells each edition prints
 (decision 23), and each record of the edition's file to a parse that used it. An edition whose
-scan waits for OCR stops alone, with ``ocr_missing``. Its gate matches the acknowledgments of its
-own dataset and edition (design section 8.4).
+scan waits for OCR stops alone, with ``ocr_missing``, and an edition the index holds that no
+parse gave stops alone, with ``not_parsed``. Its gate matches the acknowledgments of its own
+dataset and edition (design section 8.4).
 """
 
 from collections.abc import Sequence
@@ -106,10 +107,18 @@ def check_all(parsed: Sequence[ParsedDocument], repo: RepoSnapshot) -> tuple[Che
     with no envelope. Its edition's records and withheld cells are not held to it, since no
     parser ran that could use them, so ``ocr_missing`` is the only finding of its own.
 
+    Each current version that `repo`'s index holds of a dataset's series is an edition of the
+    dataset, whether or not a parse of it is given. Each table of the dataset in the edition's
+    series that its file has no parse of is a BLOCK ``not_parsed`` finding, so an edition with
+    none is checked as its current version, with no table, and `plan_release` names it as left
+    out (finding 3 of ``docs/reviews/codex-2026-12-03.md``). Its records and withheld cells are
+    not held to it, as for one that waits.
+
     Returns
     -------
     tuple[CheckedEdition, ...]
-        One for each dataset and edition, sorted by dataset and then by edition.
+        One for each dataset and edition that a parse or the index gives, sorted by dataset and
+        then by edition.
 
     Raises
     ------
@@ -118,21 +127,44 @@ def check_all(parsed: Sequence[ParsedDocument], repo: RepoSnapshot) -> tuple[Che
     KeyError
         When the catalog has no dataset of a parsed table.
     """
-    editions: dict[tuple[str, EditionKey], list[ParsedDocument]] = {}
+    indexed = _indexed(repo)
+    editions: dict[tuple[str, EditionKey], list[ParsedDocument]] = {key: [] for key in indexed}
     for document in parsed:
         key = (entry(document.table).dataset, document.version.edition)
         editions.setdefault(key, []).append(document)
-    return tuple(_checked(key[0], editions[key], repo) for key in sorted(editions))
+    return tuple(
+        _checked(key[0], documents[0].version if documents else indexed[key], documents, repo)
+        for key, documents in sorted(editions.items())
+    )
+
+
+def _indexed(repo: RepoSnapshot) -> dict[tuple[str, EditionKey], DocumentVersion]:
+    """Return the current version of each edition of each dataset's series that the index holds.
+
+    A dataset's series are those of its tables, so an edition of another series is none of its.
+    """
+    indexed: dict[tuple[str, EditionKey], DocumentVersion] = {}
+    for spec in repo.catalog.datasets:
+        series = {entry(table).series for table in spec.tables}
+        for each in repo.index.versions:
+            if each.edition.series in series and repo.index.current(each.edition) == each:
+                indexed[(spec.id, each.edition)] = each
+    return indexed
 
 
 def _checked(
-    dataset: str, documents: Sequence[ParsedDocument], repo: RepoSnapshot
+    dataset: str,
+    version: DocumentVersion,
+    documents: Sequence[ParsedDocument],
+    repo: RepoSnapshot,
 ) -> CheckedEdition:
-    """Check one edition of one dataset from the parses of its file."""
+    """Check one edition of one dataset from the parses of its file, of which there may be none.
+
+    `version` is the file of the parses, or the edition's current version when none is given.
+    """
     if len(files := sorted({document.version.sha256 for document in documents})) > 1:
         named = ", ".join(sha[:8] for sha in files)
         raise ValueError(f"one edition of {dataset} is parsed from the files {named}")
-    version = documents[0].version
     checks = tuple(
         check_set
         for document in documents
@@ -146,14 +178,16 @@ def _checked(
     used = frozenset(record for document in documents for record in _used(document.result))
     if (source := ocr_source(records)) is not None:
         used |= {source.id}
-    waits = any(isinstance(document.result, Waiting) for document in documents)
-    lacked, unindexed = _unused(repo.catalog.dataset(dataset), version, tables, repo.index)
+    ran = bool(documents) and not any(isinstance(d.result, Waiting) for d in documents)
+    spec = repo.catalog.dataset(dataset)
+    lacked, unindexed = _unused(spec, version, tables, repo.index)
     findings = (
         *checked.findings,
         *_unmatched(checks, tables, version.sha256[:8]),
         *(f for document in documents for f in _blocks(document, records.readings)),
+        *_not_parsed(spec, version, documents),
         *unindexed,
-        *(() if waits else (*lacked, *unused_records(records, used))),
+        *((*lacked, *unused_records(records, used)) if ran else ()),
     )
     report = CheckReport(checked.results, tuple(sorted(findings)))
     stem = version.edition.stem()
@@ -184,6 +218,28 @@ def _unmatched(
         for check_set in checks
         if check_set.table not in names
         and not all(isinstance(check, CellsEqual) for check in check_set.checks)
+    )
+
+
+def _not_parsed(
+    spec: DatasetSpec, version: DocumentVersion, documents: Sequence[ParsedDocument]
+) -> tuple[Finding, ...]:
+    """Return a ``not_parsed`` finding for each table of the dataset that the file has no parse of.
+
+    Only a table of the edition's series is held to a parse, and the finding names the file, so
+    an edition the index holds and no parse gave is left out of the release by name (finding 3
+    of ``docs/reviews/codex-2026-12-03.md``).
+    """
+    given = {document.table for document in documents}
+    return tuple(
+        Finding(
+            Severity.BLOCK,
+            "not_parsed",
+            f"{version.sha256[:8]}:{table}",
+            f"no parse of {table} was given for {version.edition.id()}",
+        )
+        for table in spec.tables
+        if entry(table).series == version.edition.series and table not in given
     )
 
 
