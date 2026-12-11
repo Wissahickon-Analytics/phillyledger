@@ -473,11 +473,18 @@ SECTION_16_2 = (
     ("\u2010435.43%", "-435.43%", True, None),
     ("65.8", "85.8", False, 1),
     ("77,500,000", "7,500,000", False, 1),
+    ("O", "0", True, None),
+    ("o", "0", True, None),
+    ("O5", "0.5", False, 2),
+    ("l2", "12", False, 1),
+    ("B", "8", False, 2),
+    ("Q", "0", False, 2),
+    ("O O", "0.0", False, 2),
 )
 
 
 def test_the_reading_rule_gives_each_result_of_section_16_2() -> None:
-    assert len(SECTION_16_2) == 35
+    assert len(SECTION_16_2) == 42
     for seen, reading, passes, clause in SECTION_16_2:
         assert transliteration_ok(seen, reading) is passes, (seen, reading)
         assert digits_kept(seen, reading) is (clause != 1), (seen, reading)

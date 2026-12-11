@@ -50,6 +50,7 @@ _NUMBER_WORD = compile(
     f"(?P<body>[.,:]*[0-9][0-9{_CONFUSABLE_GLYPHS}.,:]*)"
     f"(?P<percent>%?)(?P<close>[)j]?)(?P<marks>[{_MARKS}]*)"
 )
+_LONE_ZEROS = ("O", "o")
 _ONE_DIGIT = compile("[0-9]")
 _JOINS = (
     (_ONE_DIGIT, compile("[0-9]{1,2}(?:,[0-9]{3})+")),
@@ -287,7 +288,9 @@ def transliteration_ok(seen: str, reading: str) -> bool:
        most one ``(``, one ``$`` and one minus glyph, a body of digit glyphs, ``.``, ``,`` and
        ``:`` whose first digit glyph is ASCII, then an optional ``%``, an optional ``)`` (or
        ``j`` after a lead ``(``, VAL-Q36) and mark glyphs. The first word may be ``$`` alone,
-       and a word after the last number word may be ``%`` alone or marks.
+       and a word after the last number word may be ``%`` alone or marks. A `seen` that is
+       one ``O`` or ``o`` alone is a number word too, so it reads as 0 (decision 34), and
+       clause 6 still refuses it on a text layer.
     3. One number: one number word, or two that stand for one number whose point was lost at
        the break, the first ending with its body and the second with no lead and a body of
        digit glyphs only (VAL-Q35).
@@ -359,8 +362,11 @@ def prints_confusable(seen: str) -> bool:
 def _number_words(seen: str) -> tuple[tuple[str, ...], bool] | None:
     """Return the bodies of the number words of `seen` and whether it prints a sign.
 
-    None when clause 2 or clause 3 of `transliteration_ok` fails.
+    None when clause 2 or clause 3 of `transliteration_ok` fails. A `seen` that is one ``O`` or
+    ``o`` alone is one number word, a zero that OCR read as a letter (decision 34).
     """
+    if seen in _LONE_ZEROS:
+        return (seen,), False
     words = seen.split(" ")
     if words[0] == "$":
         words = words[1:]

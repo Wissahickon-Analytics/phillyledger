@@ -659,6 +659,28 @@ def test_a_text_layer_reading_of_a_confusable_is_refused_and_an_ocr_one_is_not()
     assert isinstance(scanned, Amount)
 
 
+def test_a_lone_o_reads_as_zero_through_an_ocr_reading_alone() -> None:
+    # Decision 34: OCR read three printed zeros of the FY2008 scans as a letter
+    for letter in ("O", "o"):
+        ocr = page_from_text(f"#ocr\n{letter}", SHA, PAGE)
+        cell = lex_cell(ocr.words, COUNT, OCR)
+        assert cell == Unreadable(letter, (ocr.words[0].ref,), UnreadableReason.NOT_A_NUMBER)
+        read = apply_reading(cell, ocr.words, OCR, record(letter, "0", ocr.words))
+        assert isinstance(read, Amount), read
+        assert (read.printed, read.reading, read.review_id) == (Decimal(0), Reading.REVIEWED, "r1")
+        printed = page_from_text(letter, SHA, PAGE)
+        on_text = replace(record(letter, "0", printed.words), source=TEXT_LAYER)
+        text_cell = lex_cell(printed.words, COUNT, TEXT_LAYER)
+        assert_finding(
+            apply_reading(text_cell, printed.words, TEXT_LAYER, on_text), "reading_refused"
+        )
+    for seen, read in (("O5", "0.5"), ("O5", "5"), ("B", "8"), ("Q", "0"), ("D", "0")):
+        ocr = page_from_text(f"#ocr\n{seen}", SHA, PAGE)
+        cell = lex_cell(ocr.words, COUNT, OCR)
+        result = apply_reading(cell, ocr.words, OCR, record(seen, read, ocr.words))
+        assert_finding(result, "reading_refused")
+
+
 def test_a_confirmation_on_a_text_layer_waits_for_step_8() -> None:
     # Rows 36 and 37 of VAL section 3.2.1, which join on a text layer
     for texts in (("1", "37,332,523"), ("67,215,504.0", "0")):
