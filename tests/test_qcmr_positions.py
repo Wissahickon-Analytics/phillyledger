@@ -559,6 +559,22 @@ def test_fairmount_park_and_recreation_then_parks_and_recreation_across_fy2011()
     assert printed_count("qcmr:2010-09-30:none", parks[0], "prior_total") == 456
 
 
+def test_property_assessment_splits_from_revision_of_taxes_across_fy2011_q2() -> None:
+    september, december = "qcmr:2010-09-30:none", "qcmr:2010-12-31:none"
+    board = (
+        RowKey.of(dept="phl_dept_board_of_revision_of_taxes"),
+        "phl_dept_board_of_revision_of_taxes",
+    )
+    office = (
+        RowKey.of(dept="phl_dept_office_of_property_assessment"),
+        "phl_dept_office_of_property_assessment",
+    )
+    assert seam_row(september, 38, "Bd. of Revision of Taxes") == board
+    assert seam_row(december, 34, "Board of Revision of Taxes") == board
+    assert seam_row(december, 35, "Office of Property Assessment") == office
+    assert office[0] not in keys_of(september)
+
+
 def test_community_schools_and_pre_k_then_education_across_fy2020() -> None:
     june, september = "qcmr:2019-06-30:none", "qcmr:2019-09-30:none"
     schools = seam_row(june, 40, "Office of Community Schools and Pre-K")
