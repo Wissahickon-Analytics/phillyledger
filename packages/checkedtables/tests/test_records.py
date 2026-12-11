@@ -12,7 +12,6 @@ from checkedtables.cells import Amount, Blank, Dash, NotApplicable, Reading, Tex
 from checkedtables.columns import ColumnSpec, NumberFormat
 from checkedtables.kinds import DashMeaning, SourceKind, UnreadableReason, ValueKind
 from checkedtables.lex import lex_cell, transliteration_ok
-from checkedtables.lines import group_lines
 from checkedtables.records import (
     CellRecords,
     DashRule,
@@ -363,22 +362,18 @@ def test_a_reviewed_amount_keeps_the_marks_of_its_cell() -> None:
 
 def test_a_reading_joins_the_cell_words_in_the_order_given() -> None:
     page, (seven, eight) = cash_row("7 8")
-    page = replace(
-        page,
-        words=(
-            replace(seven, box=Box(36.0, 1.0, 42.0, 13.0)),
-            replace(eight, box=Box(36.0, 0.0, 42.0, 12.0)),
-        ),
-    )
-    (line,) = group_lines(page)
-    cell = lex_cell(line.words, CASH, OCR)
+    seven = replace(seven, box=Box(36.0, 1.0, 42.0, 13.0))
+    eight = replace(eight, box=Box(36.0, 0.0, 42.0, 12.0))
+    page = replace(page, words=(seven, eight))
+    words = (eight, seven)
+    cell = lex_cell(words, CASH, OCR)
     assert isinstance(cell, Unreadable)
     assert cell.text == "8 7"
-    accepted = record("8 7", None, line.words)
-    assert reading_for(line.words, page.words, OCR, (accepted,)) == accepted
+    accepted = record("8 7", None, words)
+    assert reading_for(words, page.words, OCR, (accepted,)) == accepted
     assert apply_reading(cell, accepted) == replace(cell, accepted_by="r1")
-    stale = record("7 8", None, line.words)
-    assert_finding(reading_for(line.words, page.words, OCR, (stale,)), "stale_reading")
+    stale = record("7 8", None, words)
+    assert_finding(reading_for(words, page.words, OCR, (stale,)), "stale_reading")
 
 
 def test_a_word_given_twice_is_not_the_cell() -> None:

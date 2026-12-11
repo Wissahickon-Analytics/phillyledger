@@ -1945,8 +1945,13 @@ def split_line_prefix(line: Line, pattern: str) -> tuple[tuple[Word, ...], Line]
 
 # checkedtables/lines.py
 def group_lines(page: Page) -> tuple[Line, ...]: ...
-    # cluster by word bottom; a word joins a line only if its bottom is within 0.35 x median
-    # word height of the line's first word. Never chains: a tall word cannot bridge two lines.
+    # Step 7 (S7-E) gives the rule by the page's word source. Page.source.kind tells them
+    # apart, and every word of an OCR page carries a confidence while no text layer word does.
+    # A text layer page takes the rule below, unchanged since step 5. An OCR page takes the
+    # tilt rule after it.
+    # Text layer rule: cluster by word bottom; a word joins a line only if its bottom is
+    # within 0.35 x median word height of the line's first word. Never chains: a tall word
+    # cannot bridge two lines.
     # Words are taken by bottom, then x0, then ref. The first word opens a line, and a word
     # that does not join the open line opens the next.
     # Then decision 14 (section 16), built at step 5: one of those lines holds a word when
@@ -1955,6 +1960,19 @@ def group_lines(page: Page) -> tuple[Line, ...]: ...
     # the one with the nearest bottom. Boxes and medians are those before any move, so moves
     # never chain. No two lines share a bottom, so no tie occurs. A line's words sort by x0,
     # lines by top.
+    # OCR tilt rule: a scan lies at a slight angle and OCR boxes have none, so on the 52
+    # scanned P-1 pages a row's bottoms drift by up to about 3 points across the page and a
+    # lone "-" or "(1)" sits off its row's bottom. The page's tilt is the one least-squares
+    # slope of word bottom against box middle, pooled within the lines the text rule gives.
+    # A word's span is its top and bottom less tilt x the middle of its box. Words are taken
+    # by x0, then bottom, then ref. A word joins a line whose last word ends no more than the
+    # text rule's tolerance (0.35 x median word height) right of the word's x0 and whose span
+    # overlaps the word's span; of those, the line whose last word's span middle is nearest,
+    # the first opened on a tie. Otherwise it opens a line. Lines sort by the median span
+    # middle of their words, so a tall margin word does not move its line. Decision 14's move
+    # is not applied, since the overlap holds a raised mark. One tolerance, the text rule's,
+    # and no constant fitted to a page. On the 52 pages it gives 1,628 body lines, each a
+    # whole row, and drops no word.
 def page_lines(page: Page) -> PageLines: ...             # group_lines, and the page's rules
 def has_values(line: Line) -> bool: ...                  # a value word, as lanes_from_values defines it
     # Decision 15 (section 16) adds value words at the step decision 18 names: N/A and NA in
