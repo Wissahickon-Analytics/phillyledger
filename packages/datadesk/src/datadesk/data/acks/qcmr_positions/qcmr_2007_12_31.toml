@@ -1,0 +1,20 @@
+[[acknowledgment]]
+id = "qcmr-positions-fy2008-q2-total-all-funds"
+kind = "source_arithmetic"
+reason = "The publisher's three terminal row totals contradict their adjacent fund components. FY2007 General 23,050 plus Other 4,602 implies 27,652, but the source prints 27,662 (+10). FY2008 adopted 23,987 plus 5,368 implies 29,355, but it prints 29,346 (-9). Month End Actual 22,982 plus 4,614 implies 27,596, but it prints 27,592 (-4). No failure of the new checks has the residual +10 or -9."
+reviewed_by = "S7-G"
+reviewed_on = 2026-12-11
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+  check = "fund_split_actual"
+  table = "qcmr_positions"
+  row = "line=total_all_funds"
+  column = "actual_total"
+  residual = "-4"
+  page = 40
+  operands = [
+    ["line=total_all_funds", "actual_total", "27592"],
+    ["line=total_all_funds", "actual_general", "22982"],
+    ["line=total_all_funds", "actual_other", "4614"],
+  ]
