@@ -67,6 +67,11 @@ class ExpectedFailure:
     page: int
     operands: tuple[tuple[str, str, str], ...]
 
+    @staticmethod
+    def of(failure: Result) -> "ExpectedFailure":
+        """Return the expectation that claims exactly this failure, as a person would write it."""
+        return ExpectedFailure(failure.key, failure.residual, failure.total.page, _operands(failure))
+
 
 @dataclass(frozen=True, slots=True)
 class Acknowledgment:
@@ -92,7 +97,8 @@ class Acknowledgment:
     Raises
     ------
     ValueError
-        When it names no failure.
+        When its id is blank, since the checks file names a covered failure by it (67-5), or
+        when it names no failure.
     """
 
     id: str
@@ -104,7 +110,9 @@ class Acknowledgment:
     root: str | None = None
 
     def __post_init__(self) -> None:
-        """Refuse an acknowledgment that names no failure."""
+        """Refuse a blank id and an acknowledgment that names no failure."""
+        if not self.id.strip():
+            raise ValueError("an acknowledgment needs an id")
         if not self.expects:
             raise ValueError(f"{self.id}: an acknowledgment must name what it covers")
 
