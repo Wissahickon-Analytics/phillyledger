@@ -1726,7 +1726,7 @@ class Residual(StrEnum):
 class Entity:
     id: str
     kind: EntityKind
-    names: tuple[Dated, ...]          # official names with fiscal-year ranges; a group has none
+    names: tuple[Dated, ...]          # official names with fiscal-year ranges
     codes: tuple[Dated, ...] = ()     # department numbers, fund codes, class codes
     parents: tuple[Dated, ...] = ()   # parent id with a year range (QOBL-Q15: Sanitation)
     members: tuple[str, ...] = ()     # GROUP only: "City Rep. / Commerce"
@@ -4275,7 +4275,10 @@ until = "2025-06-30"
 
 [[row]]
 entity = "phl_dept_streets"       # no kind: an item
-since = "2025-07-01"              # no until: the end is open
+periods = [
+  ["", "2017-06-30"],
+  ["2025-07-01", ""],
+]
 
 [[row]]
 key = "line=total_all_funds"
@@ -4301,7 +4304,7 @@ FY2017 Q4, a department of its own, and `Streets` labels the group Streets with 
 FY2018 Q1 (QPOS-Q12). The four FY2008 editions print `City Rep. / Commerce`, a group row that
 FY2009 Q1 splits into City Representative and Commerce (QPOS-Q13). Fairmount Park and
 Recreation print through FY2010 Q4, and Parks and Recreation from FY2011 Q1, beside a Fairmount
-Park row of zeros through FY2011 Q4.
+Park row through FY2011 Q4.
 
 ```toml
 # datadesk/data/registry/aliases/qcmr_positions.toml (an excerpt)
@@ -6680,9 +6683,8 @@ decision 15.
    word may be `$` alone, and any word after the last number word may be `%` alone or made of
    mark glyphs. An empty word, which two spaces in a row would make, is neither. One more
    exception came with decision 34 on December 10, 2026: a `seen` that is one `O` or one `o`
-   and nothing else is a number word, and reads as 0. A body that holds an `O` beside other
-   glyphs, as `O5`, and a lone confusable of another digit, as `B`, still fail this clause, and
-   clause 6 still refuses a lone `O` on a publisher's text layer.
+   and nothing else is a number word, and reads as 0. `O5` and a lone `B` still fail this
+   clause, and clause 6 still refuses a lone `O` on a publisher's text layer.
 3. One number. `seen` holds one number word or two. Two stand for one number whose decimal point
    was lost at the break between them (`(29 1)`, `67: 3`, VAL-Q35). The first then ends with its
    body. The second has no lead, and its body holds digit glyphs only. An optional `%`, an
