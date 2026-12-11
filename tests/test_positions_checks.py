@@ -341,6 +341,35 @@ def test_a_null_reading_in_the_records_accepts_its_cell_through_parse_and_proven
     assert [f.code for f in stale.gate.findings] == ["unused_record"]
 
 
+def test_a_null_reading_on_a_total_leaves_its_sums_unchecked_and_its_gate_passing() -> None:
+    # Decision 31, and follow-up 3 of pull request 87: a null reading on a total gave
+    # missing_total, which stopped its edition's release
+    table = table_in(parsed_document(LAST))
+    index = [column.name for column in table.columns].index("actual_total")
+    root = table.row(RowKey.of(line="total_all_funds"))
+    assert root is not None
+    amount = root.cells[index]
+    assert isinstance(amount, Amount)
+    (ref,) = amount.words
+    run = BY_EDITION[LAST]
+    doc = document(run, run.grid)
+    word = doc.page(ref.page).words[ref.index]
+    null = ReviewedReading(
+        "null", ref.doc_sha256, ref.page, word.box, SourceKind.TEXT_LAYER, amount.text, None, "x"
+    )
+    checked = checked_with(doc, with_records(readings=(null,)))
+    assert checked.gate.passed, render_text(checked.report, checked.gate)
+    on_total = {
+        (result.key.check_id, result.outcome)
+        for result in checked.report.results
+        if (result.total.row, result.total.column) == (root.key, "actual_total")
+    }
+    assert on_total == {
+        ("all_funds_total", Outcome.MISSING_OPERAND),
+        ("fund_split_actual", Outcome.MISSING_OPERAND),
+    }
+
+
 def test_a_hand_edited_cell_value_is_caught() -> None:
     parsed = parsed_document(LAST)
     table = table_in(parsed)

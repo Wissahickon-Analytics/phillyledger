@@ -1030,7 +1030,7 @@ its own class, so a field that does not apply to it does not exist on it (R1, R2
 class Outcome(StrEnum):
     PASS = "pass"
     FAIL = "fail"                     # all operands numeric, |residual| >= bound (> 0 for Exact)
-    MISSING_TOTAL = "missing_total"   # total not numeric while parts are numeric and non-zero
+    MISSING_TOTAL = "missing_total"   # total not numeric, not unreadable, over non-zero parts
     MISSING_OPERAND = "missing_operand"
 
 
@@ -5329,6 +5329,10 @@ that passed in every edition. The owner promotes one by changing its severity in
    - the total and every part have no value: no instance (an empty Sub-Total, SUPOP-Q23);
    - a required part has no value: `MISSING_OPERAND`, never a failure, never zero;
    - the total has no value in a row relation: `MISSING_OPERAND`;
+   - the total has no value in a `ColumnSum`, `ChildrenSum` or `CellsEqual` because its cell is
+     `Unreadable`: `MISSING_OPERAND`. An unreadable total is a fault of the reading, not of the
+     source. A parse finding stops it, or a null reading accepts it and leaves the sums that
+     need it unchecked, so its edition still releases (decision 31);
    - the total has no value in a `ColumnSum`, `ChildrenSum` or `CellsEqual` and the parts sum to
      non-zero: `MISSING_TOTAL`. A total printed as a dash or left blank under valued parts is a
      source fault (SUPOP-Q24, BIB-Q51);

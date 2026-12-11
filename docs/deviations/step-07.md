@@ -309,3 +309,15 @@ to `docs/plans/step-07.md`.
   6 now refuses, so it reads the cell on an OCR page. The tests of `illegible_pages` give it the
   run, and the loader test of an array with no reader names `dash_rule`, since `note` now has
   one. Design sections 3.1 and 3.2.
+- **An unreadable total leaves its sums unchecked** (December 10, 2026, S7-F, decision 31). A
+  column total with no value over valued parts was `MISSING_TOTAL`, a failure, whatever its
+  cell. So a null reading on a total stopped its edition's release, against decision 31's "its
+  edition still releases" (follow-up 3 of pull request 87). The hub told the owner that the
+  build would make the code follow decision 31 before any such reading is recorded, and he did
+  not say otherwise. The engine now gives `MISSING_OPERAND` when the total's cell is
+  `Unreadable`. A dash or a blank total over valued parts is still `MISSING_TOTAL`, a fault of
+  the source, and an unreadable cell that no reading accepts still stops its edition at parse.
+  S7-F records null readings on totals of FY2008 Q2 alone.
+  `test_an_unreadable_column_total_over_valued_parts_is_a_missing_operand` and
+  `test_a_null_reading_on_a_total_leaves_its_sums_unchecked_and_its_gate_passing`, which failed
+  before the change, show it. Design section 8.2.
