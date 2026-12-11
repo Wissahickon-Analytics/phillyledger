@@ -20,6 +20,7 @@ from typing import (
 )
 
 import checkedtables
+from checkedtables.checks.acks import AckKind
 from checkedtables.checks.dsl import Check, RowSel
 from checkedtables.kinds import UnreadableReason
 from datadesk.core.fetch import PeriodRefusal
@@ -442,6 +443,12 @@ def test_closed_lists_are_pinned() -> None:
         "AdditiveRows",
         "Has",
         "Except",
+    ]
+    assert [k.value for k in AckKind] == [
+        "source_arithmetic",
+        "source_typo",
+        "source_omission",
+        "layout_exception",
     ]
     assert [k.value for k in NoteKind] == [
         "printed_period",

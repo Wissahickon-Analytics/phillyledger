@@ -7,6 +7,7 @@ from packages.checkedtables.tests.gated import (
     SCENARIO_ACKS,
     SCOPE,
     SPLIT,
+    WARNED,
     ack,
     checked,
     expect,
@@ -124,6 +125,21 @@ def test_render_text_groups_every_kind_of_open_item_by_document_and_check() -> N
         "  findings\n"
         "    missing_row :t:line=x: m\n"
     )
+
+
+def test_render_text_leaves_out_a_warn_failure_that_an_acknowledgment_covers() -> None:
+    report = checked(
+        table(row("warned", n("9"), n("4"), n("5"))), checks=declare("t", EXACT).add(WARNED)
+    )
+    [warned] = report.failures()
+    assert render_text(report, match_acknowledgments(report, [], SCOPE)) == (
+        "gate passed: results 1, failures 1, covered 0\n"
+        "aaaaaaaa\n"
+        "  warned\n"
+        "    warning t line=warned total: fail, residual 5, bound 0, page 1\n"
+    )
+    gate = match_acknowledgments(report, [ack("ack", expect(warned))], SCOPE)
+    assert render_text(report, gate) == "gate passed: results 1, failures 1, covered 1\n"
 
 
 def test_the_callers_decimal_context_changes_no_gate_row_or_text() -> None:
