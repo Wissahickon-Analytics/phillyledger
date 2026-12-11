@@ -887,10 +887,9 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     and no sha256 of the PNG sent, and an envelope is written once (86-20, pull request 86).
   - L5 still passes when an `Unreadable` OCR cell takes a reading that turns a letter into a digit
     (rule 2, found by Codex's read of the fix diff). With `apply_reading` calling `digits_kept` for
-    OCR cells that lex as `Unreadable`, the L5 tests and their neighbours give 141 passed. FY2008 Q1
-    page 40's `actual_other` prints a lone `O`; at the head the reading `0` is refused, and with the
-    mutant it gives `Amount 0`. An L5 test should refuse `O` read as `0` through `assemble` (87-1,
-    pull request 87).
+    OCR cells that lex as `Unreadable`, the L5 tests and their neighbours give 141 passed. Decision
+    34 has since let a reading read a lone `O` or `o` as 0, so an L5 test through `assemble` needs
+    a letter the rule still refuses, such as `O5` or a lone `B` (87-1, pull request 87).
   - Clause 8 on an OCR page has no test that fails without it (rule 2, found by the Fable read).
     With `confirms` in `apply_reading` made false, the kit and core tests give 975 passed, and the
     whole suite 1,817 passed. A test of an OCR join such as `1 37,332,523` would hold it, or the
