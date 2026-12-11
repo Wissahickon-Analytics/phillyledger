@@ -18,6 +18,7 @@ from checkedtables.records import (
     EveryRow,
     ReviewedReading,
     apply_reading,
+    floored,
     reading_for,
 )
 from checkedtables.refs import Box, Sha256, WordRef
@@ -73,7 +74,7 @@ def reviewed(text: str, reading: str | None, col: ColumnSpec = CASH) -> object:
     page, cell_words = cash_row(text)
     found = reading_for(cell_words, page.words, OCR, (record(text, reading, cell_words),))
     assert isinstance(found, ReviewedReading), found
-    return apply_reading(lex_cell(cell_words, col, OCR), found)
+    return apply_reading(lex_cell(cell_words, col, OCR), cell_words, OCR, found)
 
 
 def assert_finding(
@@ -103,7 +104,7 @@ def test_a_reading_restores_a_lost_separator() -> None:
     assert reading_for(cell_words, page.words, OCR, (reading,)) == reading
     refs = tuple(word.ref for word in cell_words)
     expected = Amount(Decimal("291.8"), "2918", refs, OCR, Reading.REVIEWED, "r1")
-    assert apply_reading(cell, reading) == expected
+    assert apply_reading(cell, cell_words, OCR, reading) == expected
 
 
 def test_a_reading_replaces_letters_with_digits() -> None:
@@ -185,7 +186,9 @@ def test_a_null_reading_accepts_an_unreadable_cell() -> None:
     _, cell_words = cash_row("B")
     cell = lex_cell(cell_words, CASH, OCR)
     assert isinstance(cell, Unreadable)
-    assert apply_reading(cell, record("B", None, cell_words)) == replace(cell, accepted_by="r1")
+    assert apply_reading(cell, cell_words, OCR, record("B", None, cell_words)) == replace(
+        cell, accepted_by="r1"
+    )
 
 
 def test_a_box_that_holds_two_cells_is_stale() -> None:
@@ -203,9 +206,11 @@ def test_a_box_that_holds_two_cells_is_stale() -> None:
 def test_a_reading_never_lends_its_value_to_another_cell() -> None:
     _, cell_words = cash_row("65.8")
     cell = lex_cell(cell_words, CASH, OCR)
-    assert_finding(apply_reading(cell, record("85.8", "85.8", cell_words)), "stale_reading")
+    assert_finding(
+        apply_reading(cell, cell_words, OCR, record("85.8", "85.8", cell_words)), "stale_reading"
+    )
     elsewhere = replace(record("65.8", "65.8", cell_words), page=PAGE + 1)
-    assert_finding(apply_reading(cell, elsewhere), "stale_reading", page=PAGE + 1)
+    assert_finding(apply_reading(cell, cell_words, OCR, elsewhere), "stale_reading", page=PAGE + 1)
 
 
 def test_a_negative_reading_is_read() -> None:
@@ -215,7 +220,7 @@ def test_a_negative_reading_is_read() -> None:
     assert isinstance(cell, Unreadable)
     reading = record("(29 1)", "(29.1)", cell_words)
     assert reading_for(cell_words, page.words[::-1], OCR, (reading,)) == reading
-    result = apply_reading(cell, reading)
+    result = apply_reading(cell, cell_words, OCR, reading)
     assert isinstance(result, Amount)
     assert str(result.printed) == "-29.1"
 
@@ -225,7 +230,7 @@ def test_a_reading_with_a_minus_gives_a_negative_amount() -> None:
     cell = lex_cell(cell_words, CASH, OCR)
     refs = tuple(word.ref for word in cell_words)
     expected = Amount(Decimal("-4.5"), "45", refs, OCR, Reading.REVIEWED, "r1")
-    assert apply_reading(cell, record("45", "-4.5", cell_words)) == expected
+    assert apply_reading(cell, cell_words, OCR, record("45", "-4.5", cell_words)) == expected
 
 
 def test_a_reading_places_the_decimal_point_it_reads() -> None:
@@ -245,8 +250,8 @@ def test_a_reviewed_cell_names_the_record_that_was_applied() -> None:
     cell = lex_cell(cell_words, CASH, OCR)
     refs = tuple(word.ref for word in cell_words)
     for review in ("cash-fy07-q3", "cash-fy08-q1"):
-        read = apply_reading(cell, record("2918", "291.8", cell_words, review))
-        accepted = apply_reading(cell, record("2918", None, cell_words, review))
+        read = apply_reading(cell, cell_words, OCR, record("2918", "291.8", cell_words, review))
+        accepted = apply_reading(cell, cell_words, OCR, record("2918", None, cell_words, review))
         assert read == Amount(Decimal("291.8"), "2918", refs, OCR, Reading.REVIEWED, review)
         assert accepted == replace(cell, accepted_by=review)
 
@@ -255,8 +260,12 @@ def test_a_reviewed_amount_names_the_record_that_was_applied() -> None:
     _, cell_words = cash_row("291.8")
     cell = lex_cell(cell_words, CASH, OCR)
     assert isinstance(cell, Amount), cell
-    read = apply_reading(cell, record("291.8", "291.8", cell_words, "second-record"))
-    accepted = apply_reading(cell, record("291.8", None, cell_words, "second-record"))
+    read = apply_reading(
+        cell, cell_words, OCR, record("291.8", "291.8", cell_words, "second-record")
+    )
+    accepted = apply_reading(
+        cell, cell_words, OCR, record("291.8", None, cell_words, "second-record")
+    )
     assert read == Amount(
         Decimal("291.8"), "291.8", cell.words, OCR, Reading.REVIEWED, "second-record"
     )
@@ -278,7 +287,7 @@ def test_a_cell_takes_the_record_boxed_on_it_and_not_the_first_record() -> None:
         found = reading_for((word,), page.words, OCR, readings)
         assert found == expected, (word, found)
         cell = lex_cell((word,), CASH, OCR)
-        assert apply_reading(cell, found) == Amount(
+        assert apply_reading(cell, (word,), OCR, found) == Amount(
             value, "2918", (word.ref,), OCR, Reading.REVIEWED, expected.id
         )
 
@@ -295,7 +304,7 @@ def test_a_null_reading_on_an_amount_gives_reviewed_null() -> None:
     cell = lex_cell(cell_words, CASH, OCR)
     assert isinstance(cell, Amount)
     expected = Unreadable("65.8", cell.words, UnreadableReason.REVIEWED_NULL, "r1")
-    assert apply_reading(cell, record("65.8", None, cell_words)) == expected
+    assert apply_reading(cell, cell_words, OCR, record("65.8", None, cell_words)) == expected
 
 
 def test_only_an_amount_or_an_unreadable_cell_takes_a_reading() -> None:
@@ -307,9 +316,14 @@ def test_only_an_amount_or_an_unreadable_cell_takes_a_reading() -> None:
         ("N/A", NotApplicable("N/A", refs)),
         ("2918", Text("2918", refs)),
     ):
-        assert_finding(apply_reading(cell, record(seen, None, cell_words)), "reading_refused")
+        assert_finding(
+            apply_reading(cell, cell_words, OCR, record(seen, None, cell_words)), "reading_refused"
+        )
     text_cell = Text("2918", refs)
-    assert_finding(apply_reading(text_cell, record("2918", "291.8", cell_words)), "reading_refused")
+    assert_finding(
+        apply_reading(text_cell, cell_words, OCR, record("2918", "291.8", cell_words)),
+        "reading_refused",
+    )
 
 
 def test_a_reading_that_is_not_one_signed_number_is_refused() -> None:
@@ -318,7 +332,7 @@ def test_a_reading_that_is_not_one_signed_number_is_refused() -> None:
     for reading in ("29,18", "+291.8", "291.8-", "2 91.8", "((291.8))", "2.9.18", "291.8 B"):
         assert digits_kept("2918", reading), reading
         assert not transliteration_ok("2918", reading), reading
-        result = apply_reading(cell, record("2918", reading, cell_words))
+        result = apply_reading(cell, cell_words, OCR, record("2918", reading, cell_words))
         assert_finding(result, "reading_refused")
 
 
@@ -338,8 +352,11 @@ def test_a_raised_footnote_digit_stays_out_of_a_reviewed_amount() -> None:
     expected = Amount(
         Decimal("2.8"), "$ 2.8 1", cell.words, TEXT_LAYER, Reading.REVIEWED, "r1", ("1",)
     )
-    assert apply_reading(cell, reading) == expected
-    assert_finding(apply_reading(cell, replace(reading, reading="2.81")), "reading_refused")
+    assert apply_reading(cell, cell_words, TEXT_LAYER, reading) == expected
+    assert_finding(
+        apply_reading(cell, cell_words, TEXT_LAYER, replace(reading, reading="2.81")),
+        "reading_refused",
+    )
 
 
 def test_a_reviewed_amount_keeps_the_marks_of_its_cell() -> None:
@@ -365,7 +382,7 @@ def test_a_reading_joins_the_cell_words_in_the_order_given() -> None:
     assert cell.text == "8 7"
     accepted = record("8 7", None, words)
     assert reading_for(words, page.words, OCR, (accepted,)) == accepted
-    assert apply_reading(cell, accepted) == replace(cell, accepted_by="r1")
+    assert apply_reading(cell, words, OCR, accepted) == replace(cell, accepted_by="r1")
     stale = record("7 8", None, words)
     assert_finding(reading_for(words, page.words, OCR, (stale,)), "stale_reading")
 
@@ -398,14 +415,16 @@ def test_a_reading_cannot_drop_or_add_a_digit_of_another_script() -> None:
 def test_a_null_reading_of_other_text_is_stale() -> None:
     _, cell_words = cash_row("65.8")
     cell = lex_cell(cell_words, CASH, OCR)
-    assert_finding(apply_reading(cell, record("85.8", None, cell_words)), "stale_reading")
+    assert_finding(
+        apply_reading(cell, cell_words, OCR, record("85.8", None, cell_words)), "stale_reading"
+    )
 
 
 def test_a_reading_of_another_file_is_stale() -> None:
     _, cell_words = cash_row("65.8")
     cell = lex_cell(cell_words, CASH, OCR)
     elsewhere = replace(record("65.8", "65.8", cell_words), doc_sha256=OTHER_SHA)
-    assert_finding(apply_reading(cell, elsewhere), "stale_reading", sha=OTHER_SHA)
+    assert_finding(apply_reading(cell, cell_words, OCR, elsewhere), "stale_reading", sha=OTHER_SHA)
 
 
 def test_a_cell_with_a_word_on_another_page_is_stale() -> None:
@@ -414,7 +433,9 @@ def test_a_cell_with_a_word_on_another_page_is_stale() -> None:
     cell = lex_cell((here[0], there[1]), CASH, OCR)
     for page in (PAGE, PAGE + 1):
         reading = replace(record("(29 1)", "(29.1)", here), page=page)
-        assert_finding(apply_reading(cell, reading), "stale_reading", page=page)
+        assert_finding(
+            apply_reading(cell, (here[0], there[1]), OCR, reading), "stale_reading", page=page
+        )
 
 
 def test_a_reading_needs_an_id() -> None:
@@ -482,7 +503,7 @@ def test_a_font_code_never_becomes_a_reviewed_number() -> None:
         for value in ("109", "10028", None):
             reading = replace(record("10(cid:28)", value, page.words), source=TEXT_LAYER)
             assert reading_for(page.words, page.words, TEXT_LAYER, (reading,)) == reading
-            result = apply_reading(cell, reading)
+            result = apply_reading(cell, page.words, TEXT_LAYER, reading)
             if value is None:
                 expected = Unreadable("10(cid:28)", refs, UnreadableReason.FONT_CODE, "r1")
                 assert result == expected, column.kind
@@ -503,10 +524,13 @@ def test_a_reviewed_amount_keeps_a_raised_digit_and_a_mark_after_it() -> None:
     box = Box.around(word.box for word in cell_words)
     reading = ReviewedReading("r1", SHA, PAGE, box, TEXT_LAYER, "2.8 1 *", "2.8", "footnote 1")
     assert reading_for(cell_words, cell_words, TEXT_LAYER, (reading,)) == reading
-    result = apply_reading(cell, reading)
+    result = apply_reading(cell, cell_words, TEXT_LAYER, reading)
     assert isinstance(result, Amount), result
     assert (result.printed, result.marks) == (Decimal("2.8"), ("1", "*"))
-    assert_finding(apply_reading(cell, replace(reading, reading="2.81")), "reading_refused")
+    assert_finding(
+        apply_reading(cell, cell_words, TEXT_LAYER, replace(reading, reading="2.81")),
+        "reading_refused",
+    )
 
 
 def test_only_the_mark_words_that_end_a_cell_leave_its_digits() -> None:
@@ -527,10 +551,13 @@ def test_only_the_mark_words_that_end_a_cell_leave_its_digits() -> None:
         seen = " ".join(texts)
         box = Box.around(word.box for word in cell_words)
         reading = ReviewedReading("r1", SHA, PAGE, box, TEXT_LAYER, seen, accepted, "footnote")
-        result = apply_reading(cell, reading)
+        result = apply_reading(cell, cell_words, TEXT_LAYER, reading)
         assert isinstance(result, Amount), (texts, result)
         assert (result.printed, result.marks) == (Decimal(accepted), (mark,)), texts
-        assert_finding(apply_reading(cell, replace(reading, reading=refused)), "reading_refused")
+        assert_finding(
+            apply_reading(cell, cell_words, TEXT_LAYER, replace(reading, reading=refused)),
+            "reading_refused",
+        )
 
 
 def test_a_box_over_a_word_of_the_next_line_is_stale() -> None:
@@ -592,7 +619,7 @@ def test_a_reading_the_rule_accepts_keeps_the_digits_seen(
     page, cell_words = cash_row(seen)
     found = reading_for(cell_words, page.words, OCR, (record(seen, reading, cell_words),))
     assert isinstance(found, ReviewedReading), (seen, found)
-    result = apply_reading(lex_cell(cell_words, CASH, OCR), found)
+    result = apply_reading(lex_cell(cell_words, CASH, OCR), cell_words, OCR, found)
     assert isinstance(result, Amount), (seen, reading, result)
     assert transliterated(format(result.printed.copy_abs(), "f")) == seen_digits, (seen, reading)
     minus = "" if sign in ("{}", "${}") else "-"
@@ -601,3 +628,72 @@ def test_a_reading_the_rule_accepts_keeps_the_digits_seen(
         seen,
         reading,
     )
+
+
+def test_a_reading_of_another_source_or_box_is_stale_for_the_cell() -> None:
+    # 68-4
+    _, cell_words = cash_row("2918")
+    cell = lex_cell(cell_words, CASH, OCR)
+    reading = record("2918", "291.8", cell_words)
+    assert isinstance(apply_reading(cell, cell_words, OCR, reading), Amount)
+    other_layer = replace(reading, source=TEXT_LAYER)
+    assert_finding(apply_reading(cell, cell_words, OCR, other_layer), "stale_reading")
+    assert_finding(apply_reading(cell, cell_words, TEXT_LAYER, reading), "stale_reading")
+    beside = replace(reading, box=Box(200.0, 0.0, 230.0, 12.0))
+    assert_finding(apply_reading(cell, cell_words, OCR, beside), "stale_reading")
+
+
+def test_apply_reading_refuses_words_that_are_not_the_cell_s() -> None:
+    _, cell_words = cash_row("29 18")
+    cell = lex_cell(cell_words, CASH, OCR)
+    with pytest.raises(ValueError, match="not the words of the cell"):
+        apply_reading(cell, cell_words[:1], OCR, record("29 18", None, cell_words))
+
+
+def test_a_text_layer_reading_of_a_confusable_is_refused_and_a_confirmation_is_not() -> None:
+    # Design section 16.2, clauses 6 and 8
+    page = page_from_text("15030B 1,234", SHA, PAGE)
+    project, number = page.words
+    cell = lex_cell((project,), MONEY, TEXT_LAYER)
+    printed = replace(record("15030B", "150308", (project,)), source=TEXT_LAYER)
+    assert_finding(apply_reading(cell, (project,), TEXT_LAYER, printed), "reading_refused")
+    ocr = page_from_text("#ocr\n15030B", SHA, PAGE)
+    assert isinstance(
+        apply_reading(cell, ocr.words, OCR, record("15030B", "150308", ocr.words)), Amount
+    )
+    amount = lex_cell((number,), MONEY, TEXT_LAYER)
+    assert isinstance(amount, Amount)
+    confirms = replace(record("1,234", "1234", (number,)), source=TEXT_LAYER)
+    result = apply_reading(amount, (number,), TEXT_LAYER, confirms)
+    assert isinstance(result, Amount)
+    assert (result.printed, result.review_id) == (Decimal(1234), "r1")
+
+
+def test_a_confirmation_keeps_the_number_the_words_read_even_past_clauses_3_and_4() -> None:
+    # Design section 16.2, clause 8: rows 36 and 37 of VAL section 3.2.1
+    for texts, value in (
+        (("1", "37,332,523"), "137332523"),
+        (("67,215,504.0", "0"), "67215504.00"),
+    ):
+        page = page_from_text(" ".join(texts), SHA, PAGE)
+        cell = lex_cell(page.words, MONEY, TEXT_LAYER)
+        assert isinstance(cell, Amount), texts
+        seen = " ".join(texts)
+        assert not transliteration_ok(seen, value), texts
+        found = replace(record(seen, value, page.words), source=TEXT_LAYER)
+        result = apply_reading(cell, page.words, TEXT_LAYER, found)
+        assert isinstance(result, Amount), (texts, result)
+        assert result.printed.as_tuple() == cell.printed.as_tuple(), texts
+
+
+def test_floored_makes_a_number_dash_or_mark_with_a_word_under_the_floor_unreadable() -> None:
+    page = page_from_text("#ocr\n12 - N/A 1o4", SHA, PAGE)
+    for word in page.words:
+        low = replace(word, confidence=94.9)
+        cell = lex_cell((low,), COUNT, OCR)
+        result = floored(cell, (low,), 95.0)
+        if isinstance(cell, Amount | Dash | NotApplicable):
+            assert result == Unreadable(word.text, cell.words, UnreadableReason.LOW_CONFIDENCE)
+        else:
+            assert result == cell
+        assert floored(cell, (replace(word, confidence=95.0),), 95.0) == cell

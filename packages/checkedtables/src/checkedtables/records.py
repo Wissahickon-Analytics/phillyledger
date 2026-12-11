@@ -3,9 +3,9 @@
 from collections.abc import Sequence
 from dataclasses import dataclass
 
-from checkedtables.cells import Amount, Cell, Reading, Unreadable
+from checkedtables.cells import Amount, Cell, Dash, NotApplicable, Reading, Unreadable
 from checkedtables.kinds import DashMeaning, SourceKind, UnreadableReason
-from checkedtables.lex import _read_number, transliteration_ok
+from checkedtables.lex import _read_number, prints_confusable, transliteration_ok
 from checkedtables.refs import Box, Sha256
 from checkedtables.table import Finding, RowKey, Severity
 from checkedtables.words import Word
@@ -229,24 +229,32 @@ def _without_mark_words(text: str, marks: Sequence[str]) -> str:
     return text
 
 
-def apply_reading(cell: Cell, reading: ReviewedReading) -> Cell | Finding:
+def apply_reading(
+    cell: Cell, words: Sequence[Word], source: SourceKind, reading: ReviewedReading
+) -> Cell | Finding:
     """Apply a reviewed reading to the cell it was written for.
 
-    Only an `Amount` or an `Unreadable` takes a reading. The cell's words must lie on the
-    reading's file and page, and its text must equal the reading's `seen`, so a reading never
-    puts its value on another cell's words. The digits of the reading must equal those of
-    `seen`, in order, where each OCR confusable glyph of `seen` (``B``, ``b``, ``D``, ``d``,
-    ``O``, ``o``, ``Q``, ``q`` and ``&``) counts as its digit. The mark words that end an
-    `Amount`, such as a small raised footnote digit, are not part of what the reading keeps. So
-    a reading may add or drop any other glyph, such as a sign, a separator or a point, and
-    never changes, adds or drops a digit of the number.
+    Only an `Amount` or an `Unreadable` takes a reading. The reading must be of the cell's word
+    source, its box must hold each of the cell's words on its file and page, and the cell's text
+    must equal its `seen`, so a reading never puts its value on another cell's words (68-4).
+    Then a reading of None accepts the cell as null. Any other reading must pass three tests of
+    design section 16.2. Clause 6: on a text layer, `seen` holds no OCR confusable glyph. Clause
+    8: a reading that reads as the very number an `Amount` already prints, with an equal
+    ``as_tuple()``, confirms it. Clauses 1 to 5: otherwise `transliteration_ok` must pass for
+    the cell's text less the mark words that end an `Amount`, such as a small raised footnote
+    digit. No column format applies, so "29.18" reads in a one-decimal column, and `assemble`
+    makes the tests that need the column.
 
     Parameters
     ----------
     cell : Cell
         The cell as lexed from its words.
+    words : Sequence[Word]
+        The cell's words, which its refs name, in its order.
+    source : SourceKind
+        The source of the words of the cell's page.
     reading : ReviewedReading
-        The reading that `reading_for` found for the cell.
+        The reading that the cell names, or that `reading_for` found for it.
 
     Returns
     -------
@@ -255,17 +263,26 @@ def apply_reading(cell: Cell, reading: ReviewedReading) -> Cell | Finding:
         reason of an `Unreadable` cell and gives an `Amount` the reason "reviewed_null". For
         any other reading, a reviewed `Amount` of the cell's text and words, the reading's
         source and the reading's id, with the marks of an `Amount` cell. Its number is the
-        reading, read as one signed number by the grammar `lex_cell` uses for one word. No
-        column format applies to it. A BLOCK finding on the reading's page, with the subject
-        ``"<doc sha8>:reading:<reading id>"``, takes the place of the cell in two cases.
-        "stale_reading" means the cell is not the one the reading was written for.
-        "reading_refused" means the cell takes no reading, or the reading changes, adds or
-        drops a digit of `seen` less the mark words, or is not one number.
+        reading, read as one signed number by the grammar `lex_cell` uses for one word. A BLOCK
+        finding on the reading's page, with the subject ``"<doc sha8>:reading:<reading id>"``,
+        takes the place of the cell in two cases. "stale_reading" means the cell is not the one
+        the reading was written for. "reading_refused" means the cell takes no reading, or the
+        reading fails clause 6 and confirms no number, or fails `transliteration_ok`.
+
+    Raises
+    ------
+    ValueError
+        When `words` are not the words the cell's refs name, a bug of the caller.
     """
     if not isinstance(cell, Amount | Unreadable):
         return _finding("reading_refused", reading, f"a {type(cell).__name__} takes no reading")
-    if {(ref.doc_sha256, ref.page) for ref in cell.words} != {(reading.doc_sha256, reading.page)}:
-        message = "a word of the cell is not on the reading's file and page"
+    if tuple(word.ref for word in words) != cell.words:
+        raise ValueError(f"the words given are not the words of the cell {cell.text!r}")
+    if reading.source is not source:
+        message = f"the reading is of the {reading.source} words, and the cell's are {source}"
+        return _finding("stale_reading", reading, message)
+    if not all(_holds(reading, word) for word in words):
+        message = "a word of the cell is not in the reading's box on its file and page"
         return _finding("stale_reading", reading, message)
     if cell.text != reading.seen:
         message = f"the cell prints {cell.text!r} where the reading saw {reading.seen!r}"
@@ -276,9 +293,31 @@ def apply_reading(cell: Cell, reading: ReviewedReading) -> Cell | Finding:
     marks = cell.marks if isinstance(cell, Amount) else ()
     kept = _without_mark_words(cell.text, marks)
     number = _read_number(reading.reading)
-    if number is None or not transliteration_ok(kept, reading.reading):
+    confirms = (
+        isinstance(cell, Amount)
+        and number is not None
+        and number.as_tuple() == cell.printed.as_tuple()
+    )
+    if number is None or not (confirms or transliteration_ok(kept, reading.reading)):
         message = f"{reading.reading!r} is not one number with the digits of {kept!r}"
+        return _finding("reading_refused", reading, message)
+    if source is SourceKind.TEXT_LAYER and prints_confusable(kept) and not confirms:
+        message = f"the text layer prints {kept!r} with a letter that OCR confuses for a digit"
         return _finding("reading_refused", reading, message)
     return Amount(
         number, cell.text, cell.words, reading.source, Reading.REVIEWED, reading.id, marks
     )
+
+
+def floored(cell: Cell, words: Sequence[Word], floor: float) -> Cell:
+    """Return a cell as the OCR confidence floor leaves it, when no reading accepted it.
+
+    A cell that reads as an `Amount`, a `Dash` or a `NotApplicable`, and holds an OCR word whose
+    confidence is under `floor`, is `Unreadable` with "low_confidence": such a word needs a
+    reading before its cell reads as anything (design section 8.3, F027, F039). Any other cell
+    comes back as it is.
+    """
+    low = any(word.confidence is not None and word.confidence < floor for word in words)
+    if low and isinstance(cell, Amount | Dash | NotApplicable):
+        return Unreadable(cell.text, cell.words, UnreadableReason.LOW_CONFIDENCE)
+    return cell

@@ -19,6 +19,7 @@ from checkedtables.table import Finding, Severity, Table
 from datadesk.core.catalog import DatasetSpec
 from datadesk.core.context import Failed, Parsed, ParsedDocument, RepoSnapshot, Waiting
 from datadesk.core.domain import ArchiveIndex, DocumentVersion, EditionKey, Period
+from datadesk.core.parse_plan import CONFIDENCE_FLOOR
 from datadesk.core.records import ocr_source, records_for, unused_records
 from datadesk.core.release.provenance import verify_cell_provenance
 from datadesk.core.tables.catalog import TableEntry, entry
@@ -173,7 +174,7 @@ def _blocks(document: ParsedDocument) -> tuple[Finding, ...]:
         finding
         for table in document.tables
         for finding in verify_cell_provenance(
-            table, document.doc, _columns(table_entry, table.era), ()
+            table, document.doc, _columns(table_entry, table.era), (), CONFIDENCE_FLOOR
         )
     )
     sha8 = document.version.sha256[:8]

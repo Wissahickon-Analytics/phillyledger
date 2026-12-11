@@ -2170,13 +2170,19 @@ def reading_for(cell_words: Sequence[Word], page_words: Sequence[Word], source: 
     # page_words takes the place of a page number, which every word's ref carries: without
     # them a word that moved into the box could not be seen. The caller passes the words the
     # cells were cut from.
-def apply_reading(cell: Cell, reading: ReviewedReading) -> Cell | Finding: ...
-    # Decision 13 (section 16.2, clauses 6 and 8) adds, at the step decision 18 names, a test
-    # of the source and the confirmation of an Amount. As built:
+def apply_reading(cell: Cell, words: Sequence[Word], source: SourceKind,
+                  reading: ReviewedReading) -> Cell | Finding: ...
+    # Step 7 (S7-E) gives it the cell's words and their page's source (68-4) and builds
+    # clauses 6 and 8 of section 16.2. ValueError when `words` are not the words the cell's
+    # refs name. As built:
     # 1. Only an Amount or an Unreadable takes a reading, else reading_refused.
-    # 2. The cell's words lie on the reading's file and page and its text equals `seen`, else
+    # 2. The reading's source is `source`, its box with 1.0 pt of slack holds each of the
+    #    cell's words on its file and page, and the cell's text equals `seen`, else
     #    stale_reading. transliteration_ok reads both texts from the record, so without this
     #    test a reading could put its value on another cell's words.
+    # 2a. Clause 8: a reading that reads as the number an Amount already prints, with an equal
+    #    as_tuple(), confirms it and needs no other clause. Clause 6: on a text layer a
+    #    reading of a `seen` that prints a confusable glyph is reading_refused.
     # 3. A None reading gives Unreadable(accepted_by=id). An Unreadable keeps its reason, and
     #    an Amount gets "reviewed_null".
     # 4. Any other reading must pass transliteration_ok(kept, reading), where kept is the
@@ -2189,6 +2195,10 @@ def apply_reading(cell: Cell, reading: ReviewedReading) -> Cell | Finding: ...
     #    reading's id, the cell's marks); an Unreadable has none.
     # Every finding of both functions is BLOCK, on the reading's page, with the subject
     # "<doc sha8>:reading:<reading id>". They have no table name for the form of Finding.subject.
+def floored(cell: Cell, words: Sequence[Word], floor: float) -> Cell: ...
+    # step 7 (S7-E): an Amount, a Dash or a NotApplicable that holds an OCR word whose
+    # confidence is under `floor` is Unreadable("low_confidence"); any other cell is as it is.
+    # assemble and verify_cell_provenance both call it, so they apply one floor (68-16)
 
 
 # checkedtables/rows.py
@@ -2232,10 +2242,13 @@ def assemble(table_id: TableId, cut: CutPages, rows: Sequence[KeyedRow],
     # The one dash rule of the table that names a Dash's column and row gives it the rule's
     # meaning, and its rule_id only for ZERO; two such rules are BLOCK duplicate_dash_rule and
     # change nothing. reading_for gets the words of the cut page: header, rows, furniture.
-    # A cell that no reading covers, that lexes as an Amount and holds an OCR word under the
-    # confidence floor becomes Unreadable("low_confidence"); apply_reading takes no Dash and no
-    # NotApplicable, so the floor reads neither. An Unreadable cell without an accepting
-    # reading is BLOCK unreadable_cell. A record is in `used` when it changed a cell.
+    # Step 7 (S7-E): each cell takes the source of its own page (F038). In a count column a
+    # reading with a point, and any reading but null of a cell that prints two number words,
+    # is BLOCK reading_refused before apply_reading runs (section 16.2). A cell that no reading
+    # accepts, whether none covers it or its reading is refused or stale, is as floored leaves
+    # it: an Amount, a Dash or a NotApplicable that holds an OCR word under the confidence
+    # floor becomes Unreadable("low_confidence"), a dash under a ZERO rule included (F027,
+    # F028, F039). An Unreadable cell without an accepting reading is BLOCK unreadable_cell. A record is in `used` when it changed a cell.
     # Duplicate keys (duplicate_key) or dangling parents (dangling_parent) give table=None
     # with findings. The columns are the first page's binding, each with its caption there.
 
@@ -3037,13 +3050,16 @@ def proof_of(report: CheckReport, gate: Gate, tables: Sequence[Table]) -> ProofM
     # parts; a covered failure is one in gate.covered, an open failure any other FAIL or
     # MISSING_TOTAL. ValueError when the report holds a result of a file no table is of
 def verify_cell_provenance(table: Table, doc: Document, cut_formats: Sequence[ColumnSpec],
-                           readings: Sequence[ReviewedReading]) -> tuple[Finding, ...]: ...
+                           readings: Sequence[ReviewedReading],
+                           floor: float) -> tuple[Finding, ...]: ...
     # for each cell with words: lex_cell of the words that its refs name in doc, with the
     # column's spec of the era and its page's source, then the reading the cell names
     # (review_id or accepted_by) through apply_reading. A cell that differs, a ref that names
     # no word of doc, as a ref of another file does, and a named reading that readings lack or
-    # that does not apply are the BLOCK finding provenance_mismatch, on the row's page. No dash
-    # rule and no confidence floor applies, so the step that first has either extends it
+    # that does not apply are the BLOCK finding provenance_mismatch, on the row's page. Step 7
+    # (S7-E): a cell that names no reading is read through floored with `floor`, as assemble
+    # reads it (68-16), and apply_reading holds a named reading to the cell's box and source.
+    # No dash rule applies yet, so step 9, which has the first, extends it
 def encode_parquet(rows: Iterable[ReleaseRow]) -> bytes: ...
 def decode_parquet(data: bytes) -> tuple[ReleaseRow, ...]: ...
 def encode_csv(rows: Iterable[ReleaseRow]) -> bytes: ...
@@ -5850,7 +5866,7 @@ kit size report that CI prints does.
 | `pipeline.py` | `Layout`, `CutPage`, `CutPages`, `cut_pages` with the page agreement check | 130 |
 | `cells.py` | the `Cell` union and `Reading` | 90 |
 | `lex.py` | `split_numeric_runs`, `lex_cell`, `transliteration_ok`, `digits_kept`, `prints_confusable` | 230 |
-| `records.py` | `ReviewedReading`, `DashRule`, `CellRecords`, `reading_for`, `apply_reading` | 140 |
+| `records.py` | `ReviewedReading`, `DashRule`, `CellRecords`, `reading_for`, `apply_reading`, `floored` | 140 |
 | `table.py` | `RowKind`, `Additivity`, `RowKey`, `Finding`, `TableId`, `Column`, `Row`, `Table` | 190 |
 | `rows.py` | `RawRow`, `RowDef`, `RowSchema`, `KeyedRow`, `RowMatch`, `match_rows`, `join_rows`, `starts_known_row`, `stray_findings` | 290 |
 | `grammar.py` | `Values`, `Style`, `AllSlots`, `RowRule`, `Unique`, `Occurrences`, `RowGrammar`, `read_grammar` | 260 |

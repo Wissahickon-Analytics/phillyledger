@@ -255,7 +255,7 @@ def test_a_hand_edited_cell_value_is_caught() -> None:
     parsed = parsed_document(LAST)
     table = table_in(parsed)
     columns = ERAS[0].columns
-    assert verify_cell_provenance(table, parsed.doc, columns, ()) == ()
+    assert verify_cell_provenance(table, parsed.doc, columns, (), 95.0) == ()
     cell = (table.id, FINANCE, "actual_total")
     row = table.row(FINANCE)
     assert row is not None
@@ -265,7 +265,7 @@ def test_a_hand_edited_cell_value_is_caught() -> None:
         planted(table, cell, lambda _: Decimal(0)),
         in_another_file(table, cell, other_file),
     ):
-        found = verify_cell_provenance(changed, parsed.doc, columns, ())
+        found = verify_cell_provenance(changed, parsed.doc, columns, (), 95.0)
         subject = f"{table.doc_sha256[:8]}:{TABLE}:{FINANCE}"
         assert [(f.severity, f.code, f.subject, f.page) for f in found] == [
             (Severity.BLOCK, "provenance_mismatch", subject, row.page)

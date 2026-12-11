@@ -3,19 +3,21 @@ from decimal import Decimal
 
 import pytest
 
-from checkedtables.cells import Amount, Blank, Cell, Reading
+from checkedtables.cells import Amount, Blank, Cell, Reading, Unreadable
 from checkedtables.columns import ColumnSpec
-from checkedtables.kinds import SourceKind, ValueKind
+from checkedtables.kinds import SourceKind, UnreadableReason, ValueKind
 from checkedtables.labels import Label
 from checkedtables.records import ReviewedReading
 from checkedtables.refs import Box, Sha256, WordRef
 from checkedtables.table import Column, Finding, Row, RowKey, RowKind, Severity, Table, TableId
 from checkedtables.testing import doc_of, page_from_text
+from checkedtables.words import Document
 from datadesk.core.release.provenance import verify_cell_provenance
 
 SHA = Sha256("a" * 64)
 OTHER = Sha256("b" * 64)
 PAGE = 3
+FLOOR = 95.0
 DOC = doc_of(page_from_text("Finance 126 14\nPolice 1,234", SHA, PAGE))
 COLUMNS = (
     ColumnSpec("count", "COUNT", ValueKind.COUNT),
@@ -65,8 +67,10 @@ def with_finance_count(cell: Cell) -> Table:
     return replace(TABLE, rows=(replace(finance, cells=(cell, *finance.cells[1:])), TABLE.rows[1]))
 
 
-def mismatches(table: Table, readings: tuple[ReviewedReading, ...] = ()) -> list[Finding]:
-    found = verify_cell_provenance(table, DOC, COLUMNS, readings)
+def mismatches(
+    table: Table, readings: tuple[ReviewedReading, ...] = (), doc: Document = DOC
+) -> list[Finding]:
+    found = verify_cell_provenance(table, doc, COLUMNS, readings, FLOOR)
     assert {(f.severity, f.code, f.page) for f in found} <= {
         (Severity.BLOCK, "provenance_mismatch", PAGE)
     }
@@ -98,4 +102,51 @@ def test_a_cell_that_its_words_do_not_give_is_a_provenance_mismatch(cell: Cell) 
 
 def test_a_column_the_era_lacks_raises() -> None:
     with pytest.raises(KeyError, match="other"):
-        verify_cell_provenance(TABLE, DOC, COLUMNS[:1], ())
+        verify_cell_provenance(TABLE, DOC, COLUMNS[:1], (), FLOOR)
+
+
+OCR_DOC = doc_of(page_from_text("#ocr\nFinance 126 14\nPolice 1,234", SHA, PAGE))
+LOW_DOC = replace(
+    OCR_DOC,
+    pages=tuple(
+        replace(
+            page,
+            words=tuple(
+                replace(word, confidence=94.9 if word.text == "126" else word.confidence)
+                for word in page.words
+            ),
+        )
+        for page in OCR_DOC.pages
+    ),
+)
+
+
+def ocr(cell: Amount) -> Amount:
+    return replace(cell, source=SourceKind.OCR)
+
+
+def ocr_table(first: Cell) -> Table:
+    table = with_finance_count(first)
+    rows = tuple(
+        replace(row, cells=tuple(ocr(c) if isinstance(c, Amount) else c for c in row.cells))
+        for row in table.rows
+    )
+    return replace(table, rows=rows)
+
+
+def test_the_floor_applies_as_assemble_applies_it() -> None:
+    # 68-16
+    low = Unreadable("126", (ref(1),), UnreadableReason.LOW_CONFIDENCE)
+    assert mismatches(ocr_table(low), doc=LOW_DOC) == []
+    [kept] = mismatches(ocr_table(ocr(FINANCE_126)), doc=LOW_DOC)
+    assert "count: its words read as Unreadable" in kept.message
+    assert mismatches(ocr_table(ocr(FINANCE_126)), doc=OCR_DOC) == []
+
+
+def test_a_named_reading_of_another_box_or_source_does_not_apply() -> None:
+    # 68-4
+    elsewhere = replace(READING, box=Box(200.0, 0.0, 230.0, 12.0))
+    other = replace(READING, source=SourceKind.OCR)
+    for reading in (elsewhere, other):
+        [found] = mismatches(with_finance_count(REVIEWED), (reading,))
+        assert "the reading r1 does not apply" in found.message
