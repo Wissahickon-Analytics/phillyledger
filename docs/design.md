@@ -1264,6 +1264,8 @@ class NoteKind(StrEnum):
     HEADER_MISPRINT = "header_misprint"   # a caption prints a wrong year (wage 2023_12)
     DROP_LINE = "drop_line"               # one printed line is debris (City 2023-07 orphan)
     HEADER_ILLEGIBLE = "header_illegible" # scan header unreadable; bind by lane order on this page
+    BLANK_CELL = "blank_cell"             # a value cell the page prints blank (QPOS-Q21); printed
+                                          # is the row's label_printed, value the column's name
 
 
 @dataclass(frozen=True, slots=True)
@@ -2248,7 +2250,8 @@ def assemble(table_id: TableId, cut: CutPages, rows: Sequence[KeyedRow],
     # accepts, whether none covers it or its reading is refused or stale, is as floored leaves
     # it: an Amount, a Dash or a NotApplicable that holds an OCR word under the confidence
     # floor becomes Unreadable("low_confidence"), a dash under a ZERO rule included (F027,
-    # F028, F039). An Unreadable cell without an accepting reading is BLOCK unreadable_cell. A record is in `used` when it changed a cell.
+    # F028, F039). An Unreadable cell without an accepting reading is BLOCK unreadable_cell.
+    # A record is in `used` when it changed a cell.
     # Duplicate keys (duplicate_key) or dangling parents (dangling_parent) give table=None
     # with findings. The columns are the first page's binding, each with its caption there.
 
@@ -2707,6 +2710,15 @@ def illegible_pages(notes: Sequence[EditionNote], sha: Sha256) -> tuple[frozense
 def declared_run(records: Sequence[TablePages], table: str) -> tuple[PageRun | None, frozenset[str]]: ...
     # the run a TablePages record names for this table, and its id for the used set; raises
     # ValueError when two records name the table
+def blank_cells(table: Table, notes: Sequence[EditionNote]) -> tuple[tuple[Finding, ...], frozenset[str]]: ...
+    # step 7 (S7-E, 68-2): a BLOCK blank_cell finding, on the row's page with the subject
+    # "<sha8>:<table>:<row key>", for each cell of a printed column that holds no word, unless
+    # a BLANK_CELL note on the table's file names its page, label_printed(row.label) and its
+    # column; the ids of the notes that named a blank cell, for the used set. A check that
+    # lacks an operand does not fail, so without it a number the words miss passed the gate
+def label_printed(label: Label) -> str: ...
+    # the label's words as printed, marks kept and the line number that leads them dropped,
+    # as ReleaseRow.label_printed and a BLANK_CELL note write it (QPOS-Q10)
 
 
 # datadesk/shell/loaders/registry.py: in the shell (section 4), and listed here beside its values
@@ -5759,7 +5771,7 @@ def test_closed_lists_are_pinned() -> None:
     assert [c.__name__ for c in get_args(RowSel)] == ["AllRows", "Keys", "Kinds", "AdditiveRows",
                                                       "Has", "Except"]
     assert [k.value for k in NoteKind] == ["printed_period", "cutoff", "header_misprint",
-                                           "drop_line", "header_illegible"]
+                                           "drop_line", "header_illegible", "blank_cell"]
     assert [k.value for k in PeriodRefusal] == ["period_unreadable", "period_ambiguous",
                                                 "period_not_a_quarter_end"]
     assert [k.value for k in SkipReason] == ["infographic", "unrelated", "not_a_quarter_end",
@@ -5911,7 +5923,7 @@ kit size report that CI prints does.
 | `core/watch.py` | `plan_listing_fetches`, `judge_listing_responses`, `plan_watch`, `pick_capture`, `plan_pull_request` | 320 |
 | `core/fetch.py` | `confirm_period`, `plan_fetch` | 230 |
 | `core/index.py` | archive index parse, render, add | 100 |
-| `core/records.py` | record types, `records_for`, `unused_records`, `drop_noted_lines`, `illegible_pages`, `declared_run` | 273 |
+| `core/records.py` | record types, `records_for`, `unused_records`, `drop_noted_lines`, `illegible_pages`, `declared_run`, `blank_cells`, `label_printed` | 273 |
 | `core/rowschemas.py` | `RegistryLabels`, `SchemaLabels`, `RowSource`, `RowSchemaSource`, `schema_for` with registry labels and forms | 67 |
 | `core/registry/model.py` | entity, alias, relation and resolution types | 120 |
 | `core/registry/resolve.py` | `resolve`, `resolve_fund`, `labels_for`, `normalize_printed_code` | 190 |

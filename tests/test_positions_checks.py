@@ -251,6 +251,30 @@ def test_a_page_of_fy2026_q4_that_prints_another_period_or_year_stops_its_gate()
     assert gate_of(LAST, document(run, run.grid)).gate.passed
 
 
+def test_a_number_made_blank_in_a_copy_of_a_fixture_stops_its_gate() -> None:
+    # 68-2: a number the words miss fails no check, since a check that lacks an operand passes
+    parsed = parsed_document(LAST)
+    table = table_in(parsed)
+    index = [column.name for column in table.columns].index("actual_total")
+    finance = table.row(FINANCE)
+    assert finance is not None
+    amount = finance.cells[index]
+    assert isinstance(amount, Amount)
+    assert amount.text == "133"
+    (ref,) = amount.words
+    run = BY_EDITION[LAST]
+    pages = tuple(
+        replace(page, words=tuple(word for word in page.words if word.ref != ref))
+        for page in document(run, run.grid).pages
+    )
+    checked = gate_of(LAST, replace(parsed.doc, pages=pages))
+    assert not checked.gate.passed
+    assert [(f.severity, f.code, f.subject, f.page) for f in checked.gate.findings] == [
+        (Severity.BLOCK, "blank_cell", f"{ref.doc_sha256[:8]}:{TABLE}:{FINANCE}", ref.page)
+    ]
+    assert Outcome.FAIL not in {result.outcome for result in checked.report.results}
+
+
 def test_a_hand_edited_cell_value_is_caught() -> None:
     parsed = parsed_document(LAST)
     table = table_in(parsed)

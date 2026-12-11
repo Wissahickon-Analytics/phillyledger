@@ -44,7 +44,7 @@ from datadesk.core.context import Failed, ParseContext, Parsed, ParseResult
 from datadesk.core.domain import Period
 from datadesk.core.measures import Basis, Derived, Meaning, MeasureSet, MeasureSpec, Scope, Stated
 from datadesk.core.periods import MONTHS
-from datadesk.core.records import declared_run, illegible_pages
+from datadesk.core.records import blank_cells, declared_run, illegible_pages
 from datadesk.core.vocab import ALL, Dim, How, Kind, Version, Window
 
 TABLE = "qcmr_positions"
@@ -146,7 +146,8 @@ def parse(doc: Document, ctx: ParseContext) -> ParseResult:
     FY2026, is a WARN ``commentary_page`` finding and is not cut. Each grid page's title must
     print the edition's period end and fiscal years (`_title_findings`). The rows match the
     edition's schema, and a page that a HEADER_ILLEGIBLE note names binds its columns by
-    position.
+    position. A value cell that prints no word is BLOCK ``blank_cell`` unless a BLANK_CELL note
+    names it (`blank_cells`).
 
     Returns
     -------
@@ -187,8 +188,9 @@ def parse(doc: Document, ctx: ParseContext) -> ParseResult:
     )
     if built.table is None:
         return Failed(tuple(sorted(findings)))
-    used = built.used | notes_used | pages_used
-    return Parsed((built.table,), (cut,), tuple(sorted(findings)), used)
+    blanks, blanks_used = blank_cells(built.table, ctx.notes)
+    used = built.used | notes_used | pages_used | blanks_used
+    return Parsed((built.table,), (cut,), tuple(sorted((*findings, *blanks))), used)
 
 
 _PERIOD_ENDING = compile(r"PERIOD\s+ENDING\s*(\S.*)")

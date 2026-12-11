@@ -1,6 +1,7 @@
 """Records that a person writes about an edition's file, such as a note on what it prints.
 
-Step 5 builds `TablePages`, `declared_run` and `illegible_pages`, which the parsers call. Each
+Step 5 builds `TablePages`, `declared_run` and `illegible_pages`, which the parsers call, and
+step 7 `blank_cells`. Each
 kind of record joins `RecordsFile` and `EditionRecords` with its loader, at the step that writes
 the first record of the kind (design section 2.2). Step 7 starts with `WordSourcePlan`, and
 `TablePages` joins with the turn of a scan's pages.
@@ -10,10 +11,12 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from enum import IntEnum, StrEnum
 
+from checkedtables.cells import Blank
 from checkedtables.kinds import SourceKind
+from checkedtables.labels import Label
 from checkedtables.pages import PageRun
 from checkedtables.refs import Sha256
-from checkedtables.table import Finding, Severity
+from checkedtables.table import Finding, Severity, Table
 from datadesk.core.domain import Period
 
 
@@ -32,6 +35,10 @@ class NoteKind(StrEnum):
         One printed line is debris to drop.
     HEADER_ILLEGIBLE
         A scanned header cannot be read, so the page binds its columns by lane order.
+    BLANK_CELL
+        A value cell prints no word, and a person saw on the page that it is blank. Its
+        `printed` is the row's label as printed less its line number, and its `value` the
+        column's name.
     """
 
     PRINTED_PERIOD = "printed_period"
@@ -39,6 +46,7 @@ class NoteKind(StrEnum):
     HEADER_MISPRINT = "header_misprint"
     DROP_LINE = "drop_line"
     HEADER_ILLEGIBLE = "header_illegible"
+    BLANK_CELL = "blank_cell"
 
 
 @dataclass(frozen=True, slots=True)
@@ -329,3 +337,52 @@ def illegible_pages(
         and (page := note.page) is not None
     }
     return frozenset(pages.values()), frozenset(pages)
+
+
+def blank_cells(
+    table: Table, notes: Sequence[EditionNote]
+) -> tuple[tuple[Finding, ...], frozenset[str]]:
+    """Return a BLOCK blank_cell finding for each value cell that prints no word, unless noted.
+
+    A cell of a printed column with no word may be a number that the words missed, which no
+    check sees, since a check that lacks an operand does not fail (68-2). So it stops its
+    edition's gate unless a BLANK_CELL note on the table's file names its page, its row's label
+    as `label_printed` gives it, and its column. QPOS-Q21: the FY2010 scans print twelve truly
+    blank variance cells.
+
+    Returns
+    -------
+    tuple[tuple[Finding, ...], frozenset[str]]
+        The findings, on each cell's page with the subject ``"<sha8>:<table>:<row key>"``, and
+        the ids of the notes that named a blank cell, for the parser's used set.
+    """
+    noted = {
+        (note.page, note.printed, note.value): note.id
+        for note in notes
+        if note.kind is NoteKind.BLANK_CELL and note.doc_sha256 == table.doc_sha256
+    }
+    found: list[Finding] = []
+    used: set[str] = set()
+    for row in table.rows:
+        for column, cell in zip(table.columns, row.cells, strict=True):
+            if not (column.printed and isinstance(cell, Blank)):
+                continue
+            label = label_printed(row.label)
+            if (note := noted.get((row.page, label, column.name))) is not None:
+                used.add(note)
+                continue
+            subject = f"{table.doc_sha256[:8]}:{table.id}:{row.key}"
+            message = f"{column.name} of {label!r} prints no word, and no note says it is blank"
+            found.append(Finding(Severity.BLOCK, "blank_cell", subject, message, row.page))
+    return tuple(found), frozenset(used)
+
+
+def label_printed(label: Label) -> str:
+    """Return a row label's words as printed, marks kept and the line number that leads dropped.
+
+    The two digits of a sideways page number that join a row are its line number, so they are
+    not in it (QPOS-Q10).
+    """
+    if label.line_no is None:
+        return label.printed
+    return label.printed.removeprefix(label.line_no).lstrip(" ")

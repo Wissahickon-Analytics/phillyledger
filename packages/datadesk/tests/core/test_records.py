@@ -1,12 +1,15 @@
 from dataclasses import replace
 from datetime import date
+from decimal import Decimal
 
 import pytest
 
-from checkedtables.kinds import SourceKind
+from checkedtables.cells import Amount, Blank, Cell
+from checkedtables.kinds import SourceKind, ValueKind
+from checkedtables.labels import Label
 from checkedtables.pages import PageRun
-from checkedtables.refs import Sha256
-from checkedtables.table import Finding, Severity
+from checkedtables.refs import Sha256, WordRef
+from checkedtables.table import Column, Finding, Row, RowKey, RowKind, Severity, Table, TableId
 from datadesk.core.domain import Period
 from datadesk.core.records import (
     EditionNote,
@@ -17,8 +20,10 @@ from datadesk.core.records import (
     TablePages,
     Turn,
     WordSourcePlan,
+    blank_cells,
     declared_run,
     illegible_pages,
+    label_printed,
     ocr_source,
     records_for,
     unused_records,
@@ -144,3 +149,62 @@ def test_the_ocr_source_is_the_scan_s_word_source_when_its_pages_are_declared() 
     assert ocr_source(EditionRecords((SCAN,), (PAGES,))) == SCAN
     assert ocr_source(EditionRecords((SCAN,), ())) is None
     assert ocr_source(EditionRecords((replace(SCAN, pages=(35, 36)),), (PAGES,))) is None
+
+
+HR = "Office of Human Resources (1)"
+NUMBER = Amount(Decimal(12), "12", (WordRef(SHA, 37, 4),), SourceKind.OCR)
+
+
+def staffing(*cells: Cell, printed: bool = True) -> Table:
+    label = Label(f"12 {HR}", "Office of Human Resources", "", "", ("(1)",), "12")
+    row = Row(RowKey.of(dept="hr"), RowKind.ITEM, label, None, 37, (), cells, None, None)
+    columns = (
+        Column("adopted_total", ValueKind.COUNT, "ADOPTED", True),
+        Column("over_under", ValueKind.COUNT, "OVER", printed),
+    )
+    return Table(TableId("qcmr_positions"), SHA, "era", (37,), columns, (row,))
+
+
+BLANK = EditionNote("b1", NoteKind.BLANK_CELL, SHA, 37, HR, "over_under", "the page prints none")
+
+
+def test_a_value_cell_that_prints_no_word_is_a_block_blank_cell() -> None:
+    [found], used = blank_cells(staffing(NUMBER, Blank()), ())
+    assert (found.severity, found.code, found.subject, found.page) == (
+        Severity.BLOCK,
+        "blank_cell",
+        "aaaaaaaa:qcmr_positions:dept=hr",
+        37,
+    )
+    assert "over_under" in found.message
+    assert used == frozenset()
+
+
+def test_a_blank_cell_note_on_its_page_label_and_column_clears_it_and_is_used() -> None:
+    table = staffing(NUMBER, Blank())
+    assert label_printed(table.rows[0].label) == HR
+    assert blank_cells(table, (BLANK,)) == ((), frozenset({"b1"}))
+
+
+@pytest.mark.parametrize(
+    "note",
+    [
+        pytest.param(replace(BLANK, page=38), id="another_page"),
+        pytest.param(replace(BLANK, printed="Office of Human Resources"), id="another_label"),
+        pytest.param(replace(BLANK, value="adopted_total"), id="another_column"),
+        pytest.param(replace(BLANK, doc_sha256=OTHER), id="another_file"),
+        pytest.param(replace(BLANK, kind=NoteKind.DROP_LINE), id="another_kind"),
+    ],
+)
+def test_a_note_that_does_not_name_the_blank_cell_leaves_it_blocked(note: EditionNote) -> None:
+    found, used = blank_cells(staffing(NUMBER, Blank()), (note,))
+    assert [f.code for f in found] == ["blank_cell"]
+    assert used == frozenset()
+
+
+def test_a_note_on_a_cell_that_prints_a_word_is_not_used() -> None:
+    assert blank_cells(staffing(NUMBER, NUMBER), (BLANK,)) == ((), frozenset())
+
+
+def test_a_column_the_page_does_not_print_gives_no_blank_cell() -> None:
+    assert blank_cells(staffing(NUMBER, Blank(), printed=False), ()) == ((), frozenset())
