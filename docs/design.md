@@ -2042,11 +2042,21 @@ def bind_columns(era: Era, header: Sequence[Line], lanes: Sequence[Lane],
     #    with a group, whose group regex is found in the caption of the band that holds the
     #    lane's right edge. A band's caption is the header words whose horizontal middle is in
     #    it, top to bottom, so a group caption centered over three lanes, and whole over none,
-    #    is whole in its band. With no band, a spec with a group has no lane. Lanes take their
-    #    specs left to right. The longest match wins and a spec binds once, so "Prior Year
-    #    Actual" never binds to "Actual". Specs with identical captions and groups bind in
-    #    declared left-to-right order. Binding equal fund captions by order would pass a page
-    #    that swaps two groups (QPOS-Q02, section 18.1).
+    #    is whole in its band. Lanes take their specs left to right. The longest match wins
+    #    and a spec binds once, so "Prior Year Actual" never binds to "Actual". Specs with
+    #    identical captions and groups bind in declared left-to-right order. Binding equal
+    #    fund captions by the era's order would pass a page that swaps two groups (QPOS-Q02,
+    #    section 18.1).
+    # 3a. Step 7 (S7-E): a page with no band draws no rule, as a scan does. There each group
+    #    regex must match once in the words of one header line, joined by spaces, and the
+    #    groups take the order of the middles of the words it matched. The k-th lane from the
+    #    left that a caption several groups share binds to the group printed k-th from the
+    #    left among them, so a page that swaps two groups binds each fund column under the
+    #    group printed over it and step 4 gives columns_out_of_order. A group that prints on
+    #    no line, or more than once, binds no spec. The bound spec's printed caption is the
+    #    group's matched words, then the lane's caption as in the band case. On the 52
+    #    scanned P-1 pages each page binds its ten columns this way, under the words that
+    #    print them, and no page needs a HEADER_ILLEGIBLE note.
     # 4. BLOCK findings whose subject is the era's name, the first of: columns_tie for two
     #    candidates of different caption or group with the same longest match, column_unbound
     #    for a required spec with no lane, lane_unclaimed for a lane with no candidate, and
@@ -3001,12 +3011,16 @@ def grammar_for(version: DocumentVersion, sources: Sequence[SourceKind]) -> RowG
 
 
 # datadesk/core/release/*.py
-def to_release_rows(dataset: str, scope: Scope, table: Table, doc: Document, measures: MeasureSet,
-                    proof: ProofMap, withheld: frozenset[tuple[RowKey, str]]) -> tuple[ReleaseRow, ...]: ...
+def to_release_rows(dataset: str, scope: Scope, table: Table, cut: CutPages, doc: Document,
+                    measures: MeasureSet, proof: ProofMap,
+                    withheld: frozenset[tuple[RowKey, str]]) -> tuple[ReleaseRow, ...]: ...
     # scope is the one measures was built for, and gives the edition; doc gives the boxes;
     # withheld is DatasetSpec.withheld_in(edition), cells parsed and checked but not written
-    # (decision 23, BSALES-Q32), so rows.py never imports the catalog. bound_by is CAPTION
-    # until step 7 gives it its inputs, and is_canonical is False until select_canonical.
+    # (decision 23, BSALES-Q32), so rows.py never imports the catalog. Step 7 (S7-E): cut is
+    # the one the table was assembled from, and a row's bound_by is its page's in the cut:
+    # POSITION for a page bind_by_position bound, which records no caption, and CAPTION for
+    # any other, a page with no drawn rule included. is_canonical is False until
+    # select_canonical.
     # ValueError for a cell to publish that is not an Amount, whose row the step that first
     # publishes one gives a shape, and for a derived column that `dated_as` refuses
 def proof_of(report: CheckReport, gate: Gate, tables: Sequence[Table]) -> ProofMap: ...

@@ -24,8 +24,10 @@ from enum import StrEnum
 from typing import assert_never
 
 from checkedtables.cells import Amount, Blank, Cell, Dash, NotApplicable, Reading, Text, Unreadable
+from checkedtables.columns import Binding
 from checkedtables.kinds import SourceKind
 from checkedtables.labels import Label
+from checkedtables.pipeline import CutPages
 from checkedtables.refs import Box, Sha256, WordRef
 from checkedtables.table import RowKey, RowKind, Table
 from checkedtables.words import Document, Word
@@ -239,6 +241,7 @@ def to_release_rows(
     dataset: str,
     scope: Scope,
     table: Table,
+    cut: CutPages,
     doc: Document,
     measures: MeasureSet,
     proof: ProofMap,
@@ -249,13 +252,16 @@ def to_release_rows(
     A cell gives no row when `withheld` names its row key and column (decision 23) or its
     column is `NotPublished`. A derived column's row has the kind `DERIVED` and the version
     NONE, and takes its window, `value_year` and period from the stated column that `dated_as`
-    gives. `bound_by` is CAPTION, since no record that binds a column otherwise exists yet.
-    Every row has `is_canonical` False until `select_canonical` decides it.
+    gives. A row's `bound_by` is what bound the columns of its own page in the cut: POSITION
+    on a page that a HEADER_ILLEGIBLE note named, CAPTION on any other, a page with no drawn
+    rule included. Every row has `is_canonical` False until `select_canonical` decides it.
 
     Parameters
     ----------
     scope : Scope
         The scope that `measures` was built for, whose edition the rows publish.
+    cut : CutPages
+        The cut the table was assembled from, whose pages say how each page was bound.
     doc : Document
         The words of the table's file, whose boxes the rows give.
     proof : ProofMap
@@ -273,6 +279,7 @@ def to_release_rows(
         When `proof` has no proof of a cell to publish, or `doc` has no word that a cell names.
     """
     words = {word.ref: word for page in doc.pages for word in page.words}
+    bound_by = {page.number: _bound_by(page.binding) for page in cut.pages}
     rows: list[ReleaseRow] = []
     for row in table.rows:
         for column, cell in zip(table.columns, row.cells, strict=True):
@@ -319,13 +326,22 @@ def to_release_rows(
                     box=_box(words, amount.words),
                     word_source=amount.source,
                     proof=proven.proof,
-                    bound_by=BoundBy.CAPTION,
+                    bound_by=bound_by[row.page],
                     check_ids=",".join(proven.check_ids),
                     ack_ids=",".join(proven.ack_ids),
                     is_canonical=False,
                 )
             )
     return tuple(rows)
+
+
+def _bound_by(binding: Binding) -> BoundBy:
+    """Return what bound a page's columns: a binding by caption records each caption it read.
+
+    `bind_by_position` records no caption, and `bind_columns` records one for each column it
+    binds, of which an era has at least one required.
+    """
+    return BoundBy.CAPTION if binding.captions else BoundBy.POSITION
 
 
 def _described(

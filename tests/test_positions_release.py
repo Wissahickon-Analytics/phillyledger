@@ -18,10 +18,13 @@ from tests.test_registry_data import versions
 
 from checkedtables.cells import Amount
 from checkedtables.checks.report import report_rows
+from checkedtables.columns import Binding, bind_by_position
 from checkedtables.lines import page_lines
+from checkedtables.pipeline import CutPages
 from checkedtables.table import RowKey, Table
 from datadesk.core.catalog import Withheld
 from datadesk.core.checks.run import CheckedEdition, check_all
+from datadesk.core.context import Parsed, ParsedDocument
 from datadesk.core.measures import (
     Basis,
     Derived,
@@ -45,6 +48,7 @@ from datadesk.core.release.encode import (
 from datadesk.core.release.proof import Proof, proof_of
 from datadesk.core.release.rows import BoundBy, ReleaseRow, to_release_rows
 from datadesk.core.tables.catalog import entry
+from datadesk.core.tables.qcmr_positions import ERAS
 from datadesk.core.vintage import VintagePolicy, select_canonical, subject_key
 from datadesk.core.vocab import How, Version, Window
 from phillyledger.manifest import (
@@ -236,6 +240,16 @@ def scope_of(edition: CheckedEdition, table: Table) -> Scope:
     return scope
 
 
+def cuts_in(document: ParsedDocument) -> tuple[CutPages, ...]:
+    assert isinstance(document.result, Parsed), document.result
+    return document.result.cuts
+
+
+def cut_in(document: ParsedDocument) -> CutPages:
+    (cut,) = cuts_in(document)
+    return cut
+
+
 def measures_of(table: Table, scope: Scope) -> MeasureSet:
     table_entry = entry(table.id.name)
     (era,) = [each for each in table_entry.eras if each.name == table.era]
@@ -249,11 +263,12 @@ def rows_of(edition: CheckedEdition) -> tuple[ReleaseRow, ...]:
     return tuple(
         row
         for document in edition.parsed
-        for table in document.tables
+        for table, cut in zip(document.tables, cuts_in(document), strict=True)
         for row in to_release_rows(
             edition.dataset,
             scope_of(edition, table),
             table,
+            cut,
             document.doc,
             measures_of(table, scope_of(edition, table)),
             proof,
@@ -536,7 +551,9 @@ def test_a_column_dated_through_a_derived_operand_publishes_the_stated_column_s_
 
     chained = MeasureSet(tuple(map(planted, measures_of(table, scope).columns)))
     proof = proof_of(edition.report, edition.gate, [table])
-    rows = to_release_rows(DATASET, scope, table, document.doc, chained, proof, frozenset())
+    rows = to_release_rows(
+        DATASET, scope, table, cut_in(document), document.doc, chained, proof, frozenset()
+    )
     ending = {row.row_key: row for row in rows if row.column == total}
     variances = [row for row in rows if row.column == "over_under"]
     assert len(variances) == len(table.rows) == 63
@@ -623,13 +640,36 @@ def test_a_changed_default_decimal_context_changes_no_value() -> None:
     saved = DefaultContext.clamp, DefaultContext.traps[Clamped]
     DefaultContext.clamp, DefaultContext.traps[Clamped] = 1, True
     try:
-        rows = to_release_rows(DATASET, scope, table, document.doc, thousands, proof, frozenset())
+        rows = to_release_rows(
+            DATASET, scope, table, cut_in(document), document.doc, thousands, proof, frozenset()
+        )
     finally:
         DefaultContext.clamp, DefaultContext.traps[Clamped] = saved
     values = [by_cell()[(row.edition_id, row.row_key, row.column)].value for row in rows]
     assert [row.value for row in rows] == [value * 1000 for value in values if value is not None]
     total = [row for row in rows if (row.row_key, row.column) == (ROOT, "actual_total")]
     assert [row.value for row in total] == [Decimal(29_261_000)]
+
+
+def test_a_row_is_bound_by_what_bound_its_own_page_in_the_cut() -> None:
+    (edition,) = [each for each in checked() if each.version.edition.id() == LAST]
+    (document,) = edition.parsed
+    table = table_in(document)
+    scope = scope_of(edition, table)
+    cut = cut_in(document)
+    first, second = cut.pages
+    (era,) = [each for each in ERAS if each.name == second.binding.era]
+    lanes = [lane for _, lane in second.binding.columns if lane is not None]
+    by_position = bind_by_position(era, lanes)
+    assert isinstance(by_position, Binding)
+    illegible = replace(cut, pages=(first, replace(second, binding=by_position)))
+    proof = proof_of(edition.report, edition.gate, [table])
+    measures = measures_of(table, scope)
+    rows = to_release_rows(
+        DATASET, scope, table, illegible, document.doc, measures, proof, frozenset()
+    )
+    bound = {(row.page, row.bound_by) for row in rows}
+    assert bound == {(first.number, BoundBy.CAPTION), (second.number, BoundBy.POSITION)}
 
 
 def test_an_unpublished_column_gives_no_row_and_a_cell_that_is_no_amount_is_refused() -> None:
@@ -645,12 +685,21 @@ def test_an_unpublished_column_gives_no_row_and_a_cell_that_is_no_amount_is_refu
             for spec in measures.columns
         )
     )
-    rows = to_release_rows(DATASET, scope, table, document.doc, hidden, proof, frozenset())
+    rows = to_release_rows(
+        DATASET, scope, table, cut_in(document), document.doc, hidden, proof, frozenset()
+    )
     assert len(rows) == 9 * len(table.rows)
     assert "over_under" not in {row.column for row in rows}
     with pytest.raises(ValueError, match="Blank"):
         to_release_rows(
-            DATASET, scope, blanked(table, "over_under"), document.doc, measures, proof, frozenset()
+            DATASET,
+            scope,
+            blanked(table, "over_under"),
+            cut_in(document),
+            document.doc,
+            measures,
+            proof,
+            frozenset(),
         )
 
 

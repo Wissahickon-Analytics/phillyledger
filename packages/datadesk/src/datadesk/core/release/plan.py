@@ -13,14 +13,16 @@ from datetime import datetime
 from hashlib import sha256
 from json import dumps
 from types import MappingProxyType
+from typing import assert_never
 
 from checkedtables.checks.acks import match_acknowledgments
 from checkedtables.checks.engine import CheckReport
 from checkedtables.checks.report import report_rows
+from checkedtables.pipeline import CutPages
 from checkedtables.table import Finding, RowKey, Severity, Table
 from datadesk.core.catalog import DatasetSpec
 from datadesk.core.checks.run import CheckedEdition
-from datadesk.core.context import ParsedDocument
+from datadesk.core.context import Failed, Parsed, ParsedDocument, Waiting
 from datadesk.core.measures import scope_for
 from datadesk.core.release.diff import RowDiff, diff_rows, key_of
 from datadesk.core.release.encode import (
@@ -351,15 +353,27 @@ def _rows(edition: CheckedEdition, spec: DatasetSpec) -> tuple[ReleaseRow, ...]:
     return tuple(
         row
         for document in edition.parsed
-        for table in document.tables
-        for row in _table_rows(edition, document, table, proof, withheld)
+        for table, cut in _cut_tables(document)
+        for row in _table_rows(edition, document, table, cut, proof, withheld)
     )
+
+
+def _cut_tables(document: ParsedDocument) -> tuple[tuple[Table, CutPages], ...]:
+    """Return each table of a parse with the cut it was assembled from."""
+    match document.result:
+        case Parsed(tables=tables, cuts=cuts):
+            return tuple(zip(tables, cuts, strict=True))
+        case Failed() | Waiting():
+            return ()
+        case _:
+            assert_never(document.result)
 
 
 def _table_rows(
     edition: CheckedEdition,
     document: ParsedDocument,
     table: Table,
+    cut: CutPages,
     proof: ProofMap,
     withheld: frozenset[tuple[RowKey, str]],
 ) -> tuple[ReleaseRow, ...]:
@@ -375,7 +389,9 @@ def _table_rows(
     scope, _ = scope_for(edition.version, table.id, printed, ())
     eras = {era.name: era for era in table_entry.eras}
     measures = table_entry.measures(eras[table.era], scope)
-    return to_release_rows(edition.dataset, scope, table, document.doc, measures, proof, withheld)
+    return to_release_rows(
+        edition.dataset, scope, table, cut, document.doc, measures, proof, withheld
+    )
 
 
 def _findings(

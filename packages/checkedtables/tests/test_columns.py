@@ -9,8 +9,10 @@ from packages.checkedtables.tests.grid import (
     ERA,
     NAMES,
     SHA,
+    at,
     grid_page,
     header,
+    values,
 )
 
 from checkedtables.cells import Amount, Dash
@@ -217,10 +219,65 @@ def test_two_groups_that_trade_places_bind_to_no_wrong_name() -> None:
     ]
 
 
-def test_a_spec_with_a_group_binds_nothing_without_a_band() -> None:
-    page = grid_page(1, f"{header()}\n{BODY}")
-    found = bind_columns(ERA, page.lines[:4], lanes_from_values(page.lines[4:]), ())
-    assert finding_code(found) == "column_unbound"
+def unruled(text: str) -> PageLines:
+    return page_lines(page_from_text(text, SHA, 1))
+
+
+def test_without_a_band_a_shared_caption_binds_in_the_order_its_groups_print() -> None:
+    binding = bind(unruled(f"{header()}\n{BODY}"))
+    assert isinstance(binding, Binding)
+    assert [(spec.name, lane.x1) for spec, lane in binding.columns if lane] == [
+        ("first_general", 132.0),
+        ("first_other", 192.0),
+        ("second_general", 264.0),
+        ("second_other", 324.0),
+        ("over_under", 384.0),
+    ]
+    assert binding.captions == (
+        ("first_general", "FIRST YEAR General"),
+        ("first_other", "FIRST YEAR Other"),
+        ("second_general", "SECOND YEAR General"),
+        ("second_other", "SECOND YEAR Other"),
+        ("over_under", "(OVER) UNDER"),
+    )
+
+
+def test_without_a_band_two_groups_that_trade_places_bind_to_no_wrong_name() -> None:
+    swapped = unruled(f"{header(groups=('SECOND YEAR', 'FIRST YEAR'))}\n{BODY}")
+    assert finding_code(bind(swapped)) == "columns_out_of_order"
+    as_printed = replace(ERA, columns=(*COLUMNS[2:4], *COLUMNS[:2], COLUMNS[4]))
+    binding = bind(swapped, as_printed)
+    assert isinstance(binding, Binding)
+    assert [(spec.name, lane.x1) for spec, lane in binding.columns if lane] == [
+        ("second_general", 132.0),
+        ("second_other", 192.0),
+        ("first_general", 264.0),
+        ("first_other", 324.0),
+        ("over_under", 384.0),
+    ]
+
+
+def test_without_a_band_a_group_printed_twice_or_not_at_all_binds_no_column() -> None:
+    for groups in (("FIRST YEAR", "FIRST YEAR"), ("FIRST YEAR", "THIRD YEAR")):
+        page = unruled(f"{header(groups=groups)}\n{BODY}")
+        assert finding_code(bind(page)) == "column_unbound", groups
+
+
+def test_without_a_band_a_lane_past_the_groups_of_its_caption_is_unclaimed() -> None:
+    lines = text_lines(
+        "\n".join(
+            (
+                at((18, "FIRST YEAR"), (39, "SECOND YEAR")),
+                at((0, "Office"), (15, "General"), (27, "General"), (37, "General")),
+                values("Parks", "12", "3", "14"),
+            )
+        )
+    )
+    era = replace(ERA, columns=(COLUMNS[0], COLUMNS[2]))
+    found = bind_columns(era, lines[:2], lanes_from_values(lines[2:]), ())
+    assert finding_code(found) == "lane_unclaimed"
+    assert isinstance(found, Finding)
+    assert "General" in found.message
 
 
 def test_the_longest_caption_match_takes_the_lane() -> None:
