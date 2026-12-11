@@ -58,7 +58,8 @@ class ExpectedFailure:
     operands : tuple[tuple[str, str, str], ...]
         Each operand as its row key, its column and its value, the total first and then the
         parts sorted. A value is the printed number with its sign, in fixed point, such as
-        "-134" or "1.50". An operand with no number gives the kind of its cell, such as "blank"
+        "-134" or "1.50". A dash that a rule reads as zero is "0", since the engine gives it the
+        value 0 (67-12). An operand with no number gives the kind of its cell, such as "blank"
         or "dash". No coordinates, so a moved line still matches.
     """
 
@@ -69,8 +70,10 @@ class ExpectedFailure:
 
     @staticmethod
     def of(failure: Result) -> "ExpectedFailure":
-        """Return the expectation that claims exactly this failure, as a person would write it."""
-        return ExpectedFailure(failure.key, failure.residual, failure.total.page, _operands(failure))
+        """Return the expectation that claims exactly this failure, as a person writes it."""
+        return ExpectedFailure(
+            failure.key, failure.residual, failure.total.page, _operands(failure)
+        )
 
 
 @dataclass(frozen=True, slots=True)
