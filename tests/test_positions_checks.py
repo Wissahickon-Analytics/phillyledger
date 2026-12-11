@@ -5,6 +5,7 @@ from decimal import Decimal
 from functools import cache
 
 import pytest
+from packages.datadesk.tests.core.editions import checked_of
 from packages.datadesk.tests.fixtures.p1 import ALL_RUNS, OLDER_RUNS, RUNS, SCAN_RUNS, TEXT_RUNS
 from tests.test_qcmr_positions import (
     BY_EDITION,
@@ -212,7 +213,7 @@ def blanked(table: Table, column: str) -> Table:
 
 
 def test_the_gate_passes_for_each_of_the_20_editions() -> None:
-    checked = check_all([parsed_document(run.edition) for run in RUNS], repo())
+    checked = checked_of([parsed_document(run.edition) for run in RUNS], repo())
     assert [each.version.edition.id() for each in checked] == [run.edition for run in RUNS]
     for each in checked:
         edition = each.version.edition.id()
@@ -229,7 +230,7 @@ def test_the_gate_passes_for_each_of_the_20_editions() -> None:
 
 
 def test_the_gate_passes_for_each_of_the_30_older_text_editions_with_no_acknowledgment() -> None:
-    checked = check_all([parsed_document(run.edition) for run in OLDER_RUNS], repo())
+    checked = checked_of([parsed_document(run.edition) for run in OLDER_RUNS], repo())
     assert [each.version.edition.id() for each in checked] == [run.edition for run in OLDER_RUNS]
     for each in checked:
         edition = each.version.edition.id()
@@ -243,7 +244,7 @@ def test_the_gate_passes_for_each_of_the_30_older_text_editions_with_no_acknowle
 
 def gate_of(edition: str, doc: Document) -> CheckedEdition:
     parsed = run_parse_job(job(edition), doc, parse_context(job(edition), repo()))
-    (checked,) = check_all([parsed], repo())
+    (checked,) = checked_of([parsed], repo())
     return checked
 
 
@@ -290,7 +291,7 @@ def with_records(
 
 def checked_with(doc: Document, snapshot: RepoSnapshot) -> CheckedEdition:
     parsed = run_parse_job(job(LAST), doc, parse_context(job(LAST), snapshot))
-    (checked,) = check_all([parsed], snapshot)
+    (checked,) = checked_of([parsed], snapshot)
     return checked
 
 
@@ -372,7 +373,7 @@ def test_a_null_reading_on_a_total_leaves_its_sums_unchecked_and_its_gate_passin
 
 
 def test_every_record_of_the_scans_is_used_and_the_gates_of_twenty_five_scans_pass() -> None:
-    checked = check_all([parsed_document(run.edition) for run in SCAN_RUNS], repo())
+    checked = checked_of([parsed_document(run.edition) for run in SCAN_RUNS], repo())
     assert len(checked) == 26
     records = [record for file in repo().records.files for record in file.readings]
     assert len(records) == 416
@@ -562,7 +563,7 @@ def test_an_acknowledgment_whose_residual_no_failure_has_stops_its_edition() -> 
             files["qcmr_2010_12_31"], acknowledgments=(replace(ack, expects=(total, changed)),)
         )
         acks = tuple(planted if file.stem == planted.stem else file for file in repo().acks)
-        checked = check_all(
+        checked = checked_of(
             [parsed_document(december), parsed_document(march)], replace(repo(), acks=acks)
         )
         first, second = checked
@@ -583,7 +584,7 @@ def test_a_check_set_that_matches_no_table_stops_its_edition(
         "datadesk.core.checks.run.entry", lambda _: replace(real, checks_for=misnamed)
     )
     parsed = parsed_document(LAST)
-    (checked,) = check_all([parsed], repo())
+    (checked,) = checked_of([parsed], repo())
     sha8 = parsed.version.sha256[:8]
     assert checked.report.results == ()
     assert [(f.severity, f.code, f.subject) for f in checked.gate.findings] == [
@@ -612,7 +613,7 @@ def test_a_hand_edited_cell_value_is_caught() -> None:
             (Severity.BLOCK, "provenance_mismatch", subject, row.page)
         ]
         assert found[0].message.startswith("actual_total: ")
-        (checked,) = check_all([with_table(parsed, changed)], repo())
+        (checked,) = checked_of([with_table(parsed, changed)], repo())
         assert not checked.gate.passed
         assert found[0] in checked.gate.findings
 
@@ -621,7 +622,7 @@ def test_no_edition_s_report_holds_another_edition_s_results() -> None:
     clean = parsed_document(FIRST)
     broken = parsed_document(LAST)
     changed = planted(table_in(broken), (table_in(broken).id, FINANCE, "actual_total"))
-    checked = check_all([with_table(broken, changed), clean], repo())
+    checked = checked_of([with_table(broken, changed), clean], repo())
     assert [each.version for each in checked] == [clean.version, broken.version]
     for each in checked:
         sha = each.version.sha256
@@ -639,7 +640,7 @@ def test_a_coverage_finding_blocks_its_own_edition_and_no_other() -> None:
     clean = parsed_document(FIRST)
     blank = parsed_document(LAST)
     without = with_table(blank, blanked(table_in(blank), "over_under"))
-    checked = check_all([without, clean], repo())
+    checked = checked_of([without, clean], repo())
     first, last = checked
     assert first.version == clean.version and first.gate.passed
     sha8 = blank.version.sha256[:8]
@@ -656,8 +657,8 @@ def test_an_unused_record_stops_its_own_edition_alone() -> None:
     plan = WordSourcePlan("planted", sha, (), SourceKind.OCR, None, "planted for the test")
     records = RepoRecords((RecordsFile(first.version.edition.stem(), (plan,)),))
     planted = replace(repo(), records=records)
-    assert [each.gate.passed for each in check_all([first, last], repo())] == [True, True]
-    checked = check_all([first, last], planted)
+    assert [each.gate.passed for each in checked_of([first, last], repo())] == [True, True]
+    checked = checked_of([first, last], planted)
     assert [each.version.edition.id() for each in checked] == [FIRST, LAST]
     assert [(f.severity, f.code, f.subject) for f in checked[0].gate.findings] == [
         (Severity.BLOCK, "unused_record", f"{sha[:8]}:planted")
@@ -665,7 +666,7 @@ def test_an_unused_record_stops_its_own_edition_alone() -> None:
     assert [each.gate.passed for each in checked] == [False, True]
     assert isinstance(first.result, Parsed)
     used = replace(first, result=replace(first.result, used=first.result.used | {"planted"}))
-    assert [each.gate.passed for each in check_all([used, last], planted)] == [True, True]
+    assert [each.gate.passed for each in checked_of([used, last], planted)] == [True, True]
 
 
 def test_a_scan_that_waits_for_one_envelope_stops_its_own_gate_alone() -> None:
@@ -675,7 +676,7 @@ def test_a_scan_that_waits_for_one_envelope_stops_its_own_gate_alone() -> None:
     archived = frozenset({pages[0].key})
     snapshot = ParseSnapshot(repo().index, repo().records, frozenset(), "tool", archived)
     (waiting,) = [each for each in plan_parse(snapshot).waiting if each.version == scan]
-    checked = check_all([parsed_document(FIRST), waiting, parsed_document(LAST)], repo())
+    checked = checked_of([parsed_document(FIRST), waiting, parsed_document(LAST)], repo())
     gates = {each.version.edition.id(): each.gate for each in checked}
     assert [(f.code, f.subject) for f in gates.pop(scan.edition.id()).findings] == [
         ("ocr_missing", f"{scan.sha256[:8]}:p35")
@@ -690,7 +691,7 @@ def test_a_parse_that_failed_gives_a_gate_that_does_not_pass() -> None:
     doc = Document(versions()[LAST].sha256, ())
     failed = run_parse_job(job(LAST), doc, parse_context(job(LAST), repo()))
     assert isinstance(failed.result, Failed)
-    (checked,) = check_all([failed], repo())
+    (checked,) = checked_of([failed], repo())
     blocks = tuple(f for f in failed.result.findings if f.severity is Severity.BLOCK)
     assert blocks != ()
     (parse_failed,) = [f for f in checked.gate.findings if f.code == "parse_failed"]
@@ -703,7 +704,7 @@ def test_a_parse_that_failed_gives_a_gate_that_does_not_pass() -> None:
 def test_an_edition_whose_parse_gives_no_table_does_not_pass() -> None:
     parsed = parsed_document(LAST)
     empty = replace(parsed, result=Parsed((), (), (), frozenset()))
-    (checked,) = check_all([empty], repo())
+    (checked,) = checked_of([empty], repo())
     assert checked.report.results == ()
     sha8 = parsed.version.sha256[:8]
     assert [(f.severity, f.code, f.subject) for f in checked.gate.findings] == [
