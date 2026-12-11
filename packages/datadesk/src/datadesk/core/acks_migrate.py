@@ -104,8 +104,11 @@ def propose_rekey(
 
     The acknowledgment's id is the dataset, the fiscal quarter and the label, as
     "qcmr-positions-fy2008-q1-total-all-funds". Its kind is SOURCE_OMISSION when the old reason
-    says "omission", and SOURCE_ARITHMETIC otherwise. Its reason is the old reason, and then a
-    sentence that names the residuals no failure has, when there are any.
+    says "omission", and SOURCE_ARITHMETIC otherwise. Its reason is the old reason when each old
+    residual names a failure. When one names none, the old reason says what the source prints
+    for it and no failure bears that out, so the reason quotes the old reason as the old
+    record's words, then says that no failure on the pattern's row, on the record's pages, has
+    that residual.
 
     Raises
     ------
@@ -135,7 +138,11 @@ def propose_rekey(
     reason = old.reason
     if unmatched:
         listed = " or ".join(_signed(residual) for residual in unmatched)
-        reason = f"{reason} No failure of the new checks has the residual {listed}."
+        pages = " or ".join(str(page) for page in _pages(old, edition))
+        reason = (
+            f'The old record said "{old.reason}" No failure of the new checks on the row'
+            f" {old.label_pattern} of page {pages} has the residual {listed}."
+        )
     expects = tuple(ExpectedFailure.of(failure) for failure in failures)
     acknowledgment = Acknowledgment(ack_id, kind, expects, reason, reviewed_by, reviewed_on)
     return Rekeyed(old, edition.version.edition.stem(), acknowledgment, unmatched)
@@ -211,7 +218,7 @@ def render_migration(proposals: Sequence[Rekeyed | Unmatched | Unchecked]) -> st
 def _named(old: LegacyAck, edition: CheckedEdition, residual: Decimal) -> tuple[Result, ...]:
     """Return the failures of the edition that one old residual names, as `propose_rekey` says."""
     tables = [table for document in edition.parsed for table in document.tables]
-    pages = {table.pages[n - 1] for table in tables for n in old.pages if n <= len(table.pages)}
+    pages = _pages(old, edition)
     labels = {(table.id, row.key): row.label.norm for table in tables for row in table.rows}
     pattern = compile(
         ".*".join(escape(normalize_label(part)) for part in old.label_pattern.split("*"))
@@ -225,9 +232,23 @@ def _named(old: LegacyAck, edition: CheckedEdition, residual: Decimal) -> tuple[
     )
 
 
+def _pages(old: LegacyAck, edition: CheckedEdition) -> tuple[int, ...]:
+    """Return the pages of the whole report that the old record's pages of the cut file are."""
+    tables = [table for document in edition.parsed for table in document.tables]
+    return tuple(
+        sorted({table.pages[n - 1] for table in tables for n in old.pages if n <= len(table.pages)})
+    )
+
+
 def _signed(residual: Decimal) -> str:
-    """Write an old residual as a person reads it, with its sign, as "+10" or "-9"."""
-    written = format(residual.normalize(), "f")
+    """Write an old residual as a person reads it, with its sign, as "+10" or "-9".
+
+    The zeros after the point go from the text of the "f" format, which reads no decimal
+    context, so the caller's context neither rounds "-134.0" nor gains a flag.
+    """
+    written = format(residual, "f")
+    if "." in written:
+        written = written.rstrip("0").removesuffix(".")
     return written if residual < 0 else f"+{written}"
 
 

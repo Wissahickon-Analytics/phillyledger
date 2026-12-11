@@ -1,7 +1,8 @@
 from datetime import date
-from decimal import Decimal
+from decimal import Context, Decimal, localcontext
+from pathlib import Path
 
-from packages.datadesk.tests.core.editions import checked_editions
+from packages.datadesk.tests.core.editions import ROOT, checked_editions
 
 from checkedtables.checks.acks import AckKind, ExpectedFailure, match_acknowledgments
 from checkedtables.table import RowKey
@@ -13,6 +14,9 @@ from datadesk.core.acks_migrate import (
     propose_rekey,
     render_migration,
 )
+from datadesk.core.context import Refused
+from datadesk.shell.gather import ACKS_PATH
+from datadesk.shell.loaders.acks import load_legacy_acks
 
 DAY = date(2026, 12, 11)
 TOTAL = "TOTAL ALL FUNDS"
@@ -27,6 +31,13 @@ EDITIONS = (
 )
 TAF = RowKey.of(line="total_all_funds")
 DA = RowKey.of(dept="phl_dept_district_attorney")
+LEGACY = Path(__file__).parent / "fixtures" / "legacy_qcmr_positions.yml"
+UNMATCHED = (
+    "unmatched qcmr_positions_fy08_q2_source_acks 'District Attorney - Total' +100:"
+    " no failure has it\n"
+    "unmatched qcmr_positions_fy08_q2_source_acks 'TOTAL ALL FUNDS' +10: no failure has it\n"
+    "unmatched qcmr_positions_fy08_q2_source_acks 'TOTAL ALL FUNDS' -9: no failure has it\n"
+)
 
 
 def old(fy: str, end: date, label: str, residuals: tuple[str, ...], page: int) -> LegacyAck:
@@ -69,17 +80,24 @@ def expects(actual: str, page: int) -> list[tuple[str, RowKey, str, Decimal, int
 def test_the_seven_old_records_give_six_acknowledgments_and_name_three_unmatched_residuals() -> (
     None
 ):
+    records = load_legacy_acks(LEGACY.read_text(encoding="utf-8"))
+    assert not isinstance(records, Refused), records
     checked = checked_editions(EDITIONS)
-    proposals = [propose_rekey(record, checked, "S7-G", DAY) for record in SEVEN]
-    assert proposals[1] == Unmatched(SEVEN[1])
+    proposals = [propose_rekey(record, checked, "S7-G", DAY) for record in records]
+    files = sorted((ROOT / ACKS_PATH / "qcmr_positions").glob("*.toml"))
+    committed = [
+        f"# qcmr_positions/{path.name}\n{path.read_text(encoding='utf-8')}" for path in files
+    ]
+    assert render_migration(proposals) == "\n".join([*committed, UNMATCHED])
+    assert proposals[1] == Unmatched(records[1])
     rekeyed = [proposal for proposal in proposals if isinstance(proposal, Rekeyed)]
     assert [(p.old, p.stem, p.unmatched) for p in rekeyed] == [
-        (SEVEN[0], "qcmr_2007_09_30", ()),
-        (SEVEN[2], "qcmr_2007_12_31", (Decimal(10), Decimal(-9))),
-        (SEVEN[3], "qcmr_2008_03_31", ()),
-        (SEVEN[4], "qcmr_2008_06_30", ()),
-        (SEVEN[5], "qcmr_2010_12_31", ()),
-        (SEVEN[6], "qcmr_2011_03_31", ()),
+        (records[0], "qcmr_2007_09_30", ()),
+        (records[2], "qcmr_2007_12_31", (Decimal(10), Decimal(-9))),
+        (records[3], "qcmr_2008_03_31", ()),
+        (records[4], "qcmr_2008_06_30", ()),
+        (records[5], "qcmr_2010_12_31", ()),
+        (records[6], "qcmr_2011_03_31", ()),
     ]
     acks = [proposal.acknowledgment for proposal in rekeyed]
     assert [(ack.id, ack.kind, ack.reviewed_by, ack.reviewed_on) for ack in acks] == [
@@ -90,9 +108,12 @@ def test_the_seven_old_records_give_six_acknowledgments_and_name_three_unmatched
         ("qcmr-positions-fy2011-q2-total-all-funds", AckKind.SOURCE_OMISSION, "S7-G", DAY),
         ("qcmr-positions-fy2011-q3-total-all-funds", AckKind.SOURCE_OMISSION, "S7-G", DAY),
     ]
-    assert acks[1].reason == (
-        "fy08_q2 TOTAL ALL FUNDS No failure of the new checks has the residual +10 or -9."
-    )
+    assert [ack.reason for ack in acks] == [
+        records[0].reason,
+        f'The old record said "{records[2].reason}" No failure of the new checks on the row'
+        " TOTAL ALL FUNDS of page 40 has the residual +10 or -9.",
+        *(record.reason for record in records[3:]),
+    ]
     named = [
         [(e.key.check_id, e.key.row, e.key.column, e.residual, e.page) for e in ack.expects]
         for ack in acks
@@ -137,9 +158,16 @@ def test_render_migration_names_each_file_and_each_old_residual_no_failure_has()
     assert text.startswith("# qcmr_positions/qcmr_2007_12_31.toml\n[[acknowledgment]]\n")
     assert text.count("[[acknowledgment]]") == 1
     assert text.endswith(
-        "unmatched qcmr_positions_fy08_q2_source_acks 'District Attorney - Total' +100:"
-        " no failure has it\n"
-        "unmatched qcmr_positions_fy08_q2_source_acks 'TOTAL ALL FUNDS' +10: no failure has it\n"
-        "unmatched qcmr_positions_fy08_q2_source_acks 'TOTAL ALL FUNDS' -9: no failure has it\n"
+        f"{UNMATCHED}"
         "unchecked qcmr_positions_fy08_q1_source_acks 'TOTAL ALL FUNDS': no checked edition\n"
     )
+
+
+def test_render_migration_writes_an_old_residual_exactly_under_a_narrow_context() -> None:
+    with localcontext(Context(prec=2)) as narrow:
+        text = render_migration([Unmatched(SEVEN[5])])
+        raised = [signal for signal, flagged in narrow.flags.items() if flagged]
+    assert text == (
+        "unmatched qcmr_positions_fy11_q2_source_acks 'TOTAL ALL FUNDS' -134: no failure has it\n"
+    )
+    assert raised == []

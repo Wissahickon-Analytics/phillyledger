@@ -1,0 +1,234 @@
+# Quoted whole from ../gov-budget-data/config/layouts/qcmr-positions.yml at commit 22f355da926d5e23b2ab35d3a4a34dd28ee89d30.
+layouts:
+- id: qcmr_positions_fy08_q1_source_acks
+  document_id_pattern: qcmr_positions_fy08_q1
+  exact_totals: true
+  component_blocks: &qcmr_positions_component_blocks
+  - parent: Police*Total
+    until:
+    - Prisons*
+  export_component_rows: true
+  acknowledge_totals:
+  - label_pattern: TOTAL ALL FUNDS
+    expected_residuals:
+    - -9.0
+    - -3.0
+    reason: >-
+      The publisher's terminal row totals contradict their adjacent fund
+      components. FY2008 adopted General 23,987 plus Other 5,368 implies
+      29,355, but the source prints 29,346 (-9). Month End Actual General
+      23,076 plus Other 4,582 implies 27,658, but it prints 27,655 (-3).
+    evidence:
+    - document_id: qcmr_positions_fy08_q1
+      source_sha256: b21b2ee2a2f6bf49f83952b736dc8d54a3de1ac7c03cea4ac98fc807ed768418
+      pages:
+      - 2
+      note: >-
+        Rendered source page 2 at high resolution and checked every printed fund component
+        and adjacent row total in TOTAL ALL FUNDS.
+    table_types:
+    -
+    expected_column_indices:
+    - 6
+    - 9
+    table_indices:
+    - 1
+    row_indices:
+    - 66
+    hypotheses:
+    - previous_total_plus_unconsumed_items+declared_difference_identity+inferred_additive_identity
+- id: qcmr_positions_fy08_q2_source_acks
+  document_id_pattern: qcmr_positions_fy08_q2
+  exact_totals: true
+  component_blocks: *qcmr_positions_component_blocks
+  export_component_rows: true
+  acknowledge_totals:
+  - label_pattern: District Attorney - Total
+    expected_residuals:
+    - 100.0
+    reason: >-
+      Publisher arithmetic defect in the FY2007 Year End Actual total. The
+      source prints District Attorney General 424, Other 111, and Total 635;
+      the two printed components instead sum to 535. The indented Civilian
+      and Uniform totals independently sum to the same 535.
+    evidence:
+    - document_id: qcmr_positions_fy08_q2
+      source_sha256: d82f8c01273f4a3cd3772def5dd7826354a6b818fa6913ee15476e5f2b2a15b7
+      pages:
+      - 1
+      note: >-
+        Rendered source page 1 at high resolution; the parent and both indented component
+        rows are directly legible.
+      assertion_page: 1
+    table_types:
+    -
+    expected_column_indices:
+    - 4
+    table_indices:
+    - 1
+    row_indices:
+    - 21
+    hypotheses:
+    - sum_of_next_2_items+declared_difference_identity+inferred_additive_identity
+    expected_evidence_fingerprint:
+      2626acd2cd8826d01a260e36397dde48d3ac90dc855e8381df428f962a8b2703
+    expected_check_fingerprint:
+      9d95a00da9935fc30099a503d728c85b3cb00bc793dcd4051c0b2812cbe34fb9
+  - label_pattern: TOTAL ALL FUNDS
+    expected_residuals: [10, -9, -4]
+    reason: >-
+      The publisher's three terminal row totals contradict their adjacent
+      fund components. FY2007 General 23,050 plus Other 4,602 implies 27,652,
+      but the source prints 27,662 (+10). FY2008 adopted 23,987 plus 5,368
+      implies 29,355, but it prints 29,346 (-9). Month End Actual 22,982 plus
+      4,614 implies 27,596, but it prints 27,592 (-4).
+    evidence:
+    - document_id: qcmr_positions_fy08_q2
+      source_sha256: d82f8c01273f4a3cd3772def5dd7826354a6b818fa6913ee15476e5f2b2a15b7
+      pages: [2]
+      note: >-
+        Rendered source page 2 at high resolution and checked every printed
+        fund component and adjacent row total in TOTAL ALL FUNDS.
+    table_types:
+    -
+    expected_column_indices: [4, 7, 10]
+    table_indices: [1]
+    row_indices: [66]
+    hypotheses:
+    - previous_total_plus_unconsumed_items+declared_difference_identity+inferred_additive_identity
+- id: qcmr_positions_fy08_q3_source_acks
+  document_id_pattern: qcmr_positions_fy08_q3
+  exact_totals: true
+  component_blocks: *qcmr_positions_component_blocks
+  export_component_rows: true
+  acknowledge_totals:
+  - label_pattern: TOTAL ALL FUNDS
+    expected_residuals:
+    - -9.0
+    - -4.0
+    reason: >-
+      The publisher's terminal row totals contradict their adjacent fund
+      components. FY2008 adopted General 23,987 plus Other 5,368 implies
+      29,355, but the source prints 29,346 (-9). Month End Actual General
+      23,013 plus Other 4,626 implies 27,639, but it prints 27,635 (-4).
+    evidence:
+    - document_id: qcmr_positions_fy08_q3
+      source_sha256: cc9f300f6617970ada0f7b7d58f71c60e9512e1fb7d75c8ff13410cf917b03f7
+      pages:
+      - 2
+      note: >-
+        Rendered source page 2 at high resolution and checked every printed fund component
+        and adjacent row total in TOTAL ALL FUNDS.
+    table_types:
+    -
+    expected_column_indices:
+    - 7
+    - 10
+    table_indices:
+    - 1
+    row_indices:
+    - 66
+    hypotheses:
+    - sum_of_unconsumed_from_0+declared_difference_identity+inferred_additive_identity
+- id: qcmr_positions_fy08_q4_source_acks
+  document_id_pattern: qcmr_positions_fy08_q4
+  exact_totals: true
+  component_blocks: *qcmr_positions_component_blocks
+  export_component_rows: true
+  acknowledge_totals:
+  - label_pattern: TOTAL ALL FUNDS
+    expected_residuals:
+    - -9.0
+    - -6.0
+    reason: >-
+      The publisher's terminal row totals contradict their adjacent fund
+      components. FY2008 adopted General 23,987 plus Other 5,368 implies
+      29,355, but the source prints 29,346 (-9). Month End Actual General
+      23,111 plus Other 4,642 implies 27,753, but it prints 27,747 (-6).
+    evidence:
+    - document_id: qcmr_positions_fy08_q4
+      source_sha256: 514d3e87e6d8dcbd99dd77fb5e521dc3bb8701d95c236110f1c078e0b9da0853
+      pages:
+      - 2
+      note: >-
+        Rendered source page 2 at high resolution and checked every printed fund component
+        and adjacent row total in TOTAL ALL FUNDS.
+    table_types:
+    -
+    expected_column_indices:
+    - 7
+    - 10
+    table_indices:
+    - 1
+    row_indices:
+    - 66
+    hypotheses:
+    - previous_total_plus_unconsumed_items+declared_difference_identity+inferred_additive_identity
+- id: qcmr_positions_fy11_q2_source_acks
+  document_id_pattern: qcmr_positions_fy11_q2
+  exact_totals: true
+  component_blocks: *qcmr_positions_component_blocks
+  export_component_rows: true
+  acknowledge_totals:
+  - label_pattern: TOTAL ALL FUNDS
+    expected_residuals:
+    - -134.0
+    reason: >-
+      Publisher omission in the Month End Actual Total column. Office of
+      Property Assessment prints 134 current positions and zero budgeted
+      positions, but TOTAL ALL FUNDS omits those 134 from its current total;
+      the adjacent printed variance of (134) independently proves the row.
+    evidence:
+    - document_id: qcmr_positions_fy11_q2
+      source_sha256: 39ada14060f821e8560b8517719e2fcf755b5c560ae0c68138e12630f4ae5e24
+      pages:
+      - 2
+      note: >-
+        Rendered source page 2; the OPA row and terminal all-funds total are directly legible.
+    table_types:
+    -
+    expected_column_indices:
+    - 9
+    table_indices:
+    - 1
+    row_indices:
+    - 71
+    hypotheses:
+    - sum_of_unconsumed_from_0+declared_difference_identity+inferred_additive_identity
+- id: qcmr_positions_fy11_q3_source_acks
+  document_id_pattern: qcmr_positions_fy11_q3
+  exact_totals: true
+  component_blocks: *qcmr_positions_component_blocks
+  export_component_rows: true
+  acknowledge_totals:
+  - label_pattern: TOTAL ALL FUNDS
+    expected_residuals:
+    - -138.0
+    reason: >-
+      Publisher omission in the Month End Actual Total column. Office of
+      Property Assessment prints 138 current positions and zero budgeted
+      positions, but TOTAL ALL FUNDS omits those 138 from its current total;
+      the adjacent printed variance of (138) independently proves the row.
+    evidence:
+    - document_id: qcmr_positions_fy11_q3
+      source_sha256: 0e7f84b7b043d96e487f3b33c9917dd511eaa2bafbd6dfcea1a4c033870d93b4
+      pages:
+      - 2
+      note: >-
+        Rendered source page 2; the OPA row and terminal all-funds total are directly legible.
+    table_types:
+    -
+    expected_column_indices:
+    - 9
+    table_indices:
+    - 1
+    row_indices:
+    - 70
+    hypotheses:
+    - sum_of_unconsumed_from_0+declared_difference_identity+inferred_additive_identity
+- id: qcmr_positions_exact_counts
+  document_id_pattern: qcmr_positions_*
+  exact_totals: true
+  component_blocks: *qcmr_positions_component_blocks
+  export_component_rows: true
+
