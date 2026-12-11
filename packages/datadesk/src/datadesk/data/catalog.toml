@@ -18,6 +18,7 @@ tables = ["qcmr_positions"]
 vintage = "all_vintages"
 notes = [
   "Every check compares cells within one edition, and no check compares a value across editions.",
+  "FY2008 Q2, the edition qcmr:2007-12-31:none, is withheld, so this release holds no row of it. Ink fills the 5s, 6s and 8s of the City's scan of its Table P-1, so 40 of its cells take no value and four of its checks fail. It waits for a review.",
 ]
 
 [[dataset.withheld]]
