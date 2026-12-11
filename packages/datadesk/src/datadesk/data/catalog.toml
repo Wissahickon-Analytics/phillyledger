@@ -63,3 +63,25 @@ editions = [
   "qcmr:2021-06-30:none",
 ]
 reason = "The three prior-year cells equal the June 30, 2020 cells of Office of Education in the 2020-06-30 edition, and no page prints a note."
+
+[[dataset.withheld]]
+rows = ["group=commerce_with_aviation"]
+columns = ["prior_general", "prior_other", "prior_total"]
+editions = [
+  "qcmr:2008-09-30:none",
+  "qcmr:2008-12-31:none",
+  "qcmr:2009-03-31:none",
+  "qcmr:2009-06-30:none",
+]
+reason = "The three prior-year cells of Commerce equal the June 30, 2008 cells of City Rep. / Commerce in the 2008-06-30 edition, and no page prints a note."
+
+[[dataset.withheld]]
+rows = ["dept=phl_dept_parks_and_recreation"]
+columns = ["prior_general", "prior_other", "prior_total"]
+editions = [
+  "qcmr:2010-09-30:none",
+  "qcmr:2010-12-31:none",
+  "qcmr:2011-03-31:none",
+  "qcmr:2011-06-30:none",
+]
+reason = "The three prior-year cells of Parks and Recreation equal the June 30, 2010 cells of Recreation in the 2010-06-30 edition, and no page prints a note."

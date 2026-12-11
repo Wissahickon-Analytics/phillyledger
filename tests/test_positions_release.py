@@ -462,6 +462,52 @@ def test_no_release_row_gives_children_and_families_the_40_of_office_of_educatio
     assert released(FY2020[-1], EDUCATION, ("actual_total",)) == [40]
 
 
+@cache
+def scan_cells(editions: tuple[str, ...]) -> dict[tuple[str, str, str], ReleaseRow]:
+    checked = check_all([parsed_document(edition) for edition in editions], repo())
+    rows = [row for edition in checked for row in rows_of(edition)]
+    return {(row.edition_id, row.row_key, row.column): row for row in rows}
+
+
+def test_commerce_s_prior_year_in_fy2009_is_withheld_and_the_group_s_june_2008_count_released() -> (
+    None
+):
+    fy2009 = tuple(f"qcmr:{end}:none" for end in ("2008-09-30", "2008-12-31", "2009-03-31"))
+    june_2008, june_2009, september_2009 = (
+        "qcmr:2008-06-30:none",
+        "qcmr:2009-06-30:none",
+        "qcmr:2009-09-30:none",
+    )
+    cells = scan_cells((june_2008, *fy2009, june_2009, september_2009))
+    group, commerce = "group=city_representative_with_commerce", "group=commerce_with_aviation"
+    assert [cells[(june_2008, group, column)].value for column in QUARTER_END] == [13, 782, 795]
+    for edition in (*fy2009, june_2009):
+        assert [(edition, commerce, column) in cells for column in PRIOR] == [False] * 3
+        assert [(edition, commerce, column) in cells for column in QUARTER_END] == [True] * 3
+    june = [cells[(june_2009, commerce, column)].value for column in QUARTER_END]
+    assert [cells[(september_2009, commerce, column)].value for column in PRIOR] == june
+
+
+def test_parks_and_recreation_s_prior_year_in_fy2011_is_withheld_and_recreation_s_released() -> (
+    None
+):
+    fy2011 = tuple(f"qcmr:{end}:none" for end in ("2010-09-30", "2010-12-31", "2011-03-31"))
+    june_2010, june_2011, september_2011 = (
+        "qcmr:2010-06-30:none",
+        "qcmr:2011-06-30:none",
+        "qcmr:2011-09-30:none",
+    )
+    cells = scan_cells((june_2010, *fy2011, june_2011, september_2011))
+    recreation, parks = "dept=phl_dept_recreation", "dept=phl_dept_parks_and_recreation"
+    june_2010_cells = [cells[(june_2010, recreation, column)].value for column in QUARTER_END]
+    assert june_2010_cells == [435, 21, 456]
+    for edition in (*fy2011, june_2011):
+        assert [(edition, parks, column) in cells for column in PRIOR] == [False] * 3
+        assert [(edition, parks, column) in cells for column in QUARTER_END] == [True] * 3
+    june = [cells[(june_2011, parks, column)].value for column in QUARTER_END]
+    assert [cells[(september_2011, parks, column)].value for column in PRIOR] == june
+
+
 def test_every_released_cell_is_proven_by_arithmetic_and_bound_by_its_caption() -> None:
     assert {row.proof for row in release_rows()} == {Proof.ARITHMETIC}
     assert {row.bound_by for row in release_rows()} == {BoundBy.CAPTION}
