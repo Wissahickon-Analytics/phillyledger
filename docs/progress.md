@@ -354,6 +354,12 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   `2026.12.02`: 34,092 rows added, none removed, and no value, key or entity changed, diff sha
   `f051dbfb`. Counted as design section 12 counts: `core/checks/run.py` 202 (estimate 150, from
   172) and `shell/report.py` 218 (140, from 217).
+- **The owner read step 7's calls** (December 11, 2026, S7-I). He was sent one document of the
+  58 calls of pull requests 82, 83 and 85 to 91 that he may overturn: 15 that change what the
+  release holds, in 11 items with an example each, among them the scanned labels as Textract read
+  them, City Representative's 12 prior-year zeros in FY2009, the 456 `acknowledged` cells and the
+  48 cells of decision 32; 3 already settled or moot; and 40 that change no release file. Asked
+  "Which of these do you overturn, if any?", he answered: "None". All 58 stand as built.
 - **The archive bucket from a worktree** (November 24, 2026, step 3, S3-E). The archive bucket
   on R2 holds the 76 QCMR reports from FY2008 Q1 to FY2026 Q4, each under
   `pdf/<sha[:2]>/<sha>.pdf`, and `index.jsonl` lists them. S7-A's run added the 56 before
