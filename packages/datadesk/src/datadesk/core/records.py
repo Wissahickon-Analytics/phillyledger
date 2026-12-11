@@ -4,7 +4,8 @@ Step 5 builds `TablePages`, `declared_run` and `illegible_pages`, which the pars
 step 7 `blank_cells`. Each kind of record joins `RecordsFile` and `EditionRecords` with its
 loader, at the step that writes the first record of the kind (design section 2.2). Step 7
 starts with `WordSourcePlan`, then `TablePages` joins with the turn of a scan's pages, and
-notes and readings join for the scans' cells.
+notes and readings join for the scans' cells. The acknowledgments of a dataset's gate are kept
+apart, one `AcksFile` for each file of ``data/acks``, since no parse reads them.
 """
 
 from collections.abc import Sequence
@@ -12,6 +13,7 @@ from dataclasses import dataclass
 from enum import IntEnum, StrEnum
 
 from checkedtables.cells import Blank
+from checkedtables.checks.acks import Acknowledgment
 from checkedtables.kinds import SourceKind
 from checkedtables.labels import Label
 from checkedtables.lines import PageLines
@@ -213,6 +215,26 @@ class RepoRecords:
     """Every records file of the checkout, in path order."""
 
     files: tuple[RecordsFile, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class AcksFile:
+    """The acknowledgments of one file ``data/acks/<dataset>/<stem>.toml``, for one edition.
+
+    Attributes
+    ----------
+    dataset : str
+        The release dataset whose gate matches them, which names the file's folder.
+    stem : str
+        The file's stem, which names its edition as `EditionKey.stem` writes it, such as
+        "qcmr_2010_12_31".
+    acknowledgments : tuple[Acknowledgment, ...]
+        Its ``[[acknowledgment]]`` tables, in file order.
+    """
+
+    dataset: str
+    stem: str
+    acknowledgments: tuple[Acknowledgment, ...]
 
 
 @dataclass(frozen=True, slots=True)

@@ -9,9 +9,10 @@ from datadesk.core.context import Refused, RepoSnapshot
 from datadesk.core.domain import ArchiveIndex
 from datadesk.core.fetch import INDEX_PATH
 from datadesk.core.index import parse_index
-from datadesk.core.records import RepoRecords
+from datadesk.core.records import AcksFile, RepoRecords
 from datadesk.core.registry.model import Registry
 from datadesk.core.rowschemas import RowSchemaSource
+from datadesk.shell.loaders.acks import load_acks
 from datadesk.shell.loaders.catalog import load_catalog
 from datadesk.shell.loaders.records import load_records
 from datadesk.shell.loaders.registry import load_registry
@@ -21,41 +22,46 @@ CATALOG_PATH = "packages/datadesk/src/datadesk/data/catalog.toml"
 REGISTRY_PATH = "packages/datadesk/src/datadesk/data/registry"
 ROWS_PATH = "packages/datadesk/src/datadesk/data/rows"
 RECORDS_PATH = "packages/datadesk/src/datadesk/data/records"
+ACKS_PATH = "packages/datadesk/src/datadesk/data/acks"
 
 
 def gather_repo(root: Path) -> RepoSnapshot | Refused:
-    """Read the catalog, the index, the registry, the row schemas and the records at `root`.
+    """Read the catalog, the index, the registry, the row schemas, the records and the acks.
 
     The registry is every ``.toml`` file under `REGISTRY_PATH`, in path order, the row schemas
-    are the ``<table>.toml`` files of `ROWS_PATH`, each named by its table, and the records are
-    every ``.toml`` file under `RECORDS_PATH`, in path order, held to the index. When the index
-    cannot be read, the records are held to an empty index, so their own problems still show.
+    are the ``<table>.toml`` files of `ROWS_PATH`, each named by its table, and the records and
+    the acknowledgments are every ``.toml`` file under `RECORDS_PATH` and `ACKS_PATH`, in path
+    order, held to the index. When the index cannot be read, they are held to an empty index, so
+    their own problems still show.
 
     Returns
     -------
     RepoSnapshot or Refused
         The snapshot, or every problem of the checkout as a BLOCK finding: catalog_unreadable,
-        index_unreadable, registry_unreadable, rowschema_unreadable or records_unreadable for a
-        file that cannot be read or is not UTF-8, and for a registry, rows or records folder
-        that is not there; each finding of `load_catalog`, `load_registry`, `load_row_schema`
-        and `load_records`; and index_unreadable for an index that `parse_index` refuses.
+        index_unreadable, registry_unreadable, rowschema_unreadable, records_unreadable or
+        acks_unreadable for a file that cannot be read or is not UTF-8, and for a registry,
+        rows, records or acks folder that is not there; each finding of `load_catalog`,
+        `load_registry`, `load_row_schema`, `load_records` and `load_acks`; and
+        index_unreadable for an index that `parse_index` refuses.
     """
     catalog = _catalog(root)
     index = _index(root)
     registry = _registry(root)
     rows = _rows(root)
     records = _records(root, index)
-    match catalog, index, registry, rows, records:
-        case SourceCatalog(), ArchiveIndex(), Registry(), tuple(), RepoRecords():
-            return RepoSnapshot(catalog, index, registry, rows, records)
+    acks = _acks(root, index)
+    match catalog, index, registry, rows, records, acks:
+        case SourceCatalog(), ArchiveIndex(), Registry(), tuple(), RepoRecords(), tuple():
+            return RepoSnapshot(catalog, index, registry, rows, records, acks)
         case (
-            (Refused(), _, _, _, _)
-            | (_, Refused(), _, _, _)
-            | (_, _, Refused(), _, _)
-            | (_, _, _, Refused(), _)
-            | (_, _, _, _, Refused())
+            (Refused(), _, _, _, _, _)
+            | (_, Refused(), _, _, _, _)
+            | (_, _, Refused(), _, _, _)
+            | (_, _, _, Refused(), _, _)
+            | (_, _, _, _, Refused(), _)
+            | (_, _, _, _, _, Refused())
         ):
-            parts = (catalog, index, registry, rows, records)
+            parts = (catalog, index, registry, rows, records, acks)
             refused = (part for part in parts if isinstance(part, Refused))
             return Refused(tuple(finding for part in refused for finding in part.findings))
         case unhandled:
@@ -114,16 +120,36 @@ def _records(root: Path, index: ArchiveIndex | Refused) -> RepoRecords | Refused
             return refused
         case unhandled:
             assert_never(unhandled)
-    match index:
-        case ArchiveIndex():
-            held = index
-        case Refused():
-            held = ArchiveIndex(())
-        case unhandled:
-            assert_never(unhandled)
-    match load_records(texts, held):
+    match load_records(texts, _held(index)):
         case RepoRecords() | Refused() as loaded:
             return loaded
+        case unhandled:
+            assert_never(unhandled)
+
+
+def _acks(root: Path, index: ArchiveIndex | Refused) -> tuple[AcksFile, ...] | Refused:
+    """Load the acknowledgments files, held to the index, or to no index when it is refused."""
+    match _texts(root, ACKS_PATH, "**/*.toml", "acks_unreadable"):
+        case tuple() as texts:
+            pass
+        case Refused() as refused:
+            return refused
+        case unhandled:
+            assert_never(unhandled)
+    match load_acks(texts, _held(index)):
+        case tuple() | Refused() as loaded:
+            return loaded
+        case unhandled:
+            assert_never(unhandled)
+
+
+def _held(index: ArchiveIndex | Refused) -> ArchiveIndex:
+    """Return the index that records are held to, which is empty when the index is refused."""
+    match index:
+        case ArchiveIndex():
+            return index
+        case Refused():
+            return ArchiveIndex(())
         case unhandled:
             assert_never(unhandled)
 

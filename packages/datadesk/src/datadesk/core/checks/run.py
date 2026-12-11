@@ -4,7 +4,8 @@
 edition's results, and a finding blocks the gate of its own edition alone (design section 3.2,
 change 17). It also holds the dataset's withheld records to the cells each edition prints
 (decision 23), and each record of the edition's file to a parse that used it. An edition whose
-scan waits for OCR stops alone, with ``ocr_missing``.
+scan waits for OCR stops alone, with ``ocr_missing``. Its gate matches the acknowledgments of its
+own dataset and edition (design section 8.4).
 """
 
 from collections.abc import Sequence
@@ -12,7 +13,7 @@ from dataclasses import dataclass
 from typing import assert_never
 
 from checkedtables.checks.acks import Gate, match_acknowledgments
-from checkedtables.checks.dsl import CheckSet
+from checkedtables.checks.dsl import CellsEqual, CheckSet
 from checkedtables.checks.engine import CheckReport, run_checks
 from checkedtables.columns import ColumnSpec
 from checkedtables.records import ReviewedReading
@@ -83,11 +84,17 @@ def check_all(parsed: Sequence[ParsedDocument], repo: RepoSnapshot) -> tuple[Che
     coverage and of `verify_cell_provenance`, a BLOCK ``parse_failed`` finding for a parse that
     `Failed` and a BLOCK ``no_table`` finding for a parse that gave no table. Each of the last
     two names the document's own file, so an edition whose parse `Failed` or gave no table
-    never passes, whatever file the parse's own findings name. `repo` holds no acknowledgment
-    and no reviewed reading yet, so the gate matches none and each cell is read again with no
-    reading. Each record of the edition's file whose id no `Parsed` result of the file used is
-    a BLOCK ``unused_record`` finding on that edition's gate alone. The `ocr_source` of a scan
-    counts as used, since the plan read the scan's words through it.
+    never passes, whatever file the parse's own findings name. A check set that names no table
+    of the edition, and holds a check that runs on its own table, is a BLOCK
+    ``check_set_unmatched`` finding, since none of its checks ran (finding 2 of
+    ``docs/reviews/codex-2026-12-03.md``). Each record of the edition's file whose id no
+    `Parsed` result of the file used is a BLOCK ``unused_record`` finding on that edition's
+    gate alone. The `ocr_source` of a scan counts as used, since the plan read the scan's words
+    through it.
+
+    The gate matches the acknowledgments of each `AcksFile` of `repo` whose dataset is the
+    edition's dataset and whose stem is the edition's, and none other. An acknowledgment of a
+    failed parse expects a failure that no report holds, so it is unused and stops the gate.
 
     Each cell that a withheld record of the dataset names in an edition must be on a row of
     one of the edition's tables, in a column that the table prints. Each cell that is not is a
@@ -143,14 +150,41 @@ def _checked(
     lacked, unindexed = _unused(repo.catalog.dataset(dataset), version, tables, repo.index)
     findings = (
         *checked.findings,
+        *_unmatched(checks, tables, version.sha256[:8]),
         *(f for document in documents for f in _blocks(document, records.readings)),
         *unindexed,
         *(() if waits else (*lacked, *unused_records(records, used))),
     )
     report = CheckReport(checked.results, tuple(sorted(findings)))
-    gate = match_acknowledgments(report, (), frozenset({version.sha256}))
+    stem = version.edition.stem()
+    acks = [
+        a for f in repo.acks if (f.dataset, f.stem) == (dataset, stem) for a in f.acknowledgments
+    ]
+    gate = match_acknowledgments(report, acks, frozenset({version.sha256}))
     ordered = tuple(sorted(documents, key=lambda document: document.table))
     return CheckedEdition(dataset, version, ordered, report, gate)
+
+
+def _unmatched(
+    checks: Sequence[CheckSet], tables: Sequence[Table], sha8: str
+) -> tuple[Finding, ...]:
+    """Return a ``check_set_unmatched`` finding for each set that names no table of the edition.
+
+    A set whose checks are all `CellsEqual` names a cross-table relation, whose checks name
+    their tables, so it is not held to a table of its name.
+    """
+    names = {table.id.name for table in tables}
+    return tuple(
+        Finding(
+            Severity.BLOCK,
+            "check_set_unmatched",
+            f"{sha8}:{check_set.table}",
+            f"no table of the edition is called {check_set.table}, so none of its checks ran",
+        )
+        for check_set in checks
+        if check_set.table not in names
+        and not all(isinstance(check, CellsEqual) for check in check_set.checks)
+    )
 
 
 def _used(result: Parsed | Failed | Waiting) -> frozenset[str]:

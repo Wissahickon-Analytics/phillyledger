@@ -19,6 +19,13 @@ from checkedtables.records import ReviewedReading
 from checkedtables.refs import Sha256
 from checkedtables.table import Finding
 from checkedtables.words import Page
+from datadesk.core.acks_migrate import (
+    Rekeyed,
+    Unchecked,
+    Unmatched,
+    propose_rekey,
+    render_migration,
+)
 from datadesk.core.checks.run import CheckedEdition, check_all
 from datadesk.core.codec import render_fixture
 from datadesk.core.context import Refused, RepoSnapshot
@@ -41,6 +48,7 @@ from datadesk.shell.adapters.pdf_pdfplumber import PdfPlumberReader
 from datadesk.shell.adapters.s3 import release_store, s3_store
 from datadesk.shell.adapters.textract import textract_ocr
 from datadesk.shell.gather import gather_repo
+from datadesk.shell.loaders.acks import load_legacy_acks
 from datadesk.shell.ports import (
     Deps,
     EffectError,
@@ -93,6 +101,8 @@ _PAGES = compile(r"[1-9][0-9]*(,[1-9][0-9]*)*")
 _FIXTURE_SHA = compile(r"^SHA = Sha256\('([0-9a-f]{64})'\)$", MULTILINE)
 
 app = typer.Typer(add_completion=False, pretty_exceptions_enable=False, rich_markup_mode=None)
+acks = typer.Typer(add_completion=False, pretty_exceptions_enable=False, rich_markup_mode=None)
+app.add_typer(acks, name="acks")
 
 
 @dataclass(frozen=True, slots=True)
@@ -134,6 +144,10 @@ class OcrStopped(Exception):
 
 class ReadingsStopped(Exception):
     """A readings run stopped before it read the archive. The message says why."""
+
+
+class AcksStopped(Exception):
+    """An acks run stopped before it read the archive. The message says why."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -483,6 +497,44 @@ def check_command(deps: Deps, root: Path) -> tuple[CheckedEdition, ...]:
     return check_all(run_parse(deps, repo), repo)
 
 
+def acks_migrate_command(
+    deps: Deps, root: Path, old: Path, reviewed_by: str, today: date
+) -> tuple[Rekeyed | Unmatched | Unchecked, ...]:
+    """Propose an acknowledgment for each old record of a layout file of gov-budget-data.
+
+    `root` is the checkout and `old` the old file. Every current version is parsed and checked
+    as `check_command` does, and `propose_rekey` reads each old record against the checks,
+    with `reviewed_by` and `today` as who reviews the proposals and when. It writes no file,
+    and like a check it may fill the word cache.
+
+    Raises
+    ------
+    AcksStopped
+        Before the archive is read, for an old file that cannot be read or that
+        `load_legacy_acks` refuses, and for a checkout that cannot be read.
+    IntegrityError
+        When the archive holds other bytes under a file's key.
+    KeyError
+        When the archive holds no PDF of a file the cache lacks.
+    EffectError
+        When the store, the reader or the cache fails.
+    """
+    try:
+        text = old.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as error:
+        raise AcksStopped(f"{old} cannot be read: {error}") from None
+    match load_legacy_acks(text):
+        case tuple() as records:
+            pass
+        case Refused() as refused:
+            raise AcksStopped(_findings(f"{old} cannot be read", refused.findings))
+        case unhandled:
+            assert_never(unhandled)
+    repo = _snapshot(root, AcksStopped)
+    checked = check_all(run_parse(deps, repo), repo)
+    return tuple(propose_rekey(record, checked, reviewed_by, today) for record in records)
+
+
 def ocr_command(deps: Deps, root: Path) -> ParsePlan:
     """Plan the parse of every current version, whose `ocr_missing` the ``ocr`` command reads.
 
@@ -675,6 +727,37 @@ def check() -> None:
         raise typer.Exit(1) from None
     if not all(each.gate.passed for each in checked):
         raise typer.Exit(1)
+
+
+@acks.callback()
+def acks_group() -> None:
+    """Move and check the acknowledgments of source faults."""
+
+
+@acks.command()
+def migrate(
+    old: Annotated[Path, typer.Argument(help="an old layout file of gov-budget-data, in YAML")],
+    reviewed_by: Annotated[str, typer.Option(help="who reviews the proposals against the page")],
+) -> None:
+    """Print proposed acknowledgments for the old repo's records, to review before writing."""
+    today = date.today()
+    try:
+        settings = load_settings(environ)
+    except MissingSettings as error:
+        print(f"datadesk: {error}", file=sys.stderr)
+        raise typer.Exit(1) from None
+    try:
+        root = Path.cwd()
+        cache = DirCache(root / _WORD_CACHE)
+        deps = Deps(None, s3_store(settings), PdfPlumberReader(), cache, None, None)
+        proposals = acks_migrate_command(deps, root, old, reviewed_by, today)
+        print(hide_keys(render_migration(proposals), settings), end="")
+    except (AcksStopped, IntegrityError, EffectError) as error:
+        print(hide_keys(f"datadesk: {error}", settings), file=sys.stderr)
+        raise typer.Exit(1) from None
+    except BaseException:  # noqa: BLE001
+        print(hide_keys(format_exc(), settings), end="", file=sys.stderr)
+        raise typer.Exit(1) from None
 
 
 @app.command()

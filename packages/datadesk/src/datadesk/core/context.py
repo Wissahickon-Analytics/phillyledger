@@ -18,7 +18,7 @@ from datadesk.core.catalog import SourceCatalog
 from datadesk.core.domain import ArchiveIndex, DocumentVersion, Period
 from datadesk.core.ocr import OcrPage
 from datadesk.core.periods import fiscal_year_of
-from datadesk.core.records import EditionNote, RepoRecords, TablePages
+from datadesk.core.records import AcksFile, EditionNote, RepoRecords, TablePages
 from datadesk.core.registry.model import Registry
 from datadesk.core.rowschemas import RowSchemaSource
 
@@ -44,6 +44,9 @@ class RepoSnapshot:
     records : RepoRecords
         The records that people wrote about the files, one `RecordsFile` for each file of
         ``data/records``.
+    acks : tuple[AcksFile, ...]
+        The acknowledgments that `check_all` matches, one `AcksFile` for each file of
+        ``data/acks``, in path order.
     """
 
     catalog: SourceCatalog
@@ -51,6 +54,7 @@ class RepoSnapshot:
     registry: Registry
     rows: tuple[RowSchemaSource, ...]
     records: RepoRecords
+    acks: tuple[AcksFile, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)

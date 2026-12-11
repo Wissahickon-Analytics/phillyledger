@@ -70,7 +70,8 @@ def proof_of(report: CheckReport, gate: Gate, tables: Sequence[Table]) -> ProofM
     """Give each `Amount` cell of the tables its proof from one edition's report and gate.
 
     An instance reads a cell when the cell is its total or one of its parts. A failure is FAIL
-    or MISSING_TOTAL, and it is covered when the gate lists it in `covered` and open otherwise.
+    or MISSING_TOTAL, and it is covered when the gate lists that very result in `covered` and
+    open otherwise.
 
     Returns
     -------
@@ -82,12 +83,17 @@ def proof_of(report: CheckReport, gate: Gate, tables: Sequence[Table]) -> ProofM
     ------
     ValueError
         When the report holds a result of a file that no table is of, since its cells would
-        prove nothing about these.
+        prove nothing about these, or when the gate covers a failure that the report does not
+        hold, since a gate of another report could acknowledge a failure whose residual changed
+        under the same key (69-3).
     """
     files = {table.doc_sha256 for table in tables}
     if others := sorted({result.key.doc_sha256 for result in report.results} - files):
         raise ValueError(f"the report holds results of {', '.join(s[:8] for s in others)}")
-    covered = {result.key: ack_id for result, ack_id in gate.covered}
+    covered = dict(gate.covered)
+    if stale := sorted(result.key for result in covered.keys() - set(report.results)):
+        named = ", ".join(f"{key.check_id} {key.row} {key.column}" for key in stale)
+        raise ValueError(f"the gate covers failures that the report does not hold: {named}")
     passes: dict[CellAt, set[str]] = {}
     acks: dict[CellAt, set[str]] = {}
     failing: set[CellAt] = set()
@@ -97,9 +103,9 @@ def proof_of(report: CheckReport, gate: Gate, tables: Sequence[Table]) -> ProofM
             case Outcome.PASS:
                 for cell in cells:
                     passes.setdefault(cell, set()).add(result.key.check_id)
-            case Outcome.FAIL | Outcome.MISSING_TOTAL if result.key in covered:
+            case Outcome.FAIL | Outcome.MISSING_TOTAL if result in covered:
                 for cell in cells:
-                    acks.setdefault(cell, set()).add(covered[result.key])
+                    acks.setdefault(cell, set()).add(covered[result])
             case Outcome.FAIL | Outcome.MISSING_TOTAL:
                 failing.update(cells)
             case Outcome.MISSING_OPERAND:
