@@ -5,7 +5,7 @@ from decimal import Decimal
 from functools import cache
 
 import pytest
-from packages.datadesk.tests.fixtures.p1 import OLDER_RUNS, RUNS, TEXT_RUNS
+from packages.datadesk.tests.fixtures.p1 import OLDER_RUNS, RUNS, SCAN_RUNS, TEXT_RUNS
 from tests.test_qcmr_positions import (
     BY_EDITION,
     context,
@@ -368,6 +368,30 @@ def test_a_null_reading_on_a_total_leaves_its_sums_unchecked_and_its_gate_passin
         ("all_funds_total", Outcome.MISSING_OPERAND),
         ("fund_split_actual", Outcome.MISSING_OPERAND),
     }
+
+
+def test_every_record_of_the_scans_is_used_and_the_gates_of_twenty_scans_pass() -> None:
+    checked = check_all([parsed_document(run.edition) for run in SCAN_RUNS], repo())
+    assert len(checked) == 26
+    records = [record for file in repo().records.files for record in file.readings]
+    assert len(records) == 416
+    findings = [finding for each in checked for finding in each.gate.findings]
+    assert [finding.code for finding in findings if finding.code == "unused_record"] == []
+    # QPOS-Q19 and fact 13: the residuals that S7-G acknowledges, and FY2008 Q2's own
+    blocked = {
+        f"qcmr:{end}:none"
+        for end in (
+            "2007-09-30",
+            "2007-12-31",
+            "2008-03-31",
+            "2008-06-30",
+            "2010-12-31",
+            "2011-03-31",
+        )
+    }
+    assert {each.version.edition.id() for each in checked if not each.gate.passed} == blocked
+    for each in checked:
+        assert {finding.code for finding in each.gate.findings} == set(), each.version.edition
 
 
 def test_a_hand_edited_cell_value_is_caught() -> None:
