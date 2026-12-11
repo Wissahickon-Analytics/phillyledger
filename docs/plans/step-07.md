@@ -11,7 +11,11 @@ residual cells reproduce. FY2008 Q2 is withheld with its 11 open failures until 
 reviews it (decision 5), and every other edition still releases (per-edition gate). Every
 `TablePages` record is used. Each entity seam from FY2008 to FY2021 has paired fixtures, as at
 step 5." The owner's answer 3 makes its first sentence "76 editions parse and 75 release", and
-design section 15 now says so (decision 29).
+design section 15 now says so (decision 29). His answer of December 11, 2026 makes its second and third
+sentences "Nine of the 12 known residual cells reproduce, and the three of FY2008 Q2 whose sums
+hold a null reading are named. FY2008 Q2 is withheld with its open failures, each pinned by a
+test, until the owner reviews it (decision 5), and every other edition still releases
+(per-edition gate)", and design section 15 now says so (decision 35).
 
 ## Track
 
@@ -227,8 +231,8 @@ Root tests are in `tests/`. "The 76 tables" are those that `table_of` in
 |---|---|---|---|
 | C1a | 76 editions parse | S7-F | `test_each_edition_parses` in `tests/test_qcmr_positions.py`, and `test_each_held_report_parses_whole` in `tests/test_held_reports.py` |
 | C1b | 75 editions release | S7-I | `test_the_plan_releases_every_edition_but_fy2008_q2`, `test_an_indexed_edition_with_no_parse_is_left_out_by_name` and `test_an_edition_that_waits_for_ocr_is_left_out_and_the_others_release` in `tests/test_positions_release_plan.py`, and the release run |
-| C2 | The 12 known residual cells reproduce | S7-G | `test_the_twelve_known_residual_cells_reproduce` in `tests/test_positions_checks.py` |
-| C3 | FY2008 Q2 is withheld with its 11 open failures until the owner reviews it (decision 5) | S7-G | `test_fy2008_q2_is_withheld_with_its_open_failures` in `tests/test_positions_checks.py` |
+| C2 | Nine of the 12 known residual cells reproduce, and the three of FY2008 Q2 whose sums hold a null reading are named (decision 35) | S7-G | `test_nine_known_residual_cells_reproduce_and_three_of_fy2008_q2_are_named` in `tests/test_positions_checks.py` |
+| C3 | FY2008 Q2 is withheld with its open failures, each pinned by a test, until the owner reviews it (decision 5) | S7-G | `test_fy2008_q2_is_withheld_with_its_open_failures_each_pinned` in `tests/test_positions_checks.py` |
 | C4 | Every other edition still releases (per-edition gate) | S7-G | `test_the_gate_of_fy2008_q2_stops_no_other_edition` in `tests/test_positions_checks.py` |
 | C5 | Every `TablePages` record is used | S7-F | `test_every_table_pages_record_is_used`, `test_an_unused_table_pages_record_stops_its_edition` and `test_a_wrong_table_pages_record_fails_its_edition` in `tests/test_qcmr_positions.py` |
 | C6a | Each entity seam from FY2014 Q3 to FY2021 has paired fixtures | S7-C | `test_streets_is_two_rows_then_one_group_across_fy2018`, and one test for each other seam of shape 6 that the pages confirm, in `tests/test_qcmr_positions.py` |
@@ -236,7 +240,7 @@ Root tests are in `tests/`. "The 76 tables" are those that `table_of` in
 | L1 | From the step's list: the reports are indexed by sha | S7-A | `test_each_inventory_pair_is_indexed_once` and `test_each_edition_is_indexed_under_its_inventory_sha` in `tests/test_archive_inventory.py`, on 76 rows, and `test_the_saved_folder_gives_the_56_older_reports_once` in `packages/datadesk/tests/shell/test_fetch_command.py` |
 | L2 | From the step's list: `WordSourcePlan` records for scans | S7-D | `test_a_scan_is_read_from_its_archived_responses_alone` in `packages/datadesk/tests/core/test_parse_plan.py` |
 | L3 | From the step's list: `datadesk ocr --spend` for declared pages with no archived response | S7-D | `test_ocr_without_spend_calls_no_service` and `test_ocr_plans_only_declared_pages_that_lack_a_response` in `packages/datadesk/tests/shell/test_run_ocr.py` |
-| L4 | From the step's list: the seven records migrated | S7-G | `test_the_seven_old_records_give_seven_acknowledgments` in `packages/datadesk/tests/core/test_acks_migrate.py` |
+| L4 | From the step's list: the seven records migrated | S7-G | `test_the_seven_old_records_give_six_acknowledgments_and_name_three_unmatched_residuals` in `packages/datadesk/tests/core/test_acks_migrate.py` |
 | L5 | From decisions 13 and 18: the reading rule, for the cases the scans print | S7-E | `test_the_reading_rule_gives_each_result_of_section_16_2` in `packages/checkedtables/tests/test_lex.py`, `test_a_count_cell_takes_no_reading_with_a_point` and `test_an_ocr_cell_takes_no_reading_that_drops_its_printed_sign` in `packages/checkedtables/tests/test_assemble.py` |
 | P1 | From the head of section 15: every cell is compared with the pinned old release, and every difference is resolved on the page | S7-H | `test_every_parsed_cell_of_the_older_editions_matches_the_old_release` and `test_every_released_cell_of_the_older_editions_matches_the_old_release` in `tests/test_positions_names.py` |
 
@@ -255,17 +259,25 @@ and requires the same of that edition, with the rows of every other edition writ
 (design section 4.5).
 
 C2's test runs `check_all` on the 76 tables with the committed acknowledgments. For each of
-the 12 cells of fact 13 it requires every failure whose total is that cell, by check id,
-residual, printed operands and whole-report page, and requires each one covered. One cell can
-fail two checks (fact 21), so the failures outnumber the cells, and S7-G lists them. C4's
-test requires, from the same run, 76 gates of which only FY2008 Q2's does not pass.
+the nine cells of fact 13 that reproduce it requires every failure whose total is that cell,
+by check id, residual, printed total and parts and whole-report page, and requires each one
+covered. One cell can fail two checks (fact 21), so the nine cells give 17 failures. A sum
+over the departments is pinned by its count of parts and their sum, and the acknowledgment
+that covers it pins each part. For each of the three cells of FY2008 Q2, District Attorney's
+and TOTAL ALL FUNDS' prior-year totals and TOTAL ALL FUNDS' adopted total, it requires no
+failure whose total is that cell, names the null reading in its sum by record id, and requires
+each sum that holds the null cell to be `MISSING_OPERAND` (decision 35). C4's test requires,
+from the same run, 76 gates of which only FY2008 Q2's does not pass.
 
 C3's test requires that the gate of FY2008 Q2 does not pass, and pins each of its open
-failures by check, row, column, residual and printed operands, the fund splits and the
-variances apart from the one of Fire's Civilian and Uniform. The 11 of the clause is the old
-pipeline's count of its own reading (fact 13). If the new reading gives another set, S7-G
-does not reword the clause. It shows the two sets side by side with the page crops, and the
-difference waits for the owner's review, which decision 5 asks for anyway (hard rule 2).
+failures by check, row, column, residual, page and printed operands: three fund splits and
+one variance. It requires the one covered failure, TOTAL ALL FUNDS' actual total -4, with its
+acknowledgment, and no finding, unused, mismatched, double-covered or refused acknowledgment.
+The 11 of the old clause were the old pipeline's count of its own reading (fact 13). The new
+reading gives four, and seven of the 11 sit on a cell that a null reading leaves unchecked.
+The owner's answer of December 11, 2026 dropped the count from the clause (decision 35). S7-G
+shows the two sets side by side with the page crops, and the four wait for the owner's
+review, which decision 5 asks for anyway.
 
 C5's first test parses the 76 and requires the used sets to hold every `TablePages` id in
 the checkout. The second gives one edition a second record for a table it lacks and requires
@@ -602,7 +614,9 @@ Builds on S7-F. `feat(datadesk): load acknowledgments and migrate the seven old 
   `data/acks/qcmr_positions/`, `tests/test_positions_checks.py`.
 - Owns C2, C3, C4 and L4. Builds shape 12. Proves that a covered WARN failure is left out of
   `render_text` (67-10), and that an acknowledgment whose residual no failure has stops its
-  edition.
+  edition. Applies decision 35: the seven old records give six acknowledgments, and the
+  District Attorney's record and the +10 and -9 of FY2008 Q2's TOTAL ALL FUNDS are named as
+  unmatched.
 - Runs, recorded: `datadesk acks migrate` on the old repo's file. If `uv.lock` still has no
   YAML reader, the pull request adds one to the shell alone.
 

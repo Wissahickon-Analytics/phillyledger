@@ -506,14 +506,6 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
   it. 44 rows had no row of the same key in that June edition and were not compared. Both June
   2022 values publish, each canonical in its own window (`docs/plans/step-06.md`, shape 10), and
   the check is WARN (section 8.1), so it reports them and blocks no edition.
-- **The acknowledgment loader, a note for the step 7 plan** (November 30, 2026, S6-D. Updated
-  December 5, 2026, S7-A). Design section 8.4 keeps one file of acknowledgments for each edition
-  at `datadesk/data/acks/<dataset>/<edition id>.toml`, and an edition id holds colons, as
-  `qcmr:2008-12-31:none` does. Windows refuses a colon in a file name, so the acknowledgment
-  loader names the files by `EditionKey.stem`, as `qcmr_2008_12_31`, the stem that S7-A gave the
-  records files. S7-A built `load_records` and `RepoSnapshot.records`, for word sources alone.
-  The acknowledgment loader lands at S7-G, and `check_all` matches against no acknowledgment
-  until then.
 - **`verify_cell_provenance` applies no dash rule, a note for the step 9 plan** (November 30,
   2026, S6-D. Cut December 10, 2026, S7-E, which applies the confidence floor). It lexes a
   cell's words and applies the reading the cell names, and `assemble` also gives a dash the
@@ -531,52 +523,25 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
   - step 9: F015, F022, F025, F026 and F042;
   - step 10: F019 and F030;
   - step 13: F051, F054 and F057.
-- **What an acknowledgment record must hold for the gate, a note for the step 7 plan**
-  (November 30, 2026, S6-C). The example record of design section 8.4 has no `operands`, and
-  `match_acknowledgments` compares them. An expectation with no operands mismatches the failure
-  its key names, since a failure always has its total. So the loader reads each operand as section 8.4
-  writes it: the `str` of the row key, the column, and the printed `Decimal` in fixed point or the
-  `CellKind` value, with the total first and the parts sorted. A record whose parts are in
-  another order mismatches. The loader can sort them or refuse them, and `propose_rekey` writes
-  them from the failure. Two failures in scope with one key raise `ValueError`, and follow-up 3
-  of pull request 65 gives a report two results of one key when two check sets share a table
-  name. The step that first declares a check set for each table instance settles that first.
 - **The public address of the release bucket, a note for the step 13 plan** (December 2, 2026,
   the step 6 cleanup, 73-25). Release `2026.12.02` is in the private release bucket. Decision 22
   and design section 4.5 leave its public address to step 13, with the reader.
 - **The step 6 follow-ups for the step 7 plan** (December 2, 2026, the step 6 cleanup). The owner
   kept each as a note for this plan. An id such as 65-9 is follow-up 9 of pull request 65.
-  S7-E built 68-2 and 68-4.
-  - `FailureKey` orders by its fields, and its `row` and `column` may be None, so sorting a key with
-    a None row against one with a `RowKey` raises `TypeError`. The engine never makes a None row,
-    and keys that a loader reads from records could hold one (65-9, pull request 65).
+  S7-E built 68-2 and 68-4, and S7-G built 65-9, 67-5, 67-10, 67-11, 67-12 and 69-3.
   - An operand of an `ExpectedFailure` names its row, column and value and no table, and the parts
     are sorted, so a swap of two values between tables at one row and column keeps a cover. A
     matcher that compares only the sorted values still passes
     `test_operands_that_change_by_amounts_that_cancel_reopen_the_failure`, and the comment in design
     section 2.1 that a changed operand reopens the failure is false for the swap across tables. On
-    November 30, 2026 the owner chose to keep it a follow-up. Step 7 writes the first records and
-    their operand form, and can name the table there (67-1, pull request 67).
+    November 30, 2026 the owner chose to keep it a follow-up. S7-G wrote the first records, and
+    their operands name no table. The step 8 plan takes it up (67-1, pull request 67).
   - A finding's scope matches by the eight characters of sha that open its subject, so two documents
     whose shas share them block each other's gates. The 20 positions fixtures have 20 distinct
     prefixes (67-3, pull request 67).
-  - `Acknowledgment` accepts an empty id, and the failure it covers then writes `""` as its
-    acknowledgment in the checks file, as an open failure does (67-5, pull request 67).
-  - No test shows that `render_text` leaves a covered WARN failure out. With only the double-covered
-    failures settled, every test outside `tests/test_gates.py` still passes (67-10, pull request
-    67).
-  - `AckKind` is a closed list that no test pins, and design section 11.4 leaves it out of
-    `test_closed_lists_are_pinned`. Step 7's TOML records name its values (67-11, pull request 67).
-  - An operand that is a dash a rule reads as zero is written `"0"`, since the engine gives it the
-    value 0. Neither the `ExpectedFailure` docstring nor the note "What an acknowledgment record
-    must hold for the gate" says so, so a record that writes `"dash"` for that cell would mismatch
-    (67-12, pull request 67).
   - No test reaches one path of `core/release/provenance.py`: a `Dash`, `NotApplicable` or `Text`
     cell with words. S7-E's tests reach a reading that does not apply, `accepted_by` and the
     naming of a cell that is not an `Amount` (68-13, pull request 68).
-  - `proof_of` matches a covered failure by its key alone, so a gate built from another report gives
-    `acknowledged` to a failure whose residual changed. Step 6 matches no acknowledgment, and step 7
-    writes the first (69-3, pull request 69).
   - A withheld record that covers every kept row of an edition puts those keys in the diff's
     `removed`, which never blocks, where the deviation says a dropped kept row needs acceptance. A
     record over all 630 rows of `2026-06-30`, with that edition not checked, gave a plan with 630
@@ -649,10 +614,6 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
     contracts are kept (70-15, pull request 70).
 - **Codex's review of the design after step 6, a note for the step 7 plan** (December 3, 2026,
   the derived-period fix). A finding number is one of `docs/reviews/codex-2026-12-03.md`.
-  - Finding 2. A check set that names no table gives no result, and every gate passes. With
-    P-1's six checks declared against `qcmr_position` and Aviation's FY2026 Q4 actual total
-    changed from 845 to 846, the plan of the 20 tables gave 20 passing gates and 0 results.
-    `check_coverage` looks for an unevaluated check only among the tables a check set matches.
   - Finding 3. An indexed edition that is never parsed is neither released nor listed as
     withheld. With the last parsed document dropped, `plan_release` gave `20 indexed, 19
     checked, 19 passed, 11074 rows, withheld editions ()`. It is related to 72-5.
