@@ -650,40 +650,40 @@ def test_apply_reading_refuses_words_that_are_not_the_cell_s() -> None:
         apply_reading(cell, cell_words[:1], OCR, record("29 18", None, cell_words))
 
 
-def test_a_text_layer_reading_of_a_confusable_is_refused_and_a_confirmation_is_not() -> None:
-    # Design section 16.2, clauses 6 and 8
-    page = page_from_text("15030B 1,234", SHA, PAGE)
-    project, number = page.words
-    cell = lex_cell((project,), MONEY, TEXT_LAYER)
-    printed = replace(record("15030B", "150308", (project,)), source=TEXT_LAYER)
-    assert_finding(apply_reading(cell, (project,), TEXT_LAYER, printed), "reading_refused")
+def test_a_text_layer_reading_of_a_confusable_is_refused_and_an_ocr_one_is_not() -> None:
+    # Design section 16.2, clause 6
+    page = page_from_text("15030B", SHA, PAGE)
+    cell = lex_cell(page.words, MONEY, TEXT_LAYER)
+    printed = replace(record("15030B", "150308", page.words), source=TEXT_LAYER)
+    assert_finding(apply_reading(cell, page.words, TEXT_LAYER, printed), "reading_refused")
     ocr = page_from_text("#ocr\n15030B", SHA, PAGE)
-    assert isinstance(
-        apply_reading(cell, ocr.words, OCR, record("15030B", "150308", ocr.words)), Amount
-    )
-    amount = lex_cell((number,), MONEY, TEXT_LAYER)
-    assert isinstance(amount, Amount)
-    confirms = replace(record("1,234", "1234", (number,)), source=TEXT_LAYER)
-    result = apply_reading(amount, (number,), TEXT_LAYER, confirms)
-    assert isinstance(result, Amount)
-    assert (result.printed, result.review_id) == (Decimal(1234), "r1")
+    scanned = apply_reading(cell, ocr.words, OCR, record("15030B", "150308", ocr.words))
+    assert isinstance(scanned, Amount)
 
 
-def test_a_confirmation_keeps_the_number_the_words_read_even_past_clauses_3_and_4() -> None:
-    # Design section 16.2, clause 8: rows 36 and 37 of VAL section 3.2.1
-    for texts, value in (
-        (("1", "37,332,523"), "137332523"),
-        (("67,215,504.0", "0"), "67215504.00"),
-    ):
+def test_a_confirmation_on_a_text_layer_waits_for_step_8() -> None:
+    # Design section 16.2, clause 8: rows 36 and 37 of VAL section 3.2.1 join on a text layer
+    for texts in (("1", "37,332,523"), ("67,215,504.0", "0")):
         page = page_from_text(" ".join(texts), SHA, PAGE)
         cell = lex_cell(page.words, MONEY, TEXT_LAYER)
         assert isinstance(cell, Amount), texts
-        seen = " ".join(texts)
+        seen, value = " ".join(texts), format(cell.printed, "f")
         assert not transliteration_ok(seen, value), texts
         found = replace(record(seen, value, page.words), source=TEXT_LAYER)
-        result = apply_reading(cell, page.words, TEXT_LAYER, found)
-        assert isinstance(result, Amount), (texts, result)
-        assert result.printed.as_tuple() == cell.printed.as_tuple(), texts
+        assert_finding(apply_reading(cell, page.words, TEXT_LAYER, found), "reading_refused")
+
+
+def test_an_ocr_reading_that_confirms_its_amount_keeps_its_number_and_sign() -> None:
+    # Design section 16.2, clause 8
+    for text in ("(0.0)", "-0.0", "1,234.5 *", "291.8"):
+        page = page_from_text(f"#ocr\n{text}", SHA, PAGE)
+        cell = lex_cell(page.words, CASH, OCR)
+        assert isinstance(cell, Amount), text
+        value = format(cell.printed, "f")
+        result = apply_reading(cell, page.words, OCR, record(text, value, page.words))
+        assert isinstance(result, Amount), (text, result)
+        assert result.printed.as_tuple() == cell.printed.as_tuple(), text
+        assert (result.reading, result.marks) == (Reading.REVIEWED, cell.marks), text
 
 
 def test_floored_makes_a_number_dash_or_mark_with_a_word_under_the_floor_unreadable() -> None:

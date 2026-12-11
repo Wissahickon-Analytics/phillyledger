@@ -237,13 +237,14 @@ def apply_reading(
     Only an `Amount` or an `Unreadable` takes a reading. The reading must be of the cell's word
     source, its box must hold each of the cell's words on its file and page, and the cell's text
     must equal its `seen`, so a reading never puts its value on another cell's words (68-4).
-    Then a reading of None accepts the cell as null. Any other reading must pass three tests of
-    design section 16.2. Clause 6: on a text layer, `seen` holds no OCR confusable glyph. Clause
-    8: a reading that reads as the very number an `Amount` already prints, with an equal
-    ``as_tuple()``, confirms it. Clauses 1 to 5: otherwise `transliteration_ok` must pass for
-    the cell's text less the mark words that end an `Amount`, such as a small raised footnote
-    digit. No column format applies, so "29.18" reads in a one-decimal column, and `assemble`
-    makes the tests that need the column.
+    Then a reading of None accepts the cell as null. Any other reading must pass the tests of
+    design section 16.2 that step 7 builds, on the cell's text less the mark words that end an
+    `Amount`, such as a small raised footnote digit. Clause 6: on a text layer that text holds
+    no OCR confusable glyph. Clause 8: on an OCR page, a reading that reads as the very number
+    an `Amount` already prints, with an equal ``as_tuple()``, confirms it. Clauses 1 to 5:
+    otherwise `transliteration_ok` must pass. Clause 8 on a text layer waits for step 8, which
+    settles whether clause 6 still applies to it (decision 18). No column format applies, so
+    "29.18" reads in a one-decimal column, and `assemble` makes the tests that need the column.
 
     Parameters
     ----------
@@ -267,7 +268,7 @@ def apply_reading(
         finding on the reading's page, with the subject ``"<doc sha8>:reading:<reading id>"``,
         takes the place of the cell in two cases. "stale_reading" means the cell is not the one
         the reading was written for. "reading_refused" means the cell takes no reading, or the
-        reading fails clause 6 and confirms no number, or fails `transliteration_ok`.
+        reading fails clause 6, or confirms no number and fails `transliteration_ok`.
 
     Raises
     ------
@@ -293,16 +294,17 @@ def apply_reading(
     marks = cell.marks if isinstance(cell, Amount) else ()
     kept = _without_mark_words(cell.text, marks)
     number = _read_number(reading.reading)
+    if source is SourceKind.TEXT_LAYER and prints_confusable(kept):
+        message = f"the text layer prints {kept!r} with a letter that OCR confuses for a digit"
+        return _finding("reading_refused", reading, message)
     confirms = (
-        isinstance(cell, Amount)
+        source is SourceKind.OCR
+        and isinstance(cell, Amount)
         and number is not None
         and number.as_tuple() == cell.printed.as_tuple()
     )
     if number is None or not (confirms or transliteration_ok(kept, reading.reading)):
         message = f"{reading.reading!r} is not one number with the digits of {kept!r}"
-        return _finding("reading_refused", reading, message)
-    if source is SourceKind.TEXT_LAYER and prints_confusable(kept) and not confirms:
-        message = f"the text layer prints {kept!r} with a letter that OCR confuses for a digit"
         return _finding("reading_refused", reading, message)
     return Amount(
         number, cell.text, cell.words, reading.source, Reading.REVIEWED, reading.id, marks

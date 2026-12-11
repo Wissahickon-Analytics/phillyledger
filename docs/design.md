@@ -2182,9 +2182,11 @@ def apply_reading(cell: Cell, words: Sequence[Word], source: SourceKind,
     #    cell's words on its file and page, and the cell's text equals `seen`, else
     #    stale_reading. transliteration_ok reads both texts from the record, so without this
     #    test a reading could put its value on another cell's words.
-    # 2a. Clause 8: a reading that reads as the number an Amount already prints, with an equal
-    #    as_tuple(), confirms it and needs no other clause. Clause 6: on a text layer a
-    #    reading of a `seen` that prints a confusable glyph is reading_refused.
+    # 2a. Clause 6: on a text layer a reading of a cell whose text prints a confusable glyph
+    #    is reading_refused. Clause 8: on an OCR page a reading that reads as the number an
+    #    Amount already prints, with an equal as_tuple(), confirms it and needs no other
+    #    clause. Clause 8 on a text layer waits for step 8, which says whether clause 6 still
+    #    applies to it (section 16.2, decision 18).
     # 3. A None reading gives Unreadable(accepted_by=id). An Unreadable keeps its reason, and
     #    an Amount gets "reviewed_null".
     # 4. Any other reading must pass transliteration_ok(kept, reading), where kept is the
