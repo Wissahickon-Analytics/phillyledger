@@ -2,10 +2,11 @@
 
 A records file is ``data/records/<series>/<stem>.toml``, and its stem names one edition as
 `EditionKey.stem` writes it, such as ``qcmr_2007_12_31``, since an edition id holds colons. It
-holds an array of tables for each kind of record. ``[[word_source]]`` and ``[[table_pages]]``
-have readers, and each other kind joins with its reader (design section 2.2), so an array of
-another name is an unknown field. Each record is read on its own, and its reader builds the
-core's value, so a value that breaks the rule of its dataclass is a finding of the record.
+holds an array of tables for each kind of record. ``[[word_source]]``, ``[[table_pages]]``,
+``[[note]]`` and ``[[reading]]`` have readers, and each other kind joins with its reader
+(design section 2.2), so an array of another name is an unknown field. Each record is read on
+its own, and its reader builds the core's value, so a value that breaks the rule of its
+dataclass is a finding of the record.
 """
 
 from collections import Counter
@@ -14,14 +15,24 @@ from pathlib import PurePosixPath
 from tomllib import TOMLDecodeError, loads
 from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, TypeAdapter, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, ValidationError
 
 from checkedtables.kinds import SourceKind
-from checkedtables.refs import Sha256
+from checkedtables.lex import digits_kept, prints_confusable
+from checkedtables.records import ReviewedReading
+from checkedtables.refs import Box, Sha256
 from checkedtables.table import Finding, Severity
 from datadesk.core.context import Refused
 from datadesk.core.domain import ArchiveIndex
-from datadesk.core.records import RecordsFile, RepoRecords, TablePages, Turn, WordSourcePlan
+from datadesk.core.records import (
+    EditionNote,
+    NoteKind,
+    RecordsFile,
+    RepoRecords,
+    TablePages,
+    Turn,
+    WordSourcePlan,
+)
 from datadesk.shell.loaders.findings import built_by, finding
 
 
@@ -68,7 +79,82 @@ class _TablePages(BaseModel):
 
 
 _TABLE_PAGES = TypeAdapter(Annotated[TablePages, built_by(_TablePages.pages, _TablePages)])
-_KINDS = ("word_source", "table_pages")
+
+
+class _Note(BaseModel):
+    """One ``[[note]]``. TOML has no null, so a note on no one page omits its page."""
+
+    model_config = ConfigDict(strict=True, extra="forbid")
+
+    id: str
+    kind: Annotated[NoteKind, built_by(NoteKind)]
+    doc_sha256: Annotated[Sha256, built_by(Sha256)]
+    page: int | None = None
+    printed: str
+    value: str
+    reason: str
+
+    def note(self) -> EditionNote:
+        """Return the note as the core holds it."""
+        return EditionNote(
+            self.id, self.kind, self.doc_sha256, self.page, self.printed, self.value, self.reason
+        )
+
+
+_NOTE = TypeAdapter(Annotated[EditionNote, built_by(_Note.note, _Note)])
+
+
+class _Reading(BaseModel):
+    """One ``[[reading]]``, whose box is ``[x0, top, x1, bottom]`` in points on its page.
+
+    TOML has no null, so a null reading, which accepts its cell as unreadable, omits `reading`.
+    """
+
+    model_config = ConfigDict(strict=True, extra="forbid")
+
+    id: str
+    doc_sha256: Annotated[Sha256, built_by(Sha256)]
+    page: int
+    box: Annotated[list[float], Field(min_length=4, max_length=4)]
+    source: Annotated[SourceKind, built_by(SourceKind)]
+    seen: str
+    reading: str | None = None
+    reason: str
+
+    def reviewed(self) -> ReviewedReading:
+        """Return the reading as the core holds it, after the two clauses that need no cell.
+
+        Clause 1 of design section 16.2: the reading keeps the digits that `seen` prints.
+        Clause 6: on a text layer, `seen` prints no letter that OCR confuses for a digit. A
+        null reading needs neither.
+
+        Raises
+        ------
+        ValueError
+            When a clause fails, an inverted box, or a blank id or reason.
+        """
+        if self.reading is not None and not digits_kept(self.seen, self.reading):
+            raise ValueError(f"{self.reading!r} does not keep the digits of {self.seen!r}")
+        if (
+            self.reading is not None
+            and self.source is SourceKind.TEXT_LAYER
+            and prints_confusable(self.seen)
+        ):
+            raise ValueError(f"the text layer prints {self.seen!r} with a confusable letter")
+        return ReviewedReading(
+            self.id,
+            self.doc_sha256,
+            self.page,
+            Box(*self.box),
+            self.source,
+            self.seen,
+            self.reading,
+            self.reason,
+        )
+
+
+_READING = TypeAdapter(Annotated[ReviewedReading, built_by(_Reading.reviewed, _Reading)])
+_KINDS = ("word_source", "table_pages", "note", "reading")
 
 
 def load_records(texts: Sequence[tuple[str, str]], index: ArchiveIndex) -> RepoRecords | Refused:
@@ -98,7 +184,9 @@ def load_records(texts: Sequence[tuple[str, str]], index: ArchiveIndex) -> RepoR
         ``"<path>:<array> <n>"``, its first problem as pydantic reports it, which is
         records_unknown_field, records_missing_field, records_wrong_type or records_bad_value,
         such as a sha that is not one, a source that is no `SourceKind`, pages that
-        `WordSourcePlan` or `TablePages` refuses, or a turn that is not 0, 90, 180 or 270;
+        `WordSourcePlan` or `TablePages` refuses, a turn that is not 0, 90, 180 or 270, a note
+        kind that is no `NoteKind`, an inverted box, or a reading that fails clause 1 or clause
+        6 of design section 16.2;
         records_duplicate_id, with the id as subject, for two records of any kinds;
         records_two_word_sources, with the sha as subject, for two word sources of one file;
         records_two_table_pages, with ``"<sha>:<table>"``, for two `TablePages` of one file
@@ -119,6 +207,8 @@ def load_records(texts: Sequence[tuple[str, str]], index: ArchiveIndex) -> RepoR
             continue
         plans: list[WordSourcePlan] = []
         pages: list[TablePages] = []
+        notes: list[EditionNote] = []
+        readings: list[ReviewedReading] = []
         for name, records in arrays.items():
             if name not in _KINDS:
                 message = f"no reader reads the array {name}"
@@ -132,13 +222,19 @@ def load_records(texts: Sequence[tuple[str, str]], index: ArchiveIndex) -> RepoR
                 continue
             for number, record in enumerate(records, 1):
                 try:
-                    if name == "word_source":
-                        plans.append(_WORD_SOURCE.validate_python(record))
-                    else:
-                        pages.append(_TABLE_PAGES.validate_python(record))
+                    match name:
+                        case "word_source":
+                            plans.append(_WORD_SOURCE.validate_python(record))
+                        case "table_pages":
+                            pages.append(_TABLE_PAGES.validate_python(record))
+                        case "note":
+                            notes.append(_NOTE.validate_python(record))
+                        case _:
+                            readings.append(_READING.validate_python(record))
                 except ValidationError as error:
                     findings.append(finding("records", f"{path}:{name} {number}", error))
-        files.append(RecordsFile(PurePosixPath(path).stem, tuple(plans), tuple(pages)))
+        stem = PurePosixPath(path).stem
+        files.append(RecordsFile(stem, tuple(plans), tuple(pages), tuple(notes), tuple(readings)))
     findings += _repeated(files)
     findings += _misfiled(files, index)
     if findings:
@@ -150,7 +246,7 @@ def _repeated(files: Sequence[RecordsFile]) -> list[Finding]:
     """Return a finding for each shared id, word source of one file and table of one file."""
     plans = [plan for file in files for plan in file.word_sources]
     pages = [record for file in files for record in file.table_pages]
-    ids = Counter((*(plan.id for plan in plans), *(record.id for record in pages)))
+    ids = Counter(id for file in files for id, _ in _named(file))
     return [
         *(
             Finding(Severity.BLOCK, "records_duplicate_id", id, f"{count} records have the id {id}")
@@ -191,11 +287,7 @@ def _misfiled(files: Sequence[RecordsFile], index: ArchiveIndex) -> list[Finding
     editions = {version.edition.stem() for version in index.versions}
     found: list[Finding] = []
     for file in files:
-        named = (
-            *((plan.id, plan.doc_sha256) for plan in file.word_sources),
-            *((record.id, record.doc_sha256) for record in file.table_pages),
-        )
-        for id, sha in named:
+        for id, sha in _named(file):
             held = index.by_sha(sha)
             filed = None if held is None else held.edition.stem()
             if filed == file.stem or (filed is None and file.stem not in editions):
@@ -206,3 +298,13 @@ def _misfiled(files: Sequence[RecordsFile], index: ArchiveIndex) -> list[Finding
                 message = f"the index holds the file {sha} under {filed}, not {file.stem}"
             found.append(Finding(Severity.BLOCK, "records_wrong_edition", id, message))
     return found
+
+
+def _named(file: RecordsFile) -> tuple[tuple[str, Sha256], ...]:
+    """Return the id and the file of each record of a records file, kind by kind."""
+    return (
+        *((plan.id, plan.doc_sha256) for plan in file.word_sources),
+        *((record.id, record.doc_sha256) for record in file.table_pages),
+        *((note.id, note.doc_sha256) for note in file.notes),
+        *((reading.id, reading.doc_sha256) for reading in file.readings),
+    )

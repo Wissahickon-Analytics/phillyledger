@@ -15,6 +15,7 @@ from checkedtables.checks.acks import Gate, match_acknowledgments
 from checkedtables.checks.dsl import CheckSet
 from checkedtables.checks.engine import CheckReport, run_checks
 from checkedtables.columns import ColumnSpec
+from checkedtables.records import ReviewedReading
 from checkedtables.table import Finding, Severity, Table
 from datadesk.core.catalog import DatasetSpec
 from datadesk.core.context import Failed, Parsed, ParsedDocument, RepoSnapshot, Waiting
@@ -142,7 +143,7 @@ def _checked(
     lacked, unindexed = _unused(repo.catalog.dataset(dataset), version, tables, repo.index)
     findings = (
         *checked.findings,
-        *(f for document in documents for f in _blocks(document)),
+        *(f for document in documents for f in _blocks(document, records.readings)),
         *unindexed,
         *(() if waits else (*lacked, *unused_records(records, used))),
     )
@@ -163,8 +164,10 @@ def _used(result: Parsed | Failed | Waiting) -> frozenset[str]:
             assert_never(result)
 
 
-def _blocks(document: ParsedDocument) -> tuple[Finding, ...]:
+def _blocks(document: ParsedDocument, readings: Sequence[ReviewedReading]) -> tuple[Finding, ...]:
     """Return the BLOCK findings of a parse, its provenance, a failure, no table or a wait.
+
+    Provenance reads each cell again with the file's readings, which the parse was given.
 
     The ``parse_failed``, ``no_table`` and ``ocr_missing`` findings name the document's own
     file, so they block its gate whatever file the parse's own findings name.
@@ -174,7 +177,7 @@ def _blocks(document: ParsedDocument) -> tuple[Finding, ...]:
         finding
         for table in document.tables
         for finding in verify_cell_provenance(
-            table, document.doc, _columns(table_entry, table.era), (), CONFIDENCE_FLOOR
+            table, document.doc, _columns(table_entry, table.era), readings, CONFIDENCE_FLOOR
         )
     )
     sha8 = document.version.sha256[:8]

@@ -4,11 +4,20 @@ from datetime import date
 import pytest
 
 from checkedtables.kinds import SourceKind
-from checkedtables.refs import Sha256
+from checkedtables.records import ReviewedReading
+from checkedtables.refs import Box, Sha256
 from checkedtables.table import Severity
 from datadesk.core.context import Refused
 from datadesk.core.domain import ArchiveIndex, DocumentVersion, EditionKey, Period
-from datadesk.core.records import RecordsFile, RepoRecords, TablePages, Turn, WordSourcePlan
+from datadesk.core.records import (
+    EditionNote,
+    NoteKind,
+    RecordsFile,
+    RepoRecords,
+    TablePages,
+    Turn,
+    WordSourcePlan,
+)
 from datadesk.shell.loaders.records import load_records
 
 SHA = Sha256("27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182")
@@ -84,7 +93,7 @@ def test_no_records_file_is_no_record() -> None:
             "a = 1" + "0" * 5000 + "\n", [("records_bad_value", PATH)], id="an_integer_too_long"
         ),
         pytest.param(
-            SCAN.replace("word_source", "note"),
+            SCAN.replace("word_source", "dash_rule"),
             [("records_unknown_field", PATH)],
             id="a_kind_whose_reader_has_not_landed",
         ),
@@ -282,4 +291,135 @@ def test_a_table_pages_record_whose_sha_is_no_version_of_its_file_s_edition_is_r
     index = ArchiveIndex((version(OTHER, DECEMBER),))
     assert codes(load_records([(PATH, P1)], index)) == [
         ("records_wrong_edition", "qcmr_2007_12_31_p1")
+    ]
+
+
+BLANK = f"""
+[[note]]
+id = "qcmr_2007_12_31_hr_over_under"
+kind = "blank_cell"
+doc_sha256 = "{SHA}"
+page = 39
+printed = "Office of Human Resources"
+value = "over_under"
+reason = "The page prints no variance for the row."
+"""
+NOTE = EditionNote(
+    "qcmr_2007_12_31_hr_over_under",
+    NoteKind.BLANK_CELL,
+    SHA,
+    39,
+    "Office of Human Resources",
+    "over_under",
+    "The page prints no variance for the row.",
+)
+READ = f"""
+[[reading]]
+id = "qcmr_2007_12_31_police_adopted"
+doc_sha256 = "{SHA}"
+page = 39
+box = [301.5, 220, 330.25, 229.5]
+source = "ocr"
+seen = "6,5B9"
+reading = "6,589"
+reason = "The crop prints 6,589."
+"""
+REVIEWED = ReviewedReading(
+    "qcmr_2007_12_31_police_adopted",
+    SHA,
+    39,
+    Box(301.5, 220.0, 330.25, 229.5),
+    SourceKind.OCR,
+    "6,5B9",
+    "6,589",
+    "The crop prints 6,589.",
+)
+READING = f"{PATH}:reading 1"
+
+
+def test_load_records_reads_each_note_and_reading_beside_the_other_records_of_its_file() -> None:
+    null = READ.replace('reading = "6,589"\n', "").replace("_adopted", "_null")
+    loaded = load_records([(PATH, SCAN + P1 + BLANK + READ + null)], EMPTY)
+    accepted = replace(REVIEWED, id="qcmr_2007_12_31_police_null", reading=None)
+    assert loaded == RepoRecords(
+        (RecordsFile("qcmr_2007_12_31", (PLAN,), (PAGES,), (NOTE,), (REVIEWED, accepted)),)
+    )
+    unpaged = BLANK.replace("page = 39\n", "")
+    assert load_records([(PATH, unpaged)], EMPTY) == RepoRecords(
+        (RecordsFile("qcmr_2007_12_31", (), (), (replace(NOTE, page=None),)),)
+    )
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        pytest.param(
+            BLANK.replace('"blank_cell"', '"blank"'),
+            [("records_bad_value", f"{PATH}:note 1")],
+            id="a_kind_that_is_no_note_kind",
+        ),
+        pytest.param(
+            BLANK.replace('value = "over_under"\n', ""),
+            [("records_missing_field", f"{PATH}:note 1")],
+            id="a_note_with_no_value",
+        ),
+        pytest.param(
+            BLANK + READ.replace("_police_adopted", "_hr_over_under"),
+            [("records_duplicate_id", "qcmr_2007_12_31_hr_over_under")],
+            id="a_note_and_a_reading_of_one_id",
+        ),
+        pytest.param(
+            READ.replace('reading = "6,589"', 'reading = "6,598"'),
+            [("records_bad_value", READING)],
+            id="a_reading_that_moves_a_digit_clause_1",
+        ),
+        pytest.param(
+            READ.replace('reading = "6,589"', 'reading = "6,58"'),
+            [("records_bad_value", READING)],
+            id="a_reading_that_drops_a_digit_clause_1",
+        ),
+        pytest.param(
+            READ.replace('source = "ocr"', 'source = "text_layer"'),
+            [("records_bad_value", READING)],
+            id="a_text_layer_reading_of_a_confusable_clause_6",
+        ),
+        pytest.param(
+            READ.replace("box = [301.5, 220, 330.25, 229.5]", "box = [330.25, 220, 301.5, 229.5]"),
+            [("records_bad_value", READING)],
+            id="an_inverted_box",
+        ),
+        pytest.param(
+            READ.replace("box = [301.5, 220, 330.25, 229.5]", "box = [301.5, 220, 330.25]"),
+            [("records_wrong_type", READING)],
+            id="a_box_of_three_numbers",
+        ),
+        pytest.param(
+            READ.replace('reason = "The crop prints 6,589."', 'reason = " "'),
+            [("records_bad_value", READING)],
+            id="a_blank_reason",
+        ),
+    ],
+)
+def test_load_records_refuses_a_note_or_reading_it_cannot_use(
+    text: str, expected: list[tuple[str, str]]
+) -> None:
+    assert codes(load_records([(PATH, text)], EMPTY)) == expected
+
+
+def test_a_null_reading_and_a_text_layer_reading_with_no_confusable_load() -> None:
+    null = READ.replace('reading = "6,589"\n', "").replace(
+        'source = "ocr"', 'source = "text_layer"'
+    )
+    printed = READ.replace('seen = "6,5B9"', 'seen = "6,589"').replace(
+        'source = "ocr"', 'source = "text_layer"'
+    )
+    for text in (null, printed):
+        assert isinstance(load_records([(PATH, text)], EMPTY), RepoRecords), text
+
+
+def test_a_note_or_reading_whose_sha_is_no_version_of_its_file_s_edition_is_refused() -> None:
+    index = ArchiveIndex((version(OTHER, DECEMBER),))
+    assert codes(load_records([(PATH, BLANK + READ)], index)) == [
+        ("records_wrong_edition", "qcmr_2007_12_31_hr_over_under"),
+        ("records_wrong_edition", "qcmr_2007_12_31_police_adopted"),
     ]

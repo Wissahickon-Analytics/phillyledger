@@ -145,9 +145,9 @@ def parse(doc: Document, ctx: ParseContext) -> ParseResult:
     the era's signature, such as the commentary page of 16 of the 20 editions of FY2022 to
     FY2026, is a WARN ``commentary_page`` finding and is not cut. Each grid page's title must
     print the edition's period end and fiscal years (`_title_findings`). The rows match the
-    edition's schema, and a page that a HEADER_ILLEGIBLE note names binds its columns by
-    position. A value cell that prints no word is BLOCK ``blank_cell`` unless a BLANK_CELL note
-    names it (`blank_cells`).
+    edition's schema, and a page of the run that prints the text of a HEADER_ILLEGIBLE note
+    that names it binds its columns by position. A value cell that prints no word is BLOCK
+    ``blank_cell`` unless a BLANK_CELL note names it (`blank_cells`).
 
     Returns
     -------
@@ -168,8 +168,9 @@ def parse(doc: Document, ctx: ParseContext) -> ParseResult:
             return Failed((run,))
         case _:
             assert_never(run)
-    positional, notes_used = illegible_pages(ctx.notes, doc.sha256)
-    cut = cut_pages(_layout(schema), run.take(pages), ctx.period.end, positional)
+    taken = run.take(pages)
+    positional, notes_used = illegible_pages(ctx.notes, doc.sha256, taken)
+    cut = cut_pages(_layout(schema), taken, ctx.period.end, positional)
     match cut:
         case CutPages():
             pass

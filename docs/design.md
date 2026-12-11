@@ -1303,6 +1303,8 @@ class RecordsFile:                   # one file data/records/<series>/<stem>.tom
     stem: str                        # names its edition, as EditionKey.stem writes it
     word_sources: tuple[WordSourcePlan, ...]
     table_pages: tuple[TablePages, ...] = ()
+    notes: tuple[EditionNote, ...] = ()
+    readings: tuple[ReviewedReading, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -1320,10 +1322,10 @@ class EditionRecords:
     acks: tuple[Acknowledgment, ...]
 ```
 
-`RecordsFile` and `EditionRecords` hold `word_sources` from step 7's S7-A and `table_pages`
-from S7-D, which gives `table_pages` the default `()`. Each other kind of record joins them
-with its reader, at the pull request that writes the first record of the kind: `notes` and
-`readings` at S7-E, and the acknowledgments, kept in `data/acks/<dataset>/<stem>.toml` (section
+`RecordsFile` and `EditionRecords` hold `word_sources` from step 7's S7-A, `table_pages` from
+S7-D, and `notes` and `readings` from S7-E, each after `word_sources` with the default `()`.
+Each other kind of record joins them with its reader, at the pull request that writes the
+first record of the kind: the acknowledgments, kept in `data/acks/<dataset>/<stem>.toml` (section
 8.4), at S7-G (`docs/plans/step-07.md`, shape 1).
 
 `TablePages` exists because of decision 1 (section 16). The archive holds whole reports only. The
@@ -2686,15 +2688,20 @@ def load_records(texts: Sequence[tuple[str, str]], index: ArchiveIndex) -> RepoR
     # [[table_pages]], whose turn is an integer that Turn holds, and adds records_two_table_pages
     # (two records of one file and table, which declared_run cannot choose between, F074) and
     # records_bad_value for a turn that is not 0, 90, 180 or 270; an id is unique across every
-    # kind, and records_wrong_edition holds a table pages record as it holds a word source.
-    # Later kinds add their own refusals: an acknowledgment whose expectation names an
-    # occurrence-numbered row key (change 6) and a reading whose digits fail transliteration_ok
+    # kind, and records_wrong_edition holds every kind of record as it holds a word source.
+    # S7-E reads [[note]], whose page a note on no one page omits, and [[reading]], whose box is
+    # [x0, top, x1, bottom] in points and whose reading a null reading omits, since TOML has no
+    # null. records_bad_value adds a kind that is no NoteKind, an inverted box, and a reading
+    # that fails clause 1 (digits_kept) or clause 6 (a text layer reading of a seen for which
+    # prints_confusable holds) of section 16.2, the two clauses that need no cell. Later kinds
+    # add their own refusals: an acknowledgment whose expectation names an occurrence-numbered
+    # row key (change 6)
 
 
 # datadesk/core/records.py
 def records_for(records: RepoRecords, sha: Sha256, period: Period) -> EditionRecords: ...
-    # the records of the file, from every records file; period is for the records of a period,
-    # of which no kind is loaded yet
+    # the records of the file, from every records file: word sources, table pages, notes and
+    # readings; period is for the records of a period, of which no kind is loaded yet
 def ocr_source(records: EditionRecords) -> WordSourcePlan | None: ...
     # the file's word source of source OCR with no pages and no compared source, when a
     # TablePages record declares some of its pages; the plan then reads those pages alone from
@@ -2702,13 +2709,16 @@ def ocr_source(records: EditionRecords) -> WordSourcePlan | None: ...
     # stays an unused_record (step 7, S7-D)
 def unused_records(records: EditionRecords, used: frozenset[str]) -> tuple[Finding, ...]: ...
     # a BLOCK unused_record finding, with the subject "<sha8>:<record id>", for each word
-    # source and table pages record whose id is not in used
+    # source, table pages record, note and reading whose id is not in used
 def drop_noted_lines(lines: Sequence[Line], notes: Sequence[EditionNote],
                      page: int) -> tuple[tuple[Line, ...], frozenset[str]]: ...
     # removes a line whose text equals a DROP_LINE note's printed text on that page
-def illegible_pages(notes: Sequence[EditionNote], sha: Sha256) -> tuple[frozenset[int], frozenset[str]]: ...
-    # the pages of the HEADER_ILLEGIBLE notes of this sha, and their ids; a note on no page
-    # names none and stays unused
+def illegible_pages(notes: Sequence[EditionNote], sha: Sha256,
+                    run: Sequence[PageLines]) -> tuple[frozenset[int], frozenset[str]]: ...
+    # the pages of the HEADER_ILLEGIBLE notes of this sha, and their ids. Step 7 (S7-E): a
+    # note names its page only when the page is in the table's run and a line of it prints
+    # the note's non-empty printed text, so a note on a wrong page binds nothing and stays
+    # unused (F065, F066); a note on no page names none
 def declared_run(records: Sequence[TablePages], table: str) -> tuple[PageRun | None, frozenset[str]]: ...
     # the run a TablePages record names for this table, and its id for the used set; raises
     # ValueError when two records name the table
@@ -2884,8 +2894,9 @@ def plan_parse(snapshot: ParseSnapshot) -> ParsePlan: ...
 CONFIDENCE_FLOOR = 95.0                  # decision 8: one OCR floor for every series
 def parse_context(job: ParseJob, repo: RepoSnapshot) -> ParseContext: ...
     # the file's index entry (KeyError for a sha the index lacks), the job's row schema
-    # narrowed by schema_for, the registry, the file's TablePages records from records_for, and
-    # CellRecords((), (), CONFIDENCE_FLOOR) with no note until step 7's S7-E loads the notes
+    # narrowed by schema_for, the registry, and the file's notes and TablePages records from
+    # records_for, with CellRecords(readings, (), CONFIDENCE_FLOOR) of the file's readings
+    # (step 7, S7-E); the dash rules wait for step 9
 def run_parse_job(job: ParseJob, doc: Document, ctx: ParseContext) -> ParsedDocument: ...
     # ValueError unless the document, the job and the context are of one file (F064), then
     # TABLES lookup and entry.parse. Step 8 adds the compared source: compare_keys on the job,
@@ -2977,7 +2988,8 @@ def check_all(parsed: Sequence[ParsedDocument], repo: RepoSnapshot) -> tuple[Che
     # Failed parse adds the BLOCK finding parse_failed and a parse that gave no table the BLOCK
     # finding no_table, each with the subject "<sha8>:<table>" of the document's own file, so
     # a Failed or empty parse never passes, whatever file its own findings name. It matches no
-    # acknowledgment and reads each cell again with no reading until step 7 loads those records.
+    # acknowledgment, and verify_cell_provenance reads each cell again with the readings of
+    # records_for the edition's file and CONFIDENCE_FLOOR (step 7, S7-E).
     # unused_records of records_for the edition's file, with the ids that its Parsed results
     # used, joins the edition's report, so an unused record stops its own edition alone. The
     # ocr_source of a scan counts as used, since the plan read the scan's words through it, and a

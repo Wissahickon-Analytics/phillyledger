@@ -14,7 +14,9 @@ from enum import IntEnum, StrEnum
 from checkedtables.cells import Blank
 from checkedtables.kinds import SourceKind
 from checkedtables.labels import Label
+from checkedtables.lines import PageLines
 from checkedtables.pages import PageRun
+from checkedtables.records import ReviewedReading
 from checkedtables.refs import Sha256
 from checkedtables.table import Finding, Severity, Table
 from datadesk.core.domain import Period
@@ -193,11 +195,17 @@ class RecordsFile:
         Its ``[[word_source]]`` tables, in file order.
     table_pages : tuple[TablePages, ...]
         Its ``[[table_pages]]`` tables, in file order.
+    notes : tuple[EditionNote, ...]
+        Its ``[[note]]`` tables, in file order.
+    readings : tuple[ReviewedReading, ...]
+        Its ``[[reading]]`` tables, in file order.
     """
 
     stem: str
     word_sources: tuple[WordSourcePlan, ...]
     table_pages: tuple[TablePages, ...] = ()
+    notes: tuple[EditionNote, ...] = ()
+    readings: tuple[ReviewedReading, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -213,6 +221,8 @@ class EditionRecords:
 
     word_sources: tuple[WordSourcePlan, ...]
     table_pages: tuple[TablePages, ...] = ()
+    notes: tuple[EditionNote, ...] = ()
+    readings: tuple[ReviewedReading, ...] = ()
 
 
 def records_for(records: RepoRecords, sha: Sha256, period: Period) -> EditionRecords:
@@ -227,6 +237,13 @@ def records_for(records: RepoRecords, sha: Sha256, period: Period) -> EditionRec
         ),
         tuple(
             pages for file in records.files for pages in file.table_pages if pages.doc_sha256 == sha
+        ),
+        tuple(note for file in records.files for note in file.notes if note.doc_sha256 == sha),
+        tuple(
+            reading
+            for file in records.files
+            for reading in file.readings
+            if reading.doc_sha256 == sha
         ),
     )
 
@@ -255,6 +272,8 @@ def ocr_source(records: EditionRecords) -> WordSourcePlan | None:
 def unused_records(records: EditionRecords, used: frozenset[str]) -> tuple[Finding, ...]:
     """Return a BLOCK unused_record finding for each record whose id is not in `used`.
 
+    A reading is used when it changed a cell, and a note when a parser read it.
+
     A record passed in and not used blocks, like every record (design section 2.2). The subject
     opens with the eight characters of the record's file, so the finding stops that file's gate
     alone.
@@ -262,6 +281,8 @@ def unused_records(records: EditionRecords, used: frozenset[str]) -> tuple[Findi
     named = (
         *((plan.doc_sha256, plan.id, "word source") for plan in records.word_sources),
         *((pages.doc_sha256, pages.id, "table pages") for pages in records.table_pages),
+        *((note.doc_sha256, note.id, "note") for note in records.notes),
+        *((reading.doc_sha256, reading.id, "reading") for reading in records.readings),
     )
     return tuple(
         Finding(
@@ -309,13 +330,15 @@ def declared_run(
 
 
 def illegible_pages(
-    notes: Sequence[EditionNote], sha: Sha256
+    notes: Sequence[EditionNote], sha: Sha256, run: Sequence[PageLines]
 ) -> tuple[frozenset[int], frozenset[str]]:
-    """Return the pages of a file whose header a person recorded as illegible, and the note ids.
+    """Return the pages of a table whose header a person recorded as illegible, and the note ids.
 
     A HEADER_ILLEGIBLE note names a scanned page whose captions cannot be read, so the parser
-    binds that page's columns by lane order (`bind_by_position`). A note on no one page names no
-    page here, so it stays unused.
+    binds that page's columns by lane order (`bind_by_position`). It names a page only when the
+    page is in the table's run and a line of it prints the note's `printed` text, so a note on
+    a wrong page binds nothing and stays unused (F065, F066). A note on no one page, or with
+    no text, names no page.
 
     Parameters
     ----------
@@ -323,18 +346,23 @@ def illegible_pages(
         The notes, of this file or of others.
     sha : Sha256
         The file.
+    run : Sequence[PageLines]
+        The pages of the table's run, as the parser cuts them.
 
     Returns
     -------
     tuple[frozenset[int], frozenset[str]]
         The 1-based pages, and the ids of the notes that name them, for the parser's used set.
     """
+    texts = {page.number: [line.text for line in page.lines] for page in run}
     pages = {
         note.id: page
         for note in notes
         if note.kind is NoteKind.HEADER_ILLEGIBLE
         and note.doc_sha256 == sha
-        and (page := note.page) is not None
+        and (page := note.page) in texts
+        and note.printed
+        and any(note.printed in text for text in texts[page])
     }
     return frozenset(pages.values()), frozenset(pages)
 
