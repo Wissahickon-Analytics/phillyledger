@@ -333,13 +333,9 @@ def test_the_plan_of_the_76_tables_gives_the_pinned_data_files() -> None:
 
 
 def left_out(
-    edition: str, document: ParsedDocument | None
+    edition: str, parsed: list[ParsedDocument]
 ) -> tuple[dict[str, CheckedEdition], ReleasePlanned, ReleasePlanned]:
-    parsed = [parsed_document(run.edition) for run in ALL_RUNS if run.edition != edition]
-    checked = {
-        each.version.edition.id(): each
-        for each in check_all(parsed if document is None else [*parsed, document], repo())
-    }
+    checked = {each.version.edition.id(): each for each in check_all(parsed, repo())}
     assert sorted(checked) == sorted(run.edition for run in ALL_RUNS)
     assert sorted(e for e, each in checked.items() if not each.gate.passed) == [FY2008_Q2, edition]
     first = planned(plan_release(inputs(checked.values())))
@@ -370,7 +366,8 @@ def assert_left_out_and_the_others_written(
 
 
 def test_an_indexed_edition_with_no_parse_is_left_out_by_name() -> None:
-    checked, first, later = left_out(DROPPED, None)
+    parsed = [parsed_document(run.edition) for run in ALL_RUNS if run.edition != DROPPED]
+    checked, first, later = left_out(DROPPED, parsed)
     sha8 = versions()[DROPPED].sha256[:8]
     assert checked[DROPPED].parsed == ()
     assert [(f.code, f.subject) for f in checked[DROPPED].gate.findings] == [
@@ -381,14 +378,21 @@ def test_an_indexed_edition_with_no_parse_is_left_out_by_name() -> None:
 
 
 def test_an_edition_that_waits_for_ocr_is_left_out_and_the_others_release() -> None:
+    index, records = repo().index, repo().records
+    pages = {
+        version.sha256: ocr_pages(records_for(records, version.sha256, version.edition.period))
+        for version in index.versions
+    }
+    archived = frozenset(page.key for each in pages.values() for page in each)
+    assert len(archived) == 52
     scan = versions()[SCAN]
-    pages = ocr_pages(records_for(repo().records, scan.sha256, scan.edition.period))
-    snapshot = ParseSnapshot(
-        repo().index, repo().records, frozenset(), "tool", frozenset({pages[0].key})
-    )
-    (waiting,) = [each for each in plan_parse(snapshot).waiting if each.version == scan]
-    checked, first, later = left_out(SCAN, waiting)
+    lacking = pages[scan.sha256][1]
+    plan = plan_parse(ParseSnapshot(index, records, frozenset(), "tool", archived - {lacking.key}))
+    assert [each.version for each in plan.waiting] == [scan]
+    editions = {version.sha256: edition for edition, version in versions().items()}
+    parsed = [parsed_document(editions[job.doc_sha256]) for job in plan.parse]
+    checked, first, later = left_out(SCAN, [*parsed, *plan.waiting])
     assert [(f.code, f.subject) for f in checked[SCAN].gate.findings] == [
-        ("ocr_missing", f"{scan.sha256[:8]}:p{pages[1].number}")
+        ("ocr_missing", f"{scan.sha256[:8]}:p{lacking.number}")
     ]
     assert_left_out_and_the_others_written(SCAN, first, later)
