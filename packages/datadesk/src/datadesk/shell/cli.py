@@ -15,6 +15,7 @@ import typer
 
 from checkedtables.kinds import SourceKind
 from checkedtables.lines import Line
+from checkedtables.records import ReviewedReading
 from checkedtables.refs import Sha256
 from checkedtables.table import Finding
 from checkedtables.words import Page
@@ -55,6 +56,8 @@ from datadesk.shell.report import (
     TwoLines,
     contact_sheet,
     read_crop_rows,
+    reading_crop,
+    reading_sheet,
     render_gates,
     render_ocr_plan,
     render_plan,
@@ -126,6 +129,18 @@ class ReleaseStopped(Exception):
 
 class OcrStopped(Exception):
     """An OCR run stopped before it read the archive. The message says why."""
+
+
+class ReadingsStopped(Exception):
+    """A readings run stopped before it read the archive. The message says why."""
+
+
+@dataclass(frozen=True, slots=True)
+class ReadingSheet:
+    """One sheet that `readings_command` wrote, with the ids of the readings it shows in order."""
+
+    path: Path
+    readings: tuple[str, ...]
 
 
 def fetch_command(deps: Deps, root: Path, source: str, today: date) -> FetchRun:
@@ -371,6 +386,82 @@ def crops_command(
     return tuple(written)
 
 
+def readings_command(
+    store: ObjectStore, pdf: PdfReader, root: Path, *, folder: Path
+) -> tuple[ReadingSheet, ...]:
+    """Write one sheet for each edition whose records hold a reading, for the owner to check.
+
+    `root` is the checkout and `folder` where the sheets go. For each file that a reading names,
+    each page that its readings name is drawn once at `CROP_DPI` by `PdfReader.render`, turned
+    by the `TablePages` record that declares the page, or not at all when none does. Each
+    reading's box is cut from its page with `reading_crop`, and the sheet ``<stem>.png``, where
+    ``<stem>`` names the edition as a word fixture does, stacks the crops of the edition's
+    readings in the order of its records files with `reading_sheet` (shape 11 of
+    docs/plans/step-07.md). Each sheet is written to a temporary file with a fixed name in its
+    folder and then renamed.
+
+    Returns
+    -------
+    tuple[ReadingSheet, ...]
+        One for each edition with a reading, in the order of the stems, with the ids of the
+        readings it shows, so the sheets hold each reading of the checkout once.
+
+    Raises
+    ------
+    ReadingsStopped
+        Before any PDF is read, for a checkout that cannot be read and a reading whose sha the
+        index lacks.
+    KeyError
+        When the store holds no PDF of a sha.
+    EffectError
+        When the store or the reader fails, or a PDF lacks a page a reading names.
+    """
+    repo = gather_repo(root)
+    match repo:
+        case RepoSnapshot():
+            pass
+        case Refused():
+            raise ReadingsStopped(_findings("the checkout cannot be read", repo.findings))
+        case _:
+            assert_never(repo)
+    editions: dict[str, list[ReviewedReading]] = {}
+    for reading in (reading for file in repo.records.files for reading in file.readings):
+        version = repo.index.by_sha(reading.doc_sha256)
+        if version is None:
+            raise ReadingsStopped(
+                f"the index holds no file with sha256 {reading.doc_sha256}, which the reading "
+                f"{reading.id} names"
+            )
+        editions.setdefault(version.edition.stem(), []).append(reading)
+    images: dict[tuple[Sha256, int], bytes] = {}
+    sheets: list[ReadingSheet] = []
+    for stem in sorted(editions):
+        readings = editions[stem]
+        for reading in readings:
+            at = (reading.doc_sha256, reading.page)
+            if at not in images:
+                turn = _turn_of(repo, reading.doc_sha256, reading.page)
+                data = store.get(pdf_key(reading.doc_sha256))
+                images[at] = pdf.render(data, reading.page, CROP_DPI, turn).png
+        crops = [
+            (reading, reading_crop(images[reading.doc_sha256, reading.page], reading.box, CROP_DPI))
+            for reading in readings
+        ]
+        path = _write(folder / f"{stem}.png", reading_sheet(crops))
+        sheets.append(ReadingSheet(path, tuple(reading.id for reading in readings)))
+    return tuple(sheets)
+
+
+def _turn_of(repo: RepoSnapshot, sha: Sha256, page: int) -> Turn:
+    """Return the turn of the `TablePages` record that declares a page of a file, or NONE."""
+    version = repo.index.by_sha(sha)
+    if version is None:
+        return Turn.NONE
+    declared = records_for(repo.records, sha, version.edition.period).table_pages
+    turns = [record.turn for record in declared if record.first <= page <= record.last]
+    return turns[0] if turns else Turn.NONE
+
+
 def check_command(deps: Deps, root: Path) -> tuple[CheckedEdition, ...]:
     """Parse every current version that the checkout's index holds, and check each edition.
 
@@ -533,6 +624,28 @@ def crops(
         for path in written:
             print(hide_keys(f"wrote {path}", settings))
     except (CropsStopped, EffectError) as error:
+        print(hide_keys(f"datadesk: {error}", settings), file=sys.stderr)
+        raise typer.Exit(1) from None
+    except BaseException:  # noqa: BLE001
+        print(hide_keys(format_exc(), settings), end="", file=sys.stderr)
+        raise typer.Exit(1) from None
+
+
+@app.command()
+def readings(
+    folder: Annotated[Path, typer.Argument(help="the folder for one sheet of each edition")],
+) -> None:
+    """Draw a sheet of each edition's reviewed readings, each crop beside what was read."""
+    try:
+        settings = load_settings(environ)
+    except MissingSettings as error:
+        print(f"datadesk: {error}", file=sys.stderr)
+        raise typer.Exit(1) from None
+    try:
+        sheets = readings_command(s3_store(settings), PdfPlumberReader(), Path.cwd(), folder=folder)
+        for sheet in sheets:
+            print(hide_keys(f"wrote {sheet.path}: {len(sheet.readings)} readings", settings))
+    except (ReadingsStopped, EffectError) as error:
         print(hide_keys(f"datadesk: {error}", settings), file=sys.stderr)
         raise typer.Exit(1) from None
     except BaseException:  # noqa: BLE001

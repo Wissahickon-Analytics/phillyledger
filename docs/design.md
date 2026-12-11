@@ -3796,6 +3796,20 @@ from the four `DATADESK_R2_*` variables, the pdfplumber reader and the word cach
 does (section 9), and it reads the working directory inside the part it catches, so a missing
 one prints its traceback through `hide_keys`. No image goes in git.
 
+`datadesk readings <folder>` draws the sheets that the owner checks before a release that holds
+reviewed readings (decision 30, step 7 shape 11). `readings_command(store, pdf, root, *,
+folder)` stops with `ReadingsStopped` before it reads any PDF for a checkout it cannot read and
+a reading whose sha the index lacks. It draws each page that a reading names once, at 200 dpi
+with `PdfReader.render`, turned by the `TablePages` record that declares the page or not at all.
+`reading_crop` in `shell/report.py` cuts the reading's box with four points round it, in the
+page's upright frame, the frame of the box. `reading_sheet` stacks an edition's crops in the
+order of its records files, each followed by `reading_caption`: the reading's id, its page,
+the text seen and the reading, or `null`. The command writes `<folder>/<stem>.png` for each
+edition with a reading, under a temporary name and renamed, and returns each sheet's path with
+the ids it shows, so a test holds the sheets to the records one to one. It builds the store
+from the four `DATADESK_R2_*` variables and the pdfplumber reader, prints `wrote <path>: <n>
+readings` for each sheet through `hide_keys`, and stops as `crops` does. No image goes in git.
+
 The saved folder holds the saved files and `responses.tsv`, whose first row is the header
 `url<TAB>file` and whose other rows each pair a URL with a file name. `SavedHttp(folder)` reads it
 when built. It refuses a file it cannot read or that is not UTF-8, a file with another header, a
@@ -5460,8 +5474,9 @@ failed effect, a bug or the operator's stop, a `KeyboardInterrupt`.
 | Table pages not found, two page runs, era not chosen, a page that binds no columns or other columns than page 1 | `Failed` with findings; the table stops | gate; the owner fixes a band rule, an era or a note |
 | Unknown, ambiguous, duplicate or missing row | `Finding` (BLOCK); the parse continues | gate; the owner adds a label, a schema row or a registry alias |
 | A rule needs bold on a page without style | `Finding` (BLOCK) `style_unavailable` | the owner scopes the rule by era |
-| Unreadable cell, or an OCR value under the confidence floor, without a reading | `Finding` (BLOCK) | the owner writes a `ReviewedReading` or a `WordSourcePlan` |
-| Stale reading (the text in its box changed) | `Finding` (BLOCK) | the owner re-reviews |
+| Unreadable cell, or an OCR value under the confidence floor, without a reading | `Finding` (BLOCK) `unreadable_cell` | the Build agent reads the cell from a 200 dpi crop and writes a `ReviewedReading`, and the owner checks the sheet that `datadesk readings` draws before the release (decision 30); or a `WordSourcePlan` |
+| A value cell of a printed column with no word | `Finding` (BLOCK) `blank_cell` | the Build agent looks at the page and writes a `BLANK_CELL` note when the page prints the cell blank (QPOS-Q21, 68-2) |
+| Stale or refused reading (the text in its box changed, or the reading breaks section 16.2) | `Finding` (BLOCK) `stale_reading` or `reading_refused`; a cell under the floor stays `Unreadable` | the Build agent reads the crop again |
 | Two word sources disagree on a digit | `Finding` (BLOCK) `source_disagreement` | a `ReviewedReading` on the primary source |
 | Unused record of any kind | `Finding` (BLOCK) `unused_record` | the owner removes or fixes it |
 | A declared page of a scan with no archived OCR envelope | `Finding` (BLOCK) `ocr_missing` on its edition alone | the owner runs `datadesk ocr --spend` |
@@ -5500,7 +5515,8 @@ command.
 `fetch` catches every exception raised after the settings load, while it builds `Deps`, runs the
 fetch or prints the plan. `fixture` does the same while it builds its ports, writes the fixtures
 or prints their paths, and `crops` while it reads the working directory, builds its ports, writes
-the images or prints their paths. `check` and `release` do the same while they read the working
+the images or prints their paths, and `readings` while it reads the working directory, builds
+its ports, writes the sheets or prints their paths. `check` and `release` do the same while they read the working
 directory, build `Deps`, parse, check, plan, publish or print, and `ocr` while it builds its
 ports, plans, calls Textract, puts an envelope or prints. The `datadesk` script exits with these
 codes for these reasons.
@@ -5509,8 +5525,8 @@ codes for these reasons.
 - **2.** A usage error. typer and click write it on stderr.
 - **1.**
   - A refused input (a `MissingSettings`, a saved folder that `SavedHttp` refuses, a
-    `FetchStopped`, a `FixtureStopped`, a `CropsStopped`, a `CheckStopped`, a `ReleaseStopped`,
-    an `OcrStopped`, or a release id or accepted sha that is not one), an `EffectError`, an
+    `FetchStopped`, a `FixtureStopped`, a `CropsStopped`, a `ReadingsStopped`, a `CheckStopped`,
+    a `ReleaseStopped`, an `OcrStopped`, or a release id or accepted sha that is not one), an `EffectError`, an
     `IntegrityError`, a `StagingCorrupted` or, from `fetch`, `ocr` and `release`, a
     `PreconditionFailed`. The command writes
     a message on stderr.
@@ -6015,7 +6031,7 @@ kit size report that CI prints does.
 | `shell/run_ocr.py` | OCR executor, only behind `--spend` | 50 |
 | `shell/run_parse.py` | parse executor: `run_parse`, `parse_snapshot`, `extract_words`, `decode_ocr`, `merged_document` | 90 |
 | `shell/run_release.py` | release executor: `Released`, `StagingCorrupted`, `staged_key`, `release_key`, `run_release`, `load_previous_release` | 75 |
-| `shell/report.py` | printing findings, plans and gates: `render_gates`, `render_plan`; from step 4, the crop file's `CropRow` and `read_crop_rows`, `row_line`, and the row bands and sheet that `datadesk crops` draws | 140 |
+| `shell/report.py` | printing findings, plans and gates: `render_gates`, `render_plan`; from step 4, the crop file's `CropRow` and `read_crop_rows`, `row_line`, and the row bands and sheet that `datadesk crops` draws; from step 7, `reading_crop`, `reading_caption` and `reading_sheet` for `datadesk readings` | 140 |
 | `shell/cli.py` | `datadesk` commands on typer | 246 |
 | **total** | 80 modules | **10,260** |
 
