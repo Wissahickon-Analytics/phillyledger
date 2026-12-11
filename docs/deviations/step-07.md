@@ -321,3 +321,57 @@ to `docs/plans/step-07.md`.
   `test_an_unreadable_column_total_over_valued_parts_is_a_missing_operand` and
   `test_a_null_reading_on_a_total_leaves_its_sums_unchecked_and_its_gate_passing`, which failed
   before the change, show it. Design section 8.2.
+- **A lone O reads as 0 through a reading** (December 10, 2026, S7-F, decision 34). Clause 2
+  of design section 16.2 asked a number word's first digit glyph to be an ASCII digit, so three
+  printed zeros that Textract read as `O` or `o` could take only a null reading. On the owner's
+  "Yes", a `seen` that is one `O` or one `o` alone is a number word and reads as 0. `O5`, `l2`,
+  a lone `B` and `O O` still fail, and clause 6 still refuses a lone `O` on a publisher's text
+  layer. The lexer does not change. `test_the_reading_rule_gives_each_result_of_section_16_2`
+  pins seven new rows, and
+  `test_a_lone_o_reads_as_zero_through_an_ocr_reading_alone` shows the three refusals.
+  Follow-up 4 of pull request 87 is closed by it. Design section 16.2.
+- **Streets - Transportation is the Streets department** (December 10, 2026, S7-F, decision 33).
+  Pull request 85 made `Streets - Transportation` of FY2014 to FY2017 a department of its own.
+  On the owner's "Sure one department", `phl_dept_streets_transportation` is gone, and
+  `phl_dept_streets` is named `Streets` in FY2008 to FY2013 and from FY2026 and `Streets -
+  Transportation` in FY2014 to FY2017. No withheld record covers its prior-year cells. The
+  FY2013 Q4 scan prints 525 as the Streets total of June 30, 2013, on page 45, a word at
+  confidence 99.9 that a 200 dpi crop confirms, and FY2014 Q1 to Q4 print 525 as the prior
+  year. `test_streets_is_the_department_then_streets_transportation_across_fy2014` pins the ids
+  on both sides. Design sections 5.1 and 7.2.
+- **The rows and the registry hold the 76 editions** (December 10, 2026, S7-F). Each row's
+  period starts at the first of the 76 editions that prints it, and seven rows that only the
+  scans print join: Camp William Penn, Capital Program Office, Clerk of Quarter Sessions,
+  Fairmount Park, Recreation, Zoning Code Commission and the City Rep. / Commerce group. A
+  group had no name in design section 7.2, since no page named one. FY2008 prints `City Rep. /
+  Commerce`, so a group may have a name for the years a page prints it. The scans' spellings
+  are names with years, as `Personnel` through FY2009 for the Office of Human Resources, and
+  four OCR spellings are aliases bound to their files. The `Commerce` alias of the group starts
+  in FY2009. Where a department changes its name, its prior-year cells in the next fiscal year
+  print its own June count, so the pages bear out the old registry's reading of each
+  identity. Design sections 5.1 and 7.2.
+- **Two scan seams withhold a prior year** (December 10, 2026, S7-F, decision 32). Commerce's
+  prior-year cells in FY2009 Q1 to Q4 print 13, 782 and 795, the June 30, 2008 count of City
+  Rep. / Commerce. Parks and Recreation's in FY2011 Q1 to Q4 print 435, 21 and 456, the June
+  30, 2010 count of Recreation. No page prints a note. Two `[[dataset.withheld]]` records leave
+  the 24 cells out, and two tests read release rows on both sides of each seam. The canary's
+  gate now holds 24 `unused_record` findings, not 16. Design section 16, decision 32.
+- **The scans' readings and notes** (December 10, 2026, S7-F, decisions 30, 31 and 34). 416
+  readings cover every scan cell under the floor of 95 and the cells whose crop disagreed with
+  the words: 371 confirm what Textract read, 40 are null, three read a lone `O` as 0, and two
+  read `12B` as 128 and `524,` as 524, as clauses 1 to 5 allow. Three agents transcribed all
+  1,016 crops blind, and each of the 46 cells where a transcription disagreed or was unsure was
+  read again at a larger scale. All 40 null readings are in FY2008 Q2, which decision 5
+  withholds. Twelve `BLANK_CELL` notes cover the FY2010 variances that print nothing
+  (QPOS-Q21). `test_every_record_of_the_scans_is_used_and_the_gates_of_twenty_scans_pass`
+  shows that each record is used. Design section 16, decisions 30 and 31.
+- **Tests that held the 50 text editions now hold the 76** (December 10, 2026, S7-F).
+  `test_each_edition_parses_with_no_block_finding` becomes C1a's `test_each_edition_parses`,
+  and `test_no_ink_is_lost_on_any_grid_page`, the label tests and the alias tests read the 52
+  scanned pages too. `test_each_held_report_parses_whole` reads the scans from their archived
+  envelopes, and `test_each_held_report_passes_its_gate` keeps the 50 text editions until S7-G
+  acknowledges the scans' residuals. The readings command's test checkout holds only the
+  readings it writes, since the checked-in readings name the scans' shas, which its index
+  lacks. The prefix rule of P-1 takes a lone `-` too, the second read of a margin dash on FY2012
+  Q4 page 39 that would otherwise print `- Finance` as the label (QPOS-Q10). Design section 15,
+  step 7.

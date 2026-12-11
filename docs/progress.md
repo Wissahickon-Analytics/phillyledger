@@ -12,7 +12,7 @@ Every session reads this file first, so it stays short.
 | 4 | Words: PDF adapter, word cache, codec | check passed | `step-04/a-font-code-cells`, `step-04/b-codec-cache`, `step-04/c-words`, `step-04/d-fixtures`, `step-04/e-crops` | November 26, 2026, head `3c3d6df`, run 45927301261, and the owner's words on the row crops |
 | 5 | QCMR positions parser, registry, row schemas, column vocabulary | check passed | `step-05/a-raised-marks`, `step-05/b-cut`, `step-05/c-rows`, `step-05/d-registry`, `step-05/e-positions`, `step-05/f-vocabulary` | November 28, 2026, head `6848f2e`, run 46194041311 |
 | 6 | Checks, gate and release for positions (first release-quality dataset) | check passed; the store's contract suite ran on the release bucket on December 1, 2026, and release `2026.12.02` was published on December 2, 2026 | `step-06/a-check-dsl`, `step-06/b-engine`, `step-06/c-gate`, `step-06/d-check-all`, `step-06/e-release-rows`, `step-06/f-files`, `step-06/g-names`, `step-06/h-plan`, `step-06/i-release`, `step-06/j-cleanup` | December 2, 2026, head `b10dd07`, run 47025122204 |
-| 7 | Older QCMR positions | in progress | `step-07/a-archive`, `step-07/b-reader`, `step-07/c-text-editions`, `step-07/d-ocr`, `step-07/e-ocr-pages` | |
+| 7 | Older QCMR positions | in progress | `step-07/a-archive`, `step-07/b-reader`, `step-07/c-text-editions`, `step-07/d-ocr`, `step-07/e-ocr-pages`, `step-07/f-scans` | |
 | 8 | Cash, O-2, O-3, source comparison, `suggest` | not started | | |
 | 9 | Monthly City and School collections | not started | | |
 | 10 | Five tax families | not started | | |
@@ -309,6 +309,16 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   proof, and `_blank_box` finds a blank cell's box from its lane and its row's line on the cut
   page. `lines.py` gains the tilt rule, 43 lines, and `lex.py` clauses 1 to 5, 72. `cli.py` gains
   `readings_command` and its command, 71.
+- **The 26 scans parse** (December 10, 2026, S7-F). All 76 editions of Table P-1 parse with
+  no BLOCK finding, and `datadesk check` passes 70 gates. Six block on the scans' own sums:
+  FY2008 Q1, Q3 and Q4 on TOTAL ALL FUNDS, FY2011 Q2 and Q3 on its actual total, which S7-G
+  acknowledges, and FY2008 Q2, which decision 5 withholds, on five checks. The records hold 416
+  readings of the scans, 40 of them null and all in FY2008 Q2, and 12 `BLANK_CELL` notes. The
+  sheets the owner checks are drawn by `datadesk readings` and are not in git. `Streets -
+  Transportation` is the Streets department (decision 33), and a lone `O` reads as 0 through a
+  reading (decision 34). An unreadable total leaves its sums unchecked (decision 31). Counted as
+  design section 12 counts: `lex.py` 251 (estimate 230, from 248) and `checks/engine.py` 374
+  (270, from 373).
 - **The archive bucket from a worktree** (November 24, 2026, step 3, S3-E). The archive bucket
   on R2 holds the 76 QCMR reports from FY2008 Q1 to FY2026 Q4, each under
   `pdf/<sha[:2]>/<sha>.pdf`, and `index.jsonl` lists them. S7-A's run added the 56 before

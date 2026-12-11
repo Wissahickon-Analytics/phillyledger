@@ -4291,20 +4291,23 @@ its file names `key_part`. A key the row writes wins, as each group row's does. 
 keeps `periods`, where `""` is an open end, as City Representative does. `since` or `until`
 beside `periods` is refused, and so is `""` as either one.
 
-The file holds the rows of the 50 text editions, FY2014 Q3 to FY2026 Q4. A row that every one
-of them prints has no periods. Another row's period starts on the first day of the first
-quarter that prints it and ends on the last day of the last quarter that prints it. Its start
-stays open when FY2014 Q3 prints it, and its end when FY2026 Q4 does. So a scan of FY2008 to
-FY2014 Q2 has the rows of FY2014 Q3 until step 7 reads the scans and narrows each start.
-`Streets - Sanitation` and `Streets - Transportation` print through FY2017 Q4, two departments,
-and `Streets` labels the group Streets with Sanitation from FY2018 Q1 (QPOS-Q12). QPOS-Q12 has
-Streets as the department in FY2008 to FY2013.
+The file holds the rows of the 76 editions, FY2008 Q1 to FY2026 Q4: the 26 scans and the 50
+text editions. A row that every one of them prints has no periods. Another row's period starts
+on the first day of the first quarter that prints it and ends on the last day of the last
+quarter that prints it. Its start stays open when FY2008 Q1 prints it, and its end when FY2026
+Q4 does. `Streets` is the department in FY2008 to FY2013, and `Streets - Transportation` is
+the same department in FY2014 to FY2017 (decision 33). `Streets - Sanitation` prints through
+FY2017 Q4, a department of its own, and `Streets` labels the group Streets with Sanitation from
+FY2018 Q1 (QPOS-Q12). The four FY2008 editions print `City Rep. / Commerce`, a group row that
+FY2009 Q1 splits into City Representative and Commerce (QPOS-Q13). Fairmount Park and
+Recreation print through FY2010 Q4, and Parks and Recreation from FY2011 Q1, beside a Fairmount
+Park row of zeros through FY2011 Q4.
 
 ```toml
 # datadesk/data/registry/aliases/qcmr_positions.toml (an excerpt)
 [[alias]]
 entity = "phl_group_streets_sanitation"
-label = "Streets"                           # P-1 only (QPOS-Q12, ENT-Q02); a group has no name
+label = "Streets"                           # P-1 only (QPOS-Q12, ENT-Q02); the group has no name
 tables = ["qcmr_positions"]
 first_fy = 2018
 last_fy = 2025
@@ -4316,8 +4319,8 @@ tables = ["qcmr_positions"]                 # the department's name for all of F
 editions = ["<sha of FY2022 Q1>"]
 ```
 
-Step 7 adds the OCR aliases of the scans, each bound to its files, such as `Binance` for Finance
-in FY2012 Q3 (QPOS-Q09).
+Step 7 adds the OCR aliases of the scans, each bound to its files, such as `Sherlff` for Sheriff
+in FY2008 Q1 (QPOS-Q09). A crop of each shows the page's own spelling.
 
 What the module shows:
 
@@ -5206,7 +5209,7 @@ The printed label is published beside the key, always (ENT section 11, step 6).
 datadesk/data/registry/
   departments.toml     ~110 entities: names and codes with FY ranges, dated parents, residual
   groups.toml          combined scopes: City Rep. / Commerce, Streets with Sanitation, Commerce
-                       with Aviation; each with its members and no name
+                       with Aviation; each with its members, and a name where a page prints one
   funds.toml           17 City funds with dated codes; scopes ("All Funds", "Operating Funds")
   school_funds.toml    QSMR funds under their own ids; none is a City fund (QSMR section 6)
   classes.toml         major classes 100 to 900 with dated labels
@@ -5235,11 +5238,13 @@ One home for each spelling (change 11):
 - A spelling that changes at the start of a fiscal year is a name with years. P-1 prints
   `Labor Relations, Mayor's Office of` through FY2016, `Labor, Mayor's Office of` in FY2017 to
   FY2020 and `Labor` from FY2021, all one department. One name may hold two spans:
-  `Streets` names the department through FY2013 and from FY2026, and in FY2018 to FY2025 the
-  group Streets with Sanitation alone claims it, by its alias. `Commerce` names the department
+  `Streets` names the department through FY2013 and from FY2026, `Streets - Transportation`
+  names it in FY2014 to FY2017 (decision 33), and in FY2018 to FY2025 the group Streets with
+  Sanitation alone claims `Streets`, by its alias. `Commerce` names the department
   from FY2024, and the group Commerce with Aviation through FY2023.
-- A group has no name, since no page names it. A table that prints it as one row reaches it
-  through a table-scoped alias, as P-1 prints `Streets` and `Commerce`.
+- A group has a name only for the years a page names it: P-1 prints `City Rep. / Commerce` in
+  FY2008. A table that prints another group as one row reaches it through a table-scoped
+  alias, as P-1 prints `Streets` and `Commerce`.
 - Lines that belong to one table (cohorts, cash lines, collection lines, industries, RTT
   classes) keep their labels in that table's row schema. Putting them in a shared registry is
   what made one label claim several ids (ENT-Q01).
@@ -6586,6 +6591,9 @@ is.
 Decisions 29 to 32 came on December 5, 2026, in the Plan session of step 7. Each row gives the
 option he chose and its text as he saw it, and `docs/plans/step-07.md` holds each question in
 full.
+Decision 33 came on December 5, 2026, and decision 34 on December 10, 2026, both in the step 7
+hub session, and pull request S7-F of step 7 applied them. Each row gives his words and what he
+was shown, then what was worked out after he answered, marked as such.
 
 | # | Question | Answer |
 |---|---|---|
@@ -6621,6 +6629,8 @@ full.
 | 30 | Who reads a scanned cell whose words are under the confidence floor of decision 8? | "Agent reads, you check (Recommended)". Its text: "The Build agent reads each such cell from a 200 dpi crop and writes the reading record with its page and reason. Each pull request gives you one contact sheet for each edition, crop beside value. A reading is released only after your look at its sheet, and every reading is still held to the exact row and column sums." He was shown that 322 of 16,532 number words in the old repo's Textract responses are under 95, and that the City's scans may give more or fewer. |
 | 31 | What happens to a scanned cell whose crop shows other digits than Textract read, since decision 13 lets no reading change a digit? | "No value for that cell (Recommended)". Its text: "A null reading accepts the cell as unreadable. It publishes as a row with no value, beside the words Textract read, and the sums that need it go unchecked. Its edition still releases, and the manifest's notes count such cells. A second word source can fill it at a later step." |
 | 32 | What does the release do with a prior-year cell, from FY2008 to FY2021, that prints the count of the row its row replaced? | "Leave them out". The option he was first shown was "Leave them out (Recommended)", with the text: "As decision 23: each such cell is parsed and checked but not written. A catalog record names its rows, columns and editions with the reason, and the manifest lists it. The count still publishes from the June edition, under the row that held it then. Each record is listed in its pull request for your one reading before the release." He asked for more detail, and was shown the two rows of fact 22 of the plan and both choices in plain words. He then asked whether every value is still parsed and stored, with only these prior-year values not released where entities change. He was told yes: the cells are parsed and checked, a record names each case, deleting a record publishes its cells again, and a number that the page prints nowhere else is then in no release file. |
+| 33 | "Is `Streets - Transportation` of FY2014 to FY2017 the same department as `Streets` of FY2008 to FY2013?" | "Sure one department". He was shown that pull request 85 made `Streets - Transportation`, which prints in FY2014 to FY2017, its own department, following the old registry. FY2014 Q3 and Q4 print 525 as its prior year, which is the June 30, 2013 count of plain `Streets` as the old pipeline read the FY2013 Q4 scan, and the new pipeline had not read that scan yet. One department means one id with names by year, and nothing is left out. A separate department means decision 32 leaves out those six prior-year cells. The hub recommended one department. Worked out after he answered, and not his words: one entity, `phl_dept_streets`, is named `Streets` in FY2008 to FY2013 and from FY2026 and `Streets - Transportation` in FY2014 to FY2017; no withheld record covers its prior-year cells; and the group Streets with Sanitation of FY2018 to FY2025 has that department among its members. S7-F read the FY2013 Q4 scan: page 45 prints 525 as the Streets total of June 30, 2013, a Textract word at confidence 99.9, and its 200 dpi crop shows 525. |
+| 34 | "Should a checked reading be allowed to read a lone O as 0?" | "Yes". He was shown three crops drawn at 200 dpi from the City's held files: FY2008 Q1 page 40, Civil Service Commission, `actual_other`, the Textract word `O` at confidence 49.4; FY2008 Q1 page 41, Register of Wills, `adopted_other`, `O` at 51.4; and FY2008 Q2 page 40, Register of Wills, `adopted_other`, `o` at 64.0. With them came these words: "Textract read three printed zeros as the letter O. I drew each cell from the City's file, and each prints a plain 0 like the zeros around it." "The reading rule as written accepts no number for such a cell, because a number must start with a real digit. But on December 5 I told you a checked reading may restore "a pinned look-alike such as o for 0". So the rule and what I told you disagree on this one case." "As built: the three zeros publish with no value, and their rows' sums go unchecked." "The other choice: a narrow change to the rule, so a checked reading may read a lone O as 0. I recommend this, since the page plainly prints the zero and you see each reading on its sheet." Worked out after he answered, and not his words: clause 2 of section 16.2 changes so that a `seen` that is one `O` or one `o` alone reads as 0, and `O5`, `l2` and a lone `B` get nothing from it; the lexer does not change, so such a cell stays unreadable until a reading record with its page and reason accepts it; and clause 6 still refuses it on a publisher's text layer. |
 
 ### 16.1 Supplemental reports the City posts
 
@@ -6668,7 +6678,11 @@ decision 15.
    number of mark glyphs. A word whose lead holds a `(` may hold a `j` in the place of the `)`
    (VAL-Q36, `(59.8j`). Every word of `seen` is a number word, with two exceptions: the first
    word may be `$` alone, and any word after the last number word may be `%` alone or made of
-   mark glyphs. An empty word, which two spaces in a row would make, is neither.
+   mark glyphs. An empty word, which two spaces in a row would make, is neither. One more
+   exception came with decision 34 on December 10, 2026: a `seen` that is one `O` or one `o`
+   and nothing else is a number word, and reads as 0. A body that holds an `O` beside other
+   glyphs, as `O5`, and a lone confusable of another digit, as `B`, still fail this clause, and
+   clause 6 still refuses a lone `O` on a publisher's text layer.
 3. One number. `seen` holds one number word or two. Two stand for one number whose decimal point
    was lost at the break between them (`(29 1)`, `67: 3`, VAL-Q35). The first then ends with its
    body. The second has no lead, and its body holds digit glyphs only. An optional `%`, an
@@ -6748,6 +6762,13 @@ The table is for an OCR page, and for clauses 1 to 5 alone unless the row names 
 | `‐435.43%` | `-435.43%` | passes | passes |  |
 | `65.8` | `85.8` | fails | fails | 1 |
 | `77,500,000` | `7,500,000` | fails | fails | 1 |
+| `O` | `0` | passes | passes |  |
+| `o` | `0` | passes | passes |  |
+| `O5` | `0.5` | passes | fails | 2 |
+| `l2` | `12` | fails | fails | 1 |
+| `B` | `8` | passes | fails | 2 |
+| `Q` | `0` | passes | fails | 2 |
+| `O O` | `0.0` | passes | fails | 2 |
 | `15030B` on a publisher's text layer | `150308` | passes | fails | 6 |
 
 The rule was run on November 23, 2026, as a prototype outside this repository, with the kit at
@@ -6756,6 +6777,8 @@ readings of the old repository (`reviewed_fixed_decimal_cells` in `config/layout
 at `22f355da`), all of them OCR readings of the cash report. Without the colon in clause 2,
 `67: 3` read as 67.3 fails, and it is a right reading. The table above is printed from that run,
 and 121 cases in all gave the results that clauses 1 to 6 state. Clauses 7 and 8 were not run.
+The seven rows from `O` to `O O` came with decision 34, and `test_lex.py` pins them with the
+rest.
 
 The rule took four forms, and each change came from a check of the one before.
 

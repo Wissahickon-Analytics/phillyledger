@@ -64,8 +64,9 @@ class Entity:
         The id that row keys and release rows name, such as "phl_dept_police". A department
         keeps the id of the old repo's ``config/entities.yml``.
     names : tuple[Dated, ...]
-        Its official names, each with its fiscal years. A group has none: no page names it,
-        and a table that prints it as a row reaches it through an alias.
+        Its official names, each with its fiscal years. A group has a name only for the years
+        a page names it, as City Rep. / Commerce in FY2008 (QPOS-Q13). A table that prints
+        another group as a row reaches it through an alias.
     codes : tuple[Dated, ...]
         Its printed codes, such as department numbers, each with its fiscal years.
     parents : tuple[Dated, ...]

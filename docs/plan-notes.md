@@ -413,20 +413,15 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
   - The order of release ids, for the step 13 plan. `plan_release` blocks a release whose id is
     the previous release's, and not one whose id is older. Text order is not the order of ids,
     since "2026.12.01.10" sorts before "2026.12.01.2".
-- **What step 5 leaves for the step 7 plan** (November 27, 2026, the step 5 plan. Cut December
-  10, 2026, S7-E, which built the rest).
-  - The positions row schema and the registry hold FY2014 Q3 to FY2026 Q4 (S7-C). A row that
-    FY2014 Q3 prints starts open, so a scan has the rows of FY2014 Q3, and S7-F narrows them
-    with its paired fixtures: Streets the department in FY2008 to FY2013 (QPOS-Q12), the City
-    Rep. / Commerce row (QPOS-Q13), and the alias years of `Commerce`, which start open.
 - **Two spellings that the registry lint must read with the row periods, a note for the step
-  13 plan** (November 28, 2026, S5-D. Updated December 5, 2026, S7-C). Rule 1 of
+  13 plan** (November 28, 2026, S5-D. Updated December 5, 2026, S7-C, and December 10, 2026,
+  S7-F). Rule 1 of
   `lint_registry` in design section 7.2 blocks a label that two entities claim in one table and
   period. In Table P-1, `Streets` and `Commerce` each name a department and are the alias of a
-  group. S7-C gave the names years: `Streets` names `phl_dept_streets` through FY2013 and from
-  FY2026 and is the alias of `phl_group_streets_sanitation` in FY2018 to FY2025, and
+  group. S7-C and S7-F gave the names years: `Streets` names `phl_dept_streets` through FY2013
+  and from FY2026 and is the alias of `phl_group_streets_sanitation` in FY2018 to FY2025, and
   `Commerce` names `phl_dept_commerce` from FY2024 and is the alias of
-  `phl_group_commerce_aviation` through FY2023. So no year has two claimants of either label,
+  `phl_group_commerce_aviation` in FY2009 to FY2023. So no year has two claimants of either label,
   and the lint need not read the rows' periods for them.
 - **A table line's label in one file, a note for the step 9 plan** (November 28, 2026, the S5-D
   fix round). MSCH-Q23: June 2020 prints the School PILOT row as `MISCELLANEOUS NON TAX
