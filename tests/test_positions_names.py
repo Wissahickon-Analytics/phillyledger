@@ -89,11 +89,20 @@ LABELED_HEADER = (
 )
 FIRST_SHA = "7c4a2e5abb00a5084cdb24fb35325cd1f2cdee42cfd9b30cf7c62c46c2f22918"
 LAST_SHA = "48fd9aa936df05a28bb7f37083720afac85d1ee2a2c9a70be832382f0dc55020"
+SCAN_SHA = "dd05f1236aeb94dd0abd5eec080efee193daf95b175103213da8c1b73ca51d7b"
+SIDEWAYS_SHA = "0edf29b301d57421afa3f2fbb9b559f44079db62c88f384fcd7b0b193609ad5d"
 LABELED_PAGES = {
     ("qcmr:2021-09-30:none", FIRST_SHA, 35),
     ("qcmr:2021-09-30:none", FIRST_SHA, 36),
     ("qcmr:2026-06-30:none", LAST_SHA, 33),
     ("qcmr:2026-06-30:none", LAST_SHA, 34),
+    ("qcmr:2009-06-30:none", SCAN_SHA, 34),
+    ("qcmr:2009-06-30:none", SCAN_SHA, 35),
+    ("qcmr:2014-03-31:none", SIDEWAYS_SHA, 43),
+    ("qcmr:2014-03-31:none", SIDEWAYS_SHA, 44),
+}
+TEXTRACT_LABELS = {
+    ("qcmr:2009-06-30:none", "Off.of Supportive Housing"): "Off. of Supportive Housing",
 }
 FISCAL_YEAR = re.compile(r"FISCAL YEAR (?P<year>\d{4}) (?P<caption>.+)")
 FUND_CAPTIONS = {
@@ -408,29 +417,34 @@ def labeled() -> list[dict[str, str]]:
     return [dict(zip(LABELED_HEADER, line, strict=True)) for line in lines]
 
 
+def labeled_rows() -> tuple[ReleaseRow, ...]:
+    return (*older_release_rows(), *release_rows())
+
+
 def unders() -> dict[tuple[str, str], str]:
-    labels = {(row.edition_id, row.row_key): row.label_printed for row in release_rows()}
+    labels = {(row.edition_id, row.row_key): row.label_printed for row in labeled_rows()}
     found: dict[tuple[str, str], str] = {}
-    for run in RUNS:
-        rows = table_of(run.edition).rows
+    for edition in {edition for edition, _ in labels}:
+        rows = table_of(edition).rows
         roots = {row.key for row in rows if row.parent is None}
         for row in rows:
             parent = row.parent
-            under = "" if parent is None or parent in roots else labels[(run.edition, str(parent))]
-            found[(run.edition, str(row.key))] = spaced(under)
+            under = "" if parent is None or parent in roots else labels[(edition, str(parent))]
+            found[(edition, str(row.key))] = spaced(under)
     return found
 
 
 def labeled_cells() -> list[tuple[dict[str, str], re.Match[str], ReleaseRow]]:
     under = unders()
     on_page: dict[tuple[str, str, int], list[ReleaseRow]] = {}
-    for row in release_rows():
+    for row in labeled_rows():
         on_page.setdefault((row.edition_id, row.doc_sha256, row.page), []).append(row)
     found = []
     for record in labeled():
         where = (record["edition"], record["sha256"], int(record["page"]))
         page = on_page.get(where, [])
-        named = (spaced(record["under"]), spaced(record["row_label"]))
+        label = spaced(record["row_label"])
+        named = (spaced(record["under"]), TEXTRACT_LABELS.get((record["edition"], label), label))
         cells = [
             row
             for row in page
@@ -457,12 +471,19 @@ def test_each_labeled_cell_is_released_under_its_label_and_captions() -> None:
         assert cell.value_year == int(heading["year"]), (record, cell.value_year)
         found.append((cell.edition_id, cell.row_key, cell.column))
         shape.setdefault(where, {}).setdefault(cell.row_key, set()).add(cell.column)
-    assert len(records) == len(set(found)) == 120
+    assert len(records) == len(set(found)) == 240
     ten = set(COLUMNS.values())
     assert {where: list(rows.values()) for where, rows in shape.items()} == {
         where: [ten] * 3 for where in LABELED_PAGES
     }
-    assert {"Civilian", "TOTAL ALL FUNDS"} <= {spaced(record["row_label"]) for record in records}
+    for shas in ({FIRST_SHA, LAST_SHA}, {SCAN_SHA, SIDEWAYS_SHA}):
+        labels = {spaced(record["row_label"]) for record in records if record["sha256"] in shas}
+        assert {"Civilian", "TOTAL ALL FUNDS"} <= labels
+    assert {
+        (record["edition"], spaced(record["row_label"]))
+        for record in records
+        if (record["edition"], spaced(record["row_label"])) in TEXTRACT_LABELS
+    } == set(TEXTRACT_LABELS)
 
 
 def test_each_labeled_record_names_its_fund_in_fund_caption() -> None:
@@ -470,4 +491,4 @@ def test_each_labeled_record_names_its_fund_in_fund_caption() -> None:
     for record, _, cell in labeled_cells():
         assert record["fund_caption"] == FUND_CAPTIONS[cell.column], (record, cell.column)
         funds[record["fund_caption"]] += 1
-    assert funds == {"General": 36, "Other": 36, "Total": 36, "": 12}
+    assert funds == {"General": 72, "Other": 72, "Total": 72, "": 24}
