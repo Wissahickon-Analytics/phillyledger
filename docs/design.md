@@ -4183,8 +4183,9 @@ def parse(doc: Document, ctx: ParseContext) -> ParseResult:
         case PageRun(): pass
         case Finding(): return Failed((run,))
         case _: assert_never(run)
-    positional, notes_used = illegible_pages(ctx.notes, doc.sha256)   # scans, with a note only
-    cut = cut_pages(_layout(schema), run.take(pages), ctx.period.end, positional)
+    taken = run.take(pages)
+    positional, notes_used = illegible_pages(ctx.notes, doc.sha256, taken)  # scans, with a note only
+    cut = cut_pages(_layout(schema), taken, ctx.period.end, positional)
     match cut:
         case CutPages(): pass
         case Finding(): return Failed((cut,))
