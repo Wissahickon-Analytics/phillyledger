@@ -462,13 +462,36 @@ def _dataset_files(
         rows=len(rows),
         vintage=spec.vintage.value,
         checks=tuple(sorted({r.key.check_id for each in ran for r in each.report.results})),
-        notes=spec.notes,
+        notes=(*spec.notes, *_null_notes(rows)),
         files=tuple(
             FileEntry(path, _sha(data), len(data), role, FileFormat(path.rpartition(".")[2]))
             for path, data, role in files
         ),
     )
     return _DatasetFiles(entry, MappingProxyType({path: data for path, data, _ in files}), read)
+
+
+def _null_notes(rows: Sequence[ReleaseRow]) -> tuple[str, ...]:
+    """Return a note that counts the rows with no value, of each kind a release holds.
+
+    A blank cell that a BLANK_CELL note names, and a cell that a null reading accepted, each
+    publish a row whose value is null (shape 9 of docs/plans/step-07.md). A dataset with
+    neither gets no note, so its manifest entry is as it was.
+    """
+    blank = sum(row.value is None and row.printed is None for row in rows)
+    null = sum(row.value is None and row.review_id is not None for row in rows)
+    counted = (
+        (blank, _BLANK_NOTE),
+        (null, _NULL_NOTE),
+    )
+    return tuple(f"{text}: {count}." for count, text in counted if count)
+
+
+_BLANK_NOTE = "Rows with no value and no printed text, since the page prints the cell blank"
+_NULL_NOTE = (
+    "Rows with no value, since a reviewed reading saw other digits on the page than the words "
+    "read, so printed holds those words and review_id names the reading"
+)
 
 
 def _check_rows(editions: Sequence[CheckedEdition]) -> tuple[tuple[str, ...], ...]:

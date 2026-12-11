@@ -76,7 +76,7 @@ def proof_of(report: CheckReport, gate: Gate, tables: Sequence[Table]) -> ProofM
     -------
     ProofMap
         The proof of each `Amount` cell, by table, row key and column. A cell of another kind
-        has none, since no release row is written for it yet.
+        has none, so the row of a blank cell or of a null reading is UNCHECKED.
 
     Raises
     ------

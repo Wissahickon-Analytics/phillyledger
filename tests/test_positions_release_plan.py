@@ -16,17 +16,32 @@ from packages.datadesk.tests.core.test_release_plan import (
     parquet_rows,
     planned,
     previous_of,
+    spec,
 )
 from packages.datadesk.tests.fixtures.p1 import RUNS
 from pyarrow import BufferReader
-from tests.test_positions_checks import parsed_document, repo
+from tests.test_positions_checks import (
+    LAST,
+    checked_with,
+    finance_133,
+    parsed_document,
+    repo,
+    table_in,
+    with_records,
+)
 from tests.test_positions_release import WITHHELD, checked
 from tests.test_release_plan import CHECKS_HEADER
 
+from checkedtables.cells import Amount
 from checkedtables.checks.engine import Outcome
+from checkedtables.kinds import SourceKind
+from checkedtables.records import ReviewedReading
+from checkedtables.table import RowKey
 from datadesk.core.checks.run import CheckedEdition, check_all
+from datadesk.core.records import EditionNote, NoteKind
 from datadesk.core.release.encode import decode_csv, encode_csv, encode_parquet
 from datadesk.core.release.plan import ReleaseInputs, ReleasePlanned, plan_release
+from datadesk.core.release.proof import Proof
 from datadesk.core.release.rows import ReleaseRow
 from phillyledger.manifest import parse_manifest, vocabulary_problems
 
@@ -127,3 +142,56 @@ def test_only_the_variance_s_window_and_period_differ_from_release_2026_12_02() 
         f"{DATASET}.csv": sha256(encode_csv(published)).hexdigest(),
         checks: sha256(blob(twenty(), checks)).hexdigest(),
     } == RELEASE_2026_12_02
+
+
+def test_a_blank_row_and_a_null_reading_row_pass_the_planner_and_read_back_from_both_formats() -> (
+    None
+):
+    amount, blank = finance_133()
+    (ref,) = amount.words
+    table = table_in(parsed_document(LAST))
+    finance = table.row(RowKey.of(dept="phl_dept_finance"))
+    assert finance is not None
+    adopted = finance.cells[[column.name for column in table.columns].index("adopted_total")]
+    assert isinstance(adopted, Amount)
+    (adopted_ref,) = adopted.words
+    box = parsed_document(LAST).doc.page(ref.page).words[adopted_ref.index].box
+    note = EditionNote(
+        "blank", NoteKind.BLANK_CELL, ref.doc_sha256, ref.page, "Finance", "actual_total", "test"
+    )
+    null = ReviewedReading(
+        "null", ref.doc_sha256, ref.page, box, SourceKind.TEXT_LAYER, adopted.text, None, "test"
+    )
+    edition = checked_with(blank, with_records((note,), (null,)))
+    assert edition.gate.passed
+    release = planned(plan_release(inputs([edition])))
+    read = {
+        name: {(row.row_key, row.column): row for row in rows if row.value is None}
+        for name, rows in (
+            ("parquet", parquet_rows(release)),
+            ("csv", decode_csv(blob(release, f"{DATASET}.csv"))),
+        )
+    }
+    assert read["parquet"] == read["csv"]
+    key = str(finance.key)
+    nulls = read["csv"]
+    assert sorted(nulls) == [(key, "actual_total"), (key, "adopted_total")]
+    blank_row, null_row = nulls[(key, "actual_total")], nulls[(key, "adopted_total")]
+    assert (blank_row.printed, blank_row.review_id, blank_row.proof) == (
+        None,
+        None,
+        Proof.UNCHECKED,
+    )
+    assert (null_row.printed, null_row.review_id, null_row.proof) == (
+        adopted.text,
+        "null",
+        Proof.UNCHECKED,
+    )
+    manifest = parse_manifest(blob(release, "manifest.json").decode())
+    (dataset,) = manifest.datasets
+    assert dataset.notes[-2:] == (
+        "Rows with no value and no printed text, since the page prints the cell blank: 1.",
+        "Rows with no value, since a reviewed reading saw other digits on the page than the words "
+        "read, so printed holds those words and review_id names the reading: 1.",
+    )
+    assert dataset.notes[:-2] == spec().notes

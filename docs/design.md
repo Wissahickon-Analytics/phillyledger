@@ -1876,7 +1876,7 @@ class ReleaseRow:
     how: How | None                # derived columns only
     derived_from: str | None       # derived columns: the operand columns joined by ",", "adopted_total,actual_total"
     value: Decimal | None          # printed x scale, exact in a context the function owns; None unless the cell is an Amount
-    printed: str | None            # verbatim cell text
+    printed: str | None            # verbatim cell text; None for a blank cell (step 7, S7-E)
     mark_meaning: str | None       # "zero", "no_value", "not_applicable"
     unit: str
     scale: Decimal
@@ -1885,9 +1885,9 @@ class ReleaseRow:
     period_end: date
     basis: Basis
     reading: Reading
-    review_id: str | None
+    review_id: str | None          # the reading that gave the value, or accepted the cell as null
     page: int
-    box: str                       # "x0,top,x1,bottom" rounded to 0.01 pt
+    box: str                       # "x0,top,x1,bottom" rounded to 0.01 pt; a blank cell's lane across its line
     word_source: SourceKind
     proof: Proof
     bound_by: BoundBy
@@ -3068,9 +3068,16 @@ def to_release_rows(dataset: str, scope: Scope, table: Table, cut: CutPages, doc
     # the one the table was assembled from, and a row's bound_by is its page's in the cut:
     # POSITION for a page bind_by_position bound, which records no caption, and CAPTION for
     # any other, a page with no drawn rule included. is_canonical is False until
-    # select_canonical.
-    # ValueError for a cell to publish that is not an Amount, whose row the step that first
-    # publishes one gives a shape, and for a derived column that `dated_as` refuses
+    # select_canonical. Step 7 (S7-E, shape 9): a Blank cell, which only a BLANK_CELL note
+    # lets through the gate, gives a row with value and printed None, reading DIRECT, the box
+    # of its column's lane on its page across its row's line, its page's word source and proof
+    # UNCHECKED. An Unreadable that a null reading accepted gives a row with value None,
+    # printed the words read, reading REVIEWED, review_id the reading's id, the box of its
+    # words and proof UNCHECKED (decision 31). Neither has a CellProof, so check_ids and
+    # ack_ids are empty.
+    # ValueError for a Dash, a NotApplicable, a Text and an Unreadable that no reading
+    # accepted, whose rows step 9 shapes, for a blank cell in a column its page does not
+    # print, and for a derived column that `dated_as` refuses
 def proof_of(report: CheckReport, gate: Gate, tables: Sequence[Table]) -> ProofMap: ...
     # the proof of each Amount of the tables (section 8.3). An instance reads its total and its
     # parts; a covered failure is one in gate.covered, an open failure any other FAIL or
@@ -3267,7 +3274,13 @@ class DatasetEntry:
     rows: int                          # release rows in each rows file
     vintage: str                       # a VintagePolicy value
     checks: tuple[str, ...]            # the ids of the checks its report holds
-    notes: tuple[str, ...]             # DatasetSpec.notes
+    notes: tuple[str, ...]             # DatasetSpec.notes, then a count of the rows of each
+                                       # null kind the dataset holds, when it holds any (S7-E):
+                                       # "Rows with no value and no printed text, since the page
+                                       # prints the cell blank: <n>." and "Rows with no value,
+                                       # since a reviewed reading saw other digits on the page
+                                       # than the words read, so printed holds those words and
+                                       # review_id names the reading: <n>."
     files: tuple[FileEntry, ...]
 
 
