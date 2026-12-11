@@ -5441,6 +5441,21 @@ from three places, none of them arithmetic: caption binding on every page, label
 per layout that tie a number to its row label and column caption, and the cell-by-cell
 comparison with a pinned earlier release before a table first publishes (section 15, step 6).
 
+For Table P-1 the evidence is four files under `docs/evidence/` (step 7, S7-H). The baseline,
+`baseline/qcmr_positions_2026.08.02.tsv`, holds the old release's 4,648 rows of the 76
+editions, with each old `value_text` as printed. A cell the old release lacks is an empty
+field, and only the 12 variance cells of FY2010 that print blank take one (QPOS-Q21). The
+resolved file, `resolved/qcmr_positions.tsv`, holds each pair that differs, by edition, old
+entity, qualifier and column, with the page, the old text, the new text, the new value, the
+reading's id, what the crop prints, a kind and a note. Its kinds are `null_reading`, a cell
+whose reading gives no value (decision 31), `same_value`, equal values printed apart,
+`unsettled`, a crop that cannot choose, and `withheld`, a cell the catalog withholds, whose
+note is the record's reason. In what a crop prints, `[56]` stands for one glyph that is a 5 or
+a 6. The crop file `crops/qcmr_positions_resolved.tsv` names the page and the boxes of each
+crop, in points of the upright frame. The labeled file ties cells of eight pages to their row
+labels and captions. A scan's `label_printed` keeps Textract's words, so a label the page
+prints otherwise is a literal of the test, with its edition.
+
 OCR words below the confidence floor need a reviewed reading before they lex as a number.
 
 ### 8.4 Acknowledgments

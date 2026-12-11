@@ -12,7 +12,7 @@ Every session reads this file first, so it stays short.
 | 4 | Words: PDF adapter, word cache, codec | check passed | `step-04/a-font-code-cells`, `step-04/b-codec-cache`, `step-04/c-words`, `step-04/d-fixtures`, `step-04/e-crops` | November 26, 2026, head `3c3d6df`, run 45927301261, and the owner's words on the row crops |
 | 5 | QCMR positions parser, registry, row schemas, column vocabulary | check passed | `step-05/a-raised-marks`, `step-05/b-cut`, `step-05/c-rows`, `step-05/d-registry`, `step-05/e-positions`, `step-05/f-vocabulary` | November 28, 2026, head `6848f2e`, run 46194041311 |
 | 6 | Checks, gate and release for positions (first release-quality dataset) | check passed; the store's contract suite ran on the release bucket on December 1, 2026, and release `2026.12.02` was published on December 2, 2026 | `step-06/a-check-dsl`, `step-06/b-engine`, `step-06/c-gate`, `step-06/d-check-all`, `step-06/e-release-rows`, `step-06/f-files`, `step-06/g-names`, `step-06/h-plan`, `step-06/i-release`, `step-06/j-cleanup` | December 2, 2026, head `b10dd07`, run 47025122204 |
-| 7 | Older QCMR positions | in progress | `step-07/a-archive`, `step-07/b-reader`, `step-07/c-text-editions`, `step-07/d-ocr`, `step-07/e-ocr-pages`, `step-07/f-scans`, `step-07/g-acks` | |
+| 7 | Older QCMR positions | in progress | `step-07/a-archive`, `step-07/b-reader`, `step-07/c-text-editions`, `step-07/d-ocr`, `step-07/e-ocr-pages`, `step-07/f-scans`, `step-07/g-acks`, `step-07/h-names` | |
 | 8 | Cash, O-2, O-3, source comparison, `suggest` | not started | | |
 | 9 | Monthly City and School collections | not started | | |
 | 10 | Five tax families | not started | | |
@@ -333,6 +333,15 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   `core/records.py` 183 (from 177, and 380 with `shell/loaders/records.py` against 370),
   `shell/gather.py` 158 (110, from 140) and `shell/cli.py` 619 (246, from 566). `cli.py` gains
   the `acks` group and `acks_migrate_command`, 53, and `gather.py` the sixth loader, 18.
+- **The older numbers hold to their names** (December 11, 2026, S7-H). The baseline holds the
+  old release's 4,648 rows of the 76 editions, and the two P1 tests compare 34,740 parsed and
+  34,092 released cells with it. `docs/evidence/resolved/qcmr_positions.tsv` holds the 93 pairs
+  that differ, each read on a crop of the City's file: 40 null readings and one unsettled cell
+  of FY2008 Q2, four equal values printed apart, and the 48 withheld cells of decision 32. Fire's
+  adopted General Fund count of FY2008 Q2 prints `2,42` and a filled 5 or 6, which Textract read
+  as 2,425 and the old release as 2,426, and waits for the owner. The labeled file ties 240
+  cells of eight pages to their labels and captions. The crops and the four labeled pages are
+  in `.cache/` and not in git.
 - **The archive bucket from a worktree** (November 24, 2026, step 3, S3-E). The archive bucket
   on R2 holds the 76 QCMR reports from FY2008 Q1 to FY2026 Q4, each under
   `pdf/<sha[:2]>/<sha>.pdf`, and `index.jsonl` lists them. S7-A's run added the 56 before
