@@ -449,3 +449,44 @@ to `docs/plans/step-07.md`.
   Housing` where Textract gave two words, so the labeled test maps that one label by a literal.
   The run with `DATADESK_OLD_RELEASE` set rebuilt the baseline byte for byte, and both P1 tests
   pass on 34,740 parsed and 34,092 released cells. Design section 8.3.
+- **An indexed edition that no parse gave stops alone** (December 11, 2026, S7-I, shape 13,
+  finding 3 of `docs/reviews/codex-2026-12-03.md` and 72-5). `check_all` gave a gate only to an
+  edition that a parse gave, so an indexed edition with no parse was neither released nor listed
+  as withheld. It now reads the index too. Each current version of a series of the dataset's
+  tables is an edition, and each table of that series that no parse of the file names is the
+  BLOCK finding `not_parsed`, with the subject `<sha8>:<table>`. Its records and withheld cells
+  are not held to it, as for one that waits for OCR.
+  `test_an_indexed_edition_with_no_parse_is_left_out_by_name` drops FY2016 Q2's parse and finds
+  it named as left out, with the other 74 released. Design sections 3.2 and 4.5.
+- **The catalog says why FY2008 Q2 is withheld, and the plan prints it** (December 11, 2026,
+  S7-I, shape 13, decision 5). `BlockedEdition` holds no reason, so a second note of
+  `qcmr_positions` names the edition, the ink that fills its 5s, 6s and 8s, its 40 cells with no
+  value and its four failed checks. The manifest carries the dataset's notes, and `render_plan`
+  now prints each one as `note <dataset>: <text>` after the dataset's counts. The canary's golden
+  manifest was rebuilt on purpose for the new note. The note's words are a call the owner may
+  overturn. Design section 4.5.
+- **Tests of a few editions read them under the 76-edition index** (December 11, 2026, S7-I).
+  The tests of steps 5 to 7 that check the 20 editions or another subset give `check_all` the
+  checkout, whose index holds 76, so each other edition now comes back with `not_parsed`. A
+  helper, `checked_of` in `packages/datadesk/tests/core/editions.py`, asserts that each such
+  edition has no parse and holds `not_parsed`, and returns the editions the test parsed. No
+  assertion of those tests changed, and
+  `test_the_plan_of_the_20_tables_gives_the_pinned_data_files` passes untouched.
+- **The plan of the 76 tables is pinned** (December 11, 2026, S7-I, clause C1b). It releases 75
+  editions in 45,796 rows: no row of FY2008 Q2, none of the 48 cells of decision 32, 12 blank
+  rows of FY2010 and no row of a null reading, since all 40 are in FY2008 Q2. The three data files
+  are pinned beside `PINNED_DATA_FILES`, and the 20 editions give the same rows in it as in the
+  plan of the 20. An edition that waits for OCR is left out by name and the other 74 release.
+  Design section 15, step 7.
+- **Step 7's plan notes move to the steps that take them** (December 11, 2026, S7-I, shape 14).
+  `docs/plan-notes.md` loses the notes for the step 7 plan that its pull requests built: 72-5,
+  finding 3, the variance's `dated_by` of the older editions, the inputs of `bound_by`, a blank
+  or an accepted `Unreadable` row, and the short forms of the rows file. Shape 14's items move to
+  steps 8, 9 and 13, and the note on FY2027 Q1 stays with no step. Four follow-ups that shape 14
+  does not place go where their code next changes: 67-3 to step 8 with the other check gaps,
+  68-13 to step 9 with the dash rule, and 72-4 and 73-21 to step 13 with `Withdrawal` and the
+  release report. F007, F029 and F075 named the step 7 plan, and no pull request of step 7 built
+  them, so they join step 8's list with F076. These placements are calls the owner may overturn.
+- **The model Codex reviews with** (December 11, 2026, S7-I). `docs/working-with-claude-code.md`
+  named the Astra 6.2 id that `/model` shows. Reviews use `gpt-6.3-astra` at `xhigh` since
+  December 11, 2026, and the setup line now names it.

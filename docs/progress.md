@@ -12,7 +12,7 @@ Every session reads this file first, so it stays short.
 | 4 | Words: PDF adapter, word cache, codec | check passed | `step-04/a-font-code-cells`, `step-04/b-codec-cache`, `step-04/c-words`, `step-04/d-fixtures`, `step-04/e-crops` | November 26, 2026, head `3c3d6df`, run 45927301261, and the owner's words on the row crops |
 | 5 | QCMR positions parser, registry, row schemas, column vocabulary | check passed | `step-05/a-raised-marks`, `step-05/b-cut`, `step-05/c-rows`, `step-05/d-registry`, `step-05/e-positions`, `step-05/f-vocabulary` | November 28, 2026, head `6848f2e`, run 46194041311 |
 | 6 | Checks, gate and release for positions (first release-quality dataset) | check passed; the store's contract suite ran on the release bucket on December 1, 2026, and release `2026.12.02` was published on December 2, 2026 | `step-06/a-check-dsl`, `step-06/b-engine`, `step-06/c-gate`, `step-06/d-check-all`, `step-06/e-release-rows`, `step-06/f-files`, `step-06/g-names`, `step-06/h-plan`, `step-06/i-release`, `step-06/j-cleanup` | December 2, 2026, head `b10dd07`, run 47025122204 |
-| 7 | Older QCMR positions | in progress | `step-07/a-archive`, `step-07/b-reader`, `step-07/c-text-editions`, `step-07/d-ocr`, `step-07/e-ocr-pages`, `step-07/f-scans`, `step-07/g-acks`, `step-07/h-names` | |
+| 7 | Older QCMR positions | built; the release waits for the owner's go | `step-07/a-archive`, `step-07/b-reader`, `step-07/c-text-editions`, `step-07/d-ocr`, `step-07/e-ocr-pages`, `step-07/f-scans`, `step-07/g-acks`, `step-07/h-names`, `step-07/i-release` | |
 | 8 | Cash, O-2, O-3, source comparison, `suggest` | not started | | |
 | 9 | Monthly City and School collections | not started | | |
 | 10 | Five tax families | not started | | |
@@ -344,6 +344,16 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   and at S7-F's 25 reading sheets of `datadesk readings`, sent to him as images, and said: "the
   pages and sheets match". The labeled file ties 240 cells of eight pages to their labels and
   captions. The crops and the four labeled pages are in `.cache/` and not in git.
+- **The plan of the 76 tables** (December 11, 2026, S7-I). `check_all` reads the index, so an
+  edition that it holds and no parse gave stops alone with `not_parsed`, and the plan lists it
+  as left out. A note of `qcmr_positions` in `catalog.toml` says why FY2008 Q2 is withheld, and
+  `render_plan` prints each dataset's notes. The plan of the 76 tables releases 75 editions in
+  45,796 rows, with 12 blank rows of FY2010 and no row of a null reading, and its data files are
+  pinned in `tests/test_positions_release_plan.py`. The 20 editions of FY2022 to FY2026 give the
+  same rows in it as in the plan of the 20. Dry run of `datadesk release 2026.12.11` on top of
+  `2026.12.02`: 34,092 rows added and none removed or changed, diff sha `f051dbfb`. Counted as
+  design section 12 counts: `core/checks/run.py` 202 (estimate 150, from 172) and
+  `shell/report.py` 218 (140, from 217).
 - **The archive bucket from a worktree** (November 24, 2026, step 3, S3-E). The archive bucket
   on R2 holds the 76 QCMR reports from FY2008 Q1 to FY2026 Q4, each under
   `pdf/<sha[:2]>/<sha>.pdf`, and `index.jsonl` lists them. S7-A's run added the 56 before

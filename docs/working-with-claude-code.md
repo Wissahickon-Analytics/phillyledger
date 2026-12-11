@@ -35,9 +35,10 @@ session runs on Fable (`docs/plans/README.md`, "Why verification is this size").
    arena and no swarm (`CLAUDE.md`). Skip the offers to generate verification skills:
    `verify-step` is this repo's.
 5. Set up Codex. Install and log in to the Codex CLI, then create
-   `~/.codex/phillyledger-review.config.toml` with the model and effort reviews should use:
+   `~/.codex/phillyledger-review.config.toml` with the model and effort reviews should use.
+   Reviews use `gpt-6.3-astra` at `xhigh` since December 11, 2026:
    ```toml
-   model = "<the Astra 6.2 id that /model shows in Codex>"
+   model = "gpt-6.3-astra"
    model_reasoning_effort = "xhigh"
    ```
    The `codex-review` skill runs `codex exec --profile phillyledger-review`. A plan review runs
