@@ -394,9 +394,10 @@ def test_every_released_cell_of_the_older_editions_matches_the_old_release() -> 
     assert withheld == {cell for cell in reasons if cell[0] in {run.edition for run in releasing}}
     assert len(withheld) == 48
     parsed = parsed_cells(releasing)
-    assert {cell: (lines[cell]["note"], int(lines[cell]["page"])) for cell in withheld} == {
-        cell: (reasons[cell], parsed[cell][0]) for cell in withheld
-    }
+    assert {
+        cell: (lines[cell]["old"], lines[cell]["note"], int(lines[cell]["page"]))
+        for cell in withheld
+    } == {cell: (old[cell], reasons[cell], parsed[cell][0]) for cell in withheld}
     unequal = {
         cell: (old[cell], row.page, row.value, row.printed, row.review_id or "")
         for cell, row in released.items()
