@@ -32,7 +32,7 @@ from datadesk.shell.adapters.http_saved import SavedHttp
 from datadesk.shell.adapters.pdf_pdfplumber import PdfPlumberReader
 from datadesk.shell.adapters.s3 import S3Store, s3_store
 from datadesk.shell.cli import FetchRun, FetchStopped, fetch_command, main
-from datadesk.shell.gather import RECORDS_PATH, REGISTRY_PATH, ROWS_PATH
+from datadesk.shell.gather import ACKS_PATH, RECORDS_PATH, REGISTRY_PATH, ROWS_PATH
 from datadesk.shell.ports import Deps, EffectError, Http, ObjectStore, PreconditionFailed
 from datadesk.shell.settings import Settings
 
@@ -150,7 +150,7 @@ def checkout(root: Path, index: str = "", catalog: str = SOURCE) -> Path:
     (root / INDEX_FILE).parent.mkdir(parents=True)
     (root / CATALOG_FILE).write_text(catalog, encoding="utf-8")
     (root / INDEX_FILE).write_text(index, encoding="utf-8")
-    for folder in (REGISTRY_PATH, ROWS_PATH, RECORDS_PATH):
+    for folder in (REGISTRY_PATH, ROWS_PATH, RECORDS_PATH, ACKS_PATH):
         shutil.copytree(REPO / folder, root / folder)
     return root
 

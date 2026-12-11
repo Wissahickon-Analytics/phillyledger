@@ -22,7 +22,7 @@ from datadesk.core.records import Turn
 from datadesk.shell import cli
 from datadesk.shell.adapters.pdf_pdfplumber import PdfPlumberReader
 from datadesk.shell.cli import ReadingSheet, ReadingsStopped, main, readings_command
-from datadesk.shell.gather import RECORDS_PATH, gather_repo
+from datadesk.shell.gather import ACKS_PATH, RECORDS_PATH, gather_repo
 from datadesk.shell.ports import Rendered
 from datadesk.shell.report import READING_PAD, reading_caption, reading_crop
 
@@ -70,7 +70,7 @@ def scan_checkout(root: Path) -> Path:
     scan = DocumentVersion(SCAN, DECEMBER, "20080201000000", (), "scan", None, None)
     index.write_text(render_index(ArchiveIndex((scan, *held.versions))), encoding="utf-8")
     records = root / RECORDS_PATH / "qcmr"
-    for path in records.glob("*.toml"):
+    for path in (*records.glob("*.toml"), *(root / ACKS_PATH).glob("*/*.toml")):
         path.unlink()
     (records / "qcmr_2022_09_30.toml").write_text(
         reading("q3_auditing_1", SHA, 1, "100, 95, 110, 105", "1", "1")

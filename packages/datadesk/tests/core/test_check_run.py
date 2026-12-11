@@ -3,6 +3,8 @@ from datetime import date
 
 import pytest
 
+from checkedtables.checks.acks import AckKind, Acknowledgment, ExpectedFailure
+from checkedtables.checks.engine import FailureKey
 from checkedtables.kinds import SourceKind
 from checkedtables.refs import Sha256
 from checkedtables.table import Finding, RowKey, Severity, Table, TableId
@@ -12,7 +14,14 @@ from datadesk.core.checks.run import check_all, checks_for_document
 from datadesk.core.context import Failed, ParsedDocument, RepoSnapshot, Waiting
 from datadesk.core.domain import ArchiveIndex, DocumentVersion, EditionKey, Period
 from datadesk.core.ocr import OCR_CONFIG, OcrPage
-from datadesk.core.records import RecordsFile, RepoRecords, TablePages, Turn, WordSourcePlan
+from datadesk.core.records import (
+    AcksFile,
+    RecordsFile,
+    RepoRecords,
+    TablePages,
+    Turn,
+    WordSourcePlan,
+)
 from datadesk.core.registry.model import Registry
 from datadesk.core.tables.catalog import entry
 from datadesk.core.tables.qcmr_positions import TABLE, checks_for
@@ -151,3 +160,26 @@ def test_a_scan_s_word_source_counts_as_used_once_its_words_are_parsed() -> None
     (checked,) = check_all([failed(scan, JUNE)], repo)
     unused = [f.subject for f in checked.gate.findings if f.code == "unused_record"]
     assert unused == ["aaaaaaaa:tp"]
+
+
+def acknowledged(ack_id: str, sha: Sha256) -> Acknowledgment:
+    key = FailureKey(sha, "fund_split_actual", TableId(TABLE), RowKey.of(line="x"), "actual_total")
+    expected = ExpectedFailure(key, None, 35, ())
+    return Acknowledgment(ack_id, AckKind.SOURCE_ARITHMETIC, (expected,), "r", "s7-g", date.min)
+
+
+def test_check_all_gives_each_gate_the_acknowledgments_of_its_own_dataset_and_edition() -> None:
+    june_sha, september_sha = Sha256("a" * 64), Sha256("b" * 64)
+    june, september = version(june_sha, JUNE).edition, version(september_sha, SEPTEMBER).edition
+    files = (
+        AcksFile(TABLE, june.stem(), (acknowledged("june", june_sha),)),
+        AcksFile(TABLE, september.stem(), (acknowledged("september", september_sha),)),
+        AcksFile("qcmr_cash", june.stem(), (acknowledged("cash", june_sha),)),
+    )
+    checked = check_all(
+        [failed(june_sha, JUNE), failed(september_sha, SEPTEMBER)], replace(REPO, acks=files)
+    )
+    assert [[ack_id for ack_id, _ in each.gate.unused] for each in checked] == [
+        ["june"],
+        ["september"],
+    ]
