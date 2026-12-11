@@ -461,10 +461,10 @@ to `docs/plans/step-07.md`.
 - **The catalog says why FY2008 Q2 is withheld, and the plan prints it** (December 11, 2026,
   S7-I, shape 13, decision 5). `BlockedEdition` holds no reason, so a second note of
   `qcmr_positions` names the edition, the ink that fills its 5s, 6s and 8s, its 40 cells with no
-  value and its four failed checks. The manifest carries the dataset's notes, and `render_plan`
-  now prints each one as `note <dataset>: <text>` after the dataset's counts. The canary's golden
-  manifest was rebuilt on purpose for the new note. The note's words are a call the owner may
-  overturn. Design section 4.5.
+  value and its four failed checks that no acknowledgment covers. The manifest carries the
+  dataset's notes, and `render_plan` now prints each one as `note <dataset>: <text>` after the
+  dataset's counts. The canary's golden manifest was rebuilt on purpose for the new note. The
+  note's words are a call the owner may overturn. Design section 4.5.
 - **Tests of a few editions read them under the 76-edition index** (December 11, 2026, S7-I).
   The tests of steps 5 to 7 that check the 20 editions or another subset give `check_all` the
   checkout, whose index holds 76, so each other edition now comes back with `not_parsed`. A

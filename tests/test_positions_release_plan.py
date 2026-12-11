@@ -281,7 +281,10 @@ def test_the_plan_releases_every_edition_but_fy2008_q2() -> None:
 
 
 def test_the_note_on_fy2008_q2_counts_its_cells_with_no_value_and_its_open_failures() -> None:
-    assert "40 of its cells take no value and four of its checks fail" in FY2008_Q2_NOTE
+    assert (
+        "40 of its cells take no value and four of its checks fail that no acknowledgment covers"
+        in FY2008_Q2_NOTE
+    )
     nulls = [
         (file.stem, reading.id)
         for file in repo().records.files
@@ -290,7 +293,9 @@ def test_the_note_on_fy2008_q2_counts_its_cells_with_no_value_and_its_open_failu
     ]
     assert len(nulls) == 40
     assert {stem for stem, _ in nulls} == {"qcmr_2007_12_31"}
-    assert len(checked_76()[FY2008_Q2].gate.blocking) == 4
+    edition = checked_76()[FY2008_Q2]
+    assert len(edition.report.failures()) == 5
+    assert (len(edition.gate.covered), len(edition.gate.blocking)) == (1, 4)
 
 
 def test_no_null_reading_reaches_a_file_of_the_plan_of_the_76_tables() -> None:
