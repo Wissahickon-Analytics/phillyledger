@@ -351,9 +351,9 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   45,796 rows, with 12 blank rows of FY2010 and no row of a null reading, and its data files are
   pinned in `tests/test_positions_release_plan.py`. The 20 editions of FY2022 to FY2026 give the
   same rows in it as in the plan of the 20. Dry run of `datadesk release 2026.12.11` on top of
-  `2026.12.02`: 34,092 rows added and none removed or changed, diff sha `f051dbfb`. Counted as
-  design section 12 counts: `core/checks/run.py` 202 (estimate 150, from 172) and
-  `shell/report.py` 218 (140, from 217).
+  `2026.12.02`: 34,092 rows added, none removed, and no value, key or entity changed, diff sha
+  `f051dbfb`. Counted as design section 12 counts: `core/checks/run.py` 202 (estimate 150, from
+  172) and `shell/report.py` 218 (140, from 217).
 - **The archive bucket from a worktree** (November 24, 2026, step 3, S3-E). The archive bucket
   on R2 holds the 76 QCMR reports from FY2008 Q1 to FY2026 Q4, each under
   `pdf/<sha[:2]>/<sha>.pdf`, and `index.jsonl` lists them. S7-A's run added the 56 before
