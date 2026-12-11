@@ -442,7 +442,8 @@ to `docs/plans/step-07.md`.
   step 6 mapped by literals take the older editions that print them, and two more join them with
   their editions: City Rep. / Commerce of FY2008, and Streets as Streets - Transportation in
   FY2014 to FY2017 (decision 33). `docs/evidence/resolved/qcmr_positions.tsv` holds the 93 pairs
-  that differ: 40 null readings and one unsettled cell of FY2008 Q2, four equal values printed
+  that differ: 40 null readings of FY2008 Q2, Fire's adopted General Fund count of FY2008 Q2,
+  which the owner read as 2,425 where the old release read 2,426, four equal values printed
   apart, and the 48 cells of decision 32, each with its catalog record's reason. A scan's
   `label_printed` keeps Textract's words, and page 35 of FY2009 Q4 prints `Off.of Supportive
   Housing` where Textract gave two words, so the labeled test maps that one label by a literal.

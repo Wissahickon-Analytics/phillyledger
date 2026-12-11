@@ -333,15 +333,17 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   `core/records.py` 183 (from 177, and 380 with `shell/loaders/records.py` against 370),
   `shell/gather.py` 158 (110, from 140) and `shell/cli.py` 619 (246, from 566). `cli.py` gains
   the `acks` group and `acks_migrate_command`, 53, and `gather.py` the sixth loader, 18.
-- **The older numbers hold to their names** (December 11, 2026, S7-H). The baseline holds the
-  old release's 4,648 rows of the 76 editions, and the two P1 tests compare 34,740 parsed and
-  34,092 released cells with it. `docs/evidence/resolved/qcmr_positions.tsv` holds the 93 pairs
-  that differ, each read on a crop of the City's file: 40 null readings and one unsettled cell
-  of FY2008 Q2, four equal values printed apart, and the 48 withheld cells of decision 32. Fire's
-  adopted General Fund count of FY2008 Q2 prints `2,42` and a filled 5 or 6, which Textract read
-  as 2,425 and the old release as 2,426, and waits for the owner. The labeled file ties 240
-  cells of eight pages to their labels and captions. The crops and the four labeled pages are
-  in `.cache/` and not in git.
+- **The older numbers hold to their names** (December 11, 2026, S7-H). The baseline holds the old
+  release's 4,648 rows of the 76 editions, and the two P1 tests compare 34,740 parsed and 34,092
+  released cells with it. `docs/evidence/resolved/qcmr_positions.tsv` holds the 93 pairs that
+  differ, each read on a crop of the City's file: 40 null readings of FY2008 Q2, one cell the old
+  release misread, four equal values printed apart, and the 48 withheld cells of decision 32. Fire's
+  adopted General Fund count of FY2008 Q2 prints `2,42` and a filled last glyph, which Textract read
+  as 2,425 and the old release as 2,426. The owner read the crop as 2,425 on December 11, 2026:
+  "it's 2,425". The same day he looked at the four labeled pages, with the 12 labeled rows boxed,
+  and at S7-F's 25 reading sheets of `datadesk readings`, sent to him as images, and said: "the
+  pages and sheets match". The labeled file ties 240 cells of eight pages to their labels and
+  captions. The crops and the four labeled pages are in `.cache/` and not in git.
 - **The archive bucket from a worktree** (November 24, 2026, step 3, S3-E). The archive bucket
   on R2 holds the 76 QCMR reports from FY2008 Q1 to FY2026 Q4, each under
   `pdf/<sha[:2]>/<sha>.pdf`, and `index.jsonl` lists them. S7-A's run added the 56 before

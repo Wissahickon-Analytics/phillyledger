@@ -153,7 +153,7 @@ RESOLVED_HEADER = (
     "note",
     "read_by",
 )
-KINDS = {"null_reading", "withheld", "unsettled", "same_value"}
+KINDS = {"null_reading", "withheld", "old_misread", "same_value"}
 Shown = tuple[str, int, Decimal | None, str | None, str]
 
 

@@ -81,7 +81,7 @@ def test_each_resolved_line_has_a_known_kind_and_the_fields_its_kind_needs() -> 
             case "same_value":
                 assert Decimal(line["value"]) == old_value(cell, line["old"]), line
                 assert line["new"] != line["old"], line
-            case _:
+            case "old_misread":
                 assert Decimal(line["value"]) != old_value(cell, line["old"]), line
 
 
@@ -92,6 +92,8 @@ def test_each_resolved_line_prints_what_its_kind_claims() -> None:
                 assert line["prints"] == line["old"], line
             case "same_value":
                 assert line["prints"] in {line["old"], line["new"]}, line
+            case "old_misread":
+                assert line["prints"] == line["new"], line
             case _:
                 glyphs = (digits or char for digits, char in GLYPH.findall(line["prints"]))
                 texts = {"".join(text) for text in product(*glyphs)}
