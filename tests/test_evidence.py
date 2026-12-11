@@ -4,8 +4,12 @@ from decimal import Decimal
 from itertools import product, takewhile
 from pathlib import Path
 
-from tests.test_positions_names import KINDS, old_value, resolved, unique
+from packages.checkedtables.tests.ink import cell_refs
+from tests.test_p1_pages import fixture_page, stem
+from tests.test_positions_names import KINDS, OLDER, old_value, parsed_cells, resolved, unique
 from tests.test_registry_data import versions
+
+from checkedtables.refs import Box
 
 REPO = Path(__file__).parents[1]
 PROBE_TESTS = REPO / "packages" / "checkedtables" / "tests" / "test_val_probe.py"
@@ -104,8 +108,24 @@ def test_each_resolved_line_names_one_crop_of_its_page_in_the_city_s_file() -> N
     )
     assert tuple(header) == CROP_HEADER
     crops = [dict(zip(CROP_HEADER, line, strict=True)) for line in lines]
+    parsed = parsed_cells(OLDER)
     for crop in crops:
         assert crop["sha256"] == versions()[crop["edition"]].sha256, crop
+        refs = [
+            ref
+            for column in crop["columns"].split(",")
+            for ref in cell_refs(
+                parsed[(crop["edition"], crop["entity_id"], crop["entity_qualifier"], column)][1]
+            )
+        ]
+        boxes = {
+            word.ref: word.box
+            for number in {ref.page for ref in refs}
+            for word in fixture_page(stem(crop["edition"], number)).words
+        }
+        box = Box.around(boxes[ref] for ref in refs)
+        sides = (box.x0, box.top, box.x1, box.bottom)
+        assert crop["cell_box"] == ",".join(f"{side:.2f}" for side in sides), crop
     drawn = unique(
         ((crop["edition"], crop["entity_id"], crop["entity_qualifier"], column), crop["page"])
         for crop in crops
