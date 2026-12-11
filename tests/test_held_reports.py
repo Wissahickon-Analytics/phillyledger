@@ -3,36 +3,47 @@ from hashlib import sha256
 from pathlib import Path
 
 import pytest
-from packages.datadesk.tests.fixtures.p1 import TEXT_RUNS
-from tests.test_qcmr_positions import BY_EDITION, checked_table, context
+from packages.datadesk.tests.fixtures.p1 import ALL_RUNS, TEXT_RUNS, P1Run
+from packages.datadesk.tests.shell.fakes import DictCache
+from tests.test_qcmr_positions import BY_EDITION, checked_table, context, repo
 from tests.test_registry_data import REPO, versions
 
 from checkedtables.checks.report import render_text
 from checkedtables.refs import Sha256
+from checkedtables.words import Document
 from datadesk.core.checks.run import check_all
 from datadesk.core.context import RepoSnapshot
 from datadesk.core.domain import DocumentVersion
-from datadesk.core.parse_plan import ParseJob, parse_context, run_parse_job
+from datadesk.core.ocr import OcrPage, ocr_pages
+from datadesk.core.parse_plan import ParseJob, ocr_word_key, parse_context, run_parse_job
+from datadesk.core.records import records_for
 from datadesk.core.tables.qcmr_positions import TABLE, parse
 from datadesk.shell.adapters.pdf_pdfplumber import PdfPlumberReader
+from datadesk.shell.adapters.s3 import s3_store
 from datadesk.shell.gather import gather_repo
+from datadesk.shell.ports import ObjectStore
+from datadesk.shell.run_parse import decode_ocr, merged_document
+from datadesk.shell.settings import MissingSettings, load_settings
 
 HELD_PDFS = "DATADESK_HELD_PDFS"
-PARSED = ("2014-03-31", "2026-06-30")
+EVERY = ("2007-09-30", "2026-06-30")
+TEXT = ("2014-03-31", "2026-06-30")
 
 
-def held_reports() -> list[tuple[str, DocumentVersion, Path]]:
+def held_reports(
+    span: tuple[str, str], runs: tuple[P1Run, ...]
+) -> list[tuple[str, DocumentVersion, Path]]:
     folder = os.environ.get(HELD_PDFS)
     if not folder:
         pytest.skip(f"set {HELD_PDFS} to a folder that holds the archived QCMR reports")
-    first, last = PARSED
+    first, last = span
     indexed = {
         name: version
         for name, version in versions().items()
         if version.edition.series == "qcmr"
         and first <= version.edition.period.end.isoformat() <= last
     }
-    assert sorted(indexed) == sorted(run.edition for run in TEXT_RUNS)
+    assert sorted(indexed) == sorted(run.edition for run in runs)
     held = {
         Sha256(sha256(path.read_bytes()).hexdigest()): path for path in Path(folder).glob("*.pdf")
     }
@@ -41,11 +52,27 @@ def held_reports() -> list[tuple[str, DocumentVersion, Path]]:
     return [(name, version, held[version.sha256]) for name, version in sorted(indexed.items())]
 
 
+def archived_scan(store: ObjectStore, pages: tuple[OcrPage, ...]) -> Document:
+    cache = DictCache()
+    decode_ocr(store, cache, pages)
+    return merged_document(cache, [ocr_word_key(page) for page in pages])
+
+
+@pytest.mark.enable_socket
 def test_each_held_report_parses_whole() -> None:
+    reports = held_reports(EVERY, ALL_RUNS)
+    try:
+        store = s3_store(load_settings(os.environ))
+    except MissingSettings as error:
+        pytest.skip(f"the words of the scans are their archived envelopes: {error}")
     reader = PdfPlumberReader()
-    for name, version, path in held_reports():
+    for name, version, path in reports:
         run = BY_EDITION[name]
-        doc = reader.words(path.read_bytes(), version.sha256, ())
+        pages = ocr_pages(records_for(repo().records, version.sha256, version.edition.period))
+        if pages:
+            doc = archived_scan(store, pages)
+        else:
+            doc = reader.words(path.read_bytes(), version.sha256, ())
         result = parse(doc, context(name))
         checked_table(result, run)
         commentary = [
@@ -55,7 +82,7 @@ def test_each_held_report_parses_whole() -> None:
 
 
 def test_each_held_report_passes_its_gate() -> None:
-    reports = held_reports()
+    reports = held_reports(TEXT, TEXT_RUNS)
     repo = gather_repo(REPO)
     assert isinstance(repo, RepoSnapshot), repo
     reader = PdfPlumberReader()

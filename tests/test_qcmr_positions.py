@@ -12,7 +12,6 @@ from packages.datadesk.tests.fixtures.p1 import (
     OLDER_RUNS,
     RUNS,
     SCAN_RUNS,
-    TEXT_RUNS,
     P1Run,
 )
 from tests.test_p1_pages import MARK, fixture_page, stem
@@ -31,6 +30,7 @@ from checkedtables.lines import page_lines
 from checkedtables.pipeline import CutPages
 from checkedtables.refs import WordRef
 from checkedtables.table import Row, RowKey, RowKind, Severity, Table
+from checkedtables.text import normalize_label
 from checkedtables.words import Document, Page, Word
 from datadesk.core.checks.run import check_all
 from datadesk.core.context import Failed, ParseContext, Parsed, ParseResult, RepoSnapshot
@@ -40,17 +40,62 @@ from datadesk.core.tables.qcmr_positions import COLUMNS, TABLE, parse
 from datadesk.shell.gather import gather_repo
 
 ROOT = RowKey.of(line="total_all_funds")
-SECOND_QUARTER_2008 = "qcmr:2007-12-31:none"
 BY_EDITION = {run.edition: run for run in ALL_RUNS}
+SCANS = {run.edition for run in SCAN_RUNS}
 OLDEST = "2014-03-31"
+FIRST = "2007-09-30"
 FOOTNOTE = re.compile(r"\(\d\) ")
 NOTICE = "NOTE: The material in this report is preliminary"
 DIGIT = re.compile(r"\d")
-# Each department and group label that the 100 grid pages print, without its footnote mark, with
-# the entity of its row. A label that names its entity in some editions only is in SCOPED with
-# them: the two seams (QPOS-Q12, decision 21), and Fleet Management and Office of Arts and
-# Culture with the names that replace them.
+# Each department and group label that the 152 grid pages print, without its footnote mark or
+# the page number in its margin, with the entity of its row. A label that names its entity in
+# some editions only is in SCOPED with them: the two seams (QPOS-Q12, decision 21), and Fleet
+# Management and Office of Arts and Culture with the names that replace them. The scans' OCR
+# spellings, as Sherlff, are aliases bound to their files (QPOS-Q09).
 PRINTED_ENTITIES = {
+    "Atwater Kent Musoum": "phl_dept_atwater_kent_museum",
+    "Bd. of Pensions": "phl_dept_board_of_pensions",
+    "Bd. of Revision of Taxes": "phl_dept_board_of_revision_of_taxes",
+    "Board of Building Standards": "phl_dept_l_and_i_board_of_building_standards",
+    "Board of L & I Review": "phl_dept_l_and_i_board_of_l_and_i_review",
+    "Camp William Penn": "phl_dept_camp_william_penn",
+    "Capital Program Office, Mayor-": "phl_dept_capital_program_office",
+    "City Rep. / Commerce": "phl_group_city_representative_commerce",
+    "Clerk of Quarter Sessions": "phl_dept_clerk_of_quarter_sessions",
+    "District Attorney . Total": "phl_dept_district_attorney",
+    "District Attorney Total": "phl_dept_district_attorney",
+    "Division of Technology": "phl_dept_office_of_innovation_and_technology",
+    "Fairmount Park": "phl_dept_fairmount_park",
+    "Fire Total": "phl_dept_fire",
+    "Information Services, Mayor's Office of": "phl_dept_office_of_innovation_and_technology",
+    "Managing Director (MDO)": "phl_dept_managing_directors_office",
+    "Mayor": "phl_dept_mayors_office",
+    "Mayor - Office of Arts and Culture": "phl_dept_office_of_arts_and_culture",
+    "Mayor - Office of the Inspector General": "phl_dept_office_of_the_inspector_general",
+    "Mayor's Office of Comm. Svcs.": "phl_dept_mayors_office_of_community_empowerment_and_oppo",
+    "Mayor's Office of Transportation": "phl_dept_mayors_office_of_transportation_and_utilities",
+    "Off. of Behavioral Hith/Mental Retard. Svcs.": (
+        "phl_dept_office_of_behavioral_health_and_intellectual_dis"
+    ),
+    "Off. of Behavioral Hlth/Mental Retard. Svcs.": (
+        "phl_dept_office_of_behavioral_health_and_intellectual_dis"
+    ),
+    "Off. of Supportive Housing": "phl_dept_office_of_homeless_services",
+    "Off.of Supportive Housing": "phl_dept_office_of_homeless_services",
+    "Office of Behavioral Hith/Intel. disAbility": (
+        "phl_dept_office_of_behavioral_health_and_intellectual_dis"
+    ),
+    "Office of Housing and Community Develop.": (
+        "phl_dept_office_of_housing_and_community_development"
+    ),
+    "Personnel": "phl_dept_office_of_human_resources",
+    "Police Total": "phl_dept_police",
+    "Recreation": "phl_dept_recreation",
+    "Sherlff": "phl_dept_sheriff",
+    "Streets . Sanitation": "phl_dept_streets_sanitation",
+    "Streets Sanitation": "phl_dept_streets_sanitation",
+    "Zoning Board of Adjustment": "phl_dept_l_and_i_zoning_board_of_adjustment",
+    "Zoning Code Commission": "phl_dept_zoning_code_commission",
     "Atwater Kent Museum": "phl_dept_atwater_kent_museum",
     "Auditing (City Controller's Office)": "phl_dept_auditing_city_controllers_office",
     "Aviation": "phl_dept_aviation",
@@ -144,20 +189,21 @@ PRINTED_ENTITIES = {
 
 
 def within(first: str, last: str) -> set[str]:
-    return {run.edition for run in TEXT_RUNS if first <= run.edition.split(":")[1] <= last}
+    return {run.edition for run in ALL_RUNS if first <= run.edition.split(":")[1] <= last}
 
 
 SCOPED = (
+    ("Streets", "phl_dept_streets", within(FIRST, "2013-06-30")),
     ("Streets", "phl_group_streets_sanitation", within("2017-09-30", "2025-06-30")),
     ("Streets", "phl_dept_streets", within("2025-09-30", LAST)),
-    ("Commerce", "phl_group_commerce_aviation", within(OLDEST, "2023-06-30")),
+    ("Commerce", "phl_group_commerce_aviation", within("2008-09-30", "2023-06-30")),
     ("Commerce", "phl_dept_commerce", within("2023-09-30", LAST)),
-    ("Fleet Management", "phl_dept_fleet_management", within(OLDEST, "2021-09-30")),
+    ("Fleet Management", "phl_dept_fleet_management", within(FIRST, "2021-09-30")),
     ("Fleet Services", "phl_dept_fleet_management", within("2021-12-31", LAST)),
     (
         "Office of Arts and Culture",
         "phl_dept_office_of_arts_and_culture",
-        within(OLDEST, "2024-12-31"),
+        within("2013-09-30", "2024-12-31"),
     ),
     ("Creative Philadelphia", "phl_dept_office_of_arts_and_culture", within("2025-03-31", LAST)),
 )
@@ -223,16 +269,10 @@ def test_each_edition_parses() -> None:
     names = [column.name for column in COLUMNS]
     for run in ALL_RUNS:
         result = parsed(run.edition)
-        assert isinstance(result, Parsed), f"{run.edition}: {result}"
-        (table,) = result.tables
-        assert table.pages == run.grid, run.edition
-        assert len(table.rows) == run.rows, run.edition
+        table = checked_table(result, run)
         assert [column.name for column in table.columns] == names, run.edition
         for page in cut_of(result).pages:
             assert [name for name, _ in page.binding.captions] == names, (run.edition, page.number)
-        blocks = [finding for finding in result.findings if finding.severity is Severity.BLOCK]
-        # Decision 5 withholds FY2008 Q2, so its parse may block
-        assert blocks == [] or run.edition == SECOND_QUARTER_2008, run.edition
     assert sum(len(table_of(run.edition).rows) for run in RUNS) == 1174
     assert sum(len(table_of(run.edition).rows) for run in OLDER_RUNS) == 1846
     assert sum(len(table_of(run.edition).rows) for run in SCAN_RUNS) == 1628
@@ -349,12 +389,15 @@ def printed_entities(edition: str) -> dict[str, str]:
 @cache
 def page_words(edition: str, number: int) -> tuple[float, dict[WordRef, Word]]:
     page = fixture_page(stem(edition, number))
-    return min(rule.box.x0 for rule in page.rules), {word.ref: word for word in page.words}
+    left = min((rule.box.x0 for rule in page.rules), default=0.0)
+    return left, {word.ref: word for word in page.words}
 
 
 def printed_label(edition: str, row: Row) -> str:
     left, words = page_words(edition, row.page)
     kept = [words[ref] for ref in row.label_words]
+    if edition in SCANS and row.label.line_no is not None:
+        kept = kept[1:]
     return " ".join(w.text for w in kept if w.box.x1 >= left and not MARK.fullmatch(w.text))
 
 
@@ -365,7 +408,7 @@ def test_each_department_label_is_a_registry_label() -> None:
     }
     printed: set[tuple[str, str]] = set()
     resolved: dict[str, int] = {}
-    for run in TEXT_RUNS:
+    for run in ALL_RUNS:
         table = table_of(run.edition)
         version = versions()[run.edition]
         end = version.edition.period.end
@@ -389,13 +432,22 @@ def test_each_department_label_is_a_registry_label() -> None:
                 for name in written_spellings(row.entity, year, version.sha256)
                 for form in forms[row.entity]
             }
-            assert label in spellings, (run.edition, label, row.entity)
+            if run in SCAN_RUNS:
+                # The parse matches a scan's label through normalize_label, as "Fire Total"
+                found = normalize_label(label) in {normalize_label(s) for s in spellings}
+            else:
+                found = label in spellings
+            assert found, (run.edition, label, row.entity)
             printed.add((label, row.entity))
-            span = "newer" if run in RUNS else "older"
+            span = "scans" if run in SCAN_RUNS else "newer" if run in RUNS else "older"
             resolved[span] = resolved.get(span, 0) + 1
         kinds = {row.kind for row in table.rows if row.entity is None}
         assert kinds <= {RowKind.BREAKDOWN, RowKind.TOTAL}, run.edition
-    assert resolved == {"newer": 1174 - 20 - 6 * 20, "older": 1846 - 30 - 6 * 30}
+    assert resolved == {
+        "scans": 1628 - 26 - 6 * 26,
+        "newer": 1174 - 20 - 6 * 20,
+        "older": 1846 - 30 - 6 * 30,
+    }
     assert printed == {*PRINTED_ENTITIES.items(), *((label, e) for label, e, _ in SCOPED)}
 
 
@@ -699,7 +751,8 @@ def test_both_margin_digits_are_the_prefix_of_their_row_through_2023_03_31() -> 
 
 def test_the_sideways_page_number_is_the_only_margin_digit_of_the_scans() -> None:
     # QPOS-Q10: the page number prints sideways in the left margin, and Textract reads it as
-    # one word, as two (2007-09-30 page 41: 2 and 5) or as noise (2013-03-31 page 38: - 1 2 -)
+    # one word, as two (2007-09-30 page 41: 2 and 5, 2012-06-30 page 39: -28- and a second -)
+    # or as noise (2013-03-31 page 38: - 1 2 -)
     numbered = 0
     for run in SCAN_RUNS:
         for row in table_of(run.edition).rows:
@@ -711,7 +764,7 @@ def test_the_sideways_page_number_is_the_only_margin_digit_of_the_scans() -> Non
             assert margin.box.x1 < min(word.box.x0 for word in label) < 70, run.edition
             assert re.fullmatch(r"[-\d ]+", row.label.line_no), (run.edition, row.label.line_no)
             numbered += 1
-    assert numbered == 48
+    assert numbered == 49
 
 
 def test_every_cell_is_a_count_and_the_one_in_parentheses_of_2025_06_30_is_minus_one() -> None:

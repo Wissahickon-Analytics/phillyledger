@@ -422,7 +422,7 @@ def test_every_spelling_the_positions_rows_take_from_the_files_is_printed_on_a_g
         if isinstance(row.labels, SchemaLabels)
         for text in row.labels.labels
     }
-    assert (len(printed), len({normalize_label(text) for text in printed})) == (116, 108)
+    assert (len(printed), len({normalize_label(text) for text in printed})) == (115, 108)
     assert {normalize_label(text) for text in spelled | aliases | labels} == {
         normalize_label(text) for text in printed
     }
