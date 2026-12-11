@@ -692,3 +692,387 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     argument(s) (AUDIT_ONLY_PLACEHOLDER)`. A secret reaches it only when it is typed as an
     argument. The sentence of `CLAUDE.md` on typer's traceback printing now says that a line
     passes through `hide_keys` once a command has loaded its settings.
+- **Follow-ups after step 7** (December 11, 2026). Step 7's pull requests, 82, 83 and 85 to 91,
+  found these and did not fix them. The owner picks the ones a cleanup pull request fixes. An id
+  such as 86-14 is follow-up 14 of pull request 86. Pull request 90 numbers no follow-up, so its ids
+  count its list in order. Where one follow-up was carried by a later pull request, both ids are
+  given.
+  - `test_the_saved_folder_gives_the_56_older_reports_once` compares the committed lines with the
+    lines the replay plans to add, not with the index it writes. Codex made the rendered index write
+    64 zeros for March 2014's sha, and the three L1 tests passed. From Codex's read of the fix,
+    under rule 2 (82-1, pull request 82).
+  - A record of a superseded version is never checked by `check_all`, which reads the records of
+    each edition's current file. No such record exists (82-2, pull request 82).
+  - `load_records` accepts a records file whose stem names no edition, such as `qcmr_2007_99_99`, or
+    that sits under another series' folder, and such a record waits forever. At fetch its scan is
+    refused as `period_unreadable`, which shows it (82-3, pull request 82).
+  - `Capture.edition` builds a fiscal quarter for any series. A capture of a monthly series needs
+    its own rule, which step 13's Wayback lookups bring (82-4, pull request 82).
+  - Until S7-D's word jobs use them, each of the 26 scans' gates holds `unused_record` for its word
+    source, beside its failed parse (82-5, pull request 82). Closed by pull requests 86 and 88: at
+    the head of pull request 91, `datadesk check` gives no `unused_record` on any gate.
+  - `_scanned` (`core/fetch.py`) lets a whole-file OCR record with a compared source skip the cover
+    too, where item 7 of the plan defines a scan with no compared source. No committed record has a
+    compared source (82-6, pull request 82). Closed by pull request 85, which lists "**Follow-up 6
+    of pull request 82.** `_scanned` in `datadesk/core/fetch.py` lets a word source skip the cover
+    only when it has no compared source, as shape 7 defines a scan."
+  - A fetch can index a different, cover-confirmed file for an edition whose scan record waits, and
+    the next `gather_repo` then refuses the checkout as `records_wrong_edition`. The fetch should
+    hold the new index and the records to that rule before it writes (82-7, pull request 82).
+  - A new version of a scan cannot enter. Its record is `records_wrong_edition` while the index
+    holds the older version, and with no record its fetch is `period_unreadable` (82-8, pull request
+    82).
+  - `check_all` counts a record as used within one dataset, so a record that one dataset's parse
+    used is `unused_record` in another dataset of the same file. It matters when a second QCMR
+    dataset lands (82-9, pull request 82).
+  - `load_records` refuses two word sources of one file even when their pages do not overlap, where
+    design section 6.1 keys a word source by the document's sha and the page (82-10, pull request
+    82).
+  - The first unreadable records file hides the findings of the others, where design section 4
+    promises every finding of the checkout (82-11, pull request 82).
+  - `Capture` accepts a capture address whose captured URL has no host (82-12, pull request 82).
+  - The inventory's `browser_sha256` for the Wayback row holds the saved file's sha256, though no
+    browser fetched that file. The plan's witness for it is its SHA-1 against the capture index's
+    digest (82-13, pull request 82).
+  - Design section 2.2 keeps the acknowledgments in `data/acks/<dataset>/<stem>.toml`, and section
+    8.4 in `<edition id>.toml`. The plan names the stem, and S7-G settles it (82-14, pull request
+    82). Closed by pull request 89: design sections 2.2 and 8.4 both name `<stem>.toml`.
+  - Docstrings of `core/domain.py` are now false for the new lines. "At fetch the two are equal
+    unless a PRINTED_PERIOD note confirms another period" and "as `confirm_period` confirmed it at
+    fetch" miss the 26 scans' null periods, and "The listing's title for the file, as printed"
+    misses the capture's title, which no listing prints (call 1). Design section 2.2 says `listing
+    title, verbatim` too (82-15, pull request 82).
+  - The docstring of `shell/loaders/findings.py` still names three TOML loaders and three prefixes.
+    `loaders/records.py` is a fourth, with the prefix `records` (82-16, pull request 82).
+  - `docs/deviations/step-07.md` says the two tests after
+    `test_load_records_refuses_a_word_source_it_cannot_use` show each refusal. The wrong-edition
+    refusals are in the fourth test after it, and the missing folder is in `test_gather.py` (82-17,
+    pull request 82).
+  - `plan_watch` asks for a capture once for each listing of its source. Two listings of `qcmr` give
+    two requests for FY2009 Q4. No command passes two listings today. It matters for the step that
+    gives a source several listing pages (RTT-Q01) (82-18, pull request 82).
+  - `test_a_page_with_two_turned_glyphs_reads_as_it_is_shown` holds only the first three words of
+    its page. Codex made the adapter drop each word whose first glyph runs up the page, and both
+    cases still passed, with `['TABLE', 'P-1', 'QUARTERLY', '3', '6']` read as `['TABLE', 'P-1',
+    'QUARTERLY']`. The held test of the four real pages still matches the reader at `f0dfe48` in
+    full (83-1, pull request 83).
+  - `_turn` counts a steep slant as a quarter turn. A portrait page whose one string is drawn at 60
+    degrees reads as rotation 90 at 792 by 612, where the same string drawn upright reads as 0 at
+    612 by 792. Every page of the 76 indexed reports that turns has a majority of exact quarter
+    turns (83-2, pull request 83).
+  - A `/Rotate` that is an integer but not a multiple of 90 splits the frame on a page that turns.
+    With `/Rotate 45` on the suite's sideways page, `words` gives rotation 135 at 612 by 792 with
+    one glyph to a word, while `render` turns pdfium's image to 792 by 612. No page of the 77 saved
+    files has such a `/Rotate`. The smallest fix refuses it in `_frame`. Step 4's follow-up 49-2 is
+    the same input (83-3, pull request 83).
+  - `_frame`'s docstring says that every glyph but two of the sideways P-1 pages runs up the page.
+    FY2014 Q4 page 47 has 2,185 such glyphs and 3 upright ones, and page 48 also has 3 (83-4, pull
+    request 83).
+  - Auditing (City Controller's Office) prints 124, 1 and 125 as its June 30, 2019 count in FY2019
+    Q4 and 124, 0 and 124 as its prior year in FY2020 Q1, and TOTAL ALL FUNDS moves by 1 with it.
+    Both publish under their editions. The cross-edition check of design section 6.4 would flag it
+    (85-1, pull request 85).
+  - `_title_findings` compares the printed date as text, `JUNE 30, 2026`. A scan whose OCR reads
+    `JUNE 30. 2009` gives `period_mismatch`, which S7-F may meet (85-2, pull request 85).
+  - The P-1 parser holds 181 lines against design section 12's estimate of 90, 34 more than at S7-B
+    (`docs/progress.md`) (85-3, pull request 85).
+  - Design section 5.1 says each grid page's title "must print `PERIOD ENDING` with the edition's
+    period end", and its next sentence says a page that prints no date gives no finding of its own.
+    With both grid dates taken off FY2026 Q4, the gate passes and its 630 rows publish under
+    2026-06-30. Codex marked it blocking under rule 5; the pull request made it a follow-up, since
+    the sentence states a parse rule, not a published value, label or period. The cleanup cuts "must
+    print" to what the code holds (85-4, pull request 85).
+  - `_PERIOD_ENDING` matches `PERIOD` in capitals alone, so a page that prints `FOR THE Period
+    ENDING JUNE 30, 2025` gives no date and no finding, and the gate of FY2026 Q4 passes.
+    `_FISCAL_YEAR` takes the first four digits, so `FISCAL YEAR 20260` reads as 2026. All 100 grid
+    pages print one matching date and two matching headings (85-5, pull request 85).
+  - The year limits on the department names `Commerce` (`first_fy = 2024`) and `Streets` (through
+    FY2013 and from FY2026) hold in every table, since a name has no table scope. So step 8's O-2
+    reader will find no department for the `Commerce` and `Streets` that O-2 of FY2017 prints, pages
+    26 and 27. The plan of step 8 needs a table scope there (85-6, pull request 85).
+  - `phl_group_streets_sanitation` lists `phl_dept_streets` and `phl_dept_streets_sanitation` as its
+    members, while call 1 makes the 519 Transportation positions of FY2017 Q4 a department of their
+    own. So the registry does not show that Transportation joins the group in FY2018. No release
+    file holds a group's members yet, but design section 7.2 publishes the registry as its own
+    dataset (85-7, pull request 85). Closed by decision 33, as the pull request's own text says:
+    "**Settled by the owner's answer to call 1:** with one Streets department, `phl_dept_streets` is
+    the member that holds the 519, so no work remains once S7-F applies the answer." Pull request 88
+    applied it: "`phl_dept_streets_transportation` is gone."
+  - `test_a_label_drops_the_margin_digits_and_keeps_its_mark` reads the 20 newer editions alone,
+    while QPOS-Q10 in `docs/evidence/coverage.tsv` now claims every grid page from FY2014 Q3. A
+    mutant of `parse_label` that keeps a one-word prefix released `2 Sheriff` and `5 Streets -
+    Sanitation` on FY2015 Q1 page 44 with the label tests passing (85-8, pull request 85).
+  - Design section 3.2, rule 6 of `plan_fetch`, still says a record that gives a file "to OCR with
+    no pages named" skips the cover. Section 6.3 and `_scanned` add "with no compared source" (85-9,
+    pull request 85).
+  - The docstring of `_title_findings` says every grid page of the 50 text editions prints `JUNE 30,
+    2026`. FY2014 Q3 page 43 prints `MARCH 31, 2014`, so June 2026 is an example (85-10, pull
+    request 85).
+  - ENT-Q64 in `docs/evidence/coverage.tsv` still says any printed Streets form of FY2014 to FY2017
+    is `unknown_row`, beside QPOS-Q12's new sentence that `Streets - Sanitation` and `Streets -
+    Transportation` are rows of their own (85-11, pull request 85).
+  - The rows file's comment on the FY2018 Planning rows cites no dossier id. ENT-Q40 records that
+    page (`CLAUDE.md`, Code) (85-12, pull request 85).
+  - Under call 1, decision 32 covers six cells this head releases: the prior year of `Streets -
+    Transportation` in FY2014 Q3 and Q4, 525, 0 and 525, held under
+    `dept=phl_dept_streets_transportation` with `value_year` 2013. They equal the June 30, 2013
+    count of `Streets` as the old pipeline read the FY2013 Q4 scan. S7-F adds the record if call 1
+    stands (85-13, pull request 85). Closed by decision 33, as the pull request's own text says:
+    "**Settled by the owner's answer to call 1:** with one Streets department, the six cells are the
+    department's own prior year and no record leaves them out. S7-F still confirms the 525 when it
+    reads the FY2013 Q4 scan." Pull request 88 confirmed it: "FY2013 Q4 page 45 prints 525 as the
+    Streets `actual_total` of June 30, 2013, a Textract word at confidence 99.9".
+  - Design section 5.1 says step 7 built `_title_findings` "as shown", while the sketch's messages
+    are `f"prints {dates}"` and `f"prints {headings}"` and the code's are `"the title prints ...,
+    not ..."` and `"the headings print fiscal years ..., not ..."` (85-14, pull request 85).
+  - The command's spend test passes when `ocr --spend` spends only the first planned page (rule 2,
+    L3, found in the fix diff). The command test archives the first envelope before it runs, and the
+    two-file test calls `run_ocr` directly. With `cli.py` changed to pass `plan.ocr_missing[:1]`,
+    the five changed test modules still pass. The command passes the whole of `plan.ocr_missing`
+    today (86-1, pull request 86).
+  - `CLAUDE.md` says the approved contract run "calls Textract once", while the executor tries a
+    call up to three times while it raises `EffectError` (design section 4.3). One page, up to three
+    tries (86-2, pull request 86).
+  - Two `ocr --spend` runs planned before either writes can each ask for the same page. The
+    create-only put keeps one envelope, and both calls are paid. Design section 4.3 says a page
+    whose envelope exists is never asked for again, which holds for runs in turn (86-3, pull request
+    86).
+  - Two calls at once on one `TextractOcr` can return each other's body, since each call keeps the
+    last body of the client's `before-parse` event. The command calls the adapter one page at a time
+    (86-4, pull request 86).
+  - `check_all` counts an OCR word source as used from the records alone, so an OCR record of a file
+    read from its text layer would count as used. No record does this (86-5, pull request 86).
+  - `datadesk crops` reads the text layer and draws with no turn, so a scan's page comes out on its
+    side (FY2009 Q4 page 34: `'TABLE P-1': no line`). Shape 4 asks every crop to use the page's
+    frame (86-6 and 90-8, pull requests 86 and 90). The crops and labeled pages of pull request 90
+    were drawn by scratch scripts that call `PdfPlumberReader.render` with the records' turn.
+  - `render` reports a page's size from its boxes, so a PDF whose crop box is smaller than its media
+    box would give the envelope a size other than the image's. All 52 declared pages draw at the
+    size they report (86-7, pull request 86).
+  - `datadesk fixture` reads a scan's page from the word cache when it holds the page, so it writes
+    a fixture after the envelope is gone, where its docstring says `KeyError` (86-8, pull request
+    86).
+  - `Turn` is an `IntEnum`, where `CLAUDE.md` asks for a `StrEnum` for closed lists. Call 8 of the
+    pull request (86-9, pull request 86).
+  - Two `TablePages` records of one file for two tables that name one page with two turns give two
+    OCR pages of one number, and `merged_document` raises `ValueError` where a loader finding would
+    be clearer. No record does this (86-10, pull request 86).
+  - `parse_snapshot`'s `list` and `decode_ocr`'s reads are not tried again, as `extract_words` is
+    not (73-10 of pull request 73) (86-11, pull request 86).
+  - `Page` refuses `bold` on an OCR page and not `size`. Textract gives no size, and the adapter
+    sets none (86-12, pull request 86).
+  - `render` refuses a turn on a page with glyphs as `EffectError`, which the port says may be tried
+    again. `run_ocr` does not try a draw again, and no record turns a text page (86-13, pull request
+    86).
+  - A scan that waits skips the check that its withheld cells are printed. S7-I's `not_parsed`
+    should keep `ocr_missing` apart in the same way (86-14, pull request 86).
+  - `core/ocr.py` holds 119 lines against its estimate of 90, and `shell/cli.py` 498 against 246, 67
+    more than at S7-C (`docs/progress.md`) (86-15, pull request 86).
+  - Design section 15, step 6's text, still says `OcrNeeded` and `plan_ocr` wait for steps 7 and 8.
+    It is history, and section 3.2 says neither is built (86-16, pull request 86).
+  - `ocr --spend` prints each `wrote` line only after the last page, so a run that stops partway
+    prints none of the envelopes it wrote, and no line counts the calls that `retried` made. A rerun
+    plans only the pages still missing. The paid run's record comes from a listing of the bucket
+    (86-17, pull request 86).
+  - `CLAUDE.md` says `datadesk fixture` reads the archived PDF. For a scan's page it reads the
+    envelope and never the PDF, and design section 11's paragraph on fixtures has the same gap
+    (86-18, pull request 86). Pull request 87 put the envelope in `CLAUDE.md`'s line, and the
+    design's paragraph still has the gap..
+  - Design section 2.2 says "a turn is never silently passed over". A `[[table_pages]]` record with
+    a turn, on a file with no OCR word source, loads and sends nothing to OCR. No record does this
+    (86-19, pull request 86).
+  - Each of the 48 turned pages draws 3,301 pixels wide for 792 points, since pdfium rounds
+    3,300.0000000000005 up, and the decoder multiplies Textract's fractions by 792. So an x is short
+    by one part in 3,301, at most 0.24 points at the right edge. The envelope holds no pixel size
+    and no sha256 of the PNG sent, and an envelope is written once (86-20, pull request 86).
+  - L5 still passes when an `Unreadable` OCR cell takes a reading that turns a letter into a digit
+    (rule 2, found by Codex's read of the fix diff). With `apply_reading` calling `digits_kept` for
+    OCR cells that lex as `Unreadable`, the L5 tests and their neighbours give 141 passed. FY2008 Q1
+    page 40's `actual_other` prints a lone `O`; at the head the reading `0` is refused, and with the
+    mutant it gives `Amount 0`. An L5 test should refuse `O` read as `0` through `assemble` (87-1,
+    pull request 87).
+  - Clause 8 on an OCR page has no test that fails without it (rule 2, found by the Fable read).
+    With `confirms` in `apply_reading` made false, the kit and core tests give 975 passed, and the
+    whole suite 1,817 passed. A test of an OCR join such as `1 37,332,523` would hold it, or the
+    branch could wait for step 8 (87-2, pull request 87).
+  - A null reading on a total withholds its edition, against decision 31. `checks/engine.py` gives a
+    total with no value `rule.missing_total`. On FY2026 Q4 a null reading on `TOTAL ALL FUNDS` gives
+    a failed gate and `ReleaseBlocked`. S7-F must settle this before it records a null reading on a
+    total (87-3, pull request 87). Closed by pull request 88: "**Decision 31 in the engine.** A null
+    reading on a total gave `MISSING_TOTAL`, which stopped its edition (follow-up 3 of pull request
+    87). The engine now gives `MISSING_OPERAND` when a total's cell is `Unreadable`."
+  - A lone `O` or `o` for a printed zero takes only a null reading, since clause 2 of section 16.2
+    starts a number's body with an ASCII digit. Three cells print one: FY2008 Q1 page 40 Civil
+    Service Commission `actual_other`, page 41 Register of Wills `adopted_other`, and FY2008 Q2 page
+    40 Register of Wills `adopted_other`. This is the owner's call, before S7-F records them (87-4,
+    pull request 87). Closed by decision 34, the owner's "Yes" to "Should a checked reading be
+    allowed to read a lone O as 0?", which pull request 88 applied: "Clause 2 of design section 16.2
+    now reads a `seen` of one `O` or one `o` alone as 0 ... Three readings use it."
+  - A null row can be the canonical row of its subject. `vintage.py` picks the canonical row by
+    period end and reads no value. A null reading in a `prior_*` or `adopted_*` cell of a Q4 scan
+    makes the Q4 row canonical with no value, while Q1 to Q3 print the number. This is a publishing
+    call before S7-I, read from the code and not run (87-5 and 88-4, pull requests 87 and 88). Pull
+    request 88 counts 28 such null readings, all in FY2008 Q2, where FY2008 Q1 prints a number, so
+    no null row publishes while FY2008 Q2 is withheld. Pull request 91 holds that with a test.
+  - Design section 5.1 has three lines the diff did not bring up to date: `_LINE_NO` still reads
+    `r"(?:\d{1,2}|I)"`; its note on the FY2010 blank variance cells says `MISSING_OPERAND` "never
+    blocks", where they now block as `blank_cell` unless a note names them; and its comment `#
+    scans, with a note only` beside `illegible_pages` is narrower than the code (87-6 and 88-11,
+    pull requests 87 and 88). The `_LINE_NO` line also lacks the lone dash that pull request 88
+    added.
+  - The loader and the cell test clause 1 on different texts. `load_records` tests a reading against
+    its whole `seen`, and `apply_reading` tests an `Amount` less its mark words. So a record that
+    reads `$ 2.8 1` as `2.8` is refused at load and would apply to the cell, and `2.81` loads and is
+    refused at the cell. No cut cell of the 52 scanned pages lexes with a mark. `docs/plan-notes.md`
+    leaves it to step 8 (87-7, pull request 87).
+  - A reading may add a sign to a cell that prints none (`29.1` read as `(29.1)`), as design section
+    3.1 allows, and an `Unreadable` cell keeps a raised footnote digit in its text. Both are in the
+    same note (87-8, pull request 87).
+  - Two OCR words that overlap across the page never share a line, so a stacked word on a later scan
+    would open a line of its own. No body line of the 52 pages splits (87-9, pull request 87).
+  - No test reaches provenance for a `Dash`, `NotApplicable` or `Text` cell with words (the rest of
+    68-13) (87-10, pull request 87).
+  - Module sizes: `core/release/rows.py` 306 (estimate 180), `shell/cli.py` 566 (246),
+    `shell/report.py` 217 (140), `assemble.py` 167 (140), `lex.py` 248 (230) and `lines.py` 133
+    (120) (87-11, pull request 87).
+  - A `HEADER_ILLEGIBLE` note whose `printed` is a space, or a fragment such as `inan`, still names
+    its page, since the test is a substring. On a page whose two groups trade places, such a note
+    binds by position and the swap passes the gate. The loader could refuse a blank `printed`
+    (87-12, pull request 87).
+  - A parse result whose table holds a `Blank` where the cut holds a word passes `check_all` and
+    publishes a null row, since provenance returns early for a cell with no refs. Only a hand-edited
+    parse shows it. Provenance could hold a `Blank` to a lane with no word (87-13, pull request 87).
+  - A `BLANK_CELL` note with an empty reason loads and passes the gate, while a reading with one is
+    refused. Hard rule 4 asks for a reason (87-14, pull request 87).
+  - One `BLANK_CELL` note clears every blank cell of its column on its page that prints the same
+    label, such as the two `Civilian` rows of FY2026 Q4 page 33 (call 6) (87-15, pull request 87).
+  - A low-confidence OCR dash or `N/A` cannot take a null reading: `assemble` offers the reading to
+    the mark before the floor. No cell of the 52 pages lexes as either (87-16, pull request 87).
+  - Four scan cells with a word under the floor are `Unreadable` with `not_a_number`, not
+    `low_confidence`: `O` on FY2008 Q1 pages 40 and 41, and `12B` and `o` on FY2008 Q2 pages 39 and
+    40. `floored` keeps an `Unreadable` cell's own reason (87-17, pull request 87).
+  - `run_fetch` still passes no notes to `plan_fetch`, though the note loader now exists (section
+    4.2) (87-18, pull request 87).
+  - The sheet test checks the ids a sheet returns, not what the PNG draws, so a sheet that drops its
+    last crop passes (87-19, pull request 87).
+  - `datadesk readings` reads each PDF once, with no retry, where section 9 asks for up to three
+    attempts on an S3 effect error (87-20, pull request 87).
+  - `_found_in` joins words with a trailing space, so a group regex anchored with `$` never matches
+    on a page with no rule (87-21, pull request 87).
+  - Two lanes with one caption in one group on a page with no rule bind one column, and the second
+    is `column_unbound` (87-22, pull request 87).
+  - `test_each_word_fixture_regenerates_byte_identical` covers the 116 text fixtures only. The 52
+    OCR fixtures were written once, in `2a464c6` (87-23, pull request 87).
+  - FY2008 Q2 City Planning Commission `adopted_total` confirms 63. FY2008 Q1 prints 53 for the same
+    adopted cell, the row prints 49 + 4, and the first glyph has the filled shape that the null
+    records call "5 or 6". It reads as a null reading. Of the 354 prior-year and adopted cells the
+    two editions share, it is the only value that differs (88-1, pull request 88). Pull request 88
+    says its first three "are of FY2008 Q2 alone, which decision 5 withholds, and settle at your
+    look at its sheet."
+  - The seven "other digits" reasons. Each disputed glyph is filled like the 33, and Textract's
+    number ties its row in all seven (442 + 144 = 586, 2,425 + 78 = 2,503, 7,508 + 166 = 7,674, 54 +
+    2 = 56, among them). The true reason is that the crop cannot be read with confidence. District
+    Attorney `prior_total`'s reason names the last digit, and the first is the one in doubt (88-2,
+    pull request 88).
+  - Which FY2008 Q2 cells are null follows the eye, not the page. 15 of the 40 nulls are on words at
+    or above the floor, 213 other such words with a 5, 6 or 8 on the same two pages have no reading,
+    and eight confirmations that hold a 5, 6 or 8 carry the same doubt. No null was chosen to tie a
+    sum (88-3, pull request 88).
+  - `label_printed` on a scan is Textract's words. `Hith` for `Hlth` in 190 release rows, and no
+    dash in `Streets Sanitation` (14 editions), `District Attorney Total` (13), `Police Total` (24)
+    and `Fire Total` (26), where the pages print one. Design section 2.2 defines the field as "the
+    label's words", so the code holds to it. Whether a scan's label should carry the page's spelling
+    is the owner's call (88-5 and 90-6, pull requests 88 and 90). Pull request 90 lists the released
+    spellings: `Sherlff` in FY2008 Q1, `Off. of Behavioral Hith/Mental Retard. Svcs.` in 13
+    editions, `District Attorney Total` without the hyphen in 7, and `Off. of Supportive Housing` in
+    17 where the page prints `Off.of`.
+  - City Representative's 12 prior-year zeros of FY2009 Q1 to Q4 release, dated June 30, 2008, when
+    P-1 printed only the combined `City Rep. / Commerce` row. Decision 23 withheld Aviation's like
+    zeros. The owner's call under decision 32 (88-6, pull request 88).
+  - C5's wrong-record test uses one quarter-turned scan. A planted branch that ignores the record of
+    an upright scan passes it. The parser reads no turn (88-7, pull request 88).
+  - The registry spelling test compares normalized text, so an official name that no grid prints,
+    such as `PERSONNEL`, passes (88-8, pull request 88).
+  - Three moves between rows with no page note: Clerk of Quarter Sessions into the First Judicial
+    District at FY2011 Q2, the Mayor's offices of Arts and Culture and of the Inspector General at
+    FY2010 Q1, and Capital Program Office at FY2010 Q1. Each row keeps its own entity and prints its
+    own prior year, so no key, entity or withheld record changes (88-9, pull request 88).
+  - The 12 `BLANK_CELL` reasons say a person saw the blank. The Build agent saw it, and the cells
+    are blank on the page (88-10, pull request 88).
+  - `lex.py` holds 251 lines against 230 and `checks/engine.py` 374 against 270 (`docs/progress.md`)
+    (88-12, pull request 88).
+  - For S7-H: the four FY2013 editions print prior-year Other counts that differ from FY2012 Q4's
+    actuals in 27 rows, such as Human Services 48 against 830. Their sums tie, so it reads as the
+    City's restatement (88-13, pull request 88).
+  - C2's test holds no exact set of results for each named null cell (rule 2, found in the fix
+    diff). It requires at least one result that reads the null cell and each such result
+    `missing_operand`. With the District Attorney's `civilian_plus_uniform` result for `prior_total`
+    dropped, it still passes. The `all_funds_total` sum of TOTAL ALL FUNDS' adopted total does not
+    read `adopted_other`, and set to `pass` in memory it leaves the test passing too (89-1, pull
+    request 89).
+  - An acks folder whose dataset the catalog lacks is read and never matched, so its acknowledgments
+    stop no gate. A stale acknowledgment under `qcmr_postions` gave a passing gate with no finding
+    (89-2, pull request 89).
+  - `proof_of` compares an operand's `Decimal`, so a gate whose total printed `9` gives
+    `acknowledged` to a report that prints `9.0`, where `match_acknowledgments` reports a mismatch
+    (89-3, pull request 89).
+  - `load_legacy_acks` reads an old residual through a float: `-8.9999999999999999` reads as `-9.0`,
+    and `.nan` reads as `NaN` and later raises `InvalidOperation` (89-4, pull request 89).
+  - An old record's cut page 0 resolves to the last page of the run (`table.pages[n - 1]`), and a
+    negative page raises `IndexError` (89-5, pull request 89).
+  - `render_acks` writes strings with `json.dumps`, so a reviewer name outside the Basic
+    Multilingual Plane becomes a surrogate pair that `load_acks` refuses as `acks_not_toml` (89-6,
+    pull request 89).
+  - QPOS-Q17 says the sums of FY2008 Q2's two null totals are `missing_operand`, where
+    `fund_split_prior` of TOTAL ALL FUNDS has no instance, since all three of its cells are null
+    readings (89-7, pull request 89).
+  - No test pins Fire's `civilian_plus_uniform` PASS of FY2008 Q2 (2,425 = 2,315 + 110), the
+    evidence that settles the old pipeline's twelfth residual (89-8, pull request 89).
+  - `test_each_held_report_passes_its_gate_but_fy2008_q2` skips the 50 text editions as well when
+    the R2 settings are absent, where the test it replaced checked them offline (89-9, pull request
+    89).
+  - `datadesk acks migrate` reads the positions file's record shape alone. The old cash and
+    collections files give `legacy_bad_value` and `legacy_wrong_type`, and design section 8.4 speaks
+    of 215 records (89-10, pull request 89).
+  - A check set that matches no table and holds a `CellsEqual` that ran gives the message "none of
+    its checks ran" (89-11, pull request 89).
+  - Decision 35's row says "S7-G's crops show the digits as Textract read them". For City Planning
+    Commission's 63 the build says it cannot tell a 5 from a 6. The sentence sits after the mark, so
+    it is not given as his words. Cut it at the cleanup (89-12, pull request 89).
+  - `CLAUDE.md` and design section 8.4 now say a person reviews each proposal against the page, and
+    section 9 says the owner acknowledges after reading the page, while the six files name `S7-G` as
+    reviewer (call 1) (89-13, pull request 89).
+  - Calls 1 to 4 are not recorded in `docs/deviations/step-07.md` as choices of the build (89-14,
+    pull request 89).
+  - No test runs `datadesk acks migrate` through `main`, as the other commands' tests do (89-15,
+    pull request 89).
+  - Two loose sentences: design section 5.1 says the six acknowledgments key on `all_funds_total`
+    and a `fund_split_*` check, where FY2008 Q2's keys on `fund_split_actual` alone, and the
+    deviations say "the four of FY2008 Q1, Q3 and Q4", where three acknowledgments cover four
+    failures each (89-16, pull request 89).
+  - urllib3 probes IPv6 at import, which gives a pytest-socket warning in shell tests. It was there
+    before this pull request (89-17, pull request 89).
+  - `shell/cli.py` holds 619 lines against 246, `shell/gather.py` 158 against 110 and
+    `core/checks/run.py` 172 against 150 (89-18, pull request 89).
+  - The mechanism table of design section 13 has not followed `coverage.tsv` since S7-E. QPOS-Q17 is
+    now `DATA:ReviewedReading` and QPOS-Q20 `run_checks` (89-19, pull request 89).
+  - 67-1 stays open: the operands of an expectation name no table. The step 8 plan takes it up
+    (89-20, pull request 89).
+  - Three checks of the evidence files are looser than the files (rule 2): the `same_value` prints
+    check accepts the old or the new text, so `O` passes for Civil Service, where the page prints
+    `0`; the bracket check accepts any set of digits that holds the old and new texts, so `[59]`
+    passes for Atwater Kent's `[56]`, and widening `[56]` to `[568]` passes too; and a crop's
+    `band_box`, `zoom_box` and `turn` are unchecked, so boxes set to `1,1,5,5` and a scan crop's
+    turn of 90 set to 0 pass. In the 61 committed lines each band and zoom box holds its cell box
+    (90-1, pull request 90).
+  - The released test builds its rows with `rows_of`, not `plan_release`. S7-I's pinned release
+    files must hold none of the 48 older withheld cells. Nested under it: no test holds the Fire
+    line's `note` and `read_by` to the owner's reading; restoring the agent's note and `read_by`
+    passes (90-2, pull request 90).
+  - A resolved line's `entity_id` is never read (90-3, pull request 90).
+  - Design section 8.3 says the baseline holds "each old `value_text` as printed". It holds the old
+    release's text, misreads included, as Fire's 2,426 shows (90-4, pull request 90).
+  - A withheld line in FY2008 Q2 would escape both P1 tests, since that edition does not release.
+    None exists (90-5, pull request 90).
+  - The rows file cannot swap two departments in one edition, since the schema refuses a key used
+    twice. A test of a one-edition swap would need another way in (90-7, pull request 90).
