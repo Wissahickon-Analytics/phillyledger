@@ -64,3 +64,39 @@ RUNS = (
     P1Run("qcmr:2026-06-30:none", 32, (33, 34), 63),
 )
 TEXT_RUNS = (*OLDER_RUNS, *RUNS)
+
+
+@dataclass(frozen=True, slots=True)
+class ScanRun:
+    edition: str
+    grid: tuple[int, int]
+
+
+SCAN_RUNS = (
+    ScanRun("qcmr:2007-09-30:none", (40, 41)),
+    ScanRun("qcmr:2007-12-31:none", (39, 40)),
+    ScanRun("qcmr:2008-03-31:none", (39, 40)),
+    ScanRun("qcmr:2008-06-30:none", (40, 41)),
+    ScanRun("qcmr:2008-09-30:none", (34, 35)),
+    ScanRun("qcmr:2008-12-31:none", (34, 35)),
+    ScanRun("qcmr:2009-03-31:none", (33, 34)),
+    ScanRun("qcmr:2009-06-30:none", (34, 35)),
+    ScanRun("qcmr:2009-09-30:none", (38, 39)),
+    ScanRun("qcmr:2009-12-31:none", (36, 37)),
+    ScanRun("qcmr:2010-03-31:none", (36, 37)),
+    ScanRun("qcmr:2010-06-30:none", (36, 37)),
+    ScanRun("qcmr:2010-09-30:none", (38, 39)),
+    ScanRun("qcmr:2010-12-31:none", (34, 35)),
+    ScanRun("qcmr:2011-03-31:none", (34, 35)),
+    ScanRun("qcmr:2011-06-30:none", (34, 35)),
+    ScanRun("qcmr:2011-09-30:none", (34, 35)),
+    ScanRun("qcmr:2011-12-31:none", (38, 39)),
+    ScanRun("qcmr:2012-03-31:none", (38, 39)),
+    ScanRun("qcmr:2012-06-30:none", (39, 40)),
+    ScanRun("qcmr:2012-09-30:none", (40, 41)),
+    ScanRun("qcmr:2012-12-31:none", (37, 38)),
+    ScanRun("qcmr:2013-03-31:none", (37, 38)),
+    ScanRun("qcmr:2013-06-30:none", (44, 45)),
+    ScanRun("qcmr:2013-09-30:none", (35, 36)),
+    ScanRun("qcmr:2013-12-31:none", (42, 43)),
+)
