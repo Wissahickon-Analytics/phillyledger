@@ -12,7 +12,13 @@ from checkedtables.words import Document
 from datadesk.core.catalog import DatasetSpec, SourceCatalog, Withheld
 from datadesk.core.checks.run import check_all, checks_for_document
 from datadesk.core.context import Failed, ParsedDocument, RepoSnapshot, Waiting
-from datadesk.core.domain import ArchiveIndex, DocumentVersion, EditionKey, Period
+from datadesk.core.domain import (
+    ArchiveIndex,
+    DocumentVersion,
+    EditionKey,
+    Period,
+    sort_versions,
+)
 from datadesk.core.ocr import OCR_CONFIG, OcrPage
 from datadesk.core.records import (
     AcksFile,
@@ -60,6 +66,40 @@ def test_check_all_gives_one_checked_edition_for_each_edition_sorted() -> None:
         assert parse_failed.subject == f"{document.version.sha256[:8]}:{TABLE}"
         assert each.gate.findings == tuple(sorted((*document.result.findings, parse_failed)))
         assert not each.gate.passed
+
+
+def test_an_edition_the_index_holds_and_no_parse_gives_is_checked_with_not_parsed_alone() -> None:
+    june, older, september = Sha256("a" * 64), Sha256("b" * 64), Sha256("c" * 64)
+    current = replace(version(september, SEPTEMBER), listed_at="2", supersedes=older)
+    other = replace(version(Sha256("d" * 64), JUNE), edition=EditionKey("other", JUNE))
+    index = ArchiveIndex(
+        sort_versions((version(june, JUNE), version(older, SEPTEMBER), current, other))
+    )
+    source = WordSourcePlan("ws", september, (), SourceKind.OCR, None, "a scan")
+    lacked = Withheld(
+        (RowKey.of(dept="phl_dept_aviation"),),
+        ("prior_total",),
+        (f"qcmr:{SEPTEMBER.end}:none",),
+        "r",
+    )
+    repo = replace(
+        REPO,
+        index=index,
+        catalog=SourceCatalog((), (replace(POSITIONS, withheld=(lacked,)),)),
+        records=RepoRecords((RecordsFile("qcmr_2025_09_30", (source,)),)),
+    )
+    parsed = failed(june, JUNE)
+    checked = check_all([parsed], repo)
+    assert [(each.version, each.parsed) for each in checked] == [
+        (parsed.version, (parsed,)),
+        (current, ()),
+    ]
+    assert [(f.severity, f.code, f.subject) for f in checked[1].gate.findings] == [
+        (Severity.BLOCK, "not_parsed", f"cccccccc:{TABLE}")
+    ]
+    assert checked[1].report.results == ()
+    assert not checked[1].gate.passed
+    assert "not_parsed" not in {f.code for f in checked[0].gate.findings}
 
 
 def test_check_all_refuses_two_files_of_one_edition() -> None:

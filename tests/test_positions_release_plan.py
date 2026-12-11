@@ -6,6 +6,7 @@ from hashlib import sha256
 from io import StringIO
 
 import pyarrow.parquet as pq
+from packages.datadesk.tests.core.editions import checked_of
 from packages.datadesk.tests.core.test_release_plan import (
     DATASET,
     NEXT,
@@ -18,10 +19,12 @@ from packages.datadesk.tests.core.test_release_plan import (
     previous_of,
     spec,
 )
-from packages.datadesk.tests.fixtures.p1 import RUNS
+from packages.datadesk.tests.fixtures.p1 import ALL_RUNS, RUNS
 from pyarrow import BufferReader
+from tests.test_catalog_data import FY2008_Q2 as FY2008_Q2_NOTE
 from tests.test_positions_checks import (
     LAST,
+    checked_76,
     checked_with,
     finance_133,
     parsed_document,
@@ -29,7 +32,8 @@ from tests.test_positions_checks import (
     table_in,
     with_records,
 )
-from tests.test_positions_release import WITHHELD, checked
+from tests.test_positions_release import OLDER_WITHHELD, PRIOR, WITHHELD, checked
+from tests.test_registry_data import versions
 from tests.test_release_plan import CHECKS_HEADER
 
 from checkedtables.cells import Amount
@@ -38,14 +42,41 @@ from checkedtables.kinds import SourceKind
 from checkedtables.records import ReviewedReading
 from checkedtables.table import RowKey
 from datadesk.core.checks.run import CheckedEdition, check_all
-from datadesk.core.records import EditionNote, NoteKind
+from datadesk.core.context import ParsedDocument
+from datadesk.core.ocr import ocr_pages
+from datadesk.core.parse_plan import ParseSnapshot, plan_parse
+from datadesk.core.records import EditionNote, NoteKind, records_for
+from datadesk.core.release.diff import ReleaseKey, RowDiff, key_of
 from datadesk.core.release.encode import decode_csv, encode_csv, encode_parquet
 from datadesk.core.release.plan import ReleaseInputs, ReleasePlanned, plan_release
 from datadesk.core.release.proof import Proof
 from datadesk.core.release.rows import ReleaseRow
-from phillyledger.manifest import parse_manifest, vocabulary_problems
+from datadesk.core.tables.qcmr_positions import TABLE
+from datadesk.shell.report import render_plan
+from phillyledger.manifest import BlockedEdition, Manifest, parse_manifest, vocabulary_problems
 
 BLOCKED = "qcmr:2026-03-31:none"
+FY2008_Q2 = "qcmr:2007-12-31:none"
+DROPPED = "qcmr:2015-12-31:none"
+SCAN = "qcmr:2009-06-30:none"
+FY2009 = tuple(
+    f"qcmr:{end}:none" for end in ("2008-09-30", "2008-12-31", "2009-03-31", "2009-06-30")
+)
+FY2010 = tuple(
+    f"qcmr:{end}:none" for end in ("2009-09-30", "2009-12-31", "2010-03-31", "2010-06-30")
+)
+FY2011 = tuple(
+    f"qcmr:{end}:none" for end in ("2010-09-30", "2010-12-31", "2011-03-31", "2011-06-30")
+)
+DECISION_32 = OLDER_WITHHELD | {
+    (edition, row, column)
+    for editions, row in (
+        (FY2009, str(RowKey.of(group="commerce_with_aviation"))),
+        (FY2011, str(RowKey.of(dept="phl_dept_parks_and_recreation"))),
+    )
+    for edition in editions
+    for column in PRIOR
+}
 RELEASE_2026_12_02 = {
     "qcmr_positions.parquet": "10eeb21f3efcc61d6d44ccf09e0edfd4c30d9094d7a27b17a68c163ac599d35c",
     "qcmr_positions.csv": "a2331b51606bb1641164ba9419802985fbc87c8bb10ed52b603e60cf255a8a72",
@@ -58,6 +89,13 @@ PINNED_DATA_FILES = {
     "qcmr_positions.csv": "1a439c59ba0da5c71d2d7454ab98db08b6347431494d48deca226c504b5eb425",
     "qcmr_positions.checks.parquet": (
         "b157155f22e15517fab51bad204911d5cd4ad812b8572cffa367086dd7ee3293"
+    ),
+}
+PINNED_76_DATA_FILES = {
+    "qcmr_positions.parquet": "a847bff0ed3511d3444e4eb68bb5f2b22fb8384af45f8fb805b0aa6951ee43d3",
+    "qcmr_positions.csv": "f57321971741ca640baa12ac22d01e6291c3489a457a0ae93ec598ca44cb5f46",
+    "qcmr_positions.checks.parquet": (
+        "5e18e035e8f0f263c1115bbe67a9ff88e00329e0cb3c43f4a7a4e2307b6b45fd"
     ),
 }
 
@@ -101,7 +139,7 @@ def test_no_file_of_the_plan_of_the_20_tables_holds_a_withheld_cell() -> None:
 
 
 def test_two_plans_of_the_20_tables_give_identical_bytes() -> None:
-    apart = check_all([parsed_document(run.edition) for run in reversed(RUNS)], repo())
+    apart = checked_of([parsed_document(run.edition) for run in reversed(RUNS)], repo())
     first = planned(plan_release(inputs(reversed(apart))))
     assert dict(first.blobs) == dict(twenty().blobs)
     assert first.plan == twenty().plan
@@ -195,3 +233,162 @@ def test_a_blank_row_and_a_null_reading_row_pass_the_planner_and_read_back_from_
         "read, so printed holds those words and review_id names the reading: 1.",
     )
     assert dataset.notes[:-2] == spec().notes
+
+
+@cache
+def seventy_six() -> ReleasePlanned:
+    return planned(plan_release(inputs(checked_76().values())))
+
+
+def released_editions() -> list[str]:
+    return sorted(run.edition for run in ALL_RUNS if run.edition != FY2008_Q2)
+
+
+def manifest_of(release: ReleasePlanned) -> Manifest:
+    return parse_manifest(blob(release, "manifest.json").decode())
+
+
+def both_files(release: ReleasePlanned) -> tuple[tuple[ReleaseRow, ...], ...]:
+    return parquet_rows(release), decode_csv(blob(release, f"{DATASET}.csv"))
+
+
+def by_key(rows: Iterable[ReleaseRow]) -> dict[ReleaseKey, ReleaseRow]:
+    return {key_of(row): row for row in rows}
+
+
+def test_the_plan_releases_every_edition_but_fy2008_q2() -> None:
+    checked = checked_76()
+    assert sorted(checked) == sorted(run.edition for run in ALL_RUNS)
+    assert all(len(each.parsed) == 1 and table_in(each.parsed[0]) for each in checked.values())
+    assert [edition for edition, each in checked.items() if not each.gate.passed] == [FY2008_Q2]
+    release = seventy_six()
+    manifest = manifest_of(release)
+    (dataset,) = manifest.datasets
+    assert len(released_editions()) == 75
+    assert dataset.editions == tuple(released_editions())
+    for rows in both_files(release):
+        assert sorted({row.edition_id for row in rows}) == released_editions()
+        assert len(rows) == dataset.rows == 45_796
+    assert manifest.withheld.editions == (BlockedEdition(DATASET, FY2008_Q2),)
+    assert release.plan.withheld == manifest.withheld
+    assert FY2008_Q2_NOTE in dataset.notes
+    lines = render_plan(release).splitlines()
+    assert f"blocked {DATASET} {FY2008_Q2}" in lines
+    assert f"note {DATASET}: {FY2008_Q2_NOTE}" in lines
+    checks = pq.read_table(BufferReader(blob(release, f"{DATASET}.checks.parquet")))
+    shas = {versions()[edition].sha256 for edition in released_editions()}
+    assert set(checks.column("doc_sha256").to_pylist()) == shas
+
+
+def test_the_note_on_fy2008_q2_counts_its_cells_with_no_value_and_its_open_failures() -> None:
+    assert "40 of its cells take no value and four of its checks fail" in FY2008_Q2_NOTE
+    nulls = [
+        (file.stem, reading.id)
+        for file in repo().records.files
+        for reading in file.readings
+        if reading.reading is None
+    ]
+    assert len(nulls) == 40
+    assert {stem for stem, _ in nulls} == {"qcmr_2007_12_31"}
+    assert len(checked_76()[FY2008_Q2].gate.blocking) == 4
+
+
+def test_no_null_reading_reaches_a_file_of_the_plan_of_the_76_tables() -> None:
+    nulls = {r.id for f in repo().records.files for r in f.readings if r.reading is None}
+    assert len(nulls) == 40
+    for rows in both_files(seventy_six()):
+        assert {row.review_id for row in rows} & nulls == set()
+        assert [row for row in rows if row.value is None and row.printed is not None] == []
+        blank = [row for row in rows if row.value is None]
+        assert len(blank) == 12
+        assert {row.edition_id for row in blank} <= set(FY2010)
+        assert {(row.printed, row.review_id) for row in blank} == {(None, None)}
+    (dataset,) = manifest_of(seventy_six()).datasets
+    assert dataset.notes == (
+        *spec().notes,
+        "Rows with no value and no printed text, since the page prints the cell blank: 12.",
+    )
+
+
+def test_no_file_of_the_plan_of_the_76_tables_holds_a_withheld_cell_or_a_row_of_fy2008_q2() -> None:
+    assert len(DECISION_32) == 48
+    cells = cells_of(seventy_six())
+    assert cells & DECISION_32 == set()
+    assert cells & WITHHELD == set()
+    assert {edition for edition, _, _ in cells} == set(released_editions())
+    assert {(edition, row, "actual_total") for edition, row, _ in DECISION_32} <= cells
+
+
+def test_the_plan_of_the_76_tables_holds_the_rows_of_the_plan_of_the_20_tables() -> None:
+    editions = {run.edition for run in RUNS}
+    newer = [row for row in parquet_rows(seventy_six()) if row.edition_id in editions]
+    assert newer == list(parquet_rows(twenty()))
+
+
+def test_the_plan_of_the_76_tables_gives_the_pinned_data_files() -> None:
+    files = {file.path: str(file.sha256) for file in seventy_six().plan.files}
+    assert {path: files[path] for path in PINNED_76_DATA_FILES} == PINNED_76_DATA_FILES
+    hashed = {path: sha256(blob(seventy_six(), path)).hexdigest() for path in PINNED_76_DATA_FILES}
+    assert hashed == PINNED_76_DATA_FILES
+
+
+def left_out(
+    edition: str, document: ParsedDocument | None
+) -> tuple[dict[str, CheckedEdition], ReleasePlanned, ReleasePlanned]:
+    parsed = [parsed_document(run.edition) for run in ALL_RUNS if run.edition != edition]
+    checked = {
+        each.version.edition.id(): each
+        for each in check_all(parsed if document is None else [*parsed, document], repo())
+    }
+    assert sorted(checked) == sorted(run.edition for run in ALL_RUNS)
+    assert sorted(e for e, each in checked.items() if not each.gate.passed) == [FY2008_Q2, edition]
+    first = planned(plan_release(inputs(checked.values())))
+    later = planned(plan_release(inputs(checked.values(), previous_of(seventy_six()), NEXT)))
+    for release in (first, later):
+        assert release.plan.withheld.editions == (
+            BlockedEdition(DATASET, FY2008_Q2),
+            BlockedEdition(DATASET, edition),
+        )
+        assert manifest_of(release).withheld == release.plan.withheld
+    return checked, first, later
+
+
+def assert_left_out_and_the_others_written(
+    edition: str, first: ReleasePlanned, later: ReleasePlanned
+) -> None:
+    every = by_key(parquet_rows(seventy_six()))
+    others = {key: row for key, row in every.items() if key.edition_id != edition}
+    for rows in both_files(first):
+        assert {key: replace(row, is_canonical=False) for key, row in by_key(rows).items()} == {
+            key: replace(row, is_canonical=False) for key, row in others.items()
+        }
+    (dataset,) = manifest_of(first).datasets
+    assert dataset.editions == tuple(e for e in released_editions() if e != edition)
+    for rows in both_files(later):
+        assert by_key(rows) == every
+    assert later.plan.diff == RowDiff((), (), (), (), ())
+
+
+def test_an_indexed_edition_with_no_parse_is_left_out_by_name() -> None:
+    checked, first, later = left_out(DROPPED, None)
+    sha8 = versions()[DROPPED].sha256[:8]
+    assert checked[DROPPED].parsed == ()
+    assert [(f.code, f.subject) for f in checked[DROPPED].gate.findings] == [
+        ("not_parsed", f"{sha8}:{TABLE}")
+    ]
+    assert f"blocked {DATASET} {DROPPED}" in render_plan(first).splitlines()
+    assert_left_out_and_the_others_written(DROPPED, first, later)
+
+
+def test_an_edition_that_waits_for_ocr_is_left_out_and_the_others_release() -> None:
+    scan = versions()[SCAN]
+    pages = ocr_pages(records_for(repo().records, scan.sha256, scan.edition.period))
+    snapshot = ParseSnapshot(
+        repo().index, repo().records, frozenset(), "tool", frozenset({pages[0].key})
+    )
+    (waiting,) = [each for each in plan_parse(snapshot).waiting if each.version == scan]
+    checked, first, later = left_out(SCAN, waiting)
+    assert [(f.code, f.subject) for f in checked[SCAN].gate.findings] == [
+        ("ocr_missing", f"{scan.sha256[:8]}:p{pages[1].number}")
+    ]
+    assert_left_out_and_the_others_written(SCAN, first, later)
