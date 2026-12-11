@@ -390,6 +390,20 @@ def test_a_count_cell_takes_no_reading_with_a_point() -> None:
     assert isinstance(first_cell(whole), Amount)
 
 
+def test_an_ocr_cell_takes_no_reading_that_drops_its_printed_sign() -> None:
+    cut = cut_of(values("Parks", "(12)", "3", "14", "4", "2"), confidence={"(12)": 90.0})
+    unsigned = reading(cut, "(12)", seen="(12)", read="12", source=SourceKind.OCR)
+    built = assembled(cut, CellRecords((unsigned,), (), FLOOR))
+    assert codes(built) == ["reading_refused", "unreadable_cell"]
+    low = Unreadable("(12)", refs(cut, 0, 0), UnreadableReason.LOW_CONFIDENCE)
+    assert first_cell(built) == low
+    signed = assembled(cut, CellRecords((replace(unsigned, reading="(12)"),), (), FLOOR))
+    assert codes(signed) == []
+    cell = first_cell(signed)
+    assert isinstance(cell, Amount)
+    assert (cell.printed, cell.reading) == (Decimal(-12), Reading.REVIEWED)
+
+
 def test_a_count_cell_of_two_number_words_takes_a_null_reading_alone() -> None:
     cut = cut_of(values("Parks", "12 7", "3", "14", "4", "2"), confidence={})
     for read in ("127", "12.7"):
