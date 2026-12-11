@@ -3,7 +3,7 @@ from hashlib import sha256
 from pathlib import Path
 
 import pytest
-from packages.datadesk.tests.fixtures.p1 import ALL_RUNS, TEXT_RUNS, P1Run
+from packages.datadesk.tests.fixtures.p1 import ALL_RUNS, P1Run
 from packages.datadesk.tests.shell.fakes import DictCache
 from tests.test_qcmr_positions import BY_EDITION, checked_table, context, repo
 from tests.test_registry_data import REPO, versions
@@ -27,7 +27,6 @@ from datadesk.shell.settings import MissingSettings, load_settings
 
 HELD_PDFS = "DATADESK_HELD_PDFS"
 EVERY = ("2007-09-30", "2026-06-30")
-TEXT = ("2014-03-31", "2026-06-30")
 
 
 def held_reports(
@@ -81,17 +80,30 @@ def test_each_held_report_parses_whole() -> None:
         assert commentary == ([] if run.commentary is None else [run.commentary]), name
 
 
-def test_each_held_report_passes_its_gate() -> None:
-    reports = held_reports(TEXT, TEXT_RUNS)
+@pytest.mark.enable_socket
+def test_each_held_report_passes_its_gate_but_fy2008_q2() -> None:
+    reports = held_reports(EVERY, ALL_RUNS)
+    try:
+        store = s3_store(load_settings(os.environ))
+    except MissingSettings as error:
+        pytest.skip(f"the words of the scans are their archived envelopes: {error}")
     repo = gather_repo(REPO)
     assert isinstance(repo, RepoSnapshot), repo
     reader = PdfPlumberReader()
     parsed = []
     for _, version, path in reports:
+        pages = ocr_pages(records_for(repo.records, version.sha256, version.edition.period))
         job = ParseJob(version.sha256, TABLE, ())
-        doc = reader.words(path.read_bytes(), version.sha256, ())
+        if pages:
+            doc = archived_scan(store, pages)
+        else:
+            doc = reader.words(path.read_bytes(), version.sha256, ())
         parsed.append(run_parse_job(job, doc, parse_context(job, repo)))
     checked = check_all(parsed, repo)
     assert [each.version.edition.id() for each in checked] == [name for name, _, _ in reports]
-    blocked = [render_text(each.report, each.gate) for each in checked if not each.gate.passed]
-    assert blocked == []
+    blocked = {
+        each.version.edition.id(): render_text(each.report, each.gate)
+        for each in checked
+        if not each.gate.passed
+    }
+    assert list(blocked) == ["qcmr:2007-12-31:none"], blocked
