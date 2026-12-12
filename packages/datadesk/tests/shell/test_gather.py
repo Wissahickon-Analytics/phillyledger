@@ -8,12 +8,14 @@ from datadesk.core.context import Refused, RepoSnapshot
 from datadesk.core.fetch import INDEX_PATH
 from datadesk.core.index import parse_index
 from datadesk.shell.gather import (
+    ACKS_PATH,
     CATALOG_PATH,
     RECORDS_PATH,
     REGISTRY_PATH,
     ROWS_PATH,
     gather_repo,
 )
+from datadesk.shell.loaders.acks import load_acks
 from datadesk.shell.loaders.catalog import load_catalog
 from datadesk.shell.loaders.records import load_records
 from datadesk.shell.loaders.registry import load_registry
@@ -23,13 +25,14 @@ REPO = Path(__file__).parents[4]
 ROWS_FILE = f"{ROWS_PATH}/qcmr_positions.toml"
 REGISTRY_FILE = f"{REGISTRY_PATH}/departments.toml"
 RECORDS_FILE = f"{RECORDS_PATH}/qcmr/qcmr_2007_12_31.toml"
+ACKS_FILE = f"{ACKS_PATH}/qcmr_positions/qcmr_2010_12_31.toml"
 
 
 def checkout(root: Path) -> Path:
     for path in (CATALOG_PATH, INDEX_PATH):
         (root / path).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(REPO / path, root / path)
-    for folder in (REGISTRY_PATH, ROWS_PATH, RECORDS_PATH):
+    for folder in (REGISTRY_PATH, ROWS_PATH, RECORDS_PATH, ACKS_PATH):
         shutil.copytree(REPO / folder, root / folder)
     return root
 
@@ -43,7 +46,7 @@ def texts(folder: str) -> list[tuple[str, str]]:
     return [(str(path.relative_to(REPO)), path.read_text("utf-8")) for path in paths]
 
 
-def test_gather_repo_loads_the_catalog_the_index_the_registry_the_rows_and_the_records(
+def test_gather_repo_loads_the_catalog_the_index_the_registry_the_rows_records_and_acks(
     tmp_path: Path,
 ) -> None:
     repo = gather_repo(checkout(tmp_path))
@@ -56,6 +59,16 @@ def test_gather_repo_loads_the_catalog_the_index_the_registry_the_rows_and_the_r
     assert repo.rows == (load_row_schema("qcmr_positions", text(ROWS_FILE)),)
     assert repo.records == load_records(texts(RECORDS_PATH), repo.index)
     assert len(repo.records.files) == 26
+    assert (ACKS_FILE, text(ACKS_FILE)) in texts(ACKS_PATH)
+    assert repo.acks == load_acks(texts(ACKS_PATH), repo.index)
+    assert [(file.dataset, file.stem) for file in repo.acks] == [
+        ("qcmr_positions", "qcmr_2007_09_30"),
+        ("qcmr_positions", "qcmr_2007_12_31"),
+        ("qcmr_positions", "qcmr_2008_03_31"),
+        ("qcmr_positions", "qcmr_2008_06_30"),
+        ("qcmr_positions", "qcmr_2010_12_31"),
+        ("qcmr_positions", "qcmr_2011_03_31"),
+    ]
 
 
 @pytest.mark.parametrize(
@@ -101,9 +114,24 @@ def test_gather_repo_loads_the_catalog_the_index_the_registry_the_rows_and_the_r
             [("records_not_toml", RECORDS_FILE)],
             id="a_records_file_the_loader_refuses",
         ),
+        pytest.param(
+            lambda root: shutil.rmtree(root / ACKS_PATH),
+            [("acks_unreadable", ACKS_PATH)],
+            id="no_acks_folder",
+        ),
+        pytest.param(
+            lambda root: (root / ACKS_FILE).write_bytes(b"\xff\n"),
+            [("acks_unreadable", ACKS_FILE)],
+            id="an_acks_file_that_is_not_utf_8",
+        ),
+        pytest.param(
+            lambda root: (root / ACKS_FILE).write_text("[[acknowledgment]\n"),
+            [("acks_not_toml", ACKS_FILE)],
+            id="an_acks_file_the_loader_refuses",
+        ),
     ],
 )
-def test_gather_repo_refuses_a_registry_row_schema_or_records_file_it_cannot_load(
+def test_gather_repo_refuses_a_registry_row_schema_records_or_acks_file_it_cannot_load(
     change: Callable[[Path], object], expected: list[tuple[str, str]], tmp_path: Path
 ) -> None:
     root = checkout(tmp_path)

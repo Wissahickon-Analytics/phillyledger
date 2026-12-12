@@ -93,7 +93,7 @@ source_modules = ["checkedtables"]
 forbidden_modules = ["phillyledger", "datadesk", "pdfplumber", "pypdfium2", "fitz", "boto3",
                      "botocore", "httpx", "requests", "urllib", "http", "pyarrow", "logging",
                      "subprocess", "socket", "asyncio", "threading", "os", "pathlib", "time",
-                     "random", "tempfile", "shutil", "pytest", "hypothesis", "importlib"]
+                     "random", "tempfile", "shutil", "pytest", "hypothesis", "importlib", "yaml"]
 
 [[tool.importlinter.contracts]]
 name = "arithmetic never sees words"
@@ -127,7 +127,7 @@ source_modules = ["datadesk.core"]
 forbidden_modules = ["datadesk.shell", "pdfplumber", "pypdfium2", "fitz", "boto3", "botocore",
                      "httpx", "requests", "urllib", "http", "logging", "subprocess", "socket",
                      "asyncio", "threading", "os", "pathlib", "time", "random", "tempfile",
-                     "shutil", "importlib"]
+                     "shutil", "importlib", "yaml"]
 
 [[tool.importlinter.contracts]]
 name = "datadesk imports the reader's pure modules alone"

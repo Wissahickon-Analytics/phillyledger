@@ -3,7 +3,7 @@ from functools import cache
 from importlib import import_module
 from pathlib import Path
 
-from packages.datadesk.tests.fixtures.p1 import RUNS
+from packages.datadesk.tests.fixtures.p1 import ALL_RUNS
 
 from checkedtables.words import Document
 from datadesk.core.checks.run import CheckedEdition, check_all
@@ -14,7 +14,7 @@ from datadesk.shell.gather import gather_repo
 
 ROOT = Path(__file__).parents[4]
 WORDS = "packages.datadesk.tests.fixtures.words"
-BY_EDITION = {run.edition: run for run in RUNS}
+BY_EDITION = {run.edition: run for run in ALL_RUNS}
 
 
 @cache

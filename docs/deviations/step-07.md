@@ -375,3 +375,62 @@ to `docs/plans/step-07.md`.
   lacks. The prefix rule of P-1 takes a lone `-` too, the second read of a margin dash on FY2012
   Q4 page 39 that would otherwise print `- Finance` as the label (QPOS-Q10). Design section 15,
   step 7.
+- **Nine of the 12 known residual cells reproduce** (December 11, 2026, S7-G, decision 35). The
+  check's second and third sentences now read "Nine of the 12 known residual cells reproduce,
+  and the three of FY2008 Q2 whose sums hold a null reading are named. FY2008 Q2 is withheld
+  with its open failures, each pinned by a test, until the owner reviews it (decision 5)". The
+  12 and the 11 were the old pipeline's reading of the FY2008 Q2 scan, where ink fills 5s into
+  6s. Null readings leave three sums unchecked: District Attorney's prior-year total
+  (`qcmr_2007_12_31_district_attorney_prior_total`), and TOTAL ALL FUNDS' prior-year total
+  (`qcmr_2007_12_31_total_all_funds_prior_total`) and adopted total, whose `adopted_other` is
+  null (`qcmr_2007_12_31_total_all_funds_adopted_other`). FY2008 Q2's gate holds four open
+  failures and one covered, where the old pipeline gave 11 open. Seven of the 11 sit on a cell
+  that a null reading leaves unchecked, and the four that remain are the fund splits of Human
+  Services, Mayor and City Planning Commission and Mayor's variance. C2 and C3 of the plan
+  change to the new sentences. Design sections 15 and 16.
+- **The seven old records give six acknowledgments** (December 11, 2026, S7-G, decision 35).
+  `datadesk acks migrate` on the old repo's `qcmr-positions.yml` matches each record by its
+  edition, residual, page and label, and one record covers each failure its cell causes: the
+  four of FY2008 Q1, Q3 and Q4 cover `all_funds_total` and `fund_split_*` of the actual and
+  adopted totals, and the two of FY2011 Q2 and Q3 the actual total's two checks. The District
+  Attorney's record and the +10 and -9 of FY2008 Q2's TOTAL ALL FUNDS name no failure, so the
+  run lists them as unmatched and no acknowledgment holds them, since one whose residual no
+  failure has stops its edition. L4's test becomes
+  `test_the_seven_old_records_give_six_acknowledgments_and_name_three_unmatched_residuals`.
+  Design sections 5.1 and 8.4.
+- **Acknowledgments sit beside the records, not in them** (December 11, 2026, S7-G). No parse
+  reads an acknowledgment, and a gate takes those of its own dataset and edition, so
+  `RepoSnapshot.acks` holds one `AcksFile` for each file, by dataset and stem, and
+  `EditionRecords` has no `acks`. `load_acks` holds each file to the index as `load_records`
+  does, with its own codes. Design sections 2.2, 3.2 and 4.
+- **An acknowledgment file takes the stem, and its expectation its operands** (December 11,
+  2026, S7-G). The file is `data/acks/<dataset>/<stem>.toml`, since an edition id holds colons
+  (the note of S6-D). Section 8.4's example now holds `operands`, which the matcher compares,
+  and `ExpectedFailure.of` writes them from a failure. A dash that a rule reads as zero is
+  `"0"` (67-12). The loader refuses a blank id (67-5), an expectation with no row or column
+  (65-9) and a row key with an occurrence part. Design sections 2.1, 3.2 and 8.4.
+- **`propose_rekey` reads the checked editions** (December 11, 2026, S7-G). The old cut files
+  held a table's pages alone, so cut page n is the table's nth page, and the label pattern
+  matches a row of the table. So the function takes the checked editions and gives `Rekeyed`,
+  `Unmatched` or `Unchecked`, where the design gave it a report, the index and a page map.
+  Design section 8.4.
+- **A check set that names no table stops its edition** (December 11, 2026, S7-G, finding 2 of
+  `docs/reviews/codex-2026-12-03.md`). With the set's table renamed to `qcmr_position`, the
+  edition's gate now blocks with `check_set_unmatched`. A set of `CellsEqual` alone is left
+  out, since a cross-table set names no one table. Design section 3.2.
+- **`proof_of` matches a covered failure whole** (December 11, 2026, S7-G, 69-3). It matched by
+  key, so the gate of another report gave `acknowledged` to a failure whose residual changed.
+  It now raises when the gate covers a result the report lacks. Design section 3.1.
+- **YAML is read in the shell alone** (December 11, 2026, S7-G). `uv.lock` had no YAML
+  reader, so `datadesk` depends on `pyyaml`, and the kit's and the core's import contracts
+  forbid `yaml`. `load_legacy_acks` is its one reader. Design sections 3.2 and 12.5.
+- **The size of the acknowledgment modules** (December 11, 2026, S7-G). Counted as design
+  section 12 counts, `shell/loaders/acks.py` holds 197 lines, which no estimate held, so the
+  totals of section 12.4 take it with one more module. `core/acks_migrate.py` holds 145
+  (estimate 140). Design section 12.
+- **The held reports' gates hold the 76** (December 11, 2026, S7-G).
+  `test_each_held_report_passes_its_gate` held the 50 text editions until the scans' residuals
+  were acknowledged. It becomes `test_each_held_report_passes_its_gate_but_fy2008_q2`, which
+  reads the scans from their archived envelopes as `test_each_held_report_parses_whole` does.
+  `test_every_record_of_the_scans_is_used_and_the_gates_of_twenty_scans_pass` becomes
+  `..._twenty_five_scans_pass`. Design section 15, step 7.

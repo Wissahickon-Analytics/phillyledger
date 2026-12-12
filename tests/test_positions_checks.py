@@ -5,7 +5,7 @@ from decimal import Decimal
 from functools import cache
 
 import pytest
-from packages.datadesk.tests.fixtures.p1 import OLDER_RUNS, RUNS, SCAN_RUNS, TEXT_RUNS
+from packages.datadesk.tests.fixtures.p1 import ALL_RUNS, OLDER_RUNS, RUNS, SCAN_RUNS, TEXT_RUNS
 from tests.test_qcmr_positions import (
     BY_EDITION,
     context,
@@ -17,7 +17,8 @@ from tests.test_qcmr_positions import (
 from tests.test_registry_data import REPO, versions
 
 from checkedtables.cells import Amount, Blank, Unreadable
-from checkedtables.checks.engine import FailureKey, Operand, Outcome, run_checks
+from checkedtables.checks.dsl import CheckSet
+from checkedtables.checks.engine import FailureKey, Operand, Outcome, Result, run_checks
 from checkedtables.checks.report import render_text
 from checkedtables.kinds import SourceKind, UnreadableReason
 from checkedtables.records import ReviewedReading
@@ -26,6 +27,7 @@ from checkedtables.table import Row, RowKey, RowKind, Severity, Table, TableId
 from checkedtables.words import Document
 from datadesk.core.checks.run import CheckedEdition, check_all
 from datadesk.core.context import Failed, Parsed, ParsedDocument, RepoSnapshot
+from datadesk.core.domain import Period
 from datadesk.core.ocr import ocr_pages
 from datadesk.core.parse_plan import (
     ParseJob,
@@ -44,6 +46,7 @@ from datadesk.core.records import (
     records_for,
 )
 from datadesk.core.release.provenance import verify_cell_provenance
+from datadesk.core.tables.catalog import entry
 from datadesk.core.tables.qcmr_positions import ERAS, TABLE, checks_for
 from datadesk.shell.gather import gather_repo
 
@@ -368,28 +371,225 @@ def test_a_null_reading_on_a_total_leaves_its_sums_unchecked_and_its_gate_passin
     }
 
 
-def test_every_record_of_the_scans_is_used_and_the_gates_of_twenty_scans_pass() -> None:
+def test_every_record_of_the_scans_is_used_and_the_gates_of_twenty_five_scans_pass() -> None:
     checked = check_all([parsed_document(run.edition) for run in SCAN_RUNS], repo())
     assert len(checked) == 26
     records = [record for file in repo().records.files for record in file.readings]
     assert len(records) == 416
     findings = [finding for each in checked for finding in each.gate.findings]
     assert [finding.code for finding in findings if finding.code == "unused_record"] == []
-    # QPOS-Q19 and fact 13: the residuals that S7-G acknowledges, and FY2008 Q2's own
-    blocked = {
-        f"qcmr:{end}:none"
-        for end in (
-            "2007-09-30",
-            "2007-12-31",
-            "2008-03-31",
-            "2008-06-30",
-            "2010-12-31",
-            "2011-03-31",
-        )
-    }
-    assert {each.version.edition.id() for each in checked if not each.gate.passed} == blocked
+    assert {each.version.edition.id() for each in checked if not each.gate.passed} == {FY2008_Q2}
     for each in checked:
         assert {finding.code for finding in each.gate.findings} == set(), each.version.edition
+
+
+@cache
+def checked_76() -> dict[str, CheckedEdition]:
+    checked = check_all([parsed_document(run.edition) for run in ALL_RUNS], repo())
+    return {each.version.edition.id(): each for each in checked}
+
+
+def printed(operand: Operand) -> str:
+    return operand.cell.value if operand.value is None else format(operand.value, "f")
+
+
+TAF = RowKey.of(line="total_all_funds")
+DA = RowKey.of(dept="phl_dept_district_attorney")
+FY2008_Q2 = "qcmr:2007-12-31:none"
+# QPOS-Q19 and fact 13: the old records' residuals that the new checks reproduce, each cell by
+# its total and the failures it causes, as (check, residual, printed total, printed parts), where
+# a sum over the departments gives its count of parts and their sum in place of the parts
+NINE = {
+    ("qcmr:2007-09-30:none", "adopted_total", 41): [
+        ("all_funds_total", "-9", "29346", (52, "29355")),
+        ("fund_split_adopted", "-9", "29346", ("23987", "5368")),
+    ],
+    ("qcmr:2007-09-30:none", "actual_total", 41): [
+        ("all_funds_total", "-3", "27655", (52, "27658")),
+        ("fund_split_actual", "-3", "27655", ("23076", "4582")),
+    ],
+    (FY2008_Q2, "actual_total", 40): [
+        ("fund_split_actual", "-4", "27592", ("22982", "4614")),
+    ],
+    ("qcmr:2008-03-31:none", "adopted_total", 40): [
+        ("all_funds_total", "-9", "29346", (53, "29355")),
+        ("fund_split_adopted", "-9", "29346", ("23987", "5368")),
+    ],
+    ("qcmr:2008-03-31:none", "actual_total", 40): [
+        ("all_funds_total", "-4", "27635", (53, "27639")),
+        ("fund_split_actual", "-4", "27635", ("23013", "4626")),
+    ],
+    ("qcmr:2008-06-30:none", "adopted_total", 41): [
+        ("all_funds_total", "-9", "29346", (53, "29355")),
+        ("fund_split_adopted", "-9", "29346", ("23987", "5368")),
+    ],
+    ("qcmr:2008-06-30:none", "actual_total", 41): [
+        ("all_funds_total", "-6", "27747", (53, "27753")),
+        ("fund_split_actual", "-6", "27747", ("23111", "4642")),
+    ],
+    ("qcmr:2010-12-31:none", "actual_total", 35): [
+        ("all_funds_total", "-134", "26423", (58, "26557")),
+        ("fund_split_actual", "-134", "26423", ("21995", "4562")),
+    ],
+    ("qcmr:2011-03-31:none", "actual_total", 35): [
+        ("all_funds_total", "-138", "26470", (58, "26608")),
+        ("fund_split_actual", "-138", "26470", ("22029", "4579")),
+    ],
+}
+# QPOS-Q19: the three old residuals of FY2008 Q2 whose sums now hold a null reading, each cell
+# with the reading that leaves its sums unchecked
+THREE = {
+    (DA, "prior_total"): ("prior_total", "qcmr_2007_12_31_district_attorney_prior_total"),
+    (TAF, "prior_total"): ("prior_total", "qcmr_2007_12_31_total_all_funds_prior_total"),
+    (TAF, "adopted_total"): ("adopted_other", "qcmr_2007_12_31_total_all_funds_adopted_other"),
+}
+
+
+def parts_of(failure: Result) -> tuple[str, ...] | tuple[int, str]:
+    if failure.key.check_id != "all_funds_total":
+        return tuple(printed(part) for part in failure.parts)
+    values = [part.value for part in failure.parts]
+    return (len(values), format(sum(value for value in values if value is not None), "f"))
+
+
+def test_nine_known_residual_cells_reproduce_and_three_of_fy2008_q2_are_named() -> None:
+    checked = checked_76()
+    for (edition, column, page), expected in NINE.items():
+        each = checked[edition]
+        covered = dict(each.gate.covered)
+        at_cell = [
+            failure
+            for failure in each.report.failures()
+            if (failure.total.row, failure.total.column) == (TAF, column)
+        ]
+        found = [
+            (f.key.check_id, format(f.residual, "f"), printed(f.total), parts_of(f))
+            for f in at_cell
+        ]
+        assert found == expected, (edition, column)
+        assert {failure.total.page for failure in at_cell} == {page}, (edition, column)
+        assert all(failure in covered for failure in at_cell), (edition, column)
+    q2 = checked[FY2008_Q2]
+    table = table_in(q2.parsed[0])
+    for (row, column), (null_column, reading) in THREE.items():
+        assert [
+            f for f in q2.report.failures() if (f.total.row, f.total.column) == (row, column)
+        ] == []
+        index = [each.name for each in table.columns].index(null_column)
+        cells = {each.key: each.cells[index] for each in table.rows}
+        null = cells[row]
+        assert isinstance(null, Unreadable), (row, null_column)
+        assert null.accepted_by == reading
+        sums = [
+            result
+            for result in q2.report.results
+            if (row, null_column) in {(o.row, o.column) for o in (result.total, *result.parts)}
+        ]
+        assert sums != [] and {r.outcome for r in sums} == {Outcome.MISSING_OPERAND}, (row, column)
+
+
+def test_fy2008_q2_is_withheld_with_its_open_failures_each_pinned() -> None:
+    gate = checked_76()[FY2008_Q2].gate
+    assert not gate.passed
+    blocking = [
+        (
+            f.key.check_id,
+            str(f.key.row),
+            f.key.column,
+            format(f.residual, "f"),
+            f.total.page,
+            tuple(printed(o) for o in (f.total, *f.parts)),
+        )
+        for f in gate.blocking
+    ]
+    assert blocking == [
+        (
+            "fund_split_actual",
+            "dept=phl_dept_human_services",
+            "actual_total",
+            "-10",
+            39,
+            ("1797", "1766", "41"),
+        ),
+        (
+            "fund_split_actual",
+            "dept=phl_dept_mayors_office",
+            "actual_total",
+            "10",
+            40,
+            ("67", "54", "3"),
+        ),
+        (
+            "fund_split_adopted",
+            "dept=phl_dept_city_planning_commission",
+            "adopted_total",
+            "10",
+            39,
+            ("63", "49", "4"),
+        ),
+        ("variance", "dept=phl_dept_mayors_office", "over_under", "10", 40, ("10", "67", "67")),
+    ]
+    assert [(f.key.check_id, f.key.row, ack) for f, ack in gate.covered] == [
+        ("fund_split_actual", TAF, "qcmr-positions-fy2008-q2-total-all-funds")
+    ]
+    assert (gate.findings, gate.unused, gate.mismatched, gate.double_covered, gate.refused) == (
+        (),
+        (),
+        (),
+        (),
+        (),
+    )
+
+
+def test_the_gate_of_fy2008_q2_stops_no_other_edition() -> None:
+    checked = checked_76()
+    assert list(checked) == sorted(run.edition for run in ALL_RUNS)
+    assert len(checked) == 76
+    assert [edition for edition, each in checked.items() if not each.gate.passed] == [FY2008_Q2]
+
+
+def test_an_acknowledgment_whose_residual_no_failure_has_stops_its_edition() -> None:
+    december, march = "qcmr:2010-12-31:none", "qcmr:2011-03-31:none"
+    files = {file.stem: file for file in repo().acks}
+    (ack,) = files["qcmr_2010_12_31"].acknowledgments
+    total, split = ack.expects
+    stale = replace(split, residual=Decimal(-135))
+    passing = replace(
+        split, key=replace(split.key, check_id="fund_split_prior", column="prior_total")
+    )
+    for changed, listed in ((stale, "mismatched"), (passing, "unused")):
+        planted = replace(
+            files["qcmr_2010_12_31"], acknowledgments=(replace(ack, expects=(total, changed)),)
+        )
+        acks = tuple(planted if file.stem == planted.stem else file for file in repo().acks)
+        checked = check_all(
+            [parsed_document(december), parsed_document(march)], replace(repo(), acks=acks)
+        )
+        first, second = checked
+        assert [e for _, e, *_ in getattr(first.gate, listed)] == [changed], listed
+        assert not first.gate.passed, listed
+        assert second.gate.passed, listed
+
+
+def test_a_check_set_that_matches_no_table_stops_its_edition(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    real = entry(TABLE)
+
+    def misnamed(era: str, period: Period) -> CheckSet:
+        return replace(real.checks_for(era, period), table="qcmr_position")
+
+    monkeypatch.setattr(
+        "datadesk.core.checks.run.entry", lambda _: replace(real, checks_for=misnamed)
+    )
+    parsed = parsed_document(LAST)
+    (checked,) = check_all([parsed], repo())
+    sha8 = parsed.version.sha256[:8]
+    assert checked.report.results == ()
+    assert [(f.severity, f.code, f.subject) for f in checked.gate.findings] == [
+        (Severity.BLOCK, "check_set_unmatched", f"{sha8}:qcmr_position")
+    ]
+    assert not checked.gate.passed
 
 
 def test_a_hand_edited_cell_value_is_caught() -> None:

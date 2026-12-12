@@ -1113,7 +1113,11 @@ class ExpectedFailure:
                                                  # matches and a changed operand reopens the failure.
                                                  # The value is the Decimal in fixed point, as
                                                  # "-134", or the CellKind value, as "blank", when
-                                                 # there is none
+                                                 # there is none. A dash that a rule reads as zero
+                                                 # is "0", the value the engine gives it (67-12)
+
+    @staticmethod
+    def of(failure: Result) -> "ExpectedFailure": ...   # what a person writes to cover failure
 
 
 @dataclass(frozen=True, slots=True)
@@ -1127,6 +1131,8 @@ class Acknowledgment:
     root: str | None = None         # groups one defect repeated across editions
 
     def __post_init__(self) -> None:
+        if not self.id.strip():
+            raise ValueError("an acknowledgment needs an id")     # 67-5
         if not self.expects:
             raise ValueError(f"{self.id}: an acknowledgment must name what it covers")
 
@@ -1319,14 +1325,22 @@ class EditionRecords:
     dash_rules: tuple[DashRule, ...]
     notes: tuple[EditionNote, ...]
     table_pages: tuple[TablePages, ...]
-    acks: tuple[Acknowledgment, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class AcksFile:                      # one file data/acks/<dataset>/<stem>.toml
+    dataset: str                     # the release dataset whose gate matches it, its folder
+    stem: str                        # names its edition, as EditionKey.stem writes it
+    acknowledgments: tuple[Acknowledgment, ...]
 ```
 
 `RecordsFile` and `EditionRecords` hold `word_sources` from step 7's S7-A, `table_pages` from
 S7-D, and `notes` and `readings` from S7-E, each after `word_sources` with the default `()`.
 Each other kind of record joins them with its reader, at the pull request that writes the
-first record of the kind: the acknowledgments, kept in `data/acks/<dataset>/<stem>.toml` (section
-8.4), at S7-G (`docs/plans/step-07.md`, shape 1).
+first record of the kind (`docs/plans/step-07.md`, shape 1). The acknowledgments are kept
+apart, in `data/acks/<dataset>/<stem>.toml` (section 8.4): no parse reads them, and a gate
+takes those of its own dataset and edition. S7-G reads each file as an `AcksFile`, and
+`RepoSnapshot.acks` holds them.
 
 `TablePages` exists because of decision 1 (section 16). The archive holds whole reports only. The
 code that finds a table's pages by its header band must work on the FY2022-on QCMR reports, which
@@ -1607,6 +1621,7 @@ class RepoSnapshot:                        # what gather_repo reads from the che
     registry: Registry
     rows: tuple[RowSchemaSource, ...]      # each table's row schema, before schema_for narrows it
     records: RepoRecords                   # every records file, held to the index (step 7, S7-A)
+    acks: tuple[AcksFile, ...] = ()        # every acknowledgments file, held to the index (S7-G)
 
 
 @dataclass(frozen=True, slots=True)
@@ -2695,8 +2710,23 @@ def load_records(texts: Sequence[tuple[str, str]], index: ArchiveIndex) -> RepoR
     # null. records_bad_value adds a kind that is no NoteKind, an inverted box, and a reading
     # that fails clause 1 (digits_kept) or clause 6 (a text layer reading of a seen for which
     # prints_confusable holds) of section 16.2, the two clauses that need no cell. Later kinds
-    # add their own refusals: an acknowledgment whose expectation names an occurrence-numbered
-    # row key (change 6)
+    # add their own refusals
+
+
+# datadesk/shell/loaders/acks.py: in the shell (section 4), and listed here beside its values
+def load_acks(texts: Sequence[tuple[str, str]], index: ArchiveIndex) -> tuple[AcksFile, ...] | Refused: ...
+    # (path, text) of each data/acks/<dataset>/<stem>.toml, whose folder names its dataset and
+    # whose stem names its edition. It reads [[acknowledgment]] and its
+    # [[acknowledgment.expects]] as section 8.4 writes them, each acknowledgment on its own,
+    # and sorts the parts of each expectation's operands. Every problem is a BLOCK finding:
+    # acks_not_toml, acks_bad_value (a blank id, 67-5; a kind that is no AckKind; a row key
+    # with an occurrence part, change 6; a residual or an operand value not in fixed point),
+    # acks_missing_field (an expectation with no row or no column, 65-9), acks_unknown_field,
+    # acks_wrong_type, acks_duplicate_id across every file, and acks_wrong_edition, which holds
+    # each expectation's file to the stem's edition as records_wrong_edition holds a record
+def load_legacy_acks(text: str) -> tuple[LegacyAck, ...] | Refused: ...
+    # the acknowledge_totals records of an old layout file, which is YAML; the one reader of
+    # YAML (section 12.5). legacy_not_yaml, or the first problem as pydantic reports it
 
 
 # datadesk/core/records.py
@@ -2990,9 +3020,14 @@ def check_all(parsed: Sequence[ParsedDocument], repo: RepoSnapshot) -> tuple[Che
     # edition's results, and match_acknowledgments gives its gate with scope its file's sha. A
     # Failed parse adds the BLOCK finding parse_failed and a parse that gave no table the BLOCK
     # finding no_table, each with the subject "<sha8>:<table>" of the document's own file, so
-    # a Failed or empty parse never passes, whatever file its own findings name. It matches no
-    # acknowledgment, and verify_cell_provenance reads each cell again with the readings of
-    # records_for the edition's file and CONFIDENCE_FLOOR (step 7, S7-E).
+    # a Failed or empty parse never passes, whatever file its own findings name. The gate
+    # matches the acknowledgments of each AcksFile of repo.acks whose dataset and stem are the
+    # edition's, and none other, so an acknowledgment of a Failed parse is unused and stops it
+    # (S7-G). A check set that names no table of the edition, and holds a check other than a
+    # CellsEqual, is the BLOCK finding check_set_unmatched with the subject
+    # "<sha8>:<set table>", since none of its checks ran (finding 2 of
+    # docs/reviews/codex-2026-12-03.md). verify_cell_provenance reads each cell again with the readings of records_for
+    # the edition's file and CONFIDENCE_FLOOR (step 7, S7-E).
     # unused_records of records_for the edition's file, with the ids that its Parsed results
     # used, joins the edition's report, so an unused record stops its own edition alone. The
     # ocr_source of a scan counts as used, since the plan read the scan's words through it, and a
@@ -3083,8 +3118,10 @@ def to_release_rows(dataset: str, scope: Scope, table: Table, cut: CutPages, doc
     # print, and for a derived column that `dated_as` refuses
 def proof_of(report: CheckReport, gate: Gate, tables: Sequence[Table]) -> ProofMap: ...
     # the proof of each Amount of the tables (section 8.3). An instance reads its total and its
-    # parts; a covered failure is one in gate.covered, an open failure any other FAIL or
-    # MISSING_TOTAL. ValueError when the report holds a result of a file no table is of
+    # parts; a covered failure is a result of the report that gate.covered holds, an open
+    # failure any other FAIL or MISSING_TOTAL. ValueError when the report holds a result of a
+    # file no table is of, and when the gate covers a result the report does not hold, so the
+    # gate of another report cannot acknowledge a failure whose residual changed (69-3)
 def verify_cell_provenance(table: Table, doc: Document, cut_formats: Sequence[ColumnSpec],
                            readings: Sequence[ReviewedReading],
                            floor: float) -> tuple[Finding, ...]: ...
@@ -3517,12 +3554,14 @@ SourceCatalog` and `index: ArchiveIndex`, from `CATALOG_PATH` in `gather.py` and
 `core/fetch.py`, `registry: Registry`, from every `.toml` file under `REGISTRY_PATH`, and `rows`,
 one `RowSchemaSource` for each `<table>.toml` of `ROWS_PATH`.
 `gather_repo` returns `RepoSnapshot | Refused` (`Refused` of `core/context.py`), with every
-finding of the checkout: each finding of the five loaders; `catalog_unreadable`,
-`index_unreadable`, `registry_unreadable`, `rowschema_unreadable` or `records_unreadable` for a
-file that cannot be read or is not UTF-8, or a registry, rows or records folder that is not
-there; and `index_unreadable` when the index makes `parse_index` raise. Step 7 adds `records`,
-from every `.toml` file under `RECORDS_PATH`, `data/records`, in path order, which
-`load_records` holds to the index, or to an empty index when the index cannot be read. The parse
+finding of the checkout: each finding of the six loaders; `catalog_unreadable`,
+`index_unreadable`, `registry_unreadable`, `rowschema_unreadable`, `records_unreadable` or
+`acks_unreadable` for a file that cannot be read or is not UTF-8, or a registry, rows, records
+or acks folder that is not there; and `index_unreadable` when the index makes `parse_index`
+raise. Step 7 adds `records`, from every `.toml` file under `RECORDS_PATH`, `data/records`, in
+path order, which `load_records` holds to the index, or to an empty index when the index cannot
+be read, and S7-G adds `acks` from `ACKS_PATH`, `data/acks`, which `load_acks` holds the same
+way. The parse
 cache is dropped (section 18.4), so the snapshot holds no code tree sha. An executor then holds
 the snapshot and the plan, and passes both to pure functions only (R3 purity finding).
 
@@ -4357,8 +4396,12 @@ What the module shows:
   among its own parts, and Civilian is Police's child, so nothing is counted twice (R1, R2).
 - The FY2010 blank variance cells lex to `Blank`. `variance` then reports `MISSING_OPERAND`,
   which never blocks (QPOS-Q21, Q22).
-- The seven acknowledgments key on `all_funds_total` or `civilian_plus_uniform`, the row key and
-  the column name. Their pages are whole-report pages (QPOS-Q31 is gone).
+- The old repo's seven acknowledgment records become six acknowledgments, one for each of six
+  editions. They key on `all_funds_total` and the `fund_split_*` check of the same total cell,
+  with the row key `line=total_all_funds` and the column name, since one wrong cell fails each
+  check that reads it. Their pages are whole-report pages (QPOS-Q31 is gone). The District
+  Attorney's record and two residuals of FY2008 Q2's TOTAL ALL FUNDS name no failure, since a
+  null reading leaves their sums unchecked (decision 35).
 
 ### 5.2 Supplemental revenues (the hardest supplemental table)
 
@@ -4975,7 +5018,7 @@ def checks_for(era: str, period: Period) -> CheckSet:
 
 - A repeated truncated name gets `occurrence=1`, `occurrence=2` within the table. A name that
   prints once gets no occurrence part.
-- No acknowledgment may target an occurrence-numbered key. `load_records` refuses one and the
+- No acknowledgment may target an occurrence-numbered key. `load_acks` refuses one and the
   gate lists it as `refused`. Failures here sit on the Subtotal and Total rows, whose keys are
   fixed, so nothing needs to.
 - A re-parse of the same document may change the occurrence count of a name. The row diff then
@@ -5402,27 +5445,37 @@ OCR words below the confidence floor need a reviewed reading before they lex as 
 
 ### 8.4 Acknowledgments
 
-One TOML file per edition: `datadesk/data/acks/<dataset>/<edition id>.toml`.
+One TOML file per edition: `datadesk/data/acks/<dataset>/<stem>.toml`, where the stem is
+`EditionKey.stem`, as `qcmr_2010_12_31`, since an edition id holds colons and Windows refuses a
+colon in a file name (S7-G).
 
 ```toml
 [[acknowledgment]]
-id = "qcmr-positions-fy2011-q2-opa-omitted"
+id = "qcmr-positions-fy2011-q2-total-all-funds"
 kind = "source_omission"
-root = "opa-left-out-of-citywide-totals"
-reason = """TOTAL ALL FUNDS leaves out OPA's 134 current positions. The (Over) Under column
-on the same row proves the omission."""
-reviewed_by = "owner"
-reviewed_on = 2026-07-30
+reason = "Publisher omission in the Month End Actual Total column. ..."
+reviewed_by = "S7-G"
+reviewed_on = 2026-12-11
 
   [[acknowledgment.expects]]
   doc_sha256 = "<64 hex>"
-  check = "all_funds_total"
+  check = "fund_split_actual"
   table = "qcmr_positions"
   row = "line=total_all_funds"
   column = "actual_total"
   residual = "-134"
-  page = 37
+  page = 35
+  operands = [
+    ["line=total_all_funds", "actual_total", "26423"],
+    ["line=total_all_funds", "actual_general", "21995"],
+    ["line=total_all_funds", "actual_other", "4562"],
+  ]
 ```
+
+An acknowledgment may also give a `root`, a name shared by the acknowledgments of one cause
+across editions. TOML has no null, so a missing `root`, and the `residual` of a MISSING_TOTAL,
+are left out. `load_acks` sorts the parts of `operands`, so a person may write them in any
+order, and refuses an expectation with no `row` or no `column` (65-9).
 
 Matching, in `match_acknowledgments`:
 
@@ -5465,15 +5518,27 @@ leaves the key alone (QCASH-Q48, SUPOP-Q41, VAL-Q44). A change that alters the v
 residual, and the acknowledgment stops matching (QCASH-Q47, MCITY-Q47). A property test adds
 unrelated rows above a failing row and asserts the gate is unchanged (from B).
 
-Moving the 215 old records. `datadesk acks migrate` runs the new parser on each edition, then
-calls the pure function below. The owner reviews the proposals in a pull request.
+Moving the 215 old records. `datadesk acks migrate <file> --reviewed-by <name>` reads an old
+layout file with `load_legacy_acks`, parses and checks every edition as `datadesk check` does,
+then calls the pure function below for each record and prints the proposed files with
+`render_migration`. A person reviews each proposal against the page before it becomes a file.
 
 ```python
-def propose_rekey(old: LegacyAck, report: CheckReport, index: ArchiveIndex,
-                  page_map: Sequence[tuple[str, int, int]]) -> tuple[ProposedAck, ...]: ...
-    # matches each old record by document, label pattern and residual (old floats rounded to
-    # the printed precision) and translates cut-file pages through page_map
+def propose_rekey(old: LegacyAck, checked: Sequence[CheckedEdition], reviewed_by: str,
+                  reviewed_on: date) -> Rekeyed | Unmatched | Unchecked: ...
+    # finds the checked edition of the record's dataset and period end (Unchecked when none),
+    # then each failure whose residual is an old residual, whose total is on one of the old
+    # pages in the whole report, and whose total's row label matches the old label pattern.
+    # One wrong cell fails each check that reads it, so one residual can name several failures.
+    # Rekeyed holds one Acknowledgment that expects each failure, as ExpectedFailure.of writes
+    # it, and the old residuals that no failure has; Unmatched is a record none of whose
+    # residuals a failure has
 ```
+
+The old cut files held a table's pages alone, in order, so cut page n is the table's nth page
+in the whole report, and `propose_rekey` reads it from the table's pages. That replaces the
+`page_map` and the `ArchiveIndex` of the first signature, and the checked edition replaces the
+bare report, since a label pattern is matched against the table's rows (S7-G).
 
 Old fingerprints and ordinals are not read, so the 102 inert records migrate like the rest
 (VAL-Q43). The 63 August 2026 dash records do not migrate: they become one `DashRule`
@@ -5828,6 +5893,8 @@ def test_closed_lists_are_pinned() -> None:
                                                      "ChildrenSum", "Ratio", "CellsEqual"]
     assert [c.__name__ for c in get_args(RowSel)] == ["AllRows", "Keys", "Kinds", "AdditiveRows",
                                                       "Has", "Except"]
+    assert [k.value for k in AckKind] == ["source_arithmetic", "source_typo", "source_omission",
+                                          "layout_exception"]
     assert [k.value for k in NoteKind] == ["printed_period", "cutoff", "header_misprint",
                                            "drop_line", "header_illegible", "blank_cell"]
     assert [k.value for k in PeriodRefusal] == ["period_unreadable", "period_ambiguous",
@@ -5993,7 +6060,7 @@ kit size report that CI prints does.
 | `core/vintage.py` | `VintagePolicy`, `subject_key`, `select_canonical` by `Subject` | 100 |
 | `core/checks/series.py` | `cross_edition_checks`, `same_subject_agrees` | 200 |
 | `core/checks/run.py` | `CheckedEdition`, `checks_for_document`, `check_all`: checks, coverage, provenance, one gate per edition | 150 |
-| `core/acks_migrate.py` | `propose_rekey` for the 215 old records | 140 |
+| `core/acks_migrate.py` | `LegacyAck`, `Rekeyed`, `Unmatched`, `Unchecked`, `propose_rekey` for the 215 old records, `render_acks`, `render_migration` | 140 |
 | `core/release/rows.py` | `ReleaseRow`, `BoundBy`, `EntityStatus`, `DERIVED`, `DERIVED_DEFINITION`, `to_release_rows` | 180 |
 | `core/release/proof.py` | `Proof`, `CellProof`, `ProofMap`, `proof_of` | 110 |
 | `core/release/provenance.py` | `verify_cell_provenance` | 90 |
@@ -6033,6 +6100,7 @@ kit size report that CI prints does.
 | `shell/loaders/registry.py` | `load_registry` and its private pydantic models | 135 |
 | `shell/loaders/catalog.py` | `load_catalog` and its private pydantic models | 105 |
 | `shell/loaders/records.py` | `load_records` and its private pydantic models | 97 |
+| `shell/loaders/acks.py` | `load_acks`, `load_legacy_acks`, the one reader of YAML, and their private pydantic models | 197 |
 | `shell/loaders/findings.py` | what the loaders share: `built_by`, and `findings` and `finding`, which turn pydantic's errors into BLOCK findings | 43 |
 | `shell/adapters/http_saved.py` | `Http` adapter over a folder that a browser saved (step 3) | 50 |
 | `shell/adapters/http_httpx.py` | live `Http` adapter (step 13) | 60 |
@@ -6048,7 +6116,7 @@ kit size report that CI prints does.
 | `shell/run_release.py` | release executor: `Released`, `StagingCorrupted`, `staged_key`, `release_key`, `run_release`, `load_previous_release` | 75 |
 | `shell/report.py` | printing findings, plans and gates: `render_gates`, `render_plan`; from step 4, the crop file's `CropRow` and `read_crop_rows`, `row_line`, and the row bands and sheet that `datadesk crops` draws; from step 7, `reading_crop`, `reading_caption` and `reading_sheet` for `datadesk readings` | 140 |
 | `shell/cli.py` | `datadesk` commands on typer | 246 |
-| **total** | 80 modules | **10,260** |
+| **total** | 81 modules | **10,457** |
 
 `datadesk/data/` holds data, not code: `catalog.toml`, `rows/*.toml` (one per table),
 `registry/`, `acks/` and `records/`. It is not in the line counts.
@@ -6061,7 +6129,9 @@ there too: `core/catalog.py` and the four modules of `shell/loaders/` hold 502 l
 `core/catalog.py`, `core/registry/load.py` and `shell/loaders/rows.py` held 505
 (`docs/deviations/step-06.md`). `shell/loaders/records.py` was counted when `load_records` landed
 in the shell at step 7, S7-A, with 97 lines, and the estimate of `core/records.py`, whose TOML
-loaders it holds, gave up the same 97 (`docs/deviations/step-07.md`).
+loaders it holds, gave up the same 97 (`docs/deviations/step-07.md`). `shell/loaders/acks.py`
+was counted when it landed at S7-G, with 197 lines, and added to the totals, since no estimate
+held it.
 
 ### 12.4 Totals
 
@@ -6069,10 +6139,10 @@ loaders it holds, gave up the same 97 (`docs/deviations/step-07.md`).
 |---|---:|---:|
 | `checkedtables` | 24 | 3,680 |
 | `phillyledger` | 8 | 840 |
-| `datadesk` (core 8,032, shell 2,228) | 80 | 10,260 |
-| **Grand total** | **112** | **14,780** |
+| `datadesk` (core 8,032, shell 2,425) | 81 | 10,457 |
+| **Grand total** | **113** | **14,977** |
 | QSMR, added in build step 14 | 13 | 1,290 |
-| Grand total with the QSMR | 125 | 16,070 |
+| Grand total with the QSMR | 126 | 16,267 |
 
 QSMR modules, for the last build step:
 
@@ -6123,7 +6193,7 @@ source_modules = ["checkedtables"]
 forbidden_modules = ["phillyledger", "datadesk", "pdfplumber", "pypdfium2", "fitz", "boto3",
                      "botocore", "httpx", "requests", "urllib", "http", "pyarrow", "logging",
                      "subprocess", "socket", "asyncio", "threading", "os", "pathlib", "time",
-                     "random", "tempfile", "shutil", "pytest", "hypothesis", "importlib"]
+                     "random", "tempfile", "shutil", "pytest", "hypothesis", "importlib", "yaml"]
 
 [[tool.importlinter.contracts]]
 name = "arithmetic never sees words"
@@ -6157,7 +6227,7 @@ source_modules = ["datadesk.core"]
 forbidden_modules = ["datadesk.shell", "pdfplumber", "pypdfium2", "fitz", "boto3", "botocore",
                      "httpx", "requests", "urllib", "http", "logging", "subprocess", "socket",
                      "asyncio", "threading", "os", "pathlib", "time", "random", "tempfile",
-                     "shutil", "importlib"]
+                     "shutil", "importlib", "yaml"]
 
 [[tool.importlinter.contracts]]
 name = "datadesk imports the reader's pure modules alone"
@@ -6225,6 +6295,9 @@ returns the core's dataclasses or `Refused`, so `datadesk.core`, `checkedtables`
 is off outside `checkedtables` and `datadesk.core`, so
 `test_no_module_imports_pydantic_experimental` in `tests/test_workspace.py` reads the imports of
 every module under the three `packages/*/src` trees.
+
+YAML is read in one place, `load_legacy_acks` of `shell/loaders/acks.py`, which reads the old
+repo's layout files for `datadesk acks migrate` (S7-G). The kit and the core forbid `yaml`.
 
 `datadesk` depends on `phillyledger` and imports names of the reader's pure modules, as
 `release/encode.py` imports `Vocabulary` from `phillyledger.manifest`, never `phillyledger.api`
@@ -6511,9 +6584,10 @@ prints the `TABLE P-1` band (`docs/plans/step-04.md`, facts 1, 2 and 8).
 7. **Older QCMR positions.** The whole reports from FY2008 to FY2021 indexed by sha;
    `TablePages` records for reports whose P-1 pages code cannot find, scans first;
    `WordSourcePlan` records for scans; `datadesk ocr --spend` for declared pages with no archived
-   response; the seven records migrated.
-   *Check:* 76 editions parse and 75 release (decision 29). The 12 known residual cells
-   reproduce. FY2008 Q2 is withheld with its 11 open failures until the owner reviews it
+   response; the seven old records migrated, which give six acknowledgments (decision 35).
+   *Check:* 76 editions parse and 75 release (decision 29). Nine of the 12 known residual cells
+   reproduce, and the three of FY2008 Q2 whose sums hold a null reading are named. FY2008 Q2 is
+   withheld with its open failures, each pinned by a test, until the owner reviews it
    (decision 5), and every other edition still releases (per-edition gate). Every `TablePages`
    record is used. Each entity seam from FY2008 to FY2021 has paired fixtures, as at step 5.
 8. **The rest of the QCMR.** Cash (page 1 grids and page 2), O-2 in both layouts (nine columns,
@@ -6595,7 +6669,8 @@ Decisions 29 to 32 came on December 5, 2026, in the Plan session of step 7. Each
 option he chose and its text as he saw it, and `docs/plans/step-07.md` holds each question in
 full.
 Decision 33 came on December 5, 2026, and decision 34 on December 10, 2026, both in the step 7
-hub session, and pull request S7-F of step 7 applied them. Each row gives his words and what he
+hub session, and pull request S7-F of step 7 applied them. Decision 35 came on December 11, 2026,
+in the same hub session, and pull request S7-G applied it. Each row gives his words and what he
 was shown, then what was worked out after he answered, marked as such.
 
 | # | Question | Answer |
@@ -6634,6 +6709,7 @@ was shown, then what was worked out after he answered, marked as such.
 | 32 | What does the release do with a prior-year cell, from FY2008 to FY2021, that prints the count of the row its row replaced? | "Leave them out". The option he was first shown was "Leave them out (Recommended)", with the text: "As decision 23: each such cell is parsed and checked but not written. A catalog record names its rows, columns and editions with the reason, and the manifest lists it. The count still publishes from the June edition, under the row that held it then. Each record is listed in its pull request for your one reading before the release." He asked for more detail, and was shown the two rows of fact 22 of the plan and both choices in plain words. He then asked whether every value is still parsed and stored, with only these prior-year values not released where entities change. He was told yes: the cells are parsed and checked, a record names each case, deleting a record publishes its cells again, and a number that the page prints nowhere else is then in no release file. |
 | 33 | "Is `Streets - Transportation` of FY2014 to FY2017 the same department as `Streets` of FY2008 to FY2013?" | "Sure one department". He was shown that pull request 85 made `Streets - Transportation`, which prints in FY2014 to FY2017, its own department, following the old registry. FY2014 Q3 and Q4 print 525 as its prior year, which is the June 30, 2013 count of plain `Streets` as the old pipeline read the FY2013 Q4 scan, and the new pipeline had not read that scan yet. One department means one id with names by year, and nothing is left out. A separate department means decision 32 leaves out those six prior-year cells. The hub recommended one department. Worked out after he answered, and not his words: one entity, `phl_dept_streets`, is named `Streets` in FY2008 to FY2013 and from FY2026 and `Streets - Transportation` in FY2014 to FY2017; no withheld record covers its prior-year cells; and the group Streets with Sanitation of FY2018 to FY2025 has that department among its members. S7-F read the FY2013 Q4 scan: page 45 prints 525 as the Streets total of June 30, 2013, a Textract word at confidence 99.9, and its 200 dpi crop shows 525. |
 | 34 | "Should a checked reading be allowed to read a lone O as 0?" | "Yes". He was shown three crops drawn at 200 dpi from the City's held files: FY2008 Q1 page 40, Civil Service Commission, `actual_other`, the Textract word `O` at confidence 49.4; FY2008 Q1 page 41, Register of Wills, `adopted_other`, `O` at 51.4; and FY2008 Q2 page 40, Register of Wills, `adopted_other`, `o` at 64.0. With them came these words: "Textract read three printed zeros as the letter O. I drew each cell from the City's file, and each prints a plain 0 like the zeros around it." "The reading rule as written accepts no number for such a cell, because a number must start with a real digit. But on December 5 I told you a checked reading may restore "a pinned look-alike such as o for 0". So the rule and what I told you disagree on this one case." "As built: the three zeros publish with no value, and their rows' sums go unchecked." "The other choice: a narrow change to the rule, so a checked reading may read a lone O as 0. I recommend this, since the page plainly prints the zero and you see each reading on its sheet." Worked out after he answered, and not his words: clause 2 of section 16.2 changes so that a `seen` that is one `O` or one `o` alone reads as 0, and `O5`, `l2` and a lone `B` get nothing from it; the lexer does not change, so such a cell stays unreadable until a reading record with its page and reason accepts it; and clause 6 still refuses it on a publisher's text layer. |
+| 35 | "Is it OK to change the finish test to say that 9 of the 12 show up, that the other 3 in FY2008 Q2 are named as untestable, and that FY2008 Q2 stays withheld with the problems the new reading finds?" | "Yes, change it". He was shown two crops drawn at 200 dpi from the City's held files, each FY2008 Q2 above FY2008 Q1 for the same prior-year cell: District Attorney Total (`635` above `535`, with `111` beside each) and TOTAL ALL FUNDS (`27,662` above `27,652`, with `4,602` beside each). A first message, which he did not follow, proposed this wording: "Nine of the 12 known residual cells reproduce, and the three of FY2008 Q2 whose sums hold a null reading are named. FY2008 Q2 is withheld with its open failures, each pinned by a test, until the owner reviews it (decision 5)." It named the other choice: "to hold step 7 until FY2008 Q2 reads whole. I know of no cleaner copy: the old pipeline read the same 635 from your file." He replied "what's the issue sorry?", and a second message in plain words, which he answered, said: "step 7 has a written finish test. Two numbers in it came from the old project, and they turn out to be wrong for one blotchy report. Only you may change a finish test". "The City's scan of FY2008 Q2 is blotchy. Ink fills in the 5s so they look like 6s." For the District Attorney's prior year, the two parts print "424 and 111, which add to 535", the old project read the total as "635, so it recorded "the City is off by 100"", and the cleaner FY2008 Q1 report prints "535". "A second one is the same story (27,652 misread as 27,662)." "The new pipeline does not guess blotted digits. Under your earlier decision, such a cell gets no value, and a sum with a missing cell cannot be tested." "9 of the 12 known errors show up, as expected." "3 do not, all in FY2008 Q2. Two were misreads, and the third is a real City error that can't be tested there because a neighbouring number is blotted." "FY2008 Q2 shows 5 problems, not 11." "FY2008 Q2 was already held out of the release, and it stays held out either way." Worked out after he answered, and not his words: the check takes the first message's wording, which S7-G's tests bear out; the three cells are the District Attorney's and TOTAL ALL FUNDS' prior-year totals and TOTAL ALL FUNDS' adopted total, whose sums hold the null readings `qcmr_2007_12_31_district_attorney_prior_total`, `qcmr_2007_12_31_total_all_funds_prior_total` and `qcmr_2007_12_31_total_all_funds_adopted_other`. The hub corrected "5 problems, not 11" in its reply: the five hold TOTAL ALL FUNDS -4, one of the nine, so once the acknowledgments load FY2008 Q2 shows four open failures and one covered. The old repo's records of the three have no failure to cover, and an acknowledgment whose residual no failure has stops its edition (section 8.4), so S7-G migrates seven records as six acknowledgments and names the three residuals as unmatched. In each of FY2008 Q2's four open failures, a 5 in place of one 6 as read would make the sum hold. S7-G's crops show the digits as Textract read them, and the owner reviews the four under decision 5. |
 
 ### 16.1 Supplemental reports the City posts
 
@@ -6971,7 +7047,7 @@ here with the section that answers it.
 | 47 of 272 column descriptions are provisional | The dossiers give the caption and not the meaning: QCMR cash endpoint columns, the three capital tables, residency change columns, the June close "before accruals" columns, and a few more. Each is settled when its table is built, by reading one page. |
 | Supplemental "FAMIS" and "Fd BAL/AP Adjs" columns | `NotPublished` until a page shows what they hold (SUPOP-Q15). They are read and can be operands of checks. |
 | Supplemental FY2007 to FY2009 | Not found on the City's site (section 16.1). The series has those holes until the documents turn up. |
-| QCMR positions FY2008 Q2 | Withheld until its 11 failures are reviewed against the page (decision 5). |
+| QCMR positions FY2008 Q2 | Withheld until its four open failures are reviewed against the page (decision 5). In each, a 5 in place of one 6 as read would make the sum hold. Null readings leave three known residuals unchecked (decision 35). |
 
 ### 17.4 Not verified
 

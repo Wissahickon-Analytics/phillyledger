@@ -12,7 +12,7 @@ Every session reads this file first, so it stays short.
 | 4 | Words: PDF adapter, word cache, codec | check passed | `step-04/a-font-code-cells`, `step-04/b-codec-cache`, `step-04/c-words`, `step-04/d-fixtures`, `step-04/e-crops` | November 26, 2026, head `3c3d6df`, run 45927301261, and the owner's words on the row crops |
 | 5 | QCMR positions parser, registry, row schemas, column vocabulary | check passed | `step-05/a-raised-marks`, `step-05/b-cut`, `step-05/c-rows`, `step-05/d-registry`, `step-05/e-positions`, `step-05/f-vocabulary` | November 28, 2026, head `6848f2e`, run 46194041311 |
 | 6 | Checks, gate and release for positions (first release-quality dataset) | check passed; the store's contract suite ran on the release bucket on December 1, 2026, and release `2026.12.02` was published on December 2, 2026 | `step-06/a-check-dsl`, `step-06/b-engine`, `step-06/c-gate`, `step-06/d-check-all`, `step-06/e-release-rows`, `step-06/f-files`, `step-06/g-names`, `step-06/h-plan`, `step-06/i-release`, `step-06/j-cleanup` | December 2, 2026, head `b10dd07`, run 47025122204 |
-| 7 | Older QCMR positions | in progress | `step-07/a-archive`, `step-07/b-reader`, `step-07/c-text-editions`, `step-07/d-ocr`, `step-07/e-ocr-pages`, `step-07/f-scans` | |
+| 7 | Older QCMR positions | in progress | `step-07/a-archive`, `step-07/b-reader`, `step-07/c-text-editions`, `step-07/d-ocr`, `step-07/e-ocr-pages`, `step-07/f-scans`, `step-07/g-acks` | |
 | 8 | Cash, O-2, O-3, source comparison, `suggest` | not started | | |
 | 9 | Monthly City and School collections | not started | | |
 | 10 | Five tax families | not started | | |
@@ -319,6 +319,20 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   reading (decision 34). An unreadable total leaves its sums unchecked (decision 31). Counted as
   design section 12 counts: `lex.py` 251 (estimate 230, from 248) and `checks/engine.py` 374
   (270, from 373).
+- **The acknowledgments load** (December 11, 2026, S7-G). `datadesk check` passes 75 gates and
+  blocks FY2008 Q2 alone, on four open failures, with TOTAL ALL FUNDS' actual -4 covered. Six
+  files in `data/acks/qcmr_positions/` hold one acknowledgment each, for FY2008 Q1 to Q4 and
+  FY2011 Q2 and Q3, which `datadesk acks migrate` proposed from the old repo's seven records.
+  `RepoSnapshot.acks` holds them, and each gate takes its own edition's. The owner's answer of
+  December 11 rewords the check (decision 35): nine of the 12 known residual cells reproduce,
+  and the three of FY2008 Q2 whose sums hold a null reading are named. A check set that names
+  no table now stops its edition, and `proof_of` matches a covered failure whole. Counted as
+  design section 12 counts: `core/acks_migrate.py` 145 (estimate 140), `shell/loaders/acks.py`
+  197 (new), `checks/acks.py` 137 (190, from 130), `core/checks/run.py` 172 (150, from 152),
+  `core/release/proof.py` 67 (110, from 64), `core/context.py` 118 (80, from 117),
+  `core/records.py` 183 (from 177, and 380 with `shell/loaders/records.py` against 370),
+  `shell/gather.py` 158 (110, from 140) and `shell/cli.py` 619 (246, from 566). `cli.py` gains
+  the `acks` group and `acks_migrate_command`, 53, and `gather.py` the sixth loader, 18.
 - **The archive bucket from a worktree** (November 24, 2026, step 3, S3-E). The archive bucket
   on R2 holds the 76 QCMR reports from FY2008 Q1 to FY2026 Q4, each under
   `pdf/<sha[:2]>/<sha>.pdf`, and `index.jsonl` lists them. S7-A's run added the 56 before

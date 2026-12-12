@@ -81,3 +81,19 @@ def test_proof_of_refuses_a_report_of_another_file() -> None:
     other = replace(TABLE, doc_sha256=OTHER)
     with pytest.raises(ValueError, match=OTHER[:8]):
         proof_of(run_checks([other], [declare("t", EXACT).add(SPLIT)]), GATE, [TABLE])
+
+
+def test_proof_of_refuses_the_gate_of_another_report_of_the_same_file() -> None:
+    changed = table(
+        *TABLE.rows[:5],
+        row("open", n("9"), n("4"), n("2")),
+        columns=COLUMNS,
+    )
+    report = run_checks([changed], [declare("t", EXACT).add(SPLIT).add(MIRROR)])
+    (moved,) = [
+        f for f in report.failures() if (f.key.check_id, f.key.row) == ("split", key("open"))
+    ]
+    (covered,) = [result for result, _ in GATE.covered if result.key == moved.key]
+    assert moved.residual != covered.residual
+    with pytest.raises(ValueError, match="the gate covers"):
+        proof_of(report, GATE, [changed])

@@ -22,7 +22,7 @@ from datadesk.core.records import Turn
 from datadesk.shell import cli
 from datadesk.shell.adapters.pdf_pdfplumber import PdfPlumberReader
 from datadesk.shell.cli import CropsStopped, crops_command, main
-from datadesk.shell.gather import CATALOG_PATH, RECORDS_PATH, REGISTRY_PATH, ROWS_PATH
+from datadesk.shell.gather import ACKS_PATH, CATALOG_PATH, RECORDS_PATH, REGISTRY_PATH, ROWS_PATH
 from datadesk.shell.ports import Rendered
 from datadesk.shell.report import (
     ROW_PAD,
@@ -113,7 +113,7 @@ def checkout(root: Path, sha: Sha256 = SHA) -> Path:
         None,
     )
     (root / INDEX_PATH).write_text(render_index(ArchiveIndex((version,))), encoding="utf-8")
-    for folder in (REGISTRY_PATH, ROWS_PATH, RECORDS_PATH):
+    for folder in (REGISTRY_PATH, ROWS_PATH, RECORDS_PATH, ACKS_PATH):
         shutil.copytree(REPO / folder, root / folder)
     return root
 

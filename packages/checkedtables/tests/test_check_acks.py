@@ -193,6 +193,26 @@ def test_an_acknowledgment_must_name_what_it_covers() -> None:
         ack("ack")
 
 
+@pytest.mark.parametrize("ack_id", ["", "  "])
+def test_an_acknowledgment_needs_an_id(ack_id: str) -> None:
+    with pytest.raises(ValueError, match="needs an id"):
+        ack(ack_id, EXPECTED)
+
+
+def test_the_expectation_of_a_failure_names_it_as_a_person_writes_it() -> None:
+    signed = checked(table(row("a", n("10"), n("15"), n("-4"))))
+    total = ColumnSum("sum", ROOT, (Plus(Keys((key("b"), key("a")))),), ("total",))
+    blank = run_checks(
+        [table(root(BLANK), row("b", n("4")), row("a", n("3")))], [declare("t", EXACT).add(total)]
+    )
+    for failure in (FAILURE, *signed.failures(), *blank.failures()):
+        assert ExpectedFailure.of(failure) == expect(failure)
+        gate = match_acknowledgments(
+            CheckReport((failure,), ()), [ack("ack", ExpectedFailure.of(failure))], SCOPE
+        )
+        assert gate == replace(EMPTY, covered=((failure, "ack"),))
+
+
 def test_the_scenario_fills_each_list() -> None:
     gate = match_acknowledgments(SCENARIO, SCENARIO_ACKS, SCOPE)
     assert gate == Gate(

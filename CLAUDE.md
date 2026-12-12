@@ -142,6 +142,13 @@ Step 1 creates these. Keep this list true as tooling changes.
 - `uv run --env-file .env datadesk check` parses and checks every edition the index holds and
   prints each edition's gate. It exits 1 when one gate does not pass. It caches the words in
   `.cache/words` and only reads the bucket.
+- `uv run --env-file .env datadesk acks migrate <file> --reviewed-by <name>` reads the
+  `acknowledge_totals` records of an old layout file, such as the old repo's
+  `config/layouts/qcmr-positions.yml`, checks every edition as `check` does, and prints the
+  acknowledgment files it proposes, one `# <dataset>/<stem>.toml` header above each, then each
+  old residual that no failure has and each record of an edition it did not check. It writes no file, caches the words in `.cache/words` and
+  only reads the bucket. A person reviews each proposal against the page before it goes in
+  `packages/datadesk/src/datadesk/data/acks/`.
 - `uv run --env-file .env datadesk release <release id>` checks every edition as `check` does,
   plans a release on top of the one `releases/latest.json` names, and prints the plan. It also
   needs `DATADESK_R2_RELEASE_BUCKET` in `.env`, and it only reads the two buckets. With

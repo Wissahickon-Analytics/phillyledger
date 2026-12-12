@@ -1,0 +1,164 @@
+[[acknowledgment]]
+id = "qcmr-positions-fy2008-q3-total-all-funds"
+kind = "source_arithmetic"
+reason = "The publisher's terminal row totals contradict their adjacent fund components. FY2008 adopted General 23,987 plus Other 5,368 implies 29,355, but the source prints 29,346 (-9). Month End Actual General 23,013 plus Other 4,626 implies 27,639, but it prints 27,635 (-4)."
+reviewed_by = "S7-G"
+reviewed_on = 2026-12-11
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "92b13848098414bf4baf88d291373aedc6456ec88b5e1da8d516f8b6b6da82ff"
+  check = "all_funds_total"
+  table = "qcmr_positions"
+  row = "line=total_all_funds"
+  column = "actual_total"
+  residual = "-4"
+  page = 40
+  operands = [
+    ["line=total_all_funds", "actual_total", "27635"],
+    ["dept=phl_dept_atwater_kent_museum", "actual_total", "5"],
+    ["dept=phl_dept_auditing_city_controllers_office", "actual_total", "118"],
+    ["dept=phl_dept_board_of_ethics", "actual_total", "4"],
+    ["dept=phl_dept_board_of_pensions", "actual_total", "61"],
+    ["dept=phl_dept_board_of_revision_of_taxes", "actual_total", "134"],
+    ["dept=phl_dept_camp_william_penn", "actual_total", "4"],
+    ["dept=phl_dept_capital_program_office", "actual_total", "24"],
+    ["dept=phl_dept_city_commissioners_election_board", "actual_total", "91"],
+    ["dept=phl_dept_city_council", "actual_total", "190"],
+    ["dept=phl_dept_city_planning_commission", "actual_total", "50"],
+    ["dept=phl_dept_city_treasurer", "actual_total", "11"],
+    ["dept=phl_dept_civil_service_commission", "actual_total", "2"],
+    ["dept=phl_dept_clerk_of_quarter_sessions", "actual_total", "112"],
+    ["dept=phl_dept_district_attorney", "actual_total", "554"],
+    ["dept=phl_dept_fairmount_park", "actual_total", "157"],
+    ["dept=phl_dept_finance", "actual_total", "175"],
+    ["dept=phl_dept_fire", "actual_total", "2421"],
+    ["dept=phl_dept_first_judicial_district", "actual_total", "2416"],
+    ["dept=phl_dept_fleet_management", "actual_total", "379"],
+    ["dept=phl_dept_free_library", "actual_total", "785"],
+    ["dept=phl_dept_historical_commission", "actual_total", "6"],
+    ["dept=phl_dept_human_relations_commission", "actual_total", "33"],
+    ["dept=phl_dept_human_services", "actual_total", "1813"],
+    ["dept=phl_dept_l_and_i_board_of_building_standards", "actual_total", "2"],
+    ["dept=phl_dept_l_and_i_board_of_l_and_i_review", "actual_total", "3"],
+    ["dept=phl_dept_l_and_i_zoning_board_of_adjustment", "actual_total", "4"],
+    ["dept=phl_dept_labor_mayors_office_of", "actual_total", "7"],
+    ["dept=phl_dept_law", "actual_total", "251"],
+    ["dept=phl_dept_licenses_and_inspections", "actual_total", "361"],
+    ["dept=phl_dept_managing_directors_office", "actual_total", "112"],
+    ["dept=phl_dept_mayors_office", "actual_total", "71"],
+    ["dept=phl_dept_mayors_office_of_community_empowerment_and_oppo", "actual_total", "165"],
+    ["dept=phl_dept_mural_arts_program", "actual_total", "14"],
+    ["dept=phl_dept_office_of_behavioral_health_and_intellectual_dis", "actual_total", "266"],
+    ["dept=phl_dept_office_of_homeless_services", "actual_total", "176"],
+    ["dept=phl_dept_office_of_housing_and_community_development", "actual_total", "79"],
+    ["dept=phl_dept_office_of_human_resources", "actual_total", "72"],
+    ["dept=phl_dept_office_of_innovation_and_technology", "actual_total", "161"],
+    ["dept=phl_dept_police", "actual_total", "7508"],
+    ["dept=phl_dept_prisons", "actual_total", "2102"],
+    ["dept=phl_dept_procurement", "actual_total", "60"],
+    ["dept=phl_dept_public_health", "actual_total", "870"],
+    ["dept=phl_dept_public_property", "actual_total", "154"],
+    ["dept=phl_dept_records", "actual_total", "69"],
+    ["dept=phl_dept_recreation", "actual_total", "482"],
+    ["dept=phl_dept_register_of_wills", "actual_total", "67"],
+    ["dept=phl_dept_revenue", "actual_total", "472"],
+    ["dept=phl_dept_sheriff", "actual_total", "244"],
+    ["dept=phl_dept_streets", "actual_total", "579"],
+    ["dept=phl_dept_streets_sanitation", "actual_total", "1220"],
+    ["dept=phl_dept_water", "actual_total", "1745"],
+    ["dept=phl_dept_zoning_code_commission", "actual_total", "0"],
+    ["group=city_representative_with_commerce", "actual_total", "778"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "92b13848098414bf4baf88d291373aedc6456ec88b5e1da8d516f8b6b6da82ff"
+  check = "all_funds_total"
+  table = "qcmr_positions"
+  row = "line=total_all_funds"
+  column = "adopted_total"
+  residual = "-9"
+  page = 40
+  operands = [
+    ["line=total_all_funds", "adopted_total", "29346"],
+    ["dept=phl_dept_atwater_kent_museum", "adopted_total", "5"],
+    ["dept=phl_dept_auditing_city_controllers_office", "adopted_total", "140"],
+    ["dept=phl_dept_board_of_ethics", "adopted_total", "9"],
+    ["dept=phl_dept_board_of_pensions", "adopted_total", "81"],
+    ["dept=phl_dept_board_of_revision_of_taxes", "adopted_total", "138"],
+    ["dept=phl_dept_camp_william_penn", "adopted_total", "4"],
+    ["dept=phl_dept_capital_program_office", "adopted_total", "24"],
+    ["dept=phl_dept_city_commissioners_election_board", "adopted_total", "88"],
+    ["dept=phl_dept_city_council", "adopted_total", "195"],
+    ["dept=phl_dept_city_planning_commission", "adopted_total", "53"],
+    ["dept=phl_dept_city_treasurer", "adopted_total", "13"],
+    ["dept=phl_dept_civil_service_commission", "adopted_total", "2"],
+    ["dept=phl_dept_clerk_of_quarter_sessions", "adopted_total", "121"],
+    ["dept=phl_dept_district_attorney", "adopted_total", "586"],
+    ["dept=phl_dept_fairmount_park", "adopted_total", "170"],
+    ["dept=phl_dept_finance", "adopted_total", "177"],
+    ["dept=phl_dept_fire", "adopted_total", "2503"],
+    ["dept=phl_dept_first_judicial_district", "adopted_total", "2453"],
+    ["dept=phl_dept_fleet_management", "adopted_total", "398"],
+    ["dept=phl_dept_free_library", "adopted_total", "834"],
+    ["dept=phl_dept_historical_commission", "adopted_total", "6"],
+    ["dept=phl_dept_human_relations_commission", "adopted_total", "34"],
+    ["dept=phl_dept_human_services", "adopted_total", "1880"],
+    ["dept=phl_dept_l_and_i_board_of_building_standards", "adopted_total", "2"],
+    ["dept=phl_dept_l_and_i_board_of_l_and_i_review", "adopted_total", "3"],
+    ["dept=phl_dept_l_and_i_zoning_board_of_adjustment", "adopted_total", "5"],
+    ["dept=phl_dept_labor_mayors_office_of", "adopted_total", "7"],
+    ["dept=phl_dept_law", "adopted_total", "245"],
+    ["dept=phl_dept_licenses_and_inspections", "adopted_total", "408"],
+    ["dept=phl_dept_managing_directors_office", "adopted_total", "98"],
+    ["dept=phl_dept_mayors_office", "adopted_total", "67"],
+    ["dept=phl_dept_mayors_office_of_community_empowerment_and_oppo", "adopted_total", "95"],
+    ["dept=phl_dept_mural_arts_program", "adopted_total", "16"],
+    ["dept=phl_dept_office_of_behavioral_health_and_intellectual_dis", "adopted_total", "293"],
+    ["dept=phl_dept_office_of_homeless_services", "adopted_total", "198"],
+    ["dept=phl_dept_office_of_housing_and_community_development", "adopted_total", "110"],
+    ["dept=phl_dept_office_of_human_resources", "adopted_total", "79"],
+    ["dept=phl_dept_office_of_innovation_and_technology", "adopted_total", "170"],
+    ["dept=phl_dept_police", "adopted_total", "7674"],
+    ["dept=phl_dept_prisons", "adopted_total", "2400"],
+    ["dept=phl_dept_procurement", "adopted_total", "65"],
+    ["dept=phl_dept_public_health", "adopted_total", "998"],
+    ["dept=phl_dept_public_property", "adopted_total", "173"],
+    ["dept=phl_dept_records", "adopted_total", "76"],
+    ["dept=phl_dept_recreation", "adopted_total", "542"],
+    ["dept=phl_dept_register_of_wills", "adopted_total", "70"],
+    ["dept=phl_dept_revenue", "adopted_total", "545"],
+    ["dept=phl_dept_sheriff", "adopted_total", "263"],
+    ["dept=phl_dept_streets", "adopted_total", "625"],
+    ["dept=phl_dept_streets_sanitation", "adopted_total", "1276"],
+    ["dept=phl_dept_water", "adopted_total", "1971"],
+    ["dept=phl_dept_zoning_code_commission", "adopted_total", "0"],
+    ["group=city_representative_with_commerce", "adopted_total", "967"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "92b13848098414bf4baf88d291373aedc6456ec88b5e1da8d516f8b6b6da82ff"
+  check = "fund_split_actual"
+  table = "qcmr_positions"
+  row = "line=total_all_funds"
+  column = "actual_total"
+  residual = "-4"
+  page = 40
+  operands = [
+    ["line=total_all_funds", "actual_total", "27635"],
+    ["line=total_all_funds", "actual_general", "23013"],
+    ["line=total_all_funds", "actual_other", "4626"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "92b13848098414bf4baf88d291373aedc6456ec88b5e1da8d516f8b6b6da82ff"
+  check = "fund_split_adopted"
+  table = "qcmr_positions"
+  row = "line=total_all_funds"
+  column = "adopted_total"
+  residual = "-9"
+  page = 40
+  operands = [
+    ["line=total_all_funds", "adopted_total", "29346"],
+    ["line=total_all_funds", "adopted_general", "23987"],
+    ["line=total_all_funds", "adopted_other", "5368"],
+  ]

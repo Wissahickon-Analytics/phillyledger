@@ -18,7 +18,7 @@ from datadesk.core.fetch import INDEX_PATH, pdf_key
 from datadesk.core.index import parse_index
 from datadesk.shell.adapters.pdf_pdfplumber import PdfPlumberReader
 from datadesk.shell.cli import FIXTURE_FOLDER, fixture_command
-from datadesk.shell.gather import CATALOG_PATH, RECORDS_PATH, REGISTRY_PATH, ROWS_PATH
+from datadesk.shell.gather import ACKS_PATH, CATALOG_PATH, RECORDS_PATH, REGISTRY_PATH, ROWS_PATH
 
 REPO = Path(__file__).parents[1]
 FIXTURES = REPO / FIXTURE_FOLDER
@@ -97,7 +97,7 @@ def test_each_word_fixture_regenerates_byte_identical(tmp_path: Path) -> None:
     for path in (CATALOG_PATH, INDEX_PATH):
         (root / path).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(REPO / path, root / path)
-    for folder in (REGISTRY_PATH, ROWS_PATH, RECORDS_PATH):
+    for folder in (REGISTRY_PATH, ROWS_PATH, RECORDS_PATH, ACKS_PATH):
         shutil.copytree(REPO / folder, root / folder)
     held = held_text_fixtures()
     pages: dict[Sha256, list[int]] = defaultdict(list)
