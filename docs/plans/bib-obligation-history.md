@@ -5,6 +5,7 @@ a step runs on"). Its diff adds published values and changes the kit's public sh
 light track does not fit. The work is one of the four tables of step 11 of design section 15,
 built ahead of steps 8 to 10. Step 11's check names nothing of this table, so the plan holds
 its own check table. Its design changes are recorded in `docs/deviations/step-11.md`.
+Decisions 37 to 40 of design section 16 record the owner's answers to its four questions.
 
 The table is "General Fund Obligation History", Section IV of the Mayor's Operating Budget in
 Brief. It prints, for each department, the dollars obligated in each class of spending, for
@@ -41,11 +42,10 @@ file was downloaded, nothing was written to a bucket, and no service was paid.
    `data/phila/budget-in-brief/adopted/`, each beside a sidecar that says the old repo took it
    from the City's address on July 22 or 24, 2026. Each file's sha256 equals its sidecar's, and
    each sidecar's address equals the feed's link. They are 84,787,584 bytes in all. A survey
-   read the Wayback Machine's index with `curl`. Its file holds captures of 19 of the feed's
-   35 addresses, all of FY2018 on: nine adopted books (FY2018 to FY2026) and ten proposed.
-   The SHA-1 of each of the nine held books equals the digest of a capture of its address. The
-   file holds no line for the other 16 addresses, and this session did not settle whether the
-   Wayback Machine has none or the query failed.
+   read the Wayback Machine's index with `curl`. The SHA-1 of 16 of the 19 equals the digest
+   of a capture: of the feed's address for FY2018 to FY2026, and of an older City address for
+   FY2009, FY2011, FY2012 and FY2014 to FY2017. The held FY2010, FY2013 and FY2027 books match
+   no capture in the survey's files.
 
    | Book | The City's file, under `https://www.phila.gov/media/` | Bytes | Pages | sha256 | Table pages | Words |
    |---|---|---|---|---|---|---|
@@ -69,11 +69,13 @@ file was downloaded, nothing was written to a bucket, and no service was paid.
    | FY2026 | `20250728120451/budget-in-brief-FY2026-approved-2.pdf` | 2,230,959 | 120 | `cd108e29` | 78 to 85 | text |
    | FY2027 | `20260715095721/fy2027-budget-in-brief-approvedR.pdf` | 1,771,862 | 123 | `d04593e9` | 81 to 88 | text |
 
-3. **No other whole book is on this machine.** The old repo's other files are cut pages: the
-   adopted books of FY2006 to FY2008, of 9, 8 and 8 pages (BIB-Q07), and the proposed books of
-   FY2022 to FY2027, of 7 or 8 pages (BIB-Q08). Decision 1 allows whole documents only. The
-   cut proposed files of FY2024 to FY2027 print most glyphs as `(cid:N)`, which the City's
-   whole files may not.
+3. **The old repo holds no other whole book.** Its other files are cut pages: the adopted
+   books of FY2006 to FY2008, of 9, 8 and 8 pages (BIB-Q07), and the proposed books of FY2022
+   to FY2027, of 7 or 8 pages (BIB-Q08). Decision 1 allows whole documents only. The cut
+   proposed files of FY2024 to FY2027 print most glyphs as `(cid:N)`, which the City's whole
+   files may not. The survey found one whole proposed book elsewhere on this machine, outside
+   both repositories: FY2026, of 1,664,508 bytes, whose SHA-1 equals the digest of a capture
+   of the City's address. No session probed it.
 4. **The table is in the middle of the book.** It runs 7 to 9 pages, 146 pages in the 19
    books, each upright and each titled "General Fund", "Obligation History", "Fiscal Years 2025
    - 2027". The old release read the same page runs, and in the 14 text books they are the
@@ -210,19 +212,22 @@ adopted budgets of FY2009 to FY2027.
 
 Left for a later plan, each for a reason a run gave:
 
-- **Proposed books.** No whole one is in hand to probe (fact 3). A proposed and an adopted
-  book of one year end on one day, so `select_canonical` needs a rule for the pair (fact 14),
-  and both print an estimate of one year as of two dates.
+- **Proposed books.** One whole proposed book is in hand, and none was probed (fact 3). A
+  proposed and an adopted book of one year end on one day, so `select_canonical` needs a rule
+  for the pair (fact 14), and both print an estimate of one year as of two dates.
 - **Books before FY2009.** The City's feed has none (fact 1). The Wayback Machine holds files
-  at the City's old addresses whose names and dates suggest whole books back to about FY2003
+  at the City's old addresses whose names and dates suggest whole books back to FY2003
   ("Notes this plan leaves"). None was read, since reading one is a download that needs the
   owner's word. The plan of that work adds each as a `[[source.capture]]`, as decision 29 did
   for one QCMR.
+
+The owner chose this scope on December 12, 2026 (decision 37).
 - **The fund summary, the revenue schedules and `bib_cross`**, which stay with step 11.
 
 ## The check
 
-Each test is written first and fails at `b10bf03`.
+Each test is written first and fails at `b10bf03`. The owner made these clauses the table's
+finish test on December 12, 2026 (decision 38).
 
 | Clause | What it says | Owner | The test that proves it |
 | --- | --- | --- | --- |
@@ -404,13 +409,14 @@ the books beside it.
 - Files: `core/registry/resolve.py`, `core/registry/model.py`, `shell/loaders/registry.py`,
   `core/tables/common.py`, `core/tables/bib_common.py`, `core/tables/bib_history.py`,
   `data/registry/classes.toml`, `data/registry/departments.toml`,
-  `data/registry/aliases/bib_history.toml`, `pyproject.toml` (the import contract), the word fixtures of the 107 table pages of the 14 text books, which
-  `datadesk fixture` writes from the archive, `tests/test_word_fixtures.py` (its count of 168
-  by series, and a second held folder to regenerate from), `tests/test_bib_history_rows.py`,
-  the tests of the registry, `docs/evidence/labeled/bib_history_counts.tsv`,
-  `docs/evidence/labeled/bib_history_headings.tsv`, `docs/design.md` (sections 5, 7.1, 7.2
-  and 12), `docs/evidence/coverage.tsv`, `docs/evidence/dossiers/BIB.md` (the claims that
-  facts 4 and 9 correct), `docs/deviations/step-11.md`, `docs/progress.md`.
+  `data/registry/aliases/bib_history.toml`, `pyproject.toml` (the import contract), the word
+  fixtures of the 107 table pages of the 14 text books, which `datadesk fixture` writes from the
+  archive, `tests/test_word_fixtures.py` (its count of 168 by series, and a second held folder
+  to regenerate from), `tests/test_bib_history_rows.py`, the tests of the registry,
+  `docs/evidence/labeled/bib_history_counts.tsv`,
+  `docs/evidence/labeled/bib_history_headings.tsv`, `docs/design.md` (sections 5, 7.1, 7.2 and
+  12), `docs/evidence/coverage.tsv`, `docs/evidence/dossiers/BIB.md` (the claims that facts 4
+  and 9 correct), `docs/deviations/step-11.md`, `docs/progress.md`.
 
 ### BH-D, `bib-obligation-history/d-checks`: the sums, the notes and the old release
 
@@ -449,8 +455,7 @@ the books beside it.
   and, on the owner's go, the release.
 - Files: `tests/test_bib_history_release_plan.py`, `tests/test_bib_history_names.py`,
   `docs/evidence/labeled/bib_history.tsv`, `docs/evidence/crops/bib_history.tsv`,
-  `docs/design.md` (section 15, by the owner's answer to question 2), `docs/progress.md`,
-  `docs/followups.md`, `CLAUDE.md` if a command's text changes.
+  `docs/progress.md`, `docs/followups.md`, `CLAUDE.md` if a command's text changes.
 
 ## What needs the owner's go
 
@@ -487,20 +492,75 @@ those and the three `DATADESK_TEXTRACT_*` names. The release needs
 
 ## Questions for the owner
 
-These are put to him in this session on December 12, 2026. His answers are recorded below
-them once he gives them.
+The four were put to the owner in this session on December 12, 2026, after pull request 94
+opened with the plan as Codex's review left it. Each came as one question with its choices,
+and he picked a choice of each. Below is each question as he saw it, each choice with its
+text, and the one he chose. He typed no other word.
 
-1. **Which books.** Recommended: the 19 adopted books, FY2009 to FY2027, with the proposed
-   books and the books before FY2009 left for a later plan ("Scope").
-2. **The finish test.** Step 11's check in design section 15 says nothing of this table. This
-   plan holds the table's own check, H1 to H18, and adds one sentence under step 11 that
-   names the plan. Only he may change a check (hard rule 2). Recommended: yes.
-3. **How the books reach the archive.** Recommended: a Build session saves the City's 19
-   files through Chrome, as for the QCMR. The other choices are that he saves them himself, or
-   that the copies in `../gov-budget-data` are archived as they are (fact 2).
-4. **What is published.** Recommended: a dataset `bib_obligation_history`, in whole dollars
-   as printed, every column of every book with its book, and the newest book canonical (shape
-   16).
+1. **Which books.** "Budget in Brief plan (PR 94): which books should the first build cover?
+   The City lists 19 adopted books, FY2009 to FY2027, and whole copies of all 19 are on your
+   machine. Example of one row, FY2027 book, page 81: Board of Ethics, Personal Services,
+   1,239,258 FY2025 actual, 1,385,853 FY2026 estimate, 1,490,068 FY2027 budget."
+   - "19 adopted books (Recommended)": "FY2009 to FY2027. Proposed books and anything older
+     wait for a later plan."
+   - "Add the proposed books": "16 more that the City lists. No whole copy is on hand, and a
+     proposed and an adopted book of one year need a tie rule first, so the build grows."
+   - "Look for older books too": "The City lists none before FY2009. The Wayback Machine has
+     about nine candidate files from 2002 to 2008, about 3.6 MB. Picking this is your OK to
+     download those nine to see what they hold."
+
+   He chose "19 adopted books (Recommended)" (decision 37).
+2. **The finish test.** "Step 11's finish test in the design says nothing about this table.
+   May the plan use its own finish test, 18 clauses, with one sentence added under step 11
+   that points to it? Example clause: every department's lines must add to its printed Total
+   or the miss is named. FY2009 page 75, District Attorney: the Total's change prints
+   1,890,834, its four lines add to 1,668,805."
+   - "Yes, use the plan's test (Recommended)": "The plan's clauses H1 to H18 are the finish
+     test for this table, and step 11 gains one sentence naming the plan."
+   - "No, I'll word it myself": "You write or reword the check in design section 15 before
+     any build starts."
+
+   He chose "Yes, use the plan's test (Recommended)" (decision 38).
+3. **How the books reach the archive.** "How should the 19 books get into the archive? They
+   are 85 MB in all, for example budget-in-brief-FY2009-approved.pdf at 425 KB. A Build
+   session would ask you again, with the full list, before it saves or uploads anything."
+   - "Session saves via Chrome (Recommended)": "A Build session saves the 19 files from
+     phila.gov through Chrome, as was done for the QCMR, and checks each sha256 against the
+     copies on hand."
+   - "I'll save them myself": "You save the 19 files into a folder and the session archives
+     that folder."
+   - "Use the old repo's copies": "Archive the 19 copies in gov-budget-data as they are. Each
+     was taken from the City's address in July 2026 and matches its recorded sha256."
+
+   He chose "Session saves via Chrome (Recommended)" (decision 39).
+4. **What is published.** "What should be published? Recommended: one dataset,
+   bib_obligation_history, in whole dollars as printed, with every column of every book.
+   Example: Board of Ethics, Personal Services, FY2026 budget is 1,367,043 in the FY2026 book
+   (page 78) and again in the FY2027 book (page 81). Both rows are kept and the newer book's
+   is marked canonical."
+   - "Every column, newest canonical (Recommended)": "All three fiscal years of each book are
+     published with their book. Where two books print one number, the newest book's row is the
+     canonical one."
+   - "Only each book's own budget year": "Publish one fiscal year per book, the adopted
+     budget, and drop the prior actual and the estimate columns."
+
+   He chose "Every column, newest canonical (Recommended)" (decision 40).
+
+**Worked out by this session, and not his words.**
+
+- The third choice of question 1 gave a wrong size and one wrong file. The "about 3.6 MB" was
+  the sum of the Wayback index's record lengths, which are compressed. The survey's later
+  count of the files' own sizes gives 6,181,666 bytes for its nine candidates, and one of the
+  nine this session had counted is the adopted FY2009 book at an old address ("Notes this plan
+  leaves"). He did not choose it, and no file was downloaded.
+- The first choice of question 1 said no whole proposed copy is on hand. The survey later
+  found one, FY2026 (fact 3).
+- His answer to question 2 makes H1 to H18 this table's check. This session reads hard rule 2
+  as holding for them from now on: a build that finds a clause wrong reports it, and he
+  changes it.
+- His answer to question 3 chose the way and is no go to download. The Build session of BH-B
+  asks him with the table of fact 2 before it saves a file, as the question said.
+- Everything else in this plan, the shapes, the pull requests and the calls below among it.
 
 ## Calls the owner may overturn
 
@@ -554,25 +614,32 @@ Each is the recommended choice, and a later release can replace it.
 ## Notes this plan leaves
 
 - For the plan of the proposed books: the tie of two stages in `select_canonical`, the two
-  estimates of one year, and the whole proposed files to save (fact 1).
-- For the plan of the books before FY2009. The Wayback Machine's index, read with `curl` on
-  December 12, 2026, lists these files at `phila.gov`, each with one digest in every capture
-  but the two marked. None was downloaded, so what each holds is a guess from its name and
-  its first capture.
+  estimates of one year, and the whole proposed files to save (fact 1). The survey's note,
+  `bib-probe-books-survey.md` in the sessions' shared notes folder, reports more that this
+  session did not check: the feed lists no proposed book of FY2010, FY2014 or FY2016, the
+  Wayback Machine has a candidate for each, a revised proposal of FY2021 was posted on May 1,
+  2020, and a capture of the feed of March 22, 2026 titled the FY2027 proposed file "for
+  FY2026 Proposed".
+- For the plan of the books before FY2009. The survey read the Wayback Machine's index with
+  `curl` and asked it for the headers of one capture of each file below. Each answered as a
+  PDF of the size given. None was downloaded, so the fiscal year and the stage of each are the
+  survey's guess from the file's name and its captures' dates. The survey also reports a
+  FY2002 book that is a page of links to about 60 section files, with no whole file.
 
-  | Address under `phila.gov/` | First capture | Captures | Size, about |
+  | Guess | Address under `phila.gov/` | Capture | Bytes |
   |---|---|---|---|
-  | `pdfs/Budget_in_Brief.pdf` | 2002-09-18 | 17 | 575 KB |
-  | `mayor/highlights/pdfs/budget_in_brief.pdf` | 2004-04-15 | 1 | 554 KB |
-  | `reports/pdfs/Budget_in_Brief_Jun04.pdf` (two digests) | 2004-07-20 | 18 | 730 KB |
-  | `pdfs/Budget%20in%20Brief.pdf` | 2005-02-07 | 17 | 318 KB |
-  | `reports/pdfs/Budget%20in%20Brief.pdf` | 2005-11-04 | 18 | 283 KB |
-  | `pdfs/FY_07_Budget_in_Brief.pdf` | 2006-01-30 | 17 | 302 KB |
-  | `reports/Budget_in_Brief_2007.pdf` (two digests) | 2006-10-05 | 11 | 300 KB |
-  | `reports/pdfs/Adopted_Budget_in_Brief.pdf` | 2008-09-16 | 13 | 236 KB |
-  | `reports/pdfs/08_Adopted_Budget_in_Brief.pdf` | 2008-09-21 | 9 | 267 KB |
+  | FY2003 | `pdfs/Budget_in_Brief.pdf` | 2017-11-07 | 831,554 |
+  | FY2004 | `reports/pdfs/Budget_in_Brief_Jun04.pdf` | 2025-12-06 | 824,528 |
+  | FY2005, proposed | `reports/pdfs/budget_in_brief.pdf` | 2016-12-21 | 1,722,407 |
+  | FY2006, adopted | `reports/pdfs/Budget%20in%20Brief.pdf` | 2025-04-18 | 430,704 |
+  | FY2006, proposed | `pdfs/budget%20in%20brief.pdf` | 2016-12-21 | 483,795 |
+  | FY2007, adopted | `reports/Budget_in_Brief_2007.pdf` | 2017-11-07 | 506,445 |
+  | FY2007, proposed | `pdfs/FY_07_Budget_in_Brief.pdf` | 2017-11-07 | 500,968 |
+  | FY2008, adopted | `reports/pdfs/08_Adopted_Budget_in_Brief.pdf` | 2017-11-07 | 461,145 |
+  | FY2008 | `pdfs/BudgetinBrief_08.pdf` | 2016-12-21 | 420,120 |
 
-  The sizes are the index's lengths of the stored records, not the files' bytes.
+  They are 6,181,666 bytes in all. `reports/pdfs/Adopted_Budget_in_Brief.pdf` is the adopted
+  FY2009 book: its capture has the held file's SHA-1 and its 424,785 bytes.
 - For step 8: `read_grammar`, `resolve` and `link_departments` are built here, and
   `cross_edition_checks` is not. `datadesk acks migrate` reads no file of an annual series.
 - For step 11: the title rule, the period reader, `bib_common.py` and the 19 archived books
@@ -584,7 +651,9 @@ Codex reviewed this plan at `739916e` on December 12, 2026
 (`.codex-review/bib-obligation-history-plan-739916e6.md`). It read the saved feed, the 19
 books with their sidecars, the 107 text pages and the 39 cached OCR pages, and the old
 release, and it found the scope of 19 adopted books supported. It raised 14 findings. Each was
-confirmed by a run of this session or by the quoted lines, and all 14 are kept.
+confirmed by a run of this session or by the quoted lines, and all 14 are kept. After the
+review, and unread by Codex: the owner's answers under "Questions for the owner", and the
+survey's counts in facts 2 and 3, in "Scope" and in "Notes this plan leaves".
 
 | # | Finding | How it was confirmed | What changed |
 | --- | --- | --- | --- |
