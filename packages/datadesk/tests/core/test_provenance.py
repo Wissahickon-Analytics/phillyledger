@@ -1,4 +1,5 @@
 from dataclasses import replace
+from datetime import date
 from decimal import Decimal
 
 import pytest
@@ -7,7 +8,7 @@ from checkedtables.cells import Amount, Blank, Cell, Reading, Unreadable
 from checkedtables.columns import ColumnSpec
 from checkedtables.kinds import SourceKind, UnreadableReason, ValueKind
 from checkedtables.labels import Label
-from checkedtables.records import ReviewedReading
+from checkedtables.records import CellReading, CorrectedReading, ReviewedReading
 from checkedtables.refs import Box, Sha256, WordRef
 from checkedtables.table import Column, Finding, Row, RowKey, RowKind, Severity, Table, TableId
 from checkedtables.testing import doc_of, page_from_text
@@ -68,7 +69,7 @@ def with_finance_count(cell: Cell) -> Table:
 
 
 def mismatches(
-    table: Table, readings: tuple[ReviewedReading, ...] = (), doc: Document = DOC
+    table: Table, readings: tuple[CellReading, ...] = (), doc: Document = DOC
 ) -> list[Finding]:
     found = verify_cell_provenance(table, doc, COLUMNS, readings, FLOOR)
     assert {(f.severity, f.code, f.page) for f in found} <= {
@@ -148,3 +149,16 @@ def test_a_named_reading_of_another_box_or_source_does_not_apply() -> None:
     for reading in (elsewhere, other):
         [found] = mismatches(with_finance_count(REVIEWED), (reading,))
         assert "the reading r1 does not apply" in found.message
+
+
+def test_a_corrected_cell_whose_record_is_gone_is_a_provenance_mismatch() -> None:
+    fix = CorrectedReading(
+        "c1", SHA, PAGE, READING.box, "126", "125", "ink", "owner", date(2026, 12, 11)
+    )
+    corrected = Amount(Decimal(125), "126", (ref(1),), SourceKind.OCR, Reading.CORRECTED, "c1")
+    assert mismatches(ocr_table(corrected), (fix,), OCR_DOC) == []
+    assert mismatches(ocr_table(corrected), (fix,), LOW_DOC) == []
+    [gone] = mismatches(ocr_table(corrected), (), OCR_DOC)
+    assert "the cell names the reading c1, which the records lack" in gone.message
+    [other] = mismatches(ocr_table(corrected), (replace(fix, reading="128"),), OCR_DOC)
+    assert "count: its words read as" in other.message

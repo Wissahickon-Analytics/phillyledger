@@ -4,7 +4,7 @@ from datetime import date
 import pytest
 
 from checkedtables.kinds import SourceKind
-from checkedtables.records import ReviewedReading
+from checkedtables.records import CorrectedReading, ReviewedReading
 from checkedtables.refs import Box, Sha256
 from checkedtables.table import Severity
 from datadesk.core.context import Refused
@@ -422,4 +422,89 @@ def test_a_note_or_reading_whose_sha_is_no_version_of_its_file_s_edition_is_refu
     assert codes(load_records([(PATH, BLANK + READ)], index)) == [
         ("records_wrong_edition", "qcmr_2007_12_31_hr_over_under"),
         ("records_wrong_edition", "qcmr_2007_12_31_police_adopted"),
+    ]
+
+
+def test_a_reading_that_swaps_a_look_alike_digit_is_refused_at_load() -> None:
+    swapped = READ.replace('seen = "6,5B9"', 'seen = "63"').replace(
+        'reading = "6,589"', 'reading = "53"'
+    )
+    assert codes(load_records([(PATH, swapped)], EMPTY)) == [("records_bad_value", READING)]
+
+
+FIX = f"""
+[[correction]]
+id = "qcmr_2007_12_31_city_planning_commission_adopted_total"
+doc_sha256 = "{SHA}"
+page = 39
+box = [499.72, 231.36, 508.07, 237.54]
+seen = "63"
+reading = "53"
+reason = "Ink fills the glyph. I confirm they should be fives not sixes."
+read_by = "owner"
+read_on = 2026-12-11
+"""
+CORRECTED = CorrectedReading(
+    "qcmr_2007_12_31_city_planning_commission_adopted_total",
+    SHA,
+    39,
+    Box(499.72, 231.36, 508.07, 237.54),
+    "63",
+    "53",
+    "Ink fills the glyph. I confirm they should be fives not sixes.",
+    "owner",
+    date(2026, 12, 11),
+)
+CORRECTION = f"{PATH}:correction 1"
+
+
+def test_a_correction_loads_with_its_reader_and_date() -> None:
+    loaded = load_records([(PATH, SCAN + READ + FIX)], EMPTY)
+    assert loaded == RepoRecords(
+        (RecordsFile("qcmr_2007_12_31", (PLAN,), (), (), (REVIEWED, CORRECTED)),)
+    )
+
+
+@pytest.mark.parametrize(
+    "reading",
+    ["63", "43", "530", "5.3", "-53", "(53)", "5B", ""],
+)
+def test_a_correction_that_keeps_every_digit_or_changes_another_or_adds_a_sign_is_refused(
+    reading: str,
+) -> None:
+    text = FIX.replace('reading = "53"', f"reading = {reading!r}".replace("'", '"'))
+    assert codes(load_records([(PATH, text)], EMPTY)) == [("records_bad_value", CORRECTION)]
+
+
+@pytest.mark.parametrize(
+    ("text", "code"),
+    [
+        pytest.param(FIX + 'source = "ocr"\n', "records_unknown_field", id="a_source"),
+        pytest.param(
+            FIX.replace('read_by = "owner"\n', ""), "records_missing_field", id="no_reader"
+        ),
+        pytest.param(
+            FIX.replace("read_on = 2026-12-11\n", ""), "records_missing_field", id="no_date"
+        ),
+        pytest.param(FIX.replace('reading = "53"\n', ""), "records_missing_field", id="no_reading"),
+        pytest.param(
+            FIX.replace("read_on = 2026-12-11", 'read_on = "2026-12-11"'),
+            "records_wrong_type",
+            id="a_date_as_text",
+        ),
+        pytest.param(
+            FIX.replace('read_by = "owner"', 'read_by = " "'),
+            "records_bad_value",
+            id="a_blank_reader",
+        ),
+    ],
+)
+def test_a_correction_with_an_unknown_or_a_missing_field_is_refused(text: str, code: str) -> None:
+    assert codes(load_records([(PATH, text)], EMPTY)) == [(code, CORRECTION)]
+
+
+def test_a_correction_shares_no_id_with_a_reading() -> None:
+    shared = READ.replace("_police_adopted", "_city_planning_commission_adopted_total")
+    assert codes(load_records([(PATH, shared + FIX)], EMPTY)) == [
+        ("records_duplicate_id", "qcmr_2007_12_31_city_planning_commission_adopted_total")
     ]

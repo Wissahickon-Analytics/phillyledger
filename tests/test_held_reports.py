@@ -81,7 +81,7 @@ def test_each_held_report_parses_whole() -> None:
 
 
 @pytest.mark.enable_socket
-def test_each_held_report_passes_its_gate_but_fy2008_q2() -> None:
+def test_each_held_report_passes_its_gate() -> None:
     reports = held_reports(EVERY, ALL_RUNS)
     try:
         store = s3_store(load_settings(os.environ))
@@ -106,4 +106,4 @@ def test_each_held_report_passes_its_gate_but_fy2008_q2() -> None:
         for each in checked
         if not each.gate.passed
     }
-    assert list(blocked) == ["qcmr:2007-12-31:none"], blocked
+    assert blocked == {}, blocked

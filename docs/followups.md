@@ -967,7 +967,8 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     records call "5 or 6". It reads as a null reading. Of the 354 prior-year and adopted cells the
     two editions share, it is the only value that differs (88-1, pull request 88). Pull request 88
     says its first three "are of FY2008 Q2 alone, which decision 5 withholds, and settle at your
-    look at its sheet."
+    look at its sheet." Closed by decision 36: the confirming reading goes, and the owner's
+    correction reads the cell as 53 (`docs/plans/fy2008-q2-readings.md`).
   - The seven "other digits" reasons. Each disputed glyph is filled like the 33, and Textract's
     number ties its row in all seven (442 + 144 = 586, 2,425 + 78 = 2,503, 7,508 + 166 = 7,674, 54 +
     2 = 56, among them). The true reason is that the crop cannot be read with confidence. District
@@ -1029,7 +1030,7 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     evidence that settles the old pipeline's twelfth residual (89-8, pull request 89).
   - `test_each_held_report_passes_its_gate_but_fy2008_q2` skips the 50 text editions as well when
     the R2 settings are absent, where the test it replaced checked them offline (89-9, pull request
-    89).
+    89). Since decision 36 the test is `test_each_held_report_passes_its_gate`.
   - `datadesk acks migrate` reads the positions file's record shape alone. The old cash and
     collections files give `legacy_bad_value` and `legacy_wrong_type`, and design section 8.4 speaks
     of 215 records (89-10, pull request 89).
@@ -1037,7 +1038,8 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     its checks ran" (89-11, pull request 89).
   - Decision 35's row says "S7-G's crops show the digits as Textract read them". For City Planning
     Commission's 63 the build says it cannot tell a 5 from a 6. The sentence sits after the mark, so
-    it is not given as his words. Cut it at the cleanup (89-12, pull request 89).
+    it is not given as his words. Cut it at the cleanup (89-12, pull request 89). Closed by the
+    pull request of `docs/plans/fy2008-q2-readings.md`, which cuts the sentence.
   - `CLAUDE.md` and design section 8.4 now say a person reviews each proposal against the page, and
     section 9 says the owner acknowledges after reading the page, while the six files name `S7-G` as
     reviewer (call 1) (89-13, pull request 89).
@@ -1099,3 +1101,59 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
   - `docs/deviations/step-07.md` says `render_plan` prints each note "after the dataset's counts".
     It prints every dataset's notes after every dataset's counts, which is the same with one
     dataset. From the Fable read (91-7, pull request 91).
+- **Follow-ups of the FY2008 Q2 readings** (December 11, 2026). Pull request 93, which builds
+  `docs/plans/fy2008-q2-readings.md`, found these and did not fix them. An id such as 93-4 is
+  follow-up 4 of pull request 93. The first two are under rule 2 and were found after the fix
+  round.
+  - `test_an_unused_correction_is_an_unused_record` gives `unused_records` the used ids itself.
+    With `check_all` counting every reading and correction of the edition as used, an orphan
+    correction planted on FY2008 Q2 leaves its gate passed, and 73 tests of the three files that
+    hold R6 still pass. The test should reach `unused_record` through the edition's check. From
+    Codex's read of the fix, under rule 2 (93-1, pull request 93).
+  - `test_the_sheet_draws_a_correction_with_its_reader` compares whole sheets after a change of
+    each caption field, and a change of `read_by` changes the sheet's width. With "read by <name>"
+    cut from the drawn caption after the width is set, the six tests of
+    `test_readings_command.py` pass. From Codex's read of the fix, under rule 2 (93-2, pull
+    request 93).
+  - `correction_ok` compares the two numbers alone, so a reading may add a `%` or a `$`: `63` to
+    `53%`, `$53` and `$53%` pass, and a count cell takes `53%` as 53. No record does this (93-3,
+    pull request 93).
+  - The records loader gives a file's readings and corrections by kind, in the order the file
+    first names each kind. Design section 2.2 says "[[reading]], then [[correction]]" and the
+    `EditionRecords` docstring "in file order", and a file that names a correction first holds to
+    neither. The order sets the sheet's order alone (93-4, pull request 93).
+  - Design section 2.2 lists the fields of `EditionRecords` as `word_sources`, `readings`,
+    `dash_rules`, `notes` and `table_pages`, and the code's are `word_sources`, `table_pages`,
+    `notes` and `readings`. From before pull request 93 (93-5, pull request 93).
+  - The crop test accepts a `band_box` and a `zoom_box` that miss the cell, as 90-1 found of the
+    other lines. City Planning Commission's corrected line passes with both at `1,1,5,5` (93-6,
+    pull request 93).
+  - Design section 8.3 says "No row is written for a cell that is not an `Amount` yet", and the
+    release writes a row for a blank cell and for a null reading, 40 of them in FY2008 Q2. From
+    before pull request 93 (93-7, pull request 93).
+  - The comment above `CORRECTIONS` in `packages/checkedtables/tests/test_lex.py` restates the
+    loop below it (93-8, pull request 93).
+  - `docs/deviations/step-07.md` says "Four of R7's five tests fail" with `unproven_correction`
+    out of `check_all`. R7 names six tests, and four fail and two pass. From the Fable read (93-9,
+    pull request 93).
+  - Words the pull request left behind. The docstring of `correction_ok` says `seen` is less the
+    mark words, which holds where `apply_reading` calls it and not in the loader. Design section
+    8.3 and `core/release/proof.py` say `ocr_arithmetic` is an OCR value "with no reviewed
+    reading", and the code tests `Reading.DIRECT`. `CLAUDE.md` says `datadesk readings` draws the
+    pages a `[[reading]]` names, and it draws a correction's page too. Shape 6 of the plan says a
+    corrected row has "the reading's number as `value`", and the release multiplies it by the
+    measure's scale. From the Fable read and the fix round (93-10, pull request 93).
+  - `unproven_correction` takes any `PASS`, and under a `PerOperand` tolerance a sum can pass with
+    a last-place 5 or 6 alike. Table P-1 declares `EXACT`, so nothing published rests on it. A
+    note for the plan of step 8, which brings the first rounded tables. From the Fable read
+    (93-11, pull request 93).
+  - A cell that prints a mark word can take no correction: `correction_ok("63 *", "53")` is false,
+    so the loader refuses the record before `apply_reading` drops the mark. It fails closed, and
+    no known page needs it. From the Fable read (93-12, pull request 93).
+  - FY2008 Q2 publishes 42 values as `unchecked`. 38 of them are direct OCR reads, and 20 of
+    those print a 5, a 6 or an 8. Of its 446 `ocr_arithmetic` values, 171 print one. The plan's
+    sixth call and 88-3 cover them. From the Fable read, recounted by the Build session (93-13,
+    pull request 93).
+  - `core/checks/run.py` holds 233 lines against 150, `core/release/plan.py` 305 against 210,
+    `shell/loaders/records.py` 227 against 97 and `shell/report.py` 227 against 140 (93-14, pull
+    request 93).

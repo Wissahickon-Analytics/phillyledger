@@ -20,7 +20,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 from checkedtables.checks.report import render_text
 from checkedtables.lines import Line, group_lines
-from checkedtables.records import ReviewedReading
+from checkedtables.records import CellReading, CorrectedReading, ReviewedReading
 from checkedtables.refs import Box, Sha256
 from checkedtables.words import Page
 from datadesk.core.checks.run import CheckedEdition
@@ -340,17 +340,28 @@ def reading_crop(page_png: bytes, box: Box, dpi: int) -> bytes:
     return _png(image.crop((left, top, right, bottom)))
 
 
-def reading_caption(reading: ReviewedReading) -> str:
-    """Return the line printed under a reading's crop: its id and page, what was seen and read.
+def reading_caption(reading: CellReading) -> str:
+    """Return the line printed under a record's crop: its id and page, what was seen and read.
 
-    A null reading prints ``null``, so a person sees that the cell publishes with no value.
+    A null reading prints ``null``, so a person sees that the cell publishes with no value. A
+    correction prints ``corrected`` before its reading, then who read the page and on what day
+    (decision 36).
     """
-    read = "null" if reading.reading is None else reading.reading
-    return f"{reading.id} page {reading.page}: seen {reading.seen!r} | reading {read}"
+    head = f"{reading.id} page {reading.page}: seen {reading.seen!r}"
+    match reading:
+        case ReviewedReading(reading=None):
+            return f"{head} | reading null"
+        case ReviewedReading(reading=read):
+            return f"{head} | reading {read}"
+        case CorrectedReading():
+            reader = f"read by {reading.read_by} on {reading.read_on.isoformat()}"
+            return f"{head} | corrected {reading.reading} | {reader}"
+        case _:
+            assert_never(reading)
 
 
-def reading_sheet(crops: Sequence[tuple[ReviewedReading, bytes]]) -> bytes:
-    """Stack the crops of one edition's readings, each followed by its `reading_caption`.
+def reading_sheet(crops: Sequence[tuple[CellReading, bytes]]) -> bytes:
+    """Stack the crops of one edition's readings and corrections, each over its `reading_caption`.
 
     The owner checks each reading against the crop above it before the release (decision 30).
     The sheet is as wide as the widest crop and its caption, on white.

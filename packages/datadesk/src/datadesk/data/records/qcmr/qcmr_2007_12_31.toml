@@ -309,16 +309,6 @@ seen = "50"
 reason = "Ink fills the 5s, 6s and 8s of this scan. The crop cannot be read with confidence: its first digit is a 5 or a 6. So the cell takes no value (decision 31)."
 
 [[reading]]
-id = "qcmr_2007_12_31_city_planning_commission_adopted_total"
-doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
-page = 39
-box = [499.72, 231.36, 508.07, 237.54]
-source = "ocr"
-seen = "63"
-reading = "63"
-reason = "The crop prints 63, as Textract read."
-
-[[reading]]
 id = "qcmr_2007_12_31_city_planning_commission_actual_total"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
 page = 39
@@ -1083,3 +1073,36 @@ box = [430.92, 382.52, 450.38, 390.01]
 source = "ocr"
 seen = "5,368"
 reason = "Ink fills the 5s, 6s and 8s of this scan. The crop cannot be read with confidence: its first digit is a 5 or a 6. So the cell takes no value (decision 31)."
+
+[[correction]]
+id = "qcmr_2007_12_31_city_planning_commission_adopted_total"
+doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+page = 39
+box = [499.72, 231.36, 508.07, 237.54]
+seen = "63"
+reading = "53"
+reason = "Ink fills the first digit of 63, which the scan's words read as a 6. Shown this cell, the owner wrote \"I confirm they should be fives not sixes.\" As 53 its row adds up, General Fund and Other Funds: 49 + 4 = 53."
+read_by = "owner"
+read_on = 2026-12-11
+
+[[correction]]
+id = "qcmr_2007_12_31_human_services_actual_general"
+doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+page = 39
+box = [542.25, 402.24, 561.51, 409.85]
+seen = "1,766"
+reading = "1,756"
+reason = "Ink fills the third digit of 1,766, which the scan's words read as a 6. Shown this cell, the owner wrote \"I confirm they should be fives not sixes.\" As 1,756 its row adds up, the total less Other Funds: 1,797 - 41 = 1,756."
+read_by = "owner"
+read_on = 2026-12-11
+
+[[correction]]
+id = "qcmr_2007_12_31_mayors_office_actual_total"
+doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+page = 40
+box = [660.08, 146.71, 668.79, 153.32]
+seen = "67"
+reading = "57"
+reason = "Ink fills the first digit of the second 67 of the line, which the scan's words read as a 6. Shown this cell, the owner wrote \"I confirm they should be fives not sixes.\" As 57 its row adds up, General Fund and Other Funds: 54 + 3 = 57, and its variance holds: 67 - 57 = 10."
+read_by = "owner"
+read_on = 2026-12-11

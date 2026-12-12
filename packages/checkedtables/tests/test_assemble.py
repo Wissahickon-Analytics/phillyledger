@@ -23,7 +23,13 @@ from checkedtables.kinds import DashMeaning, SourceKind, UnreadableReason, Value
 from checkedtables.lines import PageLines, has_values, page_lines
 from checkedtables.pages import BodyRule
 from checkedtables.pipeline import CutPages, Layout, cut_pages
-from checkedtables.records import CellRecords, DashRule, EveryRow, ReviewedReading
+from checkedtables.records import (
+    CellRecords,
+    CorrectedReading,
+    DashRule,
+    EveryRow,
+    ReviewedReading,
+)
 from checkedtables.refs import Box, Sha256, WordRef
 from checkedtables.rows import RowDef, RowSchema, match_rows
 from checkedtables.table import Column, RowKey, RowKind, Severity, TableId
@@ -415,6 +421,20 @@ def test_a_count_cell_of_two_number_words_takes_a_null_reading_alone() -> None:
     assert codes(accepted) == []
     cell = first_cell(accepted)
     assert isinstance(cell, Unreadable) and cell.accepted_by == "r1"
+
+
+def test_a_correction_in_a_count_column_is_applied() -> None:
+    cut = cut_of(values("Parks", "63", "3", "14", "4", "2"), confidence={"63": 77.3})
+    assert codes(assembled(cut)) == ["unreadable_cell"]
+    box = Box.around(word.box for word in words_of(cut, "63"))
+    record = CorrectedReading("c1", SHA, 3, box, "63", "53", "ink", "owner", date(2026, 12, 11))
+    built = assembled(cut, CellRecords((record,), (), FLOOR))
+    assert codes(built) == []
+    assert built.used == frozenset({"c1"})
+    cell = first_cell(built)
+    assert cell == Amount(
+        Decimal(53), "63", refs(cut, 0, 0), SourceKind.OCR, Reading.CORRECTED, "c1"
+    )
 
 
 def test_an_ocr_dash_under_the_floor_is_low_confidence_whatever_a_dash_rule_says() -> None:

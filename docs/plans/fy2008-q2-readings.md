@@ -336,11 +336,39 @@ The pull request changes these, and each must be true of the code at its head:
    R9's and adds the sentence above to section 15. Only he may change a check (hard rule 2).
    The hub reads his "can we acknowledge and release?" and "Yes, plan it" as covering it, and
    asks him to say so with the go.
+
+   **What he was asked.** On December 11, 2026, after this plan and Codex's review of it, the
+   hub sent him: "Step 7's finish test says FY2008 Q2 stays withheld "until the owner reviews
+   it". The plan adds a sentence that your decision ends the withholding and replaces the test
+   that pins the four failures. Only you may change a finish test. I recommend yes." The message
+   asked both questions and ended "Do you approve both as recommended, so that I merge pull
+   request 92 once its CI passes and start the build session?"
+
+   **His word.** "Yes".
 2. **Which digits look alike.** He was shown "such as 5 and 6". The plan pins 5, 6 and 8. The
    null records of this scan say "Ink fills the 5s, 6s and 8s", and of the ten cells on the
    hub's sheets whose proposed value changes a digit, nine take a 5 for a 6 and one, Public
    Property's 158, a 6 for an 8. The other choice is 5 and 6 alone. It covers every correction
    of every later scan, so it is asked once.
+
+   **What he was asked.** The same message said: "Which digits count as look-alikes. I showed
+   you "such as 5 and 6". The plan uses 5, 6 and 8, because this scan fills all three; one of the
+   40 blank cells needs a 6 for an 8. The narrower choice is 5 and 6 only. I recommend 5, 6 and
+   8."
+
+   **His word.** The same "Yes".
+
+The same message told him, above the two questions, what the plan builds, what Codex's review
+changed, and what FY2008 Q2 will publish: his three cells marked `corrected` with the scan's 63,
+67 and 1,766 beside them, 40 cells blank, 42 values `unchecked`, and the other 515 as the scan
+read them. It said that before the release he would get the edition's reading sheet, and that
+the publish needs his go in the Build session.
+
+Worked out after he answered, and not his words: question 1's answer adds the plan's sentence to
+step 7's check in design section 15 and lets the test of R9 replace the one that pinned the four
+failures; question 2's answer pins `LOOK_ALIKE_DIGITS` as 5, 6 and 8; and his "Yes" was the go
+to land pull request 92 and start the build. He was not asked about "Calls the owner may
+overturn" one by one, so each stays a call he may overturn.
 
 ## Calls the owner may overturn
 

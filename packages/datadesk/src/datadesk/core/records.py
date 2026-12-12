@@ -4,13 +4,15 @@ Step 5 builds `TablePages`, `declared_run` and `illegible_pages`, which the pars
 step 7 `blank_cells`. Each kind of record joins `RecordsFile` and `EditionRecords` with its
 loader, at the step that writes the first record of the kind (design section 2.2). Step 7
 starts with `WordSourcePlan`, then `TablePages` joins with the turn of a scan's pages, and
-notes and readings join for the scans' cells. The acknowledgments of a dataset's gate are kept
+notes and readings join for the scans' cells, and corrections for FY2008 Q2's (decision 36).
+The acknowledgments of a dataset's gate are kept
 apart, one `AcksFile` for each file of ``data/acks``, since no parse reads them.
 """
 
 from collections.abc import Sequence
 from dataclasses import dataclass
 from enum import IntEnum, StrEnum
+from typing import assert_never
 
 from checkedtables.cells import Blank
 from checkedtables.checks.acks import Acknowledgment
@@ -18,7 +20,7 @@ from checkedtables.kinds import SourceKind
 from checkedtables.labels import Label
 from checkedtables.lines import PageLines
 from checkedtables.pages import PageRun
-from checkedtables.records import ReviewedReading
+from checkedtables.records import CellReading, CorrectedReading, ReviewedReading
 from checkedtables.refs import Sha256
 from checkedtables.table import Finding, Severity, Table
 from datadesk.core.domain import Period
@@ -199,15 +201,15 @@ class RecordsFile:
         Its ``[[table_pages]]`` tables, in file order.
     notes : tuple[EditionNote, ...]
         Its ``[[note]]`` tables, in file order.
-    readings : tuple[ReviewedReading, ...]
-        Its ``[[reading]]`` tables, in file order.
+    readings : tuple[CellReading, ...]
+        Its ``[[reading]]`` and ``[[correction]]`` tables, in file order.
     """
 
     stem: str
     word_sources: tuple[WordSourcePlan, ...]
     table_pages: tuple[TablePages, ...] = ()
     notes: tuple[EditionNote, ...] = ()
-    readings: tuple[ReviewedReading, ...] = ()
+    readings: tuple[CellReading, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -239,12 +241,15 @@ class AcksFile:
 
 @dataclass(frozen=True, slots=True)
 class EditionRecords:
-    """The records of one file, gathered from every records file, which its parse should use."""
+    """The records of one file, gathered from every records file, which its parse should use.
+
+    Its readings hold the file's reviewed readings and corrections, which a parse applies alike.
+    """
 
     word_sources: tuple[WordSourcePlan, ...]
     table_pages: tuple[TablePages, ...] = ()
     notes: tuple[EditionNote, ...] = ()
-    readings: tuple[ReviewedReading, ...] = ()
+    readings: tuple[CellReading, ...] = ()
 
 
 def records_for(records: RepoRecords, sha: Sha256, period: Period) -> EditionRecords:
@@ -294,7 +299,7 @@ def ocr_source(records: EditionRecords) -> WordSourcePlan | None:
 def unused_records(records: EditionRecords, used: frozenset[str]) -> tuple[Finding, ...]:
     """Return a BLOCK unused_record finding for each record whose id is not in `used`.
 
-    A reading is used when it changed a cell, and a note when a parser read it.
+    A reading or a correction is used when it changed a cell, and a note when a parser read it.
 
     A record passed in and not used blocks, like every record (design section 2.2). The subject
     opens with the eight characters of the record's file, so the finding stops that file's gate
@@ -304,7 +309,7 @@ def unused_records(records: EditionRecords, used: frozenset[str]) -> tuple[Findi
         *((plan.doc_sha256, plan.id, "word source") for plan in records.word_sources),
         *((pages.doc_sha256, pages.id, "table pages") for pages in records.table_pages),
         *((note.doc_sha256, note.id, "note") for note in records.notes),
-        *((reading.doc_sha256, reading.id, "reading") for reading in records.readings),
+        *((reading.doc_sha256, reading.id, _kind(reading)) for reading in records.readings),
     )
     return tuple(
         Finding(
@@ -316,6 +321,17 @@ def unused_records(records: EditionRecords, used: frozenset[str]) -> tuple[Findi
         for sha, id, kind in named
         if id not in used
     )
+
+
+def _kind(reading: CellReading) -> str:
+    """Name the kind of a cell's record, as its array in the records file names it."""
+    match reading:
+        case ReviewedReading():
+            return "reading"
+        case CorrectedReading():
+            return "correction"
+        case _:
+            assert_never(reading)
 
 
 def declared_run(

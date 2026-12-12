@@ -3,7 +3,8 @@
 A records file is ``data/records/<series>/<stem>.toml``, and its stem names one edition as
 `EditionKey.stem` writes it, such as ``qcmr_2007_12_31``, since an edition id holds colons. It
 holds an array of tables for each kind of record. ``[[word_source]]``, ``[[table_pages]]``,
-``[[note]]`` and ``[[reading]]`` have readers, and each other kind joins with its reader
+``[[note]]``, ``[[reading]]`` and ``[[correction]]`` have readers, and each other kind joins with
+its reader
 (design section 2.2), so an array of another name is an unknown field. Each record is read on
 its own, and its reader builds the core's value, so a value that breaks the rule of its
 dataclass is a finding of the record.
@@ -11,6 +12,7 @@ dataclass is a finding of the record.
 
 from collections import Counter
 from collections.abc import Sequence
+from datetime import date
 from pathlib import PurePosixPath
 from tomllib import TOMLDecodeError, loads
 from typing import Annotated
@@ -18,8 +20,8 @@ from typing import Annotated
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, ValidationError
 
 from checkedtables.kinds import SourceKind
-from checkedtables.lex import digits_kept, prints_confusable
-from checkedtables.records import ReviewedReading
+from checkedtables.lex import correction_ok, digits_kept, prints_confusable
+from checkedtables.records import CellReading, CorrectedReading, ReviewedReading
 from checkedtables.refs import Box, Sha256
 from checkedtables.table import Finding, Severity
 from datadesk.core.context import Refused
@@ -154,7 +156,53 @@ class _Reading(BaseModel):
 
 
 _READING = TypeAdapter(Annotated[ReviewedReading, built_by(_Reading.reviewed, _Reading)])
-_KINDS = ("word_source", "table_pages", "note", "reading")
+
+
+class _Correction(BaseModel):
+    """One ``[[correction]]``, whose box is ``[x0, top, x1, bottom]`` and whose date is a TOML date.
+
+    It has no source, since a correction reads OCR words alone, and no null reading.
+    """
+
+    model_config = ConfigDict(strict=True, extra="forbid")
+
+    id: str
+    doc_sha256: Annotated[Sha256, built_by(Sha256)]
+    page: int
+    box: Annotated[list[float], Field(min_length=4, max_length=4)]
+    seen: str
+    reading: str
+    reason: str
+    read_by: str
+    read_on: date
+
+    def corrected(self) -> CorrectedReading:
+        """Return the correction as the core holds it, after `correction_ok`, which needs no cell.
+
+        Raises
+        ------
+        ValueError
+            When the reading changes more than look-alike digits of `seen`, or changes none, an
+            inverted box, or a blank id, reason or reader.
+        """
+        if not correction_ok(self.seen, self.reading):
+            message = f"{self.reading!r} changes more of {self.seen!r} than look-alike digits"
+            raise ValueError(message)
+        return CorrectedReading(
+            self.id,
+            self.doc_sha256,
+            self.page,
+            Box(*self.box),
+            self.seen,
+            self.reading,
+            self.reason,
+            self.read_by,
+            self.read_on,
+        )
+
+
+_CORRECTION = TypeAdapter(Annotated[CorrectedReading, built_by(_Correction.corrected, _Correction)])
+_KINDS = ("word_source", "table_pages", "note", "reading", "correction")
 
 
 def load_records(texts: Sequence[tuple[str, str]], index: ArchiveIndex) -> RepoRecords | Refused:
@@ -185,8 +233,8 @@ def load_records(texts: Sequence[tuple[str, str]], index: ArchiveIndex) -> RepoR
         records_unknown_field, records_missing_field, records_wrong_type or records_bad_value,
         such as a sha that is not one, a source that is no `SourceKind`, pages that
         `WordSourcePlan` or `TablePages` refuses, a turn that is not 0, 90, 180 or 270, a note
-        kind that is no `NoteKind`, an inverted box, or a reading that fails clause 1 or clause
-        6 of design section 16.2;
+        kind that is no `NoteKind`, an inverted box, a reading that fails clause 1 or clause 6
+        of design section 16.2, or a correction that fails `correction_ok`;
         records_duplicate_id, with the id as subject, for two records of any kinds;
         records_two_word_sources, with the sha as subject, for two word sources of one file;
         records_two_table_pages, with ``"<sha>:<table>"``, for two `TablePages` of one file
@@ -208,7 +256,7 @@ def load_records(texts: Sequence[tuple[str, str]], index: ArchiveIndex) -> RepoR
         plans: list[WordSourcePlan] = []
         pages: list[TablePages] = []
         notes: list[EditionNote] = []
-        readings: list[ReviewedReading] = []
+        readings: list[CellReading] = []
         for name, records in arrays.items():
             if name not in _KINDS:
                 message = f"no reader reads the array {name}"
@@ -229,8 +277,10 @@ def load_records(texts: Sequence[tuple[str, str]], index: ArchiveIndex) -> RepoR
                             pages.append(_TABLE_PAGES.validate_python(record))
                         case "note":
                             notes.append(_NOTE.validate_python(record))
-                        case _:
+                        case "reading":
                             readings.append(_READING.validate_python(record))
+                        case _:
+                            readings.append(_CORRECTION.validate_python(record))
                 except ValidationError as error:
                     findings.append(finding("records", f"{path}:{name} {number}", error))
         stem = PurePosixPath(path).stem

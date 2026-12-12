@@ -1,5 +1,6 @@
 from collections.abc import Sequence
 from dataclasses import replace
+from datetime import date
 from decimal import Decimal
 from string import digits
 from typing import Any
@@ -11,9 +12,10 @@ from hypothesis import strategies as st
 from checkedtables.cells import Amount, Blank, Dash, NotApplicable, Reading, Text, Unreadable
 from checkedtables.columns import ColumnSpec, NumberFormat
 from checkedtables.kinds import DashMeaning, SourceKind, UnreadableReason, ValueKind
-from checkedtables.lex import digits_kept, lex_cell, transliteration_ok
+from checkedtables.lex import correction_ok, digits_kept, lex_cell, transliteration_ok
 from checkedtables.records import (
     CellRecords,
+    CorrectedReading,
     DashRule,
     EveryRow,
     ReviewedReading,
@@ -78,10 +80,15 @@ def reviewed(text: str, reading: str | None, col: ColumnSpec = CASH) -> object:
 
 
 def assert_finding(
-    result: object, code: str, review: str = "r1", page: int = PAGE, sha: str = SHA
+    result: object,
+    code: str,
+    review: str = "r1",
+    page: int = PAGE,
+    sha: str = SHA,
+    kind: str = "reading",
 ) -> None:
     assert isinstance(result, Finding), result
-    subject = f"{sha[:8]}:reading:{review}"
+    subject = f"{sha[:8]}:{kind}:{review}"
     assert (result.severity, result.code, result.subject, result.page) == (
         Severity.BLOCK,
         code,
@@ -715,3 +722,100 @@ def test_floored_makes_a_number_dash_or_mark_with_a_word_under_the_floor_unreada
         else:
             assert result == cell
         assert floored(cell, (replace(word, confidence=95.0),), 95.0) == cell
+
+
+def correction(
+    seen: str, reading: str, held: Sequence[Word], review: str = "c1"
+) -> CorrectedReading:
+    box = Box.around(word.box for word in held)
+    reason = "ink fills the glyph, and the row's sum gives 53"
+    day = date(2026, 12, 11)
+    return CorrectedReading(review, SHA, PAGE, box, seen, reading, reason, "owner", day)
+
+
+def corrected(text: str, reading: str, confidence: float = 100.0) -> object:
+    page, cell_words = cash_row(text)
+    low = tuple(replace(word, confidence=confidence) for word in cell_words)
+    words = (page.words[0], *low)
+    record = correction(text, reading, low)
+    assert reading_for(low, words, OCR, (record,)) == record
+    return apply_reading(lex_cell(low, COUNT, OCR), low, OCR, record)
+
+
+def test_a_correction_gives_a_corrected_amount_that_names_it() -> None:
+    for confidence in (96.8, 77.3):
+        result = corrected("63", "53", confidence)
+        _, cell_words = cash_row("63")
+        refs = tuple(word.ref for word in cell_words)
+        expected = Amount(Decimal(53), "63", refs, OCR, Reading.CORRECTED, "c1")
+        assert result == expected, confidence
+    result = corrected("1,766", "1,756")
+    assert isinstance(result, Amount)
+    assert (result.printed, result.text, result.review_id) == (Decimal(1756), "1,766", "c1")
+
+
+def test_a_correction_of_an_unreadable_cell_is_refused() -> None:
+    assert correction_ok("6.3", "5.3")
+    for text, reading, reason in (
+        ("6B", "58", UnreadableReason.NOT_A_NUMBER),
+        ("6.3", "5.3", UnreadableReason.DECIMALS),
+        ("63%", "53", UnreadableReason.PERCENT_SIGN),
+    ):
+        page, cell_words = cash_row(text)
+        cell = lex_cell(cell_words, COUNT, OCR)
+        assert isinstance(cell, Unreadable) and cell.reason is reason, text
+        record = correction(text, reading, cell_words)
+        assert reading_for(cell_words, page.words, OCR, (record,)) == record
+        found = apply_reading(cell, cell_words, OCR, record)
+        assert_finding(found, "reading_refused", "c1", kind="correction")
+
+
+def test_a_correction_on_a_text_layer_is_no_candidate_and_is_stale_when_applied() -> None:
+    page = page_from_text("Taxes 63", SHA, PAGE)
+    cell_words = page.words[1:]
+    record = correction("63", "53", cell_words)
+    assert reading_for(cell_words, page.words, TEXT_LAYER, (record,)) is None
+    cell = lex_cell(cell_words, COUNT, TEXT_LAYER)
+    found = apply_reading(cell, cell_words, TEXT_LAYER, record)
+    assert_finding(found, "stale_reading", "c1", kind="correction")
+
+
+def test_a_correction_whose_box_or_seen_is_off_is_stale() -> None:
+    page, cell_words = cash_row("63")
+    cell = lex_cell(cell_words, COUNT, OCR)
+    other_seen = correction("68", "58", cell_words)
+    both_words = correction("63", "53", page.words)
+    elsewhere = replace(correction("63", "53", cell_words), box=Box(0.0, 0.0, 6.0, 12.0))
+    for record in (other_seen, both_words):
+        found = reading_for(cell_words, page.words, OCR, (record,))
+        assert_finding(found, "stale_reading", "c1", kind="correction")
+    for record in (other_seen, elsewhere):
+        found = apply_reading(cell, cell_words, OCR, record)
+        assert_finding(found, "stale_reading", "c1", kind="correction")
+
+
+def test_a_correction_that_changes_another_digit_is_refused() -> None:
+    for reading in ("43", "63", "530", "5.3", "-53", "(53)", "5B"):
+        assert_finding(corrected("63", reading), "reading_refused", "c1", kind="correction")
+
+
+def test_a_reading_and_a_correction_on_one_cell_are_duplicates() -> None:
+    page, cell_words = cash_row("63")
+    both = (correction("63", "53", cell_words), record("63", "63", cell_words))
+    found = reading_for(cell_words, page.words, OCR, both)
+    assert_finding(found, "duplicate_reading", "c1", kind="correction")
+    assert isinstance(found, Finding)
+    assert "c1" in found.message and "r1" in found.message
+
+
+def test_a_correction_needs_an_id_a_reason_and_a_reader() -> None:
+    _, cell_words = cash_row("63")
+    made = correction("63", "53", cell_words)
+    for blank in BLANKS:
+        for field in ("id", "reason", "read_by"):
+            with pytest.raises(ValueError, match="needs"):
+                replace(made, **{field: blank})
+    with pytest.raises(ValueError, match="Sha256"):
+        replace(made, doc_sha256="a" * 64)
+    with pytest.raises(ValueError, match="c1"):
+        CellRecords((made, replace(record("63", "63", cell_words), id="c1")), (), 95.0)

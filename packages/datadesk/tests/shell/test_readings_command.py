@@ -8,10 +8,10 @@ from pathlib import Path
 import pytest
 from packages.datadesk.tests.shell.fakes import DictStore
 from packages.datadesk.tests.shell.test_crops_command import ENVIRON, PDF, SHA, checkout
-from PIL import Image
+from PIL import Image, ImageDraw
 
 from checkedtables.kinds import SourceKind
-from checkedtables.records import ReviewedReading
+from checkedtables.records import CorrectedReading, ReviewedReading
 from checkedtables.refs import Box, Sha256
 from checkedtables.words import Document
 from datadesk.core.context import RepoSnapshot
@@ -134,6 +134,70 @@ def test_a_caption_names_the_reading_what_was_seen_and_a_null_reading() -> None:
     )
     assert reading_caption(made) == "r1 page 3: seen '6,5B9' | reading null"
     assert reading_caption(replace(made, reading="6,589")).endswith("| reading 6,589")
+
+
+PLANNING = Box(499.72, 231.36, 508.07, 237.54)
+MARK = (255, 0, 0)
+
+
+class MarkingReader(DrawingReader):
+    def render(self, pdf: bytes, page: int, dpi: int, turn: Turn) -> Rendered:
+        drawn = super().render(pdf, page, dpi, turn)
+        if (pdf, page) != (SCAN_PDF, 39):
+            return drawn
+        image = Image.open(BytesIO(drawn.png))
+        corners = (PLANNING.x0, PLANNING.top, PLANNING.x1, PLANNING.bottom)
+        ImageDraw.Draw(image).rectangle([v * SCALE for v in corners], fill=MARK)
+        png = BytesIO()
+        image.save(png, "PNG")
+        return replace(drawn, png=png.getvalue())
+
+
+def corrected_sheet(folder: Path, **changed: str) -> ReadingSheet:
+    root = scan_checkout(folder / "checkout")
+    fields = {"seen": '"63"', "reading": '"53"', "read_by": '"owner"', "read_on": "2026-12-11"}
+    fields |= changed
+    with (root / RECORDS_PATH / "qcmr" / "qcmr_2007_12_31.toml").open(
+        "a", encoding="utf-8"
+    ) as file:
+        file.write(
+            f'[[correction]]\nid = "fy08_q2_planning"\ndoc_sha256 = "{SCAN}"\npage = 39\n'
+            f"box = [{PLANNING.x0}, {PLANNING.top}, {PLANNING.x1}, {PLANNING.bottom}]\n"
+            f"seen = {fields['seen']}\nreading = {fields['reading']}\n"
+            'reason = "ink fills the glyph"\n'
+            f"read_by = {fields['read_by']}\nread_on = {fields['read_on']}\n"
+        )
+    return readings_command(store(), MarkingReader(), root, folder=folder / "sheets")[0]
+
+
+def test_the_sheet_draws_a_correction_with_its_reader(tmp_path: Path) -> None:
+    sheet = corrected_sheet(tmp_path / "owner")
+    assert sheet == ReadingSheet(
+        tmp_path / "owner" / "sheets" / "qcmr_2007_12_31.png",
+        ("fy08_q2_police", "fy08_q2_fire", "fy08_q2_streets", "fy08_q2_planning"),
+    )
+    image = Image.open(sheet.path).convert("RGB")
+    marked = Image.new("L", image.size)
+    marked.putdata([255 if pixel == MARK else 0 for pixel in image.get_flattened_data()])
+    crop = marked.getbbox()
+    assert crop is not None, "the sheet holds no crop of the correction's box"
+    left, top, right, bottom = crop
+    assert abs(right - left - (PLANNING.x1 - PLANNING.x0) * SCALE) <= 2
+    assert abs(bottom - top - (PLANNING.bottom - PLANNING.top) * SCALE) <= 2
+    for field, value in (
+        ("seen", '"83"'),
+        ("reading", '"83"'),
+        ("read_by", '"a reviewer"'),
+        ("read_on", "2026-12-12"),
+    ):
+        other = corrected_sheet(tmp_path / field, **{field: value})
+        assert other.path.read_bytes() != sheet.path.read_bytes(), field
+    made = CorrectedReading(
+        "c1", SCAN, 39, Box(1.0, 2.0, 3.0, 4.0), "63", "53", "ink", "owner", date(2026, 12, 11)
+    )
+    assert reading_caption(made) == (
+        "c1 page 39: seen '63' | corrected 53 | read by owner on 2026-12-11"
+    )
 
 
 def test_a_reading_of_a_file_the_index_lacks_stops_before_any_read(tmp_path: Path) -> None:

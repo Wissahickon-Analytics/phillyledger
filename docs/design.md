@@ -448,6 +448,7 @@ class CutPages:
 class Reading(StrEnum):
     DIRECT = "direct"
     REVIEWED = "reviewed"          # a ReviewedReading supplied the value
+    CORRECTED = "corrected"        # a CorrectedReading supplied the value (decision 36)
 
 
 @dataclass(frozen=True, slots=True)
@@ -465,8 +466,8 @@ class Amount:
             raise ValueError("an Amount needs the words it was read from")
         if self.review_id == "":
             raise ValueError("an Amount names an empty review id")
-        if (self.reading is Reading.REVIEWED) != (self.review_id is not None):
-            raise ValueError("a reviewed Amount names its review, and only then")
+        if (self.reading is not Reading.DIRECT) != (self.review_id is not None):
+            raise ValueError("an Amount not read direct names its review, and only then")
 
 
 @dataclass(frozen=True, slots=True)
@@ -778,7 +779,7 @@ What these make impossible:
 - a repeated label in a table that did not declare itself a list.
 
 ```python
-# checkedtables/records.py: the two record types the kit applies to cells
+# checkedtables/records.py: the record types the kit applies to cells
 @dataclass(frozen=True, slots=True)
 class ReviewedReading:
     id: str                    # never blank: a reviewed Amount names it
@@ -792,6 +793,25 @@ class ReviewedReading:
 
     def __post_init__(self) -> None: ...   # ValueError: an id or a reason empty after strip(),
                                            # or a doc_sha256 that is not a Sha256
+
+
+@dataclass(frozen=True, slots=True)
+class CorrectedReading:            # decision 36, section 16.4
+    id: str                    # never blank: a corrected Amount names it
+    doc_sha256: Sha256
+    page: int
+    box: Box                   # where the reader looked
+    seen: str                  # what OCR returns inside the box, joined: "63"
+    reading: str               # what the reader reads on the rendered page: "53". Never null
+    reason: str                # never blank
+    read_by: str               # never blank: the person who read the page
+    read_on: date
+
+    def __post_init__(self) -> None: ...   # ValueError: an id, a reason or a reader empty
+                                           # after strip(), or a doc_sha256 that is not a Sha256
+
+
+CellReading = ReviewedReading | CorrectedReading
 
 
 @dataclass(frozen=True, slots=True)
@@ -813,7 +833,7 @@ class DashRule:
 
 @dataclass(frozen=True, slots=True)
 class CellRecords:
-    readings: tuple[ReviewedReading, ...]   # for this document only
+    readings: tuple[CellReading, ...]       # for this document only
     dash_rules: tuple[DashRule, ...]        # already narrowed to this edition's period
     confidence_floor: float                 # OCR words below it need a reading (change 4)
 
@@ -826,7 +846,8 @@ A reading is keyed by file hash, page, box and the text the extraction returned.
 keyed by word index, which shifts when the extraction library changes. If the words inside the
 box stop joining to `seen`, the reading is stale and blocks. A reading whose digits are not a
 transliteration of `seen`, less the mark words that end an `Amount`, is refused
-(`transliteration_ok`, MSCH-Q26, VAL-Q28).
+(`transliteration_ok`, MSCH-Q26, VAL-Q28). A `CorrectedReading` has no source, since it reads
+OCR words alone, and changes look-alike digits and nothing else (`correction_ok`, section 16.4).
 
 ```python
 # checkedtables/assemble.py
@@ -1037,7 +1058,7 @@ class Outcome(StrEnum):
 class Evidence(StrEnum):
     TEXT_LAYER = "text_layer"
     OCR = "ocr"                       # OCR words with no reviewed reading
-    REVIEWED = "reviewed"
+    REVIEWED = "reviewed"             # a reviewed or a corrected reading
 
 
 class CellKind(StrEnum):              # which member of the Cell union an operand was read from
@@ -1310,7 +1331,7 @@ class RecordsFile:                   # one file data/records/<series>/<stem>.tom
     word_sources: tuple[WordSourcePlan, ...]
     table_pages: tuple[TablePages, ...] = ()
     notes: tuple[EditionNote, ...] = ()
-    readings: tuple[ReviewedReading, ...] = ()
+    readings: tuple[CellReading, ...] = ()    # [[reading]], then [[correction]]
 
 
 @dataclass(frozen=True, slots=True)
@@ -1321,7 +1342,7 @@ class RepoRecords:                   # every records file of the checkout, in pa
 @dataclass(frozen=True, slots=True)
 class EditionRecords:
     word_sources: tuple[WordSourcePlan, ...]
-    readings: tuple[ReviewedReading, ...]
+    readings: tuple[CellReading, ...]
     dash_rules: tuple[DashRule, ...]
     notes: tuple[EditionNote, ...]
     table_pages: tuple[TablePages, ...]
@@ -1336,6 +1357,7 @@ class AcksFile:                      # one file data/acks/<dataset>/<stem>.toml
 
 `RecordsFile` and `EditionRecords` hold `word_sources` from step 7's S7-A, `table_pages` from
 S7-D, and `notes` and `readings` from S7-E, each after `word_sources` with the default `()`.
+Decision 36 adds `[[correction]]`, whose `CorrectedReading`s join the readings.
 Each other kind of record joins them with its reader, at the pull request that writes the
 first record of the kind (`docs/plans/step-07.md`, shape 1). The acknowledgments are kept
 apart, in `data/acks/<dataset>/<stem>.toml` (section 8.4): no parse reads them, and a gate
@@ -2173,15 +2195,25 @@ def digits_kept(seen: str, reading: str) -> bool: ...
 def prints_confusable(seen: str) -> bool: ...
     # whether `seen` holds one of the nine confusable glyphs, which clause 6 refuses on a
     # text layer that the publisher's software wrote
+LOOK_ALIKE_DIGITS = ("5", "6", "8")
+    # the digits that ink fill makes look alike on a scan (decision 36, section 16.4)
+def correction_ok(seen: str, reading: str) -> bool: ...
+    # decision 36: true when each text reads as one signed number through the reader of
+    # lex_cell, the two have the same sign, exponent and digit count, each place holds the
+    # same digit or two of LOOK_ALIKE_DIGITS, and at least one place differs. "63" -> "53",
+    # "1,766" -> "1,756" and "(6.3)" -> "(5.3)" pass; "63" -> "43", "63" -> "63", "63" ->
+    # "530", "63" -> "5.3", "63" -> "-53", "(63)" -> "53" and "6B" -> "58" fail
 
 
 # checkedtables/records.py
 def reading_for(cell_words: Sequence[Word], page_words: Sequence[Word], source: SourceKind,
-                readings: Sequence[ReviewedReading]) -> ReviewedReading | Finding | None: ...
+                readings: Sequence[CellReading]) -> CellReading | Finding | None: ...
     # Decision 13 (section 16.2, clause 7) adds at the step decision 18 names: the two number
     # words of a reading stand within the gap limit of decision 16. As built:
     # A reading is a candidate when its source is `source` and its box, with 1.0 pt of slack,
-    # holds a cell word of its file and page. None: no candidate. duplicate_reading: two or
+    # holds a cell word of its file and page. A CorrectedReading is a candidate by the same
+    # box test, and only when `source` is OCR (decision 36). A reading and a correction on one
+    # cell are duplicate_reading. None: no candidate. duplicate_reading: two or
     # more, named by the least id. The page words the box holds must be exactly the cell's
     # words, each as many times, and the cell's words joined by one space in the order given,
     # the order lex_cell joins them in, must equal `seen`, else stale_reading. So a box that
@@ -2191,7 +2223,7 @@ def reading_for(cell_words: Sequence[Word], page_words: Sequence[Word], source: 
     # them a word that moved into the box could not be seen. The caller passes the words the
     # cells were cut from.
 def apply_reading(cell: Cell, words: Sequence[Word], source: SourceKind,
-                  reading: ReviewedReading) -> Cell | Finding: ...
+                  reading: CellReading) -> Cell | Finding: ...
     # Step 7 (S7-E) gives it the cell's words and their page's source (68-4) and builds
     # clauses 6 and 8 of section 16.2. ValueError when `words` are not the words the cell's
     # refs name. As built:
@@ -2215,8 +2247,14 @@ def apply_reading(cell: Cell, words: Sequence[Word], source: SourceKind,
     #    No column format applies, so "29.18" reads in a one-decimal column. Then Amount(the
     #    reading's number, the cell's text and words, the reading's source, REVIEWED, the
     #    reading's id, the cell's marks); an Unreadable has none.
+    # A CorrectedReading (decision 36, section 16.4): only an Amount takes it, else
+    # reading_refused. A source that is not OCR, a box that does not hold each of the cell's
+    # words, or a cell text that is not `seen` is stale_reading. correction_ok(kept, reading)
+    # must hold, else reading_refused. Then Amount(the reading's number, the cell's text and
+    # words, OCR, CORRECTED, the record's id, the cell's marks).
     # Every finding of both functions is BLOCK, on the reading's page, with the subject
-    # "<doc sha8>:reading:<reading id>". They have no table name for the form of Finding.subject.
+    # "<doc sha8>:reading:<reading id>", or "<doc sha8>:correction:<record id>" for a
+    # CorrectedReading. They have no table name for the form of Finding.subject.
 def floored(cell: Cell, words: Sequence[Word], floor: float) -> Cell: ...
     # step 7 (S7-E): an Amount, a Dash or a NotApplicable that holds an OCR word whose
     # confidence is under `floor` is Unreadable("low_confidence"); any other cell is as it is.
@@ -2709,8 +2747,10 @@ def load_records(texts: Sequence[tuple[str, str]], index: ArchiveIndex) -> RepoR
     # [x0, top, x1, bottom] in points and whose reading a null reading omits, since TOML has no
     # null. records_bad_value adds a kind that is no NoteKind, an inverted box, and a reading
     # that fails clause 1 (digits_kept) or clause 6 (a text layer reading of a seen for which
-    # prints_confusable holds) of section 16.2, the two clauses that need no cell. Later kinds
-    # add their own refusals
+    # prints_confusable holds) of section 16.2, the two clauses that need no cell. Decision 36
+    # reads [[correction]], whose box is a reading's, whose reading is never omitted and whose
+    # read_on is a TOML date, and refuses one that fails correction_ok as records_bad_value
+    # (section 16.4). Later kinds add their own refusals
 
 
 # datadesk/shell/loaders/acks.py: in the shell (section 4), and listed here beside its values
@@ -2731,8 +2771,8 @@ def load_legacy_acks(text: str) -> tuple[LegacyAck, ...] | Refused: ...
 
 # datadesk/core/records.py
 def records_for(records: RepoRecords, sha: Sha256, period: Period) -> EditionRecords: ...
-    # the records of the file, from every records file: word sources, table pages, notes and
-    # readings; period is for the records of a period, of which no kind is loaded yet
+    # the records of the file, from every records file: word sources, table pages, notes,
+    # readings and corrections; period is for the records of a period, of which no kind is loaded yet
 def ocr_source(records: EditionRecords) -> WordSourcePlan | None: ...
     # the file's word source of source OCR with no pages and no compared source, when a
     # TablePages record declares some of its pages; the plan then reads those pages alone from
@@ -2740,7 +2780,7 @@ def ocr_source(records: EditionRecords) -> WordSourcePlan | None: ...
     # stays an unused_record (step 7, S7-D)
 def unused_records(records: EditionRecords, used: frozenset[str]) -> tuple[Finding, ...]: ...
     # a BLOCK unused_record finding, with the subject "<sha8>:<record id>", for each word
-    # source, table pages record, note and reading whose id is not in used
+    # source, table pages record, note, reading and correction whose id is not in used
 def drop_noted_lines(lines: Sequence[Line], notes: Sequence[EditionNote],
                      page: int) -> tuple[tuple[Line, ...], frozenset[str]]: ...
     # removes a line whose text equals a DROP_LINE note's printed text on that page
@@ -3035,6 +3075,11 @@ def check_all(parsed: Sequence[ParsedDocument], repo: RepoSnapshot) -> tuple[Che
     # "<sha8>:<set table>", since none of its checks ran (finding 2 of
     # docs/reviews/codex-2026-12-03.md). verify_cell_provenance reads each cell again with the readings of records_for
     # the edition's file and CONFIDENCE_FLOOR (step 7, S7-E).
+    # Each corrected Amount of the edition's tables that no PASS of its report reads, or that a
+    # FAIL or a MISSING_TOTAL reads, by table, row and column, is the BLOCK finding
+    # unproven_correction on the row's page, with the subject "<sha8>:correction:<record id>".
+    # It joins the report before any acknowledgment is matched, so no acknowledgment carries a
+    # correction (decision 36, section 16.4).
     # unused_records of records_for the edition's file, with the ids that its Parsed results
     # used, joins the edition's report, so an unused record stops its own edition alone. The
     # ocr_source of a scan counts as used, since the plan read the scan's words through it, and a
@@ -3119,7 +3164,8 @@ def to_release_rows(dataset: str, scope: Scope, table: Table, cut: CutPages, doc
     # UNCHECKED. An Unreadable that a null reading accepted gives a row with value None,
     # printed the words read, reading REVIEWED, review_id the reading's id, the box of its
     # words and proof UNCHECKED (decision 31). Neither has a CellProof, so check_ids and
-    # ack_ids are empty.
+    # ack_ids are empty. An Amount that a CorrectedReading gave has the words read as printed,
+    # reading CORRECTED, review_id the record's id and its proof (decision 36).
     # ValueError for a Dash, a NotApplicable, a Text and an Unreadable that no reading
     # accepted, whose rows step 9 shapes, for a blank cell in a column its page does not
     # print, and for a derived column that `dated_as` refuses
@@ -3130,11 +3176,12 @@ def proof_of(report: CheckReport, gate: Gate, tables: Sequence[Table]) -> ProofM
     # file no table is of, and when the gate covers a result the report does not hold, so the
     # gate of another report cannot acknowledge a failure whose residual changed (69-3)
 def verify_cell_provenance(table: Table, doc: Document, cut_formats: Sequence[ColumnSpec],
-                           readings: Sequence[ReviewedReading],
+                           readings: Sequence[CellReading],
                            floor: float) -> tuple[Finding, ...]: ...
     # for each cell with words: lex_cell of the words that its refs name in doc, with the
     # column's spec of the era and its page's source, then the reading the cell names
-    # (review_id or accepted_by) through apply_reading. A cell that differs, a ref that names
+    # (review_id or accepted_by) through apply_reading, a correction as a reading. A cell that
+    # differs, a ref that names
     # no word of doc, as a ref of another file does, and a named reading that readings lack or
     # that does not apply are the BLOCK finding provenance_mismatch, on the row's page. Step 7
     # (S7-E): a cell that names no reading is read through floored with `floor`, as assemble
@@ -3322,12 +3369,16 @@ class DatasetEntry:
     vintage: str                       # a VintagePolicy value
     checks: tuple[str, ...]            # the ids of the checks its report holds
     notes: tuple[str, ...]             # DatasetSpec.notes, then a count of the rows of each
-                                       # null kind the dataset holds, when it holds any (S7-E):
-                                       # "Rows with no value and no printed text, since the page
-                                       # prints the cell blank: <n>." and "Rows with no value,
-                                       # since a reviewed reading saw other digits on the page
-                                       # than the words read, so printed holds those words and
-                                       # review_id names the reading: <n>."
+                                       # kind the dataset holds, when it holds any (S7-E,
+                                       # decision 36): "Rows with no value and no printed text,
+                                       # since the page prints the cell blank: <n>.", "Rows with
+                                       # no value, since a reviewer could not read the cell on
+                                       # the page with confidence, so printed holds the words
+                                       # read and review_id names the reading: <n>." and "Rows
+                                       # whose value a named reader read on the page, where the
+                                       # scan's words hold a look-alike digit, so printed holds
+                                       # those words, reading is corrected and review_id names
+                                       # the record: <n>."
     files: tuple[FileEntry, ...]
 
 
@@ -4070,8 +4121,8 @@ Gating is per (dataset, edition) (change 17). `plan_release` withholds a blocked
 the previous release's rows for it, and lists it in the manifest's `withheld`. An edition that still needs
 OCR is withheld the same way and the others release: its gate holds BLOCK `ocr_missing` (section
 4.4). So is an edition the index holds that no parse gave: `check_all` gives it a gate that holds
-BLOCK `not_parsed` (section 3.2, step 7, S7-I). A note of the dataset in `catalog.toml` says why
-FY2008 Q2 is withheld (decision 5), and the manifest carries the dataset's notes. A `Withdrawal`
+BLOCK `not_parsed` (section 3.2, step 7, S7-I). The manifest carries the dataset's notes. A
+`Withdrawal`
 record (section 18) stops the
 carry-forward: rows it names are removed and the release notes point to the correction. The
 pointer moves only if its etag is the one read when the release was planned, or for the first
@@ -5433,7 +5484,7 @@ Cell proof for the release:
 
 | Proof | Meaning |
 |---|---|
-| `arithmetic` | the cell is a text-layer or reviewed value, and the total or a part in at least one `PASS`. It says the sums tie. It does not say the number sits under the right row or column: swapping two funds or two departments preserves every sum (Codex review, problem 1). |
+| `arithmetic` | the cell is a text-layer, reviewed or corrected value (decision 36), and the total or a part in at least one `PASS`. It says the sums tie. It does not say the number sits under the right row or column: swapping two funds or two departments preserves every sum (Codex review, problem 1). |
 | `ocr_arithmetic` | the cell is an OCR value with no reviewed reading, in at least one `PASS`. The totals tie, and a tie does not prove digits (change 4, R3 case F4). |
 | `acknowledged` | the cell is in a covered failure and in no open failure. It wins over a `PASS` on the same cell. |
 | `unchecked` | the cell is in no evaluated instance, or only in `MISSING_OPERAND` instances, or in an open failure and in no `PASS` |
@@ -5459,8 +5510,10 @@ with each old `value_text` as printed. A cell the old release lacks is an empty 
 old entity, qualifier and column, with the page, the old text, the new text, the new value, the
 reading's id, what the crop prints, a kind and a note. Its kinds are `null_reading`, a cell whose
 reading gives no value (decision 31), `same_value`, equal values printed apart, `old_misread`, a
-crop that prints the new text where the old release read another, and `withheld`, a cell the catalog
-withholds, whose note is the record's reason. In what a crop prints, `[56]` stands for one glyph
+crop that prints the new text where the old release read another, `withheld`, a cell the catalog
+withholds, whose note is the record's reason, and `corrected`, a cell whose text is the old one
+and whose value a named reader's correction gives (decision 36). Its last field, `read_by`, names
+who read each line's crop and when. In what a crop prints, `[56]` stands for one glyph
 that is a 5 or a 6. The crop file `crops/qcmr_positions_resolved.tsv` names the page and the boxes
 of each crop, in points of the upright frame. The labeled file ties cells of eight pages to their
 row labels and captions. A scan's `label_printed` keeps Textract's words, so a label the page prints
@@ -5584,6 +5637,7 @@ failed effect, a bug or the operator's stop, a `KeyboardInterrupt`.
 | A value cell of a printed column with no word | `Finding` (BLOCK) `blank_cell` | the Build agent looks at the page and writes a `BLANK_CELL` note when the page prints the cell blank (QPOS-Q21, 68-2) |
 | Stale or refused reading (the text in its box changed, or the reading breaks section 16.2) | `Finding` (BLOCK) `stale_reading` or `reading_refused`; a cell under the floor stays `Unreadable` | the Build agent reads the crop again |
 | Two word sources disagree on a digit | `Finding` (BLOCK) `source_disagreement` | a `ReviewedReading` on the primary source |
+| A corrected cell that no passing check reads, or that a failing check reads | `Finding` (BLOCK) `unproven_correction`, before any acknowledgment is matched (decision 36) | the owner reads the crop again; no acknowledgment carries a correction |
 | Unused record of any kind | `Finding` (BLOCK) `unused_record` | the owner removes or fixes it |
 | A declared page of a scan with no archived OCR envelope | `Finding` (BLOCK) `ocr_missing` on its edition alone | the owner runs `datadesk ocr --spend` |
 | An archived OCR envelope that its page refuses | `IntegrityError` | stop; never read again |
@@ -6027,8 +6081,8 @@ kit size report that CI prints does.
 | `columns.py` | `NumberFormat`, `ColumnSpec`, `Era`, `Lane`, `Binding`, `choose_era`, lanes, `bind_columns`, `bind_by_position`, `cut_line` | 330 |
 | `pipeline.py` | `Layout`, `CutPage`, `CutPages`, `cut_pages` with the page agreement check | 130 |
 | `cells.py` | the `Cell` union and `Reading` | 90 |
-| `lex.py` | `split_numeric_runs`, `lex_cell`, `transliteration_ok`, `digits_kept`, `prints_confusable` | 230 |
-| `records.py` | `ReviewedReading`, `DashRule`, `CellRecords`, `reading_for`, `apply_reading`, `floored` | 140 |
+| `lex.py` | `split_numeric_runs`, `lex_cell`, `transliteration_ok`, `digits_kept`, `prints_confusable`, `LOOK_ALIKE_DIGITS`, `correction_ok` | 265 |
+| `records.py` | `ReviewedReading`, `CorrectedReading`, `CellReading`, `DashRule`, `CellRecords`, `reading_for`, `apply_reading`, `floored` | 210 |
 | `table.py` | `RowKind`, `Additivity`, `RowKey`, `Finding`, `TableId`, `Column`, `Row`, `Table` | 190 |
 | `rows.py` | `RawRow`, `RowDef`, `RowSchema`, `KeyedRow`, `RowMatch`, `match_rows`, `join_rows`, `starts_known_row`, `stray_findings` | 290 |
 | `grammar.py` | `Values`, `Style`, `AllSlots`, `RowRule`, `Unique`, `Occurrences`, `RowGrammar`, `read_grammar` | 260 |
@@ -6040,7 +6094,7 @@ kit size report that CI prints does.
 | `checks/report.py` | `report_rows`, `render_text` | 100 |
 | `suggest.py` | `Suggestion`, `suggest_checks`, `promotions`, `render_chain` | 210 |
 | `testing.py` | `page_from_text`, `doc_of`, shipped for users' tests (from B) | 90 |
-| **total** | 24 modules | **3,680** |
+| **total** | 24 modules | **3,785** |
 
 ### 12.2 `packages/phillyledger` (on PyPI, the reader)
 
@@ -6162,12 +6216,12 @@ held it.
 
 | Package | Modules | Lines |
 |---|---:|---:|
-| `checkedtables` | 24 | 3,680 |
+| `checkedtables` | 24 | 3,785 |
 | `phillyledger` | 8 | 840 |
 | `datadesk` (core 8,032, shell 2,425) | 81 | 10,457 |
-| **Grand total** | **113** | **14,977** |
+| **Grand total** | **113** | **15,082** |
 | QSMR, added in build step 14 | 13 | 1,290 |
-| Grand total with the QSMR | 126 | 16,267 |
+| Grand total with the QSMR | 126 | 16,372 |
 
 QSMR modules, for the last build step:
 
@@ -6615,6 +6669,9 @@ prints the `TABLE P-1` band (`docs/plans/step-04.md`, facts 1, 2 and 8).
    withheld with its open failures, each pinned by a test, until the owner reviews it
    (decision 5), and every other edition still releases (per-edition gate). Every `TablePages`
    record is used. Each entity seam from FY2008 to FY2021 has paired fixtures, as at step 5.
+   Decision 36 of December 11, 2026 ends the withholding: FY2008 Q2 has three corrected
+   readings (`docs/plans/fy2008-q2-readings.md`), and the plan of the 76 tables releases all 76
+   editions.
 8. **The rest of the QCMR.** Cash (page 1 grids and page 2), O-2 in both layouts (nine columns,
    and the six-column year-end form FY2026 Q4 prints), O-3; `compare_sources` wiring
    in `plan_parse` and `run_parse_job`; `suggest`, first used on the cash identities. From this step on, each table's provisional column
@@ -6736,8 +6793,8 @@ Decision 36 came on December 11, 2026, in the same hub session, after step 7 lan
 | 32 | What does the release do with a prior-year cell, from FY2008 to FY2021, that prints the count of the row its row replaced? | "Leave them out". The option he was first shown was "Leave them out (Recommended)", with the text: "As decision 23: each such cell is parsed and checked but not written. A catalog record names its rows, columns and editions with the reason, and the manifest lists it. The count still publishes from the June edition, under the row that held it then. Each record is listed in its pull request for your one reading before the release." He asked for more detail, and was shown the two rows of fact 22 of the plan and both choices in plain words. He then asked whether every value is still parsed and stored, with only these prior-year values not released where entities change. He was told yes: the cells are parsed and checked, a record names each case, deleting a record publishes its cells again, and a number that the page prints nowhere else is then in no release file. |
 | 33 | "Is `Streets - Transportation` of FY2014 to FY2017 the same department as `Streets` of FY2008 to FY2013?" | "Sure one department". He was shown that pull request 85 made `Streets - Transportation`, which prints in FY2014 to FY2017, its own department, following the old registry. FY2014 Q3 and Q4 print 525 as its prior year, which is the June 30, 2013 count of plain `Streets` as the old pipeline read the FY2013 Q4 scan, and the new pipeline had not read that scan yet. One department means one id with names by year, and nothing is left out. A separate department means decision 32 leaves out those six prior-year cells. The hub recommended one department. Worked out after he answered, and not his words: one entity, `phl_dept_streets`, is named `Streets` in FY2008 to FY2013 and from FY2026 and `Streets - Transportation` in FY2014 to FY2017; no withheld record covers its prior-year cells; and the group Streets with Sanitation of FY2018 to FY2025 has that department among its members. S7-F read the FY2013 Q4 scan: page 45 prints 525 as the Streets total of June 30, 2013, a Textract word at confidence 99.9, and its 200 dpi crop shows 525. |
 | 34 | "Should a checked reading be allowed to read a lone O as 0?" | "Yes". He was shown three crops drawn at 200 dpi from the City's held files: FY2008 Q1 page 40, Civil Service Commission, `actual_other`, the Textract word `O` at confidence 49.4; FY2008 Q1 page 41, Register of Wills, `adopted_other`, `O` at 51.4; and FY2008 Q2 page 40, Register of Wills, `adopted_other`, `o` at 64.0. With them came these words: "Textract read three printed zeros as the letter O. I drew each cell from the City's file, and each prints a plain 0 like the zeros around it." "The reading rule as written accepts no number for such a cell, because a number must start with a real digit. But on December 5 I told you a checked reading may restore "a pinned look-alike such as o for 0". So the rule and what I told you disagree on this one case." "As built: the three zeros publish with no value, and their rows' sums go unchecked." "The other choice: a narrow change to the rule, so a checked reading may read a lone O as 0. I recommend this, since the page plainly prints the zero and you see each reading on its sheet." Worked out after he answered, and not his words: clause 2 of section 16.2 changes so that a `seen` that is one `O` or one `o` alone reads as 0, and `O5`, `l2` and a lone `B` get nothing from it; the lexer does not change, so such a cell stays unreadable until a reading record with its page and reason accepts it; and clause 6 still refuses it on a publisher's text layer. |
-| 35 | "Is it OK to change the finish test to say that 9 of the 12 show up, that the other 3 in FY2008 Q2 are named as untestable, and that FY2008 Q2 stays withheld with the problems the new reading finds?" | "Yes, change it". He was shown two crops drawn at 200 dpi from the City's held files, each FY2008 Q2 above FY2008 Q1 for the same prior-year cell: District Attorney Total (`635` above `535`, with `111` beside each) and TOTAL ALL FUNDS (`27,662` above `27,652`, with `4,602` beside each). A first message, which he did not follow, proposed this wording: "Nine of the 12 known residual cells reproduce, and the three of FY2008 Q2 whose sums hold a null reading are named. FY2008 Q2 is withheld with its open failures, each pinned by a test, until the owner reviews it (decision 5)." It named the other choice: "to hold step 7 until FY2008 Q2 reads whole. I know of no cleaner copy: the old pipeline read the same 635 from your file." He replied "what's the issue sorry?", and a second message in plain words, which he answered, said: "step 7 has a written finish test. Two numbers in it came from the old project, and they turn out to be wrong for one blotchy report. Only you may change a finish test". "The City's scan of FY2008 Q2 is blotchy. Ink fills in the 5s so they look like 6s." For the District Attorney's prior year, the two parts print "424 and 111, which add to 535", the old project read the total as "635, so it recorded "the City is off by 100"", and the cleaner FY2008 Q1 report prints "535". "A second one is the same story (27,652 misread as 27,662)." "The new pipeline does not guess blotted digits. Under your earlier decision, such a cell gets no value, and a sum with a missing cell cannot be tested." "9 of the 12 known errors show up, as expected." "3 do not, all in FY2008 Q2. Two were misreads, and the third is a real City error that can't be tested there because a neighbouring number is blotted." "FY2008 Q2 shows 5 problems, not 11." "FY2008 Q2 was already held out of the release, and it stays held out either way." Worked out after he answered, and not his words: the check takes the first message's wording, which S7-G's tests bear out; the three cells are the District Attorney's and TOTAL ALL FUNDS' prior-year totals and TOTAL ALL FUNDS' adopted total, whose sums hold the null readings `qcmr_2007_12_31_district_attorney_prior_total`, `qcmr_2007_12_31_total_all_funds_prior_total` and `qcmr_2007_12_31_total_all_funds_adopted_other`. The hub corrected "5 problems, not 11" in its reply: the five hold TOTAL ALL FUNDS -4, one of the nine, so once the acknowledgments load FY2008 Q2 shows four open failures and one covered. The old repo's records of the three have no failure to cover, and an acknowledgment whose residual no failure has stops its edition (section 8.4), so S7-G migrates seven records as six acknowledgments and names the three residuals as unmatched. In each of FY2008 Q2's four open failures, a 5 in place of one 6 as read would make the sum hold. S7-G's crops show the digits as Textract read them, and the owner reviews the four under decision 5. |
-| 36 | "Should the three cells (63, 67 and 1,766) publish blank so that FY2008 Q2 can be released?" | "why would they publish blank? can we publish the correct values? I confirm they should be fives not sixes. can we acknowledge and release?" He was shown eight sheets the hub drew from the City's held file, pages 39 and 40 at 300 dpi, of the 40 cells with a null reading and the three behind FY2008 Q2's four open failures, each with its crop, what the scan read, a proposed value and the evidence. Sheet 1 came again with the message he answered, which named its entries 1 to 3 as the three cells and gave this table: City Planning Commission, adopted budget, total, scan reads 63, the page's sums give 49 + 4 = 53; Mayor's Office, December 2007 actual, total, 67, 54 + 3 = 57; Human Services, December 2007 actual, General Fund, 1,766, 1,797 - 41 = 1,756. It said the edition passes its checks in a trial with the three cells blank, that "The build agent looked at these three crops and wrote that they print 63, 67 and 1,766, as the scan read", and that "Today's rule lets no reading change a digit the scan read". A second message said the correct values can publish under "A new kind of record for your own reading of a blotted digit, kept narrow", with five limits: "It applies only to a scanned page, never to a PDF with real text." "It may only swap digits that ink fill makes look alike, such as 5 and 6." "It carries your name, the date, the page and the reason." "The corrected value must make the page's sums hold, or the report is stopped." "The release marks the cell as your reading, with what the scan read beside it." It said "FY2008 Q2 would publish with the three cells corrected and 40 cells still blank", and asked "Should I write the plan for this now, covering the three cells you confirmed?" He answered "Yes, plan it". Worked out after he answered, and not his words: he reads the three cells as 53, 57 and 1,756; "acknowledge" is his confirmation of the digits and not an acknowledgment record of section 8.4, which would publish the sixes; the other 40 cells keep their null readings; and the exact rule, which `docs/plans/fy2008-q2-readings.md` proposes and the pull request it plans builds, pins 5, 6 and 8 as the look-alike digits and holds a corrected cell to a passing check. FY2008 Q2 stays withheld until the release that plan describes. |
+| 35 | "Is it OK to change the finish test to say that 9 of the 12 show up, that the other 3 in FY2008 Q2 are named as untestable, and that FY2008 Q2 stays withheld with the problems the new reading finds?" | "Yes, change it". He was shown two crops drawn at 200 dpi from the City's held files, each FY2008 Q2 above FY2008 Q1 for the same prior-year cell: District Attorney Total (`635` above `535`, with `111` beside each) and TOTAL ALL FUNDS (`27,662` above `27,652`, with `4,602` beside each). A first message, which he did not follow, proposed this wording: "Nine of the 12 known residual cells reproduce, and the three of FY2008 Q2 whose sums hold a null reading are named. FY2008 Q2 is withheld with its open failures, each pinned by a test, until the owner reviews it (decision 5)." It named the other choice: "to hold step 7 until FY2008 Q2 reads whole. I know of no cleaner copy: the old pipeline read the same 635 from your file." He replied "what's the issue sorry?", and a second message in plain words, which he answered, said: "step 7 has a written finish test. Two numbers in it came from the old project, and they turn out to be wrong for one blotchy report. Only you may change a finish test". "The City's scan of FY2008 Q2 is blotchy. Ink fills in the 5s so they look like 6s." For the District Attorney's prior year, the two parts print "424 and 111, which add to 535", the old project read the total as "635, so it recorded "the City is off by 100"", and the cleaner FY2008 Q1 report prints "535". "A second one is the same story (27,652 misread as 27,662)." "The new pipeline does not guess blotted digits. Under your earlier decision, such a cell gets no value, and a sum with a missing cell cannot be tested." "9 of the 12 known errors show up, as expected." "3 do not, all in FY2008 Q2. Two were misreads, and the third is a real City error that can't be tested there because a neighbouring number is blotted." "FY2008 Q2 shows 5 problems, not 11." "FY2008 Q2 was already held out of the release, and it stays held out either way." Worked out after he answered, and not his words: the check takes the first message's wording, which S7-G's tests bear out; the three cells are the District Attorney's and TOTAL ALL FUNDS' prior-year totals and TOTAL ALL FUNDS' adopted total, whose sums hold the null readings `qcmr_2007_12_31_district_attorney_prior_total`, `qcmr_2007_12_31_total_all_funds_prior_total` and `qcmr_2007_12_31_total_all_funds_adopted_other`. The hub corrected "5 problems, not 11" in its reply: the five hold TOTAL ALL FUNDS -4, one of the nine, so once the acknowledgments load FY2008 Q2 shows four open failures and one covered. The old repo's records of the three have no failure to cover, and an acknowledgment whose residual no failure has stops its edition (section 8.4), so S7-G migrates seven records as six acknowledgments and names the three residuals as unmatched. In each of FY2008 Q2's four open failures, a 5 in place of one 6 as read would make the sum hold. |
+| 36 | "Should the three cells (63, 67 and 1,766) publish blank so that FY2008 Q2 can be released?" | "why would they publish blank? can we publish the correct values? I confirm they should be fives not sixes. can we acknowledge and release?" He was shown eight sheets the hub drew from the City's held file, pages 39 and 40 at 300 dpi, of the 40 cells with a null reading and the three behind FY2008 Q2's four open failures, each with its crop, what the scan read, a proposed value and the evidence. Sheet 1 came again with the message he answered, which named its entries 1 to 3 as the three cells and gave this table: City Planning Commission, adopted budget, total, scan reads 63, the page's sums give 49 + 4 = 53; Mayor's Office, December 2007 actual, total, 67, 54 + 3 = 57; Human Services, December 2007 actual, General Fund, 1,766, 1,797 - 41 = 1,756. It said the edition passes its checks in a trial with the three cells blank, that "The build agent looked at these three crops and wrote that they print 63, 67 and 1,766, as the scan read", and that "Today's rule lets no reading change a digit the scan read". A second message said the correct values can publish under "A new kind of record for your own reading of a blotted digit, kept narrow", with five limits: "It applies only to a scanned page, never to a PDF with real text." "It may only swap digits that ink fill makes look alike, such as 5 and 6." "It carries your name, the date, the page and the reason." "The corrected value must make the page's sums hold, or the report is stopped." "The release marks the cell as your reading, with what the scan read beside it." It said "FY2008 Q2 would publish with the three cells corrected and 40 cells still blank", and asked "Should I write the plan for this now, covering the three cells you confirmed?" He answered "Yes, plan it". Worked out after he answered, and not his words: he reads the three cells as 53, 57 and 1,756; "acknowledge" is his confirmation of the digits and not an acknowledgment record of section 8.4, which would publish the sixes; the other 40 cells keep their null readings; and the exact rule, which `docs/plans/fy2008-q2-readings.md` proposes and the pull request it plans builds, pins 5, 6 and 8 as the look-alike digits and holds a corrected cell to a passing check. FY2008 Q2 stays withheld until the release that plan describes. The plan asked him two questions. On December 11, 2026, after the plan and Codex's review of it, the hub sent him both with its recommendation. The first: "Step 7's finish test says FY2008 Q2 stays withheld "until the owner reviews it". The plan adds a sentence that your decision ends the withholding and replaces the test that pins the four failures. Only you may change a finish test. I recommend yes." The second: "Which digits count as look-alikes. I showed you "such as 5 and 6". The plan uses 5, 6 and 8, because this scan fills all three; one of the 40 blank cells needs a 6 for an 8. The narrower choice is 5 and 6 only. I recommend 5, 6 and 8." Asked "Do you approve both as recommended, so that I merge pull request 92 once its CI passes and start the build session?", he answered "Yes". Worked out after he answered, and not his words: step 7's check in section 15 gains the plan's sentence, the test of the plan's clause R9 replaces the one that pinned the four failures, and `LOOK_ALIKE_DIGITS` is 5, 6 and 8. Worked out by the build of that pull request, and not his words: the record is the `CorrectedReading` of section 16.4, written `[[correction]]`; each of the three records has `read_by` `owner`, `read_on` December 11, 2026, his words "I confirm they should be fives not sixes" and the sum its row then holds; City Planning Commission's confirming reading goes and its correction takes its id; the three corrected cells are read by passing sums, `fund_split_adopted`, `fund_split_actual`, and `fund_split_actual` with `variance`, so `datadesk check` passes all 76 gates and FY2008 Q2 gives "results 278, failures 1, covered 1"; and a dry run of release `2026.12.12` adds its 600 rows and changes no other. |
 
 ### 16.1 Supplemental reports the City posts
 
@@ -6964,6 +7021,37 @@ confirmed that.
 | 16 | Keep the join, only at equal size and a small gap, with the limit sized on real fixtures at step 5. | Nothing. One question is open and is the owner's: whether the same test covers the lexer's second join shape (the list at the end of section 16.2). | The question is open. |
 | 17 | Off by default. A mark when small and raised, or where the row schema says the pages use digit footnotes. To be decided before step 12. | It was proposed for step 5, with the row schemas. Decision 18 moves it to the first step whose pages print the case. | Not yet. |
 
+### 16.4 The corrected reading (decision 36)
+
+Decision 36 adds one narrow record for a named person's reading of a scanned cell whose ink fill
+makes two digits look alike. `docs/plans/fy2008-q2-readings.md` gives the rule, and the pull
+request it plans builds it. The owner saw its five limits as the row of decision 36 quotes them,
+and not these clauses. Clause 1 of section 16.2 stands for every `ReviewedReading`: a plain
+reading still cannot change a digit, and a loader refuses one that does.
+
+1. The record. A `CorrectedReading` holds an id, a file, a page, a box, `seen`, a `reading` that
+   is never null, a reason, `read_by` and `read_on`. It has no source, since it reads OCR words
+   alone, and it is a record of its own, never a field or a flag on a `ReviewedReading`. A
+   records file writes it as `[[correction]]`.
+2. The two texts. `correction_ok(seen, reading)` holds when each text reads as one signed number
+   through the reader of `lex_cell`, the two numbers have the same sign, the same exponent and
+   as many digits, each place holds the same digit or two of `LOOK_ALIKE_DIGITS`, which are 5, 6
+   and 8, and at least one place differs. So a correction changes look-alike digits and nothing
+   else: it adds no point and no sign, which clauses 4 and 5 of section 16.2 let a plain reading
+   add. The loader refuses a correction that fails it as `records_bad_value`.
+3. The cell. A correction is a candidate only on an OCR page, by the box test of a reading, and
+   a reading and a correction on one cell are `duplicate_reading`. Only an `Amount` takes it,
+   else `reading_refused`. A source that is not OCR, a box that does not hold each of the cell's
+   words, or a cell text that is not `seen` is `stale_reading`. `correction_ok` of the cell's
+   text less its mark words and the reading must hold, else `reading_refused`. It gives an
+   `Amount` of the reading's number with the cell's text and words, `Reading.CORRECTED` and the
+   record's id. Its operands have `Evidence.REVIEWED`, so a `PASS` gives it `arithmetic`.
+4. The sums. `check_all` finds each corrected `Amount` of an edition's tables in the results of
+   its report by table, row and column. One that no `PASS` reads, or that a `FAIL` or a
+   `MISSING_TOTAL` reads, is the BLOCK finding `unproven_correction` on its row's page, with the
+   subject `<sha8>:correction:<record id>`. It joins the report before any acknowledgment is
+   matched, so no acknowledgment carries a correction.
+
 ## 17. Known gaps
 
 ### 17.1 Reviewer findings fixed in this design
@@ -7075,7 +7163,7 @@ here with the section that answers it.
 | 47 of 272 column descriptions are provisional | The dossiers give the caption and not the meaning: QCMR cash endpoint columns, the three capital tables, residency change columns, the June close "before accruals" columns, and a few more. Each is settled when its table is built, by reading one page. |
 | Supplemental "FAMIS" and "Fd BAL/AP Adjs" columns | `NotPublished` until a page shows what they hold (SUPOP-Q15). They are read and can be operands of checks. |
 | Supplemental FY2007 to FY2009 | Not found on the City's site (section 16.1). The series has those holes until the documents turn up. |
-| QCMR positions FY2008 Q2 | Withheld until its four open failures are reviewed against the page (decision 5). In each, a 5 in place of one 6 as read would make the sum hold. Null readings leave three known residuals unchecked (decision 35). |
+| QCMR positions FY2008 Q2 | Three corrected readings settle its four open failures (decision 36), and it releases. Its 40 null readings stay: those cells publish with no value, and the sums that read them go unchecked, three known residuals among them (decision 35). |
 
 ### 17.4 Not verified
 

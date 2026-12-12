@@ -154,7 +154,7 @@ RESOLVED_HEADER = (
     "note",
     "read_by",
 )
-KINDS = {"null_reading", "withheld", "old_misread", "same_value"}
+KINDS = {"null_reading", "withheld", "old_misread", "same_value", "corrected"}
 Shown = tuple[str, int, Decimal | None, str | None, str]
 
 
@@ -378,17 +378,18 @@ def withheld_reasons() -> dict[OldCell, str]:
 
 def test_every_released_cell_of_the_older_editions_matches_the_old_release() -> None:
     checked = older_checked()
-    assert [each.version.edition.id() for each in checked if not each.gate.passed] == [FY2008_Q2]
+    assert [each.version.edition.id() for each in checked if not each.gate.passed] == []
     released = unique(
         ((row.edition_id, *old_key(row.edition_id, row.row_key), row.column), row)
         for row in older_release_rows()
     )
-    releasing = [run for run in OLDER if run.edition != FY2008_Q2]
+    releasing = list(OLDER)
     old = baseline_of(releasing)
-    lines = {cell: line for cell, line in resolved().items() if cell[0] != FY2008_Q2}
+    lines = resolved()
+    assert len(lines) == 96
     withheld = {cell for cell, line in lines.items() if line["kind"] == "withheld"}
     reasons = withheld_reasons()
-    assert len(released) == 34_092
+    assert len(released) == 34_692
     assert set(released) - set(old) == BLANK
     assert {(released[cell].value, released[cell].printed) for cell in BLANK} == {(None, None)}
     assert set(old) - set(released) == withheld

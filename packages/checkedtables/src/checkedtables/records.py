@@ -1,11 +1,13 @@
-"""Records that a person writes to change cells: reviewed readings and dash rules."""
+"""Records that a person writes to change cells: reviewed and corrected readings, dash rules."""
 
 from collections.abc import Sequence
 from dataclasses import dataclass
+from datetime import date
+from typing import assert_never
 
 from checkedtables.cells import Amount, Cell, Dash, NotApplicable, Reading, Unreadable
 from checkedtables.kinds import DashMeaning, SourceKind, UnreadableReason
-from checkedtables.lex import _read_number, prints_confusable, transliteration_ok
+from checkedtables.lex import _read_number, correction_ok, prints_confusable, transliteration_ok
 from checkedtables.refs import Box, Sha256
 from checkedtables.table import Finding, RowKey, Severity
 from checkedtables.words import Word
@@ -69,6 +71,69 @@ class ReviewedReading:
 
 
 @dataclass(frozen=True, slots=True)
+class CorrectedReading:
+    """A named person's reading of a cell on a scan whose ink fill makes two digits look alike.
+
+    It is a record of its own, never a field of a `ReviewedReading`, so a plain reading still
+    cannot change a digit (decision 36, design section 16.4). It reads OCR words alone, so it
+    has no source, and `correction_ok` limits it to the digits of `LOOK_ALIKE_DIGITS`.
+
+    Attributes
+    ----------
+    id : str
+        The id of the record. Never blank, since a corrected `Amount` names it.
+    doc_sha256 : Sha256
+        The sha256 of the publisher file.
+    page : int
+        The 1-based page in the publisher file.
+    box : Box
+        Where the reader looked.
+    seen : str
+        What OCR returns inside the box, the word texts joined by one space, such as "63".
+    reading : str
+        What the reader reads on the rendered page, such as "53". Never null.
+    reason : str
+        Why the reader reads it so: the filled glyph and the sum that then holds. Never blank.
+    read_by : str
+        The person who read the page, such as "owner". Never blank.
+    read_on : date
+        The day the person read it.
+
+    Raises
+    ------
+    ValueError
+        When `id`, `reason` or `read_by` is empty or only whitespace, or `doc_sha256` is not a
+        `Sha256`.
+    """
+
+    id: str
+    doc_sha256: Sha256
+    page: int
+    box: Box
+    seen: str
+    reading: str
+    reason: str
+    read_by: str
+    read_on: date
+
+    def __post_init__(self) -> None:
+        """Refuse a blank id, reason or reader, or a hash that is not a `Sha256`."""
+        if not self.id.strip():
+            raise ValueError("a corrected reading needs an id")
+        if not isinstance(self.doc_sha256, Sha256):
+            raise ValueError(
+                f"corrected reading {self.id} names its file by {self.doc_sha256!r}, not a Sha256"
+            )
+        if not self.reason.strip():
+            raise ValueError(f"corrected reading {self.id} needs a reason")
+        if not self.read_by.strip():
+            raise ValueError(f"corrected reading {self.id} needs the name of its reader")
+
+
+CellReading = ReviewedReading | CorrectedReading
+
+
+@dataclass(frozen=True, slots=True)
 class EveryRow:
     """The rows of a `DashRule` that applies to every row of its table."""
 
@@ -118,8 +183,8 @@ class CellRecords:
 
     Attributes
     ----------
-    readings : tuple[ReviewedReading, ...]
-        The reviewed readings of this document only.
+    readings : tuple[CellReading, ...]
+        The reviewed and corrected readings of this document only.
     dash_rules : tuple[DashRule, ...]
         The dash rules, already narrowed to the period of this edition.
     confidence_floor : float
@@ -132,7 +197,7 @@ class CellRecords:
         rule.
     """
 
-    readings: tuple[ReviewedReading, ...]
+    readings: tuple[CellReading, ...]
     dash_rules: tuple[DashRule, ...]
     confidence_floor: float
 
@@ -144,7 +209,7 @@ class CellRecords:
             raise ValueError(f"ids that name two or more records: {', '.join(repeated)}")
 
 
-def _holds(reading: ReviewedReading, word: Word) -> bool:
+def _holds(reading: CellReading, word: Word) -> bool:
     return (
         word.ref.doc_sha256 == reading.doc_sha256
         and word.ref.page == reading.page
@@ -152,8 +217,20 @@ def _holds(reading: ReviewedReading, word: Word) -> bool:
     )
 
 
-def _finding(code: str, reading: ReviewedReading, message: str) -> Finding:
-    subject = f"{reading.doc_sha256[:8]}:reading:{reading.id}"
+def _kind_and_source(reading: CellReading) -> tuple[str, SourceKind]:
+    """Name a record's kind, and the word layer it reads: a correction reads OCR words alone."""
+    match reading:
+        case ReviewedReading():
+            return "reading", reading.source
+        case CorrectedReading():
+            return "correction", SourceKind.OCR
+        case _:
+            assert_never(reading)
+
+
+def _finding(code: str, reading: CellReading, message: str) -> Finding:
+    kind, _ = _kind_and_source(reading)
+    subject = f"{reading.doc_sha256[:8]}:{kind}:{reading.id}"
     return Finding(Severity.BLOCK, code, subject, message, reading.page)
 
 
@@ -161,16 +238,16 @@ def reading_for(
     cell_words: Sequence[Word],
     page_words: Sequence[Word],
     source: SourceKind,
-    readings: Sequence[ReviewedReading],
-) -> ReviewedReading | Finding | None:
-    """Find the one reviewed reading of a cell, and check that its box still holds the cell.
+    readings: Sequence[CellReading],
+) -> CellReading | Finding | None:
+    """Find the one reviewed or corrected reading of a cell, and check that its box holds the cell.
 
-    A reading is a candidate when its source is `source` and its box, grown by 1.0 point on
-    every side, holds a word of the cell on the reading's file and page. The words of
-    `page_words` that the box holds must be exactly the words of the cell, each as many times,
-    and the texts of the cell's words, joined by one space in the order given, must equal the
-    reading's `seen`. So a box that holds part of a cell, or two cells, is stale for each of
-    them.
+    A record is a candidate when it reads words of `source`, as a reading names its own source
+    and a correction reads OCR alone, and its box, grown by 1.0 point on every side, holds a
+    word of the cell on the record's file and page. The words of `page_words` that the box
+    holds must be exactly the words of the cell, each as many times, and the texts of the
+    cell's words, joined by one space in the order given, must equal the record's `seen`. So a
+    box that holds part of a cell, or two cells, is stale for each of them.
 
     Parameters
     ----------
@@ -180,16 +257,17 @@ def reading_for(
         Every word of the page, as the cells were cut from them.
     source : SourceKind
         The source of the page's words.
-    readings : Sequence[ReviewedReading]
-        The readings of the document.
+    readings : Sequence[CellReading]
+        The reviewed and corrected readings of the document.
 
     Returns
     -------
-    ReviewedReading or Finding or None
-        None when no reading is a candidate. The reading when exactly one is and its box holds
+    CellReading or Finding or None
+        None when no record is a candidate. The record when exactly one is and its box holds
         exactly the cell's words, which join to `seen`. Otherwise a BLOCK finding on the
-        reading's page with the subject ``"<doc sha8>:reading:<reading id>"``:
-        "duplicate_reading" for two or more candidates, named by the least id, or
+        record's page with the subject ``"<doc sha8>:reading:<id>"``, or
+        ``"<doc sha8>:correction:<id>"`` for a correction: "duplicate_reading" for two or more
+        candidates, a reading and a correction included, named by the least id, or
         "stale_reading" for one whose box does not hold exactly the cell's words, each as many
         times, or whose cell does not join to `seen`.
     """
@@ -197,7 +275,8 @@ def reading_for(
         (
             reading
             for reading in readings
-            if reading.source is source and any(_holds(reading, word) for word in cell_words)
+            if _kind_and_source(reading)[1] is source
+            and any(_holds(reading, word) for word in cell_words)
         ),
         key=lambda reading: reading.id,
     )
@@ -230,13 +309,16 @@ def _without_mark_words(text: str, marks: Sequence[str]) -> str:
 
 
 def apply_reading(
-    cell: Cell, words: Sequence[Word], source: SourceKind, reading: ReviewedReading
+    cell: Cell, words: Sequence[Word], source: SourceKind, reading: CellReading
 ) -> Cell | Finding:
-    """Apply a reviewed reading to the cell it was written for.
+    """Apply a reviewed or corrected reading to the cell it was written for.
 
-    Only an `Amount` or an `Unreadable` takes a reading. The reading must be of the cell's word
-    source, its box must hold each of the cell's words on its file and page, and the cell's text
-    must equal its `seen`, so a reading never puts its value on another cell's words (68-4).
+    Only an `Amount` or an `Unreadable` takes a reviewed reading, and only an `Amount` a
+    correction. The record must read the cell's word source, as a reading names its own and a
+    correction reads OCR alone, its box must hold each of the cell's words on its file and
+    page, and the cell's text must equal its `seen`, so a record never puts its value on
+    another cell's words (68-4).
+
     Then a reading of None accepts the cell as null. Any other reading must pass the tests of
     design section 16.2 that step 7 builds, on the cell's text less the mark words that end an
     `Amount`, such as a small raised footnote digit. Clause 6: on a text layer that text holds
@@ -246,6 +328,9 @@ def apply_reading(
     settles whether clause 6 still applies to it (decision 18). No column format applies, so
     "29.18" reads in a one-decimal column, and `assemble` makes the tests that need the column.
 
+    A correction must pass `correction_ok` on the same kept text, so it changes look-alike
+    digits and nothing else (decision 36, design section 16.4).
+
     Parameters
     ----------
     cell : Cell
@@ -254,8 +339,8 @@ def apply_reading(
         The cell's words, which its refs name, in its order.
     source : SourceKind
         The source of the words of the cell's page.
-    reading : ReviewedReading
-        The reading that the cell names, or that `reading_for` found for it.
+    reading : CellReading
+        The record that the cell names, or that `reading_for` found for it.
 
     Returns
     -------
@@ -263,31 +348,55 @@ def apply_reading(
         For a reading of None, an `Unreadable` accepted by the reading's id. It keeps the
         reason of an `Unreadable` cell and gives an `Amount` the reason "reviewed_null". For
         any other reading, a reviewed `Amount` of the cell's text and words, the reading's
-        source and the reading's id, with the marks of an `Amount` cell. Its number is the
-        reading, read as one signed number by the grammar `lex_cell` uses for one word. A BLOCK
-        finding on the reading's page, with the subject ``"<doc sha8>:reading:<reading id>"``,
+        source and the reading's id, with the marks of an `Amount` cell. For a correction, a
+        corrected `Amount` of the cell's text, words and marks, source OCR and the record's id.
+        Its number is the reading, read as one signed number by the grammar `lex_cell` uses
+        for one word. A BLOCK finding on the record's page, with the subject of `reading_for`,
         takes the place of the cell in two cases. "stale_reading" means the cell is not the one
-        the reading was written for. "reading_refused" means the cell takes no reading, or the
-        reading fails clause 6, or confirms no number and fails `transliteration_ok`.
+        the record was written for. "reading_refused" means the cell takes no such record, or
+        the reading fails clause 6, or confirms no number and fails `transliteration_ok`, or
+        the correction fails `correction_ok`.
 
     Raises
     ------
     ValueError
         When `words` are not the words the cell's refs name, a bug of the caller.
     """
-    if not isinstance(cell, Amount | Unreadable):
-        return _finding("reading_refused", reading, f"a {type(cell).__name__} takes no reading")
+    match reading:
+        case ReviewedReading():
+            return _reviewed(cell, words, source, reading)
+        case CorrectedReading():
+            return _corrected(cell, words, source, reading)
+        case _:
+            assert_never(reading)
+
+
+def _stale(
+    cell: Amount | Unreadable, words: Sequence[Word], source: SourceKind, reading: CellReading
+) -> Finding | None:
+    """Return stale_reading unless the record reads the cell's source, box and text."""
     if tuple(word.ref for word in words) != cell.words:
         raise ValueError(f"the words given are not the words of the cell {cell.text!r}")
-    if reading.source is not source:
-        message = f"the reading is of the {reading.source} words, and the cell's are {source}"
+    kind, read_from = _kind_and_source(reading)
+    if read_from is not source:
+        message = f"the {kind} is of the {read_from} words, and the cell's are {source}"
         return _finding("stale_reading", reading, message)
     if not all(_holds(reading, word) for word in words):
-        message = "a word of the cell is not in the reading's box on its file and page"
+        message = f"a word of the cell is not in the {kind}'s box on its file and page"
         return _finding("stale_reading", reading, message)
     if cell.text != reading.seen:
-        message = f"the cell prints {cell.text!r} where the reading saw {reading.seen!r}"
+        message = f"the cell prints {cell.text!r} where the {kind} saw {reading.seen!r}"
         return _finding("stale_reading", reading, message)
+    return None
+
+
+def _reviewed(
+    cell: Cell, words: Sequence[Word], source: SourceKind, reading: ReviewedReading
+) -> Cell | Finding:
+    if not isinstance(cell, Amount | Unreadable):
+        return _finding("reading_refused", reading, f"a {type(cell).__name__} takes no reading")
+    if (stale := _stale(cell, words, source, reading)) is not None:
+        return stale
     if reading.reading is None:
         reason = cell.reason if isinstance(cell, Unreadable) else UnreadableReason.REVIEWED_NULL
         return Unreadable(cell.text, cell.words, reason, reading.id)
@@ -308,6 +417,24 @@ def apply_reading(
         return _finding("reading_refused", reading, message)
     return Amount(
         number, cell.text, cell.words, reading.source, Reading.REVIEWED, reading.id, marks
+    )
+
+
+def _corrected(
+    cell: Cell, words: Sequence[Word], source: SourceKind, reading: CorrectedReading
+) -> Cell | Finding:
+    if not isinstance(cell, Amount):
+        message = f"a {type(cell).__name__} takes no correction"
+        return _finding("reading_refused", reading, message)
+    if (stale := _stale(cell, words, source, reading)) is not None:
+        return stale
+    kept = _without_mark_words(cell.text, cell.marks)
+    number = _read_number(reading.reading)
+    if number is None or not correction_ok(kept, reading.reading):
+        message = f"{reading.reading!r} changes more of {kept!r} than look-alike digits"
+        return _finding("reading_refused", reading, message)
+    return Amount(
+        number, cell.text, cell.words, SourceKind.OCR, Reading.CORRECTED, reading.id, cell.marks
     )
 
 

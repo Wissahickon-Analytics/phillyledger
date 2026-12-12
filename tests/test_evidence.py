@@ -6,7 +6,15 @@ from pathlib import Path
 
 from packages.checkedtables.tests.ink import cell_refs
 from tests.test_p1_pages import fixture_page, stem
-from tests.test_positions_names import KINDS, OLDER, old_value, parsed_cells, resolved, unique
+from tests.test_positions_names import (
+    FY2008_Q2,
+    KINDS,
+    OLDER,
+    old_value,
+    parsed_cells,
+    resolved,
+    unique,
+)
 from tests.test_registry_data import versions
 
 from checkedtables.refs import Box
@@ -83,6 +91,15 @@ def test_each_resolved_line_has_a_known_kind_and_the_fields_its_kind_needs() -> 
                 assert line["new"] != line["old"], line
             case "old_misread":
                 assert Decimal(line["value"]) != old_value(cell, line["old"]), line
+            case "corrected":
+                assert line["value"] and line["review_id"], line
+                assert line["read_by"] == "owner 2026-12-11", line
+    corrected = {cell for cell, line in resolved().items() if line["kind"] == "corrected"}
+    assert corrected == {
+        (FY2008_Q2, "phl_dept_city_planning_commission", "", "adopted_total"),
+        (FY2008_Q2, "phl_dept_human_services", "", "actual_general"),
+        (FY2008_Q2, "phl_dept_mayors_office", "", "actual_total"),
+    }
 
 
 def test_each_resolved_line_prints_what_its_kind_claims() -> None:
@@ -94,6 +111,14 @@ def test_each_resolved_line_prints_what_its_kind_claims() -> None:
                 assert line["prints"] in {line["old"], line["new"]}, line
             case "old_misread":
                 assert line["prints"] == line["new"], line
+            case "corrected":
+                assert line["old"] == line["new"], line
+                assert any(digits for digits, _ in GLYPH.findall(line["prints"])), line
+                glyphs = (digits or char for digits, char in GLYPH.findall(line["prints"]))
+                texts = {"".join(text) for text in product(*glyphs)}
+                assert line["old"] in texts, line
+                value = format(Decimal(line["value"]), "f")
+                assert value in {text.replace(",", "") for text in texts}, line
             case _:
                 glyphs = (digits or char for digits, char in GLYPH.findall(line["prints"]))
                 texts = {"".join(text) for text in product(*glyphs)}

@@ -24,8 +24,8 @@ class Proof(StrEnum):
     Attributes
     ----------
     ARITHMETIC
-        A text-layer or reviewed value that is the total or a part of at least one PASS. The
-        sums tie.
+        A text-layer, reviewed or corrected value that is the total or a part of at least one
+        PASS. The sums tie.
     OCR_ARITHMETIC
         An OCR value with no reviewed reading in at least one PASS. The totals tie, and a tie
         does not prove digits (change 4).

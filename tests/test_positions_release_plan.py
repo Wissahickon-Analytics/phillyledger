@@ -1,6 +1,8 @@
+from collections import Counter
 from collections.abc import Iterable
 from csv import DictReader
 from dataclasses import replace
+from decimal import Decimal
 from functools import cache
 from hashlib import sha256
 from io import StringIO
@@ -21,7 +23,6 @@ from packages.datadesk.tests.core.test_release_plan import (
 )
 from packages.datadesk.tests.fixtures.p1 import ALL_RUNS, RUNS
 from pyarrow import BufferReader
-from tests.test_catalog_data import FY2008_Q2 as FY2008_Q2_NOTE
 from tests.test_positions_checks import (
     LAST,
     checked_76,
@@ -36,8 +37,8 @@ from tests.test_positions_release import OLDER_WITHHELD, PRIOR, WITHHELD, checke
 from tests.test_registry_data import versions
 from tests.test_release_plan import CHECKS_HEADER
 
-from checkedtables.cells import Amount
-from checkedtables.checks.engine import Outcome
+from checkedtables.cells import Amount, Reading
+from checkedtables.checks.engine import Outcome, Result
 from checkedtables.kinds import SourceKind
 from checkedtables.records import ReviewedReading
 from checkedtables.table import RowKey
@@ -47,7 +48,7 @@ from datadesk.core.ocr import ocr_pages
 from datadesk.core.parse_plan import ParseSnapshot, plan_parse
 from datadesk.core.records import EditionNote, NoteKind, records_for
 from datadesk.core.release.diff import ReleaseKey, RowDiff, key_of
-from datadesk.core.release.encode import decode_csv, encode_csv, encode_parquet
+from datadesk.core.release.encode import decode_csv, encode_checks, encode_csv, encode_parquet
 from datadesk.core.release.plan import ReleaseInputs, ReleasePlanned, plan_release
 from datadesk.core.release.proof import Proof
 from datadesk.core.release.rows import ReleaseRow
@@ -91,13 +92,29 @@ PINNED_DATA_FILES = {
         "b157155f22e15517fab51bad204911d5cd4ad812b8572cffa367086dd7ee3293"
     ),
 }
-PINNED_76_DATA_FILES = {
+RELEASE_2026_12_11 = {
     "qcmr_positions.parquet": "a847bff0ed3511d3444e4eb68bb5f2b22fb8384af45f8fb805b0aa6951ee43d3",
     "qcmr_positions.csv": "f57321971741ca640baa12ac22d01e6291c3489a457a0ae93ec598ca44cb5f46",
     "qcmr_positions.checks.parquet": (
         "5e18e035e8f0f263c1115bbe67a9ff88e00329e0cb3c43f4a7a4e2307b6b45fd"
     ),
 }
+PINNED_76_DATA_FILES = {
+    "qcmr_positions.parquet": "61daa102152f564ed54d8cbfb6ff7c0543592d526d48c512edcf7e7c62333681",
+    "qcmr_positions.csv": "e8af8286d03ddb7e116375c5663e8ddce03bbca3cee36525a04d85820c3dbb96",
+    "qcmr_positions.checks.parquet": (
+        "0e4db8b873d688df3015d511dace72eab245fb15e431f7107610477474991284"
+    ),
+}
+BLANK_NOTE = "Rows with no value and no printed text, since the page prints the cell blank"
+NULL_NOTE = (
+    "Rows with no value, since a reviewer could not read the cell on the page with confidence, "
+    "so printed holds the words read and review_id names the reading"
+)
+CORRECTED_NOTE = (
+    "Rows whose value a named reader read on the page, where the scan's words hold a look-alike "
+    "digit, so printed holds those words, reading is corrected and review_id names the record"
+)
 
 
 @cache
@@ -227,11 +244,7 @@ def test_a_blank_row_and_a_null_reading_row_pass_the_planner_and_read_back_from_
     )
     manifest = parse_manifest(blob(release, "manifest.json").decode())
     (dataset,) = manifest.datasets
-    assert dataset.notes[-2:] == (
-        "Rows with no value and no printed text, since the page prints the cell blank: 1.",
-        "Rows with no value, since a reviewed reading saw other digits on the page than the words "
-        "read, so printed holds those words and review_id names the reading: 1.",
-    )
+    assert dataset.notes[-2:] == (f"{BLANK_NOTE}: 1.", f"{NULL_NOTE}: 1.")
     assert dataset.notes[:-2] == spec().notes
 
 
@@ -241,7 +254,7 @@ def seventy_six() -> ReleasePlanned:
 
 
 def released_editions() -> list[str]:
-    return sorted(run.edition for run in ALL_RUNS if run.edition != FY2008_Q2)
+    return sorted(run.edition for run in ALL_RUNS)
 
 
 def manifest_of(release: ReleasePlanned) -> Manifest:
@@ -256,72 +269,170 @@ def by_key(rows: Iterable[ReleaseRow]) -> dict[ReleaseKey, ReleaseRow]:
     return {key_of(row): row for row in rows}
 
 
-def test_the_plan_releases_every_edition_but_fy2008_q2() -> None:
+def test_the_plan_releases_all_76_editions() -> None:
     checked = checked_76()
     assert sorted(checked) == sorted(run.edition for run in ALL_RUNS)
     assert all(len(each.parsed) == 1 and table_in(each.parsed[0]) for each in checked.values())
-    assert [edition for edition, each in checked.items() if not each.gate.passed] == [FY2008_Q2]
+    assert [edition for edition, each in checked.items() if not each.gate.passed] == []
     release = seventy_six()
     manifest = manifest_of(release)
     (dataset,) = manifest.datasets
-    assert len(released_editions()) == 75
+    assert len(released_editions()) == 76
     assert dataset.editions == tuple(released_editions())
     for rows in both_files(release):
         assert sorted({row.edition_id for row in rows}) == released_editions()
-        assert len(rows) == dataset.rows == 45_796
-    assert manifest.withheld.editions == (BlockedEdition(DATASET, FY2008_Q2),)
+        assert len(rows) == dataset.rows == 46_396
+    assert manifest.withheld.editions == ()
     assert release.plan.withheld == manifest.withheld
-    assert FY2008_Q2_NOTE in dataset.notes
-    lines = render_plan(release).splitlines()
-    assert f"blocked {DATASET} {FY2008_Q2}" in lines
-    assert f"note {DATASET}: {FY2008_Q2_NOTE}" in lines
+    assert not [line for line in render_plan(release).splitlines() if line.startswith("blocked")]
     checks = pq.read_table(BufferReader(blob(release, f"{DATASET}.checks.parquet")))
     shas = {versions()[edition].sha256 for edition in released_editions()}
     assert set(checks.column("doc_sha256").to_pylist()) == shas
 
 
-def test_the_note_on_fy2008_q2_counts_its_cells_with_no_value_and_its_open_failures() -> None:
-    assert (
-        "40 of its cells take no value and four of its checks fail that no acknowledgment covers"
-        in FY2008_Q2_NOTE
-    )
+def test_the_plan_less_fy2008_q2_is_release_2026_12_11() -> None:
+    release = seventy_six()
+    sha = versions()[FY2008_Q2].sha256
+    for rows in both_files(release):
+        assert sum(row.edition_id == FY2008_Q2 for row in rows) == 600
+    rows = [row for row in parquet_rows(release) if row.edition_id != FY2008_Q2]
+    checks = pq.read_table(BufferReader(blob(release, f"{DATASET}.checks.parquet")))
+    results = [tuple(result.values()) for result in checks.to_pylist()]
+    kept = [result for result in results if result[0] != sha]
+    assert len(results) - len(kept) == 278
+    assert {
+        f"{DATASET}.parquet": sha256(encode_parquet(rows)).hexdigest(),
+        f"{DATASET}.csv": sha256(encode_csv(rows)).hexdigest(),
+        f"{DATASET}.checks.parquet": sha256(encode_checks([CHECKS_HEADER, *kept])).hexdigest(),
+    } == RELEASE_2026_12_11
+
+
+def test_the_notes_count_the_blank_the_null_and_the_corrected_rows() -> None:
     nulls = [
         (file.stem, reading.id)
         for file in repo().records.files
         for reading in file.readings
-        if reading.reading is None
+        if isinstance(reading, ReviewedReading) and reading.reading is None
     ]
     assert len(nulls) == 40
     assert {stem for stem, _ in nulls} == {"qcmr_2007_12_31"}
-    edition = checked_76()[FY2008_Q2]
-    assert len(edition.report.failures()) == 5
-    assert (len(edition.gate.covered), len(edition.gate.blocking)) == (1, 4)
-
-
-def test_no_null_reading_reaches_a_file_of_the_plan_of_the_76_tables() -> None:
-    nulls = {r.id for f in repo().records.files for r in f.readings if r.reading is None}
-    assert len(nulls) == 40
-    for rows in both_files(seventy_six()):
-        assert {row.review_id for row in rows} & nulls == set()
-        assert [row for row in rows if row.value is None and row.printed is not None] == []
-        blank = [row for row in rows if row.value is None]
-        assert len(blank) == 12
-        assert {row.edition_id for row in blank} <= set(FY2010)
-        assert {(row.printed, row.review_id) for row in blank} == {(None, None)}
     (dataset,) = manifest_of(seventy_six()).datasets
     assert dataset.notes == (
         *spec().notes,
-        "Rows with no value and no printed text, since the page prints the cell blank: 12.",
+        f"{BLANK_NOTE}: 12.",
+        f"{NULL_NOTE}: 40.",
+        f"{CORRECTED_NOTE}: 3.",
     )
 
 
-def test_no_file_of_the_plan_of_the_76_tables_holds_a_withheld_cell_or_a_row_of_fy2008_q2() -> None:
+def test_the_plan_of_the_76_tables_holds_40_null_readings_and_12_blank_rows() -> None:
+    nulls = {
+        r.id
+        for f in repo().records.files
+        for r in f.readings
+        if isinstance(r, ReviewedReading) and r.reading is None
+    }
+    assert len(nulls) == 40
+    for rows in both_files(seventy_six()):
+        null = [row for row in rows if row.value is None and row.printed is not None]
+        assert {row.review_id for row in null} == nulls
+        assert {row.edition_id for row in null} == {FY2008_Q2}
+        assert {row.review_id for row in rows if row.edition_id != FY2008_Q2} & nulls == set()
+        blank = [row for row in rows if row.value is None and row.printed is None]
+        assert len(blank) == 12
+        assert {row.edition_id for row in blank} <= set(FY2010)
+        assert {(row.printed, row.review_id) for row in blank} == {(None, None)}
+
+
+def test_no_file_of_the_plan_of_the_76_tables_holds_a_withheld_cell() -> None:
     assert len(DECISION_32) == 48
     cells = cells_of(seventy_six())
     assert cells & DECISION_32 == set()
     assert cells & WITHHELD == set()
     assert {edition for edition, _, _ in cells} == set(released_editions())
     assert {(edition, row, "actual_total") for edition, row, _ in DECISION_32} <= cells
+
+
+CORRECTED = {
+    ("dept=phl_dept_city_planning_commission", "adopted_total"): (
+        Decimal(53),
+        "63",
+        "qcmr_2007_12_31_city_planning_commission_adopted_total",
+    ),
+    ("dept=phl_dept_human_services", "actual_general"): (
+        Decimal(1756),
+        "1,766",
+        "qcmr_2007_12_31_human_services_actual_general",
+    ),
+    ("dept=phl_dept_mayors_office", "actual_total"): (
+        Decimal(57),
+        "67",
+        "qcmr_2007_12_31_mayors_office_actual_total",
+    ),
+}
+
+
+def test_the_rows_of_fy2008_q2_are_600_with_40_null_and_3_corrected() -> None:
+    nulls = {
+        r.id: r.seen
+        for f in repo().records.files
+        for r in f.readings
+        if isinstance(r, ReviewedReading) and r.reading is None
+    }
+    for rows in both_files(seventy_six()):
+        q2 = [row for row in rows if row.edition_id == FY2008_Q2]
+        assert len(q2) == 600
+        null = [row for row in q2 if row.value is None]
+        assert sorted(f"{row.review_id}" for row in null) == sorted(nulls)
+        for row in null:
+            assert (row.printed, row.reading, row.proof) == (
+                nulls[f"{row.review_id}"],
+                Reading.REVIEWED,
+                Proof.UNCHECKED,
+            ), row.review_id
+        corrected = {
+            (row.row_key, row.column): (row.value, row.printed, row.review_id)
+            for row in q2
+            if row.reading is Reading.CORRECTED
+        }
+        assert corrected == CORRECTED
+        assert {row.proof for row in q2 if row.reading is Reading.CORRECTED} == {Proof.ARITHMETIC}
+
+
+def test_each_row_of_fy2008_q2_has_the_proof_its_checks_give() -> None:
+    edition = checked_76()[FY2008_Q2]
+    covered = dict(edition.gate.covered)
+    reads: dict[tuple[str, str], list[Result]] = {}
+    for result in edition.report.results:
+        for operand in (result.total, *result.parts):
+            reads.setdefault((str(operand.row), operand.column), []).append(result)
+    for rows in both_files(seventy_six()):
+        q2 = [row for row in rows if row.edition_id == FY2008_Q2]
+        counts = Counter(row.proof for row in q2 if row.value is not None)
+        for row in q2:
+            results = reads.get((row.row_key, row.column), [])
+            passed = sorted({r.key.check_id for r in results if r.outcome is Outcome.PASS})
+            failing = [r for r in results if r.outcome in (Outcome.FAIL, Outcome.MISSING_TOTAL)]
+            acked = sorted({covered[r] for r in failing if r in covered})
+            open_failure = any(r not in covered for r in failing)
+            if row.value is None:
+                proof = Proof.UNCHECKED
+            elif acked and not open_failure:
+                proof = Proof.ACKNOWLEDGED
+            elif passed and row.reading is Reading.DIRECT and row.word_source is SourceKind.OCR:
+                proof = Proof.OCR_ARITHMETIC
+            elif passed:
+                proof = Proof.ARITHMETIC
+            else:
+                proof = Proof.UNCHECKED
+            assert row.proof == proof, (row.row_key, row.column)
+            assert row.check_ids == (",".join(passed) if row.value is not None else ""), row
+        assert counts == {
+            Proof.OCR_ARITHMETIC: 446,
+            Proof.ARITHMETIC: 69,
+            Proof.ACKNOWLEDGED: 3,
+            Proof.UNCHECKED: 42,
+        }
 
 
 def test_the_plan_of_the_76_tables_holds_the_rows_of_the_plan_of_the_20_tables() -> None:
@@ -342,14 +453,11 @@ def left_out(
 ) -> tuple[dict[str, CheckedEdition], ReleasePlanned, ReleasePlanned]:
     checked = {each.version.edition.id(): each for each in check_all(parsed, repo())}
     assert sorted(checked) == sorted(run.edition for run in ALL_RUNS)
-    assert sorted(e for e, each in checked.items() if not each.gate.passed) == [FY2008_Q2, edition]
+    assert sorted(e for e, each in checked.items() if not each.gate.passed) == [edition]
     first = planned(plan_release(inputs(checked.values())))
     later = planned(plan_release(inputs(checked.values(), previous_of(seventy_six()), NEXT)))
     for release in (first, later):
-        assert release.plan.withheld.editions == (
-            BlockedEdition(DATASET, FY2008_Q2),
-            BlockedEdition(DATASET, edition),
-        )
+        assert release.plan.withheld.editions == (BlockedEdition(DATASET, edition),)
         assert manifest_of(release).withheld == release.plan.withheld
     return checked, first, later
 

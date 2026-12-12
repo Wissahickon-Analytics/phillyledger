@@ -37,6 +37,7 @@ _CONFUSABLES = (
     ("q", "0"),
     ("&", "6"),
 )
+LOOK_ALIKE_DIGITS = ("5", "6", "8")
 _NUMBER = compile(
     r"(?!.*\$.*\$)\$?(?:(?P<open>\()|(?P<minus>[" + _MINUS + r"]))?\$?"
     r"(?P<digits>(?:0|[1-9][0-9]{0,2}(?:,[0-9]{3})*|[1-9][0-9]*)(?:\.[0-9]+)?)%?(?(open)\))"
@@ -357,6 +358,39 @@ def prints_confusable(seen: str) -> bool:
     is a project number and not 150308 (design section 16.2, clause 6).
     """
     return any(glyph == confusable for glyph in seen for confusable, _ in _CONFUSABLES)
+
+
+def correction_ok(seen: str, reading: str) -> bool:
+    """Return whether a correction changes look-alike digits of a scanned cell and nothing else.
+
+    A scan whose ink fills a glyph can make the digits of `LOOK_ALIKE_DIGITS` look alike, so a
+    named reader may read one of them as another (decision 36, design section 16.4). Unlike a
+    reviewed reading, it adds no point and no sign, which clauses 4 and 5 of section 16.2 let
+    a reading add.
+
+    Parameters
+    ----------
+    seen : str
+        What OCR returns inside the record's box, less the mark words that end an `Amount`.
+    reading : str
+        What the reader reads on the rendered page.
+
+    Returns
+    -------
+    bool
+        True when both texts read as one signed number through the reader of `lex_cell`, the
+        two numbers have one sign, one exponent and as many digits, each place holds one digit
+        or two look-alikes, and at least one place differs. So "63" to "53" and "1,766" to
+        "1,756" pass, and "63" to "43", "63" to "5.3", "63" to "-53" and "6B" to "58" fail.
+    """
+    before, after = _read_number(seen), _read_number(reading)
+    if before is None or after is None:
+        return False
+    old, new = before.as_tuple(), after.as_tuple()
+    if (old.sign, old.exponent, len(old.digits)) != (new.sign, new.exponent, len(new.digits)):
+        return False
+    swapped = [f"{a}{b}" for a, b in zip(old.digits, new.digits, strict=True) if a != b]
+    return bool(swapped) and all(set(pair) <= set(LOOK_ALIKE_DIGITS) for pair in swapped)
 
 
 def _number_words(seen: str) -> tuple[tuple[str, ...], bool] | None:

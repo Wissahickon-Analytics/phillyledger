@@ -11,6 +11,8 @@ from checkedtables.cells import Amount, Blank, Cell, Dash, NotApplicable, Text, 
 from checkedtables.columns import ColumnSpec, NumberFormat
 from checkedtables.kinds import DashMeaning, PercentSign, SourceKind, UnreadableReason, ValueKind
 from checkedtables.lex import (
+    LOOK_ALIKE_DIGITS,
+    correction_ok,
     digits_kept,
     lex_cell,
     prints_confusable,
@@ -490,6 +492,82 @@ def test_the_reading_rule_gives_each_result_of_section_16_2() -> None:
         assert digits_kept(seen, reading) is (clause != 1), (seen, reading)
     assert prints_confusable("15030B")
     assert not prints_confusable("150,308")
+
+
+def test_the_look_alike_digits_are_pinned() -> None:
+    assert LOOK_ALIKE_DIGITS == ("5", "6", "8")
+
+
+# Shape 2 of docs/plans/fy2008-q2-readings.md: seen, reading, and whether a correction passes
+CORRECTIONS = (
+    ("63", "53", True),
+    ("67", "57", True),
+    ("1,766", "1,756", True),
+    ("1,766", "1756", True),
+    ("(6.3)", "(5.3)", True),
+    ("158", "168", True),
+    ("63", "43", False),
+    ("63", "63", False),
+    ("63", "530", False),
+    ("63", "5.3", False),
+    ("63", "-53", False),
+    ("(63)", "53", False),
+    ("6.3", "5.30", False),
+    ("6B", "58", False),
+    ("63", "5B", False),
+    ("63", "", False),
+)
+
+
+def test_a_correction_gives_each_result_of_its_rule() -> None:
+    for seen, reading, passes in CORRECTIONS:
+        assert correction_ok(seen, reading) is passes, (seen, reading)
+
+
+CORRECTION_SIGNS = ("", "-", "()")
+
+
+def number_text(sign: str, whole: str, fraction: str) -> str:
+    body = f"{whole}.{fraction}" if fraction else whole
+    return f"({body})" if sign == "()" else f"{sign}{body}"
+
+
+@st.composite
+def corrections(draw: st.DrawFn) -> tuple[tuple[str, str, str], tuple[str, str, str]]:
+    look_alike = st.sampled_from(LOOK_ALIKE_DIGITS)
+    any_digit = st.one_of(look_alike, st.sampled_from(digits))
+    sign = draw(st.sampled_from(CORRECTION_SIGNS))
+    lead = draw(st.one_of(look_alike, st.sampled_from(digits[1:])))
+    whole = lead + "".join(draw(st.lists(any_digit, max_size=4)))
+    fraction = "".join(draw(st.lists(any_digit, max_size=2)))
+    changed = "".join(
+        draw(st.one_of(st.just(digit), look_alike, any_digit)) for digit in whole + fraction
+    )
+    point = draw(st.one_of(st.just(len(whole)), st.integers(1, len(changed))))
+    new_sign = draw(st.one_of(st.just(sign), st.sampled_from(CORRECTION_SIGNS)))
+    return (sign, whole, fraction), (new_sign, changed[:point], changed[point:])
+
+
+@given(corrections())
+@example((("", "63", ""), ("", "53", "")))
+@example((("", "1766", ""), ("", "1756", "")))
+@example((("()", "6", "3"), ("()", "5", "3")))
+def test_a_correction_keeps_the_sign_the_point_and_every_other_digit(
+    pair: tuple[tuple[str, str, str], tuple[str, str, str]],
+) -> None:
+    (sign, whole, fraction), (new_sign, new_whole, new_fraction) = pair
+    if not correction_ok(number_text(sign, whole, fraction), number_text(*pair[1])):
+        return
+    assert (new_sign == "") == (sign == "")
+    assert len(new_fraction) == len(fraction)
+    assert len(new_whole + new_fraction) == len(whole + fraction)
+    swapped = [
+        (old, new)
+        for old, new in zip(whole + fraction, new_whole + new_fraction, strict=True)
+        if old != new
+    ]
+    assert swapped != []
+    assert all({old, new} <= set(LOOK_ALIKE_DIGITS) for old, new in swapped)
 
 
 def test_bare_integers_never_join() -> None:  # QPOS-Q27, VAL-Q21

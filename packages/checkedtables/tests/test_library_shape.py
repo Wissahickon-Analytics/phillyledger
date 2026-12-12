@@ -20,6 +20,7 @@ from typing import (
 )
 
 import checkedtables
+from checkedtables.cells import Reading
 from checkedtables.checks.acks import AckKind
 from checkedtables.checks.dsl import Check, RowSel
 from checkedtables.kinds import UnreadableReason
@@ -62,6 +63,17 @@ FIELD_SNAPSHOT: dict[str, tuple[str, ...]] = {
     "RowKey": ("parts",),
     "Finding": ("severity", "code", "subject", "message", "page"),
     "ReviewedReading": ("id", "doc_sha256", "page", "box", "source", "seen", "reading", "reason"),
+    "CorrectedReading": (
+        "id",
+        "doc_sha256",
+        "page",
+        "box",
+        "seen",
+        "reading",
+        "reason",
+        "read_by",
+        "read_on",
+    ),
     "EveryRow": (),
     "DashRule": ("id", "table", "columns", "rows", "meaning", "evidence"),
     "CellRecords": ("readings", "dash_rules", "confidence_floor"),
@@ -469,6 +481,7 @@ def test_closed_lists_are_pinned() -> None:
         "not_a_quarter_end",
         "unstaged",
     ]
+    assert [r.value for r in Reading] == ["direct", "reviewed", "corrected"]
     assert [r.value for r in UnreadableReason] == [
         "not_a_number",
         "two_tokens",

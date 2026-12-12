@@ -11,7 +11,7 @@ from typing import assert_never
 from checkedtables.cells import Amount, Blank, Cell, Dash, NotApplicable, Text, Unreadable
 from checkedtables.columns import ColumnSpec
 from checkedtables.lex import lex_cell
-from checkedtables.records import ReviewedReading, apply_reading, floored
+from checkedtables.records import CellReading, apply_reading, floored
 from checkedtables.refs import WordRef
 from checkedtables.table import Finding, Row, Severity, Table
 from checkedtables.words import Document, Word
@@ -21,17 +21,17 @@ def verify_cell_provenance(
     table: Table,
     doc: Document,
     cut_formats: Sequence[ColumnSpec],
-    readings: Sequence[ReviewedReading],
+    readings: Sequence[CellReading],
     floor: float,
 ) -> tuple[Finding, ...]:
     """Return a BLOCK ``provenance_mismatch`` finding for each cell that its words do not give.
 
     For each cell with words, the words come from `doc` by ref and are lexed with the column's
-    spec and the source of their page, as `assemble` lexes them. When the cell names a reviewed
-    reading, as a reviewed `Amount` or an accepted `Unreadable` does, that reading is applied
+    spec and the source of their page, as `assemble` lexes them. When the cell names a record,
+    as a reviewed or corrected `Amount` or an accepted `Unreadable` does, that record is applied
     with `apply_reading`, which holds it to the cell's box and source (68-4). Otherwise the
     confidence floor applies through `floored`, as in `assemble` (68-16). The cell must equal
-    the result. A ref that names no word of `doc`, as a ref of another file does, and a reading
+    the result. A ref that names no word of `doc`, as a ref of another file does, and a record
     that `readings` lacks or that does not apply are mismatches too. No dash rule applies, so a
     cell that a `DashRule` changed is a mismatch until step 9 brings the first one.
 
@@ -39,8 +39,8 @@ def verify_cell_provenance(
     ----------
     cut_formats : Sequence[ColumnSpec]
         The columns of the table's era.
-    readings : Sequence[ReviewedReading]
-        The reviewed readings of the document.
+    readings : Sequence[CellReading]
+        The reviewed readings and the corrections of the document.
     floor : float
         The OCR confidence floor that the parse applied.
 
@@ -72,7 +72,7 @@ def _problem(
     spec: ColumnSpec,
     doc: Document,
     words: dict[WordRef, Word],
-    readings: dict[str, ReviewedReading],
+    readings: dict[str, CellReading],
     floor: float,
 ) -> str | None:
     """Return why a cell is not what its words give, or None when it is."""

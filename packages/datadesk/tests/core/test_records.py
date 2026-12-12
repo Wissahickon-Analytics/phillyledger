@@ -5,11 +5,13 @@ from decimal import Decimal
 import pytest
 
 from checkedtables.cells import Amount, Blank, Cell
+from checkedtables.checks.acks import match_acknowledgments
+from checkedtables.checks.engine import CheckReport
 from checkedtables.kinds import SourceKind, ValueKind
 from checkedtables.labels import Label
 from checkedtables.lines import PageLines, page_lines
 from checkedtables.pages import PageRun
-from checkedtables.records import ReviewedReading
+from checkedtables.records import CorrectedReading, ReviewedReading
 from checkedtables.refs import Box, Sha256, WordRef
 from checkedtables.table import Column, Finding, Row, RowKey, RowKind, Severity, Table, TableId
 from checkedtables.testing import page_from_text
@@ -189,6 +191,28 @@ def test_an_unused_note_or_reading_is_a_block_finding_on_its_file() -> None:
         ("unused_record", "aaaaaaaa:r1", "no parse used the reading record r1"),
     ]
     assert unused_records(records, frozenset({"n1", "r1"})) == ()
+
+
+def test_an_unused_correction_is_an_unused_record() -> None:
+    fix = CorrectedReading(
+        "c1", SHA, 37, Box(0, 0, 9, 9), "63", "53", "ink", "owner", date(2026, 12, 11)
+    )
+    records = EditionRecords((), (), (), (READING, fix))
+    unused = unused_records(records, frozenset({"r1"}))
+    assert unused == (
+        Finding(
+            Severity.BLOCK,
+            "unused_record",
+            "aaaaaaaa:c1",
+            "no parse used the correction record c1",
+        ),
+    )
+    assert not match_acknowledgments(CheckReport((), unused), (), frozenset({SHA})).passed
+    assert match_acknowledgments(CheckReport((), unused), (), frozenset({OTHER})).passed
+    assert unused_records(records, frozenset({"r1", "c1"})) == ()
+    file = RecordsFile("qcmr_2007_12_31", (), (), (), (fix,))
+    assert records_for(RepoRecords((file,)), SHA, DECEMBER).readings == (fix,)
+    assert records_for(RepoRecords((file,)), OTHER, DECEMBER).readings == ()
 
 
 def test_the_ocr_source_is_the_scan_s_word_source_when_its_pages_are_declared() -> None:
