@@ -8,9 +8,10 @@ from pathlib import Path
 from types import ModuleType
 
 import pytest
-from packages.datadesk.tests.fixtures.p1 import OLDER_RUNS, RUNS, TEXT_RUNS
+from packages.datadesk.tests.fixtures.p1 import OLDER_RUNS, RUNS, SCAN_RUNS, TEXT_RUNS
 from packages.datadesk.tests.shell.fakes import DictCache, DictStore
 
+from checkedtables.kinds import SourceKind
 from checkedtables.refs import Sha256
 from datadesk.core.codec import render_fixture
 from datadesk.core.fetch import INDEX_PATH, pdf_key
@@ -26,6 +27,9 @@ HELD_PDFS = "DATADESK_HELD_PDFS"
 # turn round, and the reader reads them upright.
 SIDEWAYS = ("2014-03-31", "2015-06-30"), ("2015-12-31", "2019-03-31")
 READ_AT_ROTATION_0 = ("2014-03-31", "2015-09-30"), ("2020-03-31", "2020-06-30")
+# The records of S7-D turn FY2008 Q1 and Q2 by 0, and the frame of FY2011 Q2 is its /Rotate 270
+# plus a quarter turn (docs/deviations/step-07.md, "A record's turn"). So these three draw in 0.
+SCANS_AT_ROTATION_0 = (("2007-09-30", "2007-12-31"), ("2010-12-31", "2010-12-31"))
 TITLE = ["TABLE", "P-1", "QUARTERLY", "CITY", "MANAGERS", "REPORT"]
 
 
@@ -35,6 +39,11 @@ def fixture(stem: str) -> ModuleType:
 
 def held_fixtures() -> dict[str, bytes]:
     return {path.name: path.read_bytes() for path in sorted(FIXTURES.glob("*.py"))}
+
+
+def held_text_fixtures() -> dict[str, bytes]:
+    scans = {f"{stem(edition, page)}.py" for edition, page, _ in scan_pages()}
+    return {name: data for name, data in held_fixtures().items() if name not in scans}
 
 
 def stem(edition: str, page: int) -> str:
@@ -66,6 +75,14 @@ def older_grid_pages() -> list[tuple[str, int, int]]:
     ]
 
 
+def scan_pages() -> list[tuple[str, int, int]]:
+    return [
+        (run.edition, page, 0 if within(run.edition, SCANS_AT_ROTATION_0) else 90)
+        for run in SCAN_RUNS
+        for page in run.grid
+    ]
+
+
 def sideways_pages() -> list[tuple[str, int, int]]:
     return [page for page in older_grid_pages() if within(page[0], SIDEWAYS)]
 
@@ -82,7 +99,7 @@ def test_each_word_fixture_regenerates_byte_identical(tmp_path: Path) -> None:
         shutil.copyfile(REPO / path, root / path)
     for folder in (REGISTRY_PATH, ROWS_PATH, RECORDS_PATH):
         shutil.copytree(REPO / folder, root / folder)
-    held = held_fixtures()
+    held = held_text_fixtures()
     pages: dict[Sha256, list[int]] = defaultdict(list)
     for name in held:
         module = fixture(name.removesuffix(".py"))
@@ -100,7 +117,7 @@ def test_each_word_fixture_regenerates_byte_identical(tmp_path: Path) -> None:
 
 def test_each_word_fixture_is_the_text_render_fixture_writes_of_its_page() -> None:
     held = held_fixtures()
-    assert len(held) == 116
+    assert len(held) == 168
     for name, data in held.items():
         module = fixture(name.removesuffix(".py"))
         assert render_fixture(module.PAGE).encode("utf-8") == data, name
@@ -119,12 +136,13 @@ def assert_each_page_has_a_fixture_of_its_indexed_sha(pages: list[tuple[str, int
         assert [word.text for word in module.PAGE.words[:2]] == ["TABLE", "P-1"]
 
 
-def test_the_word_fixtures_are_the_p1_pages_of_the_50_text_runs() -> None:
-    pages = [*older_grid_pages(), *p1_pages()]
-    assert len(TEXT_RUNS) == 50
+def test_the_word_fixtures_are_the_p1_pages_of_the_50_text_runs_and_the_26_scans() -> None:
+    pages = [*older_grid_pages(), *p1_pages(), *scan_pages()]
+    assert (len(TEXT_RUNS), len(SCAN_RUNS)) == (50, 26)
     assert sorted(f"{stem(edition, page)}.py" for edition, page, _ in pages) == sorted(
         held_fixtures()
     )
+    assert len(held_text_fixtures()) == 116
 
 
 def test_each_p1_page_of_the_20_runs_has_a_fixture_of_its_indexed_sha() -> None:
@@ -137,6 +155,14 @@ def test_each_grid_page_of_the_30_older_runs_has_a_fixture_of_its_indexed_sha() 
     pages = older_grid_pages()
     assert (len(pages), sum(rotation == 90 for _, _, rotation in pages)) == (60, 42)
     assert_each_page_has_a_fixture_of_its_indexed_sha(pages)
+
+
+def test_each_p1_page_of_the_26_scans_has_an_ocr_fixture_of_its_indexed_sha() -> None:
+    pages = scan_pages()
+    assert (len(pages), sum(rotation == 90 for _, _, rotation in pages)) == (52, 46)
+    assert_each_page_has_a_fixture_of_its_indexed_sha(pages)
+    for edition, page, _ in pages:
+        assert fixture(stem(edition, page)).PAGE.source.kind is SourceKind.OCR
 
 
 def test_each_sideways_p1_page_has_a_fixture_of_whole_words_read_upright() -> None:

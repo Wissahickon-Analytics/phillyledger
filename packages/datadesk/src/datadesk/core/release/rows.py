@@ -24,10 +24,11 @@ from enum import StrEnum
 from typing import assert_never
 
 from checkedtables.cells import Amount, Blank, Cell, Dash, NotApplicable, Reading, Text, Unreadable
+from checkedtables.columns import Binding
 from checkedtables.kinds import SourceKind
-from checkedtables.labels import Label
+from checkedtables.pipeline import CutPage, CutPages
 from checkedtables.refs import Box, Sha256, WordRef
-from checkedtables.table import RowKey, RowKind, Table
+from checkedtables.table import Row, RowKey, RowKind, Table
 from checkedtables.words import Document, Word
 from datadesk.core.domain import Period
 from datadesk.core.measures import (
@@ -43,7 +44,8 @@ from datadesk.core.measures import (
     period_of,
 )
 from datadesk.core.periods import fiscal_year_of
-from datadesk.core.release.proof import Proof, ProofMap
+from datadesk.core.records import label_printed
+from datadesk.core.release.proof import CellAt, CellProof, Proof, ProofMap
 from datadesk.core.vocab import How, Kind, Quantity, Version, Window
 
 DERIVED = "derived"
@@ -127,9 +129,10 @@ class ReleaseRow:
         A derived column's operand columns in the order `how` reads them, as
         "adopted_total,actual_total". None for a stated column.
     value : Decimal or None
-        The printed number times `scale`. None unless the cell is an `Amount`.
+        The printed number times `scale`. None unless the cell is an `Amount`: a blank cell
+        that a BLANK_CELL note names, or a cell that a null reading accepted.
     printed : str or None
-        The cell's text, verbatim.
+        The cell's text, verbatim. None for a blank cell.
     mark_meaning : str or None
         What a mark that holds no number means: "zero", "no_value" or "not_applicable".
     unit : str
@@ -145,11 +148,12 @@ class ReleaseRow:
     reading : Reading
         Whether the number was read from its words or from a reviewed reading.
     review_id : str or None
-        The reviewed reading that gave the number.
+        The reviewed reading that gave the number, or that accepted the cell as null.
     page : int
         The 1-based page of the row in the publisher's file.
     box : str
-        The box that holds the cell's words, as "x0,top,x1,bottom" in points to 0.01.
+        The box that holds the cell's words, as "x0,top,x1,bottom" in points to 0.01. For a
+        blank cell, the box of its column's lane across its row's line.
     word_source : SourceKind
         Whether the words came from the PDF's text layer or from OCR.
     check_ids : str
@@ -239,6 +243,7 @@ def to_release_rows(
     dataset: str,
     scope: Scope,
     table: Table,
+    cut: CutPages,
     doc: Document,
     measures: MeasureSet,
     proof: ProofMap,
@@ -247,15 +252,21 @@ def to_release_rows(
     """Write each published cell of one checked table as a release row.
 
     A cell gives no row when `withheld` names its row key and column (decision 23) or its
-    column is `NotPublished`. A derived column's row has the kind `DERIVED` and the version
-    NONE, and takes its window, `value_year` and period from the stated column that `dated_as`
-    gives. `bound_by` is CAPTION, since no record that binds a column otherwise exists yet.
-    Every row has `is_canonical` False until `select_canonical` decides it.
+    column is `NotPublished`. An `Amount` gives its number. A blank cell gives a row with no
+    number and no text, and a cell that a null reading accepted a row with no number and the
+    text OCR read, each with proof UNCHECKED (`_shown`). A derived column's row has the kind
+    `DERIVED` and the version NONE, and takes its window, `value_year` and period from the
+    stated column that `dated_as` gives. A row's `bound_by` is what bound the columns of its
+    own page in the cut: POSITION on a page that a HEADER_ILLEGIBLE note named, CAPTION on any
+    other, a page with no drawn rule included. Every row has `is_canonical` False until
+    `select_canonical` decides it.
 
     Parameters
     ----------
     scope : Scope
         The scope that `measures` was built for, whose edition the rows publish.
+    cut : CutPages
+        The cut the table was assembled from, whose pages say how each page was bound.
     doc : Document
         The words of the table's file, whose boxes the rows give.
     proof : ProofMap
@@ -267,12 +278,15 @@ def to_release_rows(
     Raises
     ------
     ValueError
-        When a cell to publish is not an `Amount`, whose row no step has given a shape yet, or
-        `dated_as` refuses a derived column.
+        When a cell to publish is a dash, a not-applicable mark, text or an `Unreadable` that
+        no reading accepted, whose row no step has given a shape yet, or `dated_as` refuses a
+        derived column.
     KeyError
-        When `proof` has no proof of a cell to publish, or `doc` has no word that a cell names.
+        When `proof` has no proof of an `Amount` to publish, or `doc` has no word that a cell
+        names.
     """
     words = {word.ref: word for page in doc.pages for word in page.words}
+    bound_by = {page.number: _bound_by(page.binding) for page in cut.pages}
     rows: list[ReleaseRow] = []
     for row in table.rows:
         for column, cell in zip(table.columns, row.cells, strict=True):
@@ -280,8 +294,8 @@ def to_release_rows(
             described = _described(spec, measures, row.key, scope)
             if (row.key, column.name) in withheld or described is None:
                 continue
-            amount = _amount(cell, f"{table.doc_sha256[:8]}:{table.id}:{row.key}:{column.name}")
-            proven = proof[(table.id, row.key, column.name)]
+            place = f"{table.doc_sha256[:8]}:{table.id}:{row.key}:{column.name}"
+            shown = _shown(cell, place, (table.id, row.key, column.name), proof, words, cut, row)
             rows.append(
                 ReleaseRow(
                     dataset=dataset,
@@ -291,7 +305,7 @@ def to_release_rows(
                     table_instance=_joined(table.id.instance),
                     row_key=str(row.key),
                     row_kind=row.kind,
-                    label_printed=_without_line_no(row.label),
+                    label_printed=label_printed(row.label),
                     marks=" ".join(row.label.marks),
                     entity_id=row.entity,
                     entity_status=EntityStatus.NONE if row.entity is None else EntityStatus.LINKED,
@@ -304,8 +318,8 @@ def to_release_rows(
                     dims=described.dims,
                     how=described.how,
                     derived_from=described.derived_from,
-                    value=_scaled(amount.printed, spec.scale),
-                    printed=amount.text,
+                    value=None if shown.printed is None else _scaled(shown.printed, spec.scale),
+                    printed=shown.text,
                     mark_meaning=None,
                     unit=spec.unit,
                     scale=spec.scale,
@@ -313,19 +327,134 @@ def to_release_rows(
                     period_start=described.period.start,
                     period_end=described.period.end,
                     basis=spec.basis,
-                    reading=amount.reading,
-                    review_id=amount.review_id,
+                    reading=shown.reading,
+                    review_id=shown.review_id,
                     page=row.page,
-                    box=_box(words, amount.words),
-                    word_source=amount.source,
-                    proof=proven.proof,
-                    bound_by=BoundBy.CAPTION,
-                    check_ids=",".join(proven.check_ids),
-                    ack_ids=",".join(proven.ack_ids),
+                    box=shown.box,
+                    word_source=shown.source,
+                    proof=shown.proof.proof,
+                    bound_by=bound_by[row.page],
+                    check_ids=",".join(shown.proof.check_ids),
+                    ack_ids=",".join(shown.proof.ack_ids),
                     is_canonical=False,
                 )
             )
     return tuple(rows)
+
+
+@dataclass(frozen=True, slots=True)
+class _Shown:
+    """What a release row shows of one cell: its number, its words and its evidence."""
+
+    printed: Decimal | None
+    text: str | None
+    reading: Reading
+    review_id: str | None
+    box: str
+    source: SourceKind
+    proof: CellProof
+
+
+_UNPROVEN = CellProof(Proof.UNCHECKED, (), ())
+
+
+def _shown(
+    cell: Cell,
+    place: str,
+    at: CellAt,
+    proof: ProofMap,
+    words: dict[WordRef, Word],
+    cut: CutPages,
+    row: Row,
+) -> _Shown:
+    """Return what a row shows of a cell to publish, by the cell's kind.
+
+    An `Amount` shows its number, its words' box and its proof. A `Blank` cell, which a
+    BLANK_CELL note let through the gate, shows no number and no text, the box of its lane
+    and its row's line on its page, and proof UNCHECKED. An `Unreadable` cell that a null
+    reading accepted shows no number, the text OCR read, the reading's id and proof
+    UNCHECKED (shape 9 of docs/plans/step-07.md, answer 5).
+
+    Raises
+    ------
+    ValueError
+        For a `Dash`, a `NotApplicable`, a `Text` or an `Unreadable` that no reading accepted,
+        whose row no step has given a shape yet, and for a blank cell of a column that its
+        page does not print.
+    KeyError
+        When `proof` has no proof of an `Amount`, or `words` has no word that a cell names.
+    """
+    match cell:
+        case Amount():
+            box = _written(Box.around(words[ref].box for ref in cell.words))
+            return _Shown(
+                cell.printed,
+                cell.text,
+                cell.reading,
+                cell.review_id,
+                box,
+                cell.source,
+                proof[at],
+            )
+        case Blank():
+            page = _page(cut, row.page)
+            return _Shown(
+                None,
+                None,
+                Reading.DIRECT,
+                None,
+                _blank_box(page, row, at[2], place),
+                page.source,
+                _UNPROVEN,
+            )
+        case Unreadable(accepted_by=str() as review):
+            box = _written(Box.around(words[ref].box for ref in cell.words))
+            source = _page(cut, row.page).source
+            return _Shown(None, cell.text, Reading.REVIEWED, review, box, source, _UNPROVEN)
+        case Unreadable() | Dash() | NotApplicable() | Text():
+            raise ValueError(f"{place} is a {type(cell).__name__}, which has no row yet")
+        case _:
+            assert_never(cell)
+
+
+def _page(cut: CutPages, number: int) -> CutPage:
+    """Return the cut page of a row's page number."""
+    (page,) = [page for page in cut.pages if page.number == number]
+    return page
+
+
+def _blank_box(page: CutPage, row: Row, column: str, place: str) -> str:
+    """Return the box of a blank cell: its column's lane across its row's line on the page.
+
+    Raises
+    ------
+    ValueError
+        When the page binds no lane to the column.
+    """
+    lanes = {spec.name: lane for spec, lane in page.binding.columns}
+    lane = lanes[column]
+    if lane is None:
+        raise ValueError(f"{place} is blank in a column that its page does not print")
+    (raw,) = [
+        raw
+        for raw in page.raws
+        if tuple(word.ref for word in (*raw.prefix, *raw.label_words)) == row.label_words
+    ]
+    line = Box.around(
+        word.box
+        for word in (*raw.prefix, *raw.label_words, *raw.stray)
+        + tuple(word for _, cell in raw.cells for word in cell)
+    )
+    return _written(Box(lane.x0, line.top, lane.x1, line.bottom))
+
+
+def _bound_by(binding: Binding) -> BoundBy:
+    """Return what bound a page's columns: a binding by caption records each caption it read.
+
+    `bind_by_position` records no caption, and `bind_columns` records one for each column it
+    binds, of which an era has at least one required.
+    """
+    return BoundBy.CAPTION if binding.captions else BoundBy.POSITION
 
 
 def _described(
@@ -370,24 +499,6 @@ def _described(
             assert_never(spec.meaning)
 
 
-def _amount(cell: Cell, place: str) -> Amount:
-    """Return a cell to publish as the `Amount` it must be.
-
-    Raises
-    ------
-    ValueError
-        For any other cell. Every cell of step 6 is an `Amount` (fact 2 of the step 6 plan), so
-        the step that first publishes another kind gives its row a shape.
-    """
-    match cell:
-        case Amount():
-            return cell
-        case Blank() | Dash() | NotApplicable() | Unreadable() | Text():
-            raise ValueError(f"{place} is a {type(cell).__name__}, and only an Amount has a row")
-        case _:
-            assert_never(cell)
-
-
 def _joined(parts: Iterable[tuple[str, str]]) -> str:
     """Write ``name=value`` parts in the order given, joined by ``|`` as a row key joins them."""
     return "|".join(f"{name}={value}" for name, value in parts)
@@ -412,13 +523,6 @@ def _scaled(printed: Decimal, scale: Decimal) -> Decimal:
     return context.multiply(printed, scale)
 
 
-def _without_line_no(label: Label) -> str:
-    """Return the label's printed words without the line number that leads them."""
-    if label.line_no is None:
-        return label.printed
-    return label.printed.removeprefix(label.line_no).lstrip(" ")
-
-
 def _value_year(window: Window, period: Period) -> int:
     """Return the year of a period's end, fiscal for a quarter and the fiscal windows."""
     match window:
@@ -430,7 +534,6 @@ def _value_year(window: Window, period: Period) -> int:
             assert_never(window)
 
 
-def _box(words: dict[WordRef, Word], refs: Iterable[WordRef]) -> str:
-    """Return the box around the words of `refs`, as "x0,top,x1,bottom" in points to 0.01."""
-    box = Box.around(words[ref].box for ref in refs)
+def _written(box: Box) -> str:
+    """Write a box as "x0,top,x1,bottom" in points to 0.01."""
     return f"{box.x0:.2f},{box.top:.2f},{box.x1:.2f},{box.bottom:.2f}"

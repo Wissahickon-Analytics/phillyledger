@@ -1,4 +1,5 @@
 import re
+from collections.abc import Callable
 from csv import DictReader
 from dataclasses import replace
 from datetime import UTC, date, datetime
@@ -12,16 +13,29 @@ import pytest
 from packages.datadesk.tests.fixtures.p1 import OLDER_RUNS, RUNS, TEXT_RUNS
 from pyarrow import BufferReader
 from tests.test_p1_pages import fixture_page, stem
-from tests.test_positions_checks import blanked, parsed_document, repo, table_in, with_table
-from tests.test_qcmr_positions import table_of
+from tests.test_positions_checks import (
+    checked_with,
+    finance_133,
+    parsed_document,
+    repo,
+    table_in,
+    with_records,
+    with_table,
+)
+from tests.test_qcmr_positions import BY_EDITION, document, table_of
 from tests.test_registry_data import versions
 
-from checkedtables.cells import Amount
+from checkedtables.cells import Amount, Cell, Dash, Reading, Unreadable
 from checkedtables.checks.report import report_rows
+from checkedtables.columns import Binding, bind_by_position
+from checkedtables.kinds import DashMeaning, SourceKind, UnreadableReason
 from checkedtables.lines import page_lines
+from checkedtables.pipeline import CutPages
+from checkedtables.records import ReviewedReading
 from checkedtables.table import RowKey, Table
 from datadesk.core.catalog import Withheld
 from datadesk.core.checks.run import CheckedEdition, check_all
+from datadesk.core.context import Parsed, ParsedDocument
 from datadesk.core.measures import (
     Basis,
     Derived,
@@ -34,6 +48,7 @@ from datadesk.core.measures import (
     scope_for,
     subject_of,
 )
+from datadesk.core.records import EditionNote, NoteKind
 from datadesk.core.release.encode import (
     decode_csv,
     decode_parquet,
@@ -45,6 +60,7 @@ from datadesk.core.release.encode import (
 from datadesk.core.release.proof import Proof, proof_of
 from datadesk.core.release.rows import BoundBy, ReleaseRow, to_release_rows
 from datadesk.core.tables.catalog import entry
+from datadesk.core.tables.qcmr_positions import ERAS
 from datadesk.core.vintage import VintagePolicy, select_canonical, subject_key
 from datadesk.core.vocab import How, Version, Window
 from phillyledger.manifest import (
@@ -236,6 +252,16 @@ def scope_of(edition: CheckedEdition, table: Table) -> Scope:
     return scope
 
 
+def cuts_in(document: ParsedDocument) -> tuple[CutPages, ...]:
+    assert isinstance(document.result, Parsed), document.result
+    return document.result.cuts
+
+
+def cut_in(document: ParsedDocument) -> CutPages:
+    (cut,) = cuts_in(document)
+    return cut
+
+
 def measures_of(table: Table, scope: Scope) -> MeasureSet:
     table_entry = entry(table.id.name)
     (era,) = [each for each in table_entry.eras if each.name == table.era]
@@ -249,11 +275,12 @@ def rows_of(edition: CheckedEdition) -> tuple[ReleaseRow, ...]:
     return tuple(
         row
         for document in edition.parsed
-        for table in document.tables
+        for table, cut in zip(document.tables, cuts_in(document), strict=True)
         for row in to_release_rows(
             edition.dataset,
             scope_of(edition, table),
             table,
+            cut,
             document.doc,
             measures_of(table, scope_of(edition, table)),
             proof,
@@ -536,7 +563,9 @@ def test_a_column_dated_through_a_derived_operand_publishes_the_stated_column_s_
 
     chained = MeasureSet(tuple(map(planted, measures_of(table, scope).columns)))
     proof = proof_of(edition.report, edition.gate, [table])
-    rows = to_release_rows(DATASET, scope, table, document.doc, chained, proof, frozenset())
+    rows = to_release_rows(
+        DATASET, scope, table, cut_in(document), document.doc, chained, proof, frozenset()
+    )
     ending = {row.row_key: row for row in rows if row.column == total}
     variances = [row for row in rows if row.column == "over_under"]
     assert len(variances) == len(table.rows) == 63
@@ -623,7 +652,9 @@ def test_a_changed_default_decimal_context_changes_no_value() -> None:
     saved = DefaultContext.clamp, DefaultContext.traps[Clamped]
     DefaultContext.clamp, DefaultContext.traps[Clamped] = 1, True
     try:
-        rows = to_release_rows(DATASET, scope, table, document.doc, thousands, proof, frozenset())
+        rows = to_release_rows(
+            DATASET, scope, table, cut_in(document), document.doc, thousands, proof, frozenset()
+        )
     finally:
         DefaultContext.clamp, DefaultContext.traps[Clamped] = saved
     values = [by_cell()[(row.edition_id, row.row_key, row.column)].value for row in rows]
@@ -632,7 +663,28 @@ def test_a_changed_default_decimal_context_changes_no_value() -> None:
     assert [row.value for row in total] == [Decimal(29_261_000)]
 
 
-def test_an_unpublished_column_gives_no_row_and_a_cell_that_is_no_amount_is_refused() -> None:
+def test_a_row_is_bound_by_what_bound_its_own_page_in_the_cut() -> None:
+    (edition,) = [each for each in checked() if each.version.edition.id() == LAST]
+    (document,) = edition.parsed
+    table = table_in(document)
+    scope = scope_of(edition, table)
+    cut = cut_in(document)
+    first, second = cut.pages
+    (era,) = [each for each in ERAS if each.name == second.binding.era]
+    lanes = [lane for _, lane in second.binding.columns if lane is not None]
+    by_position = bind_by_position(era, lanes)
+    assert isinstance(by_position, Binding)
+    illegible = replace(cut, pages=(first, replace(second, binding=by_position)))
+    proof = proof_of(edition.report, edition.gate, [table])
+    measures = measures_of(table, scope)
+    rows = to_release_rows(
+        DATASET, scope, table, illegible, document.doc, measures, proof, frozenset()
+    )
+    bound = {(row.page, row.bound_by) for row in rows}
+    assert bound == {(first.number, BoundBy.CAPTION), (second.number, BoundBy.POSITION)}
+
+
+def test_an_unpublished_column_gives_no_row_and_a_cell_with_no_row_shape_is_refused() -> None:
     (edition,) = [each for each in checked() if each.version.edition.id() == LAST]
     (document,) = edition.parsed
     table = table_in(document)
@@ -645,13 +697,99 @@ def test_an_unpublished_column_gives_no_row_and_a_cell_that_is_no_amount_is_refu
             for spec in measures.columns
         )
     )
-    rows = to_release_rows(DATASET, scope, table, document.doc, hidden, proof, frozenset())
+    rows = to_release_rows(
+        DATASET, scope, table, cut_in(document), document.doc, hidden, proof, frozenset()
+    )
     assert len(rows) == 9 * len(table.rows)
     assert "over_under" not in {row.column for row in rows}
-    with pytest.raises(ValueError, match="Blank"):
-        to_release_rows(
-            DATASET, scope, blanked(table, "over_under"), document.doc, measures, proof, frozenset()
-        )
+    for name, unshaped in (
+        ("Unreadable", lambda cell: Unreadable(cell.text, cell.words, UnreadableReason.SIGN)),
+        ("Dash", lambda cell: Dash(cell.text, cell.words, DashMeaning.NO_VALUE)),
+    ):
+        with pytest.raises(ValueError, match=name):
+            to_release_rows(
+                DATASET,
+                scope,
+                changed(table, "over_under", unshaped),
+                cut_in(document),
+                document.doc,
+                measures,
+                proof,
+                frozenset(),
+            )
+
+
+def changed(table: Table, column: str, cell_of: Callable[[Amount], Cell]) -> Table:
+    index = [each.name for each in table.columns].index(column)
+
+    def of(at: int, cell: Cell) -> Cell:
+        assert isinstance(cell, Amount)
+        return cell_of(cell) if at == index else cell
+
+    rows = tuple(
+        replace(row, cells=tuple(of(at, cell) for at, cell in enumerate(row.cells)))
+        for row in table.rows
+    )
+    return replace(table, rows=rows)
+
+
+def finance_row(edition: CheckedEdition, column: str) -> ReleaseRow:
+    (row,) = [row for row in rows_of(edition) if (row.row_key, row.column) == (FINANCE, column)]
+    return row
+
+
+def test_a_noted_blank_cell_gives_a_row_with_no_value_or_text_in_the_box_of_its_lane_and_line() -> (
+    None
+):
+    amount, blank = finance_133()
+    (ref,) = amount.words
+    note = EditionNote(
+        "blank", NoteKind.BLANK_CELL, ref.doc_sha256, ref.page, "Finance", "actual_total", "test"
+    )
+    edition = checked_with(blank, with_records((note,)))
+    assert edition.gate.passed
+    row = finance_row(edition, "actual_total")
+    assert (row.value, row.printed, row.reading, row.review_id) == (
+        None,
+        None,
+        Reading.DIRECT,
+        None,
+    )
+    assert (row.proof, row.check_ids, row.ack_ids) == (Proof.UNCHECKED, "", "")
+    assert (row.page, row.word_source) == (ref.page, SourceKind.TEXT_LAYER)
+    x0, top, x1, bottom = (float(each) for each in row.box.split(","))
+    run = BY_EDITION[LAST]
+    word = document(run, run.grid).page(ref.page).words[ref.index].box
+    assert x0 < word.x1 <= x1
+    assert top <= round(word.top, 2) and round(word.bottom, 2) <= bottom
+    (cut,) = cuts_in(edition.parsed[0])
+    (page,) = [each for each in cut.pages if each.number == ref.page]
+    lanes = {spec.name: lane for spec, lane in page.binding.columns}
+    lane = lanes["actual_total"]
+    assert lane is not None
+    assert (x0, x1) == (round(lane.x0, 2), round(lane.x1, 2))
+
+
+def test_a_null_reading_gives_a_row_with_no_value_the_words_read_and_its_review_id() -> None:
+    amount, _ = finance_133()
+    (ref,) = amount.words
+    run = BY_EDITION[LAST]
+    doc = document(run, run.grid)
+    box = doc.page(ref.page).words[ref.index].box
+    null = ReviewedReading(
+        "null", ref.doc_sha256, ref.page, box, SourceKind.TEXT_LAYER, "133", None, "test"
+    )
+    edition = checked_with(doc, with_records(readings=(null,)))
+    assert edition.gate.passed
+    row = finance_row(edition, "actual_total")
+    assert (row.value, row.printed, row.reading, row.review_id) == (
+        None,
+        "133",
+        Reading.REVIEWED,
+        "null",
+    )
+    assert (row.proof, row.check_ids, row.ack_ids) == (Proof.UNCHECKED, "", "")
+    assert row.box == f"{box.x0:.2f},{box.top:.2f},{box.x1:.2f},{box.bottom:.2f}"
 
 
 def test_a_withheld_cell_that_an_edition_lacks_stops_that_edition_s_gate_alone() -> None:

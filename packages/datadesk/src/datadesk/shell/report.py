@@ -5,7 +5,7 @@ each checked edition, which `datadesk check` prints, a release plan, which `data
 prints, and the pages that `datadesk ocr` would pay for. Step 4 put the crop check here first
 (step 4 plan, shape 13): the crop file, which holds what fresh readers typed from images alone,
 the one rule that finds the line a typed label names, and the images that `datadesk crops`
-writes.
+writes. Step 7 adds the reading sheets that `datadesk readings` writes (shape 11).
 """
 
 from collections.abc import Sequence
@@ -20,7 +20,8 @@ from PIL import Image, ImageDraw, ImageFont
 
 from checkedtables.checks.report import render_text
 from checkedtables.lines import Line, group_lines
-from checkedtables.refs import Sha256
+from checkedtables.records import ReviewedReading
+from checkedtables.refs import Box, Sha256
 from checkedtables.words import Page
 from datadesk.core.checks.run import CheckedEdition
 from datadesk.core.parse_plan import ParsePlan
@@ -34,6 +35,7 @@ from datadesk.core.release.plan import (
 )
 
 ROW_PAD = 1.0
+READING_PAD = 4.0
 
 _PAGE = compile(r"[1-9][0-9]*")
 _CAPTION_SIZE = 28
@@ -304,6 +306,67 @@ def contact_sheet(crops: Sequence[tuple[CropRow, bytes]]) -> bytes:
     caption = ceil(max(font.getbbox(text)[3] for text in texts)) + 2 * _CAPTION_MARGIN
     images = [Image.open(BytesIO(png)) for _, png in crops]
     width = max(image.width for image in images)
+    sheet = Image.new("RGB", (width, sum(image.height + caption for image in images)), "white")
+    draw = ImageDraw.Draw(sheet)
+    top = 0
+    for text, image in zip(texts, images, strict=True):
+        sheet.paste(image, (0, top))
+        top += image.height
+        draw.text((_CAPTION_MARGIN, top + _CAPTION_MARGIN), text, fill="black", font=font)
+        top += caption
+    return _png(sheet)
+
+
+def reading_crop(page_png: bytes, box: Box, dpi: int) -> bytes:
+    """Cut a reading's box out of a page image, with `READING_PAD` points round it.
+
+    `page_png` is the page as `PdfReader.render` draws it at `dpi` in its upright frame, the
+    frame of its words and of the reading's box, so a point is `dpi` / 72 pixels. The pad of
+    four points shows a little of the cell's neighbours, so a person sees which cell it is.
+    The crop rounds out to whole pixels and stays inside the image.
+
+    Returns
+    -------
+    bytes
+        The crop as a PNG.
+    """
+    scale = dpi / 72
+    image = Image.open(BytesIO(page_png))
+    left = max(0, floor((box.x0 - READING_PAD) * scale))
+    top = max(0, floor((box.top - READING_PAD) * scale))
+    right = min(image.width, ceil((box.x1 + READING_PAD) * scale))
+    bottom = min(image.height, ceil((box.bottom + READING_PAD) * scale))
+    return _png(image.crop((left, top, right, bottom)))
+
+
+def reading_caption(reading: ReviewedReading) -> str:
+    """Return the line printed under a reading's crop: its id and page, what was seen and read.
+
+    A null reading prints ``null``, so a person sees that the cell publishes with no value.
+    """
+    read = "null" if reading.reading is None else reading.reading
+    return f"{reading.id} page {reading.page}: seen {reading.seen!r} | reading {read}"
+
+
+def reading_sheet(crops: Sequence[tuple[ReviewedReading, bytes]]) -> bytes:
+    """Stack the crops of one edition's readings, each followed by its `reading_caption`.
+
+    The owner checks each reading against the crop above it before the release (decision 30).
+    The sheet is as wide as the widest crop and its caption, on white.
+
+    Returns
+    -------
+    bytes
+        The sheet as a PNG.
+    """
+    font = ImageFont.load_default(size=_CAPTION_SIZE)
+    texts = [reading_caption(reading) for reading, _ in crops]
+    caption = ceil(max(font.getbbox(text)[3] for text in texts)) + 2 * _CAPTION_MARGIN
+    images = [Image.open(BytesIO(png)) for _, png in crops]
+    width = max(
+        max(image.width for image in images),
+        max(ceil(font.getbbox(text)[2]) + 2 * _CAPTION_MARGIN for text in texts),
+    )
     sheet = Image.new("RGB", (width, sum(image.height + caption for image in images)), "white")
     draw = ImageDraw.Draw(sheet)
     top = 0

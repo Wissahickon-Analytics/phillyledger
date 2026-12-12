@@ -44,7 +44,7 @@ from datadesk.core.context import Failed, ParseContext, Parsed, ParseResult
 from datadesk.core.domain import Period
 from datadesk.core.measures import Basis, Derived, Meaning, MeasureSet, MeasureSpec, Scope, Stated
 from datadesk.core.periods import MONTHS
-from datadesk.core.records import declared_run, illegible_pages
+from datadesk.core.records import blank_cells, declared_run, illegible_pages
 from datadesk.core.vocab import ALL, Dim, How, Kind, Version, Window
 
 TABLE = "qcmr_positions"
@@ -109,8 +109,9 @@ def _count(column: str, meaning: Meaning) -> MeasureSpec:
 
 
 # "23 Civilian" and "I Uniform" on the scans (QPOS-Q08), and the two digits of the sideways
-# page number that join a row in FY2022 Q1 to FY2023 Q3 (QPOS-Q10).
-_LINE_NO = r"(?:\d{1,2}|I)"
+# page number that join a row in FY2022 Q1 to FY2023 Q3 (QPOS-Q10). On the scans OCR reads
+# that page number in its dashes, as "-23-", and once as "- 1 2 -" (QPOS-Q10).
+_LINE_NO = r"(?:\d{1,2}|I|-(?: ?\d){1,2} ?-)"
 _COUNT_WORD = compile(r"\(?\d[\d,]*\)?")
 
 
@@ -144,8 +145,9 @@ def parse(doc: Document, ctx: ParseContext) -> ParseResult:
     the era's signature, such as the commentary page of 16 of the 20 editions of FY2022 to
     FY2026, is a WARN ``commentary_page`` finding and is not cut. Each grid page's title must
     print the edition's period end and fiscal years (`_title_findings`). The rows match the
-    edition's schema, and a page that a HEADER_ILLEGIBLE note names binds its columns by
-    position.
+    edition's schema, and a page of the run that prints the text of a HEADER_ILLEGIBLE note
+    that names it binds its columns by position. A value cell that prints no word is BLOCK
+    ``blank_cell`` unless a BLANK_CELL note names it (`blank_cells`).
 
     Returns
     -------
@@ -166,8 +168,9 @@ def parse(doc: Document, ctx: ParseContext) -> ParseResult:
             return Failed((run,))
         case _:
             assert_never(run)
-    positional, notes_used = illegible_pages(ctx.notes, doc.sha256)
-    cut = cut_pages(_layout(schema), run.take(pages), ctx.period.end, positional)
+    taken = run.take(pages)
+    positional, notes_used = illegible_pages(ctx.notes, doc.sha256, taken)
+    cut = cut_pages(_layout(schema), taken, ctx.period.end, positional)
     match cut:
         case CutPages():
             pass
@@ -186,8 +189,9 @@ def parse(doc: Document, ctx: ParseContext) -> ParseResult:
     )
     if built.table is None:
         return Failed(tuple(sorted(findings)))
-    used = built.used | notes_used | pages_used
-    return Parsed((built.table,), (cut,), tuple(sorted(findings)), used)
+    blanks, blanks_used = blank_cells(built.table, ctx.notes)
+    used = built.used | notes_used | pages_used | blanks_used
+    return Parsed((built.table,), (cut,), tuple(sorted((*findings, *blanks))), used)
 
 
 _PERIOD_ENDING = compile(r"PERIOD\s+ENDING\s*(\S.*)")

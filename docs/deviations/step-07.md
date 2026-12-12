@@ -201,3 +201,111 @@ to `docs/plans/step-07.md`.
   line (hard rule 8). With the seven set and no switch, the run skipped and named the switch.
   `test_the_textract_half_builds_no_service_unless_the_spend_variable_is_set` shows it. Design
   section 11.5.
+- **An OCR page's words group into lines along the page's own tilt** (December 10, 2026, S7-E,
+  route A). The text rule joins a word to the open line when its bottom is within 0.35 of the
+  page's median word height of the bottom of the word that opened the line. The scans' rows tilt by
+  up to 4.7 points in a thousand, so that rule split them, and the cut then lost values or bound
+  them to the wrong row. Four runs on the 52 pages chose the route. Deskewing the page by one angle
+  bound 35 of 52 pages, and 52 with three drops of words by their text, with 1,531 of 1,805 body
+  lines whole. Textract's own table cells gave 1,610 of 1,810. Chaining each word to the end of the
+  line before it bound 52 with the drops, with 1,617 of 1,648 lines whole, and 18 of 52 without
+  them. The built rule needs no drop: `group_lines` keeps the text rule for a text page, and on an
+  OCR page it fits one tilt to the page, a pooled least-squares slope of each word's bottom against
+  its middle within the text rule's lines, and joins a word to the open line whose last word ends
+  within the one tolerance of its start and whose span, less the tilt, overlaps its own. No
+  constant is fitted to a page and no word is dropped by its text. On the 52 pages every page binds
+  ten columns, and of 1,628 body lines 1,616 are whole rows and 12 print nine values, the twelve
+  truly blank variance cells of FY2010 (QPOS-Q21): no row is cut in two. The lines of the 116 text
+  fixtures keep their digest at `fdc5604`. Route B, Textract's cells, is the alternative the owner
+  may choose instead. `tests/test_scan_lines.py`, the OCR tests of `test_lines.py` and
+  `test_each_scanned_p1_page_binds_ten_columns_under_the_captions_its_words_print` show it. Design
+  section 3.1.
+- **A scan's margin page number in dashes is a line number** (December 10, 2026, S7-E,
+  QPOS-Q10). OCR reads the sideways page number as `-23-`, and once as `- 1 2 -`, at the left
+  of a row. `BodyRule.prefix` of Table P-1 now also takes a number in dashes before the label,
+  so it joins no label and no cell. 24 lines of the 52 pages print one.
+  `test_a_scan_s_margin_page_number_in_dashes_joins_no_label_and_no_cell` shows it. Design
+  section 5.1.
+- **A page with no drawn rule binds a shared caption by its groups' printed order** (December
+  10, 2026, S7-E, shape 8). On a page with no rule band `bind_columns` finds where each group's
+  caption prints in the header, and the k-th lane of a caption that groups share binds to the
+  group that prints k-th from the left. A group printed twice or not at all binds none, and a
+  swap gives `columns_out_of_order`. No scan page needs a HEADER_ILLEGIBLE note.
+  `to_release_rows` takes the cut, so a row's `bound_by` is its own page's: CAPTION on such a
+  page. `test_a_scanned_page_whose_two_groups_trade_places_gives_columns_out_of_order` and the
+  binding tests of `test_columns.py` show it. Design sections 2.2 and 3.2.
+- **The reading rule of decision 13, for the cases the scans print** (December 10, 2026, S7-E,
+  shape 10). `transliteration_ok` now makes clauses 1 to 5 of section 16.2, and gives each
+  result of its table. Clause 1 alone is `digits_kept`, and the glyph test of clause 6 is
+  `prints_confusable`, two new public names of `lex.py` that the records loader calls.
+  `apply_reading` makes clause 6, and clause 8 on an OCR page alone, since the plan leaves
+  clause 8 on a text layer to step 8. `assemble` refuses a reading with a point in a count
+  column, and any reading but null of a count cell of two number words. Four assertions of
+  step 2 tests stated the old rule and now state the new one: a reading that keeps the digits
+  but is not one number, such as `29,18` of `2918`, passes `digits_kept` and fails
+  `transliteration_ok`; `1B&D` reads as `1860`; `B&D` keeps its digits as `860` and fails the
+  rule; and the reviewed-amount property draws only seen texts the rule accepts.
+  `test_the_reading_rule_gives_each_result_of_section_16_2` and
+  `test_a_count_cell_takes_no_reading_with_a_point` show it. Design sections 3.1 and 16.2.
+- **A reading holds to its cell's box and source, and the floor reads every OCR cell**
+  (December 10, 2026, S7-E, shape 9). `apply_reading` takes the cell's words and their page's
+  source, so a reading of another box or source is stale (68-4). `floored` makes an `Amount`,
+  a `Dash` or a `NotApplicable` with an OCR word under the floor `Unreadable` with
+  `low_confidence`. `assemble` applies it to every cell that no reading accepts, a refused or
+  stale reading included (F027, F028, F039), and `verify_cell_provenance` takes the floor and
+  applies it the same way (68-16). Each cell already took its own page's source, and
+  `test_each_cell_is_lexed_with_the_source_of_its_own_page` holds it (F038). Design sections
+  3.1 and 3.2.
+- **A blank value cell stops its gate unless a note names it** (December 10, 2026, S7-E, shape
+  9, 68-2). `blank_cells` gives BLOCK `blank_cell` for each cell of a printed column with no
+  word, unless a `BLANK_CELL` note names its page, its row's `label_printed` and its column.
+  `NoteKind` gains the member, and `label_printed` moves from `rows.py` to `core/records.py` so
+  the note and the release row write one label. No text edition prints a blank cell. At the
+  head, the four FY2010 scans that match Office of Human Resources each give one, and S7-F
+  writes the twelve notes. `test_a_number_made_blank_in_a_copy_of_a_fixture_stops_its_gate`
+  shows it. Design sections 2.2, 3.2 and 9.
+- **Notes and readings load and reach the parse** (December 10, 2026, S7-E, shape 1). The
+  loader reads `[[note]]` and `[[reading]]`. TOML has no null, so a note on no page omits
+  `page`, and a null reading omits `reading`. A box is `[x0, top, x1, bottom]` in points. A
+  reading that fails clause 1 or clause 6 is `records_bad_value`, and so is a kind that is no
+  `NoteKind` and an inverted box. `parse_context` passes the file's notes and readings, and
+  `check_all` reads each cell again with the readings. `illegible_pages` takes the run, so a
+  HEADER_ILLEGIBLE note names its page only when the page is in the run and prints the note's
+  text (F065, F066). `test_load_records_refuses_a_note_or_reading_it_cannot_use` and
+  `test_a_null_reading_in_the_records_accepts_its_cell_through_parse_and_provenance` show it.
+  Design section 3.2.
+- **A blank cell and a null reading publish rows with no value** (December 10, 2026, S7-E,
+  shape 9, decision 31). A noted blank cell gives a row with `value` and `printed` null, the
+  box of its column's lane across its row's line, reading `direct` and proof `unchecked`. A
+  cell that a null reading accepted gives `value` null, `printed` the words read, its
+  `review_id`, reading `reviewed` and proof `unchecked`. The dataset's notes in the manifest
+  count each kind when a release holds any. A dash, a not-applicable mark, text and an
+  unaccepted unreadable cell still raise, so the step 6 test that a blank cell is refused now
+  refuses an unreadable cell and a dash.
+  `test_a_blank_row_and_a_null_reading_row_pass_the_planner_and_read_back_from_both_formats`
+  shows it. Design sections 2.2 and 3.2.
+- **`datadesk readings` draws the sheets of decision 30** (December 10, 2026, S7-E, shape 11).
+  The command draws each page a reading names once at 200 dpi, turned by its `TablePages`
+  record, cuts each box with four points round it, and writes one sheet for each edition, each
+  crop above the text seen and the reading. `readings_command` returns each sheet with the ids
+  it shows, and `test_the_sheets_hold_each_reading_of_the_records_once_by_edition` holds the
+  sheets to the records one to one. Design sections 4 and 9.
+- **Tests of earlier steps that state the old rules** (December 10, 2026, S7-E). Three property
+  tests of `test_lines.py` drew text and OCR pages and state the text rule, so they now draw
+  text pages alone: `test_the_unmoved_words_of_a_line_never_span_more_than_the_tolerance`,
+  `test_the_unmoved_words_keep_the_lines_the_step_2_rule_gives_them`, and
+  `test_lines_read_left_to_right_and_top_down`, renamed
+  `test_the_lines_of_a_text_page_read_left_to_right_and_top_down`. An OCR line follows the
+  page's tilt, so its bottoms may differ by more than the tolerance, and it sorts by its words'
+  spans and not by its top. The OCR rule has its own property,
+  `test_each_word_of_an_ocr_line_starts_at_most_the_tolerance_left_of_the_end_of_the_one_before`,
+  and `test_every_word_lands_in_exactly_one_line` and `test_group_lines_ignores_word_order`
+  still draw both. Two OCR words that overlap across the page never share a line, so
+  `test_a_reading_joins_the_cell_words_in_the_order_given` gives the cell its two stacked words
+  in that order itself, and no longer through `group_lines`. Its claim is unchanged.
+  `test_a_spec_with_a_group_binds_nothing_without_a_band` stated the rule that shape 8
+  replaces, and four tests of a page with no band in `test_columns.py` take its place.
+  `test_a_reading_changes_a_cell_and_is_named_in_used` read `1o4` on a text layer, which clause
+  6 now refuses, so it reads the cell on an OCR page. The tests of `illegible_pages` give it the
+  run, and the loader test of an array with no reader names `dash_rule`, since `note` now has
+  one. Design sections 3.1 and 3.2.

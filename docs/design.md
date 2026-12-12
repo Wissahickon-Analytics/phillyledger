@@ -1264,6 +1264,8 @@ class NoteKind(StrEnum):
     HEADER_MISPRINT = "header_misprint"   # a caption prints a wrong year (wage 2023_12)
     DROP_LINE = "drop_line"               # one printed line is debris (City 2023-07 orphan)
     HEADER_ILLEGIBLE = "header_illegible" # scan header unreadable; bind by lane order on this page
+    BLANK_CELL = "blank_cell"             # a value cell the page prints blank (QPOS-Q21); printed
+                                          # is the row's label_printed, value the column's name
 
 
 @dataclass(frozen=True, slots=True)
@@ -1301,6 +1303,8 @@ class RecordsFile:                   # one file data/records/<series>/<stem>.tom
     stem: str                        # names its edition, as EditionKey.stem writes it
     word_sources: tuple[WordSourcePlan, ...]
     table_pages: tuple[TablePages, ...] = ()
+    notes: tuple[EditionNote, ...] = ()
+    readings: tuple[ReviewedReading, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -1318,10 +1322,10 @@ class EditionRecords:
     acks: tuple[Acknowledgment, ...]
 ```
 
-`RecordsFile` and `EditionRecords` hold `word_sources` from step 7's S7-A and `table_pages`
-from S7-D, which gives `table_pages` the default `()`. Each other kind of record joins them
-with its reader, at the pull request that writes the first record of the kind: `notes` and
-`readings` at S7-E, and the acknowledgments, kept in `data/acks/<dataset>/<stem>.toml` (section
+`RecordsFile` and `EditionRecords` hold `word_sources` from step 7's S7-A, `table_pages` from
+S7-D, and `notes` and `readings` from S7-E, each after `word_sources` with the default `()`.
+Each other kind of record joins them with its reader, at the pull request that writes the
+first record of the kind: the acknowledgments, kept in `data/acks/<dataset>/<stem>.toml` (section
 8.4), at S7-G (`docs/plans/step-07.md`, shape 1).
 
 `TablePages` exists because of decision 1 (section 16). The archive holds whole reports only. The
@@ -1872,7 +1876,7 @@ class ReleaseRow:
     how: How | None                # derived columns only
     derived_from: str | None       # derived columns: the operand columns joined by ",", "adopted_total,actual_total"
     value: Decimal | None          # printed x scale, exact in a context the function owns; None unless the cell is an Amount
-    printed: str | None            # verbatim cell text
+    printed: str | None            # verbatim cell text; None for a blank cell (step 7, S7-E)
     mark_meaning: str | None       # "zero", "no_value", "not_applicable"
     unit: str
     scale: Decimal
@@ -1881,9 +1885,10 @@ class ReleaseRow:
     period_end: date
     basis: Basis
     reading: Reading
-    review_id: str | None
+    review_id: str | None          # the reading that gave the value, or accepted the cell as null
     page: int
-    box: str                       # "x0,top,x1,bottom" rounded to 0.01 pt
+    box: str                       # "x0,top,x1,bottom" rounded to 0.01 pt; for a blank cell,
+                                   # its lane across its row's line
     word_source: SourceKind
     proof: Proof
     bound_by: BoundBy
@@ -1945,8 +1950,13 @@ def split_line_prefix(line: Line, pattern: str) -> tuple[tuple[Word, ...], Line]
 
 # checkedtables/lines.py
 def group_lines(page: Page) -> tuple[Line, ...]: ...
-    # cluster by word bottom; a word joins a line only if its bottom is within 0.35 x median
-    # word height of the line's first word. Never chains: a tall word cannot bridge two lines.
+    # Step 7 (S7-E) gives the rule by the page's word source. Page.source.kind tells them
+    # apart, and every word of an OCR page carries a confidence while no text layer word does.
+    # A text layer page takes the rule below, unchanged since step 5. An OCR page takes the
+    # tilt rule after it.
+    # Text layer rule: cluster by word bottom; a word joins a line only if its bottom is
+    # within 0.35 x median word height of the line's first word. Never chains: a tall word
+    # cannot bridge two lines.
     # Words are taken by bottom, then x0, then ref. The first word opens a line, and a word
     # that does not join the open line opens the next.
     # Then decision 14 (section 16), built at step 5: one of those lines holds a word when
@@ -1955,6 +1965,19 @@ def group_lines(page: Page) -> tuple[Line, ...]: ...
     # the one with the nearest bottom. Boxes and medians are those before any move, so moves
     # never chain. No two lines share a bottom, so no tie occurs. A line's words sort by x0,
     # lines by top.
+    # OCR tilt rule: a scan lies at a slight angle and OCR boxes have none, so on the 52
+    # scanned P-1 pages a row's bottoms drift by up to about 3 points across the page and a
+    # lone "-" or "(1)" sits off its row's bottom. The page's tilt is the one least-squares
+    # slope of word bottom against box middle, pooled within the lines the text rule gives.
+    # A word's span is its top and bottom less tilt x the middle of its box. Words are taken
+    # by x0, then bottom, then ref. A word joins a line whose last word ends no more than the
+    # text rule's tolerance (0.35 x median word height) right of the word's x0 and whose span
+    # overlaps the word's span; of those, the line whose last word's span middle is nearest,
+    # the first opened on a tie. Otherwise it opens a line. Lines sort by the median span
+    # middle of their words, so a tall margin word does not move its line. Decision 14's move
+    # is not applied, since the overlap holds a raised mark. One tolerance, the text rule's,
+    # and no constant fitted to a page. On the 52 pages it gives 1,628 body lines, each a
+    # whole row, and drops no word.
 def page_lines(page: Page) -> PageLines: ...             # group_lines, and the page's rules
 def has_values(line: Line) -> bool: ...                  # a value word, as lanes_from_values defines it
     # Decision 15 (section 16) adds value words at the step decision 18 names: N/A and NA in
@@ -2024,11 +2047,21 @@ def bind_columns(era: Era, header: Sequence[Line], lanes: Sequence[Lane],
     #    with a group, whose group regex is found in the caption of the band that holds the
     #    lane's right edge. A band's caption is the header words whose horizontal middle is in
     #    it, top to bottom, so a group caption centered over three lanes, and whole over none,
-    #    is whole in its band. With no band, a spec with a group has no lane. Lanes take their
-    #    specs left to right. The longest match wins and a spec binds once, so "Prior Year
-    #    Actual" never binds to "Actual". Specs with identical captions and groups bind in
-    #    declared left-to-right order. Binding equal fund captions by order would pass a page
-    #    that swaps two groups (QPOS-Q02, section 18.1).
+    #    is whole in its band. Lanes take their specs left to right. The longest match wins
+    #    and a spec binds once, so "Prior Year Actual" never binds to "Actual". Specs with
+    #    identical captions and groups bind in declared left-to-right order. Binding equal
+    #    fund captions by the era's order would pass a page that swaps two groups (QPOS-Q02,
+    #    section 18.1).
+    # 3a. Step 7 (S7-E): a page with no band draws no rule, as a scan does. There each group
+    #    regex must match once in the words of one header line, joined by spaces, and the
+    #    groups take the order of the middles of the words it matched. The k-th lane from the
+    #    left that a caption several groups share binds to the group printed k-th from the
+    #    left among them, so a page that swaps two groups binds each fund column under the
+    #    group printed over it and step 4 gives columns_out_of_order. A group that prints on
+    #    no line, or more than once, binds no spec. The bound spec's printed caption is the
+    #    group's matched words, then the lane's caption as in the band case. On the 52
+    #    scanned P-1 pages each page binds its ten columns this way, under the words that
+    #    print them, and no page needs a HEADER_ILLEGIBLE note.
     # 4. BLOCK findings whose subject is the era's name, the first of: columns_tie for two
     #    candidates of different caption or group with the same longest match, column_unbound
     #    for a required spec with no lane, lane_unclaimed for a lane with no candidate, and
@@ -2108,7 +2141,13 @@ def lex_cell(words: Sequence[Word], col: ColumnSpec, source: SourceKind) -> Cell
     # is not one strictly grouped number, a misplaced "$", "%" or mark included), decimals.
     # Amount and Unreadable keep the word texts joined by one space and the ref of every word.
 def transliteration_ok(seen: str, reading: str) -> bool: ...
-    # Decision 13 (section 16.2) tightens this rule at the step decision 18 names. As built:
+    # Step 7 (S7-E) builds decision 13 here: true when `reading` reads as one signed number
+    # through the reader of lex_cell and clauses 1 to 5 of section 16.2 hold (digits, word
+    # shape, one number, the point, the sign). Every row of the table of section 16.2 that
+    # those clauses decide gives its result. apply_reading makes clauses 6 and 8, assemble
+    # the count column's two tests, and clause 7 waits for step 8.
+def digits_kept(seen: str, reading: str) -> bool: ...
+    # clause 1 alone, which load_records makes with a record's two texts. As built at step 2:
     # the digits of `reading`, in order, equal the digit-or-OCR-confusable glyphs of `seen`;
     # B and b read as 8, D, d, O, o, Q and q as 0, & as 6, and every other glyph as nothing,
     # except that a decimal digit that is not ASCII (str.isdecimal, so not a superscript) in
@@ -2116,6 +2155,9 @@ def transliteration_ok(seen: str, reading: str) -> bool: ...
     # fails; "77,500,000" -> "7,500,000" fails; "７7,500,000" -> "7,500,000" fails). A `seen`
     # that holds "(cid:" fails against every reading, since a font code that extraction could
     # not decode is no evidence of any digit ("10(cid:28)" -> "10028" and -> "109" fail, VAL-Q05)
+def prints_confusable(seen: str) -> bool: ...
+    # whether `seen` holds one of the nine confusable glyphs, which clause 6 refuses on a
+    # text layer that the publisher's software wrote
 
 
 # checkedtables/records.py
@@ -2133,13 +2175,21 @@ def reading_for(cell_words: Sequence[Word], page_words: Sequence[Word], source: 
     # page_words takes the place of a page number, which every word's ref carries: without
     # them a word that moved into the box could not be seen. The caller passes the words the
     # cells were cut from.
-def apply_reading(cell: Cell, reading: ReviewedReading) -> Cell | Finding: ...
-    # Decision 13 (section 16.2, clauses 6 and 8) adds, at the step decision 18 names, a test
-    # of the source and the confirmation of an Amount. As built:
+def apply_reading(cell: Cell, words: Sequence[Word], source: SourceKind,
+                  reading: ReviewedReading) -> Cell | Finding: ...
+    # Step 7 (S7-E) gives it the cell's words and their page's source (68-4) and builds
+    # clauses 6 and 8 of section 16.2. ValueError when `words` are not the words the cell's
+    # refs name. As built:
     # 1. Only an Amount or an Unreadable takes a reading, else reading_refused.
-    # 2. The cell's words lie on the reading's file and page and its text equals `seen`, else
+    # 2. The reading's source is `source`, its box with 1.0 pt of slack holds each of the
+    #    cell's words on its file and page, and the cell's text equals `seen`, else
     #    stale_reading. transliteration_ok reads both texts from the record, so without this
     #    test a reading could put its value on another cell's words.
+    # 2a. Clause 6: on a text layer a reading of a cell whose text prints a confusable glyph
+    #    is reading_refused. Clause 8: on an OCR page a reading that reads as the number an
+    #    Amount already prints, with an equal as_tuple(), confirms it and needs no other
+    #    clause. Clause 8 on a text layer waits for step 8, which says whether clause 6 still
+    #    applies to it (section 16.2, decision 18).
     # 3. A None reading gives Unreadable(accepted_by=id). An Unreadable keeps its reason, and
     #    an Amount gets "reviewed_null".
     # 4. Any other reading must pass transliteration_ok(kept, reading), where kept is the
@@ -2152,6 +2202,10 @@ def apply_reading(cell: Cell, reading: ReviewedReading) -> Cell | Finding: ...
     #    reading's id, the cell's marks); an Unreadable has none.
     # Every finding of both functions is BLOCK, on the reading's page, with the subject
     # "<doc sha8>:reading:<reading id>". They have no table name for the form of Finding.subject.
+def floored(cell: Cell, words: Sequence[Word], floor: float) -> Cell: ...
+    # step 7 (S7-E): an Amount, a Dash or a NotApplicable that holds an OCR word whose
+    # confidence is under `floor` is Unreadable("low_confidence"); any other cell is as it is.
+    # assemble and verify_cell_provenance both call it, so they apply one floor (68-16)
 
 
 # checkedtables/rows.py
@@ -2195,10 +2249,14 @@ def assemble(table_id: TableId, cut: CutPages, rows: Sequence[KeyedRow],
     # The one dash rule of the table that names a Dash's column and row gives it the rule's
     # meaning, and its rule_id only for ZERO; two such rules are BLOCK duplicate_dash_rule and
     # change nothing. reading_for gets the words of the cut page: header, rows, furniture.
-    # A cell that no reading covers, that lexes as an Amount and holds an OCR word under the
-    # confidence floor becomes Unreadable("low_confidence"); apply_reading takes no Dash and no
-    # NotApplicable, so the floor reads neither. An Unreadable cell without an accepting
-    # reading is BLOCK unreadable_cell. A record is in `used` when it changed a cell.
+    # Step 7 (S7-E): each cell takes the source of its own page (F038). In a count column a
+    # reading with a point, and any reading but null of a cell that prints two number words,
+    # is BLOCK reading_refused before apply_reading runs (section 16.2). A cell that no reading
+    # accepts, whether none covers it or its reading is refused or stale, is as floored leaves
+    # it: an Amount, a Dash or a NotApplicable that holds an OCR word under the confidence
+    # floor becomes Unreadable("low_confidence"), a dash under a ZERO rule included (F027,
+    # F028, F039). An Unreadable cell without an accepting reading is BLOCK unreadable_cell.
+    # A record is in `used` when it changed a cell.
     # Duplicate keys (duplicate_key) or dangling parents (dangling_parent) give table=None
     # with findings. The columns are the first page's binding, each with its caption there.
 
@@ -2631,15 +2689,20 @@ def load_records(texts: Sequence[tuple[str, str]], index: ArchiveIndex) -> RepoR
     # [[table_pages]], whose turn is an integer that Turn holds, and adds records_two_table_pages
     # (two records of one file and table, which declared_run cannot choose between, F074) and
     # records_bad_value for a turn that is not 0, 90, 180 or 270; an id is unique across every
-    # kind, and records_wrong_edition holds a table pages record as it holds a word source.
-    # Later kinds add their own refusals: an acknowledgment whose expectation names an
-    # occurrence-numbered row key (change 6) and a reading whose digits fail transliteration_ok
+    # kind, and records_wrong_edition holds every kind of record as it holds a word source.
+    # S7-E reads [[note]], whose page a note on no one page omits, and [[reading]], whose box is
+    # [x0, top, x1, bottom] in points and whose reading a null reading omits, since TOML has no
+    # null. records_bad_value adds a kind that is no NoteKind, an inverted box, and a reading
+    # that fails clause 1 (digits_kept) or clause 6 (a text layer reading of a seen for which
+    # prints_confusable holds) of section 16.2, the two clauses that need no cell. Later kinds
+    # add their own refusals: an acknowledgment whose expectation names an occurrence-numbered
+    # row key (change 6)
 
 
 # datadesk/core/records.py
 def records_for(records: RepoRecords, sha: Sha256, period: Period) -> EditionRecords: ...
-    # the records of the file, from every records file; period is for the records of a period,
-    # of which no kind is loaded yet
+    # the records of the file, from every records file: word sources, table pages, notes and
+    # readings; period is for the records of a period, of which no kind is loaded yet
 def ocr_source(records: EditionRecords) -> WordSourcePlan | None: ...
     # the file's word source of source OCR with no pages and no compared source, when a
     # TablePages record declares some of its pages; the plan then reads those pages alone from
@@ -2647,16 +2710,30 @@ def ocr_source(records: EditionRecords) -> WordSourcePlan | None: ...
     # stays an unused_record (step 7, S7-D)
 def unused_records(records: EditionRecords, used: frozenset[str]) -> tuple[Finding, ...]: ...
     # a BLOCK unused_record finding, with the subject "<sha8>:<record id>", for each word
-    # source and table pages record whose id is not in used
+    # source, table pages record, note and reading whose id is not in used
 def drop_noted_lines(lines: Sequence[Line], notes: Sequence[EditionNote],
                      page: int) -> tuple[tuple[Line, ...], frozenset[str]]: ...
     # removes a line whose text equals a DROP_LINE note's printed text on that page
-def illegible_pages(notes: Sequence[EditionNote], sha: Sha256) -> tuple[frozenset[int], frozenset[str]]: ...
-    # the pages of the HEADER_ILLEGIBLE notes of this sha, and their ids; a note on no page
-    # names none and stays unused
+def illegible_pages(notes: Sequence[EditionNote], sha: Sha256,
+                    run: Sequence[PageLines]) -> tuple[frozenset[int], frozenset[str]]: ...
+    # the pages of the HEADER_ILLEGIBLE notes of this sha, and their ids. Step 7 (S7-E): a
+    # note names its page only when the page is in the table's run and a line of it prints
+    # the note's non-empty printed text, so a note on a wrong page binds nothing and stays
+    # unused (F065, F066); a note on no page names none
 def declared_run(records: Sequence[TablePages], table: str) -> tuple[PageRun | None, frozenset[str]]: ...
     # the run a TablePages record names for this table, and its id for the used set; raises
     # ValueError when two records name the table
+def blank_cells(
+    table: Table, notes: Sequence[EditionNote]
+) -> tuple[tuple[Finding, ...], frozenset[str]]: ...
+    # step 7 (S7-E, 68-2): a BLOCK blank_cell finding, on the row's page with the subject
+    # "<sha8>:<table>:<row key>", for each cell of a printed column that holds no word, unless
+    # a BLANK_CELL note on the table's file names its page, label_printed(row.label) and its
+    # column; the ids of the notes that named a blank cell, for the used set. A check that
+    # lacks an operand does not fail, so without it a number the words miss passed the gate
+def label_printed(label: Label) -> str: ...
+    # the label's words as printed, marks kept and the line number that leads them dropped,
+    # as ReleaseRow.label_printed and a BLANK_CELL note write it (QPOS-Q10)
 
 
 # datadesk/shell/loaders/registry.py: in the shell (section 4), and listed here beside its values
@@ -2820,8 +2897,9 @@ def plan_parse(snapshot: ParseSnapshot) -> ParsePlan: ...
 CONFIDENCE_FLOOR = 95.0                  # decision 8: one OCR floor for every series
 def parse_context(job: ParseJob, repo: RepoSnapshot) -> ParseContext: ...
     # the file's index entry (KeyError for a sha the index lacks), the job's row schema
-    # narrowed by schema_for, the registry, the file's TablePages records from records_for, and
-    # CellRecords((), (), CONFIDENCE_FLOOR) with no note until step 7's S7-E loads the notes
+    # narrowed by schema_for, the registry, and the file's notes and TablePages records from
+    # records_for, with CellRecords(readings, (), CONFIDENCE_FLOOR) of the file's readings
+    # (step 7, S7-E); the dash rules wait for step 9
 def run_parse_job(job: ParseJob, doc: Document, ctx: ParseContext) -> ParsedDocument: ...
     # ValueError unless the document, the job and the context are of one file (F064), then
     # TABLES lookup and entry.parse. Step 8 adds the compared source: compare_keys on the job,
@@ -2913,7 +2991,8 @@ def check_all(parsed: Sequence[ParsedDocument], repo: RepoSnapshot) -> tuple[Che
     # Failed parse adds the BLOCK finding parse_failed and a parse that gave no table the BLOCK
     # finding no_table, each with the subject "<sha8>:<table>" of the document's own file, so
     # a Failed or empty parse never passes, whatever file its own findings name. It matches no
-    # acknowledgment and reads each cell again with no reading until step 7 loads those records.
+    # acknowledgment, and verify_cell_provenance reads each cell again with the readings of
+    # records_for the edition's file and CONFIDENCE_FLOOR (step 7, S7-E).
     # unused_records of records_for the edition's file, with the ids that its Parsed results
     # used, joins the edition's report, so an unused record stops its own edition alone. The
     # ocr_source of a scan counts as used, since the plan read the scan's words through it, and a
@@ -2983,26 +3062,40 @@ def grammar_for(version: DocumentVersion, sources: Sequence[SourceKind]) -> RowG
 
 
 # datadesk/core/release/*.py
-def to_release_rows(dataset: str, scope: Scope, table: Table, doc: Document, measures: MeasureSet,
-                    proof: ProofMap, withheld: frozenset[tuple[RowKey, str]]) -> tuple[ReleaseRow, ...]: ...
+def to_release_rows(dataset: str, scope: Scope, table: Table, cut: CutPages, doc: Document,
+                    measures: MeasureSet, proof: ProofMap,
+                    withheld: frozenset[tuple[RowKey, str]]) -> tuple[ReleaseRow, ...]: ...
     # scope is the one measures was built for, and gives the edition; doc gives the boxes;
     # withheld is DatasetSpec.withheld_in(edition), cells parsed and checked but not written
-    # (decision 23, BSALES-Q32), so rows.py never imports the catalog. bound_by is CAPTION
-    # until step 7 gives it its inputs, and is_canonical is False until select_canonical.
-    # ValueError for a cell to publish that is not an Amount, whose row the step that first
-    # publishes one gives a shape, and for a derived column that `dated_as` refuses
+    # (decision 23, BSALES-Q32), so rows.py never imports the catalog. Step 7 (S7-E): cut is
+    # the one the table was assembled from, and a row's bound_by is its page's in the cut:
+    # POSITION for a page bind_by_position bound, which records no caption, and CAPTION for
+    # any other, a page with no drawn rule included. is_canonical is False until
+    # select_canonical. Step 7 (S7-E, shape 9): a Blank cell, which only a BLANK_CELL note
+    # lets through the gate, gives a row with value and printed None, reading DIRECT, the box
+    # of its column's lane on its page across its row's line, its page's word source and proof
+    # UNCHECKED. An Unreadable that a null reading accepted gives a row with value None,
+    # printed the words read, reading REVIEWED, review_id the reading's id, the box of its
+    # words and proof UNCHECKED (decision 31). Neither has a CellProof, so check_ids and
+    # ack_ids are empty.
+    # ValueError for a Dash, a NotApplicable, a Text and an Unreadable that no reading
+    # accepted, whose rows step 9 shapes, for a blank cell in a column its page does not
+    # print, and for a derived column that `dated_as` refuses
 def proof_of(report: CheckReport, gate: Gate, tables: Sequence[Table]) -> ProofMap: ...
     # the proof of each Amount of the tables (section 8.3). An instance reads its total and its
     # parts; a covered failure is one in gate.covered, an open failure any other FAIL or
     # MISSING_TOTAL. ValueError when the report holds a result of a file no table is of
 def verify_cell_provenance(table: Table, doc: Document, cut_formats: Sequence[ColumnSpec],
-                           readings: Sequence[ReviewedReading]) -> tuple[Finding, ...]: ...
+                           readings: Sequence[ReviewedReading],
+                           floor: float) -> tuple[Finding, ...]: ...
     # for each cell with words: lex_cell of the words that its refs name in doc, with the
     # column's spec of the era and its page's source, then the reading the cell names
     # (review_id or accepted_by) through apply_reading. A cell that differs, a ref that names
     # no word of doc, as a ref of another file does, and a named reading that readings lack or
-    # that does not apply are the BLOCK finding provenance_mismatch, on the row's page. No dash
-    # rule and no confidence floor applies, so the step that first has either extends it
+    # that does not apply are the BLOCK finding provenance_mismatch, on the row's page. Step 7
+    # (S7-E): a cell that names no reading is read through floored with `floor`, as assemble
+    # reads it (68-16), and apply_reading holds a named reading to the cell's box and source.
+    # No dash rule applies yet, so step 9, which has the first, extends it
 def encode_parquet(rows: Iterable[ReleaseRow]) -> bytes: ...
 def decode_parquet(data: bytes) -> tuple[ReleaseRow, ...]: ...
 def encode_csv(rows: Iterable[ReleaseRow]) -> bytes: ...
@@ -3184,7 +3277,13 @@ class DatasetEntry:
     rows: int                          # release rows in each rows file
     vintage: str                       # a VintagePolicy value
     checks: tuple[str, ...]            # the ids of the checks its report holds
-    notes: tuple[str, ...]             # DatasetSpec.notes
+    notes: tuple[str, ...]             # DatasetSpec.notes, then a count of the rows of each
+                                       # null kind the dataset holds, when it holds any (S7-E):
+                                       # "Rows with no value and no printed text, since the page
+                                       # prints the cell blank: <n>." and "Rows with no value,
+                                       # since a reviewed reading saw other digits on the page
+                                       # than the words read, so printed holds those words and
+                                       # review_id names the reading: <n>."
     files: tuple[FileEntry, ...]
 
 
@@ -3700,6 +3799,20 @@ from the four `DATADESK_R2_*` variables, the pdfplumber reader and the word cach
 does (section 9), and it reads the working directory inside the part it catches, so a missing
 one prints its traceback through `hide_keys`. No image goes in git.
 
+`datadesk readings <folder>` draws the sheets that the owner checks before a release that holds
+reviewed readings (decision 30, step 7 shape 11). `readings_command(store, pdf, root, *,
+folder)` stops with `ReadingsStopped` before it reads any PDF for a checkout it cannot read and
+a reading whose sha the index lacks. It draws each page that a reading names once, at 200 dpi
+with `PdfReader.render`, turned by the `TablePages` record that declares the page or not at all.
+`reading_crop` in `shell/report.py` cuts the reading's box with four points round it, in the
+page's upright frame, the frame of the box. `reading_sheet` stacks an edition's crops in the
+order of its records files, each followed by `reading_caption`: the reading's id, its page,
+the text seen and the reading, or `null`. The command writes `<folder>/<stem>.png` for each
+edition with a reading, under a temporary name and renamed, and returns each sheet's path with
+the ids it shows, so a test holds the sheets to the records one to one. It builds the store
+from the four `DATADESK_R2_*` variables and the pdfplumber reader, prints `wrote <path>: <n>
+readings` for each sheet through `hide_keys`, and stops as `crops` does. No image goes in git.
+
 The saved folder holds the saved files and `responses.tsv`, whose first row is the header
 `url<TAB>file` and whose other rows each pair a URL with a file name. `SavedHttp(folder)` reads it
 when built. It refuses a file it cannot read or that is not UTF-8, a file with another header, a
@@ -4070,8 +4183,9 @@ def parse(doc: Document, ctx: ParseContext) -> ParseResult:
         case PageRun(): pass
         case Finding(): return Failed((run,))
         case _: assert_never(run)
-    positional, notes_used = illegible_pages(ctx.notes, doc.sha256)   # scans, with a note only
-    cut = cut_pages(_layout(schema), run.take(pages), ctx.period.end, positional)
+    taken = run.take(pages)
+    positional, notes_used = illegible_pages(ctx.notes, doc.sha256, taken)  # scans, with a note only
+    cut = cut_pages(_layout(schema), taken, ctx.period.end, positional)
     match cut:
         case CutPages(): pass
         case Finding(): return Failed((cut,))
@@ -5364,8 +5478,9 @@ failed effect, a bug or the operator's stop, a `KeyboardInterrupt`.
 | Table pages not found, two page runs, era not chosen, a page that binds no columns or other columns than page 1 | `Failed` with findings; the table stops | gate; the owner fixes a band rule, an era or a note |
 | Unknown, ambiguous, duplicate or missing row | `Finding` (BLOCK); the parse continues | gate; the owner adds a label, a schema row or a registry alias |
 | A rule needs bold on a page without style | `Finding` (BLOCK) `style_unavailable` | the owner scopes the rule by era |
-| Unreadable cell, or an OCR value under the confidence floor, without a reading | `Finding` (BLOCK) | the owner writes a `ReviewedReading` or a `WordSourcePlan` |
-| Stale reading (the text in its box changed) | `Finding` (BLOCK) | the owner re-reviews |
+| Unreadable cell, or an OCR value under the confidence floor, without a reading | `Finding` (BLOCK) `unreadable_cell` | the Build agent reads the cell from a 200 dpi crop and writes a `ReviewedReading`, and the owner checks the sheet that `datadesk readings` draws before the release (decision 30); or a `WordSourcePlan` |
+| A value cell of a printed column with no word | `Finding` (BLOCK) `blank_cell` | the Build agent looks at the page and writes a `BLANK_CELL` note when the page prints the cell blank (QPOS-Q21, 68-2) |
+| Stale or refused reading (the text in its box changed, or the reading breaks section 16.2) | `Finding` (BLOCK) `stale_reading` or `reading_refused`; a cell under the floor stays `Unreadable` | the Build agent reads the crop again |
 | Two word sources disagree on a digit | `Finding` (BLOCK) `source_disagreement` | a `ReviewedReading` on the primary source |
 | Unused record of any kind | `Finding` (BLOCK) `unused_record` | the owner removes or fixes it |
 | A declared page of a scan with no archived OCR envelope | `Finding` (BLOCK) `ocr_missing` on its edition alone | the owner runs `datadesk ocr --spend` |
@@ -5403,21 +5518,21 @@ command.
 
 `fetch` catches every exception raised after the settings load, while it builds `Deps`, runs the
 fetch or prints the plan. `fixture` does the same while it builds its ports, writes the fixtures
-or prints their paths, and `crops` while it reads the working directory, builds its ports, writes
-the images or prints their paths. `check` and `release` do the same while they read the working
-directory, build `Deps`, parse, check, plan, publish or print, and `ocr` while it builds its
-ports, plans, calls Textract, puts an envelope or prints. The `datadesk` script exits with these
+or prints their paths, `crops` while it reads the working directory, builds its ports, writes
+the images or prints their paths, and `readings` while it reads the working directory, builds
+its ports, writes the sheets or prints their paths. `check` and `release` do the same while
+they read the working directory, build `Deps`, parse, check, plan, publish or print, and `ocr`
+while it builds its ports, plans, calls Textract, puts an envelope or prints. The `datadesk` script exits with these
 codes for these reasons.
 
 - **0.** A run that ends normally, or help.
 - **2.** A usage error. typer and click write it on stderr.
 - **1.**
   - A refused input (a `MissingSettings`, a saved folder that `SavedHttp` refuses, a
-    `FetchStopped`, a `FixtureStopped`, a `CropsStopped`, a `CheckStopped`, a `ReleaseStopped`,
-    an `OcrStopped`, or a release id or accepted sha that is not one), an `EffectError`, an
-    `IntegrityError`, a `StagingCorrupted` or, from `fetch`, `ocr` and `release`, a
-    `PreconditionFailed`. The command writes
-    a message on stderr.
+    `FetchStopped`, a `FixtureStopped`, a `CropsStopped`, a `ReadingsStopped`, a `CheckStopped`,
+    a `ReleaseStopped`, an `OcrStopped`, or a release id or accepted sha that is not one), an
+    `EffectError`, an `IntegrityError`, a `StagingCorrupted` or, from `fetch`, `ocr` and
+    `release`, a `PreconditionFailed`. The command writes a message on stderr.
   - From `check`, an edition whose gate does not pass, and from `release`, a blocked plan. The
     command prints the gates or the plan on stdout.
   - Any other exception that the command catches, a `KeyboardInterrupt` included. The command
@@ -5702,7 +5817,7 @@ def test_closed_lists_are_pinned() -> None:
     assert [c.__name__ for c in get_args(RowSel)] == ["AllRows", "Keys", "Kinds", "AdditiveRows",
                                                       "Has", "Except"]
     assert [k.value for k in NoteKind] == ["printed_period", "cutoff", "header_misprint",
-                                           "drop_line", "header_illegible"]
+                                           "drop_line", "header_illegible", "blank_cell"]
     assert [k.value for k in PeriodRefusal] == ["period_unreadable", "period_ambiguous",
                                                 "period_not_a_quarter_end"]
     assert [k.value for k in SkipReason] == ["infographic", "unrelated", "not_a_quarter_end",
@@ -5808,8 +5923,8 @@ kit size report that CI prints does.
 | `columns.py` | `NumberFormat`, `ColumnSpec`, `Era`, `Lane`, `Binding`, `choose_era`, lanes, `bind_columns`, `bind_by_position`, `cut_line` | 330 |
 | `pipeline.py` | `Layout`, `CutPage`, `CutPages`, `cut_pages` with the page agreement check | 130 |
 | `cells.py` | the `Cell` union and `Reading` | 90 |
-| `lex.py` | `split_numeric_runs`, `lex_cell`, `transliteration_ok` | 230 |
-| `records.py` | `ReviewedReading`, `DashRule`, `CellRecords`, `reading_for`, `apply_reading` | 140 |
+| `lex.py` | `split_numeric_runs`, `lex_cell`, `transliteration_ok`, `digits_kept`, `prints_confusable` | 230 |
+| `records.py` | `ReviewedReading`, `DashRule`, `CellRecords`, `reading_for`, `apply_reading`, `floored` | 140 |
 | `table.py` | `RowKind`, `Additivity`, `RowKey`, `Finding`, `TableId`, `Column`, `Row`, `Table` | 190 |
 | `rows.py` | `RawRow`, `RowDef`, `RowSchema`, `KeyedRow`, `RowMatch`, `match_rows`, `join_rows`, `starts_known_row`, `stray_findings` | 290 |
 | `grammar.py` | `Values`, `Style`, `AllSlots`, `RowRule`, `Unique`, `Occurrences`, `RowGrammar`, `read_grammar` | 260 |
@@ -5854,7 +5969,7 @@ kit size report that CI prints does.
 | `core/watch.py` | `plan_listing_fetches`, `judge_listing_responses`, `plan_watch`, `pick_capture`, `plan_pull_request` | 320 |
 | `core/fetch.py` | `confirm_period`, `plan_fetch` | 230 |
 | `core/index.py` | archive index parse, render, add | 100 |
-| `core/records.py` | record types, `records_for`, `unused_records`, `drop_noted_lines`, `illegible_pages`, `declared_run` | 273 |
+| `core/records.py` | record types, `records_for`, `unused_records`, `drop_noted_lines`, `illegible_pages`, `declared_run`, `blank_cells`, `label_printed` | 273 |
 | `core/rowschemas.py` | `RegistryLabels`, `SchemaLabels`, `RowSource`, `RowSchemaSource`, `schema_for` with registry labels and forms | 67 |
 | `core/registry/model.py` | entity, alias, relation and resolution types | 120 |
 | `core/registry/resolve.py` | `resolve`, `resolve_fund`, `labels_for`, `normalize_printed_code` | 190 |
@@ -5919,7 +6034,7 @@ kit size report that CI prints does.
 | `shell/run_ocr.py` | OCR executor, only behind `--spend` | 50 |
 | `shell/run_parse.py` | parse executor: `run_parse`, `parse_snapshot`, `extract_words`, `decode_ocr`, `merged_document` | 90 |
 | `shell/run_release.py` | release executor: `Released`, `StagingCorrupted`, `staged_key`, `release_key`, `run_release`, `load_previous_release` | 75 |
-| `shell/report.py` | printing findings, plans and gates: `render_gates`, `render_plan`; from step 4, the crop file's `CropRow` and `read_crop_rows`, `row_line`, and the row bands and sheet that `datadesk crops` draws | 140 |
+| `shell/report.py` | printing findings, plans and gates: `render_gates`, `render_plan`; from step 4, the crop file's `CropRow` and `read_crop_rows`, `row_line`, and the row bands and sheet that `datadesk crops` draws; from step 7, `reading_crop`, `reading_caption` and `reading_sheet` for `datadesk readings` | 140 |
 | `shell/cli.py` | `datadesk` commands on typer | 246 |
 | **total** | 80 modules | **10,260** |
 

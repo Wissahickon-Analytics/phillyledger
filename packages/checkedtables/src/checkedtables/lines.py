@@ -4,6 +4,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from re import compile
 from statistics import median
+from typing import assert_never
 
 from checkedtables.kinds import SourceKind
 from checkedtables.refs import Box
@@ -90,6 +91,33 @@ def _holder(word: Word, own: int, lines: Sequence[Line], medians: Sequence[float
 
 
 def group_lines(page: Page) -> tuple[Line, ...]:
+    """Group a page's words into its printed lines, by the rule of the page's word source.
+
+    A text layer page takes the text rule of `_text_lines`. An OCR page takes the rule of
+    `_ocr_lines`, which follows the page's tilt. `Page` holds the two apart: every word of an
+    OCR page carries a confidence and no word of a text layer page does.
+
+    Parameters
+    ----------
+    page : Page
+        The page.
+
+    Returns
+    -------
+    tuple[Line, ...]
+        The lines, top to bottom, each with its words sorted by `x0`. Every word of the page is
+        in exactly one line.
+    """
+    match page.source.kind:
+        case SourceKind.TEXT_LAYER:
+            return _text_lines(page)
+        case SourceKind.OCR:
+            return _ocr_lines(page)
+        case _:
+            assert_never(page.source.kind)
+
+
+def _text_lines(page: Page) -> tuple[Line, ...]:
     """Group a page's words into lines by their bottoms, then move each small raised word.
 
     The words are taken by bottom, then `x0`, then ref. The first word opens a line. A later
@@ -135,6 +163,68 @@ def group_lines(page: Page) -> tuple[Line, ...]:
             members[_holder(word, own, clusters, medians)].append(word)
     lines = (_line(page.number, words) for words in members if words)
     return tuple(sorted(lines, key=lambda line: line.box.top))
+
+
+def _ocr_lines(page: Page) -> tuple[Line, ...]:
+    """Group an OCR page's words into lines that follow the page's tilt.
+
+    A scanned page lies at a slight angle, and OCR gives each word a box with no angle that
+    sits tight to its ink. On the 52 scanned P-1 pages the tilt runs to about 3 points across
+    a row, past the text rule's tolerance, and a lone "-" or "(1)" does not share its line's
+    bottom. So the text rule cuts rows in two there.
+
+    The page's tilt is the one slope that best fits the bottoms of the lines that the text rule
+    finds, by least squares within each line. A word's span is its top and bottom less the tilt
+    times the middle of its box, which is where the word would sit on an upright page. The
+    words are taken by `x0`, then bottom, then ref, and each joins a line whose last word ends
+    no more than the text rule's tolerance right of the word's left edge and whose span meets
+    the word's span. Of those lines it joins the one whose last word's span has the nearest
+    middle, and the first opened on a tie. A word that joins none opens a line. So a line
+    grows left to right along the tilt, and a margin word that meets several rows holds none
+    of them past its own right edge.
+
+    Lines sort by the median middle of their words' spans, so a tall word in the margin does
+    not move its line up or down the page.
+    """
+    if not page.words:
+        return ()
+    tilt = _tilt(_text_lines(page))
+    tolerance = _TOLERANCE * median(_height(word) for word in page.words)
+
+    def span(word: Word) -> tuple[float, float]:
+        shift = tilt * (word.box.x0 + word.box.x1) / 2
+        return word.box.top - shift, word.box.bottom - shift
+
+    def middle(word: Word) -> float:
+        return sum(span(word)) / 2
+
+    lines: list[list[Word]] = []
+    for word in sorted(page.words, key=lambda word: (word.box.x0, word.box.bottom, word.ref)):
+        top, bottom = span(word)
+        meets = [
+            line
+            for line in lines
+            if line[-1].box.x1 <= word.box.x0 + tolerance
+            and min(bottom, span(line[-1])[1]) > max(top, span(line[-1])[0])
+        ]
+        if meets:
+            min(meets, key=lambda line: abs(middle(line[-1]) - middle(word))).append(word)
+        else:
+            lines.append([word])
+    grouped = (_line(page.number, words) for words in lines)
+    return tuple(sorted(grouped, key=lambda line: median(middle(word) for word in line.words)))
+
+
+def _tilt(lines: Sequence[Line]) -> float:
+    """Return the slope of word bottoms against the middles of their boxes, pooled over lines."""
+    across = along = 0.0
+    for line in lines:
+        xs = [(word.box.x0 + word.box.x1) / 2 for word in line.words]
+        ys = [word.box.bottom for word in line.words]
+        mean_x, mean_y = sum(xs) / len(xs), sum(ys) / len(ys)
+        across += sum((x - mean_x) * (y - mean_y) for x, y in zip(xs, ys, strict=True))
+        along += sum((x - mean_x) ** 2 for x in xs)
+    return across / along if along else 0.0
 
 
 def page_lines(page: Page) -> PageLines:

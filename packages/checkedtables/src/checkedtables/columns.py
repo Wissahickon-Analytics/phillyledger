@@ -286,15 +286,25 @@ def bind_columns(
 ) -> Binding | Finding:
     """Bind each lane of a page to the column of an era whose caption it prints.
 
-    A lane's caption is the header words that overlap it, top to bottom. A band's caption is the
-    header words whose horizontal middle is in it, top to bottom, so a group caption centered
-    over three lanes, and over none of them whole, is whole in its band. A column is a
-    candidate for a lane when its caption regex is found in the lane's caption and, when it has
-    a group, its group regex is found in the caption of the band that holds the lane's right
-    edge. Lanes take their columns left to right. Each takes the candidate not yet bound with
-    the longest match, and of candidates with the same caption and group the first declared,
-    so "Prior Year Actual" never binds to "Actual". Binding three equal fund captions by order
-    would pass a page that swaps two groups (QPOS-Q02).
+    A lane's caption is the header words that overlap it, top to bottom. A column is a
+    candidate for a lane when its caption regex is found in the lane's caption and its group,
+    when it has one, is the lane's. Lanes take their columns left to right. Each takes the
+    candidate not yet bound with the longest match, so "Prior Year Actual" never binds to
+    "Actual". Binding three equal fund captions in the era's order would pass a page that
+    swaps two groups (QPOS-Q02), so the page's own print decides a lane's group.
+
+    On a page with bands, the lane's group is the caption of the band that holds its right
+    edge: the header words whose horizontal middle is in the band, top to bottom, so a group
+    caption centered over three lanes, and over none of them whole, is whole in its band. Of
+    candidates with the same caption and group the first declared binds.
+
+    A page with no band draws no rule, as a scan does. There each group must print its regex
+    on one header line, once, and the groups take the order they print in, left to right. The
+    k-th lane, from the left, that a caption several groups share binds to the group whose
+    caption prints k-th from the left among them. So a page that prints two groups the other
+    way round binds each fund column under the group printed over it, and the era's order then
+    gives ``columns_out_of_order``. A group that prints on no header line, or more than once,
+    binds no column.
 
     Parameters
     ----------
@@ -306,7 +316,7 @@ def bind_columns(
         The lanes of the page's values, left to right, as `lanes_from_values` gives them.
     bands : Sequence[Lane]
         The bands of the page's group captions, as `lanes_from_rules` gives them. Empty when
-        the page draws no rules, and then no column with a group binds.
+        the page draws no rules, and then the groups bind in their printed order.
 
     Returns
     -------
@@ -320,30 +330,40 @@ def bind_columns(
     """
     named = [replace(lane, caption=_caption(header, _over(lane))) for lane in lanes]
     groups = [replace(band, caption=_caption(header, _centered(band))) for band in bands]
+    places = {} if bands else _group_places(era, header)
     bound: dict[str, Lane] = {}
     bound_by: dict[str, str] = {}
     unclaimed: list[Lane] = []
     ties: list[str] = []
     for lane in named:
         band = next((band for band in groups if band.x0 < lane.x1 <= band.x1), None)
-        group = None if band is None else band.caption
         scored = [
             (len(found.group()), column)
             for column in era.columns
             if column.name not in bound
             and (found := compile(column.caption).search(lane.caption))
-            and _in_group(column, group)
+            and (_in_group(column, band) if bands else _placed(column, places))
         ]
         if not scored:
             unclaimed.append(lane)
             continue
         best = max(length for length, _ in scored)
         top = [column for length, column in scored if length == best]
-        if len({(column.caption, column.group) for column in top}) > 1:
+        decides = {(column.caption, column.group if bands else None) for column in top}
+        if len(decides) > 1:
             ties.append(f"{', '.join(column.name for column in top)} over {lane.caption!r}")
             continue
-        bound[top[0].name] = lane
-        bound_by[top[0].name] = _printed_caption(top[0], header, lane, band)
+        chosen = top[0] if bands else _in_printed_order(era, top, bound, places)
+        if chosen is None:
+            unclaimed.append(lane)
+            continue
+        bound[chosen.name] = lane
+        bound_by[chosen.name] = _printed_caption(
+            chosen,
+            header,
+            lane,
+            _band_caption(chosen, header, band) if bands else _text(chosen, places),
+        )
     missing = [
         column.name
         for column in era.columns
@@ -516,21 +536,112 @@ def _caption(header: Sequence[Line], holds: Callable[[Word], bool]) -> str:
 
 
 def _printed_caption(
-    column: ColumnSpec, header: Sequence[Line], lane: Lane, band: Lane | None
+    column: ColumnSpec, header: Sequence[Line], lane: Lane, group: str | None
 ) -> str:
     """Return the caption a bound column prints, from the header lines that its regexes match.
 
-    The band's words on the header lines that the group regex matches come first, then the
-    lane's words from the first line that the caption regex matches to the last header line.
-    So a fiscal year printed across several groups is left out, and the month and year printed
-    under "MONTH OF" stay in (MCITY-Q11, MCITY-Q12).
+    The words of the column's group come first, then the lane's words from the first line that
+    the caption regex matches to the last header line. So a fiscal year printed across several
+    groups is left out, and the month and year printed under "MONTH OF" stay in (MCITY-Q11,
+    MCITY-Q12).
     """
     first, _ = _matched_lines(column.caption, header, _over(lane))
     own = _caption(header[first:], _over(lane))
+    return own if group is None else f"{group} {own}"
+
+
+def _band_caption(column: ColumnSpec, header: Sequence[Line], band: Lane | None) -> str | None:
+    """Return the words of a band on the header lines that a column's group regex matches."""
     if column.group is None or band is None:
-        return own
+        return None
     first, last = _matched_lines(column.group, header, _centered(band))
-    return f"{_caption(header[first : last + 1], _centered(band))} {own}"
+    return _caption(header[first : last + 1], _centered(band))
+
+
+@dataclass(frozen=True, slots=True)
+class _Place:
+    """Where a group caption prints across the page, and its words.
+
+    Attributes
+    ----------
+    x : float
+        The middle of the words that print the caption.
+    text : str
+        The words, as the page prints them.
+    """
+
+    x: float
+    text: str
+
+
+def _group_places(era: Era, header: Sequence[Line]) -> dict[str, _Place]:
+    """Return where each group of an era prints, for a group that prints once on the header.
+
+    A group's regex is searched in each header line's words, joined by spaces. A group found on
+    no line, or found more than once, has no place, since its order across the page is then not
+    printed.
+    """
+    places: dict[str, _Place] = {}
+    for group in dict.fromkeys(column.group for column in era.columns if column.group):
+        found = [place for line in header for place in _found_in(group, line)]
+        if len(found) == 1:
+            places[group] = found[0]
+    return places
+
+
+def _found_in(regex: str, line: Line) -> list[_Place]:
+    """Return the place of each match of a regex in a line's words, joined by spaces."""
+    starts: list[int] = []
+    text = ""
+    for word in line.words:
+        starts.append(len(text))
+        text += f"{word.text} "
+    places: list[_Place] = []
+    for match in compile(regex).finditer(text):
+        words = [
+            word
+            for word, start in zip(line.words, starts, strict=True)
+            if start < match.end() and start + len(word.text) > match.start()
+        ]
+        if words:
+            middle = (words[0].box.x0 + words[-1].box.x1) / 2
+            places.append(_Place(middle, " ".join(word.text for word in words)))
+    return places
+
+
+def _text(column: ColumnSpec, places: dict[str, _Place]) -> str | None:
+    """Return the printed words of a column's group on a page with no band."""
+    return None if column.group is None else places[column.group].text
+
+
+def _placed(column: ColumnSpec, places: dict[str, _Place]) -> bool:
+    """Return whether a column may bind on a page with no band: its group, if any, prints once."""
+    return column.group is None or column.group in places
+
+
+def _in_printed_order(
+    era: Era, top: Sequence[ColumnSpec], bound: dict[str, Lane], places: dict[str, _Place]
+) -> ColumnSpec | None:
+    """Return the column a lane takes on a page with no band, by its groups' printed order.
+
+    `top` holds the candidates of one caption. The lane is the k-th that this caption binds,
+    from the left, where k counts the lanes it has bound so far. The lane takes the column of
+    the group that prints k-th from the left among the groups that share the caption, or the
+    first declared candidate when no candidate has a group. None when that group's column is
+    not a candidate, as when the page prints more lanes of the caption than groups.
+    """
+    caption = top[0].caption
+    if all(column.group is None for column in top):
+        return top[0]
+    sharing = [column for column in era.columns if column.caption == caption and column.group]
+    order = sorted(
+        dict.fromkeys(column.group for column in sharing if column.group in places),
+        key=lambda group: places[group].x,
+    )
+    k = sum(column.name in bound for column in sharing)
+    if k >= len(order):
+        return None
+    return next((column for column in top if column.group == order[k]), None)
 
 
 def _matched_lines(
@@ -554,8 +665,8 @@ def _matched_lines(
     return first, last
 
 
-def _in_group(column: ColumnSpec, group: str | None) -> bool:
-    """Return whether a column may bind under a band that prints `group`, or under no band."""
+def _in_group(column: ColumnSpec, band: Lane | None) -> bool:
+    """Return whether a column may bind under a band whose caption is `band`'s, or under none."""
     if column.group is None:
         return True
-    return group is not None and compile(column.group).search(group) is not None
+    return band is not None and compile(column.group).search(band.caption) is not None

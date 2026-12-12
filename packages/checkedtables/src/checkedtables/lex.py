@@ -3,7 +3,7 @@
 from collections.abc import Sequence
 from dataclasses import replace
 from decimal import Decimal
-from re import compile
+from re import Match, compile
 from typing import assert_never
 
 from checkedtables.cells import Amount, Blank, Cell, Dash, NotApplicable, Text, Unreadable
@@ -42,6 +42,14 @@ _NUMBER = compile(
     r"(?P<digits>(?:0|[1-9][0-9]{0,2}(?:,[0-9]{3})*|[1-9][0-9]*)(?:\.[0-9]+)?)%?(?(open)\))"
 )
 _MARK_WORD = compile(f"[{_MARKS}]+")
+_MINUS_GLYPHS = f"{_MINUS}\u2010"
+_CONFUSABLE_GLYPHS = "".join(glyph for glyph, _ in _CONFUSABLES)
+_DIGIT_GLYPHS = compile(f"[0-9{_CONFUSABLE_GLYPHS}]+")
+_NUMBER_WORD = compile(
+    f"(?P<lead>[($\\{_MINUS_GLYPHS}]{{0,3}})"
+    f"(?P<body>[.,:]*[0-9][0-9{_CONFUSABLE_GLYPHS}.,:]*)"
+    f"(?P<percent>%?)(?P<close>[)j]?)(?P<marks>[{_MARKS}]*)"
+)
 _ONE_DIGIT = compile("[0-9]")
 _JOINS = (
     (_ONE_DIGIT, compile("[0-9]{1,2}(?:,[0-9]{3})+")),
@@ -266,36 +274,155 @@ def lex_cell(words: Sequence[Word], col: ColumnSpec, source: SourceKind) -> Cell
 
 
 def transliteration_ok(seen: str, reading: str) -> bool:
-    """Return whether a reading keeps every digit that extraction saw, in order.
+    """Return whether a reading of an OCR cell passes clauses 1 to 5 of the reading rule.
 
-    Each glyph of `seen` counts as its digit when it is an ASCII digit or one of the OCR
-    confusables ``B`` and ``b`` for 8, ``D``, ``d``, ``O``, ``o``, ``Q`` and ``q`` for 0, and
-    ``&`` for 6. A decimal digit of another script, such as a fullwidth or an Arabic-Indic
-    seven, in either text fails the check, since no ASCII digit can stand for it. Every other
-    glyph of either text counts as nothing, a superscript digit included. So a reading may add
-    or drop any glyph that is not a digit, such as a point or a sign, and may never change, drop
-    or add a digit. A `seen` that holds ``(cid:``, a font code that extraction could not decode,
-    fails against every reading, since the code is no evidence of any digit.
+    The rule is decision 13's, as design section 16.2 states it. `reading` must read as one
+    signed number through the reader of `lex_cell`, and five clauses must hold. A digit glyph
+    of `seen` is an ASCII digit or one of the OCR confusables ``B`` and ``b`` for 8, ``D``,
+    ``d``, ``O``, ``o``, ``Q`` and ``q`` for 0, and ``&`` for 6.
+
+    1. Digits: the digits of `reading`, in order, equal the digit glyphs of `seen`. A font code
+       or a decimal digit that is not ASCII, in either text, fails.
+    2. Word shape: every word of `seen`, cut at single spaces, is a number word: a lead of at
+       most one ``(``, one ``$`` and one minus glyph, a body of digit glyphs, ``.``, ``,`` and
+       ``:`` whose first digit glyph is ASCII, then an optional ``%``, an optional ``)`` (or
+       ``j`` after a lead ``(``, VAL-Q36) and mark glyphs. The first word may be ``$`` alone,
+       and a word after the last number word may be ``%`` alone or marks.
+    3. One number: one number word, or two that stand for one number whose point was lost at
+       the break, the first ending with its body and the second with no lead and a body of
+       digit glyphs only (VAL-Q35).
+    4. The point: `seen` prints a point at each ``.``, at each ``,`` or ``:`` between two digit
+       glyphs that is not a grouping comma, and at the break between two words. With one
+       point, `reading` has as many digits before its point, or before its end when it has
+       none. With two or more no reading passes, and with none the point may go anywhere.
+    5. The sign: when a number word of `seen` holds a minus glyph, ``(``, ``)`` or the ``j``
+       that stands for one, `reading` is negative, a negative zero included.
+
+    Clauses 6 and 8 need the cell and its source, so `apply_reading` makes them. Clause 7
+    waits for step 8.
 
     Parameters
     ----------
     seen : str
-        What extraction returns inside the reviewed box, such as "1o4.o".
+        What extraction returns inside the reviewed box, less the mark words that end an
+        `Amount`, such as "1o4.o".
     reading : str
         What a person reads on the rendered page, such as "104.0".
 
     Returns
     -------
     bool
-        True when `seen` holds no font code, neither text holds a decimal digit that is not
-        ASCII, and the digits of `reading` equal the digits and confusables of `seen`, so "2918"
-        to "291.8" passes and "65.8" to "85.8" and "10(cid:28)" to "10028" fail.
+        True when every clause holds, so "2918" to "291.8", "(29 1)" to "(29.1)" and "69,2" to
+        "69.2" pass, and "65.8" to "85.8", "Bob" to "808", "29.18" to "291.8" and "(29.1)" to
+        "29.1" fail.
+    """
+    number = _read_number(reading)
+    shaped = _number_words(seen)
+    if number is None or shaped is None or not digits_kept(seen, reading):
+        return False
+    bodies, signed = shaped
+    points = _points(bodies)
+    if len(points) > 1 or (signed and not number.is_signed()):
+        return False
+    whole, point, _ = reading.partition(".")
+    before = sum(glyph in _DIGITS for glyph in (whole if point else reading))
+    return not points or points[0] == before
+
+
+def digits_kept(seen: str, reading: str) -> bool:
+    """Return whether a reading keeps every digit that extraction saw, in order: clause 1.
+
+    Each glyph of `seen` counts as its digit when it is an ASCII digit or an OCR confusable, as
+    `transliteration_ok` lists them. A decimal digit of another script, such as a fullwidth or
+    an Arabic-Indic seven, in either text fails, since no ASCII digit can stand for it. Every
+    other glyph of either text counts as nothing, a superscript digit included. A `seen` that
+    holds ``(cid:``, a font code that extraction could not decode, fails against every reading,
+    since the code is no evidence of any digit. `load_records` makes this test with a record's
+    two texts alone, before any cell exists.
     """
     if "(cid:" in seen:
         return False
     foreign = any(glyph.isdecimal() and glyph not in _DIGITS for glyph in f"{seen}{reading}")
     read = "".join(glyph for glyph in reading if glyph in _DIGITS)
     return not foreign and "".join(_transliterated(glyph) for glyph in seen) == read
+
+
+def prints_confusable(seen: str) -> bool:
+    """Return whether a text holds an OCR confusable glyph, which clause 6 refuses on a text layer.
+
+    A text layer that the publisher's software wrote prints its own letters, so ``15030B`` there
+    is a project number and not 150308 (design section 16.2, clause 6).
+    """
+    return any(glyph == confusable for glyph in seen for confusable, _ in _CONFUSABLES)
+
+
+def _number_words(seen: str) -> tuple[tuple[str, ...], bool] | None:
+    """Return the bodies of the number words of `seen` and whether it prints a sign.
+
+    None when clause 2 or clause 3 of `transliteration_ok` fails.
+    """
+    words = seen.split(" ")
+    if words[0] == "$":
+        words = words[1:]
+    while words and (words[-1] == "%" or _MARK_WORD.fullmatch(words[-1])):
+        words.pop()
+    found = [_NUMBER_WORD.fullmatch(word) for word in words]
+    if not 1 <= len(found) <= 2:
+        return None
+    shapes = [match for match in found if match is not None and _lead_ok(match)]
+    if len(shapes) != len(found):
+        return None
+    if len(shapes) == 2:
+        first, second = shapes
+        if first["percent"] or first["close"] or first["marks"] or second["lead"]:
+            return None
+        if not _DIGIT_GLYPHS.fullmatch(second["body"]):
+            return None
+    signed = any(
+        "(" in shape["lead"] or shape["close"] or any(g in _MINUS_GLYPHS for g in shape["lead"])
+        for shape in shapes
+    )
+    return tuple(shape["body"] for shape in shapes), signed
+
+
+def _lead_ok(shape: Match[str]) -> bool:
+    """Return whether a number word's lead holds each of its glyphs once, and a j closes a (."""
+    lead = shape["lead"]
+    minus = sum(glyph in _MINUS_GLYPHS for glyph in lead)
+    once = lead.count("(") <= 1 and lead.count("$") <= 1 and minus <= 1
+    return once and (shape["close"] != "j" or "(" in lead)
+
+
+def _points(bodies: Sequence[str]) -> list[int]:
+    """Return how many digit glyphs come before each point that the bodies print: clause 4."""
+    points: list[int] = []
+    count = 0
+    for index, body in enumerate(bodies):
+        if index:
+            points.append(count)
+        for at, glyph in enumerate(body):
+            if _is_digit_glyph(glyph):
+                count += 1
+            elif glyph == "." or (_between_digits(body, at) and not _grouping(body, at)):
+                points.append(count)
+    return points
+
+
+def _between_digits(body: str, at: int) -> bool:
+    return (
+        0 < at < len(body) - 1 and _is_digit_glyph(body[at - 1]) and _is_digit_glyph(body[at + 1])
+    )
+
+
+def _grouping(body: str, at: int) -> bool:
+    """Return whether the glyph at `at` is a comma that exactly three digit glyphs follow."""
+    after = body[at + 1 : at + 4]
+    ends = at + 4 >= len(body) or not _is_digit_glyph(body[at + 4])
+    return body[at] == "," and len(after) == 3 and all(map(_is_digit_glyph, after)) and ends
+
+
+def _is_digit_glyph(glyph: str) -> bool:
+    return glyph in _DIGITS or any(glyph == confusable for confusable, _ in _CONFUSABLES)
 
 
 def _transliterated(glyph: str) -> str:

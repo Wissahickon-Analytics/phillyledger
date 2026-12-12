@@ -309,13 +309,13 @@ QOBL-Q57	DATA:MeasureSpec	MeasureSpec value_year offsets per column.
 QOBL-Q58	datadesk.core.vintage.select_canonical	ALL_VINTAGES plus a LATEST_PER_VALUE_YEAR view flag.
 QOBL-Q59	datadesk.core.fetch.confirm_period	The printed period decides; a Q3 print on a Q2 listing needs a note.
 QPOS-Q01	DATA:Era	Ten COUNT columns declared in one era.
-QPOS-Q02	checkedtables.columns.bind_columns	Columns bind by caption; a wrong guess is a binding finding.
+QPOS-Q02	checkedtables.columns.bind_columns	Columns bind by caption; a wrong guess is a binding finding. On a scan with no drawn rule a shared caption binds by its groups' printed order, and a swap gives columns_out_of_order (step 7, S7-E).
 QPOS-Q03	checkedtables.checks.dsl.Tolerance	EXACT tolerance.
 QPOS-Q05	checkedtables.rows.match_rows	Civilian and Uniform match only inside their parent block.
 QPOS-Q07	checkedtables.rows.match_rows	Children come from the schema, never from indentation.
 QPOS-Q08	checkedtables.text.split_line_prefix	BodyRule.prefix takes "I", "23" and similar words off the line before lanes are found; they become Label.line_no.
 QPOS-Q09	DATA:Registry	OCR department spellings are table-scoped aliases bound to the file's sha.
-QPOS-Q10	checkedtables.text.split_line_prefix	Leading numbers leave the line by the P-1 prefix rule. On every grid page of FY2014 Q3 to FY2023 Q3 they are the digits of the sideways page number (step 7, S7-C).
+QPOS-Q10	checkedtables.text.split_line_prefix	Leading numbers leave the line by the P-1 prefix rule. On every grid page of FY2014 Q3 to FY2023 Q3 they are the digits of the sideways page number (step 7, S7-C). On the scans OCR reads that number in dashes, as -23-, and the prefix takes it too (step 7, S7-E).
 QPOS-Q11	checkedtables.text.parse_label	"(1)" split off as a mark.
 QPOS-Q12	DATA:RowSchema	Two Streets RowDefs with disjoint periods, each linked to its own entity; the group's "Streets" spelling is a P-1 alias for FY2018 to FY2025. Streets - Sanitation and Streets - Transportation are rows of their own through FY2017 Q4, and the department's name "Streets" holds through FY2013 and from FY2026 (step 7, S7-C).
 QPOS-Q13	DATA:RowSchema	Combined row is its own RowDef for the four editions, linked to a GROUP entity.
@@ -326,7 +326,7 @@ QPOS-Q17	DATA:Acknowledgment	Pinned.
 QPOS-Q18	DATA:Acknowledgment	Pinned as source_omission.
 QPOS-Q19	checkedtables.checks.acks.match_acknowledgments	The 11 failures block FY2008 Q2 until each is reviewed (decision 5).
 QPOS-Q20	checkedtables.checks.acks.match_acknowledgments	Blocks with FY2008 Q2 until reviewed.
-QPOS-Q21	checkedtables.lex.lex_cell	Blank lane cell lexes to Blank and stays null.
+QPOS-Q21	datadesk.core.records.blank_cells	Blank lane cell lexes to Blank and blocks as blank_cell unless a BLANK_CELL note names it; a noted blank publishes with value and printed null (step 7, S7-E).
 QPOS-Q22	checkedtables.checks.dsl.CheckSet	Variance is a RowDifference, and over_under is not a column of the all_funds_total ChildrenSum.
 QPOS-Q29	checkedtables.table.Additivity	Civilian and Uniform are BREAKDOWN rows, additivity COMPONENT.
 QPOS-Q30	checkedtables.pages.find_runs	The band rule runs on whole reports and takes TABLE P-1 in capitals, as whole words, so the pages of FY2015 Q1 to FY2017 Q3 that print Table P-1 and a band of TABLE P-10 start no run (F067). The reports of FY2008 to FY2021 are archived whole from the City's files and one Wayback capture (step 7, S7-A). The 30 text editions of FY2014 Q3 to FY2021 Q4 parse from their bands (S7-C), and the scans' pages are named by a TablePages record with the turn a person read from each drawn page (S7-D).

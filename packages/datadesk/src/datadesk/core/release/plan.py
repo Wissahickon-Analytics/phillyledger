@@ -13,14 +13,16 @@ from datetime import datetime
 from hashlib import sha256
 from json import dumps
 from types import MappingProxyType
+from typing import assert_never
 
 from checkedtables.checks.acks import match_acknowledgments
 from checkedtables.checks.engine import CheckReport
 from checkedtables.checks.report import report_rows
+from checkedtables.pipeline import CutPages
 from checkedtables.table import Finding, RowKey, Severity, Table
 from datadesk.core.catalog import DatasetSpec
 from datadesk.core.checks.run import CheckedEdition
-from datadesk.core.context import ParsedDocument
+from datadesk.core.context import Failed, Parsed, ParsedDocument, Waiting
 from datadesk.core.measures import scope_for
 from datadesk.core.release.diff import RowDiff, diff_rows, key_of
 from datadesk.core.release.encode import (
@@ -351,15 +353,27 @@ def _rows(edition: CheckedEdition, spec: DatasetSpec) -> tuple[ReleaseRow, ...]:
     return tuple(
         row
         for document in edition.parsed
-        for table in document.tables
-        for row in _table_rows(edition, document, table, proof, withheld)
+        for table, cut in _cut_tables(document)
+        for row in _table_rows(edition, document, table, cut, proof, withheld)
     )
+
+
+def _cut_tables(document: ParsedDocument) -> tuple[tuple[Table, CutPages], ...]:
+    """Return each table of a parse with the cut it was assembled from."""
+    match document.result:
+        case Parsed(tables=tables, cuts=cuts):
+            return tuple(zip(tables, cuts, strict=True))
+        case Failed() | Waiting():
+            return ()
+        case _:
+            assert_never(document.result)
 
 
 def _table_rows(
     edition: CheckedEdition,
     document: ParsedDocument,
     table: Table,
+    cut: CutPages,
     proof: ProofMap,
     withheld: frozenset[tuple[RowKey, str]],
 ) -> tuple[ReleaseRow, ...]:
@@ -375,7 +389,9 @@ def _table_rows(
     scope, _ = scope_for(edition.version, table.id, printed, ())
     eras = {era.name: era for era in table_entry.eras}
     measures = table_entry.measures(eras[table.era], scope)
-    return to_release_rows(edition.dataset, scope, table, document.doc, measures, proof, withheld)
+    return to_release_rows(
+        edition.dataset, scope, table, cut, document.doc, measures, proof, withheld
+    )
 
 
 def _findings(
@@ -446,13 +462,33 @@ def _dataset_files(
         rows=len(rows),
         vintage=spec.vintage.value,
         checks=tuple(sorted({r.key.check_id for each in ran for r in each.report.results})),
-        notes=spec.notes,
+        notes=(*spec.notes, *_null_notes(rows)),
         files=tuple(
             FileEntry(path, _sha(data), len(data), role, FileFormat(path.rpartition(".")[2]))
             for path, data, role in files
         ),
     )
     return _DatasetFiles(entry, MappingProxyType({path: data for path, data, _ in files}), read)
+
+
+def _null_notes(rows: Sequence[ReleaseRow]) -> tuple[str, ...]:
+    """Return a note that counts the rows with no value, of each kind a release holds.
+
+    A blank cell that a BLANK_CELL note names, and a cell that a null reading accepted, each
+    publish a row whose value is null (shape 9 of docs/plans/step-07.md). A dataset with
+    neither gets no note, so its manifest entry is as it was.
+    """
+    blank = sum(row.value is None and row.printed is None for row in rows)
+    null = sum(row.value is None and row.review_id is not None for row in rows)
+    counted = ((blank, _BLANK_NOTE), (null, _NULL_NOTE))
+    return tuple(f"{text}: {count}." for count, text in counted if count)
+
+
+_BLANK_NOTE = "Rows with no value and no printed text, since the page prints the cell blank"
+_NULL_NOTE = (
+    "Rows with no value, since a reviewed reading saw other digits on the page than the words "
+    "read, so printed holds those words and review_id names the reading"
+)
 
 
 def _check_rows(editions: Sequence[CheckedEdition]) -> tuple[tuple[str, ...], ...]:

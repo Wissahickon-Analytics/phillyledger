@@ -16,12 +16,9 @@ SHA = Sha256("a" * 64)
 OTHER_SHA = Sha256("b" * 64)
 TEXT_LAYER = WordSource(SourceKind.TEXT_LAYER, "pdfplumber==0.11.4;dedupe_chars")
 OCR = WordSource(SourceKind.OCR, "textract:AnalyzeDocument;dpi=300")
-SOURCES = (
-    TEXT_LAYER,
-    WordSource(SourceKind.TEXT_LAYER, "pdfplumber==0.11.4"),
-    OCR,
-    WordSource(SourceKind.OCR, "textract:DetectDocumentText;dpi=200"),
-)
+TEXT_SOURCES = (TEXT_LAYER, WordSource(SourceKind.TEXT_LAYER, "pdfplumber==0.11.4"))
+OCR_SOURCES = (OCR, WordSource(SourceKind.OCR, "textract:DetectDocumentText;dpi=200"))
+SOURCES = (*TEXT_SOURCES, *OCR_SOURCES)
 coordinates = st.floats(min_value=0.0, max_value=100.0)
 sizes = st.floats(min_value=0.0, max_value=30.0)
 boxes = st.builds(
@@ -94,10 +91,10 @@ PAGE_2_OF_ANOTHER_FILE = replace(
 
 
 @st.composite
-def pages(draw: st.DrawFn) -> Page:
+def pages(draw: st.DrawFn, sources: tuple[WordSource, ...] = SOURCES) -> Page:
     sha = draw(st.sampled_from((SHA, OTHER_SHA)))
     number = draw(st.integers(min_value=1, max_value=3))
-    source = draw(st.sampled_from(SOURCES))
+    source = draw(st.sampled_from(sources))
     ocr = source.kind is SourceKind.OCR
     confidences, styles = (ocr_confidences, st.none()) if ocr else (st.none(), bolds)
     runs = draw(st.lists(splits, max_size=12))
@@ -159,7 +156,7 @@ def test_every_word_lands_in_exactly_one_line(page: Page) -> None:
     assert all(found.page == page.number for found in lines)
 
 
-@given(pages())
+@given(pages(TEXT_SOURCES))
 @example(STAIRCASE)
 @example(UNEVEN_HEIGHTS)
 @example(MOVED_OPENER)
@@ -170,7 +167,7 @@ def test_the_unmoved_words_of_a_line_never_span_more_than_the_tolerance(page: Pa
         assert not bottoms or max(bottoms) - min(bottoms) <= tolerance(page)
 
 
-@given(pages())
+@given(pages(TEXT_SOURCES))
 @example(STAIRCASE)
 @example(UNEVEN_HEIGHTS)
 @example(MOVED_OPENER)
@@ -189,9 +186,9 @@ def test_group_lines_ignores_word_order(data: st.DataObject) -> None:
     assert group_lines(replace(page, words=page.words[::-1])) == group_lines(page)
 
 
-@given(pages())
+@given(pages(TEXT_SOURCES))
 @example(OUT_OF_ORDER)
-def test_lines_read_left_to_right_and_top_down(page: Page) -> None:
+def test_the_lines_of_a_text_page_read_left_to_right_and_top_down(page: Page) -> None:
     lines = group_lines(page)
     assert [found.box.top for found in lines] == sorted(found.box.top for found in lines)
     for found in lines:
@@ -392,3 +389,87 @@ def test_page_lines_carry_the_rules_of_the_page() -> None:
     page = replace(page_from_text("Taxes 1,234", SHA, 3), rules=rules)
     assert page_lines(page).rules == rules
     assert page_lines(page_from_text("Taxes 1,234", SHA, 3)).rules == ()
+
+
+def scanned(index: int, text: str, x0: float, top: float, x1: float, bottom: float) -> Word:
+    return Word(WordRef(SHA, 1, index), text, Box(x0, top, x1, bottom), None, None, 99.0)
+
+
+def tilted_row(
+    start: int, label: str, values: tuple[str, ...], bottom: float, left: float = 30.0
+) -> list[Word]:
+    xs = [(left, left + 6.0 * len(label))] + [
+        (240.0 + 54.0 * i, 252.0 + 54.0 * i) for i in range(10)
+    ]
+    texts = (label, *values)
+    return [
+        scanned(start + i, text, x0, bottom - 0.006 * x0 - 7.0, x1, bottom - 0.006 * x0)
+        for i, (text, (x0, x1)) in enumerate(zip(texts, xs, strict=True))
+    ]
+
+
+TEN = tuple(str(10 + i) for i in range(10))
+
+
+def test_an_ocr_row_that_tilts_past_the_tolerance_stays_one_line() -> None:
+    words = (*tilted_row(0, "Fire", TEN, 200.0), *tilted_row(11, "Law", TEN, 210.0))
+    ocr = page_of(*words, source=OCR)
+    assert line_texts(ocr) == [f"Fire {' '.join(TEN)}", f"Law {' '.join(TEN)}"]
+    text = page_of(*(replace(word, confidence=None) for word in words))
+    assert len(group_lines(text)) > 2
+
+
+def test_a_lone_dash_with_a_tight_box_joins_its_ocr_row() -> None:
+    page = page_of(
+        scanned(0, "Fire", 30.0, 100.0, 50.0, 107.0),
+        scanned(1, "-", 53.0, 103.0, 55.0, 104.0),
+        scanned(2, "Total", 58.0, 100.0, 80.0, 107.0),
+        scanned(3, "(1)", 82.0, 99.0, 88.0, 105.0),
+        scanned(4, "1,428", 240.0, 100.0, 262.0, 107.0),
+        source=OCR,
+    )
+    (found,) = group_lines(page)
+    assert [word.text for word in found.words] == ["Fire", "-", "Total", "(1)", "1,428"]
+    text = page_of(*(replace(word, confidence=None) for word in page.words))
+    assert len(group_lines(text)) == 2
+
+
+def test_the_last_value_of_a_tilted_ocr_row_joins_its_row_and_not_a_margin_word_level_with_it() -> (
+    None
+):
+    rows = [
+        *tilted_row(0, "Records", TEN, 200.0, left=10.0),
+        *tilted_row(11, "Recreation", TEN, 209.0),
+    ]
+    margin = (
+        scanned(22, "25", 19.0, 194.14, 29.7, 208.14),
+        scanned(23, "5", 19.4, 203.0, 29.5, 208.5),
+    )
+    lines = group_lines(page_of(*rows, *margin, source=OCR))
+    assert [found.text for found in lines] == [
+        f"Records {' '.join(TEN)}",
+        "25",
+        f"5 Recreation {' '.join(TEN)}",
+    ]
+
+
+def test_an_ocr_line_sorts_by_its_words_and_not_by_a_tall_margin_word() -> None:
+    rows = [
+        *tilted_row(0, "Records", TEN, 200.0, left=10.0),
+        *tilted_row(11, "Recreation", TEN, 209.0),
+    ]
+    margin = scanned(22, "27", 18.0, 180.0, 28.0, 240.0)
+    lines = group_lines(page_of(*rows, margin, source=OCR))
+    assert [found.text for found in lines] == [
+        f"Records {' '.join(TEN)}",
+        f"27 Recreation {' '.join(TEN)}",
+    ]
+
+
+@given(pages(OCR_SOURCES))
+def test_each_word_of_an_ocr_line_starts_at_most_the_tolerance_left_of_the_end_of_the_one_before(
+    page: Page,
+) -> None:
+    for found in group_lines(page):
+        for before, word in zip(found.words, found.words[1:], strict=False):
+            assert before.box.x1 <= word.box.x0 + tolerance(page)

@@ -1,12 +1,18 @@
 from dataclasses import replace
 from datetime import date
+from decimal import Decimal
 
 import pytest
 
-from checkedtables.kinds import SourceKind
+from checkedtables.cells import Amount, Blank, Cell
+from checkedtables.kinds import SourceKind, ValueKind
+from checkedtables.labels import Label
+from checkedtables.lines import PageLines, page_lines
 from checkedtables.pages import PageRun
-from checkedtables.refs import Sha256
-from checkedtables.table import Finding, Severity
+from checkedtables.records import ReviewedReading
+from checkedtables.refs import Box, Sha256, WordRef
+from checkedtables.table import Column, Finding, Row, RowKey, RowKind, Severity, Table, TableId
+from checkedtables.testing import page_from_text
 from datadesk.core.domain import Period
 from datadesk.core.records import (
     EditionNote,
@@ -17,8 +23,10 @@ from datadesk.core.records import (
     TablePages,
     Turn,
     WordSourcePlan,
+    blank_cells,
     declared_run,
     illegible_pages,
+    label_printed,
     ocr_source,
     records_for,
     unused_records,
@@ -31,7 +39,9 @@ DECEMBER = Period(date(2007, 10, 1), date(2007, 12, 31))
 PAGES = TablePages(
     "tp1", SHA, "qcmr_positions", 35, 36, Turn.QUARTER, "scan; no text to find the band"
 )
-ILLEGIBLE = EditionNote("n1", NoteKind.HEADER_ILLEGIBLE, SHA, 36, "", "", "the header is a blur")
+ILLEGIBLE = EditionNote(
+    "n1", NoteKind.HEADER_ILLEGIBLE, SHA, 36, "GENERAL FUND", "", "the header is a blur"
+)
 
 
 def test_a_table_pages_record_declares_the_run_of_its_table() -> None:
@@ -58,19 +68,31 @@ def test_a_one_page_table_pages_record_is_kept() -> None:
     assert declared_run((replace(PAGES, last=35),), "qcmr_positions")[0] == PageRun(35, 35)
 
 
-def test_the_illegible_pages_are_the_header_illegible_notes_of_the_file() -> None:
+def run_of(*numbers: int) -> tuple[PageLines, ...]:
+    return tuple(page_lines(page_from_text("GENERAL FUND\nPolice 12", SHA, n)) for n in numbers)
+
+
+def test_the_illegible_pages_are_the_header_illegible_notes_of_the_file_on_its_run() -> None:
     notes = (
         ILLEGIBLE,
         replace(ILLEGIBLE, id="n2", page=40),
         replace(ILLEGIBLE, id="n3", kind=NoteKind.DROP_LINE, page=41),
         replace(ILLEGIBLE, id="n4", doc_sha256=OTHER, page=42),
     )
-    assert illegible_pages(notes, SHA) == (frozenset({36, 40}), frozenset({"n1", "n2"}))
-    assert illegible_pages(notes, OTHER) == (frozenset({42}), frozenset({"n4"}))
+    run = run_of(36, 40, 41, 42)
+    assert illegible_pages(notes, SHA, run) == (frozenset({36, 40}), frozenset({"n1", "n2"}))
+    assert illegible_pages(notes, OTHER, run) == (frozenset({42}), frozenset({"n4"}))
 
 
-def test_a_header_illegible_note_on_no_page_makes_no_page_illegible() -> None:
-    assert illegible_pages((replace(ILLEGIBLE, page=None),), SHA) == (frozenset(), frozenset())
+def test_a_header_illegible_note_names_no_page_off_the_run_or_on_no_page() -> None:
+    for note in (ILLEGIBLE, replace(ILLEGIBLE, page=None)):
+        assert illegible_pages((note,), SHA, run_of(35, 37)) == (frozenset(), frozenset())
+
+
+def test_a_header_illegible_note_whose_text_its_page_does_not_print_names_no_page() -> None:
+    for printed in ("GENERAL FUNDS", "", "Fire"):
+        note = replace(ILLEGIBLE, printed=printed)
+        assert illegible_pages((note,), SHA, run_of(36)) == (frozenset(), frozenset()), printed
 
 
 @pytest.mark.parametrize(
@@ -140,7 +162,95 @@ def test_an_unused_table_pages_record_is_a_block_finding_on_its_file() -> None:
     assert unused_records(EditionRecords((SCAN,), (PAGES,)), frozenset({"ws1"})) == (unused,)
 
 
+READING = ReviewedReading(
+    "r1", SHA, 36, Box(1.0, 2.0, 3.0, 4.0), SourceKind.OCR, "2918", "291.8", "the crop"
+)
+
+
+def test_records_for_gives_the_notes_and_readings_of_one_file() -> None:
+    note = replace(ILLEGIBLE, id="n2", doc_sha256=OTHER)
+    reading = replace(READING, id="r2", doc_sha256=OTHER)
+    records = RepoRecords(
+        (
+            RecordsFile("qcmr_2007_12_31", (SCAN,), (PAGES,), (ILLEGIBLE,), (READING,)),
+            RecordsFile("qcmr_2008_03_31", (), (), (note,), (reading,)),
+        )
+    )
+    assert records_for(records, SHA, DECEMBER) == EditionRecords(
+        (SCAN,), (PAGES,), (ILLEGIBLE,), (READING,)
+    )
+    assert records_for(records, OTHER, DECEMBER) == EditionRecords((), (), (note,), (reading,))
+
+
+def test_an_unused_note_or_reading_is_a_block_finding_on_its_file() -> None:
+    records = EditionRecords((), (), (ILLEGIBLE,), (READING,))
+    assert [(f.code, f.subject, f.message) for f in unused_records(records, frozenset())] == [
+        ("unused_record", "aaaaaaaa:n1", "no parse used the note record n1"),
+        ("unused_record", "aaaaaaaa:r1", "no parse used the reading record r1"),
+    ]
+    assert unused_records(records, frozenset({"n1", "r1"})) == ()
+
+
 def test_the_ocr_source_is_the_scan_s_word_source_when_its_pages_are_declared() -> None:
     assert ocr_source(EditionRecords((SCAN,), (PAGES,))) == SCAN
     assert ocr_source(EditionRecords((SCAN,), ())) is None
     assert ocr_source(EditionRecords((replace(SCAN, pages=(35, 36)),), (PAGES,))) is None
+
+
+HR = "Office of Human Resources (1)"
+NUMBER = Amount(Decimal(12), "12", (WordRef(SHA, 37, 4),), SourceKind.OCR)
+
+
+def staffing(*cells: Cell, printed: bool = True) -> Table:
+    label = Label(f"12 {HR}", "Office of Human Resources", "", "", ("(1)",), "12")
+    row = Row(RowKey.of(dept="hr"), RowKind.ITEM, label, None, 37, (), cells, None, None)
+    columns = (
+        Column("adopted_total", ValueKind.COUNT, "ADOPTED", True),
+        Column("over_under", ValueKind.COUNT, "OVER", printed),
+    )
+    return Table(TableId("qcmr_positions"), SHA, "era", (37,), columns, (row,))
+
+
+BLANK = EditionNote("b1", NoteKind.BLANK_CELL, SHA, 37, HR, "over_under", "the page prints none")
+
+
+def test_a_value_cell_that_prints_no_word_is_a_block_blank_cell() -> None:
+    [found], used = blank_cells(staffing(NUMBER, Blank()), ())
+    assert (found.severity, found.code, found.subject, found.page) == (
+        Severity.BLOCK,
+        "blank_cell",
+        "aaaaaaaa:qcmr_positions:dept=hr",
+        37,
+    )
+    assert "over_under" in found.message
+    assert used == frozenset()
+
+
+def test_a_blank_cell_note_on_its_page_label_and_column_clears_it_and_is_used() -> None:
+    table = staffing(NUMBER, Blank())
+    assert label_printed(table.rows[0].label) == HR
+    assert blank_cells(table, (BLANK,)) == ((), frozenset({"b1"}))
+
+
+@pytest.mark.parametrize(
+    "note",
+    [
+        pytest.param(replace(BLANK, page=38), id="another_page"),
+        pytest.param(replace(BLANK, printed="Office of Human Resources"), id="another_label"),
+        pytest.param(replace(BLANK, value="adopted_total"), id="another_column"),
+        pytest.param(replace(BLANK, doc_sha256=OTHER), id="another_file"),
+        pytest.param(replace(BLANK, kind=NoteKind.DROP_LINE), id="another_kind"),
+    ],
+)
+def test_a_note_that_does_not_name_the_blank_cell_leaves_it_blocked(note: EditionNote) -> None:
+    found, used = blank_cells(staffing(NUMBER, Blank()), (note,))
+    assert [f.code for f in found] == ["blank_cell"]
+    assert used == frozenset()
+
+
+def test_a_note_on_a_cell_that_prints_a_word_is_not_used() -> None:
+    assert blank_cells(staffing(NUMBER, NUMBER), (BLANK,)) == ((), frozenset())
+
+
+def test_a_column_the_page_does_not_print_gives_no_blank_cell() -> None:
+    assert blank_cells(staffing(NUMBER, Blank(), printed=False), ()) == ((), frozenset())

@@ -5,7 +5,8 @@ from dataclasses import dataclass
 from typing import assert_never
 
 from checkedtables.cells import Amount, Blank, Cell, Dash, NotApplicable, Text, Unreadable
-from checkedtables.kinds import DashMeaning, UnreadableReason
+from checkedtables.columns import ColumnSpec
+from checkedtables.kinds import DashMeaning, SourceKind, ValueKind
 from checkedtables.lex import lex_cell
 from checkedtables.pipeline import CutPage, CutPages
 from checkedtables.records import (
@@ -14,6 +15,7 @@ from checkedtables.records import (
     EveryRow,
     ReviewedReading,
     apply_reading,
+    floored,
     reading_for,
 )
 from checkedtables.rows import KeyedRow, _words
@@ -54,14 +56,15 @@ def assemble(
 ) -> Assembly:
     """Build a table from the rows of its cut pages, reading each cell from its words.
 
-    Each cell is lexed with `lex_cell` and the source of its page. A dash rule of the table
-    that names the cell's column and row then gives a `Dash` the rule's meaning, and names
-    itself on the dash when that meaning is ZERO. Then `reading_for` looks for a reading of
-    the cell among the words of its cut page, and `apply_reading` applies the one it finds. A
-    cell that no reading covers, that reads as an `Amount`, and that holds an OCR word whose
-    confidence is under the records' floor is `Unreadable` with "low_confidence": OCR words
-    under the floor need a reading before they read as a number (design section 8.3). The
-    floor reads no other cell, since `apply_reading` takes no `Dash` and no `NotApplicable`.
+    Each cell is lexed with `lex_cell` and the source of its own page (F038). A dash rule of the
+    table that names the cell's column and row then gives a `Dash` the rule's meaning, and
+    names itself on the dash when that meaning is ZERO. Then `reading_for` looks for a reading
+    of the cell among the words of its cut page, and `apply_reading` applies the one it finds.
+    In a count column a reading with a point, and any reading but null of a cell that prints
+    two number words, is refused first (design section 16.2). A cell that no reading accepts is
+    as `floored` leaves it: one that reads as an `Amount`, a `Dash` or a `NotApplicable` and
+    holds an OCR word under the records' floor is `Unreadable` with "low_confidence", whether
+    no reading covers it or its reading is refused or stale (design section 8.3, F027, F028).
 
     Parameters
     ----------
@@ -106,7 +109,7 @@ def assemble(
             ruled = tuple(rule for rule in rules if _covers(rule, name, keyed.key))
             dashed = _dashed(lex_cell(words, specs[name], source), ruled, where, raw.page)
             found = reading_for(words, page_words[raw.page], source, records.readings)
-            read = _read(dashed.cell, words, found, records.confidence_floor)
+            read = _read(dashed.cell, words, source, specs[name], found, records.confidence_floor)
             findings += (*dashed.findings, *read.findings)
             findings += _unaccepted(read.cell, name, where, raw.page)
             used.update((*dashed.used, *read.used))
@@ -175,28 +178,57 @@ def _dashed(cell: Cell, rules: Sequence[DashRule], subject: str, page: int) -> _
 
 
 def _read(
-    cell: Cell, words: Sequence[Word], found: ReviewedReading | Finding | None, floor: float
+    cell: Cell,
+    words: Sequence[Word],
+    source: SourceKind,
+    spec: ColumnSpec,
+    found: ReviewedReading | Finding | None,
+    floor: float,
 ) -> _Step:
-    """Apply the reading that `reading_for` found, or with none, the OCR confidence floor."""
+    """Apply the reading that `reading_for` found, or else the OCR confidence floor.
+
+    A reading that is refused or stale leaves the cell as the floor leaves it, so an OCR word
+    under the floor never reads as a number without a reading that applies (F028).
+    """
     match found:
         case None:
-            low = any(word.confidence is not None and word.confidence < floor for word in words)
-            if isinstance(cell, Amount) and low:
-                return _Step(Unreadable(cell.text, cell.words, UnreadableReason.LOW_CONFIDENCE))
-            return _Step(cell)
+            return _Step(floored(cell, words, floor))
         case Finding():
-            return _Step(cell, (found,))
+            return _Step(floored(cell, words, floor), (found,))
         case ReviewedReading():
-            applied = apply_reading(cell, found)
+            refused = _count_refusal(cell, spec, found)
+            applied = apply_reading(cell, words, source, found) if refused is None else refused
             match applied:
                 case Finding():
-                    return _Step(cell, (applied,))
+                    return _Step(floored(cell, words, floor), (applied,))
                 case Amount() | Dash() | NotApplicable() | Blank() | Unreadable() | Text():
                     return _Step(applied, used=(found.id,))
                 case _:
                     assert_never(applied)
         case _:
             assert_never(found)
+
+
+def _count_refusal(cell: Cell, spec: ColumnSpec, reading: ReviewedReading) -> Finding | None:
+    """Refuse a reading that a count column cannot take, which `apply_reading` cannot see.
+
+    A count has no fraction, so a reading with a point is refused. A count cell that prints two
+    number words takes a null reading alone, since VAL reads such a cell as two counts in one
+    lane, where the reading rule would join them at a point (design section 16.2).
+    """
+    if spec.kind is not ValueKind.COUNT or reading.reading is None:
+        return None
+    if "." in reading.reading:
+        return _refused(reading, f"a count takes no point, and {reading.reading!r} prints one")
+    text = cell.text if isinstance(cell, Amount | Unreadable) else ""
+    if sum(any(glyph.isascii() and glyph.isdigit() for glyph in w) for w in text.split()) > 1:
+        return _refused(reading, f"a count cell of two number words, {text!r}, reads only null")
+    return None
+
+
+def _refused(reading: ReviewedReading, message: str) -> Finding:
+    subject = f"{reading.doc_sha256[:8]}:reading:{reading.id}"
+    return Finding(Severity.BLOCK, "reading_refused", subject, message, reading.page)
 
 
 def _unaccepted(cell: Cell, column: str, subject: str, page: int) -> tuple[Finding, ...]:

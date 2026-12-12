@@ -16,20 +16,6 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
     manifest is create-only, so a retry with the same release id and a new `created_at` stops at
     it, before any public put, and the owner takes a new id
     (`test_two_writers_of_one_release_id_never_mix_their_files`).
-- **The loader's digit check and a footnoted reading disagree, a note for the plan of the step
-  that builds decision 13**
-  (November 23, 2026, step 2, S2-E fix round 2, finding 3 of the second Codex review of S2-E.
-  Re-addressed November 27, 2026, by decision 18 of design section 16).
-  Design section 3.2 says that `load_records`, which a later step builds in `datadesk`, refuses "a
-  reading whose digits fail transliteration_ok" (`docs/design.md`, lines 2069 and 2070 at the
-  S2-E head). The loader has only the record's text, so it cannot tell that the last `1` of the
-  footnoted cell `$ 2.8 1` is a small raised mark. Run in a scratch copy of `64560f3`:
-  `transliteration_ok("$ 2.8 1", "2.8")` is false, and `apply_reading` gives that cell, an
-  `Amount` with the mark `1`, a reviewed `Amount` of 2.8 that keeps the mark. The reverse also
-  holds: `transliteration_ok("$ 2.8 1", "2.81")` is true, and `apply_reading` gives
-  `reading_refused`. So the loader as the design words it would refuse a record that the
-  cell-level check accepts, and pass one that it refuses. That plan decides: either the
-  loader leaves the digit check to `apply_reading`, or the record carries what the loader needs.
 - **The pure packages can still reach effects the gates do not name** (November 22, 2026, step 1,
   S1-D, found in the Codex review of the stack and the build. Rewritten November 23, 2026, S2-A).
   At step 1, ten plants each passed every gate when planted alone in
@@ -289,82 +275,22 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
   words, always". The check would make that clause a fact of the type, and not only of the
   lexer's tests. A reviewed `Amount` could not make the same check, because its text may hold a
   confusable letter, such as the `o` of `1o4.o`.
-- **What a reviewed reading can still do, for the owner and the plan of the step that builds
-  decision 13** (November 23,
-  2026, step 2, S2-E fix round, found in the Codex review of `ce55ea9a`. Re-addressed November
-  27, 2026, by decision 18 of design section 16). Each case below was
-  run in a scratch copy of `f479ede`, and the fix round changed none of them. The owner decided
-  the direction of the rule on November 23, 2026 (design section 16, decision 13), and
-  confirmed the exact rule of section 16.2 the same day (section 16.3).
-  - `apply_reading` alone accepts a reading of another cell that prints the same text on the
-    same page (Codex finding 4). On a row of `2918 2918`, a reading whose box holds the first
-    cell gives `None` from `reading_for` for the second cell, and `apply_reading` of it to the
-    second cell gives a reviewed `Amount` of 291.8 on the second cell's word. A cell holds word
-    refs with no boxes, so `apply_reading` cannot see the reading's box. `reading_for` binds a
-    reading to its box, so step 5's `assemble` calls it first, with the words of the cut page,
-    and gives `apply_reading` only the reading it returns.
-  - The reading check compares digits only. So a reading can move a printed decimal point. The
-    cell `29.18`, a direct `Amount` of 29.18 in a money column, read as `291.8` gives 291.8. It
-    can drop a printed sign, since `(29.1)` read as `29.1` gives 29.1, and add one, since `29.1`
-    read as `(29.1)` or `-29.1` gives -29.1. Design section 3.1 allows a reading to place a
-    separator and a sign that extraction lost. Whether a reading may change one that the cell
-    already prints is the owner's decision. A reading can also join two printed numbers by
-    dropping a printed decimal point (Codex review of `2e0f4eca`, finding 2). The cell
-    `110,626,142.01 92.31`, a balance and the percentage beside it (VAL-Q15), is `Unreadable`
-    with the reason `two_tokens`. The reading `1106261420192.31` gives a reviewed `Amount` of
-    that value, and the reading `110626142.01` gives `reading_refused`. A rerun at `f82950e`
-    printed `reading '1106261420192.31' -> Amount 1106261420192.31 reviewed` and
-    `reading '110626142.01' -> reading_refused`. This case falls under the same decision.
-  - An `Unreadable` cell that also holds a small raised footnote digit keeps that digit in its
-    text, so a reading must carry it. On a text layer, `2918` then a raised `1` in a one-decimal
-    column gives `Unreadable` `2918 1` with the reason `decimals`. The readings `291.8` and
-    `2918` give `reading_refused`, and `2918.1` and `291.81` give reviewed amounts, so the cell
-    reads only as a number that ends in 1. `Unreadable` has no marks field. That plan
-    decides whether the cut stage keeps a raised mark out of an unreadable cell.
-  - A glyph of `seen` that is not an ASCII digit and not one of the nine pinned confusables
-    counts as nothing, so a reading can skip it (found in the verification lanes of fix round
-    2, run in a scratch copy of `64560f3`). For the OCR cell `29l8`, where OCR returned a
-    lower-case L for a 1, the reading `29.8` gives a reviewed `Amount` of 29.8, and `291.8` gives
-    `reading_refused`. For `¹,234` and `①,234`, the reading `234` gives a reviewed `Amount` of
-    234, and `1,234` gives `reading_refused`. The confusable glyphs are a pinned closed list
-    (`test_confusable_glyphs_are_pinned`, design section 3.1) with no `l` or `I` for 1, so a
-    change is the owner's decision under hard rule 6 of `CLAUDE.md`. An idea, not a plan: a
-    stricter rule would refuse a reading when `seen` holds a letter that is not a pinned
-    confusable.
-  - A confusable letter anywhere in the cell's text supplies a digit, in a word that holds no
-    digit and on a text layer as well as on OCR (Codex review of `2e0f4eca`, finding 1). In a
-    money column the cell `408,491,218 NET PROFITS TAX` is `Unreadable` with the reason
-    `not_a_number`. The reading `408491218` gives `reading_refused`, and the reading
-    `4084912180` gives a reviewed `Amount` of 4084912180, because the `O` of `PROFITS` reads as
-    0. The cell `TOTAL TAX REVENUE *` read as `0` gives a reviewed `Amount` of 0. A rerun at
-    `f82950e` on both sources printed `reading '408491218' -> reading_refused`,
-    `reading '4084912180' -> Amount 4084912180 reviewed` and, for `TOTAL TAX REVENUE *`,
-    `reading '0' -> Amount 0 reviewed`. The code follows design section 3.1 as written ("D, d,
-    O, o, Q and q as 0 ... and every other glyph as nothing"), so this is a question about the
-    design's rule and not a defect of `records.py`. Such a cell exists only when the cut puts
-    label words into a value cell. VAL probes 35 and 40 (VAL section 3.2.1) are these two texts
-    in a money column, and each lexes as `Unreadable not_a_number`. VAL section 3.1 lists them
-    as a footnote mark and as an amount fused to a label in the collections reports. Codex
-    states that on page 2 of the April 2024 City collections statement
-    (`collections/monthly-city/2024_04.pdf`) `TOTAL TAX REVENUE *` is a row label, and that the
-    first amount to its right is `4,160,607,459`. That is Codex's statement, not checked here.
-    The owner decides the rule. Ideas, not a plan: a confusable letter could count only inside a
-    word that also holds a digit, or only on an OCR page, or a reading could be refused when
-    `seen` holds a letter that is not a pinned confusable. When that plan writes the loader
-    for readings, it should run a tighter rule against the old repository's reviewed readings
-    before the owner adopts it. The Codex review of S2-E at `73d428e2` (finding 1) found the same
-    rule at work on a cell that is cut correctly and sits on a text layer. Page 1 of the July
-    2020 School report (`collections/monthly-school/2020_07.pdf`) prints `#DIV/0!` in the
-    percent column of two rows (the note "What the step 2 rules do on real pages", in its bullet
-    on a spreadsheet error). In a percent column the one-word cell `#DIV/0!` is `Unreadable` with
-    the reason `not_a_number`. The reading `0.0%` gives a reviewed `Amount` of 0.0, because the
-    `D` reads as 0 and the token prints one 0. The reading `0` gives `reading_refused`, and a
-    null reading is accepted. A run at `73d428e2`, with the cell built by `page_from_text`,
-    printed `('Amount', "Decimal('0.0')", 'r1', None)` for `0.0%`, `reading_refused` for `0`
-    and `('Unreadable', 'None', None, 'r1')` for the null reading. The word holds the digit 0,
-    so the idea of counting a confusable only inside a word with a digit would still take
-    `0.0%`. The other two ideas would refuse it, since the page is a text layer and `I` and `V`
-    are not pinned confusables. That is read from the rule and not run.
+- **What a reviewed reading can still do, a note for the step 8 plan** (November 23, 2026,
+  step 2. Cut December 10, 2026, S7-E, which built section 16.2's clauses 1 to 6, and clause 8
+  on an OCR page). At the S7-E head a reading of another cell's box or source is stale, and
+  `transliteration_ok` refuses `29.18` read as `291.8`, `(29.1)` read as `29.1`, the joined pair
+  `110,626,142.01 92.31` read as `1106261420192.31`, `29l8` read as `29.8` and `¹,234` read as
+  `234`. Clause 6 refuses on a text layer the three cells whose label letters supplied a digit,
+  `408,491,218 NET PROFITS TAX`, `TOTAL TAX REVENUE *` and `#DIV/0!`. Three cases stand.
+  - A reading may add a sign to a cell that prints none: `29.1` read as `(29.1)` or `-29.1`
+    passes, as design section 3.1 allows a sign that extraction lost.
+  - An `Unreadable` cell that holds a small raised footnote digit keeps it in its text, so the
+    text layer cell `2918 1` reads only as `2918.1`. `Unreadable` has no marks field.
+  - `load_records` refuses a reading that fails clause 1 on its whole `seen`, and
+    `apply_reading` tests an `Amount` less its mark words. So a record that reads `$ 2.8 1`,
+    an `Amount` with the mark `1`, as `2.8` is refused at load and would apply to the cell, and
+    one that reads it as `2.81` loads and is refused at the cell. No cut cell of the 52 scanned
+    P-1 pages lexes with a mark. Step 8 decides whether the record carries the marks.
 - **The owner's copies and the City's older uploads, a note for the step 13 plan** (December 5,
   2026, S7-A). None of the owner's 55 copies of the QCMR of FY2008 to FY2021 has the City's sha
   (`docs/plans/step-07.md`, fact 3), so step 7 archives the City's current files and one Wayback
@@ -487,29 +413,12 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
   - The order of release ids, for the step 13 plan. `plan_release` blocks a release whose id is
     the previous release's, and not one whose id is older. Text order is not the order of ids,
     since "2026.12.01.10" sorts before "2026.12.01.2".
-- **What step 5 leaves for the step 7 plan** (November 27, 2026, the step 5 plan).
-  - A group caption binds by the band between two drawn rules (shape 4). A scanned page has no
-    rule, so a column with a `group` cannot bind there. Step 7 reads the scans and decides what
-    bounds a group on them.
-  - In seven text-layer editions, a digit that leads a row, as in `5 First Judicial District`,
-    is half of a sideways page number in the left margin (fact 9). QPOS-Q10 lists leading
-    numbers in older editions, such as `24 First Judicial District`, and leaves their origin
-    open. Every grid page of FY2014 Q3 to FY2021 Q4 prints the sideways page number in its
-    margin too (S7-C), and S7-F checks the scans.
-  - The P-1 captions of step 5 are written as FY2022 to FY2026 print them (shape 5). The 60
-    grid pages of FY2014 Q3 to FY2021 Q4 print the same captions (S7-C). The scans may print
-    other forms.
+- **What step 5 leaves for the step 7 plan** (November 27, 2026, the step 5 plan. Cut December
+  10, 2026, S7-E, which built the rest).
   - The positions row schema and the registry hold FY2014 Q3 to FY2026 Q4 (S7-C). A row that
     FY2014 Q3 prints starts open, so a scan has the rows of FY2014 Q3, and S7-F narrows them
     with its paired fixtures: Streets the department in FY2008 to FY2013 (QPOS-Q12), the City
     Rep. / Commerce row (QPOS-Q13), and the alias years of `Commerce`, which start open.
-  - A HEADER_ILLEGIBLE note joins the used set of `parse` when it names a page of its file,
-    whether or not that page is in the table's run (S5-E). So a note on a wrong page is never
-    `unused_record`. Step 7 decides whether `parse` counts only the pages it cut.
-  - The confidence floor of `assemble` reads only a cell that lexes as an `Amount`, since a
-    reading cannot apply to a `Dash` or a `NotApplicable` (S5-C). So an OCR dash or N/A under
-    the floor publishes as it lexes, and a ZERO dash publishes 0. The first OCR pages show
-    whether a low-confidence dash hides a digit.
 - **Two spellings that the registry lint must read with the row periods, a note for the step
   13 plan** (November 28, 2026, S5-D. Updated December 5, 2026, S7-C). Rule 1 of
   `lint_registry` in design section 7.2 blocks a label that two entities claim in one table and
@@ -609,23 +518,20 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
   loader names the files by `EditionKey.stem`, as `qcmr_2008_12_31`, the stem that S7-A gave the
   records files. S7-A built `load_records` and `RepoSnapshot.records`, for word sources alone.
   The acknowledgment loader lands at S7-G, and `check_all` matches against no acknowledgment
-  until then. `parse_context` and `check_all` both read the readings of a file from the records
-  once S7-E loads them, since `verify_cell_provenance` applies the reading that a cell names and
-  a reading the records lack is a `provenance_mismatch`.
-- **`verify_cell_provenance` applies no dash rule and no confidence floor, a note for the plans
-  of steps 7 and 9** (November 30, 2026, S6-D). It lexes a cell's words and applies the reading
-  the cell names, and `assemble` also gives a dash the meaning of the `DashRule` that covers it
-  and makes an OCR `Amount` with a word under the floor `Unreadable`. So a cell that a dash rule
-  or the floor changed is a `provenance_mismatch`. No P-1 cell of FY2022 to FY2026 is either.
-  Step 7 reads the first OCR pages and step 9 has the first dash rule (August 2026), and each
-  extends the function before its first such cell, with its signature in design section 3.2
-  (68-16, pull request 68).
+  until then.
+- **`verify_cell_provenance` applies no dash rule, a note for the step 9 plan** (November 30,
+  2026, S6-D. Cut December 10, 2026, S7-E, which applies the confidence floor). It lexes a
+  cell's words and applies the reading the cell names, and `assemble` also gives a dash the
+  meaning of the `DashRule` that covers it. So a cell that a dash rule changed is a
+  `provenance_mismatch`. Step 9 has the first dash rule (August 2026), and extends the function
+  before its first such cell, with its signature in design section 3.2 (68-16, pull request 68).
 - **The step 5 follow-ups that belong to a later step, for the plans of steps 6, 7, 8, 9, 10
   and 13** (November 28, 2026, the step 5 cleanup). 31 of the 58 items kept in
   `docs/followups.md`, under "Follow-ups after step 5", name a later step's plan. Each step's
   Plan run reads its own there, by id:
   - step 6: F064, F069 and F084;
-  - step 7: F007, F027, F028, F029, F038, F039, F055, F065, F066, F075, F076 and F078;
+  - step 7: F007, F029, F055, F075, F076 and F078 (S7-E built F027, F028, F038, F039, F065
+    and F066);
   - step 8: F031, F049, F080, F081 and F082;
   - step 9: F015, F022, F025, F026 and F042;
   - step 10: F019 and F030;
@@ -644,20 +550,8 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
   the step 6 cleanup, 73-25). Release `2026.12.02` is in the private release bucket. Decision 22
   and design section 4.5 leave its public address to step 13, with the reader.
 - **The step 6 follow-ups for the step 7 plan** (December 2, 2026, the step 6 cleanup). The owner
-  kept each as a note for this plan. An id such as 68-2 is follow-up 2 of pull request 68.
-  - A printed number read as blank passes the gate, since provenance reads only the cells that have
-    words, and coverage blocks only when every result of a check lacks an operand. This note is
-    first because step 7 reads scans, where a missed number is real. Codex's review of the cleanup
-    plan ran it, and the cleanup ran it again at its head with the same counts. With Finance's
-    `actual_total` of `2026-06-30`, printed as 133 on page 33, made blank, the gate passed with 288
-    results that pass and 3 that lack an operand. The planner then stops with `ValueError`, since
-    `to_release_rows` raises for a cell to publish that is not an `Amount` (design section 3.2). A
-    key that one side alone holds, in an edition both releases hold, is `key_changed`, which blocks
-    until the diff is accepted. So nothing publishes without the number today, but the gate does not
-    say so, and the stop is an exception and not a finding. Release `2026.12.02` is not affected,
-    since every one of its 5,476 results passed. The FY2010 editions print twelve cells that are
-    truly blank (`QPOS.md`, line 215), so the plan must tell the two apart. The fix changes what a
-    gate blocks (68-2, pull request 68).
+  kept each as a note for this plan. An id such as 65-9 is follow-up 9 of pull request 65.
+  S7-E built 68-2 and 68-4.
   - `FailureKey` orders by its fields, and its `row` and `column` may be None, so sorting a key with
     a None row against one with a `RowKey` raises `TypeError`. The engine never makes a None row,
     and keys that a loader reads from records could hold one (65-9, pull request 65).
@@ -682,13 +576,9 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
     value 0. Neither the `ExpectedFailure` docstring nor the note "What an acknowledgment record
     must hold for the gate" says so, so a record that writes `"dash"` for that cell would mismatch
     (67-12, pull request 67).
-  - `apply_reading` holds a reviewed reading to the cell's file, page and text, and never to its box
-    or its word source, so a reading made for another box or another source layer can authorize a
-    value. Step 6 passes no reading, so this waits for step 7's records (68-4, pull request 68).
-  - No test reaches four paths of `core/release/provenance.py`: a reading that does not apply,
-    `accepted_by`, a `Dash`, `NotApplicable` or `Text` cell with words, and the naming of a cell
-    that is not an `Amount`. C5 stands on `Amount` cells, and step 7 brings the readings, dashes and
-    scans that reach them (68-13, pull request 68).
+  - No test reaches one path of `core/release/provenance.py`: a `Dash`, `NotApplicable` or `Text`
+    cell with words. S7-E's tests reach a reading that does not apply, `accepted_by` and the
+    naming of a cell that is not an `Amount` (68-13, pull request 68).
   - `proof_of` matches a covered failure by its key alone, so a gate built from another report gives
     `acknowledged` to a failure whose residual changed. Step 6 matches no acknowledgment, and step 7
     writes the first (69-3, pull request 69).
@@ -702,8 +592,8 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
   - `shell/cli.py` holds 436 lines against an estimate of 246, counted as design section 12 counts.
     Each of the five commands repeats the settings load and the `except` clauses that print through
     `hide_keys`, and one runner for them would cut most of the difference. `fetch`, `fixture` and
-    `crops` still inline the `gather_repo` match that `_snapshot` holds. Step 7 adds a command to
-    this file (73-1, pull request 73).
+    `crops` still inline the `gather_repo` match that `_snapshot` holds. Step 7 added `ocr` and
+    `readings`, and the file holds 566 at the S7-E head (73-1, pull request 73).
   - `extract_words` reads each PDF with `store.get` outside `retried`, so one transient archive read
     stops `check` and a release plan, where design section 9 tries an effect three times (73-10,
     pull request 73).

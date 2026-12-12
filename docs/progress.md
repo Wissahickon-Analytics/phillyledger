@@ -12,7 +12,7 @@ Every session reads this file first, so it stays short.
 | 4 | Words: PDF adapter, word cache, codec | check passed | `step-04/a-font-code-cells`, `step-04/b-codec-cache`, `step-04/c-words`, `step-04/d-fixtures`, `step-04/e-crops` | November 26, 2026, head `3c3d6df`, run 45927301261, and the owner's words on the row crops |
 | 5 | QCMR positions parser, registry, row schemas, column vocabulary | check passed | `step-05/a-raised-marks`, `step-05/b-cut`, `step-05/c-rows`, `step-05/d-registry`, `step-05/e-positions`, `step-05/f-vocabulary` | November 28, 2026, head `6848f2e`, run 46194041311 |
 | 6 | Checks, gate and release for positions (first release-quality dataset) | check passed; the store's contract suite ran on the release bucket on December 1, 2026, and release `2026.12.02` was published on December 2, 2026 | `step-06/a-check-dsl`, `step-06/b-engine`, `step-06/c-gate`, `step-06/d-check-all`, `step-06/e-release-rows`, `step-06/f-files`, `step-06/g-names`, `step-06/h-plan`, `step-06/i-release`, `step-06/j-cleanup` | December 2, 2026, head `b10dd07`, run 47025122204 |
-| 7 | Older QCMR positions | in progress | `step-07/a-archive`, `step-07/b-reader`, `step-07/c-text-editions`, `step-07/d-ocr` | |
+| 7 | Older QCMR positions | in progress | `step-07/a-archive`, `step-07/b-reader`, `step-07/c-text-editions`, `step-07/d-ocr`, `step-07/e-ocr-pages` | |
 | 8 | Cash, O-2, O-3, source comparison, `suggest` | not started | | |
 | 9 | Monthly City and School collections | not started | | |
 | 10 | Five tax families | not started | | |
@@ -275,8 +275,9 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   that sets them upright. A scan's words come from the envelope of one Textract response for
   each declared page, at `ocr/<sha>/<page>/<hash>.json` in the archive bucket, and a scan with
   a page that has no envelope stops its own gate with `ocr_missing`. `datadesk ocr` prints the
-  pages that lack one, and only `--spend` calls Textract. Until the envelopes exist, each scan's
-  gate holds two `ocr_missing` findings. A test that builds a scan writes its own records file,
+  pages that lack one, and only `--spend` calls Textract. The 52 envelopes were archived on
+  December 10, 2026, so no scan's gate holds `ocr_missing` now. A test that builds a scan writes
+  its own records file,
   since the checkout's records name the City's shas. Counted as design section 12 counts:
   `core/ocr.py` 119 lines (estimate 90), `shell/adapters/textract.py` 43 (80),
   `shell/run_ocr.py` 26 (50), `core/records.py` 130 (370 with `shell/loaders/records.py`, which
@@ -287,10 +288,33 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   as ruff's formatter puts them, and its three strict readers 10. `shell/cli.py`
   held 431 at the head of S7-C, and the `ocr` command, `ocr_command`, the OCR fixture path and
   their imports add 67.
+- **What the kit does with an OCR page** (December 10, 2026, S7-E). An OCR page's words group into
+  lines along the page's tilt, and a page with no drawn rule binds a shared caption by its groups'
+  printed order. Each of the 52 scanned P-1 pages binds ten columns, and of its 1,628 body lines
+  1,616 are whole rows and 12 are the FY2010 rows that print a blank variance. A value cell with
+  no word blocks as `blank_cell` unless a `BLANK_CELL` note names it, and every OCR cell with a
+  word under the floor of 95 that no reading accepts is `Unreadable`. The records take `[[note]]`
+  and `[[reading]]`, and `datadesk readings <folder>` draws the sheets the owner checks. The scans
+  still fail `datadesk check`, with `missing_row`, `unknown_row`, `unreadable_cell` and four
+  `blank_cell`, until S7-F writes their rows, registry names, readings and notes. Counted as
+  design section 12 counts, against the head of S7-D: `lines.py` 133 (estimate 120, from 90),
+  `columns.py` 326 (330, from 267), `lex.py` 248 (230, from 176), `records.py` 140 (140, from
+  119), `assemble.py` 167 (140, from 150), `core/records.py` 177 and `shell/loaders/records.py`
+  197 (370 together, from 130 and 132), `core/release/rows.py` 306 (180, from 244),
+  `core/release/plan.py` 299 (210, from 276), `core/release/provenance.py` 87 (90),
+  `core/checks/run.py` 152 (150), `core/parse_plan.py` 109 (215), `core/tables/qcmr_positions.py`
+  183 (90), `shell/report.py` 217 (140, from 186) and `shell/cli.py` 566 (246, from 495). The kit
+  size report prints `checkedtables: 2696 lines (budget 3,800)`. `rows.py` runs furthest past.
+  `_shown` gives each kind of cell its row's printed text, reading, review id, box, source and
+  proof, and `_blank_box` finds a blank cell's box from its lane and its row's line on the cut
+  page. `lines.py` gains the tilt rule, 43 lines, and `lex.py` clauses 1 to 5, 72. `cli.py` gains
+  `readings_command` and its command, 71.
 - **The archive bucket from a worktree** (November 24, 2026, step 3, S3-E). The archive bucket
   on R2 holds the 76 QCMR reports from FY2008 Q1 to FY2026 Q4, each under
   `pdf/<sha[:2]>/<sha>.pdf`, and `index.jsonl` lists them. S7-A's run added the 56 before
-  FY2022 on December 5, 2026. git ignores `.env`, so a worktree has
+  FY2022 on December 5, 2026. The 52 Textract envelopes of the 26 scans' P-1 pages were
+  archived under `ocr/` on December 10, 2026, and no run pays for them again. git ignores
+  `.env`, so a worktree has
   none, and a command that needs the bucket runs as
   `uv run --env-file /Users/nhand/DataProjects/phillyledger/.env ...` from the worktree's root.
   The `aws` CLI reads the bucket with the keys passed through the environment, as "Setting up

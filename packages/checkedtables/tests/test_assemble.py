@@ -17,10 +17,10 @@ from packages.checkedtables.tests.grid import (
 )
 
 from checkedtables.assemble import Assembly, assemble
-from checkedtables.cells import Amount, Blank, Dash, Reading, Unreadable
+from checkedtables.cells import Amount, Blank, Cell, Dash, Reading, Unreadable
 from checkedtables.columns import ColumnSpec, Era
 from checkedtables.kinds import DashMeaning, SourceKind, UnreadableReason, ValueKind
-from checkedtables.lines import has_values, page_lines
+from checkedtables.lines import PageLines, has_values, page_lines
 from checkedtables.pages import BodyRule
 from checkedtables.pipeline import CutPages, Layout, cut_pages
 from checkedtables.records import CellRecords, DashRule, EveryRow, ReviewedReading
@@ -184,8 +184,8 @@ def test_two_dash_rules_on_one_dash_block_and_change_nothing() -> None:
 
 
 def test_a_reading_changes_a_cell_and_is_named_in_used() -> None:
-    cut = cut_of(values("Parks", "1o4", "3", "14", "4", "2"))
-    record = reading(cut, "1o4", seen="1o4", read="104", source=SourceKind.TEXT_LAYER)
+    cut = cut_of(values("Parks", "1o4", "3", "14", "4", "2"), confidence={})
+    record = reading(cut, "1o4", seen="1o4", read="104", source=SourceKind.OCR)
     built = assembled(cut, CellRecords((record,), (), FLOOR))
     assert built.findings == ()
     assert built.used == frozenset({"r1"})
@@ -193,6 +193,14 @@ def test_a_reading_changes_a_cell_and_is_named_in_used() -> None:
     cell = built.table.rows[0].cells[0]
     assert isinstance(cell, Amount)
     assert (cell.printed, cell.reading, cell.review_id) == (Decimal(104), Reading.REVIEWED, "r1")
+
+
+def test_a_text_layer_that_prints_a_confusable_takes_no_reading_of_it_as_a_digit() -> None:
+    cut = cut_of(values("Parks", "1o4", "3", "14", "4", "2"))
+    record = reading(cut, "1o4", seen="1o4", read="104", source=SourceKind.TEXT_LAYER)
+    built = assembled(cut, CellRecords((record,), (), FLOOR))
+    assert [f.code for f in built.findings] == ["reading_refused", "unreadable_cell"]
+    assert built.used == frozenset()
 
 
 def test_a_reading_whose_box_holds_another_word_of_the_page_is_stale() -> None:
@@ -360,3 +368,101 @@ def test_two_columns_of_one_caption_regex_each_keep_the_period_printed_under_it(
         ("fytd_prior", "JULY 1 TO SEPTEMBER 30, 2021"),
         ("remaining", "AMOUNT NECESSARY TO ATTAIN ESTIMATE"),
     ]
+
+
+def first_cell(built: Assembly) -> Cell:
+    assert built.table is not None
+    return built.table.rows[0].cells[0]
+
+
+def codes(built: Assembly) -> list[str]:
+    return [finding.code for finding in built.findings]
+
+
+def test_a_count_cell_takes_no_reading_with_a_point() -> None:
+    cut = cut_of(values("Parks", "12", "3", "14", "4", "2"), confidence={"12": 90.0})
+    pointed = reading(cut, "12", seen="12", read="1.2", source=SourceKind.OCR)
+    built = assembled(cut, CellRecords((pointed,), (), FLOOR))
+    assert codes(built) == ["reading_refused", "unreadable_cell"]
+    assert first_cell(built) == Unreadable("12", refs(cut, 0, 0), UnreadableReason.LOW_CONFIDENCE)
+    whole = assembled(cut, CellRecords((replace(pointed, reading="12"),), (), FLOOR))
+    assert codes(whole) == []
+    assert isinstance(first_cell(whole), Amount)
+
+
+def test_an_ocr_cell_takes_no_reading_that_drops_its_printed_sign() -> None:
+    cut = cut_of(values("Parks", "(12)", "3", "14", "4", "2"), confidence={"(12)": 90.0})
+    unsigned = reading(cut, "(12)", seen="(12)", read="12", source=SourceKind.OCR)
+    built = assembled(cut, CellRecords((unsigned,), (), FLOOR))
+    assert codes(built) == ["reading_refused", "unreadable_cell"]
+    low = Unreadable("(12)", refs(cut, 0, 0), UnreadableReason.LOW_CONFIDENCE)
+    assert first_cell(built) == low
+    signed = assembled(cut, CellRecords((replace(unsigned, reading="(12)"),), (), FLOOR))
+    assert codes(signed) == []
+    cell = first_cell(signed)
+    assert isinstance(cell, Amount)
+    assert (cell.printed, cell.reading) == (Decimal(-12), Reading.REVIEWED)
+
+
+def test_a_count_cell_of_two_number_words_takes_a_null_reading_alone() -> None:
+    cut = cut_of(values("Parks", "12 7", "3", "14", "4", "2"), confidence={})
+    for read in ("127", "12.7"):
+        joined = reading(cut, "12", "7", seen="12 7", read=read, source=SourceKind.OCR)
+        built = assembled(cut, CellRecords((joined,), (), FLOOR))
+        assert codes(built) == ["reading_refused", "unreadable_cell"], read
+    null = reading(cut, "12", "7", seen="12 7", read=None, source=SourceKind.OCR)
+    accepted = assembled(cut, CellRecords((null,), (), FLOOR))
+    assert codes(accepted) == []
+    cell = first_cell(accepted)
+    assert isinstance(cell, Unreadable) and cell.accepted_by == "r1"
+
+
+def test_an_ocr_dash_under_the_floor_is_low_confidence_whatever_a_dash_rule_says() -> None:
+    cut = cut_of(values("Parks", "-", "3", "14", "4", "2"), confidence={"-": 10.0})
+    zero = DashRule("d1", "staff", ("first_general",), EveryRow(), DashMeaning.ZERO, "page 2")
+    built = assembled(cut, CellRecords((), (zero,), FLOOR))
+    assert codes(built) == ["unreadable_cell"]
+    assert first_cell(built) == Unreadable("-", refs(cut, 0, 0), UnreadableReason.LOW_CONFIDENCE)
+    na = cut_of(values("Parks", "N/A", "3", "14", "4", "2"), confidence={"N/A": 10.0})
+    assert codes(assembled(na)) == ["unreadable_cell"]
+
+
+def test_one_ocr_word_of_a_cell_under_the_floor_makes_the_cell_low_confidence() -> None:
+    cut = cut_of(values("Parks", "12 *", "3", "14", "4", "2"), confidence={"*": 50.0})
+    built = assembled(cut)
+    assert codes(built) == ["unreadable_cell"]
+    assert first_cell(built) == Unreadable("12 *", refs(cut, 0, 0), UnreadableReason.LOW_CONFIDENCE)
+
+
+def test_a_refused_or_stale_reading_leaves_a_cell_under_the_floor_unreadable() -> None:
+    cut = cut_of(values("Parks", "12", "3", "14", "4", "2"), confidence={"12": 94.9})
+    refused = reading(cut, "12", seen="12", read="13", source=SourceKind.OCR)
+    stale = reading(cut, "Parks", "12", seen="12", read="12", source=SourceKind.OCR)
+    for record, code in ((refused, "reading_refused"), (stale, "stale_reading")):
+        built = assembled(cut, CellRecords((record,), (), FLOOR))
+        assert codes(built) == [code, "unreadable_cell"], code
+        low = Unreadable("12", refs(cut, 0, 0), UnreadableReason.LOW_CONFIDENCE)
+        assert first_cell(built) == low, code
+
+
+def test_each_cell_is_lexed_with_the_source_of_its_own_page() -> None:
+    def lines_of(number: int, ocr: str, *rows: str) -> PageLines:
+        text = "\n".join((header(), *rows))
+        built = page_from_text(f"{ocr}{text}", SHA, number)
+        rules = tuple(Rule(Box(x, 12.0, x, 12.0 * (text.count("\n") + 1))) for x in RULE_XS)
+        return page_lines(replace(built, rules=rules))
+
+    parks = values("Parks", "12", "3", "14", "4", "2")
+    roads = values("Roads", "120", "30", "140", "40", "20")
+    pages = (lines_of(3, "", parks), lines_of(4, "#ocr\n", roads, TOTAL))
+    cut = cut_pages(Layout("staff", (ERA,), BODY), pages, ON)
+    assert isinstance(cut, CutPages), cut
+    built = assembled(cut)
+    assert built.table is not None
+    sources = {
+        (row.page, cell.source)
+        for row in built.table.rows
+        for cell in row.cells
+        if isinstance(cell, Amount)
+    }
+    assert sources == {(3, SourceKind.TEXT_LAYER), (4, SourceKind.OCR)}

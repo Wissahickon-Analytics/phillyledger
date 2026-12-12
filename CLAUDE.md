@@ -115,12 +115,18 @@ Step 1 creates these. Keep this list true as tooling changes.
 - `uv run --env-file .env datadesk fixture <sha> <pages>` reads the archived PDF of an indexed
   sha from the bucket and writes a word fixture of each page, as `35,36`, to
   `packages/datadesk/tests/fixtures/words/<series>_<YYYY_MM_DD>_p<n>.py`, with the stage before
-  `_p` when it is not `none`. It caches the words in `.cache/words` and only reads the bucket.
+  `_p` when it is not `none`. The words of a scan's declared page come from its archived OCR
+  envelope. It caches the words in `.cache/words` and only reads the bucket.
 - `uv run --env-file .env datadesk crops <tsv> <folder>` reads the archived PDFs of the rows of
   a crop file, such as `docs/evidence/crops/qcmr_positions.tsv`, and writes each page they name
   at 200 dpi to `<folder>/pages/`, the band of each row with a `page_label` to `<folder>/rows/`,
   and `<folder>/sheet.png` once every row has its crop label and values. It caches the words in
   `.cache/words` and only reads the bucket. Keep its images out of git.
+- `uv run --env-file .env datadesk readings <folder>` draws each page that a `[[reading]]` of the
+  records names at 200 dpi in its upright frame, cuts each reading's box, and writes one sheet
+  for each edition, `<folder>/<stem>.png`, each crop above its seen text and its reading. The
+  owner checks the sheets before a release that holds readings. It only reads the bucket. Keep
+  its images out of git.
 - `uv run --env-file .env datadesk ocr` lists the archived OCR envelopes and prints each
   declared page of a scan that has none, with its turn and the key its envelope would take. It
   needs the four `DATADESK_R2_*` variables, only reads the bucket and calls no service. With

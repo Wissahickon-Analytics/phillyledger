@@ -1,0 +1,165 @@
+from collections.abc import Sequence
+from dataclasses import replace
+from datetime import date
+from hashlib import sha256
+from io import BytesIO
+from pathlib import Path
+
+import pytest
+from packages.datadesk.tests.shell.fakes import DictStore
+from packages.datadesk.tests.shell.test_crops_command import ENVIRON, PDF, SHA, checkout
+from PIL import Image
+
+from checkedtables.kinds import SourceKind
+from checkedtables.records import ReviewedReading
+from checkedtables.refs import Box, Sha256
+from checkedtables.words import Document
+from datadesk.core.context import RepoSnapshot
+from datadesk.core.domain import ArchiveIndex, DocumentVersion, EditionKey, Period
+from datadesk.core.fetch import INDEX_PATH, pdf_key
+from datadesk.core.index import parse_index, render_index
+from datadesk.core.records import Turn
+from datadesk.shell import cli
+from datadesk.shell.adapters.pdf_pdfplumber import PdfPlumberReader
+from datadesk.shell.cli import ReadingSheet, ReadingsStopped, main, readings_command
+from datadesk.shell.gather import RECORDS_PATH, gather_repo
+from datadesk.shell.ports import Rendered
+from datadesk.shell.report import READING_PAD, reading_caption, reading_crop
+
+SCAN_PDF = b"%PDF-1.4 a scan with no glyph"
+SCAN = Sha256(sha256(SCAN_PDF).hexdigest())
+DECEMBER = EditionKey("qcmr", Period(date(2007, 10, 1), date(2007, 12, 31)))
+SCALE = 200 / 72
+
+
+class DrawingReader:
+    def __init__(self) -> None:
+        self.inner = PdfPlumberReader()
+        self.calls: list[tuple[int, int, Turn]] = []
+
+    def page1_text(self, pdf: bytes) -> str:
+        return self.inner.page1_text(pdf)
+
+    def words(self, pdf: bytes, sha256: Sha256, pages: Sequence[int]) -> Document:
+        return self.inner.words(pdf, sha256, pages)
+
+    def render(self, pdf: bytes, page: int, dpi: int, turn: Turn) -> Rendered:
+        self.calls.append((page, dpi, turn))
+        if pdf == SCAN_PDF:
+            image = BytesIO()
+            Image.new("RGB", (round(792 * SCALE), round(612 * SCALE)), "white").save(image, "PNG")
+            return Rendered(image.getvalue(), 792.0, 612.0, 0)
+        return self.inner.render(pdf, page, dpi, turn)
+
+    def tool(self) -> str:
+        return self.inner.tool()
+
+
+def reading(id: str, sha: Sha256, page: int, box: str, seen: str, read: str | None) -> str:
+    value = "" if read is None else f'reading = "{read}"\n'
+    return (
+        f'[[reading]]\nid = "{id}"\ndoc_sha256 = "{sha}"\npage = {page}\nbox = [{box}]\n'
+        f'source = "ocr"\nseen = "{seen}"\n{value}reason = "read from the crop"\n\n'
+    )
+
+
+def scan_checkout(root: Path) -> Path:
+    checkout(root)
+    index = root / INDEX_PATH
+    held = parse_index(index.read_text(encoding="utf-8"))
+    scan = DocumentVersion(SCAN, DECEMBER, "20080201000000", (), "scan", None, None)
+    index.write_text(render_index(ArchiveIndex((scan, *held.versions))), encoding="utf-8")
+    records = root / RECORDS_PATH / "qcmr"
+    (records / "qcmr_2022_09_30.toml").write_text(
+        reading("q3_auditing_1", SHA, 1, "100, 95, 110, 105", "1", "1")
+        + reading("q3_mural_8", SHA, 2, "70, 120, 90, 130", "8", None),
+        encoding="utf-8",
+    )
+    (records / "qcmr_2007_12_31.toml").write_text(
+        f'[[table_pages]]\nid = "scan_p1"\ndoc_sha256 = "{SCAN}"\ntable = "qcmr_positions"\n'
+        'first = 39\nlast = 40\nturn = 90\nreason = "scan"\n\n'
+        + reading("fy08_q2_police", SCAN, 40, "300, 200, 330, 210", "6,5B9", "6,589")
+        + reading("fy08_q2_fire", SCAN, 39, "300, 220, 330, 230", "1o4", "104")
+        + reading("fy08_q2_streets", SCAN, 40, "400, 200, 430, 210", "77", None),
+        encoding="utf-8",
+    )
+    return root
+
+
+def store() -> DictStore:
+    return DictStore({pdf_key(SHA): PDF, pdf_key(SCAN): SCAN_PDF})
+
+
+def test_the_sheets_hold_each_reading_of_the_records_once_by_edition(tmp_path: Path) -> None:
+    root = scan_checkout(tmp_path / "checkout")
+    reader = DrawingReader()
+    sheets = readings_command(store(), reader, root, folder=tmp_path / "sheets")
+    assert sheets == (
+        ReadingSheet(
+            tmp_path / "sheets" / "qcmr_2007_12_31.png",
+            ("fy08_q2_police", "fy08_q2_fire", "fy08_q2_streets"),
+        ),
+        ReadingSheet(tmp_path / "sheets" / "qcmr_2022_09_30.png", ("q3_auditing_1", "q3_mural_8")),
+    )
+    repo = gather_repo(root)
+    assert isinstance(repo, RepoSnapshot), repo
+    ids = [reading.id for file in repo.records.files for reading in file.readings]
+    shown = [id for sheet in sheets for id in sheet.readings]
+    assert sorted(shown) == sorted(ids)
+    assert len(shown) == len(set(shown))
+    for sheet in sheets:
+        assert Image.open(sheet.path).format == "PNG"
+    assert sorted(reader.calls) == [
+        (1, 200, Turn.NONE),
+        (2, 200, Turn.NONE),
+        (39, 200, Turn.QUARTER),
+        (40, 200, Turn.QUARTER),
+    ]
+
+
+def test_a_reading_crop_is_its_box_and_the_pad_at_200_dpi() -> None:
+    page = BytesIO()
+    Image.new("RGB", (1700, 2200), "white").save(page, "PNG")
+    crop = Image.open(BytesIO(reading_crop(page.getvalue(), Box(100.0, 95.0, 110.0, 105.0), 200)))
+    side = (10 + 2 * READING_PAD) * SCALE
+    assert abs(crop.width - side) <= 2
+    assert abs(crop.height - side) <= 2
+
+
+def test_a_caption_names_the_reading_what_was_seen_and_a_null_reading() -> None:
+    made = ReviewedReading(
+        "r1", SHA, 3, Box(1.0, 2.0, 3.0, 4.0), SourceKind.OCR, "6,5B9", None, "the crop"
+    )
+    assert reading_caption(made) == "r1 page 3: seen '6,5B9' | reading null"
+    assert reading_caption(replace(made, reading="6,589")).endswith("| reading 6,589")
+
+
+def test_a_reading_of_a_file_the_index_lacks_stops_before_any_read(tmp_path: Path) -> None:
+    root = scan_checkout(tmp_path / "checkout")
+    other = Sha256(sha256(b"unindexed").hexdigest())
+    (root / RECORDS_PATH / "qcmr" / "qcmr_2007_09_30.toml").write_text(
+        reading("lost", other, 3, "1, 2, 3, 4", "1", "1"), encoding="utf-8"
+    )
+    empty = DictStore({})
+    with pytest.raises(ReadingsStopped, match="lost"):
+        readings_command(empty, DrawingReader(), root, folder=tmp_path / "sheets")
+    assert not (tmp_path / "sheets").exists()
+
+
+def test_main_prints_each_sheet_through_hide_keys(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    root = scan_checkout(tmp_path / "checkout")
+    for name, value in ENVIRON.items():
+        monkeypatch.setenv(name, value)
+    monkeypatch.chdir(root)
+    monkeypatch.setattr(cli, "s3_store", lambda settings: store())
+    monkeypatch.setattr(cli, "PdfPlumberReader", DrawingReader)
+    key = ENVIRON["DATADESK_R2_ACCESS_KEY_ID"]
+    assert main(["readings", key]) == 0
+    out, err = capsys.readouterr()
+    assert out == (
+        "wrote $DATADESK_R2_ACCESS_KEY_ID/qcmr_2007_12_31.png: 3 readings\n"
+        "wrote $DATADESK_R2_ACCESS_KEY_ID/qcmr_2022_09_30.png: 2 readings\n"
+    )
+    assert err == ""

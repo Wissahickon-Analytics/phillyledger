@@ -449,6 +449,7 @@ def test_closed_lists_are_pinned() -> None:
         "header_misprint",
         "drop_line",
         "header_illegible",
+        "blank_cell",
     ]
     assert [k.value for k in PeriodRefusal] == [
         "period_unreadable",

@@ -16,11 +16,12 @@ from tests.test_qcmr_positions import (
 )
 from tests.test_registry_data import REPO, versions
 
-from checkedtables.cells import Amount, Blank
+from checkedtables.cells import Amount, Blank, Unreadable
 from checkedtables.checks.engine import FailureKey, Operand, Outcome, run_checks
 from checkedtables.checks.report import render_text
-from checkedtables.kinds import SourceKind
-from checkedtables.refs import Sha256
+from checkedtables.kinds import SourceKind, UnreadableReason
+from checkedtables.records import ReviewedReading
+from checkedtables.refs import Box, Sha256
 from checkedtables.table import Row, RowKey, RowKind, Severity, Table, TableId
 from checkedtables.words import Document
 from datadesk.core.checks.run import CheckedEdition, check_all
@@ -33,7 +34,15 @@ from datadesk.core.parse_plan import (
     plan_parse,
     run_parse_job,
 )
-from datadesk.core.records import RecordsFile, RepoRecords, Turn, WordSourcePlan, records_for
+from datadesk.core.records import (
+    EditionNote,
+    NoteKind,
+    RecordsFile,
+    RepoRecords,
+    Turn,
+    WordSourcePlan,
+    records_for,
+)
 from datadesk.core.release.provenance import verify_cell_provenance
 from datadesk.core.tables.qcmr_positions import ERAS, TABLE, checks_for
 from datadesk.shell.gather import gather_repo
@@ -251,11 +260,92 @@ def test_a_page_of_fy2026_q4_that_prints_another_period_or_year_stops_its_gate()
     assert gate_of(LAST, document(run, run.grid)).gate.passed
 
 
+def finance_133() -> tuple[Amount, Document]:
+    parsed = parsed_document(LAST)
+    table = table_in(parsed)
+    index = [column.name for column in table.columns].index("actual_total")
+    finance = table.row(FINANCE)
+    assert finance is not None
+    amount = finance.cells[index]
+    assert isinstance(amount, Amount)
+    assert amount.text == "133"
+    (ref,) = amount.words
+    run = BY_EDITION[LAST]
+    pages = tuple(
+        replace(page, words=tuple(word for word in page.words if word.ref != ref))
+        for page in document(run, run.grid).pages
+    )
+    return amount, replace(parsed.doc, pages=pages)
+
+
+def with_records(
+    notes: tuple[EditionNote, ...] = (), readings: tuple[ReviewedReading, ...] = ()
+) -> RepoSnapshot:
+    stem = versions()[LAST].edition.stem()
+    return replace(repo(), records=RepoRecords((RecordsFile(stem, (), (), notes, readings),)))
+
+
+def checked_with(doc: Document, snapshot: RepoSnapshot) -> CheckedEdition:
+    parsed = run_parse_job(job(LAST), doc, parse_context(job(LAST), snapshot))
+    (checked,) = check_all([parsed], snapshot)
+    return checked
+
+
+def test_a_number_made_blank_in_a_copy_of_a_fixture_stops_its_gate() -> None:
+    # A number the words miss fails no check, since a check that lacks an operand passes
+    amount, blank = finance_133()
+    (ref,) = amount.words
+    checked = gate_of(LAST, blank)
+    assert not checked.gate.passed
+    assert [(f.severity, f.code, f.subject, f.page) for f in checked.gate.findings] == [
+        (Severity.BLOCK, "blank_cell", f"{ref.doc_sha256[:8]}:{TABLE}:{FINANCE}", ref.page)
+    ]
+    assert Outcome.FAIL not in {result.outcome for result in checked.report.results}
+
+
+def test_a_blank_cell_note_in_the_records_passes_the_gate_and_is_used() -> None:
+    amount, blank = finance_133()
+    (ref,) = amount.words
+    sha = ref.doc_sha256
+    note = EditionNote(
+        "blank", NoteKind.BLANK_CELL, sha, ref.page, "Finance", "actual_total", "planted"
+    )
+    assert checked_with(blank, with_records((note,))).gate.passed
+    run = BY_EDITION[LAST]
+    printed = checked_with(document(run, run.grid), with_records((note,)))
+    assert [(f.code, f.subject) for f in printed.gate.findings] == [
+        ("unused_record", f"{sha[:8]}:blank")
+    ]
+
+
+def test_a_null_reading_in_the_records_accepts_its_cell_through_parse_and_provenance() -> None:
+    amount, _ = finance_133()
+    (ref,) = amount.words
+    run = BY_EDITION[LAST]
+    doc = document(run, run.grid)
+    word = doc.page(ref.page).words[ref.index]
+    null = ReviewedReading(
+        "null", ref.doc_sha256, ref.page, word.box, SourceKind.TEXT_LAYER, "133", None, "planted"
+    )
+    checked = checked_with(doc, with_records(readings=(null,)))
+    assert checked.gate.passed, render_text(checked.report, checked.gate)
+    (parsed,) = checked.parsed
+    finance = table_in(parsed).row(FINANCE)
+    assert finance is not None
+    index = [column.name for column in table_in(parsed).columns].index("actual_total")
+    assert finance.cells[index] == Unreadable(
+        "133", amount.words, UnreadableReason.REVIEWED_NULL, "null"
+    )
+    elsewhere = replace(null, box=Box(0.0, 0.0, 1.0, 1.0))
+    stale = checked_with(doc, with_records(readings=(elsewhere,)))
+    assert [f.code for f in stale.gate.findings] == ["unused_record"]
+
+
 def test_a_hand_edited_cell_value_is_caught() -> None:
     parsed = parsed_document(LAST)
     table = table_in(parsed)
     columns = ERAS[0].columns
-    assert verify_cell_provenance(table, parsed.doc, columns, ()) == ()
+    assert verify_cell_provenance(table, parsed.doc, columns, (), 95.0) == ()
     cell = (table.id, FINANCE, "actual_total")
     row = table.row(FINANCE)
     assert row is not None
@@ -265,7 +355,7 @@ def test_a_hand_edited_cell_value_is_caught() -> None:
         planted(table, cell, lambda _: Decimal(0)),
         in_another_file(table, cell, other_file),
     ):
-        found = verify_cell_provenance(changed, parsed.doc, columns, ())
+        found = verify_cell_provenance(changed, parsed.doc, columns, (), 95.0)
         subject = f"{table.doc_sha256[:8]}:{TABLE}:{FINANCE}"
         assert [(f.severity, f.code, f.subject, f.page) for f in found] == [
             (Severity.BLOCK, "provenance_mismatch", subject, row.page)

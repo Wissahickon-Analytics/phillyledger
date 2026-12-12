@@ -1,19 +1,24 @@
 """Records that a person writes about an edition's file, such as a note on what it prints.
 
-Step 5 builds `TablePages`, `declared_run` and `illegible_pages`, which the parsers call. Each
-kind of record joins `RecordsFile` and `EditionRecords` with its loader, at the step that writes
-the first record of the kind (design section 2.2). Step 7 starts with `WordSourcePlan`, and
-`TablePages` joins with the turn of a scan's pages.
+Step 5 builds `TablePages`, `declared_run` and `illegible_pages`, which the parsers call, and
+step 7 `blank_cells`. Each kind of record joins `RecordsFile` and `EditionRecords` with its
+loader, at the step that writes the first record of the kind (design section 2.2). Step 7
+starts with `WordSourcePlan`, then `TablePages` joins with the turn of a scan's pages, and
+notes and readings join for the scans' cells.
 """
 
 from collections.abc import Sequence
 from dataclasses import dataclass
 from enum import IntEnum, StrEnum
 
+from checkedtables.cells import Blank
 from checkedtables.kinds import SourceKind
+from checkedtables.labels import Label
+from checkedtables.lines import PageLines
 from checkedtables.pages import PageRun
+from checkedtables.records import ReviewedReading
 from checkedtables.refs import Sha256
-from checkedtables.table import Finding, Severity
+from checkedtables.table import Finding, Severity, Table
 from datadesk.core.domain import Period
 
 
@@ -32,6 +37,10 @@ class NoteKind(StrEnum):
         One printed line is debris to drop.
     HEADER_ILLEGIBLE
         A scanned header cannot be read, so the page binds its columns by lane order.
+    BLANK_CELL
+        A value cell prints no word, and a person saw on the page that it is blank. Its
+        `printed` is the row's label as printed less its line number, and its `value` the
+        column's name.
     """
 
     PRINTED_PERIOD = "printed_period"
@@ -39,6 +48,7 @@ class NoteKind(StrEnum):
     HEADER_MISPRINT = "header_misprint"
     DROP_LINE = "drop_line"
     HEADER_ILLEGIBLE = "header_illegible"
+    BLANK_CELL = "blank_cell"
 
 
 @dataclass(frozen=True, slots=True)
@@ -185,11 +195,17 @@ class RecordsFile:
         Its ``[[word_source]]`` tables, in file order.
     table_pages : tuple[TablePages, ...]
         Its ``[[table_pages]]`` tables, in file order.
+    notes : tuple[EditionNote, ...]
+        Its ``[[note]]`` tables, in file order.
+    readings : tuple[ReviewedReading, ...]
+        Its ``[[reading]]`` tables, in file order.
     """
 
     stem: str
     word_sources: tuple[WordSourcePlan, ...]
     table_pages: tuple[TablePages, ...] = ()
+    notes: tuple[EditionNote, ...] = ()
+    readings: tuple[ReviewedReading, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -205,6 +221,8 @@ class EditionRecords:
 
     word_sources: tuple[WordSourcePlan, ...]
     table_pages: tuple[TablePages, ...] = ()
+    notes: tuple[EditionNote, ...] = ()
+    readings: tuple[ReviewedReading, ...] = ()
 
 
 def records_for(records: RepoRecords, sha: Sha256, period: Period) -> EditionRecords:
@@ -219,6 +237,13 @@ def records_for(records: RepoRecords, sha: Sha256, period: Period) -> EditionRec
         ),
         tuple(
             pages for file in records.files for pages in file.table_pages if pages.doc_sha256 == sha
+        ),
+        tuple(note for file in records.files for note in file.notes if note.doc_sha256 == sha),
+        tuple(
+            reading
+            for file in records.files
+            for reading in file.readings
+            if reading.doc_sha256 == sha
         ),
     )
 
@@ -247,6 +272,8 @@ def ocr_source(records: EditionRecords) -> WordSourcePlan | None:
 def unused_records(records: EditionRecords, used: frozenset[str]) -> tuple[Finding, ...]:
     """Return a BLOCK unused_record finding for each record whose id is not in `used`.
 
+    A reading is used when it changed a cell, and a note when a parser read it.
+
     A record passed in and not used blocks, like every record (design section 2.2). The subject
     opens with the eight characters of the record's file, so the finding stops that file's gate
     alone.
@@ -254,6 +281,8 @@ def unused_records(records: EditionRecords, used: frozenset[str]) -> tuple[Findi
     named = (
         *((plan.doc_sha256, plan.id, "word source") for plan in records.word_sources),
         *((pages.doc_sha256, pages.id, "table pages") for pages in records.table_pages),
+        *((note.doc_sha256, note.id, "note") for note in records.notes),
+        *((reading.doc_sha256, reading.id, "reading") for reading in records.readings),
     )
     return tuple(
         Finding(
@@ -301,13 +330,15 @@ def declared_run(
 
 
 def illegible_pages(
-    notes: Sequence[EditionNote], sha: Sha256
+    notes: Sequence[EditionNote], sha: Sha256, run: Sequence[PageLines]
 ) -> tuple[frozenset[int], frozenset[str]]:
-    """Return the pages of a file whose header a person recorded as illegible, and the note ids.
+    """Return the pages of a table whose header a person recorded as illegible, and the note ids.
 
     A HEADER_ILLEGIBLE note names a scanned page whose captions cannot be read, so the parser
-    binds that page's columns by lane order (`bind_by_position`). A note on no one page names no
-    page here, so it stays unused.
+    binds that page's columns by lane order (`bind_by_position`). It names a page only when the
+    page is in the table's run and a line of it prints the note's `printed` text, so a note on
+    a wrong page binds nothing and stays unused (F065, F066). A note on no one page, or with
+    no text, names no page.
 
     Parameters
     ----------
@@ -315,17 +346,71 @@ def illegible_pages(
         The notes, of this file or of others.
     sha : Sha256
         The file.
+    run : Sequence[PageLines]
+        The pages of the table's run, as the parser cuts them.
 
     Returns
     -------
     tuple[frozenset[int], frozenset[str]]
         The 1-based pages, and the ids of the notes that name them, for the parser's used set.
     """
+    texts = {page.number: [line.text for line in page.lines] for page in run}
     pages = {
         note.id: page
         for note in notes
         if note.kind is NoteKind.HEADER_ILLEGIBLE
         and note.doc_sha256 == sha
-        and (page := note.page) is not None
+        and (page := note.page) in texts
+        and note.printed
+        and any(note.printed in text for text in texts[page])
     }
     return frozenset(pages.values()), frozenset(pages)
+
+
+def blank_cells(
+    table: Table, notes: Sequence[EditionNote]
+) -> tuple[tuple[Finding, ...], frozenset[str]]:
+    """Return a BLOCK blank_cell finding for each value cell that prints no word, unless noted.
+
+    A cell of a printed column with no word may be a number that the words missed, which no
+    check sees, since a check that lacks an operand does not fail (68-2). So it stops its
+    edition's gate unless a BLANK_CELL note on the table's file names its page, its row's label
+    as `label_printed` gives it, and its column. QPOS-Q21: the FY2010 scans print twelve truly
+    blank variance cells.
+
+    Returns
+    -------
+    tuple[tuple[Finding, ...], frozenset[str]]
+        The findings, on each cell's page with the subject ``"<sha8>:<table>:<row key>"``, and
+        the ids of the notes that named a blank cell, for the parser's used set.
+    """
+    noted = {
+        (note.page, note.printed, note.value): note.id
+        for note in notes
+        if note.kind is NoteKind.BLANK_CELL and note.doc_sha256 == table.doc_sha256
+    }
+    found: list[Finding] = []
+    used: set[str] = set()
+    for row in table.rows:
+        for column, cell in zip(table.columns, row.cells, strict=True):
+            if not (column.printed and isinstance(cell, Blank)):
+                continue
+            label = label_printed(row.label)
+            if (note := noted.get((row.page, label, column.name))) is not None:
+                used.add(note)
+                continue
+            subject = f"{table.doc_sha256[:8]}:{table.id}:{row.key}"
+            message = f"{column.name} of {label!r} prints no word, and no note says it is blank"
+            found.append(Finding(Severity.BLOCK, "blank_cell", subject, message, row.page))
+    return tuple(found), frozenset(used)
+
+
+def label_printed(label: Label) -> str:
+    """Return a row label's words as printed, marks kept and the line number that leads dropped.
+
+    The two digits of a sideways page number that join a row are its line number, so they are
+    not in it (QPOS-Q10).
+    """
+    if label.line_no is None:
+        return label.printed
+    return label.printed.removeprefix(label.line_no).lstrip(" ")
