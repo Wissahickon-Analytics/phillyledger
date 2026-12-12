@@ -15,6 +15,7 @@ from json import dumps
 from types import MappingProxyType
 from typing import assert_never
 
+from checkedtables.cells import Reading
 from checkedtables.checks.acks import match_acknowledgments
 from checkedtables.checks.engine import CheckReport
 from checkedtables.checks.report import report_rows
@@ -475,22 +476,28 @@ def _dataset_files(
 
 
 def _null_notes(rows: Sequence[ReleaseRow]) -> tuple[str, ...]:
-    """Return a note that counts the rows with no value, of each kind a release holds.
+    """Return one note for each kind of row whose value is not read from its words, with its count.
 
     A blank cell that a BLANK_CELL note names, and a cell that a null reading accepted, each
-    publish a row whose value is null (shape 9 of docs/plans/step-07.md). A dataset with
-    neither gets no note, so its manifest entry is as it was.
+    publish a row whose value is null (shape 9 of docs/plans/step-07.md). A corrected cell
+    publishes the value a named reader read, beside the scan's words (decision 36). A dataset
+    with none of them gets no note, so its manifest entry is as it was.
     """
     blank = sum(row.value is None and row.printed is None for row in rows)
     null = sum(row.value is None and row.review_id is not None for row in rows)
-    counted = ((blank, _BLANK_NOTE), (null, _NULL_NOTE))
+    corrected = sum(row.reading is Reading.CORRECTED for row in rows)
+    counted = ((blank, _BLANK_NOTE), (null, _NULL_NOTE), (corrected, _CORRECTED_NOTE))
     return tuple(f"{text}: {count}." for count, text in counted if count)
 
 
 _BLANK_NOTE = "Rows with no value and no printed text, since the page prints the cell blank"
 _NULL_NOTE = (
-    "Rows with no value, since a reviewed reading saw other digits on the page than the words "
-    "read, so printed holds those words and review_id names the reading"
+    "Rows with no value, since a reviewer could not read the cell on the page with confidence, "
+    "so printed holds the words read and review_id names the reading"
+)
+_CORRECTED_NOTE = (
+    "Rows whose value a named reader read on the page, where the scan's words hold a look-alike "
+    "digit, so printed holds those words, reading is corrected and review_id names the record"
 )
 
 

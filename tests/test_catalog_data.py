@@ -36,12 +36,6 @@ COMMERCE = (
     "The three prior-year cells of Commerce equal the June 30, 2008 cells of City Rep. / "
     "Commerce in the 2008-06-30 edition, and no page prints a note."
 )
-FY2008_Q2 = (
-    "FY2008 Q2, the edition qcmr:2007-12-31:none, is withheld, so this release holds no row of "
-    "it. Ink fills the 5s, 6s and 8s of the City's scan of its Table P-1, so 40 of its cells "
-    "take no value and four of its checks fail that no acknowledgment covers. It waits for a "
-    "review."
-)
 PARKS = (
     "The three prior-year cells of Parks and Recreation equal the June 30, 2010 cells of "
     "Recreation in the 2010-06-30 edition, and no page prints a note."
@@ -92,7 +86,6 @@ def test_positions_withholds_the_prior_year_cells_of_decisions_23_and_32() -> No
         notes=(
             "Every check compares cells within one edition, and no check compares a value "
             "across editions.",
-            FY2008_Q2,
         ),
         withheld=(
             Withheld(
