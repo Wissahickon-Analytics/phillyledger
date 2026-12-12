@@ -540,6 +540,16 @@ def test_the_same_scan_with_no_word_source_is_refused_as_period_unreadable() -> 
             id="a_word_source_of_the_text_layer",
         ),
         pytest.param(
+            RepoRecords(
+                (
+                    RecordsFile(
+                        "qcmr_2007_12_31", (replace(SCAN_PLAN, compare=SourceKind.TEXT_LAYER),)
+                    ),
+                )
+            ),
+            id="a_word_source_with_a_compared_source",
+        ),
+        pytest.param(
             RepoRecords((RecordsFile("qcmr_2007_09_30", (SCAN_PLAN,)),)),
             id="a_word_source_in_the_file_of_another_edition",
         ),

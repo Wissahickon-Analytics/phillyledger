@@ -24,6 +24,14 @@ EDUCATION = (
     "The three prior-year cells equal the June 30, 2024 cells of Office of Children and "
     "Families in the 2024-06-30 edition, and no page prints a note."
 )
+SCHOOLS = (
+    "The three prior-year cells equal the June 30, 2019 cells of Office of Community Schools "
+    "and Pre-K in the 2019-06-30 edition, and no page prints a note."
+)
+FAMILIES = (
+    "The three prior-year cells equal the June 30, 2020 cells of Office of Education in the "
+    "2020-06-30 edition, and no page prints a note."
+)
 
 
 def catalog() -> SourceCatalog:
@@ -62,7 +70,7 @@ def test_each_dataset_of_the_tables_has_one_spec_that_names_its_tables() -> None
         assert spec.tables == tuple(table.name for table in TABLES if table.dataset == spec.id)
 
 
-def test_positions_withholds_the_36_prior_year_cells_of_decision_23() -> None:
+def test_positions_withholds_the_prior_year_cells_of_decisions_23_and_32() -> None:
     assert catalog().dataset("qcmr_positions") == DatasetSpec(
         id="qcmr_positions",
         tables=("qcmr_positions",),
@@ -93,6 +101,28 @@ def test_positions_withholds_the_36_prior_year_cells_of_decision_23() -> None:
                     "qcmr:2025-06-30:none",
                 ),
                 reason=EDUCATION,
+            ),
+            Withheld(
+                rows=(RowKey.of(dept="phl_dept_office_of_education"),),
+                columns=PRIOR,
+                editions=(
+                    "qcmr:2019-09-30:none",
+                    "qcmr:2019-12-31:none",
+                    "qcmr:2020-03-31:none",
+                    "qcmr:2020-06-30:none",
+                ),
+                reason=SCHOOLS,
+            ),
+            Withheld(
+                rows=(RowKey.of(dept="phl_dept_office_of_children_and_families"),),
+                columns=PRIOR,
+                editions=(
+                    "qcmr:2020-09-30:none",
+                    "qcmr:2020-12-31:none",
+                    "qcmr:2021-03-31:none",
+                    "qcmr:2021-06-30:none",
+                ),
+                reason=FAMILIES,
             ),
         ),
     )

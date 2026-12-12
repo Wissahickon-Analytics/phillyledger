@@ -12,7 +12,7 @@ Every session reads this file first, so it stays short.
 | 4 | Words: PDF adapter, word cache, codec | check passed | `step-04/a-font-code-cells`, `step-04/b-codec-cache`, `step-04/c-words`, `step-04/d-fixtures`, `step-04/e-crops` | November 26, 2026, head `3c3d6df`, run 45927301261, and the owner's words on the row crops |
 | 5 | QCMR positions parser, registry, row schemas, column vocabulary | check passed | `step-05/a-raised-marks`, `step-05/b-cut`, `step-05/c-rows`, `step-05/d-registry`, `step-05/e-positions`, `step-05/f-vocabulary` | November 28, 2026, head `6848f2e`, run 46194041311 |
 | 6 | Checks, gate and release for positions (first release-quality dataset) | check passed; the store's contract suite ran on the release bucket on December 1, 2026, and release `2026.12.02` was published on December 2, 2026 | `step-06/a-check-dsl`, `step-06/b-engine`, `step-06/c-gate`, `step-06/d-check-all`, `step-06/e-release-rows`, `step-06/f-files`, `step-06/g-names`, `step-06/h-plan`, `step-06/i-release`, `step-06/j-cleanup` | December 2, 2026, head `b10dd07`, run 47025122204 |
-| 7 | Older QCMR positions | in progress | `step-07/a-archive`, `step-07/b-reader` | |
+| 7 | Older QCMR positions | in progress | `step-07/a-archive`, `step-07/b-reader`, `step-07/c-text-editions` | |
 | 8 | Cash, O-2, O-3, source comparison, `suggest` | not started | | |
 | 9 | Monthly City and School collections | not started | | |
 | 10 | Five tax families | not started | | |
@@ -260,6 +260,16 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   holds 97 lines, `core/records.py` 102 (estimate 273), `shell/gather.py` 140 (110),
   `core/catalog.py` 91 and `shell/loaders/catalog.py` 122, against the 67 and 105 counted at
   rows-short-forms B. `gather.py` runs 30 past its estimate with the fifth loader's match.
+- **The P-1 runs of the 50 text editions** (December 5, 2026, S7-C).
+  `packages/datadesk/tests/fixtures/p1.py` holds `RUNS`, the 20 editions of FY2022 to FY2026,
+  `OLDER_RUNS`, the 30 of FY2014 Q3 to FY2021 Q4, and `TEXT_RUNS`, all 50. A test of a claim
+  about the 20 reads `RUNS`, and `tests/test_positions_release_plan.py` plans the release of the
+  20 from it. A test that the design asks of every edition reads `TEXT_RUNS`. Counted as design
+  section 12 counts, `core/tables/qcmr_positions.py` holds 181 lines against its estimate of
+  90, and 147 at the head of S7-B. The title rule takes 27 of the 34 lines S7-C adds:
+  `_title_findings` 24, its two patterns 2 and the import of `MONTHS` 1. ruff's formatter puts
+  each of the five parts of `parse`'s findings on a line of its own, 6 more, and the band's
+  pattern takes 1. `core/fetch.py` holds 187 (230).
 - **The archive bucket from a worktree** (November 24, 2026, step 3, S3-E). The archive bucket
   on R2 holds the 76 QCMR reports from FY2008 Q1 to FY2026 Q4, each under
   `pdf/<sha[:2]>/<sha>.pdf`, and `index.jsonl` lists them. S7-A's run added the 56 before

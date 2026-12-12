@@ -76,3 +76,49 @@ to `docs/plans/step-07.md`.
   one way sideways. The count that the pull request records gives 0.9 percent as the highest
   share on a page that keeps its `/Rotate`, and 85.4 percent as the lowest on a page that turns.
   Design sections 2.1, 4 and 11.5.
+- **The band of Table P-1 is TABLE P-1 in capitals, as whole words** (December 5, 2026, S7-C).
+  Shape 5 as planned. Once S7-B reads the sideways pages upright, pages of FY2015 Q1 to FY2017
+  Q3 that are not the table print `Table P-1` in their band (fact 9), and `_is_p1` upper-cased
+  the band. A band of `TABLE P-10` also passed (F067).
+  `test_only_a_band_that_prints_table_p_1_in_capitals_as_whole_words_names_the_table` adds a
+  page of each kind to the grid of FY2026 Q4, and `test_each_held_report_parses_whole` parses
+  the 50 whole text reports with one run each. Design section 5.1.
+- **Each P-1 grid page's title is held to its edition** (December 5, 2026, S7-C). Shape 3's
+  rule, in `_title_findings`. The build reads the title from each cut page's header lines and
+  chose that a page printing no date, or no FISCAL YEAR heading, gives no finding of its own:
+  the cover confirmed the period at fetch, and `period_unconfirmed` covers a file whose cover
+  confirmed none. FY2020 Q2 prints `ENDINGDECEMBER` as one word, so no space need follow
+  ENDING. All 100 grid pages of the 50 text editions print both the date and the two headings,
+  and the tests plant another date and another year on FY2026 Q4, FY2020 Q2 and FY2014 Q3.
+  Design section 5.1.
+- **The rows file and the registry hold the 50 text editions** (December 5, 2026, S7-C). Shape
+  6 for FY2014 Q3 to FY2021 Q4. A row that FY2014 Q3 prints starts open, so a scan has the rows
+  of FY2014 Q3 until S7-F narrows them. Ten departments join under the old registry's ids, a
+  respelling at a fiscal year's start is a name with years, and the names `Streets` and
+  `Commerce` take years (fact 10). No page settles four calls, so the build took the old
+  registry's reading (`../gov-budget-data/config/entities.yml`): `Streets - Transportation` is
+  a department of its own, `phl_dept_streets_transportation`, and not the Streets department;
+  Community Schools and Pre-K, Office of Education and Office of Children and Families are
+  three entities, and the Office of Education of FY2020 is the one of FY2025; the Office of
+  Planning and Development and Planning & Development, which FY2018 prints side by side, are
+  two; and the five departments that end at FY2018 Q4 are each their own. The long copy of the
+  rows file at 9c9b203 and its test go, as the short-forms note asked. The four paired-fixture
+  tests of clause C6a, the label tests over the 100 grid pages, and
+  `test_the_gate_passes_for_each_of_the_30_older_text_editions_with_no_acknowledgment` show
+  it. Design sections 5.1 and 7.2.
+- **Two withheld records for decision 32** (December 5, 2026, S7-C). In each FY2020 edition
+  Office of Education prints the June 30, 2019 counts of Office of Community Schools and Pre-K
+  as its prior year, 32, 0 and 32, and in each FY2021 edition Office of Children and Families
+  prints the June 30, 2020 counts of Office of Education, 40, 0 and 40 (fact 22). The pages
+  show no other such cell: the prior year of Streets in FY2018 is the sum of the two rows the
+  group joins, its own scope, and every other new row of FY2014 Q3 to FY2021 Q4 prints a prior
+  year of 0. The two records leave out 24 cells. The four tests of
+  `tests/test_positions_release.py` that name Community Schools, Children and Families and the
+  40 show it. Design section 5.1 is unchanged, since decision 23's records already have the
+  shape.
+- **A scan skips its cover only with no compared source** (December 5, 2026, S7-C, follow-up 6
+  of pull request 82). `_scanned` in `core/fetch.py` let a whole-file OCR record with a
+  compared source skip `confirm_period`, and shape 7 defines a scan as a record with no
+  compared source. A fifth case of
+  `test_a_sha_that_no_word_source_gives_to_ocr_whole_still_needs_its_cover` holds it. Design
+  section 6.3.

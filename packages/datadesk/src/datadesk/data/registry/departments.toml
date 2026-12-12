@@ -3,6 +3,10 @@
 # inside a fiscal year is an alias with the shas of its editions, in aliases/.
 
 [[department]]
+id = "phl_dept_atwater_kent_museum"
+names = [{ value = "Atwater Kent Museum" }]
+
+[[department]]
 id = "phl_dept_auditing_city_controllers_office"
 names = [{ value = "Auditing (City Controller's Office)" }]
 
@@ -35,6 +39,10 @@ id = "phl_dept_city_council"
 names = [{ value = "City Council" }]
 
 [[department]]
+id = "phl_dept_city_planning_commission"
+names = [{ value = "City Planning Commission" }]
+
+[[department]]
 id = "phl_dept_city_representative"
 names = [{ value = "City Representative" }]
 
@@ -46,9 +54,10 @@ names = [{ value = "City Treasurer" }]
 id = "phl_dept_civil_service_commission"
 names = [{ value = "Civil Service Commission" }]
 
+# Commerce labels the group Commerce with Aviation through FY2023 (decision 21).
 [[department]]
 id = "phl_dept_commerce"
-names = [{ value = "Commerce" }]
+names = [{ value = "Commerce", first_fy = 2024 }]
 
 [[department]]
 id = "phl_dept_district_attorney"
@@ -69,12 +78,17 @@ names = [{ value = "First Judicial District" }]
 [[department]]
 id = "phl_dept_fleet_management"
 names = [
+  { value = "Fleet Management", last_fy = 2021 },
   { value = "Fleet Services", first_fy = 2022 },
 ]
 
 [[department]]
 id = "phl_dept_free_library"
 names = [{ value = "Free Library" }]
+
+[[department]]
+id = "phl_dept_historical_commission"
+names = [{ value = "Historical Commission" }]
 
 [[department]]
 id = "phl_dept_human_relations_commission"
@@ -86,7 +100,11 @@ names = [{ value = "Human Services" }]
 
 [[department]]
 id = "phl_dept_labor_mayors_office_of"
-names = [{ value = "Labor" }]
+names = [
+  { value = "Labor Relations, Mayor's Office of", last_fy = 2016 },
+  { value = "Labor, Mayor's Office of", first_fy = 2017, last_fy = 2020 },
+  { value = "Labor", first_fy = 2021 },
+]
 
 [[department]]
 id = "phl_dept_law"
@@ -105,6 +123,10 @@ id = "phl_dept_l_and_i_board_of_l_and_i_review"
 names = [{ value = "L&I-Board of L & I Review" }]
 
 [[department]]
+id = "phl_dept_l_and_i_zoning_board_of_adjustment"
+names = [{ value = "L&I-Zoning Board of Adjustment" }]
+
+[[department]]
 id = "phl_dept_managing_directors_office"
 names = [{ value = "Managing Director's Office" }]
 
@@ -114,7 +136,14 @@ names = [{ value = "Mayor's Office" }]
 
 [[department]]
 id = "phl_dept_mayors_office_of_community_empowerment_and_oppo"
-names = [{ value = "Mayor's Office-Comm. Empowerment & Opp." }]
+names = [
+  { value = "Mayor's Off. of Comm Empowerment/Oppor.", last_fy = 2020 },
+  { value = "Mayor's Office-Comm. Empowerment & Opp.", first_fy = 2021 },
+]
+
+[[department]]
+id = "phl_dept_mayors_office_of_transportation_and_utilities"
+names = [{ value = "Mayor's Office of Transportation & Utilities" }]
 
 [[department]]
 id = "phl_dept_neighborhood_community_action_centers"
@@ -133,15 +162,26 @@ names = [
 
 [[department]]
 id = "phl_dept_office_of_behavioral_health_and_intellectual_dis"
-names = [{ value = "Office of Behavioral Hlth & Intellectual disAbility" }]
+names = [
+  { value = "Office of Behavioral Hlth/Intel. disAbility", last_fy = 2020 },
+  { value = "Office of Behavioral Hlth & Intellectual disAbility", first_fy = 2021 },
+]
 
 [[department]]
 id = "phl_dept_office_of_the_chief_administrative_officer"
-names = [{ value = "Office of the Chief Administrative Officer" }]
+names = [
+  { value = "Office of the Chief Administrative Officer", last_fy = 2017 },
+  { value = "Office of Chief Administrative Officer", first_fy = 2018, last_fy = 2020 },
+  { value = "Office of the Chief Administrative Officer", first_fy = 2021 },
+]
 
 [[department]]
 id = "phl_dept_office_of_children_and_families"
 names = [{ value = "Office of Children and Families" }]
+
+[[department]]
+id = "phl_dept_office_of_community_schools_and_pre_k"
+names = [{ value = "Office of Community Schools and Pre-K" }]
 
 [[department]]
 id = "phl_dept_office_of_education"
@@ -149,7 +189,14 @@ names = [{ value = "Office of Education" }]
 
 [[department]]
 id = "phl_dept_office_of_homeless_services"
-names = [{ value = "Office of Homeless Services" }]
+names = [
+  { value = "Office of Supportive Housing", last_fy = 2016 },
+  { value = "Office of Homeless Services", first_fy = 2017 },
+]
+
+[[department]]
+id = "phl_dept_office_of_housing_and_community_development"
+names = [{ value = "Office of Housing & Comm. Development" }]
 
 [[department]]
 id = "phl_dept_office_of_human_resources"
@@ -158,6 +205,10 @@ names = [{ value = "Office of Human Resources" }]
 [[department]]
 id = "phl_dept_office_of_innovation_and_technology"
 names = [{ value = "Office of Innovation and Technology" }]
+
+[[department]]
+id = "phl_dept_office_of_planning_and_development"
+names = [{ value = "Office of Planning and Development" }]
 
 [[department]]
 id = "phl_dept_office_of_the_inspector_general"
@@ -217,15 +268,26 @@ names = [{ value = "Revenue" }]
 
 [[department]]
 id = "phl_dept_streets_sanitation"
-names = [{ value = "Sanitation" }]
+names = [
+  { value = "Streets - Sanitation", last_fy = 2017 },
+  { value = "Sanitation", first_fy = 2026 },
+]
 
 [[department]]
 id = "phl_dept_sheriff"
 names = [{ value = "Sheriff" }]
 
+# Streets labels the group Streets with Sanitation in FY2018 to FY2025 (QPOS-Q12).
 [[department]]
 id = "phl_dept_streets"
-names = [{ value = "Streets" }]
+names = [
+  { value = "Streets", last_fy = 2013 },
+  { value = "Streets", first_fy = 2026 },
+]
+
+[[department]]
+id = "phl_dept_streets_transportation"
+names = [{ value = "Streets - Transportation" }]
 
 [[department]]
 id = "phl_dept_water"
@@ -233,4 +295,11 @@ names = [{ value = "Water" }]
 
 [[department]]
 id = "phl_dept_water_sewer_and_stormwater_rate_board"
-names = [{ value = "Water,Sewer & Stormwater Rate Board" }]
+names = [
+  { value = "Water Rate Board", last_fy = 2018 },
+  { value = "Water,Sewer & Stormwater Rate Board", first_fy = 2019 },
+]
+
+[[department]]
+id = "phl_dept_youth_commission"
+names = [{ value = "Youth Commission" }]

@@ -1,19 +1,18 @@
 # Spellings that hold in Table P-1 alone. Fact and shape numbers are those of
-# docs/plans/step-05.md. Streets and Commerce print a group's row through FY2025 and FY2023
-# (facts 10 and 13, shape 15).
+# docs/plans/step-05.md. Streets prints a group's row in FY2018 to FY2025, and Commerce through
+# FY2023 (facts 10 and 13, shape 15, and fact 10 of docs/plans/step-07.md).
 
 [[alias]]
 entity = "phl_group_streets_sanitation"
 label = "Streets"
 tables = ["qcmr_positions"]
-first_fy = 2022
+first_fy = 2018
 last_fy = 2025
 
 [[alias]]
 entity = "phl_group_commerce_aviation"
 label = "Commerce"
 tables = ["qcmr_positions"]
-first_fy = 2022
 last_fy = 2023
 
 # In FY2022, Fleet Management prints only in 2021-09-30,
