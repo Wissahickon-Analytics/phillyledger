@@ -372,6 +372,21 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   in 45,796 rows and withholds FY2008 Q2. It is the first to publish decision 27: its 1,174
   variance rows of FY2022 to FY2026 are dated by the quarter, where `2026.12.02` dated them by
   the fiscal year.
+- **The owner's readings of FY2008 Q2** (December 11, 2026, decision 36). The pull request of
+  `docs/plans/fy2008-q2-readings.md` adds `CorrectedReading`, read from `[[correction]]`, and
+  gives City Planning Commission's adopted 63, the Mayor's Office's actual 67 and Human
+  Services' actual General Fund 1,766 the owner's readings 53, 57 and 1,756. `datadesk check`
+  passes all 76 gates, and FY2008 Q2 gives "results 278, failures 1, covered 1". The plan of the
+  76 tables releases 76 editions in 46,396 rows, pinned in `PINNED_76_DATA_FILES`. Less FY2008
+  Q2's 600 rows it gives the three files of release `2026.12.11`, whose shas
+  `RELEASE_2026_12_11` keeps. Dry run of `datadesk release 2026.12.12` on top of `2026.12.11`:
+  600 rows added, none removed, and no value, key or entity changed, diff sha `2bda5bf3`. It is
+  not published: FY2008 Q2 stays withheld until the owner has looked at its sheet and given his
+  go. Counted as design section 12 counts: `lex.py` 261 (estimate 265, from 251), `records.py`
+  208 (210, from 140), `core/checks/run.py` 233 (150, from 202), `core/release/plan.py` 305 (210,
+  from 299), `shell/loaders/records.py` 227 (97, from 197), `shell/report.py` 227 (140, from
+  218) and `core/records.py` 192 (273, from 183). The kit size report prints 2,788 lines, from
+  2,707, against its budget of 3,800.
 - **The archive bucket from a worktree** (November 24, 2026, step 3, S3-E). The archive bucket
   on R2 holds the 76 QCMR reports from FY2008 Q1 to FY2026 Q4, each under
   `pdf/<sha[:2]>/<sha>.pdf`, and `index.jsonl` lists them. S7-A's run added the 56 before

@@ -967,7 +967,8 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     records call "5 or 6". It reads as a null reading. Of the 354 prior-year and adopted cells the
     two editions share, it is the only value that differs (88-1, pull request 88). Pull request 88
     says its first three "are of FY2008 Q2 alone, which decision 5 withholds, and settle at your
-    look at its sheet."
+    look at its sheet." Closed by decision 36: the confirming reading goes, and the owner's
+    correction reads the cell as 53 (`docs/plans/fy2008-q2-readings.md`).
   - The seven "other digits" reasons. Each disputed glyph is filled like the 33, and Textract's
     number ties its row in all seven (442 + 144 = 586, 2,425 + 78 = 2,503, 7,508 + 166 = 7,674, 54 +
     2 = 56, among them). The true reason is that the crop cannot be read with confidence. District
@@ -1029,7 +1030,7 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     evidence that settles the old pipeline's twelfth residual (89-8, pull request 89).
   - `test_each_held_report_passes_its_gate_but_fy2008_q2` skips the 50 text editions as well when
     the R2 settings are absent, where the test it replaced checked them offline (89-9, pull request
-    89).
+    89). Since decision 36 the test is `test_each_held_report_passes_its_gate`.
   - `datadesk acks migrate` reads the positions file's record shape alone. The old cash and
     collections files give `legacy_bad_value` and `legacy_wrong_type`, and design section 8.4 speaks
     of 215 records (89-10, pull request 89).
@@ -1037,7 +1038,8 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     its checks ran" (89-11, pull request 89).
   - Decision 35's row says "S7-G's crops show the digits as Textract read them". For City Planning
     Commission's 63 the build says it cannot tell a 5 from a 6. The sentence sits after the mark, so
-    it is not given as his words. Cut it at the cleanup (89-12, pull request 89).
+    it is not given as his words. Cut it at the cleanup (89-12, pull request 89). Closed by the
+    pull request of `docs/plans/fy2008-q2-readings.md`, which cuts the sentence.
   - `CLAUDE.md` and design section 8.4 now say a person reviews each proposal against the page, and
     section 9 says the owner acknowledges after reading the page, while the six files name `S7-G` as
     reviewer (call 1) (89-13, pull request 89).

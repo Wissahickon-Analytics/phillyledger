@@ -346,7 +346,11 @@ FY2008 Q2 review finds for its 11 open failures.
 - Which editions are scans. The selection manifest is not in the checkout.
 - Whether editions before FY2022 print `TABLE P-1` in the page header.
 - Printed header wording per era, and whether it is legible enough to verify columns.
-- Whether the FY2008 Q2 residuals (Q19, Q20) are publisher errors or Textract misreads.
+- Whether the FY2008 Q2 residuals (Q19, Q20) are publisher errors or Textract misreads. Read
+  from the City's scan at step 7, Q20 passes as the scan reads, and three of Q19's cells are
+  filled 5s that Textract read as 6s: City Planning Commission's adopted 63, the Mayor's
+  Office's actual 67 and Human Services' actual General Fund 1,766. The owner read them as
+  53, 57 and 1,756 on December 11, 2026 (design decision 36).
 - Why FY2025 Q4 is three pages.
 - What FY2014 to FY2017 print in place of "Streets", and what FY2026 prints for Sanitation.
 - Which four editions carry "City Rep. / Commerce", and when Fairmount Park and Recreation merge.

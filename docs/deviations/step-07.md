@@ -490,3 +490,48 @@ to `docs/plans/step-07.md`.
 - **The model Codex reviews with** (December 11, 2026, S7-I). `docs/working-with-claude-code.md`
   named the Astra 6.2 id that `/model` shows. Reviews use `gpt-6.3-astra` at `xhigh` since
   December 11, 2026, and the setup line now names it.
+- **A corrected reading changes look-alike digits on a scan** (December 11, 2026, decision 36,
+  shapes 1 to 3 of `docs/plans/fy2008-q2-readings.md`). Section 16.2 lets no reading change a
+  digit, and the owner read three filled glyphs of FY2008 Q2 as 5s. The kit gains
+  `CorrectedReading`, `CellReading`, `Reading.CORRECTED`, `LOOK_ALIKE_DIGITS` (5, 6 and 8) and
+  `correction_ok`. `reading_for` and `apply_reading` take a `CellReading`, and an `Amount` names
+  a review exactly when its reading is not direct. Three choices of the build: `CellReading` is
+  a plain union assignment, as `Cell` and the kit's other unions are, and not the plan's `type`
+  statement; `LOOK_ALIKE_DIGITS` has no `Final`, since the purity test pins each outside import
+  of the kit and `typing.Final` is not one; and a correction's findings take the subject
+  `<sha8>:correction:<id>`. The kit's 488 tests pass, R2's and R3's among them. Design sections
+  2.1, 3.1 and 16.4.
+- **A correction must be read by a passing sum** (December 11, 2026, decision 36, shapes 4, 5 and
+  7). A records file takes `[[correction]]`, and the loader refuses one that fails
+  `correction_ok`. `check_all` gives BLOCK `unproven_correction` for a corrected cell that no
+  `PASS` reads, or that a `FAIL` or a `MISSING_TOTAL` reads, before any acknowledgment is
+  matched. Its message says "no passing check reads" or "a failing check reads". The sheet of
+  `datadesk readings` captions a correction "corrected <reading> | read by <name> on <date>".
+  Four of R7's five tests fail with `unproven_correction` taken out of `check_all`. Design
+  sections 2.2, 3.2 and 9.
+- **FY2008 Q2 releases with three corrected cells** (December 11, 2026, decision 36, shapes 6, 8
+  and 9). Its records file gains the owner's three corrections and loses City Planning
+  Commission's confirming reading, and the catalog loses its note on FY2008 Q2. Each reason says
+  what ink fills, quotes his words as what he wrote when shown the cell, and gives the sum its
+  row then holds. `datadesk check` passes all 76 gates. The plan of the 76 tables releases 76
+  editions in 46,396 rows, and less FY2008 Q2's 600 rows its files are release `2026.12.11`
+  byte for byte. The manifest counts the corrected rows, and the null rows' note takes new
+  words. Step 7's check gains the sentence of the plan's question 1. The Fire line
+  of the resolved evidence file loses its last sentence, "FY2008 Q2 is withheld (decision 5).",
+  which is no longer true and is not the owner's words. Design sections 4.5, 8.3, 15 and 17.3.
+- **Tests renamed to say what they now prove** (December 11, 2026, decision 36). Each keeps what
+  it proved of the other editions and of the withheld cells of decision 32.
+  `..._gates_of_twenty_five_scans_pass` becomes `..._gates_of_all_26_scans_pass`,
+  `test_the_gate_of_fy2008_q2_stops_no_other_edition` becomes
+  `test_the_gates_of_all_76_editions_pass`, `test_no_null_reading_reaches_a_file_of_the_plan_of_the_76_tables`
+  becomes `test_the_plan_of_the_76_tables_holds_40_null_readings_and_12_blank_rows`,
+  `test_no_file_of_the_plan_of_the_76_tables_holds_a_withheld_cell_or_a_row_of_fy2008_q2` becomes
+  `test_no_file_of_the_plan_of_the_76_tables_holds_a_withheld_cell`, and
+  `test_each_held_report_passes_its_gate_but_fy2008_q2` becomes
+  `test_each_held_report_passes_its_gate`, which now requires that no gate blocks. The plan's
+  name `test_the_three_corrections_of_fy2008_q2_are_each_read_by_a_passing_check_and_by_no_failure`
+  runs past 100 characters, so its line carries `# noqa: E501`. Design section 15, step 7.
+- **Decision 35's row loses a sentence** (December 11, 2026, follow-up 89-12). "S7-G's crops show
+  the digits as Textract read them, and the owner reviews the four under decision 5." stood after
+  the mark, so it was not his words, and decision 36 has since settled the four. The whole
+  sentence goes, and his words stay. Design section 16.
