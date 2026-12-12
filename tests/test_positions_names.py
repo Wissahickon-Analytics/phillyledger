@@ -12,14 +12,16 @@ from typing import Any
 
 import pyarrow.parquet as pq
 import pytest
-from packages.datadesk.tests.fixtures.p1 import RUNS
+from packages.datadesk.tests.fixtures.p1 import ALL_RUNS, OLDER_RUNS, RUNS, SCAN_RUNS, P1Run
 from pyarrow import BufferReader
-from tests.test_positions_release import release_rows
-from tests.test_qcmr_positions import table_of
-from tests.test_registry_data import FIRST, between
+from tests.test_positions_checks import parsed_document, repo
+from tests.test_positions_release import DATASET, release_rows, rows_of, vintage
+from tests.test_qcmr_positions import table_of, within
 
-from checkedtables.cells import Amount
+from checkedtables.cells import Amount, Blank, Cell, Unreadable
+from datadesk.core.checks.run import CheckedEdition, check_all
 from datadesk.core.release.rows import ReleaseRow
+from datadesk.core.vintage import select_canonical
 
 REPO = Path(__file__).parents[1]
 BASELINE = REPO / "docs" / "evidence" / "baseline" / "qcmr_positions_2026.08.02.tsv"
@@ -44,11 +46,21 @@ RENAMED = {
     (edition, key): old
     for key, old, editions in (
         (
+            "group=city_representative_with_commerce",
+            "phl_rollup_city_representative_and_commerce",
+            within("2007-09-30", "2008-06-30"),
+        ),
+        ("group=commerce_with_aviation", "phl_dept_commerce", within("2008-09-30", "2023-06-30")),
+        (
+            "dept=phl_dept_streets",
+            "phl_dept_streets_transportation",
+            within("2013-09-30", "2017-06-30"),
+        ),
+        (
             "group=streets_with_sanitation",
             "phl_rollup_streets_and_sanitation",
-            between(FIRST, "2025-06-30"),
+            within("2017-09-30", "2025-06-30"),
         ),
-        ("group=commerce_with_aviation", "phl_dept_commerce", between(FIRST, "2023-06-30")),
     )
     for edition in editions
 }
@@ -56,8 +68,8 @@ DEPARTMENT = re.compile(r"(?:breakdown=(?P<qualifier>civilian|uniform)\|)?dept=(
 WITHHELD = {
     (edition, entity, "", column)
     for editions, entities in (
-        (between("2023-09-30", "2024-06-30"), ("phl_dept_commerce", "phl_dept_aviation")),
-        (between("2024-09-30", "2025-06-30"), ("phl_dept_office_of_education",)),
+        (within("2023-09-30", "2024-06-30"), ("phl_dept_commerce", "phl_dept_aviation")),
+        (within("2024-09-30", "2025-06-30"), ("phl_dept_office_of_education",)),
     )
     for edition in editions
     for entity in entities
@@ -77,11 +89,20 @@ LABELED_HEADER = (
 )
 FIRST_SHA = "7c4a2e5abb00a5084cdb24fb35325cd1f2cdee42cfd9b30cf7c62c46c2f22918"
 LAST_SHA = "48fd9aa936df05a28bb7f37083720afac85d1ee2a2c9a70be832382f0dc55020"
+SCAN_SHA = "dd05f1236aeb94dd0abd5eec080efee193daf95b175103213da8c1b73ca51d7b"
+SIDEWAYS_SHA = "0edf29b301d57421afa3f2fbb9b559f44079db62c88f384fcd7b0b193609ad5d"
 LABELED_PAGES = {
     ("qcmr:2021-09-30:none", FIRST_SHA, 35),
     ("qcmr:2021-09-30:none", FIRST_SHA, 36),
     ("qcmr:2026-06-30:none", LAST_SHA, 33),
     ("qcmr:2026-06-30:none", LAST_SHA, 34),
+    ("qcmr:2009-06-30:none", SCAN_SHA, 34),
+    ("qcmr:2009-06-30:none", SCAN_SHA, 35),
+    ("qcmr:2014-03-31:none", SIDEWAYS_SHA, 43),
+    ("qcmr:2014-03-31:none", SIDEWAYS_SHA, 44),
+}
+TEXTRACT_LABELS = {
+    ("qcmr:2009-06-30:none", "Off.of Supportive Housing"): "Off. of Supportive Housing",
 }
 FISCAL_YEAR = re.compile(r"FISCAL YEAR (?P<year>\d{4}) (?P<caption>.+)")
 FUND_CAPTIONS = {
@@ -94,6 +115,46 @@ FUND_CAPTIONS = {
 }
 NUMBER = re.compile(r"(\()?(\d{1,3}(?:,\d{3})*)(?(1)\))")
 OldCell = tuple[str, str, str, str]
+OLDER = (*SCAN_RUNS, *OLDER_RUNS)
+FY2008_Q2 = "qcmr:2007-12-31:none"
+BLANK = {
+    (edition, entity, "", "over_under")
+    for edition in within("2009-09-30", "2010-06-30")
+    for entity in (
+        "phl_dept_office_of_arts_and_culture",
+        "phl_dept_office_of_human_resources",
+        "phl_dept_office_of_the_inspector_general",
+    )
+}
+LETTERS: dict[OldCell, tuple[str, Decimal]] = {
+    ("qcmr:2007-09-30:none", "phl_dept_register_of_wills", "", "adopted_other"): ("O", Decimal(0)),
+    (FY2008_Q2, "phl_dept_office_of_innovation_and_technology", "", "prior_total"): (
+        "12B",
+        Decimal(128),
+    ),
+    ("qcmr:2009-09-30:none", "phl_dept_capital_program_office", "", "actual_total"): (
+        "Q",
+        Decimal(0),
+    ),
+}
+RESOLVED = REPO / "docs" / "evidence" / "resolved" / "qcmr_positions.tsv"
+RESOLVED_HEADER = (
+    "edition",
+    "entity_id",
+    "entity_qualifier",
+    "column",
+    "page",
+    "old",
+    "new",
+    "value",
+    "review_id",
+    "prints",
+    "kind",
+    "note",
+    "read_by",
+)
+KINDS = {"null_reading", "withheld", "old_misread", "same_value"}
+Shown = tuple[str, int, Decimal | None, str | None, str]
 
 
 def as_number(text: str) -> Decimal:
@@ -117,10 +178,17 @@ def old_document(edition: str) -> str:
     return f"qcmr_positions_fy{fiscal_year % 100:02d}_q{(end.month - 7) % 12 // 3 + 1}"
 
 
+def old_value(cell: OldCell, text: str) -> Decimal:
+    if cell in LETTERS:
+        letters, value = LETTERS[cell]
+        assert text == letters, (cell, text)
+        return value
+    return as_number(text)
+
+
 def baseline_lines(edition: str, cells: list[dict[str, Any]]) -> list[str]:
     rows: dict[int, list[dict[str, Any]]] = {}
     for cell in cells:
-        assert Decimal(cell["value"]) == as_number(cell["value_text"]), cell
         rows.setdefault(cell["row_index"], []).append(cell)
     lines = []
     for _, row in sorted(rows.items()):
@@ -130,8 +198,11 @@ def baseline_lines(edition: str, cells: list[dict[str, Any]]) -> list[str]:
         texts = unique(
             (COLUMNS[(cell["column_role"], cell["column_tag"])], cell["value_text"]) for cell in row
         )
-        assert len(texts) == len(COLUMNS), row
-        fields = (edition, *head, *(texts[column] for column in COLUMNS.values()))
+        for cell in row:
+            column = COLUMNS[(cell["column_role"], cell["column_tag"])]
+            value = old_value((edition, *head[:2], column), cell["value_text"])
+            assert Decimal(cell["value"]) == value, cell
+        fields = (edition, *head, *(texts.get(column, "") for column in COLUMNS.values()))
         assert not any(re.search(r"[\t\r\n]", field) for field in fields), fields
         lines.append("\t".join(fields))
     return lines
@@ -145,8 +216,9 @@ def baseline_bytes(folder: Path) -> bytes:
         (artifact["path"], artifact["sha256"]) for artifact in loads(manifest)["artifacts"]
     )
     lines = ["\t".join(HEADER)]
-    for run in RUNS:
-        path = f"resolved/{old_document(run.edition)}/geometric.parquet"
+    for run in ALL_RUNS:
+        parser = "textract_geometric" if run in SCAN_RUNS else "geometric"
+        path = f"resolved/{old_document(run.edition)}/{parser}.parquet"
         content = (data / path).read_bytes()
         assert sha256(content).hexdigest() == shas[path], path
         lines += baseline_lines(run.edition, pq.read_table(BufferReader(content)).to_pylist())
@@ -162,12 +234,20 @@ def baseline() -> dict[OldCell, str]:
     rows = unique(
         ((edition, entity, qualifier), values) for edition, entity, qualifier, _, *values in lines
     )
-    assert len(rows) == 1_174
-    return {
+    newer = {run.edition for run in RUNS}
+    assert Counter(edition in newer for edition, _, _ in rows) == {True: 1_174, False: 3_474}
+    cells = {
         (*row, column): text
         for row, values in rows.items()
         for column, text in zip(COLUMNS.values(), values, strict=True)
     }
+    assert {cell for cell, text in cells.items() if not text} == BLANK
+    return {cell: text for cell, text in cells.items() if text}
+
+
+def baseline_of(runs: Iterable[P1Run]) -> dict[OldCell, str]:
+    editions = {run.edition for run in runs}
+    return {cell: text for cell, text in baseline().items() if cell[0] in editions}
 
 
 def old_key(edition: str, key: str) -> tuple[str, str]:
@@ -192,7 +272,7 @@ def test_every_released_cell_matches_the_pinned_old_release() -> None:
         ((row.edition_id, *old_key(row.edition_id, row.row_key), row.column), row)
         for row in release_rows()
     )
-    old = baseline()
+    old = baseline_of(RUNS)
     assert len(WITHHELD) == 36
     assert len(released) == 11_704
     assert set(released) - set(old) == set()
@@ -205,15 +285,19 @@ def test_every_released_cell_matches_the_pinned_old_release() -> None:
     assert unequal == []
 
 
-def test_every_parsed_cell_matches_the_pinned_old_release() -> None:
-    parsed = unique(
+def parsed_cells(runs: Iterable[P1Run]) -> dict[OldCell, tuple[int, Cell]]:
+    return unique(
         ((run.edition, *old_key(run.edition, str(row.key)), column.name), (row.page, cell))
-        for run in RUNS
+        for run in runs
         for table in (table_of(run.edition),)
         for row in table.rows
         for column, cell in zip(table.columns, row.cells, strict=True)
     )
-    old = baseline()
+
+
+def test_every_parsed_cell_matches_the_pinned_old_release() -> None:
+    parsed = parsed_cells(RUNS)
+    old = baseline_of(RUNS)
     assert len(parsed) == 11_740
     assert set(parsed) == set(old)
     unequal = [
@@ -223,6 +307,105 @@ def test_every_parsed_cell_matches_the_pinned_old_release() -> None:
         or (cell.printed, cell.text) != (as_number(old[key]), old[key])
     ]
     assert unequal == []
+
+
+def resolved() -> dict[OldCell, dict[str, str]]:
+    header, *lines = (
+        line.split("\t") for line in RESOLVED.read_text(encoding="utf-8").splitlines()
+    )
+    assert tuple(header) == RESOLVED_HEADER
+    return unique(
+        ((edition, entity, qualifier, column), dict(zip(RESOLVED_HEADER, line, strict=True)))
+        for line in lines
+        for edition, entity, qualifier, column in (line[:4],)
+    )
+
+
+def resolved_as_shown(line: dict[str, str]) -> Shown:
+    value = Decimal(line["value"]) if line["value"] else None
+    return line["old"], int(line["page"]), value, line["new"], line["review_id"]
+
+
+def shown(cell: Cell) -> tuple[Decimal | None, str, str]:
+    match cell:
+        case Amount(printed=printed, text=text, review_id=review):
+            return printed, text, review or ""
+        case Unreadable(text=text, accepted_by=str(review)):
+            return None, text, review
+        case _:
+            pytest.fail(f"a {type(cell).__name__} cell shows no count")
+
+
+def test_every_parsed_cell_of_the_older_editions_matches_the_old_release() -> None:
+    parsed = parsed_cells(OLDER)
+    old = baseline_of(OLDER)
+    assert len(parsed) == 34_740
+    assert sum(cell[0] == FY2008_Q2 for cell in parsed) == 600
+    assert set(parsed) - set(old) == BLANK
+    assert set(old) <= set(parsed)
+    assert {type(parsed[cell][1]) for cell in BLANK} == {Blank}
+    unequal = {
+        cell: (old[cell], page, *shown(parsed_cell))
+        for cell, (page, parsed_cell) in parsed.items()
+        if cell in old and shown(parsed_cell)[:2] != (old_value(cell, old[cell]), old[cell])
+    }
+    lines = {cell: line for cell, line in resolved().items() if line["kind"] != "withheld"}
+    assert unequal == {cell: resolved_as_shown(line) for cell, line in lines.items()}
+
+
+@cache
+def older_checked() -> tuple[CheckedEdition, ...]:
+    return tuple(check_all([parsed_document(run.edition) for run in OLDER], repo()))
+
+
+@cache
+def older_release_rows() -> tuple[ReleaseRow, ...]:
+    return select_canonical(
+        vintage(), [row for each in older_checked() if each.gate.passed for row in rows_of(each)]
+    )
+
+
+def withheld_reasons() -> dict[OldCell, str]:
+    return unique(
+        ((edition, *old_key(edition, str(row)), column), record.reason)
+        for record in repo().catalog.dataset(DATASET).withheld
+        for edition in record.editions
+        for row in record.rows
+        for column in record.columns
+    )
+
+
+def test_every_released_cell_of_the_older_editions_matches_the_old_release() -> None:
+    checked = older_checked()
+    assert [each.version.edition.id() for each in checked if not each.gate.passed] == [FY2008_Q2]
+    released = unique(
+        ((row.edition_id, *old_key(row.edition_id, row.row_key), row.column), row)
+        for row in older_release_rows()
+    )
+    releasing = [run for run in OLDER if run.edition != FY2008_Q2]
+    old = baseline_of(releasing)
+    lines = {cell: line for cell, line in resolved().items() if cell[0] != FY2008_Q2}
+    withheld = {cell for cell, line in lines.items() if line["kind"] == "withheld"}
+    reasons = withheld_reasons()
+    assert len(released) == 34_092
+    assert set(released) - set(old) == BLANK
+    assert {(released[cell].value, released[cell].printed) for cell in BLANK} == {(None, None)}
+    assert set(old) - set(released) == withheld
+    assert withheld == {cell for cell in reasons if cell[0] in {run.edition for run in releasing}}
+    assert len(withheld) == 48
+    parsed = parsed_cells(releasing)
+    assert {
+        cell: (lines[cell]["old"], lines[cell]["note"], int(lines[cell]["page"]))
+        for cell in withheld
+    } == {cell: (old[cell], reasons[cell], parsed[cell][0]) for cell in withheld}
+    unequal = {
+        cell: (old[cell], row.page, row.value, row.printed, row.review_id or "")
+        for cell, row in released.items()
+        if cell in old and (row.value, row.printed) != (old_value(cell, old[cell]), old[cell])
+    }
+    assert unequal == {
+        cell: resolved_as_shown(line) for cell, line in lines.items() if cell not in withheld
+    }
 
 
 def spaced(text: str) -> str:
@@ -235,29 +418,34 @@ def labeled() -> list[dict[str, str]]:
     return [dict(zip(LABELED_HEADER, line, strict=True)) for line in lines]
 
 
+def labeled_rows() -> tuple[ReleaseRow, ...]:
+    return (*older_release_rows(), *release_rows())
+
+
 def unders() -> dict[tuple[str, str], str]:
-    labels = {(row.edition_id, row.row_key): row.label_printed for row in release_rows()}
+    labels = {(row.edition_id, row.row_key): row.label_printed for row in labeled_rows()}
     found: dict[tuple[str, str], str] = {}
-    for run in RUNS:
-        rows = table_of(run.edition).rows
+    for edition in {edition for edition, _ in labels}:
+        rows = table_of(edition).rows
         roots = {row.key for row in rows if row.parent is None}
         for row in rows:
             parent = row.parent
-            under = "" if parent is None or parent in roots else labels[(run.edition, str(parent))]
-            found[(run.edition, str(row.key))] = spaced(under)
+            under = "" if parent is None or parent in roots else labels[(edition, str(parent))]
+            found[(edition, str(row.key))] = spaced(under)
     return found
 
 
 def labeled_cells() -> list[tuple[dict[str, str], re.Match[str], ReleaseRow]]:
     under = unders()
     on_page: dict[tuple[str, str, int], list[ReleaseRow]] = {}
-    for row in release_rows():
+    for row in labeled_rows():
         on_page.setdefault((row.edition_id, row.doc_sha256, row.page), []).append(row)
     found = []
     for record in labeled():
         where = (record["edition"], record["sha256"], int(record["page"]))
         page = on_page.get(where, [])
-        named = (spaced(record["under"]), spaced(record["row_label"]))
+        label = spaced(record["row_label"])
+        named = (spaced(record["under"]), TEXTRACT_LABELS.get((record["edition"], label), label))
         cells = [
             row
             for row in page
@@ -284,12 +472,19 @@ def test_each_labeled_cell_is_released_under_its_label_and_captions() -> None:
         assert cell.value_year == int(heading["year"]), (record, cell.value_year)
         found.append((cell.edition_id, cell.row_key, cell.column))
         shape.setdefault(where, {}).setdefault(cell.row_key, set()).add(cell.column)
-    assert len(records) == len(set(found)) == 120
+    assert len(records) == len(set(found)) == 240
     ten = set(COLUMNS.values())
     assert {where: list(rows.values()) for where, rows in shape.items()} == {
         where: [ten] * 3 for where in LABELED_PAGES
     }
-    assert {"Civilian", "TOTAL ALL FUNDS"} <= {spaced(record["row_label"]) for record in records}
+    for shas in ({FIRST_SHA, LAST_SHA}, {SCAN_SHA, SIDEWAYS_SHA}):
+        labels = {spaced(record["row_label"]) for record in records if record["sha256"] in shas}
+        assert {"Civilian", "TOTAL ALL FUNDS"} <= labels
+    assert {
+        (record["edition"], spaced(record["row_label"]))
+        for record in records
+        if (record["edition"], spaced(record["row_label"])) in TEXTRACT_LABELS
+    } == set(TEXTRACT_LABELS)
 
 
 def test_each_labeled_record_names_its_fund_in_fund_caption() -> None:
@@ -297,4 +492,4 @@ def test_each_labeled_record_names_its_fund_in_fund_caption() -> None:
     for record, _, cell in labeled_cells():
         assert record["fund_caption"] == FUND_CAPTIONS[cell.column], (record, cell.column)
         funds[record["fund_caption"]] += 1
-    assert funds == {"General": 36, "Other": 36, "Total": 36, "": 12}
+    assert funds == {"General": 72, "Other": 72, "Total": 72, "": 24}

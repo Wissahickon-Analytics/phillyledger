@@ -434,3 +434,18 @@ to `docs/plans/step-07.md`.
   reads the scans from their archived envelopes as `test_each_held_report_parses_whole` does.
   `test_every_record_of_the_scans_is_used_and_the_gates_of_twenty_scans_pass` becomes
   `..._twenty_five_scans_pass`. Design section 15, step 7.
+- **S7-H built the evidence files that hold the older numbers to their names** (December 11,
+  2026, S7-H). The plan left their form open. The baseline gains the 3,474 rows of the 56 older
+  editions under the pinned manifest. The old release keeps `O`, `12B` and `Q` as the text of
+  three cells whose values are 0, 128 and 0, so a literal of the test pairs each with its value.
+  Each of the 12 blank variance cells of FY2010 is an empty field (QPOS-Q21). The two keys that
+  step 6 mapped by literals take the older editions that print them, and two more join them with
+  their editions: City Rep. / Commerce of FY2008, and Streets as Streets - Transportation in
+  FY2014 to FY2017 (decision 33). `docs/evidence/resolved/qcmr_positions.tsv` holds the 93 pairs
+  that differ: 40 null readings of FY2008 Q2, Fire's adopted General Fund count of FY2008 Q2,
+  which the owner read as 2,425 where the old release read 2,426, four equal values printed
+  apart, and the 48 cells of decision 32, each with its catalog record's reason. A scan's
+  `label_printed` keeps Textract's words, and page 35 of FY2009 Q4 prints `Off.of Supportive
+  Housing` where Textract gave two words, so the labeled test maps that one label by a literal.
+  The run with `DATADESK_OLD_RELEASE` set rebuilt the baseline byte for byte, and both P1 tests
+  pass on 34,740 parsed and 34,092 released cells. Design section 8.3.
