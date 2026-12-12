@@ -135,17 +135,17 @@ holds `CellReading`s, and an id that two records share is refused as today.
 
 ```python
 LOOK_ALIKE_DIGITS: Final = ("5", "6", "8")
-def digits_corrected(seen: str, reading: str) -> bool: ...
 def correction_ok(seen: str, reading: str) -> bool: ...
 ```
 
-`digits_corrected` holds when the digit glyphs of `seen`, read as clause 1 of section 16.2
-reads them, are as many as the digits of `reading`, each place holds the same digit or two of
-`LOOK_ALIKE_DIGITS`, and at least one place differs. A font code or a decimal digit that is not
-ASCII fails, as in `digits_kept`. `correction_ok` holds when `reading` reads as one signed
-number, `digits_corrected` holds, and clauses 2 to 5 of section 16.2 hold. So `63` to `53` and
-`1,766` to `1,756` pass. `63` to `43`, `63` to `63`, `63` to `530`, `6.3` to `53` and `(63)` to
-`53` fail. `transliteration_ok` and `digits_kept` do not change.
+`correction_ok` holds when each text reads as one signed number through the reader of
+`lex_cell`, the two numbers have the same sign, the same exponent and as many digits, each
+place holds the same digit or two of `LOOK_ALIKE_DIGITS`, and at least one place differs. So a
+correction changes look-alike digits and nothing else: it adds no point and no sign, which
+clauses 4 and 5 of section 16.2 let a plain reading add. `63` to `53`, `1,766` to `1,756` and
+`(6.3)` to `(5.3)` pass. `63` to `43`, `63` to `63`, `63` to `530`, `63` to `5.3`, `63` to
+`-53`, `(63)` to `53` and `6B` to `58` fail, the last because `6B` reads as no number.
+`transliteration_ok` and `digits_kept` do not change.
 
 **Shape 3, applying it.** `reading_for` and `apply_reading` keep their names and their four
 parameters, and take a `CellReading` where they took a `ReviewedReading`. Each handles the two
@@ -153,7 +153,8 @@ members by a `match` that ends in `assert_never`. For a `CorrectedReading`:
 
 1. It is a candidate for a cell only when the page's source is `SourceKind.OCR`, by the same box
    test as a reading. A reading and a correction on one cell are `duplicate_reading`.
-2. Only an `Amount` or an `Unreadable` takes it, else `reading_refused`.
+2. Only an `Amount` takes it, else `reading_refused`. An OCR word under the confidence floor
+   still lexes as an `Amount`, and `assemble` applies an accepted record before the floor.
 3. Its box holds each of the cell's words and the cell's text equals `seen`, else
    `stale_reading`. A source that is not OCR is `stale_reading` too.
 4. `correction_ok(kept, reading)` holds, where `kept` is the text less its mark words, else
@@ -162,19 +163,21 @@ members by a `match` that ends in `assert_never`. For a `CorrectedReading`:
    marks)`.
 
 `Reading` gains `CORRECTED = "corrected"`, and an `Amount` names a `review_id` exactly when its
-reading is not `DIRECT`. The check engine's evidence of a corrected cell is that of a reviewed
-one, so `proof_of` gives it `arithmetic` in a `PASS`.
+reading is not `DIRECT`. An operand of a corrected cell has `Evidence.REVIEWED`, so `proof_of`
+gives the cell `arithmetic` in a `PASS`.
 
-**Shape 4, the sums.** `check_all` gives an edition BLOCK `unproven_correction`, on the cell's
-page and naming the record, for each corrected `Amount` that no `PASS` of its report reads, or
-that a `FAIL` reads, covered or not. The rule reads the check report alone and no gate, so an
-acknowledgment cannot carry a correction.
+**Shape 4, the sums.** `check_all` lists the corrected `Amount`s of the edition's parsed
+tables, and looks each up in the results of the edition's report by table, row and column. It
+gives BLOCK `unproven_correction`, on the cell's page and naming the record's id, for each one
+that no `PASS` reads, or that a result of `report.failures()` reads, a `FAIL` or a
+`MISSING_TOTAL`. It does so before any acknowledgment is matched, so an acknowledgment cannot
+carry a correction. An `Operand` holds no reading kind and no record id, so the report alone
+cannot find a corrected cell, and a reviewed `Amount` that no `PASS` reads is not one.
 
 **Shape 5, the records file** (`datadesk`). A records file takes `[[correction]]` with `id`,
 `doc_sha256`, `page`, `box`, `seen`, `reading`, `reason`, `read_by` and `read_on`, a TOML date.
 The loader's model is strict and forbids other keys, and refuses a correction whose two texts
-fail `digits_corrected` as `records_bad_value`, as it refuses a reading that fails
-`digits_kept`. `RecordsFile.readings` and `EditionRecords.readings` hold `CellReading`s, so
+fail `correction_ok` as `records_bad_value`, as it refuses a reading that fails `digits_kept`. `RecordsFile.readings` and `EditionRecords.readings` hold `CellReading`s, so
 `records_for`, `unused_records`, `parse_context` and `verify_cell_provenance` carry a correction
 as they carry a reading. A correction no cell takes is BLOCK `unused_record`.
 
@@ -183,17 +186,31 @@ read as `printed`, `reading` `corrected`, the record's id as `review_id` and its
 column is added, so `ROW_SCHEMA` and every pinned file of the 20 newer editions stand. The
 manifest's notes gain a third count beside the blank and the null rows: "Rows whose value a
 named reader read on the page, where the scan's words hold a look-alike digit, so printed holds
-those words, reading is corrected and review_id names the record".
+those words, reading is corrected and review_id names the record". The null rows' note is
+published for the first time, and its words are false of 33 of the 40 records, whose reasons
+say "The crop cannot be read with confidence". It becomes: "Rows with no value, since a
+reviewer could not read the cell on the page with confidence, so printed holds the words read
+and review_id names the reading".
 
 **Shape 7, the sheet.** `datadesk readings` draws a correction on its edition's sheet as it
 draws a reading, and its caption gives `seen`, `reading`, `read_by` and `read_on`.
 
-**Shape 8, the three records.** `qcmr_2007_12_31.toml` gains three corrections with the boxes of
-fact 2, `read_by = "owner"` and `read_on = 2026-12-11`. City Planning Commission's confirming
-reading goes, and its correction takes its id. Each `reason` names the filled glyph, his words
-"I confirm they should be fives not sixes", and the sum that then holds, with the operands as
-the page's words give them. The file then holds 110 readings, 40 of them null, and 3
-corrections.
+**Shape 8, the three records.** `qcmr_2007_12_31.toml` gains three corrections at its end, with
+the boxes of fact 2, `read_by = "owner"` and `read_on = 2026-12-11`:
+`qcmr_2007_12_31_city_planning_commission_adopted_total`,
+`qcmr_2007_12_31_human_services_actual_general` and
+`qcmr_2007_12_31_mayors_office_actual_total`. City Planning Commission's confirming reading
+goes, and its correction takes its id. Each `reason` names the filled glyph, his words "I
+confirm they should be fives not sixes", and the sum that then holds, with the operands as the
+page's words give them. The file then holds 110 readings, 40 of them null, and 3 corrections.
+No other line of it changes: less the three corrections, its text has the sha256
+`52a3e25ff0b4b8b38af1ad464caeb1eada19b6d0ba81e6016dc0d677bdb3d086`, that of the file at
+`cd2c95b` less the ten lines of that confirming reading.
+
+**Shape 9, the catalog's note.** The note of `qcmr_positions` in `catalog.toml` that says why
+FY2008 Q2 is withheld goes, and no note takes its place: the counts of shape 6 say what the
+rows hold. The canary's catalog keeps the full catalog's notes, so
+`tests/golden/canary_manifest.json` loses that one note and changes nowhere else.
 
 ## The check
 
@@ -202,17 +219,17 @@ Each test is written first and fails at `cd2c95b`, unless its row says it must p
 | Clause | What it says | The test that proves it |
 | --- | --- | --- |
 | R1 | A plain reading still cannot change a digit. | `test_transliteration_refuses_a_digit_swap`, `test_the_reading_rule_gives_each_result_of_section_16_2` and `test_confusable_glyphs_are_pinned` in `packages/checkedtables/tests/test_lex.py`, and `test_a_reading_cannot_change_a_digit` in `test_records.py`, pass with no edit. `test_a_reading_that_swaps_a_look_alike_digit_is_refused_at_load` in `packages/datadesk/tests/shell/test_load_records.py`: a `[[reading]]` of `63` as `53` is `records_bad_value`. |
-| R2 | A correction changes only look-alike digits, and at least one. | In `test_lex.py`: `test_the_look_alike_digits_are_pinned` requires `("5", "6", "8")`. `test_a_correction_gives_each_result_of_its_rule` holds the passes and the failures of shape 2 as a table. `test_a_correction_differs_only_where_both_digits_look_alike`, a Hypothesis test, holds for every pair `correction_ok` passes that the two digit strings are as long, differ in a place, and differ only where both digits are look-alikes. |
-| R3 | A correction applies on an OCR page alone, to the cell its box holds, and names its reader. | In `test_records.py`: `test_a_correction_gives_a_corrected_amount_that_names_it` (`Reading.CORRECTED`, the id, the cell's text and words kept), `test_a_correction_on_a_text_layer_is_no_candidate_and_is_stale_when_applied`, `test_a_correction_whose_box_or_seen_is_off_is_stale`, `test_a_correction_that_changes_another_digit_is_refused`, `test_a_reading_and_a_correction_on_one_cell_are_duplicates`, and `test_a_correction_needs_an_id_a_reason_and_a_reader`. `test_cells.py` holds that an `Amount` names a review exactly when its reading is not direct. |
+| R2 | A correction changes look-alike digits and nothing else. | In `packages/checkedtables/tests/test_lex.py`: `test_the_look_alike_digits_are_pinned` requires `("5", "6", "8")`. `test_a_correction_gives_each_result_of_its_rule` holds the passes and the failures of shape 2 as a table, with `63` to `-53` and `63` to `5.3` among the failures. `test_a_correction_keeps_the_sign_the_point_and_every_other_digit`, a Hypothesis test, holds for every pair `correction_ok` passes that the two numbers have one sign, one exponent and as many digits, differ in a place, and differ only where both digits are look-alikes. |
+| R3 | A correction applies on an OCR page alone, to the `Amount` its box holds, and names its reader. | In `packages/checkedtables/tests/test_records.py`: `test_a_correction_gives_a_corrected_amount_that_names_it` (`Reading.CORRECTED`, the id, the cell's text and words kept), once on a word above the floor and once on one under it, `test_a_correction_of_an_unreadable_cell_is_refused` (the word `6B`), `test_a_correction_on_a_text_layer_is_no_candidate_and_is_stale_when_applied`, `test_a_correction_whose_box_or_seen_is_off_is_stale`, `test_a_correction_that_changes_another_digit_is_refused`, `test_a_reading_and_a_correction_on_one_cell_are_duplicates`, and `test_a_correction_needs_an_id_a_reason_and_a_reader`. `test_a_correction_in_a_count_column_is_applied` in `test_assemble.py` holds that the count-column rule lets it through. `test_cells.py` holds that an `Amount` names a review exactly when its reading is not direct, and `test_check_engine.py` that an operand of a corrected cell has `Evidence.REVIEWED`. |
 | R4 | The kit's shape is pinned with the new names. | `FIELD_SNAPSHOT` in `packages/checkedtables/tests/test_library_shape.py` gains `CorrectedReading`, and `test_closed_lists_are_pinned` gains `Reading` with its three members. `test_no_bool_parameters_and_at_most_four` passes with no edit. |
-| R5 | The loader reads a correction and refuses a bad one. | In `test_load_records.py`: `test_a_correction_loads_with_its_reader_and_date`, `test_a_correction_that_keeps_every_digit_or_changes_another_is_refused`, `test_a_correction_with_an_unknown_or_a_missing_field_is_refused`, and `test_a_correction_shares_no_id_with_a_reading`. |
+| R5 | The loader reads a correction and refuses a bad one. | In `packages/datadesk/tests/shell/test_load_records.py`: `test_a_correction_loads_with_its_reader_and_date`, `test_a_correction_that_keeps_every_digit_or_changes_another_or_adds_a_sign_is_refused`, `test_a_correction_with_an_unknown_or_a_missing_field_is_refused`, and `test_a_correction_shares_no_id_with_a_reading`. |
 | R6 | A correction no cell takes, or one the records lose, stops its edition. | In `packages/datadesk/tests/core/`: `test_an_unused_correction_is_an_unused_record` and `test_a_corrected_cell_whose_record_is_gone_is_a_provenance_mismatch`. |
-| R7 | A corrected cell must be read by a passing check and by no failing one. | In `tests/test_positions_checks.py`, on FY2008 Q2 with planted records: `test_a_correction_that_no_passing_check_reads_stops_its_edition` (a correction of a cell whose only sum holds a null reading gives `unproven_correction` and a blocked gate), `test_a_correction_in_a_failing_sum_stops_its_edition_though_an_acknowledgment_covers_it`, and `test_the_three_corrections_of_fy2008_q2_are_each_read_by_a_passing_check`. |
-| R8 | The three cells are the owner's, and nothing else of the file changed. | `test_the_corrections_of_fy2008_q2_are_the_owner_s_three` in `tests/test_positions_checks.py`: the records hold exactly three corrections, of this edition, with the ids, pages, boxes, `seen` and `reading` of fact 2 and shape 8, `read_by` `owner` and `read_on` December 11, 2026. `test_every_record_of_the_scans_is_used_and_the_gates_of_twenty_five_scans_pass` counts 415 readings and 3 corrections where it counted 416 readings, and its name and its claim become all 26 scans. |
+| R7 | A corrected cell must be read by a passing check and by no failing one. | In `tests/test_positions_checks.py`, on FY2008 Q2 with planted records: `test_a_correction_that_no_result_reads_stops_its_edition` and `test_a_correction_that_no_passing_check_reads_stops_its_edition` (a cell whose only sum holds a null reading), each with `unproven_correction`, the record's id, its page and a blocked gate. `test_a_correction_in_a_pass_and_in_a_covered_fail_stops_its_edition` and `test_a_correction_in_a_pass_and_in_a_covered_missing_total_stops_its_edition`. `test_a_reviewed_amount_that_no_passing_check_reads_stops_nothing`, on Board of Pensions `prior_general`. `test_the_three_corrections_of_fy2008_q2_are_each_read_by_a_passing_check_and_by_no_failure`. |
+| R8 | The three cells are the owner's, and no other line of the file changed. | In `tests/test_positions_checks.py`: `test_the_corrections_of_fy2008_q2_are_the_owner_s_three` requires exactly three corrections in the records, of this edition, with the ids of shape 8, the pages, boxes and `seen` of fact 2, the readings 53, 57 and 1,756, `read_by` `owner`, `read_on` December 11, 2026, and in each reason his words and the sum of its row. `test_the_rest_of_the_records_file_of_fy2008_q2_is_as_it_was` requires the sha256 of shape 8 of the file's text less its three corrections. `test_every_record_of_the_scans_is_used_and_the_gates_of_twenty_five_scans_pass` counts 415 readings and 3 corrections where it counted 416 readings, and its name and its claim become all 26 scans. |
 | R9 | The four sums hold, and FY2008 Q2 passes its gate. | `test_fy2008_q2_passes_its_gate_with_its_four_sums_held` in `tests/test_positions_checks.py` replaces `test_fy2008_q2_is_withheld_with_its_open_failures_each_pinned`. It requires a `PASS` of the four instances of fact 1 with the operands (1797, 1756, 41), (57, 54, 3), (53, 49, 4) and (10, 67, 57), one failure in all, and that one covered by `qcmr-positions-fy2008-q2-total-all-funds`. `test_the_gate_of_fy2008_q2_stops_no_other_edition` becomes a test that all 76 gates pass. |
-| R10 | All 76 editions release, and the other 75 are as published. | In `tests/test_positions_release_plan.py`: `test_the_plan_releases_all_76_editions` (76 editions, 46,396 rows, no `BlockedEdition`), `test_the_plan_less_fy2008_q2_is_release_2026_12_11` (fact 5, against the two rows-file shas that `PINNED_76_DATA_FILES` holds at `cd2c95b`, kept under the name `RELEASE_2026_12_11`), and `test_the_plan_of_the_76_tables_gives_the_pinned_data_files` with new shas. `left_out` and its two tests expect the one edition they leave out. |
-| R11 | The release marks each kind of row of FY2008 Q2. | In `tests/test_positions_release_plan.py`: `test_the_rows_of_fy2008_q2_are_600_with_40_null_and_3_corrected` (each corrected row has the value 53, 57 or 1,756, `printed` 63, 67 or 1,766, `reading` `corrected`, its record's id and proof `arithmetic`, and each null row no value, its words and `unchecked`), `test_the_notes_count_the_blank_the_null_and_the_corrected_rows` (12, 40 and 3), and a round trip of a corrected row through the Parquet and the CSV codec in `tests/test_positions_release.py`. |
-| R12 | Each of the three differs from the old release by a named line with a crop. | `docs/evidence/resolved/qcmr_positions.tsv` gains three lines of a new kind, `corrected`, with `read_by` `owner 2026-12-11`, and `docs/evidence/crops/qcmr_positions_resolved.tsv` a crop for each. `KINDS` and `NEEDED` gain the kind. `test_each_resolved_line_prints_what_its_kind_claims` requires of a `corrected` line that `prints` holds a class such as `[56]` and can spell both the old text and the new value. The two P1 tests of `tests/test_positions_names.py` compare 34,740 parsed and 34,692 released cells, with 96 pairs resolved. |
+| R10 | All 76 editions release, and the other 75 are as published. | In `tests/test_positions_release_plan.py`: `test_the_plan_releases_all_76_editions` (76 editions, 46,396 rows, no `BlockedEdition`). `test_the_plan_less_fy2008_q2_is_release_2026_12_11`: the three shas that `PINNED_76_DATA_FILES` holds at `cd2c95b` stay under the name `RELEASE_2026_12_11`, and the plan's rows less the 600 of FY2008 Q2, and its checks file's results less that document's 278, encode to them (fact 5). `test_the_plan_of_the_76_tables_gives_the_pinned_data_files` with new shas. `left_out` and its two tests expect the one edition they leave out. |
+| R11 | The release marks each row of FY2008 Q2. | In `tests/test_positions_release_plan.py`, on the rows the Parquet file and the CSV file each read back: `test_the_rows_of_fy2008_q2_are_600_with_40_null_and_3_corrected` (each corrected row has the value 53, 57 or 1,756, `printed` 63, 67 or 1,766, `reading` `corrected`, its record's id and proof `arithmetic`, and each null row no value, its words and `unchecked`). `test_each_row_of_fy2008_q2_has_the_proof_its_checks_give`: a row's proof and `check_ids` are those its reading and the results that read its cell give by the table of section 8.3, and the 560 rows with a value count 446 `ocr_arithmetic`, 69 `arithmetic`, 3 `acknowledged` and 42 `unchecked`. `test_the_notes_count_the_blank_the_null_and_the_corrected_rows` (12, 40 and 3, with the words of shape 6). The test of the null note's words on a planted plan takes the new words. |
+| R12 | Each of the three differs from the old release by a named line with a crop. | `docs/evidence/resolved/qcmr_positions.tsv` gains three lines of a new kind, `corrected`, and `docs/evidence/crops/qcmr_positions_resolved.tsv` a crop for each. `KINDS` gains the kind, and `NEEDED`, which lists columns, does not change. In `tests/test_evidence.py`, `test_each_resolved_line_has_a_known_kind_and_the_fields_its_kind_needs` requires of a `corrected` line a value, a review id and `read_by` `owner 2026-12-11`, and that the `corrected` lines are the three cells. `test_each_resolved_line_prints_what_its_kind_claims` requires that its old and new texts are equal, and that `prints` holds a class such as `[56]` and spells both that text and, with its grouping commas out, the value. The two P1 tests of `tests/test_positions_names.py` compare 34,740 parsed and 34,692 released cells, with 96 pairs resolved. |
 | R13 | The sheet shows a correction. | `test_the_sheet_draws_a_correction_with_its_reader` in `packages/datadesk/tests/shell/test_readings_command.py`. |
 | R14 | Each sentence of the design, the docstrings and the rules that this changes is true. | The sentences are listed under "The design". Codex reads each against the code. |
 
@@ -220,7 +237,7 @@ R15 is the one clause the pull request cannot prove before the owner's go.
 
 | Clause | What it says | The run that proves it |
 | --- | --- | --- |
-| R15 | The new release holds the pinned files and follows `2026.12.11`. | The plan the `--publish` run printed names `previous 2026.12.11`, 76 editions, 46,396 rows, the three shas of `PINNED_76_DATA_FILES` and a diff that adds 600 rows and removes or changes none. The run ends with `released <id>: the pointer names it`, and a read of both buckets finds the five files. The pull request quotes the outputs, as pull request 91 did. |
+| R15 | The new release holds the pinned files and follows `2026.12.11`. | The plan the `--publish` run printed names `previous 2026.12.11`, 76 editions, 46,396 rows, the three shas of `PINNED_76_DATA_FILES` and a diff that adds 600 rows and removes or changes none, whose sha the run was given with `--accept-diff`. The run ends with `released <id>: the pointer names it`, and a read of both buckets finds the five files. The pull request quotes the outputs, as pull request 91 did. |
 
 ## The pull request
 
@@ -229,7 +246,7 @@ One pull request, `fy2008-q2-readings/a-corrections`, on `main`:
 Opus builds it, tests first, and Codex verifies and reviews it with
 `codex-review pr fy2008-q2-readings main`. Its commits go in this order, each with the gates
 passing: the kit (shapes 1 to 3), the records file and the gate (shapes 4, 5 and 7), then the
-three records with every pin they move (shapes 6 and 8).
+three records with every pin they move (shapes 6, 8 and 9).
 
 Files it may touch:
 
@@ -239,8 +256,8 @@ Files it may touch:
   `core/parse_plan.py`, `core/checks/run.py`, `core/release/provenance.py`,
   `core/release/proof.py`, `core/release/rows.py`, `core/release/encode.py`,
   `core/release/plan.py`, `shell/report.py`, `shell/cli.py`, and their tests.
-- Data: `data/records/qcmr/qcmr_2007_12_31.toml` and `data/catalog.toml`, whose note on FY2008
-  Q2 changes from why it is withheld to what its rows hold.
+- Data: `data/records/qcmr/qcmr_2007_12_31.toml`, and `data/catalog.toml`, which loses its note
+  on FY2008 Q2 (shape 9).
 - The twelve tests of fact 7: in `tests/test_positions_checks.py`, the three that R8 and R9
   name; in `tests/test_positions_names.py`, the two P1 tests; in
   `tests/test_positions_release_plan.py`, `test_the_plan_releases_every_edition_but_fy2008_q2`,
@@ -249,9 +266,9 @@ Files it may touch:
   `test_no_file_of_the_plan_of_the_76_tables_holds_a_withheld_cell_or_a_row_of_fy2008_q2`,
   `test_the_plan_of_the_76_tables_gives_the_pinned_data_files`, and the two that use `left_out`.
   Each keeps what it proves of the other editions and of the withheld cells of decision 32.
-- Also `tests/test_catalog_data.py`, `tests/test_evidence.py` and `tests/test_held_reports.py`.
-  The last reads the bucket, so the owner of the pull request runs it with `.env` and records
-  the run.
+- Also `tests/test_catalog_data.py`, `tests/test_evidence.py`, `tests/test_held_reports.py` and
+  `tests/golden/canary_manifest.json`. The golden manifest is rebuilt with the command of
+  `docs/progress.md`, and its diff is the one note of shape 9 and no sha of a data file.
 - Docs: `docs/design.md`, `docs/deviations/step-07.md`, `docs/progress.md`,
   `docs/followups.md`, `docs/evidence/resolved/qcmr_positions.tsv`,
   `docs/evidence/crops/qcmr_positions_resolved.tsv`, `docs/evidence/coverage.tsv` and
@@ -259,14 +276,31 @@ Files it may touch:
 
 No word fixture changes and none is regenerated. Nothing under `../gov-budget-data` is touched.
 
+`tests/test_held_reports.py` skips without `DATADESK_HELD_PDFS` and without the archive's
+settings, and a worktree has no `.env`. The Build session runs it from the worktree's root as
+`uv run --env-file /Users/nhand/DataProjects/phillyledger/.env pytest tests/test_held_reports.py`,
+with `DATADESK_HELD_PDFS` naming a folder that holds the 76 archived reports. The pull request
+quotes pytest's summary line, with both tests passed and none skipped. The words of the scans
+come from the 52 archived envelopes, so no run calls Textract and none spends.
+
 ## The release
 
-After the pull request is verified, the Build session draws the edition's sheet with `datadesk
-readings` and sends it to the owner, since a reading is released only after his look at its
-sheet (decision 30). It then runs the dry run with the id of the day, shows him R15's lines,
-and publishes only on his go typed in that session, with the diff's sha if the command asks for
-one. It reads both buckets back and records the release in `docs/progress.md` in a commit that
-changes only Markdown, as S7-I did. The landing is the owner's.
+The order is fixed, and each stop is the owner's.
+
+1. Before the build, he answers the two questions below, with his go.
+2. The pull request is built and verified: the gates, Codex's review, the fix round and the
+   Fable read.
+3. The Build session draws the edition's sheet with `datadesk readings` and sends it to him,
+   since a reading is released only after his look at its sheet (decision 30).
+4. It runs the dry run at the verified head, with a release id that no release holds.
+   `plan_release` refuses the previous release's id as `release_id_taken`, and `2026.12.11` is
+   taken. It shows him R15's lines.
+5. It publishes only on his go typed in that session, with `--accept-diff` and the sha of the
+   dry run's diff. The release is published from the verified head and before the landing, as
+   `2026.12.11` was. Until it is published, FY2008 Q2 stays withheld.
+6. It reads both buckets back, and records the release's id and date in `docs/progress.md` in a
+   commit that changes only Markdown, as S7-I did.
+7. The landing is the owner's.
 
 ## The design
 
@@ -275,22 +309,25 @@ The pull request changes these, and each must be true of the code at its head:
 - Section 16: decision 36's row gains what the build worked out, marked as such. A new section
   16.4, "The corrected reading (decision 36)", holds shapes 2 to 4 as rules, and says that
   clause 1 of section 16.2 stands for every `ReviewedReading`.
+- Decision 35's row loses the sentence "S7-G's crops show the digits as Textract read them",
+  which stands after the mark and is not his words (follow-up 89-12). His words stay.
 - Sections 2.1 and 3.1: `CorrectedReading`, `CellReading`, `Reading.CORRECTED`, the `Amount`
-  rule, `LOOK_ALIKE_DIGITS`, `digits_corrected`, `correction_ok`, and the two functions' types.
+  rule, `LOOK_ALIKE_DIGITS`, `correction_ok`, and the two functions' types.
 - Sections 2.2 and 3.2: the `[[correction]]` array, `unproven_correction`, the release row of a
-  corrected cell, and the third note.
+  corrected cell, and the two counting notes' words.
 - Section 4.5: the sentence that a note says why FY2008 Q2 is withheld goes.
 - Section 8.3: `arithmetic` covers a corrected value, and the resolved file's kinds gain
   `corrected`.
 - Section 9: a row for `unproven_correction`.
 - Section 12: the estimates of `lex.py` and `records.py`, which stand at 251 against 230 and at
   140 against 140 today.
-- Section 15, step 7: its check keeps its words, and one sentence follows it: "Decision 36
-  ended the withholding on December 11, 2026: `docs/plans/fy2008-q2-readings.md` gives FY2008
-  Q2 three corrected readings, and all 76 editions release." Question 1 asks the owner for it.
+- Section 15, step 7: its check keeps its words, and one sentence follows it: "Decision 36 of
+  December 11, 2026 ends the withholding: FY2008 Q2 has three corrected readings
+  (`docs/plans/fy2008-q2-readings.md`), and the plan of the 76 tables releases all 76
+  editions." Question 1 asks the owner for it.
 - Section 17.3: the line on FY2008 Q2 says what is left, the 40 null readings.
 - `docs/followups.md`: 88-1 is settled by the correction of City Planning Commission's cell,
-  and 89-12 by the new row. 88-2 and 88-3 stand.
+  and 89-12 by the cut above. 88-2 and 88-3 stand.
 
 ## Questions for the owner
 
@@ -313,7 +350,10 @@ Each is the recommended choice, and a later release can replace it.
   stay in the record that `review_id` names, and no release file holds them.
 - A corrected cell in a passing sum has proof `arithmetic`, as a reviewed one has.
 - `read_by` is `owner`, as the evidence files write "owner 2026-12-11".
-- The wording of the third note and of the catalog's note on FY2008 Q2.
+- The words of the two counting notes, and that the catalog's note on FY2008 Q2 goes with no
+  note in its place.
+- A correction keeps the sign and the point the scan read. A cell whose sign or point the scan
+  lost takes a plain reading or a null one.
 - FY2008 Q2 publishes 42 values that no passing check reads, as `unchecked`, since each of
   their sums has a cell with no value (fact 6). It publishes 446 values as Textract read them
   with a tied sum, though the scan fills its 5s, 6s and 8s (follow-up 88-3).
@@ -323,13 +363,15 @@ Each is the recommended choice, and a later release can replace it.
 - **The check stage reads each reading again.** `verify_cell_provenance` looks a cell's reading
   up by `review_id` and applies it. A correction it is not given is `provenance_mismatch`
   (`core/release/provenance.py`, lines 88 to 97). R6 pins it.
-- **Shape 4 needs no gate.** `proof_of` reads `Gate.covered`, and the new finding is part of
-  the gate. The rule is stated on the report alone so the two do not wait on each other.
+- **Shape 4 waits on no gate.** `proof_of` reads `Gate.covered`, and the new finding is part of
+  the gate. So the rule reads the parsed tables and the report's results, before any
+  acknowledgment is matched.
 - **The codecs read one form of each field.** `decode_csv` and `decode_parquet` must read
   `corrected`, and `RELEASE_2026_12_02` and `PINNED_DATA_FILES` of the 20 editions must not
-  move. If the canary's golden manifest moves, the diff says why.
-- **A correction above the floor.** Two of the three words are above the floor of 95 and lex as
-  an `Amount`. The third is under it and `Unreadable` until its record applies. R3 covers both.
+  move.
+- **All three words lex as an `Amount`.** `1,766` at 97.1 and `67` at 96.8 are above the floor
+  of 95. `63` at 77.3 is under it, and would be floored to `Unreadable` if no record were
+  accepted. R3 covers both, and the refusal of a cell that reads as no number.
 - **The loader's date.** `read_on` is a TOML date, as `reviewed_on` of an acknowledgment is
   (`shell/loaders/acks.py`).
 - **Sizes.** `core/checks/run.py` stands at 202 against 150 and `core/release/plan.py` at 299
@@ -341,3 +383,27 @@ Codex verifies and reviews the pull request in one pass with
 `codex-review pr fy2008-q2-readings main`. Its sandbox has no network, so R15 and the run of
 `tests/test_held_reports.py` are proven by the Build session, which records each run in the
 pull request.
+
+## Codex review
+
+Codex reviewed this plan at `b2f6f66` on December 11, 2026
+(`.codex-review/fy2008-q2-readings-plan-b2f6f66d.md`). It reproduced the 75 passing gates, the
+four open failures, the three words with their boxes and confidences, and, with the three
+values set in memory, the 278 results, the one covered failure and the proof counts of fact 6.
+It raised 13 findings. Each was confirmed by a run or by the quoted lines, and all 13 are kept.
+
+| # | Finding | How it was confirmed | What changed |
+| --- | --- | --- | --- |
+| 1 | The check report cannot find a corrected cell: an `Operand` holds no reading kind and no record id | `docs/design.md`, the `Operand` and `CheckReport` of section 2.1. A run of the sketch's rows found four reviewed cells of FY2008 Q2 that no `PASS` reads, Board of Pensions `prior_general` among them | Shape 4 lists the corrected cells from the parsed tables and looks them up in the results. R7 gains a correction no result reads and a reviewed `Amount` with no `PASS` |
+| 2 | A covered `MISSING_TOTAL` could carry a correction | `CheckReport.failures()` is "FAIL and MISSING_TOTAL" | Shape 4 names `report.failures()`. R7 gains a covered `FAIL` and a covered `MISSING_TOTAL`, each beside a `PASS` |
+| 3 | R8 did not hold the rest of the records file, and named no id for two records | The Atwater Kent Museum reading's reason could change with every count kept. Codex's command gives `52a3e25f...` for the file less the confirming reading | Shape 8 names the three ids and the sha. R8 gains the test of the rest of the file and of each reason |
+| 4 | R10 left the checks file of the other editions unheld | A run on the sketch: the checks file less the 278 results of FY2008 Q2 encodes to the sha of `2026.12.11` | R10 sets all three files back |
+| 5 | R11 left the proof of 557 rows unheld | `test_every_released_cell_is_proven_by_arithmetic_and_bound_by_its_caption` reads the 20 newer editions alone | R11 gains the proof of each row, in both files, and the four counts. R3 gains the operand's evidence |
+| 6 | `NEEDED` lists columns and no kinds | `tests/test_evidence.py`, lines 34 and 69 to 76 | R12 adds the kind to `KINDS` alone, with its own rules in both evidence tests |
+| 7 | The golden manifest holds the catalog's note and was not among the files | `tests/golden/canary_manifest.json`, line 43, and `tests/test_canary.py`, line 87 | Shape 9, and the file is listed with the diff it may show |
+| 8 | The release could come before what decision 36's row set, and the day's id is taken | The row said "Until that pull request lands". `plan_release` gives `release_id_taken` for the previous id | "The release" fixes the order and says the release comes before the landing, as `2026.12.11` did. The row and the sentence of section 15 say so, and R15 names `--accept-diff` |
+| 9 | Shape 2 let a correction add a sign or a point | Clauses 4 and 5 of section 16.2 | `correction_ok` compares the two numbers: one sign, one exponent, as many digits. `digits_corrected` is gone |
+| 10 | The null rows' note is false of 33 of the 40 | `core/release/plan.py`, lines 491 to 494, and 33 reasons that say "cannot be read with confidence" | Shape 6 gives new words, and R11 holds them |
+| 11 | Both held-report tests can skip | `tests/test_held_reports.py`, lines 28 to 37 and 62 to 66 | "The pull request" says how the run is made and what the pull request quotes |
+| 12 | The three words all lex as an `Amount`, so none tests an `Unreadable` | `assemble.py` applies an accepted record before the floor. Codex's probe gave `Amount` for all three | A correction takes an `Amount` alone. R3 refuses `6B` and runs a count column |
+| 13 | Follow-up 89-12's sentence stood in decision 35's row | `docs/followups.md`, 89-12 | "The design" cuts the sentence |
