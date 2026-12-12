@@ -26,7 +26,8 @@ from pdfplumber.page import Page as PlumberPage
 from checkedtables.kinds import SourceKind
 from checkedtables.refs import Box, Sha256, WordRef
 from checkedtables.words import Document, Page, Rule, Word, WordSource
-from datadesk.shell.ports import EffectError
+from datadesk.core.records import Turn
+from datadesk.shell.ports import EffectError, Rendered
 
 WORDS = 2
 OPTIONS = MappingProxyType(
@@ -87,19 +88,21 @@ class PdfPlumberReader:
             raise EffectError(f"the file has no page {min(missing)}")
         return Document(sha256, read)
 
-    def render(self, pdf: bytes, page: int, dpi: int) -> bytes:
-        """Return the whole page as a PNG at `dpi`, drawn by pdfplumber's `to_image`.
+    def render(self, pdf: bytes, page: int, dpi: int, turn: Turn) -> Rendered:
+        """Draw the whole page as a PNG at `dpi` with pdfplumber's `to_image`, in its frame.
 
-        The image is the page in the upright frame that `words` uses, at `dpi` / 72 pixels to
-        the point. It keeps every color pdfium draws.
+        The frame is `_frame`'s: the one `words` uses for a page with glyphs, and the page's
+        ``/Rotate`` turned on by `turn` for a page with none. The image has `dpi` / 72 pixels
+        to the point and keeps every color pdfium draws. The width, the height and the rotation
+        are pdfplumber's, in that frame.
 
         Raises
         ------
         EffectError
-            When the file lacks the page or the page's rotation is not an integer, and for any
-            error the libraries raise.
+            When the file lacks the page, the page's rotation is not an integer, or `turn` is
+            not `Turn.NONE` on a page with glyphs, and for any error the libraries raise.
         """
-        return _guarded(f"page {page}", partial(_png, _page_at(pdf, page), dpi))
+        return _guarded(f"page {page}", partial(_drawn, _page_at(pdf, page), dpi, turn))
 
     def tool(self) -> str:
         """Return the tool string of every page that `words` reads.
@@ -147,8 +150,8 @@ def _page_at(pdf: bytes, number: int) -> PlumberPage:
     return page
 
 
-def _frame(page: PlumberPage) -> int:
-    """Return the rotation that reads the page's glyphs upright, its upright frame.
+def _frame(page: PlumberPage, turn: Turn) -> int:
+    """Return the rotation that sets the page upright, its upright frame.
 
     pdfminer gives each glyph's matrix in the frame of the page as shown. A glyph drawn a
     quarter turn has a matrix ``(a, b, c, d)`` whose ``b`` and ``c`` outweigh ``a`` and ``d``
@@ -156,8 +159,11 @@ def _frame(page: PlumberPage) -> int:
     sideways P-1 pages does with ``(0, 1, -1, 0)``, and down the page when ``b`` is below 0.
     When more than half of the page's glyphs run one of those ways, the frame is a quarter turn
     on from ``/Rotate``, clockwise for glyphs that run up and counterclockwise for glyphs that
-    run down (step 7 plan, fact 7). Any other page, one with no glyph included, keeps its
-    ``/Rotate``.
+    run down (step 7 plan, fact 7). Any other page with glyphs keeps its ``/Rotate``. A page
+    with no glyph, such as a scan, has nothing to read its frame from, so its frame is its
+    ``/Rotate`` turned on by `turn`, which a person read from the drawn page (fact 18). A
+    `turn` other than `Turn.NONE` on a page with glyphs raises ValueError, since the glyphs
+    give the frame and the turn would go unread.
 
     pdfplumber gives the number the page's ``/Rotate`` holds, while pdfminer lays the page out
     by that number read as an integer, and as 0 when it is not one. So a rotation that is not
@@ -166,9 +172,15 @@ def _frame(page: PlumberPage) -> int:
     """
     if not isinstance(page.rotation, int):
         raise ValueError(f"the page's rotation {page.rotation!r} is not an integer")
-    turns = Counter(turn for char in page.chars if (turn := _turn(char["matrix"])))
-    turn = next((turn for turn, glyphs in turns.items() if 2 * glyphs > len(page.chars)), 0)
-    return (page.rotation + turn) % 360
+    if not page.chars:
+        return (page.rotation + turn) % 360
+    if turn is not Turn.NONE:
+        raise ValueError(
+            f"a turn of {turn} on a page whose {len(page.chars)} glyphs give its frame"
+        )
+    turns = Counter(each for char in page.chars if (each := _turn(char["matrix"])))
+    glyphs = next((each for each, count in turns.items() if 2 * count > len(page.chars)), 0)
+    return (page.rotation + glyphs) % 360
 
 
 def _turn(matrix: tuple[float, ...]) -> int:
@@ -179,14 +191,14 @@ def _turn(matrix: tuple[float, ...]) -> int:
     return 0
 
 
-def _upright(page: PlumberPage) -> PlumberPage:
+def _upright(page: PlumberPage, turn: Turn) -> PlumberPage:
     """Return pdfplumber's page in its upright frame.
 
     A page whose frame is not its ``/Rotate`` is built again from pdfminer's page with
     ``/Rotate`` set to the frame, which both pdfplumber and pdfminer read, so the words, the
     rules, the width and the height all come in that frame.
     """
-    frame = _frame(page)
+    frame = _frame(page, turn)
     if frame == page.rotation:
         return page
     built = page.page_obj
@@ -200,7 +212,7 @@ def _page(page: PlumberPage, sha256: Sha256, source: WordSource) -> Page:
     Each value has the type the kit declares. pdfplumber gives a whole-number width or height,
     such as 792, as an `int`, and the page holds it as a `float`.
     """
-    page = _upright(page)
+    page = _upright(page, Turn.NONE)
     number = page.page_number
     words = tuple(
         Word(
@@ -245,18 +257,20 @@ def _rule(box: Box) -> Rule | None:
     return None
 
 
-def _png(page: PlumberPage, dpi: int) -> bytes:
-    """Return the PNG of the page in its upright frame.
+def _drawn(page: PlumberPage, dpi: int, turn: Turn) -> Rendered:
+    """Draw the page in its upright frame, with its size and rotation in that frame.
 
     pdfium draws the page by the ``/Rotate`` of the file's bytes. ``/Rotate`` counts clockwise
     and PIL's `rotate` counterclockwise, so the image turns by the page's rotation less its
     frame.
     """
+    upright = _upright(page, turn)
     shown = page.to_image(resolution=dpi)
-    shown.original = shown.original.rotate(page.rotation - _frame(page), expand=True)
+    shown.original = shown.original.rotate(page.rotation - upright.rotation, expand=True)
     image = BytesIO()
     shown.reset().save(image, format="PNG", quantize=False)
-    return image.getvalue()
+    width, height = float(upright.width), float(upright.height)
+    return Rendered(image.getvalue(), width, height, upright.rotation)
 
 
 def _guarded[T](what: str, read: Callable[[], T]) -> T:

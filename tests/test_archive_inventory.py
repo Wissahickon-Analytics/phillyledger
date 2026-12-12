@@ -8,6 +8,8 @@ from datadesk.core.context import RepoSnapshot
 from datadesk.core.domain import DocumentVersion, EditionKey, Period, Via
 from datadesk.core.fetch import INDEX_PATH
 from datadesk.core.index import parse_index, render_index
+from datadesk.core.parse_plan import ParseSnapshot, plan_parse
+from datadesk.core.records import Turn
 from datadesk.shell.gather import gather_repo
 
 REPO = Path(__file__).parents[1]
@@ -106,3 +108,31 @@ def test_each_edition_whose_cover_prints_no_period_has_one_word_source_of_ocr_on
     assert {sha: EDITIONS[edition].stem() for sha, edition in unread.items()} == filed
     lines = {version.sha256: version for version in indexed()}
     assert [lines[sha].printed_period for sha in unread] == [None] * 26
+
+
+def test_with_no_envelope_the_26_scans_wait_on_their_52_pages_and_none_reads_its_text_layer() -> (
+    None
+):
+    repo = gather_repo(REPO)
+    assert isinstance(repo, RepoSnapshot), repo
+    scans = {Sha256(row["sha256"]) for row in inventory() if not row["page1_period"]}
+    plan = plan_parse(ParseSnapshot(repo.index, repo.records, frozenset(), "tool", frozenset()))
+    assert len(scans) == 26
+    assert {each.version.sha256 for each in plan.waiting} == scans
+    declared = {
+        (record.doc_sha256, number, record.turn)
+        for file in repo.records.files
+        for record in file.table_pages
+        for number in range(record.first, record.last + 1)
+    }
+    missing = [(page.doc_sha256, page.number, page.turn) for page in plan.ocr_missing]
+    assert (len(missing), set(missing)) == (52, declared)
+    edition = {version.sha256: version.edition.id() for version in indexed()}
+    assert [(edition[sha], number) for sha, number, turn in missing if turn is Turn.NONE] == [
+        ("qcmr:2007-09-30:none", 40),
+        ("qcmr:2007-09-30:none", 41),
+        ("qcmr:2007-12-31:none", 39),
+        ("qcmr:2007-12-31:none", 40),
+    ]
+    assert {job.doc_sha256 for job in plan.extract} == set(edition) - scans
+    assert [job.doc_sha256 for job in plan.parse if job.doc_sha256 in scans] == []

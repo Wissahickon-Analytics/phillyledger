@@ -4,3 +4,12 @@ doc_sha256 = "0511ea204dbaae70ad978a9d35e7906cd2b50ca603a1b7b308300b631e4a88b7"
 pages = []
 source = "ocr"
 reason = "The report is a scan. No page of Table P-1 has a text layer, so its words come from OCR (docs/plans/step-07.md, fact 5)."
+
+[[table_pages]]
+id = "qcmr_2013_03_31_p1"
+doc_sha256 = "0511ea204dbaae70ad978a9d35e7906cd2b50ca603a1b7b308300b631e4a88b7"
+table = "qcmr_positions"
+first = 37
+last = 38
+turn = 90
+reason = "The report is a scan, so no text shows the TABLE P-1 band. Each page prints the title of Table P-1 for this period, and a person read the pages and their turn from the drawn pages on December 5, 2026 (docs/plans/step-07.md, facts 5 and 18)."

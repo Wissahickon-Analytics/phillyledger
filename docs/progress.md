@@ -12,7 +12,7 @@ Every session reads this file first, so it stays short.
 | 4 | Words: PDF adapter, word cache, codec | check passed | `step-04/a-font-code-cells`, `step-04/b-codec-cache`, `step-04/c-words`, `step-04/d-fixtures`, `step-04/e-crops` | November 26, 2026, head `3c3d6df`, run 45927301261, and the owner's words on the row crops |
 | 5 | QCMR positions parser, registry, row schemas, column vocabulary | check passed | `step-05/a-raised-marks`, `step-05/b-cut`, `step-05/c-rows`, `step-05/d-registry`, `step-05/e-positions`, `step-05/f-vocabulary` | November 28, 2026, head `6848f2e`, run 46194041311 |
 | 6 | Checks, gate and release for positions (first release-quality dataset) | check passed; the store's contract suite ran on the release bucket on December 1, 2026, and release `2026.12.02` was published on December 2, 2026 | `step-06/a-check-dsl`, `step-06/b-engine`, `step-06/c-gate`, `step-06/d-check-all`, `step-06/e-release-rows`, `step-06/f-files`, `step-06/g-names`, `step-06/h-plan`, `step-06/i-release`, `step-06/j-cleanup` | December 2, 2026, head `b10dd07`, run 47025122204 |
-| 7 | Older QCMR positions | in progress | `step-07/a-archive`, `step-07/b-reader`, `step-07/c-text-editions` | |
+| 7 | Older QCMR positions | in progress | `step-07/a-archive`, `step-07/b-reader`, `step-07/c-text-editions`, `step-07/d-ocr` | |
 | 8 | Cash, O-2, O-3, source comparison, `suggest` | not started | | |
 | 9 | Monthly City and School collections | not started | | |
 | 10 | Five tax families | not started | | |
@@ -270,6 +270,23 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   `_title_findings` 24, its two patterns 2 and the import of `MONTHS` 1. ruff's formatter puts
   each of the five parts of `parse`'s findings on a line of its own, 6 more, and the band's
   pattern takes 1. `core/fetch.py` holds 187 (230).
+- **The OCR path of the scans** (December 5, 2026, S7-D). Each of the 26 scans has a
+  `[[table_pages]]` record beside its `[[word_source]]`, with its two P-1 pages and the turn
+  that sets them upright. A scan's words come from the envelope of one Textract response for
+  each declared page, at `ocr/<sha>/<page>/<hash>.json` in the archive bucket, and a scan with
+  a page that has no envelope stops its own gate with `ocr_missing`. `datadesk ocr` prints the
+  pages that lack one, and only `--spend` calls Textract. Until the envelopes exist, each scan's
+  gate holds two `ocr_missing` findings. A test that builds a scan writes its own records file,
+  since the checkout's records name the City's shas. Counted as design section 12 counts:
+  `core/ocr.py` 119 lines (estimate 90), `shell/adapters/textract.py` 43 (80),
+  `shell/run_ocr.py` 26 (50), `core/records.py` 130 (370 with `shell/loaders/records.py`, which
+  holds 132), `core/parse_plan.py` 109 (215), `core/context.py` 117 (80),
+  `core/checks/run.py` 151 (150), `shell/run_parse.py` 65 (90), `shell/ports.py` 72 (80),
+  `shell/settings.py` 62 (50), `shell/report.py` 186 (140) and `shell/cli.py` 498 (246).
+  `core/ocr.py` runs 29 past its estimate: the envelope's ten keys take 14 lines, one to a line
+  as ruff's formatter puts them, and its three strict readers 10. `shell/cli.py`
+  held 431 at the head of S7-C, and the `ocr` command, `ocr_command`, the OCR fixture path and
+  their imports add 67.
 - **The archive bucket from a worktree** (November 24, 2026, step 3, S3-E). The archive bucket
   on R2 holds the 76 QCMR reports from FY2008 Q1 to FY2026 Q4, each under
   `pdf/<sha[:2]>/<sha>.pdf`, and `index.jsonl` lists them. S7-A's run added the 56 before

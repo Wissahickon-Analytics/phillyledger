@@ -7,6 +7,7 @@ from typing import Protocol
 from checkedtables.refs import Sha256
 from checkedtables.words import Document
 from datadesk.core.parse_plan import WordKey
+from datadesk.core.records import Turn
 
 
 @dataclass(frozen=True, slots=True)
@@ -109,6 +110,56 @@ class ObjectStore(Protocol):
         """
         ...
 
+    def list(self, prefix: str) -> tuple[str, ...]:
+        """Return every key that starts with `prefix`, sorted.
+
+        Its one caller is the parse plan, which lists the archived OCR envelopes once.
+
+        Raises
+        ------
+        EffectError
+            When the listing fails.
+        """
+        ...
+
+
+class OcrService(Protocol):
+    """Read the words of one page image, a call that costs money."""
+
+    def analyze(self, page_png: bytes, config: str) -> bytes:
+        """Return the service's raw response to the PNG of one page, as the service sent it.
+
+        `config` names what the service is asked, and the adapter refuses one it does not make.
+
+        Raises
+        ------
+        ValueError
+            When the adapter does not make the call `config` names.
+        EffectError
+            When the call fails.
+        """
+        ...
+
+
+@dataclass(frozen=True, slots=True)
+class Rendered:
+    """One page drawn as an image, with the page's size in the frame it was drawn in.
+
+    Attributes
+    ----------
+    png : bytes
+        The whole page as a PNG.
+    width, height : float
+        The page's size in points, in the frame of the image.
+    rotation : int
+        The page's ``/Rotate`` in that frame, its upright frame.
+    """
+
+    png: bytes
+    width: float
+    height: float
+    rotation: int
+
 
 class PdfReader(Protocol):
     """Read the text, words and drawn rules a PDF prints, and draw its pages."""
@@ -136,13 +187,17 @@ class PdfReader(Protocol):
         """
         ...
 
-    def render(self, pdf: bytes, page: int, dpi: int) -> bytes:
-        """Return the whole 1-based `page` as a PNG at `dpi`, for OCR and review images.
+    def render(self, pdf: bytes, page: int, dpi: int, turn: Turn) -> Rendered:
+        """Draw the whole 1-based `page` at `dpi` in its upright frame, for OCR and review images.
+
+        A page with glyphs takes its frame from them, as `words` does. A page with none takes
+        its ``/Rotate`` turned on by `turn`, which a `TablePages` record gives.
 
         Raises
         ------
         EffectError
-            When the file lacks the page, or the reader cannot draw it.
+            When the file lacks the page, the reader cannot draw it, or `turn` is not
+            `Turn.NONE` on a page whose glyphs give its frame.
         """
         ...
 
@@ -192,7 +247,9 @@ class Deps:
     A command builds each port it has an input for. `http` is None for a command that sends no
     request, as `check` and `release`, which have no saved folder. `public` is None for a
     command that reads and writes no release, as `fetch` and `check`, so only `release` needs
-    the release bucket's variable. An executor takes either through `given`.
+    the release bucket's variable. `ocr` is None for every command but ``ocr --spend``, so no
+    other command builds a client that can spend and only that one needs the Textract
+    variables. An executor takes each through `given`.
 
     Attributes
     ----------
@@ -202,6 +259,8 @@ class Deps:
         The word cache.
     public : ObjectStore or None
         The release bucket, which holds each release folder and the pointer (decision 22).
+    ocr : OcrService or None
+        The OCR service, which costs money for each page.
     """
 
     http: Http | None
@@ -209,6 +268,7 @@ class Deps:
     pdf: PdfReader
     cache: LocalCache
     public: ObjectStore | None
+    ocr: OcrService | None
 
 
 def given[T](port: T | None, name: str) -> T:

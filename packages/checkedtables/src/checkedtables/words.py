@@ -86,8 +86,9 @@ class Page:
     source : WordSource
         The tool that read every word on the page.
     words : tuple[Word, ...]
-        The words, each from this file and page, each with its own ref, and none with an OCR
-        confidence on a text layer page.
+        The words, each from this file and page, each with its own ref. On a text layer page no
+        word has an OCR confidence. On an OCR page every word has one and none has a style,
+        since OCR reads no font.
     rules : tuple[Rule, ...]
         The drawn lines.
 
@@ -95,8 +96,8 @@ class Page:
     ------
     ValueError
         When `doc_sha256` is not a `Sha256`, `number` is below 1, a word's ref names another file
-        or another page, two words share a ref, or a word on a text layer page carries an OCR
-        confidence.
+        or another page, two words share a ref, a word on a text layer page carries an OCR
+        confidence, or a word on an OCR page has no confidence or has a style.
     """
 
     doc_sha256: Sha256
@@ -123,8 +124,15 @@ class Page:
             if word.ref in seen:
                 raise ValueError(f"two words on page {self.number} share the ref {word.ref}")
             seen.add(word.ref)
-            if self.source.kind is SourceKind.TEXT_LAYER and word.confidence is not None:
-                raise ValueError(f"word {word.ref} has an OCR confidence on a text layer page")
+            match self.source.kind:
+                case SourceKind.TEXT_LAYER if word.confidence is not None:
+                    raise ValueError(f"word {word.ref} has an OCR confidence on a text layer page")
+                case SourceKind.OCR if word.confidence is None:
+                    raise ValueError(f"word {word.ref} has no OCR confidence on an OCR page")
+                case SourceKind.OCR if word.bold is not None:
+                    raise ValueError(f"word {word.ref} has a style on an OCR page")
+                case _:
+                    pass
 
 
 @dataclass(frozen=True, slots=True)

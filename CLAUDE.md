@@ -121,6 +121,18 @@ Step 1 creates these. Keep this list true as tooling changes.
   at 200 dpi to `<folder>/pages/`, the band of each row with a `page_label` to `<folder>/rows/`,
   and `<folder>/sheet.png` once every row has its crop label and values. It caches the words in
   `.cache/words` and only reads the bucket. Keep its images out of git.
+- `uv run --env-file .env datadesk ocr` lists the archived OCR envelopes and prints each
+  declared page of a scan that has none, with its turn and the key its envelope would take. It
+  needs the four `DATADESK_R2_*` variables, only reads the bucket and calls no service. With
+  `--spend` it also needs `DATADESK_TEXTRACT_ACCESS_KEY_ID`, `DATADESK_TEXTRACT_SECRET_ACCESS_KEY`
+  and `DATADESK_TEXTRACT_REGION` in `.env`, calls Textract once for each page it prints, which
+  costs money and needs the owner's go (hard rule 8), and writes each envelope to the archive
+  bucket, which needs his go too.
+- `DATADESK_CONTRACT_TEXTRACT_SPEND=1 uv run --env-file .env pytest
+  packages/datadesk/tests/shell/test_ocr_service_contract.py` is the approved run of the Textract
+  half of the OCR contract test. When the first declared page has no envelope, it calls Textract
+  once and writes the envelope to the archive bucket, so it needs the owner's go. Without
+  `DATADESK_CONTRACT_TEXTRACT_SPEND=1` that half skips, even with every Textract variable set.
 - `uv run --env-file .env datadesk check` parses and checks every edition the index holds and
   prints each edition's gate. It exits 1 when one gate does not pass. It caches the words in
   `.cache/words` and only reads the bucket.

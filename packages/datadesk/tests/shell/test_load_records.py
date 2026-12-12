@@ -1,3 +1,4 @@
+from dataclasses import replace
 from datetime import date
 
 import pytest
@@ -7,7 +8,7 @@ from checkedtables.refs import Sha256
 from checkedtables.table import Severity
 from datadesk.core.context import Refused
 from datadesk.core.domain import ArchiveIndex, DocumentVersion, EditionKey, Period
-from datadesk.core.records import RecordsFile, RepoRecords, WordSourcePlan
+from datadesk.core.records import RecordsFile, RepoRecords, TablePages, Turn, WordSourcePlan
 from datadesk.shell.loaders.records import load_records
 
 SHA = Sha256("27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182")
@@ -27,6 +28,18 @@ source = "ocr"
 reason = "{REASON}"
 """
 PLAN = WordSourcePlan("qcmr_2007_12_31_ocr", SHA, (), SourceKind.OCR, None, REASON)
+P1 = f"""
+[[table_pages]]
+id = "qcmr_2007_12_31_p1"
+doc_sha256 = "{SHA}"
+table = "qcmr_positions"
+first = 39
+last = 40
+turn = 0
+reason = "{REASON}"
+"""
+PAGES = TablePages("qcmr_2007_12_31_p1", SHA, "qcmr_positions", 39, 40, Turn.NONE, REASON)
+TABLE_PAGES = f"{PATH}:table_pages 1"
 
 
 def version(sha: Sha256, edition: EditionKey) -> DocumentVersion:
@@ -71,7 +84,7 @@ def test_no_records_file_is_no_record() -> None:
             "a = 1" + "0" * 5000 + "\n", [("records_bad_value", PATH)], id="an_integer_too_long"
         ),
         pytest.param(
-            SCAN.replace("word_source", "table_pages"),
+            SCAN.replace("word_source", "note"),
             [("records_unknown_field", PATH)],
             id="a_kind_whose_reader_has_not_landed",
         ),
@@ -186,4 +199,87 @@ def test_a_word_source_whose_sha_is_no_version_of_its_file_s_edition_is_refused(
 ) -> None:
     assert codes(load_records([(PATH, SCAN)], ArchiveIndex(indexed))) == [
         ("records_wrong_edition", "qcmr_2007_12_31_ocr")
+    ]
+
+
+def test_load_records_reads_each_table_pages_record_beside_the_word_source_of_its_file() -> None:
+    turned = P1.replace("turn = 0", "turn = 90")
+    assert load_records([(PATH, SCAN + turned)], EMPTY) == RepoRecords(
+        (RecordsFile("qcmr_2007_12_31", (PLAN,), (replace(PAGES, turn=Turn.QUARTER),)),)
+    )
+    assert load_records([(PATH, P1)], EMPTY) == RepoRecords(
+        (RecordsFile("qcmr_2007_12_31", (), (PAGES,)),)
+    )
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        pytest.param(
+            P1.replace("turn = 0", "turn = 45"),
+            [("records_bad_value", TABLE_PAGES)],
+            id="a_turn_of_45",
+        ),
+        pytest.param(
+            P1.replace("turn = 0", "turn = 360"),
+            [("records_bad_value", TABLE_PAGES)],
+            id="a_turn_of_360",
+        ),
+        pytest.param(
+            P1.replace("turn = 0", "turn = -90"),
+            [("records_bad_value", TABLE_PAGES)],
+            id="a_turn_of_minus_90",
+        ),
+        pytest.param(
+            P1.replace("turn = 0", 'turn = "90"'),
+            [("records_wrong_type", TABLE_PAGES)],
+            id="a_turn_that_is_text",
+        ),
+        pytest.param(
+            P1.replace("turn = 0", "turn = 90.0"),
+            [("records_wrong_type", TABLE_PAGES)],
+            id="a_turn_that_is_a_float",
+        ),
+        pytest.param(
+            P1.replace("turn = 0\n", ""),
+            [("records_missing_field", TABLE_PAGES)],
+            id="no_turn",
+        ),
+        pytest.param(
+            P1.replace("first = 39", "first = 41"),
+            [("records_bad_value", TABLE_PAGES)],
+            id="pages_that_are_not_a_run",
+        ),
+        pytest.param(
+            P1 + P1.replace("_p1", "_again").replace("last = 40", "last = 41"),
+            [("records_two_table_pages", f"{SHA}:qcmr_positions")],
+            id="two_records_of_one_file_and_table",
+        ),
+        pytest.param(
+            SCAN + P1.replace("_p1", "_ocr"),
+            [("records_duplicate_id", "qcmr_2007_12_31_ocr")],
+            id="an_id_of_a_word_source",
+        ),
+    ],
+)
+def test_load_records_refuses_a_table_pages_record_it_cannot_use(
+    text: str, expected: list[tuple[str, str]]
+) -> None:
+    assert codes(load_records([(PATH, text)], EMPTY)) == expected
+
+
+def test_two_table_pages_records_of_one_file_for_two_tables_load() -> None:
+    cash = P1.replace("_p1", "_cash").replace("qcmr_positions", "qcmr_cash")
+    loaded = load_records([(PATH, P1 + cash)], EMPTY)
+    assert isinstance(loaded, RepoRecords)
+    assert [record.table for record in loaded.files[0].table_pages] == [
+        "qcmr_positions",
+        "qcmr_cash",
+    ]
+
+
+def test_a_table_pages_record_whose_sha_is_no_version_of_its_file_s_edition_is_refused() -> None:
+    index = ArchiveIndex((version(OTHER, DECEMBER),))
+    assert codes(load_records([(PATH, P1)], index)) == [
+        ("records_wrong_edition", "qcmr_2007_12_31_p1")
     ]

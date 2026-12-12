@@ -1,10 +1,11 @@
 """What the shell prints and draws for a person to look at.
 
 Design section 12.3 gives this module the printing of findings, plans and gates: the gate of
-each checked edition, which `datadesk check` prints, and a release plan, which `datadesk
-release` prints. Step 4 put the crop check here first (step 4 plan, shape 13): the crop file,
-which holds what fresh readers typed from images alone, the one rule that finds the line a
-typed label names, and the images that `datadesk crops` writes.
+each checked edition, which `datadesk check` prints, a release plan, which `datadesk release`
+prints, and the pages that `datadesk ocr` would pay for. Step 4 put the crop check here first
+(step 4 plan, shape 13): the crop file, which holds what fresh readers typed from images alone,
+the one rule that finds the line a typed label names, and the images that `datadesk crops`
+writes.
 """
 
 from collections.abc import Sequence
@@ -22,6 +23,7 @@ from checkedtables.lines import Line, group_lines
 from checkedtables.refs import Sha256
 from checkedtables.words import Page
 from datadesk.core.checks.run import CheckedEdition
+from datadesk.core.parse_plan import ParsePlan
 from datadesk.core.release.diff import RowChange, RowDiff, RowState
 from datadesk.core.release.plan import (
     PointerAbsent,
@@ -112,6 +114,25 @@ def render_gates(checked: Sequence[CheckedEdition]) -> str:
         f"{each.dataset} {each.version.edition.id()} {render_text(each.report, each.gate)}"
         for each in checked
     )
+
+
+def render_ocr_plan(plan: ParsePlan) -> str:
+    """Return the pages that ``datadesk ocr --spend`` would ask Textract for, and their count.
+
+    Each page of `plan.ocr_missing` gets a line with its edition, its file's first eight
+    characters, its number, its turn and the key its envelope would take. The last line counts
+    the pages and their files, at one AnalyzeDocument call a page.
+    """
+    editions = {doc.version.sha256: doc.version.edition.id() for doc in plan.waiting}
+    pages = plan.ocr_missing
+    lines = [
+        f"ocr {editions[page.doc_sha256]} {page.doc_sha256[:8]} page {page.number} "
+        f"turn {int(page.turn)}: {page.key}"
+        for page in pages
+    ]
+    files = len({page.doc_sha256 for page in pages})
+    lines.append(f"{len(pages)} pages of {files} files lack an envelope, at one call a page")
+    return "\n".join(lines) + "\n"
 
 
 def render_plan(outcome: ReleasePlanned | ReleaseBlocked) -> str:
