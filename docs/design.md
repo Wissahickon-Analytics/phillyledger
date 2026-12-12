@@ -3164,9 +3164,8 @@ def to_release_rows(dataset: str, scope: Scope, table: Table, cut: CutPages, doc
     # UNCHECKED. An Unreadable that a null reading accepted gives a row with value None,
     # printed the words read, reading REVIEWED, review_id the reading's id, the box of its
     # words and proof UNCHECKED (decision 31). Neither has a CellProof, so check_ids and
-    # ack_ids are empty. An Amount that a CorrectedReading gave has the reading's number as
-    # value, the words read as printed, reading CORRECTED, review_id the record's id and its
-    # proof (decision 36).
+    # ack_ids are empty. An Amount that a CorrectedReading gave has the words read as printed,
+    # reading CORRECTED, review_id the record's id and its proof (decision 36).
     # ValueError for a Dash, a NotApplicable, a Text and an Unreadable that no reading
     # accepted, whose rows step 9 shapes, for a blank cell in a column its page does not
     # print, and for a derived column that `dated_as` refuses
