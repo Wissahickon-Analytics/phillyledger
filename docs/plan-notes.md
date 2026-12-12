@@ -438,12 +438,6 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
   FY2026 Q4, gives a word that holds `(cid:` (`docs/plans/step-04.md`, facts 1 and 2). Step 8
   reads the archived cash pages before it keeps that branch. The OCR reading `ANO` in the same
   quirk is another matter.
-- **The adapter does not turn sideways text, a note for the step that first meets it** (November
-  25, 2026, the step 4 plan). The old backend finds a page whose glyphs mostly run sideways and
-  turns its words and boxes upright (`dominant_sideways_turn` in old `pdfplumber_backend.py`,
-  line 40). Step 4 does not port it, because the 20 P-1 grid pages have rotation 90 and read
-  upright through pdfplumber (`docs/plans/step-04.md`, fact 3 and shape 4). The plan of the first
-  step whose pages need the turn ports it and adds it to the tool string.
 - **Word boxes and `render` use other frames off the origin, a note for the plan of the first
   step that renders or runs OCR on a page outside the 20 grid pages** (November 27, 2026, the
   step 4 cleanup, from pull requests 49 and 51). When a page's media box is off the origin or its
@@ -452,7 +446,8 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
   render, and Codex counted 51 such pages across the 20 reports. A `/CropBox [50 50 562 742]`
   page reads as 612 by 792 and renders as 512 by 692. On page 39 of `qcmr-2021-09-30.pdf`, bbox
   `(-8.39, -8.39, 783.6, 603.6)`, `crops` cuts the band of another row. The 20 grid pages have
-  both boxes at the origin.
+  both boxes at the origin, and so do the 112 P-1 pages of the 56 older reports in the plan of
+  step 7, scans and sideways pages included (S7-B, December 5, 2026).
 - **What step 5 leaves for the step 6 plan** (November 27, 2026, the step 5 plan). Fact, shape
   and answer numbers are those of `docs/plans/step-05.md`.
   - Two rows that shrink as new rows first print, at `2025-09-30` (S5-E, from the Fable read

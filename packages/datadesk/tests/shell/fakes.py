@@ -22,7 +22,7 @@ from datadesk.shell.ports import (
 )
 
 FIXTURE_TOOL = (
-    "pdfplumber==0.11.10;pdfminer.six==20260107;words=1;x_tolerance=2;y_tolerance=2;"
+    "pdfplumber==0.11.10;pdfminer.six==20260107;words=2;x_tolerance=2;y_tolerance=2;"
     'use_text_flow=true;extra_attrs=["fontname"]'
 )
 

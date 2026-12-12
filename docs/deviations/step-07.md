@@ -59,3 +59,20 @@ to `docs/plans/step-07.md`.
   counts, `shell/loaders/records.py` holds 97 lines and `core/records.py` 102. The estimate of
   `core/records.py` included its TOML loaders, so it gives up the 97 the shell module holds, and
   the totals of section 12.4 keep their lines with one more module.
+- **The reader reads a page whose glyphs mostly run sideways in its upright frame** (December 5,
+  2026, S7-B). Shape 4 gives the turn for glyphs that run up the page, as on the 40 sideways P-1
+  pages (fact 7). The build gives glyphs that run down the page the mirror turn, a quarter turn
+  counterclockwise from `/Rotate`, and holds both on built pages. No page of the 76 indexed
+  reports has a majority of such glyphs, so no published value rests on that choice. The reader
+  builds pdfminer's page again with `/Rotate` set to the frame, which pdfplumber and pdfminer
+  both read, and `render` turns pdfium's image to the same frame. So `render` now refuses a
+  rotation that is not an integer, as `words` does. `page1_text` keeps its reading, since no page
+  1 of the 76 reports has most of its glyphs turned. `WORDS` is 2, and each of the 56 fixtures
+  differs from its form at `f0dfe48` in the tool string alone. The old backend's
+  `dominant_sideways_turn` asked for 80 percent of the glyphs and turned each box itself, and
+  the build follows shape 4 instead.
+  `test_no_page_of_an_indexed_qcmr_report_has_near_half_its_glyphs_run_one_way_sideways` finds
+  no page of the 76 held reports with between a quarter and three quarters of its glyphs running
+  one way sideways. The count that the pull request records gives 0.9 percent as the highest
+  share on a page that keeps its `/Rotate`, and 85.4 percent as the lowest on a page that turns.
+  Design sections 2.1, 4 and 11.5.

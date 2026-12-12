@@ -22,6 +22,13 @@ from datadesk.shell.gather import CATALOG_PATH, RECORDS_PATH, REGISTRY_PATH, ROW
 REPO = Path(__file__).parents[1]
 FIXTURES = REPO / FIXTURE_FOLDER
 HELD_PDFS = "DATADESK_HELD_PDFS"
+SIDEWAYS_PAGES = [
+    ("qcmr:2014-03-31:none", 43, 0),
+    ("qcmr:2014-03-31:none", 44, 0),
+    ("qcmr:2015-12-31:none", 35, 90),
+    ("qcmr:2015-12-31:none", 36, 90),
+]
+TITLE = ["TABLE", "P-1", "QUARTERLY", "CITY", "MANAGERS", "REPORT"]
 
 
 def fixture(stem: str) -> ModuleType:
@@ -79,19 +86,14 @@ def test_each_word_fixture_regenerates_byte_identical(tmp_path: Path) -> None:
 
 def test_each_word_fixture_is_the_text_render_fixture_writes_of_its_page() -> None:
     held = held_fixtures()
-    assert len(held) == 56
+    assert len(held) == 60
     for name, data in held.items():
         module = fixture(name.removesuffix(".py"))
         assert render_fixture(module.PAGE).encode("utf-8") == data, name
 
 
-def test_each_p1_page_has_a_fixture_of_its_indexed_sha() -> None:
+def assert_each_page_has_a_fixture_of_its_indexed_sha(pages: list[tuple[str, int, int]]) -> None:
     index = parse_index((REPO / INDEX_PATH).read_text(encoding="utf-8"))
-    pages = p1_pages()
-    assert (len(pages), sum(rotation == 90 for _, _, rotation in pages)) == (56, 40)
-    assert sorted(f"{stem(edition, page)}.py" for edition, page, _ in pages) == sorted(
-        held_fixtures()
-    )
     for edition, page, rotation in pages:
         module = fixture(stem(edition, page))
         version = index.by_sha(module.SHA)
@@ -103,7 +105,32 @@ def test_each_p1_page_has_a_fixture_of_its_indexed_sha() -> None:
         assert [word.text for word in module.PAGE.words[:2]] == ["TABLE", "P-1"]
 
 
+def test_the_word_fixtures_are_the_p1_pages_of_the_20_runs_and_the_four_sideways_pages() -> None:
+    pages = [*p1_pages(), *SIDEWAYS_PAGES]
+    assert sorted(f"{stem(edition, page)}.py" for edition, page, _ in pages) == sorted(
+        held_fixtures()
+    )
+
+
+def test_each_p1_page_of_the_20_runs_has_a_fixture_of_its_indexed_sha() -> None:
+    pages = p1_pages()
+    assert (len(pages), sum(rotation == 90 for _, _, rotation in pages)) == (56, 40)
+    assert_each_page_has_a_fixture_of_its_indexed_sha(pages)
+
+
+def test_each_sideways_p1_page_has_a_fixture_of_whole_words_read_upright() -> None:
+    assert_each_page_has_a_fixture_of_its_indexed_sha(SIDEWAYS_PAGES)
+    for edition, page, _ in SIDEWAYS_PAGES:
+        words = fixture(stem(edition, page)).PAGE.words
+        assert [word.text for word in words[: len(TITLE)]] == TITLE, stem(edition, page)
+    counts = {
+        name: len(fixture(name).PAGE.words)
+        for name in ("qcmr_2014_03_31_p43", "qcmr_2015_12_31_p35")
+    }
+    assert counts == {"qcmr_2014_03_31_p43": 593, "qcmr_2015_12_31_p35": 593}
+
+
 def test_no_word_of_the_p1_pages_holds_a_font_code() -> None:
-    for edition, page, _ in p1_pages():
+    for edition, page, _ in [*p1_pages(), *SIDEWAYS_PAGES]:
         words = fixture(stem(edition, page)).PAGE.words
         assert [word.text for word in words if "(cid:" in word.text] == [], stem(edition, page)

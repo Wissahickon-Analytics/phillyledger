@@ -8,9 +8,12 @@ from packages.datadesk.tests.shell.pdfs import (
     NOT_RULES,
     RULES,
     SIDEWAYS,
+    SIDEWAYS_DOWN,
     STYLED,
+    UPRIGHT,
     drawn_pdf,
     image_pdf,
+    mixed,
     text_pdf,
 )
 from PIL import Image
@@ -27,6 +30,19 @@ SECOND_PAGE = "TABLE P-1 FULL-TIME POSITIONS"
 SHA = Sha256("7c4a8d09ca3762af61e59520943dc26494f8941b7c4a8d09ca3762af61e59520")
 READER = PdfPlumberReader()
 TURNED = {1: "/Rotate 90"}
+TURNED_BACK = {1: "/Rotate 270"}
+SIDEWAYS_PAGES = [
+    pytest.param(drawn_pdf(SIDEWAYS), drawn_pdf(SIDEWAYS, entries=TURNED), 90, id="up_on_0"),
+    pytest.param(
+        drawn_pdf(UPRIGHT, entries=TURNED_BACK), drawn_pdf(UPRIGHT), 0, id="up_on_rotate_270"
+    ),
+    pytest.param(
+        drawn_pdf(SIDEWAYS_DOWN),
+        drawn_pdf(SIDEWAYS_DOWN, entries=TURNED_BACK),
+        270,
+        id="down_on_0",
+    ),
+]
 
 
 def test_page1_text_holds_the_words_of_page_1_alone() -> None:
@@ -106,9 +122,9 @@ def test_a_words_size_is_the_median_size_of_its_glyphs() -> None:
 
 
 def test_every_value_has_the_type_the_kit_declares() -> None:
-    pdf = drawn_pdf(f"{STYLED} {RULES}", SIDEWAYS, entries={2: "/Rotate 90"})
+    pdf = drawn_pdf(f"{STYLED} {RULES}", SIDEWAYS, SIDEWAYS, entries={2: "/Rotate 90"})
     pages = READER.words(pdf, SHA, ()).pages
-    assert len(pages) == 2
+    assert len(pages) == 3
     for page in pages:
         assert (type(page.number), type(page.rotation)) == (int, int)
         assert (type(page.width), type(page.height)) == (float, float)
@@ -128,6 +144,45 @@ def test_a_page_turned_by_rotate_90_reads_upright() -> None:
         ("P-1", pytest.approx((113.352, 290.484, 132.024, 302.484))),
     ]
     assert [astuple(rule.box) for rule in page.rules] == [pytest.approx((100.72, 400, 100.72, 600))]
+
+
+@pytest.mark.parametrize(("pdf", "twin", "rotation"), SIDEWAYS_PAGES)
+def test_a_page_whose_glyphs_run_sideways_reads_as_the_rotate_that_sets_them_upright(
+    pdf: bytes, twin: bytes, rotation: int
+) -> None:
+    page = READER.words(pdf, SHA, ()).page(1)
+    assert ([w.text for w in page.words], page.rotation) == (["TABLE", "P-1"], rotation)
+    assert READER.words(pdf, SHA, ()) == READER.words(twin, SHA, ())
+
+
+@pytest.mark.parametrize(("up", "down"), [("", "36"), ("36", "")])
+def test_a_page_with_two_turned_glyphs_reads_as_it_is_shown(up: str, down: str) -> None:
+    page = READER.words(drawn_pdf(mixed("TABLE P-1 QUARTERLY", up, down)), SHA, ()).page(1)
+    assert (page.width, page.height, page.rotation) == (612, 792, 0)
+    assert [w.text for w in page.words[:3]] == ["TABLE", "P-1", "QUARTERLY"]
+
+
+@pytest.mark.parametrize(
+    ("upright", "up", "down", "rotation"),
+    [
+        pytest.param("AB", "CD", "", 0, id="half_run_up"),
+        pytest.param("AB", "CDE", "", 90, id="more_than_half_run_up"),
+        pytest.param("AB", "", "CDE", 270, id="more_than_half_run_down"),
+        pytest.param("", "ABC", "DEF", 0, id="half_up_and_half_down"),
+    ],
+)
+def test_a_page_turns_only_when_more_than_half_its_glyphs_run_one_way_sideways(
+    upright: str, up: str, down: str, rotation: int
+) -> None:
+    assert READER.words(drawn_pdf(mixed(upright, up, down)), SHA, ()).page(1).rotation == rotation
+
+
+@pytest.mark.parametrize(("entries", "rotation"), [(None, 0), (TURNED, 90), (TURNED_BACK, 270)])
+def test_a_page_with_no_glyph_keeps_its_rotate(
+    entries: dict[int, str] | None, rotation: int
+) -> None:
+    page = READER.words(drawn_pdf(RULES, entries=entries), SHA, ()).page(1)
+    assert (page.words, page.rotation) == ((), rotation)
 
 
 def test_no_pages_asked_for_means_every_page() -> None:
@@ -237,15 +292,15 @@ def test_bytes_that_are_not_a_pdf_are_an_effect_error() -> None:
 
 def test_the_tool_string_names_both_libraries_the_adapter_number_and_each_option() -> None:
     assert READER.tool() == (
-        f"pdfplumber=={version('pdfplumber')};pdfminer.six=={version('pdfminer.six')};words=1;"
+        f"pdfplumber=={version('pdfplumber')};pdfminer.six=={version('pdfminer.six')};words=2;"
         'x_tolerance=2;y_tolerance=2;use_text_flow=true;extra_attrs=["fontname"]'
     )
 
 
 def test_the_tool_string_changes_with_the_adapter_number(monkeypatch: pytest.MonkeyPatch) -> None:
     first = READER.tool()
-    monkeypatch.setattr(pdf_pdfplumber, "WORDS", 2)
-    assert READER.tool() == first.replace(";words=1;", ";words=2;")
+    monkeypatch.setattr(pdf_pdfplumber, "WORDS", 3)
+    assert READER.tool() == first.replace(";words=2;", ";words=3;")
 
 
 @pytest.mark.parametrize(
@@ -253,6 +308,9 @@ def test_the_tool_string_changes_with_the_adapter_number(monkeypatch: pytest.Mon
     [
         pytest.param(text_pdf("TOTAL"), 144, (1224, 1584), id="upright"),
         pytest.param(drawn_pdf(SIDEWAYS, entries=TURNED), 72, (792, 612), id="turned"),
+        pytest.param(drawn_pdf(SIDEWAYS), 72, (792, 612), id="up_on_0"),
+        pytest.param(drawn_pdf(UPRIGHT, entries=TURNED_BACK), 144, (1224, 1584), id="up_on_270"),
+        pytest.param(drawn_pdf(SIDEWAYS_DOWN), 72, (792, 612), id="down_on_0"),
     ],
 )
 def test_render_gives_the_page_at_the_dpi_with_ink_where_a_word_is(
@@ -273,12 +331,33 @@ def test_render_gives_the_page_at_the_dpi_with_ink_where_a_word_is(
     assert gray.crop((0, 0, 40, 40)).getextrema() == (255, 255)
 
 
+def outside_words(pdf: bytes) -> Image.Image:
+    image = Image.open(BytesIO(READER.render(pdf, 1, 72))).convert("L")
+    for word in READER.words(pdf, SHA, ()).page(1).words:
+        box = word.box
+        image.paste(255, (int(box.x0), int(box.top), ceil(box.x1), ceil(box.bottom)))
+    return image
+
+
+@pytest.mark.parametrize(("pdf", "twin", "rotation"), SIDEWAYS_PAGES)
+def test_render_of_a_page_whose_glyphs_run_sideways_is_its_twins_outside_the_words(
+    pdf: bytes, twin: bytes, rotation: int
+) -> None:
+    image, upright = outside_words(pdf), outside_words(twin)
+    assert image.size == ((792, 612) if rotation % 180 else (612, 792))
+    assert image.getextrema() == (0, 255)
+    assert (image.size, image.tobytes()) == (upright.size, upright.tobytes())
+
+
 @pytest.mark.parametrize(
     ("pdf", "page"),
     [
         pytest.param(text_pdf("ONE"), 2, id="a_page_the_file_lacks"),
         pytest.param(b"<html>Request blocked</html>", 1, id="bytes_that_are_not_a_pdf"),
         pytest.param(text_pdf("ONE", entries={1: "/CropBox 42"}), 1, id="a_broken_box"),
+        pytest.param(
+            text_pdf("ONE", entries={1: "/Rotate 90.0"}), 1, id="a_rotation_that_is_not_an_integer"
+        ),
     ],
 )
 def test_render_of_a_page_it_cannot_read_is_an_effect_error(pdf: bytes, page: int) -> None:

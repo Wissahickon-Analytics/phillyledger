@@ -11,7 +11,7 @@ PAGE = Page(
     width=792.0,
     height=612.0,
     rotation=0,
-    source=WordSource(SourceKind.TEXT_LAYER, 'pdfplumber==0.11.10;pdfminer.six==20260107;words=1;x_tolerance=2;y_tolerance=2;use_text_flow=true;extra_attrs=["fontname"]'),
+    source=WordSource(SourceKind.TEXT_LAYER, 'pdfplumber==0.11.10;pdfminer.six==20260107;words=2;x_tolerance=2;y_tolerance=2;use_text_flow=true;extra_attrs=["fontname"]'),
     words=(
         Word(WordRef(SHA, 32, 0, None), 'TABLE', Box(364.3059, 41.67949999999996, 398.0319, 52.67949999999996), True, 11.0, None),
         Word(WordRef(SHA, 32, 1, None), 'P-1', Box(400.8919, 41.67949999999996, 417.6229, 52.67949999999996), True, 11.0, None),
