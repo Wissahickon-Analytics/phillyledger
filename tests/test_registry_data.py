@@ -5,18 +5,21 @@ from functools import cache
 from pathlib import Path
 from typing import Any
 
-from packages.datadesk.tests.fixtures.p1 import RUNS, TEXT_RUNS
-from tests.test_p1_pages import grid_of
+from packages.datadesk.tests.fixtures.p1 import ALL_RUNS, RUNS, SCAN_RUNS, TEXT_RUNS
+from tests.test_p1_pages import fixture_page, grid_of, stem
 
+from checkedtables.records import CellRecords
 from checkedtables.rows import RowSchema, match_rows
 from checkedtables.table import RowKey, RowKind
 from checkedtables.text import normalize_label, parse_label, squash
+from checkedtables.words import Document
+from datadesk.core.context import ParseContext, Parsed
 from datadesk.core.domain import DocumentVersion
 from datadesk.core.fetch import INDEX_PATH
 from datadesk.core.index import parse_index
 from datadesk.core.registry.model import Registry
 from datadesk.core.rowschemas import RegistryLabels, RowSchemaSource, SchemaLabels, schema_for
-from datadesk.core.tables.qcmr_positions import TABLE
+from datadesk.core.tables.qcmr_positions import TABLE, parse
 from datadesk.shell.loaders.registry import load_registry
 from datadesk.shell.loaders.rows import load_row_schema
 
@@ -28,11 +31,10 @@ FORMS = {"{name}", "{name} - Total"}
 DROP = [r"^\(\d+\)\s", r"^NOTE:"]
 ESCAPE = re.compile(r"\\.")
 ID_SHAPE = re.compile(r"phl_[a-z0-9]+(_[a-z0-9]+)*")
-# Design section 5.1 gives the Streets group row its key, and shape 15 of docs/plans/step-05.md
-# the Commerce one. Each key holds the words of the departments its group joins.
 GROUP_KEYS = {
     "phl_group_streets_sanitation": "group=streets_with_sanitation",
     "phl_group_commerce_aviation": "group=commerce_with_aviation",
+    "phl_group_city_representative_commerce": "group=city_representative_with_commerce",
 }
 PARENTS = {
     "phl_dept_district_attorney": "District Attorney - Total",
@@ -122,8 +124,28 @@ def versions() -> dict[str, DocumentVersion]:
 
 @cache
 def schemas() -> dict[str, RowSchema]:
-    names = [run.edition for run in TEXT_RUNS]
+    names = [run.edition for run in ALL_RUNS]
     return {name: schema_for(source(), versions()[name], registry()) for name in names}
+
+
+def scan_labels(edition: str, grid: tuple[int, int]) -> set[str]:
+    version = versions()[edition]
+    pages = tuple(fixture_page(stem(edition, number)) for number in grid)
+    records = CellRecords((), (), 95.0)
+    ctx = ParseContext(version, (schemas()[edition],), registry(), records, (), ())
+    result = parse(Document(version.sha256, pages), ctx)
+    assert isinstance(result, Parsed), result
+    (cut,) = result.cuts
+    return {parse_label(raw.prefix, raw.label_words).text for raw in cut.raws}
+
+
+@cache
+def printed_labels() -> dict[str, set[str]]:
+    found = {
+        run.edition: {parse_label(raw.prefix, raw.label_words).text for raw in grid_of(run)[1].raws}
+        for run in TEXT_RUNS
+    }
+    return found | {run.edition: scan_labels(run.edition, run.grid) for run in SCAN_RUNS}
 
 
 def parsed() -> dict[str, Any]:
@@ -330,7 +352,11 @@ def test_each_label_that_changes_is_a_label_of_the_editions_that_print_it() -> N
         assert [text for text in row.labels if name in FACT_12.get(text, ())] != [], (label, name)
 
 
-def test_the_two_edition_aliases_hold_in_their_editions_alone() -> None:
+def scans(first: str, last: str) -> set[str]:
+    return {run.edition for run in SCAN_RUNS if first <= run.edition.split(":")[1] <= last}
+
+
+def test_each_edition_alias_holds_in_the_editions_that_print_it_alone() -> None:
     by_sha = {version.sha256: name for name, version in versions().items()}
     held = {
         alias.label: {by_sha[sha] for sha in alias.editions}
@@ -340,7 +366,18 @@ def test_the_two_edition_aliases_hold_in_their_editions_alone() -> None:
     assert held == {
         "Fleet Management": {edition(FIRST)},
         "Creative Philadelphia": {edition("2025-03-31"), edition("2025-06-30")},
+        "Bd. of Pensions": {edition("2010-09-30")},
+        "Bd. of Revision of Taxes": {edition("2010-09-30")},
+        "Sherlff": {edition("2007-09-30")},
+        "Atwater Kent Musoum": {edition("2007-12-31")},
+        "Off. of Behavioral Hith/Mental Retard. Svcs.": scans("2007-09-30", "2013-06-30")
+        - {edition("2010-03-31")},
+        "Office of Behavioral Hith/Intel. disAbility": scans("2013-09-30", "2013-12-31"),
     }
+    for label, names in held.items():
+        for name in names:
+            printed = {normalize_label(text) for text in printed_labels()[name]}
+            assert normalize_label(label) in printed, (label, name)
 
 
 def test_streets_and_commerce_are_two_entities_across_their_seams() -> None:
@@ -360,10 +397,7 @@ def test_every_cut_row_of_the_100_grid_pages_matches_one_schema_row() -> None:
 
 
 def test_every_spelling_the_positions_rows_take_from_the_files_is_printed_on_a_grid_page() -> None:
-    printed: set[str] = set()
-    for run in TEXT_RUNS:
-        _, cut = grid_of(run)
-        printed |= {parse_label(raw.prefix, raw.label_words).text for raw in cut.raws}
+    printed = {text for labels in printed_labels().values() for text in labels}
     forms = {
         row.labels.entity: row.labels.forms
         for row in source().rows
@@ -383,8 +417,10 @@ def test_every_spelling_the_positions_rows_take_from_the_files_is_printed_on_a_g
         if isinstance(row.labels, SchemaLabels)
         for text in row.labels.labels
     }
-    assert len(printed) == 80
-    assert spelled | aliases | labels == printed
+    assert (len(printed), len({normalize_label(text) for text in printed})) == (115, 108)
+    assert {normalize_label(text) for text in spelled | aliases | labels} == {
+        normalize_label(text) for text in printed
+    }
 
 
 def test_each_text_edition_s_schema_holds_the_labels_its_grid_pages_print_and_no_other() -> None:

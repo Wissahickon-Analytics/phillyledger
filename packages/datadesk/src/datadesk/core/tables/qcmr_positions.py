@@ -110,8 +110,9 @@ def _count(column: str, meaning: Meaning) -> MeasureSpec:
 
 # "23 Civilian" and "I Uniform" on the scans (QPOS-Q08), and the two digits of the sideways
 # page number that join a row in FY2022 Q1 to FY2023 Q3 (QPOS-Q10). On the scans OCR reads
-# that page number in its dashes, as "-23-", and once as "- 1 2 -" (QPOS-Q10).
-_LINE_NO = r"(?:\d{1,2}|I|-(?: ?\d){1,2} ?-)"
+# that page number in its dashes, as "-23-", once as "- 1 2 -", and once reads its top dash a
+# second time, as a lone "-" on the line of Finance (FY2012 Q4 page 39, QPOS-Q10).
+_LINE_NO = r"(?:\d{1,2}|I|-|-(?: ?\d){1,2} ?-)"
 _COUNT_WORD = compile(r"\(?\d[\d,]*\)?")
 
 

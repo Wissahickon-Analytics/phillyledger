@@ -13,3 +13,130 @@ first = 38
 last = 39
 turn = 90
 reason = "The report is a scan, so no text shows the TABLE P-1 band. Each page prints the title of Table P-1 for this period, and a person read the pages and their turn from the drawn pages on December 5, 2026 (docs/plans/step-07.md, facts 5 and 18)."
+
+[[note]]
+id = "qcmr_2009_09_30_arts_and_culture_blank"
+kind = "blank_cell"
+doc_sha256 = "a4e3b3ad4520df538c8fb4679b5de3b2aa9bf016fe78dad73cb0d36cd58f0cb1"
+page = 39
+printed = "Mayor - Office of Arts and Culture"
+value = "over_under"
+reason = "The column of the adopted budget less the quarter-end count prints no number on this row, between rows that print one, and a person saw the blank on a 200 dpi crop on December 10, 2026 (QPOS-Q21)."
+
+[[note]]
+id = "qcmr_2009_09_30_inspector_general_blank"
+kind = "blank_cell"
+doc_sha256 = "a4e3b3ad4520df538c8fb4679b5de3b2aa9bf016fe78dad73cb0d36cd58f0cb1"
+page = 39
+printed = "Mayor - Office of the Inspector General"
+value = "over_under"
+reason = "The column of the adopted budget less the quarter-end count prints no number on this row, between rows that print one, and a person saw the blank on a 200 dpi crop on December 10, 2026 (QPOS-Q21)."
+
+[[note]]
+id = "qcmr_2009_09_30_human_resources_blank"
+kind = "blank_cell"
+doc_sha256 = "a4e3b3ad4520df538c8fb4679b5de3b2aa9bf016fe78dad73cb0d36cd58f0cb1"
+page = 39
+printed = "Office of Human Resources"
+value = "over_under"
+reason = "The column of the adopted budget less the quarter-end count prints no number on this row, between rows that print one, and a person saw the blank on a 200 dpi crop on December 10, 2026 (QPOS-Q21)."
+
+[[reading]]
+id = "qcmr_2009_09_30_capital_program_office_adopted_other"
+doc_sha256 = "a4e3b3ad4520df538c8fb4679b5de3b2aa9bf016fe78dad73cb0d36cd58f0cb1"
+page = 38
+box = [459.09, 216.32, 463.25, 221.87]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2009_09_30_capital_program_office_actual_total"
+doc_sha256 = "a4e3b3ad4520df538c8fb4679b5de3b2aa9bf016fe78dad73cb0d36cd58f0cb1"
+page = 38
+box = [673.58, 216.13, 677.70, 221.55]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2009_09_30_city_planning_commission_adopted_other"
+doc_sha256 = "a4e3b3ad4520df538c8fb4679b5de3b2aa9bf016fe78dad73cb0d36cd58f0cb1"
+page = 38
+box = [459.02, 243.36, 463.51, 248.88]
+source = "ocr"
+seen = "4"
+reading = "4"
+reason = "The crop prints 4, as Textract read."
+
+[[reading]]
+id = "qcmr_2009_09_30_district_attorney_uniform_adopted_other"
+doc_sha256 = "a4e3b3ad4520df538c8fb4679b5de3b2aa9bf016fe78dad73cb0d36cd58f0cb1"
+page = 38
+box = [453.86, 314.83, 462.42, 320.58]
+source = "ocr"
+seen = "24"
+reading = "24"
+reason = "The crop prints 24, as Textract read."
+
+[[reading]]
+id = "qcmr_2009_09_30_fire_civilian_adopted_other"
+doc_sha256 = "a4e3b3ad4520df538c8fb4679b5de3b2aa9bf016fe78dad73cb0d36cd58f0cb1"
+page = 38
+box = [458.01, 368.60, 462.43, 374.20]
+source = "ocr"
+seen = "4"
+reading = "4"
+reason = "The crop prints 4, as Textract read."
+
+[[reading]]
+id = "qcmr_2009_09_30_office_of_the_inspector_general_actual_other"
+doc_sha256 = "a4e3b3ad4520df538c8fb4679b5de3b2aa9bf016fe78dad73cb0d36cd58f0cb1"
+page = 39
+box = [627.92, 186.18, 632.59, 191.87]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2009_09_30_police_civilian_prior_other"
+doc_sha256 = "a4e3b3ad4520df538c8fb4679b5de3b2aa9bf016fe78dad73cb0d36cd58f0cb1"
+page = 39
+box = [317.44, 271.20, 324.62, 277.30]
+source = "ocr"
+seen = "11"
+reading = "11"
+reason = "The crop prints 11, as Textract read."
+
+[[reading]]
+id = "qcmr_2009_09_30_procurement_adopted_other"
+doc_sha256 = "a4e3b3ad4520df538c8fb4679b5de3b2aa9bf016fe78dad73cb0d36cd58f0cb1"
+page = 39
+box = [475.47, 299.36, 478.78, 305.25]
+source = "ocr"
+seen = "1"
+reading = "1"
+reason = "The crop prints 1, as Textract read."
+
+[[reading]]
+id = "qcmr_2009_09_30_water_prior_general"
+doc_sha256 = "a4e3b3ad4520df538c8fb4679b5de3b2aa9bf016fe78dad73cb0d36cd58f0cb1"
+page = 39
+box = [270.93, 394.45, 274.74, 400.33]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2009_09_30_youth_commission_adopted_general"
+doc_sha256 = "a4e3b3ad4520df538c8fb4679b5de3b2aa9bf016fe78dad73cb0d36cd58f0cb1"
+page = 39
+box = [424.57, 403.81, 427.66, 409.86]
+source = "ocr"
+seen = "1"
+reading = "1"
+reason = "The crop prints 1, as Textract read."

@@ -1,6 +1,6 @@
 # Spellings that hold in Table P-1 alone. Fact and shape numbers are those of
-# docs/plans/step-05.md. Streets prints a group's row in FY2018 to FY2025, and Commerce through
-# FY2023 (facts 10 and 13, shape 15, and fact 10 of docs/plans/step-07.md).
+# docs/plans/step-05.md. Streets prints a group's row in FY2018 to FY2025, and Commerce in FY2009
+# to FY2023 (facts 10 and 13, shape 15, and facts 10 and 11 of docs/plans/step-07.md).
 
 [[alias]]
 entity = "phl_group_streets_sanitation"
@@ -13,6 +13,7 @@ last_fy = 2025
 entity = "phl_group_commerce_aviation"
 label = "Commerce"
 tables = ["qcmr_positions"]
+first_fy = 2009
 last_fy = 2023
 
 # In FY2022, Fleet Management prints only in 2021-09-30,
@@ -34,4 +35,81 @@ tables = ["qcmr_positions"]
 editions = [
   "0e6895f1cc3fa8476761cf71decc930a473f7be48662b11fdfa8663f94eeb63f",
   "fdae8df31b0d7144557d5a803b1eb5f0a969ee43b60a55960db71b7e77e4afdd",
+]
+
+# In FY2011, Bd. of Pensions prints only in 2010-09-30, so the alias names that file.
+[[alias]]
+entity = "phl_dept_board_of_pensions"
+label = "Bd. of Pensions"
+tables = ["qcmr_positions"]
+editions = [
+  "b701e9ab971463f78596f5af73643181c9e2ee6564c11e2fd841d9001a8bd592",
+]
+
+# In FY2011, Bd. of Revision of Taxes prints only in 2010-09-30, so the alias names that file.
+[[alias]]
+entity = "phl_dept_board_of_revision_of_taxes"
+label = "Bd. of Revision of Taxes"
+tables = ["qcmr_positions"]
+editions = [
+  "b701e9ab971463f78596f5af73643181c9e2ee6564c11e2fd841d9001a8bd592",
+]
+
+# OCR damage on the scans (QPOS-Q09). The page prints Sheriff.
+[[alias]]
+entity = "phl_dept_sheriff"
+label = "Sherlff"
+tables = ["qcmr_positions"]
+editions = [
+  "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2",
+]
+
+# OCR damage on the scans (QPOS-Q09). The page prints Museum, blurred.
+[[alias]]
+entity = "phl_dept_atwater_kent_museum"
+label = "Atwater Kent Musoum"
+tables = ["qcmr_positions"]
+editions = [
+  "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182",
+]
+
+# OCR damage on the scans (QPOS-Q09). The pages print Hlth, which 2010-03-31 reads.
+[[alias]]
+entity = "phl_dept_office_of_behavioral_health_and_intellectual_dis"
+label = "Off. of Behavioral Hith/Mental Retard. Svcs."
+tables = ["qcmr_positions"]
+editions = [
+  "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2",
+  "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182",
+  "92b13848098414bf4baf88d291373aedc6456ec88b5e1da8d516f8b6b6da82ff",
+  "19ccf3400f2f2ca5c7da3b2b08afe72dd6a34c2edd4b04bce17c36c7da78f7b8",
+  "0bf39c1f50e23eb372044ff9693d354e463e1c2a0c28aa48ffcf8cbd65725f30",
+  "73ee1399b74e6cdd9d5f503683f12adb98e2cae54a9c161248a6fc727dbddb45",
+  "74264e52616f265cebecd33bf119997c4c275269551209988511b156b3d925f7",
+  "dd05f1236aeb94dd0abd5eec080efee193daf95b175103213da8c1b73ca51d7b",
+  "a4e3b3ad4520df538c8fb4679b5de3b2aa9bf016fe78dad73cb0d36cd58f0cb1",
+  "51bb34487daa5c9e4f0badb1c9b78e0f83fc6c22d9c4c5724dc92a1d29547b21",
+  "9c3262df400d83fc6aa10ae22bacf69ea763b4eb903fa38f267295e5a2096787",
+  "b701e9ab971463f78596f5af73643181c9e2ee6564c11e2fd841d9001a8bd592",
+  "74e24b10f79547bc246c22a7916f30fb8da4b6ef37c31fdb2476e12d7c3a140d",
+  "688938f39fc6121afd728ada87e32b25b53252ed781a39100032b067b8519518",
+  "d508b540b176e7d5c51d219d6d60a3b5123d38fc652232ecdf6c752740df8770",
+  "52d7f3a0dbc4887134643d22e0c9ef4ecb25104c962443271707ebb49aeca40e",
+  "b24c7ba1f7ece0fc3f64b9bdcaba5881e300a9f5ee60c0366152384c6b929a8e",
+  "c8ddcefa4a1aa00102b8ec52dc2e1469d9bbf4d4e6fff0b52e0e3e762f66e57d",
+  "afc6be998f39e141811607e272e3a41de7497560630807dcc7fa78d0316630fa",
+  "10207cf4075d143b5d520d90d47fd373a7b1e0dfe780bcf7c6382b77363a818a",
+  "ecec6a1828dbeaa9ed903d42228d2c4f6370add8157bd38126aa58cd84686322",
+  "0511ea204dbaae70ad978a9d35e7906cd2b50ca603a1b7b308300b631e4a88b7",
+  "f60406ba9310ee7d1375af6f917f146a8a7184cd70eacddc7a42dce88fb741ca",
+]
+
+# OCR damage on the scans (QPOS-Q09). The pages print Hlth.
+[[alias]]
+entity = "phl_dept_office_of_behavioral_health_and_intellectual_dis"
+label = "Office of Behavioral Hith/Intel. disAbility"
+tables = ["qcmr_positions"]
+editions = [
+  "7a58c8a8f62ac57e68fb84d2739082d44d66b4e4d565d20362b2d0104a72693d",
+  "12624a3187feb3f64e5ab9eec2d3a23a6689fd32a73a3a4916d1ac4d56049d47",
 ]

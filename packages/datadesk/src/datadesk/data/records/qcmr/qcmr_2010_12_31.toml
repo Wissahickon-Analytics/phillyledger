@@ -13,3 +13,203 @@ first = 34
 last = 35
 turn = 90
 reason = "The report is a scan, so no text shows the TABLE P-1 band. Each page prints the title of Table P-1 for this period, and a person read the pages and their turn from the drawn pages on December 5, 2026 (docs/plans/step-07.md, facts 5 and 18)."
+
+[[reading]]
+id = "qcmr_2010_12_31_atwater_kent_museum_adopted_other"
+doc_sha256 = "74e24b10f79547bc246c22a7916f30fb8da4b6ef37c31fdb2476e12d7c3a140d"
+page = 34
+box = [462.38, 132.64, 466.40, 138.59]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_12_31_l_and_i_board_of_building_standards_adopted_other"
+doc_sha256 = "74e24b10f79547bc246c22a7916f30fb8da4b6ef37c31fdb2476e12d7c3a140d"
+page = 34
+box = [462.58, 151.39, 466.51, 157.24]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_12_31_board_of_ethics_actual_other"
+doc_sha256 = "74e24b10f79547bc246c22a7916f30fb8da4b6ef37c31fdb2476e12d7c3a140d"
+page = 34
+box = [623.43, 159.19, 627.28, 165.17]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_12_31_l_and_i_board_of_l_and_i_review_adopted_other"
+doc_sha256 = "74e24b10f79547bc246c22a7916f30fb8da4b6ef37c31fdb2476e12d7c3a140d"
+page = 34
+box = [462.90, 169.93, 466.82, 175.72]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_12_31_camp_william_penn_adopted_general"
+doc_sha256 = "74e24b10f79547bc246c22a7916f30fb8da4b6ef37c31fdb2476e12d7c3a140d"
+page = 34
+box = [409.52, 197.94, 413.55, 203.83]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_12_31_city_commissioners_election_board_prior_other"
+doc_sha256 = "74e24b10f79547bc246c22a7916f30fb8da4b6ef37c31fdb2476e12d7c3a140d"
+page = 34
+box = [301.82, 207.83, 305.79, 213.76]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_12_31_city_commissioners_election_board_actual_other"
+doc_sha256 = "74e24b10f79547bc246c22a7916f30fb8da4b6ef37c31fdb2476e12d7c3a140d"
+page = 34
+box = [623.87, 205.62, 627.74, 211.54]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_12_31_city_council_prior_other"
+doc_sha256 = "74e24b10f79547bc246c22a7916f30fb8da4b6ef37c31fdb2476e12d7c3a140d"
+page = 34
+box = [301.81, 216.97, 305.84, 222.86]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_12_31_historical_commission_actual_other"
+doc_sha256 = "74e24b10f79547bc246c22a7916f30fb8da4b6ef37c31fdb2476e12d7c3a140d"
+page = 34
+box = [625.44, 391.25, 629.34, 397.15]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_12_31_office_of_arts_and_culture_actual_other"
+doc_sha256 = "74e24b10f79547bc246c22a7916f30fb8da4b6ef37c31fdb2476e12d7c3a140d"
+page = 35
+box = [625.49, 158.25, 629.60, 164.30]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_12_31_prisons_prior_other"
+doc_sha256 = "74e24b10f79547bc246c22a7916f30fb8da4b6ef37c31fdb2476e12d7c3a140d"
+page = 35
+box = [304.43, 289.99, 308.65, 296.04]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_12_31_prisons_adopted_other"
+doc_sha256 = "74e24b10f79547bc246c22a7916f30fb8da4b6ef37c31fdb2476e12d7c3a140d"
+page = 35
+box = [465.95, 289.40, 470.05, 295.41]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_12_31_public_property_actual_other"
+doc_sha256 = "74e24b10f79547bc246c22a7916f30fb8da4b6ef37c31fdb2476e12d7c3a140d"
+page = 35
+box = [626.89, 316.22, 631.04, 322.37]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_12_31_records_prior_other"
+doc_sha256 = "74e24b10f79547bc246c22a7916f30fb8da4b6ef37c31fdb2476e12d7c3a140d"
+page = 35
+box = [304.71, 327.10, 308.90, 333.11]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_12_31_sheriff_actual_other"
+doc_sha256 = "74e24b10f79547bc246c22a7916f30fb8da4b6ef37c31fdb2476e12d7c3a140d"
+page = 35
+box = [627.18, 353.45, 631.31, 359.48]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_12_31_streets_sanitation_adopted_other"
+doc_sha256 = "74e24b10f79547bc246c22a7916f30fb8da4b6ef37c31fdb2476e12d7c3a140d"
+page = 35
+box = [466.59, 373.05, 470.80, 378.96]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_12_31_water_prior_general"
+doc_sha256 = "74e24b10f79547bc246c22a7916f30fb8da4b6ef37c31fdb2476e12d7c3a140d"
+page = 35
+box = [251.40, 382.92, 255.56, 389.03]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_12_31_youth_commission_prior_other"
+doc_sha256 = "74e24b10f79547bc246c22a7916f30fb8da4b6ef37c31fdb2476e12d7c3a140d"
+page = 35
+box = [305.22, 392.09, 309.36, 398.11]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_12_31_zoning_code_commission_prior_other"
+doc_sha256 = "74e24b10f79547bc246c22a7916f30fb8da4b6ef37c31fdb2476e12d7c3a140d"
+page = 35
+box = [305.29, 411.11, 309.34, 417.03]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_12_31_zoning_code_commission_adopted_other"
+doc_sha256 = "74e24b10f79547bc246c22a7916f30fb8da4b6ef37c31fdb2476e12d7c3a140d"
+page = 35
+box = [466.81, 410.39, 470.86, 416.26]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."

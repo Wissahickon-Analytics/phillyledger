@@ -13,3 +13,143 @@ first = 34
 last = 35
 turn = 90
 reason = "The report is a scan, so no text shows the TABLE P-1 band. Each page prints the title of Table P-1 for this period, and a person read the pages and their turn from the drawn pages on December 5, 2026 (docs/plans/step-07.md, facts 5 and 18)."
+
+[[reading]]
+id = "qcmr_2011_03_31_atwater_kent_museum_actual_total"
+doc_sha256 = "688938f39fc6121afd728ada87e32b25b53252ed781a39100032b067b8519518"
+page = 34
+box = [679.62, 149.42, 683.80, 154.72]
+source = "ocr"
+seen = "4"
+reading = "4"
+reason = "The crop prints 4, as Textract read."
+
+[[reading]]
+id = "qcmr_2011_03_31_board_of_ethics_prior_other"
+doc_sha256 = "688938f39fc6121afd728ada87e32b25b53252ed781a39100032b067b8519518"
+page = 34
+box = [303.57, 173.67, 307.34, 178.97]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2011_03_31_city_planning_commission_over_under"
+doc_sha256 = "688938f39fc6121afd728ada87e32b25b53252ed781a39100032b067b8519518"
+page = 34
+box = [746.32, 235.54, 750.59, 240.92]
+source = "ocr"
+seen = "4"
+reading = "4"
+reason = "The crop prints 4, as Textract read."
+
+[[reading]]
+id = "qcmr_2011_03_31_civil_service_commission_adopted_total"
+doc_sha256 = "688938f39fc6121afd728ada87e32b25b53252ed781a39100032b067b8519518"
+page = 34
+box = [518.97, 260.70, 522.89, 265.85]
+source = "ocr"
+seen = "2"
+reading = "2"
+reason = "The crop prints 2, as Textract read."
+
+[[reading]]
+id = "qcmr_2011_03_31_clerk_of_quarter_sessions_actual_other"
+doc_sha256 = "688938f39fc6121afd728ada87e32b25b53252ed781a39100032b067b8519518"
+page = 34
+box = [626.21, 269.51, 630.10, 274.67]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2011_03_31_fire_civilian_adopted_other"
+doc_sha256 = "688938f39fc6121afd728ada87e32b25b53252ed781a39100032b067b8519518"
+page = 34
+box = [464.38, 353.91, 468.60, 359.30]
+source = "ocr"
+seen = "4"
+reading = "4"
+reason = "The crop prints 4, as Textract read."
+
+[[reading]]
+id = "qcmr_2011_03_31_office_of_the_inspector_general_adopted_total"
+doc_sha256 = "688938f39fc6121afd728ada87e32b25b53252ed781a39100032b067b8519518"
+page = 35
+box = [514.44, 182.03, 522.60, 187.57]
+source = "ocr"
+seen = "19"
+reading = "19"
+reason = "The crop prints 19, as Textract read."
+
+[[reading]]
+id = "qcmr_2011_03_31_office_of_human_resources_prior_other"
+doc_sha256 = "688938f39fc6121afd728ada87e32b25b53252ed781a39100032b067b8519518"
+page = 35
+box = [303.28, 224.06, 307.12, 229.35]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2011_03_31_parks_and_recreation_prior_other"
+doc_sha256 = "688938f39fc6121afd728ada87e32b25b53252ed781a39100032b067b8519518"
+page = 35
+box = [299.07, 258.28, 306.67, 263.82]
+source = "ocr"
+seen = "21"
+reading = "21"
+reason = "The crop prints 21, as Textract read."
+
+[[reading]]
+id = "qcmr_2011_03_31_procurement_prior_other"
+doc_sha256 = "688938f39fc6121afd728ada87e32b25b53252ed781a39100032b067b8519518"
+page = 35
+box = [303.29, 300.87, 307.51, 306.16]
+source = "ocr"
+seen = "2"
+reading = "2"
+reason = "The crop prints 2, as Textract read."
+
+[[reading]]
+id = "qcmr_2011_03_31_procurement_actual_other"
+doc_sha256 = "688938f39fc6121afd728ada87e32b25b53252ed781a39100032b067b8519518"
+page = 35
+box = [625.89, 302.37, 630.11, 307.65]
+source = "ocr"
+seen = "2"
+reading = "2"
+reason = "The crop prints 2, as Textract read."
+
+[[reading]]
+id = "qcmr_2011_03_31_water_adopted_general"
+doc_sha256 = "688938f39fc6121afd728ada87e32b25b53252ed781a39100032b067b8519518"
+page = 35
+box = [411.67, 378.87, 415.58, 384.07]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2011_03_31_l_and_i_zoning_board_of_adjustment_adopted_other"
+doc_sha256 = "688938f39fc6121afd728ada87e32b25b53252ed781a39100032b067b8519518"
+page = 35
+box = [465.47, 396.49, 469.26, 401.77]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2011_03_31_zoning_code_commission_adopted_general"
+doc_sha256 = "688938f39fc6121afd728ada87e32b25b53252ed781a39100032b067b8519518"
+page = 35
+box = [411.53, 404.66, 415.67, 409.99]
+source = "ocr"
+seen = "2"
+reading = "2"
+reason = "The crop prints 2, as Textract read."

@@ -13,3 +13,73 @@ first = 39
 last = 40
 turn = 90
 reason = "The report is a scan, so no text shows the TABLE P-1 band. Each page prints the title of Table P-1 for this period, and a person read the pages and their turn from the drawn pages on December 5, 2026 (docs/plans/step-07.md, facts 5 and 18)."
+
+[[reading]]
+id = "qcmr_2008_03_31_atwater_kent_museum_prior_general"
+doc_sha256 = "92b13848098414bf4baf88d291373aedc6456ec88b5e1da8d516f8b6b6da82ff"
+page = 39
+box = [241.99, 139.26, 246.33, 145.03]
+source = "ocr"
+seen = "4"
+reading = "4"
+reason = "The crop prints 4, as Textract read."
+
+[[reading]]
+id = "qcmr_2008_03_31_board_of_revision_of_taxes_adopted_other"
+doc_sha256 = "92b13848098414bf4baf88d291373aedc6456ec88b5e1da8d516f8b6b6da82ff"
+page = 39
+box = [457.48, 195.78, 461.60, 201.55]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2008_03_31_city_commissioners_election_board_actual_other"
+doc_sha256 = "92b13848098414bf4baf88d291373aedc6456ec88b5e1da8d516f8b6b6da82ff"
+page = 39
+box = [618.64, 224.23, 622.59, 230.01]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2008_03_31_civil_service_commission_adopted_other"
+doc_sha256 = "92b13848098414bf4baf88d291373aedc6456ec88b5e1da8d516f8b6b6da82ff"
+page = 39
+box = [457.47, 271.20, 461.57, 277.12]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2008_03_31_mural_arts_program_actual_total"
+doc_sha256 = "92b13848098414bf4baf88d291373aedc6456ec88b5e1da8d516f8b6b6da82ff"
+page = 40
+box = [666.51, 173.57, 674.94, 179.52]
+source = "ocr"
+seen = "14"
+reading = "14"
+reason = "The crop prints 14, as Textract read."
+
+[[reading]]
+id = "qcmr_2008_03_31_public_property_adopted_other"
+doc_sha256 = "92b13848098414bf4baf88d291373aedc6456ec88b5e1da8d516f8b6b6da82ff"
+page = 40
+box = [455.99, 276.88, 460.21, 282.73]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2008_03_31_zoning_code_commission_actual_total"
+doc_sha256 = "92b13848098414bf4baf88d291373aedc6456ec88b5e1da8d516f8b6b6da82ff"
+page = 40
+box = [670.48, 370.91, 674.79, 376.70]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."

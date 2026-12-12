@@ -141,6 +141,22 @@ def test_a_column_total_with_no_value_over_valued_parts_is_a_missing_total(check
 
 
 @pytest.mark.parametrize("check", COLUMN_SIDE, ids=lambda check: type(check).__name__)
+@pytest.mark.parametrize("accepted_by", [None, "null"])
+def test_an_unreadable_column_total_over_valued_parts_is_a_missing_operand(
+    check: Check, accepted_by: str | None
+) -> None:
+    unreadable = Unreadable("1o", WORDS, UnreadableReason.LOW_CONFIDENCE, accepted_by)
+    rows = table(
+        root(unreadable, BLANK, BLANK),
+        row("a", n("3"), BLANK, BLANK),
+        row("b", n("4"), BLANK, BLANK),
+    )
+    result = only(check, rows)
+    assert (result.outcome, result.residual) == (Outcome.MISSING_OPERAND, None)
+    assert result.total.cell is CellKind.UNREADABLE
+
+
+@pytest.mark.parametrize("check", COLUMN_SIDE, ids=lambda check: type(check).__name__)
 def test_a_column_total_with_no_value_over_parts_that_sum_to_zero_is_a_missing_operand(
     check: Check,
 ) -> None:

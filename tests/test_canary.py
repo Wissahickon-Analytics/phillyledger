@@ -121,7 +121,7 @@ def test_a_withheld_record_of_an_edition_the_index_lacks_still_blocks_every_gate
     for each in checked:
         assert not each.gate.passed
         assert {finding.code for finding in each.gate.findings} == {"unused_record"}
-        assert len(each.gate.findings) == 16
+        assert len(each.gate.findings) == 24
         assert (each.gate.blocking, each.gate.covered) == ((), ())
     planned = release_command(deps, tmp_path, RELEASE_ID, CREATED, None)
     assert isinstance(planned, ReleaseBlocked)

@@ -13,3 +13,103 @@ first = 34
 last = 35
 turn = 90
 reason = "The report is a scan, so no text shows the TABLE P-1 band. Each page prints the title of Table P-1 for this period, and a person read the pages and their turn from the drawn pages on December 5, 2026 (docs/plans/step-07.md, facts 5 and 18)."
+
+[[reading]]
+id = "qcmr_2008_12_31_atwater_kent_museum_actual_other"
+doc_sha256 = "73ee1399b74e6cdd9d5f503683f12adb98e2cae54a9c161248a6fc727dbddb45"
+page = 34
+box = [625.01, 152.25, 629.12, 157.50]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2008_12_31_l_and_i_board_of_building_standards_actual_total"
+doc_sha256 = "73ee1399b74e6cdd9d5f503683f12adb98e2cae54a9c161248a6fc727dbddb45"
+page = 34
+box = [678.83, 169.30, 682.91, 174.69]
+source = "ocr"
+seen = "2"
+reading = "2"
+reason = "The crop prints 2, as Textract read."
+
+[[reading]]
+id = "qcmr_2008_12_31_district_attorney_civilian_over_under"
+doc_sha256 = "73ee1399b74e6cdd9d5f503683f12adb98e2cae54a9c161248a6fc727dbddb45"
+page = 34
+box = [744.44, 303.05, 748.45, 308.20]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2008_12_31_mayors_office_of_transportation_and_utilities_prior_other"
+doc_sha256 = "73ee1399b74e6cdd9d5f503683f12adb98e2cae54a9c161248a6fc727dbddb45"
+page = 35
+box = [297.71, 184.67, 301.94, 190.00]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2008_12_31_mural_arts_program_over_under"
+doc_sha256 = "73ee1399b74e6cdd9d5f503683f12adb98e2cae54a9c161248a6fc727dbddb45"
+page = 35
+box = [740.51, 192.95, 744.94, 198.48]
+source = "ocr"
+seen = "4"
+reading = "4"
+reason = "The crop prints 4, as Textract read."
+
+[[reading]]
+id = "qcmr_2008_12_31_police_civilian_adopted_other"
+doc_sha256 = "73ee1399b74e6cdd9d5f503683f12adb98e2cae54a9c161248a6fc727dbddb45"
+page = 35
+box = [454.53, 243.16, 462.19, 248.64]
+source = "ocr"
+seen = "11"
+reading = "11"
+reason = "The crop prints 11, as Textract read."
+
+[[reading]]
+id = "qcmr_2008_12_31_prisons_actual_other"
+doc_sha256 = "73ee1399b74e6cdd9d5f503683f12adb98e2cae54a9c161248a6fc727dbddb45"
+page = 35
+box = [620.00, 259.61, 624.32, 265.10]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2008_12_31_public_property_actual_other"
+doc_sha256 = "73ee1399b74e6cdd9d5f503683f12adb98e2cae54a9c161248a6fc727dbddb45"
+page = 35
+box = [619.94, 284.81, 624.20, 290.27]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2008_12_31_register_of_wills_over_under"
+doc_sha256 = "73ee1399b74e6cdd9d5f503683f12adb98e2cae54a9c161248a6fc727dbddb45"
+page = 35
+box = [740.92, 309.71, 745.06, 315.06]
+source = "ocr"
+seen = "2"
+reading = "2"
+reason = "The crop prints 2, as Textract read."
+
+[[reading]]
+id = "qcmr_2008_12_31_youth_commission_prior_total"
+doc_sha256 = "73ee1399b74e6cdd9d5f503683f12adb98e2cae54a9c161248a6fc727dbddb45"
+page = 35
+box = [351.30, 359.78, 355.48, 365.14]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."

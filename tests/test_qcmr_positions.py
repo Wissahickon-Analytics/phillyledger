@@ -7,41 +7,95 @@ from functools import cache
 from typing import Any
 
 from packages.checkedtables.tests.ink import cell_refs, misplaced
-from packages.datadesk.tests.fixtures.p1 import OLDER_RUNS, RUNS, TEXT_RUNS, P1Run
+from packages.datadesk.tests.fixtures.p1 import (
+    ALL_RUNS,
+    OLDER_RUNS,
+    RUNS,
+    SCAN_RUNS,
+    P1Run,
+)
 from tests.test_p1_pages import MARK, fixture_page, stem
 from tests.test_registry_data import (
     DATA,
     LAST,
     PARENTS,
+    REPO,
     SCHEMA_FILE,
     registry,
-    source,
     versions,
 )
 
 from checkedtables.cells import Amount
 from checkedtables.lines import page_lines
 from checkedtables.pipeline import CutPages
-from checkedtables.records import CellRecords
 from checkedtables.refs import WordRef
 from checkedtables.table import Row, RowKey, RowKind, Severity, Table
+from checkedtables.text import normalize_label
 from checkedtables.words import Document, Page, Word
-from datadesk.core.context import ParseContext, Parsed, ParseResult
-from datadesk.core.rowschemas import schema_for
+from datadesk.core.checks.run import check_all
+from datadesk.core.context import Failed, ParseContext, Parsed, ParseResult, RepoSnapshot
+from datadesk.core.parse_plan import ParseJob, parse_context, run_parse_job
+from datadesk.core.records import RepoRecords, TablePages, Turn
 from datadesk.core.tables.qcmr_positions import COLUMNS, TABLE, parse
+from datadesk.shell.gather import gather_repo
 
-FLOOR = 95.0
 ROOT = RowKey.of(line="total_all_funds")
-BY_EDITION = {run.edition: run for run in TEXT_RUNS}
+BY_EDITION = {run.edition: run for run in ALL_RUNS}
+SCANS = {run.edition for run in SCAN_RUNS}
 OLDEST = "2014-03-31"
+FIRST = "2007-09-30"
 FOOTNOTE = re.compile(r"\(\d\) ")
 NOTICE = "NOTE: The material in this report is preliminary"
 DIGIT = re.compile(r"\d")
-# Each department and group label that the 100 grid pages print, without its footnote mark, with
-# the entity of its row. A label that names its entity in some editions only is in SCOPED with
-# them: the two seams (QPOS-Q12, decision 21), and Fleet Management and Office of Arts and
-# Culture with the names that replace them.
+# Each department and group label that the 152 grid pages print, without its footnote mark or
+# the page number in its margin, with the entity of its row. A label that names its entity in
+# some editions only is in SCOPED with them: the two seams (QPOS-Q12, decision 21), and Fleet
+# Management and Office of Arts and Culture with the names that replace them. A scan's OCR
+# spelling with a damaged letter, as Sherlff, is an alias bound to its file (QPOS-Q09).
 PRINTED_ENTITIES = {
+    "Atwater Kent Musoum": "phl_dept_atwater_kent_museum",
+    "Bd. of Pensions": "phl_dept_board_of_pensions",
+    "Bd. of Revision of Taxes": "phl_dept_board_of_revision_of_taxes",
+    "Board of Building Standards": "phl_dept_l_and_i_board_of_building_standards",
+    "Board of L & I Review": "phl_dept_l_and_i_board_of_l_and_i_review",
+    "Camp William Penn": "phl_dept_camp_william_penn",
+    "Capital Program Office, Mayor-": "phl_dept_capital_program_office",
+    "City Rep. / Commerce": "phl_group_city_representative_commerce",
+    "Clerk of Quarter Sessions": "phl_dept_clerk_of_quarter_sessions",
+    "District Attorney . Total": "phl_dept_district_attorney",
+    "District Attorney Total": "phl_dept_district_attorney",
+    "Division of Technology": "phl_dept_office_of_innovation_and_technology",
+    "Fairmount Park": "phl_dept_fairmount_park",
+    "Fire Total": "phl_dept_fire",
+    "Information Services, Mayor's Office of": "phl_dept_office_of_innovation_and_technology",
+    "Managing Director (MDO)": "phl_dept_managing_directors_office",
+    "Mayor": "phl_dept_mayors_office",
+    "Mayor - Office of Arts and Culture": "phl_dept_office_of_arts_and_culture",
+    "Mayor - Office of the Inspector General": "phl_dept_office_of_the_inspector_general",
+    "Mayor's Office of Comm. Svcs.": "phl_dept_mayors_office_of_community_empowerment_and_oppo",
+    "Mayor's Office of Transportation": "phl_dept_mayors_office_of_transportation_and_utilities",
+    "Off. of Behavioral Hith/Mental Retard. Svcs.": (
+        "phl_dept_office_of_behavioral_health_and_intellectual_dis"
+    ),
+    "Off. of Behavioral Hlth/Mental Retard. Svcs.": (
+        "phl_dept_office_of_behavioral_health_and_intellectual_dis"
+    ),
+    "Off. of Supportive Housing": "phl_dept_office_of_homeless_services",
+    "Off.of Supportive Housing": "phl_dept_office_of_homeless_services",
+    "Office of Behavioral Hith/Intel. disAbility": (
+        "phl_dept_office_of_behavioral_health_and_intellectual_dis"
+    ),
+    "Office of Housing and Community Develop.": (
+        "phl_dept_office_of_housing_and_community_development"
+    ),
+    "Personnel": "phl_dept_office_of_human_resources",
+    "Police Total": "phl_dept_police",
+    "Recreation": "phl_dept_recreation",
+    "Sherlff": "phl_dept_sheriff",
+    "Streets . Sanitation": "phl_dept_streets_sanitation",
+    "Streets Sanitation": "phl_dept_streets_sanitation",
+    "Zoning Board of Adjustment": "phl_dept_l_and_i_zoning_board_of_adjustment",
+    "Zoning Code Commission": "phl_dept_zoning_code_commission",
     "Atwater Kent Museum": "phl_dept_atwater_kent_museum",
     "Auditing (City Controller's Office)": "phl_dept_auditing_city_controllers_office",
     "Aviation": "phl_dept_aviation",
@@ -126,7 +180,7 @@ PRINTED_ENTITIES = {
     "Sanitation": "phl_dept_streets_sanitation",
     "Sheriff": "phl_dept_sheriff",
     "Streets - Sanitation": "phl_dept_streets_sanitation",
-    "Streets - Transportation": "phl_dept_streets_transportation",
+    "Streets - Transportation": "phl_dept_streets",
     "Water": "phl_dept_water",
     "Water Rate Board": "phl_dept_water_sewer_and_stormwater_rate_board",
     "Water,Sewer & Stormwater Rate Board": "phl_dept_water_sewer_and_stormwater_rate_board",
@@ -135,35 +189,35 @@ PRINTED_ENTITIES = {
 
 
 def within(first: str, last: str) -> set[str]:
-    return {run.edition for run in TEXT_RUNS if first <= run.edition.split(":")[1] <= last}
+    return {run.edition for run in ALL_RUNS if first <= run.edition.split(":")[1] <= last}
 
 
 SCOPED = (
+    ("Streets", "phl_dept_streets", within(FIRST, "2013-06-30")),
     ("Streets", "phl_group_streets_sanitation", within("2017-09-30", "2025-06-30")),
     ("Streets", "phl_dept_streets", within("2025-09-30", LAST)),
-    ("Commerce", "phl_group_commerce_aviation", within(OLDEST, "2023-06-30")),
+    ("Commerce", "phl_group_commerce_aviation", within("2008-09-30", "2023-06-30")),
     ("Commerce", "phl_dept_commerce", within("2023-09-30", LAST)),
-    ("Fleet Management", "phl_dept_fleet_management", within(OLDEST, "2021-09-30")),
+    ("Fleet Management", "phl_dept_fleet_management", within(FIRST, "2021-09-30")),
     ("Fleet Services", "phl_dept_fleet_management", within("2021-12-31", LAST)),
     (
         "Office of Arts and Culture",
         "phl_dept_office_of_arts_and_culture",
-        within(OLDEST, "2024-12-31"),
+        within("2013-09-30", "2024-12-31"),
     ),
     ("Creative Philadelphia", "phl_dept_office_of_arts_and_culture", within("2025-03-31", LAST)),
 )
 
 
+@cache
+def repo() -> RepoSnapshot:
+    snapshot = gather_repo(REPO)
+    assert isinstance(snapshot, RepoSnapshot), snapshot
+    return snapshot
+
+
 def context(edition: str) -> ParseContext:
-    version = versions()[edition]
-    return ParseContext(
-        version=version,
-        schemas=(schema_for(source(), version, registry()),),
-        registry=registry(),
-        cell_records=CellRecords((), (), FLOOR),
-        notes=(),
-        table_pages=(),
-    )
+    return parse_context(ParseJob(versions()[edition].sha256, TABLE, ()), repo())
 
 
 def run_pages(run: P1Run) -> tuple[int, ...]:
@@ -210,21 +264,24 @@ def placed_refs(table: Table) -> set[WordRef]:
     }
 
 
-def test_each_edition_parses_with_no_block_finding() -> None:
-    assert (len(OLDER_RUNS), len(RUNS)) == (30, 20)
+def test_each_edition_parses() -> None:
+    assert (len(SCAN_RUNS), len(OLDER_RUNS), len(RUNS)) == (26, 30, 20)
+    names = [column.name for column in COLUMNS]
+    for run in ALL_RUNS:
+        result = parsed(run.edition)
+        table = checked_table(result, run)
+        assert [column.name for column in table.columns] == names, run.edition
+        for page in cut_of(result).pages:
+            assert [name for name, _ in page.binding.captions] == names, (run.edition, page.number)
     assert sum(len(table_of(run.edition).rows) for run in RUNS) == 1174
     assert sum(len(table_of(run.edition).rows) for run in OLDER_RUNS) == 1846
-    names = [column.name for column in COLUMNS]
-    for run in TEXT_RUNS:
-        cut = cut_of(parsed(run.edition))
-        assert [column.name for column in table_of(run.edition).columns] == names, run.edition
-        for page in cut.pages:
-            assert [name for name, _ in page.binding.captions] == names, (run.edition, page.number)
+    assert sum(len(table_of(run.edition).rows) for run in SCAN_RUNS) == 1628
 
 
 def test_no_ink_is_lost_on_any_grid_page() -> None:
-    pages: dict[str, list[Page]] = {"older": [], "newer": []}
-    for runs, held in ((OLDER_RUNS, pages["older"]), (RUNS, pages["newer"])):
+    pages: dict[str, list[Page]] = {"scans": [], "older": [], "newer": []}
+    spans = ((SCAN_RUNS, pages["scans"]), (OLDER_RUNS, pages["older"]), (RUNS, pages["newer"]))
+    for runs, held in spans:
         for run in runs:
             result = parsed(run.edition)
             table = checked_table(result, run)
@@ -233,9 +290,61 @@ def test_no_ink_is_lost_on_any_grid_page() -> None:
             grid = document(run, run.grid).pages
             assert misplaced(grid, cut, table, result.findings) == {}, run.edition
             held += grid
-    assert (len(pages["older"]), len(pages["newer"])) == (60, 40)
+    assert (len(pages["scans"]), len(pages["older"]), len(pages["newer"])) == (52, 60, 40)
     assert sum(len(page.words) for page in pages["newer"]) == 18541
     assert sum(len(page.words) for page in pages["older"]) == 29004
+    assert sum(len(page.words) for page in pages["scans"]) == 24907
+
+
+def test_every_table_pages_record_is_used() -> None:
+    declared = {pages.id for file in repo().records.files for pages in file.table_pages}
+    assert len(declared) == 26
+    used: set[str] = set()
+    for run in ALL_RUNS:
+        result = parsed(run.edition)
+        assert isinstance(result, Parsed), run.edition
+        used |= result.used
+    assert declared <= used
+
+
+def test_an_unused_table_pages_record_stops_its_edition() -> None:
+    scan, other = "qcmr:2009-06-30:none", "qcmr:2009-09-30:none"
+    sha = versions()[scan].sha256
+    extra = TablePages("planted", sha, "qcmr_cash", 2, 3, Turn.QUARTER, "planted")
+    files = tuple(
+        replace(file, table_pages=(*file.table_pages, extra))
+        if any(pages.doc_sha256 == sha for pages in file.table_pages)
+        else file
+        for file in repo().records.files
+    )
+    snapshot = replace(repo(), records=RepoRecords(files))
+    jobs = [ParseJob(versions()[edition].sha256, TABLE, ()) for edition in (scan, other)]
+    documents = [
+        run_parse_job(
+            job, document(BY_EDITION[e], BY_EDITION[e].grid), parse_context(job, snapshot)
+        )
+        for job, e in zip(jobs, (scan, other), strict=True)
+    ]
+    gates = {each.version.edition.id(): each.gate for each in check_all(documents, snapshot)}
+    assert [(f.code, f.subject) for f in gates[scan].findings] == [
+        ("unused_record", f"{sha[:8]}:planted")
+    ]
+    assert gates[other].passed
+
+
+def test_a_wrong_table_pages_record_fails_its_edition() -> None:
+    run = BY_EDITION["qcmr:2009-06-30:none"]
+    first = fixture_page(stem(run.edition, run.grid[0]))
+    before = replace(first, number=run.grid[0] - 1, words=(), rules=())
+    doc = Document(first.doc_sha256, (before, *document(run, run.grid).pages))
+    right = context(run.edition)
+    (record,) = right.table_pages
+    wrong = replace(record, first=before.number, last=before.number)
+    assert isinstance(parse(doc, replace(right, table_pages=(wrong,))), Failed)
+    result = parse(doc, right)
+    assert isinstance(result, Parsed), result
+    (table,) = result.tables
+    assert (table.pages, record.id in result.used) == (run.grid, True)
 
 
 @cache
@@ -280,13 +389,22 @@ def printed_entities(edition: str) -> dict[str, str]:
 @cache
 def page_words(edition: str, number: int) -> tuple[float, dict[WordRef, Word]]:
     page = fixture_page(stem(edition, number))
-    return min(rule.box.x0 for rule in page.rules), {word.ref: word for word in page.words}
+    left = min((rule.box.x0 for rule in page.rules), default=0.0)
+    return left, {word.ref: word for word in page.words}
 
 
 def printed_label(edition: str, row: Row) -> str:
     left, words = page_words(edition, row.page)
     kept = [words[ref] for ref in row.label_words]
+    if edition in SCANS and row.label.line_no is not None:
+        kept = kept[1:]
     return " ".join(w.text for w in kept if w.box.x1 >= left and not MARK.fullmatch(w.text))
+
+
+def exact_or_normalized_on_a_scan(run: P1Run, label: str, spellings: set[str]) -> bool:
+    if run in SCAN_RUNS:
+        return normalize_label(label) in {normalize_label(spelling) for spelling in spellings}
+    return label in spellings
 
 
 def test_each_department_label_is_a_registry_label() -> None:
@@ -296,7 +414,7 @@ def test_each_department_label_is_a_registry_label() -> None:
     }
     printed: set[tuple[str, str]] = set()
     resolved: dict[str, int] = {}
-    for run in TEXT_RUNS:
+    for run in ALL_RUNS:
         table = table_of(run.edition)
         version = versions()[run.edition]
         end = version.edition.period.end
@@ -320,13 +438,17 @@ def test_each_department_label_is_a_registry_label() -> None:
                 for name in written_spellings(row.entity, year, version.sha256)
                 for form in forms[row.entity]
             }
-            assert label in spellings, (run.edition, label, row.entity)
+            assert exact_or_normalized_on_a_scan(run, label, spellings), (run.edition, label)
             printed.add((label, row.entity))
-            span = "newer" if run in RUNS else "older"
+            span = "scans" if run in SCAN_RUNS else "newer" if run in RUNS else "older"
             resolved[span] = resolved.get(span, 0) + 1
         kinds = {row.kind for row in table.rows if row.entity is None}
         assert kinds <= {RowKind.BREAKDOWN, RowKind.TOTAL}, run.edition
-    assert resolved == {"newer": 1174 - 20 - 6 * 20, "older": 1846 - 30 - 6 * 30}
+    assert resolved == {
+        "scans": 1628 - 26 - 6 * 26,
+        "newer": 1174 - 20 - 6 * 20,
+        "older": 1846 - 30 - 6 * 30,
+    }
     assert printed == {*PRINTED_ENTITIES.items(), *((label, e) for label, e, _ in SCOPED)}
 
 
@@ -365,10 +487,7 @@ def test_streets_is_two_rows_then_one_group_across_fy2018() -> None:
         RowKey.of(dept="phl_dept_streets_sanitation"),
         "phl_dept_streets_sanitation",
     )
-    assert transportation == (
-        RowKey.of(dept="phl_dept_streets_transportation"),
-        "phl_dept_streets_transportation",
-    )
+    assert transportation == (RowKey.of(dept="phl_dept_streets"), "phl_dept_streets")
     assert group == (RowKey.of(group="streets_with_sanitation"), "phl_group_streets_sanitation")
     assert {sanitation[0], transportation[0]} & keys_of(september) == set()
     assert group[0] not in keys_of(june)
@@ -380,6 +499,80 @@ def test_streets_is_two_rows_then_one_group_across_fy2018() -> None:
         1184,
         519,
     ]
+
+
+def printed_count(edition: str, key: RowKey, column: str) -> Decimal:
+    cell = table_of(edition).cell(key, column)
+    assert isinstance(cell, Amount), (edition, key, column)
+    return cell.printed
+
+
+def test_city_rep_and_commerce_are_one_group_then_two_departments_across_fy2009() -> None:
+    june, september = "qcmr:2008-06-30:none", "qcmr:2008-09-30:none"
+    group = seam_row(june, 40, "City Rep. / Commerce")
+    city = seam_row(september, 34, "City Representative")
+    commerce = seam_row(september, 34, "Commerce")
+    assert group == (
+        RowKey.of(group="city_representative_with_commerce"),
+        "phl_group_city_representative_commerce",
+    )
+    assert city == (RowKey.of(dept="phl_dept_city_representative"), "phl_dept_city_representative")
+    assert commerce == (RowKey.of(group="commerce_with_aviation"), "phl_group_commerce_aviation")
+    assert {city[0], commerce[0]} & keys_of(june) == set()
+    assert group[0] not in keys_of(september)
+    (joined,) = [entity for entity in registry().entities if entity.id == group[1]]
+    assert set(joined.members) == {city[1], "phl_dept_commerce", "phl_dept_aviation"}
+    assert printed_count(june, group[0], "actual_total") == 795
+    assert printed_count(september, commerce[0], "prior_total") == 795
+
+
+def test_streets_is_the_department_then_streets_transportation_across_fy2014() -> None:
+    june, september = "qcmr:2013-06-30:none", "qcmr:2013-09-30:none"
+    streets = (RowKey.of(dept="phl_dept_streets"), "phl_dept_streets")
+    sanitation = (RowKey.of(dept="phl_dept_streets_sanitation"), "phl_dept_streets_sanitation")
+    assert seam_row(june, 45, "Streets") == streets
+    assert seam_row(september, 36, "Streets - Transportation") == streets
+    assert seam_row(june, 45, "Streets - Sanitation") == sanitation
+    assert seam_row(september, 36, "Streets - Sanitation") == sanitation
+    assert printed_count(june, streets[0], "actual_total") == 525
+    assert printed_count(september, streets[0], "prior_total") == 525
+
+
+def test_fairmount_park_and_recreation_then_parks_and_recreation_across_fy2011() -> None:
+    fairmount = (RowKey.of(dept="phl_dept_fairmount_park"), "phl_dept_fairmount_park")
+    recreation = (RowKey.of(dept="phl_dept_recreation"), "phl_dept_recreation")
+    parks = (RowKey.of(dept="phl_dept_parks_and_recreation"), "phl_dept_parks_and_recreation")
+    labels = {fairmount: "Fairmount Park", recreation: "Recreation", parks: "Parks and Recreation"}
+    sides = (
+        ("qcmr:2010-06-30:none", ((36, fairmount), (37, recreation))),
+        ("qcmr:2010-09-30:none", ((38, fairmount), (39, parks))),
+        ("qcmr:2011-06-30:none", ((34, fairmount), (35, parks))),
+        ("qcmr:2011-09-30:none", ((35, parks),)),
+    )
+    for edition, printed in sides:
+        assert [seam_row(edition, page, labels[row]) for page, row in printed] == [
+            row for _, row in printed
+        ], edition
+        absent = {fairmount[0], recreation[0], parks[0]} - {row[0] for _, row in printed}
+        assert absent & keys_of(edition) == set(), edition
+    assert printed_count("qcmr:2010-06-30:none", recreation[0], "actual_total") == 456
+    assert printed_count("qcmr:2010-09-30:none", parks[0], "prior_total") == 456
+
+
+def test_property_assessment_splits_from_revision_of_taxes_across_fy2011_q2() -> None:
+    september, december = "qcmr:2010-09-30:none", "qcmr:2010-12-31:none"
+    board = (
+        RowKey.of(dept="phl_dept_board_of_revision_of_taxes"),
+        "phl_dept_board_of_revision_of_taxes",
+    )
+    office = (
+        RowKey.of(dept="phl_dept_office_of_property_assessment"),
+        "phl_dept_office_of_property_assessment",
+    )
+    assert seam_row(september, 38, "Bd. of Revision of Taxes") == board
+    assert seam_row(december, 34, "Board of Revision of Taxes") == board
+    assert seam_row(december, 35, "Office of Property Assessment") == office
+    assert office[0] not in keys_of(september)
 
 
 def test_community_schools_and_pre_k_then_education_across_fy2020() -> None:
@@ -568,6 +761,24 @@ def test_both_margin_digits_are_the_prefix_of_their_row_through_2023_03_31() -> 
             assert not DIGIT.search(row.label.text), run.edition
             rows += 1
     assert rows == 14
+
+
+def test_the_sideways_page_number_is_the_only_margin_digit_of_the_scans() -> None:
+    # QPOS-Q10: the page number prints sideways in the left margin, and Textract reads it as
+    # one word, as two (2007-09-30 page 41: 2 and 5, 2012-06-30 page 39: -28- and a second -)
+    # or as noise (2013-03-31 page 38: - 1 2 -)
+    numbered = 0
+    for run in SCAN_RUNS:
+        for row in table_of(run.edition).rows:
+            assert not DIGIT.search(row.label.text), (run.edition, row.label.text)
+            if row.label.line_no is None:
+                continue
+            words = {word.ref: word for word in fixture_page(stem(run.edition, row.page)).words}
+            margin, *label = (words[ref] for ref in row.label_words)
+            assert margin.box.x1 < min(word.box.x0 for word in label) < 70, run.edition
+            assert re.fullmatch(r"[-\d ]+", row.label.line_no), (run.edition, row.label.line_no)
+            numbered += 1
+    assert numbered == 49
 
 
 def test_every_cell_is_a_count_and_the_one_in_parentheses_of_2025_06_30_is_minus_one() -> None:

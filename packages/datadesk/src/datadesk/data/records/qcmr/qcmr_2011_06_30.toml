@@ -13,3 +13,133 @@ first = 34
 last = 35
 turn = 90
 reason = "The report is a scan, so no text shows the TABLE P-1 band. Each page prints the title of Table P-1 for this period, and a person read the pages and their turn from the drawn pages on December 5, 2026 (docs/plans/step-07.md, facts 5 and 18)."
+
+[[reading]]
+id = "qcmr_2011_06_30_l_and_i_board_of_l_and_i_review_prior_general"
+doc_sha256 = "d508b540b176e7d5c51d219d6d60a3b5123d38fc652232ecdf6c752740df8770"
+page = 34
+box = [249.10, 192.42, 253.28, 197.94]
+source = "ocr"
+seen = "2"
+reading = "2"
+reason = "The crop prints 2, as Textract read."
+
+[[reading]]
+id = "qcmr_2011_06_30_civil_service_commission_over_under"
+doc_sha256 = "d508b540b176e7d5c51d219d6d60a3b5123d38fc652232ecdf6c752740df8770"
+page = 34
+box = [744.91, 275.93, 748.83, 281.31]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2011_06_30_district_attorney_uniform_prior_total"
+doc_sha256 = "d508b540b176e7d5c51d219d6d60a3b5123d38fc652232ecdf6c752740df8770"
+page = 34
+box = [350.87, 317.71, 358.66, 323.14]
+source = "ocr"
+seen = "21"
+reading = "21"
+reason = "The crop prints 21, as Textract read."
+
+[[reading]]
+id = "qcmr_2011_06_30_fairmount_park_prior_other"
+doc_sha256 = "d508b540b176e7d5c51d219d6d60a3b5123d38fc652232ecdf6c752740df8770"
+page = 34
+box = [302.58, 335.05, 306.67, 340.53]
+source = "ocr"
+seen = "2"
+reading = "2"
+reason = "The crop prints 2, as Textract read."
+
+[[reading]]
+id = "qcmr_2011_06_30_labor_mayors_office_of_actual_general"
+doc_sha256 = "d508b540b176e7d5c51d219d6d60a3b5123d38fc652232ecdf6c752740df8770"
+page = 34
+box = [571.26, 434.50, 575.75, 440.03]
+source = "ocr"
+seen = "6"
+reading = "6"
+reason = "The crop prints 6, as Textract read."
+
+[[reading]]
+id = "qcmr_2011_06_30_office_of_the_inspector_general_prior_other"
+doc_sha256 = "d508b540b176e7d5c51d219d6d60a3b5123d38fc652232ecdf6c752740df8770"
+page = 35
+box = [301.82, 171.29, 305.70, 176.80]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2011_06_30_office_of_human_resources_prior_other"
+doc_sha256 = "d508b540b176e7d5c51d219d6d60a3b5123d38fc652232ecdf6c752740df8770"
+page = 35
+box = [301.85, 215.91, 305.82, 221.45]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2011_06_30_office_of_property_assessment_prior_other"
+doc_sha256 = "d508b540b176e7d5c51d219d6d60a3b5123d38fc652232ecdf6c752740df8770"
+page = 35
+box = [301.83, 224.72, 305.85, 230.25]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2011_06_30_prisons_prior_other"
+doc_sha256 = "d508b540b176e7d5c51d219d6d60a3b5123d38fc652232ecdf6c752740df8770"
+page = 35
+box = [302.10, 286.46, 306.29, 291.92]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2011_06_30_records_over_under"
+doc_sha256 = "d508b540b176e7d5c51d219d6d60a3b5123d38fc652232ecdf6c752740df8770"
+page = 35
+box = [745.00, 323.08, 748.91, 328.60]
+source = "ocr"
+seen = "2"
+reading = "2"
+reason = "The crop prints 2, as Textract read."
+
+[[reading]]
+id = "qcmr_2011_06_30_water_prior_general"
+doc_sha256 = "d508b540b176e7d5c51d219d6d60a3b5123d38fc652232ecdf6c752740df8770"
+page = 35
+box = [248.76, 375.14, 252.76, 380.67]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2011_06_30_youth_commission_actual_general"
+doc_sha256 = "d508b540b176e7d5c51d219d6d60a3b5123d38fc652232ecdf6c752740df8770"
+page = 35
+box = [571.32, 385.32, 574.60, 390.78]
+source = "ocr"
+seen = "1"
+reading = "1"
+reason = "The crop prints 1, as Textract read."
+
+[[reading]]
+id = "qcmr_2011_06_30_zoning_code_commission_actual_general"
+doc_sha256 = "d508b540b176e7d5c51d219d6d60a3b5123d38fc652232ecdf6c752740df8770"
+page = 35
+box = [571.28, 402.98, 575.42, 408.60]
+source = "ocr"
+seen = "2"
+reading = "2"
+reason = "The crop prints 2, as Textract read."

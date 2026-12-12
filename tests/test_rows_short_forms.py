@@ -7,7 +7,11 @@ from datadesk.shell.gather import ROWS_PATH
 
 REPO = Path(__file__).parents[1]
 POSITIONS = REPO / ROWS_PATH / "qcmr_positions.toml"
-GROUP_KEYS = ["group=commerce_with_aviation", "group=streets_with_sanitation"]
+GROUP_KEYS = [
+    "group=city_representative_with_commerce",
+    "group=commerce_with_aviation",
+    "group=streets_with_sanitation",
+]
 
 
 def written_out(row: dict[str, Any]) -> list[str]:
@@ -37,7 +41,7 @@ def test_no_row_writes_out_what_a_short_form_says() -> None:
     assert found == []
 
 
-def test_the_positions_file_names_its_key_part_and_its_two_group_keys() -> None:
+def test_the_positions_file_names_its_key_part_and_its_three_group_keys() -> None:
     file = tomllib.loads(POSITIONS.read_text(encoding="utf-8"))
     assert file["key_part"] == "dept"
     keyed = sorted(row["key"] for row in file["row"] if "key" in row and "entity" in row)

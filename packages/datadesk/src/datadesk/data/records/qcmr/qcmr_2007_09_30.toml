@@ -13,3 +13,433 @@ first = 40
 last = 41
 turn = 0
 reason = "The report is a scan, so no text shows the TABLE P-1 band. Each page prints the title of Table P-1 for this period, and a person read the pages and their turn from the drawn pages on December 5, 2026 (docs/plans/step-07.md, facts 5 and 18)."
+
+[[reading]]
+id = "qcmr_2007_09_30_atwater_kent_museum_prior_other"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+page = 40
+box = [299.63, 142.67, 304.05, 148.74]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2007_09_30_atwater_kent_museum_adopted_other"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+page = 40
+box = [462.37, 143.13, 466.81, 149.39]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2007_09_30_auditing_city_controllers_office_prior_other"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+page = 40
+box = [299.61, 151.69, 304.05, 158.13]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2007_09_30_auditing_city_controllers_office_adopted_other"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+page = 40
+box = [462.39, 152.47, 466.87, 158.64]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2007_09_30_l_and_i_board_of_building_standards_prior_other"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+page = 40
+box = [299.68, 161.21, 304.07, 167.24]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2007_09_30_l_and_i_board_of_building_standards_over_under"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+page = 40
+box = [746.78, 160.19, 751.28, 166.48]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2007_09_30_l_and_i_board_of_l_and_i_review_prior_other"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+page = 40
+box = [299.70, 179.99, 304.18, 186.06]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2007_09_30_l_and_i_board_of_l_and_i_review_actual_other"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+page = 40
+box = [625.60, 179.94, 629.96, 186.07]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2007_09_30_l_and_i_board_of_l_and_i_review_over_under"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+page = 40
+box = [747.10, 179.03, 751.61, 185.24]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2007_09_30_board_of_pensions_prior_general"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+page = 40
+box = [245.40, 188.84, 250.03, 195.15]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2007_09_30_board_of_pensions_adopted_general"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+page = 40
+box = [408.83, 189.09, 413.27, 195.51]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2007_09_30_board_of_pensions_actual_general"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+page = 40
+box = [571.03, 189.23, 575.40, 195.60]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2007_09_30_board_of_revision_of_taxes_actual_other"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+page = 40
+box = [625.60, 198.30, 630.13, 204.80]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2007_09_30_camp_william_penn_prior_other"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+page = 40
+box = [299.85, 208.16, 304.46, 214.57]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2007_09_30_camp_william_penn_adopted_other"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+page = 40
+box = [462.69, 208.29, 467.29, 214.72]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2007_09_30_camp_william_penn_actual_other"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+page = 40
+box = [625.78, 207.84, 630.11, 214.37]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2007_09_30_capital_program_office_adopted_other"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+page = 40
+box = [462.75, 217.89, 467.18, 224.14]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2007_09_30_capital_program_office_actual_other"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+page = 40
+box = [625.80, 217.37, 630.12, 223.62]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2007_09_30_city_commissioners_election_board_actual_other"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+page = 40
+box = [625.97, 226.79, 630.18, 233.08]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2007_09_30_city_treasurer_adopted_other"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+page = 40
+box = [463.04, 264.91, 467.35, 271.31]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2007_09_30_civil_service_commission_adopted_other"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+page = 40
+box = [463.07, 274.14, 467.37, 280.50]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2007_09_30_civil_service_commission_actual_other"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+page = 40
+box = [626.19, 273.46, 630.61, 279.79]
+source = "ocr"
+seen = "O"
+reading = "0"
+reason = "The crop prints a plain 0, shaped as the zeros around it, which Textract read as the letter O. A lone O reads as 0 (decision 34)."
+
+[[reading]]
+id = "qcmr_2007_09_30_clerk_of_quarter_sessions_prior_other"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+page = 40
+box = [300.07, 283.11, 304.54, 289.62]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2007_09_30_clerk_of_quarter_sessions_actual_other"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+page = 40
+box = [626.32, 282.62, 630.69, 289.13]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2007_09_30_historical_commission_prior_other"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+page = 40
+box = [300.08, 395.78, 304.96, 402.37]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2007_09_30_historical_commission_adopted_other"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+page = 40
+box = [463.54, 395.79, 468.12, 402.13]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2007_09_30_human_relations_commission_actual_other"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+page = 40
+box = [627.04, 404.19, 631.56, 410.58]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2007_09_30_labor_mayors_office_of_prior_other"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+page = 40
+box = [300.12, 433.84, 304.90, 440.30]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2007_09_30_labor_mayors_office_of_actual_other"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+page = 40
+box = [627.42, 432.76, 631.77, 439.09]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2007_09_30_labor_mayors_office_of_over_under"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+page = 40
+box = [749.67, 431.58, 754.15, 437.90]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2007_09_30_managing_directors_office_adopted_general"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+page = 41
+box = [405.38, 154.53, 414.00, 161.22]
+source = "ocr"
+seen = "88"
+reading = "88"
+reason = "The crop prints 88, as Textract read."
+
+[[reading]]
+id = "qcmr_2007_09_30_managing_directors_office_adopted_total"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+page = 41
+box = [513.46, 153.93, 522.46, 160.52]
+source = "ocr"
+seen = "98"
+reading = "98"
+reason = "The crop prints 98, as Textract read."
+
+[[reading]]
+id = "qcmr_2007_09_30_mayors_office_prior_other"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+page = 41
+box = [300.54, 164.66, 304.94, 171.08]
+source = "ocr"
+seen = "3"
+reading = "3"
+reason = "The crop prints 3, as Textract read."
+
+[[reading]]
+id = "qcmr_2007_09_30_mayors_office_of_community_empowerment_and_oppo_adopted_general"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+page = 41
+box = [409.60, 173.40, 414.09, 179.91]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2007_09_30_mayors_office_of_community_empowerment_and_oppo_actual_general"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+page = 41
+box = [572.03, 172.49, 576.26, 178.94]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2007_09_30_mural_arts_program_actual_general"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+page = 41
+box = [567.91, 181.95, 576.92, 188.40]
+source = "ocr"
+seen = "14"
+reading = "14"
+reason = "The crop prints 14, as Textract read."
+
+[[reading]]
+id = "qcmr_2007_09_30_office_of_housing_and_community_development_adopted_general"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+page = 41
+box = [409.91, 211.07, 414.44, 217.32]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2007_09_30_public_property_prior_other"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+page = 41
+box = [301.42, 286.82, 305.75, 293.20]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2007_09_30_public_property_actual_general"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+page = 41
+box = [564.57, 284.90, 577.77, 291.58]
+source = "ocr"
+seen = "148"
+reading = "148"
+reason = "The crop prints 148, as Textract read."
+
+[[reading]]
+id = "qcmr_2007_09_30_public_property_actual_other"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+page = 41
+box = [627.55, 284.36, 631.88, 290.73]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2007_09_30_register_of_wills_adopted_other"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+page = 41
+box = [464.85, 314.33, 469.32, 320.64]
+source = "ocr"
+seen = "O"
+reading = "0"
+reason = "The crop prints a plain 0, shaped as the zeros around it, which Textract read as the letter O. A lone O reads as 0 (decision 34)."
+
+[[reading]]
+id = "qcmr_2007_09_30_streets_prior_other"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+page = 41
+box = [301.87, 343.63, 306.29, 349.91]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2007_09_30_streets_actual_total"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+page = 41
+box = [674.06, 339.88, 687.19, 346.51]
+source = "ocr"
+seen = "587"
+reading = "587"
+reason = "The crop prints 587, as Textract read."

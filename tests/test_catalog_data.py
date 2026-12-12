@@ -32,6 +32,14 @@ FAMILIES = (
     "The three prior-year cells equal the June 30, 2020 cells of Office of Education in the "
     "2020-06-30 edition, and no page prints a note."
 )
+COMMERCE = (
+    "The three prior-year cells of Commerce equal the June 30, 2008 cells of City Rep. / "
+    "Commerce in the 2008-06-30 edition, and no page prints a note."
+)
+PARKS = (
+    "The three prior-year cells of Parks and Recreation equal the June 30, 2010 cells of "
+    "Recreation in the 2010-06-30 edition, and no page prints a note."
+)
 
 
 def catalog() -> SourceCatalog:
@@ -123,6 +131,28 @@ def test_positions_withholds_the_prior_year_cells_of_decisions_23_and_32() -> No
                     "qcmr:2021-06-30:none",
                 ),
                 reason=FAMILIES,
+            ),
+            Withheld(
+                rows=(RowKey.of(group="commerce_with_aviation"),),
+                columns=PRIOR,
+                editions=(
+                    "qcmr:2008-09-30:none",
+                    "qcmr:2008-12-31:none",
+                    "qcmr:2009-03-31:none",
+                    "qcmr:2009-06-30:none",
+                ),
+                reason=COMMERCE,
+            ),
+            Withheld(
+                rows=(RowKey.of(dept="phl_dept_parks_and_recreation"),),
+                columns=PRIOR,
+                editions=(
+                    "qcmr:2010-09-30:none",
+                    "qcmr:2010-12-31:none",
+                    "qcmr:2011-03-31:none",
+                    "qcmr:2011-06-30:none",
+                ),
+                reason=PARKS,
             ),
         ),
     )

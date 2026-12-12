@@ -72,12 +72,14 @@ class Outcome(StrEnum):
         `Exact`.
     MISSING_TOTAL
         The total of a `ColumnSum`, `ChildrenSum` or `CellsEqual` has no value while its parts
-        sum to a number other than zero. A dash or a blank printed under valued parts is a fault
-        of the source (SUPOP-Q24, BIB-Q51).
+        sum to a number other than zero, and its cell is not `Unreadable`. A dash or a blank
+        printed under valued parts is a fault of the source (SUPOP-Q24, BIB-Q51).
     MISSING_OPERAND
         A part has no value, a `Ratio`'s denominator is zero, the total of a row relation has
-        none, or a column total has none over parts that sum to zero. It is never a failure and
-        never read as zero.
+        none, a column total has none over parts that sum to zero, or a column total's cell is
+        `Unreadable`. An unreadable total is a fault of the reading, not of the source: a parse
+        finding stops it, or a null reading accepts it and leaves the sums that need it
+        unchecked (decision 31). It is never a failure and never read as zero.
     """
 
     PASS = "pass"
@@ -259,8 +261,9 @@ class _Rule:
     severity : Severity
         Whether a failure blocks the gate.
     missing_total : Outcome
-        The outcome when the total has no value over parts that give a value other than zero:
-        MISSING_OPERAND for a row relation, MISSING_TOTAL for the others.
+        The outcome when the total has no value over parts that give a value other than zero
+        and its cell is not `Unreadable`: MISSING_OPERAND for a row relation, MISSING_TOTAL for
+        the others.
     """
 
     combine: _Sum | _Quotient
@@ -501,10 +504,11 @@ def _judge(instance: _Instance) -> Result | None:
         return None
     expected = _expected(instance)
     residual = None
-    if expected is None:
+    unreadable = instance.total.cell is CellKind.UNREADABLE
+    if expected is None or (total is None and (expected == 0 or unreadable)):
         outcome = Outcome.MISSING_OPERAND
     elif total is None:
-        outcome = Outcome.MISSING_OPERAND if expected == 0 else rule.missing_total
+        outcome = rule.missing_total
     else:
         residual = total - expected
         outcome = Outcome.PASS if _holds(rule.tolerance, residual, bound) else Outcome.FAIL

@@ -13,3 +13,93 @@ first = 38
 last = 39
 turn = 90
 reason = "The report is a scan, so no text shows the TABLE P-1 band. Each page prints the title of Table P-1 for this period, and a person read the pages and their turn from the drawn pages on December 5, 2026 (docs/plans/step-07.md, facts 5 and 18)."
+
+[[reading]]
+id = "qcmr_2010_09_30_l_and_i_board_of_l_and_i_review_actual_total"
+doc_sha256 = "b701e9ab971463f78596f5af73643181c9e2ee6564c11e2fd841d9001a8bd592"
+page = 38
+box = [677.59, 179.39, 681.52, 184.84]
+source = "ocr"
+seen = "2"
+reading = "2"
+reason = "The crop prints 2, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_09_30_city_representative_actual_other"
+doc_sha256 = "b701e9ab971463f78596f5af73643181c9e2ee6564c11e2fd841d9001a8bd592"
+page = 38
+box = [625.46, 241.88, 629.46, 247.21]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_09_30_district_attorney_uniform_adopted_general"
+doc_sha256 = "b701e9ab971463f78596f5af73643181c9e2ee6564c11e2fd841d9001a8bd592"
+page = 38
+box = [411.59, 303.48, 419.47, 308.91]
+source = "ocr"
+seen = "14"
+reading = "14"
+reason = "The crop prints 14, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_09_30_district_attorney_uniform_actual_total"
+doc_sha256 = "b701e9ab971463f78596f5af73643181c9e2ee6564c11e2fd841d9001a8bd592"
+page = 38
+box = [672.84, 303.82, 681.07, 309.39]
+source = "ocr"
+seen = "22"
+reading = "22"
+reason = "The crop prints 22, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_09_30_finance_prior_other"
+doc_sha256 = "b701e9ab971463f78596f5af73643181c9e2ee6564c11e2fd841d9001a8bd592"
+page = 38
+box = [310.61, 329.92, 314.90, 335.41]
+source = "ocr"
+seen = "4"
+reading = "4"
+reason = "The crop prints 4, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_09_30_office_of_arts_and_culture_prior_general"
+doc_sha256 = "b701e9ab971463f78596f5af73643181c9e2ee6564c11e2fd841d9001a8bd592"
+page = 39
+box = [259.49, 170.35, 263.64, 175.93]
+source = "ocr"
+seen = "2"
+reading = "2"
+reason = "The crop prints 2, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_09_30_zoning_code_commission_prior_total"
+doc_sha256 = "b701e9ab971463f78596f5af73643181c9e2ee6564c11e2fd841d9001a8bd592"
+page = 39
+box = [364.53, 403.63, 368.75, 409.22]
+source = "ocr"
+seen = "2"
+reading = "2"
+reason = "The crop prints 2, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_09_30_zoning_code_commission_adopted_total"
+doc_sha256 = "b701e9ab971463f78596f5af73643181c9e2ee6564c11e2fd841d9001a8bd592"
+page = 39
+box = [522.68, 404.54, 526.60, 410.00]
+source = "ocr"
+seen = "2"
+reading = "2"
+reason = "The crop prints 2, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_09_30_zoning_code_commission_actual_general"
+doc_sha256 = "b701e9ab971463f78596f5af73643181c9e2ee6564c11e2fd841d9001a8bd592"
+page = 39
+box = [574.79, 404.42, 579.09, 409.93]
+source = "ocr"
+seen = "2"
+reading = "2"
+reason = "The crop prints 2, as Textract read."

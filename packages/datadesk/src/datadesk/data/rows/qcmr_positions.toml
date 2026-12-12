@@ -1,10 +1,9 @@
-# The rows of QCMR Table P-1, full-time positions by department, in FY2014 Q3 to FY2026 Q4.
+# The rows of QCMR Table P-1, full-time positions by department, in FY2008 Q1 to FY2026 Q4.
 # A row that names an entity carries no labels: the registry spells it (design section 7.2).
 # A row that some editions do not print has periods for the editions that do. A period starts
 # on the first day of the first quarter that prints the row, and ends on the last day of the
-# last quarter that prints it. It starts open when FY2014 Q3, the oldest edition with a text
-# layer, prints the row, and ends open when FY2026 Q4, the newest, prints it. Fact numbers
-# are those of docs/plans/step-05.md, and step 7's those of docs/plans/step-07.md.
+# last quarter that prints it. Fact numbers are those of docs/plans/step-05.md, and step 7's
+# those of docs/plans/step-07.md.
 table = "qcmr_positions"
 key_part = "dept"
 root = "line=total_all_funds"
@@ -32,6 +31,14 @@ entity = "phl_dept_board_of_pensions"
 entity = "phl_dept_board_of_revision_of_taxes"
 
 [[row]]
+entity = "phl_dept_camp_william_penn"
+until = "2011-06-30"
+
+[[row]]
+entity = "phl_dept_capital_program_office"
+until = "2010-06-30"
+
+[[row]]
 entity = "phl_dept_citizens_police_oversight_commission"
 since = "2025-07-01"
 
@@ -45,10 +52,17 @@ entity = "phl_dept_city_council"
 entity = "phl_dept_city_planning_commission"
 until = "2018-06-30"
 
+# City Rep. / Commerce prints one row in FY2008, and City Representative and Commerce two
+# from FY2009 Q1 (QPOS-Q13).
+[[row]]
+key = "group=city_representative_with_commerce"
+entity = "phl_group_city_representative_commerce"
+until = "2008-06-30"
+
 [[row]]
 entity = "phl_dept_city_representative"
 periods = [
-  ["", "2021-12-31"],
+  ["2008-07-01", "2021-12-31"],
   ["2022-07-01", "2023-06-30"],
   ["2024-04-01", "2024-06-30"],
   ["2025-07-01", ""],
@@ -60,10 +74,14 @@ entity = "phl_dept_city_treasurer"
 [[row]]
 entity = "phl_dept_civil_service_commission"
 
-# Commerce labels this group through FY2023 Q4, and the department from FY2024 Q1 (fact 13).
+[[row]]
+entity = "phl_dept_clerk_of_quarter_sessions"
+until = "2011-06-30"
+
 [[row]]
 key = "group=commerce_with_aviation"
 entity = "phl_group_commerce_aviation"
+since = "2008-07-01"
 until = "2023-06-30"
 
 [[row]]
@@ -86,6 +104,10 @@ key = "breakdown=uniform|dept=phl_dept_district_attorney"
 kind = "breakdown"
 parent = "dept=phl_dept_district_attorney"
 labels = ["Uniform"]
+
+[[row]]
+entity = "phl_dept_fairmount_park"
+until = "2011-06-30"
 
 [[row]]
 entity = "phl_dept_finance"
@@ -156,6 +178,7 @@ entity = "phl_dept_mayors_office_of_community_empowerment_and_oppo"
 
 [[row]]
 entity = "phl_dept_mayors_office_of_transportation_and_utilities"
+since = "2008-07-01"
 until = "2018-06-30"
 
 [[row]]
@@ -168,7 +191,7 @@ entity = "phl_dept_mural_arts_program"
 [[row]]
 entity = "phl_dept_office_of_arts_and_culture"
 periods = [
-  ["", "2021-12-31"],
+  ["2009-07-01", "2021-12-31"],
   ["2022-07-01", "2023-06-30"],
   ["2024-04-01", ""],
 ]
@@ -223,9 +246,11 @@ until = "2018-06-30"
 
 [[row]]
 entity = "phl_dept_office_of_the_inspector_general"
+since = "2009-07-01"
 
 [[row]]
 entity = "phl_dept_office_of_property_assessment"
+since = "2010-10-01"
 
 [[row]]
 entity = "phl_dept_office_of_public_safety"
@@ -237,6 +262,7 @@ since = "2015-07-01"
 
 [[row]]
 entity = "phl_dept_parks_and_recreation"
+since = "2010-07-01"
 
 [[row]]
 entity = "phl_dept_planning_and_development"
@@ -275,6 +301,10 @@ entity = "phl_dept_public_property"
 entity = "phl_dept_records"
 
 [[row]]
+entity = "phl_dept_recreation"
+until = "2010-06-30"
+
+[[row]]
 entity = "phl_dept_register_of_wills"
 
 [[row]]
@@ -290,8 +320,10 @@ periods = [
 [[row]]
 entity = "phl_dept_sheriff"
 
-# Streets - Sanitation and Streets - Transportation print through FY2017 Q4. Streets labels
-# the group from FY2018 Q1 through FY2025 Q4, and the department from FY2026 Q1 (QPOS-Q12).
+# Streets prints the department through FY2013 Q4, and Streets - Transportation the same
+# department from FY2014 Q1 through FY2017 Q4 (decision 33), beside Streets - Sanitation. Streets
+# labels the group from FY2018 Q1 through FY2025 Q4, and the department from FY2026 Q1
+# (QPOS-Q12).
 [[row]]
 key = "group=streets_with_sanitation"
 entity = "phl_group_streets_sanitation"
@@ -300,11 +332,10 @@ until = "2025-06-30"
 
 [[row]]
 entity = "phl_dept_streets"
-since = "2025-07-01"
-
-[[row]]
-entity = "phl_dept_streets_transportation"
-until = "2017-06-30"
+periods = [
+  ["", "2017-06-30"],
+  ["2025-07-01", ""],
+]
 
 [[row]]
 entity = "phl_dept_water"
@@ -315,7 +346,13 @@ since = "2017-07-01"
 
 [[row]]
 entity = "phl_dept_youth_commission"
+since = "2008-07-01"
 until = "2018-06-30"
+
+[[row]]
+entity = "phl_dept_zoning_code_commission"
+since = "2007-10-01"
+until = "2013-06-30"
 
 [[row]]
 key = "line=total_all_funds"
