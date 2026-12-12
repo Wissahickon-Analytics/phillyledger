@@ -11,7 +11,7 @@ from packages.datadesk.tests.shell.test_crops_command import ENVIRON, PDF, SHA, 
 from PIL import Image
 
 from checkedtables.kinds import SourceKind
-from checkedtables.records import ReviewedReading
+from checkedtables.records import CorrectedReading, ReviewedReading
 from checkedtables.refs import Box, Sha256
 from checkedtables.words import Document
 from datadesk.core.context import RepoSnapshot
@@ -134,6 +134,29 @@ def test_a_caption_names_the_reading_what_was_seen_and_a_null_reading() -> None:
     )
     assert reading_caption(made) == "r1 page 3: seen '6,5B9' | reading null"
     assert reading_caption(replace(made, reading="6,589")).endswith("| reading 6,589")
+
+
+def test_the_sheet_draws_a_correction_with_its_reader(tmp_path: Path) -> None:
+    root = scan_checkout(tmp_path / "checkout")
+    with (root / RECORDS_PATH / "qcmr" / "qcmr_2007_12_31.toml").open(
+        "a", encoding="utf-8"
+    ) as file:
+        file.write(
+            f'[[correction]]\nid = "fy08_q2_planning"\ndoc_sha256 = "{SCAN}"\npage = 39\n'
+            'box = [499.72, 231.36, 508.07, 237.54]\nseen = "63"\nreading = "53"\n'
+            'reason = "ink fills the glyph"\nread_by = "owner"\nread_on = 2026-12-11\n'
+        )
+    sheets = readings_command(store(), DrawingReader(), root, folder=tmp_path / "sheets")
+    assert sheets[0] == ReadingSheet(
+        tmp_path / "sheets" / "qcmr_2007_12_31.png",
+        ("fy08_q2_police", "fy08_q2_fire", "fy08_q2_streets", "fy08_q2_planning"),
+    )
+    made = CorrectedReading(
+        "c1", SCAN, 39, Box(1.0, 2.0, 3.0, 4.0), "63", "53", "ink", "owner", date(2026, 12, 11)
+    )
+    assert reading_caption(made) == (
+        "c1 page 39: seen '63' | corrected 53 | read by owner on 2026-12-11"
+    )
 
 
 def test_a_reading_of_a_file_the_index_lacks_stops_before_any_read(tmp_path: Path) -> None:

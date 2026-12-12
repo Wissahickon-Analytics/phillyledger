@@ -3,7 +3,8 @@
 `check_all` checks each edition of each dataset on its own, so no edition's report holds another
 edition's results, and a finding blocks the gate of its own edition alone (design section 3.2,
 change 17). It also holds the dataset's withheld records to the cells each edition prints
-(decision 23), and each record of the edition's file to a parse that used it. An edition whose
+(decision 23), each record of the edition's file to a parse that used it, and each corrected
+cell to a passing sum (decision 36). An edition whose
 scan waits for OCR stops alone, with ``ocr_missing``, and an edition the index holds that no
 parse gave stops alone, with ``not_parsed``. Its gate matches the acknowledgments of its own
 dataset and edition (design section 8.4).
@@ -13,17 +14,19 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import assert_never
 
+from checkedtables.cells import Amount, Reading
 from checkedtables.checks.acks import Gate, match_acknowledgments
 from checkedtables.checks.dsl import CellsEqual, CheckSet
-from checkedtables.checks.engine import CheckReport, run_checks
+from checkedtables.checks.engine import CheckReport, Outcome, run_checks
 from checkedtables.columns import ColumnSpec
-from checkedtables.records import ReviewedReading
+from checkedtables.records import CellReading
 from checkedtables.table import Finding, Severity, Table
 from datadesk.core.catalog import DatasetSpec
 from datadesk.core.context import Failed, Parsed, ParsedDocument, RepoSnapshot, Waiting
 from datadesk.core.domain import ArchiveIndex, DocumentVersion, EditionKey, Period
 from datadesk.core.parse_plan import CONFIDENCE_FLOOR
 from datadesk.core.records import ocr_source, records_for, unused_records
+from datadesk.core.release.proof import CellAt
 from datadesk.core.release.provenance import verify_cell_provenance
 from datadesk.core.tables.catalog import TableEntry, entry
 
@@ -92,6 +95,12 @@ def check_all(parsed: Sequence[ParsedDocument], repo: RepoSnapshot) -> tuple[Che
     `Parsed` result of the file used is a BLOCK ``unused_record`` finding on that edition's
     gate alone. The `ocr_source` of a scan counts as used, since the plan read the scan's words
     through it.
+
+    Each corrected `Amount` of the edition's tables that no PASS result reads, or that a result
+    of `CheckReport.failures` reads, is a BLOCK ``unproven_correction`` finding on its row's page
+    (decision 36, design section 16.4). The report alone cannot find such a cell, since an
+    `Operand` holds no reading kind, so the tables are read for it. It joins the report before
+    any acknowledgment is matched, so no acknowledgment can carry a correction.
 
     The gate matches the acknowledgments of each `AcksFile` of `repo` whose dataset is the
     edition's dataset and whose stem is the edition's, and none other. An acknowledgment of a
@@ -185,6 +194,7 @@ def _checked(
         *checked.findings,
         *_unmatched(checks, tables, version.sha256[:8]),
         *(f for document in documents for f in _blocks(document, records.readings)),
+        *_unproven(tables, checked),
         *_not_parsed(spec, version, documents),
         *unindexed,
         *((*lacked, *unused_records(records, used)) if ran else ()),
@@ -254,10 +264,46 @@ def _used(result: Parsed | Failed | Waiting) -> frozenset[str]:
             assert_never(result)
 
 
-def _blocks(document: ParsedDocument, readings: Sequence[ReviewedReading]) -> tuple[Finding, ...]:
+def _unproven(tables: Sequence[Table], report: CheckReport) -> tuple[Finding, ...]:
+    """Return an ``unproven_correction`` finding for each corrected cell that no sum proves.
+
+    A corrected cell must be read by a PASS result and by no FAIL or MISSING_TOTAL one, so a
+    correction always makes a printed sum hold. Its subject is ``"<sha8>:correction:<id>"``.
+    """
+    passed: set[CellAt] = set()
+    failed: set[CellAt] = set()
+    for result in report.results:
+        cells = {(o.table, o.row, o.column) for o in (result.total, *result.parts)}
+        if result.outcome is Outcome.PASS:
+            passed |= cells
+        elif result.outcome in (Outcome.FAIL, Outcome.MISSING_TOTAL):
+            failed |= cells
+    found: list[Finding] = []
+    for table in tables:
+        for row in table.rows:
+            for column, cell in zip(table.columns, row.cells, strict=True):
+                if not isinstance(cell, Amount) or cell.reading is not Reading.CORRECTED:
+                    continue
+                at = (table.id, row.key, column.name)
+                if at in failed:
+                    why = "a failing check reads"
+                elif at not in passed:
+                    why = "no passing check reads"
+                else:
+                    continue
+                subject = f"{table.doc_sha256[:8]}:correction:{cell.review_id}"
+                message = f"{why} the corrected cell {column.name} of {row.key}"
+                found.append(
+                    Finding(Severity.BLOCK, "unproven_correction", subject, message, row.page)
+                )
+    return tuple(found)
+
+
+def _blocks(document: ParsedDocument, readings: Sequence[CellReading]) -> tuple[Finding, ...]:
     """Return the BLOCK findings of a parse, its provenance, a failure, no table or a wait.
 
-    Provenance reads each cell again with the file's readings, which the parse was given.
+    Provenance reads each cell again with the file's readings and corrections, which the parse
+    was given.
 
     The ``parse_failed``, ``no_table`` and ``ocr_missing`` findings name the document's own
     file, so they block its gate whatever file the parse's own findings name.

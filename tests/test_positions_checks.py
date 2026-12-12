@@ -1,6 +1,7 @@
 from collections import Counter
 from collections.abc import Callable
 from dataclasses import replace
+from datetime import date
 from decimal import Decimal
 from functools import cache
 
@@ -17,15 +18,16 @@ from tests.test_qcmr_positions import (
 )
 from tests.test_registry_data import REPO, versions
 
-from checkedtables.cells import Amount, Blank, Unreadable
+from checkedtables.cells import Amount, Blank, Reading, Unreadable
+from checkedtables.checks.acks import AckKind, Acknowledgment, ExpectedFailure
 from checkedtables.checks.dsl import CheckSet
 from checkedtables.checks.engine import FailureKey, Operand, Outcome, Result, run_checks
 from checkedtables.checks.report import render_text
 from checkedtables.kinds import SourceKind, UnreadableReason
-from checkedtables.records import ReviewedReading
+from checkedtables.records import CorrectedReading, ReviewedReading
 from checkedtables.refs import Box, Sha256
 from checkedtables.table import Row, RowKey, RowKind, Severity, Table, TableId
-from checkedtables.words import Document
+from checkedtables.words import Document, Word
 from datadesk.core.checks.run import CheckedEdition, check_all
 from datadesk.core.context import Failed, Parsed, ParsedDocument, RepoSnapshot
 from datadesk.core.domain import Period
@@ -547,6 +549,227 @@ def test_the_gate_of_fy2008_q2_stops_no_other_edition() -> None:
     assert list(checked) == sorted(run.edition for run in ALL_RUNS)
     assert len(checked) == 76
     assert [edition for edition, each in checked.items() if not each.gate.passed] == [FY2008_Q2]
+
+
+Q2_STEM = "qcmr_2007_12_31"
+CPC = RowKey.of(dept="phl_dept_city_planning_commission")
+HS = RowKey.of(dept="phl_dept_human_services")
+MAYOR = RowKey.of(dept="phl_dept_mayors_office")
+OWNER_THREE = (
+    ("city_planning_commission_adopted_total", 39, (499.72, 231.36, 508.07, 237.54), "63", "53"),
+    ("human_services_actual_general", 39, (542.25, 402.24, 561.51, 409.85), "1,766", "1,756"),
+    ("mayors_office_actual_total", 40, (660.08, 146.71, 668.79, 153.32), "67", "57"),
+)
+
+
+def q2_doc() -> Document:
+    run = BY_EDITION[FY2008_Q2]
+    return document(run, run_pages(run))
+
+
+def q2_word(row: RowKey, column: str) -> Word:
+    table = table_in(parsed_document(FY2008_Q2))
+    found = table.row(row)
+    assert found is not None, row
+    cell = found.cells[[each.name for each in table.columns].index(column)]
+    assert isinstance(cell, Amount), (row, column)
+    (ref,) = cell.words
+    return q2_doc().page(ref.page).words[ref.index]
+
+
+def fix_of(word: Word, reading: str, id: str) -> CorrectedReading:
+    sha = versions()[FY2008_Q2].sha256
+    return CorrectedReading(
+        id, sha, word.ref.page, word.box, word.text, reading, "planted", "owner", date(2026, 12, 11)
+    )
+
+
+def planted_three() -> tuple[CorrectedReading, ...]:
+    sha = versions()[FY2008_Q2].sha256
+    return tuple(
+        CorrectedReading(
+            f"{Q2_STEM}_{name}",
+            sha,
+            page,
+            Box(*box),
+            seen,
+            read,
+            "planted",
+            "owner",
+            date(2026, 12, 11),
+        )
+        for name, page, box, seen, read in OWNER_THREE
+    )
+
+
+def misread(doc: Document, word: Word, text: str) -> Document:
+    pages = tuple(
+        replace(
+            page,
+            words=tuple(replace(w, text=text) if w.ref == word.ref else w for w in page.words),
+        )
+        for page in doc.pages
+    )
+    return replace(doc, pages=pages)
+
+
+def q2_checked(
+    fixes: tuple[CorrectedReading, ...],
+    doc: Document | None = None,
+    acks: tuple[Acknowledgment, ...] | None = None,
+    edit: Callable[[Table], Table] | None = None,
+) -> CheckedEdition:
+    ids = {fix.id for fix in fixes}
+    files = tuple(
+        replace(file, readings=(*(r for r in file.readings if r.id not in ids), *fixes))
+        if file.stem == Q2_STEM
+        else file
+        for file in repo().records.files
+    )
+    snapshot = replace(repo(), records=RepoRecords(files))
+    if acks is not None:
+        snapshot = replace(
+            snapshot,
+            acks=tuple(
+                replace(file, acknowledgments=acks) if file.stem == Q2_STEM else file
+                for file in snapshot.acks
+            ),
+        )
+    context = parse_context(job(FY2008_Q2), snapshot)
+    parsed = run_parse_job(job(FY2008_Q2), q2_doc() if doc is None else doc, context)
+    if edit is not None:
+        parsed = with_table(parsed, edit(table_in(parsed)))
+    (checked,) = checked_of([parsed], snapshot)
+    return checked
+
+
+def unproven(checked: CheckedEdition) -> list[tuple[str, str, int | None, str]]:
+    return [
+        (f.code, f.subject, f.page, f.message.split(" the corrected")[0])
+        for f in checked.gate.findings
+    ]
+
+
+def test_a_correction_that_no_result_reads_stops_its_edition(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    real = entry(TABLE)
+
+    def without_variance(era: str, period: Period) -> CheckSet:
+        checks = real.checks_for(era, period)
+        return replace(checks, checks=tuple(c for c in checks.checks if c.id != "variance"))
+
+    monkeypatch.setattr(
+        "datadesk.core.checks.run.entry", lambda _: replace(real, checks_for=without_variance)
+    )
+    word = q2_word(RowKey.of(dept="phl_dept_recreation"), "over_under")
+    assert word.text == "56"
+    checked = q2_checked((*planted_three(), fix_of(word, "58", "recreation_fix")))
+    assert not checked.gate.passed
+    assert unproven(checked) == [
+        ("unproven_correction", "27abb152:correction:recreation_fix", 40, "no passing check reads")
+    ]
+
+
+def test_a_correction_that_no_passing_check_reads_stops_its_edition() -> None:
+    word = q2_word(RowKey.of(dept="phl_dept_records"), "over_under")
+    assert word.text == "6"
+    checked = q2_checked((*planted_three(), fix_of(word, "5", "records_fix")))
+    sums = {
+        (result.key.check_id, result.outcome)
+        for result in checked.report.results
+        if (result.total.row, result.total.column)
+        == (RowKey.of(dept="phl_dept_records"), "over_under")
+    }
+    assert sums == {("variance", Outcome.MISSING_OPERAND)}
+    assert not checked.gate.passed
+    assert unproven(checked) == [
+        ("unproven_correction", "27abb152:correction:records_fix", 40, "no passing check reads")
+    ]
+
+
+def test_a_correction_in_a_pass_and_in_a_covered_fail_stops_its_edition() -> None:
+    word = q2_word(TAF, "actual_total")
+    assert word.text == "27,592"
+    fix = fix_of(replace(word, text="27,692"), "27,592", "taf_fix")
+    checked = q2_checked((*planted_three(), fix), misread(q2_doc(), word, "27,692"))
+    outcomes = {
+        (result.key.check_id, result.outcome)
+        for result in checked.report.results
+        if (TAF, "actual_total") in {(o.row, o.column) for o in (result.total, *result.parts)}
+    }
+    assert ("variance", Outcome.PASS) in outcomes
+    assert ("fund_split_actual", Outcome.FAIL) in outcomes
+    assert [ack for _, ack in checked.gate.covered] == ["qcmr-positions-fy2008-q2-total-all-funds"]
+    assert not checked.gate.passed
+    assert unproven(checked) == [
+        ("unproven_correction", "27abb152:correction:taf_fix", 40, "a failing check reads")
+    ]
+
+
+def test_a_correction_in_a_pass_and_in_a_covered_missing_total_stops_its_edition() -> None:
+    fleet = RowKey.of(dept="phl_dept_fleet_management")
+    word = q2_word(fleet, "actual_other")
+    assert word.text == "68"
+    fix = fix_of(replace(word, text="58"), "68", "fleet_fix")
+    doc = misread(q2_doc(), word, "58")
+    index = [column.name for column in table_in(parsed_document(FY2008_Q2)).columns].index(
+        "actual_other"
+    )
+
+    def blank_total(table: Table) -> Table:
+        rows = tuple(
+            replace(row, cells=tuple(Blank() if i == index else c for i, c in enumerate(row.cells)))
+            if row.key == TAF
+            else row
+            for row in table.rows
+        )
+        return replace(table, rows=rows)
+
+    first = q2_checked((*planted_three(), fix), doc, (), blank_total)
+    (missing,) = [r for r in first.report.failures() if r.outcome is Outcome.MISSING_TOTAL]
+    assert (missing.key.check_id, missing.key.column) == ("all_funds_total", "actual_other")
+    ack = Acknowledgment(
+        "planted",
+        AckKind.SOURCE_OMISSION,
+        (ExpectedFailure.of(missing),),
+        "planted",
+        "owner",
+        date(2026, 12, 11),
+    )
+    checked = q2_checked((*planted_three(), fix), doc, (ack,), blank_total)
+    assert [result for result, _ in checked.gate.covered] == [missing]
+    outcomes = {
+        (result.key.check_id, result.outcome)
+        for result in checked.report.results
+        if (fleet, "actual_other") in {(o.row, o.column) for o in (result.total, *result.parts)}
+    }
+    assert outcomes == {
+        ("fund_split_actual", Outcome.PASS),
+        ("all_funds_total", Outcome.MISSING_TOTAL),
+    }
+    assert not checked.gate.passed
+    assert unproven(checked) == [
+        ("unproven_correction", "27abb152:correction:fleet_fix", 39, "a failing check reads")
+    ]
+
+
+def test_a_reviewed_amount_that_no_passing_check_reads_stops_nothing() -> None:
+    pensions = RowKey.of(dept="phl_dept_board_of_pensions")
+    checked = q2_checked(planted_three())
+    assert checked.gate.passed, render_text(checked.report, checked.gate)
+    table = table_in(checked.parsed[0])
+    found = table.row(pensions)
+    assert found is not None
+    cell = found.cells[[column.name for column in table.columns].index("prior_general")]
+    assert isinstance(cell, Amount)
+    assert cell.reading is Reading.REVIEWED
+    outcomes = {
+        result.outcome
+        for result in checked.report.results
+        if (pensions, "prior_general") in {(o.row, o.column) for o in (result.total, *result.parts)}
+    }
+    assert outcomes == {Outcome.MISSING_OPERAND}
 
 
 def test_an_acknowledgment_whose_residual_no_failure_has_stops_its_edition() -> None:

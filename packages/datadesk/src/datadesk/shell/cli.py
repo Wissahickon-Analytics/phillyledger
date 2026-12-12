@@ -15,7 +15,7 @@ import typer
 
 from checkedtables.kinds import SourceKind
 from checkedtables.lines import Line
-from checkedtables.records import ReviewedReading
+from checkedtables.records import CellReading
 from checkedtables.refs import Sha256
 from checkedtables.table import Finding
 from checkedtables.words import Page
@@ -404,7 +404,7 @@ def crops_command(
 def readings_command(
     store: ObjectStore, pdf: PdfReader, root: Path, *, folder: Path
 ) -> tuple[ReadingSheet, ...]:
-    """Write one sheet for each edition whose records hold a reading, for the owner to check.
+    """Write one sheet for each edition whose records hold a reading or a correction, to check.
 
     `root` is the checkout and `folder` where the sheets go. For each file that a reading names,
     each page that its readings name is drawn once at `CROP_DPI` by `PdfReader.render`, turned
@@ -412,8 +412,8 @@ def readings_command(
     reading's box is cut from its page with `reading_crop`, and the sheet ``<stem>.png``, where
     ``<stem>`` names the edition as a word fixture does, stacks the crops of the edition's
     readings in the order of its records files with `reading_sheet` (shape 11 of
-    docs/plans/step-07.md). Each sheet is written to a temporary file with a fixed name in its
-    folder and then renamed.
+    docs/plans/step-07.md). A correction is drawn as a reading is (decision 36). Each sheet is
+    written to a temporary file with a fixed name in its folder and then renamed.
 
     Returns
     -------
@@ -439,7 +439,7 @@ def readings_command(
             raise ReadingsStopped(_findings("the checkout cannot be read", repo.findings))
         case _:
             assert_never(repo)
-    editions: dict[str, list[ReviewedReading]] = {}
+    editions: dict[str, list[CellReading]] = {}
     versions: dict[Sha256, DocumentVersion] = {}
     for reading in (reading for file in repo.records.files for reading in file.readings):
         version = repo.index.by_sha(reading.doc_sha256)
@@ -687,7 +687,7 @@ def crops(
 def readings(
     folder: Annotated[Path, typer.Argument(help="the folder for one sheet of each edition")],
 ) -> None:
-    """Draw a sheet of each edition's reviewed readings, each crop beside what was read."""
+    """Draw a sheet of each edition's readings and corrections, each crop over what was read."""
     try:
         settings = load_settings(environ)
     except MissingSettings as error:
