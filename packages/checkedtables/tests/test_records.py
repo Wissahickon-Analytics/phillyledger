@@ -12,7 +12,7 @@ from hypothesis import strategies as st
 from checkedtables.cells import Amount, Blank, Dash, NotApplicable, Reading, Text, Unreadable
 from checkedtables.columns import ColumnSpec, NumberFormat
 from checkedtables.kinds import DashMeaning, SourceKind, UnreadableReason, ValueKind
-from checkedtables.lex import digits_kept, lex_cell, transliteration_ok
+from checkedtables.lex import correction_ok, digits_kept, lex_cell, transliteration_ok
 from checkedtables.records import (
     CellRecords,
     CorrectedReading,
@@ -755,13 +755,19 @@ def test_a_correction_gives_a_corrected_amount_that_names_it() -> None:
 
 
 def test_a_correction_of_an_unreadable_cell_is_refused() -> None:
-    page, cell_words = cash_row("6B")
-    cell = lex_cell(cell_words, COUNT, OCR)
-    assert isinstance(cell, Unreadable)
-    record = correction("6B", "58", cell_words)
-    assert reading_for(cell_words, page.words, OCR, (record,)) == record
-    found = apply_reading(cell, cell_words, OCR, record)
-    assert_finding(found, "reading_refused", "c1", kind="correction")
+    assert correction_ok("6.3", "5.3")
+    for text, reading, reason in (
+        ("6B", "58", UnreadableReason.NOT_A_NUMBER),
+        ("6.3", "5.3", UnreadableReason.DECIMALS),
+        ("63%", "53", UnreadableReason.PERCENT_SIGN),
+    ):
+        page, cell_words = cash_row(text)
+        cell = lex_cell(cell_words, COUNT, OCR)
+        assert isinstance(cell, Unreadable) and cell.reason is reason, text
+        record = correction(text, reading, cell_words)
+        assert reading_for(cell_words, page.words, OCR, (record,)) == record
+        found = apply_reading(cell, cell_words, OCR, record)
+        assert_finding(found, "reading_refused", "c1", kind="correction")
 
 
 def test_a_correction_on_a_text_layer_is_no_candidate_and_is_stale_when_applied() -> None:

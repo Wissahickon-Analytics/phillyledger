@@ -1,3 +1,4 @@
+import re
 from collections import Counter
 from collections.abc import Callable
 from dataclasses import replace
@@ -791,10 +792,10 @@ def test_the_corrections_of_fy2008_q2_are_the_owner_s_three() -> None:
 
 def test_the_rest_of_the_records_file_of_fy2008_q2_is_as_it_was() -> None:
     text = (RECORDS_OF_FY2008_Q2 / "qcmr" / f"{Q2_STEM}.toml").read_text(encoding="utf-8")
-    start = text.index("\n[[correction]]\n")
-    assert text[start:].count("[[correction]]") == 3
-    assert "[[reading]]" not in text[start:]
-    rest = sha256(text[:start].encode("utf-8")).hexdigest()
+    corrections = "".join(re.findall(r"\n\[\[correction\]\]\n(?:\w+ = .*\n)+", text))
+    assert corrections.count("[[correction]]") == 3
+    assert text.endswith(corrections)
+    rest = sha256(text.removesuffix(corrections).encode("utf-8")).hexdigest()
     assert rest == "52a3e25ff0b4b8b38af1ad464caeb1eada19b6d0ba81e6016dc0d677bdb3d086"
 
 
