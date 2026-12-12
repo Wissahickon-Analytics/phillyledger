@@ -10,10 +10,13 @@ from checkedtables.kinds import DashMeaning, SourceKind, ValueKind
 from checkedtables.lex import lex_cell
 from checkedtables.pipeline import CutPage, CutPages
 from checkedtables.records import (
+    CellReading,
     CellRecords,
+    CorrectedReading,
     DashRule,
     EveryRow,
     ReviewedReading,
+    _finding,
     apply_reading,
     floored,
     reading_for,
@@ -182,20 +185,20 @@ def _read(
     words: Sequence[Word],
     source: SourceKind,
     spec: ColumnSpec,
-    found: ReviewedReading | Finding | None,
+    found: CellReading | Finding | None,
     floor: float,
 ) -> _Step:
-    """Apply the reading that `reading_for` found, or else the OCR confidence floor.
+    """Apply the reading or correction that `reading_for` found, or else the OCR confidence floor.
 
-    A reading that is refused or stale leaves the cell as the floor leaves it, so an OCR word
-    under the floor never reads as a number without a reading that applies (F028).
+    A record that is refused or stale leaves the cell as the floor leaves it, so an OCR word
+    under the floor never reads as a number without a record that applies (F028).
     """
     match found:
         case None:
             return _Step(floored(cell, words, floor))
         case Finding():
             return _Step(floored(cell, words, floor), (found,))
-        case ReviewedReading():
+        case ReviewedReading() | CorrectedReading():
             refused = _count_refusal(cell, spec, found)
             applied = apply_reading(cell, words, source, found) if refused is None else refused
             match applied:
@@ -209,8 +212,8 @@ def _read(
             assert_never(found)
 
 
-def _count_refusal(cell: Cell, spec: ColumnSpec, reading: ReviewedReading) -> Finding | None:
-    """Refuse a reading that a count column cannot take, which `apply_reading` cannot see.
+def _count_refusal(cell: Cell, spec: ColumnSpec, reading: CellReading) -> Finding | None:
+    """Refuse a record that a count column cannot take, which `apply_reading` cannot see.
 
     A count has no fraction, so a reading with a point is refused. A count cell that prints two
     number words takes a null reading alone, since VAL reads such a cell as two counts in one
@@ -219,16 +222,13 @@ def _count_refusal(cell: Cell, spec: ColumnSpec, reading: ReviewedReading) -> Fi
     if spec.kind is not ValueKind.COUNT or reading.reading is None:
         return None
     if "." in reading.reading:
-        return _refused(reading, f"a count takes no point, and {reading.reading!r} prints one")
+        message = f"a count takes no point, and {reading.reading!r} prints one"
+        return _finding("reading_refused", reading, message)
     text = cell.text if isinstance(cell, Amount | Unreadable) else ""
     if sum(any(glyph.isascii() and glyph.isdigit() for glyph in w) for w in text.split()) > 1:
-        return _refused(reading, f"a count cell of two number words, {text!r}, reads only null")
+        message = f"a count cell of two number words, {text!r}, reads only null"
+        return _finding("reading_refused", reading, message)
     return None
-
-
-def _refused(reading: ReviewedReading, message: str) -> Finding:
-    subject = f"{reading.doc_sha256[:8]}:reading:{reading.id}"
-    return Finding(Severity.BLOCK, "reading_refused", subject, message, reading.page)
 
 
 def _unaccepted(cell: Cell, column: str, subject: str, page: int) -> tuple[Finding, ...]:

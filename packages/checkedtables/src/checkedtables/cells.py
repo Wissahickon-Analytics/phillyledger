@@ -9,10 +9,22 @@ from checkedtables.refs import WordRef
 
 
 class Reading(StrEnum):
-    """How an Amount got its value: read from its words, or supplied by a ReviewedReading."""
+    """How an Amount got its value: from its words, or from a person's record of the cell.
+
+    Attributes
+    ----------
+    DIRECT
+        Read from the cell's words.
+    REVIEWED
+        Supplied by a `ReviewedReading`, which keeps every digit the words print.
+    CORRECTED
+        Supplied by a `CorrectedReading`: a named reader's reading of a scan whose ink fill makes
+        look-alike digits of the words (decision 36).
+    """
 
     DIRECT = "direct"
     REVIEWED = "reviewed"
+    CORRECTED = "corrected"
 
 
 @dataclass(frozen=True, slots=True)
@@ -32,16 +44,16 @@ class Amount:
     reading : Reading
         How the number was read.
     review_id : str or None
-        The ReviewedReading that supplied the number, set exactly when `reading` is REVIEWED,
-        and never empty.
+        The record that supplied the number, set exactly when `reading` is not DIRECT, and
+        never empty.
     marks : tuple[str, ...]
         Marks printed with the number, such as the "*" of "242,096*" or a superscript digit.
 
     Raises
     ------
     ValueError
-        When `words` is empty, when `review_id` is empty, or when `review_id` is set without a
-        reviewed reading or missing from one.
+        When `words` is empty, when `review_id` is empty, or when `review_id` is set with a
+        DIRECT reading or missing from another.
     """
 
     printed: Decimal
@@ -58,8 +70,8 @@ class Amount:
             raise ValueError("an Amount needs the words it was read from")
         if self.review_id == "":
             raise ValueError("an Amount names an empty review id")
-        if (self.reading is Reading.REVIEWED) != (self.review_id is not None):
-            raise ValueError("a reviewed Amount names its review, and only then")
+        if (self.reading is not Reading.DIRECT) != (self.review_id is not None):
+            raise ValueError("an Amount not read direct names its review, and only then")
 
 
 @dataclass(frozen=True, slots=True)

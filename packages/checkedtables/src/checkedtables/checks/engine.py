@@ -98,7 +98,7 @@ class Evidence(StrEnum):
     OCR
         OCR words with no reviewed reading, whose digits a passing sum does not prove.
     REVIEWED
-        A reviewed reading, whatever the source of the words.
+        A reviewed or corrected reading, whatever the source of the words (decision 36).
     """
 
     TEXT_LAYER = "text_layer"
@@ -165,8 +165,8 @@ class Operand:
     cell : CellKind
         Which member of the cell union the cell is.
     evidence : Evidence or None
-        REVIEWED for a reviewed `Amount`, else its source, and None for a cell that is not an
-        `Amount`.
+        REVIEWED for a reviewed or corrected `Amount`, else its source, and None for a cell that
+        is not an `Amount`.
     """
 
     table: TableId
@@ -657,8 +657,8 @@ def _operand(table: Table, row: Row, column: str) -> Operand:
 
 
 def _evidence(amount: Amount) -> Evidence:
-    """Return REVIEWED for a reviewed `Amount`, else the source of its words."""
-    if amount.reading is Reading.REVIEWED:
+    """Return REVIEWED for a reviewed or corrected `Amount`, else the source of its words."""
+    if amount.reading is not Reading.DIRECT:
         return Evidence.REVIEWED
     match amount.source:
         case SourceKind.TEXT_LAYER:

@@ -443,6 +443,12 @@ def test_cells_equal_runs_once_in_each_file_and_takes_its_later_left_cells_away(
             CellKind.AMOUNT,
             Evidence.REVIEWED,
         ),
+        (
+            Amount(Decimal(53), "63", WORDS, SourceKind.OCR, Reading.CORRECTED, "correction-1"),
+            Decimal(53),
+            CellKind.AMOUNT,
+            Evidence.REVIEWED,
+        ),
         (ZERO, Decimal(0), CellKind.DASH, None),
         (DASH, None, CellKind.DASH, None),
         (NA, None, CellKind.NA, None),
