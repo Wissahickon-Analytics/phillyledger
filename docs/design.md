@@ -3016,8 +3016,15 @@ def checks_for_document(entry: TableEntry, tables: Sequence[Table], period: Peri
     # entry.checks_for(table.era, period) for each table, plus the family's cross-table checks
 def check_all(parsed: Sequence[ParsedDocument], repo: RepoSnapshot) -> tuple[CheckedEdition, ...]: ...
     # one CheckedEdition for each (dataset, edition), sorted; ValueError for two files of one
-    # edition. Each edition's checks run on its own tables, so no report holds another
-    # edition's results, and match_acknowledgments gives its gate with scope its file's sha. A
+    # edition. The editions are those of the parses and each current version that repo.index
+    # holds of a series of the dataset's tables. Each table of the dataset whose series is the
+    # edition's and that no parse of the file names is the BLOCK finding not_parsed, with the
+    # subject "<sha8>:<table>", so an indexed edition that no parse gave is checked as its
+    # current version with parsed (), and plan_release names it as left out (step 7, S7-I,
+    # finding 3 of docs/reviews/codex-2026-12-03.md). Its records and withheld cells are not
+    # held to it, as for a Waiting result. Each edition's checks run on its own tables, so no
+    # report holds another edition's results, and match_acknowledgments gives its gate with
+    # scope its file's sha. A
     # Failed parse adds the BLOCK finding parse_failed and a parse that gave no table the BLOCK
     # finding no_table, each with the subject "<sha8>:<table>" of the document's own file, so
     # a Failed or empty parse never passes, whatever file its own findings name. The gate
@@ -4049,8 +4056,8 @@ and exits 1 when one gate does not pass and 0 when all pass. `datadesk release <
 reads the five variables, prints `render_plan` of what `release_command` gives and puts no object
 in either store. Both commands may fill the local word cache. With `--publish` a planned release
 runs `run_release`, and `--accept-diff <sha>` passes the sha the owner accepts. The plan prints
-each file, each dataset's counts, each blocked edition and withheld record, the diff's sha, the
-count of each of its lists and each key and entity change, and the pointer's move. A blocked
+each file, each dataset's counts and notes, each blocked edition and withheld record, the diff's
+sha, the count of each of its lists and each key and entity change, and the pointer's move. A blocked
 plan exits 1, and prints its findings and the same diff. `release` reads the clock once, for
 `created_at` in whole seconds, and `check` reads none. Both print every line through `hide_keys`.
 
@@ -4062,7 +4069,10 @@ check and release, and each step is a value the next one reads (R1, R2).
 Gating is per (dataset, edition) (change 17). `plan_release` withholds a blocked edition, keeps
 the previous release's rows for it, and lists it in the manifest's `withheld`. An edition that still needs
 OCR is withheld the same way and the others release: its gate holds BLOCK `ocr_missing` (section
-4.4). A `Withdrawal` record (section 18) stops the
+4.4). So is an edition the index holds that no parse gave: `check_all` gives it a gate that holds
+BLOCK `not_parsed` (section 3.2, step 7, S7-I). A note of the dataset in `catalog.toml` says why
+FY2008 Q2 is withheld (decision 5), and the manifest carries the dataset's notes. A `Withdrawal`
+record (section 18) stops the
 carry-forward: rows it names are removed and the release notes point to the correction. The
 pointer moves only if its etag is the one read when the release was planned, or for the first
 release only if it does not exist, so a slower run cannot undo a newer release. A key change or an

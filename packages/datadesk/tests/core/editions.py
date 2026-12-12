@@ -1,4 +1,4 @@
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 from functools import cache
 from importlib import import_module
 from pathlib import Path
@@ -35,5 +35,17 @@ def parsed_document(edition: str) -> ParsedDocument:
     return run_parse_job(job, Document(version.sha256, pages), parse_context(job, repo()))
 
 
+def checked_of(
+    parsed: Sequence[ParsedDocument], snapshot: RepoSnapshot
+) -> tuple[CheckedEdition, ...]:
+    checked = check_all(parsed, snapshot)
+    given = {document.version.edition for document in parsed}
+    for each in checked:
+        if each.version.edition not in given:
+            assert each.parsed == (), each.version.edition
+            assert "not_parsed" in {f.code for f in each.gate.findings}, each.version.edition
+    return tuple(each for each in checked if each.version.edition in given)
+
+
 def checked_editions(editions: Iterable[str]) -> tuple[CheckedEdition, ...]:
-    return check_all([parsed_document(edition) for edition in editions], repo())
+    return checked_of([parsed_document(edition) for edition in editions], repo())

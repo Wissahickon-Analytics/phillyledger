@@ -141,9 +141,9 @@ def render_plan(outcome: ReleasePlanned | ReleaseBlocked) -> str:
     """Return a release plan as lines a person reads before publishing it or accepting its diff.
 
     A plan gives its release id and previous release, each file with its size and sha, each
-    dataset with its counts, each blocked edition and withheld record, the diff, and the
-    pointer's move. A blocked plan gives each finding that stops it, and its diff. The diff is
-    its sha and the count of each list, and then each key and entity change, which the owner
+    dataset with its counts and notes, each blocked edition and withheld record, the diff, and
+    the pointer's move. A blocked plan gives each finding that stops it, and its diff. The diff
+    is its sha and the count of each list, and then each key and entity change, which the owner
     reads before he accepts the sha.
     """
     match outcome:
@@ -157,6 +157,7 @@ def render_plan(outcome: ReleasePlanned | ReleaseBlocked) -> str:
                     f"{len(d.checks)} checks"
                     for d in manifest.datasets
                 ),
+                *(f"note {d.id}: {note}" for d in manifest.datasets for note in d.notes),
                 *(f"blocked {e.dataset} {e.edition}" for e in plan.withheld.editions),
                 *(
                     f"withheld {c.dataset} {', '.join(c.rows)} in {', '.join(c.columns)} of "

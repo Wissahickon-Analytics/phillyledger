@@ -240,9 +240,11 @@ def plan_release(inputs: ReleaseInputs) -> ReleasePlanned | ReleaseBlocked:
     An edition whose gate passes releases the rows `to_release_rows` gives it, less the cells
     its dataset withholds in it (decision 23). An edition whose gate does not pass keeps the
     previous release's rows, or is absent when it had none (decision 7), and the manifest lists
-    it. A previous edition that `checked` lacks keeps its rows too, since only a `Withdrawal`
-    removes published rows (step 13). A kept row is never a withheld cell. `select_canonical`
-    marks each dataset's rows over the whole release, the kept ones among them.
+    it. `check_all` gives each edition the index holds a gate, so an edition that no parse gave
+    is listed too (finding 3 of ``docs/reviews/codex-2026-12-03.md``). A previous edition that
+    `checked` lacks keeps its rows too, since only a `Withdrawal` removes published rows (step
+    13). A kept row is never a withheld cell. `select_canonical` marks each dataset's rows over
+    the whole release, the kept ones among them.
 
     The release is blocked when its diff has a key or entity change and `accepted_diff` is not
     the diff's sha, when `accepted_diff` is given and is not the diff's sha, when the previous
@@ -345,7 +347,8 @@ def _release_rows(
 def _rows(edition: CheckedEdition, spec: DatasetSpec) -> tuple[ReleaseRow, ...]:
     """Write the release rows of each table of an edition whose gate passed.
 
-    Each table's scope is built with no notes, since no note exists until step 7.
+    Each table's scope is built with no notes. Only a CUTOFF note moves a scope (QCASH-Q41),
+    and the records hold none.
     """
     tables = tuple(table for document in edition.parsed for table in document.tables)
     proof = proof_of(edition.report, edition.gate, tables)

@@ -12,6 +12,7 @@ from typing import Any
 
 import pyarrow.parquet as pq
 import pytest
+from packages.datadesk.tests.core.editions import checked_of
 from packages.datadesk.tests.fixtures.p1 import ALL_RUNS, OLDER_RUNS, RUNS, SCAN_RUNS, P1Run
 from pyarrow import BufferReader
 from tests.test_positions_checks import parsed_document, repo
@@ -19,7 +20,7 @@ from tests.test_positions_release import DATASET, release_rows, rows_of, vintage
 from tests.test_qcmr_positions import table_of, within
 
 from checkedtables.cells import Amount, Blank, Cell, Unreadable
-from datadesk.core.checks.run import CheckedEdition, check_all
+from datadesk.core.checks.run import CheckedEdition
 from datadesk.core.release.rows import ReleaseRow
 from datadesk.core.vintage import select_canonical
 
@@ -355,7 +356,7 @@ def test_every_parsed_cell_of_the_older_editions_matches_the_old_release() -> No
 
 @cache
 def older_checked() -> tuple[CheckedEdition, ...]:
-    return tuple(check_all([parsed_document(run.edition) for run in OLDER], repo()))
+    return tuple(checked_of([parsed_document(run.edition) for run in OLDER], repo()))
 
 
 @cache

@@ -10,6 +10,7 @@ from json import loads
 
 import pyarrow.parquet as pq
 import pytest
+from packages.datadesk.tests.core.editions import checked_of
 from packages.datadesk.tests.fixtures.p1 import OLDER_RUNS, RUNS, TEXT_RUNS
 from pyarrow import BufferReader
 from tests.test_p1_pages import fixture_page, stem
@@ -34,7 +35,7 @@ from checkedtables.pipeline import CutPages
 from checkedtables.records import ReviewedReading
 from checkedtables.table import RowKey, Table
 from datadesk.core.catalog import Withheld
-from datadesk.core.checks.run import CheckedEdition, check_all
+from datadesk.core.checks.run import CheckedEdition
 from datadesk.core.context import Parsed, ParsedDocument
 from datadesk.core.measures import (
     Basis,
@@ -243,7 +244,7 @@ CHECKS_HEADER = (
 
 @cache
 def checked() -> tuple[CheckedEdition, ...]:
-    return check_all([parsed_document(run.edition) for run in RUNS], repo())
+    return checked_of([parsed_document(run.edition) for run in RUNS], repo())
 
 
 def scope_of(edition: CheckedEdition, table: Table) -> Scope:
@@ -401,7 +402,7 @@ def test_the_20_tables_release_every_cell_but_the_36_withheld() -> None:
 
 @cache
 def text_cells() -> dict[tuple[str, str, str], ReleaseRow]:
-    checked = check_all([parsed_document(run.edition) for run in TEXT_RUNS], repo())
+    checked = checked_of([parsed_document(run.edition) for run in TEXT_RUNS], repo())
     rows = select_canonical(vintage(), [row for edition in checked for row in rows_of(edition)])
     return {(row.edition_id, row.row_key, row.column): row for row in rows}
 
@@ -464,7 +465,7 @@ def test_no_release_row_gives_children_and_families_the_40_of_office_of_educatio
 
 @cache
 def scan_cells(editions: tuple[str, ...]) -> dict[tuple[str, str, str], ReleaseRow]:
-    checked = check_all([parsed_document(edition) for edition in editions], repo())
+    checked = checked_of([parsed_document(edition) for edition in editions], repo())
     rows = [row for edition in checked for row in rows_of(edition)]
     return {(row.edition_id, row.row_key, row.column): row for row in rows}
 
@@ -868,10 +869,10 @@ def test_a_withheld_cell_that_an_edition_lacks_stops_that_edition_s_gate_alone()
         parsed_document(FY2024[0]),
         with_table(december, replace(table, columns=columns)),
     ]
-    assert all(each.gate.passed for each in check_all(documents, repo()))
+    assert all(each.gate.passed for each in checked_of(documents, repo()))
     gates = {
         each.version.edition.id(): each.gate
-        for each in check_all(documents, replace(repo(), catalog=catalog))
+        for each in checked_of(documents, replace(repo(), catalog=catalog))
     }
     assert gates[FY2024[0]].passed
     for edition, row, column in (

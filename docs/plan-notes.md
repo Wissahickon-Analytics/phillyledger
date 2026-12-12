@@ -306,9 +306,10 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
   no session has checked. At step 3 the City's files came through a real browser and the saved
   folder, and no `datadesk` command sent the City a request. The live `Http` adapter waits for
   step 13.
-- **The FY2027 Q1 report waits for OCR, a note for the step 7 plan** (November 24, 2026, step 3,
-  S3-E). The City's report for September 30, 2026 is saved as `qcmr-2026-09-30.pdf` in
-  `/Users/nhand/DataProjects/phillyledger-held/qcmr-city`, with sha
+- **The FY2027 Q1 report waits for a font map, a note no step's plan takes yet** (November 24,
+  2026, step 3, S3-E. Updated December 11, 2026, S7-I). The City's report for September 30,
+  2026 is saved as `qcmr-2026-09-30.pdf` in `/Users/nhand/DataProjects/phillyledger-held/qcmr-city`,
+  with sha
   `640068cb7a8a5d6c621f0ac6a0b2e16df6c290fc1036ea95f2260057be58f365`, 1,072,165 bytes and 92 pages.
   Its cover has no text a program can read (QPOS-Q38), so `confirm_period` returns
   `period_unreadable`, and `plan_fetch` rejects it and neither stores nor indexes it (step 3 plan,
@@ -328,7 +329,9 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
   to every code the cover reads "FOR THE PERIOD ENDING SEPTEMBER 30, 2026". Page 86, set in
   Calibri, gives no words at that offset (fact 7). So the cover may need a font map and no OCR,
   and one offset for each page is not the rule. The plan of the step that takes this report
-  designs the repair, and hard rule 4 applies to it.
+  designs the repair, and hard rule 4 applies to it. Step 7 indexed the reports of FY2008 Q1 to
+  FY2026 Q4 and left this one out, and no step of design section 15 takes it yet
+  (`docs/plans/step-07.md`, shape 14).
 - **A loader builds each sha with `Sha256`, a note for the plan of the step that builds the TOML
   loaders** (November 25, 2026, standards sweep B). Standards sweep B gave a file's sha the type
   `Sha256`, whose constructor raises `ValueError` for anything but 64 lowercase hex characters,
@@ -381,16 +384,11 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
     net. The owner was asked about
     `Commerce` alone (decision 21). Whether either row is an entity seam is his call.
 - **What the release rows of step 6 leave for later steps** (November 30, 2026, S6-E).
-  - The inputs of `bound_by`, for the step 7 plan. `to_release_rows` writes `caption` for every
-    cell, since no HEADER_ILLEGIBLE note and no `TablePages` record exists for FY2022 to FY2026.
-    `Column.caption` holds the caption of a table's first page alone, so it cannot tell a page
-    bound by position from one bound by caption. Step 7 has the first note and record, and
-    passes `to_release_rows` what each page was bound by.
-  - A cell that is not an `Amount`, for the plans of steps 7 and 9. `to_release_rows` raises
-    `ValueError` for one to publish, since every P-1 cell is an `Amount`. The step that first
-    publishes a dash, a not-applicable mark, a blank or an accepted `Unreadable` gives its row a
-    shape: `value` None, `printed`, `mark_meaning`, and a `box` for a cell with no words.
-    `proof_of` gives such a cell no proof.
+  - A dash or a not-applicable mark, for the step 9 plan (updated December 11, 2026, S7-I).
+    `to_release_rows` raises `ValueError` for a `Dash`, a `NotApplicable`, a `Text` and an
+    `Unreadable` with no review. Step 7 gave a blank cell and an accepted `Unreadable` their rows,
+    with `value` None and the proof `unchecked` (S7-E). The step that first publishes a dash or a
+    not-applicable mark gives its row a shape: `value` None, `printed` and `mark_meaning`.
   - What a withheld record covers, for the plan of the first dataset with two tables or two
     table instances. A record names rows, columns and editions and no table, so it withholds the
     cell in each table of the dataset that has the row and the column.
@@ -400,9 +398,10 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
   - The year of a `month` window's `value_year` is undecided, for the plan of the step that first
     publishes a `month` column.
 - **What the release plan of step 6 leaves for later steps** (December 1, 2026, S6-H).
-  - The notes of a scope, for the step 7 plan. `plan_release` builds each table's scope with
-    `scope_for` and no notes, since none exists yet. A CUTOFF note moves `actual_through`
-    (QCASH-Q41), so the step that first has one passes the notes to `plan_release`.
+  - The notes of a scope, for the step 8 plan. `plan_release` builds each table's scope with
+    `scope_for` and no notes. Step 7 wrote only BLANK_CELL notes, and a CUTOFF note moves
+    `actual_through` (QCASH-Q41), so step 8, which has the first, passes the notes to
+    `plan_release`.
   - The carry-forward and `Withdrawal`, for the step 13 plan. `plan_release` keeps the previous
     rows of every edition it does not release, whether its gate failed or `checked` lacks it, less
     the cells its dataset withholds. A `Withdrawal` (design section 18.3) is the one way to remove
@@ -512,62 +511,27 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
   meaning of the `DashRule` that covers it. So a cell that a dash rule changed is a
   `provenance_mismatch`. Step 9 has the first dash rule (August 2026), and extends the function
   before its first such cell, with its signature in design section 3.2 (68-16, pull request 68).
+  No test reaches one path of `core/release/provenance.py`: a `Dash`, `NotApplicable` or `Text`
+  cell with words. S7-E's tests reach a reading that does not apply, `accepted_by` and the
+  naming of a cell that is not an `Amount` (68-13, pull request 68, moved here by S7-I).
 - **The step 5 follow-ups that belong to a later step, for the plans of steps 6, 7, 8, 9, 10
   and 13** (November 28, 2026, the step 5 cleanup). 31 of the 58 items kept in
   `docs/followups.md`, under "Follow-ups after step 5", name a later step's plan. Each step's
   Plan run reads its own there, by id:
   - step 6: F064, F069 and F084;
-  - step 7: F007, F029, F055, F075, F076 and F078 (S7-E built F027, F028, F038, F039, F065
-    and F066);
-  - step 8: F031, F049, F080, F081 and F082;
+  - step 8: F031, F049, F080, F081 and F082, and from the step 7 list F007, F029, F075 and F076,
+    which no pull request of step 7 built (S7-A built F078, S7-E built F027, F028, F038, F039,
+    F065 and F066, and S7-F built F055);
   - step 9: F015, F022, F025, F026 and F042;
   - step 10: F019 and F030;
   - step 13: F051, F054 and F057.
 - **The public address of the release bucket, a note for the step 13 plan** (December 2, 2026,
   the step 6 cleanup, 73-25). Release `2026.12.02` is in the private release bucket. Decision 22
   and design section 4.5 leave its public address to step 13, with the reader.
-- **The step 6 follow-ups for the step 7 plan** (December 2, 2026, the step 6 cleanup). The owner
-  kept each as a note for this plan. An id such as 65-9 is follow-up 9 of pull request 65.
-  S7-E built 68-2 and 68-4, and S7-G built 65-9, 67-5, 67-10, 67-11, 67-12 and 69-3.
-  - An operand of an `ExpectedFailure` names its row, column and value and no table, and the parts
-    are sorted, so a swap of two values between tables at one row and column keeps a cover. A
-    matcher that compares only the sorted values still passes
-    `test_operands_that_change_by_amounts_that_cancel_reopen_the_failure`, and the comment in design
-    section 2.1 that a changed operand reopens the failure is false for the swap across tables. On
-    November 30, 2026 the owner chose to keep it a follow-up. S7-G wrote the first records, and
-    their operands name no table. The step 8 plan takes it up (67-1, pull request 67).
-  - A finding's scope matches by the eight characters of sha that open its subject, so two documents
-    whose shas share them block each other's gates. The 20 positions fixtures have 20 distinct
-    prefixes (67-3, pull request 67).
-  - No test reaches one path of `core/release/provenance.py`: a `Dash`, `NotApplicable` or `Text`
-    cell with words. S7-E's tests reach a reading that does not apply, `accepted_by` and the
-    naming of a cell that is not an `Amount` (68-13, pull request 68).
-  - A withheld record that covers every kept row of an edition puts those keys in the diff's
-    `removed`, which never blocks, where the deviation says a dropped kept row needs acceptance. A
-    record over all 630 rows of `2026-06-30`, with that edition not checked, gave a plan with 630
-    removed and no finding (72-4, pull request 72).
-  - A carried edition is listed as blocked only while it is in `checked`. `2026-06-30`, blocked in
-    one run, was listed with its 630 kept rows, and the next run without it kept the 630 rows and
-    listed no blocked edition (72-5, pull request 72).
-  - `shell/cli.py` holds 436 lines against an estimate of 246, counted as design section 12 counts.
-    Each of the five commands repeats the settings load and the `except` clauses that print through
-    `hide_keys`, and one runner for them would cut most of the difference. `fetch`, `fixture` and
-    `crops` still inline the `gather_repo` match that `_snapshot` holds. Step 7 added `ocr` and
-    `readings`, and the file holds 566 at the S7-E head (73-1, pull request 73).
-  - `extract_words` reads each PDF with `store.get` outside `retried`, so one transient archive read
-    stops `check` and a release plan, where design section 9 tries an effect three times (73-10,
-    pull request 73).
-  - `fixture` and `crops` do not catch `IntegrityError`, so wrong bytes under a PDF key print a
-    traceback, through `hide_keys`, where design section 9 gives a message (73-14, pull request 73).
-  - `release --publish` plans again and publishes that plan in one run, so nothing holds the
-    published bytes to the plan the owner read. `--accept-diff` holds the diff's sha, which covers
-    keys, values and entities and no label or period (`diff.py`, lines 178 to 188), so the data
-    files' printed shas are the one way to compare the two runs, by eye (73-20, pull request 73).
-  - A blocked plan prints a value of the previous release as Parquet reads it and the new value
-    plain, as `125.000000 entity phl_dept_other -> 125 entity ...`, since `_state` in
-    `shell/report.py` uses `format(value, "f")` (73-21, pull request 73).
 - **The step 6 follow-ups for the step 8 plan** (December 2, 2026, the step 6 cleanup). The owner
   kept each as a note for this plan. An id such as 68-2 is follow-up 2 of pull request 68.
+  S7-I moved 67-1, 67-3, 73-10 and 73-14 here from the note for the step 7 plan
+  (`docs/plans/step-07.md`, shape 14).
   - The catalog's operand rule reads `MeasureSet.columns` alone and ignores row overrides. P-1 has
     none. F080 tracks the related catalog gap for step 8 (64-2, pull request 64).
   - A `CellsEqual` may share an id with any other relation, so a `FailureKey` can collide when the
@@ -593,8 +557,25 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
     `value_year` on windows P-1 lacks, and an open `MISSING_TOTAL`. Pull request 69 counted nine.
     Rebuilt at the cleanup's head, seven of these pass every test outside `tests/test_gates.py`
     (69-12, pull request 69).
+  - An operand of an `ExpectedFailure` names its row, column and value and no table, and the parts
+    are sorted, so a swap of two values between tables at one row and column keeps a cover. A
+    matcher that compares only the sorted values still passes
+    `test_operands_that_change_by_amounts_that_cancel_reopen_the_failure`, and the comment in design
+    section 2.1 that a changed operand reopens the failure is false for the swap across tables. On
+    November 30, 2026 the owner chose to keep it a follow-up. S7-G wrote the first records, and
+    their operands name no table. The step 8 plan takes it up (67-1, pull request 67).
+  - A finding's scope matches by the eight characters of sha that open its subject, so two documents
+    whose shas share them block each other's gates. The 76 indexed QCMR files have 76 distinct
+    prefixes (67-3, pull request 67).
+  - `extract_words` reads each PDF with `store.get` outside `retried`, so one transient archive read
+    stops `check` and a release plan, where design section 9 tries an effect three times (73-10,
+    pull request 73).
+  - `fixture` and `crops` do not catch `IntegrityError`, so wrong bytes under a PDF key print a
+    traceback, through `hide_keys`, where design section 9 gives a message (73-14, pull request 73).
 - **The step 6 follow-ups for the step 13 plan** (December 2, 2026, the step 6 cleanup). The owner
   kept each as a note for this plan. An id such as 68-2 is follow-up 2 of pull request 68.
+  S7-I moved 72-4, 73-1, 73-20 and 73-21 here from the note for the step 7 plan
+  (`docs/plans/step-07.md`, shape 14).
   - A truncated CSV loses rows with no error. `decode_csv` of two rows cut after the last comma
     gives one row, and cut after the first data row's last comma gives none. `load_previous_release`
     reads the Parquet file, so it does not meet this (70-2, pull request 70).
@@ -612,31 +593,36 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
     which live in `api.py`, the reader's shell. Once it re-exports them, `datadesk.core` loads the
     reader's shell at import, and no import contract sees it. With that import added, all 10
     contracts are kept (70-15, pull request 70).
-- **Codex's review of the design after step 6, a note for the step 7 plan** (December 3, 2026,
-  the derived-period fix). A finding number is one of `docs/reviews/codex-2026-12-03.md`.
-  - Finding 3. An indexed edition that is never parsed is neither released nor listed as
-    withheld. With the last parsed document dropped, `plan_release` gave `20 indexed, 19
-    checked, 19 passed, 11074 rows, withheld editions ()`. It is related to 72-5.
-  - The older editions of `p1_ten_columns` take the variance's period from the same declaration,
-    `dated_by="actual_total"` (decision 27).
-- **The short forms of the rows file, a note for the step 7 plan** (December 3, 2026, the first
-  pull request of `docs/plans/rows-short-forms.md`).
-  - Each short form gives the long form's value before `schema_for` runs, so a seam that the long
-    form can say, the short form can say. The plan's section "What step 7's seams need" goes
-    through the seams of QPOS-Q12 to QPOS-Q14: Streets in two spans keeps `periods`, a group
-    row keeps its key and takes `since` and `until`, and a department that starts or ends inside
-    the range takes `since` or `until`.
-  - A row with a `parent` and no `within` sits within its parent, so a row that does not sit
-    within its parent can no longer be written. The kit closes a row's blocks at its `within`
-    or else its `parent` either way (`checkedtables/rows.py`, line 329). What differs is line
-    396: with no `within` a row is a candidate anywhere, and with one only inside the open
-    block. The 30 text editions of FY2014 Q3 to FY2021 Q4 print Civilian and Uniform inside
-    their department's block (S7-C). If a scan prints them outside it, S7-F adds a way to say
-    so.
-  - Design section 3.2 lists `load_records` in `core/records.py` as a pure loader of TOML text.
-    The owner chose pydantic for the three TOML loaders of `datadesk`, those of the rows, the
-    registry and the catalog, and the rows loader reads in `datadesk.shell.loaders`. The step 7
-    plan says where `load_records` lives and what reads its TOML.
+  - A withheld record that covers every kept row of an edition puts those keys in the diff's
+    `removed`, which never blocks, where the deviation says a dropped kept row needs acceptance. A
+    record over all 630 rows of `2026-06-30`, with that edition not checked, gave a plan with 630
+    removed and no finding (72-4, pull request 72).
+  - `shell/cli.py` holds 436 lines against an estimate of 246, counted as design section 12 counts.
+    Each of the five commands repeats the settings load and the `except` clauses that print through
+    `hide_keys`, and one runner for them would cut most of the difference. `fetch`, `fixture` and
+    `crops` still inline the `gather_repo` match that `_snapshot` holds. Step 7 added `ocr`,
+    `readings` and `acks migrate`, and the file holds 619 at the S7-I head (73-1, pull request
+    73).
+  - `release --publish` plans again and publishes that plan in one run, so nothing holds the
+    published bytes to the plan the owner read. `--accept-diff` holds the diff's sha, which covers
+    keys, values and entities and no label or period (`diff.py`, lines 178 to 188), so the data
+    files' printed shas are the one way to compare the two runs, by eye (73-20, pull request 73).
+  - A blocked plan prints a value of the previous release as Parquet reads it and the new value
+    plain, as `125.000000 entity phl_dept_other -> 125 entity ...`, since `_state` in
+    `shell/report.py` uses `format(value, "f")` (73-21, pull request 73).
+- **What step 7 leaves for the step 8 plan** (December 11, 2026, S7-I, from shape 14 of
+  `docs/plans/step-07.md`).
+  - The compared source of a word job. A scan's `WordSourcePlan` has no compared source, and
+    `run_parse_job` runs no `compare_sources` (design section 3.2). The cash pages declare one
+    word source per page and compare where a record asks.
+  - The rest of the reading rule. Step 7 built clauses 1 to 6 of design section 16.2, and
+    clause 8 on an OCR page (shape 10). Clause 7, clause 8 on a text layer and the marks of an
+    `Unreadable` cell wait for the cash pages that print them (decision 18).
+  - A second CUTOFF note of one file. `scope_for` raises `ValueError` for two CUTOFF notes of
+    one file or one that gives no `YYYY-MM`, where the records loader should refuse them as a
+    finding first (F076, pull request 60).
+  - The FY2007 reports. The City's feed lists three FY2007 reports, and its 2010 page a fourth.
+    Step 7 indexes none of them, and step 8's check names FY07 Q4 (fact 17).
 - **Two cash balances of one edition share a subject, a note for the step 8 plan** (December 3,
   2026, the derived-period fix, finding 9 of `docs/reviews/codex-2026-12-03.md`). In the
   prototype's cash meanings, July's opening balance and the annual opening balance are one

@@ -9,6 +9,7 @@ from datadesk.core.release.plan import ReleaseBlocked, ReleaseInputs, ReleasePla
 from datadesk.shell.report import render_plan
 from phillyledger.manifest import ReleaseId
 
+DATASET = "qcmr_positions"
 EDITION = "qcmr:2026-06-30:none"
 KEY = ReleaseKey("qcmr_positions", EDITION, "qcmr_positions", "", "dept=phl_dept_a", "actual_total")
 
@@ -48,6 +49,7 @@ def test_a_first_release_s_report_prints_counts_and_no_added_row() -> None:
         "release 2026.12.01, previous none",
         *(f"file {f.path}: {f.size} bytes, sha256 {f.sha256}" for f in plan.files),
         f"dataset qcmr_positions: 1 editions, {dataset.rows} rows, 6 checks",
+        *(f"note qcmr_positions: {note}" for note in repo().catalog.dataset(DATASET).notes),
         *(
             f"withheld qcmr_positions {', '.join(c.rows)} in {', '.join(c.columns)} of 4 "
             f"editions: {c.reason}"
