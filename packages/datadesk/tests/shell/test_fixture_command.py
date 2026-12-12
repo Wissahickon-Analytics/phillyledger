@@ -19,7 +19,7 @@ from datadesk.shell import cli
 from datadesk.shell.adapters.cache_dir import DirCache
 from datadesk.shell.adapters.pdf_pdfplumber import PdfPlumberReader
 from datadesk.shell.cli import FIXTURE_FOLDER, FixtureStopped, fixture_command, main
-from datadesk.shell.gather import CATALOG_PATH, REGISTRY_PATH, ROWS_PATH
+from datadesk.shell.gather import CATALOG_PATH, RECORDS_PATH, REGISTRY_PATH, ROWS_PATH
 from datadesk.shell.ports import EffectError, LocalCache, PdfReader
 
 REPO = Path(__file__).parents[4]
@@ -67,7 +67,7 @@ def checkout(root: Path, *versions: DocumentVersion) -> Path:
         (root / path).parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(REPO / CATALOG_PATH, root / CATALOG_PATH)
     (root / INDEX_PATH).write_text(render_index(ArchiveIndex(versions)), encoding="utf-8")
-    for folder in (REGISTRY_PATH, ROWS_PATH):
+    for folder in (REGISTRY_PATH, ROWS_PATH, RECORDS_PATH):
         shutil.copytree(REPO / folder, root / folder)
     return root
 

@@ -5,10 +5,15 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import date
 from enum import StrEnum
+from re import compile, escape
 
 from checkedtables.table import RowKey
 from datadesk.core.domain import EditionKey
+from datadesk.core.periods import quarter_ending
 from datadesk.core.vintage import VintagePolicy
+
+WAYBACK = "https://web.archive.org/web/"
+_CAPTURE = compile(rf"{escape(WAYBACK)}\d{{14}}id_/https?://\S+")
 
 
 class ListingShape(StrEnum):
@@ -17,6 +22,58 @@ class ListingShape(StrEnum):
     DOCUMENT_FINDER = "document_finder"
     PHILA_DOCUMENTS = "phila_documents"
     MANUAL = "manual"
+
+
+@dataclass(frozen=True, slots=True)
+class Capture:
+    """A report that the listing lacks, as the Wayback Machine captured the publisher's file.
+
+    The City's feed lists no report for June 30, 2009, and the Wayback Machine holds the file
+    that the City's page of quarterly reports linked (docs/plans/step-07.md, fact 2).
+
+    Attributes
+    ----------
+    period_end : date
+        The last day of the quarter the report covers. Its edition runs from the first day of
+        that quarter.
+    url : str
+        The capture's address, ``https://web.archive.org/web/<stamp>id_/<the file's address>``,
+        where the stamp is the capture's 14 digits and ``id_`` asks for the bytes as captured.
+    title : str
+        The title the index line carries, since no listing gives one.
+    found_on : str
+        The address of the page that links the file, as the Wayback Machine captured it.
+
+    Raises
+    ------
+    ValueError
+        When `period_end` ends no quarter, `url` is not such an address, or `title` or
+        `found_on` is empty.
+    """
+
+    period_end: date
+    url: str
+    title: str
+    found_on: str
+
+    def __post_init__(self) -> None:
+        """Refuse a day that ends no quarter, an address that is no capture, and empty text."""
+        quarter_ending(self.period_end)
+        if _CAPTURE.fullmatch(self.url) is None:
+            raise ValueError(f"{self.url!r} is not the address of a capture's bytes")
+        if not self.title:
+            raise ValueError("a capture needs a title")
+        if not self.found_on:
+            raise ValueError("a capture needs found_on, the page that links it")
+
+    @property
+    def stamp(self) -> str:
+        """The capture's 14-digit stamp, such as "20101001204248", read from its address."""
+        return self.url.removeprefix(WAYBACK)[:14]
+
+    def edition(self, series: str) -> EditionKey:
+        """Return the edition of the series whose quarter ends on `period_end`."""
+        return EditionKey(series, quarter_ending(self.period_end))
 
 
 @dataclass(frozen=True, slots=True)
@@ -31,6 +88,8 @@ class SourceEntry:
         For a document-finder listing, the category whose documents are read.
     first_period_end
         An edition that ends before this date is never fetched.
+    captures
+        The reports of its series that the listing lacks, each a Wayback capture.
     """
 
     id: str
@@ -39,6 +98,7 @@ class SourceEntry:
     listing_url: str
     category: str
     first_period_end: date
+    captures: tuple[Capture, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)

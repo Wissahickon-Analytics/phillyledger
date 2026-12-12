@@ -195,9 +195,9 @@ def parse_context(job: ParseJob, repo: RepoSnapshot) -> ParseContext:
 
     The context holds the file's index entry, the job's row schema narrowed by `schema_for` to
     the file's edition, when the table has a schema file, and the registry. It holds no reading,
-    dash rule, note or `TablePages` record, since `RepoSnapshot` holds no records. Its
-    confidence floor is `CONFIDENCE_FLOOR`, the one floor of every series (decision 8). An OCR
-    word under it needs a reviewed reading.
+    dash rule, note or `TablePages` record, since the checkout's records hold word sources
+    alone, which a parser does not read. Its confidence floor is `CONFIDENCE_FLOOR`, the one
+    floor of every series (decision 8). An OCR word under it needs a reviewed reading.
 
     Raises
     ------

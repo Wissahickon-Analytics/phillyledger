@@ -21,7 +21,6 @@ from checkedtables.words import Page
 from datadesk.core.checks.run import CheckedEdition, check_all
 from datadesk.core.codec import render_fixture
 from datadesk.core.context import Refused, RepoSnapshot
-from datadesk.core.domain import EditionKey, Stage
 from datadesk.core.fetch import FetchPlan, pdf_key
 from datadesk.core.listings import Listing, parse_listing
 from datadesk.core.parse_plan import WordJob, word_key
@@ -218,7 +217,7 @@ def fixture_command(
     if version is None:
         raise FixtureStopped(f"the index holds no file with sha256 {doc_sha256}")
     folder = root / FIXTURE_FOLDER
-    targets = [folder / f"{_fixture_stem(version.edition)}_p{number}.py" for number in numbers]
+    targets = [folder / f"{version.edition.stem()}_p{number}.py" for number in numbers]
     for target in targets:
         if target.exists() and (held := _fixture_sha(target)) != doc_sha256:
             named = "no sha" if held is None else f"the sha {held}"
@@ -289,7 +288,7 @@ def crops_command(
             raise CropsStopped(f"the index holds no file with sha256 {row.sha256}")
         if (indexed := version.edition.id()) != row.edition:
             raise CropsStopped(f"the index names sha256 {row.sha256} {indexed}, not {row.edition}")
-        stems[row.sha256] = _fixture_stem(version.edition)
+        stems[row.sha256] = version.edition.stem()
     pages: dict[tuple[Sha256, int], Page] = {}
     images: dict[tuple[Sha256, int], bytes] = {}
     cached = cache.keys()
@@ -603,12 +602,6 @@ def _snapshot(root: Path, stopped: type[Exception]) -> RepoSnapshot:
 
 def _findings(heading: str, findings: Sequence[Finding]) -> str:
     return "; ".join([heading, *(f"{f.code} {f.subject}: {f.message}" for f in findings)])
-
-
-def _fixture_stem(edition: EditionKey) -> str:
-    """Name an edition's fixtures, as ``qcmr_2022_09_30`` for ``qcmr:2022-09-30:none``."""
-    stage = "" if edition.stage is Stage.NONE else f"_{edition.stage}"
-    return f"{edition.series}_{edition.period.end:%Y_%m_%d}{stage}"
 
 
 def _write(target: Path, data: bytes) -> Path:

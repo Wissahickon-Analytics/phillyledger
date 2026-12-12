@@ -17,6 +17,7 @@ from datadesk.core.context import Failed, RepoSnapshot
 from datadesk.core.domain import ArchiveIndex, DocumentVersion, EditionKey, Period
 from datadesk.core.fetch import pdf_key
 from datadesk.core.parse_plan import WordJob, WordKey, word_key
+from datadesk.core.records import RepoRecords
 from datadesk.core.registry.model import Registry
 from datadesk.core.rowschemas import RowSchemaSource, RowSource, SchemaLabels
 from datadesk.shell.adapters.cache_dir import DirCache
@@ -154,7 +155,9 @@ def test_run_parse_reads_each_file_the_cache_lacks_once_and_parses_it() -> None:
     root = RowKey.of(line="total_all_funds")
     total = RowSource(root, RowKind.TOTAL, SchemaLabels(("TOTAL ALL FUNDS",)))
     rows = (RowSchemaSource("qcmr_positions", (total,), root=root),)
-    repo = RepoSnapshot(SourceCatalog(()), ArchiveIndex((version,)), Registry((), (), ()), rows)
+    repo = RepoSnapshot(
+        SourceCatalog(()), ArchiveIndex((version,)), Registry((), (), ()), rows, RepoRecords(())
+    )
     reader = KeepingReader(PdfPlumberReader())
     deps = Deps(None, store(), reader, DictCache(), None)
     first = run_parse(deps, repo)

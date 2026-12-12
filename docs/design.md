@@ -66,7 +66,7 @@ publisher listings --watch--> WatchPlan --exec--> pull request (index lines, gap
 | Git and pull requests | `GitHost`, from step 13 | `datadesk.shell.adapters.github` | the `watch` executor. At step 3, `fetch_command` writes the index file into the checkout and the session opens the pull request |
 | Clock | none; `cli.py` reads the time and passes it down, as a `date` to `fetch_command` and `run_watch` and a `datetime` to `release_command` | `datadesk.shell.cli` | CLI entry only |
 | Environment | none; `load_settings(environ)` returns a frozen `Settings` once | `datadesk.shell.settings` | CLI entry only |
-| Repository files (TOML records, index, schemas) | none; `gather_repo` reads each file's text once and passes it to a loader, and the values make a `RepoSnapshot`. The catalog, the registry and the rows files go to `load_catalog`, `load_registry` and `load_row_schema` in `datadesk.shell.loaders`, which return the core's values or `Refused` of `core/context.py`, and the index to `parse_index` of the core | `datadesk.shell.gather` | CLI entry only |
+| Repository files (TOML records, index, schemas) | none; `gather_repo` reads each file's text once and passes it to a loader, and the values make a `RepoSnapshot`. The catalog, the registry, the rows files and the records files go to `load_catalog`, `load_registry`, `load_row_schema` and `load_records` in `datadesk.shell.loaders`, which return the core's values or `Refused` of `core/context.py`, and the index to `parse_index` of the core | `datadesk.shell.gather` | CLI entry only |
 | Logging and progress | none; findings are values | `datadesk.shell.report` | executors |
 
 ## 2. Domain model
@@ -1172,6 +1172,8 @@ class EditionKey:
     stage: Stage = Stage.NONE
 
     def id(self) -> str: ...   # "qcmr:2023-06-30:none"
+    def stem(self) -> str: ... # "qcmr_2023_06_30", the stem of its word fixtures and of its
+                               # records file, with no colon; a stage that is not NONE follows
 
 
 class Via(StrEnum):
@@ -1234,15 +1236,16 @@ What this makes impossible:
 - an edition whose versions are not one chain from one current version.
 
 ```python
-# datadesk/core/records.py   (all loaded from TOML text by pure functions)
+# datadesk/core/records.py   (the shell's load_records reads them from TOML, section 3.2)
 @dataclass(frozen=True, slots=True)
 class WordSourcePlan:
     id: str
     doc_sha256: Sha256
-    pages: tuple[int, ...]           # empty means every page
+    pages: tuple[int, ...]           # empty means every page; strictly ascending, each from 1
     source: SourceKind
-    compare: SourceKind | None       # also extract this source for these pages and compare digits
-    reason: str
+    compare: SourceKind | None       # also extract this source for these pages and compare digits;
+                                     # never the source itself
+    reason: str                      # the constructor refuses a blank id or reason
 
 
 class NoteKind(StrEnum):
@@ -1275,6 +1278,17 @@ class TablePages:
 
 
 @dataclass(frozen=True, slots=True)
+class RecordsFile:                   # one file data/records/<series>/<stem>.toml
+    stem: str                        # names its edition, as EditionKey.stem writes it
+    word_sources: tuple[WordSourcePlan, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class RepoRecords:                   # every records file of the checkout, in path order
+    files: tuple[RecordsFile, ...]
+
+
+@dataclass(frozen=True, slots=True)
 class EditionRecords:
     word_sources: tuple[WordSourcePlan, ...]
     readings: tuple[ReviewedReading, ...]
@@ -1283,6 +1297,11 @@ class EditionRecords:
     table_pages: tuple[TablePages, ...]
     acks: tuple[Acknowledgment, ...]
 ```
+
+`RecordsFile` and `EditionRecords` hold `word_sources` alone from step 7's S7-A. Each other
+kind of record joins them with its reader, at the pull request that writes the first record of
+the kind: `table_pages` at S7-D, `notes` and `readings` at S7-E, and the acknowledgments, kept in
+`data/acks/<dataset>/<stem>.toml` (section 8.4), at S7-G (`docs/plans/step-07.md`, shape 1).
 
 `TablePages` exists because of decision 1 (section 16). The archive holds whole reports only. The
 code that finds a table's pages by its header band must work on the FY2022-on QCMR reports, which
@@ -1553,6 +1572,7 @@ class RepoSnapshot:                        # what gather_repo reads from the che
     index: ArchiveIndex
     registry: Registry
     rows: tuple[RowSchemaSource, ...]      # each table's row schema, before schema_for narrows it
+    records: RepoRecords                   # every records file, held to the index (step 7, S7-A)
 
 
 @dataclass(frozen=True, slots=True)
@@ -2256,6 +2276,10 @@ MONTHS: MappingProxyType[str, int]                            # "january" -> 1
 def fiscal_year_of(d: date) -> int: ...                       # July starts the next FY
 def fiscal_quarter(period_end: date) -> tuple[int, int]: ...  # Sep 30 -> (FY+1, 1); any other
                                                               # date gives the quarter it is in
+QUARTER_ENDS: frozenset[tuple[int, int]]                      # (3, 31), (6, 30), (9, 30), (12, 31)
+def quarter_ending(end: date) -> Period: ...                  # 2009-06-30 -> 2009-04-01 to
+                                                              # 2009-06-30; ValueError for a day
+                                                              # that ends no quarter
 def fiscal_period(kind: Window, label_year: int, months: tuple[int, int]) -> Period: ...
     # one place for "FY2026 July to December is calendar 2025" (WAGE-Q07) and for the year
     # basis of each window: month, quarter and calendar year use calendar years; FYTD and
@@ -2266,13 +2290,24 @@ def match_month(token: str) -> int | None: ...                # one-edit match, 
 
 
 # datadesk/core/catalog.py
-# datadesk/data/catalog.toml holds one [[source]] table for each listing, with the six fields of
-# SourceEntry, and one [[dataset]] table for each dataset, with its [[dataset.withheld]] records.
-# Later steps add the lag, the recheck interval, missing_ok and slug exceptions.
+# datadesk/data/catalog.toml holds one [[source]] table for each listing, with the fields of
+# SourceEntry and its [[source.capture]] tables, and one [[dataset]] table for each dataset, with
+# its [[dataset.withheld]] records. Later steps add the lag, the recheck interval, missing_ok and
+# slug exceptions.
 class ListingShape(StrEnum):
     DOCUMENT_FINDER = "document_finder"
     PHILA_DOCUMENTS = "phila_documents"
     MANUAL = "manual"
+@dataclass(frozen=True, slots=True)
+class Capture:               # a report the listing lacks, as the Wayback Machine captured the file
+    period_end: date         # the last day of its quarter; ValueError for a day that ends none
+    url: str                 # "https://web.archive.org/web/<14 digits>id_/<the file's URL>", which
+                             # gives the bytes as captured; ValueError for another form
+    title: str               # the index line's title, since no listing gives one; not empty
+    found_on: str            # the page that links the file, as captured; not empty
+    @property
+    def stamp(self) -> str: ...                     # the 14 digits of the url
+    def edition(self, series: str) -> EditionKey: ...   # the quarter_ending of period_end
 @dataclass(frozen=True, slots=True)
 class SourceEntry:
     id: str                  # "qcmr"
@@ -2281,6 +2316,7 @@ class SourceEntry:
     listing_url: str
     category: str            # document-finder: the category whose documents are read
     first_period_end: date   # an edition that ends earlier is never fetched
+    captures: tuple[Capture, ...] = ()   # the qcmr source names FY2009 Q4 (decision 29)
 @dataclass(frozen=True, slots=True)
 class Withheld:              # cells parsed and checked and never written (decision 23)
     rows: tuple[RowKey, ...]         # RowKey text in the file
@@ -2379,6 +2415,7 @@ class FetchRequest:
     title: str
     listed_at: str
     reason: str            # "new", "revision", "url_reused", "wayback"
+    via: Via = Via.PUBLISHER   # the index line's via; WAYBACK for a capture the catalog names
 @dataclass(frozen=True, slots=True)
 class WaybackLookup:
     url: str
@@ -2414,9 +2451,12 @@ def plan_watch(catalog: SourceCatalog, listings: Sequence[Listing], index: Archi
     # plan_fetch rejects the bytes as content_alias when their sha is indexed under an edition other
     # than the request's, whatever URL served them. Each link skipped as
     # SkipReason.NOT_A_QUARTER_END is a WARN finding with the code not_a_quarter_end. An earlier sha
-    # stays as a superseded version (plan_fetch). Step 3 builds the rules above, and step 13 the
-    # rules below. A URL whose sha changed under an older listing becomes url_reused plus a
-    # WaybackLookup (WAGE-Q10, Q11).
+    # stays as a superseded version (plan_fetch). A capture of a listed source is requested, with
+    # reason "new", its stamp as listed_at and Via.WAYBACK, when its edition is not dropped, has no
+    # indexed version and has no kept link (step 7, S7-A). The requests are in edition order.
+    # Step 3 builds the rules above, with the captures of step 7, and step 13 the rules below.
+    # A URL whose sha changed under an older listing becomes url_reused plus a WaybackLookup
+    # (WAGE-Q10, Q11).
     # Expected editions from the catalog minus indexed ones become gaps, after the declared lag.
     # Indexed URLs not fetched within the catalog's recheck interval become `recheck` requests:
     # the executor downloads and hashes them, and a new sha behind an unchanged listing goes
@@ -2489,7 +2529,7 @@ def confirm_period(series: str, page1_text: str, expected: EditionKey,
     # Year YYYY Collections" (BSALES-Q11), wage months and FY (WAGE-Q14), "Quarterly School Manager
     # Report" and its period ending date (QSMR).
 def plan_fetch(fetched: Sequence[Fetched], index: ArchiveIndex,
-               notes: Sequence[EditionNote]) -> FetchPlan: ...
+               notes: Sequence[EditionNote], records: RepoRecords) -> FetchPlan: ...
     # a fold over fetched in input order. A working index starts as index and grows by
     # add_versions after each added line, so two requests in one batch see each other. The
     # first rule that fits a fetch decides it:
@@ -2503,11 +2543,15 @@ def plan_fetch(fetched: Sequence[Fetched], index: ArchiveIndex,
     #    listed_at. So after a repost, new bytes listed before the repost are
     #    "listed_before_current" by rule 6.
     # 6. A new sha goes to confirm_period with page1_text, or "" when it is None, and the notes
-    #    whose doc_sha256 is the sha. A finding is a rejection with its code. New bytes whose
+    #    whose doc_sha256 is the sha. A finding is a rejection with its code. The exception is a
+    #    sha that a WordSourcePlan of the records file of the request's edition (its stem, as
+    #    EditionKey.stem writes it) gives to OCR with no pages named: a scan, whose cover no
+    #    reader reads, skips confirm_period and its printed_period is None (step 7, S7-A). Any
+    #    other file still needs its cover, so FY2027 Q1 stays out (QPOS-Q38). New bytes whose
     #    listed_at is earlier than the current version's are "listed_before_current". Otherwise
-    #    the sha gets one StoreObject and a DocumentVersion with the confirmed printed_period
-    #    that supersedes the current version. An equal listed_at supersedes too. A finding from
-    #    add_versions is a rejection with its code.
+    #    the sha gets one StoreObject and a DocumentVersion with the confirmed printed_period and
+    #    the request's via that supersedes the current version. An equal listed_at supersedes
+    #    too. A finding from add_versions is a rejection with its code.
 def pdf_key(sha: Sha256) -> str: ...      # "pdf/<sha[:2]>/<sha>.pdf", the archive's key for a PDF
 
 
@@ -2535,12 +2579,29 @@ def add_versions(index: ArchiveIndex, new: Sequence[DocumentVersion]) -> Archive
     # must pass index_problem, so a sha under another edition is a content_alias finding
 
 
+# datadesk/shell/loaders/records.py: in the shell (section 4), and listed here beside its values
+def load_records(texts: Sequence[tuple[str, str]], index: ArchiveIndex) -> RepoRecords | Refused: ...
+    # (path, text) of each records file, data/records/<series>/<stem>.toml, whose stem names
+    # its edition. Strict pydantic models private to the module read each record on its own,
+    # which gives its first problem. Step 7's S7-A reads [[word_source]] alone, and an array of
+    # another kind is records_unknown_field until its reader lands. Every problem is a BLOCK
+    # finding: records_not_toml, records_bad_value (a sha that is not one, a source that is no
+    # SourceKind, pages that WordSourcePlan refuses), records_missing_field, records_unknown_field,
+    # records_wrong_type, records_duplicate_id, records_two_word_sources (two word sources of one
+    # file), and records_wrong_edition: once the index holds a record's file, or the edition its
+    # records file names, the file must be a version of that edition. Before then the record
+    # waits, since a scan's record must exist before its fetch indexes it. Later kinds add their
+    # own refusals: an acknowledgment whose expectation names an occurrence-numbered row key
+    # (change 6) and a reading whose digits fail transliteration_ok
+
+
 # datadesk/core/records.py
-def load_records(texts: Sequence[tuple[str, str]]) -> RepoRecords | tuple[Finding, ...]: ...
-    # TOML text in. Refuses an acknowledgment whose expectation names an occurrence-numbered
-    # row key (change 6) and a reading whose digits fail transliteration_ok.
 def records_for(records: RepoRecords, sha: Sha256, period: Period) -> EditionRecords: ...
+    # the records of the file, from every records file; period is for the records of a period,
+    # of which no kind is loaded yet
 def unused_records(records: EditionRecords, used: frozenset[str]) -> tuple[Finding, ...]: ...
+    # a BLOCK unused_record finding, with the subject "<sha8>:<record id>", for each record
+    # whose id is not in used
 def drop_noted_lines(lines: Sequence[Line], notes: Sequence[EditionNote],
                      page: int) -> tuple[tuple[Line, ...], frozenset[str]]: ...
     # removes a line whose text equals a DROP_LINE note's printed text on that page
@@ -2762,7 +2823,9 @@ def check_all(parsed: Sequence[ParsedDocument], repo: RepoSnapshot) -> tuple[Che
     # Failed parse adds the BLOCK finding parse_failed and a parse that gave no table the BLOCK
     # finding no_table, each with the subject "<sha8>:<table>" of the document's own file, so
     # a Failed or empty parse never passes, whatever file its own findings name. It matches no
-    # acknowledgment and reads each cell again with no reading until step 7 loads the records.
+    # acknowledgment and reads each cell again with no reading until step 7 loads those records.
+    # unused_records of records_for the edition's file, with the ids that its Parsed results
+    # used, joins the edition's report, so an unused record stops its own edition alone.
     # KeyError when the catalog has no dataset of a table.
     # Each (row, column) that a withheld record of the dataset names in an edition must be on
     # a row of one of the edition's tables, in a column the table prints; each that is not is
@@ -3216,20 +3279,22 @@ effect. Archived responses live privately at `ocr/<sha>/<page>/<config-hash>.jso
 
 The shell reads repository files once. `gather_repo(root)` reads each file's text at its path in
 the checkout and passes it to a loader, and the values make a `RepoSnapshot`, which
-`core/context.py` defines (section 2.2). The catalog, the registry and the rows files go to
-`load_catalog`, `load_registry` and `load_row_schema` in `datadesk.shell.loaders`, which read
-them with strict pydantic models (section 12.5) and return the core's values, and the index to
-`parse_index` of the core. The snapshot holds `catalog: SourceCatalog` and `index:
-ArchiveIndex`, from `CATALOG_PATH` in `gather.py` and `INDEX_PATH` in `core/fetch.py`, `registry:
-Registry`, from every `.toml` file under `REGISTRY_PATH`, and `rows`, one `RowSchemaSource` for
-each `<table>.toml` of `ROWS_PATH`.
+`core/context.py` defines (section 2.2). The catalog, the registry, the rows files and the
+records files go to `load_catalog`, `load_registry`, `load_row_schema` and `load_records` in
+`datadesk.shell.loaders`, which read them with strict pydantic models (section 12.5) and return
+the core's values, and the index to `parse_index` of the core. The snapshot holds `catalog:
+SourceCatalog` and `index: ArchiveIndex`, from `CATALOG_PATH` in `gather.py` and `INDEX_PATH` in
+`core/fetch.py`, `registry: Registry`, from every `.toml` file under `REGISTRY_PATH`, and `rows`,
+one `RowSchemaSource` for each `<table>.toml` of `ROWS_PATH`.
 `gather_repo` returns `RepoSnapshot | Refused` (`Refused` of `core/context.py`), with every
-finding of the checkout: each finding of the four loaders; `catalog_unreadable`,
-`index_unreadable`, `registry_unreadable` or `rowschema_unreadable` for a file that cannot be read
-or is not UTF-8, or a registry or rows folder that is not there; and `index_unreadable` when the
-index makes `parse_index` raise. Step 7 adds the TOML records. The parse cache is dropped (section
-18.4), so the snapshot holds no code tree sha. An executor then holds the snapshot and the plan,
-and passes both to pure functions only (R3 purity finding).
+finding of the checkout: each finding of the five loaders; `catalog_unreadable`,
+`index_unreadable`, `registry_unreadable`, `rowschema_unreadable` or `records_unreadable` for a
+file that cannot be read or is not UTF-8, or a registry, rows or records folder that is not
+there; and `index_unreadable` when the index makes `parse_index` raise. Step 7 adds `records`,
+from every `.toml` file under `RECORDS_PATH`, `data/records`, in path order, which
+`load_records` holds to the index, or to an empty index when the index cannot be read. The parse
+cache is dropped (section 18.4), so the snapshot holds no code tree sha. An executor then holds
+the snapshot and the plan, and passes both to pure functions only (R3 purity finding).
 
 `load_settings(environ)` reads `DATADESK_R2_ENDPOINT_URL`, `DATADESK_R2_ACCESS_KEY_ID`,
 `DATADESK_R2_SECRET_ACCESS_KEY` and `DATADESK_R2_ARCHIVE_BUCKET`, and no other variable. It returns
@@ -3342,7 +3407,7 @@ def run_fetch(deps: Deps, plan: WatchPlan, repo: RepoSnapshot) -> FetchPlan:
         sha = Sha256(sha256(r.body).hexdigest())
         held[sha] = r.body
         fetched.append(Fetched(req, 200, sha, len(r.body), deps.pdf.page1_text(r.body)))
-    result = plan_fetch(fetched, repo.index, ())                  # pure: every decision
+    result = plan_fetch(fetched, repo.index, (), repo.records)    # pure: every decision
     for obj in result.store:
         retried(partial(put_immutable, deps.store, obj.dest_key, held[obj.sha256], obj.sha256))
     return result
@@ -3378,7 +3443,9 @@ times while it raises `EffectError`, and the third failure propagates (section 9
 retries are off, so these are the only retries, though botocore may follow one S3 region redirect
 inside a call (section 4). Other bytes under a report's key raise `PreconditionFailed`, which is not
 tried again. `plan_fetch` gets no notes until the loader for edition notes arrives, at the first
-step that has a note to load (`docs/plans/step-05.md`, shape 17).
+step that has a note to load (`docs/plans/step-05.md`, shape 17). From step 7 it gets the
+snapshot's records, whose word sources tell a scan from a cover that no reader can read
+(`docs/plans/step-07.md`, shape 3).
 
 `run_fetch` returns the `FetchPlan` and calls no `GitHost`. `fetch_command` writes the plan's files
 into the checkout after every put, each to a temporary file with a fixed name in the same folder and
@@ -3398,7 +3465,9 @@ one command, and step 4 adds `fixture` and `crops`. An `@app.callback()` holds t
 line, because typer runs an app that has one command and no callback as that command, and then
 reads `fetch` as the source. At step 3 `--saved` is required. The City refuses a client that is
 not a browser (step 3 plan, facts 6 and 11), so no command sends the City a request. A browser
-saves the listing and the reports, and the command reads the saved folder.
+saves the listing and the reports, and the command reads the saved folder. From step 7 the folder
+also holds the file of each capture that the catalog names, listed under the capture's address
+(`docs/plans/step-07.md`, fact 2).
 
 The `fetch` command reads the clock once, calls `load_settings` once for the four
 `DATADESK_R2_*` variables, and reads the working directory as the checkout. It builds `Deps` from
@@ -4698,7 +4767,9 @@ editions never overlap and FY2026 Q4 is `qcmr:2026-06-30:none`.
 | BIRT same-coverage revision (BSALES-Q04) | A new sha for the same `EditionKey` is a new version; nothing is keyed by path | `plan_watch` |
 | Stale link must not overwrite a good file (MCITY-Q09) | Nothing is overwritten; versions are added only after `confirm_period` | `plan_fetch` |
 | No listing page (QSMR-Q01) | Catalog entries with shape `manual` hold the URLs; `Via.MANUAL` in the index | `parse_listing`, index |
-| Old editions once held only as cut sections or excerpts (QCMR before FY2022, BiB FY2006 to FY2008 and proposed) | The whole documents are indexed from the owner's copies (section 16, decision 1). Where code cannot find a table's pages, a `TablePages` record names them. An edition with no full document is a `Gap` in the watch pull request, decided then | index, `declared_run` |
+| Old editions once held only as cut sections or excerpts (QCMR before FY2022, BiB FY2006 to FY2008 and proposed) | The whole documents are indexed (section 16, decision 1). For the QCMR of FY2008 to FY2021 they are the City's current files and one Wayback capture, since none of the owner's 55 copies has the City's sha (`docs/plans/step-07.md`, fact 3). Where code cannot find a table's pages, a `TablePages` record names them. An edition with no full document is a `Gap` in the watch pull request, decided then | index, `declared_run` |
+| A report the listing lacks (QCMR FY2009 Q4) | A `Capture` in the catalog names the Wayback Machine's copy of the City's file, and the index line says `wayback` (decision 29) | `plan_watch`, `plan_fetch` |
+| A scan whose cover no reader can read (QCMR FY2008 Q1 to FY2014 Q2) | A `WordSourcePlan` that gives the file to OCR on every page skips `confirm_period`, and the index line holds no printed period. Any other file still needs its cover | `plan_fetch` |
 | Missing editions (QCASH-Q08, SUPCAP-Q02, SUPOP-Q38) | The catalog declares expected editions and lag; the difference is a `Gap` in the watch pull request | `plan_watch` |
 
 ### 6.4 Restatements
@@ -5516,7 +5587,7 @@ kit size report that CI prints does.
 | `core/measures.py` | `Basis`, `Stated`, `Derived`, `NotPublished`, `MeasureSpec`, `RowMeasure`, `MeasureSet`, `Scope`, `Subject`, `scope_for`, `measure_for`, `period_of`, `dated_as`, `subject_of`, `description` | 230 |
 | `core/context.py` | `RepoSnapshot`, `Refused`, `ParseContext`, `Parsed`, `Failed`, `ParsedDocument` | 80 |
 | `core/periods.py` | fiscal mapping, month matching, window year basis | 200 |
-| `core/catalog.py` | `ListingShape`, `SourceCatalog`, `SourceEntry`, `DatasetSpec`, `Withheld` | 67 |
+| `core/catalog.py` | `ListingShape`, `SourceCatalog`, `SourceEntry`, `Capture`, `DatasetSpec`, `Withheld` | 67 |
 | `core/listings/document_finder.py` | listing parser for document-finder posts | 160 |
 | `core/listings/phila_documents.py` | listing parser for phila.gov document pages | 170 |
 | `core/listings/manual.py` | catalog-typed URLs for sources with no listing (QSMR) | 40 |
@@ -5524,7 +5595,7 @@ kit size report that CI prints does.
 | `core/watch.py` | `plan_listing_fetches`, `judge_listing_responses`, `plan_watch`, `pick_capture`, `plan_pull_request` | 320 |
 | `core/fetch.py` | `confirm_period`, `plan_fetch` | 230 |
 | `core/index.py` | archive index parse, render, add | 100 |
-| `core/records.py` | record types, TOML loaders, `records_for`, `unused_records`, `drop_noted_lines`, `illegible_pages`, `declared_run` | 370 |
+| `core/records.py` | record types, `records_for`, `unused_records`, `drop_noted_lines`, `illegible_pages`, `declared_run` | 273 |
 | `core/rowschemas.py` | `RegistryLabels`, `SchemaLabels`, `RowSource`, `RowSchemaSource`, `schema_for` with registry labels and forms | 67 |
 | `core/registry/model.py` | entity, alias, relation and resolution types | 120 |
 | `core/registry/resolve.py` | `resolve`, `resolve_fund`, `labels_for`, `normalize_printed_code` | 190 |
@@ -5575,7 +5646,8 @@ kit size report that CI prints does.
 | `shell/loaders/rows.py` | `load_row_schema`, its private pydantic models and the four short forms of a row | 152 |
 | `shell/loaders/registry.py` | `load_registry` and its private pydantic models | 135 |
 | `shell/loaders/catalog.py` | `load_catalog` and its private pydantic models | 105 |
-| `shell/loaders/findings.py` | what the three loaders share: `built_by`, and `findings` and `finding`, which turn pydantic's errors into BLOCK findings | 43 |
+| `shell/loaders/records.py` | `load_records` and its private pydantic models | 97 |
+| `shell/loaders/findings.py` | what the loaders share: `built_by`, and `findings` and `finding`, which turn pydantic's errors into BLOCK findings | 43 |
 | `shell/adapters/http_saved.py` | `Http` adapter over a folder that a browser saved (step 3) | 50 |
 | `shell/adapters/http_httpx.py` | live `Http` adapter (step 13) | 60 |
 | `shell/adapters/s3.py` | `ObjectStore` adapter, `s3_store`, `release_store` | 140 |
@@ -5590,7 +5662,7 @@ kit size report that CI prints does.
 | `shell/run_release.py` | release executor: `Released`, `StagingCorrupted`, `staged_key`, `release_key`, `run_release`, `load_previous_release` | 75 |
 | `shell/report.py` | printing findings, plans and gates: `render_gates`, `render_plan`; from step 4, the crop file's `CropRow` and `read_crop_rows`, `row_line`, and the row bands and sheet that `datadesk crops` draws | 140 |
 | `shell/cli.py` | `datadesk` commands on typer | 246 |
-| **total** | 79 modules | **10,260** |
+| **total** | 80 modules | **10,260** |
 
 `datadesk/data/` holds data, not code: `catalog.toml`, `rows/*.toml` (one per table),
 `registry/`, `acks/` and `records/`. It is not in the line counts.
@@ -5601,7 +5673,9 @@ counted, not estimated. `core/rowschemas.py` and `shell/loaders/rows.py` were co
 `core/rowschemas.py` alone. The rest were counted when `load_registry` and `load_catalog` moved
 there too: `core/catalog.py` and the four modules of `shell/loaders/` hold 502 lines, where
 `core/catalog.py`, `core/registry/load.py` and `shell/loaders/rows.py` held 505
-(`docs/deviations/step-06.md`).
+(`docs/deviations/step-06.md`). `shell/loaders/records.py` was counted when `load_records` landed
+in the shell at step 7, S7-A, with 97 lines, and the estimate of `core/records.py`, whose TOML
+loaders it holds, gave up the same 97 (`docs/deviations/step-07.md`).
 
 ### 12.4 Totals
 
@@ -5609,10 +5683,10 @@ there too: `core/catalog.py` and the four modules of `shell/loaders/` hold 502 l
 |---|---:|---:|
 | `checkedtables` | 24 | 3,680 |
 | `phillyledger` | 8 | 840 |
-| `datadesk` (core 8,129, shell 2,131) | 79 | 10,260 |
-| **Grand total** | **111** | **14,780** |
+| `datadesk` (core 8,032, shell 2,228) | 80 | 10,260 |
+| **Grand total** | **112** | **14,780** |
 | QSMR, added in build step 14 | 13 | 1,290 |
-| Grand total with the QSMR | 124 | 16,070 |
+| Grand total with the QSMR | 125 | 16,070 |
 
 QSMR modules, for the last build step:
 
@@ -6048,7 +6122,7 @@ prints the `TABLE P-1` band (`docs/plans/step-04.md`, facts 1, 2 and 8).
    step 13, with the reader. `ocr_missing`, `OcrNeeded`, `plan_ocr` and the compared source of a
    word job wait for steps 7 and 8, which have the first page that needs OCR, so `ParsePlan`
    holds `extract` and `parse` alone.
-7. **Older QCMR positions.** The owner's whole reports from FY2008 to FY2021 indexed by sha;
+7. **Older QCMR positions.** The whole reports from FY2008 to FY2021 indexed by sha;
    `TablePages` records for reports whose P-1 pages code cannot find, scans first;
    `WordSourcePlan` records for scans; `datadesk ocr --spend` for declared pages with no archived
    response; the seven records migrated.

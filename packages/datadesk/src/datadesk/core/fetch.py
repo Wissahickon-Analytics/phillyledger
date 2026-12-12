@@ -8,13 +8,13 @@ from re import compile, escape
 from types import MappingProxyType
 from typing import assert_never
 
+from checkedtables.kinds import SourceKind
 from checkedtables.refs import Sha256
 from checkedtables.table import Finding, Severity
 from datadesk.core.domain import ArchiveIndex, DocumentVersion, EditionKey, Period
 from datadesk.core.index import add_versions, render_index
-from datadesk.core.listings.titles import QUARTER_ENDS
-from datadesk.core.periods import MONTHS
-from datadesk.core.records import EditionNote, NoteKind
+from datadesk.core.periods import MONTHS, QUARTER_ENDS
+from datadesk.core.records import EditionNote, NoteKind, RepoRecords
 from datadesk.core.watch import FetchRequest, PullRequestPlan
 
 INDEX_PATH = "packages/datadesk/src/datadesk/data/index.jsonl"
@@ -162,7 +162,10 @@ def confirm_period(
 
 
 def plan_fetch(
-    fetched: Sequence[Fetched], index: ArchiveIndex, notes: Sequence[EditionNote]
+    fetched: Sequence[Fetched],
+    index: ArchiveIndex,
+    notes: Sequence[EditionNote],
+    records: RepoRecords,
 ) -> FetchPlan:
     """Decide, for each fetched file in order, whether to store it, index it or refuse it.
 
@@ -176,9 +179,12 @@ def plan_fetch(
     4. The current sha at a URL its line holds adds nothing.
     5. The current sha at a new URL stores nothing and adds the URL to its line, which keeps the
        later listed_at.
-    6. A new sha must pass `confirm_period`, with the notes on that sha. New bytes listed before
-       the current version are refused as listed_before_current. Otherwise the sha gets one
-       object to store and a line that supersedes the current version.
+    6. A new sha must pass `confirm_period`, with the notes on that sha, unless the records
+       file of the request's edition holds a word source that gives the sha to OCR on every
+       page. Such a scan has no cover a reader can read, so its line holds no printed period
+       (docs/plans/step-07.md, fact 4). New bytes listed before the current version are refused
+       as listed_before_current. Otherwise the sha gets one object to store and a line that
+       supersedes the current version, with the request's `via`.
 
     A finding from `add_versions` refuses the fetch with its code.
     """
@@ -187,7 +193,7 @@ def plan_fetch(
     index_add: list[DocumentVersion] = []
     rejections: list[Rejection] = []
     for fetch in fetched:
-        match _decide(fetch, working, notes):
+        match _decide(fetch, working, notes, records):
             case Rejection() as rejection:
                 rejections.append(rejection)
             case DocumentVersion() as version:
@@ -207,7 +213,7 @@ def plan_fetch(
 
 
 def _decide(
-    fetch: Fetched, index: ArchiveIndex, notes: Sequence[EditionNote]
+    fetch: Fetched, index: ArchiveIndex, notes: Sequence[EditionNote], records: RepoRecords
 ) -> Rejection | DocumentVersion | None:
     request = fetch.request
     edition = request.edition
@@ -224,7 +230,11 @@ def _decide(
             return None
         return replace(held, urls=(request.url,), listed_at=request.listed_at)
     own_notes = [note for note in notes if note.doc_sha256 == fetch.sha256]
-    period = confirm_period(edition.series, fetch.page1_text or "", edition, own_notes)
+    period = (
+        None
+        if _scanned(fetch.sha256, edition, records)
+        else confirm_period(edition.series, fetch.page1_text or "", edition, own_notes)
+    )
     if isinstance(period, Finding):
         return Rejection(request, period.code)
     if current is not None and request.listed_at < current.listed_at:
@@ -237,6 +247,17 @@ def _decide(
         title=request.title,
         printed_period=period,
         supersedes=None if current is None else current.sha256,
+        via=request.via,
+    )
+
+
+def _scanned(sha: Sha256, edition: EditionKey, records: RepoRecords) -> bool:
+    """Whether the records file of the edition gives the file to OCR on every page."""
+    return any(
+        plan.doc_sha256 == sha and plan.source is SourceKind.OCR and not plan.pages
+        for file in records.files
+        if file.stem == edition.stem()
+        for plan in file.word_sources
     )
 
 

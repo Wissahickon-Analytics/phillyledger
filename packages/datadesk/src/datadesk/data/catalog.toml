@@ -4,7 +4,13 @@ series = "qcmr"
 shape = "document_finder"
 listing_url = "https://api.phila.gov/phila/document-finder/v1/151831"
 category = "Quarterly City Managers Report"
-first_period_end = 2021-09-30
+first_period_end = 2007-09-30
+
+[[source.capture]]
+period_end = 2009-06-30
+url = "https://web.archive.org/web/20101001204248id_/http://www.phila.gov/pdfs/qcmr_081809.pdf"
+title = "Quarterly City Managers Report - June 30, 2009"
+found_on = "https://web.archive.org/web/20101223203003/http://www.phila.gov/finance/reports-Quarterly.html"
 
 [[dataset]]
 id = "qcmr_positions"

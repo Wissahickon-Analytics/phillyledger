@@ -33,6 +33,7 @@ from datadesk.core.parse_plan import (
     run_parse_job,
     word_key,
 )
+from datadesk.core.records import RepoRecords
 from datadesk.core.registry.model import Registry
 from datadesk.core.rowschemas import RowSchemaSource, RowSource, SchemaLabels, schema_for
 
@@ -65,6 +66,7 @@ REPO = RepoSnapshot(
     index=ArchiveIndex((VERSION,)),
     registry=Registry((), (), ()),
     rows=(POSITIONS, RowSchemaSource("qcmr_cash", (TOTAL,))),
+    records=RepoRecords(()),
 )
 JOB = ParseJob(SHA, "qcmr_positions", ())
 

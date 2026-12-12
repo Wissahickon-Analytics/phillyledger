@@ -1,0 +1,6 @@
+[[word_source]]
+id = "qcmr_2010_12_31_ocr"
+doc_sha256 = "74e24b10f79547bc246c22a7916f30fb8da4b6ef37c31fdb2476e12d7c3a140d"
+pages = []
+source = "ocr"
+reason = "The report is a scan. No page of Table P-1 has a text layer, so its words come from OCR (docs/plans/step-07.md, fact 5)."

@@ -329,14 +329,14 @@ QPOS-Q20	checkedtables.checks.acks.match_acknowledgments	Blocks with FY2008 Q2 u
 QPOS-Q21	checkedtables.lex.lex_cell	Blank lane cell lexes to Blank and stays null.
 QPOS-Q22	checkedtables.checks.dsl.CheckSet	Variance is a RowDifference, and over_under is not a column of the all_funds_total ChildrenSum.
 QPOS-Q29	checkedtables.table.Additivity	Civilian and Uniform are BREAKDOWN rows, additivity COMPONENT.
-QPOS-Q30	checkedtables.pages.find_runs	The band rule runs on whole reports; editions held only as cut files wait for decision 1.
+QPOS-Q30	checkedtables.pages.find_runs	The band rule runs on whole reports. The reports of FY2008 to FY2021 are archived whole from the City's files and one Wayback capture (step 7, S7-A), and their pages wait for S7-C and S7-D.
 QPOS-Q32	datadesk.core.watch.plan_watch	Later attachment for one quarter supersedes the earlier one.
 QPOS-Q33	datadesk.core.listings.parse_listing	Infographics skipped by title.
 QPOS-Q34	datadesk.core.fetch.qcmr_period	Quarter mapping from period end.
 QPOS-Q35	checkedtables.pages.only_run	A three-page run is read as found; a split run is a finding.
 QPOS-Q36	DATA:MeasureSpec	MeasureSpec basis POINT for counts.
 QPOS-Q37	DATA:RowSchema	The subtotal RowDef declares forms "{name} Total" and "{name} - Total"; the name comes from the registry.
-QPOS-Q38	datadesk.core.fetch.confirm_period	Page 1 gives no readable PERIOD ENDING phrase, so the reader returns period_unreadable and plan_fetch stores and indexes nothing.
+QPOS-Q38	datadesk.core.fetch.confirm_period	Page 1 gives no readable PERIOD ENDING phrase, so the reader returns period_unreadable and plan_fetch stores and indexes nothing. No word source record gives the file to OCR, so it does not skip its cover as a scan does (step 7, S7-A).
 RTT-Q01	DATA:SourceCatalog	Listing URL pattern per year with the 2015 slug exception.
 RTT-Q02	datadesk.core.listings.parse_listing	Links kept only when title plus filename name the tax.
 RTT-Q03	datadesk.core.listings.parse_listing	Title is the witness; filename never decides.

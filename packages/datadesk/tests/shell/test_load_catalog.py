@@ -1,5 +1,7 @@
+from dataclasses import replace
+
 import pytest
-from packages.datadesk.tests.core.test_catalog import POSITIONS, QCMR
+from packages.datadesk.tests.core.test_catalog import CAPTURE, POSITIONS, QCMR
 
 from checkedtables.table import Severity
 from datadesk.core.catalog import SourceCatalog
@@ -14,6 +16,13 @@ shape = "document_finder"
 listing_url = "https://api.phila.gov/phila/document-finder/v1/151831"
 category = "Quarterly City Managers Report"
 first_period_end = 2021-09-30
+"""
+CAPTURE_TEXT = """
+[[source.capture]]
+period_end = 2009-06-30
+url = "https://web.archive.org/web/20101001204248id_/http://www.phila.gov/pdfs/qcmr_081809.pdf"
+title = "Quarterly City Managers Report - June 30, 2009"
+found_on = "https://web.archive.org/web/20101223203003/http://www.phila.gov/finance/reports-Quarterly.html"
 """
 POSITIONS_TEXT = """
 [[dataset]]
@@ -48,6 +57,12 @@ def test_load_catalog_reads_each_dataset_with_the_cells_it_withholds() -> None:
     assert loaded == SourceCatalog((QCMR,), (POSITIONS,))
     assert isinstance(loaded, SourceCatalog)
     assert loaded.dataset("qcmr_positions") == POSITIONS
+
+
+def test_load_catalog_reads_the_captures_of_a_source() -> None:
+    assert load_catalog(QCMR_TEXT + CAPTURE_TEXT) == SourceCatalog(
+        (replace(QCMR, captures=(CAPTURE,)),)
+    )
 
 
 def test_the_empty_text_is_the_empty_catalog() -> None:
@@ -92,6 +107,26 @@ def test_the_empty_text_is_the_empty_catalog() -> None:
             QCMR_TEXT.replace('"document_finder"', '"rss"'),
             [("catalog_unknown_shape", "qcmr")],
             id="unknown_shape",
+        ),
+        pytest.param(
+            QCMR_TEXT + CAPTURE_TEXT.replace("2009-06-30", "2009-06-29"),
+            [("catalog_bad_value", "qcmr")],
+            id="a_capture_of_a_day_that_ends_no_quarter",
+        ),
+        pytest.param(
+            QCMR_TEXT + CAPTURE_TEXT.replace("id_/", "/"),
+            [("catalog_bad_value", "qcmr")],
+            id="a_capture_url_that_does_not_give_the_bytes",
+        ),
+        pytest.param(
+            QCMR_TEXT + CAPTURE_TEXT.replace("found_on = ", "linked_from = "),
+            [("catalog_missing_field", "qcmr"), ("catalog_unknown_field", "qcmr")],
+            id="a_capture_with_an_unknown_field_and_no_page_that_links_it",
+        ),
+        pytest.param(
+            QCMR_TEXT + CAPTURE_TEXT.replace("2009-06-30", '"2009-06-30"'),
+            [("catalog_wrong_type", "qcmr")],
+            id="a_capture_date_written_as_a_string",
         ),
         pytest.param(
             QCMR_TEXT + QCMR_TEXT,
