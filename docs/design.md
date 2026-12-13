@@ -2573,8 +2573,9 @@ class SkipReason(StrEnum):           # why a link names no edition; pinned (sect
     INFOGRAPHIC = "infographic"
     UNRELATED = "unrelated"
     NOT_A_QUARTER_END = "not_a_quarter_end"
-    UNSTAGED = "unstaged"            # a title that names no budget stage (BIB-Q04); no rule yet
-TITLE_RULES: MappingProxyType[str, Callable[[str], EditionKey | SkipReason]]   # series -> its rule
+    UNSTAGED = "unstaged"            # a title that names no budget stage (BIB-Q04); bib_title
+TITLE_RULES: MappingProxyType[str, Callable[[str], EditionKey | SkipReason]]   # series -> its rule:
+                                     # qcmr_title and bib_title
 def qcmr_title(title: str) -> EditionKey | SkipReason: ...
     # "infographic" anywhere in the title: INFOGRAPHIC. "Quarterly City Managers Report" or
     # "Quarterly City Manager's Report", a hyphen or an en dash, then "<Word> <D>, <YYYY>" and
@@ -2583,6 +2584,16 @@ def qcmr_title(title: str) -> EditionKey | SkipReason: ...
     # Any other report title is NOT_A_QUARTER_END, one whose word names no month included, so
     # it raises a WARN instead of vanishing. Any other title: UNRELATED. The edition comes from
     # the title alone, never from the URL.
+def bib_title(title: str) -> EditionKey | SkipReason: ...
+    # a Budget in Brief title names the book, "Budget in Brief" or the FY2009 adopted book's
+    # "Budget Summary", in any case, and one fiscal year as "FY<YYYY>". "Approved by" gives
+    # Stage.ADOPTED and "Proposed to" Stage.PROPOSED (BIB-Q02), from the title alone, since the
+    # FY2011 proposed book's file is named "approved" (BIB-Q03). The edition is
+    # EditionKey("bib", Period(July 1 of YYYY - 1, June 30 of YYYY), stage). A title that names
+    # the book and its year and no stage is UNSTAGED (BIB-Q04), and plan_watch requests nothing
+    # for it. Any other title is UNRELATED, one that names both stages, two fiscal years or a
+    # year of two digits included. Of the feed's 35 books, 19 adopted and 16 proposed, no
+    # title lacks a stage.
 
 
 # datadesk/core/watch.py
@@ -2657,14 +2668,31 @@ class Fetched:
     sha256: Sha256 | None
     size: int
     page1_text: str | None          # from PdfReader, before any decision
+class StoreKey(str):                 # "pdf/<sha[:2]>/<sha>.pdf"; the constructor checks the form,
+    ...                              # the two characters of the folder the sha's first two, and
+                                     # raises ValueError for any other text, as Sha256 does
 @dataclass(frozen=True, slots=True)
 class StoreObject:
     sha256: Sha256
-    dest_key: str                   # "pdf/<sha[:2]>/<sha>.pdf", plain text
+    dest_key: StoreKey
+@dataclass(frozen=True, slots=True)
+class HttpFailure:                   # a fetch that got no bytes; its code is "http_<status>"
+    status: int
+class Refusal(StrEnum):              # why plan_fetch refuses bytes, other than a period
+    CONTENT_ALIAS = "content_alias"  # reader's refusal; pinned (section 11.4)
+    SUPERSEDED_SHA_RELISTED = "superseded_sha_relisted"
+    LISTED_BEFORE_CURRENT = "listed_before_current"
+    PERIOD_MISMATCH = "period_mismatch"
+    PERIOD_UNSUPPORTED = "period_unsupported"
+    VERSIONS_OUT_OF_ORDER = "versions_out_of_order"             # the four other codes of
+    SUPERSEDES_OUTSIDE_EDITION = "supersedes_outside_edition"   # index_problem, which
+    TWO_CURRENT_VERSIONS = "two_current_versions"               # add_versions can return
+    BROKEN_CHAIN = "broken_chain"
 @dataclass(frozen=True, slots=True)
 class Rejection:
     request: FetchRequest
-    reason: str                     # "period_mismatch", "content_alias", "http_404", ...
+    reason: HttpFailure | PeriodRefusal | Refusal   # the body prints "http_<status>" or the
+                                                    # member's value, matched to assert_never
 @dataclass(frozen=True, slots=True)
 class FetchPlan:
     store: tuple[StoreObject, ...]
@@ -2681,7 +2709,8 @@ class PeriodRefusal(StrEnum):        # why a reader reads no period; pinned (sec
     UNREADABLE = "period_unreadable"
     AMBIGUOUS = "period_ambiguous"
     NOT_A_QUARTER_END = "period_not_a_quarter_end"
-PERIOD_READERS: MappingProxyType[str, Callable[[str], Period | PeriodRefusal]]   # series -> its reader
+PERIOD_READERS: MappingProxyType[str, Callable[[str], Period | PeriodRefusal]]   # series -> its reader:
+                                                                                # qcmr_period, bib_period
 def qcmr_period(page1_text: str) -> Period | PeriodRefusal: ...
     # finds every "PERIOD ENDING" caption on page 1 (QCASH-Q05, QOBL-Q04), in any case, with a
     # word boundary before PERIOD and after ENDING, and any run of whitespace between words,
@@ -2694,6 +2723,14 @@ def qcmr_period(page1_text: str) -> Period | PeriodRefusal: ...
     # AMBIGUOUS. A date that is not a quarter end is NOT_A_QUARTER_END. Any other date gives
     # Period(first day of its fiscal quarter, the date), so a September 30, 2021 cover is
     # FY2022 Q1 (QPOS-Q34).
+def bib_period(page1_text: str) -> Period | PeriodRefusal: ...
+    # reads every "FISCAL YEAR <YYYY>" and "Fiscal <YYYY>" phrase of page 1, in any case, with a
+    # word boundary before FISCAL and no digit after the year. The cover prints "FOR FISCAL
+    # YEAR 2009", and page 1 of the FY2010 book is a contents page that prints "Fiscal 2010".
+    # No phrase is UNREADABLE, phrases of two years are AMBIGUOUS, and one year gives
+    # Period(July 1 of YYYY - 1, June 30 of YYYY). NOT_A_QUARTER_END is never a book's. A
+    # scan's page 1 has no word (BIB-Q36), so each of the five has a word source that skips
+    # confirm_period (section 6.3).
 def confirm_period(series: str, page1_text: str, expected: EditionKey,
                    notes: Sequence[EditionNote]) -> Period | Finding: ...
     # reads page 1 with PERIOD_READERS[series] and matches the result with one arm for
@@ -2716,7 +2753,7 @@ def plan_fetch(fetched: Sequence[Fetched], index: ArchiveIndex,
     # a fold over fetched in input order. A working index starts as index and grows by
     # add_versions after each added line, so two requests in one batch see each other. The
     # first rule that fits a fetch decides it:
-    # 1. A status other than 200, or no sha, is the rejection "http_<status>".
+    # 1. A status other than 200, or no sha, is the rejection HttpFailure(status).
     # 2. A sha indexed under another edition is "content_alias" (MSCH-Q01).
     # 3. A sha indexed under the request's edition that is not its current version is
     #    "superseded_sha_relisted". With bytes A, then B, then A again, B stays current.
@@ -2726,7 +2763,8 @@ def plan_fetch(fetched: Sequence[Fetched], index: ArchiveIndex,
     #    listed_at. So after a repost, new bytes listed before the repost are
     #    "listed_before_current" by rule 6.
     # 6. A new sha goes to confirm_period with page1_text, or "" when it is None, and the notes
-    #    whose doc_sha256 is the sha. A finding is a rejection with its code. The exception is a
+    #    whose doc_sha256 is the sha. A finding is a rejection with the member of PeriodRefusal
+    #    or Refusal that its code names. The exception is a
     #    sha that a WordSourcePlan of the records file of the request's edition (its stem, as
     #    EditionKey.stem writes it) gives to OCR with no pages named: a scan, whose cover no
     #    reader reads, skips confirm_period and its printed_period is None (step 7, S7-A). Any
@@ -2734,8 +2772,9 @@ def plan_fetch(fetched: Sequence[Fetched], index: ArchiveIndex,
     #    listed_at is earlier than the current version's are "listed_before_current". Otherwise
     #    the sha gets one StoreObject and a DocumentVersion with the confirmed printed_period and
     #    the request's via that supersedes the current version. An equal listed_at supersedes
-    #    too. A finding from add_versions is a rejection with its code.
-def pdf_key(sha: Sha256) -> str: ...      # "pdf/<sha[:2]>/<sha>.pdf", the archive's key for a PDF
+    #    too. A finding from add_versions is a rejection with the member of Refusal that its
+    #    code names.
+def pdf_key(sha: Sha256) -> StoreKey: ... # "pdf/<sha[:2]>/<sha>.pdf", the archive's key for a PDF
 
 
 # datadesk/core/index.py
@@ -5260,7 +5299,10 @@ An edition is what the publisher reports for one period: `EditionKey(series, per
 document is bytes: `DocumentVersion`, keyed by sha. One edition can have several versions. They
 form one chain through `supersedes`, and `current` is the one version that nothing supersedes. A
 QCMR edition's period is its fiscal quarter, `Period(first day of the quarter, printed end)`, so
-editions never overlap and FY2026 Q4 is `qcmr:2026-06-30:none`.
+editions never overlap and FY2026 Q4 is `qcmr:2026-06-30:none`. A Budget in Brief edition's period
+is the fiscal year its budget is for, `Period(July 1, June 30)`, and its stage is the one its
+listing title names (`bib_title`), so the FY2027 adopted book is `bib:2027-06-30:adopted`, whose
+stem is `bib_2027_06_30_adopted`. Its adopted and proposed books are two editions of one period.
 
 | Case | Rule | Where |
 |---|---|---|
@@ -5276,7 +5318,7 @@ editions never overlap and FY2026 Q4 is `qcmr:2026-06-30:none`.
 | No listing page (QSMR-Q01) | Catalog entries with shape `manual` hold the URLs; `Via.MANUAL` in the index | `parse_listing`, index |
 | Old editions once held only as cut sections or excerpts (QCMR before FY2022, BiB FY2006 to FY2008 and proposed) | The whole documents are indexed (section 16, decision 1). For the QCMR of FY2008 to FY2021 they are the City's current files and one Wayback capture, since none of the owner's 55 copies has the City's sha (`docs/plans/step-07.md`, fact 3). Where code cannot find a table's pages, a `TablePages` record names them. An edition with no full document is a `Gap` in the watch pull request, decided then | index, `declared_run` |
 | A report the listing lacks (QCMR FY2009 Q4) | A `Capture` in the catalog names the Wayback Machine's copy of the City's file, and the index line says `wayback` (decision 29) | `plan_watch`, `plan_fetch` |
-| A scan whose cover no reader can read (QCMR FY2008 Q1 to FY2014 Q2) | A `WordSourcePlan` that gives the file to OCR on every page, with no compared source, skips `confirm_period`, and the index line holds no printed period. Any other file still needs its cover | `plan_fetch` |
+| A scan whose cover no reader can read (QCMR FY2008 Q1 to FY2014 Q2, Budget in Brief FY2011 to FY2015) | A `WordSourcePlan` that gives the file to OCR on every page, with no compared source, skips `confirm_period`, and the index line holds no printed period. Any other file still needs its cover | `plan_fetch` |
 | Missing editions (QCASH-Q08, SUPCAP-Q02, SUPOP-Q38) | The catalog declares expected editions and lag; the difference is a `Gap` in the watch pull request | `plan_watch` |
 
 ### 6.4 Restatements
@@ -6014,6 +6056,11 @@ def test_closed_lists_are_pinned() -> None:
                                            "drop_line", "header_illegible", "blank_cell"]
     assert [k.value for k in PeriodRefusal] == ["period_unreadable", "period_ambiguous",
                                                 "period_not_a_quarter_end"]
+    assert [k.value for k in Refusal] == ["content_alias", "superseded_sha_relisted",
+                                          "listed_before_current", "period_mismatch",
+                                          "period_unsupported", "versions_out_of_order",
+                                          "supersedes_outside_edition", "two_current_versions",
+                                          "broken_chain"]
     assert [k.value for k in SkipReason] == ["infographic", "unrelated", "not_a_quarter_end",
                                              "unstaged"]
     assert [r.value for r in UnreadableReason] == ["not_a_number", "two_tokens", "sign",

@@ -1,20 +1,88 @@
+from collections import Counter
 from datetime import date, timedelta
+from json import dumps
 
 import pytest
 from hypothesis import assume, given
 from hypothesis import strategies as st
 
-from datadesk.core.domain import EditionKey, Period
-from datadesk.core.listings.titles import TITLE_RULES, SkipReason, qcmr_title
+from datadesk.core.catalog import ListingShape, SourceEntry
+from datadesk.core.domain import EditionKey, Period, Stage
+from datadesk.core.listings import Listing, parse_listing
+from datadesk.core.listings.titles import TITLE_RULES, SkipReason, bib_title, qcmr_title
 from datadesk.core.periods import MONTHS, fiscal_quarter
 
 NAMES = {number: name.capitalize() for name, number in MONTHS.items()}
 DAYS = st.dates(min_value=date(2000, 1, 1), max_value=date(2100, 12, 31))
 QUARTER_ENDS = ((3, 31), (6, 30), (9, 30), (12, 31))
+LISTING_URL = "https://api.phila.gov/phila/document-finder/v1/151831"
+BIB_SOURCE = SourceEntry(
+    "bib", "bib", ListingShape.DOCUMENT_FINDER, LISTING_URL, "Budget in Brief", date(2009, 6, 30)
+)
+BOOK = "Mayor's Operating Budget in Brief for"
+BIB_FEED = (
+    (f"{BOOK} FY2027 as Approved by Council June 2026", 2027, Stage.ADOPTED),
+    (f"{BOOK} FY2027 Proposed to the Council in March 2026", 2027, Stage.PROPOSED),
+    (f"{BOOK} FY2026 as Approved by Council June 2025", 2026, Stage.ADOPTED),
+    (f"{BOOK} FY2026 Proposed to the Council in March 2025", 2026, Stage.PROPOSED),
+    (f"{BOOK} FY2025 as Approved by Council June 2024", 2025, Stage.ADOPTED),
+    (f"{BOOK} FY2025 Proposed to the Council in March 2024", 2025, Stage.PROPOSED),
+    (f"{BOOK} FY2024 as Approved by Council June 2023", 2024, Stage.ADOPTED),
+    (f"{BOOK} FY2024 Proposed to the Council in March 2023", 2024, Stage.PROPOSED),
+    (f"{BOOK} FY2023 as Approved by Council June 2022", 2023, Stage.ADOPTED),
+    (f"{BOOK} FY2023 Proposed to the Council in March 2022", 2023, Stage.PROPOSED),
+    (f"{BOOK} FY2022 as Approved by the Council June 2021", 2022, Stage.ADOPTED),
+    (f"{BOOK} FY2022 as Proposed to the Council April 2021", 2022, Stage.PROPOSED),
+    (f"{BOOK} FY2021 as Approved by the Council June 2020", 2021, Stage.ADOPTED),
+    (f"{BOOK} FY2021 as Proposed to the Council March 2020", 2021, Stage.PROPOSED),
+    (f"{BOOK} FY2020 as Approved by the Council June 2019", 2020, Stage.ADOPTED),
+    (f"{BOOK} FY2020 as Proposed to the Council March 2019", 2020, Stage.PROPOSED),
+    (f"{BOOK} FY2019 as Approved by the Council June 2018", 2019, Stage.ADOPTED),
+    (f"{BOOK} FY2019 as Proposed to the Council March 2018", 2019, Stage.PROPOSED),
+    (f"{BOOK} FY2018 as Approved by the Council June 2017", 2018, Stage.ADOPTED),
+    (f"{BOOK} FY2018 as Proposed to the Council March 2017", 2018, Stage.PROPOSED),
+    (f"{BOOK} FY2017 as Approved by the Council June 2016", 2017, Stage.ADOPTED),
+    (f"{BOOK} FY2017 as Proposed to the Council March 2016", 2017, Stage.PROPOSED),
+    (f"{BOOK} FY2016 as Approved by the Council June 2015", 2016, Stage.ADOPTED),
+    (f"{BOOK} FY2015 as Approved by the Council June 2014", 2015, Stage.ADOPTED),
+    (f"{BOOK} FY2015 as Proposed to the Council March 2014", 2015, Stage.PROPOSED),
+    (f"{BOOK} FY2014 as Approved by the Council June 2013", 2014, Stage.ADOPTED),
+    (f"{BOOK} FY2013 as Approved by the Council June 2012", 2013, Stage.ADOPTED),
+    (f"{BOOK} FY2013 as Proposed to the Council March 2012", 2013, Stage.PROPOSED),
+    (f"{BOOK} FY2012 as Approved by the Council June 2011", 2012, Stage.ADOPTED),
+    (f"{BOOK} FY2012 as Proposed to the Council March 2011", 2012, Stage.PROPOSED),
+    (f"{BOOK} FY2011 as Approved by the Council May 2010", 2011, Stage.ADOPTED),
+    (f"{BOOK} FY2011 as Proposed to the Council March 2010", 2011, Stage.PROPOSED),
+    (f"{BOOK} FY2010 as Approved by the Council May 2009", 2010, Stage.ADOPTED),
+    (f"{BOOK} FY2009 as Proposed to the Council February 2009", 2009, Stage.PROPOSED),
+    (
+        "Mayor's Operating Budget Summary for FY2009 as Approved by the Council May 2008",
+        2009,
+        Stage.ADOPTED,
+    ),
+)
+FY2011_PROPOSED_URL = (
+    "https://admin.phila.gov/media/20201019151750/budget-in-brief-FY2011-approved.pdf"
+)
+FY2011_ADOPTED_URL = (
+    "https://admin.phila.gov/media/20201020113636/budget-in-brief-FY2011-approved-1.pdf"
+)
+FY2024_ADOPTED_URL = (
+    "https://admin.phila.gov/media/20230720135438/"
+    "Mayors-Operating-Budget-in-Brief-for-FY2024-as-Approved-by-Council-June-2023.pdf"
+)
+FILE_NAME_ONLY = (
+    ("Budget in Brief as Approved by Council June 2010", FY2011_ADOPTED_URL, SkipReason.UNRELATED),
+    ("FY2024 Budget in Brief", FY2024_ADOPTED_URL, SkipReason.UNSTAGED),
+)
 
 
 def qcmr(start: date, end: date) -> EditionKey:
     return EditionKey("qcmr", Period(start, end))
+
+
+def bib(year: int, stage: Stage) -> EditionKey:
+    return EditionKey("bib", Period(date(year - 1, 7, 1), date(year, 6, 30)), stage)
 
 
 def report_title(day: date, manager: str = "Managers", dash: str = "-") -> str:
@@ -113,6 +181,81 @@ def test_qcmr_title_skips_with_a_member_of_skip_reason(title: str, reason: str) 
 
 def test_title_rules_hold_the_qcmr_rule() -> None:
     assert TITLE_RULES["qcmr"] is qcmr_title
+
+
+def test_title_rules_hold_the_bib_rule() -> None:
+    assert TITLE_RULES["bib"] is bib_title
+
+
+def test_each_budget_in_brief_title_of_the_feed_gives_its_edition() -> None:
+    editions = [bib_title(title) for title, _, _ in BIB_FEED]
+    assert editions == [bib(year, stage) for _, year, stage in BIB_FEED]
+    assert Counter((e.series, e.stage) for e in editions if isinstance(e, EditionKey)) == {
+        ("bib", Stage.ADOPTED): 19,
+        ("bib", Stage.PROPOSED): 16,
+    }
+    adopted = sorted(year for _, year, stage in BIB_FEED if stage is Stage.ADOPTED)
+    proposed = sorted(year for _, year, stage in BIB_FEED if stage is Stage.PROPOSED)
+    assert adopted == list(range(2009, 2028))
+    assert proposed == [2009, 2011, 2012, 2013, 2015, *range(2017, 2028)]
+
+
+def test_the_fy2011_proposed_title_is_proposed_whatever_its_file_is_named() -> None:
+    title = f"{BOOK} FY2011 as Proposed to the Council March 2010"
+    feed = [
+        {"title": "Budget in Brief", "documents": [{"title": title, "url": FY2011_PROPOSED_URL}]}
+    ]
+    listing = parse_listing(BIB_SOURCE, LISTING_URL, dumps(feed))
+    assert isinstance(listing, Listing), listing
+    (link,) = listing.links
+    assert link.url.endswith("/budget-in-brief-FY2011-approved.pdf")
+    assert link.edition == bib(2011, Stage.PROPOSED)
+
+
+@pytest.mark.parametrize(
+    "title",
+    [
+        pytest.param("FY2024 Budget in Brief", id="the_dossier_s_example"),
+        pytest.param(f"{BOOK} FY2024", id="the_book_and_its_year_alone"),
+        pytest.param("Mayor's Operating Budget Summary for FY2009", id="the_fy2009_name_alone"),
+        pytest.param(f"{BOOK} FY2027 as Adopted by Council June 2026", id="adopted_for_approved"),
+    ],
+)
+def test_a_title_with_no_stage_is_unstaged(title: str) -> None:
+    assert bib_title(title) is SkipReason.UNSTAGED
+
+
+@pytest.mark.parametrize(
+    "title",
+    [
+        pytest.param(
+            "Mayor's Operating Budget Detail for FY2027 as Approved by Council June 2026",
+            id="another_book",
+        ),
+        pytest.param("Budget in Brief as Approved by Council June 2026", id="no_fiscal_year"),
+        pytest.param(f"{BOOK} FY27 as Approved by Council June 2026", id="a_two_digit_year"),
+        pytest.param(
+            f"{BOOK} FY2026 and FY2027 as Approved by Council June 2026", id="two_fiscal_years"
+        ),
+        pytest.param(
+            f"{BOOK} FY2027 Proposed to the Council in March 2026 as Approved by Council June 2026",
+            id="two_stages",
+        ),
+        pytest.param("Quarterly City Managers Report - June 30, 2026", id="another_series"),
+    ],
+)
+def test_a_budget_in_brief_title_of_another_form_is_unrelated(title: str) -> None:
+    assert bib_title(title) is SkipReason.UNRELATED
+
+
+def test_a_file_name_gives_no_fiscal_year_or_stage_that_its_title_lacks() -> None:
+    documents = [{"title": title, "url": url} for title, url, _ in FILE_NAME_ONLY]
+    feed = [{"title": "Budget in Brief", "documents": documents}]
+    listing = parse_listing(BIB_SOURCE, LISTING_URL, dumps(feed))
+    assert isinstance(listing, Listing), listing
+    assert [(link.edition, link.skip_reason) for link in listing.links] == [
+        (None, reason) for _, _, reason in FILE_NAME_ONLY
+    ]
 
 
 @given(DAYS, st.sampled_from(QUARTER_ENDS))

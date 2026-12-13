@@ -25,7 +25,7 @@ from checkedtables.checks.acks import AckKind
 from checkedtables.checks.dsl import Check, RowSel
 from checkedtables.grammar import Style, Values
 from checkedtables.kinds import UnreadableReason
-from datadesk.core.fetch import PeriodRefusal
+from datadesk.core.fetch import PeriodRefusal, Refusal
 from datadesk.core.listings.titles import SkipReason
 from datadesk.core.records import NoteKind
 from datadesk.core.release.proof import Proof
@@ -480,6 +480,17 @@ def test_closed_lists_are_pinned() -> None:
         "period_unreadable",
         "period_ambiguous",
         "period_not_a_quarter_end",
+    ]
+    assert [k.value for k in Refusal] == [
+        "content_alias",
+        "superseded_sha_relisted",
+        "listed_before_current",
+        "period_mismatch",
+        "period_unsupported",
+        "versions_out_of_order",
+        "supersedes_outside_edition",
+        "two_current_versions",
+        "broken_chain",
     ]
     assert [k.value for k in SkipReason] == [
         "infographic",

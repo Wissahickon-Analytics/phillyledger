@@ -62,9 +62,9 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   named the readers' refusals `PeriodRefusal` and `SkipReason`. New code follows the rules. No later
   sweep takes the rest. Asked whether each should wait for the step that next changes its file, the
   owner answered "Yes, wait per step", so each waits for the plan of that step:
-  - `Rejection.reason`, which holds `http_<status>` and finding codes beside the period codes;
-  - a URL, a store key, a `listed_at` stamp and an edition id. The word cache key has its type,
-    `WordKey` (S4-B). The parse cache is dropped, so no parse cache key needs one (S6-D);
+  - a URL, a `listed_at` stamp and an edition id. The word cache key (`WordKey`, S4-B), the
+    archive's key for a PDF (`StoreKey`, BH-B) and `Rejection.reason` (BH-B) have their types.
+    The parse cache is dropped, so no parse cache key needs one (S6-D);
   - the other callers in `datadesk` that tell a union apart with an early `isinstance` return,
     or with a `match` that has no `assert_never`, which
     `rg 'isinstance\(|^\s*match ' packages/datadesk/src` lists. S4-D turned the two in
@@ -404,10 +404,25 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   names `2026.12.12` and manifest `852d4813`, and the five files of `2026.12.02` and of
   `2026.12.11` stay. The manifest's sha is not the dry run's `6f593c6a`, since the manifest holds
   its `created_at`. The release holds all 76 editions in 46,396 rows and withholds no edition.
+- **The Budget in Brief source** (December 12, 2026, BH-B of
+  `docs/plans/bib-obligation-history.md`). The catalog's second source, `bib`, reads the
+  "Budget in Brief" category of the QCMR's feed. `bib_title` reads a title as
+  `bib:<YYYY>-06-30:<stage>`, and `bib_period` reads the fiscal year that page 1 prints. The
+  five scans of FY2011 to FY2015 have `[[word_source]]` records in `data/records/bib/`. A test
+  that counts across every series chooses its series: `test_gather.py` counts records files by
+  series, and `tests/test_archive_inventory.py` and the QCMR's held fetch test count the QCMR's
+  alone. The owner's go of December 12, 2026 saved the 19 adopted books through Chrome into
+  `phillyledger-held/bib-city`, and `datadesk fetch bib --saved` archived them the same day: 19
+  index lines, the 16 proposed links rejected as `http_404`.
+  `test_the_saved_folder_gives_the_19_adopted_books_once` runs only when
+  `DATADESK_HELD_BIB_PDFS` names a saved folder of the books. Counted as design section 12
+  counts, `core/fetch.py` holds 229 lines (estimate 230, from 187) and
+  `core/listings/titles.py` 51 (190, from 31).
 - **The archive bucket from a worktree** (November 24, 2026, step 3, S3-E). The archive bucket
   on R2 holds the 76 QCMR reports from FY2008 Q1 to FY2026 Q4, each under
   `pdf/<sha[:2]>/<sha>.pdf`, and `index.jsonl` lists them. S7-A's run added the 56 before
-  FY2022 on December 5, 2026. The 52 Textract envelopes of the 26 scans' P-1 pages were
+  FY2022 on December 5, 2026. BH-B's run added the 19 adopted Budget in Brief books, FY2009 to
+  FY2027, on December 12, 2026. The 52 Textract envelopes of the 26 scans' P-1 pages were
   archived under `ocr/` on December 10, 2026, and no run pays for them again. git ignores
   `.env`, so a worktree has
   none, and a command that needs the bucket runs as
