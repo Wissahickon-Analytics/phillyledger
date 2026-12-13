@@ -277,7 +277,8 @@ def read_grammar(
                     warning = Finding(Severity.WARN, "continued_heading", named, message, raw.page)
                     findings.append(warning)
                     continue
-                view = {level.slot: level.value for level in levels[1:] if level.depth < home}
+                visible = (level for level in levels[1:] if continues or level.depth < home)
+                view = {level.slot: level.value for level in visible}
                 if rule.opens is not None:
                     view[rule.opens] = label.norm
                 parts = _parts(rule, label, view)

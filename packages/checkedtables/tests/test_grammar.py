@@ -441,6 +441,26 @@ def test_a_valued_row_that_continues_its_slot_keeps_the_first_owner() -> None:
     ]
 
 
+def test_a_continuing_opener_reads_every_slot_still_open() -> None:
+    grammar = RowGrammar(
+        "t",
+        slots=("fund", "dept"),
+        rules=(
+            RowRule("fund", SUBTOTAL, "Fund", opens="fund", key=("fund",)),
+            RowRule("line", ITEM, "Fees", key=("dept", "label")),
+        ),
+        repeats=Occurrences("dept"),
+    )
+    lines = (row("Fund A", "3", page=2), row("Fund A", "3", page=3), row("Fees", "3", page=3))
+    matched = read_grammar(lines, grammar, (("fund", "Fund A"), ("dept", "Parks")))
+    assert matched.findings == ()
+    assert [r.key for r in matched.rows] == [
+        RowKey.of(fund="fund a", occurrence="1"),
+        RowKey.of(fund="fund a", occurrence="2"),
+        RowKey.of(dept="parks", label="fees"),
+    ]
+
+
 def test_a_closing_row_is_the_parent_of_its_slot_s_pending_rows() -> None:
     lines = (
         row("Taxes"),
