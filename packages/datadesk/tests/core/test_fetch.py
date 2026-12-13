@@ -2,12 +2,14 @@ from dataclasses import replace
 from datetime import date
 
 import pytest
+from packages.datadesk.tests.core.fixtures.bib_covers import COVERS
 
 from checkedtables.kinds import SourceKind
 from checkedtables.refs import Sha256
 from checkedtables.table import Finding, Severity
-from datadesk.core.domain import ArchiveIndex, DocumentVersion, EditionKey, Period, Via
+from datadesk.core.domain import ArchiveIndex, DocumentVersion, EditionKey, Period, Stage, Via
 from datadesk.core.fetch import (
+    PERIOD_READERS,
     Fetched,
     FetchPlan,
     HttpFailure,
@@ -16,6 +18,7 @@ from datadesk.core.fetch import (
     Rejection,
     StoreKey,
     StoreObject,
+    bib_period,
     confirm_period,
     plan_fetch,
     qcmr_period,
@@ -646,3 +649,52 @@ def test_a_store_key_is_the_key_pdf_key_gives_its_sha() -> None:
 def test_a_store_key_of_another_form_raises(text: str) -> None:
     with pytest.raises(ValueError, match="store key"):
         StoreKey(text)
+
+
+def test_period_readers_hold_the_bib_reader() -> None:
+    assert PERIOD_READERS["bib"] is bib_period
+
+
+def bib_book(year: int) -> EditionKey:
+    return EditionKey("bib", Period(date(year - 1, 7, 1), date(year, 6, 30)), Stage.ADOPTED)
+
+
+def test_the_covers_are_the_14_books_with_words() -> None:
+    assert sorted(COVERS) == [2009, 2010, *range(2016, 2028)]
+
+
+@pytest.mark.parametrize(("year", "page1"), list(COVERS.items()), ids=lambda value: str(value)[:4])
+def test_a_budget_in_brief_cover_gives_its_fiscal_year(year: int, page1: str) -> None:
+    book = bib_book(year)
+    assert bib_period(page1) == book.period
+    assert confirm_period("bib", page1, book, ()) == book.period
+
+
+@pytest.mark.parametrize(
+    "page1",
+    [
+        pytest.param("FOR\nFISCAL YEAR 2026\nFISCAL YEAR 2027", id="two_covers"),
+        pytest.param("Fiscal 2010 Operating Budget\nFiscal 2009 Adopted", id="two_contents_lines"),
+        pytest.param("fiscal year 2027\nFISCAL 2026", id="the_two_forms_in_two_cases"),
+    ],
+)
+def test_a_cover_with_two_fiscal_years_is_ambiguous(page1: str) -> None:
+    assert bib_period(page1) is PeriodRefusal.AMBIGUOUS
+    finding = confirm_period("bib", page1, bib_book(2027), ())
+    assert finding_code(finding, bib_book(2027)) == "period_ambiguous"
+
+
+@pytest.mark.parametrize(
+    "page1",
+    [
+        pytest.param("", id="a_scan_s_page_1"),
+        pytest.param("THE MAYOR'S\nOPERATING BUDGET\nIN BRIEF", id="no_year"),
+        pytest.param("General Fund\nFISCAL YEARS 2025 - 2027", id="a_table_page_s_banner"),
+        pytest.param("Budget in Brief for FY2027", id="a_listing_title_s_year"),
+        pytest.param("SUBFISCAL YEAR 2027", id="a_longer_word_before_the_phrase"),
+    ],
+)
+def test_a_cover_with_no_fiscal_year_is_unreadable(page1: str) -> None:
+    assert bib_period(page1) is PeriodRefusal.UNREADABLE
+    finding = confirm_period("bib", page1, bib_book(2027), ())
+    assert finding_code(finding, bib_book(2027)) == "period_unreadable"

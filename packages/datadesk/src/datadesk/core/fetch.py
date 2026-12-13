@@ -24,6 +24,7 @@ TITLE = "feat(datadesk): index fetched reports"
 # QCASH-Q05, QOBL-Q04: the cover prints "FOR THE PERIOD ENDING <Month> <D>, <YYYY>".
 # QOBL-Q02: a line break or U+00A0 may stand between any two of its words.
 PERIOD_ENDING = compile(r"(?i)\bPERIOD\s+ENDING\b(?:\s+(\w+)\s+(\d{1,2}),?\s+(\d{4})(?!\d))?")
+FISCAL_YEAR = compile(r"(?i)\bFISCAL\s+(?:YEAR\s+)?([1-9]\d{3})(?!\d)")
 _STORE_KEY = compile(r"pdf/([0-9a-f]{2})/\1[0-9a-f]{62}\.pdf")
 
 
@@ -182,8 +183,31 @@ def qcmr_period(page1_text: str) -> Period | PeriodRefusal:
     return Period(date(end.year, end.month - 2, 1), end)
 
 
+def bib_period(page1_text: str) -> Period | PeriodRefusal:
+    """Read the fiscal year that a Budget in Brief book's page 1 prints.
+
+    The cover prints "FOR FISCAL YEAR <YYYY>". Page 1 of the FY2010 book is a contents page
+    that prints "Fiscal 2010 Operating Budget". Every "FISCAL YEAR <YYYY>" and "Fiscal <YYYY>"
+    phrase of page 1 is read, in any case, and all of them must give one year. A scan's page 1
+    has no word (BIB-Q36).
+
+    Returns
+    -------
+    Period | PeriodRefusal
+        The fiscal year from July 1 to June 30, or `PeriodRefusal.UNREADABLE` for a page with
+        no such phrase, or `PeriodRefusal.AMBIGUOUS` for phrases of two years.
+    """
+    years = {int(year) for year in FISCAL_YEAR.findall(page1_text)}
+    if not years:
+        return PeriodRefusal.UNREADABLE
+    if len(years) > 1:
+        return PeriodRefusal.AMBIGUOUS
+    (year,) = years
+    return Period(date(year - 1, 7, 1), date(year, 6, 30))
+
+
 PERIOD_READERS: MappingProxyType[str, Callable[[str], Period | PeriodRefusal]] = MappingProxyType(
-    {"qcmr": qcmr_period}
+    {"qcmr": qcmr_period, "bib": bib_period}
 )
 
 
