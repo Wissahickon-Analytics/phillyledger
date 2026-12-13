@@ -32,7 +32,7 @@ from datadesk.core.domain import (
     Stage,
     Via,
 )
-from datadesk.core.fetch import HttpFailure, PeriodRefusal, Refusal, Rejection, pdf_key
+from datadesk.core.fetch import HttpFailure, PeriodRefusal, Refusal, Rejection
 from datadesk.core.index import parse_index, render_index
 from datadesk.core.watch import FetchRequest
 from datadesk.shell import cli
@@ -874,7 +874,10 @@ def test_the_saved_folder_gives_the_19_adopted_books_once(tmp_path: Path) -> Non
         row["edition"] for row in rows if not row["page1_period"]
     ]
     assert [v.edition.id() for v in added if v.printed_period not in (None, v.edition.period)] == []
-    assert set(store.objects) == {pdf_key(v.sha256) for v in added}
+    _, *responses = (Path(folder) / "responses.tsv").read_text(encoding="utf-8").splitlines()
+    saved = dict(line.split("\t") for line in responses)
+    books = {row["sha256"]: Path(folder, saved[row["url"]]).read_bytes() for row in rows}
+    assert store.objects == {f"pdf/{sha[:2]}/{sha}.pdf": book for sha, book in books.items()}
     refused = [(r.request.edition.stage, r.reason) for r in first.plan.rejections]
     assert refused == [(Stage.PROPOSED, HttpFailure(404))] * 16
     assert first.findings == ()
