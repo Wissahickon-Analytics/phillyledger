@@ -11,7 +11,7 @@ from typing import Any, NamedTuple
 import pyarrow.parquet as pq
 import pytest
 from pyarrow import BufferReader
-from tests.test_bib_history_rows import BOOKS, edition, table
+from tests.test_bib_history_rows import BOOKS, SEAMS, edition, table
 from tests.test_positions_names import ARCHIVE, MANIFEST_SHA256, OLD_RELEASE, as_number, unique
 
 from checkedtables.cells import Amount, Blank
@@ -78,6 +78,11 @@ RESOLVED_HEADER = (
 KINDS = {"zero_line", "renamed", "restated", "blank"}
 OLD = "release 2026.08.02"
 Cell = tuple[str, str, str]
+PAIRED = {
+    (year, absent): present
+    for _, *sides in SEAMS
+    for (year, _, _, present), (_, _, _, absent) in (sides, sides[::-1])
+}
 
 
 class Shown(NamedTuple):
@@ -244,6 +249,39 @@ def budgets(year: int, column: str) -> dict[str, Shown]:
     }
 
 
+def block_pages(year: int) -> dict[str, set[int]]:
+    found: dict[str, set[int]] = {}
+    for row in table(year).rows:
+        if row.entity is not None:
+            found.setdefault(row.entity, set()).add(row.page)
+    return found
+
+
+def absent_on(year: int, row: str, printed_in: int) -> tuple[int, str]:
+    (department,) = {each.entity for each in table(printed_in).rows if str(each.key) == row}
+    assert department is not None, row
+    on = block_pages(year)
+    if department in on:
+        (page,) = on[department]
+        return page, "block"
+    if (year, department) in PAIRED:
+        (page,) = on[PAIRED[(year, department)]]
+        return page, "seam"
+    order = list(block_pages(printed_in))
+    at = order.index(department)
+    before = next(entity for entity in reversed(order[:at]) if entity in on)
+    after = next(entity for entity in order[at + 1 :] if entity in on)
+    (page,) = on[before] | on[after]
+    return page, "order"
+
+
+def page_where(shown: Shown | None, year: int, row: str, other: int) -> tuple[str, str]:
+    if shown is not None:
+        return str(shown.page), "printed"
+    page, how = absent_on(year, row, other)
+    return str(page), how
+
+
 def test_the_prior_adopted_column_is_the_earlier_book_s_budget() -> None:
     assert [era.name for era in ERAS if "prior_adopted" in {c.name for c in era.columns}] == [
         "six",
@@ -265,7 +303,11 @@ def test_the_prior_adopted_column_is_the_earlier_book_s_budget() -> None:
             named.add(cell)
             line = lines[cell]
             assert (line["other"], line["other_column"]) == (edition(earlier), "budget")
-            assert (line["page"], line["other_page"]) == (page_of(mine), page_of(theirs))
+            page, how = page_where(mine, later, row, earlier)
+            other_page, other_how = page_where(theirs, earlier, row, later)
+            assert (line["page"], line["other_page"]) == (page, other_page), cell
+            if "order" in (how, other_how):
+                assert "either side of it" in line["note"], cell
             assert (line["printed"], line["other_printed"]) == (
                 printed_of(mine),
                 printed_of(theirs),
