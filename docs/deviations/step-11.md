@@ -92,3 +92,12 @@ to `docs/plans/bib-obligation-history.md`.
   prints no class number and "Materials, Supplies & Equip." joins two of the supplemental
   report's. "Advances & Miscellaneous Payments" and "Advances and Other Misc. Payments" are
   dated names of one class (BIB-Q41). Section 7.2.
+- **A blank cell's note names its row where the label repeats** (December 13, 2026, BH-D,
+  shape 14). `EditionNote` gains `row`, and `blank_cells` matches a note by page, label,
+  column and row. A note with no row excuses the cell only where its page prints the label on
+  one row of the table, so a note never excuses a row it was not written for. Seven of the
+  eight blank cells of the 14 text books need it: FY2009 page 73 prints "Contrib., Indemnities
+  & Taxes" on three rows, where fact 8 says two. The 12 notes of Table P-1 name no row and
+  still match, since its labels print once on a page. A note of another kind that names a row
+  is records_bad_value. `test_a_blank_cell_note_names_its_row_where_the_label_repeats` and
+  `test_a_note_of_one_row_excuses_no_other_row_of_its_page` show it. Sections 2.2 and 3.2.

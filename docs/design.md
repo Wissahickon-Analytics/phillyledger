@@ -1304,7 +1304,8 @@ class NoteKind(StrEnum):
     DROP_LINE = "drop_line"               # one printed line is debris (City 2023-07 orphan)
     HEADER_ILLEGIBLE = "header_illegible" # scan header unreadable; bind by lane order on this page
     BLANK_CELL = "blank_cell"             # a value cell the page prints blank (QPOS-Q21); printed
-                                          # is the row's label_printed, value the column's name
+                                          # is the row's label_printed, value the column's name,
+                                          # row its key where the label prints on more than one row
 
 
 @dataclass(frozen=True, slots=True)
@@ -1316,6 +1317,9 @@ class EditionNote:
     printed: str        # the exact printed text the note is about; must be found or the note fails
     value: str          # "2014-03-31", "2009-04", "Oct-Dec 2023"
     reason: str
+    row: RowKey | None = None  # BH-D: the one row a BLANK_CELL note is about, which it names
+                               # where its page prints the label on more than one row of the
+                               # table; a note of another kind names none (ValueError)
 
 
 class Turn(IntEnum):                 # the clockwise turn that sets a page with no glyph upright,
@@ -2832,7 +2836,10 @@ def load_records(texts: Sequence[tuple[str, str]], index: ArchiveIndex) -> RepoR
     # prints_confusable holds) of section 16.2, the two clauses that need no cell. Decision 36
     # reads [[correction]], whose box is a reading's, whose reading is never omitted and whose
     # read_on is a TOML date, and refuses one that fails correction_ok as records_bad_value
-    # (section 16.4). Later kinds add their own refusals
+    # (section 16.4). BH-D reads a note's row, which a note names as the text of a RowKey and
+    # omits where it names none, and refuses as records_bad_value a row that RowKey.parse
+    # refuses and a row on a note of another kind than BLANK_CELL. Later kinds add their own
+    # refusals
 
 
 # datadesk/shell/loaders/acks.py: in the shell (section 4), and listed here beside its values
@@ -2885,7 +2892,12 @@ def blank_cells(
     # lacks an operand does not fail, so without it a number the words miss passed the gate.
     # A HEADING row gives none, since it holds no value. Over the 14 text books of the
     # obligation history the gate then sees the 8 blank cells of the pages, where heading
-    # rows would add 5,254 more (BH-C)
+    # rows would add 5,254 more (BH-C). BH-D: a note that names a row excuses that row alone,
+    # and one that names none excuses the cell only where its page prints the label on one
+    # row of the table. Where it prints it on more, the cell stays a finding whose message
+    # says a note names its row, and the note stays unused, so a note never excuses a row it
+    # was not written for. The table is where the rows are seen, so the rule lives here and
+    # not in the loader
 def label_printed(label: Label) -> str: ...
     # the label's words as printed, marks kept and the line number that leads them dropped,
     # as ReleaseRow.label_printed and a BLANK_CELL note write it (QPOS-Q10)
