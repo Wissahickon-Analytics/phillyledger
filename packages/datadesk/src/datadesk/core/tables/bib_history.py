@@ -135,16 +135,19 @@ def checks_for(era: str, period: Period) -> CheckSet:
     In every column a department's Total is the sum of its class lines, and "Total, General
     Fund" the sum of the departments' Totals. In every row each change is the column on its
     right less the column on its left (BIB-Q33), and the check takes the change column's name.
-    The book prints whole dollars, so the tolerance is `EXACT` (BIB-Q31).
+    The neighbours come from the caption order of all seven columns, never from the era's own
+    order, so an era that binds two change columns in each other's place fails its
+    differences. The book prints whole dollars, so the tolerance is `EXACT` (BIB-Q31).
 
     Raises
     ------
     ValueError
         When `era` names no era of the table.
     """
-    names = [column.name for each in ERAS if each.name == era for column in each.columns]
-    if not names:
+    printed = {column.name for each in ERAS if each.name == era for column in each.columns}
+    if not printed:
         raise ValueError(f"the table {TABLE} has no era {era!r}")
+    names = [column for column, _, _ in _CAPTIONS if column in printed]
     checks = declare(TABLE, tolerance=EXACT).add(
         ChildrenSum(
             "sections_add_up",
