@@ -40,9 +40,7 @@ REFUNDS = "phl_dept_finance_refunds"
 GENERAL_FUND = str(GRAND_TOTAL)
 Printed = tuple[str, ...] | tuple[int, str]
 
-# Fact 9: each failure as (book, check, row, column, page, residual, the printed total, and the
-# printed parts in the order the check reads them, or the count of the parts and their sum where
-# the grand total adds the department Totals).
+# The failures of fact 9.
 FAILURES: set[tuple[int, str, str, str, int, str, str, Printed]] = {
     (2009, SUMS, DA, "estimate_increase", 75, "222029", "1890834", (
         "1961353", "146015", "-216534", "-222029",
