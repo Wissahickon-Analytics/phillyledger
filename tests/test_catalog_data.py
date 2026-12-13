@@ -11,7 +11,7 @@ from datadesk.core.catalog import (
     SourceEntry,
     Withheld,
 )
-from datadesk.core.domain import Holding, Stage, Via
+from datadesk.core.domain import EditionKey, Holding, Period, Stage, Via
 from datadesk.core.index import parse_index
 from datadesk.core.tables.catalog import TABLES
 from datadesk.core.vintage import VintagePolicy
@@ -95,8 +95,12 @@ def test_the_index_holds_the_19_adopted_books() -> None:
         for v in parse_index(INDEX.read_text(encoding="utf-8")).versions
         if v.edition.series == "bib"
     ]
-    assert [(v.edition.id(), v.sha256) for v in books] == [
-        (row["edition"], row["sha256"]) for row in rows
+    adopted = [
+        EditionKey("bib", Period(date(year - 1, 7, 1), date(year, 6, 30)), Stage.ADOPTED)
+        for year in range(2009, 2028)
+    ]
+    assert [(v.edition, v.sha256) for v in books] == [
+        (edition, row["sha256"]) for edition, row in zip(adopted, rows, strict=True)
     ]
     assert {(v.edition.stage, v.holding, v.via) for v in books} == {
         (Stage.ADOPTED, Holding.WHOLE, Via.PUBLISHER)

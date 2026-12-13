@@ -864,9 +864,14 @@ def test_the_saved_folder_gives_the_19_adopted_books_once(tmp_path: Path) -> Non
 
     first = fetch_command(deps, root, "bib", date(2026, 12, 12))
     added = first.plan.index_add
-    assert [(v.edition.id(), v.sha256, v.urls) for v in added] == [
-        (row["edition"], row["sha256"], (row["url"],)) for row in rows
+    adopted = [
+        EditionKey("bib", Period(date(year - 1, 7, 1), date(year, 6, 30)), Stage.ADOPTED)
+        for year in range(2009, 2028)
     ]
+    assert [(v.edition, v.sha256, v.urls) for v in added] == [
+        (edition, row["sha256"], (row["url"],)) for edition, row in zip(adopted, rows, strict=True)
+    ]
+    assert [committed.by_sha(v.sha256) for v in added] == list(added)
     assert {(v.edition.stage, v.holding, v.via) for v in added} == {
         (Stage.ADOPTED, Holding.WHOLE, Via.PUBLISHER)
     }
