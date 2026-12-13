@@ -23,6 +23,7 @@ import checkedtables
 from checkedtables.cells import Reading
 from checkedtables.checks.acks import AckKind
 from checkedtables.checks.dsl import Check, RowSel
+from checkedtables.grammar import Style, Values
 from checkedtables.kinds import UnreadableReason
 from datadesk.core.fetch import PeriodRefusal
 from datadesk.core.listings.titles import SkipReason
@@ -101,6 +102,11 @@ FIELD_SNAPSHOT: dict[str, tuple[str, ...]] = {
     "RowSchema": ("table", "rows", "root", "drop", "truncation"),
     "KeyedRow": ("raw", "label", "key", "kind", "parent", "entity", "unit"),
     "RowMatch": ("rows", "findings"),
+    "AllSlots": (),
+    "RowRule": ("name", "kind", "pattern", "values", "style", "opens", "closes", "key", "fixed"),
+    "Unique": (),
+    "Occurrences": ("block",),
+    "RowGrammar": ("table", "slots", "rules", "drop", "repeats"),
     "Assembly": ("table", "findings", "used"),
     "Exact": (),
     "PerOperand": ("increment",),
@@ -482,6 +488,8 @@ def test_closed_lists_are_pinned() -> None:
         "unstaged",
     ]
     assert [r.value for r in Reading] == ["direct", "reviewed", "corrected"]
+    assert [v.value for v in Values] == ["any", "present", "absent"]
+    assert [s.value for s in Style] == ["any", "bold", "not_bold"]
     assert [r.value for r in UnreadableReason] == [
         "not_a_number",
         "two_tokens",
