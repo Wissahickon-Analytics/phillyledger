@@ -2423,7 +2423,8 @@ and the grammar's slots below it. Every level keeps a list of pending rows.
    repeats inside one value of the block slot gets an `("occurrence", n)` part in print order. A
    key that does not repeat gets none (change 6). `Occurrences("root")` numbers across the whole
    table. A row keyed while the block slot is closed is numbered alone, and a key that still
-   repeats is `duplicate_row` there too.
+   repeats is `duplicate_row` there too. The first row of a repeated key keeps it, and each later
+   row makes no row.
 9. `initial` opens slots before the first row, in the grammar's slot order, each value passed
    through `normalize_label`. The supplemental activity tables use it to seed the agency slot from
    a single-agency fund banner (ENT-Q32, SUPOP-Q07). An `initial` slot that the grammar lacks, or
@@ -5848,8 +5849,8 @@ and decision 26 keeps the Parquet encoder in the core with those reads as its na
 - Every word lands in exactly one line.
 - No ink lost (from A). On any generated table page, every word ends in exactly one place. That
   is a header line, a cell or the label of an assembled row (a prefix included), declared
-  furniture, or a stray-word, unknown-row, ambiguous-row, style-unavailable, unkeyed-row or
-  continued-heading finding.
+  furniture, or a stray-word, unknown-row, ambiguous-row, style-unavailable, unkeyed-row,
+  continued-heading or duplicate-row finding.
 - A total row is never one of its own parts, for every `RowSel` case.
 - Every TOTAL or SUBTOTAL row in an assembled table has children or holds no Amount. The one
   exception is a row that a declared `ColumnSum` or `CellsEqual` names as total.

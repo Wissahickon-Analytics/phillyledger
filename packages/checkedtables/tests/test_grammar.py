@@ -637,10 +637,15 @@ def test_a_row_whose_key_needs_a_slot_that_is_not_open_is_unkeyed() -> None:
 
 
 def test_a_repeated_key_is_a_duplicate_row_under_unique() -> None:
-    lines = (row("Parks"), row("Trees", "1"), row("Trees", "2", page=2), row("Sub-Total", "3"))
+    lines = (row("Parks"), row("Trees", "1"), row("Trees", "2"), row("Sub-Total", "3"))
     matched = read_grammar(lines, DEPT)
-    assert found(matched) == [(Severity.BLOCK, "duplicate_row", "aaaaaaaa:t:label=trees", 2)]
-    assert [(r.key, r.parent) for r in matched.rows[1:3]] == [(label("trees"), sub("parks"))] * 2
+    assert found(matched) == [(Severity.BLOCK, "duplicate_row", "aaaaaaaa:t:label=trees", 1)]
+    assert placed(matched) == [
+        ("Parks", RowKey.of(dept="parks"), None),
+        ("Trees", label("trees"), sub("parks")),
+        ("Sub-Total", sub("parks"), None),
+    ]
+    assert matched.rows[1].raw == lines[1]
 
 
 def test_occurrences_number_a_key_that_repeats_inside_one_value_of_the_block() -> None:
@@ -668,8 +673,6 @@ def test_occurrences_number_a_key_that_repeats_inside_one_value_of_the_block() -
         ("Roads", RowKey.of(dept="roads"), None),
         ("Trees", label("trees"), sub("roads")),
         ("Sub-Total", sub("roads"), GRAND),
-        ("Trees", label("trees"), GRAND),
-        ("Trees", label("trees"), GRAND),
         ("Grand Total", GRAND, None),
     ]
     assert found(matched) == [(Severity.BLOCK, "duplicate_row", "aaaaaaaa:t:label=trees", 1)]
@@ -852,6 +855,7 @@ LABELS = (
     "Parks",
     "",
 )
+NO_ROW = {"unknown_row", "style_unavailable", "unkeyed_row", "continued_heading"}
 LINES = st.lists(
     st.tuples(
         st.sampled_from(LABELS),
@@ -880,6 +884,10 @@ def test_keys_are_unique_and_every_parent_exists_under_unique(
     )
     matched = read_grammar(raws, grammar, initial)
     keys = [r.key for r in matched.rows]
-    repeated = {f"aaaaaaaa:{grammar.table}:{key}" for key in keys if keys.count(key) > 1}
-    assert {f.subject for f in matched.findings if f.code == "duplicate_row"} == repeated
+    assert len(set(keys)) == len(keys)
     assert {r.parent for r in matched.rows} - {None} <= set(keys)
+    assert not any(key.has_occurrence for key in keys)
+    keyed = len(raws) - sum(f.code in NO_ROW for f in matched.findings)
+    duplicates = {f.subject for f in matched.findings if f.code == "duplicate_row"}
+    assert duplicates <= {f"aaaaaaaa:{grammar.table}:{key}" for key in keys}
+    assert bool(duplicates) == (len(keys) < keyed)

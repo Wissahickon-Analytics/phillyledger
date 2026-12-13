@@ -244,7 +244,8 @@ def read_grammar(
         BLOCK ``unkeyed_row`` for a row whose key names a slot that is not open, which opens and
         closes nothing, and WARN ``continued_heading`` for a value-less row that continues its
         slot and makes no row. Then BLOCK ``duplicate_row`` for each key that two or more rows
-        got, named by the key, on the page of the second, with both rows kept.
+        got, named by the key, on the page of the second. The first row keeps the key, and each
+        later row makes no row, so no two rows share a key.
 
     Raises
     ------
@@ -305,17 +306,18 @@ def read_grammar(
             case unreachable:
                 assert_never(unreachable)
     keys = _keys(placed)
-    rows = tuple(
-        KeyedRow(row.raw, row.label, keys[n], row.kind, keys[parents[n]] if n in parents else None)
-        for n, row in enumerate(placed)
-    )
-    for key in dict.fromkeys(keys):
-        repeats = [row for row in rows if row.key == key]
+    by_key: dict[RowKey, list[KeyedRow]] = {}
+    for n, row in enumerate(placed):
+        parent = keys[parents[n]] if n in parents else None
+        by_key.setdefault(keys[n], []).append(
+            KeyedRow(row.raw, row.label, keys[n], row.kind, parent)
+        )
+    for key, repeats in by_key.items():
         if len(repeats) > 1:
             pages = ", ".join(str(row.raw.page) for row in repeats)
-            message = f"{len(repeats)} rows get this key, on pages {pages}"
+            message = f"{len(repeats)} rows get this key, on pages {pages}, and the first is kept"
             findings.append(_block("duplicate_row", f"{subject}:{key}", message, repeats[1].raw))
-    return RowMatch(rows, tuple(findings))
+    return RowMatch(tuple(repeats[0] for repeats in by_key.values()), tuple(findings))
 
 
 def _rule_for(raw: RawRow, label: Label, rules: Sequence[RowRule], named: str) -> RowRule | Finding:

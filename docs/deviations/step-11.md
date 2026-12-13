@@ -17,8 +17,10 @@ to `docs/plans/bib-obligation-history.md`.
   closes anything, and an opener reads the slots open after it opens, so a heading that opens a
   new category is never keyed by the department it closed. A rule with no key part keys by every
   open slot, and a row whose key names a closed slot gets a BLOCK `unkeyed_row`. Under
-  `Occurrences`, a row keyed while its block is closed is numbered alone. `RowGrammar` refuses
-  more declaration bugs than the design's check did, and `initial` refuses a slot the grammar
-  lacks. `uv run pytest packages/checkedtables/tests/test_grammar.py` runs one test for each
-  rule and choice, and a Hypothesis test of keys and parents under `Unique()`. Design sections
-  3.1.1, 11.2, 11.4 and 18.4.
+  `Occurrences`, a row keyed while its block is closed is numbered alone. The first row of a
+  repeated key keeps it and each later row makes no row, so the keys of a match are unique, as
+  section 11.2's property says. `RowGrammar` refuses more declaration bugs than the design's
+  check did, and `initial` refuses a slot the grammar lacks.
+  `uv run pytest packages/checkedtables/tests/test_grammar.py` runs one test for each rule and
+  choice, and a Hypothesis test of keys and parents under `Unique()`. Design sections 3.1.1,
+  11.2, 11.4 and 18.4.
