@@ -505,18 +505,19 @@ def test_a_row_s_key_and_its_parent_s_hold_the_department_s_id() -> None:
     for year in BOOKS:
         for row in table(year).rows:
             dept = row.entity
-            assert dept is None or dept in ids, (year, row.key)
+            if row.kind is RowKind.TOTAL:
+                assert (row.key, row.parent, dept) == (GRAND_TOTAL, None, None), year
+                continue
+            assert dept is not None and dept in ids, (year, row.key)
             match row.kind:
                 case RowKind.HEADING:
                     expected = (RowKey.of(dept=dept), None)
                 case RowKind.ITEM:
                     key = RowKey.of(**{"class": part(row.key, "class"), "dept": dept})
                     expected = (key, RowKey.of(dept=dept, line="total"))
-                case RowKind.SUBTOTAL:
-                    expected = (RowKey.of(dept=dept, line="total"), GRAND_TOTAL)
                 case _:
-                    assert dept is None, (year, row.key)
-                    expected = (GRAND_TOTAL, None)
+                    assert row.kind is RowKind.SUBTOTAL, (year, row.key)
+                    expected = (RowKey.of(dept=dept, line="total"), GRAND_TOTAL)
             assert (row.key, row.parent) == expected, (year, row.key)
 
 
