@@ -9,6 +9,7 @@ from hypothesis import given
 from hypothesis import strategies as st
 from packages.datadesk.tests.core.fixtures.qcmr_feed import FEED
 from packages.datadesk.tests.core.test_catalog import CAPTURE, JUNE_2009
+from packages.datadesk.tests.core.test_titles import BIB_FEED, BIB_SOURCE, bib
 
 from checkedtables.refs import Sha256
 from checkedtables.table import Severity
@@ -225,3 +226,13 @@ def test_a_capture_of_an_edition_the_listing_names_is_not_asked_for() -> None:
 
 def test_a_capture_that_ends_before_the_floor_is_not_asked_for() -> None:
     assert plan(source=replace(QCMR, captures=(CAPTURE,))).fetch == plan().fetch
+
+
+def test_plan_watch_requests_each_budget_in_brief_book_of_either_stage() -> None:
+    documents = [
+        {"title": title, "url": f"{MEDIA}/{20200101000000 + number}/book-{number}.pdf"}
+        for number, (title, _, _) in enumerate(BIB_FEED)
+    ]
+    watch = plan([{"title": "Budget in Brief", "documents": documents}], source=BIB_SOURCE)
+    expected = sorted(bib(year, stage) for _, year, stage in BIB_FEED)
+    assert ([request.edition for request in watch.fetch], watch.findings) == (expected, ())
