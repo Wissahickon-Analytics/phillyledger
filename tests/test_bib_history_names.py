@@ -1,0 +1,266 @@
+import os
+import re
+from collections import Counter
+from decimal import Decimal
+from functools import cache
+from hashlib import sha256
+from json import loads
+from pathlib import Path
+from typing import Any
+
+import pyarrow.parquet as pq
+import pytest
+from pyarrow import BufferReader
+from tests.test_bib_history_rows import BOOKS, edition, table
+from tests.test_positions_names import ARCHIVE, MANIFEST_SHA256, OLD_RELEASE, as_number, unique
+
+from checkedtables.cells import Amount, Blank
+from checkedtables.table import RowKind
+from datadesk.core.tables.bib_history import ERAS
+
+REPO = Path(__file__).parents[1]
+BASELINE = REPO / "docs" / "evidence" / "baseline" / "bib_history_2026.08.02.tsv"
+RESOLVED = REPO / "docs" / "evidence" / "resolved" / "bib_history.tsv"
+TABLE_TYPE = "general_fund_obligation_history"
+COLUMNS = {
+    ("prior2_year_final", "Prior Actual Obligations"): "prior_actual",
+    ("increase_decrease", "Prior Increase"): "prior_increase",
+    ("prior_year_budget", "Prior Adopted Budget"): "prior_adopted",
+    ("increase_decrease", "Estimate Increase"): "estimate_increase",
+    ("prior_year_estimate", "Estimated Obligations"): "estimate",
+    ("increase_decrease", "Budget Increase"): "budget_increase",
+    ("budget_estimate", "Budget"): "budget",
+}
+HEADER = ("edition", "entity_id", "entity_qualifier", "page", "label", *COLUMNS.values())
+GENERAL_FUND = "phl_general_fund"
+CLASSES = {
+    "personal services": "phl_class_personal_services",
+    "pers svcs emp benefits": "phl_class_employee_benefits",
+    "purchase of services": "phl_class_purchase_of_services",
+    "materials supplies and equip": "phl_class_materials_supplies_equipment",
+    "contrib indemnities and taxes": "phl_class_contributions_indemnities_taxes",
+    "payments to other funds": "phl_class_payments_to_other_funds",
+    "advances and other misc payments": "phl_class_advances_miscellaneous_payments",
+    "advances and miscellaneous payments": "phl_class_advances_miscellaneous_payments",
+    "debt service": "phl_class_debt_service",
+}
+CPOC = "phl_dept_citizens_police_oversight_commission"
+CPOC_UNDER_MANAGING_DIRECTOR = "phl_managing_director_citizens_police_oversight_commission"
+# Fact 12: the old ids that name another entity than the new key's, by book.
+STREETS = "phl_dept_streets"
+RENAMED = {
+    (edition(2009), "phl_dept_commerce"): "phl_group_city_representative_commerce",
+    **{(edition(year), "phl_dept_streets_transportation"): STREETS for year in (2016, 2017)},
+    **{(edition(year), STREETS): "phl_group_streets_sanitation" for year in range(2018, 2026)},
+    **{(edition(year), CPOC): CPOC_UNDER_MANAGING_DIRECTOR for year in range(2023, 2026)},
+}
+# The FY2026 and FY2027 books print Citizens Police Oversight Commission twice, once on its own
+# and once under the Managing Director, and the old release files both blocks under one id.
+PAGED = {
+    (edition(2026), CPOC, 81): CPOC_UNDER_MANAGING_DIRECTOR,
+    (edition(2027), CPOC, 84): CPOC_UNDER_MANAGING_DIRECTOR,
+}
+RESOLVED_HEADER = (
+    "clause",
+    "edition",
+    "row",
+    "column",
+    "page",
+    "other",
+    "other_column",
+    "other_page",
+    "printed",
+    "other_printed",
+    "kind",
+    "note",
+    "read_by",
+)
+KINDS = {"zero_line", "renamed", "restated", "blank"}
+OLD = "release 2026.08.02"
+Cell = tuple[str, str, str]
+Shown = tuple[str, str]
+
+
+def baseline_lines(book: str, cells: list[dict[str, Any]]) -> list[str]:
+    rows: dict[int, list[dict[str, Any]]] = {}
+    for cell in cells:
+        rows.setdefault(cell["row_index"], []).append(cell)
+    lines = []
+    for _, row in sorted(rows.items()):
+        ((entity, qualifier, page, label),) = {
+            (cell["entity_id"], cell["entity_qualifier"] or "", cell["source_page"], cell["label"])
+            for cell in row
+        }
+        texts = unique(
+            (COLUMNS[(cell["column_role"], cell["column_tag"])], cell["value_text"]) for cell in row
+        )
+        for cell in row:
+            assert Decimal(cell["value"]) == as_number(cell["value_text"]), cell
+        fields = (
+            book,
+            entity,
+            qualifier,
+            str(page),
+            label,
+            *(texts.get(c, "") for c in COLUMNS.values()),
+        )
+        assert not any(re.search(r"[\t\r\n]", field) for field in fields), fields
+        lines.append("\t".join(fields))
+    return lines
+
+
+def baseline_bytes(folder: Path) -> bytes:
+    data = folder / ARCHIVE / "data"
+    manifest = (data / "manifest.json").read_bytes()
+    assert sha256(manifest).hexdigest() == MANIFEST_SHA256
+    shas = unique(
+        (artifact["path"], artifact["sha256"]) for artifact in loads(manifest)["artifacts"]
+    )
+    lines = ["\t".join(HEADER)]
+    for year in BOOKS:
+        path = f"resolved/budget_in_brief_adopted_fy{year % 100:02d}/geometric.parquet"
+        content = (data / path).read_bytes()
+        assert sha256(content).hexdigest() == shas[path], path
+        cells = pq.read_table(BufferReader(content)).to_pylist()
+        lines += baseline_lines(edition(year), [c for c in cells if c["table_type"] == TABLE_TYPE])
+    return "".join(f"{line}\n" for line in lines).encode()
+
+
+def new_key(book: str, entity: str, qualifier: str, page: int) -> str:
+    if entity == GENERAL_FUND:
+        assert qualifier == "", (book, page)
+        return "line=total_general_fund"
+    department = PAGED.get((book, entity, page), RENAMED.get((book, entity), entity))
+    if qualifier == "total":
+        return f"dept={department}|line=total"
+    return f"class={CLASSES[qualifier]}|dept={department}"
+
+
+@cache
+def old_cells() -> dict[Cell, tuple[int, str]]:
+    header, *lines = (
+        line.split("\t") for line in BASELINE.read_text(encoding="utf-8").splitlines()
+    )
+    assert tuple(header) == HEADER
+    assert Counter(line[0] for line in lines) == {
+        edition(year): rows
+        for year, rows in zip(
+            BOOKS,
+            (276, 275, 276, 289, 287, 294, 273, 273, 274, 270, 272, 273, 299, 298),
+            strict=True,
+        )
+    }
+    return unique(
+        ((book, new_key(book, entity, qualifier, int(page)), column), (int(page), text))
+        for book, entity, qualifier, page, _, *texts in lines
+        for column, text in zip(COLUMNS.values(), texts, strict=True)
+        if text
+    )
+
+
+@cache
+def new_cells() -> dict[Cell, tuple[int, str]]:
+    found = {}
+    for year in BOOKS:
+        built = table(year)
+        for row in built.rows:
+            if row.kind is RowKind.HEADING:
+                continue
+            for column, cell in zip(built.columns, row.cells, strict=True):
+                assert isinstance(cell, Amount | Blank), (year, row.key, column.name)
+                text = cell.text if isinstance(cell, Amount) else ""
+                found[(edition(year), str(row.key), column.name)] = (row.page, text)
+    return found
+
+
+def resolved(clause: str) -> dict[Cell, dict[str, str]]:
+    header, *lines = (
+        line.split("\t") for line in RESOLVED.read_text(encoding="utf-8").splitlines()
+    )
+    assert tuple(header) == RESOLVED_HEADER
+    parsed = [dict(zip(RESOLVED_HEADER, line, strict=True)) for line in lines]
+    assert {line["kind"] for line in parsed} <= KINDS
+    assert all(line["note"] and line["read_by"] for line in parsed)
+    return unique(
+        ((line["edition"], line["row"], line["column"]), line)
+        for line in parsed
+        if line["clause"] == clause
+    )
+
+
+def page_of(shown: tuple[int, str] | None) -> str:
+    return "" if shown is None else str(shown[0])
+
+
+def printed_of(shown: tuple[int, str] | None) -> str:
+    return "" if shown is None else shown[1]
+
+
+def test_the_baseline_is_the_pinned_old_release() -> None:
+    folder = os.environ.get(OLD_RELEASE)
+    if not folder:
+        pytest.skip(f"set {OLD_RELEASE} to the folder of the gov-budget-data release 2026.08.02")
+    assert baseline_bytes(Path(folder)) == BASELINE.read_bytes()
+
+
+def test_every_cell_of_the_text_books_is_the_old_release_s_or_is_resolved() -> None:
+    old, new = old_cells(), new_cells()
+    assert (len(old), len(new)) == (20_532, 20_540)
+    for cell in old.keys() & new.keys():
+        assert old[cell][0] == new[cell][0], cell
+    differ = {
+        cell: (new.get(cell), old.get(cell))
+        for cell in old.keys() | new.keys()
+        if cell not in old or cell not in new or old[cell][1] != new[cell][1]
+    }
+    lines = resolved("H13")
+    assert set(differ) == set(lines)
+    for cell, (mine, theirs) in differ.items():
+        line = lines[cell]
+        assert (line["other"], line["other_column"]) == (OLD, cell[2])
+        assert (line["page"], line["other_page"]) == (page_of(mine), page_of(theirs))
+        assert (line["printed"], line["other_printed"]) == (printed_of(mine), printed_of(theirs))
+    assert Counter(line["kind"] for line in lines.values()) == {"blank": 8}
+    assert all(line["printed"] == line["other_printed"] == "" for line in lines.values())
+
+
+def budgets(year: int, column: str) -> dict[str, tuple[int, str]]:
+    return {
+        row: shown
+        for (book, row, name), shown in new_cells().items()
+        if book == edition(year) and name == column
+    }
+
+
+def test_the_prior_adopted_column_is_the_earlier_book_s_budget() -> None:
+    assert [era.name for era in ERAS if "prior_adopted" in {c.name for c in era.columns}] == [
+        "six",
+        "seven",
+    ]
+    lines = resolved("H12")
+    named: set[Cell] = set()
+    for later, earlier in ((2026, 2025), (2027, 2026)):
+        restated, printed = budgets(later, "prior_adopted"), budgets(earlier, "budget")
+        for row in restated.keys() | printed.keys():
+            mine, theirs = restated.get(row), printed.get(row)
+            if printed_of(mine) == printed_of(theirs) and None not in (mine, theirs):
+                continue
+            cell = (edition(later), row, "prior_adopted")
+            named.add(cell)
+            line = lines[cell]
+            assert (line["other"], line["other_column"]) == (edition(earlier), "budget")
+            assert (line["page"], line["other_page"]) == (page_of(mine), page_of(theirs))
+            assert (line["printed"], line["other_printed"]) == (
+                printed_of(mine),
+                printed_of(theirs),
+            )
+            if line["kind"] == "zero_line":
+                assert {line["printed"], line["other_printed"]} == {"0", ""}, cell
+            if line["kind"] == "renamed":
+                assert "" in (line["printed"], line["other_printed"]), cell
+    assert named == set(lines)
+    assert Counter(line["kind"] for line in lines.values()) == {
+        "zero_line": 45,
+        "renamed": 16,
+        "restated": 8,
+    }
