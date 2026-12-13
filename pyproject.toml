@@ -157,8 +157,9 @@ modules = ["datadesk.core.tables.qcmr_cash", "datadesk.core.tables.qcmr_obligati
 [[tool.importlinter.contracts]]
 name = "family helpers do not import table modules"
 type = "forbidden"
-source_modules = ["datadesk.core.tables.qcmr_common", "datadesk.core.tables.collections_common",
-                  "datadesk.core.tables.bib_common", "datadesk.core.tables.supp_common"]
+source_modules = ["datadesk.core.tables.common", "datadesk.core.tables.qcmr_common",
+                  "datadesk.core.tables.collections_common", "datadesk.core.tables.bib_common",
+                  "datadesk.core.tables.supp_common"]
 forbidden_modules = ["datadesk.core.tables.catalog", "datadesk.core.tables.qcmr_cash",
                      "datadesk.core.tables.qcmr_obligations",
                      "datadesk.core.tables.qcmr_personal_services",
