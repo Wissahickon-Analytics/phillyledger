@@ -64,6 +64,17 @@ BIB_FEED = (
 FY2011_PROPOSED_URL = (
     "https://admin.phila.gov/media/20201019151750/budget-in-brief-FY2011-approved.pdf"
 )
+FY2011_ADOPTED_URL = (
+    "https://admin.phila.gov/media/20201020113636/budget-in-brief-FY2011-approved-1.pdf"
+)
+FY2024_ADOPTED_URL = (
+    "https://admin.phila.gov/media/20230720135438/"
+    "Mayors-Operating-Budget-in-Brief-for-FY2024-as-Approved-by-Council-June-2023.pdf"
+)
+FILE_NAME_ONLY = (
+    ("Budget in Brief as Approved by Council June 2010", FY2011_ADOPTED_URL, SkipReason.UNRELATED),
+    ("FY2024 Budget in Brief", FY2024_ADOPTED_URL, SkipReason.UNSTAGED),
+)
 
 
 def qcmr(start: date, end: date) -> EditionKey:
@@ -235,6 +246,16 @@ def test_a_title_with_no_stage_is_unstaged(title: str) -> None:
 )
 def test_a_budget_in_brief_title_of_another_form_is_unrelated(title: str) -> None:
     assert bib_title(title) is SkipReason.UNRELATED
+
+
+def test_a_file_name_gives_no_fiscal_year_or_stage_that_its_title_lacks() -> None:
+    documents = [{"title": title, "url": url} for title, url, _ in FILE_NAME_ONLY]
+    feed = [{"title": "Budget in Brief", "documents": documents}]
+    listing = parse_listing(BIB_SOURCE, LISTING_URL, dumps(feed))
+    assert isinstance(listing, Listing), listing
+    assert [(link.edition, link.skip_reason) for link in listing.links] == [
+        (None, reason) for _, _, reason in FILE_NAME_ONLY
+    ]
 
 
 @given(DAYS, st.sampled_from(QUARTER_ENDS))

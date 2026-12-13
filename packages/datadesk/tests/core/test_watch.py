@@ -9,7 +9,7 @@ from hypothesis import given
 from hypothesis import strategies as st
 from packages.datadesk.tests.core.fixtures.qcmr_feed import FEED
 from packages.datadesk.tests.core.test_catalog import CAPTURE, JUNE_2009
-from packages.datadesk.tests.core.test_titles import BIB_FEED, BIB_SOURCE, bib
+from packages.datadesk.tests.core.test_titles import BIB_FEED, BIB_SOURCE, FILE_NAME_ONLY, bib
 
 from checkedtables.refs import Sha256
 from checkedtables.table import Severity
@@ -236,3 +236,9 @@ def test_plan_watch_requests_each_budget_in_brief_book_of_either_stage() -> None
     watch = plan([{"title": "Budget in Brief", "documents": documents}], source=BIB_SOURCE)
     expected = sorted(bib(year, stage) for _, year, stage in BIB_FEED)
     assert ([request.edition for request in watch.fetch], watch.findings) == (expected, ())
+
+
+def test_plan_watch_requests_no_book_whose_year_or_stage_only_its_file_name_gives() -> None:
+    documents = [{"title": title, "url": url} for title, url, _ in FILE_NAME_ONLY]
+    watch = plan([{"title": "Budget in Brief", "documents": documents}], source=BIB_SOURCE)
+    assert (watch.fetch, watch.findings) == ((), ())
