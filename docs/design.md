@@ -1824,11 +1824,17 @@ class LookupScope:
     edition: Sha256                   # the file, which an alias with editions must name
 
 
+class MatchedBy(StrEnum):
+    NAME = "name"
+    ALIAS = "alias"                   # CODE joins with resolve_fund
+
+
 @dataclass(frozen=True, slots=True)
 class Resolved:
     entity_id: str
-    via: str                          # "name", "alias", "code"
-    conflict: str | None = None       # fund banner name and code disagree (name wins)
+    via: MatchedBy                    # NAME when the label is a name and an alias of the entity
+    # conflict: str | None, a fund banner whose name and code disagree (name wins), joins with
+    # resolve_fund, the first reader of a fund banner
 
 
 @dataclass(frozen=True, slots=True)
@@ -1845,7 +1851,9 @@ class Ambiguous:
 Resolution = Resolved | Unknown | Ambiguous
 ```
 
-Step 5 builds every type above but the four of a resolution, which join `resolve` at step 8.
+Step 5 builds every type above but the five of a resolution, which joined `resolve` at step 11
+with the Budget in Brief obligation history (BH-C). `via` is a `MatchedBy` and not a `str`, by
+the type rule (`docs/principles.md`, section 8).
 
 What this makes impossible:
 
@@ -2874,7 +2882,10 @@ def blank_cells(
     # "<sha8>:<table>:<row key>", for each cell of a printed column that holds no word, unless
     # a BLANK_CELL note on the table's file names its page, label_printed(row.label) and its
     # column; the ids of the notes that named a blank cell, for the used set. A check that
-    # lacks an operand does not fail, so without it a number the words miss passed the gate
+    # lacks an operand does not fail, so without it a number the words miss passed the gate.
+    # A HEADING row gives none, since it holds no value. Over the 14 text books of the
+    # obligation history the gate then sees the 8 blank cells of the pages, where heading
+    # rows would add 5,254 more (BH-C)
 def label_printed(label: Label) -> str: ...
     # the label's words as printed, marks kept and the line number that leads them dropped,
     # as ReleaseRow.label_printed and a BLANK_CELL note write it (QPOS-Q10)
@@ -2894,6 +2905,9 @@ def resolve(reg: Registry, kind: EntityKind, label: Label, scope: LookupScope) -
     # LookupScope(table, fiscal_year, edition). Candidates: official names valid in that FY,
     # plus aliases whose tables include `table`, whose FY range holds it and whose editions,
     # if any, include `edition`. Exact on norm, then on squash. No prefix or fuzzy rule.
+    # DEPARTMENT takes the GROUP entities too, since a table prints a group as one department
+    # (section 7.2). The matches of one entity are Resolved, of two or more Ambiguous with the
+    # ids sorted, and of none Unknown, each with the label's text without marks (BH-C)
 def resolve_fund(reg: Registry, banner: str, code: str | None, fiscal_year: int) -> Resolution: ...
 def labels_for(reg: Registry, entity: str, scope: LookupScope) -> tuple[str, ...]: ...
     # every printed form the registry allows for this entity in this table, year and edition
@@ -3228,7 +3242,8 @@ def to_release_rows(dataset: str, scope: Scope, table: Table, cut: CutPages, doc
                     withheld: frozenset[tuple[RowKey, str]]) -> tuple[ReleaseRow, ...]: ...
     # scope is the one measures was built for, and gives the edition; doc gives the boxes;
     # withheld is DatasetSpec.withheld_in(edition), cells parsed and checked but not written
-    # (decision 23, BSALES-Q32), so rows.py never imports the catalog. Step 7 (S7-E): cut is
+    # (decision 23, BSALES-Q32), so rows.py never imports the catalog. A HEADING row gives no
+    # row, since it holds no value (BH-C). Step 7 (S7-E): cut is
     # the one the table was assembled from, and a row's bound_by is its page's in the cut:
     # POSITION for a page bind_by_position bound, which records no caption, and CAPTION for
     # any other, a page with no drawn rule included. is_canonical is False until
@@ -4570,9 +4585,10 @@ from datadesk.core.domain import Period
 from datadesk.core.measures import (Basis, Derived, Meaning, MeasureSet, MeasureSpec, Scope,
                                     Stated)
 from datadesk.core.registry import Resolved, resolve_fund
+from datadesk.core.tables.common import link_departments
 from datadesk.core.tables.supp_common import (Statement, body_start, department_banner,
                                                join_wrapped_labels, lift_subtotal_labels,
-                                               link_departments, split_statements)
+                                               split_statements)
 from datadesk.core.vocab import How, Kind, Version, Window
 
 TABLE = "supplemental_revenues"
@@ -4723,9 +4739,17 @@ def join_wrapped_labels(raws: Sequence[RawRow], is_banner: Callable[[str], bool]
                         ) -> tuple[tuple[RawRow, ...], tuple[Finding, ...]]: ...
     # a value-less line that is not a banner joins the valued line below it; each join is a WARN
     # finding `joined_label`, so a wrapped source label never opens a phantom department (R1)
+
+
+# datadesk/core/tables/common.py (BH-C: the first table to use it is no supplemental one)
 def link_departments(rows: Sequence[KeyedRow], ctx: ParseContext, slot: str,
                      table: str) -> tuple[tuple[KeyedRow, ...], tuple[Finding, ...]]: ...
-    # resolves each distinct slot value once; Unknown -> WARN; Ambiguous -> BLOCK
+    # resolves each distinct slot value once, as the label of the row that opened it, as a
+    # DEPARTMENT in (table, fiscal year, file); Unknown -> WARN unknown_department; Ambiguous ->
+    # BLOCK ambiguous_department. A resolved value's rows take the id in place of the value, in
+    # key and parent, and the id as entity, so a respelled heading keeps its keys (section 7.1).
+    # A value that resolves to an id an earlier value took is BLOCK duplicate_row, and its rows
+    # are dropped, as read_grammar drops a repeated key
 ```
 
 What the module shows:
@@ -5377,7 +5401,7 @@ spellings (change 11).
 | BIRT | closed | `sector`, `sub_sector`, `line` | none |
 | Sales | closed, by period | `sector`, `store_type`, `line` | none |
 | RTT | closed per zone | zone in the table instance; `section`, `class`, `line` | none |
-| BiB obligation history | grammar | `dept` (from the running section), `class` | department, class |
+| BiB obligation history | grammar | `dept` (the registry id of the running section's department), `class` (a class id), `line` for `total` and `total_general_fund` | department, class |
 | BiB fund summary | closed, by period | fund in the table instance; `line` | fund |
 | BiB revenue schedule | grammar, text or scan | fund, schedule and category in the instance; `agency`, `refine`, `label` | fund, department |
 | Supplemental activity tables | grammar | fund in the instance; `agency`, `class` or `label` | fund, department, class |
@@ -5386,6 +5410,22 @@ spellings (change 11).
 | QSMR CF-3 | list grammar | `label`, `occurrence` when a label repeats; `line` for Subtotal, Other Payments, Total | none |
 
 The printed label is published beside the key, always (ENT section 11, step 6).
+
+The obligation history's keys hold no printed spelling (BH-C). A class line is
+`class=phl_class_personal_services|dept=phl_dept_board_of_ethics`, a block's Total
+`dept=<id>|line=total` and the last row `line=total_general_fund`, since a key made of a
+spelling would start a new series at every respelling. Its grammar matches a rule's pattern
+against `Label.text`, the label with its marks off and its spacing as printed:
+
+- A class rule's pattern is its class's spellings in the book's year, matched whole, with
+  values or without (`Values.ANY`). So a class line that prints no value is still a class line,
+  whose cells are blank, and the join of a wrapped heading never takes a line that spells a
+  class or "Total". Every class line of the 14 text books prints at least one value.
+- A spelling with other spacing, as "Pers. Svcs.- Emp.Benefits", matches no class rule. With
+  values it is BLOCK `unknown_row`, never a heading. "Debt Service (Sinking Fund)" and
+  "Sinking Fund Commission (Debt Service)" match no class whole and are headings.
+- A heading is any other line with no value. Its row stays in the table, with every cell
+  blank: `blank_cells` and `to_release_rows` pass over a HEADING row.
 
 ### 7.2 The registry
 
@@ -5396,7 +5436,8 @@ datadesk/data/registry/
                        with Aviation; each with its members, and a name where a page prints one
   funds.toml           17 City funds with dated codes; scopes ("All Funds", "Operating Funds")
   school_funds.toml    QSMR funds under their own ids; none is a City fund (QSMR section 6)
-  classes.toml         major classes 100 to 900 with dated labels
+  classes.toml         classes of spending as the Budget in Brief prints them, with dated
+                       spellings; no class number, which waits for the supplemental report
   taxes.toml           ~25 tax concepts (link targets only, never series keys)
   relations.toml       merged_into, split_from, reported_under (fund and FY scope)
   aliases/<table>.toml table-scoped aliases with FY range and, for misprints, edition shas
@@ -5428,7 +5469,11 @@ One home for each spelling (change 11):
   from FY2024, and the group Commerce with Aviation through FY2023.
 - A group has a name only for the years a page names it: P-1 prints `City Rep. / Commerce` in
   FY2008. A table that prints another group as one row reaches it through a table-scoped
-  alias, as P-1 prints `Streets` and `Commerce`.
+  alias, as P-1 prints `Streets` and `Commerce`. `resolve` reaches a group for a DEPARTMENT.
+- A block that the Budget in Brief prints under a department, as "Finance-Refunds", is an
+  entity of its own whose parent is that department (BIB-Q48). A department that Table P-1
+  never prints, such as the Art Museum, has no parent, and
+  `docs/evidence/labeled/bib_history_departments.tsv` lists it.
 - Lines that belong to one table (cohorts, cash lines, collection lines, industries, RTT
   classes) keep their labels in that table's row schema. Putting them in a shared registry is
   what made one label claim several ids (ENT-Q01).
@@ -5454,9 +5499,9 @@ read department ids without owning a copy (ENT-Q65).
 |---|---|---|---|
 | Label matches no `RowDef` or rule | BLOCK `unknown_row` | BLOCK `unknown_row` | BLOCK `unknown_row` |
 | Label matches two `RowDef`s at one match stage | BLOCK `ambiguous_row` | not possible: the first rule wins, tested per rule | same |
-| Two rows get one key | BLOCK `duplicate_row` (MDO-Base against the MDO block, ENT-Q61) | BLOCK `duplicate_row` | numbered `occurrence` parts |
+| Two rows get one key | BLOCK `duplicate_row` (MDO-Base against the MDO block, ENT-Q61) | BLOCK `duplicate_row`, also when two headings resolve to one id | numbered `occurrence` parts |
 | A required row is missing | BLOCK `missing_row` | not applicable | not applicable |
-| Registry `Unknown` for a shared part | not applicable: labels come from the registry | WARN; `entity_status="unknown"`; a dataset can declare `identity_required` to block | not applicable |
+| Registry `Unknown` for a shared part | not applicable: labels come from the registry | WARN; `entity_status="unknown"`; a dataset can declare `identity_required` to block. The obligation history's parse returns `Failed` with each as BLOCK, since its key holds the id (BH-C) | not applicable |
 | Registry `Ambiguous` | not applicable | BLOCK | not applicable |
 | Entity of a key changes between releases | row diff `entity_changed`; blocks without `--accept-diff` (Codex review) | same | same |
 | A key disappears and another appears in one edition between releases | row diff `key_changed`; blocks without `--accept-diff` | same | same |
@@ -6214,7 +6259,7 @@ kit size report that CI prints does.
 | `core/index.py` | archive index parse, render, add | 100 |
 | `core/records.py` | record types, `records_for`, `unused_records`, `drop_noted_lines`, `illegible_pages`, `declared_run`, `blank_cells`, `label_printed` | 273 |
 | `core/rowschemas.py` | `RegistryLabels`, `SchemaLabels`, `RowSource`, `RowSchemaSource`, `schema_for` with registry labels and forms | 67 |
-| `core/registry/model.py` | entity, alias, relation and resolution types | 120 |
+| `core/registry/model.py` | entity, alias, relation and resolution types, `MatchedBy` | 120 |
 | `core/registry/resolve.py` | `resolve`, `resolve_fund`, `labels_for`, `normalize_printed_code` | 190 |
 | `core/registry/lint.py` | `lint_registry` | 170 |
 | `core/ocr.py` | `OcrPage`, `ocr_pages`, `ocr_envelope`, `textract_to_document` and their constants | 90 |
@@ -6233,6 +6278,7 @@ kit size report that CI prints does.
 | `core/release/plan.py` | `PreviousRelease`, `ReleaseInputs`, `PointerAbsent`, `PointerAt`, `PointerMove`, `ReleaseFile`, `ReleasePlan`, `ReleasePlanned`, `ReleaseBlocked`, `plan_release`, per-edition withholding | 210 |
 | `core/articles.py` | `ArticleFigure` records and `recompute_figures` against a pinned release (section 18) | 80 |
 | `core/tables/catalog.py` | `TableEntry`, `TABLES`, `entry` | 90 |
+| `core/tables/common.py` | what tables of several families share: `link_departments` | 59 |
 | `core/tables/qcmr_common.py` | QCMR band test and quarter helpers | 60 |
 | `core/tables/qcmr_cash.py` | cash page 1 grids, `split_grids`, `month_kind`, `find_balance_page`, page 2 | 225 |
 | `core/tables/qcmr_obligations.py` | O-2 | 120 |
@@ -6246,12 +6292,12 @@ kit size report that CI prints does.
 | `core/tables/birt.py` | BIRT by sector, two tax years per page | 110 |
 | `core/tables/sales.py` | sales tax by sector | 100 |
 | `core/tables/rtt.py` | realty transfer tax, `split_zones`, `cross_checks` | 150 |
-| `core/tables/bib_common.py` | Budget in Brief page and banner helpers | 60 |
+| `core/tables/bib_common.py` | Budget in Brief title band, body rule and the join of a wrapped heading | 60 |
 | `core/tables/bib_history.py` | general fund obligation history | 100 |
 | `core/tables/bib_fund_summary.py` | operating fund summary | 100 |
 | `core/tables/bib_revenue_schedule.py` | revenue schedules, `grammar_for`, `SCAN_SUB_BANNERS` | 140 |
 | `core/tables/bib_cross.py` | cross-table checks (section 5.4) | 60 |
-| `core/tables/supp_common.py` | `Statement`, `split_statements`, `lift_subtotal_labels`, `join_wrapped_labels`, `link_departments` | 180 |
+| `core/tables/supp_common.py` | `Statement`, `split_statements`, `lift_subtotal_labels`, `join_wrapped_labels` | 180 |
 | `core/tables/supp_activity.py` | agency by class, fund by class | 120 |
 | `core/tables/supp_revenues.py` | Statement of Net Revenues (section 5.2) | 125 |
 | `core/tables/supp_by_source.py` | revenues by major source | 90 |
@@ -6280,7 +6326,7 @@ kit size report that CI prints does.
 | `shell/run_release.py` | release executor: `Released`, `StagingCorrupted`, `staged_key`, `release_key`, `run_release`, `load_previous_release` | 75 |
 | `shell/report.py` | printing findings, plans and gates: `render_gates`, `render_plan`; from step 4, the crop file's `CropRow` and `read_crop_rows`, `row_line`, and the row bands and sheet that `datadesk crops` draws; from step 7, `reading_crop`, `reading_caption` and `reading_sheet` for `datadesk readings` | 140 |
 | `shell/cli.py` | `datadesk` commands on typer | 246 |
-| **total** | 81 modules | **10,457** |
+| **total** | 82 modules | **10,516** |
 
 `datadesk/data/` holds data, not code: `catalog.toml`, `rows/*.toml` (one per table),
 `registry/`, `acks/` and `records/`. It is not in the line counts.
@@ -6295,7 +6341,9 @@ there too: `core/catalog.py` and the four modules of `shell/loaders/` hold 502 l
 in the shell at step 7, S7-A, with 97 lines, and the estimate of `core/records.py`, whose TOML
 loaders it holds, gave up the same 97 (`docs/deviations/step-07.md`). `shell/loaders/acks.py`
 was counted when it landed at S7-G, with 197 lines, and added to the totals, since no estimate
-held it.
+held it. `core/tables/common.py` was counted when it landed at BH-C, with 59 lines, and added to
+the totals. `supp_common.py` keeps its 180, since its estimate never gave `link_departments` a
+share of its own.
 
 ### 12.4 Totals
 
@@ -6303,10 +6351,10 @@ held it.
 |---|---:|---:|
 | `checkedtables` | 24 | 3,785 |
 | `phillyledger` | 8 | 840 |
-| `datadesk` (core 8,032, shell 2,425) | 81 | 10,457 |
-| **Grand total** | **113** | **15,082** |
+| `datadesk` (core 8,091, shell 2,425) | 82 | 10,516 |
+| **Grand total** | **114** | **15,141** |
 | QSMR, added in build step 14 | 13 | 1,290 |
-| Grand total with the QSMR | 126 | 16,372 |
+| Grand total with the QSMR | 127 | 16,431 |
 
 QSMR modules, for the last build step:
 
@@ -6421,8 +6469,9 @@ modules = ["datadesk.core.tables.qcmr_cash", "datadesk.core.tables.qcmr_obligati
 [[tool.importlinter.contracts]]
 name = "family helpers do not import table modules"
 type = "forbidden"
-source_modules = ["datadesk.core.tables.qcmr_common", "datadesk.core.tables.collections_common",
-                  "datadesk.core.tables.bib_common", "datadesk.core.tables.supp_common"]
+source_modules = ["datadesk.core.tables.common", "datadesk.core.tables.qcmr_common",
+                  "datadesk.core.tables.collections_common", "datadesk.core.tables.bib_common",
+                  "datadesk.core.tables.supp_common"]
 forbidden_modules = ["datadesk.core.tables.catalog", "datadesk.core.tables.qcmr_cash",
                      "datadesk.core.tables.qcmr_obligations",
                      "datadesk.core.tables.qcmr_personal_services",

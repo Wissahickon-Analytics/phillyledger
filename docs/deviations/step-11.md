@@ -44,3 +44,51 @@ to `docs/plans/bib-obligation-history.md`.
   second run. `datadesk fetch bib --saved` on the City's files, saved through Chrome on
   December 12, 2026, wrote the same index bytes. The five scans of FY2011 to FY2015 each have a `[[word_source]]` record, so
   their lines hold no printed period. Sections 3.2 and 6.3.
+- **A resolution's types and `resolve`** (December 13, 2026, BH-C). `resolve` and the types of
+  a `Resolution` land with the obligation history, the first table that resolves a printed
+  heading, where section 3.2 had them at step 8. `Resolved.via` is a `MatchedBy`, `NAME` or
+  `ALIAS`, and not a `str`, by the type rule. `CODE` and the field `conflict` join with
+  `resolve_fund`, the first reader of a fund banner, since no code sets them before. A
+  DEPARTMENT also takes the groups' spellings, since the book prints Streets with Sanitation
+  as "Streets" in FY2018 to FY2025, as Table P-1 does. `test_resolve_gives_each_result_of_its_rule`
+  holds exact on norm, then on squash, no prefix, the years of a name and of an alias, and an
+  alias of one file. Section 3.2.
+- **`link_departments` keys a row by its department's id** (December 13, 2026, BH-C, shapes 7
+  and 10). It moves from `supp_common.py` to a new `core/tables/common.py`, since its first
+  caller is no supplemental table, and the import contract "family helpers do not import table
+  modules" gains the module. It resolves each heading once and builds the key and the parent of
+  each of its rows again with the department's id in place of the heading, so a respelled
+  heading keeps its series. Two headings of one book that resolve to one id are BLOCK
+  `duplicate_row`, and the second's rows make no row, as `read_grammar` drops a repeated key.
+  The obligation history's parse turns each WARN `unknown_department` into a BLOCK and returns
+  `Failed`, since its key needs the id, and the catalog gains no `identity_required`.
+  `test_a_heading_the_registry_lacks_stops_its_book`,
+  `test_a_heading_two_entities_answer_to_is_ambiguous` and
+  `test_two_headings_that_resolve_to_one_id_are_a_duplicate_row` plant each case in the FY2027
+  book. Sections 5.2, 7.1, 7.3, 12.3, 12.4 and 12.5.
+- **A heading row stays in the table, and no cell of it is blank** (December 13, 2026, BH-C).
+  A department's heading prints no value, and its HEADING row keeps the block's place and page.
+  `blank_cells` and `to_release_rows` pass over a HEADING row, so its cells give no
+  `blank_cell` and no release row. Over the 14 text books the gate then sees 8 `blank_cell`
+  findings, the 8 cells of fact 8, where the heading rows would add 5,254 more, one for each
+  heading and column. No row of Table P-1 is a heading, and the release tests pass unchanged,
+  `PINNED_76_DATA_FILES` included. Sections 3.2 and 7.1.
+- **A class rule takes a line with values or without** (December 13, 2026, BH-C). Shape 6 gave
+  each class rule values. Its rule is `Values.ANY` instead, so a class line that prints no value
+  stays a class line whose cells block as blank, where with values required it would open a
+  department named "Debt Service". The join of a wrapped heading never takes a line that a
+  class rule or a total's rule matches, as either half. Each of the 2,910 class lines of the
+  14 text books prints at least one value, and the 58 joins are the wrapped headings. A planted
+  value-less "Debt Service" line under FY2027's "Sinking Fund Commission (Debt Service)" is a
+  class line with every cell blank. Section 7.1.
+- **A rule matches the label's text as printed** (December 13, 2026, BH-C). A class rule's
+  pattern is its spellings, escaped and matched whole against `Label.text`, which keeps the
+  page's spacing. A spelling with other spacing, as "Pers. Svcs.- Emp.Benefits" with values,
+  is BLOCK `unknown_row`, and a registry spelling, not a looser pattern, takes it once a page
+  prints it. "Debt Service (Sinking Fund)" and "Sinking Fund Commission (Debt Service)" match
+  no class whole, so they are headings. Section 7.1.
+- **Classes have no number** (December 13, 2026, BH-C, shape 11). `classes.toml` holds the
+  eight classes that the obligation history prints, each named for its spelling, since the book
+  prints no class number and "Materials, Supplies & Equip." joins two of the supplemental
+  report's. "Advances & Miscellaneous Payments" and "Advances and Other Misc. Payments" are
+  dated names of one class (BIB-Q41). Section 7.2.
