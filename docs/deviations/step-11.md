@@ -24,3 +24,22 @@ to `docs/plans/bib-obligation-history.md`.
   `uv run pytest packages/checkedtables/tests/test_grammar.py` runs one test for each rule and
   choice, and a Hypothesis test of keys and parents under `Unique()`. Design sections 2.1,
   3.1.1, 11.2, 11.4 and 18.4.
+- **The fetch plan's two plain-text values get their types** (December 12, 2026, BH-B). Shape 5
+  gives `StoreObject.dest_key` the type `StoreKey`, a `str` subclass whose constructor checks
+  `pdf/<2 hex>/<64 hex>.pdf`. It also checks that the two characters of the folder are the
+  sha's first two, since `pdf_key` builds every key from the sha alone and a key whose folder
+  differs is no archive key. `Rejection.reason` becomes `HttpFailure | PeriodRefusal |
+  Refusal`. The plan listed five codes for `Refusal`. `plan_fetch` also passes on the code of
+  any finding `add_versions` returns, and `index_problem` gives four more: `versions_out_of_order`,
+  `supersedes_outside_edition`, `two_current_versions` and `broken_chain`. So they join
+  `Refusal`, which keeps the conversion from a finding's code total and the body unchanged. By
+  a reading of `plan_fetch`, none of the four arises from an index that `ArchiveIndex`
+  accepted, and no run produced one. `test_each_rejection_holds_its_typed_reason_and_the_body_prints_its_code`
+  shows the body still prints `http_404` and each code. Sections 3.2 and 11.4.
+- **Budget in Brief editions** (December 12, 2026, BH-B). `bib_title` reads the fiscal year
+  and the stage from the listing title alone, and `bib_period` the fiscal year that page 1
+  prints. `UNSTAGED` is now returned, by `bib_title`. A run of `fetch_command` for `bib` on a
+  saved folder of the 19 adopted books, copied from the old repo, indexed the 19, each
+  `whole` and `publisher`, rejected the 16 proposed links as `http_404`, and added nothing on a
+  second run. The five scans of FY2011 to FY2015 each have a `[[word_source]]` record, so
+  their lines hold no printed period. Sections 3.2 and 6.3.

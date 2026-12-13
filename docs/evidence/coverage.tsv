@@ -1,8 +1,8 @@
 BIB-Q01	datadesk.core.listings.parse_listing	Stage is read from the visible listing title; adopted and proposed become different EditionKey stages.
-BIB-Q02	datadesk.core.listings.parse_listing	"Approved" and "as Approved by Council" map to Stage.ADOPTED in the title rule.
-BIB-Q03	datadesk.core.listings.parse_listing	Filename is never used for stage; only the title.
-BIB-Q04	datadesk.core.listings.parse_listing	Unstaged titles get skip_reason unstaged and appear in the watch pull request.
-BIB-Q05	datadesk.core.listings.parse_listing	One FY token across title and filename, two or four digits; two different values reject the link.
+BIB-Q02	datadesk.core.listings.titles.bib_title	"Approved by" in the title gives Stage.ADOPTED and "Proposed to" Stage.PROPOSED.
+BIB-Q03	datadesk.core.listings.titles.bib_title	The stage and the fiscal year come from the title alone; the FY2011 proposed book's file is named "approved".
+BIB-Q04	datadesk.core.listings.titles.bib_title	A title that names the book and its year and no stage gets SkipReason.UNSTAGED, and plan_watch requests nothing for it.
+BIB-Q05	datadesk.core.listings.titles.bib_title	One FY<YYYY> in the title alone; a title with two fiscal years or a year of two digits is UNRELATED.
 BIB-Q07	datadesk.core.domain.Holding	Not indexed until the owner decides on excerpts (decision 1); Holding.EXCERPT is ready.
 BIB-Q08	datadesk.core.domain.Holding	Same as BIB-Q07 for the six proposed books.
 BIB-Q10	checkedtables.pages.find_runs	Page predicates compare casefolded text.
