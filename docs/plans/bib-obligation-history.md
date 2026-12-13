@@ -24,6 +24,24 @@ The hub's reading, and not his words: "department budgets by class" is this tabl
 work comes before steps 8, 9 and 10. He gave no reason. His answers to the questions of this
 plan are under "Questions for the owner".
 
+On December 12, 2026, after those answers, he sent this session two messages:
+
+- "Are we planning on reconciling the department entities with the departments from the qcmr
+  position tables? They are the same entities".
+- "Yes, add it". The session had asked him the same thing twice. Its message ended "Do you
+  want me to add a test to the plan in pull request 94 that catches one department filed
+  under two ids, or leave the plan as it is?" The app's box asked "Add a test to the plan that
+  catches one department filed under two ids?" with the buttons "Yes, add it" and "Leave as
+  is". The session cannot tell whether he typed his reply or pressed the button.
+
+Before the second message he was shown the session's answer to the first. It said the plan
+files both tables under one registry, with the Board of Ethics key of shape 7 as its example.
+It gave the heading counts of fact 12 as they stood, 151 headings with 66 known, and the four
+seams of fact 11. It said no test caught a respelled department given a second id. The rule
+and its tests, in shape 9 and H6, and the counts added to fact 12 are this session's working
+out and not his words. So is this reading: his first message settles no seam of shape 9, and
+each still goes to him with its pages.
+
 ## What a look found
 
 Every count comes from runs of this Plan session at `main` `b10bf03`, on the files named. No
@@ -166,7 +184,21 @@ file was downloaded, nothing was written to a bucket, and no service was paid.
     the cut ones among them, print 151 distinct headings. 66 match a registry label and 85
     match none: the registry spells departments as Table P-1 does, and it has no
     sub-department block. The old repo's `config/entities.yml` has an id for each, such as
-    `phl_finance_indemnities`.
+    `phl_finance_indemnities`. The row file of Table P-1, `data/rows/qcmr_positions.toml`,
+    names 72 departments, which are all the registry has, and none has a parent. The old
+    release (the 19 `resolved/budget_in_brief_adopted_fy*` tables of
+    `gov-budget-data-2026.08.02.tar.gz`) files this table under 99 ids. 68 are among the 72,
+    which leaves out Aviation, the Board of Pensions, Water and the Water, Sewer and Stormwater
+    Rate Board. 26 are blocks that it files under another department. One is the General Fund,
+    for the last row. Four are departments it files under no other. Two of the four print no
+    "Personal Services" amount, the Art Museum and the Sinking Fund Commission. Two print one:
+    the Office of Prison Oversight, in the FY2026 and FY2027 books, and
+    `phl_dept_streets_transportation`, the heading "Streets-Transportation" of the FY2015 to
+    FY2017 books. Decision 33 made "Streets - Transportation" a name of `phl_dept_streets`, so
+    that old id, ported as it is, would put one department under two ids. A block shares its
+    book with its department's own heading in 334 of 336 cases, and the two others are the
+    Disposal block in the FY2026 and FY2027 books. These counts follow the old release's
+    filing, which this session did not hold to the pages.
 13. **The old release holds this table, with gaps in the scans.** Release `2026.08.02` of the
     old repo has 27,008 cells of it in 5,226 rows, from these 19 books. It has no "Total,
     General Fund" for FY2014, though the old Textract response of page 79 reads one. Nine
@@ -236,7 +268,7 @@ finish test on December 12, 2026 (decision 38).
 | H3 | A title gives its fiscal year and stage, and nothing else does. | BH-B | In `packages/datadesk/tests/core/test_titles.py`: `test_each_budget_in_brief_title_of_the_feed_gives_its_edition`, over the 35 titles of fact 1 as a literal table, gives 19 adopted and 16 proposed editions, each from July 1 to June 30. `test_the_fy2011_proposed_title_is_proposed_whatever_its_file_is_named` (BIB-Q03). `test_a_title_with_no_stage_is_unstaged` (BIB-Q04). `test_a_budget_in_brief_title_of_another_form_is_unrelated`. |
 | H4 | A cover confirms the fiscal year. | BH-B | In `packages/datadesk/tests/core/test_fetch.py`: `test_a_budget_in_brief_cover_gives_its_fiscal_year`, over the 14 covers that have words, quoted as printed, the FY2010 contents page among them. `test_a_cover_with_two_fiscal_years_is_ambiguous` and `test_a_cover_with_no_fiscal_year_is_unreadable`. |
 | H5 | The 19 books are archived as the City serves them. | BH-B | The run of "The archive run". `test_the_index_holds_the_19_adopted_books` in `tests/test_catalog_data.py` requires 19 `bib` lines, each `adopted`, `whole` and `publisher`, with the shas of `docs/evidence/inventory/bib.tsv`, and no proposed line. |
-| H6 | Every heading is the right department of the registry, and every class line a class. | BH-C | In `tests/test_bib_history_rows.py`, on the fixtures of every text book: `test_every_block_of_every_text_book_has_a_department_and_no_two_share_one` and `test_every_class_line_has_one_of_the_eight_classes`. `test_each_heading_is_filed_as_the_labeled_file_says` holds every distinct heading of every book to `docs/evidence/labeled/bib_history_headings.tsv`, a person's list of heading, fiscal years and entity. `test_each_seam_has_a_page_on_either_side` requires, for each seam of shape 9, a fixture of the last book before it and the first after, with the entity each heading takes. `test_a_heading_the_registry_lacks_stops_its_book` plants one and requires a BLOCK. `test_resolve_gives_each_result_of_its_rule` in `packages/datadesk/tests/core/test_resolve.py` holds exact on norm, then on squash, and no prefix match. |
+| H6 | Every heading is the right department of the registry, and every class line a class. | BH-C | In `tests/test_bib_history_rows.py`, on the fixtures of every text book: `test_every_block_of_every_text_book_has_a_department_and_no_two_share_one` and `test_every_class_line_has_one_of_the_eight_classes`. `test_each_heading_is_filed_as_the_labeled_file_says` holds every distinct heading of every book to `docs/evidence/labeled/bib_history_headings.tsv`, a person's list of heading, fiscal years and entity. `test_each_seam_has_a_page_on_either_side` requires, for each seam of shape 9, a fixture of the last book before it and the first after, with the entity each heading takes. `test_a_heading_the_registry_lacks_stops_its_book` plants one and requires a BLOCK. `test_resolve_gives_each_result_of_its_rule` in `packages/datadesk/tests/core/test_resolve.py` holds exact on norm, then on squash, and no prefix match. Four more in `tests/test_bib_history_rows.py` hold one department to one id, by the rule of shape 9. `test_a_department_with_no_parent_is_one_of_table_p_1_or_is_listed` reads the registry: each department with no parent is an entity of `data/rows/qcmr_positions.toml` or a row of `docs/evidence/labeled/bib_history_departments.tsv`, and each row of that file is used. `test_a_block_shares_its_book_with_its_department_or_is_listed` reads the headings file: an entity with a parent is filed in a book only where a heading of that book is filed under its parent, or the departments file lists it for that book. `test_a_listed_department_prints_personal_services_only_where_its_row_says` holds that file's "Personal Services" mark to the rows of the fixtures. `test_a_department_under_a_second_id_is_named` plants a second id for a department of Table P-1, once with no parent and once as a block, and requires the two rules to name it. |
 | H7 | The layout is chosen by the caption line, and each column binds under its captions. | BH-C | `test_each_text_book_has_the_layout_its_caption_line_prints` (12 of `five`, FY2026 `six`, FY2027 `seven`). `test_a_five_column_header_dated_fy2027_is_out_of_range`. `test_each_value_column_prints_its_fiscal_year`, which requires the year words over each bound lane to be the edition's year less 2, less 1 and the year itself. |
 | H8 | The page's furniture makes no row and loses none. | BH-C | `test_a_wrapped_heading_is_one_department`, `test_a_footnote_mark_is_kept_off_the_name`, `test_the_notes_and_the_page_number_make_no_row` (on FY2026 page 78, whose page number is in a value lane), `test_the_sinking_fund_heading_is_no_debt_service_line` (FY2009 page 75), `test_a_row_s_key_and_its_parent_s_hold_the_department_s_id`, and `test_each_text_book_has_as_many_blocks_and_rows_as_its_pages_print`, against counts read from the pages by `pdftotext` and filed in `docs/evidence/labeled/bib_history_counts.tsv`. |
 | H9 | Every sum the page prints is declared, and every instance has the outcome the page gives it. | BH-D | In `tests/test_bib_history_checks.py`: `test_every_text_book_has_an_instance_for_each_total_column_and_change` builds the expected instance keys from the parsed rows alone, one for each department Total and column, one for the grand total and column, and one for each row and change column, and requires `check_all`'s results to have exactly those keys. `test_each_instance_passes_or_is_one_of_the_named_others` requires `PASS` of every instance but the 14 failures of H10 and the 17 that read a blank cell, which are `MISSING_OPERAND` (fact 8: nine row differences and eight department sums). |
@@ -313,12 +345,28 @@ H18 is the one clause no pull request can prove before the owner's go.
    each, since its key needs the id. The catalog gains no `identity_required` field.
 9. **Departments and their seams.** `departments.toml` gains the sub-department blocks, each
    an entity with its `parents`, and `aliases/bib_history.toml` holds each spelling that Table P-1
-   does not print. Ids come from the old repo's `config/entities.yml` where it has one. BH-C
-   files every heading of every book in `docs/evidence/labeled/bib_history_headings.tsv`,
+   does not print. Ids come from the old repo's `config/entities.yml` where it has one.
+
+   The two tables share one set of departments, so a heading is filed one of three ways. It
+   is a department that the row file of Table P-1 names, reached by its name or by an alias.
+   Or it is a block: a new entity whose parent is such a department, in a book that also
+   prints that department's own heading. Or it is a department that Table P-1 never prints,
+   which has no parent. `docs/evidence/labeled/bib_history_departments.tsv`, written by a
+   person, lists each department of the third kind, and each block in a book that lacks its
+   department's heading. A row gives the entity, the book, the page, the heading, whether any
+   book prints a "Personal Services" amount under it, and why no department of Table P-1
+   answers to it. Fact 12 says what the old release's filing would put in it: four
+   departments of the third kind, two of them with a payroll, and the Disposal block. An id
+   of the old repo is ported only as this rule files it. The same spelling under two ids
+   needs no new rule: `resolve` gives `Ambiguous`, which is a BLOCK (design section 7.3).
+
+   BH-C files every heading of every book in `docs/evidence/labeled/bib_history_headings.tsv`,
    read from the pages by a person and not from the parser. A seam is a place where a
    department's name or scope changes between two books. Fact 11 gives four to start from:
    Streets and Sanitation at FY2026, "Streets-Disposal" and "Sanitation-Disposal", the Office
-   of Children and Families and the Office of Education, and the Housing Trust Fund block. For
+   of Children and Families and the Office of Education, and the Housing Trust Fund block.
+   Fact 12 gives a fifth, "Streets-Transportation" of the FY2015 to FY2017 books, which
+   decision 33 would file under `phl_dept_streets`. For
    each, BH-C shows the owner the page on either side and its filing before the release, as
    decision 33 was asked, since it is a call on what a printed number means. Where a book
    prints an earlier year's amount of a row that another row replaced, the cell is parsed,
@@ -414,9 +462,10 @@ the books beside it.
   archive, `tests/test_word_fixtures.py` (its count of 168 by series, and a second held folder
   to regenerate from), `tests/test_bib_history_rows.py`, the tests of the registry,
   `docs/evidence/labeled/bib_history_counts.tsv`,
-  `docs/evidence/labeled/bib_history_headings.tsv`, `docs/design.md` (sections 5, 7.1, 7.2 and
-  12), `docs/evidence/coverage.tsv`, `docs/evidence/dossiers/BIB.md` (the claims that facts 4
-  and 9 correct), `docs/deviations/step-11.md`, `docs/progress.md`.
+  `docs/evidence/labeled/bib_history_headings.tsv`,
+  `docs/evidence/labeled/bib_history_departments.tsv`, `docs/design.md` (sections 5, 7.1, 7.2
+  and 12), `docs/evidence/coverage.tsv`, `docs/evidence/dossiers/BIB.md` (the claims that
+  facts 4 and 9 correct), `docs/deviations/step-11.md`, `docs/progress.md`.
 
 ### BH-D, `bib-obligation-history/d-checks`: the sums, the notes and the old release
 
@@ -447,7 +496,9 @@ the books beside it.
   `tests/test_bib_history_names.py`, `tests/test_qcmr_positions.py` (its 26 table-page
   records, by series), `tests/test_positions_checks.py` (its count of readings, by series),
   `tests/test_word_fixtures.py`, `docs/evidence/labeled/bib_history_headings.tsv`,
-  `docs/evidence/resolved/bib_history.tsv`, `docs/deviations/step-11.md`, `docs/progress.md`.
+  `docs/evidence/labeled/bib_history_departments.tsv` (a row for a scan's heading, where the
+  rule of shape 9 asks for one), `docs/evidence/resolved/bib_history.tsv`,
+  `docs/deviations/step-11.md`, `docs/progress.md`.
 
 ### BH-F, `bib-obligation-history/f-release`: the release
 
@@ -484,7 +535,8 @@ those and the three `DATADESK_TEXTRACT_*` names. The release needs
    `run_ocr` tries a call again when it raises an error, so a failed call can be paid twice,
    and the session reports how many calls ran. After the run, `datadesk ocr` must list no
    page.
-3. **The seams (BH-C)**, each with the page on either side (shape 9).
+3. **The seams (BH-C)**, each with the page on either side, and the departments file with
+   the page of each row (shape 9). Both are calls on what a printed name means.
 4. **The reading sheets and the release (BH-F).** He looks at each scan's sheet before a
    release that holds its readings (decision 30), and the publish needs his go with the
    dry run's diff.
@@ -495,7 +547,8 @@ those and the three `DATADESK_TEXTRACT_*` names. The release needs
 The four were put to the owner in this session on December 12, 2026, after pull request 94
 opened with the plan as Codex's review left it. Each came as one question with its choices,
 and he picked a choice of each. Below is each question as he saw it, each choice with its
-text, and the one he chose. He typed no other word.
+text, and the one he chose. He typed nothing with these answers. His two later messages are
+under "The owner's word".
 
 1. **Which books.** "Budget in Brief plan (PR 94): which books should the first build cover?
    The City lists 19 adopted books, FY2009 to FY2027, and whole copies of all 19 are on your
@@ -603,6 +656,11 @@ Each is the recommended choice, and a later release can replace it.
   alias with its edition's sha, never a looser match (design section 7.2). A reading record
   applies to a value cell alone (`records.py`, `_reviewed`), so a heading under the floor is
   held by H14's labeled file and not by a reading.
+- **A heading filed under the wrong department.** The rule of shape 9 names a second id for
+  one department. It cannot name a heading that an alias gives to another department of
+  Table P-1. The labeled file of headings and the seams' pages hold that. The counts of fact
+  12 follow the old release's filing, so the departments file may need rows that fact 12 does
+  not name.
 - **The FY2012 total.** Its row differences miss by 1 (fact 10), which is an acknowledgment
   if OCR reads what the eye read.
 - **A second dataset in the release.** `plan_release`, the manifest and the checksum file
@@ -652,8 +710,10 @@ Codex reviewed this plan at `739916e` on December 12, 2026
 books with their sidecars, the 107 text pages and the 39 cached OCR pages, and the old
 release, and it found the scope of 19 adopted books supported. It raised 14 findings. Each was
 confirmed by a run of this session or by the quoted lines, and all 14 are kept. After the
-review, and unread by Codex: the owner's answers under "Questions for the owner", and the
-survey's counts in facts 2 and 3, in "Scope" and in "Notes this plan leaves".
+review, and unread by Codex: the owner's answers under "Questions for the owner", the
+survey's counts in facts 2 and 3, in "Scope" and in "Notes this plan leaves", and the rule
+that holds one department to one id, which the owner agreed to after his answers: the counts
+added to fact 12, the second paragraph of shape 9, and the last four tests of H6.
 
 | # | Finding | How it was confirmed | What changed |
 | --- | --- | --- | --- |
