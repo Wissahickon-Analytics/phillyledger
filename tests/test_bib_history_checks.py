@@ -232,12 +232,7 @@ def test_each_acknowledgment_of_the_text_books_is_used_and_names_its_page() -> N
         year = int(file.stem.split("_")[1])
         gate = checked()[year].gate
         assert gate.passed, year
-        assert (gate.blocking, gate.unused, gate.mismatched, gate.double_covered) == (
-            (),
-            (),
-            (),
-            (),
-        )
+        assert (gate.blocking, gate.unused, gate.mismatched, gate.double_covered) == ((),) * 4
         covered = {result.key: (ack, result) for result, ack in gate.covered}
         for acknowledgment in file.acknowledgments:
             assert acknowledgment.reviewed_on == date(2026, 12, 13)

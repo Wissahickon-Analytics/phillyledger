@@ -461,18 +461,18 @@ def blank_cells(
             if not (column.printed and isinstance(cell, Blank)):
                 continue
             label = label_printed(row.label)
-            rows = printed_on[(row.page, label)]
+            times = printed_on[(row.page, label)]
             note = noted.get((row.page, label, column.name, row.key))
-            if note is None and rows == 1:
+            if note is None and times == 1:
                 note = noted.get((row.page, label, column.name, None))
             if note is not None:
                 used.add(note)
                 continue
             subject = f"{table.doc_sha256[:8]}:{table.id}:{row.key}"
             message = f"{column.name} of {label!r} prints no word, and no note says it is blank"
-            if rows > 1:
+            if times > 1:
                 message += (
-                    f", and the page prints the label on {rows} rows, so a note names its row"
+                    f", and the page prints the label on {times} rows, so its note names its row"
                 )
             found.append(Finding(Severity.BLOCK, "blank_cell", subject, message, row.page))
     return tuple(found), frozenset(used)
