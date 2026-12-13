@@ -26,14 +26,14 @@ from tests.test_positions_checks import (
 from tests.test_qcmr_positions import BY_EDITION, document, table_of
 from tests.test_registry_data import versions
 
-from checkedtables.cells import Amount, Cell, Dash, Reading, Unreadable
+from checkedtables.cells import Amount, Blank, Cell, Dash, Reading, Unreadable
 from checkedtables.checks.report import report_rows
 from checkedtables.columns import Binding, bind_by_position
 from checkedtables.kinds import DashMeaning, SourceKind, UnreadableReason
 from checkedtables.lines import page_lines
 from checkedtables.pipeline import CutPages
 from checkedtables.records import ReviewedReading
-from checkedtables.table import RowKey, Table
+from checkedtables.table import RowKey, RowKind, Table
 from datadesk.core.catalog import Withheld
 from datadesk.core.checks.run import CheckedEdition
 from datadesk.core.context import Parsed, ParsedDocument
@@ -764,6 +764,25 @@ def test_an_unpublished_column_gives_no_row_and_a_cell_with_no_row_shape_is_refu
                 proof,
                 frozenset(),
             )
+
+
+def test_a_heading_row_gives_no_release_row() -> None:
+    (edition,) = [each for each in checked() if each.version.edition.id() == LAST]
+    (document,) = edition.parsed
+    table = table_in(document)
+    scope = scope_of(edition, table)
+    measures = measures_of(table, scope)
+    proof = proof_of(edition.report, edition.gate, [table])
+    first = table.rows[0]
+    blank = tuple(Blank() for _ in first.cells)
+    heading = replace(first, key=RowKey.of(dept="heading"), kind=RowKind.HEADING, cells=blank)
+    headed = replace(table, rows=(heading, *table.rows))
+
+    def rows(of: Table) -> tuple[ReleaseRow, ...]:
+        cut = cut_in(document)
+        return to_release_rows(DATASET, scope, of, cut, document.doc, measures, proof, frozenset())
+
+    assert rows(headed) == rows(table)
 
 
 def changed(table: Table, column: str, cell_of: Callable[[Amount], Cell]) -> Table:

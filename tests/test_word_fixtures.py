@@ -23,6 +23,7 @@ from datadesk.shell.gather import ACKS_PATH, CATALOG_PATH, RECORDS_PATH, REGISTR
 REPO = Path(__file__).parents[1]
 FIXTURES = REPO / FIXTURE_FOLDER
 HELD_PDFS = "DATADESK_HELD_PDFS"
+HELD_BIB_PDFS = "DATADESK_HELD_BIB_PDFS"
 # Fact 7 of docs/plans/step-07.md: the P-1 pages of these 20 editions draw their glyphs a quarter
 # turn round, and the reader reads them upright.
 SIDEWAYS = ("2014-03-31", "2015-06-30"), ("2015-12-31", "2019-03-31")
@@ -37,13 +38,13 @@ def fixture(stem: str) -> ModuleType:
     return import_module(f"{FIXTURE_FOLDER.replace('/', '.')}.{stem}")
 
 
-def held_fixtures() -> dict[str, bytes]:
-    return {path.name: path.read_bytes() for path in sorted(FIXTURES.glob("*.py"))}
+def held_fixtures(series: str) -> dict[str, bytes]:
+    return {path.name: path.read_bytes() for path in sorted(FIXTURES.glob(f"{series}_*.py"))}
 
 
 def held_text_fixtures() -> dict[str, bytes]:
     scans = {f"{stem(edition, page)}.py" for edition, page, _ in scan_pages()}
-    return {name: data for name, data in held_fixtures().items() if name not in scans}
+    return {name: data for name, data in held_fixtures("qcmr").items() if name not in scans}
 
 
 def stem(edition: str, page: int) -> str:
@@ -88,10 +89,12 @@ def sideways_pages() -> list[tuple[str, int, int]]:
 
 
 def test_each_word_fixture_regenerates_byte_identical(tmp_path: Path) -> None:
-    folder = os.environ.get(HELD_PDFS)
-    if not folder:
-        pytest.skip(f"set {HELD_PDFS} to a folder that holds the archived PDFs")
-    held_bytes = [path.read_bytes() for path in sorted(Path(folder).glob("*.pdf"))]
+    folders = [os.environ.get(name) for name in (HELD_PDFS, HELD_BIB_PDFS)]
+    if not all(folders):
+        pytest.skip(f"set {HELD_PDFS} and {HELD_BIB_PDFS} to folders of the archived PDFs")
+    held_bytes = [
+        path.read_bytes() for folder in folders for path in sorted(Path(str(folder)).glob("*.pdf"))
+    ]
     pdfs = {Sha256(sha256(data).hexdigest()): data for data in held_bytes}
     root = tmp_path / "checkout"
     for path in (CATALOG_PATH, INDEX_PATH):
@@ -99,13 +102,13 @@ def test_each_word_fixture_regenerates_byte_identical(tmp_path: Path) -> None:
         shutil.copyfile(REPO / path, root / path)
     for folder in (REGISTRY_PATH, ROWS_PATH, RECORDS_PATH, ACKS_PATH):
         shutil.copytree(REPO / folder, root / folder)
-    held = held_text_fixtures()
+    held = {**held_text_fixtures(), **held_fixtures("bib")}
     pages: dict[Sha256, list[int]] = defaultdict(list)
     for name in held:
         module = fixture(name.removesuffix(".py"))
         pages[module.SHA].append(module.PAGE.number)
     unheld = sorted(sha for sha in pages if sha not in pdfs)
-    assert unheld == [], f"{HELD_PDFS} holds no PDF with these shas: {unheld}"
+    assert unheld == [], f"no held folder holds a PDF with these shas: {unheld}"
     store = DictStore({pdf_key(sha): data for sha, data in pdfs.items()})
     for sha, numbers in sorted(pages.items()):
         pages_text = ",".join(str(number) for number in numbers)
@@ -116,9 +119,10 @@ def test_each_word_fixture_regenerates_byte_identical(tmp_path: Path) -> None:
 
 
 def test_each_word_fixture_is_the_text_render_fixture_writes_of_its_page() -> None:
-    held = held_fixtures()
-    assert len(held) == 168
-    for name, data in held.items():
+    held = {series: held_fixtures(series) for series in ("qcmr", "bib")}
+    assert {series: len(names) for series, names in held.items()} == {"qcmr": 168, "bib": 107}
+    assert sum(map(len, held.values())) == len(list(FIXTURES.glob("*.py")))
+    for name, data in (held["qcmr"] | held["bib"]).items():
         module = fixture(name.removesuffix(".py"))
         assert render_fixture(module.PAGE).encode("utf-8") == data, name
 
@@ -140,7 +144,7 @@ def test_the_word_fixtures_are_the_p1_pages_of_the_50_text_runs_and_the_26_scans
     pages = [*older_grid_pages(), *p1_pages(), *scan_pages()]
     assert (len(TEXT_RUNS), len(SCAN_RUNS)) == (50, 26)
     assert sorted(f"{stem(edition, page)}.py" for edition, page, _ in pages) == sorted(
-        held_fixtures()
+        held_fixtures("qcmr")
     )
     assert len(held_text_fixtures()) == 116
 
