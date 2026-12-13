@@ -48,7 +48,7 @@ def catalog() -> SourceCatalog:
     return loaded
 
 
-def test_the_catalog_loads_with_its_qcmr_entry() -> None:
+def test_the_catalog_loads_with_its_qcmr_and_bib_entries() -> None:
     assert catalog().entries == (
         SourceEntry(
             id="qcmr",
@@ -67,6 +67,14 @@ def test_the_catalog_loads_with_its_qcmr_entry() -> None:
                     "http://www.phila.gov/finance/reports-Quarterly.html",
                 ),
             ),
+        ),
+        SourceEntry(
+            id="bib",
+            series="bib",
+            shape=ListingShape.DOCUMENT_FINDER,
+            listing_url="https://api.phila.gov/phila/document-finder/v1/151831",
+            category="Budget in Brief",
+            first_period_end=date(2009, 6, 30),
         ),
     )
 
