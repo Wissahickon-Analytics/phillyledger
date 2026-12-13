@@ -239,8 +239,11 @@ def unlisted_departments(reg: Registry, p1: set[str], listed_ids: set[str]) -> l
     )
 
 
-def blocks_without_department(
-    reg: Registry, filed: dict[tuple[str, int], str], listed_books: set[tuple[str, int]]
+def misfiled(
+    reg: Registry,
+    p1: set[str],
+    filed: dict[tuple[str, int], str],
+    listed_books: set[tuple[str, int]],
 ) -> list[str]:
     parents = {entity.id: entity.parents for entity in reg.entities}
     by_book: dict[int, set[str]] = {}
@@ -250,10 +253,12 @@ def blocks_without_department(
         f"{entity} in {year}"
         for year, entities in by_book.items()
         for entity in entities
-        for parent in parents.get(entity, ())
-        if holds(parent, year)
-        and parent.value not in entities
+        if entity not in p1
         and (entity, year) not in listed_books
+        and not any(
+            holds(parent, year) and parent.value in p1 & entities
+            for parent in parents.get(entity, ())
+        )
     )
 
 
@@ -364,7 +369,7 @@ def test_a_department_with_no_parent_is_one_of_table_p_1_or_is_listed() -> None:
 
 def test_a_block_shares_its_book_with_its_department_or_is_listed() -> None:
     books = {(row["entity"], int(row["book"])) for row in listed()}
-    assert blocks_without_department(registry(), filed_headings(), books) == []
+    assert misfiled(registry(), table_p1_entities(), filed_headings(), books) == []
 
 
 def test_a_listed_department_prints_personal_services_only_where_its_row_says() -> None:
@@ -394,7 +399,7 @@ def test_a_department_under_a_second_id_is_named() -> None:
     assert unlisted_departments(plant, table_p1_entities(), listed_ids) == []
     ethics = sorted(year for (_, year), entity in filed.items() if entity == second)
     assert ethics
-    assert blocks_without_department(plant, filed, books) == [
+    assert misfiled(plant, table_p1_entities(), filed, books) == [
         f"{second} in {year}" for year in ethics
     ]
 
