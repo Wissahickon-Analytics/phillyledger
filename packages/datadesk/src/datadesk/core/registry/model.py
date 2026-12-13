@@ -1,4 +1,4 @@
-"""The registry's types: entities with dated names, table-scoped aliases, and relations.
+"""The registry's types: dated entities, table-scoped aliases, relations and resolutions.
 
 A department, fund or tax spelling lives only here, as an official name with fiscal years or as
 an alias that names its tables (design section 7.2). A row schema that names an entity carries
@@ -178,3 +178,51 @@ class LookupScope:
     table: str
     fiscal_year: int
     edition: Sha256
+
+
+class MatchedBy(StrEnum):
+    """Which spelling of the registry a label matched: an official name or a table's alias."""
+
+    NAME = "name"
+    ALIAS = "alias"
+
+
+@dataclass(frozen=True, slots=True)
+class Resolved:
+    """A label that one entity answers to where it is read.
+
+    Attributes
+    ----------
+    via : MatchedBy
+        The kind of spelling it matched. A label that is a name and an alias of the entity
+        matched its name.
+    """
+
+    entity_id: str
+    via: MatchedBy
+
+
+@dataclass(frozen=True, slots=True)
+class Unknown:
+    """A label that no entity answers to where it is read, as its text without marks."""
+
+    label: str
+
+
+@dataclass(frozen=True, slots=True)
+class Ambiguous:
+    """A label that two or more entities answer to where it is read.
+
+    Attributes
+    ----------
+    label : str
+        The label's text without marks.
+    candidates : tuple[str, ...]
+        The ids of the entities, sorted.
+    """
+
+    label: str
+    candidates: tuple[str, ...]
+
+
+Resolution = Resolved | Unknown | Ambiguous
