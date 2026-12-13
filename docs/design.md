@@ -762,10 +762,22 @@ class RowGrammar:
     repeats: Repeats = Unique()
 
     def __post_init__(self) -> None:
+        levels = ("root", *self.slots)
+        if len(set(levels)) != len(levels) or {"label", "occurrence"} & set(self.slots):
+            raise ValueError(f"{self.table}: a slot repeats or takes a reserved name: {levels}")
+        if isinstance(self.repeats, Occurrences) and self.repeats.block not in levels:
+            raise ValueError(f"{self.table}: occurrences are numbered in no slot: {self.repeats}")
         for rule in self.rules:
+            closes = () if isinstance(rule.closes, AllSlots) else rule.closes
             unknown = [k for k in rule.key if k != "label" and k not in self.slots]
+            unknown += [slot for slot in closes if slot not in self.slots]
             if unknown or (rule.opens is not None and rule.opens not in self.slots):
                 raise ValueError(f"{self.table}.{rule.name}: unknown slot {unknown or rule.opens}")
+            if rule.opens is not None and rule.closes != ():
+                raise ValueError(f"{self.table}.{rule.name}: a rule both opens and closes")
+            names = [*rule.key, *(name for name, _ in rule.fixed), "occurrence"]
+            if len(set(names)) != len(names):
+                raise ValueError(f"{self.table}.{rule.name}: key parts share a name: {names}")
 ```
 
 What these make impossible:
@@ -2433,10 +2445,7 @@ and the grammar's slots below it. Every level keeps a list of pending rows.
 A finding names `<doc sha8>:<table>:<printed label>` on the row's page, as `match_rows` does, and
 `duplicate_row` names the key on the page of the second row. Rows still pending when the walk
 ends have no parent. `read_grammar` does not read `RowGrammar.drop`, which is the table's
-`BodyRule.drop`. `RowGrammar` raises `ValueError` for a slot that repeats or is named `root`,
-`label` or `occurrence`, for an `Occurrences` block that is neither `root` nor a slot, and for a
-rule that names a slot the grammar lacks in `key`, `opens` or `closes`, that both opens and
-closes, or whose key part names repeat or include `occurrence`.
+`BodyRule.drop`.
 
 Rule 3 gives every category total its children, and rule 4 gives the grand total the category
 totals. Design C's grand total had no children because the category total had already cleared

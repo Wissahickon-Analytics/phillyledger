@@ -512,5 +512,5 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   `read_grammar`, built ahead of step 8 for the Budget in Brief obligation history
   (`docs/plans/bib-obligation-history.md`). Design section 3.1.1 holds the rules the build
   settled, and `docs/deviations/step-11.md` says why. Counted as design section 12 counts,
-  `grammar.py` holds 219 lines against its estimate of 260. The kit size report prints 3,007
+  `grammar.py` holds 221 lines against its estimate of 260. The kit size report prints 3,009
   lines, from 2,788, against its budget of 3,800.

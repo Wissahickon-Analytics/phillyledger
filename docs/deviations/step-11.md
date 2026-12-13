@@ -22,5 +22,5 @@ to `docs/plans/bib-obligation-history.md`.
   section 11.2's property says. `RowGrammar` refuses more declaration bugs than the design's
   check did, and `initial` refuses a slot the grammar lacks.
   `uv run pytest packages/checkedtables/tests/test_grammar.py` runs one test for each rule and
-  choice, and a Hypothesis test of keys and parents under `Unique()`. Design sections 3.1.1,
-  11.2, 11.4 and 18.4.
+  choice, and a Hypothesis test of keys and parents under `Unique()`. Design sections 2.1,
+  3.1.1, 11.2, 11.4 and 18.4.
