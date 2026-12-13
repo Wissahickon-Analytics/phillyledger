@@ -24,6 +24,7 @@ TITLE = "feat(datadesk): index fetched reports"
 # QCASH-Q05, QOBL-Q04: the cover prints "FOR THE PERIOD ENDING <Month> <D>, <YYYY>".
 # QOBL-Q02: a line break or U+00A0 may stand between any two of its words.
 PERIOD_ENDING = compile(r"(?i)\bPERIOD\s+ENDING\b(?:\s+(\w+)\s+(\d{1,2}),?\s+(\d{4})(?!\d))?")
+_STORE_KEY = compile(r"pdf/([0-9a-f]{2})/\1[0-9a-f]{62}\.pdf")
 
 
 @dataclass(frozen=True, slots=True)
@@ -42,26 +43,105 @@ class Fetched:
     page1_text: str | None
 
 
-@dataclass(frozen=True, slots=True)
-class StoreObject:
-    """A file to put in the archive bucket: its `Sha256`, and its key "pdf/<sha[:2]>/<sha>.pdf".
+class PeriodRefusal(StrEnum):
+    """Why a period reader cannot read a period from page 1. Each value is a finding code.
 
-    `dest_key` is plain text.
+    Attributes
+    ----------
+    UNREADABLE
+        The page has no caption, or has one with no date a program can read.
+    AMBIGUOUS
+        Two captions give different periods.
+    NOT_A_QUARTER_END
+        The printed date ends no quarter.
     """
 
+    UNREADABLE = "period_unreadable"
+    AMBIGUOUS = "period_ambiguous"
+    NOT_A_QUARTER_END = "period_not_a_quarter_end"
+
+
+class StoreKey(str):
+    """The archive bucket's key for one PDF, ``pdf/<the sha's first two characters>/<sha>.pdf``.
+
+    It equals its text, so the store takes it as a key. The constructor is the one builder, and
+    it checks the form, the two characters of the folder included.
+
+    Raises
+    ------
+    ValueError
+        When the value is not a `str` of that form, with a sha of 64 lowercase hex characters.
+        Code builds a key from a sha, so a bad one is a broken invariant, not a finding.
+    """
+
+    __slots__ = ()
+
+    def __new__(cls, text: str) -> "StoreKey":  # noqa: PYI034
+        """Build the key from the text the check matched, never from `str(text)`."""
+        checked = _STORE_KEY.fullmatch(text) if isinstance(text, str) else None
+        if checked is None:
+            raise ValueError(f"store key {text!r} is not pdf/<sha[:2]>/<sha>.pdf")
+        return super().__new__(cls, checked.group())
+
+    def __repr__(self) -> str:
+        """Return the expression that rebuilds this key, such as ``StoreKey('pdf/7c/...')``."""
+        return f"StoreKey({super().__repr__()})"
+
+
+@dataclass(frozen=True, slots=True)
+class StoreObject:
+    """A file to put in the archive bucket: its `Sha256`, and the key `pdf_key` gives it."""
+
     sha256: Sha256
-    dest_key: str
+    dest_key: StoreKey
+
+
+@dataclass(frozen=True, slots=True)
+class HttpFailure:
+    """A fetch that got no bytes, and the status its GET answered. Its code is "http_<status>"."""
+
+    status: int
+
+
+class Refusal(StrEnum):
+    """Why `plan_fetch` refuses bytes it got, other than a period reader's refusal.
+
+    Each value is the code that the fetch pull request's body prints.
+
+    Attributes
+    ----------
+    CONTENT_ALIAS
+        The sha is indexed under another edition (MSCH-Q01).
+    SUPERSEDED_SHA_RELISTED
+        The sha is a version of the edition that a newer version supersedes.
+    LISTED_BEFORE_CURRENT
+        New bytes listed before the edition's current version.
+    PERIOD_MISMATCH
+        Page 1 prints another period, and no PRINTED_PERIOD note clears it (QOBL-Q06).
+    PERIOD_UNSUPPORTED
+        The series has no period reader.
+    VERSIONS_OUT_OF_ORDER, SUPERSEDES_OUTSIDE_EDITION, TWO_CURRENT_VERSIONS, BROKEN_CHAIN
+        The index with the new line breaks that rule of `index_problem`, as `add_versions`
+        reports it.
+    """
+
+    CONTENT_ALIAS = "content_alias"
+    SUPERSEDED_SHA_RELISTED = "superseded_sha_relisted"
+    LISTED_BEFORE_CURRENT = "listed_before_current"
+    PERIOD_MISMATCH = "period_mismatch"
+    PERIOD_UNSUPPORTED = "period_unsupported"
+    VERSIONS_OUT_OF_ORDER = "versions_out_of_order"
+    SUPERSEDES_OUTSIDE_EDITION = "supersedes_outside_edition"
+    TWO_CURRENT_VERSIONS = "two_current_versions"
+    BROKEN_CHAIN = "broken_chain"
 
 
 @dataclass(frozen=True, slots=True)
 class Rejection:
-    """A fetch request whose bytes are not indexed, and why.
-
-    `reason` is a code such as "period_mismatch", "content_alias" or "http_404".
-    """
+    """A fetch request whose bytes are not indexed, and why."""
 
     request: FetchRequest
-    reason: str
+    reason: HttpFailure | PeriodRefusal | Refusal
 
 
 @dataclass(frozen=True, slots=True)
@@ -77,24 +157,6 @@ class FetchPlan:
     index_add: tuple[DocumentVersion, ...]
     rejections: tuple[Rejection, ...]
     pull_request: PullRequestPlan
-
-
-class PeriodRefusal(StrEnum):
-    """Why a period reader cannot read a period from page 1. Each value is a finding code.
-
-    Attributes
-    ----------
-    UNREADABLE
-        The page has no caption, or has one with no date a program can read.
-    AMBIGUOUS
-        Two captions give different dates.
-    NOT_A_QUARTER_END
-        The printed date ends no quarter.
-    """
-
-    UNREADABLE = "period_unreadable"
-    AMBIGUOUS = "period_ambiguous"
-    NOT_A_QUARTER_END = "period_not_a_quarter_end"
 
 
 def qcmr_period(page1_text: str) -> Period | PeriodRefusal:
@@ -199,7 +261,7 @@ def plan_fetch(
             case DocumentVersion() as version:
                 match add_versions(working, (version,)):
                     case Finding() as finding:
-                        rejections.append(Rejection(fetch.request, finding.code))
+                        rejections.append(Rejection(fetch.request, _reason(finding.code)))
                     case ArchiveIndex() as grown:
                         if working.by_sha(version.sha256) is None:
                             store.append(StoreObject(version.sha256, pdf_key(version.sha256)))
@@ -218,14 +280,14 @@ def _decide(
     request = fetch.request
     edition = request.edition
     if fetch.status != 200 or fetch.sha256 is None:
-        return Rejection(request, f"http_{fetch.status}")
+        return Rejection(request, HttpFailure(fetch.status))
     held = index.by_sha(fetch.sha256)
     current = index.current(edition)
     if held is not None:
         if held.edition != edition:
-            return Rejection(request, "content_alias")
+            return Rejection(request, Refusal.CONTENT_ALIAS)
         if held != current:
-            return Rejection(request, "superseded_sha_relisted")
+            return Rejection(request, Refusal.SUPERSEDED_SHA_RELISTED)
         if request.url in held.urls:
             return None
         return replace(held, urls=(request.url,), listed_at=request.listed_at)
@@ -236,9 +298,9 @@ def _decide(
         else confirm_period(edition.series, fetch.page1_text or "", edition, own_notes)
     )
     if isinstance(period, Finding):
-        return Rejection(request, period.code)
+        return Rejection(request, _reason(period.code))
     if current is not None and request.listed_at < current.listed_at:
-        return Rejection(request, "listed_before_current")
+        return Rejection(request, Refusal.LISTED_BEFORE_CURRENT)
     return DocumentVersion(
         sha256=fetch.sha256,
         edition=edition,
@@ -269,18 +331,37 @@ def _scanned(sha: Sha256, edition: EditionKey, records: RepoRecords) -> bool:
     )
 
 
-def pdf_key(sha: Sha256) -> str:
+def pdf_key(sha: Sha256) -> StoreKey:
     """Return the key under which the archive bucket keeps the PDF whose sha256 is `sha`.
 
     The key is ``pdf/<the sha's first two characters>/<sha>.pdf``. It is built from the sha
     alone, so one file's bytes have one key.
     """
-    return f"pdf/{sha[:2]}/{sha}.pdf"
+    return StoreKey(f"pdf/{sha[:2]}/{sha}.pdf")
+
+
+def _reason(code: str) -> PeriodRefusal | Refusal:
+    """Give the code of a finding of `confirm_period` or `add_versions` its member.
+
+    Both return a `Finding`, whose code is plain text. A code that is a member of neither list
+    raises ValueError, since it is a bug.
+    """
+    return PeriodRefusal(code) if code in PeriodRefusal else Refusal(code)
+
+
+def _code(reason: HttpFailure | PeriodRefusal | Refusal) -> str:
+    match reason:
+        case HttpFailure():
+            return f"http_{reason.status}"
+        case PeriodRefusal() | Refusal():
+            return reason.value
+        case unhandled:
+            assert_never(unhandled)
 
 
 def _body(added: Sequence[DocumentVersion], rejections: Sequence[Rejection]) -> str:
     lines = [f"{v.edition.id()} {v.sha256} {' '.join(v.urls)}" for v in added]
-    refused = [f"{r.request.edition.id()} {r.request.url} {r.reason}" for r in rejections]
+    refused = [f"{r.request.edition.id()} {r.request.url} {_code(r.reason)}" for r in rejections]
     return f"{_section('Index lines added', lines)}\n{_section('Rejected', refused)}"
 
 

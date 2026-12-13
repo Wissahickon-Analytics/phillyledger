@@ -24,7 +24,7 @@ from packages.datadesk.tests.shell.pdfs import text_pdf
 
 from checkedtables.refs import Sha256
 from datadesk.core.domain import ArchiveIndex, DocumentVersion, EditionKey, Period, Via
-from datadesk.core.fetch import Rejection
+from datadesk.core.fetch import PeriodRefusal, Refusal, Rejection
 from datadesk.core.index import parse_index, render_index
 from datadesk.core.watch import FetchRequest
 from datadesk.shell import cli
@@ -237,7 +237,7 @@ def test_fetching_the_same_listing_again_adds_nothing(tmp_path: Path) -> None:
     (unread,) = [report for report in reports(regrown) if report not in [*listed, new]]
     unread = replace(unread, cover="QUARTERLY CITY MANAGERS REPORT")
     request = FetchRequest(unread.edition, unread.url, unread.title, unread.listed_at, "new")
-    rejected = (Rejection(request, "period_unreadable"),)
+    rejected = (Rejection(request, PeriodRefusal.UNREADABLE),)
     http.bodies.update({LISTING_URL: feed_bytes(regrown), unread.url: unread.body})
     fourth = run(http, store, [*listed, new, unread], root)
     assert store.puts == puts_after_third
@@ -474,7 +474,7 @@ def test_an_edition_listed_at_a_url_another_edition_holds_is_fetched_and_judged_
     result = run(SavedHttp(folder), store, [march, december], root)
     request = FetchRequest(march.edition, march.url, march.title, march.listed_at, "new")
     if serves == "the_indexed_bytes":
-        assert result.plan.rejections == (Rejection(request, "content_alias"),)
+        assert result.plan.rejections == (Rejection(request, Refusal.CONTENT_ALIAS),)
         assert store.puts == []
         assert (root / INDEX_FILE).read_text() == index
     else:
