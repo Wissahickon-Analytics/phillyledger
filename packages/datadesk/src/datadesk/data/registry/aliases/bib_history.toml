@@ -1,0 +1,286 @@
+# Spellings that hold in the Budget in Brief's General Fund Obligation History alone: the
+# headings of docs/evidence/labeled/bib_history_headings.tsv that no name of their department
+# matches in the book's year. An alias holds from the first book that prints it to the last,
+# across the five scans of FY2011 to FY2015 where the books on both sides print it, and with no
+# end where the FY2009 or the FY2027 book prints it. Streets names Streets with Sanitation in
+# FY2018 to FY2025, as it does in Table P-1 (design section 7.2).
+
+[[alias]]
+entity = "phl_dept_auditing_city_controllers_office"
+label = "Auditing"
+tables = ["bib_history"]
+last_fy = 2010
+
+[[alias]]
+entity = "phl_dept_auditing_city_controllers_office"
+label = "Auditing (City Controller)"
+tables = ["bib_history"]
+first_fy = 2016
+
+[[alias]]
+entity = "phl_dept_board_of_revision_of_taxes"
+label = "Board of Revision of Taxes"
+tables = ["bib_history"]
+last_fy = 2010
+
+[[alias]]
+entity = "phl_dept_capital_program_office"
+label = "Capital Program Office"
+tables = ["bib_history"]
+last_fy = 2010
+
+[[alias]]
+entity = "phl_dept_city_commissioners_election_board"
+label = "City Commissioners"
+tables = ["bib_history"]
+
+[[alias]]
+entity = "phl_dept_city_planning_commission"
+label = "City Planning"
+tables = ["bib_history"]
+last_fy = 2010
+
+[[alias]]
+entity = "phl_dept_civil_service_commission"
+label = "Civil Service"
+tables = ["bib_history"]
+last_fy = 2010
+
+[[alias]]
+entity = "phl_dept_commerce"
+label = "Commerce"
+tables = ["bib_history"]
+first_fy = 2010
+last_fy = 2023
+
+[[alias]]
+entity = "phl_dept_fairmount_park"
+label = "Fairmount Park Commission"
+tables = ["bib_history"]
+last_fy = 2010
+
+[[alias]]
+entity = "phl_dept_finance"
+label = "Director of Finance"
+tables = ["bib_history"]
+last_fy = 2010
+
+[[alias]]
+entity = "phl_dept_fleet_management"
+label = "Fleet Management"
+tables = ["bib_history"]
+first_fy = 2022
+last_fy = 2022
+
+[[alias]]
+entity = "phl_dept_human_relations_commission"
+label = "Human Relations"
+tables = ["bib_history"]
+last_fy = 2010
+
+[[alias]]
+entity = "phl_dept_l_and_i_zoning_board_of_adjustment"
+label = "L&I-Zoning Board of Adjustments"
+tables = ["bib_history"]
+first_fy = 2016
+last_fy = 2019
+
+[[alias]]
+entity = "phl_dept_l_and_i_zoning_board_of_adjustment"
+label = "Zoning Bd. of Adj."
+tables = ["bib_history"]
+last_fy = 2010
+
+[[alias]]
+entity = "phl_dept_labor_mayors_office_of"
+label = "Labor"
+tables = ["bib_history"]
+first_fy = 2018
+last_fy = 2020
+
+[[alias]]
+entity = "phl_dept_labor_mayors_office_of"
+label = "Labor Relations"
+tables = ["bib_history"]
+last_fy = 2017
+
+[[alias]]
+entity = "phl_dept_licenses_and_inspections"
+label = "Licenses & Inspection"
+tables = ["bib_history"]
+last_fy = 2016
+
+[[alias]]
+entity = "phl_dept_licenses_and_inspections"
+label = "Licenses & Inspection"
+tables = ["bib_history"]
+first_fy = 2018
+
+[[alias]]
+entity = "phl_dept_managing_directors_office"
+label = "Managing Director"
+tables = ["bib_history"]
+
+[[alias]]
+entity = "phl_dept_mayors_office"
+label = "Mayor's Office"
+tables = ["bib_history"]
+last_fy = 2010
+
+[[alias]]
+entity = "phl_dept_mayors_office_of_community_empowerment_and_oppo"
+label = "Mayor's Office of Community Empowerment and Opportunity"
+tables = ["bib_history"]
+first_fy = 2016
+last_fy = 2017
+
+[[alias]]
+entity = "phl_dept_mayors_office_of_community_empowerment_and_oppo"
+label = "Mayor's Office of Community Services"
+tables = ["bib_history"]
+first_fy = 2010
+last_fy = 2010
+
+[[alias]]
+entity = "phl_dept_mayors_office_of_community_empowerment_and_oppo"
+label = "Office of Community Empowerment and Opportunity"
+tables = ["bib_history"]
+first_fy = 2018
+
+[[alias]]
+entity = "phl_dept_mayors_office_of_transportation_and_utilities"
+label = "Office of Transportation & Utilities"
+tables = ["bib_history"]
+first_fy = 2018
+last_fy = 2018
+
+[[alias]]
+entity = "phl_dept_mural_arts_program"
+label = "Mayor - Mural Arts Program"
+tables = ["bib_history"]
+last_fy = 2010
+
+[[alias]]
+entity = "phl_dept_neighborhood_community_action_centers"
+label = "Neighborhood Community Action Centers"
+tables = ["bib_history"]
+first_fy = 2026
+
+[[alias]]
+entity = "phl_dept_office_of_arts_and_culture"
+label = "Office of Arts & Culture & the Creative Economy"
+tables = ["bib_history"]
+first_fy = 2016
+last_fy = 2022
+
+[[alias]]
+entity = "phl_dept_office_of_arts_and_culture"
+label = "Office of Arts & Culture& the Creative Economy"
+tables = ["bib_history"]
+first_fy = 2010
+last_fy = 2010
+
+[[alias]]
+entity = "phl_dept_office_of_arts_and_culture"
+label = "Office of Arts and Culture and the Creative Economy"
+tables = ["bib_history"]
+first_fy = 2025
+
+[[alias]]
+entity = "phl_dept_office_of_behavioral_health_and_intellectual_dis"
+label = "Office of Behavioral Health / Mental Retardation Services"
+tables = ["bib_history"]
+last_fy = 2010
+
+[[alias]]
+entity = "phl_dept_office_of_behavioral_health_and_intellectual_dis"
+label = "Office of Behavioral Health and Intellectual disAbility"
+tables = ["bib_history"]
+first_fy = 2016
+
+[[alias]]
+entity = "phl_dept_office_of_community_schools_and_pre_k"
+label = "Mayor - Office of Community Schools & Pre-K"
+tables = ["bib_history"]
+first_fy = 2017
+last_fy = 2017
+
+[[alias]]
+entity = "phl_dept_office_of_homeless_services"
+label = "Office of Supportive Housing"
+tables = ["bib_history"]
+last_fy = 2010
+
+[[alias]]
+entity = "phl_dept_office_of_homeless_services"
+label = "Office of Supportive Housing"
+tables = ["bib_history"]
+first_fy = 2017
+last_fy = 2017
+
+[[alias]]
+entity = "phl_dept_office_of_housing_and_community_development"
+label = "Office of Housing and Comm. Dev."
+tables = ["bib_history"]
+last_fy = 2010
+
+[[alias]]
+entity = "phl_dept_office_of_housing_and_community_development"
+label = "Office of Housing and Community Development"
+tables = ["bib_history"]
+first_fy = 2016
+last_fy = 2019
+
+[[alias]]
+entity = "phl_dept_office_of_human_resources"
+label = "Personnel"
+tables = ["bib_history"]
+first_fy = 2010
+last_fy = 2010
+
+[[alias]]
+entity = "phl_dept_office_of_innovation_and_technology"
+label = "Managing Director - Office of Technology"
+tables = ["bib_history"]
+last_fy = 2009
+
+[[alias]]
+entity = "phl_dept_office_of_planning_and_development"
+label = "Mayor - Planning and Development"
+tables = ["bib_history"]
+first_fy = 2017
+last_fy = 2017
+
+[[alias]]
+entity = "phl_dept_office_of_the_chief_administrative_officer"
+label = "Mayor - Office of the Chief Administrative Officer"
+tables = ["bib_history"]
+first_fy = 2017
+last_fy = 2017
+
+[[alias]]
+entity = "phl_dept_office_of_the_chief_administrative_officer"
+label = "Office of the Chief Administrative Officer"
+tables = ["bib_history"]
+first_fy = 2018
+last_fy = 2020
+
+[[alias]]
+entity = "phl_dept_office_of_the_inspector_general"
+label = "Office of the Inspector General"
+tables = ["bib_history"]
+first_fy = 2010
+last_fy = 2010
+
+[[alias]]
+entity = "phl_group_city_representative_commerce"
+label = "City Representative/Commerce"
+tables = ["bib_history"]
+last_fy = 2009
+
+[[alias]]
+entity = "phl_group_streets_sanitation"
+label = "Streets"
+tables = ["bib_history"]
+first_fy = 2018
+last_fy = 2025

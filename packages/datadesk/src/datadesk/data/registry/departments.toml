@@ -368,3 +368,200 @@ names = [{ value = "Youth Commission" }]
 [[department]]
 id = "phl_dept_zoning_code_commission"
 names = [{ value = "Zoning Code Commission" }]
+
+# Departments that Table P-1 never prints. The Budget in Brief's obligation history prints each
+# in every text book, and docs/evidence/labeled/bib_history_departments.tsv lists them with their
+# pages (shape 9 of docs/plans/bib-obligation-history.md).
+
+[[department]]
+id = "phl_dept_art_museum"
+names = [{ value = "Art Museum" }]
+
+[[department]]
+id = "phl_dept_sinking_fund_commission"
+names = [
+  { value = "Debt Service (Sinking Fund)", last_fy = 2010 },
+  { value = "Sinking Fund Commission (Debt Service)", first_fy = 2016 },
+]
+
+# BIB-Q48: the blocks that the obligation history prints under a department, each an entity
+# with its parent. The FY2009 and FY2010 books print some without the department's name, as
+# "Refunds" for "Finance-Refunds". Disposal sits under Streets with Sanitation, which its books
+# print as "Streets", through FY2025, and under Sanitation from FY2026.
+
+[[department]]
+id = "phl_defender_association"
+names = [{ value = "Managing Director-Defenders Association", first_fy = 2024 }]
+parents = [{ value = "phl_dept_managing_directors_office" }]
+
+[[department]]
+id = "phl_dept_commerce_convention_center_subsidy"
+names = [
+  { value = "Convention Center Subsidy", last_fy = 2010 },
+  { value = "Commerce-Convention Center Subsidy", first_fy = 2016 },
+]
+parents = [{ value = "phl_dept_commerce" }]
+
+[[department]]
+id = "phl_dept_commerce_economic_stimulus"
+names = [{ value = "Commerce-Economic Stimulus" }]
+parents = [{ value = "phl_dept_commerce" }]
+
+[[department]]
+id = "phl_dept_finance_budget_stabilization"
+names = [{ value = "Finance-Budget Stabilization", first_fy = 2020 }]
+parents = [{ value = "phl_dept_finance" }]
+
+[[department]]
+id = "phl_dept_finance_community_college_subsidy"
+names = [
+  { value = "Community College Subsidy", last_fy = 2010 },
+  { value = "Finance-Community College Subsidy", first_fy = 2016 },
+]
+parents = [{ value = "phl_dept_finance" }]
+
+[[department]]
+id = "phl_dept_finance_employee_benefits"
+names = [{ value = "Finance-Employee Benefits" }]
+parents = [{ value = "phl_dept_finance" }]
+
+[[department]]
+id = "phl_dept_finance_hero_scholarship_awards"
+names = [
+  { value = "Hero Scholarship Awards", last_fy = 2010 },
+  { value = "Finance-Hero Scholarship Awards", first_fy = 2016 },
+]
+parents = [{ value = "phl_dept_finance" }]
+
+[[department]]
+id = "phl_dept_finance_refunds"
+names = [
+  { value = "Refunds", last_fy = 2010 },
+  { value = "Finance-Refunds", first_fy = 2016 },
+]
+parents = [{ value = "phl_dept_finance" }]
+
+[[department]]
+id = "phl_dept_finance_reg_32_disability"
+names = [{ value = "Finance-Reg #32", first_fy = 2019 }]
+parents = [{ value = "phl_dept_finance" }]
+
+[[department]]
+id = "phl_dept_finance_school_district_contribution"
+names = [
+  { value = "Finance-Contribution to School District", last_fy = 2010 },
+  { value = "Finance-School District Contribution", first_fy = 2016 },
+]
+parents = [{ value = "phl_dept_finance" }]
+
+[[department]]
+id = "phl_dept_finance_witness_fees"
+names = [
+  { value = "Witness Fees", last_fy = 2010 },
+  { value = "Finance-Witness Fees", first_fy = 2016 },
+]
+parents = [{ value = "phl_dept_finance" }]
+
+[[department]]
+id = "phl_dept_fleet_vehicle_lease_purchase"
+names = [
+  { value = "Fleet Management -Vehicle Purch.", last_fy = 2010 },
+  { value = "Fleet Management -Vehicle Lease/Purch.", first_fy = 2016, last_fy = 2022 },
+  { value = "Fleet Services -Vehicle Lease/Purch.", first_fy = 2023 },
+]
+parents = [{ value = "phl_dept_fleet_management" }]
+
+[[department]]
+id = "phl_dept_licenses_and_inspections_demolition"
+names = [{ value = "Licenses & Inspection-Demolition", last_fy = 2009 }]
+parents = [{ value = "phl_dept_licenses_and_inspections" }]
+
+[[department]]
+id = "phl_dept_managing_director_legal_services"
+names = [
+  { value = "Legal Services", last_fy = 2010 },
+  { value = "Managing Director-Legal Services", first_fy = 2016, last_fy = 2023 },
+]
+parents = [{ value = "phl_dept_managing_directors_office" }]
+
+[[department]]
+id = "phl_dept_mayors_office_scholarships"
+names = [
+  { value = "Mayor - Scholarships", last_fy = 2010 },
+  { value = "Mayor's Office - Scholarships", first_fy = 2016, last_fy = 2026 },
+]
+parents = [{ value = "phl_dept_mayors_office" }]
+
+[[department]]
+id = "phl_dept_office_of_prison_oversight"
+names = [{ value = "Office of Public Safety- Office of Prison Oversight", first_fy = 2026 }]
+parents = [{ value = "phl_dept_office_of_public_safety" }]
+
+[[department]]
+id = "phl_dept_oit_911"
+names = [{ value = "Office of Innovation and Technology-911", first_fy = 2019 }]
+parents = [{ value = "phl_dept_office_of_innovation_and_technology" }]
+
+[[department]]
+id = "phl_dept_public_property_septa_subsidy"
+names = [{ value = "Public Property-SEPTA Subsidy" }]
+parents = [{ value = "phl_dept_public_property" }]
+
+[[department]]
+id = "phl_dept_public_property_space_rentals"
+names = [{ value = "Public Property-Space Rentals" }]
+parents = [{ value = "phl_dept_public_property" }]
+
+[[department]]
+id = "phl_dept_public_property_telecommunications"
+names = [{ value = "Public Property-Telecomm.", last_fy = 2010 }]
+parents = [{ value = "phl_dept_public_property" }]
+
+[[department]]
+id = "phl_dept_public_property_utilities"
+names = [{ value = "Public Property-Utilities" }]
+parents = [{ value = "phl_dept_public_property" }]
+
+[[department]]
+id = "phl_dept_streets_disposal"
+names = [
+  { value = "Streets-Disposal", first_fy = 2019, last_fy = 2025 },
+  { value = "Sanitation-Disposal", first_fy = 2026 },
+]
+parents = [
+  { value = "phl_group_streets_sanitation", last_fy = 2025 },
+  { value = "phl_dept_streets_sanitation", first_fy = 2026 },
+]
+
+[[department]]
+id = "phl_finance_housing_trust_payment"
+names = [{ value = "Finance-Payment to Housing Trust Fund", first_fy = 2026 }]
+parents = [{ value = "phl_dept_finance" }]
+
+[[department]]
+id = "phl_finance_indemnities"
+names = [
+  { value = "Indemnities", last_fy = 2010 },
+  { value = "Finance-Indemnities", first_fy = 2016 },
+]
+parents = [{ value = "phl_dept_finance" }]
+
+[[department]]
+id = "phl_finance_pgw_rental_reimbursement"
+names = [{ value = "Finance-PGW Reimbursement", last_fy = 2010 }]
+parents = [{ value = "phl_dept_finance" }]
+
+[[department]]
+id = "phl_managing_director_citizens_police_oversight_commission"
+names = [{ value = "Managing Director-Citizens Police Oversight Commission", first_fy = 2023 }]
+parents = [{ value = "phl_dept_managing_directors_office" }]
+
+[[department]]
+id = "phl_managing_director_clean_and_green"
+names = [{ value = "Managing Director-Clean & Green", first_fy = 2025 }]
+parents = [{ value = "phl_dept_managing_directors_office" }]
+
+[[department]]
+id = "phl_managing_director_public_safety"
+names = [{ value = "Managing Director-Public Safety", first_fy = 2025 }]
+parents = [{ value = "phl_dept_managing_directors_office" }]
