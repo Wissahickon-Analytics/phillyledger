@@ -6305,7 +6305,7 @@ kit size report that CI prints does.
 | `core/tables/sales.py` | sales tax by sector | 100 |
 | `core/tables/rtt.py` | realty transfer tax, `split_zones`, `cross_checks` | 150 |
 | `core/tables/bib_common.py` | Budget in Brief title band, body rule and the join of a wrapped heading | 60 |
-| `core/tables/bib_history.py` | general fund obligation history | 100 |
+| `core/tables/bib_history.py` | general fund obligation history: its eras, `measures`, `checks_for` and `parse` | 100 |
 | `core/tables/bib_fund_summary.py` | operating fund summary | 100 |
 | `core/tables/bib_revenue_schedule.py` | revenue schedules, `grammar_for`, `SCAN_SUB_BANNERS` | 140 |
 | `core/tables/bib_cross.py` | cross-table checks (section 5.4) | 60 |
