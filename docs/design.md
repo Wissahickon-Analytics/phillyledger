@@ -2390,27 +2390,52 @@ date, and a measure's year lives in `datadesk`.
 `read_grammar` reads open tables. It walks rows in print order with an implicit `root` level
 and the grammar's slots below it. Every level keeps a list of pending rows.
 
-1. A row takes the first rule whose pattern, `values` and `style` match. If a rule needs a style
-   and the row's `bold` is `None`, the row gets a BLOCK `style_unavailable` finding and matches
-   nothing (change 5).
+1. A row takes the first rule whose pattern, `values` and `style` match. A pattern matches at the
+   start of `Label.text`, ignoring case, and `Values.PRESENT` holds when `RawRow.has_values()`
+   does. A rule whose style the row's `bold` contradicts does not match, and the next rule is
+   tried. If the first rule whose pattern and values match needs a style and the row's `bold` is
+   `None`, the row gets a BLOCK `style_unavailable` finding and matches nothing (change 5).
 2. `opens=X`. If X is open with the same normalized label, the slot continues. A continuation
-   page that reprints its banners keeps one block (SUPOP-Q20, from A). If X is open with another
-   label, X and every deeper slot close without a closing row; their pending rows move up one
-   level. Then X opens. A valued opener (a bold department line in FY2010 Water) owns its slot.
+   page that reprints its banners keeps one block (SUPOP-Q20, from A). A value-less row that
+   continues its slot makes no row and gets a WARN `continued_heading`. A valued one is keyed as
+   an opener is, and the slot keeps its owner. If X is open with another label, X and every
+   deeper slot close without a closing row; their pending rows move up one level, to the
+   innermost open level outer to the slot. When X is not open, the open slots deeper than X close
+   the same way. Then X opens, and the opener joins the pending list of the level above X. A
+   valued opener (a bold department line in FY2010 Water) owns its slot. When that slot closes,
+   by rule 2, 3 or 4, its pending rows get the owner as parent.
 3. `closes=(X, ...)`. The rows pending in X and its deeper slots get this row as parent. Those
    slots close. If the slot had a valued owner, the owner is not overridden by a later closer.
-   The closing row joins the pending list of the level above.
+   The closing row joins the pending list of the level above. When X is not open, the open slots
+   deeper than X close, and the closing row still joins the level above X.
 4. `closes=AllSlots()`. Every level closes, root included. Root's pending rows get this row as
    parent. Root reopens at once, empty, and the closing row joins it (from A's `Grand`).
-5. An item, breakdown or memo row joins the pending list of the innermost open level.
-6. A heading row has no parent and joins no pending list.
+5. An item, breakdown or memo row joins the pending list of the innermost open level. So does a
+   total or subtotal row that neither opens nor closes.
+6. A heading row has no parent and joins no pending list, whether it opens a slot or not.
 7. A row no rule matches gets a BLOCK `unknown_row` finding and joins nothing.
-8. Keys come from slot values, the normalized label and `fixed`. Under `Unique()`, a repeated key
-   is `duplicate_row`. Under `Occurrences(block)`, every key that repeats inside one value of the
-   block slot gets an `("occurrence", n)` part in print order. A key that does not repeat gets
-   none (change 6).
-9. `initial` opens slots before the first row. The supplemental activity tables use it to seed
-   the agency slot from a single-agency fund banner (ENT-Q32, SUPOP-Q07).
+8. Keys come from slot values, the normalized label and `fixed`. A slot's value is its opener's
+   normalized label. A key part named by a slot is read before the row closes anything, and an
+   opener reads the slots open after it opens, its own included. A rule with no `key` and no
+   `fixed` keys by every such open slot, as a heading does. A row whose key names a slot that is
+   not open gets a BLOCK `unkeyed_row` finding, joins nothing, and opens and closes nothing. Under
+   `Unique()`, a repeated key is `duplicate_row`. Under `Occurrences(block)`, every key that
+   repeats inside one value of the block slot gets an `("occurrence", n)` part in print order. A
+   key that does not repeat gets none (change 6). `Occurrences("root")` numbers across the whole
+   table. A row keyed while the block slot is closed is numbered alone, and a key that still
+   repeats is `duplicate_row` there too.
+9. `initial` opens slots before the first row, in the grammar's slot order, each value passed
+   through `normalize_label`. The supplemental activity tables use it to seed the agency slot from
+   a single-agency fund banner (ENT-Q32, SUPOP-Q07). An `initial` slot that the grammar lacks, or
+   one named twice, is a `ValueError`.
+
+A finding names `<doc sha8>:<table>:<printed label>` on the row's page, as `match_rows` does, and
+`duplicate_row` names the key on the page of the second row. Rows still pending when the walk
+ends have no parent. `read_grammar` does not read `RowGrammar.drop`, which is the table's
+`BodyRule.drop`. `RowGrammar` raises `ValueError` for a slot that repeats or is named `root`,
+`label` or `occurrence`, for an `Occurrences` block that is neither `root` nor a slot, and for a
+rule that names a slot the grammar lacks in `key`, `opens` or `closes`, that both opens and
+closes, or whose key part names repeat or include `occurrence`.
 
 Rule 3 gives every category total its children, and rule 4 gives the grand total the category
 totals. Design C's grand total had no children because the category total had already cleared
@@ -5823,7 +5848,8 @@ and decision 26 keeps the Parquet encoder in the core with those reads as its na
 - Every word lands in exactly one line.
 - No ink lost (from A). On any generated table page, every word ends in exactly one place. That
   is a header line, a cell or the label of an assembled row (a prefix included), declared
-  furniture, or a stray-word, unknown-row or ambiguous-row finding.
+  furniture, or a stray-word, unknown-row, ambiguous-row, style-unavailable, unkeyed-row or
+  continued-heading finding.
 - A total row is never one of its own parts, for every `RowSel` case.
 - Every TOTAL or SUBTOTAL row in an assembled table has children or holds no Amount. The one
   exception is a row that a declared `ColumnSum` or `CellsEqual` names as total.
@@ -5984,6 +6010,8 @@ def test_closed_lists_are_pinned() -> None:
                                                    "percent_sign", "grouping", "decimals",
                                                    "font_code", "reviewed_null",
                                                    "low_confidence"]
+    assert [v.value for v in Values] == ["any", "present", "absent"]
+    assert [s.value for s in Style] == ["any", "bold", "not_bold"]
     assert [k.value for k in Kind] == ["actual", "budget", "projection"]
     assert [v.value for v in Version] == ["none", "adopted", "revised", "proposed", "target"]
     assert [w.value for w in Window] == ["month", "quarter", "fiscal_ytd", "calendar_ytd",
@@ -7311,7 +7339,8 @@ each at the step that first needs it:
   table. Step 6 ships files, a manifest, a checksum command and the read-back test.
 - `suggest.py` (210) at step 8, for the cash identities, the first not already known.
 - `acks_migrate.py` (140) at step 7, where the seven historical acknowledgments are.
-- `grammar.py` (260) at step 8, for O-2.
+- `grammar.py` (260) was built ahead of step 8, for the Budget in Brief obligation history
+  (`docs/plans/bib-obligation-history.md`, BH-A).
 - The parse-result cache is dropped for correctness, not time. Its key left out the table name
   and the comparison word keys, and a parser run over cached words is quick. The word cache
   stays. If builds become slow, the cache returns with those fields in its key.

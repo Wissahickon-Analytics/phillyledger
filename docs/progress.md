@@ -507,3 +507,10 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   199 (290), `assemble` 150 (140), `kinds` 31 (40), and `columns` 267, which keeps the caption
   each column prints. `assemble` runs 10 lines past its estimate, most of them the
   formatter's one line for each argument of `Row`.
+- **The row grammar is built** (December 12, 2026, BH-A). `checkedtables.grammar` holds
+  `Values`, `Style`, `AllSlots`, `RowRule`, `Unique`, `Occurrences`, `RowGrammar` and
+  `read_grammar`, built ahead of step 8 for the Budget in Brief obligation history
+  (`docs/plans/bib-obligation-history.md`). Design section 3.1.1 holds the rules the build
+  settled, and `docs/deviations/step-11.md` says why. Counted as design section 12 counts,
+  `grammar.py` holds 219 lines against its estimate of 260. The kit size report prints 3,007
+  lines, from 2,788, against its budget of 3,800.
