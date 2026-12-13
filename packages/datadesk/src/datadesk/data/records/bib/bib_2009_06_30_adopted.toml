@@ -46,7 +46,7 @@ page = 77
 printed = "Personal Services"
 value = "prior_actual"
 row = "class=phl_class_personal_services|dept=phl_dept_mayors_office_of_transportation_and_utilities"
-reason = "Under Mayor's Office of Transportation and Utilities the line prints 0 under the first change and 500,000 and 500,000 under the second change and the budget, and no number under Actual Obligations or Estimated Obligations, and the page prints the label on seven rows. The BH-D build saw the blank on a 200 dpi crop of the page on December 13, 2026 (docs/plans/bib-obligation-history.md, fact 8)."
+reason = "Under Mayor's Office of Transportation the line prints 0 under the first change and 500,000 and 500,000 under the second change and the budget, and no number under Actual Obligations or Estimated Obligations, and the page prints the label on seven rows. The BH-D build saw the blank on a 200 dpi crop of the page on December 13, 2026 (docs/plans/bib-obligation-history.md, fact 8)."
 
 [[note]]
 id = "bib_2009_06_30_adopted_transportation_personal_services_estimate_blank"
@@ -56,4 +56,4 @@ page = 77
 printed = "Personal Services"
 value = "estimate"
 row = "class=phl_class_personal_services|dept=phl_dept_mayors_office_of_transportation_and_utilities"
-reason = "Under Mayor's Office of Transportation and Utilities the line prints 0 under the first change and 500,000 and 500,000 under the second change and the budget, and no number under Actual Obligations or Estimated Obligations, and the page prints the label on seven rows. The BH-D build saw the blank on a 200 dpi crop of the page on December 13, 2026 (docs/plans/bib-obligation-history.md, fact 8)."
+reason = "Under Mayor's Office of Transportation the line prints 0 under the first change and 500,000 and 500,000 under the second change and the budget, and no number under Actual Obligations or Estimated Obligations, and the page prints the label on seven rows. The BH-D build saw the blank on a 200 dpi crop of the page on December 13, 2026 (docs/plans/bib-obligation-history.md, fact 8)."
