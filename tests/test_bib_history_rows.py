@@ -11,8 +11,8 @@ from re import compile
 from tests.test_registry_data import DATA, REPO, registry, versions
 
 from checkedtables.cells import Amount, Blank
-from checkedtables.columns import choose_era
-from checkedtables.lines import lines_text
+from checkedtables.columns import Lane, choose_era
+from checkedtables.lines import Line, lines_text
 from checkedtables.refs import Box, WordRef
 from checkedtables.table import Finding, Row, RowKey, RowKind, Severity, Table
 from checkedtables.text import normalize_label
@@ -137,6 +137,17 @@ BLANKS = {
     (2009, 77, "Personal Services", "estimate"),
     (2016, 81, "Payments to Other Funds", "budget"),
     (2021, 79, "Contrib., Indemnities & Taxes", "estimate"),
+}
+
+# The words each column prints below its year, read from the pages and not from the parser.
+CAPTIONS = {
+    "prior_actual": "Actual Obligations",
+    "prior_increase": "Increase/ (Decrease)",
+    "prior_adopted": "Adopted Obligations",
+    "estimate_increase": "Increase/ (Decrease)",
+    "estimate": "Estimated Obligations",
+    "budget_increase": "Increase/ (Decrease)",
+    "budget": "Adopted Budget",
 }
 
 
@@ -388,10 +399,34 @@ def test_a_department_under_a_second_id_is_named() -> None:
     ]
 
 
+def is_years(line: Line) -> bool:
+    return all(YEAR.fullmatch(word.text) for word in line.words)
+
+
+def printed_over(lane: Lane, lines: Iterable[Line]) -> list[str]:
+    return [
+        word.text
+        for line in lines
+        for word in line.words
+        if lane.x0 < (word.box.x0 + word.box.x1) / 2 <= lane.x1
+    ]
+
+
 def test_each_text_book_has_the_layout_its_caption_line_prints() -> None:
     layouts = {year: table(year).era for year in BOOKS}
     assert layouts == {**dict.fromkeys(BOOKS, "five"), 2026: "six", 2027: "seven"}
     assert Counter(layouts.values()) == {"five": 12, "six": 1, "seven": 1}
+    for year in BOOKS:
+        (cut,) = parsed(year).cuts
+        for page in cut.pages:
+            (at,) = [i for i, line in enumerate(page.header) if is_years(line)]
+            under: list[tuple[str, str]] = []
+            for column, lane in page.binding.columns:
+                assert lane is not None, (year, page.number, column.name)
+                under.append((column.name, " ".join(printed_over(lane, page.header[at + 1 :]))))
+            bound = [name for name, _ in page.binding.captions]
+            assert bound == [name for name, _ in under], (year, page.number)
+            assert under == [(name, CAPTIONS[name]) for name, _ in under], (year, page.number)
 
 
 def test_a_five_column_header_dated_fy2027_is_out_of_range() -> None:
@@ -410,18 +445,10 @@ def test_each_value_column_prints_its_fiscal_year() -> None:
     for year in BOOKS:
         (cut,) = parsed(year).cuts
         for page in cut.pages:
-            (years,) = [
-                line
-                for line in page.header
-                if all(YEAR.fullmatch(word.text) for word in line.words)
-            ]
+            (years,) = [line for line in page.header if is_years(line)]
             for column, lane in page.binding.columns:
                 assert lane is not None, (year, page.number, column.name)
-                over = [
-                    int(word.text)
-                    for word in years.words
-                    if lane.x0 < (word.box.x0 + word.box.x1) / 2 <= lane.x1
-                ]
+                over = [int(text) for text in printed_over(lane, [years])]
                 printed = [year + offsets[column.name]] if column.name in offsets else []
                 assert over == printed, (year, page.number, column.name)
 
