@@ -274,6 +274,13 @@ def test_a_row_takes_the_first_rule_whose_pattern_values_and_style_match() -> No
         rules=(
             RowRule("total", TOTAL, r"total\b", values=PRESENT, fixed=(("line", "total"),)),
             RowRule(
+                "services",
+                ITEM,
+                r"personal\s+services$",
+                values=PRESENT,
+                fixed=(("line", "personal_services"),),
+            ),
+            RowRule(
                 "banner",
                 SUBTOTAL,
                 r".+",
@@ -283,24 +290,29 @@ def test_a_row_takes_the_first_rule_whose_pattern_values_and_style_match() -> No
                 fixed=(("weight", "bold"),),
             ),
             RowRule("item", ITEM, r".+", values=PRESENT, key=("label",)),
+            RowRule("refine", HEADING, r".+", values=ABSENT, style=Style.NOT_BOLD, key=("label",)),
             RowRule("note", RowKind.MEMO, r".+", values=ABSENT, key=("label",)),
         ),
     )
     lines = (
         row("TOTAL", "9"),
         row("Grand Total", "9"),
+        row("Personal Services (1)", "3"),
         row("Parks", "4", bold=True),
         row("Roads", "5"),
-        row("Lights"),
+        row("Federal:"),
+        row("Health", bold=True),
     )
     matched = read_grammar(lines, grammar)
     assert matched.findings == ()
     assert [(r.kind, r.key) for r in matched.rows] == [
         (TOTAL, RowKey.of(line="total")),
         (ITEM, label("grand total")),
+        (ITEM, RowKey.of(line="personal_services")),
         (SUBTOTAL, RowKey.of(label="parks", weight="bold")),
         (ITEM, label("roads")),
-        (RowKind.MEMO, label("lights")),
+        (HEADING, label("federal")),
+        (RowKind.MEMO, label("health")),
     ]
 
 
@@ -507,6 +519,20 @@ def test_an_item_breakdown_or_memo_row_joins_the_innermost_open_level() -> None:
     ]
 
 
+def test_a_total_that_neither_opens_nor_closes_joins_the_innermost_open_level() -> None:
+    collections = RowRule(
+        "collections", TOTAL, r"total collections$", values=PRESENT, key=("dept", "label")
+    )
+    lines = (row("Parks"), row("Total collections", "1"), row("Sub-Total", "1"))
+    matched = read_grammar(lines, replace(DEPT, rules=(collections, *DEPT.rules)))
+    assert matched.findings == ()
+    assert placed(matched) == [
+        ("Parks", RowKey.of(dept="parks"), None),
+        ("Total collections", RowKey.of(dept="parks", label="total collections"), sub("parks")),
+        ("Sub-Total", sub("parks"), None),
+    ]
+
+
 def test_a_heading_has_no_parent_and_joins_no_level() -> None:
     lines = (
         row("Note on funds"),
@@ -673,6 +699,8 @@ def test_initial_opens_slots_before_the_first_row() -> None:
     ]
     with pytest.raises(ValueError, match="initial"):
         read_grammar(lines, SUPP, (("fund", "Water"),))
+    with pytest.raises(ValueError, match="initial"):
+        read_grammar(lines, BIB, (("dept", "Parks"), ("dept", "Roads")))
 
 
 def test_the_supplemental_revenues_grammar_hangs_each_row_under_its_total() -> None:
