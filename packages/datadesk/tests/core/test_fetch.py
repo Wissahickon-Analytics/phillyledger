@@ -698,3 +698,34 @@ def test_a_cover_with_no_fiscal_year_is_unreadable(page1: str) -> None:
     assert bib_period(page1) is PeriodRefusal.UNREADABLE
     finding = confirm_period("bib", page1, bib_book(2027), ())
     assert finding_code(finding, bib_book(2027)) == "period_unreadable"
+
+
+@pytest.mark.parametrize(
+    ("printed", "sha", "listed"),
+    [
+        pytest.param(
+            2026,
+            Sha256("cd108e297a5fb149feb62679e07bc2ce016df6b2455fadb05a7945e484a713bf"),
+            2027,
+            id="the_fy2026_book_listed_as_fy2027",
+        ),
+        pytest.param(
+            2027,
+            Sha256("d04593e96bb2c09337ff7967db0a1a22ee5756424deecfdc9a4e1230ad457f32"),
+            2026,
+            id="the_fy2027_book_listed_as_fy2026",
+        ),
+    ],
+)
+def test_a_budget_in_brief_cover_of_another_fiscal_year_is_a_period_mismatch(
+    printed: int, sha: Sha256, listed: int
+) -> None:
+    book = bib_book(listed)
+    assert finding_code(confirm_period("bib", COVERS[printed], book, ()), book) == "period_mismatch"
+    title = f"Mayor's Operating Budget in Brief for FY{listed} as Approved by Council"
+    request = FetchRequest(
+        book, f"{MEDIA}/20260715095721/fy{listed}.pdf", title, "20260715095721", "new"
+    )
+    plan = plan_fetch([ok(request, sha, COVERS[printed])], EMPTY, (), NO_RECORDS)
+    assert plan.rejections == (Rejection(request, Refusal.PERIOD_MISMATCH),)
+    assert written(plan) == ((), (), ())
