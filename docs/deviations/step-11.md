@@ -41,5 +41,6 @@ to `docs/plans/bib-obligation-history.md`.
   prints. `UNSTAGED` is now returned, by `bib_title`. A run of `fetch_command` for `bib` on a
   saved folder of the 19 adopted books, copied from the old repo, indexed the 19, each
   `whole` and `publisher`, rejected the 16 proposed links as `http_404`, and added nothing on a
-  second run. The five scans of FY2011 to FY2015 each have a `[[word_source]]` record, so
+  second run. `datadesk fetch bib --saved` on the City's files, saved through Chrome on
+  December 12, 2026, wrote the same index bytes. The five scans of FY2011 to FY2015 each have a `[[word_source]]` record, so
   their lines hold no printed period. Sections 3.2 and 6.3.
