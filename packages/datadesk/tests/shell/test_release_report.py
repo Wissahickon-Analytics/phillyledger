@@ -34,7 +34,7 @@ def test_a_first_release_s_report_prints_counts_and_no_added_row() -> None:
     created = datetime(2026, 12, 1, 12, 0, tzinfo=UTC)
     inputs = ReleaseInputs(
         checked_editions([EDITION]),
-        repo().catalog.datasets,
+        (repo().catalog.dataset(DATASET),),
         None,
         ReleaseId("2026.12.01"),
         created,

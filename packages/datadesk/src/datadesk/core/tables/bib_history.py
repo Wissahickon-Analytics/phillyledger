@@ -18,6 +18,7 @@ from re import compile, escape
 from typing import assert_never
 
 from checkedtables.assemble import assemble
+from checkedtables.checks.dsl import EXACT, CheckSet, ChildrenSum, Kinds, RowDifference, declare
 from checkedtables.columns import ColumnSpec, Era
 from checkedtables.grammar import AllSlots, RowGrammar, RowRule, Values, read_grammar
 from checkedtables.kinds import ValueKind
@@ -28,7 +29,7 @@ from checkedtables.rows import stray_findings
 from checkedtables.table import Finding, RowKind, Severity, TableId
 from checkedtables.words import Document
 from datadesk.core.context import Failed, ParseContext, Parsed, ParseResult
-from datadesk.core.domain import Stage
+from datadesk.core.domain import Period, Stage
 from datadesk.core.measures import Basis, Derived, MeasureSet, MeasureSpec, Scope, Stated
 from datadesk.core.records import blank_cells, declared_run, illegible_pages
 from datadesk.core.registry.model import EntityKind, LookupScope
@@ -53,6 +54,7 @@ _CAPTIONS = (
     ("budget_increase", "Increase/", "(Decrease)"),
     ("budget", "Adopted", "Budget"),
 )
+_CHANGES = frozenset(column for column, upper, _ in _CAPTIONS if upper == "Increase/")
 
 
 def _era(name: str, columns: str, expected: tuple[date, date | None]) -> Era:
@@ -125,6 +127,36 @@ def measures(era: Era, scope: Scope) -> MeasureSet:
             for at, name in enumerate(names)
         )
     )
+
+
+def checks_for(era: str, period: Period) -> CheckSet:
+    """Declare the sums and the changes of an era, which hold the same in every book.
+
+    In every column a department's Total is the sum of its class lines, and "Total, General
+    Fund" the sum of the departments' Totals. In every row each change is the column on its
+    right less the column on its left (BIB-Q33), and the check takes the change column's name.
+    The book prints whole dollars, so the tolerance is `EXACT` (BIB-Q31).
+
+    Raises
+    ------
+    ValueError
+        When `era` names no era of the table.
+    """
+    names = [column.name for each in ERAS if each.name == era for column in each.columns]
+    if not names:
+        raise ValueError(f"the table {TABLE} has no era {era!r}")
+    checks = declare(TABLE, tolerance=EXACT).add(
+        ChildrenSum(
+            "sections_add_up",
+            parents=Kinds((RowKind.SUBTOTAL, RowKind.TOTAL)),
+            columns=tuple(names),
+        )
+    )
+    for at, name in enumerate(names):
+        if name in _CHANGES:
+            left, right = names[at - 1], names[at + 1]
+            checks = checks.add(RowDifference(name, minuend=right, subtrahend=left, result=name))
+    return checks
 
 
 _HEADER_WORD = compile(

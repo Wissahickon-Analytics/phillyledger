@@ -451,7 +451,8 @@ def test_the_plan_of_the_76_tables_gives_the_pinned_data_files() -> None:
 def left_out(
     edition: str, parsed: list[ParsedDocument]
 ) -> tuple[dict[str, CheckedEdition], ReleasePlanned, ReleasePlanned]:
-    checked = {each.version.edition.id(): each for each in check_all(parsed, repo())}
+    every = check_all(parsed, repo())
+    checked = {each.version.edition.id(): each for each in every if each.dataset == DATASET}
     assert sorted(checked) == sorted(run.edition for run in ALL_RUNS)
     assert sorted(e for e, each in checked.items() if not each.gate.passed) == [edition]
     first = planned(plan_release(inputs(checked.values())))
@@ -503,7 +504,7 @@ def test_an_edition_that_waits_for_ocr_is_left_out_and_the_others_release() -> N
     plan = plan_parse(ParseSnapshot(index, records, frozenset(), "tool", archived - {lacking.key}))
     assert [each.version for each in plan.waiting] == [scan]
     editions = {version.sha256: edition for edition, version in versions().items()}
-    parsed = [parsed_document(editions[job.doc_sha256]) for job in plan.parse]
+    parsed = [parsed_document(editions[job.doc_sha256]) for job in plan.parse if job.table == TABLE]
     checked, first, later = left_out(SCAN, [*parsed, *plan.waiting])
     assert [(f.code, f.subject) for f in checked[SCAN].gate.findings] == [
         ("ocr_missing", f"{scan.sha256[:8]}:p{lacking.number}")

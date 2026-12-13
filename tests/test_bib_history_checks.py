@@ -326,7 +326,7 @@ def test_a_blank_cell_with_no_note_stops_its_book() -> None:
     stopped = []
     for file in repo().records.files:
         for note in file.notes:
-            if note.kind is not NoteKind.BLANK_CELL:
+            if note.kind is not NoteKind.BLANK_CELL or not file.stem.startswith("bib_"):
                 continue
             year = int(file.stem.split("_")[1])
             snapshot = without_note(note.id)
