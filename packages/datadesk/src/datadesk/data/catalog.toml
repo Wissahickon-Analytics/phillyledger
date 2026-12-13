@@ -112,7 +112,7 @@ rows = [
 ]
 columns = ["prior_actual", "estimate_increase"]
 editions = ["bib:2010-06-30:adopted"]
-reason = "The FY2010 book prints the FY2008 actual of Commerce as 9,629,152 on page 75 and that of City Representative as 0, and the FY2009 book prints one City Representative/Commerce block on page 74."
+reason = "The FY2010 book prints the FY2008 actuals of Commerce and of City Representative on page 75, and the FY2009 book prints one City Representative/Commerce block on page 74."
 
 [[dataset.withheld]]
 rows = [
@@ -124,7 +124,7 @@ rows = [
 ]
 columns = ["estimate", "estimate_increase", "budget_increase"]
 editions = ["bib:2018-06-30:adopted"]
-reason = "The FY2018 book prints the FY2017 estimate of Planning and Development as 1,170,197 on page 78, and the FY2019 book prints the FY2017 actual as 976,527 under Office of Planning and Development and as 0 under Planning and Development on page 81."
+reason = "The FY2018 book prints the FY2017 estimate of Planning and Development on page 78, and the FY2019 book prints that year's actual under Office of Planning and Development on page 81."
 
 [[dataset.withheld]]
 rows = [
@@ -148,7 +148,7 @@ rows = [
 ]
 columns = ["prior_actual", "estimate_increase"]
 editions = ["bib:2020-06-30:adopted"]
-reason = "The FY2020 book prints the FY2018 actual of Office of Education as 23,073,129 on page 79, a year that the FY2018 book prints under Office of Community Schools & Pre-K on page 77."
+reason = "The FY2020 book prints the FY2018 actual of Office of Education on page 79, a year that the FY2018 book prints under Office of Community Schools & Pre-K on page 77."
 
 [[dataset.withheld]]
 rows = [
@@ -172,7 +172,7 @@ rows = [
 ]
 columns = ["prior_actual", "estimate_increase"]
 editions = ["bib:2022-06-30:adopted"]
-reason = "The FY2022 book prints the FY2020 actual of Office of Children and Families as 43,088,830 on page 74, a year that note (3) on page 79 of the FY2021 book files under Office of Education."
+reason = "The FY2022 book prints the FY2020 actual of Office of Children and Families on page 74, a year that note (3) on page 79 of the FY2021 book files under Office of Education."
 
 [[dataset.withheld]]
 rows = [
@@ -183,7 +183,7 @@ rows = [
 ]
 columns = ["prior_actual", "prior_adopted", "estimate", "estimate_increase", "budget_increase"]
 editions = ["bib:2026-06-30:adopted"]
-reason = "The FY2026 book prints the FY2025 adopted budget of Office of Education as 949,098 on page 82, which the FY2025 book prints as the budget of Office of Children and Families on page 81."
+reason = "The FY2026 book prints the FY2025 adopted budget of Office of Education on page 82, which the FY2025 book prints as the budget of Office of Children and Families on page 81."
 
 [[dataset.withheld]]
 rows = [
@@ -194,7 +194,7 @@ rows = [
 ]
 columns = ["prior_actual", "prior_increase"]
 editions = ["bib:2027-06-30:adopted"]
-reason = "The FY2027 book prints the FY2025 actual of Office of Education as 670,141 on page 85, a year that the FY2025 book budgets under Office of Children and Families on page 81."
+reason = "The FY2027 book prints the FY2025 actual of Office of Education on page 85, a year that the FY2025 book budgets under Office of Children and Families on page 81."
 
 [[dataset.withheld]]
 rows = [
@@ -206,7 +206,7 @@ rows = [
 ]
 columns = ["prior_actual", "prior_adopted", "estimate", "estimate_increase", "budget_increase"]
 editions = ["bib:2026-06-30:adopted"]
-reason = "The FY2026 book prints the FY2025 adopted budget of Sanitation as 107,541,318 on page 85, which the FY2025 book prints as the budget of Streets (2) on page 84."
+reason = "The FY2026 book prints the FY2025 adopted budget of Sanitation on page 85, which the FY2025 book prints as the budget of Streets (2) on page 84."
 
 [[dataset.withheld]]
 rows = [
@@ -218,4 +218,4 @@ rows = [
 ]
 columns = ["prior_actual", "prior_increase"]
 editions = ["bib:2027-06-30:adopted"]
-reason = "The FY2027 book prints the FY2025 actual of Sanitation as 122,088,861 on page 88, a year that the FY2025 book budgets under Streets (2) on page 84."
+reason = "The FY2027 book prints the FY2025 actual of Sanitation on page 88, a year that the FY2025 book budgets under Streets (2) on page 84."

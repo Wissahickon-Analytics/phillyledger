@@ -1,3 +1,4 @@
+import re
 from collections import Counter
 from collections.abc import Iterable
 from dataclasses import replace
@@ -271,6 +272,21 @@ def test_the_withheld_cells_are_the_prior_years_of_the_ten_seams() -> None:
                     assert {(row.key, column) for column in columns} <= cells, (year, row.key)
     assert found == WITHHELD
     assert len(spec.withheld) == len(WITHHELD_COLUMNS)
+
+
+def test_no_withheld_reason_prints_a_cell_it_withholds() -> None:
+    for record in repo().catalog.dataset(DATASET).withheld:
+        for edition_id in record.editions:
+            (year,) = [year for year in BOOKS if edition(year) == edition_id]
+            names = [column.name for column in built(year).columns]
+            rows = {row.key: row for row in built(year).rows}
+            for key in record.rows:
+                for column in record.columns:
+                    cell = rows[key].cells[names.index(column)]
+                    assert isinstance(cell, Amount), (edition_id, key, column)
+                    number = re.escape(cell.text.strip("()"))
+                    found = re.search(rf"(?<![\d,]){number}(?![\d,])", record.reason)
+                    assert found is None, (edition_id, key, column, cell.text)
 
 
 def blank_notes(year: int) -> list[tuple[int, str, str, RowKey | None]]:
