@@ -6,7 +6,7 @@ from functools import cache
 from hashlib import sha256
 from json import loads
 from pathlib import Path
-from typing import Any
+from typing import Any, NamedTuple
 
 import pyarrow.parquet as pq
 import pytest
@@ -78,7 +78,12 @@ RESOLVED_HEADER = (
 KINDS = {"zero_line", "renamed", "restated", "blank"}
 OLD = "release 2026.08.02"
 Cell = tuple[str, str, str]
-Shown = tuple[str, str]
+
+
+class Shown(NamedTuple):
+    page: int
+    text: str
+    value: Decimal | None
 
 
 def baseline_lines(book: str, cells: list[dict[str, Any]]) -> list[str]:
@@ -137,7 +142,7 @@ def new_key(book: str, entity: str, qualifier: str, page: int) -> str:
 
 
 @cache
-def old_cells() -> dict[Cell, tuple[int, str]]:
+def old_cells() -> dict[Cell, Shown]:
     header, *lines = (
         line.split("\t") for line in BASELINE.read_text(encoding="utf-8").splitlines()
     )
@@ -151,7 +156,10 @@ def old_cells() -> dict[Cell, tuple[int, str]]:
         )
     }
     return unique(
-        ((book, new_key(book, entity, qualifier, int(page)), column), (int(page), text))
+        (
+            (book, new_key(book, entity, qualifier, int(page)), column),
+            Shown(int(page), text, as_number(text)),
+        )
         for book, entity, qualifier, page, _, *texts in lines
         for column, text in zip(COLUMNS.values(), texts, strict=True)
         if text
@@ -159,7 +167,7 @@ def old_cells() -> dict[Cell, tuple[int, str]]:
 
 
 @cache
-def new_cells() -> dict[Cell, tuple[int, str]]:
+def new_cells() -> dict[Cell, Shown]:
     found = {}
     for year in BOOKS:
         built = table(year)
@@ -168,8 +176,12 @@ def new_cells() -> dict[Cell, tuple[int, str]]:
                 continue
             for column, cell in zip(built.columns, row.cells, strict=True):
                 assert isinstance(cell, Amount | Blank), (year, row.key, column.name)
-                text = cell.text if isinstance(cell, Amount) else ""
-                found[(edition(year), str(row.key), column.name)] = (row.page, text)
+                shown = (
+                    Shown(row.page, cell.text, cell.printed)
+                    if isinstance(cell, Amount)
+                    else Shown(row.page, "", None)
+                )
+                found[(edition(year), str(row.key), column.name)] = shown
     return found
 
 
@@ -188,12 +200,12 @@ def resolved(clause: str) -> dict[Cell, dict[str, str]]:
     )
 
 
-def page_of(shown: tuple[int, str] | None) -> str:
-    return "" if shown is None else str(shown[0])
+def page_of(shown: Shown | None) -> str:
+    return "" if shown is None else str(shown.page)
 
 
-def printed_of(shown: tuple[int, str] | None) -> str:
-    return "" if shown is None else shown[1]
+def printed_of(shown: Shown | None) -> str:
+    return "" if shown is None else shown.text
 
 
 def test_the_baseline_is_the_pinned_old_release() -> None:
@@ -207,11 +219,11 @@ def test_every_cell_of_the_text_books_is_the_old_release_s_or_is_resolved() -> N
     old, new = old_cells(), new_cells()
     assert (len(old), len(new)) == (20_532, 20_540)
     for cell in old.keys() & new.keys():
-        assert old[cell][0] == new[cell][0], cell
+        assert old[cell].page == new[cell].page, cell
     differ = {
         cell: (new.get(cell), old.get(cell))
         for cell in old.keys() | new.keys()
-        if cell not in old or cell not in new or old[cell][1] != new[cell][1]
+        if cell not in old or cell not in new or old[cell] != new[cell]
     }
     lines = resolved("H13")
     assert set(differ) == set(lines)
@@ -224,7 +236,7 @@ def test_every_cell_of_the_text_books_is_the_old_release_s_or_is_resolved() -> N
     assert all(line["printed"] == line["other_printed"] == "" for line in lines.values())
 
 
-def budgets(year: int, column: str) -> dict[str, tuple[int, str]]:
+def budgets(year: int, column: str) -> dict[str, Shown]:
     return {
         row: shown
         for (book, row, name), shown in new_cells().items()
@@ -243,7 +255,11 @@ def test_the_prior_adopted_column_is_the_earlier_book_s_budget() -> None:
         restated, printed = budgets(later, "prior_adopted"), budgets(earlier, "budget")
         for row in restated.keys() | printed.keys():
             mine, theirs = restated.get(row), printed.get(row)
-            if printed_of(mine) == printed_of(theirs) and None not in (mine, theirs):
+            if (
+                mine is not None
+                and theirs is not None
+                and (mine.text, mine.value) == (theirs.text, theirs.value)
+            ):
                 continue
             cell = (edition(later), row, "prior_adopted")
             named.add(cell)
