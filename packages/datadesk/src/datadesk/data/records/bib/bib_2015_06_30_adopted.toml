@@ -1,0 +1,6 @@
+[[word_source]]
+id = "bib_2015_06_30_adopted_ocr"
+doc_sha256 = "60f958f0a96b023fa461a9123da35425da899ace9218d9c3520cb00d565d774a"
+pages = []
+source = "ocr"
+reason = "The book is a scan. No page of the General Fund Obligation History has a word, and page 1 has none, so its words come from OCR and no reader reads its cover (BIB-Q36; docs/plans/bib-obligation-history.md, fact 10)."
