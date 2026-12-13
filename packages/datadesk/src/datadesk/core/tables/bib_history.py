@@ -42,9 +42,8 @@ TITLE = r"General\s+Fund\s+Obligation\s+History"
 _GRAND_TOTAL = r"Total,\s+General\s+Fund"
 
 
-# Each column's two caption words. The upper prints on the caption line, so the line of a
-# layout is its columns' upper words in order (BIB-Q32). Every change prints one caption
-# (BIB-Q33), so the three bind left to right.
+# BIB-Q32, BIB-Q33: each column prints two caption words, and the upper ones in order make the
+# caption line that tells a layout. The three changes print one caption and bind left to right.
 _CAPTIONS = (
     ("prior_actual", "Actual", "Obligations"),
     ("prior_increase", "Increase/", "(Decrease)"),
@@ -57,7 +56,7 @@ _CAPTIONS = (
 
 
 def _era(name: str, columns: str, expected: tuple[date, date | None]) -> Era:
-    """Return the layout of the columns that `columns` names, whose caption line names it."""
+    """Return the era of the columns that `columns` names, told by their caption line."""
     printed = [caption for caption in _CAPTIONS if caption[0] in columns.split()]
     line = r"\s+".join(escape(upper) for _, upper, _ in printed)
     specs = tuple(
