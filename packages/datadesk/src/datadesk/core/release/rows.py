@@ -253,8 +253,9 @@ def to_release_rows(
 ) -> tuple[ReleaseRow, ...]:
     """Write each published cell of one checked table as a release row.
 
-    A cell gives no row when `withheld` names its row key and column (decision 23) or its
-    column is `NotPublished`. An `Amount` gives its number. A blank cell gives a row with no
+    A heading row gives no row, since it holds no value (`RowKind.HEADING`). A cell gives no
+    row when `withheld` names its row key and column (decision 23) or its column is
+    `NotPublished`. An `Amount` gives its number. A blank cell gives a row with no
     number and no text, and a cell that a null reading accepted a row with no number and the
     text OCR read, each with proof UNCHECKED (`_shown`). A derived column's row has the kind
     `DERIVED` and the version NONE, and takes its window, `value_year` and period from the
@@ -291,6 +292,8 @@ def to_release_rows(
     bound_by = {page.number: _bound_by(page.binding) for page in cut.pages}
     rows: list[ReleaseRow] = []
     for row in table.rows:
+        if row.kind is RowKind.HEADING:
+            continue
         for column, cell in zip(table.columns, row.cells, strict=True):
             spec = measure_for(measures, row.key, column.name)
             described = _described(spec, measures, row.key, scope)
