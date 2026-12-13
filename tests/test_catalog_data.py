@@ -1,5 +1,6 @@
 from datetime import date
 from importlib.resources import files
+from pathlib import Path
 
 from checkedtables.table import RowKey
 from datadesk.core.catalog import (
@@ -10,11 +11,15 @@ from datadesk.core.catalog import (
     SourceEntry,
     Withheld,
 )
+from datadesk.core.domain import Holding, Stage, Via
+from datadesk.core.index import parse_index
 from datadesk.core.tables.catalog import TABLES
 from datadesk.core.vintage import VintagePolicy
 from datadesk.shell.loaders.catalog import load_catalog
 
 CATALOG = files("datadesk") / "data" / "catalog.toml"
+INDEX = files("datadesk") / "data" / "index.jsonl"
+BIB_INVENTORY = Path(__file__).parents[1] / "docs" / "evidence" / "inventory" / "bib.tsv"
 PRIOR = ("prior_general", "prior_other", "prior_total")
 FOOTNOTE = (
     'Each FY2024 edition prints the footnote "In FY23 and prior, positions for the Department '
@@ -77,6 +82,25 @@ def test_the_catalog_loads_with_its_qcmr_and_bib_entries() -> None:
             first_period_end=date(2009, 6, 30),
         ),
     )
+
+
+def test_the_index_holds_the_19_adopted_books() -> None:
+    header, *lines = BIB_INVENTORY.read_text(encoding="utf-8").splitlines()
+    rows = [dict(zip(header.split("\t"), line.split("\t"), strict=True)) for line in lines]
+    assert [row["edition"] for row in rows] == [
+        f"bib:{year}-06-30:adopted" for year in range(2009, 2028)
+    ]
+    books = [
+        v
+        for v in parse_index(INDEX.read_text(encoding="utf-8")).versions
+        if v.edition.series == "bib"
+    ]
+    assert [(v.edition.id(), v.sha256) for v in books] == [
+        (row["edition"], row["sha256"]) for row in rows
+    ]
+    assert {(v.edition.stage, v.holding, v.via) for v in books} == {
+        (Stage.ADOPTED, Holding.WHOLE, Via.PUBLISHER)
+    }
 
 
 def test_each_dataset_of_the_tables_has_one_spec_that_names_its_tables() -> None:

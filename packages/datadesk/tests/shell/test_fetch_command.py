@@ -23,8 +23,16 @@ from packages.datadesk.tests.shell.fakes import (
 from packages.datadesk.tests.shell.pdfs import text_pdf
 
 from checkedtables.refs import Sha256
-from datadesk.core.domain import ArchiveIndex, DocumentVersion, EditionKey, Period, Via
-from datadesk.core.fetch import PeriodRefusal, Refusal, Rejection
+from datadesk.core.domain import (
+    ArchiveIndex,
+    DocumentVersion,
+    EditionKey,
+    Holding,
+    Period,
+    Stage,
+    Via,
+)
+from datadesk.core.fetch import HttpFailure, PeriodRefusal, Refusal, Rejection, pdf_key
 from datadesk.core.index import parse_index, render_index
 from datadesk.core.watch import FetchRequest
 from datadesk.shell import cli
@@ -48,6 +56,8 @@ FY2026_Q4_URL = (
 )
 FY2027_Q1_URL = "https://admin.phila.gov/media/20261117093015/Quarterly-City-Managers-Report-September-30-2026.pdf"
 HELD_PDFS = "DATADESK_HELD_PDFS"
+HELD_BIB_PDFS = "DATADESK_HELD_BIB_PDFS"
+BIB_INVENTORY = REPO / "docs" / "evidence" / "inventory" / "bib.tsv"
 SOURCE = """[[source]]
 id = "qcmr"
 series = "qcmr"
@@ -801,7 +811,11 @@ def test_the_saved_folder_gives_the_56_older_reports_once(tmp_path: Path) -> Non
     if not folder:
         pytest.skip(f"set {HELD_PDFS} to the saved folder of the City's QCMR reports")
     committed = parse_index((REPO / INDEX_FILE).read_text(encoding="utf-8"))
-    newer = tuple(v for v in committed.versions if v.edition.period.end >= date(2021, 9, 30))
+    newer = tuple(
+        v
+        for v in committed.versions
+        if v.edition.series == "qcmr" and v.edition.period.end >= date(2021, 9, 30)
+    )
     assert len(newer) == 20
     catalog = (REPO / CATALOG_FILE).read_text(encoding="utf-8")
     root = checkout(tmp_path / "checkout", render_index(ArchiveIndex(newer)), catalog)
@@ -831,5 +845,47 @@ def test_the_saved_folder_gives_the_56_older_reports_once(tmp_path: Path) -> Non
     puts = list(store.puts)
     second = fetch_command(deps, root, "qcmr", date(2026, 12, 5))
     assert second.plan.index_add == ()
+    assert store.puts == puts
+    assert (root / INDEX_FILE).read_bytes() == index_after_first
+
+
+def test_the_saved_folder_gives_the_19_adopted_books_once(tmp_path: Path) -> None:
+    folder = os.environ.get(HELD_BIB_PDFS)
+    if not folder:
+        pytest.skip(f"set {HELD_BIB_PDFS} to the saved folder of the City's Budget in Brief books")
+    header, *lines = BIB_INVENTORY.read_text(encoding="utf-8").splitlines()
+    rows = [dict(zip(header.split("\t"), line.split("\t"), strict=True)) for line in lines]
+    committed = parse_index((REPO / INDEX_FILE).read_text(encoding="utf-8"))
+    others = tuple(v for v in committed.versions if v.edition.series != "bib")
+    catalog = (REPO / CATALOG_FILE).read_text(encoding="utf-8")
+    root = checkout(tmp_path / "checkout", render_index(ArchiveIndex(others)), catalog)
+    store = DictStore()
+    deps = Deps(SavedHttp(Path(folder)), store, PdfPlumberReader(), DictCache(), None, None)
+
+    first = fetch_command(deps, root, "bib", date(2026, 12, 12))
+    added = first.plan.index_add
+    assert [(v.edition.id(), v.sha256, v.urls) for v in added] == [
+        (row["edition"], row["sha256"], (row["url"],)) for row in rows
+    ]
+    assert {(v.edition.stage, v.holding, v.via) for v in added} == {
+        (Stage.ADOPTED, Holding.WHOLE, Via.PUBLISHER)
+    }
+    assert [v.edition.id() for v in added if v.printed_period is None] == [
+        row["edition"] for row in rows if not row["page1_period"]
+    ]
+    assert [v.edition.id() for v in added if v.printed_period not in (None, v.edition.period)] == []
+    assert set(store.objects) == {pdf_key(v.sha256) for v in added}
+    refused = [(r.request.edition.stage, r.reason) for r in first.plan.rejections]
+    assert refused == [(Stage.PROPOSED, HttpFailure(404))] * 16
+    assert first.findings == ()
+    index_after_first = (root / INDEX_FILE).read_bytes()
+    assert parse_index(index_after_first.decode()) == ArchiveIndex(
+        tuple(sorted((*others, *added), key=lambda v: (v.edition, v.listed_at, v.sha256)))
+    )
+
+    puts = list(store.puts)
+    second = fetch_command(deps, root, "bib", date(2026, 12, 12))
+    assert second.plan.index_add == ()
+    assert second.plan.rejections == first.plan.rejections
     assert store.puts == puts
     assert (root / INDEX_FILE).read_bytes() == index_after_first
