@@ -1,0 +1,9 @@
+[[note]]
+id = "bib_2021_06_30_adopted_human_resources_contributions_estimate_blank"
+kind = "blank_cell"
+doc_sha256 = "f53727977d82729f613634a1290d53a015738cbfafe561369c4baaf8e189c0c3"
+page = 79
+printed = "Contrib., Indemnities & Taxes"
+value = "estimate"
+row = "class=phl_class_contributions_indemnities_taxes|dept=phl_dept_office_of_human_resources"
+reason = "Under Office of Human Resources the line prints 24,000 and (24,000) before the estimate and 0 and 0 after it, and no number under Estimated Obligations, and the page prints the label on four rows. The BH-D build saw the blank on a 200 dpi crop of the page on December 13, 2026 (docs/plans/bib-obligation-history.md, fact 8)."

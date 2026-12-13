@@ -61,11 +61,13 @@ def test_gather_repo_loads_the_catalog_the_index_the_registry_the_rows_records_a
     assert repo.records == load_records(texts(RECORDS_PATH), repo.index)
     assert Counter(file.stem.split("_", 1)[0] for file in repo.records.files) == {
         "qcmr": 26,
-        "bib": 5,
+        "bib": 8,
     }
     assert (ACKS_FILE, text(ACKS_FILE)) in texts(ACKS_PATH)
     assert repo.acks == load_acks(texts(ACKS_PATH), repo.index)
     assert [(file.dataset, file.stem) for file in repo.acks] == [
+        ("bib_obligation_history", "bib_2009_06_30_adopted"),
+        ("bib_obligation_history", "bib_2010_06_30_adopted"),
         ("qcmr_positions", "qcmr_2007_09_30"),
         ("qcmr_positions", "qcmr_2007_12_31"),
         ("qcmr_positions", "qcmr_2008_03_31"),

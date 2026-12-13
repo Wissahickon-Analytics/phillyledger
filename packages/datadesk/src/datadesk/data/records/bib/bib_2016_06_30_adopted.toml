@@ -1,0 +1,8 @@
+[[note]]
+id = "bib_2016_06_30_adopted_streets_payments_budget_blank"
+kind = "blank_cell"
+doc_sha256 = "fc1431394e0863aa81810012b08eb713cd89eaaa015411a237e8a30a7e262c1e"
+page = 81
+printed = "Payments to Other Funds"
+value = "budget"
+reason = "Under Streets-Transportation the line prints 0, 340,000, 340,000 and (340,000) in the first four columns and no number under Adopted Budget. The BH-D build saw the blank on a 200 dpi crop of the page on December 13, 2026 (docs/plans/bib-obligation-history.md, fact 8)."
