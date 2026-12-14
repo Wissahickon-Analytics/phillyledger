@@ -314,8 +314,8 @@ def apply_reading(
 ) -> Cell | Finding:
     """Apply a reviewed or corrected reading to the cell it was written for.
 
-    Only an `Amount` or an `Unreadable` takes a reviewed reading, and only an `Amount` a
-    correction. The record must read the cell's word source, as a reading names its own and a
+    Only an `Amount` or an `Unreadable` takes a reviewed reading or a correction. The record
+    must read the cell's word source, as a reading names its own and a
     correction reads OCR alone, its box must hold each of the cell's words on its file and
     page, and the cell's text must equal its `seen`, so a record never puts its value on
     another cell's words (68-4).
@@ -330,7 +330,9 @@ def apply_reading(
     "29.18" reads in a one-decimal column, and `assemble` makes the tests that need the column.
 
     A correction must pass `correction_ok` on the same kept text, so it changes look-alike
-    digits and nothing else (decision 36, design section 16.4).
+    digits, or drops one point that OCR read before the first digit, and nothing else (decisions
+    36 and 41, design section 16.4). An `Unreadable` cell takes it as an `Amount` does, so
+    ".1,816,142", which lexes as "grouping", reads as 1,816,142 (BIB-Q66).
 
     Parameters
     ----------
@@ -350,7 +352,8 @@ def apply_reading(
         reason of an `Unreadable` cell and gives an `Amount` the reason "reviewed_null". For
         any other reading, a reviewed `Amount` of the cell's text and words, the reading's
         source and the reading's id, with the marks of an `Amount` cell. For a correction, a
-        corrected `Amount` of the cell's text, words and marks, source OCR and the record's id.
+        corrected `Amount` of the cell's text and words, source OCR and the record's id, with
+        the marks of an `Amount` cell.
         Its number is the reading, read as one signed number by the grammar `lex_cell` uses
         for one word. A BLOCK finding on the record's page, with the subject of `reading_for`,
         takes the place of the cell in two cases. "stale_reading" means the cell is not the one
@@ -424,18 +427,19 @@ def _reviewed(
 def _corrected(
     cell: Cell, words: Sequence[Word], source: SourceKind, reading: CorrectedReading
 ) -> Cell | Finding:
-    if not isinstance(cell, Amount):
+    if not isinstance(cell, Amount | Unreadable):
         message = f"a {type(cell).__name__} takes no correction"
         return _finding("reading_refused", reading, message)
     if (stale := _stale(cell, words, source, reading)) is not None:
         return stale
-    kept = _without_mark_words(cell.text, cell.marks)
+    marks = cell.marks if isinstance(cell, Amount) else ()
+    kept = _without_mark_words(cell.text, marks)
     number = _read_number(reading.reading)
     if number is None or not correction_ok(kept, reading.reading):
         message = f"{reading.reading!r} changes more of {kept!r} than look-alike digits"
         return _finding("reading_refused", reading, message)
     return Amount(
-        number, cell.text, cell.words, SourceKind.OCR, Reading.CORRECTED, reading.id, cell.marks
+        number, cell.text, cell.words, SourceKind.OCR, Reading.CORRECTED, reading.id, marks
     )
 
 
