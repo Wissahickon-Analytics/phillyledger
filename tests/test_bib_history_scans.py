@@ -44,12 +44,19 @@ from checkedtables.cells import Unreadable
 from checkedtables.checks.engine import Outcome
 from checkedtables.kinds import SourceKind
 from checkedtables.records import CellReading, reading_for
+from checkedtables.refs import Sha256
 from checkedtables.table import Finding, Severity
 from checkedtables.words import Word
 from datadesk.core.checks.run import CheckedEdition
 from datadesk.core.context import Parsed
-from datadesk.core.ocr import ocr_pages
-from datadesk.core.parse_plan import CONFIDENCE_FLOOR, ParseSnapshot, plan_parse
+from datadesk.core.ocr import OcrPage, ocr_pages
+from datadesk.core.parse_plan import (
+    CONFIDENCE_FLOOR,
+    ParseJob,
+    ParseSnapshot,
+    ocr_word_key,
+    plan_parse,
+)
 from datadesk.core.records import Turn, label_printed, records_for
 from datadesk.core.tables.bib_history import TABLE
 
@@ -222,12 +229,34 @@ def test_every_reading_of_the_scans_is_used() -> None:
         assert ids - parsed_scan(year).used == set(), year
 
 
+def declared_pages() -> dict[Sha256, tuple[OcrPage, ...]]:
+    records = repo().records
+    return {
+        version.sha256: ocr_pages(records_for(records, version.sha256, version.edition.period))
+        for version in repo().index.versions
+    }
+
+
+def test_a_scan_with_every_envelope_archived_is_read_from_them_alone() -> None:
+    declared = declared_pages()
+    archived = frozenset(page.key for each in declared.values() for page in each)
+    plan = plan_parse(ParseSnapshot(repo().index, repo().records, frozenset(), "tool", archived))
+    assert (plan.waiting, plan.ocr_missing) == ((), ())
+    for year, (first, last) in RUNS.items():
+        sha = versions()[edition(year)].sha256
+        decoded = [page for page in plan.decode if page.doc_sha256 == sha]
+        assert decoded == list(declared[sha]), year
+        assert [page.number for page in decoded] == list(range(first, last + 1)), year
+        keys = tuple(ocr_word_key(page) for page in decoded)
+        assert [job for job in plan.parse if job.doc_sha256 == sha] == [
+            ParseJob(sha, TABLE, keys)
+        ], year
+        assert [job for job in plan.extract if job.doc_sha256 == sha] == [], year
+
+
 def test_a_scan_with_a_page_s_envelope_gone_waits() -> None:
     index, records = repo().index, repo().records
-    declared = {
-        version.sha256: ocr_pages(records_for(records, version.sha256, version.edition.period))
-        for version in index.versions
-    }
+    declared = declared_pages()
     archived = frozenset(page.key for each in declared.values() for page in each)
     for year, (first, last) in RUNS.items():
         version = versions()[edition(year)]
