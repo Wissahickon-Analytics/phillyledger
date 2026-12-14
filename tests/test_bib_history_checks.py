@@ -374,12 +374,15 @@ def without_record(record_id: str) -> RepoSnapshot:
     return replace(repo(), records=RepoRecords(files))
 
 
-def test_a_blank_cell_with_no_note_stops_its_book() -> None:
+def assert_each_blank_note_out_stops_its_book(
+    years: Iterable[int], blanks: set[tuple[int, int, str, str]]
+) -> None:
+    chosen = set(years)
     stopped = []
-    texts = [
-        f for f in repo().records.files if f.stem.startswith("bib_") and year_of(f.stem) in BOOKS
+    files = [
+        f for f in repo().records.files if f.stem.startswith("bib_") and year_of(f.stem) in chosen
     ]
-    for file in texts:
+    for file in files:
         for note in file.notes:
             if note.kind is not NoteKind.BLANK_CELL:
                 continue
@@ -390,7 +393,11 @@ def test_a_blank_cell_with_no_note_stops_its_book() -> None:
             found = [(f.severity, f.code, f.page) for f in each.gate.findings]
             assert found == [(Severity.BLOCK, "blank_cell", note.page)], note.id
             stopped.append((year, note.page, note.printed, note.value))
-    assert sorted(stopped) == sorted(BLANKS)
+    assert sorted(stopped) == sorted(blanks)
+
+
+def test_a_blank_cell_with_no_note_stops_its_book() -> None:
+    assert_each_blank_note_out_stops_its_book(BOOKS, BLANKS)
 
 
 def without(gone: frozenset[WordRef], page: Page) -> Iterable[Word]:

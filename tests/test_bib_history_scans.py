@@ -8,6 +8,7 @@ from tests.test_bib_history_checks import (
     GENERAL_FUND,
     acknowledged,
     acks_files,
+    assert_each_blank_note_out_stops_its_book,
     assert_the_withheld_cells_are,
     books_of,
     expected_keys,
@@ -334,6 +335,11 @@ def test_each_instance_of_the_scans_passes_or_is_one_of_the_named_others() -> No
         for found in acknowledged(file, checked_scans()[year_of(file.stem)])
     }
     assert covered == set(SCAN_FAILURES)
+
+
+def test_a_scan_blank_cell_with_no_note_stops_its_book() -> None:
+    assert all(parsed_scan(year).tables for year in SCANS)
+    assert_each_blank_note_out_stops_its_book(SCANS, SCAN_BLANKS)
 
 
 def test_the_withheld_cells_of_the_scans_are_the_years_parks_and_recreation_took_in() -> None:
