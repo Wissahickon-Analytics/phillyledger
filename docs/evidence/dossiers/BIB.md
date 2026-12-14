@@ -338,6 +338,9 @@ trailing zero (010 General, 080 Grants, 690 Water Residual) and are normalized b
 | BIB-Q62 | FY2020 book cited at pages 2, 3 and 8 for obligation data | `config/audit.yml:157-162,194-198` | unsure: an older excerpt or printed page numbers; the FY2020 bytes settle it |
 | BIB-Q63 | The FY2011 scan prints each history page's number between dashes, "-64-" on page 87, where the later books print "65" | the archived envelopes of pages 87 to 93, and a 200 dpi crop of page 87 (BH-E) | inherent |
 | BIB-Q64 | Textract reads the title's dash of FY2011 page 90, "Fiscal Years 2009 - 2011", as "." at confidence 54.7 | the archived envelope of page 90, and a 200 dpi crop (BH-E) | inherent |
+| BIB-Q65 | FY2012 page 82 prints "Total, General Fund" with an estimate 1 under the sum of actual and first change, 1 under the budget less the second change, and 1 under the departments' Totals; its last digit is a 6 on a 200 dpi crop | the archived envelope of page 82, and a 200 dpi crop (BH-E) | inherent |
+| BIB-Q66 | Textract joins a mark low before Commerce's Personal Services estimate on FY2014 page 73 into one word, ".1,816,142", at confidence 64.8; the page prints 1,816,142 | the archived envelope of page 73, and a 200 dpi crop (BH-E) | inherent |
+| BIB-Q67 | Note (1) on FY2011 page 92 says that from FY 11 Parks and Recreation includes the Department of Recreation, the Fairmount Park Commission and Camp William Penn, and note (2) on FY2012 page 80 names the first two; the FY2010 book prints the three apart | the archived envelopes of FY2011 page 92 and FY2012 page 80 (BH-E) | inherent |
 
 ## 10. Old code that serves this family
 

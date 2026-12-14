@@ -80,8 +80,8 @@ SCAN_BLANKS = {
     (2014, 73, "Advances & Miscellaneous Payments", "prior_actual"),
 }
 
-# PR 98's rule: Parks and Recreation, new in FY2011, prints FY2009 and FY2010, the years of the
-# Recreation, Fairmount Park and Camp William Penn blocks it replaced, and FY2012 prints FY2010.
+# PR 98's rule, BIB-Q67: Parks and Recreation, new in FY2011, prints FY2009 and FY2010, years of
+# the three departments it took in, and FY2012 prints FY2010.
 SCAN_WITHHELD_COLUMNS = {
     (2011, "phl_dept_parks_and_recreation"): (
         "prior_actual", "estimate_increase", "estimate", "budget_increase",
@@ -89,8 +89,8 @@ SCAN_WITHHELD_COLUMNS = {
     (2012, "phl_dept_parks_and_recreation"): ("prior_actual", "estimate_increase"),
 }  # fmt: skip
 
-# Decision 31: the value cells of the scans whose reading is null, as the crop prints a point
-# that no reading may drop.
+# Decision 31, BIB-Q66: the value cells of the scans whose reading is null, since Textract read
+# a mark before the digits as a point that no reading may drop.
 SCAN_NULLS = {(2014, 73, "Personal Services", "estimate")}
 
 CONVENTION_CENTER = "phl_dept_commerce_convention_center_subsidy"

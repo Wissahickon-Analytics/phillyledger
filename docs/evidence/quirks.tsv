@@ -63,6 +63,9 @@ BIB-Q61	artifact	Textract cache keyed by document id and file hash
 BIB-Q62	unsure	FY2020 book cited at pages 2, 3 and 8 for obligation data
 BIB-Q63	inherent	The FY2011 scan prints each history page's number between dashes, "-64-"
 BIB-Q64	inherent	Textract reads the title's dash of FY2011 page 90 as "."
+BIB-Q65	inherent	FY2012's "Total, General Fund" prints an estimate 1 under its row differences and its departments
+BIB-Q66	inherent	Textract joins a mark before a number of FY2014 page 73 into ".1,816,142"
+BIB-Q67	inherent	Parks and Recreation takes in three departments from FY2011
 BSALES-Q01	inherent	BIRT editions are cumulative snapshots. They overlap and later ones revise earlier tax years
 BSALES-Q02	inherent	BIRT coverage is in the listing title. The filename may carry a later workbook date that must not widen it
 BSALES-Q03	inherent	BIRT edition order is known only from the media URL upload stamp

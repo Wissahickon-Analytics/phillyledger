@@ -111,3 +111,32 @@ to `docs/plans/bib-obligation-history.md`.
   The 39 scanned pages then cut under `five` with each column under its captions and years,
   and a digest of the 14 text books' cut pages, rows and findings is the same before and
   after. Section 7.1.
+- **The scans' headings and class lines** (December 13, 2026, BH-E). The scans print the text
+  books' own spellings, so a name or alias that the Budget in Brief alone prints now holds from
+  the first book that prints it to the last, and the alias file's header says so (PR 97,
+  follow-up 11). Seven aliases join for spellings only the scans print, among them "Streets"
+  for the Streets department in FY2014 and "Mayor - Office of Labor Relations" in FY2013 and
+  FY2014. "Advances & Other Misc. Payments", under Streets - Sanitation in FY2012 to FY2014, is
+  a third dated name of its class (BIB-Q41). Blind readers and the build read each of the 351
+  headings on 200 dpi pages, and each matches Textract's words on the normalized label, so no
+  alias names an edition's sha. Section 7.2.
+- **The scans' cells under the floor, their blanks and one acknowledgment** (December 13, 2026,
+  BH-E, decisions 30 and 31). Sixteen of the 17 cells under the floor of 95 print what Textract
+  read. FY2014 page 73 prints Commerce's Personal Services estimate with a mark that Textract
+  joined to it as a point, so its reading is null (BIB-Q66, section 16.2, clause 4). The nine
+  blank cells of fact 13 each have a note. FY2012's grand total fails three checks, not the two
+  of fact 10: its printed estimate is also 1 under the departments' Totals, and one
+  acknowledgment expects all three (BIB-Q65). Section 16.2.
+- **Two more kinds of difference from the old release** (December 13, 2026, BH-E). The
+  resolved file gains `missed`, a printed cell the old release lacks, for FY2014's five grand
+  total cells, and `unread`, a cell one side holds with no value, for FY2014's Board of Ethics
+  estimate (". 908,942" in the old release) and Commerce's null reading. The old id of
+  "Streets-Transportation" names the Streets department in FY2015 too, by decision 33.
+- **Parks and Recreation's earlier years are withheld** (December 13, 2026, BH-E). By PR 98's
+  rule two records withhold Parks and Recreation's FY2009 and FY2010 cells in the FY2011 and
+  FY2012 books, 30 cells, since the department took in three departments that the FY2010 book
+  prints (BIB-Q67). The Office of Property Assessment, new in FY2012, is not withheld: the
+  Board of Revision of Taxes prints beside it in the same books with its own FY2011 estimate,
+  as the Housing Trust Fund block was not.
+  `test_the_withheld_cells_of_the_scans_are_the_years_parks_and_recreation_took_in` pins the
+  two records. Decision 32.

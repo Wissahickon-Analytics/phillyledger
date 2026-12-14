@@ -5490,7 +5490,11 @@ One home for each spelling (change 11):
 - A block that the Budget in Brief prints under a department, as "Finance-Refunds", is an
   entity of its own whose parent is that department (BIB-Q48). A department that Table P-1
   never prints, such as the Art Museum, has no parent, and
-  `docs/evidence/labeled/bib_history_departments.tsv` lists it.
+  `docs/evidence/labeled/bib_history_departments.tsv` lists it. A spelling that only the
+  Budget in Brief prints holds from the first book that prints it to the last, with no end
+  where the FY2009 or the FY2027 book prints it. The FY2014 book prints `Streets` for the
+  department where P-1 prints `Streets - Transportation`, and an alias of the obligation
+  history names it (BH-E).
 - Lines that belong to one table (cohorts, cash lines, collection lines, industries, RTT
   classes) keep their labels in that table's row schema. Putting them in a shared registry is
   what made one label claim several ids (ENT-Q01).
