@@ -28,7 +28,7 @@ from checkedtables.words import Page, Word
 from datadesk.core.checks.run import CheckedEdition
 from datadesk.core.context import Parsed, ParsedDocument, RepoSnapshot
 from datadesk.core.parse_plan import ParseJob, parse_context, run_parse_job
-from datadesk.core.records import NoteKind, RepoRecords, label_printed, records_for
+from datadesk.core.records import AcksFile, NoteKind, RepoRecords, label_printed, records_for
 from datadesk.core.release.proof import Proof
 from datadesk.core.tables.bib_history import TABLE
 
@@ -39,9 +39,10 @@ DA = "dept=phl_dept_district_attorney|line=total"
 REFUNDS = "phl_dept_finance_refunds"
 GENERAL_FUND = str(GRAND_TOTAL)
 Printed = tuple[str, ...] | tuple[int, str]
+Pinned = tuple[int, str, str, str, int, str, str, Printed]
 
 # The failures of fact 9.
-FAILURES: set[tuple[int, str, str, str, int, str, str, Printed]] = {
+FAILURES: set[Pinned] = {
     (2009, SUMS, DA, "estimate_increase", 75, "222029", "1890834", (
         "1961353", "146015", "-216534", "-222029",
     )),
@@ -131,9 +132,13 @@ def checked() -> dict[int, CheckedEdition]:
     return found
 
 
-def built(year: int) -> Table:
-    ((only,),) = [document.tables for document in checked()[year].parsed]
+def table_of(each: CheckedEdition) -> Table:
+    ((only,),) = [document.tables for document in each.parsed]
     return only
+
+
+def built(year: int) -> Table:
+    return table_of(checked()[year])
 
 
 def neighbours(columns: list[str], change: str) -> tuple[str, str]:
@@ -155,15 +160,14 @@ def expected_keys(of: Table) -> set[FailureKey]:
     }
 
 
-def reads_a_blank(year: int) -> set[FailureKey]:
-    of = built(year)
+def reads_a_blank(year: int, of: Table, blanks: set[tuple[int, int, str, str]]) -> set[FailureKey]:
     columns = [column.name for column in of.columns]
     found: set[FailureKey] = set()
     for row in of.rows:
         for column, cell in zip(columns, row.cells, strict=True):
             if row.kind is RowKind.HEADING or not isinstance(cell, Blank):
                 continue
-            assert (year, row.page, label_printed(row.label), column) in BLANKS
+            assert (year, row.page, label_printed(row.label), column) in blanks
             assert row.parent is not None
             found.add(FailureKey(of.doc_sha256, SUMS, of.id, row.parent, column))
             for change in CHANGES:
@@ -177,7 +181,7 @@ def printed(operand: Operand) -> str:
     return format(operand.value, "f")
 
 
-def pinned(year: int, result: Result) -> tuple[int, str, str, str, int, str, str, Printed]:
+def pinned(year: int, result: Result) -> Pinned:
     parts: Printed = tuple(printed(part) for part in result.parts)
     if result.key.check_id == SUMS and result.key.row == GRAND_TOTAL:
         parts = (len(result.parts), format(sum(Decimal(p) for p in parts), "f"))
@@ -199,7 +203,7 @@ def test_each_instance_passes_or_is_one_of_the_named_others() -> None:
     failing = {(year, check, row, column) for year, check, row, column, *_ in FAILURES}
     missing: set[tuple[int, FailureKey]] = set()
     for year in BOOKS:
-        blank_reads = reads_a_blank(year)
+        blank_reads = reads_a_blank(year, built(year), BLANKS)
         missing |= {(year, key) for key in blank_reads}
         for result in checked()[year].report.results:
             key = result.key
@@ -223,25 +227,41 @@ def test_fy2009_and_fy2010_fail_only_where_the_page_fails() -> None:
     assert found == FAILURES
 
 
+def year_of(stem: str) -> int:
+    return int(stem.split("_")[1])
+
+
+def acks_files(years: Iterable[int]) -> list[AcksFile]:
+    chosen = set(years)
+    return [
+        file for file in repo().acks if file.dataset == DATASET and year_of(file.stem) in chosen
+    ]
+
+
+def acknowledged(file: AcksFile, each: CheckedEdition) -> set[Pinned]:
+    year, gate = year_of(file.stem), each.gate
+    assert gate.passed, year
+    assert (gate.blocking, gate.unused, gate.mismatched, gate.double_covered) == ((),) * 4
+    covered = {result.key: (ack, result) for result, ack in gate.covered}
+    found = set()
+    for acknowledgment in file.acknowledgments:
+        for expected in acknowledgment.expects:
+            ack, result = covered[expected.key]
+            assert ack == acknowledgment.id
+            assert expected.page == result.total.page
+            assert f"page {expected.page}" in acknowledgment.reason
+            found.add(pinned(year, result))
+    return found
+
+
 def test_each_acknowledgment_of_the_text_books_is_used_and_names_its_page() -> None:
-    files = [file for file in repo().acks if file.dataset == DATASET]
+    files = acks_files(BOOKS)
     assert [file.stem for file in files] == ["bib_2009_06_30_adopted", "bib_2010_06_30_adopted"]
-    acknowledged = set()
+    found = set()
     for file in files:
-        year = int(file.stem.split("_")[1])
-        gate = checked()[year].gate
-        assert gate.passed, year
-        assert (gate.blocking, gate.unused, gate.mismatched, gate.double_covered) == ((),) * 4
-        covered = {result.key: (ack, result) for result, ack in gate.covered}
-        for acknowledgment in file.acknowledgments:
-            assert acknowledgment.reviewed_on == date(2026, 12, 13)
-            for expected in acknowledgment.expects:
-                ack, result = covered[expected.key]
-                assert ack == acknowledgment.id
-                assert expected.page == result.total.page
-                assert f"page {expected.page}" in acknowledgment.reason
-                acknowledged.add(pinned(year, result))
-    assert acknowledged == FAILURES
+        assert {ack.reviewed_on for ack in file.acknowledgments} == {date(2026, 12, 13)}
+        found |= acknowledged(file, checked()[year_of(file.stem)])
+    assert found == FAILURES
 
 
 def test_the_gates_of_the_14_text_books_pass() -> None:
@@ -323,9 +343,13 @@ def test_the_eight_blank_cells_each_have_a_note_and_publish_no_value() -> None:
     assert noted == BLANKS
 
 
-def without_note(note_id: str) -> RepoSnapshot:
+def without_record(record_id: str) -> RepoSnapshot:
     files = tuple(
-        replace(file, notes=tuple(note for note in file.notes if note.id != note_id))
+        replace(
+            file,
+            notes=tuple(note for note in file.notes if note.id != record_id),
+            readings=tuple(reading for reading in file.readings if reading.id != record_id),
+        )
         for file in repo().records.files
     )
     return replace(repo(), records=RepoRecords(files))
@@ -333,12 +357,15 @@ def without_note(note_id: str) -> RepoSnapshot:
 
 def test_a_blank_cell_with_no_note_stops_its_book() -> None:
     stopped = []
-    for file in repo().records.files:
+    texts = [
+        f for f in repo().records.files if f.stem.startswith("bib_") and year_of(f.stem) in BOOKS
+    ]
+    for file in texts:
         for note in file.notes:
-            if note.kind is not NoteKind.BLANK_CELL or not file.stem.startswith("bib_"):
+            if note.kind is not NoteKind.BLANK_CELL:
                 continue
-            year = int(file.stem.split("_")[1])
-            snapshot = without_note(note.id)
+            year = year_of(file.stem)
+            snapshot = without_record(note.id)
             each = books_of(checked_of([parse_with(year, snapshot)], snapshot))[year]
             assert not each.gate.passed, note.id
             found = [(f.severity, f.code, f.page) for f in each.gate.findings]

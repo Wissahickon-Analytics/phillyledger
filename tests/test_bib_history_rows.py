@@ -168,7 +168,9 @@ def fixture_page(year: int, number: int) -> Page:
 @cache
 def document(year: int) -> Document:
     sha = versions()[edition(year)].sha256
-    return Document(sha, tuple(fixture_page(year, number) for number in pages(year)))
+    numbers = pages(year)
+    assert numbers, f"{edition(year)} has no word fixture"
+    return Document(sha, tuple(fixture_page(year, number) for number in numbers))
 
 
 @cache
@@ -212,6 +214,19 @@ def filed_headings() -> dict[tuple[str, int], str]:
         (normalize_label(row["heading"]), int(year)): row["entity"]
         for row in labeled("bib_history_headings.tsv")
         for year in row["fiscal_years"].split(",")
+    }
+
+
+def filed_in(years: Iterable[int]) -> dict[tuple[str, int], str]:
+    chosen = set(years)
+    return {place: entity for place, entity in filed_headings().items() if place[1] in chosen}
+
+
+def headings_found(years: Iterable[int]) -> dict[tuple[str, int], str | None]:
+    return {
+        (row.label.norm, year): row.entity
+        for year in years
+        for row in of_kind(year, RowKind.HEADING)
     }
 
 
@@ -291,12 +306,7 @@ def test_every_class_line_has_one_of_the_eight_classes() -> None:
 
 
 def test_each_heading_is_filed_as_the_labeled_file_says() -> None:
-    found = {
-        (row.label.norm, year): row.entity
-        for year in BOOKS
-        for row in of_kind(year, RowKind.HEADING)
-    }
-    assert found == filed_headings()
+    assert headings_found(BOOKS) == filed_in(BOOKS)
 
 
 def test_each_seam_has_a_page_on_either_side() -> None:
@@ -417,21 +427,37 @@ def printed_over(lane: Lane, lines: Iterable[Line]) -> list[str]:
     ]
 
 
+def assert_each_column_binds_under_its_captions(year: int) -> None:
+    (cut,) = parsed(year).cuts
+    for page in cut.pages:
+        (at,) = [i for i, line in enumerate(page.header) if is_years(line)]
+        under: list[tuple[str, str]] = []
+        for column, lane in page.binding.columns:
+            assert lane is not None, (year, page.number, column.name)
+            under.append((column.name, " ".join(printed_over(lane, page.header[at + 1 :]))))
+        bound = [name for name, _ in page.binding.captions]
+        assert bound == [name for name, _ in under], (year, page.number)
+        assert under == [(name, CAPTIONS[name]) for name, _ in under], (year, page.number)
+
+
+def assert_each_value_column_prints_its_fiscal_year(year: int) -> None:
+    offsets = {"prior_actual": -2, "prior_adopted": -1, "estimate": -1, "budget": 0}
+    (cut,) = parsed(year).cuts
+    for page in cut.pages:
+        (years,) = [line for line in page.header if is_years(line)]
+        for column, lane in page.binding.columns:
+            assert lane is not None, (year, page.number, column.name)
+            over = [int(text) for text in printed_over(lane, [years])]
+            printed = [year + offsets[column.name]] if column.name in offsets else []
+            assert over == printed, (year, page.number, column.name)
+
+
 def test_each_text_book_has_the_layout_its_caption_line_prints() -> None:
     layouts = {year: table(year).era for year in BOOKS}
     assert layouts == {**dict.fromkeys(BOOKS, "five"), 2026: "six", 2027: "seven"}
     assert Counter(layouts.values()) == {"five": 12, "six": 1, "seven": 1}
     for year in BOOKS:
-        (cut,) = parsed(year).cuts
-        for page in cut.pages:
-            (at,) = [i for i, line in enumerate(page.header) if is_years(line)]
-            under: list[tuple[str, str]] = []
-            for column, lane in page.binding.columns:
-                assert lane is not None, (year, page.number, column.name)
-                under.append((column.name, " ".join(printed_over(lane, page.header[at + 1 :]))))
-            bound = [name for name, _ in page.binding.captions]
-            assert bound == [name for name, _ in under], (year, page.number)
-            assert under == [(name, CAPTIONS[name]) for name, _ in under], (year, page.number)
+        assert_each_column_binds_under_its_captions(year)
 
 
 def test_a_five_column_header_dated_fy2027_is_out_of_range() -> None:
@@ -446,16 +472,8 @@ def test_a_five_column_header_dated_fy2027_is_out_of_range() -> None:
 
 
 def test_each_value_column_prints_its_fiscal_year() -> None:
-    offsets = {"prior_actual": -2, "prior_adopted": -1, "estimate": -1, "budget": 0}
     for year in BOOKS:
-        (cut,) = parsed(year).cuts
-        for page in cut.pages:
-            (years,) = [line for line in page.header if is_years(line)]
-            for column, lane in page.binding.columns:
-                assert lane is not None, (year, page.number, column.name)
-                over = [int(text) for text in printed_over(lane, [years])]
-                printed = [year + offsets[column.name]] if column.name in offsets else []
-                assert over == printed, (year, page.number, column.name)
+        assert_each_value_column_prints_its_fiscal_year(year)
 
 
 def test_a_wrapped_heading_is_one_department() -> None:

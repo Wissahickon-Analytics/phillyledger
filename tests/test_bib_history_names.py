@@ -85,6 +85,19 @@ PAIRED = {
 }
 
 
+# The rows of the obligation history that release 2026.08.02 holds of each book (fact 13).
+OLD_ROWS = {
+    **dict(
+        zip(
+            BOOKS,
+            (276, 275, 276, 289, 287, 294, 273, 273, 274, 270, 272, 273, 299, 298),
+            strict=True,
+        )
+    ),
+    **{2011: 263, 2012: 262, 2013: 261, 2014: 259, 2015: 252},
+}
+
+
 class Shown(NamedTuple):
     page: int
     text: str
@@ -147,34 +160,28 @@ def new_key(book: str, entity: str, qualifier: str, page: int) -> str:
 
 
 @cache
-def old_cells() -> dict[Cell, Shown]:
+def old_cells(years: tuple[int, ...]) -> dict[Cell, Shown]:
     header, *lines = (
         line.split("\t") for line in BASELINE.read_text(encoding="utf-8").splitlines()
     )
     assert tuple(header) == HEADER
-    assert Counter(line[0] for line in lines) == {
-        edition(year): rows
-        for year, rows in zip(
-            BOOKS,
-            (276, 275, 276, 289, 287, 294, 273, 273, 274, 270, 272, 273, 299, 298),
-            strict=True,
-        )
-    }
+    chosen = [line for line in lines if line[0] in {edition(year) for year in years}]
+    assert Counter(line[0] for line in chosen) == {edition(year): OLD_ROWS[year] for year in years}
     return unique(
         (
             (book, new_key(book, entity, qualifier, int(page)), column),
             Shown(int(page), text, as_number(text)),
         )
-        for book, entity, qualifier, page, _, *texts in lines
+        for book, entity, qualifier, page, _, *texts in chosen
         for column, text in zip(COLUMNS.values(), texts, strict=True)
         if text
     )
 
 
 @cache
-def new_cells() -> dict[Cell, Shown]:
+def new_cells(years: tuple[int, ...]) -> dict[Cell, Shown]:
     found = {}
-    for year in BOOKS:
+    for year in years:
         built = table(year)
         for row in built.rows:
             if row.kind is RowKind.HEADING:
@@ -220,9 +227,9 @@ def test_the_baseline_is_the_pinned_old_release() -> None:
     assert baseline_bytes(Path(folder)) == BASELINE.read_bytes()
 
 
-def test_every_cell_of_the_text_books_is_the_old_release_s_or_is_resolved() -> None:
-    old, new = old_cells(), new_cells()
-    assert (len(old), len(new)) == (20_532, 20_540)
+def assert_each_difference_is_resolved(
+    old: dict[Cell, Shown], new: dict[Cell, Shown], lines: dict[Cell, dict[str, str]]
+) -> None:
     for cell in old.keys() & new.keys():
         assert old[cell].page == new[cell].page, cell
     differ = {
@@ -230,13 +237,19 @@ def test_every_cell_of_the_text_books_is_the_old_release_s_or_is_resolved() -> N
         for cell in old.keys() | new.keys()
         if cell not in old or cell not in new or old[cell] != new[cell]
     }
-    lines = resolved("H13")
     assert set(differ) == set(lines)
     for cell, (mine, theirs) in differ.items():
         line = lines[cell]
         assert (line["other"], line["other_column"]) == (OLD, cell[2])
         assert (line["page"], line["other_page"]) == (page_of(mine), page_of(theirs))
         assert (line["printed"], line["other_printed"]) == (printed_of(mine), printed_of(theirs))
+
+
+def test_every_cell_of_the_text_books_is_the_old_release_s_or_is_resolved() -> None:
+    old, new = old_cells(BOOKS), new_cells(BOOKS)
+    assert (len(old), len(new)) == (20_532, 20_540)
+    lines = resolved("H13")
+    assert_each_difference_is_resolved(old, new, lines)
     assert Counter(line["kind"] for line in lines.values()) == {"blank": 8}
     assert all(line["printed"] == line["other_printed"] == "" for line in lines.values())
 
@@ -244,7 +257,7 @@ def test_every_cell_of_the_text_books_is_the_old_release_s_or_is_resolved() -> N
 def budgets(year: int, column: str) -> dict[str, Shown]:
     return {
         row: shown
-        for (book, row, name), shown in new_cells().items()
+        for (book, row, name), shown in new_cells(BOOKS).items()
         if book == edition(year) and name == column
     }
 
