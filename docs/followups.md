@@ -1157,3 +1157,122 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
   - `core/checks/run.py` holds 233 lines against 150, `core/release/plan.py` 305 against 210,
     `shell/loaders/records.py` 227 against 97 and `shell/report.py` 227 against 140 (93-14, pull
     request 93).
+- **Follow-ups of the Budget in Brief obligation history** (December 14, 2026). Pull requests 97,
+  98 and 100, BH-C to BH-E of `docs/plans/bib-obligation-history.md`, found these and did not fix
+  them, and BH-F carries them here. An id such as 97-4 is follow-up 4 of pull request 97, and an
+  id such as F-1 is BH-F's. The first seven are under rule 2.
+  - H6's new rule loses two cases the old test caught. With Board of Ethics given the parent
+    Aviation from FY2027, or Disposal given both parents in FY2026, the H6 tests pass. A fix holds
+    every active parent of every filed entity to the rule and refuses overlapping parent years.
+    From Codex's read of the fix, under rule 2 (97-1, pull request 97).
+  - H7 accepts swapped change columns, since the three print one caption and the test takes their
+    order from the binding it tests. H9's differences in BH-D catch the swap, and so does H15's
+    labeled test. From Codex's read of the fix, under rule 2 (97-2, pull request 97).
+  - H7 does not check the caption the binding keeps: with `prior_adopted` matching only
+    "Obligations", the kept caption is "Obligations" and the H7 tests pass. From Codex's read of
+    the fix, under rule 2 (97-3, pull request 97).
+  - For a line it names, H12 compares the printed text and not the parsed amount, so a named cell
+    whose amount changes and whose text does not passes H12. H13 fails on it. From Codex's read of
+    the fix, under rule 2 (98-1, pull request 98).
+  - H10 asks that the owner see a 200 dpi crop of each failure, and the notes and
+    acknowledgments still name the BH-D and BH-E builds as the readers. The nine block crops went
+    to him on December 13, 2026, and `docs/evidence/crops/bib_history.tsv` names the 17 pages of
+    every blank-cell note and acknowledgment for his reading before the release. Under rule 2 in
+    kind (98-5, pull request 98).
+  - No test held that the Commerce correction of FY2014 p73 is the owner's. BH-F's
+    `test_the_corrected_cell_is_the_owner_s_reading` now holds `read_by = "owner"` and
+    `read_on = 2026-12-14`, and fails with `read_by = "Textract"`, so this one is closed. From
+    Codex's read of the correction, under rule 2 (100-1, pull request 100).
+  - No test holds Legal Services' dated parents, Finance through FY2012 and the Managing
+    Director's Office from FY2013 (FY2014 p75 note (2)). With the old undated parent back, the
+    scans, names, rows, checks and registry tests pass. From Codex's read of the fix, under rule 2
+    (100-3, pull request 100).
+  - The `CAPTIONS` comment in the H7 test says every column prints a year. Only the stated columns
+    print one (97-4, pull request 97).
+  - `link_departments` raises `KeyError` on the Water grammar of design section 5.2, whose valued
+    opener is keyed `("category", "label")`. It matters to the first supplemental-table caller
+    (97-5, pull request 97).
+  - Losing the final title silently drops the end of the table. Without the word "History" on
+    FY2027 p88, the parse is `Parsed` on pages 81 to 87 with no grand total and no BLOCK. No held
+    book does this (97-6, pull request 97).
+  - The BIB-Q33 coverage entry got ahead of its test in BH-C. H16, which pins the measures,
+    landed in BH-D (97-7, pull request 97).
+  - `BIB.md` says that from FY2016 each page number prints 3 below its place in the file, where
+    the offset is 14, 8, 4, 4 and 2 in FY2016 to FY2020. It also says each column prints a year,
+    where only the stated columns do (97-8, pull request 97).
+  - `test_each_word_fixture_regenerates_byte_identical` now skips unless
+    `DATADESK_HELD_BIB_PDFS` is set too, where design section 11.1 says it skips only when
+    `DATADESK_HELD_PDFS` is unset (97-9, pull request 97).
+  - BH-D's notes would have turned the BH-C blank-cell test red. Pull request 98 made the test
+    parse with no notes and kept its assertion, so this one is closed (97-10, pull request 97).
+  - The alias file's header was false for four headings that resolve to Unknown in the scans.
+    Pull request 100 rewrote the header, so this one is closed (97-11, pull request 97).
+  - `bib_history_departments.tsv` files FY2009's "City Representative/Commerce" as "the group of
+    the two", and `groups.toml` gives that group three members, Aviation the third (97-12, pull
+    request 97).
+  - A sentence of pull request 97's text said BH-D's `RowDifference` must leave heading rows
+    out. It need not, and the sentence was cut (97-13, pull request 97).
+  - An acknowledgment with an empty `reviewed_by` loads (98-2, pull request 98).
+  - `test_no_withheld_reason_prints_a_cell_it_withholds` misses an amount followed by a comma,
+    since its lookahead `(?![\d,])` takes the comma as part of the number. The committed reasons
+    leak nothing (98-3, pull request 98).
+  - No test holds the two FY2009 notes' heading to page 77, and the old wording passes every
+    test (98-4, pull request 98).
+  - The ten withheld records of pull request 98 have no entry in `docs/deviations/step-11.md`,
+    as step 7 recorded its two (98-6, pull request 98).
+  - "The ten seams" is false of the data, in `docs/progress.md` and in the name
+    `test_the_withheld_cells_are_the_prior_years_of_the_ten_seams`: the catalog held ten records
+    of six seams (98-7, pull request 98).
+  - The FY2009 general-fund acknowledgment says the adopted budget "prints every digit", and
+    4,031,712,000 ends in three zeros. The true ground is that the budget is the sum of the
+    departments' Totals (98-8, pull request 98).
+  - The docstring of `_Note` in `shell/loaders/records.py` says a blank cell's note "names its
+    row", and 13 of the 20 blank-cell notes of pull request 98 name none (98-9, pull request 98).
+  - The FY2022 withheld record's reason says note (3) of the FY2021 book "files" FY2020 under
+    Office of Education. The note says the office was formerly known as that, and the FY2020
+    book's p79 is firmer (98-10, pull request 98).
+  - A question for the owner: the old ids that name another entity than the new key are mapped
+    in test code (`RENAMED` and `PAGED` in `tests/test_bib_history_names.py`), not as resolved
+    lines, where H13 asks for a line for each difference (98-11, pull request 98).
+  - `correction_ok("63%", "53")` holds, so a correction may drop a percent sign. Section 16.4
+    says a correction changes look-alike digits or drops a lead point "and nothing else" (100-2,
+    pull request 100).
+  - Fact 10 of the plan names two failures of FY2012's grand total, and there are three, which
+    `SCAN_FAILURES` pins (100-4, pull request 100).
+  - BH-D's note in `docs/progress.md` still says the scans stop `datadesk check`, and BH-E's note
+    after it says what holds now (100-5, pull request 100).
+  - H14's row in the plan names ten of the sixteen tests in `tests/test_bib_history_scans.py`
+    (100-6, pull request 100).
+  - `docs/deviations/step-11.md` says "Seven aliases join for spellings only the scans print".
+    Five of the seven print in FY2009 or FY2010 as that year's name (100-7, pull request 100).
+  - The comment above `SEAMS` in `tests/test_bib_history_rows.py` says each side is a text book,
+    and five seams now take a scan's page (100-8, pull request 100).
+  - The owner's general rule of decision 41 reaches cells outside pull request 100, such as the
+    40 null readings of FY2008 Q2. Each needs its own crop and his reading (100-9, pull request
+    100).
+  - R3 of `docs/plans/fy2008-q2-readings.md` still names
+    `test_a_correction_of_an_unreadable_cell_is_refused`, which BH-E replaced with
+    `test_a_correction_of_an_unreadable_cell_gives_a_corrected_amount`. From the hub session
+    (F-1).
+  - That test turns "6.3", unreadable for its decimals in a count column, into the fractional
+    count 5.3. It sits beside 100-2's percent sign as a case section 16.4 does not name. From the
+    hub session (F-2).
+  - `datadesk crops` draws no row band on a scan. It reads the text layer alone, so a scan row
+    with a `page_label` stops with "no line" (FY2012 p82, "Total, General Fund", December 14,
+    2026), and the scans' rows of `docs/evidence/crops/bib_history.tsv` name their page alone. It
+    could read the archived OCR envelope, as `datadesk fixture` does (F-3).
+  - `parsed_rows` in `tests/test_bib_history_names.py` repeats `rows_of` of
+    `tests/test_positions_release.py` with no cell withheld. A parameter of `rows_of` would join
+    the two (F-4).
+  - Follow-up 100-8 above says "five seams now take a scan's page". `SEAMS` has three seams with
+    a scan year, on five pages (F-5, the Fable read of pull request 101).
+  - The comment above `RESTATED` in `tests/test_bib_history_release_plan.py` cites fact 11, which
+    counts 261 rows for FY2026. The pin, 263, is the baseline's count (F-6).
+  - The comment above `parsed_rows` in `tests/test_bib_history_names.py` says the release
+    withholds Sanitation's cells. It withholds 25 of the 30 labeled on FY2026 p85 and 10 of the
+    35 on FY2027 p88 (F-7).
+  - No test of pull request 101 reads `SHA256SUMS` of the two-dataset plan. The read-back of
+    release `2026.12.14` checked it (F-8).
+  - `docs/evidence/crops/bib_history.tsv` fills `row` with `first` on the 15 rows with no
+    `page_label`, and labels two grand-total rows, where `CropRow.row` is documented as a
+    department row that is no total. `datadesk crops` accepts both (F-9).

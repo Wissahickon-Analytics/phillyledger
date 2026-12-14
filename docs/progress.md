@@ -16,7 +16,7 @@ Every session reads this file first, so it stays short.
 | 8 | Cash, O-2, O-3, source comparison, `suggest` | not started | | |
 | 9 | Monthly City and School collections | not started | | |
 | 10 | Five tax families | not started | | |
-| 11 | Budget in Brief | not started | | |
+| 11 | Budget in Brief | not passed; one of its four tables, the obligation history, is in release `2026.12.14`, published on December 14, 2026 (`docs/plans/bib-obligation-history.md`) | | |
 | 12 | Supplemental reports, one statement at a time | not started | | |
 | 13 | `watch`, the reader, first full release | not started | | |
 | 14 | QSMR, the held-out test of the kit | not started | | |
@@ -459,6 +459,34 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   editions of Table P-1. Counted as design section 12 counts: `bib_history.py` 195 lines
   (estimate 100) and `bib_common.py` 38 (60). `bib_history.py` runs 95 past its estimate, 3 more
   than BH-D, for the rule of the body's start.
+- **The obligation history's release, as tests** (December 14, 2026, BH-F of
+  `docs/plans/bib-obligation-history.md`). `docs/evidence/labeled/bib_history.tsv` holds 517
+  cells read at 200 dpi: three blocks on the first and the last table page of FY2009, FY2013,
+  FY2026 and FY2027, and each last page's grand total. `test_each_labeled_cell_is_the_parsed_cell`
+  in `tests/test_bib_history_names.py` holds each one to the parsed cell, withheld cells
+  included. `tests/test_bib_history_release_plan.py` plans the release on top of the 76 editions
+  of Table P-1 and pins 26,852 rows of `bib_obligation_history`, the shas of its three files and
+  Table P-1's files unchanged. `docs/evidence/crops/bib_history.tsv` names for the owner the 17
+  pages of the 17 blank-cell notes and the five acknowledgments. No module changed.
+- **Release `2026.12.14`** (December 14, 2026, pull request 101). The owner was sent the five
+  reading sheets of the scans (16 readings and his correction) and the 17 pages of the blank
+  cells and the acknowledged totals, marked. He was shown, with one example from a page each,
+  two calls: the 178 withheld cells of the 12 records, 82 of them actuals and estimates no other
+  book prints, and the totals that publish as printed with one of five acknowledgments. Then the
+  calls the pages settle, the ten filings of December 14 among them, and the dry run: release
+  `2026.12.14` on top of `2026.12.12`, 26,852 rows added and none removed or changed, diff
+  `a6f11103`. Asked "Accept the calls as recommended and publish release 2026.12.14?", whose first
+  choice was "Accept and publish", he answered "Follow your recommendation." The records keep
+  the builds' names as readers. `datadesk release 2026.12.14 --publish --accept-diff a6f11103…`
+  ran at `bd7ac71` and printed "released 2026.12.14: the pointer names it". Read back: the
+  release bucket holds eight files under `releases/2026.12.14/`, `manifest.json` `41da2553`,
+  `SHA256SUMS` `f5fc8f4f` and the six data files whose shas the release plan tests pin, and
+  `SHA256SUMS` agrees with their bytes. The archive bucket holds the same bytes under
+  `releases/2026.12.14/staged/`. `releases/latest.json` names `2026.12.14` and manifest
+  `41da2553`, and the five files of `2026.12.02`, `2026.12.11` and `2026.12.12` stay. A plan on
+  top of `2026.12.12` at the manifest's `created_at` gives the same manifest, so it differs from
+  the dry run's `c02a1814` by `created_at` alone. The release holds `bib_obligation_history`'s
+  19 editions in 26,852 rows and `qcmr_positions`' 76 in 46,396.
 - **The archive bucket from a worktree** (November 24, 2026, step 3, S3-E). The archive bucket
   on R2 holds the 76 QCMR reports from FY2008 Q1 to FY2026 Q4, each under
   `pdf/<sha[:2]>/<sha>.pdf`, and `index.jsonl` lists them. S7-A's run added the 56 before

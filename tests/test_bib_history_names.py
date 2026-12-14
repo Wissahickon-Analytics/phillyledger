@@ -10,12 +10,36 @@ from typing import Any, NamedTuple
 
 import pyarrow.parquet as pq
 import pytest
+from packages.datadesk.tests.core.editions import checked_of
 from pyarrow import BufferReader
-from tests.test_bib_history_rows import BOOKS, SEAMS, edition, table
-from tests.test_positions_names import ARCHIVE, MANIFEST_SHA256, OLD_RELEASE, as_number, unique
+from tests.test_bib_history_checks import CHANGES, books_of, parsed_document
+from tests.test_bib_history_rows import (
+    BOOKS,
+    GRAND_TOTAL,
+    SEAMS,
+    edition,
+    filed_headings,
+    repo,
+    table,
+)
+from tests.test_positions_names import (
+    ARCHIVE,
+    MANIFEST_SHA256,
+    OLD_RELEASE,
+    as_number,
+    spaced,
+    unique,
+)
+from tests.test_positions_release import cuts_in, measures_of, scope_of
+from tests.test_registry_data import versions
 
 from checkedtables.cells import Amount, Blank, Unreadable
 from checkedtables.table import RowKind
+from checkedtables.text import normalize_label
+from datadesk.core.checks.run import CheckedEdition
+from datadesk.core.records import label_printed
+from datadesk.core.release.proof import proof_of
+from datadesk.core.release.rows import ReleaseRow, to_release_rows
 from datadesk.core.tables.bib_history import ERAS
 
 REPO = Path(__file__).parents[1]
@@ -101,6 +125,48 @@ SCANNED = (2011, 2012, 2013, 2014, 2015)
 # Fact 13: the one cell of the old release with a text and no value, by book, id, qualifier
 # and column.
 OLD_NULLS = {(edition(2014), "phl_dept_board_of_ethics", "total", "estimate"): ". 908,942"}
+
+
+LABELED = REPO / "docs" / "evidence" / "labeled" / "bib_history.tsv"
+LABELED_HEADER = (
+    "edition",
+    "sha256",
+    "page",
+    "heading",
+    "row_label",
+    "place",
+    "fiscal_year",
+    "caption",
+    "value",
+    "read_by",
+)
+FIVE = ("prior_actual", "estimate_increase", "estimate", "budget_increase", "budget")
+# Fact 5: the columns of each labeled book, left to right as its caption line prints them.
+PLACES = {
+    2009: FIVE,
+    2013: FIVE,
+    2026: (
+        "prior_actual",
+        "prior_adopted",
+        "estimate_increase",
+        "estimate",
+        "budget_increase",
+        "budget",
+    ),
+    2027: (
+        "prior_actual",
+        "prior_increase",
+        "prior_adopted",
+        "estimate_increase",
+        "estimate",
+        "budget_increase",
+        "budget",
+    ),
+}
+# H15: the first and the last table page of each labeled book.
+LABELED_PAGES = {2009: (73, 80), 2013: (78, 85), 2026: (78, 85), 2027: (81, 88)}
+LABELED_CELLS = 517
+YEAR_LINE = re.compile(r"Fiscal Year (?P<year>\d{4})")
 
 
 class Shown(NamedTuple):
@@ -353,3 +419,127 @@ def test_the_prior_adopted_column_is_the_earlier_book_s_budget() -> None:
         "renamed": 16,
         "restated": 8,
     }
+
+
+def labeled() -> list[dict[str, str]]:
+    header, *lines = (line.split("\t") for line in LABELED.read_text(encoding="utf-8").splitlines())
+    assert tuple(header) == LABELED_HEADER
+    return [dict(zip(LABELED_HEADER, line, strict=True)) for line in lines]
+
+
+# The last labeled pages of FY2026 and FY2027 print Sanitation, whose cells the release
+# withholds (decision 23), so the labels are held to every parsed cell.
+def parsed_rows(book: CheckedEdition) -> tuple[ReleaseRow, ...]:
+    tables = tuple(table for document in book.parsed for table in document.tables)
+    proof = proof_of(book.report, book.gate, tables)
+    return tuple(
+        row
+        for document in book.parsed
+        for table, cut in zip(document.tables, cuts_in(document), strict=True)
+        for row in to_release_rows(
+            book.dataset,
+            scope_of(book, table),
+            table,
+            cut,
+            document.doc,
+            measures_of(table, scope_of(book, table)),
+            proof,
+            frozenset(),
+        )
+    )
+
+
+@cache
+def labeled_books() -> dict[int, tuple[ReleaseRow, ...]]:
+    parsed = [parsed_document(year) for year in PLACES]
+    return {year: parsed_rows(each) for year, each in books_of(checked_of(parsed, repo())).items()}
+
+
+def year_of(book: str) -> int:
+    return int(book.split(":")[1][:4])
+
+
+def department_of(heading: str, year: int) -> str:
+    return filed_headings()[(normalize_label(heading), year)]
+
+
+def labeled_key(record: dict[str, str], year: int) -> str:
+    label = spaced(record["row_label"])
+    if label == "Total, General Fund":
+        return str(GRAND_TOTAL)
+    department = department_of(record["heading"], year)
+    if label == "Total":
+        return f"dept={department}|line=total"
+    return f"class={CLASSES[normalize_label(label)]}|dept={department}"
+
+
+def headings(year: int) -> dict[tuple[int, str | None], str]:
+    return unique(
+        ((row.page, row.entity), label_printed(row.label))
+        for row in table(year).rows
+        if row.kind is RowKind.HEADING
+    )
+
+
+def test_each_labeled_cell_is_the_parsed_cell() -> None:
+    records = labeled()
+    found: dict[Cell, dict[str, str]] = {}
+    for record in records:
+        book, page = record["edition"], int(record["page"])
+        year = year_of(book)
+        assert record["sha256"] == versions()[book].sha256, record
+        key = labeled_key(record, year)
+        column = PLACES[year][int(record["place"]) - 1]
+        rows = [
+            row
+            for row in labeled_books()[year]
+            if (row.page, row.row_key, row.column) == (page, key, column)
+        ]
+        assert len(rows) == 1, f"{record}: {len(rows)} rows of {key} in {column}"
+        (row,) = rows
+        heading = "" if row.entity_id is None else headings(year)[(page, row.entity_id)]
+        assert (spaced(heading), spaced(row.label_printed)) == (
+            spaced(record["heading"]),
+            spaced(record["row_label"]),
+        ), record
+        assert spaced(row.caption_printed) == spaced(record["caption"]), (record, row)
+        assert row.value == as_number(record["value"]), (record, row.value)
+        if column in CHANGES:
+            assert record["fiscal_year"] == "", record
+        else:
+            printed = YEAR_LINE.fullmatch(spaced(record["fiscal_year"]))
+            assert printed and row.value_year == int(printed["year"]), (record, row.value_year)
+        assert (book, key, column) not in found, record
+        found[(book, key, column)] = record
+    assert len(found) == LABELED_CELLS
+    lines: dict[tuple[str, int, str], set[str]] = {}
+    blocks: dict[tuple[str, int], dict[str, set[str]]] = {}
+    for (book, key, column), record in found.items():
+        page, heading = int(record["page"]), spaced(record["heading"])
+        lines.setdefault((book, page, key), set()).add(column)
+        blocks.setdefault((book, page), {}).setdefault(heading, set()).add(key)
+    for (book, page, key), columns in lines.items():
+        assert columns == set(PLACES[year_of(book)]), (book, page, key)
+    assert set(blocks) == {
+        (edition(year), page) for year, pages in LABELED_PAGES.items() for page in pages
+    }
+    sizes = []
+    for year, pages in LABELED_PAGES.items():
+        for page in pages:
+            on_page = blocks[(edition(year), page)]
+            grand = {str(GRAND_TOTAL)} if page == pages[-1] else set()
+            assert on_page.get("", set()) == grand, (year, page)
+            departments = {heading: keys for heading, keys in on_page.items() if heading}
+            assert len(departments) == 3, (year, page)
+            for heading, keys in departments.items():
+                entity = department_of(heading, year)
+                printed = {
+                    row.row_key
+                    for row in labeled_books()[year]
+                    if (row.page, row.entity_id) == (page, entity)
+                }
+                assert keys == printed, (year, page, heading)
+                sizes.append(len(keys) - 1)
+    assert max(sizes) >= 5
+    six = {column for book, _, column in found if book == edition(2026)}
+    assert {"prior_adopted", "estimate", "estimate_increase", "budget_increase"} <= six
