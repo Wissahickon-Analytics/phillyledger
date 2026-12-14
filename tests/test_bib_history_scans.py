@@ -1,0 +1,268 @@
+from decimal import Decimal
+from functools import cache
+
+from packages.checkedtables.tests.ink import cell_refs
+from packages.datadesk.tests.core.editions import checked_of
+from tests.test_bib_history_checks import (
+    GENERAL_FUND,
+    acknowledged,
+    acks_files,
+    books_of,
+    expected_keys,
+    parse_with,
+    parsed_document,
+    reads_a_blank,
+    table_of,
+    without_record,
+    year_of,
+)
+from tests.test_bib_history_names import (
+    assert_each_difference_is_resolved,
+    new_cells,
+    old_cells,
+    resolved,
+)
+from tests.test_bib_history_rows import (
+    assert_each_column_binds_under_its_captions,
+    assert_each_value_column_prints_its_fiscal_year,
+    document,
+    edition,
+    filed_in,
+    headings_found,
+    pages,
+    repo,
+    table,
+)
+from tests.test_registry_data import versions
+
+from checkedtables.checks.engine import Outcome
+from checkedtables.kinds import SourceKind
+from checkedtables.records import CellReading, reading_for
+from checkedtables.table import Finding, Severity
+from checkedtables.words import Word
+from datadesk.core.checks.run import CheckedEdition
+from datadesk.core.context import Parsed
+from datadesk.core.ocr import ocr_pages
+from datadesk.core.parse_plan import CONFIDENCE_FLOOR, ParseSnapshot, plan_parse
+from datadesk.core.records import Turn, records_for
+from datadesk.core.tables.bib_history import TABLE
+
+SCANS = (2011, 2012, 2013, 2014, 2015)
+# Fact 2: the first and the last page of the table in each scan, each drawn upright.
+RUNS = {2011: (87, 94), 2012: (75, 82), 2013: (78, 85), 2014: (72, 79), 2015: (73, 79)}
+FIVE = ["prior_actual", "estimate_increase", "estimate", "budget_increase", "budget"]
+
+# Fact 10: FY2012's "Total, General Fund", read by eye, misses its two row differences by 1
+# dollar each. Each failure by book, check, row and column, with the size of its residual.
+SCAN_FAILURES = {
+    (2012, "estimate_increase", GENERAL_FUND, "estimate_increase"): Decimal(1),
+    (2012, "budget_increase", GENERAL_FUND, "budget_increase"): Decimal(1),
+}
+
+# The value cells of the scans that print no word, as BLANKS holds those of the text books.
+SCAN_BLANKS: set[tuple[int, int, str, str]] = set()
+
+CONVENTION_CENTER = "phl_dept_commerce_convention_center_subsidy"
+FLEET = "phl_dept_fleet_vehicle_lease_purchase"
+PURCHASE = "class=phl_class_purchase_of_services"
+ADVANCES = "class=phl_class_advances_miscellaneous_payments"
+# Fact 13: each cell of the scans that release 2026.08.02 lacks or holds with no value, with the
+# page that prints its row. The old Textract response of FY2014 page 79 reads the grand total.
+GAPS = {
+    (edition(2011), f"{PURCHASE}|dept={CONVENTION_CENTER}", "prior_actual"): 88,
+    (edition(2011), f"{PURCHASE}|dept={CONVENTION_CENTER}", "estimate"): 88,
+    (edition(2011), f"{PURCHASE}|dept={FLEET}", "prior_actual"): 90,
+    (edition(2011), f"{PURCHASE}|dept={FLEET}", "estimate_increase"): 90,
+    (edition(2012), f"{PURCHASE}|dept={CONVENTION_CENTER}", "prior_actual"): 76,
+    (edition(2012), f"{PURCHASE}|dept={FLEET}", "prior_actual"): 78,
+    (edition(2013), f"{ADVANCES}|dept={CONVENTION_CENTER}", "prior_actual"): 79,
+    (edition(2013), f"{PURCHASE}|dept={FLEET}", "prior_actual"): 80,
+    (edition(2014), f"{ADVANCES}|dept={CONVENTION_CENTER}", "prior_actual"): 73,
+    (edition(2014), "dept=phl_dept_board_of_ethics|line=total", "estimate"): 72,
+    **{(edition(2014), "line=total_general_fund", column): 79 for column in FIVE},
+}
+
+
+def history_id(year: int) -> str:
+    return f"bib_{year}_06_30_adopted_history"
+
+
+@cache
+def parsed_scan(year: int) -> Parsed:
+    first, last = RUNS[year]
+    assert pages(year) == tuple(range(first, last + 1)), (edition(year), pages(year))
+    assert {page.source.kind for page in document(year).pages} == {SourceKind.OCR}, year
+    result = parsed_document(year).result
+    assert isinstance(result, Parsed), result
+    return result
+
+
+@cache
+def checked_scans() -> dict[int, CheckedEdition]:
+    assert all(parsed_scan(year).tables for year in SCANS)
+    found = books_of(checked_of([parsed_document(year) for year in SCANS], repo()))
+    assert list(found) == list(SCANS)
+    return found
+
+
+def readings_of(year: int) -> tuple[CellReading, ...]:
+    version = versions()[edition(year)]
+    return records_for(repo().records, version.sha256, version.edition.period).readings
+
+
+def needed(year: int) -> list[tuple[int, str, tuple[Word, ...]]]:
+    (cut,) = parsed_scan(year).cuts
+    return [
+        (page.number, column, words)
+        for page in cut.pages
+        for raw in page.raws
+        for column, words in raw.cells
+        if any(word.confidence is not None and word.confidence < CONFIDENCE_FLOOR for word in words)
+    ]
+
+
+def reading_of(year: int, number: int, words: tuple[Word, ...]) -> CellReading | Finding | None:
+    (page,) = [page for page in document(year).pages if page.number == number]
+    return reading_for(words, page.words, SourceKind.OCR, readings_of(year))
+
+
+def test_every_table_pages_record_of_the_scans_is_used() -> None:
+    records = {
+        record.id: (record.doc_sha256, record.table, record.first, record.last, record.turn)
+        for file in repo().records.files
+        if file.stem.startswith("bib_")
+        for record in file.table_pages
+    }
+    assert records == {
+        history_id(year): (versions()[edition(year)].sha256, TABLE, first, last, Turn.NONE)
+        for year, (first, last) in RUNS.items()
+    }
+    for year, (first, last) in RUNS.items():
+        assert history_id(year) in parsed_scan(year).used, year
+        (only,) = parsed_scan(year).tables
+        assert only.pages == tuple(range(first, last + 1)), year
+
+
+def test_every_value_cell_with_a_word_under_the_floor_has_a_reading() -> None:
+    unread = [
+        (year, number, column, " ".join(word.text for word in words))
+        for year in SCANS
+        for number, column, words in needed(year)
+        if reading_of(year, number, words) not in readings_of(year)
+    ]
+    assert unread == []
+
+
+def test_a_scan_with_a_needed_reading_out_stops() -> None:
+    stopped = []
+    for year in SCANS:
+        if not (cells := needed(year)):
+            continue
+        number, column, words = cells[0]
+        found = reading_of(year, number, words)
+        (reading,) = [each for each in readings_of(year) if each == found]
+        index = [each.name for each in table(year).columns].index(column)
+        refs = {word.ref for word in words}
+        (row,) = [row for row in table(year).rows if set(cell_refs(row.cells[index])) == refs]
+        snapshot = without_record(reading.id)
+        each = books_of(checked_of([parse_with(year, snapshot)], snapshot))[year]
+        sha8 = versions()[edition(year)].sha256[:8]
+        assert not each.gate.passed, reading.id
+        assert [(f.severity, f.code, f.subject, f.page) for f in each.gate.findings] == [
+            (Severity.BLOCK, "unreadable_cell", f"{sha8}:{TABLE}:{row.key}", number)
+        ], reading.id
+        stopped.append(year)
+    assert stopped
+
+
+def test_every_reading_of_the_scans_is_used() -> None:
+    for year in SCANS:
+        ids = {reading.id for reading in readings_of(year)}
+        assert ids - parsed_scan(year).used == set(), year
+
+
+def test_a_scan_with_a_page_s_envelope_gone_waits() -> None:
+    index, records = repo().index, repo().records
+    declared = {
+        version.sha256: ocr_pages(records_for(records, version.sha256, version.edition.period))
+        for version in index.versions
+    }
+    archived = frozenset(page.key for each in declared.values() for page in each)
+    for year, (first, last) in RUNS.items():
+        version = versions()[edition(year)]
+        own = declared[version.sha256]
+        assert [(page.number, page.turn) for page in own] == [
+            (number, Turn.NONE) for number in range(first, last + 1)
+        ]
+        gone = own[-1]
+        plan = plan_parse(ParseSnapshot(index, records, frozenset(), "tool", archived - {gone.key}))
+        assert plan.ocr_missing == (gone,)
+        (waiting,) = plan.waiting
+        assert (waiting.version, waiting.table) == (version, TABLE)
+        (each,) = checked_of([waiting], repo())
+        assert not each.gate.passed
+        assert [(f.code, f.subject) for f in each.gate.findings] == [
+            ("ocr_missing", f"{version.sha256[:8]}:p{last}")
+        ]
+
+
+def test_each_scan_has_the_five_column_layout_and_its_years() -> None:
+    for year in SCANS:
+        assert parsed_scan(year).tables[0].era == "five", year
+        assert [column.name for column in table(year).columns] == FIVE, year
+        assert_each_column_binds_under_its_captions(year)
+        assert_each_value_column_prints_its_fiscal_year(year)
+
+
+def test_every_heading_of_the_scans_is_filed_as_the_labeled_file_says() -> None:
+    assert all(parsed_scan(year).tables for year in SCANS)
+    found = headings_found(SCANS)
+    assert {year for _, year in found} == set(SCANS)
+    assert found == filed_in(SCANS)
+
+
+def test_each_instance_of_the_scans_passes_or_is_one_of_the_named_others() -> None:
+    failed: dict[tuple[int, str, str, str | None], Decimal] = {}
+    for year in SCANS:
+        each = checked_scans()[year]
+        of = table_of(each)
+        keys = [result.key for result in each.report.results]
+        assert len(keys) == len(set(keys)), year
+        assert set(keys) == expected_keys(of), year
+        blank_reads = reads_a_blank(year, of, SCAN_BLANKS)
+        for result in each.report.results:
+            key = result.key
+            named = (year, key.check_id, str(key.row), key.column)
+            if named in SCAN_FAILURES:
+                assert result.outcome is Outcome.FAIL, key
+                assert result.residual is not None, key
+                failed[named] = abs(result.residual)
+            elif key in blank_reads:
+                assert result.outcome is Outcome.MISSING_OPERAND, key
+            else:
+                assert result.outcome is Outcome.PASS, key
+    assert failed == SCAN_FAILURES
+    covered = {
+        found[:4]
+        for file in acks_files(SCANS)
+        for found in acknowledged(file, checked_scans()[year_of(file.stem)])
+    }
+    assert covered == set(SCAN_FAILURES)
+
+
+def test_every_cell_of_the_scans_is_the_old_release_s_or_is_resolved() -> None:
+    assert all(parsed_scan(year).tables for year in SCANS)
+    new = new_cells(SCANS)
+    old = old_cells(SCANS)
+    lines = resolved("H14")
+    assert_each_difference_is_resolved(old, new, lines)
+    assert {cell: line["page"] for cell, line in lines.items() if cell in GAPS} == {
+        cell: str(page) for cell, page in GAPS.items()
+    }
+
+
+def test_the_five_scans_pass_their_gates() -> None:
+    for year in SCANS:
+        gate = checked_scans()[year].gate
+        assert gate.passed, year
+        assert (gate.blocking, gate.findings, gate.unused, gate.mismatched) == ((), (), (), ())
