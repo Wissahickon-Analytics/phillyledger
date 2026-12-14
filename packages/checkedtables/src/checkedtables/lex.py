@@ -362,7 +362,7 @@ def prints_confusable(seen: str) -> bool:
 
 
 def correction_ok(seen: str, reading: str) -> bool:
-    """Return whether a correction changes look-alike digits of a scanned cell and nothing else.
+    """Return whether a correction changes only look-alike digits or a lead point of a scan's cell.
 
     A scan whose ink fills a glyph can make the digits of `LOOK_ALIKE_DIGITS` look alike, so a
     named reader may read one of them as another (decision 36, design section 16.4). A speck

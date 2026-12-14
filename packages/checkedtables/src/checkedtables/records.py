@@ -315,10 +315,9 @@ def apply_reading(
     """Apply a reviewed or corrected reading to the cell it was written for.
 
     Only an `Amount` or an `Unreadable` takes a reviewed reading or a correction. The record
-    must read the cell's word source, as a reading names its own and a
-    correction reads OCR alone, its box must hold each of the cell's words on its file and
-    page, and the cell's text must equal its `seen`, so a record never puts its value on
-    another cell's words (68-4).
+    must read the cell's word source, as a reading names its own and a correction reads OCR
+    alone, its box must hold each of the cell's words on its file and page, and the cell's text
+    must equal its `seen`, so a record never puts its value on another cell's words (68-4).
 
     Then a reading of None accepts the cell as null. Any other reading must pass the tests of
     design section 16.2 that step 7 builds, on the cell's text less the mark words that end an
