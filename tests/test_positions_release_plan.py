@@ -311,6 +311,7 @@ def test_the_notes_count_the_blank_the_null_and_the_corrected_rows() -> None:
     nulls = [
         (file.stem, reading.id)
         for file in repo().records.files
+        if file.stem.startswith("qcmr_")
         for reading in file.readings
         if isinstance(reading, ReviewedReading) and reading.reading is None
     ]
@@ -329,6 +330,7 @@ def test_the_plan_of_the_76_tables_holds_40_null_readings_and_12_blank_rows() ->
     nulls = {
         r.id
         for f in repo().records.files
+        if f.stem.startswith("qcmr_")
         for r in f.readings
         if isinstance(r, ReviewedReading) and r.reading is None
     }
@@ -376,6 +378,7 @@ def test_the_rows_of_fy2008_q2_are_600_with_40_null_and_3_corrected() -> None:
     nulls = {
         r.id: r.seen
         for f in repo().records.files
+        if f.stem.startswith("qcmr_")
         for r in f.readings
         if isinstance(r, ReviewedReading) and r.reading is None
     }
