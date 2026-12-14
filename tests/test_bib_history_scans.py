@@ -67,7 +67,7 @@ FLEET = "phl_dept_fleet_vehicle_lease_purchase"
 PURCHASE = "class=phl_class_purchase_of_services"
 ADVANCES = "class=phl_class_advances_miscellaneous_payments"
 # Fact 13: each cell of the scans that release 2026.08.02 lacks or holds with no value, with the
-# page that prints its row. The old Textract response of FY2014 page 79 reads the grand total.
+# page that prints its row. It has no grand total of FY2014, which page 79 prints.
 GAPS = {
     (edition(2011), f"{PURCHASE}|dept={CONVENTION_CENTER}", "prior_actual"): 88,
     (edition(2011), f"{PURCHASE}|dept={CONVENTION_CENTER}", "estimate"): 88,
