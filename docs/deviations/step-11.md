@@ -111,9 +111,8 @@ to `docs/plans/bib-obligation-history.md`.
   The 39 scanned pages then cut under `five` with each column under its captions and years,
   and a digest of the 14 text books' cut pages, rows and findings is the same before and
   after. Section 7.1.
-- **The scans' headings and class lines** (December 13, 2026, BH-E). The scans print the text
-  books' own spellings, so a name or alias that the Budget in Brief alone prints now holds from
-  the first book that prints it to the last, and the alias file's header says so (PR 97,
+- **The scans' headings and class lines** (December 13, 2026, BH-E). The years of a name or
+  alias that the Budget in Brief alone prints now take in each scan that prints it (PR 97,
   follow-up 11). Seven aliases join for spellings only the scans print, among them "Streets"
   for the Streets department in FY2014 and "Mayor - Office of Labor Relations" in FY2013 and
   FY2014. "Advances & Other Misc. Payments", under Streets - Sanitation in FY2012 to FY2014, is

@@ -1,9 +1,8 @@
 # Spellings that hold in the Budget in Brief's General Fund Obligation History alone: the
 # headings of docs/evidence/labeled/bib_history_headings.tsv that no name of their department
-# matches in the book's year. An alias holds from the first book that prints it to the last,
-# and with no end where the FY2009 or the FY2027 book prints it. Streets names the Streets
-# department in FY2014, whose book prints it where Table P-1 prints Streets - Transportation,
-# and Streets with Sanitation in FY2018 to FY2025, as it does in Table P-1 (design section 7.2).
+# matches in the book's year. Streets names the Streets department in FY2014, whose book prints
+# it where Table P-1 prints Streets - Transportation, and Streets with Sanitation in FY2018 to
+# FY2025, as it does in Table P-1 (design section 7.2).
 
 [[alias]]
 entity = "phl_dept_auditing_city_controllers_office"
