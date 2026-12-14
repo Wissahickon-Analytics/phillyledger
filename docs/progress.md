@@ -464,11 +464,11 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   cells read at 200 dpi: three blocks on the first and the last table page of FY2009, FY2013,
   FY2026 and FY2027, and each last page's grand total. `test_each_labeled_cell_is_the_parsed_cell`
   in `tests/test_bib_history_names.py` holds each one to the parsed cell, withheld cells
-  included. `tests/test_bib_history_release_plan.py` plans the release on top of `2026.12.12`
-  and pins 26,852 rows of `bib_obligation_history`, the shas of its three files and Table P-1's
-  files unchanged. `docs/evidence/crops/bib_history.tsv` names for the owner the 17 pages of the
-  17 blank-cell notes and the five acknowledgments. No module changed. The release waits on the
-  owner.
+  included. `tests/test_bib_history_release_plan.py` plans the release on top of the 76 editions
+  of Table P-1 and pins 26,852 rows of `bib_obligation_history`, the shas of its three files and
+  Table P-1's files unchanged. `docs/evidence/crops/bib_history.tsv` names for the owner the 17
+  pages of the 17 blank-cell notes and the five acknowledgments. No module changed. The release
+  waits on the owner.
 - **The archive bucket from a worktree** (November 24, 2026, step 3, S3-E). The archive bucket
   on R2 holds the 76 QCMR reports from FY2008 Q1 to FY2026 Q4, each under
   `pdf/<sha[:2]>/<sha>.pdf`, and `index.jsonl` lists them. S7-A's run added the 56 before

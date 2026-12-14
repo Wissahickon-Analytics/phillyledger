@@ -1241,7 +1241,7 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     `SCAN_FAILURES` pins (100-4, pull request 100).
   - BH-D's note in `docs/progress.md` still says the scans stop `datadesk check`, and BH-E's note
     after it says what holds now (100-5, pull request 100).
-  - H14's row in the plan names ten scans tests and not the four that BH-E added beside them
+  - H14's row in the plan names ten of the sixteen tests in `tests/test_bib_history_scans.py`
     (100-6, pull request 100).
   - `docs/deviations/step-11.md` says "Seven aliases join for spellings only the scans print".
     Five of the seven print in FY2009 or FY2010 as that year's name (100-7, pull request 100).
@@ -1254,13 +1254,13 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     `test_a_correction_of_an_unreadable_cell_is_refused`, which BH-E replaced with
     `test_a_correction_of_an_unreadable_cell_gives_a_corrected_amount`. From the hub session
     (F-1).
-  - That test turns "6.3", unreadable for its decimals in a count column, into 5.3, a correction
-    that drops a point inside the number. It sits beside 100-2's percent sign as a case section
-    16.4 does not name. From the hub session (F-2).
+  - That test turns "6.3", unreadable for its decimals in a count column, into the fractional
+    count 5.3. It sits beside 100-2's percent sign as a case section 16.4 does not name. From the
+    hub session (F-2).
   - `datadesk crops` draws no row band on a scan. It reads the text layer alone, so a scan row
     with a `page_label` stops with "no line" (FY2012 p82, "Total, General Fund", December 14,
     2026), and the scans' rows of `docs/evidence/crops/bib_history.tsv` name their page alone. It
-    could read the archived OCR envelope, as `datadesk fixture` and `datadesk readings` do (F-3).
+    could read the archived OCR envelope, as `datadesk fixture` does (F-3).
   - `parsed_rows` in `tests/test_bib_history_names.py` repeats `rows_of` of
     `tests/test_positions_release.py` with no cell withheld. A parameter of `rows_of` would join
     the two (F-4).
