@@ -99,11 +99,6 @@ WITHHELD_COLUMNS = {
     ),
     (2027, "phl_dept_streets_sanitation"): ("prior_actual", "prior_increase"),
 }  # fmt: skip
-WITHHELD = {
-    (edition(year), entity, column)
-    for (year, entity), columns in WITHHELD_COLUMNS.items()
-    for column in columns
-}
 
 
 def job(year: int) -> ParseJob:
@@ -282,16 +277,18 @@ def test_the_gates_of_the_14_text_books_pass() -> None:
         assert (gate.blocking, gate.findings, gate.unused, gate.mismatched) == ((), (), (), ())
 
 
-def test_the_withheld_cells_are_the_prior_years_of_the_ten_seams() -> None:
+def assert_the_withheld_cells_are(
+    years: Iterable[int], expected: dict[tuple[int, str], tuple[str, ...]]
+) -> None:
     spec = repo().catalog.dataset(DATASET)
     found = set()
-    for year in BOOKS:
-        rows = {row.key: row for row in built(year).rows}
+    for year in years:
+        rows = {row.key: row for row in table(year).rows}
         cells = spec.withheld_in(versions()[edition(year)].edition)
         for key, column in cells:
             assert rows[key].kind is not RowKind.HEADING, (year, key)
             found.add((edition(year), rows[key].entity, column))
-        for (book, entity), columns in WITHHELD_COLUMNS.items():
+        for (book, entity), columns in expected.items():
             if book != year:
                 continue
             valued = [row for row in rows.values() if row.entity == entity]
@@ -299,16 +296,27 @@ def test_the_withheld_cells_are_the_prior_years_of_the_ten_seams() -> None:
             for row in valued:
                 if row.kind is not RowKind.HEADING:
                     assert {(row.key, column) for column in columns} <= cells, (year, row.key)
-    assert found == WITHHELD
-    assert len(spec.withheld) == len(WITHHELD_COLUMNS)
+    assert found == {
+        (edition(year), entity, column)
+        for (year, entity), columns in expected.items()
+        for column in columns
+    }
+    books = {edition(year) for year in years}
+    assert len([record for record in spec.withheld if books & set(record.editions)]) == len(
+        expected
+    )
+
+
+def test_the_withheld_cells_are_the_prior_years_of_the_ten_seams() -> None:
+    assert_the_withheld_cells_are(BOOKS, WITHHELD_COLUMNS)
 
 
 def test_no_withheld_reason_prints_a_cell_it_withholds() -> None:
     for record in repo().catalog.dataset(DATASET).withheld:
         for edition_id in record.editions:
-            (year,) = [year for year in BOOKS if edition(year) == edition_id]
-            names = [column.name for column in built(year).columns]
-            rows = {row.key: row for row in built(year).rows}
+            (year,) = [year for year in range(2009, 2028) if edition(year) == edition_id]
+            names = [column.name for column in table(year).columns]
+            rows = {row.key: row for row in table(year).rows}
             for key in record.rows:
                 for column in record.columns:
                     cell = rows[key].cells[names.index(column)]

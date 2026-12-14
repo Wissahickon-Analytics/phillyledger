@@ -8,6 +8,7 @@ from tests.test_bib_history_checks import (
     GENERAL_FUND,
     acknowledged,
     acks_files,
+    assert_the_withheld_cells_are,
     books_of,
     expected_keys,
     parse_with,
@@ -78,6 +79,15 @@ SCAN_BLANKS = {
     (2013, 80, "Purchase of Services", "prior_actual"),
     (2014, 73, "Advances & Miscellaneous Payments", "prior_actual"),
 }
+
+# PR 98's rule: Parks and Recreation, new in FY2011, prints FY2009 and FY2010, the years of the
+# Recreation, Fairmount Park and Camp William Penn blocks it replaced, and FY2012 prints FY2010.
+SCAN_WITHHELD_COLUMNS = {
+    (2011, "phl_dept_parks_and_recreation"): (
+        "prior_actual", "estimate_increase", "estimate", "budget_increase",
+    ),
+    (2012, "phl_dept_parks_and_recreation"): ("prior_actual", "estimate_increase"),
+}  # fmt: skip
 
 # Decision 31: the value cells of the scans whose reading is null, as the crop prints a point
 # that no reading may drop.
@@ -288,6 +298,11 @@ def test_each_instance_of_the_scans_passes_or_is_one_of_the_named_others() -> No
         for found in acknowledged(file, checked_scans()[year_of(file.stem)])
     }
     assert covered == set(SCAN_FAILURES)
+
+
+def test_the_withheld_cells_of_the_scans_are_the_years_parks_and_recreation_took_in() -> None:
+    assert all(parsed_scan(year).tables for year in SCANS)
+    assert_the_withheld_cells_are(SCANS, SCAN_WITHHELD_COLUMNS)
 
 
 def test_every_cell_of_the_scans_is_the_old_release_s_or_is_resolved() -> None:

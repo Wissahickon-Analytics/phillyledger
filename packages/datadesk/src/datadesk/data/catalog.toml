@@ -116,6 +116,30 @@ reason = "The FY2010 book prints the FY2008 actuals of Commerce and of City Repr
 
 [[dataset.withheld]]
 rows = [
+  "class=phl_class_personal_services|dept=phl_dept_parks_and_recreation",
+  "class=phl_class_purchase_of_services|dept=phl_dept_parks_and_recreation",
+  "class=phl_class_materials_supplies_equipment|dept=phl_dept_parks_and_recreation",
+  "class=phl_class_contributions_indemnities_taxes|dept=phl_dept_parks_and_recreation",
+  "dept=phl_dept_parks_and_recreation|line=total",
+]
+columns = ["prior_actual", "estimate_increase", "estimate", "budget_increase"]
+editions = ["bib:2011-06-30:adopted"]
+reason = "Note (1) on page 92 of the FY2011 book says that from FY 11 Parks and Recreation includes the Department of Recreation, the Fairmount Park Commission and Camp William Penn, and the block prints the FY2009 actual and the FY2010 estimate, years that the FY2010 book prints under those three departments on pages 80, 76 and 74."
+
+[[dataset.withheld]]
+rows = [
+  "class=phl_class_personal_services|dept=phl_dept_parks_and_recreation",
+  "class=phl_class_purchase_of_services|dept=phl_dept_parks_and_recreation",
+  "class=phl_class_materials_supplies_equipment|dept=phl_dept_parks_and_recreation",
+  "class=phl_class_contributions_indemnities_taxes|dept=phl_dept_parks_and_recreation",
+  "dept=phl_dept_parks_and_recreation|line=total",
+]
+columns = ["prior_actual", "estimate_increase"]
+editions = ["bib:2012-06-30:adopted"]
+reason = "The FY2012 book prints the FY2010 actual of Parks and Recreation on page 80, a year that the FY2010 book budgets under Recreation, the Fairmount Park Commission and Camp William Penn on pages 80, 76 and 74, and note (2) on page 80 says that from FY 11 Parks and Recreation includes the first two."
+
+[[dataset.withheld]]
+rows = [
   "class=phl_class_personal_services|dept=phl_dept_planning_and_development",
   "class=phl_class_purchase_of_services|dept=phl_dept_planning_and_development",
   "class=phl_class_materials_supplies_equipment|dept=phl_dept_planning_and_development",
