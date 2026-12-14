@@ -14,7 +14,7 @@ from pyarrow import BufferReader
 from tests.test_bib_history_rows import BOOKS, SEAMS, edition, table
 from tests.test_positions_names import ARCHIVE, MANIFEST_SHA256, OLD_RELEASE, as_number, unique
 
-from checkedtables.cells import Amount, Blank
+from checkedtables.cells import Amount, Blank, Unreadable
 from checkedtables.table import RowKind
 from datadesk.core.tables.bib_history import ERAS
 
@@ -50,7 +50,7 @@ CPOC_UNDER_MANAGING_DIRECTOR = "phl_managing_director_citizens_police_oversight_
 STREETS = "phl_dept_streets"
 RENAMED = {
     (edition(2009), "phl_dept_commerce"): "phl_group_city_representative_commerce",
-    **{(edition(year), "phl_dept_streets_transportation"): STREETS for year in (2016, 2017)},
+    **{(edition(year), "phl_dept_streets_transportation"): STREETS for year in (2015, 2016, 2017)},
     **{(edition(year), STREETS): "phl_group_streets_sanitation" for year in range(2018, 2026)},
     **{(edition(year), CPOC): CPOC_UNDER_MANAGING_DIRECTOR for year in range(2023, 2026)},
 }
@@ -75,7 +75,7 @@ RESOLVED_HEADER = (
     "note",
     "read_by",
 )
-KINDS = {"zero_line", "renamed", "restated", "blank"}
+KINDS = {"zero_line", "renamed", "restated", "blank", "missed", "unread"}
 OLD = "release 2026.08.02"
 Cell = tuple[str, str, str]
 PAIRED = {
@@ -96,6 +96,11 @@ OLD_ROWS = {
     ),
     **{2011: 263, 2012: 262, 2013: 261, 2014: 259, 2015: 252},
 }
+# The old release read the five scans through Textract, into a file of their own.
+SCANNED = (2011, 2012, 2013, 2014, 2015)
+# Fact 13: the one cell of the old release with a text and no value, by book, id, qualifier
+# and column.
+OLD_NULLS = {(edition(2014), "phl_dept_board_of_ethics", "total", "estimate"): ". 908,942"}
 
 
 class Shown(NamedTuple):
@@ -118,7 +123,12 @@ def baseline_lines(book: str, cells: list[dict[str, Any]]) -> list[str]:
             (COLUMNS[(cell["column_role"], cell["column_tag"])], cell["value_text"]) for cell in row
         )
         for cell in row:
-            assert Decimal(cell["value"]) == as_number(cell["value_text"]), cell
+            column = COLUMNS[(cell["column_role"], cell["column_tag"])]
+            if cell["value"] is None:
+                null = (book, entity, qualifier, column)
+                assert OLD_NULLS.get(null) == cell["value_text"], cell
+            else:
+                assert Decimal(cell["value"]) == as_number(cell["value_text"]), cell
         fields = (
             book,
             entity,
@@ -140,8 +150,9 @@ def baseline_bytes(folder: Path) -> bytes:
         (artifact["path"], artifact["sha256"]) for artifact in loads(manifest)["artifacts"]
     )
     lines = ["\t".join(HEADER)]
-    for year in BOOKS:
-        path = f"resolved/budget_in_brief_adopted_fy{year % 100:02d}/geometric.parquet"
+    for year in sorted(OLD_ROWS):
+        words = "textract_geometric" if year in SCANNED else "geometric"
+        path = f"resolved/budget_in_brief_adopted_fy{year % 100:02d}/{words}.parquet"
         content = (data / path).read_bytes()
         assert sha256(content).hexdigest() == shas[path], path
         cells = pq.read_table(BufferReader(content)).to_pylist()
@@ -170,7 +181,11 @@ def old_cells(years: tuple[int, ...]) -> dict[Cell, Shown]:
     return unique(
         (
             (book, new_key(book, entity, qualifier, int(page)), column),
-            Shown(int(page), text, as_number(text)),
+            Shown(
+                int(page),
+                text,
+                None if (book, entity, qualifier, column) in OLD_NULLS else as_number(text),
+            ),
         )
         for book, entity, qualifier, page, _, *texts in chosen
         for column, text in zip(COLUMNS.values(), texts, strict=True)
@@ -187,12 +202,15 @@ def new_cells(years: tuple[int, ...]) -> dict[Cell, Shown]:
             if row.kind is RowKind.HEADING:
                 continue
             for column, cell in zip(built.columns, row.cells, strict=True):
-                assert isinstance(cell, Amount | Blank), (year, row.key, column.name)
-                shown = (
-                    Shown(row.page, cell.text, cell.printed)
-                    if isinstance(cell, Amount)
-                    else Shown(row.page, "", None)
-                )
+                match cell:
+                    case Amount():
+                        shown = Shown(row.page, cell.text, cell.printed)
+                    case Unreadable(accepted_by=str()):
+                        shown = Shown(row.page, cell.text, None)
+                    case Blank():
+                        shown = Shown(row.page, "", None)
+                    case _:
+                        raise AssertionError((year, row.key, column.name, cell))
                 found[(edition(year), str(row.key), column.name)] = shown
     return found
 

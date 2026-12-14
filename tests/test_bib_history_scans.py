@@ -1,3 +1,4 @@
+from collections import Counter
 from decimal import Decimal
 from functools import cache
 
@@ -297,6 +298,11 @@ def test_every_cell_of_the_scans_is_the_old_release_s_or_is_resolved() -> None:
     assert_each_difference_is_resolved(old, new, lines)
     assert {cell: line["page"] for cell, line in lines.items() if cell in GAPS} == {
         cell: str(page) for cell, page in GAPS.items()
+    }
+    assert Counter(line["kind"] for line in lines.values()) == {
+        "blank": 9,
+        "missed": 5,
+        "unread": 2,
     }
 
 
