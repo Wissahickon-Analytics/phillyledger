@@ -20,7 +20,7 @@ from tests.test_bib_history_rows import (
 from tests.test_positions_release import rows_of
 from tests.test_registry_data import versions
 
-from checkedtables.cells import Amount, Blank
+from checkedtables.cells import Amount, Blank, Unreadable
 from checkedtables.checks.engine import FailureKey, Operand, Outcome, Result
 from checkedtables.refs import WordRef
 from checkedtables.table import Row, RowKey, RowKind, Severity, Table
@@ -160,18 +160,29 @@ def expected_keys(of: Table) -> set[FailureKey]:
     }
 
 
-def reads_a_blank(year: int, of: Table, blanks: set[tuple[int, int, str, str]]) -> set[FailureKey]:
+def reads_no_value(
+    year: int,
+    of: Table,
+    blanks: set[tuple[int, int, str, str]],
+    nulls: set[tuple[int, int, str, str]],
+) -> set[FailureKey]:
     columns = [column.name for column in of.columns]
     found: set[FailureKey] = set()
     for row in of.rows:
         for column, cell in zip(columns, row.cells, strict=True):
-            if row.kind is RowKind.HEADING or not isinstance(cell, Blank):
+            if row.kind is RowKind.HEADING:
                 continue
-            assert (year, row.page, label_printed(row.label), column) in blanks
+            match cell:
+                case Blank():
+                    assert (year, row.page, label_printed(row.label), column) in blanks
+                case Unreadable(accepted_by=str()):
+                    assert (year, row.page, label_printed(row.label), column) in nulls
+                case _:
+                    continue
             assert row.parent is not None
             found.add(FailureKey(of.doc_sha256, SUMS, of.id, row.parent, column))
             for change in CHANGES:
-                if change in columns and column in neighbours(columns, change):
+                if change in columns and column in (change, *neighbours(columns, change)):
                     found.add(FailureKey(of.doc_sha256, change, of.id, row.key, change))
     return found
 
@@ -203,7 +214,7 @@ def test_each_instance_passes_or_is_one_of_the_named_others() -> None:
     failing = {(year, check, row, column) for year, check, row, column, *_ in FAILURES}
     missing: set[tuple[int, FailureKey]] = set()
     for year in BOOKS:
-        blank_reads = reads_a_blank(year, built(year), BLANKS)
+        blank_reads = reads_no_value(year, built(year), BLANKS, set())
         missing |= {(year, key) for key in blank_reads}
         for result in checked()[year].report.results:
             key = result.key

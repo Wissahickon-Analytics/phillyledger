@@ -11,7 +11,7 @@ from tests.test_bib_history_checks import (
     expected_keys,
     parse_with,
     parsed_document,
-    reads_a_blank,
+    reads_no_value,
     table_of,
     without_record,
     year_of,
@@ -27,6 +27,7 @@ from tests.test_bib_history_rows import (
     assert_each_value_column_prints_its_fiscal_year,
     assert_every_block_has_a_department_and_no_two_share_one,
     assert_every_class_line_has_one_of_the_eight_classes,
+    blank,
     document,
     edition,
     filed_in,
@@ -37,6 +38,7 @@ from tests.test_bib_history_rows import (
 )
 from tests.test_registry_data import versions
 
+from checkedtables.cells import Unreadable
 from checkedtables.checks.engine import Outcome
 from checkedtables.kinds import SourceKind
 from checkedtables.records import CellReading, reading_for
@@ -46,7 +48,7 @@ from datadesk.core.checks.run import CheckedEdition
 from datadesk.core.context import Parsed
 from datadesk.core.ocr import ocr_pages
 from datadesk.core.parse_plan import CONFIDENCE_FLOOR, ParseSnapshot, plan_parse
-from datadesk.core.records import Turn, records_for
+from datadesk.core.records import Turn, label_printed, records_for
 from datadesk.core.tables.bib_history import TABLE
 
 SCANS = (2011, 2012, 2013, 2014, 2015)
@@ -62,7 +64,21 @@ SCAN_FAILURES = {
 }
 
 # The value cells of the scans that print no word, as BLANKS holds those of the text books.
-SCAN_BLANKS: set[tuple[int, int, str, str]] = set()
+SCAN_BLANKS = {
+    (2011, 88, "Purchase of Services", "prior_actual"),
+    (2011, 88, "Purchase of Services", "estimate"),
+    (2011, 90, "Purchase of Services", "prior_actual"),
+    (2011, 90, "Purchase of Services", "estimate_increase"),
+    (2012, 76, "Purchase of Services", "prior_actual"),
+    (2012, 78, "Purchase of Services", "prior_actual"),
+    (2013, 79, "Advances & Miscellaneous Payments", "prior_actual"),
+    (2013, 80, "Purchase of Services", "prior_actual"),
+    (2014, 73, "Advances & Miscellaneous Payments", "prior_actual"),
+}
+
+# Decision 31: the value cells of the scans whose reading is null, as the crop prints a point
+# that no reading may drop.
+SCAN_NULLS = {(2014, 73, "Personal Services", "estimate")}
 
 CONVENTION_CENTER = "phl_dept_commerce_convention_center_subsidy"
 FLEET = "phl_dept_fleet_vehicle_lease_purchase"
@@ -121,6 +137,16 @@ def needed(year: int) -> list[tuple[int, str, tuple[Word, ...]]]:
         for column, words in raw.cells
         if any(word.confidence is not None and word.confidence < CONFIDENCE_FLOOR for word in words)
     ]
+
+
+def null_read(year: int) -> set[tuple[int, int, str, str]]:
+    built = table(year)
+    return {
+        (year, row.page, label_printed(row.label), column.name)
+        for row in built.rows
+        for column, cell in zip(built.columns, row.cells, strict=True)
+        if isinstance(cell, Unreadable) and cell.accepted_by is not None
+    }
 
 
 def reading_of(year: int, number: int, words: tuple[Word, ...]) -> CellReading | Finding | None:
@@ -231,6 +257,8 @@ def test_every_block_of_the_scans_has_a_department_and_every_class_line_a_class(
 
 
 def test_each_instance_of_the_scans_passes_or_is_one_of_the_named_others() -> None:
+    assert {cell for year in SCANS for cell in blank(year)} == SCAN_BLANKS
+    assert {cell for year in SCANS for cell in null_read(year)} == SCAN_NULLS
     failed: dict[tuple[int, str, str, str | None], Decimal] = {}
     for year in SCANS:
         each = checked_scans()[year]
@@ -238,7 +266,7 @@ def test_each_instance_of_the_scans_passes_or_is_one_of_the_named_others() -> No
         keys = [result.key for result in each.report.results]
         assert len(keys) == len(set(keys)), year
         assert set(keys) == expected_keys(of), year
-        blank_reads = reads_a_blank(year, of, SCAN_BLANKS)
+        blank_reads = reads_no_value(year, of, SCAN_BLANKS, SCAN_NULLS)
         for result in each.report.results:
             key = result.key
             named = (year, key.check_id, str(key.row), key.column)

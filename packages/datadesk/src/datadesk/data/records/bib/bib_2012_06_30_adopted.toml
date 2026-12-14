@@ -13,3 +13,63 @@ first = 75
 last = 82
 turn = 0
 reason = "The book is a scan, so no word shows the title that code finds the run by. Each page prints the title General Fund Obligation History for fiscal years 2010 to 2012 upright, and the BH-E build read the pages and their turn from the drawn pages on December 13, 2026 (BIB-Q36; docs/plans/bib-obligation-history.md, fact 2)."
+
+[[note]]
+id = "bib_2012_06_30_adopted_convention_center_purchase_actual_blank"
+kind = "blank_cell"
+doc_sha256 = "ef657d1057a7fff6f396073dc6091d363a8b9be4191848e885725fffa247a3a9"
+page = 76
+printed = "Purchase of Services"
+value = "prior_actual"
+row = "class=phl_class_purchase_of_services|dept=phl_dept_commerce_convention_center_subsidy"
+reason = "Under Convention Center Subsidy the line prints 15,000,000, 15,000,000, 0 and 15,000,000 in the last four columns and no number under Actual Obligations, and the page prints the label on nine rows. The BH-E build saw the blank on a 200 dpi crop of the page on December 13, 2026 (docs/plans/bib-obligation-history.md, fact 13)."
+
+[[note]]
+id = "bib_2012_06_30_adopted_fleet_vehicles_purchase_actual_blank"
+kind = "blank_cell"
+doc_sha256 = "ef657d1057a7fff6f396073dc6091d363a8b9be4191848e885725fffa247a3a9"
+page = 78
+printed = "Purchase of Services"
+value = "prior_actual"
+row = "class=phl_class_purchase_of_services|dept=phl_dept_fleet_vehicle_lease_purchase"
+reason = "Under Fleet Management -Vehicle Lease/Purch. the line prints 1,000,000, 1,000,000, 3,500,000 and 4,500,000 in the last four columns and no number under Actual Obligations, and the page prints the label on eight rows. The BH-E build saw the blank on a 200 dpi crop of the page on December 13, 2026 (docs/plans/bib-obligation-history.md, fact 13)."
+
+[[reading]]
+id = "bib_2012_06_30_adopted_city_treasurer_total_budget_increase"
+doc_sha256 = "ef657d1057a7fff6f396073dc6091d363a8b9be4191848e885725fffa247a3a9"
+page = 76
+box = [476.32, 307.91, 480.75, 314.19]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read. The BH-E build read the crop at 200 dpi on December 13, 2026."
+
+[[reading]]
+id = "bib_2012_06_30_adopted_commerce_economic_stimulus_total_budget_increase"
+doc_sha256 = "ef657d1057a7fff6f396073dc6091d363a8b9be4191848e885725fffa247a3a9"
+page = 76
+box = [474.42, 524.95, 478.76, 531.14]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read. The BH-E build read the crop at 200 dpi on December 13, 2026."
+
+[[reading]]
+id = "bib_2012_06_30_adopted_office_of_behavioral_health_and_intellectual_dis_total_budget_increase"
+doc_sha256 = "ef657d1057a7fff6f396073dc6091d363a8b9be4191848e885725fffa247a3a9"
+page = 79
+box = [473.86, 607.16, 477.91, 613.21]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read. The BH-E build read the crop at 200 dpi on December 13, 2026."
+
+[[reading]]
+id = "bib_2012_06_30_adopted_office_of_property_assessment_purchase_of_services_prior_actual"
+doc_sha256 = "ef657d1057a7fff6f396073dc6091d363a8b9be4191848e885725fffa247a3a9"
+page = 80
+box = [283.06, 209.86, 287.27, 215.47]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read. The BH-E build read the crop at 200 dpi on December 13, 2026."

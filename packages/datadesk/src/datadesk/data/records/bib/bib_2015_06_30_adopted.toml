@@ -13,3 +13,23 @@ first = 73
 last = 79
 turn = 0
 reason = "The book is a scan, so no word shows the title that code finds the run by. Each page prints the title General Fund Obligation History for fiscal years 2013 to 2015 upright, and the BH-E build read the pages and their turn from the drawn pages on December 13, 2026 (BIB-Q36; docs/plans/bib-obligation-history.md, fact 2)."
+
+[[reading]]
+id = "bib_2015_06_30_adopted_commerce_convention_center_subsidy_total_budget_increase"
+doc_sha256 = "60f958f0a96b023fa461a9123da35425da899ace9218d9c3520cb00d565d774a"
+page = 74
+box = [486.94, 376.04, 491.37, 382.55]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read. The BH-E build read the crop at 200 dpi on December 13, 2026."
+
+[[reading]]
+id = "bib_2015_06_30_adopted_commerce_economic_stimulus_total_budget_increase"
+doc_sha256 = "60f958f0a96b023fa461a9123da35425da899ace9218d9c3520cb00d565d774a"
+page = 74
+box = [487.19, 417.57, 491.39, 424.07]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read. The BH-E build read the crop at 200 dpi on December 13, 2026."
