@@ -61,6 +61,8 @@ BIB-Q59	artifact	Cross-table relations live in a generic engine used by one fami
 BIB-Q60	artifact	FY2006 to FY2008 excluded from cross-table checks by an exclusion list
 BIB-Q61	artifact	Textract cache keyed by document id and file hash
 BIB-Q62	unsure	FY2020 book cited at pages 2, 3 and 8 for obligation data
+BIB-Q63	inherent	The FY2011 scan prints each history page's number between dashes, "-64-"
+BIB-Q64	inherent	Textract reads the title's dash of FY2011 page 90 as "."
 BSALES-Q01	inherent	BIRT editions are cumulative snapshots. They overlap and later ones revise earlier tax years
 BSALES-Q02	inherent	BIRT coverage is in the listing title. The filename may carry a later workbook date that must not widen it
 BSALES-Q03	inherent	BIRT edition order is known only from the media URL upload stamp

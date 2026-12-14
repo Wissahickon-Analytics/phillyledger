@@ -336,6 +336,8 @@ trailing zero (010 General, 080 Grants, 690 Water Residual) and are normalized b
 | BIB-Q60 | FY2006 to FY2008 excluded from cross-table checks by an exclusion list | `config/resolved_assertions.yml:11-19` | artifact |
 | BIB-Q61 | Textract cache keyed by document id and file hash | `parsers/textract_backend.py:408-416` | artifact |
 | BIB-Q62 | FY2020 book cited at pages 2, 3 and 8 for obligation data | `config/audit.yml:157-162,194-198` | unsure: an older excerpt or printed page numbers; the FY2020 bytes settle it |
+| BIB-Q63 | The FY2011 scan prints each history page's number between dashes, "-64-" on page 87, where the later books print "65" | the archived envelopes of pages 87 to 93, and a 200 dpi crop of page 87 (BH-E) | inherent |
+| BIB-Q64 | Textract reads the title's dash of FY2011 page 90, "Fiscal Years 2009 - 2011", as "." at confidence 54.7 | the archived envelope of page 90, and a 200 dpi crop (BH-E) | inherent |
 
 ## 10. Old code that serves this family
 

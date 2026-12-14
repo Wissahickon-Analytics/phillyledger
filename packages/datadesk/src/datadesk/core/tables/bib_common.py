@@ -1,9 +1,10 @@
 """What the Budget in Brief tables share: the title band, the body's furniture, wrapped headings.
 
 A table page of the book prints its title on its first two lines, as "General Fund" over
-"Obligation History", its rows, then its numbered notes and from FY2016 its page number
-(BIB-Q24). A heading too long for its column wraps onto the next line, 2 to 7 times a book
-(fact 7 of ``docs/plans/bib-obligation-history.md``).
+"Obligation History", its rows, then its numbered notes (BIB-Q24) and from FY2011 its page
+number, which the FY2011 scan prints between dashes (BIB-Q63). A heading too long for its
+column wraps onto the next line, 2 to 7 times a book (fact 7 of
+``docs/plans/bib-obligation-history.md``).
 """
 
 from collections.abc import Callable, Sequence
@@ -17,7 +18,8 @@ from checkedtables.text import parse_label
 
 # BIB-Q24: a note prints as "(1) The budget for ..." under the last row of its page (FY2026 p78).
 _NOTE = r"^\(\d+\)\s"
-_PAGE_NUMBER = r"^\d{1,3}$"
+# BIB-Q63: FY2011 page 87 prints its page number as "-64-", the later books as "65".
+_PAGE_NUMBER = r"^(?:\d{1,3}|-\d{1,3}-)$"
 
 
 def title_band(title: str) -> Callable[[str], bool]:
@@ -38,8 +40,8 @@ def body_rule(start: Callable[[Line], bool], last_row: str) -> BodyRule:
 
     The body stops at the table's last row, which stays in it, or at the first numbered note
     of the page, whichever comes first, so the notes and every line under them are furniture.
-    A note and a line that prints only a number of up to three digits, the page number, are
-    furniture where the body holds them.
+    A note and a line that prints only a number of up to three digits, alone or between
+    dashes, the page number, are furniture where the body holds them.
 
     Parameters
     ----------

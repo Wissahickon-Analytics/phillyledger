@@ -51,6 +51,8 @@ BIB-Q55	DATA:Acknowledgment	FY2022 omission and FY2023 misprint pinned.
 BIB-Q56	datadesk.core.tables.bib_cross.cross_checks	schedule_feeds_summary equations; the 6 misprint records become acknowledgments on them.
 BIB-Q57	datadesk.core.tables.bib_cross.cross_checks	funds_sum_to_all_funds equations; FY2009, FY2025, FY2027 acknowledged.
 BIB-Q62	checkedtables.pages.find_runs	Pages are found by band; every run is reported, so a second obligation run is a finding.
+BIB-Q63	datadesk.core.tables.bib_common.body_rule	A line that prints only the page number, alone or between dashes, is furniture.
+BIB-Q64	datadesk.core.tables.bib_history.parse	Only a word with a letter or a digit starts the body, so an OCR mark for the title's dash stays in the header.
 BSALES-Q01	datadesk.core.vintage.select_canonical	Policy NEWEST_COVERING: every edition kept, canonical flag on the newest upload that prints the tax year.
 BSALES-Q02	datadesk.core.listings.parse_listing	Coverage from title years; filename only when the title has none, and never to widen.
 BSALES-Q03	datadesk.core.listings.parse_listing	Upload stamp from /media/YYYYMMDD/ becomes DocumentVersion.listed_at.

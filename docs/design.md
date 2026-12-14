@@ -5438,6 +5438,11 @@ against `Label.text`, the label with its marks off and its spacing as printed:
   "Sinking Fund Commission (Debt Service)" match no class whole and are headings.
 - A heading is any other line with no value. Its row stays in the table, with every cell
   blank: `blank_cells` and `to_release_rows` pass over a HEADING row.
+- A page's body starts at its first line that holds a word with a letter or a digit that no
+  line of the title or the captions prints, so a mark that OCR reads for the title's dash
+  starts no body (BIB-Q64). It stops at "Total, General Fund" or at the first numbered note,
+  and a line of the page number, "65" or "-64-" as the FY2011 scan prints it, is furniture
+  (BIB-Q24, Q63).
 
 ### 7.2 The registry
 

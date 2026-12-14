@@ -102,3 +102,12 @@ to `docs/plans/bib-obligation-history.md`.
   that names a row is records_bad_value.
   `test_a_blank_cell_note_names_its_row_where_the_label_repeats` and
   `test_a_note_of_one_row_excuses_no_other_row_of_its_page` show it. Sections 2.2 and 3.2.
+- **The scans' page furniture** (December 13, 2026, BH-E). The FY2011 scan prints each page's
+  number between dashes, "-64-" (BIB-Q63), which the page number rule of the text books did
+  not take, so the number seeded a sixth lane and page 87 stopped as `lane_unclaimed`. And
+  Textract read the title's dash of page 90 as "." (BIB-Q64), which no header word matched,
+  so the body started at the subtitle and the page lost its captions. A line of the page number
+  between dashes is now furniture, and only a word with a letter or a digit starts the body.
+  The 39 scanned pages then cut under `five` with each column under its captions and years,
+  and a digest of the 14 text books' cut pages, rows and findings is the same before and
+  after. Section 7.1.
