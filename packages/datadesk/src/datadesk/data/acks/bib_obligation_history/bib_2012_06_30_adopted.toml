@@ -1,0 +1,117 @@
+[[acknowledgment]]
+id = "bib-history-fy2012-general-fund-total"
+kind = "source_arithmetic"
+reason = "On page 82, \"Total, General Fund 3,653,725,714 147,906,653 3,801,632,366 (331,537,737) 3,470,094,630\": Actual Obligations and the first Increase/ (Decrease) add to 3,801,632,367, Adopted Budget less the second Increase/ (Decrease) is 3,801,632,367, and the departments' Totals add to 3,801,632,367 under Estimated Obligations, where the row prints 3,801,632,366. The BH-E build read the row on a 200 dpi crop of the page on December 13, 2026, and its last digit is a 6 (docs/plans/bib-obligation-history.md, fact 10)."
+reviewed_by = "BH-E"
+reviewed_on = 2026-12-13
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "ef657d1057a7fff6f396073dc6091d363a8b9be4191848e885725fffa247a3a9"
+  check = "budget_increase"
+  table = "bib_history"
+  row = "line=total_general_fund"
+  column = "budget_increase"
+  residual = "-1"
+  page = 82
+  operands = [
+    ["line=total_general_fund", "budget_increase", "-331537737"],
+    ["line=total_general_fund", "budget", "3470094630"],
+    ["line=total_general_fund", "estimate", "3801632366"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "ef657d1057a7fff6f396073dc6091d363a8b9be4191848e885725fffa247a3a9"
+  check = "estimate_increase"
+  table = "bib_history"
+  row = "line=total_general_fund"
+  column = "estimate_increase"
+  residual = "1"
+  page = 82
+  operands = [
+    ["line=total_general_fund", "estimate_increase", "147906653"],
+    ["line=total_general_fund", "estimate", "3801632366"],
+    ["line=total_general_fund", "prior_actual", "3653725714"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "ef657d1057a7fff6f396073dc6091d363a8b9be4191848e885725fffa247a3a9"
+  check = "sections_add_up"
+  table = "bib_history"
+  row = "line=total_general_fund"
+  column = "estimate"
+  residual = "-1"
+  page = 82
+  operands = [
+    ["line=total_general_fund", "estimate", "3801632366"],
+    ["dept=phl_dept_art_museum|line=total", "estimate", "2300000"],
+    ["dept=phl_dept_atwater_kent_museum|line=total", "estimate", "268630"],
+    ["dept=phl_dept_auditing_city_controllers_office|line=total", "estimate", "7948052"],
+    ["dept=phl_dept_board_of_ethics|line=total", "estimate", "810000"],
+    ["dept=phl_dept_board_of_revision_of_taxes|line=total", "estimate", "2084029"],
+    ["dept=phl_dept_city_commissioners_election_board|line=total", "estimate", "9221677"],
+    ["dept=phl_dept_city_council|line=total", "estimate", "15048972"],
+    ["dept=phl_dept_city_planning_commission|line=total", "estimate", "2257200"],
+    ["dept=phl_dept_city_representative|line=total", "estimate", "907766"],
+    ["dept=phl_dept_city_treasurer|line=total", "estimate", "904699"],
+    ["dept=phl_dept_civil_service_commission|line=total", "estimate", "170309"],
+    ["dept=phl_dept_clerk_of_quarter_sessions|line=total", "estimate", "0"],
+    ["dept=phl_dept_commerce_convention_center_subsidy|line=total", "estimate", "15000000"],
+    ["dept=phl_dept_commerce_economic_stimulus|line=total", "estimate", "1372143"],
+    ["dept=phl_dept_commerce|line=total", "estimate", "2124813"],
+    ["dept=phl_dept_district_attorney|line=total", "estimate", "30522121"],
+    ["dept=phl_dept_finance_community_college_subsidy|line=total", "estimate", "25409207"],
+    ["dept=phl_dept_finance_employee_benefits|line=total", "estimate", "979887316"],
+    ["dept=phl_dept_finance_hero_scholarship_awards|line=total", "estimate", "37000"],
+    ["dept=phl_dept_finance_refunds|line=total", "estimate", "125500"],
+    ["dept=phl_dept_finance_school_district_contribution|line=total", "estimate", "38600000"],
+    ["dept=phl_dept_finance_witness_fees|line=total", "estimate", "171518"],
+    ["dept=phl_dept_finance|line=total", "estimate", "13583509"],
+    ["dept=phl_dept_fire|line=total", "estimate", "190998695"],
+    ["dept=phl_dept_first_judicial_district|line=total", "estimate", "110113478"],
+    ["dept=phl_dept_fleet_management|line=total", "estimate", "45539989"],
+    ["dept=phl_dept_fleet_vehicle_lease_purchase|line=total", "estimate", "5500000"],
+    ["dept=phl_dept_free_library|line=total", "estimate", "32968362"],
+    ["dept=phl_dept_historical_commission|line=total", "estimate", "387784"],
+    ["dept=phl_dept_human_relations_commission|line=total", "estimate", "1984260"],
+    ["dept=phl_dept_human_services|line=total", "estimate", "549365506"],
+    ["dept=phl_dept_l_and_i_board_of_building_standards|line=total", "estimate", "71601"],
+    ["dept=phl_dept_l_and_i_board_of_l_and_i_review|line=total", "estimate", "155721"],
+    ["dept=phl_dept_l_and_i_zoning_board_of_adjustment|line=total", "estimate", "362756"],
+    ["dept=phl_dept_labor_mayors_office_of|line=total", "estimate", "502416"],
+    ["dept=phl_dept_law|line=total", "estimate", "17918861"],
+    ["dept=phl_dept_licenses_and_inspections|line=total", "estimate", "19146168"],
+    ["dept=phl_dept_managing_director_legal_services|line=total", "estimate", "36616187"],
+    ["dept=phl_dept_managing_directors_office|line=total", "estimate", "16413517"],
+    ["dept=phl_dept_mayors_office_of_transportation_and_utilities|line=total", "estimate", "480000"],
+    ["dept=phl_dept_mayors_office_scholarships|line=total", "estimate", "200000"],
+    ["dept=phl_dept_mayors_office|line=total", "estimate", "3639665"],
+    ["dept=phl_dept_mural_arts_program|line=total", "estimate", "960000"],
+    ["dept=phl_dept_office_of_arts_and_culture|line=total", "estimate", "2545113"],
+    ["dept=phl_dept_office_of_behavioral_health_and_intellectual_dis|line=total", "estimate", "14271572"],
+    ["dept=phl_dept_office_of_homeless_services|line=total", "estimate", "36466253"],
+    ["dept=phl_dept_office_of_housing_and_community_development|line=total", "estimate", "1820000"],
+    ["dept=phl_dept_office_of_human_resources|line=total", "estimate", "5055127"],
+    ["dept=phl_dept_office_of_innovation_and_technology|line=total", "estimate", "63582751"],
+    ["dept=phl_dept_office_of_property_assessment|line=total", "estimate", "6108530"],
+    ["dept=phl_dept_office_of_the_inspector_general|line=total", "estimate", "1281451"],
+    ["dept=phl_dept_parks_and_recreation|line=total", "estimate", "44787748"],
+    ["dept=phl_dept_police|line=total", "estimate", "530035214"],
+    ["dept=phl_dept_prisons|line=total", "estimate", "233139870"],
+    ["dept=phl_dept_procurement|line=total", "estimate", "4151574"],
+    ["dept=phl_dept_public_health|line=total", "estimate", "113724556"],
+    ["dept=phl_dept_public_property_septa_subsidy|line=total", "estimate", "65878000"],
+    ["dept=phl_dept_public_property_space_rentals|line=total", "estimate", "15421472"],
+    ["dept=phl_dept_public_property_utilities|line=total", "estimate", "32890000"],
+    ["dept=phl_dept_public_property|line=total", "estimate", "53227711"],
+    ["dept=phl_dept_records|line=total", "estimate", "4009212"],
+    ["dept=phl_dept_register_of_wills|line=total", "estimate", "3399278"],
+    ["dept=phl_dept_revenue|line=total", "estimate", "15538009"],
+    ["dept=phl_dept_sheriff|line=total", "estimate", "14288657"],
+    ["dept=phl_dept_sinking_fund_commission|line=total", "estimate", "197918470"],
+    ["dept=phl_dept_streets_sanitation|line=total", "estimate", "89533157"],
+    ["dept=phl_dept_streets|line=total", "estimate", "34862311"],
+    ["dept=phl_dept_youth_commission|line=total", "estimate", "96000"],
+    ["dept=phl_dept_zoning_code_commission|line=total", "estimate", "480000"],
+    ["dept=phl_finance_indemnities|line=total", "estimate", "35040904"],
+    ["dept=phl_finance_pgw_rental_reimbursement|line=total", "estimate", "0"],
+  ]
