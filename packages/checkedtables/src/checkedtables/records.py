@@ -76,7 +76,8 @@ class CorrectedReading:
 
     It is a record of its own, never a field of a `ReviewedReading`, so a plain reading still
     cannot change a digit (decision 36, design section 16.4). It reads OCR words alone, so it
-    has no source, and `correction_ok` limits it to the digits of `LOOK_ALIKE_DIGITS`.
+    has no source, and `correction_ok` limits it to the digits of `LOOK_ALIKE_DIGITS` and to one
+    point that OCR read before the first digit (decision 41).
 
     Attributes
     ----------

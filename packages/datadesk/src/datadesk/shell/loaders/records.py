@@ -199,8 +199,9 @@ class _Correction(BaseModel):
         Raises
         ------
         ValueError
-            When the reading changes more than look-alike digits of `seen`, or changes none, an
-            inverted box, or a blank id, reason or reader.
+            When the reading changes more of `seen` than look-alike digits and one point before
+            its first digit, or changes nothing, an inverted box, or a blank id, reason or
+            reader.
         """
         if not correction_ok(self.seen, self.reading):
             message = f"{self.reading!r} changes more of {self.seen!r} than look-alike digits"
