@@ -583,12 +583,18 @@ def blank(year: int) -> set[tuple[int, int, str, str]]:
     }
 
 
+def unnoted(year: int) -> Parsed:
+    result = parse(document(year), replace(context(year), notes=()))
+    assert isinstance(result, Parsed), result
+    return result
+
+
 def test_the_text_books_have_the_eight_blank_cells_of_fact_8() -> None:
     assert {cell for year in BOOKS for cell in blank(year)} == BLANKS
     found = Counter(
         (year, finding.page)
         for year in BOOKS
-        for finding in parsed(year).findings
+        for finding in unnoted(year).findings
         if finding.code == "blank_cell"
     )
     assert found == Counter((year, page) for year, page, _, _ in BLANKS)

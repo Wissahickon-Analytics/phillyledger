@@ -30,7 +30,8 @@ RELEASE_ID = ReleaseId("2026.12.01")
 CREATED = datetime(2026, 12, 1, 12, 0, tzinfo=UTC)
 TODAY = date(2026, 11, 24)
 WORDS = "packages.datadesk.tests.fixtures.words"
-WITHHELD = "\n[[dataset.withheld]]\n"
+TABLE_HEADER = "\n[["
+WITHHELD = "dataset.withheld]]\n"
 
 
 def listed() -> list[Report]:
@@ -54,10 +55,15 @@ def full_catalog() -> str:
     return (REPO / CATALOG_FILE).read_text(encoding="utf-8")
 
 
+def kept_in_canary(block: str) -> bool:
+    if not block.startswith(WITHHELD):
+        return True
+    return bool(set(tomllib.loads(block.removeprefix(WITHHELD))["editions"]) & {*EDITIONS})
+
+
 def canary_catalog() -> str:
-    head, *records = full_catalog().split(WITHHELD)
-    kept = [record for record in records if set(tomllib.loads(record)["editions"]) & {*EDITIONS}]
-    return WITHHELD.join([head, *kept])
+    blocks = full_catalog().split(TABLE_HEADER)
+    return TABLE_HEADER.join(block for block in blocks if kept_in_canary(block))
 
 
 def fetched(root: Path, served: Sequence[Report], reader: PdfReader, catalog: str) -> Deps:

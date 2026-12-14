@@ -1,0 +1,59 @@
+[[note]]
+id = "bib_2009_06_30_adopted_atwater_kent_contributions_actual_blank"
+kind = "blank_cell"
+doc_sha256 = "3b04566991ce074ab9c477f9ee30a4ec13916347f68b9336351da60bbe28285b"
+page = 73
+printed = "Contrib., Indemnities & Taxes"
+value = "prior_actual"
+row = "class=phl_class_contributions_indemnities_taxes|dept=phl_dept_atwater_kent_museum"
+reason = "Under Atwater Kent Museum the line prints 50,000, 50,000, 0 and 50,000 in the last four columns and no number under Actual Obligations, and the page prints the label on three rows. The BH-D build saw the blank on a 200 dpi crop of the page on December 13, 2026 (docs/plans/bib-obligation-history.md, fact 8)."
+
+[[note]]
+id = "bib_2009_06_30_adopted_city_council_advances_actual_blank"
+kind = "blank_cell"
+doc_sha256 = "3b04566991ce074ab9c477f9ee30a4ec13916347f68b9336351da60bbe28285b"
+page = 74
+printed = "Advances & Miscellaneous Payments"
+value = "prior_actual"
+row = "class=phl_class_advances_miscellaneous_payments|dept=phl_dept_city_council"
+reason = "Under City Council the line prints 0 under the first change and 100 and 100 under the second change and the budget, and no number under Actual Obligations or Estimated Obligations, and the page prints the label on two rows. The BH-D build saw the blank on a 200 dpi crop of the page on December 13, 2026 (docs/plans/bib-obligation-history.md, fact 8)."
+
+[[note]]
+id = "bib_2009_06_30_adopted_city_council_advances_estimate_blank"
+kind = "blank_cell"
+doc_sha256 = "3b04566991ce074ab9c477f9ee30a4ec13916347f68b9336351da60bbe28285b"
+page = 74
+printed = "Advances & Miscellaneous Payments"
+value = "estimate"
+row = "class=phl_class_advances_miscellaneous_payments|dept=phl_dept_city_council"
+reason = "Under City Council the line prints 0 under the first change and 100 and 100 under the second change and the budget, and no number under Actual Obligations or Estimated Obligations, and the page prints the label on two rows. The BH-D build saw the blank on a 200 dpi crop of the page on December 13, 2026 (docs/plans/bib-obligation-history.md, fact 8)."
+
+[[note]]
+id = "bib_2009_06_30_adopted_district_attorney_payments_budget_blank"
+kind = "blank_cell"
+doc_sha256 = "3b04566991ce074ab9c477f9ee30a4ec13916347f68b9336351da60bbe28285b"
+page = 75
+printed = "Payments to Other Funds"
+value = "budget"
+row = "class=phl_class_payments_to_other_funds|dept=phl_dept_district_attorney"
+reason = "Under District Attorney the line prints 222,029, (222,029), 0 and 0 in the first four columns and no number under Adopted Budget, and the page prints the label on three rows. The BH-D build saw the blank on a 200 dpi crop of the page on December 13, 2026 (docs/plans/bib-obligation-history.md, fact 8)."
+
+[[note]]
+id = "bib_2009_06_30_adopted_transportation_personal_services_actual_blank"
+kind = "blank_cell"
+doc_sha256 = "3b04566991ce074ab9c477f9ee30a4ec13916347f68b9336351da60bbe28285b"
+page = 77
+printed = "Personal Services"
+value = "prior_actual"
+row = "class=phl_class_personal_services|dept=phl_dept_mayors_office_of_transportation_and_utilities"
+reason = "Under Mayor's Office of Transportation the line prints 0 under the first change and 500,000 and 500,000 under the second change and the budget, and no number under Actual Obligations or Estimated Obligations, and the page prints the label on seven rows. The BH-D build saw the blank on a 200 dpi crop of the page on December 13, 2026 (docs/plans/bib-obligation-history.md, fact 8)."
+
+[[note]]
+id = "bib_2009_06_30_adopted_transportation_personal_services_estimate_blank"
+kind = "blank_cell"
+doc_sha256 = "3b04566991ce074ab9c477f9ee30a4ec13916347f68b9336351da60bbe28285b"
+page = 77
+printed = "Personal Services"
+value = "estimate"
+row = "class=phl_class_personal_services|dept=phl_dept_mayors_office_of_transportation_and_utilities"
+reason = "Under Mayor's Office of Transportation the line prints 0 under the first change and 500,000 and 500,000 under the second change and the budget, and no number under Actual Obligations or Estimated Obligations, and the page prints the label on seven rows. The BH-D build saw the blank on a 200 dpi crop of the page on December 13, 2026 (docs/plans/bib-obligation-history.md, fact 8)."

@@ -432,6 +432,20 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   `common.py` 59 (new, counted), `registry/resolve.py` 67 (190, from 22) and
   `registry/model.py` 75 (120, from 60). `bib_history.py` runs 73 past its estimate: its three
   eras, `measures` and the grammar built from the registry's class spellings take about 100.
+- **The obligation history's checks and its dataset** (December 13, 2026, BH-D of
+  `docs/plans/bib-obligation-history.md`). `bib_history.checks_for` declares
+  `sections_add_up` over every column and a row difference for each change, each change's
+  neighbours taken from the caption order. `TABLES` and the catalog gain `bib_history` and the
+  dataset `bib_obligation_history`, with the ten seams' prior-year cells withheld. A blank
+  cell's note names its row where its page prints the label on more than one row. The 14 text
+  books pass their gates: three records files hold the eight blank cells' notes, and two
+  acknowledgment files the 14 failures of FY2009 and FY2010. Every cell of the old release's
+  obligation history in the 14 books is the parse's, and the FY2026 and FY2027 prior budgets
+  differ from the earlier books in 69 named rows (`docs/evidence/resolved/bib_history.tsv`).
+  The five scans wait for BH-E and stop `datadesk check` until then. Counted as design section
+  12 counts: `bib_history.py` 192 lines (estimate 100), `core/records.py` 208 (273),
+  `core/tables/catalog.py` 43 (90) and `shell/loaders/records.py` 235 (counted).
+  `bib_history.py` runs 92 past its estimate, 19 of them `checks_for`.
 - **The archive bucket from a worktree** (November 24, 2026, step 3, S3-E). The archive bucket
   on R2 holds the 76 QCMR reports from FY2008 Q1 to FY2026 Q4, each under
   `pdf/<sha[:2]>/<sha>.pdf`, and `index.jsonl` lists them. S7-A's run added the 56 before

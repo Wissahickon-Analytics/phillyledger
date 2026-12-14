@@ -392,7 +392,7 @@ def test_every_record_of_the_scans_is_used_and_the_gates_of_all_26_scans_pass() 
 @cache
 def checked_76() -> dict[str, CheckedEdition]:
     checked = check_all([parsed_document(run.edition) for run in ALL_RUNS], repo())
-    return {each.version.edition.id(): each for each in checked}
+    return {each.version.edition.id(): each for each in checked if each.dataset == "qcmr_positions"}
 
 
 def printed(operand: Operand) -> str:
@@ -609,7 +609,8 @@ def test_a_correction_that_no_result_reads_stops_its_edition(
         return replace(checks, checks=tuple(c for c in checks.checks if c.id != "variance"))
 
     monkeypatch.setattr(
-        "datadesk.core.checks.run.entry", lambda _: replace(real, checks_for=without_variance)
+        "datadesk.core.checks.run.entry",
+        lambda name: replace(real, checks_for=without_variance) if name == TABLE else entry(name),
     )
     word = q2_word(RowKey.of(dept="phl_dept_recreation"), "over_under")
     assert word.text == "56"
@@ -862,7 +863,8 @@ def test_a_check_set_that_matches_no_table_stops_its_edition(
         return replace(real.checks_for(era, period), table="qcmr_position")
 
     monkeypatch.setattr(
-        "datadesk.core.checks.run.entry", lambda _: replace(real, checks_for=misnamed)
+        "datadesk.core.checks.run.entry",
+        lambda name: replace(real, checks_for=misnamed) if name == TABLE else entry(name),
     )
     parsed = parsed_document(LAST)
     (checked,) = checked_of([parsed], repo())

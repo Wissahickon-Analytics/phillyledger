@@ -23,7 +23,7 @@ from checkedtables.kinds import SourceKind
 from checkedtables.lex import correction_ok, digits_kept, prints_confusable
 from checkedtables.records import CellReading, CorrectedReading, ReviewedReading
 from checkedtables.refs import Box, Sha256
-from checkedtables.table import Finding, Severity
+from checkedtables.table import Finding, RowKey, Severity
 from datadesk.core.context import Refused
 from datadesk.core.domain import ArchiveIndex
 from datadesk.core.records import (
@@ -84,7 +84,10 @@ _TABLE_PAGES = TypeAdapter(Annotated[TablePages, built_by(_TablePages.pages, _Ta
 
 
 class _Note(BaseModel):
-    """One ``[[note]]``. TOML has no null, so a note on no one page omits its page."""
+    """One ``[[note]]``. TOML has no null, so a note on no one page omits its page.
+
+    A blank cell's note names its row as the text of a `RowKey`, and any other note omits it.
+    """
 
     model_config = ConfigDict(strict=True, extra="forbid")
 
@@ -95,11 +98,25 @@ class _Note(BaseModel):
     printed: str
     value: str
     reason: str
+    row: Annotated[RowKey, built_by(RowKey.parse)] | None = None
 
     def note(self) -> EditionNote:
-        """Return the note as the core holds it."""
+        """Return the note as the core holds it.
+
+        Raises
+        ------
+        ValueError
+            When a note of another kind than BLANK_CELL names a row.
+        """
         return EditionNote(
-            self.id, self.kind, self.doc_sha256, self.page, self.printed, self.value, self.reason
+            self.id,
+            self.kind,
+            self.doc_sha256,
+            self.page,
+            self.printed,
+            self.value,
+            self.reason,
+            self.row,
         )
 
 
@@ -233,7 +250,8 @@ def load_records(texts: Sequence[tuple[str, str]], index: ArchiveIndex) -> RepoR
         records_unknown_field, records_missing_field, records_wrong_type or records_bad_value,
         such as a sha that is not one, a source that is no `SourceKind`, pages that
         `WordSourcePlan` or `TablePages` refuses, a turn that is not 0, 90, 180 or 270, a note
-        kind that is no `NoteKind`, an inverted box, a reading that fails clause 1 or clause 6
+        kind that is no `NoteKind`, a note's row that is no `RowKey` or that a note of another
+        kind than BLANK_CELL names, an inverted box, a reading that fails clause 1 or clause 6
         of design section 16.2, or a correction that fails `correction_ok`;
         records_duplicate_id, with the id as subject, for two records of any kinds;
         records_two_word_sources, with the sha as subject, for two word sources of one file;

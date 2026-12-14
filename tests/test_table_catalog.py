@@ -280,9 +280,27 @@ def test_two_equal_descriptions_fail_the_catalog_rules() -> None:
 
 
 def test_every_table_of_the_catalog_keeps_the_catalog_rules() -> None:
-    assert [table.name for table in TABLES] == ["qcmr_positions"]
+    assert [table.name for table in TABLES] == ["qcmr_positions", "bib_history"]
     for table in TABLES:
         assert catalog_problems(table, fund_ids()) == [], table.name
+
+
+def test_two_columns_of_one_table_never_share_a_description() -> None:
+    seen = set()
+    for table in TABLES:
+        for era in table.eras:
+            for scope in scopes(table, era):
+                specs = table.measures(era, scope).columns
+                published = [s for s in specs if not isinstance(s.meaning, NotPublished)]
+                described = {description(spec.meaning) for spec in published}
+                assert len(described) == len(published), (table.name, era.name, scope.edition)
+                seen.add((table.name, era.name))
+    assert seen == {
+        ("qcmr_positions", "p1_ten_columns"),
+        ("bib_history", "five"),
+        ("bib_history", "six"),
+        ("bib_history", "seven"),
+    }
 
 
 def test_each_positions_column_means_what_the_page_prints_over_it() -> None:

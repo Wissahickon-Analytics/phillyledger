@@ -133,5 +133,6 @@ def test_with_no_envelope_the_26_scans_wait_on_their_52_pages_and_none_reads_its
         ("qcmr:2007-12-31:none", 39),
         ("qcmr:2007-12-31:none", 40),
     ]
-    assert {job.doc_sha256 for job in plan.extract} == set(edition) - scans
+    extracted = {job.doc_sha256 for job in plan.extract}
+    assert extracted & set(edition) == set(edition) - scans
     assert [job.doc_sha256 for job in plan.parse if job.doc_sha256 in scans] == []

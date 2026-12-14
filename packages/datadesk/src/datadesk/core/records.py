@@ -9,6 +9,7 @@ The acknowledgments of a dataset's gate are kept
 apart, one `AcksFile` for each file of ``data/acks``, since no parse reads them.
 """
 
+from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass
 from enum import IntEnum, StrEnum
@@ -22,7 +23,7 @@ from checkedtables.lines import PageLines
 from checkedtables.pages import PageRun
 from checkedtables.records import CellReading, CorrectedReading, ReviewedReading
 from checkedtables.refs import Sha256
-from checkedtables.table import Finding, RowKind, Severity, Table
+from checkedtables.table import Finding, RowKey, RowKind, Severity, Table
 from datadesk.core.domain import Period
 
 
@@ -43,8 +44,9 @@ class NoteKind(StrEnum):
         A scanned header cannot be read, so the page binds its columns by lane order.
     BLANK_CELL
         A value cell prints no word, and a person saw on the page that it is blank. Its
-        `printed` is the row's label as printed less its line number, and its `value` the
-        column's name.
+        `printed` is the row's label as printed less its line number, its `value` the
+        column's name, and its `row` the row's key where the page prints the label on more
+        than one row of the table.
     """
 
     PRINTED_PERIOD = "printed_period"
@@ -70,6 +72,15 @@ class EditionNote:
     value
         What the note says the words mean. A PRINTED_PERIOD note gives the printed period's
         end in ISO form, such as "2014-03-31".
+    row
+        The key of the one row a BLANK_CELL note is about, which `blank_cells` needs when the
+        page prints the note's label on more than one row of the table, or None. A note of
+        another kind names no row.
+
+    Raises
+    ------
+    ValueError
+        When a note of another kind than BLANK_CELL names a row.
     """
 
     id: str
@@ -79,6 +90,12 @@ class EditionNote:
     printed: str
     value: str
     reason: str
+    row: RowKey | None = None
+
+    def __post_init__(self) -> None:
+        """Refuse a row on a note of another kind than BLANK_CELL, which no reader uses."""
+        if self.row is not None and self.kind is not NoteKind.BLANK_CELL:
+            raise ValueError(f"the {self.kind} note {self.id} names a row")
 
 
 class Turn(IntEnum):
@@ -417,6 +434,12 @@ def blank_cells(
     blank variance cells. A heading row holds no value to add (`RowKind.HEADING`), so its cells
     are never blank cells.
 
+    A note that names a row excuses that row alone. A note that names none excuses the cell
+    only where the page prints the label on one row of the table. Where it prints the label on
+    more, as page 73 of the FY2009 Budget in Brief prints "Contrib., Indemnities & Taxes" under
+    three departments, the cell stays a finding, so a note never excuses a row it was not
+    written for (shape 14 of ``docs/plans/bib-obligation-history.md``).
+
     Returns
     -------
     tuple[tuple[Finding, ...], frozenset[str]]
@@ -424,10 +447,11 @@ def blank_cells(
         the ids of the notes that named a blank cell, for the parser's used set.
     """
     noted = {
-        (note.page, note.printed, note.value): note.id
+        (note.page, note.printed, note.value, note.row): note.id
         for note in notes
         if note.kind is NoteKind.BLANK_CELL and note.doc_sha256 == table.doc_sha256
     }
+    printed_on = Counter((row.page, label_printed(row.label)) for row in table.rows)
     found: list[Finding] = []
     used: set[str] = set()
     for row in table.rows:
@@ -437,11 +461,19 @@ def blank_cells(
             if not (column.printed and isinstance(cell, Blank)):
                 continue
             label = label_printed(row.label)
-            if (note := noted.get((row.page, label, column.name))) is not None:
+            times = printed_on[(row.page, label)]
+            note = noted.get((row.page, label, column.name, row.key))
+            if note is None and times == 1:
+                note = noted.get((row.page, label, column.name, None))
+            if note is not None:
                 used.add(note)
                 continue
             subject = f"{table.doc_sha256[:8]}:{table.id}:{row.key}"
             message = f"{column.name} of {label!r} prints no word, and no note says it is blank"
+            if times > 1:
+                message += (
+                    f", and the page prints the label on {times} rows, so its note names its row"
+                )
             found.append(Finding(Severity.BLOCK, "blank_cell", subject, message, row.page))
     return tuple(found), frozenset(used)
 

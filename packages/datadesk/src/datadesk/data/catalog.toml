@@ -93,3 +93,129 @@ editions = [
   "qcmr:2011-06-30:none",
 ]
 reason = "The three prior-year cells of Parks and Recreation equal the June 30, 2010 cells of Recreation in the 2010-06-30 edition, and no page prints a note."
+
+[[dataset]]
+id = "bib_obligation_history"
+tables = ["bib_history"]
+vintage = "all_vintages"
+notes = [
+  "Every check compares cells within one edition, and no check compares a value across editions.",
+]
+
+[[dataset.withheld]]
+rows = [
+  "class=phl_class_personal_services|dept=phl_dept_commerce",
+  "class=phl_class_purchase_of_services|dept=phl_dept_commerce",
+  "class=phl_class_materials_supplies_equipment|dept=phl_dept_commerce",
+  "class=phl_class_contributions_indemnities_taxes|dept=phl_dept_commerce",
+  "dept=phl_dept_commerce|line=total",
+]
+columns = ["prior_actual", "estimate_increase"]
+editions = ["bib:2010-06-30:adopted"]
+reason = "The FY2010 book prints the FY2008 actuals of Commerce and of City Representative on page 75, and the FY2009 book prints one City Representative/Commerce block on page 74."
+
+[[dataset.withheld]]
+rows = [
+  "class=phl_class_personal_services|dept=phl_dept_planning_and_development",
+  "class=phl_class_purchase_of_services|dept=phl_dept_planning_and_development",
+  "class=phl_class_materials_supplies_equipment|dept=phl_dept_planning_and_development",
+  "class=phl_class_contributions_indemnities_taxes|dept=phl_dept_planning_and_development",
+  "dept=phl_dept_planning_and_development|line=total",
+]
+columns = ["estimate", "estimate_increase", "budget_increase"]
+editions = ["bib:2018-06-30:adopted"]
+reason = "The FY2018 book prints the FY2017 estimate of Planning and Development on page 78, and the FY2019 book prints that year's actual under Office of Planning and Development on page 81."
+
+[[dataset.withheld]]
+rows = [
+  "class=phl_class_personal_services|dept=phl_dept_office_of_education",
+  "class=phl_class_purchase_of_services|dept=phl_dept_office_of_education",
+  "class=phl_class_materials_supplies_equipment|dept=phl_dept_office_of_education",
+  "class=phl_class_contributions_indemnities_taxes|dept=phl_dept_office_of_education",
+  "dept=phl_dept_office_of_education|line=total",
+]
+columns = ["prior_actual", "estimate", "estimate_increase", "budget_increase"]
+editions = ["bib:2019-06-30:adopted"]
+reason = "The FY2019 book prints the FY2017 actual and the FY2018 estimate of Office of Education on page 80, years that the FY2018 book prints under Office of Community Schools & Pre-K on page 77, a department the FY2019 book no longer prints."
+
+[[dataset.withheld]]
+rows = [
+  "class=phl_class_personal_services|dept=phl_dept_office_of_education",
+  "class=phl_class_purchase_of_services|dept=phl_dept_office_of_education",
+  "class=phl_class_materials_supplies_equipment|dept=phl_dept_office_of_education",
+  "class=phl_class_contributions_indemnities_taxes|dept=phl_dept_office_of_education",
+  "dept=phl_dept_office_of_education|line=total",
+]
+columns = ["prior_actual", "estimate_increase"]
+editions = ["bib:2020-06-30:adopted"]
+reason = "The FY2020 book prints the FY2018 actual of Office of Education on page 79, a year that the FY2018 book prints under Office of Community Schools & Pre-K on page 77."
+
+[[dataset.withheld]]
+rows = [
+  "class=phl_class_personal_services|dept=phl_dept_office_of_children_and_families",
+  "class=phl_class_purchase_of_services|dept=phl_dept_office_of_children_and_families",
+  "class=phl_class_materials_supplies_equipment|dept=phl_dept_office_of_children_and_families",
+  "class=phl_class_contributions_indemnities_taxes|dept=phl_dept_office_of_children_and_families",
+  "dept=phl_dept_office_of_children_and_families|line=total",
+]
+columns = ["prior_actual", "estimate", "estimate_increase", "budget_increase"]
+editions = ["bib:2021-06-30:adopted"]
+reason = "Note (3) on page 79 of the FY2021 book says Office of Children and Families was formerly known as Office of Education, and the block prints that office's FY2019 actual and FY2020 estimate."
+
+[[dataset.withheld]]
+rows = [
+  "class=phl_class_personal_services|dept=phl_dept_office_of_children_and_families",
+  "class=phl_class_purchase_of_services|dept=phl_dept_office_of_children_and_families",
+  "class=phl_class_materials_supplies_equipment|dept=phl_dept_office_of_children_and_families",
+  "class=phl_class_contributions_indemnities_taxes|dept=phl_dept_office_of_children_and_families",
+  "dept=phl_dept_office_of_children_and_families|line=total",
+]
+columns = ["prior_actual", "estimate_increase"]
+editions = ["bib:2022-06-30:adopted"]
+reason = "The FY2022 book prints the FY2020 actual of Office of Children and Families on page 74, a year that note (3) on page 79 of the FY2021 book files under Office of Education."
+
+[[dataset.withheld]]
+rows = [
+  "class=phl_class_personal_services|dept=phl_dept_office_of_education",
+  "class=phl_class_purchase_of_services|dept=phl_dept_office_of_education",
+  "class=phl_class_materials_supplies_equipment|dept=phl_dept_office_of_education",
+  "dept=phl_dept_office_of_education|line=total",
+]
+columns = ["prior_actual", "prior_adopted", "estimate", "estimate_increase", "budget_increase"]
+editions = ["bib:2026-06-30:adopted"]
+reason = "The FY2026 book prints the FY2025 adopted budget of Office of Education on page 82, which the FY2025 book prints as the budget of Office of Children and Families on page 81."
+
+[[dataset.withheld]]
+rows = [
+  "class=phl_class_personal_services|dept=phl_dept_office_of_education",
+  "class=phl_class_purchase_of_services|dept=phl_dept_office_of_education",
+  "class=phl_class_materials_supplies_equipment|dept=phl_dept_office_of_education",
+  "dept=phl_dept_office_of_education|line=total",
+]
+columns = ["prior_actual", "prior_increase"]
+editions = ["bib:2027-06-30:adopted"]
+reason = "The FY2027 book prints the FY2025 actual of Office of Education on page 85, a year that the FY2025 book budgets under Office of Children and Families on page 81."
+
+[[dataset.withheld]]
+rows = [
+  "class=phl_class_personal_services|dept=phl_dept_streets_sanitation",
+  "class=phl_class_purchase_of_services|dept=phl_dept_streets_sanitation",
+  "class=phl_class_materials_supplies_equipment|dept=phl_dept_streets_sanitation",
+  "class=phl_class_contributions_indemnities_taxes|dept=phl_dept_streets_sanitation",
+  "dept=phl_dept_streets_sanitation|line=total",
+]
+columns = ["prior_actual", "prior_adopted", "estimate", "estimate_increase", "budget_increase"]
+editions = ["bib:2026-06-30:adopted"]
+reason = "The FY2026 book prints the FY2025 adopted budget of Sanitation on page 85, which the FY2025 book prints as the budget of Streets (2) on page 84."
+
+[[dataset.withheld]]
+rows = [
+  "class=phl_class_personal_services|dept=phl_dept_streets_sanitation",
+  "class=phl_class_purchase_of_services|dept=phl_dept_streets_sanitation",
+  "class=phl_class_materials_supplies_equipment|dept=phl_dept_streets_sanitation",
+  "class=phl_class_contributions_indemnities_taxes|dept=phl_dept_streets_sanitation",
+  "dept=phl_dept_streets_sanitation|line=total",
+]
+columns = ["prior_actual", "prior_increase"]
+editions = ["bib:2027-06-30:adopted"]
+reason = "The FY2027 book prints the FY2025 actual of Sanitation on page 88, a year that the FY2025 book budgets under Streets (2) on page 84."

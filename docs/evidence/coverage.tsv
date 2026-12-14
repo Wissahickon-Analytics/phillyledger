@@ -26,7 +26,7 @@ BIB-Q29	DATA:Era	Schedule-reference column is a TEXT column bound by caption, ne
 BIB-Q30	checkedtables.columns.bind_columns	Percent is an optional ColumnSpec bound by caption; absence shifts nothing.
 BIB-Q31	DATA:MeasureSpec	MeasureSpec scale is 1 for history and 1000 for summaries and schedules.
 BIB-Q32	datadesk.core.tables.bib_history.ERAS	Three history eras (5, 6, 7 columns) chosen by the caption line by checkedtables.columns.choose_era; the date range is a cross-check.
-BIB-Q33	datadesk.core.tables.bib_history.measures	The change columns share one caption and bind left to right; each is the column on its right less the column on its left, dated by the one on its right.
+BIB-Q33	datadesk.core.tables.bib_history.checks_for	The change columns share one caption and bind left to right. measures dates each change by the column on its right, and checks_for declares it as that column less the column on its left in the caption order of all seven columns, so an era that binds two changes in each other's place fails its row differences (H9).
 BIB-Q34	checkedtables.columns.choose_era	History eras carry real caption signatures; an empty header fails era choice.
 BIB-Q36	DATA:WordSourcePlan	FY2011 to FY2015 declare OCR pages; no score picks a source.
 BIB-Q37	DATA:RowSchema	OCR "Obligations I Appropriations" is an edition-bound label in the summary schema.
@@ -44,9 +44,9 @@ BIB-Q48	DATA:Registry	Sub-department lines are registry entities with a parent. 
 BIB-Q49	DATA:Registry	Relation MERGED_INTO, effective FY2011.
 BIB-Q50	checkedtables.lex.lex_cell	"--" lexes to Dash with the column's declared meaning (no value).
 BIB-Q51	checkedtables.checks.engine.run_checks	A blank total with valued parts is Outcome.MISSING_TOTAL; acknowledged as source_typo.
-BIB-Q52	DATA:Acknowledgment	FY2009 rounded total pinned with its exact residual.
-BIB-Q53	DATA:Acknowledgment	One root, two editions, each failure pinned by key and residual.
-BIB-Q54	DATA:Acknowledgment	FY2010 change-column failures pinned by key and residual.
+BIB-Q52	DATA:Acknowledgment	The FY2009 grand total prints every digit, so the page shows no rounding to thousands. Its five failures on page 80, three sums 4 under the departments and both changes, are one source_arithmetic acknowledgment in data/acks/bib_obligation_history/bib_2009_06_30_adopted.toml.
+BIB-Q53	DATA:Acknowledgment	FY2009 page 75: District Attorney's Total change prints 1,890,834 and leaves out the (222,029) of Payments to Other Funds. Its sum and its row difference are one source_omission acknowledgment. The FY2008 book, which the old file also names, is out of scope (decision 37).
+BIB-Q54	DATA:Acknowledgment	FY2010 page 80: Refunds' second change repeats the estimate 244,500 on its class line and its Total, one source_typo acknowledgment. Page 81: the grand total misses three sums of the departments and both changes, one source_arithmetic acknowledgment.
 BIB-Q55	DATA:Acknowledgment	FY2022 omission and FY2023 misprint pinned.
 BIB-Q56	datadesk.core.tables.bib_cross.cross_checks	schedule_feeds_summary equations; the 6 misprint records become acknowledgments on them.
 BIB-Q57	datadesk.core.tables.bib_cross.cross_checks	funds_sum_to_all_funds equations; FY2009, FY2025, FY2027 acknowledged.

@@ -1,14 +1,19 @@
 from dataclasses import replace
 from datetime import date
+from importlib import import_module
+from pathlib import Path
 
 import pytest
+from packages.datadesk.tests.core.editions import repo
 
 from checkedtables.kinds import SourceKind
 from checkedtables.records import CorrectedReading, ReviewedReading
 from checkedtables.refs import Box, Sha256
-from checkedtables.table import Severity
-from datadesk.core.context import Refused
+from checkedtables.table import RowKey, Severity, Table
+from checkedtables.words import Document
+from datadesk.core.context import Parsed, Refused
 from datadesk.core.domain import ArchiveIndex, DocumentVersion, EditionKey, Period
+from datadesk.core.parse_plan import ParseJob, parse_context
 from datadesk.core.records import (
     EditionNote,
     NoteKind,
@@ -17,7 +22,10 @@ from datadesk.core.records import (
     TablePages,
     Turn,
     WordSourcePlan,
+    blank_cells,
 )
+from datadesk.core.tables.bib_history import TABLE as HISTORY
+from datadesk.core.tables.bib_history import parse
 from datadesk.shell.loaders.records import load_records
 
 SHA = Sha256("27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182")
@@ -49,6 +57,10 @@ reason = "{REASON}"
 """
 PAGES = TablePages("qcmr_2007_12_31_p1", SHA, "qcmr_positions", 39, 40, Turn.NONE, REASON)
 TABLE_PAGES = f"{PATH}:table_pages 1"
+ROOT = Path(__file__).parents[4]
+FY2009 = "packages/datadesk/src/datadesk/data/records/bib/bib_2009_06_30_adopted.toml"
+FY2009_SHA = Sha256("3b04566991ce074ab9c477f9ee30a4ec13916347f68b9336351da60bbe28285b")
+WORDS = "packages.datadesk.tests.fixtures.words"
 
 
 def version(sha: Sha256, edition: EditionKey) -> DocumentVersion:
@@ -364,6 +376,18 @@ def test_load_records_reads_each_note_and_reading_beside_the_other_records_of_it
             id="a_note_with_no_value",
         ),
         pytest.param(
+            BLANK.replace("page = 39\n", 'page = 39\nrow = "dept=a|class=b"\n'),
+            [("records_bad_value", f"{PATH}:note 1")],
+            id="a_row_that_is_no_row_key",
+        ),
+        pytest.param(
+            BLANK.replace('"blank_cell"', '"header_illegible"').replace(
+                "page = 39\n", 'page = 39\nrow = "dept=phl_dept_office_of_human_resources"\n'
+            ),
+            [("records_bad_value", f"{PATH}:note 1")],
+            id="a_row_on_a_note_of_no_blank_cell",
+        ),
+        pytest.param(
             BLANK + READ.replace("_police_adopted", "_hr_over_under"),
             [("records_duplicate_id", "qcmr_2007_12_31_hr_over_under")],
             id="a_note_and_a_reading_of_one_id",
@@ -508,3 +532,45 @@ def test_a_correction_shares_no_id_with_a_reading() -> None:
     assert codes(load_records([(PATH, shared + FIX)], EMPTY)) == [
         ("records_duplicate_id", "qcmr_2007_12_31_city_planning_commission_adopted_total")
     ]
+
+
+def fy2009_history() -> Table:
+    stems = sorted(
+        path.stem for path in (ROOT / WORDS.replace(".", "/")).glob("bib_2009_06_30_adopted_p*.py")
+    )
+    pages = tuple(import_module(f"{WORDS}.{stem}").PAGE for stem in stems)
+    job = ParseJob(FY2009_SHA, HISTORY, ())
+    result = parse(Document(FY2009_SHA, pages), parse_context(job, repo()))
+    assert isinstance(result, Parsed), result
+    (only,) = result.tables
+    return only
+
+
+def test_a_blank_cell_note_names_its_row_where_the_label_repeats() -> None:
+    text = (ROOT / FY2009).read_text(encoding="utf-8")
+    atwater = RowKey.of(
+        **{
+            "class": "phl_class_contributions_indemnities_taxes",
+            "dept": "phl_dept_atwater_kent_museum",
+        }
+    )
+    named = load_records([(FY2009, text)], EMPTY)
+    assert isinstance(named, RepoRecords)
+    ((note,),) = [[n for n in file.notes if n.page == 73] for file in named.files]
+    assert (note.printed, note.value, note.row) == (
+        "Contrib., Indemnities & Taxes",
+        "prior_actual",
+        atwater,
+    )
+    history = fy2009_history()
+    found, used = blank_cells(history, named.files[0].notes)
+    assert (found, note.id in used) == ((), True)
+    rowless = load_records([(FY2009, text.replace(f'row = "{atwater}"\n', "", 1))], EMPTY)
+    assert isinstance(rowless, RepoRecords)
+    assert [n.row for n in rowless.files[0].notes if n.id == note.id] == [None]
+    found, used = blank_cells(history, rowless.files[0].notes)
+    assert note.id not in used
+    (finding,) = found
+    assert (finding.severity, finding.code, finding.page) == (Severity.BLOCK, "blank_cell", 73)
+    assert finding.subject.endswith(f":{atwater}")
+    assert "3 rows" in finding.message
