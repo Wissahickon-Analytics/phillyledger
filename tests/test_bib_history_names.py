@@ -497,7 +497,7 @@ def test_each_labeled_cell_is_the_parsed_cell() -> None:
         ]
         assert len(rows) == 1, f"{record}: {len(rows)} rows of {key} in {column}"
         (row,) = rows
-        heading = "" if key == str(GRAND_TOTAL) else headings(year)[(page, row.entity_id)]
+        heading = "" if row.entity_id is None else headings(year)[(page, row.entity_id)]
         assert (spaced(heading), spaced(row.label_printed)) == (
             spaced(record["heading"]),
             spaced(record["row_label"]),

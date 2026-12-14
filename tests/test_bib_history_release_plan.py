@@ -36,7 +36,7 @@ from datadesk.core.release.diff import key_of
 from datadesk.core.release.encode import decode_csv
 from datadesk.core.release.plan import ReleasePlanned, plan_release
 from datadesk.core.release.rows import DERIVED, ReleaseRow
-from phillyledger.manifest import WithheldCells
+from phillyledger.manifest import FileFormat, FileRole, WithheldCells
 
 P1 = "qcmr_positions"
 YEARS = tuple(sorted((*BOOKS, *SCANS)))
@@ -216,6 +216,17 @@ def test_the_plan_gives_the_pinned_data_files() -> None:
     assert {path: files[path] for path in pinned} == pinned
     hashed = {path: sha256(blob(release(), path)).hexdigest() for path in pinned}
     assert hashed == pinned
+    kinds = {
+        f"{DATASET}.checks.parquet": (FileRole.CHECKS, FileFormat.PARQUET),
+        f"{DATASET}.csv": (FileRole.ROWS, FileFormat.CSV),
+        f"{DATASET}.parquet": (FileRole.ROWS, FileFormat.PARQUET),
+    }
+    (bib,) = [each for each in manifest_of(release()).datasets if each.id == DATASET]
+    listed = sorted((f.path, f.sha256, f.size, f.role, f.format) for f in bib.files)
+    assert listed == sorted(
+        (path, sha, len(blob(release(), path)), *kinds[path])
+        for path, sha in PINNED_DATA_FILES.items()
+    )
 
 
 def test_the_corrected_cell_is_the_owner_s_reading() -> None:
