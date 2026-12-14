@@ -26,6 +26,7 @@ from tests.test_bib_history_names import (
 )
 from tests.test_bib_history_rows import (
     assert_each_column_binds_under_its_captions,
+    assert_each_row_s_key_and_its_parent_s_hold_the_department_s_id,
     assert_each_value_column_prints_its_fiscal_year,
     assert_every_block_has_a_department_and_no_two_share_one,
     assert_every_class_line_has_one_of_the_eight_classes,
@@ -296,6 +297,12 @@ def test_every_block_of_the_scans_has_a_department_and_every_class_line_a_class(
         assert parsed_scan(year).tables, year
         assert_every_block_has_a_department_and_no_two_share_one(year)
         assert_every_class_line_has_one_of_the_eight_classes(year)
+
+
+def test_a_scan_row_s_key_and_its_parent_s_hold_the_department_s_id() -> None:
+    for year in SCANS:
+        assert parsed_scan(year).tables, year
+        assert_each_row_s_key_and_its_parent_s_hold_the_department_s_id(year)
 
 
 def test_each_instance_of_the_scans_passes_or_is_one_of_the_named_others() -> None:

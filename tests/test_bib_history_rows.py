@@ -568,25 +568,29 @@ def test_the_sinking_fund_heading_is_no_debt_service_line() -> None:
         assert part(lines[-1].key, "class") == "phl_class_debt_service"
 
 
-def test_a_row_s_key_and_its_parent_s_hold_the_department_s_id() -> None:
+def assert_each_row_s_key_and_its_parent_s_hold_the_department_s_id(year: int) -> None:
     ids = {entity.id for entity in registry().entities}
+    for row in table(year).rows:
+        dept = row.entity
+        if row.kind is RowKind.TOTAL:
+            assert (row.key, row.parent, dept) == (GRAND_TOTAL, None, None), year
+            continue
+        assert dept is not None and dept in ids, (year, row.key)
+        match row.kind:
+            case RowKind.HEADING:
+                expected = (RowKey.of(dept=dept), None)
+            case RowKind.ITEM:
+                key = RowKey.of(**{"class": part(row.key, "class"), "dept": dept})
+                expected = (key, RowKey.of(dept=dept, line="total"))
+            case _:
+                assert row.kind is RowKind.SUBTOTAL, (year, row.key)
+                expected = (RowKey.of(dept=dept, line="total"), GRAND_TOTAL)
+        assert (row.key, row.parent) == expected, (year, row.key)
+
+
+def test_a_row_s_key_and_its_parent_s_hold_the_department_s_id() -> None:
     for year in BOOKS:
-        for row in table(year).rows:
-            dept = row.entity
-            if row.kind is RowKind.TOTAL:
-                assert (row.key, row.parent, dept) == (GRAND_TOTAL, None, None), year
-                continue
-            assert dept is not None and dept in ids, (year, row.key)
-            match row.kind:
-                case RowKind.HEADING:
-                    expected = (RowKey.of(dept=dept), None)
-                case RowKind.ITEM:
-                    key = RowKey.of(**{"class": part(row.key, "class"), "dept": dept})
-                    expected = (key, RowKey.of(dept=dept, line="total"))
-                case _:
-                    assert row.kind is RowKind.SUBTOTAL, (year, row.key)
-                    expected = (RowKey.of(dept=dept, line="total"), GRAND_TOTAL)
-            assert (row.key, row.parent) == expected, (year, row.key)
+        assert_each_row_s_key_and_its_parent_s_hold_the_department_s_id(year)
 
 
 def test_each_text_book_has_as_many_blocks_and_rows_as_its_pages_print() -> None:
