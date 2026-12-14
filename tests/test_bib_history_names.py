@@ -75,7 +75,7 @@ RESOLVED_HEADER = (
     "note",
     "read_by",
 )
-KINDS = {"zero_line", "renamed", "restated", "blank", "missed", "unread"}
+KINDS = {"zero_line", "renamed", "restated", "blank", "missed", "unread", "corrected"}
 OLD = "release 2026.08.02"
 Cell = tuple[str, str, str]
 PAIRED = {

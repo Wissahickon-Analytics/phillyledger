@@ -774,6 +774,7 @@ def test_the_corrections_of_fy2008_q2_are_the_owner_s_three() -> None:
     corrections = [
         record
         for file in repo().records.files
+        if file.stem.startswith("qcmr_")
         for record in file.readings
         if isinstance(record, CorrectedReading)
     ]

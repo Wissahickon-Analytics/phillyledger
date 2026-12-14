@@ -23,14 +23,16 @@ printed = "Advances & Miscellaneous Payments"
 value = "prior_actual"
 reason = "Under Convention Center Subsidy the line prints 0, 0, 0 and 0 in the last four columns and no number under Actual Obligations. The BH-E build saw the blank on a 200 dpi crop of the page on December 13, 2026 (docs/plans/bib-obligation-history.md, fact 13)."
 
-[[reading]]
+[[correction]]
 id = "bib_2014_06_30_adopted_commerce_personal_services_estimate"
 doc_sha256 = "3896925388e864476b1d16a005f75b2645c8e6a5935bbfef538d39912e07d60a"
 page = 73
 box = [354.64, 381.31, 389.54, 389.14]
-source = "ocr"
 seen = ".1,816,142"
-reason = "The crop prints 1,816,142 with a mark low before its first digit, which Textract read as a point. No reading may drop a point that the cell prints (section 16.2, clause 4), so the cell takes no value (decision 31). The BH-E build read the crop at 200 dpi on December 13, 2026."
+reading = "1,816,142"
+reason = "The crop prints 1,816,142 with a speck low before its first digit, which Textract joined to the number as a point. Shown this cell, the owner wrote \"For the 1816142 number, can we acknowledge it and pubish the correct number?\" As 1,816,142 its row adds up, the FY2012 actual and the change to the estimate: 1,594,665 + 221,477 = 1,816,142, and the estimate and the change to the budget: 1,816,142 + 33,912 = 1,850,054."
+read_by = "owner"
+read_on = 2026-12-14
 
 [[reading]]
 id = "bib_2014_06_30_adopted_first_judicial_district_materials_supplies_equipment_estimate"

@@ -42,12 +42,12 @@ from tests.test_bib_history_rows import (
 )
 from tests.test_registry_data import versions
 
-from checkedtables.cells import Unreadable
+from checkedtables.cells import Amount, Reading, Unreadable
 from checkedtables.checks.engine import Outcome
 from checkedtables.kinds import SourceKind
 from checkedtables.records import CellReading, reading_for
 from checkedtables.refs import Sha256
-from checkedtables.table import Finding, Severity
+from checkedtables.table import Finding, RowKey, Severity
 from checkedtables.words import Word
 from datadesk.core.checks.run import CheckedEdition
 from datadesk.core.context import Parsed
@@ -97,9 +97,10 @@ SCAN_WITHHELD_COLUMNS = {
     (2012, "phl_dept_parks_and_recreation"): ("prior_actual", "estimate_increase"),
 }  # fmt: skip
 
-# Decision 31, BIB-Q66: the value cells of the scans whose reading is null, since Textract read
-# a mark before the digits as a point that no reading may drop.
-SCAN_NULLS = {(2014, 73, "Personal Services", "estimate")}
+# Decision 41, BIB-Q66: each value cell of the scans that the owner's correction reads, with its
+# value. Textract read a speck before the digits as a point, which the correction drops.
+SCAN_CORRECTED = {(2014, 73, "Personal Services", "estimate"): Decimal(1816142)}
+COMMERCE_PERSONAL_SERVICES = "class=phl_class_personal_services|dept=phl_dept_commerce"
 
 CONVENTION_CENTER = "phl_dept_commerce_convention_center_subsidy"
 FLEET = "phl_dept_fleet_vehicle_lease_purchase"
@@ -167,6 +168,16 @@ def null_read(year: int) -> set[tuple[int, int, str, str]]:
         for row in built.rows
         for column, cell in zip(built.columns, row.cells, strict=True)
         if isinstance(cell, Unreadable) and cell.accepted_by is not None
+    }
+
+
+def corrected(year: int) -> dict[tuple[int, int, str, str], Decimal]:
+    built = table(year)
+    return {
+        (year, row.page, label_printed(row.label), column.name): cell.printed
+        for row in built.rows
+        for column, cell in zip(built.columns, row.cells, strict=True)
+        if isinstance(cell, Amount) and cell.reading is Reading.CORRECTED
     }
 
 
@@ -307,7 +318,10 @@ def test_a_scan_row_s_key_and_its_parent_s_hold_the_department_s_id() -> None:
 
 def test_each_instance_of_the_scans_passes_or_is_one_of_the_named_others() -> None:
     assert {cell for year in SCANS for cell in blank(year)} == SCAN_BLANKS
-    assert {cell for year in SCANS for cell in null_read(year)} == SCAN_NULLS
+    assert {cell for year in SCANS for cell in null_read(year)} == set()
+    assert {cell: value for year in SCANS for cell, value in corrected(year).items()} == (
+        SCAN_CORRECTED
+    )
     failed: dict[tuple[int, str, str, str | None], Decimal] = {}
     for year in SCANS:
         each = checked_scans()[year]
@@ -315,7 +329,7 @@ def test_each_instance_of_the_scans_passes_or_is_one_of_the_named_others() -> No
         keys = [result.key for result in each.report.results]
         assert len(keys) == len(set(keys)), year
         assert set(keys) == expected_keys(of), year
-        blank_reads = reads_no_value(year, of, SCAN_BLANKS, SCAN_NULLS)
+        blank_reads = reads_no_value(year, of, SCAN_BLANKS, set())
         for result in each.report.results:
             key = result.key
             named = (year, key.check_id, str(key.row), key.column)
@@ -358,7 +372,26 @@ def test_every_cell_of_the_scans_is_the_old_release_s_or_is_resolved() -> None:
     assert Counter(line["kind"] for line in lines.values()) == {
         "blank": 9,
         "missed": 5,
-        "unread": 2,
+        "unread": 1,
+        "corrected": 1,
+    }
+    fixed = (edition(2014), COMMERCE_PERSONAL_SERVICES, "estimate")
+    assert {cell for cell, line in lines.items() if line["kind"] == "corrected"} == {fixed}
+    assert (new[fixed].text, new[fixed].value) == (".1,816,142", old[fixed].value)
+
+
+def test_the_owner_s_correction_is_read_by_three_passing_checks_alone() -> None:
+    each = checked_scans()[2014]
+    at = (table_of(each).id, RowKey.parse(COMMERCE_PERSONAL_SERVICES), "estimate")
+    reading = {
+        (result.key.check_id, str(result.key.row), result.key.column, result.outcome)
+        for result in each.report.results
+        if at in {(o.table, o.row, o.column) for o in (result.total, *result.parts)}
+    }
+    assert reading == {
+        ("estimate_increase", COMMERCE_PERSONAL_SERVICES, "estimate_increase", Outcome.PASS),
+        ("budget_increase", COMMERCE_PERSONAL_SERVICES, "budget_increase", Outcome.PASS),
+        ("sections_add_up", "dept=phl_dept_commerce|line=total", "estimate", Outcome.PASS),
     }
 
 
