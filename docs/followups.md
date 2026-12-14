@@ -1264,3 +1264,15 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
   - `parsed_rows` in `tests/test_bib_history_names.py` repeats `rows_of` of
     `tests/test_positions_release.py` with no cell withheld. A parameter of `rows_of` would join
     the two (F-4).
+  - Follow-up 100-8 above says "five seams now take a scan's page". `SEAMS` has three seams with
+    a scan year, on five pages (F-5, the Fable read of pull request 101).
+  - The comment above `RESTATED` in `tests/test_bib_history_release_plan.py` cites fact 11, which
+    counts 261 rows for FY2026. The pin, 263, is the baseline's count (F-6).
+  - The comment above `parsed_rows` in `tests/test_bib_history_names.py` says the release
+    withholds Sanitation's cells. It withholds 25 of the 30 labeled on FY2026 p85 and 10 of the
+    35 on FY2027 p88 (F-7).
+  - No test of pull request 101 reads `SHA256SUMS` of the two-dataset plan. The read-back of
+    release `2026.12.14` checked it (F-8).
+  - `docs/evidence/crops/bib_history.tsv` fills `row` with `first` on the 15 rows with no
+    `page_label`, and labels two grand-total rows, where `CropRow.row` is documented as a
+    department row that is no total. `datadesk crops` accepts both (F-9).
