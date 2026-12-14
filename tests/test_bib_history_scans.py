@@ -67,8 +67,8 @@ SCANS = (2011, 2012, 2013, 2014, 2015)
 RUNS = {2011: (87, 94), 2012: (75, 82), 2013: (78, 85), 2014: (72, 79), 2015: (73, 79)}
 FIVE = ["prior_actual", "estimate_increase", "estimate", "budget_increase", "budget"]
 
-# Fact 10: FY2012's "Total, General Fund", read by eye, misses its two row differences by 1
-# dollar each. Its estimate, which both differences read, is also 1 under the departments'
+# Fact 10, BIB-Q65: FY2012's "Total, General Fund", read by eye, misses its two row differences
+# by 1 dollar each. Its estimate, which both differences read, is also 1 under the departments'
 # Totals. Each failure by book, check, row and column, with the size of its residual.
 SCAN_FAILURES = {
     (2012, "estimate_increase", GENERAL_FUND, "estimate_increase"): Decimal(1),
@@ -76,7 +76,6 @@ SCAN_FAILURES = {
     (2012, "sections_add_up", GENERAL_FUND, "estimate"): Decimal(1),
 }
 
-# The value cells of the scans that print no word, as BLANKS holds those of the text books.
 SCAN_BLANKS = {
     (2011, 88, "Purchase of Services", "prior_actual"),
     (2011, 88, "Purchase of Services", "estimate"),
