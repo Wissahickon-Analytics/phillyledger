@@ -62,8 +62,18 @@ SEAMS = (
     ),
     (
         "streets_to_streets_transportation",
-        (2010, 80, "Streets", "phl_dept_streets"),
-        (2016, 81, "Streets-Transportation", "phl_dept_streets"),
+        (2014, 79, "Streets", "phl_dept_streets"),
+        (2015, 79, "Streets-Transportation", "phl_dept_streets"),
+    ),
+    (
+        "recreation_to_parks_and_recreation",
+        (2010, 80, "Recreation", "phl_dept_recreation"),
+        (2011, 92, "Parks and Recreation", "phl_dept_parks_and_recreation"),
+    ),
+    (
+        "property_assessment_beside_revision_of_taxes",
+        (2011, 87, "Board of Revision of Taxes", "phl_dept_board_of_revision_of_taxes"),
+        (2012, 80, "Office of Property Assessment", "phl_dept_office_of_property_assessment"),
     ),
     (
         "streets_transportation_to_streets",
