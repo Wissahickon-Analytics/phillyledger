@@ -418,6 +418,20 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   `DATADESK_HELD_BIB_PDFS` names a saved folder of the books. Counted as design section 12
   counts, `core/fetch.py` holds 229 lines (estimate 230, from 187) and
   `core/listings/titles.py` 51 (190, from 31).
+- **The obligation history's parser on the 14 text books** (December 13, 2026, BH-C of
+  `docs/plans/bib-obligation-history.md`). `bib_history.parse` reads FY2009, FY2010 and FY2016
+  to FY2027 into one table each, keyed by registry ids: `classes.toml` holds the eight classes,
+  `departments.toml` the 28 blocks and the two departments that Table P-1 never prints, and
+  `aliases/bib_history.toml` 44 aliases. `resolve` and its types landed, and
+  `link_departments` moved to `core/tables/common.py`. `blank_cells` and `to_release_rows` pass
+  over a heading row. The scans, the checks and the `TABLES` entry wait for BH-D and BH-E.
+  The parse corrected the dossier `BIB.md` on the history's pages, its size, its banners,
+  BIB-Q20 and BIB-Q52, and settled its question on the column captions, each marked BH-C.
+  Counted as design section 12 counts: `bib_history.py` 173 lines (estimate 100),
+  `bib_common.py` 38 (60),
+  `common.py` 59 (new, counted), `registry/resolve.py` 67 (190, from 22) and
+  `registry/model.py` 75 (120, from 60). `bib_history.py` runs 73 past its estimate: its three
+  eras, `measures` and the grammar built from the registry's class spellings take about 100.
 - **The archive bucket from a worktree** (November 24, 2026, step 3, S3-E). The archive bucket
   on R2 holds the 76 QCMR reports from FY2008 Q1 to FY2026 Q4, each under
   `pdf/<sha[:2]>/<sha>.pdf`, and `index.jsonl` lists them. S7-A's run added the 56 before

@@ -40,7 +40,11 @@ page 76 to 79. The obligation history appendix comes last, about eight pages
 (`config/page_types.yml:552`): FY2009 pages 75 to 80, FY2010 pages 80 to 81 for the General
 Fund total, FY2027 Finance on page 82 and the General Fund total on page 87
 (`config/layouts/budget-in-brief.yml:190-192,222,258`; `archive/documentation/try.md:59,111-120`;
-`notebooks/philadelphia_budget_trends.ipynb` cell 11 output).
+`notebooks/philadelphia_budget_trends.ipynb` cell 11 output). Corrected by the parse of the
+archived books (BH-C, December 13, 2026): the history runs 7 to 9 pages in each of the 14 text
+books, FY2009 pages 73 to 80, FY2010 pages 74 to 81, and FY2027 pages 81 to 88, with Finance
+on page 82 and the General Fund total on page 88. From FY2016 each page prints a page number 3
+below its place in the file, so page 88 prints "85".
 
 ## 2. Tables
 
@@ -56,12 +60,15 @@ A row is one spending class within one department, or a department total.
   (`config/page_types.yml:556-560`).
 - **Size.** The General Fund total sits at row 373 (FY2008, FY2009) and 376 (FY2010)
   (`config/layouts/budget-in-brief.yml:139,171,233,269`). That implies roughly 35 to 40
-  department blocks. This is an inference. The adopted subset holds 27,007 trusted facts
+  department blocks. This is an inference, and the parse of the 14 text books corrects it: a
+  book prints 68 to 77 blocks (BH-C). The adopted subset holds 27,007 trusted facts
   over 22 editions (notebook cell 1 output); proposed holds 9,267 facts over 6 editions
   (`docs/site/data/index.md:94`).
 - **Multi-page.** One continuous table over about eight pages. Department headings run on
   across page breaks. Every page repeats "CITY OF PHILADELPHIA", "GENERAL FUND", "OBLIGATION
-  HISTORY" and "FISCAL YEAR" banners (`config/page_types.yml:582-594`). Numbered notes such as
+  HISTORY" and "FISCAL YEAR" banners (`config/page_types.yml:582-594`). In the 14 text books
+  no block crosses a page, and every page prints "General Fund", "Obligation History" and
+  "Fiscal Years ..." and no "City of Philadelphia" (BH-C). Numbered notes such as
   "(10) New department established in FY26." print under the last department on a page
   (`config/page_types.yml:595-597`, `test_page_types.py:1139-1145`).
 - **Columns.** Whole dollars. See the era table in section 3.
@@ -286,7 +293,7 @@ trailing zero (010 General, 080 Grants, 690 Water Residual) and are normalized b
 | BIB-Q17 | Scan drops the period in "FUND NO." (FY2012) | `config/page_types.yml:530-535`; `test_page_types.py:1040-1060` | inherent |
 | BIB-Q18 | Revenue schedule banner gives category and schedule id | `config/page_types.yml:536-538` | inherent |
 | BIB-Q19 | One fund summary per box; schedules span pages; history spans about 8 pages | `config/page_types.yml:541,551-572` | inherent |
-| BIB-Q20 | Department heading runs across pages; the General Fund total must not inherit the last department | `config/page_types.yml:556-560`; `release-notes/data/2026.07.28.1.yml:45-51` | inherent |
+| BIB-Q20 | Department heading runs across pages; the General Fund total must not inherit the last department. In the 14 text books no block crosses a page (BH-C) | `config/page_types.yml:556-560`; `release-notes/data/2026.07.28.1.yml:45-51` | inherent |
 | BIB-Q21 | Revenue schedule owner is the bold agency row; "Federal:", "State:" refine it | `config/page_types.yml:573-579` | inherent |
 | BIB-Q22 | Agency banners span several ruled cells and bound subtotals | `config/layouts/budget-in-brief.yml:26-31`; `export.py:1224-1235` | inherent; the option, built for vendor grids (`layouts.py:974-986`), is artifact |
 | BIB-Q23 | Repeated banners on every page | `config/page_types.yml:582-594` | inherent |
@@ -318,7 +325,7 @@ trailing zero (010 General, 080 Grants, 690 Water Residual) and are normalized b
 | BIB-Q49 | Fairmount Park and Recreation merge in FY2011 | `config/entities.yml` successions | inherent |
 | BIB-Q50 | Double-dash cells in ruled schedules | `CASES.md:9` | inherent |
 | BIB-Q51 | FY2026 Procurement subtotal leaves a due change blank | `config/layouts/budget-in-brief.yml:85-110` | inherent |
-| BIB-Q52 | FY2009 General Fund adopted total rounded to thousands | `config/layouts/budget-in-brief.yml:213-225` | inherent |
+| BIB-Q52 | FY2009 General Fund adopted total rounded to thousands. The parse of page 80 corrects it: the adopted total, 4,031,712,000, is the sum of the department totals, and the actual and both change columns print 4 under theirs (BH-C) | `config/layouts/budget-in-brief.yml:213-225` | inherent |
 | BIB-Q53 | District Attorney 222,029 omitted from change totals in FY2008, repeated in FY2009 | `config/layouts/budget-in-brief.yml:114-208` | inherent |
 | BIB-Q54 | FY2010 change columns contradict endpoints; Refunds change repeats the estimate | `config/layouts/budget-in-brief.yml:243-299` | inherent |
 | BIB-Q55 | Revenue schedule totals omit a detail (FY2022) or misprint a subtotal (FY2023) | `config/layouts/budget-in-brief.yml:33-84` | inherent |
@@ -381,7 +388,9 @@ trailing zero (010 General, 080 Grants, 690 Water Residual) and are normalized b
   whether proposed books exist before FY2022.
 - Which editions besides FY2011 to FY2015 lack a text layer.
 - The exact header text of each obligation-history column, and whether change columns print
-  a "Col. x less Col. y" formula.
+  a "Col. x less Col. y" formula. Settled for the 14 text books (BH-C): each column prints a
+  year over two caption words, such as "Actual Obligations" and "Increase/ (Decrease)", and
+  no formula.
 - The year the All Funds caption changed from "All" to "All Funds".
 - How often edition N's budget differs from edition N+1's original or prior adopted budget.
 - Whether Budget in Brief adopted budgets equal QCMR O-2 adopted budgets per department.

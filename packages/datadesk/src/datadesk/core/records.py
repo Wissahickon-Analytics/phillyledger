@@ -22,7 +22,7 @@ from checkedtables.lines import PageLines
 from checkedtables.pages import PageRun
 from checkedtables.records import CellReading, CorrectedReading, ReviewedReading
 from checkedtables.refs import Sha256
-from checkedtables.table import Finding, Severity, Table
+from checkedtables.table import Finding, RowKind, Severity, Table
 from datadesk.core.domain import Period
 
 
@@ -414,7 +414,8 @@ def blank_cells(
     check sees, since a check that lacks an operand does not fail (68-2). So it stops its
     edition's gate unless a BLANK_CELL note on the table's file names its page, its row's label
     as `label_printed` gives it, and its column. QPOS-Q21: the FY2010 scans print twelve truly
-    blank variance cells.
+    blank variance cells. A heading row holds no value to add (`RowKind.HEADING`), so its cells
+    are never blank cells.
 
     Returns
     -------
@@ -430,6 +431,8 @@ def blank_cells(
     found: list[Finding] = []
     used: set[str] = set()
     for row in table.rows:
+        if row.kind is RowKind.HEADING:
+            continue
         for column, cell in zip(table.columns, row.cells, strict=True):
             if not (column.printed and isinstance(cell, Blank)):
                 continue

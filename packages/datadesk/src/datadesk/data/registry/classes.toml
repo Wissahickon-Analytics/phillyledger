@@ -1,0 +1,44 @@
+# Classes of spending, named for what the Budget in Brief's General Fund Obligation History
+# prints, with no class number, since the book prints none and "Materials, Supplies & Equip."
+# joins two classes of the supplemental report (shape 11 of docs/plans/bib-obligation-history.md).
+# A spelling's years are the text books that print it, FY2009, FY2010 and FY2016 to FY2027. Each
+# is left open over the five scans of FY2011 to FY2015 where a book on either side prints it.
+
+[[class]]
+id = "phl_class_personal_services"
+names = [{ value = "Personal Services" }]
+
+[[class]]
+id = "phl_class_employee_benefits"
+names = [{ value = "Pers. Svcs.-Emp.Benefits" }]
+
+[[class]]
+id = "phl_class_purchase_of_services"
+names = [{ value = "Purchase of Services" }]
+
+[[class]]
+id = "phl_class_materials_supplies_equipment"
+names = [{ value = "Materials, Supplies & Equip." }]
+
+[[class]]
+id = "phl_class_contributions_indemnities_taxes"
+names = [{ value = "Contrib., Indemnities & Taxes" }]
+
+[[class]]
+id = "phl_class_payments_to_other_funds"
+names = [{ value = "Payments to Other Funds" }]
+
+# BIB-Q41: the FY2009, FY2010 and FY2017 books print the first spelling, the FY2016 book and the
+# books from FY2018 the second.
+[[class]]
+id = "phl_class_advances_miscellaneous_payments"
+names = [
+  { value = "Advances & Miscellaneous Payments", last_fy = 2015 },
+  { value = "Advances & Miscellaneous Payments", first_fy = 2017, last_fy = 2017 },
+  { value = "Advances and Other Misc. Payments", first_fy = 2011, last_fy = 2016 },
+  { value = "Advances and Other Misc. Payments", first_fy = 2018 },
+]
+
+[[class]]
+id = "phl_class_debt_service"
+names = [{ value = "Debt Service" }]

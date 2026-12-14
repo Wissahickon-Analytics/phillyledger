@@ -278,3 +278,10 @@ def test_a_note_on_a_cell_that_prints_a_word_is_not_used() -> None:
 
 def test_a_column_the_page_does_not_print_gives_no_blank_cell() -> None:
     assert blank_cells(staffing(NUMBER, Blank(), printed=False), ()) == ((), frozenset())
+
+
+def test_a_heading_row_gives_no_blank_cell() -> None:
+    table = staffing(Blank(), Blank())
+    heading = replace(table, rows=(replace(table.rows[0], kind=RowKind.HEADING),))
+    assert len(blank_cells(table, ())[0]) == 2
+    assert blank_cells(heading, ()) == ((), frozenset())

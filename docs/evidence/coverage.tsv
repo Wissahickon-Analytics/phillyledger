@@ -15,31 +15,32 @@ BIB-Q16	datadesk.core.tables.bib_fund_summary.parse	Table id is evidence only; i
 BIB-Q17	datadesk.core.tables.bib_revenue_schedule.parse	Schedule banner regex tolerates "FUND NO" with or without the period.
 BIB-Q18	datadesk.core.tables.bib_revenue_schedule.parse	Category and schedule id become the table instance key parts.
 BIB-Q19	datadesk.core.tables.bib_revenue_schedule.parse	Pages are grouped by (fund, schedule id) in page order; history is one find_run.
-BIB-Q20	checkedtables.grammar.read_grammar	"Total, General Fund" rule closes the department slot, so it never inherits the last department.
+BIB-Q20	datadesk.core.tables.bib_history.parse	The grand total's rule closes every slot, so it takes no department. In the 14 text books no block crosses a page (BH-C).
 BIB-Q21	datadesk.core.tables.bib_revenue_schedule.grammar_for	Text-layer books: owner banners are value-less Style.BOLD lines, refiners Style.NOT_BOLD. FY2011 to FY2015 scans: SCAN_SUB_BANNERS refine, any other value-less line owns. A bold rule on a scan page gives style_unavailable and blocks.
 BIB-Q22	checkedtables.grammar.read_grammar	Agency banner opens the agency slot; its Subtotal closes it and becomes the parent of its lines.
 BIB-Q23	checkedtables.pages.slice_body	Repeated banners are header lines above the body start and are dropped.
-BIB-Q24	checkedtables.grammar.read_grammar	Grammar drop patterns remove "(N) ..." note lines.
+BIB-Q24	datadesk.core.tables.bib_common.body_rule	The body stops at the first "(N) " note line, and a note or a page number that the body holds is furniture.
 BIB-Q25	checkedtables.rows.join_rows	BiB parser joins a label-only line with the next line when the joined label starts the wrapped "Fiscal Year" form.
 BIB-Q26	DATA:Era	LINE NO. is declared as a CODE column in the era, so it never reaches the label.
 BIB-Q29	DATA:Era	Schedule-reference column is a TEXT column bound by caption, never a value.
 BIB-Q30	checkedtables.columns.bind_columns	Percent is an optional ColumnSpec bound by caption; absence shifts nothing.
 BIB-Q31	DATA:MeasureSpec	MeasureSpec scale is 1 for history and 1000 for summaries and schedules.
-BIB-Q32	checkedtables.columns.choose_era	Three history eras (5, 6, 7 columns) chosen by printed captions; date range is a cross-check.
+BIB-Q32	datadesk.core.tables.bib_history.ERAS	Three history eras (5, 6, 7 columns) chosen by the caption line by checkedtables.columns.choose_era; the date range is a cross-check.
+BIB-Q33	datadesk.core.tables.bib_history.measures	The change columns share one caption and bind left to right; each is the column on its right less the column on its left, dated by the one on its right.
 BIB-Q34	checkedtables.columns.choose_era	History eras carry real caption signatures; an empty header fails era choice.
 BIB-Q36	DATA:WordSourcePlan	FY2011 to FY2015 declare OCR pages; no score picks a source.
 BIB-Q37	DATA:RowSchema	OCR "Obligations I Appropriations" is an edition-bound label in the summary schema.
 BIB-Q38	checkedtables.text.parse_label	Line formulas such as "(19+20)" are split off into Label.marks and kept out of the key.
 BIB-Q39	DATA:RowSchema	Both spellings map to one row key in the fund summary schema.
 BIB-Q40	DATA:RowSchema	Both spellings map to one category key, so the cross check compares like with like.
-BIB-Q41	datadesk.core.tables.bib_cross.cross_checks	ALL_FUNDS_SPLITS, a tuple of pairs, declares which All Funds sibling rows sum to one fund line.
+BIB-Q41	datadesk.core.tables.bib_cross.cross_checks	ALL_FUNDS_SPLITS, a tuple of pairs, declares which All Funds sibling rows sum to one fund line. The obligation history's two spellings are dated names of one class in data/registry/classes.toml (BH-C).
 BIB-Q42	checkedtables.grammar.read_grammar	Each Subtotal key includes its open section slot, so repeats get distinct keys.
 BIB-Q43	datadesk.core.tables.bib_cross.cross_checks	A schedule's grand total, found by its AllSlots key, feeds its fund summary line; two schedules for one line are a finding.
 BIB-Q44	datadesk.core.registry.resolve_fund	normalize_printed_code strips the trailing zero and keeps composite codes.
 BIB-Q45	DATA:Registry	Fund codes carry DatedCode ranges; resolve_fund uses the fiscal year.
 BIB-Q46	DATA:Registry	Misspelled fund names are aliases bound to the editions that print them.
-BIB-Q47	checkedtables.text.parse_label	Trailing "(N)" marks are split into Label.marks before matching.
-BIB-Q48	DATA:Registry	Sub-department lines are registry entities with a parent.
+BIB-Q47	checkedtables.text.parse_label	Trailing "(N)" marks are split into Label.marks before matching; the obligation history resolves a heading without its mark (BH-C).
+BIB-Q48	DATA:Registry	Sub-department lines are registry entities with a parent. The obligation history's blocks are in data/registry/departments.toml (BH-C).
 BIB-Q49	DATA:Registry	Relation MERGED_INTO, effective FY2011.
 BIB-Q50	checkedtables.lex.lex_cell	"--" lexes to Dash with the column's declared meaning (no value).
 BIB-Q51	checkedtables.checks.engine.run_checks	A blank total with valued parts is Outcome.MISSING_TOTAL; acknowledged as source_typo.

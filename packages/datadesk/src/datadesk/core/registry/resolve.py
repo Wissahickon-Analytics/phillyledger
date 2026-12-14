@@ -1,10 +1,75 @@
-"""Find the spellings that the registry allows for an entity in one table, year and file.
+"""Find the entity a printed label names, and the spellings of an entity, where a table reads it.
 
-Step 5 builds `labels_for` alone. `resolve`, `resolve_fund` and `normalize_printed_code` join
-with the first grammar table, at step 8 (design section 15).
+`resolve_fund` and `normalize_printed_code` join with the first table that reads a fund banner
+or a printed code (design section 15).
 """
 
-from datadesk.core.registry.model import LookupScope, Registry
+from checkedtables.labels import Label
+from checkedtables.text import normalize_label, squash
+from datadesk.core.registry.model import (
+    Alias,
+    Ambiguous,
+    EntityKind,
+    LookupScope,
+    MatchedBy,
+    Registry,
+    Resolution,
+    Resolved,
+    Unknown,
+)
+
+
+def resolve(reg: Registry, kind: EntityKind, label: Label, scope: LookupScope) -> Resolution:
+    """Return the entity of a kind that a printed label names where `scope` reads it.
+
+    The candidates are the official names of the kind's entities whose fiscal years hold the
+    year, and each alias of such an entity that holds where `scope` reads, as `labels_for` says.
+    A department's label may name a group, as Streets names Streets with Sanitation in FY2018
+    to FY2025 (design section 7.2), so DEPARTMENT takes the groups' spellings too. A label
+    matches a spelling exact on its normalized form, and only when none does, on its squashed
+    form. No prefix and no fuzzy match counts.
+
+    Parameters
+    ----------
+    label : Label
+        The label as `parse_label` read it, whose `norm` and `squash` are matched.
+
+    Returns
+    -------
+    Resolution
+        `Resolved` when the matches of the first form that has any name one entity, by its name
+        when the label is one, else by its alias. `Ambiguous` when they name two or more.
+        `Unknown` when no spelling matches.
+    """
+    kinds = {kind, EntityKind.GROUP} if kind is EntityKind.DEPARTMENT else {kind}
+    of_kind = {entity.id for entity in reg.entities if entity.kind in kinds}
+    names = (
+        (entity.id, name.value, MatchedBy.NAME)
+        for entity in reg.entities
+        if entity.id in of_kind
+        for name in entity.names
+        if _holds(name.first_fy, name.last_fy, scope.fiscal_year)
+    )
+    aliases = (
+        (alias.entity, alias.label, MatchedBy.ALIAS)
+        for alias in reg.aliases
+        if alias.entity in of_kind and _alias_holds(alias, scope)
+    )
+    spellings = [(entity, normalize_label(text), via) for entity, text, via in (*names, *aliases)]
+    exact = [(entity, via) for entity, norm, via in spellings if norm == label.norm]
+    squashed = [(entity, via) for entity, norm, via in spellings if squash(norm) == label.squash]
+    for matched in (exact, squashed):
+        match sorted({entity for entity, _ in matched}):
+            case []:
+                continue
+            case [entity]:
+                vias = {via for _, via in matched}
+                return Resolved(
+                    entity, MatchedBy.NAME if MatchedBy.NAME in vias else MatchedBy.ALIAS
+                )
+            case candidates:
+                return Ambiguous(label.text, tuple(candidates))
+    return Unknown(label.text)
 
 
 def labels_for(reg: Registry, entity: str, scope: LookupScope) -> tuple[str, ...]:
@@ -37,12 +102,18 @@ def labels_for(reg: Registry, entity: str, scope: LookupScope) -> tuple[str, ...
     aliases = (
         alias.label
         for alias in reg.aliases
-        if alias.entity == entity
-        and scope.table in alias.tables
+        if alias.entity == entity and _alias_holds(alias, scope)
+    )
+    return tuple(dict.fromkeys((*names, *aliases)))
+
+
+def _alias_holds(alias: Alias, scope: LookupScope) -> bool:
+    """Return whether an alias holds in the scope's table, its fiscal year and its file."""
+    return (
+        scope.table in alias.tables
         and _holds(alias.first_fy, alias.last_fy, scope.fiscal_year)
         and (not alias.editions or scope.edition in alias.editions)
     )
-    return tuple(dict.fromkeys((*names, *aliases)))
 
 
 def _holds(first_fy: int | None, last_fy: int | None, fiscal_year: int) -> bool:

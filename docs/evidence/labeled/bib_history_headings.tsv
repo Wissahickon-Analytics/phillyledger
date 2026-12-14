@@ -1,0 +1,152 @@
+heading	fiscal_years	entity	filed_by
+Art Museum	2009,2010,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	phl_dept_art_museum	department
+Atwater Kent Museum	2009,2010,2016,2017,2018,2019,2020,2021	phl_dept_atwater_kent_museum	name
+Auditing	2009,2010	phl_dept_auditing_city_controllers_office	alias
+Auditing (City Controller)	2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	phl_dept_auditing_city_controllers_office	alias
+Board of Building Standards	2009,2010	phl_dept_l_and_i_board_of_building_standards	name
+Board of Ethics	2009,2010,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	phl_dept_board_of_ethics	name
+Board of L.&I. Review	2009,2010	phl_dept_l_and_i_board_of_l_and_i_review	name
+Board of Revision of Taxes	2009,2010	phl_dept_board_of_revision_of_taxes	alias
+Board of Revision of Taxes	2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	phl_dept_board_of_revision_of_taxes	name
+Camp William Penn	2009,2010	phl_dept_camp_william_penn	name
+Capital Program Office	2009,2010	phl_dept_capital_program_office	alias
+Citizens Police Oversight Commission	2026,2027	phl_dept_citizens_police_oversight_commission	name
+City Commissioners	2009,2010,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	phl_dept_city_commissioners_election_board	alias
+City Council	2009,2010,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	phl_dept_city_council	name
+City Planning	2009,2010	phl_dept_city_planning_commission	alias
+City Planning Commission	2016,2017,2018,2019	phl_dept_city_planning_commission	name
+City Representative	2010,2016,2017,2018,2019,2020,2021,2022,2026,2027	phl_dept_city_representative	name
+City Representative/Commerce	2009	phl_group_city_representative_commerce	alias
+City Treasurer	2009,2010,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	phl_dept_city_treasurer	name
+Civil Service	2009,2010	phl_dept_civil_service_commission	alias
+Civil Service Commission	2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	phl_dept_civil_service_commission	name
+Clerk of Quarter Sessions	2009,2010	phl_dept_clerk_of_quarter_sessions	name
+Commerce	2010,2016,2017,2018,2019,2020,2021,2022,2023	phl_dept_commerce	alias
+Commerce	2024,2025,2026,2027	phl_dept_commerce	name
+Commerce-Convention Center Subsidy	2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	phl_dept_commerce_convention_center_subsidy	block
+Commerce-Economic Stimulus	2009,2010,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	phl_dept_commerce_economic_stimulus	block
+Community College Subsidy	2009,2010	phl_dept_finance_community_college_subsidy	block
+Convention Center Subsidy	2009,2010	phl_dept_commerce_convention_center_subsidy	block
+Debt Service (Sinking Fund)	2009,2010	phl_dept_sinking_fund_commission	department
+Director of Finance	2009,2010	phl_dept_finance	alias
+District Attorney	2009,2010,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	phl_dept_district_attorney	name
+Division of Technology	2010	phl_dept_office_of_innovation_and_technology	name
+Fairmount Park Commission	2009,2010	phl_dept_fairmount_park	alias
+Finance	2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	phl_dept_finance	name
+Finance-Budget Stabilization	2020,2021,2022,2023,2024,2025,2026,2027	phl_dept_finance_budget_stabilization	block
+Finance-Community College Subsidy	2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	phl_dept_finance_community_college_subsidy	block
+Finance-Contribution to School District	2009,2010	phl_dept_finance_school_district_contribution	block
+Finance-Employee Benefits	2009,2010,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	phl_dept_finance_employee_benefits	block
+Finance-Hero Scholarship Awards	2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	phl_dept_finance_hero_scholarship_awards	block
+Finance-Indemnities	2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	phl_finance_indemnities	block
+Finance-PGW Reimbursement	2009,2010	phl_finance_pgw_rental_reimbursement	block
+Finance-Payment to Housing Trust Fund	2026,2027	phl_finance_housing_trust_payment	block
+Finance-Refunds	2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	phl_dept_finance_refunds	block
+Finance-Reg #32	2019,2020,2021,2022,2023,2024,2025,2026,2027	phl_dept_finance_reg_32_disability	block
+Finance-School District Contribution	2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	phl_dept_finance_school_district_contribution	block
+Finance-Witness Fees	2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	phl_dept_finance_witness_fees	block
+Fire	2009,2010,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	phl_dept_fire	name
+First Judicial District	2009,2010,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	phl_dept_first_judicial_district	name
+Fleet Management	2022	phl_dept_fleet_management	alias
+Fleet Management	2009,2010,2016,2017,2018,2019,2020,2021	phl_dept_fleet_management	name
+Fleet Management -Vehicle Lease/Purch.	2016,2017,2018,2019,2020,2021,2022	phl_dept_fleet_vehicle_lease_purchase	block
+Fleet Management -Vehicle Purch.	2009,2010	phl_dept_fleet_vehicle_lease_purchase	block
+Fleet Services	2023,2024,2025,2026,2027	phl_dept_fleet_management	name
+Fleet Services -Vehicle Lease/Purch.	2023,2024,2025,2026,2027	phl_dept_fleet_vehicle_lease_purchase	block
+Free Library	2009,2010,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	phl_dept_free_library	name
+Hero Scholarship Awards	2009,2010	phl_dept_finance_hero_scholarship_awards	block
+Historical Commission	2009,2010,2016,2017,2018,2019	phl_dept_historical_commission	name
+Human Relations	2009,2010	phl_dept_human_relations_commission	alias
+Human Relations Commission	2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	phl_dept_human_relations_commission	name
+Human Services	2009,2010,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	phl_dept_human_services	name
+Indemnities	2009,2010	phl_finance_indemnities	block
+L&I-Board of Building Standards	2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	phl_dept_l_and_i_board_of_building_standards	name
+L&I-Board of L&I Review	2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	phl_dept_l_and_i_board_of_l_and_i_review	name
+L&I-Zoning Board of Adjustments	2016,2017,2018,2019	phl_dept_l_and_i_zoning_board_of_adjustment	alias
+Labor	2018,2019,2020	phl_dept_labor_mayors_office_of	alias
+Labor	2021,2022,2023,2024,2025,2026,2027	phl_dept_labor_mayors_office_of	name
+Labor Relations	2009,2010,2016,2017	phl_dept_labor_mayors_office_of	alias
+Law	2009,2010,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	phl_dept_law	name
+Legal Services	2009,2010	phl_dept_managing_director_legal_services	block
+Licenses & Inspection	2009,2010,2016,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	phl_dept_licenses_and_inspections	alias
+Licenses & Inspection-Demolition	2009	phl_dept_licenses_and_inspections_demolition	block
+Licenses & Inspections	2017	phl_dept_licenses_and_inspections	name
+Managing Director	2009,2010,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	phl_dept_managing_directors_office	alias
+Managing Director - Office of Technology	2009	phl_dept_office_of_innovation_and_technology	alias
+Managing Director-Citizens Police Oversight Commission	2023,2024,2025,2026,2027	phl_managing_director_citizens_police_oversight_commission	block
+Managing Director-Clean & Green	2025,2026,2027	phl_managing_director_clean_and_green	block
+Managing Director-Defenders Association	2024,2025,2026,2027	phl_defender_association	block
+Managing Director-Legal Services	2016,2017,2018,2019,2020,2021,2022,2023	phl_dept_managing_director_legal_services	block
+Managing Director-Public Safety	2025,2026,2027	phl_managing_director_public_safety	block
+Mayor - Mural Arts Program	2009,2010	phl_dept_mural_arts_program	alias
+Mayor - Office of Community Schools & Pre-K	2017	phl_dept_office_of_community_schools_and_pre_k	alias
+Mayor - Office of the Chief Administrative Officer	2017	phl_dept_office_of_the_chief_administrative_officer	alias
+Mayor - Planning and Development	2017	phl_dept_office_of_planning_and_development	alias
+Mayor - Scholarships	2009,2010	phl_dept_mayors_office_scholarships	block
+Mayor's Office	2009,2010	phl_dept_mayors_office	alias
+Mayor's Office	2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	phl_dept_mayors_office	name
+Mayor's Office - Scholarships	2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026	phl_dept_mayors_office_scholarships	block
+Mayor's Office of Community Empowerment and Opportunity	2016,2017	phl_dept_mayors_office_of_community_empowerment_and_oppo	alias
+Mayor's Office of Community Services	2010	phl_dept_mayors_office_of_community_empowerment_and_oppo	alias
+Mayor's Office of Transportation	2009,2010	phl_dept_mayors_office_of_transportation_and_utilities	name
+Mayor's Office of Transportation & Utilities	2016,2017	phl_dept_mayors_office_of_transportation_and_utilities	name
+Mural Arts Program	2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	phl_dept_mural_arts_program	name
+Neighborhood Community Action Centers	2026,2027	phl_dept_neighborhood_community_action_centers	alias
+Office of Arts & Culture & the Creative Economy	2016,2017,2018,2019,2020,2021,2022	phl_dept_office_of_arts_and_culture	alias
+Office of Arts & Culture& the Creative Economy	2010	phl_dept_office_of_arts_and_culture	alias
+Office of Arts and Culture and the Creative Economy	2025,2026,2027	phl_dept_office_of_arts_and_culture	alias
+Office of Behavioral Health / Mental Retardation Services	2009,2010	phl_dept_office_of_behavioral_health_and_intellectual_dis	alias
+Office of Behavioral Health and Intellectual disAbility	2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	phl_dept_office_of_behavioral_health_and_intellectual_dis	alias
+Office of Children and Families	2021,2022,2023,2024,2025	phl_dept_office_of_children_and_families	name
+Office of Community Empowerment and Opportunity	2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	phl_dept_mayors_office_of_community_empowerment_and_oppo	alias
+Office of Community Schools & Pre-K	2018	phl_dept_office_of_community_schools_and_pre_k	name
+Office of Education	2019,2020,2026,2027	phl_dept_office_of_education	name
+Office of Homeless Services	2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	phl_dept_office_of_homeless_services	name
+Office of Housing and Comm. Dev.	2009,2010	phl_dept_office_of_housing_and_community_development	alias
+Office of Housing and Community Development	2016,2017,2018,2019	phl_dept_office_of_housing_and_community_development	alias
+Office of Human Resources	2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	phl_dept_office_of_human_resources	name
+Office of Innovation and Technology	2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	phl_dept_office_of_innovation_and_technology	name
+Office of Innovation and Technology-911	2019,2020,2021,2022,2023,2024,2025,2026,2027	phl_dept_oit_911	block
+Office of Planning and Development	2019	phl_dept_office_of_planning_and_development	name
+Office of Property Assessment	2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	phl_dept_office_of_property_assessment	name
+Office of Public Safety	2026,2027	phl_dept_office_of_public_safety	name
+Office of Public Safety- Office of Prison Oversight	2026,2027	phl_dept_office_of_prison_oversight	block
+Office of Supportive Housing	2009,2010,2017	phl_dept_office_of_homeless_services	alias
+Office of Supportive Housing	2016	phl_dept_office_of_homeless_services	name
+Office of Sustainability	2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	phl_dept_office_of_sustainability	name
+Office of Transportation & Utilities	2018	phl_dept_mayors_office_of_transportation_and_utilities	alias
+Office of the Chief Administrative Officer	2018,2019,2020	phl_dept_office_of_the_chief_administrative_officer	alias
+Office of the Chief Administrative Officer	2021,2022,2023,2024,2025,2026,2027	phl_dept_office_of_the_chief_administrative_officer	name
+Office of the Inspector General	2010	phl_dept_office_of_the_inspector_general	alias
+Office of the Inspector General	2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	phl_dept_office_of_the_inspector_general	name
+Parks and Recreation	2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	phl_dept_parks_and_recreation	name
+Personnel	2010	phl_dept_office_of_human_resources	alias
+Personnel	2009	phl_dept_office_of_human_resources	name
+Planning and Development	2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	phl_dept_planning_and_development	name
+Police	2009,2010,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	phl_dept_police	name
+Prisons	2009,2010,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	phl_dept_prisons	name
+Procurement	2009,2010,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	phl_dept_procurement	name
+Public Health	2009,2010,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	phl_dept_public_health	name
+Public Property	2009,2010,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	phl_dept_public_property	name
+Public Property-SEPTA Subsidy	2009,2010,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	phl_dept_public_property_septa_subsidy	block
+Public Property-Space Rentals	2009,2010,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	phl_dept_public_property_space_rentals	block
+Public Property-Telecomm.	2009,2010	phl_dept_public_property_telecommunications	block
+Public Property-Utilities	2009,2010,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	phl_dept_public_property_utilities	block
+Records	2009,2010,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	phl_dept_records	name
+Recreation	2009,2010	phl_dept_recreation	name
+Refunds	2009,2010	phl_dept_finance_refunds	block
+Register of Wills	2009,2010,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	phl_dept_register_of_wills	name
+Revenue	2009,2010,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	phl_dept_revenue	name
+Sanitation	2026,2027	phl_dept_streets_sanitation	name
+Sanitation-Disposal	2026,2027	phl_dept_streets_disposal	block
+Sheriff	2009,2010,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	phl_dept_sheriff	name
+Sinking Fund Commission (Debt Service)	2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	phl_dept_sinking_fund_commission	department
+Streets	2009,2010	phl_dept_streets	name
+Streets	2018,2019,2020,2021,2022,2023,2024,2025	phl_group_streets_sanitation	alias
+Streets - Sanitation	2009,2010,2016,2017	phl_dept_streets_sanitation	name
+Streets-Disposal	2019,2020,2021,2022,2023,2024,2025	phl_dept_streets_disposal	block
+Streets-Transportation	2016,2017	phl_dept_streets	name
+Witness Fees	2009,2010	phl_dept_finance_witness_fees	block
+Youth Commission	2009,2010,2016,2017,2018	phl_dept_youth_commission	name
+Zoning Bd. of Adj.	2009,2010	phl_dept_l_and_i_zoning_board_of_adjustment	alias
+Zoning Code Commission	2009,2010	phl_dept_zoning_code_commission	name
