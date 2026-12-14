@@ -4,3 +4,12 @@ doc_sha256 = "6cfdabd711d07677efe81a97d0f9ffad0e581ea8e20004d9d69ef482e1e70dde"
 pages = []
 source = "ocr"
 reason = "The book is a scan. No page of the General Fund Obligation History has a word, and page 1 has none, so its words come from OCR and no reader reads its cover (BIB-Q36; docs/plans/bib-obligation-history.md, fact 10)."
+
+[[table_pages]]
+id = "bib_2013_06_30_adopted_history"
+doc_sha256 = "6cfdabd711d07677efe81a97d0f9ffad0e581ea8e20004d9d69ef482e1e70dde"
+table = "bib_history"
+first = 78
+last = 85
+turn = 0
+reason = "The book is a scan, so no word shows the title that code finds the run by. Each page prints the title General Fund Obligation History for fiscal years 2011 to 2013 upright, and the BH-E build read the pages and their turn from the drawn pages on December 13, 2026 (BIB-Q36; docs/plans/bib-obligation-history.md, fact 2)."

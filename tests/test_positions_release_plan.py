@@ -496,16 +496,18 @@ def test_an_edition_that_waits_for_ocr_is_left_out_and_the_others_release() -> N
     pages = {
         version.sha256: ocr_pages(records_for(records, version.sha256, version.edition.period))
         for version in index.versions
+        if version.edition.series == "qcmr"
     }
     archived = frozenset(page.key for each in pages.values() for page in each)
     assert len(archived) == 52
     scan = versions()[SCAN]
     lacking = pages[scan.sha256][1]
     plan = plan_parse(ParseSnapshot(index, records, frozenset(), "tool", archived - {lacking.key}))
-    assert [each.version for each in plan.waiting] == [scan]
+    waiting = [each for each in plan.waiting if each.version.sha256 in pages]
+    assert [each.version for each in waiting] == [scan]
     editions = {version.sha256: edition for edition, version in versions().items()}
     parsed = [parsed_document(editions[job.doc_sha256]) for job in plan.parse if job.table == TABLE]
-    checked, first, later = left_out(SCAN, [*parsed, *plan.waiting])
+    checked, first, later = left_out(SCAN, [*parsed, *waiting])
     assert [(f.code, f.subject) for f in checked[SCAN].gate.findings] == [
         ("ocr_missing", f"{scan.sha256[:8]}:p{lacking.number}")
     ]

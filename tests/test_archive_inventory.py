@@ -117,16 +117,21 @@ def test_with_no_envelope_the_26_scans_wait_on_their_52_pages_and_none_reads_its
     scans = {Sha256(row["sha256"]) for row in inventory() if not row["page1_period"]}
     plan = plan_parse(ParseSnapshot(repo.index, repo.records, frozenset(), "tool", frozenset()))
     assert len(scans) == 26
-    assert {each.version.sha256 for each in plan.waiting} == scans
+    edition = {v.sha256: v.edition.id() for v in indexed() if v.edition.series == "qcmr"}
+    assert {each.version.sha256 for each in plan.waiting if each.version.sha256 in edition} == scans
     declared = {
         (record.doc_sha256, number, record.turn)
         for file in repo.records.files
+        if file.stem.startswith("qcmr_")
         for record in file.table_pages
         for number in range(record.first, record.last + 1)
     }
-    missing = [(page.doc_sha256, page.number, page.turn) for page in plan.ocr_missing]
+    missing = [
+        (page.doc_sha256, page.number, page.turn)
+        for page in plan.ocr_missing
+        if page.doc_sha256 in edition
+    ]
     assert (len(missing), set(missing)) == (52, declared)
-    edition = {v.sha256: v.edition.id() for v in indexed() if v.edition.series == "qcmr"}
     assert [(edition[sha], number) for sha, number, turn in missing if turn is Turn.NONE] == [
         ("qcmr:2007-09-30:none", 40),
         ("qcmr:2007-09-30:none", 41),
