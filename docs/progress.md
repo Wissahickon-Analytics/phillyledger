@@ -452,13 +452,13 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   the body (BIB-Q63, Q64). Each of the 351 headings, read on 200 dpi pages, is filed in the
   labeled file, and the names and aliases that only the Budget in Brief prints hold over the
   books that print them. Sixteen readings and the owner's one correction (BIB-Q66, decision 41)
-  cover the cells under the floor, nine notes the blank cells of fact 13, and one
-  acknowledgment the three failures of FY2012's grand total (BIB-Q65). Every cell is the old release's or one of 16 H14 lines of
-  the resolved file, and two records withhold Parks and Recreation's FY2009 and FY2010 cells
-  (BIB-Q67). `datadesk check` passes the gates of the 19 books and the 76 editions of Table
-  P-1. Counted as design section 12 counts: `bib_history.py` 195 lines (estimate 100) and
-  `bib_common.py` 38 (60). `bib_history.py` runs 95 past its estimate, 3 more than BH-D, for
-  the rule of the body's start.
+  cover the cells under the floor, nine notes the blank cells of fact 13, and one acknowledgment
+  the three failures of FY2012's grand total (BIB-Q65). Every cell is the old release's or one
+  of 16 H14 lines of the resolved file, and two records withhold Parks and Recreation's FY2009
+  and FY2010 cells (BIB-Q67). `datadesk check` passes the gates of the 19 books and the 76
+  editions of Table P-1. Counted as design section 12 counts: `bib_history.py` 195 lines
+  (estimate 100) and `bib_common.py` 38 (60). `bib_history.py` runs 95 past its estimate, 3 more
+  than BH-D, for the rule of the body's start.
 - **The archive bucket from a worktree** (November 24, 2026, step 3, S3-E). The archive bucket
   on R2 holds the 76 QCMR reports from FY2008 Q1 to FY2026 Q4, each under
   `pdf/<sha[:2]>/<sha>.pdf`, and `index.jsonl` lists them. S7-A's run added the 56 before

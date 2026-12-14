@@ -2276,10 +2276,11 @@ def apply_reading(cell: Cell, words: Sequence[Word], source: SourceKind,
     #    reading's number, the cell's text and words, the reading's source, REVIEWED, the
     #    reading's id, the cell's marks); an Unreadable has none.
     # A CorrectedReading (decision 36, section 16.4): only an Amount or an Unreadable takes it
-    # (decision 41), else reading_refused. A source that is not OCR, a box that does not hold each of the cell's
-    # words, or a cell text that is not `seen` is stale_reading. correction_ok(kept, reading)
-    # must hold, else reading_refused. Then Amount(the reading's number, the cell's text and
-    # words, OCR, CORRECTED, the record's id, the cell's marks); an Unreadable has none.
+    # (decision 41), else reading_refused. A source that is not OCR, a box that does not hold
+    # each of the cell's words, or a cell text that is not `seen` is stale_reading.
+    # correction_ok(kept, reading) must hold, else reading_refused. Then Amount(the reading's
+    # number, the cell's text and words, OCR, CORRECTED, the record's id, the cell's marks); an
+    # Unreadable has none.
     # Every finding of both functions is BLOCK, on the reading's page, with the subject
     # "<doc sha8>:reading:<reading id>", or "<doc sha8>:correction:<record id>" for a
     # CorrectedReading. They have no table name for the form of Finding.subject.
@@ -7220,7 +7221,8 @@ limit, a point that OCR read before the first digit, to clauses 2 and 3.
    cell's words, or a cell text that is not `seen` is `stale_reading`. `correction_ok` of the
    cell's text less the mark words of an `Amount` and the reading must hold, else
    `reading_refused`. It gives an `Amount` of the reading's number with the cell's text and
-   words, the marks of an `Amount`, `Reading.CORRECTED` and the record's id. Its operands have `Evidence.REVIEWED`, so a `PASS` gives it `arithmetic`.
+   words, the marks of an `Amount`, `Reading.CORRECTED` and the record's id. Its operands have
+   `Evidence.REVIEWED`, so a `PASS` gives it `arithmetic`.
 4. The sums. `check_all` finds each corrected `Amount` of an edition's tables in the results of
    its report by table, row and column. One that no `PASS` reads, or that a `FAIL` or a
    `MISSING_TOTAL` reads, is the BLOCK finding `unproven_correction` on its row's page, with the
