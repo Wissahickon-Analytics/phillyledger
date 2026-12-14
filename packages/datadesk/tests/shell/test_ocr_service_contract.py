@@ -39,6 +39,7 @@ def first_declared_page(repo: RepoSnapshot) -> OcrPage:
     return next(
         page
         for version in repo.index.versions
+        if version.edition.series == "qcmr"
         for page in ocr_pages(records_for(repo.records, version.sha256, version.edition.period))
     )
 

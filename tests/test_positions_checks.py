@@ -379,7 +379,12 @@ def test_a_null_reading_on_a_total_leaves_its_sums_unchecked_and_its_gate_passin
 def test_every_record_of_the_scans_is_used_and_the_gates_of_all_26_scans_pass() -> None:
     checked = checked_of([parsed_document(run.edition) for run in SCAN_RUNS], repo())
     assert len(checked) == 26
-    records = [record for file in repo().records.files for record in file.readings]
+    records = [
+        record
+        for file in repo().records.files
+        if file.stem.startswith("qcmr_")
+        for record in file.readings
+    ]
     kinds = Counter(type(record).__name__ for record in records)
     assert kinds == {"ReviewedReading": 415, "CorrectedReading": 3}
     findings = [finding for each in checked for finding in each.gate.findings]
@@ -769,6 +774,7 @@ def test_the_corrections_of_fy2008_q2_are_the_owner_s_three() -> None:
     corrections = [
         record
         for file in repo().records.files
+        if file.stem.startswith("qcmr_")
         for record in file.readings
         if isinstance(record, CorrectedReading)
     ]

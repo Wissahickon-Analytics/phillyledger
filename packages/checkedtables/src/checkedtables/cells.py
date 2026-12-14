@@ -19,7 +19,8 @@ class Reading(StrEnum):
         Supplied by a `ReviewedReading`, which keeps every digit the words print.
     CORRECTED
         Supplied by a `CorrectedReading`: a named reader's reading of a scan whose ink fill makes
-        look-alike digits of the words (decision 36).
+        look-alike digits of the words (decision 36), or whose speck before the first digit the
+        words hold as a point (decision 41).
     """
 
     DIRECT = "direct"

@@ -12,7 +12,7 @@ from hypothesis import strategies as st
 from checkedtables.cells import Amount, Blank, Dash, NotApplicable, Reading, Text, Unreadable
 from checkedtables.columns import ColumnSpec, NumberFormat
 from checkedtables.kinds import DashMeaning, SourceKind, UnreadableReason, ValueKind
-from checkedtables.lex import correction_ok, digits_kept, lex_cell, transliteration_ok
+from checkedtables.lex import digits_kept, lex_cell, transliteration_ok
 from checkedtables.records import (
     CellRecords,
     CorrectedReading,
@@ -754,16 +754,42 @@ def test_a_correction_gives_a_corrected_amount_that_names_it() -> None:
     assert (result.printed, result.text, result.review_id) == (Decimal(1756), "1,766", "c1")
 
 
-def test_a_correction_of_an_unreadable_cell_is_refused() -> None:
-    assert correction_ok("6.3", "5.3")
-    for text, reading, reason in (
-        ("6B", "58", UnreadableReason.NOT_A_NUMBER),
-        ("6.3", "5.3", UnreadableReason.DECIMALS),
-        ("63%", "53", UnreadableReason.PERCENT_SIGN),
+def test_a_correction_of_an_unreadable_cell_gives_a_corrected_amount() -> None:
+    for text, reading, reason, value in (
+        (".1,816,142", "1,816,142", UnreadableReason.GROUPING, Decimal(1816142)),
+        (".63", "53", UnreadableReason.GROUPING, Decimal(53)),
+        ("6.3", "5.3", UnreadableReason.DECIMALS, Decimal("5.3")),
+        ("63%", "53", UnreadableReason.PERCENT_SIGN, Decimal(53)),
     ):
         page, cell_words = cash_row(text)
         cell = lex_cell(cell_words, COUNT, OCR)
         assert isinstance(cell, Unreadable) and cell.reason is reason, text
+        record = correction(text, reading, cell_words)
+        assert reading_for(cell_words, page.words, OCR, (record,)) == record
+        refs = tuple(word.ref for word in cell_words)
+        expected = Amount(value, text, refs, OCR, Reading.CORRECTED, "c1")
+        assert apply_reading(cell, cell_words, OCR, record) == expected, text
+
+
+def test_only_an_amount_or_an_unreadable_cell_takes_a_correction() -> None:
+    _, cell_words = cash_row("63")
+    refs = tuple(word.ref for word in cell_words)
+    record = correction("63", "53", cell_words)
+    for cell in (
+        Blank(),
+        Dash("63", refs, DashMeaning.NO_VALUE),
+        NotApplicable("63", refs),
+        Text("63", refs),
+    ):
+        found = apply_reading(cell, cell_words, OCR, record)
+        assert_finding(found, "reading_refused", "c1", kind="correction")
+
+
+def test_a_correction_of_an_unreadable_cell_that_fails_its_rule_is_refused() -> None:
+    for text, reading in (("6B", "58"), (".1,816,142", "1,816,143"), (".63", ".63")):
+        page, cell_words = cash_row(text)
+        cell = lex_cell(cell_words, COUNT, OCR)
+        assert isinstance(cell, Unreadable), text
         record = correction(text, reading, cell_words)
         assert reading_for(cell_words, page.words, OCR, (record,)) == record
         found = apply_reading(cell, cell_words, OCR, record)

@@ -859,7 +859,8 @@ keyed by word index, which shifts when the extraction library changes. If the wo
 box stop joining to `seen`, the reading is stale and blocks. A reading whose digits are not a
 transliteration of `seen`, less the mark words that end an `Amount`, is refused
 (`transliteration_ok`, MSCH-Q26, VAL-Q28). A `CorrectedReading` has no source, since it reads
-OCR words alone, and changes look-alike digits and nothing else (`correction_ok`, section 16.4).
+OCR words alone, and changes look-alike digits, or drops one point that OCR read before the
+first digit, and nothing else (`correction_ok`, section 16.4).
 
 ```python
 # checkedtables/assemble.py
@@ -2226,7 +2227,10 @@ def correction_ok(seen: str, reading: str) -> bool: ...
     # lex_cell, the two have the same sign, exponent and digit count, each place holds the
     # same digit or two of LOOK_ALIKE_DIGITS, and at least one place differs. "63" -> "53",
     # "1,766" -> "1,756" and "(6.3)" -> "(5.3)" pass; "63" -> "43", "63" -> "63", "63" ->
-    # "530", "63" -> "5.3", "63" -> "-53", "(63)" -> "53" and "6B" -> "58" fail
+    # "530", "63" -> "5.3", "63" -> "-53", "(63)" -> "53" and "6B" -> "58" fail. Decision 41:
+    # a seen that begins with one "." directly before a digit is read less that point, and a
+    # reading that drops it needs no other change. ".1,816,142" -> "1,816,142" and ".63" ->
+    # "53" pass; "1.816" -> "1816", "..1" -> "1" and ".1,816,142" -> "1,816,143" fail
 
 
 # checkedtables/records.py
@@ -2271,11 +2275,12 @@ def apply_reading(cell: Cell, words: Sequence[Word], source: SourceKind,
     #    No column format applies, so "29.18" reads in a one-decimal column. Then Amount(the
     #    reading's number, the cell's text and words, the reading's source, REVIEWED, the
     #    reading's id, the cell's marks); an Unreadable has none.
-    # A CorrectedReading (decision 36, section 16.4): only an Amount takes it, else
-    # reading_refused. A source that is not OCR, a box that does not hold each of the cell's
-    # words, or a cell text that is not `seen` is stale_reading. correction_ok(kept, reading)
-    # must hold, else reading_refused. Then Amount(the reading's number, the cell's text and
-    # words, OCR, CORRECTED, the record's id, the cell's marks).
+    # A CorrectedReading (decision 36, section 16.4): only an Amount or an Unreadable takes it
+    # (decision 41), else reading_refused. A source that is not OCR, a box that does not hold
+    # each of the cell's words, or a cell text that is not `seen` is stale_reading.
+    # correction_ok(kept, reading) must hold, else reading_refused. Then Amount(the reading's
+    # number, the cell's text and words, OCR, CORRECTED, the record's id, the cell's marks); an
+    # Unreadable has none.
     # Every finding of both functions is BLOCK, on the reading's page, with the subject
     # "<doc sha8>:reading:<reading id>", or "<doc sha8>:correction:<record id>" for a
     # CorrectedReading. They have no table name for the form of Finding.subject.
@@ -3477,9 +3482,9 @@ class DatasetEntry:
                                        # the page with confidence, so printed holds the words
                                        # read and review_id names the reading: <n>." and "Rows
                                        # whose value a named reader read on the page, where the
-                                       # scan's words hold a look-alike digit, so printed holds
-                                       # those words, reading is corrected and review_id names
-                                       # the record: <n>."
+                                       # scan's words hold a look-alike digit or a point before
+                                       # the first digit, so printed holds those words, reading
+                                       # is corrected and review_id names the record: <n>."
     files: tuple[FileEntry, ...]
 
 
@@ -5438,6 +5443,11 @@ against `Label.text`, the label with its marks off and its spacing as printed:
   "Sinking Fund Commission (Debt Service)" match no class whole and are headings.
 - A heading is any other line with no value. Its row stays in the table, with every cell
   blank: `blank_cells` and `to_release_rows` pass over a HEADING row.
+- A page's body starts at its first line that holds a word with a letter or a digit that no
+  line of the title or the captions prints, so a mark that OCR reads for the title's dash
+  starts no body (BIB-Q64). It stops at "Total, General Fund" or at the first numbered note,
+  and a line of the page number, "65" or "-64-" as the FY2011 scan prints it, is furniture
+  (BIB-Q24, Q63).
 
 ### 7.2 The registry
 
@@ -5485,7 +5495,9 @@ One home for each spelling (change 11):
 - A block that the Budget in Brief prints under a department, as "Finance-Refunds", is an
   entity of its own whose parent is that department (BIB-Q48). A department that Table P-1
   never prints, such as the Art Museum, has no parent, and
-  `docs/evidence/labeled/bib_history_departments.tsv` lists it.
+  `docs/evidence/labeled/bib_history_departments.tsv` lists it. The FY2014 book prints
+  `Streets` for the department where P-1 prints `Streets - Transportation`, and an alias of
+  the obligation history names it (BH-E).
 - Lines that belong to one table (cohorts, cash lines, collection lines, industries, RTT
   classes) keep their labels in that table's row schema. Putting them in a shared registry is
   what made one label claim several ids (ENT-Q01).
@@ -6951,6 +6963,7 @@ shown and what that session worked out after he answered.
 | 38 | May the plan of the obligation history hold the table's finish test, with one sentence under step 11 that points to it? | "Yes, use the plan's test (Recommended)". Its text: "The plan's clauses H1 to H18 are the finish test for this table, and step 11 gains one sentence naming the plan." He was shown that "Step 11's finish test in the design says nothing about this table", that the plan's has 18 clauses, and one of them: "every department's lines must add to its printed Total or the miss is named. FY2009 page 75, District Attorney: the Total's change prints 1,890,834, its four lines add to 1,668,805." |
 | 39 | How do the 19 books reach the archive? | "Session saves via Chrome (Recommended)". Its text: "A Build session saves the 19 files from phila.gov through Chrome, as was done for the QCMR, and checks each sha256 against the copies on hand." He was shown that "They are 85 MB in all, for example budget-in-brief-FY2009-approved.pdf at 425 KB", and that "A Build session would ask you again, with the full list, before it saves or uploads anything." |
 | 40 | What does the obligation history publish? | "Every column, newest canonical (Recommended)". Its text: "All three fiscal years of each book are published with their book. Where two books print one number, the newest book's row is the canonical one." He was shown the recommendation, "one dataset, bib_obligation_history, in whole dollars as printed, with every column of every book", and one example: "Board of Ethics, Personal Services, FY2026 budget is 1,367,043 in the FY2026 book (page 78) and again in the FY2027 book (page 81). Both rows are kept and the newer book's is marked canonical." |
+| 41 | "Do you keep the Commerce cell blank and accept the filings list? Or should the cell publish 1,816,142 as your reading?" | "For the 1816142 number, can we acknowledge it and pubish the correct number? The rule should be to publish as many correct values as possible, and acknowledge the ones that aren't parsed correctly and need to be reviewed by a human". He was shown two crops drawn at 200 dpi from the City's FY2014 Budget in Brief, page 73, the row of Commerce's Personal Services and its FY2013 estimate cell, with these words: "The FY2014 book, page 73, prints Commerce's Personal Services estimate for FY2013 as 1,816,142. A small speck sits low before the first digit, and Textract read it as a decimal point. Our rule says a reading can never drop a printed point, so the build published no value for this cell." "The row's own changes agree with 1,816,142: 1,594,665 plus 221,477, and 1,850,054 minus 33,912." He was told that the FY2013 book budgeted 1,821,678 for that year, that the FY2015 book prints the FY2013 actual as 1,685,843, and that the old release published 1,816,142. The recommendation was to leave it blank, as built, and the other choice was "your own reading of 1,816,142, recorded as yours, and then the cell publishes." The same message asked him to accept a list of ten page-settled filings together, and his answer does not speak to them. Worked out after he answered, and not his words: a correction of decision 36 may also drop one point that OCR read before the first digit, so the cell publishes 1,816,142 as a corrected reading by the owner, proven by the sums that read it. His second sentence, the general rule, is recorded here and applied to no other cell in this pull request. |
 
 ### 16.1 Supplemental reports the City posts
 
@@ -7183,7 +7196,8 @@ Decision 36 adds one narrow record for a named person's reading of a scanned cel
 makes two digits look alike. `docs/plans/fy2008-q2-readings.md` gives the rule, and the pull
 request it plans builds it. The owner saw its five limits as the row of decision 36 quotes them,
 and not these clauses. Clause 1 of section 16.2 stands for every `ReviewedReading`: a plain
-reading still cannot change a digit, and a loader refuses one that does.
+reading still cannot change a digit, and a loader refuses one that does. Decision 41 adds one
+limit, a point that OCR read before the first digit, to clauses 2 and 3.
 
 1. The record. A `CorrectedReading` holds an id, a file, a page, a box, `seen`, a `reading` that
    is never null, a reason, `read_by` and `read_on`. It has no source, since it reads OCR words
@@ -7192,16 +7206,23 @@ reading still cannot change a digit, and a loader refuses one that does.
 2. The two texts. `correction_ok(seen, reading)` holds when each text reads as one signed number
    through the reader of `lex_cell`, the two numbers have the same sign, the same exponent and
    as many digits, each place holds the same digit or two of `LOOK_ALIKE_DIGITS`, which are 5, 6
-   and 8, and at least one place differs. So a correction changes look-alike digits and nothing
-   else: it adds no point and no sign, which clauses 4 and 5 of section 16.2 let a plain reading
-   add. The loader refuses a correction that fails it as `records_bad_value`.
+   and 8, and at least one place differs. When `seen` begins with one `.` directly before a
+   digit, the tests read `seen` less that point, and a correction that drops it needs no other
+   change (decision 41). So ".1,816,142" to "1,816,142" and ".63" to "53" pass, and "1.816" to
+   "1816", "..1" to "1" and ".1,816,142" to "1,816,143" fail. A correction changes look-alike
+   digits, or drops one point that OCR read before the first digit, and nothing else: it adds
+   no point and no sign, which clauses 4 and 5 of section 16.2 let a plain reading add. The
+   rule cannot tell such a point from one the page prints, so the sums of clause 4 prove it.
+   The loader refuses a correction that fails it as `records_bad_value`.
 3. The cell. A correction is a candidate only on an OCR page, by the box test of a reading, and
-   a reading and a correction on one cell are `duplicate_reading`. Only an `Amount` takes it,
-   else `reading_refused`. A source that is not OCR, a box that does not hold each of the cell's
-   words, or a cell text that is not `seen` is `stale_reading`. `correction_ok` of the cell's
-   text less its mark words and the reading must hold, else `reading_refused`. It gives an
-   `Amount` of the reading's number with the cell's text and words, `Reading.CORRECTED` and the
-   record's id. Its operands have `Evidence.REVIEWED`, so a `PASS` gives it `arithmetic`.
+   a reading and a correction on one cell are `duplicate_reading`. Only an `Amount` or an
+   `Unreadable` takes it, else `reading_refused`, so ".1,816,142", which lexes as "grouping",
+   takes one (decision 41). A source that is not OCR, a box that does not hold each of the
+   cell's words, or a cell text that is not `seen` is `stale_reading`. `correction_ok` of the
+   cell's text less the mark words of an `Amount` and the reading must hold, else
+   `reading_refused`. It gives an `Amount` of the reading's number with the cell's text and
+   words, the marks of an `Amount`, `Reading.CORRECTED` and the record's id. Its operands have
+   `Evidence.REVIEWED`, so a `PASS` gives it `arithmetic`.
 4. The sums. `check_all` finds each corrected `Amount` of an edition's tables in the results of
    its report by table, row and column. One that no `PASS` reads, or that a `FAIL` or a
    `MISSING_TOTAL` reads, is the BLOCK finding `unproven_correction` on its row's page, with the

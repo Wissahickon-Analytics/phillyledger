@@ -10,6 +10,8 @@ from types import ModuleType
 import pytest
 from packages.datadesk.tests.fixtures.p1 import OLDER_RUNS, RUNS, SCAN_RUNS, TEXT_RUNS
 from packages.datadesk.tests.shell.fakes import DictCache, DictStore
+from tests.test_bib_history_rows import edition as bib_edition
+from tests.test_bib_history_scans import RUNS as BIB_SCAN_RUNS
 
 from checkedtables.kinds import SourceKind
 from checkedtables.refs import Sha256
@@ -45,6 +47,20 @@ def held_fixtures(series: str) -> dict[str, bytes]:
 def held_text_fixtures() -> dict[str, bytes]:
     scans = {f"{stem(edition, page)}.py" for edition, page, _ in scan_pages()}
     return {name: data for name, data in held_fixtures("qcmr").items() if name not in scans}
+
+
+def bib_scan_fixtures() -> set[str]:
+    return {
+        f"bib_{year}_06_30_adopted_p{page}.py"
+        for year, (first, last) in BIB_SCAN_RUNS.items()
+        for page in range(first, last + 1)
+    }
+
+
+def held_bib_text_fixtures() -> dict[str, bytes]:
+    return {
+        name: data for name, data in held_fixtures("bib").items() if name not in bib_scan_fixtures()
+    }
 
 
 def stem(edition: str, page: int) -> str:
@@ -102,7 +118,7 @@ def test_each_word_fixture_regenerates_byte_identical(tmp_path: Path) -> None:
         shutil.copyfile(REPO / path, root / path)
     for folder in (REGISTRY_PATH, ROWS_PATH, RECORDS_PATH, ACKS_PATH):
         shutil.copytree(REPO / folder, root / folder)
-    held = {**held_text_fixtures(), **held_fixtures("bib")}
+    held = {**held_text_fixtures(), **held_bib_text_fixtures()}
     pages: dict[Sha256, list[int]] = defaultdict(list)
     for name in held:
         module = fixture(name.removesuffix(".py"))
@@ -120,7 +136,7 @@ def test_each_word_fixture_regenerates_byte_identical(tmp_path: Path) -> None:
 
 def test_each_word_fixture_is_the_text_render_fixture_writes_of_its_page() -> None:
     held = {series: held_fixtures(series) for series in ("qcmr", "bib")}
-    assert {series: len(names) for series, names in held.items()} == {"qcmr": 168, "bib": 107}
+    assert {series: len(names) for series, names in held.items()} == {"qcmr": 168, "bib": 146}
     assert sum(map(len, held.values())) == len(list(FIXTURES.glob("*.py")))
     for name, data in (held["qcmr"] | held["bib"]).items():
         module = fixture(name.removesuffix(".py"))
@@ -167,6 +183,22 @@ def test_each_p1_page_of_the_26_scans_has_an_ocr_fixture_of_its_indexed_sha() ->
     assert_each_page_has_a_fixture_of_its_indexed_sha(pages)
     for edition, page, _ in pages:
         assert fixture(stem(edition, page)).PAGE.source.kind is SourceKind.OCR
+
+
+def test_each_table_page_of_the_five_bib_scans_has_an_ocr_fixture_of_its_indexed_sha() -> None:
+    index = parse_index((REPO / INDEX_PATH).read_text(encoding="utf-8"))
+    names = bib_scan_fixtures()
+    assert (len(names), len(held_bib_text_fixtures())) == (39, 107)
+    assert names <= set(held_fixtures("bib"))
+    for year, (first, last) in BIB_SCAN_RUNS.items():
+        for page in range(first, last + 1):
+            name = f"bib_{year}_06_30_adopted_p{page}"
+            module = fixture(name)
+            version = index.by_sha(module.SHA)
+            assert version is not None, name
+            assert version.edition.id() == bib_edition(year), name
+            assert (module.PAGE.number, module.PAGE.rotation) == (page, 0), name
+            assert module.PAGE.source.kind is SourceKind.OCR, name
 
 
 def test_each_sideways_p1_page_has_a_fixture_of_whole_words_read_upright() -> None:

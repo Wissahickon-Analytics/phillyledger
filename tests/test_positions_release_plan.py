@@ -113,7 +113,8 @@ NULL_NOTE = (
 )
 CORRECTED_NOTE = (
     "Rows whose value a named reader read on the page, where the scan's words hold a look-alike "
-    "digit, so printed holds those words, reading is corrected and review_id names the record"
+    "digit or a point before the first digit, so printed holds those words, reading is corrected "
+    "and review_id names the record"
 )
 
 
@@ -311,6 +312,7 @@ def test_the_notes_count_the_blank_the_null_and_the_corrected_rows() -> None:
     nulls = [
         (file.stem, reading.id)
         for file in repo().records.files
+        if file.stem.startswith("qcmr_")
         for reading in file.readings
         if isinstance(reading, ReviewedReading) and reading.reading is None
     ]
@@ -329,6 +331,7 @@ def test_the_plan_of_the_76_tables_holds_40_null_readings_and_12_blank_rows() ->
     nulls = {
         r.id
         for f in repo().records.files
+        if f.stem.startswith("qcmr_")
         for r in f.readings
         if isinstance(r, ReviewedReading) and r.reading is None
     }
@@ -376,6 +379,7 @@ def test_the_rows_of_fy2008_q2_are_600_with_40_null_and_3_corrected() -> None:
     nulls = {
         r.id: r.seen
         for f in repo().records.files
+        if f.stem.startswith("qcmr_")
         for r in f.readings
         if isinstance(r, ReviewedReading) and r.reading is None
     }
@@ -496,16 +500,18 @@ def test_an_edition_that_waits_for_ocr_is_left_out_and_the_others_release() -> N
     pages = {
         version.sha256: ocr_pages(records_for(records, version.sha256, version.edition.period))
         for version in index.versions
+        if version.edition.series == "qcmr"
     }
     archived = frozenset(page.key for each in pages.values() for page in each)
     assert len(archived) == 52
     scan = versions()[SCAN]
     lacking = pages[scan.sha256][1]
     plan = plan_parse(ParseSnapshot(index, records, frozenset(), "tool", archived - {lacking.key}))
-    assert [each.version for each in plan.waiting] == [scan]
+    waiting = [each for each in plan.waiting if each.version.sha256 in pages]
+    assert [each.version for each in waiting] == [scan]
     editions = {version.sha256: edition for edition, version in versions().items()}
     parsed = [parsed_document(editions[job.doc_sha256]) for job in plan.parse if job.table == TABLE]
-    checked, first, later = left_out(SCAN, [*parsed, *plan.waiting])
+    checked, first, later = left_out(SCAN, [*parsed, *waiting])
     assert [(f.code, f.subject) for f in checked[SCAN].gate.findings] == [
         ("ocr_missing", f"{scan.sha256[:8]}:p{lacking.number}")
     ]

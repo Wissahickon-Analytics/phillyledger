@@ -163,14 +163,21 @@ def checks_for(era: str, period: Period) -> CheckSet:
 
 
 _HEADER_WORD = compile(
-    r"General|Fund|Obligations?|History|Fiscal|Years?|\d{4}|-|Actual|Adopted|Estimated"
-    r"|Increase/|\(Decrease\)|Budget|Department|/|Agency"
+    r"General|Fund|Obligations?|History|Fiscal|Years?|\d{4}|Actual|Adopted|Estimated"
+    r"|Increase/|\(Decrease\)|Budget|Department|Agency"
 )
 
 
 def _starts_body(line: Line) -> bool:
-    """Return whether a line holds a word that no line of the title or the captions prints."""
-    return not all(_HEADER_WORD.fullmatch(word.text) for word in line.words)
+    """Return whether a line holds a word that no line of the title or the captions prints.
+
+    Only a word with a letter or a digit counts, so the title's dash starts no body whatever
+    mark Textract reads for it, as "." on page 90 of the FY2011 scan (BIB-Q64).
+    """
+    return any(
+        any(glyph.isalnum() for glyph in word.text) and not _HEADER_WORD.fullmatch(word.text)
+        for word in line.words
+    )
 
 
 _LAYOUT = Layout(TABLE, ERAS, body_rule(_starts_body, rf"{_GRAND_TOTAL}\b"))

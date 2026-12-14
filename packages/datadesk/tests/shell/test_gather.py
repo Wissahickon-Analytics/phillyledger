@@ -68,6 +68,7 @@ def test_gather_repo_loads_the_catalog_the_index_the_registry_the_rows_records_a
     assert [(file.dataset, file.stem) for file in repo.acks] == [
         ("bib_obligation_history", "bib_2009_06_30_adopted"),
         ("bib_obligation_history", "bib_2010_06_30_adopted"),
+        ("bib_obligation_history", "bib_2012_06_30_adopted"),
         ("qcmr_positions", "qcmr_2007_09_30"),
         ("qcmr_positions", "qcmr_2007_12_31"),
         ("qcmr_positions", "qcmr_2008_03_31"),

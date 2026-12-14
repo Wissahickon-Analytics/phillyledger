@@ -70,7 +70,7 @@ def scan_checkout(root: Path) -> Path:
     scan = DocumentVersion(SCAN, DECEMBER, "20080201000000", (), "scan", None, None)
     index.write_text(render_index(ArchiveIndex((scan, *held.versions))), encoding="utf-8")
     records = root / RECORDS_PATH / "qcmr"
-    for path in (*records.glob("*.toml"), *(root / ACKS_PATH).glob("*/*.toml")):
+    for path in (*(root / RECORDS_PATH).glob("*/*.toml"), *(root / ACKS_PATH).glob("*/*.toml")):
         path.unlink()
     (records / "qcmr_2022_09_30.toml").write_text(
         reading("q3_auditing_1", SHA, 1, "100, 95, 110, 105", "1", "1")

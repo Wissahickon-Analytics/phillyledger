@@ -524,6 +524,26 @@ def test_a_correction_gives_each_result_of_its_rule() -> None:
         assert correction_ok(seen, reading) is passes, (seen, reading)
 
 
+# Decision 41, BIB-Q66: seen, reading, and whether a correction that drops a lead point passes
+LEAD_POINT_CORRECTIONS = (
+    (".1,816,142", "1,816,142", True),
+    (".63", "53", True),
+    ("1.816", "1816", False),
+    ("..1", "1", False),
+    (".1,816,142", "1,816,143", False),
+    (".1,816,142", "-1,816,142", False),
+    (".1,816,142", ".1,816,142", False),
+    (".", "", False),
+    ("-.63", "-63", False),
+    ("(.63)", "(63)", False),
+)
+
+
+def test_a_correction_may_drop_one_point_that_ocr_read_before_the_first_digit() -> None:
+    for seen, reading, passes in LEAD_POINT_CORRECTIONS:
+        assert correction_ok(seen, reading) is passes, (seen, reading)
+
+
 CORRECTION_SIGNS = ("", "-", "()")
 
 
@@ -568,6 +588,19 @@ def test_a_correction_keeps_the_sign_the_point_and_every_other_digit(
     ]
     assert swapped != []
     assert all({old, new} <= set(LOOK_ALIKE_DIGITS) for old, new in swapped)
+
+
+@given(corrections())
+@example((("", "1816142", ""), ("", "1816142", "")))
+@example((("", "63", ""), ("", "53", "")))
+@example((("-", "63", ""), ("-", "63", "")))
+def test_a_lead_point_adds_only_the_unchanged_reading_and_only_before_a_digit(
+    pair: tuple[tuple[str, str, str], tuple[str, str, str]],
+) -> None:
+    (sign, whole, fraction), changed = pair
+    seen, reading = number_text(sign, whole, fraction), number_text(*changed)
+    passes = sign == "" and (reading == seen or correction_ok(seen, reading))
+    assert correction_ok(f".{seen}", reading) is passes
 
 
 def test_bare_integers_never_join() -> None:  # QPOS-Q27, VAL-Q21

@@ -33,7 +33,7 @@ BIB-Q37	DATA:RowSchema	OCR "Obligations I Appropriations" is an edition-bound la
 BIB-Q38	checkedtables.text.parse_label	Line formulas such as "(19+20)" are split off into Label.marks and kept out of the key.
 BIB-Q39	DATA:RowSchema	Both spellings map to one row key in the fund summary schema.
 BIB-Q40	DATA:RowSchema	Both spellings map to one category key, so the cross check compares like with like.
-BIB-Q41	datadesk.core.tables.bib_cross.cross_checks	ALL_FUNDS_SPLITS, a tuple of pairs, declares which All Funds sibling rows sum to one fund line. The obligation history's two spellings are dated names of one class in data/registry/classes.toml (BH-C).
+BIB-Q41	datadesk.core.tables.bib_cross.cross_checks	ALL_FUNDS_SPLITS, a tuple of pairs, declares which All Funds sibling rows sum to one fund line. The obligation history's three spellings, the third under Streets - Sanitation in the FY2012 to FY2014 scans, are dated names of one class in data/registry/classes.toml (BH-C, BH-E).
 BIB-Q42	checkedtables.grammar.read_grammar	Each Subtotal key includes its open section slot, so repeats get distinct keys.
 BIB-Q43	datadesk.core.tables.bib_cross.cross_checks	A schedule's grand total, found by its AllSlots key, feeds its fund summary line; two schedules for one line are a finding.
 BIB-Q44	datadesk.core.registry.resolve_fund	normalize_printed_code strips the trailing zero and keeps composite codes.
@@ -51,6 +51,11 @@ BIB-Q55	DATA:Acknowledgment	FY2022 omission and FY2023 misprint pinned.
 BIB-Q56	datadesk.core.tables.bib_cross.cross_checks	schedule_feeds_summary equations; the 6 misprint records become acknowledgments on them.
 BIB-Q57	datadesk.core.tables.bib_cross.cross_checks	funds_sum_to_all_funds equations; FY2009, FY2025, FY2027 acknowledged.
 BIB-Q62	checkedtables.pages.find_runs	Pages are found by band; every run is reported, so a second obligation run is a finding.
+BIB-Q63	datadesk.core.tables.bib_common.body_rule	A line that prints only the page number, alone or between dashes, is furniture.
+BIB-Q64	datadesk.core.tables.bib_history.parse	Only a word with a letter or a digit starts the body, so an OCR mark for the title's dash stays in the header.
+BIB-Q65	DATA:Acknowledgment	One source_arithmetic acknowledgment expects the three failures of FY2012 page 82, both row differences and the departments' sum under Estimated Obligations (BH-E).
+BIB-Q66	DATA:CorrectedReading	The owner's correction drops the point that Textract read before the first digit and gives 1,816,142 (decision 41, BH-E).
+BIB-Q67	datadesk.core.release.rows.to_release_rows	Two DatasetSpec.withheld records leave out Parks and Recreation's FY2009 and FY2010 cells in the FY2011 and FY2012 books, with the change columns that read them (BH-E).
 BSALES-Q01	datadesk.core.vintage.select_canonical	Policy NEWEST_COVERING: every edition kept, canonical flag on the newest upload that prints the tax year.
 BSALES-Q02	datadesk.core.listings.parse_listing	Coverage from title years; filename only when the title has none, and never to widen.
 BSALES-Q03	datadesk.core.listings.parse_listing	Upload stamp from /media/YYYYMMDD/ becomes DocumentVersion.listed_at.

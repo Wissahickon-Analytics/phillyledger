@@ -62,8 +62,18 @@ SEAMS = (
     ),
     (
         "streets_to_streets_transportation",
-        (2010, 80, "Streets", "phl_dept_streets"),
-        (2016, 81, "Streets-Transportation", "phl_dept_streets"),
+        (2014, 79, "Streets", "phl_dept_streets"),
+        (2015, 79, "Streets-Transportation", "phl_dept_streets"),
+    ),
+    (
+        "recreation_to_parks_and_recreation",
+        (2010, 80, "Recreation", "phl_dept_recreation"),
+        (2011, 92, "Parks and Recreation", "phl_dept_parks_and_recreation"),
+    ),
+    (
+        "property_assessment_beside_revision_of_taxes",
+        (2011, 87, "Board of Revision of Taxes", "phl_dept_board_of_revision_of_taxes"),
+        (2012, 80, "Office of Property Assessment", "phl_dept_office_of_property_assessment"),
     ),
     (
         "streets_transportation_to_streets",
@@ -168,7 +178,9 @@ def fixture_page(year: int, number: int) -> Page:
 @cache
 def document(year: int) -> Document:
     sha = versions()[edition(year)].sha256
-    return Document(sha, tuple(fixture_page(year, number) for number in pages(year)))
+    numbers = pages(year)
+    assert numbers, f"{edition(year)} has no word fixture"
+    return Document(sha, tuple(fixture_page(year, number) for number in numbers))
 
 
 @cache
@@ -212,6 +224,19 @@ def filed_headings() -> dict[tuple[str, int], str]:
         (normalize_label(row["heading"]), int(year)): row["entity"]
         for row in labeled("bib_history_headings.tsv")
         for year in row["fiscal_years"].split(",")
+    }
+
+
+def filed_in(years: Iterable[int]) -> dict[tuple[str, int], str]:
+    chosen = set(years)
+    return {place: entity for place, entity in filed_headings().items() if place[1] in chosen}
+
+
+def headings_found(years: Iterable[int]) -> dict[tuple[str, int], str | None]:
+    return {
+        (row.label.norm, year): row.entity
+        for year in years
+        for row in of_kind(year, RowKind.HEADING)
     }
 
 
@@ -262,41 +287,44 @@ def misfiled(
     )
 
 
-def test_every_block_of_every_text_book_has_a_department_and_no_two_share_one() -> None:
+def assert_every_block_has_a_department_and_no_two_share_one(year: int) -> None:
     kinds = {entity.id: entity.kind for entity in registry().entities}
+    entities = [row.entity for row in of_kind(year, RowKind.HEADING)]
+    assert entities, year
+    assert {kinds.get(entity) for entity in entities} <= {
+        EntityKind.DEPARTMENT,
+        EntityKind.GROUP,
+    }, year
+    assert len(set(entities)) == len(entities), year
+    codes = {finding.code for finding in parsed(year).findings}
+    assert codes & {"unknown_department", "ambiguous_department", "duplicate_row"} == set()
+    for row in table(year).rows:
+        if row.key != GRAND_TOTAL:
+            assert row.entity == part(row.key, "dept"), (year, row.key)
+
+
+def assert_every_class_line_has_one_of_the_eight_classes(year: int) -> None:
+    classes = {entity.id for entity in registry().entities if entity.kind is EntityKind.CLASS}
+    assert len(classes) == 8
+    scope = LookupScope(TABLE, year, versions()[edition(year)].sha256)
+    for row in of_kind(year, RowKind.ITEM):
+        spelled = part(row.key, "class")
+        assert spelled in classes, (year, row.key)
+        assert row.label.text in labels_for(registry(), spelled, scope), (year, row.label)
+
+
+def test_every_block_of_every_text_book_has_a_department_and_no_two_share_one() -> None:
     for year in BOOKS:
-        entities = [row.entity for row in of_kind(year, RowKind.HEADING)]
-        assert entities, year
-        assert {kinds.get(entity) for entity in entities} <= {
-            EntityKind.DEPARTMENT,
-            EntityKind.GROUP,
-        }, year
-        assert len(set(entities)) == len(entities), year
-        codes = {finding.code for finding in parsed(year).findings}
-        assert codes & {"unknown_department", "ambiguous_department", "duplicate_row"} == set()
-        for row in table(year).rows:
-            if row.key != GRAND_TOTAL:
-                assert row.entity == part(row.key, "dept"), (year, row.key)
+        assert_every_block_has_a_department_and_no_two_share_one(year)
 
 
 def test_every_class_line_has_one_of_the_eight_classes() -> None:
-    classes = {entity.id for entity in registry().entities if entity.kind is EntityKind.CLASS}
-    assert len(classes) == 8
     for year in BOOKS:
-        scope = LookupScope(TABLE, year, versions()[edition(year)].sha256)
-        for row in of_kind(year, RowKind.ITEM):
-            spelled = part(row.key, "class")
-            assert spelled in classes, (year, row.key)
-            assert row.label.text in labels_for(registry(), spelled, scope), (year, row.label)
+        assert_every_class_line_has_one_of_the_eight_classes(year)
 
 
 def test_each_heading_is_filed_as_the_labeled_file_says() -> None:
-    found = {
-        (row.label.norm, year): row.entity
-        for year in BOOKS
-        for row in of_kind(year, RowKind.HEADING)
-    }
-    assert found == filed_headings()
+    assert headings_found(BOOKS) == filed_in(BOOKS)
 
 
 def test_each_seam_has_a_page_on_either_side() -> None:
@@ -359,7 +387,7 @@ def test_a_department_with_no_parent_is_one_of_table_p_1_or_is_listed() -> None:
     assert unlisted_departments(registry(), table_p1_entities(), listed_ids) == []
     headings = {
         (year, row.page, row.label.norm): row.entity
-        for year in BOOKS
+        for year in sorted({int(row["book"]) for row in listed()})
         for row in of_kind(year, RowKind.HEADING)
     }
     for row in listed():
@@ -417,21 +445,37 @@ def printed_over(lane: Lane, lines: Iterable[Line]) -> list[str]:
     ]
 
 
+def assert_each_column_binds_under_its_captions(year: int) -> None:
+    (cut,) = parsed(year).cuts
+    for page in cut.pages:
+        (at,) = [i for i, line in enumerate(page.header) if is_years(line)]
+        under: list[tuple[str, str]] = []
+        for column, lane in page.binding.columns:
+            assert lane is not None, (year, page.number, column.name)
+            under.append((column.name, " ".join(printed_over(lane, page.header[at + 1 :]))))
+        bound = [name for name, _ in page.binding.captions]
+        assert bound == [name for name, _ in under], (year, page.number)
+        assert under == [(name, CAPTIONS[name]) for name, _ in under], (year, page.number)
+
+
+def assert_each_value_column_prints_its_fiscal_year(year: int) -> None:
+    offsets = {"prior_actual": -2, "prior_adopted": -1, "estimate": -1, "budget": 0}
+    (cut,) = parsed(year).cuts
+    for page in cut.pages:
+        (years,) = [line for line in page.header if is_years(line)]
+        for column, lane in page.binding.columns:
+            assert lane is not None, (year, page.number, column.name)
+            over = [int(text) for text in printed_over(lane, [years])]
+            printed = [year + offsets[column.name]] if column.name in offsets else []
+            assert over == printed, (year, page.number, column.name)
+
+
 def test_each_text_book_has_the_layout_its_caption_line_prints() -> None:
     layouts = {year: table(year).era for year in BOOKS}
     assert layouts == {**dict.fromkeys(BOOKS, "five"), 2026: "six", 2027: "seven"}
     assert Counter(layouts.values()) == {"five": 12, "six": 1, "seven": 1}
     for year in BOOKS:
-        (cut,) = parsed(year).cuts
-        for page in cut.pages:
-            (at,) = [i for i, line in enumerate(page.header) if is_years(line)]
-            under: list[tuple[str, str]] = []
-            for column, lane in page.binding.columns:
-                assert lane is not None, (year, page.number, column.name)
-                under.append((column.name, " ".join(printed_over(lane, page.header[at + 1 :]))))
-            bound = [name for name, _ in page.binding.captions]
-            assert bound == [name for name, _ in under], (year, page.number)
-            assert under == [(name, CAPTIONS[name]) for name, _ in under], (year, page.number)
+        assert_each_column_binds_under_its_captions(year)
 
 
 def test_a_five_column_header_dated_fy2027_is_out_of_range() -> None:
@@ -446,16 +490,8 @@ def test_a_five_column_header_dated_fy2027_is_out_of_range() -> None:
 
 
 def test_each_value_column_prints_its_fiscal_year() -> None:
-    offsets = {"prior_actual": -2, "prior_adopted": -1, "estimate": -1, "budget": 0}
     for year in BOOKS:
-        (cut,) = parsed(year).cuts
-        for page in cut.pages:
-            (years,) = [line for line in page.header if is_years(line)]
-            for column, lane in page.binding.columns:
-                assert lane is not None, (year, page.number, column.name)
-                over = [int(text) for text in printed_over(lane, [years])]
-                printed = [year + offsets[column.name]] if column.name in offsets else []
-                assert over == printed, (year, page.number, column.name)
+        assert_each_value_column_prints_its_fiscal_year(year)
 
 
 def test_a_wrapped_heading_is_one_department() -> None:
@@ -532,25 +568,29 @@ def test_the_sinking_fund_heading_is_no_debt_service_line() -> None:
         assert part(lines[-1].key, "class") == "phl_class_debt_service"
 
 
-def test_a_row_s_key_and_its_parent_s_hold_the_department_s_id() -> None:
+def assert_each_row_s_key_and_its_parent_s_hold_the_department_s_id(year: int) -> None:
     ids = {entity.id for entity in registry().entities}
+    for row in table(year).rows:
+        dept = row.entity
+        if row.kind is RowKind.TOTAL:
+            assert (row.key, row.parent, dept) == (GRAND_TOTAL, None, None), year
+            continue
+        assert dept is not None and dept in ids, (year, row.key)
+        match row.kind:
+            case RowKind.HEADING:
+                expected = (RowKey.of(dept=dept), None)
+            case RowKind.ITEM:
+                key = RowKey.of(**{"class": part(row.key, "class"), "dept": dept})
+                expected = (key, RowKey.of(dept=dept, line="total"))
+            case _:
+                assert row.kind is RowKind.SUBTOTAL, (year, row.key)
+                expected = (RowKey.of(dept=dept, line="total"), GRAND_TOTAL)
+        assert (row.key, row.parent) == expected, (year, row.key)
+
+
+def test_a_row_s_key_and_its_parent_s_hold_the_department_s_id() -> None:
     for year in BOOKS:
-        for row in table(year).rows:
-            dept = row.entity
-            if row.kind is RowKind.TOTAL:
-                assert (row.key, row.parent, dept) == (GRAND_TOTAL, None, None), year
-                continue
-            assert dept is not None and dept in ids, (year, row.key)
-            match row.kind:
-                case RowKind.HEADING:
-                    expected = (RowKey.of(dept=dept), None)
-                case RowKind.ITEM:
-                    key = RowKey.of(**{"class": part(row.key, "class"), "dept": dept})
-                    expected = (key, RowKey.of(dept=dept, line="total"))
-                case _:
-                    assert row.kind is RowKind.SUBTOTAL, (year, row.key)
-                    expected = (RowKey.of(dept=dept, line="total"), GRAND_TOTAL)
-            assert (row.key, row.parent) == expected, (year, row.key)
+        assert_each_row_s_key_and_its_parent_s_hold_the_department_s_id(year)
 
 
 def test_each_text_book_has_as_many_blocks_and_rows_as_its_pages_print() -> None:

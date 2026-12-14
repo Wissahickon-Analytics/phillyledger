@@ -102,3 +102,55 @@ to `docs/plans/bib-obligation-history.md`.
   that names a row is records_bad_value.
   `test_a_blank_cell_note_names_its_row_where_the_label_repeats` and
   `test_a_note_of_one_row_excuses_no_other_row_of_its_page` show it. Sections 2.2 and 3.2.
+- **The scans' page furniture** (December 13, 2026, BH-E). The FY2011 scan prints each page's
+  number between dashes, "-64-" (BIB-Q63), which the page number rule of the text books did
+  not take, so the number seeded a sixth lane and page 87 stopped as `lane_unclaimed`. And
+  Textract read the title's dash of page 90 as "." (BIB-Q64), which no header word matched,
+  so the body started at the subtitle and the page lost its captions. A line of the page number
+  between dashes is now furniture, and only a word with a letter or a digit starts the body.
+  The 39 scanned pages then cut under `five` with each column under its captions and years,
+  and a digest of the 14 text books' cut pages, rows and findings is the same before and
+  after. Section 7.1.
+- **The scans' headings and class lines** (December 13, 2026, BH-E). The years of a name or
+  alias that the Budget in Brief alone prints now take in each scan that prints it (PR 97,
+  follow-up 11). Seven aliases join for spellings only the scans print, among them "Streets"
+  for the Streets department in FY2014 and "Mayor - Office of Labor Relations" in FY2013 and
+  FY2014. "Advances & Other Misc. Payments", under Streets - Sanitation in FY2012 to FY2014, is
+  a third dated name of its class (BIB-Q41). Blind readers and the build read each of the 351
+  headings on 200 dpi pages, and each matches Textract's words on the normalized label, so no
+  alias names an edition's sha. Section 7.2.
+- **The scans' cells under the floor, their blanks and one acknowledgment** (December 13, 2026,
+  BH-E, decisions 30, 31 and 41. Updated December 14, 2026). Sixteen readings cover 16 of the
+  17 cells under the floor of 95, each of which prints what Textract read. FY2014 page 73
+  prints Commerce's Personal Services estimate as 1,816,142 with a speck that Textract joined
+  to it as a point, ".1,816,142", and one correction by the owner reads it as 1,816,142
+  (BIB-Q66, next entry). No reading of the scans is null. The nine blank cells of fact 13 each
+  have a note. FY2012's grand total fails three checks, not the two
+  of fact 10: its printed estimate is also 1 under the departments' Totals, and one
+  acknowledgment expects all three (BIB-Q65). Section 16.2.
+- **Two more kinds of difference from the old release** (December 13, 2026, BH-E). The
+  resolved file gains `missed`, a printed cell the old release lacks, for FY2014's five grand
+  total cells, and `unread`, a cell one side holds with no value, for FY2014's Board of Ethics
+  estimate (". 908,942" in the old release). It also gains `corrected`, a cell whose value an
+  owner's correction gives, for Commerce's Personal Services estimate in FY2014: its value is
+  the old release's 1,816,142, and its printed text, ".1,816,142", is not (decision 41). The
+  old id of
+  "Streets-Transportation" names the Streets department in FY2015 too, by decision 33.
+- **Parks and Recreation's earlier years are withheld** (December 13, 2026, BH-E). By PR 98's
+  rule two records withhold Parks and Recreation's FY2009 and FY2010 cells in the FY2011 and
+  FY2012 books, 30 cells, since the department took in three departments that the FY2010 book
+  prints (BIB-Q67). The Office of Property Assessment, new in FY2012, is not withheld: the
+  Board of Revision of Taxes prints beside it in the same books with its own FY2011 estimate,
+  as the Housing Trust Fund block was not.
+  `test_the_withheld_cells_of_the_scans_are_the_years_parks_and_recreation_took_in` pins the
+  two records. Decision 32.
+- **A correction may drop one point that OCR read before the first digit** (December 14, 2026,
+  BH-E, decision 41). `correction_ok` reads `seen` less one `.` that stands first and directly
+  before a digit, and an `Unreadable` cell takes a correction as an `Amount` does, since
+  ".1,816,142" lexes as `grouping`. Asked whether Commerce's Personal Services estimate on
+  FY2014 page 73 should stay blank, the owner asked to publish 1,816,142. The rule cannot tell
+  a speck from a printed point, so the sums prove the cell. Three passing checks read it, the
+  estimate's change (1,594,665 + 221,477 = 1,816,142), the budget's change (1,816,142 + 33,912
+  = 1,850,054) and Commerce's Total estimate of 2,676,277, and `datadesk check` passes FY2014's
+  gate. As a choice of the build, the manifest's note on corrected rows also names a point
+  before the first digit, for Table P-1 too. Section 16.4.
