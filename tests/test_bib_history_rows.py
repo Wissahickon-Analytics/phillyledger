@@ -277,32 +277,40 @@ def misfiled(
     )
 
 
-def test_every_block_of_every_text_book_has_a_department_and_no_two_share_one() -> None:
+def assert_every_block_has_a_department_and_no_two_share_one(year: int) -> None:
     kinds = {entity.id: entity.kind for entity in registry().entities}
+    entities = [row.entity for row in of_kind(year, RowKind.HEADING)]
+    assert entities, year
+    assert {kinds.get(entity) for entity in entities} <= {
+        EntityKind.DEPARTMENT,
+        EntityKind.GROUP,
+    }, year
+    assert len(set(entities)) == len(entities), year
+    codes = {finding.code for finding in parsed(year).findings}
+    assert codes & {"unknown_department", "ambiguous_department", "duplicate_row"} == set()
+    for row in table(year).rows:
+        if row.key != GRAND_TOTAL:
+            assert row.entity == part(row.key, "dept"), (year, row.key)
+
+
+def assert_every_class_line_has_one_of_the_eight_classes(year: int) -> None:
+    classes = {entity.id for entity in registry().entities if entity.kind is EntityKind.CLASS}
+    assert len(classes) == 8
+    scope = LookupScope(TABLE, year, versions()[edition(year)].sha256)
+    for row in of_kind(year, RowKind.ITEM):
+        spelled = part(row.key, "class")
+        assert spelled in classes, (year, row.key)
+        assert row.label.text in labels_for(registry(), spelled, scope), (year, row.label)
+
+
+def test_every_block_of_every_text_book_has_a_department_and_no_two_share_one() -> None:
     for year in BOOKS:
-        entities = [row.entity for row in of_kind(year, RowKind.HEADING)]
-        assert entities, year
-        assert {kinds.get(entity) for entity in entities} <= {
-            EntityKind.DEPARTMENT,
-            EntityKind.GROUP,
-        }, year
-        assert len(set(entities)) == len(entities), year
-        codes = {finding.code for finding in parsed(year).findings}
-        assert codes & {"unknown_department", "ambiguous_department", "duplicate_row"} == set()
-        for row in table(year).rows:
-            if row.key != GRAND_TOTAL:
-                assert row.entity == part(row.key, "dept"), (year, row.key)
+        assert_every_block_has_a_department_and_no_two_share_one(year)
 
 
 def test_every_class_line_has_one_of_the_eight_classes() -> None:
-    classes = {entity.id for entity in registry().entities if entity.kind is EntityKind.CLASS}
-    assert len(classes) == 8
     for year in BOOKS:
-        scope = LookupScope(TABLE, year, versions()[edition(year)].sha256)
-        for row in of_kind(year, RowKind.ITEM):
-            spelled = part(row.key, "class")
-            assert spelled in classes, (year, row.key)
-            assert row.label.text in labels_for(registry(), spelled, scope), (year, row.label)
+        assert_every_class_line_has_one_of_the_eight_classes(year)
 
 
 def test_each_heading_is_filed_as_the_labeled_file_says() -> None:
@@ -369,7 +377,7 @@ def test_a_department_with_no_parent_is_one_of_table_p_1_or_is_listed() -> None:
     assert unlisted_departments(registry(), table_p1_entities(), listed_ids) == []
     headings = {
         (year, row.page, row.label.norm): row.entity
-        for year in BOOKS
+        for year in sorted({int(row["book"]) for row in listed()})
         for row in of_kind(year, RowKind.HEADING)
     }
     for row in listed():

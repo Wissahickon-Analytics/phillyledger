@@ -1,6 +1,11 @@
 entity	book	page	heading	personal_services	why
 phl_dept_art_museum	2009	73	Art Museum	no	No edition of Table P-1 prints a row of it, and no other department's heading takes it in.
 phl_dept_art_museum	2010	74	Art Museum	no	No edition of Table P-1 prints a row of it, and no other department's heading takes it in.
+phl_dept_art_museum	2011	87	Art Museum	no	No edition of Table P-1 prints a row of it, and no other department's heading takes it in.
+phl_dept_art_museum	2012	75	Art Museum	no	No edition of Table P-1 prints a row of it, and no other department's heading takes it in.
+phl_dept_art_museum	2013	78	Art Museum	no	No edition of Table P-1 prints a row of it, and no other department's heading takes it in.
+phl_dept_art_museum	2014	72	Art Museum	no	No edition of Table P-1 prints a row of it, and no other department's heading takes it in.
+phl_dept_art_museum	2015	73	Art Museum	no	No edition of Table P-1 prints a row of it, and no other department's heading takes it in.
 phl_dept_art_museum	2016	75	Art Museum	no	No edition of Table P-1 prints a row of it, and no other department's heading takes it in.
 phl_dept_art_museum	2017	77	Art Museum	no	No edition of Table P-1 prints a row of it, and no other department's heading takes it in.
 phl_dept_art_museum	2018	73	Art Museum	no	No edition of Table P-1 prints a row of it, and no other department's heading takes it in.
@@ -17,6 +22,11 @@ phl_dept_commerce_convention_center_subsidy	2009	74	Convention Center Subsidy	no
 phl_dept_commerce_economic_stimulus	2009	74	Commerce-Economic Stimulus	no	The FY2009 book prints the one heading City Representative/Commerce, filed as the group of the two, and no heading of Commerce alone.
 phl_dept_sinking_fund_commission	2009	75	Debt Service (Sinking Fund)	no	No edition of Table P-1 prints a row of it, and no other department's heading takes it in.
 phl_dept_sinking_fund_commission	2010	76	Debt Service (Sinking Fund)	no	No edition of Table P-1 prints a row of it, and no other department's heading takes it in.
+phl_dept_sinking_fund_commission	2011	88	Debt Service (Sinking Fund)	no	No edition of Table P-1 prints a row of it, and no other department's heading takes it in.
+phl_dept_sinking_fund_commission	2012	76	Debt Service (Sinking Fund)	no	No edition of Table P-1 prints a row of it, and no other department's heading takes it in.
+phl_dept_sinking_fund_commission	2013	79	Debt Service (Sinking Fund)	no	No edition of Table P-1 prints a row of it, and no other department's heading takes it in.
+phl_dept_sinking_fund_commission	2014	73	Debt Service (Sinking Fund)	no	No edition of Table P-1 prints a row of it, and no other department's heading takes it in.
+phl_dept_sinking_fund_commission	2015	79	Sinking Fund Commission (Debt Service)	no	No edition of Table P-1 prints a row of it, and no other department's heading takes it in.
 phl_dept_sinking_fund_commission	2016	81	Sinking Fund Commission (Debt Service)	no	No edition of Table P-1 prints a row of it, and no other department's heading takes it in.
 phl_dept_sinking_fund_commission	2017	84	Sinking Fund Commission (Debt Service)	no	No edition of Table P-1 prints a row of it, and no other department's heading takes it in.
 phl_dept_sinking_fund_commission	2018	80	Sinking Fund Commission (Debt Service)	no	No edition of Table P-1 prints a row of it, and no other department's heading takes it in.

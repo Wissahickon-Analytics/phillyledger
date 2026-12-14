@@ -25,6 +25,8 @@ from tests.test_bib_history_names import (
 from tests.test_bib_history_rows import (
     assert_each_column_binds_under_its_captions,
     assert_each_value_column_prints_its_fiscal_year,
+    assert_every_block_has_a_department_and_no_two_share_one,
+    assert_every_class_line_has_one_of_the_eight_classes,
     document,
     edition,
     filed_in,
@@ -219,6 +221,13 @@ def test_every_heading_of_the_scans_is_filed_as_the_labeled_file_says() -> None:
     found = headings_found(SCANS)
     assert {year for _, year in found} == set(SCANS)
     assert found == filed_in(SCANS)
+
+
+def test_every_block_of_the_scans_has_a_department_and_every_class_line_a_class() -> None:
+    for year in SCANS:
+        assert parsed_scan(year).tables, year
+        assert_every_block_has_a_department_and_no_two_share_one(year)
+        assert_every_class_line_has_one_of_the_eight_classes(year)
 
 
 def test_each_instance_of_the_scans_passes_or_is_one_of_the_named_others() -> None:

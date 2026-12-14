@@ -380,8 +380,8 @@ names = [{ value = "Art Museum" }]
 [[department]]
 id = "phl_dept_sinking_fund_commission"
 names = [
-  { value = "Debt Service (Sinking Fund)", last_fy = 2010 },
-  { value = "Sinking Fund Commission (Debt Service)", first_fy = 2016 },
+  { value = "Debt Service (Sinking Fund)", last_fy = 2014 },
+  { value = "Sinking Fund Commission (Debt Service)", first_fy = 2015 },
 ]
 
 # BIB-Q48: the blocks that the obligation history prints under a department, each an entity
@@ -397,8 +397,8 @@ parents = [{ value = "phl_dept_managing_directors_office" }]
 [[department]]
 id = "phl_dept_commerce_convention_center_subsidy"
 names = [
-  { value = "Convention Center Subsidy", last_fy = 2010 },
-  { value = "Commerce-Convention Center Subsidy", first_fy = 2016 },
+  { value = "Convention Center Subsidy", last_fy = 2014 },
+  { value = "Commerce-Convention Center Subsidy", first_fy = 2015 },
 ]
 parents = [{ value = "phl_dept_commerce" }]
 
@@ -415,8 +415,8 @@ parents = [{ value = "phl_dept_finance" }]
 [[department]]
 id = "phl_dept_finance_community_college_subsidy"
 names = [
-  { value = "Community College Subsidy", last_fy = 2010 },
-  { value = "Finance-Community College Subsidy", first_fy = 2016 },
+  { value = "Community College Subsidy", last_fy = 2014 },
+  { value = "Finance-Community College Subsidy", first_fy = 2015 },
 ]
 parents = [{ value = "phl_dept_finance" }]
 
@@ -428,16 +428,16 @@ parents = [{ value = "phl_dept_finance" }]
 [[department]]
 id = "phl_dept_finance_hero_scholarship_awards"
 names = [
-  { value = "Hero Scholarship Awards", last_fy = 2010 },
-  { value = "Finance-Hero Scholarship Awards", first_fy = 2016 },
+  { value = "Hero Scholarship Awards", last_fy = 2014 },
+  { value = "Finance-Hero Scholarship Awards", first_fy = 2015 },
 ]
 parents = [{ value = "phl_dept_finance" }]
 
 [[department]]
 id = "phl_dept_finance_refunds"
 names = [
-  { value = "Refunds", last_fy = 2010 },
-  { value = "Finance-Refunds", first_fy = 2016 },
+  { value = "Refunds", last_fy = 2014 },
+  { value = "Finance-Refunds", first_fy = 2015 },
 ]
 parents = [{ value = "phl_dept_finance" }]
 
@@ -449,16 +449,16 @@ parents = [{ value = "phl_dept_finance" }]
 [[department]]
 id = "phl_dept_finance_school_district_contribution"
 names = [
-  { value = "Finance-Contribution to School District", last_fy = 2010 },
-  { value = "Finance-School District Contribution", first_fy = 2016 },
+  { value = "Finance-Contribution to School District", last_fy = 2014 },
+  { value = "Finance-School District Contribution", first_fy = 2015 },
 ]
 parents = [{ value = "phl_dept_finance" }]
 
 [[department]]
 id = "phl_dept_finance_witness_fees"
 names = [
-  { value = "Witness Fees", last_fy = 2010 },
-  { value = "Finance-Witness Fees", first_fy = 2016 },
+  { value = "Witness Fees", last_fy = 2014 },
+  { value = "Finance-Witness Fees", first_fy = 2015 },
 ]
 parents = [{ value = "phl_dept_finance" }]
 
@@ -466,7 +466,7 @@ parents = [{ value = "phl_dept_finance" }]
 id = "phl_dept_fleet_vehicle_lease_purchase"
 names = [
   { value = "Fleet Management -Vehicle Purch.", last_fy = 2010 },
-  { value = "Fleet Management -Vehicle Lease/Purch.", first_fy = 2016, last_fy = 2022 },
+  { value = "Fleet Management -Vehicle Lease/Purch.", first_fy = 2011, last_fy = 2022 },
   { value = "Fleet Services -Vehicle Lease/Purch.", first_fy = 2023 },
 ]
 parents = [{ value = "phl_dept_fleet_management" }]
@@ -479,16 +479,16 @@ parents = [{ value = "phl_dept_licenses_and_inspections" }]
 [[department]]
 id = "phl_dept_managing_director_legal_services"
 names = [
-  { value = "Legal Services", last_fy = 2010 },
-  { value = "Managing Director-Legal Services", first_fy = 2016, last_fy = 2023 },
+  { value = "Legal Services", last_fy = 2014 },
+  { value = "Managing Director-Legal Services", first_fy = 2015, last_fy = 2023 },
 ]
 parents = [{ value = "phl_dept_managing_directors_office" }]
 
 [[department]]
 id = "phl_dept_mayors_office_scholarships"
 names = [
-  { value = "Mayor - Scholarships", last_fy = 2010 },
-  { value = "Mayor's Office - Scholarships", first_fy = 2016, last_fy = 2026 },
+  { value = "Mayor - Scholarships", last_fy = 2014 },
+  { value = "Mayor's Office - Scholarships", first_fy = 2015, last_fy = 2026 },
 ]
 parents = [{ value = "phl_dept_mayors_office" }]
 
@@ -514,7 +514,7 @@ parents = [{ value = "phl_dept_public_property" }]
 
 [[department]]
 id = "phl_dept_public_property_telecommunications"
-names = [{ value = "Public Property-Telecomm.", last_fy = 2010 }]
+names = [{ value = "Public Property-Telecomm.", last_fy = 2011 }]
 parents = [{ value = "phl_dept_public_property" }]
 
 [[department]]
@@ -541,14 +541,14 @@ parents = [{ value = "phl_dept_finance" }]
 [[department]]
 id = "phl_finance_indemnities"
 names = [
-  { value = "Indemnities", last_fy = 2010 },
-  { value = "Finance-Indemnities", first_fy = 2016 },
+  { value = "Indemnities", last_fy = 2014 },
+  { value = "Finance-Indemnities", first_fy = 2015 },
 ]
 parents = [{ value = "phl_dept_finance" }]
 
 [[department]]
 id = "phl_finance_pgw_rental_reimbursement"
-names = [{ value = "Finance-PGW Reimbursement", last_fy = 2010 }]
+names = [{ value = "Finance-PGW Reimbursement", last_fy = 2013 }]
 parents = [{ value = "phl_dept_finance" }]
 
 [[department]]
