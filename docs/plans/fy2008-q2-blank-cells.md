@@ -9,12 +9,13 @@ Release `2026.12.14` holds all 76 editions of Table P-1. In FY2008 Q2, the QCMR 
 31, 2007 (`qcmr:2007-12-31:none`, sha256 `27abb152...`), 40 cells publish with no value: each
 has a null reading (decision 31), because ink fills the 5s, 6s and 8s of the City's scan. This
 plan gives each of the 40 a value. A run shows that the page's own sums settle 34 of them and
-that the other three reports of FY2008 settle the last six. Nothing is built or published
-before the owner answers the four questions below.
+that the other three reports of FY2008 settle the last six. On December 15, 2026 the owner
+answered yes to the four questions below. Nothing is built before his go, and nothing is
+published before his go in the Build session.
 
 ## The owner's words
 
-He has said three things that bear on these cells, and nothing else.
+He has said four things that bear on these cells, and nothing else.
 
 - December 11, 2026, decision 36: "why would they publish blank? can we publish the correct
   values? I confirm they should be fives not sixes. can we acknowledge and release?" He was
@@ -25,6 +26,8 @@ He has said three things that bear on these cells, and nothing else.
   correct number? The rule should be to publish as many correct values as possible, and
   acknowledge the ones that aren't parsed correctly and need to be reviewed by a human".
 - December 14, 2026, to the hub: "Plan the 40 blank cells of FY2008 Q2".
+- December 15, 2026, to this Plan session: "Yes, all four". "Questions for the owner" holds
+  what he was asked and shown.
 
 Not his words: that the general rule of decision 41 reaches these 40 cells (follow-up 100-9),
 each value in the table below, and every rule and count in this plan. Twice he was offered a
@@ -221,7 +224,7 @@ line that stays. No kind is added.
 ## The check
 
 Each test is written first and fails at `ac6edfe`, unless its row says it passes with no edit.
-The counts are for a yes to all four questions.
+The counts are for a yes to all four questions, which he gave on December 15, 2026.
 
 | Clause | What it says | The test that proves it |
 | --- | --- | --- |
@@ -230,7 +233,7 @@ The counts are for a yes to all four questions.
 | B3 | Each of the 40 reasons names a ground that is true. | `test_each_reason_of_the_forty_spells_a_passing_sum_or_the_three_other_reports` in `tests/test_positions_checks.py`: for the 34, the reason spells the operands of a `PASS` of the edition's report that reads the cell. For the six, it names the three reports, their pages and the figure, and the test reads that figure from the cell of each of the three editions. |
 | B4 | The four reports of FY2008 print one count in every prior-year and adopted cell they share. | `test_the_four_reports_of_fy2008_agree_in_each_prior_year_and_adopted_cell_they_share` in `tests/test_positions_checks.py`: 354 cells, none differs, and each of the 28 such cells among the 40 is `direct` and read by a `PASS` in each of the other three editions. |
 | B5 | FY2008 Q2 passes its gate with four failures, each acknowledged. | `test_fy2008_q2_passes_its_gate_with_its_four_failures_acknowledged` replaces `test_fy2008_q2_passes_its_gate_with_its_four_sums_held`. It keeps the four sums of decision 36 as `PASS`, and requires 279 results, the four failures of fact 7 with their residuals and operands, each covered by `qcmr-positions-fy2008-q2-total-all-funds`, no finding, and that each of the 600 cells is an `Amount` that a `PASS` reads. `test_the_gates_of_all_76_editions_pass` passes with no edit. |
-| B6 | Ten of the 12 known residual cells reproduce, and the two the old pipeline misread are named. | `test_ten_known_residual_cells_reproduce_and_two_of_fy2008_q2_are_named_as_misreads` replaces `test_nine_known_residual_cells_reproduce_and_three_of_fy2008_q2_are_named`. The table gains FY2008 Q2's `adopted_total` on page 40 (`all_funds_total` -9, 29346 against 53 parts that add to 29355, and `fund_split_adopted` -9, 29346, 23987 and 5368), and its `actual_total` gains `all_funds_total` -4 (27592, 53 parts, 27596). The District Attorney's and TOTAL ALL FUNDS' `prior_total` have no failure, hold a corrected `Amount` of 535 and 27,652 with its record's id, and every sum that reads them is a `PASS`. Question 4 asks the owner for it. |
+| B6 | Ten of the 12 known residual cells reproduce, and the two the old pipeline misread are named. | `test_ten_known_residual_cells_reproduce_and_two_of_fy2008_q2_are_named_as_misreads` replaces `test_nine_known_residual_cells_reproduce_and_three_of_fy2008_q2_are_named`. The table gains FY2008 Q2's `adopted_total` on page 40 (`all_funds_total` -9, 29346 against 53 parts that add to 29355, and `fund_split_adopted` -9, 29346, 23987 and 5368), and its `actual_total` gains `all_funds_total` -4 (27592, 53 parts, 27596). The District Attorney's and TOTAL ALL FUNDS' `prior_total` have no failure, hold a corrected `Amount` of 535 and 27,652 with its record's id, and every sum that reads them is a `PASS`. Question 4 asked the owner for it. |
 | B7 | The acknowledgment is the tool's proposal for the old record. | In `packages/datadesk/tests/core/test_acks_migrate.py`: `test_the_seven_old_records_give_six_acknowledgments_and_name_two_unmatched_residuals`, where FY2008 Q2 has the four `expects` of `expects("-4", 40)` and leaves +10 alone unmatched, and `test_render_migration_names_each_file_and_each_old_residual_no_failure_has`, with `UNMATCHED` less its -9 line. `test_the_district_attorney_s_old_residual_names_no_failure_of_fy2008_q2` passes with no edit. |
 | B8 | All 76 editions release, and the other 75 are as published. | In `tests/test_positions_release_plan.py`: `test_the_plan_releases_all_76_editions` passes with no edit. `test_the_plan_less_fy2008_q2_is_release_2026_12_11` counts 279 results of FY2008 Q2 and keeps the three shas of `RELEASE_2026_12_11`. `test_the_plan_of_the_76_tables_gives_the_pinned_data_files` takes new shas, and `tests/test_bib_history_release_plan.py::test_the_plan_gives_the_pinned_data_files` moves with them while its three files of `bib_obligation_history` keep theirs. |
 | B9 | The release marks each row of FY2008 Q2. | In `tests/test_positions_release_plan.py`, on the rows the Parquet file and the CSV file each read back: `test_the_rows_of_fy2008_q2_are_600_with_a_value_and_10_corrected` (the row of each of the 40 cells, by its row key and column, has the line's value, the scan's words as `printed`, its reading kind and its record's id, and the three rows of December 11 keep theirs). `test_each_row_of_fy2008_q2_has_the_proof_its_checks_give` keeps its rule for each row, also requires `row.ack_ids` to be the acknowledgments of the covered failures that read the cell, counts 393 `ocr_arithmetic`, 95 `arithmetic`, 112 `acknowledged` and none `unchecked`, and requires each of the 112 to name `qcmr-positions-fy2008-q2-total-all-funds`. `test_the_notes_count_the_blank_and_the_corrected_rows` (12 and 10, and no note of null rows). `test_the_plan_of_the_76_tables_holds_no_null_reading_and_12_blank_rows`. |
@@ -245,7 +248,8 @@ B12 is the one clause the pull request cannot prove before the owner's go.
 
 ## What this moves
 
-Each line is pinned today. None is reworded here: question 4 asks the owner for all of them.
+Each line is pinned today. None is reworded here: question 4 asked the owner for all of them,
+and he said yes on December 15, 2026. The Build's pull request moves each with decision 42.
 
 | Pinned today | Where | It becomes |
 | --- | --- | --- |
@@ -307,10 +311,11 @@ request quotes pytest's summary line, with both tests passed and none skipped.
 
 The order is fixed, and each stop is the owner's.
 
-1. Before the build, he answers the four questions below, with his go.
-2. The seven corrections carry his name. The Build session writes them only after his word on
-   the sheet of the seven, which this Plan session sent him. If he has not answered, it sends
-   the sheet again and waits.
+1. He answered the four questions below on December 15, 2026. The build waits for his go.
+2. The seven corrections carry his name and `read_on = 2026-12-15`, the day of his answer to
+   the question that named the seven values, with the sheet of the seven that this Plan
+   session sent him. He confirms or changes each on the edition's sheet at stop 4, before
+   anything is published.
 3. The pull request is built and verified: the gates, Codex's review, the fix round and the
    Fable read.
 4. The Build session draws the edition's sheet with `datadesk readings` and sends it to him,
@@ -334,7 +339,8 @@ with `uv run --env-file /Users/nhand/DataProjects/phillyledger/.env`, which hold
 The pull request changes these, and each must be true of the code at its head:
 
 - Section 16: a new row, decision 42, holds the four questions as he was asked them, what he
-  was shown and his words. What the build works out is marked as such.
+  was shown and his words, "Yes, all four", as "Questions for the owner" records them. What
+  this plan and the build work out is marked as such.
 - Section 16.4: clause 4 takes shape 1, and the opening paragraph says that decision 42
   changed the fourth limit he was shown. Clause 3 ends "so a `PASS` gives it `arithmetic`". It
   gains that a covered failure which also reads the cell gives `acknowledged`, since that proof
@@ -426,7 +432,32 @@ four questions, in its words:
 It ended: "Do you approve all four as recommended, and do you read the seven cells on the
 sheet as proposed (65, 535, 95, 156, 586, 5 and 27,652)?"
 
-**His word.** None yet when this plan's pull request was opened. Nothing above is his answer.
+The session's closing message of December 14 repeated the four in short, with "recommend yes
+to each" and "No correction is written in your name before your word":
+
+1. "Who reads. You look at a sheet before the release. The 7 digit changes go in as corrections
+   under your name, and the other 33 as plain readings."
+2. "Six cells no sum settles. May a reading give the other three FY2008 reports as its reason?
+   Without it 6 cells stay blank."
+3. "The City's bad totals. May a corrected cell be one of the rows of a total we acknowledge as
+   the City's error? Without it 2 cells stay blank on purpose."
+4. "Finish tests. May step 7's finish test and the December 11 tests take the new counts (ten
+   of 12 known errors, 0 blank and 10 corrected)?"
+
+It also told him what Codex's review changed in question 3: "The first draft of the rule change
+let a warning-level failure carry a correction. It now applies to blocking failures only, which
+keeps question 3 true as I put it to you." It ended: "Do you approve all four as recommended,
+and do you read the seven cells on the sheet as 65, 535, 95, 156, 586, 5 and 27,652?" The app
+showed that question under the message as "Do you approve all four recommendations and read
+the seven cells as proposed?", with the answers "Yes, all four" and "Not yet".
+
+**His word.** December 15, 2026, in the Plan session: "Yes, all four". He said nothing else.
+
+**Not his words.** He named no cell and no value. This plan takes his answer as his reading of
+the seven cells as well, because the one question asked both and question 1 puts the seven in
+his name. He looks at the edition's sheet before the release (the release, stop 4) and may
+change any of them there. His answer is no go to build, to publish or to land, and each is
+still his. The table of the 40, the counts and the rules of this plan are the plan's.
 
 ## Calls the owner may overturn
 
@@ -443,6 +474,7 @@ Each is the recommended choice, and a later release can replace it.
 - The six reasons name the other reports, and no column or note of the release says which
   values rest on them. The record that `review_id` names does.
 - The words of the two notes that stay.
+- That "Yes, all four" is his reading of the seven cells ("Questions for the owner").
 
 ## Risks to probe
 
