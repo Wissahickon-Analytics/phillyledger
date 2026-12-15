@@ -13,13 +13,14 @@ its rows in editions with a damaged caption. O-3 citywide sums are exact; `paren
 runs at WARN. O-2's nine columns have nine descriptions. A cash month is actual in the edition
 whose cutoff covers it and a projection in the editions before."
 
-One clause cannot pass as written. FY07 Q4 gives 140 source disagreements and not three (fact 11).
-Question 1 asks the owner what to do with it, and the clause stays as it is until he answers.
+One clause looks wrong. On the only copy at hand, FY07 Q4 gives 140 source disagreements and not
+three (fact 11). Question 1 asks the owner what to do with it, before the build starts. The clause
+stays as it is until he answers.
 
 ## Track
 
 Full track (`docs/plans/README.md`, "Which track a step runs on"). The step publishes three new
-tables and adds the first projections.
+tables.
 
 ## What a look found
 
@@ -79,37 +80,44 @@ found with Tesseract and then looked at, so their facts are of the page and not 
     sum and a column sum, so the checks catch them with no second source. The old release
     corrected the annual wage tax to 1,185.9. The page reads 1,165.9 to the planner, and the twelve
     months, the column and the budget line agree with that.
-12. Only two scans have any words at all, FY2008 Q3 on 12 pages and FY2012 Q1 on one. So FY2007 Q4
+12. Every sparse column leaves cells blank. The text editions hold 2,669 blank cells in the accrual,
+    voucher and encumbrance columns, 35 to 64 in each edition, and each row still adds up with the
+    blank left out. Today `blank_cells` stops an edition for each one unless a note names it.
+13. Only two scans have any words at all, FY2008 Q3 on 12 pages and FY2012 Q1 on one. So FY2007 Q4
     would be the one user of `compare_sources`.
 
 **Table O-2**
 
-13. The nine-column form is Q1 to Q3. The six-column year-end form is every Q4 from FY2011, while
+14. The nine-column form is Q1 to Q3. The six-column year-end form is every Q4 from FY2011, while
     Q4 of FY2008, FY2009 and FY2010 prints nine. The design says FY2026 Q4 alone. So captions
     choose the form and the quarter does not.
-14. Every text edition adds up but for six cells. FY2014 Q3 misses two sums of the First Judicial
+15. Every text edition adds up but for six cells. FY2014 Q3 misses two sums of the First Judicial
     District and two of TOTAL GENERAL FUND, and FY2018 Q3 the year-to-date variance of Register of
     Wills and of the total.
-15. Component rows print under the First Judicial District (to FY2016 Q4), Human Services and Public
+16. Component rows print under the First Judicial District (to FY2016 Q4), Human Services and Public
     Health (to FY2017 Q4) and Finance, Employee Benefits (every edition). The old release lacks
     them. The two editions FY2020 Q3 and Q4 print no bold, so a font cannot tell a component from a
     department. Its label and its parent can.
-16. `Streets` and `Commerce` print in years that the registry's name limits exclude, such as FY2017
+17. `Streets` and `Commerce` print in years that the registry's name limits exclude, such as FY2017
     on pages 26 and 27 (85-6), and eight departments have only the P-1 abbreviation (F049).
-17. The old release's FY2020 Q1 of O-2 is the December 31, 2019 report. It equals the archived Q2.
+18. The old release's FY2020 Q1 of O-2 is the December 31, 2019 report. It equals the archived Q2.
+    It also files the prior-year actual of 15 year-end editions as `YTD (Over) Under Target`, in Q4
+    of FY2011 to FY2026 but FY2014, and the first columns of O-3 in FY2026 Q4 the same way.
 
 **Table O-3**
 
-18. All 76 editions print it. Q1 to Q3 have 11 columns. Q4 has 8 from FY2011 and 11 before.
-19. A block is a heading with no value and then three metric rows. The 50 text editions hold 2,998
+19. All 76 editions print it. Q1 to Q3 have 11 columns. Q4 has 8 from FY2011 and 11 before.
+20. A block is a heading with no value and then three metric rows. The 50 text editions hold 2,998
     blocks, and none lacks its heading once lone margin digits are dropped. The heading is the line
     with no value right before `Full-Time Positions`. The notes of FY2026 open with no mark, so the
     design's `_NOTE_START` misses them.
-20. The citywide rows equal the sum of the departments in all but 14 of 1,533 sums. The 14 are the
+21. The citywide rows equal the sum of the departments in all but 14 of 1,533 sums. The 14 are the
     page's own arithmetic, in six editions: FY2014 Q4, FY2015 Q1, FY2017 Q1 and Q2, FY2018 Q3 and
     FY2022 Q1. Their residuals run from 1 to 1,200,000. The printed differences miss in 30 cells. A
     parent misses its sub-blocks in 30 of 3,369 sums, in First Judicial District and Public Health.
-21. The old release holds 40 of the 76 editions: Q4 alone to FY2019, then every quarter. Where
+    In FY2008 to FY2013 Sanitation is a department of its own, and Streets is the sum of five other
+    divisions (QOBL section 3).
+22. The old release holds 40 of the 76 editions: Q4 alone to FY2019, then every quarter. Where
     both hold a text edition they agree but for 22 cells of FY2023 Q2 that the old one lacks.
 
 ## Questions for the owner
@@ -117,25 +125,25 @@ found with Tesseract and then looked at, so their facts are of the page and not 
 The plan is written on the recommended answer to each. Another answer changes only the pull
 requests named.
 
-1. **What happens to the FY07 Q4 clause?** It cannot pass as written (fact 11), and no FY2007 report
-   is archived. *Recommended:* take FY2007 and `compare_sources` out of step 8, and give them one
-   later piece of work that archives the FY2007 reports and reads all four tables from them, before
-   step 13. FY2007 would then enter with P-1, O-2 and O-3 too. The FY07 Q4 sentence moves to that
-   piece with a count taken from the archived file. *Or:* an eleventh pull request on top of the
-   stack, after he lets the files be saved through his Chrome. Its clause would still need new
-   words, since the count is not three.
+1. **What happens to the FY07 Q4 clause and to `compare_sources`?** No FY2007 report is archived, the
+   count on the old cut is 140 (fact 11), and no edition the index holds needs the comparison (fact
+   13). *Recommended:* take both out of step 8, and give FY2007 one later piece of work, before step
+   13. It archives the FY2007 reports, wires `compare_sources`, takes the clause's count from the
+   archived file, and reads all four tables. *Or:* S8-K on top of the stack does the same for cash
+   alone, after he lets the files be saved through his Chrome.
 2. **May the build spend about $6.41 on 427 Textract pages and write the responses to the archive
-   bucket?** [AWS lists](https://aws.amazon.com/textract/pricing/) $0.015 a page for tables.
-   *Recommended:* yes, all 427. *Or:* cash and O-2 alone, 104 pages for about $1.56, which drops
-   S8-H and leaves O-3 starting at FY2014 Q3. *Or:* none, which drops S8-F to S8-H. He still
-   gives his go at the run (hard rule 8).
-3. **May a lone `0` under the confidence floor count as read?** About 4,350 cells would otherwise
-   each need a person's reading, and about 4,000 of those are a zero or the letter O (fact 3).
-   *Recommended:* yes, for a word that is exactly `0` with a confidence of 50 or more, in a cell
-   that an exact check reads. Every O-2 and O-3 cell is in a difference or a column sum, so a wrong zero
-   fails one, and the edition stops. The letter `O` still needs a reading (decision 34). That leaves
-   about 760 readings against P-1's 408. It changes decision 8, so it is his call. *Or:* keep the
-   floor, and he checks sheets of about 4,350 crops.
+   bucket?** [AWS lists](https://aws.amazon.com/textract/pricing/) $0.015 a page for tables. The
+   pages come in two runs, 104 for cash and O-2 (S8-F, about $1.56) and 323 for O-3 (S8-H, about
+   $4.85). *Recommended:* yes, both. *Or:* the first alone, which drops S8-H and starts O-3 at
+   FY2014 Q3. *Or:* neither, which drops S8-F to S8-H. He still gives his go at each run (hard rule
+   8).
+3. **May a lone `0` under the confidence floor count as read when a sum proves it?** About 4,350
+   cells would otherwise each need a person's reading, and about 4,000 of those are a zero or the
+   letter O (fact 3). *Recommended:* yes, for a word that is exactly `0` with a confidence of 50 or
+   more, in a cell that an exact check reads and passes. A zero that no such check passes still needs
+   a reading, as the prior-year zeros of O-3's sub-departments do. So does the letter `O` (decision
+   34). That leaves 760 readings or more, against P-1's 408, and S8-F and S8-H count them. It narrows
+   decision 8, so it is his call. *Or:* keep the floor, and he checks sheets of about 4,350 crops.
 
 **Calls the owner may overturn.** The build makes these, and he reads them before the release.
 
@@ -145,15 +153,16 @@ requests named.
 - `UNAUDITED ACTUAL`, the prior year's caption in Q1 and Q2 of some years, is the same column as
   `YEAR-END ACTUAL`, with its printed caption kept.
 - Page 1's cutoff decides actual or projection for both cash pages, so June 2013 is actual on page 2
-  of FY2013 Q4 (fact 4).
+  of FY2013 Q4 (fact 4). S8-G first shows that page 2's General balance of June equals page 1's, and
+  stops for the owner if it does not.
 - The archive's file of FY2023 Q1 publishes, and not the version the old release read (fact 10).
+- A blank accrual, voucher or encumbrance cell publishes as a row with no value, as P-1's blank cells
+  do, and no person reviews it one by one (fact 12).
 - The gross wage row and `Tax to PICA` publish as rows of their own, outside the sum.
 - A total that misses its own parts publishes as printed, with an acknowledgment (decision 41).
-- The eight departments of F049 take the full name that O-2 prints, in Table P-1 too. The next
-  release changes those names in P-1's files and no value.
-- In FY2026 the Citizens Police Oversight Commission and the prison oversight office each print as a
-  new row beside the Managing Director's old one. Each printed row keeps a name of its own, so no
-  row of one edition is dropped or added to another.
+- In FY2026 the Citizens Police Oversight Commission prints as a department of its own beside the
+  Managing Director's old row for it. Each printed row keeps an entity of its own, so no row is
+  dropped or added to another.
 
 ## Clauses
 
@@ -161,40 +170,52 @@ Root tests are in `tests/`. "The 50" are the text editions and "the 26" the scan
 
 | # | Clause | Owner | Test that proves it |
 |---|---|---|---|
-| C1a | Cash eras are chosen by captions, the 50 | S8-D | `test_each_text_edition_takes_its_cash_era_from_its_captions` in `tests/test_qcmr_cash.py` |
-| C1b | The same, the 26 | S8-G | `test_each_scan_takes_its_cash_era_from_its_captions`, same file |
-| C2 | FY07 Q4 reports exactly three source disagreements, and three readings clear them | none until question 1 is answered | none. It cannot pass as written (fact 11) |
+| C1a | Cash eras are chosen by captions, the 50 | S8-D | `test_each_text_edition_takes_its_cash_eras_from_its_captions` in `tests/test_qcmr_cash.py` |
+| C1b | The same, the 26 | S8-G | `test_each_scan_takes_its_cash_eras_from_its_captions`, same file |
+| C2 | FY07 Q4 reports exactly three source disagreements, and three readings clear them | question 1: the FY2007 piece, or S8-K | `test_fy07_q4_reports_its_source_disagreements_and_its_readings_clear_them` in `tests/test_qcmr_cash.py`, with the count of the archived file |
 | C3 | Page 2 is found by its rows in editions with a damaged caption | S8-D | `test_page_2_is_found_by_its_rows_when_its_caption_is_damaged` and `test_a_page_without_the_balance_rows_is_not_page_2` in `tests/test_qcmr_cash.py` |
 | C4a | O-3 citywide sums are exact, the 50 | S8-C | `test_the_citywide_rows_are_the_exact_sums_of_the_departments` in `tests/test_personal_services_checks.py`, and `test_each_held_report_gives_table_o3` in `tests/test_held_reports.py` |
 | C4b | The same, the 26 | S8-H | the same two tests over the scans |
-| C5 | `parent_is_sub_blocks` runs at WARN | S8-C | `test_a_parent_that_misses_its_sub_blocks_warns_and_stops_nothing` in `tests/test_personal_services_checks.py` |
+| C5 | `parent_is_sub_blocks` runs at WARN | S8-C, scans S8-H | `test_a_parent_that_misses_its_sub_blocks_warns_and_stops_nothing` in `tests/test_personal_services_checks.py` |
 | C6 | O-2's nine columns have nine descriptions | S8-B | `test_the_nine_columns_of_table_o2_have_nine_descriptions` in `tests/test_qcmr_obligations.py` |
-| C7a | A cash month is actual in the edition whose cutoff covers it and a projection in the editions before, the 50 | S8-D | `test_a_cash_month_is_actual_once_the_printed_cutoff_covers_it` and `test_a_printed_cutoff_that_no_record_explains_stops_its_edition` in `tests/test_qcmr_cash.py` |
-| C7b | The same, the 26, eight of them with a cutoff that is not the quarter's end | S8-G | `test_the_eight_editions_with_another_cutoff_follow_the_page`, same file |
+| C7a | A cash month is actual in the edition whose cutoff covers it and a projection in the editions before, the 50 | S8-D | `test_every_cash_month_is_actual_only_up_to_the_printed_cutoff`, `test_the_release_rows_keep_the_printed_cutoff` and `test_a_printed_cutoff_that_no_record_explains_stops_its_edition` in `tests/test_qcmr_cash.py` |
+| C7b | The same, the 26, eight of them with a cutoff that is not the quarter's end | S8-G | the same three tests over the scans |
 | L1 | From the step's list: O-2 in both layouts | S8-B, scans S8-G | `test_the_captions_choose_the_form_of_table_o2` in `tests/test_qcmr_obligations.py` |
-| L2 | From the step's list: `compare_sources` wiring | none until question 1 is answered | none. It has no user in the 76 editions (fact 12) |
-| L3 | From the step's list: `suggest`, first used on the cash identities | S8-E | `test_suggest_finds_the_declared_cash_identities` in `tests/test_cash_checks.py` |
-| L4 | From the step's list: each provisional description is settled by reading one page | S8-J | `test_no_released_table_has_a_provisional_description` in `tests/test_table_catalog.py` |
-| L5 | From decision 24: the cross-edition checks, at WARN | S8-E | `test_the_cross_edition_check_reports_the_16_known_differences_of_table_p1` in `packages/datadesk/tests/core/test_series.py` |
-| P1 | From the head of section 15: every cell is compared with the pinned old release, and every difference is resolved on the page | S8-I | `test_every_cell_of_the_three_tables_matches_the_old_release` in `tests/test_qcmr_names.py` |
+| L2 | From the step's list: `compare_sources` wiring | question 1: the FY2007 piece, or S8-K | `test_a_compared_word_job_reports_each_differing_number` in `packages/datadesk/tests/core/test_parse_plan.py`, for a lost sign, a moved point and a number one source lacks |
+| L3 | From the step's list: `suggest`, first used on the cash identities | S8-E | `test_suggest_finds_the_listed_cash_identities` in `tests/test_cash_checks.py` |
+| L4 | From the step's list: each provisional description is settled by reading one page | S8-I | `test_each_provisional_description_is_settled_by_a_named_page` in `tests/test_evidence.py` |
+| L5 | From decision 24: the cross-edition checks, at WARN | S8-E | `test_the_cross_edition_check_reports_the_16_known_differences_of_table_p1` in `tests/test_series_checks.py` |
+| P1 | From the head of section 15: every cell is compared with the pinned old release, and every difference is resolved on the page | S8-I | `test_every_cell_of_the_three_tables_matches_the_old_release` and `test_the_baseline_is_the_pinned_old_release` in `tests/test_qcmr_names.py` |
+| P2 | From the head of section 15: the whole corpus passes before the release | S8-J | `test_every_edition_of_every_dataset_releases` in `tests/test_qcmr_release_plan.py`, and the recorded `datadesk check` |
 
-C1's tests bind each edition's pages and require the era of fact 5. Each also swaps the caption of
-one era for another's in a copy of a fixture, and requires the era to follow the caption.
+C1's tests require the revenue era and the expense era of each edition, each from its own captions,
+and the twelve months of page 2. Each test also swaps the captions of one grid in a copy of a
+fixture, holds the edition and the other grid fixed, and requires that grid's era alone to follow.
+The scans include the OCR spelling `mergere` (QCASH-Q26).
 
 C3's test takes the caption words out of a copy of page 2 and replaces some of their letters in
 another. It also parses FY2023 Q1 and Q2, whose titles wrap. Its second test gives the parser a page
 with the caption and other rows, and requires `balance_page_not_found`.
 
-C4's tests run at zero tolerance. The edition passes only with an acknowledgment for each of the 14
-cells of fact 20, and the test names the 14. Taking one acknowledgment away stops that edition. The
-first test reads fixtures and the second every held report (shape 2).
+C4's tests run at zero tolerance and require the whole expected set of results, by edition, metric
+and column. Over the 50 that is 1,533 citywide sums, the 14 named failures of fact 21 and 1,519
+passes, with no missing operand. Each failure has an acknowledgment, and taking one away stops its
+edition. The first test reads fixtures and the second every held report (shape 2). S8-H sets the
+scans' expected set from the pages, with Streets as its five divisions and Sanitation apart (fact
+21), and shows C5's WARN on them.
 
-C7a's test follows one month through the editions of its year. It is a projection until the first
-printed cutoff that covers it, and an actual from there.
+C7's first test holds all twelve months, on both cash pages, to a table of the printed cutoffs that a
+person read. Its second asks the same of the release rows, since `plan_release` passes no notes
+today. They include FY2008 Q4, whose June flows are projected and whose June opening balance is an
+actual, and page 2 of FY2013 Q4.
 
-P1's test joins by edition, row and column. A pair may differ only when a line of the table's
-resolved file holds it, with both values, the page and what the page prints. Editions and rows that
-the old release lacks are listed there by kind, one line for each edition (facts 15, 17 and 21).
+P1's first test compares the union of the old and the new cell keys, by edition, row and column. A
+key that one side lacks, or a pair that differs, passes only when the table's resolved file holds
+it, with both values, the page and what the page prints. The old column is mapped by its printed
+caption and never by its tag, since 16 of its tables carry a wrong one (fact 18), and the resolved
+file lists each. The test fails on a dropped cell, an extra cell, and a right number under a wrong
+period. The second test rebuilds the baseline from the old release under its manifest's sha, and
+skips in CI.
 
 ## Shapes the design leaves open
 
@@ -203,37 +224,57 @@ pull request that builds a shape records it in `docs/design.md` and in `docs/dev
 (hard rule 7).
 
 1. **The design is corrected where the archive shows it wrong.** The eras table of section 6 takes
-   the spans of facts 5 and 13. Section 6.2 loses the `(cid:N)` branch and the unlabeled Current
+   the spans of facts 5 and 14. Section 6.2 loses the `(cid:N)` branch and the unlabeled Current
    Year Appropriation. The revenue grid ends at TOTAL CASH RECEIPTS, so the captions after it belong
    to the expense grid.
 2. **Fixtures.** A QCMR page fixture is about 72 KB. The cash and O-2 pages of every edition get
    one, 307 in all. Table O-3 gets one for every page of 14 text editions at most: the six of fact
-   20, and one for each form, caption and sub-block era they miss. The other O-3 pages are read
+   21, and one for each form, caption and sub-block era they miss. The other O-3 pages are read
    whole by `test_each_held_report_gives_table_o3`, which skips in CI, and the owner of the pull
-   request records the run. All 774 pages of O-3 would add about 56 MB.
-3. **One `TableEntry` for each printed table.** Cash is one dataset, `qcmr_cash`, whose rows key on
-   `grid`, `line` and `memo`. O-2 keys on `dept` and `line`, and O-3 on `section` and `metric`
-   (design section 7.1). The measures come from `docs/prototype/vocab/tables.py`, ported and never
-   imported. In O-3 a row override gives `metric=positions` its unit and its point in time.
+   request records the run. All 774 pages of O-3 would add about 56 MB. The tests that count
+   every QCMR fixture, page record and missing response of Table P-1 (`tests/test_scan_lines.py`,
+   `tests/test_archive_inventory.py`, `tests/test_qcmr_positions.py`) keep their counts and digest
+   under P-1's own inventory, and the new tables get inventories of their own.
+3. **Six tables in three datasets.** O-2 is the dataset `qcmr_obligations`, keyed on `dept` and
+   `line`, and O-3 is `qcmr_personal_services`, keyed on `section` and `metric` (design section 7.1).
+   The dataset `qcmr_cash` holds four tables, as the prototype has them: `qcmr_cash_revenue`,
+   `qcmr_cash_expense`, `qcmr_cash_lifecycle` and, on page 2, `qcmr_cash_balances`. Each table has a
+   `TableEntry`, a rows file and a parse job, and the three of page 1 share the functions that find
+   and cut the page. The pull request that adds a table adds its dataset to `data/catalog.toml` and
+   to the tests that pin the catalog, since `check_all` raises `KeyError` without it. Until S8-G and
+   S8-H, the scans of a new dataset are withheld by name. The measures come from
+   `docs/prototype/vocab/tables.py`, ported and never imported. In O-3 a row override gives
+   `metric=positions` its unit and its point in time.
 4. **The printed cutoff is checked, and a record explains a difference.** `scope_for` keeps its
    rule: the period's end, or the month of a CUTOFF note. The cash parser reads the printed cutoff
    and gives a BLOCK `heading_mismatch` when it is not the scope's `actual_through`. Eight
    `[[note]]` records of kind CUTOFF hold the editions of fact 4, each with its page and its printed
-   words. A CUTOFF note names its table, so it counts as used only where a measure reads it (F081).
-   The loader refuses two of one file and table, and one with no `YYYY-MM` (F076). `plan_release`
-   gets the notes, as `check_all` does.
+   words. It counts as used only where a measure reads `actual_through` (F081). The loader refuses
+   two of one file and table, and one with no `YYYY-MM` (F076). `plan_release` gets the notes, as
+   `check_all` does.
 5. **The heading of an O-3 block.** Lone margin digits are dropped. The heading is the line or the
    wrapped lines with no value right before `Full-Time Positions` that a name of the registry
    matches, and every other line with no value in the body is a note. A block whose heading matches
    nothing is BLOCK `unknown_row`. This replaces `_NOTE_START` as the test of a note.
 6. **A component row is told by its parent.** O-2's component rows are listed under their department
    in the rows file, with the years they print. No rule reads a font or an indent (section 17.3).
-   The five identities of fact 14 are exact.
-7. **A name can be limited to a table.** A registry name takes `tables`, as an alias does. The year
-   limits on `Commerce` and `Streets` then hold in P-1 alone (85-6). Each of the eight departments
-   of F049 gets the name that O-2 prints as its official name, and keeps the P-1 abbreviation as an
-   alias. S8-B shows that P-1's files change in those names alone.
+   The sums of fact 15 are exact.
+7. **A name can be limited to a table.** A registry name takes `tables`, as an alias does, and the
+   registry loader reads it. The year limits on `Commerce` and `Streets` then hold in P-1 alone
+   (85-6). Each of the eight departments of F049 gets the name that O-2 prints as its official name,
+   and keeps the P-1 abbreviation as an alias. A release row holds the printed label and the entity
+   id and not the official name, so P-1's files keep their bytes.
 8. **The check layer takes what rows and several tables need.**
+   - A record belongs to a table. `[[note]]` and `[[reading]]` gain `table`, as `[[table_pages]]`
+     has, and the records on `main` are rewritten with it. A dataset's gate counts the records of its
+     own tables as used or unused, so a cash record no longer fails P-1's gate. A word source is
+     used when any table of the file reads it. The loader refuses a record of a table that no
+     dataset has.
+   - A table waits for its own pages. Today one page with no response makes every table of the scan
+     `Waiting`, so a cash page would hold back P-1.
+   - A blank cell of a column that the schema declares sparse needs no note, and a `RowSum` or
+     `ColumnSum` leaves it out, as `PlusIfPrinted` does for a row. A blank in any other column still
+     stops its edition (fact 12).
    - The catalog rule gets the row keys it reads, and runs on a row override and on every
      `RowMeasure` (F080, 64-2). Every `RowMeasure` names a declared row (shape 14 of step 5).
    - A check's relation must fit `Derived.how` (64-8).
@@ -244,34 +285,48 @@ pull request that builds a shape records it in `docs/design.md` and in `docs/dev
      same pull request (67-1). A finding's scope matches the whole sha (67-3).
    - A first row lost to the header is a finding (F029), and a line that holds only footnote marks
      matches no row (F031).
-9. **A rounded sum.** Cash prints one decimal, so its sums use `PerOperand` with 0.05 for each part.
-   A `corrected` reading needs a `PASS` that a wrong last digit would fail, so `unproven_correction`
-   counts a `PerOperand` pass only when the residual plus the last place is out of tolerance
-   (93-11).
+9. **A rounded sum.** Cash prints one decimal, so its sums use `PerOperand(0.1)`, which allows 0.05
+   for each number in the sum. Under it two values of one cell can both pass. So a `PASS` proves a
+   `corrected` reading only when the value Textract read would fail that same check, with the cell's
+   own sign and the strict bound (93-11). Tests take both signs, a total, a part and a residual on
+   the bound.
 10. **A comparison across editions.** The kit gains a cell selector that names an edition, with its
     pin test and the design in the same pull request (hard rule 6). `cross_edition_checks` compares
     one subject in two editions, such as a year-end actual with the next year's prior year, and
     reports at WARN. A projection is never compared with an actual. `qcmr_cash.cross_checks`
     compares page 1's closing with page 2's General at WARN, as the design says.
 11. **Two balances of one subject.** July's opening and the year's opening are one subject in a
-    legacy scan, as are June's closing and the year's. Both rows publish. The monthly cell is
-    canonical, and an exact check holds the annual one to it, so `select_canonical` takes the first
-    declared column where two rows of one edition share a subject. Two that differ in value stop the
-    edition.
-12. **The page records of the scans.** Each of the 26 record files gains a `[[table_pages]]` table
-    for cash, O-2 and O-3, with the pages below and a turn read from the rendered page. One record
-    has one turn, so the build checks every page of a record by eye. `extract_words` reads the store
-    inside `retried` (73-10), and `fixture` and `crops` report an `IntegrityError` (73-14).
-13. **The zero rule** (question 3). It is one more condition of `floored` in the kit, so `assemble`
-    and `verify_cell_provenance` apply it alike. The catalog turns it on for a table, as a floor for
-    a lone zero, and refuses it on a column that no exact check reads. P-1 keeps its floor.
+    legacy scan, as are June's closing and the year's. Both cells publish. The annual column's
+    measure names the monthly column it repeats. That name alone lets two columns share a
+    description, and it requires an exact check that holds the two equal. `select_canonical` then
+    marks the monthly cell. Any other two rows of one edition and one subject still raise.
+12. **The page records of the scans.** S8-F gives each of the 26 record files a `[[table_pages]]`
+    table for O-2 and for each cash table, and S8-H one for O-3, with the pages below and a turn read
+    from the rendered page. One record has one turn, so the build checks every page of a record by
+    eye. `extract_words` reads the store inside `retried` (73-10), and `fixture` and `crops` report
+    an `IntegrityError` (73-14).
+13. **The zero rule** (question 3). It works as decision 36's corrections do. `floored` keeps a lone
+    `0` of confidence 50 or more as an `Amount` in a table whose catalog entry says so, and
+    `assemble` and `verify_cell_provenance` apply it alike. `check_all` then gives a BLOCK
+    `unproven_zero` for each such cell that no exact BLOCK check reads and passes, so it needs a
+    reading. A WARN check, a missing operand and an acknowledged failure prove nothing. P-1 keeps its
+    floor.
 14. **Reading marks, and an empty lane, wait for a page.** A record names the marks of its cell
     (87-7, 87-8) only if a cut cell of the new pages holds one. An empty lane (QCASH-Q35) is built
     only if a required caption prints over no value. No text edition prints either. Most likely is
-    `Mergers` on a legacy scan. If no scan does, S8-H rewrites the two notes for step 9.
-15. **The old release's cells.** `baseline/` gets one file for each table with one line for each
-    printed row, its cells in column order. One line for each cell, as P-1 has, would be about 17
-    MB.
+    `Mergers` on a legacy scan. If no scan does, S8-G rewrites the two notes for step 9.
+15. **The old release's cells.** `baseline/` gets one file for each printed table with one line for
+    each printed row, its cells in column order under their printed captions. One line for each cell,
+    as P-1 has, would be about 17 MB.
+16. **What `suggest` can find.** It tries sums and differences of adjacent columns, children sums and
+    column sums (design section 3.1). On the cash pages that is the twelve months against the total,
+    the estimates against the total and the accruals, the revenue and disbursement totals, the
+    lifecycle's sums and page 2's fund totals. It cannot find that a month opens with the last
+    month's closing, or that page 1 equals page 2. The test lists both kinds.
+17. **What settles a description.** `docs/evidence/descriptions/qcmr.tsv` holds one line for each
+    column that the prototype marks provisional, with the edition and page read, the printed caption,
+    the meaning, and the sum on that page that shows it. The test holds each line's meaning to the
+    declared measure.
 
 ## Pull requests
 
@@ -281,27 +336,37 @@ One GitHub stack, bottom first. Each pull request also touches `docs/design.md`,
 `packages/checkedtables/tests/test_library_shape.py` for the kit types and lists it changes,
 `tests/test_purity.py` for the outside names its pure modules import, and `CLAUDE.md` when it adds a
 command. Paths below drop `packages/` and the `src` folders. Each shows the pinned data files of the
-released datasets unchanged, or stops. S8-B alone changes P-1's, in the names of shape 7.
+two released datasets unchanged, or stops.
 
-### S8-A, `step-08/a-checks`: the check layer takes rows and several tables
+A run that reads the bucket needs the four `DATADESK_R2_*` settings, a spend the three
+`DATADESK_TEXTRACT_*`, the release `DATADESK_R2_RELEASE_BUCKET`, and the held tests
+`DATADESK_HELD_PDFS`. A worktree has no `.env`, so a run names the main checkout's. A recorded run
+shows its count of tests, since a held test with no folder skips.
 
-Builds on `main`. `feat(checkedtables): check row overrides and cells of several tables`.
+### S8-A, `step-08/a-checks`: checks and records take several tables of one file
 
-- Files: `checkedtables/checks/`, `checkedtables/rows.py`, `datadesk/core/vocab.py`,
-  `core/tables/catalog.py`, `core/checks/run.py`, `core/acks_migrate.py`, `shell/loaders/acks.py`,
-  `data/acks/`, their tests.
-- Builds shape 8. Closes F007 and F075, two lines of `coverage.tsv`. Proves each item with the input
-  its follow-up gives. P-1 and the obligation history keep their gates and their bytes.
+Builds on `main`. `feat(checkedtables): check row overrides and several tables of one file`.
+
+- Files: `checkedtables/checks/`, `checkedtables/rows.py`, `columns.py`, `datadesk/core/vocab.py`,
+  `core/tables/catalog.py`, `core/context.py`, `core/rowschemas.py`, `core/measures.py`,
+  `core/checks/run.py`, `core/records.py`, `core/parse_plan.py`, `core/acks_migrate.py`,
+  `shell/loaders/`, `data/acks/`, `data/records/`, their tests, `tests/test_table_catalog.py`,
+  `tests/test_qcmr_positions.py`.
+- Builds shape 8, and the named column of shape 11. Closes F007 and F075, two lines of
+  `coverage.tsv`. Proves each item with the input its follow-up gives. Proves with records of three
+  tables on one file that each gate counts its own, and that a record left unused stops its own
+  dataset alone.
 
 ### S8-B, `step-08/b-obligations`: Table O-2 of the 50 text editions
 
 Builds on S8-A. `feat(datadesk): parse and check Table O-2 from FY2014 Q3`.
 
 - Files: `datadesk/core/tables/qcmr_obligations.py`, `qcmr_common.py`, `catalog.py`,
-  `core/registry/`, `core/vocab.py`, `data/rows/qcmr_obligations.toml`, `data/registry/`,
-  `data/acks/qcmr_obligations/`, 103 word fixtures, `tests/test_qcmr_obligations.py`,
-  `tests/test_obligations_checks.py`, `tests/test_registry_data.py`.
-- Owns C6 and L1. Builds shapes 6 and 7, with the six acknowledgments of fact 14. Proves that no
+  `core/registry/`, `core/vocab.py`, `shell/loaders/registry.py`, `data/catalog.toml`,
+  `data/rows/qcmr_obligations.toml`, `data/registry/`, `data/acks/qcmr_obligations/`, 103 word
+  fixtures, `tests/test_qcmr_obligations.py`, `tests/test_obligations_checks.py`,
+  `tests/test_registry_data.py`, the catalog's tests, the three inventory tests of shape 2.
+- Owns C6 and L1. Builds shapes 2, 6 and 7, with the six acknowledgments of fact 15. Proves that no
   ink is lost, that each department seam has paired fixtures, and that a number moved one row or one
   column fails a check.
 
@@ -309,12 +374,12 @@ Builds on S8-A. `feat(datadesk): parse and check Table O-2 from FY2014 Q3`.
 
 Builds on S8-B. `feat(datadesk): parse and check Table O-3 from FY2014 Q3`.
 
-- Files: `datadesk/core/tables/qcmr_personal_services.py`, `catalog.py`,
+- Files: `datadesk/core/tables/qcmr_personal_services.py`, `catalog.py`, `data/catalog.toml`,
   `data/rows/qcmr_personal_services.toml`, `data/registry/`, `data/acks/qcmr_personal_services/`,
   the fixtures of shape 2, `tests/test_qcmr_personal_services.py`,
   `tests/test_personal_services_checks.py`, `tests/test_held_reports.py`.
 - Owns C4a and C5. Builds shape 5 and O-3's half of shape 3. Adds 44 acknowledgments, the 14 sums
-  and the 30 differences of fact 20. Proves that a note never becomes a heading, and that a block
+  and the 30 differences of fact 21. Proves that a note never becomes a heading, and that a block
   whose heading is taken away stops its edition.
 - Runs, recorded: the held test on the 50.
 
@@ -324,9 +389,10 @@ Builds on S8-C. `feat(datadesk): parse and check the cash flow pages from FY2014
 
 - Files: `datadesk/core/tables/qcmr_cash.py`, `catalog.py`, `core/measures.py`, `core/records.py`,
   `release/plan.py`, `checks/run.py`, `shell/loaders/records.py`, `checkedtables/checks/`,
-  `data/rows/qcmr_cash.toml`, `data/acks/qcmr_cash/`, 100 word fixtures, `tests/test_qcmr_cash.py`,
-  `tests/test_cash_checks.py`.
-- Owns C1a, C3 and C7a. Builds shapes 1, 4 and 9, with the 33 acknowledgments of fact 8. Rewrites
+  `data/catalog.toml`, four files in `data/rows/`, `data/registry/` with the taxes that the rows
+  name, `data/acks/qcmr_cash/`, 100 word fixtures, `tests/test_qcmr_cash.py`,
+  `tests/test_cash_checks.py`, the catalog's tests.
+- Owns C1a, C3 and C7a. Builds shapes 1, 3, 4 and 9, with the 33 acknowledgments of fact 8. Rewrites
   the definition of `budget_basis`, which leaves out Not Accrued (F082). Proves that the backtick
   and a margin digit change no number.
 
@@ -335,34 +401,36 @@ Builds on S8-C. `feat(datadesk): parse and check the cash flow pages from FY2014
 Builds on S8-D. `feat(datadesk): compare one subject across editions and suggest checks`.
 
 - Files: `checkedtables/checks/`, `checkedtables/suggest.py`, `datadesk/core/checks/series.py`,
-  `checks/run.py`, `shell/report.py`, `shell/cli.py`, their tests, `tests/test_cash_checks.py`.
-- Owns L3 and L5. Builds shape 10. Proves that `suggest` gives every declared cash identity on a
-  clean page, gives none that fails there, and adds no check. Reports the cross-edition differences
-  of the three new tables by count, for the owner.
+  `core/tables/qcmr_cash.py`, `checks/run.py`, `shell/report.py`, `shell/cli.py`, their tests,
+  `tests/test_cash_checks.py`.
+- Owns L3 and L5. Builds shapes 10 and 16. Proves that `suggest` gives no identity that fails on the
+  page and adds no check, and that a changed General balance on page 2 gives one WARN. Reports the
+  cross-edition differences of the three new tables by count, for the owner.
 
-### S8-F, `step-08/f-ocr`: Textract responses for the declared pages
+### S8-F, `step-08/f-ocr`: Textract responses for cash and Table O-2
 
-Builds on S8-E. `feat(datadesk): declare and read the QCMR pages of the 26 scans`.
+Builds on S8-E. `feat(datadesk): declare and read the cash and O-2 pages of the 26 scans`.
 
 - Files: `data/records/qcmr/`, `shell/run_parse.py`, `shell/cli.py`, their tests,
-  `tests/test_scan_lines.py`.
-- Builds shape 12. Proves that P-1 plans no new page and that its word keys still find their
-  archived responses. Before the spend, the owner agent renders each declared page, confirms its title by eye
-  and reads its turn.
-- Runs, recorded, each after the owner's go in that session: `datadesk ocr`, which must plan 427,
-  then the same with `--spend`. The pull request records the pages that Textract billed, and the
-  count of cells under the floor beside fact 3.
+  `tests/test_archive_inventory.py`.
+- Builds shape 12. Proves that P-1 still parses in the 26 while the new pages wait, and that its 52
+  responses are not planned again. Before the spend, the owner agent renders each declared page,
+  confirms its title by eye and reads its turn.
+- Runs, recorded: `datadesk ocr`, which must print exactly the 104 pages of the list below. Then,
+  after the owner's go for the calls and the bucket writes, the same with `--spend`. The pull request
+  records the pages that Textract billed, and the count of cells under the floor beside fact 3.
 
 ### S8-G, `step-08/g-scans`: cash and Table O-2 of the 26 scans
 
 Builds on S8-F. `feat(datadesk): parse the cash pages and Table O-2 of the scanned editions`.
 
 - Files: `checkedtables/assemble.py`, `lex.py`, `records.py`, `datadesk/core/tables/`,
-  `core/vintage.py`, `data/records/qcmr/`, `data/rows/`, `data/registry/`, `data/acks/`, 104 word fixtures,
-  `tests/test_qcmr_cash.py`, `tests/test_qcmr_obligations.py`, `tests/test_cash_checks.py`.
-- Owns C1b and C7b. Builds shapes 11, 13 and 14. Proves that a wrong zero stops its edition, that
-  every reading and note is used, and that debris in the margin of FY2008 Q4 joins no cash row
-  (QCASH-Q16).
+  `core/vintage.py`, `core/parse_plan.py`, `core/checks/run.py`, `release/provenance.py`,
+  `data/catalog.toml`, `data/records/qcmr/`, `data/rows/`, `data/registry/`, `data/acks/`, 104 word
+  fixtures, `tests/test_qcmr_cash.py`, `tests/test_qcmr_obligations.py`, `tests/test_cash_checks.py`.
+- Owns C1b and C7b. Builds shapes 11, 13 and 14. Proves that a wrong zero stops its edition, that a
+  zero in no exact check needs a reading, that every reading and note is used, and that debris in the
+  margin of FY2008 Q4 joins no cash row (QCASH-Q16).
 - Runs, recorded: `datadesk readings` for the sheets. The owner checks them before the release.
 
 ### S8-H, `step-08/h-scans-o3`: Table O-3 of the 26 scans
@@ -370,32 +438,47 @@ Builds on S8-F. `feat(datadesk): parse the cash pages and Table O-2 of the scann
 Builds on S8-G. `feat(datadesk): parse Table O-3 of the scanned editions`.
 
 - Files: as S8-G for O-3, with the fixtures of four scans at most, `tests/test_held_reports.py`.
-- Owns C4b. Proves the block rule on a scan with Streets' italic divisions and with `(See footnote
-  above)` inside a block. Nothing above this pull request needs O-3 scans, so it can be dropped
-  whole.
-- Runs, recorded: the held test on the 76, and the reading sheets.
+- Owns C4b. Declares the 323 pages of O-3 itself. Proves the block rule on a scan with Streets'
+  italic divisions and with `(See footnote above)` inside a block, and that the prior-year zero of a
+  sub-department takes a reading (FY2012 Q4, Chronic Disease Control). Nothing above this pull
+  request needs O-3 scans, so it can be dropped whole.
+- Runs, recorded: `datadesk ocr`, which must print exactly the 323 pages, the same with `--spend`
+  after the owner's go, the held test on the 76, and the reading sheets.
 
 ### S8-I, `step-08/i-names`: evidence that each number has the right name
 
 Builds on S8-H. `test(datadesk): hold the three tables to the old release and to labeled pages`.
 
-- Files: `docs/evidence/baseline/`, `resolved/`, `labeled/`, `crops/`, `tests/test_qcmr_names.py`,
-  `tests/test_evidence.py`.
-- Owns P1. Builds shape 15. Tests and evidence alone. The labeled file of each table ties cells of
-  one page of each layout, scans included, to their row labels and captions. Shows P1's test failing
-  on two departments swapped in one edition.
+- Files: `docs/evidence/baseline/`, `resolved/`, `labeled/`, `crops/`, `descriptions/`,
+  `datadesk/core/measures.py`, `tests/test_qcmr_names.py`, `tests/test_evidence.py`.
+- Owns P1 and L4. Builds shapes 15 and 17. Evidence, and the descriptions it settles. The labeled
+  file of each table ties cells of one page of each layout, scans included, to their row labels and
+  captions. Shows P1's test failing on two departments swapped in one edition.
 - Stops for the owner's look at the rendered pages and the sheets of S8-G and S8-H.
 
 ### S8-J, `step-08/j-release`: the release of the three tables
 
 Builds on S8-I. `feat(datadesk): release the QCMR cash, O-2 and O-3 tables`.
 
-- Files: `data/catalog.toml`, `datadesk/core/vocab.py`, `release/`, `tests/test_table_catalog.py`,
-  `tests/test_qcmr_release_plan.py`, `tests/test_canary.py`.
-- Owns L4. Closes 69-12: the new tables give `rows.py`, `vintage.py` and `proof.py` inputs that tell
-  each listed mutant apart. Proves that two plans of the release are byte-equal and that each
-  edition releases by its own gate. Lists every call the owner may overturn in one place.
-- Runs, recorded, each after the owner's go: `datadesk release <id>`, then with `--publish`.
+- Files: `data/catalog.toml`, `datadesk/core/vocab.py`, `release/`, `tests/test_qcmr_release_plan.py`,
+  `tests/test_canary.py`.
+- Owns P2. Its test plans a release of the whole corpus and requires 323 passing gates in five
+  datasets: 76 editions each of P-1, O-2, O-3 and cash, and 19 of the obligation history. Without
+  O-3's scans it is 297, and with no scans 245. It breaks one edition's gate, and requires that
+  edition of that dataset named as left out and every other one released. Closes 69-12, since the new
+  tables give `rows.py`, `vintage.py` and `proof.py` inputs that tell each listed mutant apart.
+  Proves that two plans of the release are byte-equal. Lists every call the owner may overturn in one
+  place.
+- Runs, recorded: `datadesk check` on the archive, with every gate passing, then `datadesk release
+  <id>`, and after the owner's go the same with `--publish`.
+
+### S8-K, `step-08/k-fy2007-cash`: only if question 1 is answered that way
+
+Builds on S8-J. `feat(datadesk): compare two word sources and read the cash pages of FY2007`.
+
+- Files: `datadesk/core/words_audit.py`, `parse_plan.py`, `shell/run_parse.py`,
+  `data/catalog.toml`, `data/index.jsonl`, `data/records/qcmr/`, their tests.
+- Owns C2 and L2. It needs its own count of pages to read and its own go to spend.
 
 ## The pages of the 26 scans
 
@@ -421,12 +504,11 @@ on their side in nearly every scan, and S8-F reads each turn.
 
 ## Risks to probe
 
-1. **New declared pages may move P-1's word keys.** A scan reads its declared pages alone (design
-   section 3.2). If the key of a file covers all of them, the P-1 envelopes would look missing and
-   `datadesk ocr` would plan them again. S8-F proves the plan holds 427 pages and none of P-1's 52
-   before any spend.
-2. **The estimates of fact 3 are of other bytes.** S8-F reports the real counts before S8-G and S8-H
-   record a reading.
+1. **The page list is the spend.** A wrong page costs a call. S8-F and S8-H hold the printed list of
+   `datadesk ocr` to the declared pages, page by page, before any call. Each response has a key of
+   its own page and turn, so P-1's 52 are found as before.
+2. **The estimates of fact 3 are of other bytes.** S8-F and S8-H report the real counts before a
+   reading is recorded.
 3. **The unlabeled subtotal of the legacy cash pages** (fact 7). Nobody has said what it adds. S8-G
    finds the sum it equals on every page that prints it. If no one sum holds, the line publishes
    nothing and is a question for the owner.
@@ -441,7 +523,7 @@ on their side in nearly every scan, and S8-F reads each turn.
 7. **A misread above the floor.** A check must catch it. In cash a rounded sum of 12 months passes
    with a last digit that is wrong by a few tenths, so a wrong last digit can publish. P1's
    comparison is the second net, and covers every scanned cash edition.
-8. **Old errors that look like ours.** Facts 10, 17 and the old cutoffs of fact 4 all differ from
+8. **Old errors that look like ours.** Facts 10, 18 and the old cutoffs of fact 4 all differ from
    the old release on purpose. P1 resolves each on the page.
 9. **CI time.** CI runs about 8 minutes today and reads 314 fixtures. The plan adds about 450. S8-D
    and S8-G record the time, and split the job if it passes 15 minutes.
@@ -466,6 +548,40 @@ where each note that names step 8 goes.
 | "The compared source of a word job", the FY2007 reports, clause 7 of the reading rule and clause 8 on a text layer | the FY2007 piece of question 1, with a note that names fact 11 |
 
 Two notes are new. For the FY2007 piece, the annual wage tax of FY07 Q4 reads 1,165.9 and the old
-release has 1,185.9 (fact 11). For step 13, a page that shows each table's editions by fiscal year
-and what is missing, which the owner asked about on December 15, 2026, has its natural source in the
-manifest's editions and withheld entries.
+release has 1,185.9 (fact 11). For step 13, the owner asked on December 15, 2026 whether a page that
+shows entities over time, their fiscal years and the gaps would help. The manifest's editions and
+withheld entries are its natural source.
+
+## Codex review
+
+Codex reviewed this plan at `3e2c16c9` on December 15, 2026 and raised 16 findings, 11 of them
+blocking (`.codex-review/step-08-plan-3e2c16c9.md`, kept out of git). Each was confirmed by a run or
+a quote, and the plan above is revised for all of them.
+
+| Finding | What the plan now says |
+|---|---|
+| 1. FY07 Q4 and `compare_sources` had no owner | Question 1 gives both clauses an owner and a test under either answer |
+| 2. Tables came before their datasets | Each table's pull request adds its dataset (shape 3) |
+| 3. A cash record failed P-1's gate | A record names its table (shape 8) |
+| 4. Tests that count every QCMR fixture would break | P-1 keeps its own inventory (shape 2) |
+| 5. A wrong zero could publish, since not every O-3 cell is in an exact check | Each zero needs a check that passes on that cell (shape 13) |
+| 6. The rounded correction rule tested one direction | The value Textract read must fail the same check (shape 9) |
+| 7. C1 let the expense era follow the year | Each grid's era is tested alone |
+| 8. C4 could pass with a sum missing | The whole expected set of sums is required |
+| 9. C7 followed one month | All twelve months, both pages and the release rows |
+| 10. P1 could miss a cell or keep a wrong column meaning | The union of keys, matched by printed caption |
+| 11. S8-J could pass with a dataset absent | P2 requires 323 passing gates |
+| 12. An official name does not change P-1's files | Shape 7 says so |
+| 13. The cash tables, blanks and taxes were not named | Shapes 3 and 8, and S8-D's files |
+| 14. Two balances would share a description | The annual column names the one it repeats (shape 11) |
+| 15. The tests of `suggest` and of the descriptions proved little | Shapes 16 and 17 |
+| 16. The smaller OCR options did not work | Each run declares its own pages (S8-F and S8-H) |
+
+The plan differs from Codex on one point. Codex asks for the owner's answer to question 1 before the
+plan is complete. The plan asks it before the build, as `docs/plans/README.md` says of a question
+only the owner can answer.
+
+Three things came out of confirming them. The cash pages leave 2,669 cells blank in the text
+editions, each of which would have needed a note (fact 12). The old release files O-2's prior-year
+actual under the wrong meaning in 15 editions (fact 18). One missing response holds back every table
+of a scan (shape 8).
