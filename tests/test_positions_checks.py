@@ -1100,7 +1100,7 @@ def test_the_forty_cells_of_fy2008_q2_take_the_values_of_the_plan() -> None:
     ] == []
 
 
-NUMBER = r"-?\d{1,3}(?:,\d{3})*"
+NUMBER = r"(?<![\d,])-?\d(?:,?\d)*"
 SPELLED = re.compile(
     rf"(?:{NUMBER} [+-] )+{NUMBER} = {NUMBER}|\d+ rows of its column add to {NUMBER}"
 )
