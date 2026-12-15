@@ -304,3 +304,22 @@ def test_each_gate_counts_the_records_of_its_own_tables_of_a_file_of_three() -> 
             ("d_gamma", []),
         ]
         assert [each.gate.passed for each in checked] == [True, False, True]
+
+
+def test_a_word_source_is_used_when_any_table_of_its_file_read_it() -> None:
+    sha = Sha256("a" * 64)
+    compared = WordSourcePlan("compared", sha, (34,), SourceKind.OCR, SourceKind.TEXT_LAYER, "r")
+    (file,) = records_of_three(sha).files
+    records = RepoRecords((replace(file, word_sources=(compared,)),))
+    with pytest.MonkeyPatch.context() as monkeypatch:
+        repo = replace(three_tables(monkeypatch), records=records)
+        own = {n: frozenset({f"{n}_pages", f"{n}_blank", f"{n}_read"}) for n in THREE}
+        read = {**own, "alpha": own["alpha"] | {"compared"}}
+        checked = check_all([parsed_of(sha, n, read[n]) for n in THREE], repo)
+        assert [(each.dataset, each.gate.findings) for each in checked] == [
+            (f"d_{n}", ()) for n in THREE
+        ]
+        unread = check_all([parsed_of(sha, n, own[n]) for n in THREE], repo)
+        assert [[f.subject for f in each.gate.findings] for each in unread] == [
+            ["aaaaaaaa:compared"]
+        ] * 3

@@ -97,8 +97,9 @@ def check_all(parsed: Sequence[ParsedDocument], repo: RepoSnapshot) -> tuple[Che
     ``docs/reviews/codex-2026-12-03.md``). Each record of the edition's file and of a table of
     the dataset whose id no `Parsed` result of the dataset used is a BLOCK ``unused_record``
     finding on that edition's gate alone, so a record of another table of the file never stops
-    this dataset. A word source holds for the whole file, so each dataset's gate counts it. The
-    `ocr_source` of a scan counts as used, since the plan read the scan's words through it.
+    this dataset. A word source holds for the whole file, so each dataset's gate counts it, and
+    it is used when a parse of any table of the file used it. The `ocr_source` of a scan counts
+    as used, since the plan read the scan's words through it.
 
     Each corrected `Amount` of the edition's tables that no PASS result reads, that a
     MISSING_TOTAL result or a FAIL result of severity WARN reads, or that is the total of a FAIL
@@ -145,13 +146,19 @@ def check_all(parsed: Sequence[ParsedDocument], repo: RepoSnapshot) -> tuple[Che
     """
     indexed = _indexed(repo)
     editions: dict[tuple[str, EditionKey], list[ParsedDocument]] = {key: [] for key in indexed}
+    read: dict[Sha256, frozenset[str]] = {}
     for document in parsed:
         key = (entry(document.table).dataset, document.version.edition)
         editions.setdefault(key, []).append(document)
-    return tuple(
-        _checked(key[0], documents[0].version if documents else indexed[key], documents, repo)
-        for key, documents in sorted(editions.items())
-    )
+        sha = document.version.sha256
+        read[sha] = read.get(sha, frozenset()) | _used(document.result)
+    checked: list[CheckedEdition] = []
+    for key, documents in sorted(editions.items()):
+        version = documents[0].version if documents else indexed[key]
+        checked.append(
+            _checked(key[0], version, documents, repo, read.get(version.sha256, frozenset()))
+        )
+    return tuple(checked)
 
 
 def _indexed(repo: RepoSnapshot) -> dict[tuple[str, EditionKey], DocumentVersion]:
@@ -173,10 +180,13 @@ def _checked(
     version: DocumentVersion,
     documents: Sequence[ParsedDocument],
     repo: RepoSnapshot,
+    read: frozenset[str],
 ) -> CheckedEdition:
     """Check one edition of one dataset from the parses of its file, of which there may be none.
 
     `version` is the file of the parses, or the edition's current version when none is given.
+    `read` holds the ids of the records that any parse of the file used, of every dataset, so
+    a word source that another dataset's table read counts as used here.
     """
     if len(files := sorted({document.version.sha256 for document in documents})) > 1:
         named = ", ".join(sha[:8] for sha in files)
@@ -192,6 +202,7 @@ def _checked(
     checked = run_checks(tables, checks)
     records = records_for(repo.records, version.sha256, version.edition.period)
     used = frozenset(record for document in documents for record in _used(document.result))
+    used |= {source.id for source in records.word_sources if source.id in read}
     if (source := ocr_source(records)) is not None:
         used |= {source.id}
     ran = bool(documents) and not any(isinstance(d.result, Waiting) for d in documents)
