@@ -612,17 +612,11 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
     `shell/report.py` uses `format(value, "f")` (73-21, pull request 73).
 - **What step 7 leaves for the step 8 plan** (December 11, 2026, S7-I, from shape 14 of
   `docs/plans/step-07.md`).
-  - The compared source of a word job. A scan's `WordSourcePlan` has no compared source, and
-    `run_parse_job` runs no `compare_sources` (design section 3.2). The cash pages declare one
-    word source per page and compare where a record asks.
-  - The rest of the reading rule. Step 7 built clauses 1 to 6 of design section 16.2, and
-    clause 8 on an OCR page (shape 10). Clause 7, clause 8 on a text layer and the marks of an
-    `Unreadable` cell wait for the cash pages that print them (decision 18).
+  - The marks of an `Unreadable` cell wait for the page that prints one (decision 18). The note on the
+    FY2007 reports, at the end of this file, has the rest of the reading rule.
   - A second CUTOFF note of one file. `scope_for` raises `ValueError` for two CUTOFF notes of
     one file or one that gives no `YYYY-MM`, where the records loader should refuse them as a
     finding first (F076, pull request 60).
-  - The FY2007 reports. The City's feed lists three FY2007 reports, and its 2010 page a fourth.
-    Step 7 indexes none of them, and step 8's check names FY07 Q4 (fact 17).
 - **Two cash balances of one edition share a subject, a note for the step 8 plan** (December 3,
   2026, the derived-period fix, finding 9 of `docs/reviews/codex-2026-12-03.md`). In the
   prototype's cash meanings, July's opening balance and the annual opening balance are one
@@ -722,3 +716,18 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
     call on the manifest, the owner answered "Go on all three" on December 3, 2026 (decision
     28). That this dates a change at its later period
     and a percent of budget by its actual is the planning hub's reading and not his words.
+- **The FY2007 reports, and the comparison of two word sources, a piece of work before step 13**
+  (December 15, 2026, the step 8 plan, decision 43). It needs a plan of its own. It archives the
+  FY2007 reports and reads Table P-1, O-2, O-3 and the cash pages from them, and wires
+  `compare_sources` in `plan_parse` and `run_parse_job` (design section 3.2).
+  - The City's feed lists `quarterly-cm-report-200612.pdf`, `-200703.pdf` and `-200706.pdf`, and its
+    2010 page a fourth. The saved folder holds none of them.
+  - It takes the clause "FY07 Q4 reports exactly three source disagreements, and three readings clear
+    them" from step 8, with the count of the archived file. The old cut
+    (`qcmr/cash/FY07_Q4.pdf`) and its old Textract response give 140 under the rule of any differing
+    character, 129 on page 1 and 11 on page 2. The archived report may have no text layer at all.
+  - Textract's 65.8 and 108.7 there print as 85.8 and 109.7, and each fails a row sum and a column
+    sum. The annual wage tax reads 1,165.9 to the planner, and the twelve months, the column and the
+    budget line agree. The old release has 1,185.9 (QCASH-Q22, Q23). A person reads that cell again
+    on the archived page.
+  - Clause 7 of the reading rule, and clause 8 on a text layer, wait for it (design section 16.2).

@@ -3,19 +3,19 @@
 Build step 8 of `docs/design.md` section 15 adds the rest of the Quarterly City Manager's Report:
 the General Fund cash flow pages, Table O-2 (obligations by department) and Table O-3 (full-time
 positions and Class 100 by department). It covers the 76 editions the index holds, FY2008 Q1 to
-FY2026 Q4. It is for the owner, who answers the three questions below, checks the readings of the
-scans and decides the release, and for the Build sessions. Ten pull requests stack in the order
-S8-A to S8-J.
+FY2026 Q4. It is for the owner, who checks the readings of the scans and decides the release, and
+for the Build sessions. Ten pull requests stack in the order S8-A to S8-J.
 
-The step's check, as the design words it: "cash eras are chosen by captions in every edition. FY07
+The step's check, as the design worded it at `9fa96cc`: "cash eras are chosen by captions in every edition. FY07
 Q4 reports exactly three source disagreements, and three readings clear them. Page 2 is found by
 its rows in editions with a damaged caption. O-3 citywide sums are exact; `parent_is_sub_blocks`
 runs at WARN. O-2's nine columns have nine descriptions. A cash month is actual in the edition
 whose cutoff covers it and a projection in the editions before."
 
-One clause looks wrong. On the only copy at hand, FY07 Q4 gives 140 source disagreements and not
-three (fact 11). Question 1 asks the owner what to do with it, before the build starts. The clause
-stays as it is until he answers.
+On the only copy at hand, FY07 Q4 gives 140 source disagreements and not three (fact 11), and no
+FY2007 report is archived. The owner's answer 1 moves that clause and `compare_sources` to a later
+piece of work on FY2007, and design section 15 now says so (decision 43). Every other clause is this
+step's.
 
 ## Track
 
@@ -35,10 +35,11 @@ found with Tesseract and then looked at, so their facts are of the page and not 
    to FY2026 Q4, and 26 are scans, FY2008 Q1 to FY2014 Q2. The index holds no FY2007 report.
 2. The 26 scans need 427 pages of OCR: 52 of cash, 52 of O-2 and 323 of O-3. The page numbers are
    in "The pages of the 26 scans" below. Table P-1's archived responses cover none of them.
-3. Textract reads a lone `0` with low confidence. The old repo's responses for its own cuts of
+3. Most cells that Textract is unsure of hold a zero. The old repo's responses for its own cuts of
    these editions give 2,417 number words under the floor of 95 (decision 8) on 166 pages. 1,973
    of them are a lone `0` and 199 a lone `O` or `o`. Scaled to 427 pages that is about 4,350
-   cells, of which about 330 are neither. These are estimates, since the City's files are other
+   cells, of which about 330 are neither. Most zeros read well: in O-2 and O-3 the 1,973 are 28% of
+   7,089 lone zeros, and 4 read under 50. These are estimates, since the City's files are other
    bytes.
 
 **Cash**
@@ -120,30 +121,23 @@ found with Tesseract and then looked at, so their facts are of the page and not 
 22. The old release holds 40 of the 76 editions: Q4 alone to FY2019, then every quarter. Where
     both hold a text edition they agree but for 22 cells of FY2023 Q2 that the old one lacks.
 
-## Questions for the owner
+## The owner's answers
 
-The plan is written on the recommended answer to each. Another answer changes only the pull
-requests named.
+On December 15, 2026 the Plan session put three recommendations in one message and asked: "Do you
+accept all three recommendations: moving FY2007 to a later piece, planning both Textract runs, and
+accepting zeros that an exact sum proves?" He answered "Yes, accept all three". Design section 16
+holds each one with what he was shown.
 
-1. **What happens to the FY07 Q4 clause and to `compare_sources`?** No FY2007 report is archived, the
-   count on the old cut is 140 (fact 11), and no edition the index holds needs the comparison (fact
-   13). *Recommended:* take both out of step 8, and give FY2007 one later piece of work, before step
-   13. It archives the FY2007 reports, wires `compare_sources`, takes the clause's count from the
-   archived file, and reads all four tables. *Or:* S8-K on top of the stack does the same for cash
-   alone, after he lets the files be saved through his Chrome.
-2. **May the build spend about $6.41 on 427 Textract pages and write the responses to the archive
-   bucket?** [AWS lists](https://aws.amazon.com/textract/pricing/) $0.015 a page for tables. The
-   pages come in two runs, 104 for cash and O-2 (S8-F, about $1.56) and 323 for O-3 (S8-H, about
-   $4.85). *Recommended:* yes, both. *Or:* the first alone, which drops S8-H and starts O-3 at
-   FY2014 Q3. *Or:* neither, which drops S8-F to S8-H. He still gives his go at each run (hard rule
-   8).
-3. **May a lone `0` under the confidence floor count as read when a sum proves it?** About 4,350
-   cells would otherwise each need a person's reading, and about 4,000 of those are a zero or the
-   letter O (fact 3). *Recommended:* yes, for a word that is exactly `0` with a confidence of 50 or
-   more, in a cell that an exact check reads and passes. A zero that no such check passes still needs
-   a reading, as the prior-year zeros of O-3's sub-departments do. So does the letter `O` (decision
-   34). That leaves 760 readings or more, against P-1's 408, and S8-F and S8-H count them. It narrows
-   decision 8, so it is his call. *Or:* keep the floor, and he checks sheets of about 4,350 crops.
+| # | Answer | Decision |
+|---|---|---|
+| 1 | FY2007, the FY07 Q4 clause and `compare_sources` leave step 8 for one later piece of work, before step 13. It archives the FY2007 reports, wires the comparison, takes the clause's count from the archived file, and reads all four tables | 43 |
+| 2 | The build plans both Textract runs: 104 pages of cash and O-2 (S8-F, about $1.56) and 323 of O-3 (S8-H, about $4.85), at [AWS's listed](https://aws.amazon.com/textract/pricing/) $0.015 a page. He still gives his go at each run (hard rule 8) | 44 |
+| 3 | A faint lone `0` counts as read when an exact sum proves it. That leaves 760 readings or more, by the estimate of fact 3, in place of about 4,350 | 45 |
+
+Two limits of answer 3 are this plan's and were not in the message. The word must be exactly `0` with
+a confidence of 50 or more, and the letter `O` still needs a reading (decision 34). The message also
+said that Textract "is unsure of most lone zeros", which is wrong (fact 3). The counts he was shown
+do not rest on it.
 
 **Calls the owner may overturn.** The build makes these, and he reads them before the release.
 
@@ -172,7 +166,7 @@ Root tests are in `tests/`. "The 50" are the text editions and "the 26" the scan
 |---|---|---|---|
 | C1a | Cash eras are chosen by captions, the 50 | S8-D | `test_each_text_edition_takes_its_cash_eras_from_its_captions` in `tests/test_qcmr_cash.py` |
 | C1b | The same, the 26 | S8-G | `test_each_scan_takes_its_cash_eras_from_its_captions`, same file |
-| C2 | FY07 Q4 reports exactly three source disagreements, and three readings clear them | question 1: the FY2007 piece, or S8-K | `test_fy07_q4_reports_its_source_disagreements_and_its_readings_clear_them` in `tests/test_qcmr_cash.py`, with the count of the archived file |
+| C2 | FY07 Q4 reports exactly three source disagreements, and three readings clear them | the FY2007 piece (decision 43) | not this step's |
 | C3 | Page 2 is found by its rows in editions with a damaged caption | S8-D | `test_page_2_is_found_by_its_rows_when_its_caption_is_damaged` and `test_a_page_without_the_balance_rows_is_not_page_2` in `tests/test_qcmr_cash.py` |
 | C4a | O-3 citywide sums are exact, the 50 | S8-C | `test_the_citywide_rows_are_the_exact_sums_of_the_departments` in `tests/test_personal_services_checks.py`, and `test_each_held_report_gives_table_o3` in `tests/test_held_reports.py` |
 | C4b | The same, the 26 | S8-H | the same two tests over the scans |
@@ -181,7 +175,7 @@ Root tests are in `tests/`. "The 50" are the text editions and "the 26" the scan
 | C7a | A cash month is actual in the edition whose cutoff covers it and a projection in the editions before, the 50 | S8-D | `test_every_cash_month_is_actual_only_up_to_the_printed_cutoff`, `test_the_release_rows_keep_the_printed_cutoff` and `test_a_printed_cutoff_that_no_record_explains_stops_its_edition` in `tests/test_qcmr_cash.py` |
 | C7b | The same, the 26, eight of them with a cutoff that is not the quarter's end | S8-G | the same three tests over the scans |
 | L1 | From the step's list: O-2 in both layouts | S8-B, scans S8-G | `test_the_captions_choose_the_form_of_table_o2` in `tests/test_qcmr_obligations.py` |
-| L2 | From the step's list: `compare_sources` wiring | question 1: the FY2007 piece, or S8-K | `test_a_compared_word_job_reports_each_differing_number` in `packages/datadesk/tests/core/test_parse_plan.py`, for a lost sign, a moved point and a number one source lacks |
+| L2 | From the step's list: `compare_sources` wiring | the FY2007 piece (decision 43) | not this step's |
 | L3 | From the step's list: `suggest`, first used on the cash identities | S8-E | `test_suggest_finds_the_listed_cash_identities` in `tests/test_cash_checks.py` |
 | L4 | From the step's list: each provisional description is settled by reading one page | S8-I | `test_each_provisional_description_is_settled_by_a_named_page` in `tests/test_evidence.py` |
 | L5 | From decision 24: the cross-edition checks, at WARN | S8-E | `test_the_cross_edition_check_reports_the_16_known_differences_of_table_p1` in `tests/test_series_checks.py` |
@@ -305,7 +299,7 @@ pull request that builds a shape records it in `docs/design.md` and in `docs/dev
     from the rendered page. One record has one turn, so the build checks every page of a record by
     eye. `extract_words` reads the store inside `retried` (73-10), and `fixture` and `crops` report
     an `IntegrityError` (73-14).
-13. **The zero rule** (question 3). It works as decision 36's corrections do. `floored` keeps a lone
+13. **The zero rule** (decision 45). It works as decision 36's corrections do. `floored` keeps a lone
     `0` of confidence 50 or more as an `Amount` in a table whose catalog entry says so, and
     `assemble` and `verify_cell_provenance` apply it alike. `check_all` then gives a BLOCK
     `unproven_zero` for each such cell that no exact BLOCK check reads and passes, so it needs a
@@ -440,8 +434,7 @@ Builds on S8-G. `feat(datadesk): parse Table O-3 of the scanned editions`.
 - Files: as S8-G for O-3, with the fixtures of four scans at most, `tests/test_held_reports.py`.
 - Owns C4b. Declares the 323 pages of O-3 itself. Proves the block rule on a scan with Streets'
   italic divisions and with `(See footnote above)` inside a block, and that the prior-year zero of a
-  sub-department takes a reading (FY2012 Q4, Chronic Disease Control). Nothing above this pull
-  request needs O-3 scans, so it can be dropped whole.
+  sub-department takes a reading (FY2012 Q4, Chronic Disease Control).
 - Runs, recorded: `datadesk ocr`, which must print exactly the 323 pages, the same with `--spend`
   after the owner's go, the held test on the 76, and the reading sheets.
 
@@ -463,22 +456,13 @@ Builds on S8-I. `feat(datadesk): release the QCMR cash, O-2 and O-3 tables`.
 - Files: `data/catalog.toml`, `datadesk/core/vocab.py`, `release/`, `tests/test_qcmr_release_plan.py`,
   `tests/test_canary.py`.
 - Owns P2. Its test plans a release of the whole corpus and requires 323 passing gates in five
-  datasets: 76 editions each of P-1, O-2, O-3 and cash, and 19 of the obligation history. Without
-  O-3's scans it is 297, and with no scans 245. It breaks one edition's gate, and requires that
-  edition of that dataset named as left out and every other one released. Closes 69-12, since the new
-  tables give `rows.py`, `vintage.py` and `proof.py` inputs that tell each listed mutant apart.
-  Proves that two plans of the release are byte-equal. Lists every call the owner may overturn in one
-  place.
+  datasets: 76 editions each of P-1, O-2, O-3 and cash, and 19 of the obligation history. It breaks
+  one edition's gate, and requires that edition of that dataset named as left out and every other
+  one released. Closes 69-12, since the new tables give `rows.py`, `vintage.py` and `proof.py`
+  inputs that tell each listed mutant apart. Proves that two plans of the release are byte-equal.
+  Lists every call the owner may overturn in one place.
 - Runs, recorded: `datadesk check` on the archive, with every gate passing, then `datadesk release
   <id>`, and after the owner's go the same with `--publish`.
-
-### S8-K, `step-08/k-fy2007-cash`: only if question 1 is answered that way
-
-Builds on S8-J. `feat(datadesk): compare two word sources and read the cash pages of FY2007`.
-
-- Files: `datadesk/core/words_audit.py`, `parse_plan.py`, `shell/run_parse.py`,
-  `data/catalog.toml`, `data/index.jsonl`, `data/records/qcmr/`, their tests.
-- Owns C2 and L2. It needs its own count of pages to read and its own go to spend.
 
 ## The pages of the 26 scans
 
@@ -545,12 +529,12 @@ where each note that names step 8 goes.
 | "Margin debris joins a cash row", "Two cash balances of one edition share a subject", 87-2 | S8-G |
 | 87-7, 87-8, "An empty lane for a caption printed over no values" | S8-G if a scan prints the case, else a note for step 9 |
 | 69-12 | S8-J |
-| "The compared source of a word job", the FY2007 reports, clause 7 of the reading rule and clause 8 on a text layer | the FY2007 piece of question 1, with a note that names fact 11 |
+| "The compared source of a word job", the FY2007 reports, clause 7 of the reading rule and clause 8 on a text layer | "The FY2007 reports" in `docs/plan-notes.md`, the note for the FY2007 piece |
 
-Two notes are new. For the FY2007 piece, the annual wage tax of FY07 Q4 reads 1,165.9 and the old
-release has 1,185.9 (fact 11). For step 13, the owner asked on December 15, 2026 whether a page that
-shows entities over time, their fiscal years and the gaps would help. The manifest's editions and
-withheld entries are its natural source.
+One note is new now, "The FY2007 reports, and the comparison of two word sources". One more comes with
+S8-J, for step 13. On December 15, 2026 the owner asked whether a page that shows entities over time,
+their fiscal years and the gaps would help. The manifest's editions and withheld entries are its
+natural source.
 
 ## Codex review
 
@@ -560,7 +544,7 @@ a quote, and the plan above is revised for all of them.
 
 | Finding | What the plan now says |
 |---|---|
-| 1. FY07 Q4 and `compare_sources` had no owner | Question 1 gives both clauses an owner and a test under either answer |
+| 1. FY07 Q4 and `compare_sources` had no owner | The owner moved both to the FY2007 piece (decision 43) |
 | 2. Tables came before their datasets | Each table's pull request adds its dataset (shape 3) |
 | 3. A cash record failed P-1's gate | A record names its table (shape 8) |
 | 4. Tests that count every QCMR fixture would break | P-1 keeps its own inventory (shape 2) |
@@ -576,10 +560,6 @@ a quote, and the plan above is revised for all of them.
 | 14. Two balances would share a description | The annual column names the one it repeats (shape 11) |
 | 15. The tests of `suggest` and of the descriptions proved little | Shapes 16 and 17 |
 | 16. The smaller OCR options did not work | Each run declares its own pages (S8-F and S8-H) |
-
-The plan differs from Codex on one point. Codex asks for the owner's answer to question 1 before the
-plan is complete. The plan asks it before the build, as `docs/plans/README.md` says of a question
-only the owner can answer.
 
 Three things came out of confirming them. The cash pages leave 2,669 cells blank in the text
 editions, each of which would have needed a note (fact 12). The old release files O-2's prior-year
