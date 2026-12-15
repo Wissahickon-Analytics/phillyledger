@@ -238,8 +238,9 @@ def parse_context(job: ParseJob, repo: RepoSnapshot) -> ParseContext:
     """Give the parser of a job what it reads beside the words of the job's file.
 
     The context holds the file's index entry, the job's row schema narrowed by `schema_for` to
-    the file's edition, when the table has a schema file, the registry, and the file's notes,
-    readings, corrections and `TablePages` records. It holds no dash rule, which step 9 reads.
+    the file's edition, when the table has a schema file, the registry, and the notes,
+    readings, corrections and `TablePages` records of the file and the job's table. It holds no
+    dash rule, which step 9 reads.
     Its confidence floor is `CONFIDENCE_FLOOR`, the one floor of every series (decision 8). An
     OCR word under it needs a reviewed reading or a correction.
 
@@ -257,6 +258,7 @@ def parse_context(job: ParseJob, repo: RepoSnapshot) -> ParseContext:
         if source.table == job.table
     )
     records = records_for(repo.records, version.sha256, version.edition.period)
+    records = records.of_tables(frozenset({job.table}))
     cell_records = CellRecords(records.readings, (), CONFIDENCE_FLOOR)
     return ParseContext(
         version, schemas, repo.registry, cell_records, records.notes, records.table_pages

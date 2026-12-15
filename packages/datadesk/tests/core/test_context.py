@@ -34,7 +34,9 @@ CONTEXT = ParseContext(
     notes=(),
     table_pages=(),
 )
-NOTE = EditionNote("n1", NoteKind.HEADER_ILLEGIBLE, OTHER, 36, "", "", "the header is a blur")
+NOTE = EditionNote(
+    "n1", NoteKind.HEADER_ILLEGIBLE, OTHER, "qcmr_positions", 36, "", "", "the header is a blur"
+)
 BOX = Box(0.0, 0.0, 1.0, 1.0)
 PAGES = TablePages("tp1", OTHER, "qcmr_positions", 35, 36, Turn.NONE, "scan")
 
@@ -65,7 +67,15 @@ def test_a_context_refuses_two_schemas_of_one_table() -> None:
                 "cell_records": CellRecords(
                     (
                         ReviewedReading(
-                            "r1", OTHER, 36, BOX, SourceKind.TEXT_LAYER, "1", "1", "seen"
+                            "r1",
+                            OTHER,
+                            "qcmr_positions",
+                            36,
+                            BOX,
+                            SourceKind.TEXT_LAYER,
+                            "1",
+                            "1",
+                            "seen",
                         ),
                     ),
                     (),

@@ -73,7 +73,8 @@ def assemble(
     Parameters
     ----------
     table_id : TableId
-        The table and its instance. A dash rule applies when its table is the id's name.
+        The table and its instance. A dash rule, a reading or a correction applies when its
+        table is the id's name.
     cut : CutPages
         The table's cut pages, from `cut_pages`.
     rows : Sequence[KeyedRow]
@@ -102,6 +103,7 @@ def assemble(
     specs = {spec.name: spec for spec, _ in cut.binding.columns}
     pages = {page.number: page for page in cut.pages}
     rules = tuple(rule for rule in records.dash_rules if rule.table == table_id.name)
+    readings = tuple(reading for reading in records.readings if reading.table == table_id.name)
     findings: list[Finding] = []
     used: set[str] = set()
     built: list[Row] = []
@@ -112,7 +114,7 @@ def assemble(
         for name, words in raw.cells:
             ruled = tuple(rule for rule in rules if _covers(rule, name, keyed.key))
             dashed = _dashed(lex_cell(words, specs[name], source), ruled, where, raw.page, sha)
-            found = reading_for(words, page_words[raw.page], source, records.readings)
+            found = reading_for(words, page_words[raw.page], source, readings)
             read = _read(dashed.cell, words, source, specs[name], found, records.confidence_floor)
             findings += (*dashed.findings, *read.findings)
             findings += _unaccepted(read.cell, name, where, raw.page, sha)

@@ -2,6 +2,7 @@
 id = "bib_2021_06_30_adopted_human_resources_contributions_estimate_blank"
 kind = "blank_cell"
 doc_sha256 = "f53727977d82729f613634a1290d53a015738cbfafe561369c4baaf8e189c0c3"
+table = "bib_history"
 page = 79
 printed = "Contrib., Indemnities & Taxes"
 value = "estimate"

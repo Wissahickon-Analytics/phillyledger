@@ -65,6 +65,9 @@ class EditionNote:
     ----------
     doc_sha256
         The `Sha256` of the file the note is about.
+    table
+        The name of the table the note is about. Only a parse of that table reads it, and only
+        the gate of that table's dataset counts it as used or unused.
     page
         The 1-based page the note is about, or None for no one page.
     printed
@@ -86,6 +89,7 @@ class EditionNote:
     id: str
     kind: NoteKind
     doc_sha256: Sha256
+    table: str
     page: int | None
     printed: str
     value: str
@@ -267,6 +271,18 @@ class EditionRecords:
     table_pages: tuple[TablePages, ...] = ()
     notes: tuple[EditionNote, ...] = ()
     readings: tuple[CellReading, ...] = ()
+
+    def of_tables(self, tables: frozenset[str]) -> "EditionRecords":
+        """Keep the `TablePages`, notes, readings and corrections of these tables alone.
+
+        The word sources stay, since one holds for the whole file and every table reads it.
+        """
+        return EditionRecords(
+            self.word_sources,
+            tuple(pages for pages in self.table_pages if pages.table in tables),
+            tuple(note for note in self.notes if note.table in tables),
+            tuple(reading for reading in self.readings if reading.table in tables),
+        )
 
 
 def records_for(records: RepoRecords, sha: Sha256, period: Period) -> EditionRecords:

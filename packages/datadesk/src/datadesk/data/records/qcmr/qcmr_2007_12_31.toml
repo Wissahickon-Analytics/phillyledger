@@ -17,6 +17,7 @@ reason = "The report is a scan, so no text shows the TABLE P-1 band. Each page p
 [[reading]]
 id = "qcmr_2007_12_31_atwater_kent_museum_adopted_total"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 39
 box = [504.05, 127.36, 508.36, 133.68]
 source = "ocr"
@@ -27,6 +28,7 @@ reason = "Ink fills the 5s, 6s and 8s of this scan, so the crop alone does not s
 [[reading]]
 id = "qcmr_2007_12_31_atwater_kent_museum_actual_general"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 39
 box = [557.49, 127.18, 561.77, 133.42]
 source = "ocr"
@@ -37,6 +39,7 @@ reason = "Ink fills the 5s, 6s and 8s of this scan, so the crop alone does not s
 [[reading]]
 id = "qcmr_2007_12_31_auditing_city_controllers_office_prior_other"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 39
 box = [286.70, 136.77, 291.07, 142.82]
 source = "ocr"
@@ -47,6 +50,7 @@ reason = "The crop prints 0, as Textract read."
 [[reading]]
 id = "qcmr_2007_12_31_l_and_i_board_of_building_standards_adopted_other"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 39
 box = [449.60, 146.07, 454.13, 152.34]
 source = "ocr"
@@ -57,6 +61,7 @@ reason = "The crop prints 0, as Textract read."
 [[reading]]
 id = "qcmr_2007_12_31_l_and_i_board_of_building_standards_actual_other"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 39
 box = [611.80, 146.12, 616.13, 152.31]
 source = "ocr"
@@ -67,6 +72,7 @@ reason = "The crop prints 0, as Textract read."
 [[reading]]
 id = "qcmr_2007_12_31_board_of_ethics_prior_general"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 39
 box = [232.24, 155.37, 236.62, 161.63]
 source = "ocr"
@@ -77,6 +83,7 @@ reason = "The crop prints 0, as Textract read."
 [[reading]]
 id = "qcmr_2007_12_31_board_of_ethics_prior_other"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 39
 box = [286.61, 155.55, 291.09, 161.60]
 source = "ocr"
@@ -87,6 +94,7 @@ reason = "The crop prints 0, as Textract read."
 [[reading]]
 id = "qcmr_2007_12_31_board_of_ethics_adopted_other"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 39
 box = [449.60, 155.51, 454.06, 161.63]
 source = "ocr"
@@ -97,6 +105,7 @@ reason = "The crop prints 0, as Textract read."
 [[reading]]
 id = "qcmr_2007_12_31_l_and_i_board_of_l_and_i_review_prior_other"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 39
 box = [286.66, 164.74, 291.05, 171.03]
 source = "ocr"
@@ -107,6 +116,7 @@ reason = "The crop prints 0, as Textract read."
 [[reading]]
 id = "qcmr_2007_12_31_l_and_i_board_of_l_and_i_review_adopted_other"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 39
 box = [449.68, 164.89, 454.06, 171.12]
 source = "ocr"
@@ -117,6 +127,7 @@ reason = "The crop prints 0, as Textract read."
 [[reading]]
 id = "qcmr_2007_12_31_l_and_i_board_of_l_and_i_review_actual_other"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 39
 box = [611.77, 164.87, 616.16, 171.08]
 source = "ocr"
@@ -127,6 +138,7 @@ reason = "The crop prints 0, as Textract read."
 [[reading]]
 id = "qcmr_2007_12_31_l_and_i_board_of_l_and_i_review_over_under"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 39
 box = [732.59, 164.69, 736.83, 170.78]
 source = "ocr"
@@ -137,6 +149,7 @@ reason = "The crop prints 0, as Textract read."
 [[reading]]
 id = "qcmr_2007_12_31_board_of_pensions_prior_general"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 39
 box = [232.22, 174.10, 236.63, 180.27]
 source = "ocr"
@@ -147,6 +160,7 @@ reason = "The crop prints 0, as Textract read."
 [[reading]]
 id = "qcmr_2007_12_31_board_of_pensions_prior_other"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 39
 box = [282.55, 174.07, 291.11, 180.51]
 source = "ocr"
@@ -157,6 +171,7 @@ reason = "Ink fills the 5s, 6s and 8s of this scan, so the crop alone does not s
 [[correction]]
 id = "qcmr_2007_12_31_board_of_pensions_prior_total"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 39
 box = [336.23, 174.19, 344.69, 180.60]
 seen = "66"
@@ -168,6 +183,7 @@ read_on = 2026-12-15
 [[reading]]
 id = "qcmr_2007_12_31_board_of_pensions_adopted_general"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 39
 box = [395.32, 174.38, 399.95, 180.71]
 source = "ocr"
@@ -178,6 +194,7 @@ reason = "The crop prints 0, as Textract read."
 [[reading]]
 id = "qcmr_2007_12_31_board_of_pensions_actual_general"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 39
 box = [557.47, 174.24, 561.94, 180.45]
 source = "ocr"
@@ -188,6 +205,7 @@ reason = "The crop prints 0, as Textract read."
 [[reading]]
 id = "qcmr_2007_12_31_board_of_revision_of_taxes_prior_other"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 39
 box = [286.65, 183.54, 290.99, 189.76]
 source = "ocr"
@@ -198,6 +216,7 @@ reason = "The crop prints 0, as Textract read."
 [[reading]]
 id = "qcmr_2007_12_31_board_of_revision_of_taxes_adopted_other"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 39
 box = [449.58, 183.74, 454.10, 189.85]
 source = "ocr"
@@ -208,6 +227,7 @@ reason = "The crop prints 0, as Textract read."
 [[reading]]
 id = "qcmr_2007_12_31_board_of_revision_of_taxes_actual_other"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 39
 box = [611.84, 183.79, 616.15, 189.75]
 source = "ocr"
@@ -218,6 +238,7 @@ reason = "The crop prints 0, as Textract read."
 [[reading]]
 id = "qcmr_2007_12_31_camp_william_penn_prior_other"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 39
 box = [286.45, 192.91, 290.94, 199.14]
 source = "ocr"
@@ -228,6 +249,7 @@ reason = "The crop prints 0, as Textract read."
 [[reading]]
 id = "qcmr_2007_12_31_camp_william_penn_actual_other"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 39
 box = [611.83, 193.00, 616.04, 199.17]
 source = "ocr"
@@ -238,6 +260,7 @@ reason = "The crop prints 0, as Textract read."
 [[reading]]
 id = "qcmr_2007_12_31_capital_program_office_prior_other"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 39
 box = [286.57, 202.67, 291.06, 209.00]
 source = "ocr"
@@ -248,6 +271,7 @@ reason = "The crop prints 0, as Textract read."
 [[reading]]
 id = "qcmr_2007_12_31_capital_program_office_actual_other"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 39
 box = [611.88, 202.63, 616.26, 208.84]
 source = "ocr"
@@ -258,6 +282,7 @@ reason = "The crop prints 0, as Textract read."
 [[reading]]
 id = "qcmr_2007_12_31_city_commissioners_election_board_prior_other"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 39
 box = [286.51, 212.27, 291.08, 218.65]
 source = "ocr"
@@ -268,6 +293,7 @@ reason = "The crop prints 0, as Textract read."
 [[reading]]
 id = "qcmr_2007_12_31_city_council_prior_other"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 39
 box = [286.50, 221.82, 291.05, 228.15]
 source = "ocr"
@@ -278,6 +304,7 @@ reason = "The crop prints 0, as Textract read."
 [[reading]]
 id = "qcmr_2007_12_31_city_council_adopted_other"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 39
 box = [449.63, 221.97, 454.15, 228.36]
 source = "ocr"
@@ -288,6 +315,7 @@ reason = "The crop prints 0, as Textract read."
 [[reading]]
 id = "qcmr_2007_12_31_city_council_adopted_total"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 39
 box = [495.71, 221.91, 508.46, 228.36]
 source = "ocr"
@@ -298,6 +326,7 @@ reason = "Ink fills the 5s, 6s and 8s of this scan, so the crop alone does not s
 [[reading]]
 id = "qcmr_2007_12_31_city_council_actual_other"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 39
 box = [611.78, 221.83, 616.41, 227.95]
 source = "ocr"
@@ -308,6 +337,7 @@ reason = "The crop prints 0, as Textract read."
 [[reading]]
 id = "qcmr_2007_12_31_city_planning_commission_prior_total"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 39
 box = [336.22, 231.31, 344.65, 237.68]
 source = "ocr"
@@ -318,6 +348,7 @@ reason = "Ink fills the 5s, 6s and 8s of this scan, so the crop alone does not s
 [[reading]]
 id = "qcmr_2007_12_31_city_planning_commission_actual_total"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 39
 box = [661.61, 231.20, 669.39, 237.55]
 source = "ocr"
@@ -328,6 +359,7 @@ reason = "Ink fills the 5s, 6s and 8s of this scan, so the crop alone does not s
 [[reading]]
 id = "qcmr_2007_12_31_city_representative_with_commerce_adopted_total"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 39
 box = [495.24, 240.49, 508.05, 246.95]
 source = "ocr"
@@ -338,6 +370,7 @@ reason = "The crop prints 967, as Textract read."
 [[reading]]
 id = "qcmr_2007_12_31_city_treasurer_prior_other"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 39
 box = [286.42, 249.73, 291.05, 256.18]
 source = "ocr"
@@ -348,6 +381,7 @@ reason = "The crop prints 0, as Textract read."
 [[reading]]
 id = "qcmr_2007_12_31_civil_service_commission_prior_other"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 39
 box = [286.43, 259.32, 290.70, 265.46]
 source = "ocr"
@@ -358,6 +392,7 @@ reason = "The crop prints 0, as Textract read."
 [[reading]]
 id = "qcmr_2007_12_31_civil_service_commission_adopted_other"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 39
 box = [449.54, 259.55, 454.05, 265.69]
 source = "ocr"
@@ -368,6 +403,7 @@ reason = "The crop prints 0, as Textract read."
 [[reading]]
 id = "qcmr_2007_12_31_civil_service_commission_over_under"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 39
 box = [732.81, 258.95, 737.33, 265.19]
 source = "ocr"
@@ -378,6 +414,7 @@ reason = "The crop prints 0, as Textract read."
 [[reading]]
 id = "qcmr_2007_12_31_clerk_of_quarter_sessions_actual_other"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 39
 box = [611.66, 268.82, 616.19, 275.00]
 source = "ocr"
@@ -388,6 +425,7 @@ reason = "The crop prints 0, as Textract read."
 [[correction]]
 id = "qcmr_2007_12_31_district_attorney_prior_total"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 39
 box = [331.77, 278.26, 344.75, 284.57]
 seen = "635"
@@ -399,6 +437,7 @@ read_on = 2026-12-15
 [[reading]]
 id = "qcmr_2007_12_31_district_attorney_adopted_total"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 39
 box = [495.51, 278.27, 508.23, 284.82]
 source = "ocr"
@@ -409,6 +448,7 @@ reason = "Ink fills the 5s, 6s and 8s of this scan, so the crop alone does not s
 [[reading]]
 id = "qcmr_2007_12_31_fairmount_park_prior_general"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 39
 box = [223.50, 306.59, 236.28, 313.13]
 source = "ocr"
@@ -419,6 +459,7 @@ reason = "Ink fills the 5s, 6s and 8s of this scan, so the crop alone does not s
 [[reading]]
 id = "qcmr_2007_12_31_finance_actual_general"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 39
 box = [548.86, 316.35, 561.65, 322.76]
 source = "ocr"
@@ -429,6 +470,7 @@ reason = "Ink fills the 5s, 6s and 8s of this scan, so the crop alone does not s
 [[reading]]
 id = "qcmr_2007_12_31_fire_prior_other"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 39
 box = [281.96, 325.79, 290.50, 332.09]
 source = "ocr"
@@ -439,6 +481,7 @@ reason = "Ink fills the 5s, 6s and 8s of this scan, so the crop alone does not s
 [[reading]]
 id = "qcmr_2007_12_31_fire_adopted_total"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 39
 box = [488.90, 326.03, 508.27, 333.31]
 source = "ocr"
@@ -449,6 +492,7 @@ reason = "Ink fills the 5s, 6s and 8s of this scan, so the crop alone does not s
 [[reading]]
 id = "qcmr_2007_12_31_fire_uniform_prior_total"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 39
 box = [323.83, 335.32, 343.37, 342.89]
 source = "ocr"
@@ -459,6 +503,7 @@ reason = "The crop prints 2,356, as Textract read."
 [[reading]]
 id = "qcmr_2007_12_31_first_judicial_district_adopted_other"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 39
 box = [440.70, 354.69, 453.70, 361.24]
 source = "ocr"
@@ -469,6 +514,7 @@ reason = "Ink fills the 5s, 6s and 8s of this scan, so the crop alone does not s
 [[reading]]
 id = "qcmr_2007_12_31_historical_commission_prior_total"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 39
 box = [339.53, 383.56, 343.98, 390.09]
 source = "ocr"
@@ -479,6 +525,7 @@ reason = "Ink fills the 5s, 6s and 8s of this scan, so the crop alone does not s
 [[reading]]
 id = "qcmr_2007_12_31_historical_commission_adopted_other"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 39
 box = [449.01, 383.61, 453.51, 390.15]
 source = "ocr"
@@ -489,6 +536,7 @@ reason = "The crop prints 0, as Textract read."
 [[reading]]
 id = "qcmr_2007_12_31_historical_commission_actual_general"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 39
 box = [557.10, 383.54, 561.17, 389.99]
 source = "ocr"
@@ -499,6 +547,7 @@ reason = "Ink fills the 5s, 6s and 8s of this scan, so the crop alone does not s
 [[reading]]
 id = "qcmr_2007_12_31_human_services_prior_other"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 39
 box = [281.55, 402.36, 289.95, 408.94]
 source = "ocr"
@@ -509,6 +558,7 @@ reason = "The crop prints 54, as Textract read."
 [[reading]]
 id = "qcmr_2007_12_31_office_of_innovation_and_technology_prior_total"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 39
 box = [331.01, 412.00, 343.76, 418.68]
 source = "ocr"
@@ -519,6 +569,7 @@ reason = "The crop prints 128. Textract read its last digit as the letter B, a p
 [[reading]]
 id = "qcmr_2007_12_31_labor_mayors_office_of_adopted_other"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 39
 box = [448.71, 422.10, 453.37, 428.42]
 source = "ocr"
@@ -529,6 +580,7 @@ reason = "The crop prints 0, as Textract read."
 [[reading]]
 id = "qcmr_2007_12_31_mayors_office_prior_general"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 40
 box = [225.13, 145.11, 233.79, 151.75]
 source = "ocr"
@@ -539,6 +591,7 @@ reason = "Ink fills the 5s, 6s and 8s of this scan, so the crop alone does not s
 [[reading]]
 id = "qcmr_2007_12_31_mayors_office_prior_total"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 40
 box = [333.72, 145.55, 342.24, 152.12]
 source = "ocr"
@@ -549,6 +602,7 @@ reason = "Ink fills the 5s, 6s and 8s of this scan, so the crop alone does not s
 [[reading]]
 id = "qcmr_2007_12_31_mayors_office_of_community_empowerment_and_oppo_prior_general"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 40
 box = [229.09, 154.61, 233.89, 161.07]
 source = "ocr"
@@ -559,6 +613,7 @@ reason = "The crop prints 0, as Textract read."
 [[reading]]
 id = "qcmr_2007_12_31_mayors_office_of_community_empowerment_and_oppo_adopted_general"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 40
 box = [392.69, 155.09, 397.80, 161.71]
 source = "ocr"
@@ -569,6 +624,7 @@ reason = "The crop prints 0, as Textract read."
 [[correction]]
 id = "qcmr_2007_12_31_mayors_office_of_community_empowerment_and_oppo_adopted_other"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 40
 box = [442.86, 155.48, 452.07, 162.07]
 seen = "96"
@@ -580,6 +636,7 @@ read_on = 2026-12-15
 [[reading]]
 id = "qcmr_2007_12_31_mayors_office_of_community_empowerment_and_oppo_actual_total"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 40
 box = [656.20, 156.57, 668.76, 163.08]
 source = "ocr"
@@ -590,6 +647,7 @@ reason = "Ink fills the 5s, 6s and 8s of this scan, so the crop alone does not s
 [[reading]]
 id = "qcmr_2007_12_31_office_of_behavioral_health_and_intellectual_dis_prior_general"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 40
 box = [225.03, 173.33, 233.87, 180.01]
 source = "ocr"
@@ -600,6 +658,7 @@ reason = "Ink fills the 5s, 6s and 8s of this scan, so the crop alone does not s
 [[reading]]
 id = "qcmr_2007_12_31_office_of_behavioral_health_and_intellectual_dis_prior_other"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 40
 box = [275.10, 173.45, 288.37, 180.05]
 source = "ocr"
@@ -610,6 +669,7 @@ reason = "Ink fills the 5s, 6s and 8s of this scan, so the crop alone does not s
 [[reading]]
 id = "qcmr_2007_12_31_office_of_behavioral_health_and_intellectual_dis_actual_total"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 40
 box = [655.76, 175.01, 668.93, 181.68]
 source = "ocr"
@@ -620,6 +680,7 @@ reason = "Ink fills the 5s, 6s and 8s of this scan, so the crop alone does not s
 [[reading]]
 id = "qcmr_2007_12_31_office_of_homeless_services_prior_other"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 40
 box = [279.27, 182.86, 288.50, 189.30]
 source = "ocr"
@@ -630,6 +691,7 @@ reason = "Ink fills the 5s, 6s and 8s of this scan, so the crop alone does not s
 [[reading]]
 id = "qcmr_2007_12_31_office_of_housing_and_community_development_adopted_general"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 40
 box = [392.52, 192.32, 397.38, 198.91]
 source = "ocr"
@@ -640,6 +702,7 @@ reason = "The crop prints 0, as Textract read."
 [[reading]]
 id = "qcmr_2007_12_31_office_of_human_resources_actual_other"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 40
 box = [609.96, 202.79, 614.54, 209.24]
 source = "ocr"
@@ -650,6 +713,7 @@ reason = "The crop prints 0, as Textract read."
 [[reading]]
 id = "qcmr_2007_12_31_police_adopted_general"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 40
 box = [377.20, 211.14, 397.36, 218.56]
 source = "ocr"
@@ -660,6 +724,7 @@ reason = "Ink fills the 5s, 6s and 8s of this scan, so the crop alone does not s
 [[reading]]
 id = "qcmr_2007_12_31_police_civilian_actual_general"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 40
 box = [546.11, 221.48, 559.45, 228.04]
 source = "ocr"
@@ -670,6 +735,7 @@ reason = "The crop prints 814, as Textract read."
 [[reading]]
 id = "qcmr_2007_12_31_prisons_actual_other"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 40
 box = [609.82, 240.83, 614.50, 247.14]
 source = "ocr"
@@ -680,6 +746,7 @@ reason = "The crop prints 0, as Textract read."
 [[reading]]
 id = "qcmr_2007_12_31_procurement_prior_general"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 40
 box = [225.15, 248.40, 233.81, 254.98]
 source = "ocr"
@@ -690,6 +757,7 @@ reason = "Ink fills the 5s, 6s and 8s of this scan, so the crop alone does not s
 [[reading]]
 id = "qcmr_2007_12_31_procurement_prior_total"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 40
 box = [333.65, 248.72, 342.23, 255.36]
 source = "ocr"
@@ -700,6 +768,7 @@ reason = "Ink fills the 5s, 6s and 8s of this scan, so the crop alone does not s
 [[reading]]
 id = "qcmr_2007_12_31_procurement_adopted_total"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 40
 box = [497.04, 249.43, 506.41, 256.08]
 source = "ocr"
@@ -710,6 +779,7 @@ reason = "Ink fills the 5s, 6s and 8s of this scan, so the crop alone does not s
 [[reading]]
 id = "qcmr_2007_12_31_procurement_actual_general"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 40
 box = [551.30, 249.70, 560.10, 256.36]
 source = "ocr"
@@ -720,6 +790,7 @@ reason = "The crop prints 58, as Textract read."
 [[reading]]
 id = "qcmr_2007_12_31_public_property_prior_other"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 40
 box = [283.36, 267.31, 288.11, 273.78]
 source = "ocr"
@@ -730,6 +801,7 @@ reason = "The crop prints 0, as Textract read."
 [[reading]]
 id = "qcmr_2007_12_31_public_property_adopted_other"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 40
 box = [446.64, 267.94, 451.20, 274.47]
 source = "ocr"
@@ -740,6 +812,7 @@ reason = "The crop prints 0, as Textract read."
 [[correction]]
 id = "qcmr_2007_12_31_public_property_actual_general"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 40
 box = [547.10, 268.48, 559.85, 275.05]
 seen = "158"
@@ -751,6 +824,7 @@ read_on = 2026-12-15
 [[reading]]
 id = "qcmr_2007_12_31_public_property_actual_total"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 40
 box = [655.21, 269.11, 668.16, 275.76]
 source = "ocr"
@@ -761,6 +835,7 @@ reason = "Ink fills the 5s, 6s and 8s of this scan, so the crop alone does not s
 [[reading]]
 id = "qcmr_2007_12_31_records_prior_other"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 40
 box = [283.29, 276.75, 288.02, 283.14]
 source = "ocr"
@@ -771,6 +846,7 @@ reason = "The crop prints 0, as Textract read."
 [[reading]]
 id = "qcmr_2007_12_31_records_adopted_total"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 40
 box = [496.66, 277.52, 505.84, 284.20]
 source = "ocr"
@@ -781,6 +857,7 @@ reason = "Ink fills the 5s, 6s and 8s of this scan, so the crop alone does not s
 [[reading]]
 id = "qcmr_2007_12_31_recreation_actual_total"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 40
 box = [654.68, 287.99, 668.06, 294.63]
 source = "ocr"
@@ -791,6 +868,7 @@ reason = "Ink fills the 5s, 6s and 8s of this scan, so the crop alone does not s
 [[reading]]
 id = "qcmr_2007_12_31_register_of_wills_prior_other"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 40
 box = [283.07, 295.97, 287.78, 302.48]
 source = "ocr"
@@ -801,6 +879,7 @@ reason = "The crop prints 0, as Textract read."
 [[reading]]
 id = "qcmr_2007_12_31_register_of_wills_adopted_other"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 40
 box = [446.09, 296.64, 450.89, 303.15]
 source = "ocr"
@@ -811,6 +890,7 @@ reason = "The crop prints a plain 0, shaped as the zeros around it, which Textra
 [[reading]]
 id = "qcmr_2007_12_31_register_of_wills_actual_other"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 40
 box = [609.10, 297.43, 613.76, 303.77]
 source = "ocr"
@@ -821,6 +901,7 @@ reason = "The crop prints 0, as Textract read."
 [[reading]]
 id = "qcmr_2007_12_31_revenue_actual_general"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 40
 box = [546.26, 306.28, 559.45, 312.94]
 source = "ocr"
@@ -831,6 +912,7 @@ reason = "Ink fills the 5s, 6s and 8s of this scan, so the crop alone does not s
 [[reading]]
 id = "qcmr_2007_12_31_sheriff_prior_other"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 40
 box = [283.15, 314.56, 287.97, 320.94]
 source = "ocr"
@@ -841,6 +923,7 @@ reason = "The crop prints 0, as Textract read."
 [[reading]]
 id = "qcmr_2007_12_31_sheriff_adopted_other"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 40
 box = [446.14, 315.24, 450.89, 321.76]
 source = "ocr"
@@ -851,6 +934,7 @@ reason = "The crop prints 0, as Textract read."
 [[reading]]
 id = "qcmr_2007_12_31_sheriff_actual_other"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 40
 box = [609.05, 316.16, 613.70, 322.59]
 source = "ocr"
@@ -861,6 +945,7 @@ reason = "The crop prints 0, as Textract read."
 [[reading]]
 id = "qcmr_2007_12_31_streets_prior_other"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 40
 box = [283.12, 324.12, 287.81, 330.60]
 source = "ocr"
@@ -871,6 +956,7 @@ reason = "The crop prints 0, as Textract read."
 [[reading]]
 id = "qcmr_2007_12_31_streets_prior_total"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 40
 box = [328.97, 324.35, 341.83, 331.04]
 source = "ocr"
@@ -881,6 +967,7 @@ reason = "The crop prints 592, as Textract read."
 [[reading]]
 id = "qcmr_2007_12_31_streets_adopted_other"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 40
 box = [446.10, 324.92, 450.68, 331.36]
 source = "ocr"
@@ -891,6 +978,7 @@ reason = "The crop prints 0, as Textract read."
 [[correction]]
 id = "qcmr_2007_12_31_streets_actual_general"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 40
 box = [546.41, 325.20, 559.26, 331.95]
 seen = "686"
@@ -902,6 +990,7 @@ read_on = 2026-12-15
 [[reading]]
 id = "qcmr_2007_12_31_streets_actual_other"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 40
 box = [608.93, 325.76, 613.54, 332.15]
 source = "ocr"
@@ -912,6 +1001,7 @@ reason = "The crop prints 0, as Textract read."
 [[reading]]
 id = "qcmr_2007_12_31_streets_actual_total"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 40
 box = [654.70, 326.04, 667.60, 332.57]
 source = "ocr"
@@ -922,6 +1012,7 @@ reason = "Ink fills the 5s, 6s and 8s of this scan, so the crop alone does not s
 [[reading]]
 id = "qcmr_2007_12_31_streets_sanitation_prior_other"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 40
 box = [283.11, 333.77, 287.80, 340.22]
 source = "ocr"
@@ -932,6 +1023,7 @@ reason = "The crop prints 0, as Textract read."
 [[reading]]
 id = "qcmr_2007_12_31_streets_sanitation_adopted_other"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 40
 box = [446.05, 334.36, 450.65, 340.90]
 source = "ocr"
@@ -942,6 +1034,7 @@ reason = "The crop prints 0, as Textract read."
 [[reading]]
 id = "qcmr_2007_12_31_water_adopted_general"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 40
 box = [391.52, 343.45, 396.32, 349.91]
 source = "ocr"
@@ -952,6 +1045,7 @@ reason = "The crop prints 0, as Textract read."
 [[reading]]
 id = "qcmr_2007_12_31_water_actual_general"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 40
 box = [554.21, 344.44, 559.16, 350.99]
 source = "ocr"
@@ -962,6 +1056,7 @@ reason = "The crop prints 0, as Textract read."
 [[reading]]
 id = "qcmr_2007_12_31_l_and_i_zoning_board_of_adjustment_prior_other"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 40
 box = [282.73, 352.35, 287.59, 358.86]
 source = "ocr"
@@ -972,6 +1067,7 @@ reason = "The crop prints 0, as Textract read."
 [[reading]]
 id = "qcmr_2007_12_31_l_and_i_zoning_board_of_adjustment_adopted_other"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 40
 box = [445.77, 353.12, 450.48, 359.59]
 source = "ocr"
@@ -982,6 +1078,7 @@ reason = "The crop prints 0, as Textract read."
 [[correction]]
 id = "qcmr_2007_12_31_l_and_i_zoning_board_of_adjustment_adopted_total"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 40
 box = [501.00, 353.38, 505.39, 359.95]
 seen = "6"
@@ -993,6 +1090,7 @@ read_on = 2026-12-15
 [[reading]]
 id = "qcmr_2007_12_31_l_and_i_zoning_board_of_adjustment_actual_other"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 40
 box = [608.43, 354.00, 613.22, 360.50]
 source = "ocr"
@@ -1003,6 +1101,7 @@ reason = "The crop prints 0, as Textract read."
 [[reading]]
 id = "qcmr_2007_12_31_zoning_code_commission_prior_general"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 40
 box = [228.35, 361.80, 233.14, 368.25]
 source = "ocr"
@@ -1013,6 +1112,7 @@ reason = "The crop prints 0, as Textract read."
 [[reading]]
 id = "qcmr_2007_12_31_zoning_code_commission_prior_total"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 40
 box = [336.59, 362.22, 341.33, 368.77]
 source = "ocr"
@@ -1023,6 +1123,7 @@ reason = "The crop prints 0, as Textract read."
 [[reading]]
 id = "qcmr_2007_12_31_zoning_code_commission_adopted_general"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 40
 box = [391.27, 362.29, 396.23, 368.75]
 source = "ocr"
@@ -1033,6 +1134,7 @@ reason = "The crop prints 0, as Textract read."
 [[reading]]
 id = "qcmr_2007_12_31_zoning_code_commission_adopted_other"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 40
 box = [445.65, 362.77, 450.48, 369.10]
 source = "ocr"
@@ -1043,6 +1145,7 @@ reason = "The crop prints 0, as Textract read."
 [[reading]]
 id = "qcmr_2007_12_31_zoning_code_commission_adopted_total"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 40
 box = [500.55, 362.92, 505.38, 369.43]
 source = "ocr"
@@ -1053,6 +1156,7 @@ reason = "The crop prints 0, as Textract read."
 [[reading]]
 id = "qcmr_2007_12_31_zoning_code_commission_actual_general"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 40
 box = [554.20, 363.33, 559.16, 369.93]
 source = "ocr"
@@ -1063,6 +1167,7 @@ reason = "The crop prints 0, as Textract read."
 [[reading]]
 id = "qcmr_2007_12_31_zoning_code_commission_actual_other"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 40
 box = [608.43, 363.66, 613.21, 370.07]
 source = "ocr"
@@ -1073,6 +1178,7 @@ reason = "The crop prints 0, as Textract read."
 [[reading]]
 id = "qcmr_2007_12_31_zoning_code_commission_over_under"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 40
 box = [729.85, 364.65, 734.29, 371.15]
 source = "ocr"
@@ -1083,6 +1189,7 @@ reason = "The crop prints 0, as Textract read."
 [[reading]]
 id = "qcmr_2007_12_31_total_all_funds_prior_general"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 40
 box = [209.35, 381.80, 233.07, 389.35]
 source = "ocr"
@@ -1093,6 +1200,7 @@ reason = "Ink fills the 5s, 6s and 8s of this scan, so the crop alone does not s
 [[reading]]
 id = "qcmr_2007_12_31_total_all_funds_prior_other"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 40
 box = [267.60, 382.15, 287.73, 389.29]
 source = "ocr"
@@ -1103,6 +1211,7 @@ reason = "Ink fills the 5s, 6s and 8s of this scan, so the crop alone does not s
 [[correction]]
 id = "qcmr_2007_12_31_total_all_funds_prior_total"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 40
 box = [317.84, 381.99, 341.61, 389.58]
 seen = "27,662"
@@ -1114,6 +1223,7 @@ read_on = 2026-12-15
 [[reading]]
 id = "qcmr_2007_12_31_total_all_funds_adopted_other"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 40
 box = [430.92, 382.52, 450.38, 390.01]
 source = "ocr"
@@ -1124,6 +1234,7 @@ reason = "Ink fills the 5s, 6s and 8s of this scan, so the crop alone does not s
 [[correction]]
 id = "qcmr_2007_12_31_city_planning_commission_adopted_total"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 39
 box = [499.72, 231.36, 508.07, 237.54]
 seen = "63"
@@ -1135,6 +1246,7 @@ read_on = 2026-12-11
 [[correction]]
 id = "qcmr_2007_12_31_human_services_actual_general"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 39
 box = [542.25, 402.24, 561.51, 409.85]
 seen = "1,766"
@@ -1146,6 +1258,7 @@ read_on = 2026-12-11
 [[correction]]
 id = "qcmr_2007_12_31_mayors_office_actual_total"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_positions"
 page = 40
 box = [660.08, 146.71, 668.79, 153.32]
 seen = "67"

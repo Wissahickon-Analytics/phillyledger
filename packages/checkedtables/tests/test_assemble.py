@@ -94,7 +94,9 @@ def reading(
 ) -> ReviewedReading:
     held = [word for text in texts for word in words_of(cut, text)]
     box = Box.around(word.box for word in held)
-    return ReviewedReading("r1", SHA, 3, box, source, seen, read, "read on the rendered page")
+    return ReviewedReading(
+        "r1", SHA, "staff", 3, box, source, seen, read, "read on the rendered page"
+    )
 
 
 def test_assembly_lexes_each_cell_and_builds_the_table_of_the_cut() -> None:
@@ -207,6 +209,16 @@ def test_a_reading_changes_a_cell_and_is_named_in_used() -> None:
     cell = built.table.rows[0].cells[0]
     assert isinstance(cell, Amount)
     assert (cell.printed, cell.reading, cell.review_id) == (Decimal(104), Reading.REVIEWED, "r1")
+
+
+def test_a_reading_of_another_table_of_the_file_never_changes_a_cell() -> None:
+    cut = cut_of(values("Parks", "1o4", "3", "14", "4", "2"), confidence={})
+    record = replace(
+        reading(cut, "1o4", seen="1o4", read="104", source=SourceKind.OCR), table="cash"
+    )
+    built = assembled(cut, CellRecords((record,), (), FLOOR))
+    assert [f.code for f in built.findings] == ["unreadable_cell"]
+    assert built.used == frozenset()
 
 
 def test_a_text_layer_that_prints_a_confusable_takes_no_reading_of_it_as_a_digit() -> None:
@@ -435,7 +447,9 @@ def test_a_correction_in_a_count_column_is_applied() -> None:
     cut = cut_of(values("Parks", "63", "3", "14", "4", "2"), confidence={"63": 77.3})
     assert codes(assembled(cut)) == ["unreadable_cell"]
     box = Box.around(word.box for word in words_of(cut, "63"))
-    record = CorrectedReading("c1", SHA, 3, box, "63", "53", "ink", "owner", date(2026, 12, 11))
+    record = CorrectedReading(
+        "c1", SHA, "staff", 3, box, "63", "53", "ink", "owner", date(2026, 12, 11)
+    )
     built = assembled(cut, CellRecords((record,), (), FLOOR))
     assert codes(built) == []
     assert built.used == frozenset({"c1"})

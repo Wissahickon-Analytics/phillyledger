@@ -17,6 +17,7 @@ reason = "The report is a scan, so no text shows the TABLE P-1 band. Each page p
 [[reading]]
 id = "qcmr_2012_06_30_atwater_kent_museum_actual_general"
 doc_sha256 = "afc6be998f39e141811607e272e3a41de7497560630807dcc7fa78d0316630fa"
+table = "qcmr_positions"
 page = 39
 box = [565.46, 129.41, 569.97, 135.25]
 source = "ocr"
@@ -27,6 +28,7 @@ reason = "The crop prints 4, as Textract read."
 [[reading]]
 id = "qcmr_2012_06_30_district_attorney_civilian_prior_other"
 doc_sha256 = "afc6be998f39e141811607e272e3a41de7497560630807dcc7fa78d0316630fa"
+table = "qcmr_positions"
 page = 39
 box = [287.76, 267.91, 299.68, 274.04]
 source = "ocr"
@@ -37,6 +39,7 @@ reason = "The crop prints 101, as Textract read."
 [[reading]]
 id = "qcmr_2012_06_30_historical_commission_actual_general"
 doc_sha256 = "afc6be998f39e141811607e272e3a41de7497560630807dcc7fa78d0316630fa"
+table = "qcmr_positions"
 page = 39
 box = [565.69, 352.31, 570.86, 357.82]
 source = "ocr"
@@ -47,6 +50,7 @@ reason = "The crop prints 4, as Textract read."
 [[reading]]
 id = "qcmr_2012_06_30_historical_commission_actual_total"
 doc_sha256 = "afc6be998f39e141811607e272e3a41de7497560630807dcc7fa78d0316630fa"
+table = "qcmr_positions"
 page = 39
 box = [673.30, 352.18, 677.42, 357.86]
 source = "ocr"
@@ -57,6 +61,7 @@ reason = "The crop prints 4, as Textract read."
 [[reading]]
 id = "qcmr_2012_06_30_mayors_office_of_community_empowerment_and_oppo_actual_general"
 doc_sha256 = "afc6be998f39e141811607e272e3a41de7497560630807dcc7fa78d0316630fa"
+table = "qcmr_positions"
 page = 40
 box = [568.08, 176.74, 572.37, 182.62]
 source = "ocr"

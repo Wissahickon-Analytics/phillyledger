@@ -324,7 +324,7 @@ def test_a_blank_cell_note_in_the_records_passes_the_gate_and_is_used() -> None:
     (ref,) = amount.words
     sha = ref.doc_sha256
     note = EditionNote(
-        "blank", NoteKind.BLANK_CELL, sha, ref.page, "Finance", "actual_total", "planted"
+        "blank", NoteKind.BLANK_CELL, sha, TABLE, ref.page, "Finance", "actual_total", "planted"
     )
     assert checked_with(blank, with_records((note,))).gate.passed
     run = BY_EDITION[LAST]
@@ -341,7 +341,15 @@ def test_a_null_reading_in_the_records_accepts_its_cell_through_parse_and_proven
     doc = document(run, run.grid)
     word = doc.page(ref.page).words[ref.index]
     null = ReviewedReading(
-        "null", ref.doc_sha256, ref.page, word.box, SourceKind.TEXT_LAYER, "133", None, "planted"
+        "null",
+        ref.doc_sha256,
+        TABLE,
+        ref.page,
+        word.box,
+        SourceKind.TEXT_LAYER,
+        "133",
+        None,
+        "planted",
     )
     checked = checked_with(doc, with_records(readings=(null,)))
     assert checked.gate.passed, render_text(checked.report, checked.gate)
@@ -369,7 +377,15 @@ def test_a_null_reading_on_a_total_leaves_its_sums_unchecked_and_its_gate_passin
     doc = document(run, run.grid)
     word = doc.page(ref.page).words[ref.index]
     null = ReviewedReading(
-        "null", ref.doc_sha256, ref.page, word.box, SourceKind.TEXT_LAYER, amount.text, None, "x"
+        "null",
+        ref.doc_sha256,
+        TABLE,
+        ref.page,
+        word.box,
+        SourceKind.TEXT_LAYER,
+        amount.text,
+        None,
+        "x",
     )
     checked = checked_with(doc, with_records(readings=(null,)))
     assert checked.gate.passed, render_text(checked.report, checked.gate)
@@ -635,7 +651,16 @@ def q2_word(row: RowKey, column: str) -> Word:
 def fix_of(word: Word, reading: str, id: str) -> CorrectedReading:
     sha = versions()[FY2008_Q2].sha256
     return CorrectedReading(
-        id, sha, word.ref.page, word.box, word.text, reading, "planted", "owner", date(2026, 12, 11)
+        id,
+        sha,
+        TABLE,
+        word.ref.page,
+        word.box,
+        word.text,
+        reading,
+        "planted",
+        "owner",
+        date(2026, 12, 11),
     )
 
 
@@ -645,6 +670,7 @@ def planted_three() -> tuple[CorrectedReading, ...]:
         CorrectedReading(
             f"{Q2_STEM}_{name}",
             sha,
+            TABLE,
             page,
             Box(*box),
             seen,
@@ -1087,10 +1113,21 @@ def test_the_forty_cells_of_fy2008_q2_take_the_values_of_the_plan() -> None:
         id = record_id(row, column)
         record = records[id]
         assert record == (
-            ReviewedReading(id, sha, page, Box(*box), SourceKind.OCR, seen, value, record.reason)
+            ReviewedReading(
+                id, sha, TABLE, page, Box(*box), SourceKind.OCR, seen, value, record.reason
+            )
             if kind == "reading"
             else CorrectedReading(
-                id, sha, page, Box(*box), seen, value, record.reason, "owner", date(2026, 12, 15)
+                id,
+                sha,
+                TABLE,
+                page,
+                Box(*box),
+                seen,
+                value,
+                record.reason,
+                "owner",
+                date(2026, 12, 15),
             )
         ), id
         found = table.row(row)
@@ -1209,6 +1246,8 @@ def test_the_rest_of_the_records_file_of_fy2008_q2_is_as_it_was() -> None:
     block = re.compile(r'\n\[\[(?:reading|correction)\]\]\nid = "(\w+)"\n(?:\w+ = .*\n)+')
     assert sum(found.group(1) in forty for found in block.finditer(text)) == 40
     rest = block.sub(lambda found: "" if found.group(1) in forty else found.group(0), text)
+    named = re.compile(r'(\n\[\[(?:note|reading|correction)\]\]\n(?:\w+ = .*\n)*?)table = ".*"\n')
+    rest = named.sub(r"\1", rest)
     assert sha256(rest.encode("utf-8")).hexdigest() == (
         "68a24f86bfb561ecd4e48628edc9bcfc222d991a24e6c92f5b969060dc8da321"
     )

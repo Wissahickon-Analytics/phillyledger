@@ -94,10 +94,11 @@ def check_all(parsed: Sequence[ParsedDocument], repo: RepoSnapshot) -> tuple[Che
     never passes, whatever file the parse's own findings name. A check set that names no table
     of the edition, and holds a check that runs on its own table, is a BLOCK
     ``check_set_unmatched`` finding, since none of its checks ran (finding 2 of
-    ``docs/reviews/codex-2026-12-03.md``). Each record of the edition's file whose id no
-    `Parsed` result of the file used is a BLOCK ``unused_record`` finding on that edition's
-    gate alone. The `ocr_source` of a scan counts as used, since the plan read the scan's words
-    through it.
+    ``docs/reviews/codex-2026-12-03.md``). Each record of the edition's file and of a table of
+    the dataset whose id no `Parsed` result of the dataset used is a BLOCK ``unused_record``
+    finding on that edition's gate alone, so a record of another table of the file never stops
+    this dataset. A word source holds for the whole file, so each dataset's gate counts it. The
+    `ocr_source` of a scan counts as used, since the plan read the scan's words through it.
 
     Each corrected `Amount` of the edition's tables that no PASS result reads, that a
     MISSING_TOTAL result or a FAIL result of severity WARN reads, or that is the total of a FAIL
@@ -196,6 +197,7 @@ def _checked(
     ran = bool(documents) and not any(isinstance(d.result, Waiting) for d in documents)
     spec = repo.catalog.dataset(dataset)
     lacked, unindexed = _unused(spec, version, tables, repo.index)
+    own = records.of_tables(frozenset(spec.tables))
     findings = (
         *checked.findings,
         *_unmatched(checks, tables, version.sha256),
@@ -203,7 +205,7 @@ def _checked(
         *_unproven(tables, checked),
         *_not_parsed(spec, version, documents),
         *unindexed,
-        *((*lacked, *unused_records(records, used)) if ran else ()),
+        *((*lacked, *unused_records(own, used)) if ran else ()),
     )
     report = CheckReport(checked.results, tuple(sorted(findings)))
     stem = version.edition.stem()

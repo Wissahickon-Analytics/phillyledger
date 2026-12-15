@@ -67,6 +67,7 @@ NOTE = EditionNote(
     id="qcmr-fy2022-q1-cover",
     kind=NoteKind.PRINTED_PERIOD,
     doc_sha256=Q1_SHA,
+    table="qcmr_positions",
     page=1,
     printed="FOR THE PERIOD ENDING DECEMBER 31, 2021",
     value="2021-12-31",

@@ -58,7 +58,9 @@ def scope(period: Period) -> Scope:
 
 
 def note(kind: NoteKind, value: str, sha: Sha256 = SHA, id: str = "n1") -> EditionNote:
-    return EditionNote(id, kind, sha, 1, "Actual through April", value, "the cover says so")
+    return EditionNote(
+        id, kind, sha, "qcmr_positions", 1, "Actual through April", value, "the cover says so"
+    )
 
 
 def spec(column: str, meaning: Stated | Derived | NotPublished, basis: Basis) -> MeasureSpec:

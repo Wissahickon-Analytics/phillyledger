@@ -58,7 +58,8 @@ def test_gather_repo_loads_the_catalog_the_index_the_registry_the_rows_records_a
     assert repo.index == parse_index(text(INDEX_PATH))
     assert repo.registry == load_registry(texts(REGISTRY_PATH))
     assert repo.rows == (load_row_schema("qcmr_positions", text(ROWS_FILE)),)
-    assert repo.records == load_records(texts(RECORDS_PATH), repo.index)
+    tables = frozenset({"qcmr_positions", "bib_history"})
+    assert repo.records == load_records(texts(RECORDS_PATH), repo.index, tables)
     assert Counter(file.stem.split("_", 1)[0] for file in repo.records.files) == {
         "qcmr": 26,
         "bib": 8,

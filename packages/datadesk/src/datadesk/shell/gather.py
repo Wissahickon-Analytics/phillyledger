@@ -12,6 +12,7 @@ from datadesk.core.index import parse_index
 from datadesk.core.records import AcksFile, RepoRecords
 from datadesk.core.registry.model import Registry
 from datadesk.core.rowschemas import RowSchemaSource
+from datadesk.core.tables.catalog import TABLES
 from datadesk.shell.loaders.acks import load_acks
 from datadesk.shell.loaders.catalog import load_catalog
 from datadesk.shell.loaders.records import load_records
@@ -112,7 +113,10 @@ def _registry(root: Path) -> Registry | Refused:
 
 
 def _records(root: Path, index: ArchiveIndex | Refused) -> RepoRecords | Refused:
-    """Load the records files, held to the index, or to no index when it cannot be read."""
+    """Load the records files, held to the index, or to no index when it cannot be read.
+
+    They are held to the tables of `TABLES`, each of which names the dataset it feeds.
+    """
     match _texts(root, RECORDS_PATH, "**/*.toml", "records_unreadable"):
         case tuple() as texts:
             pass
@@ -120,7 +124,8 @@ def _records(root: Path, index: ArchiveIndex | Refused) -> RepoRecords | Refused
             return refused
         case unhandled:
             assert_never(unhandled)
-    match load_records(texts, _held(index)):
+    tables = frozenset(table.name for table in TABLES)
+    match load_records(texts, _held(index), tables):
         case RepoRecords() | Refused() as loaded:
             return loaded
         case unhandled:

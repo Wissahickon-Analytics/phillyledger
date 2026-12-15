@@ -7,8 +7,8 @@ from typing import Any
 import pytest
 
 from checkedtables.kinds import SourceKind
-from checkedtables.records import CellRecords
-from checkedtables.refs import Sha256
+from checkedtables.records import CellRecords, CorrectedReading, ReviewedReading
+from checkedtables.refs import Box, Sha256
 from checkedtables.table import RowKey, RowKind, Severity
 from checkedtables.words import Document
 from datadesk.core import parse_plan
@@ -35,7 +35,15 @@ from datadesk.core.parse_plan import (
     run_parse_job,
     word_key,
 )
-from datadesk.core.records import RecordsFile, RepoRecords, TablePages, Turn, WordSourcePlan
+from datadesk.core.records import (
+    EditionNote,
+    NoteKind,
+    RecordsFile,
+    RepoRecords,
+    TablePages,
+    Turn,
+    WordSourcePlan,
+)
 from datadesk.core.registry.model import Registry
 from datadesk.core.rowschemas import RowSchemaSource, RowSource, SchemaLabels, schema_for
 
@@ -294,3 +302,42 @@ def test_a_parse_context_holds_the_table_pages_records_of_its_file_alone() -> No
     scan = parse_context(ParseJob(SCAN_SHA, "qcmr_positions", ()), repo)
     assert scan.table_pages == (SCAN_PAGES,)
     assert parse_context(JOB, repo).table_pages == (other,)
+
+
+def test_a_parse_context_holds_the_notes_readings_and_pages_of_its_own_table_alone() -> None:
+    box = Box(1.0, 2.0, 3.0, 4.0)
+
+    def records_of(table: str) -> tuple[TablePages, EditionNote, ReviewedReading, CorrectedReading]:
+        return (
+            replace(SCAN_PAGES, id=f"{table}_pages", table=table),
+            EditionNote(f"{table}_note", NoteKind.BLANK_CELL, SCAN_SHA, table, 34, "X", "y", "r"),
+            ReviewedReading(
+                f"{table}_read", SCAN_SHA, table, 34, box, SourceKind.OCR, "1", "1", "r"
+            ),
+            CorrectedReading(
+                f"{table}_fix", SCAN_SHA, table, 34, box, "63", "53", "ink", "owner", date.min
+            ),
+        )
+
+    p1_pages, p1_note, p1_read, p1_fix = records_of("qcmr_positions")
+    cash_pages, cash_note, cash_read, cash_fix = records_of("qcmr_cash")
+    file = RecordsFile(
+        SCAN_EDITION.stem(),
+        (SCAN_SOURCE,),
+        (p1_pages, cash_pages),
+        (p1_note, cash_note),
+        (p1_read, cash_fix, cash_read, p1_fix),
+    )
+    repo = replace(REPO, index=scan_index(), records=RepoRecords((file,)))
+    p1 = parse_context(ParseJob(SCAN_SHA, "qcmr_positions", ()), repo)
+    cash = parse_context(ParseJob(SCAN_SHA, "qcmr_cash", ()), repo)
+    assert (p1.table_pages, p1.notes, p1.cell_records.readings) == (
+        (p1_pages,),
+        (p1_note,),
+        (p1_read, p1_fix),
+    )
+    assert (cash.table_pages, cash.notes, cash.cell_records.readings) == (
+        (cash_pages,),
+        (cash_note,),
+        (cash_fix, cash_read),
+    )

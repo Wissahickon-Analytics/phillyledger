@@ -85,11 +85,13 @@ def edition_versions(table: TableEntry, era: Era) -> tuple[DocumentVersion, ...]
     )
 
 
-def cutoff(version: DocumentVersion, months: int) -> EditionNote:
+def cutoff(version: DocumentVersion, table: str, months: int) -> EditionNote:
     end = version.edition.period.end
     year, month = divmod(end.year * 12 + end.month - 1 + months, 12)
     value = f"{year:04d}-{month + 1:02d}"
-    return EditionNote("cutoff", NoteKind.CUTOFF, version.sha256, 1, "", value, "a run's scope")
+    return EditionNote(
+        "cutoff", NoteKind.CUTOFF, version.sha256, table, 1, "", value, "a run's scope"
+    )
 
 
 def scopes(table: TableEntry, era: Era) -> Iterator[Scope]:
@@ -97,7 +99,7 @@ def scopes(table: TableEntry, era: Era) -> Iterator[Scope]:
     optional = [column.name for column in era.columns if column.presence is Presence.OPTIONAL]
     printed_sets = (every, *(every - {name} for name in optional))
     for version in edition_versions(table, era):
-        for notes in ((), (cutoff(version, -1),), (cutoff(version, 1),)):
+        for notes in ((), (cutoff(version, table.name, -1),), (cutoff(version, table.name, 1),)):
             for printed in printed_sets:
                 yield scope_for(version, TableId(table.name), printed, notes)[0]
 

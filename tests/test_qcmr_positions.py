@@ -26,6 +26,7 @@ from tests.test_registry_data import (
 )
 
 from checkedtables.cells import Amount
+from checkedtables.checks.acks import Gate
 from checkedtables.lines import page_lines
 from checkedtables.pipeline import CutPages
 from checkedtables.refs import WordRef
@@ -35,7 +36,7 @@ from checkedtables.words import Document, Page, Word
 from datadesk.core.checks.run import check_all
 from datadesk.core.context import Failed, ParseContext, Parsed, ParseResult, RepoSnapshot
 from datadesk.core.parse_plan import ParseJob, parse_context, run_parse_job
-from datadesk.core.records import RepoRecords, TablePages, Turn
+from datadesk.core.records import EditionNote, NoteKind, RepoRecords, TablePages, Turn
 from datadesk.core.tables.qcmr_positions import COLUMNS, TABLE, parse
 from datadesk.shell.gather import gather_repo
 
@@ -312,29 +313,38 @@ def test_every_table_pages_record_is_used() -> None:
     assert declared <= used
 
 
-def test_an_unused_table_pages_record_stops_its_edition() -> None:
+def test_an_unused_record_of_its_table_stops_its_edition_and_one_of_another_table_not() -> None:
     scan, other = "qcmr:2009-06-30:none", "qcmr:2009-09-30:none"
     sha = versions()[scan].sha256
-    extra = TablePages("planted", sha, "qcmr_cash", 2, 3, Turn.QUARTER, "planted")
-    files = tuple(
-        replace(file, table_pages=(*file.table_pages, extra))
-        if any(pages.doc_sha256 == sha for pages in file.table_pages)
-        else file
-        for file in repo().records.files
-    )
-    snapshot = replace(repo(), records=RepoRecords(files))
-    jobs = [ParseJob(versions()[edition].sha256, TABLE, ()) for edition in (scan, other)]
-    documents = [
-        run_parse_job(
-            job, document(BY_EDITION[e], BY_EDITION[e].grid), parse_context(job, snapshot)
+    cash = TablePages("planted_cash", sha, "qcmr_cash", 2, 3, Turn.QUARTER, "planted")
+    note = EditionNote("planted", NoteKind.BLANK_CELL, sha, TABLE, 2, "Parks", "over_under", "r")
+
+    def gates(*planted: TablePages | EditionNote) -> dict[str, Gate]:
+        pages = tuple(p for p in planted if isinstance(p, TablePages))
+        notes = tuple(n for n in planted if isinstance(n, EditionNote))
+        files = tuple(
+            replace(file, table_pages=(*file.table_pages, *pages), notes=(*file.notes, *notes))
+            if any(pages.doc_sha256 == sha for pages in file.table_pages)
+            else file
+            for file in repo().records.files
         )
-        for job, e in zip(jobs, (scan, other), strict=True)
-    ]
-    gates = {each.version.edition.id(): each.gate for each in check_all(documents, snapshot)}
-    assert [(f.code, f.subject) for f in gates[scan].findings] == [
+        snapshot = replace(repo(), records=RepoRecords(files))
+        jobs = [ParseJob(versions()[edition].sha256, TABLE, ()) for edition in (scan, other)]
+        documents = [
+            run_parse_job(
+                job, document(BY_EDITION[e], BY_EDITION[e].grid), parse_context(job, snapshot)
+            )
+            for job, e in zip(jobs, (scan, other), strict=True)
+        ]
+        return {each.version.edition.id(): each.gate for each in check_all(documents, snapshot)}
+
+    left_alone = gates(cash)
+    assert left_alone[scan].passed and left_alone[other].passed
+    stopped = gates(cash, note)
+    assert [(f.code, f.subject) for f in stopped[scan].findings] == [
         ("unused_record", f"{sha[:8]}:planted")
     ]
-    assert gates[other].passed
+    assert stopped[other].passed
 
 
 def test_a_wrong_table_pages_record_fails_its_edition() -> None:
