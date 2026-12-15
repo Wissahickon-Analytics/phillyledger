@@ -17,7 +17,7 @@ from checkedtables.columns import (
     lanes_from_values,
 )
 from checkedtables.kinds import SourceKind
-from checkedtables.lines import Line, PageLines, lines_text
+from checkedtables.lines import Line, PageLines, has_values, lines_text
 from checkedtables.pages import BodyRule, slice_body
 from checkedtables.rows import RawRow
 from checkedtables.table import Finding, Severity
@@ -85,7 +85,8 @@ class CutPages:
     pages : tuple[CutPage, ...]
         The grid pages, at least one, in order.
     findings : tuple[Finding, ...]
-        The findings that do not stop the table, such as a ``commentary_page`` warning.
+        The findings that do not stop the table, such as a ``commentary_page`` warning or a
+        BLOCK ``row_in_header``.
     """
 
     era: Era
@@ -114,7 +115,9 @@ def cut_pages(
     lanes come from the values, the bands of group captions come from the vertical rules that
     cross the last header line, and each body line is cut against the binding. Lanes never come
     from the rules, since the rules of the positions table bound each group of three fund
-    columns, not one column (QPOS-Q01).
+    columns, not one column (QPOS-Q01). A row that the body rule does not know goes into the
+    header, so a page whose last header line ends in a value, as `has_values` reads it, gives
+    a BLOCK ``row_in_header`` on its page that does not stop the cut (F029).
 
     Parameters
     ----------
@@ -201,6 +204,9 @@ def cut_pages(
             return Finding(Severity.BLOCK, "columns_differ_by_page", subject, message, page.number)
         raws = tuple(cut_line(line, bound, prefix) for prefix, line in split)
         cut.append(CutPage(page.number, page.source, header, bound, raws, furniture))
+        if page.number not in positional and header and has_values(header[-1]):
+            message = f"its last header line {header[-1].text!r} ends in a value, as a row does"
+            warnings.append(Finding(Severity.BLOCK, "row_in_header", subject, message, page.number))
     return CutPages(era, cut[0].binding, tuple(cut), tuple(warnings))
 
 

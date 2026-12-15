@@ -272,9 +272,11 @@ def match_rows(raws: Sequence[RawRow], schema: RowSchema) -> RowMatch:
     row just before, and one of its labels matches. A label matches in three stages, and the
     first stage with a candidate decides, so an exact match always beats a prefix: by
     normalized form, then by squashed form, then, under ``Truncation.UNIQUE_PREFIX`` and for a
-    label that is not empty, as the start of a normalized label. A row with no value and no
-    candidate joins the next row of its page when the joined label has exactly one candidate,
-    as a label that wraps. No row is ever guessed.
+    label that is not empty, as the start of a normalized label. A line of footnote marks
+    alone, such as ``*`` under Parks, has no candidate, so it never takes the empty label of a
+    row that prints none (F031, QCASH-Q27). A row with no value and no candidate joins the next
+    row of its page when the joined label has exactly one candidate, as a label that wraps. No
+    row is ever guessed.
 
     Parameters
     ----------
@@ -307,7 +309,11 @@ def match_rows(raws: Sequence[RawRow], schema: RowSchema) -> RowMatch:
     while index < len(raws):
         raw = raws[index]
         label = parse_label(raw.prefix, raw.label_words)
-        found, truncated = _candidates(label, schema, forms, blocks, previous)
+        found, truncated = (
+            ((), False)
+            if _marks_alone(raw, label)
+            else _candidates(label, schema, forms, blocks, previous)
+        )
         after = raws[index + 1] if index + 1 < len(raws) else None
         if not found and not raw.has_values() and after is not None and after.page == raw.page:
             joined = join_rows(raw, after)
@@ -380,6 +386,11 @@ def stray_findings(raws: Sequence[RawRow]) -> tuple[Finding, ...]:
                 message = f"{word.text!r} is in no lane"
                 found.append(Finding(Severity.WARN, "stray_word", subject, message, raw.page))
     return tuple(found)
+
+
+def _marks_alone(raw: RawRow, label: Label) -> bool:
+    """Return whether a line prints footnote marks and nothing else: no label and no value."""
+    return bool(label.marks) and not label.text and not raw.has_values()
 
 
 def _candidates(

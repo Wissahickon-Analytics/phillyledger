@@ -268,6 +268,22 @@ def test_an_unlabeled_row_matches_only_the_valued_line_right_after_the_row_it_fo
     ]
 
 
+def test_a_line_of_footnote_marks_alone_matches_no_row() -> None:
+    appropriation = RowKey.of(line="current_year_appropriation")
+    defs = schema(
+        item(PARKS, "Parks"),
+        RowDef(appropriation, RowKind.SUBTOTAL, ("",), follows=PARKS),
+    )
+    alone = matched(defs, full("Parks"), "*")
+    assert keys(alone) == [PARKS, ROOT]
+    assert codes(alone) == [
+        (Severity.BLOCK, "missing_row", "aaaaaaaa:staff:line=current_year_appropriation")
+    ]
+    before = matched(defs, full("Parks"), "*", values("", "120", "30", "140", "40", "20"))
+    assert keys(before) == [PARKS, appropriation, ROOT]
+    assert before.findings == ()
+
+
 def test_a_label_only_line_joins_the_next_row_when_that_gives_one_candidate() -> None:
     defs = schema(item(PARKS_AND_ZOO, "Parks and Zoo"), item(ROADS, "Roads"))
     wrapped = matched(defs, full("Roads"), "Parks and", full("Zoo"))
