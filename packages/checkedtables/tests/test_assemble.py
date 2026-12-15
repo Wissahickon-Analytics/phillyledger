@@ -19,7 +19,7 @@ from packages.checkedtables.tests.grid import (
 from checkedtables.assemble import Assembly, assemble
 from checkedtables.cells import Amount, Blank, Cell, Dash, Reading, Unreadable
 from checkedtables.columns import ColumnSpec, Era
-from checkedtables.kinds import DashMeaning, SourceKind, UnreadableReason, ValueKind
+from checkedtables.kinds import DashMeaning, Density, SourceKind, UnreadableReason, ValueKind
 from checkedtables.lines import PageLines, has_values, page_lines
 from checkedtables.pages import BodyRule
 from checkedtables.pipeline import CutPages, Layout, cut_pages
@@ -122,6 +122,14 @@ def test_assembly_lexes_each_cell_and_builds_the_table_of_the_cut() -> None:
     parks_raw = cut.raws[0]
     assert parks.label_words == tuple(w.ref for w in (*parks_raw.prefix, *parks_raw.label_words))
     assert total.kind is RowKind.TOTAL
+
+
+def test_a_column_takes_the_density_its_spec_declares() -> None:
+    over = replace(ERA.columns[4], density=Density.SPARSE)
+    era = replace(ERA, columns=(*ERA.columns[:4], over))
+    built = assembled(cut_of(values("Parks", "12", "3", "14", "4"), era=era))
+    assert built.table is not None
+    assert [c.density for c in built.table.columns] == [Density.DENSE] * 4 + [Density.SPARSE]
 
 
 def test_a_column_the_page_does_not_print_is_a_column_not_printed() -> None:

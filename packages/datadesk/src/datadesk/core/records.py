@@ -17,7 +17,7 @@ from typing import assert_never
 
 from checkedtables.cells import Blank
 from checkedtables.checks.acks import Acknowledgment
-from checkedtables.kinds import SourceKind
+from checkedtables.kinds import Density, SourceKind
 from checkedtables.labels import Label
 from checkedtables.lines import PageLines
 from checkedtables.pages import PageRun
@@ -432,7 +432,8 @@ def blank_cells(
     edition's gate unless a BLANK_CELL note on the table's file names its page, its row's label
     as `label_printed` gives it, and its column. QPOS-Q21: the FY2010 scans print twelve truly
     blank variance cells. A heading row holds no value to add (`RowKind.HEADING`), so its cells
-    are never blank cells.
+    are never blank cells, and nor is a cell of a column that the table declares sparse, which
+    prints a value on some rows alone (fact 12 of ``docs/plans/step-08.md``).
 
     A note that names a row excuses that row alone. A note that names none excuses the cell
     only where the page prints the label on one row of the table. Where it prints the label on
@@ -458,7 +459,7 @@ def blank_cells(
         if row.kind is RowKind.HEADING:
             continue
         for column, cell in zip(table.columns, row.cells, strict=True):
-            if not (column.printed and isinstance(cell, Blank)):
+            if not (column.printed and isinstance(cell, Blank)) or column.density is Density.SPARSE:
                 continue
             label = label_printed(row.label)
             times = printed_on[(row.page, label)]

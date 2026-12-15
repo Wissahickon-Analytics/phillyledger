@@ -55,7 +55,7 @@ from checkedtables.checks.dsl import (
     _with_tolerance,
     bound_of,
 )
-from checkedtables.kinds import DashMeaning, SourceKind
+from checkedtables.kinds import DashMeaning, Density, SourceKind
 from checkedtables.refs import Sha256
 from checkedtables.table import Additivity, Finding, Row, RowKey, Severity, Table, TableId
 
@@ -360,10 +360,11 @@ def evaluate(check: Check, tables: Sequence[Table]) -> tuple[Result, ...]:
     `tables` are the tables in the check's scope. A row relation runs once for each selected
     row, a `ColumnSum` once for each named column, a `ChildrenSum` once for each selected parent
     with a child and each column, and a `CellsEqual` once in each file whose tables hold every
-    cell it names. A total row is never one of its own parts, whatever a selector says. An
-    instance whose total and parts all have no value gives no result (SUPOP-Q23). A column the
-    table lacks, a total row it lacks and a `FirstPresent` with no printed column give no
-    instance. A tolerance of None reads as `EXACT`.
+    cell it names. A total row is never one of its own parts, whatever a selector says, and a
+    blank cell of a column that its table declares sparse is no part of a `RowSum` or a
+    `ColumnSum`. An instance whose total and parts all have no value gives no result
+    (SUPOP-Q23). A column the table lacks, a total row it lacks and a `FirstPresent` with no
+    printed column give no instance. A tolerance of None reads as `EXACT`.
 
     Sums, residuals and bounds are exact, and a `Ratio`'s quotient is rounded half even to 28
     significant digits. The engine computes in decimal contexts it owns, so the caller's context
@@ -392,7 +393,8 @@ def _instances(check: Check, tables: Sequence[Table]) -> Iterable[_Instance]:
         case RowSum():
             rule = _row_rule(check)
             for key, total, parts in _rows(check.id, check.rows, check.total, check.parts, tables):
-                yield _Instance(key, total, tuple((part, 1) for part in parts), rule)
+                summed = tuple((part, 1) for part in parts if not _sparse_blank(part, tables))
+                yield _Instance(key, total, summed, rule)
         case RowDifference():
             rule = _row_rule(check)
             columns = (check.minuend, check.subtrahend)
@@ -457,7 +459,7 @@ def _term_parts(term: Term, table: Table, column: str, check: ColumnSum) -> tupl
     """Read the rows one term selects, less the total row, each with the term's sign.
 
     A `PlusIfPrinted` row with no value is dropped, never a missing operand (QCASH-Q43), and so
-    is an N/A cell of a row that `na_excluded` names.
+    are an N/A cell of a row that `na_excluded` names and a blank cell of a sparse column.
     """
     match term:
         case Plus() | PlusIfPrinted():
@@ -473,6 +475,7 @@ def _term_parts(term: Term, table: Table, column: str, check: ColumnSum) -> tupl
         for operand in operands
         if (operand.value is not None or not isinstance(term, PlusIfPrinted))
         and not _excluded(operand, check.na_excluded)
+        and not _sparse_blank(operand, (table,))
     )
 
 
@@ -700,6 +703,19 @@ def _evidence(amount: Amount) -> Evidence:
             return Evidence.OCR
         case _:
             assert_never(amount.source)
+
+
+def _sparse_blank(operand: Operand, tables: Sequence[Table]) -> bool:
+    """Return whether a part is a blank cell of a column its table declares sparse (fact 12).
+
+    Such a cell holds nothing, so a `RowSum` or a `ColumnSum` leaves it out as `PlusIfPrinted`
+    leaves out a row.
+    """
+    if operand.cell is not CellKind.BLANK:
+        return False
+    table = next(table for table in tables if table.id == operand.table)
+    column = next(column for column in table.columns if column.name == operand.column)
+    return column.density is Density.SPARSE
 
 
 def _excluded(operand: Operand, na_excluded: Sequence[RowKey]) -> bool:

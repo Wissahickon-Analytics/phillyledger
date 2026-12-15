@@ -7,7 +7,7 @@ import pytest
 from checkedtables.cells import Amount, Blank, Cell
 from checkedtables.checks.acks import match_acknowledgments
 from checkedtables.checks.engine import CheckReport
-from checkedtables.kinds import SourceKind, ValueKind
+from checkedtables.kinds import Density, SourceKind, ValueKind
 from checkedtables.labels import Label
 from checkedtables.lines import PageLines, page_lines
 from checkedtables.pages import PageRun
@@ -278,6 +278,17 @@ def test_a_note_on_a_cell_that_prints_a_word_is_not_used() -> None:
 
 def test_a_column_the_page_does_not_print_gives_no_blank_cell() -> None:
     assert blank_cells(staffing(NUMBER, Blank(), printed=False), ()) == ((), frozenset())
+
+
+def test_a_blank_cell_of_a_sparse_column_needs_no_note_and_one_of_a_dense_column_still_stops() -> (
+    None
+):
+    table = staffing(Blank(), Blank())
+    adopted, over = table.columns
+    sparse = replace(table, columns=(adopted, replace(over, density=Density.SPARSE)))
+    found, used = blank_cells(sparse, ())
+    assert [(f.code, f.message.split()[0]) for f in found] == [("blank_cell", "adopted_total")]
+    assert used == frozenset()
 
 
 def test_a_heading_row_gives_no_blank_cell() -> None:

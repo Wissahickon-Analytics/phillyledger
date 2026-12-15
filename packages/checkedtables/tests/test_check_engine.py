@@ -58,7 +58,7 @@ from checkedtables.checks.engine import (
     evaluate,
     run_checks,
 )
-from checkedtables.kinds import SourceKind, UnreadableReason, ValueKind
+from checkedtables.kinds import Density, SourceKind, UnreadableReason, ValueKind
 from checkedtables.refs import Sha256
 from checkedtables.table import Column, RowKey, RowKind, Table, TableId
 
@@ -297,6 +297,33 @@ def test_a_plus_if_printed_part_with_no_value_is_dropped() -> None:
     printed = only(check, table(root(n("5")), row("a", n("3")), row("b", n("2"))))
     assert (blank.outcome, rows_of(blank)) == (Outcome.PASS, [key("a")])
     assert (printed.outcome, rows_of(printed)) == (Outcome.PASS, [key("a"), key("b")])
+
+
+def sparse(rows: Table, name: str) -> Table:
+    columns = tuple(
+        replace(column, density=Density.SPARSE) if column.name == name else column
+        for column in rows.columns
+    )
+    return replace(rows, columns=columns)
+
+
+def test_a_row_sum_leaves_out_a_blank_part_of_a_sparse_column_alone() -> None:
+    rows = table(row("a", n("5"), n("5"), BLANK))
+    left_out = only(SPLIT, sparse(rows, "other"))
+    assert (left_out.outcome, [part.column for part in left_out.parts]) == (
+        Outcome.PASS,
+        ["general"],
+    )
+    assert only(SPLIT, rows).outcome is Outcome.MISSING_OPERAND
+    difference = RowDifference("variance", "total", "general", "other", tolerance=EXACT)
+    assert only(difference, sparse(rows, "other")).outcome is Outcome.MISSING_OPERAND
+
+
+def test_a_column_sum_leaves_out_a_blank_cell_of_a_sparse_column() -> None:
+    rows = table(root(n("5")), row("a", n("5")), row("b", BLANK))
+    left_out = only(column_sum(Plus(AllRows())), sparse(rows, "total"))
+    assert (left_out.outcome, rows_of(left_out)) == (Outcome.PASS, [key("a")])
+    assert only(column_sum(Plus(AllRows())), rows).outcome is Outcome.MISSING_OPERAND
 
 
 def test_a_children_sum_adds_additive_and_component_children_and_no_memo() -> None:

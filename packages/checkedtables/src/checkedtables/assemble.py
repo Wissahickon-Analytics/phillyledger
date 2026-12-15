@@ -136,7 +136,7 @@ def assemble(
         return Assembly(None, (*findings, *stops), frozenset(used))
     captions = dict(cut.binding.captions)
     columns = tuple(
-        Column(spec.name, spec.kind, captions.get(spec.name, ""), lane is not None)
+        Column(spec.name, spec.kind, captions.get(spec.name, ""), lane is not None, spec.density)
         for spec, lane in cut.binding.columns
     )
     numbers = tuple(page.number for page in cut.pages)

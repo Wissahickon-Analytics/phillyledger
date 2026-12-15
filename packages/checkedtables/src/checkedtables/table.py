@@ -5,7 +5,7 @@ from enum import StrEnum
 from typing import assert_never
 
 from checkedtables.cells import Cell
-from checkedtables.kinds import ValueKind
+from checkedtables.kinds import Density, ValueKind
 from checkedtables.labels import Label
 from checkedtables.refs import Sha256, WordRef
 
@@ -269,12 +269,16 @@ class Column:
         holds it. Empty for a column the page did not print, or one bound by position.
     printed : bool
         A fact read from the page: False for an optional column that the page did not print.
+    density : Density
+        The density its `ColumnSpec` declares, which the checks read for a cell that prints no
+        word.
     """
 
     name: str
     kind: ValueKind
     caption: str
     printed: bool
+    density: Density = Density.DENSE
 
 
 @dataclass(frozen=True, slots=True)
