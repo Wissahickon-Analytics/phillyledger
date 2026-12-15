@@ -46,6 +46,7 @@ from datadesk.core.records import (
 )
 from datadesk.core.registry.model import Registry
 from datadesk.core.rowschemas import RowSchemaSource, RowSource, SchemaLabels, schema_for
+from datadesk.core.tables.catalog import entry
 
 SHA = Sha256("5f238d579d4c1d7e2b3a4f5e6d7c8b9a0f1e2d3c4b5a69788796a5b4c3d2e1f0")
 OTHER_SHA = Sha256("cbddaf2f9d4c1d7e2b3a4f5e6d7c8b9a0f1e2d3c4b5a69788796a5b4c3d2e1f0")
@@ -341,3 +342,32 @@ def test_a_parse_context_holds_the_notes_readings_and_pages_of_its_own_table_alo
         (cash_note,),
         (cash_fix, cash_read),
     )
+
+
+def test_each_table_of_a_scan_waits_for_its_own_pages_alone(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    positions = entry("qcmr_positions")
+    tables = (positions, replace(positions, name="qcmr_cash"), replace(positions, name="o3"))
+    monkeypatch.setattr(parse_plan, "TABLES", tables)
+    cash = replace(SCAN_PAGES, id="cash", table="qcmr_cash", first=36, last=36)
+    records = RepoRecords((RecordsFile(SCAN_EDITION.stem(), (SCAN_SOURCE,), (SCAN_PAGES, cash)),))
+    third = OcrPage(SCAN_SHA, 36, Turn.QUARTER, OCR_CONFIG)
+    index = scan_index()
+    plan = plan_parse(
+        ParseSnapshot(index, records, frozenset(), TOOL, frozenset({FIRST.key, SECOND.key}))
+    )
+    scan = index.by_sha(SCAN_SHA)
+    assert scan is not None
+    assert plan.decode == (FIRST, SECOND)
+    assert [(job.doc_sha256, job.table) for job in plan.parse] == [
+        (SCAN_SHA, "qcmr_positions"),
+        (SHA, "qcmr_positions"),
+        (SHA, "qcmr_cash"),
+        (SHA, "o3"),
+    ]
+    assert plan.parse[0].word_keys == (ocr_word_key(FIRST), ocr_word_key(SECOND))
+    assert plan.waiting == (
+        ParsedDocument(scan, "qcmr_cash", Document(SCAN_SHA, ()), Waiting((third,))),
+    )
+    assert plan.ocr_missing == (third,)
