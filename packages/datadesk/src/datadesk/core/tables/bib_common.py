@@ -12,6 +12,7 @@ from re import compile
 
 from checkedtables.lines import Line
 from checkedtables.pages import BodyRule
+from checkedtables.refs import Sha256
 from checkedtables.rows import RawRow, join_rows
 from checkedtables.table import Finding, Severity
 from checkedtables.text import parse_label
@@ -58,7 +59,7 @@ def body_rule(start: Callable[[Line], bool], last_row: str) -> BodyRule:
 
 
 def join_wrapped_headings(
-    raws: Sequence[RawRow], kept: Sequence[str], subject: str
+    raws: Sequence[RawRow], kept: Sequence[str], doc_sha256: Sha256, table: str
 ) -> tuple[tuple[RawRow, ...], tuple[Finding, ...]]:
     """Join each heading that wraps onto the next line with that line.
 
@@ -74,14 +75,16 @@ def join_wrapped_headings(
     kept : Sequence[str]
         Regexes of the labels that stand alone, matched as `read_grammar` matches a rule's
         pattern: at the start of the label's text, in any case.
-    subject : str
-        ``"<doc sha8>:<table>"``, which each finding's subject starts with.
+    doc_sha256 : Sha256
+        The file the rows are of, which each finding names.
+    table : str
+        The table's name.
 
     Returns
     -------
     tuple[tuple[RawRow, ...], tuple[Finding, ...]]
         The rows, joined, and a WARN ``joined_label`` finding for each join, on its page, with
-        the subject ``"<subject>:<printed label of the upper line>"``.
+        the subject ``"<doc sha8>:<table>:<printed label of the upper line>"``.
     """
     alone = [compile(f"(?i){pattern}") for pattern in kept]
 
@@ -98,8 +101,9 @@ def join_wrapped_headings(
             continue
         printed = parse_label(upper.prefix, upper.label_words).printed
         message = f"{printed!r} wraps onto {parse_label(raw.prefix, raw.label_words).printed!r}"
+        subject = f"{doc_sha256[:8]}:{table}:{printed}"
         findings.append(
-            Finding(Severity.WARN, "joined_label", f"{subject}:{printed}", message, raw.page)
+            Finding(Severity.WARN, "joined_label", subject, message, raw.page, doc_sha256)
         )
         joined[-1] = join_rows(upper, raw)
     return tuple(joined), tuple(findings)

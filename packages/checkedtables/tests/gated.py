@@ -70,7 +70,7 @@ _BASE = checked(
     replace(table(row("covered", n("10"), n("4"), n("5"))), doc_sha256=OTHER),
     checks=CHECKS.add(WARNED),
 )
-FOUND_HERE = Finding(Severity.BLOCK, "unknown_row", f"{SHA[:8]}:t:x", "m", 4)
+FOUND_HERE = Finding(Severity.BLOCK, "unknown_row", f"{SHA[:8]}:t:x", "m", 4, SHA)
 FOUND_NOWHERE = Finding(Severity.BLOCK, "missing_row", ":t:line=x", "m")
 SCENARIO = replace(
     _BASE,
@@ -80,7 +80,7 @@ SCENARIO = replace(
                 *_BASE.findings,
                 FOUND_HERE,
                 FOUND_NOWHERE,
-                Finding(Severity.WARN, "stray_word", f"{SHA[:8]}:t:x", "m", 4),
+                Finding(Severity.WARN, "stray_word", f"{SHA[:8]}:t:x", "m", 4, SHA),
             )
         )
     ),

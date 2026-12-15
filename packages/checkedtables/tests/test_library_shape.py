@@ -62,7 +62,7 @@ FIELD_SNAPSHOT: dict[str, tuple[str, ...]] = {
     "Lane": ("x0", "x1", "caption"),
     "Binding": ("era", "columns", "label_right", "captions"),
     "RowKey": ("parts",),
-    "Finding": ("severity", "code", "subject", "message", "page"),
+    "Finding": ("severity", "code", "subject", "message", "page", "doc_sha256"),
     "ReviewedReading": ("id", "doc_sha256", "page", "box", "source", "seen", "reading", "reason"),
     "CorrectedReading": (
         "id",

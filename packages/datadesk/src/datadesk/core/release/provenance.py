@@ -104,7 +104,10 @@ def _problem(
 
 def _mismatch(table: Table, row: Row, column: str, problem: str) -> Finding:
     subject = f"{table.doc_sha256[:8]}:{table.id}:{row.key}"
-    return Finding(Severity.BLOCK, "provenance_mismatch", subject, f"{column}: {problem}", row.page)
+    message = f"{column}: {problem}"
+    return Finding(
+        Severity.BLOCK, "provenance_mismatch", subject, message, row.page, table.doc_sha256
+    )
 
 
 def _refs(cell: Cell) -> tuple[WordRef, ...]:

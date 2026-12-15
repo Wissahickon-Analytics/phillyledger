@@ -165,8 +165,8 @@ class Severity(StrEnum):
 class Finding:
     """A problem in the documents, returned as a value beside the result.
 
-    Findings sort by `severity`, `code`, `subject`, `message` and `page`, and a finding with no
-    page sorts before every page.
+    Findings sort by `severity`, `code`, `subject`, `message`, `page` and `doc_sha256`, and a
+    finding with no page, or no document, sorts before every other.
 
     Attributes
     ----------
@@ -180,6 +180,16 @@ class Finding:
         The finding in words.
     page : int or None
         The page the finding is on, when it has one.
+    doc_sha256 : Sha256 or None
+        The whole sha of the document the subject names by its first eight characters, which
+        decides the gate it blocks (67-3). None for a finding that names no document.
+
+    Raises
+    ------
+    ValueError
+        When a subject opens with eight lowercase hex characters and a colon, as the kit names a
+        document, and `doc_sha256` is None or does not start with them, or when `doc_sha256` is
+        set and the subject does not open with its first eight characters.
     """
 
     severity: Severity
@@ -187,10 +197,20 @@ class Finding:
     subject: str
     message: str
     page: int | None = None
+    doc_sha256: Sha256 | None = None
 
-    def _order(self) -> tuple[str, str, str, str, tuple[int, ...]]:
+    def __post_init__(self) -> None:
+        """Refuse a subject and a document that do not name one file."""
+        head, colon, _ = self.subject.partition(":")
+        names = bool(colon) and len(head) == 8 and all(c in "0123456789abcdef" for c in head)
+        if self.doc_sha256 is None and names:
+            raise ValueError(f"{self.subject}: a finding that names a document holds its sha")
+        if self.doc_sha256 is not None and not (names and self.doc_sha256.startswith(head)):
+            raise ValueError(f"{self.subject}: the subject does not name {self.doc_sha256}")
+
+    def _order(self) -> tuple[str, str, str, str, tuple[int, ...], str]:
         page = () if self.page is None else (self.page,)
-        return (self.severity, self.code, self.subject, self.message, page)
+        return (self.severity, self.code, self.subject, self.message, page, self.doc_sha256 or "")
 
     def __lt__(self, other: object) -> bool:
         """Return whether this finding sorts before `other`."""

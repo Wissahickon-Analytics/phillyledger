@@ -50,6 +50,7 @@ def link_departments(
     openers = {
         row.label.norm: row for row in reversed(rows) if _value(row.key, slot) == row.label.norm
     }
+    sha = ctx.version.sha256
     ids: dict[str, str] = {}
     dropped: set[str] = set()
     findings: list[Finding] = []
@@ -58,21 +59,23 @@ def link_departments(
             continue
         opener = openers[value]
         label, page = opener.label, opener.raw.page
-        named = f"{ctx.version.sha256[:8]}:{table}:{label.printed}"
+        named = f"{sha[:8]}:{table}:{label.printed}"
         match resolve(ctx.registry, EntityKind.DEPARTMENT, label, scope):
             case Resolved(entity_id=entity) if entity in ids.values():
-                key = f"{ctx.version.sha256[:8]}:{table}:{RowKey.of(**{slot: entity})}"
+                key = f"{sha[:8]}:{table}:{RowKey.of(**{slot: entity})}"
                 message = f"{label.text!r} names the department of an earlier heading"
-                findings.append(Finding(Severity.BLOCK, "duplicate_row", key, message, page))
+                findings.append(Finding(Severity.BLOCK, "duplicate_row", key, message, page, sha))
                 dropped.add(value)
             case Resolved(entity_id=entity):
                 ids[value] = entity
             case Unknown():
                 message = f"no department answers to {label.text!r}"
-                findings.append(Finding(Severity.WARN, "unknown_department", named, message, page))
+                findings.append(
+                    Finding(Severity.WARN, "unknown_department", named, message, page, sha)
+                )
             case Ambiguous(candidates=candidates):
                 message = f"{label.text!r} names each of {', '.join(candidates)}"
-                finding = Finding(Severity.BLOCK, "ambiguous_department", named, message, page)
+                finding = Finding(Severity.BLOCK, "ambiguous_department", named, message, page, sha)
                 findings.append(finding)
             case unreachable:
                 assert_never(unreachable)

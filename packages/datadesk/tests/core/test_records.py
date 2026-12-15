@@ -133,7 +133,12 @@ def test_records_for_gives_the_word_sources_of_one_file_from_every_records_file(
 def test_each_record_no_parse_used_is_a_block_finding_on_its_file() -> None:
     other = replace(SCAN, id="ws2")
     unused = Finding(
-        Severity.BLOCK, "unused_record", "aaaaaaaa:ws2", "no parse used the word source record ws2"
+        Severity.BLOCK,
+        "unused_record",
+        "aaaaaaaa:ws2",
+        "no parse used the word source record ws2",
+        None,
+        SHA,
     )
     assert unused_records(EditionRecords((SCAN, other)), frozenset({"ws1"})) == (unused,)
     assert unused_records(EditionRecords((SCAN, other)), frozenset({"ws1", "ws2"})) == ()
@@ -159,7 +164,12 @@ def test_records_for_gives_the_table_pages_of_one_file_beside_its_word_sources()
 
 def test_an_unused_table_pages_record_is_a_block_finding_on_its_file() -> None:
     unused = Finding(
-        Severity.BLOCK, "unused_record", "aaaaaaaa:tp1", "no parse used the table pages record tp1"
+        Severity.BLOCK,
+        "unused_record",
+        "aaaaaaaa:tp1",
+        "no parse used the table pages record tp1",
+        None,
+        SHA,
     )
     assert unused_records(EditionRecords((SCAN,), (PAGES,)), frozenset({"ws1"})) == (unused,)
 
@@ -205,6 +215,8 @@ def test_an_unused_correction_is_an_unused_record() -> None:
             "unused_record",
             "aaaaaaaa:c1",
             "no parse used the correction record c1",
+            None,
+            SHA,
         ),
     )
     assert not match_acknowledgments(CheckReport((), unused), (), frozenset({SHA})).passed

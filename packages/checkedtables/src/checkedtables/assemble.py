@@ -21,6 +21,7 @@ from checkedtables.records import (
     floored,
     reading_for,
 )
+from checkedtables.refs import Sha256
 from checkedtables.rows import KeyedRow, _words
 from checkedtables.table import Column, Finding, Row, RowKey, Severity, Table, TableId
 from checkedtables.words import Word
@@ -110,11 +111,11 @@ def assemble(
         cells: list[Cell] = []
         for name, words in raw.cells:
             ruled = tuple(rule for rule in rules if _covers(rule, name, keyed.key))
-            dashed = _dashed(lex_cell(words, specs[name], source), ruled, where, raw.page)
+            dashed = _dashed(lex_cell(words, specs[name], source), ruled, where, raw.page, sha)
             found = reading_for(words, page_words[raw.page], source, records.readings)
             read = _read(dashed.cell, words, source, specs[name], found, records.confidence_floor)
             findings += (*dashed.findings, *read.findings)
-            findings += _unaccepted(read.cell, name, where, raw.page)
+            findings += _unaccepted(read.cell, name, where, raw.page, sha)
             used.update((*dashed.used, *read.used))
             cells.append(read.cell)
         label = tuple(word.ref for word in (*raw.prefix, *raw.label_words))
@@ -131,7 +132,7 @@ def assemble(
                 keyed.unit,
             )
         )
-    stops = _stops(built, subject)
+    stops = _stops(built, subject, sha)
     if stops:
         return Assembly(None, (*findings, *stops), frozenset(used))
     captions = dict(cut.binding.captions)
@@ -164,16 +165,15 @@ def _covers(rule: DashRule, column: str, key: RowKey) -> bool:
             assert_never(rule.rows)
 
 
-def _dashed(cell: Cell, rules: Sequence[DashRule], subject: str, page: int) -> _Step:
+def _dashed(cell: Cell, rules: Sequence[DashRule], subject: str, page: int, sha: Sha256) -> _Step:
     """Give a dash the meaning of the one dash rule that names it."""
     if not isinstance(cell, Dash) or not rules:
         return _Step(cell)
     if len(rules) > 1:
         ids = ", ".join(sorted(rule.id for rule in rules))
         message = f"dash rules {ids} each name the dash {cell.text!r}"
-        return _Step(
-            cell, (Finding(Severity.BLOCK, "duplicate_dash_rule", subject, message, page),)
-        )
+        found = Finding(Severity.BLOCK, "duplicate_dash_rule", subject, message, page, sha)
+        return _Step(cell, (found,))
     [rule] = rules
     named = rule.id if rule.meaning is DashMeaning.ZERO else None
     ruled = Dash(cell.text, cell.words, rule.meaning, named)
@@ -231,32 +231,37 @@ def _count_refusal(cell: Cell, spec: ColumnSpec, reading: CellReading) -> Findin
     return None
 
 
-def _unaccepted(cell: Cell, column: str, subject: str, page: int) -> tuple[Finding, ...]:
+def _unaccepted(
+    cell: Cell, column: str, subject: str, page: int, sha: Sha256
+) -> tuple[Finding, ...]:
     """Return the finding for an `Unreadable` cell that no reading accepts, if the cell is one."""
     if not isinstance(cell, Unreadable) or cell.accepted_by is not None:
         return ()
     message = f"{column}: {cell.text!r} reads as no value ({cell.reason})"
-    return (Finding(Severity.BLOCK, "unreadable_cell", subject, message, page),)
+    return (Finding(Severity.BLOCK, "unreadable_cell", subject, message, page, sha),)
 
 
-def _stops(rows: Sequence[Row], subject: str) -> tuple[Finding, ...]:
+def _stops(rows: Sequence[Row], subject: str, sha: Sha256) -> tuple[Finding, ...]:
     """Return the findings that leave no table: two rows of one key, and a missing parent."""
     keys = [row.key for row in rows]
     repeated = [key for key in dict.fromkeys(keys) if keys.count(key) > 1]
     dangling = [row for row in rows if row.parent is not None and row.parent not in keys]
     return (
         *(
-            _stop("duplicate_key", f"{subject}:{key}", f"{keys.count(key)} rows hold the key")
+            _stop("duplicate_key", f"{subject}:{key}", f"{keys.count(key)} rows hold the key", sha)
             for key in repeated
         ),
         *(
             _stop(
-                "dangling_parent", f"{subject}:{row.key}", f"no row holds its parent {row.parent}"
+                "dangling_parent",
+                f"{subject}:{row.key}",
+                f"no row holds its parent {row.parent}",
+                sha,
             )
             for row in dangling
         ),
     )
 
 
-def _stop(code: str, subject: str, message: str) -> Finding:
-    return Finding(Severity.BLOCK, code, subject, message)
+def _stop(code: str, subject: str, message: str, sha: Sha256) -> Finding:
+    return Finding(Severity.BLOCK, code, subject, message, None, sha)

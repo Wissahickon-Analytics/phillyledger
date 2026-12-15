@@ -8,6 +8,7 @@ from typing import assert_never
 from checkedtables.kinds import Presence
 from checkedtables.labels import Label
 from checkedtables.lines import Line, _value_words
+from checkedtables.refs import Sha256
 from checkedtables.table import Finding, RowKey, RowKind, Severity
 from checkedtables.text import normalize_label, parse_label, squash
 from checkedtables.words import Word
@@ -298,7 +299,8 @@ def match_rows(raws: Sequence[RawRow], schema: RowSchema) -> RowMatch:
         second, and BLOCK ``missing_row`` for each required definition that no row matched,
         on no page.
     """
-    subject = f"{_sha8(raws)}:{schema.table}"
+    doc = _doc(raws)
+    subject = f"{_head(doc)}:{schema.table}"
     forms = {row.key: tuple(normalize_label(text) for text in row.labels) for row in schema.rows}
     opens = {key for row in schema.rows for key in (row.parent, row.within) if key is not None}
     keyed: list[KeyedRow] = []
@@ -326,12 +328,14 @@ def match_rows(raws: Sequence[RawRow], schema: RowSchema) -> RowMatch:
         match found:
             case []:
                 message = f"no row of the schema prints {label.text!r}"
-                findings.append(_block("unknown_row", f"{subject}:{label.printed}", message, raw))
+                findings.append(
+                    _block("unknown_row", f"{subject}:{label.printed}", message, raw, doc)
+                )
                 previous = None
             case [row]:
                 keyed.append(_keyed(raw, label, row, schema.root))
                 if truncated:
-                    findings.append(_truncated(label, row, f"{subject}:{row.key}", raw.page))
+                    findings.append(_truncated(label, row, f"{subject}:{row.key}", raw.page, doc))
                 home = row.within if row.within is not None else row.parent
                 while blocks and blocks[-1] != home:
                     blocks.pop()
@@ -341,19 +345,24 @@ def match_rows(raws: Sequence[RawRow], schema: RowSchema) -> RowMatch:
             case _:
                 names = ", ".join(str(row.key) for row in found)
                 message = f"{label.text!r} is a label of {names}"
-                findings.append(_block("ambiguous_row", f"{subject}:{label.printed}", message, raw))
+                findings.append(
+                    _block("ambiguous_row", f"{subject}:{label.printed}", message, raw, doc)
+                )
                 previous = None
     for key in dict.fromkeys(row.key for row in keyed):
         repeats = [row for row in keyed if row.key == key]
         if len(repeats) > 1:
             pages = ", ".join(str(row.raw.page) for row in repeats)
             message = f"{len(repeats)} rows get this key, on pages {pages}"
-            findings.append(_block("duplicate_row", f"{subject}:{key}", message, repeats[1].raw))
+            findings.append(
+                _block("duplicate_row", f"{subject}:{key}", message, repeats[1].raw, doc)
+            )
     matched = {row.key for row in keyed}
     for row in schema.rows:
         if row.presence is Presence.REQUIRED and row.key not in matched:
             message = f"no row prints {' or '.join(repr(text) for text in row.labels)}"
-            findings.append(Finding(Severity.BLOCK, "missing_row", f"{subject}:{row.key}", message))
+            missing = f"{subject}:{row.key}"
+            findings.append(Finding(Severity.BLOCK, "missing_row", missing, message, None, doc))
     return RowMatch(tuple(keyed), tuple(findings))
 
 
@@ -374,17 +383,17 @@ def stray_findings(raws: Sequence[RawRow]) -> tuple[Finding, ...]:
         lane. Any other word is WARN ``stray_word``. The kit's findings take the form of
         ``Finding.subject`` where they know the table, and a raw row does not.
     """
-    sha8 = _sha8(raws)
+    doc = _doc(raws)
     found: list[Finding] = []
     for raw in raws:
-        subject = f"{sha8}:stray:{parse_label(raw.prefix, raw.label_words).printed}"
+        subject = f"{_head(doc)}:stray:{parse_label(raw.prefix, raw.label_words).printed}"
         for word in raw.stray:
             if _value_words((word,)):
                 message = f"{word.text!r} is a value in no lane"
-                found.append(_block("stray_value", subject, message, raw))
+                found.append(_block("stray_value", subject, message, raw, doc))
             else:
                 message = f"{word.text!r} is in no lane"
-                found.append(Finding(Severity.WARN, "stray_word", subject, message, raw.page))
+                found.append(Finding(Severity.WARN, "stray_word", subject, message, raw.page, doc))
     return tuple(found)
 
 
@@ -434,16 +443,22 @@ def _keyed(raw: RawRow, label: Label, row: RowDef, root: RowKey | None) -> Keyed
     return KeyedRow(raw, label, row.key, row.kind, parent, row.entity, row.unit)
 
 
-def _truncated(label: Label, row: RowDef, subject: str, page: int) -> Finding:
+def _truncated(label: Label, row: RowDef, subject: str, page: int, doc: Sha256 | None) -> Finding:
     """Return the warning that a printed label is only the start of the label it matched."""
     full = next(text for text in row.labels if normalize_label(text).startswith(label.norm))
     message = f"{label.text!r} is printed for the label {full!r}"
-    return Finding(Severity.WARN, "truncated_label", subject, message, page)
+    return Finding(Severity.WARN, "truncated_label", subject, message, page, doc)
 
 
-def _sha8(raws: Sequence[RawRow]) -> str:
+def _doc(raws: Sequence[RawRow]) -> Sha256 | None:
+    """Return the sha of the file the rows' words are from, or None when they hold no word."""
     words = (word for raw in raws for word in _words(raw))
-    return next((word.ref.doc_sha256[:8] for word in words), "")
+    return next((word.ref.doc_sha256 for word in words), None)
+
+
+def _head(doc: Sha256 | None) -> str:
+    """Return the eight characters of a sha that open a finding's subject, or none for no sha."""
+    return "" if doc is None else doc[:8]
 
 
 def _words(raw: RawRow) -> tuple[Word, ...]:
@@ -452,5 +467,5 @@ def _words(raw: RawRow) -> tuple[Word, ...]:
     return (*raw.prefix, *raw.label_words, *cells, *raw.stray)
 
 
-def _block(code: str, subject: str, message: str, raw: RawRow) -> Finding:
-    return Finding(Severity.BLOCK, code, subject, message, raw.page)
+def _block(code: str, subject: str, message: str, raw: RawRow, doc: Sha256 | None) -> Finding:
+    return Finding(Severity.BLOCK, code, subject, message, raw.page, doc)

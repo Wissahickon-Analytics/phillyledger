@@ -76,10 +76,16 @@ def _unevaluated(
     subject = f"{table.doc_sha256[:8]}:{table.id}:{check.id}"
     if not own:
         message = f"{check.id} gives no result on this table"
-        return (Finding(Severity.BLOCK, "check_not_evaluated", subject, message),)
+        return (
+            Finding(
+                Severity.BLOCK, "check_not_evaluated", subject, message, None, table.doc_sha256
+            ),
+        )
     if all(result.outcome is Outcome.MISSING_OPERAND for result in own):
         message = f"every result of {check.id} misses an operand"
-        return (Finding(Severity.BLOCK, "check_all_missing", subject, message),)
+        return (
+            Finding(Severity.BLOCK, "check_all_missing", subject, message, None, table.doc_sha256),
+        )
     return ()
 
 
@@ -119,6 +125,7 @@ def _totals_without_parts(table: Table, checks: Sequence[CheckSet]) -> tuple[Fin
             f"{table.doc_sha256[:8]}:{table.id}:{row.key}",
             f"{row.label.text} holds a number and has no child, and no check names it as a total",
             row.page,
+            table.doc_sha256,
         )
         for row in table.rows
         if row.kind in (RowKind.TOTAL, RowKind.SUBTOTAL)

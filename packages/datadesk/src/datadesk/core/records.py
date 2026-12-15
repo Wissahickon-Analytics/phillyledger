@@ -318,9 +318,8 @@ def unused_records(records: EditionRecords, used: frozenset[str]) -> tuple[Findi
 
     A reading or a correction is used when it changed a cell, and a note when a parser read it.
 
-    A record passed in and not used blocks, like every record (design section 2.2). The subject
-    opens with the eight characters of the record's file, so the finding stops that file's gate
-    alone.
+    A record passed in and not used blocks, like every record (design section 2.2). The finding
+    names the record's file by its whole sha, so it stops that file's gate alone.
     """
     named = (
         *((plan.doc_sha256, plan.id, "word source") for plan in records.word_sources),
@@ -334,6 +333,8 @@ def unused_records(records: EditionRecords, used: frozenset[str]) -> tuple[Findi
             "unused_record",
             f"{sha[:8]}:{id}",
             f"no parse used the {kind} record {id}",
+            None,
+            sha,
         )
         for sha, id, kind in named
         if id not in used
@@ -475,7 +476,9 @@ def blank_cells(
                 message += (
                     f", and the page prints the label on {times} rows, so its note names its row"
                 )
-            found.append(Finding(Severity.BLOCK, "blank_cell", subject, message, row.page))
+            found.append(
+                Finding(Severity.BLOCK, "blank_cell", subject, message, row.page, table.doc_sha256)
+            )
     return tuple(found), frozenset(used)
 
 

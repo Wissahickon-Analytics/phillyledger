@@ -47,7 +47,7 @@ def version(sha: Sha256, period: Period) -> DocumentVersion:
 
 def failed(sha: Sha256, period: Period, named: Sha256 | None = None) -> ParsedDocument:
     subject = f"{(named or sha)[:8]}:{TABLE}"
-    finding = Finding(Severity.BLOCK, "table_not_found", subject, "no band")
+    finding = Finding(Severity.BLOCK, "table_not_found", subject, "no band", None, named or sha)
     return ParsedDocument(version(sha, period), TABLE, Document(sha, ()), Failed((finding,)))
 
 

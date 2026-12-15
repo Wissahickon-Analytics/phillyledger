@@ -174,10 +174,10 @@ def match_acknowledgments(
     """Match the expectations of `acks` to the failures of `report`, and decide the gate.
 
     `scope` holds the shas of the documents the gate decides, those of one edition. A failure or
-    an expectation of another document is in no list. A finding is out of scope only when its
-    subject opens with eight lowercase hex characters and a colon, as the kit writes a
-    document's sha, and no sha in scope starts with them. So a BLOCK finding that names no
-    document blocks every gate.
+    an expectation of another document is in no list. A finding is out of scope only when the
+    whole sha of the document it names, its `doc_sha256`, is not in scope, so two files whose
+    shas open with the same eight characters never block each other's gates (67-3). A BLOCK
+    finding that names no document blocks every gate.
 
     Each expectation in scope is refused when its row key has an occurrence part, else unused
     when no failure has its key, else mismatched when the failure differs from it in residual,
@@ -274,17 +274,9 @@ def _fixed_point(value: Decimal) -> str:
     return format(value, "f")
 
 
-def _document(subject: str) -> str | None:
-    """Return the eight hex characters of a sha that a finding's subject opens with, or None."""
-    head, colon, _ = subject.partition(":")
-    hex_digits = len(head) == 8 and all(char in "0123456789abcdef" for char in head)
-    return head if colon and hex_digits else None
-
-
 def _in_scope(finding: Finding, scope: frozenset[Sha256]) -> bool:
     """Return whether a finding names a document in scope, or names none."""
-    head = _document(finding.subject)
-    return head is None or any(sha.startswith(head) for sha in scope)
+    return finding.doc_sha256 is None or finding.doc_sha256 in scope
 
 
 def _key_order(key: FailureKey) -> _KeyOrder:

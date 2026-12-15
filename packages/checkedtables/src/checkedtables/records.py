@@ -232,7 +232,7 @@ def _kind_and_source(reading: CellReading) -> tuple[str, SourceKind]:
 def _finding(code: str, reading: CellReading, message: str) -> Finding:
     kind, _ = _kind_and_source(reading)
     subject = f"{reading.doc_sha256[:8]}:{kind}:{reading.id}"
-    return Finding(Severity.BLOCK, code, subject, message, reading.page)
+    return Finding(Severity.BLOCK, code, subject, message, reading.page, reading.doc_sha256)
 
 
 def reading_for(

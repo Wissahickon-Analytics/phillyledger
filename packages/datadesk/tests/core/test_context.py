@@ -91,7 +91,8 @@ def test_a_context_keeps_the_records_of_its_own_file() -> None:
 
 
 def test_a_failed_parse_needs_a_block_finding() -> None:
-    warn = Finding(Severity.WARN, "commentary_page", "aaaaaaaa:qcmr_positions", "no caption", 34)
+    subject = f"{SHA[:8]}:qcmr_positions"
+    warn = Finding(Severity.WARN, "commentary_page", subject, "no caption", 34, SHA)
     with pytest.raises(ValueError, match="BLOCK"):
         Failed(())
     with pytest.raises(ValueError, match="BLOCK"):

@@ -26,6 +26,7 @@ from packages.checkedtables.tests.gated import (
 from checkedtables.checks.acks import Acknowledgment, ExpectedFailure, Gate, match_acknowledgments
 from checkedtables.checks.dsl import EXACT, ColumnSum, Keys, Plus, declare
 from checkedtables.checks.engine import CheckReport, FailureKey, run_checks
+from checkedtables.refs import Sha256
 from checkedtables.table import Finding, RowKey, Severity
 
 EMPTY = Gate((), (), (), (), (), (), ())
@@ -74,10 +75,18 @@ def test_a_warn_failure_that_no_expectation_claims_is_in_no_list() -> None:
     assert gate == replace(EMPTY, covered=((warned, "ack"),))
 
 
+def test_a_finding_of_a_file_whose_sha_opens_like_the_gate_s_is_out_of_its_scope() -> None:
+    twin = Sha256(SHA[:8] + "b" * 56)
+    found = Finding(Severity.BLOCK, "unknown_row", f"{twin[:8]}:t:x", "m", 4, twin)
+    report = CheckReport((), (found, FOUND_HERE))
+    assert match_acknowledgments(report, [], SCOPE).findings == (FOUND_HERE,)
+    assert match_acknowledgments(report, [], frozenset({twin})).findings == (found,)
+
+
 def test_block_findings_go_to_the_gate_unless_they_name_another_document() -> None:
-    another = Finding(Severity.BLOCK, "unknown_row", f"{OTHER[:8]}:t:x", "m", 4)
+    another = Finding(Severity.BLOCK, "unknown_row", f"{OTHER[:8]}:t:x", "m", 4, OTHER)
     no_colon = Finding(Severity.BLOCK, "era_not_found", "p1_ten_columns", "m")
-    warned = Finding(Severity.WARN, "stray_word", f"{SHA[:8]}:t:x", "m", 4)
+    warned = Finding(Severity.WARN, "stray_word", f"{SHA[:8]}:t:x", "m", 4, SHA)
     report = CheckReport((), (another, FOUND_HERE, FOUND_NOWHERE, no_colon, warned))
     gate = match_acknowledgments(report, [], SCOPE)
     assert gate == replace(EMPTY, findings=(no_colon, FOUND_NOWHERE, FOUND_HERE))
@@ -226,7 +235,7 @@ def test_the_scenario_fills_each_list() -> None:
     )
 
 
-FINDING = Finding(Severity.BLOCK, "unknown_row", f"{SHA[:8]}:t:x", "m")
+FINDING = Finding(Severity.BLOCK, "unknown_row", f"{SHA[:8]}:t:x", "m", None, SHA)
 EXPECTED = expect(FAILURE)
 
 
