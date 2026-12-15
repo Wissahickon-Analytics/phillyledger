@@ -261,7 +261,7 @@ distinct printed label count is not recoverable without artifacts.
 | QPOS-Q14 | Department renames and merges across 19 years | `entities.yml` aliases | inherent |
 | QPOS-Q15 | TOTAL ALL FUNDS on the last page sums rows from all pages | `qcmr-positions.yml:20-36` | inherent |
 | QPOS-Q16 | FY2008 Q1 to Q4: adopted total 29,346 for 29,355 (-9); actual -3, -4, -4, -6 | `qcmr-positions.yml:10-38, 76-165` | inherent (publisher) |
-| QPOS-Q17 | FY2008 Q2: FY2007 total +10; DA total 635 for 535 (+100) | `qcmr-positions.yml:44-97` | inherent (publisher) |
+| QPOS-Q17 | FY2008 Q2: FY2007 total +10; DA total 635 for 535 (+100). Settled from the City's scan: each total prints a filled 5 that Textract read as a 6, and the owner's corrections read 535 and 27,652, which make every sum that reads them hold, so neither residual is the publisher's (design decision 42) | `qcmr-positions.yml:44-97` | inherent (publisher) |
 | QPOS-Q18 | FY2011 Q2 and Q3: total omits OPA's 134 and 138; variance proves it | `qcmr-positions.yml:166-227` | inherent (publisher) |
 | QPOS-Q19 | FY2008 Q2: 8 fund residuals and 3 variance residuals, no acknowledgment, published unverified | continuity `:352-362, 402-406` | unsure: publisher or Textract; render FY2008 Q2 pages 1 and 2 |
 | QPOS-Q20 | FY2008 Q2: Fire budget General Fund total minus components is +1 | continuity `:515-519` | unsure: same evidence as Q19 |
@@ -350,7 +350,9 @@ FY2008 Q2 review finds for its 11 open failures.
   from the City's scan at step 7, Q20 passes as the scan reads, and three of Q19's cells are
   filled 5s that Textract read as 6s: City Planning Commission's adopted 63, the Mayor's
   Office's actual 67 and Human Services' actual General Fund 1,766. The owner read them as
-  53, 57 and 1,756 on December 11, 2026 (design decision 36).
+  53, 57 and 1,756 on December 11, 2026 (design decision 36). With the 40 cells of its null
+  readings filled, every sum of FY2008 Q2 passes but four of TOTAL ALL FUNDS, which miss by the
+  -9 and -4 that Q16 names (design decision 42).
 - Why FY2025 Q4 is three pages.
 - What FY2014 to FY2017 print in place of "Streets", and what FY2026 prints for Sanitation.
 - Which four editions carry "City Rep. / Commerce", and when Fairmount Park and Recreation merge.

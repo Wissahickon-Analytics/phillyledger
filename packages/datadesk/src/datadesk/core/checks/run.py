@@ -98,13 +98,12 @@ def check_all(parsed: Sequence[ParsedDocument], repo: RepoSnapshot) -> tuple[Che
 
     Each corrected `Amount` of the edition's tables that no PASS result reads, that a
     MISSING_TOTAL result or a FAIL result of severity WARN reads, or that is the total of a FAIL
-    result, is a BLOCK ``unproven_correction`` finding on its row's page (decision 36, design
-    section 16.4, and shape 1 of ``docs/plans/fy2008-q2-blank-cells.md``). A corrected part of a
-    BLOCK FAIL is no finding of its own: that failure stops the gate unless an acknowledgment
-    covers it, and the acknowledgment pins the corrected value among its operands. The report
-    alone cannot find such a cell, since an `Operand` holds no reading kind, so the tables are
-    read for it. It joins the report before any acknowledgment is matched, so no acknowledgment
-    can cover an ``unproven_correction``.
+    result, is a BLOCK ``unproven_correction`` finding on its row's page (decisions 36 and 42,
+    design section 16.4). A corrected part of a BLOCK FAIL is no finding of its own: that failure
+    stops the gate unless an acknowledgment covers it, and the acknowledgment pins the corrected
+    value among its operands. The report alone cannot find such a cell, since an `Operand` holds
+    no reading kind, so the tables are read for it. It joins the report before any acknowledgment
+    is matched, so no acknowledgment can cover an ``unproven_correction``.
 
     The gate matches the acknowledgments of each `AcksFile` of `repo` whose dataset is the
     edition's dataset and whose stem is the edition's, and none other. An acknowledgment of a

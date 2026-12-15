@@ -3180,11 +3180,14 @@ def check_all(parsed: Sequence[ParsedDocument], repo: RepoSnapshot) -> tuple[Che
     # "<sha8>:<set table>", since none of its checks ran (finding 2 of
     # docs/reviews/codex-2026-12-03.md). verify_cell_provenance reads each cell again with the readings of records_for
     # the edition's file and CONFIDENCE_FLOOR (step 7, S7-E).
-    # Each corrected Amount of the edition's tables that no PASS of its report reads, or that a
-    # FAIL or a MISSING_TOTAL reads, by table, row and column, is the BLOCK finding
-    # unproven_correction on the row's page, with the subject "<sha8>:correction:<record id>".
-    # It joins the report before any acknowledgment is matched, so no acknowledgment carries a
-    # correction (decision 36, section 16.4).
+    # Each corrected Amount of the edition's tables that no PASS of its report reads, that a
+    # MISSING_TOTAL or a FAIL of severity WARN reads, or that is the total of a FAIL, by table,
+    # row and column, is the BLOCK finding unproven_correction on the row's page, with the
+    # subject "<sha8>:correction:<record id>". A corrected part of a BLOCK FAIL is no finding of
+    # its own: that failure stops the gate unless an acknowledgment covers it, and the
+    # acknowledgment pins the corrected value among its operands. The finding joins the report
+    # before any acknowledgment is matched, so no acknowledgment covers an unproven_correction
+    # (decisions 36 and 42, section 16.4).
     # unused_records of records_for the edition's file, with the ids that its Parsed results
     # used, joins the edition's report, so an unused record stops its own edition alone. The
     # ocr_source of a scan counts as used, since the plan read the scan's words through it, and a
@@ -4566,9 +4569,10 @@ What the module shows:
 - The old repo's seven acknowledgment records become six acknowledgments, one for each of six
   editions. They key on `all_funds_total` and the `fund_split_*` check of the same total cell,
   with the row key `line=total_all_funds` and the column name, since one wrong cell fails each
-  check that reads it. Their pages are whole-report pages (QPOS-Q31 is gone). The District
-  Attorney's record and two residuals of FY2008 Q2's TOTAL ALL FUNDS name no failure, since a
-  null reading leaves their sums unchecked (decision 35).
+  check that reads it. Their pages are whole-report pages (QPOS-Q31 is gone). In FY2008 Q2,
+  TOTAL ALL FUNDS' -9 names two failures, and the District Attorney's +100 and TOTAL ALL FUNDS'
+  +10 name none, since two corrected readings, 535 and 27,652, make those sums hold (decisions
+  35 and 42).
 
 ### 5.2 Supplemental revenues (the hardest supplemental table)
 
@@ -5783,7 +5787,7 @@ failed effect, a bug or the operator's stop, a `KeyboardInterrupt`.
 | A value cell of a printed column with no word | `Finding` (BLOCK) `blank_cell` | the Build agent looks at the page and writes a `BLANK_CELL` note when the page prints the cell blank (QPOS-Q21, 68-2) |
 | Stale or refused reading (the text in its box changed, or the reading breaks section 16.2) | `Finding` (BLOCK) `stale_reading` or `reading_refused`; a cell under the floor stays `Unreadable` | the Build agent reads the crop again |
 | Two word sources disagree on a digit | `Finding` (BLOCK) `source_disagreement` | a `ReviewedReading` on the primary source |
-| A corrected cell that no passing check reads, or that a failing check reads | `Finding` (BLOCK) `unproven_correction`, before any acknowledgment is matched (decision 36) | the owner reads the crop again; no acknowledgment carries a correction |
+| A corrected cell that no passing check reads, that a `MISSING_TOTAL` or a `WARN` failure reads, or that is the total of a failure | `Finding` (BLOCK) `unproven_correction`, before any acknowledgment is matched (decisions 36 and 42) | the owner reads the crop again |
 | Unused record of any kind | `Finding` (BLOCK) `unused_record` | the owner removes or fixes it |
 | A declared page of a scan with no archived OCR envelope | `Finding` (BLOCK) `ocr_missing` on its edition alone | the owner runs `datadesk ocr --spend` |
 | An archived OCR envelope that its page refuses | `IntegrityError` | stop; never read again |
@@ -6829,7 +6833,10 @@ prints the `TABLE P-1` band (`docs/plans/step-04.md`, facts 1, 2 and 8).
    record is used. Each entity seam from FY2008 to FY2021 has paired fixtures, as at step 5.
    Decision 36 of December 11, 2026 ends the withholding: FY2008 Q2 has three corrected
    readings (`docs/plans/fy2008-q2-readings.md`), and the plan of the 76 tables releases all 76
-   editions.
+   editions. Decision 42 fills the 40 null readings of FY2008 Q2
+   (`docs/plans/fy2008-q2-blank-cells.md`): ten of the 12 reproduce, and the other two, the
+   District Attorney's and TOTAL ALL FUNDS' prior-year totals, were the old pipeline's misreads
+   of a filled 5, which two corrected readings now read.
 8. **The rest of the QCMR.** Cash (page 1 grids and page 2), O-2 in both layouts (nine columns,
    and the six-column year-end form FY2026 Q4 prints), O-3; `compare_sources` wiring
    in `plan_parse` and `run_parse_job`; `suggest`, first used on the cash identities. From this step on, each table's provisional column
@@ -6920,6 +6927,8 @@ Decisions 37 to 40 came on December 12, 2026, in the Plan session of the Budget 
 obligation history. Each row gives the option he chose and its text as he saw it, and
 `docs/plans/bib-obligation-history.md` holds each question in full, with every choice he was
 shown and what that session worked out after he answered.
+Decision 42 came on December 15, 2026, in the Plan session of
+`docs/plans/fy2008-q2-blank-cells.md`, which holds the four questions in full.
 
 | # | Question | Answer |
 |---|---|---|
@@ -6964,6 +6973,7 @@ shown and what that session worked out after he answered.
 | 39 | How do the 19 books reach the archive? | "Session saves via Chrome (Recommended)". Its text: "A Build session saves the 19 files from phila.gov through Chrome, as was done for the QCMR, and checks each sha256 against the copies on hand." He was shown that "They are 85 MB in all, for example budget-in-brief-FY2009-approved.pdf at 425 KB", and that "A Build session would ask you again, with the full list, before it saves or uploads anything." |
 | 40 | What does the obligation history publish? | "Every column, newest canonical (Recommended)". Its text: "All three fiscal years of each book are published with their book. Where two books print one number, the newest book's row is the canonical one." He was shown the recommendation, "one dataset, bib_obligation_history, in whole dollars as printed, with every column of every book", and one example: "Board of Ethics, Personal Services, FY2026 budget is 1,367,043 in the FY2026 book (page 78) and again in the FY2027 book (page 81). Both rows are kept and the newer book's is marked canonical." |
 | 41 | "Do you keep the Commerce cell blank and accept the filings list? Or should the cell publish 1,816,142 as your reading?" | "For the 1816142 number, can we acknowledge it and pubish the correct number? The rule should be to publish as many correct values as possible, and acknowledge the ones that aren't parsed correctly and need to be reviewed by a human". He was shown two crops drawn at 200 dpi from the City's FY2014 Budget in Brief, page 73, the row of Commerce's Personal Services and its FY2013 estimate cell, with these words: "The FY2014 book, page 73, prints Commerce's Personal Services estimate for FY2013 as 1,816,142. A small speck sits low before the first digit, and Textract read it as a decimal point. Our rule says a reading can never drop a printed point, so the build published no value for this cell." "The row's own changes agree with 1,816,142: 1,594,665 plus 221,477, and 1,850,054 minus 33,912." He was told that the FY2013 book budgeted 1,821,678 for that year, that the FY2015 book prints the FY2013 actual as 1,685,843, and that the old release published 1,816,142. The recommendation was to leave it blank, as built, and the other choice was "your own reading of 1,816,142, recorded as yours, and then the cell publishes." The same message asked him to accept a list of ten page-settled filings together, and his answer does not speak to them. Worked out after he answered, and not his words: a correction of decision 36 may also drop one point that OCR read before the first digit, so the cell publishes 1,816,142 as a corrected reading by the owner, proven by the sums that read it. His second sentence, the general rule, is recorded here and applied to no other cell in this pull request. |
+| 42 | "Do you approve all four recommendations and read the seven cells as proposed?" | "Yes, all four". He said nothing else. On December 14, 2026 the Plan session sent him one message with two images drawn at 300 dpi from the City's held files: a sheet of the seven cells whose value changes a digit, each above the same cell of the September 2007 report where that report prints it, with the sum that holds; and the Mayor's Office row of June 30, 2007 counts above the same row of the September 2007 report. The message said "the page's own sums settle 34 of the 40 cells, and the other three FY2008 reports settle the last 6. 33 come out exactly as the scan read them. 7 change one digit, always a 5, 6 or 8", and "I recommend yes to each." Its four questions, in its words. The first: "Who reads. You look at a sheet before the release, as on December 12 and 14. The 7 digit changes go in as corrections under your name, and the other 33 as plain readings you check on the report's sheet. The other choice is to publish before you look, marked "awaiting review". That needs a new mark in the release and a change to the rule that every published number is someone's reading of the page, and it gains nothing, since every release waits for your go anyway." The second: "Six cells that no sum of the page settles. Example (second image): Mayor's Office, June 30, 2007 count. The scan reads 56 and 59, and the page's sums also allow 66 and 69, or 86 and 89. The September 2007, March 2008 and June 2008 reports all print 56 and 59 for that same count. May a reading give those three reports as its reason? Without it, 6 cells stay blank: Mayor's Office, Procurement and TOTAL ALL FUNDS, two each." The third: "The City's own bad totals. With the cells filled, two grand totals of this report can be tested for the first time. Both are off, by 9 and by 4. These are the City's errors: the other three reports print the same 29,346 over rows that add to 29,355. On December 11 you were shown "The corrected value must make the page's sums hold, or the report is stopped." As built, that stops the whole report, because three corrected cells (two are yours from December 11) are among the 53 rows those totals add. My recommendation: a corrected cell still needs a sum that holds with it, and it may also be one of the rows of a total we have acknowledged as the City's error. Without it, two cells must stay blank on purpose so that those totals are not tested." The fourth: "Finish tests. Step 7's finish test says nine of the 12 known City errors show up and three in FY2008 Q2 are named as untestable. It becomes ten of 12, with the other two (635 and 27,662) named as old misreads. The December 11 tests that count "40 blank, 3 corrected" take the new counts, 0 and 10. Only you may change a finish test." It ended: "Do you approve all four as recommended, and do you read the seven cells on the sheet as proposed (65, 535, 95, 156, 586, 5 and 27,652)?" The session's closing message of December 14 repeated the four in short, with "recommend yes to each" and "No correction is written in your name before your word": "Who reads. You look at a sheet before the release. The 7 digit changes go in as corrections under your name, and the other 33 as plain readings."; "Six cells no sum settles. May a reading give the other three FY2008 reports as its reason? Without it 6 cells stay blank."; "The City's bad totals. May a corrected cell be one of the rows of a total we acknowledge as the City's error? Without it 2 cells stay blank on purpose."; and "Finish tests. May step 7's finish test and the December 11 tests take the new counts (ten of 12 known errors, 0 blank and 10 corrected)?" It also told him what Codex's review changed in question 3: "The first draft of the rule change let a warning-level failure carry a correction. It now applies to blocking failures only, which keeps question 3 true as I put it to you." It ended: "Do you approve all four as recommended, and do you read the seven cells on the sheet as 65, 535, 95, 156, 586, 5 and 27,652?" The app showed that question under the message as the question of this row, with the answers "Yes, all four" and "Not yet". Worked out after he answered, and not his words: his answer is yes to each of the four questions and also his reading of the seven cells, since the one question asked both and question 1 puts the seven in his name, so the seven corrections carry `read_by` `owner` and `read_on` December 15, 2026: Board of Pensions 65, the District Attorney 535, the Mayor's Office of Community Empowerment 95, Public Property 156, Streets 586, the Zoning Board 5 and TOTAL ALL FUNDS 27,652. The general rule of decision 41 reaches these 40 cells (follow-up 100-9). Each value is the one of the plan's table of the 40: the page's sums settle 34, and the reports of September 30, 2007, March 31, 2008 and June 30, 2008 settle the other six, the June 30, 2007 General Fund and total counts of the Mayor's Office, Procurement and TOTAL ALL FUNDS. 33 are readings with the scan's words, and 7 are corrections. The rule is clause 4 of section 16.4: a corrected cell may be a part of a `BLOCK` failure that an acknowledgment covers, and is still `unproven_correction` when no `PASS` reads it, when a `MISSING_TOTAL` or a `WARN` failure reads it, or when it is the total of a failure. Filled, FY2008 Q2 gives 279 results and four failures, all of TOTAL ALL FUNDS and each acknowledged, and its 600 cells are 487 `direct`, 103 `reviewed` and 10 `corrected`. He looks at the edition's reading sheet and at a crop of the row TOTAL ALL FUNDS before the release, and may change any of the seven there. His answer is no go to publish or to land. Worked out by the build, and not his words: the acknowledgment of FY2008 Q2 is the proposal of `datadesk acks migrate` for the old record, with four failures and +10 left unmatched. Its reviewer is `FY08Q2-A`, the build, on December 15, 2026, which compared each operand of the two column sums with the words of pages 39 and 40, and the row TOTAL ALL FUNDS with a 300 dpi crop of page 40 drawn from the City's held file. The six values rest on the second P-1 page of each other report: September 30, 2007 page 41, March 31, 2008 page 40 and June 30, 2008 page 41. `datadesk check` passes all 95 gates, and FY2008 Q2 gives "gate passed: results 279, failures 4, covered 4". |
 
 ### 16.1 Supplemental reports the City posts
 
@@ -7197,7 +7207,10 @@ makes two digits look alike. `docs/plans/fy2008-q2-readings.md` gives the rule, 
 request it plans builds it. The owner saw its five limits as the row of decision 36 quotes them,
 and not these clauses. Clause 1 of section 16.2 stands for every `ReviewedReading`: a plain
 reading still cannot change a digit, and a loader refuses one that does. Decision 41 adds one
-limit, a point that OCR read before the first digit, to clauses 2 and 3.
+limit, a point that OCR read before the first digit, to clauses 2 and 3. Decision 42 changed the
+fourth limit he was shown on December 11, "The corrected value must make the page's sums hold,
+or the report is stopped": a corrected cell may also be a part of a failing total that an
+acknowledgment covers (clause 4).
 
 1. The record. A `CorrectedReading` holds an id, a file, a page, a box, `seen`, a `reading` that
    is never null, a reason, `read_by` and `read_on`. It has no source, since it reads OCR words
@@ -7222,12 +7235,19 @@ limit, a point that OCR read before the first digit, to clauses 2 and 3.
    cell's text less the mark words of an `Amount` and the reading must hold, else
    `reading_refused`. It gives an `Amount` of the reading's number with the cell's text and
    words, the marks of an `Amount`, `Reading.CORRECTED` and the record's id. Its operands have
-   `Evidence.REVIEWED`, so a `PASS` gives it `arithmetic`.
+   `Evidence.REVIEWED`, so a `PASS` gives it `arithmetic`, and a covered failure that also reads
+   it gives `acknowledged`, since that proof wins over a `PASS` (section 8.3).
 4. The sums. `check_all` finds each corrected `Amount` of an edition's tables in the results of
-   its report by table, row and column. One that no `PASS` reads, or that a `FAIL` or a
-   `MISSING_TOTAL` reads, is the BLOCK finding `unproven_correction` on its row's page, with the
-   subject `<sha8>:correction:<record id>`. It joins the report before any acknowledgment is
-   matched, so no acknowledgment carries a correction.
+   its report by table, row and column. A corrected cell must be read by a `PASS`, by no
+   `MISSING_TOTAL` and by no `FAIL` of severity `WARN`, and be the total of no `FAIL`, so a
+   correction always makes a printed sum hold. One that is not is the BLOCK finding
+   `unproven_correction` on its row's page, with the subject `<sha8>:correction:<record id>`. A
+   corrected cell may be a part of a `FAIL` of severity `BLOCK`: that failure stops the gate
+   unless an acknowledgment covers it, and the acknowledgment pins every operand, the corrected
+   value among them. A `WARN` failure is left out of that, since one that no acknowledgment
+   claims stops no gate (section 8.4, rule 5). The finding joins the report before any
+   acknowledgment is matched, so no acknowledgment covers an `unproven_correction` (decision
+   42).
 
 ## 17. Known gaps
 
@@ -7340,7 +7360,7 @@ here with the section that answers it.
 | 47 of 272 column descriptions are provisional | The dossiers give the caption and not the meaning: QCMR cash endpoint columns, the three capital tables, residency change columns, the June close "before accruals" columns, and a few more. Each is settled when its table is built, by reading one page. |
 | Supplemental "FAMIS" and "Fd BAL/AP Adjs" columns | `NotPublished` until a page shows what they hold (SUPOP-Q15). They are read and can be operands of checks. |
 | Supplemental FY2007 to FY2009 | Not found on the City's site (section 16.1). The series has those holes until the documents turn up. |
-| QCMR positions FY2008 Q2 | Three corrected readings settle its four open failures (decision 36), and it releases. Its 40 null readings stay: those cells publish with no value, and the sums that read them go unchecked, three known residuals among them (decision 35). |
+| QCMR positions FY2008 Q2 | Three corrected readings settle its four open failures (decision 36), and it releases. No cell is blank: 103 cells are `reviewed` and 10 `corrected`, and six values rest on the other three reports of the year (decision 42). |
 
 ### 17.4 Not verified
 

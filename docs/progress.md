@@ -312,8 +312,9 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
 - **The 26 scans parse** (December 10, 2026, S7-F). All 76 editions of Table P-1 parse with
   no BLOCK finding, and `datadesk check` passes 70 gates. Six block on the scans' own sums:
   FY2008 Q1, Q3 and Q4 on TOTAL ALL FUNDS, FY2011 Q2 and Q3 on its actual total, which S7-G
-  acknowledges, and FY2008 Q2, which decision 5 withholds, on five checks. The records hold 416
-  readings of the scans, 40 of them null and all in FY2008 Q2, and 12 `BLANK_CELL` notes. The
+  acknowledges, and FY2008 Q2, which decision 5 withholds, on five checks. The records then held
+  416 readings of the scans, 40 of them null and all in FY2008 Q2, and 12 `BLANK_CELL` notes.
+  Decision 42 gave the 40 values (note of December 15, 2026). The
   sheets the owner checks are drawn by `datadesk readings` and are not in git. `Streets -
   Transportation` is the Streets department (decision 33), and a lone `O` reads as 0 through a
   reading (decision 34). An unreadable total leaves its sums unchecked (decision 31). Counted as
@@ -335,9 +336,10 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   the `acks` group and `acks_migrate_command`, 53, and `gather.py` the sixth loader, 18.
 - **The older numbers hold to their names** (December 11, 2026, S7-H). The baseline holds the old
   release's 4,648 rows of the 76 editions, and the two P1 tests compare 34,740 parsed and 34,092
-  released cells with it. `docs/evidence/resolved/qcmr_positions.tsv` holds the 93 pairs that
-  differ, each read on a crop of the City's file: 40 null readings of FY2008 Q2, one cell the old
-  release misread, four equal values printed apart, and the 48 withheld cells of decision 32. Fire's
+  released cells with it. At S7-H `docs/evidence/resolved/qcmr_positions.tsv` held the 93 pairs
+  that differed, each read on a crop of the City's file: 40 null readings of FY2008 Q2, one cell
+  the old release misread, four equal values printed apart, and the 48 withheld cells of
+  decision 32. It holds 65 since decision 42 (note of December 15, 2026). Fire's
   adopted General Fund count of FY2008 Q2 prints `2,42` and a filled last glyph, which Textract read
   as 2,425 and the old release as 2,426. The owner read the crop as 2,425 on December 11, 2026:
   "it's 2,425". The same day he looked at the four labeled pages, with the 12 labeled rows boxed,
@@ -347,9 +349,10 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
 - **The plan of the 76 tables** (December 11, 2026, S7-I). `check_all` reads the index, so an
   edition that it holds and no parse gave stops alone with `not_parsed`, and the plan lists it
   as left out. A note of `qcmr_positions` in `catalog.toml` says why FY2008 Q2 is withheld, and
-  `render_plan` prints each dataset's notes. The plan of the 76 tables releases 75 editions in
-  45,796 rows, with 12 blank rows of FY2010 and no row of a null reading, and its data files are
-  pinned in `tests/test_positions_release_plan.py`. The 20 editions of FY2022 to FY2026 give the
+  `render_plan` prints each dataset's notes. At S7-I the plan of the 76 tables released 75
+  editions in 45,796 rows, with 12 blank rows of FY2010 and no row of a null reading, since all
+  40 were in the withheld FY2008 Q2, and its data files are pinned in
+  `tests/test_positions_release_plan.py`. The 20 editions of FY2022 to FY2026 give the
   same rows in it as in the plan of the 20. Dry run of `datadesk release 2026.12.11` on top of
   `2026.12.02`: 34,092 rows added, none removed, and no value, key or entity changed, diff sha
   `f051dbfb`. Counted as design section 12 counts: `core/checks/run.py` 202 (estimate 150, from
@@ -487,6 +490,16 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   top of `2026.12.12` at the manifest's `created_at` gives the same manifest, so it differs from
   the dry run's `c02a1814` by `created_at` alone. The release holds `bib_obligation_history`'s
   19 editions in 26,852 rows and `qcmr_positions`' 76 in 46,396.
+- **The 40 blank cells of FY2008 Q2** (December 15, 2026, decision 42, `FY08Q2-A` of
+  `docs/plans/fy2008-q2-blank-cells.md`). Each of the 40 null readings of FY2008 Q2 takes a
+  value: 33 readings with the scan's words and seven corrections in the owner's name. No
+  records file holds a null reading now. A corrected cell may be a part of a failing `BLOCK`
+  total that an acknowledgment covers (design section 16.4, clause 4), and FY2008 Q2's
+  acknowledgment covers the four failures of TOTAL ALL FUNDS. `datadesk check` passes all 95
+  gates, and FY2008 Q2 gives "gate passed: results 279, failures 4, covered 4". The plan of the
+  76 tables releases 76 editions in 46,396 rows, and `PINNED_76_DATA_FILES` pins its three data
+  files at `62d89b82...`, `b1007c77...` and `dde879ce...`. Counted as design section 12 counts,
+  `core/checks/run.py` holds 235 lines against its estimate of 150, from 233.
 - **The archive bucket from a worktree** (November 24, 2026, step 3, S3-E). The archive bucket
   on R2 holds the 76 QCMR reports from FY2008 Q1 to FY2026 Q4, each under
   `pdf/<sha[:2]>/<sha>.pdf`, and `index.jsonl` lists them. S7-A's run added the 56 before
