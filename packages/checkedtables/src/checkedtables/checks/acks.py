@@ -55,18 +55,20 @@ class ExpectedFailure:
         The failure's residual. None only for a MISSING_TOTAL.
     page : int
         The 1-based page of the total.
-    operands : tuple[tuple[str, str, str], ...]
-        Each operand as its row key, its column and its value, the total first and then the
-        parts sorted. A value is the printed number with its sign, in fixed point, such as
-        "-134" or "1.50". A dash that a rule reads as zero is "0", since the engine gives it the
-        value 0 (67-12). An operand with no number gives the kind of its cell, such as "blank"
-        or "dash". No coordinates, so a moved line still matches.
+    operands : tuple[tuple[str, str, str, str], ...]
+        Each operand as its table, its row key, its column and its value, the total first and
+        then the parts sorted. The table is its `TableId` as text, so a swap of two values
+        between tables at one row and column reopens the failure (67-1). A value is the printed
+        number with its sign, in fixed point, such as "-134" or "1.50". A dash that a rule reads
+        as zero is "0", since the engine gives it the value 0 (67-12). An operand with no number
+        gives the kind of its cell, such as "blank" or "dash". No coordinates, so a moved line
+        still matches.
     """
 
     key: FailureKey
     residual: Decimal | None
     page: int
-    operands: tuple[tuple[str, str, str], ...]
+    operands: tuple[tuple[str, str, str, str], ...]
 
     @staticmethod
     def of(failure: Result) -> "ExpectedFailure":
@@ -254,15 +256,15 @@ def _differences(expected: ExpectedFailure, failure: Result) -> tuple[str, ...]:
     return tuple(name for name, differs in found if differs)
 
 
-def _operands(failure: Result) -> tuple[tuple[str, str, str], ...]:
+def _operands(failure: Result) -> tuple[tuple[str, str, str, str], ...]:
     """Return a failure's operands as `ExpectedFailure.operands` holds them."""
     return (_printed(failure.total), *sorted(_printed(part) for part in failure.parts))
 
 
-def _printed(operand: Operand) -> tuple[str, str, str]:
-    """Return an operand's row key, column and value, or its cell's kind when it has none."""
+def _printed(operand: Operand) -> tuple[str, str, str, str]:
+    """Return an operand's table, row key, column and value, or its cell's kind for no value."""
     value = operand.cell.value if operand.value is None else _fixed_point(operand.value)
-    return (str(operand.row), operand.column, value)
+    return (str(operand.table), str(operand.row), operand.column, value)
 
 
 def _fixed_point(value: Decimal) -> str:
@@ -292,7 +294,7 @@ def _key_order(key: FailureKey) -> _KeyOrder:
 
 def _expectation_order(
     entry: tuple[str, ExpectedFailure],
-) -> tuple[str, _KeyOrder, tuple[Decimal, ...], int, tuple[tuple[str, str, str], ...]]:
+) -> tuple[str, _KeyOrder, tuple[Decimal, ...], int, tuple[tuple[str, str, str, str], ...]]:
     """Return a sort key that orders an acknowledgment's expectations by every field."""
     ack_id, expected = entry
     residual = () if expected.residual is None else (expected.residual,)

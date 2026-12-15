@@ -31,9 +31,9 @@ def ack(ack_id: str, *expects: ExpectedFailure) -> Acknowledgment:
     )
 
 
-def printed(operand: Operand) -> tuple[str, str, str]:
+def printed(operand: Operand) -> tuple[str, str, str, str]:
     value = operand.cell.value if operand.value is None else format(operand.value, "f")
-    return (str(operand.row), operand.column, value)
+    return (str(operand.table), str(operand.row), operand.column, value)
 
 
 def expect(failure: Result) -> ExpectedFailure:

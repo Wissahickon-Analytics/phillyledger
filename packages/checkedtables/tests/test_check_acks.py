@@ -24,10 +24,18 @@ from packages.checkedtables.tests.gated import (
 )
 
 from checkedtables.checks.acks import Acknowledgment, ExpectedFailure, Gate, match_acknowledgments
-from checkedtables.checks.dsl import EXACT, ColumnSum, Keys, Plus, declare
+from checkedtables.checks.dsl import (
+    EXACT,
+    CellSel,
+    CellsEqual,
+    ColumnSum,
+    Keys,
+    Plus,
+    declare,
+)
 from checkedtables.checks.engine import CheckReport, FailureKey, run_checks
 from checkedtables.refs import Sha256
-from checkedtables.table import Finding, RowKey, Severity
+from checkedtables.table import Finding, RowKey, Severity, TableId
 
 EMPTY = Gate((), (), (), (), (), (), ())
 ONE_OVER = checked(table(row("a", n("10"), n("4"), n("5"))))
@@ -43,7 +51,8 @@ def test_an_expectation_that_matches_its_failure_covers_it() -> None:
 def test_an_expectation_names_each_operand_by_row_key_column_and_signed_printed_value() -> None:
     report = checked(table(row("a", n("10"), n("15"), n("-4"))))
     [failure] = report.failures()
-    operands = (("line=a", "total", "10"), ("line=a", "general", "15"), ("line=a", "other", "-4"))
+    operands = (("t", "line=a", "total", "10"), ("t", "line=a", "general", "15"))
+    operands += (("t", "line=a", "other", "-4"),)
     expected = ExpectedFailure(failure.key, Decimal(-1), 1, operands)
     gate = match_acknowledgments(report, [ack("ack", expected)], SCOPE)
     assert gate == replace(EMPTY, covered=((failure, "ack"),))
@@ -55,7 +64,8 @@ def test_an_operand_with_no_value_is_named_by_its_cell_kind_and_parts_are_sorted
         [table(root(BLANK), row("b", n("4")), row("a", n("3")))], [declare("t", EXACT).add(total)]
     )
     [failure] = report.failures()
-    operands = (("line=root", "total", "blank"), ("line=a", "total", "3"), ("line=b", "total", "4"))
+    operands = (("t", "line=root", "total", "blank"), ("t", "line=a", "total", "3"))
+    operands += (("t", "line=b", "total", "4"),)
     expected = ExpectedFailure(failure.key, None, 1, operands)
     gate = match_acknowledgments(report, [ack("ack", expected)], SCOPE)
     assert gate == replace(EMPTY, covered=((failure, "ack"),))
@@ -122,7 +132,8 @@ def test_an_expectation_with_no_row_or_column_is_unused_and_sorts_before_keyed_o
         replace(expect(FAILURE), residual=None),
         replace(expect(FAILURE), page=2),
         replace(
-            expect(FAILURE), operands=(("line=a", "total", "11"), *expect(FAILURE).operands[1:])
+            expect(FAILURE),
+            operands=(("t", "line=a", "total", "11"), *expect(FAILURE).operands[1:]),
         ),
         replace(expect(FAILURE), operands=expect(FAILURE).operands[:2]),
     ],
@@ -133,6 +144,37 @@ def test_an_expectation_that_differs_from_its_failure_is_mismatched(
 ) -> None:
     gate = match_acknowledgments(ONE_OVER, [ack("ack", expected)], SCOPE)
     assert gate == replace(EMPTY, blocking=(FAILURE,), mismatched=(("ack", expected, FAILURE),))
+
+
+def test_a_swap_of_two_values_between_tables_at_one_row_and_column_reopens_the_failure() -> None:
+    summary = table(root(n("100")), table_id=TableId("summary"))
+    east, west = TableId("east"), TableId("west")
+    feeds = CellsEqual(
+        "feeds",
+        left=(CellSel(summary.id, ROOT, "total"),),
+        right=(CellSel(east, key("a"), "total"), CellSel(west, key("a"), "total")),
+        tolerance=EXACT,
+    )
+    checks = declare("summary", EXACT).add(feeds)
+
+    def report(east_value: str, west_value: str) -> CheckReport:
+        parts = (
+            table(row("a", n(east_value)), table_id=east),
+            table(row("a", n(west_value)), table_id=west),
+        )
+        return run_checks([summary, *parts], [checks])
+
+    [before] = report("40", "50").failures()
+    after_report = report("50", "40")
+    [after] = after_report.failures()
+    expected = expect(before)
+    assert (after.key, after.residual, after.total.page) == (
+        expected.key,
+        expected.residual,
+        expected.page,
+    )
+    gate = match_acknowledgments(after_report, [ack("ack", expected)], SCOPE)
+    assert gate == replace(EMPTY, blocking=(after,), mismatched=(("ack", expected, after),))
 
 
 def test_operands_that_change_by_amounts_that_cancel_reopen_the_failure() -> None:
