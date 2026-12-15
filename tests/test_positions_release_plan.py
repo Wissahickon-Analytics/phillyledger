@@ -24,11 +24,14 @@ from packages.datadesk.tests.core.test_release_plan import (
 from packages.datadesk.tests.fixtures.p1 import ALL_RUNS, RUNS
 from pyarrow import BufferReader
 from tests.test_positions_checks import (
+    ACK_ID,
+    FORTY,
     LAST,
     checked_76,
     checked_with,
     finance_133,
     parsed_document,
+    record_id,
     repo,
     table_in,
     with_records,
@@ -100,10 +103,10 @@ RELEASE_2026_12_11 = {
     ),
 }
 PINNED_76_DATA_FILES = {
-    "qcmr_positions.parquet": "61daa102152f564ed54d8cbfb6ff7c0543592d526d48c512edcf7e7c62333681",
-    "qcmr_positions.csv": "e8af8286d03ddb7e116375c5663e8ddce03bbca3cee36525a04d85820c3dbb96",
+    "qcmr_positions.parquet": "62d89b822244941de5c1569c63c020ffe7de34387e46faa7d8b22703f7659ffb",
+    "qcmr_positions.csv": "b1007c7742ae9ea67c3dd9565bda7a164bdcfeb5e8fa592e7cf7b5cc8e39e0c9",
     "qcmr_positions.checks.parquet": (
-        "0e4db8b873d688df3015d511dace72eab245fb15e431f7107610477474991284"
+        "dde879ce6d68cb10e9a92fe26c6cf9f37490ed778c7174b3b563fab521d593d8"
     ),
 }
 BLANK_NOTE = "Rows with no value and no printed text, since the page prints the cell blank"
@@ -300,7 +303,7 @@ def test_the_plan_less_fy2008_q2_is_release_2026_12_11() -> None:
     checks = pq.read_table(BufferReader(blob(release, f"{DATASET}.checks.parquet")))
     results = [tuple(result.values()) for result in checks.to_pylist()]
     kept = [result for result in results if result[0] != sha]
-    assert len(results) - len(kept) == 278
+    assert len(results) - len(kept) == 279
     assert {
         f"{DATASET}.parquet": sha256(encode_parquet(rows)).hexdigest(),
         f"{DATASET}.csv": sha256(encode_csv(rows)).hexdigest(),
@@ -308,39 +311,27 @@ def test_the_plan_less_fy2008_q2_is_release_2026_12_11() -> None:
     } == RELEASE_2026_12_11
 
 
-def test_the_notes_count_the_blank_the_null_and_the_corrected_rows() -> None:
-    nulls = [
-        (file.stem, reading.id)
+def null_readings() -> list[str]:
+    return [
+        reading.id
         for file in repo().records.files
         if file.stem.startswith("qcmr_")
         for reading in file.readings
         if isinstance(reading, ReviewedReading) and reading.reading is None
     ]
-    assert len(nulls) == 40
-    assert {stem for stem, _ in nulls} == {"qcmr_2007_12_31"}
+
+
+def test_the_notes_count_the_blank_and_the_corrected_rows() -> None:
+    assert null_readings() == []
     (dataset,) = manifest_of(seventy_six()).datasets
-    assert dataset.notes == (
-        *spec().notes,
-        f"{BLANK_NOTE}: 12.",
-        f"{NULL_NOTE}: 40.",
-        f"{CORRECTED_NOTE}: 3.",
-    )
+    assert dataset.notes == (*spec().notes, f"{BLANK_NOTE}: 12.", f"{CORRECTED_NOTE}: 10.")
+    assert [note for note in dataset.notes if note.startswith(NULL_NOTE)] == []
 
 
-def test_the_plan_of_the_76_tables_holds_40_null_readings_and_12_blank_rows() -> None:
-    nulls = {
-        r.id
-        for f in repo().records.files
-        if f.stem.startswith("qcmr_")
-        for r in f.readings
-        if isinstance(r, ReviewedReading) and r.reading is None
-    }
-    assert len(nulls) == 40
+def test_the_plan_of_the_76_tables_holds_no_null_reading_and_12_blank_rows() -> None:
+    assert null_readings() == []
     for rows in both_files(seventy_six()):
-        null = [row for row in rows if row.value is None and row.printed is not None]
-        assert {row.review_id for row in null} == nulls
-        assert {row.edition_id for row in null} == {FY2008_Q2}
-        assert {row.review_id for row in rows if row.edition_id != FY2008_Q2} & nulls == set()
+        assert [row for row in rows if row.value is None and row.printed is not None] == []
         blank = [row for row in rows if row.value is None and row.printed is None]
         assert len(blank) == 12
         assert {row.edition_id for row in blank} <= set(FY2010)
@@ -375,32 +366,41 @@ CORRECTED = {
 }
 
 
-def test_the_rows_of_fy2008_q2_are_600_with_40_null_and_3_corrected() -> None:
-    nulls = {
-        r.id: r.seen
-        for f in repo().records.files
-        if f.stem.startswith("qcmr_")
-        for r in f.readings
-        if isinstance(r, ReviewedReading) and r.reading is None
+def test_the_rows_of_fy2008_q2_are_600_with_a_value_and_10_corrected() -> None:
+    forty = {
+        (str(row), column): (
+            Decimal(value.replace(",", "")),
+            seen,
+            Reading.REVIEWED if kind == "reading" else Reading.CORRECTED,
+            record_id(row, column),
+        )
+        for row, cells in FORTY.items()
+        for column, _, _, seen, value, kind in cells
     }
     for rows in both_files(seventy_six()):
         q2 = [row for row in rows if row.edition_id == FY2008_Q2]
         assert len(q2) == 600
-        null = [row for row in q2 if row.value is None]
-        assert sorted(f"{row.review_id}" for row in null) == sorted(nulls)
-        for row in null:
-            assert (row.printed, row.reading, row.proof) == (
-                nulls[f"{row.review_id}"],
-                Reading.REVIEWED,
-                Proof.UNCHECKED,
-            ), row.review_id
+        assert [row for row in q2 if row.value is None] == []
+        assert {
+            (row.row_key, row.column): (row.value, row.printed, row.reading, row.review_id)
+            for row in q2
+            if (row.row_key, row.column) in forty
+        } == forty
         corrected = {
             (row.row_key, row.column): (row.value, row.printed, row.review_id)
             for row in q2
             if row.reading is Reading.CORRECTED
         }
-        assert corrected == CORRECTED
-        assert {row.proof for row in q2 if row.reading is Reading.CORRECTED} == {Proof.ARITHMETIC}
+        assert len(corrected) == 10
+        assert {key: corrected[key] for key in CORRECTED} == CORRECTED
+        assert {
+            (row.row_key, row.column): row.proof for row in q2 if row.reading is Reading.CORRECTED
+        } == {
+            key: Proof.ACKNOWLEDGED
+            if key[1] in ("adopted_total", "actual_total")
+            else Proof.ARITHMETIC
+            for key in corrected
+        }
 
 
 def test_each_row_of_fy2008_q2_has_the_proof_its_checks_give() -> None:
@@ -412,7 +412,7 @@ def test_each_row_of_fy2008_q2_has_the_proof_its_checks_give() -> None:
             reads.setdefault((str(operand.row), operand.column), []).append(result)
     for rows in both_files(seventy_six()):
         q2 = [row for row in rows if row.edition_id == FY2008_Q2]
-        counts = Counter(row.proof for row in q2 if row.value is not None)
+        counts = Counter(row.proof for row in q2)
         for row in q2:
             results = reads.get((row.row_key, row.column), [])
             passed = sorted({r.key.check_id for r in results if r.outcome is Outcome.PASS})
@@ -431,12 +431,13 @@ def test_each_row_of_fy2008_q2_has_the_proof_its_checks_give() -> None:
                 proof = Proof.UNCHECKED
             assert row.proof == proof, (row.row_key, row.column)
             assert row.check_ids == (",".join(passed) if row.value is not None else ""), row
+            assert row.ack_ids == ",".join(acked), row
         assert counts == {
-            Proof.OCR_ARITHMETIC: 446,
-            Proof.ARITHMETIC: 69,
-            Proof.ACKNOWLEDGED: 3,
-            Proof.UNCHECKED: 42,
+            Proof.OCR_ARITHMETIC: 393,
+            Proof.ARITHMETIC: 95,
+            Proof.ACKNOWLEDGED: 112,
         }
+        assert {row.ack_ids for row in q2 if row.proof is Proof.ACKNOWLEDGED} == {ACK_ID}
 
 
 def test_the_plan_of_the_76_tables_holds_the_rows_of_the_plan_of_the_20_tables() -> None:

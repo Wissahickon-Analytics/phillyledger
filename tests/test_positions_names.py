@@ -386,7 +386,7 @@ def test_every_released_cell_of_the_older_editions_matches_the_old_release() -> 
     releasing = list(OLDER)
     old = baseline_of(releasing)
     lines = resolved()
-    assert len(lines) == 96
+    assert len(lines) == 65
     withheld = {cell for cell, line in lines.items() if line["kind"] == "withheld"}
     reasons = withheld_reasons()
     assert len(released) == 34_692

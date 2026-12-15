@@ -20,7 +20,7 @@ from tests.test_qcmr_positions import (
 )
 from tests.test_registry_data import REPO, versions
 
-from checkedtables.cells import Amount, Blank, Reading, Unreadable
+from checkedtables.cells import Amount, Blank, Cell, Reading, Unreadable
 from checkedtables.checks.acks import AckKind, Acknowledgment, ExpectedFailure
 from checkedtables.checks.dsl import CheckSet
 from checkedtables.checks.engine import FailureKey, Operand, Outcome, Result, run_checks
@@ -386,7 +386,7 @@ def test_every_record_of_the_scans_is_used_and_the_gates_of_all_26_scans_pass() 
         for record in file.readings
     ]
     kinds = Counter(type(record).__name__ for record in records)
-    assert kinds == {"ReviewedReading": 415, "CorrectedReading": 3}
+    assert kinds == {"ReviewedReading": 408, "CorrectedReading": 10}
     findings = [finding for each in checked for finding in each.gate.findings]
     assert [finding.code for finding in findings if finding.code == "unused_record"] == []
     for each in checked:
@@ -410,7 +410,7 @@ FY2008_Q2 = "qcmr:2007-12-31:none"
 # QPOS-Q19 and fact 13: the old records' residuals that the new checks reproduce, each cell by
 # its total and the failures it causes, as (check, residual, printed total, printed parts), where
 # a sum over the departments gives its count of parts and their sum in place of the parts
-NINE = {
+TEN = {
     ("qcmr:2007-09-30:none", "adopted_total", 41): [
         ("all_funds_total", "-9", "29346", (52, "29355")),
         ("fund_split_adopted", "-9", "29346", ("23987", "5368")),
@@ -419,7 +419,12 @@ NINE = {
         ("all_funds_total", "-3", "27655", (52, "27658")),
         ("fund_split_actual", "-3", "27655", ("23076", "4582")),
     ],
+    (FY2008_Q2, "adopted_total", 40): [
+        ("all_funds_total", "-9", "29346", (53, "29355")),
+        ("fund_split_adopted", "-9", "29346", ("23987", "5368")),
+    ],
     (FY2008_Q2, "actual_total", 40): [
+        ("all_funds_total", "-4", "27592", (53, "27596")),
         ("fund_split_actual", "-4", "27592", ("22982", "4614")),
     ],
     ("qcmr:2008-03-31:none", "adopted_total", 40): [
@@ -447,12 +452,11 @@ NINE = {
         ("fund_split_actual", "-138", "26470", ("22029", "4579")),
     ],
 }
-# QPOS-Q19: the three old residuals of FY2008 Q2 whose sums now hold a null reading, each cell
-# with the reading that leaves its sums unchecked
-THREE = {
-    (DA, "prior_total"): ("prior_total", "qcmr_2007_12_31_district_attorney_prior_total"),
-    (TAF, "prior_total"): ("prior_total", "qcmr_2007_12_31_total_all_funds_prior_total"),
-    (TAF, "adopted_total"): ("adopted_other", "qcmr_2007_12_31_total_all_funds_adopted_other"),
+# QPOS-Q19: the two old residuals of FY2008 Q2 that came of the old pipeline's misread of the
+# scan, each cell with its corrected value and the record that gives it
+TWO = {
+    (DA, "prior_total"): ("535", "qcmr_2007_12_31_district_attorney_prior_total"),
+    (TAF, "prior_total"): ("27652", "qcmr_2007_12_31_total_all_funds_prior_total"),
 }
 
 
@@ -463,9 +467,9 @@ def parts_of(failure: Result) -> tuple[str, ...] | tuple[int, str]:
     return (len(values), format(sum(value for value in values if value is not None), "f"))
 
 
-def test_nine_known_residual_cells_reproduce_and_three_of_fy2008_q2_are_named() -> None:
+def test_ten_known_residual_cells_reproduce_and_two_of_fy2008_q2_are_named_as_misreads() -> None:
     checked = checked_76()
-    for (edition, column, page), expected in NINE.items():
+    for (edition, column, page), expected in TEN.items():
         each = checked[edition]
         covered = dict(each.gate.covered)
         at_cell = [
@@ -482,21 +486,22 @@ def test_nine_known_residual_cells_reproduce_and_three_of_fy2008_q2_are_named() 
         assert all(failure in covered for failure in at_cell), (edition, column)
     q2 = checked[FY2008_Q2]
     table = table_in(q2.parsed[0])
-    for (row, column), (null_column, reading) in THREE.items():
+    columns = [each.name for each in table.columns]
+    for (row, column), (value, reading) in TWO.items():
         assert [
             f for f in q2.report.failures() if (f.total.row, f.total.column) == (row, column)
         ] == []
-        index = [each.name for each in table.columns].index(null_column)
-        cells = {each.key: each.cells[index] for each in table.rows}
-        null = cells[row]
-        assert isinstance(null, Unreadable), (row, null_column)
-        assert null.accepted_by == reading
-        sums = [
-            result
-            for result in q2.report.results
-            if (row, null_column) in {(o.row, o.column) for o in (result.total, *result.parts)}
-        ]
-        assert sums != [] and {r.outcome for r in sums} == {Outcome.MISSING_OPERAND}, (row, column)
+        found = table.row(row)
+        assert found is not None, row
+        cell = found.cells[columns.index(column)]
+        assert isinstance(cell, Amount), (row, column)
+        assert (cell.printed, cell.reading, cell.review_id) == (
+            Decimal(value),
+            Reading.CORRECTED,
+            reading,
+        )
+        sums = reads_of(q2, row, column)
+        assert sums != [] and {r.outcome for r in sums} == {Outcome.PASS}, (row, column)
 
 
 Q2_STEM = "qcmr_2007_12_31"
@@ -515,85 +520,87 @@ OWNER_THREE = (
     ("mayors_office_actual_total", 40, (660.08, 146.71, 668.79, 153.32), "67", "57"),
 )
 ZONING = RowKey.of(dept="phl_dept_l_and_i_zoning_board_of_adjustment")
-# The table of the 40 cells of docs/plans/fy2008-q2-blank-cells.md, by the record id's name of
-# the row: each cell's column, page and box at ac6edfe, Textract's words, the value and the kind
-# of record that gives it
+PROCUREMENT = RowKey.of(dept="phl_dept_procurement")
+# The table of the 40 cells of docs/plans/fy2008-q2-blank-cells.md, by row: each cell's column,
+# page and box at ac6edfe, Textract's words, the value and the kind of record that gives it
 FORTY = {
-    "atwater_kent_museum": (
+    RowKey.of(dept="phl_dept_atwater_kent_museum"): (
         ("adopted_total", 39, (504.05, 127.36, 508.36, 133.68), "5", "5", "reading"),
         ("actual_general", 39, (557.49, 127.18, 561.77, 133.42), "5", "5", "reading"),
     ),
-    "board_of_pensions": (
+    RowKey.of(dept="phl_dept_board_of_pensions"): (
         ("prior_other", 39, (282.55, 174.07, 291.11, 180.51), "65", "65", "reading"),
         ("prior_total", 39, (336.23, 174.19, 344.69, 180.60), "66", "65", "correction"),
     ),
-    "city_council": (
+    RowKey.of(dept="phl_dept_city_council"): (
         ("adopted_total", 39, (495.71, 221.91, 508.46, 228.36), "195", "195", "reading"),
     ),
-    "city_planning_commission": (
+    CPC: (
         ("prior_total", 39, (336.22, 231.31, 344.65, 237.68), "50", "50", "reading"),
         ("actual_total", 39, (661.61, 231.20, 669.39, 237.55), "51", "51", "reading"),
     ),
-    "district_attorney": (
+    DA: (
         ("prior_total", 39, (331.77, 278.26, 344.75, 284.57), "635", "535", "correction"),
         ("adopted_total", 39, (495.51, 278.27, 508.23, 284.82), "586", "586", "reading"),
     ),
-    "fairmount_park": (
+    RowKey.of(dept="phl_dept_fairmount_park"): (
         ("prior_general", 39, (223.50, 306.59, 236.28, 313.13), "155", "155", "reading"),
     ),
-    "finance": (("actual_general", 39, (548.86, 316.35, 561.65, 322.76), "159", "159", "reading"),),
-    "fire": (
+    FINANCE: (("actual_general", 39, (548.86, 316.35, 561.65, 322.76), "159", "159", "reading"),),
+    RowKey.of(dept="phl_dept_fire"): (
         ("prior_other", 39, (281.96, 325.79, 290.50, 332.09), "58", "58", "reading"),
         ("adopted_total", 39, (488.90, 326.03, 508.27, 333.31), "2,503", "2,503", "reading"),
     ),
-    "first_judicial_district": (
+    RowKey.of(dept="phl_dept_first_judicial_district"): (
         ("adopted_other", 39, (440.70, 354.69, 453.70, 361.24), "533", "533", "reading"),
     ),
-    "historical_commission": (
+    RowKey.of(dept="phl_dept_historical_commission"): (
         ("prior_total", 39, (339.53, 383.56, 343.98, 390.09), "6", "6", "reading"),
         ("actual_general", 39, (557.10, 383.54, 561.17, 389.99), "6", "6", "reading"),
     ),
-    "mayors_office": (
+    MAYOR: (
         ("prior_general", 40, (225.13, 145.11, 233.79, 151.75), "56", "56", "reading"),
         ("prior_total", 40, (333.72, 145.55, 342.24, 152.12), "59", "59", "reading"),
     ),
-    "mayors_office_of_community_empowerment_and_oppo": (
+    RowKey.of(dept="phl_dept_mayors_office_of_community_empowerment_and_oppo"): (
         ("adopted_other", 40, (442.86, 155.48, 452.07, 162.07), "96", "95", "correction"),
         ("actual_total", 40, (656.20, 156.57, 668.76, 163.08), "157", "157", "reading"),
     ),
-    "office_of_behavioral_health_and_intellectual_dis": (
+    RowKey.of(dept="phl_dept_office_of_behavioral_health_and_intellectual_dis"): (
         ("prior_general", 40, (225.03, 173.33, 233.87, 180.01), "35", "35", "reading"),
         ("prior_other", 40, (275.10, 173.45, 288.37, 180.05), "226", "226", "reading"),
         ("actual_total", 40, (655.76, 175.01, 668.93, 181.68), "255", "255", "reading"),
     ),
-    "office_of_homeless_services": (
+    RowKey.of(dept="phl_dept_office_of_homeless_services"): (
         ("prior_other", 40, (279.27, 182.86, 288.50, 189.30), "46", "46", "reading"),
     ),
-    "police": (
+    RowKey.of(dept="phl_dept_police"): (
         ("adopted_general", 40, (377.20, 211.14, 397.36, 218.56), "7,508", "7,508", "reading"),
     ),
-    "procurement": (
+    PROCUREMENT: (
         ("prior_general", 40, (225.15, 248.40, 233.81, 254.98), "54", "54", "reading"),
         ("prior_total", 40, (333.65, 248.72, 342.23, 255.36), "56", "56", "reading"),
         ("adopted_total", 40, (497.04, 249.43, 506.41, 256.08), "65", "65", "reading"),
     ),
-    "public_property": (
+    RowKey.of(dept="phl_dept_public_property"): (
         ("actual_general", 40, (547.10, 268.48, 559.85, 275.05), "158", "156", "correction"),
         ("actual_total", 40, (655.21, 269.11, 668.16, 275.76), "156", "156", "reading"),
     ),
-    "records": (("adopted_total", 40, (496.66, 277.52, 505.84, 284.20), "76", "76", "reading"),),
-    "recreation": (
+    RowKey.of(dept="phl_dept_records"): (
+        ("adopted_total", 40, (496.66, 277.52, 505.84, 284.20), "76", "76", "reading"),
+    ),
+    RowKey.of(dept="phl_dept_recreation"): (
         ("actual_total", 40, (654.68, 287.99, 668.06, 294.63), "486", "486", "reading"),
     ),
-    "revenue": (("actual_general", 40, (546.26, 306.28, 559.45, 312.94), "250", "250", "reading"),),
-    "streets": (
+    RowKey.of(dept="phl_dept_revenue"): (
+        ("actual_general", 40, (546.26, 306.28, 559.45, 312.94), "250", "250", "reading"),
+    ),
+    RowKey.of(dept="phl_dept_streets"): (
         ("actual_general", 40, (546.41, 325.20, 559.26, 331.95), "686", "586", "correction"),
         ("actual_total", 40, (654.70, 326.04, 667.60, 332.57), "586", "586", "reading"),
     ),
-    "l_and_i_zoning_board_of_adjustment": (
-        ("adopted_total", 40, (501.00, 353.38, 505.39, 359.95), "6", "5", "correction"),
-    ),
-    "total_all_funds": (
+    ZONING: (("adopted_total", 40, (501.00, 353.38, 505.39, 359.95), "6", "5", "correction"),),
+    TAF: (
         ("prior_general", 40, (209.35, 381.80, 233.07, 389.35), "23,050", "23,050", "reading"),
         ("prior_other", 40, (267.60, 382.15, 287.73, 389.29), "4,602", "4,602", "reading"),
         ("prior_total", 40, (317.84, 381.99, 341.61, 389.58), "27,662", "27,652", "correction"),
@@ -683,25 +690,9 @@ def q2_checked(
     return checked
 
 
-def forty(*kept: str) -> tuple[CellReading, ...]:
-    sha = versions()[FY2008_Q2].sha256
-    return tuple(
-        ReviewedReading(id, sha, page, Box(*box), SourceKind.OCR, seen, value, "planted")
-        if kind == "reading"
-        else CorrectedReading(
-            id, sha, page, Box(*box), seen, value, "planted", "owner", date(2026, 12, 15)
-        )
-        for name, cells in FORTY.items()
-        for column, page, box, seen, value, kind in cells
-        if (id := f"{Q2_STEM}_{name}_{column}") not in kept
-    )
-
-
-def acknowledged(fixes: tuple[CellReading, ...], doc: Document | None = None) -> CheckedEdition:
-    failures = q2_checked(fixes, doc, ()).report.failures()
-    (ack,) = [ack for file in repo().acks if file.stem == Q2_STEM for ack in file.acknowledgments]
-    expects = tuple(ExpectedFailure.of(failure) for failure in failures)
-    return q2_checked(fixes, doc, (replace(ack, expects=expects),))
+def record_id(row: RowKey, column: str) -> str:
+    ((_, name),) = row.parts
+    return f"{Q2_STEM}_{name.removeprefix('phl_dept_')}_{column}"
 
 
 def reading_of(id: str) -> CellReading:
@@ -771,7 +762,7 @@ def test_a_correction_in_a_pass_and_in_a_covered_fail_stops_its_edition() -> Non
     }
     assert ("variance", Outcome.PASS) in outcomes
     assert ("fund_split_actual", Outcome.FAIL) in outcomes
-    assert [ack for _, ack in checked.gate.covered] == ["qcmr-positions-fy2008-q2-total-all-funds"]
+    assert [ack for _, ack in checked.gate.covered] == [ACK_ID] * 4
     assert not checked.gate.passed
     assert unproven(checked) == [
         ("unproven_correction", "27abb152:correction:taf_fix", 40, "a failing check reads")
@@ -862,7 +853,7 @@ def reads_of(edition: CheckedEdition, row: RowKey, column: str) -> list[Result]:
 
 
 def test_a_corrected_part_of_a_covered_fail_passes_its_gate() -> None:
-    edition = acknowledged(forty())
+    edition = checked_76()[FY2008_Q2]
     assert edition.gate.passed, render_text(edition.report, edition.gate)
     covered = dict(edition.gate.covered)
     table = table_in(edition.parsed[0])
@@ -882,7 +873,7 @@ def test_a_corrected_part_of_a_covered_fail_passes_its_gate() -> None:
 
 
 def test_a_corrected_part_of_an_open_fail_stops_its_edition() -> None:
-    edition = q2_checked(forty(), acks=())
+    edition = q2_checked((), acks=())
     assert not edition.gate.passed
     assert edition.gate.covered == ()
     assert sorted((r.key.check_id, r.key.column) for r in edition.gate.blocking) == [
@@ -905,8 +896,7 @@ def test_a_corrected_part_of_a_covered_fail_that_no_pass_reads_stops_its_edition
     fix = fix_of(replace(word, text="22,962"), "22,982", "taf_general_fix")
     revenue = reading_of("revenue_actual_general")
     assert isinstance(revenue, ReviewedReading)
-    fixes = (*forty(revenue.id), replace(revenue, reading=None), fix)
-    edition = acknowledged(fixes, misread(q2_doc(), word, "22,962"))
+    edition = q2_checked((replace(revenue, reading=None), fix), misread(q2_doc(), word, "22,962"))
     covered = dict(edition.gate.covered)
     assert {
         (result.key.check_id, result.outcome, result.severity, covered.get(result))
@@ -940,7 +930,7 @@ def test_a_corrected_part_of_a_warn_fail_stops_its_edition(
         "datadesk.core.checks.run.entry",
         lambda name: replace(real, checks_for=warned) if name == TABLE else entry(name),
     )
-    edition = acknowledged(forty())
+    edition = q2_checked(())
     assert sorted(
         (r.key.check_id, r.key.column, r.severity, covered)
         for r, covered in edition.gate.covered
@@ -967,7 +957,34 @@ def test_a_corrected_part_of_a_warn_fail_stops_its_edition(
     ]
 
 
-def test_the_three_corrections_of_fy2008_q2_are_each_read_by_a_passing_check_and_by_no_failure() -> (  # noqa: E501
+# The checks with a PASS that reads each of the ten corrected cells
+PASSING = {
+    (RowKey.of(dept="phl_dept_board_of_pensions"), "prior_total"): [
+        "all_funds_total",
+        "fund_split_prior",
+    ],
+    (DA, "prior_total"): ["all_funds_total", "civilian_plus_uniform", "fund_split_prior"],
+    (RowKey.of(dept="phl_dept_mayors_office_of_community_empowerment_and_oppo"), "adopted_other"): [
+        "all_funds_total",
+        "fund_split_adopted",
+    ],
+    (RowKey.of(dept="phl_dept_public_property"), "actual_general"): [
+        "all_funds_total",
+        "fund_split_actual",
+    ],
+    (RowKey.of(dept="phl_dept_streets"), "actual_general"): [
+        "all_funds_total",
+        "fund_split_actual",
+    ],
+    (ZONING, "adopted_total"): ["fund_split_adopted", "variance"],
+    (TAF, "prior_total"): ["all_funds_total", "fund_split_prior"],
+    (CPC, "adopted_total"): ["fund_split_adopted", "variance"],
+    (HS, "actual_general"): ["all_funds_total", "fund_split_actual"],
+    (MAYOR, "actual_total"): ["fund_split_actual", "variance"],
+}
+
+
+def test_the_ten_corrections_of_fy2008_q2_are_each_read_by_a_passing_check_and_are_the_total_of_no_failure() -> (  # noqa: E501
     None
 ):
     edition = checked_76()[FY2008_Q2]
@@ -979,26 +996,30 @@ def test_the_three_corrections_of_fy2008_q2_are_each_read_by_a_passing_check_and
         for column, cell in zip(columns, row.cells, strict=True)
         if isinstance(cell, Amount) and cell.reading is Reading.CORRECTED
     }
-    assert corrected == {
-        (CPC, "adopted_total"): f"{Q2_STEM}_city_planning_commission_adopted_total",
-        (HS, "actual_general"): f"{Q2_STEM}_human_services_actual_general",
-        (MAYOR, "actual_total"): f"{Q2_STEM}_mayors_office_actual_total",
-    }
-    failing = set(edition.report.failures())
+    seven = [
+        (row, column)
+        for row, cells in FORTY.items()
+        for column, *_, kind in cells
+        if kind == "correction"
+    ]
+    three = [(CPC, "adopted_total"), (HS, "actual_general"), (MAYOR, "actual_total")]
+    assert corrected == {(row, column): record_id(row, column) for row, column in (*seven, *three)}
+    covered = dict(edition.gate.covered)
     passing = {}
     for row, column in corrected:
-        reads = [
-            result
-            for result in edition.report.results
-            if (row, column) in {(o.row, o.column) for o in (result.total, *result.parts)}
+        reads = reads_of(edition, row, column)
+        failing = [
+            (r.key.check_id, r.outcome, r.severity, r.total.row, covered.get(r))
+            for r in reads
+            if r.outcome is not Outcome.PASS
         ]
-        assert [result for result in reads if result in failing] == [], (row, column)
+        assert failing == (
+            [("all_funds_total", Outcome.FAIL, Severity.BLOCK, TAF, ACK_ID)]
+            if (row, column) in CORRECTED_PARTS
+            else []
+        ), (row, column)
         passing[(row, column)] = sorted(r.key.check_id for r in reads if r.outcome is Outcome.PASS)
-    assert passing == {
-        (CPC, "adopted_total"): ["fund_split_adopted"],
-        (HS, "actual_general"): ["fund_split_actual"],
-        (MAYOR, "actual_total"): ["fund_split_actual", "variance"],
-    }
+    assert passing == PASSING
     assert [f for f in edition.report.findings if f.code == "unproven_correction"] == []
 
 
@@ -1010,7 +1031,7 @@ SUMS = {
 }
 
 
-def test_the_corrections_of_fy2008_q2_are_the_owner_s_three() -> None:
+def test_the_corrections_of_fy2008_q2_are_the_owner_s_ten() -> None:
     corrections = [
         record
         for file in repo().records.files
@@ -1019,34 +1040,173 @@ def test_the_corrections_of_fy2008_q2_are_the_owner_s_three() -> None:
         if isinstance(record, CorrectedReading)
     ]
     sha = versions()[FY2008_Q2].sha256
-    assert [
-        (r.id, r.doc_sha256, r.page, r.box, r.seen, r.reading, r.read_by, r.read_on)
-        for r in corrections
-    ] == [
+    seven = [
+        (record_id(row, column), sha, page, Box(*box), seen, value, "owner", date(2026, 12, 15))
+        for row, cells in FORTY.items()
+        for column, page, box, seen, value, kind in cells
+        if kind == "correction"
+    ]
+    three = [
         (f"{Q2_STEM}_{name}", sha, page, Box(*box), seen, read, "owner", date(2026, 12, 11))
         for name, page, box, seen, read in OWNER_THREE
     ]
+    assert [
+        (r.id, r.doc_sha256, r.page, r.box, r.seen, r.reading, r.read_by, r.read_on)
+        for r in corrections
+    ] == [*seven, *three]
     (file,) = [file for file in repo().records.files if file.stem == Q2_STEM]
     assert [r.id for r in file.readings if isinstance(r, CorrectedReading)] == [
         r.id for r in corrections
     ]
-    for (name, *_), record in zip(OWNER_THREE, corrections, strict=True):
+    for record in corrections[:7]:
+        assert 'the owner answered "Yes, all four" on December 15, 2026' in record.reason
+    for (name, *_), record in zip(OWNER_THREE, corrections[7:], strict=True):
         assert "I confirm they should be fives not sixes" in record.reason, name
         assert SUMS[name] in record.reason, name
     readings = [r for r in file.readings if isinstance(r, ReviewedReading)]
-    assert (len(readings), sum(r.reading is None for r in readings)) == (110, 40)
+    assert (len(readings), sum(r.reading is None for r in readings)) == (103, 0)
+
+
+def test_the_forty_cells_of_fy2008_q2_take_the_values_of_the_plan() -> None:
+    sha = versions()[FY2008_Q2].sha256
+    (file,) = [file for file in repo().records.files if file.stem == Q2_STEM]
+    records = {record.id: record for record in file.readings}
+    table = table_in(checked_76()[FY2008_Q2].parsed[0])
+    columns = [column.name for column in table.columns]
+    lines = [(row, *cell) for row, cells in FORTY.items() for cell in cells]
+    assert (len(lines), sum(line[-1] == "correction" for line in lines)) == (40, 7)
+    for row, column, page, box, seen, value, kind in lines:
+        id = record_id(row, column)
+        record = records[id]
+        assert record == (
+            ReviewedReading(id, sha, page, Box(*box), SourceKind.OCR, seen, value, record.reason)
+            if kind == "reading"
+            else CorrectedReading(
+                id, sha, page, Box(*box), seen, value, record.reason, "owner", date(2026, 12, 15)
+            )
+        ), id
+        found = table.row(row)
+        assert found is not None, id
+        cell = found.cells[columns.index(column)]
+        assert isinstance(cell, Amount), id
+        assert (cell.review_id, cell.text, cell.printed, cell.reading) == (
+            id,
+            seen,
+            Decimal(value.replace(",", "")),
+            Reading.REVIEWED if kind == "reading" else Reading.CORRECTED,
+        ), id
+    assert [
+        r.id for r in file.readings if isinstance(r, ReviewedReading) and r.reading is None
+    ] == []
+
+
+NUMBER = r"-?\d{1,3}(?:,\d{3})*"
+SPELLED = re.compile(
+    rf"(?:{NUMBER} [+-] )+{NUMBER} = {NUMBER}|\d+ rows of its column add to {NUMBER}"
+)
+REPORTS = re.compile(
+    r"The reports of September 30, 2007 \(page (\d+)\), March 31, 2008 \(page (\d+)\) and June"
+    rf" 30, 2008 \(page (\d+)\) each print ({NUMBER})"
+)
+FY2008 = ("qcmr:2007-09-30:none", FY2008_Q2, "qcmr:2008-03-31:none", "qcmr:2008-06-30:none")
+# Fact 4 of the plan: the six cells that the other three reports of FY2008 settle
+SIX = {
+    (row, column)
+    for row in (MAYOR, PROCUREMENT, TAF)
+    for column in ("prior_general", "prior_total")
+}
+
+
+def spelled(result: Result) -> str:
+    total, *parts = (operand.value for operand in (result.total, *result.parts))
+    assert total is not None and None not in parts, result.key
+    if result.key.check_id == "all_funds_total":
+        return f"{len(parts)} rows of its column add to {total:,}"
+    sign = " - " if result.key.check_id == "variance" else " + "
+    return f"{sign.join(f'{part:,}' for part in parts)} = {total:,}"
+
+
+def cell_of(edition: CheckedEdition, row: RowKey, column: str) -> tuple[int, Cell]:
+    table = table_in(edition.parsed[0])
+    found = table.row(row)
+    assert found is not None, (edition.version.edition, row)
+    return found.page, found.cells[[each.name for each in table.columns].index(column)]
+
+
+def test_each_reason_of_the_forty_spells_a_passing_sum_or_the_three_other_reports() -> None:
+    checked = checked_76()
+    edition = checked[FY2008_Q2]
+    (file,) = [file for file in repo().records.files if file.stem == Q2_STEM]
+    reasons = {record.id: record.reason for record in file.readings}
+    others = [each for each in FY2008 if each != FY2008_Q2]
+    for row, cells in FORTY.items():
+        for column, *_ in cells:
+            reason = reasons[record_id(row, column)]
+            sums = {spelled(r) for r in reads_of(edition, row, column) if r.outcome is Outcome.PASS}
+            found = SPELLED.findall(reason)
+            assert found != [] and set(found) <= sums, (row, column, found, sums)
+            reports = REPORTS.findall(reason)
+            assert len(reports) == (1 if (row, column) in SIX else 0), (row, column)
+            for *pages, figure in reports:
+                elsewhere = [cell_of(checked[other], row, column) for other in others]
+                assert [
+                    (page, cell.text if isinstance(cell, Amount) else None)
+                    for page, cell in elsewhere
+                ] == [(int(page), figure) for page in pages], (row, column)
+
+
+def test_the_four_reports_of_fy2008_agree_in_each_prior_year_and_adopted_cell_they_share() -> None:
+    checked = checked_76()
+    tables = [table_in(checked[edition].parsed[0]) for edition in FY2008]
+    rows = set.intersection(*({row.key for row in table.rows} for table in tables))
+    columns = [
+        f"{period}_{fund}"
+        for period in ("prior", "adopted")
+        for fund in ("general", "other", "total")
+    ]
+    shared = [(row, column) for row in rows for column in columns]
+    assert len(shared) == 354
+    four = {
+        (row, column): [cell_of(checked[edition], row, column)[1] for edition in FY2008]
+        for row, column in shared
+    }
+    amounts = {
+        key: {cell.printed for cell in cells if isinstance(cell, Amount)}
+        for key, cells in four.items()
+        if all(isinstance(cell, Amount) for cell in cells)
+    }
+    assert len(amounts) == 354
+    assert [key for key, values in amounts.items() if len(values) != 1] == []
+    forty = [
+        (row, column) for row, cells in FORTY.items() for column, *_ in cells if column in columns
+    ]
+    assert len(forty) == 28
+    for row, column in forty:
+        for edition in FY2008:
+            if edition == FY2008_Q2:
+                continue
+            _, cell = cell_of(checked[edition], row, column)
+            assert isinstance(cell, Amount) and cell.reading is Reading.DIRECT, (
+                edition,
+                row,
+                column,
+            )
+            outcomes = {r.outcome for r in reads_of(checked[edition], row, column)}
+            assert Outcome.PASS in outcomes, (edition, row, column)
 
 
 def test_the_rest_of_the_records_file_of_fy2008_q2_is_as_it_was() -> None:
     text = (RECORDS_OF_FY2008_Q2 / "qcmr" / f"{Q2_STEM}.toml").read_text(encoding="utf-8")
-    corrections = "".join(re.findall(r"\n\[\[correction\]\]\n(?:\w+ = .*\n)+", text))
-    assert corrections.count("[[correction]]") == 3
-    assert text.endswith(corrections)
-    rest = sha256(text.removesuffix(corrections).encode("utf-8")).hexdigest()
-    assert rest == "52a3e25ff0b4b8b38af1ad464caeb1eada19b6d0ba81e6016dc0d677bdb3d086"
+    forty = {record_id(row, column) for row, cells in FORTY.items() for column, *_ in cells}
+    block = re.compile(r'\n\[\[(?:reading|correction)\]\]\nid = "(\w+)"\n(?:\w+ = .*\n)+')
+    assert sum(found.group(1) in forty for found in block.finditer(text)) == 40
+    rest = block.sub(lambda found: "" if found.group(1) in forty else found.group(0), text)
+    assert sha256(rest.encode("utf-8")).hexdigest() == (
+        "68a24f86bfb561ecd4e48628edc9bcfc222d991a24e6c92f5b969060dc8da321"
+    )
 
 
-def test_fy2008_q2_passes_its_gate_with_its_four_sums_held() -> None:
+def test_fy2008_q2_passes_its_gate_with_its_four_failures_acknowledged() -> None:
     edition = checked_76()[FY2008_Q2]
     assert edition.gate.passed, render_text(edition.report, edition.gate)
     held = {
@@ -1061,13 +1221,42 @@ def test_fy2008_q2_passes_its_gate_with_its_four_sums_held() -> None:
     assert {key: held[key] for key in FOUR_SUMS} == {
         key: (Outcome.PASS, operands) for key, operands in FOUR_SUMS.items()
     }
-    assert len(edition.report.failures()) == 1
-    assert [(f.key.check_id, f.key.row, ack) for f, ack in edition.gate.covered] == [
-        ("fund_split_actual", TAF, "qcmr-positions-fy2008-q2-total-all-funds")
+    assert len(edition.report.results) == 279
+    failures = edition.report.failures()
+    assert {failure.total.row for failure in failures} == {TAF}
+    assert sorted(
+        (f.key.check_id, f.key.column, format(f.residual, "f"), printed(f.total), parts_of(f))
+        for f in failures
+    ) == [
+        ("all_funds_total", "actual_total", "-4", "27592", (53, "27596")),
+        ("all_funds_total", "adopted_total", "-9", "29346", (53, "29355")),
+        ("fund_split_actual", "actual_total", "-4", "27592", ("22982", "4614")),
+        ("fund_split_adopted", "adopted_total", "-9", "29346", ("23987", "5368")),
     ]
+    covered = dict(edition.gate.covered)
+    assert [covered.get(failure) for failure in failures] == [ACK_ID] * 4
     gate = edition.gate
     assert (gate.blocking, gate.findings, gate.unused, gate.mismatched) == ((), (), (), ())
     assert (gate.double_covered, gate.refused) == ((), ())
+    table = table_in(edition.parsed[0])
+    columns = [column.name for column in table.columns]
+    passed = {
+        (operand.row, operand.column)
+        for result in edition.report.results
+        if result.outcome is Outcome.PASS
+        for operand in (result.total, *result.parts)
+    }
+    cells = [
+        (row.key, column, cell)
+        for row in table.rows
+        for column, cell in zip(columns, row.cells, strict=True)
+    ]
+    assert len(cells) == 600
+    assert [
+        (row, column)
+        for row, column, cell in cells
+        if not isinstance(cell, Amount) or (row, column) not in passed
+    ] == []
 
 
 def test_the_gates_of_all_76_editions_pass() -> None:
