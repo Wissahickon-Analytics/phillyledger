@@ -1276,3 +1276,31 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
   - `docs/evidence/crops/bib_history.tsv` fills `row` with `first` on the 15 rows with no
     `page_label`, and labels two grand-total rows, where `CropRow.row` is documented as a
     department row that is no total. `datadesk crops` accepts both (F-9).
+- **Follow-ups that the 40 blank cells of FY2008 Q2 settle** (December 15, 2026). The pull
+  request of `docs/plans/fy2008-q2-blank-cells.md` (decision 42) settles these earlier
+  follow-ups for FY2008 Q2, or in part.
+  - 87-5 and 88-4: no cell of FY2008 Q2 holds a null reading, so none of its 28 prior-year and
+    adopted null rows can be a canonical row with no value. `vintage.py` did not change, so a
+    null reading in such a cell of another edition would raise it again.
+  - 88-2: each of the 40 reasons spells the sum that gives the cell its value, or names the
+    three other reports of FY2008 with their pages and the figure, and
+    `test_each_reason_of_the_forty_spells_a_passing_sum_or_the_three_other_reports` holds each.
+  - 93-7, for FY2008 Q2: its 40 rows of a null reading are gone. The 12 blank rows of FY2010
+    still contradict design section 8.3's "No row is written for a cell that is not an `Amount`
+    yet".
+  - 93-13: no row of FY2008 Q2 is `unchecked`. Its 600 are 393 `ocr_arithmetic`, 95
+    `arithmetic` and 112 `acknowledged`. The direct cells that print a 5, a 6 or an 8 are 88-3's.
+  - 100-9, for FY2008 Q2: the 40 cells take values, seven of them as his corrections, and he
+    looks at the edition's sheet before the release.
+  - 93-6 and the third check of 90-1:
+    `test_each_resolved_line_names_one_crop_of_its_page_in_the_city_s_file` requires each crop's
+    `band_box` and `zoom_box` to hold its `cell_box` and its `turn` to be the records' turn, and
+    `test_a_crop_that_misses_its_cell_is_refused` refuses both boxes at `1,1,5,5` and a turn of
+    90 set to 0. The first two checks of 90-1 stand.
+  - 89-7 and the first half of 89-16: the QPOS-Q17 line of `coverage.tsv` no longer speaks of
+    `missing_operand`, and FY2008 Q2's acknowledgment keys on `all_funds_total` and the
+    `fund_split_*` checks, as design section 5.1 says.
+  - 88-3 stands in part. No cell of FY2008 Q2 is null, and each of the 40 has a record whose
+    reason names its ground. 194 other cells of the table whose words hold a 5, a 6 or an 8 are
+    `direct` with no record, and a passing check reads each. A tie does not prove digits
+    (design section 8.3), and the confirming readings that hold one did not change.

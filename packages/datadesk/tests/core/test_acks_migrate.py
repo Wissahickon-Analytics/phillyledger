@@ -19,6 +19,7 @@ from datadesk.shell.gather import ACKS_PATH
 from datadesk.shell.loaders.acks import load_legacy_acks
 
 DAY = date(2026, 12, 11)
+FY2008_Q2_REVIEW = ("FY08Q2-A", date(2026, 12, 15))
 TOTAL = "TOTAL ALL FUNDS"
 FY2008_Q2 = "qcmr:2007-12-31:none"
 EDITIONS = (
@@ -36,7 +37,6 @@ UNMATCHED = (
     "unmatched qcmr_positions_fy08_q2_source_acks 'District Attorney - Total' +100:"
     " no failure has it\n"
     "unmatched qcmr_positions_fy08_q2_source_acks 'TOTAL ALL FUNDS' +10: no failure has it\n"
-    "unmatched qcmr_positions_fy08_q2_source_acks 'TOTAL ALL FUNDS' -9: no failure has it\n"
 )
 
 
@@ -77,13 +77,15 @@ def expects(actual: str, page: int) -> list[tuple[str, RowKey, str, Decimal, int
     ]
 
 
-def test_the_seven_old_records_give_six_acknowledgments_and_name_three_unmatched_residuals() -> (
-    None
-):
+def review(record: LegacyAck) -> tuple[str, date]:
+    return FY2008_Q2_REVIEW if record.period_end == date(2007, 12, 31) else ("S7-G", DAY)
+
+
+def test_the_seven_old_records_give_six_acknowledgments_and_name_two_unmatched_residuals() -> None:
     records = load_legacy_acks(LEGACY.read_text(encoding="utf-8"))
     assert not isinstance(records, Refused), records
     checked = checked_editions(EDITIONS)
-    proposals = [propose_rekey(record, checked, "S7-G", DAY) for record in records]
+    proposals = [propose_rekey(record, checked, *review(record)) for record in records]
     files = sorted((ROOT / ACKS_PATH / "qcmr_positions").glob("*.toml"))
     committed = [
         f"# qcmr_positions/{path.name}\n{path.read_text(encoding='utf-8')}" for path in files
@@ -93,7 +95,7 @@ def test_the_seven_old_records_give_six_acknowledgments_and_name_three_unmatched
     rekeyed = [proposal for proposal in proposals if isinstance(proposal, Rekeyed)]
     assert [(p.old, p.stem, p.unmatched) for p in rekeyed] == [
         (records[0], "qcmr_2007_09_30", ()),
-        (records[2], "qcmr_2007_12_31", (Decimal(10), Decimal(-9))),
+        (records[2], "qcmr_2007_12_31", (Decimal(10),)),
         (records[3], "qcmr_2008_03_31", ()),
         (records[4], "qcmr_2008_06_30", ()),
         (records[5], "qcmr_2010_12_31", ()),
@@ -102,7 +104,7 @@ def test_the_seven_old_records_give_six_acknowledgments_and_name_three_unmatched
     acks = [proposal.acknowledgment for proposal in rekeyed]
     assert [(ack.id, ack.kind, ack.reviewed_by, ack.reviewed_on) for ack in acks] == [
         ("qcmr-positions-fy2008-q1-total-all-funds", AckKind.SOURCE_ARITHMETIC, "S7-G", DAY),
-        ("qcmr-positions-fy2008-q2-total-all-funds", AckKind.SOURCE_ARITHMETIC, "S7-G", DAY),
+        ("qcmr-positions-fy2008-q2-total-all-funds", AckKind.SOURCE_ARITHMETIC, *FY2008_Q2_REVIEW),
         ("qcmr-positions-fy2008-q3-total-all-funds", AckKind.SOURCE_ARITHMETIC, "S7-G", DAY),
         ("qcmr-positions-fy2008-q4-total-all-funds", AckKind.SOURCE_ARITHMETIC, "S7-G", DAY),
         ("qcmr-positions-fy2011-q2-total-all-funds", AckKind.SOURCE_OMISSION, "S7-G", DAY),
@@ -111,7 +113,7 @@ def test_the_seven_old_records_give_six_acknowledgments_and_name_three_unmatched
     assert [ack.reason for ack in acks] == [
         records[0].reason,
         f'The old record said "{records[2].reason}" No failure of the new checks on the row'
-        " TOTAL ALL FUNDS of page 40 has the residual +10 or -9.",
+        " TOTAL ALL FUNDS of page 40 has the residual +10.",
         *(record.reason for record in records[3:]),
     ]
     named = [
@@ -120,7 +122,7 @@ def test_the_seven_old_records_give_six_acknowledgments_and_name_three_unmatched
     ]
     assert named == [
         expects("-3", 41),
-        [("fund_split_actual", TAF, "actual_total", Decimal(-4), 40)],
+        expects("-4", 40),
         expects("-4", 40),
         expects("-6", 41),
         [

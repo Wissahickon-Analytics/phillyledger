@@ -99,7 +99,8 @@ def test_each_held_report_passes_its_gate() -> None:
         else:
             doc = reader.words(path.read_bytes(), version.sha256, ())
         parsed.append(run_parse_job(job, doc, parse_context(job, repo)))
-    checked = check_all(parsed, repo)
+    checked = [each for each in check_all(parsed, repo) if each.dataset == "qcmr_positions"]
+    assert len(checked) == 76
     assert [each.version.edition.id() for each in checked] == [name for name, _, _ in reports]
     blocked = {
         each.version.edition.id(): render_text(each.report, each.gate)

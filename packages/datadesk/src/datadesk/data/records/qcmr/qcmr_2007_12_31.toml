@@ -21,7 +21,8 @@ page = 39
 box = [504.05, 127.36, 508.36, 133.68]
 source = "ocr"
 seen = "5"
-reason = "Ink fills the 5s, 6s and 8s of this scan. The crop cannot be read with confidence: its only digit is a 5 or a 6. So the cell takes no value (decision 31)."
+reading = "5"
+reason = "Ink fills the 5s, 6s and 8s of this scan, so the crop alone does not settle the cell. Textract read 5. As 5, its row adds up, General Fund and Other Funds: 5 + 0 = 5, and its variance holds, adopted less actual: 5 - 5 = 0."
 
 [[reading]]
 id = "qcmr_2007_12_31_atwater_kent_museum_actual_general"
@@ -30,7 +31,8 @@ page = 39
 box = [557.49, 127.18, 561.77, 133.42]
 source = "ocr"
 seen = "5"
-reason = "Ink fills the 5s, 6s and 8s of this scan. The crop cannot be read with confidence: its only digit is a 5 or a 6. So the cell takes no value (decision 31)."
+reading = "5"
+reason = "Ink fills the 5s, 6s and 8s of this scan, so the crop alone does not settle the cell. Textract read 5. As 5, its row adds up, General Fund and Other Funds: 5 + 0 = 5."
 
 [[reading]]
 id = "qcmr_2007_12_31_auditing_city_controllers_office_prior_other"
@@ -149,16 +151,19 @@ page = 39
 box = [282.55, 174.07, 291.11, 180.51]
 source = "ocr"
 seen = "65"
-reason = "Ink fills the 5s, 6s and 8s of this scan. The crop cannot be read with confidence: its last digit is a 5 or a 6. So the cell takes no value (decision 31)."
+reading = "65"
+reason = "Ink fills the 5s, 6s and 8s of this scan, so the crop alone does not settle the cell. Textract read 65. As 65, its row adds up, General Fund and Other Funds: 0 + 65 = 65, and the 53 rows of its column add to 4,602 in TOTAL ALL FUNDS. The page's sums allow five joint readings of its eleven open prior-year cells, and each gives 65 here (fact 3 of docs/plans/fy2008-q2-blank-cells.md)."
 
-[[reading]]
+[[correction]]
 id = "qcmr_2007_12_31_board_of_pensions_prior_total"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
 page = 39
 box = [336.23, 174.19, 344.69, 180.60]
-source = "ocr"
 seen = "66"
-reason = "Ink fills the 5s, 6s and 8s of this scan. The crop cannot be read with confidence: its last digit is a 5 or a 6. So the cell takes no value (decision 31)."
+reading = "65"
+reason = "Ink fills the second digit of 66, which the scan's words read as a 6. Asked on December 14, 2026 whether he reads the seven cells on the sheet as 65, 535, 95, 156, 586, 5 and 27,652, the owner answered \"Yes, all four\" on December 15, 2026, and docs/plans/fy2008-q2-blank-cells.md takes that as his reading of this cell. As 65, its row adds up, General Fund and Other Funds: 0 + 65 = 65, and the 53 rows of its column add to 27,652 in TOTAL ALL FUNDS. The page's sums allow five joint readings of its eleven open prior-year cells, and each gives 65 here (fact 3 of docs/plans/fy2008-q2-blank-cells.md)."
+read_by = "owner"
+read_on = 2026-12-15
 
 [[reading]]
 id = "qcmr_2007_12_31_board_of_pensions_adopted_general"
@@ -287,7 +292,8 @@ page = 39
 box = [495.71, 221.91, 508.46, 228.36]
 source = "ocr"
 seen = "195"
-reason = "Ink fills the 5s, 6s and 8s of this scan. The crop cannot be read with confidence: its last digit is a 5 or a 6. So the cell takes no value (decision 31)."
+reading = "195"
+reason = "Ink fills the 5s, 6s and 8s of this scan, so the crop alone does not settle the cell. Textract read 195. As 195, its row adds up, General Fund and Other Funds: 195 + 0 = 195, and its variance holds, adopted less actual: 195 - 185 = 10."
 
 [[reading]]
 id = "qcmr_2007_12_31_city_council_actual_other"
@@ -306,7 +312,8 @@ page = 39
 box = [336.22, 231.31, 344.65, 237.68]
 source = "ocr"
 seen = "50"
-reason = "Ink fills the 5s, 6s and 8s of this scan. The crop cannot be read with confidence: its first digit is a 5 or a 6. So the cell takes no value (decision 31)."
+reading = "50"
+reason = "Ink fills the 5s, 6s and 8s of this scan, so the crop alone does not settle the cell. Textract read 50. As 50, its row adds up, General Fund and Other Funds: 44 + 6 = 50."
 
 [[reading]]
 id = "qcmr_2007_12_31_city_planning_commission_actual_total"
@@ -315,7 +322,8 @@ page = 39
 box = [661.61, 231.20, 669.39, 237.55]
 source = "ocr"
 seen = "51"
-reason = "Ink fills the 5s, 6s and 8s of this scan. The crop cannot be read with confidence: its first digit is a 5 or a 6. So the cell takes no value (decision 31)."
+reading = "51"
+reason = "Ink fills the 5s, 6s and 8s of this scan, so the crop alone does not settle the cell. Textract read 51. As 51, its row adds up, General Fund and Other Funds: 45 + 6 = 51, and its variance holds, adopted less actual: 53 - 51 = 2."
 
 [[reading]]
 id = "qcmr_2007_12_31_city_representative_with_commerce_adopted_total"
@@ -377,14 +385,16 @@ seen = "0"
 reading = "0"
 reason = "The crop prints 0, as Textract read."
 
-[[reading]]
+[[correction]]
 id = "qcmr_2007_12_31_district_attorney_prior_total"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
 page = 39
 box = [331.77, 278.26, 344.75, 284.57]
-source = "ocr"
 seen = "635"
-reason = "Ink fills the 5s, 6s and 8s of this scan. The crop cannot be read with confidence: its last digit is a 5 or a 6. So the cell takes no value (decision 31)."
+reading = "535"
+reason = "Ink fills the first digit of 635, which the scan's words read as a 6. Asked on December 14, 2026 whether he reads the seven cells on the sheet as 65, 535, 95, 156, 586, 5 and 27,652, the owner answered \"Yes, all four\" on December 15, 2026, and docs/plans/fy2008-q2-blank-cells.md takes that as his reading of this cell. As 535, its Civilian and Uniform rows add to it: 513 + 22 = 535, and its row adds up, General Fund and Other Funds: 424 + 111 = 535."
+read_by = "owner"
+read_on = 2026-12-15
 
 [[reading]]
 id = "qcmr_2007_12_31_district_attorney_adopted_total"
@@ -393,7 +403,8 @@ page = 39
 box = [495.51, 278.27, 508.23, 284.82]
 source = "ocr"
 seen = "586"
-reason = "The crop prints 686, not 586 as Textract read. Ink fills the 5s, 6s and 8s of this scan, so the cell takes no value (decision 31)."
+reading = "586"
+reason = "Ink fills the 5s, 6s and 8s of this scan, so the crop alone does not settle the cell. Textract read 586. As 586, its Civilian and Uniform rows add to it: 545 + 41 = 586, its row adds up, General Fund and Other Funds: 442 + 144 = 586, and its variance holds, adopted less actual: 586 - 556 = 30."
 
 [[reading]]
 id = "qcmr_2007_12_31_fairmount_park_prior_general"
@@ -402,7 +413,8 @@ page = 39
 box = [223.50, 306.59, 236.28, 313.13]
 source = "ocr"
 seen = "155"
-reason = "Ink fills the 5s, 6s and 8s of this scan. The crop cannot be read with confidence: its second digit is a 5 or a 6. So the cell takes no value (decision 31)."
+reading = "155"
+reason = "Ink fills the 5s, 6s and 8s of this scan, so the crop alone does not settle the cell. Textract read 155. As 155, its row adds up, General Fund and Other Funds: 155 + 1 = 156."
 
 [[reading]]
 id = "qcmr_2007_12_31_finance_actual_general"
@@ -411,7 +423,8 @@ page = 39
 box = [548.86, 316.35, 561.65, 322.76]
 source = "ocr"
 seen = "159"
-reason = "The crop prints 169, not 159 as Textract read. Ink fills the 5s, 6s and 8s of this scan, so the cell takes no value (decision 31)."
+reading = "159"
+reason = "Ink fills the 5s, 6s and 8s of this scan, so the crop alone does not settle the cell. Textract read 159. As 159, its row adds up, General Fund and Other Funds: 159 + 12 = 171."
 
 [[reading]]
 id = "qcmr_2007_12_31_fire_prior_other"
@@ -420,7 +433,8 @@ page = 39
 box = [281.96, 325.79, 290.50, 332.09]
 source = "ocr"
 seen = "58"
-reason = "Ink fills the 5s, 6s and 8s of this scan. The crop cannot be read with confidence: its first digit is a 5 or a 6. So the cell takes no value (decision 31)."
+reading = "58"
+reason = "Ink fills the 5s, 6s and 8s of this scan, so the crop alone does not settle the cell. Textract read 58. As 58, its Uniform and Civilian rows add to it: 54 + 4 = 58, and its row adds up, General Fund and Other Funds: 2,399 + 58 = 2,457."
 
 [[reading]]
 id = "qcmr_2007_12_31_fire_adopted_total"
@@ -429,7 +443,8 @@ page = 39
 box = [488.90, 326.03, 508.27, 333.31]
 source = "ocr"
 seen = "2,503"
-reason = "The crop prints 2,603, not 2,503 as Textract read. Ink fills the 5s, 6s and 8s of this scan, so the cell takes no value (decision 31)."
+reading = "2,503"
+reason = "Ink fills the 5s, 6s and 8s of this scan, so the crop alone does not settle the cell. Textract read 2,503. As 2,503, its Uniform and Civilian rows add to it: 2,389 + 114 = 2,503, its row adds up, General Fund and Other Funds: 2,425 + 78 = 2,503, and its variance holds, adopted less actual: 2,503 - 2,388 = 115."
 
 [[reading]]
 id = "qcmr_2007_12_31_fire_uniform_prior_total"
@@ -448,7 +463,8 @@ page = 39
 box = [440.70, 354.69, 453.70, 361.24]
 source = "ocr"
 seen = "533"
-reason = "Ink fills the 5s, 6s and 8s of this scan. The crop cannot be read with confidence: its first digit is a 5 or a 6. So the cell takes no value (decision 31)."
+reading = "533"
+reason = "Ink fills the 5s, 6s and 8s of this scan, so the crop alone does not settle the cell. Textract read 533. As 533, its row adds up, General Fund and Other Funds: 1,920 + 533 = 2,453."
 
 [[reading]]
 id = "qcmr_2007_12_31_historical_commission_prior_total"
@@ -457,7 +473,8 @@ page = 39
 box = [339.53, 383.56, 343.98, 390.09]
 source = "ocr"
 seen = "6"
-reason = "Ink fills the 5s, 6s and 8s of this scan. The crop cannot be read with confidence: its only digit is a 6 or a 8. So the cell takes no value (decision 31)."
+reading = "6"
+reason = "Ink fills the 5s, 6s and 8s of this scan, so the crop alone does not settle the cell. Textract read 6. As 6, its row adds up, General Fund and Other Funds: 6 + 0 = 6."
 
 [[reading]]
 id = "qcmr_2007_12_31_historical_commission_adopted_other"
@@ -476,7 +493,8 @@ page = 39
 box = [557.10, 383.54, 561.17, 389.99]
 source = "ocr"
 seen = "6"
-reason = "Ink fills the 5s, 6s and 8s of this scan. The crop cannot be read with confidence: its only digit is a 6 or a 8. So the cell takes no value (decision 31)."
+reading = "6"
+reason = "Ink fills the 5s, 6s and 8s of this scan, so the crop alone does not settle the cell. Textract read 6. As 6, its row adds up, General Fund and Other Funds: 6 + 0 = 6."
 
 [[reading]]
 id = "qcmr_2007_12_31_human_services_prior_other"
@@ -515,7 +533,8 @@ page = 40
 box = [225.13, 145.11, 233.79, 151.75]
 source = "ocr"
 seen = "56"
-reason = "Ink fills the 5s, 6s and 8s of this scan. The crop cannot be read with confidence: its first digit is a 5 or a 6. So the cell takes no value (decision 31)."
+reading = "56"
+reason = "Ink fills the 5s, 6s and 8s of this scan, so the crop alone does not settle the cell. Textract read 56. As 56, its row adds up, General Fund and Other Funds: 56 + 3 = 59. The reports of September 30, 2007 (page 41), March 31, 2008 (page 40) and June 30, 2008 (page 41) each print 56 for this count of June 30, 2007. The page's sums also allow 66 or 86 here, with 69 or 89 as the total (fact 4 of docs/plans/fy2008-q2-blank-cells.md)."
 
 [[reading]]
 id = "qcmr_2007_12_31_mayors_office_prior_total"
@@ -524,7 +543,8 @@ page = 40
 box = [333.72, 145.55, 342.24, 152.12]
 source = "ocr"
 seen = "59"
-reason = "Ink fills the 5s, 6s and 8s of this scan. The crop cannot be read with confidence: its first digit is a 5 or a 6. So the cell takes no value (decision 31)."
+reading = "59"
+reason = "Ink fills the 5s, 6s and 8s of this scan, so the crop alone does not settle the cell. Textract read 59. As 59, its row adds up, General Fund and Other Funds: 56 + 3 = 59. The reports of September 30, 2007 (page 41), March 31, 2008 (page 40) and June 30, 2008 (page 41) each print 59 for this count of June 30, 2007. The page's sums also allow 69 or 89 here, with 66 or 86 as the General Fund (fact 4 of docs/plans/fy2008-q2-blank-cells.md)."
 
 [[reading]]
 id = "qcmr_2007_12_31_mayors_office_of_community_empowerment_and_oppo_prior_general"
@@ -546,14 +566,16 @@ seen = "0"
 reading = "0"
 reason = "The crop prints 0, as Textract read."
 
-[[reading]]
+[[correction]]
 id = "qcmr_2007_12_31_mayors_office_of_community_empowerment_and_oppo_adopted_other"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
 page = 40
 box = [442.86, 155.48, 452.07, 162.07]
-source = "ocr"
 seen = "96"
-reason = "Ink fills the 5s, 6s and 8s of this scan. The crop cannot be read with confidence: its last digit is a 5 or a 6. So the cell takes no value (decision 31)."
+reading = "95"
+reason = "Ink fills the second digit of 96, which the scan's words read as a 6. Asked on December 14, 2026 whether he reads the seven cells on the sheet as 65, 535, 95, 156, 586, 5 and 27,652, the owner answered \"Yes, all four\" on December 15, 2026, and docs/plans/fy2008-q2-blank-cells.md takes that as his reading of this cell. As 95, its row adds up, General Fund and Other Funds: 0 + 95 = 95."
+read_by = "owner"
+read_on = 2026-12-15
 
 [[reading]]
 id = "qcmr_2007_12_31_mayors_office_of_community_empowerment_and_oppo_actual_total"
@@ -562,7 +584,8 @@ page = 40
 box = [656.20, 156.57, 668.76, 163.08]
 source = "ocr"
 seen = "157"
-reason = "Ink fills the 5s, 6s and 8s of this scan. The crop cannot be read with confidence: its second digit is a 5 or a 6. So the cell takes no value (decision 31)."
+reading = "157"
+reason = "Ink fills the 5s, 6s and 8s of this scan, so the crop alone does not settle the cell. Textract read 157. As 157, its row adds up, General Fund and Other Funds: 0 + 157 = 157, and its variance holds, adopted less actual: 95 - 157 = -62."
 
 [[reading]]
 id = "qcmr_2007_12_31_office_of_behavioral_health_and_intellectual_dis_prior_general"
@@ -571,7 +594,8 @@ page = 40
 box = [225.03, 173.33, 233.87, 180.01]
 source = "ocr"
 seen = "35"
-reason = "Ink fills the 5s, 6s and 8s of this scan. The crop cannot be read with confidence: its last digit is a 5 or a 6. So the cell takes no value (decision 31)."
+reading = "35"
+reason = "Ink fills the 5s, 6s and 8s of this scan, so the crop alone does not settle the cell. Textract read 35. As 35, its row adds up, General Fund and Other Funds: 35 + 226 = 261, and the 53 rows of its column add to 23,050 in TOTAL ALL FUNDS. The page's sums allow five joint readings of its eleven open prior-year cells, and each gives 35 here (fact 3 of docs/plans/fy2008-q2-blank-cells.md)."
 
 [[reading]]
 id = "qcmr_2007_12_31_office_of_behavioral_health_and_intellectual_dis_prior_other"
@@ -580,7 +604,8 @@ page = 40
 box = [275.10, 173.45, 288.37, 180.05]
 source = "ocr"
 seen = "226"
-reason = "The crop prints 228, not 226 as Textract read. Ink fills the 5s, 6s and 8s of this scan, so the cell takes no value (decision 31)."
+reading = "226"
+reason = "Ink fills the 5s, 6s and 8s of this scan, so the crop alone does not settle the cell. Textract read 226. As 226, its row adds up, General Fund and Other Funds: 35 + 226 = 261, and the 53 rows of its column add to 4,602 in TOTAL ALL FUNDS. The page's sums allow five joint readings of its eleven open prior-year cells, and each gives 226 here (fact 3 of docs/plans/fy2008-q2-blank-cells.md)."
 
 [[reading]]
 id = "qcmr_2007_12_31_office_of_behavioral_health_and_intellectual_dis_actual_total"
@@ -589,7 +614,8 @@ page = 40
 box = [655.76, 175.01, 668.93, 181.68]
 source = "ocr"
 seen = "255"
-reason = "The crop prints 266, not 255 as Textract read. Ink fills the 5s, 6s and 8s of this scan, so the cell takes no value (decision 31)."
+reading = "255"
+reason = "Ink fills the 5s, 6s and 8s of this scan, so the crop alone does not settle the cell. Textract read 255. As 255, its row adds up, General Fund and Other Funds: 28 + 227 = 255, and its variance holds, adopted less actual: 293 - 255 = 38."
 
 [[reading]]
 id = "qcmr_2007_12_31_office_of_homeless_services_prior_other"
@@ -598,7 +624,8 @@ page = 40
 box = [279.27, 182.86, 288.50, 189.30]
 source = "ocr"
 seen = "46"
-reason = "Ink fills the 5s, 6s and 8s of this scan. The crop cannot be read with confidence: its last digit is a 6 or a 8. So the cell takes no value (decision 31)."
+reading = "46"
+reason = "Ink fills the 5s, 6s and 8s of this scan, so the crop alone does not settle the cell. Textract read 46. As 46, its row adds up, General Fund and Other Funds: 132 + 46 = 178."
 
 [[reading]]
 id = "qcmr_2007_12_31_office_of_housing_and_community_development_adopted_general"
@@ -627,7 +654,8 @@ page = 40
 box = [377.20, 211.14, 397.36, 218.56]
 source = "ocr"
 seen = "7,508"
-reason = "The crop prints 7,608, not 7,508 as Textract read. Ink fills the 5s, 6s and 8s of this scan, so the cell takes no value (decision 31)."
+reading = "7,508"
+reason = "Ink fills the 5s, 6s and 8s of this scan, so the crop alone does not settle the cell. Textract read 7,508. As 7,508, its Civilian and Uniform rows add to it: 884 + 6,624 = 7,508, its row adds up, General Fund and Other Funds: 7,508 + 166 = 7,674, and the 53 rows of its column add to 23,987 in TOTAL ALL FUNDS."
 
 [[reading]]
 id = "qcmr_2007_12_31_police_civilian_actual_general"
@@ -656,7 +684,8 @@ page = 40
 box = [225.15, 248.40, 233.81, 254.98]
 source = "ocr"
 seen = "54"
-reason = "The crop prints 64, not 54 as Textract read. Ink fills the 5s, 6s and 8s of this scan, so the cell takes no value (decision 31)."
+reading = "54"
+reason = "Ink fills the 5s, 6s and 8s of this scan, so the crop alone does not settle the cell. Textract read 54. As 54, its row adds up, General Fund and Other Funds: 54 + 2 = 56. The reports of September 30, 2007 (page 41), March 31, 2008 (page 40) and June 30, 2008 (page 41) each print 54 for this count of June 30, 2007. The page's sums also allow 64 or 84 here, with 66 or 86 as the total (fact 4 of docs/plans/fy2008-q2-blank-cells.md)."
 
 [[reading]]
 id = "qcmr_2007_12_31_procurement_prior_total"
@@ -665,7 +694,8 @@ page = 40
 box = [333.65, 248.72, 342.23, 255.36]
 source = "ocr"
 seen = "56"
-reason = "Ink fills the 5s, 6s and 8s of this scan. The crop cannot be read with confidence: its first digit is a 5 or a 6. So the cell takes no value (decision 31)."
+reading = "56"
+reason = "Ink fills the 5s, 6s and 8s of this scan, so the crop alone does not settle the cell. Textract read 56. As 56, its row adds up, General Fund and Other Funds: 54 + 2 = 56. The reports of September 30, 2007 (page 41), March 31, 2008 (page 40) and June 30, 2008 (page 41) each print 56 for this count of June 30, 2007. The page's sums also allow 66 or 86 here, with 64 or 84 as the General Fund (fact 4 of docs/plans/fy2008-q2-blank-cells.md)."
 
 [[reading]]
 id = "qcmr_2007_12_31_procurement_adopted_total"
@@ -674,7 +704,8 @@ page = 40
 box = [497.04, 249.43, 506.41, 256.08]
 source = "ocr"
 seen = "65"
-reason = "Ink fills the 5s, 6s and 8s of this scan. The crop cannot be read with confidence: its last digit is a 5 or a 6. So the cell takes no value (decision 31)."
+reading = "65"
+reason = "Ink fills the 5s, 6s and 8s of this scan, so the crop alone does not settle the cell. Textract read 65. As 65, its row adds up, General Fund and Other Funds: 62 + 3 = 65, and its variance holds, adopted less actual: 65 - 61 = 4."
 
 [[reading]]
 id = "qcmr_2007_12_31_procurement_actual_general"
@@ -706,14 +737,16 @@ seen = "0"
 reading = "0"
 reason = "The crop prints 0, as Textract read."
 
-[[reading]]
+[[correction]]
 id = "qcmr_2007_12_31_public_property_actual_general"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
 page = 40
 box = [547.10, 268.48, 559.85, 275.05]
-source = "ocr"
 seen = "158"
-reason = "Ink fills the 5s, 6s and 8s of this scan. The crop cannot be read with confidence: its last digit is a 6 or a 8. So the cell takes no value (decision 31)."
+reading = "156"
+reason = "Ink fills the third digit of 158, which the scan's words read as an 8. Asked on December 14, 2026 whether he reads the seven cells on the sheet as 65, 535, 95, 156, 586, 5 and 27,652, the owner answered \"Yes, all four\" on December 15, 2026, and docs/plans/fy2008-q2-blank-cells.md takes that as his reading of this cell. As 156, its row adds up, General Fund and Other Funds: 156 + 0 = 156, and the 53 rows of its column add to 22,982 in TOTAL ALL FUNDS."
+read_by = "owner"
+read_on = 2026-12-15
 
 [[reading]]
 id = "qcmr_2007_12_31_public_property_actual_total"
@@ -722,7 +755,8 @@ page = 40
 box = [655.21, 269.11, 668.16, 275.76]
 source = "ocr"
 seen = "156"
-reason = "Ink fills the 5s, 6s and 8s of this scan. The crop cannot be read with confidence: its last digit is a 6 or a 8. So the cell takes no value (decision 31)."
+reading = "156"
+reason = "Ink fills the 5s, 6s and 8s of this scan, so the crop alone does not settle the cell. Textract read 156. As 156, its row adds up, General Fund and Other Funds: 156 + 0 = 156, and its variance holds, adopted less actual: 173 - 156 = 17."
 
 [[reading]]
 id = "qcmr_2007_12_31_records_prior_other"
@@ -741,7 +775,8 @@ page = 40
 box = [496.66, 277.52, 505.84, 284.20]
 source = "ocr"
 seen = "76"
-reason = "Ink fills the 5s, 6s and 8s of this scan. The crop cannot be read with confidence: its last digit is a 6 or a 8. So the cell takes no value (decision 31)."
+reading = "76"
+reason = "Ink fills the 5s, 6s and 8s of this scan, so the crop alone does not settle the cell. Textract read 76. As 76, its row adds up, General Fund and Other Funds: 76 + 0 = 76, and its variance holds, adopted less actual: 76 - 70 = 6."
 
 [[reading]]
 id = "qcmr_2007_12_31_recreation_actual_total"
@@ -750,7 +785,8 @@ page = 40
 box = [654.68, 287.99, 668.06, 294.63]
 source = "ocr"
 seen = "486"
-reason = "Ink fills the 5s, 6s and 8s of this scan. The crop cannot be read with confidence: its last digit is a 6 or a 8. So the cell takes no value (decision 31)."
+reading = "486"
+reason = "Ink fills the 5s, 6s and 8s of this scan, so the crop alone does not settle the cell. Textract read 486. As 486, its row adds up, General Fund and Other Funds: 465 + 21 = 486, and its variance holds, adopted less actual: 542 - 486 = 56."
 
 [[reading]]
 id = "qcmr_2007_12_31_register_of_wills_prior_other"
@@ -789,7 +825,8 @@ page = 40
 box = [546.26, 306.28, 559.45, 312.94]
 source = "ocr"
 seen = "250"
-reason = "Ink fills the 5s, 6s and 8s of this scan. The crop cannot be read with confidence: its second digit is a 5 or a 6. So the cell takes no value (decision 31)."
+reading = "250"
+reason = "Ink fills the 5s, 6s and 8s of this scan, so the crop alone does not settle the cell. Textract read 250. As 250, its row adds up, General Fund and Other Funds: 250 + 209 = 459."
 
 [[reading]]
 id = "qcmr_2007_12_31_sheriff_prior_other"
@@ -851,14 +888,16 @@ seen = "0"
 reading = "0"
 reason = "The crop prints 0, as Textract read."
 
-[[reading]]
+[[correction]]
 id = "qcmr_2007_12_31_streets_actual_general"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
 page = 40
 box = [546.41, 325.20, 559.26, 331.95]
-source = "ocr"
 seen = "686"
-reason = "Ink fills the 5s, 6s and 8s of this scan. The crop cannot be read with confidence: its last digit is a 6 or a 8. So the cell takes no value (decision 31)."
+reading = "586"
+reason = "Ink fills the first digit of 686, which the scan's words read as a 6. Asked on December 14, 2026 whether he reads the seven cells on the sheet as 65, 535, 95, 156, 586, 5 and 27,652, the owner answered \"Yes, all four\" on December 15, 2026, and docs/plans/fy2008-q2-blank-cells.md takes that as his reading of this cell. As 586, its row adds up, General Fund and Other Funds: 586 + 0 = 586, and the 53 rows of its column add to 22,982 in TOTAL ALL FUNDS."
+read_by = "owner"
+read_on = 2026-12-15
 
 [[reading]]
 id = "qcmr_2007_12_31_streets_actual_other"
@@ -877,7 +916,8 @@ page = 40
 box = [654.70, 326.04, 667.60, 332.57]
 source = "ocr"
 seen = "586"
-reason = "Ink fills the 5s, 6s and 8s of this scan. The crop cannot be read with confidence: its last digit is a 6 or a 8. So the cell takes no value (decision 31)."
+reading = "586"
+reason = "Ink fills the 5s, 6s and 8s of this scan, so the crop alone does not settle the cell. Textract read 586. As 586, its row adds up, General Fund and Other Funds: 586 + 0 = 586, and its variance holds, adopted less actual: 625 - 586 = 39."
 
 [[reading]]
 id = "qcmr_2007_12_31_streets_sanitation_prior_other"
@@ -939,14 +979,16 @@ seen = "0"
 reading = "0"
 reason = "The crop prints 0, as Textract read."
 
-[[reading]]
+[[correction]]
 id = "qcmr_2007_12_31_l_and_i_zoning_board_of_adjustment_adopted_total"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
 page = 40
 box = [501.00, 353.38, 505.39, 359.95]
-source = "ocr"
 seen = "6"
-reason = "Ink fills the 5s, 6s and 8s of this scan. The crop cannot be read with confidence: its only digit is a 5 or a 6. So the cell takes no value (decision 31)."
+reading = "5"
+reason = "Ink fills the cell's one digit, which the scan's words read as a 6. Asked on December 14, 2026 whether he reads the seven cells on the sheet as 65, 535, 95, 156, 586, 5 and 27,652, the owner answered \"Yes, all four\" on December 15, 2026, and docs/plans/fy2008-q2-blank-cells.md takes that as his reading of this cell. As 5, its row adds up, General Fund and Other Funds: 5 + 0 = 5, and its variance holds, adopted less actual: 5 - 4 = 1."
+read_by = "owner"
+read_on = 2026-12-15
 
 [[reading]]
 id = "qcmr_2007_12_31_l_and_i_zoning_board_of_adjustment_actual_other"
@@ -1045,7 +1087,8 @@ page = 40
 box = [209.35, 381.80, 233.07, 389.35]
 source = "ocr"
 seen = "23,050"
-reason = "Ink fills the 5s, 6s and 8s of this scan. The crop cannot be read with confidence: its fourth digit is a 5 or a 6. So the cell takes no value (decision 31)."
+reading = "23,050"
+reason = "Ink fills the 5s, 6s and 8s of this scan, so the crop alone does not settle the cell. Textract read 23,050. As 23,050, the 53 rows of its column add to 23,050, and its row adds up, General Fund and Other Funds: 23,050 + 4,602 = 27,652. The reports of September 30, 2007 (page 41), March 31, 2008 (page 40) and June 30, 2008 (page 41) each print 23,050 for this count of June 30, 2007. The page's sums also allow 23,060 or 23,080 here (fact 4 of docs/plans/fy2008-q2-blank-cells.md)."
 
 [[reading]]
 id = "qcmr_2007_12_31_total_all_funds_prior_other"
@@ -1054,16 +1097,19 @@ page = 40
 box = [267.60, 382.15, 287.73, 389.29]
 source = "ocr"
 seen = "4,602"
-reason = "Ink fills the 5s, 6s and 8s of this scan. The crop cannot be read with confidence: its second digit is a 6 or a 8. So the cell takes no value (decision 31)."
+reading = "4,602"
+reason = "Ink fills the 5s, 6s and 8s of this scan, so the crop alone does not settle the cell. Textract read 4,602. As 4,602, the 53 rows of its column add to 4,602, and its row adds up, General Fund and Other Funds: 23,050 + 4,602 = 27,652. The page's sums allow five joint readings of its eleven open prior-year cells, and each gives 4,602 here (fact 3 of docs/plans/fy2008-q2-blank-cells.md)."
 
-[[reading]]
+[[correction]]
 id = "qcmr_2007_12_31_total_all_funds_prior_total"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
 page = 40
 box = [317.84, 381.99, 341.61, 389.58]
-source = "ocr"
 seen = "27,662"
-reason = "Ink fills the 5s, 6s and 8s of this scan. The crop cannot be read with confidence: its third digit is a 6 or a 8 and its fourth digit is a 5 or a 6. So the cell takes no value (decision 31)."
+reading = "27,652"
+reason = "Ink fills the fourth digit of 27,662, which the scan's words read as a 6. Asked on December 14, 2026 whether he reads the seven cells on the sheet as 65, 535, 95, 156, 586, 5 and 27,652, the owner answered \"Yes, all four\" on December 15, 2026, and docs/plans/fy2008-q2-blank-cells.md takes that as his reading of this cell. The reports of September 30, 2007 (page 41), March 31, 2008 (page 40) and June 30, 2008 (page 41) each print 27,652 for this count of June 30, 2007. As 27,652, the 53 rows of its column add to 27,652, and its row adds up, General Fund and Other Funds: 23,050 + 4,602 = 27,652. The page's sums also allow 27,662 or 27,682 here (fact 4 of docs/plans/fy2008-q2-blank-cells.md)."
+read_by = "owner"
+read_on = 2026-12-15
 
 [[reading]]
 id = "qcmr_2007_12_31_total_all_funds_adopted_other"
@@ -1072,7 +1118,8 @@ page = 40
 box = [430.92, 382.52, 450.38, 390.01]
 source = "ocr"
 seen = "5,368"
-reason = "Ink fills the 5s, 6s and 8s of this scan. The crop cannot be read with confidence: its first digit is a 5 or a 6. So the cell takes no value (decision 31)."
+reading = "5,368"
+reason = "Ink fills the 5s, 6s and 8s of this scan, so the crop alone does not settle the cell. Textract read 5,368. As 5,368, the 53 rows of its column add to 5,368. Its row does not add up, since 23,987 and 5,368 make 29,355 and the page prints 29,346. The reports of September 30, 2007, March 31, 2008 and June 30, 2008 print the same three numbers in this row, and the acknowledgment qcmr-positions-fy2008-q2-total-all-funds covers the failure."
 
 [[correction]]
 id = "qcmr_2007_12_31_city_planning_commission_adopted_total"

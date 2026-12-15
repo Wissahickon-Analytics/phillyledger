@@ -4,12 +4,15 @@ from decimal import Decimal
 from itertools import product, takewhile
 from pathlib import Path
 
+import pytest
 from packages.checkedtables.tests.ink import cell_refs
 from tests.test_p1_pages import fixture_page, stem
+from tests.test_positions_checks import repo
 from tests.test_positions_names import (
     FY2008_Q2,
     KINDS,
     OLDER,
+    OldCell,
     old_value,
     parsed_cells,
     resolved,
@@ -17,6 +20,8 @@ from tests.test_positions_names import (
 )
 from tests.test_registry_data import versions
 
+from checkedtables.cells import Cell
+from checkedtables.records import CorrectedReading
 from checkedtables.refs import Box
 
 REPO = Path(__file__).parents[1]
@@ -75,6 +80,12 @@ def test_val_probe_table_is_the_dossier_table() -> None:
 
 
 def test_each_resolved_line_has_a_known_kind_and_the_fields_its_kind_needs() -> None:
+    read_on = {
+        record.id: record.read_on.isoformat()
+        for file in repo().records.files
+        for record in file.readings
+        if isinstance(record, CorrectedReading)
+    }
     for cell, line in resolved().items():
         assert line["kind"] in KINDS, line
         assert all(line[field] for field in NEEDED), line
@@ -93,12 +104,16 @@ def test_each_resolved_line_has_a_known_kind_and_the_fields_its_kind_needs() -> 
                 assert Decimal(line["value"]) != old_value(cell, line["old"]), line
             case "corrected":
                 assert line["value"] and line["review_id"], line
-                assert line["read_by"] == "owner 2026-12-11", line
+                assert line["read_by"] == f"owner {read_on[line['review_id']]}", line
     corrected = {cell for cell, line in resolved().items() if line["kind"] == "corrected"}
     assert corrected == {
         (FY2008_Q2, "phl_dept_city_planning_commission", "", "adopted_total"),
+        (FY2008_Q2, "phl_dept_district_attorney", "", "prior_total"),
         (FY2008_Q2, "phl_dept_human_services", "", "actual_general"),
+        (FY2008_Q2, "phl_dept_l_and_i_zoning_board_of_adjustment", "", "adopted_total"),
         (FY2008_Q2, "phl_dept_mayors_office", "", "actual_total"),
+        (FY2008_Q2, "phl_dept_public_property", "", "actual_general"),
+        (FY2008_Q2, "phl_positions_all_funds_total", "", "prior_total"),
     }
 
 
@@ -125,33 +140,79 @@ def test_each_resolved_line_prints_what_its_kind_claims() -> None:
                 assert len(texts) > 1 and {line["old"], line["new"]} <= texts, line
 
 
-def test_each_resolved_line_names_one_crop_of_its_page_in_the_city_s_file() -> None:
+def crops() -> list[dict[str, str]]:
     header, *lines = (
         line.split("\t") for line in RESOLVED_CROPS.read_text(encoding="utf-8").splitlines()
     )
     assert tuple(header) == CROP_HEADER
-    crops = [dict(zip(CROP_HEADER, line, strict=True)) for line in lines]
+    return [dict(zip(CROP_HEADER, line, strict=True)) for line in lines]
+
+
+def turns() -> dict[tuple[str, int], int]:
+    return {
+        (record.doc_sha256, page): int(record.turn)
+        for file in repo().records.files
+        for record in file.table_pages
+        for page in range(record.first, record.last + 1)
+    }
+
+
+def box_of(text: str) -> Box:
+    return Box(*(float(side) for side in text.split(",")))
+
+
+def assert_crop_holds_its_cell(
+    crop: dict[str, str], parsed: dict[OldCell, tuple[int, Cell]]
+) -> None:
+    assert crop["sha256"] == versions()[crop["edition"]].sha256, crop
+    refs = [
+        ref
+        for column in crop["columns"].split(",")
+        for ref in cell_refs(
+            parsed[(crop["edition"], crop["entity_id"], crop["entity_qualifier"], column)][1]
+        )
+    ]
+    boxes = {
+        word.ref: word.box
+        for number in {ref.page for ref in refs}
+        for word in fixture_page(stem(crop["edition"], number)).words
+    }
+    box = Box.around(boxes[ref] for ref in refs)
+    sides = (box.x0, box.top, box.x1, box.bottom)
+    assert crop["cell_box"] == ",".join(f"{side:.2f}" for side in sides), crop
+    cell = box_of(crop["cell_box"])
+    assert box_of(crop["band_box"]).contains(cell, 0), f"the band box misses its cell: {crop}"
+    assert box_of(crop["zoom_box"]).contains(cell, 0), f"the zoom box misses its cell: {crop}"
+    turn = turns().get((crop["sha256"], int(crop["page"])), 0)
+    assert int(crop["turn"]) == turn, f"the records turn the page {turn}: {crop}"
+
+
+def test_each_resolved_line_names_one_crop_of_its_page_in_the_city_s_file() -> None:
     parsed = parsed_cells(OLDER)
-    for crop in crops:
-        assert crop["sha256"] == versions()[crop["edition"]].sha256, crop
-        refs = [
-            ref
-            for column in crop["columns"].split(",")
-            for ref in cell_refs(
-                parsed[(crop["edition"], crop["entity_id"], crop["entity_qualifier"], column)][1]
-            )
-        ]
-        boxes = {
-            word.ref: word.box
-            for number in {ref.page for ref in refs}
-            for word in fixture_page(stem(crop["edition"], number)).words
-        }
-        box = Box.around(boxes[ref] for ref in refs)
-        sides = (box.x0, box.top, box.x1, box.bottom)
-        assert crop["cell_box"] == ",".join(f"{side:.2f}" for side in sides), crop
+    for crop in crops():
+        assert_crop_holds_its_cell(crop, parsed)
     drawn = unique(
         ((crop["edition"], crop["entity_id"], crop["entity_qualifier"], column), crop["page"])
-        for crop in crops
+        for crop in crops()
         for column in crop["columns"].split(",")
     )
     assert drawn == {cell: line["page"] for cell, line in resolved().items()}
+
+
+def test_a_crop_that_misses_its_cell_is_refused() -> None:
+    parsed = parsed_cells(OLDER)
+    (corrected,) = [
+        crop
+        for crop in crops()
+        if (crop["entity_id"], crop["columns"])
+        == ("phl_dept_city_planning_commission", "adopted_total")
+    ]
+    turned = next(crop for crop in crops() if crop["turn"] == "90")
+    for crop, moved, refusal in (
+        (corrected, {"band_box": "1,1,5,5", "zoom_box": "1,1,5,5"}, "the band box misses"),
+        (corrected, {"zoom_box": "1,1,5,5"}, "the zoom box misses"),
+        (turned, {"turn": "0"}, "the records turn the page 90"),
+    ):
+        assert_crop_holds_its_cell(crop, parsed)
+        with pytest.raises(AssertionError, match=refusal):
+            assert_crop_holds_its_cell({**crop, **moved}, parsed)

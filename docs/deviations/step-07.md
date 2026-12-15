@@ -535,3 +535,35 @@ to `docs/plans/step-07.md`.
   the digits as Textract read them, and the owner reviews the four under decision 5." stood after
   the mark, so it was not his words, and decision 36 has since settled the four. The whole
   sentence goes, and his words stay. Design section 16.
+- **A corrected cell may be a part of a covered failing total** (December 15, 2026, decision
+  42, shape 1 of `docs/plans/fy2008-q2-blank-cells.md`). With its 40 cells filled, FY2008 Q2's
+  two grand totals run and fail by the City's -9 and -4, and three corrected cells are among
+  their 53 rows, so decision 36's rule, which flagged a corrected cell that any failing check
+  read, stopped the edition. `_unproven` now gives `unproven_correction` for a corrected cell
+  that no `PASS` reads, that a `MISSING_TOTAL` or a `WARN` failure reads, or that is the total
+  of a failure. A part of a `BLOCK` failure is no finding of its own, since that failure stops
+  the gate unless an acknowledgment pins every operand. Four new tests hold the part of a
+  failing sum: covered, open, covered with no `PASS`, and of severity `WARN`. With decision 36's
+  rule planted back in memory at the head, 12 tests of `tests/test_positions_checks.py` fail,
+  `test_the_gates_of_all_76_editions_pass` among them. `core/checks/run.py` holds 235 lines
+  against 150, from 233. Design sections 3.2, 9 and 16.4.
+- **The 40 blank cells of FY2008 Q2 take values** (December 15, 2026, decision 42, shapes 2 to 4,
+  the build `FY08Q2-A`). Each null reading takes the value of the plan's table in place, with
+  its id, page and box: 33 stay readings with `reading` equal to `seen`, and seven become the
+  owner's corrections with `read_on` December 15, 2026. Each reason spells a passing sum of the
+  page, or for six cells names the reports of September 30, 2007, March 31, 2008 and June 30,
+  2008, each on the second P-1 page, 41, 40 and 41, where the plan's fact 4 gave both pages of
+  each. The acknowledgment is the proposal of `datadesk acks migrate` for the old record, with
+  four failures and +10 left unmatched. Before it was written, `FY08Q2-A`, its reviewer,
+  compared the proposal with the page: each operand of the two column sums with the words of
+  pages 39 and 40, and the printed totals and parts 29,346, 27,592, 23,987, 5,368, 22,982 and
+  4,614 with a 300 dpi crop of the row TOTAL ALL FUNDS of page 40, drawn from the City's held
+  file. The resolved file keeps nine of the 40 lines, 65 lines in all, and the crop file their
+  crops, 33 lines. The five new `same_value` and `old_misread` lines print the value's text,
+  since `test_each_resolved_line_prints_what_its_kind_claims` requires it, and their notes give
+  the glyphs in `[56]` notation. A run of `c093d01`'s tests on the new data failed 22 where the
+  plan's fact 13 counted 23, since
+  `test_a_correction_in_a_pass_and_in_a_covered_missing_total_stops_its_edition` passes under
+  shape 1 with no edit, as B1 says. `datadesk check` passes all 95 gates, FY2008 Q2 with
+  "results 279, failures 4, covered 4", and the plan of the 76 tables gives the plan's three
+  shas. Design sections 5.1, 15, 16 and 17.3.

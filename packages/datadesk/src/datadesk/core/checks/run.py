@@ -96,11 +96,14 @@ def check_all(parsed: Sequence[ParsedDocument], repo: RepoSnapshot) -> tuple[Che
     gate alone. The `ocr_source` of a scan counts as used, since the plan read the scan's words
     through it.
 
-    Each corrected `Amount` of the edition's tables that no PASS result reads, or that a result
-    of `CheckReport.failures` reads, is a BLOCK ``unproven_correction`` finding on its row's page
-    (decision 36, design section 16.4). The report alone cannot find such a cell, since an
-    `Operand` holds no reading kind, so the tables are read for it. It joins the report before
-    any acknowledgment is matched, so no acknowledgment can carry a correction.
+    Each corrected `Amount` of the edition's tables that no PASS result reads, that a
+    MISSING_TOTAL result or a FAIL result of severity WARN reads, or that is the total of a FAIL
+    result, is a BLOCK ``unproven_correction`` finding on its row's page (decisions 36 and 42,
+    design section 16.4). A corrected part of a BLOCK FAIL is no finding of its own: that failure
+    stops the gate unless an acknowledgment covers it, and the acknowledgment pins the corrected
+    value among its operands. The report alone cannot find such a cell, since an `Operand` holds
+    no reading kind, so the tables are read for it. It joins the report before any acknowledgment
+    is matched, so no acknowledgment can cover an ``unproven_correction``.
 
     The gate matches the acknowledgments of each `AcksFile` of `repo` whose dataset is the
     edition's dataset and whose stem is the edition's, and none other. An acknowledgment of a
@@ -267,8 +270,12 @@ def _used(result: Parsed | Failed | Waiting) -> frozenset[str]:
 def _unproven(tables: Sequence[Table], report: CheckReport) -> tuple[Finding, ...]:
     """Return an ``unproven_correction`` finding for each corrected cell that no sum proves.
 
-    A corrected cell must be read by a PASS result and by no FAIL or MISSING_TOTAL one, so a
-    correction always makes a printed sum hold. Its subject is ``"<sha8>:correction:<id>"``.
+    A corrected cell must be read by a PASS result, by no MISSING_TOTAL result and by no FAIL
+    result of severity WARN, and be the total of no FAIL result, so a correction always makes a
+    printed sum hold. It may be a part of a BLOCK FAIL: that failure stops the gate unless an
+    acknowledgment covers it, and the acknowledgment pins every operand, the corrected value
+    among them. A WARN failure is left out of that, since one that no acknowledgment claims stops
+    no gate (design section 8.4, rule 5). A finding's subject is ``"<sha8>:correction:<id>"``.
     """
     passed: set[CellAt] = set()
     failed: set[CellAt] = set()
@@ -276,6 +283,8 @@ def _unproven(tables: Sequence[Table], report: CheckReport) -> tuple[Finding, ..
         cells = {(o.table, o.row, o.column) for o in (result.total, *result.parts)}
         if result.outcome is Outcome.PASS:
             passed |= cells
+        elif result.outcome is Outcome.FAIL and result.severity is Severity.BLOCK:
+            failed.add((result.total.table, result.total.row, result.total.column))
         elif result.outcome in (Outcome.FAIL, Outcome.MISSING_TOTAL):
             failed |= cells
     found: list[Finding] = []
