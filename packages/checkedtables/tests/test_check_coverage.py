@@ -27,7 +27,7 @@ from checkedtables.checks.dsl import (
     RowDifference,
     declare,
 )
-from checkedtables.checks.engine import run_checks
+from checkedtables.checks.engine import Outcome, evaluate, run_checks
 from checkedtables.table import RowKey, RowKind, Severity, Table, TableId
 
 NAMES = ("budget", "actual", "remaining")
@@ -90,6 +90,22 @@ def test_a_cells_equal_that_finds_no_cell_blocks_on_each_table_it_names() -> Non
     assert [(f.code, f.subject) for f in report.findings] == [
         ("check_not_evaluated", f"{SHA[:8]}:schedule:feeds"),
         ("check_not_evaluated", f"{SHA[:8]}:summary:feeds"),
+    ]
+
+
+def test_a_cells_equal_result_never_answers_a_row_check_of_its_id() -> None:
+    unprinted = table(root(n("5"), n("3")), row("a", n("5"), n("3")), columns=NAMES)
+    cells = CellsEqual(
+        "remaining", (CellSel(T, ROOT, "budget"),), (CellSel(T, key("a"), "budget"),)
+    )
+    checks = [checks_naming("remaining"), declare("cross", EXACT).add(cells)]
+    results = [r for s in checks for c in s.checks for r in evaluate(c, [unprinted])]
+    assert {(r.key.column, r.outcome) for r in results} == {
+        ("remaining", Outcome.MISSING_OPERAND),
+        ("budget", Outcome.PASS),
+    }
+    assert [(f.code, f.subject) for f in check_coverage([unprinted], checks, results)] == [
+        ("check_all_missing", f"{SUBJECT}:remaining")
     ]
 
 
@@ -159,23 +175,24 @@ def tree_tables(draw: st.DrawFn) -> Table:
 
 def naming_checks(namings: dict[RowKey, str]) -> list[CheckSet]:
     own, elsewhere, cross = declare("t", EXACT), declare("other", EXACT), declare("cross", EXACT)
-    anchor = CellSel(OTHER, ROOT, "total")
+    anchor, far = CellSel(OTHER, ROOT, "total"), CellSel(OTHER, key("far"), "total")
     for index, (at, naming) in enumerate(namings.items()):
         cell = CellSel(T, at, "total")
         summed = ColumnSum(f"sum{index}", at, (Plus(AllRows()),), ("total",))
+        feeds = f"feeds{index}"
         match naming:
             case "column_sum":
                 own = own.add(summed)
             case "column_sum_of_other_table":
                 elsewhere = elsewhere.add(summed)
             case "first_left_cell":
-                cross = cross.add(CellsEqual("feeds", (cell,), (anchor,)))
+                cross = cross.add(CellsEqual(feeds, (cell,), (anchor,)))
             case "later_left_cell":
-                cross = cross.add(CellsEqual("feeds", (anchor, cell), (anchor,)))
+                cross = cross.add(CellsEqual(feeds, (anchor, cell), (far,)))
             case "left_cell_of_other_table":
-                cross = cross.add(CellsEqual("feeds", (CellSel(OTHER, at, "total"),), (cell,)))
+                cross = cross.add(CellsEqual(feeds, (CellSel(OTHER, at, "total"),), (cell,)))
             case "right_cell":
-                cross = cross.add(CellsEqual("feeds", (anchor,), (cell,)))
+                cross = cross.add(CellsEqual(feeds, (anchor,), (cell,)))
     return [own, elsewhere, cross]
 
 

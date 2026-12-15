@@ -475,6 +475,28 @@ def test_run_checks_runs_each_set_on_its_own_tables_and_sorts_the_results() -> N
     assert [r.outcome for r in report.failures()] == [Outcome.FAIL]
 
 
+def test_run_checks_refuses_two_sets_of_one_table() -> None:
+    twice = [declare("t", EXACT).add(SPLIT), declare("t", EXACT).add(SPLIT)]
+    with pytest.raises(ValueError, match="two check sets name the table t"):
+        run_checks([table(row("a", n("5"), n("3"), n("2")))], twice)
+
+
+def test_run_checks_refuses_a_cells_equal_named_as_a_check_of_its_first_cell_s_table() -> None:
+    cells = CellsEqual("split", (CellSel(T, key("a"), "total"),), (CellSel(T, key("a"), "other"),))
+    sets = [declare("t", EXACT).add(SPLIT), declare("cross", EXACT).add(cells)]
+    with pytest.raises(ValueError, match="split is a check of t and a CellsEqual's id"):
+        run_checks([table(row("a", n("5"), n("3"), n("2")))], sets)
+
+
+def test_run_checks_refuses_two_cells_equal_of_one_id_and_one_first_cell_in_two_sets() -> None:
+    first = CellSel(T, key("a"), "total")
+    one = CellsEqual("feeds", (first,), (CellSel(T, key("a"), "general"),))
+    other = CellsEqual("feeds", (first,), (CellSel(T, key("a"), "other"),))
+    sets = [declare("one", EXACT).add(one), declare("other", EXACT).add(other)]
+    with pytest.raises(ValueError, match="two CellsEqual checks feeds key their results on one"):
+        run_checks([table(row("a", n("5"), n("3"), n("2")))], sets)
+
+
 def test_run_checks_fills_a_missing_tolerance_from_its_set() -> None:
     bare = RowSum("split", "total", ("general", "other"))
     checks = CheckSet("t", (bare,), PerOperand(Decimal(1)))

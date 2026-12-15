@@ -73,6 +73,55 @@ def test_two_cells_equal_checks_of_one_id_are_kept() -> None:
     assert checks.checks == (replace(actual, tolerance=EXACT), replace(budget, tolerance=EXACT))
 
 
+@pytest.mark.parametrize("check", NOT_CELLS_EQUAL, ids=kind)
+def test_a_cells_equal_that_shares_an_id_with_another_relation_is_refused(check: Check) -> None:
+    cells = replace(WITH_TOLERANCE[-1], id=check.id)
+    with pytest.raises(ValueError, match="positions: duplicate check id"):
+        declare("positions", EXACT).add(check).add(cells)
+    with pytest.raises(ValueError, match="positions: duplicate check id"):
+        CheckSet("positions", (cells, check), EXACT)
+
+
+def test_two_cells_equal_checks_of_one_id_and_one_first_left_cell_are_refused() -> None:
+    first = CellSel(SUMMARY, ROOT, "actual")
+    one = CellsEqual("feeds", (first,), (CellSel(SCHEDULE, ROOT, "actual"),))
+    other = CellsEqual("feeds", (first,), (CellSel(SCHEDULE, ROOT, "budget"),))
+    with pytest.raises(ValueError, match="cross: duplicate check id"):
+        declare("cross", EXACT).add(one).add(other)
+
+
+@pytest.mark.parametrize(
+    ("left", "right"),
+    [
+        pytest.param(
+            (CellSel(SUMMARY, ROOT, "total"),), (CellSel(SUMMARY, ROOT, "total"),), id="one_cell"
+        ),
+        pytest.param(
+            (CellSel(SUMMARY, ROOT, "total"), CellSel(SCHEDULE, ROOT, "total")),
+            (CellSel(SCHEDULE, ROOT, "total"),),
+            id="on_both_sides",
+        ),
+        pytest.param(
+            (CellSel(SUMMARY, ROOT, "total"), CellSel(SUMMARY, ROOT, "total")),
+            (CellSel(SCHEDULE, ROOT, "total"),),
+            id="twice_on_one_side",
+        ),
+    ],
+)
+def test_a_cells_equal_that_names_a_cell_twice_is_refused(
+    left: tuple[CellSel, ...], right: tuple[CellSel, ...]
+) -> None:
+    with pytest.raises(ValueError, match="feeds: a CellsEqual names a cell twice"):
+        CellsEqual("feeds", left, right)
+
+
+def test_a_cells_equal_with_an_empty_side_is_refused() -> None:
+    cell = CellSel(SUMMARY, ROOT, "total")
+    for left, right in (((cell,), ()), ((), (cell,))):
+        with pytest.raises(ValueError, match="feeds: each side of a CellsEqual names a cell"):
+            CellsEqual("feeds", left, right)
+
+
 @pytest.mark.parametrize("check", WITH_TOLERANCE, ids=kind)
 def test_add_fills_a_missing_tolerance_from_the_default(check: WithTolerance) -> None:
     empty = declare("positions", PER_UNIT)

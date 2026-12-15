@@ -302,10 +302,19 @@ def run_checks(tables: Sequence[Table], checks: Sequence[CheckSet]) -> CheckRepo
     -------
     CheckReport
         Every result, sorted by key, and the findings of `check_coverage`.
+
+    Raises
+    ------
+    ValueError
+        When two sets name one table, which would run its checks twice (65-3), or two checks
+        would key their results alike: a `CellsEqual` whose id is a check of the set named as
+        the table of its first left cell (64-7), or two `CellsEqual` checks of one id and one
+        first left cell (67-7). So every instance has a key of its own (design section 8.4).
     """
     # coverage.py imports this module's types, so this import runs here and not at load.
     from checkedtables.checks.coverage import check_coverage
 
+    _refuse_shared_keys(checks)
     results = sorted(
         (
             result
@@ -319,6 +328,30 @@ def run_checks(tables: Sequence[Table], checks: Sequence[CheckSet]) -> CheckRepo
         key=lambda result: result.key,
     )
     return CheckReport(tuple(results), check_coverage(tables, checks, results))
+
+
+def _refuse_shared_keys(checks: Sequence[CheckSet]) -> None:
+    """Refuse two sets of one table, and checks of two sets whose results would share a key."""
+    names = [check_set.table for check_set in checks]
+    if twice := sorted({name for name in names if names.count(name) > 1}):
+        raise ValueError(f"two check sets name the table {', '.join(twice)}")
+    relations = {
+        (check_set.table, check.id)
+        for check_set in checks
+        for check in check_set.checks
+        if not isinstance(check, CellsEqual)
+    }
+    firsts = [
+        (check.id, check.left[0])
+        for check_set in checks
+        for check in check_set.checks
+        if isinstance(check, CellsEqual)
+    ]
+    for id, first in firsts:
+        if (first.table.name, id) in relations:
+            raise ValueError(f"{id} is a check of {first.table.name} and a CellsEqual's id")
+        if firsts.count((id, first)) > 1:
+            raise ValueError(f"two CellsEqual checks {id} key their results on one cell")
 
 
 def evaluate(check: Check, tables: Sequence[Table]) -> tuple[Result, ...]:

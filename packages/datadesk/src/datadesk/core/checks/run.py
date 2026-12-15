@@ -75,9 +75,11 @@ def checks_for_document(
     """Declare the checks of each table of one file, from the table's era and the edition's period.
 
     No family declares cross-table checks yet, so the sets are those of `entry.checks_for`, one
-    for each table.
+    for each era that the tables print. A set runs on every instance of its table, so two
+    instances of one era take one set, and `run_checks` refuses two sets of one table (65-3).
     """
-    return tuple(entry.checks_for(table.era, period) for table in tables)
+    eras = dict.fromkeys(table.era for table in tables)
+    return tuple(entry.checks_for(era, period) for era in eras)
 
 
 def check_all(parsed: Sequence[ParsedDocument], repo: RepoSnapshot) -> tuple[CheckedEdition, ...]:

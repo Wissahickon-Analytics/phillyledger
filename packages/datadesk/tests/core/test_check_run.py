@@ -114,6 +114,16 @@ def test_checks_for_document_declares_the_checks_of_each_table_s_era() -> None:
     assert checks_for_document(entry(TABLE), [table], JUNE) == (checks_for("p1_ten_columns", JUNE),)
 
 
+def test_checks_for_document_declares_one_set_for_two_instances_of_one_era() -> None:
+    general = Table(
+        TableId(TABLE, (("fund", "general"),)), Sha256("a" * 64), "p1_ten_columns", (35,), (), ()
+    )
+    other = replace(general, id=TableId(TABLE, (("fund", "other"),)))
+    assert checks_for_document(entry(TABLE), [general, other], JUNE) == (
+        checks_for("p1_ten_columns", JUNE),
+    )
+
+
 def test_a_withheld_record_that_names_an_edition_the_index_lacks_stops_every_gate() -> None:
     record = Withheld((RowKey.of(dept="phl_dept_aviation"),), ("prior_total",), ("qcmr:x",), "r")
     planted = replace(POSITIONS, withheld=(record,))

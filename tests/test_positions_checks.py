@@ -22,8 +22,16 @@ from tests.test_registry_data import REPO, versions
 
 from checkedtables.cells import Amount, Blank, Cell, Reading, Unreadable
 from checkedtables.checks.acks import AckKind, Acknowledgment, ExpectedFailure
-from checkedtables.checks.dsl import CheckSet
-from checkedtables.checks.engine import FailureKey, Operand, Outcome, Result, run_checks
+from checkedtables.checks.coverage import check_coverage
+from checkedtables.checks.dsl import EXACT, CellSel, CellsEqual, CheckSet, declare
+from checkedtables.checks.engine import (
+    FailureKey,
+    Operand,
+    Outcome,
+    Result,
+    evaluate,
+    run_checks,
+)
 from checkedtables.checks.report import render_text
 from checkedtables.kinds import SourceKind, UnreadableReason
 from checkedtables.records import CellReading, CorrectedReading, ReviewedReading
@@ -1483,3 +1491,47 @@ def test_a_subtotal_one_off_in_over_under_fails_its_children_sum() -> None:
     key = FailureKey(table.doc_sha256, "civilian_plus_uniform", table.id, parent, "over_under")
     (result,) = [result for result in raised.results if result.key == key]
     assert (result.outcome, result.residual) == (Outcome.FAIL, 1)
+
+
+def test_a_cells_equal_that_takes_the_id_of_a_positions_check_is_refused() -> None:
+    checks = checks_for("p1_ten_columns", context(LAST).period)
+    p1 = TableId(TABLE)
+    cells = CellsEqual(
+        "fund_split_actual",
+        (CellSel(p1, FINANCE, "actual_total"),),
+        (CellSel(p1, FINANCE, "actual_general"), CellSel(p1, FINANCE, "actual_other")),
+    )
+    with pytest.raises(ValueError, match="qcmr_positions: duplicate check id"):
+        checks.add(cells)
+    with pytest.raises(ValueError, match="fund_split_actual is a check of qcmr_positions"):
+        run_checks([table_of(LAST)], [checks, declare("cross", EXACT).add(cells)])
+
+
+def test_a_passing_cells_equal_never_hides_a_variance_that_misses_every_total() -> None:
+    table = blanked(table_of(LAST), "over_under")
+    p1 = TableId(TABLE)
+    cells = CellsEqual(
+        "variance",
+        (CellSel(p1, FINANCE, "adopted_total"),),
+        (CellSel(p1, FINANCE, "adopted_general"), CellSel(p1, FINANCE, "adopted_other")),
+    )
+    positions = checks_for("p1_ten_columns", context(LAST).period)
+    alone = [r for check in positions.checks for r in evaluate(check, [table])]
+    with_cells = [*alone, *evaluate(cells, [table])]
+    assert [r.outcome for r in with_cells[len(alone) :]] == [Outcome.PASS]
+    missing = [(f.code, f.subject) for f in check_coverage([table], [positions], alone)]
+    assert missing == [("check_all_missing", f"{table.doc_sha256[:8]}:{TABLE}:variance")]
+    cross = declare("cross", EXACT).add(cells)
+    assert [
+        (f.code, f.subject) for f in check_coverage([table], [positions, cross], with_cells)
+    ] == (missing)
+
+
+def test_two_copies_of_the_positions_checks_over_two_fund_instances_are_refused() -> None:
+    table = table_of(LAST)
+    funds = [replace(table, id=TableId(TABLE, (("fund", fund),))) for fund in ("general", "other")]
+    checks = checks_for("p1_ten_columns", context(LAST).period)
+    with pytest.raises(ValueError, match="two check sets name the table qcmr_positions"):
+        run_checks(funds, [checks, checks])
+    keys = [result.key for result in run_checks(funds, [checks]).results]
+    assert len(keys) == len(set(keys)) == 2 * len(expected_instances(table))
