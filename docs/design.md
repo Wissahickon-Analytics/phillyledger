@@ -156,6 +156,13 @@ class Presence(StrEnum):
     OPTIONAL = "optional"
 
 
+class Density(StrEnum):            # step 8, S8-A
+    DENSE = "dense"                # a cell that prints no word is a blank_cell finding
+    SPARSE = "sparse"              # the column prints a value on some rows alone, such as the
+                                   # accruals of a cash grid; a blank cell needs no note, and
+                                   # RowSum and ColumnSum leave it out
+
+
 class PercentSign(StrEnum):
     REQUIRED = "required"
     OPTIONAL = "optional"
@@ -352,6 +359,7 @@ class ColumnSpec:
     group: str | None = None                 # regex for the caption printed once over a group
                                              # of columns, searched in the caption of the rule
                                              # band that holds the lane (bind_columns)
+    density: Density = Density.DENSE         # step 8, S8-A
 
     def __post_init__(self) -> None: ...     # ValueError: an empty name, an empty caption or an
                                              # empty group
@@ -570,9 +578,13 @@ class Finding:
     subject: str               # "<doc sha8>:<table>:<row key or label>"
     message: str
     page: int | None = None
+    doc_sha256: Sha256 | None = None   # step 8, S8-A (67-3): the whole sha of the file the
+                                       # subject names; None for a finding of no file
 
-    # __lt__, __le__, __gt__, __ge__: by the five fields, a None page before every int page,
-    # as WordRef does for child.
+    # __post_init__: ValueError for a subject that opens with a sha8 and a colon and no
+    # doc_sha256, and for a doc_sha256 whose first eight characters do not open the subject.
+    # __lt__, __le__, __gt__, __ge__: by the six fields, a None page before every int page,
+    # as WordRef does for child, and a None doc_sha256 as "".
 
 
 @dataclass(frozen=True, slots=True, order=True)
@@ -592,6 +604,7 @@ class Column:
     caption: str               # printed caption text, for the release: the first page's
                                # Binding.captions; empty when not printed or bound by position
     printed: bool              # a fact read from the page: False when an optional column was absent
+    density: Density           # its ColumnSpec's (step 8, S8-A)
 
 
 @dataclass(frozen=True, slots=True)
@@ -796,6 +809,7 @@ What these make impossible:
 class ReviewedReading:
     id: str                    # never blank: a reviewed Amount names it
     doc_sha256: Sha256
+    table: str                 # never blank: the table of the file it reads (step 8, S8-A)
     page: int
     box: Box                   # where the reviewer looked
     source: SourceKind         # the word layer being read
@@ -803,14 +817,15 @@ class ReviewedReading:
     reading: str | None        # what a person reads on the rendered page; None accepts null
     reason: str                # never blank: a human reading is a record with a page and a reason
 
-    def __post_init__(self) -> None: ...   # ValueError: an id or a reason empty after strip(),
-                                           # or a doc_sha256 that is not a Sha256
+    def __post_init__(self) -> None: ...   # ValueError: an id, a table or a reason empty
+                                           # after strip(), or a doc_sha256 that is not a Sha256
 
 
 @dataclass(frozen=True, slots=True)
 class CorrectedReading:            # decision 36, section 16.4
     id: str                    # never blank: a corrected Amount names it
     doc_sha256: Sha256
+    table: str                 # never blank, as a ReviewedReading's (step 8, S8-A)
     page: int
     box: Box                   # where the reader looked
     seen: str                  # what OCR returns inside the box, joined: "63"
@@ -819,8 +834,9 @@ class CorrectedReading:            # decision 36, section 16.4
     read_by: str               # never blank: the person who read the page
     read_on: date
 
-    def __post_init__(self) -> None: ...   # ValueError: an id, a reason or a reader empty
-                                           # after strip(), or a doc_sha256 that is not a Sha256
+    def __post_init__(self) -> None: ...   # ValueError: an id, a table, a reason or a reader
+                                           # empty after strip(), or a doc_sha256 that is not a
+                                           # Sha256
 
 
 CellReading = ReviewedReading | CorrectedReading
@@ -1035,6 +1051,9 @@ class CellsEqual:
     tolerance: Tolerance | None = None
     severity: Severity = Severity.BLOCK
 
+    def __post_init__(self) -> None: ...   # ValueError: an empty side, or a cell named twice
+                                           # across the two sides (step 8, S8-A, 65-5)
+
 
 Check = RowSum | RowDifference | ColumnSum | ChildrenSum | Ratio | CellsEqual
 
@@ -1046,8 +1065,13 @@ class CheckSet:
     default_tolerance: Tolerance
 
     def __post_init__(self) -> None:
-        ids = [c.id for c in self.checks if not isinstance(c, CellsEqual)]
-        if len(ids) != len(set(ids)):
+        relations = [c.id for c in self.checks if not isinstance(c, CellsEqual)]
+        firsts = [(c.id, c.left[0]) for c in self.checks if isinstance(c, CellsEqual)]
+        if (
+            len(relations) != len(set(relations))
+            or len(firsts) != len(set(firsts))
+            or not {id for id, _ in firsts}.isdisjoint(relations)
+        ):
             raise ValueError(f"{self.table}: duplicate check id")
 
     def add(self, check: Check) -> "CheckSet": ...    # chained; fills tolerance=None from the default
@@ -1058,6 +1082,12 @@ def declare(table: str, tolerance: Tolerance) -> CheckSet: ...
 
 A check that names both a column and a row set, or neither, cannot be built. Each relation is
 its own class, so a field that does not apply to it does not exist on it (R1, R2, R3).
+
+A `CellsEqual` result is keyed on its first left cell, as `FailureKey` holds one table, row and
+column. Step 8 (S8-A, 64-7 and 67-7) keeps that key, which the checks parquet and every
+acknowledgment pin, and refuses the checks whose results would share one: a `CellsEqual` id that
+is also a relation's id, and two `CellsEqual` of one id and one first left cell. `CheckSet`
+refuses them within a set and `run_checks` across its sets.
 
 ```python
 # checkedtables/checks/engine.py
@@ -1142,8 +1172,12 @@ class ExpectedFailure:
     key: FailureKey
     residual: Decimal | None        # None only for MISSING_TOTAL
     page: int                       # page of the total operand
-    operands: tuple[tuple[str, str, str], ...]   # (row key, column, signed printed value), sorted;
-                                                 # total first. No coordinates, so a moved line still
+    operands: tuple[tuple[str, str, str, str], ...]   # (table, row key, column, signed printed
+                                                 # value), sorted; total first. The table is the
+                                                 # operand's TableId as str (step 8, S8-A, 67-1),
+                                                 # so a swap of two values between tables at one
+                                                 # row and column reopens the failure.
+                                                 # No coordinates, so a moved line still
                                                  # matches and a changed operand reopens the failure.
                                                  # The value is the Decimal in fixed point, as
                                                  # "-134", or the CellKind value, as "blank", when
@@ -1314,6 +1348,7 @@ class EditionNote:
     id: str
     kind: NoteKind
     doc_sha256: Sha256
+    table: str          # the table of the file it is about (step 8, S8-A)
     page: int | None
     printed: str        # the exact printed text the note is about; must be found or the note fails
     value: str          # "2014-03-31", "2009-04", "Oct-Dec 2023"
@@ -1364,6 +1399,10 @@ class EditionRecords:
     notes: tuple[EditionNote, ...]
     table_pages: tuple[TablePages, ...]
 
+    def of_tables(self, tables: frozenset[str]) -> "EditionRecords": ...
+        # the word sources, which hold for the whole file, and the table pages, notes and
+        # readings of these tables (step 8, S8-A)
+
 
 @dataclass(frozen=True, slots=True)
 class AcksFile:                      # one file data/acks/<dataset>/<stem>.toml
@@ -1375,6 +1414,9 @@ class AcksFile:                      # one file data/acks/<dataset>/<stem>.toml
 `RecordsFile` and `EditionRecords` hold `word_sources` from step 7's S7-A, `table_pages` from
 S7-D, and `notes` and `readings` from S7-E, each after `word_sources` with the default `()`.
 Decision 36 adds `[[correction]]`, whose `CorrectedReading`s join the readings.
+From step 8 (S8-A) one file may print several tables, so every record but a word source names
+its table: `[[table_pages]]`, `[[note]]`, `[[reading]]` and `[[correction]]` each hold `table`.
+A `[[word_source]]` names none, since the file is read once for all its tables.
 Each other kind of record joins them with its reader, at the pull request that writes the
 first record of the kind (`docs/plans/step-07.md`, shape 1). The acknowledgments are kept
 apart, in `data/acks/<dataset>/<stem>.toml` (section 8.4): no parse reads them, and a gate
@@ -1565,6 +1607,10 @@ class MeasureSpec:
     unit: str             # "USD", "positions", "fte", "transactions", "accounts", "percent"
     scale: Decimal        # published value = printed x scale (1, 1000, 1000000)
     basis: Basis
+    repeats: str | None = None   # step 8, S8-A (shape 11): the monthly column that this annual
+                                 # column prints again; the catalog rules then let the two
+                                 # share a description under an exact check that holds them
+                                 # equal. ValueError when it names its own column
 
 
 @dataclass(frozen=True, slots=True)
@@ -2056,9 +2102,10 @@ def lines_text(lines: Sequence[Line]) -> str: ...
 def header_band(lines: Sequence[Line], n: int) -> str: ...
 def find_runs(pages: Sequence[PageLines], matches: Callable[[str], bool]) -> tuple[PageRun, ...]: ...
     # every maximal run of consecutive pages whose two-line header band matches (change 7)
-def only_run(runs: Sequence[PageRun], subject: str) -> PageRun | Finding: ...
-    # zero runs: table_not_found; two or more: several_runs. A module that expects a table to
-    # break around an inserted page joins runs with its own named rule and says why.
+def only_run(runs: Sequence[PageRun], doc_sha256: Sha256, table: str) -> PageRun | Finding: ...
+    # zero runs: table_not_found; two or more: several_runs, with the subject
+    # "<doc sha8>:<table>" (step 8, S8-A, 67-3). A module that expects a table to break around
+    # an inserted page joins runs with its own named rule and says why.
 def slice_body(lines: Sequence[Line], body: BodyRule
                ) -> tuple[tuple[Line, ...], tuple[Line, ...], tuple[Line, ...]]: ...
     # (header, body, furniture), each line in one of them. Header: lines above the first start
@@ -2153,7 +2200,10 @@ def cut_pages(layout: Layout, pages: Sequence[PageLines], on: date,
     # column (QPOS-Q01). Every page must bind the same column names, else a page-level Finding
     # `columns_differ_by_page` (from B). A page-level failure stops the table, as a BLOCK
     # finding on its page with the subject "<doc sha8>:<table>", the sha from the pages' words;
-    # line-level problems travel in the result (change 19).
+    # line-level problems travel in the result (change 19). A row that the body rule does not
+    # know goes into the header, so a page that `positional` does not name and whose last
+    # header line ends in a value gives a BLOCK row_in_header on its page, in the result's
+    # findings (step 8, S8-A, F029).
 
 
 # checkedtables/lex.py
@@ -2304,7 +2354,9 @@ def match_rows(raws: Sequence[RawRow], schema: RowSchema) -> RowMatch: ...
     # then squash, then (with Truncation.UNIQUE_PREFIX, for a label that is not empty) a
     # prefix of a norm; the first stage with candidates decides, so an exact match always
     # beats a prefix. `within` must be on the stack. `follows` must be the row just before,
-    # matched. Exactly one candidate or a Finding. A label-only row with no candidate joins
+    # matched. A line of footnote marks alone, with no label and no value, has no candidate,
+    # so it never takes the empty label of an unlabeled row (step 8, S8-A, F031). Exactly one
+    # candidate or a Finding. A label-only row with no candidate joins
     # the next row of its page when that gives exactly one candidate (a wrapped label).
     # Parent: the RowDef's parent, else the schema root; the root row itself has none.
     # BLOCK unknown_row (no candidate) and ambiguous_row (two or more), named by the printed
@@ -2330,7 +2382,8 @@ def assemble(table_id: TableId, cut: CutPages, rows: Sequence[KeyedRow],
     # lexes every cell with lex_cell and the page's source; applies dash rules, then readings.
     # The one dash rule of the table that names a Dash's column and row gives it the rule's
     # meaning, and its rule_id only for ZERO; two such rules are BLOCK duplicate_dash_rule and
-    # change nothing. reading_for gets the words of the cut page: header, rows, furniture.
+    # change nothing. reading_for gets the words of the cut page: header, rows, furniture, and
+    # the readings and corrections whose table is the table id's name (step 8, S8-A).
     # Step 7 (S7-E): each cell takes the source of its own page (F038). In a count column a
     # reading with a point, and any reading but null of a cell that prints two number words,
     # is BLOCK reading_refused before apply_reading runs (section 16.2). A cell that no reading
@@ -2346,16 +2399,21 @@ def assemble(table_id: TableId, cut: CutPages, rows: Sequence[KeyedRow],
 # checkedtables/checks/engine.py
 def run_checks(tables: Sequence[Table], checks: Sequence[CheckSet]) -> CheckReport: ...
     # runs each check on the tables in its scope (section 8.2 item 7), a None tolerance filled
-    # from its set's default, and adds the findings of check_coverage
+    # from its set's default, and adds the findings of check_coverage. ValueError for two sets
+    # of one table (65-3), and for two checks of the sets whose results would share a key
+    # (step 8, S8-A, 64-7)
 def evaluate(check: Check, tables: Sequence[Table]) -> tuple[Result, ...]: ...
     # expands a check into instances, reads operands, computes the residual exactly in Decimal,
     # compares with the bound. No operand value is ever changed. A None tolerance is EXACT.
+    # A RowSum or a ColumnSum leaves out a Blank cell of a SPARSE column (step 8, S8-A).
 
 
 # checkedtables/checks/coverage.py
 def check_coverage(tables: Sequence[Table], checks: Sequence[CheckSet],
                    results: Sequence[Result]) -> tuple[Finding, ...]: ...
     # check_not_evaluated (BLOCK): a declared check with no result for a table in its scope.
+    # A result answers a check when its id and its relation are the check's, so a CellsEqual
+    # and a relation of one id never answer each other (step 8, S8-A, 65-2).
     # check_all_missing (BLOCK): every result of a check on one table is MISSING_OPERAND.
     # total_without_parts (BLOCK): a TOTAL or SUBTOTAL row with an Amount, no child other than
     # itself, and no declared ColumnSum in scope or CellsEqual left cell that names it as
@@ -2366,8 +2424,9 @@ def check_coverage(tables: Sequence[Table], checks: Sequence[CheckSet],
 def match_acknowledgments(report: CheckReport, acks: Sequence[Acknowledgment],
                           scope: frozenset[Sha256]) -> Gate: ...
     # scope: doc shas this gate decides; expectations for other docs are out of scope, and so
-    # are failures of other docs. A finding is out of scope when its subject opens with a sha8
-    # and a colon and no sha in scope starts with it; one that names no doc is in every scope
+    # are failures of other docs. A finding is out of scope when its doc_sha256 is not in
+    # scope, so a file whose sha opens with the same eight characters stays out (step 8,
+    # S8-A, 67-3); one that names no doc is in every scope
     # ValueError: two failures in scope share a key, which is a bug (section 9)
 
 
@@ -2380,7 +2439,7 @@ def report_rows(report: CheckReport, gate: Gate) -> tuple[tuple[str, ...], ...]:
 def render_text(report: CheckReport, gate: Gate) -> str: ...
     # the verdict, then the open items under each doc's sha8 and check id: blocking and double
     # covered failures, WARN failures no acknowledgment covers, mismatched, unused and refused
-    # expectations; findings under the sha8 their subject opens with, or "no document"
+    # expectations; findings under the sha8 of their doc_sha256, or "no document"
 
 
 # checkedtables/suggest.py
@@ -2819,9 +2878,10 @@ def add_versions(index: ArchiveIndex, new: Sequence[DocumentVersion]) -> Archive
 
 
 # datadesk/shell/loaders/records.py: in the shell (section 4), and listed here beside its values
-def load_records(texts: Sequence[tuple[str, str]], index: ArchiveIndex) -> RepoRecords | Refused: ...
+def load_records(texts: Sequence[tuple[str, str]], index: ArchiveIndex,
+                 tables: frozenset[str]) -> RepoRecords | Refused: ...
     # (path, text) of each records file, data/records/<series>/<stem>.toml, whose stem names
-    # its edition. Strict pydantic models private to the module read each record on its own,
+    # its edition. tables: the names of the TABLES entries, which gather_repo passes. Strict pydantic models private to the module read each record on its own,
     # which gives its first problem. Step 7's S7-A reads [[word_source]] alone, and an array of
     # another kind is records_unknown_field until its reader lands. Every problem is a BLOCK
     # finding: records_not_toml, records_bad_value (a sha that is not one, a source that is no
@@ -2843,8 +2903,11 @@ def load_records(texts: Sequence[tuple[str, str]], index: ArchiveIndex) -> RepoR
     # read_on is a TOML date, and refuses one that fails correction_ok as records_bad_value
     # (section 16.4). BH-D reads a note's row, which a note names as the text of a RowKey and
     # omits where it names none, and refuses as records_bad_value a row that RowKey.parse
-    # refuses and a row on a note of another kind than BLANK_CELL. Later kinds add their own
-    # refusals
+    # refuses and a row on a note of another kind than BLANK_CELL. Step 8 (S8-A) reads the
+    # table that a note, a reading and a correction must each name, as records_missing_field
+    # refuses, and adds records_unknown_table, with the record's id as its subject, for a table
+    # pages record, a note, a reading or a correction whose table is not in tables. Later kinds
+    # add their own refusals
 
 
 # datadesk/shell/loaders/acks.py: in the shell (section 4), and listed here beside its values
@@ -2854,7 +2917,8 @@ def load_acks(texts: Sequence[tuple[str, str]], index: ArchiveIndex) -> tuple[Ac
     # [[acknowledgment.expects]] as section 8.4 writes them, each acknowledgment on its own,
     # and sorts the parts of each expectation's operands. Every problem is a BLOCK finding:
     # acks_not_toml, acks_bad_value (a blank id, 67-5; a kind that is no AckKind; a row key
-    # with an occurrence part, change 6; a residual or an operand value not in fixed point),
+    # with an occurrence part, change 6; a residual or an operand value not in fixed point; an
+    # operand's table with an instance part that has no "=", step 8, S8-A),
     # acks_missing_field (an expectation with no row or no column, 65-9), acks_unknown_field,
     # acks_wrong_type, acks_duplicate_id across every file, and acks_wrong_edition, which holds
     # each expectation's file to the stem's edition as records_wrong_edition holds a record
@@ -2893,7 +2957,8 @@ def blank_cells(
     # step 7 (S7-E, 68-2): a BLOCK blank_cell finding, on the row's page with the subject
     # "<sha8>:<table>:<row key>", for each cell of a printed column that holds no word, unless
     # a BLANK_CELL note on the table's file names its page, label_printed(row.label) and its
-    # column; the ids of the notes that named a blank cell, for the used set. A check that
+    # column; the ids of the notes that named a blank cell, for the used set. A cell of a SPARSE
+    # column gives none (step 8, S8-A). A check that
     # lacks an operand does not fail, so without it a number the words miss passed the gate.
     # A HEADING row gives none, since it holds no value. Over the 14 text books of the
     # obligation history the gate then sees the 8 blank cells of the pages, where heading
@@ -3053,19 +3118,21 @@ class ParseSnapshot:                     # what plan_parse reads; the shell buil
 class ParsePlan:
     extract: tuple[WordJob, ...]         # whole-document text-layer jobs whose key the cache lacks
     decode: tuple[OcrPage, ...]          # a scan's declared pages whose words the cache lacks,
-                                         # when every declared page of the scan is archived
+                                         # when every page that their table declares is archived
     parse: tuple[ParseJob, ...]          # one for each current version and table of its series,
-                                         # but a scan that waits
+                                         # but a table of a scan that waits or declares no page
     waiting: tuple[ParsedDocument, ...]  # a Waiting result for each table of a scan with a
-                                         # declared page that has no envelope
+                                         # page of its own that has no envelope
     ocr_missing: tuple[OcrPage, ...]     # those pages, which datadesk ocr --spend reads
 def plan_parse(snapshot: ParseSnapshot) -> ParsePlan: ...
     # a version is current when no version of its edition supersedes it, and a series no
     # TABLES entry names gets no job. A scan, whose records give ocr_pages, is read from the
     # archived envelopes of its declared pages alone, each page under ocr_word_key, and its text
-    # layer is never read. When one of those pages has no envelope, each table of the scan gets
-    # a Waiting result in place of a parse, and the pages with no envelope join ocr_missing, so
-    # the edition stops alone (section 4.5). Every other version is read whole under
+    # layer is never read. Each table of a scan waits for its own declared pages alone (step 8,
+    # S8-A). When one of them has no envelope, the table gets a Waiting result in place of a
+    # parse and the page joins ocr_missing, so the edition stops alone (section 4.5), and the
+    # scan's other tables are parsed. A table of a scan that declares no page gets no job, so
+    # check_all gives it not_parsed. Every other version is read whole under
     # word_key(sha, (), tool). Each version gets a ParseJob for each TABLES entry of its series.
     # The design's OcrPlan and plan_ocr are not built: ocr_missing is the OCR plan, each
     # OcrPage names its config and its archive key, and the ocr command prints it (step 7, S7-D)
@@ -3074,7 +3141,8 @@ def parse_context(job: ParseJob, repo: RepoSnapshot) -> ParseContext: ...
     # the file's index entry (KeyError for a sha the index lacks), the job's row schema
     # narrowed by schema_for, the registry, and the file's notes and TablePages records from
     # records_for, with CellRecords(readings, (), CONFIDENCE_FLOOR) of the file's readings
-    # (step 7, S7-E); the dash rules wait for step 9
+    # (step 7, S7-E); the dash rules wait for step 9. Each record but a word source is the
+    # job's table's alone, by EditionRecords.of_tables (step 8, S8-A)
 def run_parse_job(job: ParseJob, doc: Document, ctx: ParseContext) -> ParsedDocument: ...
     # ValueError unless the document, the job and the context are of one file (F064), then
     # TABLES lookup and entry.parse. The FY2007 piece (decision 43) adds compare_keys on the job,
@@ -3188,8 +3256,12 @@ def check_all(parsed: Sequence[ParsedDocument], repo: RepoSnapshot) -> tuple[Che
     # acknowledgment pins the corrected value among its operands. The finding joins the report
     # before any acknowledgment is matched, so no acknowledgment covers an unproven_correction
     # (decisions 36 and 42, section 16.4).
-    # unused_records of records_for the edition's file, with the ids that its Parsed results
-    # used, joins the edition's report, so an unused record stops its own edition alone. The
+    # unused_records of records_for the edition's file, narrowed by of_tables to the dataset's
+    # tables, with the ids that its Parsed results used, joins the edition's report, so an
+    # unused record stops its own dataset's edition alone, and a record of another table of
+    # the file never stops this one. A word source names no table, so every dataset of the
+    # file counts it, and it is used when a parse of any table of the file used it (step 8,
+    # S8-A). The
     # ocr_source of a scan counts as used, since the plan read the scan's words through it, and a
     # TablePages record is used when the parser's declared_run took its run (step 7, S7-D).
     # A Waiting result gives the BLOCK finding ocr_missing for each page with no envelope, with
@@ -4387,7 +4459,7 @@ def parse(doc: Document, ctx: ParseContext) -> ParseResult:
     schema = ctx.schema(TABLE)
     pages = tuple(page_lines(p) for p in doc.pages)
     declared, pages_used = declared_run(ctx.table_pages, TABLE)          # older reports only
-    run = declared or only_run(find_runs(pages, _is_p1), f"{doc.sha256[:8]}:{TABLE}")
+    run = declared or only_run(find_runs(pages, _is_p1), doc.sha256, TABLE)
     match run:
         case PageRun(): pass
         case Finding(): return Failed((run,))
@@ -5123,7 +5195,7 @@ def measures(era: Era, scope: Scope) -> MeasureSet:
 
 def parse(doc: Document, ctx: ParseContext) -> ParseResult:
     pages = tuple(page_lines(p) for p in doc.pages)
-    run = only_run(find_runs(pages, _is_cf3), f"{doc.sha256[:8]}:{TABLE}")
+    run = only_run(find_runs(pages, _is_cf3), doc.sha256, TABLE)
     if isinstance(run, Finding):
         return Failed((run,))
     halves = tuple(half for pl in run.take(pages) for half in _halves(pl))    # QSMR-Q10
@@ -5694,9 +5766,9 @@ reviewed_on = 2026-12-11
   residual = "-134"
   page = 35
   operands = [
-    ["line=total_all_funds", "actual_total", "26423"],
-    ["line=total_all_funds", "actual_general", "21995"],
-    ["line=total_all_funds", "actual_other", "4562"],
+    ["qcmr_positions", "line=total_all_funds", "actual_total", "26423"],
+    ["qcmr_positions", "line=total_all_funds", "actual_general", "21995"],
+    ["qcmr_positions", "line=total_all_funds", "actual_other", "4562"],
   ]
 ```
 
@@ -5709,7 +5781,8 @@ Matching, in `match_acknowledgments`:
 
 1. Index the failures (`FAIL`, `MISSING_TOTAL`) of the documents in scope by `FailureKey`. Two
    failures in scope with one key raise `ValueError`, since no expectation could tell them apart.
-   The engine gives each instance its own key, so reaching the raise is a bug (section 9).
+   The engine gives each instance its own key, and `CheckSet` and `run_checks` refuse the checks
+   whose instances could share one (section 2.1), so reaching the raise is a bug (section 9).
 2. An expectation in scope whose row key has an occurrence part is `refused` (change 6). An
    expectation of a document outside scope is in no list.
 3. For each other expectation in scope, find the failure with that key. None found gives `unused`.
@@ -5719,15 +5792,16 @@ Matching, in `match_acknowledgments`:
    acknowledgment or in several, gives `double_covered`.
 5. A `BLOCK` failure with no claim is `blocking`. A `WARN` failure with no claim is in no list.
 6. BLOCK findings in scope (parse, coverage, unused records) are carried as `findings`. The kit
-   writes a finding's subject as `"<doc sha8>:<table>:<row key or label>"`, so a finding is out of
-   scope only when its subject opens with eight lowercase hex characters and a colon, and no sha
-   in scope starts with those characters. A BLOCK finding that names no document blocks every
-   gate.
+   writes a finding's subject as `"<doc sha8>:<table>:<row key or label>"`, and a finding whose
+   subject names a document holds that document's whole sha in `doc_sha256`. A finding is out of
+   scope only when its `doc_sha256` is not a sha in scope, so a file whose sha opens with the same
+   eight characters as the gate's stays out (step 8, S8-A, 67-3). A BLOCK finding that names no
+   document blocks every gate.
 7. `Gate.passed` only when all six lists are empty. One gate is computed per (dataset, edition),
    with `scope` set to that edition's document shas (change 17).
 
 An expectation's operands are the total and then the parts in sorted order, each as the `str` of
-its row key, its column, and its printed `Decimal` in fixed point, such as `"-134"`, or the value
+its table, its row key, its column, and its printed `Decimal` in fixed point, such as `"-134"`, or the value
 of its `CellKind`, such as `"blank"`, when it has none. The value keeps its printed sign, and a
 subtrahend is not negated. Failures and expectations sort by a key that puts a `None` row or
 column first, since `FailureKey` orders its fields as they are and cannot compare `None` with a
@@ -5991,10 +6065,16 @@ and decision 26 keeps the Parquet encoder in the core with those reads as its na
   - every money, count and percent column has exactly one `MeasureSpec`, and every `RowMeasure`
     names a declared row and column, so the two lists cannot drift (R3);
   - no two published columns of one table have the same `description`. This is the test the old
-    repo would have failed for O-2's three columns under `budget_estimate` (QOBL-Q34);
+    repo would have failed for O-2's three columns under `budget_estimate` (QOBL-Q34). The one
+    exception is an annual column whose `MeasureSpec.repeats` names the monthly column it
+    prints again, under an exact BLOCK check that holds the two equal on every row it meets: a
+    `RowSum` of one part or a `CellsEqual` of the two cells of one row (step 8, S8-A, shape
+    11);
   - every operand in a `Derived.of` is a published column of the same table, and where a
     `RowDifference` or `Ratio` check names the column as its `result`, the check's operands are
-    the same columns in the same order (minuend then subtrahend, numerator then denominator);
+    the same columns in the same order (minuend then subtrahend, numerator then denominator),
+    and the relation fits `Derived.how`: a `RowDifference` result is a `DIFFERENCE` and a
+    `Ratio` result a `RATIO` (step 8, S8-A, 64-8);
   - every published derived column is dated: `dated_as` raises for none, on a row that no
     override meets and on each row that a set of overrides can meet together;
   - every `Dim.FUND` value is a registry fund id or `ALL`, and other dimension values come from
@@ -6009,11 +6089,14 @@ and decision 26 keeps the Parquet encoder in the core with those reads as its na
   `percent`, as the prototype did. `packages/datadesk/tests/core/test_vocab.py` holds the rule on
   `DEFINITIONS`. Step 6 adds the rule on a check's operands. For it `catalog_problems` calls
   `checks_for` with the era's name and each scope's period, and reads a `FirstPresent` operand
-  as the first of its columns that the scope prints, as section 8.2 resolves it. Two rules wait.
-  "Every `RowMeasure` names a declared row" needs the table's row keys, and the first override
-  is built at step 8. Until then the rules check that an override names a column and that two
-  overrides of one column disagree on a key part. "Every `Quantity` member is used" holds only
-  once the last table is built.
+  as the first of its columns that the scope prints, as section 8.2 resolves it. Step 8 (S8-A)
+  gives the rules each edition's declared rows, from `data/rows/<table>.toml` through
+  `schema_for`; a table read by a grammar declares none, so any override of it is a problem.
+  Every `RowMeasure` names a declared row, and on each declared row that an override meets the
+  description, operand, unit and check rules run again on the specs that `measure_for` gives
+  there, so an override can break no rule that the columns keep (F080, 64-2). A problem found
+  there alone says its row. Two overrides of one column still disagree on a key part. One rule
+  waits: "every `Quantity` member is used" holds only once the last table is built.
 
 ### 11.3 Example tests
 
@@ -6123,6 +6206,7 @@ def test_closed_lists_are_pinned() -> None:
                                                      "ChildrenSum", "Ratio", "CellsEqual"]
     assert [c.__name__ for c in get_args(RowSel)] == ["AllRows", "Keys", "Kinds", "AdditiveRows",
                                                       "Has", "Except"]
+    assert [d.value for d in Density] == ["dense", "sparse"]            # step 8, S8-A
     assert [k.value for k in AckKind] == ["source_arithmetic", "source_typo", "source_omission",
                                           "layout_exception"]
     assert [k.value for k in NoteKind] == ["printed_period", "cutoff", "header_misprint",
@@ -6230,7 +6314,7 @@ kit size report that CI prints does.
 |---|---|---:|
 | `__init__.py` | public re-exports, nothing else | 30 |
 | `refs.py` | `Box`, `Sha256`, `WordRef` | 60 |
-| `kinds.py` | `SourceKind`, `ValueKind`, `DashMeaning`, `Presence`, `PercentSign`, `UnreadableReason` | 40 |
+| `kinds.py` | `SourceKind`, `ValueKind`, `DashMeaning`, `Presence`, `Density`, `PercentSign`, `UnreadableReason` | 40 |
 | `words.py` | `WordSource`, `Word`, `Rule`, `Page`, `Document` | 90 |
 | `labels.py` | `Label`, kept apart so tables and checks never import words | 30 |
 | `text.py` | `normalize_space`, `normalize_label`, `squash`, `parse_label`, `split_line_prefix` | 150 |

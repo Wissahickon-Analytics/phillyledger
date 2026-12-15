@@ -446,13 +446,6 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
   `FINAL` (finding 1 of `.codex-review/step-05-fix-3413bbda.md`). The step 9 plan writes each
   City column's regex to match on the first printed line of its caption, and checks the
   captions on its word fixtures.
-- **The catalog rule on a row override's row, a note for the step 8 plan** (November 28, 2026,
-  S5-F). Design section 11.2 has the catalog test require that every `RowMeasure` names a
-  declared row and column. `catalog_problems` in `tests/test_table_catalog.py` reads the
-  `MeasureSet` alone, so it checks the column and that two overrides of one column disagree on a
-  key part, and not that a row of the table's schema or grammar carries an override's `match`.
-  P-1 has no override. The first ones are those of O-3 on `metric=positions` and of the cash
-  lifecycle rows (design section 2.2), so the step 8 plan gives the rule the row keys it reads.
 - **How the kit finds columns does not hold on City and School pages, a note for the step 9
   plan** (November 28, 2026, from the interrogation of that day; pull request 55 holds its
   history). `lanes_from_values` builds the lanes from the right edges of the value cells. It was
@@ -519,9 +512,9 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
   `docs/followups.md`, under "Follow-ups after step 5", name a later step's plan. Each step's
   Plan run reads its own there, by id:
   - step 6: F064, F069 and F084;
-  - step 8: F031, F049, F080, F081 and F082, and from the step 7 list F007, F029, F075 and F076,
-    which no pull request of step 7 built (S7-A built F078, S7-E built F027, F028, F038, F039,
-    F065 and F066, and S7-F built F055);
+  - step 8: F049, F081 and F082, and from the step 7 list F076, which no pull request of step 7
+    built (S7-A built F078, S7-E built F027, F028, F038, F039, F065 and F066, and S7-F built
+    F055). S8-A built F007, F029, F031, F075 and F080;
   - step 9: F015, F022, F025, F026 and F042;
   - step 10: F019 and F030;
   - step 13: F051, F054 and F057.
@@ -531,42 +524,13 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
 - **The step 6 follow-ups for the step 8 plan** (December 2, 2026, the step 6 cleanup). The owner
   kept each as a note for this plan. An id such as 68-2 is follow-up 2 of pull request 68.
   S7-I moved 67-1, 67-3, 73-10 and 73-14 here from the note for the step 7 plan
-  (`docs/plans/step-07.md`, shape 14).
-  - The catalog's operand rule reads `MeasureSet.columns` alone and ignores row overrides. P-1 has
-    none. F080 tracks the related catalog gap for step 8 (64-2, pull request 64).
-  - A `CellsEqual` may share an id with any other relation, so a `FailureKey` can collide when the
-    two name one total cell. A `CellsEqual` with the id `fund_split_actual` on Finance's
-    `actual_total`, added to P-1's checks, gave two results with one key (64-7, pull request 64).
-  - The catalog's operand rule compares a check's operands with `Derived.of`, and never its relation
-    with `Derived.how`. A `RowDifference` whose result is a `Derived(How.RATIO, ...)` with the same
-    operands passes (64-8, pull request 64).
-  - Coverage matches a result to a check by id and table alone (`_answers` in `coverage.py`), so a
-    passing `CellsEqual` with the id of a row check hides that check's `check_all_missing`. With
-    P-1's `over_under` blanked, a `CellsEqual` named `variance` removed the one coverage finding
-    (65-2, pull request 65).
-  - Two check sets with one table name each run on both instance tables, so per-fund declarations
-    give each fund's row two results with one key. Two copies of P-1's set over two fund instances
-    gave 1,164 results over 582 keys (65-3, pull request 65).
-  - A `CellsEqual` whose left and right name one cell passes, with the total as its own part, and
-    gives no finding (65-5, pull request 65).
-  - Two `CellsEqual` checks with one id and one first left cell share a `FailureKey`, and the gate
-    then raises `ValueError` ("two failures in scope share a key"). This ties to 64-7. Design
-    section 8.4 step 1 says the engine gives each instance its own key (67-7, pull request 67).
+  (`docs/plans/step-07.md`, shape 14). S8-A built 64-2, 64-7, 64-8, 65-2, 65-3, 65-5, 67-1, 67-3
+  and 67-7.
   - Mutants survive that no Table P-1 input tells apart, in `rows.py`, `vintage.py` and `proof.py`:
     a dropped `quantity`, a constant derived window, `how` and dims, a group key without its table,
     `value_year` on windows P-1 lacks, and an open `MISSING_TOTAL`. Pull request 69 counted nine.
     Rebuilt at the cleanup's head, seven of these pass every test outside `tests/test_gates.py`
     (69-12, pull request 69).
-  - An operand of an `ExpectedFailure` names its row, column and value and no table, and the parts
-    are sorted, so a swap of two values between tables at one row and column keeps a cover. A
-    matcher that compares only the sorted values still passes
-    `test_operands_that_change_by_amounts_that_cancel_reopen_the_failure`, and the comment in design
-    section 2.1 that a changed operand reopens the failure is false for the swap across tables. On
-    November 30, 2026 the owner chose to keep it a follow-up. S7-G wrote the first records, and
-    their operands name no table. The step 8 plan takes it up (67-1, pull request 67).
-  - A finding's scope matches by the eight characters of sha that open its subject, so two documents
-    whose shas share them block each other's gates. The 76 indexed QCMR files have 76 distinct
-    prefixes (67-3, pull request 67).
   - `extract_words` reads each PDF with `store.get` outside `retried`, so one transient archive read
     stops `check` and a release plan, where design section 9 tries an effect three times (73-10,
     pull request 73).

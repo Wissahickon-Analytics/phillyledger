@@ -247,9 +247,9 @@ def load_records(
     index : ArchiveIndex
         The archive index of the checkout.
     tables : frozenset[str]
-        The tables that a dataset has. A ``[[table_pages]]``, ``[[note]]``, ``[[reading]]`` or
-        ``[[correction]]`` names one of them, and a ``[[word_source]]`` names none, since it
-        holds for the whole file.
+        The names of the `TABLES` entries, each the table of a catalog dataset. A
+        ``[[table_pages]]``, ``[[note]]``, ``[[reading]]`` or ``[[correction]]`` names one of
+        them, and a ``[[word_source]]`` names none, since it holds for the whole file.
 
     Returns
     -------
