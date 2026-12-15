@@ -457,3 +457,10 @@ def test_two_cutoff_notes_of_one_file_are_refused() -> None:
     notes = (note(NoteKind.CUTOFF, "2024-04"), note(NoteKind.CUTOFF, "2024-05", id="n2"))
     with pytest.raises(ValueError, match="n1, n2"):
         scope_for(version(Q4_FY2024), TABLE, frozenset(), notes)
+
+
+def test_a_column_that_repeats_itself_is_refused() -> None:
+    stated = Stated(Kind.ACTUAL, Window.MONTH, month=1)
+    with pytest.raises(ValueError, match="m01 repeats itself"):
+        replace(spec("m01", stated, Basis.POINT), repeats="m01")
+    assert replace(spec("total", stated, Basis.POINT), repeats="m01").repeats == "m01"

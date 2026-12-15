@@ -156,6 +156,17 @@ class MeasureSpec:
     scale : Decimal
         What the printed number is multiplied by to publish it, such as 1000 for a column
         printed in thousands.
+    repeats : str or None
+        The monthly column whose value this annual column prints again, such as July's
+        opening balance under the year's opening on a legacy cash scan (shape 11 of
+        ``docs/plans/step-08.md``). Only it lets two columns share a description, and the
+        catalog rules then need an exact check that holds the two equal. None for a column that
+        repeats none.
+
+    Raises
+    ------
+    ValueError
+        When the column names itself as the one it repeats.
     """
 
     column: str
@@ -163,6 +174,12 @@ class MeasureSpec:
     unit: str
     scale: Decimal
     basis: Basis
+    repeats: str | None = None
+
+    def __post_init__(self) -> None:
+        """Refuse a column that repeats itself."""
+        if self.repeats == self.column:
+            raise ValueError(f"{self.column} repeats itself")
 
 
 @dataclass(frozen=True, slots=True)
