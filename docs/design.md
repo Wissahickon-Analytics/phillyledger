@@ -604,7 +604,7 @@ class Column:
     caption: str               # printed caption text, for the release: the first page's
                                # Binding.captions; empty when not printed or bound by position
     printed: bool              # a fact read from the page: False when an optional column was absent
-    density: Density           # its ColumnSpec's (step 8, S8-A)
+    density: Density = Density.DENSE  # its ColumnSpec's (step 8, S8-A)
 
 
 @dataclass(frozen=True, slots=True)
@@ -4487,7 +4487,7 @@ def _title_findings(cut: CutPages, ctx: ParseContext, subject: str) -> tuple[Fin
     years = (ctx.fiscal_year - 1, ctx.fiscal_year)              # FISCAL YEAR 2025 FISCAL YEAR 2026
 
     def block(code: str, message: str, page: int | None = None) -> Finding:
-        return Finding(Severity.BLOCK, code, subject, message, page)
+        return Finding(Severity.BLOCK, code, subject, message, page, ctx.version.sha256)
 
     findings: list[Finding] = []
     dated = False
@@ -4760,7 +4760,7 @@ def parse(doc: Document, ctx: ParseContext) -> ParseResult:
             used |= result.used
     if not tables:
         missing = Finding(Severity.BLOCK, "no_table", f"{doc.sha256[:8]}:{TABLE}",
-                          "no revenue statement could be read")
+                          "no revenue statement could be read", None, doc.sha256)
         return Failed(tuple(sorted((*findings, missing))))
     return Parsed(tuple(tables), tuple(cuts), tuple(sorted(findings)), used)
 
@@ -5114,7 +5114,8 @@ def _all_funds_lines(all_funds: Table) -> tuple[tuple[RowKey, tuple[RowKey, ...]
 
 
 def _finding(code: str, table: Table, message: str) -> Finding:
-    return Finding(Severity.BLOCK, code, f"{table.doc_sha256[:8]}:{table.id}", message)
+    return Finding(Severity.BLOCK, code, f"{table.doc_sha256[:8]}:{table.id}", message, None,
+                   table.doc_sha256)
 ```
 
 59 lines. The schedule's grand total is found by its key, which the grammar's `AllSlots` rule
