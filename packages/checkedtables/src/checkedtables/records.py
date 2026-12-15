@@ -28,6 +28,9 @@ class ReviewedReading:
         The id of the record. Never blank, since a reviewed `Amount` names it.
     doc_sha256 : Sha256
         The sha256 of the publisher file.
+    table : str
+        The name of the table whose cell it reads. `assemble` applies it to that table alone,
+        so a file that prints several tables keeps each one's readings apart.
     page : int
         The 1-based page in the publisher file.
     box : Box
@@ -46,11 +49,13 @@ class ReviewedReading:
     Raises
     ------
     ValueError
-        When `id` or `reason` is empty or only whitespace, or `doc_sha256` is not a `Sha256`.
+        When `id`, `table` or `reason` is empty or only whitespace, or `doc_sha256` is not a
+        `Sha256`.
     """
 
     id: str
     doc_sha256: Sha256
+    table: str
     page: int
     box: Box
     source: SourceKind
@@ -59,13 +64,15 @@ class ReviewedReading:
     reason: str
 
     def __post_init__(self) -> None:
-        """Refuse a blank id, a hash that is not a `Sha256`, or a blank reason."""
+        """Refuse a blank id, a hash that is not a `Sha256`, or a blank table or reason."""
         if not self.id.strip():
             raise ValueError("a reviewed reading needs an id")
         if not isinstance(self.doc_sha256, Sha256):
             raise ValueError(
                 f"reviewed reading {self.id} names its file by {self.doc_sha256!r}, not a Sha256"
             )
+        if not self.table.strip():
+            raise ValueError(f"reviewed reading {self.id} needs a table")
         if not self.reason.strip():
             raise ValueError(f"reviewed reading {self.id} needs a reason")
 
@@ -85,6 +92,8 @@ class CorrectedReading:
         The id of the record. Never blank, since a corrected `Amount` names it.
     doc_sha256 : Sha256
         The sha256 of the publisher file.
+    table : str
+        The name of the table whose cell it reads, which `assemble` applies it to alone.
     page : int
         The 1-based page in the publisher file.
     box : Box
@@ -103,12 +112,13 @@ class CorrectedReading:
     Raises
     ------
     ValueError
-        When `id`, `reason` or `read_by` is empty or only whitespace, or `doc_sha256` is not a
-        `Sha256`.
+        When `id`, `table`, `reason` or `read_by` is empty or only whitespace, or `doc_sha256`
+        is not a `Sha256`.
     """
 
     id: str
     doc_sha256: Sha256
+    table: str
     page: int
     box: Box
     seen: str
@@ -118,13 +128,15 @@ class CorrectedReading:
     read_on: date
 
     def __post_init__(self) -> None:
-        """Refuse a blank id, reason or reader, or a hash that is not a `Sha256`."""
+        """Refuse a blank id, table, reason or reader, or a hash that is not a `Sha256`."""
         if not self.id.strip():
             raise ValueError("a corrected reading needs an id")
         if not isinstance(self.doc_sha256, Sha256):
             raise ValueError(
                 f"corrected reading {self.id} names its file by {self.doc_sha256!r}, not a Sha256"
             )
+        if not self.table.strip():
+            raise ValueError(f"corrected reading {self.id} needs a table")
         if not self.reason.strip():
             raise ValueError(f"corrected reading {self.id} needs a reason")
         if not self.read_by.strip():
@@ -232,7 +244,7 @@ def _kind_and_source(reading: CellReading) -> tuple[str, SourceKind]:
 def _finding(code: str, reading: CellReading, message: str) -> Finding:
     kind, _ = _kind_and_source(reading)
     subject = f"{reading.doc_sha256[:8]}:{kind}:{reading.id}"
-    return Finding(Severity.BLOCK, code, subject, message, reading.page)
+    return Finding(Severity.BLOCK, code, subject, message, reading.page, reading.doc_sha256)
 
 
 def reading_for(

@@ -24,7 +24,7 @@ from checkedtables.cells import Reading
 from checkedtables.checks.acks import AckKind
 from checkedtables.checks.dsl import Check, RowSel
 from checkedtables.grammar import Style, Values
-from checkedtables.kinds import UnreadableReason
+from checkedtables.kinds import Density, UnreadableReason
 from datadesk.core.fetch import PeriodRefusal, Refusal
 from datadesk.core.listings.titles import SkipReason
 from datadesk.core.records import NoteKind
@@ -57,16 +57,27 @@ FIELD_SNAPSHOT: dict[str, tuple[str, ...]] = {
     "Unreadable": ("text", "words", "reason", "accepted_by"),
     "Text": ("text", "words"),
     "NumberFormat": ("decimals", "percent"),
-    "ColumnSpec": ("name", "caption", "kind", "fmt", "presence", "dash", "group"),
+    "ColumnSpec": ("name", "caption", "kind", "fmt", "presence", "dash", "group", "density"),
     "Era": ("name", "signature", "columns", "expected", "excludes"),
     "Lane": ("x0", "x1", "caption"),
     "Binding": ("era", "columns", "label_right", "captions"),
     "RowKey": ("parts",),
-    "Finding": ("severity", "code", "subject", "message", "page"),
-    "ReviewedReading": ("id", "doc_sha256", "page", "box", "source", "seen", "reading", "reason"),
+    "Finding": ("severity", "code", "subject", "message", "page", "doc_sha256"),
+    "ReviewedReading": (
+        "id",
+        "doc_sha256",
+        "table",
+        "page",
+        "box",
+        "source",
+        "seen",
+        "reading",
+        "reason",
+    ),
     "CorrectedReading": (
         "id",
         "doc_sha256",
+        "table",
         "page",
         "box",
         "seen",
@@ -85,7 +96,7 @@ FIELD_SNAPSHOT: dict[str, tuple[str, ...]] = {
     "CutPages": ("era", "binding", "pages", "findings"),
     "RawRow": ("page", "prefix", "label_words", "cells", "stray", "bold", "x0"),
     "TableId": ("name", "instance"),
-    "Column": ("name", "kind", "caption", "printed"),
+    "Column": ("name", "kind", "caption", "printed", "density"),
     "Row": ("key", "kind", "label", "parent", "page", "label_words", "cells", "entity", "unit"),
     "Table": ("id", "doc_sha256", "era", "pages", "columns", "rows"),
     "RowDef": (
@@ -462,6 +473,7 @@ def test_closed_lists_are_pinned() -> None:
         "Has",
         "Except",
     ]
+    assert [d.value for d in Density] == ["dense", "sparse"]
     assert [k.value for k in AckKind] == [
         "source_arithmetic",
         "source_typo",

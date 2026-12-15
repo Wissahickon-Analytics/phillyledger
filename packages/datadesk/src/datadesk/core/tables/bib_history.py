@@ -249,10 +249,9 @@ def parse(doc: Document, ctx: ParseContext) -> ParseResult:
         when a heading names no department, since its rows' keys need the id (shape 8), and
         when the assembly builds no table.
     """
-    subject = f"{doc.sha256[:8]}:{TABLE}"
     pages = tuple(page_lines(page) for page in doc.pages)
     declared, pages_used = declared_run(ctx.table_pages, TABLE)
-    run = declared or only_run(find_runs(pages, title_band(TITLE)), subject)
+    run = declared or only_run(find_runs(pages, title_band(TITLE)), doc.sha256, TABLE)
     match run:
         case PageRun():
             pass
@@ -272,7 +271,7 @@ def parse(doc: Document, ctx: ParseContext) -> ParseResult:
             assert_never(cut)
     grammar = _grammar(ctx)
     kept = tuple(rule.pattern for rule in grammar.rules if rule.kind is not RowKind.HEADING)
-    raws, joined = join_wrapped_headings(cut.raws, kept, subject)
+    raws, joined = join_wrapped_headings(cut.raws, kept, doc.sha256, TABLE)
     matched = read_grammar(raws, grammar)
     rows, linked = link_departments(matched.rows, ctx, "dept", TABLE)
     unknown = [finding for finding in linked if finding.code == "unknown_department"]

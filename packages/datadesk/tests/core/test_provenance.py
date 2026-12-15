@@ -58,7 +58,15 @@ TABLE = Table(
     ),
 )
 READING = ReviewedReading(
-    "r1", SHA, PAGE, Box(48.0, 0.0, 66.0, 12.0), SourceKind.TEXT_LAYER, "126", "126", "seen"
+    "r1",
+    SHA,
+    "positions",
+    PAGE,
+    Box(48.0, 0.0, 66.0, 12.0),
+    SourceKind.TEXT_LAYER,
+    "126",
+    "126",
+    "seen",
 )
 REVIEWED = replace(FINANCE_126, reading=Reading.REVIEWED, review_id="r1")
 
@@ -153,7 +161,7 @@ def test_a_named_reading_of_another_box_or_source_does_not_apply() -> None:
 
 def test_a_corrected_cell_whose_record_is_gone_is_a_provenance_mismatch() -> None:
     fix = CorrectedReading(
-        "c1", SHA, PAGE, READING.box, "126", "125", "ink", "owner", date(2026, 12, 11)
+        "c1", SHA, "positions", PAGE, READING.box, "126", "125", "ink", "owner", date(2026, 12, 11)
     )
     corrected = Amount(Decimal(125), "126", (ref(1),), SourceKind.OCR, Reading.CORRECTED, "c1")
     assert mismatches(ocr_table(corrected), (fix,), OCR_DOC) == []

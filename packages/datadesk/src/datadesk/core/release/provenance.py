@@ -40,7 +40,8 @@ def verify_cell_provenance(
     cut_formats : Sequence[ColumnSpec]
         The columns of the table's era.
     readings : Sequence[CellReading]
-        The reviewed readings and the corrections of the document.
+        The reviewed readings and the corrections of the document. Those of another table are
+        left out, as `assemble` leaves them out.
     floor : float
         The OCR confidence floor that the parse applied.
 
@@ -57,7 +58,7 @@ def verify_cell_provenance(
     """
     specs = {spec.name: spec for spec in cut_formats}
     words = {word.ref: word for page in doc.pages for word in page.words}
-    named = {reading.id: reading for reading in readings}
+    named = {reading.id: reading for reading in readings if reading.table == table.id.name}
     found = (
         _mismatch(table, row, column.name, problem)
         for row in table.rows
@@ -104,7 +105,10 @@ def _problem(
 
 def _mismatch(table: Table, row: Row, column: str, problem: str) -> Finding:
     subject = f"{table.doc_sha256[:8]}:{table.id}:{row.key}"
-    return Finding(Severity.BLOCK, "provenance_mismatch", subject, f"{column}: {problem}", row.page)
+    message = f"{column}: {problem}"
+    return Finding(
+        Severity.BLOCK, "provenance_mismatch", subject, message, row.page, table.doc_sha256
+    )
 
 
 def _refs(cell: Cell) -> tuple[WordRef, ...]:

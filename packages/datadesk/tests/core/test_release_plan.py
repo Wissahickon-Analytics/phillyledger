@@ -58,7 +58,8 @@ def checked(*ids: str) -> tuple[CheckedEdition, ...]:
 
 
 def blocked(edition: CheckedEdition) -> CheckedEdition:
-    finding = Finding(Severity.BLOCK, "planted", f"{edition.version.sha256[:8]}:p1", "planted")
+    sha = edition.version.sha256
+    finding = Finding(Severity.BLOCK, "planted", f"{sha[:8]}:p1", "planted", None, sha)
     return replace(edition, gate=replace(edition.gate, findings=(finding,)))
 
 

@@ -42,9 +42,9 @@ def test_find_runs_takes_each_run_of_consecutive_pages_whose_band_matches() -> N
 
 
 def test_only_run_takes_one_run_and_refuses_none_or_two() -> None:
-    assert only_run((PageRun(3, 4),), "aaaaaaaa:staff") == PageRun(3, 4)
-    none = only_run((), "aaaaaaaa:staff")
-    two = only_run((PageRun(3, 4), PageRun(6, 6)), "aaaaaaaa:staff")
+    assert only_run((PageRun(3, 4),), SHA, "staff") == PageRun(3, 4)
+    none = only_run((), SHA, "staff")
+    two = only_run((PageRun(3, 4), PageRun(6, 6)), SHA, "staff")
     assert isinstance(none, Finding)
     assert (none.severity, none.code, none.subject) == (
         Severity.BLOCK,

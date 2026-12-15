@@ -13,7 +13,8 @@ from re import compile
 from typing import assert_never
 
 from checkedtables.labels import Label
-from checkedtables.rows import KeyedRow, RawRow, RowMatch, _block, _sha8
+from checkedtables.refs import Sha256
+from checkedtables.rows import KeyedRow, RawRow, RowMatch, _block, _doc, _head
 from checkedtables.table import Finding, RowKey, RowKind, Severity
 from checkedtables.text import normalize_label, parse_label
 
@@ -255,7 +256,8 @@ def read_grammar(
     seeds = dict(initial)
     if len(seeds) != len(initial) or not seeds.keys() <= set(grammar.slots):
         raise ValueError(f"{grammar.table}: initial names a slot twice or no slot: {initial}")
-    subject = f"{_sha8(raws)}:{grammar.table}"
+    doc = _doc(raws)
+    subject = f"{_head(doc)}:{grammar.table}"
     depths = {slot: depth for depth, slot in enumerate(("root", *grammar.slots))}
     root = _Level("root", 0, "")
     seeded = (_Level(s, depths[s], normalize_label(seeds[s])) for s in grammar.slots if s in seeds)
@@ -266,7 +268,7 @@ def read_grammar(
     for raw in raws:
         label = parse_label(raw.prefix, raw.label_words)
         named = f"{subject}:{label.printed}"
-        match _rule_for(raw, label, grammar.rules, named):
+        match _rule_for(raw, label, grammar.rules, named, doc):
             case Finding() as finding:
                 findings.append(finding)
             case RowRule() as rule:
@@ -275,8 +277,9 @@ def read_grammar(
                 continues = own is not None and own.value == label.norm
                 if continues and not raw.has_values():
                     message = f"{label.text!r} continues the open {rule.opens} and makes no row"
-                    warning = Finding(Severity.WARN, "continued_heading", named, message, raw.page)
-                    findings.append(warning)
+                    findings.append(
+                        Finding(Severity.WARN, "continued_heading", named, message, raw.page, doc)
+                    )
                     continue
                 visible = (level for level in levels[1:] if continues or level.depth < home)
                 view = {level.slot: level.value for level in visible}
@@ -285,7 +288,7 @@ def read_grammar(
                 parts = _parts(rule, label, view)
                 if not parts:
                     message = f"rule {rule.name!r} keys {label.text!r} by a slot that is not open"
-                    findings.append(_block("unkeyed_row", named, message, raw))
+                    findings.append(_block("unkeyed_row", named, message, raw, doc))
                     continue
                 index = len(placed)
                 group = _group(grammar.repeats, view, index)
@@ -316,11 +319,14 @@ def read_grammar(
         if len(repeats) > 1:
             pages = ", ".join(str(row.raw.page) for row in repeats)
             message = f"{len(repeats)} rows get this key, on pages {pages}, and the first is kept"
-            findings.append(_block("duplicate_row", f"{subject}:{key}", message, repeats[1].raw))
+            duplicate = _block("duplicate_row", f"{subject}:{key}", message, repeats[1].raw, doc)
+            findings.append(duplicate)
     return RowMatch(tuple(repeats[0] for repeats in by_key.values()), tuple(findings))
 
 
-def _rule_for(raw: RawRow, label: Label, rules: Sequence[RowRule], named: str) -> RowRule | Finding:
+def _rule_for(
+    raw: RawRow, label: Label, rules: Sequence[RowRule], named: str, doc: Sha256 | None
+) -> RowRule | Finding:
     """Return the first rule that matches the row, or the finding of why none can."""
     for rule in rules:
         if not (compile(f"(?i){rule.pattern}").match(label.text) and _holds(rule.values, raw)):
@@ -331,12 +337,13 @@ def _rule_for(raw: RawRow, label: Label, rules: Sequence[RowRule], named: str) -
             case Style.BOLD | Style.NOT_BOLD:
                 if raw.bold is None:
                     message = f"rule {rule.name!r} reads {rule.style} on a row with no style"
-                    return _block("style_unavailable", named, message, raw)
+                    return _block("style_unavailable", named, message, raw, doc)
                 if raw.bold is (rule.style is Style.BOLD):
                     return rule
             case _:
                 assert_never(rule.style)
-    return _block("unknown_row", named, f"no rule of the grammar matches {label.text!r}", raw)
+    message = f"no rule of the grammar matches {label.text!r}"
+    return _block("unknown_row", named, message, raw, doc)
 
 
 def _holds(values: Values, raw: RawRow) -> bool:

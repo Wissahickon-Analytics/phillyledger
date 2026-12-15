@@ -810,7 +810,14 @@ def test_a_noted_blank_cell_gives_a_row_with_no_value_or_text_in_the_box_of_its_
     amount, blank = finance_133()
     (ref,) = amount.words
     note = EditionNote(
-        "blank", NoteKind.BLANK_CELL, ref.doc_sha256, ref.page, "Finance", "actual_total", "test"
+        "blank",
+        NoteKind.BLANK_CELL,
+        ref.doc_sha256,
+        "qcmr_positions",
+        ref.page,
+        "Finance",
+        "actual_total",
+        "test",
     )
     edition = checked_with(blank, with_records((note,)))
     assert edition.gate.passed
@@ -843,7 +850,15 @@ def test_a_null_reading_gives_a_row_with_no_value_the_words_read_and_its_review_
     doc = document(run, run.grid)
     box = doc.page(ref.page).words[ref.index].box
     null = ReviewedReading(
-        "null", ref.doc_sha256, ref.page, box, SourceKind.TEXT_LAYER, "133", None, "test"
+        "null",
+        ref.doc_sha256,
+        "qcmr_positions",
+        ref.page,
+        box,
+        SourceKind.TEXT_LAYER,
+        "133",
+        None,
+        "test",
     )
     edition = checked_with(doc, with_records(readings=(null,)))
     assert edition.gate.passed

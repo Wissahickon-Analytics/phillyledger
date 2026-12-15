@@ -7,7 +7,7 @@ import pytest
 from checkedtables.cells import Amount, Blank, Cell
 from checkedtables.checks.acks import match_acknowledgments
 from checkedtables.checks.engine import CheckReport
-from checkedtables.kinds import SourceKind, ValueKind
+from checkedtables.kinds import Density, SourceKind, ValueKind
 from checkedtables.labels import Label
 from checkedtables.lines import PageLines, page_lines
 from checkedtables.pages import PageRun
@@ -42,7 +42,14 @@ PAGES = TablePages(
     "tp1", SHA, "qcmr_positions", 35, 36, Turn.QUARTER, "scan; no text to find the band"
 )
 ILLEGIBLE = EditionNote(
-    "n1", NoteKind.HEADER_ILLEGIBLE, SHA, 36, "GENERAL FUND", "", "the header is a blur"
+    "n1",
+    NoteKind.HEADER_ILLEGIBLE,
+    SHA,
+    "qcmr_positions",
+    36,
+    "GENERAL FUND",
+    "",
+    "the header is a blur",
 )
 
 
@@ -133,7 +140,12 @@ def test_records_for_gives_the_word_sources_of_one_file_from_every_records_file(
 def test_each_record_no_parse_used_is_a_block_finding_on_its_file() -> None:
     other = replace(SCAN, id="ws2")
     unused = Finding(
-        Severity.BLOCK, "unused_record", "aaaaaaaa:ws2", "no parse used the word source record ws2"
+        Severity.BLOCK,
+        "unused_record",
+        "aaaaaaaa:ws2",
+        "no parse used the word source record ws2",
+        None,
+        SHA,
     )
     assert unused_records(EditionRecords((SCAN, other)), frozenset({"ws1"})) == (unused,)
     assert unused_records(EditionRecords((SCAN, other)), frozenset({"ws1", "ws2"})) == ()
@@ -159,13 +171,26 @@ def test_records_for_gives_the_table_pages_of_one_file_beside_its_word_sources()
 
 def test_an_unused_table_pages_record_is_a_block_finding_on_its_file() -> None:
     unused = Finding(
-        Severity.BLOCK, "unused_record", "aaaaaaaa:tp1", "no parse used the table pages record tp1"
+        Severity.BLOCK,
+        "unused_record",
+        "aaaaaaaa:tp1",
+        "no parse used the table pages record tp1",
+        None,
+        SHA,
     )
     assert unused_records(EditionRecords((SCAN,), (PAGES,)), frozenset({"ws1"})) == (unused,)
 
 
 READING = ReviewedReading(
-    "r1", SHA, 36, Box(1.0, 2.0, 3.0, 4.0), SourceKind.OCR, "2918", "291.8", "the crop"
+    "r1",
+    SHA,
+    "qcmr_positions",
+    36,
+    Box(1.0, 2.0, 3.0, 4.0),
+    SourceKind.OCR,
+    "2918",
+    "291.8",
+    "the crop",
 )
 
 
@@ -195,7 +220,16 @@ def test_an_unused_note_or_reading_is_a_block_finding_on_its_file() -> None:
 
 def test_an_unused_correction_is_an_unused_record() -> None:
     fix = CorrectedReading(
-        "c1", SHA, 37, Box(0, 0, 9, 9), "63", "53", "ink", "owner", date(2026, 12, 11)
+        "c1",
+        SHA,
+        "qcmr_positions",
+        37,
+        Box(0, 0, 9, 9),
+        "63",
+        "53",
+        "ink",
+        "owner",
+        date(2026, 12, 11),
     )
     records = EditionRecords((), (), (), (READING, fix))
     unused = unused_records(records, frozenset({"r1"}))
@@ -205,6 +239,8 @@ def test_an_unused_correction_is_an_unused_record() -> None:
             "unused_record",
             "aaaaaaaa:c1",
             "no parse used the correction record c1",
+            None,
+            SHA,
         ),
     )
     assert not match_acknowledgments(CheckReport((), unused), (), frozenset({SHA})).passed
@@ -235,7 +271,9 @@ def staffing(*cells: Cell, printed: bool = True) -> Table:
     return Table(TableId("qcmr_positions"), SHA, "era", (37,), columns, (row,))
 
 
-BLANK = EditionNote("b1", NoteKind.BLANK_CELL, SHA, 37, HR, "over_under", "the page prints none")
+BLANK = EditionNote(
+    "b1", NoteKind.BLANK_CELL, SHA, "qcmr_positions", 37, HR, "over_under", "the page prints none"
+)
 
 
 def test_a_value_cell_that_prints_no_word_is_a_block_blank_cell() -> None:
@@ -278,6 +316,17 @@ def test_a_note_on_a_cell_that_prints_a_word_is_not_used() -> None:
 
 def test_a_column_the_page_does_not_print_gives_no_blank_cell() -> None:
     assert blank_cells(staffing(NUMBER, Blank(), printed=False), ()) == ((), frozenset())
+
+
+def test_a_blank_cell_of_a_sparse_column_needs_no_note_and_one_of_a_dense_column_still_stops() -> (
+    None
+):
+    table = staffing(Blank(), Blank())
+    adopted, over = table.columns
+    sparse = replace(table, columns=(adopted, replace(over, density=Density.SPARSE)))
+    found, used = blank_cells(sparse, ())
+    assert [(f.code, f.message.split()[0]) for f in found] == [("blank_cell", "adopted_total")]
+    assert used == frozenset()
 
 
 def test_a_heading_row_gives_no_blank_cell() -> None:

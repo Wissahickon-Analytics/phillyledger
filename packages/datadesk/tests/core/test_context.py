@@ -34,7 +34,9 @@ CONTEXT = ParseContext(
     notes=(),
     table_pages=(),
 )
-NOTE = EditionNote("n1", NoteKind.HEADER_ILLEGIBLE, OTHER, 36, "", "", "the header is a blur")
+NOTE = EditionNote(
+    "n1", NoteKind.HEADER_ILLEGIBLE, OTHER, "qcmr_positions", 36, "", "", "the header is a blur"
+)
 BOX = Box(0.0, 0.0, 1.0, 1.0)
 PAGES = TablePages("tp1", OTHER, "qcmr_positions", 35, 36, Turn.NONE, "scan")
 
@@ -65,7 +67,15 @@ def test_a_context_refuses_two_schemas_of_one_table() -> None:
                 "cell_records": CellRecords(
                     (
                         ReviewedReading(
-                            "r1", OTHER, 36, BOX, SourceKind.TEXT_LAYER, "1", "1", "seen"
+                            "r1",
+                            OTHER,
+                            "qcmr_positions",
+                            36,
+                            BOX,
+                            SourceKind.TEXT_LAYER,
+                            "1",
+                            "1",
+                            "seen",
                         ),
                     ),
                     (),
@@ -91,7 +101,8 @@ def test_a_context_keeps_the_records_of_its_own_file() -> None:
 
 
 def test_a_failed_parse_needs_a_block_finding() -> None:
-    warn = Finding(Severity.WARN, "commentary_page", "aaaaaaaa:qcmr_positions", "no caption", 34)
+    subject = f"{SHA[:8]}:qcmr_positions"
+    warn = Finding(Severity.WARN, "commentary_page", subject, "no caption", 34, SHA)
     with pytest.raises(ValueError, match="BLOCK"):
         Failed(())
     with pytest.raises(ValueError, match="BLOCK"):

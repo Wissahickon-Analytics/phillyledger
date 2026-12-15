@@ -161,7 +161,7 @@ def parse(doc: Document, ctx: ParseContext) -> ParseResult:
     schema = ctx.schema(TABLE)
     pages = tuple(page_lines(page) for page in doc.pages)
     declared, pages_used = declared_run(ctx.table_pages, TABLE)
-    run = declared or only_run(find_runs(pages, _is_p1), f"{doc.sha256[:8]}:{TABLE}")
+    run = declared or only_run(find_runs(pages, _is_p1), doc.sha256, TABLE)
     match run:
         case PageRun():
             pass
@@ -218,7 +218,7 @@ def _title_findings(cut: CutPages, ctx: ParseContext, subject: str) -> tuple[Fin
     years = (ctx.fiscal_year - 1, ctx.fiscal_year)
 
     def block(code: str, message: str, page: int | None = None) -> Finding:
-        return Finding(Severity.BLOCK, code, subject, message, page)
+        return Finding(Severity.BLOCK, code, subject, message, page, ctx.version.sha256)
 
     findings: list[Finding] = []
     dated = False

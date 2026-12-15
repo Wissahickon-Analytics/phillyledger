@@ -17,9 +17,10 @@ from checkedtables.columns import (
     lanes_from_values,
 )
 from checkedtables.kinds import SourceKind
-from checkedtables.lines import Line, PageLines, lines_text
+from checkedtables.lines import Line, PageLines, has_values, lines_text
 from checkedtables.pages import BodyRule, slice_body
-from checkedtables.rows import RawRow
+from checkedtables.refs import Sha256
+from checkedtables.rows import RawRow, _head
 from checkedtables.table import Finding, Severity
 from checkedtables.text import split_line_prefix
 from checkedtables.words import Word
@@ -85,7 +86,8 @@ class CutPages:
     pages : tuple[CutPage, ...]
         The grid pages, at least one, in order.
     findings : tuple[Finding, ...]
-        The findings that do not stop the table, such as a ``commentary_page`` warning.
+        The findings that do not stop the table, such as a ``commentary_page`` warning or a
+        BLOCK ``row_in_header``.
     """
 
     era: Era
@@ -114,7 +116,9 @@ def cut_pages(
     lanes come from the values, the bands of group captions come from the vertical rules that
     cross the last header line, and each body line is cut against the binding. Lanes never come
     from the rules, since the rules of the positions table bound each group of three fund
-    columns, not one column (QPOS-Q01).
+    columns, not one column (QPOS-Q01). A row that the body rule does not know goes into the
+    header, so a page whose last header line ends in a value, as `has_values` reads it, gives
+    a BLOCK ``row_in_header`` on its page that does not stop the cut (F029).
 
     Parameters
     ----------
@@ -139,7 +143,8 @@ def cut_pages(
         `bind_columns` or `bind_by_position`, and ``columns_differ_by_page`` when a page binds
         other column names than the first.
     """
-    subject = f"{_sha8(pages)}:{layout.table}"
+    doc = _doc(pages)
+    subject = f"{_head(doc)}:{layout.table}"
     warnings: list[Finding] = []
     grid: list[PageLines] = []
     for page in pages:
@@ -147,24 +152,26 @@ def cut_pages(
             grid.append(page)
         elif grid:
             message = "it prints no caption of any era's signature, after a page that does"
-            return Finding(Severity.BLOCK, "commentary_after_grid", subject, message, page.number)
+            return Finding(
+                Severity.BLOCK, "commentary_after_grid", subject, message, page.number, doc
+            )
         else:
             message = "it prints no caption of any era's signature, so it is not cut"
             warnings.append(
-                Finding(Severity.WARN, "commentary_page", subject, message, page.number)
+                Finding(Severity.WARN, "commentary_page", subject, message, page.number, doc)
             )
     sliced = [(page, *slice_body(page.lines, layout.body)) for page in grid]
     legible = [(page, header) for page, header, _, _ in sliced if page.number not in positional]
     if not legible:
         message = "no page of the run that the caller did not name prints an era's caption"
-        return Finding(Severity.BLOCK, "no_grid_page", subject, message)
+        return Finding(Severity.BLOCK, "no_grid_page", subject, message, None, doc)
     first, first_header = legible[0]
     era = choose_era(layout.eras, lines_text(first_header), on)
     match era:
         case Era():
             pass
         case Finding():
-            return replace(era, subject=subject, page=first.number)
+            return replace(era, subject=subject, page=first.number, doc_sha256=doc)
         case _:
             assert_never(era)
     cut: list[CutPage] = []
@@ -181,10 +188,10 @@ def cut_pages(
                 case Era():
                     message = f"its header names era {named.name}, not {era.name}"
                     return Finding(
-                        Severity.BLOCK, "eras_differ_by_page", subject, message, page.number
+                        Severity.BLOCK, "eras_differ_by_page", subject, message, page.number, doc
                     )
                 case Finding():
-                    return replace(named, subject=subject, page=page.number)
+                    return replace(named, subject=subject, page=page.number, doc_sha256=doc)
                 case _:
                     assert_never(named)
             bands = lanes_from_rules(page.rules, header[-1].box) if header else ()
@@ -193,20 +200,28 @@ def cut_pages(
             case Binding():
                 pass
             case Finding():
-                return replace(bound, subject=subject, page=page.number)
+                return replace(bound, subject=subject, page=page.number, doc_sha256=doc)
             case _:
                 assert_never(bound)
         if cut and _names(bound) != _names(cut[0].binding):
             message = f"it binds {_names(bound)}, and page {cut[0].number} {_names(cut[0].binding)}"
-            return Finding(Severity.BLOCK, "columns_differ_by_page", subject, message, page.number)
+            return Finding(
+                Severity.BLOCK, "columns_differ_by_page", subject, message, page.number, doc
+            )
         raws = tuple(cut_line(line, bound, prefix) for prefix, line in split)
         cut.append(CutPage(page.number, page.source, header, bound, raws, furniture))
+        if page.number not in positional and header and has_values(header[-1]):
+            message = f"its last header line {header[-1].text!r} ends in a value, as a row does"
+            warnings.append(
+                Finding(Severity.BLOCK, "row_in_header", subject, message, page.number, doc)
+            )
     return CutPages(era, cut[0].binding, tuple(cut), tuple(warnings))
 
 
-def _sha8(pages: Sequence[PageLines]) -> str:
+def _doc(pages: Sequence[PageLines]) -> Sha256 | None:
+    """Return the sha of the file the pages' words are from, or None when they hold no word."""
     words = (word for page in pages for line in page.lines for word in line.words)
-    return next((word.ref.doc_sha256[:8] for word in words), "")
+    return next((word.ref.doc_sha256 for word in words), None)
 
 
 def _prints_a_signature(eras: Sequence[Era], page: PageLines) -> bool:

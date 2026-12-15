@@ -26,10 +26,12 @@ from datadesk.core.records import (
 )
 from datadesk.core.tables.bib_history import TABLE as HISTORY
 from datadesk.core.tables.bib_history import parse
+from datadesk.core.tables.qcmr_positions import TABLE as POSITIONS
 from datadesk.shell.loaders.records import load_records
 
 SHA = Sha256("27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182")
 OTHER = Sha256("7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2")
+TABLES = frozenset({POSITIONS, HISTORY})
 PATH = "packages/datadesk/src/datadesk/data/records/qcmr/qcmr_2007_12_31.toml"
 OTHER_PATH = "packages/datadesk/src/datadesk/data/records/qcmr/qcmr_2007_09_30.toml"
 DECEMBER = EditionKey("qcmr", Period(date(2007, 10, 1), date(2007, 12, 31)))
@@ -83,7 +85,7 @@ source = "ocr"
 compare = "text_layer"
 reason = "{REASON}"
 """
-    loaded = load_records([(PATH, SCAN), (OTHER_PATH, compared)], EMPTY)
+    loaded = load_records([(PATH, SCAN), (OTHER_PATH, compared)], EMPTY, TABLES)
     other = WordSourcePlan(
         "qcmr_2007_09_30_ocr", OTHER, (40, 41), SourceKind.OCR, SourceKind.TEXT_LAYER, REASON
     )
@@ -93,8 +95,10 @@ reason = "{REASON}"
 
 
 def test_no_records_file_is_no_record() -> None:
-    assert load_records([], EMPTY) == RepoRecords(())
-    assert load_records([(PATH, "")], EMPTY) == RepoRecords((RecordsFile("qcmr_2007_12_31", ()),))
+    assert load_records([], EMPTY, TABLES) == RepoRecords(())
+    assert load_records([(PATH, "")], EMPTY, TABLES) == RepoRecords(
+        (RecordsFile("qcmr_2007_12_31", ()),)
+    )
 
 
 @pytest.mark.parametrize(
@@ -182,12 +186,12 @@ def test_no_records_file_is_no_record() -> None:
 def test_load_records_refuses_a_word_source_it_cannot_use(
     text: str, expected: list[tuple[str, str]]
 ) -> None:
-    assert codes(load_records([(PATH, text)], EMPTY)) == expected
+    assert codes(load_records([(PATH, text)], EMPTY, TABLES)) == expected
 
 
 def test_load_records_gives_every_problem_of_every_file_at_once() -> None:
     broken = SCAN.replace("pages = []", "pages = [0]")
-    loaded = load_records([(PATH, "[[word_source]\n"), (OTHER_PATH, broken)], EMPTY)
+    loaded = load_records([(PATH, "[[word_source]\n"), (OTHER_PATH, broken)], EMPTY, TABLES)
     assert codes(loaded) == [
         ("records_not_toml", PATH),
         ("records_bad_value", f"{OTHER_PATH}:word_source 1"),
@@ -196,14 +200,14 @@ def test_load_records_gives_every_problem_of_every_file_at_once() -> None:
 
 def test_a_word_source_waits_while_the_index_lacks_its_edition_and_its_file() -> None:
     index = ArchiveIndex((version(OTHER, SEPTEMBER),))
-    assert load_records([(PATH, SCAN)], index) == RepoRecords(
+    assert load_records([(PATH, SCAN)], index, TABLES) == RepoRecords(
         (RecordsFile("qcmr_2007_12_31", (PLAN,)),)
     )
 
 
 def test_a_word_source_of_a_version_of_its_edition_loads() -> None:
     index = ArchiveIndex((version(SHA, DECEMBER),))
-    assert load_records([(PATH, SCAN)], index) == RepoRecords(
+    assert load_records([(PATH, SCAN)], index, TABLES) == RepoRecords(
         (RecordsFile("qcmr_2007_12_31", (PLAN,)),)
     )
 
@@ -218,17 +222,17 @@ def test_a_word_source_of_a_version_of_its_edition_loads() -> None:
 def test_a_word_source_whose_sha_is_no_version_of_its_file_s_edition_is_refused(
     indexed: tuple[DocumentVersion, ...],
 ) -> None:
-    assert codes(load_records([(PATH, SCAN)], ArchiveIndex(indexed))) == [
+    assert codes(load_records([(PATH, SCAN)], ArchiveIndex(indexed), TABLES)) == [
         ("records_wrong_edition", "qcmr_2007_12_31_ocr")
     ]
 
 
 def test_load_records_reads_each_table_pages_record_beside_the_word_source_of_its_file() -> None:
     turned = P1.replace("turn = 0", "turn = 90")
-    assert load_records([(PATH, SCAN + turned)], EMPTY) == RepoRecords(
+    assert load_records([(PATH, SCAN + turned)], EMPTY, TABLES) == RepoRecords(
         (RecordsFile("qcmr_2007_12_31", (PLAN,), (replace(PAGES, turn=Turn.QUARTER),)),)
     )
-    assert load_records([(PATH, P1)], EMPTY) == RepoRecords(
+    assert load_records([(PATH, P1)], EMPTY, TABLES) == RepoRecords(
         (RecordsFile("qcmr_2007_12_31", (), (PAGES,)),)
     )
 
@@ -286,12 +290,12 @@ def test_load_records_reads_each_table_pages_record_beside_the_word_source_of_it
 def test_load_records_refuses_a_table_pages_record_it_cannot_use(
     text: str, expected: list[tuple[str, str]]
 ) -> None:
-    assert codes(load_records([(PATH, text)], EMPTY)) == expected
+    assert codes(load_records([(PATH, text)], EMPTY, TABLES)) == expected
 
 
 def test_two_table_pages_records_of_one_file_for_two_tables_load() -> None:
     cash = P1.replace("_p1", "_cash").replace("qcmr_positions", "qcmr_cash")
-    loaded = load_records([(PATH, P1 + cash)], EMPTY)
+    loaded = load_records([(PATH, P1 + cash)], EMPTY, TABLES | {"qcmr_cash"})
     assert isinstance(loaded, RepoRecords)
     assert [record.table for record in loaded.files[0].table_pages] == [
         "qcmr_positions",
@@ -301,7 +305,7 @@ def test_two_table_pages_records_of_one_file_for_two_tables_load() -> None:
 
 def test_a_table_pages_record_whose_sha_is_no_version_of_its_file_s_edition_is_refused() -> None:
     index = ArchiveIndex((version(OTHER, DECEMBER),))
-    assert codes(load_records([(PATH, P1)], index)) == [
+    assert codes(load_records([(PATH, P1)], index, TABLES)) == [
         ("records_wrong_edition", "qcmr_2007_12_31_p1")
     ]
 
@@ -311,6 +315,7 @@ BLANK = f"""
 id = "qcmr_2007_12_31_hr_over_under"
 kind = "blank_cell"
 doc_sha256 = "{SHA}"
+table = "qcmr_positions"
 page = 39
 printed = "Office of Human Resources"
 value = "over_under"
@@ -320,6 +325,7 @@ NOTE = EditionNote(
     "qcmr_2007_12_31_hr_over_under",
     NoteKind.BLANK_CELL,
     SHA,
+    "qcmr_positions",
     39,
     "Office of Human Resources",
     "over_under",
@@ -329,6 +335,7 @@ READ = f"""
 [[reading]]
 id = "qcmr_2007_12_31_police_adopted"
 doc_sha256 = "{SHA}"
+table = "qcmr_positions"
 page = 39
 box = [301.5, 220, 330.25, 229.5]
 source = "ocr"
@@ -339,6 +346,7 @@ reason = "The crop prints 6,589."
 REVIEWED = ReviewedReading(
     "qcmr_2007_12_31_police_adopted",
     SHA,
+    "qcmr_positions",
     39,
     Box(301.5, 220.0, 330.25, 229.5),
     SourceKind.OCR,
@@ -351,13 +359,13 @@ READING = f"{PATH}:reading 1"
 
 def test_load_records_reads_each_note_and_reading_beside_the_other_records_of_its_file() -> None:
     null = READ.replace('reading = "6,589"\n', "").replace("_adopted", "_null")
-    loaded = load_records([(PATH, SCAN + P1 + BLANK + READ + null)], EMPTY)
+    loaded = load_records([(PATH, SCAN + P1 + BLANK + READ + null)], EMPTY, TABLES)
     accepted = replace(REVIEWED, id="qcmr_2007_12_31_police_null", reading=None)
     assert loaded == RepoRecords(
         (RecordsFile("qcmr_2007_12_31", (PLAN,), (PAGES,), (NOTE,), (REVIEWED, accepted)),)
     )
     unpaged = BLANK.replace("page = 39\n", "")
-    assert load_records([(PATH, unpaged)], EMPTY) == RepoRecords(
+    assert load_records([(PATH, unpaged)], EMPTY, TABLES) == RepoRecords(
         (RecordsFile("qcmr_2007_12_31", (), (), (replace(NOTE, page=None),)),)
     )
 
@@ -427,7 +435,7 @@ def test_load_records_reads_each_note_and_reading_beside_the_other_records_of_it
 def test_load_records_refuses_a_note_or_reading_it_cannot_use(
     text: str, expected: list[tuple[str, str]]
 ) -> None:
-    assert codes(load_records([(PATH, text)], EMPTY)) == expected
+    assert codes(load_records([(PATH, text)], EMPTY, TABLES)) == expected
 
 
 def test_a_null_reading_and_a_text_layer_reading_with_no_confusable_load() -> None:
@@ -438,12 +446,12 @@ def test_a_null_reading_and_a_text_layer_reading_with_no_confusable_load() -> No
         'source = "ocr"', 'source = "text_layer"'
     )
     for text in (null, printed):
-        assert isinstance(load_records([(PATH, text)], EMPTY), RepoRecords), text
+        assert isinstance(load_records([(PATH, text)], EMPTY, TABLES), RepoRecords), text
 
 
 def test_a_note_or_reading_whose_sha_is_no_version_of_its_file_s_edition_is_refused() -> None:
     index = ArchiveIndex((version(OTHER, DECEMBER),))
-    assert codes(load_records([(PATH, BLANK + READ)], index)) == [
+    assert codes(load_records([(PATH, BLANK + READ)], index, TABLES)) == [
         ("records_wrong_edition", "qcmr_2007_12_31_hr_over_under"),
         ("records_wrong_edition", "qcmr_2007_12_31_police_adopted"),
     ]
@@ -453,13 +461,14 @@ def test_a_reading_that_swaps_a_look_alike_digit_is_refused_at_load() -> None:
     swapped = READ.replace('seen = "6,5B9"', 'seen = "63"').replace(
         'reading = "6,589"', 'reading = "53"'
     )
-    assert codes(load_records([(PATH, swapped)], EMPTY)) == [("records_bad_value", READING)]
+    assert codes(load_records([(PATH, swapped)], EMPTY, TABLES)) == [("records_bad_value", READING)]
 
 
 FIX = f"""
 [[correction]]
 id = "qcmr_2007_12_31_city_planning_commission_adopted_total"
 doc_sha256 = "{SHA}"
+table = "qcmr_positions"
 page = 39
 box = [499.72, 231.36, 508.07, 237.54]
 seen = "63"
@@ -471,6 +480,7 @@ read_on = 2026-12-11
 CORRECTED = CorrectedReading(
     "qcmr_2007_12_31_city_planning_commission_adopted_total",
     SHA,
+    "qcmr_positions",
     39,
     Box(499.72, 231.36, 508.07, 237.54),
     "63",
@@ -482,8 +492,40 @@ CORRECTED = CorrectedReading(
 CORRECTION = f"{PATH}:correction 1"
 
 
+@pytest.mark.parametrize(
+    ("text", "id"),
+    [
+        pytest.param(P1, "qcmr_2007_12_31_p1", id="table_pages"),
+        pytest.param(BLANK, "qcmr_2007_12_31_hr_over_under", id="note"),
+        pytest.param(READ, "qcmr_2007_12_31_police_adopted", id="reading"),
+        pytest.param(
+            FIX, "qcmr_2007_12_31_city_planning_commission_adopted_total", id="correction"
+        ),
+    ],
+)
+def test_a_record_of_a_table_that_no_dataset_has_is_refused(text: str, id: str) -> None:
+    cash = text.replace('table = "qcmr_positions"', 'table = "qcmr_cash"')
+    assert codes(load_records([(PATH, cash)], EMPTY, TABLES)) == [("records_unknown_table", id)]
+    assert isinstance(load_records([(PATH, cash)], EMPTY, TABLES | {"qcmr_cash"}), RepoRecords)
+
+
+@pytest.mark.parametrize("text", [BLANK, READ, FIX], ids=("note", "reading", "correction"))
+def test_a_note_or_a_reading_that_names_no_table_is_refused(text: str) -> None:
+    (found,) = codes(
+        load_records([(PATH, text.replace('table = "qcmr_positions"\n', ""))], EMPTY, TABLES)
+    )
+    assert found[0] == "records_missing_field"
+
+
+def test_a_word_source_names_no_table() -> None:
+    text = SCAN.replace("pages = []", 'table = "qcmr_positions"\npages = []')
+    assert codes(load_records([(PATH, text)], EMPTY, TABLES)) == [
+        ("records_unknown_field", f"{PATH}:word_source 1")
+    ]
+
+
 def test_a_correction_loads_with_its_reader_and_date() -> None:
-    loaded = load_records([(PATH, SCAN + READ + FIX)], EMPTY)
+    loaded = load_records([(PATH, SCAN + READ + FIX)], EMPTY, TABLES)
     assert loaded == RepoRecords(
         (RecordsFile("qcmr_2007_12_31", (PLAN,), (), (), (REVIEWED, CORRECTED)),)
     )
@@ -497,7 +539,7 @@ def test_a_correction_that_keeps_every_digit_or_changes_another_or_adds_a_sign_i
     reading: str,
 ) -> None:
     text = FIX.replace('reading = "53"', f"reading = {reading!r}".replace("'", '"'))
-    assert codes(load_records([(PATH, text)], EMPTY)) == [("records_bad_value", CORRECTION)]
+    assert codes(load_records([(PATH, text)], EMPTY, TABLES)) == [("records_bad_value", CORRECTION)]
 
 
 @pytest.mark.parametrize(
@@ -524,12 +566,12 @@ def test_a_correction_that_keeps_every_digit_or_changes_another_or_adds_a_sign_i
     ],
 )
 def test_a_correction_with_an_unknown_or_a_missing_field_is_refused(text: str, code: str) -> None:
-    assert codes(load_records([(PATH, text)], EMPTY)) == [(code, CORRECTION)]
+    assert codes(load_records([(PATH, text)], EMPTY, TABLES)) == [(code, CORRECTION)]
 
 
 def test_a_correction_shares_no_id_with_a_reading() -> None:
     shared = READ.replace("_police_adopted", "_city_planning_commission_adopted_total")
-    assert codes(load_records([(PATH, shared + FIX)], EMPTY)) == [
+    assert codes(load_records([(PATH, shared + FIX)], EMPTY, TABLES)) == [
         ("records_duplicate_id", "qcmr_2007_12_31_city_planning_commission_adopted_total")
     ]
 
@@ -554,7 +596,7 @@ def test_a_blank_cell_note_names_its_row_where_the_label_repeats() -> None:
             "dept": "phl_dept_atwater_kent_museum",
         }
     )
-    named = load_records([(FY2009, text)], EMPTY)
+    named = load_records([(FY2009, text)], EMPTY, TABLES)
     assert isinstance(named, RepoRecords)
     ((note,),) = [[n for n in file.notes if n.page == 73] for file in named.files]
     assert (note.printed, note.value, note.row) == (
@@ -565,7 +607,7 @@ def test_a_blank_cell_note_names_its_row_where_the_label_repeats() -> None:
     history = fy2009_history()
     found, used = blank_cells(history, named.files[0].notes)
     assert (found, note.id in used) == ((), True)
-    rowless = load_records([(FY2009, text.replace(f'row = "{atwater}"\n', "", 1))], EMPTY)
+    rowless = load_records([(FY2009, text.replace(f'row = "{atwater}"\n', "", 1))], EMPTY, TABLES)
     assert isinstance(rowless, RepoRecords)
     assert [n.row for n in rowless.files[0].notes if n.id == note.id] == [None]
     found, used = blank_cells(history, rowless.files[0].notes)

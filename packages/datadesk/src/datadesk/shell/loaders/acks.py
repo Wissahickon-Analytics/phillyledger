@@ -91,9 +91,10 @@ def _number(text: str) -> Decimal:
 class _Expectation(BaseModel):
     """One ``[[acknowledgment.expects]]``. TOML has no null, so a MISSING_TOTAL omits `residual`.
 
-    Each operand is ``[row key, column, value]``, where the value is a number in fixed point or
-    the kind of a cell with no number, such as "blank". A dash that a rule reads as zero is
-    "0", since the engine gives it the value 0 (67-12).
+    Each operand is ``[table, row key, column, value]``. The table is written as ``str(TableId)``
+    writes it, and the value is a number in fixed point or the kind of a cell with no number,
+    such as "blank". A dash that a rule reads as zero is "0", since the engine gives it the
+    value 0 (67-12).
     """
 
     model_config = ConfigDict(strict=True, extra="forbid")
@@ -105,7 +106,7 @@ class _Expectation(BaseModel):
     column: str
     residual: Annotated[Decimal, built_by(_number)] | None = None
     page: int
-    operands: list[Annotated[list[str], Field(min_length=3, max_length=3)]]
+    operands: list[Annotated[list[str], Field(min_length=4, max_length=4)]]
 
     def expected(self) -> ExpectedFailure:
         """Return the expectation, its total first and its parts sorted, as the matcher compares.
@@ -113,14 +114,15 @@ class _Expectation(BaseModel):
         Raises
         ------
         ValueError
-            When an operand names no row key, or its value is neither a number in fixed point
-            nor the kind of a cell with no number.
+            When an operand names no table or no row key, or its value is neither a number in
+            fixed point nor the kind of a cell with no number.
         """
-        for row, _, value in self.operands:
+        for table, row, _, value in self.operands:
+            _table(table)
             RowKey.parse(row)
             if value not in _NO_NUMBER:
                 _number(value)
-        operands = [(row, column, value) for row, column, value in self.operands]
+        operands = [(table, row, column, value) for table, row, column, value in self.operands]
         key = FailureKey(self.doc_sha256, self.check, self.table, self.row, self.column)
         ordered = tuple(operands[:1] + sorted(operands[1:]))
         return ExpectedFailure(key, self.residual, self.page, ordered)

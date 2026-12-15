@@ -36,6 +36,7 @@ COLUMNS = (
 )
 names = st.text(st.characters(exclude_characters="|="), min_size=1)
 values = st.text(st.characters(exclude_characters="|="))
+SHARING = (Sha256("a1b2c3d4" + "0" * 56), Sha256("a1b2c3d4" + "1" * 56))
 findings = st.builds(
     Finding,
     severity=st.sampled_from(Severity),
@@ -43,10 +44,11 @@ findings = st.builds(
     subject=st.sampled_from(("a1b2c3d4:positions:dept=police", "a1b2c3d4:positions:dept=fire")),
     message=st.sampled_from(("", "row printed twice")),
     page=st.none() | st.integers(1, 3),
+    doc_sha256=st.sampled_from(SHARING),
 )
 
 
-def page_first_key(finding: Finding) -> tuple[str, str, str, str, bool, int | None]:
+def page_first_key(finding: Finding) -> tuple[str, str, str, str, bool, int | None, str]:
     return (
         finding.severity.value,
         finding.code,
@@ -54,6 +56,7 @@ def page_first_key(finding: Finding) -> tuple[str, str, str, str, bool, int | No
         finding.message,
         finding.page is not None,
         finding.page,
+        str(finding.doc_sha256),
     )
 
 
@@ -111,10 +114,22 @@ def test_findings_sort_with_and_without_page(found: list[Finding]) -> None:
 
 
 def test_findings_compare_only_with_findings() -> None:
-    finding = Finding(Severity.BLOCK, "unknown_row", "a1b2c3d4:positions:dept=police", "")
+    subject = "a1b2c3d4:positions:dept=police"
+    finding = Finding(Severity.BLOCK, "unknown_row", subject, "", None, SHARING[0])
     for compare in COMPARISONS:
         with pytest.raises(TypeError):
             compare(finding, 1)
+
+
+def test_a_finding_that_names_a_document_holds_its_whole_sha() -> None:
+    subject = "a1b2c3d4:positions:dept=police"
+    with pytest.raises(ValueError, match="a finding that names a document holds its sha"):
+        Finding(Severity.BLOCK, "unknown_row", subject, "")
+    with pytest.raises(ValueError, match="the subject does not name"):
+        Finding(Severity.BLOCK, "unknown_row", subject, "", None, SHA)
+    with pytest.raises(ValueError, match="the subject does not name"):
+        Finding(Severity.BLOCK, "unknown_row", "positions:dept=police", "", None, SHA)
+    assert Finding(Severity.BLOCK, "era_not_found", "p1_ten_columns", "").doc_sha256 is None
 
 
 def amount(value: str, index: int) -> Amount:

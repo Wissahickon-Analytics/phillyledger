@@ -4,14 +4,18 @@ from datetime import date
 import pytest
 
 from checkedtables.checks.acks import AckKind, Acknowledgment, ExpectedFailure
+from checkedtables.checks.dsl import EXACT, declare
 from checkedtables.checks.engine import FailureKey
+from checkedtables.columns import Binding
 from checkedtables.kinds import SourceKind
-from checkedtables.refs import Sha256
+from checkedtables.pipeline import CutPage, CutPages
+from checkedtables.records import ReviewedReading
+from checkedtables.refs import Box, Sha256
 from checkedtables.table import Finding, RowKey, Severity, Table, TableId
 from checkedtables.words import Document
 from datadesk.core.catalog import DatasetSpec, SourceCatalog, Withheld
 from datadesk.core.checks.run import check_all, checks_for_document
-from datadesk.core.context import Failed, ParsedDocument, RepoSnapshot, Waiting
+from datadesk.core.context import Failed, Parsed, ParsedDocument, RepoSnapshot, Waiting
 from datadesk.core.domain import (
     ArchiveIndex,
     DocumentVersion,
@@ -22,6 +26,8 @@ from datadesk.core.domain import (
 from datadesk.core.ocr import OCR_CONFIG, OcrPage
 from datadesk.core.records import (
     AcksFile,
+    EditionNote,
+    NoteKind,
     RecordsFile,
     RepoRecords,
     TablePages,
@@ -47,7 +53,7 @@ def version(sha: Sha256, period: Period) -> DocumentVersion:
 
 def failed(sha: Sha256, period: Period, named: Sha256 | None = None) -> ParsedDocument:
     subject = f"{(named or sha)[:8]}:{TABLE}"
-    finding = Finding(Severity.BLOCK, "table_not_found", subject, "no band")
+    finding = Finding(Severity.BLOCK, "table_not_found", subject, "no band", None, named or sha)
     return ParsedDocument(version(sha, period), TABLE, Document(sha, ()), Failed((finding,)))
 
 
@@ -112,6 +118,16 @@ def test_check_all_refuses_two_files_of_one_edition() -> None:
 def test_checks_for_document_declares_the_checks_of_each_table_s_era() -> None:
     table = Table(TableId(TABLE), Sha256("a" * 64), "p1_ten_columns", (35,), (), ())
     assert checks_for_document(entry(TABLE), [table], JUNE) == (checks_for("p1_ten_columns", JUNE),)
+
+
+def test_checks_for_document_declares_one_set_for_two_instances_of_one_era() -> None:
+    general = Table(
+        TableId(TABLE, (("fund", "general"),)), Sha256("a" * 64), "p1_ten_columns", (35,), (), ()
+    )
+    other = replace(general, id=TableId(TABLE, (("fund", "other"),)))
+    assert checks_for_document(entry(TABLE), [general, other], JUNE) == (
+        checks_for("p1_ten_columns", JUNE),
+    )
 
 
 def test_a_withheld_record_that_names_an_edition_the_index_lacks_stops_every_gate() -> None:
@@ -223,3 +239,87 @@ def test_check_all_gives_each_gate_the_acknowledgments_of_its_own_dataset_and_ed
         ["june"],
         ["september"],
     ]
+
+
+THREE = ("alpha", "beta", "gamma")
+
+
+def three_tables(monkeypatch: pytest.MonkeyPatch) -> RepoSnapshot:
+    positions = entry(TABLE)
+    fakes = {
+        name: replace(
+            positions,
+            name=name,
+            dataset=f"d_{name}",
+            checks_for=lambda _, __, n=name: declare(n, EXACT),
+        )
+        for name in THREE
+    }
+    monkeypatch.setattr("datadesk.core.checks.run.entry", fakes.__getitem__)
+    specs = tuple(DatasetSpec(f"d_{n}", (n,), VintagePolicy.ALL_VINTAGES, (), ()) for n in THREE)
+    return replace(REPO, catalog=SourceCatalog((), specs))
+
+
+def parsed_of(sha: Sha256, name: str, used: frozenset[str]) -> ParsedDocument:
+    (era,) = entry(TABLE).eras
+    table = Table(TableId(name), sha, era.name, (34,), (), ())
+    binding = Binding(era.name, (), 0.0)
+    cut = CutPages(era, binding, (CutPage(34, SourceKind.TEXT_LAYER, (), binding, (), ()),), ())
+    return ParsedDocument(
+        version(sha, JUNE), name, Document(sha, ()), Parsed((table,), (cut,), (), used)
+    )
+
+
+def records_of_three(sha: Sha256) -> RepoRecords:
+    box = Box(1.0, 2.0, 3.0, 4.0)
+    pages = tuple(
+        TablePages(f"{n}_pages", sha, n, 34 + i, 34 + i, Turn.NONE, "r")
+        for i, n in enumerate(THREE)
+    )
+    notes = tuple(
+        EditionNote(f"{n}_blank", NoteKind.BLANK_CELL, sha, n, 34, "Parks", "total", "r")
+        for n in THREE
+    )
+    readings = tuple(
+        ReviewedReading(f"{n}_read", sha, n, 34, box, SourceKind.OCR, "1", "1", "r") for n in THREE
+    )
+    source = WordSourcePlan("ocr", sha, (), SourceKind.OCR, None, "a scan")
+    return RepoRecords((RecordsFile("qcmr_2025_06_30", (source,), pages, notes, readings),))
+
+
+def test_each_gate_counts_the_records_of_its_own_tables_of_a_file_of_three() -> None:
+    sha = Sha256("a" * 64)
+    with pytest.MonkeyPatch.context() as monkeypatch:
+        repo = replace(three_tables(monkeypatch), records=records_of_three(sha))
+        own = {n: frozenset({f"{n}_pages", f"{n}_blank", f"{n}_read"}) for n in THREE}
+        checked = check_all([parsed_of(sha, n, own[n]) for n in THREE], repo)
+        assert [(each.dataset, each.gate.passed, each.gate.findings) for each in checked] == [
+            (f"d_{n}", True, ()) for n in THREE
+        ]
+        left = {**own, "beta": own["beta"] - {"beta_blank"}}
+        checked = check_all([parsed_of(sha, n, left[n]) for n in THREE], repo)
+        assert [(each.dataset, [f.subject for f in each.gate.findings]) for each in checked] == [
+            ("d_alpha", []),
+            ("d_beta", ["aaaaaaaa:beta_blank"]),
+            ("d_gamma", []),
+        ]
+        assert [each.gate.passed for each in checked] == [True, False, True]
+
+
+def test_a_word_source_is_used_when_any_table_of_its_file_read_it() -> None:
+    sha = Sha256("a" * 64)
+    compared = WordSourcePlan("compared", sha, (34,), SourceKind.OCR, SourceKind.TEXT_LAYER, "r")
+    (file,) = records_of_three(sha).files
+    records = RepoRecords((replace(file, word_sources=(compared,)),))
+    with pytest.MonkeyPatch.context() as monkeypatch:
+        repo = replace(three_tables(monkeypatch), records=records)
+        own = {n: frozenset({f"{n}_pages", f"{n}_blank", f"{n}_read"}) for n in THREE}
+        read = {**own, "alpha": own["alpha"] | {"compared"}}
+        checked = check_all([parsed_of(sha, n, read[n]) for n in THREE], repo)
+        assert [(each.dataset, each.gate.findings) for each in checked] == [
+            (f"d_{n}", ()) for n in THREE
+        ]
+        unread = check_all([parsed_of(sha, n, own[n]) for n in THREE], repo)
+        assert [[f.subject for f in each.gate.findings] for each in unread] == [
+            ["aaaaaaaa:compared"]
+        ] * 3

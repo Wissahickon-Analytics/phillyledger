@@ -64,7 +64,9 @@ def record(
     seen: str, reading: str | None, held: Sequence[Word], review: str = "r1"
 ) -> ReviewedReading:
     box = Box.around(word.box for word in held)
-    return ReviewedReading(review, SHA, PAGE, box, OCR, seen, reading, "read on the rendered page")
+    return ReviewedReading(
+        review, SHA, "t", PAGE, box, OCR, seen, reading, "read on the rendered page"
+    )
 
 
 def text_word(index: int, text: str, size: float, bottom: float) -> Word:
@@ -354,7 +356,7 @@ def test_a_raised_footnote_digit_stays_out_of_a_reviewed_amount() -> None:
     assert isinstance(cell, Amount)
     assert (cell.text, cell.marks) == ("$ 2.8 1", ("1",))
     box = Box.around(word.box for word in cell_words)
-    reading = ReviewedReading("r1", SHA, PAGE, box, TEXT_LAYER, "$ 2.8 1", "2.8", "footnote 1")
+    reading = ReviewedReading("r1", SHA, "t", PAGE, box, TEXT_LAYER, "$ 2.8 1", "2.8", "footnote 1")
     assert reading_for(cell_words, cell_words, TEXT_LAYER, (reading,)) == reading
     expected = Amount(
         Decimal("2.8"), "$ 2.8 1", cell.words, TEXT_LAYER, Reading.REVIEWED, "r1", ("1",)
@@ -463,8 +465,8 @@ def test_a_reading_needs_an_id() -> None:
 def test_reviewed_reading_refuses_a_sha_that_is_not_a_sha256(sha: Any) -> None:
     box = Box(0.0, 0.0, 10.0, 10.0)
     with pytest.raises(ValueError, match="not a Sha256"):
-        ReviewedReading("r1", sha, PAGE, box, OCR, "1", "1", "read on the rendered page")
-    reading = ReviewedReading("r1", SHA, PAGE, box, OCR, "1", "1", "read on the rendered page")
+        ReviewedReading("r1", sha, "t", PAGE, box, OCR, "1", "1", "read on the rendered page")
+    reading = ReviewedReading("r1", SHA, "t", PAGE, box, OCR, "1", "1", "read on the rendered page")
     assert reading.doc_sha256 == SHA
 
 
@@ -529,7 +531,7 @@ def test_a_reviewed_amount_keeps_a_raised_digit_and_a_mark_after_it() -> None:
     assert isinstance(cell, Amount)
     assert (cell.printed, cell.text, cell.marks) == (Decimal("2.8"), "2.8 1 *", ("1", "*"))
     box = Box.around(word.box for word in cell_words)
-    reading = ReviewedReading("r1", SHA, PAGE, box, TEXT_LAYER, "2.8 1 *", "2.8", "footnote 1")
+    reading = ReviewedReading("r1", SHA, "t", PAGE, box, TEXT_LAYER, "2.8 1 *", "2.8", "footnote 1")
     assert reading_for(cell_words, cell_words, TEXT_LAYER, (reading,)) == reading
     result = apply_reading(cell, cell_words, TEXT_LAYER, reading)
     assert isinstance(result, Amount), result
@@ -557,7 +559,7 @@ def test_only_the_mark_words_that_end_a_cell_leave_its_digits() -> None:
         assert cell.marks == (mark,), texts
         seen = " ".join(texts)
         box = Box.around(word.box for word in cell_words)
-        reading = ReviewedReading("r1", SHA, PAGE, box, TEXT_LAYER, seen, accepted, "footnote")
+        reading = ReviewedReading("r1", SHA, "t", PAGE, box, TEXT_LAYER, seen, accepted, "footnote")
         result = apply_reading(cell, cell_words, TEXT_LAYER, reading)
         assert isinstance(result, Amount), (texts, result)
         assert (result.printed, result.marks) == (Decimal(accepted), (mark,)), texts
@@ -572,7 +574,7 @@ def test_a_box_over_a_word_of_the_next_line_is_stale() -> None:
     below = replace(text_word(2, "7", 12.0, 26.0), box=Box(0.0, 14.0, 6.0, 26.0))
     box = Box.around((first.box, below.box))
     assert not box.contains(second.box, 1.0)
-    reading = ReviewedReading("r1", SHA, PAGE, box, TEXT_LAYER, "29 1", "29.1", "lost point")
+    reading = ReviewedReading("r1", SHA, "t", PAGE, box, TEXT_LAYER, "29 1", "29.1", "lost point")
     result = reading_for((first, second), (first, second, below), TEXT_LAYER, (reading,))
     assert_finding(result, "stale_reading")
 
@@ -581,7 +583,7 @@ def test_a_reading_joins_the_cell_words_as_given_and_not_by_left_edge() -> None:
     left, right = text_word(0, "7", 12.0, 12.0), text_word(1, "8", 12.0, 12.0)
     cell_words = (right, left)
     box = Box.around(word.box for word in cell_words)
-    accepted = ReviewedReading("r1", SHA, PAGE, box, TEXT_LAYER, "8 7", None, "printed 8 7")
+    accepted = ReviewedReading("r1", SHA, "t", PAGE, box, TEXT_LAYER, "8 7", None, "printed 8 7")
     assert reading_for(cell_words, cell_words, TEXT_LAYER, (accepted,)) == accepted
     stale = replace(accepted, seen="7 8")
     assert_finding(reading_for(cell_words, cell_words, TEXT_LAYER, (stale,)), "stale_reading")
@@ -730,7 +732,7 @@ def correction(
     box = Box.around(word.box for word in held)
     reason = "ink fills the glyph, and the row's sum gives 53"
     day = date(2026, 12, 11)
-    return CorrectedReading(review, SHA, PAGE, box, seen, reading, reason, "owner", day)
+    return CorrectedReading(review, SHA, "t", PAGE, box, seen, reading, reason, "owner", day)
 
 
 def corrected(text: str, reading: str, confidence: float = 100.0) -> object:

@@ -6,7 +6,7 @@ from datetime import date
 from re import compile
 from statistics import median
 
-from checkedtables.kinds import DashMeaning, PercentSign, Presence, ValueKind
+from checkedtables.kinds import DashMeaning, Density, PercentSign, Presence, ValueKind
 from checkedtables.lines import Line, _is_raised_digit, _value_words
 from checkedtables.refs import Box
 from checkedtables.rows import RawRow
@@ -57,6 +57,8 @@ class ColumnSpec:
         vertical rules, such as "YEAR END ACTUAL" over three fund columns. The column binds only
         to a lane whose band prints it (`bind_columns`). None for a column with no group.
         Never empty.
+    density : Density
+        Whether a cell of the column that prints no word is a finding or holds nothing.
 
     Raises
     ------
@@ -71,6 +73,7 @@ class ColumnSpec:
     presence: Presence = Presence.REQUIRED
     dash: DashMeaning = DashMeaning.NO_VALUE
     group: str | None = None
+    density: Density = Density.DENSE
 
     def __post_init__(self) -> None:
         """Refuse a column with an empty name, caption or group."""

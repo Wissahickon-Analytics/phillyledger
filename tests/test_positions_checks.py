@@ -22,8 +22,16 @@ from tests.test_registry_data import REPO, versions
 
 from checkedtables.cells import Amount, Blank, Cell, Reading, Unreadable
 from checkedtables.checks.acks import AckKind, Acknowledgment, ExpectedFailure
-from checkedtables.checks.dsl import CheckSet
-from checkedtables.checks.engine import FailureKey, Operand, Outcome, Result, run_checks
+from checkedtables.checks.coverage import check_coverage
+from checkedtables.checks.dsl import EXACT, CellSel, CellsEqual, CheckSet, declare
+from checkedtables.checks.engine import (
+    FailureKey,
+    Operand,
+    Outcome,
+    Result,
+    evaluate,
+    run_checks,
+)
 from checkedtables.checks.report import render_text
 from checkedtables.kinds import SourceKind, UnreadableReason
 from checkedtables.records import CellReading, CorrectedReading, ReviewedReading
@@ -316,7 +324,7 @@ def test_a_blank_cell_note_in_the_records_passes_the_gate_and_is_used() -> None:
     (ref,) = amount.words
     sha = ref.doc_sha256
     note = EditionNote(
-        "blank", NoteKind.BLANK_CELL, sha, ref.page, "Finance", "actual_total", "planted"
+        "blank", NoteKind.BLANK_CELL, sha, TABLE, ref.page, "Finance", "actual_total", "planted"
     )
     assert checked_with(blank, with_records((note,))).gate.passed
     run = BY_EDITION[LAST]
@@ -333,7 +341,15 @@ def test_a_null_reading_in_the_records_accepts_its_cell_through_parse_and_proven
     doc = document(run, run.grid)
     word = doc.page(ref.page).words[ref.index]
     null = ReviewedReading(
-        "null", ref.doc_sha256, ref.page, word.box, SourceKind.TEXT_LAYER, "133", None, "planted"
+        "null",
+        ref.doc_sha256,
+        TABLE,
+        ref.page,
+        word.box,
+        SourceKind.TEXT_LAYER,
+        "133",
+        None,
+        "planted",
     )
     checked = checked_with(doc, with_records(readings=(null,)))
     assert checked.gate.passed, render_text(checked.report, checked.gate)
@@ -361,7 +377,15 @@ def test_a_null_reading_on_a_total_leaves_its_sums_unchecked_and_its_gate_passin
     doc = document(run, run.grid)
     word = doc.page(ref.page).words[ref.index]
     null = ReviewedReading(
-        "null", ref.doc_sha256, ref.page, word.box, SourceKind.TEXT_LAYER, amount.text, None, "x"
+        "null",
+        ref.doc_sha256,
+        TABLE,
+        ref.page,
+        word.box,
+        SourceKind.TEXT_LAYER,
+        amount.text,
+        None,
+        "x",
     )
     checked = checked_with(doc, with_records(readings=(null,)))
     assert checked.gate.passed, render_text(checked.report, checked.gate)
@@ -627,7 +651,16 @@ def q2_word(row: RowKey, column: str) -> Word:
 def fix_of(word: Word, reading: str, id: str) -> CorrectedReading:
     sha = versions()[FY2008_Q2].sha256
     return CorrectedReading(
-        id, sha, word.ref.page, word.box, word.text, reading, "planted", "owner", date(2026, 12, 11)
+        id,
+        sha,
+        TABLE,
+        word.ref.page,
+        word.box,
+        word.text,
+        reading,
+        "planted",
+        "owner",
+        date(2026, 12, 11),
     )
 
 
@@ -637,6 +670,7 @@ def planted_three() -> tuple[CorrectedReading, ...]:
         CorrectedReading(
             f"{Q2_STEM}_{name}",
             sha,
+            TABLE,
             page,
             Box(*box),
             seen,
@@ -1079,10 +1113,21 @@ def test_the_forty_cells_of_fy2008_q2_take_the_values_of_the_plan() -> None:
         id = record_id(row, column)
         record = records[id]
         assert record == (
-            ReviewedReading(id, sha, page, Box(*box), SourceKind.OCR, seen, value, record.reason)
+            ReviewedReading(
+                id, sha, TABLE, page, Box(*box), SourceKind.OCR, seen, value, record.reason
+            )
             if kind == "reading"
             else CorrectedReading(
-                id, sha, page, Box(*box), seen, value, record.reason, "owner", date(2026, 12, 15)
+                id,
+                sha,
+                TABLE,
+                page,
+                Box(*box),
+                seen,
+                value,
+                record.reason,
+                "owner",
+                date(2026, 12, 15),
             )
         ), id
         found = table.row(row)
@@ -1201,6 +1246,8 @@ def test_the_rest_of_the_records_file_of_fy2008_q2_is_as_it_was() -> None:
     block = re.compile(r'\n\[\[(?:reading|correction)\]\]\nid = "(\w+)"\n(?:\w+ = .*\n)+')
     assert sum(found.group(1) in forty for found in block.finditer(text)) == 40
     rest = block.sub(lambda found: "" if found.group(1) in forty else found.group(0), text)
+    named = re.compile(r'(\n\[\[(?:note|reading|correction)\]\]\n(?:\w+ = .*\n)*?)table = ".*"\n')
+    rest = named.sub(r"\1", rest)
     assert sha256(rest.encode("utf-8")).hexdigest() == (
         "68a24f86bfb561ecd4e48628edc9bcfc222d991a24e6c92f5b969060dc8da321"
     )
@@ -1483,3 +1530,47 @@ def test_a_subtotal_one_off_in_over_under_fails_its_children_sum() -> None:
     key = FailureKey(table.doc_sha256, "civilian_plus_uniform", table.id, parent, "over_under")
     (result,) = [result for result in raised.results if result.key == key]
     assert (result.outcome, result.residual) == (Outcome.FAIL, 1)
+
+
+def test_a_cells_equal_that_takes_the_id_of_a_positions_check_is_refused() -> None:
+    checks = checks_for("p1_ten_columns", context(LAST).period)
+    p1 = TableId(TABLE)
+    cells = CellsEqual(
+        "fund_split_actual",
+        (CellSel(p1, FINANCE, "actual_total"),),
+        (CellSel(p1, FINANCE, "actual_general"), CellSel(p1, FINANCE, "actual_other")),
+    )
+    with pytest.raises(ValueError, match="qcmr_positions: duplicate check id"):
+        checks.add(cells)
+    with pytest.raises(ValueError, match="fund_split_actual is a check of qcmr_positions"):
+        run_checks([table_of(LAST)], [checks, declare("cross", EXACT).add(cells)])
+
+
+def test_a_passing_cells_equal_never_hides_a_variance_that_misses_every_total() -> None:
+    table = blanked(table_of(LAST), "over_under")
+    p1 = TableId(TABLE)
+    cells = CellsEqual(
+        "variance",
+        (CellSel(p1, FINANCE, "adopted_total"),),
+        (CellSel(p1, FINANCE, "adopted_general"), CellSel(p1, FINANCE, "adopted_other")),
+    )
+    positions = checks_for("p1_ten_columns", context(LAST).period)
+    alone = [r for check in positions.checks for r in evaluate(check, [table])]
+    with_cells = [*alone, *evaluate(cells, [table])]
+    assert [r.outcome for r in with_cells[len(alone) :]] == [Outcome.PASS]
+    missing = [(f.code, f.subject) for f in check_coverage([table], [positions], alone)]
+    assert missing == [("check_all_missing", f"{table.doc_sha256[:8]}:{TABLE}:variance")]
+    cross = declare("cross", EXACT).add(cells)
+    assert [
+        (f.code, f.subject) for f in check_coverage([table], [positions, cross], with_cells)
+    ] == (missing)
+
+
+def test_two_copies_of_the_positions_checks_over_two_fund_instances_are_refused() -> None:
+    table = table_of(LAST)
+    funds = [replace(table, id=TableId(TABLE, (("fund", fund),))) for fund in ("general", "other")]
+    checks = checks_for("p1_ten_columns", context(LAST).period)
+    with pytest.raises(ValueError, match="two check sets name the table qcmr_positions"):
+        run_checks(funds, [checks, checks])
+    keys = [result.key for result in run_checks(funds, [checks]).results]
+    assert len(keys) == len(set(keys)) == 2 * len(expected_instances(table))

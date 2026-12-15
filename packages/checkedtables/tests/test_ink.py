@@ -183,9 +183,12 @@ def test_a_stray_finding_with_a_bare_or_foreign_subject_names_no_stray() -> None
     page = laid_out(EXAMPLE)
     cut, table, findings = parsed(page)
     [roads_zz] = cut.raws[0].stray
-    for subject in ("Roads", "stray:Roads", "bbbbbbbb:stray:Roads"):
+    foreign = Sha256("b" * 64)
+    for subject, doc in (("Roads", None), ("stray:Roads", None), ("bbbbbbbb:stray:Roads", foreign)):
         renamed = tuple(
-            replace(f, subject=subject) if f.subject == "aaaaaaaa:stray:Roads" else f
+            replace(f, subject=subject, doc_sha256=doc)
+            if f.subject == "aaaaaaaa:stray:Roads"
+            else f
             for f in findings
         )
         assert misplaced((page,), cut, table, renamed) == {roads_zz.ref: 0}, subject

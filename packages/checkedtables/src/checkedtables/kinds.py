@@ -39,6 +39,23 @@ class Presence(StrEnum):
     OPTIONAL = "optional"
 
 
+class Density(StrEnum):
+    """Whether a declared column prints a value on every row that holds one.
+
+    Attributes
+    ----------
+    DENSE
+        A cell that prints no word may be a value the words missed, so it is a finding.
+    SPARSE
+        The column prints a value on some rows alone, such as the accruals of a cash grid
+        (fact 12 of ``docs/plans/step-08.md``). A cell that prints no word holds nothing, and a
+        `RowSum` or a `ColumnSum` leaves it out.
+    """
+
+    DENSE = "dense"
+    SPARSE = "sparse"
+
+
 class PercentSign(StrEnum):
     """Whether a percent cell prints its ``%`` sign."""
 
