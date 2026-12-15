@@ -26,7 +26,7 @@ from checkedtables.checks.dsl import CheckSet
 from checkedtables.checks.engine import FailureKey, Operand, Outcome, Result, run_checks
 from checkedtables.checks.report import render_text
 from checkedtables.kinds import SourceKind, UnreadableReason
-from checkedtables.records import CorrectedReading, ReviewedReading
+from checkedtables.records import CellReading, CorrectedReading, ReviewedReading
 from checkedtables.refs import Box, Sha256
 from checkedtables.table import Row, RowKey, RowKind, Severity, Table, TableId
 from checkedtables.words import Document, Word
@@ -514,6 +514,92 @@ OWNER_THREE = (
     ("human_services_actual_general", 39, (542.25, 402.24, 561.51, 409.85), "1,766", "1,756"),
     ("mayors_office_actual_total", 40, (660.08, 146.71, 668.79, 153.32), "67", "57"),
 )
+ZONING = RowKey.of(dept="phl_dept_l_and_i_zoning_board_of_adjustment")
+# The table of the 40 cells of docs/plans/fy2008-q2-blank-cells.md, by the record id's name of
+# the row: each cell's column, page and box at ac6edfe, Textract's words, the value and the kind
+# of record that gives it
+FORTY = {
+    "atwater_kent_museum": (
+        ("adopted_total", 39, (504.05, 127.36, 508.36, 133.68), "5", "5", "reading"),
+        ("actual_general", 39, (557.49, 127.18, 561.77, 133.42), "5", "5", "reading"),
+    ),
+    "board_of_pensions": (
+        ("prior_other", 39, (282.55, 174.07, 291.11, 180.51), "65", "65", "reading"),
+        ("prior_total", 39, (336.23, 174.19, 344.69, 180.60), "66", "65", "correction"),
+    ),
+    "city_council": (
+        ("adopted_total", 39, (495.71, 221.91, 508.46, 228.36), "195", "195", "reading"),
+    ),
+    "city_planning_commission": (
+        ("prior_total", 39, (336.22, 231.31, 344.65, 237.68), "50", "50", "reading"),
+        ("actual_total", 39, (661.61, 231.20, 669.39, 237.55), "51", "51", "reading"),
+    ),
+    "district_attorney": (
+        ("prior_total", 39, (331.77, 278.26, 344.75, 284.57), "635", "535", "correction"),
+        ("adopted_total", 39, (495.51, 278.27, 508.23, 284.82), "586", "586", "reading"),
+    ),
+    "fairmount_park": (
+        ("prior_general", 39, (223.50, 306.59, 236.28, 313.13), "155", "155", "reading"),
+    ),
+    "finance": (("actual_general", 39, (548.86, 316.35, 561.65, 322.76), "159", "159", "reading"),),
+    "fire": (
+        ("prior_other", 39, (281.96, 325.79, 290.50, 332.09), "58", "58", "reading"),
+        ("adopted_total", 39, (488.90, 326.03, 508.27, 333.31), "2,503", "2,503", "reading"),
+    ),
+    "first_judicial_district": (
+        ("adopted_other", 39, (440.70, 354.69, 453.70, 361.24), "533", "533", "reading"),
+    ),
+    "historical_commission": (
+        ("prior_total", 39, (339.53, 383.56, 343.98, 390.09), "6", "6", "reading"),
+        ("actual_general", 39, (557.10, 383.54, 561.17, 389.99), "6", "6", "reading"),
+    ),
+    "mayors_office": (
+        ("prior_general", 40, (225.13, 145.11, 233.79, 151.75), "56", "56", "reading"),
+        ("prior_total", 40, (333.72, 145.55, 342.24, 152.12), "59", "59", "reading"),
+    ),
+    "mayors_office_of_community_empowerment_and_oppo": (
+        ("adopted_other", 40, (442.86, 155.48, 452.07, 162.07), "96", "95", "correction"),
+        ("actual_total", 40, (656.20, 156.57, 668.76, 163.08), "157", "157", "reading"),
+    ),
+    "office_of_behavioral_health_and_intellectual_dis": (
+        ("prior_general", 40, (225.03, 173.33, 233.87, 180.01), "35", "35", "reading"),
+        ("prior_other", 40, (275.10, 173.45, 288.37, 180.05), "226", "226", "reading"),
+        ("actual_total", 40, (655.76, 175.01, 668.93, 181.68), "255", "255", "reading"),
+    ),
+    "office_of_homeless_services": (
+        ("prior_other", 40, (279.27, 182.86, 288.50, 189.30), "46", "46", "reading"),
+    ),
+    "police": (
+        ("adopted_general", 40, (377.20, 211.14, 397.36, 218.56), "7,508", "7,508", "reading"),
+    ),
+    "procurement": (
+        ("prior_general", 40, (225.15, 248.40, 233.81, 254.98), "54", "54", "reading"),
+        ("prior_total", 40, (333.65, 248.72, 342.23, 255.36), "56", "56", "reading"),
+        ("adopted_total", 40, (497.04, 249.43, 506.41, 256.08), "65", "65", "reading"),
+    ),
+    "public_property": (
+        ("actual_general", 40, (547.10, 268.48, 559.85, 275.05), "158", "156", "correction"),
+        ("actual_total", 40, (655.21, 269.11, 668.16, 275.76), "156", "156", "reading"),
+    ),
+    "records": (("adopted_total", 40, (496.66, 277.52, 505.84, 284.20), "76", "76", "reading"),),
+    "recreation": (
+        ("actual_total", 40, (654.68, 287.99, 668.06, 294.63), "486", "486", "reading"),
+    ),
+    "revenue": (("actual_general", 40, (546.26, 306.28, 559.45, 312.94), "250", "250", "reading"),),
+    "streets": (
+        ("actual_general", 40, (546.41, 325.20, 559.26, 331.95), "686", "586", "correction"),
+        ("actual_total", 40, (654.70, 326.04, 667.60, 332.57), "586", "586", "reading"),
+    ),
+    "l_and_i_zoning_board_of_adjustment": (
+        ("adopted_total", 40, (501.00, 353.38, 505.39, 359.95), "6", "5", "correction"),
+    ),
+    "total_all_funds": (
+        ("prior_general", 40, (209.35, 381.80, 233.07, 389.35), "23,050", "23,050", "reading"),
+        ("prior_other", 40, (267.60, 382.15, 287.73, 389.29), "4,602", "4,602", "reading"),
+        ("prior_total", 40, (317.84, 381.99, 341.61, 389.58), "27,662", "27,652", "correction"),
+        ("adopted_other", 40, (430.92, 382.52, 450.38, 390.01), "5,368", "5,368", "reading"),
+    ),
+}
 
 
 def q2_doc() -> Document:
@@ -568,7 +654,7 @@ def misread(doc: Document, word: Word, text: str) -> Document:
 
 
 def q2_checked(
-    fixes: tuple[CorrectedReading, ...],
+    fixes: tuple[CellReading, ...],
     doc: Document | None = None,
     acks: tuple[Acknowledgment, ...] | None = None,
     edit: Callable[[Table], Table] | None = None,
@@ -595,6 +681,33 @@ def q2_checked(
         parsed = with_table(parsed, edit(table_in(parsed)))
     (checked,) = checked_of([parsed], snapshot)
     return checked
+
+
+def forty(*kept: str) -> tuple[CellReading, ...]:
+    sha = versions()[FY2008_Q2].sha256
+    return tuple(
+        ReviewedReading(id, sha, page, Box(*box), SourceKind.OCR, seen, value, "planted")
+        if kind == "reading"
+        else CorrectedReading(
+            id, sha, page, Box(*box), seen, value, "planted", "owner", date(2026, 12, 15)
+        )
+        for name, cells in FORTY.items()
+        for column, page, box, seen, value, kind in cells
+        if (id := f"{Q2_STEM}_{name}_{column}") not in kept
+    )
+
+
+def acknowledged(fixes: tuple[CellReading, ...], doc: Document | None = None) -> CheckedEdition:
+    failures = q2_checked(fixes, doc, ()).report.failures()
+    (ack,) = [ack for file in repo().acks if file.stem == Q2_STEM for ack in file.acknowledgments]
+    expects = tuple(ExpectedFailure.of(failure) for failure in failures)
+    return q2_checked(fixes, doc, (replace(ack, expects=expects),))
+
+
+def reading_of(id: str) -> CellReading:
+    (file,) = [file for file in repo().records.files if file.stem == Q2_STEM]
+    (found,) = [reading for reading in file.readings if reading.id == f"{Q2_STEM}_{id}"]
+    return found
 
 
 def unproven(checked: CheckedEdition) -> list[tuple[str, str, int | None, str]]:
@@ -629,7 +742,10 @@ def test_a_correction_that_no_result_reads_stops_its_edition(
 def test_a_correction_that_no_passing_check_reads_stops_its_edition() -> None:
     word = q2_word(RowKey.of(dept="phl_dept_records"), "over_under")
     assert word.text == "6"
-    checked = q2_checked((*planted_three(), fix_of(word, "5", "records_fix")))
+    budget = reading_of("records_adopted_total")
+    assert isinstance(budget, ReviewedReading)
+    null = replace(budget, reading=None)
+    checked = q2_checked((*planted_three(), null, fix_of(word, "5", "records_fix")))
     sums = {
         (result.key.check_id, result.outcome)
         for result in checked.report.results
@@ -711,7 +827,12 @@ def test_a_correction_in_a_pass_and_in_a_covered_missing_total_stops_its_edition
 
 def test_a_reviewed_amount_that_no_passing_check_reads_stops_nothing() -> None:
     pensions = RowKey.of(dept="phl_dept_board_of_pensions")
-    checked = q2_checked(planted_three())
+    nulls = []
+    for id in ("board_of_pensions_prior_other", "total_all_funds_prior_general"):
+        reading = reading_of(id)
+        assert isinstance(reading, ReviewedReading)
+        nulls.append(replace(reading, reading=None))
+    checked = q2_checked((*planted_three(), *nulls))
     assert checked.gate.passed, render_text(checked.report, checked.gate)
     table = table_in(checked.parsed[0])
     found = table.row(pensions)
@@ -725,6 +846,125 @@ def test_a_reviewed_amount_that_no_passing_check_reads_stops_nothing() -> None:
         if (pensions, "prior_general") in {(o.row, o.column) for o in (result.total, *result.parts)}
     }
     assert outcomes == {Outcome.MISSING_OPERAND}
+
+
+ACK_ID = "qcmr-positions-fy2008-q2-total-all-funds"
+# Fact 8 of the plan: the corrected cells among the 53 rows of the two failing column sums
+CORRECTED_PARTS = ((CPC, "adopted_total"), (ZONING, "adopted_total"), (MAYOR, "actual_total"))
+
+
+def reads_of(edition: CheckedEdition, row: RowKey, column: str) -> list[Result]:
+    return [
+        result
+        for result in edition.report.results
+        if (row, column) in {(o.row, o.column) for o in (result.total, *result.parts)}
+    ]
+
+
+def test_a_corrected_part_of_a_covered_fail_passes_its_gate() -> None:
+    edition = acknowledged(forty())
+    assert edition.gate.passed, render_text(edition.report, edition.gate)
+    covered = dict(edition.gate.covered)
+    table = table_in(edition.parsed[0])
+    columns = [column.name for column in table.columns]
+    for row, column in CORRECTED_PARTS:
+        found = table.row(row)
+        assert found is not None, row
+        cell = found.cells[columns.index(column)]
+        assert isinstance(cell, Amount) and cell.reading is Reading.CORRECTED, (row, column)
+        results = reads_of(edition, row, column)
+        assert Outcome.PASS in {result.outcome for result in results}, (row, column)
+        failing = [result for result in results if result.outcome is not Outcome.PASS]
+        assert [
+            (r.key.check_id, r.outcome, r.severity, r.total.row, covered.get(r)) for r in failing
+        ] == [("all_funds_total", Outcome.FAIL, Severity.BLOCK, TAF, ACK_ID)], (row, column)
+    assert [f for f in edition.report.findings if f.code == "unproven_correction"] == []
+
+
+def test_a_corrected_part_of_an_open_fail_stops_its_edition() -> None:
+    edition = q2_checked(forty(), acks=())
+    assert not edition.gate.passed
+    assert edition.gate.covered == ()
+    assert sorted((r.key.check_id, r.key.column) for r in edition.gate.blocking) == [
+        ("all_funds_total", "actual_total"),
+        ("all_funds_total", "adopted_total"),
+        ("fund_split_actual", "actual_total"),
+        ("fund_split_adopted", "adopted_total"),
+    ]
+    for row, column in CORRECTED_PARTS:
+        failing = [r for r in reads_of(edition, row, column) if r.outcome is Outcome.FAIL]
+        assert [(r.key.check_id, r.total.row, r in edition.gate.blocking) for r in failing] == [
+            ("all_funds_total", TAF, True)
+        ], (row, column)
+    assert edition.gate.findings == ()
+
+
+def test_a_corrected_part_of_a_covered_fail_that_no_pass_reads_stops_its_edition() -> None:
+    word = q2_word(TAF, "actual_general")
+    assert word.text == "22,982"
+    fix = fix_of(replace(word, text="22,962"), "22,982", "taf_general_fix")
+    revenue = reading_of("revenue_actual_general")
+    assert isinstance(revenue, ReviewedReading)
+    fixes = (*forty(revenue.id), replace(revenue, reading=None), fix)
+    edition = acknowledged(fixes, misread(q2_doc(), word, "22,962"))
+    covered = dict(edition.gate.covered)
+    assert {
+        (result.key.check_id, result.outcome, result.severity, covered.get(result))
+        for result in reads_of(edition, TAF, "actual_general")
+    } == {
+        ("all_funds_total", Outcome.MISSING_OPERAND, Severity.BLOCK, None),
+        ("fund_split_actual", Outcome.FAIL, Severity.BLOCK, ACK_ID),
+    }
+    assert not edition.gate.passed
+    assert unproven(edition) == [
+        ("unproven_correction", "27abb152:correction:taf_general_fix", 40, "no passing check reads")
+    ]
+
+
+def test_a_corrected_part_of_a_warn_fail_stops_its_edition(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    real = entry(TABLE)
+
+    def warned(era: str, period: Period) -> CheckSet:
+        checks = real.checks_for(era, period)
+        return replace(
+            checks,
+            checks=tuple(
+                replace(check, severity=Severity.WARN) if check.id == "all_funds_total" else check
+                for check in checks.checks
+            ),
+        )
+
+    monkeypatch.setattr(
+        "datadesk.core.checks.run.entry",
+        lambda name: replace(real, checks_for=warned) if name == TABLE else entry(name),
+    )
+    edition = acknowledged(forty())
+    assert sorted(
+        (r.key.check_id, r.key.column, r.severity, covered)
+        for r, covered in edition.gate.covered
+        if r.outcome is Outcome.FAIL
+    ) == [
+        ("all_funds_total", "actual_total", Severity.WARN, ACK_ID),
+        ("all_funds_total", "adopted_total", Severity.WARN, ACK_ID),
+        ("fund_split_actual", "actual_total", Severity.BLOCK, ACK_ID),
+        ("fund_split_adopted", "adopted_total", Severity.BLOCK, ACK_ID),
+    ]
+    assert not edition.gate.passed
+    assert unproven(edition) == [
+        (
+            "unproven_correction",
+            f"27abb152:correction:{Q2_STEM}_{name}",
+            page,
+            "a failing check reads",
+        )
+        for name, page in (
+            ("city_planning_commission_adopted_total", 39),
+            ("l_and_i_zoning_board_of_adjustment_adopted_total", 40),
+            ("mayors_office_actual_total", 40),
+        )
+    ]
 
 
 def test_the_three_corrections_of_fy2008_q2_are_each_read_by_a_passing_check_and_by_no_failure() -> (  # noqa: E501
