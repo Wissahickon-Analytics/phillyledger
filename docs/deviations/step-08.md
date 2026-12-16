@@ -77,7 +77,7 @@ to `docs/plans/step-08.md`.
 - **A caption holds the words printed over its column alone** (S8-B, the fix round). The kit
   took every header word that overlapped a lane, so the release of the 50 text editions
   published `ORIGINAL ADOPTED BUDGET BUDGET` in 742 rows of 8 editions, from a `BUDGET` that
-  FY2014 Q3 prints 2 points into the adopted budget's lane, and split the heading `CURRENT
+  FY2014 Q3 prints 1.4 points into the adopted budget's lane, and split the heading `CURRENT
   PROJECTION (OVER) UNDER` between the projection's two differences. A word over two lanes is
   now in the one it overlaps most, and the two differences take that heading as their group.
   `YEAR TO DATE`, `FULL YEAR` and `FISCAL YEAR` join no caption: the rule between the projection

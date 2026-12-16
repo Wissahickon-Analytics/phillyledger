@@ -419,7 +419,7 @@ What these make impossible:
 A column's `caption` regex must match on the first printed line of the caption it names, because
 `Binding.captions` reads the lane's words from the first header line that the regex matches down
 to the last header line. A word that overlaps two lanes is in the one it overlaps most, so the
-`BUDGET` that Table O-2 of FY2014 Q3 prints 2 points into the adopted budget's lane stays in the
+`BUDGET` that Table O-2 of FY2014 Q3 prints 1.4 points into the adopted budget's lane stays in the
 caption of the variance on its left (step 8, S8-B).
 
 ```python

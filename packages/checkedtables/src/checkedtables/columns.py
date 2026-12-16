@@ -585,7 +585,7 @@ def _printed_caption(
     the caption regex matches to the last header line. So a fiscal year printed across several
     groups is left out, and the month and year printed under "MONTH OF" stay in (MCITY-Q11,
     MCITY-Q12). A word that overlaps two lanes is in the one it overlaps most, so a caption word
-    that runs 2 points into the next lane stays out of it, as in Table O-2 of FY2014 Q3.
+    that runs 1.4 points into the next lane stays out of it, as in Table O-2 of FY2014 Q3.
     """
     first, _ = _matched_lines(column.caption, header, _over(lane))
     own = _caption(header[first:], _most(lane, lanes))
