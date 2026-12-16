@@ -165,3 +165,11 @@ to `docs/plans/step-08.md`.
   No P-1, O-2, O-3 or Budget in Brief page has such a line, so their cuts do not change, and
   `test_a_first_row_lost_to_the_header_is_a_finding` still holds. The rule needs no field, so
   `Layout` keeps its shape. Section 3.1, the sketch of `cut_pages`.
+- **A cutoff note belongs to its table, and the release reads it** (S8-D, shape 4, follow-up 3
+  of pull request 105, F076, F081). `scope_for` matched a CUTOFF note by its file alone, so two
+  cash tables of one file could not each have one. It now reads the note of its own file and
+  table. `EditionNote` refuses a CUTOFF value that is no `YYYY-MM`, so the loader gives
+  records_bad_value, and the loader gives records_two_cutoffs for two notes of one file and
+  table. Only the cash parsers, whose measures read `actual_through`, add the note's id to their
+  used set. `ReleaseInputs` holds the notes, and `plan_release` dates each table by them, as
+  `check_all` does. Sections 2.2 and 3.2.

@@ -1355,7 +1355,8 @@ class EditionNote:
     table: str          # the table of the file it is about (step 8, S8-A)
     page: int | None
     printed: str        # the exact printed text the note is about; must be found or the note fails
-    value: str          # "2014-03-31", "2009-04", "Oct-Dec 2023"
+    value: str          # "2014-03-31", "2009-04", "Oct-Dec 2023"; a CUTOFF note's is "YYYY-MM"
+                        # with a month 01 to 12, else ValueError (step 8, S8-D, F076)
     reason: str
     row: RowKey | None = None  # BH-D: the one row a BLANK_CELL note is about, which it names
                                # where its page prints the label on more than one row of the
@@ -1673,9 +1674,11 @@ Five need one fact from it:
 | Collections | remaining and percent collected use the revised budget when the edition prints it (MSCH-Q32) | `printed` |
 
 `scope_for` builds the scope once per parsed table from the document version, the table id, the
-printed-column flags and the edition's notes. It replaces `qcmr_cash.mark_actuals`. It returns the
-ids of the notes it used, and they join the parser's used set, so an unused `CUTOFF` note still
-blocks.
+printed-column flags and the edition's notes. It replaces `qcmr_cash.mark_actuals`. It reads only
+the `CUTOFF` note of its own file and table, and returns its id. A parser adds that id to its used
+set only when its measures read `actual_through`, as the four cash tables' do, so a `CUTOFF` note
+of a table whose measures never read it still blocks as unused (step 8, S8-D, F081).
+`plan_release` reads the same notes, so a release row is dated as its check was.
 
 The cash 13th column is the annual sum on flow rows. Opening Balance and CLOSING BALANCE are
 levels in every column (QCASH-Q37, Codex review). A month's opening balance is dated at the end of
@@ -2921,7 +2924,9 @@ def load_records(texts: Sequence[tuple[str, str]], index: ArchiveIndex,
     # refuses and a row on a note of another kind than BLANK_CELL. Step 8 (S8-A) reads the
     # table that a note, a reading and a correction must each name, as records_missing_field
     # refuses, and adds records_unknown_table, with the record's id as its subject, for a table
-    # pages record, a note, a reading or a correction whose table is not in tables. Later kinds
+    # pages record, a note, a reading or a correction whose table is not in tables. S8-D adds
+    # records_two_cutoffs, with "<sha>:<table>", for two CUTOFF notes of one file and table, and
+    # records_bad_value for a CUTOFF note whose value is no "YYYY-MM" (F076). Later kinds
     # add their own refusals
 
 
@@ -3068,9 +3073,11 @@ def load_row_schema(table: str, toml_text: str) -> RowSchemaSource | Refused: ..
 # datadesk/core/measures.py
 def scope_for(version: DocumentVersion, table: TableId, printed: frozenset[str],
               notes: Sequence[EditionNote]) -> tuple[Scope, frozenset[str]]: ...
-    # actual_through is the period end, or the last day of the month that a CUTOFF note for
-    # this sha gives as "YYYY-MM" (QCASH-Q41); ValueError for two such notes or another value;
-    # returns the note ids used, which join the parser's used set. It never sees a cell.
+    # actual_through is the period end, or the last day of the month that a CUTOFF note of
+    # this sha and table gives as "YYYY-MM" (fact 4 of the step 8 plan); ValueError for two
+    # such notes, which the loader refuses first; returns the id of the note it read, which a
+    # parser whose measures read actual_through adds to its used set (F081). It never sees a
+    # cell.
 def measure_for(measures: MeasureSet, row: RowKey, column: str) -> MeasureSpec: ...
     # the override whose match the row's parts hold, else the column's spec; ValueError for
     # two overrides that match, KeyError for a column with no spec
@@ -3459,6 +3466,8 @@ class PreviousRelease:                  # in release/plan.py
 @dataclass(frozen=True, slots=True)
 class ReleaseInputs:                    # ValueError for a dataset or an edition given twice, or
     checked: tuple[CheckedEdition, ...] # an edition or a previous row of a dataset not given
+    notes: tuple[EditionNote, ...]      # every records file's notes, as check_all read them; a
+                                        # CUTOFF note moves its table's scope (step 8, S8-D)
     datasets: tuple[DatasetSpec, ...]
     previous: PreviousRelease | None    # None for the first release
     release_id: ReleaseId

@@ -398,10 +398,6 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
   - The year of a `month` window's `value_year` is undecided, for the plan of the step that first
     publishes a `month` column.
 - **What the release plan of step 6 leaves for later steps** (December 1, 2026, S6-H).
-  - The notes of a scope, for the step 8 plan. `plan_release` builds each table's scope with
-    `scope_for` and no notes. Step 7 wrote only BLANK_CELL notes, and a CUTOFF note moves
-    `actual_through` (QCASH-Q41), so step 8, which has the first, passes the notes to
-    `plan_release`.
   - The carry-forward and `Withdrawal`, for the step 13 plan. `plan_release` keeps the previous
     rows of every edition it does not release, whether its gate failed or `checked` lacks it, less
     the cells its dataset withholds. A `Withdrawal` (design section 18.3) is the one way to remove

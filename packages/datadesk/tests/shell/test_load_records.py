@@ -331,6 +331,17 @@ NOTE = EditionNote(
     "over_under",
     "The page prints no variance for the row.",
 )
+CUTOFF = f"""
+[[note]]
+id = "qcmr_2007_12_31_cutoff"
+kind = "cutoff"
+doc_sha256 = "{SHA}"
+table = "qcmr_positions"
+page = 39
+printed = "Actual thru November 2007"
+value = "2007-11"
+reason = "The page prints its last month of actual figures."
+"""
 READ = f"""
 [[reading]]
 id = "qcmr_2007_12_31_police_adopted"
@@ -401,6 +412,21 @@ def test_load_records_reads_each_note_and_reading_beside_the_other_records_of_it
             id="a_note_and_a_reading_of_one_id",
         ),
         pytest.param(
+            CUTOFF.replace('"2007-11"', '"November 2007"'),
+            [("records_bad_value", f"{PATH}:note 1")],
+            id="a_cutoff_that_names_no_month",
+        ),
+        pytest.param(
+            CUTOFF.replace('"2007-11"', '"2007-13"'),
+            [("records_bad_value", f"{PATH}:note 1")],
+            id="a_cutoff_of_month_13",
+        ),
+        pytest.param(
+            CUTOFF + CUTOFF.replace("_cutoff", "_cutoff_again").replace("2007-11", "2007-10"),
+            [("records_two_cutoffs", f"{SHA}:qcmr_positions")],
+            id="two_cutoffs_of_one_file_and_table",
+        ),
+        pytest.param(
             READ.replace('reading = "6,589"', 'reading = "6,598"'),
             [("records_bad_value", READING)],
             id="a_reading_that_moves_a_digit_clause_1",
@@ -436,6 +462,13 @@ def test_load_records_refuses_a_note_or_reading_it_cannot_use(
     text: str, expected: list[tuple[str, str]]
 ) -> None:
     assert codes(load_records([(PATH, text)], EMPTY, TABLES)) == expected
+
+
+def test_two_cutoff_notes_of_one_file_for_two_tables_load() -> None:
+    history = CUTOFF.replace("_cutoff", "_cutoff_history").replace("qcmr_positions", HISTORY)
+    loaded = load_records([(PATH, CUTOFF + history)], EMPTY, TABLES)
+    assert isinstance(loaded, RepoRecords)
+    assert [note.table for note in loaded.files[0].notes] == ["qcmr_positions", HISTORY]
 
 
 def test_a_null_reading_and_a_text_layer_reading_with_no_confusable_load() -> None:

@@ -582,9 +582,10 @@ def release_command(
     repo = _snapshot(root, ReleaseStopped)
     previous = load_previous_release(given(deps.public, "the release bucket"))
     checked = check_all(run_parse(deps, repo), repo)
+    notes = tuple(note for file in repo.records.files for note in file.notes)
     datasets = repo.catalog.datasets
     return plan_release(
-        ReleaseInputs(checked, datasets, previous, release_id, created_at, accepted_diff)
+        ReleaseInputs(checked, notes, datasets, previous, release_id, created_at, accepted_diff)
     )
 
 

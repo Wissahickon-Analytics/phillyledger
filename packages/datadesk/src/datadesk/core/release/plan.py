@@ -25,6 +25,7 @@ from datadesk.core.catalog import DatasetSpec
 from datadesk.core.checks.run import CheckedEdition
 from datadesk.core.context import Failed, Parsed, ParsedDocument, Waiting
 from datadesk.core.measures import scope_for
+from datadesk.core.records import EditionNote
 from datadesk.core.release.diff import RowDiff, diff_rows, key_of
 from datadesk.core.release.encode import (
     decode_csv,
@@ -87,6 +88,9 @@ class ReleaseInputs:
     ----------
     checked : tuple[CheckedEdition, ...]
         The editions `check_all` gives, each with its gate.
+    notes : tuple[EditionNote, ...]
+        The notes of every records file, as `check_all` read them. A CUTOFF note moves the
+        scope of its file and table, so the release dates each cell as the check did.
     datasets : tuple[DatasetSpec, ...]
         The catalog's datasets: what each writes, withholds and marks canonical.
     previous : PreviousRelease or None
@@ -104,6 +108,7 @@ class ReleaseInputs:
     """
 
     checked: tuple[CheckedEdition, ...]
+    notes: tuple[EditionNote, ...]
     datasets: tuple[DatasetSpec, ...]
     previous: PreviousRelease | None
     release_id: ReleaseId
@@ -273,7 +278,9 @@ def plan_release(inputs: ReleaseInputs) -> ReleasePlanned | ReleaseBlocked:
         key=lambda e: (e.dataset, e.version.edition.id()),
     )
     specs = sorted(inputs.datasets, key=lambda spec: spec.id)
-    rows = {spec.id: _release_rows(spec, released, _previous(inputs)) for spec in specs}
+    rows = {
+        spec.id: _release_rows(spec, released, _previous(inputs), inputs.notes) for spec in specs
+    }
     diff = diff_rows(_previous(inputs), [row for each in rows.values() for row in each])
     if findings := _findings(inputs, diff, rows):
         return ReleaseBlocked(tuple(sorted(findings)), diff)
@@ -319,7 +326,10 @@ def _previous(inputs: ReleaseInputs) -> tuple[ReleaseRow, ...]:
 
 
 def _release_rows(
-    spec: DatasetSpec, released: Sequence[CheckedEdition], previous: Sequence[ReleaseRow]
+    spec: DatasetSpec,
+    released: Sequence[CheckedEdition],
+    previous: Sequence[ReleaseRow],
+    notes: Sequence[EditionNote],
 ) -> tuple[ReleaseRow, ...]:
     """Return every row one dataset's release holds, with its canonical marks.
 
@@ -341,15 +351,16 @@ def _release_rows(
         and row.edition_id not in fresh
         and (row.edition_id, row.row_key, row.column) not in withheld
     )
-    new = (row for each in released if each.dataset == spec.id for row in _rows(each, spec))
+    new = (row for each in released if each.dataset == spec.id for row in _rows(each, spec, notes))
     return select_canonical(spec.vintage, (*new, *kept))
 
 
-def _rows(edition: CheckedEdition, spec: DatasetSpec) -> tuple[ReleaseRow, ...]:
+def _rows(
+    edition: CheckedEdition, spec: DatasetSpec, notes: Sequence[EditionNote]
+) -> tuple[ReleaseRow, ...]:
     """Write the release rows of each table of an edition whose gate passed.
 
-    Each table's scope is built with no notes. Only a CUTOFF note moves a scope (QCASH-Q41),
-    and the records hold none.
+    Each table's scope reads the CUTOFF note of its file and table, as its parse did.
     """
     tables = tuple(table for document in edition.parsed for table in document.tables)
     proof = proof_of(edition.report, edition.gate, tables)
@@ -358,7 +369,7 @@ def _rows(edition: CheckedEdition, spec: DatasetSpec) -> tuple[ReleaseRow, ...]:
         row
         for document in edition.parsed
         for table, cut in _cut_tables(document)
-        for row in _table_rows(edition, document, table, cut, proof, withheld)
+        for row in _table_rows(edition, document, table, cut, proof, withheld, notes)
     )
 
 
@@ -380,6 +391,7 @@ def _table_rows(
     cut: CutPages,
     proof: ProofMap,
     withheld: frozenset[tuple[RowKey, str]],
+    notes: Sequence[EditionNote],
 ) -> tuple[ReleaseRow, ...]:
     """Write the release rows of one table, with the measures of its era and scope.
 
@@ -390,7 +402,7 @@ def _table_rows(
     """
     table_entry = entry(table.id.name)
     printed = frozenset(column.name for column in table.columns if column.printed)
-    scope, _ = scope_for(edition.version, table.id, printed, ())
+    scope, _ = scope_for(edition.version, table.id, printed, notes)
     eras = {era.name: era for era in table_entry.eras}
     measures = table_entry.measures(eras[table.era], scope)
     return to_release_rows(
