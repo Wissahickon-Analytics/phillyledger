@@ -1,0 +1,558 @@
+# The rows of QCMR Table O-2, General Fund obligations by department, in FY2014 Q3 to FY2026 Q4.
+# A row that names an entity carries no labels: the registry spells it (design section 7.2).
+# A row that some editions do not print has periods for the editions that do. A period starts
+# on the first day of the first quarter that prints the row, and ends on the last day of the
+# last quarter that prints it. A department's component is a breakdown row of its department,
+# told by its label and its parent and never by its font (shape 6). Fact, shape and risk
+# numbers are those of docs/plans/step-08.md.
+table = "qcmr_obligations"
+key_part = "dept"
+root = "line=total_general_fund"
+
+[[row]]
+entity = "phl_defender_association"
+since = "2023-07-01"
+
+[[row]]
+entity = "phl_dept_art_museum"
+
+[[row]]
+entity = "phl_dept_atwater_kent_museum"
+until = "2020-06-30"
+
+[[row]]
+entity = "phl_dept_auditing_city_controllers_office"
+
+[[row]]
+entity = "phl_dept_board_of_ethics"
+
+[[row]]
+entity = "phl_dept_board_of_revision_of_taxes"
+
+[[row]]
+entity = "phl_dept_citizens_police_oversight_commission"
+since = "2025-07-01"
+
+[[row]]
+entity = "phl_dept_city_commissioners_election_board"
+
+[[row]]
+entity = "phl_dept_city_council"
+
+[[row]]
+entity = "phl_dept_city_planning_commission"
+until = "2019-06-30"
+
+[[row]]
+entity = "phl_dept_city_representative"
+periods = [
+  ["", "2021-06-30"],
+  ["2025-07-01", ""],
+]
+
+[[row]]
+entity = "phl_dept_city_treasurer"
+
+[[row]]
+entity = "phl_dept_civil_service_commission"
+
+[[row]]
+entity = "phl_dept_commerce"
+
+[[row]]
+entity = "phl_dept_commerce_convention_center_subsidy"
+
+[[row]]
+entity = "phl_dept_commerce_economic_stimulus"
+
+[[row]]
+entity = "phl_dept_district_attorney"
+
+[[row]]
+entity = "phl_dept_finance"
+
+[[row]]
+entity = "phl_dept_finance_budget_stabilization"
+since = "2018-07-01"
+
+[[row]]
+entity = "phl_dept_finance_community_college_subsidy"
+
+# Employee Benefits prints its components in every edition, Pension-Sales Tax and Pension-Plan
+# 10 from FY2017 Q2, and COVID-19 Funeral Expense in FY2023 and FY2024 (fact 16).
+[[row]]
+entity = "phl_dept_finance_employee_benefits"
+
+[[row]]
+key = "dept=phl_dept_finance_employee_benefits|line=unemployment_compensation"
+kind = "breakdown"
+parent = "dept=phl_dept_finance_employee_benefits"
+labels = ["Unemployment Compensation"]
+
+[[row]]
+key = "dept=phl_dept_finance_employee_benefits|line=employee_disability"
+kind = "breakdown"
+parent = "dept=phl_dept_finance_employee_benefits"
+labels = ["Employee Disability"]
+
+[[row]]
+key = "dept=phl_dept_finance_employee_benefits|line=pension_obligation_bonds"
+kind = "breakdown"
+parent = "dept=phl_dept_finance_employee_benefits"
+labels = ["Pension Obligation Bonds"]
+
+[[row]]
+key = "dept=phl_dept_finance_employee_benefits|line=pension"
+kind = "breakdown"
+parent = "dept=phl_dept_finance_employee_benefits"
+labels = ["Pension"]
+
+[[row]]
+key = "dept=phl_dept_finance_employee_benefits|line=fica"
+kind = "breakdown"
+parent = "dept=phl_dept_finance_employee_benefits"
+labels = ["FICA"]
+
+[[row]]
+key = "dept=phl_dept_finance_employee_benefits|line=flex_cash_payments"
+kind = "breakdown"
+parent = "dept=phl_dept_finance_employee_benefits"
+labels = ["Flex Cash Payments"]
+
+[[row]]
+key = "dept=phl_dept_finance_employee_benefits|line=health_medical"
+kind = "breakdown"
+parent = "dept=phl_dept_finance_employee_benefits"
+labels = ["Health / Medical"]
+
+[[row]]
+key = "dept=phl_dept_finance_employee_benefits|line=group_life_insurance"
+kind = "breakdown"
+parent = "dept=phl_dept_finance_employee_benefits"
+labels = ["Group Life Insurance"]
+
+[[row]]
+key = "dept=phl_dept_finance_employee_benefits|line=group_legal"
+kind = "breakdown"
+parent = "dept=phl_dept_finance_employee_benefits"
+labels = ["Group Legal"]
+
+[[row]]
+key = "dept=phl_dept_finance_employee_benefits|line=tool_allowance"
+kind = "breakdown"
+parent = "dept=phl_dept_finance_employee_benefits"
+labels = ["Tool Allowance"]
+
+[[row]]
+key = "dept=phl_dept_finance_employee_benefits|line=pension_sales_tax"
+kind = "breakdown"
+parent = "dept=phl_dept_finance_employee_benefits"
+labels = ["Pension-Sales Tax"]
+since = "2016-10-01"
+
+[[row]]
+key = "dept=phl_dept_finance_employee_benefits|line=pension_plan_10"
+kind = "breakdown"
+parent = "dept=phl_dept_finance_employee_benefits"
+labels = ["Pension-Plan 10"]
+since = "2016-10-01"
+
+[[row]]
+key = "dept=phl_dept_finance_employee_benefits|line=covid_19_funeral_expense"
+kind = "breakdown"
+parent = "dept=phl_dept_finance_employee_benefits"
+labels = ["COVID-19 Funeral Expense"]
+since = "2022-07-01"
+until = "2024-06-30"
+
+[[row]]
+entity = "phl_dept_finance_hero_scholarship_awards"
+
+[[row]]
+entity = "phl_dept_finance_refunds"
+
+[[row]]
+entity = "phl_dept_finance_reg_32_disability"
+since = "2017-07-01"
+
+[[row]]
+entity = "phl_dept_finance_school_district_contribution"
+
+[[row]]
+entity = "phl_dept_finance_witness_fees"
+
+[[row]]
+entity = "phl_dept_fire"
+
+# The First Judicial District prints its four courts through FY2016 (fact 16).
+[[row]]
+entity = "phl_dept_first_judicial_district"
+
+[[row]]
+key = "dept=phl_dept_first_judicial_district|line=common_pleas_court"
+kind = "breakdown"
+parent = "dept=phl_dept_first_judicial_district"
+labels = ["Common Pleas Court"]
+until = "2016-06-30"
+
+[[row]]
+key = "dept=phl_dept_first_judicial_district|line=office_of_court_administrator"
+kind = "breakdown"
+parent = "dept=phl_dept_first_judicial_district"
+labels = ["Office of Court Administrator"]
+until = "2016-06-30"
+
+[[row]]
+key = "dept=phl_dept_first_judicial_district|line=municipal_court"
+kind = "breakdown"
+parent = "dept=phl_dept_first_judicial_district"
+labels = ["Municipal Court"]
+until = "2016-06-30"
+
+[[row]]
+key = "dept=phl_dept_first_judicial_district|line=traffic_court"
+kind = "breakdown"
+parent = "dept=phl_dept_first_judicial_district"
+labels = ["Traffic Court"]
+until = "2016-06-30"
+
+[[row]]
+entity = "phl_dept_fleet_management"
+
+[[row]]
+entity = "phl_dept_fleet_vehicle_lease_purchase"
+
+[[row]]
+entity = "phl_dept_free_library"
+
+[[row]]
+entity = "phl_dept_historical_commission"
+until = "2019-06-30"
+
+[[row]]
+entity = "phl_dept_human_relations_commission"
+
+# Human Services prints its four divisions through FY2017 (fact 16).
+[[row]]
+entity = "phl_dept_human_services"
+
+[[row]]
+key = "dept=phl_dept_human_services|line=administration_and_management"
+kind = "breakdown"
+parent = "dept=phl_dept_human_services"
+labels = ["Administration & Management"]
+until = "2017-06-30"
+
+[[row]]
+key = "dept=phl_dept_human_services|line=performance_management_and_accountability"
+kind = "breakdown"
+parent = "dept=phl_dept_human_services"
+labels = ["Performance Management & Accountability"]
+until = "2017-06-30"
+
+[[row]]
+key = "dept=phl_dept_human_services|line=juvenile_justice_services"
+kind = "breakdown"
+parent = "dept=phl_dept_human_services"
+labels = ["Juvenile Justice Services"]
+until = "2017-06-30"
+
+[[row]]
+key = "dept=phl_dept_human_services|line=children_and_youth_child_welfare"
+kind = "breakdown"
+parent = "dept=phl_dept_human_services"
+labels = ["Children & Youth (Child Welfare)"]
+until = "2017-06-30"
+
+[[row]]
+entity = "phl_dept_l_and_i_board_of_building_standards"
+
+[[row]]
+entity = "phl_dept_l_and_i_board_of_l_and_i_review"
+
+[[row]]
+entity = "phl_dept_l_and_i_zoning_board_of_adjustment"
+until = "2019-06-30"
+
+[[row]]
+entity = "phl_dept_labor_mayors_office_of"
+
+[[row]]
+entity = "phl_dept_law"
+
+[[row]]
+entity = "phl_dept_licenses_and_inspections"
+
+[[row]]
+entity = "phl_dept_managing_director_legal_services"
+until = "2023-06-30"
+
+[[row]]
+entity = "phl_dept_managing_directors_office"
+
+[[row]]
+entity = "phl_dept_mayors_office"
+
+[[row]]
+entity = "phl_dept_mayors_office_of_community_empowerment_and_oppo"
+since = "2014-07-01"
+
+[[row]]
+entity = "phl_dept_mayors_office_of_transportation_and_utilities"
+until = "2017-09-30"
+
+[[row]]
+entity = "phl_dept_mayors_office_scholarships"
+
+[[row]]
+entity = "phl_dept_mural_arts_program"
+
+[[row]]
+entity = "phl_dept_neighborhood_community_action_centers"
+since = "2025-07-01"
+
+[[row]]
+entity = "phl_dept_office_of_arts_and_culture"
+periods = [
+  ["", "2021-06-30"],
+  ["2024-07-01", ""],
+]
+
+[[row]]
+entity = "phl_dept_office_of_behavioral_health_and_intellectual_dis"
+
+[[row]]
+entity = "phl_dept_office_of_children_and_families"
+since = "2020-07-01"
+until = "2024-06-30"
+
+[[row]]
+entity = "phl_dept_office_of_community_schools_and_pre_k"
+since = "2016-07-01"
+until = "2018-06-30"
+
+[[row]]
+entity = "phl_dept_office_of_education"
+periods = [
+  ["2018-07-01", "2020-06-30"],
+  ["2024-07-01", ""],
+]
+
+[[row]]
+entity = "phl_dept_office_of_homeless_services"
+
+[[row]]
+entity = "phl_dept_office_of_housing_and_community_development"
+until = "2019-06-30"
+
+[[row]]
+entity = "phl_dept_office_of_human_resources"
+
+[[row]]
+entity = "phl_dept_office_of_innovation_and_technology"
+
+[[row]]
+entity = "phl_dept_office_of_planning_and_development"
+since = "2016-07-01"
+until = "2018-06-30"
+
+[[row]]
+entity = "phl_dept_office_of_prison_oversight"
+since = "2025-07-01"
+
+[[row]]
+entity = "phl_dept_office_of_property_assessment"
+
+[[row]]
+entity = "phl_dept_office_of_public_safety"
+since = "2025-07-01"
+
+[[row]]
+entity = "phl_dept_office_of_sustainability"
+since = "2015-07-01"
+
+[[row]]
+entity = "phl_dept_office_of_the_chief_administrative_officer"
+since = "2016-07-01"
+
+[[row]]
+entity = "phl_dept_office_of_the_inspector_general"
+
+[[row]]
+entity = "phl_dept_oit_911"
+since = "2015-07-01"
+
+[[row]]
+entity = "phl_dept_parks_and_recreation"
+
+[[row]]
+entity = "phl_dept_planning_and_development"
+since = "2017-07-01"
+
+[[row]]
+entity = "phl_dept_police"
+
+[[row]]
+entity = "phl_dept_prisons"
+
+[[row]]
+entity = "phl_dept_procurement"
+
+# Public Health prints its eight divisions through FY2017 (fact 16).
+[[row]]
+entity = "phl_dept_public_health"
+
+[[row]]
+key = "dept=phl_dept_public_health|line=ambulatory_health_services"
+kind = "breakdown"
+parent = "dept=phl_dept_public_health"
+labels = ["Ambulatory Health Services"]
+until = "2017-06-30"
+
+[[row]]
+key = "dept=phl_dept_public_health|line=early_childhood_youth_and_womens_health"
+kind = "breakdown"
+parent = "dept=phl_dept_public_health"
+labels = ["Early Childhood, Youth & Women's Health"]
+until = "2017-06-30"
+
+[[row]]
+key = "dept=phl_dept_public_health|line=phila_nursing_home"
+kind = "breakdown"
+parent = "dept=phl_dept_public_health"
+labels = ["Phila. Nursing Home"]
+until = "2017-06-30"
+
+[[row]]
+key = "dept=phl_dept_public_health|line=environmental_protection_services"
+kind = "breakdown"
+parent = "dept=phl_dept_public_health"
+labels = ["Environmental Protection Services"]
+until = "2017-06-30"
+
+[[row]]
+key = "dept=phl_dept_public_health|line=administration_and_support_svcs"
+kind = "breakdown"
+parent = "dept=phl_dept_public_health"
+labels = ["Administration and Support Svcs"]
+until = "2017-06-30"
+
+[[row]]
+key = "dept=phl_dept_public_health|line=medical_examiners_office"
+kind = "breakdown"
+parent = "dept=phl_dept_public_health"
+labels = ["Medical Examiner's Office"]
+until = "2017-06-30"
+
+[[row]]
+key = "dept=phl_dept_public_health|line=infectious_disease_control"
+kind = "breakdown"
+parent = "dept=phl_dept_public_health"
+labels = ["Infectious Disease Control"]
+until = "2017-06-30"
+
+[[row]]
+key = "dept=phl_dept_public_health|line=chronic_disease_control"
+kind = "breakdown"
+parent = "dept=phl_dept_public_health"
+labels = ["Chronic Disease Control"]
+until = "2017-06-30"
+
+[[row]]
+entity = "phl_dept_public_property"
+
+[[row]]
+entity = "phl_dept_public_property_septa_subsidy"
+
+[[row]]
+entity = "phl_dept_public_property_space_rentals"
+
+[[row]]
+entity = "phl_dept_public_property_utilities"
+
+[[row]]
+entity = "phl_dept_records"
+
+[[row]]
+entity = "phl_dept_register_of_wills"
+
+[[row]]
+entity = "phl_dept_revenue"
+
+[[row]]
+entity = "phl_dept_sheriff"
+
+[[row]]
+entity = "phl_dept_sinking_fund_commission"
+
+[[row]]
+entity = "phl_dept_streets"
+until = "2016-06-30"
+
+[[row]]
+entity = "phl_dept_streets_disposal"
+since = "2018-07-01"
+
+[[row]]
+entity = "phl_dept_streets_sanitation"
+periods = [
+  ["", "2016-06-30"],
+  ["2025-07-01", ""],
+]
+
+[[row]]
+entity = "phl_dept_youth_commission"
+until = "2017-09-30"
+
+[[row]]
+entity = "phl_finance_federal_grant_reserve"
+since = "2017-07-01"
+until = "2021-06-30"
+
+[[row]]
+entity = "phl_finance_federal_reserve"
+since = "2024-07-01"
+
+[[row]]
+entity = "phl_finance_housing_trust_payment"
+since = "2022-07-01"
+
+[[row]]
+entity = "phl_finance_indemnities"
+
+[[row]]
+entity = "phl_finance_recession_reserve"
+since = "2021-07-01"
+until = "2024-06-30"
+
+# Streets prints the group Streets with Sanitation in FY2017 to FY2025 (85-6).
+[[row]]
+entity = "phl_group_streets_sanitation"
+since = "2016-07-01"
+until = "2025-06-30"
+
+# In FY2026 the Managing Director's row for the Commission prints beside the Commission's own
+# row, and each keeps an entity of its own (risk 5).
+[[row]]
+entity = "phl_managing_director_citizens_police_oversight_commission"
+since = "2022-07-01"
+
+[[row]]
+entity = "phl_managing_director_clean_and_green"
+since = "2024-07-01"
+
+[[row]]
+entity = "phl_managing_director_public_safety"
+since = "2024-07-01"
+
+# Fund balance adjustments that will be assigned to departments later, a line of the total.
+[[row]]
+key = "line=unassigned"
+labels = ["Unassigned"]
+since = "2025-07-01"
+until = "2025-12-31"
+
+[[row]]
+key = "line=total_general_fund"
+kind = "total"
+labels = ["TOTAL GENERAL FUND"]

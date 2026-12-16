@@ -156,7 +156,12 @@ def test_run_parse_reads_each_file_the_cache_lacks_once_and_parses_it() -> None:
     )
     root = RowKey.of(line="total_all_funds")
     total = RowSource(root, RowKind.TOTAL, SchemaLabels(("TOTAL ALL FUNDS",)))
-    rows = (RowSchemaSource("qcmr_positions", (total,), root=root),)
+    fund = RowKey.of(line="total_general_fund")
+    general = RowSource(fund, RowKind.TOTAL, SchemaLabels(("TOTAL GENERAL FUND",)))
+    rows = (
+        RowSchemaSource("qcmr_positions", (total,), root=root),
+        RowSchemaSource("qcmr_obligations", (general,), root=fund),
+    )
     repo = RepoSnapshot(
         SourceCatalog(()), ArchiveIndex((version,)), Registry((), (), ()), rows, RepoRecords(())
     )
@@ -166,10 +171,13 @@ def test_run_parse_reads_each_file_the_cache_lacks_once_and_parses_it() -> None:
     second = run_parse(deps, repo)
     assert len(reader.kept) == 1
     assert first == second
-    (parsed,) = first
-    assert (parsed.version, parsed.table) == (version, "qcmr_positions")
-    assert [page.number for page in parsed.doc.pages] == [1, 2]
-    assert isinstance(parsed.result, Failed)
+    assert [(parsed.version, parsed.table) for parsed in first] == [
+        (version, "qcmr_positions"),
+        (version, "qcmr_obligations"),
+    ]
+    for parsed in first:
+        assert [page.number for page in parsed.doc.pages] == [1, 2]
+        assert isinstance(parsed.result, Failed)
 
 
 def cached(*jobs: WordJob) -> DictCache:

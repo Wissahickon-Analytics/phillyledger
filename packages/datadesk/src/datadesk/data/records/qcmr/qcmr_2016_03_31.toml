@@ -1,0 +1,43 @@
+[[note]]
+id = "qcmr_2016_03_31_oit_911_projection_vs_adopted_blank"
+kind = "blank_cell"
+doc_sha256 = "068ba57ffd631b314ef88ffde5501e53f10221f697ab8c14561c152d77436c38"
+table = "qcmr_obligations"
+page = 20
+printed = "Office of Innovation and Technology-911"
+value = "projection_vs_adopted"
+row = "dept=phl_dept_oit_911"
+reason = "Table O-2 prints 30,502,878 as the row's adopted budget, target budget and current projection, and no number under either Projection (Over) Under column, while the rows above and below print both. The S8-B build saw the blank on a 200 dpi crop of the page on December 15, 2026 (docs/plans/step-08.md, S8-B)."
+
+[[note]]
+id = "qcmr_2016_03_31_oit_911_projection_vs_target_blank"
+kind = "blank_cell"
+doc_sha256 = "068ba57ffd631b314ef88ffde5501e53f10221f697ab8c14561c152d77436c38"
+table = "qcmr_obligations"
+page = 20
+printed = "Office of Innovation and Technology-911"
+value = "projection_vs_target"
+row = "dept=phl_dept_oit_911"
+reason = "Table O-2 prints 30,502,878 as the row's adopted budget, target budget and current projection, and no number under either Projection (Over) Under column, while the rows above and below print both. The S8-B build saw the blank on a 200 dpi crop of the page on December 15, 2026 (docs/plans/step-08.md, S8-B)."
+
+[[note]]
+id = "qcmr_2016_03_31_sustainability_projection_vs_adopted_blank"
+kind = "blank_cell"
+doc_sha256 = "068ba57ffd631b314ef88ffde5501e53f10221f697ab8c14561c152d77436c38"
+table = "qcmr_obligations"
+page = 20
+printed = "Office of Sustainability"
+value = "projection_vs_adopted"
+row = "dept=phl_dept_office_of_sustainability"
+reason = "Table O-2 prints 835,327 as the row's adopted budget, target budget and current projection, and no number under either Projection (Over) Under column, while the rows above and below print both. The S8-B build saw the blank on a 200 dpi crop of the page on December 15, 2026 (docs/plans/step-08.md, S8-B)."
+
+[[note]]
+id = "qcmr_2016_03_31_sustainability_projection_vs_target_blank"
+kind = "blank_cell"
+doc_sha256 = "068ba57ffd631b314ef88ffde5501e53f10221f697ab8c14561c152d77436c38"
+table = "qcmr_obligations"
+page = 20
+printed = "Office of Sustainability"
+value = "projection_vs_target"
+row = "dept=phl_dept_office_of_sustainability"
+reason = "Table O-2 prints 835,327 as the row's adopted budget, target budget and current projection, and no number under either Projection (Over) Under column, while the rows above and below print both. The S8-B build saw the blank on a 200 dpi crop of the page on December 15, 2026 (docs/plans/step-08.md, S8-B)."

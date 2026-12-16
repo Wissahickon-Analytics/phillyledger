@@ -24,6 +24,7 @@ from datadesk.shell.loaders.rows import load_row_schema
 
 REPO = Path(__file__).parents[4]
 ROWS_FILE = f"{ROWS_PATH}/qcmr_positions.toml"
+OBLIGATIONS_ROWS_FILE = f"{ROWS_PATH}/qcmr_obligations.toml"
 REGISTRY_FILE = f"{REGISTRY_PATH}/departments.toml"
 RECORDS_FILE = f"{RECORDS_PATH}/qcmr/qcmr_2007_12_31.toml"
 ACKS_FILE = f"{ACKS_PATH}/qcmr_positions/qcmr_2010_12_31.toml"
@@ -57,11 +58,14 @@ def test_gather_repo_loads_the_catalog_the_index_the_registry_the_rows_records_a
     assert repo.catalog == load_catalog(text(CATALOG_PATH))
     assert repo.index == parse_index(text(INDEX_PATH))
     assert repo.registry == load_registry(texts(REGISTRY_PATH))
-    assert repo.rows == (load_row_schema("qcmr_positions", text(ROWS_FILE)),)
-    tables = frozenset({"qcmr_positions", "bib_history"})
+    assert repo.rows == (
+        load_row_schema("qcmr_obligations", text(OBLIGATIONS_ROWS_FILE)),
+        load_row_schema("qcmr_positions", text(ROWS_FILE)),
+    )
+    tables = frozenset({"qcmr_positions", "qcmr_obligations", "bib_history"})
     assert repo.records == load_records(texts(RECORDS_PATH), repo.index, tables)
     assert Counter(file.stem.split("_", 1)[0] for file in repo.records.files) == {
-        "qcmr": 26,
+        "qcmr": 29,
         "bib": 8,
     }
     assert (ACKS_FILE, text(ACKS_FILE)) in texts(ACKS_PATH)
@@ -70,6 +74,8 @@ def test_gather_repo_loads_the_catalog_the_index_the_registry_the_rows_records_a
         ("bib_obligation_history", "bib_2009_06_30_adopted"),
         ("bib_obligation_history", "bib_2010_06_30_adopted"),
         ("bib_obligation_history", "bib_2012_06_30_adopted"),
+        ("qcmr_obligations", "qcmr_2014_03_31"),
+        ("qcmr_obligations", "qcmr_2018_03_31"),
         ("qcmr_positions", "qcmr_2007_09_30"),
         ("qcmr_positions", "qcmr_2007_12_31"),
         ("qcmr_positions", "qcmr_2008_03_31"),

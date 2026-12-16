@@ -13,7 +13,7 @@ from checkedtables.words import Document
 from datadesk.core.context import ParseContext, ParseResult
 from datadesk.core.domain import Period
 from datadesk.core.measures import MeasureSet, Scope
-from datadesk.core.tables import bib_history, qcmr_positions
+from datadesk.core.tables import bib_history, qcmr_obligations, qcmr_positions
 
 
 @dataclass(frozen=True, slots=True)
@@ -57,6 +57,15 @@ TABLES: tuple[TableEntry, ...] = (
         qcmr_positions.checks_for,
         qcmr_positions.ERAS,
         qcmr_positions.measures,
+    ),
+    TableEntry(
+        qcmr_obligations.TABLE,
+        "qcmr_obligations",
+        "qcmr",
+        qcmr_obligations.parse,
+        qcmr_obligations.checks_for,
+        qcmr_obligations.ERAS,
+        qcmr_obligations.measures,
     ),
     TableEntry(
         bib_history.TABLE,
