@@ -5498,7 +5498,7 @@ spellings (change 11).
 | Table | Schema form | `RowKey` parts | Shared parts resolved in the registry |
 |---|---|---|---|
 | QCMR P-1 | closed, by period, root `line=total_all_funds` | `dept` or `group`, `breakdown` for Civilian and Uniform, `line` for the grand total | department (labels from the registry) |
-| QCMR O-2 | closed, by period, root `line=total_general_fund` | `dept` (a department, or a line printed under one with that department as its parent, as the four courts of the First Judicial District), `line` for `unassigned` and the total | department (names scoped to the table, and table-scoped aliases) |
+| QCMR O-2 | closed, by period, root `line=total_general_fund` | `dept`, with `line` for a component under its department, for `unassigned` and for the total | department (names scoped to the table, and table-scoped aliases) |
 | QCMR O-3 | grammar plus a per-era sub-block list | `section`, `metric` (positions, class_100, overtime) | department |
 | QCMR cash | closed, by period, with `within` blocks | `grid` (revenue, expense, lifecycle, balances), `line`, `memo` | tax concept (link only) |
 | Collections City | closed, with blocks | `block` (fund scope), `tax` or `line`, `cohort` (current, prior) | tax concept (link only) |
