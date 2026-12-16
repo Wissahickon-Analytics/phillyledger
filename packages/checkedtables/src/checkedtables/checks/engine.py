@@ -262,8 +262,8 @@ class _Rule:
         Whether a failure blocks the gate.
     missing_total : Outcome
         The outcome when the total has no value over parts that give a value other than zero
-        and its cell is not `Unreadable`: MISSING_OPERAND for a row relation, MISSING_TOTAL for
-        the others.
+        and its cell is not `Unreadable`: MISSING_OPERAND for a row relation, but MISSING_TOTAL
+        for one whose total is a blank of a sparse column, and MISSING_TOTAL for the others.
     """
 
     combine: _Sum | _Quotient
@@ -391,17 +391,16 @@ def _instances(check: Check, tables: Sequence[Table]) -> Iterable[_Instance]:
     """Expand a check into its instances, as design section 8.2 item 1 gives each relation."""
     match check:
         case RowSum():
-            rule = _row_rule(check)
             for key, total, parts in _rows(check.id, check.rows, check.total, check.parts, tables):
                 summed = tuple((part, 1) for part in parts if not _sparse_blank(part, tables))
-                yield _Instance(key, total, summed, rule)
+                yield _Instance(key, total, summed, _row_rule(check, total, tables))
         case RowDifference():
-            rule = _row_rule(check)
             columns = (check.minuend, check.subtrahend)
             for key, total, (minuend, subtrahend) in _rows(
                 check.id, check.rows, check.result, columns, tables
             ):
-                yield _Instance(key, total, ((minuend, 1), (subtrahend, -1)), rule)
+                parts = ((minuend, 1), (subtrahend, -1))
+                yield _Instance(key, total, parts, _row_rule(check, total, tables))
         case Ratio():
             columns = (check.numerator, check.denominator)
             for key, total, (numerator, denominator) in _rows(
@@ -517,9 +516,15 @@ def _cells_equal(check: CellsEqual, tables: Sequence[Table]) -> Iterable[_Instan
         yield _Instance(key, total, parts, _column_rule(check))
 
 
-def _row_rule(check: RowSum | RowDifference) -> _Rule:
-    """Return the rule of a row sum or difference, whose missing total is MISSING_OPERAND."""
-    return _Rule(_Sum(), _tolerance(check.tolerance), check.severity, Outcome.MISSING_OPERAND)
+def _row_rule(check: RowSum | RowDifference, total: Operand, tables: Sequence[Table]) -> _Rule:
+    """Return the rule of a row sum or difference in the row of one total.
+
+    Its missing total is MISSING_OPERAND, since a blank total of a dense column already stops
+    its edition as a blank with no note. A blank total of a sparse column needs no note, so
+    there it is MISSING_TOTAL, as a column sum's is (follow-up 2 of pull request 105).
+    """
+    missing = Outcome.MISSING_TOTAL if _sparse_blank(total, tables) else Outcome.MISSING_OPERAND
+    return _Rule(_Sum(), _tolerance(check.tolerance), check.severity, missing)
 
 
 def _column_rule(check: ColumnSum | ChildrenSum | CellsEqual) -> _Rule:
@@ -706,7 +711,7 @@ def _evidence(amount: Amount) -> Evidence:
 
 
 def _sparse_blank(operand: Operand, tables: Sequence[Table]) -> bool:
-    """Return whether a part is a blank cell of a column its table declares sparse (fact 12).
+    """Return whether an operand is a blank cell of a column its table declares sparse (fact 12).
 
     Such a cell holds nothing, so a `RowSum` or a `ColumnSum` leaves it out as `PlusIfPrinted`
     leaves out a row.

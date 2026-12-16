@@ -5672,7 +5672,10 @@ that passed in every edition. The owner promotes one by changing its severity in
 5. Outcome, in this order:
    - the total and every part have no value: no instance (an empty Sub-Total, SUPOP-Q23);
    - a required part has no value: `MISSING_OPERAND`, never a failure, never zero;
-   - the total has no value in a row relation: `MISSING_OPERAND`;
+   - the total has no value in a row relation: `MISSING_OPERAND`, since a blank of a dense
+     column already stops its edition as a blank with no note. A row relation whose total is a
+     blank cell of a column its table declares sparse, which needs no note, takes the two rules
+     below for its total, as a `ColumnSum` does (follow-up 2 of pull request 105);
    - the total has no value in a `ColumnSum`, `ChildrenSum` or `CellsEqual` because its cell is
      `Unreadable`: `MISSING_OPERAND`. An unreadable total is a fault of the reading, not of the
      source. A parse finding stops it, or a null reading accepts it and leaves the sums that

@@ -151,3 +151,10 @@ to `docs/plans/step-08.md`.
 - **The canary serves no O-3 page** (S8-C). As for O-2, `canary.py` drops
   `qcmr_personal_services` from the catalog it writes, so the golden manifest holds. S8-J gives
   it O-3's pages.
+- **A row relation's blank sparse total is a missing total** (S8-D, follow-up 2 of pull request
+  105). A `RowSum` or `RowDifference` whose total was a blank cell of a sparse column gave
+  `MISSING_OPERAND` over valued parts, and a sparse blank needs no note, so the edition passed
+  with no value in that total. Now it gives `MISSING_TOTAL` when the parts give a value other than
+  zero, as a `ColumnSum` does, and `MISSING_OPERAND` when they give zero.
+  `test_a_row_total_blank_in_a_sparse_column_over_valued_parts_is_a_missing_total` failed at
+  `3a2ce98`. No table before the cash pages declares a sparse column. Section 8.2 item 5.
