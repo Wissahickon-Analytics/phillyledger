@@ -28,44 +28,55 @@ def prints_band(tag: str) -> Callable[[str], bool]:
     return lambda text: band.search(text) is not None
 
 
-def title_findings(cut: CutPages, ctx: ParseContext, subject: str) -> tuple[Finding, ...]:
-    """Hold the title and the year headings of each page of a table to the edition.
+def period_findings(cut: CutPages, ctx: ParseContext, subject: str) -> tuple[Finding, ...]:
+    """Hold the period end that each page's title prints to the edition's.
 
-    A page prints ``FOR THE PERIOD ENDING MARCH 31, 2014`` under its title, and may print
-    ``FISCAL YEAR 2014`` over its groups and ``FY 13`` or ``FY 2015`` over the prior year's
-    actual. A page that prints another date after PERIOD ENDING is a BLOCK ``period_mismatch``
-    finding on that page. A FISCAL YEAR heading that is not the edition's fiscal year, or an
-    FY caption that is not the year before it, is a BLOCK ``heading_mismatch``. A page that
-    prints no date and no heading gives no finding of its own. When no page prints a date, a
-    file whose cover confirmed no period at fetch, as a scan's, is a BLOCK
-    ``period_unconfirmed`` finding.
+    A page prints ``FOR THE PERIOD ENDING MARCH 31, 2014`` under its title, and Table O-3 of
+    some editions of FY2021 Q3 to FY2025 Q1 prints its month in title case, as ``September 30,
+    2021``. A page that prints another date after PERIOD ENDING, in either case, is a BLOCK
+    ``period_mismatch`` finding on that page, and a page that prints no date gives no finding of
+    its own. When no page prints a date, a file whose cover confirmed no period at fetch, as a
+    scan's, is a BLOCK ``period_unconfirmed`` finding.
     """
     end = ctx.period.end
     month = next(name for name, number in MONTHS.items() if number == end.month)
     expected = f"{month.upper()} {end.day}, {end.year}"
-    prior = {str(ctx.fiscal_year - 1), f"{(ctx.fiscal_year - 1) % 100:02d}"}
-
-    def block(code: str, message: str, page: int | None = None) -> Finding:
-        return Finding(Severity.BLOCK, code, subject, message, page, ctx.version.sha256)
-
     findings: list[Finding] = []
     dated = False
     for page in cut.pages:
-        texts = [line.text for line in page.header]
-        dates = [found[1] for text in texts if (found := _PERIOD_ENDING.search(text))]
-        years = {int(year) for text in texts for year in _FISCAL_YEAR.findall(text)}
-        priors = {year for text in texts for year in _PRIOR_YEAR.findall(text)}
-        if any(date != expected for date in dates):
+        dates = [found[1] for line in page.header if (found := _PERIOD_ENDING.search(line.text))]
+        if any(date.upper() != expected for date in dates):
             message = f"the title prints {', '.join(dates)}, not {expected}"
-            findings.append(block("period_mismatch", message, page.number))
-        if years - {ctx.fiscal_year}:
-            message = f"the headings print fiscal years {sorted(years)}, not {ctx.fiscal_year}"
-            findings.append(block("heading_mismatch", message, page.number))
-        if priors - prior:
-            message = f"the prior year prints as FY {', '.join(sorted(priors))}"
-            findings.append(block("heading_mismatch", message, page.number))
+            findings.append(_block(ctx, subject, "period_mismatch", message, page.number))
         dated = dated or bool(dates)
     if not dated and ctx.version.printed_period is None:
         message = "no page prints the period end, and the cover confirmed none"
-        findings.append(block("period_unconfirmed", message))
+        findings.append(_block(ctx, subject, "period_unconfirmed", message, None))
     return tuple(findings)
+
+
+def title_findings(cut: CutPages, ctx: ParseContext, subject: str) -> tuple[Finding, ...]:
+    """Hold the title and the year headings of each page of a table to the edition.
+
+    The title's date is held as `period_findings` holds it. A page may also print ``FISCAL
+    YEAR 2014`` over its groups and ``FY 13`` or ``FY 2015`` over the prior year's actual. A
+    FISCAL YEAR heading that is not the edition's fiscal year, or an FY caption that is not the
+    year before it, is a BLOCK ``heading_mismatch`` on its page.
+    """
+    prior = {str(ctx.fiscal_year - 1), f"{(ctx.fiscal_year - 1) % 100:02d}"}
+    findings = list(period_findings(cut, ctx, subject))
+    for page in cut.pages:
+        texts = [line.text for line in page.header]
+        years = {int(year) for text in texts for year in _FISCAL_YEAR.findall(text)}
+        priors = {year for text in texts for year in _PRIOR_YEAR.findall(text)}
+        if years - {ctx.fiscal_year}:
+            message = f"the headings print fiscal years {sorted(years)}, not {ctx.fiscal_year}"
+            findings.append(_block(ctx, subject, "heading_mismatch", message, page.number))
+        if priors - prior:
+            message = f"the prior year prints as FY {', '.join(sorted(priors))}"
+            findings.append(_block(ctx, subject, "heading_mismatch", message, page.number))
+    return tuple(findings)
+
+
+def _block(ctx: ParseContext, subject: str, code: str, message: str, page: int | None) -> Finding:
+    return Finding(Severity.BLOCK, code, subject, message, page, ctx.version.sha256)

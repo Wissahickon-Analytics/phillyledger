@@ -1,0 +1,177 @@
+[[acknowledgment]]
+id = "qcmr-personal-services-fy2022-q1-total-general-fund-overtime-projection-vs-adopted-difference"
+kind = "source_arithmetic"
+reason = "On page 32, TOTAL GENERAL FUND prints 373,284 as its Class 100 Overtime under Departmental Projection (Over) Under Adopted Budget, and its Adopted Budget 185,786,679 less its Year End Departmental Projection 185,413,396 is 373,283, a residual of +1 (fact 21 of docs/plans/step-08.md)."
+reviewed_by = "S8-C"
+reviewed_on = 2026-12-15
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "7c4a2e5abb00a5084cdb24fb35325cd1f2cdee42cfd9b30cf7c62c46c2f22918"
+  check = "projection_vs_adopted"
+  table = "qcmr_personal_services"
+  row = "line=total_general_fund|metric=overtime"
+  column = "projection_vs_adopted"
+  residual = "1"
+  page = 32
+  operands = [
+    ["qcmr_personal_services", "line=total_general_fund|metric=overtime", "projection_vs_adopted", "373284"],
+    ["qcmr_personal_services", "line=total_general_fund|metric=overtime", "adopted", "185786679"],
+    ["qcmr_personal_services", "line=total_general_fund|metric=overtime", "projection", "185413396"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-personal-services-fy2022-q1-total-general-fund-overtime-projection-vs-adopted-sum"
+kind = "source_arithmetic"
+reason = "On page 32, TOTAL GENERAL FUND prints 373,284 as its Class 100 Overtime under Departmental Projection (Over) Under Adopted Budget, and the 49 department blocks above it add to 373,283, a residual of +1 (fact 21 of docs/plans/step-08.md)."
+reviewed_by = "S8-C"
+reviewed_on = 2026-12-15
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "7c4a2e5abb00a5084cdb24fb35325cd1f2cdee42cfd9b30cf7c62c46c2f22918"
+  check = "departments_add_up"
+  table = "qcmr_personal_services"
+  row = "line=total_general_fund|metric=overtime"
+  column = "projection_vs_adopted"
+  residual = "1"
+  page = 32
+  operands = [
+    ["qcmr_personal_services", "line=total_general_fund|metric=overtime", "projection_vs_adopted", "373284"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_auditing_city_controllers_office", "projection_vs_adopted", "0"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_board_of_ethics", "projection_vs_adopted", "0"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_board_of_revision_of_taxes", "projection_vs_adopted", "-3000"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_city_commissioners_election_board", "projection_vs_adopted", "0"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_city_council", "projection_vs_adopted", "0"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_city_representative", "projection_vs_adopted", "0"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_city_treasurer", "projection_vs_adopted", "-32068"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_civil_service_commission", "projection_vs_adopted", "0"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_commerce", "projection_vs_adopted", "0"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_district_attorney", "projection_vs_adopted", "0"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_finance", "projection_vs_adopted", "-52430"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_finance_reg_32_disability", "projection_vs_adopted", "0"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_fire", "projection_vs_adopted", "0"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_first_judicial_district", "projection_vs_adopted", "0"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_fleet_management", "projection_vs_adopted", "0"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_free_library", "projection_vs_adopted", "800000"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_human_relations_commission", "projection_vs_adopted", "0"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_human_services", "projection_vs_adopted", "0"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_l_and_i_board_of_building_standards", "projection_vs_adopted", "0"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_l_and_i_board_of_l_and_i_review", "projection_vs_adopted", "-2300"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_labor_mayors_office_of", "projection_vs_adopted", "30000"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_law", "projection_vs_adopted", "0"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_licenses_and_inspections", "projection_vs_adopted", "150000"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_managing_directors_office", "projection_vs_adopted", "120000"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_mayors_office", "projection_vs_adopted", "0"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_mayors_office_of_community_empowerment_and_oppo", "projection_vs_adopted", "0"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_mural_arts_program", "projection_vs_adopted", "0"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_office_of_arts_and_culture", "projection_vs_adopted", "0"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_office_of_behavioral_health_and_intellectual_dis", "projection_vs_adopted", "-71237"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_office_of_children_and_families", "projection_vs_adopted", "0"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_office_of_homeless_services", "projection_vs_adopted", "0"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_office_of_human_resources", "projection_vs_adopted", "-88000"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_office_of_innovation_and_technology", "projection_vs_adopted", "0"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_office_of_property_assessment", "projection_vs_adopted", "30000"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_office_of_sustainability", "projection_vs_adopted", "0"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_office_of_the_chief_administrative_officer", "projection_vs_adopted", "0"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_office_of_the_inspector_general", "projection_vs_adopted", "0"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_parks_and_recreation", "projection_vs_adopted", "0"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_planning_and_development", "projection_vs_adopted", "-19482"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_police", "projection_vs_adopted", "0"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_prisons", "projection_vs_adopted", "0"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_procurement", "projection_vs_adopted", "-2000"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_public_health", "projection_vs_adopted", "0"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_public_property", "projection_vs_adopted", "0"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_records", "projection_vs_adopted", "-136200"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_register_of_wills", "projection_vs_adopted", "0"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_revenue", "projection_vs_adopted", "100000"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_sheriff", "projection_vs_adopted", "-450000"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_group_streets_sanitation", "projection_vs_adopted", "0"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-personal-services-fy2022-q1-total-general-fund-overtime-projection-vs-target-difference"
+kind = "source_arithmetic"
+reason = "On page 32, TOTAL GENERAL FUND prints 373,284 as its Class 100 Overtime under Departmental Projection (Over) Under Target Budget, and its Target Budget 185,786,679 less its Year End Departmental Projection 185,413,396 is 373,283, a residual of +1 (fact 21 of docs/plans/step-08.md)."
+reviewed_by = "S8-C"
+reviewed_on = 2026-12-15
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "7c4a2e5abb00a5084cdb24fb35325cd1f2cdee42cfd9b30cf7c62c46c2f22918"
+  check = "projection_vs_target"
+  table = "qcmr_personal_services"
+  row = "line=total_general_fund|metric=overtime"
+  column = "projection_vs_target"
+  residual = "1"
+  page = 32
+  operands = [
+    ["qcmr_personal_services", "line=total_general_fund|metric=overtime", "projection_vs_target", "373284"],
+    ["qcmr_personal_services", "line=total_general_fund|metric=overtime", "projection", "185413396"],
+    ["qcmr_personal_services", "line=total_general_fund|metric=overtime", "target", "185786679"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-personal-services-fy2022-q1-total-general-fund-overtime-projection-vs-target-sum"
+kind = "source_arithmetic"
+reason = "On page 32, TOTAL GENERAL FUND prints 373,284 as its Class 100 Overtime under Departmental Projection (Over) Under Target Budget, and the 49 department blocks above it add to 373,283, a residual of +1 (fact 21 of docs/plans/step-08.md)."
+reviewed_by = "S8-C"
+reviewed_on = 2026-12-15
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "7c4a2e5abb00a5084cdb24fb35325cd1f2cdee42cfd9b30cf7c62c46c2f22918"
+  check = "departments_add_up"
+  table = "qcmr_personal_services"
+  row = "line=total_general_fund|metric=overtime"
+  column = "projection_vs_target"
+  residual = "1"
+  page = 32
+  operands = [
+    ["qcmr_personal_services", "line=total_general_fund|metric=overtime", "projection_vs_target", "373284"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_auditing_city_controllers_office", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_board_of_ethics", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_board_of_revision_of_taxes", "projection_vs_target", "-3000"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_city_commissioners_election_board", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_city_council", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_city_representative", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_city_treasurer", "projection_vs_target", "-32068"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_civil_service_commission", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_commerce", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_district_attorney", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_finance", "projection_vs_target", "-52430"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_finance_reg_32_disability", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_fire", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_first_judicial_district", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_fleet_management", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_free_library", "projection_vs_target", "800000"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_human_relations_commission", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_human_services", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_l_and_i_board_of_building_standards", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_l_and_i_board_of_l_and_i_review", "projection_vs_target", "-2300"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_labor_mayors_office_of", "projection_vs_target", "30000"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_law", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_licenses_and_inspections", "projection_vs_target", "150000"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_managing_directors_office", "projection_vs_target", "120000"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_mayors_office", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_mayors_office_of_community_empowerment_and_oppo", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_mural_arts_program", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_office_of_arts_and_culture", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_office_of_behavioral_health_and_intellectual_dis", "projection_vs_target", "-71237"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_office_of_children_and_families", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_office_of_homeless_services", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_office_of_human_resources", "projection_vs_target", "-88000"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_office_of_innovation_and_technology", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_office_of_property_assessment", "projection_vs_target", "30000"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_office_of_sustainability", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_office_of_the_chief_administrative_officer", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_office_of_the_inspector_general", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_parks_and_recreation", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_planning_and_development", "projection_vs_target", "-19482"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_police", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_prisons", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_procurement", "projection_vs_target", "-2000"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_public_health", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_public_property", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_records", "projection_vs_target", "-136200"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_register_of_wills", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_revenue", "projection_vs_target", "100000"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_sheriff", "projection_vs_target", "-450000"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_group_streets_sanitation", "projection_vs_target", "0"],
+  ]

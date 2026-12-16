@@ -1,0 +1,138 @@
+# Spellings that hold in Table O-3 alone, in its 50 text editions. O-3 prints a department's
+# name as its block's heading, and a name that wraps is read whole (shape 5 of
+# docs/plans/step-08.md).
+
+[[alias]]
+entity = "phl_dept_auditing_city_controllers_office"
+label = "Auditing"
+tables = ["qcmr_personal_services"]
+last_fy = 2023
+
+[[alias]]
+entity = "phl_dept_city_commissioners_election_board"
+label = "City Commissioners"
+tables = ["qcmr_personal_services"]
+last_fy = 2023
+
+[[alias]]
+entity = "phl_dept_managing_directors_office"
+label = "Managing Director"
+tables = ["qcmr_personal_services"]
+last_fy = 2022
+
+[[alias]]
+entity = "phl_dept_commerce"
+label = "Commerce"
+tables = ["qcmr_personal_services"]
+last_fy = 2023
+
+[[alias]]
+entity = "phl_dept_labor_mayors_office_of"
+label = "Labor Relations"
+tables = ["qcmr_personal_services"]
+last_fy = 2016
+
+[[alias]]
+entity = "phl_dept_labor_mayors_office_of"
+label = "Labor"
+tables = ["qcmr_personal_services"]
+first_fy = 2017
+last_fy = 2020
+
+[[alias]]
+entity = "phl_dept_office_of_the_chief_administrative_officer"
+label = "Office of the Chief Administrative Officer"
+tables = ["qcmr_personal_services"]
+first_fy = 2018
+last_fy = 2020
+
+[[alias]]
+entity = "phl_dept_neighborhood_community_action_centers"
+label = "Mayor's Office-Neighborhood Community Action Centers"
+tables = ["qcmr_personal_services"]
+first_fy = 2026
+
+[[alias]]
+entity = "phl_dept_fleet_management"
+label = "Fleet Management"
+tables = ["qcmr_personal_services"]
+editions = [
+  "7c4a2e5abb00a5084cdb24fb35325cd1f2cdee42cfd9b30cf7c62c46c2f22918",
+]
+
+[[alias]]
+entity = "phl_dept_office_of_arts_and_culture"
+label = "Creative Philadelphia"
+tables = ["qcmr_personal_services"]
+editions = [
+  "0e6895f1cc3fa8476761cf71decc930a473f7be48662b11fdfa8663f94eeb63f",
+  "fdae8df31b0d7144557d5a803b1eb5f0a969ee43b60a55960db71b7e77e4afdd",
+]
+
+# Two headings that wrap, read whole: "Mayor's Office of Community" over "Empowerment and
+# Opportunity", and "Office of Behavioral Health and" over "Intellectual disAbility".
+[[alias]]
+entity = "phl_dept_mayors_office_of_community_empowerment_and_oppo"
+label = "Mayor's Office of Community Empowerment and Opportunity"
+tables = ["qcmr_personal_services"]
+
+[[alias]]
+entity = "phl_dept_office_of_behavioral_health_and_intellectual_dis"
+label = "Office of Behavioral Health and Intellectual disAbility"
+tables = ["qcmr_personal_services"]
+
+# FY2017 Q1 prints "Office of the Chief Admnistrative" over "Officer" on page 32.
+[[alias]]
+entity = "phl_dept_office_of_the_chief_administrative_officer"
+label = "Office of the Chief Admnistrative Officer"
+tables = ["qcmr_personal_services"]
+editions = [
+  "a3128e97601cf40508dc4981b51508d355f8582ef30e1c2fc710d4c16660baca",
+]
+
+[[alias]]
+entity = "phl_dept_finance_reg_32_disability"
+label = "Finance-Reg #32 Disability"
+tables = ["qcmr_personal_services"]
+first_fy = 2018
+
+# From FY2016 to FY2025 Streets prints one block, which FY2016 and FY2017 split into Sanitation
+# and Transportation below it. It is the group Streets with Sanitation, as in Table O-2.
+[[alias]]
+entity = "phl_group_streets_sanitation"
+label = "Streets"
+tables = ["qcmr_personal_services"]
+first_fy = 2016
+last_fy = 2025
+
+# The blocks that a department prints below its own, named by its short form: OIT-911 from
+# FY2016, and the Managing Director's and the Office of Public Safety's from their first years.
+[[alias]]
+entity = "phl_dept_oit_911"
+label = "OIT-911"
+tables = ["qcmr_personal_services"]
+first_fy = 2016
+
+[[alias]]
+entity = "phl_managing_director_citizens_police_oversight_commission"
+label = "MDO-Citizens Police Oversight Comm."
+tables = ["qcmr_personal_services"]
+first_fy = 2023
+
+[[alias]]
+entity = "phl_managing_director_clean_and_green"
+label = "MDO-Clean and Green"
+tables = ["qcmr_personal_services"]
+first_fy = 2025
+
+[[alias]]
+entity = "phl_managing_director_public_safety"
+label = "MDO-Public Safety"
+tables = ["qcmr_personal_services"]
+first_fy = 2025
+
+[[alias]]
+entity = "phl_dept_office_of_prison_oversight"
+label = "OPS-Prison Oversight"
+tables = ["qcmr_personal_services"]
+first_fy = 2026

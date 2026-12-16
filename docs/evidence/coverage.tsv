@@ -274,26 +274,26 @@ QOBL-Q04	datadesk.core.fetch.qcmr_period	Period end to fiscal quarter; Sep and D
 QOBL-Q05	datadesk.core.listings.parse_listing	Infographics skipped by title.
 QOBL-Q06	datadesk.core.fetch.confirm_period	Printed and listed period disagree: rejection unless a PRINTED_PERIOD note exists.
 QOBL-Q10	datadesk.core.watch.plan_watch	Missing O-3 quarters are gaps in the watch pull request.
-QOBL-Q12	datadesk.core.tables.qcmr_personal_services.parse	Metric rows are keyed under their section.
-QOBL-Q13	datadesk.core.tables.qcmr_personal_services.citywide_end	Value-less TOTAL GENERAL FUND starts the citywide block of three metric rows.
-QOBL-Q14	datadesk.core.tables.qcmr_personal_services.parse	Sub-department sections listed per era in the O-3 row schema; COMPONENT additivity.
+QOBL-Q12	datadesk.core.tables.qcmr_personal_services.block_schema	Each section of the rows file gives a heading row and three metric rows keyed by section and metric, which match only inside its block.
+QOBL-Q13	datadesk.core.tables.qcmr_personal_services.block_schema	TOTAL GENERAL FUND is the root section line=total_general_fund, a value-less heading and three TOTAL metric rows.
+QOBL-Q14	DATA:RowSchema	Sub-blocks are BREAKDOWN sections listed under their parent with the years they print; block_schema gives each metric the parent's metric as parent.
 QOBL-Q15	DATA:RowSchema	Sanitation parent or division by period.
 QOBL-Q16	DATA:RowSchema	OPS parent and OPS-* sub-blocks from FY26.
-QOBL-Q17	DATA:RowSchema	FY26 Sanitation is declared by period once the first run shows it.
-QOBL-Q18	datadesk.core.tables.qcmr_personal_services.drop_footnotes	A known section row ends a footnote run, so Engineering Design is never swallowed.
-QOBL-Q19	datadesk.core.tables.qcmr_personal_services.drop_footnotes	A footnote opens with a mark and runs over its wrapped lines until a valued or known row; its lines become furniture.
-QOBL-Q20	datadesk.core.tables.qcmr_personal_services.citywide_end	The body ends at the third metric line after the value-less TOTAL GENERAL FUND; no box detection.
+QOBL-Q17	DATA:RowSchema	FY26 prints Sanitation as a department again, declared from 2025-07-01 under phl_dept_streets_sanitation.
+QOBL-Q18	datadesk.core.tables.qcmr_personal_services._notes	The heading is the longest run of value-less lines above Full-Time Positions that a section name matches, so a known section is never read as a note's tail (scans wait for S8-H).
+QOBL-Q19	datadesk.core.tables.qcmr_personal_services._notes	Every value-less body line that heads no block is a note, marked or not, and goes to the page's furniture before the cut.
+QOBL-Q20	datadesk.core.tables.qcmr_personal_services.block_schema	TOTAL GENERAL FUND is a block like any other; the body runs to the page's notice, with no box detection.
 QOBL-Q21	checkedtables.pages.slice_body	No drawn rules are needed for the citywide box.
-QOBL-Q22	datadesk.core.tables.qcmr_personal_services.citywide_end	The citywide block is found by its rows, scan or text.
+QOBL-Q22	datadesk.core.tables.qcmr_personal_services.block_schema	The citywide block is found by its heading and metric rows, scan or text.
 QOBL-Q23	checkedtables.columns.bind_columns	Lanes come from values and captions; rules are not required.
 QOBL-Q24	checkedtables.text.parse_label	Marks such as "(1)" and "(*)" split off the metric label.
-QOBL-Q26	checkedtables.checks.dsl.Tolerance	EXACT tolerance on position rows; USD rows per row unit.
-QOBL-Q27	datadesk.core.tables.qcmr_personal_services.parse	Row.unit set from the metric RowDef.
+QOBL-Q26	checkedtables.checks.dsl.Tolerance	Every O-3 check is EXACT, on position and dollar rows alike.
+QOBL-Q27	datadesk.core.tables.qcmr_personal_services.measures	A row override on metric=positions gives every column the unit positions and the basis POINT, with the column's meaning.
 QOBL-Q28	checkedtables.columns.choose_era	Year-end and in-year forms chosen by captions.
 QOBL-Q29	checkedtables.columns.choose_era	Era by caption, not by year pattern.
 QOBL-Q30	DATA:Era	Caption regexes for Unaudited Actual and Year-End Actual (FY-1) bind to the same measure.
-QOBL-Q31	checkedtables.columns.bind_columns	Oldest prior-year columns are optional ColumnSpecs bound by caption.
-QOBL-Q36	DATA:Acknowledgment	Two cells pinned.
+QOBL-Q31	checkedtables.columns.bind_columns	The three prior years share one caption and bind left to right; all 50 text editions print the three, so none is optional until the scans show one missing.
+QOBL-Q36	DATA:Acknowledgment	The two cells of FY2014 Q4 are pinned four times, each as a citywide sum and as a printed difference.
 QOBL-Q39	checkedtables.checks.dsl.CheckSet	parent_is_sub_blocks is a ChildrenSum over BREAKDOWN sub-blocks, declared at WARN until a corpus run shows it holds.
 QOBL-Q40	datadesk.core.registry.resolve	Sections resolve through table-scoped aliases in the registry.
 QOBL-Q41	DATA:Registry	GROUP entity City Rep. / Commerce with members.

@@ -1,0 +1,41 @@
+[[acknowledgment]]
+id = "qcmr-personal-services-fy2020-q1-office-of-arts-and-culture-class-100-projection-vs-adopted-difference"
+kind = "source_arithmetic"
+reason = "On page 35, Office of Arts and Culture prints 579,428 as its Class 100 Total under Departmental Projection (Over) Under Adopted Budget, and its Adopted Budget 508,300 less its Year End Departmental Projection 579,428 is (71,128), a residual of +650,556 (fact 21 of docs/plans/step-08.md)."
+reviewed_by = "S8-C"
+reviewed_on = 2026-12-15
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "869c24bd23afe00ef4f143037df2eb101f3a82ae2388a4a1589ea9fd7dc1e0c7"
+  check = "projection_vs_adopted"
+  table = "qcmr_personal_services"
+  row = "metric=class_100|section=phl_dept_office_of_arts_and_culture"
+  column = "projection_vs_adopted"
+  residual = "650556"
+  page = 35
+  operands = [
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_office_of_arts_and_culture", "projection_vs_adopted", "579428"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_office_of_arts_and_culture", "adopted", "508300"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_office_of_arts_and_culture", "projection", "579428"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-personal-services-fy2020-q1-total-general-fund-class-100-projection-vs-adopted-difference"
+kind = "source_arithmetic"
+reason = "On page 39, TOTAL GENERAL FUND prints (21,462,793) as its Class 100 Total under Departmental Projection (Over) Under Adopted Budget, and its Adopted Budget 1,820,084,499 less its Year End Departmental Projection 1,842,197,848 is (22,113,349), a residual of +650,556 (fact 21 of docs/plans/step-08.md)."
+reviewed_by = "S8-C"
+reviewed_on = 2026-12-15
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "869c24bd23afe00ef4f143037df2eb101f3a82ae2388a4a1589ea9fd7dc1e0c7"
+  check = "projection_vs_adopted"
+  table = "qcmr_personal_services"
+  row = "line=total_general_fund|metric=class_100"
+  column = "projection_vs_adopted"
+  residual = "650556"
+  page = 39
+  operands = [
+    ["qcmr_personal_services", "line=total_general_fund|metric=class_100", "projection_vs_adopted", "-21462793"],
+    ["qcmr_personal_services", "line=total_general_fund|metric=class_100", "adopted", "1820084499"],
+    ["qcmr_personal_services", "line=total_general_fund|metric=class_100", "projection", "1842197848"],
+  ]

@@ -54,6 +54,7 @@ from datadesk.core.measures import (
 from datadesk.core.records import EditionNote, NoteKind
 from datadesk.core.registry.model import EntityKind
 from datadesk.core.rowschemas import RowSchemaSource, schema_for
+from datadesk.core.tables import qcmr_personal_services
 from datadesk.core.tables.catalog import TABLES, TableEntry, entry
 from datadesk.core.vocab import ALL, DIM_VALUES, Dim, How, Kind, Version, Window
 from datadesk.shell.loaders.rows import load_row_schema
@@ -169,9 +170,13 @@ def measure_problems(era: Era, measures: MeasureSet, funds: frozenset[str]) -> I
     described = [spec.column for spec in measures.columns]
     if described != names:
         yield f"{era.name}: the measures describe {described}, not the columns {names}"
-    for spec in measures.columns:
-        if isinstance(spec.meaning, Derived) and published_operands(spec, measures.columns):
-            yield from dating_problems(era, measures, spec.column)
+    derived = {
+        spec.column
+        for spec in (*measures.columns, *(row.spec for row in measures.rows))
+        if isinstance(spec.meaning, Derived) and published_operands(spec, measures.columns)
+    }
+    for column in sorted(derived):
+        yield from dating_problems(era, measures, column)
     for spec in (*measures.columns, *(row.spec for row in measures.rows)):
         for dim, value in dims_of(spec.meaning):
             if dim is Dim.FUND and value != ALL and value not in funds:
@@ -345,6 +350,8 @@ def declared_rows(table: str, edition: str) -> tuple[Declared, ...] | None:
     loaded = load_row_schema(table, path.read_text(encoding="utf-8"))
     assert isinstance(loaded, RowSchemaSource), loaded
     schema = schema_for(loaded, versions()[edition], registry())
+    if table == qcmr_personal_services.TABLE:
+        schema = qcmr_personal_services.block_schema(schema)
     return tuple((row.key, row.kind) for row in schema.rows)
 
 
@@ -410,7 +417,12 @@ def test_two_equal_descriptions_fail_the_catalog_rules() -> None:
 
 
 def test_every_table_of_the_catalog_keeps_the_catalog_rules() -> None:
-    assert [table.name for table in TABLES] == ["qcmr_positions", "qcmr_obligations", "bib_history"]
+    assert [table.name for table in TABLES] == [
+        "qcmr_positions",
+        "qcmr_obligations",
+        "qcmr_personal_services",
+        "bib_history",
+    ]
     for table in TABLES:
         assert catalog_problems(table, fund_ids()) == [], table.name
 
@@ -429,6 +441,8 @@ def test_two_columns_of_one_table_never_share_a_description() -> None:
         ("qcmr_positions", "p1_ten_columns"),
         ("qcmr_obligations", "nine"),
         ("qcmr_obligations", "year_end"),
+        ("qcmr_personal_services", "in_year"),
+        ("qcmr_personal_services", "year_end"),
         ("bib_history", "five"),
         ("bib_history", "six"),
         ("bib_history", "seven"),
@@ -667,7 +681,9 @@ def test_an_override_of_no_column_and_two_overrides_of_one_row_fail_the_catalog_
     rows = (
         RowMeasure((("dept", "phl_dept_police"),), "actual_total", spec),
         RowMeasure((("breakdown", "civilian"),), "actual_total", spec),
-        RowMeasure((("dept", "phl_dept_fire"),), "actual_totl", spec),
+        RowMeasure(
+            (("dept", "phl_dept_fire"),), "actual_totl", replace(spec, column="actual_totl")
+        ),
     )
 
     def measures(era: Era, scope: Scope) -> MeasureSet:
@@ -799,6 +815,27 @@ def test_a_check_that_reads_other_columns_than_an_override_derives_from_fails() 
     assert catalog_problems(positions_overridden(override), fund_ids()) == [
         "p1_ten_columns: variance reads adopted_total and actual_total for over_under, which "
         f"derives from adopted_total and adopted_general {ON_FINANCE}"
+    ]
+
+
+def test_an_override_that_gives_the_spec_of_another_column_is_refused() -> None:
+    general = by_name(entry("qcmr_positions"), "2026-06-30")["adopted_general"]
+    with pytest.raises(ValueError, match="the override of adopted_other gives the spec of adopted"):
+        RowMeasure((("dept", "phl_dept_fire"),), "adopted_other", general)
+
+
+def test_an_override_that_derives_a_stated_column_must_name_its_dating_operand() -> None:
+    table = entry("qcmr_positions")
+    (era,) = table.eras
+    measures = table.measures(era, scope_of(table, "2026-06-30"))
+    general = by_name(table, "2026-06-30")["adopted_general"]
+    undated = Derived(How.DIFFERENCE, of=("prior_total", "actual_other"))
+    derived = RowMeasure(FINANCE, "adopted_general", replace(general, meaning=undated))
+    with pytest.raises(ValueError, match="names none to date it"):
+        dated_as(replace(measures, rows=(derived,)), RowKey.of(**dict(FINANCE)), "adopted_general")
+    assert catalog_problems(positions_overridden(derived), fund_ids()) == [
+        f"p1_ten_columns: adopted_general is not dated {ON_FINANCE}: "
+        "adopted_general reads columns of more than one period and names none to date it"
     ]
 
 

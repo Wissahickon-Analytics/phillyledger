@@ -191,11 +191,22 @@ class RowMeasure:
     match : tuple[tuple[str, str], ...]
         The key parts a row must carry, such as ``(("metric", "positions"),)`` for the counts
         that O-3 prints under dollar captions.
+
+    Raises
+    ------
+    ValueError
+        When the spec is of another column than the one it replaces, since `measure_for` would
+        then give a cell the spec of a column it is not in (follow-up 4 of pull request 105).
     """
 
     match: tuple[tuple[str, str], ...]
     column: str
     spec: MeasureSpec
+
+    def __post_init__(self) -> None:
+        """Refuse a spec of another column."""
+        if self.spec.column != self.column:
+            raise ValueError(f"the override of {self.column} gives the spec of {self.spec.column}")
 
 
 @dataclass(frozen=True, slots=True)

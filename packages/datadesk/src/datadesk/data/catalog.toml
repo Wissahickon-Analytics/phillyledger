@@ -103,6 +103,14 @@ notes = [
 ]
 
 [[dataset]]
+id = "qcmr_personal_services"
+tables = ["qcmr_personal_services"]
+vintage = "all_vintages"
+notes = [
+  "Every check compares cells within one edition, and no check compares a value across editions.",
+]
+
+[[dataset]]
 id = "bib_obligation_history"
 tables = ["bib_history"]
 vintage = "all_vintages"
