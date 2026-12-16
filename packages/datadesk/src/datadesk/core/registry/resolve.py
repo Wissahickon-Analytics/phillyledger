@@ -9,6 +9,7 @@ from checkedtables.text import normalize_label, squash
 from datadesk.core.registry.model import (
     Alias,
     Ambiguous,
+    Dated,
     EntityKind,
     LookupScope,
     MatchedBy,
@@ -22,8 +23,9 @@ from datadesk.core.registry.model import (
 def resolve(reg: Registry, kind: EntityKind, label: Label, scope: LookupScope) -> Resolution:
     """Return the entity of a kind that a printed label names where `scope` reads it.
 
-    The candidates are the official names of the kind's entities whose fiscal years hold the
-    year, and each alias of such an entity that holds where `scope` reads, as `labels_for` says.
+    The candidates are the official names of the kind's entities that hold where `scope` reads,
+    by their fiscal years and their tables, and each alias of such an entity that holds there,
+    as `labels_for` says.
     A department's label may name a group, as Streets names Streets with Sanitation in FY2018
     to FY2025 (design section 7.2), so DEPARTMENT takes the groups' spellings too. A label
     matches a spelling exact on its normalized form, and only when none does, on its squashed
@@ -48,7 +50,7 @@ def resolve(reg: Registry, kind: EntityKind, label: Label, scope: LookupScope) -
         for entity in reg.entities
         if entity.id in of_kind
         for name in entity.names
-        if _holds(name.first_fy, name.last_fy, scope.fiscal_year)
+        if _name_holds(name, scope)
     )
     aliases = (
         (alias.entity, alias.label, MatchedBy.ALIAS)
@@ -87,7 +89,8 @@ def labels_for(reg: Registry, entity: str, scope: LookupScope) -> tuple[str, ...
     Returns
     -------
     tuple[str, ...]
-        The entity's official names whose fiscal years hold the year, in registry order, then
+        The entity's official names whose fiscal years hold the year and whose tables, when it
+        names any, hold the table, in registry order, then
         each alias of the entity whose tables hold the table, whose fiscal years hold the year
         and whose editions, when it names any, hold the file. Each spelling once. Empty for an
         id that the registry lacks.
@@ -97,7 +100,7 @@ def labels_for(reg: Registry, entity: str, scope: LookupScope) -> tuple[str, ...
         for found in reg.entities
         if found.id == entity
         for name in found.names
-        if _holds(name.first_fy, name.last_fy, scope.fiscal_year)
+        if _name_holds(name, scope)
     )
     aliases = (
         alias.label
@@ -105,6 +108,13 @@ def labels_for(reg: Registry, entity: str, scope: LookupScope) -> tuple[str, ...
         if alias.entity == entity and _alias_holds(alias, scope)
     )
     return tuple(dict.fromkeys((*names, *aliases)))
+
+
+def _name_holds(name: Dated, scope: LookupScope) -> bool:
+    """Return whether an official name holds in the scope's fiscal year and its table."""
+    return (not name.tables or scope.table in name.tables) and _holds(
+        name.first_fy, name.last_fy, scope.fiscal_year
+    )
 
 
 def _alias_holds(alias: Alias, scope: LookupScope) -> bool:
