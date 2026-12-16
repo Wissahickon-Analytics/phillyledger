@@ -1789,6 +1789,8 @@ class TableEntry:
 TABLES: tuple[TableEntry, ...] = (
     TableEntry("qcmr_positions", "qcmr_positions", "qcmr", qcmr_positions.parse,
                qcmr_positions.checks_for, qcmr_positions.ERAS, qcmr_positions.measures),
+    TableEntry("qcmr_obligations", "qcmr_obligations", "qcmr", qcmr_obligations.parse,
+               qcmr_obligations.checks_for, qcmr_obligations.ERAS, qcmr_obligations.measures),
     # ... one entry per published table; QSMR entries are added in the last build step
 )
 
@@ -1815,6 +1817,7 @@ class Dated:
     value: str
     first_fy: int | None
     last_fy: int | None
+    tables: tuple[str, ...] = ()      # a name's tables; empty holds in every table (S8-B)
 
 
 class Residual(StrEnum):
@@ -2133,11 +2136,14 @@ def lanes_from_values(body: Sequence[Line]) -> tuple[Lane, ...]: ...
     # beside a label is in the label's run and seeds no lane (QPOS-Q11). The "(1)" after
     # "Human Services" in Table P-1 stands at most 2.06 points off, and a label ends at least
     # 38.94 points before its first number, against a median height of 7.44 on all 40 grid
-    # pages. Sorted, an edge joins the open lane when it is within the median height of the
-    # cells of the lane's first edge, so lanes never chain. A lane runs from the right edge of
-    # the lane before it to its own rightmost edge, so lanes meet and a caption over the left
-    # part of a column lands over its lane. The first lane starts at the leftmost left edge of
-    # its cells, so a "$" that opens a cell is in it.
+    # pages. A run of one "(N)" word of one or two digits, set smaller than a lettered word
+    # before it, is a mark too and seeds no lane, though Table O-2 of FY2021 Q1 to Q3 prints
+    # it 6.8 points after "Planning & Development", at size 5.16 against 6.48 (QOBL-Q48). A
+    # value prints in its label's size. Sorted, an edge joins the open lane when it is within
+    # the median height of the cells of the lane's first edge, so lanes never chain. A lane runs
+    # from the right edge of the lane before it to its own rightmost edge, so lanes meet and a
+    # caption over the left part of a column lands over its lane. The first lane starts at the
+    # leftmost left edge of its cells, so a "$" that opens a cell is in it.
 def lanes_from_rules(rules: Sequence[Rule], region: Box) -> tuple[Lane, ...]: ...
     # lanes between consecutive vertical rules that run from the region's top or above to its
     # bottom or below; the region's x0 and x1 are not read. A rule is vertical when under 1 pt
@@ -2977,16 +2983,18 @@ def label_printed(label: Label) -> str: ...
 def load_registry(texts: Sequence[tuple[str, str]]) -> Registry | Refused: ...
     # (path, text) of each file. A file holds arrays of tables named by EntityKind values,
     # [[department]], [[fund]], [[group]] and the rest, then [[alias]] and [[relation]]. A
-    # name, code or parent is an inline table { value, first_fy, last_fy }. Strict pydantic
+    # name, code or parent is an inline table { value, first_fy, last_fy }, and a name may add
+    # tables, which a code or a parent refuses as registry_unknown_field. Strict pydantic
     # models private to the module read each record on its own, which gives its first
     # problem, and a repeated entity id is registry_duplicate_id
 
 
 # datadesk/core/registry/resolve.py
 def resolve(reg: Registry, kind: EntityKind, label: Label, scope: LookupScope) -> Resolution: ...
-    # LookupScope(table, fiscal_year, edition). Candidates: official names valid in that FY,
-    # plus aliases whose tables include `table`, whose FY range holds it and whose editions,
-    # if any, include `edition`. Exact on norm, then on squash. No prefix or fuzzy rule.
+    # LookupScope(table, fiscal_year, edition). Candidates: official names valid in that FY
+    # whose tables, if any, include `table`, plus aliases whose tables include `table`, whose
+    # FY range holds it and whose editions, if any, include `edition`. Exact on norm, then on
+    # squash. No prefix or fuzzy rule.
     # DEPARTMENT takes the GROUP entities too, since a table prints a group as one department
     # (section 7.2). The matches of one entity are Resolved, of two or more Ambiguous with the
     # ids sorted, and of none Unknown, each with the label's text without marks (BH-C)
@@ -5334,7 +5342,7 @@ Column eras per table, as they will be declared:
 | QCMR cash revenue grid | `legacy` ("Under", "Budget Revenues"), `middle` ("Estimated Revenues", excludes "Not Accrued"), `modern` ("Not Accrued") | none; an empty printed column binds Blank | QCASH-Q32, Q34, Q35 |
 | QCMR cash expense grid | `with_mergers` ("Mergers" or "mergere"), `no_mergers` (excludes it) | none | QCASH-Q26, Q33 |
 | QCMR cash page 2 | `fund_balances` (twelve month captions) | none | QCASH-Q38 |
-| QCMR O-2 | `nine` ("YTD", "Target", "Projection"), `year_end` (excludes "YTD"; six columns, seen in FY2026 Q4); captions accept "Original" or "Adopted" | none | QOBL section 2, Codex review |
+| QCMR O-2 | `nine` ("YEAR TO DATE" and "CURRENT PROJECTION"), `year_end` ("CURRENT PROJECTION", excludes "YEAR TO DATE"; six columns, printed in every Q4 from FY2011, while Q4 of FY2008 to FY2010 prints nine); captions accept "Original" or "Adopted", and the captions choose the form, never the quarter (step 8, fact 14) | none | QOBL section 2, Codex review |
 | QCMR O-3 | `in_year` ("YTD"), `year_end` (excludes "YTD") | FY-3 and FY-2 actuals | QOBL-Q28, Q31 |
 | QCMR P-1 | `p1_ten_columns` | none | QPOS-Q01 |
 | Collections, City and School | `ordinary`, `june_close` ("NET ACCRUALS") | final, prior budget, current estimate, revised | MCITY-Q14 to Q16, MSCH-Q09 to Q13 |
@@ -5486,7 +5494,7 @@ spellings (change 11).
 | Table | Schema form | `RowKey` parts | Shared parts resolved in the registry |
 |---|---|---|---|
 | QCMR P-1 | closed, by period, root `line=total_all_funds` | `dept` or `group`, `breakdown` for Civilian and Uniform, `line` for the grand total | department (labels from the registry) |
-| QCMR O-2 | grammar | `dept` (normalized label), `line` (printed label when two lines share a department, QOBL-Q54) | department via table-scoped aliases |
+| QCMR O-2 | closed, by period, root `line=total_general_fund` | `dept` (a department, or a line printed under one with that department as its parent, as the four courts of the First Judicial District), `line` for `unassigned` and the total | department (names scoped to the table, and table-scoped aliases) |
 | QCMR O-3 | grammar plus a per-era sub-block list | `section`, `metric` (positions, class_100, overtime) | department |
 | QCMR cash | closed, by period, with `within` blocks | `grid` (revenue, expense, lifecycle, balances), `line`, `memo` | tax concept (link only) |
 | Collections City | closed, with blocks | `block` (fund scope), `tax` or `line`, `cohort` (current, prior) | tax concept (link only) |
@@ -5559,6 +5567,11 @@ One home for each spelling (change 11):
   the shas of the files that print it in that year, and the other spelling stays a name for
   the whole year, since either one gives the row its one key. P-1 prints `Fleet Management` in
   FY2022 Q1 alone and `Creative Philadelphia` from FY2025 Q3.
+- A name may name the tables it holds in, as an alias does. With no `tables` it holds in
+  every table. Table O-2 prints `Mayor's Office-Comm. Empowerment & Opp.` where P-1 prints
+  `Mayor's Off. of Comm Empowerment/Oppor.`, so the first is the official name in O-2 and the
+  second an alias of P-1 (F049). A release row holds the printed label and the entity id, not
+  the official name, so a name scoped to one table changes no byte of another's release.
 - A spelling that changes at the start of a fiscal year is a name with years. P-1 prints
   `Labor Relations, Mayor's Office of` through FY2016, `Labor, Mayor's Office of` in FY2017 to
   FY2020 and `Labor` from FY2021, all one department. One name may hold two spans:
@@ -5569,6 +5582,10 @@ One home for each spelling (change 11):
 - A group has a name only for the years a page names it: P-1 prints `City Rep. / Commerce` in
   FY2008. A table that prints another group as one row reaches it through a table-scoped
   alias, as P-1 prints `Streets` and `Commerce`. `resolve` reaches a group for a DEPARTMENT.
+  Table O-2 prints `Commerce` and `Streets` in years the names exclude (85-6), and its own
+  aliases reach them: `Commerce` the department in every year, and `Streets` the group Streets
+  with Sanitation in FY2017 to FY2025, since FY2017 Q1 adopts 125,560,192 for the one row that
+  FY2016 Q4 prints as Streets-Transportation and Streets-Sanitation, 92,288,259 and 33,118,461.
 - A block that the Budget in Brief prints under a department, as "Finance-Refunds", is an
   entity of its own whose parent is that department (BIB-Q48). A department that Table P-1
   never prints, such as the Art Museum, has no parent, and

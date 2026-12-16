@@ -438,10 +438,6 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     with the sketch pattern `FINAL` or `JULY.*FINAL`. This is for the step 9 plan, whose note "A
     City column's caption regex starts at the first line of its caption" asks it to check the
     captions on its word fixtures (F042, pull request 57).
-  - For 8 of the 57 departments the registry's only name is the P-1 abbreviation, such as `Mayor's
-    Office-Neighborhood Comm. Act. Ctrs.`, so O-2 would get the abbreviation as the department's
-    name. `packages/datadesk/src/datadesk/data/registry/departments.toml` is unchanged since pull
-    request 58. This is for the step 8 plan (F049, pull request 58).
   - Section 8.7 of `docs/principles.md` asks for a run of a hand-written loader and a strict
     pydantic loader on the same TOML before the choice between them is made. The step 5 loaders were
     written by hand and that run was not made, since pydantic is not in the uv cache and installing
@@ -766,10 +762,6 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     ENDING JUNE 30, 2025` gives no date and no finding, and the gate of FY2026 Q4 passes.
     `_FISCAL_YEAR` takes the first four digits, so `FISCAL YEAR 20260` reads as 2026. All 100 grid
     pages print one matching date and two matching headings (85-5, pull request 85).
-  - The year limits on the department names `Commerce` (`first_fy = 2024`) and `Streets` (through
-    FY2013 and from FY2026) hold in every table, since a name has no table scope. So step 8's O-2
-    reader will find no department for the `Commerce` and `Streets` that O-2 of FY2017 prints, pages
-    26 and 27. The plan of step 8 needs a table scope there (85-6, pull request 85).
   - `phl_group_streets_sanitation` lists `phl_dept_streets` and `phl_dept_streets_sanitation` as its
     members, while call 1 makes the 519 Transportation positions of FY2017 Q4 a department of their
     own. So the registry does not show that Transportation joins the group in FY2018. No release
