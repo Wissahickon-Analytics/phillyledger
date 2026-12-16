@@ -667,7 +667,9 @@ def test_an_override_of_no_column_and_two_overrides_of_one_row_fail_the_catalog_
     rows = (
         RowMeasure((("dept", "phl_dept_police"),), "actual_total", spec),
         RowMeasure((("breakdown", "civilian"),), "actual_total", spec),
-        RowMeasure((("dept", "phl_dept_fire"),), "actual_totl", spec),
+        RowMeasure(
+            (("dept", "phl_dept_fire"),), "actual_totl", replace(spec, column="actual_totl")
+        ),
     )
 
     def measures(era: Era, scope: Scope) -> MeasureSet:
@@ -800,6 +802,12 @@ def test_a_check_that_reads_other_columns_than_an_override_derives_from_fails() 
         "p1_ten_columns: variance reads adopted_total and actual_total for over_under, which "
         f"derives from adopted_total and adopted_general {ON_FINANCE}"
     ]
+
+
+def test_an_override_that_gives_the_spec_of_another_column_is_refused() -> None:
+    general = by_name(entry("qcmr_positions"), "2026-06-30")["adopted_general"]
+    with pytest.raises(ValueError, match="the override of adopted_other gives the spec of adopted"):
+        RowMeasure((("dept", "phl_dept_fire"),), "adopted_other", general)
 
 
 def test_an_override_on_a_row_the_schema_does_not_declare_fails_the_catalog_rules() -> None:
