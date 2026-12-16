@@ -2216,7 +2216,9 @@ def cut_pages(layout: Layout, pages: Sequence[PageLines], on: date,
     # line-level problems travel in the result (change 19). A row that the body rule does not
     # know goes into the header, so a page that `positional` does not name and whose last
     # header line ends in a value gives a BLOCK row_in_header on its page, in the result's
-    # findings (step 8, S8-A, F029).
+    # findings (step 8, S8-A, F029). A last header line that prints the caption of every
+    # column of the era is the caption row and gives none, as `July 31 ... June 30` over the
+    # balances of the QCMR cash page 2 (step 8, S8-D, follow-up 1 of pull request 105).
 
 
 # checkedtables/lex.py

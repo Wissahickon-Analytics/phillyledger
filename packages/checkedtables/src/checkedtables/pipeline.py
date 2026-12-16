@@ -118,7 +118,9 @@ def cut_pages(
     from the rules, since the rules of the positions table bound each group of three fund
     columns, not one column (QPOS-Q01). A row that the body rule does not know goes into the
     header, so a page whose last header line ends in a value, as `has_values` reads it, gives
-    a BLOCK ``row_in_header`` on its page that does not stop the cut (F029).
+    a BLOCK ``row_in_header`` on its page that does not stop the cut (F029), unless that line
+    prints the caption of every column of the era, as a caption row of dates does (follow-up 1
+    of pull request 105).
 
     Parameters
     ----------
@@ -210,7 +212,12 @@ def cut_pages(
             )
         raws = tuple(cut_line(line, bound, prefix) for prefix, line in split)
         cut.append(CutPage(page.number, page.source, header, bound, raws, furniture))
-        if page.number not in positional and header and has_values(header[-1]):
+        if (
+            page.number not in positional
+            and header
+            and has_values(header[-1])
+            and not _prints_every_caption(header[-1], era)
+        ):
             message = f"its last header line {header[-1].text!r} ends in a value, as a row does"
             warnings.append(
                 Finding(Severity.BLOCK, "row_in_header", subject, message, page.number, doc)
@@ -227,6 +234,15 @@ def _doc(pages: Sequence[PageLines]) -> Sha256 | None:
 def _prints_a_signature(eras: Sequence[Era], page: PageLines) -> bool:
     text = lines_text(page.lines)
     return any(compile(caption).search(text) for era in eras for caption in era.signature)
+
+
+def _prints_every_caption(line: Line, era: Era) -> bool:
+    """Return whether one line prints the caption of each of the era's columns.
+
+    Such a line is the caption row, though it ends in a value, as a row of dates such as
+    `July 31 ... June 30` does, and no lost row prints every caption.
+    """
+    return all(compile(column.caption).search(line.text) for column in era.columns)
 
 
 def _split(line: Line, prefix: str | None) -> tuple[tuple[Word, ...], Line]:

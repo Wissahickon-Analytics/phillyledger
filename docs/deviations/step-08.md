@@ -158,3 +158,10 @@ to `docs/plans/step-08.md`.
   zero, as a `ColumnSum` does, and `MISSING_OPERAND` when they give zero.
   `test_a_row_total_blank_in_a_sparse_column_over_valued_parts_is_a_missing_total` failed at
   `3a2ce98`. No table before the cash pages declares a sparse column. Section 8.2 item 5.
+- **A caption row that ends in a value closes its header** (S8-D, follow-up 1 of pull request
+  105). Page 2 of every cash edition prints `July 31 Aug 31 ... June 30` right above General, so
+  its last header line ends in a value and `cut_pages` gave BLOCK `row_in_header` on all 50. A
+  last header line that prints the caption of every column of the era is now the caption row.
+  No P-1, O-2, O-3 or Budget in Brief page has such a line, so their cuts do not change, and
+  `test_a_first_row_lost_to_the_header_is_a_finding` still holds. The rule needs no field, so
+  `Layout` keeps its shape. Section 3.1, the sketch of `cut_pages`.
