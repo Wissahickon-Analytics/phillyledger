@@ -241,11 +241,13 @@ pull request that builds a shape records it in `docs/design.md` and in `docs/dev
    `metric=positions` its unit and its point in time.
 4. **The printed cutoff is checked, and a record explains a difference.** `scope_for` keeps its
    rule: the period's end, or the month of a CUTOFF note. The cash parser reads the printed cutoff
-   and gives a BLOCK `heading_mismatch` when it is not the scope's `actual_through`. Eight
-   `[[note]]` records of kind CUTOFF hold the editions of fact 4, each with its page and its printed
-   words. It counts as used only where a measure reads `actual_through` (F081). The loader refuses
-   two of one file and table, and one with no `YYYY-MM` (F076). `plan_release` gets the notes, as
-   `check_all` does.
+   and gives a BLOCK `heading_mismatch` when it is not the scope's `actual_through`. A note names its
+   table, and all four cash tables date their months by the cutoff, so each edition of fact 4 has
+   one `[[note]]` record of kind CUTOFF for each of the four, with its page and its printed words.
+   `scope_for` reads only the notes of its own table. Today it matches a note by its file alone, and
+   two notes of one file raise `ValueError` (follow-up 3 of pull request 105). A note counts as used
+   only where a measure reads `actual_through` (F081). The loader refuses two of one file and table,
+   and one with no `YYYY-MM` (F076). `plan_release` gets the notes, as `check_all` does.
 5. **The heading of an O-3 block.** Lone margin digits are dropped. The heading is the line or the
    wrapped lines with no value right before `Full-Time Positions` that a name of the registry
    matches, and every other line with no value in the body is a note. A block whose heading matches
@@ -383,12 +385,15 @@ Builds on S8-C. `feat(datadesk): parse and check the cash flow pages from FY2014
 
 - Files: `datadesk/core/tables/qcmr_cash.py`, `catalog.py`, `core/measures.py`, `core/records.py`,
   `release/plan.py`, `checks/run.py`, `shell/loaders/records.py`, `checkedtables/checks/`,
-  `data/catalog.toml`, four files in `data/rows/`, `data/registry/` with the taxes that the rows
-  name, `data/acks/qcmr_cash/`, 100 word fixtures, `tests/test_qcmr_cash.py`,
-  `tests/test_cash_checks.py`, the catalog's tests.
+  `checkedtables/pipeline.py`, `data/catalog.toml`, four files in `data/rows/`, `data/registry/`
+  with the taxes that the rows name, `data/acks/qcmr_cash/`, 100 word fixtures,
+  `tests/test_qcmr_cash.py`, `tests/test_cash_checks.py`, the catalog's tests.
 - Owns C1a, C3 and C7a. Builds shapes 1, 3, 4 and 9, with the 33 acknowledgments of fact 8. Rewrites
   the definition of `budget_basis`, which leaves out Not Accrued (F082). Proves that the backtick
   and a margin digit change no number.
+- Lets page 2's caption row, `July 31 Aug 31 ... June 30`, close its header. `cut_pages` gives a
+  BLOCK `row_in_header` when a page's last header line ends in a value, and so stops page 2 in
+  every text edition where it was found (follow-up 1 of pull request 105).
 
 ### S8-E, `step-08/e-series`: checks across editions, and `suggest`
 
