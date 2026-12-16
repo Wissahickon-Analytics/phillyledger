@@ -358,13 +358,11 @@ def test_each_edition_alias_of_table_o2_holds_in_the_editions_that_print_it_alon
         "Finance-Federal Uncertainty": {"2025-06-30"},
     }
     for label, ends in held.items():
+        years = {context(edition_of(end)).fiscal_year for end in ends}
         printing = {
             run.edition.split(":")[1]
             for run in RUNS
-            if any(row.label.text == label for row in table_of(run.edition).rows)
+            if context(run.edition).fiscal_year in years
+            and any(row.label.text == label for row in table_of(run.edition).rows)
         }
-        fiscal_years = {int(end[:4]) + (end[5:7] in ("09", "12")) for end in ends}
-        in_those_years = {
-            end for end in printing if int(end[:4]) + (end[5:7] in ("09", "12")) in fiscal_years
-        }
-        assert in_those_years == ends, label
+        assert printing == ends, label

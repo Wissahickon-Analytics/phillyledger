@@ -22,7 +22,7 @@ TOTAL = RowKey.of(line="total_general_fund")
 FJD = RowKey.of(dept="phl_dept_first_judicial_district")
 WILLS = RowKey.of(dept="phl_dept_register_of_wills")
 MARCH_2014, MARCH_2018 = "qcmr:2014-03-31:none", "qcmr:2018-03-31:none"
-# Fact 15 of docs/plans/step-08.md: the six cells of the 50 text editions that miss their sum.
+# Fact 15 of docs/plans/step-08.md: the six cells of the 50 text editions that miss their check.
 FAILURES = {
     (MARCH_2014, "components_add_up", FJD, "ytd_target", Decimal(-1)),
     (MARCH_2014, "components_add_up", FJD, "ytd_variance", Decimal(-1)),
@@ -32,8 +32,7 @@ FAILURES = {
     (MARCH_2018, "ytd_variance", WILLS, "ytd_variance", Decimal(-1)),
 }
 # The two cells of each of two rows that print no difference in FY2016 Q1 to Q3, each with a
-# BLANK_CELL note. Each misses three checks: its own difference, and the sum of its column in
-# TOTAL GENERAL FUND, which two blank cells share.
+# BLANK_CELL note.
 BLANK_EDITIONS = ("qcmr:2015-09-30:none", "qcmr:2015-12-31:none", "qcmr:2016-03-31:none")
 BLANK_ROWS = (
     RowKey.of(dept="phl_dept_oit_911"),

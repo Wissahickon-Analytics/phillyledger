@@ -1,8 +1,8 @@
 # Spellings that hold in Table O-2 alone, in its 50 text editions. Fact and shape numbers are
 # those of docs/plans/step-08.md.
 
-# The departments that Table P-1 prints in other words, as the Budget in Brief's aliases spell
-# them too. Labor and the Chief Administrative Officer print as Table O-2 prints them here.
+# Two departments whose names are P-1's longer spellings in these years. Table O-2 prints them
+# as the Budget in Brief does, whose aliases spell them the same.
 [[alias]]
 entity = "phl_dept_labor_mayors_office_of"
 label = "Labor Relations"
