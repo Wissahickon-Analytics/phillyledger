@@ -391,7 +391,7 @@ def written_spellings(entity: str, year: int, sha: str) -> set[str]:
                     for record in records
                     if record["id"] == entity
                     for name in record.get("names", [])
-                    if in_years(name, year)
+                    if in_years(name, year) and TABLE in name.get("tables", [TABLE])
                 }
     return spellings
 

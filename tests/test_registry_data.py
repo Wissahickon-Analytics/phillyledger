@@ -361,7 +361,7 @@ def test_each_edition_alias_holds_in_the_editions_that_print_it_alone() -> None:
     held = {
         alias.label: {by_sha[sha] for sha in alias.editions}
         for alias in registry().aliases
-        if alias.editions
+        if alias.editions and TABLE in alias.tables
     }
     assert held == {
         "Fleet Management": {edition(FIRST)},
@@ -408,6 +408,7 @@ def test_every_spelling_the_positions_rows_take_from_the_files_is_printed_on_a_g
         for entity in registry().entities
         if entity.id in forms
         for name in entity.names
+        if not name.tables or TABLE in name.tables
         for form in forms[entity.id]
     }
     aliases = {alias.label for alias in registry().aliases if TABLE in alias.tables}

@@ -1,0 +1,222 @@
+# Spellings that hold in Table O-2 alone, in its 50 text editions. Fact and shape numbers are
+# those of docs/plans/step-08.md.
+
+# The departments that Table P-1 prints in other words, as the Budget in Brief's aliases spell
+# them too. Labor and the Chief Administrative Officer print as Table O-2 prints them here.
+[[alias]]
+entity = "phl_dept_labor_mayors_office_of"
+label = "Labor Relations"
+tables = ["qcmr_obligations"]
+last_fy = 2016
+
+[[alias]]
+entity = "phl_dept_labor_mayors_office_of"
+label = "Labor"
+tables = ["qcmr_obligations"]
+first_fy = 2017
+last_fy = 2020
+
+[[alias]]
+entity = "phl_dept_office_of_the_chief_administrative_officer"
+label = "Office of the Chief Administrative Officer"
+tables = ["qcmr_obligations"]
+first_fy = 2018
+last_fy = 2020
+
+# Commerce prints the department in every year, since Aviation spends no General Fund (decision
+# 21, fact 17).
+[[alias]]
+entity = "phl_dept_commerce"
+label = "Commerce"
+tables = ["qcmr_obligations"]
+last_fy = 2023
+
+# From FY2017 Streets prints one row where FY2016 prints Streets-Sanitation and
+# Streets-Transportation: FY2017 Q1 adopts 125,560,192 for it, and FY2016 Q4 92,288,259 and
+# 33,118,461 for the two. So it is the group Streets with Sanitation, as in Table P-1 and the
+# Budget in Brief from FY2018 (85-6).
+[[alias]]
+entity = "phl_group_streets_sanitation"
+label = "Streets"
+tables = ["qcmr_obligations"]
+first_fy = 2017
+last_fy = 2025
+
+# The department's own appropriation beside the lines it administers (QOBL section 6).
+[[alias]]
+entity = "phl_dept_managing_directors_office"
+label = "Managing Director-Base"
+tables = ["qcmr_obligations"]
+first_fy = 2023
+
+[[alias]]
+entity = "phl_dept_office_of_innovation_and_technology"
+label = "Office of Innovation and Technology-Base"
+tables = ["qcmr_obligations"]
+first_fy = 2016
+
+[[alias]]
+entity = "phl_dept_office_of_public_safety"
+label = "Office of Public Safety-Base"
+tables = ["qcmr_obligations"]
+first_fy = 2026
+
+# The Managing Director's row for the Citizens Police Oversight Commission, which prints beside
+# the Commission's own row in FY2026 (risk 5).
+[[alias]]
+entity = "phl_managing_director_citizens_police_oversight_commission"
+label = "Managing Director-Citizens Police Oversight Com."
+tables = ["qcmr_obligations"]
+first_fy = 2026
+
+[[alias]]
+entity = "phl_defender_association"
+label = "Managing Director-Defender Association"
+tables = ["qcmr_obligations"]
+first_fy = 2024
+
+[[alias]]
+entity = "phl_dept_oit_911"
+label = "Office of Innovation and Technology-911"
+tables = ["qcmr_obligations"]
+first_fy = 2016
+last_fy = 2018
+
+[[alias]]
+entity = "phl_dept_finance_budget_stabilization"
+label = "Finance-Budget Stabilization Reserve"
+tables = ["qcmr_obligations"]
+first_fy = 2019
+
+[[alias]]
+entity = "phl_dept_finance_reg_32_disability"
+label = "Finance-Disability-Reg #32 Payroll"
+tables = ["qcmr_obligations"]
+first_fy = 2018
+
+[[alias]]
+entity = "phl_finance_housing_trust_payment"
+label = "Finance-Payment to Housing Trust Fund"
+tables = ["qcmr_obligations"]
+first_fy = 2023
+last_fy = 2025
+
+# FY2014 prints the names that the Budget in Brief prints from FY2015.
+[[alias]]
+entity = "phl_dept_commerce_convention_center_subsidy"
+label = "Commerce-Convention Center Subsidy"
+tables = ["qcmr_obligations"]
+last_fy = 2014
+
+[[alias]]
+entity = "phl_dept_finance_community_college_subsidy"
+label = "Finance-Community College Subsidy"
+tables = ["qcmr_obligations"]
+last_fy = 2014
+
+[[alias]]
+entity = "phl_dept_finance_hero_scholarship_awards"
+label = "Finance-Hero Scholarship Awards"
+tables = ["qcmr_obligations"]
+last_fy = 2014
+
+[[alias]]
+entity = "phl_finance_indemnities"
+label = "Finance-Indemnities"
+tables = ["qcmr_obligations"]
+last_fy = 2014
+
+[[alias]]
+entity = "phl_dept_finance_refunds"
+label = "Finance-Refunds"
+tables = ["qcmr_obligations"]
+last_fy = 2014
+
+[[alias]]
+entity = "phl_dept_finance_school_district_contribution"
+label = "Finance-School District Contribution"
+tables = ["qcmr_obligations"]
+last_fy = 2014
+
+[[alias]]
+entity = "phl_dept_finance_witness_fees"
+label = "Finance-Witness Fees"
+tables = ["qcmr_obligations"]
+last_fy = 2014
+
+[[alias]]
+entity = "phl_dept_mayors_office_scholarships"
+label = "Mayor's Office-Scholarships"
+tables = ["qcmr_obligations"]
+last_fy = 2014
+
+[[alias]]
+entity = "phl_dept_managing_director_legal_services"
+label = "Managing Director-Legal Services"
+tables = ["qcmr_obligations"]
+last_fy = 2014
+
+[[alias]]
+entity = "phl_dept_sinking_fund_commission"
+label = "Sinking Fund Commission (Debt Service)"
+tables = ["qcmr_obligations"]
+last_fy = 2014
+
+# Fleet's two lines print Fleet Management in FY2022 Q1 alone and Fleet Services after, so
+# the alias of FY2022 names that file, as Table P-1's does (shape 14 of
+# docs/plans/step-05.md).
+[[alias]]
+entity = "phl_dept_fleet_management"
+label = "Fleet Management"
+tables = ["qcmr_obligations"]
+editions = [
+  "7c4a2e5abb00a5084cdb24fb35325cd1f2cdee42cfd9b30cf7c62c46c2f22918",
+]
+
+[[alias]]
+entity = "phl_dept_fleet_vehicle_lease_purchase"
+label = "Fleet Management - Vehicle Purchases"
+tables = ["qcmr_obligations"]
+last_fy = 2021
+
+[[alias]]
+entity = "phl_dept_fleet_vehicle_lease_purchase"
+label = "Fleet Management - Vehicle Purchases"
+tables = ["qcmr_obligations"]
+first_fy = 2022
+last_fy = 2022
+editions = [
+  "7c4a2e5abb00a5084cdb24fb35325cd1f2cdee42cfd9b30cf7c62c46c2f22918",
+]
+
+[[alias]]
+entity = "phl_dept_fleet_vehicle_lease_purchase"
+label = "Fleet Services - Vehicle Purchases"
+tables = ["qcmr_obligations"]
+first_fy = 2022
+
+# In FY2025, Creative Philadelphia prints only in 2025-03-31 and 2025-06-30, as in Table P-1.
+[[alias]]
+entity = "phl_dept_office_of_arts_and_culture"
+label = "Creative Philadelphia"
+tables = ["qcmr_obligations"]
+editions = [
+  "0e6895f1cc3fa8476761cf71decc930a473f7be48662b11fdfa8663f94eeb63f",
+  "fdae8df31b0d7144557d5a803b1eb5f0a969ee43b60a55960db71b7e77e4afdd",
+]
+
+[[alias]]
+entity = "phl_finance_federal_reserve"
+label = "Finance-Grant Match"
+tables = ["qcmr_obligations"]
+editions = [
+  "ea2a183e2cc251d63e5063234483d79e0f4c38c01da2341348634e1f64d8a34c",
+]
+
+[[alias]]
+entity = "phl_finance_federal_reserve"
+label = "Finance-Federal Uncertainty"
+tables = ["qcmr_obligations"]
+editions = [
+  "fdae8df31b0d7144557d5a803b1eb5f0a969ee43b60a55960db71b7e77e4afdd",
+]
