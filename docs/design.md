@@ -403,7 +403,9 @@ class Binding:
                                                           # its group regex matches, then its
                                                           # lane's words from the first header
                                                           # line its caption regex matches to the
-                                                          # last; empty from bind_by_position
+                                                          # last, a word over two lanes in the
+                                                          # one it overlaps most; empty from
+                                                          # bind_by_position
 ```
 
 What these make impossible:
@@ -416,7 +418,9 @@ What these make impossible:
 
 A column's `caption` regex must match on the first printed line of the caption it names, because
 `Binding.captions` reads the lane's words from the first header line that the regex matches down
-to the last header line.
+to the last header line. A word that overlaps two lanes is in the one it overlaps most, so the
+`BUDGET` that Table O-2 of FY2014 Q3 prints 2 points into the adopted budget's lane stays in the
+caption of the variance on its left (step 8, S8-B).
 
 ```python
 # checkedtables/pipeline.py
@@ -5342,7 +5346,7 @@ Column eras per table, as they will be declared:
 | QCMR cash revenue grid | `legacy` ("Under", "Budget Revenues"), `middle` ("Estimated Revenues", excludes "Not Accrued"), `modern` ("Not Accrued") | none; an empty printed column binds Blank | QCASH-Q32, Q34, Q35 |
 | QCMR cash expense grid | `with_mergers` ("Mergers" or "mergere"), `no_mergers` (excludes it) | none | QCASH-Q26, Q33 |
 | QCMR cash page 2 | `fund_balances` (twelve month captions) | none | QCASH-Q38 |
-| QCMR O-2 | `nine` ("YEAR TO DATE" and "CURRENT PROJECTION"), `year_end` ("CURRENT PROJECTION", excludes "YEAR TO DATE"; six columns, printed in every Q4 from FY2011, while Q4 of FY2008 to FY2010 prints nine); captions accept "Original" or "Adopted", and the captions choose the form, never the quarter (step 8, fact 14) | none | QOBL section 2, Codex review |
+| QCMR O-2 | `nine` ("YEAR TO DATE" and "CURRENT PROJECTION"), `year_end` ("CURRENT PROJECTION", excludes "YEAR TO DATE"; six columns, printed in every Q4 from FY2011, while Q4 of FY2008 to FY2010 prints nine); captions accept "Original" or "Adopted", and the captions choose the form, never the quarter (step 8, fact 14). A column's caption is the words printed over its own values, and the two differences of the projection add the heading `CURRENT PROJECTION (OVER) UNDER`, printed once over both, as their group. `YEAR TO DATE`, `FULL YEAR` and `FISCAL YEAR` print over groups of columns and join no caption | none | QOBL section 2, Codex review |
 | QCMR O-3 | `in_year` ("YTD"), `year_end` (excludes "YTD") | FY-3 and FY-2 actuals | QOBL-Q28, Q31 |
 | QCMR P-1 | `p1_ten_columns` | none | QPOS-Q01 |
 | Collections, City and School | `ordinary`, `june_close` ("NET ACCRUALS") | final, prior budget, current estimate, revised | MCITY-Q14 to Q16, MSCH-Q09 to Q13 |

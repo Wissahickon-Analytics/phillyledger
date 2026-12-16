@@ -73,6 +73,18 @@ to `docs/plans/step-08.md`.
   rule reads a font (FY2020 Q3 and Q4 print no bold).
   `test_the_captions_choose_the_form_of_table_o2` parses FY2017 Q3's pages as of Q4, and Q4's as
   of Q3, and each keeps its form. Sections 6.1 and 7.1.
+- **A caption holds the words printed over its column alone** (S8-B, the fix round). The kit
+  took every header word that overlapped a lane, so the release of the 50 text editions
+  published `ORIGINAL ADOPTED BUDGET BUDGET` in 742 rows of 8 editions, from a `BUDGET` that
+  FY2014 Q3 prints 2 points into the adopted budget's lane, and split the heading `CURRENT
+  PROJECTION (OVER) UNDER` between the projection's two differences. A word over two lanes is
+  now in the one it overlaps most, and the two differences take that heading as their group.
+  `YEAR TO DATE`, `FULL YEAR` and `FISCAL YEAR` join no caption: the rule between the projection
+  and its differences starts under `FULL YEAR`, so its band would give that heading to three of
+  its five columns. `test_each_column_of_table_o2_publishes_the_words_printed_over_it` holds the
+  captions of all 103 pages, and `test_positions_release_plan.py`,
+  `test_bib_history_release_plan.py` and the canary pass with no pin edited. Sections 2.1 and
+  6.1.
 - **A label's small "(1)" two spaces away seeds no lane** (S8-B, QOBL-Q48). The brief's file
   list holds no kit file. O-2 of FY2021 Q1 to Q3 prints "(1)" 6.8 points after "Planning &
   Development", at size 5.16 against 6.48, past the median word height that joins a mark to its

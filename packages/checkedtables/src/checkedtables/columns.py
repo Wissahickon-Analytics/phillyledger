@@ -162,8 +162,8 @@ class Binding:
     captions : tuple[tuple[str, str], ...]
         Each column that `bind_columns` bound by caption, in declared order, with the caption
         it prints: its band's words on the header lines that its group regex matches, then its
-        lane's words from the first header line that its caption regex matches to the last.
-        Empty from `bind_by_position`.
+        lane's words from the first header line that its caption regex matches to the last, a
+        word over two lanes in the one it overlaps most. Empty from `bind_by_position`.
     """
 
     era: str
@@ -367,6 +367,7 @@ def bind_columns(
             chosen,
             header,
             lane,
+            named,
             _band_caption(chosen, header, band) if bands else _text(chosen, places),
         )
     missing = [
@@ -560,18 +561,34 @@ def _caption(header: Sequence[Line], holds: Callable[[Word], bool]) -> str:
     )
 
 
+def _most(lane: Lane, lanes: Sequence[Lane]) -> Callable[[Word], bool]:
+    """Return the test that a word overlaps `lane` most of all `lanes`, the leftmost on a tie."""
+
+    def overlap(word: Word, other: Lane) -> float:
+        return min(word.box.x1, other.x1) - max(word.box.x0, other.x0)
+
+    return lambda word: (
+        overlap(word, lane) > 0 and lane == max(lanes, key=lambda other: overlap(word, other))
+    )
+
+
 def _printed_caption(
-    column: ColumnSpec, header: Sequence[Line], lane: Lane, group: str | None
+    column: ColumnSpec,
+    header: Sequence[Line],
+    lane: Lane,
+    lanes: Sequence[Lane],
+    group: str | None,
 ) -> str:
     """Return the caption a bound column prints, from the header lines that its regexes match.
 
     The words of the column's group come first, then the lane's words from the first line that
     the caption regex matches to the last header line. So a fiscal year printed across several
     groups is left out, and the month and year printed under "MONTH OF" stay in (MCITY-Q11,
-    MCITY-Q12).
+    MCITY-Q12). A word that overlaps two lanes is in the one it overlaps most, so a caption word
+    that runs 2 points into the next lane stays out of it, as in Table O-2 of FY2014 Q3.
     """
     first, _ = _matched_lines(column.caption, header, _over(lane))
-    own = _caption(header[first:], _over(lane))
+    own = _caption(header[first:], _most(lane, lanes))
     return own if group is None else f"{group} {own}"
 
 

@@ -41,6 +41,22 @@ NINE = (
     "projection_vs_target",
 )
 YEAR_END = ("prior_actual", "adopted", "target", "projection", *NINE[-2:])
+FORMS = {"nine": NINE, "year_end": YEAR_END}
+CAPTIONS = {
+    "ytd_target": "TARGET BUDGET PLAN",
+    "ytd_actual": "ACTUAL",
+    "ytd_variance": "ACTUAL (OVER) UNDER TARGET BUDGET",
+    "adopted": "ORIGINAL ADOPTED BUDGET",
+    "target": "TARGET BUDGET",
+    "projection": "CURRENT PROJECTION",
+    "projection_vs_adopted": "CURRENT PROJECTION{mark} (OVER) UNDER ADOPTED BUDGET",
+    "projection_vs_target": "CURRENT PROJECTION{mark} (OVER) UNDER TARGET",
+}
+# QOBL-Q48: the editions that print the mark "(11)" in the heading over the two differences.
+MARKED = ("2025-09-30", "2025-12-31", "2026-03-31")
+UNAUDITED = tuple(
+    f"{year}-{end}" for year in (2016, *range(2018, 2026)) for end in ("09-30", "12-31")
+)
 # The lines of the 103 pages of Table O-2, as `group_lines` gives them at the head of S8-B.
 O2_LINES_AT_S8B = "29b4bf3181bfeb18c88a30c33634a5b052d666a325958aa01583acb2dfeaf22a"
 # Each edition, as (before, after), where a row of the rows file starts or stops printing.
@@ -229,6 +245,22 @@ def test_the_captions_choose_the_form_of_table_o2() -> None:
         assert len(table.rows) == 98, edition
         codes = {finding.code for finding in result.findings}
         assert codes == {"period_mismatch"}, (edition, codes)
+
+
+def test_each_column_of_table_o2_publishes_the_words_printed_over_it() -> None:
+    for run in RUNS:
+        end = run.edition.split(":")[1]
+        year = context(run.edition).fiscal_year - 1
+        actual = "UNAUDITED ACTUAL" if end in UNAUDITED else "ACTUAL"
+        mark = " (11)" if end in MARKED else ""
+        printed = {
+            "prior_actual": f"FY {year % 100 if year < 2015 else year} {actual}",
+            **{name: caption.format(mark=mark) for name, caption in CAPTIONS.items()},
+        }
+        captions = {column.name: column.caption for column in table_of(run.edition).columns}
+        assert captions == {name: printed[name] for name in FORMS[run.era]}, run.edition
+        for page in cut_of(run.edition).pages:
+            assert dict(page.binding.captions) == captions, (run.edition, page.number)
 
 
 def test_each_text_edition_gives_its_rows_from_its_pages_with_no_finding() -> None:

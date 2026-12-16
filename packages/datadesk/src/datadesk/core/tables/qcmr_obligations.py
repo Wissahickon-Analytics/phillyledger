@@ -6,7 +6,10 @@ DATE group of target, actual and their difference, then the adopted budget, the 
 the current projection and the projection's two differences. The year-end form prints no YEAR
 TO DATE group, so six columns. The 50 text editions print it in every Q4, and the scans of Q4
 in FY2008 to FY2010 print nine (S8-G). Each "(Over) Under" column is a budget less the
-projection or the actual, so a positive value is under budget (QOBL-Q56).
+projection or the actual, so a positive value is under budget (QOBL-Q56). A column's caption is
+the words printed over its own values, and the projection's two differences add the heading
+CURRENT PROJECTION (OVER) UNDER that prints once over both. YEAR TO DATE, FULL YEAR and FISCAL
+YEAR print over groups of columns and join no caption.
 
 The rows are the closed schema of ``datadesk/data/rows/qcmr_obligations.toml``. A department,
 or a central appropriation that a department administers (QOBL-Q46), is a row of its own whose
@@ -43,28 +46,26 @@ _DOLLARS = NumberFormat(decimals=0)
 _YEAR_TO_DATE = r"YEAR\s+TO\s+DATE"
 
 
-def _column(name: str, caption: str) -> ColumnSpec:
-    return ColumnSpec(name, caption, ValueKind.MONEY, _DOLLARS)
+def _column(name: str, caption: str, group: str | None = None) -> ColumnSpec:
+    return ColumnSpec(name, caption, ValueKind.MONEY, _DOLLARS, group=group)
 
 
 # FY2014 prints "FY 13 ACTUAL" and later editions "FY 2015 ACTUAL", or "UNAUDITED ACTUAL" in
-# some first quarters. FY2026 prints the mark "(11)" after the projection's group caption
-# (QOBL-Q48), and FY2016 Q1 prints "BUDGET TARGET" under the projection's last difference.
+# the first two quarters of some years. FY2026 prints the mark "(11)" in the heading over the
+# projection's two differences (QOBL-Q48).
+_OVER_UNDER = r"CURRENT\s+PROJECTION\s+(?:\(\d+\)\s+)?\(OVER\)\s+UNDER"
 _PRIOR = _column("prior_actual", r"FY\s+\d+\s+(?:UNAUDITED\s+)?ACTUAL")
 _YTD = (
     _column("ytd_target", r"TARGET\s+BUDGET\s+PLAN"),
-    _column("ytd_actual", rf"{_YEAR_TO_DATE}\s+ACTUAL"),
+    _column("ytd_actual", r"ACTUAL"),
     _column("ytd_variance", r"ACTUAL\s+\(OVER\)\s+UNDER\s+TARGET\s+BUDGET"),
 )
 _FULL_YEAR = (
     _column("adopted", r"ORIGINAL\s+ADOPTED\s+BUDGET"),
     _column("target", r"TARGET\s+BUDGET"),
     _column("projection", r"CURRENT\s+PROJECTION"),
-    _column("projection_vs_adopted", r"PROJECTION\s+\(OVER\)(?:\s+UNDER)?\s+ADOPTED"),
-    _column(
-        "projection_vs_target",
-        r"PROJECTION\s+(?:\(\d+\)\s+)?(?:\(OVER\)\s+)?UNDER\s+(?:BUDGET\s+)?TARGET",
-    ),
+    _column("projection_vs_adopted", r"ADOPTED\s+BUDGET", _OVER_UNDER),
+    _column("projection_vs_target", r"TARGET", _OVER_UNDER),
 )
 ERAS = (
     Era(
