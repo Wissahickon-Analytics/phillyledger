@@ -15,6 +15,7 @@ from checkedtables.text import normalize_space
 from checkedtables.words import Rule, Word
 
 _VERTICAL = 1.0
+_PAREN_MARK = compile(r"\(\d{1,2}\)")
 
 
 @dataclass(frozen=True, slots=True)
@@ -222,9 +223,10 @@ def lanes_from_values(body: Sequence[Line]) -> tuple[Lane, ...]:
     open run holds one, unless it is a raised digit after the word before it, which `lex_cell`
     reads as a mark. So two amounts that stand close are two cells, and "$ 2.8 1" with a raised
     mark is one (VAL-Q28). A mark beside a label, such as the "(1)" about 2 points after "Human
-    Services", is in the label's run and seeds no lane (QPOS-Q11). Sorted, a right edge joins
-    the open lane when it is within the median height of the cells of the lane's first edge,
-    so lanes never chain.
+    Services", is in the label's run and seeds no lane (QPOS-Q11). A lone "(1)" set smaller
+    than the lettered word before it is a mark too and seeds no lane, though it prints nearly 7
+    points after its label (QOBL-Q48). Sorted, a right edge joins the open lane when it is
+    within the median height of the cells of the lane's first edge, so lanes never chain.
 
     Parameters
     ----------
@@ -491,12 +493,32 @@ def _seeds(line: Line) -> list[Box]:
             runs.append([word])
     return [
         Box.around(word.box for word in run)
-        for run in runs
+        for before, run in zip((None, *runs), runs, strict=False)
         if any(word in values for word in run)
         and not any(
             word not in values and any(glyph.isalpha() for glyph in word.text) for word in run
         )
+        and not (before is not None and _is_small_mark(before[-1], run))
     ]
+
+
+def _is_small_mark(before: Word, run: Sequence[Word]) -> bool:
+    """Return whether a run is a label's mark, such as "(1)", printed smaller than the label.
+
+    The run is one word, a number of one or two digits in parentheses, and the word before it
+    holds a letter and prints in a larger size. A value prints in the size of its row's label,
+    so a value "(1)" after a label keeps its lane.
+    """
+    match run:
+        case [mark] if _PAREN_MARK.fullmatch(mark.text):
+            return (
+                any(glyph.isalpha() for glyph in before.text)
+                and mark.size is not None
+                and before.size is not None
+                and mark.size < before.size
+            )
+        case _:
+            return False
 
 
 def _joined(rules: Sequence[Rule]) -> list[tuple[float, float, float]]:
