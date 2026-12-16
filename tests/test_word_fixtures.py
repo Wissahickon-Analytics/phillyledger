@@ -8,6 +8,7 @@ from pathlib import Path
 from types import ModuleType
 
 import pytest
+from packages.datadesk.tests.fixtures.cash import RUNS as CASH_RUNS
 from packages.datadesk.tests.fixtures.o2 import RUNS as O2_RUNS
 from packages.datadesk.tests.fixtures.o3 import RUNS as O3_RUNS
 from packages.datadesk.tests.fixtures.p1 import OLDER_RUNS, RUNS, SCAN_RUNS, TEXT_RUNS
@@ -139,7 +140,7 @@ def test_each_word_fixture_regenerates_byte_identical(tmp_path: Path) -> None:
 def test_each_word_fixture_is_the_text_render_fixture_writes_of_its_page() -> None:
     held = {series: held_fixtures(series) for series in ("qcmr", "bib")}
     assert {series: len(names) for series, names in held.items()} == {
-        "qcmr": 168 + 103 + 92,
+        "qcmr": 168 + 103 + 92 + 100,
         "bib": 146,
     }
     assert sum(map(len, held.values())) == len(list(FIXTURES.glob("*.py")))
@@ -169,12 +170,20 @@ def o3_fixtures() -> set[str]:
     return {f"{stem(run.edition, page)}.py" for run in O3_RUNS for page in run.pages}
 
 
+def cash_fixtures() -> set[str]:
+    return {f"{stem(run.edition, page)}.py" for run in CASH_RUNS for page in run.pages}
+
+
+def table_fixtures() -> set[str]:
+    return o2_fixtures() | o3_fixtures() | cash_fixtures()
+
+
 def test_the_word_fixtures_are_the_p1_pages_of_the_50_text_runs_and_the_26_scans() -> None:
     pages = [*older_grid_pages(), *p1_pages(), *scan_pages()]
     assert (len(TEXT_RUNS), len(SCAN_RUNS)) == (50, 26)
     p1 = sorted(f"{stem(edition, page)}.py" for edition, page, _ in pages)
-    assert p1 == sorted(set(held_fixtures("qcmr")) - o2_fixtures() - o3_fixtures())
-    assert len(set(held_text_fixtures()) - o2_fixtures() - o3_fixtures()) == 116
+    assert p1 == sorted(set(held_fixtures("qcmr")) - table_fixtures())
+    assert len(set(held_text_fixtures()) - table_fixtures()) == 116
 
 
 def test_the_other_qcmr_word_fixtures_are_the_103_pages_of_table_o2() -> None:
@@ -192,6 +201,20 @@ def test_the_qcmr_word_fixtures_of_table_o3_are_its_92_text_pages() -> None:
     for name in o3_fixtures():
         module = fixture(name.removesuffix(".py"))
         assert module.PAGE.source.kind is SourceKind.TEXT_LAYER, name
+
+
+def test_the_qcmr_word_fixtures_of_the_cash_pages_are_the_100_pages_of_its_50_text_runs() -> None:
+    assert (len(CASH_RUNS), len(cash_fixtures())) == (50, 100)
+    assert cash_fixtures() <= set(held_text_fixtures())
+    assert not cash_fixtures() & (o2_fixtures() | o3_fixtures())
+    index = parse_index((REPO / INDEX_PATH).read_text(encoding="utf-8"))
+    for run in CASH_RUNS:
+        for page in run.pages:
+            module = fixture(stem(run.edition, page))
+            version = index.by_sha(module.SHA)
+            assert version is not None and version.edition.id() == run.edition, run.edition
+            assert module.PAGE.source.kind is SourceKind.TEXT_LAYER, run.edition
+            assert {"CASH", "FLOW", "PROJECTIONS"} <= {word.text for word in module.PAGE.words}
 
 
 def test_each_p1_page_of_the_20_runs_has_a_fixture_of_its_indexed_sha() -> None:
