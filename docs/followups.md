@@ -1107,10 +1107,6 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     pages a `[[reading]]` names, and it draws a correction's page too. Shape 6 of the plan says a
     corrected row has "the reading's number as `value`", and the release multiplies it by the
     measure's scale. From the Fable read and the fix round (93-10, pull request 93).
-  - `unproven_correction` takes any `PASS`, and under a `PerOperand` tolerance a sum can pass with
-    a last-place 5 or 6 alike. Table P-1 declares `EXACT`, so nothing published rests on it. A
-    note for the plan of step 8, which brings the first rounded tables. From the Fable read
-    (93-11, pull request 93).
   - A cell that prints a mark word can take no correction: `correction_ok("63 *", "53")` is false,
     so the loader refuses the record before `apply_reading` drops the mark. It fails closed, and
     no known page needs it. From the Fable read (93-12, pull request 93).

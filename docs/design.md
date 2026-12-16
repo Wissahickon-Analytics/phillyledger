@@ -3277,9 +3277,11 @@ def check_all(parsed: Sequence[ParsedDocument], repo: RepoSnapshot) -> tuple[Che
     # row and column, is the BLOCK finding unproven_correction on the row's page, with the
     # subject "<sha8>:correction:<record id>". A corrected part of a BLOCK FAIL is no finding of
     # its own: that failure stops the gate unless an acknowledgment covers it, and the
-    # acknowledgment pins the corrected value among its operands. The finding joins the report
-    # before any acknowledgment is matched, so no acknowledgment covers an unproven_correction
-    # (decisions 36 and 42, section 16.4).
+    # acknowledgment pins the corrected value among its operands. A PASS proves a corrected
+    # cell only when that check fails with seen_value, the value OCR read with the cell's own
+    # sign, in its place, under the check's strict bound (step 8, S8-D, shape 9, 93-11). The
+    # finding joins the report before any acknowledgment is matched, so no acknowledgment
+    # covers an unproven_correction (decisions 36 and 42, section 16.4).
     # unused_records of records_for the edition's file, narrowed by of_tables to the dataset's
     # tables, with the ids that its Parsed results used, joins the edition's report, so an
     # unused record stops its own dataset's edition alone, and a record of another table of
@@ -7356,7 +7358,11 @@ acknowledgment covers (clause 4).
 4. The sums. `check_all` finds each corrected `Amount` of an edition's tables in the results of
    its report by table, row and column. A corrected cell must be read by a `PASS`, by no
    `MISSING_TOTAL` and by no `FAIL` of severity `WARN`, and be the total of no `FAIL`, so a
-   correction always makes a printed sum hold. One that is not is the BLOCK finding
+   correction always makes a printed sum hold. A `PASS` proves it only when the same check
+   fails with the value OCR read in its place, which `seen_value` gives with the cell's own
+   sign, under the check's strict bound. Under `PerOperand(0.1)` a cash sum of twelve months
+   allows 0.65, so the read and the corrected value can both pass, and then neither is proven
+   (step 8, S8-D, shape 9, 93-11). One that is not is the BLOCK finding
    `unproven_correction` on its row's page, with the subject `<sha8>:correction:<record id>`. A
    corrected cell may be a part of a `FAIL` of severity `BLOCK`: that failure stops the gate
    unless an acknowledgment covers it, and the acknowledgment pins every operand, the corrected

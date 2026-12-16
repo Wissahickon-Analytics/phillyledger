@@ -173,3 +173,12 @@ to `docs/plans/step-08.md`.
   table. Only the cash parsers, whose measures read `actual_through`, add the note's id to their
   used set. `ReleaseInputs` holds the notes, and `plan_release` dates each table by them, as
   `check_all` does. Sections 2.2 and 3.2.
+- **A pass proves a correction only when the value OCR read fails it** (S8-D, shape 9, 93-11).
+  `unproven_correction` took any `PASS` as proof. Under `PerOperand(0.1)` a last-place 5 and 6
+  can both pass, so a check now runs again with `seen_value`, the number of the cell's OCR text
+  with the cell's own sign, in place of the corrected value, and proves the correction only when
+  it fails there under its strict bound. The kit gains `seen_value` in `checkedtables.records`.
+  `test_a_pass_proves_a_corrected_part_only_when_the_value_ocr_read_fails_it` and its total
+  twin fail in five cases under the old rule. P-1 declares `EXACT`, so its ten corrections of
+  FY2008 Q2 stay proven. The text cash editions hold no correction; S8-G's scans will. Sections
+  3.2 and 16.4.
