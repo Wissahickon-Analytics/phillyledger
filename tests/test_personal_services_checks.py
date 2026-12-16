@@ -143,6 +143,18 @@ def outcomes(editions: list[str], results: dict[str, tuple[Result, ...]], check:
     }
 
 
+def citywide_sums(forms: dict[str, str]) -> Outcomes:
+    expected: Outcomes = {
+        (edition, TOTAL, metric, column): (Outcome.PASS, Decimal(0))
+        for edition, form in forms.items()
+        for metric in METRICS
+        for column in FORMS[form]
+    }
+    for edition, metric, column, residual in CITYWIDE_FAILURES:
+        expected[(edition, TOTAL, metric, column)] = (Outcome.FAIL, residual)
+    return expected
+
+
 @cache
 def fixture_results() -> dict[str, tuple[Result, ...]]:
     results = {}
@@ -156,17 +168,9 @@ def fixture_results() -> dict[str, tuple[Result, ...]]:
 
 
 def test_the_citywide_rows_are_the_exact_sums_of_the_departments() -> None:
-    editions = [run.edition for run in RUNS]
-    found = outcomes(editions, fixture_results(), "departments_add_up")
-    expected = {
-        (run.edition, TOTAL, metric, column): (Outcome.PASS, Decimal(0))
-        for run in RUNS
-        for metric in METRICS
-        for column in FORMS[run.era]
-    }
-    for edition, metric, column, residual in CITYWIDE_FAILURES:
-        expected[(edition, TOTAL, metric, column)] = (Outcome.FAIL, residual)
-    assert found == expected
+    forms = {run.edition: run.era for run in RUNS}
+    found = outcomes(list(forms), fixture_results(), "departments_add_up")
+    assert found == citywide_sums(forms)
     assert Counter(outcome for outcome, _ in found.values()) == {
         Outcome.PASS: 265,
         Outcome.FAIL: 14,

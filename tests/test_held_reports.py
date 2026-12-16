@@ -12,14 +12,17 @@ from tests.test_personal_services_checks import (
     DIFFERENCE_FAILURES,
     DIFFERENCES,
     PARENT_MISSES,
+    citywide_sums,
+    outcomes,
     section_of,
 )
 from tests.test_qcmr_positions import BY_EDITION, checked_table, context, repo
 from tests.test_registry_data import REPO, versions
 
-from checkedtables.checks.engine import Outcome, run_checks
+from checkedtables.checks.engine import Outcome, Result, run_checks
 from checkedtables.checks.report import render_text
 from checkedtables.refs import Sha256
+from checkedtables.table import Severity
 from checkedtables.words import Document
 from datadesk.core.checks.run import check_all
 from datadesk.core.context import Parsed, RepoSnapshot
@@ -126,6 +129,7 @@ def test_each_held_report_gives_table_o3() -> None:
     reports = held_reports(TEXT, TEXT_RUNS)
     reader = PdfPlumberReader()
     parsed = []
+    results: dict[str, tuple[Result, ...]] = {}
     citywide: Counter[Outcome] = Counter()
     parents: Counter[Outcome] = Counter()
     failed: dict[str, set[tuple[str, str, str, str | None, Decimal | None]]] = {
@@ -143,11 +147,15 @@ def test_each_held_report_gives_table_o3() -> None:
         (table,) = document.result.tables
         report = run_checks([table], [qcmr_personal_services.checks_for(table.era, ctx.period)])
         assert report.findings == (), name
+        results[name] = report.results
         for result in report.results:
             assert result.outcome in (Outcome.PASS, Outcome.FAIL), (name, result.key)
+            assert result.bound == 0, (name, result.key, result.bound)
             assert result.key.row is not None
             metric = dict(result.key.row.parts)["metric"]
             check = result.key.check_id
+            severity = Severity.WARN if check == "parent_is_sub_blocks" else Severity.BLOCK
+            assert result.severity is severity, (name, result.key, result.severity)
             if check == "departments_add_up":
                 citywide[result.outcome] += 1
             if check == "parent_is_sub_blocks":
@@ -157,7 +165,14 @@ def test_each_held_report_gives_table_o3() -> None:
                 key = (name, section_of(result), metric, result.key.column, result.residual)
                 failed[group].add(key)
         parsed.append(document)
+    # Fact 19 of docs/plans/step-08.md: each Q4 of the 50 prints the year-end form of Table O-3,
+    # and each other quarter the in-year form.
+    forms = {
+        name: "year_end" if version.edition.period.end.month == 6 else "in_year"
+        for name, version, _ in reports
+    }
     assert citywide == {Outcome.PASS: 1_519, Outcome.FAIL: 14}
+    assert outcomes(list(forms), results, "departments_add_up") == citywide_sums(forms)
     assert {(e, m, c, r) for e, _, m, c, r in failed["departments_add_up"]} == CITYWIDE_FAILURES
     assert failed["differences"] == DIFFERENCE_FAILURES
     assert parents == {Outcome.PASS: 3_339, Outcome.FAIL: 30}
