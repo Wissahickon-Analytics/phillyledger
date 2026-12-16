@@ -1,0 +1,367 @@
+[[acknowledgment]]
+id = "qcmr-personal-services-fy2014-q4-total-general-fund-class-100-projection-vs-adopted-difference"
+kind = "source_arithmetic"
+reason = "On page 42, TOTAL GENERAL FUND prints (58,142,323) as its Class 100 Total under Departmental Projection (Over) Under Adopted Budget, and its Adopted Budget 1,401,329,716 less its Year End Departmental Projection 1,458,663,604 is (57,333,888), a residual of -808,435 (fact 21 of docs/plans/step-08.md)."
+reviewed_by = "S8-C"
+reviewed_on = 2026-12-15
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "3e3024e503f84a545b3e2d3047eeaf93d2a23ff29f198d18507615fac354fb31"
+  check = "projection_vs_adopted"
+  table = "qcmr_personal_services"
+  row = "line=total_general_fund|metric=class_100"
+  column = "projection_vs_adopted"
+  residual = "-808435"
+  page = 42
+  operands = [
+    ["qcmr_personal_services", "line=total_general_fund|metric=class_100", "projection_vs_adopted", "-58142323"],
+    ["qcmr_personal_services", "line=total_general_fund|metric=class_100", "adopted", "1401329716"],
+    ["qcmr_personal_services", "line=total_general_fund|metric=class_100", "projection", "1458663604"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-personal-services-fy2014-q4-total-general-fund-class-100-projection-vs-adopted-sum"
+kind = "source_arithmetic"
+reason = "On page 42, TOTAL GENERAL FUND prints (58,142,323) as its Class 100 Total under Departmental Projection (Over) Under Adopted Budget, and the 52 department blocks above it add to (57,333,888), a residual of -808,435 (fact 21 of docs/plans/step-08.md)."
+reviewed_by = "S8-C"
+reviewed_on = 2026-12-15
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "3e3024e503f84a545b3e2d3047eeaf93d2a23ff29f198d18507615fac354fb31"
+  check = "departments_add_up"
+  table = "qcmr_personal_services"
+  row = "line=total_general_fund|metric=class_100"
+  column = "projection_vs_adopted"
+  residual = "-808435"
+  page = 42
+  operands = [
+    ["qcmr_personal_services", "line=total_general_fund|metric=class_100", "projection_vs_adopted", "-58142323"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_atwater_kent_museum", "projection_vs_adopted", "-2363"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_auditing_city_controllers_office", "projection_vs_adopted", "-201935"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_board_of_ethics", "projection_vs_adopted", "-7214"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_board_of_revision_of_taxes", "projection_vs_adopted", "-307000"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_city_commissioners_election_board", "projection_vs_adopted", "338905"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_city_council", "projection_vs_adopted", "1400000"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_city_planning_commission", "projection_vs_adopted", "-71073"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_city_representative", "projection_vs_adopted", "-7293"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_city_treasurer", "projection_vs_adopted", "-15383"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_civil_service_commission", "projection_vs_adopted", "-424"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_commerce", "projection_vs_adopted", "-27978"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_district_attorney", "projection_vs_adopted", "-252669"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_finance", "projection_vs_adopted", "322703"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_fire", "projection_vs_adopted", "-50108709"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_first_judicial_district", "projection_vs_adopted", "-828810"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_fleet_management", "projection_vs_adopted", "-42084"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_free_library", "projection_vs_adopted", "-108966"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_historical_commission", "projection_vs_adopted", "-11873"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_human_relations_commission", "projection_vs_adopted", "-63540"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_human_services", "projection_vs_adopted", "-2709586"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_l_and_i_board_of_building_standards", "projection_vs_adopted", "-399"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_l_and_i_board_of_l_and_i_review", "projection_vs_adopted", "-508"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_l_and_i_zoning_board_of_adjustment", "projection_vs_adopted", "0"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_labor_mayors_office_of", "projection_vs_adopted", "-508"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_law", "projection_vs_adopted", "-270593"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_licenses_and_inspections", "projection_vs_adopted", "163308"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_managing_directors_office", "projection_vs_adopted", "-927584"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_mayors_office", "projection_vs_adopted", "0"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_mayors_office_of_community_empowerment_and_oppo", "projection_vs_adopted", "0"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_mayors_office_of_transportation_and_utilities", "projection_vs_adopted", "0"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_mural_arts_program", "projection_vs_adopted", "0"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_office_of_arts_and_culture", "projection_vs_adopted", "0"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_office_of_behavioral_health_and_intellectual_dis", "projection_vs_adopted", "-12983"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_office_of_homeless_services", "projection_vs_adopted", "-183811"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_office_of_human_resources", "projection_vs_adopted", "-31771"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_office_of_innovation_and_technology", "projection_vs_adopted", "1742760"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_office_of_property_assessment", "projection_vs_adopted", "808435"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_office_of_the_inspector_general", "projection_vs_adopted", "75000"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_parks_and_recreation", "projection_vs_adopted", "-804312"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_police", "projection_vs_adopted", "7274036"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_prisons", "projection_vs_adopted", "-4601697"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_procurement", "projection_vs_adopted", "-41085"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_public_health", "projection_vs_adopted", "-658671"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_public_property", "projection_vs_adopted", "-55556"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_records", "projection_vs_adopted", "-35118"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_register_of_wills", "projection_vs_adopted", "0"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_revenue", "projection_vs_adopted", "946540"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_sheriff", "projection_vs_adopted", "-3313895"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_streets", "projection_vs_adopted", "-4666514"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_streets_sanitation", "projection_vs_adopted", "-33670"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_youth_commission", "projection_vs_adopted", "0"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_zoning_code_commission", "projection_vs_adopted", "0"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-personal-services-fy2014-q4-total-general-fund-class-100-projection-vs-target-difference"
+kind = "source_arithmetic"
+reason = "On page 42, TOTAL GENERAL FUND prints (900,000) as its Class 100 Total under Departmental Projection (Over) Under Target Budget, and its Target Budget 1,458,963,604 less its Year End Departmental Projection 1,458,663,604 is 300,000, a residual of -1,200,000 (fact 21 of docs/plans/step-08.md)."
+reviewed_by = "S8-C"
+reviewed_on = 2026-12-15
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "3e3024e503f84a545b3e2d3047eeaf93d2a23ff29f198d18507615fac354fb31"
+  check = "projection_vs_target"
+  table = "qcmr_personal_services"
+  row = "line=total_general_fund|metric=class_100"
+  column = "projection_vs_target"
+  residual = "-1200000"
+  page = 42
+  operands = [
+    ["qcmr_personal_services", "line=total_general_fund|metric=class_100", "projection_vs_target", "-900000"],
+    ["qcmr_personal_services", "line=total_general_fund|metric=class_100", "projection", "1458663604"],
+    ["qcmr_personal_services", "line=total_general_fund|metric=class_100", "target", "1458963604"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-personal-services-fy2014-q4-total-general-fund-class-100-projection-vs-target-sum"
+kind = "source_arithmetic"
+reason = "On page 42, TOTAL GENERAL FUND prints (900,000) as its Class 100 Total under Departmental Projection (Over) Under Target Budget, and the 52 department blocks above it add to 300,000, a residual of -1,200,000 (fact 21 of docs/plans/step-08.md)."
+reviewed_by = "S8-C"
+reviewed_on = 2026-12-15
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "3e3024e503f84a545b3e2d3047eeaf93d2a23ff29f198d18507615fac354fb31"
+  check = "departments_add_up"
+  table = "qcmr_personal_services"
+  row = "line=total_general_fund|metric=class_100"
+  column = "projection_vs_target"
+  residual = "-1200000"
+  page = 42
+  operands = [
+    ["qcmr_personal_services", "line=total_general_fund|metric=class_100", "projection_vs_target", "-900000"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_atwater_kent_museum", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_auditing_city_controllers_office", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_board_of_ethics", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_board_of_revision_of_taxes", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_city_commissioners_election_board", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_city_council", "projection_vs_target", "1400000"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_city_planning_commission", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_city_representative", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_city_treasurer", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_civil_service_commission", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_commerce", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_district_attorney", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_finance", "projection_vs_target", "400000"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_fire", "projection_vs_target", "-600000"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_first_judicial_district", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_fleet_management", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_free_library", "projection_vs_target", "400000"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_historical_commission", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_human_relations_commission", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_human_services", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_l_and_i_board_of_building_standards", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_l_and_i_board_of_l_and_i_review", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_l_and_i_zoning_board_of_adjustment", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_labor_mayors_office_of", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_law", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_licenses_and_inspections", "projection_vs_target", "400000"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_managing_directors_office", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_mayors_office", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_mayors_office_of_community_empowerment_and_oppo", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_mayors_office_of_transportation_and_utilities", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_mural_arts_program", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_office_of_arts_and_culture", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_office_of_behavioral_health_and_intellectual_dis", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_office_of_homeless_services", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_office_of_human_resources", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_office_of_innovation_and_technology", "projection_vs_target", "1900000"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_office_of_property_assessment", "projection_vs_target", "1200000"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_office_of_the_inspector_general", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_parks_and_recreation", "projection_vs_target", "-800000"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_police", "projection_vs_target", "-2400000"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_prisons", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_procurement", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_public_health", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_public_property", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_records", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_register_of_wills", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_revenue", "projection_vs_target", "800000"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_sheriff", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_streets", "projection_vs_target", "-2400000"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_streets_sanitation", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_youth_commission", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_zoning_code_commission", "projection_vs_target", "0"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-personal-services-fy2014-q4-total-general-fund-positions-projection-vs-adopted-difference"
+kind = "source_arithmetic"
+reason = "On page 42, TOTAL GENERAL FUND prints 1,259 as its Full-Time Positions under Departmental Projection (Over) Under Adopted Budget, and its Adopted Budget 22,289 less its Year End Departmental Projection 20,991 is 1,298, a residual of -39 (fact 21 of docs/plans/step-08.md)."
+reviewed_by = "S8-C"
+reviewed_on = 2026-12-15
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "3e3024e503f84a545b3e2d3047eeaf93d2a23ff29f198d18507615fac354fb31"
+  check = "projection_vs_adopted"
+  table = "qcmr_personal_services"
+  row = "line=total_general_fund|metric=positions"
+  column = "projection_vs_adopted"
+  residual = "-39"
+  page = 42
+  operands = [
+    ["qcmr_personal_services", "line=total_general_fund|metric=positions", "projection_vs_adopted", "1259"],
+    ["qcmr_personal_services", "line=total_general_fund|metric=positions", "adopted", "22289"],
+    ["qcmr_personal_services", "line=total_general_fund|metric=positions", "projection", "20991"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-personal-services-fy2014-q4-total-general-fund-positions-projection-vs-adopted-sum"
+kind = "source_arithmetic"
+reason = "On page 42, TOTAL GENERAL FUND prints 1,259 as its Full-Time Positions under Departmental Projection (Over) Under Adopted Budget, and the 52 department blocks above it add to 1,298, a residual of -39 (fact 21 of docs/plans/step-08.md)."
+reviewed_by = "S8-C"
+reviewed_on = 2026-12-15
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "3e3024e503f84a545b3e2d3047eeaf93d2a23ff29f198d18507615fac354fb31"
+  check = "departments_add_up"
+  table = "qcmr_personal_services"
+  row = "line=total_general_fund|metric=positions"
+  column = "projection_vs_adopted"
+  residual = "-39"
+  page = 42
+  operands = [
+    ["qcmr_personal_services", "line=total_general_fund|metric=positions", "projection_vs_adopted", "1259"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_atwater_kent_museum", "projection_vs_adopted", "1"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_auditing_city_controllers_office", "projection_vs_adopted", "12"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_board_of_ethics", "projection_vs_adopted", "3"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_board_of_revision_of_taxes", "projection_vs_adopted", "-2"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_city_commissioners_election_board", "projection_vs_adopted", "14"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_city_council", "projection_vs_adopted", "26"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_city_planning_commission", "projection_vs_adopted", "3"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_city_representative", "projection_vs_adopted", "0"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_city_treasurer", "projection_vs_adopted", "0"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_civil_service_commission", "projection_vs_adopted", "0"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_commerce", "projection_vs_adopted", "0"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_district_attorney", "projection_vs_adopted", "-45"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_finance", "projection_vs_adopted", "0"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_fire", "projection_vs_adopted", "275"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_first_judicial_district", "projection_vs_adopted", "87"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_fleet_management", "projection_vs_adopted", "19"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_free_library", "projection_vs_adopted", "45"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_historical_commission", "projection_vs_adopted", "0"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_human_relations_commission", "projection_vs_adopted", "4"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_human_services", "projection_vs_adopted", "60"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_l_and_i_board_of_building_standards", "projection_vs_adopted", "0"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_l_and_i_board_of_l_and_i_review", "projection_vs_adopted", "0"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_l_and_i_zoning_board_of_adjustment", "projection_vs_adopted", "0"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_labor_mayors_office_of", "projection_vs_adopted", "1"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_law", "projection_vs_adopted", "1"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_licenses_and_inspections", "projection_vs_adopted", "24"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_managing_directors_office", "projection_vs_adopted", "-10"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_mayors_office", "projection_vs_adopted", "3"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_mayors_office_of_community_empowerment_and_oppo", "projection_vs_adopted", "0"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_mayors_office_of_transportation_and_utilities", "projection_vs_adopted", "2"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_mural_arts_program", "projection_vs_adopted", "0"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_office_of_arts_and_culture", "projection_vs_adopted", "0"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_office_of_behavioral_health_and_intellectual_dis", "projection_vs_adopted", "3"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_office_of_homeless_services", "projection_vs_adopted", "3"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_office_of_human_resources", "projection_vs_adopted", "13"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_office_of_innovation_and_technology", "projection_vs_adopted", "39"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_office_of_property_assessment", "projection_vs_adopted", "39"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_office_of_the_inspector_general", "projection_vs_adopted", "5"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_parks_and_recreation", "projection_vs_adopted", "92"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_police", "projection_vs_adopted", "276"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_prisons", "projection_vs_adopted", "42"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_procurement", "projection_vs_adopted", "2"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_public_health", "projection_vs_adopted", "103"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_public_property", "projection_vs_adopted", "28"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_records", "projection_vs_adopted", "8"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_register_of_wills", "projection_vs_adopted", "1"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_revenue", "projection_vs_adopted", "38"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_sheriff", "projection_vs_adopted", "-22"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_streets", "projection_vs_adopted", "30"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_streets_sanitation", "projection_vs_adopted", "75"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_youth_commission", "projection_vs_adopted", "0"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_zoning_code_commission", "projection_vs_adopted", "0"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-personal-services-fy2014-q4-total-general-fund-positions-projection-vs-target-difference"
+kind = "source_arithmetic"
+reason = "On page 42, TOTAL GENERAL FUND prints 1,170 as its Full-Time Positions under Departmental Projection (Over) Under Target Budget, and its Target Budget 22,200 less its Year End Departmental Projection 20,991 is 1,209, a residual of -39 (fact 21 of docs/plans/step-08.md)."
+reviewed_by = "S8-C"
+reviewed_on = 2026-12-15
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "3e3024e503f84a545b3e2d3047eeaf93d2a23ff29f198d18507615fac354fb31"
+  check = "projection_vs_target"
+  table = "qcmr_personal_services"
+  row = "line=total_general_fund|metric=positions"
+  column = "projection_vs_target"
+  residual = "-39"
+  page = 42
+  operands = [
+    ["qcmr_personal_services", "line=total_general_fund|metric=positions", "projection_vs_target", "1170"],
+    ["qcmr_personal_services", "line=total_general_fund|metric=positions", "projection", "20991"],
+    ["qcmr_personal_services", "line=total_general_fund|metric=positions", "target", "22200"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-personal-services-fy2014-q4-total-general-fund-positions-projection-vs-target-sum"
+kind = "source_arithmetic"
+reason = "On page 42, TOTAL GENERAL FUND prints 1,170 as its Full-Time Positions under Departmental Projection (Over) Under Target Budget, and the 52 department blocks above it add to 1,209, a residual of -39 (fact 21 of docs/plans/step-08.md)."
+reviewed_by = "S8-C"
+reviewed_on = 2026-12-15
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "3e3024e503f84a545b3e2d3047eeaf93d2a23ff29f198d18507615fac354fb31"
+  check = "departments_add_up"
+  table = "qcmr_personal_services"
+  row = "line=total_general_fund|metric=positions"
+  column = "projection_vs_target"
+  residual = "-39"
+  page = 42
+  operands = [
+    ["qcmr_personal_services", "line=total_general_fund|metric=positions", "projection_vs_target", "1170"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_atwater_kent_museum", "projection_vs_target", "1"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_auditing_city_controllers_office", "projection_vs_target", "12"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_board_of_ethics", "projection_vs_target", "3"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_board_of_revision_of_taxes", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_city_commissioners_election_board", "projection_vs_target", "14"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_city_council", "projection_vs_target", "26"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_city_planning_commission", "projection_vs_target", "3"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_city_representative", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_city_treasurer", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_civil_service_commission", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_commerce", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_district_attorney", "projection_vs_target", "-29"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_finance", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_fire", "projection_vs_target", "147"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_first_judicial_district", "projection_vs_target", "87"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_fleet_management", "projection_vs_target", "19"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_free_library", "projection_vs_target", "45"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_historical_commission", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_human_relations_commission", "projection_vs_target", "4"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_human_services", "projection_vs_target", "66"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_l_and_i_board_of_building_standards", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_l_and_i_board_of_l_and_i_review", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_l_and_i_zoning_board_of_adjustment", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_labor_mayors_office_of", "projection_vs_target", "1"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_law", "projection_vs_target", "6"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_licenses_and_inspections", "projection_vs_target", "24"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_managing_directors_office", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_mayors_office", "projection_vs_target", "3"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_mayors_office_of_community_empowerment_and_oppo", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_mayors_office_of_transportation_and_utilities", "projection_vs_target", "2"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_mural_arts_program", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_office_of_arts_and_culture", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_office_of_behavioral_health_and_intellectual_dis", "projection_vs_target", "3"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_office_of_homeless_services", "projection_vs_target", "3"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_office_of_human_resources", "projection_vs_target", "13"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_office_of_innovation_and_technology", "projection_vs_target", "39"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_office_of_property_assessment", "projection_vs_target", "39"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_office_of_the_inspector_general", "projection_vs_target", "5"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_parks_and_recreation", "projection_vs_target", "92"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_police", "projection_vs_target", "276"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_prisons", "projection_vs_target", "42"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_procurement", "projection_vs_target", "2"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_public_health", "projection_vs_target", "103"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_public_property", "projection_vs_target", "28"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_records", "projection_vs_target", "8"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_register_of_wills", "projection_vs_target", "1"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_revenue", "projection_vs_target", "38"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_sheriff", "projection_vs_target", "-22"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_streets", "projection_vs_target", "30"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_streets_sanitation", "projection_vs_target", "75"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_youth_commission", "projection_vs_target", "0"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_zoning_code_commission", "projection_vs_target", "0"],
+  ]

@@ -1,0 +1,41 @@
+[[acknowledgment]]
+id = "qcmr-personal-services-fy2017-q3-first-judicial-district-positions-ytd-variance-difference"
+kind = "source_arithmetic"
+reason = "On page 30, First Judicial District prints 1,839 as its Full-Time Positions under Actual (Over) Under Target Budget, and its Target Budget Plan 1,858 less its Actual 1,856 is 2, a residual of +1,837 (fact 21 of docs/plans/step-08.md)."
+reviewed_by = "S8-C"
+reviewed_on = 2026-12-15
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "5d9eeb96c7dcc3d44b909779012bb5f0a6191afc779d8df6a890df6596b1f87c"
+  check = "ytd_variance"
+  table = "qcmr_personal_services"
+  row = "metric=positions|section=phl_dept_first_judicial_district"
+  column = "ytd_variance"
+  residual = "1837"
+  page = 30
+  operands = [
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_first_judicial_district", "ytd_variance", "1839"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_first_judicial_district", "ytd_actual", "1856"],
+    ["qcmr_personal_services", "metric=positions|section=phl_dept_first_judicial_district", "ytd_target", "1858"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-personal-services-fy2017-q3-total-general-fund-positions-ytd-variance-difference"
+kind = "source_arithmetic"
+reason = "On page 39, TOTAL GENERAL FUND prints 1,839 as its Full-Time Positions under Actual (Over) Under Target Budget, and its Target Budget Plan 21,612 less its Actual 21,610 is 2, a residual of +1,837 (fact 21 of docs/plans/step-08.md)."
+reviewed_by = "S8-C"
+reviewed_on = 2026-12-15
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "5d9eeb96c7dcc3d44b909779012bb5f0a6191afc779d8df6a890df6596b1f87c"
+  check = "ytd_variance"
+  table = "qcmr_personal_services"
+  row = "line=total_general_fund|metric=positions"
+  column = "ytd_variance"
+  residual = "1837"
+  page = 39
+  operands = [
+    ["qcmr_personal_services", "line=total_general_fund|metric=positions", "ytd_variance", "1839"],
+    ["qcmr_personal_services", "line=total_general_fund|metric=positions", "ytd_actual", "21610"],
+    ["qcmr_personal_services", "line=total_general_fund|metric=positions", "ytd_target", "21612"],
+  ]
