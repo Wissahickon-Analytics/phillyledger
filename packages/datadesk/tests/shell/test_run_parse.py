@@ -161,6 +161,7 @@ def test_run_parse_reads_each_file_the_cache_lacks_once_and_parses_it() -> None:
     rows = (
         RowSchemaSource("qcmr_positions", (total,), root=root),
         RowSchemaSource("qcmr_obligations", (general,), root=fund),
+        RowSchemaSource("qcmr_personal_services", (general,), root=fund),
     )
     repo = RepoSnapshot(
         SourceCatalog(()), ArchiveIndex((version,)), Registry((), (), ()), rows, RepoRecords(())
@@ -174,6 +175,7 @@ def test_run_parse_reads_each_file_the_cache_lacks_once_and_parses_it() -> None:
     assert [(parsed.version, parsed.table) for parsed in first] == [
         (version, "qcmr_positions"),
         (version, "qcmr_obligations"),
+        (version, "qcmr_personal_services"),
     ]
     for parsed in first:
         assert [page.number for page in parsed.doc.pages] == [1, 2]

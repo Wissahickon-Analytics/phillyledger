@@ -1,1 +1,469 @@
-"""The QCMR personal services table, O-3."""
+"""The QCMR personal services table, O-3: positions, Class 100 and overtime by department.
+
+The table prints in two forms, and its captions choose the form, never its quarter. The in-year
+form prints the actuals of the three years before the edition's, a YEAR TO DATE group of target,
+actual and their difference, then the adopted budget, the target budget, the departmental
+projection and the projection's two differences. The year-end form prints no YEAR TO DATE
+group, so eight columns, in every Q4 from FY2011 (QOBL-Q28). Each "(Over) Under" column is a
+budget less the projection or the actual. A column's caption is the words printed over its own
+values, and the projection's two differences add the heading "Departmental Projection (Over)
+Under" that prints once over both. YEAR TO DATE, FULL YEAR and the fiscal year print over groups
+of columns and join no caption.
+
+Each department prints as a block: a heading with no value, then Full-Time Positions, Class 100
+Total and Class 100 Overtime (QOBL-Q12). The last block is TOTAL GENERAL FUND (QOBL-Q13). A
+section of the rows file ``datadesk/data/rows/qcmr_personal_services.toml`` is a block, and
+`block_schema` gives each its heading and its three metric rows. A sub-block that prints under
+its department, such as Common Pleas Court under the First Judicial District, is a breakdown
+section of its parent, listed with the years it prints (QOBL-Q14). The positions rows print
+counts under the dollar captions, so a row override gives them their unit (QOBL-Q27).
+"""
+
+from collections.abc import Sequence
+from dataclasses import dataclass, replace
+from datetime import date
+from decimal import Decimal
+from re import compile
+from typing import assert_never
+
+from checkedtables.assemble import assemble
+from checkedtables.checks.dsl import EXACT, CheckSet, ChildrenSum, Kinds, RowDifference, declare
+from checkedtables.columns import ColumnSpec, Era, NumberFormat
+from checkedtables.kinds import ValueKind
+from checkedtables.lines import Line, PageLines, has_values, page_lines
+from checkedtables.pages import BodyRule, PageRun, find_runs, only_run, slice_body
+from checkedtables.pipeline import CutPages, Layout, cut_pages
+from checkedtables.rows import RowDef, RowSchema, match_rows, stray_findings
+from checkedtables.table import Finding, RowKey, RowKind, Severity, TableId
+from checkedtables.text import normalize_label, parse_label, split_line_prefix, squash
+from checkedtables.words import Document
+from datadesk.core.context import Failed, ParseContext, Parsed, ParseResult
+from datadesk.core.domain import Period
+from datadesk.core.measures import (
+    Basis,
+    Derived,
+    Meaning,
+    MeasureSet,
+    MeasureSpec,
+    RowMeasure,
+    Scope,
+    Stated,
+)
+from datadesk.core.records import blank_cells, declared_run, illegible_pages
+from datadesk.core.tables.qcmr_common import period_findings, prints_band
+from datadesk.core.vocab import How, Kind, Version, Window
+
+TABLE = "qcmr_personal_services"
+_WHOLE = NumberFormat(decimals=0)
+_YEAR_TO_DATE = r"YEAR\s+TO\s+DATE"
+_PROJECTION = r"Departmental\s+Projection"
+
+
+def _column(name: str, caption: str, group: str | None = None) -> ColumnSpec:
+    return ColumnSpec(name, caption, ValueKind.MONEY, _WHOLE, group=group)
+
+
+# QOBL-Q30: each prior year prints "FY 11 Year End Actual", the last of them "FY 16 Unaudited
+# Actual" in the first quarters of some years and "FY 20 Actual" in others. The three share
+# one caption and bind left to right.
+_PRIOR = r"FY\s+\d{2}\s+(?:Year\s+End\s+|Unaudited\s+)?Actual"
+_PRIORS = (
+    _column("actual_fy3", _PRIOR),
+    _column("actual_fy2", _PRIOR),
+    _column("actual_fy1", _PRIOR),
+)
+_OVER_UNDER = rf"{_PROJECTION}\s+\(Over\)\s+Under"
+_YTD = (
+    _column("ytd_target", r"Target\s+Budget\s+Plan"),
+    _column("ytd_actual", r"Actual"),
+    _column("ytd_variance", r"Actual\s+\(Over\)\s+Under\s+Target\s+Budg(?:et|t\.)"),
+)
+_FULL_YEAR = (
+    _column("adopted", r"Adopted"),
+    _column("target", r"Target\s+Budget"),
+    _column("projection", rf"Year\s+End\s+{_PROJECTION}"),
+    _column("projection_vs_adopted", r"Adopted\s+Budget", _OVER_UNDER),
+    _column("projection_vs_target", r"Target\s+Budget", _OVER_UNDER),
+)
+ERAS = (
+    Era(
+        "in_year",
+        signature=(_YEAR_TO_DATE, _PROJECTION),
+        columns=(*_PRIORS, *_YTD, *_FULL_YEAR),
+        expected=(date(2007, 7, 1), None),
+    ),
+    Era(
+        "year_end",
+        signature=(_PROJECTION,),
+        columns=(*_PRIORS, *_FULL_YEAR),
+        expected=(date(2011, 4, 1), None),
+        excludes=(_YEAR_TO_DATE,),
+    ),
+)
+_DIFFERENCES = (
+    ("ytd_variance", "ytd_target", "ytd_actual"),
+    ("projection_vs_adopted", "adopted", "projection"),
+    ("projection_vs_target", "target", "projection"),
+)
+_FY = Window.FISCAL_YEAR
+_MEANINGS: tuple[tuple[str, Meaning], ...] = (
+    ("actual_fy3", Stated(Kind.ACTUAL, _FY, year=-3)),
+    ("actual_fy2", Stated(Kind.ACTUAL, _FY, year=-2)),
+    ("actual_fy1", Stated(Kind.ACTUAL, _FY, year=-1)),
+    ("ytd_target", Stated(Kind.BUDGET, Window.FISCAL_YTD, version=Version.TARGET)),
+    ("ytd_actual", Stated(Kind.ACTUAL, Window.FISCAL_YTD)),
+    ("ytd_variance", Derived(How.DIFFERENCE, of=("ytd_target", "ytd_actual"))),
+    ("adopted", Stated(Kind.BUDGET, _FY, version=Version.ADOPTED)),
+    ("target", Stated(Kind.BUDGET, _FY, version=Version.TARGET)),
+    ("projection", Stated(Kind.PROJECTION, _FY)),
+    ("projection_vs_adopted", Derived(How.DIFFERENCE, of=("adopted", "projection"))),
+    ("projection_vs_target", Derived(How.DIFFERENCE, of=("target", "projection"))),
+)
+# QOBL-Q12: the three metric rows of every block, in print order, each with its key part.
+_METRICS = (
+    ("positions", "Full-Time Positions"),
+    ("class_100", "Class 100 Total Oblig./Approp."),
+    ("overtime", "Class 100 Overtime Oblig./Approp."),
+)
+_POSITIONS = (("metric", "positions"),)
+
+
+def measures(era: Era, scope: Scope) -> MeasureSet:
+    """Describe the columns of a form, which mean the same in every edition that prints it.
+
+    The three actuals are of the three fiscal years before the edition's, the YEAR TO DATE
+    group runs from July 1 to the edition's period end, and the target is the budget the City
+    manages to, beside the adopted one. Each difference is its budget less the projection or
+    the actual. A column is a flow of dollars, and on a ``metric=positions`` row a count of
+    positions at a point in time, with the same meaning (QOBL-Q27).
+    """
+    meanings = dict(_MEANINGS)
+    columns = tuple(
+        MeasureSpec(column.name, meanings[column.name], "USD", Decimal(1), Basis.FLOW)
+        for column in era.columns
+    )
+    positions = tuple(
+        RowMeasure(_POSITIONS, spec.column, replace(spec, unit="positions", basis=Basis.POINT))
+        for spec in columns
+    )
+    return MeasureSet(columns, positions)
+
+
+def block_schema(sections: RowSchema) -> RowSchema:
+    """Return the closed schema of an edition's blocks, from the sections of its rows file.
+
+    Each section gives a heading row, with the section's key, labels and entity, and a row of
+    each metric, keyed by the section's key and ``metric``, which matches only inside the
+    section's block. A metric row has its section's kind, and its parent is the same metric's
+    row of the section's parent, or of the schema's root for a section with no parent. The
+    root's own metric rows have no parent, and no heading has one.
+
+    Parameters
+    ----------
+    sections : RowSchema
+        The edition's sections, as ``schema_for`` narrows the rows file.
+
+    Returns
+    -------
+    RowSchema
+        The heading and the three metric rows of each section, in file order, with no root.
+    """
+    rows: list[RowDef] = []
+    for section in sections.rows:
+        above = section.parent if section.parent is not None else sections.root
+        heading = RowDef(
+            section.key,
+            RowKind.HEADING,
+            section.labels,
+            presence=section.presence,
+            entity=section.entity,
+        )
+        rows.append(heading)
+        for metric, label in _METRICS:
+            parent = None if above is None or section.key == above else _of(above, metric)
+            rows.append(
+                RowDef(
+                    _of(section.key, metric),
+                    section.kind,
+                    (label,),
+                    parent=parent,
+                    within=section.key,
+                    presence=section.presence,
+                    entity=section.entity,
+                )
+            )
+    return RowSchema(sections.table, tuple(rows), None, sections.drop, sections.truncation)
+
+
+def _of(section: RowKey, metric: str) -> RowKey:
+    return RowKey.of(**dict(section.parts), metric=metric)
+
+
+_HEADER_WORD = compile(
+    r"TABLE|O-3|QUARTERLY|CITY|MANAGERS|REPORT|PERSONAL|SERVICES|SUMMARY|GENERAL|FUND|FOR|THE"
+    r"|PERIOD|ENDING|FISCAL|YEAR|Year|FY|TO|DATE|FULL|End|Actual|Unaudited|Target|Budget"
+    r"|Budgt\.|Plan|\(Over\)|Under|Adopted|Departmental|Projection|Department|Category|/"
+    r"|(?i:MARCH|JUNE|SEPTEMBER|DECEMBER)|\d+,?"
+)
+# Shape 5 of docs/plans/step-08.md: a digit of the sideways page number joins a heading or a
+# metric row, as "2 3 Mayor's Office of Transportation" in FY2017 Q1, or prints alone.
+_LINE_NO = r"\d{1,2}"
+
+
+def _starts_body(line: Line) -> bool:
+    """Return whether a line holds a word that no line of the title or the captions prints.
+
+    The first body line of a page is a heading, which may wrap, as "Mayor's Office of
+    Community", so the test reads the header's words and not the schema's names. A heading
+    that names no section then starts the body too, and its block is an ``unknown_row``.
+    """
+    return any(
+        any(glyph.isalnum() for glyph in word.text) and not _HEADER_WORD.fullmatch(word.text)
+        for word in line.words
+    )
+
+
+_BODY = BodyRule(start=_starts_body, stop=None, drop=(r"^Note:",), prefix=_LINE_NO)
+_LAYOUT = Layout(TABLE, ERAS, _BODY)
+
+
+@dataclass(frozen=True, slots=True)
+class _Opens:
+    """A Full-Time Positions line, which opens a block below its heading."""
+
+    line: Line
+
+
+@dataclass(frozen=True, slots=True)
+class _Row:
+    """Any other metric line, or any line that ends in a value, which a heading never holds."""
+
+    line: Line
+
+
+@dataclass(frozen=True, slots=True)
+class _Plain:
+    """A line with no value and no metric label: a heading, or a line of a note."""
+
+    line: Line
+
+
+_Read = _Opens | _Row | _Plain
+
+
+def _read(line: Line) -> _Read:
+    """Return what a body line is, read from its label with the line number taken off."""
+    text = normalize_label(split_line_prefix(line, _LINE_NO)[1].text)
+    metric = next(
+        (key for key, label in _METRICS if f"{text} ".startswith(f"{normalize_label(label)} ")),
+        None,
+    )
+    if metric == "positions":
+        return _Opens(line)
+    if metric is not None or has_values(line):
+        return _Row(line)
+    return _Plain(line)
+
+
+def _notes(lines: Sequence[Line], names: frozenset[str]) -> tuple[Line, ...]:
+    """Return the body lines that are notes: every line with no value that heads no block.
+
+    The lines with no value since the last metric row wait. A Full-Time Positions line takes
+    the longest run of them, counted from the line right above it, that a section's name
+    matches as its heading, so a heading that wraps over two lines is whole (shape 5). Every
+    other waiting line is a note, as the line of a FY2026 note that opens with no mark (fact 20).
+    When no run matches, the line right above stays a row, and `match_rows` gives it its
+    ``unknown_row``. Lines still waiting at the end, below TOTAL GENERAL FUND, are notes.
+    """
+    notes: list[Line] = []
+    waiting: list[Line] = []
+    for line in lines:
+        match _read(line):
+            case _Opens():
+                notes += waiting[: len(waiting) - _heading_size(waiting, names)]
+                waiting = []
+            case _Row():
+                notes += waiting
+                waiting = []
+            case _Plain(line=plain):
+                waiting.append(plain)
+            case unreachable:
+                assert_never(unreachable)
+    return (*notes, *waiting)
+
+
+def _heading_size(waiting: Sequence[Line], names: frozenset[str]) -> int:
+    """Return how many of the last waiting lines make the block's heading.
+
+    That is the longest run that a section's name matches, else one, or none when none waits.
+    """
+    for size in range(len(waiting), 0, -1):
+        words = tuple(
+            word for line in waiting[-size:] for word in split_line_prefix(line, _LINE_NO)[1].words
+        )
+        label = parse_label((), words)
+        if label.norm in names or label.squash in names:
+            return size
+    return min(len(waiting), 1)
+
+
+def _without_notes(
+    pages: Sequence[PageLines], names: frozenset[str]
+) -> tuple[tuple[PageLines, ...], tuple[Line, ...]]:
+    """Return the pages with their notes taken out, and the notes, read across every page."""
+    body = tuple(line for page in pages for line in slice_body(page.lines, _BODY)[1])
+    notes = _notes(body, names)
+    taken = set(notes)
+    kept = tuple(
+        replace(page, lines=tuple(line for line in page.lines if line not in taken))
+        for page in pages
+    )
+    return kept, notes
+
+
+def _with_notes(cut: CutPages, notes: Sequence[Line]) -> CutPages:
+    """Return the cut with each note among its page's furniture, so every word has a place."""
+    pages = tuple(
+        replace(page, furniture=(*page.furniture, *(n for n in notes if n.page == page.number)))
+        for page in cut.pages
+    )
+    return replace(cut, pages=pages)
+
+
+def _names(schema: RowSchema) -> frozenset[str]:
+    """Return each heading label of a schema, normalized and squashed, as `match_rows` reads."""
+    norms = {
+        normalize_label(text)
+        for row in schema.rows
+        if row.kind is RowKind.HEADING
+        for text in row.labels
+    }
+    return frozenset({*norms, *(squash(norm) for norm in norms)})
+
+
+_FISCAL_YEAR = compile(r"(?:FISCAL\s+YEAR|FY)\s+(\d{4})(?!\d)")
+_CAPTION_YEAR = compile(r"FY\s+(\d{2})(?!\d)")
+_PRIOR_YEARS = (("actual_fy3", 3), ("actual_fy2", 2), ("actual_fy1", 1))
+
+
+def _year_findings(cut: CutPages, ctx: ParseContext, subject: str) -> tuple[Finding, ...]:
+    """Hold the years each page prints to the edition's fiscal year.
+
+    A page prints its fiscal year as ``FISCAL YEAR 2014`` or ``FY 2016`` over its groups, and
+    the year of each prior actual in that column's caption, as ``FY 11``. A fiscal year that
+    is not the edition's, or a prior column whose caption does not print the year it is of, is
+    a BLOCK ``heading_mismatch`` on its page.
+    """
+    findings: list[Finding] = []
+    for page in cut.pages:
+        years = {int(year) for line in page.header for year in _FISCAL_YEAR.findall(line.text)}
+        captions = dict(page.binding.captions)
+        wrong = [
+            f"{column} prints FY {', '.join(printed) or 'no year'}"
+            for column, back in _PRIOR_YEARS
+            if (printed := _CAPTION_YEAR.findall(captions.get(column, "")))
+            != [f"{(ctx.fiscal_year - back) % 100:02d}"]
+        ]
+        if years - {ctx.fiscal_year}:
+            wrong.append(f"the headings print fiscal years {sorted(years)}")
+        if wrong:
+            message = f"{'; '.join(wrong)}, in fiscal year {ctx.fiscal_year}"
+            findings.append(
+                Finding(
+                    Severity.BLOCK,
+                    "heading_mismatch",
+                    subject,
+                    message,
+                    page.number,
+                    ctx.version.sha256,
+                )
+            )
+    return tuple(findings)
+
+
+def parse(doc: Document, ctx: ParseContext) -> ParseResult:
+    """Read Table O-3 from the words of a whole QCMR report.
+
+    The run is the pages that a `TablePages` record names, or else the one run of pages whose
+    two-line band prints TABLE O-3. The notes come out of the body before the cut, so no note
+    seeds a lane, and they go back as furniture (`_notes`). Each page's header chooses its form
+    by its captions, and its title and years must be the edition's. The rows match the
+    edition's blocks (`block_schema`). A value cell that prints no word is BLOCK
+    ``blank_cell`` unless a BLANK_CELL note names it (`blank_cells`).
+
+    Returns
+    -------
+    ParseResult
+        `Parsed` with the table, the cut it was assembled from, every finding, sorted, and the
+        ids of the records used. `Failed` with the one finding when no run, or more than one,
+        prints the band, or when the cut stops, and with every finding when the assembly builds
+        no table.
+    """
+    schema = block_schema(ctx.schema(TABLE))
+    pages = tuple(page_lines(page) for page in doc.pages)
+    declared, pages_used = declared_run(ctx.table_pages, TABLE)
+    run = declared or only_run(find_runs(pages, prints_band("O-3")), doc.sha256, TABLE)
+    match run:
+        case PageRun():
+            pass
+        case Finding():
+            return Failed((run,))
+        case _:
+            assert_never(run)
+    taken = run.take(pages)
+    positional, notes_used = illegible_pages(ctx.notes, doc.sha256, taken)
+    kept, notes = _without_notes(taken, _names(schema))
+    cut = cut_pages(_LAYOUT, kept, ctx.period.end, positional)
+    match cut:
+        case CutPages():
+            cut = _with_notes(cut, notes)
+        case Finding():
+            return Failed((cut,))
+        case _:
+            assert_never(cut)
+    matched = match_rows(cut.raws, schema)
+    built = assemble(TableId(TABLE), cut, matched.rows, ctx.cell_records)
+    subject = f"{doc.sha256[:8]}:{TABLE}"
+    findings = (
+        *cut.findings,
+        *period_findings(cut, ctx, subject),
+        *_year_findings(cut, ctx, subject),
+        *matched.findings,
+        *built.findings,
+        *stray_findings(cut.raws),
+    )
+    if built.table is None:
+        return Failed(tuple(sorted(findings)))
+    blanks, blanks_used = blank_cells(built.table, ctx.notes)
+    used = built.used | notes_used | pages_used | blanks_used
+    return Parsed((built.table,), (cut,), tuple(sorted((*findings, *blanks))), used)
+
+
+def checks_for(era: str, period: Period) -> CheckSet:
+    """Declare the checks of Table O-3, all exact, since it prints whole positions and dollars.
+
+    In every row each printed difference is its budget less the projection or the actual. In
+    every column each metric of TOTAL GENERAL FUND is the sum of that metric over the
+    departments (QOBL-Q13), and each department with sub-blocks is the sum of them, at WARN,
+    since the First Judicial District and Public Health miss theirs in 30 sums of the 50 text
+    editions (QOBL-Q39, fact 21). A department with no sub-block in an edition is no parent
+    there, so the second sum skips it.
+    """
+    (form,) = (candidate for candidate in ERAS if candidate.name == era)
+    columns = tuple(column.name for column in form.columns)
+    checks = declare(TABLE, tolerance=EXACT)
+    for result, minuend, subtrahend in _DIFFERENCES:
+        if result in columns:
+            checks = checks.add(
+                RowDifference(result, minuend=minuend, subtrahend=subtrahend, result=result)
+            )
+    return checks.add(
+        ChildrenSum("departments_add_up", parents=Kinds((RowKind.TOTAL,)), columns=columns)
+    ).add(
+        ChildrenSum(
+            "parent_is_sub_blocks",
+            parents=Kinds((RowKind.ITEM,)),
+            columns=columns,
+            severity=Severity.WARN,
+        )
+    )
