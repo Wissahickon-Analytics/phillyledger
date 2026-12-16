@@ -182,3 +182,10 @@ to `docs/plans/step-08.md`.
   twin fail in five cases under the old rule. P-1 declares `EXACT`, so its ten corrections of
   FY2008 Q2 stay proven. The text cash editions hold no correction; S8-G's scans will. Sections
   3.2 and 16.4.
+- **A children sum leaves out a sparse blank too** (S8-D). Shape 8 had a `RowSum` and a
+  `ColumnSum` leave out a blank cell of a sparse column, and a `ChildrenSum` read it as a missing
+  operand. Total Current Revenue and Current Year Appropriation add their children in the
+  accrual, voucher and encumbrance columns, where most lines print nothing, so every such sum
+  went unchecked. `_children_sums` now leaves the blank out as `_term_parts` does.
+  `test_a_children_sum_leaves_out_a_blank_child_of_a_sparse_column` failed at `6de7d26`. No
+  table before the cash pages declares a sparse column. Section 8.2 item 3.

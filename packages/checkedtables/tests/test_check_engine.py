@@ -352,6 +352,17 @@ def test_a_column_sum_leaves_out_a_blank_cell_of_a_sparse_column() -> None:
     assert only(column_sum(Plus(AllRows())), rows).outcome is Outcome.MISSING_OPERAND
 
 
+def test_a_children_sum_leaves_out_a_blank_child_of_a_sparse_column() -> None:
+    rows = table(root(n("5")), row("a", n("5")), row("b", BLANK))
+    left_out = only(CHILDREN, sparse(rows, "total"))
+    assert (left_out.outcome, rows_of(left_out)) == (Outcome.PASS, [key("a")])
+    assert only(CHILDREN, rows).outcome is Outcome.MISSING_OPERAND
+    missed = only(CHILDREN, sparse(table(root(n("6")), row("a", n("5")), row("b", BLANK)), "total"))
+    assert (missed.outcome, missed.residual) == (Outcome.FAIL, Decimal(1))
+    blank_total = only(CHILDREN, sparse(table(root(BLANK), row("a", n("5"))), "total"))
+    assert blank_total.outcome is Outcome.MISSING_TOTAL
+
+
 def test_a_children_sum_adds_additive_and_component_children_and_no_memo() -> None:
     rows = table(
         root(n("5")),

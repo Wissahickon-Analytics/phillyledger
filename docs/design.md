@@ -160,7 +160,7 @@ class Density(StrEnum):            # step 8, S8-A
     DENSE = "dense"                # a cell that prints no word is a blank_cell finding
     SPARSE = "sparse"              # the column prints a value on some rows alone, such as the
                                    # accruals of a cash grid; a blank cell needs no note, and
-                                   # RowSum and ColumnSum leave it out
+                                   # RowSum, ColumnSum and ChildrenSum leave it out
 
 
 class PercentSign(StrEnum):
@@ -2423,7 +2423,8 @@ def run_checks(tables: Sequence[Table], checks: Sequence[CheckSet]) -> CheckRepo
 def evaluate(check: Check, tables: Sequence[Table]) -> tuple[Result, ...]: ...
     # expands a check into instances, reads operands, computes the residual exactly in Decimal,
     # compares with the bound. No operand value is ever changed. A None tolerance is EXACT.
-    # A RowSum or a ColumnSum leaves out a Blank cell of a SPARSE column (step 8, S8-A).
+    # A RowSum, a ColumnSum or a ChildrenSum leaves out a Blank cell of a SPARSE column
+    # (step 8, S8-A and S8-D).
 
 
 # checkedtables/checks/coverage.py
@@ -5677,8 +5678,10 @@ that passed in every edition. The owner promotes one by changing its severity in
    one of its own children. A test asserts it for every selector (change 1, R1, R2).
 3. Operands. `Amount` gives its printed value. `Dash(ZERO)` gives 0. Everything else gives no
    value. An N/A operand whose row key is in `na_excluded` is dropped. A `PlusIfPrinted` operand
-   with no value is dropped. `ChildrenSum` sums children whose additivity is `ADDITIVE` or
-   `COMPONENT`; `AdditiveRows` selects `ADDITIVE` only.
+   with no value is dropped. A blank cell of a column its table declares sparse is dropped from
+   a `RowSum`, a `ColumnSum` and a `ChildrenSum` (step 8, S8-A and S8-D). `ChildrenSum` sums
+   children whose additivity is `ADDITIVE` or `COMPONENT`; `AdditiveRows` selects `ADDITIVE`
+   only.
 4. `FirstPresent` resolves once per table: the first listed column the table printed. Its last
    column must be required, so it always resolves. A table that prints none of them gives the
    check no instance.

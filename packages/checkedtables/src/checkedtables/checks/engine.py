@@ -482,7 +482,8 @@ def _children_sums(check: ChildrenSum, tables: Sequence[Table]) -> Iterable[_Ins
     """Read a children sum for each selected parent with a child, in each named column.
 
     The parts are the children whose additivity is ADDITIVE or COMPONENT, so a memo or heading
-    child adds nothing.
+    child adds nothing. A blank child of a sparse column is left out, as a `ColumnSum` leaves it
+    out, since the cash grids print an accrual on some lines alone (fact 12 of the step 8 plan).
     """
     for table in tables:
         for parent in _select(check.parents, table):
@@ -493,7 +494,11 @@ def _children_sums(check: ChildrenSum, tables: Sequence[Table]) -> Iterable[_Ins
             for column in (name for name in check.columns if _has_column(table, name)):
                 key = FailureKey(table.doc_sha256, check.id, table.id, parent.key, column)
                 operands = (_operand(table, row, column) for row in summed)
-                parts = tuple((p, 1) for p in operands if not _excluded(p, check.na_excluded))
+                parts = tuple(
+                    (p, 1)
+                    for p in operands
+                    if not _excluded(p, check.na_excluded) and not _sparse_blank(p, (table,))
+                )
                 yield _Instance(key, _operand(table, parent, column), parts, _column_rule(check))
 
 
@@ -713,8 +718,8 @@ def _evidence(amount: Amount) -> Evidence:
 def _sparse_blank(operand: Operand, tables: Sequence[Table]) -> bool:
     """Return whether an operand is a blank cell of a column its table declares sparse (fact 12).
 
-    Such a cell holds nothing, so a `RowSum` or a `ColumnSum` leaves it out as `PlusIfPrinted`
-    leaves out a row.
+    Such a cell holds nothing, so a `RowSum`, a `ColumnSum` or a `ChildrenSum` leaves it out as
+    `PlusIfPrinted` leaves out a row.
     """
     if operand.cell is not CellKind.BLANK:
         return False
