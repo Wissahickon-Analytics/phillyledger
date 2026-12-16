@@ -169,9 +169,13 @@ def measure_problems(era: Era, measures: MeasureSet, funds: frozenset[str]) -> I
     described = [spec.column for spec in measures.columns]
     if described != names:
         yield f"{era.name}: the measures describe {described}, not the columns {names}"
-    for spec in measures.columns:
-        if isinstance(spec.meaning, Derived) and published_operands(spec, measures.columns):
-            yield from dating_problems(era, measures, spec.column)
+    derived = {
+        spec.column
+        for spec in (*measures.columns, *(row.spec for row in measures.rows))
+        if isinstance(spec.meaning, Derived) and published_operands(spec, measures.columns)
+    }
+    for column in sorted(derived):
+        yield from dating_problems(era, measures, column)
     for spec in (*measures.columns, *(row.spec for row in measures.rows)):
         for dim, value in dims_of(spec.meaning):
             if dim is Dim.FUND and value != ALL and value not in funds:
@@ -808,6 +812,21 @@ def test_an_override_that_gives_the_spec_of_another_column_is_refused() -> None:
     general = by_name(entry("qcmr_positions"), "2026-06-30")["adopted_general"]
     with pytest.raises(ValueError, match="the override of adopted_other gives the spec of adopted"):
         RowMeasure((("dept", "phl_dept_fire"),), "adopted_other", general)
+
+
+def test_an_override_that_derives_a_stated_column_must_name_its_dating_operand() -> None:
+    table = entry("qcmr_positions")
+    (era,) = table.eras
+    measures = table.measures(era, scope_of(table, "2026-06-30"))
+    general = by_name(table, "2026-06-30")["adopted_general"]
+    undated = Derived(How.DIFFERENCE, of=("prior_total", "actual_other"))
+    derived = RowMeasure(FINANCE, "adopted_general", replace(general, meaning=undated))
+    with pytest.raises(ValueError, match="names none to date it"):
+        dated_as(replace(measures, rows=(derived,)), RowKey.of(**dict(FINANCE)), "adopted_general")
+    assert catalog_problems(positions_overridden(derived), fund_ids()) == [
+        f"p1_ten_columns: adopted_general is not dated {ON_FINANCE}: "
+        "adopted_general reads columns of more than one period and names none to date it"
+    ]
 
 
 def test_an_override_on_a_row_the_schema_does_not_declare_fails_the_catalog_rules() -> None:
