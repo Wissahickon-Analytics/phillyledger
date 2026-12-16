@@ -54,6 +54,7 @@ from datadesk.core.measures import (
 from datadesk.core.records import EditionNote, NoteKind
 from datadesk.core.registry.model import EntityKind
 from datadesk.core.rowschemas import RowSchemaSource, schema_for
+from datadesk.core.tables import qcmr_personal_services
 from datadesk.core.tables.catalog import TABLES, TableEntry, entry
 from datadesk.core.vocab import ALL, DIM_VALUES, Dim, How, Kind, Version, Window
 from datadesk.shell.loaders.rows import load_row_schema
@@ -349,6 +350,8 @@ def declared_rows(table: str, edition: str) -> tuple[Declared, ...] | None:
     loaded = load_row_schema(table, path.read_text(encoding="utf-8"))
     assert isinstance(loaded, RowSchemaSource), loaded
     schema = schema_for(loaded, versions()[edition], registry())
+    if table == qcmr_personal_services.TABLE:
+        schema = qcmr_personal_services.block_schema(schema)
     return tuple((row.key, row.kind) for row in schema.rows)
 
 
@@ -414,7 +417,12 @@ def test_two_equal_descriptions_fail_the_catalog_rules() -> None:
 
 
 def test_every_table_of_the_catalog_keeps_the_catalog_rules() -> None:
-    assert [table.name for table in TABLES] == ["qcmr_positions", "qcmr_obligations", "bib_history"]
+    assert [table.name for table in TABLES] == [
+        "qcmr_positions",
+        "qcmr_obligations",
+        "qcmr_personal_services",
+        "bib_history",
+    ]
     for table in TABLES:
         assert catalog_problems(table, fund_ids()) == [], table.name
 
@@ -433,6 +441,8 @@ def test_two_columns_of_one_table_never_share_a_description() -> None:
         ("qcmr_positions", "p1_ten_columns"),
         ("qcmr_obligations", "nine"),
         ("qcmr_obligations", "year_end"),
+        ("qcmr_personal_services", "in_year"),
+        ("qcmr_personal_services", "year_end"),
         ("bib_history", "five"),
         ("bib_history", "six"),
         ("bib_history", "seven"),

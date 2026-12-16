@@ -143,6 +143,7 @@ def test_the_scans_of_table_o2_are_withheld_by_name_until_their_pages_are_read()
     assert [spec.id for spec in repo().catalog.datasets] == [
         "qcmr_positions",
         DATASET,
+        "qcmr_personal_services",
         "bib_obligation_history",
     ]
     spec = repo().catalog.dataset(DATASET)
