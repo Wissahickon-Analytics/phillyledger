@@ -19,7 +19,14 @@ from checkedtables.refs import Sha256
 from checkedtables.table import RowKey, Table
 from checkedtables.words import Document, Page
 from datadesk.core.context import ParseContext, Parsed, ParseResult, RepoSnapshot
-from datadesk.core.measures import Derived, Meaning, NotPublished, Stated, description
+from datadesk.core.measures import (
+    Derived,
+    Meaning,
+    NotPublished,
+    Stated,
+    description,
+    measure_for,
+)
 from datadesk.core.parse_plan import ParseJob, parse_context
 from datadesk.core.tables.catalog import entry
 from datadesk.core.tables.qcmr_obligations import ERAS, TABLE, parse
@@ -211,14 +218,19 @@ def test_the_nine_columns_of_table_o2_have_nine_descriptions() -> None:
     for era, columns in zip(table.eras, (NINE, YEAR_END), strict=True):
         assert tuple(column.name for column in era.columns) == columns
         for scope in scopes(table, era):
-            specs = table.measures(era, scope).columns
+            measures = table.measures(era, scope)
+            specs = measures.columns
             assert [spec.column for spec in specs] == list(columns)
             assert [s.column for s in specs if isinstance(s.meaning, NotPublished)] == []
             assert {spec.column: spec.meaning for spec in specs} == {
                 c: meanings[c] for c in columns
             }
             assert {(spec.unit, spec.scale) for spec in specs} == {("USD", 1)}
-            assert len({description(spec.meaning) for spec in specs}) == len(columns)
+            declared = declared_rows(TABLE, scope.edition.id())
+            assert declared, scope.edition.id()
+            for key, _ in declared:
+                cells = [measure_for(measures, key, column) for column in columns]
+                assert len({description(spec.meaning) for spec in cells}) == len(columns), key
             seen[era.name] = seen.get(era.name, 0) + 1
     assert seen == {"nine": 3 * 76, "year_end": 3 * 61}
 
