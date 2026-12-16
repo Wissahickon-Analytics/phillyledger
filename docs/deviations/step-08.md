@@ -116,3 +116,38 @@ to `docs/plans/step-08.md`.
   Technology-911 and Office of Sustainability, while each prints its adopted budget, target and
   projection equal. Each of the 12 cells has a `blank_cell` note with its page, and publishes no
   value, though the row's own numbers would give 0. Section 8.
+- **The captions choose O-3's form, and its rows are blocks of a closed schema** (S8-C, facts 19
+  and 20, shape 5). The design had O-3 as a grammar with `citywide_end` and `drop_footnotes`,
+  whose `_NOTE_START` misses a note line that opens with no mark (FY2026 Q3, page 32). The rows
+  file lists each section with its years, and `block_schema` gives each a heading and three
+  metric rows keyed `section` and `metric`. A typed reader takes the notes out of the body
+  before the cut: the heading is the longest run of value-less lines above Full-Time Positions
+  that a name matches, and every other value-less line is a note. The form is `in_year` where
+  "YEAR TO DATE" prints and `year_end` where it does not. `test_the_captions_choose_the_form_of_table_o3`
+  parses FY2025 Q4's pages under FY2025 Q3's title and FY2026 Q3's under Q4's, and each keeps
+  its form with no finding. Sections 6.1, 6.2 and 7.1.
+- **O-3 prints all three prior years** (S8-C). Section 6.1 had FY-3 and FY-2 optional. All 50
+  text editions print the three, so each is required, and a prior column must print the year it
+  is of, as a page's headings must print the edition's fiscal year: both are BLOCK
+  `heading_mismatch` findings of the O-3 module, which reads the years its captions print.
+  `title_findings` lends O-3 its date check alone, now `period_findings`, which reads the
+  month in either case, since O-3 of twelve editions from FY2021 Q3 to FY2025 Q1 prints
+  "March 31, 2021" where O-2 prints "MARCH 31, 2021". Section 6.1.
+- **A sub-block that the registry does not name is a line of its department** (S8-C, a choice of
+  the build). The First Judicial District's courts, Human Services' and Public Health's
+  divisions, the bases of the Managing Director, OIT and Public Safety, and Streets' two
+  divisions of FY2016 and FY2017 are keyed `line=<slug>|section=<department>`, with O-2's
+  slugs where O-2 prints the same component. A sub-block that is an entity, such as OIT-911,
+  keys by its entity. Section 7.1.
+- **A row override carries its own column's spec** (S8-C, follow-up 4 of pull request 105).
+  `RowMeasure` refuses a spec of another column, as `MeasureSpec` refuses a self-repeat, so
+  `measure_for` can no longer describe an `adopted_other` cell as the general fund's budget. The
+  probe of the follow-up now raises `ValueError`. Section 2.2.
+- **The catalog rules date each column that an override derives** (S8-C, follow-up 5 of pull
+  request 105). An override that made `adopted_general` a difference with no dating operand
+  passed the rules while `dated_as` raised on its row. `measure_problems` now dates every
+  column that an era's spec or an override derives, on each row the overrides meet. The rules
+  live in `tests/test_table_catalog.py`, so no design section changes.
+- **The canary serves no O-3 page** (S8-C). As for O-2, `canary.py` drops
+  `qcmr_personal_services` from the catalog it writes, so the golden manifest holds. S8-J gives
+  it O-3's pages.
