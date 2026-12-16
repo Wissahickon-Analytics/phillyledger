@@ -9,6 +9,7 @@ from packages.datadesk.tests.shell.canary import (
     fixture_reader,
     full_catalog,
     listed,
+    parse_the_served_tables_alone,
 )
 from packages.datadesk.tests.shell.fakes import DictStore
 
@@ -26,6 +27,11 @@ ARCHIVE = {
     "DATADESK_R2_ARCHIVE_BUCKET": "archive",
 }
 RELEASE = {**ARCHIVE, "DATADESK_R2_RELEASE_BUCKET": "releases"}
+
+
+@pytest.fixture(autouse=True)
+def served_tables(monkeypatch: pytest.MonkeyPatch) -> None:
+    parse_the_served_tables_alone(monkeypatch)
 
 
 def canary(root: Path, catalog: str) -> Deps:

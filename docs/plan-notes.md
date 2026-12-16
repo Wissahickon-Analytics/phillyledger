@@ -512,9 +512,9 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
   `docs/followups.md`, under "Follow-ups after step 5", name a later step's plan. Each step's
   Plan run reads its own there, by id:
   - step 6: F064, F069 and F084;
-  - step 8: F049, F081 and F082, and from the step 7 list F076, which no pull request of step 7
+  - step 8: F081 and F082, and from the step 7 list F076, which no pull request of step 7
     built (S7-A built F078, S7-E built F027, F028, F038, F039, F065 and F066, and S7-F built
-    F055). S8-A built F007, F029, F031, F075 and F080;
+    F055). S8-A built F007, F029, F031, F075 and F080, and S8-B built F049;
   - step 9: F015, F022, F025, F026 and F042;
   - step 10: F019 and F030;
   - step 13: F051, F054 and F057.

@@ -2,7 +2,8 @@ import hashlib
 import json
 from pathlib import Path
 
-from tests.test_p1_pages import fixture_page
+from packages.datadesk.tests.fixtures.o2 import RUNS as O2_RUNS
+from tests.test_p1_pages import fixture_page, stem
 
 from checkedtables.kinds import SourceKind
 from checkedtables.lines import Line, group_lines
@@ -12,7 +13,10 @@ TEXT_LINES_AT_FDC5604 = "c3235f9d1b6f65632263b5d5fac1120e104cdfe38a52c11f8d33cd8
 
 
 def fixture_names() -> list[str]:
-    return sorted(path.stem for path in Path(FIXTURE_FOLDER).glob("qcmr_*.py"))
+    o2 = {stem(run.edition, page) for run in O2_RUNS for page in run.pages}
+    held = {path.stem for path in Path(FIXTURE_FOLDER).glob("qcmr_*.py")}
+    assert o2 <= held
+    return sorted(held - o2)
 
 
 def test_every_text_fixture_keeps_the_lines_it_had_at_fdc5604() -> None:

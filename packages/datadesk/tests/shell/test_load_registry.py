@@ -3,7 +3,7 @@ from packages.datadesk.tests.core.test_registry import FY2022_Q1, REGISTRY
 
 from checkedtables.table import Severity
 from datadesk.core.context import Refused
-from datadesk.core.registry.model import Registry
+from datadesk.core.registry.model import Dated, Registry
 from datadesk.shell.loaders.registry import load_registry
 
 DEPARTMENTS = """
@@ -253,6 +253,24 @@ def test_load_registry_refuses_text_that_breaks_a_rule(
     texts: tuple[tuple[str, str], ...], expected: list[tuple[str, str]]
 ) -> None:
     assert codes(load_registry(texts)) == expected
+
+
+def test_a_name_reads_its_tables_and_a_code_or_a_parent_names_none() -> None:
+    named = DEPARTMENTS.replace(
+        '{ value = "Fleet Services", first_fy = 2022 }',
+        '{ value = "Fleet Services", first_fy = 2022, tables = ["qcmr_obligations"] }',
+    )
+    loaded = load_registry((("registry/departments.toml", named),))
+    assert isinstance(loaded, Registry), loaded
+    fleet = next(e for e in loaded.entities if e.id == "phl_dept_fleet_management")
+    assert fleet.names == (Dated("Fleet Services", 2022, None, ("qcmr_obligations",)),)
+    for field in ("codes", "parents"):
+        text = (
+            f'[[department]]\nid = "phl_dept_law"\n{field} = [{{ value = "x", tables = ["t"] }}]\n'
+        )
+        assert codes(load_registry((("departments.toml", text),))) == [
+            ("registry_unknown_field", "departments.toml:department 1")
+        ], field
 
 
 def test_an_integer_too_long_to_read_is_refused() -> None:

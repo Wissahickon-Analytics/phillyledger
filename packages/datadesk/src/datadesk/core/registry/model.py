@@ -40,11 +40,17 @@ class Dated:
         The first and the last fiscal year it holds in, both included. None leaves that end
         open. A name's span is whole fiscal years, so a spelling that changes inside a year is
         an alias with the shas of its editions.
+    tables : tuple[str, ...]
+        The tables a name holds in, as an alias names them. Empty holds in every table, and a
+        code or a parent names none. O-2 prints `Mayor's Office-Neighborhood Community Action
+        Centers` where P-1 prints an abbreviation, so that name holds in O-2 alone and the
+        abbreviation is an alias of P-1 (F049).
     """
 
     value: str
     first_fy: int | None
     last_fy: int | None
+    tables: tuple[str, ...] = ()
 
 
 class Residual(StrEnum):
@@ -64,9 +70,9 @@ class Entity:
         The id that row keys and release rows name, such as "phl_dept_police". A department
         keeps the id of the old repo's ``config/entities.yml``.
     names : tuple[Dated, ...]
-        Its official names, each with its fiscal years. A group has a name only for the years
-        a page names it, as City Rep. / Commerce in FY2008 (QPOS-Q13). A table that prints
-        another group as a row reaches it through an alias.
+        Its official names, each with its fiscal years and, when it names any, its tables. A
+        group has a name only for the years a page names it, as City Rep. / Commerce in FY2008
+        (QPOS-Q13). A table that prints another group as a row reaches it through an alias.
     codes : tuple[Dated, ...]
         Its printed codes, such as department numbers, each with its fiscal years.
     parents : tuple[Dated, ...]

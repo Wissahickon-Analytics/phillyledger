@@ -65,3 +65,54 @@ to `docs/plans/step-08.md`.
   for S8-G. On `main` the rules find nothing in the inputs of F080, 64-2 and 64-8 but the
   dating of F080's misspelt ratio, and each now fails with its own problem. Sections 2.2 and
   11.2.
+- **The captions choose O-2's form, and its rows are a closed schema** (S8-B, fact 14, shape 6).
+  The design had `year_end` in FY2026 Q4 alone and O-2 as a grammar. The year-end form is every
+  Q4 from FY2011, so `choose_era` takes `nine` where "YEAR TO DATE" prints and `year_end` where
+  it does not, and the date bounds only say where each may print. The rows file lists each
+  department with its years, and each component row under its department with its own, so no
+  rule reads a font (FY2020 Q3 and Q4 print no bold).
+  `test_the_captions_choose_the_form_of_table_o2` parses FY2017 Q3's pages under Q4's title as
+  of Q4, and Q4's under Q3's title as of Q3, and each keeps its form with no finding. Sections
+  6.1 and 7.1.
+- **A caption holds the words printed over its column alone** (S8-B, the fix round). The kit
+  took every header word that overlapped a lane, so the release of the 50 text editions
+  published `ORIGINAL ADOPTED BUDGET BUDGET` in 742 rows of 8 editions, from a `BUDGET` that
+  FY2014 Q3 prints 1.4 points into the adopted budget's lane, and split the heading `CURRENT
+  PROJECTION (OVER) UNDER` between the projection's two differences. A word over two lanes is
+  now in the one it overlaps most, and the two differences take that heading as their group.
+  `YEAR TO DATE`, `FULL YEAR` and `FISCAL YEAR` join no caption: the rule between the projection
+  and its differences starts under `FULL YEAR`, so its band would give that heading to three of
+  its five columns. `test_each_column_of_table_o2_publishes_the_words_printed_over_it` holds the
+  captions of all 103 pages, and `test_positions_release_plan.py`,
+  `test_bib_history_release_plan.py` and the canary pass with no pin edited. Sections 2.1 and
+  6.1.
+- **A label's small "(1)" two spaces away seeds no lane** (S8-B, QOBL-Q48). The brief's file
+  list holds no kit file. O-2 of FY2021 Q1 to Q3 prints "(1)" 6.8 points after "Planning &
+  Development", at size 5.16 against 6.48, past the median word height that joins a mark to its
+  label, and each page stopped with `lane_unclaimed`. `columns.py` now leaves out a run of one
+  "(N)" word set smaller than a lettered word before it. A value prints in its label's size, so
+  a value "(1)" keeps its lane. P-1 and the Budget in Brief parse as before:
+  `test_positions_release_plan.py` and `test_bib_history_release_plan.py` pass with no pin
+  edited. Section 3.1.
+- **A name names its tables** (S8-B, shape 7, F049). `Dated` gains `tables`, empty for every
+  table, and the loader reads it on a name alone, so a code or a parent with `tables` is
+  refused. Three departments take O-2's spelling as their name in O-2 and keep P-1's
+  abbreviation as an alias of P-1: Community Empowerment, the Neighborhood Community Action
+  Centers and Behavioral Health. The Art Museum is "Art Museum Subsidy" in O-2 and "Art Museum"
+  elsewhere. Of F049's other four, O-2 never prints the Capital Program Office or the Water Rate
+  Board, and Human Services and Housing print a spelling that normalizes to P-1's. Section 7.2.
+- **`Commerce` and `Streets` reach O-2 by aliases, and their names keep their years** (S8-B,
+  85-6). Shape 7 lets the year limits hold in P-1 alone. The build keeps them on the names and
+  gives O-2 two aliases, since O-2's `Streets` of FY2017 to FY2025 is the group: FY2017 Q1
+  adopts 125,560,192 for the one row that FY2016 Q4 prints as two, 92,288,259 and 33,118,461.
+  A name freed of its years would have keyed that row as the department. Section 7.2.
+- **The canary serves P-1's pages alone** (S8-B). The canary's reader serves the P-1 pages of
+  two editions, so O-2 would stop both and change the golden manifest, which the brief holds
+  unchanged. `packages/datadesk/tests/shell/canary.py` drops the dataset `qcmr_obligations` from
+  the catalog it writes, and the canary tests parse the other tables alone. S8-J, which owns
+  the canary, gives it O-2's pages.
+- **Twelve blank cells of O-2 are notes** (S8-B, a choice of the build). FY2016 Q1 to Q3 print
+  no number under either "Projection (Over) Under" column of Office of Innovation and
+  Technology-911 and Office of Sustainability, while each prints its adopted budget, target and
+  projection equal. Each of the 12 cells has a `blank_cell` note with its page, and publishes no
+  value, though the row's own numbers would give 0. Section 8.

@@ -2,9 +2,9 @@
 
 A file holds arrays of tables: one array for each `EntityKind`, named by its value, such as
 ``[[department]]``, then ``[[alias]]`` and ``[[relation]]``. A name, code or parent is an inline
-table, as ``{ value = "Fleet Services", first_fy = 2022 }``. Each record is read on its own, and
-its reader builds the core's value, so a value that breaks the rule of its dataclass is a
-finding of the record.
+table, as ``{ value = "Fleet Services", first_fy = 2022 }``, and a name may add its ``tables``.
+Each record is read on its own, and its reader builds the core's value, so a value that breaks
+the rule of its dataclass is a finding of the record.
 """
 
 from collections import Counter
@@ -46,7 +46,18 @@ class _Dated(BaseModel):
         return Dated(self.value, self.first_fy, self.last_fy)
 
 
+class _Name(_Dated):
+    """An official name, with the tables it holds in when it names any."""
+
+    tables: list[str] = []
+
+    def dated(self) -> Dated:
+        """Return the name as the core holds it."""
+        return Dated(self.value, self.first_fy, self.last_fy, tuple(self.tables))
+
+
 _DatedList = list[Annotated[Dated, built_by(_Dated.dated, _Dated)]]
+_NameList = list[Annotated[Dated, built_by(_Name.dated, _Name)]]
 
 
 class _Entity(BaseModel):
@@ -55,7 +66,7 @@ class _Entity(BaseModel):
     model_config = ConfigDict(strict=True, extra="forbid")
 
     id: str
-    names: _DatedList = []
+    names: _NameList = []
     codes: _DatedList = []
     parents: _DatedList = []
     members: list[str] = []

@@ -113,3 +113,23 @@ editions = [
   "7a58c8a8f62ac57e68fb84d2739082d44d66b4e4d565d20362b2d0104a72693d",
   "12624a3187feb3f64e5ab9eec2d3a23a6689fd32a73a3a4916d1ac4d56049d47",
 ]
+
+# The abbreviations of Table P-1, where Table O-2 prints the official name (F049).
+[[alias]]
+entity = "phl_dept_neighborhood_community_action_centers"
+label = "Mayor's Office-Neighborhood Comm. Act. Ctrs."
+tables = ["qcmr_positions"]
+
+[[alias]]
+entity = "phl_dept_mayors_office_of_community_empowerment_and_oppo"
+label = "Mayor's Off. of Comm Empowerment/Oppor."
+tables = ["qcmr_positions"]
+first_fy = 2014
+last_fy = 2020
+
+[[alias]]
+entity = "phl_dept_office_of_behavioral_health_and_intellectual_dis"
+label = "Office of Behavioral Hlth/Intel. disAbility"
+tables = ["qcmr_positions"]
+first_fy = 2014
+last_fy = 2020

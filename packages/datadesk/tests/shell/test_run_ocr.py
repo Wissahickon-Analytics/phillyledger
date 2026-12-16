@@ -12,6 +12,7 @@ from packages.datadesk.tests.shell.canary import (
     fetched,
     fixture_reader,
     listed,
+    parse_the_served_tables_alone,
 )
 from packages.datadesk.tests.shell.fakes import ArchivedOcr, DictCache, DictStore, FixtureReader
 from packages.datadesk.tests.shell.test_fetch_command import INDEX_FILE
@@ -44,6 +45,11 @@ TEXTRACT = {
     "DATADESK_TEXTRACT_SECRET_ACCESS_KEY": "textract-secret-PLANTED",
     "DATADESK_TEXTRACT_REGION": "us-east-1",
 }
+
+
+@pytest.fixture(autouse=True)
+def served_tables(monkeypatch: pytest.MonkeyPatch) -> None:
+    parse_the_served_tables_alone(monkeypatch)
 
 
 def scan_pdf(shades: Sequence[int]) -> bytes:
