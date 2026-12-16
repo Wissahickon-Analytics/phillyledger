@@ -114,3 +114,35 @@ def test_an_entity_the_registry_lacks_has_no_label() -> None:
 def test_an_alias_needs_a_table() -> None:
     with pytest.raises(ValueError, match="Streets"):
         Alias("phl_group_streets_sanitation", "Streets", (), None, None)
+
+
+def test_a_name_that_names_its_tables_holds_in_those_tables_alone() -> None:
+    centers = "phl_dept_neighborhood_community_action_centers"
+    printed = "Mayor's Office-Neighborhood Community Action Centers"
+    registry = Registry(
+        entities=(
+            Entity(
+                centers,
+                EntityKind.DEPARTMENT,
+                (Dated(printed, None, None, ("qcmr_obligations",)),),
+            ),
+        ),
+        relations=(),
+        aliases=(
+            Alias(
+                centers,
+                "Mayor's Office-Neighborhood Comm. Act. Ctrs.",
+                ("qcmr_positions",),
+                None,
+                None,
+            ),
+        ),
+    )
+    assert labels_for(registry, centers, scope(2026, table="qcmr_obligations")) == (printed,)
+    assert labels_for(registry, centers, scope(2026)) == (
+        "Mayor's Office-Neighborhood Comm. Act. Ctrs.",
+    )
+    assert labels_for(registry, centers, scope(2026, table="bib_history")) == ()
+    assert labels_for(REGISTRY, "phl_dept_streets", scope(2026, table="bib_history")) == (
+        "Streets",
+    )

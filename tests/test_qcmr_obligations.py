@@ -1,0 +1,370 @@
+import hashlib
+import json
+from dataclasses import replace
+from functools import cache
+from importlib import import_module
+from itertools import pairwise
+from pathlib import Path
+
+from packages.checkedtables.tests.ink import misplaced
+from packages.datadesk.tests.fixtures.o2 import RUNS, O2Run
+from tests.test_p1_pages import fixture_page
+from tests.test_registry_data import versions
+from tests.test_table_catalog import declared_rows, scopes
+
+from checkedtables.kinds import SourceKind
+from checkedtables.lines import group_lines
+from checkedtables.pipeline import CutPages
+from checkedtables.refs import Sha256
+from checkedtables.table import RowKey, Table
+from checkedtables.words import Document, Page
+from datadesk.core.context import ParseContext, Parsed, ParseResult, RepoSnapshot
+from datadesk.core.measures import Derived, Meaning, NotPublished, Stated, description
+from datadesk.core.parse_plan import ParseJob, parse_context
+from datadesk.core.tables.catalog import entry
+from datadesk.core.tables.qcmr_obligations import ERAS, TABLE, parse
+from datadesk.core.vocab import How, Kind, Version, Window
+from datadesk.shell.cli import FIXTURE_FOLDER
+from datadesk.shell.gather import gather_repo
+
+REPO = Path(__file__).parents[1]
+BY_EDITION = {run.edition: run for run in RUNS}
+NINE = (
+    "prior_actual",
+    "ytd_target",
+    "ytd_actual",
+    "ytd_variance",
+    "adopted",
+    "target",
+    "projection",
+    "projection_vs_adopted",
+    "projection_vs_target",
+)
+YEAR_END = ("prior_actual", "adopted", "target", "projection", *NINE[-2:])
+# The lines of the 103 pages of Table O-2, as `group_lines` gives them at the head of S8-B.
+O2_LINES_AT_S8B = "29b4bf3181bfeb18c88a30c33634a5b052d666a325958aa01583acb2dfeaf22a"
+# Each edition, as (before, after), where a row of the rows file starts or stops printing.
+SEAMS = (
+    ("2014-06-30", "2014-09-30"),
+    ("2015-06-30", "2015-09-30"),
+    ("2016-06-30", "2016-09-30"),
+    ("2016-09-30", "2016-12-31"),
+    ("2017-06-30", "2017-09-30"),
+    ("2017-09-30", "2017-12-31"),
+    ("2018-06-30", "2018-09-30"),
+    ("2019-06-30", "2019-09-30"),
+    ("2020-06-30", "2020-09-30"),
+    ("2021-06-30", "2021-09-30"),
+    ("2022-06-30", "2022-09-30"),
+    ("2023-06-30", "2023-09-30"),
+    ("2024-06-30", "2024-09-30"),
+    ("2025-06-30", "2025-09-30"),
+    ("2025-12-31", "2026-03-31"),
+)
+# The labels each department prints, with the first and last edition of each, for the
+# departments of fact 17, of F049, of risk 5 and of the reserves that Finance administers.
+LABEL_RUNS: dict[str, list[tuple[str, str, str]]] = {
+    "dept=phl_dept_commerce": [("2014-03-31", "2026-06-30", "Commerce")],
+    "dept=phl_dept_streets": [("2014-03-31", "2016-06-30", "Streets-Transportation")],
+    "dept=phl_dept_streets_sanitation": [
+        ("2014-03-31", "2016-06-30", "Streets-Sanitation"),
+        ("2025-09-30", "2026-06-30", "Sanitation"),
+    ],
+    "dept=phl_group_streets_sanitation": [("2016-09-30", "2025-06-30", "Streets")],
+    "dept=phl_dept_neighborhood_community_action_centers": [
+        ("2025-09-30", "2026-06-30", "Mayor's Office-Neighborhood Community Action Centers")
+    ],
+    "dept=phl_dept_mayors_office_of_community_empowerment_and_oppo": [
+        ("2014-09-30", "2026-06-30", "Mayor's Office-Comm. Empowerment & Opp.")
+    ],
+    "dept=phl_dept_office_of_behavioral_health_and_intellectual_dis": [
+        ("2014-03-31", "2016-06-30", "Off. of Behavioral Hlth & Intellectual disAbility"),
+        ("2016-09-30", "2026-06-30", "Office of Behavioral Hlth & Intellectual disAbility"),
+    ],
+    "dept=phl_dept_art_museum": [("2014-03-31", "2026-06-30", "Art Museum Subsidy")],
+    "dept=phl_dept_labor_mayors_office_of": [
+        ("2014-03-31", "2016-06-30", "Labor Relations"),
+        ("2016-09-30", "2026-06-30", "Labor"),
+    ],
+    "dept=phl_dept_office_of_the_chief_administrative_officer": [
+        ("2016-09-30", "2026-06-30", "Office of the Chief Administrative Officer")
+    ],
+    "dept=phl_managing_director_citizens_police_oversight_commission": [
+        ("2022-09-30", "2025-06-30", "Managing Director-Citizens Police Oversight Commission"),
+        ("2025-09-30", "2026-06-30", "Managing Director-Citizens Police Oversight Com."),
+    ],
+    "dept=phl_dept_citizens_police_oversight_commission": [
+        ("2025-09-30", "2026-06-30", "Citizens Police Oversight Commission")
+    ],
+    "dept=phl_dept_fleet_management": [
+        ("2014-03-31", "2021-09-30", "Fleet Management"),
+        ("2021-12-31", "2026-06-30", "Fleet Services"),
+    ],
+    "dept=phl_dept_fleet_vehicle_lease_purchase": [
+        ("2014-03-31", "2021-09-30", "Fleet Management - Vehicle Purchases"),
+        ("2021-12-31", "2026-06-30", "Fleet Services - Vehicle Purchases"),
+    ],
+    "dept=phl_dept_office_of_arts_and_culture": [
+        ("2014-03-31", "2021-06-30", "Office of Arts and Culture"),
+        ("2024-09-30", "2024-12-31", "Office of Arts and Culture"),
+        ("2025-03-31", "2026-06-30", "Creative Philadelphia"),
+    ],
+    "dept=phl_finance_federal_grant_reserve": [
+        ("2017-09-30", "2021-06-30", "Finance-Federal Grant Reserve")
+    ],
+    "dept=phl_finance_recession_reserve": [
+        ("2021-09-30", "2022-06-30", "Finance-Recession Reserve and Reopening"),
+        ("2022-09-30", "2024-06-30", "Finance-Recession and Inflation Reserve and Reopening"),
+    ],
+    "dept=phl_finance_federal_reserve": [
+        ("2024-09-30", "2024-09-30", "Finance-Grant Match"),
+        ("2024-12-31", "2025-03-31", "Finance-Grant Match and Federal Reserve"),
+        ("2025-06-30", "2025-06-30", "Finance-Federal Uncertainty"),
+        ("2025-09-30", "2026-06-30", "Finance-Federal Reserve"),
+    ],
+}
+
+
+@cache
+def repo() -> RepoSnapshot:
+    snapshot = gather_repo(REPO)
+    assert isinstance(snapshot, RepoSnapshot), snapshot
+    return snapshot
+
+
+def stem(edition: str, page: int) -> str:
+    return f"qcmr_{edition.split(':')[1].replace('-', '_')}_p{page}"
+
+
+def context(edition: str) -> ParseContext:
+    return parse_context(ParseJob(versions()[edition].sha256, TABLE, ()), repo())
+
+
+def pages_of(run: O2Run) -> tuple[Page, ...]:
+    return tuple(fixture_page(stem(run.edition, number)) for number in run.pages)
+
+
+def document(run: O2Run) -> Document:
+    return Document(versions()[run.edition].sha256, pages_of(run))
+
+
+@cache
+def parsed(edition: str) -> ParseResult:
+    return parse(document(BY_EDITION[edition]), context(edition))
+
+
+def table_of(edition: str) -> Table:
+    result = parsed(edition)
+    assert isinstance(result, Parsed), f"{edition}: {result}"
+    (table,) = result.tables
+    return table
+
+
+def cut_of(edition: str) -> CutPages:
+    result = parsed(edition)
+    assert isinstance(result, Parsed), f"{edition}: {result}"
+    (cut,) = result.cuts
+    return cut
+
+
+def in_file(page: Page, sha: Sha256) -> Page:
+    words = tuple(replace(word, ref=replace(word.ref, doc_sha256=sha)) for word in page.words)
+    return replace(page, doc_sha256=sha, words=words)
+
+
+def edition_of(end: str) -> str:
+    return f"qcmr:{end}:none"
+
+
+def test_the_nine_columns_of_table_o2_have_nine_descriptions() -> None:
+    table = entry(TABLE)
+    fiscal_year = Stated(Kind.ACTUAL, Window.FISCAL_YEAR, year=-1)
+    meanings: dict[str, Meaning] = {
+        "prior_actual": fiscal_year,
+        "ytd_target": Stated(Kind.BUDGET, Window.FISCAL_YTD, version=Version.TARGET),
+        "ytd_actual": Stated(Kind.ACTUAL, Window.FISCAL_YTD),
+        "ytd_variance": Derived(How.DIFFERENCE, of=("ytd_target", "ytd_actual")),
+        "adopted": Stated(Kind.BUDGET, Window.FISCAL_YEAR, version=Version.ADOPTED),
+        "target": Stated(Kind.BUDGET, Window.FISCAL_YEAR, version=Version.TARGET),
+        "projection": Stated(Kind.PROJECTION, Window.FISCAL_YEAR),
+        "projection_vs_adopted": Derived(How.DIFFERENCE, of=("adopted", "projection")),
+        "projection_vs_target": Derived(How.DIFFERENCE, of=("target", "projection")),
+    }
+    assert [era.name for era in table.eras] == ["nine", "year_end"]
+    seen = {}
+    for era, columns in zip(table.eras, (NINE, YEAR_END), strict=True):
+        assert tuple(column.name for column in era.columns) == columns
+        for scope in scopes(table, era):
+            specs = table.measures(era, scope).columns
+            assert [spec.column for spec in specs] == list(columns)
+            assert [s.column for s in specs if isinstance(s.meaning, NotPublished)] == []
+            assert {spec.column: spec.meaning for spec in specs} == {
+                c: meanings[c] for c in columns
+            }
+            assert {(spec.unit, spec.scale) for spec in specs} == {("USD", 1)}
+            assert len({description(spec.meaning) for spec in specs}) == len(columns)
+            seen[era.name] = seen.get(era.name, 0) + 1
+    assert seen == {"nine": 3 * 76, "year_end": 3 * 61}
+
+
+def test_the_captions_choose_the_form_of_table_o2() -> None:
+    for run in RUNS:
+        table, cut = table_of(run.edition), cut_of(run.edition)
+        assert table.era == run.era, run.edition
+        assert {page.binding.era for page in cut.pages} == {run.era}, run.edition
+    assert {run.era for run in RUNS if run.edition.endswith("-06-30:none")} == {"year_end"}
+    assert {run.era for run in RUNS if not run.edition.endswith("-06-30:none")} == {"nine"}
+    march, june = BY_EDITION[edition_of("2017-03-31")], BY_EDITION[edition_of("2017-06-30")]
+    for edition, pages, era in (
+        (june.edition, pages_of(march), "nine"),
+        (march.edition, pages_of(june), "year_end"),
+    ):
+        sha = versions()[edition].sha256
+        result = parse(Document(sha, tuple(in_file(page, sha) for page in pages)), context(edition))
+        assert isinstance(result, Parsed), (edition, result)
+        (table,) = result.tables
+        (cut,) = result.cuts
+        assert table.era == era, edition
+        assert {page.binding.era for page in cut.pages} == {era}, edition
+        assert len(table.rows) == 98, edition
+        codes = {finding.code for finding in result.findings}
+        assert codes == {"period_mismatch"}, (edition, codes)
+
+
+def test_each_text_edition_gives_its_rows_from_its_pages_with_no_finding() -> None:
+    assert len(RUNS) == 50
+    assert sum(len(run.pages) for run in RUNS) == 103
+    for run in RUNS:
+        result = parsed(run.edition)
+        assert isinstance(result, Parsed), f"{run.edition}: {result}"
+        table = table_of(run.edition)
+        assert result.findings == (), run.edition
+        assert table.pages == run.pages, run.edition
+        assert len(table.rows) == run.rows, run.edition
+        declared = declared_rows(TABLE, run.edition)
+        assert declared is not None
+        assert {(row.key, row.kind) for row in table.rows} == set(declared), run.edition
+    assert sum(run.rows for run in RUNS) == 4_432
+
+
+def test_no_ink_is_lost_on_the_103_pages() -> None:
+    words = 0
+    for run in RUNS:
+        result = parsed(run.edition)
+        assert isinstance(result, Parsed), run.edition
+        pages = pages_of(run)
+        assert misplaced(pages, cut_of(run.edition), table_of(run.edition), result.findings) == {}
+        words += sum(len(page.words) for page in pages)
+    assert words == 58_305
+
+
+def test_each_seam_of_a_row_is_held_by_the_fixtures_of_both_its_editions() -> None:
+    keys = {run.edition: {row.key for row in table_of(run.edition).rows} for run in RUNS}
+    seams = tuple(
+        (before.edition.split(":")[1], after.edition.split(":")[1])
+        for before, after in pairwise(RUNS)
+        if keys[before.edition] != keys[after.edition]
+    )
+    assert seams == SEAMS
+    held = {path.stem for path in Path(FIXTURE_FOLDER).glob("qcmr_*.py")}
+    for before, after in seams:
+        for end in (before, after):
+            run = BY_EDITION[edition_of(end)]
+            assert {stem(run.edition, page) for page in run.pages} <= held, end
+
+
+def test_each_department_of_a_seam_prints_its_labels_in_its_editions() -> None:
+    printed: dict[str, list[tuple[str, str, str]]] = {key: [] for key in LABEL_RUNS}
+    for run in RUNS:
+        end = run.edition.split(":")[1]
+        for row in table_of(run.edition).rows:
+            runs = printed.get(str(row.key))
+            if runs is None:
+                continue
+            if runs and runs[-1][2] == row.label.text and runs[-1][1] == previous(end):
+                runs[-1] = (runs[-1][0], end, row.label.text)
+            else:
+                runs.append((end, end, row.label.text))
+    assert printed == LABEL_RUNS
+
+
+def previous(end: str) -> str:
+    ends = [run.edition.split(":")[1] for run in RUNS]
+    return ends[ends.index(end) - 1]
+
+
+def test_every_component_row_names_its_department_as_its_parent() -> None:
+    parents: dict[str, set[str]] = {}
+    for run in RUNS:
+        table = table_of(run.edition)
+        root = RowKey.of(line="total_general_fund")
+        for row in table.rows:
+            if row.key == root or row.key == RowKey.of(line="unassigned"):
+                assert row.parent == (None if row.key == root else root), run.edition
+                continue
+            assert row.parent is not None, (run.edition, row.key)
+            if row.parent != root:
+                parents.setdefault(str(row.parent), set()).add(row.label.text)
+    assert {key: len(labels) for key, labels in parents.items()} == {
+        "dept=phl_dept_first_judicial_district": 4,
+        "dept=phl_dept_human_services": 4,
+        "dept=phl_dept_public_health": 8,
+        "dept=phl_dept_finance_employee_benefits": 13,
+    }
+
+
+def test_the_word_fixtures_of_table_o2_are_the_103_pages_of_its_50_text_runs() -> None:
+    names = sorted(stem(run.edition, page) for run in RUNS for page in run.pages)
+    assert len(names) == 103
+    for run in RUNS:
+        for number, page in zip(run.pages, pages_of(run), strict=True):
+            name = stem(run.edition, number)
+            module = import_module(f"{FIXTURE_FOLDER.replace('/', '.')}.{name}")
+            assert versions()[run.edition].sha256 == module.SHA, name
+            assert page.number == number, name
+            assert page.source.kind is SourceKind.TEXT_LAYER, name
+            band = " ".join(line.text for line in group_lines(page)[:2])
+            assert "TABLE O-2" in band, name
+    lines = [
+        [name, [[*(w.ref.index for w in line.words)] for line in group_lines(fixture_page(name))]]
+        for name in names
+    ]
+    assert hashlib.sha256(json.dumps(lines).encode()).hexdigest() == O2_LINES_AT_S8B
+
+
+def test_the_form_of_each_page_binds_each_of_its_columns_to_a_lane() -> None:
+    for run in RUNS:
+        (era,) = (era for era in ERAS if era.name == run.era)
+        for page in cut_of(run.edition).pages:
+            bound = [(spec.name, lane is not None) for spec, lane in page.binding.columns]
+            assert bound == [(column.name, True) for column in era.columns], (
+                run.edition,
+                page.number,
+            )
+
+
+def test_each_edition_alias_of_table_o2_holds_in_the_editions_that_print_it_alone() -> None:
+    by_sha = {version.sha256: name.split(":")[1] for name, version in versions().items()}
+    held = {
+        alias.label: {by_sha[sha] for sha in alias.editions}
+        for alias in repo().registry.aliases
+        if alias.editions and TABLE in alias.tables
+    }
+    assert held == {
+        "Fleet Management": {"2021-09-30"},
+        "Fleet Management - Vehicle Purchases": {"2021-09-30"},
+        "Creative Philadelphia": {"2025-03-31", "2025-06-30"},
+        "Finance-Grant Match": {"2024-09-30"},
+        "Finance-Federal Uncertainty": {"2025-06-30"},
+    }
+    for label, ends in held.items():
+        printing = {
+            run.edition.split(":")[1]
+            for run in RUNS
+            if any(row.label.text == label for row in table_of(run.edition).rows)
+        }
+        fiscal_years = {int(end[:4]) + (end[5:7] in ("09", "12")) for end in ends}
+        in_those_years = {
+            end for end in printing if int(end[:4]) + (end[5:7] in ("09", "12")) in fiscal_years
+        }
+        assert in_those_years == ends, label
