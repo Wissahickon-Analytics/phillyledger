@@ -71,8 +71,9 @@ to `docs/plans/step-08.md`.
   it does not, and the date bounds only say where each may print. The rows file lists each
   department with its years, and each component row under its department with its own, so no
   rule reads a font (FY2020 Q3 and Q4 print no bold).
-  `test_the_captions_choose_the_form_of_table_o2` parses FY2017 Q3's pages as of Q4, and Q4's as
-  of Q3, and each keeps its form. Sections 6.1 and 7.1.
+  `test_the_captions_choose_the_form_of_table_o2` parses FY2017 Q3's pages under Q4's title as
+  of Q4, and Q4's under Q3's title as of Q3, and each keeps its form with no finding. Sections
+  6.1 and 7.1.
 - **A caption holds the words printed over its column alone** (S8-B, the fix round). The kit
   took every header word that overlapped a lane, so the release of the 50 text editions
   published `ORIGINAL ADOPTED BUDGET BUDGET` in 742 rows of 8 editions, from a `BUDGET` that

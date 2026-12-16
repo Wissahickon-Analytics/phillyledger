@@ -227,24 +227,42 @@ def test_the_captions_choose_the_form_of_table_o2() -> None:
     for run in RUNS:
         table, cut = table_of(run.edition), cut_of(run.edition)
         assert table.era == run.era, run.edition
-        assert {page.binding.era for page in cut.pages} == {run.era}, run.edition
+        assert tuple(column.name for column in table.columns) == FORMS[run.era], run.edition
+        assert {len(row.cells) for row in table.rows} == {len(FORMS[run.era])}, run.edition
+        for page in cut.pages:
+            assert page.binding.era == run.era, (run.edition, page.number)
+            bound = tuple(spec.name for spec, lane in page.binding.columns if lane is not None)
+            assert bound == FORMS[run.era], (run.edition, page.number)
     assert {run.era for run in RUNS if run.edition.endswith("-06-30:none")} == {"year_end"}
     assert {run.era for run in RUNS if not run.edition.endswith("-06-30:none")} == {"nine"}
     march, june = BY_EDITION[edition_of("2017-03-31")], BY_EDITION[edition_of("2017-06-30")]
-    for edition, pages, era in (
-        (june.edition, pages_of(march), "nine"),
-        (march.edition, pages_of(june), "year_end"),
+    for edition, pages, title, era in (
+        (june.edition, pages_of(march), {"MARCH": "JUNE", "31,": "30,"}, "nine"),
+        (march.edition, pages_of(june), {"JUNE": "MARCH", "30,": "31,"}, "year_end"),
     ):
         sha = versions()[edition].sha256
-        result = parse(Document(sha, tuple(in_file(page, sha) for page in pages)), context(edition))
+        moved = tuple(retitled(in_file(page, sha), title) for page in pages)
+        result = parse(Document(sha, moved), context(edition))
         assert isinstance(result, Parsed), (edition, result)
+        assert result.findings == (), edition
         (table,) = result.tables
         (cut,) = result.cuts
         assert table.era == era, edition
+        assert tuple(column.name for column in table.columns) == FORMS[era], edition
         assert {page.binding.era for page in cut.pages} == {era}, edition
         assert len(table.rows) == 98, edition
-        codes = {finding.code for finding in result.findings}
-        assert codes == {"period_mismatch"}, (edition, codes)
+
+
+def retitled(page: Page, words: dict[str, str]) -> Page:
+    (title,) = (line for line in group_lines(page) if "PERIOD ENDING" in line.text)
+    refs = {word.ref for word in title.words}
+    return replace(
+        page,
+        words=tuple(
+            replace(word, text=words.get(word.text, word.text)) if word.ref in refs else word
+            for word in page.words
+        ),
+    )
 
 
 def test_each_column_of_table_o2_publishes_the_words_printed_over_it() -> None:
