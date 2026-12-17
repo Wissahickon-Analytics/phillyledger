@@ -1,4 +1,5 @@
 from calendar import monthrange
+from collections import Counter
 from collections.abc import Callable
 from dataclasses import replace
 from datetime import UTC, date, datetime
@@ -330,17 +331,17 @@ def eras_read() -> list[tuple[str, ...]]:
     return [tuple(line.split()) for line in ERAS.strip().splitlines()]
 
 
+def eras_of(edition: str) -> dict[str, str]:
+    ((revenue, expense),) = (
+        (revenue, expense) for end, revenue, expense in eras_read() if end == end_of(edition)
+    )
+    return {REVENUE: revenue, EXPENSE: expense, LIFECYCLE: "monthly", BALANCES: "fund_balances"}
+
+
 def test_each_text_edition_takes_its_cash_eras_from_its_captions() -> None:
-    read = {str(end): (str(revenue), str(expense)) for end, revenue, expense in eras_read()}
-    assert len(read) == 50
+    assert [end for end, _, _ in eras_read()] == [end_of(run.edition) for run in RUNS]
     for run in RUNS:
-        revenue, expense = read[end_of(run.edition)]
-        for table, era in (
-            (REVENUE, revenue),
-            (EXPENSE, expense),
-            (LIFECYCLE, "monthly"),
-            (BALANCES, "fund_balances"),
-        ):
+        for table, era in eras_of(run.edition).items():
             built, cut = table_of(run.edition, table), cut_of(run.edition, table)
             assert built.era == era, (run.edition, table)
             assert tuple(column.name for column in built.columns) == COLUMNS[era], run.edition
@@ -542,13 +543,24 @@ def expected_kind_and_end(row: ReleaseRow, fiscal_year: int, cutoff: date) -> tu
     return (Kind.ACTUAL if actual else Kind.PROJECTION), end
 
 
-def held_to_cutoff(rows: tuple[ReleaseRow, ...], fiscal_year: int, cutoff: date) -> set[str]:
-    tables: set[str] = set()
+def published_cells(edition: str) -> Counter[tuple[str, str, str]]:
+    eras = eras_of(edition)
+    return Counter(
+        (table, str(row.key), column)
+        for table in TABLES
+        for row in table_of(edition, table).rows
+        for column in COLUMNS[eras[table]]
+    )
+
+
+def held_to_cutoff(
+    edition: str, rows: tuple[ReleaseRow, ...], fiscal_year: int, cutoff: date
+) -> None:
+    cells = Counter((row.table, row.row_key, row.column) for row in rows)
+    assert cells == published_cells(edition), edition
     for row in rows:
         expected = expected_kind_and_end(row, fiscal_year, cutoff)
         assert (row.kind, row.period_end) == expected, (row.edition_id, row.table, row.row_key)
-        tables.add(row.table)
-    return tables
 
 
 def fiscal_year_of(edition: str) -> int:
@@ -562,7 +574,7 @@ def test_every_cash_month_is_actual_only_up_to_the_printed_cutoff() -> None:
         assert checked.gate.passed, edition
         rows = rows_of(checked)
         cutoff = cutoff_of(CUTOFFS[end_of(edition)])
-        assert held_to_cutoff(rows, fiscal_year_of(edition), cutoff) == set(TABLES), edition
+        held_to_cutoff(edition, rows, fiscal_year_of(edition), cutoff)
         kinds[edition] = {Kind(row.kind) for row in rows if row.column == "m12"}
     for edition, found in kinds.items():
         june = end_of(edition)[5:] == "06-30"
@@ -638,8 +650,7 @@ def test_the_release_rows_keep_the_printed_cutoff() -> None:
     assert list(by_edition) == [run.edition for run in RUNS]
     for edition, found in by_edition.items():
         cutoff = cutoff_of(CUTOFFS[end_of(edition)])
-        tables = held_to_cutoff(tuple(found), fiscal_year_of(edition), cutoff)
-        assert tables == set(TABLES), edition
+        held_to_cutoff(edition, tuple(found), fiscal_year_of(edition), cutoff)
     notes = may_cut_notes()
     snapshot = with_notes(notes)
     doc = may_cut_document()
@@ -650,7 +661,7 @@ def test_the_release_rows_keep_the_printed_cutoff() -> None:
     checked = checked_of(documents, snapshot)
     assert checked[MAY_CUT].gate.passed, checked[MAY_CUT].gate.findings
     planted = released(planned(checked, notes))
-    assert held_to_cutoff(planted, 2014, date(2014, 5, 31)) == set(TABLES)
+    held_to_cutoff(MAY_CUT, planted, 2014, date(2014, 5, 31))
     june = {(row.table, row.row_key, Kind(row.kind)) for row in planted if row.column == "m12"}
     assert (LIFECYCLE, str(OPENING), Kind.ACTUAL) in june
     assert {kind for table, key, kind in june if key != str(OPENING)} == {Kind.PROJECTION}
