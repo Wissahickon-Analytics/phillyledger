@@ -115,7 +115,7 @@ def cross_edition_checks(
 def compare_editions(
     checked: Sequence[CheckedEdition], notes: Sequence[EditionNote]
 ) -> tuple[SeriesReport, ...]:
-    """Run `cross_edition_checks` over the parsed tables of each dataset's editions.
+    """Evaluate the checks `cross_edition_checks` declares on each dataset's parsed tables.
 
     It reads the checked editions and changes none: their reports, gates and release files stay
     as `check_all` gave them.

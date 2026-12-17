@@ -269,10 +269,9 @@ to `docs/plans/step-08.md`.
   6.4.
 - **A comparison allows the later table's declared rounding** (S8-E, a choice of the build).
   Each check takes the default tolerance of the later table's `checks_for`: `EXACT` for P-1,
-  O-2, O-3 and the Budget in Brief, and `PerOperand(0.1)` for the cash tables. Four cash closings
-  print three decimals (fact 9), and under a bound of 0.05 the lifecycle gives 152 differences
-  where 0.1 gives 148. Section 3.2.
-- **`cross_edition_checks` takes the notes, and `compare_editions` runs it after `check_all`**
+  O-2, O-3 and the Budget in Brief, and `PerOperand(0.1)` for the cash tables. Three cash
+  closings print three decimals (fact 9). Section 3.2.
+- **`cross_edition_checks` takes the notes, and `compare_editions` reads the checked editions**
   (S8-E). The cash months are dated by CUTOFF notes through `scope_for`, so the function takes
   the records' notes. `compare_editions(checked, notes)` gives one `SeriesReport` for each
   dataset, and `check_command` gives a `CheckRun` of the checked editions and those reports. No
