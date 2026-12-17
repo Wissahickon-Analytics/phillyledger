@@ -136,10 +136,10 @@ Step 1 creates these. Keep this list true as tooling changes.
   bucket, which needs his go too.
 - `DATADESK_CONTRACT_TEXTRACT_SPEND=1 uv run --env-file .env pytest
   packages/datadesk/tests/shell/test_ocr_service_contract.py` is the approved run of the Textract
-  half of the OCR contract test. When the first declared page of the QCMR has no envelope, it
-  calls Textract once and writes the envelope to the archive bucket, so it needs the owner's
-  go. Without `DATADESK_CONTRACT_TEXTRACT_SPEND=1` that half skips, even with every Textract
-  variable set.
+  half of the OCR contract test. When the first page that Table P-1 declares in the QCMR has no
+  envelope, it calls Textract once and writes the envelope to the archive bucket, so it needs the
+  owner's go. Without `DATADESK_CONTRACT_TEXTRACT_SPEND=1` that half skips, even with every
+  Textract variable set.
 - `uv run --env-file .env datadesk check` parses and checks every edition the index holds and
   prints each edition's gate. It exits 1 when one gate does not pass. It caches the words in
   `.cache/words` and only reads the bucket.

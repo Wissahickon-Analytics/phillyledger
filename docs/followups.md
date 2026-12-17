@@ -819,8 +819,8 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
   - Two `TablePages` records of one file for two tables that name one page with two turns give two
     OCR pages of one number, and `merged_document` raises `ValueError` where a loader finding would
     be clearer. No record does this (86-10, pull request 86).
-  - `parse_snapshot`'s `list` and `decode_ocr`'s reads are not tried again, as `extract_words` is
-    not (73-10 of pull request 73) (86-11, pull request 86).
+  - `parse_snapshot`'s `list` and `decode_ocr`'s reads are not tried again. `extract_words` tries
+    its reads three times from S8-F (73-10 of pull request 73) (86-11, pull request 86).
   - `Page` refuses `bold` on an OCR page and not `size`. Textract gives no size, and the adapter
     sets none (86-12, pull request 86).
   - `render` refuses a turn on a page with glyphs as `EffectError`, which the port says may be tried
