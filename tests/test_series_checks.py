@@ -5,7 +5,7 @@ from decimal import Decimal
 from functools import cache
 
 import pytest
-from packages.datadesk.tests.core.editions import checked_editions, repo
+from packages.datadesk.tests.core.editions import parsed_document, repo
 from packages.datadesk.tests.fixtures.p1 import RUNS
 from tests.test_obligations_checks import checked_50 as obligations_50
 from tests.test_qcmr_cash import checked_50 as cash_50
@@ -14,7 +14,7 @@ from tests.test_qcmr_personal_services import checked_fixtures as personal_servi
 from checkedtables.checks.dsl import CellsEqual, FileCellSel
 from checkedtables.checks.engine import Outcome
 from checkedtables.table import RowKey, Severity
-from datadesk.core.checks.run import CheckedEdition
+from datadesk.core.checks.run import CheckedEdition, check_all
 from datadesk.core.checks.series import (
     RELATION,
     Comparison,
@@ -82,13 +82,23 @@ def notes() -> tuple[EditionNote, ...]:
 
 
 @cache
+def every_indexed_edition() -> tuple[CheckedEdition, ...]:
+    return check_all([parsed_document(run.edition) for run in RUNS], repo())
+
+
+@cache
 def p1_20() -> tuple[CheckedEdition, ...]:
-    return checked_editions([run.edition for run in RUNS])
+    return tuple(each for each in every_indexed_edition() if each.parsed)
+
+
+@cache
+def series() -> tuple[SeriesReport, ...]:
+    return compare_editions(every_indexed_edition(), notes())
 
 
 @cache
 def p1_series() -> SeriesReport:
-    (report,) = compare_editions(p1_20(), notes())
+    (report,) = (each for each in series() if each.dataset == "qcmr_positions")
     return report
 
 
@@ -113,8 +123,10 @@ def block(column: str) -> str:
 
 
 def test_the_cross_edition_check_reports_the_16_known_differences_of_table_p1() -> None:
+    datasets = {each.dataset for each in every_indexed_edition()}
+    assert datasets > {"qcmr_positions"}
+    assert [each.dataset for each in series()] == sorted(datasets)
     report = p1_series()
-    assert report.dataset == "qcmr_positions"
     assert {each.version.edition.id() for each in p1_20()} == {run.edition for run in RUNS}
     differences = [c for c in report.comparisons if c.result.outcome is Outcome.FAIL]
     assert {difference(c) for c in differences} == SIXTEEN
