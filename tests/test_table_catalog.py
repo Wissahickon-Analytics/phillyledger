@@ -421,6 +421,10 @@ def test_every_table_of_the_catalog_keeps_the_catalog_rules() -> None:
         "qcmr_positions",
         "qcmr_obligations",
         "qcmr_personal_services",
+        "qcmr_cash_revenue",
+        "qcmr_cash_expense",
+        "qcmr_cash_lifecycle",
+        "qcmr_cash_balances",
         "bib_history",
     ]
     for table in TABLES:
@@ -443,6 +447,11 @@ def test_two_columns_of_one_table_never_share_a_description() -> None:
         ("qcmr_obligations", "year_end"),
         ("qcmr_personal_services", "in_year"),
         ("qcmr_personal_services", "year_end"),
+        ("qcmr_cash_revenue", "middle"),
+        ("qcmr_cash_revenue", "modern"),
+        ("qcmr_cash_expense", "no_mergers"),
+        ("qcmr_cash_lifecycle", "monthly"),
+        ("qcmr_cash_balances", "fund_balances"),
         ("bib_history", "five"),
         ("bib_history", "six"),
         ("bib_history", "seven"),

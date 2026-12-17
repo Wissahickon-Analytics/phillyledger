@@ -1,0 +1,49 @@
+[[acknowledgment]]
+id = "qcmr-cash-fy2016-q4-total-current-revenue-estimate-adds-up"
+kind = "source_arithmetic"
+reason = "On page 76, Total Current Revenue prints 3,986.2 as its estimated revenues, and its Total and accrual add to 4,031.5, a residual of -45.3 (fact 8 of docs/plans/step-08.md)."
+reviewed_by = "S8-D"
+reviewed_on = 2026-12-16
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "b60e18c1f62ffdbc601d214eda039f6e7aae0a98c52e54b88d25ee719eb9bf2a"
+  check = "estimate_adds_total_and_accruals"
+  table = "qcmr_cash_revenue"
+  row = "grid=revenue|line=total_current_revenue"
+  column = "estimate"
+  residual = "-45.3"
+  page = 76
+  operands = [
+    ["qcmr_cash_revenue", "grid=revenue|line=total_current_revenue", "estimate", "3986.2"],
+    ["qcmr_cash_revenue", "grid=revenue|line=total_current_revenue", "total", "3978.3"],
+    ["qcmr_cash_revenue", "grid=revenue|line=total_current_revenue", "accrued", "53.2"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-cash-fy2016-q4-total-current-revenue-accrued"
+kind = "source_arithmetic"
+reason = "On page 76, Total Current Revenue prints 53.2 as its accrual, and the accruals of its lines add to 7.8, a residual of 45.4 (fact 8 of docs/plans/step-08.md)."
+reviewed_by = "S8-D"
+reviewed_on = 2026-12-16
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "b60e18c1f62ffdbc601d214eda039f6e7aae0a98c52e54b88d25ee719eb9bf2a"
+  check = "lines_add_up"
+  table = "qcmr_cash_revenue"
+  row = "grid=revenue|line=total_current_revenue"
+  column = "accrued"
+  residual = "45.4"
+  page = 76
+  operands = [
+    ["qcmr_cash_revenue", "grid=revenue|line=total_current_revenue", "accrued", "53.2"],
+    ["qcmr_cash_revenue", "grid=revenue|line=real_estate_tax", "accrued", "-7.8"],
+    ["qcmr_cash_revenue", "grid=revenue|line=wage_earnings_net_profits", "accrued", "5.3"],
+    ["qcmr_cash_revenue", "grid=revenue|line=realty_transfer_tax", "accrued", "2.4"],
+    ["qcmr_cash_revenue", "grid=revenue|line=sales_tax", "accrued", "8.7"],
+    ["qcmr_cash_revenue", "grid=revenue|line=business_income_receipts_tax", "accrued", "-44.1"],
+    ["qcmr_cash_revenue", "grid=revenue|line=other_taxes", "accrued", "-0.1"],
+    ["qcmr_cash_revenue", "grid=revenue|line=locally_generated_non_tax", "accrued", "0.4"],
+    ["qcmr_cash_revenue", "grid=revenue|line=other_governments", "accrued", "8.2"],
+    ["qcmr_cash_revenue", "grid=revenue|line=pica_other_governments", "accrued", "-10.2"],
+    ["qcmr_cash_revenue", "grid=revenue|line=interfund_transfers", "accrued", "45.0"],
+  ]

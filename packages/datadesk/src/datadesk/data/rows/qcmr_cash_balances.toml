@@ -1,0 +1,79 @@
+# The rows of page 2 of the QCMR's cash flow, the month-end equity of each fund, FY2014 Q3 to
+# FY2026 Q4, in millions. The operating funds add into TOTAL OPERATING FUNDS, the capital funds
+# into TOTAL CAPITAL FUNDS, and the two into TOTAL FUND EQUITY.
+table = "qcmr_cash_balances"
+root = "grid=balances|line=total_fund_equity"
+# A lone point prints on a line of its own between two rows of some editions.
+drop = ['^\.$']
+
+[[row]]
+key = "grid=balances|line=general"
+labels = ["General"]
+parent = "grid=balances|line=total_operating_funds"
+
+[[row]]
+key = "grid=balances|line=grants_revenue"
+labels = ["Grants Revenue"]
+parent = "grid=balances|line=total_operating_funds"
+
+[[row]]
+key = "grid=balances|line=community_development"
+labels = ["Community Development"]
+parent = "grid=balances|line=total_operating_funds"
+
+[[row]]
+key = "grid=balances|line=vehicle_rental_tax"
+labels = ["Vehicle Rental Tax"]
+parent = "grid=balances|line=total_operating_funds"
+
+[[row]]
+key = "grid=balances|line=hospital_assessment_fund"
+labels = ["Hospital Assessment Fund"]
+parent = "grid=balances|line=total_operating_funds"
+
+[[row]]
+key = "grid=balances|line=housing_trust_fund"
+labels = ["Housing Trust Fund"]
+parent = "grid=balances|line=total_operating_funds"
+
+[[row]]
+key = "grid=balances|line=transportation_fund"
+labels = ["Transportation Fund"]
+parent = "grid=balances|line=total_operating_funds"
+since = "2023-07-01"
+
+[[row]]
+key = "grid=balances|line=budget_stabilization_fund"
+labels = ["Budget Stabilization Fund"]
+parent = "grid=balances|line=total_operating_funds"
+since = "2019-01-01"
+
+[[row]]
+key = "grid=balances|line=other_funds"
+labels = ["Other Funds"]
+parent = "grid=balances|line=total_operating_funds"
+
+[[row]]
+key = "grid=balances|line=total_operating_funds"
+kind = "subtotal"
+labels = ["TOTAL OPERATING FUNDS"]
+
+[[row]]
+key = "grid=balances|line=capital_improvement"
+labels = ["Capital Improvement"]
+parent = "grid=balances|line=total_capital_funds"
+
+[[row]]
+key = "grid=balances|line=industrial_and_commercial_development"
+labels = ["Industrial & Commercial Dev."]
+parent = "grid=balances|line=total_capital_funds"
+
+[[row]]
+key = "grid=balances|line=total_capital_funds"
+kind = "subtotal"
+labels = ["TOTAL CAPITAL FUNDS"]
+
+[[row]]
+key = "grid=balances|line=total_fund_equity"
+kind = "total"
+labels = ["TOTAL FUND EQUITY"]
