@@ -130,6 +130,12 @@ forbidden_modules = ["datadesk.shell", "pdfplumber", "pypdfium2", "fitz", "boto3
                      "shutil", "importlib", "yaml"]
 
 [[tool.importlinter.contracts]]
+name = "no check or release runs suggest"
+type = "forbidden"
+source_modules = ["datadesk"]
+forbidden_modules = ["checkedtables.suggest"]
+
+[[tool.importlinter.contracts]]
 name = "datadesk imports the reader's pure modules alone"
 type = "forbidden"
 source_modules = ["datadesk"]

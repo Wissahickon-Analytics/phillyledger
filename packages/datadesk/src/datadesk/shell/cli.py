@@ -27,6 +27,7 @@ from datadesk.core.acks_migrate import (
     render_migration,
 )
 from datadesk.core.checks.run import CheckedEdition, check_all
+from datadesk.core.checks.series import SeriesReport, compare_editions
 from datadesk.core.codec import render_fixture
 from datadesk.core.context import Refused, RepoSnapshot
 from datadesk.core.domain import DocumentVersion
@@ -70,6 +71,7 @@ from datadesk.shell.report import (
     render_gates,
     render_ocr_plan,
     render_plan,
+    render_series,
     row_band,
     row_line,
 )
@@ -148,6 +150,18 @@ class ReadingsStopped(Exception):
 
 class AcksStopped(Exception):
     """An acks run stopped before it read the archive. The message says why."""
+
+
+@dataclass(frozen=True, slots=True)
+class CheckRun:
+    """What one check found: each edition, checked, and each dataset's comparisons across them.
+
+    `series` is what `compare_editions` gives for `checked`, every comparison at WARN, so it
+    decides no gate.
+    """
+
+    checked: tuple[CheckedEdition, ...]
+    series: tuple[SeriesReport, ...]
 
 
 @dataclass(frozen=True, slots=True)
@@ -476,11 +490,12 @@ def _turn_of(repo: RepoSnapshot, version: DocumentVersion, page: int) -> Turn:
     return turns[0] if turns else Turn.NONE
 
 
-def check_command(deps: Deps, root: Path) -> tuple[CheckedEdition, ...]:
-    """Parse every current version that the checkout's index holds, and check each edition.
+def check_command(deps: Deps, root: Path) -> CheckRun:
+    """Parse and check every current version that the index holds, and compare across editions.
 
-    `root` is the checkout. The words of a file the word cache lacks are read from the archive
-    first and cached, so a check may fill the cache. It puts no object in a store.
+    `root` is the checkout. `compare_editions` compares one subject across the editions of each
+    dataset. The words of a file the word cache lacks are read from the archive first and
+    cached, so a check may fill the cache. It puts no object in a store.
 
     Raises
     ------
@@ -494,7 +509,9 @@ def check_command(deps: Deps, root: Path) -> tuple[CheckedEdition, ...]:
         When the store, the reader or the cache fails.
     """
     repo = _snapshot(root, CheckStopped)
-    return check_all(run_parse(deps, repo), repo)
+    checked = check_all(run_parse(deps, repo), repo)
+    notes = tuple(note for file in repo.records.files for note in file.notes)
+    return CheckRun(checked, compare_editions(checked, notes))
 
 
 def acks_migrate_command(
@@ -708,7 +725,7 @@ def readings(
 
 @app.command()
 def check() -> None:
-    """Parse and check every archived edition, and print each edition's gate."""
+    """Parse and check every archived edition, print each gate, and compare across editions."""
     try:
         settings = load_settings(environ)
     except MissingSettings as error:
@@ -718,15 +735,15 @@ def check() -> None:
         root = Path.cwd()
         cache = DirCache(root / _WORD_CACHE)
         deps = Deps(None, s3_store(settings), PdfPlumberReader(), cache, None, None)
-        checked = check_command(deps, root)
-        print(hide_keys(render_gates(checked), settings), end="")
+        run = check_command(deps, root)
+        print(hide_keys(render_gates(run.checked) + render_series(run.series), settings), end="")
     except (CheckStopped, IntegrityError, EffectError) as error:
         print(hide_keys(f"datadesk: {error}", settings), file=sys.stderr)
         raise typer.Exit(1) from None
     except BaseException:  # noqa: BLE001
         print(hide_keys(format_exc(), settings), end="", file=sys.stderr)
         raise typer.Exit(1) from None
-    if not all(each.gate.passed for each in checked):
+    if not all(each.gate.passed for each in run.checked):
         raise typer.Exit(1)
 
 

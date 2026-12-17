@@ -1,7 +1,10 @@
 from collections import Counter
 from dataclasses import replace
 from decimal import Decimal
+from functools import cache
+from re import fullmatch
 
+import pytest
 from packages.datadesk.tests.fixtures.cash import RUNS
 from tests.test_qcmr_cash import (
     BY_EDITION,
@@ -18,15 +21,38 @@ from tests.test_qcmr_cash import (
 from tests.test_qcmr_obligations import edition_of, repo
 from tests.test_registry_data import versions
 
+from checkedtables import suggest
+from checkedtables.checks.dsl import (
+    CellsEqual,
+    Check,
+    CheckSet,
+    ChildrenSum,
+    ColumnSum,
+    Has,
+    Keys,
+    Kinds,
+    PerOperand,
+    Plus,
+    RowSum,
+)
 from checkedtables.checks.engine import Outcome, run_checks
 from checkedtables.checks.report import render_text
 from checkedtables.lines import group_lines
-from checkedtables.table import RowKey, Severity
-from checkedtables.words import Document
+from checkedtables.suggest import Suggestion, suggest_checks
+from checkedtables.table import RowKey, RowKind, Severity
+from checkedtables.words import Document, Word
 from datadesk.core.checks.run import CheckedEdition, check_all
+from datadesk.core.context import ParsedDocument
 from datadesk.core.parse_plan import run_parse_job
 from datadesk.core.tables.catalog import entry
-from datadesk.core.tables.qcmr_cash import REVENUE
+from datadesk.core.tables.qcmr_cash import (
+    BALANCES,
+    CLOSING_IS_GENERAL,
+    EXPENSE,
+    LIFECYCLE,
+    MONTH_COLUMNS,
+    REVENUE,
+)
 
 TOTAL_CURRENT_REVENUE = RowKey.of(grid="revenue", line="total_current_revenue")
 REAL_ESTATE_TAX = RowKey.of(grid="revenue", line="real_estate_tax")
@@ -188,3 +214,310 @@ def test_a_blank_sparse_total_over_printed_parts_stops_its_edition() -> None:
         (ESTIMATE, REAL_ESTATE_TAX, "estimate"): Outcome.MISSING_TOTAL,
         (LINES, TOTAL_CURRENT_REVENUE, "estimate"): Outcome.FAIL,
     }
+
+
+PER_NUMBER = PerOperand(Decimal("0.1"))
+CLOSING = RowKey.of(grid="lifecycle", line="closing_balance")
+GENERAL = RowKey.of(grid="balances", line="general")
+MONTHS_AND_TOTAL = (*MONTH_COLUMNS, "total")
+
+
+def adds(check_id: str, total: str, parts: tuple[str, ...]) -> RowSum:
+    return RowSum(check_id, total, parts, Has(total), tolerance=PER_NUMBER)
+
+
+def children(check_id: str, grid: str, line: str, columns: tuple[str, ...]) -> ChildrenSum:
+    parent = RowKey.of(grid=grid, line=line)
+    return ChildrenSum(check_id, Keys((parent,)), columns, tolerance=PER_NUMBER)
+
+
+def rows_add(
+    check_id: str, kind: RowKind, grid: str, line: str, columns: tuple[str, ...]
+) -> ColumnSum:
+    total = RowKey.of(grid=grid, line=line)
+    return ColumnSum(check_id, total, (Plus(Kinds((kind,))),), columns, tolerance=PER_NUMBER)
+
+
+# Shape 16 of the step 8 plan: what suggest finds on each cash grid of the 50 text editions. The
+# twelve months add to the total, the estimate adds the total and the accruals, the revenue and
+# disbursement totals add their lines, the closing balance adds the lifecycle's lines, and page
+# 2's totals add their funds.
+SUGGESTED = {
+    REVENUE: [
+        Suggestion(adds("total_adds_m01_to_m12", "total", MONTH_COLUMNS), 50, 0),
+        Suggestion(
+            adds(
+                "estimate_adds_total_to_not_accrued",
+                "estimate",
+                ("total", "accrued", "not_accrued"),
+            ),
+            38,
+            2,
+        ),
+        Suggestion(
+            children(
+                "children_add_to_grid_revenue_line_total_current_revenue",
+                "revenue",
+                "total_current_revenue",
+                (*MONTHS_AND_TOTAL, "accrued", "estimate", "not_accrued"),
+            ),
+            40,
+            10,
+        ),
+        Suggestion(
+            children(
+                "children_add_to_grid_revenue_line_total_cash_receipts",
+                "revenue",
+                "total_cash_receipts",
+                MONTHS_AND_TOTAL,
+            ),
+            50,
+            0,
+        ),
+        Suggestion(
+            rows_add(
+                "item_rows_add_to_grid_revenue_line_total_cash_receipts",
+                RowKind.ITEM,
+                "revenue",
+                "total_cash_receipts",
+                MONTHS_AND_TOTAL,
+            ),
+            49,
+            1,
+        ),
+    ],
+    EXPENSE: [
+        Suggestion(adds("total_adds_m01_to_m12", "total", MONTH_COLUMNS), 50, 0),
+        Suggestion(
+            adds(
+                "estimate_adds_total_to_encumbrances",
+                "estimate",
+                ("total", "vouchers_payable", "encumbrances"),
+            ),
+            50,
+            0,
+        ),
+        Suggestion(
+            children(
+                "children_add_to_grid_expense_line_current_year_appropriation",
+                "expense",
+                "current_year_appropriation",
+                (*MONTHS_AND_TOTAL, "vouchers_payable", "encumbrances", "estimate"),
+            ),
+            50,
+            0,
+        ),
+        Suggestion(
+            children(
+                "children_add_to_grid_expense_line_total_disbursements",
+                "expense",
+                "total_disbursements",
+                MONTHS_AND_TOTAL,
+            ),
+            50,
+            0,
+        ),
+        Suggestion(
+            rows_add(
+                "item_rows_add_to_grid_expense_line_total_disbursements",
+                RowKind.ITEM,
+                "expense",
+                "total_disbursements",
+                MONTHS_AND_TOTAL,
+            ),
+            50,
+            0,
+        ),
+    ],
+    LIFECYCLE: [
+        Suggestion(
+            children(
+                "children_add_to_grid_lifecycle_line_closing_balance",
+                "lifecycle",
+                "closing_balance",
+                MONTH_COLUMNS,
+            ),
+            50,
+            0,
+        ),
+        Suggestion(
+            rows_add(
+                "item_rows_add_to_grid_lifecycle_line_closing_balance",
+                RowKind.ITEM,
+                "lifecycle",
+                "closing_balance",
+                MONTH_COLUMNS,
+            ),
+            50,
+            0,
+        ),
+    ],
+    BALANCES: [
+        Suggestion(
+            children(
+                "children_add_to_grid_balances_line_total_operating_funds",
+                "balances",
+                "total_operating_funds",
+                MONTH_COLUMNS,
+            ),
+            50,
+            0,
+        ),
+        Suggestion(
+            children(
+                "children_add_to_grid_balances_line_total_fund_equity",
+                "balances",
+                "total_fund_equity",
+                MONTH_COLUMNS,
+            ),
+            50,
+            0,
+        ),
+        Suggestion(
+            children(
+                "children_add_to_grid_balances_line_total_capital_funds",
+                "balances",
+                "total_capital_funds",
+                MONTH_COLUMNS,
+            ),
+            50,
+            0,
+        ),
+        Suggestion(
+            rows_add(
+                "item_rows_add_to_grid_balances_line_total_fund_equity",
+                RowKind.ITEM,
+                "balances",
+                "total_fund_equity",
+                MONTH_COLUMNS,
+            ),
+            50,
+            0,
+        ),
+        Suggestion(
+            rows_add(
+                "subtotal_rows_add_to_grid_balances_line_total_fund_equity",
+                RowKind.SUBTOTAL,
+                "balances",
+                "total_fund_equity",
+                MONTH_COLUMNS,
+            ),
+            50,
+            0,
+        ),
+    ],
+}
+
+
+@cache
+def suggested(table: str) -> tuple[Suggestion, ...]:
+    return suggest_checks([table_of(run.edition, table) for run in RUNS], PER_NUMBER)
+
+
+def declared(table: str) -> set[Check]:
+    return {
+        check
+        for run in RUNS
+        for check in entry(table)
+        .checks_for(table_of(run.edition, table).era, context(run.edition, table).period)
+        .checks
+    }
+
+
+def test_suggest_finds_the_listed_cash_identities() -> None:
+    assert {table: list(suggested(table)) for table in TABLES} == SUGGESTED
+    # Two identities that it cannot find: a month opens at the last month's close, which joins
+    # two rows in two columns, and page 1's closing is page 2's General, which joins two tables.
+    opens = {check for check in declared(LIFECYCLE) if isinstance(check, CellsEqual)}
+    assert {check.id for check in opens} == {"opens_at_last_close"}
+    every = {each.check for table in TABLES for each in suggested(table)}
+    assert not any(isinstance(check, CellsEqual) for check in every)
+    edition = RUNS[0].edition
+    with pytest.raises(ValueError, match="one table"):
+        suggest_checks([table_of(edition, LIFECYCLE), table_of(edition, BALANCES)], PER_NUMBER)
+
+
+def test_suggest_fails_only_where_the_declared_checks_find_a_page_fault_as_the_engine_counts() -> (
+    None
+):
+    faulty = {end for end, *_ in FAILURES}
+    for table in TABLES:
+        for each in suggested(table):
+            holds = fails = 0
+            for run in RUNS:
+                built = table_of(run.edition, table)
+                report = run_checks([built], [CheckSet(table, (each.check,), PER_NUMBER)])
+                if report.failures():
+                    fails += 1
+                    assert run.edition.split(":")[1] in faulty, (each.check.id, run.edition)
+                elif any(result.outcome is Outcome.PASS for result in report.results):
+                    holds += 1
+            assert (each.holds_in, each.fails_in) == (holds, fails), each.check.id
+
+
+def test_suggest_adds_no_check_and_check_all_never_calls_it(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    edition = edition_of("2019-03-31")
+    before = {table: declared(table) for table in TABLES}
+    for table in TABLES:
+        suggested(table)
+    assert {table: declared(table) for table in TABLES} == before
+
+    def refused(*_: object) -> tuple[Suggestion, ...]:
+        raise AssertionError("check_all called suggest_checks")
+
+    monkeypatch.setattr(suggest, "suggest_checks", refused)
+    result = check_all([parsed_document(edition, table) for table in TABLES], repo())
+    (checked,) = (
+        each for each in result if (each.dataset, each.version.edition.id()) == (DATASET, edition)
+    )
+    assert checked.gate.passed
+    ids = {result.key.check_id for result in checked.report.results}
+    assert ids == {check.id for table in TABLES for check in before[table]} | {CLOSING_IS_GENERAL}
+
+
+def test_page_one_closing_is_page_two_general_in_every_month_of_the_50_editions() -> None:
+    for edition, each in checked_50().items():
+        results = [r for r in each.report.results if r.key.check_id == CLOSING_IS_GENERAL]
+        assert [(r.key.table.name, r.key.row, r.key.column) for r in results] == [
+            (LIFECYCLE, CLOSING, month) for month in MONTH_COLUMNS
+        ], edition
+        assert {(r.outcome, r.severity) for r in results} == {(Outcome.PASS, Severity.WARN)}
+        assert {(p.table.name, p.row) for r in results for p in r.parts} == {(BALANCES, GENERAL)}
+
+
+def raised(edition: str, month: int) -> ParsedDocument:
+    page, page_two = pages_of(BY_EDITION[edition])
+    # Page 2 of FY2019 Q3 prints its page number, 8, left of TOTAL FUND EQUITY.
+    lines = r"(?:8 )?(?:General|TOTAL OPERATING FUNDS|TOTAL FUND EQUITY) .*"
+    bumped: dict[Word, Word] = {}
+    for line in group_lines(page_two):
+        if fullmatch(lines, line.text):
+            values = [word for word in line.words if fullmatch(r"\d+\.\d", word.text)]
+            assert len(values) == 12, line.text
+            word = values[month - 1]
+            bumped[word] = replace(word, text=str(Decimal(word.text) + 1))
+    assert len(bumped) == 3
+    page_two = replace(page_two, words=tuple(bumped.get(word, word) for word in page_two.words))
+    doc = Document(versions()[edition].sha256, (page, page_two))
+    return run_parse_job(job(edition, BALANCES), doc, context(edition, BALANCES))
+
+
+def test_a_changed_general_balance_on_page_two_gives_one_warn_at_its_month() -> None:
+    edition = edition_of("2019-03-31")
+    others = [parsed_document(edition, table) for table in TABLES if table != BALANCES]
+    result = checked_of([raised(edition, 5), *others])[edition]
+    assert result.gate.passed, render_text(result.report, result.gate)
+    (warned,) = [r for r in result.report.results if r.outcome is not Outcome.PASS]
+    assert (warned.key.check_id, warned.key.table.name, warned.key.row, warned.key.column) == (
+        CLOSING_IS_GENERAL,
+        LIFECYCLE,
+        CLOSING,
+        "m05",
+    )
+    assert (warned.outcome, warned.severity, warned.residual) == (
+        Outcome.FAIL,
+        Severity.WARN,
+        Decimal(-1),
+    )

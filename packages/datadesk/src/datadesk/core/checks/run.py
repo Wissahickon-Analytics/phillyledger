@@ -75,21 +75,34 @@ def checks_for_document(
 ) -> tuple[CheckSet, ...]:
     """Declare the checks of each table of one file, from the table's era and the edition's period.
 
-    No family declares cross-table checks yet, so the sets are those of `entry.checks_for`, one
-    for each era that the tables print. A set runs on every instance of its table, so two
-    instances of one era take one set, and `run_checks` refuses two sets of one table (65-3).
+    The sets are those of `entry.checks_for`, one for each era that the tables print. A set runs
+    on every instance of its table, so two instances of one era take one set, and `run_checks`
+    refuses two sets of one table (65-3). The checks between the tables of a family come from
+    `cross_checks_for`, once for each edition.
     """
     eras = dict.fromkeys(table.era for table in tables)
     return tuple(entry.checks_for(era, period) for era in eras)
+
+
+def cross_checks_for(documents: Sequence[ParsedDocument]) -> tuple[CheckSet, ...]:
+    """Declare the checks between the tables of each family that an edition's parses give.
+
+    Each distinct `TableEntry.cross_checks` of the parses' tables runs once, on every table of
+    the parses, as `qcmr_cash.cross_checks` compares page 1's closing with page 2's General.
+    """
+    families = dict.fromkeys(entry(document.table).cross_checks for document in documents)
+    tables = tuple(table for document in documents for table in document.tables)
+    return tuple(family(tables) for family in families if family is not None)
 
 
 def check_all(parsed: Sequence[ParsedDocument], repo: RepoSnapshot) -> tuple[CheckedEdition, ...]:
     """Check each edition of each dataset on its own, and decide its gate.
 
     The documents of one edition are its file's parses of the dataset's tables. Their declared
-    checks run on their tables alone. The gate holds every BLOCK finding of the parses, of
-    coverage and of `verify_cell_provenance`, a BLOCK ``parse_failed`` finding for a parse that
-    `Failed` and a BLOCK ``no_table`` finding for a parse that gave no table. Each of the last
+    checks, and the checks between the tables of each family (`cross_checks_for`), run on their
+    tables alone. The gate holds every BLOCK finding of the parses, of coverage and of
+    `verify_cell_provenance`, a BLOCK ``parse_failed`` finding for a parse that `Failed` and a
+    BLOCK ``no_table`` finding for a parse that gave no table. Each of the last
     two names the document's own file, so an edition whose parse `Failed` or gave no table
     never passes, whatever file the parse's own findings name. A check set that names no table
     of the edition, and holds a check that runs on its own table, is a BLOCK
@@ -192,12 +205,15 @@ def _checked(
     if len(files := sorted({document.version.sha256 for document in documents})) > 1:
         named = ", ".join(sha[:8] for sha in files)
         raise ValueError(f"one edition of {dataset} is parsed from the files {named}")
-    checks = tuple(
-        check_set
-        for document in documents
-        for check_set in checks_for_document(
-            entry(document.table), document.tables, version.edition.period
-        )
+    checks = (
+        *(
+            check_set
+            for document in documents
+            for check_set in checks_for_document(
+                entry(document.table), document.tables, version.edition.period
+            )
+        ),
+        *cross_checks_for(documents),
     )
     tables = tuple(table for document in documents for table in document.tables)
     checked = run_checks(tables, checks)

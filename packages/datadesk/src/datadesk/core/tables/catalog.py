@@ -4,11 +4,12 @@
 code finds a table by the text of a module name. Each table module joins with one entry.
 """
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from checkedtables.checks.dsl import CheckSet
 from checkedtables.columns import Era
+from checkedtables.table import Table
 from checkedtables.words import Document
 from datadesk.core.context import ParseContext, ParseResult
 from datadesk.core.domain import Period
@@ -43,6 +44,10 @@ class TableEntry:
         The table's printed formats.
     measures : Callable[[Era, Scope], MeasureSet]
         Describes each column of an era, for one edition and one table instance.
+    cross_checks : Callable[[Sequence[Table]], CheckSet] or None
+        Declares the checks between the tables of the table's family in one file, from which
+        tables they are and never from a value, or None for a table with no such checks. The
+        tables of one family share one, and `check_all` runs it once for each edition.
     """
 
     name: str
@@ -52,6 +57,7 @@ class TableEntry:
     checks_for: Callable[[str, Period], CheckSet]
     eras: tuple[Era, ...]
     measures: Callable[[Era, Scope], MeasureSet]
+    cross_checks: Callable[[Sequence[Table]], CheckSet] | None = None
 
 
 TABLES: tuple[TableEntry, ...] = (
@@ -90,6 +96,7 @@ TABLES: tuple[TableEntry, ...] = (
         qcmr_cash.revenue_checks,
         qcmr_cash.REVENUE_ERAS,
         qcmr_cash.flow_measures,
+        qcmr_cash.cross_checks,
     ),
     TableEntry(
         qcmr_cash.EXPENSE,
@@ -99,6 +106,7 @@ TABLES: tuple[TableEntry, ...] = (
         qcmr_cash.expense_checks,
         qcmr_cash.EXPENSE_ERAS,
         qcmr_cash.flow_measures,
+        qcmr_cash.cross_checks,
     ),
     TableEntry(
         qcmr_cash.LIFECYCLE,
@@ -108,6 +116,7 @@ TABLES: tuple[TableEntry, ...] = (
         qcmr_cash.lifecycle_checks,
         qcmr_cash.LIFECYCLE_ERAS,
         qcmr_cash.lifecycle_measures,
+        qcmr_cash.cross_checks,
     ),
     TableEntry(
         qcmr_cash.BALANCES,
@@ -117,6 +126,7 @@ TABLES: tuple[TableEntry, ...] = (
         qcmr_cash.balance_checks,
         qcmr_cash.BALANCE_ERAS,
         qcmr_cash.balance_measures,
+        qcmr_cash.cross_checks,
     ),
     TableEntry(
         bib_history.TABLE,

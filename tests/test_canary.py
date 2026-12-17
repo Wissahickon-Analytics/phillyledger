@@ -27,9 +27,12 @@ from packages.datadesk.tests.shell.test_fetch_command import Report
 from pyarrow import BufferReader
 from tests.test_registry_data import versions
 
+from checkedtables.checks.engine import Outcome
 from checkedtables.refs import Sha256
+from checkedtables.table import Severity
 from datadesk.core.catalog import SourceCatalog
 from datadesk.core.release.plan import MANIFEST, POINTER_KEY, SUMS, ReleaseBlocked, ReleasePlanned
+from datadesk.core.vocab import Kind, Version
 from datadesk.shell.adapters.pdf_pdfplumber import PdfPlumberReader
 from datadesk.shell.cli import check_command, release_command
 from datadesk.shell.loaders.catalog import load_catalog
@@ -122,7 +125,7 @@ def test_a_withheld_record_of_an_edition_the_index_lacks_still_blocks_every_gate
     tmp_path: Path,
 ) -> None:
     deps = fetched(tmp_path, listed(), fixture_reader(listed()), full_catalog())
-    checked = check_command(deps, tmp_path)
+    checked = check_command(deps, tmp_path).checked
     assert [each.version.edition.id() for each in checked] == list(EDITIONS)
     for each in checked:
         assert not each.gate.passed
@@ -132,6 +135,31 @@ def test_a_withheld_record_of_an_edition_the_index_lacks_still_blocks_every_gate
     planned = release_command(deps, tmp_path, RELEASE_ID, CREATED, None)
     assert isinstance(planned, ReleaseBlocked)
     assert [finding.code for finding in planned.findings] == ["release_without_rows"]
+
+
+def test_the_check_compares_the_canary_s_two_editions_at_warn(tmp_path: Path) -> None:
+    deps = fetched(tmp_path, listed(), fixture_reader(listed()), canary_catalog())
+    run = check_command(deps, tmp_path)
+    assert [each.version.edition.id() for each in run.checked] == list(EDITIONS)
+    assert all(each.gate.passed for each in run.checked)
+    assert [each.dataset for each in run.series] == ["qcmr_positions"]
+    (report,) = run.series
+    earlier, later = EDITIONS
+    compared = Counter(
+        (
+            each.later.edition.id(),
+            each.earlier.edition.id(),
+            each.subject.kind,
+            each.subject.version,
+            each.result.outcome,
+            each.result.severity,
+        )
+        for each in report.comparisons
+    )
+    assert compared == {
+        (later, earlier, Kind.ACTUAL, Version.NONE, Outcome.PASS, Severity.WARN): 189,
+        (later, earlier, Kind.BUDGET, Version.ADOPTED, Outcome.PASS, Severity.WARN): 189,
+    }
 
 
 def test_a_release_holds_its_files_its_manifest_and_a_checksum_list(tmp_path: Path) -> None:

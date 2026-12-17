@@ -13,6 +13,7 @@ from checkedtables.checks.dsl import (
     CheckSet,
     ChildrenSum,
     ColumnSum,
+    FileCellSel,
     Kinds,
     PerOperand,
     Plus,
@@ -22,6 +23,7 @@ from checkedtables.checks.dsl import (
     bound_of,
     declare,
 )
+from checkedtables.refs import Sha256
 from checkedtables.table import RowKey, RowKind, TableId
 
 ROOT = RowKey.of(line="total")
@@ -113,6 +115,29 @@ def test_a_cells_equal_that_names_a_cell_twice_is_refused(
 ) -> None:
     with pytest.raises(ValueError, match="feeds: a CellsEqual names a cell twice"):
         CellsEqual("feeds", left, right)
+
+
+def test_a_cells_equal_of_cells_of_files_and_cells_of_none_is_refused() -> None:
+    named = FileCellSel(Sha256("a" * 64), SUMMARY, ROOT, "total")
+    unnamed = CellSel(SCHEDULE, ROOT, "total")
+    for left, right in (((named,), (unnamed,)), ((unnamed,), (named,))):
+        with pytest.raises(ValueError, match="feeds: a CellsEqual names a file for every cell"):
+            CellsEqual("feeds", left, right)
+
+
+def test_two_cells_equal_checks_of_one_id_on_one_cell_of_two_files_are_kept() -> None:
+    later, earlier = Sha256("b" * 64), Sha256("a" * 64)
+    one = CellsEqual(
+        "agrees",
+        (FileCellSel(later, SUMMARY, ROOT, "total"),),
+        (FileCellSel(earlier, SUMMARY, ROOT, "total"),),
+    )
+    other = CellsEqual(
+        "agrees",
+        (FileCellSel(earlier, SUMMARY, ROOT, "total"),),
+        (FileCellSel(later, SUMMARY, ROOT, "prior"),),
+    )
+    assert CheckSet("series", (one, other), EXACT).checks == (one, other)
 
 
 def test_a_cells_equal_with_an_empty_side_is_refused() -> None:
