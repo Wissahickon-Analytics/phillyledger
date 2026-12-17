@@ -254,7 +254,7 @@ def flow_measures(era: Era, scope: Scope) -> MeasureSet:
     is the fiscal year's cash, and the accrual, voucher and encumbrance columns are what the
     year adds beyond its cash, each actual only when June is. The estimate is the year's
     projection as the budget counts it (``budget_basis``), which page 1 prints as Total plus the
-    accruals.
+    accruals, and from FY2017 Q1 plus the amount printed as Not Accrued too (F082).
     """
     year = month_kind(scope, 12)
     specs = tuple(
