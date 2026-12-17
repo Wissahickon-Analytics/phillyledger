@@ -112,6 +112,15 @@ def scan_editions() -> dict[Sha256, str]:
     return {Sha256(row["sha256"]): row["edition"] for row in inventory() if not row["page1_period"]}
 
 
+def unpaid_pages(scans: dict[Sha256, str]) -> set[tuple[Sha256, int, Turn]]:
+    sha = {edition: sha for sha, edition in scans.items()}
+    return {
+        (sha[edition], number, turn)
+        for (edition, _), pages in expected_waits().items()
+        for number, turn in pages
+    }
+
+
 def scan_repo() -> RepoSnapshot:
     repo = gather_repo(REPO)
     assert isinstance(repo, RepoSnapshot), repo
@@ -273,14 +282,8 @@ def test_the_26_scans_declare_the_cash_and_o2_pages_of_the_plan_with_the_turns_r
         (stems[edition], f"{stems[edition]}_{SUFFIXES[table]}", edition, table, pages)
         for (edition, table), pages in expected_waits().items()
     )
-    sha = {edition: sha for sha, edition in scans.items()}
-    paid = {
-        (sha[edition], number, turn)
-        for (edition, _), pages in expected_waits().items()
-        for number, turn in pages
-    }
     assert len(declared) == 130
-    assert len(paid) == 104
+    assert len(unpaid_pages(scans)) == 104
 
 
 def test_with_no_envelope_the_cash_and_o2_tables_of_the_26_scans_wait_on_their_156_pages() -> None:
@@ -323,14 +326,9 @@ def test_with_the_paid_responses_archived_p1_parses_and_only_the_104_new_pages_a
     }
     assert all(len(keys) == 2 for keys in jobs.values())
     assert waits_of(plan.waiting, scans) == expected_waits()
-    sha = {edition: sha for sha, edition in scans.items()}
     missing = [(page.doc_sha256, page.number, page.turn) for page in plan.ocr_missing]
     assert len(missing) == len(set(missing)) == 104
-    assert set(missing) == {
-        (sha[edition], number, turn)
-        for (edition, _), pages in expected_waits().items()
-        for number, turn in pages
-    }
+    assert set(missing) == unpaid_pages(scans)
     assert {page.key for page in plan.ocr_missing} & archived == set()
     assert [page for page in plan.decode if page.doc_sha256 in scans] == [
         page for pages in p1.values() for page in pages
