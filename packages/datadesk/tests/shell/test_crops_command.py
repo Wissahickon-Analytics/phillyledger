@@ -457,6 +457,26 @@ def test_main_prints_neither_r2_key_on_the_line_a_stop_prints(
     assert not [key for key in keys if key in out + err]
 
 
+def test_main_prints_one_line_and_no_traceback_when_a_pdf_key_holds_other_bytes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    root = checkout(tmp_path / "checkout")
+    tsv_file(root, row(1, "first", "Auditing"))
+    other = b"%PDF-1.4 other bytes"
+    monkeypatch.setattr(cli, "s3_store", lambda settings: DictStore({pdf_key(SHA): other}))
+    for name, value in ENVIRON.items():
+        monkeypatch.setenv(name, value)
+    monkeypatch.setenv("DATADESK_R2_SECRET_ACCESS_KEY", sha256(other).hexdigest())
+    monkeypatch.chdir(root)
+    assert main(["crops", "crops.tsv", ".cache/crops"]) == 1
+    out, err = capsys.readouterr()
+    assert out == ""
+    assert err == (
+        f"datadesk: {pdf_key(SHA)} holds bytes of sha256 $DATADESK_R2_SECRET_ACCESS_KEY\n"
+    )
+    assert not (root / ".cache" / "crops").exists()
+
+
 def test_main_prints_a_traceback_when_the_working_directory_is_gone(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
