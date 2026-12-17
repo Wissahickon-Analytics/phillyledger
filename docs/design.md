@@ -4599,7 +4599,9 @@ labels = ["TOTAL ALL FUNDS"]
 A row says four things the short way, and the long way still loads to the same `RowSource`. A
 row with `entity` and no `key` takes the key `RowKey.of(**{key_part: entity})`, of one part, so
 its file names `key_part`. A key the row writes wins, as each group row's does. A row with no
-`kind` is an `item`. A row with a `parent` and no `within` sits within its parent. `since` and
+`kind` is an `item`. A breakdown row with a `parent` and no `within` sits within its parent.
+Any other row with a `parent` and no `within` matches where it prints, since a line of the
+cash grids prints above the subtotal it adds into (step 8, S8-D). `since` and
 `until` give one span, and either one left out leaves that end open. A row of two or more spans
 keeps `periods`, where `""` is an open end, as City Representative does. `since` or `until`
 beside `periods` is refused, and so is `""` as either one.

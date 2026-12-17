@@ -189,3 +189,11 @@ to `docs/plans/step-08.md`.
   went unchecked. `_children_sums` now leaves the blank out as `_term_parts` does.
   `test_a_children_sum_leaves_out_a_blank_child_of_a_sparse_column` failed at `6de7d26`. No
   table before the cash pages declares a sparse column. Section 8.2 item 3.
+- **Only a breakdown sits within its parent by default** (S8-D). The rows loader gave every row
+  with a `parent` and no `within` its parent as `within`, so the row matched only below its
+  parent's line. A cash line prints above the subtotal it adds into, as Payroll above Current
+  Year Appropriation, so every line of the four cash tables went unmatched. Now only a breakdown,
+  such as Civilian under Police - Total, takes its parent as `within`. Every row with a parent in
+  the files before the cash pages is a breakdown, so none of them changes.
+  `test_any_other_row_with_a_parent_and_no_within_matches_where_it_prints` failed at `32ffa36`.
+  Section 5.1.
