@@ -10,6 +10,7 @@ from hashlib import sha256
 import pytest
 from packages.datadesk.tests.core.editions import checked_of
 from packages.datadesk.tests.fixtures.p1 import ALL_RUNS, OLDER_RUNS, RUNS, SCAN_RUNS, TEXT_RUNS
+from tests.test_archive_inventory import SCAN_PAGES, p1_pages
 from tests.test_qcmr_positions import (
     BY_EDITION,
     context,
@@ -1436,11 +1437,13 @@ def test_an_unused_record_stops_its_own_edition_alone() -> None:
 
 def test_a_scan_that_waits_for_one_envelope_stops_its_own_gate_alone() -> None:
     (scan,) = [v for v in repo().index.versions if v.edition.id() == "qcmr:2009-06-30:none"]
-    pages = ocr_pages(records_for(repo().records, scan.sha256, scan.edition.period))
+    records = records_for(repo().records, scan.sha256, scan.edition.period)
+    pages = ocr_pages(records.of_tables(frozenset({TABLE})))
     assert [(page.number, page.turn) for page in pages] == [(34, Turn.QUARTER), (35, Turn.QUARTER)]
     archived = frozenset({pages[0].key})
     snapshot = ParseSnapshot(repo().index, repo().records, frozenset(), "tool", archived)
-    (waiting,) = [each for each in plan_parse(snapshot).waiting if each.version == scan]
+    waits = plan_parse(snapshot).waiting
+    (waiting,) = [each for each in waits if each.version == scan and each.table == TABLE]
     checked = checked_of([parsed_document(FIRST), waiting, parsed_document(LAST)], repo())
     gates = {each.version.edition.id(): each.gate for each in checked}
     assert [(f.code, f.subject) for f in gates.pop(scan.edition.id()).findings] == [
@@ -1450,6 +1453,40 @@ def test_a_scan_that_waits_for_one_envelope_stops_its_own_gate_alone() -> None:
         (FIRST, True),
         (LAST, True),
     ]
+
+
+def test_while_the_cash_and_o2_pages_wait_p1_passes_in_the_26_and_each_wait_names_its_pages() -> (
+    None
+):
+    p1 = p1_pages(repo())
+    archived = frozenset(page.key for pages in p1.values() for page in pages)
+    snapshot = ParseSnapshot(repo().index, repo().records, frozenset(), "tool", archived)
+    waiting = [each for each in plan_parse(snapshot).waiting if each.version.sha256 in p1]
+    parsed = [parsed_document(run.edition) for run in SCAN_RUNS]
+    gates = {
+        (each.dataset, each.version.edition.id()): each.gate
+        for each in check_all([*parsed, *waiting], repo())
+    }
+    datasets = ("qcmr_positions", "qcmr_obligations", "qcmr_cash", "qcmr_personal_services")
+    for edition, scan in SCAN_PAGES.items():
+        sha8 = versions()[edition].sha256[:8]
+        found = {
+            dataset: sorted((f.code, f.subject) for f in gates[dataset, edition].findings)
+            for dataset in datasets
+        }
+        assert found == {
+            "qcmr_positions": [],
+            "qcmr_obligations": [
+                ("ocr_missing", f"{sha8}:p{scan.o3 - 2}"),
+                ("ocr_missing", f"{sha8}:p{scan.o3 - 1}"),
+            ],
+            "qcmr_cash": [
+                *[("ocr_missing", f"{sha8}:p{scan.cash}")] * 3,
+                ("ocr_missing", f"{sha8}:p{scan.cash + 1}"),
+            ],
+            "qcmr_personal_services": [("not_parsed", f"{sha8}:qcmr_personal_services")],
+        }, edition
+        assert gates["qcmr_positions", edition].passed, edition
 
 
 def test_a_parse_that_failed_gives_a_gate_that_does_not_pass() -> None:
