@@ -70,12 +70,6 @@ FAILURES = {
     ("2024-12-31", LINES, "total", Decimal("1975.4")),
     ("2024-12-31", LINES, "estimate", Decimal("1975.5")),
 }
-# FY2025 Q3: the Sales Tax line's Not Accrued cell prints only a backtick, which a reading
-# accepts as no value, so the two sums that read it miss an operand.
-MISSING = {
-    ("2025-03-31", ESTIMATE, SALES_TAX, "estimate"),
-    ("2025-03-31", LINES, TOTAL_CURRENT_REVENUE, "not_accrued"),
-}
 ACKNOWLEDGED = {
     "2014-09-30": 3,
     "2014-12-31": 2,
@@ -93,7 +87,6 @@ ACKNOWLEDGED = {
 def test_every_text_edition_misses_only_the_33_sums_of_fact_8() -> None:
     outcomes: Counter[Outcome] = Counter()
     failures = set()
-    missing = set()
     for run in RUNS:
         end = run.edition.split(":")[1]
         for table in TABLES:
@@ -110,13 +103,10 @@ def test_every_text_edition_misses_only_the_33_sums_of_fact_8() -> None:
                     case Outcome.FAIL:
                         assert result.key.row == TOTAL_CURRENT_REVENUE, key
                         failures.add((end, result.key.check_id, result.key.column, result.residual))
-                    case Outcome.MISSING_OPERAND:
-                        missing.add(key)
                     case _:
                         assert result.outcome is Outcome.PASS, (key, result.outcome)
     assert failures == FAILURES
-    assert missing == MISSING
-    assert outcomes == {Outcome.PASS: 8_357, Outcome.FAIL: 33, Outcome.MISSING_OPERAND: 2}
+    assert outcomes == {Outcome.PASS: 8_359, Outcome.FAIL: 33}
 
 
 def test_the_gates_of_the_50_text_editions_pass_with_the_33_acknowledgments() -> None:

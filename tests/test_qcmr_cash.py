@@ -15,7 +15,7 @@ from tests.test_qcmr_obligations import edition_of, repo, stem
 from tests.test_registry_data import versions
 from tests.test_table_catalog import declared_rows
 
-from checkedtables.cells import Amount, Blank, Cell, Unreadable
+from checkedtables.cells import Amount, Blank, Cell
 from checkedtables.lines import Line, group_lines
 from checkedtables.pipeline import CutPages
 from checkedtables.refs import WordRef
@@ -193,7 +193,8 @@ MEMOS = {
     TAX_TO_PICA: {"2016-03-31", "2018-06-30", "2019-06-30", "2022-12-31", "2023-03-31"},
 }
 # Fact 9: the Sales Tax line prints a backtick right of its accrual, which reads as printed here.
-# In FY2025 Q3 the line prints no accrual, so the backtick falls alone in the Not Accrued lane.
+# In FY2025 Q3 the line prints no accrual, so the backtick falls alone in the Not Accrued lane,
+# which then holds no cell, and the backtick is a stray mark.
 BACKTICKS = {
     "2023-09-30": ("1.8 `", Decimal("1.8")),
     "2023-12-31": ("2.8 `", Decimal("2.8")),
@@ -208,6 +209,15 @@ BACKTICKS = {
     "2026-06-30": ("(1.7)`", Decimal("-1.7")),
 }
 CREATED = datetime(2026, 12, 16, 12, 0, tzinfo=UTC)
+
+
+LONE_TICK = "qcmr:2025-03-31:none"
+
+
+def stray_tick(edition: str, table: str) -> list[tuple[Severity, str, int | None]]:
+    if (edition, table) != (LONE_TICK, REVENUE):
+        return []
+    return [(Severity.WARN, "stray_word", BY_EDITION[edition].pages[0])]
 
 
 def pages_of(run: CashRun) -> tuple[Page, ...]:
@@ -302,7 +312,8 @@ def test_each_text_edition_parses_its_four_cash_tables_with_no_finding() -> None
         for table in TABLES:
             result = parsed(run.edition, table)
             assert isinstance(result, Parsed), (run.edition, table, result)
-            assert result.findings == (), (run.edition, table)
+            found = [(f.severity, f.code, f.page) for f in result.findings]
+            assert found == stray_tick(run.edition, table), (run.edition, table)
             built = table_of(run.edition, table)
             page = run.pages[1] if table == BALANCES else run.pages[0]
             assert built.pages == (page,), (run.edition, table)
@@ -717,7 +728,6 @@ def test_no_ink_is_lost_on_the_100_pages() -> None:
 
 
 def test_the_backtick_beside_sales_tax_is_a_mark_and_never_a_digit() -> None:
-    lone = edition_of("2025-03-31")
     for run in RUNS:
         end = end_of(run.edition)
         built = table_of(run.edition, REVENUE)
@@ -730,12 +740,14 @@ def test_the_backtick_beside_sales_tax_is_a_mark_and_never_a_digit() -> None:
             assert isinstance(accrued, Amount), end
             assert (accrued.text, accrued.marks, accrued.printed) == (text, ("`",), value), end
             assert list(marked) == ["accrued"], end
-        elif run.edition == lone:
-            assert list(marked) == ["not_accrued"], end
-            cell = cells["not_accrued"]
-            assert isinstance(cell, Unreadable), end
-            assert cell.accepted_by == "qcmr_2025_03_31_cash_sales_tax_not_accrued"
-            assert isinstance(cells["accrued"], Blank)
+        elif run.edition == LONE_TICK:
+            assert marked == {}, end
+            assert isinstance(cells["accrued"], Blank), end
+            assert isinstance(cells["not_accrued"], Blank), end
+            result = parsed(run.edition, REVENUE)
+            assert [(f.code, f.message) for f in result.findings] == [
+                ("stray_word", "'`' is in no cell")
+            ]
         else:
             assert marked == {}, end
         page, page_two = pages_of(run)

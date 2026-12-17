@@ -160,13 +160,12 @@ def checkout(root: Path, index: str = "", catalog: str = SOURCE) -> Path:
     (root / INDEX_FILE).parent.mkdir(parents=True)
     (root / CATALOG_FILE).write_text(catalog, encoding="utf-8")
     (root / INDEX_FILE).write_text(index, encoding="utf-8")
-    for folder in (REGISTRY_PATH, ROWS_PATH):
+    for folder in (REGISTRY_PATH, ROWS_PATH, RECORDS_PATH):
         shutil.copytree(REPO / folder, root / folder)
     faked = {f"{report.edition.stem()}.toml" for report in reports(FEED)}
-    for folder in (RECORDS_PATH, ACKS_PATH):
-        shutil.copytree(
-            REPO / folder, root / folder, ignore=lambda _, names: sorted(faked & set(names))
-        )
+    shutil.copytree(
+        REPO / ACKS_PATH, root / ACKS_PATH, ignore=lambda _, names: sorted(faked & set(names))
+    )
     return root
 
 
