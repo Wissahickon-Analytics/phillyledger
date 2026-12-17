@@ -82,7 +82,8 @@ def test_each_held_report_parses_whole() -> None:
     reader = PdfPlumberReader()
     for name, version, path in reports:
         run = BY_EDITION[name]
-        pages = ocr_pages(records_for(repo().records, version.sha256, version.edition.period))
+        records = records_for(repo().records, version.sha256, version.edition.period)
+        pages = ocr_pages(records.of_tables(frozenset({TABLE})))
         if pages:
             doc = archived_scan(store, pages)
         else:
@@ -107,7 +108,8 @@ def test_each_held_report_passes_its_gate() -> None:
     reader = PdfPlumberReader()
     parsed = []
     for _, version, path in reports:
-        pages = ocr_pages(records_for(repo.records, version.sha256, version.edition.period))
+        records = records_for(repo.records, version.sha256, version.edition.period)
+        pages = ocr_pages(records.of_tables(frozenset({TABLE})))
         job = ParseJob(version.sha256, TABLE, ())
         if pages:
             doc = archived_scan(store, pages)
