@@ -22,12 +22,24 @@ from tests.test_qcmr_obligations import edition_of, repo
 from tests.test_registry_data import versions
 
 from checkedtables import suggest
-from checkedtables.checks.dsl import CellsEqual, Check, CheckSet, Has, PerOperand, RowSum
+from checkedtables.checks.dsl import (
+    CellsEqual,
+    Check,
+    CheckSet,
+    ChildrenSum,
+    ColumnSum,
+    Has,
+    Keys,
+    Kinds,
+    PerOperand,
+    Plus,
+    RowSum,
+)
 from checkedtables.checks.engine import Outcome, run_checks
 from checkedtables.checks.report import render_text
 from checkedtables.lines import group_lines
 from checkedtables.suggest import Suggestion, suggest_checks
-from checkedtables.table import RowKey, Severity
+from checkedtables.table import RowKey, RowKind, Severity
 from checkedtables.words import Document, Word
 from datadesk.core.checks.run import CheckedEdition, check_all
 from datadesk.core.context import ParsedDocument
@@ -207,35 +219,192 @@ def test_a_blank_sparse_total_over_printed_parts_stops_its_edition() -> None:
 PER_NUMBER = PerOperand(Decimal("0.1"))
 CLOSING = RowKey.of(grid="lifecycle", line="closing_balance")
 GENERAL = RowKey.of(grid="balances", line="general")
-# Shape 16 of the step 8 plan: what suggest finds on each cash grid of the 50 text editions, as
-# (check id, tables it holds in, tables it fails in). The twelve months add to the total, the
-# estimate adds the total and the accruals, the revenue and disbursement totals add their
-# lines, the closing balance adds the lifecycle's lines, and page 2's totals add their funds.
+MONTHS_AND_TOTAL = (*MONTH_COLUMNS, "total")
+
+
+def adds(check_id: str, total: str, parts: tuple[str, ...]) -> RowSum:
+    return RowSum(check_id, total, parts, Has(total), tolerance=PER_NUMBER)
+
+
+def children(check_id: str, grid: str, line: str, columns: tuple[str, ...]) -> ChildrenSum:
+    parent = RowKey.of(grid=grid, line=line)
+    return ChildrenSum(check_id, Keys((parent,)), columns, tolerance=PER_NUMBER)
+
+
+def rows_add(
+    check_id: str, kind: RowKind, grid: str, line: str, columns: tuple[str, ...]
+) -> ColumnSum:
+    total = RowKey.of(grid=grid, line=line)
+    return ColumnSum(check_id, total, (Plus(Kinds((kind,))),), columns, tolerance=PER_NUMBER)
+
+
+# Shape 16 of the step 8 plan: what suggest finds on each cash grid of the 50 text editions. The
+# twelve months add to the total, the estimate adds the total and the accruals, the revenue and
+# disbursement totals add their lines, the closing balance adds the lifecycle's lines, and page
+# 2's totals add their funds.
 SUGGESTED = {
     REVENUE: [
-        ("total_adds_m01_to_m12", 50, 0),
-        ("estimate_adds_total_to_not_accrued", 38, 2),
-        ("children_add_to_grid_revenue_line_total_current_revenue", 40, 10),
-        ("children_add_to_grid_revenue_line_total_cash_receipts", 50, 0),
-        ("item_rows_add_to_grid_revenue_line_total_cash_receipts", 49, 1),
+        Suggestion(adds("total_adds_m01_to_m12", "total", MONTH_COLUMNS), 50, 0),
+        Suggestion(
+            adds(
+                "estimate_adds_total_to_not_accrued",
+                "estimate",
+                ("total", "accrued", "not_accrued"),
+            ),
+            38,
+            2,
+        ),
+        Suggestion(
+            children(
+                "children_add_to_grid_revenue_line_total_current_revenue",
+                "revenue",
+                "total_current_revenue",
+                (*MONTHS_AND_TOTAL, "accrued", "estimate", "not_accrued"),
+            ),
+            40,
+            10,
+        ),
+        Suggestion(
+            children(
+                "children_add_to_grid_revenue_line_total_cash_receipts",
+                "revenue",
+                "total_cash_receipts",
+                MONTHS_AND_TOTAL,
+            ),
+            50,
+            0,
+        ),
+        Suggestion(
+            rows_add(
+                "item_rows_add_to_grid_revenue_line_total_cash_receipts",
+                RowKind.ITEM,
+                "revenue",
+                "total_cash_receipts",
+                MONTHS_AND_TOTAL,
+            ),
+            49,
+            1,
+        ),
     ],
     EXPENSE: [
-        ("total_adds_m01_to_m12", 50, 0),
-        ("estimate_adds_total_to_encumbrances", 50, 0),
-        ("children_add_to_grid_expense_line_current_year_appropriation", 50, 0),
-        ("children_add_to_grid_expense_line_total_disbursements", 50, 0),
-        ("item_rows_add_to_grid_expense_line_total_disbursements", 50, 0),
+        Suggestion(adds("total_adds_m01_to_m12", "total", MONTH_COLUMNS), 50, 0),
+        Suggestion(
+            adds(
+                "estimate_adds_total_to_encumbrances",
+                "estimate",
+                ("total", "vouchers_payable", "encumbrances"),
+            ),
+            50,
+            0,
+        ),
+        Suggestion(
+            children(
+                "children_add_to_grid_expense_line_current_year_appropriation",
+                "expense",
+                "current_year_appropriation",
+                (*MONTHS_AND_TOTAL, "vouchers_payable", "encumbrances", "estimate"),
+            ),
+            50,
+            0,
+        ),
+        Suggestion(
+            children(
+                "children_add_to_grid_expense_line_total_disbursements",
+                "expense",
+                "total_disbursements",
+                MONTHS_AND_TOTAL,
+            ),
+            50,
+            0,
+        ),
+        Suggestion(
+            rows_add(
+                "item_rows_add_to_grid_expense_line_total_disbursements",
+                RowKind.ITEM,
+                "expense",
+                "total_disbursements",
+                MONTHS_AND_TOTAL,
+            ),
+            50,
+            0,
+        ),
     ],
     LIFECYCLE: [
-        ("children_add_to_grid_lifecycle_line_closing_balance", 50, 0),
-        ("item_rows_add_to_grid_lifecycle_line_closing_balance", 50, 0),
+        Suggestion(
+            children(
+                "children_add_to_grid_lifecycle_line_closing_balance",
+                "lifecycle",
+                "closing_balance",
+                MONTH_COLUMNS,
+            ),
+            50,
+            0,
+        ),
+        Suggestion(
+            rows_add(
+                "item_rows_add_to_grid_lifecycle_line_closing_balance",
+                RowKind.ITEM,
+                "lifecycle",
+                "closing_balance",
+                MONTH_COLUMNS,
+            ),
+            50,
+            0,
+        ),
     ],
     BALANCES: [
-        ("children_add_to_grid_balances_line_total_operating_funds", 50, 0),
-        ("children_add_to_grid_balances_line_total_fund_equity", 50, 0),
-        ("children_add_to_grid_balances_line_total_capital_funds", 50, 0),
-        ("item_rows_add_to_grid_balances_line_total_fund_equity", 50, 0),
-        ("subtotal_rows_add_to_grid_balances_line_total_fund_equity", 50, 0),
+        Suggestion(
+            children(
+                "children_add_to_grid_balances_line_total_operating_funds",
+                "balances",
+                "total_operating_funds",
+                MONTH_COLUMNS,
+            ),
+            50,
+            0,
+        ),
+        Suggestion(
+            children(
+                "children_add_to_grid_balances_line_total_fund_equity",
+                "balances",
+                "total_fund_equity",
+                MONTH_COLUMNS,
+            ),
+            50,
+            0,
+        ),
+        Suggestion(
+            children(
+                "children_add_to_grid_balances_line_total_capital_funds",
+                "balances",
+                "total_capital_funds",
+                MONTH_COLUMNS,
+            ),
+            50,
+            0,
+        ),
+        Suggestion(
+            rows_add(
+                "item_rows_add_to_grid_balances_line_total_fund_equity",
+                RowKind.ITEM,
+                "balances",
+                "total_fund_equity",
+                MONTH_COLUMNS,
+            ),
+            50,
+            0,
+        ),
+        Suggestion(
+            rows_add(
+                "subtotal_rows_add_to_grid_balances_line_total_fund_equity",
+                RowKind.SUBTOTAL,
+                "balances",
+                "total_fund_equity",
+                MONTH_COLUMNS,
+            ),
+            50,
+            0,
+        ),
     ],
 }
 
@@ -256,15 +425,7 @@ def declared(table: str) -> set[Check]:
 
 
 def test_suggest_finds_the_listed_cash_identities() -> None:
-    found = {
-        table: [(each.check.id, each.holds_in, each.fails_in) for each in suggested(table)]
-        for table in TABLES
-    }
-    assert found == SUGGESTED
-    (months,) = (each.check for each in suggested(EXPENSE) if each.check.id.startswith("total"))
-    assert months == RowSum(
-        "total_adds_m01_to_m12", "total", MONTH_COLUMNS, Has("total"), tolerance=PER_NUMBER
-    )
+    assert {table: list(suggested(table)) for table in TABLES} == SUGGESTED
     # Two identities that it cannot find: a month opens at the last month's close, which joins
     # two rows in two columns, and page 1's closing is page 2's General, which joins two tables.
     opens = {check for check in declared(LIFECYCLE) if isinstance(check, CellsEqual)}
