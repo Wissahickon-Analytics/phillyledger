@@ -390,6 +390,49 @@ def test_each_grid_follows_its_own_captions_when_another_edition_prints_them() -
             assert other.tables == (table_of(edition, table),), (edition, table)
 
 
+def expense_captions(page: Page) -> frozenset[Word]:
+    lines = lines_of(page)
+    receipts = next(at for at, line in enumerate(lines) if "TOTAL CASH RECEIPTS" in line.text)
+    expenses = next(at for at, line in enumerate(lines) if line.text == "EXPENSES AND OBLIGATIONS")
+    return words_of(lines[receipts + 1 : expenses])
+
+
+def with_expense_captions_changed(page: Page, change: str) -> Page:
+    captions = expense_captions(page)
+    (vouchers,) = (word for word in captions if word.text == "Vouchers")
+    match change:
+        case "prints_mergers":
+            right = max(word.box.x1 for word in captions) + 4
+            mergers = replace(
+                vouchers,
+                text="Mergers",
+                ref=replace(vouchers.ref, index=len(page.words)),
+                box=replace(vouchers.box, x0=right, x1=right + vouchers.box.x1 - vouchers.box.x0),
+            )
+            return replace(page, words=(*page.words, mergers))
+        case _:
+            return without(page, lambda word: word == vouchers)
+
+
+@pytest.mark.parametrize("change", ["prints_mergers", "no_vouchers"])
+def test_the_expense_grid_follows_its_own_captions_alone(change: str) -> None:
+    for end in ("2014-03-31", "2016-09-30", "2020-09-30", "2026-06-30"):
+        edition = edition_of(end)
+        page, page_two = pages_of(BY_EDITION[edition])
+        changed = with_expense_captions_changed(page, change)
+        doc = Document(versions()[edition].sha256, (changed, page_two))
+        result = parse(EXPENSE, doc, context(edition, EXPENSE))
+        assert isinstance(result, Failed), (end, result)
+        assert [(f.severity, f.code, f.message) for f in result.findings] == [
+            (Severity.BLOCK, "era_not_found", "the header prints no era's whole signature")
+        ], end
+        for table in (REVENUE, LIFECYCLE, BALANCES):
+            other = parse(table, doc, context(edition, table))
+            assert isinstance(other, Parsed), (end, table, other)
+            assert other.findings == (), (end, table)
+            assert other.tables == (table_of(edition, table),), (end, table)
+
+
 def page_two_title(page: Page) -> frozenset[Word]:
     lines = lines_of(page)
     last = next(at for at, line in enumerate(lines) if line.text.startswith("Projection as"))
