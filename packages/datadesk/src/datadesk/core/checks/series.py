@@ -1,0 +1,199 @@
+"""Checks across editions: two editions that print one fact should print one value.
+
+The one relation, `same_subject_agrees`, groups the printed cells of a dataset's editions by
+table, instance, row key and `Subject`, which leaves the window out, so a year-end actual meets
+the next year's prior-year column (design section 6.4). Each later edition's cell is compared
+with the cell of the earliest edition that prints the subject. Comparing each edition with the
+one before it would hide a restatement that later editions repeat: on Table P-1 it gives 4 of
+the 16 known differences, where the earliest edition gives all 16.
+
+Only facts that do not move are compared: actuals, and the adopted and proposed budgets. A
+projection, a target or a revised budget is restated by each edition on purpose, so comparing
+one would report thousands of expected revisions (step 8, S8-E). A derived column has no
+subject and is never compared. Every result is WARN (decision 2), and no edition's report holds
+one, so a difference stops no gate and enters no release file. Both printed values stay as they
+are.
+"""
+
+from collections.abc import Sequence
+from dataclasses import dataclass
+
+from checkedtables.cells import Amount
+from checkedtables.checks.dsl import EXACT, CellsEqual, CheckSet, FileCellSel, Tolerance
+from checkedtables.checks.engine import Result, evaluate
+from checkedtables.table import RowKey, Severity, Table, TableId
+from datadesk.core.checks.run import CheckedEdition
+from datadesk.core.domain import DocumentVersion
+from datadesk.core.measures import Subject, measure_for, scope_for, subject_of
+from datadesk.core.records import EditionNote
+from datadesk.core.tables.catalog import entry
+from datadesk.core.vocab import Kind, Version
+
+RELATION = "same_subject_agrees"
+_FIXED_BUDGETS = frozenset({Version.ADOPTED, Version.PROPOSED})
+
+
+@dataclass(frozen=True, slots=True)
+class Comparison:
+    """One cell of a later edition compared with the earliest edition that prints its subject.
+
+    Attributes
+    ----------
+    subject : Subject
+        What both cells are about.
+    earlier : DocumentVersion
+        The earliest edition that prints the subject. Its cell is the one part.
+    later : DocumentVersion
+        The later edition, whose file keys the result. Its cell is the total.
+    result : Result
+        What the engine found, WARN, with the later value less the earlier one as residual.
+    """
+
+    subject: Subject
+    earlier: DocumentVersion
+    later: DocumentVersion
+    result: Result
+
+
+@dataclass(frozen=True, slots=True)
+class SeriesReport:
+    """The comparisons across the editions of one dataset.
+
+    Attributes
+    ----------
+    dataset : str
+        The release dataset.
+    comparisons : tuple[Comparison, ...]
+        Every comparison, sorted by its result's key. A FAIL is a difference between two
+        editions' printed values.
+    """
+
+    dataset: str
+    comparisons: tuple[Comparison, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class _Pair:
+    """A check of one later cell against the earliest edition's cell, with its two tables."""
+
+    subject: Subject
+    earlier: DocumentVersion
+    later: DocumentVersion
+    tables: tuple[Table, Table]
+    check: CellsEqual
+
+
+def cross_edition_checks(
+    dataset: str,
+    tables: Sequence[tuple[DocumentVersion, Table]],
+    notes: Sequence[EditionNote],
+) -> CheckSet:
+    """Declare `same_subject_agrees` for each cell that an earlier edition prints the subject of.
+
+    Each check is a `CellsEqual` at WARN of `FileCellSel` cells: the later edition's cell on
+    the left and the earliest edition's on the right. It allows the rounding of the later
+    table's own declared sums, so a cash balance printed to three decimals agrees with the same
+    balance printed to one (fact 9). Only an `Amount` of a printed column is compared, since a
+    blank or unreadable cell prints no value to agree with. Two cells of one file are never
+    compared.
+
+    Parameters
+    ----------
+    tables : Sequence[tuple[DocumentVersion, Table]]
+        The parsed tables of the dataset's editions, each with its file.
+    notes : Sequence[EditionNote]
+        The records' notes, whose CUTOFF notes date the cash months (`scope_for`).
+
+    Raises
+    ------
+    ValueError
+        When a table is not one of the dataset's.
+    """
+    return CheckSet(dataset, tuple(pair.check for pair in _pairs(dataset, tables, notes)), EXACT)
+
+
+def compare_editions(
+    checked: Sequence[CheckedEdition], notes: Sequence[EditionNote]
+) -> tuple[SeriesReport, ...]:
+    """Run `cross_edition_checks` over the parsed tables of each dataset's editions.
+
+    It reads the checked editions and changes none: their reports, gates and release files stay
+    as `check_all` gave them.
+
+    Returns
+    -------
+    tuple[SeriesReport, ...]
+        One report for each dataset of `checked`, sorted by dataset.
+    """
+    reports: list[SeriesReport] = []
+    for dataset in sorted({each.dataset for each in checked}):
+        tables = [
+            (document.version, table)
+            for each in checked
+            if each.dataset == dataset
+            for document in each.parsed
+            for table in document.tables
+        ]
+        comparisons = (
+            Comparison(pair.subject, pair.earlier, pair.later, result)
+            for pair in _pairs(dataset, tables, notes)
+            for result in evaluate(pair.check, pair.tables)
+        )
+        reports.append(SeriesReport(dataset, tuple(sorted(comparisons, key=_by_key))))
+    return tuple(reports)
+
+
+def _by_key(comparison: Comparison) -> tuple[object, ...]:
+    """Sort comparisons by the key of their result."""
+    key = comparison.result.key
+    return (key.doc_sha256, key.table, key.row, key.column)
+
+
+def _fixed(subject: Subject) -> bool:
+    """Return whether a subject is an actual or an adopted or proposed budget, never restated."""
+    return subject.kind is Kind.ACTUAL or subject.version in _FIXED_BUDGETS
+
+
+def _pairs(
+    dataset: str,
+    tables: Sequence[tuple[DocumentVersion, Table]],
+    notes: Sequence[EditionNote],
+) -> list[_Pair]:
+    """Group the dataset's cells by subject, and pair each later cell with the earliest one."""
+    found: dict[tuple[TableId, RowKey, Subject], list[tuple[DocumentVersion, Table, str]]] = {}
+    rounding: dict[tuple[DocumentVersion, TableId], Tolerance] = {}
+    for version, table in sorted(tables, key=lambda pair: pair[0].edition.period.end):
+        table_entry = entry(table.id.name)
+        if table_entry.dataset != dataset:
+            raise ValueError(f"{table.id.name} is a table of {table_entry.dataset}, not {dataset}")
+        printed = frozenset(column.name for column in table.columns if column.printed)
+        scope, _ = scope_for(version, table.id, printed, notes)
+        eras = {era.name: era for era in table_entry.eras}
+        measures = table_entry.measures(eras[table.era], scope)
+        declared = table_entry.checks_for(table.era, version.edition.period)
+        rounding[(version, table.id)] = declared.default_tolerance
+        for row in table.rows:
+            for column, cell in zip(table.columns, row.cells, strict=True):
+                if not column.printed or not isinstance(cell, Amount):
+                    continue
+                subject = subject_of(measure_for(measures, row.key, column.name), scope)
+                if subject is not None and _fixed(subject):
+                    found.setdefault((table.id, row.key, subject), []).append(
+                        (version, table, column.name)
+                    )
+    pairs: list[_Pair] = []
+    for (table_id, row_key, subject), cells in found.items():
+        (earlier, first, earlier_column), *later_cells = cells
+        right = (FileCellSel(earlier.sha256, table_id, row_key, earlier_column),)
+        for later, table, column in later_cells:
+            if later.sha256 == earlier.sha256:
+                continue
+            check = CellsEqual(
+                RELATION,
+                (FileCellSel(later.sha256, table_id, row_key, column),),
+                right,
+                rounding[(later, table_id)],
+                Severity.WARN,
+            )
+            pairs.append(_Pair(subject, earlier, later, (first, table), check))
+    return pairs

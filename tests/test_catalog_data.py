@@ -120,8 +120,8 @@ def test_positions_withholds_the_prior_year_cells_of_decisions_23_and_32() -> No
         tables=("qcmr_positions",),
         vintage=VintagePolicy.ALL_VINTAGES,
         notes=(
-            "Every check compares cells within one edition, and no check compares a value "
-            "across editions.",
+            "Every check of the release compares cells within one edition. Comparisons across "
+            "editions run at WARN and decide nothing.",
         ),
         withheld=(
             Withheld(

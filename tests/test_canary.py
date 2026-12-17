@@ -122,7 +122,7 @@ def test_a_withheld_record_of_an_edition_the_index_lacks_still_blocks_every_gate
     tmp_path: Path,
 ) -> None:
     deps = fetched(tmp_path, listed(), fixture_reader(listed()), full_catalog())
-    checked = check_command(deps, tmp_path)
+    checked = check_command(deps, tmp_path).checked
     assert [each.version.edition.id() for each in checked] == list(EDITIONS)
     for each in checked:
         assert not each.gate.passed
