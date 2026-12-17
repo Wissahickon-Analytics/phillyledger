@@ -197,3 +197,40 @@ to `docs/plans/step-08.md`.
   the files before the cash pages is a breakdown, so none of them changes.
   `test_any_other_row_with_a_parent_and_no_within_matches_where_it_prints` failed at `32ffa36`.
   Section 5.1.
+- **Page 1 splits at three lines into three grids** (S8-D, shapes 1 and 3, fact 6). The design cut
+  page 1 at `REVENUES` and the expense words, into two groups. The captions of a grid print above
+  its first words, so the revenue grid ends at TOTAL CASH RECEIPTS and the expense grid at TOTAL
+  DISBURSEMENTS. `split_grids(lines, doc_sha256, table)` returns `Grids`, three groups of lines:
+  revenue through TOTAL CASH RECEIPTS, expense through TOTAL DISBURSEMENTS, and the four balance
+  lines with the expense captions over them. It matches the words as printed, since no text
+  edition prints `E(cid:` or `ANO` (fact 7). `test_no_ink_is_lost_on_the_100_pages` holds that
+  every word of page 1 lies in one grid, and only the expense captions in two. Sections 6.2 and 12.
+- **Page 2 is found by its rows, and its finder names the file** (S8-D, QCASH-Q38).
+  `find_balance_page(pages, run, doc_sha256)` accepts the page after page 1 only when it prints a
+  General line with values, the month captions above it and a TOTAL FUND EQUITY line with values
+  below. The title is never read. The design's signature had no sha for the finding's subject.
+  `test_page_2_is_found_by_its_rows_when_its_caption_is_damaged` and
+  `test_a_page_without_the_balance_rows_is_not_page_2` show both sides. Section 6.2.
+- **The rows file names Current Year Appropriation** (S8-D, fact 7). The design gave it an
+  unlabeled `RowDef`. Every page seen prints its label. Section 6.2.
+- **The wage tax's two memo lines add into nothing** (S8-D, QCASH-Q28, Q30, Q31). The design made
+  them breakdowns with a children sum. FY2015 Q1 prints the gross line `City, PICA Wage, Earnings,
+  NP` and the City's net line with no `Tax to PICA` between, so no sum of the two holds on every
+  page. They are `memo` rows, `presence = "optional"`, which publish and add into no check. The
+  City's net line is in every edition but FY2025 Q2, which prints the gross line alone, so its
+  rows file names that file in `absent_editions`, and 14 of its sums are acknowledged.
+- **A month opens within 0.1 of the month before's close** (S8-D, fact 9). `opens_at_last_close`
+  takes the table's `PerOperand(0.1)`, whose bound for one cell is 0.1, strict. Two numbers of
+  one decimal must then be equal, and three closing balances print three decimals: December in
+  FY2021 Q2 (861.974) and FY2023 Q2 (1067.614), and January in FY2023 Q2 (1085.164). `EXACT`
+  failed those three.
+- **A lane that holds only marks holds no cell** (S8-D, fact 9, QCASH-Q52). The Sales Tax line
+  prints a backtick right of its accrual in 11 editions, where it touches the accrual's cell and
+  reads as a mark. In FY2025 Q3 the line prints no accrual, so the backtick falls alone in the Not
+  Accrued lane, and `lex_cell` read it as `Unreadable`, which only a null reading clears. Such a
+  reading would fail the pinned `test_the_notes_count_the_blank_and_the_corrected_rows`, which
+  counts every null reading of a QCMR records file. `cut_line` now makes the words of a lane that
+  are all mark words stray, so the cell is `Blank`, and `stray_findings` gives the backtick a
+  WARN `stray_word`, whose message now says "in no cell". A dense column's cell still stops its
+  edition as `blank_cell`. `test_a_lane_that_holds_only_marks_holds_no_cell_and_its_marks_are_stray`
+  failed at `f18a0cf`, and every other kit test passes unchanged. Section 3.1.

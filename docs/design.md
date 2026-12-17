@@ -2196,7 +2196,9 @@ def bind_by_position(era: Era, lanes: Sequence[Lane]) -> Binding | Finding: ...
     # count, else a BLOCK finding lane_count_differs. The lanes keep empty captions.
 def cut_line(line: Line, binding: Binding, prefix: tuple[Word, ...]) -> RawRow: ...
     # label words: right edge at or left of label_right; any other word goes to the first bound
-    # lane that holds its right edge; the rest is stray. Each word lands in one place.
+    # lane that holds its right edge; the rest is stray, and so are the words of a lane that
+    # holds only mark words, which then holds no cell (step 8, S8-D). Each word lands in one
+    # place.
 
 
 # checkedtables/pipeline.py
@@ -2384,7 +2386,8 @@ def match_rows(raws: Sequence[RawRow], schema: RowSchema) -> RowMatch: ...
     # ever guessed.
 def stray_findings(raws: Sequence[RawRow]) -> tuple[Finding, ...]: ...
     # one per stray word, quoted: a value word (has_values) is BLOCK stray_value, a value
-    # outside every lane; others are WARN stray_word. The subject is
+    # outside every lane; others, a mark alone in its lane among them, are WARN stray_word,
+    # "in no cell". The subject is
     # "<doc sha8>:stray:<printed label>", since a raw row knows no table.
 
 
@@ -3332,12 +3335,22 @@ def money_measures(era: Era, scope: Scope) -> MeasureSet: ...
 
 
 # datadesk/core/tables/qcmr_cash.py
-def split_grids(lines: Sequence[Line]) -> tuple[tuple[Line, ...], tuple[Line, ...]] | Finding: ...
-    # cut page 1 at "REVENUES" and "E(X|(cid:N)| )PENSES AND|ANO OBLIGATIONS"; both required
+@dataclass(frozen=True, slots=True)
+class Grids:                    # the lines of page 1 each grid is cut from, top to bottom
+    revenue: tuple[Line, ...]   # through TOTAL CASH RECEIPTS
+    expense: tuple[Line, ...]   # the expense captions through TOTAL DISBURSEMENTS
+    lifecycle: tuple[Line, ...] # the expense captions, then every line under TOTAL DISBURSEMENTS
+
+def split_grids(lines: tuple[Line, ...], doc_sha256: Sha256, table: str) -> Grids | Finding: ...
+    # cut page 1 at TOTAL CASH RECEIPTS, EXPENSES AND OBLIGATIONS and TOTAL DISBURSEMENTS, in
+    # that order, else BLOCK grids_not_found; no text edition prints E(cid:N) or ANO (fact 7)
 def month_kind(scope: Scope, month: int) -> Kind: ...
     # ACTUAL when the fiscal month ended on or before scope.actual_through, else PROJECTION
-def find_balance_page(pages: Sequence[PageLines], run: PageRun) -> PageLines | Finding: ...
+def find_balance_page(pages: tuple[PageLines, ...], run: PageRun,
+                      doc_sha256: Sha256) -> PageLines | Finding: ...
     # section 6.2
+def printed_cutoff(lines: tuple[Line, ...]) -> date | None: ...
+    # "Projection as (of) March 31, 2014", or a scan's "Actual thru December 2008" as its last day
 
 
 # datadesk/core/tables/rtt.py
@@ -5362,9 +5375,10 @@ Column eras per table, as they will be declared:
 
 | Table | Eras (signature tokens) | Optional columns | Dossier |
 |---|---|---|---|
-| QCMR cash revenue grid | `legacy` ("Under", "Budget Revenues"), `middle` ("Estimated Revenues", excludes "Not Accrued"), `modern` ("Not Accrued") | none; an empty printed column binds Blank | QCASH-Q32, Q34, Q35 |
+| QCMR cash revenue grid | `legacy` ("Under", "Budget Revenues"), `middle` ("Accru" and "Revenues", excludes "Not Accrued"; FY2014 Q3 to FY2016 Q4 among the text editions, which print the accrual's caption as "Accrued", "Net Accrual / Adjust." or "Accrued / Adjust."), `modern` ("Not Accrued", from FY2017 Q1) | none; an empty printed column binds Blank, and the accrual, estimate, voucher and encumbrance columns are `SPARSE` | QCASH-Q32, Q34, Q35 |
 | QCMR cash expense grid | `with_mergers` ("Mergers" or "mergere"), `no_mergers` (excludes it) | none | QCASH-Q26, Q33 |
 | QCMR cash page 2 | `fund_balances` (twelve month captions) | none | QCASH-Q38 |
+| QCMR cash, the four lines under the expense grid | `monthly` (twelve month captions) | none | QCASH-Q43 |
 | QCMR O-2 | `nine` ("YEAR TO DATE" and "CURRENT PROJECTION"), `year_end` ("CURRENT PROJECTION", excludes "YEAR TO DATE"; six columns, printed in every Q4 from FY2011, while Q4 of FY2008 to FY2010 prints nine); captions accept "Original" or "Adopted", and the captions choose the form, never the quarter (step 8, fact 14). A column's caption is the words printed over its own values, and the two differences of the projection add the heading `CURRENT PROJECTION (OVER) UNDER`, printed once over both, as their group. `YEAR TO DATE`, `FULL YEAR` and `FISCAL YEAR` print over groups of columns and join no caption | none | QOBL section 2, Codex review |
 | QCMR O-3 | `in_year` ("YEAR TO DATE" and "Departmental Projection"; eleven columns), `year_end` ("Departmental Projection", excludes "YEAR TO DATE"; eight columns, in every Q4 from FY2011); the captions choose the form, never the quarter (step 8, fact 19). The three prior years share the caption `FY nn Year End Actual`, `FY nn Unaudited Actual` or `FY nn Actual`, bind left to right, and must print the three years before the edition's; the projection is `Year End Departmental Projection`. A column's caption is the words printed over its own values, and the projection's two differences add the heading `Departmental Projection (Over) Under`, printed once over both, as their group, as O-2's do. `YEAR TO DATE`, `FULL YEAR` and the fiscal year join no caption | none: all 50 text editions print the three prior years, so FY-3 and FY-2 wait for a scan that lacks one (S8-H) | QOBL-Q28, Q30, Q31 |
 | QCMR P-1 | `p1_ten_columns` | none | QPOS-Q01 |
@@ -5383,10 +5397,12 @@ Column eras per table, as they will be declared:
 ### 6.2 Three table rules the reviews found unwritten
 
 QCMR cash page 2 (QCASH-Q38). Its caption is damaged or missing in some editions, so a header
-band cannot find it. `qcmr_cash.find_balance_page(pages, run)` takes the page right after the
-page-1 run. It accepts that page only if its header binds the `fund_balances` era. Its rows must
-also match the page-2 schema, from General down to TOTAL FUND EQUITY. Otherwise it returns a
-`balance_page_not_found` finding. The caption is evidence when present and never required.
+band cannot find it. `qcmr_cash.find_balance_page(pages, run, doc_sha256)` takes the page right
+after the page-1 run. It accepts that page only if it prints a General line with values, the
+captions of the `fund_balances` era above that line, and a TOTAL FUND EQUITY line with values
+below it. Otherwise it returns a BLOCK `balance_page_not_found` finding. The parse then matches
+its rows to the page-2 schema, from General down to TOTAL FUND EQUITY. The title is never read,
+and FY2023 Q1 and Q2 wrap it over two lines (step 8, S8-D).
 
 QCMR O-3 blocks, notes and the citywide block (QOBL-Q12 to Q14, Q19, Q20). The three metric
 labels repeat in every block, so no stateless rule ends the body or tells a note from a heading.
@@ -5422,10 +5438,10 @@ Sanitation and Transportation print as its sub-blocks in FY2016 and FY2017 (QOBL
 `parent_is_sub_blocks` sums them at WARN: a parent misses in 30 of 3,369 sums of the 50 text
 editions, all in the First Judicial District and Public Health (change 16, fact 21).
 
-Unlabeled subtotal on QCMR cash (QCASH-Q27). Current Year Appropriation prints amounts and no
-label. Its `RowDef` has `labels = [""]` and `follows` set to the last expense line item. It can
-match only the unlabeled valued line right after that row. Any other unlabeled valued line is an
-`unknown_row` finding (R3).
+Unlabeled subtotal on QCMR cash (QCASH-Q27). The dossier read Current Year Appropriation as a
+line that prints amounts and no label. It prints its label on every page seen, scans included,
+so the rows file names it. The unlabeled line is another one, a subtotal under Prior Year
+Encumbrances in the legacy scans, which S8-G reads (step 8, fact 7 and risk 3).
 
 ### 6.3 Editions
 
