@@ -1533,7 +1533,8 @@ class Quantity(StrEnum):         # set on a column that counts something other t
     ENCUMBERED_AUTHORIZATIONS = "encumbered_authorizations"
     AUTHORIZATIONS_MERGED = "authorizations_merged"
     CASH = "cash"                                # cash received, before accruals (collections June close)
-    BUDGET_BASIS = "budget_basis"                # the amount as the budget counts it: cash plus accruals
+    BUDGET_BASIS = "budget_basis"                # as the budget counts it: revenue is cash plus accruals and any
+                                                 # Not Accrued, obligations cash plus vouchers payable and encumbrances
     ACCRUALS = "accruals"                        # accrued to the year, not yet cash
     NOT_ACCRUED = "not_accrued"                  # QCMR cash, FY2017 on
     VOUCHERS_PAYABLE = "vouchers_payable"

@@ -672,13 +672,11 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   acknowledgments of fact 8. Every printed cutoff is its quarter's end, and a cutoff that is not
   stops its edition unless a CUTOFF note of each table explains it. Page 2 is found by its rows. The
   26 scans are `not_parsed` until S8-G, and the canary serves no cash page until S8-J. The build
-  also takes follow-ups 1 to 3 of pull request 105, F076, F081 and 93-11. In the kit a children sum
-  leaves out a sparse blank and a lane of marks alone holds no cell, and the rows loader lets a row
-  with a parent match where it prints unless it is a breakdown. F082's rewrite of `budget_basis`
-  waits, since its text is pinned in `tests/golden/canary_manifest.json` and
-  `tests/test_positions_release.py`. `docs/deviations/step-08.md` lists each change. Counted as
-  design section 12 counts, `qcmr_cash.py` holds 465 lines against its estimate of 225: the columns
-  and eras of four tables take about 90, the measures 70, page 2, the cutoff and the heading checks
+  also takes follow-ups 1 to 3 of pull request 105, F076, F081, F082 and 93-11. In the kit a
+  children sum leaves out a sparse blank and a lane of marks alone holds no cell, and the rows
+  loader lets a row with a parent match where it prints unless it is a breakdown.
+  `docs/deviations/step-08.md` lists each change. Counted as design section 12 counts,
+  `qcmr_cash.py` holds 465 lines against its estimate of 225: the columns and eras of four tables take about 90, the measures 70, page 2, the cutoff and the heading checks
   90, the four parsers 95 and the checks 105. `tables/catalog.py` holds 103 (90). Modules past their
   estimates: the kit's `columns.py` 357 (330, from 351), `checks/engine.py` 408 (270, from 404),
   `pipeline.py` 141 (130, from 134) and `records.py` 219 (210, from 215); `core/checks/run.py` 290

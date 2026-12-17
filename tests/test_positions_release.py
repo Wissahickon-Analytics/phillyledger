@@ -161,7 +161,11 @@ VOCABULARY = {
             "Capital authorizations merged, printed as Financed Authorizations Merged."
         ),
         "cash": "Cash received, before accruals.",
-        "budget_basis": "The amount as the budget counts it: cash plus accruals.",
+        "budget_basis": (
+            "The amount as the budget counts it: for revenue, cash plus accruals and any amount "
+            "printed as Not Accrued, and for obligations, cash plus vouchers payable and "
+            "encumbrances."
+        ),
         "accruals": "Amounts accrued to the year and not yet received as cash.",
         "not_accrued": "The amount printed as Not Accrued in the QCMR cash report.",
         "vouchers_payable": "The amount printed as Vouchers Payable in the QCMR cash report.",

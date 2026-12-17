@@ -234,3 +234,11 @@ to `docs/plans/step-08.md`.
   WARN `stray_word`, whose message now says "in no cell". A dense column's cell still stops its
   edition as `blank_cell`. `test_a_lane_that_holds_only_marks_holds_no_cell_and_its_marks_are_stray`
   failed at `f18a0cf`, and every other kit test passes unchanged. Section 3.1.
+- **`budget_basis` says what each grid adds to its cash** (S8-D, F082). The definition read
+  "cash plus accruals". Page 1 of FY2025 Q2 prints Total Current Revenue's estimate as Total plus
+  Accrued plus Not Accrued (6,229.6 + 1.7 + 35.9 = 6,267.2), and the expense grid's estimate is
+  Total plus vouchers payable and encumbrances, as `estimate_adds_total_and_accruals` declares in
+  both grids. `DEFINITIONS` now names both. The text reaches only the manifest's vocabulary, so
+  `tests/golden/canary_manifest.json` and the vocabulary pin of `tests/test_positions_release.py`
+  change, and `tests/test_positions_release_plan.py` and `tests/test_bib_history_release_plan.py`
+  pass unchanged. Section 2.2.

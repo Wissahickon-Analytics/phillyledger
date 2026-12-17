@@ -253,8 +253,9 @@ def flow_measures(era: Era, scope: Scope) -> MeasureSet:
     A month column is the flow of its fiscal month, actual or projected by `month_kind`. Total
     is the fiscal year's cash, and the accrual, voucher and encumbrance columns are what the
     year adds beyond its cash, each actual only when June is. The estimate is the year's
-    projection as the budget counts it (``budget_basis``), which page 1 prints as Total plus the
-    accruals, and from FY2017 Q1 plus the amount printed as Not Accrued too (F082).
+    projection as the budget counts it (``budget_basis``). On the revenue grid page 1 prints it
+    as Total plus the accruals, and from FY2017 Q1 plus the amount printed as Not Accrued too
+    (F082). On the expense grid it is Total plus vouchers payable and encumbrances.
     """
     year = month_kind(scope, 12)
     specs = tuple(

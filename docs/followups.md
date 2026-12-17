@@ -509,10 +509,6 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
   - `period_of` reads the edition's listed period and never `version.printed_period`, so a December
     cover under a September listing would date `actual_total` 2021-09-30. On all 20 archived
     editions the printed period equals the listed one (F079, pull request 60).
-  - `DEFINITIONS` in `core/vocab.py` and design section 2.2 give `quantity.budget_basis` as cash
-    plus accruals. By Codex's reading, page 1 of the FY2025 Q2 cash report also adds Not Accrued
-    (6,229.6 + 1.7 + 35.9 = 6,267.2). The cash page was not read again for this list, and no table
-    uses the member yet. This is for the step 8 plan (F082, pull request 60).
   - `tests/test_table_catalog.py` builds its scopes from indexed editions only, so an era with no
     indexed edition gives 0 scopes and no problems, and two optional columns are never checked
     absent together (F083, pull request 60).
