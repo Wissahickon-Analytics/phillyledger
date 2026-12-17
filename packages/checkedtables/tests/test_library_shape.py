@@ -22,7 +22,7 @@ from typing import (
 import checkedtables
 from checkedtables.cells import Reading
 from checkedtables.checks.acks import AckKind
-from checkedtables.checks.dsl import Check, RowSel
+from checkedtables.checks.dsl import CellRef, Check, RowSel
 from checkedtables.grammar import Style, Values
 from checkedtables.kinds import Density, UnreadableReason
 from datadesk.core.fetch import PeriodRefusal, Refusal
@@ -130,6 +130,7 @@ FIELD_SNAPSHOT: dict[str, tuple[str, ...]] = {
     "Except": ("base", "keys"),
     "FirstPresent": ("columns",),
     "CellSel": ("table", "row", "column"),
+    "FileCellSel": ("doc_sha256", "table", "row", "column"),
     "Plus": ("rows",),
     "Minus": ("rows",),
     "PlusIfPrinted": ("rows",),
@@ -465,6 +466,7 @@ def test_closed_lists_are_pinned() -> None:
         "Ratio",
         "CellsEqual",
     ]
+    assert [c.__name__ for c in get_args(CellRef)] == ["CellSel", "FileCellSel"]
     assert [c.__name__ for c in get_args(RowSel)] == [
         "AllRows",
         "Keys",

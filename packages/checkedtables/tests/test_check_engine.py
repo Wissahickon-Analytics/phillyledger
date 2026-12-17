@@ -34,6 +34,7 @@ from checkedtables.checks.dsl import (
     ChildrenSum,
     ColumnSum,
     Except,
+    FileCellSel,
     FirstPresent,
     Has,
     Keys,
@@ -493,6 +494,41 @@ def test_cells_equal_runs_once_in_each_file_and_takes_its_later_left_cells_away(
     assert [(r.key.doc_sha256, r.outcome, r.residual) for r in results] == [
         (first.doc_sha256, Outcome.PASS, 0),
         (second.doc_sha256, Outcome.FAIL, -1),
+    ]
+
+
+def test_cells_equal_of_file_cells_compares_one_cell_of_two_files_once() -> None:
+    earlier = table(root(n("311")), row("a", n("311")))
+    later = replace(table(root(n("324")), row("a", n("324"))), doc_sha256=Sha256("b" * 64))
+    other = replace(earlier, doc_sha256=Sha256("c" * 64))
+    check = CellsEqual(
+        "agrees",
+        left=(FileCellSel(later.doc_sha256, T, ROOT, "total"),),
+        right=(FileCellSel(earlier.doc_sha256, T, ROOT, "total"),),
+        tolerance=EXACT,
+    )
+    results = evaluate(check, [earlier, later, other])
+    assert [(r.key, r.outcome, r.residual) for r in results] == [
+        (FailureKey(later.doc_sha256, "agrees", T, ROOT, "total"), Outcome.FAIL, 13)
+    ]
+    assert [(p.table, p.row, p.value) for p in results[0].parts] == [(T, ROOT, 311)]
+    assert evaluate(check, [later, other]) == ()
+
+
+def test_run_checks_holds_a_cells_equal_of_file_cells_to_the_files_it_names_alone() -> None:
+    earlier = table(root(n("5")), row("a", n("5")))
+    later = replace(earlier, doc_sha256=Sha256("b" * 64))
+    other = replace(earlier, doc_sha256=Sha256("c" * 64))
+    check = CellsEqual(
+        "agrees",
+        left=(FileCellSel(later.doc_sha256, T, ROOT, "total"),),
+        right=(FileCellSel(earlier.doc_sha256, T, ROOT, "total"),),
+        tolerance=EXACT,
+    )
+    report = run_checks([earlier, later, other], [CheckSet("series", (check,), EXACT)])
+    assert report.findings == ()
+    assert [(r.key.doc_sha256, r.outcome) for r in report.results] == [
+        (later.doc_sha256, Outcome.PASS)
     ]
 
 
