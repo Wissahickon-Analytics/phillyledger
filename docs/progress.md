@@ -701,4 +701,6 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   103 (200). Modules past their estimates: the kit's `checks/engine.py` 427 (270, from 408),
   `core/checks/run.py` 297 (150, from 290), `shell/report.py` 253 (140, from 227), `shell/cli.py`
   628 (246, from 620), `qcmr_cash.py` 481 (225, from 465) and `tables/catalog.py` 109 (90, from
-  103). The kit size report prints 3,336 lines, from 3,172, against its budget of 3,800.
+  103). The kit size report prints 3,336 lines, from 3,172, against its budget of 3,800. The whole
+  suite ran 429 seconds at the head, from 401 at `8febcab`, on a machine that other work loaded, so
+  the job stays whole (risk 9).
