@@ -24,7 +24,14 @@ from datadesk.core.registry.model import Registry
 from datadesk.core.rowschemas import RowSchemaSource, RowSource, SchemaLabels
 from datadesk.shell.adapters.cache_dir import DirCache
 from datadesk.shell.adapters.pdf_pdfplumber import PdfPlumberReader
-from datadesk.shell.ports import Deps, IntegrityError, LocalCache, PdfReader, Rendered
+from datadesk.shell.ports import (
+    Deps,
+    EffectError,
+    IntegrityError,
+    LocalCache,
+    PdfReader,
+    Rendered,
+)
 from datadesk.shell.run_parse import decode_ocr, extract_words, merged_document, run_parse
 
 STYLED_PDF = drawn_pdf(
@@ -147,6 +154,40 @@ def test_extract_words_stops_when_the_bytes_it_read_have_another_sha() -> None:
         extract_words(swapped, reader, cache, [job(TWO_PAGES_SHA, ())])
     assert reader.kept == []
     assert cache.keys() == frozenset()
+
+
+class FailingReads(DictStore):
+    def __init__(self, failures: int) -> None:
+        super().__init__({pdf_key(TWO_PAGES_SHA): TWO_PAGES})
+        self.failures = failures
+        self.gets: list[str] = []
+
+    def get(self, key: str) -> bytes:
+        self.gets.append(key)
+        if self.failures:
+            self.failures -= 1
+            raise EffectError(f"planted failure for {key}")
+        return super().get(key)
+
+
+def test_extract_words_reads_the_file_when_the_store_fails_once_and_then_answers() -> None:
+    reader = KeepingReader(PdfPlumberReader())
+    cache = DictCache()
+    flaky = FailingReads(1)
+    wanted = job(TWO_PAGES_SHA, ())
+    extract_words(flaky, reader, cache, [wanted])
+    assert flaky.gets == [pdf_key(TWO_PAGES_SHA)] * 2
+    assert decode_document(cache.entries[wanted.cache_key]) == reader.kept[0]
+
+
+def test_extract_words_stops_after_three_reads_when_the_store_always_fails() -> None:
+    reader = KeepingReader(PdfPlumberReader())
+    cache = DictCache()
+    failing = FailingReads(4)
+    with pytest.raises(EffectError, match="planted failure"):
+        extract_words(failing, reader, cache, [job(TWO_PAGES_SHA, ())])
+    assert failing.gets == [pdf_key(TWO_PAGES_SHA)] * 3
+    assert (reader.kept, cache.keys()) == ([], frozenset())
 
 
 def test_run_parse_reads_each_file_the_cache_lacks_once_and_parses_it() -> None:
