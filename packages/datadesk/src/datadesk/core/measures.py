@@ -11,7 +11,6 @@ from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
 from enum import StrEnum
-from re import compile
 from typing import assert_never
 
 from checkedtables.table import RowKey, TableId
@@ -21,7 +20,6 @@ from datadesk.core.records import EditionNote, NoteKind
 from datadesk.core.vocab import Dim, How, Kind, Quantity, Version, Window
 
 Dims = tuple[tuple[Dim, str], ...]
-_CUTOFF_MONTH = compile(r"(\d{4})-(\d{2})")
 
 
 class Basis(StrEnum):
@@ -274,29 +272,37 @@ def scope_for(
 ) -> tuple[Scope, frozenset[str]]:
     """Build the scope of one parsed table, with the ids of the notes it read.
 
-    `actual_through` is the period's end, unless a CUTOFF note of the file gives the last month
-    of actual figures as ``YYYY-MM`` (QCASH-Q41). Then it is that month's last day, and the
-    note's id joins the parser's used set, so a CUTOFF note that no table read stays unused.
+    `actual_through` is the period's end, unless a CUTOFF note of the file and the table gives
+    the last month of actual figures as ``YYYY-MM`` (fact 4 of ``docs/plans/step-08.md``). Then
+    it is that month's last day, and the note's id comes back. A parser adds it to its used set
+    only when its measures read `actual_through`, as the cash tables' do, so a CUTOFF note of a
+    table whose measures never read it stays unused (F081).
 
     Parameters
     ----------
     printed : frozenset[str]
         The names of the era's columns that the table prints.
     notes : Sequence[EditionNote]
-        The notes, of this file or of others.
+        The notes, of this file and table or of others.
 
     Raises
     ------
     ValueError
-        When two CUTOFF notes are about the file, or one gives no month as ``YYYY-MM``.
+        When two CUTOFF notes are about the file and the table, which the records loader
+        refuses first as records_two_cutoffs.
     """
-    match [n for n in notes if n.kind is NoteKind.CUTOFF and n.doc_sha256 == version.sha256]:
+    match [
+        n
+        for n in notes
+        if n.kind is NoteKind.CUTOFF and n.doc_sha256 == version.sha256 and n.table == table.name
+    ]:
         case []:
             through, used = version.edition.period.end, frozenset[str]()
         case [note]:
             through, used = _last_day_of(note), frozenset({note.id})
         case found:
-            raise ValueError(f"cutoff notes {', '.join(n.id for n in found)} name one file")
+            ids = ", ".join(n.id for n in found)
+            raise ValueError(f"cutoff notes {ids} name one file and table")
     return Scope(version.edition, table, printed, through), used
 
 
@@ -454,7 +460,5 @@ def description(meaning: Meaning) -> tuple[object, ...]:
 
 def _last_day_of(note: EditionNote) -> date:
     """Read the last day of the month that a CUTOFF note's ``YYYY-MM`` names."""
-    if (found := _CUTOFF_MONTH.fullmatch(note.value)) and 1 <= int(found[2]) <= 12:
-        year, month = int(found[1]), int(found[2])
-        return fiscal_period(Window.MONTH, year, (month, month)).end
-    raise ValueError(f"the cutoff note {note.id} names no month as YYYY-MM: {note.value!r}")
+    year, month = (int(part) for part in note.value.split("-"))
+    return fiscal_period(Window.MONTH, year, (month, month)).end

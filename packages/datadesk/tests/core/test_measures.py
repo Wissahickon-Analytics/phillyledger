@@ -57,10 +57,10 @@ def scope(period: Period) -> Scope:
     return Scope(version(period).edition, TABLE, frozenset(), period.end)
 
 
-def note(kind: NoteKind, value: str, sha: Sha256 = SHA, id: str = "n1") -> EditionNote:
-    return EditionNote(
-        id, kind, sha, "qcmr_positions", 1, "Actual through April", value, "the cover says so"
-    )
+def note(
+    kind: NoteKind, value: str, sha: Sha256 = SHA, id: str = "n1", table: str = TABLE.name
+) -> EditionNote:
+    return EditionNote(id, kind, sha, table, 1, "Actual through April", value, "the cover says so")
 
 
 def spec(column: str, meaning: Stated | Derived | NotPublished, basis: Basis) -> MeasureSpec:
@@ -455,13 +455,32 @@ def test_a_cutoff_note_of_the_file_sets_the_last_actual_day_and_is_used() -> Non
     assert used == frozenset({"cut"})
 
 
-@pytest.mark.parametrize("value", ["2024-4", "2024-13", "April 2024", "2024-04-30"])
-def test_a_cutoff_that_names_no_month_is_refused(value: str) -> None:
+@pytest.mark.parametrize("value", ["2024-4", "2024-13", "2024-00", "April 2024", "2024-04-30"])
+def test_a_cutoff_note_that_names_no_month_is_refused(value: str) -> None:
     with pytest.raises(ValueError, match="cutoff"):
-        scope_for(version(Q4_FY2024), TABLE, frozenset(), (note(NoteKind.CUTOFF, value),))
+        note(NoteKind.CUTOFF, value)
 
 
-def test_two_cutoff_notes_of_one_file_are_refused() -> None:
+def test_a_cutoff_note_of_another_table_moves_no_scope_and_is_not_used() -> None:
+    notes = (note(NoteKind.CUTOFF, "2024-04", table="qcmr_cash_balances"),)
+    scope_of, used = scope_for(version(Q4_FY2024), TABLE, frozenset(), notes)
+    assert (scope_of.actual_through, used) == (date(2024, 6, 30), frozenset())
+
+
+def test_each_table_of_one_file_reads_its_own_cutoff_note() -> None:
+    notes = (
+        note(NoteKind.CUTOFF, "2024-04"),
+        note(NoteKind.CUTOFF, "2024-05", id="n2", table="qcmr_cash_balances"),
+    )
+    own = scope_for(version(Q4_FY2024), TABLE, frozenset(), notes)
+    other = scope_for(version(Q4_FY2024), TableId("qcmr_cash_balances"), frozenset(), notes)
+    assert [(s.actual_through, used) for s, used in (own, other)] == [
+        (date(2024, 4, 30), frozenset({"n1"})),
+        (date(2024, 5, 31), frozenset({"n2"})),
+    ]
+
+
+def test_two_cutoff_notes_of_one_file_and_table_are_refused() -> None:
     notes = (note(NoteKind.CUTOFF, "2024-04"), note(NoteKind.CUTOFF, "2024-05", id="n2"))
     with pytest.raises(ValueError, match="n1, n2"):
         scope_for(version(Q4_FY2024), TABLE, frozenset(), notes)

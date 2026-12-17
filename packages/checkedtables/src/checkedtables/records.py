@@ -3,6 +3,7 @@
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date
+from decimal import Decimal
 from typing import assert_never
 
 from checkedtables.cells import Amount, Cell, Dash, NotApplicable, Reading, Unreadable
@@ -311,6 +312,19 @@ def reading_for(
         message = f"the cell prints {text!r} where the reading saw {reading.seen!r}"
         return _finding("stale_reading", reading, message)
     return reading
+
+
+def seen_value(amount: Amount) -> Decimal | None:
+    """Return the number that the words of a read cell give, before its record changed it.
+
+    A corrected `Amount` keeps the text OCR returned and prints the reader's number. This
+    reads that text, less the mark words that end it, through the reader of `lex_cell`, and
+    gives it the sign of the number the cell prints. So a sum can be tried with the value OCR
+    read, and pass only for the right digits (shape 9 of the step 8 plan). None when the text is
+    no one number, such as ".1,816,142" with a speck before its first digit (BIB-Q66).
+    """
+    number = _read_number(_without_mark_words(amount.text, amount.marks))
+    return None if number is None else number.copy_sign(amount.printed)
 
 
 def _without_mark_words(text: str, marks: Sequence[str]) -> str:

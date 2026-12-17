@@ -266,6 +266,7 @@ def test_the_scans_of_table_o3_are_withheld_by_name_until_their_pages_are_read()
         "qcmr_positions",
         "qcmr_obligations",
         TABLE,
+        "qcmr_cash",
         "bib_obligation_history",
     ]
     spec = repo().catalog.dataset(TABLE)

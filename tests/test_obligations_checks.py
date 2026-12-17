@@ -144,6 +144,7 @@ def test_the_scans_of_table_o2_are_withheld_by_name_until_their_pages_are_read()
         "qcmr_positions",
         DATASET,
         "qcmr_personal_services",
+        "qcmr_cash",
         "bib_obligation_history",
     ]
     spec = repo().catalog.dataset(DATASET)

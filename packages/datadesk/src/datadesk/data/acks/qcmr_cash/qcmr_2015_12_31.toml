@@ -1,0 +1,43 @@
+[[acknowledgment]]
+id = "qcmr-cash-fy2016-q2-total-current-revenue-estimate-adds-up"
+kind = "source_arithmetic"
+reason = "On page 64, Total Current Revenue prints 3,957.1 as its estimated revenues, and its Total and accrual add to 3,943.0, a residual of 14.1 (fact 8 of docs/plans/step-08.md)."
+reviewed_by = "S8-D"
+reviewed_on = 2026-12-16
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "8953b59d939356316677258d0e6ef486978612dc01d6eeb45b5fc131169a1593"
+  check = "estimate_adds_total_and_accruals"
+  table = "qcmr_cash_revenue"
+  row = "grid=revenue|line=total_current_revenue"
+  column = "estimate"
+  residual = "14.1"
+  page = 64
+  operands = [
+    ["qcmr_cash_revenue", "grid=revenue|line=total_current_revenue", "estimate", "3957.1"],
+    ["qcmr_cash_revenue", "grid=revenue|line=total_current_revenue", "total", "3893.2"],
+    ["qcmr_cash_revenue", "grid=revenue|line=total_current_revenue", "accrued", "49.8"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-cash-fy2016-q2-total-current-revenue-accrued"
+kind = "source_arithmetic"
+reason = "On page 64, Total Current Revenue prints 49.8 as its accrual, and the accruals of its lines add to 64.0, a residual of -14.2 (fact 8 of docs/plans/step-08.md)."
+reviewed_by = "S8-D"
+reviewed_on = 2026-12-16
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "8953b59d939356316677258d0e6ef486978612dc01d6eeb45b5fc131169a1593"
+  check = "lines_add_up"
+  table = "qcmr_cash_revenue"
+  row = "grid=revenue|line=total_current_revenue"
+  column = "accrued"
+  residual = "-14.2"
+  page = 64
+  operands = [
+    ["qcmr_cash_revenue", "grid=revenue|line=total_current_revenue", "accrued", "49.8"],
+    ["qcmr_cash_revenue", "grid=revenue|line=sales_tax", "accrued", "9.2"],
+    ["qcmr_cash_revenue", "grid=revenue|line=other_governments", "accrued", "5.9"],
+    ["qcmr_cash_revenue", "grid=revenue|line=pica_other_governments", "accrued", "5.0"],
+    ["qcmr_cash_revenue", "grid=revenue|line=interfund_transfers", "accrued", "43.9"],
+  ]

@@ -11,15 +11,15 @@ dataset and edition (design section 8.4).
 """
 
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import assert_never
 
 from checkedtables.cells import Amount, Reading
 from checkedtables.checks.acks import Gate, match_acknowledgments
 from checkedtables.checks.dsl import CellsEqual, CheckSet
-from checkedtables.checks.engine import CheckReport, Outcome, run_checks
+from checkedtables.checks.engine import CheckReport, FailureKey, Outcome, run_checks
 from checkedtables.columns import ColumnSpec
-from checkedtables.records import CellReading
+from checkedtables.records import CellReading, seen_value
 from checkedtables.refs import Sha256
 from checkedtables.table import Finding, Severity, Table
 from datadesk.core.catalog import DatasetSpec
@@ -101,10 +101,11 @@ def check_all(parsed: Sequence[ParsedDocument], repo: RepoSnapshot) -> tuple[Che
     it is used when a parse of any table of the file used it. The `ocr_source` of a scan counts
     as used, since the plan read the scan's words through it.
 
-    Each corrected `Amount` of the edition's tables that no PASS result reads, that a
-    MISSING_TOTAL result or a FAIL result of severity WARN reads, or that is the total of a FAIL
-    result, is a BLOCK ``unproven_correction`` finding on its row's page (decisions 36 and 42,
-    design section 16.4). A corrected part of a BLOCK FAIL is no finding of its own: that failure
+    Each corrected `Amount` of the edition's tables that no PASS result proves, as
+    `unproven_corrections` reads a PASS, that a MISSING_TOTAL result or a FAIL result of
+    severity WARN reads, or that is the total of a FAIL result, is a BLOCK
+    ``unproven_correction`` finding on its row's page (decisions 36 and 42, design section
+    16.4). A corrected part of a BLOCK FAIL is no finding of its own: that failure
     stops the gate unless an acknowledgment covers it, and the acknowledgment pins the corrected
     value among its operands. The report alone cannot find such a cell, since an `Operand` holds
     no reading kind, so the tables are read for it. It joins the report before any acknowledgment
@@ -213,7 +214,7 @@ def _checked(
         *checked.findings,
         *_unmatched(checks, tables, version.sha256),
         *(f for document in documents for f in _blocks(document, records.readings)),
-        *_unproven(tables, checked),
+        *unproven_corrections(tables, checks, checked),
         *_not_parsed(spec, version, documents),
         *unindexed,
         *((*lacked, *unused_records(own, used)) if ran else ()),
@@ -287,22 +288,28 @@ def _used(result: Parsed | Failed | Waiting) -> frozenset[str]:
             assert_never(result)
 
 
-def _unproven(tables: Sequence[Table], report: CheckReport) -> tuple[Finding, ...]:
+def unproven_corrections(
+    tables: Sequence[Table], checks: Sequence[CheckSet], report: CheckReport
+) -> tuple[Finding, ...]:
     """Return an ``unproven_correction`` finding for each corrected cell that no sum proves.
 
     A corrected cell must be read by a PASS result, by no MISSING_TOTAL result and by no FAIL
     result of severity WARN, and be the total of no FAIL result, so a correction always makes a
-    printed sum hold. It may be a part of a BLOCK FAIL: that failure stops the gate unless an
+    printed sum hold. A PASS proves it only when the same check fails with the value OCR read in
+    its place, as `seen_value` gives it with the cell's own sign, under the check's own strict
+    bound: under `PerOperand` two values of one cell can both pass (shape 9 of the step 8 plan,
+    93-11). It may be a part of a BLOCK FAIL: that failure stops the gate unless an
     acknowledgment covers it, and the acknowledgment pins every operand, the corrected value
     among them. A WARN failure is left out of that, since one that no acknowledgment claims stops
     no gate (design section 8.4, rule 5). A finding's subject is ``"<sha8>:correction:<id>"``.
     """
-    passed: set[CellAt] = set()
+    passed: dict[CellAt, list[FailureKey]] = {}
     failed: set[CellAt] = set()
     for result in report.results:
         cells = {(o.table, o.row, o.column) for o in (result.total, *result.parts)}
         if result.outcome is Outcome.PASS:
-            passed |= cells
+            for at in cells:
+                passed.setdefault(at, []).append(result.key)
         elif result.outcome is Outcome.FAIL and result.severity is Severity.BLOCK:
             failed.add((result.total.table, result.total.row, result.total.column))
         elif result.outcome in (Outcome.FAIL, Outcome.MISSING_TOTAL):
@@ -318,6 +325,8 @@ def _unproven(tables: Sequence[Table], report: CheckReport) -> tuple[Finding, ..
                     why = "a failing check reads"
                 elif at not in passed:
                     why = "no passing check reads"
+                elif not _fails_as_read(tables, checks, at, cell, passed[at]):
+                    why = "every passing check passes with the value OCR read for"
                 else:
                     continue
                 subject = f"{table.doc_sha256[:8]}:correction:{cell.review_id}"
@@ -333,6 +342,39 @@ def _unproven(tables: Sequence[Table], report: CheckReport) -> tuple[Finding, ..
                     )
                 )
     return tuple(found)
+
+
+def _fails_as_read(
+    tables: Sequence[Table],
+    checks: Sequence[CheckSet],
+    at: CellAt,
+    cell: Amount,
+    passing: Sequence[FailureKey],
+) -> bool:
+    """Return whether a check that passes on a corrected cell fails on the value OCR read.
+
+    A text that reads as no number passes no check, so it fails them all.
+    """
+    seen = seen_value(cell)
+    if seen is None:
+        return True
+    swapped = tuple(_with_cell(table, at, replace(cell, printed=seen)) for table in tables)
+    outcomes = {result.key: result.outcome for result in run_checks(swapped, checks).results}
+    return any(outcomes.get(key) is Outcome.FAIL for key in passing)
+
+
+def _with_cell(table: Table, at: CellAt, cell: Amount) -> Table:
+    """Return the table with one cell in place of the cell at `at`, when the table holds it."""
+    if table.id != at[0]:
+        return table
+    index = next(i for i, column in enumerate(table.columns) if column.name == at[2])
+    rows = tuple(
+        replace(row, cells=(*row.cells[:index], cell, *row.cells[index + 1 :]))
+        if row.key == at[1]
+        else row
+        for row in table.rows
+    )
+    return replace(table, rows=rows)
 
 
 def _blocks(document: ParsedDocument, readings: Sequence[CellReading]) -> tuple[Finding, ...]:

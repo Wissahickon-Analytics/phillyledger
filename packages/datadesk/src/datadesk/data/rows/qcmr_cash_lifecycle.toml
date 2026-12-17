@@ -1,0 +1,22 @@
+# The four rows under the expense grid on page 1 of the QCMR's General Fund cash flow, FY2014 Q3
+# to FY2026 Q4, in millions. A month's CLOSING BALANCE is its Opening Balance, plus the excess of
+# its receipts over its disbursements, plus TRAN where it prints (QCASH-Q43).
+table = "qcmr_cash_lifecycle"
+root = "grid=lifecycle|line=closing_balance"
+
+[[row]]
+key = "grid=lifecycle|line=excess_of_receipts_over_disbursements"
+labels = ["Excess (Def) of Receipts over Disbursements"]
+
+[[row]]
+key = "grid=lifecycle|line=opening_balance"
+labels = ["Opening Balance"]
+
+[[row]]
+key = "grid=lifecycle|line=tran"
+labels = ["TRAN"]
+
+[[row]]
+key = "grid=lifecycle|line=closing_balance"
+kind = "total"
+labels = ["CLOSING BALANCE"]

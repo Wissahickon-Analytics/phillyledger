@@ -319,11 +319,48 @@ def test_a_row_sum_leaves_out_a_blank_part_of_a_sparse_column_alone() -> None:
     assert only(difference, sparse(rows, "other")).outcome is Outcome.MISSING_OPERAND
 
 
+ROW_SIDE = (SPLIT, RowDifference("variance", "general", "other", "total", tolerance=EXACT))
+
+
+@pytest.mark.parametrize("check", ROW_SIDE, ids=lambda check: type(check).__name__)
+@pytest.mark.parametrize(("general", "other"), [("3", "2"), ("-3", "2"), ("3", "-2")])
+def test_a_row_total_blank_in_a_sparse_column_over_valued_parts_is_a_missing_total(
+    check: Check, general: str, other: str
+) -> None:
+    rows = sparse(table(row("a", BLANK, n(general), n(other))), "total")
+    result = only(check, rows)
+    assert (result.outcome, result.residual) == (Outcome.MISSING_TOTAL, None)
+    assert result in run_checks([rows], [declare(T.name, EXACT).add(check)]).failures()
+    dense = only(check, table(row("a", BLANK, n(general), n(other))))
+    assert dense.outcome is Outcome.MISSING_OPERAND
+
+
+@pytest.mark.parametrize(
+    ("check", "other"), [(SPLIT, "-3"), (ROW_SIDE[1], "3")], ids=["RowSum", "RowDifference"]
+)
+def test_a_row_total_blank_in_a_sparse_column_over_parts_that_give_zero_is_a_missing_operand(
+    check: Check, other: str
+) -> None:
+    result = only(check, sparse(table(row("a", BLANK, n("3"), n(other))), "total"))
+    assert (result.outcome, result.residual) == (Outcome.MISSING_OPERAND, None)
+
+
 def test_a_column_sum_leaves_out_a_blank_cell_of_a_sparse_column() -> None:
     rows = table(root(n("5")), row("a", n("5")), row("b", BLANK))
     left_out = only(column_sum(Plus(AllRows())), sparse(rows, "total"))
     assert (left_out.outcome, rows_of(left_out)) == (Outcome.PASS, [key("a")])
     assert only(column_sum(Plus(AllRows())), rows).outcome is Outcome.MISSING_OPERAND
+
+
+def test_a_children_sum_leaves_out_a_blank_child_of_a_sparse_column() -> None:
+    rows = table(root(n("5")), row("a", n("5")), row("b", BLANK))
+    left_out = only(CHILDREN, sparse(rows, "total"))
+    assert (left_out.outcome, rows_of(left_out)) == (Outcome.PASS, [key("a")])
+    assert only(CHILDREN, rows).outcome is Outcome.MISSING_OPERAND
+    missed = only(CHILDREN, sparse(table(root(n("6")), row("a", n("5")), row("b", BLANK)), "total"))
+    assert (missed.outcome, missed.residual) == (Outcome.FAIL, Decimal(1))
+    blank_total = only(CHILDREN, sparse(table(root(BLANK), row("a", n("5"))), "total"))
+    assert blank_total.outcome is Outcome.MISSING_TOTAL
 
 
 def test_a_children_sum_adds_additive_and_component_children_and_no_memo() -> None:

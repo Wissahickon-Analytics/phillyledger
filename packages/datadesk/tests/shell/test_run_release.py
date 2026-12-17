@@ -52,6 +52,7 @@ def planned(
 ) -> ReleasePlanned:
     inputs = ReleaseInputs(
         checked_editions([EDITION]),
+        (),
         repo().catalog.datasets,
         previous,
         ReleaseId(release_id),

@@ -264,12 +264,15 @@ def load_records(
         such as a sha that is not one, a source that is no `SourceKind`, pages that
         `WordSourcePlan` or `TablePages` refuses, a turn that is not 0, 90, 180 or 270, a note
         kind that is no `NoteKind`, a note's row that is no `RowKey` or that a note of another
-        kind than BLANK_CELL names, an inverted box, a reading that fails clause 1 or clause 6
+        kind than BLANK_CELL names, a CUTOFF note's value that is no ``YYYY-MM``, an inverted
+        box, a reading that fails clause 1 or clause 6
         of design section 16.2, or a correction that fails `correction_ok`;
         records_duplicate_id, with the id as subject, for two records of any kinds;
         records_two_word_sources, with the sha as subject, for two word sources of one file;
         records_two_table_pages, with ``"<sha>:<table>"``, for two `TablePages` of one file
-        and table, which `declared_run` cannot choose between (F074); and
+        and table, which `declared_run` cannot choose between (F074); records_two_cutoffs,
+        with ``"<sha>:<table>"``, for two CUTOFF notes of one file and table, which
+        `scope_for` cannot choose between (F076); and
         records_wrong_edition, with the record's id as subject, for a record whose file is no
         version of the edition its records file names; and records_unknown_table, with the
         record's id as subject, for a record of a table that no dataset has.
@@ -326,9 +329,14 @@ def load_records(
 
 
 def _repeated(files: Sequence[RecordsFile]) -> list[Finding]:
-    """Return a finding for each shared id, word source of one file and table of one file."""
+    """Return a finding for each shared id, and each record that another of its kind repeats.
+
+    A word source repeats one of its file, and a table pages record or a CUTOFF note one of its
+    file and table.
+    """
     plans = [plan for file in files for plan in file.word_sources]
     pages = [record for file in files for record in file.table_pages]
+    cutoffs = [n for file in files for n in file.notes if n.kind is NoteKind.CUTOFF]
     ids = Counter(id for file in files for id, _ in _named(file))
     return [
         *(
@@ -356,6 +364,16 @@ def _repeated(files: Sequence[RecordsFile]) -> list[Finding]:
             for (sha, table), count in Counter(
                 (record.doc_sha256, record.table) for record in pages
             ).items()
+            if count > 1
+        ),
+        *(
+            Finding(
+                Severity.BLOCK,
+                "records_two_cutoffs",
+                f"{sha}:{table}",
+                f"{count} cutoff notes name the last actual month of {table} in the file {sha}",
+            )
+            for (sha, table), count in Counter((n.doc_sha256, n.table) for n in cutoffs).items()
             if count > 1
         ),
     ]

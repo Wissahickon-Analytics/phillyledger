@@ -1,0 +1,99 @@
+# The rows of the revenue grid on page 1 of the QCMR's General Fund cash flow, FY2014 Q3 to
+# FY2026 Q4, in millions. A tax line names the tax it reports, and the registry spells it
+# (design section 7.2). Every line adds into Total Current Revenue, which adds with the
+# prior year's collections into TOTAL CASH RECEIPTS. Fact numbers are those of
+# docs/plans/step-08.md.
+table = "qcmr_cash_revenue"
+root = "grid=revenue|line=total_cash_receipts"
+# "Other fund balance adjustments" prints no value in any text edition, with a lone point in
+# some, so it is furniture.
+drop = ['^Other fund balance adjustments(?: \.)?$']
+
+[[row]]
+key = "grid=revenue|line=real_estate_tax"
+entity = "phl_tax_real_estate"
+parent = "grid=revenue|line=total_current_revenue"
+
+# The gross wage line of the City and PICA, a memo that adds into nothing. It prints in seven
+# editions. FY2025 Q2 prints it in place of the City's net line (QCASH-Q31, fact 8).
+[[row]]
+key = "grid=revenue|memo=city_pica_wage_earnings_net_profits"
+kind = "memo"
+labels = ["City, PICA Wage, Earnings, NP"]
+presence = "optional"
+
+# The PICA share of the gross wage line, a memo that adds into nothing. It prints in five
+# editions.
+[[row]]
+key = "grid=revenue|memo=tax_to_pica"
+kind = "memo"
+labels = ["Tax to PICA"]
+presence = "optional"
+
+[[row]]
+key = "grid=revenue|line=wage_earnings_net_profits"
+entity = "phl_tax_wage_earnings_net_profits"
+forms = ["Total {name}"]
+parent = "grid=revenue|line=total_current_revenue"
+absent_editions = ["85b1c8720e1c280090e0f3e3bbe51240086d3b830a9c2774e751dfd54dc27843"]
+
+[[row]]
+key = "grid=revenue|line=realty_transfer_tax"
+entity = "phl_tax_realty_transfer"
+parent = "grid=revenue|line=total_current_revenue"
+
+[[row]]
+key = "grid=revenue|line=sales_tax"
+entity = "phl_tax_sales"
+parent = "grid=revenue|line=total_current_revenue"
+
+[[row]]
+key = "grid=revenue|line=business_income_receipts_tax"
+entity = "phl_tax_business_income_receipts"
+parent = "grid=revenue|line=total_current_revenue"
+
+[[row]]
+key = "grid=revenue|line=beverage_tax"
+entity = "phl_tax_beverage"
+parent = "grid=revenue|line=total_current_revenue"
+since = "2016-07-01"
+
+[[row]]
+key = "grid=revenue|line=other_taxes"
+labels = ["Other Taxes"]
+parent = "grid=revenue|line=total_current_revenue"
+
+[[row]]
+key = "grid=revenue|line=locally_generated_non_tax"
+labels = ["Locally Generated Non-tax"]
+parent = "grid=revenue|line=total_current_revenue"
+
+# FY2024 Q1 adds "Excluding PICA Tax" to the line's label, in the place where it printed.
+[[row]]
+key = "grid=revenue|line=other_governments"
+labels = ["Total Other Governments", "Total Other Governments, Excluding PICA Tax"]
+parent = "grid=revenue|line=total_current_revenue"
+
+[[row]]
+key = "grid=revenue|line=pica_other_governments"
+labels = ["Total PICA Other Governments"]
+parent = "grid=revenue|line=total_current_revenue"
+
+[[row]]
+key = "grid=revenue|line=interfund_transfers"
+labels = ["Interfund Transfers"]
+parent = "grid=revenue|line=total_current_revenue"
+
+[[row]]
+key = "grid=revenue|line=total_current_revenue"
+kind = "subtotal"
+labels = ["Total Current Revenue"]
+
+[[row]]
+key = "grid=revenue|line=collection_of_prior_year_revenue"
+labels = ["Collection of prior year(s) revenue"]
+
+[[row]]
+key = "grid=revenue|line=total_cash_receipts"
+kind = "total"
+labels = ["TOTAL CASH RECEIPTS"]

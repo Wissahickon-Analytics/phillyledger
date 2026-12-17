@@ -135,13 +135,26 @@ def test_a_row_with_no_kind_is_an_item() -> None:
     assert loaded == RowSource(X, RowKind.ITEM, SchemaLabels(("X",)))
 
 
-def test_a_row_with_no_within_sits_within_its_parent() -> None:
+def test_a_breakdown_row_with_no_within_sits_within_its_parent() -> None:
     text = row(
         'key = "breakdown=civilian|dept=phl_dept_police"\nkind = "breakdown"\n'
         'parent = "dept=phl_dept_police"\nlabels = ["Civilian"]'
     )
     (loaded,) = source(text).rows
     assert (loaded.parent, loaded.within) == (POLICE, POLICE)
+
+
+@pytest.mark.parametrize("kind", ["item", "subtotal", "memo"])
+def test_any_other_row_with_a_parent_and_no_within_matches_where_it_prints(kind: str) -> None:
+    text = row(
+        f'key = "grid=revenue|line=sales_tax"\nkind = "{kind}"\n'
+        'parent = "grid=revenue|line=total_current_revenue"\nlabels = ["Sales Tax"]'
+    )
+    (loaded,) = source(text).rows
+    assert (loaded.parent, loaded.within) == (
+        RowKey.of(grid="revenue", line="total_current_revenue"),
+        None,
+    )
 
 
 def test_a_within_the_row_writes_wins() -> None:

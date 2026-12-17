@@ -49,7 +49,7 @@ class Density(StrEnum):
     SPARSE
         The column prints a value on some rows alone, such as the accruals of a cash grid
         (fact 12 of ``docs/plans/step-08.md``). A cell that prints no word holds nothing, and a
-        `RowSum` or a `ColumnSum` leaves it out.
+        `RowSum`, a `ColumnSum` or a `ChildrenSum` leaves it out.
     """
 
     DENSE = "dense"

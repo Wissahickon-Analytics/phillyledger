@@ -250,7 +250,9 @@ def test_a_printed_period_note_clears_a_mismatch(page1: str, note: EditionNote) 
             replace(NOTE, printed="FOR THE PERIOD ENDING DECEMBER 31, 2012"),
             id="a_note_whose_text_page_1_lacks",
         ),
-        pytest.param(replace(NOTE, kind=NoteKind.CUTOFF), id="a_note_of_another_kind"),
+        pytest.param(
+            replace(NOTE, kind=NoteKind.CUTOFF, value="2021-12"), id="a_note_of_another_kind"
+        ),
         pytest.param(replace(NOTE, value="2021-09-30"), id="a_note_whose_value_is_not_printed"),
         pytest.param(replace(NOTE, page=2), id="a_note_on_another_page"),
         pytest.param(replace(NOTE, printed=""), id="a_blank_note"),

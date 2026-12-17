@@ -13,7 +13,7 @@ Every session reads this file first, so it stays short.
 | 5 | QCMR positions parser, registry, row schemas, column vocabulary | check passed | `step-05/a-raised-marks`, `step-05/b-cut`, `step-05/c-rows`, `step-05/d-registry`, `step-05/e-positions`, `step-05/f-vocabulary` | November 28, 2026, head `6848f2e`, run 46194041311 |
 | 6 | Checks, gate and release for positions (first release-quality dataset) | check passed; the store's contract suite ran on the release bucket on December 1, 2026, and release `2026.12.02` was published on December 2, 2026 | `step-06/a-check-dsl`, `step-06/b-engine`, `step-06/c-gate`, `step-06/d-check-all`, `step-06/e-release-rows`, `step-06/f-files`, `step-06/g-names`, `step-06/h-plan`, `step-06/i-release`, `step-06/j-cleanup` | December 2, 2026, head `b10dd07`, run 47025122204 |
 | 7 | Older QCMR positions | check passed; release `2026.12.11` was published on December 11, 2026, release `2026.12.12`, which adds FY2008 Q2, on December 12, 2026, and release `2026.12.15`, which gives its 40 blank cells their values, on December 15, 2026 | `step-07/a-archive`, `step-07/b-reader`, `step-07/c-text-editions`, `step-07/d-ocr`, `step-07/e-ocr-pages`, `step-07/f-scans`, `step-07/g-acks`, `step-07/h-names`, `step-07/i-release` | December 11, 2026, head `dafef61`, run 48902311527 |
-| 8 | Cash, O-2, O-3, `suggest` | building (`docs/plans/step-08.md`): S8-A and S8-B in review, S8-C built | `step-08/a-checks`, `step-08/b-obligations`, `step-08/c-personal-services` | |
+| 8 | Cash, O-2, O-3, `suggest` | building (`docs/plans/step-08.md`): S8-A to S8-C in review, S8-D built | `step-08/a-checks`, `step-08/b-obligations`, `step-08/c-personal-services`, `step-08/d-cash` | |
 | 9 | Monthly City and School collections | not started | | |
 | 10 | Five tax families | not started | | |
 | 11 | Budget in Brief | not passed; one of its four tables, the obligation history, is in release `2026.12.14`, published on December 14, 2026 (`docs/plans/bib-obligation-history.md`) | | |
@@ -665,3 +665,22 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   `citywide_end` and `drop_footnotes` 68, `block_schema` 26 and the check of the printed years
   26. `qcmr_common.py` holds 44 (60), `tables/catalog.py` 66 (90) and `measures.py` 205 (230).
   No kit module changes.
+- **S8-D: the cash pages of the 50 text editions** (December 16, 2026, `step-08/d-cash`). The
+  dataset `qcmr_cash` parses its four tables, `qcmr_cash_revenue`, `qcmr_cash_expense`,
+  `qcmr_cash_lifecycle` and `qcmr_cash_balances`, from FY2014 Q3 to FY2026 Q4. One finding remains,
+  a WARN: FY2025 Q3's backtick beside Sales Tax is a stray mark. Every gate passes with the 33
+  acknowledgments of fact 8. Every printed cutoff is its quarter's end, and a cutoff that is not
+  stops its edition unless a CUTOFF note of each table explains it. Page 2 is found by its rows. The
+  26 scans are `not_parsed` until S8-G, and the canary serves no cash page until S8-J. The build
+  also takes follow-ups 1 to 3 of pull request 105, F076, F081, F082 and 93-11. In the kit a
+  children sum leaves out a sparse blank and a lane of marks alone holds no cell, and the rows
+  loader lets a row with a parent match where it prints unless it is a breakdown.
+  `docs/deviations/step-08.md` lists each change. Counted as design section 12 counts,
+  `qcmr_cash.py` holds 465 lines against its estimate of 225: the columns and eras of four tables take about 90, the measures 70, page 2, the cutoff and the heading checks
+  90, the four parsers 95 and the checks 105. `tables/catalog.py` holds 103 (90). Modules past their
+  estimates: the kit's `columns.py` 357 (330, from 351), `checks/engine.py` 408 (270, from 404),
+  `pipeline.py` 141 (130, from 134) and `records.py` 219 (210, from 215); `core/checks/run.py` 290
+  (150, from 261), `core/release/plan.py` 316 (210, from 306) and `shell/loaders/records.py` 266
+  (97, from 255). The kit size report prints 3,172 lines, from 3,140, against its budget of 3,800.
+  The whole suite runs 401 seconds on this machine at the head, from 394 at `3a2ce98`, whose CI took
+  6.6 and 8.7 minutes, so the job stays whole (risk 9).

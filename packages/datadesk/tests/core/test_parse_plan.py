@@ -88,6 +88,12 @@ SCAN_PAGES = TablePages("tp", SCAN_SHA, "qcmr_positions", 34, 35, Turn.QUARTER, 
 SCAN_RECORDS = RepoRecords((RecordsFile(SCAN_EDITION.stem(), (SCAN_SOURCE,), (SCAN_PAGES,)),))
 FIRST = OcrPage(SCAN_SHA, 34, Turn.QUARTER, OCR_CONFIG)
 SECOND = replace(FIRST, number=35)
+CASH_TABLES = (
+    "qcmr_cash_revenue",
+    "qcmr_cash_expense",
+    "qcmr_cash_lifecycle",
+    "qcmr_cash_balances",
+)
 
 
 def test_a_word_key_is_the_sha256_of_the_format_the_sha_the_pages_and_the_tool() -> None:
@@ -227,9 +233,11 @@ def test_plan_parse_gives_one_parse_job_for_each_current_version_and_table_of_it
         ParseJob(other, "qcmr_positions", (word_key(other, (), TOOL),)),
         ParseJob(other, "qcmr_obligations", (word_key(other, (), TOOL),)),
         ParseJob(other, "qcmr_personal_services", (word_key(other, (), TOOL),)),
+        *(ParseJob(other, table, (word_key(other, (), TOOL),)) for table in CASH_TABLES),
         ParseJob(second, "qcmr_positions", (word_key(second, (), TOOL),)),
         ParseJob(second, "qcmr_obligations", (word_key(second, (), TOOL),)),
         ParseJob(second, "qcmr_personal_services", (word_key(second, (), TOOL),)),
+        *(ParseJob(second, table, (word_key(second, (), TOOL),)) for table in CASH_TABLES),
     )
     assert [job.doc_sha256 for job in plan.extract] == [other, second]
     assert plan == ParsePlan(plan.extract, (), plan.parse, (), ())
@@ -263,6 +271,7 @@ def test_a_scan_is_read_from_its_archived_responses_alone(turn: Turn, degrees: i
         ParseJob(SHA, "qcmr_positions", (text_key,)),
         ParseJob(SHA, "qcmr_obligations", (text_key,)),
         ParseJob(SHA, "qcmr_personal_services", (text_key,)),
+        *(ParseJob(SHA, table, (text_key,)) for table in CASH_TABLES),
     )
     assert (plan.waiting, plan.ocr_missing) == ((), ())
     tool = f"{OCR_CONFIG};turn={degrees};words=1"
@@ -285,6 +294,7 @@ def test_a_scan_with_a_page_that_has_no_envelope_waits_and_every_other_file_is_p
         (SHA, "qcmr_positions"),
         (SHA, "qcmr_obligations"),
         (SHA, "qcmr_personal_services"),
+        *((SHA, table) for table in CASH_TABLES),
     ]
     assert [job.doc_sha256 for job in plan.extract] == [SHA]
     assert plan.decode == ()
