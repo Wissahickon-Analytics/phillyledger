@@ -447,24 +447,30 @@ def garbled(word: Word) -> Word:
     return replace(word, text=text.replace("FUNDS", "FUNOS").replace("FY20", "FY2O"))
 
 
+def with_title(page: Page, damage: str) -> Page:
+    title = page_two_title(page)
+    match damage:
+        case "kept":
+            return page
+        case "no_title":
+            damaged = without(page, lambda word: word in title)
+        case _:
+            damaged = replace(
+                page, words=tuple(garbled(w) if w in title else w for w in page.words)
+            )
+    assert "CONSOLIDATED" not in " ".join(w.text for w in damaged.words)
+    return damaged
+
+
 @pytest.mark.parametrize("damage", ["no_title", "garbled_title"])
 def test_page_2_is_found_by_its_rows_when_its_caption_is_damaged(damage: str) -> None:
     for end in ("2014-09-30", "2020-09-30", "2026-06-30"):
         edition = edition_of(end)
         page, page_two = pages_of(BY_EDITION[edition])
-        title = page_two_title(page_two)
         assert {line.text for line in lines_of(page_two)} >= {
             "CASH FLOW PROJECTIONS OFFICE OF THE DIRECTOR OF FINANCE"
         }
-        match damage:
-            case "no_title":
-                damaged = replace(
-                    page_two, words=tuple(w for w in page_two.words if w not in title)
-                )
-            case _:
-                words = tuple(garbled(w) if w in title else w for w in page_two.words)
-                damaged = replace(page_two, words=words)
-                assert "CONSOLIDATED" not in " ".join(w.text for w in damaged.words)
+        damaged = with_title(page_two, damage)
         doc = Document(versions()[edition].sha256, (page, damaged))
         result = parse(BALANCES, doc, context(edition, BALANCES))
         assert isinstance(result, Parsed), (end, result)
@@ -487,7 +493,8 @@ def test_page_2_is_found_by_its_rows_when_its_caption_is_damaged(damage: str) ->
         pytest.param(("General", "TOTAL FUND EQUITY"), id="neither_line"),
     ],
 )
-def test_a_page_without_the_balance_rows_is_not_page_2(lost: tuple[str, ...]) -> None:
+@pytest.mark.parametrize("damage", ["kept", "no_title", "garbled_title"])
+def test_a_page_without_the_balance_rows_is_not_page_2(lost: tuple[str, ...], damage: str) -> None:
     edition = edition_of("2020-09-30")
     page, page_two = pages_of(BY_EDITION[edition])
     rows = words_of(
@@ -498,8 +505,9 @@ def test_a_page_without_the_balance_rows_is_not_page_2(lost: tuple[str, ...]) ->
         )
     )
     assert rows
-    rest = without(page_two, lambda word: word in rows)
-    assert "CONSOLIDATED" in " ".join(w.text for w in rest.words)
+    rest = with_title(without(page_two, lambda word: word in rows), damage)
+    titled = "CONSOLIDATED" in " ".join(w.text for w in rest.words)
+    assert titled == (damage == "kept")
     doc = Document(versions()[edition].sha256, (page, rest))
     result = parse(BALANCES, doc, context(edition, BALANCES))
     assert isinstance(result, Failed), result
