@@ -70,9 +70,8 @@ def suggest_checks(tables: Sequence[Table], tolerance: Tolerance) -> tuple[Sugge
     Each candidate runs on each table alone, as `run_checks` runs a declared check, so its
     counts are those the engine gives. The one-column candidates of a parent, or of a total and
     a kind of row, join in one check over the columns where each is a suggestion, and that
-    check is the suggestion when it too holds in two tables and in more than it fails in. So a
-    sum that holds in some months by chance, as when a total adds its subtotals where the
-    prior year's collections print zero, is no suggestion.
+    check is the suggestion when it too holds in two tables and in more than it fails in, so a
+    sum that holds in some months by chance is none.
 
     Raises
     ------
