@@ -13,7 +13,7 @@ Every session reads this file first, so it stays short.
 | 5 | QCMR positions parser, registry, row schemas, column vocabulary | check passed | `step-05/a-raised-marks`, `step-05/b-cut`, `step-05/c-rows`, `step-05/d-registry`, `step-05/e-positions`, `step-05/f-vocabulary` | November 28, 2026, head `6848f2e`, run 46194041311 |
 | 6 | Checks, gate and release for positions (first release-quality dataset) | check passed; the store's contract suite ran on the release bucket on December 1, 2026, and release `2026.12.02` was published on December 2, 2026 | `step-06/a-check-dsl`, `step-06/b-engine`, `step-06/c-gate`, `step-06/d-check-all`, `step-06/e-release-rows`, `step-06/f-files`, `step-06/g-names`, `step-06/h-plan`, `step-06/i-release`, `step-06/j-cleanup` | December 2, 2026, head `b10dd07`, run 47025122204 |
 | 7 | Older QCMR positions | check passed; release `2026.12.11` was published on December 11, 2026, release `2026.12.12`, which adds FY2008 Q2, on December 12, 2026, and release `2026.12.15`, which gives its 40 blank cells their values, on December 15, 2026 | `step-07/a-archive`, `step-07/b-reader`, `step-07/c-text-editions`, `step-07/d-ocr`, `step-07/e-ocr-pages`, `step-07/f-scans`, `step-07/g-acks`, `step-07/h-names`, `step-07/i-release` | December 11, 2026, head `dafef61`, run 48902311527 |
-| 8 | Cash, O-2, O-3, `suggest` | building (`docs/plans/step-08.md`): S8-A to S8-C in review, S8-D built | `step-08/a-checks`, `step-08/b-obligations`, `step-08/c-personal-services`, `step-08/d-cash` | |
+| 8 | Cash, O-2, O-3, `suggest` | building (`docs/plans/step-08.md`): S8-A to S8-D in review, S8-E built | `step-08/a-checks`, `step-08/b-obligations`, `step-08/c-personal-services`, `step-08/d-cash`, `step-08/e-series` | |
 | 9 | Monthly City and School collections | not started | | |
 | 10 | Five tax families | not started | | |
 | 11 | Budget in Brief | not passed; one of its four tables, the obligation history, is in release `2026.12.14`, published on December 14, 2026 (`docs/plans/bib-obligation-history.md`) | | |
@@ -684,3 +684,21 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   (97, from 255). The kit size report prints 3,172 lines, from 3,140, against its budget of 3,800.
   The whole suite runs 401 seconds on this machine at the head, from 394 at `3a2ce98`, whose CI took
   6.6 and 8.7 minutes, so the job stays whole (risk 9).
+- **S8-E: checks across editions, and `suggest`** (December 16, 2026, `step-08/e-series`).
+  `same_subject_agrees` compares each later edition's actual or adopted or proposed budget with the
+  earliest edition that prints the same table, row and subject, at WARN, and `datadesk check` prints
+  each dataset's counts and each difference after the gates. On the 20 P-1 editions of FY2022 to
+  FY2026 it finds the 16 known differences among 5,949 cells. Over every archived edition it
+  compares 24,129 cells of P-1 (332 differ), 6,548 of O-2 (228), 30,717 of O-3 (267), 10,087 of the
+  cash pages (508) and 553 of the Budget in Brief (6). No comparison reaches a gate or a release
+  file. `closing_is_general` checks page 1's closing against page 2's General at WARN and passes in
+  all 600 months of the 50 text editions. Its passes add its id to the proofs of 1,200 cash cells,
+  so the three cash files change, and every other data file keeps its sha in a dry run of release
+  `2026.12.17`. `suggest_checks` finds 17 checks on the cash tables, each failing only where a
+  declared check finds a page fault, and no `datadesk` module imports it.
+  `docs/deviations/step-08.md` lists each change. Counted as design section 12 counts,
+  `checkedtables/suggest.py` holds 129 lines against its estimate of 210 and `core/checks/series.py`
+  103 (200). Modules past their estimates: the kit's `checks/engine.py` 427 (270, from 408),
+  `core/checks/run.py` 297 (150, from 290), `shell/report.py` 253 (140, from 227), `shell/cli.py`
+  628 (246, from 620), `qcmr_cash.py` 481 (225, from 465) and `tables/catalog.py` 109 (90, from
+  103). The kit size report prints 3,336 lines, from 3,172, against its budget of 3,800.

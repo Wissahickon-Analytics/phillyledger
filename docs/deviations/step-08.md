@@ -242,3 +242,69 @@ to `docs/plans/step-08.md`.
   `tests/golden/canary_manifest.json` and the vocabulary pin of `tests/test_positions_release.py`
   change, and `tests/test_positions_release_plan.py` and `tests/test_bib_history_release_plan.py`
   pass unchanged. Section 2.2.
+- **A cell selector names its file** (S8-E, shape 10). A `CellSel` names no file, so a
+  `CellsEqual` runs once in each file and cannot compare one cell of two editions. The kit gains
+  `FileCellSel`, which names the file by its sha256 as `Table.doc_sha256` and `FailureKey` do,
+  and `CellsEqual` takes `CellRef = CellSel | FileCellSel`. One of `FileCellSel` cells runs once,
+  on the files it names, keyed on the file of its first left cell. One that mixes the two is
+  refused, since it would run both ways at once. `test_library_shape.py` pins `CellRef`, and
+  `test_cells_equal_of_file_cells_compares_one_cell_of_two_files_once` shows the key. Sections
+  2.1, 8.2 and 11.4.
+- **`same_subject_agrees` compares the facts no edition restates** (S8-E, the Build session's
+  answer of December 16, 2026). Section 6.4 said that two editions which print the same row and
+  the same subject should print the same value. The relation now compares actuals and adopted and
+  proposed budgets alone, never a projection, a target or a revised budget, which each edition
+  restates on purpose. On the fixtures every subject would give 2,791 differences among 13,096
+  cells on O-2's 50 editions and 5,325 among 16,822 on the cash pages, against 228 among 6,548
+  and 508 among 10,087 for the facts. On O-3's nine fixture editions every subject would give 123
+  among 3,018, against 24 among 2,592. P-1 and the
+  Budget in Brief print no restated subject, so their counts do not move. Sections 3.2 and 6.4.
+- **Each later edition is compared with the earliest that prints the subject** (S8-E). The
+  four FY2023 editions print the June 30, 2022 counts of Managing Director's Office and TOTAL ALL
+  FUNDS 13 higher than the June 2022 edition (decision 24). Comparing neighbours finds 4 of the
+  16, since each FY2023 edition after the first agrees with the one before it. The earliest
+  edition finds all 16, among 5,949 cells compared on the 20 P-1 editions of FY2022 to FY2026:
+  2,706 actuals against a later prior-year column, of which 2,690 agree, 609 prior columns
+  against an earlier prior column, and 2,634 adopted budgets across a year's quarters. Section
+  6.4.
+- **A comparison allows the later table's declared rounding** (S8-E, a choice of the build).
+  Each check takes the default tolerance of the later table's `checks_for`: `EXACT` for P-1,
+  O-2, O-3 and the Budget in Brief, and `PerOperand(0.1)` for the cash tables. Four cash closings
+  print three decimals (fact 9), and under a bound of 0.05 the lifecycle gives 152 differences
+  where 0.1 gives 148. Section 3.2.
+- **`cross_edition_checks` takes the notes, and `compare_editions` runs it after `check_all`**
+  (S8-E). The cash months are dated by CUTOFF notes through `scope_for`, so the function takes
+  the records' notes. `compare_editions(checked, notes)` gives one `SeriesReport` for each
+  dataset, and `check_command` gives a `CheckRun` of the checked editions and those reports. No
+  edition's report holds a comparison, so none reaches a proof, a checks file or a gate, and
+  `datadesk check` at the head passes the same 245 gates as at `8febcab`. Sections 3.2, 4.5 and
+  6.4.
+- **The cash family's cross-table check runs once an edition** (S8-E, follow-up 10(a) of pull
+  request 109). Section 3.2 had `checks_for_document` add "the family's cross-table checks", but it
+  reads one parse's tables and each cash table is its own parse. `TableEntry.cross_checks` names
+  `qcmr_cash.cross_checks` for the four tables, and `cross_checks_for` runs it once on all the
+  edition's tables. `closing_is_general` passes at WARN in all 600 months of the 50 text editions.
+  Its passes reach the proofs of the cells they read, as O-3's WARN `parent_is_sub_blocks` passes
+  do, so the three cash files change: the checks file holds 8,992 results, from 8,392, and the 1,200
+  cells it reads, each month's closing and General, gain its id in `check_ids`. No cell's proof kind
+  moves, and the rows file keeps its 32,387 rows. Sections 2.2, 3.2 and 8.1.
+- **The dataset notes say what the release's checks compare** (S8-E, a choice of the build).
+  Each of the five dataset notes read "Every check compares cells within one edition, and no
+  check compares a value across editions.", which S8-E makes false. Each now reads "Every check
+  of the release compares cells within one edition. Comparisons across editions run at WARN and
+  decide nothing." The note reaches the manifest, so `tests/golden/canary_manifest.json` was
+  written again from the canary, and only that line changed.
+- **`suggest` keeps a candidate that holds in two editions and in more than it fails in** (S8-E,
+  shape 16). Section 3.1 had it try the six relation classes. It tries four shapes, no `Ratio` and
+  no `CellsEqual`, and the rule is new. A first build that kept each month's column sum on its own
+  suggested that the revenue grid's subtotal rows add to Total Cash Receipts in ten month columns, a
+  sum that fails in editions with no page fault. The one-column candidates of a parent, or of a
+  total and a kind of row, now join in one check that must meet the same rule. On the 50 cash
+  editions it finds 17, and
+  `test_suggest_fails_only_where_the_declared_checks_find_a_page_fault_as_the_engine_counts` holds
+  each failure to a page fault. Section 3.1.
+- **`promotions` and `datadesk suggest` wait for step 13** (S8-E, a choice of the build). Shape
+  16 made a `datadesk suggest` command optional. The build gives none, since `render_chain` runs
+  in tests and no step before 13 reads its output. `promotions` comes with `suggest --promote`.
+  A new import contract, "no check or release runs suggest", keeps every `datadesk` module from
+  importing `checkedtables.suggest`. Sections 3.1, 12 and 12.5.
