@@ -380,7 +380,8 @@ def stray_findings(raws: Sequence[RawRow]) -> tuple[Finding, ...]:
         One finding for each stray word, in print order, on the row's page, with the subject
         ``"<doc sha8>:stray:<printed label>"`` and a message that quotes the word. A value word,
         as `has_values` reads one, is BLOCK ``stray_value``, since it is a value outside every
-        lane. Any other word is WARN ``stray_word``. The kit's findings take the form of
+        lane. Any other word is WARN ``stray_word``, a word in no lane or a mark that a lane
+        holds with no value (`cut_line`). The kit's findings take the form of
         ``Finding.subject`` where they know the table, and a raw row does not.
     """
     doc = _doc(raws)
@@ -392,7 +393,7 @@ def stray_findings(raws: Sequence[RawRow]) -> tuple[Finding, ...]:
                 message = f"{word.text!r} is a value in no lane"
                 found.append(_block("stray_value", subject, message, raw, doc))
             else:
-                message = f"{word.text!r} is in no lane"
+                message = f"{word.text!r} is in no cell"
                 found.append(Finding(Severity.WARN, "stray_word", subject, message, raw.page, doc))
     return tuple(found)
 

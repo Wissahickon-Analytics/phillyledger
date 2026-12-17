@@ -337,6 +337,23 @@ def test_bind_by_position_needs_one_lane_for_each_column() -> None:
     assert finding_code(bind_by_position(ERA, lanes[:4])) == "lane_count_differs"
 
 
+def test_a_lane_that_holds_only_marks_holds_no_cell_and_its_marks_are_stray() -> None:
+    lanes = (Lane(90.0, 108.0, ""), Lane(108.0, 150.0, ""))
+    binding = Binding("two", ((BUDGET, lanes[0]), (ACTUAL, lanes[1])), 90.0)
+    alone = cut_line(text_lines("Parks          ` *    34")[0], binding, ())
+    assert [(name, [word.text for word in words]) for name, words in alone.cells] == [
+        ("budget", []),
+        ("actual", ["34"]),
+    ]
+    assert [word.text for word in alone.stray] == ["`", "*"]
+    beside = cut_line(text_lines("Parks         12 `    34")[0], binding, ())
+    assert [(name, [word.text for word in words]) for name, words in beside.cells] == [
+        ("budget", ["12", "`"]),
+        ("actual", ["34"]),
+    ]
+    assert beside.stray == ()
+
+
 def test_cut_line_puts_each_word_in_one_place() -> None:
     lanes = (Lane(90.0, 108.0, ""), Lane(108.0, 150.0, ""))
     binding = Binding("two", ((BUDGET, lanes[0]), (ACTUAL, lanes[1])), 90.0)
