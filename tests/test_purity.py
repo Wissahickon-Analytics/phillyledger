@@ -30,6 +30,7 @@ PURE_IMPORTS: dict[str, tuple[str, ...]] = {
         "decimal.ROUND_HALF_EVEN",
         "decimal.localcontext",
         "enum.StrEnum",
+        "itertools.pairwise",
         "re.Match",
         "re.compile",
         "statistics.median",

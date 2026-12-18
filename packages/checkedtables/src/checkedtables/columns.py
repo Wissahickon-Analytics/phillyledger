@@ -3,6 +3,7 @@
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, replace
 from datetime import date
+from itertools import pairwise
 from re import compile
 from statistics import median
 
@@ -304,7 +305,8 @@ def bind_columns(
     candidates with the same caption and group the first declared binds.
 
     A page with no band draws no rule, as a scan does. There each group must print its regex
-    on one header line, once, and the groups take the order they print in, left to right. The
+    once, on one header line, or else stacked over two lines that follow each other, as
+    `_group_places` reads them. The groups take the order they print in, left to right. The
     k-th lane, from the left, that a caption several groups share binds to the group whose
     caption prints k-th from the left among them. So a page that prints two groups the other
     way round binds each fund column under the group printed over it, and the era's order then
@@ -631,14 +633,47 @@ def _group_places(era: Era, header: Sequence[Line]) -> dict[str, _Place]:
     """Return where each group of an era prints, for a group that prints once on the header.
 
     A group's regex is searched in each header line's words, joined by spaces. A group found on
-    no line, or found more than once, has no place, since its order across the page is then not
-    printed.
+    no line is then matched whole against the stacks of two lines that follow each other, as
+    `_stacked_in` cuts them: the scans of Table O-2 print "CURRENT PROJECTION" over "(OVER)
+    UNDER" (follow-up 3 of pull request 106). A group found nowhere, or found more than once,
+    has no place, since its order across the page is then not printed.
     """
     places: dict[str, _Place] = {}
     for group in dict.fromkeys(column.group for column in era.columns if column.group):
         found = [place for line in header for place in _found_in(group, line)]
+        if not found:
+            found = [
+                place
+                for upper, lower in pairwise(header)
+                for place in _stacked_in(group, upper)(lower)
+            ]
         if len(found) == 1:
             places[group] = found[0]
+    return places
+
+
+def _stacked_in(regex: str, upper: Line) -> Callable[[Line], list[_Place]]:
+    """Return the places where a regex prints whole over `upper` and the line under it.
+
+    A stack is a run of `upper`'s words, left to right, then the words of the line under it
+    whose horizontal middle is within the run's span, left to right. The regex must match the
+    whole stack, joined by spaces, so a run that holds a word more than the caption, or none of
+    the line under it, is no place. Each place is the middle of the run's span.
+    """
+    pattern = compile(regex)
+    words = upper.words
+
+    def places(lower: Line) -> list[_Place]:
+        found: list[_Place] = []
+        for start in range(len(words)):
+            for end in range(start, len(words)):
+                x0, x1 = words[start].box.x0, words[end].box.x1
+                under = [w for w in lower.words if x0 <= (w.box.x0 + w.box.x1) / 2 <= x1]
+                text = normalize_space(" ".join(w.text for w in (*words[start : end + 1], *under)))
+                if under and pattern.fullmatch(text):
+                    found.append(_Place((x0 + x1) / 2, text))
+        return found
+
     return places
 
 
