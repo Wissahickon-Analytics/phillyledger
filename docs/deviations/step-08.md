@@ -360,12 +360,22 @@ to `docs/plans/step-08.md`.
   of the four cash tables, 32 in all, with the page and the printed words, read on the page drawn
   at 200 dpi. A month printed without its day means its last day, and without its year the
   edition's fiscal year. Section 5.
-- **The zero rule** (S8-G, shape 13, decision 45). `CellRecords` gains `lone_zero_floor`, and
-  `floored` keeps a lone `0` of OCR confidence 50 or more, under the floor of 95, as an `Amount`
-  in a table whose `TableEntry.lone_zero_floor` says so, which is Table O-2 alone. `assemble` and
-  `verify_cell_provenance` apply it alike, and `check_all` gives a BLOCK `unproven_zero` for each
-  such cell that no exact BLOCK check reads and passes.
-  `test_a_faint_lone_zero_reads_only_when_an_exact_check_proves_it` plants faint zeros in a text
-  edition: a right zero passes, a wrong zero fails its difference and stops its edition, and a
-  zero whose exact checks miss an operand needs a reading. Table P-1 keeps its floor. Sections
-  3.1 and 3.2.
+- **The pinned rule** (S8-G, shape 13, decision 46, which replaced decision 45). `CellRecords`
+  gains `pinned_floor`, and `floored` keeps a cell under the floor of 95 whose words read as a
+  number, zero or not, as an `Amount` in a table whose `TableEntry.pinned_floor` says so: Table
+  O-2 and the four cash tables, at a least confidence of 0, since decision 46 sets none.
+  `assemble` and `verify_cell_provenance` apply it alike. `check_all` gives a BLOCK
+  `unpinned_value` on its row's page for each such cell that no `PASS` of a `BLOCK` check with a
+  bound of zero pins: the check reads it, and every other cell it reads is sure, read, corrected
+  or pinned the same way. A `WARN` check, a missing operand, a rounded check and an acknowledged
+  failure pin nothing. Words that read as no number, such as `O` or `7,4`, stay `Unreadable`,
+  and Table P-1 keeps its floor. A pinned cell keeps `Reading.DIRECT`, and its release row
+  matches a sure word's in every column: a run that plants Art Museum Subsidy's year to date
+  actual of FY2017 Q3 at confidence 80 and at 99 writes the same row, proof `ocr_arithmetic`
+  and check ids `departments_add_up,ytd_variance`, since no release column holds a confidence.
+  The build adds no column to tell them apart, a call the owner may overturn. The tests in
+  `tests/test_qcmr_obligations.py` and `tests/test_qcmr_cash.py` plant values under the floor in
+  text editions: a value alone pinned, a wrong value that fails and stops its edition, example
+  9's two values that pass only together and stay unpinned, a chain of two checks, a check that
+  misses an operand, and a value that only a `WARN` or rounded check reads. Sections 2.1, 2.2,
+  3.1, 3.2 and 9.
