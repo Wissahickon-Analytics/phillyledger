@@ -2,14 +2,22 @@
 # target and never a series key (design section 7.2): a cash row keys on its own line and names
 # the tax it reports.
 
+# The scans of FY2008 to FY2010 print the tax as "Property Taxes" (QCASH.md, section 6).
 [[tax]]
 id = "phl_tax_real_estate"
-names = [{ value = "Real Estate Tax" }]
+names = [
+  { value = "Real Estate Tax" },
+  { value = "Property Taxes", last_fy = 2010, tables = ["qcmr_cash_revenue"] },
+]
 
-# The cash page prints the City's net share as "Total Wage, Earnings, Net Profits".
+# The cash page prints the City's net share as "Total Wage, Earnings, Net Profits", and the scans
+# of FY2008 to FY2010 as "Wage, Earnings, NP Tax" (QCASH-Q29).
 [[tax]]
 id = "phl_tax_wage_earnings_net_profits"
-names = [{ value = "Wage, Earnings, Net Profits" }]
+names = [
+  { value = "Wage, Earnings, Net Profits" },
+  { value = "Wage, Earnings, NP Tax", last_fy = 2010, tables = ["qcmr_cash_revenue"] },
+]
 
 [[tax]]
 id = "phl_tax_realty_transfer"
@@ -19,9 +27,14 @@ names = [{ value = "Realty Transfer Tax" }]
 id = "phl_tax_sales"
 names = [{ value = "Sales Tax" }]
 
+# The scans through FY2012 Q1 print the tax by its old name, "Business Privilege Tax" (QCASH.md,
+# section 6).
 [[tax]]
 id = "phl_tax_business_income_receipts"
-names = [{ value = "Business Income & Receipts Tax" }]
+names = [
+  { value = "Business Income & Receipts Tax" },
+  { value = "Business Privilege Tax", last_fy = 2012, tables = ["qcmr_cash_revenue"] },
+]
 
 # The Philadelphia Beverage Tax, which the cash page prints from FY2017 Q1.
 [[tax]]

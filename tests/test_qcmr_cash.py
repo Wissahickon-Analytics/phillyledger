@@ -415,6 +415,9 @@ def with_expense_captions_changed(page: Page, change: str) -> Page:
             return without(page, lambda word: word == vouchers)
 
 
+LEGACY_SPAN = "2007-07-01 to 2010-06-30"
+
+
 @pytest.mark.parametrize("change", ["prints_mergers", "no_vouchers"])
 def test_the_expense_grid_follows_its_own_captions_alone(change: str) -> None:
     for end in ("2014-03-31", "2016-09-30", "2020-09-30", "2026-06-30"):
@@ -422,12 +425,22 @@ def test_the_expense_grid_follows_its_own_captions_alone(change: str) -> None:
         page, page_two = pages_of(BY_EDITION[edition])
         changed = with_expense_captions_changed(page, change)
         doc = Document(versions()[edition].sha256, (changed, page_two))
-        result = parse(EXPENSE, doc, context(edition, EXPENSE))
-        assert isinstance(result, Failed), (end, result)
-        assert [(f.severity, f.code, f.message) for f in result.findings] == [
-            (Severity.BLOCK, "era_not_found", "the header prints no era's whole signature")
-        ], end
+        # The balance lines print under the expense captions, and their era of FY2008 to
+        # FY2010 is told by Mergers there too (shape 11).
+        moved = (EXPENSE, LIFECYCLE) if change == "prints_mergers" else (EXPENSE,)
+        for table in moved:
+            result = parse(table, doc, context(edition, table))
+            assert isinstance(result, Failed), (end, table, result)
+            era = "with_mergers" if table == EXPENSE else "with_year"
+            expected = (
+                (Severity.BLOCK, "era_out_of_range", f"era {era} covers {LEGACY_SPAN}, not {end}")
+                if change == "prints_mergers"
+                else (Severity.BLOCK, "era_not_found", "the header prints no era's whole signature")
+            )
+            assert [(f.severity, f.code, f.message) for f in result.findings] == [expected], end
         for table in (REVENUE, LIFECYCLE, BALANCES):
+            if table in moved:
+                continue
             other = parse(table, doc, context(edition, table))
             assert isinstance(other, Parsed), (end, table, other)
             assert other.findings == (), (end, table)
