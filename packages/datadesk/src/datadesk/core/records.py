@@ -30,6 +30,18 @@ from datadesk.core.domain import Period
 _CUTOFF_MONTH = compile(r"(\d{4})-(0[1-9]|1[0-2])")
 
 
+def _names_a_month(value: str) -> bool:
+    """Return whether a CUTOFF value is ``YYYY-MM`` of a month whose last day a date can hold.
+
+    Year 0 and December of 9999 fit the pattern, and `scope_for` could not date either
+    (follow-up 1 of pull request 111).
+    """
+    if (found := _CUTOFF_MONTH.fullmatch(value)) is None:
+        return False
+    year, month = int(found.group(1)), int(found.group(2))
+    return year >= 1 and (year, month) != (9999, 12)
+
+
 class NoteKind(StrEnum):
     """What an edition note says about its file.
 
@@ -105,7 +117,7 @@ class EditionNote:
         """Refuse a row on a note of another kind than BLANK_CELL, and a cutoff with no month."""
         if self.row is not None and self.kind is not NoteKind.BLANK_CELL:
             raise ValueError(f"the {self.kind} note {self.id} names a row")
-        if self.kind is NoteKind.CUTOFF and not _CUTOFF_MONTH.fullmatch(self.value):
+        if self.kind is NoteKind.CUTOFF and not _names_a_month(self.value):
             raise ValueError(f"the cutoff note {self.id} names no month as YYYY-MM: {self.value!r}")
 
 
