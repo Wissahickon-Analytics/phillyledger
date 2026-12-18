@@ -2238,9 +2238,18 @@ def bind_by_position(era: Era, lanes: Sequence[Lane]) -> Binding | Finding: ...
     # count, else a BLOCK finding lane_count_differs. The lanes keep empty captions.
 def cut_line(line: Line, binding: Binding, prefix: tuple[Word, ...]) -> RawRow: ...
     # label words: right edge at or left of label_right; any other word goes to the first bound
-    # lane that holds its right edge; the rest is stray, and so are the words of a lane that
-    # holds only mark words, which then holds no cell (step 8, S8-D). Each word lands in one
-    # place.
+    # lane that holds its right edge, or whose right edge it passes by no more than one glyph
+    # of the word, its width over its count of characters (step 8, S8-G); the rest is stray,
+    # and so are the words of a lane that holds only mark words, which then holds no cell
+    # (step 8, S8-D). Each word lands in one place. A lane ends at the rightmost edge of the
+    # cells that seed it, and a row whose last word holds a letter seeds none, so such a row's
+    # cells may end a little past their lanes. The Pension row of Table O-2 on page 18 of the
+    # scan of FY2012 Q1 ends in an OCR "o", and its year to date target ends 0.38 points past
+    # its lane, so it fell in the next lane. Of the words on the 1,208 pages that `datadesk
+    # check` cuts, 26 end less than 3.64 points past a lane's edge, each 0.01 to 0.48 past,
+    # all on the scans of Table O-2; the next is the stray backtick of FY2025 Q3's cash page,
+    # 3.64 past against its width of 1.71. The rule changes 22 of the 34,075 lines cut, all
+    # on those scans.
 
 
 # checkedtables/pipeline.py

@@ -363,6 +363,28 @@ def test_a_lane_that_holds_only_marks_holds_no_cell_and_its_marks_are_stray() ->
     assert beside.stray == ()
 
 
+def test_a_word_that_ends_past_its_lane_by_up_to_one_of_its_glyphs_is_in_that_lane() -> None:
+    lanes = (Lane(90.0, 108.0, ""), Lane(108.0, 150.0, ""))
+    binding = Binding("two", ((BUDGET, lanes[0]), (ACTUAL, lanes[1])), 90.0)
+    page = page_from_text("Parks         (12)   (34)", SHA, 1)
+
+    def cut(by: float) -> tuple[list[tuple[str, list[str]]], list[str]]:
+        words = tuple(
+            replace(word, box=replace(word.box, x0=word.box.x0 + by, x1=word.box.x1 + by))
+            if word.text != "Parks"
+            else word
+            for word in page.words
+        )
+        row = cut_line(page_lines(replace(page, words=words)).lines[0], binding, ())
+        cells = [(name, [word.text for word in words]) for name, words in row.cells]
+        return cells, [word.text for word in row.stray]
+
+    assert cut(0.0) == ([("budget", ["(12)"]), ("actual", ["(34)"])], [])
+    assert cut(0.4) == ([("budget", ["(12)"]), ("actual", ["(34)"])], [])
+    assert cut(5.9) == ([("budget", ["(12)"]), ("actual", ["(34)"])], [])
+    assert cut(6.1) == ([("budget", []), ("actual", ["(12)"])], ["(34)"])
+
+
 def test_cut_line_puts_each_word_in_one_place() -> None:
     lanes = (Lane(90.0, 108.0, ""), Lane(108.0, 150.0, ""))
     binding = Binding("two", ((BUDGET, lanes[0]), (ACTUAL, lanes[1])), 90.0)

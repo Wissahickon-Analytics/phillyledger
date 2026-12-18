@@ -417,3 +417,23 @@ to `docs/plans/step-08.md`.
   `heading_mismatch` stays: a HEADER_MISPRINT note would say the page prints a wrong year,
   which it does not. No text edition's row changes (the release dry run of the build).
   `test_every_row_of_table_o2_on_the_scans_binds_but_the_shaded_rows_of_fy2008_q1` holds it.
+- **A word that ends a little past its lane is that lane's** (S8-G). `cut_line` put a word in
+  the first lane that holds its right edge. A lane ends at the rightmost edge of the cells that
+  seed it, and a row whose last word holds a letter seeds none, so such a row's cells can end a
+  little past their lanes. The Pension row of Table O-2 on page 18 of FY2012 Q1 ends in an OCR
+  "o", and its year to date target, `(7,841,215)`, ends 0.38 points past its lane. It fell in
+  the actual's lane, the actual's word fell in the variance's, and the target read as blank. A
+  word now goes to the first lane whose right edge it is at, before or past by no more than one
+  glyph of the word, its width over its count of characters. A spy on `datadesk check` measured
+  every word near a lane's edge on the 1,208 pages it cuts: 26 words end 0.01 to 0.48 points
+  past an edge, all on the scans of Table O-2, and the next, the stray backtick of FY2025 Q3's
+  cash page, ends 3.64 past against its width of 1.71. A rule for a parenthesised number alone
+  would move 5 of the 26, since 21 print no parentheses. A second spy cut each of the 34,075 lines
+  by both rules: 22 lines change, all on the scans of Table O-2 of FY2008 Q1 and Q2, FY2009 Q1
+  to Q4 and FY2012 Q1, and no line of a text edition. Twenty are the rows where a blank cell sat
+  beside a two-word unreadable cell, and the other two are FY2008 Q1's shaded Prisons row and a
+  line of its page 23 that binds no row. FY2012 Q1's Table O-2 gate now passes. The other rows
+  now hold the values OCR read where they held a blank, and some of those values fail a check or
+  wait for a reading. Two tests fail on the old rule:
+  `test_a_word_that_ends_past_its_lane_by_up_to_one_of_its_glyphs_is_in_that_lane` and
+  `test_the_pension_row_of_fy2012_q1_holds_each_word_in_the_column_printed_over_it`. Section 3.1.

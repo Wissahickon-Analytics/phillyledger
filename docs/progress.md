@@ -721,7 +721,9 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   (December 17 and 18, 2026, `step-08/g-scans`). The 104 word fixtures are in. Every cash table of
   the 26 scans parses with the era its captions print, the legacy eras through FY2010 Q4, and all
   26 scans' Table O-2 parse with the form their captions print, FY2013 Q2 by the second lane rule
-  of a skewed page. Every O-2 row of the scans binds through the registry and the rows file but
+  of a skewed page. A word that ends past its lane by no more than one of its glyphs is that
+  lane's, so 20 rows of the scans' Table O-2, FY2012 Q1's Pension row among them, hold each value
+  under its caption. Every O-2 row of the scans binds through the registry and the rows file but
   the seven shaded rows of FY2008 Q1 whose labels OCR does not read, and Human Services'
   divisions under one of them. Eight scans carry CUTOFF notes, 32 in all. The pinned rule of
   decision 46 is built for Table O-2 and the four cash tables. Cells under the floor that no check

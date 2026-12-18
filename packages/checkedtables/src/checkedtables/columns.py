@@ -137,7 +137,8 @@ class Lane:
     ----------
     x0, x1 : float
         The left and right edges. A word is in the lane when its right edge is after `x0` and
-        at or before `x1`, since numbers print right-aligned.
+        at or before `x1`, since numbers print right-aligned, or past `x1` by no more than one
+        of its glyphs (`cut_line`).
     caption : str
         The header words over the lane, top to bottom. Empty until `bind_columns` reads them.
     """
@@ -448,10 +449,17 @@ def cut_line(line: Line, binding: Binding, prefix: tuple[Word, ...]) -> RawRow:
     -------
     RawRow
         The row. A word whose right edge is at or left of ``binding.label_right`` is a label
-        word. Any other word goes to the first bound lane that holds its right edge, or is
-        stray. A lane whose words are all mark words holds no cell, and its words are stray
-        too, as the lone backtick of Sales Tax in the Not Accrued lane of a cash page (QCASH
-        fact 9 of step 8). So every word of the line is in exactly one place.
+        word. Any other word goes to the first bound lane whose `x0` its right edge is after
+        and whose `x1` it is at or before, or past by no more than one glyph of the word, its
+        width over its count of characters. Otherwise it is stray. A lane ends at the
+        rightmost edge of the cells that seed it, and a row whose last word holds a letter
+        seeds none, so such a row's cells may end a little past their lanes. The Pension row
+        of Table O-2 on page 18 of the scan of FY2012 Q1 ends in an OCR "o", and its year to
+        date target ends 0.38 points past its lane. A lane whose words are all mark words
+        holds no cell, and its words are stray too, as the lone backtick of Sales Tax in the
+        Not Accrued lane of a cash page (QCASH fact 9 of step 8), which ends 3.64 points past
+        the lane before it, more than its own width of 1.71. So every word of the line is in
+        exactly one place.
     """
     label: list[Word] = []
     stray: list[Word] = []
@@ -464,7 +472,7 @@ def cut_line(line: Line, binding: Binding, prefix: tuple[Word, ...]) -> RawRow:
             (
                 column.name
                 for column, lane in binding.columns
-                if lane is not None and lane.x0 < word.box.x1 <= lane.x1
+                if lane is not None and lane.x0 < word.box.x1 <= lane.x1 + _glyph(word)
             ),
             None,
         )
@@ -495,6 +503,14 @@ def _block(code: str, subject: str, message: str) -> Finding:
 
 def _height(word: Word) -> float:
     return word.box.bottom - word.box.top
+
+
+def _glyph(word: Word) -> float:
+    """Return the width of one glyph of a word, its box's width over its count of characters.
+
+    A word with no text, which a page may hold, counts as one glyph.
+    """
+    return (word.box.x1 - word.box.x0) / max(len(word.text), 1)
 
 
 def _seeds(line: Line) -> list[Box]:

@@ -332,6 +332,27 @@ def test_each_column_of_the_skewed_scan_of_fy2013_q2_is_one_lane() -> None:
         assert len(lanes) == 9, page.number
 
 
+def test_the_pension_row_of_fy2012_q1_holds_each_word_in_the_column_printed_over_it() -> None:
+    (run,) = [run for run in SCANS if run.edition == "qcmr:2011-09-30:none"]
+    (row,) = [
+        row
+        for row in scan_table(run).rows
+        if row.key == RowKey.of(dept="phl_dept_finance_employee_benefits", line="pension")
+    ]
+    page = fixture_page(stem(run.edition, 18))
+    at = {word.ref: round(word.box.x0, 1) for word in page.words}
+    cells = dict(zip(FORMS[run.o2_form], row.cells, strict=True))
+    for column, printed, x0 in (
+        ("ytd_target", "-7841215", 304.5),
+        ("ytd_actual", "-7841215", 352.1),
+        ("ytd_variance", "0", 425.3),
+    ):
+        cell = cells[column]
+        assert isinstance(cell, Amount), (column, cell)
+        assert cell.printed == Decimal(printed), column
+        assert [at[ref] for ref in cell.words] == [x0], column
+
+
 # FY2008 Q1 shades the row of each department with a forecast deficit, and OCR reads the label
 # of seven of them as no words or as words of the shade: Historical Commission and Human
 # Services on page 23, and Information Services, Managing Director (MDO), Office of Supportive
