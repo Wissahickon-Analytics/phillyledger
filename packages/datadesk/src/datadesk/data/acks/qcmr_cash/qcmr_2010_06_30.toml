@@ -1,7 +1,7 @@
 [[acknowledgment]]
-id = "qcmr-cash-fy2010-q4-advances-misc-payments-labor-obligations-budget"
+id = "qcmr-cash-fy2010-q4-budget-obligations"
 kind = "layout_exception"
-reason = "On page 70, Advances, Subsidies prints 25.0 as its budget, and the parts the check adds (Total 24.2, vouchers payable 0.0, mergers 0.0) come to 24.2, a residual of 0.8. This edition is actual through June 30, so Total is the whole year's spending, and Budget Obligations prints the year's budget, which spending and accruals need not reach. Every operand reads on the crop as parsed."
+reason = "On page 70, Budget Obligations is not Total plus V.P., Encumbrances and Mergers on 12 lines of the expense grid: Advances, Subsidies 25.0 against 24.2; Contributions, Indemnities 128.1 against 128.5; Current Year Appropriation 3,722.1 against 3,728.6; Debt Service-Long Term 102.9 against 101.1; Debt Service-Short Term 5.0 against 4.5; Employee Benefits 498.1 against 491.0; Interfund Charges 28.5 against 27.6; Materials, Equipment 75.4 against 73.7; Payroll 1,381.3 against 1,352.7; Pension 350.1 against 347.4; Prior Year Encumbrances 161.3 against 135.3; Purchase of Services 1,127.7 against 1,177.9. FY2010 Q4 is the only legacy edition actual through June 30, as its page prints \"Actual through June\". FY2008 Q4 prints \"Actual as of May 2008\" and FY2009 Q4 \"Actual thru May\", and both hold the relation on every line. Here Budget Obligations prints the year's budget beside the year's actual obligations, so the relation does not hold by design in this edition. The checks are declared from the era and the period and cannot see the cutoff, so no rule is written for one edition. Every operand reads on the crop as parsed."
 reviewed_by = "S8-G"
 reviewed_on = 2026-12-18
 
@@ -20,13 +20,6 @@ reviewed_on = 2026-12-18
     ["qcmr_cash_expense", "grid=expense|line=advances_misc_payments_labor_obligations", "vouchers_payable", "0.0"],
   ]
 
-[[acknowledgment]]
-id = "qcmr-cash-fy2010-q4-contributions-indemnities-budget"
-kind = "layout_exception"
-reason = "On page 70, Contributions, Indemnities prints 128.1 as its budget, and the parts the check adds (Total 127.3, vouchers payable 1.2, encumbrances 0.0, mergers 0.0) come to 128.5, a residual of -0.4. This edition is actual through June 30, so Total is the whole year's spending, and Budget Obligations prints the year's budget, which spending and accruals need not reach. Every operand reads on the crop as parsed."
-reviewed_by = "S8-G"
-reviewed_on = 2026-12-18
-
   [[acknowledgment.expects]]
   doc_sha256 = "9c3262df400d83fc6aa10ae22bacf69ea763b4eb903fa38f267295e5a2096787"
   check = "budget_adds_total_and_accruals"
@@ -42,13 +35,6 @@ reviewed_on = 2026-12-18
     ["qcmr_cash_expense", "grid=expense|line=contributions_indemnities", "total", "127.3"],
     ["qcmr_cash_expense", "grid=expense|line=contributions_indemnities", "vouchers_payable", "1.2"],
   ]
-
-[[acknowledgment]]
-id = "qcmr-cash-fy2010-q4-current-year-appropriation-budget"
-kind = "layout_exception"
-reason = "On page 70, Current Year Appropriation prints 3,722.1 as its budget, and the parts the check adds (Total 3,432.1, vouchers payable 159.7, encumbrances 136.8, mergers 0.0) come to 3,728.6, a residual of -6.5. This edition is actual through June 30, so Total is the whole year's spending, and Budget Obligations prints the year's budget, which spending and accruals need not reach. Every operand reads on the crop as parsed."
-reviewed_by = "S8-G"
-reviewed_on = 2026-12-18
 
   [[acknowledgment.expects]]
   doc_sha256 = "9c3262df400d83fc6aa10ae22bacf69ea763b4eb903fa38f267295e5a2096787"
@@ -66,13 +52,6 @@ reviewed_on = 2026-12-18
     ["qcmr_cash_expense", "grid=expense|line=current_year_appropriation", "vouchers_payable", "159.7"],
   ]
 
-[[acknowledgment]]
-id = "qcmr-cash-fy2010-q4-debt-service-long-term-budget"
-kind = "layout_exception"
-reason = "On page 70, Debt Service-Long Term prints 102.9 as its budget, and the parts the check adds (Total 101.1, vouchers payable 0.0, encumbrances 0.0, mergers 0.0) come to 101.1, a residual of 1.8. This edition is actual through June 30, so Total is the whole year's spending, and Budget Obligations prints the year's budget, which spending and accruals need not reach. Every operand reads on the crop as parsed."
-reviewed_by = "S8-G"
-reviewed_on = 2026-12-18
-
   [[acknowledgment.expects]]
   doc_sha256 = "9c3262df400d83fc6aa10ae22bacf69ea763b4eb903fa38f267295e5a2096787"
   check = "budget_adds_total_and_accruals"
@@ -89,13 +68,6 @@ reviewed_on = 2026-12-18
     ["qcmr_cash_expense", "grid=expense|line=debt_service_long_term", "vouchers_payable", "0.0"],
   ]
 
-[[acknowledgment]]
-id = "qcmr-cash-fy2010-q4-debt-service-short-term-budget"
-kind = "layout_exception"
-reason = "On page 70, Debt Service-Short Term prints 5.0 as its budget, and the parts the check adds (Total 4.5, mergers 0.0) come to 4.5, a residual of 0.5. This edition is actual through June 30, so Total is the whole year's spending, and Budget Obligations prints the year's budget, which spending and accruals need not reach. Every operand reads on the crop as parsed."
-reviewed_by = "S8-G"
-reviewed_on = 2026-12-18
-
   [[acknowledgment.expects]]
   doc_sha256 = "9c3262df400d83fc6aa10ae22bacf69ea763b4eb903fa38f267295e5a2096787"
   check = "budget_adds_total_and_accruals"
@@ -109,13 +81,6 @@ reviewed_on = 2026-12-18
     ["qcmr_cash_expense", "grid=expense|line=debt_service_short_term", "mergers", "0.0"],
     ["qcmr_cash_expense", "grid=expense|line=debt_service_short_term", "total", "4.5"],
   ]
-
-[[acknowledgment]]
-id = "qcmr-cash-fy2010-q4-employee-benefits-budget"
-kind = "layout_exception"
-reason = "On page 70, Employee Benefits prints 498.1 as its budget, and the parts the check adds (Total 471.3, vouchers payable 19.7, encumbrances 0.0, mergers 0.0) come to 491.0, a residual of 7.1. This edition is actual through June 30, so Total is the whole year's spending, and Budget Obligations prints the year's budget, which spending and accruals need not reach. Every operand reads on the crop as parsed."
-reviewed_by = "S8-G"
-reviewed_on = 2026-12-18
 
   [[acknowledgment.expects]]
   doc_sha256 = "9c3262df400d83fc6aa10ae22bacf69ea763b4eb903fa38f267295e5a2096787"
@@ -133,13 +98,6 @@ reviewed_on = 2026-12-18
     ["qcmr_cash_expense", "grid=expense|line=employee_benefits", "vouchers_payable", "19.7"],
   ]
 
-[[acknowledgment]]
-id = "qcmr-cash-fy2010-q4-interfund-charges-budget"
-kind = "layout_exception"
-reason = "On page 70, Interfund Charges prints 28.5 as its budget, and the parts the check adds (Total 1.3, vouchers payable 26.3, encumbrances 0.0, mergers 0.0) come to 27.6, a residual of 0.9. This edition is actual through June 30, so Total is the whole year's spending, and Budget Obligations prints the year's budget, which spending and accruals need not reach. Every operand reads on the crop as parsed."
-reviewed_by = "S8-G"
-reviewed_on = 2026-12-18
-
   [[acknowledgment.expects]]
   doc_sha256 = "9c3262df400d83fc6aa10ae22bacf69ea763b4eb903fa38f267295e5a2096787"
   check = "budget_adds_total_and_accruals"
@@ -155,13 +113,6 @@ reviewed_on = 2026-12-18
     ["qcmr_cash_expense", "grid=expense|line=interfund_charges", "total", "1.3"],
     ["qcmr_cash_expense", "grid=expense|line=interfund_charges", "vouchers_payable", "26.3"],
   ]
-
-[[acknowledgment]]
-id = "qcmr-cash-fy2010-q4-materials-equipment-budget"
-kind = "layout_exception"
-reason = "On page 70, Materials, Equipment prints 75.4 as its budget, and the parts the check adds (Total 61.1, vouchers payable 5.8, encumbrances 6.8, mergers 0.0) come to 73.7, a residual of 1.7. This edition is actual through June 30, so Total is the whole year's spending, and Budget Obligations prints the year's budget, which spending and accruals need not reach. Every operand reads on the crop as parsed."
-reviewed_by = "S8-G"
-reviewed_on = 2026-12-18
 
   [[acknowledgment.expects]]
   doc_sha256 = "9c3262df400d83fc6aa10ae22bacf69ea763b4eb903fa38f267295e5a2096787"
@@ -179,13 +130,6 @@ reviewed_on = 2026-12-18
     ["qcmr_cash_expense", "grid=expense|line=materials_equipment", "vouchers_payable", "5.8"],
   ]
 
-[[acknowledgment]]
-id = "qcmr-cash-fy2010-q4-payroll-budget"
-kind = "layout_exception"
-reason = "On page 70, Payroll prints 1,381.3 as its budget, and the parts the check adds (Total 1,323.8, vouchers payable 28.9, encumbrances 0.0, mergers 0.0) come to 1,352.7, a residual of 28.6. This edition is actual through June 30, so Total is the whole year's spending, and Budget Obligations prints the year's budget, which spending and accruals need not reach. Every operand reads on the crop as parsed."
-reviewed_by = "S8-G"
-reviewed_on = 2026-12-18
-
   [[acknowledgment.expects]]
   doc_sha256 = "9c3262df400d83fc6aa10ae22bacf69ea763b4eb903fa38f267295e5a2096787"
   check = "budget_adds_total_and_accruals"
@@ -202,13 +146,6 @@ reviewed_on = 2026-12-18
     ["qcmr_cash_expense", "grid=expense|line=payroll", "vouchers_payable", "28.9"],
   ]
 
-[[acknowledgment]]
-id = "qcmr-cash-fy2010-q4-pension-budget"
-kind = "layout_exception"
-reason = "On page 70, Pension prints 350.1 as its budget, and the parts the check adds (Total 347.4, vouchers payable 0.0, mergers 0.0) come to 347.4, a residual of 2.7. This edition is actual through June 30, so Total is the whole year's spending, and Budget Obligations prints the year's budget, which spending and accruals need not reach. Every operand reads on the crop as parsed."
-reviewed_by = "S8-G"
-reviewed_on = 2026-12-18
-
   [[acknowledgment.expects]]
   doc_sha256 = "9c3262df400d83fc6aa10ae22bacf69ea763b4eb903fa38f267295e5a2096787"
   check = "budget_adds_total_and_accruals"
@@ -223,13 +160,6 @@ reviewed_on = 2026-12-18
     ["qcmr_cash_expense", "grid=expense|line=pension", "total", "347.4"],
     ["qcmr_cash_expense", "grid=expense|line=pension", "vouchers_payable", "0.0"],
   ]
-
-[[acknowledgment]]
-id = "qcmr-cash-fy2010-q4-prior-year-encumbrances-budget"
-kind = "layout_exception"
-reason = "On page 70, Prior Year Encumbrances prints 161.3 as its budget, and the parts the check adds (Total 135.3, vouchers payable 0.0, encumbrances 0.0, mergers 0.0) come to 135.3, a residual of 26.0. This edition is actual through June 30, so Total is the whole year's spending, and Budget Obligations prints the year's budget, which spending and accruals need not reach. Every operand reads on the crop as parsed."
-reviewed_by = "S8-G"
-reviewed_on = 2026-12-18
 
   [[acknowledgment.expects]]
   doc_sha256 = "9c3262df400d83fc6aa10ae22bacf69ea763b4eb903fa38f267295e5a2096787"
@@ -246,13 +176,6 @@ reviewed_on = 2026-12-18
     ["qcmr_cash_expense", "grid=expense|line=prior_year_encumbrances", "total", "135.3"],
     ["qcmr_cash_expense", "grid=expense|line=prior_year_encumbrances", "vouchers_payable", "0.0"],
   ]
-
-[[acknowledgment]]
-id = "qcmr-cash-fy2010-q4-purchase-of-services-budget"
-kind = "layout_exception"
-reason = "On page 70, Purchase of Services prints 1,127.7 as its budget, and the parts the check adds (Total 970.1, vouchers payable 77.8, encumbrances 130.0, mergers 0.0) come to 1,177.9, a residual of -50.2. This edition is actual through June 30, so Total is the whole year's spending, and Budget Obligations prints the year's budget, which spending and accruals need not reach. Every operand reads on the crop as parsed."
-reviewed_by = "S8-G"
-reviewed_on = 2026-12-18
 
   [[acknowledgment.expects]]
   doc_sha256 = "9c3262df400d83fc6aa10ae22bacf69ea763b4eb903fa38f267295e5a2096787"
