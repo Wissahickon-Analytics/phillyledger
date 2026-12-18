@@ -8,6 +8,8 @@ from pathlib import Path
 
 from packages.checkedtables.tests.ink import misplaced
 from packages.datadesk.tests.fixtures.o2 import RUNS, O2Run
+from packages.datadesk.tests.fixtures.scans import RUNS as SCANS
+from packages.datadesk.tests.fixtures.scans import ScanRun
 from tests.test_p1_pages import fixture_page
 from tests.test_registry_data import versions
 from tests.test_table_catalog import declared_rows, scopes
@@ -18,7 +20,7 @@ from checkedtables.pipeline import CutPages
 from checkedtables.refs import Sha256
 from checkedtables.table import RowKey, Table
 from checkedtables.words import Document, Page
-from datadesk.core.context import ParseContext, Parsed, ParseResult, RepoSnapshot
+from datadesk.core.context import Failed, ParseContext, Parsed, ParseResult, RepoSnapshot
 from datadesk.core.measures import (
     Derived,
     Meaning,
@@ -263,6 +265,52 @@ def test_the_captions_choose_the_form_of_table_o2() -> None:
         assert tuple(column.name for column in table.columns) == FORMS[era], edition
         assert {page.binding.era for page in cut.pages} == {era}, edition
         assert len(table.rows) == 98, edition
+
+
+# The kit anchors each lane at its leftmost right edge. On the scan of FY2013 Q2, page 19 prints
+# the "0" of Art Museum Subsidy 3.6 points left of the other cells of the projection's
+# difference from the adopted budget, so the closing parentheses of six negatives fall past the
+# anchor's reach, OCR's median word height of 5.9 points, and open a lane of their own. A second
+# lane rule waits for the owner (risk 4).
+SPLIT_LANE = "qcmr:2012-12-31:none"
+
+
+def scan_parsed(run: ScanRun) -> ParseResult:
+    sha = versions()[run.edition].sha256
+    pages = tuple(fixture_page(stem(run.edition, number)) for number in run.o2_pages)
+    return parse(Document(sha, pages), context(run.edition))
+
+
+def test_the_captions_choose_the_form_of_table_o2_on_the_scans() -> None:
+    forms = {}
+    for run in SCANS:
+        result = scan_parsed(run)
+        if run.edition == SPLIT_LANE:
+            assert isinstance(result, Failed), result
+            assert [(f.code, f.page) for f in result.findings] == [
+                ("lane_unclaimed", run.o2_pages[0])
+            ]
+            continue
+        assert isinstance(result, Parsed), (run.edition, result)
+        (table,), (cut,) = result.tables, result.cuts
+        assert table.era == run.o2_form, run.edition
+        assert tuple(column.name for column in table.columns) == FORMS[run.o2_form], run.edition
+        assert cut.pages and {page.number for page in cut.pages} <= set(run.o2_pages)
+        for page in cut.pages:
+            assert page.binding.era == run.o2_form, (run.edition, page.number)
+            bound = tuple(spec.name for spec, lane in page.binding.columns if lane is not None)
+            assert bound == FORMS[run.o2_form], (run.edition, page.number)
+        forms[run.edition.split(":")[1]] = len(table.columns)
+    assert forms["2010-06-30"] == 9
+    assert {end: n for end, n in forms.items() if end.endswith("-06-30")} == {
+        "2008-06-30": 9,
+        "2009-06-30": 9,
+        "2010-06-30": 9,
+        "2011-06-30": 6,
+        "2012-06-30": 6,
+        "2013-06-30": 6,
+    }
+    assert {n for end, n in forms.items() if not end.endswith("-06-30")} == {9}
 
 
 def retitled(page: Page, words: dict[str, str]) -> Page:

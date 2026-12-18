@@ -5,19 +5,21 @@ from dataclasses import replace
 from datetime import UTC, date, datetime
 from decimal import Decimal
 from functools import cache
-from re import search
+from re import fullmatch, search
 
 import pytest
 from packages.checkedtables.tests.ink import misplaced, row_refs
 from packages.datadesk.tests.fixtures.cash import RUNS, CashRun
+from packages.datadesk.tests.fixtures.scans import RUNS as SCANS
+from packages.datadesk.tests.fixtures.scans import ScanRun
 from tests.test_p1_pages import fixture_page
-from tests.test_positions_release import rows_of
+from tests.test_positions_release import measures_of, rows_of
 from tests.test_qcmr_obligations import edition_of, repo, stem
 from tests.test_registry_data import versions
 from tests.test_table_catalog import declared_rows
 
 from checkedtables.cells import Amount, Blank, Cell
-from checkedtables.lines import Line, group_lines
+from checkedtables.lines import Line, group_lines, page_lines
 from checkedtables.pipeline import CutPages
 from checkedtables.refs import WordRef
 from checkedtables.table import RowKey, Severity, Table
@@ -32,13 +34,14 @@ from datadesk.core.context import (
     ParseResult,
     RepoSnapshot,
 )
+from datadesk.core.measures import Stated, measure_for, period_of, scope_for
 from datadesk.core.parse_plan import ParseJob, parse_context, run_parse_job
 from datadesk.core.records import EditionNote, NoteKind, RecordsFile, RepoRecords
 from datadesk.core.release.encode import decode_parquet
 from datadesk.core.release.plan import ReleaseInputs, ReleasePlanned, plan_release
 from datadesk.core.release.rows import ReleaseRow
 from datadesk.core.tables.catalog import entry
-from datadesk.core.tables.qcmr_cash import BALANCES, EXPENSE, LIFECYCLE, REVENUE
+from datadesk.core.tables.qcmr_cash import BALANCES, EXPENSE, LIFECYCLE, REVENUE, printed_cutoff
 from datadesk.core.vocab import Kind
 from phillyledger.manifest import ReleaseId
 
@@ -868,3 +871,297 @@ def test_a_margin_digit_changes_no_number() -> None:
             labels = [row.label.text for row in built.rows]
             assert labels == [row.label.text for row in original.rows], (run.edition, table)
     assert printed == [end_of(run.edition) for run in RUNS[:37]]
+
+
+SCAN_BY_EDITION = {run.edition: run for run in SCANS}
+SCAN_COLUMNS = {
+    "legacy": (*MONTHS, "total", "accrued", "under_over", "budget"),
+    "with_mergers": (*MONTHS, "total", "vouchers_payable", "encumbrances", "mergers", "budget"),
+    "with_year": (*MONTHS, "total"),
+    "middle": COLUMNS["middle"],
+    "no_mergers": COLUMNS["no_mergers"],
+    "monthly": MONTHS,
+    "fund_balances": MONTHS,
+}
+# QCASH-Q16, risk 6: the sideways page number prints in the margin, alone on a line or before
+# a row's label, as "-40-", "41 Payroll" and the "49" beside Interfund Charges in FY2008 Q4.
+PAGE_NUMBER = r"-?\d{1,2}-?"
+PAGE_NUMBERS_OF_THE_SCANS = 45
+
+
+def scan_pages(run: ScanRun) -> tuple[Page, ...]:
+    return tuple(fixture_page(stem(run.edition, number)) for number in run.cash_pages)
+
+
+def scan_document(run: ScanRun) -> Document:
+    return Document(versions()[run.edition].sha256, scan_pages(run))
+
+
+@cache
+def scan_parsed(edition: str, table: str) -> ParseResult:
+    return parse(table, scan_document(SCAN_BY_EDITION[edition]), context(edition, table))
+
+
+def scan_eras(run: ScanRun) -> dict[str, str]:
+    return {**dict(zip(PAGE_ONE, run.cash_eras, strict=True)), BALANCES: "fund_balances"}
+
+
+def scan_table(edition: str, table: str) -> Table:
+    result = scan_parsed(edition, table)
+    assert isinstance(result, Parsed), (edition, table, result)
+    (built,) = result.tables
+    return built
+
+
+def revenue_caption_words(page: Page) -> tuple[Word, frozenset[Word]]:
+    """Return the Total caption of the revenue grid and the caption words right of it."""
+    lines = lines_of(page)
+    last = next(at for at, line in enumerate(lines) if line.text == "REVENUES")
+    first = next(
+        at
+        for at, line in enumerate(lines)
+        if search(r"(?:Actual|Projection)s? (?:as|thru|through)", line.text)
+    )
+    captions = words_of(lines[first + 1 : last])
+    (total,) = (word for word in captions if word.text == "Total")
+    return total, frozenset(word for word in captions if word.box.x0 > total.box.x1)
+
+
+def with_scan_revenue_captions_of(edition: str, other: str) -> Document:
+    """Swap the year captions of the revenue grid, moved so that the two Totals meet."""
+    sha = versions()[edition].sha256
+    page, page_two = scan_pages(SCAN_BY_EDITION[edition])
+    total, own = revenue_caption_words(page)
+    donor_total, donor = revenue_caption_words(scan_pages(SCAN_BY_EDITION[other])[0])
+    dx, dy = total.box.x0 - donor_total.box.x0, total.box.top - donor_total.box.top
+    start = len(page.words)
+    given = tuple(
+        replace(
+            word,
+            ref=replace(word.ref, doc_sha256=sha, page=page.number, index=start + at),
+            box=replace(
+                word.box,
+                x0=word.box.x0 + dx,
+                x1=word.box.x1 + dx,
+                top=word.box.top + dy,
+                bottom=word.box.bottom + dy,
+            ),
+        )
+        for at, word in enumerate(sorted(donor, key=lambda w: w.ref.index))
+    )
+    words = (*(word for word in page.words if word not in own), *given)
+    return Document(sha, (replace(page, words=words), page_two))
+
+
+def test_each_scan_takes_its_cash_eras_from_its_captions() -> None:
+    assert len(SCANS) == 26
+    for run in SCANS:
+        for table, era in scan_eras(run).items():
+            result = scan_parsed(run.edition, table)
+            assert isinstance(result, Parsed), (run.edition, table, result)
+            built, (cut,) = scan_table(run.edition, table), result.cuts
+            assert built.era == era, (run.edition, table)
+            assert tuple(column.name for column in built.columns) == SCAN_COLUMNS[era]
+            page = run.cash_pages[1] if table == BALANCES else run.cash_pages[0]
+            assert built.pages == (page,), (run.edition, table)
+            (bound_page,) = cut.pages
+            assert bound_page.binding.era == era, (run.edition, table)
+            bound = tuple(spec.name for spec, lane in bound_page.binding.columns if lane)
+            assert bound == SCAN_COLUMNS[era], (run.edition, table)
+    june, september = edition_of("2010-06-30"), edition_of("2010-09-30")
+    for edition, donor, era, span in (
+        (june, september, "middle", "2010-07-01 to 2016-06-30, not 2010-06-30"),
+        (september, june, "legacy", "2007-07-01 to 2010-06-30, not 2010-09-30"),
+    ):
+        doc = with_scan_revenue_captions_of(edition, donor)
+        result = parse(REVENUE, doc, context(edition, REVENUE))
+        assert isinstance(result, Failed), (edition, result)
+        assert [(f.severity, f.code, f.message) for f in result.findings] == [
+            (Severity.BLOCK, "era_out_of_range", f"era {era} covers {span}")
+        ], edition
+        for table in (EXPENSE, LIFECYCLE, BALANCES):
+            assert parse(table, doc, context(edition, table)) == scan_parsed(edition, table)
+
+
+def scan_cells(edition: str) -> list[tuple[str, str, str, Kind, date]]:
+    """Return the kind and period end that each stated cell of a scan's four tables takes.
+
+    The scans' rows hold unreadable cells until part two reads them, so the cells are dated
+    as `to_release_rows` dates them, by the scope that the edition's CUTOFF notes give.
+    """
+    notes = tuple(note for file in repo().records.files for note in file.notes)
+    found = []
+    for table in TABLES:
+        built = scan_table(edition, table)
+        printed = frozenset(column.name for column in built.columns if column.printed)
+        scope, _ = scope_for(versions()[edition], built.id, printed, notes)
+        measures = measures_of(built, scope)
+        for row in built.rows:
+            for column in built.columns:
+                meaning = measure_for(measures, row.key, column.name).meaning
+                if isinstance(meaning, Stated):
+                    end = period_of(meaning, scope).end
+                    found.append((table, str(row.key), column.name, meaning.kind, end))
+    return found
+
+
+def scan_kind_and_end(
+    table: str, key: str, column: str, fiscal_year: int, cutoff: date
+) -> tuple[Kind, date]:
+    if column in MONTHS:
+        month = MONTHS.index(column) + 1
+        opening = table == LIFECYCLE and key == str(OPENING)
+        end = month_end(fiscal_year, month - 1 if opening else month)
+        if opening and month == 1:
+            end = date(fiscal_year - 1, 6, 30)
+    elif table == LIFECYCLE and key == str(OPENING):
+        end = date(fiscal_year - 1, 6, 30)
+    else:
+        end = date(fiscal_year, 6, 30)
+    return (Kind.ACTUAL if end <= cutoff else Kind.PROJECTION), end
+
+
+def test_every_scan_cash_month_is_actual_only_up_to_the_printed_cutoff() -> None:
+    for run in SCANS:
+        page = page_lines(scan_pages(run)[0])
+        fiscal_year = fiscal_year_of(run.edition)
+        assert printed_cutoff(page.lines, fiscal_year) == run.actual_through, run.edition
+        assert run.printed_cutoff in " ".join(line.text for line in page.lines), run.edition
+        cells = scan_cells(run.edition)
+        assert {table for table, *_ in cells} == set(TABLES), run.edition
+        for table, key, column, kind, end in cells:
+            if kind is Kind.BUDGET or column == "estimate":
+                assert kind is {"budget": Kind.BUDGET, "estimate": Kind.PROJECTION}.get(column)
+                continue
+            expected = scan_kind_and_end(table, key, column, fiscal_year, run.actual_through)
+            assert (kind, end) == expected, (run.edition, table, key, column)
+    june = {
+        (table, key, kind)
+        for table, key, column, kind, _ in scan_cells(edition_of("2008-06-30"))
+        if column == "m12"
+    }
+    assert (LIFECYCLE, str(OPENING), Kind.ACTUAL) in june
+    assert {kind for table, key, kind in june if key != str(OPENING)} == {Kind.PROJECTION}
+    may = edition_of("2013-06-30")
+    page_two = SCAN_BY_EDITION[may].cash_pages[1]
+    found = [(f.severity, f.code, f.page) for f in scan_parsed(may, BALANCES).findings]
+    assert (Severity.WARN, "cutoff_differs", page_two) in found
+    balances = {kind for table, *_, kind, _ in scan_cells(may) if table == BALANCES}
+    assert balances == {Kind.ACTUAL}
+
+
+def without_cutoffs() -> RepoSnapshot:
+    files = tuple(
+        replace(file, notes=tuple(n for n in file.notes if n.kind is not NoteKind.CUTOFF))
+        for file in repo().records.files
+    )
+    return replace(repo(), records=RepoRecords(files))
+
+
+def test_a_scan_cutoff_that_no_record_explains_stops_its_edition() -> None:
+    notes = [
+        note
+        for file in repo().records.files
+        for note in file.notes
+        if note.kind is NoteKind.CUTOFF and note.table in TABLES
+    ]
+    moved = {
+        run.edition
+        for run in SCANS
+        if run.actual_through != date.fromisoformat(end_of(run.edition))
+    }
+    assert len(moved) == 8
+    assert sorted((versions_by_sha()[n.doc_sha256], n.table) for n in notes) == sorted(
+        (edition, table) for edition in moved for table in TABLES
+    )
+    snapshot = without_cutoffs()
+    for run in SCANS:
+        doc = scan_document(run)
+        heading = []
+        for table in TABLES:
+            result = parse(table, doc, context(run.edition, table, snapshot))
+            found = [f for f in result.findings if f.code == "heading_mismatch"]
+            heading.extend(
+                (f.severity, f.page, run.actual_through.isoformat() in f.message) for f in found
+            )
+            assert [f.code for f in scan_parsed(run.edition, table).findings].count(
+                "heading_mismatch"
+            ) == 0
+        expected = [(Severity.BLOCK, run.cash_pages[0], True)] * 4 if run.edition in moved else []
+        assert heading == expected, run.edition
+
+
+def versions_by_sha() -> dict[str, str]:
+    return {version.sha256: edition for edition, version in versions().items()}
+
+
+@pytest.mark.parametrize(("printed", "damaged"), [("December", "Decemher"), ("31,", "32,")])
+def test_a_damaged_printed_cutoff_is_a_finding(printed: str, damaged: str) -> None:
+    run = SCAN_BY_EDITION[edition_of("2012-12-31")]
+    page, page_two = scan_pages(run)
+    (line,) = (line for line in lines_of(page) if line.text.startswith("Projection as of"))
+    refs = {word.ref for word in line.words if word.text == printed}
+    assert len(refs) == 1
+    words = tuple(replace(w, text=damaged) if w.ref in refs else w for w in page.words)
+    doc = Document(versions()[run.edition].sha256, (replace(page, words=words), page_two))
+    for table in TABLES:
+        result = parse(table, doc, context(run.edition, table))
+        found = [
+            (f.severity, f.code, f.page) for f in result.findings if f.code == "heading_mismatch"
+        ]
+        assert found == [(Severity.BLOCK, "heading_mismatch", page.number)], table
+        (message,) = [f.message for f in result.findings if f.code == "heading_mismatch"]
+        assert "names no day" in message and damaged in message, table
+
+
+def test_page_2_must_print_the_captions_of_all_twelve_months() -> None:
+    for end in ("2008-12-31", "2013-12-31"):
+        run = SCAN_BY_EDITION[edition_of(end)]
+        page, page_two = scan_pages(run)
+        march = [w for w in page_two.words if w.text in ("Mar", "March") and w.box.top < 200]
+        assert len(march) == 1, end
+        bare = replace(page_two, words=tuple(w for w in page_two.words if w not in march))
+        doc = Document(versions()[run.edition].sha256, (page, bare))
+        result = parse(BALANCES, doc, context(run.edition, BALANCES))
+        assert isinstance(result, Failed), (end, result)
+        assert [f.code for f in result.findings] == ["balance_page_not_found"], end
+
+
+def page_numbers(page: Page) -> frozenset[Word]:
+    return frozenset(
+        line.words[0] for line in lines_of(page) if fullmatch(PAGE_NUMBER, line.words[0].text)
+    )
+
+
+def test_no_page_number_of_a_scan_joins_a_cash_row() -> None:
+    joined = []
+    for run in SCANS:
+        pages = scan_pages(run)
+        numbers = [page_numbers(page) for page in pages]
+        bare = tuple(
+            replace(page, words=tuple(word for word in page.words if word not in found))
+            for page, found in zip(pages, numbers, strict=True)
+        )
+        doc = Document(versions()[run.edition].sha256, bare)
+        for table in TABLES:
+            result = parse(table, doc, context(run.edition, table))
+            assert isinstance(result, Parsed), (run.edition, table)
+            original = scan_parsed(run.edition, table)
+            assert [f.code for f in result.findings] == [f.code for f in original.findings]
+            (built,) = result.tables
+            original_table = scan_table(run.edition, table)
+            assert values(built) == values(original_table), (run.edition, table)
+            labels = [row.label.text for row in built.rows]
+            assert labels == [row.label.text for row in original_table.rows], (run.edition, table)
+        joined.append(sum(map(len, numbers)))
+    assert sum(joined) == PAGE_NUMBERS_OF_THE_SCANS
+    fy2008_q4 = scan_pages(SCAN_BY_EDITION[edition_of("2008-06-30")])[0]
+    (margin,) = (word for word in page_numbers(fy2008_q4) if word.text == "49")
+    (line,) = (line for line in lines_of(fy2008_q4) if margin in line.words)
+    assert line.text.startswith("49 Interfund Charges")
+    interfund = next(
+        row
+        for row in scan_table(edition_of("2008-06-30"), EXPENSE).rows
+        if "Interfund" in row.label.text
+    )
+    assert margin.ref not in {ref for cell in interfund.cells for ref in cell_refs(cell)}

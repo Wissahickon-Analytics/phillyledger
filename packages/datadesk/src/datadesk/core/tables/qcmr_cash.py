@@ -447,7 +447,8 @@ def find_balance_page(
     """Return page 2, the page right after page 1's run, found by its rows (QCASH-Q38).
 
     The page must print a General line with values, then a TOTAL FUND EQUITY line with values,
-    and the lines above General must print the captions of the ``fund_balances`` era. Its title
+    and the lines above General must print the captions of all twelve months (follow-up 4 of
+    pull request 109). Its title
     is never read, so a damaged or missing caption does not lose it. The parse then matches its
     rows to the schema, so a page that lacks one gives ``missing_row``.
 
@@ -466,7 +467,7 @@ def find_balance_page(
         if general is not None and has_values(lines[general]):
             above = lines_text(lines[:general])
             below = lines[general + 1 :]
-            if all(compile(pattern).search(above) for pattern in BALANCE_ERAS[0].signature) and any(
+            if all(pattern.search(above) for pattern in _MONTH_PATTERNS) and any(
                 _FUND_EQUITY.search(_unnumbered(line)) and has_values(line) for line in below
             ):
                 return after
@@ -580,10 +581,9 @@ def _page_two_findings(
     Page 1's cutoff dates both pages (a call of ``docs/plans/step-08.md``). Page 2's title of
     another fiscal year is a BLOCK ``heading_mismatch`` on page 2, and a title that prints no
     year is none, since some editions damage or drop page 2's title (QCASH-Q38). A cutoff that
-    page 2 prints
-    and that is not page 1's, as May 31, 2013 under page 1's June 30, 2013 in FY2013 Q4 (fact
-    4), is a WARN ``cutoff_differs`` on page 2, which names both (follow-up 14 of pull request
-    109). The scans of FY2008 to FY2011 Q3 print no cutoff on page 2.
+    page 2 prints and that is not page 1's, as May 31, 2013 under page 1's June 30, 2013 in
+    FY2013 Q4 (fact 4), is a WARN ``cutoff_differs`` on page 2, which names both (follow-up 14
+    of pull request 109). The scans of FY2008 Q1 to FY2011 Q3 print no cutoff on page 2.
     """
     subject = f"{ctx.version.sha256[:8]}:{BALANCES}"
     sha = ctx.version.sha256
