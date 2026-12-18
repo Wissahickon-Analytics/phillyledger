@@ -1233,3 +1233,20 @@ def test_the_provision_for_labor_obligations_of_fy2013_adds_into_total_disbursem
         lines = sum(got[(key, column)] or Decimal(0) for key in PRIOR_YEAR_LINES)
         by_line = Decimal(appropriation) + Decimal(provision) + lines
         assert abs(by_line - Decimal(total)) <= Decimal("0.05") * 5
+
+
+def test_fy2013_q3_asks_no_estimate_of_the_provision_for_labor_obligations() -> None:
+    # Page 65 prints nothing past the provision's Total, as it prints nothing past the Total of
+    # the two prior-year lines, so the estimate's sum holds only in the lines that print one.
+    edition = edition_of("2013-03-31")
+    doc = scan_document(SCAN_BY_EDITION[edition])
+    documents = [run_parse_job(job(edition, t), doc, context(edition, t)) for t in TABLES]
+    (checked,) = checked_of(documents).values()
+    estimated = {
+        result.key.row
+        for result in checked.report.results
+        if result.key.check_id == "estimate_adds_total_and_accruals"
+    }
+    assert APPROPRIATION in estimated
+    assert LABOR_PROVISION not in estimated
+    assert [r.key.row for r in checked.gate.blocking if r.key.row == LABOR_PROVISION] == []

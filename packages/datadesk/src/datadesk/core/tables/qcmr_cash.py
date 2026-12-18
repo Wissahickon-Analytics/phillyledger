@@ -873,9 +873,10 @@ def expense_checks(era: str, period: Period) -> CheckSet:
     """Declare the sums of the expense grid, each within 0.05 for each printed number (shape 9).
 
     In every line the twelve months add to Total. In every line that prints an estimate, it is
-    Total plus vouchers payable and encumbrances, and the two prior-year lines and TOTAL
-    DISBURSEMENTS print none. Current Year Appropriation adds its classes in every column, and
-    TOTAL DISBURSEMENTS adds it and the two prior-year lines in the months and Total.
+    Total plus vouchers payable and encumbrances, and the two prior-year lines, FY2013's
+    provision for labor obligations and TOTAL DISBURSEMENTS print none (page 65 of FY2013 Q3).
+    Current Year Appropriation adds its classes in every column, and TOTAL DISBURSEMENTS adds
+    it, the provision and the two prior-year lines in the months and Total.
 
     The scans of FY2008 to FY2010 print the budget in place of the estimate. It is Total plus
     vouchers payable, encumbrances and Mergers in every line but Prior Year Vouchers Payable,
@@ -888,7 +889,7 @@ def expense_checks(era: str, period: Period) -> CheckSet:
     unestimated = tuple(
         _key("expense", line)
         for line in (
-            *(() if legacy else ("prior_year_encumbrances",)),
+            *(() if legacy else ("prior_year_encumbrances", "provision_for_labor_obligations")),
             "prior_year_vouchers_payable",
             "total_disbursements",
         )
