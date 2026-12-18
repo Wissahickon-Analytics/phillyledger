@@ -69,7 +69,7 @@ def assemble(
     as `floored` leaves it: one that reads as an `Amount`, a `Dash` or a `NotApplicable` and
     holds an OCR word under the records' floor is `Unreadable` with "low_confidence", whether
     no reading covers it or its reading is refused or stale (design section 8.3, F027, F028),
-    unless it is a lone ``0`` that the records' zero floor keeps (decision 45).
+    unless it is a number that the records' pinned floor keeps for a check (decision 46).
 
     Parameters
     ----------
@@ -196,18 +196,18 @@ def _read(
     A record that is refused or stale leaves the cell as the floor leaves it, so an OCR word
     under the floor never reads as a number without a record that applies (F028).
     """
-    floor, lone_zero = records.confidence_floor, records.lone_zero_floor
+    floor, pinned_floor = records.confidence_floor, records.pinned_floor
     match found:
         case None:
-            return _Step(floored(cell, words, floor, lone_zero))
+            return _Step(floored(cell, words, floor, pinned_floor))
         case Finding():
-            return _Step(floored(cell, words, floor, lone_zero), (found,))
+            return _Step(floored(cell, words, floor, pinned_floor), (found,))
         case ReviewedReading() | CorrectedReading():
             refused = _count_refusal(cell, spec, found)
             applied = apply_reading(cell, words, source, found) if refused is None else refused
             match applied:
                 case Finding():
-                    return _Step(floored(cell, words, floor, lone_zero), (applied,))
+                    return _Step(floored(cell, words, floor, pinned_floor), (applied,))
                 case Amount() | Dash() | NotApplicable() | Blank() | Unreadable() | Text():
                     return _Step(applied, used=(found.id,))
                 case _:

@@ -21,7 +21,7 @@ from checkedtables.records import (
     ReviewedReading,
     apply_reading,
     floored,
-    lone_zero_kept,
+    pinnable,
     reading_for,
 )
 from checkedtables.refs import Box, Sha256, WordRef
@@ -727,26 +727,50 @@ def test_floored_makes_a_number_dash_or_mark_with_a_word_under_the_floor_unreada
         assert floored(cell, (replace(word, confidence=95.0),), 95.0) == cell
 
 
-def test_floored_keeps_a_lone_zero_at_or_over_the_zero_floor_alone() -> None:
-    page = page_from_text("#ocr\n0 0.0 00 10 (0) O", SHA, PAGE)
+def test_floored_keeps_a_number_under_the_floor_at_or_over_the_pinned_floor() -> None:
+    page = page_from_text("#ocr\n0 0.0 (0) 10 1,912,500 (3,627) - N/A O o 7,4 1o4", SHA, PAGE)
+    numbers = {"0", "0.0", "(0)", "10", "1,912,500", "(3,627)"}
     for word in page.words:
-        for confidence in (49.9, 50.0, 94.9):
+        for confidence in (0.0, 12.5, 49.9, 94.9):
             low = replace(word, confidence=confidence)
-            cell = lex_cell((low,), COUNT, OCR)
-            kept = floored(cell, (low,), 95.0, lone_zero=50.0)
+            cell = lex_cell((low,), MONEY, OCR)
             plain = floored(cell, (low,), 95.0)
-            assert plain != cell or not isinstance(cell, Amount), word.text
-            if word.text == "0" and confidence >= 50.0:
-                assert kept == cell and isinstance(cell, Amount), (word.text, confidence)
-                assert lone_zero_kept(cell, (low,), 95.0, 50.0), (word.text, confidence)
+            assert isinstance(cell, Amount) is (word.text in numbers), word.text
+            if word.text in numbers:
+                assert floored(cell, (low,), 95.0, pinned_floor=0.0) == cell, word.text
+                assert pinnable(cell, (low,), 95.0, 0.0), word.text
+                assert isinstance(plain, Unreadable), word.text
             else:
-                assert kept == plain, (word.text, confidence)
-                assert not lone_zero_kept(cell, (low,), 95.0, 50.0), (word.text, confidence)
+                assert floored(cell, (low,), 95.0, pinned_floor=0.0) == plain, word.text
+                assert not pinnable(cell, (low,), 95.0, 0.0), word.text
+            under = confidence < 12.5
+            kept = floored(cell, (low,), 95.0, pinned_floor=12.5)
+            assert kept == (plain if under or word.text not in numbers else cell), word.text
+            assert pinnable(cell, (low,), 95.0, 12.5) is (word.text in numbers and not under)
         sure = replace(word, confidence=95.0)
-        cell = lex_cell((sure,), COUNT, OCR)
-        assert not lone_zero_kept(cell, (sure,), 95.0, 50.0), word.text
-    with pytest.raises(ValueError, match="zero floor"):
-        CellRecords((), (), 95.0, lone_zero_floor=96.0)
+        cell = lex_cell((sure,), MONEY, OCR)
+        assert floored(cell, (sure,), 95.0, pinned_floor=0.0) == cell, word.text
+        assert not pinnable(cell, (sure,), 95.0, 0.0), word.text
+
+
+def test_a_value_that_a_record_gave_or_a_text_layer_prints_is_never_pinnable() -> None:
+    ocr = page_from_text("#ocr\n1,912,500", SHA, PAGE).words
+    low = tuple(replace(word, confidence=40.0) for word in ocr)
+    cell = lex_cell(low, MONEY, OCR)
+    assert isinstance(cell, Amount)
+    assert pinnable(cell, low, 95.0, 0.0)
+    reviewed_cell = apply_reading(cell, low, OCR, record("1,912,500", "1912500", low))
+    assert isinstance(reviewed_cell, Amount)
+    assert not pinnable(reviewed_cell, low, 95.0, 0.0)
+    layer = page_from_text("1,912,500", SHA, PAGE).words
+    assert not pinnable(lex_cell(layer, MONEY, TEXT_LAYER), layer, 95.0, 0.0)
+
+
+def test_the_pinned_floor_is_never_over_the_confidence_floor() -> None:
+    assert CellRecords((), (), 95.0, pinned_floor=95.0).pinned_floor == 95.0
+    assert CellRecords((), (), 95.0).pinned_floor is None
+    with pytest.raises(ValueError, match="pinned floor"):
+        CellRecords((), (), 95.0, pinned_floor=95.1)
 
 
 def correction(

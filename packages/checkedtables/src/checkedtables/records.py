@@ -203,27 +203,27 @@ class CellRecords:
         The dash rules, already narrowed to the period of this edition.
     confidence_floor : float
         An OCR word with a confidence below it needs a reading.
-    lone_zero_floor : float or None
-        A cell whose one word is a lone ``0`` with a confidence at least this keeps its
-        `Amount` under `confidence_floor`, and a check must then prove it. None when the
-        document's table keeps every word under `confidence_floor` for a reading.
+    pinned_floor : float or None
+        An `Amount` with an OCR word under `confidence_floor` and none under this keeps its
+        value, as `pinnable` tells it, and a check must then pin it. None when the document's
+        table keeps every word under `confidence_floor` for a reading.
 
     Raises
     ------
     ValueError
         When two records share an id, whether readings, dash rules, or a reading and a dash
-        rule, or when the zero floor is over the confidence floor.
+        rule, or when the pinned floor is over the confidence floor.
     """
 
     readings: tuple[CellReading, ...]
     dash_rules: tuple[DashRule, ...]
     confidence_floor: float
-    lone_zero_floor: float | None = None
+    pinned_floor: float | None = None
 
     def __post_init__(self) -> None:
-        """Refuse an id that two of the records share, and a zero floor over the floor."""
-        if self.lone_zero_floor is not None and self.lone_zero_floor > self.confidence_floor:
-            message = f"the zero floor {self.lone_zero_floor} is over {self.confidence_floor}"
+        """Refuse an id that two of the records share, and a pinned floor over the floor."""
+        if self.pinned_floor is not None and self.pinned_floor > self.confidence_floor:
+            message = f"the pinned floor {self.pinned_floor} is over {self.confidence_floor}"
             raise ValueError(message)
         ids = (*(reading.id for reading in self.readings), *(rule.id for rule in self.dash_rules))
         repeated = sorted({id_ for id_ in ids if ids.count(id_) > 1})
@@ -477,18 +477,18 @@ def _corrected(
 
 
 def floored(
-    cell: Cell, words: Sequence[Word], floor: float, lone_zero: float | None = None
+    cell: Cell, words: Sequence[Word], floor: float, pinned_floor: float | None = None
 ) -> Cell:
     """Return a cell as the OCR confidence floor leaves it, when no reading accepted it.
 
     A cell that reads as an `Amount`, a `Dash` or a `NotApplicable`, and holds an OCR word whose
     confidence is under `floor`, is `Unreadable` with "low_confidence": such a word needs a
     reading before its cell reads as anything (design section 8.3, F027, F039). The one
-    exception is a cell that `lone_zero_kept` keeps, under a `lone_zero` floor that the table
-    sets, which stays an `Amount` until a check proves it (decision 45). Any other cell comes
-    back as it is.
+    exception is a number that `pinnable` keeps, under a `pinned_floor` that the table sets,
+    which stays an `Amount` until a check pins it or a reading reads it (decision 46). Any other
+    cell comes back as it is.
     """
-    if lone_zero is not None and lone_zero_kept(cell, words, floor, lone_zero):
+    if pinned_floor is not None and pinnable(cell, words, floor, pinned_floor):
         return cell
     low = any(word.confidence is not None and word.confidence < floor for word in words)
     if low and isinstance(cell, Amount | Dash | NotApplicable):
@@ -496,17 +496,16 @@ def floored(
     return cell
 
 
-def lone_zero_kept(cell: Cell, words: Sequence[Word], floor: float, lone_zero: float) -> bool:
-    """Return whether a cell is a lone ``0`` that the zero rule keeps under the floor.
+def pinnable(cell: Cell, words: Sequence[Word], floor: float, pinned_floor: float) -> bool:
+    """Return whether a cell is a number under the floor that the pinned rule keeps for a check.
 
-    The cell is an `Amount` of one OCR word that prints ``0`` alone, with no point, sign or
-    mark, and whose confidence is under `floor` and at least `lone_zero`. Textract is unsure of
-    many such zeros on the scans, and an exact check that reads one and passes proves it
-    (decision 45). ``0.0``, ``O`` and ``(0)`` are not lone zeros.
+    The cell is an `Amount` read from its own words, zero or not, with an OCR word whose
+    confidence is under `floor` and none under `pinned_floor`. An exact check that reads it and
+    passes pins it when every other cell the check reads is sure (decision 46). Words that read
+    as no number, such as ``O`` or ``7,4`` in a one-decimal column, a dash and a value that a
+    record gave are never pinnable.
     """
-    match cell, words:
-        case Amount(text="0", marks=()), (word,) if word.text == "0":
-            confidence = word.confidence
-            return confidence is not None and lone_zero <= confidence < floor
-        case _:
-            return False
+    if not isinstance(cell, Amount) or cell.reading is not Reading.DIRECT:
+        return False
+    confidences = [word.confidence for word in words if word.confidence is not None]
+    return any(each < floor for each in confidences) and min(confidences) >= pinned_floor

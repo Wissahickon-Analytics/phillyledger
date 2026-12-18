@@ -868,9 +868,10 @@ class CellRecords:
     readings: tuple[CellReading, ...]       # for this document only
     dash_rules: tuple[DashRule, ...]        # already narrowed to this edition's period
     confidence_floor: float                 # OCR words below it need a reading (change 4)
-    lone_zero_floor: float | None = None    # step 8 (S8-G), decision 45: a lone 0 at or over
-                                            # it keeps its Amount under the floor; None keeps
-                                            # none. ValueError when over confidence_floor
+    pinned_floor: float | None = None       # step 8 (S8-G), decision 46: an Amount with a
+                                            # word under the floor and none under this keeps
+                                            # its value for a check to pin; None keeps none.
+                                            # ValueError when over confidence_floor
 
     def __post_init__(self) -> None: ...    # ValueError: an id that two records share, two
                                             # readings, two dash rules, or one of each, since
@@ -1823,6 +1824,9 @@ class TableEntry:
     cross_checks: Callable[[Sequence[Table]], CheckSet] | None = None
         # checks between a family's tables in one file, from which tables they are; the cash
         # tables share qcmr_cash.cross_checks, and check_all runs it once an edition (S8-E)
+    pinned_floor: float | None = None
+        # decision 46: 0 for Table O-2 and the four cash tables, whose numbers under the floor
+        # keep their values until a check pins each; None keeps every such word for a reading
 
 
 TABLES: tuple[TableEntry, ...] = (
@@ -2389,15 +2393,16 @@ def apply_reading(cell: Cell, words: Sequence[Word], source: SourceKind,
     # "<doc sha8>:reading:<reading id>", or "<doc sha8>:correction:<record id>" for a
     # CorrectedReading. They have no table name for the form of Finding.subject.
 def floored(
-    cell: Cell, words: Sequence[Word], floor: float, lone_zero: float | None = None
+    cell: Cell, words: Sequence[Word], floor: float, pinned_floor: float | None = None
 ) -> Cell: ...
     # step 7 (S7-E): an Amount, a Dash or a NotApplicable that holds an OCR word whose
     # confidence is under `floor` is Unreadable("low_confidence"); any other cell is as it is.
     # assemble and verify_cell_provenance both call it, so they apply one floor (68-16).
-    # Step 8 (S8-G, shape 13, decision 45): a cell that lone_zero_kept keeps comes back as it is
-def lone_zero_kept(cell: Cell, words: Sequence[Word], floor: float, lone_zero: float) -> bool: ...
-    # an Amount of one OCR word "0", with no point, sign or mark, whose confidence is under
-    # `floor` and at least `lone_zero`. "0.0", "O" and "(0)" are not lone zeros
+    # Step 8 (S8-G, decision 46, the pinned rule): a cell that pinnable keeps comes back as it is
+def pinnable(cell: Cell, words: Sequence[Word], floor: float, pinned_floor: float) -> bool: ...
+    # an Amount read DIRECT from its words, zero or not, with an OCR word under `floor` and
+    # none under `pinned_floor`. A word that reads as no number ("O", "7,4" in a one-decimal
+    # column), a Dash, a NotApplicable and a reviewed or corrected Amount are never pinnable
 
 
 # checkedtables/rows.py
@@ -3359,13 +3364,19 @@ def check_all(parsed: Sequence[ParsedDocument], repo: RepoSnapshot) -> tuple[Che
     # sign, in its place, under the check's strict bound (step 8, S8-D, shape 9, 93-11). The
     # finding joins the report before any acknowledgment is matched, so no acknowledgment
     # covers an unproven_correction (decisions 36 and 42, section 16.4).
-    # Step 8 (S8-G, shape 13, decision 45): TableEntry.lone_zero_floor is 50 for Table O-2
-    # and None for every other table, and parse_context and verify_cell_provenance pass it
-    # on. Each Amount read DIRECT that lone_zero_kept keeps, with CONFIDENCE_FLOOR and the
-    # entry's zero floor, and that no PASS of a BLOCK check with a bound of zero reads, as its
-    # total or a part, is the BLOCK finding unproven_zero on the row's page, with the subject
-    # "<sha8>:<table id>:<row key>" and a message that opens with the column. A WARN check, a
-    # MISSING result and an acknowledged failure prove nothing, so such a cell needs a reading.
+    # Step 8 (S8-G, decision 46, the pinned rule): TableEntry.pinned_floor is 0 for Table O-2
+    # and the four cash tables, so no least confidence, and None for every other table, and
+    # parse_context and verify_cell_provenance pass it on. A cell that pinnable keeps, with
+    # CONFIDENCE_FLOOR and the entry's pinned floor, is faint. A PASS of a BLOCK check with a
+    # bound of zero pins a faint cell it reads, as its total or a part, when every other cell
+    # it reads is a word at or over the floor, a reading, a correction or a pinned cell, and
+    # pins are taken until no check pins another. Each faint cell left unpinned is the BLOCK
+    # finding unpinned_value on the row's page, with the subject "<sha8>:<table id>:<row key>"
+    # and a message that opens with the column, so it needs a reading. A WARN check, a check
+    # that misses an operand, a rounded check and an acknowledged failure pin nothing, and two
+    # faint cells that one check reads and nothing else pins both stay unpinned. A pinned cell
+    # keeps Reading.DIRECT, and the release shows it as any OCR value in a passing check
+    # (Proof.OCR_ARITHMETIC, its check_ids naming the checks).
     # unused_records of records_for the edition's file, narrowed by of_tables to the dataset's
     # tables, with the ids that its Parsed results used, joins the edition's report, so an
     # unused record stops its own dataset's edition alone, and a record of another table of
@@ -6013,7 +6024,7 @@ failed effect, a bug or the operator's stop, a `KeyboardInterrupt`.
 | Stale or refused reading (the text in its box changed, or the reading breaks section 16.2) | `Finding` (BLOCK) `stale_reading` or `reading_refused`; a cell under the floor stays `Unreadable` | the Build agent reads the crop again |
 | Two word sources disagree on a digit | `Finding` (BLOCK) `source_disagreement` | a `ReviewedReading` on the primary source |
 | A corrected cell that no passing check reads, that a `MISSING_TOTAL` or a `WARN` failure reads, or that is the total of a failure | `Finding` (BLOCK) `unproven_correction`, before any acknowledgment is matched (decisions 36 and 42) | the owner reads the crop again |
-| A lone `0` that OCR read under the floor and at or over the table's zero floor, and that no exact BLOCK check reads and passes | `Finding` (BLOCK) `unproven_zero` (decision 45) | a reading of the cell |
+| A number that OCR read under the floor, in Table O-2 or a cash table, that no exact BLOCK check pins: no passing check with a bound of zero reads it with every other cell sure, a reading, a correction or pinned | `Finding` (BLOCK) `unpinned_value` (decision 46) | a reading of the cell |
 | Unused record of any kind | `Finding` (BLOCK) `unused_record` | the owner removes or fixes it |
 | A declared page of a scan with no archived OCR envelope | `Finding` (BLOCK) `ocr_missing` on its edition alone | the owner runs `datadesk ocr --spend` |
 | An archived OCR envelope that its page refuses | `IntegrityError` | stop; never read again |

@@ -14,15 +14,17 @@ from packages.datadesk.tests.fixtures.scans import RUNS as SCANS
 from packages.datadesk.tests.fixtures.scans import ScanRun
 from tests.test_p1_pages import fixture_page
 from tests.test_positions_release import measures_of, rows_of
-from tests.test_qcmr_obligations import edition_of, repo, stem
+from tests.test_qcmr_obligations import as_ocr, edition_of, repo, stem, swaps_of
 from tests.test_registry_data import versions
 from tests.test_table_catalog import declared_rows
 
 from checkedtables.cells import Amount, Blank, Cell
+from checkedtables.checks.engine import Outcome
+from checkedtables.kinds import SourceKind
 from checkedtables.lines import Line, group_lines, page_lines
 from checkedtables.pipeline import CutPages
 from checkedtables.refs import WordRef
-from checkedtables.table import RowKey, Severity, Table
+from checkedtables.table import RowKey, Severity, Table, TableId
 from checkedtables.text import normalize_space
 from checkedtables.words import Document, Page, Word
 from datadesk.core.checks.run import CheckedEdition, check_all
@@ -841,6 +843,34 @@ def test_the_backtick_beside_sales_tax_is_a_mark_and_never_a_digit() -> None:
         assert isinstance(result, Parsed), end
         assert values(result.tables[0]) == values(built), end
     assert len(BACKTICKS) + 1 == 12
+
+
+def test_a_cash_value_under_the_floor_that_only_rounded_and_warn_checks_read_is_unpinned() -> None:
+    edition = RUNS[-1].edition
+    general = RowKey.of(grid="balances", line="general")
+    faint = swaps_of(table_of(edition, BALANCES), {(general, "m01"): ("2,026.5", 80.0)})
+    doc = Document(versions()[edition].sha256, as_ocr(pages_of(BY_EDITION[edition]), faint))
+    documents = [run_parse_job(job(edition, t), doc, context(edition, t)) for t in TABLES]
+    checked = checked_of(documents)[edition]
+    at = (TableId(BALANCES), general, "m01")
+    reading = [
+        result
+        for result in checked.report.results
+        if at in {(o.table, o.row, o.column) for o in (result.total, *result.parts)}
+    ]
+    assert {(r.key.check_id, r.outcome, r.severity) for r in reading} == {
+        ("funds_add_up", Outcome.PASS, Severity.BLOCK),
+        ("closing_is_general", Outcome.PASS, Severity.WARN),
+    }
+    assert {r.bound for r in reading} == {Decimal("0.5"), Decimal("0.1")}
+    (balances,) = [d for d in checked.parsed if d.table == BALANCES]
+    (table,) = balances.tables
+    (row,) = [row for row in table.rows if row.key == general]
+    (ref,) = faint
+    assert row.cells[0] == Amount(Decimal("2026.5"), "2,026.5", (ref,), SourceKind.OCR)
+    assert [(f.code, f.page, f.message.split(":")[0]) for f in checked.gate.findings] == [
+        ("unpinned_value", row.page, "m01")
+    ]
 
 
 def margin_digits(page: Page) -> frozenset[Word]:

@@ -1,6 +1,8 @@
 import hashlib
 import json
+from collections.abc import Sequence
 from dataclasses import replace
+from decimal import Decimal
 from functools import cache
 from importlib import import_module
 from itertools import pairwise
@@ -14,15 +16,24 @@ from tests.test_p1_pages import fixture_page
 from tests.test_registry_data import versions
 from tests.test_table_catalog import declared_rows, scopes
 
-from checkedtables.cells import Amount
+from checkedtables.cells import Amount, Cell, Reading
+from checkedtables.checks.dsl import EXACT, PerOperand, RowDifference, Tolerance, declare
+from checkedtables.checks.engine import Outcome, run_checks
 from checkedtables.kinds import SourceKind
 from checkedtables.lines import group_lines
 from checkedtables.pipeline import CutPages
-from checkedtables.refs import Sha256
-from checkedtables.table import RowKey, Table
+from checkedtables.refs import Sha256, WordRef
+from checkedtables.table import Finding, RowKey, Severity, Table, TableId
 from checkedtables.words import Document, Page
-from datadesk.core.checks.run import CheckedEdition, check_all
-from datadesk.core.context import Failed, ParseContext, Parsed, ParseResult, RepoSnapshot
+from datadesk.core.checks.run import CheckedEdition, check_all, unpinned_values
+from datadesk.core.context import (
+    Failed,
+    ParseContext,
+    Parsed,
+    ParsedDocument,
+    ParseResult,
+    RepoSnapshot,
+)
 from datadesk.core.measures import (
     Derived,
     Meaning,
@@ -481,24 +492,17 @@ def test_each_edition_alias_of_table_o2_holds_in_the_editions_that_print_it_alon
 
 
 ART_MUSEUM = RowKey.of(dept="phl_dept_art_museum")
+ATWATER_KENT = RowKey.of(dept="phl_dept_atwater_kent_museum")
 TOTAL = RowKey.of(line="total_general_fund")
+Planted = dict[tuple[RowKey, str], tuple[str, float]]
 
 
-def planted(edition: str, cells: dict[tuple[RowKey, str], tuple[str, float]]) -> Document:
-    """Read the pages as OCR that is sure of every word but the named cells' words.
+def as_ocr(pages: tuple[Page, ...], swaps: dict[WordRef, tuple[str, float]]) -> tuple[Page, ...]:
+    """Read the pages as OCR that is sure of every word but the swapped words.
 
-    Each named cell's word takes the text and the confidence given, as a scan could read it.
+    Each swapped word takes the text and the confidence given, as a scan could read it.
     """
-    table = table_of(edition)
-    names = [column.name for column in table.columns]
-    swaps = {}
-    for (key, column), (text, confidence) in cells.items():
-        (row,) = [row for row in table.rows if row.key == key]
-        cell = row.cells[names.index(column)]
-        assert isinstance(cell, Amount), (key, column)
-        (ref,) = cell.words
-        swaps[ref] = (text, confidence)
-    pages = tuple(
+    return tuple(
         replace(
             page,
             source=replace(page.source, kind=SourceKind.OCR),
@@ -515,17 +519,36 @@ def planted(edition: str, cells: dict[tuple[RowKey, str], tuple[str, float]]) ->
                 for word in page.words
             ),
         )
-        for page in pages_of(BY_EDITION[edition])
+        for page in pages
     )
+
+
+def swaps_of(table: Table, cells: Planted) -> dict[WordRef, tuple[str, float]]:
+    names = [column.name for column in table.columns]
+    swaps = {}
+    for (key, column), (text, confidence) in cells.items():
+        (row,) = [row for row in table.rows if row.key == key]
+        cell = row.cells[names.index(column)]
+        assert isinstance(cell, Amount), (key, column)
+        (ref,) = cell.words
+        swaps[ref] = (text, confidence)
+    return swaps
+
+
+def planted(edition: str, cells: Planted) -> Document:
+    pages = as_ocr(pages_of(BY_EDITION[edition]), swaps_of(table_of(edition), cells))
     return Document(versions()[edition].sha256, pages)
 
 
-def checked_o2(edition: str, doc: Document) -> CheckedEdition:
+def parsed_o2(edition: str, cells: Planted) -> ParsedDocument:
     job = ParseJob(versions()[edition].sha256, TABLE, ())
-    document = run_parse_job(job, doc, context(edition))
+    return run_parse_job(job, planted(edition, cells), context(edition))
+
+
+def checked_o2(edition: str, cells: Planted) -> CheckedEdition:
     (checked,) = [
         each
-        for each in check_all([document], repo())
+        for each in check_all([parsed_o2(edition, cells)], repo())
         if each.dataset == TABLE and each.version.edition.id() == edition
     ]
     return checked
@@ -535,27 +558,127 @@ def codes_of(checked: CheckedEdition) -> list[tuple[str, str]]:
     return sorted((f.code, f.subject.rsplit(":", 1)[-1]) for f in checked.gate.findings)
 
 
-def test_a_faint_lone_zero_reads_only_when_an_exact_check_proves_it() -> None:
+def unpinned(findings: Sequence[Finding]) -> list[tuple[RowKey, str]]:
+    return sorted(
+        (RowKey.parse(f.subject.rsplit(":", 1)[-1]), f.message.split(":")[0])
+        for f in findings
+        if f.code == "unpinned_value"
+    )
+
+
+def cell_at(checked: CheckedEdition, key: RowKey, column: str) -> Cell:
+    (table,) = checked.parsed[0].tables
+    (row,) = [row for row in table.rows if row.key == key]
+    return row.cells[[c.name for c in table.columns].index(column)]
+
+
+def test_a_value_under_the_floor_reads_when_one_passing_exact_check_pins_it() -> None:
+    for end, key, column in (
+        ("2017-03-31", ART_MUSEUM, "ytd_actual"),
+        ("2016-09-30", ART_MUSEUM, "ytd_variance"),
+        ("2019-12-31", ATWATER_KENT, "prior_actual"),
+    ):
+        edition = edition_of(end)
+        (row,) = [row for row in table_of(edition).rows if row.key == key]
+        printed = row.cells[[c.name for c in table_of(edition).columns].index(column)]
+        assert isinstance(printed, Amount)
+        for confidence in (3.0, 94.9):
+            checked = checked_o2(edition, {(key, column): (printed.text, confidence)})
+            assert checked.gate.passed, (end, confidence, codes_of(checked))
+            cell = cell_at(checked, key, column)
+            assert cell == replace(printed, source=SourceKind.OCR), (end, confidence)
+            assert isinstance(cell, Amount) and cell.reading is Reading.DIRECT
+
+
+def test_a_wrong_value_under_the_floor_fails_its_check_and_stops_its_edition() -> None:
     march = edition_of("2017-03-31")
-    variance = (ART_MUSEUM, "ytd_variance")
-    for confidence in (50.0, 94.9):
-        doc = planted(march, {variance: ("0", confidence)})
-        checked = checked_o2(march, doc)
-        assert checked.gate.passed, codes_of(checked)
-        (table,) = checked.parsed[0].tables
-        (row,) = [row for row in table.rows if row.key == ART_MUSEUM]
-        assert row.cells[3] == replace(table_of(march).rows[0].cells[3], source=SourceKind.OCR)
-    faint = checked_o2(march, planted(march, {variance: ("0", 49.9)}))
-    assert not faint.gate.passed
-    assert codes_of(faint) == [("unreadable_cell", str(ART_MUSEUM))]
-    wrong = checked_o2(march, planted(march, {(ART_MUSEUM, "ytd_target"): ("0", 80.0)}))
-    assert not wrong.gate.passed
-    assert codes_of(wrong) == [("unproven_zero", str(ART_MUSEUM))]
-    blocking = {(result.key.check_id, result.key.row) for result in wrong.gate.blocking}
-    assert ("ytd_variance", ART_MUSEUM) in blocking
-    unread = {(ART_MUSEUM, "ytd_actual"): ("1,912,500", 40.0), (TOTAL, "ytd_variance"): ("x", 40.0)}
-    alone = checked_o2(march, planted(march, {variance: ("0", 80.0), **unread}))
-    assert not alone.gate.passed
-    assert ("unproven_zero", str(ART_MUSEUM)) in codes_of(alone)
-    zero_findings = [f for f in alone.gate.findings if f.code == "unproven_zero"]
-    assert [f.message.split(":")[0] for f in zero_findings] == ["ytd_variance"]
+    for text in ("0", "1,912,600"):
+        wrong = checked_o2(march, {(ART_MUSEUM, "ytd_target"): (text, 80.0)})
+        assert not wrong.gate.passed, text
+        assert codes_of(wrong) == [("unpinned_value", str(ART_MUSEUM))], text
+        assert unpinned(wrong.gate.findings) == [(ART_MUSEUM, "ytd_target")], text
+        blocking = {(result.key.check_id, result.key.row) for result in wrong.gate.blocking}
+        assert {("ytd_variance", ART_MUSEUM), ("departments_add_up", TOTAL)} <= blocking, text
+
+
+def test_two_values_under_the_floor_that_pass_one_check_only_together_are_both_unpinned() -> None:
+    # Example 9 of decision 46: on page 20 of FY2008 Q2 the projection and the adopted budget of
+    # Art Museum Subsidy both read 2,500,000 under the floor, and the projection's difference
+    # from the adopted budget, 0, holds for any one value printed in both.
+    march = edition_of("2017-03-31")
+    unread = {
+        (TOTAL, "adopted"): ("x", 99.0),
+        (TOTAL, "projection"): ("x", 99.0),
+        (ART_MUSEUM, "projection_vs_target"): ("x", 99.0),
+    }
+    for text in ("2,550,000", "2,650,000"):
+        faint = {(ART_MUSEUM, "adopted"): (text, 70.0), (ART_MUSEUM, "projection"): (text, 70.0)}
+        checked = checked_o2(march, {**faint, **unread})
+        (both,) = [
+            result
+            for result in checked.report.results
+            if result.key.check_id == "projection_vs_adopted" and result.key.row == ART_MUSEUM
+        ]
+        assert both.outcome is Outcome.PASS and both.bound == 0, text
+        assert not checked.gate.passed, text
+        assert unpinned(checked.gate.findings) == [
+            (ART_MUSEUM, "adopted"),
+            (ART_MUSEUM, "projection"),
+        ], text
+
+
+def test_a_value_that_one_check_pins_pins_its_partner_in_another() -> None:
+    march = edition_of("2017-03-31")
+    faint = {
+        (ART_MUSEUM, "ytd_actual"): ("1,912,500", 60.0),
+        (ATWATER_KENT, "ytd_actual"): ("232,386", 60.0),
+        (ATWATER_KENT, "ytd_variance"): ("0", 60.0),
+    }
+    checked = checked_o2(march, faint)
+    assert checked.gate.passed, codes_of(checked)
+    planted_at = {(TableId(TABLE), key, column) for key, column in faint}
+    partner = (TableId(TABLE), ATWATER_KENT, "ytd_actual")
+    reading = [
+        result
+        for result in checked.report.results
+        if partner in {(o.table, o.row, o.column) for o in (result.total, *result.parts)}
+    ]
+    assert {result.key.check_id for result in reading} == {"ytd_variance", "departments_add_up"}
+    for result in reading:
+        assert result.outcome is Outcome.PASS and result.bound == 0
+        others = {(o.table, o.row, o.column) for o in (result.total, *result.parts)} - {partner}
+        assert others & planted_at, result.key
+
+
+def test_a_value_under_the_floor_whose_only_exact_check_misses_an_operand_is_unpinned() -> None:
+    december = edition_of("2019-12-31")
+    cells = {
+        (ATWATER_KENT, "prior_actual"): ("250,000", 90.0),
+        (ART_MUSEUM, "prior_actual"): ("x", 99.0),
+    }
+    checked = checked_o2(december, cells)
+    assert not checked.gate.passed
+    assert unpinned(checked.gate.findings) == [(ATWATER_KENT, "prior_actual")]
+    assert codes_of(checked) == [
+        ("unpinned_value", str(ATWATER_KENT)),
+        ("unreadable_cell", str(ART_MUSEUM)),
+    ]
+
+
+def test_a_warn_check_or_a_rounded_check_pins_nothing() -> None:
+    march = edition_of("2017-03-31")
+    document = parsed_o2(march, {(ART_MUSEUM, "ytd_actual"): ("1,912,500", 60.0)})
+    tables = document.tables
+
+    def unpinned_under(check: RowDifference, tolerance: Tolerance) -> list[tuple[RowKey, str]]:
+        report = run_checks(tables, (declare(TABLE, tolerance=tolerance).add(check),))
+        assert {result.outcome for result in report.results} == {Outcome.PASS}
+        return unpinned(unpinned_values([document], report))
+
+    sums = RowDifference(
+        "ytd_variance", minuend="ytd_target", subtrahend="ytd_actual", result="ytd_variance"
+    )
+    assert unpinned_under(sums, EXACT) == []
+    warned = replace(sums, severity=Severity.WARN)
+    assert unpinned_under(warned, EXACT) == [(ART_MUSEUM, "ytd_actual")]
+    assert unpinned_under(sums, PerOperand(Decimal(1))) == [(ART_MUSEUM, "ytd_actual")]
