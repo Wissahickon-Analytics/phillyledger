@@ -389,3 +389,30 @@ to `docs/plans/step-08.md`.
   FY2013 Q2's Table O-2 change. `test_a_column_that_drifts_down_a_skewed_page_is_one_lane_no_wider_than_twice_the_height`
   and `test_each_column_of_the_skewed_scan_of_fy2013_q2_is_one_lane` fail on the old rule.
   Section 3.1.
+- **Every row of the scans' Table O-2 binds but FY2008 Q1's shaded rows** (S8-G, decision 46's
+  "bind the rows first"). The registry gains 14 O-2 spellings of the scans, such as "Hero Award"
+  and "Sinking Fund (Debt Service)", each held to the years that the registry's name does not
+  bind, and 15 OCR-damaged
+  labels, each with the shas of its editions and what the page prints, read on the page drawn at
+  200 dpi. The O-2 dossier names no quirk for that damage; QPOS-Q09 is the same damage in Table
+  P-1. The rows file gains the departments that print only in the scans, the periods of the
+  departments the first scans do not print, FY2008's combined City Rep. / Commerce (QOBL-Q53),
+  five Streets divisions, Community Based Prevention Services, Anticipated Workforce Savings and
+  three provisions of the total in FY2013, and drops the scans' legend line, "Depts. with forecast
+  deficits greater than 1% ...". Three components print under another name before a year: the
+  Office of the Exec. Administrator (FY2008 to FY2013) and the Office of Court Administrator,
+  Contract Admin. & Program Evaluation (FY2008 to FY2012) and Performance Management &
+  Accountability, and Chronic Disease (FY2009 Q2 to Q4, 300,000 adopted) and Chronic Disease
+  Control (from FY2012 Q3, 2,950,411 adopted). No page says each pair is one line. The first
+  prior year actuals of the two new names, 24,196,169 and 1,338,609, are not the last
+  projections of the old, 22,107,250 and 1,830,180, and the two Chronic Disease names print two
+  years apart at ten times the size. So each is a row of its own, a call the owner may overturn.
+  FY2008 Q1 shades the rows of seven departments with a
+  forecast deficit, and OCR reads none of their labels, so they and Human Services' five
+  divisions stay `missing_row` until a record says what the page prints, and its Prisons row
+  binds the shade's words. The IAFF provision of FY2013 Q3 prints "Award under appeal" over the
+  four columns left of the adopted budget, which the cut reads as two text cells. FY2008 Q2's
+  O-2 page 20 prints a blurred FISCAL YEAR 2008 that OCR reads as 2003, so its
+  `heading_mismatch` stays: a HEADER_MISPRINT note would say the page prints a wrong year,
+  which it does not. No text edition's row changes (the release dry run of the build).
+  `test_every_row_of_table_o2_on_the_scans_binds_but_the_shaded_rows_of_fy2008_q1` holds it.

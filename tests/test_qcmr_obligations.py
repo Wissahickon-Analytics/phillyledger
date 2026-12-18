@@ -24,6 +24,7 @@ from checkedtables.lines import group_lines
 from checkedtables.pipeline import CutPages
 from checkedtables.refs import Sha256, WordRef
 from checkedtables.table import Finding, RowKey, Severity, Table, TableId
+from checkedtables.text import normalize_label
 from checkedtables.words import Document, Page
 from datadesk.core.checks.run import CheckedEdition, check_all, unpinned_values
 from datadesk.core.context import (
@@ -285,6 +286,13 @@ def scan_parsed(run: ScanRun) -> ParseResult:
     return parse(Document(sha, pages), context(run.edition))
 
 
+def scan_table(run: ScanRun) -> Table:
+    result = scan_parsed(run)
+    assert isinstance(result, Parsed), (run.edition, result)
+    (table,) = result.tables
+    return table
+
+
 def test_the_captions_choose_the_form_of_table_o2_on_the_scans() -> None:
     forms = {}
     for run in SCANS:
@@ -322,6 +330,56 @@ def test_each_column_of_the_skewed_scan_of_fy2013_q2_is_one_lane() -> None:
         lanes = [lane for _, lane in page.binding.columns]
         assert all(lane is not None for lane in lanes), page.number
         assert len(lanes) == 9, page.number
+
+
+# FY2008 Q1 shades the row of each department with a forecast deficit, and OCR reads the label
+# of seven of them as no words or as words of the shade: Historical Commission and Human
+# Services on page 23, and Information Services, Managing Director (MDO), Office of Supportive
+# Housing, Police and Public Property on page 24. Human Services' five divisions print under its
+# lost row, so they match no parent. Binding them needs a record of what the page prints.
+SHADED = {
+    "dept=phl_dept_historical_commission",
+    "dept=phl_dept_human_services",
+    "dept=phl_dept_human_services|line=administration_and_management",
+    "dept=phl_dept_human_services|line=contract_admin_and_program_evaluation",
+    "dept=phl_dept_human_services|line=juvenile_justice_services",
+    "dept=phl_dept_human_services|line=children_and_youth_child_welfare",
+    "dept=phl_dept_human_services|line=community_based_prevention_services",
+    "dept=phl_dept_managing_directors_office",
+    "dept=phl_dept_office_of_homeless_services",
+    "dept=phl_dept_office_of_innovation_and_technology",
+    "dept=phl_dept_police",
+    "dept=phl_dept_public_property",
+}
+
+
+def test_every_row_of_table_o2_on_the_scans_binds_but_the_shaded_rows_of_fy2008_q1() -> None:
+    for run in SCANS:
+        result = scan_parsed(run)
+        assert isinstance(result, Parsed), (run.edition, result)
+        missing = {f.subject.split(":", 2)[-1] for f in result.findings if f.code == "missing_row"}
+        unknown = sorted(
+            (f.page, f.subject.split(":", 2)[-1])
+            for f in result.findings
+            if f.code == "unknown_row"
+        )
+        if run.edition != "qcmr:2007-09-30:none":
+            assert (missing, unknown) == (set(), []), run.edition
+            continue
+        assert missing == SHADED
+        assert unknown == [
+            (23, ""),
+            (23, "Administration & Management"),
+            (23, "Children & Youth (Child Welfare)"),
+            (23, "Community Based Provention Services"),
+            (23, "Contract Admin. & Program Evaluation"),
+            (23, "Juvenile Justice Services"),
+            (24, ""),
+            (24, ""),
+            (24, ""),
+            (24, ""),
+            (24, "Information Mayors Office"),
+        ]
 
 
 def retitled(page: Page, words: dict[str, str]) -> Page:
@@ -464,6 +522,9 @@ def test_the_form_of_each_page_binds_each_of_its_columns_to_a_lane() -> None:
             )
 
 
+QUARTER_ENDS = ("03-31", "06-30", "09-30", "12-31")
+
+
 def test_each_edition_alias_of_table_o2_holds_in_the_editions_that_print_it_alone() -> None:
     by_sha = {version.sha256: name.split(":")[1] for name, version in versions().items()}
     held = {
@@ -477,14 +538,45 @@ def test_each_edition_alias_of_table_o2_holds_in_the_editions_that_print_it_alon
         "Creative Philadelphia": {"2025-03-31", "2025-06-30"},
         "Finance-Grant Match": {"2024-09-30"},
         "Finance-Federal Uncertainty": {"2025-06-30"},
+        "City Commerce": {"2007-09-30"},
+        "Clark of Quarter Sessions": {"2007-12-31"},
+        "Community Collage Subsidy": {"2007-12-31"},
+        "Flast Management": {"2007-12-31"},
+        "Fisst Management ・ Vehicle Purchases": {"2007-12-31"},
+        "Fieet Management - Vehicle Purchases": {"2008-06-30"},
+        "Board of L & 1 Review": {"2007-12-31"},
+        "Board of L & Review": {"2011-03-31"},
+        "Legal Services ici. Defender Association": {"2007-09-30", "2008-12-31"},
+        "Off. of Behavioral Hith./Mental Retard. Svcs.": {
+            "2007-09-30",
+            *(f"{year}-{end}" for year in (2008, 2009, 2010) for end in QUARTER_ENDS),
+            "2011-03-31",
+            "2011-06-30",
+        },
+        "Off. of Behavioral Kith./Mental Retard. Svcs.": {"2007-12-31"},
+        "Off. of Behavioral Hith & Intellectual Disability": {
+            "2011-09-30",
+            "2011-12-31",
+            *(f"2012-{end}" for end in QUARTER_ENDS),
+            "2013-03-31",
+            "2013-06-30",
+            "2013-09-30",
+            "2013-12-31",
+        },
+        "Register of Wille": {"2007-09-30"},
+        "Shariff": {"2007-09-30"},
+        "Sherlff": {"2013-06-30"},
+    }
+    printed = {run.edition: table_of(run.edition).rows for run in RUNS} | {
+        run.edition: scan_table(run).rows for run in SCANS
     }
     for label, ends in held.items():
         years = {context(edition_of(end)).fiscal_year for end in ends}
         printing = {
-            run.edition.split(":")[1]
-            for run in RUNS
-            if context(run.edition).fiscal_year in years
-            and any(row.label.text == label for row in table_of(run.edition).rows)
+            edition.split(":")[1]
+            for edition, rows in printed.items()
+            if context(edition).fiscal_year in years
+            and any(normalize_label(row.label.text) == normalize_label(label) for row in rows)
         }
         assert printing == ends, label
 
