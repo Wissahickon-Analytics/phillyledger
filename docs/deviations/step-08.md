@@ -379,3 +379,13 @@ to `docs/plans/step-08.md`.
   9's two values that pass only together and stay unpinned, a chain of two checks, a check that
   misses an operand, and a value that only a `WARN` or rounded check reads. Sections 2.1, 2.2,
   3.1, 3.2 and 9.
+- **A lane may drift down a skewed scan** (S8-G, risk 4). `lanes_from_values` let an edge join
+  the open lane only within the median height of its first edge, so on the skewed scan of FY2013
+  Q2, whose projection difference runs from 628.2 down page 19 to 634.6 against a height of 5.86,
+  the lower edges opened a lane of their own and the page failed `lane_unclaimed`. An edge now
+  joins within the height of the lane's last edge and within twice the height of its first, so
+  lanes only ever join and none grows wider than twice the height. A spy on `datadesk check`
+  compared the two rules on all 1,208 pages it cuts, of every table: only pages 19 and 20 of
+  FY2013 Q2's Table O-2 change. `test_a_column_that_drifts_down_a_skewed_page_is_one_lane_no_wider_than_twice_the_height`
+  and `test_each_column_of_the_skewed_scan_of_fy2013_q2_is_one_lane` fail on the old rule.
+  Section 3.1.

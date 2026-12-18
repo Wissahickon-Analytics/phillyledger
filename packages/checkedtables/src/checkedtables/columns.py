@@ -227,7 +227,10 @@ def lanes_from_values(body: Sequence[Line]) -> tuple[Lane, ...]:
     Services", is in the label's run and seeds no lane (QPOS-Q11). A lone "(1)" set smaller
     than the lettered word before it is a mark too and seeds no lane, though it prints nearly 7
     points after its label (QOBL-Q48). Sorted, a right edge joins the open lane when it is
-    within the median height of the cells of the lane's first edge, so lanes never chain.
+    within the median height of the cells of the lane's last edge and within twice that height
+    of its first edge. So a column whose edges drift down a skewed scan stays one lane, as the
+    edges of one column of Table O-2 of FY2013 Q2 run 6.4 points from 628.2 to 634.6 against a
+    height of 5.86, and a lane never chains wider than twice the height.
 
     Parameters
     ----------
@@ -248,7 +251,11 @@ def lanes_from_values(body: Sequence[Line]) -> tuple[Lane, ...]:
     tolerance = median(box.bottom - box.top for box in seeds)
     clusters: list[list[float]] = []
     for edge in sorted(box.x1 for box in seeds):
-        if clusters and edge - clusters[-1][0] <= tolerance:
+        if (
+            clusters
+            and edge - clusters[-1][-1] <= tolerance
+            and edge - clusters[-1][0] <= 2 * tolerance
+        ):
             clusters[-1].append(edge)
         else:
             clusters.append([edge])

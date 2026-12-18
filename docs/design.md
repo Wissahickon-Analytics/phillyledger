@@ -2183,7 +2183,11 @@ def lanes_from_values(body: Sequence[Line]) -> tuple[Lane, ...]: ...
     # before it, is a mark too and seeds no lane, though Table O-2 of FY2021 Q1 to Q3 prints
     # it 6.8 points after "Planning & Development", at size 5.16 against 6.48 (QOBL-Q48). A
     # value prints in its label's size. Sorted, an edge joins the open lane when it is within
-    # the median height of the cells of the lane's first edge, so lanes never chain. A lane runs
+    # the median height of the cells of the lane's last edge and within twice that height of
+    # its first edge (step 8, S8-G): one column of Table O-2 of FY2013 Q2, a skewed scan, runs
+    # from 628.2 down the page to 634.6 against a height of 5.86, and no lane chains wider than
+    # twice the height. Of the 1,208 pages that `datadesk check` cuts, its two pages alone
+    # change: two lanes of page 19 join, and two pairs of page 20. A lane runs
     # from the right edge of the lane before it to its own rightmost edge, so lanes meet and a
     # caption over the left part of a column lands over its lane. The first lane starts at the
     # leftmost left edge of its cells, so a "$" that opens a cell is in it.

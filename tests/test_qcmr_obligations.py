@@ -27,7 +27,6 @@ from checkedtables.table import Finding, RowKey, Severity, Table, TableId
 from checkedtables.words import Document, Page
 from datadesk.core.checks.run import CheckedEdition, check_all, unpinned_values
 from datadesk.core.context import (
-    Failed,
     ParseContext,
     Parsed,
     ParsedDocument,
@@ -280,14 +279,6 @@ def test_the_captions_choose_the_form_of_table_o2() -> None:
         assert len(table.rows) == 98, edition
 
 
-# The kit anchors each lane at its leftmost right edge. On the scan of FY2013 Q2, page 19 prints
-# the "0" of Art Museum Subsidy 3.6 points left of the other cells of the projection's
-# difference from the adopted budget, so the closing parentheses of six negatives fall past the
-# anchor's reach, OCR's median word height of 5.9 points, and open a lane of their own. A second
-# lane rule waits for the owner (risk 4).
-SPLIT_LANE = "qcmr:2012-12-31:none"
-
-
 def scan_parsed(run: ScanRun) -> ParseResult:
     sha = versions()[run.edition].sha256
     pages = tuple(fixture_page(stem(run.edition, number)) for number in run.o2_pages)
@@ -298,12 +289,6 @@ def test_the_captions_choose_the_form_of_table_o2_on_the_scans() -> None:
     forms = {}
     for run in SCANS:
         result = scan_parsed(run)
-        if run.edition == SPLIT_LANE:
-            assert isinstance(result, Failed), result
-            assert [(f.code, f.page) for f in result.findings] == [
-                ("lane_unclaimed", run.o2_pages[0])
-            ]
-            continue
         assert isinstance(result, Parsed), (run.edition, result)
         (table,), (cut,) = result.tables, result.cuts
         assert table.era == run.o2_form, run.edition
@@ -324,6 +309,19 @@ def test_the_captions_choose_the_form_of_table_o2_on_the_scans() -> None:
         "2013-06-30": 6,
     }
     assert {n for end, n in forms.items() if not end.endswith("-06-30")} == {9}
+    assert len(forms) == len(SCANS) == 26
+
+
+def test_each_column_of_the_skewed_scan_of_fy2013_q2_is_one_lane() -> None:
+    (run,) = [run for run in SCANS if run.edition == "qcmr:2012-12-31:none"]
+    result = scan_parsed(run)
+    assert isinstance(result, Parsed), result
+    (cut,) = result.cuts
+    assert [page.number for page in cut.pages] == list(run.o2_pages)
+    for page in cut.pages:
+        lanes = [lane for _, lane in page.binding.columns]
+        assert all(lane is not None for lane in lanes), page.number
+        assert len(lanes) == 9, page.number
 
 
 def retitled(page: Page, words: dict[str, str]) -> Page:

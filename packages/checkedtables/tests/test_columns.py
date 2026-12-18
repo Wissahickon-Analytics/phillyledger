@@ -105,6 +105,15 @@ def test_right_edges_cluster_into_lanes_that_meet() -> None:
     )
 
 
+def test_a_column_that_drifts_down_a_skewed_page_is_one_lane_no_wider_than_twice_the_height() -> (
+    None
+):
+    drifting = "\n".join(at((0, "Row"), (start, "12")) for start in (18, 19, 20, 21))
+    assert [lane.x1 for lane in lanes_from_values(text_lines(drifting))] == [138.0]
+    chained = "\n".join(at((0, "Row"), (start, "12")) for start in (18, 19, 20, 21, 22, 23))
+    assert [lane.x1 for lane in lanes_from_values(text_lines(chained))] == [144.0, 150.0]
+
+
 def test_a_mark_beside_a_label_seeds_no_lane() -> None:
     lines = text_lines("Human Services (1)    12     34\nParks                 10     20")
     lanes = lanes_from_values(lines)
