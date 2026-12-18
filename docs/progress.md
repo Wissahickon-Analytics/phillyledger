@@ -723,8 +723,9 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   26 scans' Table O-2 parse with the form their captions print, FY2013 Q2 by the second lane rule
   of a skewed page. A word that ends past its lane by no more than one of its glyphs is that
   lane's, so 20 rows of the scans' Table O-2, FY2012 Q1's Pension row among them, hold each value
-  under its caption. Every O-2 row of the scans binds through the registry and the rows file but
-  the seven shaded rows of FY2008 Q1 whose labels OCR does not read, and Human Services'
+  under its caption. A scan's word that shares no more than a tenth of its height with a line
+  opens a line of its own, so FY2008 Q1's Prisons row holds the values printed on its line. Every O-2 row of the scans binds through the registry and the rows file but
+  the six shaded rows of FY2008 Q1 whose labels OCR reads as no word, and Human Services'
   divisions under one of them. Eight scans carry CUTOFF notes, 32 in all. The pinned rule of
   decision 46 is built for Table O-2 and the four cash tables. Cells under the floor that no check
   pins still need readings, and the owner sees the counts before any is recorded. No scan edition

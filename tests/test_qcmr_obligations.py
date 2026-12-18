@@ -373,11 +373,12 @@ def test_the_prisons_row_of_fy2008_q1_holds_the_values_printed_on_its_line() -> 
     ]
 
 
-# FY2008 Q1 shades the row of each department with a forecast deficit, and OCR reads the label
-# of seven of them as no words or as words of the shade: Historical Commission and Human
-# Services on page 23, and Information Services, Managing Director (MDO), Office of Supportive
-# Housing, Police and Public Property on page 24. Human Services' five divisions print under its
-# lost row, so they match no parent. Binding them needs a record of what the page prints.
+# FY2008 Q1 shades the row of each department with a forecast deficit, and OCR reads no word of
+# the label of six of them: Historical Commission and Human Services on page 23, whose line holds
+# no word at all, and Managing Director (MDO), Office of Supportive Housing, Police and Public
+# Property on page 24. Human Services' five divisions print under its lost row, so they match no
+# parent. Binding them needs a record of what the page prints. OCR reads three words of the
+# seventh, Information Services, Mayor's Office of, and an alias of the edition binds it.
 SHADED = {
     "dept=phl_dept_historical_commission",
     "dept=phl_dept_human_services",
@@ -388,13 +389,12 @@ SHADED = {
     "dept=phl_dept_human_services|line=community_based_prevention_services",
     "dept=phl_dept_managing_directors_office",
     "dept=phl_dept_office_of_homeless_services",
-    "dept=phl_dept_office_of_innovation_and_technology",
     "dept=phl_dept_police",
     "dept=phl_dept_public_property",
 }
 
 
-def test_every_row_of_table_o2_on_the_scans_binds_but_the_shaded_rows_of_fy2008_q1() -> None:
+def test_every_o2_row_of_the_scans_binds_but_fy2008_q1s_shaded_rows_with_no_label() -> None:
     for run in SCANS:
         result = scan_parsed(run)
         assert isinstance(result, Parsed), (run.edition, result)
@@ -419,7 +419,6 @@ def test_every_row_of_table_o2_on_the_scans_binds_but_the_shaded_rows_of_fy2008_
             (24, ""),
             (24, ""),
             (24, ""),
-            (24, "Information Mayors Office"),
         ]
 
 
@@ -594,6 +593,7 @@ def test_each_edition_alias_of_table_o2_holds_in_the_editions_that_print_it_alon
             "2011-03-31",
             "2011-06-30",
         },
+        "Information Mayors Office": {"2007-09-30"},
         "Off. of Behavioral Kith./Mental Retard. Svcs.": {"2007-12-31"},
         "Off. of Behavioral Hith & Intellectual Disability": {
             "2011-09-30",

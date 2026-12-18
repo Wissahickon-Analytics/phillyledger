@@ -443,6 +443,16 @@ editions = [
   "12624a3187feb3f64e5ab9eec2d3a23a6689fd32a73a3a4916d1ac4d56049d47",
 ]
 
+# The page prints Information Services, Mayor's Office of, on the gray shade of a department with a
+# forecast deficit, and OCR reads three of its words.
+[[alias]]
+entity = "phl_dept_office_of_innovation_and_technology"
+label = "Information Mayors Office"
+tables = ["qcmr_obligations"]
+editions = [
+  "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2",
+]
+
 # The page prints Register of Wills.
 [[alias]]
 entity = "phl_dept_register_of_wills"

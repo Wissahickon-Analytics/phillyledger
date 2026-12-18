@@ -393,7 +393,7 @@ to `docs/plans/step-08.md`.
 - **Every row of the scans' Table O-2 binds but FY2008 Q1's shaded rows** (S8-G, decision 46's
   "bind the rows first"). The registry gains 14 O-2 spellings of the scans, such as "Hero Award"
   and "Sinking Fund (Debt Service)", each held to the years that the registry's name does not
-  bind, and 15 OCR-damaged
+  bind, and 16 OCR-damaged
   labels, each with the shas of its editions and what the page prints, read on the page drawn at
   200 dpi. The O-2 dossier names no quirk for that damage; QPOS-Q09 is the same damage in Table
   P-1. The rows file gains the departments that print only in the scans, the periods of the
@@ -408,15 +408,19 @@ to `docs/plans/step-08.md`.
   prior year actuals of the two new names, 24,196,169 and 1,338,609, are not the last
   projections of the old, 22,107,250 and 1,830,180, and the two Chronic Disease names print two
   years apart at ten times the size. So each is a row of its own, a call the owner may overturn.
-  FY2008 Q1 shades the rows of seven departments with a
-  forecast deficit, and OCR reads none of their labels, so they and Human Services' five
-  divisions stay `missing_row` until a record says what the page prints, and Prisons' label
-  joined the words of Police's shade until the line rule of the last entry. The IAFF provision of FY2013 Q3 prints "Award under appeal" over the
-  four columns left of the adopted budget, which the cut reads as two text cells. FY2008 Q2's
+  FY2008 Q1 shades the rows of seven departments with a forecast deficit. OCR reads no word of
+  the labels of six, Historical Commission, Human Services, whose line holds no word at all,
+  Managing Director (MDO), Office of Supportive Housing, Police and Public Property, so they and
+  Human Services' five divisions stay `missing_row` until a record says what the page prints.
+  OCR reads "Information Mayors Office" of the seventh, which prints Information Services,
+  Mayor's Office of, and an alias of that edition binds it, the sixteenth of the damaged labels.
+  Prisons' label joined the words of Police's shade until the line rule of the last entry. The
+  IAFF provision of FY2013 Q3 prints "Award under appeal" over the four columns left of the
+  adopted budget, which the cut reads as two text cells. FY2008 Q2's
   O-2 page 20 prints a blurred FISCAL YEAR 2008 that OCR reads as 2003, so its
   `heading_mismatch` stays: a HEADER_MISPRINT note would say the page prints a wrong year,
   which it does not. No text edition's row changes (the release dry run of the build).
-  `test_every_row_of_table_o2_on_the_scans_binds_but_the_shaded_rows_of_fy2008_q1` holds it.
+  `test_every_o2_row_of_the_scans_binds_but_fy2008_q1s_shaded_rows_with_no_label` holds it.
 - **A word that ends a little past its lane is that lane's** (S8-G). `cut_line` put a word in
   the first lane that holds its right edge. A lane ends at the rightmost edge of the cells that
   seed it, and a row whose last word holds a letter seeds none, so such a row's cells can end a
@@ -432,10 +436,10 @@ to `docs/plans/step-08.md`.
   by both rules: 22 lines change, all on the scans of Table O-2 of FY2008 Q1 and Q2, FY2009 Q1
   to Q4 and FY2012 Q1, and no line of a text edition. Twenty are the rows where a blank cell sat
   beside a two-word unreadable cell, and the other two are FY2008 Q1's line that joined Prisons'
-  label to the words of Police's shade and a line of its page 23 that binds no row. FY2012 Q1's Table O-2 gate now passes. The other rows
-  now hold the values OCR read where they held a blank, and some of those values fail a check or
-  wait for a reading. Two tests fail on the old rule:
-  `test_a_word_that_ends_past_its_lane_by_up_to_one_of_its_glyphs_is_in_that_lane` and
+  label to the words of Police's shade and a line of its page 23 that binds no row. FY2012 Q1's
+  Table O-2 gate now passes. The other rows now hold the values OCR read where they held a
+  blank, and some of those values fail a check or wait for a reading. Two tests fail on the old
+  rule: `test_a_word_that_ends_past_its_lane_by_up_to_one_of_its_glyphs_is_in_that_lane` and
   `test_the_pension_row_of_fy2012_q1_holds_each_word_in_the_column_printed_over_it`. Section 3.1.
 - **A word that only grazes a line on a scan opens a line of its own** (S8-G). `_ocr_lines` let a
   word join a line whose last word's span met its own by any amount. FY2008 Q1 shades the row of
