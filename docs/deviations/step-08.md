@@ -386,8 +386,9 @@ to `docs/plans/step-08.md`.
   joins within the height of the lane's last edge and within twice the height of its first, so
   lanes only ever join and none grows wider than twice the height. A spy on `datadesk check`
   compared the two rules on all 1,208 pages it cuts, of every table: only pages 19 and 20 of
-  FY2013 Q2's Table O-2 change. `test_a_column_that_drifts_down_a_skewed_page_is_one_lane_no_wider_than_twice_the_height`
-  and `test_each_column_of_the_skewed_scan_of_fy2013_q2_is_one_lane` fail on the old rule.
+  FY2013 Q2's Table O-2 change. Two tests fail on the old rule:
+  `test_a_column_that_drifts_down_a_skewed_page_is_one_lane_no_wider_than_twice_the_height` and
+  `test_each_column_of_the_skewed_scan_of_fy2013_q2_is_one_lane`.
   Section 3.1.
 - **Every row of the scans' Table O-2 binds but FY2008 Q1's shaded rows** (S8-G, decision 46's
   "bind the rows first"). The registry gains 14 O-2 spellings of the scans, such as "Hero Award"

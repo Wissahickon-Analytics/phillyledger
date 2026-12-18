@@ -5717,8 +5717,9 @@ One home for each spelling (change 11):
   Sanitation alone claims `Streets`, by its alias. `Commerce` names the department
   from FY2024, and the group Commerce with Aviation through FY2023.
 - A group has a name only for the years a page names it: P-1 prints `City Rep. / Commerce` in
-  FY2008, and so do the scans of Table O-2 (QOBL-Q53). A table that prints another group as one row reaches it through a table-scoped
-  alias, as P-1 prints `Streets` and `Commerce`. `resolve` reaches a group for a DEPARTMENT.
+  FY2008, and so do the scans of Table O-2 (QOBL-Q53). A table that prints another group as
+  one row reaches it through a table-scoped alias, as P-1 prints `Streets` and `Commerce`.
+  `resolve` reaches a group for a DEPARTMENT.
   Table O-2 prints `Commerce` and `Streets` in years the names exclude (85-6), and its own
   aliases reach them: `Commerce` the department in every year, and `Streets` the group Streets
   with Sanitation in FY2017 to FY2025, since FY2017 Q1 adopts 125,560,192 for the one row that
