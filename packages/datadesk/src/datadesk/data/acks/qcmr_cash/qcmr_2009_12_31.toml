@@ -1,0 +1,22 @@
+[[acknowledgment]]
+id = "qcmr-cash-fy2010-q2-prior-year-encumbrances-budget"
+kind = "source_arithmetic"
+reason = "On page 68, Prior Year Encumbrances prints 161.3 as its budget, and the parts the check adds (Total 149.1, vouchers payable 0.0, encumbrances 0.0, mergers 0.0) come to 149.1, a residual of 12.2. The budget prints 161.3 in this edition and the next. Every operand reads on the crop as parsed."
+reviewed_by = "S8-G"
+reviewed_on = 2026-12-18
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "51bb34487daa5c9e4f0badb1c9b78e0f83fc6c22d9c4c5724dc92a1d29547b21"
+  check = "budget_adds_total_and_accruals"
+  table = "qcmr_cash_expense"
+  row = "grid=expense|line=prior_year_encumbrances"
+  column = "budget"
+  residual = "12.2"
+  page = 68
+  operands = [
+    ["qcmr_cash_expense", "grid=expense|line=prior_year_encumbrances", "budget", "161.3"],
+    ["qcmr_cash_expense", "grid=expense|line=prior_year_encumbrances", "encumbrances", "0.0"],
+    ["qcmr_cash_expense", "grid=expense|line=prior_year_encumbrances", "mergers", "0.0"],
+    ["qcmr_cash_expense", "grid=expense|line=prior_year_encumbrances", "total", "149.1"],
+    ["qcmr_cash_expense", "grid=expense|line=prior_year_encumbrances", "vouchers_payable", "0.0"],
+  ]

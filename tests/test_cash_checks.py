@@ -6,6 +6,7 @@ from re import fullmatch
 
 import pytest
 from packages.datadesk.tests.fixtures.cash import RUNS
+from packages.datadesk.tests.fixtures.scans import RUNS as SCANS
 from tests.test_qcmr_cash import (
     BY_EDITION,
     DATASET,
@@ -16,6 +17,7 @@ from tests.test_qcmr_cash import (
     job,
     pages_of,
     parsed_document,
+    scan_document,
     table_of,
 )
 from tests.test_qcmr_obligations import edition_of, repo
@@ -108,6 +110,21 @@ ACKNOWLEDGED = {
     "2018-03-31": 2,
     "2024-12-31": 14,
 }
+TEXT_STEMS = {f"qcmr_{run.edition.split(':')[1].replace('-', '_')}" for run in RUNS}
+# S8-G drew each failing sum of the scans' cash pages at 300 dpi on December 18, 2026. In each
+# the printed figures disagree, and each acknowledgment's reason says what the crop prints.
+SCAN_ACKNOWLEDGED = {
+    "2007-12-31": 2,
+    "2008-03-31": 1,
+    "2008-12-31": 5,
+    "2009-09-30": 2,
+    "2009-12-31": 1,
+    "2010-03-31": 1,
+    "2010-06-30": 22,
+    "2011-06-30": 9,
+    "2012-06-30": 2,
+    "2013-03-31": 1,
+}
 
 
 def test_every_text_edition_misses_only_the_33_sums_of_fact_8() -> None:
@@ -148,7 +165,11 @@ def test_the_gates_of_the_50_text_editions_pass_with_the_33_acknowledgments() ->
         if result.gate.covered
     }
     assert covered == ACKNOWLEDGED
-    files = {file.stem: file for file in repo().acks if file.dataset == DATASET}
+    files = {
+        file.stem: file
+        for file in repo().acks
+        if file.dataset == DATASET and file.stem in TEXT_STEMS
+    }
     assert {stem[5:].replace("_", "-"): len(f.acknowledgments) for stem, f in files.items()} == (
         ACKNOWLEDGED
     )
@@ -157,7 +178,7 @@ def test_the_gates_of_the_50_text_editions_pass_with_the_33_acknowledgments() ->
 def test_taking_away_one_acknowledgment_stops_its_edition_and_no_other() -> None:
     editions = [edition_of(end) for end in ACKNOWLEDGED]
     documents = [parsed_document(edition, table) for edition in editions for table in TABLES]
-    files = [file for file in repo().acks if file.dataset == DATASET]
+    files = [file for file in repo().acks if file.dataset == DATASET and file.stem in TEXT_STEMS]
     taken = 0
     for file in files:
         for ack in file.acknowledgments:
@@ -188,6 +209,29 @@ def test_the_scans_of_the_cash_pages_stop_unparsed_until_their_pages_are_read() 
         assert [(f.severity, f.code, f.subject) for f in each.gate.findings] == [
             (Severity.BLOCK, "not_parsed", f"{sha8}:{table}") for table in sorted(TABLES)
         ]
+
+
+def test_the_scans_of_the_cash_pages_pass_with_their_acknowledgments_but_fy2008_q1_and_q2() -> None:
+    documents = [
+        run_parse_job(job(run.edition, t), scan_document(run), context(run.edition, t))
+        for run in SCANS
+        for t in TABLES
+    ]
+    each = {edition.split(":")[1]: result for edition, result in checked_of(documents).items()}
+    assert len(each) == 26
+    covered = {end: len(result.gate.covered) for end, result in each.items() if result.gate.covered}
+    assert covered == SCAN_ACKNOWLEDGED
+    for end, result in each.items():
+        gate = result.gate
+        assert (gate.blocking, gate.unused, gate.mismatched, gate.double_covered) == ((),) * 4, end
+    stopped = {
+        end: {finding.code for finding in result.gate.findings}
+        for end, result in each.items()
+        if not result.gate.passed
+    }
+    assert stopped == {"2007-09-30": {"check_all_missing"}, "2007-12-31": {"check_all_missing"}}
+    files = {file.stem for file in repo().acks if file.dataset == DATASET} - TEXT_STEMS
+    assert files == {f"qcmr_{end.replace('-', '_')}" for end in SCAN_ACKNOWLEDGED}
 
 
 def checked_50_and_scans() -> tuple[CheckedEdition, ...]:

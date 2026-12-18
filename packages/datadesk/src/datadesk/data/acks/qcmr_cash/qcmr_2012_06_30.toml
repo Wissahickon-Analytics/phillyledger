@@ -1,0 +1,48 @@
+[[acknowledgment]]
+id = "qcmr-cash-fy2012-q4-total-current-revenue-estimate"
+kind = "source_arithmetic"
+reason = "On page 62, Total Current Revenue prints 3,546.6 as its estimate, and the parts the check adds (Total 3,516.0, accrual 55.4) come to 3,571.4, a residual of -24.8. The estimate is Total plus the 30.5 that the lines' accruals add to, within a tenth, where the total's accrual prints 55.4 (QCASH dossier, FY12 Q4). Every operand reads on the crop as parsed."
+reviewed_by = "S8-G"
+reviewed_on = 2026-12-18
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "afc6be998f39e141811607e272e3a41de7497560630807dcc7fa78d0316630fa"
+  check = "estimate_adds_total_and_accruals"
+  table = "qcmr_cash_revenue"
+  row = "grid=revenue|line=total_current_revenue"
+  column = "estimate"
+  residual = "-24.8"
+  page = 62
+  operands = [
+    ["qcmr_cash_revenue", "grid=revenue|line=total_current_revenue", "estimate", "3546.6"],
+    ["qcmr_cash_revenue", "grid=revenue|line=total_current_revenue", "accrued", "55.4"],
+    ["qcmr_cash_revenue", "grid=revenue|line=total_current_revenue", "total", "3516.0"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-cash-fy2012-q4-total-current-revenue-lines"
+kind = "source_arithmetic"
+reason = "On page 62, Total Current Revenue prints 55.4 as its accrual, and the accruals of its 9 lines add to 30.5, a residual of 24.9. The total prints the sum of the two positive accruals, Other Governments' 23.8 and Interfund Transfers' 31.6, and the QCASH dossier lists it among the source's errors (FY12 Q4, Accrued 55.4 against 30.5). Every operand reads on the crop as parsed."
+reviewed_by = "S8-G"
+reviewed_on = 2026-12-18
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "afc6be998f39e141811607e272e3a41de7497560630807dcc7fa78d0316630fa"
+  check = "lines_add_up"
+  table = "qcmr_cash_revenue"
+  row = "grid=revenue|line=total_current_revenue"
+  column = "accrued"
+  residual = "24.9"
+  page = 62
+  operands = [
+    ["qcmr_cash_revenue", "grid=revenue|line=total_current_revenue", "accrued", "55.4"],
+    ["qcmr_cash_revenue", "grid=revenue|line=business_income_receipts_tax", "accrued", "-4.4"],
+    ["qcmr_cash_revenue", "grid=revenue|line=interfund_transfers", "accrued", "31.6"],
+    ["qcmr_cash_revenue", "grid=revenue|line=locally_generated_non_tax", "accrued", "-6.7"],
+    ["qcmr_cash_revenue", "grid=revenue|line=other_governments", "accrued", "23.8"],
+    ["qcmr_cash_revenue", "grid=revenue|line=other_taxes", "accrued", "0.8"],
+    ["qcmr_cash_revenue", "grid=revenue|line=real_estate_tax", "accrued", "-3.6"],
+    ["qcmr_cash_revenue", "grid=revenue|line=realty_transfer_tax", "accrued", "-0.6"],
+    ["qcmr_cash_revenue", "grid=revenue|line=sales_tax", "accrued", "0.0"],
+    ["qcmr_cash_revenue", "grid=revenue|line=wage_earnings_net_profits", "accrued", "-10.4"],
+  ]

@@ -1,0 +1,180 @@
+[[acknowledgment]]
+id = "qcmr-cash-fy2011-q4-business-income-receipts-tax-estimate"
+kind = "layout_exception"
+reason = "On page 58, Business Privilege Tax prints 370.8 as its estimate, and the parts the check adds (Total 385.5) come to 385.5, a residual of -14.7. This edition is actual through June 30, and on nine revenue lines Estimated Revenues prints an estimate that is not Total plus the accrual, while Other Governments, Interfund Transfers and every expense line add up. Every operand reads on the crop as parsed."
+reviewed_by = "S8-G"
+reviewed_on = 2026-12-18
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "d508b540b176e7d5c51d219d6d60a3b5123d38fc652232ecdf6c752740df8770"
+  check = "estimate_adds_total_and_accruals"
+  table = "qcmr_cash_revenue"
+  row = "grid=revenue|line=business_income_receipts_tax"
+  column = "estimate"
+  residual = "-14.7"
+  page = 58
+  operands = [
+    ["qcmr_cash_revenue", "grid=revenue|line=business_income_receipts_tax", "estimate", "370.8"],
+    ["qcmr_cash_revenue", "grid=revenue|line=business_income_receipts_tax", "total", "385.5"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-cash-fy2011-q4-locally-generated-non-tax-estimate"
+kind = "layout_exception"
+reason = "On page 58, Locally Generated Non-tax prints 266.1 as its estimate, and the parts the check adds (Total 260.2) come to 260.2, a residual of 5.9. This edition is actual through June 30, and on nine revenue lines Estimated Revenues prints an estimate that is not Total plus the accrual, while Other Governments, Interfund Transfers and every expense line add up. Every operand reads on the crop as parsed."
+reviewed_by = "S8-G"
+reviewed_on = 2026-12-18
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "d508b540b176e7d5c51d219d6d60a3b5123d38fc652232ecdf6c752740df8770"
+  check = "estimate_adds_total_and_accruals"
+  table = "qcmr_cash_revenue"
+  row = "grid=revenue|line=locally_generated_non_tax"
+  column = "estimate"
+  residual = "5.9"
+  page = 58
+  operands = [
+    ["qcmr_cash_revenue", "grid=revenue|line=locally_generated_non_tax", "estimate", "266.1"],
+    ["qcmr_cash_revenue", "grid=revenue|line=locally_generated_non_tax", "total", "260.2"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-cash-fy2011-q4-other-taxes-estimate"
+kind = "layout_exception"
+reason = "On page 58, Other Taxes prints 97.7 as its estimate, and the parts the check adds (Total 101.1) come to 101.1, a residual of -3.4. This edition is actual through June 30, and on nine revenue lines Estimated Revenues prints an estimate that is not Total plus the accrual, while Other Governments, Interfund Transfers and every expense line add up. Every operand reads on the crop as parsed."
+reviewed_by = "S8-G"
+reviewed_on = 2026-12-18
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "d508b540b176e7d5c51d219d6d60a3b5123d38fc652232ecdf6c752740df8770"
+  check = "estimate_adds_total_and_accruals"
+  table = "qcmr_cash_revenue"
+  row = "grid=revenue|line=other_taxes"
+  column = "estimate"
+  residual = "-3.4"
+  page = 58
+  operands = [
+    ["qcmr_cash_revenue", "grid=revenue|line=other_taxes", "estimate", "97.7"],
+    ["qcmr_cash_revenue", "grid=revenue|line=other_taxes", "total", "101.1"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-cash-fy2011-q4-pica-other-governments-estimate"
+kind = "layout_exception"
+reason = "On page 58, Total PICA Other Governments prints 291.2 as its estimate, and the parts the check adds (Total 297.0) come to 297.0, a residual of -5.8. This edition is actual through June 30, and on nine revenue lines Estimated Revenues prints an estimate that is not Total plus the accrual, while Other Governments, Interfund Transfers and every expense line add up. Every operand reads on the crop as parsed."
+reviewed_by = "S8-G"
+reviewed_on = 2026-12-18
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "d508b540b176e7d5c51d219d6d60a3b5123d38fc652232ecdf6c752740df8770"
+  check = "estimate_adds_total_and_accruals"
+  table = "qcmr_cash_revenue"
+  row = "grid=revenue|line=pica_other_governments"
+  column = "estimate"
+  residual = "-5.8"
+  page = 58
+  operands = [
+    ["qcmr_cash_revenue", "grid=revenue|line=pica_other_governments", "estimate", "291.2"],
+    ["qcmr_cash_revenue", "grid=revenue|line=pica_other_governments", "total", "297.0"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-cash-fy2011-q4-real-estate-tax-estimate"
+kind = "layout_exception"
+reason = "On page 58, Real Estate Tax prints 488.7 as its estimate, and the parts the check adds (Total 490.1) come to 490.1, a residual of -1.4. This edition is actual through June 30, and on nine revenue lines Estimated Revenues prints an estimate that is not Total plus the accrual, while Other Governments, Interfund Transfers and every expense line add up. Every operand reads on the crop as parsed."
+reviewed_by = "S8-G"
+reviewed_on = 2026-12-18
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "d508b540b176e7d5c51d219d6d60a3b5123d38fc652232ecdf6c752740df8770"
+  check = "estimate_adds_total_and_accruals"
+  table = "qcmr_cash_revenue"
+  row = "grid=revenue|line=real_estate_tax"
+  column = "estimate"
+  residual = "-1.4"
+  page = 58
+  operands = [
+    ["qcmr_cash_revenue", "grid=revenue|line=real_estate_tax", "estimate", "488.7"],
+    ["qcmr_cash_revenue", "grid=revenue|line=real_estate_tax", "total", "490.1"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-cash-fy2011-q4-realty-transfer-tax-estimate"
+kind = "layout_exception"
+reason = "On page 58, Realty Transfer Tax prints 117.3 as its estimate, and the parts the check adds (Total 116.8) come to 116.8, a residual of 0.5. This edition is actual through June 30, and on nine revenue lines Estimated Revenues prints an estimate that is not Total plus the accrual, while Other Governments, Interfund Transfers and every expense line add up. Every operand reads on the crop as parsed."
+reviewed_by = "S8-G"
+reviewed_on = 2026-12-18
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "d508b540b176e7d5c51d219d6d60a3b5123d38fc652232ecdf6c752740df8770"
+  check = "estimate_adds_total_and_accruals"
+  table = "qcmr_cash_revenue"
+  row = "grid=revenue|line=realty_transfer_tax"
+  column = "estimate"
+  residual = "0.5"
+  page = 58
+  operands = [
+    ["qcmr_cash_revenue", "grid=revenue|line=realty_transfer_tax", "estimate", "117.3"],
+    ["qcmr_cash_revenue", "grid=revenue|line=realty_transfer_tax", "total", "116.8"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-cash-fy2011-q4-sales-tax-estimate"
+kind = "layout_exception"
+reason = "On page 58, Sales Tax prints 247.5 as its estimate, and the parts the check adds (Total 248.1) come to 248.1, a residual of -0.6. This edition is actual through June 30, and on nine revenue lines Estimated Revenues prints an estimate that is not Total plus the accrual, while Other Governments, Interfund Transfers and every expense line add up. Every operand reads on the crop as parsed."
+reviewed_by = "S8-G"
+reviewed_on = 2026-12-18
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "d508b540b176e7d5c51d219d6d60a3b5123d38fc652232ecdf6c752740df8770"
+  check = "estimate_adds_total_and_accruals"
+  table = "qcmr_cash_revenue"
+  row = "grid=revenue|line=sales_tax"
+  column = "estimate"
+  residual = "-0.6"
+  page = 58
+  operands = [
+    ["qcmr_cash_revenue", "grid=revenue|line=sales_tax", "estimate", "247.5"],
+    ["qcmr_cash_revenue", "grid=revenue|line=sales_tax", "total", "248.1"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-cash-fy2011-q4-total-current-revenue-estimate"
+kind = "layout_exception"
+reason = "On page 58, Total Current Revenue prints 3,895.8 as its estimate, and the parts the check adds (Total 3,731.6, accrual 186.9) come to 3,918.5, a residual of -22.7. This edition is actual through June 30, and on nine revenue lines Estimated Revenues prints an estimate that is not Total plus the accrual, while Other Governments, Interfund Transfers and every expense line add up. Every operand reads on the crop as parsed."
+reviewed_by = "S8-G"
+reviewed_on = 2026-12-18
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "d508b540b176e7d5c51d219d6d60a3b5123d38fc652232ecdf6c752740df8770"
+  check = "estimate_adds_total_and_accruals"
+  table = "qcmr_cash_revenue"
+  row = "grid=revenue|line=total_current_revenue"
+  column = "estimate"
+  residual = "-22.7"
+  page = 58
+  operands = [
+    ["qcmr_cash_revenue", "grid=revenue|line=total_current_revenue", "estimate", "3895.8"],
+    ["qcmr_cash_revenue", "grid=revenue|line=total_current_revenue", "accrued", "186.9"],
+    ["qcmr_cash_revenue", "grid=revenue|line=total_current_revenue", "total", "3731.6"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-cash-fy2011-q4-wage-earnings-net-profits-estimate"
+kind = "layout_exception"
+reason = "On page 58, Total Wage, Earnings, Net Profits prints 1,167.0 as its estimate, and the parts the check adds (Total 1,170.1) come to 1,170.1, a residual of -3.1. This edition is actual through June 30, and on nine revenue lines Estimated Revenues prints an estimate that is not Total plus the accrual, while Other Governments, Interfund Transfers and every expense line add up. Every operand reads on the crop as parsed."
+reviewed_by = "S8-G"
+reviewed_on = 2026-12-18
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "d508b540b176e7d5c51d219d6d60a3b5123d38fc652232ecdf6c752740df8770"
+  check = "estimate_adds_total_and_accruals"
+  table = "qcmr_cash_revenue"
+  row = "grid=revenue|line=wage_earnings_net_profits"
+  column = "estimate"
+  residual = "-3.1"
+  page = 58
+  operands = [
+    ["qcmr_cash_revenue", "grid=revenue|line=wage_earnings_net_profits", "estimate", "1167.0"],
+    ["qcmr_cash_revenue", "grid=revenue|line=wage_earnings_net_profits", "total", "1170.1"],
+  ]

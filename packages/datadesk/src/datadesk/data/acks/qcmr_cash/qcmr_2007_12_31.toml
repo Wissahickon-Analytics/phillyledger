@@ -1,0 +1,53 @@
+[[acknowledgment]]
+id = "qcmr-cash-fy2008-q2-prior-year-encumbrances-budget"
+kind = "source_arithmetic"
+reason = "On page 68, Prior Year Encumbrances prints 0.0 as its budget, and the parts the check adds (Total 0.0, vouchers payable 0.3, encumbrances 47.0, mergers 24.5) come to 71.8, a residual of -71.8. The line prints 0.0 under both Total and the budget, where its twelve months, July's 60.3 to June's 4.5, add to 179.4, and TOTAL DISBURSEMENTS counts that 179.4. Every operand reads on the crop as parsed."
+reviewed_by = "S8-G"
+reviewed_on = 2026-12-18
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+  check = "budget_adds_total_and_accruals"
+  table = "qcmr_cash_expense"
+  row = "grid=expense|line=prior_year_encumbrances"
+  column = "budget"
+  residual = "-71.8"
+  page = 68
+  operands = [
+    ["qcmr_cash_expense", "grid=expense|line=prior_year_encumbrances", "budget", "0.0"],
+    ["qcmr_cash_expense", "grid=expense|line=prior_year_encumbrances", "encumbrances", "47.0"],
+    ["qcmr_cash_expense", "grid=expense|line=prior_year_encumbrances", "mergers", "24.5"],
+    ["qcmr_cash_expense", "grid=expense|line=prior_year_encumbrances", "total", "0.0"],
+    ["qcmr_cash_expense", "grid=expense|line=prior_year_encumbrances", "vouchers_payable", "0.3"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-cash-fy2008-q2-prior-year-encumbrances-months"
+kind = "source_arithmetic"
+reason = "On page 68, Prior Year Encumbrances prints 0.0 as its Total, and its twelve months add to 179.4, a residual of -179.4. The line prints 0.0 under the budget too, and TOTAL DISBURSEMENTS counts the 179.4. Every operand reads on the crop as parsed."
+reviewed_by = "S8-G"
+reviewed_on = 2026-12-18
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+  check = "months_add_to_total"
+  table = "qcmr_cash_expense"
+  row = "grid=expense|line=prior_year_encumbrances"
+  column = "total"
+  residual = "-179.4"
+  page = 68
+  operands = [
+    ["qcmr_cash_expense", "grid=expense|line=prior_year_encumbrances", "total", "0.0"],
+    ["qcmr_cash_expense", "grid=expense|line=prior_year_encumbrances", "m01", "60.3"],
+    ["qcmr_cash_expense", "grid=expense|line=prior_year_encumbrances", "m02", "37.7"],
+    ["qcmr_cash_expense", "grid=expense|line=prior_year_encumbrances", "m03", "12.3"],
+    ["qcmr_cash_expense", "grid=expense|line=prior_year_encumbrances", "m04", "11.5"],
+    ["qcmr_cash_expense", "grid=expense|line=prior_year_encumbrances", "m05", "8.0"],
+    ["qcmr_cash_expense", "grid=expense|line=prior_year_encumbrances", "m06", "21.5"],
+    ["qcmr_cash_expense", "grid=expense|line=prior_year_encumbrances", "m07", "4.5"],
+    ["qcmr_cash_expense", "grid=expense|line=prior_year_encumbrances", "m08", "4.8"],
+    ["qcmr_cash_expense", "grid=expense|line=prior_year_encumbrances", "m09", "4.7"],
+    ["qcmr_cash_expense", "grid=expense|line=prior_year_encumbrances", "m10", "5.3"],
+    ["qcmr_cash_expense", "grid=expense|line=prior_year_encumbrances", "m11", "4.3"],
+    ["qcmr_cash_expense", "grid=expense|line=prior_year_encumbrances", "m12", "4.5"],
+  ]
