@@ -285,3 +285,750 @@ page = 58
 printed = "Actual thru May"
 value = "2009-05"
 reason = "Cash page 1 prints its last month of actual figures under its title, a month other than the quarter's last, and the cutoff dates the months of the fund balances of the page after it, so June's flows are projected and June opens at May's actual close. The line prints no year, so the month is of the edition's fiscal year, May 2009. The S8-G build read the line on the page drawn at 200 dpi on December 17, 2026 (docs/plans/step-08.md, fact 4 and shape 4)."
+
+[[reading]]
+id = "qcmr_2009_06_30_o2_art_museum_projection_vs_target"
+doc_sha256 = "dd05f1236aeb94dd0abd5eec080efee193daf95b175103213da8c1b73ca51d7b"
+table = "qcmr_obligations"
+page = 18
+box = [670.58, 135.28, 674.11, 139.53]
+source = "ocr"
+seen = "o"
+reading = "0"
+reason = "The crop prints 0; Textract read it as the letter o."
+
+[[reading]]
+id = "qcmr_2009_06_30_o2_art_museum_projection_vs_adopted"
+doc_sha256 = "dd05f1236aeb94dd0abd5eec080efee193daf95b175103213da8c1b73ca51d7b"
+table = "qcmr_obligations"
+page = 18
+box = [622.51, 135.60, 626.03, 139.79]
+source = "ocr"
+seen = "D"
+reason = "The crop prints a plain 0 like the zeros above and below it in the column, which Textract read as the letter D; decision 34 lets a reading read only a lone O or o as 0, so the cell takes a null reading."
+
+[[reading]]
+id = "qcmr_2009_06_30_o2_city_representative_prior_actual"
+doc_sha256 = "dd05f1236aeb94dd0abd5eec080efee193daf95b175103213da8c1b73ca51d7b"
+table = "qcmr_obligations"
+page = 18
+box = [278.75, 218.81, 282.33, 223.19]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2009_06_30_o2_city_representative_projection_vs_target"
+doc_sha256 = "dd05f1236aeb94dd0abd5eec080efee193daf95b175103213da8c1b73ca51d7b"
+table = "qcmr_obligations"
+page = 18
+box = [671.29, 218.82, 674.81, 223.22]
+source = "ocr"
+seen = "o"
+reading = "0"
+reason = "The crop prints 0; Textract read it as the letter o."
+
+[[reading]]
+id = "qcmr_2009_06_30_o2_commerce_convention_center_subsidy_ytd_variance"
+doc_sha256 = "dd05f1236aeb94dd0abd5eec080efee193daf95b175103213da8c1b73ca51d7b"
+table = "qcmr_obligations"
+page = 18
+box = [423.15, 266.48, 426.72, 270.79]
+source = "ocr"
+seen = "o"
+reading = "0"
+reason = "The crop prints 0; Textract read it as the letter o."
+
+[[reading]]
+id = "qcmr_2009_06_30_o2_finance_school_district_contribution_projection_vs_target"
+doc_sha256 = "dd05f1236aeb94dd0abd5eec080efee193daf95b175103213da8c1b73ca51d7b"
+table = "qcmr_obligations"
+page = 18
+box = [671.19, 293.49, 674.89, 297.92]
+source = "ocr"
+seen = "o"
+reading = "0"
+reason = "The crop prints 0; Textract read it as the letter o."
+
+[[reading]]
+id = "qcmr_2009_06_30_o2_mayors_office_of_community_empowerment_and_oppo_adopted"
+doc_sha256 = "dd05f1236aeb94dd0abd5eec080efee193daf95b175103213da8c1b73ca51d7b"
+table = "qcmr_obligations"
+page = 19
+box = [470.36, 203.39, 473.98, 207.85]
+source = "ocr"
+seen = "o"
+reading = "0"
+reason = "The crop prints 0; Textract read it as the letter o."
+
+[[reading]]
+id = "qcmr_2009_06_30_o2_mayors_office_of_community_empowerment_and_oppo_projection_vs_target"
+doc_sha256 = "dd05f1236aeb94dd0abd5eec080efee193daf95b175103213da8c1b73ca51d7b"
+table = "qcmr_obligations"
+page = 19
+box = [670.16, 203.41, 673.72, 207.85]
+source = "ocr"
+seen = "o"
+reading = "0"
+reason = "The crop prints 0; Textract read it as the letter o."
+
+[[reading]]
+id = "qcmr_2009_06_30_o2_mayors_office_of_community_empowerment_and_oppo_projection_vs_adopted"
+doc_sha256 = "dd05f1236aeb94dd0abd5eec080efee193daf95b175103213da8c1b73ca51d7b"
+table = "qcmr_obligations"
+page = 19
+box = [622.13, 203.59, 625.65, 208.02]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2009_06_30_o2_office_of_homeless_services_projection_vs_target"
+doc_sha256 = "dd05f1236aeb94dd0abd5eec080efee193daf95b175103213da8c1b73ca51d7b"
+table = "qcmr_obligations"
+page = 19
+box = [670.06, 237.24, 673.80, 241.85]
+source = "ocr"
+seen = "o"
+reading = "0"
+reason = "The crop prints 0; Textract read it as the letter o."
+
+[[reading]]
+id = "qcmr_2009_06_30_o2_public_health_projection_vs_target"
+doc_sha256 = "dd05f1236aeb94dd0abd5eec080efee193daf95b175103213da8c1b73ca51d7b"
+table = "qcmr_obligations"
+page = 19
+box = [670.12, 271.49, 673.71, 276.00]
+source = "ocr"
+seen = "o"
+reading = "0"
+reason = "The crop prints 0; Textract read it as the letter o."
+
+[[reading]]
+id = "qcmr_2009_06_30_cash_revenue_business_income_receipts_tax_under_over"
+doc_sha256 = "dd05f1236aeb94dd0abd5eec080efee193daf95b175103213da8c1b73ca51d7b"
+table = "qcmr_cash_revenue"
+page = 58
+box = [629.39, 176.48, 637.89, 181.54]
+source = "ocr"
+seen = "0.0"
+reading = "0.0"
+reason = "The crop prints 0.0, as Textract read."
+
+[[reading]]
+id = "qcmr_2009_06_30_cash_revenue_business_income_receipts_tax_m07"
+doc_sha256 = "dd05f1236aeb94dd0abd5eec080efee193daf95b175103213da8c1b73ca51d7b"
+table = "qcmr_cash_revenue"
+page = 58
+box = [339.37, 176.63, 350.80, 181.63]
+source = "ocr"
+seen = "12.2"
+reading = "12.2"
+reason = "The crop prints 12.2, as Textract read."
+
+[[reading]]
+id = "qcmr_2009_06_30_cash_revenue_business_income_receipts_tax_m12"
+doc_sha256 = "dd05f1236aeb94dd0abd5eec080efee193daf95b175103213da8c1b73ca51d7b"
+table = "qcmr_cash_revenue"
+page = 58
+box = [501.47, 176.64, 510.18, 181.63]
+source = "ocr"
+seen = "6.2"
+reading = "6.2"
+reason = "The crop prints 6.2, as Textract read."
+
+[[reading]]
+id = "qcmr_2009_06_30_cash_revenue_pica_other_governments_m10"
+doc_sha256 = "dd05f1236aeb94dd0abd5eec080efee193daf95b175103213da8c1b73ca51d7b"
+table = "qcmr_cash_revenue"
+page = 58
+box = [434.47, 220.14, 445.72, 225.13]
+source = "ocr"
+seen = "46.1"
+reading = "46.1"
+reason = "The crop prints 46.1, as Textract read."
+
+[[reading]]
+id = "qcmr_2009_06_30_cash_expense_employee_benefits_budget"
+doc_sha256 = "dd05f1236aeb94dd0abd5eec080efee193daf95b175103213da8c1b73ca51d7b"
+table = "qcmr_cash_expense"
+page = 58
+box = [655.22, 328.24, 669.46, 333.28]
+source = "ocr"
+seen = "504.1"
+reading = "504.1"
+reason = "The crop prints 504.1, as Textract read."
+
+[[reading]]
+id = "qcmr_2009_06_30_cash_expense_employee_benefits_m09"
+doc_sha256 = "dd05f1236aeb94dd0abd5eec080efee193daf95b175103213da8c1b73ca51d7b"
+table = "qcmr_cash_expense"
+page = 58
+box = [401.13, 328.44, 412.93, 333.48]
+source = "ocr"
+seen = "42.9"
+reading = "42.9"
+reason = "The crop prints 42.9, as Textract read."
+
+[[reading]]
+id = "qcmr_2009_06_30_cash_expense_purchase_of_services_m02"
+doc_sha256 = "dd05f1236aeb94dd0abd5eec080efee193daf95b175103213da8c1b73ca51d7b"
+table = "qcmr_cash_expense"
+page = 58
+box = [177.63, 343.02, 189.52, 348.05]
+source = "ocr"
+seen = "36.5"
+reading = "36.5"
+reason = "The crop prints 36.5, as Textract read."
+
+[[reading]]
+id = "qcmr_2009_06_30_cash_expense_materials_equipment_m03"
+doc_sha256 = "dd05f1236aeb94dd0abd5eec080efee193daf95b175103213da8c1b73ca51d7b"
+table = "qcmr_cash_expense"
+page = 58
+box = [212.77, 350.66, 221.38, 355.65]
+source = "ocr"
+seen = "9.4"
+reading = "9.4"
+reason = "The crop prints 9.4, as Textract read."
+
+[[reading]]
+id = "qcmr_2009_06_30_cash_expense_prior_year_encumbrances_m11"
+doc_sha256 = "dd05f1236aeb94dd0abd5eec080efee193daf95b175103213da8c1b73ca51d7b"
+table = "qcmr_cash_expense"
+page = 58
+box = [467.74, 408.59, 476.18, 413.56]
+source = "ocr"
+seen = "4.6"
+reading = "4.6"
+reason = "The crop prints 4.6, as Textract read."
+
+[[reading]]
+id = "qcmr_2009_06_30_cash_balances_grants_revenue_m10"
+doc_sha256 = "dd05f1236aeb94dd0abd5eec080efee193daf95b175103213da8c1b73ca51d7b"
+table = "qcmr_cash_balances"
+page = 59
+box = [439.49, 194.68, 451.58, 199.79]
+source = "ocr"
+seen = "78.3"
+reading = "78.3"
+reason = "The crop prints 78.3, as Textract read."
+
+[[reading]]
+id = "qcmr_2009_06_30_cash_balances_grants_revenue_m09"
+doc_sha256 = "dd05f1236aeb94dd0abd5eec080efee193daf95b175103213da8c1b73ca51d7b"
+table = "qcmr_cash_balances"
+page = 59
+box = [407.35, 194.72, 419.57, 199.70]
+source = "ocr"
+seen = "54.8"
+reading = "54.8"
+reason = "The crop prints 54.8, as Textract read."
+
+[[reading]]
+id = "qcmr_2009_06_30_cash_balances_industrial_and_commercial_development_m05"
+doc_sha256 = "dd05f1236aeb94dd0abd5eec080efee193daf95b175103213da8c1b73ca51d7b"
+table = "qcmr_cash_balances"
+page = 59
+box = [283.03, 300.02, 291.65, 304.99]
+source = "ocr"
+seen = "5.6"
+reading = "5.6"
+reason = "The crop prints 5.6, as Textract read."
+
+[[note]]
+id = "qcmr_2009_06_30_cash_revenue_other_fund_balance_adjustments_m04_blank"
+kind = "blank_cell"
+doc_sha256 = "dd05f1236aeb94dd0abd5eec080efee193daf95b175103213da8c1b73ca51d7b"
+table = "qcmr_cash_revenue"
+page = 58
+printed = "Other Fund Balance Adj."
+value = "m04"
+row = "grid=revenue|line=other_fund_balance_adjustments"
+reason = "The column of the column m04 prints no number on this row, between rows that print one, and the S8-G build saw the blank on a 200 dpi crop of page 58 on December 18, 2026."
+
+[[note]]
+id = "qcmr_2009_06_30_cash_revenue_other_fund_balance_adjustments_m05_blank"
+kind = "blank_cell"
+doc_sha256 = "dd05f1236aeb94dd0abd5eec080efee193daf95b175103213da8c1b73ca51d7b"
+table = "qcmr_cash_revenue"
+page = 58
+printed = "Other Fund Balance Adj."
+value = "m05"
+row = "grid=revenue|line=other_fund_balance_adjustments"
+reason = "The column of the column m05 prints no number on this row, between rows that print one, and the S8-G build saw the blank on a 200 dpi crop of page 58 on December 18, 2026."
+
+[[note]]
+id = "qcmr_2009_06_30_cash_revenue_other_fund_balance_adjustments_m06_blank"
+kind = "blank_cell"
+doc_sha256 = "dd05f1236aeb94dd0abd5eec080efee193daf95b175103213da8c1b73ca51d7b"
+table = "qcmr_cash_revenue"
+page = 58
+printed = "Other Fund Balance Adj."
+value = "m06"
+row = "grid=revenue|line=other_fund_balance_adjustments"
+reason = "The column of the column m06 prints no number on this row, between rows that print one, and the S8-G build saw the blank on a 200 dpi crop of page 58 on December 18, 2026."
+
+[[note]]
+id = "qcmr_2009_06_30_cash_revenue_other_fund_balance_adjustments_m07_blank"
+kind = "blank_cell"
+doc_sha256 = "dd05f1236aeb94dd0abd5eec080efee193daf95b175103213da8c1b73ca51d7b"
+table = "qcmr_cash_revenue"
+page = 58
+printed = "Other Fund Balance Adj."
+value = "m07"
+row = "grid=revenue|line=other_fund_balance_adjustments"
+reason = "The column of the column m07 prints no number on this row, between rows that print one, and the S8-G build saw the blank on a 200 dpi crop of page 58 on December 18, 2026."
+
+[[note]]
+id = "qcmr_2009_06_30_cash_revenue_other_fund_balance_adjustments_m08_blank"
+kind = "blank_cell"
+doc_sha256 = "dd05f1236aeb94dd0abd5eec080efee193daf95b175103213da8c1b73ca51d7b"
+table = "qcmr_cash_revenue"
+page = 58
+printed = "Other Fund Balance Adj."
+value = "m08"
+row = "grid=revenue|line=other_fund_balance_adjustments"
+reason = "The column of the column m08 prints no number on this row, between rows that print one, and the S8-G build saw the blank on a 200 dpi crop of page 58 on December 18, 2026."
+
+[[note]]
+id = "qcmr_2009_06_30_cash_revenue_other_fund_balance_adjustments_m09_blank"
+kind = "blank_cell"
+doc_sha256 = "dd05f1236aeb94dd0abd5eec080efee193daf95b175103213da8c1b73ca51d7b"
+table = "qcmr_cash_revenue"
+page = 58
+printed = "Other Fund Balance Adj."
+value = "m09"
+row = "grid=revenue|line=other_fund_balance_adjustments"
+reason = "The column of the column m09 prints no number on this row, between rows that print one, and the S8-G build saw the blank on a 200 dpi crop of page 58 on December 18, 2026."
+
+[[note]]
+id = "qcmr_2009_06_30_cash_revenue_other_fund_balance_adjustments_m10_blank"
+kind = "blank_cell"
+doc_sha256 = "dd05f1236aeb94dd0abd5eec080efee193daf95b175103213da8c1b73ca51d7b"
+table = "qcmr_cash_revenue"
+page = 58
+printed = "Other Fund Balance Adj."
+value = "m10"
+row = "grid=revenue|line=other_fund_balance_adjustments"
+reason = "The column of the column m10 prints no number on this row, between rows that print one, and the S8-G build saw the blank on a 200 dpi crop of page 58 on December 18, 2026."
+
+[[note]]
+id = "qcmr_2009_06_30_cash_revenue_other_fund_balance_adjustments_m11_blank"
+kind = "blank_cell"
+doc_sha256 = "dd05f1236aeb94dd0abd5eec080efee193daf95b175103213da8c1b73ca51d7b"
+table = "qcmr_cash_revenue"
+page = 58
+printed = "Other Fund Balance Adj."
+value = "m11"
+row = "grid=revenue|line=other_fund_balance_adjustments"
+reason = "The column of the column m11 prints no number on this row, between rows that print one, and the S8-G build saw the blank on a 200 dpi crop of page 58 on December 18, 2026."
+
+[[note]]
+id = "qcmr_2009_06_30_cash_revenue_non_revenue_receipts_m01_blank"
+kind = "blank_cell"
+doc_sha256 = "dd05f1236aeb94dd0abd5eec080efee193daf95b175103213da8c1b73ca51d7b"
+table = "qcmr_cash_revenue"
+page = 58
+printed = "Non-revenue receipts"
+value = "m01"
+row = "grid=revenue|line=non_revenue_receipts"
+reason = "The column of the column m01 prints no number on this row, between rows that print one, and the S8-G build saw the blank on a 200 dpi crop of page 58 on December 18, 2026."
+
+[[note]]
+id = "qcmr_2009_06_30_cash_revenue_non_revenue_receipts_m02_blank"
+kind = "blank_cell"
+doc_sha256 = "dd05f1236aeb94dd0abd5eec080efee193daf95b175103213da8c1b73ca51d7b"
+table = "qcmr_cash_revenue"
+page = 58
+printed = "Non-revenue receipts"
+value = "m02"
+row = "grid=revenue|line=non_revenue_receipts"
+reason = "The column of the column m02 prints no number on this row, between rows that print one, and the S8-G build saw the blank on a 200 dpi crop of page 58 on December 18, 2026."
+
+[[note]]
+id = "qcmr_2009_06_30_cash_revenue_non_revenue_receipts_m03_blank"
+kind = "blank_cell"
+doc_sha256 = "dd05f1236aeb94dd0abd5eec080efee193daf95b175103213da8c1b73ca51d7b"
+table = "qcmr_cash_revenue"
+page = 58
+printed = "Non-revenue receipts"
+value = "m03"
+row = "grid=revenue|line=non_revenue_receipts"
+reason = "The column of the column m03 prints no number on this row, between rows that print one, and the S8-G build saw the blank on a 200 dpi crop of page 58 on December 18, 2026."
+
+[[note]]
+id = "qcmr_2009_06_30_cash_revenue_non_revenue_receipts_m04_blank"
+kind = "blank_cell"
+doc_sha256 = "dd05f1236aeb94dd0abd5eec080efee193daf95b175103213da8c1b73ca51d7b"
+table = "qcmr_cash_revenue"
+page = 58
+printed = "Non-revenue receipts"
+value = "m04"
+row = "grid=revenue|line=non_revenue_receipts"
+reason = "The column of the column m04 prints no number on this row, between rows that print one, and the S8-G build saw the blank on a 200 dpi crop of page 58 on December 18, 2026."
+
+[[note]]
+id = "qcmr_2009_06_30_cash_revenue_non_revenue_receipts_m05_blank"
+kind = "blank_cell"
+doc_sha256 = "dd05f1236aeb94dd0abd5eec080efee193daf95b175103213da8c1b73ca51d7b"
+table = "qcmr_cash_revenue"
+page = 58
+printed = "Non-revenue receipts"
+value = "m05"
+row = "grid=revenue|line=non_revenue_receipts"
+reason = "The column of the column m05 prints no number on this row, between rows that print one, and the S8-G build saw the blank on a 200 dpi crop of page 58 on December 18, 2026."
+
+[[note]]
+id = "qcmr_2009_06_30_cash_revenue_non_revenue_receipts_m06_blank"
+kind = "blank_cell"
+doc_sha256 = "dd05f1236aeb94dd0abd5eec080efee193daf95b175103213da8c1b73ca51d7b"
+table = "qcmr_cash_revenue"
+page = 58
+printed = "Non-revenue receipts"
+value = "m06"
+row = "grid=revenue|line=non_revenue_receipts"
+reason = "The column of the column m06 prints no number on this row, between rows that print one, and the S8-G build saw the blank on a 200 dpi crop of page 58 on December 18, 2026."
+
+[[note]]
+id = "qcmr_2009_06_30_cash_revenue_non_revenue_receipts_m07_blank"
+kind = "blank_cell"
+doc_sha256 = "dd05f1236aeb94dd0abd5eec080efee193daf95b175103213da8c1b73ca51d7b"
+table = "qcmr_cash_revenue"
+page = 58
+printed = "Non-revenue receipts"
+value = "m07"
+row = "grid=revenue|line=non_revenue_receipts"
+reason = "The column of the column m07 prints no number on this row, between rows that print one, and the S8-G build saw the blank on a 200 dpi crop of page 58 on December 18, 2026."
+
+[[note]]
+id = "qcmr_2009_06_30_cash_revenue_non_revenue_receipts_m08_blank"
+kind = "blank_cell"
+doc_sha256 = "dd05f1236aeb94dd0abd5eec080efee193daf95b175103213da8c1b73ca51d7b"
+table = "qcmr_cash_revenue"
+page = 58
+printed = "Non-revenue receipts"
+value = "m08"
+row = "grid=revenue|line=non_revenue_receipts"
+reason = "The column of the column m08 prints no number on this row, between rows that print one, and the S8-G build saw the blank on a 200 dpi crop of page 58 on December 18, 2026."
+
+[[note]]
+id = "qcmr_2009_06_30_cash_revenue_non_revenue_receipts_m09_blank"
+kind = "blank_cell"
+doc_sha256 = "dd05f1236aeb94dd0abd5eec080efee193daf95b175103213da8c1b73ca51d7b"
+table = "qcmr_cash_revenue"
+page = 58
+printed = "Non-revenue receipts"
+value = "m09"
+row = "grid=revenue|line=non_revenue_receipts"
+reason = "The column of the column m09 prints no number on this row, between rows that print one, and the S8-G build saw the blank on a 200 dpi crop of page 58 on December 18, 2026."
+
+[[note]]
+id = "qcmr_2009_06_30_cash_revenue_non_revenue_receipts_m10_blank"
+kind = "blank_cell"
+doc_sha256 = "dd05f1236aeb94dd0abd5eec080efee193daf95b175103213da8c1b73ca51d7b"
+table = "qcmr_cash_revenue"
+page = 58
+printed = "Non-revenue receipts"
+value = "m10"
+row = "grid=revenue|line=non_revenue_receipts"
+reason = "The column of the column m10 prints no number on this row, between rows that print one, and the S8-G build saw the blank on a 200 dpi crop of page 58 on December 18, 2026."
+
+[[note]]
+id = "qcmr_2009_06_30_cash_revenue_non_revenue_receipts_m11_blank"
+kind = "blank_cell"
+doc_sha256 = "dd05f1236aeb94dd0abd5eec080efee193daf95b175103213da8c1b73ca51d7b"
+table = "qcmr_cash_revenue"
+page = 58
+printed = "Non-revenue receipts"
+value = "m11"
+row = "grid=revenue|line=non_revenue_receipts"
+reason = "The column of the column m11 prints no number on this row, between rows that print one, and the S8-G build saw the blank on a 200 dpi crop of page 58 on December 18, 2026."
+
+[[note]]
+id = "qcmr_2009_06_30_cash_revenue_non_revenue_receipts_m12_blank"
+kind = "blank_cell"
+doc_sha256 = "dd05f1236aeb94dd0abd5eec080efee193daf95b175103213da8c1b73ca51d7b"
+table = "qcmr_cash_revenue"
+page = 58
+printed = "Non-revenue receipts"
+value = "m12"
+row = "grid=revenue|line=non_revenue_receipts"
+reason = "The column of the column m12 prints no number on this row, between rows that print one, and the S8-G build saw the blank on a 200 dpi crop of page 58 on December 18, 2026."
+
+[[note]]
+id = "qcmr_2009_06_30_cash_revenue_non_budget_items_m01_blank"
+kind = "blank_cell"
+doc_sha256 = "dd05f1236aeb94dd0abd5eec080efee193daf95b175103213da8c1b73ca51d7b"
+table = "qcmr_cash_revenue"
+page = 58
+printed = "Non-budget items"
+value = "m01"
+row = "grid=revenue|line=non_budget_items"
+reason = "The column of the column m01 prints no number on this row, between rows that print one, and the S8-G build saw the blank on a 200 dpi crop of page 58 on December 18, 2026."
+
+[[note]]
+id = "qcmr_2009_06_30_cash_revenue_non_budget_items_m02_blank"
+kind = "blank_cell"
+doc_sha256 = "dd05f1236aeb94dd0abd5eec080efee193daf95b175103213da8c1b73ca51d7b"
+table = "qcmr_cash_revenue"
+page = 58
+printed = "Non-budget items"
+value = "m02"
+row = "grid=revenue|line=non_budget_items"
+reason = "The column of the column m02 prints no number on this row, between rows that print one, and the S8-G build saw the blank on a 200 dpi crop of page 58 on December 18, 2026."
+
+[[note]]
+id = "qcmr_2009_06_30_cash_revenue_non_budget_items_m03_blank"
+kind = "blank_cell"
+doc_sha256 = "dd05f1236aeb94dd0abd5eec080efee193daf95b175103213da8c1b73ca51d7b"
+table = "qcmr_cash_revenue"
+page = 58
+printed = "Non-budget items"
+value = "m03"
+row = "grid=revenue|line=non_budget_items"
+reason = "The column of the column m03 prints no number on this row, between rows that print one, and the S8-G build saw the blank on a 200 dpi crop of page 58 on December 18, 2026."
+
+[[note]]
+id = "qcmr_2009_06_30_cash_revenue_non_budget_items_m04_blank"
+kind = "blank_cell"
+doc_sha256 = "dd05f1236aeb94dd0abd5eec080efee193daf95b175103213da8c1b73ca51d7b"
+table = "qcmr_cash_revenue"
+page = 58
+printed = "Non-budget items"
+value = "m04"
+row = "grid=revenue|line=non_budget_items"
+reason = "The column of the column m04 prints no number on this row, between rows that print one, and the S8-G build saw the blank on a 200 dpi crop of page 58 on December 18, 2026."
+
+[[note]]
+id = "qcmr_2009_06_30_cash_revenue_non_budget_items_m05_blank"
+kind = "blank_cell"
+doc_sha256 = "dd05f1236aeb94dd0abd5eec080efee193daf95b175103213da8c1b73ca51d7b"
+table = "qcmr_cash_revenue"
+page = 58
+printed = "Non-budget items"
+value = "m05"
+row = "grid=revenue|line=non_budget_items"
+reason = "The column of the column m05 prints no number on this row, between rows that print one, and the S8-G build saw the blank on a 200 dpi crop of page 58 on December 18, 2026."
+
+[[note]]
+id = "qcmr_2009_06_30_cash_revenue_non_budget_items_m06_blank"
+kind = "blank_cell"
+doc_sha256 = "dd05f1236aeb94dd0abd5eec080efee193daf95b175103213da8c1b73ca51d7b"
+table = "qcmr_cash_revenue"
+page = 58
+printed = "Non-budget items"
+value = "m06"
+row = "grid=revenue|line=non_budget_items"
+reason = "The column of the column m06 prints no number on this row, between rows that print one, and the S8-G build saw the blank on a 200 dpi crop of page 58 on December 18, 2026."
+
+[[note]]
+id = "qcmr_2009_06_30_cash_revenue_non_budget_items_m07_blank"
+kind = "blank_cell"
+doc_sha256 = "dd05f1236aeb94dd0abd5eec080efee193daf95b175103213da8c1b73ca51d7b"
+table = "qcmr_cash_revenue"
+page = 58
+printed = "Non-budget items"
+value = "m07"
+row = "grid=revenue|line=non_budget_items"
+reason = "The column of the column m07 prints no number on this row, between rows that print one, and the S8-G build saw the blank on a 200 dpi crop of page 58 on December 18, 2026."
+
+[[note]]
+id = "qcmr_2009_06_30_cash_revenue_non_budget_items_m08_blank"
+kind = "blank_cell"
+doc_sha256 = "dd05f1236aeb94dd0abd5eec080efee193daf95b175103213da8c1b73ca51d7b"
+table = "qcmr_cash_revenue"
+page = 58
+printed = "Non-budget items"
+value = "m08"
+row = "grid=revenue|line=non_budget_items"
+reason = "The column of the column m08 prints no number on this row, between rows that print one, and the S8-G build saw the blank on a 200 dpi crop of page 58 on December 18, 2026."
+
+[[note]]
+id = "qcmr_2009_06_30_cash_revenue_non_budget_items_m09_blank"
+kind = "blank_cell"
+doc_sha256 = "dd05f1236aeb94dd0abd5eec080efee193daf95b175103213da8c1b73ca51d7b"
+table = "qcmr_cash_revenue"
+page = 58
+printed = "Non-budget items"
+value = "m09"
+row = "grid=revenue|line=non_budget_items"
+reason = "The column of the column m09 prints no number on this row, between rows that print one, and the S8-G build saw the blank on a 200 dpi crop of page 58 on December 18, 2026."
+
+[[note]]
+id = "qcmr_2009_06_30_cash_revenue_non_budget_items_m10_blank"
+kind = "blank_cell"
+doc_sha256 = "dd05f1236aeb94dd0abd5eec080efee193daf95b175103213da8c1b73ca51d7b"
+table = "qcmr_cash_revenue"
+page = 58
+printed = "Non-budget items"
+value = "m10"
+row = "grid=revenue|line=non_budget_items"
+reason = "The column of the column m10 prints no number on this row, between rows that print one, and the S8-G build saw the blank on a 200 dpi crop of page 58 on December 18, 2026."
+
+[[note]]
+id = "qcmr_2009_06_30_cash_revenue_non_budget_items_m11_blank"
+kind = "blank_cell"
+doc_sha256 = "dd05f1236aeb94dd0abd5eec080efee193daf95b175103213da8c1b73ca51d7b"
+table = "qcmr_cash_revenue"
+page = 58
+printed = "Non-budget items"
+value = "m11"
+row = "grid=revenue|line=non_budget_items"
+reason = "The column of the column m11 prints no number on this row, between rows that print one, and the S8-G build saw the blank on a 200 dpi crop of page 58 on December 18, 2026."
+
+[[note]]
+id = "qcmr_2009_06_30_cash_revenue_non_budget_items_m12_blank"
+kind = "blank_cell"
+doc_sha256 = "dd05f1236aeb94dd0abd5eec080efee193daf95b175103213da8c1b73ca51d7b"
+table = "qcmr_cash_revenue"
+page = 58
+printed = "Non-budget items"
+value = "m12"
+row = "grid=revenue|line=non_budget_items"
+reason = "The column of the column m12 prints no number on this row, between rows that print one, and the S8-G build saw the blank on a 200 dpi crop of page 58 on December 18, 2026."
+
+[[note]]
+id = "qcmr_2009_06_30_cash_expense_appropriation_and_prior_year_encumbrances_m01_blank"
+kind = "blank_cell"
+doc_sha256 = "dd05f1236aeb94dd0abd5eec080efee193daf95b175103213da8c1b73ca51d7b"
+table = "qcmr_cash_expense"
+page = 58
+printed = ""
+value = "m01"
+row = "grid=expense|memo=appropriation_and_prior_year_encumbrances"
+reason = "The column of the column m01 prints no number on this row, between rows that print one, and the S8-G build saw the blank on a 200 dpi crop of page 58 on December 18, 2026."
+
+[[note]]
+id = "qcmr_2009_06_30_cash_expense_appropriation_and_prior_year_encumbrances_m02_blank"
+kind = "blank_cell"
+doc_sha256 = "dd05f1236aeb94dd0abd5eec080efee193daf95b175103213da8c1b73ca51d7b"
+table = "qcmr_cash_expense"
+page = 58
+printed = ""
+value = "m02"
+row = "grid=expense|memo=appropriation_and_prior_year_encumbrances"
+reason = "The column of the column m02 prints no number on this row, between rows that print one, and the S8-G build saw the blank on a 200 dpi crop of page 58 on December 18, 2026."
+
+[[note]]
+id = "qcmr_2009_06_30_cash_expense_appropriation_and_prior_year_encumbrances_m03_blank"
+kind = "blank_cell"
+doc_sha256 = "dd05f1236aeb94dd0abd5eec080efee193daf95b175103213da8c1b73ca51d7b"
+table = "qcmr_cash_expense"
+page = 58
+printed = ""
+value = "m03"
+row = "grid=expense|memo=appropriation_and_prior_year_encumbrances"
+reason = "The column of the column m03 prints no number on this row, between rows that print one, and the S8-G build saw the blank on a 200 dpi crop of page 58 on December 18, 2026."
+
+[[note]]
+id = "qcmr_2009_06_30_cash_expense_appropriation_and_prior_year_encumbrances_m04_blank"
+kind = "blank_cell"
+doc_sha256 = "dd05f1236aeb94dd0abd5eec080efee193daf95b175103213da8c1b73ca51d7b"
+table = "qcmr_cash_expense"
+page = 58
+printed = ""
+value = "m04"
+row = "grid=expense|memo=appropriation_and_prior_year_encumbrances"
+reason = "The column of the column m04 prints no number on this row, between rows that print one, and the S8-G build saw the blank on a 200 dpi crop of page 58 on December 18, 2026."
+
+[[note]]
+id = "qcmr_2009_06_30_cash_expense_appropriation_and_prior_year_encumbrances_m05_blank"
+kind = "blank_cell"
+doc_sha256 = "dd05f1236aeb94dd0abd5eec080efee193daf95b175103213da8c1b73ca51d7b"
+table = "qcmr_cash_expense"
+page = 58
+printed = ""
+value = "m05"
+row = "grid=expense|memo=appropriation_and_prior_year_encumbrances"
+reason = "The column of the column m05 prints no number on this row, between rows that print one, and the S8-G build saw the blank on a 200 dpi crop of page 58 on December 18, 2026."
+
+[[note]]
+id = "qcmr_2009_06_30_cash_expense_appropriation_and_prior_year_encumbrances_m06_blank"
+kind = "blank_cell"
+doc_sha256 = "dd05f1236aeb94dd0abd5eec080efee193daf95b175103213da8c1b73ca51d7b"
+table = "qcmr_cash_expense"
+page = 58
+printed = ""
+value = "m06"
+row = "grid=expense|memo=appropriation_and_prior_year_encumbrances"
+reason = "The column of the column m06 prints no number on this row, between rows that print one, and the S8-G build saw the blank on a 200 dpi crop of page 58 on December 18, 2026."
+
+[[note]]
+id = "qcmr_2009_06_30_cash_expense_appropriation_and_prior_year_encumbrances_m07_blank"
+kind = "blank_cell"
+doc_sha256 = "dd05f1236aeb94dd0abd5eec080efee193daf95b175103213da8c1b73ca51d7b"
+table = "qcmr_cash_expense"
+page = 58
+printed = ""
+value = "m07"
+row = "grid=expense|memo=appropriation_and_prior_year_encumbrances"
+reason = "The column of the column m07 prints no number on this row, between rows that print one, and the S8-G build saw the blank on a 200 dpi crop of page 58 on December 18, 2026."
+
+[[note]]
+id = "qcmr_2009_06_30_cash_expense_appropriation_and_prior_year_encumbrances_m08_blank"
+kind = "blank_cell"
+doc_sha256 = "dd05f1236aeb94dd0abd5eec080efee193daf95b175103213da8c1b73ca51d7b"
+table = "qcmr_cash_expense"
+page = 58
+printed = ""
+value = "m08"
+row = "grid=expense|memo=appropriation_and_prior_year_encumbrances"
+reason = "The column of the column m08 prints no number on this row, between rows that print one, and the S8-G build saw the blank on a 200 dpi crop of page 58 on December 18, 2026."
+
+[[note]]
+id = "qcmr_2009_06_30_cash_expense_appropriation_and_prior_year_encumbrances_m09_blank"
+kind = "blank_cell"
+doc_sha256 = "dd05f1236aeb94dd0abd5eec080efee193daf95b175103213da8c1b73ca51d7b"
+table = "qcmr_cash_expense"
+page = 58
+printed = ""
+value = "m09"
+row = "grid=expense|memo=appropriation_and_prior_year_encumbrances"
+reason = "The column of the column m09 prints no number on this row, between rows that print one, and the S8-G build saw the blank on a 200 dpi crop of page 58 on December 18, 2026."
+
+[[note]]
+id = "qcmr_2009_06_30_cash_expense_appropriation_and_prior_year_encumbrances_m10_blank"
+kind = "blank_cell"
+doc_sha256 = "dd05f1236aeb94dd0abd5eec080efee193daf95b175103213da8c1b73ca51d7b"
+table = "qcmr_cash_expense"
+page = 58
+printed = ""
+value = "m10"
+row = "grid=expense|memo=appropriation_and_prior_year_encumbrances"
+reason = "The column of the column m10 prints no number on this row, between rows that print one, and the S8-G build saw the blank on a 200 dpi crop of page 58 on December 18, 2026."
+
+[[note]]
+id = "qcmr_2009_06_30_cash_expense_appropriation_and_prior_year_encumbrances_m11_blank"
+kind = "blank_cell"
+doc_sha256 = "dd05f1236aeb94dd0abd5eec080efee193daf95b175103213da8c1b73ca51d7b"
+table = "qcmr_cash_expense"
+page = 58
+printed = ""
+value = "m11"
+row = "grid=expense|memo=appropriation_and_prior_year_encumbrances"
+reason = "The column of the column m11 prints no number on this row, between rows that print one, and the S8-G build saw the blank on a 200 dpi crop of page 58 on December 18, 2026."
+
+[[note]]
+id = "qcmr_2009_06_30_cash_expense_appropriation_and_prior_year_encumbrances_m12_blank"
+kind = "blank_cell"
+doc_sha256 = "dd05f1236aeb94dd0abd5eec080efee193daf95b175103213da8c1b73ca51d7b"
+table = "qcmr_cash_expense"
+page = 58
+printed = ""
+value = "m12"
+row = "grid=expense|memo=appropriation_and_prior_year_encumbrances"
+reason = "The column of the column m12 prints no number on this row, between rows that print one, and the S8-G build saw the blank on a 200 dpi crop of page 58 on December 18, 2026."
+
+[[note]]
+id = "qcmr_2009_06_30_cash_expense_appropriation_and_prior_year_encumbrances_total_blank"
+kind = "blank_cell"
+doc_sha256 = "dd05f1236aeb94dd0abd5eec080efee193daf95b175103213da8c1b73ca51d7b"
+table = "qcmr_cash_expense"
+page = 58
+printed = ""
+value = "total"
+row = "grid=expense|memo=appropriation_and_prior_year_encumbrances"
+reason = "The column of the column total prints no number on this row, between rows that print one, and the S8-G build saw the blank on a 200 dpi crop of page 58 on December 18, 2026."

@@ -234,3 +234,47 @@ source = "ocr"
 seen = "0"
 reading = "0"
 reason = "The crop prints 0, as Textract read."
+
+[[note]]
+id = "qcmr_2012_09_30_o2_non_rep_exempt_compensation_package_prior_actual_blank"
+kind = "blank_cell"
+doc_sha256 = "10207cf4075d143b5d520d90d47fd373a7b1e0dfe780bcf7c6382b77363a818a"
+table = "qcmr_obligations"
+page = 22
+printed = "Non-Rep/Exempt Compensation Package"
+value = "prior_actual"
+row = "line=non_rep_exempt_compensation_package"
+reason = "The column of the column prior_actual prints no number on this row, between rows that print one, and the S8-G build saw the blank on a 200 dpi crop of page 22 on December 18, 2026."
+
+[[note]]
+id = "qcmr_2012_09_30_o2_non_rep_exempt_compensation_package_ytd_target_blank"
+kind = "blank_cell"
+doc_sha256 = "10207cf4075d143b5d520d90d47fd373a7b1e0dfe780bcf7c6382b77363a818a"
+table = "qcmr_obligations"
+page = 22
+printed = "Non-Rep/Exempt Compensation Package"
+value = "ytd_target"
+row = "line=non_rep_exempt_compensation_package"
+reason = "The column of the column ytd_target prints no number on this row, between rows that print one, and the S8-G build saw the blank on a 200 dpi crop of page 22 on December 18, 2026."
+
+[[note]]
+id = "qcmr_2012_09_30_o2_non_rep_exempt_compensation_package_ytd_actual_blank"
+kind = "blank_cell"
+doc_sha256 = "10207cf4075d143b5d520d90d47fd373a7b1e0dfe780bcf7c6382b77363a818a"
+table = "qcmr_obligations"
+page = 22
+printed = "Non-Rep/Exempt Compensation Package"
+value = "ytd_actual"
+row = "line=non_rep_exempt_compensation_package"
+reason = "The column of the column ytd_actual prints no number on this row, between rows that print one, and the S8-G build saw the blank on a 200 dpi crop of page 22 on December 18, 2026."
+
+[[note]]
+id = "qcmr_2012_09_30_o2_non_rep_exempt_compensation_package_ytd_variance_blank"
+kind = "blank_cell"
+doc_sha256 = "10207cf4075d143b5d520d90d47fd373a7b1e0dfe780bcf7c6382b77363a818a"
+table = "qcmr_obligations"
+page = 22
+printed = "Non-Rep/Exempt Compensation Package"
+value = "ytd_variance"
+row = "line=non_rep_exempt_compensation_package"
+reason = "The column of the year-to-date target less the year-to-date actual prints no number on this row, between rows that print one, and the S8-G build saw the blank on a 200 dpi crop of page 22 on December 18, 2026."
