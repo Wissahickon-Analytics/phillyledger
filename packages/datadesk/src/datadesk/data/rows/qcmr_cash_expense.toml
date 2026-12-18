@@ -52,21 +52,26 @@ key = "grid=expense|line=interfund_charges"
 labels = ["Interfund Charges", "Interfund Charges/Payments to Other Funds"]
 parent = "grid=expense|line=current_year_appropriation"
 
-# The scans through FY2013 Q2 print "Advances, Subsidies", and FY2013 Q3 and Q4 "Other Adj.
-# Provision for Labor Obligations" (QCASH.md, section 6).
+# The scans through FY2013 Q2 print "Advances, Subsidies". FY2013 Q3 and Q4 print no such class.
 [[row]]
 key = "grid=expense|line=advances_misc_payments_labor_obligations"
-labels = [
-  "Advances & Misc. Pmts. / Labor Obligations",
-  "Advances, Subsidies",
-  "Other Adj. Provision for Labor Obligations",
-]
+labels = ["Advances & Misc. Pmts. / Labor Obligations", "Advances, Subsidies"]
 parent = "grid=expense|line=current_year_appropriation"
+periods = [["", "2012-12-31"], ["2013-07-01", ""]]
 
 [[row]]
 key = "grid=expense|line=current_year_appropriation"
 kind = "subtotal"
 labels = ["Current Year Appropriation"]
+
+# FY2013 Q3 and Q4 print "Other Adj. - Provision for Labor Obligations" under Current Year
+# Appropriation, outside its classes, and TOTAL DISBURSEMENTS adds it: on page 65 of FY2013 Q3,
+# June is 214.8 + 43.0 + 3.5 + 27.5 = 288.8.
+[[row]]
+key = "grid=expense|line=provision_for_labor_obligations"
+labels = ["Other Adj. Provision for Labor Obligations"]
+since = "2013-01-01"
+until = "2013-06-30"
 
 [[row]]
 key = "grid=expense|line=prior_year_encumbrances"

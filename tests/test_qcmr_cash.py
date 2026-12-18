@@ -1195,3 +1195,41 @@ def test_no_page_number_of_a_scan_joins_a_cash_row() -> None:
         if "Interfund" in row.label.text
     )
     assert margin.ref not in {ref for cell in interfund.cells for ref in cell_refs(cell)}
+
+
+APPROPRIATION = RowKey.of(grid="expense", line="current_year_appropriation")
+LABOR_PROVISION = RowKey.of(grid="expense", line="provision_for_labor_obligations")
+TOTAL_DISBURSEMENTS = RowKey.of(grid="expense", line="total_disbursements")
+PRIOR_YEAR_LINES = (
+    RowKey.of(grid="expense", line="prior_year_encumbrances"),
+    RowKey.of(grid="expense", line="prior_year_vouchers_payable"),
+)
+
+
+def test_the_provision_for_labor_obligations_of_fy2013_adds_into_total_disbursements() -> None:
+    # Pages 65 and 80 print "Other Adj. - Provision for Labor Obligations" under Current Year
+    # Appropriation, outside its classes, and TOTAL DISBURSEMENTS adds it. FY2013 Q3's June
+    # prints 214.8 + 43.0 + 3.5 + 27.5 = 288.8, and its Total 3,441.3 + 43.0 + 69.6 + 99.5,
+    # which is 3,653.5 within the 0.05 a printed number may round.
+    for end in ("2013-03-31", "2013-06-30"):
+        table = scan_table(edition_of(end), EXPENSE)
+        (row,) = (row for row in table.rows if "Labor Obligations" in row.label.text)
+        assert (row.key, row.parent) == (LABOR_PROVISION, TOTAL_DISBURSEMENTS), end
+    got = values(scan_table(edition_of("2013-03-31"), EXPENSE))
+    classes = [
+        row.key
+        for row in scan_table(edition_of("2013-03-31"), EXPENSE).rows
+        if row.parent == APPROPRIATION
+    ]
+    for column, (appropriation, provision, total) in {
+        "m12": ("214.8", "43.0", "288.8"),
+        "total": ("3441.3", "43.0", "3653.5"),
+    }.items():
+        assert got[(APPROPRIATION, column)] == Decimal(appropriation)
+        assert got[(LABOR_PROVISION, column)] == Decimal(provision)
+        assert got[(TOTAL_DISBURSEMENTS, column)] == Decimal(total)
+        by_class = sum(got[(key, column)] or Decimal(0) for key in classes)
+        assert abs(by_class - Decimal(appropriation)) <= Decimal("0.05") * (len(classes) + 1)
+        lines = sum(got[(key, column)] or Decimal(0) for key in PRIOR_YEAR_LINES)
+        by_line = Decimal(appropriation) + Decimal(provision) + lines
+        assert abs(by_line - Decimal(total)) <= Decimal("0.05") * 5
