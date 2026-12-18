@@ -1485,7 +1485,7 @@ def test_while_the_cash_and_o2_pages_wait_p1_passes_in_the_26_and_each_wait_name
                 ("ocr_missing", f"{sha8}:p{scan.o3 - 1}"),
             ],
             "qcmr_cash": [
-                *[("ocr_missing", f"{sha8}:p{scan.cash}")] * 3,
+                *[("ocr_missing", f"{sha8}:p{scan.cash}")] * 4,
                 ("ocr_missing", f"{sha8}:p{scan.cash + 1}"),
             ],
             "qcmr_personal_services": [("not_parsed", f"{sha8}:qcmr_personal_services")],

@@ -54,10 +54,10 @@ reason = "The report is a scan, so no text shows the cash pages. Page 74 prints 
 id = "qcmr_2012_09_30_cash_balances"
 doc_sha256 = "10207cf4075d143b5d520d90d47fd373a7b1e0dfe780bcf7c6382b77363a818a"
 table = "qcmr_cash_balances"
-first = 75
+first = 74
 last = 75
 turn = 90
-reason = "The report is a scan, so no text shows the cash pages. Page 75, after cash page 1, prints the Consolidated Cash of All Funds for this period, the month-end equity of each fund. The S8-F build drew the page with this turn as OCR draws it, and on December 17, 2026 read on the drawn page that it stands upright and prints that title (docs/plans/step-08.md, shape 12 and the pages of the 26 scans)."
+reason = "The report is a scan, so no text shows the cash pages. Page 75, after cash page 1 on page 74, prints the Consolidated Cash of All Funds for this period, the month-end equity of each fund. The record names page 74 too, since its printed cutoff dates the months of page 75 and a scan's parse reads only the pages its table declares (docs/plans/step-08.md, follow-up 11 of pull request 109). The S8-F build drew the page with this turn as OCR draws it, and on December 17, 2026 read on the drawn page that it stands upright and prints that title (docs/plans/step-08.md, shape 12 and the pages of the 26 scans)."
 
 [[reading]]
 id = "qcmr_2012_09_30_atwater_kent_museum_over_under"

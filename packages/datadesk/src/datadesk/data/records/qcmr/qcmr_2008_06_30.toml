@@ -54,10 +54,10 @@ reason = "The report is a scan, so no text shows the cash pages. Page 69 prints 
 id = "qcmr_2008_06_30_cash_balances"
 doc_sha256 = "19ccf3400f2f2ca5c7da3b2b08afe72dd6a34c2edd4b04bce17c36c7da78f7b8"
 table = "qcmr_cash_balances"
-first = 70
+first = 69
 last = 70
 turn = 90
-reason = "The report is a scan, so no text shows the cash pages. Page 70, after cash page 1, prints the Consolidated Cash of All Funds for this period, the month-end equity of each fund. The S8-F build drew the page with this turn as OCR draws it, and on December 17, 2026 read on the drawn page that it stands upright and prints that title (docs/plans/step-08.md, shape 12 and the pages of the 26 scans)."
+reason = "The report is a scan, so no text shows the cash pages. Page 70, after cash page 1 on page 69, prints the Consolidated Cash of All Funds for this period, the month-end equity of each fund. The record names page 69 too, since its printed cutoff dates the months of page 70 and a scan's parse reads only the pages its table declares (docs/plans/step-08.md, follow-up 11 of pull request 109). The S8-F build drew the page with this turn as OCR draws it, and on December 17, 2026 read on the drawn page that it stands upright and prints that title (docs/plans/step-08.md, shape 12 and the pages of the 26 scans)."
 
 [[reading]]
 id = "qcmr_2008_06_30_l_and_i_board_of_building_standards_actual_total"
@@ -168,3 +168,43 @@ source = "ocr"
 seen = "4"
 reading = "4"
 reason = "The crop prints 4, as Textract read."
+
+[[note]]
+id = "qcmr_2008_06_30_cash_revenue_cutoff"
+kind = "cutoff"
+doc_sha256 = "19ccf3400f2f2ca5c7da3b2b08afe72dd6a34c2edd4b04bce17c36c7da78f7b8"
+table = "qcmr_cash_revenue"
+page = 69
+printed = "Actual as of May 2008"
+value = "2008-05"
+reason = "Cash page 1 prints its last month of actual figures under its title, a month other than the quarter's last, and the cutoff dates the months of the revenue grid, so June's flows are projected and June opens at May's actual close. The S8-G build read the line on the page drawn at 200 dpi on December 17, 2026 (docs/plans/step-08.md, fact 4 and shape 4)."
+
+[[note]]
+id = "qcmr_2008_06_30_cash_expense_cutoff"
+kind = "cutoff"
+doc_sha256 = "19ccf3400f2f2ca5c7da3b2b08afe72dd6a34c2edd4b04bce17c36c7da78f7b8"
+table = "qcmr_cash_expense"
+page = 69
+printed = "Actual as of May 2008"
+value = "2008-05"
+reason = "Cash page 1 prints its last month of actual figures under its title, a month other than the quarter's last, and the cutoff dates the months of the expense grid, so June's flows are projected and June opens at May's actual close. The S8-G build read the line on the page drawn at 200 dpi on December 17, 2026 (docs/plans/step-08.md, fact 4 and shape 4)."
+
+[[note]]
+id = "qcmr_2008_06_30_cash_lifecycle_cutoff"
+kind = "cutoff"
+doc_sha256 = "19ccf3400f2f2ca5c7da3b2b08afe72dd6a34c2edd4b04bce17c36c7da78f7b8"
+table = "qcmr_cash_lifecycle"
+page = 69
+printed = "Actual as of May 2008"
+value = "2008-05"
+reason = "Cash page 1 prints its last month of actual figures under its title, a month other than the quarter's last, and the cutoff dates the months of the balance lines under the expense grid, so June's flows are projected and June opens at May's actual close. The S8-G build read the line on the page drawn at 200 dpi on December 17, 2026 (docs/plans/step-08.md, fact 4 and shape 4)."
+
+[[note]]
+id = "qcmr_2008_06_30_cash_balances_cutoff"
+kind = "cutoff"
+doc_sha256 = "19ccf3400f2f2ca5c7da3b2b08afe72dd6a34c2edd4b04bce17c36c7da78f7b8"
+table = "qcmr_cash_balances"
+page = 69
+printed = "Actual as of May 2008"
+value = "2008-05"
+reason = "Cash page 1 prints its last month of actual figures under its title, a month other than the quarter's last, and the cutoff dates the months of the fund balances of the page after it, so June's flows are projected and June opens at May's actual close. The S8-G build read the line on the page drawn at 200 dpi on December 17, 2026 (docs/plans/step-08.md, fact 4 and shape 4)."
