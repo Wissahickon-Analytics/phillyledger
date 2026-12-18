@@ -1,0 +1,629 @@
+[[acknowledgment]]
+id = "qcmr-obligations-fy2009-q1-employee-benefits-adopted"
+kind = "source_arithmetic"
+reason = "On page 18, Finance - Employee Benefits prints 1,004,944,233 as its adopted budget, and the 10 lines under it add to 980,916,833, a residual of 24,027,400. Pension Obligation Bonds prints 0 as its adopted budget, every operand reads on the crop as parsed, and the same residual recurs in the four editions of FY2009."
+reviewed_by = "S8-G"
+reviewed_on = 2026-12-18
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "0bf39c1f50e23eb372044ff9693d354e463e1c2a0c28aa48ffcf8cbd65725f30"
+  check = "components_add_up"
+  table = "qcmr_obligations"
+  row = "dept=phl_dept_finance_employee_benefits"
+  column = "adopted"
+  residual = "24027400"
+  page = 18
+  operands = [
+    ["qcmr_obligations", "dept=phl_dept_finance_employee_benefits", "adopted", "1004944233"],
+    ["qcmr_obligations", "dept=phl_dept_finance_employee_benefits|line=employee_disability", "adopted", "50472890"],
+    ["qcmr_obligations", "dept=phl_dept_finance_employee_benefits|line=fica", "adopted", "69199121"],
+    ["qcmr_obligations", "dept=phl_dept_finance_employee_benefits|line=flex_cash_payments", "adopted", "1000000"],
+    ["qcmr_obligations", "dept=phl_dept_finance_employee_benefits|line=group_legal", "adopted", "4425000"],
+    ["qcmr_obligations", "dept=phl_dept_finance_employee_benefits|line=group_life_insurance", "adopted", "7600000"],
+    ["qcmr_obligations", "dept=phl_dept_finance_employee_benefits|line=health_medical", "adopted", "385827854"],
+    ["qcmr_obligations", "dept=phl_dept_finance_employee_benefits|line=pension", "adopted", "459744000"],
+    ["qcmr_obligations", "dept=phl_dept_finance_employee_benefits|line=pension_obligation_bonds", "adopted", "0"],
+    ["qcmr_obligations", "dept=phl_dept_finance_employee_benefits|line=tool_allowance", "adopted", "100000"],
+    ["qcmr_obligations", "dept=phl_dept_finance_employee_benefits|line=unemployment_compensation", "adopted", "2547968"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-obligations-fy2009-q1-employee-benefits-projection-vs-adopted"
+kind = "source_arithmetic"
+reason = "On page 18, Finance - Employee Benefits prints 39,756,400 as its variance from the adopted budget, and the 10 lines under it add to 15,729,000, a residual of 24,027,400. Pension Obligation Bonds prints 0 as its adopted budget, every operand reads on the crop as parsed, and the same residual recurs in the four editions of FY2009."
+reviewed_by = "S8-G"
+reviewed_on = 2026-12-18
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "0bf39c1f50e23eb372044ff9693d354e463e1c2a0c28aa48ffcf8cbd65725f30"
+  check = "components_add_up"
+  table = "qcmr_obligations"
+  row = "dept=phl_dept_finance_employee_benefits"
+  column = "projection_vs_adopted"
+  residual = "24027400"
+  page = 18
+  operands = [
+    ["qcmr_obligations", "dept=phl_dept_finance_employee_benefits", "projection_vs_adopted", "39756400"],
+    ["qcmr_obligations", "dept=phl_dept_finance_employee_benefits|line=employee_disability", "projection_vs_adopted", "0"],
+    ["qcmr_obligations", "dept=phl_dept_finance_employee_benefits|line=fica", "projection_vs_adopted", "0"],
+    ["qcmr_obligations", "dept=phl_dept_finance_employee_benefits|line=flex_cash_payments", "projection_vs_adopted", "0"],
+    ["qcmr_obligations", "dept=phl_dept_finance_employee_benefits|line=group_legal", "projection_vs_adopted", "0"],
+    ["qcmr_obligations", "dept=phl_dept_finance_employee_benefits|line=group_life_insurance", "projection_vs_adopted", "0"],
+    ["qcmr_obligations", "dept=phl_dept_finance_employee_benefits|line=health_medical", "projection_vs_adopted", "17050000"],
+    ["qcmr_obligations", "dept=phl_dept_finance_employee_benefits|line=pension", "projection_vs_adopted", "81782342"],
+    ["qcmr_obligations", "dept=phl_dept_finance_employee_benefits|line=pension_obligation_bonds", "projection_vs_adopted", "-83103342"],
+    ["qcmr_obligations", "dept=phl_dept_finance_employee_benefits|line=tool_allowance", "projection_vs_adopted", "0"],
+    ["qcmr_obligations", "dept=phl_dept_finance_employee_benefits|line=unemployment_compensation", "projection_vs_adopted", "0"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-obligations-fy2009-q1-employee-benefits-ytd-target"
+kind = "source_arithmetic"
+reason = "On page 18, Finance - Employee Benefits prints 137,945,360 as its year-to-date target, and the 10 lines under it add to 137,945,361, a residual of -1. On the 300 dpi crop the whole total and the last digits of every operand read as parsed, so the printed figures leave the residual."
+reviewed_by = "S8-G"
+reviewed_on = 2026-12-18
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "0bf39c1f50e23eb372044ff9693d354e463e1c2a0c28aa48ffcf8cbd65725f30"
+  check = "components_add_up"
+  table = "qcmr_obligations"
+  row = "dept=phl_dept_finance_employee_benefits"
+  column = "ytd_target"
+  residual = "-1"
+  page = 18
+  operands = [
+    ["qcmr_obligations", "dept=phl_dept_finance_employee_benefits", "ytd_target", "137945360"],
+    ["qcmr_obligations", "dept=phl_dept_finance_employee_benefits|line=employee_disability", "ytd_target", "13818223"],
+    ["qcmr_obligations", "dept=phl_dept_finance_employee_benefits|line=fica", "ytd_target", "17299780"],
+    ["qcmr_obligations", "dept=phl_dept_finance_employee_benefits|line=flex_cash_payments", "ytd_target", "0"],
+    ["qcmr_obligations", "dept=phl_dept_finance_employee_benefits|line=group_legal", "ytd_target", "3000000"],
+    ["qcmr_obligations", "dept=phl_dept_finance_employee_benefits|line=group_life_insurance", "ytd_target", "2275000"],
+    ["qcmr_obligations", "dept=phl_dept_finance_employee_benefits|line=health_medical", "ytd_target", "99570021"],
+    ["qcmr_obligations", "dept=phl_dept_finance_employee_benefits|line=pension", "ytd_target", "0"],
+    ["qcmr_obligations", "dept=phl_dept_finance_employee_benefits|line=pension_obligation_bonds", "ytd_target", "1345345"],
+    ["qcmr_obligations", "dept=phl_dept_finance_employee_benefits|line=tool_allowance", "ytd_target", "0"],
+    ["qcmr_obligations", "dept=phl_dept_finance_employee_benefits|line=unemployment_compensation", "ytd_target", "636992"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-obligations-fy2009-q1-first-judicial-district-projection"
+kind = "source_arithmetic"
+reason = "On page 18, First Judicial District prints 108,824,593 as its current projection, and the 4 lines under it add to 108,824,592, a residual of 1. On the 300 dpi crop the whole total and the last digits of every operand read as parsed, so the printed figures leave the residual."
+reviewed_by = "S8-G"
+reviewed_on = 2026-12-18
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "0bf39c1f50e23eb372044ff9693d354e463e1c2a0c28aa48ffcf8cbd65725f30"
+  check = "components_add_up"
+  table = "qcmr_obligations"
+  row = "dept=phl_dept_first_judicial_district"
+  column = "projection"
+  residual = "1"
+  page = 18
+  operands = [
+    ["qcmr_obligations", "dept=phl_dept_first_judicial_district", "projection", "108824593"],
+    ["qcmr_obligations", "dept=phl_dept_first_judicial_district|line=common_pleas_court", "projection", "74366903"],
+    ["qcmr_obligations", "dept=phl_dept_first_judicial_district|line=municipal_court", "projection", "7920471"],
+    ["qcmr_obligations", "dept=phl_dept_first_judicial_district|line=office_of_the_exec_administrator", "projection", "21275792"],
+    ["qcmr_obligations", "dept=phl_dept_first_judicial_district|line=traffic_court", "projection", "5261426"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-obligations-fy2009-q1-first-judicial-district-projection-vs-adopted"
+kind = "source_arithmetic"
+reason = "On page 18, First Judicial District prints 5,727,610 as its variance from the adopted budget, and the 4 lines under it add to 5,727,611, a residual of -1. On the 300 dpi crop the whole total and the last digits of every operand read as parsed, so the printed figures leave the residual."
+reviewed_by = "S8-G"
+reviewed_on = 2026-12-18
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "0bf39c1f50e23eb372044ff9693d354e463e1c2a0c28aa48ffcf8cbd65725f30"
+  check = "components_add_up"
+  table = "qcmr_obligations"
+  row = "dept=phl_dept_first_judicial_district"
+  column = "projection_vs_adopted"
+  residual = "-1"
+  page = 18
+  operands = [
+    ["qcmr_obligations", "dept=phl_dept_first_judicial_district", "projection_vs_adopted", "5727610"],
+    ["qcmr_obligations", "dept=phl_dept_first_judicial_district|line=common_pleas_court", "projection_vs_adopted", "3914048"],
+    ["qcmr_obligations", "dept=phl_dept_first_judicial_district|line=municipal_court", "projection_vs_adopted", "416867"],
+    ["qcmr_obligations", "dept=phl_dept_first_judicial_district|line=office_of_the_exec_administrator", "projection_vs_adopted", "1119779"],
+    ["qcmr_obligations", "dept=phl_dept_first_judicial_district|line=traffic_court", "projection_vs_adopted", "276917"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-obligations-fy2009-q1-first-judicial-district-target"
+kind = "source_arithmetic"
+reason = "On page 18, First Judicial District prints 108,824,593 as its target budget, and the 4 lines under it add to 108,824,592, a residual of 1. On the 300 dpi crop the whole total and the last digits of every operand read as parsed, so the printed figures leave the residual."
+reviewed_by = "S8-G"
+reviewed_on = 2026-12-18
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "0bf39c1f50e23eb372044ff9693d354e463e1c2a0c28aa48ffcf8cbd65725f30"
+  check = "components_add_up"
+  table = "qcmr_obligations"
+  row = "dept=phl_dept_first_judicial_district"
+  column = "target"
+  residual = "1"
+  page = 18
+  operands = [
+    ["qcmr_obligations", "dept=phl_dept_first_judicial_district", "target", "108824593"],
+    ["qcmr_obligations", "dept=phl_dept_first_judicial_district|line=common_pleas_court", "target", "74366903"],
+    ["qcmr_obligations", "dept=phl_dept_first_judicial_district|line=municipal_court", "target", "7920471"],
+    ["qcmr_obligations", "dept=phl_dept_first_judicial_district|line=office_of_the_exec_administrator", "target", "21275792"],
+    ["qcmr_obligations", "dept=phl_dept_first_judicial_district|line=traffic_court", "target", "5261426"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-obligations-fy2009-q1-public-health-adopted"
+kind = "source_arithmetic"
+reason = "On page 19, Public Health prints 122,778,884 as its adopted budget, and the 7 lines under it add to 122,478,884, a residual of 300,000. The block prints no other line under Public Health, and every operand reads on the crop as parsed."
+reviewed_by = "S8-G"
+reviewed_on = 2026-12-18
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "0bf39c1f50e23eb372044ff9693d354e463e1c2a0c28aa48ffcf8cbd65725f30"
+  check = "components_add_up"
+  table = "qcmr_obligations"
+  row = "dept=phl_dept_public_health"
+  column = "adopted"
+  residual = "300000"
+  page = 19
+  operands = [
+    ["qcmr_obligations", "dept=phl_dept_public_health", "adopted", "122778884"],
+    ["qcmr_obligations", "dept=phl_dept_public_health|line=administration_and_support_svcs", "adopted", "10008699"],
+    ["qcmr_obligations", "dept=phl_dept_public_health|line=ambulatory_health_services", "adopted", "48386159"],
+    ["qcmr_obligations", "dept=phl_dept_public_health|line=early_childhood_youth_and_womens_health", "adopted", "3783521"],
+    ["qcmr_obligations", "dept=phl_dept_public_health|line=environmental_protection_services", "adopted", "9218213"],
+    ["qcmr_obligations", "dept=phl_dept_public_health|line=infectious_disease_control", "adopted", "6071164"],
+    ["qcmr_obligations", "dept=phl_dept_public_health|line=medical_examiners_office", "adopted", "4040353"],
+    ["qcmr_obligations", "dept=phl_dept_public_health|line=phila_nursing_home", "adopted", "40970775"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-obligations-fy2009-q1-public-health-projection"
+kind = "source_arithmetic"
+reason = "On page 19, Public Health prints 122,062,235 as its current projection, and the 7 lines under it add to 121,912,235, a residual of 150,000. The block prints no other line under Public Health, and every operand reads on the crop as parsed."
+reviewed_by = "S8-G"
+reviewed_on = 2026-12-18
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "0bf39c1f50e23eb372044ff9693d354e463e1c2a0c28aa48ffcf8cbd65725f30"
+  check = "components_add_up"
+  table = "qcmr_obligations"
+  row = "dept=phl_dept_public_health"
+  column = "projection"
+  residual = "150000"
+  page = 19
+  operands = [
+    ["qcmr_obligations", "dept=phl_dept_public_health", "projection", "122062235"],
+    ["qcmr_obligations", "dept=phl_dept_public_health|line=administration_and_support_svcs", "projection", "9908699"],
+    ["qcmr_obligations", "dept=phl_dept_public_health|line=ambulatory_health_services", "projection", "48268659"],
+    ["qcmr_obligations", "dept=phl_dept_public_health|line=early_childhood_youth_and_womens_health", "projection", "3759372"],
+    ["qcmr_obligations", "dept=phl_dept_public_health|line=environmental_protection_services", "projection", "9218213"],
+    ["qcmr_obligations", "dept=phl_dept_public_health|line=infectious_disease_control", "projection", "5996164"],
+    ["qcmr_obligations", "dept=phl_dept_public_health|line=medical_examiners_office", "projection", "4040353"],
+    ["qcmr_obligations", "dept=phl_dept_public_health|line=phila_nursing_home", "projection", "40720775"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-obligations-fy2009-q1-public-health-projection-vs-adopted"
+kind = "source_arithmetic"
+reason = "On page 19, Public Health prints 716,649 as its variance from the adopted budget, and the 7 lines under it add to 566,649, a residual of 150,000. The block prints no other line under Public Health, and every operand reads on the crop as parsed."
+reviewed_by = "S8-G"
+reviewed_on = 2026-12-18
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "0bf39c1f50e23eb372044ff9693d354e463e1c2a0c28aa48ffcf8cbd65725f30"
+  check = "components_add_up"
+  table = "qcmr_obligations"
+  row = "dept=phl_dept_public_health"
+  column = "projection_vs_adopted"
+  residual = "150000"
+  page = 19
+  operands = [
+    ["qcmr_obligations", "dept=phl_dept_public_health", "projection_vs_adopted", "716649"],
+    ["qcmr_obligations", "dept=phl_dept_public_health|line=administration_and_support_svcs", "projection_vs_adopted", "100000"],
+    ["qcmr_obligations", "dept=phl_dept_public_health|line=ambulatory_health_services", "projection_vs_adopted", "117500"],
+    ["qcmr_obligations", "dept=phl_dept_public_health|line=early_childhood_youth_and_womens_health", "projection_vs_adopted", "24149"],
+    ["qcmr_obligations", "dept=phl_dept_public_health|line=environmental_protection_services", "projection_vs_adopted", "0"],
+    ["qcmr_obligations", "dept=phl_dept_public_health|line=infectious_disease_control", "projection_vs_adopted", "75000"],
+    ["qcmr_obligations", "dept=phl_dept_public_health|line=medical_examiners_office", "projection_vs_adopted", "0"],
+    ["qcmr_obligations", "dept=phl_dept_public_health|line=phila_nursing_home", "projection_vs_adopted", "250000"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-obligations-fy2009-q1-public-health-target"
+kind = "source_arithmetic"
+reason = "On page 19, Public Health prints 122,062,235 as its target budget, and the 7 lines under it add to 121,912,235, a residual of 150,000. The block prints no other line under Public Health, and every operand reads on the crop as parsed."
+reviewed_by = "S8-G"
+reviewed_on = 2026-12-18
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "0bf39c1f50e23eb372044ff9693d354e463e1c2a0c28aa48ffcf8cbd65725f30"
+  check = "components_add_up"
+  table = "qcmr_obligations"
+  row = "dept=phl_dept_public_health"
+  column = "target"
+  residual = "150000"
+  page = 19
+  operands = [
+    ["qcmr_obligations", "dept=phl_dept_public_health", "target", "122062235"],
+    ["qcmr_obligations", "dept=phl_dept_public_health|line=administration_and_support_svcs", "target", "9908699"],
+    ["qcmr_obligations", "dept=phl_dept_public_health|line=ambulatory_health_services", "target", "48268659"],
+    ["qcmr_obligations", "dept=phl_dept_public_health|line=early_childhood_youth_and_womens_health", "target", "3759372"],
+    ["qcmr_obligations", "dept=phl_dept_public_health|line=environmental_protection_services", "target", "9218213"],
+    ["qcmr_obligations", "dept=phl_dept_public_health|line=infectious_disease_control", "target", "5996164"],
+    ["qcmr_obligations", "dept=phl_dept_public_health|line=medical_examiners_office", "target", "4040353"],
+    ["qcmr_obligations", "dept=phl_dept_public_health|line=phila_nursing_home", "target", "40720775"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-obligations-fy2009-q1-public-health-ytd-actual"
+kind = "source_arithmetic"
+reason = "On page 19, Public Health prints 75,983,309 as its year-to-date actual, and the 7 lines under it add to 75,833,309, a residual of 150,000. The block prints no other line under Public Health, and every operand reads on the crop as parsed."
+reviewed_by = "S8-G"
+reviewed_on = 2026-12-18
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "0bf39c1f50e23eb372044ff9693d354e463e1c2a0c28aa48ffcf8cbd65725f30"
+  check = "components_add_up"
+  table = "qcmr_obligations"
+  row = "dept=phl_dept_public_health"
+  column = "ytd_actual"
+  residual = "150000"
+  page = 19
+  operands = [
+    ["qcmr_obligations", "dept=phl_dept_public_health", "ytd_actual", "75983309"],
+    ["qcmr_obligations", "dept=phl_dept_public_health|line=administration_and_support_svcs", "ytd_actual", "2497297"],
+    ["qcmr_obligations", "dept=phl_dept_public_health|line=ambulatory_health_services", "ytd_actual", "25762881"],
+    ["qcmr_obligations", "dept=phl_dept_public_health|line=early_childhood_youth_and_womens_health", "ytd_actual", "401681"],
+    ["qcmr_obligations", "dept=phl_dept_public_health|line=environmental_protection_services", "ytd_actual", "4786232"],
+    ["qcmr_obligations", "dept=phl_dept_public_health|line=infectious_disease_control", "ytd_actual", "3117469"],
+    ["qcmr_obligations", "dept=phl_dept_public_health|line=medical_examiners_office", "ytd_actual", "1183191"],
+    ["qcmr_obligations", "dept=phl_dept_public_health|line=phila_nursing_home", "ytd_actual", "38084558"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-obligations-fy2009-q1-public-health-ytd-target"
+kind = "source_arithmetic"
+reason = "On page 19, Public Health prints 74,429,987 as its year-to-date target, and the 7 lines under it add to 74,279,987, a residual of 150,000. The block prints no other line under Public Health, and every operand reads on the crop as parsed."
+reviewed_by = "S8-G"
+reviewed_on = 2026-12-18
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "0bf39c1f50e23eb372044ff9693d354e463e1c2a0c28aa48ffcf8cbd65725f30"
+  check = "components_add_up"
+  table = "qcmr_obligations"
+  row = "dept=phl_dept_public_health"
+  column = "ytd_target"
+  residual = "150000"
+  page = 19
+  operands = [
+    ["qcmr_obligations", "dept=phl_dept_public_health", "ytd_target", "74429987"],
+    ["qcmr_obligations", "dept=phl_dept_public_health|line=administration_and_support_svcs", "ytd_target", "2948120"],
+    ["qcmr_obligations", "dept=phl_dept_public_health|line=ambulatory_health_services", "ytd_target", "23534441"],
+    ["qcmr_obligations", "dept=phl_dept_public_health|line=early_childhood_youth_and_womens_health", "ytd_target", "951032"],
+    ["qcmr_obligations", "dept=phl_dept_public_health|line=environmental_protection_services", "ytd_target", "4559692"],
+    ["qcmr_obligations", "dept=phl_dept_public_health|line=infectious_disease_control", "ytd_target", "2949849"],
+    ["qcmr_obligations", "dept=phl_dept_public_health|line=medical_examiners_office", "ytd_target", "1238978"],
+    ["qcmr_obligations", "dept=phl_dept_public_health|line=phila_nursing_home", "ytd_target", "38097875"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-obligations-fy2009-q1-streets-ytd-target"
+kind = "source_arithmetic"
+reason = "On page 19, Streets prints 9,361,180 as its year-to-date target, and the 5 lines under it add to 8,487,871, a residual of 873,309. The block prints no other line under Streets, the year-to-date actuals of its five lines add to the 9,320,018 it prints, and every operand reads on the crop as parsed."
+reviewed_by = "S8-G"
+reviewed_on = 2026-12-18
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "0bf39c1f50e23eb372044ff9693d354e463e1c2a0c28aa48ffcf8cbd65725f30"
+  check = "components_add_up"
+  table = "qcmr_obligations"
+  row = "dept=phl_dept_streets"
+  column = "ytd_target"
+  residual = "873309"
+  page = 19
+  operands = [
+    ["qcmr_obligations", "dept=phl_dept_streets", "ytd_target", "9361180"],
+    ["qcmr_obligations", "dept=phl_dept_streets|line=engineering_design_and_surveying", "ytd_target", "1581520"],
+    ["qcmr_obligations", "dept=phl_dept_streets|line=general_support", "ytd_target", "1393754"],
+    ["qcmr_obligations", "dept=phl_dept_streets|line=highways", "ytd_target", "2983009"],
+    ["qcmr_obligations", "dept=phl_dept_streets|line=street_lighting", "ytd_target", "1559609"],
+    ["qcmr_obligations", "dept=phl_dept_streets|line=traffic_engineering", "ytd_target", "969979"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-obligations-fy2009-q1-streets-ytd-variance"
+kind = "source_arithmetic"
+reason = "On page 19, Streets prints 41,162 as its year-to-date variance, and the 5 lines under it add to (832,147), a residual of 873,309. The block prints no other line under Streets, the year-to-date actuals of its five lines add to the 9,320,018 it prints, and every operand reads on the crop as parsed."
+reviewed_by = "S8-G"
+reviewed_on = 2026-12-18
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "0bf39c1f50e23eb372044ff9693d354e463e1c2a0c28aa48ffcf8cbd65725f30"
+  check = "components_add_up"
+  table = "qcmr_obligations"
+  row = "dept=phl_dept_streets"
+  column = "ytd_variance"
+  residual = "873309"
+  page = 19
+  operands = [
+    ["qcmr_obligations", "dept=phl_dept_streets", "ytd_variance", "41162"],
+    ["qcmr_obligations", "dept=phl_dept_streets|line=engineering_design_and_surveying", "ytd_variance", "398784"],
+    ["qcmr_obligations", "dept=phl_dept_streets|line=general_support", "ytd_variance", "55736"],
+    ["qcmr_obligations", "dept=phl_dept_streets|line=highways", "ytd_variance", "-1028042"],
+    ["qcmr_obligations", "dept=phl_dept_streets|line=street_lighting", "ytd_variance", "-226908"],
+    ["qcmr_obligations", "dept=phl_dept_streets|line=traffic_engineering", "ytd_variance", "-31717"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-obligations-fy2009-q1-total-general-fund-ytd-target"
+kind = "source_arithmetic"
+reason = "On page 19, TOTAL GENERAL FUND prints 1,380,723,443 as its year-to-date target, and the 74 departments under it add to 1,380,723,447, a residual of -4. On the 300 dpi crop the whole total and the last digits of every operand read as parsed, so the printed figures leave the residual."
+reviewed_by = "S8-G"
+reviewed_on = 2026-12-18
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "0bf39c1f50e23eb372044ff9693d354e463e1c2a0c28aa48ffcf8cbd65725f30"
+  check = "departments_add_up"
+  table = "qcmr_obligations"
+  row = "line=total_general_fund"
+  column = "ytd_target"
+  residual = "-4"
+  page = 19
+  operands = [
+    ["qcmr_obligations", "line=total_general_fund", "ytd_target", "1380723443"],
+    ["qcmr_obligations", "dept=phl_dept_art_museum", "ytd_target", "3000000"],
+    ["qcmr_obligations", "dept=phl_dept_atwater_kent_museum", "ytd_target", "106575"],
+    ["qcmr_obligations", "dept=phl_dept_auditing_city_controllers_office", "ytd_target", "1980697"],
+    ["qcmr_obligations", "dept=phl_dept_board_of_ethics", "ytd_target", "237500"],
+    ["qcmr_obligations", "dept=phl_dept_board_of_revision_of_taxes", "ytd_target", "2234314"],
+    ["qcmr_obligations", "dept=phl_dept_camp_william_penn", "ytd_target", "100000"],
+    ["qcmr_obligations", "dept=phl_dept_capital_program_office", "ytd_target", "1193976"],
+    ["qcmr_obligations", "dept=phl_dept_city_commissioners_election_board", "ytd_target", "2735514"],
+    ["qcmr_obligations", "dept=phl_dept_city_council", "ytd_target", "4235146"],
+    ["qcmr_obligations", "dept=phl_dept_city_planning_commission", "ytd_target", "859135"],
+    ["qcmr_obligations", "dept=phl_dept_city_representative", "ytd_target", "1484452"],
+    ["qcmr_obligations", "dept=phl_dept_city_treasurer", "ytd_target", "194226"],
+    ["qcmr_obligations", "dept=phl_dept_civil_service_commission", "ytd_target", "60952"],
+    ["qcmr_obligations", "dept=phl_dept_clerk_of_quarter_sessions", "ytd_target", "1222341"],
+    ["qcmr_obligations", "dept=phl_dept_commerce", "ytd_target", "418184"],
+    ["qcmr_obligations", "dept=phl_dept_commerce_convention_center_subsidy", "ytd_target", "22652522"],
+    ["qcmr_obligations", "dept=phl_dept_commerce_economic_stimulus", "ytd_target", "1777500"],
+    ["qcmr_obligations", "dept=phl_dept_district_attorney", "ytd_target", "8252522"],
+    ["qcmr_obligations", "dept=phl_dept_fairmount_park", "ytd_target", "5455503"],
+    ["qcmr_obligations", "dept=phl_dept_finance", "ytd_target", "5673449"],
+    ["qcmr_obligations", "dept=phl_dept_finance_community_college_subsidy", "ytd_target", "13233962"],
+    ["qcmr_obligations", "dept=phl_dept_finance_employee_benefits", "ytd_target", "137945360"],
+    ["qcmr_obligations", "dept=phl_dept_finance_hero_scholarship_awards", "ytd_target", "25000"],
+    ["qcmr_obligations", "dept=phl_dept_finance_refunds", "ytd_target", "62500"],
+    ["qcmr_obligations", "dept=phl_dept_finance_school_district_contribution", "ytd_target", "0"],
+    ["qcmr_obligations", "dept=phl_dept_finance_witness_fees", "ytd_target", "42880"],
+    ["qcmr_obligations", "dept=phl_dept_fire", "ytd_target", "41794881"],
+    ["qcmr_obligations", "dept=phl_dept_first_judicial_district", "ytd_target", "30703226"],
+    ["qcmr_obligations", "dept=phl_dept_fleet_management", "ytd_target", "19526872"],
+    ["qcmr_obligations", "dept=phl_dept_fleet_vehicle_lease_purchase", "ytd_target", "6075926"],
+    ["qcmr_obligations", "dept=phl_dept_free_library", "ytd_target", "9933075"],
+    ["qcmr_obligations", "dept=phl_dept_historical_commission", "ytd_target", "103280"],
+    ["qcmr_obligations", "dept=phl_dept_human_relations_commission", "ytd_target", "539198"],
+    ["qcmr_obligations", "dept=phl_dept_human_services", "ytd_target", "392374319"],
+    ["qcmr_obligations", "dept=phl_dept_l_and_i_board_of_building_standards", "ytd_target", "28473"],
+    ["qcmr_obligations", "dept=phl_dept_l_and_i_board_of_l_and_i_review", "ytd_target", "55890"],
+    ["qcmr_obligations", "dept=phl_dept_l_and_i_zoning_board_of_adjustment", "ytd_target", "112278"],
+    ["qcmr_obligations", "dept=phl_dept_labor_mayors_office_of", "ytd_target", "136088"],
+    ["qcmr_obligations", "dept=phl_dept_law", "ytd_target", "6055860"],
+    ["qcmr_obligations", "dept=phl_dept_licenses_and_inspections", "ytd_target", "5136677"],
+    ["qcmr_obligations", "dept=phl_dept_licenses_and_inspections_demolition", "ytd_target", "3300000"],
+    ["qcmr_obligations", "dept=phl_dept_managing_director_legal_services", "ytd_target", "35631327"],
+    ["qcmr_obligations", "dept=phl_dept_managing_directors_office", "ytd_target", "4430406"],
+    ["qcmr_obligations", "dept=phl_dept_mayors_office", "ytd_target", "1784158"],
+    ["qcmr_obligations", "dept=phl_dept_mayors_office_of_community_empowerment_and_oppo", "ytd_target", "0"],
+    ["qcmr_obligations", "dept=phl_dept_mayors_office_of_transportation_and_utilities", "ytd_target", "125000"],
+    ["qcmr_obligations", "dept=phl_dept_mayors_office_scholarships", "ytd_target", "0"],
+    ["qcmr_obligations", "dept=phl_dept_mural_arts_program", "ytd_target", "436480"],
+    ["qcmr_obligations", "dept=phl_dept_office_of_behavioral_health_and_intellectual_dis", "ytd_target", "7810201"],
+    ["qcmr_obligations", "dept=phl_dept_office_of_homeless_services", "ytd_target", "27208465"],
+    ["qcmr_obligations", "dept=phl_dept_office_of_housing_and_community_development", "ytd_target", "3000000"],
+    ["qcmr_obligations", "dept=phl_dept_office_of_human_resources", "ytd_target", "1370985"],
+    ["qcmr_obligations", "dept=phl_dept_office_of_innovation_and_technology", "ytd_target", "16428423"],
+    ["qcmr_obligations", "dept=phl_dept_police", "ytd_target", "131730208"],
+    ["qcmr_obligations", "dept=phl_dept_prisons", "ytd_target", "99123144"],
+    ["qcmr_obligations", "dept=phl_dept_procurement", "ytd_target", "1488714"],
+    ["qcmr_obligations", "dept=phl_dept_public_health", "ytd_target", "74429987"],
+    ["qcmr_obligations", "dept=phl_dept_public_property", "ytd_target", "16766053"],
+    ["qcmr_obligations", "dept=phl_dept_public_property_septa_subsidy", "ytd_target", "15734000"],
+    ["qcmr_obligations", "dept=phl_dept_public_property_space_rentals", "ytd_target", "15788554"],
+    ["qcmr_obligations", "dept=phl_dept_public_property_telecommunications", "ytd_target", "2683000"],
+    ["qcmr_obligations", "dept=phl_dept_public_property_utilities", "ytd_target", "32490000"],
+    ["qcmr_obligations", "dept=phl_dept_records", "ytd_target", "3410684"],
+    ["qcmr_obligations", "dept=phl_dept_recreation", "ytd_target", "14174364"],
+    ["qcmr_obligations", "dept=phl_dept_register_of_wills", "ytd_target", "897032"],
+    ["qcmr_obligations", "dept=phl_dept_revenue", "ytd_target", "4476303"],
+    ["qcmr_obligations", "dept=phl_dept_sheriff", "ytd_target", "3756878"],
+    ["qcmr_obligations", "dept=phl_dept_sinking_fund_commission", "ytd_target", "51726140"],
+    ["qcmr_obligations", "dept=phl_dept_streets", "ytd_target", "9361180"],
+    ["qcmr_obligations", "dept=phl_dept_streets_sanitation", "ytd_target", "62565533"],
+    ["qcmr_obligations", "dept=phl_dept_youth_commission", "ytd_target", "25000"],
+    ["qcmr_obligations", "dept=phl_dept_zoning_code_commission", "ytd_target", "125000"],
+    ["qcmr_obligations", "dept=phl_finance_indemnities", "ytd_target", "10685975"],
+    ["qcmr_obligations", "dept=phl_finance_pgw_rental_reimbursement", "ytd_target", "0"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-obligations-fy2009-q1-total-general-fund-ytd-variance"
+kind = "source_arithmetic"
+reason = "On page 19, TOTAL GENERAL FUND prints (12,003,329) as its year-to-date variance, and the 74 departments under it add to (12,003,328), a residual of -1. On the 300 dpi crop the whole total and the last digits of every operand read as parsed, so the printed figures leave the residual."
+reviewed_by = "S8-G"
+reviewed_on = 2026-12-18
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "0bf39c1f50e23eb372044ff9693d354e463e1c2a0c28aa48ffcf8cbd65725f30"
+  check = "departments_add_up"
+  table = "qcmr_obligations"
+  row = "line=total_general_fund"
+  column = "ytd_variance"
+  residual = "-1"
+  page = 19
+  operands = [
+    ["qcmr_obligations", "line=total_general_fund", "ytd_variance", "-12003329"],
+    ["qcmr_obligations", "dept=phl_dept_art_museum", "ytd_variance", "0"],
+    ["qcmr_obligations", "dept=phl_dept_atwater_kent_museum", "ytd_variance", "4307"],
+    ["qcmr_obligations", "dept=phl_dept_auditing_city_controllers_office", "ytd_variance", "62666"],
+    ["qcmr_obligations", "dept=phl_dept_board_of_ethics", "ytd_variance", "56428"],
+    ["qcmr_obligations", "dept=phl_dept_board_of_revision_of_taxes", "ytd_variance", "200769"],
+    ["qcmr_obligations", "dept=phl_dept_camp_william_penn", "ytd_variance", "27263"],
+    ["qcmr_obligations", "dept=phl_dept_capital_program_office", "ytd_variance", "81116"],
+    ["qcmr_obligations", "dept=phl_dept_city_commissioners_election_board", "ytd_variance", "53551"],
+    ["qcmr_obligations", "dept=phl_dept_city_council", "ytd_variance", "646843"],
+    ["qcmr_obligations", "dept=phl_dept_city_planning_commission", "ytd_variance", "127961"],
+    ["qcmr_obligations", "dept=phl_dept_city_representative", "ytd_variance", "1005094"],
+    ["qcmr_obligations", "dept=phl_dept_city_treasurer", "ytd_variance", "25536"],
+    ["qcmr_obligations", "dept=phl_dept_civil_service_commission", "ytd_variance", "-437"],
+    ["qcmr_obligations", "dept=phl_dept_clerk_of_quarter_sessions", "ytd_variance", "-101412"],
+    ["qcmr_obligations", "dept=phl_dept_commerce", "ytd_variance", "104998"],
+    ["qcmr_obligations", "dept=phl_dept_commerce_convention_center_subsidy", "ytd_variance", "0"],
+    ["qcmr_obligations", "dept=phl_dept_commerce_economic_stimulus", "ytd_variance", "0"],
+    ["qcmr_obligations", "dept=phl_dept_district_attorney", "ytd_variance", "-180870"],
+    ["qcmr_obligations", "dept=phl_dept_fairmount_park", "ytd_variance", "-43038"],
+    ["qcmr_obligations", "dept=phl_dept_finance", "ytd_variance", "-646941"],
+    ["qcmr_obligations", "dept=phl_dept_finance_community_college_subsidy", "ytd_variance", "-990000"],
+    ["qcmr_obligations", "dept=phl_dept_finance_employee_benefits", "ytd_variance", "-4340361"],
+    ["qcmr_obligations", "dept=phl_dept_finance_hero_scholarship_awards", "ytd_variance", "0"],
+    ["qcmr_obligations", "dept=phl_dept_finance_refunds", "ytd_variance", "62194"],
+    ["qcmr_obligations", "dept=phl_dept_finance_school_district_contribution", "ytd_variance", "0"],
+    ["qcmr_obligations", "dept=phl_dept_finance_witness_fees", "ytd_variance", "15117"],
+    ["qcmr_obligations", "dept=phl_dept_fire", "ytd_variance", "-3364483"],
+    ["qcmr_obligations", "dept=phl_dept_first_judicial_district", "ytd_variance", "-141831"],
+    ["qcmr_obligations", "dept=phl_dept_fleet_management", "ytd_variance", "-395911"],
+    ["qcmr_obligations", "dept=phl_dept_fleet_vehicle_lease_purchase", "ytd_variance", "0"],
+    ["qcmr_obligations", "dept=phl_dept_free_library", "ytd_variance", "298104"],
+    ["qcmr_obligations", "dept=phl_dept_historical_commission", "ytd_variance", "21543"],
+    ["qcmr_obligations", "dept=phl_dept_human_relations_commission", "ytd_variance", "52985"],
+    ["qcmr_obligations", "dept=phl_dept_human_services", "ytd_variance", "675476"],
+    ["qcmr_obligations", "dept=phl_dept_l_and_i_board_of_building_standards", "ytd_variance", "5006"],
+    ["qcmr_obligations", "dept=phl_dept_l_and_i_board_of_l_and_i_review", "ytd_variance", "-4659"],
+    ["qcmr_obligations", "dept=phl_dept_l_and_i_zoning_board_of_adjustment", "ytd_variance", "24204"],
+    ["qcmr_obligations", "dept=phl_dept_labor_mayors_office_of", "ytd_variance", "11832"],
+    ["qcmr_obligations", "dept=phl_dept_law", "ytd_variance", "-515315"],
+    ["qcmr_obligations", "dept=phl_dept_licenses_and_inspections", "ytd_variance", "102372"],
+    ["qcmr_obligations", "dept=phl_dept_licenses_and_inspections_demolition", "ytd_variance", "-402956"],
+    ["qcmr_obligations", "dept=phl_dept_managing_director_legal_services", "ytd_variance", "0"],
+    ["qcmr_obligations", "dept=phl_dept_managing_directors_office", "ytd_variance", "490869"],
+    ["qcmr_obligations", "dept=phl_dept_mayors_office", "ytd_variance", "108004"],
+    ["qcmr_obligations", "dept=phl_dept_mayors_office_of_community_empowerment_and_oppo", "ytd_variance", "0"],
+    ["qcmr_obligations", "dept=phl_dept_mayors_office_of_transportation_and_utilities", "ytd_variance", "56804"],
+    ["qcmr_obligations", "dept=phl_dept_mayors_office_scholarships", "ytd_variance", "0"],
+    ["qcmr_obligations", "dept=phl_dept_mural_arts_program", "ytd_variance", "6480"],
+    ["qcmr_obligations", "dept=phl_dept_office_of_behavioral_health_and_intellectual_dis", "ytd_variance", "-147200"],
+    ["qcmr_obligations", "dept=phl_dept_office_of_homeless_services", "ytd_variance", "-3738542"],
+    ["qcmr_obligations", "dept=phl_dept_office_of_housing_and_community_development", "ytd_variance", "0"],
+    ["qcmr_obligations", "dept=phl_dept_office_of_human_resources", "ytd_variance", "198148"],
+    ["qcmr_obligations", "dept=phl_dept_office_of_innovation_and_technology", "ytd_variance", "-181281"],
+    ["qcmr_obligations", "dept=phl_dept_police", "ytd_variance", "4032913"],
+    ["qcmr_obligations", "dept=phl_dept_prisons", "ytd_variance", "-2120706"],
+    ["qcmr_obligations", "dept=phl_dept_procurement", "ytd_variance", "218870"],
+    ["qcmr_obligations", "dept=phl_dept_public_health", "ytd_variance", "-1553322"],
+    ["qcmr_obligations", "dept=phl_dept_public_property", "ytd_variance", "565218"],
+    ["qcmr_obligations", "dept=phl_dept_public_property_septa_subsidy", "ytd_variance", "0"],
+    ["qcmr_obligations", "dept=phl_dept_public_property_space_rentals", "ytd_variance", "0"],
+    ["qcmr_obligations", "dept=phl_dept_public_property_telecommunications", "ytd_variance", "13626"],
+    ["qcmr_obligations", "dept=phl_dept_public_property_utilities", "ytd_variance", "0"],
+    ["qcmr_obligations", "dept=phl_dept_records", "ytd_variance", "-737313"],
+    ["qcmr_obligations", "dept=phl_dept_recreation", "ytd_variance", "-203515"],
+    ["qcmr_obligations", "dept=phl_dept_register_of_wills", "ytd_variance", "65720"],
+    ["qcmr_obligations", "dept=phl_dept_revenue", "ytd_variance", "54792"],
+    ["qcmr_obligations", "dept=phl_dept_sheriff", "ytd_variance", "140652"],
+    ["qcmr_obligations", "dept=phl_dept_sinking_fund_commission", "ytd_variance", "0"],
+    ["qcmr_obligations", "dept=phl_dept_streets", "ytd_variance", "41162"],
+    ["qcmr_obligations", "dept=phl_dept_streets_sanitation", "ytd_variance", "-498948"],
+    ["qcmr_obligations", "dept=phl_dept_youth_commission", "ytd_variance", "25000"],
+    ["qcmr_obligations", "dept=phl_dept_zoning_code_commission", "ytd_variance", "123684"],
+    ["qcmr_obligations", "dept=phl_finance_indemnities", "ytd_variance", "-1501594"],
+    ["qcmr_obligations", "dept=phl_finance_pgw_rental_reimbursement", "ytd_variance", "0"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-obligations-fy2009-q1-employee-disability-ytd-variance"
+kind = "source_arithmetic"
+reason = "On page 18, Employee Disability prints (3,507,443) as its year-to-date variance, where its year-to-date target 13,818,223 less its year-to-date actual 17,325,665 is (3,507,442), a residual of -1. On the 300 dpi crop the whole total and the last digits of every operand read as parsed, so the printed figures leave the residual."
+reviewed_by = "S8-G"
+reviewed_on = 2026-12-18
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "0bf39c1f50e23eb372044ff9693d354e463e1c2a0c28aa48ffcf8cbd65725f30"
+  check = "ytd_variance"
+  table = "qcmr_obligations"
+  row = "dept=phl_dept_finance_employee_benefits|line=employee_disability"
+  column = "ytd_variance"
+  residual = "-1"
+  page = 18
+  operands = [
+    ["qcmr_obligations", "dept=phl_dept_finance_employee_benefits|line=employee_disability", "ytd_variance", "-3507443"],
+    ["qcmr_obligations", "dept=phl_dept_finance_employee_benefits|line=employee_disability", "ytd_actual", "17325665"],
+    ["qcmr_obligations", "dept=phl_dept_finance_employee_benefits|line=employee_disability", "ytd_target", "13818223"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-obligations-fy2009-q1-l-and-i-board-of-l-and-i-review-ytd-variance"
+kind = "source_arithmetic"
+reason = "On page 18, Board of L & I Review prints (4,659) as its year-to-date variance, where its year-to-date target 55,890 less its year-to-date actual 60,548 is (4,658), a residual of -1. On the 300 dpi crop the whole total and the last digits of every operand read as parsed, so the printed figures leave the residual."
+reviewed_by = "S8-G"
+reviewed_on = 2026-12-18
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "0bf39c1f50e23eb372044ff9693d354e463e1c2a0c28aa48ffcf8cbd65725f30"
+  check = "ytd_variance"
+  table = "qcmr_obligations"
+  row = "dept=phl_dept_l_and_i_board_of_l_and_i_review"
+  column = "ytd_variance"
+  residual = "-1"
+  page = 18
+  operands = [
+    ["qcmr_obligations", "dept=phl_dept_l_and_i_board_of_l_and_i_review", "ytd_variance", "-4659"],
+    ["qcmr_obligations", "dept=phl_dept_l_and_i_board_of_l_and_i_review", "ytd_actual", "60548"],
+    ["qcmr_obligations", "dept=phl_dept_l_and_i_board_of_l_and_i_review", "ytd_target", "55890"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-obligations-fy2009-q1-office-of-innovation-and-technology-ytd-variance"
+kind = "source_arithmetic"
+reason = "On page 19, Information Services, Mayor's Office of prints (181,281) as its year-to-date variance, where its year-to-date target 16,428,423 less its year-to-date actual 16,609,703 is (181,280), a residual of -1. On the 300 dpi crop the whole total and the last digits of every operand read as parsed, so the printed figures leave the residual."
+reviewed_by = "S8-G"
+reviewed_on = 2026-12-18
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "0bf39c1f50e23eb372044ff9693d354e463e1c2a0c28aa48ffcf8cbd65725f30"
+  check = "ytd_variance"
+  table = "qcmr_obligations"
+  row = "dept=phl_dept_office_of_innovation_and_technology"
+  column = "ytd_variance"
+  residual = "-1"
+  page = 19
+  operands = [
+    ["qcmr_obligations", "dept=phl_dept_office_of_innovation_and_technology", "ytd_variance", "-181281"],
+    ["qcmr_obligations", "dept=phl_dept_office_of_innovation_and_technology", "ytd_actual", "16609703"],
+    ["qcmr_obligations", "dept=phl_dept_office_of_innovation_and_technology", "ytd_target", "16428423"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-obligations-fy2009-q1-indemnities-ytd-variance"
+kind = "source_arithmetic"
+reason = "On page 19, Indemnities prints (1,501,594) as its year-to-date variance, where its year-to-date target 10,685,975 less its year-to-date actual 12,187,568 is (1,501,593), a residual of -1. On the 300 dpi crop the whole total and the last digits of every operand read as parsed, so the printed figures leave the residual."
+reviewed_by = "S8-G"
+reviewed_on = 2026-12-18
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "0bf39c1f50e23eb372044ff9693d354e463e1c2a0c28aa48ffcf8cbd65725f30"
+  check = "ytd_variance"
+  table = "qcmr_obligations"
+  row = "dept=phl_finance_indemnities"
+  column = "ytd_variance"
+  residual = "-1"
+  page = 19
+  operands = [
+    ["qcmr_obligations", "dept=phl_finance_indemnities", "ytd_variance", "-1501594"],
+    ["qcmr_obligations", "dept=phl_finance_indemnities", "ytd_actual", "12187568"],
+    ["qcmr_obligations", "dept=phl_finance_indemnities", "ytd_target", "10685975"],
+  ]

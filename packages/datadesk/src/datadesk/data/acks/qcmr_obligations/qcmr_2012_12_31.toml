@@ -1,0 +1,165 @@
+[[acknowledgment]]
+id = "qcmr-obligations-fy2013-q2-first-judicial-district-ytd-target"
+kind = "source_arithmetic"
+reason = "On page 19, First Judicial District prints 52,537,876 as its year-to-date target, and the 4 lines under it add to 52,537,877, a residual of -1. On the 300 dpi crop the whole total and the last digits of every operand read as parsed, so the printed figures leave the residual."
+reviewed_by = "S8-G"
+reviewed_on = 2026-12-18
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "ecec6a1828dbeaa9ed903d42228d2c4f6370add8157bd38126aa58cd84686322"
+  check = "components_add_up"
+  table = "qcmr_obligations"
+  row = "dept=phl_dept_first_judicial_district"
+  column = "ytd_target"
+  residual = "-1"
+  page = 19
+  operands = [
+    ["qcmr_obligations", "dept=phl_dept_first_judicial_district", "ytd_target", "52537876"],
+    ["qcmr_obligations", "dept=phl_dept_first_judicial_district|line=common_pleas_court", "ytd_target", "34657853"],
+    ["qcmr_obligations", "dept=phl_dept_first_judicial_district|line=municipal_court", "ytd_target", "3594632"],
+    ["qcmr_obligations", "dept=phl_dept_first_judicial_district|line=office_of_the_exec_administrator", "ytd_target", "11792460"],
+    ["qcmr_obligations", "dept=phl_dept_first_judicial_district|line=traffic_court", "ytd_target", "2492932"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-obligations-fy2013-q2-first-judicial-district-ytd-variance"
+kind = "source_arithmetic"
+reason = "On page 19, First Judicial District prints (722,562) as its year-to-date variance, and the 4 lines under it add to (722,561), a residual of -1. On the 300 dpi crop the whole total and the last digits of every operand read as parsed, so the printed figures leave the residual."
+reviewed_by = "S8-G"
+reviewed_on = 2026-12-18
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "ecec6a1828dbeaa9ed903d42228d2c4f6370add8157bd38126aa58cd84686322"
+  check = "components_add_up"
+  table = "qcmr_obligations"
+  row = "dept=phl_dept_first_judicial_district"
+  column = "ytd_variance"
+  residual = "-1"
+  page = 19
+  operands = [
+    ["qcmr_obligations", "dept=phl_dept_first_judicial_district", "ytd_variance", "-722562"],
+    ["qcmr_obligations", "dept=phl_dept_first_judicial_district|line=common_pleas_court", "ytd_variance", "-699422"],
+    ["qcmr_obligations", "dept=phl_dept_first_judicial_district|line=municipal_court", "ytd_variance", "-467988"],
+    ["qcmr_obligations", "dept=phl_dept_first_judicial_district|line=office_of_the_exec_administrator", "ytd_variance", "515183"],
+    ["qcmr_obligations", "dept=phl_dept_first_judicial_district|line=traffic_court", "ytd_variance", "-70334"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-obligations-fy2013-q2-human-services-projection"
+kind = "source_arithmetic"
+reason = "On page 19, Human Services prints 101,660,912 as its current projection, and the 5 lines under it add to 101,388,030, a residual of 272,882. Every operand reads on the crop as parsed, and the lines' target budgets and projections add to 101,388,030 in each edition of FY2013."
+reviewed_by = "S8-G"
+reviewed_on = 2026-12-18
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "ecec6a1828dbeaa9ed903d42228d2c4f6370add8157bd38126aa58cd84686322"
+  check = "components_add_up"
+  table = "qcmr_obligations"
+  row = "dept=phl_dept_human_services"
+  column = "projection"
+  residual = "272882"
+  page = 19
+  operands = [
+    ["qcmr_obligations", "dept=phl_dept_human_services", "projection", "101660912"],
+    ["qcmr_obligations", "dept=phl_dept_human_services|line=administration_and_management", "projection", "3010849"],
+    ["qcmr_obligations", "dept=phl_dept_human_services|line=children_and_youth_child_welfare", "projection", "59673715"],
+    ["qcmr_obligations", "dept=phl_dept_human_services|line=community_based_prevention_services", "projection", "0"],
+    ["qcmr_obligations", "dept=phl_dept_human_services|line=juvenile_justice_services", "projection", "38237003"],
+    ["qcmr_obligations", "dept=phl_dept_human_services|line=performance_management_and_accountability", "projection", "466463"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-obligations-fy2013-q2-human-services-projection-vs-adopted"
+kind = "source_arithmetic"
+reason = "On page 19, Human Services prints 9,376,623 as its variance from the adopted budget, and the 5 lines under it add to 9,649,505, a residual of -272,882. Every operand reads on the crop as parsed, and the lines' target budgets and projections add to 101,388,030 in each edition of FY2013."
+reviewed_by = "S8-G"
+reviewed_on = 2026-12-18
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "ecec6a1828dbeaa9ed903d42228d2c4f6370add8157bd38126aa58cd84686322"
+  check = "components_add_up"
+  table = "qcmr_obligations"
+  row = "dept=phl_dept_human_services"
+  column = "projection_vs_adopted"
+  residual = "-272882"
+  page = 19
+  operands = [
+    ["qcmr_obligations", "dept=phl_dept_human_services", "projection_vs_adopted", "9376623"],
+    ["qcmr_obligations", "dept=phl_dept_human_services|line=administration_and_management", "projection_vs_adopted", "10395859"],
+    ["qcmr_obligations", "dept=phl_dept_human_services|line=children_and_youth_child_welfare", "projection_vs_adopted", "-9607169"],
+    ["qcmr_obligations", "dept=phl_dept_human_services|line=community_based_prevention_services", "projection_vs_adopted", "21284119"],
+    ["qcmr_obligations", "dept=phl_dept_human_services|line=juvenile_justice_services", "projection_vs_adopted", "-13099616"],
+    ["qcmr_obligations", "dept=phl_dept_human_services|line=performance_management_and_accountability", "projection_vs_adopted", "676312"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-obligations-fy2013-q2-human-services-target"
+kind = "source_arithmetic"
+reason = "On page 19, Human Services prints 101,660,912 as its target budget, and the 5 lines under it add to 101,388,030, a residual of 272,882. Every operand reads on the crop as parsed, and the lines' target budgets and projections add to 101,388,030 in each edition of FY2013."
+reviewed_by = "S8-G"
+reviewed_on = 2026-12-18
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "ecec6a1828dbeaa9ed903d42228d2c4f6370add8157bd38126aa58cd84686322"
+  check = "components_add_up"
+  table = "qcmr_obligations"
+  row = "dept=phl_dept_human_services"
+  column = "target"
+  residual = "272882"
+  page = 19
+  operands = [
+    ["qcmr_obligations", "dept=phl_dept_human_services", "target", "101660912"],
+    ["qcmr_obligations", "dept=phl_dept_human_services|line=administration_and_management", "target", "3010849"],
+    ["qcmr_obligations", "dept=phl_dept_human_services|line=children_and_youth_child_welfare", "target", "59673715"],
+    ["qcmr_obligations", "dept=phl_dept_human_services|line=community_based_prevention_services", "target", "0"],
+    ["qcmr_obligations", "dept=phl_dept_human_services|line=juvenile_justice_services", "target", "38237003"],
+    ["qcmr_obligations", "dept=phl_dept_human_services|line=performance_management_and_accountability", "target", "466463"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-obligations-fy2013-q2-streets-ytd-target"
+kind = "source_arithmetic"
+reason = "On page 20, Streets prints 12,079,070 as its year-to-date target, and the 5 lines under it add to 14,267,516, a residual of -2,188,446. Streets prints its year-to-date actual, 12,079,070, as its target too, where its five lines' actuals add to 12,079,070. Every operand reads on the crop as parsed."
+reviewed_by = "S8-G"
+reviewed_on = 2026-12-18
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "ecec6a1828dbeaa9ed903d42228d2c4f6370add8157bd38126aa58cd84686322"
+  check = "components_add_up"
+  table = "qcmr_obligations"
+  row = "dept=phl_dept_streets"
+  column = "ytd_target"
+  residual = "-2188446"
+  page = 20
+  operands = [
+    ["qcmr_obligations", "dept=phl_dept_streets", "ytd_target", "12079070"],
+    ["qcmr_obligations", "dept=phl_dept_streets|line=engineering_design_and_surveying", "ytd_target", "2984865"],
+    ["qcmr_obligations", "dept=phl_dept_streets|line=general_support", "ytd_target", "2570845"],
+    ["qcmr_obligations", "dept=phl_dept_streets|line=highways", "ytd_target", "4925694"],
+    ["qcmr_obligations", "dept=phl_dept_streets|line=street_lighting", "ytd_target", "1411406"],
+    ["qcmr_obligations", "dept=phl_dept_streets|line=traffic_engineering", "ytd_target", "2374706"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-obligations-fy2013-q2-streets-ytd-variance"
+kind = "source_arithmetic"
+reason = "On page 20, Streets prints 0 as its year-to-date variance, and the 5 lines under it add to 2,188,446, a residual of -2,188,446. Streets prints its year-to-date actual, 12,079,070, as its target too, where its five lines' actuals add to 12,079,070. Every operand reads on the crop as parsed."
+reviewed_by = "S8-G"
+reviewed_on = 2026-12-18
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "ecec6a1828dbeaa9ed903d42228d2c4f6370add8157bd38126aa58cd84686322"
+  check = "components_add_up"
+  table = "qcmr_obligations"
+  row = "dept=phl_dept_streets"
+  column = "ytd_variance"
+  residual = "-2188446"
+  page = 20
+  operands = [
+    ["qcmr_obligations", "dept=phl_dept_streets", "ytd_variance", "0"],
+    ["qcmr_obligations", "dept=phl_dept_streets|line=engineering_design_and_surveying", "ytd_variance", "396505"],
+    ["qcmr_obligations", "dept=phl_dept_streets|line=general_support", "ytd_variance", "219046"],
+    ["qcmr_obligations", "dept=phl_dept_streets|line=highways", "ytd_variance", "787262"],
+    ["qcmr_obligations", "dept=phl_dept_streets|line=street_lighting", "ytd_variance", "390354"],
+    ["qcmr_obligations", "dept=phl_dept_streets|line=traffic_engineering", "ytd_variance", "395279"],
+  ]
