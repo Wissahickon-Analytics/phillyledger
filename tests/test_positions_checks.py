@@ -714,7 +714,9 @@ def q2_checked(
         snapshot = replace(
             snapshot,
             acks=tuple(
-                replace(file, acknowledgments=acks) if file.stem == Q2_STEM else file
+                replace(file, acknowledgments=acks)
+                if (file.dataset, file.stem) == ("qcmr_positions", Q2_STEM)
+                else file
                 for file in snapshot.acks
             ),
         )
@@ -1321,7 +1323,7 @@ def test_the_gates_of_all_76_editions_pass() -> None:
 
 def test_an_acknowledgment_whose_residual_no_failure_has_stops_its_edition() -> None:
     december, march = "qcmr:2010-12-31:none", "qcmr:2011-03-31:none"
-    files = {file.stem: file for file in repo().acks}
+    files = {file.stem: file for file in repo().acks if file.dataset == "qcmr_positions"}
     (ack,) = files["qcmr_2010_12_31"].acknowledgments
     total, split = ack.expects
     stale = replace(split, residual=Decimal(-135))
@@ -1332,7 +1334,10 @@ def test_an_acknowledgment_whose_residual_no_failure_has_stops_its_edition() -> 
         planted = replace(
             files["qcmr_2010_12_31"], acknowledgments=(replace(ack, expects=(total, changed)),)
         )
-        acks = tuple(planted if file.stem == planted.stem else file for file in repo().acks)
+        acks = tuple(
+            planted if (file.dataset, file.stem) == (planted.dataset, planted.stem) else file
+            for file in repo().acks
+        )
         checked = checked_of(
             [parsed_document(december), parsed_document(march)], replace(repo(), acks=acks)
         )
