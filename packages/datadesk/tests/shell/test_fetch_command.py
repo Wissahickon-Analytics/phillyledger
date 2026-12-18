@@ -778,6 +778,8 @@ def test_a_capture_the_catalog_names_is_fetched_from_the_saved_folder_and_indexe
         'reason = "a scan"\n',
         encoding="utf-8",
     )
+    for faked in (root / ACKS_PATH).glob("*/qcmr_2009_06_30.toml"):
+        faked.unlink()
     folder = saved_folder(tmp_path / "saved", feed, listed)
     (folder / "qcmr-2009-06-30.pdf").write_bytes(scan)
     with (folder / "responses.tsv").open("a") as responses:
