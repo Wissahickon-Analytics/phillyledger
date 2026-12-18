@@ -155,9 +155,9 @@ reviewed_on = 2026-12-18
   ]
 
 [[acknowledgment]]
-id = "qcmr-obligations-fy2009-q1-public-health-adopted"
+id = "qcmr-obligations-fy2009-q1-public-health-chronic-disease"
 kind = "source_arithmetic"
-reason = "On page 19, Public Health prints 122,778,884 as its adopted budget, and the 7 lines under it add to 122,478,884, a residual of 300,000. The block prints no other line under Public Health, and every operand reads on the crop as parsed."
+reason = "On page 19, Public Health's total holds a line that the page omits: its adopted budget 122,778,884 exceeds its seven lines' 122,478,884 by 300,000, and its target budget, current projection, year-to-date target, year-to-date actual and variance from the adopted budget exceed theirs by 150,000. FY2009 Q2 (page 19) prints Chronic Disease under Public Health as 0 | 150,000 | 146,708 | 3,292 | 300,000 | 150,000 | 150,000 | 150,000 | 0, and FY2009 Q3 (page 18) as 0 | 150,000 | 150,000 | 0 | 300,000 | 150,000 | 150,000 | 150,000 | 0: an adopted budget of 300,000 and a target budget and current projection of 150,000. FY2009 Q1's page 19 prints no such line, though its total holds it, so there is no line to bind. Every operand reads on the crop as parsed."
 reviewed_by = "S8-G"
 reviewed_on = 2026-12-18
 
@@ -180,13 +180,6 @@ reviewed_on = 2026-12-18
     ["qcmr_obligations", "dept=phl_dept_public_health|line=phila_nursing_home", "adopted", "40970775"],
   ]
 
-[[acknowledgment]]
-id = "qcmr-obligations-fy2009-q1-public-health-projection"
-kind = "source_arithmetic"
-reason = "On page 19, Public Health prints 122,062,235 as its current projection, and the 7 lines under it add to 121,912,235, a residual of 150,000. The block prints no other line under Public Health, and every operand reads on the crop as parsed."
-reviewed_by = "S8-G"
-reviewed_on = 2026-12-18
-
   [[acknowledgment.expects]]
   doc_sha256 = "0bf39c1f50e23eb372044ff9693d354e463e1c2a0c28aa48ffcf8cbd65725f30"
   check = "components_add_up"
@@ -205,13 +198,6 @@ reviewed_on = 2026-12-18
     ["qcmr_obligations", "dept=phl_dept_public_health|line=medical_examiners_office", "projection", "4040353"],
     ["qcmr_obligations", "dept=phl_dept_public_health|line=phila_nursing_home", "projection", "40720775"],
   ]
-
-[[acknowledgment]]
-id = "qcmr-obligations-fy2009-q1-public-health-projection-vs-adopted"
-kind = "source_arithmetic"
-reason = "On page 19, Public Health prints 716,649 as its variance from the adopted budget, and the 7 lines under it add to 566,649, a residual of 150,000. The block prints no other line under Public Health, and every operand reads on the crop as parsed."
-reviewed_by = "S8-G"
-reviewed_on = 2026-12-18
 
   [[acknowledgment.expects]]
   doc_sha256 = "0bf39c1f50e23eb372044ff9693d354e463e1c2a0c28aa48ffcf8cbd65725f30"
@@ -232,13 +218,6 @@ reviewed_on = 2026-12-18
     ["qcmr_obligations", "dept=phl_dept_public_health|line=phila_nursing_home", "projection_vs_adopted", "250000"],
   ]
 
-[[acknowledgment]]
-id = "qcmr-obligations-fy2009-q1-public-health-target"
-kind = "source_arithmetic"
-reason = "On page 19, Public Health prints 122,062,235 as its target budget, and the 7 lines under it add to 121,912,235, a residual of 150,000. The block prints no other line under Public Health, and every operand reads on the crop as parsed."
-reviewed_by = "S8-G"
-reviewed_on = 2026-12-18
-
   [[acknowledgment.expects]]
   doc_sha256 = "0bf39c1f50e23eb372044ff9693d354e463e1c2a0c28aa48ffcf8cbd65725f30"
   check = "components_add_up"
@@ -258,13 +237,6 @@ reviewed_on = 2026-12-18
     ["qcmr_obligations", "dept=phl_dept_public_health|line=phila_nursing_home", "target", "40720775"],
   ]
 
-[[acknowledgment]]
-id = "qcmr-obligations-fy2009-q1-public-health-ytd-actual"
-kind = "source_arithmetic"
-reason = "On page 19, Public Health prints 75,983,309 as its year-to-date actual, and the 7 lines under it add to 75,833,309, a residual of 150,000. The block prints no other line under Public Health, and every operand reads on the crop as parsed."
-reviewed_by = "S8-G"
-reviewed_on = 2026-12-18
-
   [[acknowledgment.expects]]
   doc_sha256 = "0bf39c1f50e23eb372044ff9693d354e463e1c2a0c28aa48ffcf8cbd65725f30"
   check = "components_add_up"
@@ -283,13 +255,6 @@ reviewed_on = 2026-12-18
     ["qcmr_obligations", "dept=phl_dept_public_health|line=medical_examiners_office", "ytd_actual", "1183191"],
     ["qcmr_obligations", "dept=phl_dept_public_health|line=phila_nursing_home", "ytd_actual", "38084558"],
   ]
-
-[[acknowledgment]]
-id = "qcmr-obligations-fy2009-q1-public-health-ytd-target"
-kind = "source_arithmetic"
-reason = "On page 19, Public Health prints 74,429,987 as its year-to-date target, and the 7 lines under it add to 74,279,987, a residual of 150,000. The block prints no other line under Public Health, and every operand reads on the crop as parsed."
-reviewed_by = "S8-G"
-reviewed_on = 2026-12-18
 
   [[acknowledgment.expects]]
   doc_sha256 = "0bf39c1f50e23eb372044ff9693d354e463e1c2a0c28aa48ffcf8cbd65725f30"
