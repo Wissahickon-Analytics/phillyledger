@@ -230,7 +230,7 @@ QCASH-Q08	datadesk.core.watch.plan_watch	Expected quarters minus indexed quarter
 QCASH-Q09	datadesk.core.tables.qcmr_cash.split_grids	Page 1 cut at TOTAL CASH RECEIPTS, EXPENSES AND OBLIGATIONS and TOTAL DISBURSEMENTS into three grids; each binds its own columns, and the expense captions head the expense and balance grids.
 QCASH-Q13	checkedtables.columns.bind_columns	Lanes come from right edges of values and captions, not a whitespace threshold.
 QCASH-Q14	datadesk.core.tables.qcmr_cash.split_grids	The words match as printed: no text edition prints E(cid:N)PENSES or ANO (step 8, fact 7). S8-G reads the scans.
-QCASH-Q16	checkedtables.lines.group_lines	Baseline grouping never chains lines; debris lands outside lanes and is reported.
+QCASH-Q16	datadesk.core.tables.qcmr_cash	The Textract words of FY2008 Q4 print the margin page number "49" before Interfund Charges; the body rule strips it as a line prefix, and test_no_page_number_of_a_scan_joins_a_cash_row shows that no page number of a scan joins a cash row.
 QCASH-Q18	checkedtables.rows.stray_findings	A right-margin number outside every lane is a blocking stray.
 QCASH-Q20	checkedtables.checks.dsl.Tolerance	Tolerance.per_operand(0.1) gives the strict 0.05 x (n+1) bound.
 QCASH-Q21	DATA:ReviewedReading	No format inserts a decimal point. The 34 separator repairs become readings keyed by box and seen text; transliteration_ok keeps the digits.
@@ -238,7 +238,7 @@ QCASH-Q22	DATA:WordSourcePlan	FY07 Q4 page declared text layer with compare=ocr;
 QCASH-Q23	datadesk.core.words_audit.compare_sources	plan_parse schedules both sources for the page; run_parse_job reports each digit disagreement as a BLOCK until a reading on the text layer settles it.
 QCASH-Q24	DATA:RowSchema	Edition-bound OCR labels for FY07 Q4.
 QCASH-Q25	DATA:RowSchema	OCR spellings are edition-bound labels.
-QCASH-Q26	DATA:Era	Mergers caption regex tolerates "mergere".
+QCASH-Q26	datadesk.core.tables.qcmr_cash	The with_mergers and with_year eras take "[Mm]erger[se]", so "mergere" binds too.
 QCASH-Q27	DATA:RowSchema	Kind comes from the schema, not from the word Total. Current Year Appropriation prints its label on every page seen (step 8, fact 7); S8-G reads the legacy scans' unlabeled subtotal.
 QCASH-Q28	DATA:RowSchema	The gross wage line and Tax to PICA are MEMO rows with presence optional; they publish and add into no total.
 QCASH-Q29	DATA:RowSchema	FY10 Q3 abbreviated labels are period-bound alternates.
@@ -249,7 +249,7 @@ QCASH-Q33	checkedtables.columns.choose_era	Two expense eras by Mergers caption.
 QCASH-Q34	checkedtables.columns.bind_columns	Modern era requires the Not Accrued caption; 15 lanes cannot bind to it.
 QCASH-Q35	checkedtables.columns.bind_columns	A caption with no values under it binds an empty lane; cells are Blank.
 QCASH-Q37	datadesk.core.measures.measure_for	Two RowMeasure overrides give the 13th column fy_start_balance on Opening Balance and fy_end_balance on CLOSING BALANCE; flows keep the annual sum.
-QCASH-Q38	datadesk.core.tables.qcmr_cash.find_balance_page	Page 2 is the page after the page-1 run, accepted only when it prints a valued General line under the twelve month captions and a valued TOTAL FUND EQUITY line; the title is never read.
+QCASH-Q38	datadesk.core.tables.qcmr_cash.find_balance_page	Page 2 is the page after the page-1 run, accepted only when it prints a valued General line under all twelve month captions and a valued TOTAL FUND EQUITY line; the title is never read, and a title that prints no year is no finding.
 QCASH-Q41	datadesk.core.tables.qcmr_cash.printed_cutoff	Page 1 prints its cutoff (step 8, fact 4); a cutoff that is not Scope.actual_through stops the edition, and a CUTOFF note of each table moves actual_through.
 QCASH-Q42	datadesk.core.vintage.select_canonical	ALL_VINTAGES: every edition kept; no additive use.
 QCASH-Q43	checkedtables.checks.dsl.CheckSet	CLOSING = Opening + Excess + PlusIfPrinted(TRANS); a blank TRANS is dropped, never zero.
@@ -261,7 +261,7 @@ QCASH-Q51	DATA:MeasureSpec	MeasureSpec unit USD, scale 1,000,000, printed decima
 QCASH-Q52	checkedtables.lex.lex_cell	Dash lexes to Dash and a mark beside other text to Unreadable; a lane of marks alone holds no cell (cut_line), so its marks are a WARN stray. Never zero by default.
 QCASH-Q53	checkedtables.lex.lex_cell	Parentheses and minus both negative.
 QCASH-Q54	DATA:RowSchema	Renames are period-bound alternate labels.
-QCASH-Q55	checkedtables.rows.match_rows	Wrapped-label join when the joined text matches a RowDef.
+QCASH-Q55	checkedtables.rows.match_rows	Wrapped-label join when the joined text matches a RowDef; on the scans the lifecycle body also starts at a valueless line that opens a known label, and FY2011 Q2 prints "Disbursements" alone as the excess label.
 QCASH-Q56	checkedtables.rows.match_rows	Section rows open blocks through within; no qualifier rule is needed.
 QCASH-Q57	DATA:RowSchema	Fund RowDefs carry periods and presence.
 QCASH-Q58	DATA:ReviewedReading	ReviewedReading readings or unreadable acceptance per cell.

@@ -328,3 +328,44 @@ to `docs/plans/step-08.md`.
   while a read raises `EffectError`. `fixture` and `crops` print an `IntegrityError` through
   `hide_keys` as one line and exit 1, where they printed a traceback. Section 9 already gave both
   rules, so only the comment of `extract_words` in section 4.4 changes.
+- **The cash grids of the scans take three legacy eras** (S8-G). FY2008 Q1 to FY2010 Q4 print a
+  revenue grid with Under (Over) and a budget column (`legacy`), an expense grid with V.P.,
+  Encumbrances, Mergers and a budget column (`with_mergers`), and balance lines with a year
+  total (`with_year`), each told by its own captions (C1b). The scans read "Mergers" as
+  "mergere" on one page (QCASH-Q26). The legacy budget columns mean the revised budget (a call
+  the owner may overturn), and Under (Over) is that budget less the total and the accruals. Each
+  grid's era covers 2007-07-01 to 2010-06-30, so a text edition that printed Mergers stops with
+  `era_out_of_range` in place of `era_not_found`. Section 6.
+- **A column group may print stacked over two header lines** (S8-G, follow-up 3 of pull request
+  106). `bind_columns` looks for a group that no single header line prints in each pair of lines
+  that follow each other, as the scans of Table O-2 print "CURRENT PROJECTION" over "(OVER)
+  UNDER". 25 of the 26 scans then bind both differences. Section 3.1, step 3a.
+- **The balances record of a scan names cash page 1 too** (S8-G, follow-up 11 of pull request
+  109). Page 1's printed cutoff dates the months of page 2, and a scan's parse reads only the
+  pages its table declares, so each `qcmr_cash_balances` record runs from cash page 1 to page 2.
+  The OCR pages that the cash tables wait on are 182 in place of 156, and the 104 pages without
+  an envelope are unchanged. FY2013 Q4 prints June 30, 2013 on page 1 and May 31, 2013 on page
+  2, and page 2's General of June, 434.3, equals page 1's closing balance of June, so page 1's
+  cutoff dates page 2, and page 2's own cutoff is a WARN `cutoff_differs` (follow-up 14 of pull
+  request 109). Section 5.
+- **Page 2 must print all twelve month captions** (S8-G, follow-up 4 of pull request 109).
+  `find_balance_page` held the captions above General to July 31 and June 30 alone. Section 5.
+- **A damaged printed cutoff is a finding** (S8-G, follow-up 3 of pull request 109 and follow-up
+  1 of pull request 111). A month name that no calendar holds, such as "Decemher", or a day
+  such as "32," gives a BLOCK `heading_mismatch` that names no day, and a CUTOFF note's value of
+  year 0 or of December 9999 is `records_bad_value`, since `scope_for` could not date either.
+  Sections 5 and 9.
+- **Eight scans print a cutoff other than the quarter's end** (S8-G, fact 4, shape 4). FY2008 Q4,
+  FY2009 Q1, Q3 and Q4, FY2010 Q1, Q2 and Q3, and FY2012 Q1 each carry one CUTOFF note for each
+  of the four cash tables, 32 in all, with the page and the printed words, read on the page drawn
+  at 200 dpi. A month printed without its day means its last day, and without its year the
+  edition's fiscal year. Section 5.
+- **The zero rule** (S8-G, shape 13, decision 45). `CellRecords` gains `lone_zero_floor`, and
+  `floored` keeps a lone `0` of OCR confidence 50 or more, under the floor of 95, as an `Amount`
+  in a table whose `TableEntry.lone_zero_floor` says so, which is Table O-2 alone. `assemble` and
+  `verify_cell_provenance` apply it alike, and `check_all` gives a BLOCK `unproven_zero` for each
+  such cell that no exact BLOCK check reads and passes.
+  `test_a_faint_lone_zero_reads_only_when_an_exact_check_proves_it` plants faint zeros in a text
+  edition: a right zero passes, a wrong zero fails its difference and stops its edition, and a
+  zero whose exact checks miss an operand needs a reading. Table P-1 keeps its floor. Sections
+  3.1 and 3.2.

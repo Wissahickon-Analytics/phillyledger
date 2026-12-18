@@ -868,6 +868,9 @@ class CellRecords:
     readings: tuple[CellReading, ...]       # for this document only
     dash_rules: tuple[DashRule, ...]        # already narrowed to this edition's period
     confidence_floor: float                 # OCR words below it need a reading (change 4)
+    lone_zero_floor: float | None = None    # step 8 (S8-G), decision 45: a lone 0 at or over
+                                            # it keeps its Amount under the floor; None keeps
+                                            # none. ValueError when over confidence_floor
 
     def __post_init__(self) -> None: ...    # ValueError: an id that two records share, two
                                             # readings, two dash rules, or one of each, since
@@ -2213,6 +2216,11 @@ def bind_columns(era: Era, header: Sequence[Line], lanes: Sequence[Lane],
     #    group's matched words, then the lane's caption as in the band case. On the 52
     #    scanned P-1 pages each page binds its ten columns this way, under the words that
     #    print them, and no page needs a HEADER_ILLEGIBLE note.
+    #    Step 8 (S8-G): a group found on no single line is then matched whole against each
+    #    stack of two header lines that follow each other: a run of the upper line's words,
+    #    then the lower line's words whose middle falls in the run's span. The scans of
+    #    Table O-2 print "CURRENT PROJECTION" over "(OVER) UNDER" (follow-up 3 of pull
+    #    request 106). A stack found more than once is no place either.
     # 4. BLOCK findings whose subject is the era's name, the first of: columns_tie for two
     #    candidates of different caption or group with the same longest match, column_unbound
     #    for a required spec with no lane, lane_unclaimed for a lane with no candidate, and
@@ -2380,10 +2388,16 @@ def apply_reading(cell: Cell, words: Sequence[Word], source: SourceKind,
     # Every finding of both functions is BLOCK, on the reading's page, with the subject
     # "<doc sha8>:reading:<reading id>", or "<doc sha8>:correction:<record id>" for a
     # CorrectedReading. They have no table name for the form of Finding.subject.
-def floored(cell: Cell, words: Sequence[Word], floor: float) -> Cell: ...
+def floored(
+    cell: Cell, words: Sequence[Word], floor: float, lone_zero: float | None = None
+) -> Cell: ...
     # step 7 (S7-E): an Amount, a Dash or a NotApplicable that holds an OCR word whose
     # confidence is under `floor` is Unreadable("low_confidence"); any other cell is as it is.
-    # assemble and verify_cell_provenance both call it, so they apply one floor (68-16)
+    # assemble and verify_cell_provenance both call it, so they apply one floor (68-16).
+    # Step 8 (S8-G, shape 13, decision 45): a cell that lone_zero_kept keeps comes back as it is
+def lone_zero_kept(cell: Cell, words: Sequence[Word], floor: float, lone_zero: float) -> bool: ...
+    # an Amount of one OCR word "0", with no point, sign or mark, whose confidence is under
+    # `floor` and at least `lone_zero`. "0.0", "O" and "(0)" are not lone zeros
 
 
 # checkedtables/rows.py
@@ -3345,6 +3359,13 @@ def check_all(parsed: Sequence[ParsedDocument], repo: RepoSnapshot) -> tuple[Che
     # sign, in its place, under the check's strict bound (step 8, S8-D, shape 9, 93-11). The
     # finding joins the report before any acknowledgment is matched, so no acknowledgment
     # covers an unproven_correction (decisions 36 and 42, section 16.4).
+    # Step 8 (S8-G, shape 13, decision 45): TableEntry.lone_zero_floor is 50 for Table O-2
+    # and None for every other table, and parse_context and verify_cell_provenance pass it
+    # on. Each Amount read DIRECT that lone_zero_kept keeps, with CONFIDENCE_FLOOR and the
+    # entry's zero floor, and that no PASS of a BLOCK check with a bound of zero reads, as its
+    # total or a part, is the BLOCK finding unproven_zero on the row's page, with the subject
+    # "<sha8>:<table id>:<row key>" and a message that opens with the column. A WARN check, a
+    # MISSING result and an acknowledged failure prove nothing, so such a cell needs a reading.
     # unused_records of records_for the edition's file, narrowed by of_tables to the dataset's
     # tables, with the ids that its Parsed results used, joins the edition's report, so an
     # unused record stops its own dataset's edition alone, and a record of another table of
@@ -5992,6 +6013,7 @@ failed effect, a bug or the operator's stop, a `KeyboardInterrupt`.
 | Stale or refused reading (the text in its box changed, or the reading breaks section 16.2) | `Finding` (BLOCK) `stale_reading` or `reading_refused`; a cell under the floor stays `Unreadable` | the Build agent reads the crop again |
 | Two word sources disagree on a digit | `Finding` (BLOCK) `source_disagreement` | a `ReviewedReading` on the primary source |
 | A corrected cell that no passing check reads, that a `MISSING_TOTAL` or a `WARN` failure reads, or that is the total of a failure | `Finding` (BLOCK) `unproven_correction`, before any acknowledgment is matched (decisions 36 and 42) | the owner reads the crop again |
+| A lone `0` that OCR read under the floor and at or over the table's zero floor, and that no exact BLOCK check reads and passes | `Finding` (BLOCK) `unproven_zero` (decision 45) | a reading of the cell |
 | Unused record of any kind | `Finding` (BLOCK) `unused_record` | the owner removes or fixes it |
 | A declared page of a scan with no archived OCR envelope | `Finding` (BLOCK) `ocr_missing` on its edition alone | the owner runs `datadesk ocr --spend` |
 | An archived OCR envelope that its page refuses | `IntegrityError` | stop; never read again |
