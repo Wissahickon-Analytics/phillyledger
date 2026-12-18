@@ -120,10 +120,28 @@ SCAN_ACKNOWLEDGED = {
     "2009-09-30": 2,
     "2009-12-31": 1,
     "2010-03-31": 1,
-    "2010-06-30": 22,
+    "2010-06-30": 12,
     "2011-06-30": 9,
     "2012-06-30": 2,
     "2013-03-31": 1,
+}
+# On page 70 of FY2010 Q4, Under (Over) prints the sign opposite to its caption on most lines,
+# and Business Privilege Tax and Sales Tax fit neither sign. What the column means there is the
+# owner's call, so these ten sums of the revenue grid stay open and the edition's cash waits.
+SCAN_OPEN = {
+    ("2010-06-30", "budget_adds_total_and_accruals", RowKey.of(grid="revenue", line=line))
+    for line in (
+        "business_income_receipts_tax",
+        "locally_generated_non_tax",
+        "other_governments",
+        "other_taxes",
+        "pica_other_governments",
+        "real_estate_tax",
+        "realty_transfer_tax",
+        "sales_tax",
+        "total_current_revenue",
+        "wage_earnings_net_profits",
+    )
 }
 
 
@@ -211,7 +229,7 @@ def test_the_scans_of_the_cash_pages_stop_unparsed_until_their_pages_are_read() 
         ]
 
 
-def test_the_scans_of_the_cash_pages_pass_with_their_acknowledgments_but_fy2008_q1_and_q2() -> None:
+def test_the_cash_scans_pass_with_their_acks_but_fy2008_q1_q2_and_fy2010_q4() -> None:
     documents = [
         run_parse_job(job(run.edition, t), scan_document(run), context(run.edition, t))
         for run in SCANS
@@ -223,13 +241,23 @@ def test_the_scans_of_the_cash_pages_pass_with_their_acknowledgments_but_fy2008_
     assert covered == SCAN_ACKNOWLEDGED
     for end, result in each.items():
         gate = result.gate
-        assert (gate.blocking, gate.unused, gate.mismatched, gate.double_covered) == ((),) * 4, end
+        assert (gate.unused, gate.mismatched, gate.double_covered) == ((),) * 3, end
+    blocking = {
+        (end, failure.key.check_id, failure.key.row)
+        for end, result in each.items()
+        for failure in result.gate.blocking
+    }
+    assert blocking == SCAN_OPEN
     stopped = {
         end: {finding.code for finding in result.gate.findings}
         for end, result in each.items()
         if not result.gate.passed
     }
-    assert stopped == {"2007-09-30": {"check_all_missing"}, "2007-12-31": {"check_all_missing"}}
+    assert stopped == {
+        "2007-09-30": {"check_all_missing"},
+        "2007-12-31": {"check_all_missing"},
+        "2010-06-30": set(),
+    }
     files = {file.stem for file in repo().acks if file.dataset == DATASET} - TEXT_STEMS
     assert files == {f"qcmr_{end.replace('-', '_')}" for end in SCAN_ACKNOWLEDGED}
 
