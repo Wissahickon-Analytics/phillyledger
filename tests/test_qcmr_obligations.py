@@ -14,12 +14,14 @@ from tests.test_p1_pages import fixture_page
 from tests.test_registry_data import versions
 from tests.test_table_catalog import declared_rows, scopes
 
+from checkedtables.cells import Amount
 from checkedtables.kinds import SourceKind
 from checkedtables.lines import group_lines
 from checkedtables.pipeline import CutPages
 from checkedtables.refs import Sha256
 from checkedtables.table import RowKey, Table
 from checkedtables.words import Document, Page
+from datadesk.core.checks.run import CheckedEdition, check_all
 from datadesk.core.context import Failed, ParseContext, Parsed, ParseResult, RepoSnapshot
 from datadesk.core.measures import (
     Derived,
@@ -29,7 +31,7 @@ from datadesk.core.measures import (
     description,
     measure_for,
 )
-from datadesk.core.parse_plan import ParseJob, parse_context
+from datadesk.core.parse_plan import ParseJob, parse_context, run_parse_job
 from datadesk.core.tables.catalog import entry
 from datadesk.core.tables.qcmr_obligations import ERAS, TABLE, parse
 from datadesk.core.vocab import How, Kind, Version, Window
@@ -476,3 +478,84 @@ def test_each_edition_alias_of_table_o2_holds_in_the_editions_that_print_it_alon
             and any(row.label.text == label for row in table_of(run.edition).rows)
         }
         assert printing == ends, label
+
+
+ART_MUSEUM = RowKey.of(dept="phl_dept_art_museum")
+TOTAL = RowKey.of(line="total_general_fund")
+
+
+def planted(edition: str, cells: dict[tuple[RowKey, str], tuple[str, float]]) -> Document:
+    """Read the pages as OCR that is sure of every word but the named cells' words.
+
+    Each named cell's word takes the text and the confidence given, as a scan could read it.
+    """
+    table = table_of(edition)
+    names = [column.name for column in table.columns]
+    swaps = {}
+    for (key, column), (text, confidence) in cells.items():
+        (row,) = [row for row in table.rows if row.key == key]
+        cell = row.cells[names.index(column)]
+        assert isinstance(cell, Amount), (key, column)
+        (ref,) = cell.words
+        swaps[ref] = (text, confidence)
+    pages = tuple(
+        replace(
+            page,
+            source=replace(page.source, kind=SourceKind.OCR),
+            words=tuple(
+                replace(
+                    word,
+                    text=swaps[word.ref][0],
+                    confidence=swaps[word.ref][1],
+                    bold=None,
+                    size=None,
+                )
+                if word.ref in swaps
+                else replace(word, confidence=99.0, bold=None, size=None)
+                for word in page.words
+            ),
+        )
+        for page in pages_of(BY_EDITION[edition])
+    )
+    return Document(versions()[edition].sha256, pages)
+
+
+def checked_o2(edition: str, doc: Document) -> CheckedEdition:
+    job = ParseJob(versions()[edition].sha256, TABLE, ())
+    document = run_parse_job(job, doc, context(edition))
+    (checked,) = [
+        each
+        for each in check_all([document], repo())
+        if each.dataset == TABLE and each.version.edition.id() == edition
+    ]
+    return checked
+
+
+def codes_of(checked: CheckedEdition) -> list[tuple[str, str]]:
+    return sorted((f.code, f.subject.rsplit(":", 1)[-1]) for f in checked.gate.findings)
+
+
+def test_a_faint_lone_zero_reads_only_when_an_exact_check_proves_it() -> None:
+    march = edition_of("2017-03-31")
+    variance = (ART_MUSEUM, "ytd_variance")
+    for confidence in (50.0, 94.9):
+        doc = planted(march, {variance: ("0", confidence)})
+        checked = checked_o2(march, doc)
+        assert checked.gate.passed, codes_of(checked)
+        (table,) = checked.parsed[0].tables
+        (row,) = [row for row in table.rows if row.key == ART_MUSEUM]
+        assert row.cells[3] == replace(table_of(march).rows[0].cells[3], source=SourceKind.OCR)
+    faint = checked_o2(march, planted(march, {variance: ("0", 49.9)}))
+    assert not faint.gate.passed
+    assert codes_of(faint) == [("unreadable_cell", str(ART_MUSEUM))]
+    wrong = checked_o2(march, planted(march, {(ART_MUSEUM, "ytd_target"): ("0", 80.0)}))
+    assert not wrong.gate.passed
+    assert codes_of(wrong) == [("unproven_zero", str(ART_MUSEUM))]
+    blocking = {(result.key.check_id, result.key.row) for result in wrong.gate.blocking}
+    assert ("ytd_variance", ART_MUSEUM) in blocking
+    unread = {(ART_MUSEUM, "ytd_actual"): ("1,912,500", 40.0), (TOTAL, "ytd_variance"): ("x", 40.0)}
+    alone = checked_o2(march, planted(march, {variance: ("0", 80.0), **unread}))
+    assert not alone.gate.passed
+    assert ("unproven_zero", str(ART_MUSEUM)) in codes_of(alone)
+    zero_findings = [f for f in alone.gate.findings if f.code == "unproven_zero"]
+    assert [f.message.split(":")[0] for f in zero_findings] == ["ytd_variance"]

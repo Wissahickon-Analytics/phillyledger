@@ -88,7 +88,7 @@ FIELD_SNAPSHOT: dict[str, tuple[str, ...]] = {
     ),
     "EveryRow": (),
     "DashRule": ("id", "table", "columns", "rows", "meaning", "evidence"),
-    "CellRecords": ("readings", "dash_rules", "confidence_floor"),
+    "CellRecords": ("readings", "dash_rules", "confidence_floor", "lone_zero_floor"),
     "PageRun": ("first", "last"),
     "BodyRule": ("start", "stop", "drop", "prefix"),
     "Layout": ("table", "eras", "body"),

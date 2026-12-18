@@ -252,7 +252,8 @@ def parse_context(job: ParseJob, repo: RepoSnapshot) -> ParseContext:
     readings, corrections and `TablePages` records of the file and the job's table. It holds no
     dash rule, which step 9 reads.
     Its confidence floor is `CONFIDENCE_FLOOR`, the one floor of every series (decision 8). An
-    OCR word under it needs a reviewed reading or a correction.
+    OCR word under it needs a reviewed reading or a correction, except a lone ``0`` at or over
+    the zero floor of the table's catalog entry (decision 45). A table with no entry keeps none.
 
     Raises
     ------
@@ -269,7 +270,8 @@ def parse_context(job: ParseJob, repo: RepoSnapshot) -> ParseContext:
     )
     records = records_for(repo.records, version.sha256, version.edition.period)
     records = records.of_tables(frozenset({job.table}))
-    cell_records = CellRecords(records.readings, (), CONFIDENCE_FLOOR)
+    lone_zero = next((t.lone_zero_floor for t in TABLES if t.name == job.table), None)
+    cell_records = CellRecords(records.readings, (), CONFIDENCE_FLOOR, lone_zero)
     return ParseContext(
         version, schemas, repo.registry, cell_records, records.notes, records.table_pages
     )

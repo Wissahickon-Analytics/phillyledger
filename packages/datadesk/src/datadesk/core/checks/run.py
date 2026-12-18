@@ -4,7 +4,8 @@
 edition's results, and a finding blocks the gate of its own edition alone (design section 3.2,
 change 17). It also holds the dataset's withheld records to the cells each edition prints
 (decision 23), each record of the edition's file to a parse that used it, and each corrected
-cell to a passing sum (decision 36). An edition whose
+cell, and each lone zero kept under the floor, to a passing sum (decisions 36 and 45). An
+edition whose
 scan waits for OCR stops alone, with ``ocr_missing``, and an edition the index holds that no
 parse gave stops alone, with ``not_parsed``. Its gate matches the acknowledgments of its own
 dataset and edition (design section 8.4).
@@ -19,7 +20,7 @@ from checkedtables.checks.acks import Gate, match_acknowledgments
 from checkedtables.checks.dsl import CellsEqual, CheckSet
 from checkedtables.checks.engine import CheckReport, FailureKey, Outcome, run_checks
 from checkedtables.columns import ColumnSpec
-from checkedtables.records import CellReading, seen_value
+from checkedtables.records import CellReading, lone_zero_kept, seen_value
 from checkedtables.refs import Sha256
 from checkedtables.table import Finding, Severity, Table
 from datadesk.core.catalog import DatasetSpec
@@ -231,6 +232,7 @@ def _checked(
         *_unmatched(checks, tables, version.sha256),
         *(f for document in documents for f in _blocks(document, records.readings)),
         *unproven_corrections(tables, checks, checked),
+        *unproven_zeros(documents, checked),
         *_not_parsed(spec, version, documents),
         *unindexed,
         *((*lacked, *unused_records(own, used)) if ran else ()),
@@ -360,6 +362,52 @@ def unproven_corrections(
     return tuple(found)
 
 
+def unproven_zeros(documents: Sequence[ParsedDocument], report: CheckReport) -> tuple[Finding, ...]:
+    """Return an ``unproven_zero`` finding for each lone zero that the zero rule kept unproven.
+
+    The zero rule keeps a lone ``0`` that OCR read under the floor, and at or over the zero
+    floor of its table's catalog entry, as `lone_zero_kept` tells it (decision 45). Only a PASS
+    of a BLOCK check with a bound of zero, which reads the cell as its total or a part, proves
+    it. A WARN check, a check that misses an operand and an acknowledged failure prove nothing,
+    so such a cell needs a reading. A cell that a reading or a correction gives is not kept by
+    the rule. A finding is BLOCK on the row's page, with the subject
+    ``"<doc sha8>:<table id>:<row key>"`` and a message that opens with the column's name.
+    """
+    proven = {
+        (operand.table, operand.row, operand.column)
+        for result in report.results
+        if result.outcome is Outcome.PASS
+        and result.severity is Severity.BLOCK
+        and result.bound == 0
+        for operand in (result.total, *result.parts)
+    }
+    found: list[Finding] = []
+    for document in documents:
+        lone_zero = entry(document.table).lone_zero_floor
+        if lone_zero is None:
+            continue
+        words = {word.ref: word for page in document.doc.pages for word in page.words}
+        for table in document.tables:
+            for row in table.rows:
+                for column, cell in zip(table.columns, row.cells, strict=True):
+                    if not isinstance(cell, Amount) or cell.reading is not Reading.DIRECT:
+                        continue
+                    own = [words[ref] for ref in cell.words if ref in words]
+                    kept = lone_zero_kept(cell, own, CONFIDENCE_FLOOR, lone_zero)
+                    if not kept or (table.id, row.key, column.name) in proven:
+                        continue
+                    message = (
+                        f"{column.name}: no exact BLOCK check that passes reads the lone 0 that"
+                        f" OCR read at a confidence of {own[0].confidence}"
+                    )
+                    sha = table.doc_sha256
+                    subject = f"{sha[:8]}:{table.id}:{row.key}"
+                    found.append(
+                        Finding(Severity.BLOCK, "unproven_zero", subject, message, row.page, sha)
+                    )
+    return tuple(found)
+
+
 def _fails_as_read(
     tables: Sequence[Table],
     checks: Sequence[CheckSet],
@@ -407,7 +455,12 @@ def _blocks(document: ParsedDocument, readings: Sequence[CellReading]) -> tuple[
         finding
         for table in document.tables
         for finding in verify_cell_provenance(
-            table, document.doc, _columns(table_entry, table.era), readings, CONFIDENCE_FLOOR
+            table,
+            document.doc,
+            _columns(table_entry, table.era),
+            readings,
+            CONFIDENCE_FLOOR,
+            table_entry.lone_zero_floor,
         )
     )
     sha = document.version.sha256

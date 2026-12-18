@@ -21,6 +21,7 @@ from checkedtables.records import (
     ReviewedReading,
     apply_reading,
     floored,
+    lone_zero_kept,
     reading_for,
 )
 from checkedtables.refs import Box, Sha256, WordRef
@@ -724,6 +725,28 @@ def test_floored_makes_a_number_dash_or_mark_with_a_word_under_the_floor_unreada
         else:
             assert result == cell
         assert floored(cell, (replace(word, confidence=95.0),), 95.0) == cell
+
+
+def test_floored_keeps_a_lone_zero_at_or_over_the_zero_floor_alone() -> None:
+    page = page_from_text("#ocr\n0 0.0 00 10 (0) O", SHA, PAGE)
+    for word in page.words:
+        for confidence in (49.9, 50.0, 94.9):
+            low = replace(word, confidence=confidence)
+            cell = lex_cell((low,), COUNT, OCR)
+            kept = floored(cell, (low,), 95.0, lone_zero=50.0)
+            plain = floored(cell, (low,), 95.0)
+            assert plain != cell or not isinstance(cell, Amount), word.text
+            if word.text == "0" and confidence >= 50.0:
+                assert kept == cell and isinstance(cell, Amount), (word.text, confidence)
+                assert lone_zero_kept(cell, (low,), 95.0, 50.0), (word.text, confidence)
+            else:
+                assert kept == plain, (word.text, confidence)
+                assert not lone_zero_kept(cell, (low,), 95.0, 50.0), (word.text, confidence)
+        sure = replace(word, confidence=95.0)
+        cell = lex_cell((sure,), COUNT, OCR)
+        assert not lone_zero_kept(cell, (sure,), 95.0, 50.0), word.text
+    with pytest.raises(ValueError, match="zero floor"):
+        CellRecords((), (), 95.0, lone_zero_floor=96.0)
 
 
 def correction(

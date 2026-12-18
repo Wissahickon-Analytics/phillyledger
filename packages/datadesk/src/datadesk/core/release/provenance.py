@@ -23,6 +23,7 @@ def verify_cell_provenance(
     cut_formats: Sequence[ColumnSpec],
     readings: Sequence[CellReading],
     floor: float,
+    lone_zero: float | None = None,
 ) -> tuple[Finding, ...]:
     """Return a BLOCK ``provenance_mismatch`` finding for each cell that its words do not give.
 
@@ -44,6 +45,9 @@ def verify_cell_provenance(
         left out, as `assemble` leaves them out.
     floor : float
         The OCR confidence floor that the parse applied.
+    lone_zero : float or None
+        The zero floor of the table's catalog entry, which `floored` applies as `assemble`
+        does (decision 45).
 
     Returns
     -------
@@ -63,7 +67,8 @@ def verify_cell_provenance(
         _mismatch(table, row, column.name, problem)
         for row in table.rows
         for column, cell in zip(table.columns, row.cells, strict=True)
-        if (problem := _problem(cell, specs[column.name], doc, words, named, floor)) is not None
+        if (problem := _problem(cell, specs[column.name], doc, words, named, floor, lone_zero))
+        is not None
     )
     return tuple(sorted(found))
 
@@ -75,6 +80,7 @@ def _problem(
     words: dict[WordRef, Word],
     readings: dict[str, CellReading],
     floor: float,
+    lone_zero: float | None,
 ) -> str | None:
     """Return why a cell is not what its words give, or None when it is."""
     refs = _refs(cell)
@@ -87,7 +93,7 @@ def _problem(
     read = lex_cell(own, spec, source)
     review = _review_id(cell)
     if review is None:
-        read = floored(read, own, floor)
+        read = floored(read, own, floor, lone_zero)
     elif review not in readings:
         return f"the cell names the reading {review}, which the records lack"
     else:

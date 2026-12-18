@@ -48,6 +48,10 @@ class TableEntry:
         Declares the checks between the tables of the table's family in one file, from which
         tables they are and never from a value, or None for a table with no such checks. The
         tables of one family share one, and `check_all` runs it once for each edition.
+    lone_zero_floor : float or None
+        The least OCR confidence at which a lone ``0`` under the floor keeps its value until a
+        check proves it (decision 45), or None for a table whose every word under the floor
+        needs a reading, as Table P-1's does.
     """
 
     name: str
@@ -58,8 +62,12 @@ class TableEntry:
     eras: tuple[Era, ...]
     measures: Callable[[Era, Scope], MeasureSet]
     cross_checks: Callable[[Sequence[Table]], CheckSet] | None = None
+    lone_zero_floor: float | None = None
 
 
+# Decision 45: Textract reads most lone zeros of Tables O-2 and O-3 under the floor of 95, and 4
+# of the 7,089 lone zeros in the old responses read under 50 (fact 3 of docs/plans/step-08.md).
+LONE_ZERO_FLOOR = 50.0
 TABLES: tuple[TableEntry, ...] = (
     TableEntry(
         qcmr_positions.TABLE,
@@ -78,6 +86,7 @@ TABLES: tuple[TableEntry, ...] = (
         qcmr_obligations.checks_for,
         qcmr_obligations.ERAS,
         qcmr_obligations.measures,
+        lone_zero_floor=LONE_ZERO_FLOOR,
     ),
     TableEntry(
         qcmr_personal_services.TABLE,
