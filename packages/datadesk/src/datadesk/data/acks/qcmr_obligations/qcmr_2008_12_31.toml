@@ -1,7 +1,8 @@
 [[acknowledgment]]
 id = "qcmr-obligations-fy2009-q2-employee-benefits-adopted"
 kind = "source_arithmetic"
-reason = "On page 18, Finance - Employee Benefits prints 1,004,944,233 as its adopted budget, and the 10 lines under it add to 980,916,833, a residual of 24,027,400. Pension Obligation Bonds prints 0 as its adopted budget, every operand reads on the crop as parsed, and the same residual recurs in the four editions of FY2009."
+root = "qcmr-obligations-fy2009-employee-benefits-adopted"
+reason = "On page 18, Finance - Employee Benefits prints 1,004,944,233 as its adopted budget and 39,756,400 as its variance from it, and its ten lines add to 980,916,833 and 15,729,000, so the total holds 24,027,400 that no line prints. The page prints no further line under Employee Benefits, and its ten lines add up to the total in the target budget and the current projection. Pension Obligation Bonds prints 0 as its adopted budget. No word of the QCMR word fixtures prints 24,027,400, so the line the total holds cannot be named from the pages. The same 24,027,400 recurs in the four editions of FY2009. Every operand reads on the crop as parsed."
 reviewed_by = "S8-G"
 reviewed_on = 2026-12-18
 
@@ -26,13 +27,6 @@ reviewed_on = 2026-12-18
     ["qcmr_obligations", "dept=phl_dept_finance_employee_benefits|line=tool_allowance", "adopted", "100000"],
     ["qcmr_obligations", "dept=phl_dept_finance_employee_benefits|line=unemployment_compensation", "adopted", "2547968"],
   ]
-
-[[acknowledgment]]
-id = "qcmr-obligations-fy2009-q2-employee-benefits-projection-vs-adopted"
-kind = "source_arithmetic"
-reason = "On page 18, Finance - Employee Benefits prints 39,756,400 as its variance from the adopted budget, and the 10 lines under it add to 15,729,000, a residual of 24,027,400. Pension Obligation Bonds prints 0 as its adopted budget, every operand reads on the crop as parsed, and the same residual recurs in the four editions of FY2009."
-reviewed_by = "S8-G"
-reviewed_on = 2026-12-18
 
   [[acknowledgment.expects]]
   doc_sha256 = "73ee1399b74e6cdd9d5f503683f12adb98e2cae54a9c161248a6fc727dbddb45"

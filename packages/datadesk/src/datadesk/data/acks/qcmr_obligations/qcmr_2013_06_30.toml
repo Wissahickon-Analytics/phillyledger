@@ -1,7 +1,8 @@
 [[acknowledgment]]
-id = "qcmr-obligations-fy2013-q4-human-services-projection"
+id = "qcmr-obligations-fy2013-q4-human-services-target"
 kind = "source_arithmetic"
-reason = "On page 23, Human Services prints 101,660,912 as its current projection, and the 5 lines under it add to 101,388,030, a residual of 272,882. Every operand reads on the crop as parsed, and the lines' target budgets and projections add to 101,388,030 in each edition of FY2013."
+root = "qcmr-obligations-fy2013-human-services-target"
+reason = "On page 23, Human Services prints 101,660,912 as its target budget and current projection and 9,376,623 as its variance from the adopted budget, and its five lines add to 101,388,030 and 9,649,505, a difference of 272,882. The page prints no further line under Human Services. Its one footnote, (1), marks the line Anticipated Workforce Savings, not Human Services, and reads \"Current Projection columns reflect anticipated savings from I.A.F.F. and D.C. 47.\" The five lines add to 101,388,030 in each edition of FY2013 while the total moves. Every operand reads on the crop as parsed."
 reviewed_by = "S8-G"
 reviewed_on = 2026-12-18
 
@@ -22,13 +23,6 @@ reviewed_on = 2026-12-18
     ["qcmr_obligations", "dept=phl_dept_human_services|line=performance_management_and_accountability", "projection", "466463"],
   ]
 
-[[acknowledgment]]
-id = "qcmr-obligations-fy2013-q4-human-services-projection-vs-adopted"
-kind = "source_arithmetic"
-reason = "On page 23, Human Services prints 9,376,623 as its variance from the adopted budget, and the 5 lines under it add to 9,649,505, a residual of -272,882. Every operand reads on the crop as parsed, and the lines' target budgets and projections add to 101,388,030 in each edition of FY2013."
-reviewed_by = "S8-G"
-reviewed_on = 2026-12-18
-
   [[acknowledgment.expects]]
   doc_sha256 = "f60406ba9310ee7d1375af6f917f146a8a7184cd70eacddc7a42dce88fb741ca"
   check = "components_add_up"
@@ -45,13 +39,6 @@ reviewed_on = 2026-12-18
     ["qcmr_obligations", "dept=phl_dept_human_services|line=juvenile_justice_services", "projection_vs_adopted", "-13099616"],
     ["qcmr_obligations", "dept=phl_dept_human_services|line=performance_management_and_accountability", "projection_vs_adopted", "676312"],
   ]
-
-[[acknowledgment]]
-id = "qcmr-obligations-fy2013-q4-human-services-target"
-kind = "source_arithmetic"
-reason = "On page 23, Human Services prints 101,660,912 as its target budget, and the 5 lines under it add to 101,388,030, a residual of 272,882. Every operand reads on the crop as parsed, and the lines' target budgets and projections add to 101,388,030 in each edition of FY2013."
-reviewed_by = "S8-G"
-reviewed_on = 2026-12-18
 
   [[acknowledgment.expects]]
   doc_sha256 = "f60406ba9310ee7d1375af6f917f146a8a7184cd70eacddc7a42dce88fb741ca"
