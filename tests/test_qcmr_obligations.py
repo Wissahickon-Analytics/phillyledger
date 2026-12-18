@@ -353,6 +353,26 @@ def test_the_pension_row_of_fy2012_q1_holds_each_word_in_the_column_printed_over
         assert [at[ref] for ref in cell.words] == [x0], column
 
 
+def test_the_prisons_row_of_fy2008_q1_holds_the_values_printed_on_its_line() -> None:
+    (run,) = [run for run in SCANS if run.edition == "qcmr:2007-09-30:none"]
+    (row,) = [row for row in scan_table(run).rows if row.key == RowKey.of(dept="phl_dept_prisons")]
+    printed = (
+        "208401291",
+        "114899600",
+        "101852562",
+        "13047038",
+        "218534089",
+        "218534089",
+        "219034089",
+        "-500000",
+        "-500000",
+    )
+    assert row.page == 24
+    assert [cell.printed if isinstance(cell, Amount) else cell for cell in row.cells] == [
+        Decimal(value) for value in printed
+    ]
+
+
 # FY2008 Q1 shades the row of each department with a forecast deficit, and OCR reads the label
 # of seven of them as no words or as words of the shade: Historical Commission and Human
 # Services on page 23, and Information Services, Managing Director (MDO), Office of Supportive

@@ -2126,12 +2126,16 @@ def group_lines(page: Page) -> tuple[Line, ...]: ...
     # A word's span is its top and bottom less tilt x the middle of its box. Words are taken
     # by x0, then bottom, then ref. A word joins a line whose last word ends no more than the
     # text rule's tolerance (0.35 x median word height) right of the word's x0 and whose span
-    # overlaps the word's span; of those, the line whose last word's span middle is nearest,
-    # the first opened on a tie. Otherwise it opens a line. Lines sort by the median span
-    # middle of their words, so a tall margin word does not move its line. Decision 14's move
-    # is not applied, since the overlap holds a raised mark. One tolerance, the text rule's,
-    # and no constant fitted to a page. On the 52 pages it gives 1,628 body lines, each a
-    # whole row, and drops no word.
+    # shares more than a tenth of the shorter span's height with the word's span; of those,
+    # the line whose last word's span middle is nearest, the first opened on a tie. Otherwise
+    # it opens a line. Lines sort by the median span middle of their words, so a tall margin
+    # word does not move its line. Decision 14's move is not applied, since the overlap holds a
+    # raised mark. One tolerance, the text rule's, and no constant fitted to a page. On the 52
+    # pages it gives 1,628 body lines, each a whole row, and drops no word. The tenth came at
+    # S8-G: on page 24 of FY2008 Q1's Table O-2 a tall word of a gray shade, whose row OCR read
+    # no label for, grazed the label below by 0.18 of 5.88 points and took it from its values.
+    # Of the 86,093 joins on the 195 OCR pages that day, it and one margin page number's graze
+    # shared under a tenth, the next 0.13.
 def page_lines(page: Page) -> PageLines: ...             # group_lines, and the page's rules
 def has_values(line: Line) -> bool: ...                  # a value word, as lanes_from_values defines it
     # Decision 15 (section 16) adds value words at the step decision 18 names: N/A and NA in

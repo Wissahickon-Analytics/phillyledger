@@ -410,8 +410,8 @@ to `docs/plans/step-08.md`.
   years apart at ten times the size. So each is a row of its own, a call the owner may overturn.
   FY2008 Q1 shades the rows of seven departments with a
   forecast deficit, and OCR reads none of their labels, so they and Human Services' five
-  divisions stay `missing_row` until a record says what the page prints, and its Prisons row
-  binds the shade's words. The IAFF provision of FY2013 Q3 prints "Award under appeal" over the
+  divisions stay `missing_row` until a record says what the page prints, and Prisons' label
+  joined the words of Police's shade until the line rule of the last entry. The IAFF provision of FY2013 Q3 prints "Award under appeal" over the
   four columns left of the adopted budget, which the cut reads as two text cells. FY2008 Q2's
   O-2 page 20 prints a blurred FISCAL YEAR 2008 that OCR reads as 2003, so its
   `heading_mismatch` stays: a HEADER_MISPRINT note would say the page prints a wrong year,
@@ -431,9 +431,26 @@ to `docs/plans/step-08.md`.
   would move 5 of the 26, since 21 print no parentheses. A second spy cut each of the 34,075 lines
   by both rules: 22 lines change, all on the scans of Table O-2 of FY2008 Q1 and Q2, FY2009 Q1
   to Q4 and FY2012 Q1, and no line of a text edition. Twenty are the rows where a blank cell sat
-  beside a two-word unreadable cell, and the other two are FY2008 Q1's shaded Prisons row and a
-  line of its page 23 that binds no row. FY2012 Q1's Table O-2 gate now passes. The other rows
+  beside a two-word unreadable cell, and the other two are FY2008 Q1's line that joined Prisons'
+  label to the words of Police's shade and a line of its page 23 that binds no row. FY2012 Q1's Table O-2 gate now passes. The other rows
   now hold the values OCR read where they held a blank, and some of those values fail a check or
   wait for a reading. Two tests fail on the old rule:
   `test_a_word_that_ends_past_its_lane_by_up_to_one_of_its_glyphs_is_in_that_lane` and
   `test_the_pension_row_of_fy2012_q1_holds_each_word_in_the_column_printed_over_it`. Section 3.1.
+- **A word that only grazes a line on a scan opens a line of its own** (S8-G). `_ocr_lines` let a
+  word join a line whose last word's span met its own by any amount. FY2008 Q1 shades the row of
+  each department with a forecast deficit, and on page 24 OCR reads no label on Police's shaded
+  row, so the first word of its shade, `¥1,403,612,984`, 7.31 points tall, met the line that
+  Prisons' label opened just below it by 0.18 of the label's 5.88 points. It joined that line,
+  and Prisons' nine values, which follow it left to right, fell to a line with no label. So
+  Prisons bound with the two words of Police's shade, and the reading queue of FY2008 Q1 named
+  nine cells of Prisons whose boxes are on Police's row. Two spans now meet when they share more
+  than a tenth of the shorter one's height. A spy over the 195 OCR pages of the word cache found
+  86,093 joins: two share under a tenth, this one at 0.030 and a margin page number "-9-" that
+  grazed Public Property's label on page 21 of FY2008 Q3 at 0.032, and the next shares 0.130.
+  Under the new rule only those two pages change: Prisons holds the nine values printed on its
+  line, and "-9-" joins the line above, Infectious Disease Control, where it is the same dropped
+  prefix, so FY2008 Q3's rows and findings are unchanged. No text page changes, since a text
+  layer takes the text rule. Two tests fail on the old rule:
+  `test_a_tall_word_that_grazes_a_label_by_a_tenth_of_its_height_opens_its_own_ocr_line` and
+  `test_the_prisons_row_of_fy2008_q1_holds_the_values_printed_on_its_line`. Section 3.1.
