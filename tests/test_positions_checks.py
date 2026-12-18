@@ -409,6 +409,7 @@ def test_every_record_of_the_scans_is_used_and_the_gates_of_all_26_scans_pass() 
         for file in repo().records.files
         if file.stem.startswith("qcmr_")
         for record in file.readings
+        if record.table == TABLE
     ]
     kinds = Counter(type(record).__name__ for record in records)
     assert kinds == {"ReviewedReading": 408, "CorrectedReading": 10}
