@@ -16,7 +16,7 @@ from tests.test_p1_pages import fixture_page
 from tests.test_registry_data import versions
 from tests.test_table_catalog import declared_rows, scopes
 
-from checkedtables.cells import Amount, Cell, Reading
+from checkedtables.cells import Amount, Cell, Reading, Unreadable
 from checkedtables.checks.dsl import EXACT, PerOperand, RowDifference, Tolerance, declare
 from checkedtables.checks.engine import Outcome, run_checks
 from checkedtables.kinds import SourceKind
@@ -353,24 +353,23 @@ def test_the_pension_row_of_fy2012_q1_holds_each_word_in_the_column_printed_over
         assert [at[ref] for ref in cell.words] == [x0], column
 
 
-def test_the_prisons_row_of_fy2008_q1_holds_the_values_printed_on_its_line() -> None:
+def test_the_prisons_row_of_fy2008_q1_holds_the_words_printed_on_its_line() -> None:
     (run,) = [run for run in SCANS if run.edition == "qcmr:2007-09-30:none"]
     (row,) = [row for row in scan_table(run).rows if row.key == RowKey.of(dept="phl_dept_prisons")]
-    printed = (
-        "208401291",
-        "114899600",
-        "101852562",
-        "13047038",
-        "218534089",
-        "218534089",
-        "219034089",
-        "-500000",
-        "-500000",
-    )
-    assert row.page == 24
-    assert [cell.printed if isinstance(cell, Amount) else cell for cell in row.cells] == [
-        Decimal(value) for value in printed
+    printed = [
+        "208,401,291",
+        "114,899,600",
+        "101,852,562",
+        "13,047,038",
+        "218,534,089",
+        "218,534,089",
+        "219,034,089",
+        "(500,000)",
+        "(500,000)",
     ]
+    texts = [cell.text if isinstance(cell, Amount | Unreadable) else cell for cell in row.cells]
+    assert row.page == 24
+    assert texts == printed
 
 
 # FY2008 Q1 shades the row of each department with a forecast deficit, and OCR reads no word of

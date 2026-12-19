@@ -457,4 +457,4 @@ to `docs/plans/step-08.md`.
   prefix, so FY2008 Q3's rows and findings are unchanged. No text page changes, since a text
   layer takes the text rule. Two tests fail on the old rule:
   `test_a_tall_word_that_grazes_a_label_by_a_tenth_of_its_height_opens_its_own_ocr_line` and
-  `test_the_prisons_row_of_fy2008_q1_holds_the_values_printed_on_its_line`. Section 3.1.
+  `test_the_prisons_row_of_fy2008_q1_holds_the_words_printed_on_its_line`. Section 3.1.
