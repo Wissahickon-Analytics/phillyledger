@@ -29,7 +29,13 @@ from checkedtables.rows import Truncation
 from checkedtables.table import Finding, RowKey, RowKind, Severity
 from datadesk.core.context import Refused
 from datadesk.core.domain import Period
-from datadesk.core.rowschemas import RegistryLabels, RowSchemaSource, RowSource, SchemaLabels
+from datadesk.core.rowschemas import (
+    EditionLabel,
+    RegistryLabels,
+    RowSchemaSource,
+    RowSource,
+    SchemaLabels,
+)
 from datadesk.shell.loaders.findings import built_by, finding
 
 _NAME = "{name}"
@@ -58,6 +64,19 @@ def _part(name: str) -> str:
     return name
 
 
+class _EditionLabel(BaseModel):
+    """One ``[[row.edition_labels]]``: a spelling and the files it holds in."""
+
+    model_config = ConfigDict(strict=True, extra="forbid")
+
+    label: str
+    editions: list[Annotated[Sha256, built_by(Sha256)]]
+
+    def edition_label(self) -> EditionLabel:
+        """Return the spelling as the core holds it, which refuses one that names no file."""
+        return EditionLabel(self.label, tuple(self.editions))
+
+
 _Key = Annotated[RowKey, built_by(RowKey.parse)]
 _Date = Annotated[date, built_by(date.fromisoformat)]
 _Span = Annotated[Period, built_by(_span, Annotated[list[str], Field(min_length=2, max_length=2)])]
@@ -73,6 +92,9 @@ class _Row(BaseModel):
     entity: str | None = None
     forms: list[Annotated[str, built_by(_form)]] | None = None
     labels: list[str] | None = None
+    edition_labels: list[
+        Annotated[EditionLabel, built_by(_EditionLabel.edition_label, _EditionLabel)]
+    ] = []
     parent: _Key | None = None
     within: _Key | None = None
     follows: _Key | None = None
@@ -110,6 +132,8 @@ class _Row(BaseModel):
     def _rules(self) -> Self:
         """Refuse labels with two homes or none, and `follows` beside a label (change 11).
 
+        Edition labels are labels too, so a row that names an entity has none.
+
         ``since`` and ``until`` become the row's one period. Beside ``periods`` they are
         refused, and ``""`` is no open end for them, since `date.fromisoformat` refuses it.
         """
@@ -118,7 +142,7 @@ class _Row(BaseModel):
                 raise ValueError("forms belong to a row that names an entity")
             if self.labels is None:
                 raise PydanticCustomError("missing_field", "no entity and no labels")
-        elif self.labels is not None:
+        elif self.labels is not None or self.edition_labels:
             message = "the row names {entity}, whose labels come from the registry alone"
             raise PydanticCustomError("entity_with_labels", message, {"entity": self.entity})
         if self.follows is not None and self.labels != [""]:
@@ -134,7 +158,7 @@ class _Row(BaseModel):
     def source(self) -> RowSource:
         """Return the row as the core holds it."""
         labels = (
-            SchemaLabels(tuple(self.labels or ()))
+            SchemaLabels(tuple(self.labels or ()), tuple(self.edition_labels))
             if self.entity is None
             else RegistryLabels(self.entity, tuple(self.forms or (_NAME,)))
         )
@@ -179,11 +203,12 @@ def load_row_schema(table: str, toml_text: str) -> RowSchemaSource | Refused:
 
     The file holds ``table``, which must be `table`, then ``key_part``, ``root``, ``drop`` and
     ``truncation``, and one ``[[row]]`` for each row. A row holds ``key``, ``kind``, either
-    ``entity`` with optional ``forms`` or ``labels``, and may hold ``parent``, ``within`` and
-    ``follows`` as row keys, ``presence``, ``unit``, ``periods`` as an array of ``[start,
-    end]`` ISO dates with ``""`` for an open end, or ``since`` and ``until`` as ISO dates for
-    one span, and ``absent_editions`` as file shas. Each value must have its type exactly: a
-    bool is not a string, and an integer is not a string.
+    ``entity`` with optional ``forms`` or ``labels`` with optional ``[[row.edition_labels]]``,
+    each a ``label`` and the file shas of its ``editions``, and may hold ``parent``,
+    ``within`` and ``follows`` as row keys, ``presence``, ``unit``, ``periods`` as an array of
+    ``[start, end]`` ISO dates with ``""`` for an open end, or ``since`` and ``until`` as ISO
+    dates for one span, and ``absent_editions`` as file shas. Each value must have its type
+    exactly: a bool is not a string, and an integer is not a string.
 
     Parameters
     ----------

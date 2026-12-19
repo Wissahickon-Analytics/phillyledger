@@ -40,6 +40,33 @@ class RegistryLabels:
 
 
 @dataclass(frozen=True, slots=True)
+class EditionLabel:
+    """A spelling of a table's own line that holds in some files alone, as OCR damage does.
+
+    Attributes
+    ----------
+    label : str
+        The spelling as the words of those files give it, such as Textract's "Women's Hith."
+        where the scans print "Women's Hlth." (ENT-Q06).
+    editions : tuple[Sha256, ...]
+        The files it holds in. Never empty, so an edition label never holds everywhere.
+
+    Raises
+    ------
+    ValueError
+        When `editions` is empty.
+    """
+
+    label: str
+    editions: tuple[Sha256, ...]
+
+    def __post_init__(self) -> None:
+        """Refuse a spelling that names no file."""
+        if not self.editions:
+            raise ValueError(f"the edition label {self.label!r} names no file")
+
+
+@dataclass(frozen=True, slots=True)
 class SchemaLabels:
     """The labels of a row that belongs to one table, such as Civilian or TOTAL ALL FUNDS.
 
@@ -47,9 +74,13 @@ class SchemaLabels:
     ----------
     labels : tuple[str, ...]
         The labels as the table prints them. ``("",)`` is a row that prints no label.
+    edition_labels : tuple[EditionLabel, ...]
+        The spellings that hold only in the files each names. An entity's spelling of that kind
+        is an alias of the registry with `editions`, so a row that names an entity has none.
     """
 
     labels: tuple[str, ...]
+    edition_labels: tuple[EditionLabel, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -113,7 +144,8 @@ def schema_for(source: RowSchemaSource, version: DocumentVersion, reg: Registry)
         `absent_editions` do not name the sha, in file order. A row that names an entity takes
         each spelling of `labels_for` in the table, year and file, put through each of its
         forms, each label once. An entity with no spelling there gives a row with no label,
-        which `match_rows` reports as missing_row when the row is required.
+        which `match_rows` reports as missing_row when the row is required. A row of the
+        table's own labels takes them, then each of its edition labels that names the sha.
     """
     day = version.edition.period.end
     scope = LookupScope(source.table, fiscal_year_of(day), version.sha256)
@@ -131,7 +163,9 @@ def _row_def(row: RowSource, reg: Registry, scope: LookupScope) -> RowDef:
         case RegistryLabels(entity=entity, forms=forms):
             names = labels_for(reg, entity, scope)
             labels = tuple(dict.fromkeys(form.replace(_NAME, n) for n in names for form in forms))
-        case SchemaLabels(labels=labels):
+        case SchemaLabels(labels=printed, edition_labels=bound):
+            read = tuple(each.label for each in bound if scope.edition in each.editions)
+            labels = (*printed, *read)
             entity = None
         case _:
             assert_never(row.labels)

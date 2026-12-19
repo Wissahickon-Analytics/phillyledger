@@ -12,11 +12,13 @@ from pydantic import ValidationError
 from pydantic_core import InitErrorDetails
 
 from checkedtables.kinds import Presence
+from checkedtables.refs import Sha256
 from checkedtables.rows import RowDef, Truncation
 from checkedtables.table import RowKey, RowKind, Severity
 from datadesk.core.context import Refused
 from datadesk.core.domain import Period
 from datadesk.core.rowschemas import (
+    EditionLabel,
     RegistryLabels,
     RowSchemaSource,
     RowSource,
@@ -264,6 +266,63 @@ def test_an_entity_row_with_labels_is_refused() -> None:
     assert codes(load_row_schema(TABLE, text)) == [
         ("rowschema_entity_with_labels", f"{TABLE}:row 1")
     ]
+
+
+def edition_label(label: str, editions: str) -> str:
+    return f'\n[[row.edition_labels]]\nlabel = "{label}"\neditions = {editions}'
+
+
+def test_load_row_schema_reads_the_edition_labels_of_a_table_line() -> None:
+    both = f'["{FY2026_Q1}", "{"4" * 64}"]'
+    text = row(X_SHORT + edition_label("Y", f'["{FY2026_Q1}"]') + edition_label("Z", both))
+    (x,) = source(text).rows
+    assert x == RowSource(
+        X,
+        RowKind.ITEM,
+        SchemaLabels(
+            ("X",),
+            (
+                EditionLabel("Y", (FY2026_Q1,)),
+                EditionLabel("Z", (FY2026_Q1, Sha256("4" * 64))),
+            ),
+        ),
+    )
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        pytest.param(
+            row(POLICE_ROW + edition_label("Pollce", f'["{FY2026_Q1}"]')),
+            [("rowschema_entity_with_labels", f"{TABLE}:row 1")],
+            id="on_an_entity_row",
+        ),
+        pytest.param(
+            row(X_SHORT + edition_label("Y", "[]")),
+            [("rowschema_bad_value", f"{TABLE}:row 1")],
+            id="naming_no_file",
+        ),
+        pytest.param(
+            row(X_SHORT + edition_label("Y", '["FY2026 Q1"]')),
+            [("rowschema_bad_value", f"{TABLE}:row 1")],
+            id="edition_not_a_sha",
+        ),
+        pytest.param(
+            row(X_SHORT + edition_label("Y", f'["{FY2026_Q1}"]') + "\nyears = [2026]"),
+            [("rowschema_unknown_field", f"{TABLE}:row 1")],
+            id="unknown_field",
+        ),
+        pytest.param(
+            row(X_SHORT + '\n[[row.edition_labels]]\nlabel = "Y"'),
+            [("rowschema_missing_field", f"{TABLE}:row 1")],
+            id="no_editions",
+        ),
+    ],
+)
+def test_load_row_schema_refuses_an_edition_label_that_breaks_a_rule(
+    text: str, expected: list[tuple[str, str]]
+) -> None:
+    assert codes(load_row_schema(TABLE, text)) == expected
 
 
 @pytest.mark.parametrize(

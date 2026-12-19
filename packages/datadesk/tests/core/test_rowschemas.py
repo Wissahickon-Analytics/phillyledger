@@ -1,12 +1,15 @@
 from dataclasses import replace
 from datetime import date
 
+import pytest
+
 from checkedtables.refs import Sha256
 from checkedtables.rows import RowDef, RowSchema
 from checkedtables.table import RowKey, RowKind
 from datadesk.core.domain import DocumentVersion, EditionKey, Period
 from datadesk.core.registry.model import Alias, Dated, Entity, EntityKind, Registry
 from datadesk.core.rowschemas import (
+    EditionLabel,
     RegistryLabels,
     RowSchemaSource,
     RowSource,
@@ -124,3 +127,24 @@ def test_a_row_leaves_the_schema_of_an_edition_it_names_absent() -> None:
 def test_an_entity_with_no_label_in_the_edition_gives_a_row_with_no_label() -> None:
     schema = schema_for(SOURCE, version(date(2026, 6, 30), FY2026_Q1), Registry((), (), ()))
     assert [found.labels for found in schema.rows] == [(), ("Civilian",), (), ("TOTAL ALL FUNDS",)]
+
+
+def test_an_edition_label_joins_the_labels_of_the_files_it_names_alone() -> None:
+    misread = SchemaLabels(("Civilian",), (EditionLabel("Civllian", (FY2026_Q1,)),))
+    rows = tuple(
+        replace(row, labels=misread) if row.key == CIVILIAN else row for row in SOURCE.rows
+    )
+    source = replace(SOURCE, rows=rows)
+
+    def labels(sha: Sha256) -> tuple[str, ...]:
+        schema = schema_for(source, version(date(2025, 9, 30), sha), REGISTRY)
+        (civilian,) = [found for found in schema.rows if found.key == CIVILIAN]
+        return civilian.labels
+
+    assert labels(FY2026_Q1) == ("Civilian", "Civllian")
+    assert labels(FY2025_Q4) == ("Civilian",)
+
+
+def test_an_edition_label_names_at_least_one_file() -> None:
+    with pytest.raises(ValueError, match="names no file"):
+        EditionLabel("Civllian", ())
