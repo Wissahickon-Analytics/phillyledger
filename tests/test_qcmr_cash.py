@@ -1022,8 +1022,8 @@ def test_each_scan_takes_its_cash_eras_from_its_captions() -> None:
 def scan_cells(edition: str) -> list[tuple[str, str, str, Kind, date]]:
     """Return the kind and period end that each stated cell of a scan's four tables takes.
 
-    The scans' rows hold unreadable cells until part two reads them, so the cells are dated
-    as `to_release_rows` dates them, by the scope that the edition's CUTOFF notes give.
+    The cells are dated as `to_release_rows` dates them, by the scope that the edition's CUTOFF
+    notes give, so the scans whose gates stop are dated too.
     """
     notes = tuple(note for file in repo().records.files for note in file.notes)
     found = []
@@ -1125,6 +1125,32 @@ def test_a_scan_cutoff_that_no_record_explains_stops_its_edition() -> None:
             ) == 0
         expected = [(Severity.BLOCK, run.cash_pages[0], True)] * 4 if run.edition in moved else []
         assert heading == expected, run.edition
+
+
+def test_the_release_rows_of_the_scans_keep_the_printed_cutoff() -> None:
+    documents = [
+        run_parse_job(job(run.edition, table), scan_document(run), context(run.edition, table))
+        for run in SCANS
+        for table in TABLES
+    ]
+    passed = {edition: each for edition, each in checked_of(documents).items() if each.gate.passed}
+    assert len(passed) == 23
+    notes = tuple(note for file in repo().records.files for note in file.notes)
+    by_edition: dict[str, list[ReleaseRow]] = {}
+    for row in released(planned(passed, notes)):
+        by_edition.setdefault(row.edition_id, []).append(row)
+    assert sorted(by_edition) == sorted(passed)
+    for edition, found in by_edition.items():
+        stated = {
+            (table, key, column): (kind, end)
+            for table, key, column, kind, end in scan_cells(edition)
+        }
+        dated = {
+            (row.table, row.row_key, row.column): (Kind(row.kind), row.period_end)
+            for row in found
+            if (row.table, row.row_key, row.column) in stated
+        }
+        assert dated == stated, edition
 
 
 LEGACY_Q3, LEGACY_Q4 = "qcmr:2008-03-31:none", "qcmr:2008-06-30:none"

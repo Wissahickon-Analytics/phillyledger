@@ -223,6 +223,7 @@ def test_the_scans_of_table_o2_pass_with_their_acknowledgments_but_fy2008_q1_and
     for end, result in each.items():
         gate = result.gate
         assert (gate.unused, gate.mismatched, gate.double_covered) == ((), (), ()), end
+        assert [f.subject for f in gate.findings if f.code == "unused_record"] == [], end
     blocking = {
         (end, failure.key.check_id, failure.key.row)
         for end, result in each.items()

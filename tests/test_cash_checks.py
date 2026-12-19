@@ -242,6 +242,7 @@ def test_the_cash_scans_pass_with_their_acks_but_fy2008_q1_q2_and_fy2010_q4() ->
     for end, result in each.items():
         gate = result.gate
         assert (gate.unused, gate.mismatched, gate.double_covered) == ((),) * 3, end
+        assert [f.subject for f in gate.findings if f.code == "unused_record"] == [], end
     blocking = {
         (end, failure.key.check_id, failure.key.row)
         for end, result in each.items()
@@ -557,6 +558,26 @@ def test_page_one_closing_is_page_two_general_in_every_month_of_the_50_editions(
         ], edition
         assert {(r.outcome, r.severity) for r in results} == {(Outcome.PASS, Severity.WARN)}
         assert {(p.table.name, p.row) for r in results for p in r.parts} == {(BALANCES, GENERAL)}
+
+
+def test_page_two_of_fy2013_q4_prints_page_one_s_june_closing_as_its_general_balance() -> None:
+    (run,) = (run for run in SCANS if run.edition == edition_of("2013-06-30"))
+    documents = [
+        run_parse_job(job(run.edition, t), scan_document(run), context(run.edition, t))
+        for t in TABLES
+    ]
+    (each,) = checked_of(documents).values()
+    (june,) = (
+        r
+        for r in each.report.results
+        if r.key.check_id == CLOSING_IS_GENERAL and r.key.column == "m12"
+    )
+    assert (june.total.row, [p.row for p in june.parts]) == (CLOSING, [GENERAL])
+    assert (june.outcome, june.total.value, june.parts[0].value) == (
+        Outcome.PASS,
+        Decimal("434.3"),
+        Decimal("434.3"),
+    )
 
 
 def raised(edition: str, month: int) -> ParsedDocument:
