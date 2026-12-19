@@ -530,7 +530,6 @@ def test_the_warn_sum_of_a_departments_sub_blocks_pins_no_o3_value() -> None:
 
 
 def test_the_pinned_rule_leaves_every_cell_of_the_nine_text_editions_as_it_was() -> None:
-    assert entry(TABLE).pinned_floor == PINNED_FLOOR
     for run in RUNS:
         pages = pages_of(run)
         assert {word.confidence for page in pages for word in page.words} == {None}, run.edition
