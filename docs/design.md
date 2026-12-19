@@ -3394,8 +3394,7 @@ def check_all(parsed: Sequence[ParsedDocument], repo: RepoSnapshot) -> tuple[Che
     # and a message that opens with the column, so it needs a reading. A WARN check, a check
     # that misses an operand, a rounded check and an acknowledged failure pin nothing, and two
     # faint cells that one check reads and nothing else pins both stay unpinned. A pinned cell
-    # keeps Reading.DIRECT, and the release shows it as any OCR value in a passing check
-    # (Proof.OCR_ARITHMETIC, its check_ids naming the checks).
+    # keeps Reading.DIRECT.
     # unused_records of records_for the edition's file, narrowed by of_tables to the dataset's
     # tables, with the ids that its Parsed results used, joins the edition's report, so an
     # unused record stops its own dataset's edition alone, and a record of another table of
