@@ -24,6 +24,15 @@ turn = 90
 reason = "The report is a scan, so no text shows Table O-2. Pages 18 and 19 print the title of Table O-2, the Departmental Obligations Summary of the General Fund, for this period, between Table O-1 on page 17 and the first page of Table O-3 on page 20. The S8-F build drew each page with this turn as OCR draws it, and on December 17, 2026 read on the drawn page that it stands upright and prints that title (docs/plans/step-08.md, shape 12 and the pages of the 26 scans)."
 
 [[table_pages]]
+id = "qcmr_2008_12_31_o3"
+doc_sha256 = "73ee1399b74e6cdd9d5f503683f12adb98e2cae54a9c161248a6fc727dbddb45"
+table = "qcmr_personal_services"
+first = 20
+last = 31
+turn = 90
+reason = "The report is a scan, so no text shows Table O-3. Pages 20 to 31 print the title of Table O-3, the Personal Services Summary of the General Fund, for this period, between the second page of Table O-2 on page 19 and the first page of Table O-4 on page 32. The S8-H build drew each page with this turn as OCR draws it, and on December 19, 2026 read on the drawn page that it stands upright and prints that title, and Tesseract read the title at this turn and at none of the other three (docs/plans/step-08.md, shape 12 and the pages of the 26 scans)."
+
+[[table_pages]]
 id = "qcmr_2008_12_31_cash_revenue"
 doc_sha256 = "73ee1399b74e6cdd9d5f503683f12adb98e2cae54a9c161248a6fc727dbddb45"
 table = "qcmr_cash_revenue"
