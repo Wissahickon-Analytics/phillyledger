@@ -65,8 +65,9 @@ class TableEntry:
     pinned_floor: float | None = None
 
 
-# Decision 46 sets no least confidence for the numbers that Table O-2 and the cash tables keep
-# under the floor of 95, since a check pins each or a reading reads it.
+# The numbers that Tables O-2 and O-3 and the cash tables keep under the floor of 95 need no
+# least confidence, since a check pins each or a reading reads it: decision 46, and for Table
+# O-3 a choice of the build that the owner may overturn (docs/deviations/step-08.md).
 PINNED_FLOOR = 0.0
 TABLES: tuple[TableEntry, ...] = (
     TableEntry(
@@ -96,6 +97,7 @@ TABLES: tuple[TableEntry, ...] = (
         qcmr_personal_services.checks_for,
         qcmr_personal_services.ERAS,
         qcmr_personal_services.measures,
+        pinned_floor=PINNED_FLOOR,
     ),
     TableEntry(
         qcmr_cash.REVENUE,
