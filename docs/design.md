@@ -387,7 +387,8 @@ class Era:
 @dataclass(frozen=True, slots=True)
 class Lane:
     x0: float                  # a word is in the lane when its right edge is after x0
-    x1: float                  # and at or before x1
+    x1: float                  # and at or before x1, or past it by no more than one of
+                               # its glyphs (cut_line, step 8, S8-G)
     caption: str               # header words over the lane, top to bottom; empty until
                                # bind_columns reads them
 
@@ -1379,7 +1380,8 @@ class EditionNote:
     page: int | None
     printed: str        # the exact printed text the note is about; must be found or the note fails
     value: str          # "2014-03-31", "2009-04", "Oct-Dec 2023"; a CUTOFF note's is "YYYY-MM"
-                        # with a month 01 to 12, else ValueError (step 8, S8-D, F076)
+                        # with a month 01 to 12, else ValueError (step 8, S8-D, F076), and
+                        # neither year 0 nor December 9999, which scope_for cannot date (S8-G)
     reason: str
     row: RowKey | None = None  # BH-D: the one row a BLANK_CELL note is about, which it names
                                # where its page prints the label on more than one row of the
@@ -2475,7 +2477,8 @@ def assemble(table_id: TableId, cut: CutPages, rows: Sequence[KeyedRow],
     # accepts, whether none covers it or its reading is refused or stale, is as floored leaves
     # it: an Amount, a Dash or a NotApplicable that holds an OCR word under the confidence
     # floor becomes Unreadable("low_confidence"), a dash under a ZERO rule included (F027,
-    # F028, F039). An Unreadable cell without an accepting reading is BLOCK unreadable_cell.
+    # F028, F039), unless pinnable keeps it under the records' pinned_floor (step 8, S8-G).
+    # An Unreadable cell without an accepting reading is BLOCK unreadable_cell.
     # A record is in `used` when it changed a cell.
     # Duplicate keys (duplicate_key) or dangling parents (dangling_parent) give table=None
     # with findings. The columns are the first page's binding, each with its caption there.
@@ -3005,7 +3008,8 @@ def load_records(texts: Sequence[tuple[str, str]], index: ArchiveIndex,
     # refuses, and adds records_unknown_table, with the record's id as its subject, for a table
     # pages record, a note, a reading or a correction whose table is not in tables. S8-D adds
     # records_two_cutoffs, with "<sha>:<table>", for two CUTOFF notes of one file and table, and
-    # records_bad_value for a CUTOFF note whose value is no "YYYY-MM" (F076). Later kinds
+    # records_bad_value for a CUTOFF note whose value is no "YYYY-MM" (F076), and S8-G for one
+    # of year 0 or of December 9999. Later kinds
     # add their own refusals
 
 
@@ -3243,9 +3247,11 @@ CONFIDENCE_FLOOR = 95.0                  # decision 8: one OCR floor for every s
 def parse_context(job: ParseJob, repo: RepoSnapshot) -> ParseContext: ...
     # the file's index entry (KeyError for a sha the index lacks), the job's row schema
     # narrowed by schema_for, the registry, and the file's notes and TablePages records from
-    # records_for, with CellRecords(readings, (), CONFIDENCE_FLOOR) of the file's readings
-    # (step 7, S7-E); the dash rules wait for step 9. Each record but a word source is the
-    # job's table's alone, by EditionRecords.of_tables (step 8, S8-A)
+    # records_for, with CellRecords(readings, (), CONFIDENCE_FLOOR, pinned_floor) of the file's
+    # readings (step 7, S7-E), whose pinned_floor is the job's table's TABLES entry's, or None
+    # for a table with no entry (step 8, S8-G, decision 46); the dash rules wait for step 9.
+    # Each record but a word source is the job's table's alone, by EditionRecords.of_tables
+    # (step 8, S8-A)
 def run_parse_job(job: ParseJob, doc: Document, ctx: ParseContext) -> ParsedDocument: ...
     # ValueError unless the document, the job and the context are of one file (F064), then
     # TABLES lookup and entry.parse. The FY2007 piece (decision 43) adds compare_keys on the job,
@@ -3414,6 +3420,9 @@ def check_all(parsed: Sequence[ParsedDocument], repo: RepoSnapshot) -> tuple[Che
     # the BLOCK finding unused_record on that edition's gate, so a record that names two rows
     # stops an edition that lacks one of them. A record that names an edition the index lacks
     # gives an unused_record finding whose subject names no file, on every gate of the dataset
+def unpinned_values(documents: Sequence[ParsedDocument],
+                    report: CheckReport) -> tuple[Finding, ...]: ...
+    # the unpinned_value findings of the pinned rule, as check_all above gives them (S8-G)
 
 
 # datadesk/core/vintage.py
@@ -3460,6 +3469,9 @@ class Grids:                    # the lines of page 1 each grid is cut from, top
     revenue: tuple[Line, ...]   # through TOTAL CASH RECEIPTS
     expense: tuple[Line, ...]   # the expense captions through TOTAL DISBURSEMENTS
     lifecycle: tuple[Line, ...] # the expense captions, then every line under TOTAL DISBURSEMENTS
+    # S8-G: where no line of the expense captions prints every month, as on the scans of
+    # FY2008 to FY2010, expense and lifecycle open with the first line before TOTAL CASH
+    # RECEIPTS that does, cut after its Total
 
 def split_grids(lines: tuple[Line, ...], doc_sha256: Sha256, table: str) -> Grids | Finding: ...
     # cut page 1 at TOTAL CASH RECEIPTS, EXPENSES AND OBLIGATIONS and TOTAL DISBURSEMENTS, in
@@ -3469,8 +3481,17 @@ def month_kind(scope: Scope, month: int) -> Kind: ...
 def find_balance_page(pages: tuple[PageLines, ...], run: PageRun,
                       doc_sha256: Sha256) -> PageLines | Finding: ...
     # section 6.2
-def printed_cutoff(lines: tuple[Line, ...]) -> date | None: ...
-    # "Projection as (of) March 31, 2014", or a scan's "Actual thru December 2008" as its last day
+@dataclass(frozen=True, slots=True)
+class UnreadCutoff:             # a cutoff line whose words name no day, as a scan damages
+    text: str                   # "December" into "Decemher": the line as its words print it
+
+PrintedCutoff = date | UnreadCutoff | None
+def printed_cutoff(lines: tuple[Line, ...], fiscal_year: int) -> PrintedCutoff: ...
+    # "Projection as (of) March 31, 2014", or a scan's "Actual thru October" as its last day; a
+    # month or a day printed without its year is of the edition's fiscal year (fact 4).
+    # UnreadCutoff when the words after the lead name no month, or a day that no calendar
+    # holds, as "32,", and None when no line prints the lead. Page 1's cutoff that is not
+    # scope.actual_through, an UnreadCutoff and None are each a BLOCK heading_mismatch (S8-G)
 def cross_checks(tables: Sequence[Table]) -> CheckSet: ...
     # closing_is_general, WARN: page 1's CLOSING BALANCE equals page 2's General in each month,
     # PerOperand(0.1); an empty set unless the tables hold both grids (S8-E)
@@ -3520,8 +3541,8 @@ def proof_of(report: CheckReport, gate: Gate, tables: Sequence[Table]) -> ProofM
     # file no table is of, and when the gate covers a result the report does not hold, so the
     # gate of another report cannot acknowledge a failure whose residual changed (69-3)
 def verify_cell_provenance(table: Table, doc: Document, cut_formats: Sequence[ColumnSpec],
-                           readings: Sequence[CellReading],
-                           floor: float) -> tuple[Finding, ...]: ...
+                           readings: Sequence[CellReading], floor: float,
+                           pinned_floor: float | None = None) -> tuple[Finding, ...]: ...
     # for each cell with words: lex_cell of the words that its refs name in doc, with the
     # column's spec of the era and its page's source, then the reading the cell names
     # (review_id or accepted_by) through apply_reading, a correction as a reading. A cell that
@@ -3530,7 +3551,8 @@ def verify_cell_provenance(table: Table, doc: Document, cut_formats: Sequence[Co
     # that does not apply are the BLOCK finding provenance_mismatch, on the row's page. Step 7
     # (S7-E): a cell that names no reading is read through floored with `floor`, as assemble
     # reads it (68-16), and apply_reading holds a named reading to the cell's box and source.
-    # No dash rule applies yet, so step 9, which has the first, extends it
+    # Step 8 (S8-G): floored takes `pinned_floor` too, the table entry's, as assemble's records
+    # give it (decision 46). No dash rule applies yet, so step 9, which has the first, extends it
 def encode_parquet(rows: Iterable[ReleaseRow]) -> bytes: ...
 def decode_parquet(data: bytes) -> tuple[ReleaseRow, ...]: ...
 def encode_csv(rows: Iterable[ReleaseRow]) -> bytes: ...
@@ -5503,10 +5525,10 @@ Column eras per table, as they will be declared:
 
 | Table | Eras (signature tokens) | Optional columns | Dossier |
 |---|---|---|---|
-| QCMR cash revenue grid | `legacy` ("Under", "Budget Revenues"), `middle` ("Accru" and "Revenues", excludes "Not Accrued"; FY2014 Q3 to FY2016 Q4 among the text editions, which print the accrual's caption as "Accrued", "Net Accrual / Adjust." or "Accrued / Adjust."), `modern` ("Not Accrued", from FY2017 Q1) | none; an empty printed column binds Blank, and the accrual, estimate, voucher and encumbrance columns are `SPARSE` | QCASH-Q32, Q34, Q35 |
-| QCMR cash expense grid | `with_mergers` ("Mergers" or "mergere"), `no_mergers` (excludes it) | none | QCASH-Q26, Q33 |
+| QCMR cash revenue grid | `legacy` ("Under" and "(Over)", FY2008 to FY2010), `middle` ("Accru" and "Revenues", excludes "Not Accrued" and "(Over)"; FY2014 Q3 to FY2016 Q4 among the text editions, which print the accrual's caption as "Accrued", "Net Accrual / Adjust." or "Accrued / Adjust."), `modern` ("Not Accrued", from FY2017 Q1) | none; an empty printed column binds Blank, and the accrual, estimate, voucher and encumbrance columns are `SPARSE` | QCASH-Q32, Q34, Q35 |
+| QCMR cash expense grid | `with_mergers` ("Mergers" or "mergere", FY2008 to FY2010), `no_mergers` ("Vouchers" and "Obligations", excludes "Mergers" or "mergere") | none | QCASH-Q26, Q33 |
 | QCMR cash page 2 | `fund_balances` (twelve month captions) | none | QCASH-Q38 |
-| QCMR cash, the four lines under the expense grid | `monthly` (twelve month captions) | none | QCASH-Q43 |
+| QCMR cash, the four lines under the expense grid | `monthly` ("July 31" and "June 30", excludes "Mergers" or "mergere"; twelve months), `with_year` ("July 31", "June 30" and "Mergers" or "mergere", FY2008 to FY2010; twelve months and Total), each read in the expense captions | none | QCASH-Q43 |
 | QCMR O-2 | `nine` ("YEAR TO DATE" and "CURRENT PROJECTION"), `year_end` ("CURRENT PROJECTION", excludes "YEAR TO DATE"; six columns, printed in every Q4 from FY2011, while Q4 of FY2008 to FY2010 prints nine); captions accept "Original" or "Adopted", and the captions choose the form, never the quarter (step 8, fact 14). A column's caption is the words printed over its own values, and the two differences of the projection add the heading `CURRENT PROJECTION (OVER) UNDER`, printed once over both, as their group. `YEAR TO DATE`, `FULL YEAR` and `FISCAL YEAR` print over groups of columns and join no caption | none | QOBL section 2, Codex review |
 | QCMR O-3 | `in_year` ("YEAR TO DATE" and "Departmental Projection"; eleven columns), `year_end` ("Departmental Projection", excludes "YEAR TO DATE"; eight columns, in every Q4 from FY2011); the captions choose the form, never the quarter (step 8, fact 19). The three prior years share the caption `FY nn Year End Actual`, `FY nn Unaudited Actual` or `FY nn Actual`, bind left to right, and must print the three years before the edition's; the projection is `Year End Departmental Projection`. A column's caption is the words printed over its own values, and the projection's two differences add the heading `Departmental Projection (Over) Under`, printed once over both, as their group, as O-2's do. `YEAR TO DATE`, `FULL YEAR` and the fiscal year join no caption | none: all 50 text editions print the three prior years, so FY-3 and FY-2 wait for a scan that lacks one (S8-H) | QOBL-Q28, Q30, Q31 |
 | QCMR P-1 | `p1_ten_columns` | none | QPOS-Q01 |

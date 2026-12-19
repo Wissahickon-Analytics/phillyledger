@@ -335,7 +335,10 @@ to `docs/plans/step-08.md`.
   "mergere" on one page (QCASH-Q26). The legacy budget columns mean the revised budget (a call
   the owner may overturn), and Under (Over) is that budget less the total and the accruals. Each
   grid's era covers 2007-07-01 to 2010-06-30, so a text edition that printed Mergers stops with
-  `era_out_of_range` in place of `era_not_found`. Section 6.
+  `era_out_of_range` in place of `era_not_found`. These scans print the month captions and
+  Total once, over the revenue grid, so where no line of the expense captions prints every
+  month, `split_grids` opens the expense grid and the balance lines with the revenue caption
+  row, cut after its Total. Sections 3.2 and 6.
 - **A column group may print stacked over two header lines** (S8-G, follow-up 3 of pull request
   106). `bind_columns` looks for a group that no single header line prints in each pair of lines
   that follow each other, as the scans of Table O-2 print "CURRENT PROJECTION" over "(OVER)
@@ -364,10 +367,10 @@ to `docs/plans/step-08.md`.
   gains `pinned_floor`, and `floored` keeps a cell under the floor of 95 whose words read as a
   number, zero or not, as an `Amount` in a table whose `TableEntry.pinned_floor` says so: Table
   O-2 and the four cash tables, at a least confidence of 0, since decision 46 sets none.
-  `assemble` and `verify_cell_provenance` apply it alike. `check_all` gives a BLOCK
-  `unpinned_value` on its row's page for each such cell that no `PASS` of a `BLOCK` check with a
-  bound of zero pins: the check reads it, and every other cell it reads is sure, read, corrected
-  or pinned the same way. A `WARN` check, a missing operand, a rounded check and an acknowledged
+  `assemble` and `verify_cell_provenance` apply it alike. `check_all` gives, through
+  `unpinned_values`, a BLOCK `unpinned_value` on its row's page for each such cell that no
+  `PASS` of a `BLOCK` check with a bound of zero pins: the check reads it, and every other cell
+  it reads is sure, read, corrected or pinned the same way. A `WARN` check, a missing operand, a rounded check and an acknowledged
   failure pin nothing. Words that read as no number, such as `O` or `7,4`, stay `Unreadable`,
   and Table P-1 keeps its floor. A pinned cell keeps `Reading.DIRECT`, and its release row
   matches a sure word's in every column: a run that plants Art Museum Subsidy's year to date
