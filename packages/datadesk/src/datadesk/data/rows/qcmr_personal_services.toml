@@ -1,4 +1,4 @@
-# The sections of QCMR Table O-3, personal services by department, in FY2014 Q3 to FY2026 Q4.
+# The sections of QCMR Table O-3, personal services by department, in FY2008 Q1 to FY2026 Q4.
 # Each section is a block of the page: a heading, then Full-Time Positions, Class 100 Total and
 # Class 100 Overtime, which the parser's block_schema gives each section. A section that names
 # an entity carries no labels: the registry spells it (design section 7.2). A section that some
@@ -6,8 +6,9 @@
 # of the first quarter that prints the section, and ends on the last day of the last quarter
 # that prints it. A sub-block that prints under its department is a breakdown section of that
 # department, with the years it prints (QOBL-Q14). A sub-block that is no entity of the registry
-# takes a line under its department's section, as a component of Table O-2 does. Fact and shape
-# numbers are those of docs/plans/step-08.md.
+# takes a line under its department's section, as a component of Table O-2 does, and takes Table
+# O-2's line where O-2 prints the same sub-block. Fact and shape numbers are those of
+# docs/plans/step-08.md.
 table = "qcmr_personal_services"
 key_part = "section"
 root = "line=total_general_fund"
@@ -25,6 +26,16 @@ entity = "phl_dept_board_of_ethics"
 [[row]]
 entity = "phl_dept_board_of_revision_of_taxes"
 
+# The scans of FY2008 Q1 to FY2013 Q4 print five departments that later editions fold into
+# others, and the Capital Program Office through FY2012.
+[[row]]
+entity = "phl_dept_camp_william_penn"
+until = "2013-06-30"
+
+[[row]]
+entity = "phl_dept_capital_program_office"
+until = "2012-06-30"
+
 [[row]]
 entity = "phl_dept_citizens_police_oversight_commission"
 since = "2025-07-01"
@@ -39,9 +50,14 @@ entity = "phl_dept_city_council"
 entity = "phl_dept_city_planning_commission"
 until = "2020-06-30"
 
+# FY2008 prints City Representative and Commerce as one department (QOBL-Q53).
+[[row]]
+entity = "phl_group_city_representative_commerce"
+until = "2008-06-30"
+
 [[row]]
 entity = "phl_dept_city_representative"
-periods = [["", "2023-06-30"], ["2025-07-01", ""]]
+periods = [["2008-07-01", "2023-06-30"], ["2025-07-01", ""]]
 
 [[row]]
 entity = "phl_dept_city_treasurer"
@@ -50,10 +66,19 @@ entity = "phl_dept_city_treasurer"
 entity = "phl_dept_civil_service_commission"
 
 [[row]]
+entity = "phl_dept_clerk_of_quarter_sessions"
+until = "2013-06-30"
+
+[[row]]
 entity = "phl_dept_commerce"
+since = "2008-07-01"
 
 [[row]]
 entity = "phl_dept_district_attorney"
+
+[[row]]
+entity = "phl_dept_fairmount_park"
+until = "2013-06-30"
 
 [[row]]
 entity = "phl_dept_finance"
@@ -111,7 +136,8 @@ until = "2020-06-30"
 entity = "phl_dept_human_relations_commission"
 
 # Human Services prints its divisions through FY2017, and Community Based Prevention Services
-# through FY2015.
+# through FY2015. Contract Admin. and Program Evaluation prints through FY2009, and Performance
+# Mgmt. & Accountability from FY2010.
 [[row]]
 entity = "phl_dept_human_services"
 
@@ -123,10 +149,18 @@ labels = ["Administration & Management"]
 until = "2017-06-30"
 
 [[row]]
+key = "line=contract_admin_and_program_evaluation|section=phl_dept_human_services"
+kind = "breakdown"
+parent = "section=phl_dept_human_services"
+labels = ["Contract Admin. and Program Evaluation"]
+until = "2009-06-30"
+
+[[row]]
 key = "line=performance_management_and_accountability|section=phl_dept_human_services"
 kind = "breakdown"
 parent = "section=phl_dept_human_services"
 labels = ["Performance Mgmt. & Accountability"]
+since = "2009-07-01"
 until = "2017-06-30"
 
 [[row]]
@@ -206,6 +240,7 @@ entity = "phl_dept_mayors_office_of_community_empowerment_and_oppo"
 
 [[row]]
 entity = "phl_dept_mayors_office_of_transportation_and_utilities"
+since = "2008-07-01"
 until = "2019-06-30"
 
 [[row]]
@@ -217,7 +252,7 @@ entity = "phl_dept_mural_arts_program"
 
 [[row]]
 entity = "phl_dept_office_of_arts_and_culture"
-periods = [["", "2023-06-30"], ["2024-07-01", ""]]
+periods = [["2009-07-01", "2023-06-30"], ["2024-07-01", ""]]
 
 [[row]]
 entity = "phl_dept_office_of_behavioral_health_and_intellectual_dis"
@@ -238,6 +273,10 @@ periods = [["2018-07-01", "2020-06-30"], ["2024-07-01", ""]]
 
 [[row]]
 entity = "phl_dept_office_of_homeless_services"
+
+[[row]]
+entity = "phl_dept_office_of_housing_and_community_development"
+until = "2013-06-30"
 
 [[row]]
 entity = "phl_dept_office_of_human_resources"
@@ -266,6 +305,7 @@ until = "2020-06-30"
 
 [[row]]
 entity = "phl_dept_office_of_property_assessment"
+since = "2010-10-01"
 
 # The Office of Public Safety prints its base and its Office of Prison Oversight (QOBL-Q16).
 [[row]]
@@ -295,9 +335,11 @@ since = "2016-07-01"
 
 [[row]]
 entity = "phl_dept_office_of_the_inspector_general"
+since = "2009-07-01"
 
 [[row]]
 entity = "phl_dept_parks_and_recreation"
+since = "2010-07-01"
 
 [[row]]
 entity = "phl_dept_planning_and_development"
@@ -312,7 +354,9 @@ entity = "phl_dept_prisons"
 [[row]]
 entity = "phl_dept_procurement"
 
-# Public Health prints its eight divisions through FY2017 (fact 21).
+# Public Health prints its eight divisions through FY2017 (fact 21). The scans print the AIDS
+# Activities Coordinating Office through FY2008, Chronic Disease in FY2009 and Chronic Disease
+# Control from FY2012 Q3.
 [[row]]
 entity = "phl_dept_public_health"
 
@@ -366,10 +410,26 @@ labels = ["Infectious Disease Control"]
 until = "2017-06-30"
 
 [[row]]
+key = "line=aids_activities_coordinating_office|section=phl_dept_public_health"
+kind = "breakdown"
+parent = "section=phl_dept_public_health"
+labels = ["AIDS Activities Coordinating Office"]
+until = "2008-06-30"
+
+[[row]]
+key = "line=chronic_disease|section=phl_dept_public_health"
+kind = "breakdown"
+parent = "section=phl_dept_public_health"
+labels = ["Chronic Disease"]
+since = "2008-07-01"
+until = "2009-06-30"
+
+[[row]]
 key = "line=chronic_disease_control|section=phl_dept_public_health"
 kind = "breakdown"
 parent = "section=phl_dept_public_health"
 labels = ["Chronic Disease Control"]
+since = "2012-01-01"
 until = "2017-06-30"
 
 [[row]]
@@ -377,6 +437,10 @@ entity = "phl_dept_public_property"
 
 [[row]]
 entity = "phl_dept_records"
+
+[[row]]
+entity = "phl_dept_recreation"
+until = "2010-06-30"
 
 [[row]]
 entity = "phl_dept_register_of_wills"
@@ -387,7 +451,9 @@ entity = "phl_dept_revenue"
 [[row]]
 entity = "phl_dept_sheriff"
 
-# Streets-Sanitation and Streets-Transportation print as departments through FY2015. From
+# Fact 21: through FY2013 Sanitation prints as a department of its own, and Streets as the sum of
+# five divisions in italics below it, Table O-2's five lines of Streets. Streets-Sanitation and
+# Streets-Transportation print as departments in FY2014 and FY2015. From
 # FY2016 to FY2025 Streets prints one block, the group Streets with Sanitation, which FY2016
 # and FY2017 split into Sanitation and Transportation below it (QOBL-Q15). FY2026 prints
 # Sanitation as a department again (QOBL-Q17).
@@ -398,6 +464,41 @@ periods = [["", "2015-06-30"], ["2025-07-01", ""]]
 [[row]]
 entity = "phl_dept_streets"
 until = "2015-06-30"
+
+[[row]]
+key = "line=highways|section=phl_dept_streets"
+kind = "breakdown"
+parent = "section=phl_dept_streets"
+labels = ["Highways"]
+until = "2013-06-30"
+
+[[row]]
+key = "line=street_lighting|section=phl_dept_streets"
+kind = "breakdown"
+parent = "section=phl_dept_streets"
+labels = ["Street Lighting"]
+until = "2013-06-30"
+
+[[row]]
+key = "line=traffic_engineering|section=phl_dept_streets"
+kind = "breakdown"
+parent = "section=phl_dept_streets"
+labels = ["Traffic Engineering"]
+until = "2013-06-30"
+
+[[row]]
+key = "line=general_support|section=phl_dept_streets"
+kind = "breakdown"
+parent = "section=phl_dept_streets"
+labels = ["General Support"]
+until = "2013-06-30"
+
+[[row]]
+key = "line=engineering_design_and_surveying|section=phl_dept_streets"
+kind = "breakdown"
+parent = "section=phl_dept_streets"
+labels = ["Engineering Design & Surveying"]
+until = "2013-06-30"
 
 [[row]]
 entity = "phl_group_streets_sanitation"
@@ -422,10 +523,12 @@ until = "2017-06-30"
 
 [[row]]
 entity = "phl_dept_youth_commission"
+since = "2008-07-01"
 until = "2019-06-30"
 
 [[row]]
 entity = "phl_dept_zoning_code_commission"
+since = "2007-10-01"
 until = "2015-06-30"
 
 [[row]]

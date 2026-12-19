@@ -73,17 +73,26 @@ _PRIORS = (
     _column("actual_fy1", _PRIOR),
 )
 _OVER_UNDER = rf"{_PROJECTION}\s+\(Over\)\s+Under"
+# On the scan of FY2011 Q2 the "Target" of the year to date's difference runs a point into the
+# lane of the year to date's actual.
 _YTD = (
     _column("ytd_target", r"Target\s+Budget\s+Plan"),
-    _column("ytd_actual", r"Actual"),
+    _column("ytd_actual", r"Actual(?:\s+Target)?"),
     _column("ytd_variance", r"Actual\s+\(Over\)\s+Under\s+Target\s+Budg(?:et|t\.)"),
 )
+# A scan draws no rule, so a column binds the lane whose caption matches it longest, and the
+# two differences take the shorter captions "Adopted" and "Target" under their group's caption,
+# as Table O-2's do. The scans of FY2008 Q1 and Q2 print "Target" so faintly that OCR reads it
+# "Targot". From FY2011 Q2 the target prints as "Original Target Budget", and from FY2013 Q2 as
+# "Current Target Budget". On the scan of FY2014 Q1 the "Budgt." of the year to date's
+# difference runs into the lane of the adopted budget.
+_TARGET = r"Targ[eo]t"
 _FULL_YEAR = (
-    _column("adopted", r"Adopted"),
-    _column("target", r"Target\s+Budget"),
+    _column("adopted", r"Adopted\s+(?:Budgt\.\s+)?Budget"),
+    _column("target", rf"(?:(?:Original|Current)\s+)?{_TARGET}\s+Budget"),
     _column("projection", rf"Year\s+End\s+{_PROJECTION}"),
-    _column("projection_vs_adopted", r"Adopted\s+Budget", _OVER_UNDER),
-    _column("projection_vs_target", r"Target\s+Budget", _OVER_UNDER),
+    _column("projection_vs_adopted", r"Adopted", _OVER_UNDER),
+    _column("projection_vs_target", _TARGET, _OVER_UNDER),
 )
 ERAS = (
     Era(
@@ -199,15 +208,23 @@ def _of(section: RowKey, metric: str) -> RowKey:
     return RowKey.of(**dict(section.parts), metric=metric)
 
 
+# On the scans OCR reads "O-3" as "0-3", "0.3" or "D-3", the title as "CITY.", the date as
+# "SEPTEMBER 30. 2007", "Target" as "Targot", "Category" as "Catogory", and the slash of
+# "Department / Category" in FY2012 Q4 as "I". On the other scans "Department / Category" is
+# one OCR word, spaced or not.
 _HEADER_WORD = compile(
-    r"TABLE|O-3|QUARTERLY|CITY|MANAGERS|REPORT|PERSONAL|SERVICES|SUMMARY|GENERAL|FUND|FOR|THE"
-    r"|PERIOD|ENDING|FISCAL|YEAR|Year|FY|TO|DATE|FULL|End|Actual|Unaudited|Target|Budget"
-    r"|Budgt\.|Plan|\(Over\)|Under|Adopted|Departmental|Projection|Department|Category|/"
-    r"|(?i:MARCH|JUNE|SEPTEMBER|DECEMBER)|\d+,?"
+    r"TABLE|[O0D][-.]3|QUARTERLY|CITY\.?|MANAGERS|REPORT|PERSONAL|SERVICES|SUMMARY|GENERAL|FUND"
+    r"|FOR|THE|PERIOD|ENDING|FISCAL|YEAR|Year|FY|TO|DATE|FULL|End|Actual|Unaudited|Original"
+    r"|Current|Targ[eo]t|Budget|Budgt\.|Plan|\(Over\)|Under|Adopted|Departmental|Projection"
+    r"|Department|Cat[eo]gory|/|I|Department\s*/\s*(?:Cat[eo]gory)?"
+    r"|(?i:MARCH|JUNE|SEPTEMBER|DECEMBER)|\d+[,.]?"
 )
 # Shape 5 of docs/plans/step-08.md: a digit of the sideways page number joins a heading or a
-# metric row, as "2 3 Mayor's Office of Transportation" in FY2017 Q1, or prints alone.
-_LINE_NO = r"\d{1,2}"
+# metric row, as "2 3 Mayor's Office of Transportation" in FY2017 Q1, or prints alone. On the
+# scans OCR reads that page number as "-20-" on a row, as "-21-" or "-24-" on a line of its own
+# under the rows, which would seed a lane of its own (risk 6), and as "I" on three rows of FY2013
+# Q3, as on the scans of Table P-1 (QPOS-Q08).
+_LINE_NO = r"-?\d{1,2}-?|I"
 
 
 def _starts_body(line: Line) -> bool:
