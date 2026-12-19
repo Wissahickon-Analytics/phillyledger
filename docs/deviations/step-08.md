@@ -530,3 +530,51 @@ to `docs/plans/step-08.md`.
   with and without the pinned floor. The tests in `tests/test_qcmr_personal_services.py` plant
   a faint value that a passing exact check pins, a wrong one that stops its edition, and one
   that only the `WARN` sum reads. Sections 2.2, 3.2, 9 and 16 (decision 46).
+- **A scan's O-3 columns bind by caption length** (S8-H). A scan draws no rule, so a column
+  binds the lane whose caption matches it longest, as Table O-2's do on the scans. The two
+  differences take the short captions `Adopted` and `Target` under their group's caption, and
+  the budgets the long ones. OCR reads `Target` as `Targot` on the scans of FY2008 Q1 and Q2,
+  `Category` as `Catogory`, `O-3` as `0-3`, `0.3` or `D-3`, and the slash of `Department /
+  Category` as `I`, and the header words take each. FY2009 Q4 and FY2010 Q4 print the in-year
+  form, with its year to date, and the year-end form starts at FY2011 Q4. All 323 declared pages
+  bind every column of their form. The nine text fixtures keep their lanes and counts. Section
+  6.2.
+- **`(Original|Current) Target Budget` is the target** (S8-H, a choice of the build that the
+  owner may overturn). From FY2011 Q2 the scans print the full year's target as `Original Target
+  Budget`, and from FY2013 Q2 as `Current Target Budget`, where the text editions print `Target
+  Budget`. The build binds all three to the column `target`, one measure, since each sits in the
+  same place between the adopted budget and the projection and the two differences subtract
+  from it. The other choice is a column of its own for each, which would publish the scans'
+  targets under another description. Section 6.2.
+- **An OCR mark after a label seeds no lane** (S8-H). The scans of FY2008 Q1 to FY2009 Q4 print
+  `Full-Time Positions (1)` once each, and Textract gives the `(1)` no size, so the size rule of
+  QOBL-Q48 could not tell it from a value and it seeded a lane. In `checkedtables.columns` a run
+  of one `(N)` on a page with no sizes is a mark when it starts less than twice the line's
+  median word height after a lettered word: the eight print it 6.6 to 7.4 points off, 1.18 to
+  1.55 heights. `parse_label` also splits `(Note N)`, as FY2012 Q4 prints `Full-Time Positions
+  (Note 1)`. No fixture lane of the other tables moves. Section 4 (QOBL-Q24).
+- **A scan's margin page number is a line prefix** (S8-H, risk 6). OCR reads the sideways page
+  number as `-20-` on a row, as `-24-` on a line of its own, or as `I`, so `_LINE_NO` takes the
+  dashes and the `I`. Over the 26 scans 289 such words sit in the left margin, and taking them
+  away changes no number, no row and no finding but a label's subject. Section 6.2.
+- **The rows and names of Table O-3 from FY2008 Q1** (S8-H, fact 21). The rows file gains the
+  departments that only the scans print (Camp William Penn, Capital Program Office, City Rep. /
+  Commerce of FY2008, Clerk of Quarter Sessions, Fairmount Park, Housing and Community
+  Development, Recreation) and the old sub-blocks of Human Services and Public Health, each with
+  the years it prints. Through FY2013 Sanitation prints as a department of its own, the entity
+  `phl_dept_streets_sanitation` that Table O-2 of the scans uses, and Streets as the sum of five
+  divisions in italics, `BREAKDOWN` lines under `phl_dept_streets`, so `departments_add_up` adds
+  Streets and Sanitation and `parent_is_sub_blocks` sums the five at `WARN`. `(See footnote
+  above)` prints under the Overtime row of three divisions, and of Sanitation in FY2012 Q4; it
+  is a note. The names the scans print take aliases with their years, and three OCR
+  misspellings take aliases scoped to the one file that prints each: `Office of Housing &
+  Community Dov.` in FY2008 Q1, `Sherlff` in FY2011 Q2 and `Board of L & 1 Review` in FY2012 Q3,
+  each checked on a 200 dpi crop. Section 7.2.
+- **18 scans' Table O-3 stays blocked** (S8-H, hard rule 4). Sixteen scans print `Early
+  Childhood, Youth & Women's Hlth.`, a sub-block line of Public Health, and Textract reads it
+  `Hith.`. A line label of a rows file holds in every edition, so it cannot take an edition's
+  misspelling (follow-up 13 of pull request 112), and those 16 stop on `unknown_row`. FY2008 Q2
+  stops on misread metric labels (`Fuß-Time Positions`) and on three pages whose caption of
+  `actual_fy2` reads `FY 08` for `FY 06`, FY2008 Q1 also on its title's `30.`, FY2014 Q2 also on `Aporop.`, and FY2013
+  Q1 on a `Non-Rep/Exempt Compensation Package` block with no Full-Time Positions, which shape 5
+  reads as a note and so gives Zoning two Class 100 rows. The eight others build Table O-3.

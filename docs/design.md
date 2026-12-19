@@ -2095,9 +2095,10 @@ def parse_label(prefix: Sequence[Word], words: Sequence[Word]) -> Label: ...
     # Decision 17 (section 16) narrows the bare digit at the step decision 18 names: a mark
     # only when small and raised, or when the row schema says the pages use digit footnotes.
     # As built:
-    # splits trailing marks until none is left, kept in print order: "(N)", "(*)", "**N", "*",
-    # "see note" with any one space or none between its words, ", subtotal", "(19+20)" forms,
-    # and one bare digit after a word ("Sheriff 2", ENT-Q07; "CLASS 100" keeps its number);
+    # splits trailing marks until none is left, kept in print order: "(N)", "(Note N)", "(*)",
+    # "**N", "*", "see note" with any one space or none between its words, ", subtotal",
+    # "(19+20)" forms, and one bare digit after a word ("Sheriff 2", ENT-Q07; "CLASS 100" keeps
+    # its number);
     # prefix words become line_no; printed keeps every word
 def split_line_prefix(line: Line, pattern: str) -> tuple[tuple[Word, ...], Line]: ...
     # leading words that fullmatch `pattern` leave the line before lanes are found, so a column
@@ -2191,7 +2192,10 @@ def lanes_from_values(body: Sequence[Line]) -> tuple[Lane, ...]: ...
     # pages. A run of one "(N)" word of one or two digits, set smaller than a lettered word
     # before it, is a mark too and seeds no lane, though Table O-2 of FY2021 Q1 to Q3 prints
     # it 6.8 points after "Planning & Development", at size 5.16 against 6.48 (QOBL-Q48). A
-    # value prints in its label's size. Sorted, an edge joins the open lane when it is within
+    # value prints in its label's size. An OCR word has no size, and there the run is a mark
+    # when it starts less than twice the line's median word height after the lettered word:
+    # the scans of FY2008 and FY2009 print "Full-Time Positions (1)" in Table O-3 6.6 to 7.4
+    # points off, 1.18 to 1.55 heights, and a value stands far to the right (QOBL-Q24). Sorted, an edge joins the open lane when it is within
     # the median height of the cells of the lane's last edge and within twice that height of
     # its first edge (step 8, S8-G): one column of Table O-2 of FY2013 Q2, a skewed scan, runs
     # from 628.2 down the page to 634.6 against a height of 5.86, and no lane chains wider than
@@ -5595,6 +5599,15 @@ print (QOBL-Q14). Streets of FY2016 to FY2025 is the group `phl_group_streets_sa
 Sanitation and Transportation print as its sub-blocks in FY2016 and FY2017 (QOBL-Q15).
 `parent_is_sub_blocks` sums them at WARN: a parent misses in 30 of 3,369 sums of the 50 text
 editions, all in the First Judicial District and Public Health (change 16, fact 21).
+
+The 26 scans read the same way (step 8, S8-H). With no rule to bound a group, a column binds
+the lane whose caption matches it longest, so the two differences take the short captions
+`Adopted` and `Target`, and `Original Target Budget` (from FY2011 Q2) and `Current Target
+Budget` (from FY2013 Q2) are the target. The sideways page number, which OCR reads as `-20-`
+or `I`, is a line prefix. Through FY2013 Sanitation prints as a department of its own and
+Streets as the sum of five divisions in italics, `BREAKDOWN` lines under Streets, and
+`(See footnote above)` under a division's Overtime row is a note. FY2009 Q4 and FY2010 Q4 print
+the in-year form.
 
 Unlabeled subtotal on QCMR cash (QCASH-Q27). The dossier read Current Year Appropriation as a
 line that prints amounts and no label. It prints its label on every page seen, scans included,

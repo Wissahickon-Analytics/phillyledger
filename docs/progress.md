@@ -741,3 +741,14 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   `docs/deviations/step-08.md` lists each change. Counted as design section 12 counts,
   `core/vintage.py` holds 64 lines (estimate 100, from 42) and `core/release/plan.py` 337 (210,
   from 316).
+- **S8-H, round A: Table O-3 of the scans parses and binds, and is counted** (December 19,
+  2026, `step-08/h-scans-o3`). Forty word fixtures are in, written on purpose: FY2008 Q1 (turn
+  0), FY2011 Q3 and FY2012 Q4. All 323 declared pages bind every column of their form, and eight
+  scans build Table O-3: FY2010 Q2 and Q4, FY2011 Q3 and Q4, FY2012 Q4, FY2013 Q2 and Q3 and
+  FY2014 Q1. The other 18 stay blocked by Textract's words, 16 of them on `Hith.` for `Hlth.` in a
+  line label of Public Health that no record kind can scope to an edition. No gate of the 26
+  passes: no reading, note, correction or acknowledgment of Table O-3 is written yet, and round A
+  counts what they need. `test_each_held_report_gives_table_o3` reads all 76 editions, the scans
+  from their archived envelopes, with the scans' results as Textract gives them today.
+  `docs/deviations/step-08.md` lists each change. `qcmr_personal_services.py` grows by 17 lines,
+  most of them comments on the scans' captions, and the kit's `columns.py` by 2.
