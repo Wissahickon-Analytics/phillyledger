@@ -13,6 +13,9 @@ from datadesk.core.context import ParseContext
 from datadesk.core.periods import MONTHS
 
 _PERIOD_ENDING = compile(r"PERIOD\s+ENDING\s*(\S.*)")
+# QOBL-Q04: the title prints "SEPTEMBER 30, 2007". On pages 25, 27 and 33 of the scan of FY2008
+# Q1 Textract reads the comma after the day as a point, "SEPTEMBER 30. 2007".
+_DAY_POINT = compile(r"(?<=\d)\.(?= \d{4}$)")
 _FISCAL_YEAR = compile(r"FISCAL\s+YEAR\s+(\d{4})(?!\d)")
 _PRIOR_YEAR = compile(r"(?<!\S)FY\s+(\d{2}|\d{4})(?!\S)")
 
@@ -33,10 +36,11 @@ def period_findings(cut: CutPages, ctx: ParseContext, subject: str) -> tuple[Fin
 
     A page prints ``FOR THE PERIOD ENDING MARCH 31, 2014`` under its title, and Table O-3 of
     some editions of FY2021 Q3 to FY2025 Q1 prints its month in title case, as ``September 30,
-    2021``. A page that prints another date after PERIOD ENDING, in either case, is a BLOCK
-    ``period_mismatch`` finding on that page, and a page that prints no date gives no finding of
-    its own. When no page prints a date, a file whose cover confirmed no period at fetch, as a
-    scan's, is a BLOCK ``period_unconfirmed`` finding.
+    2021``. A comma after the day that OCR reads as a point reads as the comma. A page that
+    prints another date after PERIOD ENDING, in either case, is a BLOCK ``period_mismatch``
+    finding on that page, and a page that prints no date gives no finding of its own. When no
+    page prints a date, a file whose cover confirmed no period at fetch, as a scan's, is a BLOCK
+    ``period_unconfirmed`` finding.
     """
     end = ctx.period.end
     month = next(name for name, number in MONTHS.items() if number == end.month)
@@ -45,7 +49,7 @@ def period_findings(cut: CutPages, ctx: ParseContext, subject: str) -> tuple[Fin
     dated = False
     for page in cut.pages:
         dates = [found[1] for line in page.header if (found := _PERIOD_ENDING.search(line.text))]
-        if any(date.upper() != expected for date in dates):
+        if any(_DAY_POINT.sub(",", date.upper()) != expected for date in dates):
             message = f"the title prints {', '.join(dates)}, not {expected}"
             findings.append(_block(ctx, subject, "period_mismatch", message, page.number))
         dated = dated or bool(dates)
