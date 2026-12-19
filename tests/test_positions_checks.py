@@ -1075,7 +1075,7 @@ def test_the_corrections_of_fy2008_q2_are_the_owner_s_ten() -> None:
         for file in repo().records.files
         if file.stem.startswith("qcmr_")
         for record in file.readings
-        if isinstance(record, CorrectedReading)
+        if record.table == TABLE and isinstance(record, CorrectedReading)
     ]
     sha = versions()[FY2008_Q2].sha256
     seven = [
@@ -1093,22 +1093,22 @@ def test_the_corrections_of_fy2008_q2_are_the_owner_s_ten() -> None:
         for r in corrections
     ] == [*seven, *three]
     (file,) = [file for file in repo().records.files if file.stem == Q2_STEM]
-    assert [r.id for r in file.readings if isinstance(r, CorrectedReading)] == [
-        r.id for r in corrections
-    ]
+    p1 = [r for r in file.readings if r.table == TABLE]
+    assert [r.id for r in p1 if isinstance(r, CorrectedReading)] == [r.id for r in corrections]
     for record in corrections[:7]:
         assert 'the owner answered "Yes, all four" on December 15, 2026' in record.reason
     for (name, *_), record in zip(OWNER_THREE, corrections[7:], strict=True):
         assert "I confirm they should be fives not sixes" in record.reason, name
         assert SUMS[name] in record.reason, name
-    readings = [r for r in file.readings if isinstance(r, ReviewedReading)]
+    readings = [r for r in p1 if isinstance(r, ReviewedReading)]
     assert (len(readings), sum(r.reading is None for r in readings)) == (103, 0)
 
 
 def test_the_forty_cells_of_fy2008_q2_take_the_values_of_the_plan() -> None:
     sha = versions()[FY2008_Q2].sha256
     (file,) = [file for file in repo().records.files if file.stem == Q2_STEM]
-    records = {record.id: record for record in file.readings}
+    p1 = [record for record in file.readings if record.table == TABLE]
+    records = {record.id: record for record in p1}
     table = table_in(checked_76()[FY2008_Q2].parsed[0])
     columns = [column.name for column in table.columns]
     lines = [(row, *cell) for row, cells in FORTY.items() for cell in cells]
@@ -1144,9 +1144,7 @@ def test_the_forty_cells_of_fy2008_q2_take_the_values_of_the_plan() -> None:
             Decimal(value.replace(",", "")),
             Reading.REVIEWED if kind == "reading" else Reading.CORRECTED,
         ), id
-    assert [
-        r.id for r in file.readings if isinstance(r, ReviewedReading) and r.reading is None
-    ] == []
+    assert [r.id for r in p1 if isinstance(r, ReviewedReading) and r.reading is None] == []
 
 
 NUMBER = r"(?<![\d,])-?\d(?:,?\d)*"
@@ -1250,10 +1248,12 @@ def test_the_rest_of_the_records_file_of_fy2008_q2_is_as_it_was() -> None:
     block = re.compile(r'\n\[\[(?:reading|correction)\]\]\nid = "(\w+)"\n(?:\w+ = .*\n)+')
     assert sum(found.group(1) in forty for found in block.finditer(text)) == 40
     rest = block.sub(lambda found: "" if found.group(1) in forty else found.group(0), text)
+    p1 = f'\ntable = "{TABLE}"\n'
+    others = re.compile(r"\n\[\[(?:note|reading|correction)\]\]\n(?:\w+ = .*\n)+")
+    rest = others.sub(lambda found: found.group(0) if p1 in found.group(0) else "", rest)
     named = re.compile(r'(\n\[\[(?:note|reading|correction)\]\]\n(?:\w+ = .*\n)*?)table = ".*"\n')
     rest = named.sub(r"\1", rest)
     pages = re.compile(r"\n\[\[table_pages\]\]\n(?:\w+ = .*\n)+")
-    p1 = f'\ntable = "{TABLE}"\n'
     assert sum(p1 not in found.group(0) for found in pages.finditer(rest)) == 5
     rest = pages.sub(lambda found: found.group(0) if p1 in found.group(0) else "", rest)
     assert sha256(rest.encode("utf-8")).hexdigest() == (
