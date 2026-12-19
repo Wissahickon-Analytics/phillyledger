@@ -23,7 +23,14 @@ from tests.test_personal_services_checks import (
     outcomes,
     section_of,
 )
-from tests.test_qcmr_personal_services import OCR_ALIASES, margin_words, printed_lines, said
+from tests.test_qcmr_personal_services import (
+    OCR_ALIASES,
+    OCR_LINE_LABELS,
+    margin_words,
+    printed_lines,
+    said,
+    starts_a_line,
+)
 from tests.test_qcmr_positions import BY_EDITION, checked_table, context, repo
 from tests.test_registry_data import REPO, versions
 
@@ -51,241 +58,41 @@ from datadesk.shell.settings import MissingSettings, load_settings
 HELD_PDFS = "DATADESK_HELD_PDFS"
 EVERY = ("2007-09-30", "2026-06-30")
 # S8-H: how Table O-3 of each scan parses from Textract's words, as its rows and the count of
-# each finding, or None and the findings that stop it. FY2009 Q4 and FY2010 Q4 print the in-year
-# form. Each stop is listed with its page and words in SCAN_STOPS.
+# each finding. Every scan builds its table. FY2009 Q4 and FY2010 Q4 print the in-year form.
 SCAN_PARSES: dict[str, tuple[int | None, dict[str, int]]] = {
-    "qcmr:2007-09-30:none": (
-        None,
-        {
-            "duplicate_key": 3,
-            "duplicate_row": 3,
-            "missing_row": 4,
-            "period_mismatch": 3,
-            "unknown_row": 1,
-            "unreadable_cell": 95,
-        },
-    ),
-    "qcmr:2007-12-31:none": (
-        None,
-        {
-            "duplicate_key": 20,
-            "duplicate_row": 20,
-            "heading_mismatch": 3,
-            "missing_row": 58,
-            "unknown_row": 19,
-            "unreadable_cell": 77,
-        },
-    ),
-    "qcmr:2008-03-31:none": (
-        None,
-        {
-            "duplicate_key": 3,
-            "duplicate_row": 3,
-            "missing_row": 4,
-            "unknown_row": 1,
-            "unreadable_cell": 5,
-        },
-    ),
-    "qcmr:2008-06-30:none": (
-        None,
-        {
-            "duplicate_key": 3,
-            "duplicate_row": 3,
-            "missing_row": 4,
-            "unknown_row": 1,
-            "unreadable_cell": 4,
-        },
-    ),
-    "qcmr:2008-09-30:none": (
-        None,
-        {
-            "duplicate_key": 3,
-            "duplicate_row": 3,
-            "missing_row": 4,
-            "unknown_row": 1,
-            "unreadable_cell": 23,
-        },
-    ),
-    "qcmr:2008-12-31:none": (
-        None,
-        {
-            "duplicate_key": 3,
-            "duplicate_row": 3,
-            "missing_row": 4,
-            "unknown_row": 1,
-            "unreadable_cell": 33,
-        },
-    ),
-    "qcmr:2009-03-31:none": (
-        None,
-        {
-            "duplicate_key": 3,
-            "duplicate_row": 3,
-            "missing_row": 4,
-            "unknown_row": 1,
-            "unreadable_cell": 12,
-        },
-    ),
-    "qcmr:2009-06-30:none": (
-        None,
-        {
-            "duplicate_key": 3,
-            "duplicate_row": 3,
-            "missing_row": 4,
-            "unknown_row": 1,
-            "unreadable_cell": 35,
-        },
-    ),
-    "qcmr:2009-09-30:none": (
-        None,
-        {
-            "duplicate_key": 3,
-            "duplicate_row": 3,
-            "missing_row": 4,
-            "unknown_row": 1,
-            "unreadable_cell": 11,
-        },
-    ),
+    "qcmr:2007-09-30:none": (292, {"unreadable_cell": 95}),
+    "qcmr:2007-12-31:none": (296, {"heading_mismatch": 3, "unreadable_cell": 80}),
+    "qcmr:2008-03-31:none": (296, {"unreadable_cell": 5}),
+    "qcmr:2008-06-30:none": (296, {"unreadable_cell": 4}),
+    "qcmr:2008-09-30:none": (308, {"unreadable_cell": 23}),
+    "qcmr:2008-12-31:none": (308, {"unreadable_cell": 33}),
+    "qcmr:2009-03-31:none": (308, {"unreadable_cell": 12}),
+    "qcmr:2009-06-30:none": (308, {"unreadable_cell": 35}),
+    "qcmr:2009-09-30:none": (312, {"blank_cell": 2, "unreadable_cell": 11}),
     "qcmr:2009-12-31:none": (312, {"blank_cell": 1, "unreadable_cell": 8}),
-    "qcmr:2010-03-31:none": (
-        None,
-        {
-            "duplicate_key": 3,
-            "duplicate_row": 3,
-            "missing_row": 4,
-            "unknown_row": 1,
-            "unreadable_cell": 8,
-        },
-    ),
+    "qcmr:2010-03-31:none": (312, {"blank_cell": 1, "unreadable_cell": 8}),
     "qcmr:2010-06-30:none": (312, {"blank_cell": 1, "unreadable_cell": 14}),
-    "qcmr:2010-09-30:none": (
-        None,
-        {
-            "duplicate_key": 3,
-            "duplicate_row": 3,
-            "missing_row": 4,
-            "unknown_row": 1,
-            "unreadable_cell": 9,
-        },
-    ),
-    "qcmr:2010-12-31:none": (
-        None,
-        {
-            "duplicate_key": 3,
-            "duplicate_row": 3,
-            "missing_row": 4,
-            "unknown_row": 1,
-            "unreadable_cell": 12,
-        },
-    ),
+    "qcmr:2010-09-30:none": (312, {"blank_cell": 1, "unreadable_cell": 9}),
+    "qcmr:2010-12-31:none": (316, {"blank_cell": 1, "unreadable_cell": 12}),
     "qcmr:2011-03-31:none": (316, {"blank_cell": 2, "unreadable_cell": 11}),
     "qcmr:2011-06-30:none": (316, {"blank_cell": 1, "unreadable_cell": 11}),
-    "qcmr:2011-09-30:none": (
-        None,
-        {
-            "duplicate_key": 3,
-            "duplicate_row": 3,
-            "missing_row": 4,
-            "unknown_row": 1,
-            "unreadable_cell": 11,
-        },
-    ),
-    "qcmr:2011-12-31:none": (
-        None,
-        {
-            "duplicate_key": 3,
-            "duplicate_row": 3,
-            "missing_row": 4,
-            "unknown_row": 1,
-            "unreadable_cell": 18,
-        },
-    ),
-    "qcmr:2012-03-31:none": (
-        None,
-        {
-            "duplicate_key": 3,
-            "duplicate_row": 3,
-            "missing_row": 4,
-            "unknown_row": 1,
-            "unreadable_cell": 5,
-        },
-    ),
+    "qcmr:2011-09-30:none": (316, {"unreadable_cell": 11}),
+    "qcmr:2011-12-31:none": (316, {"unreadable_cell": 18}),
+    "qcmr:2012-03-31:none": (320, {"blank_cell": 10, "unreadable_cell": 5}),
     "qcmr:2012-06-30:none": (320, {"blank_cell": 6}),
-    "qcmr:2012-09-30:none": (None, {"duplicate_key": 1, "duplicate_row": 1}),
+    "qcmr:2012-09-30:none": (318, {}),
     "qcmr:2012-12-31:none": (316, {"blank_cell": 1}),
     "qcmr:2013-03-31:none": (316, {"blank_cell": 1}),
-    "qcmr:2013-06-30:none": (
-        None,
-        {
-            "duplicate_key": 3,
-            "duplicate_row": 3,
-            "missing_row": 4,
-            "unknown_row": 1,
-            "unreadable_cell": 5,
-        },
-    ),
+    "qcmr:2013-06-30:none": (316, {"blank_cell": 1, "unreadable_cell": 5}),
     "qcmr:2013-09-30:none": (280, {"unreadable_cell": 2}),
-    "qcmr:2013-12-31:none": (
-        None,
-        {
-            "duplicate_key": 3,
-            "duplicate_row": 3,
-            "missing_row": 5,
-            "unknown_row": 2,
-            "unreadable_cell": 1,
-        },
-    ),
+    "qcmr:2013-12-31:none": (280, {"unreadable_cell": 1}),
 }
-# The rows of the 18 scans that stop, as (edition, page, printed label) for each unknown_row. On
-# every page but the last of FY2008 Q2, Textract misreads "Hlth." of a heading of Public Health,
-# and FY2008 Q2 and FY2014 Q2 a metric's label. FY2013 Q1 stops on a duplicate key instead: it
-# prints a Non-Rep/Exempt Compensation Package block with no Full-Time Positions under Zoning.
-HITH = "Early Childhood, Youth & Women's Hith."
+# The findings that stop a scan and are not a cell's, as (edition, page, message). The page of
+# FY2008 Q2 prints FY 06 over the prior year's actual on pages 26, 27 and 31, and Textract
+# reads FY 08: a wrong digit, which no spelling binds.
 SCAN_STOPS = {
-    *(
-        (f"qcmr:{end}:none", page, HITH)
-        for end, page in (
-            ("2007-09-30", 32),
-            ("2008-03-31", 29),
-            ("2008-06-30", 30),
-            ("2008-09-30", 27),
-            ("2008-12-31", 27),
-            ("2009-03-31", 26),
-            ("2009-06-30", 27),
-            ("2009-09-30", 30),
-            ("2010-03-31", 28),
-            ("2010-09-30", 31),
-            ("2010-12-31", 28),
-            ("2011-09-30", 28),
-            ("2011-12-31", 31),
-            ("2012-03-31", 31),
-            ("2013-06-30", 36),
-            ("2013-12-31", 35),
-        )
-    ),
-    ("qcmr:2013-12-31:none", 35, "Class 100 Overtime Oblig./Aporop."),
-    *(
-        ("qcmr:2007-12-31:none", page, label)
-        for page, label in (
-            (22, "Class 100 Overtime Oblig./Approp."),
-            (22, "Class 100 Total Oblig./Approp."),
-            (22, "Full-Timo Positions"),
-            (22, "Fuß-Time Positions"),
-            (23, "Full-Timo Positions"),
-            (23, "Fuß-Time Positions"),
-            (25, "Class 100 Total Obtig./Approp."),
-            (26, "Full-Timo Positions"),
-            (26, "Fuß-Time Positions"),
-            (27, "Class 100 Total Obilg./Approp."),
-            (27, "Ful-Time Positions"),
-            (27, "Fuß-Time Positions"),
-            (28, "Fuß-Time Positions"),
-            (29, "Fuß-Time Positions"),
-            (30, "Fuß-Time Positions"),
-            (32, "Class 100 Overtimo Oblig./Approp."),
-            (32, "Fuß-Tlme Positions"),
-        )
-    ),
+    ("qcmr:2007-12-31:none", page, "actual_fy2 prints FY 08, in fiscal year 2008")
+    for page in (26, 27, 31)
 }
 
 
@@ -423,13 +230,13 @@ def test_each_held_report_gives_table_o3() -> None:
         codes = Counter(finding.code for finding in document.result.findings)
         rows, expected = SCAN_PARSES.get(name, (None, {}))
         assert codes == expected, name
+        stops |= {
+            (name, f.page, f.message)
+            for f in document.result.findings
+            if f.severity is Severity.BLOCK and f.code not in {"unreadable_cell", "blank_cell"}
+        }
         if isinstance(document.result, Failed):
             assert rows is None and name in scans, name
-            stops |= {
-                (name, f.page, f.message.split("prints ", 1)[1].strip("'\""))
-                for f in document.result.findings
-                if f.code == "unknown_row"
-            }
             parsed.append(document)
             continue
         (table,) = document.result.tables
@@ -461,19 +268,19 @@ def test_each_held_report_gives_table_o3() -> None:
         parsed.append(document)
     # Fact 19 of docs/plans/step-08.md: each Q4 of the 50 prints the year-end form of Table O-3,
     # and each other quarter the in-year form. FY2009 Q4 and FY2010 Q4 of the scans print the
-    # in-year form, and FY2009 Q4 builds no table.
+    # in-year form.
     quarter_4 = {name for name, version, _ in reports if version.edition.period.end.month == 6}
     year_end = {name for name, form in forms.items() if form == "year_end"}
     assert year_end == quarter_4 - {"qcmr:2009-06-30:none", "qcmr:2010-06-30:none"}
-    assert len(forms) == 58
+    assert len(forms) == 76
     assert stops == SCAN_STOPS
-    assert citywide == {Outcome.PASS: 1_744, Outcome.FAIL: 19, Outcome.MISSING_OPERAND: 16}
+    assert citywide == {Outcome.PASS: 2_215, Outcome.FAIL: 67, Outcome.MISSING_OPERAND: 82}
     assert outcomes(list(forms), results, "departments_add_up") == citywide_sums(forms)
     assert {(e, m, c, r) for e, _, m, c, r in failed["departments_add_up"]} == (
         CITYWIDE_FAILURES | SCAN_CITYWIDE_FAILURES
     )
     assert failed["differences"] == DIFFERENCE_FAILURES | SCAN_DIFFERENCE_FAILURES
-    assert parents == {Outcome.PASS: 4_227, Outcome.FAIL: 56, Outcome.MISSING_OPERAND: 37}
+    assert parents == {Outcome.PASS: 6_242, Outcome.FAIL: 125, Outcome.MISSING_OPERAND: 260}
     assert failed["parent_is_sub_blocks"] == PARENT_MISSES | SCAN_PARENT_FAILURES
     assert gaps == SCAN_GAPS
     checked = [
@@ -530,3 +337,19 @@ def test_each_ocr_alias_of_table_o3_names_the_one_scan_that_prints_it() -> None:
             name.split(":")[1] for name, lines in printed.items() if normalize_label(label) in lines
         }
         assert printing == ends, label
+
+
+@pytest.mark.enable_socket
+def test_each_ocr_spelling_of_a_line_of_table_o3_names_the_scan_pages_that_print_it() -> None:
+    reports = held_reports(EVERY, ALL_RUNS)
+    scans = held_o3_scans()
+    reader = PdfPlumberReader()
+    found: dict[str, dict[str, list[int]]] = {label: {} for label in OCR_LINE_LABELS}
+    for name, version, path in reports:
+        doc = scans.get(name) or reader.words(path.read_bytes(), version.sha256, ())
+        for page in doc.pages:
+            lines = printed_lines((page,))
+            for label, pages in found.items():
+                if starts_a_line(lines, label):
+                    pages.setdefault(name.split(":")[1], []).append(page.number)
+    assert found == OCR_LINE_LABELS

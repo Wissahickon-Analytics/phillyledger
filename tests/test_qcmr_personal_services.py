@@ -57,6 +57,7 @@ from datadesk.core.measures import (
     measure_for,
 )
 from datadesk.core.parse_plan import ParseJob, parse_context, run_parse_job
+from datadesk.core.rowschemas import RowSource, SchemaLabels
 from datadesk.core.tables.catalog import PINNED_FLOOR, entry
 from datadesk.core.tables.qcmr_personal_services import TABLE, checks_for, parse
 from datadesk.core.vocab import How, Kind, Version, Window
@@ -131,6 +132,27 @@ NOTES_FY2026_Q3 = {
     ),
 }
 FOOTER = "Note: The material in this report is preliminary"
+# The labels of the three metrics: the one every edition prints, then Textract's misreadings of
+# it on the scans of FY2008 Q2 and FY2014 Q2 (ENT-Q06), which OCR_LINE_LABELS dates.
+METRIC_LABELS = (
+    (
+        "Full-Time Positions",
+        "Fuß-Time Positions",
+        "Full-Timo Positions",
+        "Ful-Time Positions",
+        "Fuß-Tlme Positions",
+    ),
+    (
+        "Class 100 Total Oblig./Approp.",
+        "Class 100 Total Obilg./Approp.",
+        "Class 100 Total Obtig./Approp.",
+    ),
+    (
+        "Class 100 Overtime Oblig./Approp.",
+        "Class 100 Overtimo Oblig./Approp.",
+        "Class 100 Overtime Oblig./Aporop.",
+    ),
+)
 
 
 def context(edition: str) -> ParseContext:
@@ -380,13 +402,8 @@ def test_a_block_whose_heading_is_taken_away_stops_its_edition() -> None:
     found = [f for f in document.result.findings if f.severity is Severity.BLOCK]
     assert {f.code for f in found} == {"missing_row", "duplicate_row", "duplicate_key"}
     assert {f.message for f in found if f.code == "missing_row"} == {
-        f"no row prints {label!r}"
-        for label in (
-            "Register of Wills",
-            "Full-Time Positions",
-            "Class 100 Total Oblig./Approp.",
-            "Class 100 Overtime Oblig./Approp.",
-        )
+        f"no row prints {' or '.join(map(repr, labels))}"
+        for labels in (("Register of Wills",), *METRIC_LABELS)
     }
     (checked,) = (
         each
@@ -546,7 +563,7 @@ def test_the_pinned_rule_leaves_every_cell_of_the_nine_text_editions_as_it_was()
         assert "unpinned_value" not in {f.code for f in each.gate.findings}
 
 
-FY2008_Q1, FY2011_Q3, FY2012_Q4 = (run.edition for run in SCAN_RUNS)
+FY2008_Q1, FY2011_Q3, FY2012_Q4, FY2013_Q1 = (run.edition for run in SCAN_RUNS)
 STREETS = "phl_dept_streets"
 # Fact 21: through FY2013 Streets prints these five divisions in italics, in this order.
 DIVISIONS = (
@@ -562,18 +579,25 @@ MARGIN = re.compile(r"-?\d{1,2}-?|-|I")
 CHRONIC = RowKey.of(
     line="chronic_disease_control", metric="class_100", section="phl_dept_public_health"
 )
+EARLY_CHILDHOOD = RowKey.of(
+    line="early_childhood_youth_and_womens_health", section="phl_dept_public_health"
+)
+HITH = "Early Childhood, Youth & Women's Hith."
+NON_REP_LINE = "non_rep_exempt_compensation_package"
+NON_REP = RowKey.of(line=NON_REP_LINE)
 
 
 def built_scans() -> list[O3ScanRun]:
     return [run for run in SCAN_RUNS if run.rows is not None]
 
 
-def test_the_word_fixtures_of_the_o3_scans_are_the_40_pages_their_records_declare() -> None:
-    assert sum(len(run.pages) for run in SCAN_RUNS) == 40
+def test_the_word_fixtures_of_the_o3_scans_are_the_54_pages_their_records_declare() -> None:
+    assert sum(len(run.pages) for run in SCAN_RUNS) == 54
     assert [(run.turn, run.era) for run in SCAN_RUNS] == [
         (0, "in_year"),
         (90, "in_year"),
         (90, "year_end"),
+        (90, "in_year"),
     ]
     for run in SCAN_RUNS:
         (declared,) = (pages for pages in context(run.edition).table_pages if pages.table == TABLE)
@@ -589,8 +613,16 @@ def test_the_word_fixtures_of_the_o3_scans_are_the_40_pages_their_records_declar
             assert band[1:] == ["QUARTERLY CITY MANAGERS REPORT", "PERSONAL SERVICES SUMMARY"], name
 
 
-def test_two_o3_scans_give_their_blocks_and_the_third_stops_on_a_heading_ocr_misreads() -> None:
-    assert [run.edition for run in built_scans()] == [FY2011_Q3, FY2012_Q4]
+def blocks_of(table: Table) -> list[tuple[RowKey, list[RowKey]]]:
+    starts = [at for at, row in enumerate(table.rows) if row.kind is RowKind.HEADING]
+    return [
+        (table.rows[first].key, [row.key for row in table.rows[first + 1 : last]])
+        for first, last in itertools.pairwise([*starts, len(table.rows)])
+    ]
+
+
+def test_the_four_o3_scans_give_their_blocks() -> None:
+    assert built_scans() == list(SCAN_RUNS)
     for run in built_scans():
         table = table_of(run.edition)
         assert (table.era, table.pages, len(table.rows)) == (run.era, run.pages, run.rows)
@@ -598,46 +630,141 @@ def test_two_o3_scans_give_their_blocks_and_the_third_stops_on_a_heading_ocr_mis
         assert declared is not None
         assert {(row.key, row.kind) for row in table.rows} == set(declared), run.edition
         assert tuple(column.name for column in table.columns) == FORMS[run.era], run.edition
-        for at in range(0, len(table.rows), 4):
-            heading, *metrics = table.rows[at : at + 4]
-            assert heading.kind is RowKind.HEADING, (run.edition, heading.key)
-            parts = dict(heading.key.parts)
-            assert [row.key for row in metrics] == [
-                RowKey.of(**parts, metric=metric) for metric in METRICS
-            ], (run.edition, heading.key)
-    assert Counter(f.code for f in parsed(FY2011_Q3).findings) == {
-        "unreadable_cell": 11,
-        "blank_cell": 2,
+        assert table.rows[0].kind is RowKind.HEADING, run.edition
+        for heading, metrics in blocks_of(table):
+            opened = ("class_100",) if heading == NON_REP else METRICS
+            parts = dict(heading.parts)
+            assert metrics == [RowKey.of(**parts, metric=metric) for metric in opened], (
+                run.edition,
+                heading,
+            )
+    assert {
+        run.edition: Counter(f.code for f in parsed(run.edition).findings) for run in SCAN_RUNS
+    } == {
+        FY2008_Q1: {"unreadable_cell": 95},
+        FY2011_Q3: {"unreadable_cell": 11, "blank_cell": 2},
+        FY2012_Q4: {"blank_cell": 6},
+        FY2013_Q1: {},
     }
-    assert Counter(f.code for f in parsed(FY2012_Q4).findings) == {"blank_cell": 6}
-    result = parsed(FY2008_Q1)
+
+
+def without_edition_labels(row: RowSource) -> RowSource:
+    match row.labels:
+        case SchemaLabels(labels=printed):
+            return replace(row, labels=SchemaLabels(printed))
+        case _:
+            return row
+
+
+def test_hith_binds_its_heading_in_the_17_scans_whose_words_print_it_and_no_other() -> None:
+    qcmr = [name for name, version in versions().items() if version.edition.series == "qcmr"]
+    assert len(qcmr) == 76
+    binding = {
+        name.split(":")[1]
+        for name in qcmr
+        if any(HITH in row.labels for row in context(name).schema(TABLE).rows)
+    }
+    assert binding == set(OCR_LINE_LABELS[HITH])
+    row = table_of(FY2008_Q1).row(EARLY_CHILDHOOD)
+    assert row is not None and (row.kind, row.page, row.label.text) == (RowKind.HEADING, 32, HITH)
+    for run in SCAN_RUNS[1:]:
+        row = table_of(run.edition).row(EARLY_CHILDHOOD)
+        assert row is not None and row.label.text == "Early Childhood, Youth & Women's Hlth."
+    sources = tuple(
+        replace(source, rows=tuple(map(without_edition_labels, source.rows)))
+        for source in repo().rows
+    )
+    job = ParseJob(versions()[FY2008_Q1].sha256, TABLE, ())
+    ctx = parse_context(job, replace(repo(), rows=sources))
+    result = parse(document(BY_EDITION[FY2008_Q1]), ctx)
     assert isinstance(result, Failed), result
-    assert Counter(f.code for f in result.findings) == {
-        "unreadable_cell": 95,
-        "unknown_row": 1,
-        "missing_row": 4,
-        "duplicate_row": 3,
-        "duplicate_key": 3,
-        "period_mismatch": 3,
-    }
-    stops = {(f.code, f.page, f.message) for f in result.findings if f.code != "unreadable_cell"}
-    assert {(code, page, message) for code, page, message in stops if page != 32} == {
-        ("missing_row", None, f"no row prints {label!r}")
-        for label in (
-            "Early Childhood, Youth & Women's Hlth.",
-            "Full-Time Positions",
-            "Class 100 Total Oblig./Approp.",
-            "Class 100 Overtime Oblig./Approp.",
-        )
-    } | {
-        ("period_mismatch", page, "the title prints SEPTEMBER 30. 2007, not SEPTEMBER 30, 2007")
-        for page in (25, 27, 33)
-    } | {("duplicate_key", None, "2 rows hold the key")}
     assert (
         "unknown_row",
         32,
-        'no row of the schema prints "Early Childhood, Youth & Women\'s Hith."',
-    ) in stops
+        f"no row of the schema prints {HITH!r}",
+    ) in {(f.code, f.page, f.message) for f in result.findings}
+
+
+def misspelled(page: Page, printed: str, damaged: str) -> Page:
+    swaps = dict(zip(printed.split(), damaged.split(), strict=True))
+    margin = margin_words(page)
+    refs = {
+        word.ref
+        for line in group_lines(page)
+        for words in ([word for word in line.words if word.ref not in margin],)
+        if " ".join(word.text for word in words[: len(swaps)]) == printed
+        for word in words[: len(swaps)]
+    }
+    return replace(
+        page,
+        words=tuple(
+            replace(word, text=swaps[word.text]) if word.ref in refs else word
+            for word in page.words
+        ),
+    )
+
+
+def test_a_metric_label_as_textract_misreads_it_on_two_scans_still_opens_its_metric() -> None:
+    run = BY_EDITION[FY2011_Q3]
+    printed = [(row.key, row.cells) for row in table_of(FY2011_Q3).rows]
+    sha = versions()[FY2011_Q3].sha256
+    for metric, (label, *damaged) in zip(METRICS, METRIC_LABELS, strict=True):
+        rows = [
+            row.key
+            for row in table_of(FY2011_Q3).rows
+            if dict(row.key.parts).get("metric") == metric
+        ]
+        for spelling in damaged:
+            pages = tuple(misspelled(page, label, spelling) for page in pages_of(run))
+            result = parse(Document(sha, pages), context(FY2011_Q3))
+            assert isinstance(result, Parsed), spelling
+            (table,) = result.tables
+            assert [(row.key, row.cells) for row in table.rows] == printed, spelling
+            spelled = [row.key for row in table.rows if row.label.text == spelling]
+            assert spelled == rows, spelling
+
+
+def test_fy2013_q1_prints_the_non_rep_package_as_a_block_of_its_class_100_total_alone() -> None:
+    table = table_of(FY2013_Q1)
+    package = RowKey.of(line=NON_REP_LINE, metric="class_100")
+    total = RowKey.of(line="total_general_fund", metric="class_100")
+    rows = [
+        (row.key, row.kind, row.parent, row.page, row.label.text)
+        for row in table.rows
+        if dict(row.key.parts).get("line") == NON_REP_LINE
+    ]
+    assert rows == [
+        (NON_REP, RowKind.HEADING, None, 36, "Non-Rep/Exempt Compensation Package"),
+        (package, RowKind.ITEM, total, 36, "Class 100 Total Oblig./Approp."),
+    ]
+    row = table.row(package)
+    assert row is not None
+    assert [getattr(cell, "text", None) for cell in row.cells] == [
+        *("0",) * 8,
+        "3,400,000",
+        "(3,400,000)",
+        "(3,400,000)",
+    ]
+    zoning = RowKey.of(section="phl_dept_zoning_code_commission")
+    assert (zoning, [RowKey.of(**dict(zoning.parts), metric=m) for m in METRICS]) in blocks_of(
+        table
+    )
+    report = run_checks([table], [checks_for("in_year", context(FY2013_Q1).period)])
+    sums = [r for r in report.results if r.key.check_id == "departments_add_up"]
+    assert len(sums) == len(METRICS) * len(IN_YEAR)
+    assert {r.outcome for r in sums} == {Outcome.PASS}
+    adds = {r.key for r in sums if package in {operand.row for operand in r.parts}}
+    assert adds == {r.key for r in sums if r.key.row == total}
+    sources = tuple(
+        replace(source, rows=tuple(row for row in source.rows if row.key != NON_REP))
+        for source in repo().rows
+    )
+    job = ParseJob(versions()[FY2013_Q1].sha256, TABLE, ())
+    result = parse(
+        document(BY_EDITION[FY2013_Q1]), parse_context(job, replace(repo(), rows=sources))
+    )
+    assert isinstance(result, Failed), result
+    assert Counter(f.code for f in result.findings) == {"duplicate_key": 1, "duplicate_row": 1}
 
 
 def test_streets_is_five_divisions_and_sanitation_a_department_on_the_scans() -> None:
@@ -668,7 +795,9 @@ def test_streets_is_five_divisions_and_sanitation_a_department_on_the_scans() ->
                 continue
             lines = {dict(operand.row.parts).get("line") for operand in result.parts}
             sections = {dict(operand.row.parts).get("section") for operand in result.parts}
-            assert lines == {None}, (run.edition, result.key)
+            metric = dict(result.total.row.parts)["metric"]
+            alone = {NON_REP_LINE} if (run.edition, metric) == (FY2013_Q1, "class_100") else set()
+            assert lines == {None, *alone}, (run.edition, result.key)
             assert {STREETS, "phl_dept_streets_sanitation"} <= sections, run.edition
         streets = [
             result
@@ -709,6 +838,11 @@ def test_see_footnote_above_is_a_note_of_its_page_and_breaks_no_block() -> None:
     divisions = {line: f"line={line}|section={STREETS}" for line in DIVISIONS}
     sanitation = "section=phl_dept_streets_sanitation"
     assert found == {
+        FY2008_Q1: [
+            (34, divisions["highways"]),
+            (34, divisions["street_lighting"]),
+            (35, divisions["traffic_engineering"]),
+        ],
         FY2011_Q3: [
             (30, divisions["highways"]),
             (30, divisions["street_lighting"]),
@@ -720,6 +854,7 @@ def test_see_footnote_above_is_a_note_of_its_page_and_breaks_no_block() -> None:
             (34, divisions["traffic_engineering"]),
             (35, sanitation),
         ],
+        FY2013_Q1: [],
     }
     printed = [
         line.text
@@ -730,6 +865,24 @@ def test_see_footnote_above_is_a_note_of_its_page_and_breaks_no_block() -> None:
     assert len(printed) == 3
     result = parsed(FY2008_Q1)
     assert not [f for f in result.findings if "footnote" in f"{f.subject} {f.message}"]
+
+
+def test_a_title_whose_comma_ocr_reads_as_a_point_prints_the_period_end() -> None:
+    run = BY_EDITION[FY2008_Q1]
+    damaged = {
+        page.number
+        for page in pages_of(run)
+        for line in group_lines(page)
+        if "SEPTEMBER 30. 2007" in line.text
+    }
+    assert damaged == {25, 27, 33}
+    assert "period_mismatch" not in {f.code for f in parsed(FY2008_Q1).findings}
+    sha = versions()[FY2008_Q1].sha256
+    for words in ({"30.": "29."}, {"2007": "2008"}):
+        moved = tuple(retitled(page, words) for page in pages_of(run))
+        result = parse(Document(sha, moved), context(FY2008_Q1))
+        stops = {f.page for f in result.findings if f.code == "period_mismatch"}
+        assert stops >= damaged, words
 
 
 def margin_words(page: Page) -> frozenset[WordRef]:
@@ -765,7 +918,7 @@ def test_a_margin_digit_of_an_o3_scan_changes_no_number() -> None:
             case Failed():
                 assert isinstance(result, Failed), run.edition
                 assert said(result) == said(original), run.edition
-    assert counts == [7, 12, 17]
+    assert counts == [7, 12, 17, 13]
 
 
 def said(result: Failed) -> list[tuple[str, int | None, str]]:
@@ -859,6 +1012,38 @@ OCR_ALIASES = {
     "Board of L & 1 Review": {"2012-03-31"},
     "Sherlff": {"2010-12-31"},
 }
+# ENT-Q06: the spellings of Table O-3's own lines that only Textract gives, each with the pages of
+# the scans whose words start a line with it. "Hith." is an edition label of the rows file; the
+# metrics' spellings are labels of every block (METRIC_LABELS).
+OCR_LINE_LABELS = {
+    HITH: {
+        "2007-09-30": [32],
+        "2007-12-31": [29],
+        "2008-03-31": [29],
+        "2008-06-30": [30],
+        "2008-09-30": [27],
+        "2008-12-31": [27],
+        "2009-03-31": [26],
+        "2009-06-30": [27],
+        "2009-09-30": [30],
+        "2010-03-31": [28],
+        "2010-09-30": [31],
+        "2010-12-31": [28],
+        "2011-09-30": [28],
+        "2011-12-31": [31],
+        "2012-03-31": [31],
+        "2013-06-30": [36],
+        "2013-12-31": [35],
+    },
+    "Fuß-Time Positions": {"2007-12-31": [22, 23, 26, 27, 28, 29, 30]},
+    "Full-Timo Positions": {"2007-12-31": [22, 23, 26]},
+    "Ful-Time Positions": {"2007-12-31": [27]},
+    "Fuß-Tlme Positions": {"2007-12-31": [32]},
+    "Class 100 Total Obilg./Approp.": {"2007-12-31": [27]},
+    "Class 100 Total Obtig./Approp.": {"2007-12-31": [25]},
+    "Class 100 Overtimo Oblig./Approp.": {"2007-12-31": [32]},
+    "Class 100 Overtime Oblig./Aporop.": {"2013-12-31": [35]},
+}
 
 
 def edition_aliases() -> dict[str, set[str]]:
@@ -879,6 +1064,16 @@ def printed_lines(pages: tuple[Page, ...]) -> set[str]:
     ]
     wrapped = [f"{first} {second}" for first, second in itertools.pairwise(texts)]
     return {normalize_label(text) for text in (*texts, *wrapped)}
+
+
+def starts_a_line(lines: set[str], label: str) -> bool:
+    norm = f"{normalize_label(label)} "
+    return any(f"{text} ".startswith(norm) for text in lines)
+
+
+def test_each_ocr_spelling_of_a_metric_is_dated_by_the_scans_that_print_it() -> None:
+    spelled = {label for labels in METRIC_LABELS for label in labels[1:]}
+    assert spelled == set(OCR_LINE_LABELS) - {HITH}
 
 
 def test_each_edition_alias_of_table_o3_binds_in_the_editions_it_names_alone() -> None:
