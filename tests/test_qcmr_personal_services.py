@@ -30,14 +30,14 @@ from tests.test_table_catalog import declared_rows, scopes
 from checkedtables.cells import Amount, Reading
 from checkedtables.checks.dsl import EXACT, ChildrenSum, Kinds, declare
 from checkedtables.checks.engine import Outcome, run_checks
+from checkedtables.checks.report import render_text
 from checkedtables.kinds import SourceKind
 from checkedtables.lines import group_lines
 from checkedtables.pipeline import CutPages
-from checkedtables.records import ReviewedReading
 from checkedtables.refs import WordRef
 from checkedtables.table import RowKey, RowKind, Severity, Table
 from checkedtables.text import normalize_label
-from checkedtables.words import Document, Page, Word
+from checkedtables.words import Document, Page
 from datadesk.core.checks.run import CheckedEdition, check_all, unpinned_values
 from datadesk.core.context import (
     Failed,
@@ -638,13 +638,8 @@ def test_the_four_o3_scans_give_their_blocks() -> None:
                 run.edition,
                 heading,
             )
-    assert {
-        run.edition: Counter(f.code for f in parsed(run.edition).findings) for run in SCAN_RUNS
-    } == {
-        FY2008_Q1: {"unreadable_cell": 95},
-        FY2011_Q3: {"unreadable_cell": 11, "blank_cell": 2},
-        FY2012_Q4: {"blank_cell": 6},
-        FY2013_Q1: {},
+    assert {run.edition: parsed(run.edition).findings for run in SCAN_RUNS} == {
+        run.edition: () for run in SCAN_RUNS
     }
 
 
@@ -933,70 +928,47 @@ def cell_refs(cell: object) -> tuple[WordRef, ...]:
 
 def test_the_prior_year_zeros_of_chronic_disease_control_need_a_reading_in_fy2012_q4() -> None:
     run = BY_EDITION[FY2012_Q4]
-    table = table_of(FY2012_Q4)
+    version = versions()[FY2012_Q4]
     words = {word.ref: word for page in pages_of(run) for word in page.words}
-    faint: dict[str, Word] = {}
-    for column in PRIORS:
-        cell = table.cell(CHRONIC, column)
-        assert isinstance(cell, Amount) and cell.text == "0", column
-        (ref,) = cell.words
-        faint[column] = words[ref]
-    assert {column: round(word.confidence or 0, 1) for column, word in faint.items()} == {
-        "actual_fy3": 88.2,
-        "actual_fy2": 70.5,
-        "actual_fy1": 94.1,
+    stem = version.edition.stem()
+    ids = {
+        column: f"{stem}_o3_public_health_chronic_disease_control_class_100_{column}"
+        for column in PRIORS
     }
-    each = checked((FY2012_Q4,))[FY2012_Q4]
+    records = repo().records
+    (held,) = (file for file in records.files if file.stem == stem)
+    assert set(ids.values()) <= {reading.id for reading in held.readings}
+    fewer = replace(held, readings=tuple(r for r in held.readings if r.id not in ids.values()))
+    files = tuple(fewer if file is held else file for file in records.files)
+    snapshot = replace(repo(), records=replace(records, files=files))
+    job = ParseJob(version.sha256, TABLE, ())
+    unread = run_parse_job(job, document(run), parse_context(job, snapshot))
+    (before,) = (
+        each
+        for each in check_all([unread], snapshot)
+        if each.dataset == TABLE and each.version.edition.id() == FY2012_Q4
+    )
+    confidence = {}
     for column in PRIORS:
+        cell = cell_at(before, CHRONIC, column)
+        assert isinstance(cell, Amount), column
+        assert (cell.text, cell.reading) == ("0", Reading.DIRECT), column
+        (ref,) = cell.words
+        confidence[column] = round(words[ref].confidence or 0, 1)
         reading = [
             (result.key.check_id, result.severity, result.outcome)
-            for result in each.report.results
+            for result in before.report.results
             if (CHRONIC, column) in {(o.row, o.column) for o in (result.total, *result.parts)}
         ]
         assert reading == [("parent_is_sub_blocks", Severity.WARN, Outcome.PASS)], column
-    before = unpinned(each.gate.findings)
-    assert {(CHRONIC, column) for column in PRIORS} <= set(before)
-    version = versions()[FY2012_Q4]
-    readings = tuple(
-        ReviewedReading(
-            f"chronic-{column}",
-            version.sha256,
-            TABLE,
-            word.ref.page,
-            word.box,
-            SourceKind.OCR,
-            "0",
-            "0",
-            "planted",
-        )
-        for column, word in faint.items()
-    )
-    records = repo().records
-    (held,) = (file for file in records.files if file.stem == version.edition.stem())
-    files = tuple(
-        replace(file, readings=(*file.readings, *readings)) if file is held else file
-        for file in records.files
-    )
-    snapshot = replace(repo(), records=replace(records, files=files))
-    job = ParseJob(version.sha256, TABLE, ())
-    read = run_parse_job(job, document(run), parse_context(job, snapshot))
-    (after,) = (
-        each
-        for each in check_all([read], snapshot)
-        if each.dataset == TABLE and each.version.edition.id() == FY2012_Q4
-    )
-    assert unpinned(after.gate.findings) == [
-        at for at in before if at not in {(CHRONIC, column) for column in PRIORS}
-    ]
-    assert {f.code for f in after.gate.findings} == {f.code for f in each.gate.findings}
+    assert confidence == {"actual_fy3": 88.2, "actual_fy2": 70.5, "actual_fy1": 94.1}
+    assert unpinned(before.gate.findings) == sorted((CHRONIC, column) for column in PRIORS)
+    after = checked((FY2012_Q4,))[FY2012_Q4]
+    assert after.gate.passed, render_text(after.report, after.gate)
     for column in PRIORS:
         cell = cell_at(after, CHRONIC, column)
         assert isinstance(cell, Amount), column
-        assert (cell.text, cell.reading, cell.review_id) == (
-            "0",
-            Reading.REVIEWED,
-            f"chronic-{column}",
-        ), column
+        assert (cell.text, cell.reading, cell.review_id) == ("0", Reading.REVIEWED, ids[column])
 
 
 # Design section 7: an alias that names editions binds in those alone. The City prints the

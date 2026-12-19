@@ -57,35 +57,37 @@ from datadesk.shell.settings import MissingSettings, load_settings
 
 HELD_PDFS = "DATADESK_HELD_PDFS"
 EVERY = ("2007-09-30", "2026-06-30")
-# S8-H: how Table O-3 of each scan parses from Textract's words, as its rows and the count of
-# each finding. Every scan builds its table. FY2009 Q4 and FY2010 Q4 print the in-year form.
+# S8-H: how Table O-3 of each scan parses from Textract's words and the records, as its rows and
+# the count of each finding. Every scan builds its table. A reading or a blank note clears the
+# finding of each cell it names, and FY2008 Q2 holds none, since its headings stop it. FY2009 Q4
+# and FY2010 Q4 print the in-year form.
 SCAN_PARSES: dict[str, tuple[int | None, dict[str, int]]] = {
-    "qcmr:2007-09-30:none": (292, {"unreadable_cell": 95}),
+    "qcmr:2007-09-30:none": (292, {}),
     "qcmr:2007-12-31:none": (296, {"heading_mismatch": 3, "unreadable_cell": 80}),
-    "qcmr:2008-03-31:none": (296, {"unreadable_cell": 5}),
-    "qcmr:2008-06-30:none": (296, {"unreadable_cell": 4}),
-    "qcmr:2008-09-30:none": (308, {"unreadable_cell": 23}),
-    "qcmr:2008-12-31:none": (308, {"unreadable_cell": 33}),
-    "qcmr:2009-03-31:none": (308, {"unreadable_cell": 12}),
-    "qcmr:2009-06-30:none": (308, {"unreadable_cell": 35}),
-    "qcmr:2009-09-30:none": (312, {"blank_cell": 2, "unreadable_cell": 11}),
-    "qcmr:2009-12-31:none": (312, {"blank_cell": 1, "unreadable_cell": 8}),
-    "qcmr:2010-03-31:none": (312, {"blank_cell": 1, "unreadable_cell": 8}),
-    "qcmr:2010-06-30:none": (312, {"blank_cell": 1, "unreadable_cell": 14}),
-    "qcmr:2010-09-30:none": (312, {"blank_cell": 1, "unreadable_cell": 9}),
-    "qcmr:2010-12-31:none": (316, {"blank_cell": 1, "unreadable_cell": 12}),
-    "qcmr:2011-03-31:none": (316, {"blank_cell": 2, "unreadable_cell": 11}),
-    "qcmr:2011-06-30:none": (316, {"blank_cell": 1, "unreadable_cell": 11}),
-    "qcmr:2011-09-30:none": (316, {"unreadable_cell": 11}),
-    "qcmr:2011-12-31:none": (316, {"unreadable_cell": 18}),
-    "qcmr:2012-03-31:none": (320, {"blank_cell": 10, "unreadable_cell": 5}),
-    "qcmr:2012-06-30:none": (320, {"blank_cell": 6}),
+    "qcmr:2008-03-31:none": (296, {}),
+    "qcmr:2008-06-30:none": (296, {}),
+    "qcmr:2008-09-30:none": (308, {}),
+    "qcmr:2008-12-31:none": (308, {}),
+    "qcmr:2009-03-31:none": (308, {}),
+    "qcmr:2009-06-30:none": (308, {}),
+    "qcmr:2009-09-30:none": (312, {}),
+    "qcmr:2009-12-31:none": (312, {}),
+    "qcmr:2010-03-31:none": (312, {}),
+    "qcmr:2010-06-30:none": (312, {}),
+    "qcmr:2010-09-30:none": (312, {}),
+    "qcmr:2010-12-31:none": (316, {}),
+    "qcmr:2011-03-31:none": (316, {}),
+    "qcmr:2011-06-30:none": (316, {}),
+    "qcmr:2011-09-30:none": (316, {}),
+    "qcmr:2011-12-31:none": (316, {}),
+    "qcmr:2012-03-31:none": (320, {}),
+    "qcmr:2012-06-30:none": (320, {}),
     "qcmr:2012-09-30:none": (318, {}),
-    "qcmr:2012-12-31:none": (316, {"blank_cell": 1}),
-    "qcmr:2013-03-31:none": (316, {"blank_cell": 1}),
-    "qcmr:2013-06-30:none": (316, {"blank_cell": 1, "unreadable_cell": 5}),
-    "qcmr:2013-09-30:none": (280, {"unreadable_cell": 2}),
-    "qcmr:2013-12-31:none": (280, {"unreadable_cell": 1}),
+    "qcmr:2012-12-31:none": (316, {}),
+    "qcmr:2013-03-31:none": (316, {}),
+    "qcmr:2013-06-30:none": (316, {}),
+    "qcmr:2013-09-30:none": (280, {}),
+    "qcmr:2013-12-31:none": (280, {}),
 }
 # The findings that stop a scan and are not a cell's, as (edition, page, message). The page of
 # FY2008 Q2 prints FY 06 over the prior year's actual on pages 26, 27 and 31, and Textract
@@ -274,13 +276,13 @@ def test_each_held_report_gives_table_o3() -> None:
     assert year_end == quarter_4 - {"qcmr:2009-06-30:none", "qcmr:2010-06-30:none"}
     assert len(forms) == 76
     assert stops == SCAN_STOPS
-    assert citywide == {Outcome.PASS: 2_215, Outcome.FAIL: 67, Outcome.MISSING_OPERAND: 82}
+    assert citywide == {Outcome.PASS: 2_257, Outcome.FAIL: 57, Outcome.MISSING_OPERAND: 50}
     assert outcomes(list(forms), results, "departments_add_up") == citywide_sums(forms)
     assert {(e, m, c, r) for e, _, m, c, r in failed["departments_add_up"]} == (
         CITYWIDE_FAILURES | SCAN_CITYWIDE_FAILURES
     )
     assert failed["differences"] == DIFFERENCE_FAILURES | SCAN_DIFFERENCE_FAILURES
-    assert parents == {Outcome.PASS: 6_242, Outcome.FAIL: 125, Outcome.MISSING_OPERAND: 260}
+    assert parents == {Outcome.PASS: 6_425, Outcome.FAIL: 123, Outcome.MISSING_OPERAND: 79}
     assert failed["parent_is_sub_blocks"] == PARENT_MISSES | SCAN_PARENT_FAILURES
     assert gaps == SCAN_GAPS
     checked = [
@@ -294,8 +296,8 @@ def test_each_held_report_gives_table_o3() -> None:
         for each in checked
         if not each.gate.passed
     }
-    assert sorted(blocked) == sorted(SCAN_PARSES)
-    assert sum(len(each.gate.covered) for each in checked) == 44
+    assert sorted(blocked) == ["qcmr:2007-12-31:none"], blocked
+    assert sum(len(each.gate.covered) for each in checked) == 108
 
 
 @pytest.mark.enable_socket

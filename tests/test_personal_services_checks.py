@@ -123,19 +123,11 @@ PARENT_MISSES = {
 }
 DIFFERENCES = ("ytd_variance", "projection_vs_adopted", "projection_vs_target")
 # S8-H: the sums of the 26 scans, each of which builds Table O-3, that do not pass with
-# Textract's words, as the text editions' sets above give them. A gap is a sum that misses an
-# operand, a cell that prints no word Textract read or one it read as no number. A reading of
-# each faint or unread cell will move every gap and may move a failure.
+# Textract's words and the records' readings and notes, as the text editions' sets above give
+# them. A gap is a sum that misses an operand: a blank cell, or a cell whose reading is null
+# because no reader could settle it. FY2008 Q2 holds no reading, since its parse stops on its
+# headings.
 SCAN_CITYWIDE_FAILURES = {
-    (edition_of("2007-09-30"), "class_100", "actual_fy1", Decimal(-20_000)),
-    (edition_of("2007-09-30"), "class_100", "actual_fy3", Decimal(-2_000_000)),
-    (edition_of("2007-09-30"), "class_100", "projection", Decimal(200_001)),
-    (edition_of("2007-09-30"), "class_100", "target", Decimal(3_000_000)),
-    (edition_of("2007-09-30"), "overtime", "projection_vs_adopted", Decimal(200)),
-    (edition_of("2007-09-30"), "overtime", "projection_vs_target", Decimal(-2_000_010)),
-    (edition_of("2007-09-30"), "overtime", "ytd_actual", Decimal(-20)),
-    (edition_of("2007-09-30"), "positions", "actual_fy1", Decimal(10)),
-    (edition_of("2007-09-30"), "positions", "actual_fy2", Decimal(20)),
     (edition_of("2007-12-31"), "class_100", "adopted", Decimal(-2_019)),
     (edition_of("2007-12-31"), "class_100", "projection", Decimal(3_230)),
     (edition_of("2007-12-31"), "class_100", "target", Decimal(1_970)),
@@ -154,7 +146,6 @@ SCAN_CITYWIDE_FAILURES = {
     (edition_of("2008-09-30"), "overtime", "ytd_variance", Decimal(-1)),
     (edition_of("2008-12-31"), "class_100", "ytd_target", Decimal(-1)),
     (edition_of("2008-12-31"), "class_100", "ytd_variance", Decimal(-1)),
-    (edition_of("2008-12-31"), "overtime", "adopted", Decimal(-1)),
     (edition_of("2008-12-31"), "overtime", "ytd_target", Decimal(-1)),
     (edition_of("2009-03-31"), "class_100", "ytd_target", Decimal(-1)),
     (edition_of("2009-03-31"), "class_100", "ytd_variance", Decimal(-1)),
@@ -166,6 +157,7 @@ SCAN_CITYWIDE_FAILURES = {
     (edition_of("2010-03-31"), "overtime", "ytd_target", Decimal(-1)),
     (edition_of("2010-03-31"), "overtime", "ytd_variance", Decimal(1)),
     (edition_of("2010-12-31"), "class_100", "ytd_variance", Decimal(-1)),
+    (edition_of("2010-12-31"), "overtime", "ytd_variance", Decimal(1_066)),
     (edition_of("2011-03-31"), "class_100", "ytd_target", Decimal(-1)),
     (edition_of("2011-03-31"), "class_100", "ytd_variance", Decimal(-1)),
     (edition_of("2011-03-31"), "overtime", "ytd_variance", Decimal(1_066)),
@@ -176,26 +168,26 @@ SCAN_CITYWIDE_FAILURES = {
     (edition_of("2011-12-31"), "class_100", "ytd_variance", Decimal(-1)),
     (edition_of("2012-03-31"), "class_100", "projection_vs_adopted", Decimal(-2_561_233)),
     (edition_of("2012-03-31"), "class_100", "projection_vs_target", Decimal(-4_127_977)),
-    (edition_of("2012-03-31"), "overtime", "adopted", Decimal(-2_001)),
     (edition_of("2013-03-31"), "overtime", "ytd_variance", Decimal(-1)),
     (edition_of("2013-09-30"), "overtime", "projection_vs_adopted", Decimal(3_000)),
     (edition_of("2013-12-31"), "class_100", "ytd_target", Decimal(-1)),
 }
 SCAN_CITYWIDE_GAPS = {
+    (edition_of("2007-09-30"), "class_100", "actual_fy1"),
     (edition_of("2007-09-30"), "class_100", "actual_fy2"),
+    (edition_of("2007-09-30"), "class_100", "actual_fy3"),
     (edition_of("2007-09-30"), "class_100", "adopted"),
-    (edition_of("2007-09-30"), "class_100", "projection_vs_adopted"),
+    (edition_of("2007-09-30"), "class_100", "projection"),
     (edition_of("2007-09-30"), "class_100", "projection_vs_target"),
+    (edition_of("2007-09-30"), "class_100", "target"),
     (edition_of("2007-09-30"), "overtime", "actual_fy1"),
     (edition_of("2007-09-30"), "overtime", "actual_fy2"),
     (edition_of("2007-09-30"), "overtime", "actual_fy3"),
-    (edition_of("2007-09-30"), "overtime", "target"),
-    (edition_of("2007-09-30"), "overtime", "ytd_target"),
-    (edition_of("2007-09-30"), "overtime", "ytd_variance"),
-    (edition_of("2007-09-30"), "positions", "adopted"),
-    (edition_of("2007-09-30"), "positions", "projection_vs_adopted"),
-    (edition_of("2007-09-30"), "positions", "projection_vs_target"),
-    (edition_of("2007-09-30"), "positions", "target"),
+    (edition_of("2007-09-30"), "overtime", "projection_vs_adopted"),
+    (edition_of("2007-09-30"), "overtime", "projection_vs_target"),
+    (edition_of("2007-09-30"), "overtime", "ytd_actual"),
+    (edition_of("2007-09-30"), "positions", "actual_fy1"),
+    (edition_of("2007-09-30"), "positions", "actual_fy2"),
     (edition_of("2007-09-30"), "positions", "ytd_variance"),
     (edition_of("2007-12-31"), "class_100", "actual_fy1"),
     (edition_of("2007-12-31"), "class_100", "actual_fy2"),
@@ -215,54 +207,21 @@ SCAN_CITYWIDE_GAPS = {
     (edition_of("2007-12-31"), "positions", "projection_vs_target"),
     (edition_of("2007-12-31"), "positions", "ytd_actual"),
     (edition_of("2007-12-31"), "positions", "ytd_variance"),
-    (edition_of("2008-03-31"), "positions", "projection_vs_adopted"),
-    (edition_of("2008-12-31"), "class_100", "actual_fy3"),
-    (edition_of("2008-12-31"), "overtime", "target"),
-    (edition_of("2008-12-31"), "overtime", "ytd_variance"),
-    (edition_of("2008-12-31"), "positions", "actual_fy2"),
-    (edition_of("2008-12-31"), "positions", "ytd_variance"),
-    (edition_of("2009-03-31"), "class_100", "projection_vs_target"),
-    (edition_of("2009-06-30"), "class_100", "projection_vs_target"),
-    (edition_of("2009-06-30"), "class_100", "ytd_variance"),
-    (edition_of("2009-06-30"), "overtime", "actual_fy1"),
-    (edition_of("2009-06-30"), "positions", "projection_vs_target"),
-    (edition_of("2009-09-30"), "overtime", "actual_fy1"),
-    (edition_of("2009-09-30"), "overtime", "actual_fy2"),
+    (edition_of("2008-12-31"), "overtime", "adopted"),
     (edition_of("2009-09-30"), "overtime", "adopted"),
     (edition_of("2009-09-30"), "overtime", "projection_vs_adopted"),
-    (edition_of("2009-09-30"), "overtime", "projection_vs_target"),
-    (edition_of("2009-09-30"), "overtime", "ytd_actual"),
-    (edition_of("2009-09-30"), "positions", "projection_vs_adopted"),
-    (edition_of("2009-09-30"), "positions", "ytd_variance"),
     (edition_of("2009-12-31"), "overtime", "projection_vs_adopted"),
-    (edition_of("2009-12-31"), "overtime", "ytd_actual"),
-    (edition_of("2010-03-31"), "overtime", "actual_fy1"),
     (edition_of("2010-03-31"), "overtime", "projection_vs_adopted"),
-    (edition_of("2010-03-31"), "positions", "projection"),
-    (edition_of("2010-06-30"), "class_100", "projection_vs_target"),
-    (edition_of("2010-06-30"), "overtime", "actual_fy2"),
-    (edition_of("2010-06-30"), "overtime", "projection"),
     (edition_of("2010-06-30"), "overtime", "projection_vs_adopted"),
-    (edition_of("2010-06-30"), "overtime", "target"),
-    (edition_of("2010-06-30"), "overtime", "ytd_actual"),
     (edition_of("2010-09-30"), "overtime", "projection_vs_adopted"),
-    (edition_of("2010-12-31"), "class_100", "projection_vs_target"),
     (edition_of("2010-12-31"), "overtime", "projection_vs_adopted"),
-    (edition_of("2010-12-31"), "overtime", "ytd_target"),
-    (edition_of("2010-12-31"), "overtime", "ytd_variance"),
-    (edition_of("2011-03-31"), "overtime", "actual_fy3"),
     (edition_of("2011-03-31"), "overtime", "projection"),
     (edition_of("2011-03-31"), "overtime", "projection_vs_adopted"),
-    (edition_of("2011-03-31"), "overtime", "target"),
-    (edition_of("2011-03-31"), "positions", "ytd_variance"),
     (edition_of("2011-06-30"), "overtime", "projection_vs_adopted"),
-    (edition_of("2011-12-31"), "overtime", "actual_fy3"),
-    (edition_of("2012-03-31"), "overtime", "target"),
-    (edition_of("2012-03-31"), "positions", "projection_vs_target"),
+    (edition_of("2012-03-31"), "overtime", "adopted"),
     (edition_of("2012-03-31"), "positions", "ytd_variance"),
     (edition_of("2012-12-31"), "overtime", "projection"),
     (edition_of("2013-03-31"), "overtime", "projection"),
-    (edition_of("2013-06-30"), "overtime", "adopted"),
     (edition_of("2013-06-30"), "overtime", "projection"),
 }
 SCAN_DIFFERENCE_FAILURES = {
@@ -273,71 +232,6 @@ SCAN_DIFFERENCE_FAILURES = {
         "projection_vs_target",
         Decimal(145_817),
     ),
-    (
-        edition_of("2007-09-30"),
-        "line=general_support|section=phl_dept_streets",
-        "overtime",
-        "ytd_variance",
-        Decimal(10),
-    ),
-    (
-        edition_of("2007-09-30"),
-        "section=phl_dept_board_of_revision_of_taxes",
-        "class_100",
-        "projection_vs_adopted",
-        Decimal(-1),
-    ),
-    (
-        edition_of("2007-09-30"),
-        "section=phl_dept_board_of_revision_of_taxes",
-        "class_100",
-        "projection_vs_target",
-        Decimal(2_999_999),
-    ),
-    (
-        edition_of("2007-09-30"),
-        "section=phl_dept_fire",
-        "overtime",
-        "projection_vs_adopted",
-        Decimal(-200),
-    ),
-    (edition_of("2007-09-30"), FJD, "class_100", "projection_vs_adopted", Decimal(2_000_000)),
-    (
-        edition_of("2007-09-30"),
-        "section=phl_dept_free_library",
-        "class_100",
-        "projection_vs_adopted",
-        Decimal(-200_000),
-    ),
-    (
-        edition_of("2007-09-30"),
-        "section=phl_dept_free_library",
-        "class_100",
-        "projection_vs_target",
-        Decimal(-200_000),
-    ),
-    (
-        edition_of("2007-09-30"),
-        "section=phl_dept_office_of_homeless_services",
-        "class_100",
-        "projection_vs_target",
-        Decimal(1),
-    ),
-    (
-        edition_of("2007-09-30"),
-        "section=phl_dept_police",
-        "overtime",
-        "projection_vs_target",
-        Decimal(10),
-    ),
-    (
-        edition_of("2007-09-30"),
-        "section=phl_dept_prisons",
-        "overtime",
-        "projection_vs_target",
-        Decimal(2_000_000),
-    ),
-    (edition_of("2007-09-30"), "section=phl_dept_records", "overtime", "ytd_variance", Decimal(20)),
     (
         edition_of("2007-12-31"),
         "line=administration_and_management|section=phl_dept_human_services",
@@ -695,13 +589,6 @@ SCAN_DIFFERENCE_FAILURES = {
     ),
     (
         edition_of("2008-12-31"),
-        "section=phl_dept_board_of_ethics",
-        "overtime",
-        "projection_vs_adopted",
-        Decimal(-1),
-    ),
-    (
-        edition_of("2008-12-31"),
         "section=phl_dept_managing_directors_office",
         "overtime",
         "ytd_variance",
@@ -800,14 +687,6 @@ SCAN_DIFFERENCE_FAILURES = {
     ),
     (
         edition_of("2012-03-31"),
-        "section=phl_dept_capital_program_office",
-        "overtime",
-        "projection_vs_adopted",
-        Decimal(-1),
-    ),
-    (edition_of("2012-03-31"), FJD, "overtime", "projection_vs_adopted", Decimal(-2_000)),
-    (
-        edition_of("2012-03-31"),
         "section=phl_dept_law",
         "class_100",
         "projection_vs_adopted",
@@ -845,8 +724,6 @@ SCAN_DIFFERENCE_FAILURES = {
     ),
 }
 SCAN_PARENT_FAILURES = {
-    (edition_of("2007-09-30"), FJD, "class_100", "adopted", Decimal(-2_000_000)),
-    (edition_of("2007-09-30"), HEALTH, "positions", "actual_fy1", Decimal(-10)),
     (
         edition_of("2007-09-30"),
         "section=phl_dept_streets",
@@ -854,7 +731,6 @@ SCAN_PARENT_FAILURES = {
         "projection_vs_target",
         Decimal(-145_817),
     ),
-    (edition_of("2007-09-30"), "section=phl_dept_streets", "overtime", "ytd_target", Decimal(10)),
     (edition_of("2007-12-31"), FJD, "class_100", "actual_fy1", Decimal(-30_200_000)),
     (edition_of("2007-12-31"), FJD, "class_100", "actual_fy2", Decimal(-20_000_000)),
     (edition_of("2007-12-31"), FJD, "class_100", "projection", Decimal(100)),
@@ -1142,7 +1018,8 @@ SCAN_PARENT_FAILURES = {
         Decimal(-1),
     ),
     (edition_of("2011-12-31"), FJD, "positions", "projection", Decimal(21)),
-    (edition_of("2012-03-31"), FJD, "overtime", "adopted", Decimal(2_000)),
+    (edition_of("2011-12-31"), FJD, "positions", "projection_vs_adopted", Decimal(-21)),
+    (edition_of("2011-12-31"), FJD, "positions", "projection_vs_target", Decimal(-21)),
     (edition_of("2012-06-30"), HEALTH, "class_100", "projection", Decimal(167_499)),
     (edition_of("2012-06-30"), HEALTH, "class_100", "projection_vs_adopted", Decimal(-167_499)),
     (edition_of("2012-06-30"), HEALTH, "class_100", "projection_vs_target", Decimal(-167_499)),
@@ -1220,30 +1097,30 @@ SCAN_PARENT_FAILURES = {
 # The gaps of each of the 26, as (citywide sums, differences, parent sums). A sum is a gap
 # exactly when a cell it reads holds no number (`gaps_of`).
 SCAN_GAPS = {
-    edition_of("2007-09-30"): (15, 72, 48),
+    edition_of("2007-09-30"): (16, 22, 22),
     edition_of("2007-12-31"): (18, 58, 27),
-    edition_of("2008-03-31"): (1, 6, 4),
-    edition_of("2008-06-30"): (0, 2, 4),
-    edition_of("2008-09-30"): (0, 22, 18),
-    edition_of("2008-12-31"): (5, 26, 21),
-    edition_of("2009-03-31"): (1, 12, 10),
-    edition_of("2009-06-30"): (4, 30, 21),
-    edition_of("2009-09-30"): (8, 11, 5),
-    edition_of("2009-12-31"): (2, 9, 6),
-    edition_of("2010-03-31"): (3, 9, 6),
-    edition_of("2010-06-30"): (6, 14, 7),
-    edition_of("2010-09-30"): (1, 11, 8),
-    edition_of("2010-12-31"): (4, 13, 8),
-    edition_of("2011-03-31"): (5, 11, 7),
-    edition_of("2011-06-30"): (1, 10, 9),
-    edition_of("2011-09-30"): (0, 11, 11),
-    edition_of("2011-12-31"): (1, 15, 16),
-    edition_of("2012-03-31"): (3, 8, 11),
+    edition_of("2008-03-31"): (0, 0, 0),
+    edition_of("2008-06-30"): (0, 0, 0),
+    edition_of("2008-09-30"): (0, 0, 0),
+    edition_of("2008-12-31"): (1, 1, 0),
+    edition_of("2009-03-31"): (0, 0, 0),
+    edition_of("2009-06-30"): (0, 0, 0),
+    edition_of("2009-09-30"): (2, 3, 1),
+    edition_of("2009-12-31"): (1, 1, 0),
+    edition_of("2010-03-31"): (1, 2, 1),
+    edition_of("2010-06-30"): (1, 1, 0),
+    edition_of("2010-09-30"): (1, 8, 8),
+    edition_of("2010-12-31"): (1, 1, 1),
+    edition_of("2011-03-31"): (2, 3, 0),
+    edition_of("2011-06-30"): (1, 1, 0),
+    edition_of("2011-09-30"): (0, 0, 0),
+    edition_of("2011-12-31"): (0, 0, 0),
+    edition_of("2012-03-31"): (2, 6, 10),
     edition_of("2012-06-30"): (0, 2, 6),
     edition_of("2012-09-30"): (0, 0, 0),
     edition_of("2012-12-31"): (1, 2, 0),
     edition_of("2013-03-31"): (1, 2, 0),
-    edition_of("2013-06-30"): (2, 5, 4),
+    edition_of("2013-06-30"): (1, 2, 0),
     edition_of("2013-09-30"): (0, 2, 2),
     edition_of("2013-12-31"): (0, 1, 1),
 }
@@ -1334,9 +1211,9 @@ def test_the_citywide_rows_are_the_exact_sums_of_the_departments() -> None:
     found = outcomes(list(forms), fixture_results(), "departments_add_up")
     assert found == citywide_sums(forms)
     assert Counter(outcome for outcome, _ in found.values()) == {
-        Outcome.PASS: 356,
-        Outcome.FAIL: 26,
-        Outcome.MISSING_OPERAND: 20,
+        Outcome.PASS: 367,
+        Outcome.FAIL: 17,
+        Outcome.MISSING_OPERAND: 18,
     }
     streets = {"phl_dept_streets", "phl_dept_streets_sanitation"}
     for edition in forms:
@@ -1379,6 +1256,25 @@ def test_the_gates_of_the_fixture_editions_pass_with_their_acknowledgments() -> 
     assert covered == {Q4_2014: 8, Q1_2015: 2, Q1_2017: 6, Q2_2017: 10, Q3_2018: 2, Q1_2022: 4}
     files = {file.stem: file for file in repo().acks if file.dataset == TABLE}
     assert {stem: len(file.acknowledgments) for stem, file in files.items()} == {
+        "qcmr_2007_09_30": 1,
+        "qcmr_2008_03_31": 1,
+        "qcmr_2008_06_30": 1,
+        "qcmr_2008_09_30": 6,
+        "qcmr_2008_12_31": 5,
+        "qcmr_2009_03_31": 5,
+        "qcmr_2009_06_30": 1,
+        "qcmr_2009_09_30": 2,
+        "qcmr_2010_03_31": 8,
+        "qcmr_2010_09_30": 1,
+        "qcmr_2010_12_31": 5,
+        "qcmr_2011_03_31": 5,
+        "qcmr_2011_09_30": 5,
+        "qcmr_2011_12_31": 6,
+        "qcmr_2012_03_31": 4,
+        "qcmr_2013_03_31": 2,
+        "qcmr_2013_06_30": 2,
+        "qcmr_2013_09_30": 2,
+        "qcmr_2013_12_31": 2,
         "qcmr_2014_06_30": 8,
         "qcmr_2014_09_30": 2,
         "qcmr_2016_09_30": 6,
@@ -1429,9 +1325,9 @@ def test_a_parent_that_misses_its_sub_blocks_warns_and_stops_nothing() -> None:
         gaps = gaps_of(table_of(edition), results[edition])
         assert gaps == SCAN_GAPS.get(edition, (0, 0, 0)), edition
     assert Counter(outcome for outcome, _ in found.values()) == {
-        Outcome.PASS: 1_122,
-        Outcome.FAIL: 23,
-        Outcome.MISSING_OPERAND: 61,
+        Outcome.PASS: 1_158,
+        Outcome.FAIL: 20,
+        Outcome.MISSING_OPERAND: 28,
     }
     gate = checked_fixtures()[Q1_2015].gate
     assert gate.passed
@@ -1477,15 +1373,12 @@ def test_the_scans_of_table_o3_are_parsed_once_their_pages_are_read() -> None:
         (document,) = each.parsed
         assert document.doc.sha256 == each.version.sha256, name
         assert (Severity.BLOCK, "not_parsed", f"{sha8}:{TABLE}") not in codes, name
-        assert not each.gate.passed, name
+        assert each.gate.passed, render_text(each.report, each.gate)
     assert len([name for name in gated if name not in read]) == 22
-    stops = {
-        name: Counter(f.code for f in gated[name].gate.findings if f.severity is Severity.BLOCK)
-        for name in read
-    }
-    assert stops == {
-        "qcmr:2007-09-30:none": {"unpinned_value": 266, "unreadable_cell": 95},
-        "qcmr:2011-03-31:none": {"unpinned_value": 43, "unreadable_cell": 11, "blank_cell": 2},
-        "qcmr:2012-06-30:none": {"unpinned_value": 9, "blank_cell": 6},
-        "qcmr:2012-09-30:none": {"unpinned_value": 28},
+    covered = {name: len(gated[name].gate.covered) for name in read}
+    assert covered == {
+        "qcmr:2007-09-30:none": 1,
+        "qcmr:2011-03-31:none": 5,
+        "qcmr:2012-06-30:none": 0,
+        "qcmr:2012-09-30:none": 0,
     }
