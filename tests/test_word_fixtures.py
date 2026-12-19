@@ -143,7 +143,7 @@ def test_each_word_fixture_regenerates_byte_identical(tmp_path: Path) -> None:
 def test_each_word_fixture_is_the_text_render_fixture_writes_of_its_page() -> None:
     held = {series: held_fixtures(series) for series in ("qcmr", "bib")}
     assert {series: len(names) for series, names in held.items()} == {
-        "qcmr": 168 + 103 + 92 + 100 + 104 + 40,
+        "qcmr": 168 + 103 + 92 + 100 + 104 + 54,
         "bib": 146,
     }
     assert sum(map(len, held.values())) == len(list(FIXTURES.glob("*.py")))

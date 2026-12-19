@@ -34,14 +34,17 @@ class O3ScanRun:
     rows: int | None
 
 
-# S8-H: three of the 26 scans, read from their archived Textract envelopes. FY2008 Q1 stands
-# upright (turn 0), prints "Full-Time Positions (1)", and OCR reads "Hlth." as "Hith." on page
-# 32, so it builds no table. FY2011 Q3 is the in-year form on its side, and FY2012 Q4 the
-# year-end form, with Chronic Disease Control. Both print Streets' five divisions in italics,
-# "(See footnote above)" under three of them, and Sanitation apart (fact 21). `rows` is None for
-# an edition whose words build no table.
+# S8-H: four of the 26 scans, read from their archived Textract envelopes. FY2008 Q1 stands
+# upright (turn 0), prints "Full-Time Positions (1)", OCR reads "Hlth." as "Hith." on page 32 and
+# the comma of its title's date as a point on pages 25, 27 and 33. FY2011 Q3 is the in-year form
+# on its side, and FY2012 Q4 the year-end form, with Chronic Disease Control. The three print
+# Streets' five divisions in italics, "(See footnote above)" under three of them, and Sanitation
+# apart (fact 21). FY2013 Q1 prints the Non-Rep/Exempt Compensation Package as a block of its
+# heading and Class 100 Total alone, on page 36. `rows` is None for an edition whose words build
+# no table.
 SCAN_RUNS = (
-    O3ScanRun("qcmr:2007-09-30:none", tuple(range(25, 36)), 0, "in_year", None),
+    O3ScanRun("qcmr:2007-09-30:none", tuple(range(25, 36)), 0, "in_year", 292),
     O3ScanRun("qcmr:2011-03-31:none", tuple(range(20, 32)), 90, "in_year", 316),
     O3ScanRun("qcmr:2012-06-30:none", tuple(range(20, 37)), 90, "year_end", 320),
+    O3ScanRun("qcmr:2012-09-30:none", tuple(range(23, 37)), 90, "in_year", 318),
 )
