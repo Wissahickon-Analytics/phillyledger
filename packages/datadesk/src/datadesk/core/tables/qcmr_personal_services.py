@@ -19,10 +19,11 @@ section of its parent, listed with the years it prints (QOBL-Q14). The positions
 counts under the dollar captions, so a row override gives them their unit (QOBL-Q27).
 """
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 from datetime import date
 from decimal import Decimal
+from itertools import pairwise
 from re import compile
 from typing import assert_never
 
@@ -128,13 +129,40 @@ _MEANINGS: tuple[tuple[str, Meaning], ...] = (
     ("projection_vs_adopted", Derived(How.DIFFERENCE, of=("adopted", "projection"))),
     ("projection_vs_target", Derived(How.DIFFERENCE, of=("target", "projection"))),
 )
-# QOBL-Q12: the three metric rows of every block, in print order, each with its key part.
+# QOBL-Q12: the three metric rows of every block, in print order, each with its key part and
+# its labels. ENT-Q06: Textract misreads them on the scans of FY2008 Q2 and FY2014 Q2, which
+# print each one as the text editions do, and each misreading after the first label holds in
+# the words of those two files alone.
 _METRICS = (
-    ("positions", "Full-Time Positions"),
-    ("class_100", "Class 100 Total Oblig./Approp."),
-    ("overtime", "Class 100 Overtime Oblig./Approp."),
+    (
+        "positions",
+        (
+            "Full-Time Positions",
+            "Fuß-Time Positions",
+            "Full-Timo Positions",
+            "Ful-Time Positions",
+            "Fuß-Tlme Positions",
+        ),
+    ),
+    (
+        "class_100",
+        (
+            "Class 100 Total Oblig./Approp.",
+            "Class 100 Total Obilg./Approp.",
+            "Class 100 Total Obtig./Approp.",
+        ),
+    ),
+    (
+        "overtime",
+        (
+            "Class 100 Overtime Oblig./Approp.",
+            "Class 100 Overtimo Oblig./Approp.",
+            "Class 100 Overtime Oblig./Aporop.",
+        ),
+    ),
 )
 _POSITIONS = (("metric", "positions"),)
+_CLASS_100_ALONE = frozenset({RowKey.of(line="non_rep_exempt_compensation_package")})
 
 
 def measures(era: Era, scope: Scope) -> MeasureSet:
@@ -163,9 +191,10 @@ def block_schema(sections: RowSchema) -> RowSchema:
 
     Each section gives a heading row, with the section's key, labels and entity, and a row of
     each metric, keyed by the section's key and ``metric``, which matches only inside the
-    section's block. A metric row has its section's kind, and its parent is the same metric's
-    row of the section's parent, or of the schema's root for a section with no parent. The
-    root's own metric rows have no parent, and no heading has one.
+    section's block. A section that prints Class 100 Total alone, as FY2013 Q1's Non-Rep/Exempt
+    Compensation Package, gives that one metric row. A metric row has its section's kind, and
+    its parent is the same metric's row of the section's parent, or of the schema's root for a
+    section with no parent. The root's own metric rows have no parent, and no heading has one.
 
     Parameters
     ----------
@@ -175,7 +204,7 @@ def block_schema(sections: RowSchema) -> RowSchema:
     Returns
     -------
     RowSchema
-        The heading and the three metric rows of each section, in file order, with no root.
+        The heading and the metric rows of each section, in file order, with no root.
     """
     rows: list[RowDef] = []
     for section in sections.rows:
@@ -188,13 +217,14 @@ def block_schema(sections: RowSchema) -> RowSchema:
             entity=section.entity,
         )
         rows.append(heading)
-        for metric, label in _METRICS:
+        alone = section.key in _CLASS_100_ALONE
+        for metric, labels in _METRICS[1:2] if alone else _METRICS:
             parent = None if above is None or section.key == above else _of(above, metric)
             rows.append(
                 RowDef(
                     _of(section.key, metric),
                     section.kind,
-                    (label,),
+                    labels,
                     parent=parent,
                     within=section.key,
                     presence=section.presence,
@@ -245,15 +275,16 @@ _LAYOUT = Layout(TABLE, ERAS, _BODY)
 
 
 @dataclass(frozen=True, slots=True)
-class _Opens:
-    """A Full-Time Positions line, which opens a block below its heading."""
+class _Metric:
+    """A metric line, which may open a block below its heading."""
 
     line: Line
+    metric: str
 
 
 @dataclass(frozen=True, slots=True)
 class _Row:
-    """Any other metric line, or any line that ends in a value, which a heading never holds."""
+    """Any other line that ends in a value, which a heading never holds."""
 
     line: Line
 
@@ -265,39 +296,56 @@ class _Plain:
     line: Line
 
 
-_Read = _Opens | _Row | _Plain
+_Read = _Metric | _Row | _Plain
 
 
 def _read(line: Line) -> _Read:
     """Return what a body line is, read from its label with the line number taken off."""
     text = normalize_label(split_line_prefix(line, _LINE_NO)[1].text)
     metric = next(
-        (key for key, label in _METRICS if f"{text} ".startswith(f"{normalize_label(label)} ")),
+        (
+            key
+            for key, labels in _METRICS
+            for label in labels
+            if f"{text} ".startswith(f"{normalize_label(label)} ")
+        ),
         None,
     )
-    if metric == "positions":
-        return _Opens(line)
-    if metric is not None or has_values(line):
+    if metric is not None:
+        return _Metric(line, metric)
+    if has_values(line):
         return _Row(line)
     return _Plain(line)
 
 
-def _notes(lines: Sequence[Line], names: frozenset[str]) -> tuple[Line, ...]:
+def _notes(lines: Sequence[Line], names: Mapping[str, frozenset[str]]) -> tuple[Line, ...]:
     """Return the body lines that are notes: every line with no value that heads no block.
 
-    The lines with no value since the last metric row wait. A Full-Time Positions line takes
-    the longest run of them, counted from the line right above it, that a section's name
-    matches as its heading, so a heading that wraps over two lines is whole (shape 5). Every
-    other waiting line is a note, as the line of a FY2026 note that opens with no mark (fact 20).
-    When no run matches, the line right above stays a row, and `match_rows` gives it its
-    ``unknown_row``. Lines still waiting at the end, below TOTAL GENERAL FUND, are notes.
+    The lines with no value since the last metric row wait. A metric line takes the longest run
+    of them, counted from the line right above it, that names a section whose block that metric
+    opens, as its heading, so a heading that wraps over two lines is whole (shape 5). Full-Time
+    Positions opens every block but one that prints Class 100 Total alone. Every other waiting
+    line is a note, as the line of a FY2026 note that opens with no mark (fact 20). When no run
+    matches above Full-Time Positions, the line right above stays a row, and `match_rows` gives
+    it its ``unknown_row``. Lines still waiting at the end, below TOTAL GENERAL FUND, are notes.
+
+    Parameters
+    ----------
+    lines : Sequence[Line]
+        The body lines of every page, in order.
+    names : Mapping[str, frozenset[str]]
+        The heading names of the edition's sections by the metric that opens their block, as
+        `_names` gives them.
     """
     notes: list[Line] = []
     waiting: list[Line] = []
     for line in lines:
         match _read(line):
-            case _Opens():
-                notes += waiting[: len(waiting) - _heading_size(waiting, names)]
+            case _Metric(metric=metric):
+                size = _heading_size(waiting, names.get(metric, frozenset()))
+                if metric == "positions" and not size:
+                    size = min(len(waiting), 1)
+                notes += waiting[: len(waiting) - size]
                 waiting = []
             case _Row():
                 notes += waiting
@@ -312,7 +360,7 @@ def _notes(lines: Sequence[Line], names: frozenset[str]) -> tuple[Line, ...]:
 def _heading_size(waiting: Sequence[Line], names: frozenset[str]) -> int:
     """Return how many of the last waiting lines make the block's heading.
 
-    That is the longest run that a section's name matches, else one, or none when none waits.
+    That is the longest run that one of `names` matches, or none.
     """
     for size in range(len(waiting), 0, -1):
         words = tuple(
@@ -321,11 +369,11 @@ def _heading_size(waiting: Sequence[Line], names: frozenset[str]) -> int:
         label = parse_label((), words)
         if label.norm in names or label.squash in names:
             return size
-    return min(len(waiting), 1)
+    return 0
 
 
 def _without_notes(
-    pages: Sequence[PageLines], names: frozenset[str]
+    pages: Sequence[PageLines], names: Mapping[str, frozenset[str]]
 ) -> tuple[tuple[PageLines, ...], tuple[Line, ...]]:
     """Return the pages with their notes taken out, and the notes, read across every page."""
     body = tuple(line for page in pages for line in slice_body(page.lines, _BODY)[1])
@@ -347,15 +395,19 @@ def _with_notes(cut: CutPages, notes: Sequence[Line]) -> CutPages:
     return replace(cut, pages=pages)
 
 
-def _names(schema: RowSchema) -> frozenset[str]:
-    """Return each heading label of a schema, normalized and squashed, as `match_rows` reads."""
-    norms = {
-        normalize_label(text)
-        for row in schema.rows
-        if row.kind is RowKind.HEADING
-        for text in row.labels
-    }
-    return frozenset({*norms, *(squash(norm) for norm in norms)})
+def _names(schema: RowSchema) -> dict[str, frozenset[str]]:
+    """Return each heading label of a schema by the metric that opens its block.
+
+    A block opens at the metric row right after its heading in `block_schema`. Each label is
+    normalized and squashed, as `match_rows` reads it.
+    """
+    names: dict[str, set[str]] = {}
+    for heading, first in pairwise(schema.rows):
+        if heading.kind is RowKind.HEADING:
+            norms = {normalize_label(text) for text in heading.labels}
+            opens = names.setdefault(dict(first.key.parts)["metric"], set())
+            opens |= {*norms, *(squash(norm) for norm in norms)}
+    return {metric: frozenset(found) for metric, found in names.items()}
 
 
 _FISCAL_YEAR = compile(r"(?:FISCAL\s+YEAR|FY)\s+(\d{4})(?!\d)")
