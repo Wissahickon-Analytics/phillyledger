@@ -752,3 +752,15 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   from their archived envelopes, with the scans' results as Textract gives them today.
   `docs/deviations/step-08.md` lists each change. `qcmr_personal_services.py` grows by 17 lines,
   most of them comments on the scans' captions, and the kit's `columns.py` by 2.
+- **S8-H, round B: every scan's words bind Table O-3** (December 19, 2026,
+  `step-08/h-scans-o3`). A row of a rows file takes `[[row.edition_labels]]`, a spelling that
+  holds in the files it names alone, and Table O-3 binds `Hith.` with it in the 17 scans that
+  print it. Textract's misreadings of the metric labels on FY2008 Q2 and FY2014 Q2 are further
+  labels of every block, FY2008 Q1's title reads `30.` as `30,`, and FY2013 Q1's Non-Rep/Exempt
+  Compensation Package is a block of Class 100 Total alone that TOTAL GENERAL FUND adds, a call
+  the owner may overturn. All 26 scans build Table O-3, and FY2008 Q2 alone still stops on its
+  words: `FY 08` for `FY 06` over a prior year on pages 26, 27 and 31. Fourteen word fixtures of
+  FY2013 Q1 are in, written on purpose. The 50 text editions parse to the same rows, cells and
+  findings as at `d5d8349`. No gate of the 26 passes, since no reading is written yet.
+  `qcmr_personal_services.py` grows by 35 lines, 20 of them the metric labels, to 345 against
+  an estimate of 170; `rowschemas.py` by 10 and `loaders/rows.py` by 15.

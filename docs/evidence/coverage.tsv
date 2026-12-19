@@ -98,7 +98,7 @@ ENT-Q02	DATA:RowSchema	Two RowDefs with disjoint periods; labels come from each 
 ENT-Q03	datadesk.core.tables.rtt.split_zones	Property and location zones are separate table instances with separate schemas.
 ENT-Q04	checkedtables.rows.match_rows	Block context separates the two "Other Services" rows; marks are not needed.
 ENT-Q05	DATA:RowSchema	Edition-bound labels (RowDef label with editions) for HOTEL TAX and the 2020-06 PILOT row.
-ENT-Q06	DATA:RowSchema	OCR spellings of table lines are edition-bound labels; OCR spellings of departments are registry aliases with an editions list. Never global.
+ENT-Q06	DATA:RowSchema	OCR spellings of table lines are edition-bound labels ([[row.edition_labels]]); OCR spellings of departments are registry aliases with an editions list. Never global, but for Table O-3's metric labels, which are code: their misreadings on FY2008 Q2 and FY2014 Q2 are labels of every block, and a held test pins the scans that print each (S8-H).
 ENT-Q07	checkedtables.text.parse_label	Marks split off with parse_label and kept as a field.
 ENT-Q08	checkedtables.text.split_line_prefix	Leading line numbers leave the line before lanes are found, by the table's declared prefix.
 ENT-Q09	checkedtables.rows.Truncation	UNIQUE_PREFIX on the City schema; an ambiguous prefix is a finding.
@@ -270,7 +270,7 @@ QCASH-Q61	datadesk.core.watch.plan_watch	Expected editions come from the catalog
 QOBL-Q01	checkedtables.pages.find_runs	Header band predicate "TABLE O-2" or "TABLE O-3", exact code.
 QOBL-Q02	checkedtables.text.normalize_space	NBSP collapses before band matching.
 QOBL-Q03	checkedtables.pages.only_run	Every run is returned; the contents page is outside the header band, and two runs are a finding.
-QOBL-Q04	datadesk.core.fetch.qcmr_period	Period end to fiscal quarter; Sep and Dec belong to the next FY.
+QOBL-Q04	datadesk.core.fetch.qcmr_period	Period end to fiscal quarter; Sep and Dec belong to the next FY. A title's comma after the day that OCR reads as a point reads as the comma (qcmr_common.period_findings, S8-H).
 QOBL-Q05	datadesk.core.listings.parse_listing	Infographics skipped by title.
 QOBL-Q06	datadesk.core.fetch.confirm_period	Printed and listed period disagree: rejection unless a PRINTED_PERIOD note exists.
 QOBL-Q10	datadesk.core.watch.plan_watch	Missing O-3 quarters are gaps in the watch pull request.

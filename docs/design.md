@@ -3115,8 +3115,15 @@ class RegistryLabels:
 
 
 @dataclass(frozen=True, slots=True)
+class EditionLabel:                  # a spelling that holds in the files it names alone
+    label: str                       # "Early Childhood, Youth & Women's Hith." (ENT-Q06)
+    editions: tuple[Sha256, ...]     # one or more; ValueError for none
+
+
+@dataclass(frozen=True, slots=True)
 class SchemaLabels:
     labels: tuple[str, ...]          # a table line's own labels: "Civilian", "TOTAL ALL FUNDS"
+    edition_labels: tuple[EditionLabel, ...] = ()   # [[row.edition_labels]], section 5.1
 
 
 @dataclass(frozen=True, slots=True)
@@ -3147,15 +3154,16 @@ class RowSchemaSource:
 def schema_for(source: RowSchemaSource, version: DocumentVersion, reg: Registry) -> RowSchema: ...
     # keeps RowDefs with no periods or a period that holds the edition's period end, and whose
     # `absent_editions` do not name its sha (MSCH-Q23); fills an entity row's labels from
-    # labels_for() and the row's `forms` templates ("{name} Total", "{name} - Total", QPOS-Q37)
+    # labels_for() and the row's `forms` templates ("{name} Total", "{name} - Total", QPOS-Q37);
+    # a table line's labels, then each of its edition labels that names the sha (ENT-Q06)
 
 
 # datadesk/shell/loaders/rows.py: in the shell (section 4), and listed here beside its values
 def load_row_schema(table: str, toml_text: str) -> RowSchemaSource | Refused: ...
     # strict pydantic models private to the module read the file's own keys, then each [[row]]
-    # on its own, which gives its first problem; a [[row]] with `entity` and `labels` is
-    # refused: one home per spelling (change 11). The four short forms of a row are in
-    # section 5.1
+    # on its own, which gives its first problem; a [[row]] with `entity` and `labels` or
+    # `edition_labels` is refused: one home per spelling (change 11). The four short forms of a
+    # row are in section 5.1
 
 
 # datadesk/core/measures.py
@@ -4774,6 +4782,14 @@ cash grids prints above the subtotal it adds into (step 8, S8-D). `since` and
 keeps `periods`, where `""` is an open end, as City Representative does. `since` or `until`
 beside `periods` is refused, and so is `""` as either one.
 
+A row of the table's own labels may also hold `[[row.edition_labels]]`, each a `label` and the
+`editions` it holds in, by sha. The label joins the row's labels in those files alone, as an
+`[[alias]]` with `editions` does for an entity (section 7.2). It is how an OCR spelling of a
+table line binds, never as a label of every edition (ENT-Q06, QCASH-Q25, WAGE-Q43). An edition
+label that names no file is refused, and a row that names an entity holds none, since the
+registry spells it. Table O-3 binds `Early Childhood, Youth & Women's Hith.` this way in the 17
+scans whose words print it, where the page prints `Hlth.` (step 8, S8-H).
+
 The file holds the rows of the 76 editions, FY2008 Q1 to FY2026 Q4: the 26 scans and the 50
 text editions. A row that every one of them prints has no periods. Another row's period starts
 on the first day of the first quarter that prints it and ends on the last day of the last
@@ -5496,7 +5512,7 @@ There are four kinds of era, and each lives in one place.
 | Kind of era | Lives in | Chosen by | Cross-check |
 |---|---|---|---|
 | Column layout | `ERAS` tuple in the table module | printed captions: `signature` all present, `excludes` all absent | `expected` date range; a mismatch is a BLOCK finding, fixed by widening the range in code |
-| Row set and labels | `periods`, or `since` and `until` for one span, and `absent_editions` in `datadesk/data/rows/<table>.toml`; entity spellings in the registry | the edition's period and sha, in `schema_for` | `match_rows` fails on unknown, missing and duplicate rows |
+| Row set and labels | `periods`, or `since` and `until` for one span, `absent_editions` and a line's `edition_labels` in `datadesk/data/rows/<table>.toml`; entity spellings in the registry | the edition's period and sha, in `schema_for` | `match_rows` fails on unknown, missing and duplicate rows |
 | Line repairs and style rules | a named `Period` or a (fiscal year, fund) constant in the table module | the edition's period | a repair outside its window does not run |
 | Word source | `WordSourcePlan` records | the document sha and page | `compare_sources` where a record asks for it |
 
@@ -5573,20 +5589,22 @@ off as a line prefix, before the cut (step 8, shape 5):
 
 ```python
 # datadesk/core/tables/qcmr_personal_services.py
-_Read = _Opens | _Row | _Plain     # Full-Time Positions | another metric or a valued line | the rest
+_Read = _Metric | _Row | _Plain    # a metric line | another valued line | the rest
 
 
-def _notes(lines: Sequence[Line], names: frozenset[str]) -> tuple[Line, ...]:
-    """The value-less lines since the last metric row wait. Full-Time Positions takes the longest
-    run of them, counted up from the line above it, that a section's name matches as its
-    heading; every other waiting line is a note. With no match the line above stays a row, and
-    match_rows gives its unknown_row. Lines still waiting at the end are notes."""
+def _notes(lines: Sequence[Line], names: Mapping[str, frozenset[str]]) -> tuple[Line, ...]:
+    """The value-less lines since the last metric row wait. A metric line takes the longest run
+    of them, counted up from the line above it, that names a section whose block that metric
+    opens as its heading; every other waiting line is a note. Full-Time Positions opens every
+    block but one that prints Class 100 Total alone. With no match above Full-Time Positions the
+    line above stays a row, and match_rows gives its unknown_row. Lines still waiting at the end
+    are notes."""
 
 
 def block_schema(sections: RowSchema) -> RowSchema:
     """Each section of the rows file gives a HEADING row and a row of each metric, keyed
     section and metric, `within` the section, whose parent is the same metric of the section's
-    parent or of the root."""
+    parent or of the root. A section that prints Class 100 Total alone gives that one row."""
 ```
 
 The notes leave the body before the lanes are found, so no note seeds a lane, and go back to
@@ -5607,7 +5625,14 @@ Budget` (from FY2013 Q2) are the target. The sideways page number, which OCR rea
 or `I`, is a line prefix. Through FY2013 Sanitation prints as a department of its own and
 Streets as the sum of five divisions in italics, `BREAKDOWN` lines under Streets, and
 `(See footnote above)` under a division's Overtime row is a note. FY2009 Q4 and FY2010 Q4 print
-the in-year form.
+the in-year form. Each scan's words bind its rows. Textract's misreadings of the metric labels
+on FY2008 Q2 and FY2014 Q2, such as `Fuß-Time Positions` and `Oblig./Aporop.`, are labels of
+every block, and its `Hith.` for `Hlth.` in 17 scans is an edition label (section 5.1, ENT-Q06).
+A title that OCR reads `SEPTEMBER 30. 2007`, with a point for the comma after the day, prints
+the period end (QOBL-Q04). On page 36 FY2013 Q1 prints the Non-Rep/Exempt Compensation Package
+above TOTAL GENERAL FUND, as a block of its heading and Class 100 Total alone. It is a section of
+that quarter, and the total adds it. FY2008 Q2 still stops: on pages 26, 27 and 31 the page
+prints `FY 06` over the prior year's actual and Textract reads `FY 08`, a wrong digit.
 
 Unlabeled subtotal on QCMR cash (QCASH-Q27). The dossier read Current Year Appropriation as a
 line that prints amounts and no label. It prints its label on every page seen, scans included,
@@ -6611,7 +6636,7 @@ kit size report that CI prints does.
 | `core/fetch.py` | `confirm_period`, `plan_fetch` | 230 |
 | `core/index.py` | archive index parse, render, add | 100 |
 | `core/records.py` | record types, `records_for`, `unused_records`, `drop_noted_lines`, `illegible_pages`, `declared_run`, `blank_cells`, `label_printed` | 273 |
-| `core/rowschemas.py` | `RegistryLabels`, `SchemaLabels`, `RowSource`, `RowSchemaSource`, `schema_for` with registry labels and forms | 67 |
+| `core/rowschemas.py` | `RegistryLabels`, `EditionLabel`, `SchemaLabels`, `RowSource`, `RowSchemaSource`, `schema_for` with registry labels, forms and edition labels | 77 |
 | `core/registry/model.py` | entity, alias, relation and resolution types, `MatchedBy` | 120 |
 | `core/registry/resolve.py` | `resolve`, `resolve_fund`, `labels_for`, `normalize_printed_code` | 190 |
 | `core/registry/lint.py` | `lint_registry` | 170 |
@@ -6659,7 +6684,7 @@ kit size report that CI prints does.
 | `shell/ports.py` | the six protocols, the conditions, `PreconditionFailed`, `EffectError`, `IntegrityError`, `Rendered`, `Deps`, `given` | 80 |
 | `shell/settings.py` | `Settings`, `ReleaseSettings`, `TextractSettings`, `load_settings(environ)`, `load_release_settings(environ)`, `load_textract_settings(environ)`, `hide_keys` | 50 |
 | `shell/gather.py` | `gather_repo` | 110 |
-| `shell/loaders/rows.py` | `load_row_schema`, its private pydantic models and the four short forms of a row | 152 |
+| `shell/loaders/rows.py` | `load_row_schema`, its private pydantic models and the four short forms of a row | 167 |
 | `shell/loaders/registry.py` | `load_registry` and its private pydantic models | 135 |
 | `shell/loaders/catalog.py` | `load_catalog` and its private pydantic models | 105 |
 | `shell/loaders/records.py` | `load_records` and its private pydantic models | 97 |
@@ -6994,7 +7019,8 @@ the 438 inherent quirks of `docs/evidence/coverage.tsv`, with the number each ca
 Why the large ones are not catch-alls:
 
 - `DATA:RowSchema` (42) is data, not code. Each quirk is one or two lines in one table's file. It
-  is a label for a table line, a period bound, an edition-bound spelling or a form template. The file
+  is a label for a table line, a period bound, an edition-bound spelling (`[[row.edition_labels]]`)
+  or a form template. The file
   has one shape and no options, and the lint rejects overlaps. Department spellings moved out of
   it into the registry (change 11), which is why it fell from 46.
 - `DATA:Acknowledgment` (33) is one record per printed source fault, with an exact key and

@@ -570,11 +570,48 @@ to `docs/plans/step-08.md`.
   misspellings take aliases scoped to the one file that prints each: `Office of Housing &
   Community Dov.` in FY2008 Q1, `Sherlff` in FY2011 Q2 and `Board of L & 1 Review` in FY2012 Q3,
   each checked on a 200 dpi crop. Section 7.2.
-- **18 scans' Table O-3 stays blocked** (S8-H, hard rule 4). Sixteen scans print `Early
-  Childhood, Youth & Women's Hlth.`, a sub-block line of Public Health, and Textract reads it
-  `Hith.`. A line label of a rows file holds in every edition, so it cannot take an edition's
-  misspelling (follow-up 13 of pull request 112), and those 16 stop on `unknown_row`. FY2008 Q2
-  stops on misread metric labels (`Fuß-Time Positions`) and on three pages whose caption of
-  `actual_fy2` reads `FY 08` for `FY 06`, FY2008 Q1 also on its title's `30.`, FY2014 Q2 also on `Aporop.`, and FY2013
-  Q1 on a `Non-Rep/Exempt Compensation Package` block with no Full-Time Positions, which shape 5
-  reads as a note and so gives Zoning two Class 100 rows. The eight others build Table O-3.
+- **A table line takes an edition label** (S8-H, ENT-Q06). A row of a rows file that holds the
+  table's own labels may hold `[[row.edition_labels]]`, each a `label` and the shas of the files
+  it holds in, and `schema_for` adds it to the row's labels in those files alone, as an
+  `[[alias]]` with `editions` does for an entity. The change is one value type, `EditionLabel`,
+  one field of `SchemaLabels`, three lines of `schema_for` and a private model of the rows
+  loader, which refuses an edition label that names no file and one on a row that names an
+  entity. Table O-3 uses it for `Early Childhood, Youth & Women's Hith.`: the 17 scans whose
+  words print it are named by sha, and crops at 200 dpi of four of them show `Hlth.`. Taking the
+  label away stops FY2008 Q1 on `unknown_row` again. Sections 3.2, 5.1, 6.1 and 13.
+- **Textract's misreadings of the three metric labels are labels of every block** (S8-H). The
+  metric labels come from `_METRICS` in `qcmr_personal_services`, not from the rows file, so an
+  edition label cannot reach them. FY2008 Q2 prints `Full-Time Positions`, `Class 100 Total
+  Oblig./Approp.` and `Class 100 Overtime Oblig./Approp.` in faint ink, and Textract reads
+  `Fuß-Time Positions`, `Full-Timo Positions`, `Ful-Time Positions`, `Fuß-Tlme Positions`,
+  `Obilg.`, `Obtig.` and `Overtimo`; FY2014 Q2 prints `Approp.` on page 35 and Textract reads
+  `Aporop.`. Each is a further label of its metric, with a comment naming the two scans, as S8-G
+  did for `Flax Cash Payments`, and is listed with follow-up 13 of pull request 112. A held test
+  reads the words of all 76 editions and pins the pages of the scans that print each spelling;
+  the cached words show none in a text edition. Section 6.2.
+- **A title's comma that OCR reads as a point prints the period end** (S8-H, QOBL-Q04). On
+  pages 25, 27 and 33 of FY2008 Q1 Textract reads `SEPTEMBER 30, 2007` as `SEPTEMBER 30. 2007`.
+  `period_findings` reads a point between the day and a four-digit year as the comma, and every
+  other date still stops its page; Table O-2 shares the rule and only gains. Section 6.2.
+- **FY2013 Q1's Non-Rep/Exempt Compensation Package is a section of its own** (S8-H, a choice of
+  the build that the owner may overturn). Page 36, drawn at 200 dpi, prints the package as a
+  block above TOTAL GENERAL FUND: its heading and one row, Class 100 Total Oblig./Approp., zero
+  in eight columns, 3,400,000 projected and (3,400,000) in both differences, with no positions
+  and no overtime row. TOTAL GENERAL FUND adds it: with it the departments' projection sums to
+  1,338,136,186, the total's, and every Class 100 sum of `departments_add_up` passes, where
+  without it three would fail by 3,400,000. The build gives it Table O-2's line,
+  `line=non_rep_exempt_compensation_package`, for FY2013 Q1 alone, and `block_schema` gives it
+  the Class 100 row alone, so its heading opens a block at Class 100 Total and Zoning keeps one
+  Class 100 row. The other choice is to read the block as a note, which leaves TOTAL GENERAL
+  FUND 3,400,000 over its departments in three columns, each needing an acknowledgment.
+  Section 6.2.
+- **One scan's Table O-3 stays blocked on its words** (S8-H, hard rule 4). Round A left 18 scans
+  blocked on words. This round binds what the words say: `Hith.` in 17 scans as an edition
+  label, the metric misreadings of FY2008 Q2 and FY2014 Q2 as further labels, FY2008 Q1's
+  `30.` in its title, and FY2013 Q1's package as a block of its own, each in an entry above.
+  All 26 scans now build Table O-3, and the 50 text editions parse to the same rows, cells and
+  findings as at `d5d8349`. FY2008 Q2 still stops on `heading_mismatch`: on pages 26, 27 and 31
+  the page prints `FY 05 / FY 06 / FY 07` over the prior years' actuals, as a 200 dpi drawing
+  shows, and Textract reads `FY 08` for `FY 06`, a wrong digit that no spelling binds. It waits
+  for the owner. Every scan's gate also stops on cells that need a reading, which this round
+  does not write. Section 6.2.
