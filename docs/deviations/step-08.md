@@ -615,3 +615,55 @@ to `docs/plans/step-08.md`.
   shows, and Textract reads `FY 08` for `FY 06`, a wrong digit that no spelling binds. It waits
   for the owner. Every scan's gate also stops on cells that need a reading, which this round
   does not write. Section 6.2.
+- **The scans' Table O-3 takes readings and blank notes** (S8-H, hard rule 4). Round C queued
+  1,712 cells of the 25 scans that parse: each number under the floor that no exact check pins,
+  each cell Textract read as no number, and each blank cell. Haiku readers read each cell blind,
+  from a crop with no OCR text, and an Opus reader took a blind second look at each cell they
+  could not settle or read with other digits. Round D decides each cell by rule and writes 1,173
+  readings, 80 null readings and 29 `BLANK_CELL` notes, and 430 cells take no record, since a
+  passing exact check pins Textract's value once the others are in (decision 46). A reading
+  records the crop's number only when a reader saw Textract's very text, or a lone o for 0
+  (decision 34). A null reading's reason says what the readers saw and names a blind reader's
+  differing number. No correction is written. A passing check proves four FY2008 Q1 cells at
+  Textract's value though a first reader wrote other digits: Mural Arts' Class 100 year-to-date
+  target 148,596 (read 148,598), Homeless Services' overtime year-to-date actual 196,372
+  (186,372), Public Health's Administration & Support positions variance 1 (7) and Revenue's
+  Class 100 target 12,826,474 (12,828,474). FY2008 Q2 takes none, since its headings stop its
+  parse. Sections 2 and 9.
+- **A number read with a point in Table O-3 is a null reading** (S8-H, a choice of the build
+  that the owner may overturn). Table O-3 prints whole numbers. Outside FY2008 Q1, eleven cells
+  read with a point in a comma's place: in three the readers read a point where Textract read a
+  comma (FY2011 Q1's `6.604` and `350.988`, FY2011 Q2's `2,642.223`), and in eight Textract and
+  the readers both read a point (six in FY2011 Q1, two in FY2014 Q1). A reading of the point
+  form publishes a value a thousand times too small: before this rule, FY2011 Q1's difference
+  checks failed by exactly the comma form less the point form. A reading of the comma form
+  records what no reader saw, so it would be a correction. The build writes a null reading with
+  the comma form in its reason, so the cell publishes no value until the owner corrects it
+  (decision 36). The other choice is a correction of each now. Sections 2 and 9.
+- **The City's own sums in Table O-3 of the scans take acknowledgments** (S8-H, a choice of the
+  build that the owner may overturn). With the readings in, 64 exact `BLOCK` checks fail in 19
+  of the 25 scans: 30 citywide sums and 34 printed differences. Each was drawn at 200 dpi, and
+  each takes one acknowledgment of kind `source_arithmetic`, reviewed by S8-H, in
+  `data/acks/qcmr_personal_services/`, as S8-C and S8-G wrote theirs. Five groups, 28 failures,
+  share a root: Streets' General Support prints 145,666 as its overtime target less projection
+  from FY2008 Q1 to FY2009 Q4 while its projection moves, Early Childhood prints 46,747 as its
+  overtime variance in FY2011 Q1 to Q3, Law prints 2,673,618 and 4,127,977 as its Class 100
+  differences in FY2012 Q1 to Q3, and TOTAL GENERAL FUND's overtime variance is 1,066 off in
+  FY2011 Q2 and Q3 and its overtime difference 3,000 off in FY2014 Q1. The other 36 have
+  residuals of 1 to 4 with every operand sure. Before blaming the City, the build tried each
+  one-digit change of each operand, kept those that close every failing check reading the cell
+  and break no passing one, and drew the 20 such digits at four times their size: each prints
+  clearly. In 11 no such change exists. The other choice is to leave each open for the owner.
+  All 25 gates pass. Section 8.
+- **What stays open on the scans' Table O-3** (S8-H). No exact sum of the 25 is left failing.
+  Over them, 76 of 3,126 sums of a parent over its sub-blocks miss at `WARN`, among them
+  Streets' 145,666 in seven editions, Human Services' Class 100 in FY2011 Q1 and Q2, where
+  Children & Youth prints 268,930,087 as the prior year's actual and FY2011 Q3 prints 56,241,981,
+  and Public Health's Class 100 from FY2012 Q4 to FY2014 Q2, whose prior years' actuals miss by
+  the 1,902,842 that FY2015 Q4 misses too. 32 of
+  798 citywide sums and 60 of 16,657 differences miss an operand, a blank or a null reading. 25
+  null readings name a number with which a `BLOCK` check reading the cell passes and none fails,
+  among them eight of the eleven comma forms above, FY2008 Q1's `B` for 8 and Streets' overtime
+  year-to-date target 13,563 where Textract read 13,553; the pull request lists each as a
+  correction the owner may make. FY2008 Q2 still stops on its headings and holds no record of Table O-3. Sections 8
+  and 17.

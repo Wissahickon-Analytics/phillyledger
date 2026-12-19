@@ -764,3 +764,15 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   findings as at `d5d8349`. No gate of the 26 passes, since no reading is written yet.
   `qcmr_personal_services.py` grows by 35 lines, 20 of them the metric labels, to 345 against
   an estimate of 170; `rowschemas.py` by 10 and `loaders/rows.py` by 15.
+- **S8-H, rounds C and D: the scans' Table O-3 is read and 25 of its gates pass** (December
+  19, 2026, `step-08/h-scans-o3`). Haiku readers read 1,712 queued cells of the 25 scans that
+  parse, blind, from crops with no OCR text, and an Opus reader took a blind second look at
+  each cell they could not settle. The records hold 1,173 readings, 80 null readings and 29
+  `BLANK_CELL` notes of Table O-3, and 430 cells take no record, since a passing exact check
+  pins Textract's value. No correction is written. 64 failures of the City's own sums take
+  acknowledgments, reviewed by S8-H, and the gates of all 25 pass. FY2008 Q2 still stops on
+  `FY 08` over a prior year and holds no O-3 record. A number read with a point in a comma's
+  place is a null reading, and the acknowledgments are a call of the build; both are the
+  owner's to overturn. 25 null readings name a number that a check proves, which the pull
+  request lists as corrections he may make. `docs/deviations/step-08.md` lists each change. No
+  module changes.

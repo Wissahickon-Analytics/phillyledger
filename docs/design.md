@@ -5887,7 +5887,7 @@ Checks that start at WARN, because no corpus run has shown they hold (change 16)
 | `remaining_budget` outside Dedicated Parking | collections City | A11 is declared for Dedicated Parking only (MCITY section 5) |
 | `percent_collected` | collections City | A12 was never declared for the City |
 | `percent_collected` | supplemental revenues | never checked by the old code (SUPOP section 6) |
-| `parent_is_sub_blocks` | QCMR O-3 | a parent misses its sub-blocks in 30 of 3,369 sums of the 50 text editions (step 8, fact 21); the scans are not read yet |
+| `parent_is_sub_blocks` | QCMR O-3 | a parent misses its sub-blocks in 30 of 3,369 sums of the 50 text editions (step 8, fact 21), and in 76 of 3,126 sums of the 25 scans that parse (S8-H) |
 | every cross-edition check | all | restatement is expected |
 | `closing_is_general` | QCMR cash | page 1's closing is page 2's General in all 600 months of the 50 text editions (step 8, S8-E), and no scan is read yet |
 | `vendors_make_subtotal` | QSMR CF-3 | inferred; the dossier does not state it |
@@ -7743,7 +7743,8 @@ here with the section that answers it.
   reports it as a finding (R1).
 - Whether FY2010 Water prints its bold line above or below its children (R1).
 - Whether O-3 parent blocks equal the sum of their sub-blocks. In the 50 text editions a parent
-  misses in 30 of 3,369 sums (step 8, fact 21), so the check stays at WARN (R1).
+  misses in 30 of 3,369 sums (step 8, fact 21), and in the 25 scans that parse in 76 of 3,126,
+  so the check stays at WARN (R1).
 - How QCMR cash page 2 reads in the editions where its caption is damaged (R1).
 - Whether "Streets" means different things in two tables in one fiscal year. Table-scoped
   aliases can express it if so (R1).
