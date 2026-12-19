@@ -374,6 +374,31 @@ parent = "section=phl_dept_public_health"
 labels = ["Early Childhood, Youth & Women's Hlth."]
 until = "2017-06-30"
 
+# ENT-Q06: the scans print "Hlth.", and Textract reads it "Hith." in these 17, each named by
+# its period end. Crops at 200 dpi of 2007-09-30 page 32, 2007-12-31 page 29, 2010-09-30 page 31
+# and 2013-12-31 page 35 show "Hlth.".
+[[row.edition_labels]]
+label = "Early Childhood, Youth & Women's Hith."
+editions = [
+  "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2",  # 2007-09-30
+  "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182",  # 2007-12-31
+  "92b13848098414bf4baf88d291373aedc6456ec88b5e1da8d516f8b6b6da82ff",  # 2008-03-31
+  "19ccf3400f2f2ca5c7da3b2b08afe72dd6a34c2edd4b04bce17c36c7da78f7b8",  # 2008-06-30
+  "0bf39c1f50e23eb372044ff9693d354e463e1c2a0c28aa48ffcf8cbd65725f30",  # 2008-09-30
+  "73ee1399b74e6cdd9d5f503683f12adb98e2cae54a9c161248a6fc727dbddb45",  # 2008-12-31
+  "74264e52616f265cebecd33bf119997c4c275269551209988511b156b3d925f7",  # 2009-03-31
+  "dd05f1236aeb94dd0abd5eec080efee193daf95b175103213da8c1b73ca51d7b",  # 2009-06-30
+  "a4e3b3ad4520df538c8fb4679b5de3b2aa9bf016fe78dad73cb0d36cd58f0cb1",  # 2009-09-30
+  "7f59b976dee19e5b1d4729f751abb7f283eb10f9a84094001e41ce8a28530845",  # 2010-03-31
+  "b701e9ab971463f78596f5af73643181c9e2ee6564c11e2fd841d9001a8bd592",  # 2010-09-30
+  "74e24b10f79547bc246c22a7916f30fb8da4b6ef37c31fdb2476e12d7c3a140d",  # 2010-12-31
+  "52d7f3a0dbc4887134643d22e0c9ef4ecb25104c962443271707ebb49aeca40e",  # 2011-09-30
+  "b24c7ba1f7ece0fc3f64b9bdcaba5881e300a9f5ee60c0366152384c6b929a8e",  # 2011-12-31
+  "c8ddcefa4a1aa00102b8ec52dc2e1469d9bbf4d4e6fff0b52e0e3e762f66e57d",  # 2012-03-31
+  "f60406ba9310ee7d1375af6f917f146a8a7184cd70eacddc7a42dce88fb741ca",  # 2013-06-30
+  "12624a3187feb3f64e5ab9eec2d3a23a6689fd32a73a3a4916d1ac4d56049d47",  # 2013-12-31
+]
+
 [[row]]
 key = "line=phila_nursing_home|section=phl_dept_public_health"
 kind = "breakdown"
@@ -530,6 +555,15 @@ until = "2019-06-30"
 entity = "phl_dept_zoning_code_commission"
 since = "2007-10-01"
 until = "2015-06-30"
+
+# FY2013 Q1 prints the Non-Rep/Exempt Compensation Package above TOTAL GENERAL FUND, a block of
+# its heading and Class 100 Total alone (page 36), and TOTAL GENERAL FUND adds it: its 3,400,000
+# makes the departments' projection 1,338,136,186, the total's. It takes Table O-2's line.
+[[row]]
+key = "line=non_rep_exempt_compensation_package"
+labels = ["Non-Rep/Exempt Compensation Package"]
+since = "2012-07-01"
+until = "2012-09-30"
 
 [[row]]
 key = "line=total_general_fund"
