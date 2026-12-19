@@ -9,16 +9,31 @@ from packages.checkedtables.tests.ink import misplaced
 from packages.datadesk.tests.fixtures.o3 import RUNS, O3Run
 from tests.test_p1_pages import fixture_page
 from tests.test_positions_release import rows_of
-from tests.test_qcmr_obligations import edition_of, in_file, repo, retitled, stem
+from tests.test_qcmr_obligations import (
+    Planted,
+    as_ocr,
+    cell_at,
+    codes_of,
+    edition_of,
+    in_file,
+    repo,
+    retitled,
+    stem,
+    swaps_of,
+    unpinned,
+)
 from tests.test_registry_data import versions
 from tests.test_table_catalog import declared_rows, scopes
 
+from checkedtables.cells import Amount, Reading
+from checkedtables.checks.dsl import EXACT, ChildrenSum, Kinds, declare
+from checkedtables.checks.engine import Outcome, run_checks
 from checkedtables.kinds import SourceKind
 from checkedtables.lines import group_lines
 from checkedtables.pipeline import CutPages
 from checkedtables.table import RowKey, RowKind, Severity, Table
 from checkedtables.words import Document, Page
-from datadesk.core.checks.run import CheckedEdition, check_all
+from datadesk.core.checks.run import CheckedEdition, check_all, unpinned_values
 from datadesk.core.context import (
     Failed,
     ParseContext,
@@ -37,7 +52,7 @@ from datadesk.core.measures import (
     measure_for,
 )
 from datadesk.core.parse_plan import ParseJob, parse_context, run_parse_job
-from datadesk.core.tables.catalog import entry
+from datadesk.core.tables.catalog import PINNED_FLOOR, entry
 from datadesk.core.tables.qcmr_personal_services import TABLE, parse
 from datadesk.core.vocab import How, Kind, Version, Window
 from datadesk.shell.cli import FIXTURE_FOLDER
@@ -443,3 +458,85 @@ def test_the_columns_of_table_o3_have_one_description_each_on_every_row() -> Non
                 assert {(spec.unit, spec.basis, spec.scale) for spec in cells} == {(*unit, 1)}, key
             seen[era.name] += 1
     assert seen == {"in_year": 3 * 76, "year_end": 3 * 61}
+
+
+MARCH_2023 = "qcmr:2023-03-31:none"
+ETHICS = RowKey.of(metric="positions", section="phl_dept_board_of_ethics")
+POLICE_OVERSIGHT = RowKey.of(
+    metric="positions", section="phl_managing_director_citizens_police_oversight_commission"
+)
+POSITIONS = RowKey.of(line="total_general_fund", metric="positions")
+
+
+def planted(edition: str, cells: Planted) -> Document:
+    pages = as_ocr(pages_of(BY_EDITION[edition]), swaps_of(table_of(edition), cells))
+    return Document(versions()[edition].sha256, pages)
+
+
+def parsed_o3(edition: str, cells: Planted) -> ParsedDocument:
+    job = ParseJob(versions()[edition].sha256, TABLE, ())
+    return run_parse_job(job, planted(edition, cells), context(edition))
+
+
+def checked_o3(edition: str, cells: Planted) -> CheckedEdition:
+    (each,) = [
+        each
+        for each in check_all([parsed_o3(edition, cells)], repo())
+        if each.dataset == TABLE and each.version.edition.id() == edition
+    ]
+    return each
+
+
+def test_an_o3_value_under_the_floor_reads_when_one_passing_exact_check_pins_it() -> None:
+    table = table_of(MARCH_2023)
+    (row,) = [row for row in table.rows if row.key == ETHICS]
+    printed = row.cells[[c.name for c in table.columns].index("ytd_actual")]
+    assert isinstance(printed, Amount) and printed.text == "9"
+    for confidence in (3.0, 94.9):
+        each = checked_o3(MARCH_2023, {(ETHICS, "ytd_actual"): ("9", confidence)})
+        assert each.gate.passed, (confidence, codes_of(each))
+        cell = cell_at(each, ETHICS, "ytd_actual")
+        assert cell == replace(printed, source=SourceKind.OCR), confidence
+        assert isinstance(cell, Amount) and cell.reading is Reading.DIRECT
+
+
+def test_a_wrong_o3_value_under_the_floor_fails_its_checks_and_stops_its_edition() -> None:
+    wrong = checked_o3(MARCH_2023, {(ETHICS, "ytd_actual"): ("8", 80.0)})
+    assert not wrong.gate.passed
+    assert codes_of(wrong) == [("unpinned_value", str(ETHICS))]
+    assert unpinned(wrong.gate.findings) == [(ETHICS, "ytd_actual")]
+    blocking = {(result.key.check_id, result.key.row) for result in wrong.gate.blocking}
+    assert {("ytd_variance", ETHICS), ("departments_add_up", POSITIONS)} <= blocking
+
+
+def test_the_warn_sum_of_a_departments_sub_blocks_pins_no_o3_value() -> None:
+    faint = {(POLICE_OVERSIGHT, "actual_fy1"): ("13", 60.0)}
+    each = checked_o3(MARCH_2023, faint)
+    reading = [
+        (result.key.check_id, result.severity, result.outcome)
+        for result in each.report.results
+        if (POLICE_OVERSIGHT, "actual_fy1")
+        in {(o.row, o.column) for o in (result.total, *result.parts)}
+    ]
+    assert reading == [("parent_is_sub_blocks", Severity.WARN, Outcome.PASS)]
+    assert codes_of(each) == [("unpinned_value", str(POLICE_OVERSIGHT))]
+    assert unpinned(each.gate.findings) == [(POLICE_OVERSIGHT, "actual_fy1")]
+    document = parsed_o3(MARCH_2023, faint)
+    sums = ChildrenSum(
+        "parent_is_sub_blocks", parents=Kinds((RowKind.ITEM,)), columns=("actual_fy1",)
+    )
+    report = run_checks(document.tables, (declare(TABLE, tolerance=EXACT).add(sums),))
+    assert unpinned(unpinned_values([document], report)) == []
+
+
+def test_the_pinned_rule_leaves_every_cell_of_the_nine_text_editions_as_it_was() -> None:
+    assert entry(TABLE).pinned_floor == PINNED_FLOOR
+    for run in RUNS:
+        pages = pages_of(run)
+        assert {word.confidence for page in pages for word in page.words} == {None}, run.edition
+        ctx = context(run.edition)
+        assert ctx.cell_records.pinned_floor == PINNED_FLOOR, run.edition
+        floorless = replace(ctx, cell_records=replace(ctx.cell_records, pinned_floor=None))
+        assert parse(document(run), floorless) == parsed(run.edition), run.edition
+    for each in checked_fixtures().values():
+        assert "unpinned_value" not in {f.code for f in each.gate.findings}
