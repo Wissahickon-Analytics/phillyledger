@@ -535,25 +535,27 @@ def _seeds(line: Line) -> list[Box]:
         and not any(
             word not in values and any(glyph.isalpha() for glyph in word.text) for word in run
         )
-        and not (before is not None and _is_small_mark(before[-1], run))
+        and not (before is not None and _is_small_mark(before[-1], run, height))
     ]
 
 
-def _is_small_mark(before: Word, run: Sequence[Word]) -> bool:
-    """Return whether a run is a label's mark, such as "(1)", printed smaller than the label.
+def _is_small_mark(before: Word, run: Sequence[Word], height: float) -> bool:
+    """Return whether a run is a label's mark, such as "(1)", and not a value.
 
     The run is one word, a number of one or two digits in parentheses, and the word before it
-    holds a letter and prints in a larger size. A value prints in the size of its row's label,
-    so a value "(1)" after a label keeps its lane.
+    holds a letter. Where the source gives sizes, the mark prints in a smaller size than that
+    word, and a value prints in the size of its row's label, so a value "(1)" after a label
+    keeps its lane (QOBL-Q48). An OCR word has no size, and there the mark starts less than
+    twice the line's median word height after that word, as "Full-Time Positions (1)" in Table
+    O-3 of the scans of FY2008 and FY2009 (QOBL-Q24), where a value sits far to the right.
     """
     match run:
-        case [mark] if _PAREN_MARK.fullmatch(mark.text):
-            return (
-                any(glyph.isalpha() for glyph in before.text)
-                and mark.size is not None
-                and before.size is not None
-                and mark.size < before.size
-            )
+        case [mark] if _PAREN_MARK.fullmatch(mark.text) and any(
+            glyph.isalpha() for glyph in before.text
+        ):
+            if mark.size is None and before.size is None:
+                return mark.box.x0 - before.box.x1 < 2 * height
+            return mark.size is not None and before.size is not None and mark.size < before.size
         case _:
             return False
 

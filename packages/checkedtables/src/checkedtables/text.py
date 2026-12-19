@@ -18,6 +18,7 @@ _PUNCTUATION = compile(r"(?!(?<=\d)[.,](?=\d))[^\w\s]|_")
 _TRAILING_MARK = compile(
     r"\s*(?P<mark>"
     r"\(\d+(?:\+\d+)*\)"
+    r"|\((?i:note)\s\d+\)"
     r"|\(\*\)"
     r"|\*\*\d+"
     r"|\*"
@@ -91,9 +92,9 @@ def parse_label(prefix: Sequence[Word], words: Sequence[Word]) -> Label:
     """Read a row label from its words, with its marks and line number split off.
 
     Marks leave the end of the label one at a time until none is left. A mark is a number or a
-    line formula in parentheses ("(1)", "(23+29)"), "(*)", two asterisks and a number ("**1"),
-    one asterisk, ", subtotal", "see note" with any one space or none between its words, or one
-    digit after a word ("Sheriff 2").
+    line formula in parentheses ("(1)", "(23+29)"), a numbered note in parentheses ("(Note 1)"),
+    "(*)", two asterisks and a number ("**1"), one asterisk, ", subtotal", "see note" with any
+    one space or none between its words, or one digit after a word ("Sheriff 2").
 
     Parameters
     ----------

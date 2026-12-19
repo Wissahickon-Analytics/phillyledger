@@ -152,6 +152,20 @@ def test_label_mark_see_note_with_any_one_space_between_its_words() -> None:
     )
 
 
+def test_label_mark_a_numbered_note_in_parentheses() -> None:
+    # QOBL-Q24
+    assert printed_text_marks(label("Full-Time Positions (Note 1)")) == (
+        "Full-Time Positions (Note 1)",
+        "Full-Time Positions",
+        ("(Note 1)",),
+    )
+    assert printed_text_marks(label("Full-Time Positions (Notes)")) == (
+        "Full-Time Positions (Notes)",
+        "Full-Time Positions (Notes)",
+        (),
+    )
+
+
 def test_label_control_see_note_inside_a_word_keeps_every_word() -> None:
     # WAGE-Q44
     assert printed_text_marks(label("Oversee note")) == ("Oversee note", "Oversee note", ())

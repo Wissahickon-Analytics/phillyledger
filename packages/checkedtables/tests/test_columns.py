@@ -151,6 +151,29 @@ def test_a_smaller_mark_two_spaces_after_a_label_seeds_no_lane_and_a_value_of_on
     assert [lane.x1 for lane in lanes_from_values(same)] == [78.0, 114.0, 156.0]
 
 
+def test_a_mark_under_twice_the_height_after_a_label_on_an_ocr_page_seeds_no_lane() -> None:
+    # QOBL-Q24
+    near = "Positions   (1)    12     34\nParks              10     20"
+    lines = page_lines(page_from_text(f"#ocr\n{near}", SHA, 1)).lines
+    assert [lane.x1 for lane in lanes_from_values(lines)] == [126.0, 168.0]
+    binding = bind_columns(
+        TWO, text_lines("Office              Budget Actual"), lanes_from_values(lines), ()
+    )
+    assert isinstance(binding, Binding)
+    row = cut_line(lines[0], binding, ())
+    assert [word.text for word in row.label_words] == ["Positions", "(1)"]
+    far = "#ocr\nPositions     (1)  12     34\nParks              10     20"
+    assert [
+        lane.x1 for lane in lanes_from_values(page_lines(page_from_text(far, SHA, 1)).lines)
+    ] == [
+        102.0,
+        126.0,
+        168.0,
+    ]
+    text = page_lines(page_from_text(near, SHA, 1)).lines
+    assert [lane.x1 for lane in lanes_from_values(text)] == [90.0, 126.0, 168.0]
+
+
 def test_a_dollar_sign_and_a_raised_mark_cut_into_the_cell_of_their_number() -> None:
     # VAL-Q28
     page = page_from_text("         Money\nTax      $ 2.8 1", SHA, 1)
