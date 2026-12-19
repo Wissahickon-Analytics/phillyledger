@@ -412,7 +412,9 @@ def test_each_grid_follows_its_own_captions_when_another_edition_prints_them() -
 def expense_captions(page: Page) -> frozenset[Word]:
     lines = lines_of(page)
     receipts = next(at for at, line in enumerate(lines) if "TOTAL CASH RECEIPTS" in line.text)
-    expenses = next(at for at, line in enumerate(lines) if line.text == "EXPENSES AND OBLIGATIONS")
+    expenses = next(
+        at for at, line in enumerate(lines) if line.text.endswith("EXPENSES AND OBLIGATIONS")
+    )
     return words_of(lines[receipts + 1 : expenses])
 
 
@@ -972,11 +974,29 @@ def revenue_caption_words(page: Page) -> tuple[Word, frozenset[Word]]:
 
 def with_scan_revenue_captions_of(edition: str, other: str) -> Document:
     """Swap the year captions of the revenue grid, moved so that the two Totals meet."""
-    sha = versions()[edition].sha256
-    page, page_two = scan_pages(SCAN_BY_EDITION[edition])
+    page = scan_pages(SCAN_BY_EDITION[edition])[0]
     total, own = revenue_caption_words(page)
     donor_total, donor = revenue_caption_words(scan_pages(SCAN_BY_EDITION[other])[0])
     dx, dy = total.box.x0 - donor_total.box.x0, total.box.top - donor_total.box.top
+    return with_page_one_words(edition, own, donor, dx, dy)
+
+
+def with_scan_expense_captions_of(edition: str, other: str) -> Document:
+    """Swap the expense captions, moved so that the revenue Totals and the last captions meet."""
+    page = scan_pages(SCAN_BY_EDITION[edition])[0]
+    donor_page = scan_pages(SCAN_BY_EDITION[other])[0]
+    own, donor = expense_captions(page), expense_captions(donor_page)
+    dx = revenue_caption_words(page)[0].box.x0 - revenue_caption_words(donor_page)[0].box.x0
+    dy = max(word.box.bottom for word in own) - max(word.box.bottom for word in donor)
+    return with_page_one_words(edition, own, donor, dx, dy)
+
+
+def with_page_one_words(
+    edition: str, own: frozenset[Word], donor: frozenset[Word], dx: float, dy: float
+) -> Document:
+    """Put another page's words, moved by dx and dy, in place of `own` on a scan's cash page 1."""
+    sha = versions()[edition].sha256
+    page, page_two = scan_pages(SCAN_BY_EDITION[edition])
     start = len(page.words)
     given = tuple(
         replace(
@@ -1023,6 +1043,38 @@ def test_each_scan_takes_its_cash_eras_from_its_captions() -> None:
             (Severity.BLOCK, "era_out_of_range", f"era {era} covers {span}")
         ], edition
         for table in (EXPENSE, LIFECYCLE, BALANCES):
+            assert parse(table, doc, context(edition, table)) == scan_parsed(edition, table)
+    # The balance lines print under the expense captions, so their era follows those captions
+    # too (shape 11): `monthly`, which has no Total, under FY2011 Q1's, and `with_year` under
+    # FY2010 Q4's.
+    for edition, donor, era, span, balance_lines in (
+        (
+            june,
+            september,
+            "no_mergers",
+            "2010-07-01 to now, not 2010-06-30",
+            ("lane_unclaimed", "no column's caption is over 'Total'"),
+        ),
+        (
+            september,
+            june,
+            "with_mergers",
+            f"{LEGACY_SPAN}, not 2010-09-30",
+            ("era_out_of_range", f"era with_year covers {LEGACY_SPAN}, not 2010-09-30"),
+        ),
+    ):
+        doc = with_scan_expense_captions_of(edition, donor)
+        result = parse(EXPENSE, doc, context(edition, EXPENSE))
+        assert isinstance(result, Failed), (edition, result)
+        assert [(f.severity, f.code, f.message) for f in result.findings] == [
+            (Severity.BLOCK, "era_out_of_range", f"era {era} covers {span}")
+        ], edition
+        lifecycle = parse(LIFECYCLE, doc, context(edition, LIFECYCLE))
+        assert isinstance(lifecycle, Failed), (edition, lifecycle)
+        assert [(f.severity, f.code, f.message) for f in lifecycle.findings] == [
+            (Severity.BLOCK, *balance_lines)
+        ], edition
+        for table in (REVENUE, BALANCES):
             assert parse(table, doc, context(edition, table)) == scan_parsed(edition, table)
 
 
