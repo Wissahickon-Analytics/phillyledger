@@ -1494,7 +1494,9 @@ def test_while_the_cash_and_o2_pages_wait_p1_passes_in_the_26_and_each_wait_name
                 *[("ocr_missing", f"{sha8}:p{scan.cash}")] * 4,
                 ("ocr_missing", f"{sha8}:p{scan.cash + 1}"),
             ],
-            "qcmr_personal_services": [("not_parsed", f"{sha8}:qcmr_personal_services")],
+            "qcmr_personal_services": [
+                ("ocr_missing", f"{sha8}:p{number}") for number in range(scan.o3, scan.o3_last + 1)
+            ],
         }, edition
         assert gates["qcmr_positions", edition].passed, edition
 
