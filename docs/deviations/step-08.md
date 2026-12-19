@@ -504,3 +504,29 @@ to `docs/plans/step-08.md`.
   that month, so page 2's "Feb 28" balance is page 1's "Feb 29" close. The other choice is to
   date such a column at the day its caption prints.
   `test_a_february_caption_of_a_leap_year_dates_its_month_at_the_month_end` holds it. Section 6.
+- **The 26 scans declare their O-3 pages** (S8-H, shape 12). Each of the 26 scan record files
+  gains one `qcmr_personal_services` `[[table_pages]]` record after its O-2 record, on the
+  plan's run of Table O-3: 323 pages, 11 to 17 a scan, the longest FY2012 Q4's pages 20 to 36.
+  The build checked each held City file's sha256 against its record, drew each page of a run and
+  the page before and after it at 200 dpi at each of the four turns, as `PdfPlumberReader.render`
+  draws it, and ran Tesseract on the top of each drawing. On every page of a run Tesseract read
+  the title of Table O-3 at the record's turn and at none of the other three, and the drawn pages,
+  read by eye, stand upright and print Table O-3, the Personal Services Summary of the General
+  Fund, for the edition's period. The page before each run is Table O-2 and the page after it
+  Table O-4. Every page of FY2008 Q1 and Q2 stands upright and takes turn 0. Every other run
+  lies on its side and takes turn 90, the year-end runs of FY2011 Q4, FY2012 Q4 and FY2013 Q4
+  too, though their O-2 and O-4 pages stand upright. No run needs two turns, and no declared page
+  has a glyph. `datadesk ocr` prints exactly the 323 pages and none of the 195 whose responses
+  are archived. Section 2.2.
+- **Table O-3 takes the pinned rule** (S8-H, a choice of the build that the owner may overturn,
+  not his answer). Decision 46 named Table O-2 and the four cash tables. The build gives Table
+  O-3's `TableEntry` the same `pinned_floor` of 0, since its numbers under the floor are whole
+  positions and dollars that its exact checks can pin, as O-2's are: each printed difference in
+  its row, and each metric of TOTAL GENERAL FUND as the sum over the departments, both `BLOCK`.
+  The sum of a department's sub-blocks is a `WARN` check and pins nothing. The other choice is
+  to leave Table O-3 under the floor of 95, so that each of its faint numbers needs a reading.
+  No text edition changes: a text page refuses an OCR confidence, so `pinnable` never keeps a
+  cell of one and `floored` returns it as it is, and the nine fixture editions parse the same
+  with and without the pinned floor. The tests in `tests/test_qcmr_personal_services.py` plant
+  a faint value that a passing exact check pins, a wrong one that stops its edition, and one
+  that only the `WARN` sum reads. Sections 2.2, 3.2, 9 and 16 (decision 46).
