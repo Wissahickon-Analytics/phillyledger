@@ -165,7 +165,7 @@ VOCABULARY = {
         "budget_basis": (
             "The amount as the budget counts it: for revenue, cash plus accruals and any amount "
             "printed as Not Accrued, and for obligations, cash plus vouchers payable and "
-            "encumbrances."
+            "encumbrances, and any amount printed as Mergers."
         ),
         "accruals": "Amounts accrued to the year and not yet received as cash.",
         "not_accrued": "The amount printed as Not Accrued in the QCMR cash report.",

@@ -73,7 +73,7 @@
       "accounts": "Taxpayer accounts or filers.",
       "accruals": "Amounts accrued to the year and not yet received as cash.",
       "authorizations_merged": "Capital authorizations merged, printed as Financed Authorizations Merged.",
-      "budget_basis": "The amount as the budget counts it: for revenue, cash plus accruals and any amount printed as Not Accrued, and for obligations, cash plus vouchers payable and encumbrances.",
+      "budget_basis": "The amount as the budget counts it: for revenue, cash plus accruals and any amount printed as Not Accrued, and for obligations, cash plus vouchers payable and encumbrances, and any amount printed as Mergers.",
       "cash": "Cash received, before accruals.",
       "encumbered_authorizations": "Encumbered capital authorizations, printed as Beginning or Ending Encumbered Authorizations.",
       "encumbrances": "Amounts committed and not yet spent.",

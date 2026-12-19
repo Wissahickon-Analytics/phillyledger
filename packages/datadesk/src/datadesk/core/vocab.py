@@ -137,7 +137,7 @@ DEFINITIONS: MappingProxyType[str, str] = MappingProxyType(
         "quantity.budget_basis": (
             "The amount as the budget counts it: for revenue, cash plus accruals and any amount "
             "printed as Not Accrued, and for obligations, cash plus vouchers payable and "
-            "encumbrances."
+            "encumbrances, and any amount printed as Mergers."
         ),
         "quantity.accruals": "Amounts accrued to the year and not yet received as cash.",
         "quantity.not_accrued": "The amount printed as Not Accrued in the QCMR cash report.",

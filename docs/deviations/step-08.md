@@ -479,3 +479,12 @@ to `docs/plans/step-08.md`.
   dry run of `datadesk release 2026.12.18` now finishes, and its files of `qcmr_cash` and
   `qcmr_obligations` are byte for byte those of a scratch probe that kept the monthly row of each
   of the six pairs. Sections 2.2, 3.2 and 6.4.
+- **`budget_basis` names Mergers** (S8-G, follow-up 13 of pull request 109). The scans of
+  FY2008 to FY2010 print the expense grid's budget as Total plus vouchers payable, encumbrances
+  and Mergers, as `budget_adds_total_and_accruals` declares there, and Mergers carries values in
+  FY2008 (page 68 of FY2008 Q3: Employee Benefits -62.2). The definition now ends "and any amount
+  printed as Mergers". The revenue grid needs no change: its legacy budget is Total plus Accrued
+  plus Under (Over), and Under (Over) is the gap between the budget and the year as the budget
+  counts it, not a part of that count. The text reaches only the manifest's vocabulary, so
+  `tests/golden/canary_manifest.json` and the vocabulary pin of `tests/test_positions_release.py`
+  change with it, and the data files of every dataset keep their shas. Section 2.2.
