@@ -1642,7 +1642,8 @@ class MeasureSpec:
     repeats: str | None = None   # step 8, S8-A (shape 11): the monthly column that this annual
                                  # column prints again; the catalog rules then let the two
                                  # share a description under an exact check that holds them
-                                 # equal. ValueError when it names its own column
+                                 # equal, and select_canonical marks the monthly cell (S8-G).
+                                 # ValueError when it names its own column
 
 
 @dataclass(frozen=True, slots=True)
@@ -3419,11 +3420,22 @@ def check_all(parsed: Sequence[ParsedDocument], repo: RepoSnapshot) -> tuple[Che
 def subject_key(row: ReleaseRow) -> Subject | None: ...
     # a stated row's kind, version, quantity, dims, unit and dates, with no start for a point
     # basis: subject_of of its column. None for a derived row, never matched across editions
-def select_canonical(policy: VintagePolicy, rows: Sequence[ReleaseRow]) -> tuple[ReleaseRow, ...]: ...
+def select_canonical(
+    policy: VintagePolicy,
+    rows: Sequence[ReleaseRow],
+    repeats: Mapping[tuple[str, str, str], str],
+) -> tuple[ReleaseRow, ...]: ...
     # every row, in the order given, with is_canonical set. ALL_VINTAGES groups the stated rows
     # by (table, instance, row key, window, subject_key), never by column name, and marks the
     # row of the edition whose period ends last, read from edition_id. Every derived row is
-    # canonical. ValueError for two rows of one group whose editions end on one day
+    # canonical. Step 8, S8-G (shape 11): repeats maps a cell's (table, row key, column) to the
+    # monthly column that its MeasureSpec.repeats names; of the newest edition's rows of a
+    # group, a row whose cell repeats the column of another row of its edition is left
+    # unmarked, so the monthly cell is canonical and both publish. plan_release builds repeats
+    # with measure_for from the measures of every table that an edition of `checked` parsed,
+    # passed or not, so a kept row finds its cell by the fields it publishes. ValueError for
+    # two rows of one group whose editions end on one day, or two rows of one edition where
+    # neither repeats the other
 
 
 # datadesk/core/tables/<table>.py: the interface every table module has (section 5)
@@ -5607,7 +5619,11 @@ same months stay two series. So a June count and the next year's prior-year coun
 subject in two windows, each canonical in its own. A derived row is never matched across
 editions (section 3.2), so every derived row is canonical: the four `over_under` cells that the
 FY2026 editions print for `TOTAL ALL FUNDS` are four observations, each dated at its own
-quarter end.
+quarter end. One edition may print one subject twice in a row: the cash scans of FY2008 to FY2010
+print the year's opening and closing balance under Total, which are July's opening and June's
+closing again. The annual cell's `MeasureSpec.repeats` names the monthly column, so both publish
+and the monthly cell is the canonical one (step 8, S8-G, shape 11). Any other two rows of one
+edition and one group still stop the release with `ValueError`.
 
 Cross-edition relations run in `datadesk.core.checks.series.cross_edition_checks`. Four of the six
 relations first listed here are one statement, `same_subject_agrees`: two editions that print the

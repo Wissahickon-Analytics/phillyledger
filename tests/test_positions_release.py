@@ -61,6 +61,7 @@ from datadesk.core.release.encode import (
 from datadesk.core.release.proof import Proof, proof_of
 from datadesk.core.release.rows import BoundBy, ReleaseRow, to_release_rows
 from datadesk.core.tables.catalog import entry
+from datadesk.core.tables.qcmr_cash import LIFECYCLE
 from datadesk.core.tables.qcmr_positions import ERAS
 from datadesk.core.vintage import VintagePolicy, select_canonical, subject_key
 from datadesk.core.vocab import How, Version, Window
@@ -300,7 +301,9 @@ def vintage() -> VintagePolicy:
 
 @cache
 def release_rows() -> tuple[ReleaseRow, ...]:
-    return select_canonical(vintage(), [row for edition in checked() for row in rows_of(edition)])
+    return select_canonical(
+        vintage(), [row for edition in checked() for row in rows_of(edition)], {}
+    )
 
 
 @cache
@@ -407,7 +410,7 @@ def test_the_20_tables_release_every_cell_but_the_36_withheld() -> None:
 @cache
 def text_cells() -> dict[tuple[str, str, str], ReleaseRow]:
     checked = checked_of([parsed_document(run.edition) for run in TEXT_RUNS], repo())
-    rows = select_canonical(vintage(), [row for edition in checked for row in rows_of(edition)])
+    rows = select_canonical(vintage(), [row for edition in checked for row in rows_of(edition)], {})
     return {(row.edition_id, row.row_key, row.column): row for row in rows}
 
 
@@ -644,7 +647,7 @@ def test_every_release_row_publishes_the_fiscal_year_of_its_period_end() -> None
 def test_select_canonical_marks_the_newest_edition_in_any_order() -> None:
     rows = [by_cell()[(edition, FINANCE, "prior_total")] for edition in FY2025]
     unmarked = [replace(row, is_canonical=False) for row in reversed(rows)]
-    assert [row.is_canonical for row in select_canonical(vintage(), unmarked)] == [
+    assert [row.is_canonical for row in select_canonical(vintage(), unmarked, {})] == [
         True,
         False,
         False,
@@ -655,7 +658,61 @@ def test_select_canonical_marks_the_newest_edition_in_any_order() -> None:
 def test_select_canonical_refuses_two_editions_of_one_period_end() -> None:
     row = by_cell()[(FY2025[0], FINANCE, "prior_total")]
     with pytest.raises(ValueError, match=FY2025[0]):
-        select_canonical(vintage(), [row, replace(row, column="prior_copy")])
+        select_canonical(vintage(), [row, replace(row, column="prior_copy")], {})
+
+
+OPENING = "grid=lifecycle|line=opening_balance"
+CLOSING = "grid=lifecycle|line=closing_balance"
+YEAR_REPEATS_JULY = {(LIFECYCLE, OPENING, "total"): "m01"}
+
+
+def opening(edition: str, column: str) -> ReleaseRow:
+    row = by_cell()[(FY2025[0], FINANCE, "prior_total")]
+    return replace(
+        row, edition_id=edition, table=LIFECYCLE, row_key=OPENING, column=column, is_canonical=False
+    )
+
+
+def marks(
+    rows: list[ReleaseRow], repeats: dict[tuple[str, str, str], str]
+) -> list[tuple[str, str, bool]]:
+    return [
+        (row.edition_id, row.column, row.is_canonical)
+        for row in select_canonical(vintage(), rows, repeats)
+    ]
+
+
+def test_select_canonical_marks_the_monthly_cell_that_an_annual_cell_repeats() -> None:
+    older, newer = FY2025[0], FY2025[1]
+    pair = [opening(older, "total"), opening(older, "m01")]
+    assert marks(pair, YEAR_REPEATS_JULY) == [(older, "total", False), (older, "m01", True)]
+    assert marks([*pair, opening(newer, "m01")], YEAR_REPEATS_JULY) == [
+        (older, "total", False),
+        (older, "m01", False),
+        (newer, "m01", True),
+    ]
+
+
+@pytest.mark.parametrize(
+    "repeats",
+    [{}, {(LIFECYCLE, OPENING, "total"): "m12"}, {(LIFECYCLE, CLOSING, "total"): "m01"}],
+)
+def test_select_canonical_refuses_two_cells_of_one_edition_that_repeat_neither(
+    repeats: dict[tuple[str, str, str], str],
+) -> None:
+    with pytest.raises(ValueError, match=FY2025[0]):
+        select_canonical(
+            vintage(), [opening(FY2025[0], "total"), opening(FY2025[0], "m01")], repeats
+        )
+
+
+def test_select_canonical_refuses_two_editions_of_one_period_end_with_a_repeat() -> None:
+    adopted = FY2025[0].replace(":none", ":adopted")
+    rows = [
+        opening(edition, column) for edition in (FY2025[0], adopted) for column in ("total", "m01")
+    ]
+    with pytest.raises(ValueError, match=adopted):
+        select_canonical(vintage(), rows, YEAR_REPEATS_JULY)
 
 
 def test_a_flow_keeps_its_first_day_in_its_subject_and_a_derived_row_has_none() -> None:

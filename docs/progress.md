@@ -729,4 +729,8 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   divisions under one of them. Eight scans carry CUTOFF notes, 32 in all. The pinned rule of
   decision 46 is built for Table O-2 and the four cash tables. Cells under the floor that no check
   pins still need readings, and the owner sees the counts before any is recorded. No scan edition
-  passes its O-2 or cash gate yet. `docs/deviations/step-08.md` lists each change.
+  passes its O-2 or cash gate yet. Both balances of a legacy year publish, and `select_canonical`
+  marks the monthly one by the `MeasureSpec.repeats` of the annual cell (shape 11).
+  `docs/deviations/step-08.md` lists each change. Counted as design section 12 counts,
+  `core/vintage.py` holds 64 lines (estimate 100, from 42) and `core/release/plan.py` 337 (210,
+  from 316).

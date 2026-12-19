@@ -362,7 +362,9 @@ def older_checked() -> tuple[CheckedEdition, ...]:
 @cache
 def older_release_rows() -> tuple[ReleaseRow, ...]:
     return select_canonical(
-        vintage(), [row for each in older_checked() if each.gate.passed for row in rows_of(each)]
+        vintage(),
+        [row for each in older_checked() if each.gate.passed for row in rows_of(each)],
+        {},
     )
 
 

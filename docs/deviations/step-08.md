@@ -458,3 +458,24 @@ to `docs/plans/step-08.md`.
   layer takes the text rule. Two tests fail on the old rule:
   `test_a_tall_word_that_grazes_a_label_by_a_tenth_of_its_height_opens_its_own_ocr_line` and
   `test_the_prisons_row_of_fy2008_q1_holds_the_words_printed_on_its_line`. Section 3.1.
+- **Both balances of a legacy year publish, and the month is canonical** (S8-G, shape 11). The
+  scans of FY2008 to FY2010 print the year's opening and closing balance under Total, July's
+  opening and June's closing again, and part one gave each Total cell `MeasureSpec.repeats`. The
+  two cells of one edition are one subject in one window, so `select_canonical` raised "two rows
+  of one subject are of editions that end on one day" on six pairs of FY2008 Q4, FY2009 Q4 and
+  FY2010 Q3, and `datadesk release` stopped. It now takes `repeats`, the column each annual cell
+  prints again by its table, row key and column. Of the newest edition's rows of a group, a row
+  whose cell repeats the column of another row of its edition is left unmarked, so both publish
+  and the monthly cell is canonical. Any other two rows of one edition and one group, and rows of
+  two editions that end on one day, still raise. `plan_release` builds the map with `measure_for`
+  from the measures of each table that an edition of `checked` parsed, passed or not, so the
+  measure stays the one place that names a repeat. The key holds no edition, and a row kept from
+  the previous release publishes its table, row key and column, so it finds its cell in its own
+  edition's parse or in another edition's. When no edition of the index parses the table, a tie
+  of kept rows raises as before. The design gave the rule and not its mechanism, so the map is a
+  call the owner may overturn. The test
+  `test_a_legacy_year_publishes_both_balances_and_marks_the_month_fresh_or_kept` plans FY2008 Q3
+  and Q4, then keeps Q4's rows once beside Q3 alone and once beside Q4's own failing parse. A
+  dry run of `datadesk release 2026.12.18` now finishes, and its files of `qcmr_cash` and
+  `qcmr_obligations` are byte for byte those of a scratch probe that kept the monthly row of each
+  of the six pairs. Sections 2.2, 3.2 and 6.4.

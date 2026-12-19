@@ -43,6 +43,7 @@ PURE_IMPORTS: dict[str, tuple[str, ...]] = {
         "collections.abc.Callable",
         "collections.abc.Iterable",
         "collections.abc.Iterator",
+        "collections.abc.Mapping",
         "collections.abc.Sequence",
         "csv.writer",
         "dataclasses.asdict",

@@ -40,7 +40,12 @@ from datadesk.core.measures import Stated, measure_for, period_of, scope_for
 from datadesk.core.parse_plan import ParseJob, parse_context, run_parse_job
 from datadesk.core.records import EditionNote, NoteKind, RecordsFile, RepoRecords
 from datadesk.core.release.encode import decode_parquet
-from datadesk.core.release.plan import ReleaseInputs, ReleasePlanned, plan_release
+from datadesk.core.release.plan import (
+    PreviousRelease,
+    ReleaseInputs,
+    ReleasePlanned,
+    plan_release,
+)
 from datadesk.core.release.rows import ReleaseRow
 from datadesk.core.tables.catalog import entry
 from datadesk.core.tables.qcmr_cash import BALANCES, EXPENSE, LIFECYCLE, REVENUE, printed_cutoff
@@ -182,6 +187,7 @@ CALENDAR = (
     "December",
 )
 OPENING = RowKey.of(grid="lifecycle", line="opening_balance")
+CLOSING = RowKey.of(grid="lifecycle", line="closing_balance")
 SALES_TAX = RowKey.of(grid="revenue", line="sales_tax")
 # The two memo lines of the revenue grid, by the editions that print them (QCASH-Q31).
 GROSS_WAGE = RowKey.of(grid="revenue", memo="city_pica_wage_earnings_net_profits")
@@ -1119,6 +1125,60 @@ def test_a_scan_cutoff_that_no_record_explains_stops_its_edition() -> None:
             ) == 0
         expected = [(Severity.BLOCK, run.cash_pages[0], True)] * 4 if run.edition in moved else []
         assert heading == expected, run.edition
+
+
+LEGACY_Q3, LEGACY_Q4 = "qcmr:2008-03-31:none", "qcmr:2008-06-30:none"
+# Shape 11: a legacy scan prints the year's opening and closing under Total, July's opening and
+# June's closing again, and each annual cell's measure names the month it repeats.
+YEAR_BALANCES = {
+    (str(OPENING), "m01"): True,
+    (str(OPENING), "total"): False,
+    (str(CLOSING), "m12"): True,
+    (str(CLOSING), "total"): False,
+}
+
+
+def scan_checked(edition: str, snapshot: RepoSnapshot | None = None) -> CheckedEdition:
+    doc = scan_document(SCAN_BY_EDITION[edition])
+    documents = [
+        run_parse_job(job(edition, table), doc, context(edition, table, snapshot))
+        for table in TABLES
+    ]
+    return checked_of(documents, snapshot)[edition]
+
+
+def year_balances(rows: tuple[ReleaseRow, ...]) -> dict[tuple[str, str], bool]:
+    return {
+        (row.row_key, row.column): row.is_canonical
+        for row in rows
+        if row.edition_id == LEGACY_Q4
+        and row.table == LIFECYCLE
+        and (row.row_key, row.column) in YEAR_BALANCES
+    }
+
+
+def test_a_legacy_year_publishes_both_balances_and_marks_the_month_fresh_or_kept() -> None:
+    notes = tuple(note for file in repo().records.files for note in file.notes)
+    q3, q4 = scan_checked(LEGACY_Q3), scan_checked(LEGACY_Q4)
+    first = planned({LEGACY_Q3: q3, LEGACY_Q4: q4}, notes)
+    assert year_balances(released(first)) == YEAR_BALANCES
+    failing = scan_checked(LEGACY_Q4, without_cutoffs())
+    assert not failing.gate.passed
+    previous = PreviousRelease(first.plan.manifest, released(first), "etag")
+    for checked in ((q3,), (failing,)):
+        outcome = plan_release(
+            ReleaseInputs(
+                checked=checked,
+                notes=notes,
+                datasets=(repo().catalog.dataset(DATASET),),
+                previous=previous,
+                release_id=ReleaseId("2026.12.17"),
+                created_at=CREATED,
+                accepted_diff=None,
+            )
+        )
+        assert isinstance(outcome, ReleasePlanned), outcome
+        assert year_balances(released(outcome)) == YEAR_BALANCES
 
 
 def versions_by_sha() -> dict[str, str]:
