@@ -1,0 +1,21 @@
+[[acknowledgment]]
+id = "qcmr-personal-services-fy2011-q1-public-health-early-childhood-youth-and-womens-health-overtime-ytd-variance-difference"
+kind = "source_arithmetic"
+root = "qcmr-personal-services-early-childhood-overtime-ytd-variance-46747"
+reason = "On page 31, Public Health's Early Childhood, Youth & Women's Hlth. prints 46,747 as its Class 100 Overtime year-to-date variance, and its year-to-date target 17,748 less its year-to-date actual 8,646 is 9,102, a residual of +37,645. Early Childhood, Youth & Women's Hlth. prints the same 46,747 there in FY2011 Q1 to Q3, while its year-to-date target and actual change, and in FY2011 Q1 46,747 is also the row's projection. A 200 dpi drawing of the page shows each number the check reads as the table holds it."
+reviewed_by = "S8-H"
+reviewed_on = 2026-12-19
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "b701e9ab971463f78596f5af73643181c9e2ee6564c11e2fd841d9001a8bd592"
+  check = "ytd_variance"
+  table = "qcmr_personal_services"
+  row = "line=early_childhood_youth_and_womens_health|metric=overtime|section=phl_dept_public_health"
+  column = "ytd_variance"
+  residual = "37645"
+  page = 31
+  operands = [
+    ["qcmr_personal_services", "line=early_childhood_youth_and_womens_health|metric=overtime|section=phl_dept_public_health", "ytd_variance", "46747"],
+    ["qcmr_personal_services", "line=early_childhood_youth_and_womens_health|metric=overtime|section=phl_dept_public_health", "ytd_actual", "8646"],
+    ["qcmr_personal_services", "line=early_childhood_youth_and_womens_health|metric=overtime|section=phl_dept_public_health", "ytd_target", "17748"],
+  ]

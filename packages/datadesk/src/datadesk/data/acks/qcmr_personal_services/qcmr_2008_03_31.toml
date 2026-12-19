@@ -1,0 +1,21 @@
+[[acknowledgment]]
+id = "qcmr-personal-services-fy2008-q3-streets-general-support-overtime-projection-vs-target-difference"
+kind = "source_arithmetic"
+root = "qcmr-personal-services-streets-general-support-overtime-145666"
+reason = "On page 32, Streets' General Support prints 145,666 as its Class 100 Overtime target budget less its projection, and its target budget 55,000 less its projection 75,346 is (20,346), a residual of +166,012. General Support prints the same 145,666 there in each edition from FY2008 Q1 to FY2009 Q4, while its target budget stays 55,000 and its projection changes, and a 200 dpi drawing of the page shows each number the check reads as the table holds it."
+reviewed_by = "S8-H"
+reviewed_on = 2026-12-19
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "92b13848098414bf4baf88d291373aedc6456ec88b5e1da8d516f8b6b6da82ff"
+  check = "projection_vs_target"
+  table = "qcmr_personal_services"
+  row = "line=general_support|metric=overtime|section=phl_dept_streets"
+  column = "projection_vs_target"
+  residual = "166012"
+  page = 32
+  operands = [
+    ["qcmr_personal_services", "line=general_support|metric=overtime|section=phl_dept_streets", "projection_vs_target", "145666"],
+    ["qcmr_personal_services", "line=general_support|metric=overtime|section=phl_dept_streets", "projection", "75346"],
+    ["qcmr_personal_services", "line=general_support|metric=overtime|section=phl_dept_streets", "target", "55000"],
+  ]

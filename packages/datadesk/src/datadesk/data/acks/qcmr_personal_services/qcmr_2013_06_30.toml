@@ -1,0 +1,41 @@
+[[acknowledgment]]
+id = "qcmr-personal-services-fy2013-q4-human-services-administration-and-management-overtime-projection-vs-target-difference"
+kind = "source_arithmetic"
+reason = "On page 31, Human Services' Administration & Management prints 22,626 as its Class 100 Overtime target budget less its projection, and its target budget 268,228 less its projection 245,601 is 22,627, a residual of -1. Every number the check reads is sure: read by Textract at 95 or over, read by a blind reader, or held by another check that passes. Each digit whose change alone would close it, and break no check that passes, prints clearly on a 200 dpi drawing of the page. So the residual is the City's own, like those of the text editions' 14 failing citywide sums, which run from 1 to 1,200,000 (fact 21 of docs/plans/step-08.md)."
+reviewed_by = "S8-H"
+reviewed_on = 2026-12-19
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "f60406ba9310ee7d1375af6f917f146a8a7184cd70eacddc7a42dce88fb741ca"
+  check = "projection_vs_target"
+  table = "qcmr_personal_services"
+  row = "line=administration_and_management|metric=overtime|section=phl_dept_human_services"
+  column = "projection_vs_target"
+  residual = "-1"
+  page = 31
+  operands = [
+    ["qcmr_personal_services", "line=administration_and_management|metric=overtime|section=phl_dept_human_services", "projection_vs_target", "22626"],
+    ["qcmr_personal_services", "line=administration_and_management|metric=overtime|section=phl_dept_human_services", "projection", "245601"],
+    ["qcmr_personal_services", "line=administration_and_management|metric=overtime|section=phl_dept_human_services", "target", "268228"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-personal-services-fy2013-q4-human-services-juvenile-justice-services-overtime-projection-vs-target-difference"
+kind = "source_arithmetic"
+reason = "On page 31, Human Services' Juvenile Justice Services prints (118,377) as its Class 100 Overtime target budget less its projection, and its target budget 1,491,747 less its projection 1,610,125 is (118,378), a residual of +1. Every number the check reads is sure: read by Textract at 95 or over, read by a blind reader, or held by another check that passes. Each digit whose change alone would close it, and break no check that passes, prints clearly on a 200 dpi drawing of the page. So the residual is the City's own, like those of the text editions' 14 failing citywide sums, which run from 1 to 1,200,000 (fact 21 of docs/plans/step-08.md)."
+reviewed_by = "S8-H"
+reviewed_on = 2026-12-19
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "f60406ba9310ee7d1375af6f917f146a8a7184cd70eacddc7a42dce88fb741ca"
+  check = "projection_vs_target"
+  table = "qcmr_personal_services"
+  row = "line=juvenile_justice_services|metric=overtime|section=phl_dept_human_services"
+  column = "projection_vs_target"
+  residual = "1"
+  page = 31
+  operands = [
+    ["qcmr_personal_services", "line=juvenile_justice_services|metric=overtime|section=phl_dept_human_services", "projection_vs_target", "-118377"],
+    ["qcmr_personal_services", "line=juvenile_justice_services|metric=overtime|section=phl_dept_human_services", "projection", "1610125"],
+    ["qcmr_personal_services", "line=juvenile_justice_services|metric=overtime|section=phl_dept_human_services", "target", "1491747"],
+  ]
