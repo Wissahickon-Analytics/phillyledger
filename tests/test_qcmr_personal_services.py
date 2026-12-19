@@ -1,12 +1,14 @@
 import hashlib
+import itertools
 import json
+import re
 from collections import Counter
 from dataclasses import replace
 from functools import cache
 from importlib import import_module
 
 from packages.checkedtables.tests.ink import misplaced
-from packages.datadesk.tests.fixtures.o3 import RUNS, O3Run
+from packages.datadesk.tests.fixtures.o3 import RUNS, SCAN_RUNS, O3Run, O3ScanRun
 from tests.test_p1_pages import fixture_page
 from tests.test_positions_release import rows_of
 from tests.test_qcmr_obligations import (
@@ -31,8 +33,11 @@ from checkedtables.checks.engine import Outcome, run_checks
 from checkedtables.kinds import SourceKind
 from checkedtables.lines import group_lines
 from checkedtables.pipeline import CutPages
+from checkedtables.records import ReviewedReading
+from checkedtables.refs import WordRef
 from checkedtables.table import RowKey, RowKind, Severity, Table
-from checkedtables.words import Document, Page
+from checkedtables.text import normalize_label
+from checkedtables.words import Document, Page, Word
 from datadesk.core.checks.run import CheckedEdition, check_all, unpinned_values
 from datadesk.core.context import (
     Failed,
@@ -53,11 +58,11 @@ from datadesk.core.measures import (
 )
 from datadesk.core.parse_plan import ParseJob, parse_context, run_parse_job
 from datadesk.core.tables.catalog import PINNED_FLOOR, entry
-from datadesk.core.tables.qcmr_personal_services import TABLE, parse
+from datadesk.core.tables.qcmr_personal_services import TABLE, checks_for, parse
 from datadesk.core.vocab import How, Kind, Version, Window
 from datadesk.shell.cli import FIXTURE_FOLDER
 
-BY_EDITION = {run.edition: run for run in RUNS}
+BY_EDITION = {run.edition: run for run in (*RUNS, *SCAN_RUNS)}
 PRIORS = ("actual_fy3", "actual_fy2", "actual_fy1")
 FULL_YEAR = ("adopted", "target", "projection", "projection_vs_adopted", "projection_vs_target")
 IN_YEAR = (*PRIORS, "ytd_target", "ytd_actual", "ytd_variance", *FULL_YEAR)
@@ -132,11 +137,11 @@ def context(edition: str) -> ParseContext:
     return parse_context(ParseJob(versions()[edition].sha256, TABLE, ()), repo())
 
 
-def pages_of(run: O3Run) -> tuple[Page, ...]:
+def pages_of(run: O3Run | O3ScanRun) -> tuple[Page, ...]:
     return tuple(fixture_page(stem(run.edition, number)) for number in run.pages)
 
 
-def document(run: O3Run) -> Document:
+def document(run: O3Run | O3ScanRun) -> Document:
     return Document(versions()[run.edition].sha256, pages_of(run))
 
 
@@ -539,3 +544,362 @@ def test_the_pinned_rule_leaves_every_cell_of_the_nine_text_editions_as_it_was()
         assert parse(document(run), floorless) == parsed(run.edition), run.edition
     for each in checked_fixtures().values():
         assert "unpinned_value" not in {f.code for f in each.gate.findings}
+
+
+FY2008_Q1, FY2011_Q3, FY2012_Q4 = (run.edition for run in SCAN_RUNS)
+STREETS = "phl_dept_streets"
+# Fact 21: through FY2013 Streets prints these five divisions in italics, in this order.
+DIVISIONS = (
+    "engineering_design_and_surveying",
+    "highways",
+    "street_lighting",
+    "traffic_engineering",
+    "general_support",
+)
+FOOTNOTE = "(See footnote above)"
+# Risk 6 of docs/plans/step-08.md: the page number in a scan's left margin, as Textract reads it.
+MARGIN = re.compile(r"-?\d{1,2}-?|-|I")
+CHRONIC = RowKey.of(
+    line="chronic_disease_control", metric="class_100", section="phl_dept_public_health"
+)
+
+
+def built_scans() -> list[O3ScanRun]:
+    return [run for run in SCAN_RUNS if run.rows is not None]
+
+
+def test_the_word_fixtures_of_the_o3_scans_are_the_40_pages_their_records_declare() -> None:
+    assert sum(len(run.pages) for run in SCAN_RUNS) == 40
+    assert [(run.turn, run.era) for run in SCAN_RUNS] == [
+        (0, "in_year"),
+        (90, "in_year"),
+        (90, "year_end"),
+    ]
+    for run in SCAN_RUNS:
+        (declared,) = (pages for pages in context(run.edition).table_pages if pages.table == TABLE)
+        assert run.pages == tuple(range(declared.first, declared.last + 1)), run.edition
+        assert declared.turn == run.turn, run.edition
+        for number, page in zip(run.pages, pages_of(run), strict=True):
+            name = stem(run.edition, number)
+            module = import_module(f"{FIXTURE_FOLDER.replace('/', '.')}.{name}")
+            assert versions()[run.edition].sha256 == module.SHA, name
+            assert (page.number, page.rotation) == (number, run.turn), name
+            assert page.source.kind is SourceKind.OCR, name
+            band = [line.text for line in group_lines(page)[:3]]
+            assert band[1:] == ["QUARTERLY CITY MANAGERS REPORT", "PERSONAL SERVICES SUMMARY"], name
+
+
+def test_two_o3_scans_give_their_blocks_and_the_third_stops_on_a_heading_ocr_misreads() -> None:
+    assert [run.edition for run in built_scans()] == [FY2011_Q3, FY2012_Q4]
+    for run in built_scans():
+        table = table_of(run.edition)
+        assert (table.era, table.pages, len(table.rows)) == (run.era, run.pages, run.rows)
+        declared = declared_rows(TABLE, run.edition)
+        assert declared is not None
+        assert {(row.key, row.kind) for row in table.rows} == set(declared), run.edition
+        assert tuple(column.name for column in table.columns) == FORMS[run.era], run.edition
+        for at in range(0, len(table.rows), 4):
+            heading, *metrics = table.rows[at : at + 4]
+            assert heading.kind is RowKind.HEADING, (run.edition, heading.key)
+            parts = dict(heading.key.parts)
+            assert [row.key for row in metrics] == [
+                RowKey.of(**parts, metric=metric) for metric in METRICS
+            ], (run.edition, heading.key)
+    assert Counter(f.code for f in parsed(FY2011_Q3).findings) == {
+        "unreadable_cell": 11,
+        "blank_cell": 2,
+    }
+    assert Counter(f.code for f in parsed(FY2012_Q4).findings) == {"blank_cell": 6}
+    result = parsed(FY2008_Q1)
+    assert isinstance(result, Failed), result
+    assert Counter(f.code for f in result.findings) == {
+        "unreadable_cell": 95,
+        "unknown_row": 1,
+        "missing_row": 4,
+        "duplicate_row": 3,
+        "duplicate_key": 3,
+        "period_mismatch": 3,
+    }
+    stops = {(f.code, f.page, f.message) for f in result.findings if f.code != "unreadable_cell"}
+    assert {(code, page, message) for code, page, message in stops if page != 32} == {
+        ("missing_row", None, f"no row prints {label!r}")
+        for label in (
+            "Early Childhood, Youth & Women's Hlth.",
+            "Full-Time Positions",
+            "Class 100 Total Oblig./Approp.",
+            "Class 100 Overtime Oblig./Approp.",
+        )
+    } | {
+        ("period_mismatch", page, "the title prints SEPTEMBER 30. 2007, not SEPTEMBER 30, 2007")
+        for page in (25, 27, 33)
+    } | {("duplicate_key", None, "2 rows hold the key")}
+    assert (
+        "unknown_row",
+        32,
+        'no row of the schema prints "Early Childhood, Youth & Women\'s Hith."',
+    ) in stops
+
+
+def test_streets_is_five_divisions_and_sanitation_a_department_on_the_scans() -> None:
+    for run in built_scans():
+        table = table_of(run.edition)
+        headings = [
+            parts["line"]
+            for row in table.rows
+            for parts in (dict(row.key.parts),)
+            if row.kind is RowKind.HEADING and parts.get("section") == STREETS and "line" in parts
+        ]
+        assert headings == list(DIVISIONS), run.edition
+        for metric in METRICS:
+            total = RowKey.of(line="total_general_fund", metric=metric)
+            for section in (STREETS, "phl_dept_streets_sanitation"):
+                row = table.row(RowKey.of(metric=metric, section=section))
+                assert row is not None and row.kind is RowKind.ITEM, (run.edition, section)
+                assert row.parent == total, (run.edition, section)
+            parent = RowKey.of(metric=metric, section=STREETS)
+            children = [(row.key, row.kind) for row in table.rows if row.parent == parent]
+            assert children == [
+                (RowKey.of(line=line, metric=metric, section=STREETS), RowKind.BREAKDOWN)
+                for line in DIVISIONS
+            ], (run.edition, metric)
+        report = run_checks([table], [checks_for(run.era, context(run.edition).period)])
+        for result in report.results:
+            if result.key.check_id != "departments_add_up":
+                continue
+            lines = {dict(operand.row.parts).get("line") for operand in result.parts}
+            sections = {dict(operand.row.parts).get("section") for operand in result.parts}
+            assert lines == {None}, (run.edition, result.key)
+            assert {STREETS, "phl_dept_streets_sanitation"} <= sections, run.edition
+        streets = [
+            result
+            for result in report.results
+            if result.key.check_id == "parent_is_sub_blocks"
+            and dict(result.total.row.parts).get("section") == STREETS
+        ]
+        assert len(streets) == len(METRICS) * len(FORMS[run.era]), run.edition
+        assert {result.severity for result in streets} == {Severity.WARN}, run.edition
+        assert {
+            dict(operand.row.parts)["line"] for result in streets for operand in result.parts
+        } == set(DIVISIONS), run.edition
+
+
+def test_see_footnote_above_is_a_note_of_its_page_and_breaks_no_block() -> None:
+    found: dict[str, list[tuple[int, str]]] = {}
+    for run in built_scans():
+        table = table_of(run.edition)
+        assert not [row.label.text for row in table.rows if "footnote" in row.label.text]
+        words = {word.ref: word for page in pages_of(run) for word in page.words}
+        found[run.edition] = []
+        for page in cut_of(run.edition).pages:
+            rows = sorted(
+                (
+                    (max(words[ref].box.bottom for ref in row.label_words), row)
+                    for row in table.rows
+                    if row.page == page.number
+                ),
+                key=lambda each: each[0],
+            )
+            for note in (line for line in page.furniture if line.text == FOOTNOTE):
+                above = [row for bottom, row in rows if bottom < note.box.top][-1]
+                below = table.rows[table.rows.index(above) + 1]
+                parts = dict(above.key.parts)
+                assert parts.pop("metric") == "overtime", (run.edition, note.box)
+                assert below.kind is RowKind.HEADING, (run.edition, note.box)
+                found[run.edition].append((page.number, str(RowKey.of(**parts))))
+    divisions = {line: f"line={line}|section={STREETS}" for line in DIVISIONS}
+    sanitation = "section=phl_dept_streets_sanitation"
+    assert found == {
+        FY2011_Q3: [
+            (30, divisions["highways"]),
+            (30, divisions["street_lighting"]),
+            (30, divisions["traffic_engineering"]),
+        ],
+        FY2012_Q4: [
+            (34, divisions["highways"]),
+            (34, divisions["street_lighting"]),
+            (34, divisions["traffic_engineering"]),
+            (35, sanitation),
+        ],
+    }
+    printed = [
+        line.text
+        for page in pages_of(BY_EDITION[FY2008_Q1])
+        for line in group_lines(page)
+        if line.text == FOOTNOTE
+    ]
+    assert len(printed) == 3
+    result = parsed(FY2008_Q1)
+    assert not [f for f in result.findings if "footnote" in f"{f.subject} {f.message}"]
+
+
+def margin_words(page: Page) -> frozenset[WordRef]:
+    return frozenset(
+        word.ref for word in page.words if word.box.x1 < 36 and MARGIN.fullmatch(word.text)
+    )
+
+
+def test_a_margin_digit_of_an_o3_scan_changes_no_number() -> None:
+    counts = []
+    for run in SCAN_RUNS:
+        pages = pages_of(run)
+        margins = [margin_words(page) for page in pages]
+        counts.append(sum(map(len, margins)))
+        bare = tuple(
+            replace(page, words=tuple(word for word in page.words if word.ref not in margin))
+            for page, margin in zip(pages, margins, strict=True)
+        )
+        result = parse(Document(versions()[run.edition].sha256, bare), context(run.edition))
+        original = parsed(run.edition)
+        match original:
+            case Parsed():
+                assert isinstance(result, Parsed), run.edition
+                assert result.findings == original.findings, run.edition
+                (built,) = result.tables
+                printed = table_of(run.edition).rows
+                rows = [(row.key, row.label.text, row.cells) for row in built.rows]
+                assert rows == [(row.key, row.label.text, row.cells) for row in printed], (
+                    run.edition
+                )
+                taken = {ref for row in printed for cell in row.cells for ref in cell_refs(cell)}
+                assert not taken & set().union(*margins), run.edition
+            case Failed():
+                assert isinstance(result, Failed), run.edition
+                assert said(result) == said(original), run.edition
+    assert counts == [7, 12, 17]
+
+
+def said(result: Failed) -> list[tuple[str, int | None, str]]:
+    return sorted(
+        ((finding.code, finding.page, finding.message) for finding in result.findings), key=str
+    )
+
+
+def cell_refs(cell: object) -> tuple[WordRef, ...]:
+    return tuple(getattr(cell, "words", ()))
+
+
+def test_the_prior_year_zeros_of_chronic_disease_control_need_a_reading_in_fy2012_q4() -> None:
+    run = BY_EDITION[FY2012_Q4]
+    table = table_of(FY2012_Q4)
+    words = {word.ref: word for page in pages_of(run) for word in page.words}
+    faint: dict[str, Word] = {}
+    for column in PRIORS:
+        cell = table.cell(CHRONIC, column)
+        assert isinstance(cell, Amount) and cell.text == "0", column
+        (ref,) = cell.words
+        faint[column] = words[ref]
+    assert {column: round(word.confidence or 0, 1) for column, word in faint.items()} == {
+        "actual_fy3": 88.2,
+        "actual_fy2": 70.5,
+        "actual_fy1": 94.1,
+    }
+    each = checked((FY2012_Q4,))[FY2012_Q4]
+    for column in PRIORS:
+        reading = [
+            (result.key.check_id, result.severity, result.outcome)
+            for result in each.report.results
+            if (CHRONIC, column) in {(o.row, o.column) for o in (result.total, *result.parts)}
+        ]
+        assert reading == [("parent_is_sub_blocks", Severity.WARN, Outcome.PASS)], column
+    before = unpinned(each.gate.findings)
+    assert {(CHRONIC, column) for column in PRIORS} <= set(before)
+    version = versions()[FY2012_Q4]
+    readings = tuple(
+        ReviewedReading(
+            f"chronic-{column}",
+            version.sha256,
+            TABLE,
+            word.ref.page,
+            word.box,
+            SourceKind.OCR,
+            "0",
+            "0",
+            "planted",
+        )
+        for column, word in faint.items()
+    )
+    records = repo().records
+    (held,) = (file for file in records.files if file.stem == version.edition.stem())
+    files = tuple(
+        replace(file, readings=(*file.readings, *readings)) if file is held else file
+        for file in records.files
+    )
+    snapshot = replace(repo(), records=replace(records, files=files))
+    job = ParseJob(version.sha256, TABLE, ())
+    read = run_parse_job(job, document(run), parse_context(job, snapshot))
+    (after,) = (
+        each
+        for each in check_all([read], snapshot)
+        if each.dataset == TABLE and each.version.edition.id() == FY2012_Q4
+    )
+    assert unpinned(after.gate.findings) == [
+        at for at in before if at not in {(CHRONIC, column) for column in PRIORS}
+    ]
+    assert {f.code for f in after.gate.findings} == {f.code for f in each.gate.findings}
+    for column in PRIORS:
+        cell = cell_at(after, CHRONIC, column)
+        assert isinstance(cell, Amount), column
+        assert (cell.text, cell.reading, cell.review_id) == (
+            "0",
+            Reading.REVIEWED,
+            f"chronic-{column}",
+        ), column
+
+
+# Design section 7: an alias that names editions binds in those alone. The City prints the
+# first three names in those editions, and the last three are Textract's misreadings of "Dev.",
+# "L & I" and "Sheriff" on the scans.
+PRINTED_ALIASES = {
+    "Fleet Management": {"2021-09-30"},
+    "Creative Philadelphia": {"2025-03-31", "2025-06-30"},
+    "Office of the Chief Admnistrative Officer": {"2016-09-30"},
+}
+OCR_ALIASES = {
+    "Office of Housing & Community Dov.": {"2007-09-30"},
+    "Board of L & 1 Review": {"2012-03-31"},
+    "Sherlff": {"2010-12-31"},
+}
+
+
+def edition_aliases() -> dict[str, set[str]]:
+    by_sha = {version.sha256: name.split(":")[1] for name, version in versions().items()}
+    return {
+        alias.label: {by_sha[sha] for sha in alias.editions}
+        for alias in repo().registry.aliases
+        if alias.editions and TABLE in alias.tables
+    }
+
+
+def printed_lines(pages: tuple[Page, ...]) -> set[str]:
+    texts = [
+        " ".join(word.text for word in line.words if word.ref not in margin)
+        for page in pages
+        for margin in (margin_words(page),)
+        for line in group_lines(page)
+    ]
+    wrapped = [f"{first} {second}" for first, second in itertools.pairwise(texts)]
+    return {normalize_label(text) for text in (*texts, *wrapped)}
+
+
+def test_each_edition_alias_of_table_o3_binds_in_the_editions_it_names_alone() -> None:
+    assert edition_aliases() == PRINTED_ALIASES | OCR_ALIASES
+    qcmr = [name for name, version in versions().items() if version.edition.series == "qcmr"]
+    assert len(qcmr) == 76
+    schemas = {name: context(name).schema(TABLE) for name in qcmr}
+    runs = (*RUNS, *SCAN_RUNS)
+    printed = {run.edition: printed_lines(pages_of(run)) for run in runs}
+    for label, ends in (PRINTED_ALIASES | OCR_ALIASES).items():
+        years = {context(edition_of(end)).fiscal_year for end in ends}
+        binding = {
+            name.split(":")[1]
+            for name, schema in schemas.items()
+            if any(label in row.labels for row in schema.rows)
+            if label in OCR_ALIASES or context(name).fiscal_year in years
+        }
+        assert binding == ends, label
+        printing = {
+            edition.split(":")[1]
+            for edition, lines in printed.items()
+            if context(edition).fiscal_year in years and normalize_label(label) in lines
+        }
+        assert printing == {end for end in ends if edition_of(end) in printed}, label

@@ -4,7 +4,9 @@ from decimal import Decimal
 from functools import cache
 
 from packages.datadesk.tests.fixtures.o3 import RUNS
+from packages.datadesk.tests.fixtures.o3 import SCAN_RUNS as O3_SCAN_RUNS
 from packages.datadesk.tests.fixtures.p1 import SCAN_RUNS
+from tests.test_qcmr_obligations import edition_of
 from tests.test_qcmr_personal_services import (
     FORMS,
     METRICS,
@@ -16,9 +18,10 @@ from tests.test_qcmr_personal_services import (
     table_of,
 )
 
+from checkedtables.cells import Amount
 from checkedtables.checks.engine import Outcome, Result, run_checks
 from checkedtables.checks.report import render_text
-from checkedtables.table import RowKey, Severity
+from checkedtables.table import RowKey, Severity, Table
 from datadesk.core.checks.run import check_all
 from datadesk.core.tables.qcmr_personal_services import TABLE, checks_for
 
@@ -117,6 +120,123 @@ PARENT_MISSES = {
     ("qcmr:2015-06-30:none", HEALTH, "class_100", "actual_fy3", Decimal(1_902_842)),
 }
 DIFFERENCES = ("ytd_variance", "projection_vs_adopted", "projection_vs_target")
+# S8-H: the sums of the eight scans whose words build Table O-3 that do not pass with Textract's
+# words, as the text editions' sets above give them. A gap is a sum that misses an operand, a
+# cell that prints no word Textract read or one it read as no number. A reading of each faint or
+# unread cell will move every gap and may move a failure.
+SCAN_CITYWIDE_FAILURES = {
+    (edition_of("2011-03-31"), "class_100", "ytd_target", Decimal(-1)),
+    (edition_of("2011-03-31"), "class_100", "ytd_variance", Decimal(-1)),
+    (edition_of("2011-03-31"), "overtime", "ytd_variance", Decimal(1_066)),
+    (edition_of("2013-03-31"), "overtime", "ytd_variance", Decimal(-1)),
+    (edition_of("2013-09-30"), "overtime", "projection_vs_adopted", Decimal(3_000)),
+}
+SCAN_CITYWIDE_GAPS = {
+    (edition_of("2009-12-31"), "overtime", "projection_vs_adopted"),
+    (edition_of("2009-12-31"), "overtime", "ytd_actual"),
+    (edition_of("2010-06-30"), "class_100", "projection_vs_target"),
+    (edition_of("2010-06-30"), "overtime", "actual_fy2"),
+    (edition_of("2010-06-30"), "overtime", "projection"),
+    (edition_of("2010-06-30"), "overtime", "projection_vs_adopted"),
+    (edition_of("2010-06-30"), "overtime", "target"),
+    (edition_of("2010-06-30"), "overtime", "ytd_actual"),
+    (edition_of("2011-03-31"), "overtime", "actual_fy3"),
+    (edition_of("2011-03-31"), "overtime", "projection"),
+    (edition_of("2011-03-31"), "overtime", "projection_vs_adopted"),
+    (edition_of("2011-03-31"), "overtime", "target"),
+    (edition_of("2011-03-31"), "positions", "ytd_variance"),
+    (edition_of("2011-06-30"), "overtime", "projection_vs_adopted"),
+    (edition_of("2012-12-31"), "overtime", "projection"),
+    (edition_of("2013-03-31"), "overtime", "projection"),
+}
+SCAN_DIFFERENCE_FAILURES = {
+    (
+        edition_of("2011-03-31"),
+        "line=early_childhood_youth_and_womens_health|section=phl_dept_public_health",
+        "overtime",
+        "ytd_variance",
+        Decimal(7_285),
+    ),
+    (edition_of("2011-03-31"), TOTAL, "overtime", "ytd_variance", Decimal(1_066)),
+    (edition_of("2013-03-31"), TOTAL, "overtime", "ytd_variance", Decimal(-1)),
+    (edition_of("2013-09-30"), TOTAL, "overtime", "projection_vs_adopted", Decimal(3_000)),
+}
+SCAN_PARENT_FAILURES = {
+    (edition_of("2011-03-31"), HEALTH, "overtime", "ytd_variance", Decimal(-7_285)),
+    (edition_of("2012-06-30"), HEALTH, "class_100", "projection", Decimal(167_499)),
+    (edition_of("2012-06-30"), HEALTH, "class_100", "projection_vs_adopted", Decimal(-167_499)),
+    (edition_of("2012-06-30"), HEALTH, "class_100", "projection_vs_target", Decimal(-167_499)),
+    (edition_of("2012-12-31"), HEALTH, "class_100", "actual_fy1", Decimal(1_902_842)),
+    (edition_of("2012-12-31"), HEALTH, "class_100", "adopted", Decimal(2_379_996)),
+    (edition_of("2012-12-31"), HEALTH, "class_100", "projection", Decimal(2_177_507)),
+    (edition_of("2012-12-31"), HEALTH, "class_100", "projection_vs_adopted", Decimal(202_489)),
+    (edition_of("2012-12-31"), HEALTH, "class_100", "target", Decimal(2_177_507)),
+    (edition_of("2012-12-31"), HEALTH, "class_100", "ytd_actual", Decimal(633_220)),
+    (edition_of("2012-12-31"), HEALTH, "class_100", "ytd_target", Decimal(1_003_155)),
+    (edition_of("2012-12-31"), HEALTH, "class_100", "ytd_variance", Decimal(369_935)),
+    (
+        edition_of("2012-12-31"),
+        "section=phl_dept_streets",
+        "class_100",
+        "ytd_target",
+        Decimal(-1_026_702),
+    ),
+    (
+        edition_of("2012-12-31"),
+        "section=phl_dept_streets",
+        "class_100",
+        "ytd_variance",
+        Decimal(-1_026_702),
+    ),
+    (
+        edition_of("2013-03-31"),
+        "section=phl_dept_human_services",
+        "class_100",
+        "ytd_target",
+        Decimal(-1),
+    ),
+    (
+        edition_of("2013-03-31"),
+        "section=phl_dept_human_services",
+        "class_100",
+        "ytd_variance",
+        Decimal(-1),
+    ),
+    (
+        edition_of("2013-03-31"),
+        "section=phl_dept_human_services",
+        "positions",
+        "projection_vs_target",
+        Decimal(-1),
+    ),
+    (
+        edition_of("2013-03-31"),
+        "section=phl_dept_human_services",
+        "positions",
+        "target",
+        Decimal(-1),
+    ),
+    (edition_of("2013-03-31"), HEALTH, "class_100", "actual_fy1", Decimal(1_902_842)),
+    (edition_of("2013-03-31"), HEALTH, "class_100", "adopted", Decimal(2_379_996)),
+    (edition_of("2013-03-31"), HEALTH, "class_100", "projection", Decimal(2_177_507)),
+    (edition_of("2013-03-31"), HEALTH, "class_100", "projection_vs_adopted", Decimal(202_489)),
+    (edition_of("2013-03-31"), HEALTH, "class_100", "target", Decimal(2_177_507)),
+    (edition_of("2013-03-31"), HEALTH, "class_100", "ytd_actual", Decimal(1_282_648)),
+    (edition_of("2013-03-31"), HEALTH, "class_100", "ytd_target", Decimal(1_282_648)),
+    (edition_of("2013-09-30"), HEALTH, "class_100", "actual_fy2", Decimal(1_902_842)),
+}
+# The gaps of each of the eight, as (citywide sums, differences, parent sums). A sum is a gap
+# exactly when a cell it reads holds no number (`gaps_of`).
+SCAN_GAPS = {
+    edition_of("2009-12-31"): (2, 9, 6),
+    edition_of("2010-06-30"): (6, 14, 7),
+    edition_of("2011-03-31"): (5, 11, 7),
+    edition_of("2011-06-30"): (1, 10, 9),
+    edition_of("2012-06-30"): (0, 2, 6),
+    edition_of("2012-12-31"): (1, 2, 0),
+    edition_of("2013-03-31"): (1, 2, 0),
+    edition_of("2013-09-30"): (0, 2, 2),
+}
 
 
 def section_of(result: Result) -> str:
@@ -143,6 +263,28 @@ def outcomes(editions: list[str], results: dict[str, tuple[Result, ...]], check:
     }
 
 
+def gaps_of(table: Table, results: tuple[Result, ...]) -> tuple[int, int, int]:
+    empty = {
+        (row.key, column.name)
+        for row in table.rows
+        for column, cell in zip(table.columns, row.cells, strict=True)
+        if not isinstance(cell, Amount)
+    }
+    counts: Counter[str] = Counter()
+    for result in results:
+        reads = {(operand.row, operand.column) for operand in (result.total, *result.parts)}
+        missing = result.outcome is Outcome.MISSING_OPERAND
+        assert missing is bool(reads & empty), (table.doc_sha256, result.key)
+        if missing:
+            check = result.key.check_id
+            counts["differences" if check in DIFFERENCES else check] += 1
+    return (
+        counts["departments_add_up"],
+        counts["differences"],
+        counts["parent_is_sub_blocks"],
+    )
+
+
 def citywide_sums(forms: dict[str, str]) -> Outcomes:
     expected: Outcomes = {
         (edition, TOTAL, metric, column): (Outcome.PASS, Decimal(0))
@@ -150,31 +292,51 @@ def citywide_sums(forms: dict[str, str]) -> Outcomes:
         for metric in METRICS
         for column in FORMS[form]
     }
-    for edition, metric, column, residual in CITYWIDE_FAILURES:
-        expected[(edition, TOTAL, metric, column)] = (Outcome.FAIL, residual)
+    for edition, metric, column, residual in CITYWIDE_FAILURES | SCAN_CITYWIDE_FAILURES:
+        if edition in forms:
+            expected[(edition, TOTAL, metric, column)] = (Outcome.FAIL, residual)
+    for edition, metric, column in SCAN_CITYWIDE_GAPS:
+        if edition in forms:
+            expected[(edition, TOTAL, metric, column)] = (Outcome.MISSING_OPERAND, None)
     return expected
+
+
+def fixture_forms() -> dict[str, str]:
+    scans = {run.edition: run.era for run in O3_SCAN_RUNS if run.rows is not None}
+    return {run.edition: run.era for run in RUNS} | scans
 
 
 @cache
 def fixture_results() -> dict[str, tuple[Result, ...]]:
     results = {}
-    for run in RUNS:
-        table = table_of(run.edition)
-        report = run_checks([table], [checks_for(run.era, context(run.edition).period)])
-        assert report.findings == (), run.edition
-        assert {result.bound for result in report.results} == {Decimal(0)}, run.edition
-        results[run.edition] = report.results
+    for edition, era in fixture_forms().items():
+        table = table_of(edition)
+        report = run_checks([table], [checks_for(era, context(edition).period)])
+        assert report.findings == (), edition
+        assert {result.bound for result in report.results} == {Decimal(0)}, edition
+        results[edition] = report.results
     return results
 
 
 def test_the_citywide_rows_are_the_exact_sums_of_the_departments() -> None:
-    forms = {run.edition: run.era for run in RUNS}
+    forms = fixture_forms()
+    assert len(forms) == 11
     found = outcomes(list(forms), fixture_results(), "departments_add_up")
     assert found == citywide_sums(forms)
     assert Counter(outcome for outcome, _ in found.values()) == {
-        Outcome.PASS: 265,
-        Outcome.FAIL: 14,
+        Outcome.PASS: 314,
+        Outcome.FAIL: 17,
+        Outcome.MISSING_OPERAND: 5,
     }
+    streets = {"phl_dept_streets", "phl_dept_streets_sanitation"}
+    for edition in forms:
+        for result in fixture_results()[edition]:
+            if result.key.check_id != "departments_add_up":
+                continue
+            parts = [dict(operand.row.parts) for operand in result.parts]
+            assert all("line" not in part for part in parts), (edition, result.key)
+            if edition in {run.edition for run in O3_SCAN_RUNS}:
+                assert streets <= {part["section"] for part in parts}, (edition, result.key)
 
 
 def test_each_printed_difference_holds_but_in_the_cells_of_fact_21() -> None:
@@ -241,7 +403,7 @@ def test_taking_away_one_acknowledgment_stops_its_edition_and_no_other() -> None
 
 
 def test_a_parent_that_misses_its_sub_blocks_warns_and_stops_nothing() -> None:
-    editions = [run.edition for run in RUNS]
+    editions = list(fixture_forms())
     results = fixture_results()
     sums = [r for e in editions for r in results[e] if r.key.check_id == "parent_is_sub_blocks"]
     assert {r.severity for r in sums} == {Severity.WARN}
@@ -249,19 +411,29 @@ def test_a_parent_that_misses_its_sub_blocks_warns_and_stops_nothing() -> None:
     failed = {
         (*key, residual) for key, (outcome, residual) in found.items() if outcome is Outcome.FAIL
     }
-    assert failed == {each for each in PARENT_MISSES if each[0] in editions}
+    misses = PARENT_MISSES | SCAN_PARENT_FAILURES
+    assert failed == {each for each in misses if each[0] in editions}
+    for edition in editions:
+        gaps = gaps_of(table_of(edition), results[edition])
+        assert gaps == SCAN_GAPS.get(edition, (0, 0, 0)), edition
     assert Counter(outcome for outcome, _ in found.values()) == {
-        Outcome.PASS: 705,
-        Outcome.FAIL: 9,
+        Outcome.PASS: 916,
+        Outcome.FAIL: 13,
+        Outcome.MISSING_OPERAND: 13,
     }
     gate = checked_fixtures()[Q1_2015].gate
     assert gate.passed
     assert gate.blocking == ()
-    misses = {r.key for r in sums if r.outcome is Outcome.FAIL}
-    assert not misses & {result.key for result, _ in gate.covered}
+    missed = {r.key for r in sums if r.outcome is Outcome.FAIL}
+    assert not missed & {result.key for result, _ in gate.covered}
+    scans = tuple(edition for edition in editions if edition not in {run.edition for run in RUNS})
+    assert scans == ("qcmr:2011-03-31:none", "qcmr:2012-06-30:none")
+    for edition, each in checked(scans).items():
+        blocking = {result.key.check_id for result in each.gate.blocking}
+        assert "parent_is_sub_blocks" not in blocking, edition
 
 
-def test_the_scans_of_table_o3_are_withheld_by_name_until_their_pages_are_read() -> None:
+def test_the_scans_of_table_o3_are_parsed_once_their_pages_are_read() -> None:
     assert [spec.id for spec in repo().catalog.datasets] == [
         "qcmr_positions",
         "qcmr_obligations",
@@ -271,16 +443,45 @@ def test_the_scans_of_table_o3_are_withheld_by_name_until_their_pages_are_read()
     ]
     spec = repo().catalog.dataset(TABLE)
     assert (spec.tables, spec.withheld) == ((TABLE,), ())
-    every = check_all([parsed_document(run.edition) for run in RUNS], repo())
+    read = tuple(run.edition for run in O3_SCAN_RUNS)
+    every = check_all(
+        [parsed_document(edition) for edition in (*(run.edition for run in RUNS), *read)], repo()
+    )
     scans = {run.edition for run in SCAN_RUNS}
     assert len(scans) == 26
-    withheld = [
-        each for each in every if each.dataset == TABLE and each.version.edition.id() in scans
-    ]
-    assert len(withheld) == 26
-    for each in withheld:
-        assert not each.parsed
+    gated = {
+        each.version.edition.id(): each
+        for each in every
+        if each.dataset == TABLE and each.version.edition.id() in scans
+    }
+    assert len(gated) == 26
+    for name, each in gated.items():
         sha8 = each.version.sha256[:8]
-        assert [(f.severity, f.code, f.subject) for f in each.gate.findings] == [
-            (Severity.BLOCK, "not_parsed", f"{sha8}:{TABLE}")
-        ]
+        codes = [(f.severity, f.code, f.subject) for f in each.gate.findings]
+        if name not in read:
+            assert not each.parsed, name
+            assert codes == [(Severity.BLOCK, "not_parsed", f"{sha8}:{TABLE}")], name
+            continue
+        (document,) = each.parsed
+        assert document.doc.sha256 == each.version.sha256, name
+        assert (Severity.BLOCK, "not_parsed", f"{sha8}:{TABLE}") not in codes, name
+        assert not each.gate.passed, name
+    assert len([name for name in gated if name not in read]) == 23
+    stops = {
+        name: Counter(f.code for f in gated[name].gate.findings if f.severity is Severity.BLOCK)
+        for name in read
+    }
+    assert stops == {
+        "qcmr:2007-09-30:none": {
+            "unreadable_cell": 95,
+            "missing_row": 4,
+            "duplicate_key": 3,
+            "duplicate_row": 3,
+            "period_mismatch": 3,
+            "unknown_row": 1,
+            "parse_failed": 1,
+            "unused_record": 1,
+        },
+        "qcmr:2011-03-31:none": {"unpinned_value": 43, "unreadable_cell": 11, "blank_cell": 2},
+        "qcmr:2012-06-30:none": {"unpinned_value": 9, "blank_cell": 6},
+    }
