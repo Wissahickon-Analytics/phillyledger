@@ -498,17 +498,12 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
   kept each as a note for this plan. An id such as 68-2 is follow-up 2 of pull request 68.
   S7-I moved 67-1, 67-3, 73-10 and 73-14 here from the note for the step 7 plan
   (`docs/plans/step-07.md`, shape 14). S8-A built 64-2, 64-7, 64-8, 65-2, 65-3, 65-5, 67-1, 67-3
-  and 67-7.
+  and 67-7, and S8-F built 73-10 and 73-14.
   - Mutants survive that no Table P-1 input tells apart, in `rows.py`, `vintage.py` and `proof.py`:
     a dropped `quantity`, a constant derived window, `how` and dims, a group key without its table,
     `value_year` on windows P-1 lacks, and an open `MISSING_TOTAL`. Pull request 69 counted nine.
     Rebuilt at the cleanup's head, seven of these pass every test outside `tests/test_gates.py`
     (69-12, pull request 69).
-  - `extract_words` reads each PDF with `store.get` outside `retried`, so one transient archive read
-    stops `check` and a release plan, where design section 9 tries an effect three times (73-10,
-    pull request 73).
-  - `fixture` and `crops` do not catch `IntegrityError`, so wrong bytes under a PDF key print a
-    traceback, through `hide_keys`, where design section 9 gives a message (73-14, pull request 73).
 - **The step 6 follow-ups for the step 13 plan** (December 2, 2026, the step 6 cleanup). The owner
   kept each as a note for this plan. An id such as 68-2 is follow-up 2 of pull request 68.
   S7-I moved 72-4, 73-1, 73-20 and 73-21 here from the note for the step 7 plan

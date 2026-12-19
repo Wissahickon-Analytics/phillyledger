@@ -303,6 +303,7 @@ def test_every_table_pages_record_is_used() -> None:
         for file in repo().records.files
         if file.stem.startswith("qcmr_")
         for pages in file.table_pages
+        if pages.table == TABLE
     }
     assert len(declared) == 26
     used: set[str] = set()

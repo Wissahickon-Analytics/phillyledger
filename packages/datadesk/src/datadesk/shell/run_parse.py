@@ -6,6 +6,7 @@ OCR envelopes, each read once, which files to read and which envelopes to decode
 """
 
 from collections.abc import Sequence
+from functools import partial
 from hashlib import sha256
 
 from checkedtables.kinds import SourceKind
@@ -24,6 +25,7 @@ from datadesk.core.parse_plan import (
     run_parse_job,
 )
 from datadesk.shell.ports import Deps, IntegrityError, LocalCache, ObjectStore, PdfReader
+from datadesk.shell.run_fetch import retried
 
 
 def run_parse(deps: Deps, repo: RepoSnapshot) -> tuple[ParsedDocument, ...]:
@@ -72,7 +74,9 @@ def extract_words(
 
     Each job is read and put, in place of any entry its key has, whether or not the cache
     holds the key. A job's `compare` source is for the planner to schedule as a job of its own.
-    The bytes are hashed before they are read, so a page never names a file it is not of.
+    Each read of the archive is tried up to three times while it raises EffectError, by
+    `retried` (design section 9, 73-10). The bytes are hashed before they are read, so a page
+    never names a file it is not of.
 
     Raises
     ------
@@ -84,7 +88,7 @@ def extract_words(
     IntegrityError
         When the bytes under a job's key have another sha, before the reader reads them.
     EffectError
-        When the store, the reader or the cache fails.
+        When a read of the store fails on its third try, or the reader or the cache fails.
     """
     if refused := [job for job in jobs if job.source is not SourceKind.TEXT_LAYER]:
         raise ValueError(
@@ -92,7 +96,7 @@ def extract_words(
         )
     for job in jobs:
         key = pdf_key(job.doc_sha256)
-        data = store.get(key)
+        data = retried(partial(store.get, key))
         if (read := sha256(data).hexdigest()) != job.doc_sha256:
             raise IntegrityError(f"{key} holds bytes of sha256 {read}")
         cache.put(job.cache_key, encode_document(pdf.words(data, job.doc_sha256, job.pages)))

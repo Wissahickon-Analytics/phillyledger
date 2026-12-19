@@ -258,7 +258,8 @@ def fixture_command(
     KeyError
         When the store holds no PDF of the sha, or no envelope of a scan's page.
     IntegrityError
-        When an envelope is not one its page takes.
+        When an envelope is not one its page takes, or the bytes under the sha's PDF key have
+        another sha.
     EffectError
         When the store, the reader or the cache fails, or the PDF lacks a page asked for.
     """
@@ -342,6 +343,8 @@ def crops_command(
         crop or the sheet is, for every label that begins no line or more than one, each named.
     KeyError
         When the store holds no PDF of a sha.
+    IntegrityError
+        When the bytes under a sha's PDF key have another sha, before the reader reads them.
     EffectError
         When the store, the reader or the cache fails, or a PDF lacks a page the file names.
     """
@@ -668,7 +671,7 @@ def fixture(
         store, cache = s3_store(settings), DirCache(root / _WORD_CACHE)
         written = fixture_command(store, PdfPlumberReader(), cache, root, sha=sha, pages=pages)
         print(hide_keys("\n".join(f"wrote {path.relative_to(root)}" for path in written), settings))
-    except (FixtureStopped, EffectError) as error:
+    except (FixtureStopped, IntegrityError, EffectError) as error:
         print(hide_keys(f"datadesk: {error}", settings), file=sys.stderr)
         raise typer.Exit(1) from None
     except BaseException:  # noqa: BLE001
@@ -693,7 +696,7 @@ def crops(
         written = crops_command(store, PdfPlumberReader(), cache, root, tsv=tsv, folder=folder)
         for path in written:
             print(hide_keys(f"wrote {path}", settings))
-    except (CropsStopped, EffectError) as error:
+    except (CropsStopped, IntegrityError, EffectError) as error:
         print(hide_keys(f"datadesk: {error}", settings), file=sys.stderr)
         raise typer.Exit(1) from None
     except BaseException:  # noqa: BLE001
