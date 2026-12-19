@@ -370,9 +370,9 @@ to `docs/plans/step-08.md`.
   `assemble` and `verify_cell_provenance` apply it alike. `check_all` gives, through
   `unpinned_values`, a BLOCK `unpinned_value` on its row's page for each such cell that no
   `PASS` of a `BLOCK` check with a bound of zero pins: the check reads it, and every other cell
-  it reads is sure, read, corrected or pinned the same way. A `WARN` check, a missing operand, a rounded check and an acknowledged
-  failure pin nothing. Words that read as no number, such as `O` or `7,4`, stay `Unreadable`,
-  and Table P-1 keeps its floor. A pinned cell keeps `Reading.DIRECT`, and its release row
+  it reads is sure, read, corrected or pinned the same way. A `WARN` check, a missing operand, a
+  rounded check and an acknowledged failure pin nothing. Words that read as no number, such as
+  `O` or `7,4`, stay `Unreadable`, and Table P-1 keeps its floor. A pinned cell keeps `Reading.DIRECT`, and its release row
   matches a sure word's in every column: a run that plants Art Museum Subsidy's year to date
   actual of FY2017 Q3 at confidence 80 and at 99 writes the same row, proof `ocr_arithmetic`
   and check ids `departments_add_up,ytd_variance`, since no release column holds a confidence.
@@ -496,11 +496,11 @@ to `docs/plans/step-08.md`.
   February ends on the 29th: on both cash pages of FY2008 Q1 and Q2 and FY2012 Q1 to Q4, and on
   page 2 of FY2008 Q3 and Q4, whose page 1 prints "Feb 29". The text editions of FY2016, FY2020
   and FY2024 print "Feb 29" on both pages. `_MONTH_CAPTIONS` accepts both days since S8-D, and
-  the build dates the column as the calendar month its caption names, at the month's last day,
-  whatever day the caption prints, and keeps the printed caption in `caption_printed`. So no
-  published value or period changes. A probe of FY2008 Q4's planned release gives page 70's
-  General "Feb 28", 270.3, `point`, period end 2008-02-29, and page 69's CLOSING BALANCE "Feb
-  29", 270.3, the same period end, and `closing_is_general` passes on that month, so page 2's
-  "Feb 28" balance is page 1's "Feb 29" close. The other choice is to date such a column at the
-  day its caption prints.
+  the build dates the column's cells by the calendar month its caption names, as it dates every
+  month column, whatever day the caption prints, and keeps the printed caption in
+  `caption_printed`. So no published value or period changes. A probe of FY2008 Q4's planned
+  release gives page 70's General "Feb 28", 270.3, `point`, period end 2008-02-29, and page
+  69's CLOSING BALANCE "Feb 29", 270.3, the same period end, and `closing_is_general` passes on
+  that month, so page 2's "Feb 28" balance is page 1's "Feb 29" close. The other choice is to
+  date such a column at the day its caption prints.
   `test_a_february_caption_of_a_leap_year_dates_its_month_at_the_month_end` holds it. Section 6.

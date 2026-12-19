@@ -46,7 +46,7 @@ from datadesk.core.release.plan import (
     ReleasePlanned,
     plan_release,
 )
-from datadesk.core.release.rows import ReleaseRow
+from datadesk.core.release.rows import DERIVED, ReleaseRow
 from datadesk.core.tables.catalog import entry
 from datadesk.core.tables.qcmr_cash import (
     BALANCES,
@@ -1116,6 +1116,31 @@ def scan_kind_and_end(
     return (Kind.ACTUAL if end <= cutoff else Kind.PROJECTION), end
 
 
+def scan_cell_kind_and_end(
+    table: str, key: str, column: str, fiscal_year: int, cutoff: date
+) -> tuple[str, date]:
+    year_end = date(fiscal_year, 6, 30)
+    match column:
+        case "budget":
+            return Kind.BUDGET, year_end
+        case "estimate":
+            return Kind.PROJECTION, year_end
+        case "under_over":
+            return DERIVED, year_end
+        case _:
+            return scan_kind_and_end(table, key, column, fiscal_year, cutoff)
+
+
+def scan_printed_cells(edition: str) -> Counter[tuple[str, str, str]]:
+    eras = scan_eras(SCAN_BY_EDITION[edition])
+    return Counter(
+        (table, str(row.key), column)
+        for table in TABLES
+        for row in scan_table(edition, table).rows
+        for column in SCAN_COLUMNS[eras[table]]
+    )
+
+
 def test_every_scan_cash_month_is_actual_only_up_to_the_printed_cutoff() -> None:
     for run in SCANS:
         page = page_lines(scan_pages(run)[0])
@@ -1124,11 +1149,12 @@ def test_every_scan_cash_month_is_actual_only_up_to_the_printed_cutoff() -> None
         assert run.printed_cutoff in " ".join(line.text for line in page.lines), run.edition
         cells = scan_cells(run.edition)
         assert {table for table, *_ in cells} == set(TABLES), run.edition
+        stated = Counter((table, key, column) for table, key, column, _, _ in cells)
+        printed = scan_printed_cells(run.edition)
+        derived = Counter(cell for cell in printed.elements() if cell[2] == "under_over")
+        assert stated + derived == printed, run.edition
         for table, key, column, kind, end in cells:
-            if kind is Kind.BUDGET or column == "estimate":
-                assert kind is {"budget": Kind.BUDGET, "estimate": Kind.PROJECTION}.get(column)
-                continue
-            expected = scan_kind_and_end(table, key, column, fiscal_year, run.actual_through)
+            expected = scan_cell_kind_and_end(table, key, column, fiscal_year, run.actual_through)
             assert (kind, end) == expected, (run.edition, table, key, column)
     june = {
         (table, key, kind)
@@ -1200,16 +1226,14 @@ def test_the_release_rows_of_the_scans_keep_the_printed_cutoff() -> None:
         by_edition.setdefault(row.edition_id, []).append(row)
     assert sorted(by_edition) == sorted(passed)
     for edition, found in by_edition.items():
-        stated = {
-            (table, key, column): (kind, end)
-            for table, key, column, kind, end in scan_cells(edition)
-        }
-        dated = {
-            (row.table, row.row_key, row.column): (Kind(row.kind), row.period_end)
-            for row in found
-            if (row.table, row.row_key, row.column) in stated
-        }
-        assert dated == stated, edition
+        cutoff, fiscal_year = SCAN_BY_EDITION[edition].actual_through, fiscal_year_of(edition)
+        cells = Counter((row.table, row.row_key, row.column) for row in found)
+        assert cells == scan_printed_cells(edition), edition
+        for row in found:
+            expected = scan_cell_kind_and_end(
+                row.table, row.row_key, row.column, fiscal_year, cutoff
+            )
+            assert (row.kind, row.period_end) == expected, (edition, row.table, row.row_key)
 
 
 LEGACY_Q3, LEGACY_Q4 = "qcmr:2008-03-31:none", "qcmr:2008-06-30:none"
@@ -1266,8 +1290,8 @@ def test_a_legacy_year_publishes_both_balances_and_marks_the_month_fresh_or_kept
         assert year_balances(released(outcome)) == YEAR_BALANCES
 
 
-# The month each February column ends, and the caption that each cash page prints over it. The
-# scans print "Feb 28" in the leap years FY2008 and FY2012, but on page 1 of FY2008 Q3 and Q4.
+# The last day of each edition's February, and the caption each cash page prints over it, which
+# is "Feb 28" in a leap year but on page 1 of FY2008 Q3 and Q4 (design section 6.1).
 LEAP_FEBRUARIES = {
     LEGACY_Q4: (date(2008, 2, 29), {69: "Feb 29", 70: "Feb 28"}),
     edition_of("2012-06-30"): (date(2012, 2, 29), {62: "Feb 28", 63: "Feb 28"}),
