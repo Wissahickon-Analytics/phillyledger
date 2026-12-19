@@ -5,7 +5,7 @@ from dataclasses import replace
 from datetime import UTC, date, datetime
 from decimal import Decimal
 from functools import cache
-from re import fullmatch, search
+from re import findall, fullmatch, search
 
 import pytest
 from packages.checkedtables.tests.ink import misplaced, row_refs
@@ -48,7 +48,14 @@ from datadesk.core.release.plan import (
 )
 from datadesk.core.release.rows import ReleaseRow
 from datadesk.core.tables.catalog import entry
-from datadesk.core.tables.qcmr_cash import BALANCES, EXPENSE, LIFECYCLE, REVENUE, printed_cutoff
+from datadesk.core.tables.qcmr_cash import (
+    BALANCES,
+    CLOSING_IS_GENERAL,
+    EXPENSE,
+    LIFECYCLE,
+    REVENUE,
+    printed_cutoff,
+)
 from datadesk.core.vocab import Kind
 from phillyledger.manifest import ReleaseId
 
@@ -1205,6 +1212,42 @@ def test_a_legacy_year_publishes_both_balances_and_marks_the_month_fresh_or_kept
         )
         assert isinstance(outcome, ReleasePlanned), outcome
         assert year_balances(released(outcome)) == YEAR_BALANCES
+
+
+# The month each February column ends, and the caption that each cash page prints over it. The
+# scans print "Feb 28" in the leap years FY2008 and FY2012, but on page 1 of FY2008 Q3 and Q4.
+LEAP_FEBRUARIES = {
+    LEGACY_Q4: (date(2008, 2, 29), {69: "Feb 29", 70: "Feb 28"}),
+    edition_of("2012-06-30"): (date(2012, 2, 29), {62: "Feb 28", 63: "Feb 28"}),
+}
+
+
+def test_a_february_caption_of_a_leap_year_dates_its_month_at_the_month_end() -> None:
+    notes = tuple(note for file in repo().records.files for note in file.notes)
+    checked = {edition: scan_checked(edition) for edition in LEAP_FEBRUARIES}
+    assert all(each.gate.passed for each in checked.values())
+    rows = released(planned(checked, notes))
+    for edition, (end, captions) in LEAP_FEBRUARIES.items():
+        run = SCAN_BY_EDITION[edition]
+        printed = {
+            page.number: set(findall(r"Feb\s+\d+", " ".join(line.text for line in lines_of(page))))
+            for page in scan_pages(run)
+        }
+        assert printed == {page: {caption} for page, caption in captions.items()}, edition
+        february = [row for row in rows if row.edition_id == edition and row.column == "m08"]
+        assert {row.table for row in february} == set(TABLES), edition
+        for row in february:
+            assert row.page == run.cash_pages[1 if row.table == BALANCES else 0], row.table
+            opening = (row.table, row.row_key) == (LIFECYCLE, str(OPENING))
+            expected = (captions[row.page], date(end.year, 1, 31) if opening else end)
+            assert (row.caption_printed, row.period_end) == expected, (edition, row.row_key)
+    (closing,) = [
+        result
+        for result in checked[LEGACY_Q4].report.results
+        if result.key.check_id == CLOSING_IS_GENERAL
+        and {cell.column for cell in (result.total, *result.parts)} == {"m08"}
+    ]
+    assert closing.outcome is Outcome.PASS
 
 
 def versions_by_sha() -> dict[str, str]:

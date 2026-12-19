@@ -491,3 +491,16 @@ to `docs/plans/step-08.md`.
   counts it, not a part of that count. The text reaches only the manifest's vocabulary, so
   `tests/golden/canary_manifest.json` and the vocabulary pin of `tests/test_positions_release.py`
   change with it, and the data files of every dataset keep their shas. Section 2.2.
+- **A February caption of a leap year names its month, not its day** (S8-G, a choice of the
+  build that the owner may overturn). In FY2008 and FY2012 the scans print "Feb 28" where
+  February ends on the 29th: on both cash pages of FY2008 Q1 and Q2 and FY2012 Q1 to Q4, and on
+  page 2 of FY2008 Q3 and Q4, whose page 1 prints "Feb 29". The text editions of FY2016, FY2020
+  and FY2024 print "Feb 29" on both pages. `_MONTH_CAPTIONS` accepts both days since S8-D, and
+  the build dates the column as the calendar month its caption names, at the month's last day,
+  whatever day the caption prints, and keeps the printed caption in `caption_printed`. So no
+  published value or period changes. A probe of FY2008 Q4's planned release gives page 70's
+  General "Feb 28", 270.3, `point`, period end 2008-02-29, and page 69's CLOSING BALANCE "Feb
+  29", 270.3, the same period end, and `closing_is_general` passes on that month, so page 2's
+  "Feb 28" balance is page 1's "Feb 29" close. The other choice is to date such a column at the
+  day its caption prints.
+  `test_a_february_caption_of_a_leap_year_dates_its_month_at_the_month_end` holds it. Section 6.

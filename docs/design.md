@@ -5544,6 +5544,13 @@ Column eras per table, as they will be declared:
 | Supplemental capital activity | `nine` and `ten` (leading numeric column) | none | SUPCAP-Q14 |
 | QSMR CF-3 | `one_up`, `two_up` | none | QSMR-Q10 |
 
+A month column of a cash era is the calendar month its caption names, whatever day February's
+caption prints. Its cells are dated as section 2.2 dates them, at the month's last day, or the
+last day of the month before for an opening balance, and the release keeps the printed caption
+in `caption_printed` (step 8, S8-G). In the leap years FY2008 and FY2012 the scans print
+"Feb 28" on both cash pages of FY2008 Q1 and Q2 and FY2012 Q1 to Q4, and on page 2 of FY2008
+Q3 and Q4, whose page 1 prints "Feb 29". Each of those months ends February 29.
+
 ### 6.2 Three table rules the reviews found unwritten
 
 QCMR cash page 2 (QCASH-Q38). Its caption is damaged or missing in some editions, so a header
