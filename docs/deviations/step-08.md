@@ -328,3 +328,179 @@ to `docs/plans/step-08.md`.
   while a read raises `EffectError`. `fixture` and `crops` print an `IntegrityError` through
   `hide_keys` as one line and exit 1, where they printed a traceback. Section 9 already gave both
   rules, so only the comment of `extract_words` in section 4.4 changes.
+- **The cash grids of the scans take three legacy eras** (S8-G). FY2008 Q1 to FY2010 Q4 print a
+  revenue grid with Under (Over) and a budget column (`legacy`), an expense grid with V.P.,
+  Encumbrances, Mergers and a budget column (`with_mergers`), and balance lines with a year
+  total (`with_year`), each told by its own captions (C1b). The scans read "Mergers" as
+  "mergere" on one page (QCASH-Q26). The legacy budget columns mean the revised budget (a call
+  the owner may overturn), and Under (Over) is that budget less the total and the accruals. Each
+  grid's era covers 2007-07-01 to 2010-06-30, so a text edition that printed Mergers stops with
+  `era_out_of_range` in place of `era_not_found`. These scans print the month captions and
+  Total once, over the revenue grid, so where no line of the expense captions prints every
+  month, `split_grids` opens the expense grid and the balance lines with the revenue caption
+  row, cut after its Total. Sections 3.2 and 6.
+- **A column group may print stacked over two header lines** (S8-G, follow-up 3 of pull request
+  106). `bind_columns` looks for a group that no single header line prints in each pair of lines
+  that follow each other, as the scans of Table O-2 print "CURRENT PROJECTION" over "(OVER)
+  UNDER". 25 of the 26 scans then bind both differences. Section 3.1, step 3a.
+- **The balances record of a scan names cash page 1 too** (S8-G, follow-up 11 of pull request
+  109). Page 1's printed cutoff dates the months of page 2, and a scan's parse reads only the
+  pages its table declares, so each `qcmr_cash_balances` record runs from cash page 1 to page 2.
+  The OCR pages that the cash tables wait on are 182 in place of 156, and the 104 pages without
+  an envelope are unchanged. FY2013 Q4 prints June 30, 2013 on page 1 and May 31, 2013 on page
+  2, and page 2's General of June, 434.3, equals page 1's closing balance of June, so page 1's
+  cutoff dates page 2, and page 2's own cutoff is a WARN `cutoff_differs` (follow-up 14 of pull
+  request 109). Section 5.
+- **Page 2 must print all twelve month captions** (S8-G, follow-up 4 of pull request 109).
+  `find_balance_page` held the captions above General to July 31 and June 30 alone. Section 5.
+- **A damaged printed cutoff is a finding** (S8-G, follow-up 3 of pull request 109 and follow-up
+  1 of pull request 111). A month name that no calendar holds, such as "Decemher", or a day
+  such as "32," gives a BLOCK `heading_mismatch` that names no day, and a CUTOFF note's value of
+  year 0 or of December 9999 is `records_bad_value`, since `scope_for` could not date either.
+  Sections 5 and 9.
+- **Eight scans print a cutoff other than the quarter's end** (S8-G, fact 4, shape 4). FY2008 Q4,
+  FY2009 Q1, Q3 and Q4, FY2010 Q1, Q2 and Q3, and FY2012 Q1 each carry one CUTOFF note for each
+  of the four cash tables, 32 in all, with the page and the printed words, read on the page drawn
+  at 200 dpi. A month printed without its day means its last day, and without its year the
+  edition's fiscal year. Section 5.
+- **The pinned rule** (S8-G, shape 13, decision 46, which replaced decision 45). `CellRecords`
+  gains `pinned_floor`, and `floored` keeps a cell under the floor of 95 whose words read as a
+  number, zero or not, as an `Amount` in a table whose `TableEntry.pinned_floor` says so: Table
+  O-2 and the four cash tables, at a least confidence of 0, since decision 46 sets none.
+  `assemble` and `verify_cell_provenance` apply it alike. `check_all` gives, through
+  `unpinned_values`, a BLOCK `unpinned_value` on its row's page for each such cell that no
+  `PASS` of a `BLOCK` check with a bound of zero pins: the check reads it, and every other cell
+  it reads is sure, read, corrected or pinned the same way. A `WARN` check, a missing operand, a
+  rounded check and an acknowledged failure pin nothing. Words that read as no number, such as
+  `O` or `7,4`, stay `Unreadable`, and Table P-1 keeps its floor. A pinned cell keeps `Reading.DIRECT`, and its release row
+  matches a sure word's in every column: a run that plants Art Museum Subsidy's year to date
+  actual of FY2017 Q3 at confidence 80 and at 99 writes the same row, proof `ocr_arithmetic`
+  and check ids `departments_add_up,ytd_variance`, since no release column holds a confidence.
+  The build adds no column to tell them apart, a call the owner may overturn. The tests in
+  `tests/test_qcmr_obligations.py` and `tests/test_qcmr_cash.py` plant values under the floor in
+  text editions: a value alone pinned, a wrong value that fails and stops its edition, example
+  9's two values that pass only together and stay unpinned, a chain of two checks, a check that
+  misses an operand, and a value that only a `WARN` or rounded check reads. Sections 2.1, 2.2,
+  3.1, 3.2 and 9.
+- **A lane may drift down a skewed scan** (S8-G, risk 4). `lanes_from_values` let an edge join
+  the open lane only within the median height of its first edge, so on the skewed scan of FY2013
+  Q2, whose projection difference runs from 628.2 down page 19 to 634.6 against a height of 5.86,
+  the lower edges opened a lane of their own and the page failed `lane_unclaimed`. An edge now
+  joins within the height of the lane's last edge and within twice the height of its first, so
+  lanes only ever join and none grows wider than twice the height. A spy on `datadesk check`
+  compared the two rules on all 1,208 pages it cuts, of every table: only pages 19 and 20 of
+  FY2013 Q2's Table O-2 change. Two tests fail on the old rule:
+  `test_a_column_that_drifts_down_a_skewed_page_is_one_lane_no_wider_than_twice_the_height` and
+  `test_each_column_of_the_skewed_scan_of_fy2013_q2_is_one_lane`.
+  Section 3.1.
+- **Every row of the scans' Table O-2 binds but FY2008 Q1's shaded rows** (S8-G, decision 46's
+  "bind the rows first"). The registry gains 14 O-2 spellings of the scans, such as "Hero Award"
+  and "Sinking Fund (Debt Service)", each held to the years that the registry's name does not
+  bind, and 16 OCR-damaged
+  labels, each with the shas of its editions and what the page prints, read on the page drawn at
+  200 dpi. The O-2 dossier names no quirk for that damage; QPOS-Q09 is the same damage in Table
+  P-1. The rows file gains the departments that print only in the scans, the periods of the
+  departments the first scans do not print, FY2008's combined City Rep. / Commerce (QOBL-Q53),
+  five Streets divisions, Community Based Prevention Services, Anticipated Workforce Savings and
+  three provisions of the total in FY2013, and drops the scans' legend line, "Depts. with forecast
+  deficits greater than 1% ...". Three components print under another name before a year: the
+  Office of the Exec. Administrator (FY2008 to FY2013) and the Office of Court Administrator,
+  Contract Admin. & Program Evaluation (FY2008 to FY2012) and Performance Management &
+  Accountability, and Chronic Disease (FY2009 Q2 to Q4, 300,000 adopted) and Chronic Disease
+  Control (from FY2012 Q3, 2,950,411 adopted). No page says each pair is one line. The first
+  prior year actuals of the two new names, 24,196,169 and 1,338,609, are not the last
+  projections of the old, 22,107,250 and 1,830,180, and the two Chronic Disease names print two
+  years apart at ten times the size. So each is a row of its own, a call the owner may overturn.
+  FY2008 Q1 shades the rows of seven departments with a forecast deficit. OCR reads no word of
+  the labels of six, Historical Commission, Human Services, whose line holds no word at all,
+  Managing Director (MDO), Office of Supportive Housing, Police and Public Property, so they and
+  Human Services' five divisions stay `missing_row` until a record says what the page prints.
+  OCR reads "Information Mayors Office" of the seventh, which prints Information Services,
+  Mayor's Office of, and an alias of that edition binds it, the sixteenth of the damaged labels.
+  Prisons' label joined the words of Police's shade until the line rule of the last entry. The
+  IAFF provision of FY2013 Q3 prints "Award under appeal" over the four columns left of the
+  adopted budget, which the cut reads as two text cells. FY2008 Q2's
+  O-2 page 20 prints a blurred FISCAL YEAR 2008 that OCR reads as 2003, so its
+  `heading_mismatch` stays: a HEADER_MISPRINT note would say the page prints a wrong year,
+  which it does not. No text edition's row changes (the release dry run of the build).
+  `test_every_o2_row_of_the_scans_binds_but_fy2008_q1s_shaded_rows_with_no_label` holds it.
+- **A word that ends a little past its lane is that lane's** (S8-G). `cut_line` put a word in
+  the first lane that holds its right edge. A lane ends at the rightmost edge of the cells that
+  seed it, and a row whose last word holds a letter seeds none, so such a row's cells can end a
+  little past their lanes. The Pension row of Table O-2 on page 18 of FY2012 Q1 ends in an OCR
+  "o", and its year to date target, `(7,841,215)`, ends 0.38 points past its lane. It fell in
+  the actual's lane, the actual's word fell in the variance's, and the target read as blank. A
+  word now goes to the first lane whose right edge it is at, before or past by no more than one
+  glyph of the word, its width over its count of characters. A spy on `datadesk check` measured
+  every word near a lane's edge on the 1,208 pages it cuts: 26 words end 0.01 to 0.48 points
+  past an edge, all on the scans of Table O-2, and the next, the stray backtick of FY2025 Q3's
+  cash page, ends 3.64 past against its width of 1.71. A rule for a parenthesised number alone
+  would move 5 of the 26, since 21 print no parentheses. A second spy cut each of the 34,075 lines
+  by both rules: 22 lines change, all on the scans of Table O-2 of FY2008 Q1 and Q2, FY2009 Q1
+  to Q4 and FY2012 Q1, and no line of a text edition. Twenty are the rows where a blank cell sat
+  beside a two-word unreadable cell, and the other two are FY2008 Q1's line that joined Prisons'
+  label to the words of Police's shade and a line of its page 23 that binds no row. FY2012 Q1's
+  Table O-2 gate now passes. The other rows now hold the values OCR read where they held a
+  blank, and some of those values fail a check or wait for a reading. Two tests fail on the old
+  rule: `test_a_word_that_ends_past_its_lane_by_up_to_one_of_its_glyphs_is_in_that_lane` and
+  `test_the_pension_row_of_fy2012_q1_holds_each_word_in_the_column_printed_over_it`. Section 3.1.
+- **A word that only grazes a line on a scan opens a line of its own** (S8-G). `_ocr_lines` let a
+  word join a line whose last word's span met its own by any amount. FY2008 Q1 shades the row of
+  each department with a forecast deficit, and on page 24 OCR reads no label on Police's shaded
+  row, so the first word of its shade, `¥1,403,612,984`, 7.31 points tall, met the line that
+  Prisons' label opened just below it by 0.18 of the label's 5.88 points. It joined that line,
+  and Prisons' nine values, which follow it left to right, fell to a line with no label. So
+  Prisons bound with the two words of Police's shade, and the reading queue of FY2008 Q1 named
+  nine cells of Prisons whose boxes are on Police's row. Two spans now meet when they share more
+  than a tenth of the shorter one's height. A spy over the 195 OCR pages of the word cache found
+  86,093 joins: two share under a tenth, this one at 0.030 and a margin page number "-9-" that
+  grazed Public Property's label on page 21 of FY2008 Q3 at 0.032, and the next shares 0.130.
+  Under the new rule only those two pages change: Prisons holds the nine values printed on its
+  line, and "-9-" joins the line above, Infectious Disease Control, where it is the same dropped
+  prefix, so FY2008 Q3's rows and findings are unchanged. No text page changes, since a text
+  layer takes the text rule. Two tests fail on the old rule:
+  `test_a_tall_word_that_grazes_a_label_by_a_tenth_of_its_height_opens_its_own_ocr_line` and
+  `test_the_prisons_row_of_fy2008_q1_holds_the_words_printed_on_its_line`. Section 3.1.
+- **Both balances of a legacy year publish, and the month is canonical** (S8-G, shape 11). The
+  scans of FY2008 to FY2010 print the year's opening and closing balance under Total, July's
+  opening and June's closing again, and part one gave each Total cell `MeasureSpec.repeats`. The
+  two cells of one edition are one subject in one window, so `select_canonical` raised "two rows
+  of one subject are of editions that end on one day" on six pairs of FY2008 Q4, FY2009 Q4 and
+  FY2010 Q3, and `datadesk release` stopped. It now takes `repeats`, the column each annual cell
+  prints again by its table, row key and column. Of the newest edition's rows of a group, a row
+  whose cell repeats the column of another row of its edition is left unmarked, so both publish
+  and the monthly cell is canonical. Any other two rows of one edition and one group, and rows of
+  two editions that end on one day, still raise. `plan_release` builds the map with `measure_for`
+  from the measures of each table that an edition of `checked` parsed, passed or not, so the
+  measure stays the one place that names a repeat. The key holds no edition, and a row kept from
+  the previous release publishes its table, row key and column, so it finds its cell in its own
+  edition's parse or in another edition's. When no edition of the index parses the table, a tie
+  of kept rows raises as before. The design gave the rule and not its mechanism, so the map is a
+  call the owner may overturn. The test
+  `test_a_legacy_year_publishes_both_balances_and_marks_the_month_fresh_or_kept` plans FY2008 Q3
+  and Q4, then keeps Q4's rows once beside Q3 alone and once beside Q4's own failing parse. A
+  dry run of `datadesk release 2026.12.18` now finishes, and its files of `qcmr_cash` and
+  `qcmr_obligations` are byte for byte those of a scratch probe that kept the monthly row of each
+  of the six pairs. Sections 2.2, 3.2 and 6.4.
+- **`budget_basis` names Mergers** (S8-G, follow-up 13 of pull request 109). The scans of
+  FY2008 to FY2010 print the expense grid's budget as Total plus vouchers payable, encumbrances
+  and Mergers, as `budget_adds_total_and_accruals` declares there, and Mergers carries values in
+  FY2008 (page 68 of FY2008 Q3: Employee Benefits -62.2). The definition now ends "and any amount
+  printed as Mergers". The revenue grid needs no change: its legacy budget is Total plus Accrued
+  plus Under (Over), and Under (Over) is the gap between the budget and the year as the budget
+  counts it, not a part of that count. The text reaches only the manifest's vocabulary, so
+  `tests/golden/canary_manifest.json` and the vocabulary pin of `tests/test_positions_release.py`
+  change with it, and the data files of every dataset keep their shas. Section 2.2.
+- **A February caption of a leap year names its month, not its day** (S8-G, a choice of the
+  build that the owner may overturn). In FY2008 and FY2012 the scans print "Feb 28" where
+  February ends on the 29th: on both cash pages of FY2008 Q1 and Q2 and FY2012 Q1 to Q4, and on
+  page 2 of FY2008 Q3 and Q4, whose page 1 prints "Feb 29". The text editions of FY2016, FY2020
+  and FY2024 print "Feb 29" on both pages. `_MONTH_CAPTIONS` accepts both days since S8-D, and
+  the build dates the column's cells by the calendar month its caption names, as it dates every
+  month column, whatever day the caption prints, and keeps the printed caption in
+  `caption_printed`. So no published value or period changes. A probe of FY2008 Q4's planned
+  release gives page 70's General "Feb 28", 270.3, `point`, period end 2008-02-29, and page
+  69's CLOSING BALANCE "Feb 29", 270.3, the same period end, and `closing_is_general` passes on
+  that month, so page 2's "Feb 28" balance is page 1's "Feb 29" close. The other choice is to
+  date such a column at the day its caption prints.
+  `test_a_february_caption_of_a_leap_year_dates_its_month_at_the_month_end` holds it. Section 6.

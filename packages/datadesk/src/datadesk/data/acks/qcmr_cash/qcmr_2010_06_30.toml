@@ -1,0 +1,194 @@
+[[acknowledgment]]
+id = "qcmr-cash-fy2010-q4-budget-obligations"
+kind = "layout_exception"
+reason = "On page 70, Budget Obligations is not Total plus V.P., Encumbrances and Mergers on 12 lines of the expense grid: Advances, Subsidies 25.0 against 24.2; Contributions, Indemnities 128.1 against 128.5; Current Year Appropriation 3,722.1 against 3,728.6; Debt Service-Long Term 102.9 against 101.1; Debt Service-Short Term 5.0 against 4.5; Employee Benefits 498.1 against 491.0; Interfund Charges 28.5 against 27.6; Materials, Equipment 75.4 against 73.7; Payroll 1,381.3 against 1,352.7; Pension 350.1 against 347.4; Prior Year Encumbrances 161.3 against 135.3; Purchase of Services 1,127.7 against 1,177.9. FY2010 Q4 is the only legacy edition actual through June 30, as its page prints \"Actual through June\". FY2008 Q4 prints \"Actual as of May 2008\" and FY2009 Q4 \"Actual thru May\", and both hold the relation on every line. Here Budget Obligations prints the year's budget beside the year's actual obligations, so the relation does not hold by design in this edition. The checks are declared from the era and the period and cannot see the cutoff, so no rule is written for one edition. Every operand reads on the crop as parsed."
+reviewed_by = "S8-G"
+reviewed_on = 2026-12-18
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "9c3262df400d83fc6aa10ae22bacf69ea763b4eb903fa38f267295e5a2096787"
+  check = "budget_adds_total_and_accruals"
+  table = "qcmr_cash_expense"
+  row = "grid=expense|line=advances_misc_payments_labor_obligations"
+  column = "budget"
+  residual = "0.8"
+  page = 70
+  operands = [
+    ["qcmr_cash_expense", "grid=expense|line=advances_misc_payments_labor_obligations", "budget", "25.0"],
+    ["qcmr_cash_expense", "grid=expense|line=advances_misc_payments_labor_obligations", "mergers", "0.0"],
+    ["qcmr_cash_expense", "grid=expense|line=advances_misc_payments_labor_obligations", "total", "24.2"],
+    ["qcmr_cash_expense", "grid=expense|line=advances_misc_payments_labor_obligations", "vouchers_payable", "0.0"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "9c3262df400d83fc6aa10ae22bacf69ea763b4eb903fa38f267295e5a2096787"
+  check = "budget_adds_total_and_accruals"
+  table = "qcmr_cash_expense"
+  row = "grid=expense|line=contributions_indemnities"
+  column = "budget"
+  residual = "-0.4"
+  page = 70
+  operands = [
+    ["qcmr_cash_expense", "grid=expense|line=contributions_indemnities", "budget", "128.1"],
+    ["qcmr_cash_expense", "grid=expense|line=contributions_indemnities", "encumbrances", "0.0"],
+    ["qcmr_cash_expense", "grid=expense|line=contributions_indemnities", "mergers", "0.0"],
+    ["qcmr_cash_expense", "grid=expense|line=contributions_indemnities", "total", "127.3"],
+    ["qcmr_cash_expense", "grid=expense|line=contributions_indemnities", "vouchers_payable", "1.2"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "9c3262df400d83fc6aa10ae22bacf69ea763b4eb903fa38f267295e5a2096787"
+  check = "budget_adds_total_and_accruals"
+  table = "qcmr_cash_expense"
+  row = "grid=expense|line=current_year_appropriation"
+  column = "budget"
+  residual = "-6.5"
+  page = 70
+  operands = [
+    ["qcmr_cash_expense", "grid=expense|line=current_year_appropriation", "budget", "3722.1"],
+    ["qcmr_cash_expense", "grid=expense|line=current_year_appropriation", "encumbrances", "136.8"],
+    ["qcmr_cash_expense", "grid=expense|line=current_year_appropriation", "mergers", "0.0"],
+    ["qcmr_cash_expense", "grid=expense|line=current_year_appropriation", "total", "3432.1"],
+    ["qcmr_cash_expense", "grid=expense|line=current_year_appropriation", "vouchers_payable", "159.7"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "9c3262df400d83fc6aa10ae22bacf69ea763b4eb903fa38f267295e5a2096787"
+  check = "budget_adds_total_and_accruals"
+  table = "qcmr_cash_expense"
+  row = "grid=expense|line=debt_service_long_term"
+  column = "budget"
+  residual = "1.8"
+  page = 70
+  operands = [
+    ["qcmr_cash_expense", "grid=expense|line=debt_service_long_term", "budget", "102.9"],
+    ["qcmr_cash_expense", "grid=expense|line=debt_service_long_term", "encumbrances", "0.0"],
+    ["qcmr_cash_expense", "grid=expense|line=debt_service_long_term", "mergers", "0.0"],
+    ["qcmr_cash_expense", "grid=expense|line=debt_service_long_term", "total", "101.1"],
+    ["qcmr_cash_expense", "grid=expense|line=debt_service_long_term", "vouchers_payable", "0.0"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "9c3262df400d83fc6aa10ae22bacf69ea763b4eb903fa38f267295e5a2096787"
+  check = "budget_adds_total_and_accruals"
+  table = "qcmr_cash_expense"
+  row = "grid=expense|line=debt_service_short_term"
+  column = "budget"
+  residual = "0.5"
+  page = 70
+  operands = [
+    ["qcmr_cash_expense", "grid=expense|line=debt_service_short_term", "budget", "5.0"],
+    ["qcmr_cash_expense", "grid=expense|line=debt_service_short_term", "mergers", "0.0"],
+    ["qcmr_cash_expense", "grid=expense|line=debt_service_short_term", "total", "4.5"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "9c3262df400d83fc6aa10ae22bacf69ea763b4eb903fa38f267295e5a2096787"
+  check = "budget_adds_total_and_accruals"
+  table = "qcmr_cash_expense"
+  row = "grid=expense|line=employee_benefits"
+  column = "budget"
+  residual = "7.1"
+  page = 70
+  operands = [
+    ["qcmr_cash_expense", "grid=expense|line=employee_benefits", "budget", "498.1"],
+    ["qcmr_cash_expense", "grid=expense|line=employee_benefits", "encumbrances", "0.0"],
+    ["qcmr_cash_expense", "grid=expense|line=employee_benefits", "mergers", "0.0"],
+    ["qcmr_cash_expense", "grid=expense|line=employee_benefits", "total", "471.3"],
+    ["qcmr_cash_expense", "grid=expense|line=employee_benefits", "vouchers_payable", "19.7"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "9c3262df400d83fc6aa10ae22bacf69ea763b4eb903fa38f267295e5a2096787"
+  check = "budget_adds_total_and_accruals"
+  table = "qcmr_cash_expense"
+  row = "grid=expense|line=interfund_charges"
+  column = "budget"
+  residual = "0.9"
+  page = 70
+  operands = [
+    ["qcmr_cash_expense", "grid=expense|line=interfund_charges", "budget", "28.5"],
+    ["qcmr_cash_expense", "grid=expense|line=interfund_charges", "encumbrances", "0.0"],
+    ["qcmr_cash_expense", "grid=expense|line=interfund_charges", "mergers", "0.0"],
+    ["qcmr_cash_expense", "grid=expense|line=interfund_charges", "total", "1.3"],
+    ["qcmr_cash_expense", "grid=expense|line=interfund_charges", "vouchers_payable", "26.3"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "9c3262df400d83fc6aa10ae22bacf69ea763b4eb903fa38f267295e5a2096787"
+  check = "budget_adds_total_and_accruals"
+  table = "qcmr_cash_expense"
+  row = "grid=expense|line=materials_equipment"
+  column = "budget"
+  residual = "1.7"
+  page = 70
+  operands = [
+    ["qcmr_cash_expense", "grid=expense|line=materials_equipment", "budget", "75.4"],
+    ["qcmr_cash_expense", "grid=expense|line=materials_equipment", "encumbrances", "6.8"],
+    ["qcmr_cash_expense", "grid=expense|line=materials_equipment", "mergers", "0.0"],
+    ["qcmr_cash_expense", "grid=expense|line=materials_equipment", "total", "61.1"],
+    ["qcmr_cash_expense", "grid=expense|line=materials_equipment", "vouchers_payable", "5.8"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "9c3262df400d83fc6aa10ae22bacf69ea763b4eb903fa38f267295e5a2096787"
+  check = "budget_adds_total_and_accruals"
+  table = "qcmr_cash_expense"
+  row = "grid=expense|line=payroll"
+  column = "budget"
+  residual = "28.6"
+  page = 70
+  operands = [
+    ["qcmr_cash_expense", "grid=expense|line=payroll", "budget", "1381.3"],
+    ["qcmr_cash_expense", "grid=expense|line=payroll", "encumbrances", "0.0"],
+    ["qcmr_cash_expense", "grid=expense|line=payroll", "mergers", "0.0"],
+    ["qcmr_cash_expense", "grid=expense|line=payroll", "total", "1323.8"],
+    ["qcmr_cash_expense", "grid=expense|line=payroll", "vouchers_payable", "28.9"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "9c3262df400d83fc6aa10ae22bacf69ea763b4eb903fa38f267295e5a2096787"
+  check = "budget_adds_total_and_accruals"
+  table = "qcmr_cash_expense"
+  row = "grid=expense|line=pension"
+  column = "budget"
+  residual = "2.7"
+  page = 70
+  operands = [
+    ["qcmr_cash_expense", "grid=expense|line=pension", "budget", "350.1"],
+    ["qcmr_cash_expense", "grid=expense|line=pension", "mergers", "0.0"],
+    ["qcmr_cash_expense", "grid=expense|line=pension", "total", "347.4"],
+    ["qcmr_cash_expense", "grid=expense|line=pension", "vouchers_payable", "0.0"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "9c3262df400d83fc6aa10ae22bacf69ea763b4eb903fa38f267295e5a2096787"
+  check = "budget_adds_total_and_accruals"
+  table = "qcmr_cash_expense"
+  row = "grid=expense|line=prior_year_encumbrances"
+  column = "budget"
+  residual = "26.0"
+  page = 70
+  operands = [
+    ["qcmr_cash_expense", "grid=expense|line=prior_year_encumbrances", "budget", "161.3"],
+    ["qcmr_cash_expense", "grid=expense|line=prior_year_encumbrances", "encumbrances", "0.0"],
+    ["qcmr_cash_expense", "grid=expense|line=prior_year_encumbrances", "mergers", "0.0"],
+    ["qcmr_cash_expense", "grid=expense|line=prior_year_encumbrances", "total", "135.3"],
+    ["qcmr_cash_expense", "grid=expense|line=prior_year_encumbrances", "vouchers_payable", "0.0"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "9c3262df400d83fc6aa10ae22bacf69ea763b4eb903fa38f267295e5a2096787"
+  check = "budget_adds_total_and_accruals"
+  table = "qcmr_cash_expense"
+  row = "grid=expense|line=purchase_of_services"
+  column = "budget"
+  residual = "-50.2"
+  page = 70
+  operands = [
+    ["qcmr_cash_expense", "grid=expense|line=purchase_of_services", "budget", "1127.7"],
+    ["qcmr_cash_expense", "grid=expense|line=purchase_of_services", "encumbrances", "130.0"],
+    ["qcmr_cash_expense", "grid=expense|line=purchase_of_services", "mergers", "0.0"],
+    ["qcmr_cash_expense", "grid=expense|line=purchase_of_services", "total", "970.1"],
+    ["qcmr_cash_expense", "grid=expense|line=purchase_of_services", "vouchers_payable", "77.8"],
+  ]

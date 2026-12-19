@@ -5,6 +5,7 @@ from pathlib import Path
 from packages.datadesk.tests.fixtures.cash import RUNS as CASH_RUNS
 from packages.datadesk.tests.fixtures.o2 import RUNS as O2_RUNS
 from packages.datadesk.tests.fixtures.o3 import RUNS as O3_RUNS
+from packages.datadesk.tests.fixtures.scans import RUNS as SCAN_RUNS
 from tests.test_p1_pages import fixture_page, stem
 
 from checkedtables.kinds import SourceKind
@@ -17,6 +18,9 @@ TEXT_LINES_AT_FDC5604 = "c3235f9d1b6f65632263b5d5fac1120e104cdfe38a52c11f8d33cd8
 def fixture_names() -> list[str]:
     runs = (*O2_RUNS, *O3_RUNS, *CASH_RUNS)
     tables = {stem(run.edition, page) for run in runs for page in run.pages}
+    tables |= {
+        stem(run.edition, page) for run in SCAN_RUNS for page in (*run.o2_pages, *run.cash_pages)
+    }
     held = {path.stem for path in Path(FIXTURE_FOLDER).glob("qcmr_*.py")}
     assert tables <= held
     return sorted(held - tables)

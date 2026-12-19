@@ -344,8 +344,14 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
   <pages>` and `decode_document` in `core/codec.py`. Each builds it with `Sha256`, since the
   kit's constructors refuse plain text. This note replaces "The kit checks a hash for presence
   only", on which sweep B acted.
-- **An empty lane for a caption printed over no values, a note for the step 8 plan** (November
-  27, 2026, S5-B). Step 2 of `bind_columns` in design section 3.1 adds an empty lane for a
+- **An empty lane for a caption printed over no values, a note for the step 9 plan** (November
+  27, 2026, S5-B; passed on by S8-G on December 18, 2026). No page of step 8 prints the case.
+  Shape 14 of `docs/plans/step-08.md` looked for it on the cash and O-2 pages of the 26 scans:
+  no column that a page captions is blank on every row. The legacy expense grids print values
+  under `Mergers` in FY2008 and 0.0 from FY2009 on, and the budget sums that read Mergers pass
+  on every line but those acknowledged as the City's own figures and FY2010 Q4's, whose budget
+  is the year's and no sum. So no Mergers lane took another lane's values. The rest of this note
+  stands for the next step that parses new pages. Step 2 of `bind_columns` in design section 3.1 adds an empty lane for a
   required caption that a page prints over no values (QCASH-Q35). S5-B left it out, since no
   P-1 page prints the case and where the lane goes needs a real page. Until it is built, lanes
   meet, so such a column can take the next lane's values with no finding, as a required
@@ -545,7 +551,10 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
 - **What step 7 leaves for the step 8 plan** (December 11, 2026, S7-I, from shape 14 of
   `docs/plans/step-07.md`).
   - The marks of an `Unreadable` cell wait for the page that prints one (decision 18). The note on the
-    FY2007 reports, at the end of this file, has the rest of the reading rule.
+    FY2007 reports, at the end of this file, has the rest of the reading rule. S8-G passes this
+    to the step 9 plan (shape 14 of `docs/plans/step-08.md`): no cut cell of the 104 cash and
+    O-2 pages of the 26 scans carries a mark, so 87-7 and 87-8 of `docs/followups.md` still wait
+    for a page that prints one.
   - A second CUTOFF note of one file. `scope_for` raises `ValueError` for two CUTOFF notes of
     one file or one that gives no `YYYY-MM`, where the records loader should refuse them as a
     finding first (F076, pull request 60).

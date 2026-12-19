@@ -1,6 +1,8 @@
 import hashlib
 import json
+from collections.abc import Sequence
 from dataclasses import replace
+from decimal import Decimal
 from functools import cache
 from importlib import import_module
 from itertools import pairwise
@@ -8,17 +10,30 @@ from pathlib import Path
 
 from packages.checkedtables.tests.ink import misplaced
 from packages.datadesk.tests.fixtures.o2 import RUNS, O2Run
+from packages.datadesk.tests.fixtures.scans import RUNS as SCANS
+from packages.datadesk.tests.fixtures.scans import ScanRun
 from tests.test_p1_pages import fixture_page
 from tests.test_registry_data import versions
 from tests.test_table_catalog import declared_rows, scopes
 
+from checkedtables.cells import Amount, Cell, Reading, Unreadable
+from checkedtables.checks.dsl import EXACT, PerOperand, RowDifference, Tolerance, declare
+from checkedtables.checks.engine import Outcome, run_checks
 from checkedtables.kinds import SourceKind
 from checkedtables.lines import group_lines
 from checkedtables.pipeline import CutPages
-from checkedtables.refs import Sha256
-from checkedtables.table import RowKey, Table
+from checkedtables.refs import Sha256, WordRef
+from checkedtables.table import Finding, RowKey, Severity, Table, TableId
+from checkedtables.text import normalize_label
 from checkedtables.words import Document, Page
-from datadesk.core.context import ParseContext, Parsed, ParseResult, RepoSnapshot
+from datadesk.core.checks.run import CheckedEdition, check_all, unpinned_values
+from datadesk.core.context import (
+    ParseContext,
+    Parsed,
+    ParsedDocument,
+    ParseResult,
+    RepoSnapshot,
+)
 from datadesk.core.measures import (
     Derived,
     Meaning,
@@ -27,7 +42,7 @@ from datadesk.core.measures import (
     description,
     measure_for,
 )
-from datadesk.core.parse_plan import ParseJob, parse_context
+from datadesk.core.parse_plan import ParseJob, parse_context, run_parse_job
 from datadesk.core.tables.catalog import entry
 from datadesk.core.tables.qcmr_obligations import ERAS, TABLE, parse
 from datadesk.core.vocab import How, Kind, Version, Window
@@ -265,6 +280,147 @@ def test_the_captions_choose_the_form_of_table_o2() -> None:
         assert len(table.rows) == 98, edition
 
 
+def scan_parsed(run: ScanRun) -> ParseResult:
+    sha = versions()[run.edition].sha256
+    pages = tuple(fixture_page(stem(run.edition, number)) for number in run.o2_pages)
+    return parse(Document(sha, pages), context(run.edition))
+
+
+def scan_table(run: ScanRun) -> Table:
+    result = scan_parsed(run)
+    assert isinstance(result, Parsed), (run.edition, result)
+    (table,) = result.tables
+    return table
+
+
+def test_the_captions_choose_the_form_of_table_o2_on_the_scans() -> None:
+    forms = {}
+    for run in SCANS:
+        result = scan_parsed(run)
+        assert isinstance(result, Parsed), (run.edition, result)
+        (table,), (cut,) = result.tables, result.cuts
+        assert table.era == run.o2_form, run.edition
+        assert tuple(column.name for column in table.columns) == FORMS[run.o2_form], run.edition
+        assert cut.pages and {page.number for page in cut.pages} <= set(run.o2_pages)
+        for page in cut.pages:
+            assert page.binding.era == run.o2_form, (run.edition, page.number)
+            bound = tuple(spec.name for spec, lane in page.binding.columns if lane is not None)
+            assert bound == FORMS[run.o2_form], (run.edition, page.number)
+        forms[run.edition.split(":")[1]] = len(table.columns)
+    assert forms["2010-06-30"] == 9
+    assert {end: n for end, n in forms.items() if end.endswith("-06-30")} == {
+        "2008-06-30": 9,
+        "2009-06-30": 9,
+        "2010-06-30": 9,
+        "2011-06-30": 6,
+        "2012-06-30": 6,
+        "2013-06-30": 6,
+    }
+    assert {n for end, n in forms.items() if not end.endswith("-06-30")} == {9}
+    assert len(forms) == len(SCANS) == 26
+
+
+def test_each_column_of_the_skewed_scan_of_fy2013_q2_is_one_lane() -> None:
+    (run,) = [run for run in SCANS if run.edition == "qcmr:2012-12-31:none"]
+    result = scan_parsed(run)
+    assert isinstance(result, Parsed), result
+    (cut,) = result.cuts
+    assert [page.number for page in cut.pages] == list(run.o2_pages)
+    for page in cut.pages:
+        lanes = [lane for _, lane in page.binding.columns]
+        assert all(lane is not None for lane in lanes), page.number
+        assert len(lanes) == 9, page.number
+
+
+def test_the_pension_row_of_fy2012_q1_holds_each_word_in_the_column_printed_over_it() -> None:
+    (run,) = [run for run in SCANS if run.edition == "qcmr:2011-09-30:none"]
+    (row,) = [
+        row
+        for row in scan_table(run).rows
+        if row.key == RowKey.of(dept="phl_dept_finance_employee_benefits", line="pension")
+    ]
+    page = fixture_page(stem(run.edition, 18))
+    at = {word.ref: round(word.box.x0, 1) for word in page.words}
+    cells = dict(zip(FORMS[run.o2_form], row.cells, strict=True))
+    for column, printed, x0 in (
+        ("ytd_target", "-7841215", 304.5),
+        ("ytd_actual", "-7841215", 352.1),
+        ("ytd_variance", "0", 425.3),
+    ):
+        cell = cells[column]
+        assert isinstance(cell, Amount), (column, cell)
+        assert cell.printed == Decimal(printed), column
+        assert [at[ref] for ref in cell.words] == [x0], column
+
+
+def test_the_prisons_row_of_fy2008_q1_holds_the_words_printed_on_its_line() -> None:
+    (run,) = [run for run in SCANS if run.edition == "qcmr:2007-09-30:none"]
+    (row,) = [row for row in scan_table(run).rows if row.key == RowKey.of(dept="phl_dept_prisons")]
+    printed = [
+        "208,401,291",
+        "114,899,600",
+        "101,852,562",
+        "13,047,038",
+        "218,534,089",
+        "218,534,089",
+        "219,034,089",
+        "(500,000)",
+        "(500,000)",
+    ]
+    texts = [cell.text if isinstance(cell, Amount | Unreadable) else cell for cell in row.cells]
+    assert row.page == 24
+    assert texts == printed
+
+
+# FY2008 Q1 shades the row of each department with a forecast deficit, and OCR reads no word of
+# the label of six of them: Historical Commission and Human Services on page 23, whose line holds
+# no word at all, and Managing Director (MDO), Office of Supportive Housing, Police and Public
+# Property on page 24. Human Services' five divisions print under its lost row, so they match no
+# parent. Binding them needs a record of what the page prints. OCR reads three words of the
+# seventh, Information Services, Mayor's Office of, and an alias of the edition binds it.
+SHADED = {
+    "dept=phl_dept_historical_commission",
+    "dept=phl_dept_human_services",
+    "dept=phl_dept_human_services|line=administration_and_management",
+    "dept=phl_dept_human_services|line=contract_admin_and_program_evaluation",
+    "dept=phl_dept_human_services|line=juvenile_justice_services",
+    "dept=phl_dept_human_services|line=children_and_youth_child_welfare",
+    "dept=phl_dept_human_services|line=community_based_prevention_services",
+    "dept=phl_dept_managing_directors_office",
+    "dept=phl_dept_office_of_homeless_services",
+    "dept=phl_dept_police",
+    "dept=phl_dept_public_property",
+}
+
+
+def test_every_o2_row_of_the_scans_binds_but_fy2008_q1s_shaded_rows_with_no_label() -> None:
+    for run in SCANS:
+        result = scan_parsed(run)
+        assert isinstance(result, Parsed), (run.edition, result)
+        missing = {f.subject.split(":", 2)[-1] for f in result.findings if f.code == "missing_row"}
+        unknown = sorted(
+            (f.page, f.subject.split(":", 2)[-1])
+            for f in result.findings
+            if f.code == "unknown_row"
+        )
+        if run.edition != "qcmr:2007-09-30:none":
+            assert (missing, unknown) == (set(), []), run.edition
+            continue
+        assert missing == SHADED
+        assert unknown == [
+            (23, ""),
+            (23, "Administration & Management"),
+            (23, "Children & Youth (Child Welfare)"),
+            (23, "Community Based Provention Services"),
+            (23, "Contract Admin. & Program Evaluation"),
+            (23, "Juvenile Justice Services"),
+            (24, ""),
+            (24, ""),
+            (24, ""),
+            (24, ""),
+        ]
+
+
 def retitled(page: Page, words: dict[str, str]) -> Page:
     (title,) = (line for line in group_lines(page) if "PERIOD ENDING" in line.text)
     refs = {word.ref for word in title.words}
@@ -405,6 +561,9 @@ def test_the_form_of_each_page_binds_each_of_its_columns_to_a_lane() -> None:
             )
 
 
+QUARTER_ENDS = ("03-31", "06-30", "09-30", "12-31")
+
+
 def test_each_edition_alias_of_table_o2_holds_in_the_editions_that_print_it_alone() -> None:
     by_sha = {version.sha256: name.split(":")[1] for name, version in versions().items()}
     held = {
@@ -418,13 +577,238 @@ def test_each_edition_alias_of_table_o2_holds_in_the_editions_that_print_it_alon
         "Creative Philadelphia": {"2025-03-31", "2025-06-30"},
         "Finance-Grant Match": {"2024-09-30"},
         "Finance-Federal Uncertainty": {"2025-06-30"},
+        "City Commerce": {"2007-09-30"},
+        "Clark of Quarter Sessions": {"2007-12-31"},
+        "Community Collage Subsidy": {"2007-12-31"},
+        "Flast Management": {"2007-12-31"},
+        "Fisst Management ・ Vehicle Purchases": {"2007-12-31"},
+        "Fieet Management - Vehicle Purchases": {"2008-06-30"},
+        "Board of L & 1 Review": {"2007-12-31"},
+        "Board of L & Review": {"2011-03-31"},
+        "Legal Services ici. Defender Association": {"2007-09-30", "2008-12-31"},
+        "Off. of Behavioral Hith./Mental Retard. Svcs.": {
+            "2007-09-30",
+            *(f"{year}-{end}" for year in (2008, 2009, 2010) for end in QUARTER_ENDS),
+            "2011-03-31",
+            "2011-06-30",
+        },
+        "Information Mayors Office": {"2007-09-30"},
+        "Off. of Behavioral Kith./Mental Retard. Svcs.": {"2007-12-31"},
+        "Off. of Behavioral Hith & Intellectual Disability": {
+            "2011-09-30",
+            "2011-12-31",
+            *(f"2012-{end}" for end in QUARTER_ENDS),
+            "2013-03-31",
+            "2013-06-30",
+            "2013-09-30",
+            "2013-12-31",
+        },
+        "Register of Wille": {"2007-09-30"},
+        "Shariff": {"2007-09-30"},
+        "Sherlff": {"2013-06-30"},
+    }
+    printed = {run.edition: table_of(run.edition).rows for run in RUNS} | {
+        run.edition: scan_table(run).rows for run in SCANS
     }
     for label, ends in held.items():
         years = {context(edition_of(end)).fiscal_year for end in ends}
         printing = {
-            run.edition.split(":")[1]
-            for run in RUNS
-            if context(run.edition).fiscal_year in years
-            and any(row.label.text == label for row in table_of(run.edition).rows)
+            edition.split(":")[1]
+            for edition, rows in printed.items()
+            if context(edition).fiscal_year in years
+            and any(normalize_label(row.label.text) == normalize_label(label) for row in rows)
         }
         assert printing == ends, label
+
+
+ART_MUSEUM = RowKey.of(dept="phl_dept_art_museum")
+ATWATER_KENT = RowKey.of(dept="phl_dept_atwater_kent_museum")
+TOTAL = RowKey.of(line="total_general_fund")
+Planted = dict[tuple[RowKey, str], tuple[str, float]]
+
+
+def as_ocr(pages: tuple[Page, ...], swaps: dict[WordRef, tuple[str, float]]) -> tuple[Page, ...]:
+    """Read the pages as OCR that is sure of every word but the swapped words.
+
+    Each swapped word takes the text and the confidence given, as a scan could read it.
+    """
+    return tuple(
+        replace(
+            page,
+            source=replace(page.source, kind=SourceKind.OCR),
+            words=tuple(
+                replace(
+                    word,
+                    text=swaps[word.ref][0],
+                    confidence=swaps[word.ref][1],
+                    bold=None,
+                    size=None,
+                )
+                if word.ref in swaps
+                else replace(word, confidence=99.0, bold=None, size=None)
+                for word in page.words
+            ),
+        )
+        for page in pages
+    )
+
+
+def swaps_of(table: Table, cells: Planted) -> dict[WordRef, tuple[str, float]]:
+    names = [column.name for column in table.columns]
+    swaps = {}
+    for (key, column), (text, confidence) in cells.items():
+        (row,) = [row for row in table.rows if row.key == key]
+        cell = row.cells[names.index(column)]
+        assert isinstance(cell, Amount), (key, column)
+        (ref,) = cell.words
+        swaps[ref] = (text, confidence)
+    return swaps
+
+
+def planted(edition: str, cells: Planted) -> Document:
+    pages = as_ocr(pages_of(BY_EDITION[edition]), swaps_of(table_of(edition), cells))
+    return Document(versions()[edition].sha256, pages)
+
+
+def parsed_o2(edition: str, cells: Planted) -> ParsedDocument:
+    job = ParseJob(versions()[edition].sha256, TABLE, ())
+    return run_parse_job(job, planted(edition, cells), context(edition))
+
+
+def checked_o2(edition: str, cells: Planted) -> CheckedEdition:
+    (checked,) = [
+        each
+        for each in check_all([parsed_o2(edition, cells)], repo())
+        if each.dataset == TABLE and each.version.edition.id() == edition
+    ]
+    return checked
+
+
+def codes_of(checked: CheckedEdition) -> list[tuple[str, str]]:
+    return sorted((f.code, f.subject.rsplit(":", 1)[-1]) for f in checked.gate.findings)
+
+
+def unpinned(findings: Sequence[Finding]) -> list[tuple[RowKey, str]]:
+    return sorted(
+        (RowKey.parse(f.subject.rsplit(":", 1)[-1]), f.message.split(":")[0])
+        for f in findings
+        if f.code == "unpinned_value"
+    )
+
+
+def cell_at(checked: CheckedEdition, key: RowKey, column: str) -> Cell:
+    (table,) = checked.parsed[0].tables
+    (row,) = [row for row in table.rows if row.key == key]
+    return row.cells[[c.name for c in table.columns].index(column)]
+
+
+def test_a_value_under_the_floor_reads_when_one_passing_exact_check_pins_it() -> None:
+    for end, key, column in (
+        ("2017-03-31", ART_MUSEUM, "ytd_actual"),
+        ("2016-09-30", ART_MUSEUM, "ytd_variance"),
+        ("2019-12-31", ATWATER_KENT, "prior_actual"),
+    ):
+        edition = edition_of(end)
+        (row,) = [row for row in table_of(edition).rows if row.key == key]
+        printed = row.cells[[c.name for c in table_of(edition).columns].index(column)]
+        assert isinstance(printed, Amount)
+        for confidence in (3.0, 94.9):
+            checked = checked_o2(edition, {(key, column): (printed.text, confidence)})
+            assert checked.gate.passed, (end, confidence, codes_of(checked))
+            cell = cell_at(checked, key, column)
+            assert cell == replace(printed, source=SourceKind.OCR), (end, confidence)
+            assert isinstance(cell, Amount) and cell.reading is Reading.DIRECT
+
+
+def test_a_wrong_value_under_the_floor_fails_its_check_and_stops_its_edition() -> None:
+    march = edition_of("2017-03-31")
+    for text in ("0", "1,912,600"):
+        wrong = checked_o2(march, {(ART_MUSEUM, "ytd_target"): (text, 80.0)})
+        assert not wrong.gate.passed, text
+        assert codes_of(wrong) == [("unpinned_value", str(ART_MUSEUM))], text
+        assert unpinned(wrong.gate.findings) == [(ART_MUSEUM, "ytd_target")], text
+        blocking = {(result.key.check_id, result.key.row) for result in wrong.gate.blocking}
+        assert {("ytd_variance", ART_MUSEUM), ("departments_add_up", TOTAL)} <= blocking, text
+
+
+def test_two_values_under_the_floor_that_pass_one_check_only_together_are_both_unpinned() -> None:
+    # Example 9 of decision 46: on page 20 of FY2008 Q2 the projection and the adopted budget of
+    # Art Museum Subsidy both read 2,500,000 under the floor, and the projection's difference
+    # from the adopted budget, 0, holds for any one value printed in both.
+    march = edition_of("2017-03-31")
+    unread = {
+        (TOTAL, "adopted"): ("x", 99.0),
+        (TOTAL, "projection"): ("x", 99.0),
+        (ART_MUSEUM, "projection_vs_target"): ("x", 99.0),
+    }
+    for text in ("2,550,000", "2,650,000"):
+        faint = {(ART_MUSEUM, "adopted"): (text, 70.0), (ART_MUSEUM, "projection"): (text, 70.0)}
+        checked = checked_o2(march, {**faint, **unread})
+        (both,) = [
+            result
+            for result in checked.report.results
+            if result.key.check_id == "projection_vs_adopted" and result.key.row == ART_MUSEUM
+        ]
+        assert both.outcome is Outcome.PASS and both.bound == 0, text
+        assert not checked.gate.passed, text
+        assert unpinned(checked.gate.findings) == [
+            (ART_MUSEUM, "adopted"),
+            (ART_MUSEUM, "projection"),
+        ], text
+
+
+def test_a_value_that_one_check_pins_pins_its_partner_in_another() -> None:
+    march = edition_of("2017-03-31")
+    faint = {
+        (ART_MUSEUM, "ytd_actual"): ("1,912,500", 60.0),
+        (ATWATER_KENT, "ytd_actual"): ("232,386", 60.0),
+        (ATWATER_KENT, "ytd_variance"): ("0", 60.0),
+    }
+    checked = checked_o2(march, faint)
+    assert checked.gate.passed, codes_of(checked)
+    planted_at = {(TableId(TABLE), key, column) for key, column in faint}
+    partner = (TableId(TABLE), ATWATER_KENT, "ytd_actual")
+    reading = [
+        result
+        for result in checked.report.results
+        if partner in {(o.table, o.row, o.column) for o in (result.total, *result.parts)}
+    ]
+    assert {result.key.check_id for result in reading} == {"ytd_variance", "departments_add_up"}
+    for result in reading:
+        assert result.outcome is Outcome.PASS and result.bound == 0
+        others = {(o.table, o.row, o.column) for o in (result.total, *result.parts)} - {partner}
+        assert others & planted_at, result.key
+
+
+def test_a_value_under_the_floor_whose_only_exact_check_misses_an_operand_is_unpinned() -> None:
+    december = edition_of("2019-12-31")
+    cells = {
+        (ATWATER_KENT, "prior_actual"): ("250,000", 90.0),
+        (ART_MUSEUM, "prior_actual"): ("x", 99.0),
+    }
+    checked = checked_o2(december, cells)
+    assert not checked.gate.passed
+    assert unpinned(checked.gate.findings) == [(ATWATER_KENT, "prior_actual")]
+    assert codes_of(checked) == [
+        ("unpinned_value", str(ATWATER_KENT)),
+        ("unreadable_cell", str(ART_MUSEUM)),
+    ]
+
+
+def test_a_warn_check_or_a_rounded_check_pins_nothing() -> None:
+    march = edition_of("2017-03-31")
+    document = parsed_o2(march, {(ART_MUSEUM, "ytd_actual"): ("1,912,500", 60.0)})
+    tables = document.tables
+
+    def unpinned_under(check: RowDifference, tolerance: Tolerance) -> list[tuple[RowKey, str]]:
+        report = run_checks(tables, (declare(TABLE, tolerance=tolerance).add(check),))
+        assert {result.outcome for result in report.results} == {Outcome.PASS}
+        return unpinned(unpinned_values([document], report))
+
+    sums = RowDifference(
+        "ytd_variance", minuend="ytd_target", subtrahend="ytd_actual", result="ytd_variance"
+    )
+    assert unpinned_under(sums, EXACT) == []
+    warned = replace(sums, severity=Severity.WARN)
+    assert unpinned_under(warned, EXACT) == [(ART_MUSEUM, "ytd_actual")]
+    assert unpinned_under(sums, PerOperand(Decimal(1))) == [(ART_MUSEUM, "ytd_actual")]

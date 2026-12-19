@@ -96,7 +96,7 @@ def new_pages(scan: ScanPages) -> dict[str, tuple[tuple[int, Turn], ...]]:
         "qcmr_cash_revenue": page_1,
         "qcmr_cash_expense": page_1,
         "qcmr_cash_lifecycle": page_1,
-        "qcmr_cash_balances": ((scan.cash + 1, scan.cash_turn),),
+        "qcmr_cash_balances": (*page_1, (scan.cash + 1, scan.cash_turn)),
     }
 
 
@@ -286,14 +286,14 @@ def test_the_26_scans_declare_the_cash_and_o2_pages_of_the_plan_with_the_turns_r
     assert len(unpaid_pages(scans)) == 104
 
 
-def test_with_no_envelope_the_cash_and_o2_tables_of_the_26_scans_wait_on_their_156_pages() -> None:
+def test_with_no_envelope_the_cash_and_o2_tables_of_the_26_scans_wait_on_their_182_pages() -> None:
     repo = scan_repo()
     scans = scan_editions()
     plan = plan_parse(ParseSnapshot(repo.index, repo.records, frozenset(), "tool", frozenset()))
     waits = waits_of(plan.waiting, scans)
     new = {key: pages for key, pages in waits.items() if key[1] != P1}
     assert new == expected_waits()
-    assert sum(len(pages) for pages in new.values()) == 156
+    assert sum(len(pages) for pages in new.values()) == 182
     assert [key for key in waits if key[1] == "qcmr_personal_services"] == []
     missing = {page for page in plan.ocr_missing if page.doc_sha256 in scans}
     assert len(missing) == 52 + 104

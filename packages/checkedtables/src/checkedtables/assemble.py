@@ -68,7 +68,8 @@ def assemble(
     two number words, is refused first (design section 16.2). A cell that no reading accepts is
     as `floored` leaves it: one that reads as an `Amount`, a `Dash` or a `NotApplicable` and
     holds an OCR word under the records' floor is `Unreadable` with "low_confidence", whether
-    no reading covers it or its reading is refused or stale (design section 8.3, F027, F028).
+    no reading covers it or its reading is refused or stale (design section 8.3, F027, F028),
+    unless it is a number that the records' pinned floor keeps for a check (decision 46).
 
     Parameters
     ----------
@@ -115,7 +116,7 @@ def assemble(
             ruled = tuple(rule for rule in rules if _covers(rule, name, keyed.key))
             dashed = _dashed(lex_cell(words, specs[name], source), ruled, where, raw.page, sha)
             found = reading_for(words, page_words[raw.page], source, readings)
-            read = _read(dashed.cell, words, source, specs[name], found, records.confidence_floor)
+            read = _read(dashed.cell, words, source, specs[name], found, records)
             findings += (*dashed.findings, *read.findings)
             findings += _unaccepted(read.cell, name, where, raw.page, sha)
             used.update((*dashed.used, *read.used))
@@ -188,24 +189,25 @@ def _read(
     source: SourceKind,
     spec: ColumnSpec,
     found: CellReading | Finding | None,
-    floor: float,
+    records: CellRecords,
 ) -> _Step:
     """Apply the reading or correction that `reading_for` found, or else the OCR confidence floor.
 
     A record that is refused or stale leaves the cell as the floor leaves it, so an OCR word
     under the floor never reads as a number without a record that applies (F028).
     """
+    floor, pinned_floor = records.confidence_floor, records.pinned_floor
     match found:
         case None:
-            return _Step(floored(cell, words, floor))
+            return _Step(floored(cell, words, floor, pinned_floor))
         case Finding():
-            return _Step(floored(cell, words, floor), (found,))
+            return _Step(floored(cell, words, floor, pinned_floor), (found,))
         case ReviewedReading() | CorrectedReading():
             refused = _count_refusal(cell, spec, found)
             applied = apply_reading(cell, words, source, found) if refused is None else refused
             match applied:
                 case Finding():
-                    return _Step(floored(cell, words, floor), (applied,))
+                    return _Step(floored(cell, words, floor, pinned_floor), (applied,))
                 case Amount() | Dash() | NotApplicable() | Blank() | Unreadable() | Text():
                     return _Step(applied, used=(found.id,))
                 case _:

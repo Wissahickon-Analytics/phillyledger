@@ -7,7 +7,7 @@ the findings that stop the release, so the executor only copies bytes and two ru
 inputs give equal bytes (design sections 4.5 and 10).
 """
 
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import datetime
 from hashlib import sha256
@@ -24,7 +24,7 @@ from checkedtables.table import Finding, RowKey, Severity, Table
 from datadesk.core.catalog import DatasetSpec
 from datadesk.core.checks.run import CheckedEdition
 from datadesk.core.context import Failed, Parsed, ParsedDocument, Waiting
-from datadesk.core.measures import scope_for
+from datadesk.core.measures import MeasureSet, Scope, measure_for, scope_for
 from datadesk.core.records import EditionNote
 from datadesk.core.release.diff import RowDiff, diff_rows, key_of
 from datadesk.core.release.encode import (
@@ -278,8 +278,10 @@ def plan_release(inputs: ReleaseInputs) -> ReleasePlanned | ReleaseBlocked:
         key=lambda e: (e.dataset, e.version.edition.id()),
     )
     specs = sorted(inputs.datasets, key=lambda spec: spec.id)
+    repeats = _repeats(inputs.checked, inputs.notes)
     rows = {
-        spec.id: _release_rows(spec, released, _previous(inputs), inputs.notes) for spec in specs
+        spec.id: _release_rows(spec, released, _previous(inputs), inputs.notes, repeats)
+        for spec in specs
     }
     diff = diff_rows(_previous(inputs), [row for each in rows.values() for row in each])
     if findings := _findings(inputs, diff, rows):
@@ -330,6 +332,7 @@ def _release_rows(
     released: Sequence[CheckedEdition],
     previous: Sequence[ReleaseRow],
     notes: Sequence[EditionNote],
+    repeats: Mapping[tuple[str, str, str], str],
 ) -> tuple[ReleaseRow, ...]:
     """Return every row one dataset's release holds, with its canonical marks.
 
@@ -352,7 +355,31 @@ def _release_rows(
         and (row.edition_id, row.row_key, row.column) not in withheld
     )
     new = (row for each in released if each.dataset == spec.id for row in _rows(each, spec, notes))
-    return select_canonical(spec.vintage, (*new, *kept))
+    return select_canonical(spec.vintage, (*new, *kept), repeats)
+
+
+def _repeats(
+    checked: Sequence[CheckedEdition], notes: Sequence[EditionNote]
+) -> dict[tuple[str, str, str], str]:
+    """Return the monthly column that each annual cell prints again, by table, row key and column.
+
+    Each table that an edition parsed, whether its gate passed or not, gives the cells whose
+    `MeasureSpec.repeats` names a column, read from the measures its release rows are written
+    from. The key holds no edition, so a row kept from the previous release finds its cell in
+    its own edition's parse or in that of any edition that prints the same table, row and column
+    (shape 11 of ``docs/plans/step-08.md``).
+    """
+    found: dict[tuple[str, str, str], str] = {}
+    for edition in checked:
+        for document in edition.parsed:
+            for table, _ in _cut_tables(document):
+                _, measures = _measures(edition, table, notes)
+                specs = (*measures.columns, *(override.spec for override in measures.rows))
+                for column in {spec.column for spec in specs if spec.repeats is not None}:
+                    for row in table.rows:
+                        if (repeated := measure_for(measures, row.key, column).repeats) is not None:
+                            found[(table.id.name, str(row.key), column)] = repeated
+    return found
 
 
 def _rows(
@@ -400,14 +427,27 @@ def _table_rows(
     KeyError
         When the table's entry has no era of the name the table gives, a bug of its parser.
     """
+    scope, measures = _measures(edition, table, notes)
+    return to_release_rows(
+        edition.dataset, scope, table, cut, document.doc, measures, proof, withheld
+    )
+
+
+def _measures(
+    edition: CheckedEdition, table: Table, notes: Sequence[EditionNote]
+) -> tuple[Scope, MeasureSet]:
+    """Return a parsed table's scope and the measures of its era, as its parse read them.
+
+    Raises
+    ------
+    KeyError
+        When the table's entry has no era of the name the table gives, a bug of its parser.
+    """
     table_entry = entry(table.id.name)
     printed = frozenset(column.name for column in table.columns if column.printed)
     scope, _ = scope_for(edition.version, table.id, printed, notes)
     eras = {era.name: era for era in table_entry.eras}
-    measures = table_entry.measures(eras[table.era], scope)
-    return to_release_rows(
-        edition.dataset, scope, table, cut, document.doc, measures, proof, withheld
-    )
+    return scope, table_entry.measures(eras[table.era], scope)
 
 
 def _findings(

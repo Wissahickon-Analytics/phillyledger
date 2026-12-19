@@ -1,5 +1,5 @@
-# Spellings that hold in Table O-2 alone, in its 50 text editions. Fact and shape numbers are
-# those of docs/plans/step-08.md.
+# Spellings that hold in Table O-2 alone, in its 50 text editions and its 26 scans. Fact and shape
+# numbers are those of docs/plans/step-08.md.
 
 # Two departments whose names are P-1's longer spellings in these years. Table O-2 prints them
 # as the Budget in Brief does, whose aliases spell them the same.
@@ -219,4 +219,262 @@ label = "Finance-Federal Uncertainty"
 tables = ["qcmr_obligations"]
 editions = [
   "fdae8df31b0d7144557d5a803b1eb5f0a969ee43b60a55960db71b7e77e4afdd",
+]
+
+# The scans of FY2008 Q1 to FY2014 Q2 print these spellings of departments whose registry names
+# are Table P-1's.
+[[alias]]
+entity = "phl_dept_board_of_revision_of_taxes"
+label = "Board of Revision of Taxes"
+tables = ["qcmr_obligations"]
+last_fy = 2010
+
+[[alias]]
+entity = "phl_dept_capital_program_office"
+label = "Capital Program Office"
+tables = ["qcmr_obligations"]
+last_fy = 2010
+
+# FY2008 prints the Economic Stimulus line under the combined name (QOBL-Q53). FY2009 Q1 prints
+# 4,000,000 as its prior year actual, the year to date actual that FY2008 Q4 prints for it.
+[[alias]]
+entity = "phl_dept_commerce_economic_stimulus"
+label = "City Rep. / Commerce-Economic Stimulus"
+tables = ["qcmr_obligations"]
+last_fy = 2008
+
+[[alias]]
+entity = "phl_dept_finance_school_district_contribution"
+label = "Finance - Contribution to the School District"
+tables = ["qcmr_obligations"]
+last_fy = 2013
+
+[[alias]]
+entity = "phl_dept_finance_hero_scholarship_awards"
+label = "Hero Award"
+tables = ["qcmr_obligations"]
+last_fy = 2013
+
+[[alias]]
+entity = "phl_dept_licenses_and_inspections_demolition"
+label = "Licenses & Inspections - Demolitions"
+tables = ["qcmr_obligations"]
+last_fy = 2009
+
+# "icl." is the page's own abbreviation of "including".
+[[alias]]
+entity = "phl_dept_managing_director_legal_services"
+label = "Legal Services icl. Defender Association"
+tables = ["qcmr_obligations"]
+last_fy = 2013
+
+[[alias]]
+entity = "phl_dept_mayors_office_of_community_empowerment_and_oppo"
+label = "Mayor's Office of Community Services"
+tables = ["qcmr_obligations"]
+last_fy = 2013
+
+[[alias]]
+entity = "phl_dept_labor_mayors_office_of"
+label = "Mayor - Office of Labor Relations"
+tables = ["qcmr_obligations"]
+first_fy = 2010
+last_fy = 2013
+
+[[alias]]
+entity = "phl_dept_office_of_homeless_services"
+label = "Office of Supportive Housing"
+tables = ["qcmr_obligations"]
+last_fy = 2013
+
+[[alias]]
+entity = "phl_dept_office_of_housing_and_community_development"
+label = "Office of Housing and Comm. Developmt."
+tables = ["qcmr_obligations"]
+last_fy = 2013
+
+[[alias]]
+entity = "phl_dept_public_property_telecommunications"
+label = "Public Property - Telecommunications"
+tables = ["qcmr_obligations"]
+last_fy = 2010
+
+[[alias]]
+entity = "phl_dept_sinking_fund_commission"
+label = "Sinking Fund (Debt Service)"
+tables = ["qcmr_obligations"]
+last_fy = 2013
+
+[[alias]]
+entity = "phl_finance_pgw_rental_reimbursement"
+label = "Finance - PGW Rental Reimbursement"
+tables = ["qcmr_obligations"]
+last_fy = 2013
+
+# OCR damage on the scans. The O-2 dossier names no quirk for it; QPOS-Q09 is the same damage in
+# Table P-1. Each alias names the label as OCR reads it, and its comment what the page prints.
+
+# The page prints City Rep. / Commerce.
+[[alias]]
+entity = "phl_group_city_representative_commerce"
+label = "City Commerce"
+tables = ["qcmr_obligations"]
+editions = [
+  "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2",
+]
+
+# The page prints Clerk.
+[[alias]]
+entity = "phl_dept_clerk_of_quarter_sessions"
+label = "Clark of Quarter Sessions"
+tables = ["qcmr_obligations"]
+editions = [
+  "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182",
+]
+
+# The page prints College.
+[[alias]]
+entity = "phl_dept_finance_community_college_subsidy"
+label = "Community Collage Subsidy"
+tables = ["qcmr_obligations"]
+editions = [
+  "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182",
+]
+
+# The page prints Fleet Management.
+[[alias]]
+entity = "phl_dept_fleet_management"
+label = "Flast Management"
+tables = ["qcmr_obligations"]
+editions = [
+  "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182",
+]
+
+# The page prints Fleet Management - Vehicle Purchases.
+[[alias]]
+entity = "phl_dept_fleet_vehicle_lease_purchase"
+label = "Fisst Management ・ Vehicle Purchases"
+tables = ["qcmr_obligations"]
+editions = [
+  "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182",
+]
+
+# The page prints Fleet.
+[[alias]]
+entity = "phl_dept_fleet_vehicle_lease_purchase"
+label = "Fieet Management - Vehicle Purchases"
+tables = ["qcmr_obligations"]
+editions = [
+  "19ccf3400f2f2ca5c7da3b2b08afe72dd6a34c2edd4b04bce17c36c7da78f7b8",
+]
+
+# The pages print Board of L & I Review.
+[[alias]]
+entity = "phl_dept_l_and_i_board_of_l_and_i_review"
+label = "Board of L & 1 Review"
+tables = ["qcmr_obligations"]
+editions = [
+  "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182",
+]
+
+[[alias]]
+entity = "phl_dept_l_and_i_board_of_l_and_i_review"
+label = "Board of L & Review"
+tables = ["qcmr_obligations"]
+editions = [
+  "688938f39fc6121afd728ada87e32b25b53252ed781a39100032b067b8519518",
+]
+
+# The pages print icl.
+[[alias]]
+entity = "phl_dept_managing_director_legal_services"
+label = "Legal Services ici. Defender Association"
+tables = ["qcmr_obligations"]
+editions = [
+  "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2",
+  "73ee1399b74e6cdd9d5f503683f12adb98e2cae54a9c161248a6fc727dbddb45",
+]
+
+# The pages print Hlth.
+[[alias]]
+entity = "phl_dept_office_of_behavioral_health_and_intellectual_dis"
+label = "Off. of Behavioral Hith./Mental Retard. Svcs."
+tables = ["qcmr_obligations"]
+editions = [
+  "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2",
+  "92b13848098414bf4baf88d291373aedc6456ec88b5e1da8d516f8b6b6da82ff",
+  "19ccf3400f2f2ca5c7da3b2b08afe72dd6a34c2edd4b04bce17c36c7da78f7b8",
+  "0bf39c1f50e23eb372044ff9693d354e463e1c2a0c28aa48ffcf8cbd65725f30",
+  "73ee1399b74e6cdd9d5f503683f12adb98e2cae54a9c161248a6fc727dbddb45",
+  "74264e52616f265cebecd33bf119997c4c275269551209988511b156b3d925f7",
+  "dd05f1236aeb94dd0abd5eec080efee193daf95b175103213da8c1b73ca51d7b",
+  "a4e3b3ad4520df538c8fb4679b5de3b2aa9bf016fe78dad73cb0d36cd58f0cb1",
+  "51bb34487daa5c9e4f0badb1c9b78e0f83fc6c22d9c4c5724dc92a1d29547b21",
+  "7f59b976dee19e5b1d4729f751abb7f283eb10f9a84094001e41ce8a28530845",
+  "9c3262df400d83fc6aa10ae22bacf69ea763b4eb903fa38f267295e5a2096787",
+  "b701e9ab971463f78596f5af73643181c9e2ee6564c11e2fd841d9001a8bd592",
+  "74e24b10f79547bc246c22a7916f30fb8da4b6ef37c31fdb2476e12d7c3a140d",
+  "688938f39fc6121afd728ada87e32b25b53252ed781a39100032b067b8519518",
+  "d508b540b176e7d5c51d219d6d60a3b5123d38fc652232ecdf6c752740df8770",
+]
+
+[[alias]]
+entity = "phl_dept_office_of_behavioral_health_and_intellectual_dis"
+label = "Off. of Behavioral Kith./Mental Retard. Svcs."
+tables = ["qcmr_obligations"]
+editions = [
+  "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182",
+]
+
+[[alias]]
+entity = "phl_dept_office_of_behavioral_health_and_intellectual_dis"
+label = "Off. of Behavioral Hith & Intellectual Disability"
+tables = ["qcmr_obligations"]
+editions = [
+  "52d7f3a0dbc4887134643d22e0c9ef4ecb25104c962443271707ebb49aeca40e",
+  "b24c7ba1f7ece0fc3f64b9bdcaba5881e300a9f5ee60c0366152384c6b929a8e",
+  "c8ddcefa4a1aa00102b8ec52dc2e1469d9bbf4d4e6fff0b52e0e3e762f66e57d",
+  "afc6be998f39e141811607e272e3a41de7497560630807dcc7fa78d0316630fa",
+  "10207cf4075d143b5d520d90d47fd373a7b1e0dfe780bcf7c6382b77363a818a",
+  "ecec6a1828dbeaa9ed903d42228d2c4f6370add8157bd38126aa58cd84686322",
+  "0511ea204dbaae70ad978a9d35e7906cd2b50ca603a1b7b308300b631e4a88b7",
+  "f60406ba9310ee7d1375af6f917f146a8a7184cd70eacddc7a42dce88fb741ca",
+  "7a58c8a8f62ac57e68fb84d2739082d44d66b4e4d565d20362b2d0104a72693d",
+  "12624a3187feb3f64e5ab9eec2d3a23a6689fd32a73a3a4916d1ac4d56049d47",
+]
+
+# The page prints Information Services, Mayor's Office of, on the gray shade of a department with a
+# forecast deficit, and OCR reads three of its words.
+[[alias]]
+entity = "phl_dept_office_of_innovation_and_technology"
+label = "Information Mayors Office"
+tables = ["qcmr_obligations"]
+editions = [
+  "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2",
+]
+
+# The page prints Register of Wills.
+[[alias]]
+entity = "phl_dept_register_of_wills"
+label = "Register of Wille"
+tables = ["qcmr_obligations"]
+editions = [
+  "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2",
+]
+
+# The pages print Sheriff.
+[[alias]]
+entity = "phl_dept_sheriff"
+label = "Shariff"
+tables = ["qcmr_obligations"]
+editions = [
+  "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2",
+]
+
+[[alias]]
+entity = "phl_dept_sheriff"
+label = "Sherlff"
+tables = ["qcmr_obligations"]
+editions = [
+  "f60406ba9310ee7d1375af6f917f146a8a7184cd70eacddc7a42dce88fb741ca",
 ]

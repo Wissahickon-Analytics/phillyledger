@@ -1,0 +1,20 @@
+[[acknowledgment]]
+id = "qcmr-cash-fy2013-q3-total-current-revenue-lines"
+kind = "source_arithmetic"
+reason = "On page 65, Total Current Revenue prints 57.8 as its accrual, and the accruals of its 2 lines add to 57.6, a residual of 0.2. All three numbers read on the crop as parsed, and 0.2 is past the 0.15 that three rounded numbers allow."
+reviewed_by = "S8-G"
+reviewed_on = 2026-12-18
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "0511ea204dbaae70ad978a9d35e7906cd2b50ca603a1b7b308300b631e4a88b7"
+  check = "lines_add_up"
+  table = "qcmr_cash_revenue"
+  row = "grid=revenue|line=total_current_revenue"
+  column = "accrued"
+  residual = "0.2"
+  page = 65
+  operands = [
+    ["qcmr_cash_revenue", "grid=revenue|line=total_current_revenue", "accrued", "57.8"],
+    ["qcmr_cash_revenue", "grid=revenue|line=interfund_transfers", "accrued", "33.2"],
+    ["qcmr_cash_revenue", "grid=revenue|line=other_governments", "accrued", "24.4"],
+  ]

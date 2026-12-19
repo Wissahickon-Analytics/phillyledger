@@ -4,13 +4,16 @@ from decimal import Decimal
 from functools import cache
 
 from packages.datadesk.tests.fixtures.o2 import RUNS
-from tests.test_qcmr_obligations import BY_EDITION, document, repo, table_of
+from packages.datadesk.tests.fixtures.scans import RUNS as SCANS
+from tests.test_p1_pages import fixture_page
+from tests.test_qcmr_obligations import BY_EDITION, document, repo, stem, table_of
 from tests.test_registry_data import versions
 
 from checkedtables.cells import Amount, Blank
 from checkedtables.checks.engine import Outcome, run_checks
 from checkedtables.checks.report import render_text
 from checkedtables.table import Row, RowKey, Severity, Table
+from checkedtables.words import Document
 from datadesk.core.checks.run import CheckedEdition, check_all
 from datadesk.core.context import ParsedDocument, RepoSnapshot
 from datadesk.core.domain import Period
@@ -39,6 +42,36 @@ BLANK_ROWS = (
     RowKey.of(dept="phl_dept_office_of_sustainability"),
 )
 BLANK_COLUMNS = ("projection_vs_adopted", "projection_vs_target")
+TEXT_STEMS = {f"qcmr_{run.edition.split(':')[1].replace('-', '_')}" for run in RUNS}
+# S8-G drew each failing sum of the scans at 300 dpi on December 18, 2026. In each the printed
+# figures disagree, and each acknowledgment's reason says what the crop prints.
+SCAN_ACKNOWLEDGED = {
+    "2007-09-30": 3,
+    "2008-03-31": 2,
+    "2008-09-30": 20,
+    "2008-12-31": 3,
+    "2009-03-31": 7,
+    "2009-06-30": 7,
+    "2009-12-31": 1,
+    "2010-03-31": 2,
+    "2010-09-30": 2,
+    "2010-12-31": 3,
+    "2011-03-31": 3,
+    "2012-03-31": 5,
+    "2012-06-30": 5,
+    "2012-09-30": 3,
+    "2012-12-31": 7,
+    "2013-03-31": 8,
+    "2013-06-30": 3,
+    "2013-12-31": 2,
+}
+# FY2008 Q2's scan blurs 0 with 6, 5 with 6 and 3 with 8 in these rows, so their reading is the
+# owner's call and each sum stays failing.
+SCAN_UNREAD = {
+    ("2007-12-31", "projection_vs_target", RowKey.of(dept="phl_finance_indemnities")),
+    ("2007-12-31", "ytd_variance", RowKey.of(dept="phl_dept_fleet_vehicle_lease_purchase")),
+    ("2007-12-31", "ytd_variance", RowKey.of(dept="phl_dept_public_property_space_rentals")),
+}
 
 
 def job(edition: str) -> ParseJob:
@@ -116,7 +149,11 @@ def test_the_gates_of_the_50_text_editions_pass_with_the_six_acknowledgments() -
         edition: len(result.gate.covered) for edition, result in each.items() if result.gate.covered
     }
     assert covered == {MARCH_2014: 4, MARCH_2018: 2}
-    files = {file.stem: file for file in repo().acks if file.dataset == DATASET}
+    files = {
+        file.stem: file
+        for file in repo().acks
+        if file.dataset == DATASET and file.stem in TEXT_STEMS
+    }
     assert {stem: len(file.acknowledgments) for stem, file in files.items()} == {
         "qcmr_2014_03_31": 4,
         "qcmr_2018_03_31": 2,
@@ -124,7 +161,7 @@ def test_the_gates_of_the_50_text_editions_pass_with_the_six_acknowledgments() -
 
 
 def test_taking_away_one_acknowledgment_stops_its_edition_and_no_other() -> None:
-    files = [file for file in repo().acks if file.dataset == DATASET]
+    files = [file for file in repo().acks if file.dataset == DATASET and file.stem in TEXT_STEMS]
     taken = 0
     for file in files:
         for ack in file.acknowledgments:
@@ -162,6 +199,43 @@ def test_the_scans_of_table_o2_are_withheld_by_name_until_their_pages_are_read()
         assert [(f.severity, f.code, f.subject) for f in each.gate.findings] == [
             (Severity.BLOCK, "not_parsed", f"{sha8}:{TABLE}")
         ]
+
+
+@cache
+def scan_document(edition: str) -> ParsedDocument:
+    (run,) = (run for run in SCANS if run.edition == edition)
+    pages = tuple(fixture_page(stem(edition, number)) for number in run.o2_pages)
+    doc = Document(versions()[edition].sha256, pages)
+    return run_parse_job(job(edition), doc, parse_context(job(edition), repo()))
+
+
+def test_the_scans_of_table_o2_pass_with_their_acknowledgments_but_fy2008_q1_and_q2() -> None:
+    editions = {run.edition for run in SCANS}
+    every = check_all([scan_document(edition) for edition in sorted(editions)], repo())
+    each = {
+        result.version.edition.id().split(":")[1]: result
+        for result in every
+        if result.dataset == DATASET and result.version.edition.id() in editions
+    }
+    assert len(each) == 26
+    covered = {end: len(result.gate.covered) for end, result in each.items() if result.gate.covered}
+    assert covered == SCAN_ACKNOWLEDGED
+    for end, result in each.items():
+        gate = result.gate
+        assert (gate.unused, gate.mismatched, gate.double_covered) == ((), (), ()), end
+        assert [f.subject for f in gate.findings if f.code == "unused_record"] == [], end
+    blocking = {
+        (end, failure.key.check_id, failure.key.row)
+        for end, result in each.items()
+        for failure in result.gate.blocking
+    }
+    assert blocking == SCAN_UNREAD
+    assert sorted(end for end, result in each.items() if not result.gate.passed) == [
+        "2007-09-30",
+        "2007-12-31",
+    ]
+    files = {file.stem for file in repo().acks if file.dataset == DATASET} - TEXT_STEMS
+    assert files == {f"qcmr_{end.replace('-', '_')}" for end in SCAN_ACKNOWLEDGED}
 
 
 def moved(table: Table, row: RowKey, column: str, value: Decimal) -> Table:

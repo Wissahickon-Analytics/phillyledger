@@ -466,6 +466,18 @@ def test_an_ocr_line_sorts_by_its_words_and_not_by_a_tall_margin_word() -> None:
     ]
 
 
+def test_a_tall_word_that_grazes_a_label_by_a_tenth_of_its_height_opens_its_own_ocr_line() -> None:
+    page = page_of(
+        scanned(0, "Prisons", 103.5, 245.5, 125.7, 251.8),
+        scanned(1, "1,403,612", 240.1, 237.3, 285.0, 245.9),
+        scanned(2, "208,401,291", 249.3, 245.5, 283.3, 251.8),
+        scanned(3, "619,718,908", 542.4, 237.3, 577.8, 245.9),
+        scanned(4, "219,034,089", 542.4, 245.5, 576.8, 251.8),
+        source=OCR,
+    )
+    assert line_texts(page) == ["1,403,612 619,718,908", "Prisons 208,401,291 219,034,089"]
+
+
 @given(pages(OCR_SOURCES))
 def test_each_word_of_an_ocr_line_starts_at_most_the_tolerance_left_of_the_end_of_the_one_before(
     page: Page,

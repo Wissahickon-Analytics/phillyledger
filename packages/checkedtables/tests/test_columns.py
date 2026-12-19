@@ -105,6 +105,15 @@ def test_right_edges_cluster_into_lanes_that_meet() -> None:
     )
 
 
+def test_a_column_that_drifts_down_a_skewed_page_is_one_lane_no_wider_than_twice_the_height() -> (
+    None
+):
+    drifting = "\n".join(at((0, "Row"), (start, "12")) for start in (18, 19, 20, 21))
+    assert [lane.x1 for lane in lanes_from_values(text_lines(drifting))] == [138.0]
+    chained = "\n".join(at((0, "Row"), (start, "12")) for start in (18, 19, 20, 21, 22, 23))
+    assert [lane.x1 for lane in lanes_from_values(text_lines(chained))] == [144.0, 150.0]
+
+
 def test_a_mark_beside_a_label_seeds_no_lane() -> None:
     lines = text_lines("Human Services (1)    12     34\nParks                 10     20")
     lanes = lanes_from_values(lines)
@@ -352,6 +361,28 @@ def test_a_lane_that_holds_only_marks_holds_no_cell_and_its_marks_are_stray() ->
         ("actual", ["34"]),
     ]
     assert beside.stray == ()
+
+
+def test_a_word_that_ends_past_its_lane_by_up_to_one_of_its_glyphs_is_in_that_lane() -> None:
+    lanes = (Lane(90.0, 108.0, ""), Lane(108.0, 150.0, ""))
+    binding = Binding("two", ((BUDGET, lanes[0]), (ACTUAL, lanes[1])), 90.0)
+    page = page_from_text("Parks         (12)   (34)", SHA, 1)
+
+    def cut(by: float) -> tuple[list[tuple[str, list[str]]], list[str]]:
+        words = tuple(
+            replace(word, box=replace(word.box, x0=word.box.x0 + by, x1=word.box.x1 + by))
+            if word.text != "Parks"
+            else word
+            for word in page.words
+        )
+        row = cut_line(page_lines(replace(page, words=words)).lines[0], binding, ())
+        cells = [(name, [word.text for word in words]) for name, words in row.cells]
+        return cells, [word.text for word in row.stray]
+
+    assert cut(0.0) == ([("budget", ["(12)"]), ("actual", ["(34)"])], [])
+    assert cut(0.4) == ([("budget", ["(12)"]), ("actual", ["(34)"])], [])
+    assert cut(5.9) == ([("budget", ["(12)"]), ("actual", ["(34)"])], [])
+    assert cut(6.1) == ([("budget", []), ("actual", ["(12)"])], ["(34)"])
 
 
 def test_cut_line_puts_each_word_in_one_place() -> None:

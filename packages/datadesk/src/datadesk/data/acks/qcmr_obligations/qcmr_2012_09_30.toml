@@ -1,0 +1,58 @@
+[[acknowledgment]]
+id = "qcmr-obligations-fy2013-q1-human-services-target"
+kind = "source_arithmetic"
+root = "qcmr-obligations-fy2013-human-services-target"
+reason = "On page 21, Human Services prints 102,809,724 as its target budget and current projection and 8,227,811 as its variance from the adopted budget, and its five lines add to 101,388,030 and 9,649,505, a difference of 1,421,694. The page prints no further line under Human Services. Its one footnote, (1), marks the line Anticipated Workforce Savings, not Human Services, and reads \"Target Budget and Current Projection columns reflect anticipated savings from I.A.F.F., D.C. 33 and D.C. 47.\" The five lines add to 101,388,030 in each edition of FY2013 while the total moves. Every operand reads on the crop as parsed."
+reviewed_by = "S8-G"
+reviewed_on = 2026-12-18
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "10207cf4075d143b5d520d90d47fd373a7b1e0dfe780bcf7c6382b77363a818a"
+  check = "components_add_up"
+  table = "qcmr_obligations"
+  row = "dept=phl_dept_human_services"
+  column = "projection"
+  residual = "1421694"
+  page = 21
+  operands = [
+    ["qcmr_obligations", "dept=phl_dept_human_services", "projection", "102809724"],
+    ["qcmr_obligations", "dept=phl_dept_human_services|line=administration_and_management", "projection", "3010849"],
+    ["qcmr_obligations", "dept=phl_dept_human_services|line=children_and_youth_child_welfare", "projection", "59673715"],
+    ["qcmr_obligations", "dept=phl_dept_human_services|line=community_based_prevention_services", "projection", "0"],
+    ["qcmr_obligations", "dept=phl_dept_human_services|line=juvenile_justice_services", "projection", "38237003"],
+    ["qcmr_obligations", "dept=phl_dept_human_services|line=performance_management_and_accountability", "projection", "466463"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "10207cf4075d143b5d520d90d47fd373a7b1e0dfe780bcf7c6382b77363a818a"
+  check = "components_add_up"
+  table = "qcmr_obligations"
+  row = "dept=phl_dept_human_services"
+  column = "projection_vs_adopted"
+  residual = "-1421694"
+  page = 21
+  operands = [
+    ["qcmr_obligations", "dept=phl_dept_human_services", "projection_vs_adopted", "8227811"],
+    ["qcmr_obligations", "dept=phl_dept_human_services|line=administration_and_management", "projection_vs_adopted", "10395859"],
+    ["qcmr_obligations", "dept=phl_dept_human_services|line=children_and_youth_child_welfare", "projection_vs_adopted", "-9607169"],
+    ["qcmr_obligations", "dept=phl_dept_human_services|line=community_based_prevention_services", "projection_vs_adopted", "21284119"],
+    ["qcmr_obligations", "dept=phl_dept_human_services|line=juvenile_justice_services", "projection_vs_adopted", "-13099616"],
+    ["qcmr_obligations", "dept=phl_dept_human_services|line=performance_management_and_accountability", "projection_vs_adopted", "676312"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "10207cf4075d143b5d520d90d47fd373a7b1e0dfe780bcf7c6382b77363a818a"
+  check = "components_add_up"
+  table = "qcmr_obligations"
+  row = "dept=phl_dept_human_services"
+  column = "target"
+  residual = "1421694"
+  page = 21
+  operands = [
+    ["qcmr_obligations", "dept=phl_dept_human_services", "target", "102809724"],
+    ["qcmr_obligations", "dept=phl_dept_human_services|line=administration_and_management", "target", "3010849"],
+    ["qcmr_obligations", "dept=phl_dept_human_services|line=children_and_youth_child_welfare", "target", "59673715"],
+    ["qcmr_obligations", "dept=phl_dept_human_services|line=community_based_prevention_services", "target", "0"],
+    ["qcmr_obligations", "dept=phl_dept_human_services|line=juvenile_justice_services", "target", "38237003"],
+    ["qcmr_obligations", "dept=phl_dept_human_services|line=performance_management_and_accountability", "target", "466463"],
+  ]

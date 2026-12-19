@@ -1,0 +1,22 @@
+[[acknowledgment]]
+id = "qcmr-cash-fy2008-q3-current-year-appropriation-budget"
+kind = "source_arithmetic"
+reason = "On page 68, Current Year Appropriation prints 3,838.7 as its budget, and the parts the check adds (Total 3,744.8, vouchers payable 51.6, encumbrances 139.5, mergers (96.9)) come to 3,839.0, a residual of -0.3. Every operand reads on the crop as parsed."
+reviewed_by = "S8-G"
+reviewed_on = 2026-12-18
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "92b13848098414bf4baf88d291373aedc6456ec88b5e1da8d516f8b6b6da82ff"
+  check = "budget_adds_total_and_accruals"
+  table = "qcmr_cash_expense"
+  row = "grid=expense|line=current_year_appropriation"
+  column = "budget"
+  residual = "-0.3"
+  page = 68
+  operands = [
+    ["qcmr_cash_expense", "grid=expense|line=current_year_appropriation", "budget", "3838.7"],
+    ["qcmr_cash_expense", "grid=expense|line=current_year_appropriation", "encumbrances", "139.5"],
+    ["qcmr_cash_expense", "grid=expense|line=current_year_appropriation", "mergers", "-96.9"],
+    ["qcmr_cash_expense", "grid=expense|line=current_year_appropriation", "total", "3744.8"],
+    ["qcmr_cash_expense", "grid=expense|line=current_year_appropriation", "vouchers_payable", "51.6"],
+  ]

@@ -3,6 +3,7 @@
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, replace
 from datetime import date
+from itertools import pairwise
 from re import compile
 from statistics import median
 
@@ -136,7 +137,8 @@ class Lane:
     ----------
     x0, x1 : float
         The left and right edges. A word is in the lane when its right edge is after `x0` and
-        at or before `x1`, since numbers print right-aligned.
+        at or before `x1`, since numbers print right-aligned, or past `x1` by no more than one
+        of its glyphs (`cut_line`).
     caption : str
         The header words over the lane, top to bottom. Empty until `bind_columns` reads them.
     """
@@ -226,7 +228,10 @@ def lanes_from_values(body: Sequence[Line]) -> tuple[Lane, ...]:
     Services", is in the label's run and seeds no lane (QPOS-Q11). A lone "(1)" set smaller
     than the lettered word before it is a mark too and seeds no lane, though it prints nearly 7
     points after its label (QOBL-Q48). Sorted, a right edge joins the open lane when it is
-    within the median height of the cells of the lane's first edge, so lanes never chain.
+    within the median height of the cells of the lane's last edge and within twice that height
+    of its first edge. So a column whose edges drift down a skewed scan stays one lane, as the
+    edges of one column of Table O-2 of FY2013 Q2 run 6.4 points from 628.2 to 634.6 against a
+    height of 5.86, and a lane never chains wider than twice the height.
 
     Parameters
     ----------
@@ -247,7 +252,11 @@ def lanes_from_values(body: Sequence[Line]) -> tuple[Lane, ...]:
     tolerance = median(box.bottom - box.top for box in seeds)
     clusters: list[list[float]] = []
     for edge in sorted(box.x1 for box in seeds):
-        if clusters and edge - clusters[-1][0] <= tolerance:
+        if (
+            clusters
+            and edge - clusters[-1][-1] <= tolerance
+            and edge - clusters[-1][0] <= 2 * tolerance
+        ):
             clusters[-1].append(edge)
         else:
             clusters.append([edge])
@@ -304,7 +313,8 @@ def bind_columns(
     candidates with the same caption and group the first declared binds.
 
     A page with no band draws no rule, as a scan does. There each group must print its regex
-    on one header line, once, and the groups take the order they print in, left to right. The
+    once, on one header line, or else stacked over two lines that follow each other, as
+    `_group_places` reads them. The groups take the order they print in, left to right. The
     k-th lane, from the left, that a caption several groups share binds to the group whose
     caption prints k-th from the left among them. So a page that prints two groups the other
     way round binds each fund column under the group printed over it, and the era's order then
@@ -439,10 +449,17 @@ def cut_line(line: Line, binding: Binding, prefix: tuple[Word, ...]) -> RawRow:
     -------
     RawRow
         The row. A word whose right edge is at or left of ``binding.label_right`` is a label
-        word. Any other word goes to the first bound lane that holds its right edge, or is
-        stray. A lane whose words are all mark words holds no cell, and its words are stray
-        too, as the lone backtick of Sales Tax in the Not Accrued lane of a cash page (QCASH
-        fact 9 of step 8). So every word of the line is in exactly one place.
+        word. Any other word goes to the first bound lane whose `x0` its right edge is after
+        and whose `x1` it is at or before, or past by no more than one glyph of the word, its
+        width over its count of characters. Otherwise it is stray. A lane ends at the
+        rightmost edge of the cells that seed it, and a row whose last word holds a letter
+        seeds none, so such a row's cells may end a little past their lanes. The Pension row
+        of Table O-2 on page 18 of the scan of FY2012 Q1 ends in an OCR "o", and its year to
+        date target ends 0.38 points past its lane. A lane whose words are all mark words
+        holds no cell, and its words are stray too, as the lone backtick of Sales Tax in the
+        Not Accrued lane of a cash page (QCASH fact 9 of step 8), which ends 3.64 points past
+        the lane before it, more than its own width of 1.71. So every word of the line is in
+        exactly one place.
     """
     label: list[Word] = []
     stray: list[Word] = []
@@ -455,7 +472,7 @@ def cut_line(line: Line, binding: Binding, prefix: tuple[Word, ...]) -> RawRow:
             (
                 column.name
                 for column, lane in binding.columns
-                if lane is not None and lane.x0 < word.box.x1 <= lane.x1
+                if lane is not None and lane.x0 < word.box.x1 <= lane.x1 + _glyph(word)
             ),
             None,
         )
@@ -486,6 +503,14 @@ def _block(code: str, subject: str, message: str) -> Finding:
 
 def _height(word: Word) -> float:
     return word.box.bottom - word.box.top
+
+
+def _glyph(word: Word) -> float:
+    """Return the width of one glyph of a word, its box's width over its count of characters.
+
+    A word with no text, which a page may hold, counts as one glyph.
+    """
+    return (word.box.x1 - word.box.x0) / max(len(word.text), 1)
 
 
 def _seeds(line: Line) -> list[Box]:
@@ -631,14 +656,47 @@ def _group_places(era: Era, header: Sequence[Line]) -> dict[str, _Place]:
     """Return where each group of an era prints, for a group that prints once on the header.
 
     A group's regex is searched in each header line's words, joined by spaces. A group found on
-    no line, or found more than once, has no place, since its order across the page is then not
-    printed.
+    no line is then matched whole against the stacks of two lines that follow each other, as
+    `_stacked_in` cuts them: the scans of Table O-2 print "CURRENT PROJECTION" over "(OVER)
+    UNDER" (follow-up 3 of pull request 106). A group found nowhere, or found more than once,
+    has no place, since its order across the page is then not printed.
     """
     places: dict[str, _Place] = {}
     for group in dict.fromkeys(column.group for column in era.columns if column.group):
         found = [place for line in header for place in _found_in(group, line)]
+        if not found:
+            found = [
+                place
+                for upper, lower in pairwise(header)
+                for place in _stacked_in(group, upper)(lower)
+            ]
         if len(found) == 1:
             places[group] = found[0]
+    return places
+
+
+def _stacked_in(regex: str, upper: Line) -> Callable[[Line], list[_Place]]:
+    """Return the places where a regex prints whole over `upper` and the line under it.
+
+    A stack is a run of `upper`'s words, left to right, then the words of the line under it
+    whose horizontal middle is within the run's span, left to right. The regex must match the
+    whole stack, joined by spaces, so a run that holds a word more than the caption, or none of
+    the line under it, is no place. Each place is the middle of the run's span.
+    """
+    pattern = compile(regex)
+    words = upper.words
+
+    def places(lower: Line) -> list[_Place]:
+        found: list[_Place] = []
+        for start in range(len(words)):
+            for end in range(start, len(words)):
+                x0, x1 = words[start].box.x0, words[end].box.x1
+                under = [w for w in lower.words if x0 <= (w.box.x0 + w.box.x1) / 2 <= x1]
+                text = normalize_space(" ".join(w.text for w in (*words[start : end + 1], *under)))
+                if under and pattern.fullmatch(text):
+                    found.append(_Place((x0 + x1) / 2, text))
+        return found
+
     return places
 
 

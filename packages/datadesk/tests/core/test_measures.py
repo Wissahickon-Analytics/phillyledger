@@ -455,7 +455,9 @@ def test_a_cutoff_note_of_the_file_sets_the_last_actual_day_and_is_used() -> Non
     assert used == frozenset({"cut"})
 
 
-@pytest.mark.parametrize("value", ["2024-4", "2024-13", "2024-00", "April 2024", "2024-04-30"])
+@pytest.mark.parametrize(
+    "value", ["2024-4", "2024-13", "2024-00", "April 2024", "2024-04-30", "0000-01", "9999-12"]
+)
 def test_a_cutoff_note_that_names_no_month_is_refused(value: str) -> None:
     with pytest.raises(ValueError, match="cutoff"):
         note(NoteKind.CUTOFF, value)

@@ -13,6 +13,7 @@ from checkedtables.words import Page, Rule, Word
 
 _TOLERANCE = 0.35
 _RAISED_SIZE = 0.7
+_GRAZE = 0.1
 _DIGITS = "0123456789"
 _MARKS = "*\u2020\u2021\xa7#`\u2070\xb9\xb2\xb3\u2074-\u2079"
 _VALUE_GLYPHS = r"\d,.$%()\-\u2212\u2013\u2014"
@@ -178,10 +179,17 @@ def _ocr_lines(page: Page) -> tuple[Line, ...]:
     times the middle of its box, which is where the word would sit on an upright page. The
     words are taken by `x0`, then bottom, then ref, and each joins a line whose last word ends
     no more than the text rule's tolerance right of the word's left edge and whose span meets
-    the word's span. Of those lines it joins the one whose last word's span has the nearest
-    middle, and the first opened on a tie. A word that joins none opens a line. So a line
-    grows left to right along the tilt, and a margin word that meets several rows holds none
-    of them past its own right edge.
+    the word's span. Two spans meet when they share more than a tenth of the shorter one's
+    height. Of those lines it joins the one whose last word's span has the nearest middle, and
+    the first opened on a tie. A word that joins none opens a line. So a line grows left to
+    right along the tilt, and a margin word that meets several rows holds none of them past its
+    own right edge.
+
+    A span that shares a tenth or less only grazes the other. On page 24 of the scan of FY2008
+    Q1's Table O-2, OCR reads no label on a gray-shaded row and a tall word of its shade grazes
+    the label of the row below by 0.18 points of 5.88, which took that label from its values.
+    Of the 86,093 joins on the 195 OCR pages of December 18, 2026, that one and a margin page
+    number's graze of 0.16 share under a tenth, and the next shares 0.13.
 
     Lines sort by the median middle of their words' spans, so a tall word in the margin does
     not move its line up or down the page.
@@ -204,8 +212,7 @@ def _ocr_lines(page: Page) -> tuple[Line, ...]:
         meets = [
             line
             for line in lines
-            if line[-1].box.x1 <= word.box.x0 + tolerance
-            and min(bottom, span(line[-1])[1]) > max(top, span(line[-1])[0])
+            if line[-1].box.x1 <= word.box.x0 + tolerance and _meets((top, bottom), span(line[-1]))
         ]
         if meets:
             min(meets, key=lambda line: abs(middle(line[-1]) - middle(word))).append(word)
@@ -213,6 +220,12 @@ def _ocr_lines(page: Page) -> tuple[Line, ...]:
             lines.append([word])
     grouped = (_line(page.number, words) for words in lines)
     return tuple(sorted(grouped, key=lambda line: median(middle(word) for word in line.words)))
+
+
+def _meets(one: tuple[float, float], other: tuple[float, float]) -> bool:
+    """Return whether two spans, each a top and a bottom, share more than a graze."""
+    shared = min(one[1], other[1]) - max(one[0], other[0])
+    return shared > _GRAZE * min(one[1] - one[0], other[1] - other[0])
 
 
 def _tilt(lines: Sequence[Line]) -> float:
