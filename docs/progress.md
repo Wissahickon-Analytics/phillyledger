@@ -717,19 +717,26 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   (hard rule 8). `extract_words` tries each read of the archive three times (73-10), and `fixture`
   and `crops` print an `IntegrityError` as one line (73-14). The contract test reads P-1's first
   page alone. `docs/deviations/step-08.md` lists each change.
-- **S8-G: the scans' cash pages and Table O-2 parse and bind, and no reading is recorded**
+- **S8-G: the scans' cash pages and Table O-2 parse, bind and carry their readings**
   (December 17 and 18, 2026, `step-08/g-scans`). The 104 word fixtures are in. Every cash table of
   the 26 scans parses with the era its captions print, the legacy eras through FY2010 Q4, and all
   26 scans' Table O-2 parse with the form their captions print, FY2013 Q2 by the second lane rule
   of a skewed page. A word that ends past its lane by no more than one of its glyphs is that
   lane's, so 20 rows of the scans' Table O-2, FY2012 Q1's Pension row among them, hold each value
   under its caption. A scan's word that shares no more than a tenth of its height with a line
-  opens a line of its own, so FY2008 Q1's Prisons row holds the values printed on its line. Every O-2 row of the scans binds through the registry and the rows file but
-  the six shaded rows of FY2008 Q1 whose labels OCR reads as no word, and Human Services'
-  divisions under one of them. Eight scans carry CUTOFF notes, 32 in all. The pinned rule of
-  decision 46 is built for Table O-2 and the four cash tables. Cells under the floor that no check
-  pins still need readings, and the owner sees the counts before any is recorded. No scan edition
-  passes its O-2 or cash gate yet. Both balances of a legacy year publish, and `select_canonical`
+  opens a line of its own, so FY2008 Q1's Prisons row holds the words printed on its line. Every
+  O-2 row of the scans binds through the registry and the rows file but the six shaded rows of
+  FY2008 Q1 whose labels OCR reads as no word, and Human Services' divisions under one of them.
+  FY2013 Q3 and Q4 print the provision for labor obligations as a line of its own, which TOTAL
+  DISBURSEMENTS adds. Eight scans carry CUTOFF notes, 32 in all. The pinned rule of decision 46
+  is built for Table O-2 and the four cash tables. On the owner's "Record them all", the cells
+  under the floor that no check pins carry 2,315 readings, 682 of them null, and 651 BLANK_CELL
+  notes, from blind reads of 105 sheets, and no correction. 86 acknowledgments, reviewed by
+  S8-G, cover 122 failures of the City's own sums. Cash passes its gate on 23 of the 26 scans and
+  Table O-2 on 24. FY2008 Q1 and Q2 stop on missing operands, missing rows and FY2008 Q2's
+  heading. FY2010 Q4's cash stops on ten revenue sums whose Under (Over) prints the opposite sign
+  to its caption, and FY2008 Q2's Table O-2 on three sums whose glyphs the scan blurs. Those 13
+  wait for the owner. Both balances of a legacy year publish, and `select_canonical`
   marks the monthly one by the `MeasureSpec.repeats` of the annual cell (shape 11).
   `docs/deviations/step-08.md` lists each change. Counted as design section 12 counts,
   `core/vintage.py` holds 64 lines (estimate 100, from 42) and `core/release/plan.py` 337 (210,
