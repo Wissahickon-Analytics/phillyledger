@@ -118,6 +118,29 @@ notes = [
   "Every check of the release compares cells within one edition. Comparisons across editions run at WARN and decide nothing.",
 ]
 
+[[dataset.withheld]]
+rows = [
+  "grid=revenue|line=real_estate_tax",
+  "grid=revenue|line=wage_earnings_net_profits",
+  "grid=revenue|line=realty_transfer_tax",
+  "grid=revenue|line=sales_tax",
+  "grid=revenue|line=business_income_receipts_tax",
+  "grid=revenue|line=other_taxes",
+  "grid=revenue|line=locally_generated_non_tax",
+  "grid=revenue|line=other_governments",
+  "grid=revenue|line=pica_other_governments",
+  "grid=revenue|line=interfund_transfers",
+  "grid=revenue|line=total_current_revenue",
+  "grid=revenue|line=collection_of_prior_year_revenue",
+  "grid=revenue|line=other_fund_balance_adjustments",
+  "grid=revenue|line=non_revenue_receipts",
+  "grid=revenue|line=non_budget_items",
+  "grid=revenue|line=total_cash_receipts",
+]
+columns = ["under_over"]
+editions = ["qcmr:2010-06-30:none"]
+reason = "On page 70, the revenue grid's Under (Over) column does not follow its caption, which makes it Current Revenues less Total and Accrued. Seven lines print that figure with the opposite sign, Sales Tax prints (1.1) where it gives 0.6, Business Privilege Tax prints (12.5) where it gives 18.0, and Total Current Revenue prints (35.1), the sum of the column, where it gives 40.1. The owner left the column out on December 19, 2026 (decision 47)."
+
 [[dataset]]
 id = "bib_obligation_history"
 tables = ["bib_history"]
