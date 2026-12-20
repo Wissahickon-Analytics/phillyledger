@@ -712,3 +712,11 @@ to `docs/plans/step-08.md`.
   on Table O-3 of all 76 held editions. It fails on a dropped cell, an extra cell, a right number
   under a wrong period, two departments swapped in FY2017 Q1 and each shape of rule broken, and on
   the same four breaks made in a copy of the data files. Section 8.3.
+- **A provisional description is settled by a line of evidence** (S8-I, shape 17). Section 8.3
+  gains `descriptions/qcmr.tsv`, one line for each of the 16 provisional columns of the QCMR
+  tables, with the page, the caption and its box, the meaning, the sum on the page and the rows it
+  holds on. Its test parses each page from its word fixture, runs each sum through the check
+  engine at the table's own bound and holds the meaning to `measures.py`. It passes on the 16
+  lines, and fails on a sum that does not hold, a meaning or a sum that is not the declared
+  measure, a missing column, a wrong caption or box, form or file, and on the declared Under
+  (Over) and legacy budget each changed in a copy of the code. Section 8.3.

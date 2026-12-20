@@ -6033,6 +6033,25 @@ a rule that claims no difference fails the test. In CI the test reads the word f
 hold every edition of cash and O-2 and 13 of O-3. A held test reads Table O-3 of every edition
 from the City's files and the archived envelopes, and skips in CI (step 8, shape 2).
 
+The page that settles each provisional description of the QCMR tables is in
+`descriptions/qcmr.tsv` (step 8, S8-I, shape 17 of `docs/plans/step-08.md`). It holds one line for
+each of the 16 columns that the prototype marks provisional: the prior year's actual in the
+year-end form of Table O-2, and the columns right of Total in each form of the two cash grids. A
+line names the table, the form, the column, the edition, the sha256 of the City's archived file and
+a page. It gives the caption as the page prints it and the box of its words, the meaning in the
+words of `measures.py`, such as `stated: kind=projection window=fiscal_year quantity=accruals` or
+`derived: how=difference of=budget,total,accrued`, and the sum on the page that shows it. The sum
+is an equation in column names, such as `estimate = total + accrued + not_accrued`, or a row that
+is the sum of its components. The line also counts the rows that print the column and that the sum
+holds on, and names who read it, with a note that says what the sum shows and what it leaves open.
+Its test reads the page's word fixture and parses the page. The page must parse as the line's
+form, the parse must bind the caption to the column, and the box must hold the caption's words
+above the column's values. The sum must hold on every row of the page within the table's own
+rounding bound, through the check engine, and the meaning must be the measure that `measures.py`
+declares. A difference must be the sum as a linear relation, and a stated column must be an addend
+or the result. A sum shows how a column adds and not always what it counts, so the note says which,
+and the owner decides the rest before the release.
+
 OCR words below the confidence floor need a reviewed reading before they lex as a number.
 
 ### 8.4 Acknowledgments
