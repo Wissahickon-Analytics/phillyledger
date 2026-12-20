@@ -174,7 +174,7 @@ def test_no_rows_file_holds_a_withheld_cell_and_the_manifest_lists_each_record()
     }
     cells = manifest_of(release()).withheld.cells
     assert set(cells) == records
-    assert Counter(record.dataset for record in cells) == {P1: 6, DATASET: 12}
+    assert Counter(record.dataset for record in cells) == {P1: 6, "qcmr_cash": 1, DATASET: 12}
 
 
 def test_the_newest_book_that_prints_a_budget_is_canonical() -> None:
