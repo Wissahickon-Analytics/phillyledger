@@ -1,43 +1,43 @@
 edition	row	column	page	old	new	value	review_id	prints	kind	note	read_by
-qcmr:2007-09-30:none	grid=balances|line=capital_improvement	m02	72	148.9	148,9		qcmr_2007_09_30_cash_balances_capital_improvement_m02			ours publishes a null reading (S8-G, S8-H)	
-qcmr:2007-09-30:none	grid=balances|line=total_fund_equity	m09	72	613.6	613.6		qcmr_2007_09_30_cash_balances_total_fund_equity_m09			ours publishes a null reading (S8-G, S8-H)	
-qcmr:2007-09-30:none	grid=balances|line=total_fund_equity	m12	72	549.1	549.1		qcmr_2007_09_30_cash_balances_total_fund_equity_m12			ours publishes a null reading (S8-G, S8-H)	
-qcmr:2007-12-31:none	grid=balances|line=total_capital_funds	m12	69	96.1	96.1		qcmr_2007_12_31_cash_balances_total_capital_funds_m12			ours publishes a null reading (S8-G, S8-H)	
-qcmr:2007-12-31:none	grid=balances|line=total_fund_equity	m01	69	662.1	662.1		qcmr_2007_12_31_cash_balances_total_fund_equity_m01			ours publishes a null reading (S8-G, S8-H)	
-qcmr:2007-12-31:none	grid=balances|line=total_fund_equity	m04	69	499.5	499,5		qcmr_2007_12_31_cash_balances_total_fund_equity_m04			ours publishes a null reading (S8-G, S8-H)	
-qcmr:2007-12-31:none	grid=balances|line=total_fund_equity	m12	69	491.2	491,2		qcmr_2007_12_31_cash_balances_total_fund_equity_m12			ours publishes a null reading (S8-G, S8-H)	
-qcmr:2007-12-31:none	grid=balances|line=vehicle_rental_tax	m02	69	5.7	5.7		qcmr_2007_12_31_cash_balances_vehicle_rental_tax_m02			ours publishes a null reading (S8-G, S8-H)	
-qcmr:2022-09-30:none	grid=balances|line=budget_stabilization_fund	m12	73	40.1	65.1	65.1				the old FY2023 Q1 cash is another version of the report (fact 10)	
-qcmr:2022-09-30:none	grid=balances|line=capital_improvement	m07	73	281.8	408.9	408.9				the old FY2023 Q1 cash is another version of the report (fact 10)	
-qcmr:2022-09-30:none	grid=balances|line=capital_improvement	m08	73	266.8	393.9	393.9				the old FY2023 Q1 cash is another version of the report (fact 10)	
-qcmr:2022-09-30:none	grid=balances|line=capital_improvement	m09	73	251.8	378.9	378.9				the old FY2023 Q1 cash is another version of the report (fact 10)	
-qcmr:2022-09-30:none	grid=balances|line=capital_improvement	m10	73	236.8	363.9	363.9				the old FY2023 Q1 cash is another version of the report (fact 10)	
-qcmr:2022-09-30:none	grid=balances|line=capital_improvement	m11	73	221.8	348.9	348.9				the old FY2023 Q1 cash is another version of the report (fact 10)	
-qcmr:2022-09-30:none	grid=balances|line=capital_improvement	m12	73	206.8	333.9	333.9				the old FY2023 Q1 cash is another version of the report (fact 10)	
-qcmr:2022-09-30:none	grid=balances|line=general	m06	73	1320.4	1050.3	1050.3				the old FY2023 Q1 cash is another version of the report (fact 10)	
-qcmr:2022-09-30:none	grid=balances|line=general	m07	73	1191.1	931.0	931.0				the old FY2023 Q1 cash is another version of the report (fact 10)	
-qcmr:2022-09-30:none	grid=balances|line=general	m08	73	1124.1	864.0	864.0				the old FY2023 Q1 cash is another version of the report (fact 10)	
-qcmr:2022-09-30:none	grid=balances|line=general	m09	73	1214.9	954.8	954.8				the old FY2023 Q1 cash is another version of the report (fact 10)	
-qcmr:2022-09-30:none	grid=balances|line=general	m10	73	1626.3	1366.2	1366.2				the old FY2023 Q1 cash is another version of the report (fact 10)	
-qcmr:2022-09-30:none	grid=balances|line=general	m11	73	1618.3	1358.2	1358.2				the old FY2023 Q1 cash is another version of the report (fact 10)	
-qcmr:2022-09-30:none	grid=balances|line=general	m12	73	1473.6	1201.5	1201.5				the old FY2023 Q1 cash is another version of the report (fact 10)	
-qcmr:2022-09-30:none	grid=balances|line=total_capital_funds	m07	73	292.0	419.1	419.1				the old FY2023 Q1 cash is another version of the report (fact 10)	
-qcmr:2022-09-30:none	grid=balances|line=total_capital_funds	m08	73	277.0	404.1	404.1				the old FY2023 Q1 cash is another version of the report (fact 10)	
-qcmr:2022-09-30:none	grid=balances|line=total_capital_funds	m09	73	262.0	389.1	389.1				the old FY2023 Q1 cash is another version of the report (fact 10)	
-qcmr:2022-09-30:none	grid=balances|line=total_capital_funds	m10	73	247.1	374.2	374.2				the old FY2023 Q1 cash is another version of the report (fact 10)	
-qcmr:2022-09-30:none	grid=balances|line=total_capital_funds	m11	73	232.1	359.2	359.2				the old FY2023 Q1 cash is another version of the report (fact 10)	
-qcmr:2022-09-30:none	grid=balances|line=total_capital_funds	m12	73	217.1	344.2	344.2				the old FY2023 Q1 cash is another version of the report (fact 10)	
-qcmr:2022-09-30:none	grid=balances|line=total_fund_equity	m06	73	2975.0	2704.8	2704.8				the old FY2023 Q1 cash is another version of the report (fact 10)	
-qcmr:2022-09-30:none	grid=balances|line=total_fund_equity	m07	73	2769.8	2636.8	2636.8				the old FY2023 Q1 cash is another version of the report (fact 10)	
-qcmr:2022-09-30:none	grid=balances|line=total_fund_equity	m08	73	2795.1	2662.1	2662.1				the old FY2023 Q1 cash is another version of the report (fact 10)	
-qcmr:2022-09-30:none	grid=balances|line=total_fund_equity	m09	73	2501.8	2368.8	2368.8				the old FY2023 Q1 cash is another version of the report (fact 10)	
-qcmr:2022-09-30:none	grid=balances|line=total_fund_equity	m10	73	3021.0	2888.0	2888.0				the old FY2023 Q1 cash is another version of the report (fact 10)	
-qcmr:2022-09-30:none	grid=balances|line=total_fund_equity	m11	73	2969.5	2836.5	2836.5				the old FY2023 Q1 cash is another version of the report (fact 10)	
-qcmr:2022-09-30:none	grid=balances|line=total_fund_equity	m12	73	2714.0	2594.0	2594.0				the old FY2023 Q1 cash is another version of the report (fact 10)	
-qcmr:2022-09-30:none	grid=balances|line=total_operating_funds	m06	73	2667.9	2397.8	2397.8				the old FY2023 Q1 cash is another version of the report (fact 10)	
-qcmr:2022-09-30:none	grid=balances|line=total_operating_funds	m07	73	2477.7	2217.6	2217.6				the old FY2023 Q1 cash is another version of the report (fact 10)	
-qcmr:2022-09-30:none	grid=balances|line=total_operating_funds	m08	73	2518.0	2257.9	2257.9				the old FY2023 Q1 cash is another version of the report (fact 10)	
-qcmr:2022-09-30:none	grid=balances|line=total_operating_funds	m09	73	2239.7	1979.6	1979.6				the old FY2023 Q1 cash is another version of the report (fact 10)	
-qcmr:2022-09-30:none	grid=balances|line=total_operating_funds	m10	73	2773.9	2513.8	2513.8				the old FY2023 Q1 cash is another version of the report (fact 10)	
-qcmr:2022-09-30:none	grid=balances|line=total_operating_funds	m11	73	2737.5	2477.4	2477.4				the old FY2023 Q1 cash is another version of the report (fact 10)	
-qcmr:2022-09-30:none	grid=balances|line=total_operating_funds	m12	73	2497.0	2249.9	2249.9				the old FY2023 Q1 cash is another version of the report (fact 10)	
+qcmr:2007-09-30:none	grid=balances|line=capital_improvement	m02	72	148.9	148,9		qcmr_2007_09_30_cash_balances_capital_improvement_m02	148.9	null_reading	ours publishes a null reading (S8-G, S8-H)	agent opus 2026-12-20
+qcmr:2007-09-30:none	grid=balances|line=total_fund_equity	m09	72	613.6	613.6		qcmr_2007_09_30_cash_balances_total_fund_equity_m09	613[.,]6	null_reading	ours publishes a null reading (S8-G, S8-H)	agent haiku 2026-12-20
+qcmr:2007-09-30:none	grid=balances|line=total_fund_equity	m12	72	549.1	549.1		qcmr_2007_09_30_cash_balances_total_fund_equity_m12	549.1	null_reading	ours publishes a null reading (S8-G, S8-H)	agent haiku 2026-12-20
+qcmr:2007-12-31:none	grid=balances|line=total_capital_funds	m12	69	96.1	96.1		qcmr_2007_12_31_cash_balances_total_capital_funds_m12	96.1	null_reading	ours publishes a null reading (S8-G, S8-H)	agent haiku 2026-12-20
+qcmr:2007-12-31:none	grid=balances|line=total_fund_equity	m01	69	662.1	662.1		qcmr_2007_12_31_cash_balances_total_fund_equity_m01	662.1	null_reading	ours publishes a null reading (S8-G, S8-H)	agent haiku 2026-12-20
+qcmr:2007-12-31:none	grid=balances|line=total_fund_equity	m04	69	499.5	499,5		qcmr_2007_12_31_cash_balances_total_fund_equity_m04	499.5	null_reading	ours publishes a null reading (S8-G, S8-H)	agent opus 2026-12-20
+qcmr:2007-12-31:none	grid=balances|line=total_fund_equity	m12	69	491.2	491,2		qcmr_2007_12_31_cash_balances_total_fund_equity_m12	491.2	null_reading	ours publishes a null reading (S8-G, S8-H)	agent opus 2026-12-20
+qcmr:2007-12-31:none	grid=balances|line=vehicle_rental_tax	m02	69	5.7	5.7		qcmr_2007_12_31_cash_balances_vehicle_rental_tax_m02	5.7	null_reading	ours publishes a null reading (S8-G, S8-H)	agent haiku 2026-12-20
+qcmr:2022-09-30:none	grid=balances|line=budget_stabilization_fund	m12	73	40.1	65.1	65.1		65.1	old_misread	the old FY2023 Q1 cash is another version of the report (fact 10)	agent haiku 2026-12-20
+qcmr:2022-09-30:none	grid=balances|line=capital_improvement	m07	73	281.8	408.9	408.9		408.9	old_misread	the old FY2023 Q1 cash is another version of the report (fact 10)	agent haiku 2026-12-20
+qcmr:2022-09-30:none	grid=balances|line=capital_improvement	m08	73	266.8	393.9	393.9		393.9	old_misread	the old FY2023 Q1 cash is another version of the report (fact 10)	agent haiku 2026-12-20
+qcmr:2022-09-30:none	grid=balances|line=capital_improvement	m09	73	251.8	378.9	378.9		378.9	old_misread	the old FY2023 Q1 cash is another version of the report (fact 10)	agent haiku 2026-12-20
+qcmr:2022-09-30:none	grid=balances|line=capital_improvement	m10	73	236.8	363.9	363.9		363.9	old_misread	the old FY2023 Q1 cash is another version of the report (fact 10)	agent haiku 2026-12-20
+qcmr:2022-09-30:none	grid=balances|line=capital_improvement	m11	73	221.8	348.9	348.9		348.9	old_misread	the old FY2023 Q1 cash is another version of the report (fact 10)	agent haiku 2026-12-20
+qcmr:2022-09-30:none	grid=balances|line=capital_improvement	m12	73	206.8	333.9	333.9		333.9	old_misread	the old FY2023 Q1 cash is another version of the report (fact 10)	agent haiku 2026-12-20
+qcmr:2022-09-30:none	grid=balances|line=general	m06	73	1320.4	1050.3	1050.3		1050.3	old_misread	the old FY2023 Q1 cash is another version of the report (fact 10)	agent haiku 2026-12-20
+qcmr:2022-09-30:none	grid=balances|line=general	m07	73	1191.1	931.0	931.0		931.0	old_misread	the old FY2023 Q1 cash is another version of the report (fact 10)	agent haiku 2026-12-20
+qcmr:2022-09-30:none	grid=balances|line=general	m08	73	1124.1	864.0	864.0		864.0	old_misread	the old FY2023 Q1 cash is another version of the report (fact 10)	agent haiku 2026-12-20
+qcmr:2022-09-30:none	grid=balances|line=general	m09	73	1214.9	954.8	954.8		954.8	old_misread	the old FY2023 Q1 cash is another version of the report (fact 10)	agent haiku 2026-12-20
+qcmr:2022-09-30:none	grid=balances|line=general	m10	73	1626.3	1366.2	1366.2		1366.2	old_misread	the old FY2023 Q1 cash is another version of the report (fact 10)	agent haiku 2026-12-20
+qcmr:2022-09-30:none	grid=balances|line=general	m11	73	1618.3	1358.2	1358.2		1358.2	old_misread	the old FY2023 Q1 cash is another version of the report (fact 10)	agent haiku 2026-12-20
+qcmr:2022-09-30:none	grid=balances|line=general	m12	73	1473.6	1201.5	1201.5		1201.5	old_misread	the old FY2023 Q1 cash is another version of the report (fact 10)	agent haiku 2026-12-20
+qcmr:2022-09-30:none	grid=balances|line=total_capital_funds	m07	73	292.0	419.1	419.1		419.1	old_misread	the old FY2023 Q1 cash is another version of the report (fact 10)	agent haiku 2026-12-20
+qcmr:2022-09-30:none	grid=balances|line=total_capital_funds	m08	73	277.0	404.1	404.1		404.1	old_misread	the old FY2023 Q1 cash is another version of the report (fact 10)	agent haiku 2026-12-20
+qcmr:2022-09-30:none	grid=balances|line=total_capital_funds	m09	73	262.0	389.1	389.1		389.1	old_misread	the old FY2023 Q1 cash is another version of the report (fact 10)	agent haiku 2026-12-20
+qcmr:2022-09-30:none	grid=balances|line=total_capital_funds	m10	73	247.1	374.2	374.2		374.2	old_misread	the old FY2023 Q1 cash is another version of the report (fact 10)	agent haiku 2026-12-20
+qcmr:2022-09-30:none	grid=balances|line=total_capital_funds	m11	73	232.1	359.2	359.2		359.2	old_misread	the old FY2023 Q1 cash is another version of the report (fact 10)	agent haiku 2026-12-20
+qcmr:2022-09-30:none	grid=balances|line=total_capital_funds	m12	73	217.1	344.2	344.2		344.2	old_misread	the old FY2023 Q1 cash is another version of the report (fact 10)	agent haiku 2026-12-20
+qcmr:2022-09-30:none	grid=balances|line=total_fund_equity	m06	73	2975.0	2704.8	2704.8		2704.8	old_misread	the old FY2023 Q1 cash is another version of the report (fact 10)	agent haiku 2026-12-20
+qcmr:2022-09-30:none	grid=balances|line=total_fund_equity	m07	73	2769.8	2636.8	2636.8		2636.8	old_misread	the old FY2023 Q1 cash is another version of the report (fact 10)	agent haiku 2026-12-20
+qcmr:2022-09-30:none	grid=balances|line=total_fund_equity	m08	73	2795.1	2662.1	2662.1		2662.1	old_misread	the old FY2023 Q1 cash is another version of the report (fact 10)	agent haiku 2026-12-20
+qcmr:2022-09-30:none	grid=balances|line=total_fund_equity	m09	73	2501.8	2368.8	2368.8		2368.8	old_misread	the old FY2023 Q1 cash is another version of the report (fact 10)	agent haiku 2026-12-20
+qcmr:2022-09-30:none	grid=balances|line=total_fund_equity	m10	73	3021.0	2888.0	2888.0		2888.0	old_misread	the old FY2023 Q1 cash is another version of the report (fact 10)	agent haiku 2026-12-20
+qcmr:2022-09-30:none	grid=balances|line=total_fund_equity	m11	73	2969.5	2836.5	2836.5		2836.5	old_misread	the old FY2023 Q1 cash is another version of the report (fact 10)	agent haiku 2026-12-20
+qcmr:2022-09-30:none	grid=balances|line=total_fund_equity	m12	73	2714.0	2594.0	2594.0		2594.0	old_misread	the old FY2023 Q1 cash is another version of the report (fact 10)	agent haiku 2026-12-20
+qcmr:2022-09-30:none	grid=balances|line=total_operating_funds	m06	73	2667.9	2397.8	2397.8		2397.8	old_misread	the old FY2023 Q1 cash is another version of the report (fact 10)	agent haiku 2026-12-20
+qcmr:2022-09-30:none	grid=balances|line=total_operating_funds	m07	73	2477.7	2217.6	2217.6		2217.6	old_misread	the old FY2023 Q1 cash is another version of the report (fact 10)	agent haiku 2026-12-20
+qcmr:2022-09-30:none	grid=balances|line=total_operating_funds	m08	73	2518.0	2257.9	2257.9		2257.9	old_misread	the old FY2023 Q1 cash is another version of the report (fact 10)	agent haiku 2026-12-20
+qcmr:2022-09-30:none	grid=balances|line=total_operating_funds	m09	73	2239.7	1979.6	1979.6		1979.6	old_misread	the old FY2023 Q1 cash is another version of the report (fact 10)	agent haiku 2026-12-20
+qcmr:2022-09-30:none	grid=balances|line=total_operating_funds	m10	73	2773.9	2513.8	2513.8		2513.8	old_misread	the old FY2023 Q1 cash is another version of the report (fact 10)	agent haiku 2026-12-20
+qcmr:2022-09-30:none	grid=balances|line=total_operating_funds	m11	73	2737.5	2477.4	2477.4		2477.4	old_misread	the old FY2023 Q1 cash is another version of the report (fact 10)	agent haiku 2026-12-20
+qcmr:2022-09-30:none	grid=balances|line=total_operating_funds	m12	73	2497.0	2249.9	2249.9		2249.9	old_misread	the old FY2023 Q1 cash is another version of the report (fact 10)	agent haiku 2026-12-20

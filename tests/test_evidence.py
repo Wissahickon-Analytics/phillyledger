@@ -1,5 +1,6 @@
 import importlib.util
 import re
+from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
 from decimal import Decimal
@@ -23,30 +24,38 @@ from tests.test_positions_names import (
 )
 from tests.test_positions_release import measures_of
 from tests.test_qcmr_names import (
+    CASH,
     CELL_CROP_HEADER,
     CELL_CROPS,
+    GLYPH,
     O3_FIXTURES,
+    OBLIGATIONS,
     PERSONAL_SERVICES,
     RULE_CROP_HEADER,
     RULE_CROPS,
+    CellLine,
+    Key,
     RuleKind,
+    RuleLine,
     assert_crop_shows_its_words,
     assert_qcmr_crop_holds_its_cell,
     cell_lines,
     cell_of,
     crop_lines,
     document_of,
+    glyph_texts,
     notes,
     rule_lines,
     tables_of,
 )
+from tests.test_qcmr_names import repo as qcmr_repo
 from tests.test_registry_data import versions
 
 from checkedtables.cells import Cell
 from checkedtables.checks.dsl import ChildrenSum, Keys, RowSum, declare
 from checkedtables.checks.engine import CellKind, Outcome, Result, run_checks
 from checkedtables.lines import page_lines
-from checkedtables.records import CorrectedReading
+from checkedtables.records import CorrectedReading, ReviewedReading
 from checkedtables.refs import Box
 from checkedtables.table import RowKey, Table
 from checkedtables.text import normalize_space
@@ -87,7 +96,7 @@ CROP_HEADER = (
     "zoom_dpi",
 )
 NEEDED = ("edition", "entity_id", "column", "page", "old", "prints", "kind", "note", "read_by")
-GLYPH = re.compile(r"\[(\d+)\]|(.)")
+NUMBER_TEXT = re.compile(r"(?P<sign>\(|-)?(?P<digits>\d[\d,]*(?:\.\d+)?|\.\d+)\)?")
 
 
 def probes() -> tuple[tuple[str, str, str, str, str], ...]:
@@ -261,7 +270,10 @@ def test_a_crop_that_misses_its_cell_is_refused() -> None:
 
 
 # P1's lines and rules of the three QCMR tables (shape 18 of docs/plans/step-08.md).
-AWAITING = 279
+LINE_KINDS = {"null_reading": 177, "old_misread": 91, "withheld": 11}
+LINE_READERS = {"agent haiku 2026-12-20": 204, "agent opus 2026-12-20": 75}
+OPUS_EDITIONS = frozenset({"qcmr:2007-09-30:none", "qcmr:2007-12-31:none"})
+AWAITING: frozenset[Key] = frozenset()
 RULE_KINDS = {
     "old_lacks",
     "ours_lacks",
@@ -284,36 +296,104 @@ def test_the_kinds_of_p1_are_closed() -> None:
     assert {str(kind) for kind in RuleKind} == RULE_KINDS
 
 
-def glyph_texts(prints: str) -> set[str]:
-    glyphs = (digits or char for digits, char in GLYPH.findall(prints))
-    return {"".join(text) for text in product(*glyphs)}
+def number_of(text: str) -> Decimal | None:
+    found = NUMBER_TEXT.fullmatch(text)
+    if found is None:
+        return None
+    number = Decimal(found["digits"].replace(",", ""))
+    return -number if found["sign"] else number
+
+
+def null_readings() -> dict[str, ReviewedReading]:
+    return {
+        reading.id: reading
+        for file in qcmr_repo().records.files
+        for reading in file.readings
+        if isinstance(reading, ReviewedReading) and reading.reading is None
+    }
+
+
+def assert_line_claims(line: CellLine, readings: dict[str, ReviewedReading]) -> None:
+    assert line.page > 0 and line.note, line
+    if line.kind == "withheld":
+        assert (line.new, line.value, line.review) == ("", None, ""), line
+    else:
+        assert line.new or line.old, line
+    if line.key in AWAITING:
+        assert line.kind in {"", "withheld"} and not line.read_by, line
+        return
+    assert line.prints and line.read_by, f"the line has no read: {line}"
+    assert line.kind in KINDS, line
+    texts = glyph_texts(line.prints)
+    match line.kind:
+        case "withheld":
+            assert line.prints == line.old, line
+        case "same_value":
+            assert line.prints in {line.old, line.new}, line
+        case "null_reading":
+            reading = readings.get(line.review)
+            assert line.value is None and reading is not None, f"no null reading: {line}"
+            table, edition, _, _ = line.key
+            held = (reading.table, reading.page, reading.seen, reading.doc_sha256)
+            assert held == (table, line.page, line.new, versions()[edition].sha256), line
+        case "old_misread":
+            assert line.new in texts, f"the read misses ours: {line}"
+            old = number_of(line.old)
+            misses = line.old not in texts and all(
+                old is None or number_of(text) != old for text in texts
+            )
+            assert misses, f"the read holds the old number: {line}"
+        case _:
+            assert len(texts) > 1 and {line.old, line.new} <= texts, line
 
 
 def test_each_qcmr_line_awaits_its_read_or_prints_what_its_kind_claims() -> None:
     lines = cell_lines()
-    awaiting = {key for key, line in lines.items() if not line.prints}
-    assert len(lines) == AWAITING
-    assert awaiting == set(lines)
-    for key, line in lines.items():
-        assert line.page > 0 and line.note, line
-        if line.kind == "withheld":
-            assert (line.new, line.value, line.review) == ("", None, ""), line
-        else:
-            assert line.new or line.old, line
-        if key in awaiting:
-            assert line.kind in {"", "withheld"} and not line.read_by, line
-            continue
-        assert line.kind in KINDS and line.read_by, line
-        match line.kind:
-            case "withheld":
-                assert line.prints == line.old, line
-            case "same_value":
-                assert line.prints in {line.old, line.new}, line
-            case "old_misread" | "null_reading":
-                assert line.new in glyph_texts(line.prints), line
-            case _:
-                texts = glyph_texts(line.prints)
-                assert len(texts) > 1 and {line.old, line.new} <= texts, line
+    readings = null_readings()
+    assert {key for key, line in lines.items() if not line.prints} == AWAITING
+    for line in lines.values():
+        assert_line_claims(line, readings)
+    assert Counter(line.kind for line in lines.values()) == LINE_KINDS
+    assert Counter(line.read_by for line in lines.values()) == LINE_READERS
+    assert {key for key, line in lines.items() if line.read_by.startswith("agent opus")} <= {
+        key
+        for key, line in lines.items()
+        if line.kind == "null_reading" and key[0] in CASH and key[1] in OPUS_EDITIONS
+    }
+    named = {line.review: line.key[0] for line in lines.values() if line.kind == "null_reading"}
+    assert {name for name, table in named.items() if table in CASH} == {
+        reading.id for reading in readings.values() if reading.table in CASH
+    }
+    assert set(named.values()) <= {*CASH, OBLIGATIONS}
+
+
+def test_a_qcmr_line_whose_read_does_not_bear_out_its_kind_is_refused() -> None:
+    lines = cell_lines()
+    readings = null_readings()
+    null = next(line for line in lines.values() if line.kind == "null_reading")
+    misread = next(
+        line
+        for line in lines.values()
+        if line.kind == "old_misread"
+        and "." in line.new
+        and len(line.old) == len(line.new)
+        and number_of(line.old) is not None
+    )
+    both = "".join(
+        mine if mine == theirs else f"[{mine}{theirs}]"
+        for mine, theirs in zip(misread.new, misread.old, strict=True)
+    )
+    for line, changed, refusal in (
+        (null, {"prints": "", "read_by": ""}, "the line has no read"),
+        (null, {"review": "qcmr_no_such_reading"}, "no null reading"),
+        (null, {"value": Decimal(0)}, "no null reading"),
+        (misread, {"prints": misread.old}, "the read misses ours"),
+        (misread, {"prints": both}, "the read holds the old number"),
+        (misread, {"old": f"{misread.new}0"}, "the read holds the old number"),
+    ):
+        assert_line_claims(line, readings)
+        with pytest.raises(AssertionError, match=refusal):
+            assert_line_claims(replace(line, **changed), readings)
 
 
 def test_each_qcmr_line_names_one_crop_of_its_cell_in_the_city_s_file() -> None:
@@ -334,17 +414,65 @@ def fixture_held(crop: dict[str, str]) -> bool:
     return (WORDS / f"{stem(crop['edition'], int(crop['page']))}.py").exists()
 
 
+PRINTED_WORDS = {
+    "qcmr_obligations-2007-09-30-table": {"0-2": "O-2"},
+    "qcmr_personal_services-2007-09-30-table": {"30.": "30,"},
+    "qcmr_cash_revenue-fy2014q2-report": {"FY2014": "- FY2014"},
+    "qcmr_cash_expense-fy2014q2-report": {"FY2014": "- FY2014"},
+    "qcmr_cash_lifecycle-fy2014q2-report": {"FY2014": "- FY2014"},
+    "qcmr_cash_balances-fy2014q2-report": {"ALL": "- ALL"},
+    "qcmr_obligations-zero-letter": {"o": "0"},
+}
+RULES_AWAITING = frozenset(
+    {
+        "qcmr_cash_expense-subtotal-filed-below",
+        "qcmr_obligations-2014-06-30-columns",
+        "qcmr_obligations-component-rows",
+        "qcmr_cash_balances-decimal-mark",
+        "qcmr_cash_lifecycle-decimal-mark",
+    }
+)
+RULE_READER = "agent haiku 2026-12-20"
+TEXT_HYPHEN = "\u2010"
+
+
+def printed_words(rule: RuleLine, words: str) -> tuple[str, ...]:
+    printed = PRINTED_WORDS.get(rule.id, {})
+    return tuple(
+        sorted(
+            part
+            for word in words.split(" ")
+            for part in printed.get(word, word).replace(TEXT_HYPHEN, "-").split(" ")
+        )
+    )
+
+
+def assert_rule_prints_its_words(rule: RuleLine, crop: dict[str, str]) -> None:
+    read = {tuple(sorted(text.split(" "))) for text in glyph_texts(rule.prints)}
+    shown = printed_words(rule, crop["words"])
+    assert shown in read, f"the read misses the crop's words: {rule.id} {shown}"
+
+
 def test_each_qcmr_rule_names_one_crop_of_its_page_in_the_city_s_file() -> None:
     rules = rule_lines()
     crops = unique((crop["id"], crop) for crop in crop_lines(RULE_CROPS, RULE_CROP_HEADER))
     for rule in rules:
-        assert not rule.prints and not rule.read_by and rule.note, rule
+        assert rule.note, rule
         if rule.rule is RuleKind.OURS_LACKS:
             assert (rule.id in crops, rule.edition, rule.page) == (False, "", 0), rule
+            assert not rule.prints and not rule.read_by, rule
             continue
         crop = crops[rule.id]
         assert (crop["edition"], int(crop["page"])) == (rule.edition, rule.page), rule
+        if rule.id in RULES_AWAITING:
+            assert not rule.prints and not rule.read_by, rule
+            continue
+        assert rule.read_by == RULE_READER, rule
+        assert_rule_prints_its_words(rule, crop)
     assert set(crops) <= {rule.id for rule in rules}
+    assert set(crops) >= RULES_AWAITING
+    for name, printed in PRINTED_WORDS.items():
+        assert set(printed) <= set(crops[name]["words"].split(" ")), name
     held = {name for name, crop in crops.items() if not fixture_held(crop)}
     assert held == {
         rule.id
@@ -356,6 +484,22 @@ def test_each_qcmr_rule_names_one_crop_of_its_page_in_the_city_s_file() -> None:
             assert_crop_shows_its_words(
                 crop, fixture_page(stem(crop["edition"], int(crop["page"])))
             )
+
+
+def test_a_qcmr_rule_whose_read_misses_its_crop_s_words_is_refused() -> None:
+    crops = unique((crop["id"], crop) for crop in crop_lines(RULE_CROPS, RULE_CROP_HEADER))
+    rules = {rule.id: rule for rule in rule_lines()}
+    heading = rules["qcmr_obligations-2007-09-30-table"]
+    mark = rules["qcmr_cash_revenue-decimal-mark"]
+    for rule, prints in (
+        (heading, heading.prints.replace("O-2", "0-2")),
+        (heading, heading.prints.replace("SEPTEMBER", "DECEMBER")),
+        (heading, f"{heading.prints} 2008"),
+        (mark, "1.2"),
+    ):
+        assert_rule_prints_its_words(rule, crops[rule.id])
+        with pytest.raises(AssertionError, match="the read misses the crop's words"):
+            assert_rule_prints_its_words(replace(rule, prints=prints), crops[rule.id])
 
 
 def test_a_qcmr_crop_that_misses_its_words_is_refused() -> None:
