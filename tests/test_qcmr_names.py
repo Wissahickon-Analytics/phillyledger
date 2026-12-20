@@ -58,6 +58,7 @@ from datadesk.core.records import EditionNote, label_printed
 from datadesk.core.release.proof import proof_of
 from datadesk.core.release.rows import DERIVED, ReleaseRow, to_release_rows
 from datadesk.core.vintage import select_canonical
+from datadesk.core.vocab import Window
 from datadesk.shell.adapters.pdf_pdfplumber import PdfPlumberReader
 
 REPO = Path(__file__).parents[1]
@@ -867,8 +868,8 @@ SUBTOTAL_PARTS = (
     "grid=expense|line=current_year_appropriation",
     "grid=expense|line=prior_year_encumbrances",
 )
-YEARS_BACK = frozenset({"prior_actual", "actual_fy1", "actual_fy2", "actual_fy3"})
-CAPTION_YEAR = re.compile(r"FY\s*(\d{2,4})\b")
+YEARS_BACK = {"prior_actual": 1, "actual_fy1": 1, "actual_fy2": 2, "actual_fy3": 3}
+FISCAL_WINDOWS = frozenset({Window.QUARTER, Window.FISCAL_YTD, Window.FISCAL_YEAR})
 RESOLVED = REPO / "docs" / "evidence" / "resolved"
 RULES_FILE = RESOLVED / "qcmr_rules.tsv"
 LINE_HEADER = (
@@ -1007,16 +1008,8 @@ def period_text(table: str, row: str, column: str, end: date, kind: str) -> str:
     return f"FY{fiscal_year(end)}"
 
 
-def old_year(column: str, old: OldColumn) -> int:
-    printed = CAPTION_YEAR.search(old.caption) if column in YEARS_BACK else None
-    if printed:
-        year = int(printed[1])
-        return year if year > 100 else 2000 + year
-    return int(old.value_year)
-
-
 def old_period(table: str, row: str, column: str, old: OldColumn) -> str:
-    year = old_year(column, old)
+    year = int(old.value_year)
     if column in MONTHS:
         kind = {"month_actual": "actual", "month_projected": "projection"}[old.role]
         return period_text(table, row, column, month_end(year, column), kind)
@@ -1043,7 +1036,7 @@ def old_side() -> Cells:
     return cells
 
 
-def held_of(cell: Cell) -> tuple[Decimal | None, str, str] | None:
+def held_of(cell: Cell) -> tuple[Decimal | None, str, str]:
     match cell:
         case Amount(printed=printed, text=text, review_id=review):
             return printed, text, review or ""
@@ -1052,7 +1045,7 @@ def held_of(cell: Cell) -> tuple[Decimal | None, str, str] | None:
         case Dash(text=text) | NotApplicable(text=text) | Text(text=text):
             return None, text, ""
         case Blank():
-            return None
+            return None, "", ""
         case _:
             assert_never(cell)
 
@@ -1088,10 +1081,7 @@ def parsed_side(documents: Iterable[ParsedDocument], notes: Sequence[EditionNote
                 if row.kind is RowKind.HEADING:
                     continue
                 for column, cell in zip(table.columns, row.cells, strict=True):
-                    shown = held_of(cell)
-                    if shown is None:
-                        continue
-                    number, text, review = shown
+                    number, text, review = held_of(cell)
                     end, kind = stated_period(measures, row.key, column.name, scope)
                     key = (table.id.name, edition, str(row.key), column.name)
                     period = period_text(*key[:1], *key[2:], end, kind)
@@ -1100,17 +1090,25 @@ def parsed_side(documents: Iterable[ParsedDocument], notes: Sequence[EditionNote
     return cells
 
 
+def released_period(row: ReleaseRow) -> str:
+    period = period_text(row.table, row.row_key, row.column, row.period_end, row.kind)
+    year = fiscal_year(row.period_end) if row.window in FISCAL_WINDOWS else row.period_end.year
+    return period if row.value_year == year else f"{period} filed under {row.value_year}"
+
+
 def released_side(rows: Iterable[ReleaseRow]) -> Cells:
     cells: Cells = {}
     for row in rows:
-        if row.value is None and not row.printed:
-            continue
         key = (row.table, row.edition_id, row.row_key, row.column)
-        number = None if row.value is None else row.value / row.scale
-        period = period_text(row.table, row.row_key, row.column, row.period_end, row.kind)
+        number = None if row.value is None else row.value / scale_of(row.table)
+        period = released_period(row)
         assert key not in cells, key
         cells[key] = Held(number, spaced(row.printed), period, row.page, row.review_id or "")
     return cells
+
+
+def printed_cells(cells: Cells) -> Cells:
+    return {key: cell for key, cell in cells.items() if cell.number is not None or cell.text}
 
 
 def agrees(old: Held, ours: Held) -> bool:
@@ -1229,8 +1227,12 @@ def period_rule_holds(rule: RuleLine, key: Key, old: Held, ours: Held, side: Cel
             before = side.get((table, edition, CLOSING, f"m{month - 1:02d}"))
             return before is not None and before.period == ours.period
         case RuleKind.PRIOR_YEAR_FILED_CURRENT:
-            year = int(old.period.removeprefix("FY"))
-            return (old.period, ours.period) == (f"FY{year}", f"FY{year - 1}")
+            current = fiscal_year(date.fromisoformat(edition.split(":")[1]))
+            back = YEARS_BACK.get(column)
+            return back is not None and (old.period, ours.period) == (
+                f"FY{current}",
+                f"FY{current - back}",
+            )
         case RuleKind.CUTOFF_MOVED:
             (old_end, old_kind), (end, kind) = ended(old.period), ended(ours.period)
             return old_end == end and (old_kind, kind) == ("projection", "actual")
@@ -1602,6 +1604,27 @@ def blocked_at(key: Key, blocked: frozenset[tuple[str, str]]) -> bool:
     return (DATASET_OF[key[0]], key[1]) in blocked
 
 
+def released_problems(
+    parsed: Cells, released: Cells, blocked: frozenset[tuple[str, str]], withheld: Iterable[Key]
+) -> list[str]:
+    kept = set(withheld)
+    wanted = {
+        key: cell
+        for key, cell in parsed.items()
+        if not blocked_at(key, blocked) and key not in kept
+    }
+    problems = [
+        f"{key}: ours holds {cell}, and the release {released.get(key)}"
+        for key, cell in sorted(wanted.items())
+        if released.get(key) != cell
+    ]
+    return problems + [
+        f"{key}: the release holds {cell}, and ours publishes none"
+        for key, cell in sorted(released.items())
+        if key not in wanted
+    ]
+
+
 def held_to_the_old_release(
     old: Cells,
     parsed: Cells,
@@ -1611,6 +1634,8 @@ def held_to_the_old_release(
     rules: Sequence[RuleLine],
     covered: Mapping[str, frozenset[str]],
 ) -> None:
+    assert released_problems(parsed, released, blocked, withheld_reasons()) == []
+    parsed, released = printed_cells(parsed), printed_cells(released)
     assert region_problems(rules, old, parsed, covered) == []
     read = {key: line for key, line in lines.items() if line.kind != "withheld"}
     compared = compare(old, parsed, read, rules)
@@ -1644,6 +1669,8 @@ def coverage(o3: frozenset[str]) -> dict[str, frozenset[str]]:
 @dataclass(frozen=True, slots=True)
 class Sides:
     old: Cells
+    every_parsed: Cells
+    every_released: Cells
     parsed: Cells
     released: Cells
     blocked: frozenset[tuple[str, str]]
@@ -1653,10 +1680,14 @@ class Sides:
 def fixture_sides() -> Sides:
     documents = fixture_documents()
     checked = gated(documents)
+    parsed = parsed_side(documents, notes())
+    released = released_side(released_rows(checked))
     return Sides(
         {key: cell for key, cell in old_side().items() if in_fixtures(key)},
-        parsed_side(documents, notes()),
-        released_side(released_rows(checked)),
+        parsed,
+        released,
+        printed_cells(parsed),
+        printed_cells(released),
         blocked_of(checked),
     )
 
@@ -1673,8 +1704,8 @@ def test_every_cell_of_the_three_tables_matches_the_old_release() -> None:
     sides = fixture_sides()
     held_to_the_old_release(
         sides.old,
-        sides.parsed,
-        sides.released,
+        sides.every_parsed,
+        sides.every_released,
         sides.blocked,
         fixture_lines(),
         fixture_rules(),
@@ -1846,6 +1877,76 @@ def test_p1_fails_on_an_ours_lacks_rule_naming_an_indexed_edition() -> None:
     held, indexed = region_of(rules)
     assert held.startswith(f"{rule.id}: ours holds ")
     assert indexed == f"{rule.id}: the index holds the edition"
+
+
+FY2016_Q4 = "qcmr:2016-06-30:none"
+
+
+def test_p1_fails_on_an_old_year_tag_that_no_rule_resolves() -> None:
+    sides = fixture_sides()
+    filed = {
+        key: cell
+        for key, cell in sides.old.items()
+        if key[:2] == (OBLIGATIONS, FY2016_Q4) and key[3] == "prior_actual"
+    }
+    assert {cell.period for cell in filed.values()} == {"FY2016"}
+    assert {sides.parsed[key].period for key in filed} == {"FY2015"}
+    rules = [rule for rule in fixture_rules() if rule.id != f"{OBLIGATIONS}-2016-06-30-prior-year"]
+    assert set(problems_of(sides.parsed, rules)) == {
+        f"{key}: the old dates it FY2016 and ours FY2015, by []" for key in filed
+    }
+
+
+def test_p1_fails_on_a_released_cell_that_is_not_ours() -> None:
+    sides = fixture_sides()
+    payroll = (EXPENSE, "qcmr:2019-09-30:none", "grid=expense|line=payroll", "estimate")
+    blank = next(
+        key
+        for key, cell in sorted(sides.every_released.items())
+        if key[0] in CASH and (cell.number, cell.text) == (None, "")
+    )
+    cell = sides.every_released[payroll]
+    assert cell.number is not None
+    moved = replace(cell, number=cell.number + 1)
+    released = {**sides.every_released, payroll: moved}
+    del released[blank]
+    withheld = withheld_reasons()
+    ours = sides.every_parsed
+    assert released_problems(ours, sides.every_released, sides.blocked, withheld) == []
+    assert set(released_problems(ours, released, sides.blocked, withheld)) == {
+        f"{payroll}: ours holds {cell}, and the release {moved}",
+        f"{blank}: ours holds {sides.every_parsed[blank]}, and the release None",
+    }
+
+
+def test_p1_fails_on_a_published_value_out_of_scale_or_a_year_that_is_not_its_period() -> None:
+    documents = [
+        *(document_of(table, TEXT_EDITION) for table in CASH),
+        document_of(OBLIGATIONS, FY2016_Q4),
+    ]
+    rows = released_rows(gated(documents))
+    parsed = parsed_side(documents, notes())
+    assert released_problems(parsed, released_side(rows), frozenset(), ()) == []
+    (payroll,) = [
+        row
+        for row in rows
+        if (row.table, row.row_key, row.column) == (EXPENSE, "grid=expense|line=payroll", "total")
+    ]
+    (police,) = [
+        row
+        for row in rows
+        if (row.table, row.row_key, row.column)
+        == (OBLIGATIONS, "dept=phl_dept_police", "prior_actual")
+    ]
+    assert payroll.value is not None and police.value_year == 2015
+    unscaled = replace(payroll, value=payroll.value / CASH_SCALE, scale=Decimal(1))
+    filed = replace(police, value_year=2016)
+    changed = [{payroll: unscaled, police: filed}.get(row, row) for row in rows]
+    keys = [(row.table, row.edition_id, row.row_key, row.column) for row in (payroll, police)]
+    assert {
+        problem[: problem.index(")") + 1]
+        for problem in released_problems(parsed, released_side(changed), frozenset(), ())
+    } == {str(key) for key in keys}
 
 
 # The labeled files: one page of each layout of the three tables, read blind (S8-I).
@@ -2100,7 +2201,7 @@ def tie(
         assert (row.value, row.printed) == (None, None), f"{record}: ours prints {row.printed}"
     else:
         numbers = {labeled_number(text) for text in glyph_texts(record["value"])}
-        assert row.value is not None and row.value / row.scale in numbers, (
+        assert row.value is not None and row.value / scale_of(row.table) in numbers, (
             f"{record}: ours publishes {row.printed}"
         )
     return Labeled(record, row)
