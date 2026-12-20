@@ -34,7 +34,6 @@ from tests.test_qcmr_names import (
     RULE_CROP_HEADER,
     RULE_CROPS,
     CellLine,
-    Key,
     RuleKind,
     RuleLine,
     assert_crop_shows_its_words,
@@ -273,7 +272,6 @@ def test_a_crop_that_misses_its_cell_is_refused() -> None:
 LINE_KINDS = {"null_reading": 177, "old_misread": 91, "withheld": 11}
 LINE_READERS = {"agent haiku 2026-12-20": 204, "agent opus 2026-12-20": 75}
 OPUS_EDITIONS = frozenset({"qcmr:2007-09-30:none", "qcmr:2007-12-31:none"})
-AWAITING: frozenset[Key] = frozenset()
 RULE_KINDS = {
     "old_lacks",
     "ours_lacks",
@@ -319,9 +317,6 @@ def assert_line_claims(line: CellLine, readings: dict[str, ReviewedReading]) -> 
         assert (line.new, line.value, line.review) == ("", None, ""), line
     else:
         assert line.new or line.old, line
-    if line.key in AWAITING:
-        assert line.kind in {"", "withheld"} and not line.read_by, line
-        return
     assert line.prints and line.read_by, f"the line has no read: {line}"
     assert line.kind in KINDS, line
     texts = glyph_texts(line.prints)
@@ -347,10 +342,9 @@ def assert_line_claims(line: CellLine, readings: dict[str, ReviewedReading]) -> 
             assert len(texts) > 1 and {line.old, line.new} <= texts, line
 
 
-def test_each_qcmr_line_awaits_its_read_or_prints_what_its_kind_claims() -> None:
+def test_each_qcmr_line_prints_what_its_kind_claims() -> None:
     lines = cell_lines()
     readings = null_readings()
-    assert {key for key, line in lines.items() if not line.prints} == AWAITING
     for line in lines.values():
         assert_line_claims(line, readings)
     assert Counter(line.kind for line in lines.values()) == LINE_KINDS
@@ -426,7 +420,6 @@ PRINTED_WORDS = {
     "qcmr_cash_balances-decimal-mark": {"9,0": "9.0"},
     "qcmr_cash_lifecycle-decimal-mark": {"204,3": "204.3"},
 }
-RULES_AWAITING: frozenset[str] = frozenset()
 RULE_READER = "agent haiku 2026-12-20"
 SECOND_READ_RULES = frozenset(
     {
@@ -469,13 +462,9 @@ def test_each_qcmr_rule_names_one_crop_of_its_page_in_the_city_s_file() -> None:
             continue
         crop = crops[rule.id]
         assert (crop["edition"], int(crop["page"])) == (rule.edition, rule.page), rule
-        if rule.id in RULES_AWAITING:
-            assert not rule.prints and not rule.read_by, rule
-            continue
         assert rule.read_by == (SECOND_READER if rule.id in SECOND_READ_RULES else RULE_READER)
         assert_rule_prints_its_words(rule, crop)
     assert set(crops) <= {rule.id for rule in rules}
-    assert set(crops) >= RULES_AWAITING
     for name, printed in PRINTED_WORDS.items():
         assert set(printed) <= set(crops[name]["words"].split(" ")), name
     held = {name for name, crop in crops.items() if not fixture_held(crop)}

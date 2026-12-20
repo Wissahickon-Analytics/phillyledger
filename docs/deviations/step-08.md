@@ -707,8 +707,8 @@ to `docs/plans/step-08.md`.
   dated to the month before (887) or the old FY2014 Q2 cash being the March 31, 2014 report (266),
   so one line for each would hide the cause. `resolved/qcmr_rules.tsv` holds 87 rules of thirteen
   kinds, each with its page and a crop of its printed words, and each still checks every cell it
-  covers. The 279 cell lines keep the precedent's five kinds: 268 wait for a reader with `prints`
-  and the kind empty, and decision 47's 11 cells are `withheld`. P1 passes on the word fixtures and
+  covers. The 279 cell lines keep the precedent's five kinds, and decision 47's 11 cells are
+  `withheld`; the blind reads of the entry below fill the other 268. P1 passes on the word fixtures and
   on Table O-3 of all 76 held editions. It fails on a dropped cell, an extra cell, a right number
   under a wrong period, two departments swapped in FY2017 Q1 and each shape of rule broken, and on
   the same four breaks made in a copy of the data files. Section 8.3.
@@ -739,5 +739,6 @@ to `docs/plans/step-08.md`.
   `(2,800.000)` on page 18 of FY2012 Q4, where what the point means is the owner's call, and
   Atwater Kent's Class 100 Total of FY 05 and FY 07 on page 25 of FY2008 Q1, whose Opus second
   read (`27[689],40[89]` and `250,[689][689]7`) holds ours, 279,409 and 250,997. The tie found
-  two published captions that drop a word the page prints (`31` for July 31 in eight cash grids of the labeled pages and 2,113 release rows in all,
-  `Budget Revenues` under `Revised`), which the test pins. Section 8.3.
+  two published captions that drop a word the page prints, which the test pins: `31` for July 31
+  in eight cash grids of the labeled pages and 2,113 release rows in all, and `Budget Revenues`
+  under `Revised`. Section 8.3.
