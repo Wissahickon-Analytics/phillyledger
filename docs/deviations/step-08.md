@@ -705,13 +705,15 @@ to `docs/plans/step-08.md`.
   differ from the old release, 2,300 that only it holds and 100,940 that only ours holds. Nearly all
   come from a few causes, such as a table the old release lacks (87,511 cells), an opening balance
   dated to the month before (887) or the old FY2014 Q2 cash being the March 31, 2014 report (266),
-  so one line for each would hide the cause. `resolved/qcmr_rules.tsv` holds 87 rules of thirteen
-  kinds, each with its page and a crop of its printed words, and each still checks every cell it
-  covers. The 279 cell lines keep the precedent's five kinds, and decision 47's 11 cells are
-  `withheld`; the blind reads of the entry below fill the other 268. P1 passes on the word fixtures and
-  on Table O-3 of all 76 held editions. It fails on a dropped cell, an extra cell, a right number
-  under a wrong period, two departments swapped in FY2017 Q1 and each shape of rule broken, and on
-  the same four breaks made in a copy of the data files. Section 8.3.
+  so one line for each would hide the cause. `resolved/qcmr_rules.tsv` holds 100 rules of thirteen
+  kinds, and each still checks every cell it covers. The old side takes each cell's year from the
+  old release's own tag, so the 12 year-end editions of O-2 and FY2026 Q4 of O-3 that file a prior
+  year's actual under the current year (fact 18) each take a `prior_year_filed_current` rule. The
+  279 cell lines keep the precedent's five kinds, and decision 47's 11 cells are `withheld`; the
+  blind reads of the entry below fill the other 268. P1 passes on the word fixtures and on Table O-3
+  of all 76 held editions. It fails on a dropped cell, an extra cell, a right number under a wrong
+  period, two departments swapped in FY2017 Q1 and each shape of rule broken, and on the same four
+  breaks made in a copy of the data files. Section 8.3.
 - **A provisional description is settled by a line of evidence** (S8-I, shape 17). Section 8.3
   gains `descriptions/qcmr.tsv`, one line for each of the 16 provisional columns of the QCMR
   tables, with the page, the caption and its box, the meaning, the sum on the page and the rows it
@@ -729,9 +731,9 @@ to `docs/plans/step-08.md`.
   digits on the FY2008 scans that the old release and Textract both contradict, so Opus read again
   the 75 cash cells of FY2008 Q1 and Q2 where Haiku's read missed a text, and its read is the
   record there (`agent opus 2026-12-20`); Haiku's is the record elsewhere. The 279 lines are 177
-  `null_reading`, 91 `old_misread` and 11 `withheld`. The 63 lines of FY2023 Q1 take
+  `null_reading`, 89 `old_misread`, 2 `same_value` and 11 `withheld`. The 63 lines of FY2023 Q1 take
   `old_misread`, a choice of the build the owner may overturn for round B's sixth kind,
-  `other_version` (fact 10). 78 of the 83 rules with a crop take Haiku's read. Opus read the other
+  `other_version` (fact 10). 91 of the 96 rules with a crop take Haiku's read. Opus read the other
   five again: three whose boxes cut words, now fixed, and the two `decimal_mark` rules of balances
   and lifecycle, which both readers read with a point where the OCR words print a comma. Sonnet
   read 17 labeled pages, and 1,478 of their 1,542 cells tie to a released cell, its period and its

@@ -786,13 +786,14 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   run of release 2026.12.19 writes `qcmr_cash` at 74 editions. No module under `src` changes.
 - **S8-I: each number of the three tables has its name** (December 20, 2026, `step-08/i-names`).
   P1 holds every cell of cash, O-2 and O-3 to the old release `2026.08.02` through 279 cell lines
-  and 87 rules, each with a page and a crop, and L4 settles the 16 provisional descriptions on
+  and 100 rules, and L4 settles the 16 provisional descriptions on
   named pages (`docs/evidence/descriptions/qcmr.tsv`). Blind readers, who saw no value, filled
   the lines and rules: Haiku read every crop, and Opus read again the 75 FY2008 Q1 and Q2 cash
   cells where Haiku's read missed a text, and is the record there. The lines are 177
-  `null_reading`, 91 `old_misread` and 11 `withheld`, and no read contradicts a published number.
+  `null_reading`, 89 `old_misread`, 2 `same_value` and 11 `withheld`, and no read contradicts a
+  published number.
   The 63 `old_misread` lines of FY2023 Q1 are a call the owner may overturn, with round B's
-  alternative, a sixth kind `other_version`. Every one of the 83 rules with a crop takes a read:
+  alternative, a sixth kind `other_version`. Every one of the 96 rules with a crop takes a read:
   Opus read five again, `qcmr_cash_expense-subtotal-filed-below`,
   `qcmr_obligations-2014-06-30-columns` and `qcmr_obligations-component-rows`, whose boxes cut
   words and are now fixed, and the two `decimal_mark` rules of balances and lifecycle, which both
