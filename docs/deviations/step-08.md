@@ -677,3 +677,21 @@ to `docs/plans/step-08.md`.
   year-to-date target 13,563 where Textract read 13,553; the pull request lists each as a
   correction the owner may make. FY2008 Q2 still stops on its headings and holds no record of Table O-3. Sections 8
   and 17.
+- **FY2010 Q4's cash publishes without its Under (Over) column** (S8-H2, decision 47). One
+  `[[dataset.withheld]]` record of `qcmr_cash` names the column `under_over` on the 16 lines of
+  the revenue grid of page 70: the 11 that print a value and the 5 under Total Current Revenue
+  that print none. The owner was shown 11 cells. A blank cell still publishes a row with no value
+  (`to_release_rows`), so naming the 11 alone would leave 5 rows of the column in the release,
+  and his answer leaves out the column. Only the revenue grid has a column named `under_over`,
+  so `Withheld` needs no table and keeps its type. Decision 23 still parses and checks a withheld
+  cell, so the ten sums of `budget_adds_total_and_accruals` that the column fails still block the
+  gate. Each takes one acknowledgment of kind `source_arithmetic`, reviewed by S8-H2, in
+  `data/acks/qcmr_cash/qcmr_2010_06_30.toml`: the printed parts do not add to Current Revenues.
+  The other operands of those sums, Total, Accrued and Current Revenues, then publish marked as
+  acknowledged. He was not shown that consequence, so the acknowledgments and the 5 blank cells
+  are calls of the build that the owner may overturn. No way inside decision 23 does without the
+  acknowledgments, since the checks are declared from the era and the period, not the edition.
+  The record decides what is written and not the gate: taken away, the gate still passes and
+  the 16 cells publish under the acknowledgments, so the catalog's pin and the release test hold
+  it. Under `all_vintages` FY2010 Q4 is the newest edition of the subjects it shares with FY2010
+  Q3, so it takes their canonical mark. Section 16.

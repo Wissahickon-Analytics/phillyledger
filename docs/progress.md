@@ -776,3 +776,10 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   owner's to overturn. 25 null readings name a number that a check proves, which the pull
   request lists as corrections he may make. `docs/deviations/step-08.md` lists each change. No
   module changes.
+- **S8-H2: FY2010 Q4's cash publishes without its Under (Over) column** (December 19, 2026,
+  `step-08/h2-fy2010-q4-cash`, decision 47). A withheld record of `qcmr_cash` names the 16 cells
+  of Under (Over) in the revenue grid of page 70, and ten `source_arithmetic` acknowledgments
+  cover the ten sums the column fails, since decision 23 still checks a withheld cell. The
+  edition's cash gate passes, and so do 24 of the 26 scans' cash gates; FY2008 Q1 and Q2 still
+  stop. The acknowledgments and the record's 5 blank cells are calls of the build the owner may
+  overturn (`docs/deviations/step-08.md`). No module changes.
