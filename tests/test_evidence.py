@@ -1,8 +1,11 @@
 import importlib.util
 import re
+from collections.abc import Sequence
+from dataclasses import dataclass, replace
 from decimal import Decimal
 from itertools import product, takewhile
 from pathlib import Path
+from typing import assert_never
 
 import pytest
 from packages.checkedtables.tests.ink import cell_refs
@@ -18,6 +21,7 @@ from tests.test_positions_names import (
     resolved,
     unique,
 )
+from tests.test_positions_release import measures_of
 from tests.test_qcmr_names import (
     CELL_CROP_HEADER,
     CELL_CROPS,
@@ -32,14 +36,34 @@ from tests.test_qcmr_names import (
     cell_of,
     crop_lines,
     document_of,
+    notes,
     rule_lines,
     tables_of,
 )
 from tests.test_registry_data import versions
 
 from checkedtables.cells import Cell
+from checkedtables.checks.dsl import ChildrenSum, Keys, RowSum, declare
+from checkedtables.checks.engine import CellKind, Outcome, Result, run_checks
+from checkedtables.lines import page_lines
 from checkedtables.records import CorrectedReading
 from checkedtables.refs import Box
+from checkedtables.table import RowKey, Table
+from checkedtables.text import normalize_space
+from checkedtables.words import Page
+from datadesk.core.context import ParsedDocument
+from datadesk.core.measures import (
+    Derived,
+    Meaning,
+    MeasureSet,
+    NotPublished,
+    Stated,
+    description,
+    measure_for,
+    scope_for,
+)
+from datadesk.core.tables.catalog import entry
+from datadesk.core.vocab import How, Kind, Quantity, Version, Window
 
 REPO = Path(__file__).parents[1]
 PROBE_TESTS = REPO / "packages" / "checkedtables" / "tests" / "test_val_probe.py"
@@ -363,3 +387,333 @@ def test_a_qcmr_crop_that_misses_its_words_is_refused() -> None:
     with pytest.raises(AssertionError, match="the words box shows other words"):
         words = rule_crop["words"].replace("342.1", "342.2", 1)
         assert_crop_shows_its_words({**rule_crop, "words": words}, rule_page)
+
+
+# L4: the page that settles each provisional description of the QCMR tables (shape 17 of
+# docs/plans/step-08.md).
+DESCRIPTIONS = REPO / "docs" / "evidence" / "descriptions" / "qcmr.tsv"
+DESCRIPTION_HEADER = (
+    "table",
+    "form",
+    "column",
+    "edition",
+    "sha256",
+    "page",
+    "caption",
+    "caption_box",
+    "meaning",
+    "sum",
+    "rows",
+    "read_by",
+    "note",
+)
+# The columns that the prototype marks provisional in the provisional sets of its DECLS
+# (docs/prototype/vocab/tables.py), under the form names that our eras keep.
+PROVISIONAL = frozenset(
+    {
+        ("qcmr_obligations", "year_end", "prior_actual"),
+        ("qcmr_cash_revenue", "legacy", "accrued"),
+        ("qcmr_cash_revenue", "legacy", "under_over"),
+        ("qcmr_cash_revenue", "legacy", "budget"),
+        ("qcmr_cash_revenue", "middle", "accrued"),
+        ("qcmr_cash_revenue", "middle", "estimate"),
+        ("qcmr_cash_revenue", "modern", "accrued"),
+        ("qcmr_cash_revenue", "modern", "not_accrued"),
+        ("qcmr_cash_revenue", "modern", "estimate"),
+        ("qcmr_cash_expense", "with_mergers", "vouchers_payable"),
+        ("qcmr_cash_expense", "with_mergers", "encumbrances"),
+        ("qcmr_cash_expense", "with_mergers", "mergers"),
+        ("qcmr_cash_expense", "with_mergers", "budget"),
+        ("qcmr_cash_expense", "no_mergers", "vouchers_payable"),
+        ("qcmr_cash_expense", "no_mergers", "encumbrances"),
+        ("qcmr_cash_expense", "no_mergers", "estimate"),
+    }
+)
+MEANING = re.compile(r"(?P<sort>stated|derived): (?P<fields>.+)")
+COMPONENTS = re.compile(r"(?P<parent>\S+=\S+) = sum of its components")
+ROW_SUM = re.compile(
+    r"(?P<total>[a-z0-9_]+) = (?P<first>[a-z0-9_]+)(?P<rest>(?: [+-] [a-z0-9_]+)*)"
+)
+TERM = re.compile(r" ([+-]) ([a-z0-9_]+)")
+READ_BY = re.compile(r"(?:agent|owner) \d{4}-\d{2}-\d{2}")
+SETTLES = "settles_the_description"
+
+
+@dataclass(frozen=True, slots=True)
+class RowEquation:
+    total: str
+    terms: tuple[tuple[int, str], ...]
+
+
+@dataclass(frozen=True, slots=True)
+class Components:
+    parent: str
+
+
+Equation = RowEquation | Components
+
+
+def descriptions() -> list[dict[str, str]]:
+    return crop_lines(DESCRIPTIONS, DESCRIPTION_HEADER)
+
+
+def meaning_of(text: str) -> Meaning:
+    found = MEANING.fullmatch(text)
+    assert found, f"the meaning {text!r} is not 'stated: ...' or 'derived: ...'"
+    fields = dict(field.split("=", 1) for field in found["fields"].split(" "))
+    if found["sort"] == "derived":
+        assert set(fields) == {"how", "of"}, f"the meaning {text!r} names other fields"
+        return Derived(How(fields["how"]), of=tuple(fields["of"].split(",")))
+    assert {"kind", "window"} <= set(fields) <= {"kind", "window", "year", "version", "quantity"}
+    quantity = fields.get("quantity")
+    return Stated(
+        Kind(fields["kind"]),
+        Window(fields["window"]),
+        year=int(fields.get("year", "0")),
+        version=Version(fields.get("version", "none")),
+        quantity=None if quantity is None else Quantity(quantity),
+    )
+
+
+def equation_of(text: str) -> Equation:
+    if components := COMPONENTS.fullmatch(text):
+        return Components(components["parent"])
+    found = ROW_SUM.fullmatch(text)
+    assert found, f"the sum {text!r} is no equation in column names"
+    rest = tuple((1 if sign == "+" else -1, name) for sign, name in TERM.findall(found["rest"]))
+    return RowEquation(found["total"], ((1, found["first"]), *rest))
+
+
+def check_of(equation: Equation, column: str, table: Table) -> RowSum | ChildrenSum:
+    match equation:
+        case Components(parent=parent):
+            keys = [row.key for row in table.rows if str(row.key) == parent]
+            assert len(keys) == 1, f"the table holds no row {parent}"
+            return ChildrenSum(SETTLES, parents=Keys(tuple(keys)), columns=(column,))
+        case RowEquation(total=total, terms=terms):
+            names = tuple(name for _, name in terms)
+            if all(sign > 0 for sign, _ in terms):
+                return RowSum(SETTLES, total=total, parts=names)
+            assert terms[0][0] > 0 and all(sign < 0 for sign, _ in terms[1:]), (
+                f"{equation} is no sum of one total"
+            )
+            return RowSum(SETTLES, total=names[0], parts=(total, *names[1:]))
+        case _:
+            assert_never(equation)
+
+
+def relation(equation: RowEquation) -> dict[str, int]:
+    found = {equation.total: 1}
+    for sign, name in equation.terms:
+        found[name] = found.get(name, 0) - sign
+    return found
+
+
+def difference(column: str, derived: Derived) -> dict[str, int]:
+    first, *rest = derived.of
+    return {column: 1, first: -1, **dict.fromkeys(rest, 1)}
+
+
+def prints(result: Result, column: str) -> bool:
+    operands = (result.total, *result.parts)
+    return any(each.column == column and each.cell is CellKind.AMOUNT for each in operands)
+
+
+def held_rows(
+    line: dict[str, str], equation: Equation, table: Table, document: ParsedDocument
+) -> list[RowKey]:
+    number = int(line["page"])
+    period = document.version.edition.period
+    tolerance = entry(line["table"]).checks_for(line["form"], period).default_tolerance
+    checks = declare(table.id.name, tolerance=tolerance).add(
+        check_of(equation, line["column"], table)
+    )
+    results = [r for r in run_checks((table,), (checks,)).results if r.total.page == number]
+    failed = [str(r.total.row) for r in results if r.outcome is Outcome.FAIL]
+    assert not failed, f"the sum does not hold on page {number} in {failed}: {line}"
+    elsewhere = [str(part.row) for r in results for part in r.parts if part.page != number]
+    assert not elsewhere, f"the sum reads {elsewhere} off page {number}: {line}"
+    held = [r.total.row for r in results if r.outcome is Outcome.PASS and prints(r, line["column"])]
+    assert len(held) == int(line["rows"]) > 0, (
+        f"the sum holds on {len(held)} rows of page {number} that print {line['column']}: {line}"
+    )
+    return held
+
+
+def centered(inner: Box, outer: Box) -> bool:
+    return (
+        outer.x0 <= (inner.x0 + inner.x1) / 2 <= outer.x1
+        and outer.top <= (inner.top + inner.bottom) / 2 <= outer.bottom
+    )
+
+
+def overlap(box: Box, span: Box) -> float:
+    return min(box.x1, span.x1) - max(box.x0, span.x0)
+
+
+def value_spans(table: Table, page: Page) -> dict[str, Box]:
+    boxes = {word.ref: word.box for word in page.words}
+    spans = {}
+    for at, column in enumerate(table.columns):
+        refs = [
+            ref for row in table.rows if row.page == page.number for ref in cell_refs(row.cells[at])
+        ]
+        if refs:
+            spans[column.name] = Box.around(boxes[ref] for ref in refs)
+    return spans
+
+
+def assert_caption_prints(line: dict[str, str], table: Table) -> None:
+    page = fixture_page(stem(line["edition"], int(line["page"])))
+    sha = versions()[line["edition"]].sha256
+    assert page.doc_sha256 == line["sha256"] == sha, f"the page is not the City's file: {line}"
+    (column,) = [column for column in table.columns if column.name == line["column"]]
+    assert column.caption == line["caption"], f"the parse binds {column.caption!r}: {line}"
+    box = box_of(line["caption_box"])
+    words = (word for each in page_lines(page).lines for word in each.words)
+    shown = normalize_space(" ".join(word.text for word in words if centered(word.box, box)))
+    assert shown == line["caption"], f"the caption box shows {shown!r}: {line}"
+    spans = value_spans(table, page)
+    assert box.bottom <= spans[column.name].top, f"the caption box is under its values: {line}"
+    over = max(spans, key=lambda name: overlap(box, spans[name]))
+    assert over == column.name and overlap(box, spans[over]) > 0, (
+        f"the caption box is over the values of {over}: {line}"
+    )
+
+
+def assert_sum_shows(
+    line: dict[str, str], equation: Equation, measures: MeasureSet, row: RowKey
+) -> None:
+    column = line["column"]
+    if isinstance(equation, Components):
+        names = {column}
+    else:
+        names = {equation.total, *(name for _, name in equation.terms)}
+    assert column in names, f"the sum does not name {column}: {line}"
+    for name in sorted(names):
+        match measure_for(measures, row, name).meaning:
+            case Derived(how=How.DIFFERENCE) as derived:
+                wanted = difference(name, derived)
+                found = relation(equation) if isinstance(equation, RowEquation) else None
+                assert found in (wanted, {each: -sign for each, sign in wanted.items()}), (
+                    f"the sum is not the declared difference of {name}: {line}"
+                )
+            case Derived() | NotPublished():
+                raise AssertionError(f"{name} is declared as no sum shows it: {line}")
+            case Stated():
+                pass
+            case unhandled:
+                assert_never(unhandled)
+    if isinstance(equation, RowEquation) and isinstance(
+        measure_for(measures, row, column).meaning, Stated
+    ):
+        assert column == equation.total or (1, column) in equation.terms, (
+            f"the sum shows {column} as no addend and no result: {line}"
+        )
+
+
+def parsed_line(line: dict[str, str]) -> tuple[ParsedDocument, Table, MeasureSet]:
+    document = document_of(line["table"], line["edition"])
+    tables = tables_of([document])
+    assert (line["table"], line["edition"]) in tables, f"the edition parses no table: {line}"
+    table = tables[(line["table"], line["edition"])]
+    printed = frozenset(column.name for column in table.columns if column.printed)
+    scope, _ = scope_for(document.version, table.id, printed, notes())
+    return document, table, measures_of(table, scope)
+
+
+def assert_line_settles(line: dict[str, str]) -> None:
+    assert READ_BY.fullmatch(line["read_by"]) and line["note"], line
+    document, table, measures = parsed_line(line)
+    number = int(line["page"])
+    assert (table.era, number in table.pages) == (line["form"], True), (
+        f"page {number} parses as {table.era} on pages {table.pages}: {line}"
+    )
+    assert_caption_prints(line, table)
+    equation = equation_of(line["sum"])
+    held = held_rows(line, equation, table, document)
+    declared = {description(measure_for(measures, row, line["column"]).meaning) for row in held}
+    expected = description(meaning_of(line["meaning"]))
+    assert declared == {expected}, f"{line['column']} is declared as {declared}: {line}"
+    for row in held:
+        assert_sum_shows(line, equation, measures, row)
+
+
+def assert_lines_cover(lines: Sequence[dict[str, str]]) -> None:
+    named = [(line["table"], line["form"], line["column"]) for line in lines]
+    assert not PROVISIONAL - set(named), f"no line settles {sorted(PROVISIONAL - set(named))}"
+    assert not set(named) - PROVISIONAL, f"{sorted(set(named) - PROVISIONAL)} is not provisional"
+    assert len(named) == len(set(named)) == 16, f"two lines settle one column: {sorted(named)}"
+
+
+def test_each_provisional_description_is_settled_by_a_named_page() -> None:
+    lines = descriptions()
+    assert_lines_cover(lines)
+    for line in lines:
+        assert_line_settles(line)
+
+
+def described(table: str, form: str, column: str) -> dict[str, str]:
+    (line,) = [
+        line
+        for line in descriptions()
+        if (line["table"], line["form"], line["column"]) == (table, form, column)
+    ]
+    return line
+
+
+def test_l4_fails_on_a_provisional_column_with_no_line() -> None:
+    lines = descriptions()
+    assert_lines_cover(lines)
+    for changed, refusal in (
+        (lines[1:], "no line settles"),
+        ([*lines, {**lines[0], "column": "adopted"}], "is not provisional"),
+        ([*lines, lines[0]], "two lines settle one column"),
+    ):
+        with pytest.raises(AssertionError, match=refusal):
+            assert_lines_cover(changed)
+
+
+def test_l4_fails_on_a_line_the_page_does_not_bear_out() -> None:
+    legacy = ("qcmr_cash_revenue", "legacy")
+    under_over = described(*legacy, "under_over")
+    accrued = described(*legacy, "accrued")
+    not_accrued = described("qcmr_cash_revenue", "modern", "not_accrued")
+    estimate = described("qcmr_cash_revenue", "modern", "estimate")
+    for line, moved, refusal in (
+        (not_accrued, {"sum": "estimate = total + not_accrued"}, "the sum does not hold"),
+        (under_over, {"sum": "under_over = total - budget - accrued"}, "the sum does not hold"),
+        (accrued, {"sum": "total = budget - accrued - under_over"}, "as no addend and no result"),
+        (not_accrued, {"rows": "3"}, "the sum holds on 2 rows"),
+        (
+            under_over,
+            {"meaning": "derived: how=difference of=total,budget,accrued"},
+            "under_over is declared as",
+        ),
+        (
+            accrued,
+            {"meaning": "stated: kind=actual window=fiscal_year quantity=accruals"},
+            "accrued is declared as",
+        ),
+        (not_accrued, {"caption": "Accrued"}, "the parse binds 'Not Accrued'"),
+        (not_accrued, {"caption_box": estimate["caption_box"]}, "the caption box shows"),
+        (not_accrued, {"form": "middle"}, "parses as modern"),
+        (not_accrued, {"sha256": accrued["sha256"]}, "the page is not the City's file"),
+    ):
+        assert_line_settles(line)
+        with pytest.raises(AssertionError, match=refusal):
+            assert_line_settles({**line, **moved})
+
+
+def test_l4_fails_on_a_sum_that_is_not_the_declared_difference() -> None:
+    line = described("qcmr_cash_revenue", "legacy", "under_over")
+    _, table, measures = parsed_line(line)
+    turned = Derived(How.DIFFERENCE, of=("total", "budget", "accrued"))
+    columns = tuple(
+        replace(spec, meaning=turned) if spec.column == "under_over" else spec
+        for spec in measures.columns
+    )
+    row = table.rows[0].key
+    assert_sum_shows(line, equation_of(line["sum"]), measures, row)
+    with pytest.raises(AssertionError, match="is not the declared difference of under_over"):
+        assert_sum_shows(line, equation_of(line["sum"]), replace(measures, columns=columns), row)
