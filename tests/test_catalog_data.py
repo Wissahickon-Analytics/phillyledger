@@ -2,6 +2,8 @@ from datetime import date
 from importlib.resources import files
 from pathlib import Path
 
+from tests.test_qcmr_cash import UNDER_OVER_REASON, UNDER_OVER_ROWS
+
 from checkedtables.table import RowKey
 from datadesk.core.catalog import (
     Capture,
@@ -21,6 +23,10 @@ CATALOG = files("datadesk") / "data" / "catalog.toml"
 INDEX = files("datadesk") / "data" / "index.jsonl"
 BIB_INVENTORY = Path(__file__).parents[1] / "docs" / "evidence" / "inventory" / "bib.tsv"
 PRIOR = ("prior_general", "prior_other", "prior_total")
+WITHIN_ONE_EDITION = (
+    "Every check of the release compares cells within one edition. Comparisons across "
+    "editions run at WARN and decide nothing."
+)
 FOOTNOTE = (
     'Each FY2024 edition prints the footnote "In FY23 and prior, positions for the Department '
     'of Aviation was reported under the Department of Commerce."'
@@ -119,10 +125,7 @@ def test_positions_withholds_the_prior_year_cells_of_decisions_23_and_32() -> No
         id="qcmr_positions",
         tables=("qcmr_positions",),
         vintage=VintagePolicy.ALL_VINTAGES,
-        notes=(
-            "Every check of the release compares cells within one edition. Comparisons across "
-            "editions run at WARN and decide nothing.",
-        ),
+        notes=(WITHIN_ONE_EDITION,),
         withheld=(
             Withheld(
                 rows=(RowKey.of(dept="phl_dept_commerce"), RowKey.of(dept="phl_dept_aviation")),
@@ -189,6 +192,28 @@ def test_positions_withholds_the_prior_year_cells_of_decisions_23_and_32() -> No
                     "qcmr:2011-06-30:none",
                 ),
                 reason=PARKS,
+            ),
+        ),
+    )
+
+
+def test_cash_withholds_the_under_over_column_of_fy2010_q4() -> None:
+    assert catalog().dataset("qcmr_cash") == DatasetSpec(
+        id="qcmr_cash",
+        tables=(
+            "qcmr_cash_revenue",
+            "qcmr_cash_expense",
+            "qcmr_cash_lifecycle",
+            "qcmr_cash_balances",
+        ),
+        vintage=VintagePolicy.ALL_VINTAGES,
+        notes=(WITHIN_ONE_EDITION,),
+        withheld=(
+            Withheld(
+                rows=UNDER_OVER_ROWS,
+                columns=("under_over",),
+                editions=("qcmr:2010-06-30:none",),
+                reason=UNDER_OVER_REASON,
             ),
         ),
     )

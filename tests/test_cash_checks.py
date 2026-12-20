@@ -10,7 +10,10 @@ from packages.datadesk.tests.fixtures.scans import RUNS as SCANS
 from tests.test_qcmr_cash import (
     BY_EDITION,
     DATASET,
+    FY2010_Q4,
+    SCAN_BY_EDITION,
     TABLES,
+    UNDER_OVER_WITHHELD,
     checked_50,
     checked_of,
     context,
@@ -61,6 +64,7 @@ REAL_ESTATE_TAX = RowKey.of(grid="revenue", line="real_estate_tax")
 SALES_TAX = RowKey.of(grid="revenue", line="sales_tax")
 ESTIMATE = "estimate_adds_total_and_accruals"
 LINES = "lines_add_up"
+BUDGET = "budget_adds_total_and_accruals"
 # Fact 8 of docs/plans/step-08.md: the 33 sums that page 1 of ten text editions misses, all on
 # Total Current Revenue. FY2025 Q2 prints the gross wage line and not the City's net line.
 FAILURES = {
@@ -111,8 +115,9 @@ ACKNOWLEDGED = {
     "2024-12-31": 14,
 }
 TEXT_STEMS = {f"qcmr_{run.edition.split(':')[1].replace('-', '_')}" for run in RUNS}
-# S8-G drew each failing sum of the scans' cash pages at 300 dpi on December 18, 2026. In each
-# the printed figures disagree, and each acknowledgment's reason says what the crop prints.
+# S8-G drew each failing sum of the scans' cash pages at 300 dpi on December 18, 2026, and S8-H2
+# the ten of FY2010 Q4's revenue grid at 200 dpi a day later. In each the printed figures
+# disagree, and each acknowledgment's reason says what the crop prints.
 SCAN_ACKNOWLEDGED = {
     "2007-12-31": 2,
     "2008-03-31": 1,
@@ -120,27 +125,28 @@ SCAN_ACKNOWLEDGED = {
     "2009-09-30": 2,
     "2009-12-31": 1,
     "2010-03-31": 1,
-    "2010-06-30": 12,
+    "2010-06-30": 22,
     "2011-06-30": 9,
     "2012-06-30": 2,
     "2013-03-31": 1,
 }
 # On page 70 of FY2010 Q4, Under (Over) prints the sign opposite to its caption on most lines,
-# and Business Privilege Tax and Sales Tax fit neither sign. What the column means there is the
-# owner's call, so these ten sums of the revenue grid stay open and the edition's cash waits.
-SCAN_OPEN = {
-    ("2010-06-30", "budget_adds_total_and_accruals", RowKey.of(grid="revenue", line=line))
+# and Business Privilege Tax and Sales Tax fit neither sign. Decision 47 leaves the column out of
+# the release, and the cells are still checked (decision 23), so ten sums of the revenue grid
+# fail, each covered by the acknowledgment of its line.
+UNDER_OVER_SUMS = {
+    RowKey.of(grid="revenue", line=line): f"qcmr-cash-fy2010-q4-{line.replace('_', '-')}-budget"
     for line in (
-        "business_income_receipts_tax",
-        "locally_generated_non_tax",
-        "other_governments",
-        "other_taxes",
-        "pica_other_governments",
         "real_estate_tax",
+        "wage_earnings_net_profits",
         "realty_transfer_tax",
         "sales_tax",
+        "business_income_receipts_tax",
+        "other_taxes",
+        "locally_generated_non_tax",
+        "other_governments",
+        "pica_other_governments",
         "total_current_revenue",
-        "wage_earnings_net_profits",
     )
 }
 
@@ -213,7 +219,7 @@ def test_taking_away_one_acknowledgment_stops_its_edition_and_no_other() -> None
 
 def test_the_scans_of_the_cash_pages_stop_unparsed_until_their_pages_are_read() -> None:
     spec = repo().catalog.dataset(DATASET)
-    assert (spec.tables, spec.withheld) == (TABLES, ())
+    assert (spec.tables, spec.withheld) == (TABLES, (UNDER_OVER_WITHHELD,))
     every = [each for each in checked_50_and_scans() if each.dataset == DATASET]
     scans = [each for each in every if not each.parsed]
     assert len(scans) == 26
@@ -229,7 +235,7 @@ def test_the_scans_of_the_cash_pages_stop_unparsed_until_their_pages_are_read() 
         ]
 
 
-def test_the_cash_scans_pass_with_their_acks_but_fy2008_q1_q2_and_fy2010_q4() -> None:
+def test_the_cash_scans_pass_with_their_acks_but_fy2008_q1_and_q2() -> None:
     documents = [
         run_parse_job(job(run.edition, t), scan_document(run), context(run.edition, t))
         for run in SCANS
@@ -248,19 +254,70 @@ def test_the_cash_scans_pass_with_their_acks_but_fy2008_q1_q2_and_fy2010_q4() ->
         for end, result in each.items()
         for failure in result.gate.blocking
     }
-    assert blocking == SCAN_OPEN
+    assert blocking == set()
     stopped = {
         end: {finding.code for finding in result.gate.findings}
         for end, result in each.items()
         if not result.gate.passed
     }
-    assert stopped == {
-        "2007-09-30": {"check_all_missing"},
-        "2007-12-31": {"check_all_missing"},
-        "2010-06-30": set(),
+    assert stopped == {"2007-09-30": {"check_all_missing"}, "2007-12-31": {"check_all_missing"}}
+    revenue = {
+        (failure.key.check_id, failure.key.row, failure.key.column, ack)
+        for failure, ack in each["2010-06-30"].gate.covered
+        if failure.key.table.name == REVENUE
     }
+    assert revenue == {(BUDGET, row, "budget", ack) for row, ack in UNDER_OVER_SUMS.items()}
     files = {file.stem for file in repo().acks if file.dataset == DATASET} - TEXT_STEMS
     assert files == {f"qcmr_{end.replace('-', '_')}" for end in SCAN_ACKNOWLEDGED}
+
+
+def fy2010_q4_documents() -> list[ParsedDocument]:
+    run = SCAN_BY_EDITION[FY2010_Q4]
+    return [
+        run_parse_job(job(FY2010_Q4, t), scan_document(run), context(FY2010_Q4, t)) for t in TABLES
+    ]
+
+
+def test_taking_away_one_under_over_acknowledgment_stops_fy2010_q4() -> None:
+    documents = fy2010_q4_documents()
+    (file,) = (f for f in repo().acks if f.dataset == DATASET and f.stem == "qcmr_2010_06_30")
+    ids = {ack.id for ack in file.acknowledgments} - {"qcmr-cash-fy2010-q4-budget-obligations"}
+    assert ids == set(UNDER_OVER_SUMS.values())
+    for row, ack_id in UNDER_OVER_SUMS.items():
+        (ack,) = (a for a in file.acknowledgments if a.id == ack_id)
+        fewer = replace(
+            file, acknowledgments=tuple(a for a in file.acknowledgments if a is not ack)
+        )
+        acks = tuple(fewer if other is file else other for other in repo().acks)
+        gate = checked_of(documents, replace(repo(), acks=acks))[FY2010_Q4].gate
+        assert [
+            (f.key.check_id, f.key.table.name, f.key.row, f.key.column) for f in gate.blocking
+        ] == [(BUDGET, REVENUE, row, "budget")], ack_id
+        assert (gate.findings, gate.unused, gate.mismatched, gate.double_covered) == ((),) * 4, (
+            ack_id
+        )
+        assert len(gate.covered) == 21, ack_id
+
+
+def test_an_under_over_record_naming_a_cell_page_70_lacks_stops_fy2010_q4() -> None:
+    documents = fy2010_q4_documents()
+    assert checked_of(documents)[FY2010_Q4].gate.passed
+    payroll = RowKey.of(grid="expense", line="payroll")
+    assert payroll in {row.key for d in documents for table in d.tables for row in table.rows}
+    (record,) = repo().catalog.dataset(DATASET).withheld
+    wider = replace(record, rows=(*record.rows, payroll))
+    datasets = tuple(
+        replace(spec, withheld=(wider,)) if spec.id == DATASET else spec
+        for spec in repo().catalog.datasets
+    )
+    snapshot = replace(repo(), catalog=replace(repo().catalog, datasets=datasets))
+    gate = checked_of(documents, snapshot)[FY2010_Q4].gate
+    sha8 = versions()[FY2010_Q4].sha256[:8]
+    assert [(f.code, f.subject, f.message.split(":")[0]) for f in gate.findings] == [
+        ("unused_record", f"{sha8}:{DATASET}:{payroll}", "under_over")
+    ]
+    assert (gate.blocking, gate.unused, gate.mismatched, gate.double_covered) == ((),) * 4
+    assert not gate.passed
 
 
 def checked_50_and_scans() -> tuple[CheckedEdition, ...]:
