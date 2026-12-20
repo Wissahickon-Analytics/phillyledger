@@ -31,11 +31,14 @@ from tests.test_qcmr_names import (
     O3_FIXTURES,
     OBLIGATIONS,
     PERSONAL_SERVICES,
+    REMAP_RULES,
     RULE_CROP_HEADER,
     RULE_CROPS,
     CellLine,
+    Key,
     RuleKind,
     RuleLine,
+    Rules,
     assert_crop_shows_its_words,
     assert_qcmr_crop_holds_its_cell,
     cell_lines,
@@ -44,8 +47,10 @@ from tests.test_qcmr_names import (
     document_of,
     glyph_texts,
     notes,
+    old_side,
     rule_lines,
     tables_of,
+    target_of,
 )
 from tests.test_qcmr_names import repo as qcmr_repo
 from tests.test_registry_data import versions
@@ -65,6 +70,7 @@ from datadesk.core.measures import (
     Meaning,
     MeasureSet,
     NotPublished,
+    RowMeasure,
     Stated,
     description,
     measure_for,
@@ -269,7 +275,7 @@ def test_a_crop_that_misses_its_cell_is_refused() -> None:
 
 
 # P1's lines and rules of the three QCMR tables (shape 18 of docs/plans/step-08.md).
-LINE_KINDS = {"null_reading": 177, "old_misread": 91, "withheld": 11}
+LINE_KINDS = {"null_reading": 177, "old_misread": 89, "same_value": 2, "withheld": 11}
 LINE_READERS = {"agent haiku 2026-12-20": 204, "agent opus 2026-12-20": 75}
 OPUS_EDITIONS = frozenset({"qcmr:2007-09-30:none", "qcmr:2007-12-31:none"})
 RULE_KINDS = {
@@ -311,7 +317,20 @@ def null_readings() -> dict[str, ReviewedReading]:
     }
 
 
-def assert_line_claims(line: CellLine, readings: dict[str, ReviewedReading]) -> None:
+def old_numbers() -> dict[Key, Decimal | None]:
+    index = Rules(rule_lines())
+    found: dict[Key, Decimal | None] = {}
+    for key, cell in old_side().items():
+        movers = index.covering(key, REMAP_RULES)
+        at = target_of(movers[0], key) if movers else key
+        assert found.get(at, cell.number) == cell.number, f"two old numbers land on {at}"
+        found[at] = cell.number
+    return found
+
+
+def assert_line_claims(
+    line: CellLine, readings: dict[str, ReviewedReading], old: Decimal | None
+) -> None:
     assert line.page > 0 and line.note, line
     if line.kind == "withheld":
         assert (line.new, line.value, line.review) == ("", None, ""), line
@@ -325,6 +344,7 @@ def assert_line_claims(line: CellLine, readings: dict[str, ReviewedReading]) -> 
             assert line.prints == line.old, line
         case "same_value":
             assert line.prints in {line.old, line.new}, line
+            assert old is not None and old == line.value, f"the old number is not ours: {line}"
         case "null_reading":
             reading = readings.get(line.review)
             assert line.value is None and reading is not None, f"no null reading: {line}"
@@ -333,7 +353,6 @@ def assert_line_claims(line: CellLine, readings: dict[str, ReviewedReading]) -> 
             assert held == (table, line.page, line.new, versions()[edition].sha256), line
         case "old_misread":
             assert line.new in texts, f"the read misses ours: {line}"
-            old = number_of(line.old)
             misses = line.old not in texts and all(
                 old is None or number_of(text) != old for text in texts
             )
@@ -345,8 +364,9 @@ def assert_line_claims(line: CellLine, readings: dict[str, ReviewedReading]) -> 
 def test_each_qcmr_line_prints_what_its_kind_claims() -> None:
     lines = cell_lines()
     readings = null_readings()
-    for line in lines.values():
-        assert_line_claims(line, readings)
+    numbers = old_numbers()
+    for key, line in lines.items():
+        assert_line_claims(line, readings, numbers.get(key))
     assert Counter(line.kind for line in lines.values()) == LINE_KINDS
     assert Counter(line.read_by for line in lines.values()) == LINE_READERS
     assert {key for key, line in lines.items() if line.read_by.startswith("agent opus")} <= {
@@ -364,7 +384,9 @@ def test_each_qcmr_line_prints_what_its_kind_claims() -> None:
 def test_a_qcmr_line_whose_read_does_not_bear_out_its_kind_is_refused() -> None:
     lines = cell_lines()
     readings = null_readings()
+    numbers = old_numbers()
     null = next(line for line in lines.values() if line.kind == "null_reading")
+    same = next(line for line in lines.values() if line.kind == "same_value")
     misread = next(
         line
         for line in lines.values()
@@ -377,17 +399,20 @@ def test_a_qcmr_line_whose_read_does_not_bear_out_its_kind_is_refused() -> None:
         mine if mine == theirs else f"[{mine}{theirs}]"
         for mine, theirs in zip(misread.new, misread.old, strict=True)
     )
-    for line, changed, refusal in (
-        (null, {"prints": "", "read_by": ""}, "the line has no read"),
-        (null, {"review": "qcmr_no_such_reading"}, "no null reading"),
-        (null, {"value": Decimal(0)}, "no null reading"),
-        (misread, {"prints": misread.old}, "the read misses ours"),
-        (misread, {"prints": both}, "the read holds the old number"),
-        (misread, {"old": f"{misread.new}0"}, "the read holds the old number"),
+    ours = number_of(misread.new)
+    for line, changed, old, refusal in (
+        (null, {"prints": "", "read_by": ""}, None, "the line has no read"),
+        (null, {"review": "qcmr_no_such_reading"}, None, "no null reading"),
+        (null, {"value": Decimal(0)}, None, "no null reading"),
+        (misread, {"prints": misread.old}, numbers[misread.key], "the read misses ours"),
+        (misread, {"prints": both}, numbers[misread.key], "the read holds the old number"),
+        (misread, {}, ours, "the read holds the old number"),
+        (same, {}, Decimal(1), "the old number is not ours"),
+        (same, {"kind": "old_misread"}, numbers[same.key], "the read holds the old number"),
     ):
-        assert_line_claims(line, readings)
+        assert_line_claims(line, readings, numbers.get(line.key))
         with pytest.raises(AssertionError, match=refusal):
-            assert_line_claims(replace(line, **changed), readings)
+            assert_line_claims(replace(line, **changed), readings, old)
 
 
 def test_each_qcmr_line_names_one_crop_of_its_cell_in_the_city_s_file() -> None:
@@ -575,6 +600,7 @@ ROW_SUM = re.compile(
 TERM = re.compile(r" ([+-]) ([a-z0-9_]+)")
 READ_BY = re.compile(r"(?:agent|owner) \d{4}-\d{2}-\d{2}")
 SETTLES = "settles_the_description"
+EMPLOYEE_BENEFITS = "dept=phl_dept_finance_employee_benefits"
 
 
 @dataclass(frozen=True, slots=True)
@@ -657,9 +683,26 @@ def prints(result: Result, column: str) -> bool:
     return any(each.column == column and each.cell is CellKind.AMOUNT for each in operands)
 
 
+def relates(result: Result, column: str) -> bool:
+    described = (result.total.row, column)
+    return any(
+        each.cell is CellKind.AMOUNT and (each.row, each.column) != described
+        for each in (result.total, *result.parts)
+    )
+
+
+def assert_relates(line: dict[str, str], equation: Equation) -> None:
+    if isinstance(equation, RowEquation):
+        found = relation(equation)
+        others = [name for name, sign in found.items() if sign and name != line["column"]]
+        assert found.get(line["column"]) and others, (
+            f"the sum relates {line['column']} to no other cell: {line}"
+        )
+
+
 def held_rows(
     line: dict[str, str], equation: Equation, table: Table, document: ParsedDocument
-) -> list[RowKey]:
+) -> list[Result]:
     number = int(line["page"])
     period = document.version.edition.period
     tolerance = entry(line["table"]).checks_for(line["form"], period).default_tolerance
@@ -671,11 +714,18 @@ def held_rows(
     assert not failed, f"the sum does not hold on page {number} in {failed}: {line}"
     elsewhere = [str(part.row) for r in results for part in r.parts if part.page != number]
     assert not elsewhere, f"the sum reads {elsewhere} off page {number}: {line}"
-    held = [r.total.row for r in results if r.outcome is Outcome.PASS and prints(r, line["column"])]
+    column = line["column"]
+    held = [
+        r for r in results if r.outcome is Outcome.PASS and prints(r, column) and relates(r, column)
+    ]
     assert len(held) == int(line["rows"]) > 0, (
-        f"the sum holds on {len(held)} rows of page {number} that print {line['column']}: {line}"
+        f"the sum holds on {len(held)} rows of page {number} that print {column}: {line}"
     )
     return held
+
+
+def rows_read(held: Sequence[Result]) -> list[RowKey]:
+    return sorted({each.row for r in held for each in (r.total, *r.parts)}, key=str)
 
 
 def centered(inner: Box, outer: Box) -> bool:
@@ -761,19 +811,25 @@ def parsed_line(line: dict[str, str]) -> tuple[ParsedDocument, Table, MeasureSet
 
 
 def assert_line_settles(line: dict[str, str]) -> None:
+    assert_page_settles(line, *parsed_line(line))
+
+
+def assert_page_settles(
+    line: dict[str, str], document: ParsedDocument, table: Table, measures: MeasureSet
+) -> None:
     assert READ_BY.fullmatch(line["read_by"]) and line["note"], line
-    document, table, measures = parsed_line(line)
     number = int(line["page"])
     assert (table.era, number in table.pages) == (line["form"], True), (
         f"page {number} parses as {table.era} on pages {table.pages}: {line}"
     )
     assert_caption_prints(line, table)
     equation = equation_of(line["sum"])
-    held = held_rows(line, equation, table, document)
-    declared = {description(measure_for(measures, row, line["column"]).meaning) for row in held}
+    assert_relates(line, equation)
+    read = rows_read(held_rows(line, equation, table, document))
     expected = description(meaning_of(line["meaning"]))
-    assert declared == {expected}, f"{line['column']} is declared as {declared}: {line}"
-    for row in held:
+    for row in read:
+        declared = description(measure_for(measures, row, line["column"]).meaning)
+        assert declared == expected, f"{line['column']} is declared as {declared} on {row}: {line}"
         assert_sum_shows(line, equation, measures, row)
 
 
@@ -818,7 +874,10 @@ def test_l4_fails_on_a_line_the_page_does_not_bear_out() -> None:
     accrued = described(*legacy, "accrued")
     not_accrued = described("qcmr_cash_revenue", "modern", "not_accrued")
     estimate = described("qcmr_cash_revenue", "modern", "estimate")
+    prior = described("qcmr_obligations", "year_end", "prior_actual")
     for line, moved, refusal in (
+        (prior, {"sum": "prior_actual = prior_actual", "rows": "68"}, "prior_actual to no other"),
+        (estimate, {"sum": "estimate = estimate"}, "relates estimate to no other cell"),
         (not_accrued, {"sum": "estimate = total + not_accrued"}, "the sum does not hold"),
         (under_over, {"sum": "under_over = total - budget - accrued"}, "the sum does not hold"),
         (accrued, {"sum": "total = budget - accrued - under_over"}, "as no addend and no result"),
@@ -855,3 +914,17 @@ def test_l4_fails_on_a_sum_that_is_not_the_declared_difference() -> None:
     assert_sum_shows(line, equation_of(line["sum"]), measures, row)
     with pytest.raises(AssertionError, match="is not the declared difference of under_over"):
         assert_sum_shows(line, equation_of(line["sum"]), replace(measures, columns=columns), row)
+
+
+def test_l4_fails_on_a_component_of_its_sum_declared_otherwise() -> None:
+    line = described("qcmr_obligations", "year_end", "prior_actual")
+    document, table, measures = parsed_line(line)
+    (fica,) = [row.key for row in table.rows if str(row.key) == f"{EMPLOYEE_BENEFITS}|line=fica"]
+    spec = measure_for(measures, fica, "prior_actual")
+    assert isinstance(spec.meaning, Stated) and spec.meaning.year == -1
+    turned = RowMeasure(
+        fica.parts, "prior_actual", replace(spec, meaning=replace(spec.meaning, year=0))
+    )
+    assert_page_settles(line, document, table, measures)
+    with pytest.raises(AssertionError, match=f"declared as .* on {EMPLOYEE_BENEFITS}\\|line=fica"):
+        assert_page_settles(line, document, table, replace(measures, rows=(*measures.rows, turned)))
