@@ -6003,8 +6003,8 @@ reading gives no value (decision 31), `same_value`, equal values printed apart, 
 crop that prints the new text where the old release read another, `withheld`, a cell the catalog
 withholds, whose note is the record's reason, and `corrected`, a cell whose text is the old one
 and whose value a named reader's correction gives (decision 36). Its last field, `read_by`, names
-who read each line's crop and when. In what a crop prints, `[56]` stands for one glyph
-that is a 5 or a 6. The crop file `crops/qcmr_positions_resolved.tsv` names the page and the boxes
+who read each line's crop and when. In what a crop prints, a bracket stands for one glyph that
+could be any character it holds: `[56]` is a 5 or a 6, and `[.,]` a point or a comma. The crop file `crops/qcmr_positions_resolved.tsv` names the page and the boxes
 of each crop, in points of the upright frame. The labeled file ties cells of eight pages to their
 row labels and captions. A scan's `label_printed` keeps Textract's words, so a label the page prints
 otherwise is a literal of the test, with its edition.
@@ -6032,6 +6032,26 @@ printed parts within 0.1, and a region must hold no cell on the side it says lac
 a rule that claims no difference fails the test. In CI the test reads the word fixtures, which
 hold every edition of cash and O-2 and 13 of O-3. A held test reads Table O-3 of every edition
 from the City's files and the archived envelopes, and skips in CI (step 8, shape 2).
+
+The blind reads of S8-I fill every cell line and 78 of the 83 rules with a crop. A cell line's
+read must bear out its kind: `old_misread` must hold ours and neither the old text nor its number,
+`withheld` must print the old text, and `null_reading` claims only that ours publishes no value,
+that a reviewed reading with no value names the cell by its id, page and seen text, and that the
+line has a read. The seen text is Textract's, and the read need not hold it. A rule's
+read must hold the words of its crop. Where Textract's word and the page differ, as `0-2` for
+`O-2`, the test names the word and what the page prints, rule by rule. The labeled files
+`labeled/qcmr_cash.tsv`, `labeled/qcmr_obligations.tsv` and `labeled/qcmr_personal_services.tsv`
+hold 1,542 cells of 17 pages read blind, every layout of the three tables and scans among them, in
+the precedent's fields with `caption` in place of `fund_caption`. The test ties each line by
+under and row label to one row key, and by the caption bands and caption to one column whose
+published caption is the last words of what the page prints over the cell. The words before it
+must be a band (`Amounts in Millions`, `FISCAL YEAR 2012 YEAR TO DATE`), and the band, any year
+the caption names and the month of a month's caption must agree with the cell's period. Then the
+value must be ours. A blank read under a caption of the page's other grid stands for a cell our
+table does not publish. Four lists of the test are the only other freedom, each entry looked at
+on the page: the headings the page prints that our table holds no row for (`REVENUES`, over the
+rows it names), the labels and the captions Textract reads otherwise (`V.P.` for `V. P.`), and the
+published captions that drop a word the page prints over the column (`31` for `July 31`).
 
 The page that settles each provisional description of the QCMR tables is in
 `descriptions/qcmr.tsv` (step 8, S8-I, shape 17 of `docs/plans/step-08.md`). It holds one line for

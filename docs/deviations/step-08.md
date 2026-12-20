@@ -720,3 +720,20 @@ to `docs/plans/step-08.md`.
   lines, and fails on a sum that does not hold, a meaning or a sum that is not the declared
   measure, a missing column, a wrong caption or box, form or file, and on the declared Under
   (Over) and legacy budget each changed in a copy of the code. Section 8.3.
+- **Blind reads fill P1's lines and rules, a null reading claims no relation to Textract's text,
+  and labeled files tie the three tables** (S8-I). A null reading accepts its cell as unreadable
+  (decision 31), so the test no longer holds its read to Textract's text, which 19 of the 177 reads
+  do not hold. It holds what a null reading claims: no published
+  value, a reviewed reading with no value that names the cell, and a read. `old_misread` must hold
+  ours and neither the old text nor its number. A pilot of 50 crops found Haiku naming single
+  digits on the FY2008 scans that the old release and Textract both contradict, so Opus read again
+  the 75 cash cells of FY2008 Q1 and Q2 where Haiku's read missed a text, and its read is the
+  record there (`agent opus 2026-12-20`); Haiku's is the record elsewhere. The 279 lines are 177
+  `null_reading`, 91 `old_misread` and 11 `withheld`. The 63 lines of FY2023 Q1 take
+  `old_misread`, a choice of the build the owner may overturn for round B's sixth kind,
+  `other_version` (fact 10). 78 of the 83 rules with a crop take Haiku's read; five wait for a
+  second read. Sonnet read 17 labeled pages, and 1,478 of their 1,542 cells tie to a released cell,
+  its period and its value, and 64 blanks to a caption of the page's other grid. Three cells stay
+  out for a second read, and the tie found
+  two published captions that drop a word the page prints (`31` for July 31 in eight cash grids,
+  `Budget Revenues` under `Revised`), which the test pins. Section 8.3.
