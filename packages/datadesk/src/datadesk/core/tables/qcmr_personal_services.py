@@ -13,7 +13,7 @@ of columns and join no caption.
 Each department prints as a block: a heading with no value, then Full-Time Positions, Class 100
 Total and Class 100 Overtime (QOBL-Q12). The last block is TOTAL GENERAL FUND (QOBL-Q13). A
 section of the rows file ``datadesk/data/rows/qcmr_personal_services.toml`` is a block, and
-`block_schema` gives each its heading and its three metric rows. A sub-block that prints under
+`block_schema` gives each its heading and its metric rows. A sub-block that prints under
 its department, such as Common Pleas Court under the First Judicial District, is a breakdown
 section of its parent, listed with the years it prints (QOBL-Q14). The positions rows print
 counts under the dollar captions, so a row override gives them their unit (QOBL-Q27).
@@ -155,7 +155,7 @@ _MEANINGS: tuple[tuple[str, Meaning], ...] = (
     ("projection_vs_adopted", Derived(How.DIFFERENCE, of=("adopted", "projection"))),
     ("projection_vs_target", Derived(How.DIFFERENCE, of=("target", "projection"))),
 )
-# QOBL-Q12: the three metric rows of every block, in print order, each with its key part and
+# QOBL-Q12: the metric rows of a block, in print order, each with its key part and
 # its labels. ENT-Q06: Textract misreads them on the scans of FY2008 Q2 and FY2014 Q2, which
 # print each one as the text editions do, and each misreading after the first label holds in
 # the words of those two files alone.

@@ -5733,7 +5733,7 @@ spellings (change 11).
 |---|---|---|---|
 | QCMR P-1 | closed, by period, root `line=total_all_funds` | `dept` or `group`, `breakdown` for Civilian and Uniform, `line` for the grand total | department (labels from the registry) |
 | QCMR O-2 | closed, by period, root `line=total_general_fund` | `dept`, with `line` for a component under its department, for `unassigned` and for the total | department (names scoped to the table, and table-scoped aliases) |
-| QCMR O-3 | closed, by period, root `line=total_general_fund`, each section a block of a heading and three metric rows (`block_schema`) | `section`, `metric` (positions, class_100, overtime), with `line` for a sub-block under its department's `section` that the registry does not name, and for the total | department (names and aliases scoped to the table) |
+| QCMR O-3 | closed, by period, root `line=total_general_fund`, each section a block of a heading and its metric rows (`block_schema`) | `section`, `metric` (positions, class_100, overtime), with `line` for a sub-block under its department's `section` that the registry does not name, and for the total | department (names and aliases scoped to the table) |
 | QCMR cash | closed, by period, with `within` blocks | `grid` (revenue, expense, lifecycle, balances), `line`, `memo` | tax concept (link only) |
 | Collections City | closed, with blocks | `block` (fund scope), `tax` or `line`, `cohort` (current, prior) | tax concept (link only) |
 | Collections School | closed, with blocks | `tax`, `cohort` | none; School entities are table-local (MSCH-Q35) |

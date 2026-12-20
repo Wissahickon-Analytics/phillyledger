@@ -274,7 +274,7 @@ QOBL-Q04	datadesk.core.fetch.qcmr_period	Period end to fiscal quarter; Sep and D
 QOBL-Q05	datadesk.core.listings.parse_listing	Infographics skipped by title.
 QOBL-Q06	datadesk.core.fetch.confirm_period	Printed and listed period disagree: rejection unless a PRINTED_PERIOD note exists.
 QOBL-Q10	datadesk.core.watch.plan_watch	Missing O-3 quarters are gaps in the watch pull request.
-QOBL-Q12	datadesk.core.tables.qcmr_personal_services.block_schema	Each section of the rows file gives a heading row and three metric rows keyed by section and metric, which match only inside its block.
+QOBL-Q12	datadesk.core.tables.qcmr_personal_services.block_schema	Each section of the rows file gives a heading row and its metric rows keyed by section and metric, which match only inside its block.
 QOBL-Q13	datadesk.core.tables.qcmr_personal_services.block_schema	TOTAL GENERAL FUND is the root section line=total_general_fund, a value-less heading and three TOTAL metric rows.
 QOBL-Q14	DATA:RowSchema	Sub-blocks are BREAKDOWN sections listed under their parent with the years they print; block_schema gives each metric the parent's metric as parent.
 QOBL-Q15	DATA:RowSchema	Sanitation parent or division by period; through FY2013 Sanitation is a department and Streets the sum of five BREAKDOWN divisions.
