@@ -782,4 +782,5 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   cover the ten sums the column fails, since decision 23 still checks a withheld cell. The
   edition's cash gate passes, and so do 24 of the 26 scans' cash gates; FY2008 Q1 and Q2 still
   stop. The acknowledgments and the record's 5 blank cells are calls of the build the owner may
-  overturn (`docs/deviations/step-08.md`). No module changes.
+  overturn (`docs/deviations/step-08.md`). `datadesk check` passes 318 of 323 gates, and a dry
+  run of release 2026.12.19 writes `qcmr_cash` at 74 editions. No module under `src` changes.

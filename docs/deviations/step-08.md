@@ -694,4 +694,9 @@ to `docs/plans/step-08.md`.
   The record decides what is written and not the gate: taken away, the gate still passes and
   the 16 cells publish under the acknowledgments, so the catalog's pin and the release test hold
   it. Under `all_vintages` FY2010 Q4 is the newest edition of the subjects it shares with FY2010
-  Q3, so it takes their canonical mark. Section 16.
+  Q3, so it takes their canonical mark. `datadesk check` passes 318 of 323 gates. A dry run of
+  release 2026.12.19 writes `qcmr_cash` at 74 editions, with FY2010 Q4's 691 rows and no row of
+  `under_over`. The other four datasets' files keep their shas at `38322dc`, 502 rows of FY2010
+  Q3 lose the canonical mark, and with FY2010 Q4 taken out and the marks chosen again,
+  `qcmr_cash.csv`, its parquet and its checks file are byte for byte the ones at `38322dc`.
+  Section 16.
