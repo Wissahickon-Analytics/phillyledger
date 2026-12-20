@@ -8,6 +8,7 @@ from enum import StrEnum
 from fnmatch import fnmatchcase
 from functools import cache
 from hashlib import sha256
+from itertools import product
 from json import loads
 from pathlib import Path
 from typing import Any, assert_never
@@ -53,7 +54,7 @@ from datadesk.core.measures import (
     scope_for,
 )
 from datadesk.core.parse_plan import ParseJob, parse_context, run_parse_job
-from datadesk.core.records import EditionNote
+from datadesk.core.records import EditionNote, label_printed
 from datadesk.core.release.proof import proof_of
 from datadesk.core.release.rows import DERIVED, ReleaseRow, to_release_rows
 from datadesk.core.vintage import select_canonical
@@ -1845,6 +1846,347 @@ def test_p1_fails_on_an_ours_lacks_rule_naming_an_indexed_edition() -> None:
     held, indexed = region_of(rules)
     assert held.startswith(f"{rule.id}: ours holds ")
     assert indexed == f"{rule.id}: the index holds the edition"
+
+
+# The labeled files: one page of each layout of the three tables, read blind (S8-I).
+LABELED = REPO / "docs" / "evidence" / "labeled"
+LABELED_HEADER = (
+    "edition",
+    "sha256",
+    "page",
+    "under",
+    "row_label",
+    "group_caption",
+    "caption",
+    "value",
+    "read_by",
+)
+LABELED_FILES = {
+    "qcmr_cash": CASH,
+    OBLIGATIONS: (OBLIGATIONS,),
+    PERSONAL_SERVICES: (PERSONAL_SERVICES,),
+}
+LABELED_READER = "agent sonnet 2026-12-20"
+GLYPH = re.compile(r"\[([^\[\]]+)\]|(.)")
+BAND = re.compile(
+    r"(?:\(Amounts in \$millions\)|Amounts in Millions)(?: (?P<kind>Actual|Estimate))?"
+    r"|(?:(?:FISCAL YEAR|FY) (?P<year>\d{4}) )?(?P<span>FULL YEAR|YEAR TO DATE)"
+)
+BAND_KINDS = {"Actual": "actual", "Estimate": "projection"}
+NAMED_YEAR = re.compile(r"\bFY ?(\d{2}|\d{4})\b|FISCAL YEAR (\d{4})")
+MONTH_CAPTION = re.compile(r"(?P<month>Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* \d\d")
+MONTH_NUMBERS = {
+    name: number
+    for number, name in enumerate(
+        ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"), 1
+    )
+}
+LABELED_NUMBER = re.compile(r"(?P<sign>\(|-)?(?P<digits>\d[\d,]*(?:\.\d+)?)\)?")
+WRAPPED = re.compile(r"(?<=\w-) (?=\w)")
+TEXTRACT_LABELS = {
+    ("qcmr:2012-03-31:none", "Finance - Employee Benefits"): "Finance Employee Benefits"
+}
+TEXTRACT_CAPTIONS = {("qcmr:2008-12-31:none", "V. P."): "V.P."}
+TAX_ROWS = ("Real Estate Tax", "Total Wage, Earnings, Net Profits", "Realty Transfer Tax")
+UNROWED_UNDERS = {
+    ("qcmr:2008-12-31:none", 61, "REVENUES"): (
+        "Property Taxes",
+        "Wage, Earnings, NP Tax",
+        "Realty Transfer Tax",
+    ),
+    ("qcmr:2012-03-31:none", 72, "REVENUES"): TAX_ROWS,
+    ("qcmr:2015-03-31:none", 85, "REVENUES"): TAX_ROWS,
+    ("qcmr:2021-09-30:none", 72, "REVENUES"): TAX_ROWS,
+    **{
+        (edition, page, "EXPENSES AND OBLIGATIONS"): ("Payroll", "Employee Benefits", "Pension")
+        for edition, page in (
+            ("qcmr:2008-12-31:none", 61),
+            ("qcmr:2012-03-31:none", 72),
+            ("qcmr:2015-03-31:none", 85),
+            ("qcmr:2021-09-30:none", 72),
+        )
+    },
+    ("qcmr:2008-12-31:none", 61, "Non-budget Items"): ("TOTAL CASH RECEIPTS",),
+    ("qcmr:2008-12-31:none", 61, "Opening Balance"): ("TRANS",),
+    ("qcmr:2012-03-31:none", 72, "Other fund balance adjustments"): ("TOTAL CASH RECEIPTS",),
+    ("qcmr:2015-03-31:none", 85, "Other fund balance adjustments"): ("TOTAL CASH RECEIPTS",),
+    ("qcmr:2021-09-30:none", 23, "Finance"): ("Finance-Disability-Reg #32 Payroll",),
+    ("qcmr:2021-06-30:none", 23, "Finance"): ("Finance-Disability-Reg #32 Payroll",),
+}
+CUT_CAPTIONS = {
+    ("qcmr:2008-12-31:none", REVENUE, "budget"): ("Budget Revenues", "Revised Budget Revenues"),
+    **{
+        (edition, table, "m01"): ("31", "July 31")
+        for edition, tables in (
+            ("qcmr:2012-03-31:none", (REVENUE, EXPENSE, BALANCES)),
+            ("qcmr:2015-03-31:none", (REVENUE, EXPENSE, LIFECYCLE)),
+            ("qcmr:2021-09-30:none", (REVENUE, EXPENSE)),
+        )
+        for table in tables
+    },
+}
+LABELED_PAGES = {
+    ("qcmr:2008-12-31:none", 61): (14, 217, 16),
+    ("qcmr:2008-12-31:none", 62): (5, 60, 0),
+    ("qcmr:2012-03-31:none", 72): (14, 203, 16),
+    ("qcmr:2012-03-31:none", 73): (5, 60, 0),
+    ("qcmr:2015-03-31:none", 85): (14, 203, 16),
+    ("qcmr:2015-03-31:none", 86): (5, 60, 0),
+    ("qcmr:2021-09-30:none", 72): (14, 208, 16),
+    ("qcmr:2021-09-30:none", 73): (5, 60, 0),
+    ("qcmr:2021-09-30:none", 23): (6, 54, 0),
+    ("qcmr:2021-06-30:none", 23): (6, 36, 0),
+    ("qcmr:2012-03-31:none", 21): (5, 45, 0),
+    ("qcmr:2012-06-30:none", 18): (5, 29, 0),
+    ("qcmr:2016-09-30:none", 26): (5, 55, 0),
+    ("qcmr:2014-06-30:none", 28): (5, 40, 0),
+    ("qcmr:2007-09-30:none", 25): (5, 53, 0),
+    ("qcmr:2012-06-30:none", 20): (5, 40, 0),
+    ("qcmr:2011-03-31:none", 20): (5, 55, 0),
+}
+
+
+@dataclass(frozen=True, slots=True)
+class Labeled:
+    record: dict[str, str]
+    row: ReleaseRow | None
+
+
+def glyph_texts(prints: str) -> set[str]:
+    glyphs = (digits or char for digits, char in GLYPH.findall(prints))
+    return {"".join(text) for text in product(*glyphs)}
+
+
+def labeled_records(name: str) -> list[dict[str, str]]:
+    header, *lines = (
+        line.split("\t")
+        for line in (LABELED / f"{name}.tsv").read_text(encoding="utf-8").splitlines()
+    )
+    assert tuple(header) == LABELED_HEADER
+    return [dict(zip(LABELED_HEADER, line, strict=True)) for line in lines]
+
+
+def labeled_editions() -> dict[str, frozenset[str]]:
+    return {
+        name: frozenset(record["edition"] for record in labeled_records(name))
+        for name in LABELED_FILES
+    }
+
+
+@cache
+def labeled_documents() -> tuple[ParsedDocument, ...]:
+    return tuple(
+        document_of(table, edition)
+        for name, tables in LABELED_FILES.items()
+        for edition in sorted(labeled_editions()[name])
+        for table in tables
+    )
+
+
+@cache
+def labeled_release() -> tuple[ReleaseRow, ...]:
+    checked = gated(labeled_documents())
+    assert [each.version.edition.id() for each in checked if not each.gate.passed] == []
+    return released_rows(checked)
+
+
+def unders_of(documents: Iterable[ParsedDocument]) -> dict[tuple[str, str, str], str]:
+    found: dict[tuple[str, str, str], str] = {}
+    for document in documents:
+        assert isinstance(document.result, Parsed), document.result
+        edition = document.version.edition.id()
+        for table in document.result.tables:
+            labels = {row.key: spaced(label_printed(row.label)) for row in table.rows}
+            heading = ""
+            for row in table.rows:
+                key = (table.id.name, edition, str(row.key))
+                if row.kind is RowKind.HEADING:
+                    heading = labels[row.key]
+                elif row.kind is RowKind.BREAKDOWN and table.id.name == OBLIGATIONS:
+                    assert row.parent is not None, row
+                    found[key] = labels[row.parent]
+                else:
+                    found[key] = heading
+    return found
+
+
+def unbroken(text: str) -> str:
+    return WRAPPED.sub("", spaced(text))
+
+
+def labeled_number(text: str) -> Decimal | None:
+    found = LABELED_NUMBER.fullmatch(text)
+    if found is None:
+        return None
+    number = Decimal(found["digits"].replace(",", ""))
+    return -number if found["sign"] else number
+
+
+def published_caption(row: ReleaseRow) -> str:
+    cut = CUT_CAPTIONS.get((row.edition_id, row.table, row.column))
+    if cut is None:
+        return unbroken(row.caption_printed)
+    published, printed = cut
+    assert row.caption_printed == published, (row, cut)
+    return printed
+
+
+def period_problems(full: str, band: re.Match[str] | None, row: ReleaseRow) -> list[str]:
+    problems = []
+    if band is not None:
+        if band["year"] and int(band["year"]) != row.value_year:
+            problems.append(f"the band names {band['year']}")
+        if band["span"] == "FULL YEAR" and row.period_end != date(row.value_year, 6, 30):
+            problems.append("a full year that ends before June 30")
+        ended = date.fromisoformat(row.edition_id.split(":")[1])
+        if band["span"] == "YEAR TO DATE" and row.period_end != ended:
+            problems.append("a year to date that ends before the edition")
+        if band["kind"] and BAND_KINDS[band["kind"]] != str(row.kind):
+            problems.append(f"the band names {band['kind']}")
+    for named in NAMED_YEAR.finditer(full):
+        year = int(named[1] or named[2])
+        if year not in {row.value_year, row.value_year % 100}:
+            problems.append(f"the caption names FY {year}")
+    month = MONTH_CAPTION.search(full)
+    if month is not None and month.end() == len(full):
+        number = MONTH_NUMBERS[month["month"]]
+        after = row.period_end + timedelta(days=1)
+        opening = row.row_key == OPENING
+        if (after.month, after.day) != (number, 1) if opening else row.period_end.month != number:
+            problems.append(f"{month[0]} over a cell of {row.period_end}")
+    return problems
+
+
+def tie(
+    record: dict[str, str],
+    page: Sequence[ReleaseRow],
+    unders: Mapping[tuple[str, str, str], str],
+) -> Labeled:
+    edition, number = record["edition"], int(record["page"])
+    label = spaced(record["row_label"])
+    under = spaced(record["under"])
+    if label in UNROWED_UNDERS.get((edition, number, under), ()):
+        under = ""
+    named = (
+        TEXTRACT_LABELS.get((edition, under), under),
+        TEXTRACT_LABELS.get((edition, label), label),
+    )
+    cells = [
+        row
+        for row in page
+        if (unders[(row.table, edition, row.row_key)], spaced(row.label_printed)) == named
+    ]
+    keys = sorted({(row.table, row.row_key) for row in cells})
+    assert len(keys) == 1, f"{record}: rows {keys}"
+    caption = unbroken(record["caption"])
+    caption = TEXTRACT_CAPTIONS.get((edition, caption), caption)
+    tied: dict[str, list[tuple[str, re.Match[str] | None, ReleaseRow]]] = {}
+    for full in glyph_texts(unbroken(f"{record['group_caption']} {caption}")):
+        for row in cells:
+            ours = published_caption(row)
+            band = BAND.fullmatch(full[: -len(ours) - 1]) if full.endswith(f" {ours}") else None
+            if full == ours or band is not None:
+                tied.setdefault(row.column, []).append((full, band, row))
+    if not tied and record["value"] == "blank":
+        printed = {published_caption(row) for row in page if row.table != keys[0][0]}
+        assert unbroken(record["caption"]) in printed or caption in printed, f"{record}: no column"
+        return Labeled(record, None)
+    assert len(tied) == 1, f"{record}: columns {sorted(tied)}"
+    (choices,) = tied.values()
+    periods = {full: period_problems(full, band, row) for full, band, row in choices}
+    assert [] in periods.values(), f"{record}: {periods}"
+    row = choices[0][2]
+    if record["value"] == "blank":
+        assert (row.value, row.printed) == (None, None), f"{record}: ours prints {row.printed}"
+    else:
+        numbers = {labeled_number(text) for text in glyph_texts(record["value"])}
+        assert row.value is not None and row.value / row.scale in numbers, (
+            f"{record}: ours publishes {row.printed}"
+        )
+    return Labeled(record, row)
+
+
+def labeled_ties(records: Iterable[dict[str, str]]) -> list[Labeled]:
+    unders = unders_of(labeled_documents())
+    on_page: dict[tuple[str, str, int], list[ReleaseRow]] = {}
+    for row in labeled_release():
+        on_page.setdefault((row.edition_id, row.doc_sha256, row.page), []).append(row)
+    return [
+        tie(record, on_page[(record["edition"], record["sha256"], int(record["page"]))], unders)
+        for record in records
+    ]
+
+
+def test_each_labeled_qcmr_cell_is_released_under_its_label_and_captions() -> None:
+    records = [record for name in LABELED_FILES for record in labeled_records(name)]
+    assert {record["read_by"] for record in records} == {LABELED_READER}
+    ties = labeled_ties(records)
+    shape: dict[tuple[str, int], tuple[set[str], set[tuple[str, str]], int]] = {}
+    for each in ties:
+        where = (each.record["edition"], int(each.record["page"]))
+        rows, cells, unpublished = shape.setdefault(where, (set(), set(), 0))
+        if each.row is None:
+            shape[where] = (rows, cells, unpublished + 1)
+            continue
+        assert each.record["sha256"] == versions()[each.row.edition_id].sha256
+        rows.add(each.row.row_key)
+        cells.add((each.row.row_key, each.row.column))
+    assert {
+        where: (len(rows), len(cells), unpublished)
+        for where, (rows, cells, unpublished) in shape.items()
+    } == LABELED_PAGES
+    cells = [
+        (each.row.table, each.row.edition_id, each.row.row_key, each.row.column)
+        for each in ties
+        if each.row
+    ]
+    assert (
+        len(cells) == len(set(cells)) == 1_542 - sum(count for *_, count in LABELED_PAGES.values())
+    )
+    used = {
+        (
+            record["edition"],
+            int(record["page"]),
+            *map(spaced, (record["under"], record["row_label"])),
+        )
+        for record in records
+    }
+    assert {(*where, label) for where, labels in UNROWED_UNDERS.items() for label in labels} <= used
+    names = {
+        (record["edition"], spaced(record[field]))
+        for record in records
+        for field in ("under", "row_label")
+    }
+    assert set(TEXTRACT_LABELS) <= names
+    captions = {(record["edition"], unbroken(record["caption"])) for record in records}
+    assert set(TEXTRACT_CAPTIONS) <= captions
+    assert {
+        (each.row.edition_id, each.row.table, each.row.column) for each in ties if each.row
+    } >= set(CUT_CAPTIONS)
+
+
+def test_the_labeled_tie_fails_on_a_wrong_label_caption_or_value() -> None:
+    first, finance = (
+        record
+        for record in labeled_records(OBLIGATIONS)
+        if record["edition"] == "qcmr:2021-09-30:none"
+        and record["caption"] == "FY 2021 UNAUDITED ACTUAL"
+        and record["row_label"] in {"Art Museum Subsidy", "Finance-Disability-Reg #32 Payroll"}
+    )
+    for record, changed, refusal in (
+        (first, {"row_label": "Board of Ethics"}, "ours publishes"),
+        (first, {"caption": "TARGET BUDGET PLAN"}, "ours publishes"),
+        (first, {"row_label": "Art Museum"}, r"rows \[\]"),
+        (first, {"under": "Finance"}, r"rows \[\]"),
+        (finance, {"under": "Finance - Employee Benefits *"}, r"rows \[\]"),
+        (first, {"caption": "BUDGET"}, r"columns \[\]"),
+        (first, {"group_caption": "FISCAL YEAR 2022 FULL YEAR"}, "the band names 2022"),
+        (first, {"value": "1"}, "ours publishes"),
+        (first, {"value": "blank"}, "ours prints"),
+    ):
+        labeled_ties([record])
+        with pytest.raises(AssertionError, match=refusal):
+            labeled_ties([{**record, **changed}])
 
 
 CROPS = REPO / "docs" / "evidence" / "crops"
