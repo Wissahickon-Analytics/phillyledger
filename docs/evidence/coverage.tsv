@@ -225,7 +225,7 @@ QCASH-Q02	checkedtables.pages.find_runs	Longest contiguous run; ties are a findi
 QCASH-Q03	datadesk.core.listings.parse_listing	Infographic titles skipped; revisions handled in plan_watch.
 QCASH-Q04	datadesk.core.listings.parse_listing	admin and www hosts canonicalized in the URL.
 QCASH-Q05	datadesk.core.fetch.confirm_period	PERIOD ENDING text must agree with the listing.
-QCASH-Q07	DATA:EditionNote	PRINTED_PERIOD note records the Q3 print on the Q2 edition.
+QCASH-Q07	datadesk.core.tables.qcmr_cash.printed_cutoff	The City's FY2014 Q2 report prints Projection as of December 31, 2013 on pages 78 and 79, so its printed cutoff is the quarter's end; rule same_report of docs/evidence/resolved/qcmr_rules.tsv holds the old release's FY2014 Q2 cash, which is the March 31, 2014 report.
 QCASH-Q08	datadesk.core.watch.plan_watch	Expected quarters minus indexed quarters are reported as gaps.
 QCASH-Q09	datadesk.core.tables.qcmr_cash.split_grids	Page 1 cut at TOTAL CASH RECEIPTS, EXPENSES AND OBLIGATIONS and TOTAL DISBURSEMENTS into three grids; each binds its own columns, and the expense captions head the expense and balance grids.
 QCASH-Q13	checkedtables.columns.bind_columns	Lanes come from right edges of values and captions, not a whitespace threshold.

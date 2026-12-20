@@ -290,7 +290,7 @@ QCASH-Q03	inherent	Infographics share the listing category; revised attachments 
 QCASH-Q04	inherent	Same asset served from admin and www hosts
 QCASH-Q05	inherent	Period is printed as "PERIOD ENDING"; listing date must agree
 QCASH-Q06	artifact	Only FY2022 onward can be split automatically; older cash files were cut by hand with no URL
-QCASH-Q07	inherent	FY14 Q2 file prints the Q3 date and cutoff
+QCASH-Q07	artifact	The old FY14 Q2 cut file is the report of March 31, 2014, so it prints the Q3 date and cutoff; the City's report of December 31, 2013 prints its own
 QCASH-Q08	inherent	FY25 Q3 edition was missing from the corpus
 QCASH-Q09	inherent	Page 1 stacks a revenue grid over an expense grid of a different width
 QCASH-Q10	artifact	From FY14 a table finder sees only narrow ruled fragments; the span path uses them
