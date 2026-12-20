@@ -269,11 +269,12 @@ def test_each_held_report_gives_table_o3() -> None:
                 failed[group].add((*key, result.residual))
         parsed.append(document)
     # Fact 19 of docs/plans/step-08.md: each Q4 of the 50 prints the year-end form of Table O-3,
-    # and each other quarter the in-year form. FY2009 Q4 and FY2010 Q4 of the scans print the
-    # in-year form.
+    # and each other quarter the in-year form. FY2008 Q4, FY2009 Q4 and FY2010 Q4 of the scans
+    # print the in-year form, since Q4 has 11 columns before FY2011.
     quarter_4 = {name for name, version, _ in reports if version.edition.period.end.month == 6}
     year_end = {name for name, form in forms.items() if form == "year_end"}
-    assert year_end == quarter_4 - {"qcmr:2009-06-30:none", "qcmr:2010-06-30:none"}
+    in_year_q4 = {"qcmr:2008-06-30:none", "qcmr:2009-06-30:none", "qcmr:2010-06-30:none"}
+    assert year_end == quarter_4 - in_year_q4
     assert len(forms) == 76
     assert stops == SCAN_STOPS
     assert citywide == {Outcome.PASS: 2_257, Outcome.FAIL: 57, Outcome.MISSING_OPERAND: 50}

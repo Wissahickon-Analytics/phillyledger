@@ -535,10 +535,10 @@ to `docs/plans/step-08.md`.
   differences take the short captions `Adopted` and `Target` under their group's caption, and
   the budgets the long ones. OCR reads `Target` as `Targot` on the scans of FY2008 Q1 and Q2,
   `Category` as `Catogory`, `O-3` as `0-3`, `0.3` or `D-3`, and the slash of `Department /
-  Category` as `I`, and the header words take each. FY2009 Q4 and FY2010 Q4 print the in-year
-  form, with its year to date, and the year-end form starts at FY2011 Q4. All 323 declared pages
-  bind every column of their form. The nine text fixtures keep their lanes and counts. Section
-  6.2.
+  Category` as `I`, and the header words take each. FY2008 Q4, FY2009 Q4 and FY2010 Q4 print
+  the in-year form, with its year to date, and the year-end form starts at FY2011 Q4 (step 8,
+  fact 19). All 323 declared pages bind every column of their form. The nine text fixtures keep
+  their lanes and counts. Section 6.2.
 - **`(Original|Current) Target Budget` is the target** (S8-H, a choice of the build that the
   owner may overturn). From FY2011 Q2 the scans print the full year's target as `Original Target
   Budget`, and from FY2013 Q2 as `Current Target Budget`, where the text editions print `Target

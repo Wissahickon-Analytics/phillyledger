@@ -5624,8 +5624,8 @@ the lane whose caption matches it longest, so the two differences take the short
 Budget` (from FY2013 Q2) are the target. The sideways page number, which OCR reads as `-20-`
 or `I`, is a line prefix. Through FY2013 Sanitation prints as a department of its own and
 Streets as the sum of five divisions in italics, `BREAKDOWN` lines under Streets, and
-`(See footnote above)` under a division's Overtime row is a note. FY2009 Q4 and FY2010 Q4 print
-the in-year form. Each scan's words bind its rows. Textract's misreadings of the metric labels
+`(See footnote above)` under a division's Overtime row is a note. FY2008 Q4, FY2009 Q4 and
+FY2010 Q4 print the in-year form. Each scan's words bind its rows. Textract's misreadings of the metric labels
 on FY2008 Q2 and FY2014 Q2, such as `Fuß-Time Positions` and `Oblig./Aporop.`, are labels of
 every block, and its `Hith.` for `Hlth.` in 17 scans is an edition label (section 5.1, ENT-Q06).
 A title that OCR reads `SEPTEMBER 30. 2007`, with a point for the comma after the day, prints
