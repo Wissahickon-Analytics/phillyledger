@@ -84,29 +84,55 @@ _YTD = (
 # A scan draws no rule, so a column binds the lane whose caption matches it longest, and the
 # two differences take the shorter captions "Adopted" and "Target" under their group's caption,
 # as Table O-2's do. The scans of FY2008 Q1 and Q2 print "Target" so faintly that OCR reads it
-# "Targot". From FY2011 Q2 the target prints as "Original Target Budget", and from FY2013 Q2 as
-# "Current Target Budget". On the scan of FY2014 Q1 the "Budgt." of the year to date's
-# difference runs into the lane of the adopted budget.
+# "Targot". On the scan of FY2014 Q1 the "Budgt." of the year to date's difference runs into the
+# lane of the adopted budget.
 _TARGET = r"Targ[eo]t"
-_FULL_YEAR = (
-    _column("adopted", r"Adopted\s+(?:Budgt\.\s+)?Budget"),
-    _column("target", rf"(?:(?:Original|Current)\s+)?{_TARGET}\s+Budget"),
-    _column("projection", rf"Year\s+End\s+{_PROJECTION}"),
-    _column("projection_vs_adopted", r"Adopted", _OVER_UNDER),
-    _column("projection_vs_target", _TARGET, _OVER_UNDER),
-)
+
+
+def _full_year(target: str) -> tuple[ColumnSpec, ...]:
+    """Return the columns of the FULL YEAR group, whose target's caption differs by era."""
+    return (
+        _column("adopted", r"Adopted\s+(?:Budgt\.\s+)?Budget"),
+        _column("target", target),
+        _column("projection", rf"Year\s+End\s+{_PROJECTION}"),
+        _column("projection_vs_adopted", r"Adopted", _OVER_UNDER),
+        _column("projection_vs_target", _TARGET, _OVER_UNDER),
+    )
+
+
+# Eight scans from FY2011 Q2 to FY2013 Q4 print the target as "Original Target Budget" or
+# "Current Target Budget", the qualifier on a header line above "Target". A caption is read from
+# the lowest header line from which its regex still matches, so a regex that left the qualifier
+# optional would drop it. Each form has a second era, whose target needs the qualifier.
+_QUALIFIER = r"\b(?:Original|Current)\b"
+_PLAIN = _full_year(rf"{_TARGET}\s+Budget")
+_QUALIFIED = _full_year(rf"{_QUALIFIER}\s+{_TARGET}\s+Budget")
 ERAS = (
     Era(
         "in_year",
         signature=(_YEAR_TO_DATE, _PROJECTION),
-        columns=(*_PRIORS, *_YTD, *_FULL_YEAR),
+        columns=(*_PRIORS, *_YTD, *_PLAIN),
         expected=(date(2007, 7, 1), None),
+        excludes=(_QUALIFIER,),
     ),
     Era(
         "year_end",
         signature=(_PROJECTION,),
-        columns=(*_PRIORS, *_FULL_YEAR),
+        columns=(*_PRIORS, *_PLAIN),
         expected=(date(2011, 4, 1), None),
+        excludes=(_YEAR_TO_DATE, _QUALIFIER),
+    ),
+    Era(
+        "in_year_qualified",
+        signature=(_YEAR_TO_DATE, _PROJECTION, _QUALIFIER),
+        columns=(*_PRIORS, *_YTD, *_QUALIFIED),
+        expected=(date(2010, 10, 1), date(2013, 3, 31)),
+    ),
+    Era(
+        "year_end_qualified",
+        signature=(_PROJECTION, _QUALIFIER),
+        columns=(*_PRIORS, *_QUALIFIED),
+        expected=(date(2011, 4, 1), date(2013, 6, 30)),
         excludes=(_YEAR_TO_DATE,),
     ),
 )

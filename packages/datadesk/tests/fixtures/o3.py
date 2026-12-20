@@ -44,7 +44,7 @@ class O3ScanRun:
 # no table.
 SCAN_RUNS = (
     O3ScanRun("qcmr:2007-09-30:none", tuple(range(25, 36)), 0, "in_year", 292),
-    O3ScanRun("qcmr:2011-03-31:none", tuple(range(20, 32)), 90, "in_year", 316),
+    O3ScanRun("qcmr:2011-03-31:none", tuple(range(20, 32)), 90, "in_year_qualified", 316),
     O3ScanRun("qcmr:2012-06-30:none", tuple(range(20, 37)), 90, "year_end", 320),
-    O3ScanRun("qcmr:2012-09-30:none", tuple(range(23, 37)), 90, "in_year", 318),
+    O3ScanRun("qcmr:2012-09-30:none", tuple(range(23, 37)), 90, "in_year_qualified", 318),
 )

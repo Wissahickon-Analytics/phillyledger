@@ -5551,7 +5551,7 @@ Column eras per table, as they will be declared:
 | QCMR cash page 2 | `fund_balances` (twelve month captions) | none | QCASH-Q38 |
 | QCMR cash, the four lines under the expense grid | `monthly` ("July 31" and "June 30", excludes "Mergers" or "mergere"; twelve months), `with_year` ("July 31", "June 30" and "Mergers" or "mergere", FY2008 to FY2010; twelve months and Total), each read in the expense captions | none | QCASH-Q43 |
 | QCMR O-2 | `nine` ("YEAR TO DATE" and "CURRENT PROJECTION"), `year_end` ("CURRENT PROJECTION", excludes "YEAR TO DATE"; six columns, printed in every Q4 from FY2011, while Q4 of FY2008 to FY2010 prints nine); captions accept "Original" or "Adopted", and the captions choose the form, never the quarter (step 8, fact 14). A column's caption is the words printed over its own values, and the two differences of the projection add the heading `CURRENT PROJECTION (OVER) UNDER`, printed once over both, as their group. `YEAR TO DATE`, `FULL YEAR` and `FISCAL YEAR` print over groups of columns and join no caption | none | QOBL section 2, Codex review |
-| QCMR O-3 | `in_year` ("YEAR TO DATE" and "Departmental Projection"; eleven columns), `year_end` ("Departmental Projection", excludes "YEAR TO DATE"; eight columns, in every Q4 from FY2011); the captions choose the form, never the quarter (step 8, fact 19). The three prior years share the caption `FY nn Year End Actual`, `FY nn Unaudited Actual` or `FY nn Actual`, bind left to right, and must print the three years before the edition's; the projection is `Year End Departmental Projection`. A column's caption is the words printed over its own values, and the projection's two differences add the heading `Departmental Projection (Over) Under`, printed once over both, as their group, as O-2's do. `YEAR TO DATE`, `FULL YEAR` and the fiscal year join no caption | none: all 50 text editions print the three prior years, so FY-3 and FY-2 wait for a scan that lacks one (S8-H) | QOBL-Q28, Q30, Q31 |
+| QCMR O-3 | `in_year` ("YEAR TO DATE" and "Departmental Projection"; eleven columns), `year_end` ("Departmental Projection", excludes "YEAR TO DATE"; eight columns, in every Q4 from FY2011); the captions choose the form, never the quarter (step 8, fact 19). Each form has a second era, `in_year_qualified` and `year_end_qualified`, whose signature adds "Original" or "Current" and whose target is `Original Target Budget` or `Current Target Budget`; the first two exclude those words (section 6.2). The three prior years share the caption `FY nn Year End Actual`, `FY nn Unaudited Actual` or `FY nn Actual`, bind left to right, and must print the three years before the edition's; the projection is `Year End Departmental Projection`. A column's caption is the words printed over its own values, and the projection's two differences add the heading `Departmental Projection (Over) Under`, printed once over both, as their group, as O-2's do. `YEAR TO DATE`, `FULL YEAR` and the fiscal year join no caption | none: all 50 text editions print the three prior years, so FY-3 and FY-2 wait for a scan that lacks one (S8-H) | QOBL-Q28, Q30, Q31 |
 | QCMR P-1 | `p1_ten_columns` | none | QPOS-Q01 |
 | Collections, City and School | `ordinary`, `june_close` ("NET ACCRUALS") | final, prior budget, current estimate, revised | MCITY-Q14 to Q16, MSCH-Q09 to Q13 |
 | Wage by industry | `nine` | none; the period kind comes from the title | WAGE-Q19, Q23 |
@@ -5620,9 +5620,13 @@ editions, all in the First Judicial District and Public Health (change 16, fact 
 
 The 26 scans read the same way (step 8, S8-H). With no rule to bound a group, a column binds
 the lane whose caption matches it longest, so the two differences take the short captions
-`Adopted` and `Target`, and `Original Target Budget` (from FY2011 Q2) and `Current Target
-Budget` (from FY2013 Q2) are the target. The sideways page number, which OCR reads as `-20-`
-or `I`, is a line prefix. Through FY2013 Sanitation prints as a department of its own and
+`Adopted` and `Target`. Eight scans from FY2011 Q2 to FY2013 Q4 print the target as `Original
+Target Budget` or `Current Target Budget`, the qualifier on a header line above `Target`. Since
+`Binding.captions` reads a caption from the lowest header line from which its regex still
+matches, no one regex keeps that qualifier and also matches `Target Budget` alone. So each form
+has a second era, `in_year_qualified` and `year_end_qualified`, which the header's `Original`
+or `Current` chooses and whose target needs it. The sideways page number, which OCR reads as
+`-20-` or `I`, is a line prefix. Through FY2013 Sanitation prints as a department of its own and
 Streets as the sum of five divisions in italics, `BREAKDOWN` lines under Streets, and
 `(See footnote above)` under a division's Overtime row is a note. FY2008 Q4, FY2009 Q4 and
 FY2010 Q4 print the in-year form. Each scan's words bind its rows. Textract's misreadings of the metric labels

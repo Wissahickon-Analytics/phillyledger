@@ -447,6 +447,8 @@ def test_two_columns_of_one_table_never_share_a_description() -> None:
         ("qcmr_obligations", "year_end"),
         ("qcmr_personal_services", "in_year"),
         ("qcmr_personal_services", "year_end"),
+        ("qcmr_personal_services", "in_year_qualified"),
+        ("qcmr_personal_services", "year_end_qualified"),
         ("qcmr_cash_revenue", "legacy"),
         ("qcmr_cash_revenue", "middle"),
         ("qcmr_cash_revenue", "modern"),

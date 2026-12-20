@@ -68,7 +68,12 @@ PRIORS = ("actual_fy3", "actual_fy2", "actual_fy1")
 FULL_YEAR = ("adopted", "target", "projection", "projection_vs_adopted", "projection_vs_target")
 IN_YEAR = (*PRIORS, "ytd_target", "ytd_actual", "ytd_variance", *FULL_YEAR)
 YEAR_END = (*PRIORS, *FULL_YEAR)
-FORMS = {"in_year": IN_YEAR, "year_end": YEAR_END}
+FORMS = {
+    "in_year": IN_YEAR,
+    "year_end": YEAR_END,
+    "in_year_qualified": IN_YEAR,
+    "year_end_qualified": YEAR_END,
+}
 METRICS = ("positions", "class_100", "overtime")
 CAPTIONS = {
     "ytd_target": "Target Budget Plan",
@@ -455,7 +460,12 @@ def test_the_columns_of_table_o3_have_one_description_each_on_every_row() -> Non
         "projection_vs_adopted": Derived(How.DIFFERENCE, of=("adopted", "projection")),
         "projection_vs_target": Derived(How.DIFFERENCE, of=("target", "projection")),
     }
-    assert [era.name for era in table.eras] == ["in_year", "year_end"]
+    assert [era.name for era in table.eras] == [
+        "in_year",
+        "year_end",
+        "in_year_qualified",
+        "year_end_qualified",
+    ]
     seen: Counter[str] = Counter()
     for era in table.eras:
         columns = FORMS[era.name]
@@ -479,7 +489,12 @@ def test_the_columns_of_table_o3_have_one_description_each_on_every_row() -> Non
                 unit = ("positions", Basis.POINT) if counted else ("USD", Basis.FLOW)
                 assert {(spec.unit, spec.basis, spec.scale) for spec in cells} == {(*unit, 1)}, key
             seen[era.name] += 1
-    assert seen == {"in_year": 3 * 76, "year_end": 3 * 61}
+    assert seen == {
+        "in_year": 3 * 76,
+        "year_end": 3 * 61,
+        "in_year_qualified": 3 * 10,
+        "year_end_qualified": 3 * 9,
+    }
 
 
 MARCH_2023 = "qcmr:2023-03-31:none"
@@ -595,9 +610,9 @@ def test_the_word_fixtures_of_the_o3_scans_are_the_54_pages_their_records_declar
     assert sum(len(run.pages) for run in SCAN_RUNS) == 54
     assert [(run.turn, run.era) for run in SCAN_RUNS] == [
         (0, "in_year"),
-        (90, "in_year"),
+        (90, "in_year_qualified"),
         (90, "year_end"),
-        (90, "in_year"),
+        (90, "in_year_qualified"),
     ]
     for run in SCAN_RUNS:
         (declared,) = (pages for pages in context(run.edition).table_pages if pages.table == TABLE)
@@ -641,6 +656,38 @@ def test_the_four_o3_scans_give_their_blocks() -> None:
     assert {run.edition: parsed(run.edition).findings for run in SCAN_RUNS} == {
         run.edition: () for run in SCAN_RUNS
     }
+
+
+def test_the_target_of_each_o3_scan_publishes_the_whole_caption_printed_over_it() -> None:
+    printed = {
+        FY2008_Q1: "Target Budget",
+        FY2011_Q3: "Original Target Budget",
+        FY2012_Q4: "Target Budget",
+        FY2013_Q1: "Original Target Budget",
+    }
+    every = checked(tuple(printed))
+    for edition, caption in printed.items():
+        published = {
+            (row.kind, row.version, row.caption_printed)
+            for row in rows_of(every[edition])
+            if row.column == "target"
+        }
+        assert published == {(Kind.BUDGET, Version.TARGET, caption)}, edition
+    current = tuple(
+        replace(
+            page,
+            words=tuple(
+                replace(word, text="Current") if word.text == "Original" else word
+                for word in page.words
+            ),
+        )
+        for page in pages_of(BY_EDITION[FY2013_Q1])
+    )
+    result = parse(Document(versions()[FY2013_Q1].sha256, current), context(FY2013_Q1))
+    assert isinstance(result, Parsed), result
+    (table,) = result.tables
+    captions = {column.name: column.caption for column in table.columns}
+    assert captions["target"] == "Current Target Budget"
 
 
 def without_edition_labels(row: RowSource) -> RowSource:

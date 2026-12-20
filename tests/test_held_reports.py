@@ -24,8 +24,10 @@ from tests.test_personal_services_checks import (
     section_of,
 )
 from tests.test_qcmr_personal_services import (
+    FORMS,
     OCR_ALIASES,
     OCR_LINE_LABELS,
+    YEAR_END,
     margin_words,
     printed_lines,
     said,
@@ -272,7 +274,7 @@ def test_each_held_report_gives_table_o3() -> None:
     # and each other quarter the in-year form. FY2008 Q4, FY2009 Q4 and FY2010 Q4 of the scans
     # print the in-year form, since Q4 has 11 columns before FY2011.
     quarter_4 = {name for name, version, _ in reports if version.edition.period.end.month == 6}
-    year_end = {name for name, form in forms.items() if form == "year_end"}
+    year_end = {name for name, form in forms.items() if FORMS[form] == YEAR_END}
     in_year_q4 = {"qcmr:2008-06-30:none", "qcmr:2009-06-30:none", "qcmr:2010-06-30:none"}
     assert year_end == quarter_4 - in_year_q4
     assert len(forms) == 76

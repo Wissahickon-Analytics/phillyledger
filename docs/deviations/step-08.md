@@ -540,12 +540,22 @@ to `docs/plans/step-08.md`.
   fact 19). All 323 declared pages bind every column of their form. The nine text fixtures keep
   their lanes and counts. Section 6.2.
 - **`(Original|Current) Target Budget` is the target** (S8-H, a choice of the build that the
-  owner may overturn). From FY2011 Q2 the scans print the full year's target as `Original Target
-  Budget`, and from FY2013 Q2 as `Current Target Budget`, where the text editions print `Target
-  Budget`. The build binds all three to the column `target`, one measure, since each sits in the
-  same place between the adopted budget and the projection and the two differences subtract
-  from it. The other choice is a column of its own for each, which would publish the scans'
-  targets under another description. Section 6.2.
+  owner may overturn). Eight scans from FY2011 Q2 to FY2013 Q4 print the full year's target as
+  `Original Target Budget` or `Current Target Budget`, where the other scans and the text
+  editions print `Target Budget`. The build binds all three to the column `target`, one measure,
+  since each sits in the same place between the adopted budget and the projection and the two
+  differences subtract from it. The other choice is a column of its own for each, which would
+  publish the scans' targets under another description. Section 6.2.
+- **A target that prints its qualifier takes an era of its own** (S8-H fix round, finding 1 of the
+  Codex review). The eight scans print `Original` or `Current` on a header line above `Target`.
+  `Binding.captions` reads a caption from the lowest header line from which its regex still
+  matches, so the optional qualifier of the target's one regex was dropped from 1,186 release rows
+  that print `Original` and 711 that print `Current`, and no one regex can need the qualifier and
+  also match `Target Budget` alone. Each form gains a second era, `in_year_qualified` and
+  `year_end_qualified`, which the header's `Original` or `Current` chooses and whose target needs
+  it; `in_year` and `year_end` exclude those words. A dump of the 26 scans before and after
+  differs in the eight scans' era names and target captions alone, and the 50 text editions' rows,
+  eras and captions stay byte for byte. Sections 6.1 and 6.2.
 - **An OCR mark after a label seeds no lane** (S8-H). The scans of FY2008 Q1 to FY2009 Q4 print
   `Full-Time Positions (1)` once each, and Textract gives the `(1)` no size, so the size rule of
   QOBL-Q48 could not tell it from a value and it seeded a lane. In `checkedtables.columns` a run
