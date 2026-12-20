@@ -700,3 +700,15 @@ to `docs/plans/step-08.md`.
   Q3 lose the canonical mark, and with FY2010 Q4 taken out and the marks chosen again,
   `qcmr_cash.csv`, its parquet and its checks file are byte for byte the ones at `38322dc`.
   Section 16.
+- **P1's differences take rules as well as cell lines** (S8-I). The precedent holds each difference
+  with the old release in one cell line. Round A counted 1,949 parsed cells of the three tables that
+  differ from the old release, 2,300 that only it holds and 100,940 that only ours holds. Nearly all
+  come from a few causes, such as a table the old release lacks (87,511 cells), an opening balance
+  dated to the month before (887) or the old FY2014 Q2 cash being the March 31, 2014 report (266),
+  so one line for each would hide the cause. `resolved/qcmr_rules.tsv` holds 87 rules of thirteen
+  kinds, each with its page and a crop of its printed words, and each still checks every cell it
+  covers. The 279 cell lines keep the precedent's five kinds: 268 wait for a reader with `prints`
+  and the kind empty, and decision 47's 11 cells are `withheld`. P1 passes on the word fixtures and
+  on Table O-3 of all 76 held editions. It fails on a dropped cell, an extra cell, a right number
+  under a wrong period, two departments swapped in FY2017 Q1 and each shape of rule broken, and on
+  the same four breaks made in a copy of the data files. Section 8.3.

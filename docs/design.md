@@ -6009,6 +6009,30 @@ of each crop, in points of the upright frame. The labeled file ties cells of eig
 row labels and captions. A scan's `label_printed` keeps Textract's words, so a label the page prints
 otherwise is a literal of the test, with its edition.
 
+For the four cash tables, Table O-2 and Table O-3 (step 8, S8-I) the baseline holds one file for
+each table, `baseline/<table>_2026.08.02.tsv`, with one line for each printed row of the old
+release. P1's test compares every cell of both sides by edition, table, row key and column, as
+number, printed text and period, the period being the month and its kind or the fiscal year the
+cell's caption gives. It holds our parsed cells of every edition and our release rows of the
+editions that pass, and a blocked edition or a withheld cell must be all that sets them apart. A
+difference passes only when a cell line or a rule holds it. The cell lines are in
+`resolved/<table>.tsv`, in the precedent's fields with the row key and the column in place of the
+entity and its qualifier, and their kinds are the precedent's five. The rules are in
+`resolved/qcmr_rules.tsv`, one line for each cause that would run to hundreds of cell lines. Each
+names its table, its editions, rows and columns as patterns, the page of the City's archived file
+that shows the cause, and a crop of its printed words in `crops/qcmr_rules.tsv`. A rule's kind is
+one of thirteen. Five say where the cells are: `same_report` (the old edition is another archived
+report, so its keys move there), `subtotal_filed_below` (the old release files a printed subtotal
+under the row below it), `old_lacks`, `ours_lacks` (only where the index holds no edition) and
+`old_mark`. Three say when they are: `opening_dated_before`, `prior_year_filed_current` and
+`cutoff_moved`. Five say how the old text reads: `decimal_mark`, `zero_letter`, `backtick`,
+`old_glyph` and `old_no_number`. A rule still checks each cell it covers. A moved key must agree
+where it lands, a dating or text rule must find equal numbers, a subtotal must be the sum of its
+printed parts within 0.1, and a region must hold no cell on the side it says lacks one. A line or
+a rule that claims no difference fails the test. In CI the test reads the word fixtures, which
+hold every edition of cash and O-2 and 13 of O-3. A held test reads Table O-3 of every edition
+from the City's files and the archived envelopes, and skips in CI (step 8, shape 2).
+
 OCR words below the confidence floor need a reviewed reading before they lex as a number.
 
 ### 8.4 Acknowledgments
