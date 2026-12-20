@@ -1048,7 +1048,7 @@ page = 33
 box = [667.55, 258.15, 683.09, 263.24]
 source = "ocr"
 seen = "6,604"
-reason = "Textract read 6,604. A blind reader, who did not see Textract's text, read 6.604, with a point where Textract read a comma of 6,604. A reading of 6.604 would publish a thousandth of the value, and a reading may not turn the point back into a comma. The crop cannot settle Textract's 6,604, and no passing exact check pins it."
+reason = "Textract read 6,604. A blind reader, who did not see Textract's text, read 6.604, with a point where Textract read a comma of 6,604. A reading of 6.604 would publish a thousandth of the value, and the build records no comma that no reader saw. The crop cannot settle Textract's 6,604, and no passing exact check pins it."
 
 [[reading]]
 id = "qcmr_2010_09_30_o3_streets_street_lighting_overtime_projection"
@@ -1079,7 +1079,7 @@ page = 33
 box = [210.82, 319.55, 233.23, 325.02]
 source = "ocr"
 seen = "350,988"
-reason = "Textract read 350,988. A blind reader, who did not see Textract's text, read 350.988, with a point where Textract read a comma of 350,988. A reading of 350.988 would publish a thousandth of the value, and a reading may not turn the point back into a comma. The crop cannot settle Textract's 350,988, and no passing exact check pins it."
+reason = "Textract read 350,988. A blind reader, who did not see Textract's text, read 350.988, with a point where Textract read a comma of 350,988. A reading of 350.988 would publish a thousandth of the value, and the build records no comma that no reader saw. The crop cannot settle Textract's 350,988, and no passing exact check pins it."
 
 [[note]]
 id = "qcmr_2010_09_30_o3_law_overtime_projection_vs_adopted_blank"

@@ -87,7 +87,7 @@ page = 29
 box = [403.04, 373.80, 437.89, 380.15]
 source = "ocr"
 seen = "33,042,397."
-reason = "Textract read 33,042,397. with a point after the last digit, which reads as no number. Two blind readers, who did not see Textract's text, could not settle the cell on the scan: the second, on a wide crop, read the digits 33,042,397 clearly but could not tell whether a solid mark before the first digit is a point, a comma or an ink spot. A reading may not drop the point Textract read, so the cell takes a null reading."
+reason = "Textract read 33,042,397. with a point after the last digit, which reads as no number. Two blind readers, who did not see Textract's text, could not settle the cell on the scan: the second, on a wide crop, read the digits 33,042,397 clearly but could not tell whether a solid mark before the first digit is a point, a comma or an ink spot, so the cell takes a null reading."
 
 [[reading]]
 id = "qcmr_2013_12_31_o3_first_judicial_district_common_pleas_court_class_100_ytd_variance"

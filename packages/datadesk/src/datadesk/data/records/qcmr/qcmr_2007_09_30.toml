@@ -7302,7 +7302,7 @@ page = 27
 box = [340.68, 521.61, 369.30, 527.95]
 source = "ocr"
 seen = "1,061,797"
-reason = "Textract read 1,061,797. A first blind reader, who did not see Textract's text, could not settle every glyph of it on the 1-bit scan, and a second, on a wide crop, read 1,061.797, with a point where Textract read a comma of 1,061,797. A reading may not turn a comma that Textract read into a point. The crop cannot settle Textract's 1,061,797, and no passing exact check pins it."
+reason = "Textract read 1,061,797. A first blind reader, who did not see Textract's text, could not settle every glyph of it on the 1-bit scan, and a second, on a wide crop, read 1,061.797, with a point where Textract read a comma of 1,061,797. Table O-3 prints whole numbers, so the build records no reading that turns a grouping comma into a point, which would publish a thousandth of the value. The crop cannot settle Textract's 1,061,797, and no passing exact check pins it."
 
 [[reading]]
 id = "qcmr_2007_09_30_o3_first_judicial_district_traffic_court_class_100_ytd_variance"
