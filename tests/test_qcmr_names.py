@@ -1,17 +1,63 @@
 import os
 import re
-from dataclasses import dataclass
+from collections.abc import Iterable, Mapping, Sequence
+from dataclasses import dataclass, replace
+from datetime import date, timedelta
 from decimal import Decimal
+from enum import StrEnum
+from fnmatch import fnmatchcase
 from functools import cache
 from hashlib import sha256
 from json import loads
 from pathlib import Path
-from typing import Any
+from typing import Any, assert_never
 
 import pyarrow.parquet as pq
 import pytest
+from packages.checkedtables.tests.ink import cell_refs
+from packages.datadesk.tests.fixtures.cash import RUNS as CASH_RUNS
+from packages.datadesk.tests.fixtures.o2 import RUNS as O2_RUNS
+from packages.datadesk.tests.fixtures.o3 import RUNS as O3_RUNS
+from packages.datadesk.tests.fixtures.o3 import SCAN_RUNS as O3_SCAN_RUNS
+from packages.datadesk.tests.fixtures.p1 import ALL_RUNS
+from packages.datadesk.tests.fixtures.scans import RUNS as SCANS
 from pyarrow import BufferReader
+from tests.test_held_reports import EVERY as HELD_SPAN
+from tests.test_held_reports import held_o3_scans, held_reports
+from tests.test_obligations_checks import parsed_document as o2_document
+from tests.test_obligations_checks import scan_document as o2_scan_document
 from tests.test_positions_names import ARCHIVE, MANIFEST_SHA256, OLD_RELEASE, unique
+from tests.test_positions_release import measures_of
+from tests.test_qcmr_cash import SCAN_BY_EDITION, context, job
+from tests.test_qcmr_cash import parsed_document as cash_document
+from tests.test_qcmr_cash import scan_document as cash_scan_document
+from tests.test_qcmr_obligations import repo
+from tests.test_qcmr_personal_services import parsed_document as o3_document
+from tests.test_registry_data import versions
+
+from checkedtables.cells import Amount, Blank, Cell, Dash, NotApplicable, Text, Unreadable
+from checkedtables.refs import Box
+from checkedtables.table import RowKey, RowKind, Table
+from checkedtables.words import Page
+from datadesk.core.checks.run import CheckedEdition, check_all
+from datadesk.core.context import Failed, Parsed, ParsedDocument, Waiting
+from datadesk.core.measures import (
+    Derived,
+    MeasureSet,
+    NotPublished,
+    Scope,
+    Stated,
+    dated_as,
+    measure_for,
+    period_of,
+    scope_for,
+)
+from datadesk.core.parse_plan import ParseJob, parse_context, run_parse_job
+from datadesk.core.records import EditionNote
+from datadesk.core.release.proof import proof_of
+from datadesk.core.release.rows import DERIVED, ReleaseRow, to_release_rows
+from datadesk.core.vintage import select_canonical
+from datadesk.shell.adapters.pdf_pdfplumber import PdfPlumberReader
 
 REPO = Path(__file__).parents[1]
 BASELINE = REPO / "docs" / "evidence" / "baseline"
@@ -803,3 +849,1147 @@ def test_every_old_row_maps_to_one_key() -> None:
         assert unmapped(table) == {}, table
         keys = old_keys(table)
         assert len({(edition, key) for (edition, _), key in keys.items()}) == len(keys), table
+
+
+# P1: every cell of the three tables, held to the old release (docs/plans/step-08.md, shape 18).
+Key = tuple[str, str, str, str]
+CASH = (REVENUE, EXPENSE, LIFECYCLE, BALANCES)
+DATASET_OF = dict.fromkeys(CASH, "qcmr_cash") | {
+    OBLIGATIONS: OBLIGATIONS,
+    PERSONAL_SERVICES: PERSONAL_SERVICES,
+}
+OPENING = "grid=lifecycle|line=opening_balance"
+CLOSING = "grid=lifecycle|line=closing_balance"
+PRIOR_VOUCHERS = "grid=expense|line=prior_year_vouchers_payable"
+SUBTOTAL = "grid=expense|memo=appropriation_and_prior_year_encumbrances"
+SUBTOTAL_PARTS = (
+    "grid=expense|line=current_year_appropriation",
+    "grid=expense|line=prior_year_encumbrances",
+)
+YEARS_BACK = frozenset({"prior_actual", "actual_fy1", "actual_fy2", "actual_fy3"})
+CAPTION_YEAR = re.compile(r"FY\s*(\d{2,4})\b")
+RESOLVED = REPO / "docs" / "evidence" / "resolved"
+RULES_FILE = RESOLVED / "qcmr_rules.tsv"
+LINE_HEADER = (
+    "edition",
+    "row",
+    "column",
+    "page",
+    "old",
+    "new",
+    "value",
+    "review_id",
+    "prints",
+    "kind",
+    "note",
+    "read_by",
+)
+RULE_HEADER = (
+    "id",
+    "rule",
+    "table",
+    "editions",
+    "other",
+    "rows",
+    "columns",
+    "edition",
+    "page",
+    "prints",
+    "note",
+    "read_by",
+)
+EVERY = "*"
+TOLERANCE = Decimal("0.1")
+
+
+class RuleKind(StrEnum):
+    """What one line of the rules file says about every cell of its region."""
+
+    OLD_LACKS = "old_lacks"
+    OURS_LACKS = "ours_lacks"
+    SAME_REPORT = "same_report"
+    SUBTOTAL_FILED_BELOW = "subtotal_filed_below"
+    OLD_MARK = "old_mark"
+    OPENING_DATED_BEFORE = "opening_dated_before"
+    PRIOR_YEAR_FILED_CURRENT = "prior_year_filed_current"
+    CUTOFF_MOVED = "cutoff_moved"
+    DECIMAL_MARK = "decimal_mark"
+    ZERO_LETTER = "zero_letter"
+    BACKTICK = "backtick"
+    OLD_GLYPH = "old_glyph"
+    OLD_NO_NUMBER = "old_no_number"
+
+
+REMAP_RULES = frozenset({RuleKind.SAME_REPORT, RuleKind.SUBTOTAL_FILED_BELOW})
+REGION_RULES = frozenset(
+    {RuleKind.OLD_LACKS, RuleKind.OURS_LACKS, RuleKind.OLD_MARK, RuleKind.SAME_REPORT}
+)
+PERIOD_RULES = frozenset(
+    {RuleKind.OPENING_DATED_BEFORE, RuleKind.PRIOR_YEAR_FILED_CURRENT, RuleKind.CUTOFF_MOVED}
+)
+VALUE_RULES = frozenset(set(RuleKind) - REMAP_RULES - REGION_RULES - PERIOD_RULES)
+
+
+@dataclass(frozen=True, slots=True)
+class Held:
+    number: Decimal | None
+    text: str
+    period: str
+    page: int
+    review: str
+
+
+Cells = dict[Key, Held]
+
+
+@dataclass(frozen=True, slots=True)
+class CellLine:
+    key: Key
+    page: int
+    old: str
+    new: str
+    value: Decimal | None
+    review: str
+    prints: str
+    kind: str
+    note: str
+    read_by: str
+
+
+@dataclass(frozen=True, slots=True)
+class RuleLine:
+    id: str
+    rule: RuleKind
+    table: str
+    editions: frozenset[str] | None
+    other: str
+    rows: tuple[str, ...]
+    columns: tuple[str, ...]
+    edition: str
+    page: int
+    prints: str
+    note: str
+    read_by: str
+
+    def covers(self, key: Key) -> bool:
+        table, edition, row, column = key
+        return (
+            table == self.table
+            and (self.editions is None or edition in self.editions)
+            and (not self.rows or any(fnmatchcase(row, pattern) for pattern in self.rows))
+            and (not self.columns or column in self.columns)
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class Compared:
+    problems: tuple[str, ...]
+    claims: frozenset[tuple[str, Key]]
+    moved: Mapping[Key, Key]
+
+
+def fiscal_year(day: date) -> int:
+    return day.year + 1 if day.month >= 7 else day.year
+
+
+def month_end(fiscal: int, column: str) -> date:
+    month = (int(column[1:]) + 5) % 12 + 1
+    year = fiscal - 1 if month >= 7 else fiscal
+    return date(year + (month == 12), month % 12 + 1, 1) - timedelta(days=1)
+
+
+def period_text(table: str, row: str, column: str, end: date, kind: str) -> str:
+    if column in MONTHS:
+        return f"{end.isoformat()} {kind}"
+    if (table, row, column) == (LIFECYCLE, OPENING, "total"):
+        return end.isoformat()
+    return f"FY{fiscal_year(end)}"
+
+
+def old_year(column: str, old: OldColumn) -> int:
+    printed = CAPTION_YEAR.search(old.caption) if column in YEARS_BACK else None
+    if printed:
+        year = int(printed[1])
+        return year if year > 100 else 2000 + year
+    return int(old.value_year)
+
+
+def old_period(table: str, row: str, column: str, old: OldColumn) -> str:
+    year = old_year(column, old)
+    if column in MONTHS:
+        kind = {"month_actual": "actual", "month_projected": "projection"}[old.role]
+        return period_text(table, row, column, month_end(year, column), kind)
+    if (table, row, column) == (LIFECYCLE, OPENING, "total"):
+        return date(year - 1, 6, 30).isoformat()
+    return f"FY{year}"
+
+
+def scale_of(table: str) -> Decimal:
+    return CASH_SCALE if table in CASH else Decimal(1)
+
+
+@cache
+def old_side() -> Cells:
+    columns = old_columns()
+    cells: Cells = {}
+    for table in TABLES:
+        family = "qcmr_cash" if table in CASH else table
+        for (edition, row, column), (line, text) in old_cells(table).items():
+            value = old_value((table, edition, line.row, column), family, text)
+            period = old_period(table, row, column, columns[(table, edition, column)])
+            number = None if value is None else value / scale_of(table)
+            cells[(table, edition, row, column)] = Held(number, text, period, 0, "")
+    return cells
+
+
+def held_of(cell: Cell) -> tuple[Decimal | None, str, str] | None:
+    match cell:
+        case Amount(printed=printed, text=text, review_id=review):
+            return printed, text, review or ""
+        case Unreadable(text=text, accepted_by=accepted):
+            return None, text, accepted or ""
+        case Dash(text=text) | NotApplicable(text=text) | Text(text=text):
+            return None, text, ""
+        case Blank():
+            return None
+        case _:
+            assert_never(cell)
+
+
+def stated_period(measures: MeasureSet, row: RowKey, column: str, scope: Scope) -> tuple[date, str]:
+    match measure_for(measures, row, column).meaning:
+        case Stated() as stated:
+            return period_of(stated, scope).end, str(stated.kind)
+        case Derived():
+            return period_of(dated_as(measures, row, column), scope).end, DERIVED
+        case NotPublished():
+            return date.min, "not_published"
+        case meaning:
+            assert_never(meaning)
+
+
+def parsed_side(documents: Iterable[ParsedDocument], notes: Sequence[EditionNote]) -> Cells:
+    cells: Cells = {}
+    for document in documents:
+        match document.result:
+            case Parsed(tables=tables):
+                pass
+            case Failed() | Waiting():
+                continue
+            case result:
+                assert_never(result)
+        for table in tables:
+            printed = frozenset(column.name for column in table.columns if column.printed)
+            scope, _ = scope_for(document.version, table.id, printed, notes)
+            measures = measures_of(table, scope)
+            edition = document.version.edition.id()
+            for row in table.rows:
+                if row.kind is RowKind.HEADING:
+                    continue
+                for column, cell in zip(table.columns, row.cells, strict=True):
+                    shown = held_of(cell)
+                    if shown is None:
+                        continue
+                    number, text, review = shown
+                    end, kind = stated_period(measures, row.key, column.name, scope)
+                    key = (table.id.name, edition, str(row.key), column.name)
+                    period = period_text(*key[:1], *key[2:], end, kind)
+                    assert key not in cells, key
+                    cells[key] = Held(number, spaced(text), period, row.page, review)
+    return cells
+
+
+def released_side(rows: Iterable[ReleaseRow]) -> Cells:
+    cells: Cells = {}
+    for row in rows:
+        if row.value is None and not row.printed:
+            continue
+        key = (row.table, row.edition_id, row.row_key, row.column)
+        number = None if row.value is None else row.value / row.scale
+        period = period_text(row.table, row.row_key, row.column, row.period_end, row.kind)
+        assert key not in cells, key
+        cells[key] = Held(number, spaced(row.printed), period, row.page, row.review_id or "")
+    return cells
+
+
+def agrees(old: Held, ours: Held) -> bool:
+    return (old.number, old.text, old.period) == (ours.number, ours.text, ours.period)
+
+
+def split_list(text: str) -> tuple[str, ...]:
+    return () if text == EVERY else tuple(text.split(","))
+
+
+def cell_lines() -> dict[Key, CellLine]:
+    lines: dict[Key, CellLine] = {}
+    for table in TABLES:
+        path = RESOLVED / f"{table}.tsv"
+        header, *rows = (line.split("\t") for line in path.read_text(encoding="utf-8").splitlines())
+        assert tuple(header) == LINE_HEADER, path
+        for fields in rows:
+            line = dict(zip(LINE_HEADER, fields, strict=True))
+            key = (table, line["edition"], line["row"], line["column"])
+            assert key not in lines, f"two lines of {path.name} name {key}"
+            lines[key] = CellLine(
+                key,
+                int(line["page"]),
+                line["old"],
+                line["new"],
+                Decimal(line["value"]) if line["value"] else None,
+                line["review_id"],
+                line["prints"],
+                line["kind"],
+                line["note"],
+                line["read_by"],
+            )
+    return lines
+
+
+def rule_lines() -> tuple[RuleLine, ...]:
+    header, *rows = (
+        line.split("\t") for line in RULES_FILE.read_text(encoding="utf-8").splitlines()
+    )
+    assert tuple(header) == RULE_HEADER
+    rules = []
+    for fields in rows:
+        line = dict(zip(RULE_HEADER, fields, strict=True))
+        editions = split_list(line["editions"])
+        rules.append(
+            RuleLine(
+                line["id"],
+                RuleKind(line["rule"]),
+                line["table"],
+                frozenset(editions) if editions else None,
+                line["other"],
+                split_list(line["rows"]),
+                split_list(line["columns"]),
+                line["edition"],
+                int(line["page"]),
+                line["prints"],
+                line["note"],
+                line["read_by"],
+            )
+        )
+    assert len({rule.id for rule in rules}) == len(rules), "two rules share an id"
+    return tuple(rules)
+
+
+ZEROS = frozenset({"0", "o", "O"})
+NO_NUMBER = frozenset({"o", "0,0"})
+DECIMAL = re.compile(r"(?<=\d)(?:[.,:]| \.?)(?=\d\)?$)")
+LINE = "line"
+GATE = "gate"
+
+
+def decimal_point(text: str) -> str:
+    return DECIMAL.sub(".", text)
+
+
+def read_as_digits(old: str, ours: str) -> bool:
+    pairs = [(a, b) for a, b in zip(old, ours, strict=True) if a != b]
+    return bool(pairs) and all(
+        not a.isdigit() and a not in ".,()-" and (b.isdigit() or b == ")") for a, b in pairs
+    )
+
+
+def ended(period: str) -> tuple[date, str]:
+    end, kind = period.split(" ")
+    return date.fromisoformat(end), kind
+
+
+def value_rule_holds(rule: RuleLine, old: Held, ours: Held) -> bool:
+    same = old.number == ours.number and old.text != ours.text
+    match rule.rule:
+        case RuleKind.DECIMAL_MARK:
+            return same and decimal_point(old.text) == decimal_point(ours.text)
+        case RuleKind.ZERO_LETTER:
+            return same and old.number == 0 and {old.text, ours.text} <= ZEROS
+        case RuleKind.BACKTICK:
+            return same and ours.text in {f"{old.text} `", f"{old.text}`"}
+        case RuleKind.OLD_GLYPH:
+            digits = any(char.isdigit() for char in old.text) and len(old.text) == len(ours.text)
+            return same and digits and read_as_digits(old.text, ours.text)
+        case RuleKind.OLD_NO_NUMBER:
+            return old.number is None and old.text in NO_NUMBER and ours.number == 0
+        case _:
+            return False
+
+
+def period_rule_holds(rule: RuleLine, key: Key, old: Held, ours: Held, side: Cells) -> bool:
+    table, edition, _, column = key
+    match rule.rule:
+        case RuleKind.OPENING_DATED_BEFORE:
+            (old_end, _), (end, kind) = ended(old.period), ended(ours.period)
+            if end != old_end.replace(day=1) - timedelta(days=1):
+                return False
+            month = int(column[1:])
+            if month == 1:
+                return kind == "actual"
+            before = side.get((table, edition, CLOSING, f"m{month - 1:02d}"))
+            return before is not None and before.period == ours.period
+        case RuleKind.PRIOR_YEAR_FILED_CURRENT:
+            year = int(old.period.removeprefix("FY"))
+            return (old.period, ours.period) == (f"FY{year}", f"FY{year - 1}")
+        case RuleKind.CUTOFF_MOVED:
+            (old_end, old_kind), (end, kind) = ended(old.period), ended(ours.period)
+            return old_end == end and (old_kind, kind) == ("projection", "actual")
+        case _:
+            return False
+
+
+def region_claims(rule: RuleLine, old: Held | None, ours: Held | None) -> bool:
+    match rule.rule:
+        case RuleKind.OLD_LACKS | RuleKind.SAME_REPORT:
+            return old is None and ours is not None
+        case RuleKind.OURS_LACKS | RuleKind.OLD_MARK:
+            return old is not None and ours is None
+        case _:
+            return False
+
+
+def region_problem(rule: RuleLine, key: Key, old: Held | None) -> str | None:
+    marked = old is not None and (old.number is not None or any(c.isdigit() for c in old.text))
+    if rule.rule is RuleKind.OLD_MARK and marked:
+        return f"{rule.id}: the old {key} holds a number, not a mark"
+    return None
+
+
+def line_problem(line: CellLine, old: Held | None, ours: Held | None) -> str | None:
+    shown = (
+        old.text if old else "",
+        ours.text if ours else "",
+        ours.number if ours else None,
+        ours.review if ours else "",
+    )
+    expected = (line.old, line.new, line.value, line.review)
+    if shown != expected:
+        return f"{line.key}: the line holds {expected}, and the cells {shown}"
+    if ours is not None and ours.page != line.page:
+        return f"{line.key}: the line names page {line.page}, and the cell prints on {ours.page}"
+    if ours is None and line.kind != "withheld":
+        return f"{line.key}: only the old holds it, and the line is not withheld"
+    return None
+
+
+def target_of(rule: RuleLine, key: Key) -> Key:
+    table, edition, row, column = key
+    if rule.rule is RuleKind.SAME_REPORT:
+        return (table, rule.other, row, column)
+    return (table, edition, rule.other, column)
+
+
+class Rules:
+    def __init__(self, rules: Sequence[RuleLine]) -> None:
+        self.by_place: dict[tuple[str, str], list[RuleLine]] = {}
+        self.anywhere: dict[str, list[RuleLine]] = {}
+        for rule in rules:
+            if rule.editions is None:
+                self.anywhere.setdefault(rule.table, []).append(rule)
+            for edition in rule.editions or ():
+                self.by_place.setdefault((rule.table, edition), []).append(rule)
+
+    def covering(self, key: Key, kinds: frozenset[RuleKind]) -> list[RuleLine]:
+        found = (*self.by_place.get(key[:2], ()), *self.anywhere.get(key[0], ()))
+        return [rule for rule in found if rule.rule in kinds and rule.covers(key)]
+
+
+def compare(
+    old: Cells,
+    ours: Cells,
+    lines: Mapping[Key, CellLine],
+    rules: Sequence[RuleLine],
+    blocked: frozenset[tuple[str, str]] = frozenset(),
+) -> Compared:
+    problems: list[str] = []
+    claims: set[tuple[str, Key]] = set()
+    index = Rules(rules)
+    moved: dict[Key, tuple[RuleLine, Key]] = {}
+    for key in old:
+        movers = index.covering(key, REMAP_RULES)
+        if len(movers) > 1:
+            problems.append(f"{key}: moved by {[rule.id for rule in movers]}")
+        elif movers:
+            moved[key] = (movers[0], target_of(movers[0], key))
+    targets = {target for _, target in moved.values()}
+
+    def claim(name: str, key: Key, problem: str | None) -> None:
+        if problem is not None:
+            problems.append(problem)
+        claims.add((name, key))
+
+    def resolve(at: Key, before: Held | None, after: Held | None, via: RuleLine | None) -> None:
+        line = lines.get(at)
+        if before is not None and after is not None and agrees(before, after):
+            if line is not None:
+                problems.append(f"{at}: a line names a cell that agrees")
+            elif via is not None:
+                claims.add((via.id, at))
+            return
+        if after is None and (DATASET_OF[at[0]], at[1]) in blocked:
+            claims.add((GATE, at))
+            return
+        if before is None or after is None:
+            claimers = [
+                rule
+                for rule in index.covering(at, REGION_RULES)
+                if region_claims(rule, before, after)
+            ]
+            named = [rule.id for rule in claimers] + ([LINE] if line is not None else [])
+            if not named or (line is not None and claimers) or (before and len(named) > 1):
+                held = "ours" if before is None else "the old"
+                problems.append(f"{at}: only {held} holds it, resolved by {named}")
+            elif line is not None:
+                claim(LINE, at, line_problem(line, before, after))
+            for rule in claimers:
+                claim(rule.id, at, region_problem(rule, at, before))
+            return
+        if via is not None:
+            claims.add((via.id, at))
+        value_differs = (before.number, before.text) != (after.number, after.text)
+        if value_differs:
+            found = [
+                rule.id
+                for rule in index.covering(at, VALUE_RULES)
+                if value_rule_holds(rule, before, after)
+            ] + ([LINE] if line is not None else [])
+            if len(found) != 1:
+                problems.append(f"{at}: the old {before} and ours {after} differ, by {found}")
+            elif line is not None:
+                claim(LINE, at, line_problem(line, before, after))
+            else:
+                claims.add((found[0], at))
+        elif line is not None:
+            problems.append(f"{at}: a line names a cell whose number and text agree")
+        if before.period != after.period:
+            numbers_meet = before.number == after.number or (line is not None and value_differs)
+            dated = [
+                rule.id
+                for rule in index.covering(at, PERIOD_RULES)
+                if period_rule_holds(rule, at, before, after, ours)
+            ]
+            if not numbers_meet or len(dated) != 1:
+                problems.append(
+                    f"{at}: the old dates it {before.period} and ours {after.period}, by {dated}"
+                )
+            else:
+                claims.add((dated[0], at))
+
+    for key in sorted(set(old) | set(ours)):
+        if key in moved:
+            rule, target = moved[key]
+            resolve(target, old[key], ours.get(target), rule)
+        before = None if key in moved else old.get(key)
+        after = ours.get(key)
+        if before is None and (after is None or (key in targets and key not in old)):
+            continue
+        resolve(key, before, after, None)
+    return Compared(
+        tuple(problems), frozenset(claims), {key: target for key, (_, target) in moved.items()}
+    )
+
+
+def in_region(rule: RuleLine, places: Mapping[tuple[str, str], list[Key]]) -> list[Key]:
+    return [
+        key
+        for (table, edition), keys in places.items()
+        if table == rule.table and (rule.editions is None or edition in rule.editions)
+        for key in keys
+        if rule.covers(key)
+    ]
+
+
+def places_of(cells: Iterable[Key]) -> dict[tuple[str, str], list[Key]]:
+    found: dict[tuple[str, str], list[Key]] = {}
+    for key in cells:
+        found.setdefault(key[:2], []).append(key)
+    return found
+
+
+def region_problems(
+    rules: Sequence[RuleLine], old: Cells, ours: Cells, covered: Mapping[str, frozenset[str]]
+) -> list[str]:
+    old_places, our_places = places_of(old), places_of(ours)
+    indexed = {version.edition.id() for version in versions().values()}
+    problems: list[str] = []
+    for rule in rules:
+        olds, theirs = in_region(rule, old_places), in_region(rule, our_places)
+        held, had = {key[1] for key in theirs}, {key[1] for key in olds}
+        listed = covered[rule.table] if rule.editions is None else rule.editions
+        wanted = listed & covered[rule.table]
+        match rule.rule:
+            case RuleKind.OLD_LACKS:
+                if olds:
+                    problems.append(f"{rule.id}: the old holds {len(olds)} cells, {olds[0]}")
+                if not held or (rule.editions is not None and held != wanted):
+                    problems.append(f"{rule.id}: ours holds the region in {sorted(held)}")
+            case RuleKind.OURS_LACKS:
+                if theirs or rule.editions is None or had != set(rule.editions):
+                    problems.append(f"{rule.id}: ours holds {len(theirs)} cells there")
+                if rule.editions is None or rule.editions & indexed:
+                    problems.append(f"{rule.id}: the index holds the edition")
+            case RuleKind.SAME_REPORT:
+                others = (rule.table, rule.other) in our_places
+                if had != wanted or rule.other == rule.edition or not others:
+                    problems.append(f"{rule.id}: no report of {rule.other} to hold the old to")
+            case RuleKind.SUBTOTAL_FILED_BELOW:
+                problems += subtotal_problems(rule, old, ours, wanted)
+            case _:
+                if not olds and not theirs:
+                    problems.append(f"{rule.id}: neither side holds a cell of its region")
+    return problems
+
+
+def subtotal_problems(
+    rule: RuleLine, old: Cells, ours: Cells, editions: frozenset[str]
+) -> list[str]:
+    problems = []
+    for edition in sorted(editions):
+        for column in rule.columns:
+            below, subtotal = (
+                (rule.table, edition, row, column) for row in (PRIOR_VOUCHERS, rule.other)
+            )
+            if below in ours or subtotal in old or below not in old or subtotal not in ours:
+                problems.append(f"{rule.id}: {edition} {column} holds no subtotal filed below")
+                continue
+            parts = [
+                ours[(rule.table, edition, row, column)]
+                for row in SUBTOTAL_PARTS
+                if (rule.table, edition, row, column) in ours
+            ]
+            numbers = [part.number for part in parts if part.number is not None]
+            total = ours[subtotal].number
+            if not parts:
+                problems.append(f"{rule.id}: {edition} {column} prints no part of its subtotal")
+            elif (
+                total is not None
+                and len(numbers) == len(parts)
+                and abs(sum(numbers, Decimal(0)) - total) > TOLERANCE
+            ):
+                problems.append(f"{rule.id}: {edition} {column} is not the sum of {numbers}")
+    return problems
+
+
+O3_FIXTURES = frozenset(run.edition for run in (*O3_RUNS, *O3_SCAN_RUNS))
+DATASETS = frozenset(DATASET_OF.values())
+FY2008_Q1, FY2008_Q2 = "qcmr:2007-09-30:none", "qcmr:2007-12-31:none"
+# The gates that stop in the fixtures: cash and Table O-2 of FY2008 Q1 and Q2 (S8-G).
+BLOCKED = frozenset(
+    (dataset, edition)
+    for dataset in ("qcmr_cash", OBLIGATIONS)
+    for edition in (FY2008_Q1, FY2008_Q2)
+)
+# The held reports add Table O-3 of FY2008 Q2, whose headings stop it (S8-H).
+HELD_BLOCKED = frozenset({(PERSONAL_SERVICES, FY2008_Q2)})
+
+
+def in_fixtures(key: Key) -> bool:
+    return key[0] != PERSONAL_SERVICES or key[1] in O3_FIXTURES
+
+
+def touches_fixtures(rule: RuleLine) -> bool:
+    return (
+        rule.table != PERSONAL_SERVICES
+        or rule.editions is None
+        or bool(rule.editions & O3_FIXTURES)
+    )
+
+
+@cache
+def notes() -> tuple[EditionNote, ...]:
+    return tuple(note for file in repo().records.files for note in file.notes)
+
+
+@cache
+def cash_scan(edition: str, table: str) -> ParsedDocument:
+    doc = cash_scan_document(SCAN_BY_EDITION[edition])
+    return run_parse_job(job(edition, table), doc, context(edition, table))
+
+
+SCAN_EDITIONS = frozenset(run.edition for run in SCANS)
+
+
+def document_of(table: str, edition: str) -> ParsedDocument:
+    if table in CASH:
+        scan = edition in SCAN_EDITIONS
+        return cash_scan(edition, table) if scan else cash_document(edition, table)
+    if table == OBLIGATIONS:
+        return o2_scan_document(edition) if edition in SCAN_EDITIONS else o2_document(edition)
+    return o3_document(edition)
+
+
+@cache
+def fixture_documents() -> tuple[ParsedDocument, ...]:
+    return tuple(
+        document_of(table, edition)
+        for table, editions in (
+            *((table, [run.edition for run in (*CASH_RUNS, *SCANS)]) for table in CASH),
+            (OBLIGATIONS, [run.edition for run in (*O2_RUNS, *SCANS)]),
+            (PERSONAL_SERVICES, sorted(O3_FIXTURES)),
+        )
+        for edition in editions
+    )
+
+
+def gated(documents: Sequence[ParsedDocument]) -> tuple[CheckedEdition, ...]:
+    return tuple(
+        each
+        for each in check_all(list(documents), repo())
+        if each.dataset in DATASETS and each.parsed
+    )
+
+
+def edition_rows(
+    edition: CheckedEdition, repeats: dict[tuple[str, str, str], str]
+) -> tuple[ReleaseRow, ...]:
+    tables = tuple(table for document in edition.parsed for table in document.tables)
+    proof = proof_of(edition.report, edition.gate, tables)
+    withheld = repo().catalog.dataset(edition.dataset).withheld_in(edition.version.edition)
+    rows = []
+    for document in edition.parsed:
+        assert isinstance(document.result, Parsed), document.result
+        for table, cut in zip(document.result.tables, document.result.cuts, strict=True):
+            printed = frozenset(column.name for column in table.columns if column.printed)
+            scope, _ = scope_for(edition.version, table.id, printed, notes())
+            measures = measures_of(table, scope)
+            specs = (*measures.columns, *(each.spec for each in measures.rows))
+            for column in {spec.column for spec in specs if spec.repeats is not None}:
+                for row in table.rows:
+                    repeated = measure_for(measures, row.key, column).repeats
+                    if repeated is not None:
+                        repeats[(table.id.name, str(row.key), column)] = repeated
+            rows += to_release_rows(
+                edition.dataset, scope, table, cut, document.doc, measures, proof, withheld
+            )
+    return tuple(rows)
+
+
+def blocked_of(checked: Iterable[CheckedEdition]) -> frozenset[tuple[str, str]]:
+    return frozenset(
+        (each.dataset, each.version.edition.id()) for each in checked if not each.gate.passed
+    )
+
+
+def released_rows(checked: Iterable[CheckedEdition]) -> tuple[ReleaseRow, ...]:
+    repeats: dict[tuple[str, str, str], str] = {}
+    rows = {dataset: [] for dataset in sorted(DATASETS)}
+    for each in checked:
+        if each.gate.passed:
+            rows[each.dataset] += edition_rows(each, repeats)
+    return tuple(
+        row
+        for dataset, found in rows.items()
+        for row in select_canonical(repo().catalog.dataset(dataset).vintage, found, repeats)
+    )
+
+
+def grid_of(row: RowKey) -> str:
+    (grid,) = [value for part, value in row.parts if part == "grid"]
+    return f"qcmr_cash_{grid}"
+
+
+def withheld_reasons() -> dict[Key, str]:
+    return unique(
+        ((grid_of(row), edition, str(row), column), record.reason)
+        for record in repo().catalog.dataset("qcmr_cash").withheld
+        for edition in record.editions
+        for row in record.rows
+        for column in record.columns
+    )
+
+
+def blocked_at(key: Key, blocked: frozenset[tuple[str, str]]) -> bool:
+    return (DATASET_OF[key[0]], key[1]) in blocked
+
+
+def held_to_the_old_release(
+    old: Cells,
+    parsed: Cells,
+    released: Cells,
+    blocked: frozenset[tuple[str, str]],
+    lines: Mapping[Key, CellLine],
+    rules: Sequence[RuleLine],
+    covered: Mapping[str, frozenset[str]],
+) -> None:
+    assert region_problems(rules, old, parsed, covered) == []
+    read = {key: line for key, line in lines.items() if line.kind != "withheld"}
+    compared = compare(old, parsed, read, rules)
+    assert compared.problems == ()
+    assert {key for name, key in compared.claims if name == LINE} == set(read)
+    used = {name for name, _ in compared.claims} - {LINE}
+    inside = {rule.id for rule in rules if within(rule, covered)}
+    assert inside <= used <= {rule.id for rule in rules}
+    shown = compare(old, released, lines, rules, blocked)
+    assert shown.problems == ()
+    withheld = {key for key, line in lines.items() if line.kind == "withheld"}
+    kept = {(name, key) for name, key in compared.claims if not blocked_at(key, blocked)}
+    stopped = {compared.moved.get(key, key) for key in old}
+    gate = {(GATE, key) for key in stopped if blocked_at(key, blocked)}
+    assert shown.claims == kept | {(LINE, key) for key in withheld} | gate
+    reasons = withheld_reasons()
+    assert {key: (lines[key].note, lines[key].page) for key in withheld} == {
+        key: (reasons[key], parsed[key].page) for key in withheld
+    }
+
+
+def within(rule: RuleLine, covered: Mapping[str, frozenset[str]]) -> bool:
+    return rule.editions is None or rule.editions <= covered[rule.table]
+
+
+def coverage(o3: frozenset[str]) -> dict[str, frozenset[str]]:
+    every = frozenset(version.edition.id() for version in versions().values())
+    return {table: o3 if table == PERSONAL_SERVICES else every for table in TABLES}
+
+
+@dataclass(frozen=True, slots=True)
+class Sides:
+    old: Cells
+    parsed: Cells
+    released: Cells
+    blocked: frozenset[tuple[str, str]]
+
+
+@cache
+def fixture_sides() -> Sides:
+    documents = fixture_documents()
+    checked = gated(documents)
+    return Sides(
+        {key: cell for key, cell in old_side().items() if in_fixtures(key)},
+        parsed_side(documents, notes()),
+        released_side(released_rows(checked)),
+        blocked_of(checked),
+    )
+
+
+def fixture_lines() -> dict[Key, CellLine]:
+    return {key: line for key, line in cell_lines().items() if in_fixtures(key)}
+
+
+def fixture_rules() -> list[RuleLine]:
+    return [rule for rule in rule_lines() if touches_fixtures(rule)]
+
+
+def test_every_cell_of_the_three_tables_matches_the_old_release() -> None:
+    sides = fixture_sides()
+    held_to_the_old_release(
+        sides.old,
+        sides.parsed,
+        sides.released,
+        sides.blocked,
+        fixture_lines(),
+        fixture_rules(),
+        coverage(O3_FIXTURES),
+    )
+    assert sides.blocked == BLOCKED
+
+
+TEXT_EDITION = "qcmr:2016-09-30:none"
+SALES_TAX = "grid=revenue|line=sales_tax"
+
+
+def problems_of(parsed: Cells, rules: Sequence[RuleLine] | None = None) -> tuple[str, ...]:
+    read = {key: line for key, line in fixture_lines().items() if line.kind != "withheld"}
+    found = fixture_rules() if rules is None else rules
+    return compare(fixture_sides().old, parsed, read, found).problems
+
+
+def region_of(rules: Sequence[RuleLine]) -> list[str]:
+    sides = fixture_sides()
+    return region_problems(rules, sides.old, sides.parsed, coverage(O3_FIXTURES))
+
+
+def changed(rule_id: str, **fields: Any) -> list[RuleLine]:
+    rules = fixture_rules()
+    (rule,) = [rule for rule in rules if rule.id == rule_id]
+    return [replace(each, **fields) if each is rule else each for each in rules]
+
+
+def test_p1_fails_on_a_dropped_cell() -> None:
+    key = (REVENUE, TEXT_EDITION, SALES_TAX, "m01")
+    parsed = dict(fixture_sides().parsed)
+    del parsed[key]
+    assert problems_of(parsed) == (f"{key}: only the old holds it, resolved by []",)
+
+
+def test_p1_fails_on_a_cell_the_old_release_lacks() -> None:
+    sides = fixture_sides()
+    key = (REVENUE, TEXT_EDITION, SALES_TAX, "not_accrued")
+    assert key not in sides.old and key not in sides.parsed
+    cell = Held(Decimal("1.2"), "1.2", "FY2017", 68, "")
+    assert problems_of(sides.parsed | {key: cell}) == (
+        f"{key}: only ours holds it, resolved by []",
+    )
+
+
+def test_p1_fails_on_a_right_number_under_a_wrong_period() -> None:
+    sides = fixture_sides()
+    month = (REVENUE, TEXT_EDITION, SALES_TAX, "m03")
+    year = (OBLIGATIONS, TEXT_EDITION, "dept=phl_dept_police", "adopted")
+    assert (sides.old[month].period, sides.old[year].period) == ("2016-09-30 actual", "FY2017")
+    parsed = sides.parsed | {
+        month: replace(sides.parsed[month], period="2016-09-30 projection"),
+        year: replace(sides.parsed[year], period="FY2016"),
+    }
+    assert set(problems_of(parsed)) == {
+        f"{month}: the old dates it 2016-09-30 actual and ours 2016-09-30 projection, by []",
+        f"{year}: the old dates it FY2017 and ours FY2016, by []",
+    }
+
+
+def test_p1_fails_on_two_departments_swapped_in_one_edition() -> None:
+    sides = fixture_sides()
+    first, second = "dept=phl_dept_police", "dept=phl_dept_prisons"
+    parsed = dict(sides.parsed)
+    expected = set()
+    for column in NINE:
+        one, two = ((OBLIGATIONS, TEXT_EDITION, row, column) for row in (first, second))
+        parsed[one], parsed[two] = sides.parsed[two], sides.parsed[one]
+        for key in (one, two):
+            if sides.old[key].number != parsed[key].number:
+                expected.add(
+                    f"{key}: the old {sides.old[key]} and ours {parsed[key]} differ, by []"
+                )
+    assert len(expected) > 2
+    assert set(problems_of(parsed)) == expected
+
+
+def test_p1_fails_on_a_same_report_rule_at_the_wrong_edition() -> None:
+    sides = fixture_sides()
+    wrong = "qcmr:2014-06-30:none"
+    rules = changed("qcmr_cash_revenue-fy2014q2-report", other=wrong)
+    assert region_of(rules) == []
+    moved = {
+        (REVENUE, wrong, row, column): cell
+        for (table, edition, row, column), cell in sides.old.items()
+        if (table, edition) == (REVENUE, "qcmr:2013-12-31:none")
+    }
+    differ = {
+        key
+        for key, cell in moved.items()
+        if key not in sides.parsed or not agrees(cell, sides.parsed[key])
+    }
+    assert differ
+    keys = {problem[: problem.index(")") + 1] for problem in problems_of(sides.parsed, rules)}
+    assert keys == {str(key) for key in differ}
+
+
+def test_p1_fails_on_an_absent_table_rule_where_the_old_release_holds_the_table() -> None:
+    rule = replace(fixture_rules()[0], id="o2-absent", rule=RuleKind.OLD_LACKS)
+    rule = replace(rule, table=OBLIGATIONS, editions=frozenset({TEXT_EDITION}), rows=(), columns=())
+    (problem,) = region_of([*fixture_rules(), rule])
+    assert problem.startswith("o2-absent: the old holds ")
+
+
+def test_p1_fails_on_a_column_rule_naming_a_column_the_old_release_holds() -> None:
+    rules = changed("qcmr_cash_expense-2019-09-30-columns", columns=("estimate", "total"))
+    (problem,) = region_of(rules)
+    assert problem.startswith("qcmr_cash_expense-2019-09-30-columns: the old holds ")
+
+
+def test_p1_fails_on_a_dating_rule_whose_numbers_differ() -> None:
+    sides = fixture_sides()
+    key = (LIFECYCLE, TEXT_EDITION, OPENING, "m02")
+    old, ours = sides.old[key], sides.parsed[key]
+    assert (old.number, old.period, ours.period) == (
+        Decimal("342.1"),
+        "2016-08-31 actual",
+        "2016-07-31 actual",
+    )
+    moved = replace(ours, number=Decimal("342.2"), text="342.2")
+    assert set(problems_of(sides.parsed | {key: moved})) == {
+        f"{key}: the old {old} and ours {moved} differ, by []",
+        f"{key}: the old dates it 2016-08-31 actual and ours 2016-07-31 actual, "
+        "by ['qcmr_cash_lifecycle-opening-dated-before']",
+    }
+
+
+def test_p1_fails_on_a_text_rule_whose_numbers_differ() -> None:
+    sides = fixture_sides()
+    (rule,) = [rule for rule in fixture_rules() if rule.id == "qcmr_cash_balances-decimal-mark"]
+    key = next(
+        key
+        for key in sorted(sides.parsed)
+        if key[:2] == (BALANCES, rule.edition)
+        and key in sides.old
+        and sides.old[key].text != sides.parsed[key].text
+        and sides.old[key].number == sides.parsed[key].number is not None
+    )
+    number = sides.parsed[key].number
+    assert number is not None
+    moved = replace(sides.parsed[key], number=number + Decimal("0.1"))
+    assert problems_of(sides.parsed | {key: moved}) == (
+        f"{key}: the old {sides.old[key]} and ours {moved} differ, by []",
+    )
+
+
+def test_p1_fails_on_a_legacy_subtotal_that_is_not_its_sum() -> None:
+    sides = fixture_sides()
+    edition = "qcmr:2008-03-31:none"
+    key = (EXPENSE, edition, SUBTOTAL, "vouchers_payable")
+    below = (EXPENSE, edition, PRIOR_VOUCHERS, "vouchers_payable")
+    moved = replace(sides.parsed[key], number=Decimal("51.5"), text="51.5")
+    parsed = sides.parsed | {key: moved}
+    rules = fixture_rules()
+    assert region_problems(rules, sides.old, parsed, coverage(O3_FIXTURES)) == [
+        "qcmr_cash_expense-subtotal-filed-below: qcmr:2008-03-31:none vouchers_payable is not "
+        "the sum of [Decimal('51.6'), Decimal('0.3')]"
+    ]
+    assert problems_of(parsed) == (
+        f"{key}: the old {sides.old[below]} and ours {moved} differ, by []",
+    )
+
+
+def test_p1_fails_on_an_ours_lacks_rule_naming_an_indexed_edition() -> None:
+    rule = next(rule for rule in fixture_rules() if rule.id == "qcmr_cash_revenue-fy2007")
+    assert rule.editions is not None
+    rules = changed(rule.id, editions=rule.editions | {FY2008_Q1})
+    held, indexed = region_of(rules)
+    assert held.startswith(f"{rule.id}: ours holds ")
+    assert indexed == f"{rule.id}: the index holds the edition"
+
+
+CROPS = REPO / "docs" / "evidence" / "crops"
+CELL_CROPS = CROPS / "qcmr_resolved.tsv"
+RULE_CROPS = CROPS / "qcmr_rules.tsv"
+CELL_CROP_HEADER = (
+    "edition",
+    "sha256",
+    "page",
+    "turn",
+    "table",
+    "row",
+    "columns",
+    "cell_box",
+    "band_box",
+    "zoom_box",
+    "band_dpi",
+    "zoom_dpi",
+)
+RULE_CROP_HEADER = (
+    "id",
+    "edition",
+    "sha256",
+    "page",
+    "turn",
+    "words",
+    "words_box",
+    "band_box",
+    "zoom_box",
+    "band_dpi",
+    "zoom_dpi",
+)
+
+
+def crop_lines(path: Path, header: tuple[str, ...]) -> list[dict[str, str]]:
+    first, *lines = (line.split("\t") for line in path.read_text(encoding="utf-8").splitlines())
+    assert tuple(first) == header, path
+    return [dict(zip(header, line, strict=True)) for line in lines]
+
+
+@cache
+def turns() -> dict[tuple[str, int], int]:
+    return {
+        (record.doc_sha256, page): int(record.turn)
+        for file in repo().records.files
+        for record in file.table_pages
+        for page in range(record.first, record.last + 1)
+    }
+
+
+def box_text(box: Box) -> str:
+    return ",".join(f"{side:.2f}" for side in (box.x0, box.top, box.x1, box.bottom))
+
+
+def box_of(text: str) -> Box:
+    return Box(*(float(side) for side in text.split(",")))
+
+
+def assert_crop_frames(crop: dict[str, str], inner: Box) -> None:
+    assert crop["sha256"] == versions()[crop["edition"]].sha256, crop
+    assert box_of(crop["band_box"]).contains(inner, 0), f"the band box misses its words: {crop}"
+    assert box_of(crop["zoom_box"]).contains(inner, 0), f"the zoom box misses its words: {crop}"
+    turn = turns().get((crop["sha256"], int(crop["page"])), 0)
+    assert int(crop["turn"]) == turn, f"the records turn the page {turn}: {crop}"
+
+
+def assert_qcmr_crop_holds_its_cell(crop: dict[str, str], cell: Cell, page: Page) -> None:
+    boxes = {word.ref: word.box for word in page.words}
+    refs = cell_refs(cell)
+    assert refs and {ref.page for ref in refs} == {page.number}, crop
+    assert crop["cell_box"] == box_text(Box.around(boxes[ref] for ref in refs)), crop
+    assert_crop_frames(crop, box_of(crop["cell_box"]))
+
+
+def centered_in(page: Page, box: Box) -> list[str]:
+    return sorted(
+        word.text
+        for word in page.words
+        if box.x0 <= (word.box.x0 + word.box.x1) / 2 <= box.x1
+        and box.top <= (word.box.top + word.box.bottom) / 2 <= box.bottom
+    )
+
+
+def assert_crop_shows_its_words(crop: dict[str, str], page: Page) -> None:
+    shown = centered_in(page, box_of(crop["words_box"]))
+    assert shown == sorted(crop["words"].split(" ")), f"the words box shows other words: {crop}"
+    assert_crop_frames(crop, box_of(crop["words_box"]))
+
+
+def tables_of(documents: Iterable[ParsedDocument]) -> dict[tuple[str, str], Table]:
+    found = {}
+    for document in documents:
+        if isinstance(document.result, Parsed):
+            for table in document.result.tables:
+                found[(table.id.name, document.version.edition.id())] = table
+    return found
+
+
+def cell_of(table: Table, row: str, column: str) -> Cell:
+    (found,) = [each for each in table.rows if str(each.key) == row]
+    (index,) = [i for i, each in enumerate(table.columns) if each.name == column]
+    return found.cells[index]
+
+
+def pages_of(documents: Iterable[ParsedDocument]) -> dict[tuple[str, int], Page]:
+    return {
+        (document.version.edition.id(), page.number): page
+        for document in documents
+        for page in document.doc.pages
+    }
+
+
+@cache
+def held_o3() -> tuple[ParsedDocument, ...]:
+    reports = held_reports(HELD_SPAN, ALL_RUNS)
+    scans = held_o3_scans()
+    reader = PdfPlumberReader()
+    documents = []
+    for name, version, path in reports:
+        job = ParseJob(version.sha256, PERSONAL_SERVICES, ())
+        doc = scans.get(name) or reader.words(path.read_bytes(), version.sha256, ())
+        documents.append(run_parse_job(job, doc, parse_context(job, repo())))
+    return tuple(documents)
+
+
+@pytest.mark.enable_socket
+def test_every_held_edition_of_table_o3_matches_the_old_release() -> None:
+    documents = held_o3()
+    checked = gated(documents)
+    blocked = blocked_of(checked)
+    every = frozenset(version.edition.id() for version in versions().values())
+    parsed = parsed_side(documents, notes())
+    held_to_the_old_release(
+        {key: cell for key, cell in old_side().items() if key[0] == PERSONAL_SERVICES},
+        parsed,
+        released_side(released_rows(checked)),
+        blocked,
+        {key: line for key, line in cell_lines().items() if key[0] == PERSONAL_SERVICES},
+        [rule for rule in rule_lines() if rule.table == PERSONAL_SERVICES],
+        {PERSONAL_SERVICES: every},
+    )
+    assert blocked == HELD_BLOCKED
+    pages = pages_of(documents)
+    named = {rule.id: rule for rule in rule_lines() if rule.table == PERSONAL_SERVICES}
+    crops = [crop for crop in crop_lines(RULE_CROPS, RULE_CROP_HEADER) if crop["id"] in named]
+    assert {crop["id"] for crop in crops} == set(named)
+    for crop in crops:
+        assert_crop_shows_its_words(crop, pages[(crop["edition"], int(crop["page"]))])

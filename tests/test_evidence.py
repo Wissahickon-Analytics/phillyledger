@@ -18,6 +18,23 @@ from tests.test_positions_names import (
     resolved,
     unique,
 )
+from tests.test_qcmr_names import (
+    CELL_CROP_HEADER,
+    CELL_CROPS,
+    O3_FIXTURES,
+    PERSONAL_SERVICES,
+    RULE_CROP_HEADER,
+    RULE_CROPS,
+    RuleKind,
+    assert_crop_shows_its_words,
+    assert_qcmr_crop_holds_its_cell,
+    cell_lines,
+    cell_of,
+    crop_lines,
+    document_of,
+    rule_lines,
+    tables_of,
+)
 from tests.test_registry_data import versions
 
 from checkedtables.cells import Cell
@@ -30,6 +47,7 @@ VAL_DOSSIER = REPO / "docs" / "evidence" / "dossiers" / "VAL.md"
 SECTION = "#### 3.2.1 Acceptance inputs for the new lexer"
 HEADER = "| # | Input | Old `parse_amount` | Old `parse_decimal` | Column | New result |"
 RESOLVED_CROPS = REPO / "docs" / "evidence" / "crops" / "qcmr_positions_resolved.tsv"
+WORDS = REPO / "packages" / "datadesk" / "tests" / "fixtures" / "words"
 CROP_HEADER = (
     "edition",
     "sha256",
@@ -216,3 +234,132 @@ def test_a_crop_that_misses_its_cell_is_refused() -> None:
         assert_crop_holds_its_cell(crop, parsed)
         with pytest.raises(AssertionError, match=refusal):
             assert_crop_holds_its_cell({**crop, **moved}, parsed)
+
+
+# P1's lines and rules of the three QCMR tables (shape 18 of docs/plans/step-08.md).
+AWAITING = 279
+RULE_KINDS = {
+    "old_lacks",
+    "ours_lacks",
+    "same_report",
+    "subtotal_filed_below",
+    "old_mark",
+    "opening_dated_before",
+    "prior_year_filed_current",
+    "cutoff_moved",
+    "decimal_mark",
+    "zero_letter",
+    "backtick",
+    "old_glyph",
+    "old_no_number",
+}
+
+
+def test_the_kinds_of_p1_are_closed() -> None:
+    assert {"null_reading", "withheld", "old_misread", "same_value", "corrected"} == KINDS
+    assert {str(kind) for kind in RuleKind} == RULE_KINDS
+
+
+def glyph_texts(prints: str) -> set[str]:
+    glyphs = (digits or char for digits, char in GLYPH.findall(prints))
+    return {"".join(text) for text in product(*glyphs)}
+
+
+def test_each_qcmr_line_awaits_its_read_or_prints_what_its_kind_claims() -> None:
+    lines = cell_lines()
+    awaiting = {key for key, line in lines.items() if not line.prints}
+    assert len(lines) == AWAITING
+    assert awaiting == set(lines)
+    for key, line in lines.items():
+        assert line.page > 0 and line.note, line
+        if line.kind == "withheld":
+            assert (line.new, line.value, line.review) == ("", None, ""), line
+        else:
+            assert line.new or line.old, line
+        if key in awaiting:
+            assert line.kind in {"", "withheld"} and not line.read_by, line
+            continue
+        assert line.kind in KINDS and line.read_by, line
+        match line.kind:
+            case "withheld":
+                assert line.prints == line.old, line
+            case "same_value":
+                assert line.prints in {line.old, line.new}, line
+            case "old_misread" | "null_reading":
+                assert line.new in glyph_texts(line.prints), line
+            case _:
+                texts = glyph_texts(line.prints)
+                assert len(texts) > 1 and {line.old, line.new} <= texts, line
+
+
+def test_each_qcmr_line_names_one_crop_of_its_cell_in_the_city_s_file() -> None:
+    crops = crop_lines(CELL_CROPS, CELL_CROP_HEADER)
+    drawn = unique(
+        ((crop["table"], crop["edition"], crop["row"], crop["columns"]), int(crop["page"]))
+        for crop in crops
+    )
+    assert drawn == {key: line.page for key, line in cell_lines().items()}
+    for crop in crops:
+        table = tables_of([document_of(crop["table"], crop["edition"])])
+        cell = cell_of(table[(crop["table"], crop["edition"])], crop["row"], crop["columns"])
+        page = fixture_page(stem(crop["edition"], int(crop["page"])))
+        assert_qcmr_crop_holds_its_cell(crop, cell, page)
+
+
+def fixture_held(crop: dict[str, str]) -> bool:
+    return (WORDS / f"{stem(crop['edition'], int(crop['page']))}.py").exists()
+
+
+def test_each_qcmr_rule_names_one_crop_of_its_page_in_the_city_s_file() -> None:
+    rules = rule_lines()
+    crops = unique((crop["id"], crop) for crop in crop_lines(RULE_CROPS, RULE_CROP_HEADER))
+    for rule in rules:
+        assert not rule.prints and not rule.read_by and rule.note, rule
+        if rule.rule is RuleKind.OURS_LACKS:
+            assert (rule.id in crops, rule.edition, rule.page) == (False, "", 0), rule
+            continue
+        crop = crops[rule.id]
+        assert (crop["edition"], int(crop["page"])) == (rule.edition, rule.page), rule
+    assert set(crops) <= {rule.id for rule in rules}
+    held = {name for name, crop in crops.items() if not fixture_held(crop)}
+    assert held == {
+        rule.id
+        for rule in rules
+        if rule.table == PERSONAL_SERVICES and rule.edition and rule.edition not in O3_FIXTURES
+    }
+    for name, crop in crops.items():
+        if name not in held:
+            assert_crop_shows_its_words(
+                crop, fixture_page(stem(crop["edition"], int(crop["page"])))
+            )
+
+
+def test_a_qcmr_crop_that_misses_its_words_is_refused() -> None:
+    (cell_crop,) = [
+        crop
+        for crop in crop_lines(CELL_CROPS, CELL_CROP_HEADER)
+        if (crop["edition"], crop["row"], crop["columns"])
+        == ("qcmr:2010-12-31:none", "grid=lifecycle|line=closing_balance", "m03")
+    ]
+    table = tables_of([document_of(cell_crop["table"], cell_crop["edition"])])
+    cell = cell_of(
+        table[(cell_crop["table"], cell_crop["edition"])],
+        "grid=lifecycle|line=closing_balance",
+        "m03",
+    )
+    page = fixture_page(stem(cell_crop["edition"], int(cell_crop["page"])))
+    for moved, refusal in (
+        ({"band_box": "1,1,5,5"}, "the band box misses"),
+        ({"zoom_box": "1,1,5,5"}, "the zoom box misses"),
+        ({"turn": "0"}, "the records turn the page 90"),
+    ):
+        assert_qcmr_crop_holds_its_cell(cell_crop, cell, page)
+        with pytest.raises(AssertionError, match=refusal):
+            assert_qcmr_crop_holds_its_cell({**cell_crop, **moved}, cell, page)
+    crops = unique((crop["id"], crop) for crop in crop_lines(RULE_CROPS, RULE_CROP_HEADER))
+    rule_crop = crops["qcmr_cash_lifecycle-opening-dated-before"]
+    rule_page = fixture_page(stem(rule_crop["edition"], int(rule_crop["page"])))
+    assert_crop_shows_its_words(rule_crop, rule_page)
+    with pytest.raises(AssertionError, match="the words box shows other words"):
+        words = rule_crop["words"].replace("342.1", "342.2", 1)
+        assert_crop_shows_its_words({**rule_crop, "words": words}, rule_page)
