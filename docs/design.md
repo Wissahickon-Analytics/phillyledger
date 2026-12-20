@@ -6033,7 +6033,7 @@ a rule that claims no difference fails the test. In CI the test reads the word f
 hold every edition of cash and O-2 and 13 of O-3. A held test reads Table O-3 of every edition
 from the City's files and the archived envelopes, and skips in CI (step 8, shape 2).
 
-The blind reads of S8-I fill every cell line and 78 of the 83 rules with a crop. A cell line's
+The blind reads of S8-I fill every cell line and each of the 83 rules with a crop. A cell line's
 read must bear out its kind: `old_misread` must hold ours and neither the old text nor its number,
 `withheld` must print the old text, and `null_reading` claims only that ours publishes no value,
 that a reviewed reading with no value names the cell by its id, page and seen text, and that the

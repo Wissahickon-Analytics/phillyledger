@@ -422,8 +422,13 @@ PRINTED_WORDS = {
     "qcmr_cash_lifecycle-fy2014q2-report": {"FY2014": "- FY2014"},
     "qcmr_cash_balances-fy2014q2-report": {"ALL": "- ALL"},
     "qcmr_obligations-zero-letter": {"o": "0"},
+    "qcmr_cash_expense-subtotal-filed-below": {"3,4": "3.4", "4,7": "4.7"},
+    "qcmr_cash_balances-decimal-mark": {"9,0": "9.0"},
+    "qcmr_cash_lifecycle-decimal-mark": {"204,3": "204.3"},
 }
-RULES_AWAITING = frozenset(
+RULES_AWAITING: frozenset[str] = frozenset()
+RULE_READER = "agent haiku 2026-12-20"
+SECOND_READ_RULES = frozenset(
     {
         "qcmr_cash_expense-subtotal-filed-below",
         "qcmr_obligations-2014-06-30-columns",
@@ -432,7 +437,7 @@ RULES_AWAITING = frozenset(
         "qcmr_cash_lifecycle-decimal-mark",
     }
 )
-RULE_READER = "agent haiku 2026-12-20"
+SECOND_READER = "agent opus 2026-12-20"
 TEXT_HYPHEN = "\u2010"
 
 
@@ -467,7 +472,7 @@ def test_each_qcmr_rule_names_one_crop_of_its_page_in_the_city_s_file() -> None:
         if rule.id in RULES_AWAITING:
             assert not rule.prints and not rule.read_by, rule
             continue
-        assert rule.read_by == RULE_READER, rule
+        assert rule.read_by == (SECOND_READER if rule.id in SECOND_READ_RULES else RULE_READER)
         assert_rule_prints_its_words(rule, crop)
     assert set(crops) <= {rule.id for rule in rules}
     assert set(crops) >= RULES_AWAITING

@@ -687,7 +687,10 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
     in place of the duplicated group 2) and the Table O-2 pages of FY2021 Q4 and FY2022 Q1
     (Employee Disability under Finance - Employee Benefits *).
   - A proposal: publish the caption the page prints over a month or a budget. Ours publishes `31`
-    over `July 31` in eight cash grids of FY2012 Q3, FY2015 Q3 and FY2022 Q1, and `Budget
-    Revenues` where page 61 of FY2009 Q2 prints `Revised Budget Revenues`. A fix changes the
+    over `July 31` (`qcmr_cash.py` keeps the lane's text, since the word July prints left of the
+    first values of most grids): 2,113 release rows of 63 of the 74 cash editions in the dry run of
+    `f76a15d`, and the labeled pages show it in eight grids of FY2012 Q3, FY2015 Q3 and FY2022 Q1.
+    Ours also publishes `Budget Revenues` where page 61 of FY2009 Q2 prints `Revised Budget
+    Revenues`. A fix changes the
     released files of `qcmr_cash`, so it waits for the owner, and the labeled test's
     `CUT_CAPTIONS` goes with it.

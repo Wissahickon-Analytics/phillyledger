@@ -731,9 +731,13 @@ to `docs/plans/step-08.md`.
   record there (`agent opus 2026-12-20`); Haiku's is the record elsewhere. The 279 lines are 177
   `null_reading`, 91 `old_misread` and 11 `withheld`. The 63 lines of FY2023 Q1 take
   `old_misread`, a choice of the build the owner may overturn for round B's sixth kind,
-  `other_version` (fact 10). 78 of the 83 rules with a crop take Haiku's read; five wait for a
-  second read. Sonnet read 17 labeled pages, and 1,478 of their 1,542 cells tie to a released cell,
-  its period and its value, and 64 blanks to a caption of the page's other grid. Three cells stay
-  out for a second read, and the tie found
-  two published captions that drop a word the page prints (`31` for July 31 in eight cash grids,
+  `other_version` (fact 10). 78 of the 83 rules with a crop take Haiku's read. Opus read the other
+  five again: three whose boxes cut words, now fixed, and the two `decimal_mark` rules of balances
+  and lifecycle, which both readers read with a point where the OCR words print a comma. Sonnet
+  read 17 labeled pages, and 1,478 of their 1,542 cells tie to a released cell, its period and its
+  value, and 64 blanks to a caption of the page's other grid. Three cells stay out: FICA's
+  `(2,800.000)` on page 18 of FY2012 Q4, where what the point means is the owner's call, and
+  Atwater Kent's Class 100 Total of FY 05 and FY 07 on page 25 of FY2008 Q1, whose Opus second
+  read (`27[689],40[89]` and `250,[689][689]7`) holds ours, 279,409 and 250,997. The tie found
+  two published captions that drop a word the page prints (`31` for July 31 in eight cash grids of the labeled pages and 2,113 release rows in all,
   `Budget Revenues` under `Revised`), which the test pins. Section 8.3.
