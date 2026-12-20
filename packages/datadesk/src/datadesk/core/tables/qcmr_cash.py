@@ -42,7 +42,7 @@ from checkedtables.checks.dsl import (
     RowSum,
     declare,
 )
-from checkedtables.columns import ColumnSpec, Era, NumberFormat
+from checkedtables.columns import ColumnSpec, Era, Lane, NumberFormat
 from checkedtables.kinds import Density, ValueKind
 from checkedtables.lines import Line, PageLines, has_values, lines_text, page_lines
 from checkedtables.pages import BodyRule, PageRun, find_runs, only_run
@@ -646,6 +646,54 @@ def _starts_or_wraps(schema: RowSchema) -> Callable[[Line], bool]:
     return starts
 
 
+_JULY = "July"
+_REVISED = "Revised"
+
+
+def _whole_captions(cut: CutPages) -> CutPages:
+    """Return the cut with each caption given the word that its lane leaves off.
+
+    The first lane starts at the left edge of its values, and most grids print "July" left of
+    them, so the first month's caption holds "31" alone. Where "July" is the word right before
+    that "31" on its line, the caption takes it. The legacy revenue grids of FY2009 print
+    "Revised" over the budget's lane, on the line above the "Budget" that its caption starts at.
+    Where that line holds "Revised" alone over the lane, the caption takes it. No other caption
+    changes.
+    """
+    page = cut.pages[0]
+    lanes = {spec.name: lane for spec, lane in page.binding.columns if lane is not None}
+    captions = tuple(
+        (name, _whole_caption(name, caption, lanes[name], page.header))
+        for name, caption in page.binding.captions
+    )
+    first = replace(page, binding=replace(page.binding, captions=captions))
+    return replace(
+        cut, binding=replace(cut.binding, captions=captions), pages=(first, *cut.pages[1:])
+    )
+
+
+def _whole_caption(name: str, caption: str, lane: Lane, header: Sequence[Line]) -> str:
+    """Return the caption with the "July" or "Revised" that the page prints before it, if any."""
+    opening = caption.split(" ")[0]
+    found = [
+        (at, index)
+        for at, line in enumerate(header)
+        for index, word in enumerate(line.words)
+        if word.text == opening and word.box.x0 < lane.x1 and word.box.x1 > lane.x0
+    ]
+    if not found:
+        return caption
+    at, index = found[-1]
+    before = header[at].words[index - 1] if index else None
+    if name == "m01" and before is not None and before.text == _JULY and before.box.x1 <= lane.x0:
+        return f"{_JULY} {caption}"
+    above = header[at - 1].words if at else ()
+    over = [word.text for word in above if lane.x0 <= (word.box.x0 + word.box.x1) / 2 <= lane.x1]
+    if name == "budget" and over == [_REVISED]:
+        return f"{_REVISED} {caption}"
+    return caption
+
+
 def _read(
     ctx: ParseContext,
     table: str,
@@ -669,7 +717,7 @@ def _read(
     cut = cut_pages(Layout(table, eras, body), (lines,), ctx.period.end, positional)
     match cut:
         case CutPages():
-            pass
+            cut = _whole_captions(cut)
         case Finding():
             return Failed((cut,))
         case _:

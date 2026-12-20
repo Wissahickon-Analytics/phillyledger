@@ -744,9 +744,12 @@ def captions_over(table: Table, cut: CutPages, page: Page) -> dict[str, str]:
 
     The cutoff line of page 1 and page 2 ends in "Amounts in Millions", and 14 expense grids
     print that line again over their captions. FY2021 Q1 prints a line of numbers over its
-    expense captions, which no lane takes.
+    expense captions, which no lane takes. A word that ends left of the first lane, right
+    before a word of that lane on its line, is that lane's: most grids print "July" left of the
+    first month's values.
     """
     lanes = lanes_of(table, page)
+    first, (left_edge, _) = next(iter(lanes.items()))
     (cut_page,) = cut.pages
     header = cut_page.header
     units = [at for at, line in enumerate(header) if line.text.endswith("Amounts in Millions")]
@@ -755,7 +758,7 @@ def captions_over(table: Table, cut: CutPages, page: Page) -> dict[str, str]:
     ]
     words: dict[str, list[str]] = {name: [] for name in lanes}
     for line in captions:
-        for word in line.words:
+        for word, after in zip(line.words, (*line.words[1:], None), strict=True):
             overlaps = {
                 name: min(word.box.x1, right) - max(word.box.x0, left)
                 for name, (left, right) in lanes.items()
@@ -763,6 +766,8 @@ def captions_over(table: Table, cut: CutPages, page: Page) -> dict[str, str]:
             name = max(overlaps, key=lambda each: overlaps[each])
             if overlaps[name] > 0:
                 words[name].append(word.text)
+            elif after is not None and word.box.x1 <= left_edge < after.box.x1:
+                words[first].append(word.text)
     return {name: normalize_space(" ".join(texts)) for name, texts in words.items()}
 
 
@@ -784,7 +789,64 @@ def test_each_column_of_the_cash_tables_publishes_the_words_printed_over_it() ->
                 if name == "m01":
                     july[caption] += 1
         assert published == expected, edition
-    assert july == {"31": 136, "July 31": 64}
+    assert july == {"31": 0, "July 31": 200}
+
+
+def caption_of(table: Table, name: str) -> str:
+    (caption,) = [column.caption for column in table.columns if column.name == name]
+    return caption
+
+
+def header_words(cut: CutPages, text: str) -> list[Word]:
+    return [word for line in cut.pages[0].header for word in line.words if word.text == text]
+
+
+def built(result: ParseResult) -> Table:
+    assert isinstance(result, Parsed), result
+    (table,) = result.tables
+    return table
+
+
+JULY_LEFT_OF_ITS_VALUES = (
+    (edition_of("2012-03-31"), REVENUE),
+    (edition_of("2015-03-31"), EXPENSE),
+    (edition_of("2021-09-30"), EXPENSE),
+)
+
+
+def test_the_first_month_publishes_the_july_printed_left_of_its_values_and_no_other() -> None:
+    for edition, table in JULY_LEFT_OF_ITS_VALUES:
+        scan = SCAN_BY_EDITION.get(edition)
+        result = parsed(edition, table) if scan is None else scan_parsed(edition, table)
+        assert isinstance(result, Parsed)
+        assert caption_of(built(result), "m01") == "July 31", edition
+        (july,) = header_words(result.cuts[0], "July")
+        pages = list(pages_of(BY_EDITION[edition]) if scan is None else scan_pages(scan))
+        at = 1 if table == BALANCES else 0
+        pages[at] = without(pages[at], lambda word, july=july: word == july)
+        lost = Document(versions()[edition].sha256, tuple(pages))
+        assert caption_of(built(parse(table, lost, context(edition, table))), "m01") == "31"
+
+
+REVISED_BUDGET = tuple(
+    edition_of(end) for end in ("2008-09-30", "2008-12-31", "2009-03-31", "2009-06-30")
+)
+
+
+def test_the_fy2009_budget_publishes_the_revised_printed_over_it_and_no_other() -> None:
+    for edition in REVISED_BUDGET:
+        caption = caption_of(scan_table(edition, REVENUE), "budget")
+        assert caption == "Revised Budget Revenues", edition
+    assert caption_of(scan_table(LEGACY_Q4, REVENUE), "budget") == "Budget Revenues"
+    edition = edition_of("2008-12-31")
+    result = scan_parsed(edition, REVENUE)
+    assert isinstance(result, Parsed)
+    (revised,) = header_words(result.cuts[0], "Revised")
+    pages = list(scan_pages(SCAN_BY_EDITION[edition]))
+    pages[0] = without(pages[0], lambda word: word == revised)
+    lost = Document(versions()[edition].sha256, tuple(pages))
+    caption = caption_of(built(parse(REVENUE, lost, context(edition, REVENUE))), "budget")
+    assert caption == "Budget Revenues"
 
 
 def test_no_ink_is_lost_on_the_100_pages() -> None:

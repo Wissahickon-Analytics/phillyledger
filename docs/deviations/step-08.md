@@ -739,6 +739,13 @@ to `docs/plans/step-08.md`.
   `(2,800.000)` on page 18 of FY2012 Q4, where what the point means is the owner's call, and
   Atwater Kent's Class 100 Total of FY 05 and FY 07 on page 25 of FY2008 Q1, whose Opus second
   read (`27[689],40[89]` and `250,[689][689]7`) holds ours, 279,409 and 250,997. The tie found
-  two published captions that drop a word the page prints, which the test pins: `31` for July 31
-  in eight cash grids of the labeled pages and 2,113 release rows in all, and `Budget Revenues`
-  under `Revised`. Section 8.3.
+  two published captions that drop a word the page prints: `31` for July 31 in eight cash grids of
+  the labeled pages and 2,113 release rows in all, and `Budget Revenues` under `Revised`. Section
+  8.3.
+- **A cash caption takes the word its lane cuts off** (S8-I fix round). The first lane starts at
+  the left edge of its values, so the lane over July held `31` alone, and the legacy budget's
+  caption starts at `Budget`, below the `Revised` that FY2009 Q1 to Q4 print over it.
+  `core/tables/qcmr_cash.py` now gives the first month the `July` printed right before its `31`,
+  and the legacy budget the `Revised` printed alone over its lane on the line above. The labeled
+  tie holds every published caption to the page with no list of cut captions, and the caption
+  test of the 50 text editions holds `July 31` over each of their 200 first months. Section 8.3.

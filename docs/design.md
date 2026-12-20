@@ -6048,10 +6048,9 @@ published caption is the last words of what the page prints over the cell. The w
 must be a band (`Amounts in Millions`, `FISCAL YEAR 2012 YEAR TO DATE`), and the band, any year
 the caption names and the month of a month's caption must agree with the cell's period. Then the
 value must be ours. A blank read under a caption of the page's other grid stands for a cell our
-table does not publish. Four lists of the test are the only other freedom, each entry looked at
+table does not publish. Three lists of the test are the only other freedom, each entry looked at
 on the page: the headings the page prints that our table holds no row for (`REVENUES`, over the
-rows it names), the labels and the captions Textract reads otherwise (`V.P.` for `V. P.`), and the
-published captions that drop a word the page prints over the column (`31` for `July 31`).
+rows it names), and the labels and the captions Textract reads otherwise (`V.P.` for `V. P.`).
 
 The page that settles each provisional description of the QCMR tables is in
 `descriptions/qcmr.tsv` (step 8, S8-I, shape 17 of `docs/plans/step-08.md`). It holds one line for

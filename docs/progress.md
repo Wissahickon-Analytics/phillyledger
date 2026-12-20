@@ -803,6 +803,6 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   FY 07 on page 25 of FY2008 Q1, whose Opus second read holds ours. The tie found two published
   captions that drop a word the page prints: `31` over `July 31` in eight cash grids of FY2012
   Q3, FY2015 Q3 and FY2022 Q1 (2,113 release rows of 63 cash editions in all), and `Budget
-  Revenues` under `Revised` on page 61 of FY2009 Q2. The test pins both, and a fix changes
-  released files, so they are the owner's. No module under `src` changes. The owner's table of
+  Revenues` under `Revised` on page 61 of FY2009 Q2. The fix round makes
+  `core/tables/qcmr_cash.py` publish both as the page prints them. The owner's table of
   the 177 null readings is the lead's, for the five blocked gates.

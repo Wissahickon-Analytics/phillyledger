@@ -2014,18 +2014,6 @@ UNROWED_UNDERS = {
     ("qcmr:2021-09-30:none", 23, "Finance"): ("Finance-Disability-Reg #32 Payroll",),
     ("qcmr:2021-06-30:none", 23, "Finance"): ("Finance-Disability-Reg #32 Payroll",),
 }
-CUT_CAPTIONS = {
-    ("qcmr:2008-12-31:none", REVENUE, "budget"): ("Budget Revenues", "Revised Budget Revenues"),
-    **{
-        (edition, table, "m01"): ("31", "July 31")
-        for edition, tables in (
-            ("qcmr:2012-03-31:none", (REVENUE, EXPENSE, BALANCES)),
-            ("qcmr:2015-03-31:none", (REVENUE, EXPENSE, LIFECYCLE)),
-            ("qcmr:2021-09-30:none", (REVENUE, EXPENSE)),
-        )
-        for table in tables
-    },
-}
 LABELED_PAGES = {
     ("qcmr:2008-12-31:none", 61): (14, 217, 16),
     ("qcmr:2008-12-31:none", 62): (5, 60, 0),
@@ -2123,15 +2111,6 @@ def labeled_number(text: str) -> Decimal | None:
     return -number if found["sign"] else number
 
 
-def published_caption(row: ReleaseRow) -> str:
-    cut = CUT_CAPTIONS.get((row.edition_id, row.table, row.column))
-    if cut is None:
-        return unbroken(row.caption_printed)
-    published, printed = cut
-    assert row.caption_printed == published, (row, cut)
-    return printed
-
-
 def period_problems(full: str, band: re.Match[str] | None, row: ReleaseRow) -> list[str]:
     problems = []
     if band is not None:
@@ -2184,12 +2163,12 @@ def tie(
     tied: dict[str, list[tuple[str, re.Match[str] | None, ReleaseRow]]] = {}
     for full in glyph_texts(unbroken(f"{record['group_caption']} {caption}")):
         for row in cells:
-            ours = published_caption(row)
+            ours = unbroken(row.caption_printed)
             band = BAND.fullmatch(full[: -len(ours) - 1]) if full.endswith(f" {ours}") else None
             if full == ours or band is not None:
                 tied.setdefault(row.column, []).append((full, band, row))
     if not tied and record["value"] == "blank":
-        printed = {published_caption(row) for row in page if row.table != keys[0][0]}
+        printed = {unbroken(row.caption_printed) for row in page if row.table != keys[0][0]}
         assert unbroken(record["caption"]) in printed or caption in printed, f"{record}: no column"
         return Labeled(record, None)
     assert len(tied) == 1, f"{record}: columns {sorted(tied)}"
@@ -2261,9 +2240,6 @@ def test_each_labeled_qcmr_cell_is_released_under_its_label_and_captions() -> No
     assert set(TEXTRACT_LABELS) <= names
     captions = {(record["edition"], unbroken(record["caption"])) for record in records}
     assert set(TEXTRACT_CAPTIONS) <= captions
-    assert {
-        (each.row.edition_id, each.row.table, each.row.column) for each in ties if each.row
-    } >= set(CUT_CAPTIONS)
 
 
 def test_the_labeled_tie_fails_on_a_wrong_label_caption_or_value() -> None:
