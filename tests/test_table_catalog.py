@@ -410,7 +410,7 @@ def test_two_equal_descriptions_fail_the_catalog_rules() -> None:
 
 
 def test_every_table_of_the_catalog_keeps_the_catalog_rules() -> None:
-    assert [table.name for table in TABLES] == ["qcmr_positions", "bib_history"]
+    assert [table.name for table in TABLES] == ["qcmr_positions", "qcmr_obligations", "bib_history"]
     for table in TABLES:
         assert catalog_problems(table, fund_ids()) == [], table.name
 
@@ -427,6 +427,8 @@ def test_two_columns_of_one_table_never_share_a_description() -> None:
                 seen.add((table.name, era.name))
     assert seen == {
         ("qcmr_positions", "p1_ten_columns"),
+        ("qcmr_obligations", "nine"),
+        ("qcmr_obligations", "year_end"),
         ("bib_history", "five"),
         ("bib_history", "six"),
         ("bib_history", "seven"),

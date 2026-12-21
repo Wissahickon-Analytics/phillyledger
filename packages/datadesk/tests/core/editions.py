@@ -9,6 +9,7 @@ from checkedtables.words import Document
 from datadesk.core.checks.run import CheckedEdition, check_all
 from datadesk.core.context import ParsedDocument, RepoSnapshot
 from datadesk.core.parse_plan import ParseJob, parse_context, run_parse_job
+from datadesk.core.tables.catalog import entry
 from datadesk.core.tables.qcmr_positions import TABLE
 from datadesk.shell.gather import gather_repo
 
@@ -39,12 +40,12 @@ def checked_of(
     parsed: Sequence[ParsedDocument], snapshot: RepoSnapshot
 ) -> tuple[CheckedEdition, ...]:
     checked = check_all(parsed, snapshot)
-    given = {document.version.edition for document in parsed}
+    given = {(entry(document.table).dataset, document.version.edition) for document in parsed}
     for each in checked:
-        if each.version.edition not in given:
+        if (each.dataset, each.version.edition) not in given:
             assert each.parsed == (), each.version.edition
             assert "not_parsed" in {f.code for f in each.gate.findings}, each.version.edition
-    return tuple(each for each in checked if each.version.edition in given)
+    return tuple(each for each in checked if (each.dataset, each.version.edition) in given)
 
 
 def checked_editions(editions: Iterable[str]) -> tuple[CheckedEdition, ...]:

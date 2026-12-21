@@ -20,6 +20,7 @@ from packages.datadesk.tests.shell.canary import (
     fixture_reader,
     full_catalog,
     listed,
+    parse_the_served_tables_alone,
 )
 from packages.datadesk.tests.shell.fakes import DictCache, DictStore
 from packages.datadesk.tests.shell.test_fetch_command import Report
@@ -48,6 +49,11 @@ BOTH_EDITIONS = {
     "csv rows": EACH_EDITION,
     "parquet rows": EACH_EDITION,
 }
+
+
+@pytest.fixture(autouse=True)
+def served_tables(monkeypatch: pytest.MonkeyPatch) -> None:
+    parse_the_served_tables_alone(monkeypatch)
 
 
 def released(root: Path, served: list[Report], reader: PdfReader) -> Deps:

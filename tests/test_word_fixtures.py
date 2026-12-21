@@ -8,6 +8,7 @@ from pathlib import Path
 from types import ModuleType
 
 import pytest
+from packages.datadesk.tests.fixtures.o2 import RUNS as O2_RUNS
 from packages.datadesk.tests.fixtures.p1 import OLDER_RUNS, RUNS, SCAN_RUNS, TEXT_RUNS
 from packages.datadesk.tests.shell.fakes import DictCache, DictStore
 from tests.test_bib_history_rows import edition as bib_edition
@@ -136,7 +137,10 @@ def test_each_word_fixture_regenerates_byte_identical(tmp_path: Path) -> None:
 
 def test_each_word_fixture_is_the_text_render_fixture_writes_of_its_page() -> None:
     held = {series: held_fixtures(series) for series in ("qcmr", "bib")}
-    assert {series: len(names) for series, names in held.items()} == {"qcmr": 168, "bib": 146}
+    assert {series: len(names) for series, names in held.items()} == {
+        "qcmr": 168 + 103,
+        "bib": 146,
+    }
     assert sum(map(len, held.values())) == len(list(FIXTURES.glob("*.py")))
     for name, data in (held["qcmr"] | held["bib"]).items():
         module = fixture(name.removesuffix(".py"))
@@ -156,13 +160,24 @@ def assert_each_page_has_a_fixture_of_its_indexed_sha(pages: list[tuple[str, int
         assert [word.text for word in module.PAGE.words[:2]] == ["TABLE", "P-1"]
 
 
+def o2_fixtures() -> set[str]:
+    return {f"{stem(run.edition, page)}.py" for run in O2_RUNS for page in run.pages}
+
+
 def test_the_word_fixtures_are_the_p1_pages_of_the_50_text_runs_and_the_26_scans() -> None:
     pages = [*older_grid_pages(), *p1_pages(), *scan_pages()]
     assert (len(TEXT_RUNS), len(SCAN_RUNS)) == (50, 26)
-    assert sorted(f"{stem(edition, page)}.py" for edition, page, _ in pages) == sorted(
-        held_fixtures("qcmr")
-    )
-    assert len(held_text_fixtures()) == 116
+    p1 = sorted(f"{stem(edition, page)}.py" for edition, page, _ in pages)
+    assert p1 == sorted(set(held_fixtures("qcmr")) - o2_fixtures())
+    assert len(set(held_text_fixtures()) - o2_fixtures()) == 116
+
+
+def test_the_other_qcmr_word_fixtures_are_the_103_pages_of_table_o2() -> None:
+    assert len(o2_fixtures()) == 103
+    assert o2_fixtures() <= set(held_text_fixtures())
+    for name in o2_fixtures():
+        module = fixture(name.removesuffix(".py"))
+        assert module.PAGE.source.kind is SourceKind.TEXT_LAYER, name
 
 
 def test_each_p1_page_of_the_20_runs_has_a_fixture_of_its_indexed_sha() -> None:

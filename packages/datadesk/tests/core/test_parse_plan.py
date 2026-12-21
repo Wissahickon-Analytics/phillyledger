@@ -225,7 +225,9 @@ def test_plan_parse_gives_one_parse_job_for_each_current_version_and_table_of_it
     plan = plan_parse(ParseSnapshot(index, NONE, frozenset(), TOOL, frozenset()))
     assert plan.parse == (
         ParseJob(other, "qcmr_positions", (word_key(other, (), TOOL),)),
+        ParseJob(other, "qcmr_obligations", (word_key(other, (), TOOL),)),
         ParseJob(second, "qcmr_positions", (word_key(second, (), TOOL),)),
+        ParseJob(second, "qcmr_obligations", (word_key(second, (), TOOL),)),
     )
     assert [job.doc_sha256 for job in plan.extract] == [other, second]
     assert plan == ParsePlan(plan.extract, (), plan.parse, (), ())
@@ -257,6 +259,7 @@ def test_a_scan_is_read_from_its_archived_responses_alone(turn: Turn, degrees: i
     assert plan.parse == (
         ParseJob(SCAN_SHA, "qcmr_positions", (ocr_word_key(first), ocr_word_key(second))),
         ParseJob(SHA, "qcmr_positions", (text_key,)),
+        ParseJob(SHA, "qcmr_obligations", (text_key,)),
     )
     assert (plan.waiting, plan.ocr_missing) == ((), ())
     tool = f"{OCR_CONFIG};turn={degrees};words=1"
@@ -275,7 +278,10 @@ def test_a_scan_with_a_page_that_has_no_envelope_waits_and_every_other_file_is_p
         ParsedDocument(scan, "qcmr_positions", Document(SCAN_SHA, ()), Waiting((SECOND,))),
     )
     assert plan.ocr_missing == (SECOND,)
-    assert [job.doc_sha256 for job in plan.parse] == [SHA]
+    assert [(job.doc_sha256, job.table) for job in plan.parse] == [
+        (SHA, "qcmr_positions"),
+        (SHA, "qcmr_obligations"),
+    ]
     assert [job.doc_sha256 for job in plan.extract] == [SHA]
     assert plan.decode == ()
     none = plan_parse(ParseSnapshot(index, SCAN_RECORDS, frozenset(), TOOL, frozenset()))

@@ -299,16 +299,17 @@ QOBL-Q40	datadesk.core.registry.resolve	Sections resolve through table-scoped al
 QOBL-Q41	DATA:Registry	GROUP entity City Rep. / Commerce with members.
 QOBL-Q42	DATA:Registry	Table-scoped alias of Human Services, bounded to FY21.
 QOBL-Q43	checkedtables.text.parse_label	Trailing marks split off section headings.
+QOBL-Q44	datadesk.core.tables.qcmr_obligations.checks_for	The checks are declared, all exact: each printed difference, the departments to TOTAL GENERAL FUND and each department's components to it.
 QOBL-Q45	datadesk.core.tables.qcmr_obligations.parse	Body stops at TOTAL GENERAL FUND; single fund.
 QOBL-Q46	DATA:Registry	Central appropriation lines are entities with parent_id.
-QOBL-Q47	checkedtables.grammar.read_grammar	If O-2 nests italic components, the first run shows unknown or duplicate rows; no style rule is declared until then.
-QOBL-Q48	checkedtables.text.parse_label	Markers "(3)" to "(10)" split off as marks.
+QOBL-Q47	DATA:RowSchema	Each component row is a breakdown listed under its department with the years it prints; no rule reads a font, since FY2020 Q3 and Q4 print no bold (step 8, fact 16).
+QOBL-Q48	checkedtables.text.parse_label	Markers "(3)" to "(10)" split off as marks; a smaller "(1)" two spaces after its label seeds no lane (checkedtables.columns.lanes_from_values, FY2021 Q1 to Q3).
 QOBL-Q49	DATA:Registry	Two dated entities.
 QOBL-Q50	DATA:Registry	CPOC parent is the Managing Director.
 QOBL-Q51	checkedtables.rows.match_rows	A wrapped label joins the next row when that gives one candidate.
 QOBL-Q52	checkedtables.checks.engine.run_checks	Blank operand gives MISSING_OPERAND; never zero.
 QOBL-Q53	DATA:Registry	GROUP entity.
-QOBL-Q54	datadesk.core.tables.qcmr_obligations.parse	Row key keeps the printed line label beside the department, so two lines for one department stay distinct.
+QOBL-Q54	DATA:Registry	Each line a department prints apart, as Office of Innovation and Technology-911, is an entity of its own with that department as its parent, so its dept key differs.
 QOBL-Q55	checkedtables.text.split_line_prefix	Recap line numbers leave the line by the declared prefix.
 QOBL-Q56	checkedtables.checks.dsl.CheckSet	RowDifference declares budget minus projection.
 QOBL-Q57	DATA:MeasureSpec	MeasureSpec value_year offsets per column.

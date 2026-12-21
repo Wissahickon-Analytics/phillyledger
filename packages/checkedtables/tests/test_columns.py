@@ -122,6 +122,26 @@ def test_a_mark_beside_a_label_seeds_no_lane() -> None:
     assert lanes_from_values(text_lines("Class 100 Total")) == ()
 
 
+def test_a_smaller_mark_two_spaces_after_a_label_seeds_no_lane_and_a_value_of_one_size_does() -> (
+    None
+):
+    # QOBL-Q48
+    page = page_from_text("Planning  (1)    12     34\nParks            10     20", SHA, 1)
+    mark = page.words[1]
+    assert mark.text == "(1)"
+    small = replace(page, words=tuple(replace(w, size=6.0) if w is mark else w for w in page.words))
+    lines = page_lines(small).lines
+    assert [lane.x1 for lane in lanes_from_values(lines)] == [114.0, 156.0]
+    binding = bind_columns(
+        TWO, text_lines("Office           Budget Actual"), lanes_from_values(lines), ()
+    )
+    assert isinstance(binding, Binding)
+    row = cut_line(lines[0], binding, ())
+    assert [word.text for word in row.label_words] == ["Planning", "(1)"]
+    same = page_lines(page).lines
+    assert [lane.x1 for lane in lanes_from_values(same)] == [78.0, 114.0, 156.0]
+
+
 def test_a_dollar_sign_and_a_raised_mark_cut_into_the_cell_of_their_number() -> None:
     # VAL-Q28
     page = page_from_text("         Money\nTax      $ 2.8 1", SHA, 1)

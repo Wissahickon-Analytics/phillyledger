@@ -1,0 +1,219 @@
+[[acknowledgment]]
+id = "qcmr-obligations-fy2014-q3-first-judicial-district-ytd-target"
+kind = "source_arithmetic"
+reason = "On page 26, First Judicial District prints 79,261,835 as its year-to-date target, and its four courts under it add to 79,261,836, a residual of -1 (fact 15 of docs/plans/step-08.md)."
+reviewed_by = "S8-B"
+reviewed_on = 2026-12-15
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "0edf29b301d57421afa3f2fbb9b559f44079db62c88f384fcd7b0b193609ad5d"
+  check = "components_add_up"
+  table = "qcmr_obligations"
+  row = "dept=phl_dept_first_judicial_district"
+  column = "ytd_target"
+  residual = "-1"
+  page = 26
+  operands = [
+    ["qcmr_obligations", "dept=phl_dept_first_judicial_district", "ytd_target", "79261835"],
+    ["qcmr_obligations", "dept=phl_dept_first_judicial_district|line=common_pleas_court", "ytd_target", "54197345"],
+    ["qcmr_obligations", "dept=phl_dept_first_judicial_district|line=municipal_court", "ytd_target", "6745844"],
+    ["qcmr_obligations", "dept=phl_dept_first_judicial_district|line=office_of_court_administrator", "ytd_target", "14145790"],
+    ["qcmr_obligations", "dept=phl_dept_first_judicial_district|line=traffic_court", "ytd_target", "4172857"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-obligations-fy2014-q3-first-judicial-district-ytd-variance"
+kind = "source_arithmetic"
+reason = "On page 26, First Judicial District prints 2,064,576 as its year-to-date (over) under target, and its four courts under it add to 2,064,577, a residual of -1 (fact 15 of docs/plans/step-08.md)."
+reviewed_by = "S8-B"
+reviewed_on = 2026-12-15
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "0edf29b301d57421afa3f2fbb9b559f44079db62c88f384fcd7b0b193609ad5d"
+  check = "components_add_up"
+  table = "qcmr_obligations"
+  row = "dept=phl_dept_first_judicial_district"
+  column = "ytd_variance"
+  residual = "-1"
+  page = 26
+  operands = [
+    ["qcmr_obligations", "dept=phl_dept_first_judicial_district", "ytd_variance", "2064576"],
+    ["qcmr_obligations", "dept=phl_dept_first_judicial_district|line=common_pleas_court", "ytd_variance", "1256302"],
+    ["qcmr_obligations", "dept=phl_dept_first_judicial_district|line=municipal_court", "ytd_variance", "126328"],
+    ["qcmr_obligations", "dept=phl_dept_first_judicial_district|line=office_of_court_administrator", "ytd_variance", "271791"],
+    ["qcmr_obligations", "dept=phl_dept_first_judicial_district|line=traffic_court", "ytd_variance", "410156"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-obligations-fy2014-q3-total-general-fund-ytd-target"
+kind = "source_arithmetic"
+reason = "On page 27, TOTAL GENERAL FUND prints 3,222,284,053 as its year-to-date target, and the 68 department rows above it add to 3,222,284,052, a residual of +1 (fact 15 of docs/plans/step-08.md)."
+reviewed_by = "S8-B"
+reviewed_on = 2026-12-15
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "0edf29b301d57421afa3f2fbb9b559f44079db62c88f384fcd7b0b193609ad5d"
+  check = "departments_add_up"
+  table = "qcmr_obligations"
+  row = "line=total_general_fund"
+  column = "ytd_target"
+  residual = "1"
+  page = 27
+  operands = [
+    ["qcmr_obligations", "line=total_general_fund", "ytd_target", "3222284053"],
+    ["qcmr_obligations", "dept=phl_dept_art_museum", "ytd_target", "2550000"],
+    ["qcmr_obligations", "dept=phl_dept_atwater_kent_museum", "ytd_target", "227391"],
+    ["qcmr_obligations", "dept=phl_dept_auditing_city_controllers_office", "ytd_target", "5772298"],
+    ["qcmr_obligations", "dept=phl_dept_board_of_ethics", "ytd_target", "648236"],
+    ["qcmr_obligations", "dept=phl_dept_board_of_revision_of_taxes", "ytd_target", "1018190"],
+    ["qcmr_obligations", "dept=phl_dept_city_commissioners_election_board", "ytd_target", "6256666"],
+    ["qcmr_obligations", "dept=phl_dept_city_council", "ytd_target", "10350000"],
+    ["qcmr_obligations", "dept=phl_dept_city_planning_commission", "ytd_target", "1665132"],
+    ["qcmr_obligations", "dept=phl_dept_city_representative", "ytd_target", "711716"],
+    ["qcmr_obligations", "dept=phl_dept_city_treasurer", "ytd_target", "657149"],
+    ["qcmr_obligations", "dept=phl_dept_civil_service_commission", "ytd_target", "129133"],
+    ["qcmr_obligations", "dept=phl_dept_commerce", "ytd_target", "2160640"],
+    ["qcmr_obligations", "dept=phl_dept_commerce_convention_center_subsidy", "ytd_target", "15000000"],
+    ["qcmr_obligations", "dept=phl_dept_commerce_economic_stimulus", "ytd_target", "1294448"],
+    ["qcmr_obligations", "dept=phl_dept_district_attorney", "ytd_target", "23228867"],
+    ["qcmr_obligations", "dept=phl_dept_finance", "ytd_target", "13250546"],
+    ["qcmr_obligations", "dept=phl_dept_finance_community_college_subsidy", "ytd_target", "26409207"],
+    ["qcmr_obligations", "dept=phl_dept_finance_employee_benefits", "ytd_target", "1094239556"],
+    ["qcmr_obligations", "dept=phl_dept_finance_hero_scholarship_awards", "ytd_target", "18000"],
+    ["qcmr_obligations", "dept=phl_dept_finance_refunds", "ytd_target", "100000"],
+    ["qcmr_obligations", "dept=phl_dept_finance_school_district_contribution", "ytd_target", "114050100"],
+    ["qcmr_obligations", "dept=phl_dept_finance_witness_fees", "ytd_target", "66340"],
+    ["qcmr_obligations", "dept=phl_dept_fire", "ytd_target", "179358802"],
+    ["qcmr_obligations", "dept=phl_dept_first_judicial_district", "ytd_target", "79261835"],
+    ["qcmr_obligations", "dept=phl_dept_fleet_management", "ytd_target", "39877320"],
+    ["qcmr_obligations", "dept=phl_dept_fleet_vehicle_lease_purchase", "ytd_target", "8675113"],
+    ["qcmr_obligations", "dept=phl_dept_free_library", "ytd_target", "26631422"],
+    ["qcmr_obligations", "dept=phl_dept_historical_commission", "ytd_target", "280815"],
+    ["qcmr_obligations", "dept=phl_dept_human_relations_commission", "ytd_target", "2013747"],
+    ["qcmr_obligations", "dept=phl_dept_human_services", "ytd_target", "87578385"],
+    ["qcmr_obligations", "dept=phl_dept_l_and_i_board_of_building_standards", "ytd_target", "47509"],
+    ["qcmr_obligations", "dept=phl_dept_l_and_i_board_of_l_and_i_review", "ytd_target", "100868"],
+    ["qcmr_obligations", "dept=phl_dept_l_and_i_zoning_board_of_adjustment", "ytd_target", "257116"],
+    ["qcmr_obligations", "dept=phl_dept_labor_mayors_office_of", "ytd_target", "387251"],
+    ["qcmr_obligations", "dept=phl_dept_law", "ytd_target", "10405422"],
+    ["qcmr_obligations", "dept=phl_dept_licenses_and_inspections", "ytd_target", "17956360"],
+    ["qcmr_obligations", "dept=phl_dept_managing_director_legal_services", "ytd_target", "39572001"],
+    ["qcmr_obligations", "dept=phl_dept_managing_directors_office", "ytd_target", "26694620"],
+    ["qcmr_obligations", "dept=phl_dept_mayors_office", "ytd_target", "1297971"],
+    ["qcmr_obligations", "dept=phl_dept_mayors_office_of_transportation_and_utilities", "ytd_target", "591613"],
+    ["qcmr_obligations", "dept=phl_dept_mayors_office_scholarships", "ytd_target", "200000"],
+    ["qcmr_obligations", "dept=phl_dept_mural_arts_program", "ytd_target", "1235742"],
+    ["qcmr_obligations", "dept=phl_dept_office_of_arts_and_culture", "ytd_target", "2537975"],
+    ["qcmr_obligations", "dept=phl_dept_office_of_behavioral_health_and_intellectual_dis", "ytd_target", "13357094"],
+    ["qcmr_obligations", "dept=phl_dept_office_of_homeless_services", "ytd_target", "41068270"],
+    ["qcmr_obligations", "dept=phl_dept_office_of_housing_and_community_development", "ytd_target", "2982000"],
+    ["qcmr_obligations", "dept=phl_dept_office_of_human_resources", "ytd_target", "4125625"],
+    ["qcmr_obligations", "dept=phl_dept_office_of_innovation_and_technology", "ytd_target", "60483029"],
+    ["qcmr_obligations", "dept=phl_dept_office_of_property_assessment", "ytd_target", "9849147"],
+    ["qcmr_obligations", "dept=phl_dept_office_of_the_inspector_general", "ytd_target", "1050784"],
+    ["qcmr_obligations", "dept=phl_dept_parks_and_recreation", "ytd_target", "39032528"],
+    ["qcmr_obligations", "dept=phl_dept_police", "ytd_target", "414142357"],
+    ["qcmr_obligations", "dept=phl_dept_prisons", "ytd_target", "204037007"],
+    ["qcmr_obligations", "dept=phl_dept_procurement", "ytd_target", "3032486"],
+    ["qcmr_obligations", "dept=phl_dept_public_health", "ytd_target", "94235505"],
+    ["qcmr_obligations", "dept=phl_dept_public_property", "ytd_target", "27322547"],
+    ["qcmr_obligations", "dept=phl_dept_public_property_septa_subsidy", "ytd_target", "50209300"],
+    ["qcmr_obligations", "dept=phl_dept_public_property_space_rentals", "ytd_target", "19074779"],
+    ["qcmr_obligations", "dept=phl_dept_public_property_utilities", "ytd_target", "30237215"],
+    ["qcmr_obligations", "dept=phl_dept_records", "ytd_target", "3007393"],
+    ["qcmr_obligations", "dept=phl_dept_register_of_wills", "ytd_target", "2409154"],
+    ["qcmr_obligations", "dept=phl_dept_revenue", "ytd_target", "13793889"],
+    ["qcmr_obligations", "dept=phl_dept_sheriff", "ytd_target", "12580226"],
+    ["qcmr_obligations", "dept=phl_dept_sinking_fund_commission", "ytd_target", "201826193"],
+    ["qcmr_obligations", "dept=phl_dept_streets", "ytd_target", "24275557"],
+    ["qcmr_obligations", "dept=phl_dept_streets_sanitation", "ytd_target", "74386947"],
+    ["qcmr_obligations", "dept=phl_dept_youth_commission", "ytd_target", "56692"],
+    ["qcmr_obligations", "dept=phl_finance_indemnities", "ytd_target", "30942826"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-obligations-fy2014-q3-total-general-fund-ytd-variance"
+kind = "source_arithmetic"
+reason = "On page 27, TOTAL GENERAL FUND prints 42,846,313 as its year-to-date (over) under target, and the 68 department rows above it add to 42,846,312, a residual of +1 (fact 15 of docs/plans/step-08.md)."
+reviewed_by = "S8-B"
+reviewed_on = 2026-12-15
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "0edf29b301d57421afa3f2fbb9b559f44079db62c88f384fcd7b0b193609ad5d"
+  check = "departments_add_up"
+  table = "qcmr_obligations"
+  row = "line=total_general_fund"
+  column = "ytd_variance"
+  residual = "1"
+  page = 27
+  operands = [
+    ["qcmr_obligations", "line=total_general_fund", "ytd_variance", "42846313"],
+    ["qcmr_obligations", "dept=phl_dept_art_museum", "ytd_variance", "0"],
+    ["qcmr_obligations", "dept=phl_dept_atwater_kent_museum", "ytd_variance", "0"],
+    ["qcmr_obligations", "dept=phl_dept_auditing_city_controllers_office", "ytd_variance", "425568"],
+    ["qcmr_obligations", "dept=phl_dept_board_of_ethics", "ytd_variance", "112406"],
+    ["qcmr_obligations", "dept=phl_dept_board_of_revision_of_taxes", "ytd_variance", "259873"],
+    ["qcmr_obligations", "dept=phl_dept_city_commissioners_election_board", "ytd_variance", "426608"],
+    ["qcmr_obligations", "dept=phl_dept_city_council", "ytd_variance", "249014"],
+    ["qcmr_obligations", "dept=phl_dept_city_planning_commission", "ytd_variance", "55450"],
+    ["qcmr_obligations", "dept=phl_dept_city_representative", "ytd_variance", "10460"],
+    ["qcmr_obligations", "dept=phl_dept_city_treasurer", "ytd_variance", "-6198"],
+    ["qcmr_obligations", "dept=phl_dept_civil_service_commission", "ytd_variance", "-2516"],
+    ["qcmr_obligations", "dept=phl_dept_commerce", "ytd_variance", "66738"],
+    ["qcmr_obligations", "dept=phl_dept_commerce_convention_center_subsidy", "ytd_variance", "0"],
+    ["qcmr_obligations", "dept=phl_dept_commerce_economic_stimulus", "ytd_variance", "0"],
+    ["qcmr_obligations", "dept=phl_dept_district_attorney", "ytd_variance", "282031"],
+    ["qcmr_obligations", "dept=phl_dept_finance", "ytd_variance", "773353"],
+    ["qcmr_obligations", "dept=phl_dept_finance_community_college_subsidy", "ytd_variance", "0"],
+    ["qcmr_obligations", "dept=phl_dept_finance_employee_benefits", "ytd_variance", "0"],
+    ["qcmr_obligations", "dept=phl_dept_finance_hero_scholarship_awards", "ytd_variance", "0"],
+    ["qcmr_obligations", "dept=phl_dept_finance_refunds", "ytd_variance", "0"],
+    ["qcmr_obligations", "dept=phl_dept_finance_school_district_contribution", "ytd_variance", "0"],
+    ["qcmr_obligations", "dept=phl_dept_finance_witness_fees", "ytd_variance", "0"],
+    ["qcmr_obligations", "dept=phl_dept_fire", "ytd_variance", "-3058538"],
+    ["qcmr_obligations", "dept=phl_dept_first_judicial_district", "ytd_variance", "2064576"],
+    ["qcmr_obligations", "dept=phl_dept_fleet_management", "ytd_variance", "-950144"],
+    ["qcmr_obligations", "dept=phl_dept_fleet_vehicle_lease_purchase", "ytd_variance", "-269236"],
+    ["qcmr_obligations", "dept=phl_dept_free_library", "ytd_variance", "91603"],
+    ["qcmr_obligations", "dept=phl_dept_historical_commission", "ytd_variance", "31384"],
+    ["qcmr_obligations", "dept=phl_dept_human_relations_commission", "ytd_variance", "751593"],
+    ["qcmr_obligations", "dept=phl_dept_human_services", "ytd_variance", "8895700"],
+    ["qcmr_obligations", "dept=phl_dept_l_and_i_board_of_building_standards", "ytd_variance", "3628"],
+    ["qcmr_obligations", "dept=phl_dept_l_and_i_board_of_l_and_i_review", "ytd_variance", "7677"],
+    ["qcmr_obligations", "dept=phl_dept_l_and_i_zoning_board_of_adjustment", "ytd_variance", "-14848"],
+    ["qcmr_obligations", "dept=phl_dept_labor_mayors_office_of", "ytd_variance", "61595"],
+    ["qcmr_obligations", "dept=phl_dept_law", "ytd_variance", "-853532"],
+    ["qcmr_obligations", "dept=phl_dept_licenses_and_inspections", "ytd_variance", "1110313"],
+    ["qcmr_obligations", "dept=phl_dept_managing_director_legal_services", "ytd_variance", "-74066"],
+    ["qcmr_obligations", "dept=phl_dept_managing_directors_office", "ytd_variance", "-881738"],
+    ["qcmr_obligations", "dept=phl_dept_mayors_office", "ytd_variance", "-2396038"],
+    ["qcmr_obligations", "dept=phl_dept_mayors_office_of_transportation_and_utilities", "ytd_variance", "-56501"],
+    ["qcmr_obligations", "dept=phl_dept_mayors_office_scholarships", "ytd_variance", "0"],
+    ["qcmr_obligations", "dept=phl_dept_mural_arts_program", "ytd_variance", "-13301"],
+    ["qcmr_obligations", "dept=phl_dept_office_of_arts_and_culture", "ytd_variance", "0"],
+    ["qcmr_obligations", "dept=phl_dept_office_of_behavioral_health_and_intellectual_dis", "ytd_variance", "211616"],
+    ["qcmr_obligations", "dept=phl_dept_office_of_homeless_services", "ytd_variance", "58072"],
+    ["qcmr_obligations", "dept=phl_dept_office_of_housing_and_community_development", "ytd_variance", "0"],
+    ["qcmr_obligations", "dept=phl_dept_office_of_human_resources", "ytd_variance", "255675"],
+    ["qcmr_obligations", "dept=phl_dept_office_of_innovation_and_technology", "ytd_variance", "6649403"],
+    ["qcmr_obligations", "dept=phl_dept_office_of_property_assessment", "ytd_variance", "2236856"],
+    ["qcmr_obligations", "dept=phl_dept_office_of_the_inspector_general", "ytd_variance", "10247"],
+    ["qcmr_obligations", "dept=phl_dept_parks_and_recreation", "ytd_variance", "-1353706"],
+    ["qcmr_obligations", "dept=phl_dept_police", "ytd_variance", "8431533"],
+    ["qcmr_obligations", "dept=phl_dept_prisons", "ytd_variance", "19276755"],
+    ["qcmr_obligations", "dept=phl_dept_procurement", "ytd_variance", "80996"],
+    ["qcmr_obligations", "dept=phl_dept_public_health", "ytd_variance", "382403"],
+    ["qcmr_obligations", "dept=phl_dept_public_property", "ytd_variance", "-3233346"],
+    ["qcmr_obligations", "dept=phl_dept_public_property_septa_subsidy", "ytd_variance", "697300"],
+    ["qcmr_obligations", "dept=phl_dept_public_property_space_rentals", "ytd_variance", "233604"],
+    ["qcmr_obligations", "dept=phl_dept_public_property_utilities", "ytd_variance", "37162"],
+    ["qcmr_obligations", "dept=phl_dept_records", "ytd_variance", "136790"],
+    ["qcmr_obligations", "dept=phl_dept_register_of_wills", "ytd_variance", "38492"],
+    ["qcmr_obligations", "dept=phl_dept_revenue", "ytd_variance", "-742204"],
+    ["qcmr_obligations", "dept=phl_dept_sheriff", "ytd_variance", "0"],
+    ["qcmr_obligations", "dept=phl_dept_sinking_fund_commission", "ytd_variance", "0"],
+    ["qcmr_obligations", "dept=phl_dept_streets", "ytd_variance", "3104440"],
+    ["qcmr_obligations", "dept=phl_dept_streets_sanitation", "ytd_variance", "-768690"],
+    ["qcmr_obligations", "dept=phl_dept_youth_commission", "ytd_variance", "0"],
+    ["qcmr_obligations", "dept=phl_finance_indemnities", "ytd_variance", "0"],
+  ]

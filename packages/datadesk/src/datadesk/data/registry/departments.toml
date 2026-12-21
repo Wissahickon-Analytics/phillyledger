@@ -173,11 +173,13 @@ names = [
   { value = "Mayor's Office", first_fy = 2014 },
 ]
 
+# Table O-2 prints the name of FY2021 from FY2015, and Table P-1 its own abbreviation in FY2014
+# to FY2020, an alias of P-1 (F049).
 [[department]]
 id = "phl_dept_mayors_office_of_community_empowerment_and_oppo"
 names = [
   { value = "Mayor's Office of Comm. Svcs.", last_fy = 2013 },
-  { value = "Mayor's Off. of Comm Empowerment/Oppor.", first_fy = 2014, last_fy = 2020 },
+  { value = "Mayor's Office-Comm. Empowerment & Opp.", first_fy = 2014, last_fy = 2020, tables = ["qcmr_obligations"] },
   { value = "Mayor's Office-Comm. Empowerment & Opp.", first_fy = 2021 },
 ]
 
@@ -188,9 +190,12 @@ names = [
   { value = "Mayor's Office of Transportation & Utilities", first_fy = 2014 },
 ]
 
+# Table O-2 prints the whole name, and Table P-1 an abbreviation, an alias of P-1 (F049).
 [[department]]
 id = "phl_dept_neighborhood_community_action_centers"
-names = [{ value = "Mayor's Office-Neighborhood Comm. Act. Ctrs." }]
+names = [
+  { value = "Mayor's Office-Neighborhood Community Action Centers", tables = ["qcmr_obligations"] },
+]
 
 [[department]]
 id = "phl_dept_mural_arts_program"
@@ -204,11 +209,14 @@ names = [
   { value = "Creative Philadelphia", first_fy = 2026 },
 ]
 
+# Table O-2 prints Intellectual from FY2014 and Office from FY2017, and Table P-1 its own
+# abbreviation in FY2014 to FY2020, an alias of P-1 (F049).
 [[department]]
 id = "phl_dept_office_of_behavioral_health_and_intellectual_dis"
 names = [
   { value = "Off. of Behavioral Hlth/Mental Retard. Svcs.", last_fy = 2013 },
-  { value = "Office of Behavioral Hlth/Intel. disAbility", first_fy = 2014, last_fy = 2020 },
+  { value = "Off. of Behavioral Hlth & Intellectual disAbility", first_fy = 2014, last_fy = 2016, tables = ["qcmr_obligations"] },
+  { value = "Office of Behavioral Hlth & Intellectual disAbility", first_fy = 2017, last_fy = 2020, tables = ["qcmr_obligations"] },
   { value = "Office of Behavioral Hlth & Intellectual disAbility", first_fy = 2021 },
 ]
 
@@ -373,9 +381,10 @@ names = [{ value = "Zoning Code Commission" }]
 # in every text book, and docs/evidence/labeled/bib_history_departments.tsv lists them with their
 # pages (shape 9 of docs/plans/bib-obligation-history.md).
 
+# Table O-2 prints Art Museum Subsidy (F049).
 [[department]]
 id = "phl_dept_art_museum"
-names = [{ value = "Art Museum" }]
+names = [{ value = "Art Museum Subsidy", tables = ["qcmr_obligations"] }, { value = "Art Museum" }]
 
 [[department]]
 id = "phl_dept_sinking_fund_commission"
@@ -570,3 +579,29 @@ parents = [{ value = "phl_dept_managing_directors_office" }]
 id = "phl_managing_director_public_safety"
 names = [{ value = "Managing Director-Public Safety", first_fy = 2025 }]
 parents = [{ value = "phl_dept_managing_directors_office" }]
+
+# Lines that Table O-2 alone prints, each a reserve that Finance administers. One line is one
+# entity while its adopted, target and projected budgets carry from one edition to the next.
+[[department]]
+id = "phl_finance_federal_grant_reserve"
+names = [{ value = "Finance-Federal Grant Reserve", first_fy = 2018, last_fy = 2021 }]
+parents = [{ value = "phl_dept_finance" }]
+
+[[department]]
+id = "phl_finance_recession_reserve"
+names = [
+  { value = "Finance-Recession Reserve and Reopening", first_fy = 2022, last_fy = 2022 },
+  { value = "Finance-Recession and Inflation Reserve and Reopening", first_fy = 2023, last_fy = 2024 },
+]
+parents = [{ value = "phl_dept_finance" }]
+
+# FY2025 Q1 prints Finance-Grant Match and Q4 Finance-Federal Uncertainty, aliases of their
+# files: Q2 takes Q1's projection of 15,000,000 as its target, and Q4 prints Q3's target of
+# 95,000,000.
+[[department]]
+id = "phl_finance_federal_reserve"
+names = [
+  { value = "Finance-Grant Match and Federal Reserve", first_fy = 2025, last_fy = 2025 },
+  { value = "Finance-Federal Reserve", first_fy = 2026 },
+]
+parents = [{ value = "phl_dept_finance" }]

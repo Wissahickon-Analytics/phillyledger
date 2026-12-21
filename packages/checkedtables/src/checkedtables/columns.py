@@ -15,6 +15,7 @@ from checkedtables.text import normalize_space
 from checkedtables.words import Rule, Word
 
 _VERTICAL = 1.0
+_PAREN_MARK = compile(r"\(\d{1,2}\)")
 
 
 @dataclass(frozen=True, slots=True)
@@ -161,8 +162,8 @@ class Binding:
     captions : tuple[tuple[str, str], ...]
         Each column that `bind_columns` bound by caption, in declared order, with the caption
         it prints: its band's words on the header lines that its group regex matches, then its
-        lane's words from the first header line that its caption regex matches to the last.
-        Empty from `bind_by_position`.
+        lane's words from the first header line that its caption regex matches to the last, a
+        word over two lanes in the one it overlaps most. Empty from `bind_by_position`.
     """
 
     era: str
@@ -222,9 +223,10 @@ def lanes_from_values(body: Sequence[Line]) -> tuple[Lane, ...]:
     open run holds one, unless it is a raised digit after the word before it, which `lex_cell`
     reads as a mark. So two amounts that stand close are two cells, and "$ 2.8 1" with a raised
     mark is one (VAL-Q28). A mark beside a label, such as the "(1)" about 2 points after "Human
-    Services", is in the label's run and seeds no lane (QPOS-Q11). Sorted, a right edge joins
-    the open lane when it is within the median height of the cells of the lane's first edge,
-    so lanes never chain.
+    Services", is in the label's run and seeds no lane (QPOS-Q11). A lone "(1)" set smaller
+    than the lettered word before it is a mark too and seeds no lane, though it prints nearly 7
+    points after its label (QOBL-Q48). Sorted, a right edge joins the open lane when it is
+    within the median height of the cells of the lane's first edge, so lanes never chain.
 
     Parameters
     ----------
@@ -365,6 +367,7 @@ def bind_columns(
             chosen,
             header,
             lane,
+            named,
             _band_caption(chosen, header, band) if bands else _text(chosen, places),
         )
     missing = [
@@ -491,12 +494,32 @@ def _seeds(line: Line) -> list[Box]:
             runs.append([word])
     return [
         Box.around(word.box for word in run)
-        for run in runs
+        for before, run in zip((None, *runs), runs, strict=False)
         if any(word in values for word in run)
         and not any(
             word not in values and any(glyph.isalpha() for glyph in word.text) for word in run
         )
+        and not (before is not None and _is_small_mark(before[-1], run))
     ]
+
+
+def _is_small_mark(before: Word, run: Sequence[Word]) -> bool:
+    """Return whether a run is a label's mark, such as "(1)", printed smaller than the label.
+
+    The run is one word, a number of one or two digits in parentheses, and the word before it
+    holds a letter and prints in a larger size. A value prints in the size of its row's label,
+    so a value "(1)" after a label keeps its lane.
+    """
+    match run:
+        case [mark] if _PAREN_MARK.fullmatch(mark.text):
+            return (
+                any(glyph.isalpha() for glyph in before.text)
+                and mark.size is not None
+                and before.size is not None
+                and mark.size < before.size
+            )
+        case _:
+            return False
 
 
 def _joined(rules: Sequence[Rule]) -> list[tuple[float, float, float]]:
@@ -538,18 +561,34 @@ def _caption(header: Sequence[Line], holds: Callable[[Word], bool]) -> str:
     )
 
 
+def _most(lane: Lane, lanes: Sequence[Lane]) -> Callable[[Word], bool]:
+    """Return the test that a word overlaps `lane` most of all `lanes`, the leftmost on a tie."""
+
+    def overlap(word: Word, other: Lane) -> float:
+        return min(word.box.x1, other.x1) - max(word.box.x0, other.x0)
+
+    return lambda word: (
+        overlap(word, lane) > 0 and lane == max(lanes, key=lambda other: overlap(word, other))
+    )
+
+
 def _printed_caption(
-    column: ColumnSpec, header: Sequence[Line], lane: Lane, group: str | None
+    column: ColumnSpec,
+    header: Sequence[Line],
+    lane: Lane,
+    lanes: Sequence[Lane],
+    group: str | None,
 ) -> str:
     """Return the caption a bound column prints, from the header lines that its regexes match.
 
     The words of the column's group come first, then the lane's words from the first line that
     the caption regex matches to the last header line. So a fiscal year printed across several
     groups is left out, and the month and year printed under "MONTH OF" stay in (MCITY-Q11,
-    MCITY-Q12).
+    MCITY-Q12). A word that overlaps two lanes is in the one it overlaps most, so a caption word
+    that runs 1.4 points into the next lane stays out of it, as in Table O-2 of FY2014 Q3.
     """
     first, _ = _matched_lines(column.caption, header, _over(lane))
-    own = _caption(header[first:], _over(lane))
+    own = _caption(header[first:], _most(lane, lanes))
     return own if group is None else f"{group} {own}"
 
 
