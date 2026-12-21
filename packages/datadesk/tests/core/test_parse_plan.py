@@ -7,8 +7,8 @@ from typing import Any
 import pytest
 
 from checkedtables.kinds import SourceKind
-from checkedtables.records import CellRecords
-from checkedtables.refs import Sha256
+from checkedtables.records import CellRecords, CorrectedReading, ReviewedReading
+from checkedtables.refs import Box, Sha256
 from checkedtables.table import RowKey, RowKind, Severity
 from checkedtables.words import Document
 from datadesk.core import parse_plan
@@ -35,9 +35,18 @@ from datadesk.core.parse_plan import (
     run_parse_job,
     word_key,
 )
-from datadesk.core.records import RecordsFile, RepoRecords, TablePages, Turn, WordSourcePlan
+from datadesk.core.records import (
+    EditionNote,
+    NoteKind,
+    RecordsFile,
+    RepoRecords,
+    TablePages,
+    Turn,
+    WordSourcePlan,
+)
 from datadesk.core.registry.model import Registry
 from datadesk.core.rowschemas import RowSchemaSource, RowSource, SchemaLabels, schema_for
+from datadesk.core.tables.catalog import entry
 
 SHA = Sha256("5f238d579d4c1d7e2b3a4f5e6d7c8b9a0f1e2d3c4b5a69788796a5b4c3d2e1f0")
 OTHER_SHA = Sha256("cbddaf2f9d4c1d7e2b3a4f5e6d7c8b9a0f1e2d3c4b5a69788796a5b4c3d2e1f0")
@@ -294,3 +303,71 @@ def test_a_parse_context_holds_the_table_pages_records_of_its_file_alone() -> No
     scan = parse_context(ParseJob(SCAN_SHA, "qcmr_positions", ()), repo)
     assert scan.table_pages == (SCAN_PAGES,)
     assert parse_context(JOB, repo).table_pages == (other,)
+
+
+def test_a_parse_context_holds_the_notes_readings_and_pages_of_its_own_table_alone() -> None:
+    box = Box(1.0, 2.0, 3.0, 4.0)
+
+    def records_of(table: str) -> tuple[TablePages, EditionNote, ReviewedReading, CorrectedReading]:
+        return (
+            replace(SCAN_PAGES, id=f"{table}_pages", table=table),
+            EditionNote(f"{table}_note", NoteKind.BLANK_CELL, SCAN_SHA, table, 34, "X", "y", "r"),
+            ReviewedReading(
+                f"{table}_read", SCAN_SHA, table, 34, box, SourceKind.OCR, "1", "1", "r"
+            ),
+            CorrectedReading(
+                f"{table}_fix", SCAN_SHA, table, 34, box, "63", "53", "ink", "owner", date.min
+            ),
+        )
+
+    p1_pages, p1_note, p1_read, p1_fix = records_of("qcmr_positions")
+    cash_pages, cash_note, cash_read, cash_fix = records_of("qcmr_cash")
+    file = RecordsFile(
+        SCAN_EDITION.stem(),
+        (SCAN_SOURCE,),
+        (p1_pages, cash_pages),
+        (p1_note, cash_note),
+        (p1_read, cash_fix, cash_read, p1_fix),
+    )
+    repo = replace(REPO, index=scan_index(), records=RepoRecords((file,)))
+    p1 = parse_context(ParseJob(SCAN_SHA, "qcmr_positions", ()), repo)
+    cash = parse_context(ParseJob(SCAN_SHA, "qcmr_cash", ()), repo)
+    assert (p1.table_pages, p1.notes, p1.cell_records.readings) == (
+        (p1_pages,),
+        (p1_note,),
+        (p1_read, p1_fix),
+    )
+    assert (cash.table_pages, cash.notes, cash.cell_records.readings) == (
+        (cash_pages,),
+        (cash_note,),
+        (cash_fix, cash_read),
+    )
+
+
+def test_each_table_of_a_scan_waits_for_its_own_pages_alone(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    positions = entry("qcmr_positions")
+    tables = (positions, replace(positions, name="qcmr_cash"), replace(positions, name="o3"))
+    monkeypatch.setattr(parse_plan, "TABLES", tables)
+    cash = replace(SCAN_PAGES, id="cash", table="qcmr_cash", first=36, last=36)
+    records = RepoRecords((RecordsFile(SCAN_EDITION.stem(), (SCAN_SOURCE,), (SCAN_PAGES, cash)),))
+    third = OcrPage(SCAN_SHA, 36, Turn.QUARTER, OCR_CONFIG)
+    index = scan_index()
+    plan = plan_parse(
+        ParseSnapshot(index, records, frozenset(), TOOL, frozenset({FIRST.key, SECOND.key}))
+    )
+    scan = index.by_sha(SCAN_SHA)
+    assert scan is not None
+    assert plan.decode == (FIRST, SECOND)
+    assert [(job.doc_sha256, job.table) for job in plan.parse] == [
+        (SCAN_SHA, "qcmr_positions"),
+        (SHA, "qcmr_positions"),
+        (SHA, "qcmr_cash"),
+        (SHA, "o3"),
+    ]
+    assert plan.parse[0].word_keys == (ocr_word_key(FIRST), ocr_word_key(SECOND))
+    assert plan.waiting == (
+        ParsedDocument(scan, "qcmr_cash", Document(SCAN_SHA, ()), Waiting((third,))),
+    )
+    assert plan.ocr_missing == (third,)

@@ -379,20 +379,27 @@ class Ratio:
 class CellsEqual:
     """The sum of some cells equals the sum of others, which may be in other tables.
 
-    A cross-table relation adds one for each pair of cell sets, all with one id.
+    A cross-table relation adds one for each pair of cell sets, all with one id, each with its
+    own first left cell, since a result is keyed on that cell (67-7).
 
     Attributes
     ----------
     id : str
         The relation's stable id, which acknowledgments and the report name.
     left : tuple[CellSel, ...]
-        The cells whose sum is the total.
+        The cells whose sum is the total, the first of them the total's cell.
     right : tuple[CellSel, ...]
         The cells whose sum is the parts.
     tolerance : Tolerance or None
         The allowance, or None for the default of its `CheckSet`.
     severity : Severity
         Whether a failure blocks the gate.
+
+    Raises
+    ------
+    ValueError
+        When a side names no cell or a cell is named twice, on one side or on both, since the
+        total would then be one of its own parts (65-5).
     """
 
     id: str
@@ -400,6 +407,14 @@ class CellsEqual:
     right: tuple[CellSel, ...]
     tolerance: Tolerance | None = None
     severity: Severity = Severity.BLOCK
+
+    def __post_init__(self) -> None:
+        """Refuse an empty side and a cell named twice."""
+        if not self.left or not self.right:
+            raise ValueError(f"{self.id}: each side of a CellsEqual names a cell")
+        cells = (*self.left, *self.right)
+        if len(set(cells)) != len(cells):
+            raise ValueError(f"{self.id}: a CellsEqual names a cell twice")
 
 
 Check = RowSum | RowDifference | ColumnSum | ChildrenSum | Ratio | CellsEqual
@@ -421,7 +436,8 @@ class CheckSet:
     Raises
     ------
     ValueError
-        When two checks that are not `CellsEqual` share an id.
+        When two checks share an id, unless both are `CellsEqual` with two first left cells
+        (64-7, 67-7).
     """
 
     table: str
@@ -429,9 +445,14 @@ class CheckSet:
     default_tolerance: Tolerance
 
     def __post_init__(self) -> None:
-        """Refuse an id that two checks that are not `CellsEqual` share."""
-        ids = [c.id for c in self.checks if not isinstance(c, CellsEqual)]
-        if len(ids) != len(set(ids)):
+        """Refuse two checks of one id, but for `CellsEqual` checks of two first left cells."""
+        relations = [c.id for c in self.checks if not isinstance(c, CellsEqual)]
+        firsts = [(c.id, c.left[0]) for c in self.checks if isinstance(c, CellsEqual)]
+        if (
+            len(relations) != len(set(relations))
+            or len(firsts) != len(set(firsts))
+            or not {id for id, _ in firsts}.isdisjoint(relations)
+        ):
             raise ValueError(f"{self.table}: duplicate check id")
 
     def add(self, check: Check) -> "CheckSet":

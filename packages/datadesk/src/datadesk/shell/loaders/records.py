@@ -94,6 +94,7 @@ class _Note(BaseModel):
     id: str
     kind: Annotated[NoteKind, built_by(NoteKind)]
     doc_sha256: Annotated[Sha256, built_by(Sha256)]
+    table: str
     page: int | None = None
     printed: str
     value: str
@@ -112,6 +113,7 @@ class _Note(BaseModel):
             self.id,
             self.kind,
             self.doc_sha256,
+            self.table,
             self.page,
             self.printed,
             self.value,
@@ -133,6 +135,7 @@ class _Reading(BaseModel):
 
     id: str
     doc_sha256: Annotated[Sha256, built_by(Sha256)]
+    table: str
     page: int
     box: Annotated[list[float], Field(min_length=4, max_length=4)]
     source: Annotated[SourceKind, built_by(SourceKind)]
@@ -163,6 +166,7 @@ class _Reading(BaseModel):
         return ReviewedReading(
             self.id,
             self.doc_sha256,
+            self.table,
             self.page,
             Box(*self.box),
             self.source,
@@ -185,6 +189,7 @@ class _Correction(BaseModel):
 
     id: str
     doc_sha256: Annotated[Sha256, built_by(Sha256)]
+    table: str
     page: int
     box: Annotated[list[float], Field(min_length=4, max_length=4)]
     seen: str
@@ -209,6 +214,7 @@ class _Correction(BaseModel):
         return CorrectedReading(
             self.id,
             self.doc_sha256,
+            self.table,
             self.page,
             Box(*self.box),
             self.seen,
@@ -223,7 +229,9 @@ _CORRECTION = TypeAdapter(Annotated[CorrectedReading, built_by(_Correction.corre
 _KINDS = ("word_source", "table_pages", "note", "reading", "correction")
 
 
-def load_records(texts: Sequence[tuple[str, str]], index: ArchiveIndex) -> RepoRecords | Refused:
+def load_records(
+    texts: Sequence[tuple[str, str]], index: ArchiveIndex, tables: frozenset[str]
+) -> RepoRecords | Refused:
     """Read the records from the text of each records file, and hold them to the index.
 
     A record waits while the index holds neither its file nor the edition its records file
@@ -238,6 +246,10 @@ def load_records(texts: Sequence[tuple[str, str]], index: ArchiveIndex) -> RepoR
         its text, in the order to read them.
     index : ArchiveIndex
         The archive index of the checkout.
+    tables : frozenset[str]
+        The names of the `TABLES` entries, each the table of a catalog dataset. A
+        ``[[table_pages]]``, ``[[note]]``, ``[[reading]]`` or ``[[correction]]`` names one of
+        them, and a ``[[word_source]]`` names none, since it holds for the whole file.
 
     Returns
     -------
@@ -259,7 +271,8 @@ def load_records(texts: Sequence[tuple[str, str]], index: ArchiveIndex) -> RepoR
         records_two_table_pages, with ``"<sha>:<table>"``, for two `TablePages` of one file
         and table, which `declared_run` cannot choose between (F074); and
         records_wrong_edition, with the record's id as subject, for a record whose file is no
-        version of the edition its records file names.
+        version of the edition its records file names; and records_unknown_table, with the
+        record's id as subject, for a record of a table that no dataset has.
     """
     files: list[RecordsFile] = []
     findings: list[Finding] = []
@@ -306,6 +319,7 @@ def load_records(texts: Sequence[tuple[str, str]], index: ArchiveIndex) -> RepoR
         files.append(RecordsFile(stem, tuple(plans), tuple(pages), tuple(notes), tuple(readings)))
     findings += _repeated(files)
     findings += _misfiled(files, index)
+    findings += _unknown_tables(files, tables)
     if findings:
         return Refused(tuple(findings))
     return RepoRecords(tuple(files))
@@ -367,6 +381,20 @@ def _misfiled(files: Sequence[RecordsFile], index: ArchiveIndex) -> list[Finding
                 message = f"the index holds the file {sha} under {filed}, not {file.stem}"
             found.append(Finding(Severity.BLOCK, "records_wrong_edition", id, message))
     return found
+
+
+def _unknown_tables(files: Sequence[RecordsFile], tables: frozenset[str]) -> list[Finding]:
+    """Return a finding for each record of a table that no dataset of the catalog has."""
+    named = (
+        (record.id, record.table)
+        for file in files
+        for record in (*file.table_pages, *file.notes, *file.readings)
+    )
+    return [
+        Finding(Severity.BLOCK, "records_unknown_table", id, f"no dataset has the table {table}")
+        for id, table in named
+        if table not in tables
+    ]
 
 
 def _named(file: RecordsFile) -> tuple[tuple[str, Sha256], ...]:

@@ -38,9 +38,9 @@ reviewed_on = 2026-12-11
   residual = "-134"
   page = 35
   operands = [
-    ["line=total_all_funds", "actual_total", "26423"],
-    ["line=total_all_funds", "actual_general", "21995"],
-    ["line=total_all_funds", "actual_other", "4562"],
+    ["qcmr_positions", "line=total_all_funds", "actual_total", "26423"],
+    ["qcmr_positions", "line=total_all_funds", "actual_general", "21995"],
+    ["qcmr_positions", "line=total_all_funds", "actual_other", "4562"],
   ]
 """
 EXPECTED = ExpectedFailure(
@@ -54,9 +54,9 @@ EXPECTED = ExpectedFailure(
     Decimal(-134),
     35,
     (
-        ("line=total_all_funds", "actual_total", "26423"),
-        ("line=total_all_funds", "actual_general", "21995"),
-        ("line=total_all_funds", "actual_other", "4562"),
+        ("qcmr_positions", "line=total_all_funds", "actual_total", "26423"),
+        ("qcmr_positions", "line=total_all_funds", "actual_general", "21995"),
+        ("qcmr_positions", "line=total_all_funds", "actual_other", "4562"),
     ),
 )
 ACKNOWLEDGMENT = Acknowledgment(
@@ -92,8 +92,8 @@ def test_no_acks_file_is_no_acknowledgment() -> None:
 
 
 def test_load_acks_sorts_the_parts_of_an_expectation_and_keeps_its_total_first() -> None:
-    general = '    ["line=total_all_funds", "actual_general", "21995"],\n'
-    other = '    ["line=total_all_funds", "actual_other", "4562"],\n'
+    general = '    ["qcmr_positions", "line=total_all_funds", "actual_general", "21995"],\n'
+    other = '    ["qcmr_positions", "line=total_all_funds", "actual_other", "4562"],\n'
     swapped = ACK.replace(general + other, other + general)
     assert swapped != ACK
     assert load_acks([(PATH, swapped)], EMPTY) == load_acks([(PATH, ACK)], EMPTY)
@@ -113,8 +113,8 @@ def test_load_acks_reads_the_instance_of_a_table_a_missing_residual_and_a_root()
     assert expected.key.table == TableId("qcmr_positions", (("fund", "phl_fund_general"),))
     assert expected.residual is None
     assert expected.operands[1:] == (
-        ("line=total_all_funds", "actual_general", "21995"),
-        ("line=total_all_funds", "actual_other", "blank"),
+        ("qcmr_positions", "line=total_all_funds", "actual_general", "21995"),
+        ("qcmr_positions", "line=total_all_funds", "actual_other", "blank"),
     )
     assert acknowledgment.root == "opa-left-out"
 
@@ -124,7 +124,7 @@ def test_a_dash_that_a_rule_reads_as_zero_is_written_as_zero() -> None:
     loaded = load_acks([(PATH, text)], EMPTY)
     assert isinstance(loaded, tuple)
     [expected] = loaded[0].acknowledgments[0].expects
-    assert expected.operands[2] == ("line=total_all_funds", "actual_other", "0")
+    assert expected.operands[2] == ("qcmr_positions", "line=total_all_funds", "actual_other", "0")
 
 
 @pytest.mark.parametrize(
@@ -222,7 +222,23 @@ def test_a_dash_that_a_rule_reads_as_zero_is_written_as_zero() -> None:
         pytest.param(
             ACK.replace('"actual_total", "26423"]', '"actual_total"]'),
             [("acks_wrong_type", SUBJECT)],
-            id="an_operand_of_two_parts",
+            id="an_operand_of_three_parts",
+        ),
+        pytest.param(
+            ACK.replace(
+                '["qcmr_positions", "line=total_all_funds", "actual_total"',
+                '["line=total_all_funds", "actual_total"',
+            ),
+            [("acks_wrong_type", SUBJECT)],
+            id="an_operand_that_names_no_table",
+        ),
+        pytest.param(
+            ACK.replace(
+                '["qcmr_positions", "line=total_all_funds", "actual_total"',
+                '["qcmr_positions|fund", "line=total_all_funds", "actual_total"',
+            ),
+            [("acks_bad_value", SUBJECT)],
+            id="an_operand_whose_table_instance_has_no_equals",
         ),
         pytest.param(
             ACK + ACK,

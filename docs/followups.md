@@ -360,9 +360,6 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     since `Box.__post_init__` checks only `x0 <= x1` and `top <= bottom`. So two lines can share a
     bottom, which the `group_lines` docstring and design section 3.1 say cannot happen (F005, pull
     request 54).
-  - `docs/evidence/coverage.tsv`, line 319, still gives QPOS-Q11 to `checkedtables.text.parse_label`
-    alone, though `group_lines` now puts the raised form of the mark back on its row. This is for
-    the step 7 plan (F007, pull request 54).
   - When a page prints two lanes whose captions both match the actual column's regex, such as two
     lanes of `Prior Year Actual`, `bind_columns` gives the second one to `actual` once `prior` takes
     the first, with no finding. The binding rules of `columns.py` are unchanged since pull request
@@ -405,18 +402,9 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
   - An OCR `12` at confidence 94.9 keeps its `Amount` when its reading is refused or stale, since
     `_read` in `assemble.py` returns the cell unchanged with the finding. The BLOCK finding still
     fails the gate. This is for the step 7 plan (F028, pull request 57).
-  - The body starts at the first line that `starts_known_row` knows. Pull request 59 added a second
-    start rule for P-1, a line that ends with ten counts, which makes most lost first rows loud. A
-    first row that the schema lacks and whose variance is blank still goes into the header with no
-    finding. In the kit, `starts_known_row` (`rows.py`, line 257) normalizes the line's text with
-    its line-number prefix. QPOS-Q21's blanks are three FY2010 offices, none a first row. This is
-    for the step 7 plan (F029, pull requests 57 and 59).
   - A BIRT row inside Professional Services matches both the child and the sector, since a `RowDef`
     cannot say "only outside a block", so Other Services is a BLOCK `ambiguous_row` (BSALES-Q26).
     This is for the step 10 plan (F030, pull request 57).
-  - A line that holds only a footnote mark, such as `*` after Parks, matches a required row with an
-    empty label and gives no finding, where QCASH-Q27 asks for a line with values. Its cells are all
-    `Blank`. This is for the step 8 plan (F031, pull request 57).
   - The `truncated_label` warning in `rows.py` quotes the first alias that the print starts, so its
     text follows the order of the aliases, not the label printed. The row key is right either way
     (F032, pull request 57).
@@ -516,9 +504,6 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     table (line 134), where a records loader should refuse the pair as a finding first. This is for
     the step 7 plan, and the note "What step 5 leaves for the step 7 plan" asks its records loader
     to refuse such a pair (F074, pull request 59).
-  - `docs/evidence/coverage.tsv`, line 338, says the QPOS-Q37 subtotal row declares `{name} Total`
-    and `{name} - Total`. The schema holds `{name} - Total` alone, which all 20 editions print. This
-    is for the step 7 plan (F075, pull request 59).
   - `scope_for` raises `ValueError` for two CUTOFF notes of one file or a value that is not
     `YYYY-MM`. No records loader exists yet to refuse such a note as a finding first (shape 17).
     This is for the step 7 plan (F076, pull request 60).
@@ -531,11 +516,6 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
   - `period_of` reads the edition's listed period and never `version.printed_period`, so a December
     cover under a September listing would date `actual_total` 2021-09-30. On all 20 archived
     editions the printed period equals the listed one (F079, pull request 60).
-  - `catalog_problems` in `tests/test_table_catalog.py` runs the duplicate, operand and unit rules
-    on `MeasureSet.columns` only. So a Finance override leaves 9 distinct descriptions with both
-    clause tests passing, and a RATIO override with a typo in an operand gives no problem. P-1
-    declares no override. This is for the step 8 plan. Its note "The catalog rule on a row
-    override's row" covers only whether an override's row is declared (F080, pull request 60).
   - `scope_for` adds a CUTOFF note's id to the used set whether or not the measures read
     `actual_through`, so a cutoff note on a positions-only file would never be `unused_record`. No
     CUTOFF record exists at `70280a6`. This is for the step 8 plan (F081, pull request 60).
@@ -1087,8 +1067,6 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
   - A superseded file's parse passes its gate when the index's current file has no parse, so its
     rows would release in place of the current file's. No index holds a superseding version, and
     `plan_parse` plans current versions only (91-2, pull request 91).
-  - F007, F029 and F075 named the step 7 plan, and no pull request of step 7 built them.
-    `docs/plan-notes.md` gives them to step 8 (91-3, pull request 91).
   - `core/checks/run.py` holds 202 lines against 150, and `shell/report.py` 218 against 140
     (91-4, pull request 91).
   - `BlockedEdition` carries no reason, so the reason FY2008 Q2 is withheld lives in a dataset

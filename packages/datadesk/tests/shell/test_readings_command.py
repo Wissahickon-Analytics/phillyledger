@@ -58,7 +58,8 @@ class DrawingReader:
 def reading(id: str, sha: Sha256, page: int, box: str, seen: str, read: str | None) -> str:
     value = "" if read is None else f'reading = "{read}"\n'
     return (
-        f'[[reading]]\nid = "{id}"\ndoc_sha256 = "{sha}"\npage = {page}\nbox = [{box}]\n'
+        f'[[reading]]\nid = "{id}"\ndoc_sha256 = "{sha}"\ntable = "qcmr_positions"\n'
+        f"page = {page}\nbox = [{box}]\n"
         f'source = "ocr"\nseen = "{seen}"\n{value}reason = "read from the crop"\n\n'
     )
 
@@ -130,7 +131,15 @@ def test_a_reading_crop_is_its_box_and_the_pad_at_200_dpi() -> None:
 
 def test_a_caption_names_the_reading_what_was_seen_and_a_null_reading() -> None:
     made = ReviewedReading(
-        "r1", SHA, 3, Box(1.0, 2.0, 3.0, 4.0), SourceKind.OCR, "6,5B9", None, "the crop"
+        "r1",
+        SHA,
+        "qcmr_positions",
+        3,
+        Box(1.0, 2.0, 3.0, 4.0),
+        SourceKind.OCR,
+        "6,5B9",
+        None,
+        "the crop",
     )
     assert reading_caption(made) == "r1 page 3: seen '6,5B9' | reading null"
     assert reading_caption(replace(made, reading="6,589")).endswith("| reading 6,589")
@@ -161,7 +170,8 @@ def corrected_sheet(folder: Path, **changed: str) -> ReadingSheet:
         "a", encoding="utf-8"
     ) as file:
         file.write(
-            f'[[correction]]\nid = "fy08_q2_planning"\ndoc_sha256 = "{SCAN}"\npage = 39\n'
+            f'[[correction]]\nid = "fy08_q2_planning"\ndoc_sha256 = "{SCAN}"\n'
+            'table = "qcmr_positions"\npage = 39\n'
             f"box = [{PLANNING.x0}, {PLANNING.top}, {PLANNING.x1}, {PLANNING.bottom}]\n"
             f"seen = {fields['seen']}\nreading = {fields['reading']}\n"
             'reason = "ink fills the glyph"\n'
@@ -193,7 +203,16 @@ def test_the_sheet_draws_a_correction_with_its_reader(tmp_path: Path) -> None:
         other = corrected_sheet(tmp_path / field, **{field: value})
         assert other.path.read_bytes() != sheet.path.read_bytes(), field
     made = CorrectedReading(
-        "c1", SCAN, 39, Box(1.0, 2.0, 3.0, 4.0), "63", "53", "ink", "owner", date(2026, 12, 11)
+        "c1",
+        SCAN,
+        "qcmr_positions",
+        39,
+        Box(1.0, 2.0, 3.0, 4.0),
+        "63",
+        "53",
+        "ink",
+        "owner",
+        date(2026, 12, 11),
     )
     assert reading_caption(made) == (
         "c1 page 39: seen '63' | corrected 53 | read by owner on 2026-12-11"

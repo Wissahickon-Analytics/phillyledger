@@ -20,6 +20,7 @@ from checkedtables.checks.dsl import CellsEqual, CheckSet
 from checkedtables.checks.engine import CheckReport, Outcome, run_checks
 from checkedtables.columns import ColumnSpec
 from checkedtables.records import CellReading
+from checkedtables.refs import Sha256
 from checkedtables.table import Finding, Severity, Table
 from datadesk.core.catalog import DatasetSpec
 from datadesk.core.context import Failed, Parsed, ParsedDocument, RepoSnapshot, Waiting
@@ -75,9 +76,11 @@ def checks_for_document(
     """Declare the checks of each table of one file, from the table's era and the edition's period.
 
     No family declares cross-table checks yet, so the sets are those of `entry.checks_for`, one
-    for each table.
+    for each era that the tables print. A set runs on every instance of its table, so two
+    instances of one era take one set, and `run_checks` refuses two sets of one table (65-3).
     """
-    return tuple(entry.checks_for(table.era, period) for table in tables)
+    eras = dict.fromkeys(table.era for table in tables)
+    return tuple(entry.checks_for(era, period) for era in eras)
 
 
 def check_all(parsed: Sequence[ParsedDocument], repo: RepoSnapshot) -> tuple[CheckedEdition, ...]:
@@ -91,10 +94,12 @@ def check_all(parsed: Sequence[ParsedDocument], repo: RepoSnapshot) -> tuple[Che
     never passes, whatever file the parse's own findings name. A check set that names no table
     of the edition, and holds a check that runs on its own table, is a BLOCK
     ``check_set_unmatched`` finding, since none of its checks ran (finding 2 of
-    ``docs/reviews/codex-2026-12-03.md``). Each record of the edition's file whose id no
-    `Parsed` result of the file used is a BLOCK ``unused_record`` finding on that edition's
-    gate alone. The `ocr_source` of a scan counts as used, since the plan read the scan's words
-    through it.
+    ``docs/reviews/codex-2026-12-03.md``). Each record of the edition's file and of a table of
+    the dataset whose id no `Parsed` result of the dataset used is a BLOCK ``unused_record``
+    finding on that edition's gate alone, so a record of another table of the file never stops
+    this dataset. A word source holds for the whole file, so each dataset's gate counts it, and
+    it is used when a parse of any table of the file used it. The `ocr_source` of a scan counts
+    as used, since the plan read the scan's words through it.
 
     Each corrected `Amount` of the edition's tables that no PASS result reads, that a
     MISSING_TOTAL result or a FAIL result of severity WARN reads, or that is the total of a FAIL
@@ -141,13 +146,19 @@ def check_all(parsed: Sequence[ParsedDocument], repo: RepoSnapshot) -> tuple[Che
     """
     indexed = _indexed(repo)
     editions: dict[tuple[str, EditionKey], list[ParsedDocument]] = {key: [] for key in indexed}
+    read: dict[Sha256, frozenset[str]] = {}
     for document in parsed:
         key = (entry(document.table).dataset, document.version.edition)
         editions.setdefault(key, []).append(document)
-    return tuple(
-        _checked(key[0], documents[0].version if documents else indexed[key], documents, repo)
-        for key, documents in sorted(editions.items())
-    )
+        sha = document.version.sha256
+        read[sha] = read.get(sha, frozenset()) | _used(document.result)
+    checked: list[CheckedEdition] = []
+    for key, documents in sorted(editions.items()):
+        version = documents[0].version if documents else indexed[key]
+        checked.append(
+            _checked(key[0], version, documents, repo, read.get(version.sha256, frozenset()))
+        )
+    return tuple(checked)
 
 
 def _indexed(repo: RepoSnapshot) -> dict[tuple[str, EditionKey], DocumentVersion]:
@@ -169,10 +180,13 @@ def _checked(
     version: DocumentVersion,
     documents: Sequence[ParsedDocument],
     repo: RepoSnapshot,
+    read: frozenset[str],
 ) -> CheckedEdition:
     """Check one edition of one dataset from the parses of its file, of which there may be none.
 
     `version` is the file of the parses, or the edition's current version when none is given.
+    `read` holds the ids of the records that any parse of the file used, of every dataset, so
+    a word source that another dataset's table read counts as used here.
     """
     if len(files := sorted({document.version.sha256 for document in documents})) > 1:
         named = ", ".join(sha[:8] for sha in files)
@@ -188,19 +202,21 @@ def _checked(
     checked = run_checks(tables, checks)
     records = records_for(repo.records, version.sha256, version.edition.period)
     used = frozenset(record for document in documents for record in _used(document.result))
+    used |= {source.id for source in records.word_sources if source.id in read}
     if (source := ocr_source(records)) is not None:
         used |= {source.id}
     ran = bool(documents) and not any(isinstance(d.result, Waiting) for d in documents)
     spec = repo.catalog.dataset(dataset)
     lacked, unindexed = _unused(spec, version, tables, repo.index)
+    own = records.of_tables(frozenset(spec.tables))
     findings = (
         *checked.findings,
-        *_unmatched(checks, tables, version.sha256[:8]),
+        *_unmatched(checks, tables, version.sha256),
         *(f for document in documents for f in _blocks(document, records.readings)),
         *_unproven(tables, checked),
         *_not_parsed(spec, version, documents),
         *unindexed,
-        *((*lacked, *unused_records(records, used)) if ran else ()),
+        *((*lacked, *unused_records(own, used)) if ran else ()),
     )
     report = CheckReport(checked.results, tuple(sorted(findings)))
     stem = version.edition.stem()
@@ -213,7 +229,7 @@ def _checked(
 
 
 def _unmatched(
-    checks: Sequence[CheckSet], tables: Sequence[Table], sha8: str
+    checks: Sequence[CheckSet], tables: Sequence[Table], sha: Sha256
 ) -> tuple[Finding, ...]:
     """Return a ``check_set_unmatched`` finding for each set that names no table of the edition.
 
@@ -225,8 +241,10 @@ def _unmatched(
         Finding(
             Severity.BLOCK,
             "check_set_unmatched",
-            f"{sha8}:{check_set.table}",
+            f"{sha[:8]}:{check_set.table}",
             f"no table of the edition is called {check_set.table}, so none of its checks ran",
+            None,
+            sha,
         )
         for check_set in checks
         if check_set.table not in names
@@ -250,6 +268,8 @@ def _not_parsed(
             "not_parsed",
             f"{version.sha256[:8]}:{table}",
             f"no parse of {table} was given for {version.edition.id()}",
+            None,
+            version.sha256,
         )
         for table in spec.tables
         if entry(table).series == version.edition.series and table not in given
@@ -303,7 +323,14 @@ def _unproven(tables: Sequence[Table], report: CheckReport) -> tuple[Finding, ..
                 subject = f"{table.doc_sha256[:8]}:correction:{cell.review_id}"
                 message = f"{why} the corrected cell {column.name} of {row.key}"
                 found.append(
-                    Finding(Severity.BLOCK, "unproven_correction", subject, message, row.page)
+                    Finding(
+                        Severity.BLOCK,
+                        "unproven_correction",
+                        subject,
+                        message,
+                        row.page,
+                        table.doc_sha256,
+                    )
                 )
     return tuple(found)
 
@@ -325,24 +352,26 @@ def _blocks(document: ParsedDocument, readings: Sequence[CellReading]) -> tuple[
             table, document.doc, _columns(table_entry, table.era), readings, CONFIDENCE_FLOOR
         )
     )
-    sha8 = document.version.sha256[:8]
-    subject = f"{sha8}:{document.table}"
+    sha = document.version.sha256
+    subject = f"{sha[:8]}:{document.table}"
     match document.result:
         case Parsed(tables=(), findings=found):
             message = f"the parse gave no table of {document.table}"
-            own = (*found, Finding(Severity.BLOCK, "no_table", subject, message))
+            own = (*found, Finding(Severity.BLOCK, "no_table", subject, message, None, sha))
         case Parsed(findings=found):
             own = found
         case Failed(findings=found):
             message = f"the parse of {document.table} failed"
-            own = (*found, Finding(Severity.BLOCK, "parse_failed", subject, message))
+            own = (*found, Finding(Severity.BLOCK, "parse_failed", subject, message, None, sha))
         case Waiting(pages=pages):
             own = tuple(
                 Finding(
                     Severity.BLOCK,
                     "ocr_missing",
-                    f"{sha8}:p{page.number}",
+                    f"{sha[:8]}:p{page.number}",
                     f"{document.table} waits for the OCR envelope {page.key}",
+                    None,
+                    sha,
                 )
                 for page in pages
             )
@@ -375,6 +404,8 @@ def _unused(
             "unused_record",
             f"{version.sha256[:8]}:{spec.id}:{row}",
             f"{column}: a withheld record names the cell, which the edition does not print",
+            None,
+            version.sha256,
         )
         for record in spec.withheld
         if edition in record.editions

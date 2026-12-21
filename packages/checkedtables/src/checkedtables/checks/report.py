@@ -4,13 +4,7 @@
 (decision 23, design section 8.3).
 """
 
-from checkedtables.checks.acks import (
-    ExpectedFailure,
-    Gate,
-    _differences,
-    _document,
-    _fixed_point,
-)
+from checkedtables.checks.acks import ExpectedFailure, Gate, _differences, _fixed_point
 from checkedtables.checks.engine import CheckReport, FailureKey, Result
 from checkedtables.table import Finding, Severity
 
@@ -50,7 +44,7 @@ def render_text(report: CheckReport, gate: Gate) -> str:
     """Return the gate's verdict, then its open items grouped by document and check.
 
     A document is the first eight characters of its sha, and a finding is grouped under the
-    document its subject names, or under "no document", in a group called "findings". The open
+    document it names, or under "no document", in a group called "findings". The open
     items are the gate's blocking and double-covered failures, its mismatched, unused and
     refused expectations and its findings, and each WARN failure of the report that no
     acknowledgment covers. Pass the report the gate was matched on, since those WARN failures
@@ -135,4 +129,5 @@ def _finding_item(finding: Finding) -> _Item:
     """Return a finding under the document its subject names, in the group "findings"."""
     page = "" if finding.page is None else f", page {finding.page}"
     text = f"{finding.code} {finding.subject}: {finding.message}{page}"
-    return (_document(finding.subject) or "no document", "findings", text)
+    document = "no document" if finding.doc_sha256 is None else finding.doc_sha256[:8]
+    return (document, "findings", text)

@@ -2,6 +2,7 @@
 id = "bib_2016_06_30_adopted_streets_payments_budget_blank"
 kind = "blank_cell"
 doc_sha256 = "fc1431394e0863aa81810012b08eb713cd89eaaa015411a237e8a30a7e262c1e"
+table = "bib_history"
 page = 81
 printed = "Payments to Other Funds"
 value = "budget"

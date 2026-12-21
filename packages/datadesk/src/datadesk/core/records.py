@@ -17,7 +17,7 @@ from typing import assert_never
 
 from checkedtables.cells import Blank
 from checkedtables.checks.acks import Acknowledgment
-from checkedtables.kinds import SourceKind
+from checkedtables.kinds import Density, SourceKind
 from checkedtables.labels import Label
 from checkedtables.lines import PageLines
 from checkedtables.pages import PageRun
@@ -65,6 +65,9 @@ class EditionNote:
     ----------
     doc_sha256
         The `Sha256` of the file the note is about.
+    table
+        The name of the table the note is about. Only a parse of that table reads it, and only
+        the gate of that table's dataset counts it as used or unused.
     page
         The 1-based page the note is about, or None for no one page.
     printed
@@ -86,6 +89,7 @@ class EditionNote:
     id: str
     kind: NoteKind
     doc_sha256: Sha256
+    table: str
     page: int | None
     printed: str
     value: str
@@ -268,6 +272,18 @@ class EditionRecords:
     notes: tuple[EditionNote, ...] = ()
     readings: tuple[CellReading, ...] = ()
 
+    def of_tables(self, tables: frozenset[str]) -> "EditionRecords":
+        """Keep the `TablePages`, notes, readings and corrections of these tables alone.
+
+        The word sources stay, since one holds for the whole file and every table reads it.
+        """
+        return EditionRecords(
+            self.word_sources,
+            tuple(pages for pages in self.table_pages if pages.table in tables),
+            tuple(note for note in self.notes if note.table in tables),
+            tuple(reading for reading in self.readings if reading.table in tables),
+        )
+
 
 def records_for(records: RepoRecords, sha: Sha256, period: Period) -> EditionRecords:
     """Return the records of the file whose sha is `sha`, from every records file.
@@ -318,9 +334,8 @@ def unused_records(records: EditionRecords, used: frozenset[str]) -> tuple[Findi
 
     A reading or a correction is used when it changed a cell, and a note when a parser read it.
 
-    A record passed in and not used blocks, like every record (design section 2.2). The subject
-    opens with the eight characters of the record's file, so the finding stops that file's gate
-    alone.
+    A record passed in and not used blocks, like every record (design section 2.2). The finding
+    names the record's file by its whole sha, so it stops that file's gate alone.
     """
     named = (
         *((plan.doc_sha256, plan.id, "word source") for plan in records.word_sources),
@@ -334,6 +349,8 @@ def unused_records(records: EditionRecords, used: frozenset[str]) -> tuple[Findi
             "unused_record",
             f"{sha[:8]}:{id}",
             f"no parse used the {kind} record {id}",
+            None,
+            sha,
         )
         for sha, id, kind in named
         if id not in used
@@ -432,7 +449,8 @@ def blank_cells(
     edition's gate unless a BLANK_CELL note on the table's file names its page, its row's label
     as `label_printed` gives it, and its column. QPOS-Q21: the FY2010 scans print twelve truly
     blank variance cells. A heading row holds no value to add (`RowKind.HEADING`), so its cells
-    are never blank cells.
+    are never blank cells, and nor is a cell of a column that the table declares sparse, which
+    prints a value on some rows alone (fact 12 of ``docs/plans/step-08.md``).
 
     A note that names a row excuses that row alone. A note that names none excuses the cell
     only where the page prints the label on one row of the table. Where it prints the label on
@@ -458,7 +476,7 @@ def blank_cells(
         if row.kind is RowKind.HEADING:
             continue
         for column, cell in zip(table.columns, row.cells, strict=True):
-            if not (column.printed and isinstance(cell, Blank)):
+            if not (column.printed and isinstance(cell, Blank)) or column.density is Density.SPARSE:
                 continue
             label = label_printed(row.label)
             times = printed_on[(row.page, label)]
@@ -474,7 +492,9 @@ def blank_cells(
                 message += (
                     f", and the page prints the label on {times} rows, so its note names its row"
                 )
-            found.append(Finding(Severity.BLOCK, "blank_cell", subject, message, row.page))
+            found.append(
+                Finding(Severity.BLOCK, "blank_cell", subject, message, row.page, table.doc_sha256)
+            )
     return tuple(found), frozenset(used)
 
 

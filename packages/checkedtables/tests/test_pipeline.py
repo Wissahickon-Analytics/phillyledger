@@ -68,6 +68,29 @@ def test_two_pages_cut_into_rows_under_one_binding() -> None:
     assert [[len(words) for _, words in raw.cells] for raw in cut.raws] == [[1] * 5] * 3
 
 
+def test_a_first_row_lost_to_the_header_is_a_finding() -> None:
+    known = BodyRule(
+        start=lambda line: line.text.startswith(("Parks", "Roads", "TOTAL")),
+        stop=BODY_RULE.stop,
+        drop=BODY_RULE.drop,
+    )
+    lost = values("Zoo", "12", "3", "14", "4")
+    cut = cut_of(
+        cut_pages(replace(LAYOUT, body=known), (page(3, f"{header()}\n{lost}\n{BODY}"),), ON)
+    )
+    assert [(f.severity, f.code, f.page) for f in cut.findings] == [
+        (Severity.BLOCK, "row_in_header", 3)
+    ]
+    assert "Zoo 12 3 14 4" in cut.findings[0].message
+    assert [raw.label_words[0].text for raw in cut.raws] == ["Parks", "Roads"]
+    assert (
+        cut_of(
+            cut_pages(replace(LAYOUT, body=known), (page(3, f"{header()}\n{BODY}"),), ON)
+        ).findings
+        == ()
+    )
+
+
 def test_a_missing_required_caption_is_a_binding_finding() -> None:
     lost = page(1, f"{header(other='')}\n{BODY}")
     found = stop_of(cut_pages(LAYOUT, (lost,), ON))

@@ -175,13 +175,14 @@ class ParsePlan:
         One whole-document text-layer job for each parsed file that is not a scan and whose
         key the cache lacks.
     decode : tuple[OcrPage, ...]
-        Each declared page of a scan whose words the cache lacks, when every declared page of
-        the scan has an archived envelope.
+        Each declared page of a scan whose words the cache lacks, when every page that its
+        table declares has an archived envelope.
     parse : tuple[ParseJob, ...]
-        One job for each current version and each table of its series, but a scan that waits.
+        One job for each current version and each table of its series, but a table of a scan
+        that waits or that declares no page.
     waiting : tuple[ParsedDocument, ...]
-        For each table of a scan with a declared page that has no envelope, the `Waiting`
-        result that stands for its parse.
+        For each table of a scan one of whose own declared pages has no envelope, the
+        `Waiting` result that stands for its parse.
     ocr_missing : tuple[OcrPage, ...]
         The declared pages with no archived envelope, which ``datadesk ocr --spend`` reads.
     """
@@ -199,10 +200,12 @@ def plan_parse(snapshot: ParseSnapshot) -> ParsePlan:
     A version is current when no other version of its edition supersedes it. A version of a
     series that no `TABLES` entry names gets no job. A scan, whose records give `ocr_pages`, is
     read from the archived envelopes of its declared pages alone, each page under a word key of
-    its own (`ocr_word_key`), and its text layer is never read. When one of those pages has no
-    envelope, each table of the scan gets a `Waiting` result in place of a parse, and its pages
-    with no envelope join `ocr_missing`. Every other version is read whole, from its text
-    layer, under one word key. A word job is planned only when the cache lacks its key, so the
+    its own (`ocr_word_key`), and its text layer is never read. Each table of a scan waits for
+    its own declared pages alone. When one of them has no envelope, the table gets a `Waiting`
+    result in place of a parse and the page joins `ocr_missing`, and the scan's other tables
+    are parsed. A table of a scan that declares no page gets no job, so `check_all` gives it
+    ``not_parsed``. Every other version is read whole, from its text layer, under one word
+    key. A word job is planned only when the cache lacks its key, so the
     executor never reads the cache to decide again (design section 4.4).
     """
     current = (snapshot.index.current(version.edition) for version in snapshot.index.versions)
@@ -217,29 +220,37 @@ def plan_parse(snapshot: ParseSnapshot) -> ParsePlan:
         tables = [table.name for table in TABLES if table.series == version.edition.series]
         if not tables:
             continue
-        pages = ocr_pages(records_for(snapshot.records, sha, version.edition.period))
-        if lacking := tuple(page for page in pages if page.key not in snapshot.archived):
-            missing += lacking
-            empty = Document(sha, ())
-            waiting += (ParsedDocument(version, name, empty, Waiting(lacking)) for name in tables)
+        records = records_for(snapshot.records, sha, version.edition.period)
+        if not ocr_pages(records):
+            key = word_key(sha, (), snapshot.tool)
+            if key not in snapshot.cached:
+                extract.append(WordJob(sha, (), SourceKind.TEXT_LAYER, None, key))
+            jobs += (ParseJob(sha, name, (key,)) for name in tables)
             continue
-        if pages:
-            keys = tuple(ocr_word_key(page) for page in pages)
-            decode += (page for page in pages if ocr_word_key(page) not in snapshot.cached)
-        else:
-            keys = (word_key(sha, (), snapshot.tool),)
-            if keys[0] not in snapshot.cached:
-                extract.append(WordJob(sha, (), SourceKind.TEXT_LAYER, None, keys[0]))
-        jobs += (ParseJob(sha, name, keys) for name in tables)
-    return ParsePlan(tuple(extract), tuple(decode), tuple(jobs), tuple(waiting), tuple(missing))
+        for name in tables:
+            pages = ocr_pages(records.of_tables(frozenset({name})))
+            if lacking := tuple(page for page in pages if page.key not in snapshot.archived):
+                missing += lacking
+                waiting.append(ParsedDocument(version, name, Document(sha, ()), Waiting(lacking)))
+            elif pages:
+                decode += (page for page in pages if ocr_word_key(page) not in snapshot.cached)
+                jobs.append(ParseJob(sha, name, tuple(ocr_word_key(page) for page in pages)))
+    return ParsePlan(
+        tuple(extract),
+        tuple(dict.fromkeys(decode)),
+        tuple(jobs),
+        tuple(waiting),
+        tuple(dict.fromkeys(missing)),
+    )
 
 
 def parse_context(job: ParseJob, repo: RepoSnapshot) -> ParseContext:
     """Give the parser of a job what it reads beside the words of the job's file.
 
     The context holds the file's index entry, the job's row schema narrowed by `schema_for` to
-    the file's edition, when the table has a schema file, the registry, and the file's notes,
-    readings, corrections and `TablePages` records. It holds no dash rule, which step 9 reads.
+    the file's edition, when the table has a schema file, the registry, and the notes,
+    readings, corrections and `TablePages` records of the file and the job's table. It holds no
+    dash rule, which step 9 reads.
     Its confidence floor is `CONFIDENCE_FLOOR`, the one floor of every series (decision 8). An
     OCR word under it needs a reviewed reading or a correction.
 
@@ -257,6 +268,7 @@ def parse_context(job: ParseJob, repo: RepoSnapshot) -> ParseContext:
         if source.table == job.table
     )
     records = records_for(repo.records, version.sha256, version.edition.period)
+    records = records.of_tables(frozenset({job.table}))
     cell_records = CellRecords(records.readings, (), CONFIDENCE_FLOOR)
     return ParseContext(
         version, schemas, repo.registry, cell_records, records.notes, records.table_pages

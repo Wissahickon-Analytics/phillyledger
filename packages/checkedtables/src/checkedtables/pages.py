@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from re import compile
 
 from checkedtables.lines import Line, PageLines, lines_text
+from checkedtables.refs import Sha256
 from checkedtables.table import Finding, Severity
 from checkedtables.text import split_line_prefix
 
@@ -107,7 +108,7 @@ def find_runs(pages: Sequence[PageLines], matches: Callable[[str], bool]) -> tup
     return tuple(runs)
 
 
-def only_run(runs: Sequence[PageRun], subject: str) -> PageRun | Finding:
+def only_run(runs: Sequence[PageRun], doc_sha256: Sha256, table: str) -> PageRun | Finding:
     """Return the one run of a table, or a BLOCK finding when there is none or more than one.
 
     A table module that expects its table to break around an inserted page joins the runs with
@@ -117,24 +118,28 @@ def only_run(runs: Sequence[PageRun], subject: str) -> PageRun | Finding:
     ----------
     runs : Sequence[PageRun]
         The runs that `find_runs` found.
-    subject : str
-        The subject of a finding, as ``"<doc sha8>:<table>"``.
+    doc_sha256 : Sha256
+        The file the runs are of, which a finding names.
+    table : str
+        The table's name.
 
     Returns
     -------
     PageRun | Finding
-        The run, or a finding: ``table_not_found`` for no run, ``several_runs`` for two or
-        more.
+        The run, or a finding with the subject ``"<doc sha8>:<table>"``: ``table_not_found``
+        for no run, ``several_runs`` for two or more.
     """
+    subject = f"{doc_sha256[:8]}:{table}"
     match runs:
         case [run]:
             return run
         case []:
-            return Finding(Severity.BLOCK, "table_not_found", subject, "no page band names it")
+            message = "no page band names it"
+            return Finding(Severity.BLOCK, "table_not_found", subject, message, None, doc_sha256)
         case _:
             spans = ", ".join(f"{run.first}-{run.last}" for run in runs)
             message = f"{len(runs)} runs of pages name it in their band: {spans}"
-            return Finding(Severity.BLOCK, "several_runs", subject, message)
+            return Finding(Severity.BLOCK, "several_runs", subject, message, None, doc_sha256)
 
 
 def slice_body(

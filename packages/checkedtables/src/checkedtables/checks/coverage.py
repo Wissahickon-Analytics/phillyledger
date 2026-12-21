@@ -10,6 +10,7 @@ from typing import assert_never
 
 from checkedtables.cells import Amount
 from checkedtables.checks.dsl import (
+    CellSel,
     CellsEqual,
     Check,
     CheckSet,
@@ -20,7 +21,9 @@ from checkedtables.checks.dsl import (
     RowSum,
 )
 from checkedtables.checks.engine import FailureKey, Outcome, Result, _scope
-from checkedtables.table import Finding, Row, RowKey, RowKind, Severity, Table
+from checkedtables.table import Finding, Row, RowKey, RowKind, Severity, Table, TableId
+
+_FirstCell = tuple[str, TableId, RowKey | None, str | None]
 
 
 def check_coverage(
@@ -36,43 +39,67 @@ def check_coverage(
     - ``total_without_parts``: a TOTAL or SUBTOTAL row of any table that holds an `Amount`, has
       no child, and is named as its total by no `ColumnSum` in scope and no `CellsEqual`.
 
+    A result answers a check by its relation too: a result keyed on the first left cell of a
+    `CellsEqual` of its id answers that check alone, so it never hides a row check of the same
+    id that gave no result of its own (65-2).
+
     Returns
     -------
     tuple[Finding, ...]
         The findings, sorted. A check finding's subject ends with the check's id, and a total's
         with its row key.
     """
+    equal = frozenset(
+        _first_cell(check.id, check.left[0])
+        for check_set in checks
+        for check in check_set.checks
+        if isinstance(check, CellsEqual)
+    )
     found = (
         *(
             finding
             for check_set in checks
             for check in check_set.checks
             for table in _scope(check_set, check, tables)
-            for finding in _unevaluated(check, table, results)
+            for finding in _unevaluated(check, table, results, equal)
         ),
         *(finding for table in tables for finding in _totals_without_parts(table, checks)),
     )
     return tuple(sorted(found))
 
 
-def _unevaluated(check: Check, table: Table, results: Sequence[Result]) -> tuple[Finding, ...]:
+def _unevaluated(
+    check: Check, table: Table, results: Sequence[Result], equal: frozenset[_FirstCell]
+) -> tuple[Finding, ...]:
     """Return the finding for a check that gave a table no result, or only missing operands."""
-    own = [result for result in results if _answers(result.key, check, table)]
+    own = [result for result in results if _answers(result.key, check, table, equal)]
     subject = f"{table.doc_sha256[:8]}:{table.id}:{check.id}"
     if not own:
         message = f"{check.id} gives no result on this table"
-        return (Finding(Severity.BLOCK, "check_not_evaluated", subject, message),)
+        return (
+            Finding(
+                Severity.BLOCK, "check_not_evaluated", subject, message, None, table.doc_sha256
+            ),
+        )
     if all(result.outcome is Outcome.MISSING_OPERAND for result in own):
         message = f"every result of {check.id} misses an operand"
-        return (Finding(Severity.BLOCK, "check_all_missing", subject, message),)
+        return (
+            Finding(Severity.BLOCK, "check_all_missing", subject, message, None, table.doc_sha256),
+        )
     return ()
 
 
-def _answers(key: FailureKey, check: Check, table: Table) -> bool:
+def _first_cell(check_id: str, cell: CellSel) -> _FirstCell:
+    """Return the id and the cell that key the results of a `CellsEqual`."""
+    return (check_id, cell.table, cell.row, cell.column)
+
+
+def _answers(key: FailureKey, check: Check, table: Table, equal: frozenset[_FirstCell]) -> bool:
     """Return whether a result's key is one of the check's on this table.
 
     A `CellsEqual` gives one result in a file, keyed on its first left cell, which answers for
-    every table it names.
+    every table it names. A result whose id and cell are those of a `CellsEqual` in `equal`
+    answers no other relation.
     """
     if (key.doc_sha256, key.check_id) != (table.doc_sha256, check.id):
         return False
@@ -82,7 +109,8 @@ def _answers(key: FailureKey, check: Check, table: Table) -> bool:
         case CellsEqual():
             return False
         case RowSum() | RowDifference() | ColumnSum() | ChildrenSum() | Ratio():
-            return key.table == table.id
+            own = (key.check_id, key.table, key.row, key.column) not in equal
+            return key.table == table.id and own
         case _:
             assert_never(check)
 
@@ -97,6 +125,7 @@ def _totals_without_parts(table: Table, checks: Sequence[CheckSet]) -> tuple[Fin
             f"{table.doc_sha256[:8]}:{table.id}:{row.key}",
             f"{row.label.text} holds a number and has no child, and no check names it as a total",
             row.page,
+            table.doc_sha256,
         )
         for row in table.rows
         if row.kind in (RowKind.TOTAL, RowKind.SUBTOTAL)

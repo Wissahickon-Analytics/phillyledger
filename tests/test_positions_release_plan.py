@@ -216,10 +216,25 @@ def test_a_blank_row_and_a_null_reading_row_pass_the_planner_and_read_back_from_
     (adopted_ref,) = adopted.words
     box = parsed_document(LAST).doc.page(ref.page).words[adopted_ref.index].box
     note = EditionNote(
-        "blank", NoteKind.BLANK_CELL, ref.doc_sha256, ref.page, "Finance", "actual_total", "test"
+        "blank",
+        NoteKind.BLANK_CELL,
+        ref.doc_sha256,
+        TABLE,
+        ref.page,
+        "Finance",
+        "actual_total",
+        "test",
     )
     null = ReviewedReading(
-        "null", ref.doc_sha256, ref.page, box, SourceKind.TEXT_LAYER, adopted.text, None, "test"
+        "null",
+        ref.doc_sha256,
+        TABLE,
+        ref.page,
+        box,
+        SourceKind.TEXT_LAYER,
+        adopted.text,
+        None,
+        "test",
     )
     edition = checked_with(blank, with_records((note,), (null,)))
     assert edition.gate.passed

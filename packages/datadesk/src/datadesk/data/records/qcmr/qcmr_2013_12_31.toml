@@ -17,6 +17,7 @@ reason = "The report is a scan, so no text shows the TABLE P-1 band. Each page p
 [[reading]]
 id = "qcmr_2013_12_31_labor_mayors_office_of_adopted_other"
 doc_sha256 = "12624a3187feb3f64e5ab9eec2d3a23a6689fd32a73a3a4916d1ac4d56049d47"
+table = "qcmr_positions"
 page = 42
 box = [470.65, 378.50, 475.13, 384.54]
 source = "ocr"

@@ -18,6 +18,7 @@ reason = "The book is a scan, so no word shows the title that code finds the run
 id = "bib_2014_06_30_adopted_convention_center_advances_actual_blank"
 kind = "blank_cell"
 doc_sha256 = "3896925388e864476b1d16a005f75b2645c8e6a5935bbfef538d39912e07d60a"
+table = "bib_history"
 page = 73
 printed = "Advances & Miscellaneous Payments"
 value = "prior_actual"
@@ -26,6 +27,7 @@ reason = "Under Convention Center Subsidy the line prints 0, 0, 0 and 0 in the l
 [[correction]]
 id = "bib_2014_06_30_adopted_commerce_personal_services_estimate"
 doc_sha256 = "3896925388e864476b1d16a005f75b2645c8e6a5935bbfef538d39912e07d60a"
+table = "bib_history"
 page = 73
 box = [354.64, 381.31, 389.54, 389.14]
 seen = ".1,816,142"
@@ -37,6 +39,7 @@ read_on = 2026-12-14
 [[reading]]
 id = "bib_2014_06_30_adopted_first_judicial_district_materials_supplies_equipment_estimate"
 doc_sha256 = "3896925388e864476b1d16a005f75b2645c8e6a5935bbfef538d39912e07d60a"
+table = "bib_history"
 page = 74
 box = [354.97, 386.83, 388.22, 394.24]
 source = "ocr"
@@ -47,6 +50,7 @@ reason = "The crop prints 2,345,861, as Textract read. The BH-E build read the c
 [[reading]]
 id = "bib_2014_06_30_adopted_fleet_vehicle_lease_purchase_purchase_of_services_budget_increase"
 doc_sha256 = "3896925388e864476b1d16a005f75b2645c8e6a5935bbfef538d39912e07d60a"
+table = "bib_history"
 page = 74
 box = [445.45, 483.78, 449.30, 490.01]
 source = "ocr"
@@ -57,6 +61,7 @@ reason = "The crop prints 0, as Textract read. The BH-E build read the crop at 2
 [[reading]]
 id = "bib_2014_06_30_adopted_public_property_septa_subsidy_total_estimate_increase"
 doc_sha256 = "3896925388e864476b1d16a005f75b2645c8e6a5935bbfef538d39912e07d60a"
+table = "bib_history"
 page = 78
 box = [318.98, 217.01, 322.90, 223.25]
 source = "ocr"
@@ -67,6 +72,7 @@ reason = "The crop prints 0, as Textract read. The BH-E build read the crop at 2
 [[reading]]
 id = "bib_2014_06_30_adopted_register_of_wills_materials_supplies_equipment_estimate_increase"
 doc_sha256 = "3896925388e864476b1d16a005f75b2645c8e6a5935bbfef538d39912e07d60a"
+table = "bib_history"
 page = 78
 box = [315.53, 453.73, 323.78, 460.14]
 source = "ocr"
@@ -77,6 +83,7 @@ reason = "The crop prints 22, as Textract read. The BH-E build read the crop at 
 [[reading]]
 id = "bib_2014_06_30_adopted_zoning_code_commission_total_budget"
 doc_sha256 = "3896925388e864476b1d16a005f75b2645c8e6a5935bbfef538d39912e07d60a"
+table = "bib_history"
 page = 79
 box = [511.72, 419.61, 515.65, 425.89]
 source = "ocr"

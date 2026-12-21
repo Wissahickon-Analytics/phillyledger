@@ -17,6 +17,7 @@ reason = "The report is a scan, so no text shows the TABLE P-1 band. Each page p
 [[reading]]
 id = "qcmr_2013_03_31_district_attorney_prior_total"
 doc_sha256 = "0511ea204dbaae70ad978a9d35e7906cd2b50ca603a1b7b308300b631e4a88b7"
+table = "qcmr_positions"
 page = 37
 box = [346.39, 259.41, 360.39, 265.67]
 source = "ocr"
@@ -27,6 +28,7 @@ reason = "The crop prints 524 and then a comma that no digit follows, which Text
 [[reading]]
 id = "qcmr_2013_03_31_fire_uniform_actual_total"
 doc_sha256 = "0511ea204dbaae70ad978a9d35e7906cd2b50ca603a1b7b308300b631e4a88b7"
+table = "qcmr_positions"
 page = 37
 box = [662.80, 306.93, 681.97, 313.85]
 source = "ocr"
@@ -37,6 +39,7 @@ reason = "The crop prints 2,129, as Textract read."
 [[reading]]
 id = "qcmr_2013_03_31_police_civilian_over_under"
 doc_sha256 = "0511ea204dbaae70ad978a9d35e7906cd2b50ca603a1b7b308300b631e4a88b7"
+table = "qcmr_positions"
 page = 38
 box = [739.83, 278.96, 747.87, 285.22]
 source = "ocr"
