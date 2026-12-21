@@ -13,7 +13,7 @@ Every session reads this file first, so it stays short.
 | 5 | QCMR positions parser, registry, row schemas, column vocabulary | check passed | `step-05/a-raised-marks`, `step-05/b-cut`, `step-05/c-rows`, `step-05/d-registry`, `step-05/e-positions`, `step-05/f-vocabulary` | November 28, 2026, head `6848f2e`, run 46194041311 |
 | 6 | Checks, gate and release for positions (first release-quality dataset) | check passed; the store's contract suite ran on the release bucket on December 1, 2026, and release `2026.12.02` was published on December 2, 2026 | `step-06/a-check-dsl`, `step-06/b-engine`, `step-06/c-gate`, `step-06/d-check-all`, `step-06/e-release-rows`, `step-06/f-files`, `step-06/g-names`, `step-06/h-plan`, `step-06/i-release`, `step-06/j-cleanup` | December 2, 2026, head `b10dd07`, run 47025122204 |
 | 7 | Older QCMR positions | check passed; release `2026.12.11` was published on December 11, 2026, release `2026.12.12`, which adds FY2008 Q2, on December 12, 2026, and release `2026.12.15`, which gives its 40 blank cells their values, on December 15, 2026 | `step-07/a-archive`, `step-07/b-reader`, `step-07/c-text-editions`, `step-07/d-ocr`, `step-07/e-ocr-pages`, `step-07/f-scans`, `step-07/g-acks`, `step-07/h-names`, `step-07/i-release` | December 11, 2026, head `dafef61`, run 48902311527 |
-| 8 | Cash, O-2, O-3, `suggest` | building (`docs/plans/step-08.md`): S8-A in review, S8-B built | `step-08/a-checks`, `step-08/b-obligations` | |
+| 8 | Cash, O-2, O-3, `suggest` | building (`docs/plans/step-08.md`): S8-A and S8-B in review, S8-C built | `step-08/a-checks`, `step-08/b-obligations`, `step-08/c-personal-services` | |
 | 9 | Monthly City and School collections | not started | | |
 | 10 | Five tax families | not started | | |
 | 11 | Budget in Brief | not passed; one of its four tables, the obligation history, is in release `2026.12.14`, published on December 14, 2026 (`docs/plans/bib-obligation-history.md`) | | |
@@ -651,3 +651,17 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   Two modules run past theirs: the kit's `columns.py` 340 (330, from 327) and
   `shell/loaders/registry.py` 140 (135, from 135). The kit size report prints 3,140 lines, from
   3,127, against its budget of 3,800.
+- **S8-C: Table O-3 of the 50 text editions** (December 15, 2026,
+  `step-08/c-personal-services`). The dataset `qcmr_personal_services` parses FY2014 Q3 to
+  FY2026 Q4 with no finding, and every gate passes with the 44 acknowledgments of fact 21: 14
+  citywide sums and 30 printed differences. `parent_is_sub_blocks` warns in 30 of 3,369 sums and
+  stops nothing. The 26 scans are `not_parsed` until S8-H. Nine editions have O-3 fixtures, 92
+  pages; `test_each_held_report_gives_table_o3` reads the other 41 from the held reports. The
+  canary serves no O-3 page until S8-J. `RowMeasure` refuses another column's spec, and the
+  catalog rules date each column an override derives (follow-ups 4 and 5 of pull request 105).
+  `docs/deviations/step-08.md` lists each change. Counted as design section 12 counts,
+  `qcmr_personal_services.py` holds 308 lines against its estimate of 170: the captions, forms
+  and meanings of its eleven columns take 57, the typed reader of notes that replaces
+  `citywide_end` and `drop_footnotes` 68, `block_schema` 26 and the check of the printed years
+  26. `qcmr_common.py` holds 44 (60), `tables/catalog.py` 66 (90) and `measures.py` 205 (230).
+  No kit module changes.

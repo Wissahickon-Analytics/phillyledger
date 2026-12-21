@@ -36,7 +36,7 @@ WORDS = "packages.datadesk.tests.fixtures.words"
 TABLE_HEADER = "\n[["
 DATASET = "dataset]]\n"
 WITHHELD = "dataset.withheld]]\n"
-UNSERVED_TABLES = frozenset({"qcmr_obligations"})
+UNSERVED_TABLES = frozenset({"qcmr_obligations", "qcmr_personal_services"})
 
 
 def listed() -> list[Report]:

@@ -292,6 +292,14 @@ def test_a_row_override_replaces_the_column_spec_on_the_rows_that_carry_its_part
     assert measure_for(measures, paid, "adopted") == adopted
 
 
+def test_an_override_that_gives_the_spec_of_another_column_is_refused() -> None:
+    adopted = spec(
+        "adopted", Stated(Kind.BUDGET, Window.FISCAL_YEAR, version=Version.ADOPTED), Basis.FLOW
+    )
+    with pytest.raises(ValueError, match="the override of target gives the spec of adopted"):
+        RowMeasure((("metric", "positions"),), "target", adopted)
+
+
 def test_two_overrides_that_match_one_row_are_refused() -> None:
     adopted = spec(
         "adopted", Stated(Kind.BUDGET, Window.FISCAL_YEAR, version=Version.ADOPTED), Basis.FLOW

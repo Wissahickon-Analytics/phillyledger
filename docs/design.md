@@ -687,7 +687,7 @@ class RowDef:
     follows: RowKey | None = None      # unlabeled rows only: matches the line right after this row
     presence: Presence = Presence.REQUIRED
     entity: str | None = None          # registry link; such a row's labels come from the registry
-    unit: str | None = None            # row-level unit (O-3 positions rows)
+    unit: str | None = None            # row-level unit; O-3's positions rows take theirs from a RowMeasure
 
     def __post_init__(self) -> None:
         if self.follows is not None and self.labels != ("",):
@@ -1622,6 +1622,9 @@ class RowMeasure:
     match: tuple[tuple[str, str], ...]   # key parts a row must carry: (("metric", "positions"),)
     column: str
     spec: MeasureSpec                    # replaces the column's spec on every matching row (change 12)
+
+    def __post_init__(self) -> None:     # spec.column != column raises ValueError (step 8)
+        ...
 
 
 @dataclass(frozen=True, slots=True)
@@ -5347,7 +5350,7 @@ Column eras per table, as they will be declared:
 | QCMR cash expense grid | `with_mergers` ("Mergers" or "mergere"), `no_mergers` (excludes it) | none | QCASH-Q26, Q33 |
 | QCMR cash page 2 | `fund_balances` (twelve month captions) | none | QCASH-Q38 |
 | QCMR O-2 | `nine` ("YEAR TO DATE" and "CURRENT PROJECTION"), `year_end` ("CURRENT PROJECTION", excludes "YEAR TO DATE"; six columns, printed in every Q4 from FY2011, while Q4 of FY2008 to FY2010 prints nine); captions accept "Original" or "Adopted", and the captions choose the form, never the quarter (step 8, fact 14). A column's caption is the words printed over its own values, and the two differences of the projection add the heading `CURRENT PROJECTION (OVER) UNDER`, printed once over both, as their group. `YEAR TO DATE`, `FULL YEAR` and `FISCAL YEAR` print over groups of columns and join no caption | none | QOBL section 2, Codex review |
-| QCMR O-3 | `in_year` ("YTD"), `year_end` (excludes "YTD") | FY-3 and FY-2 actuals | QOBL-Q28, Q31 |
+| QCMR O-3 | `in_year` ("YEAR TO DATE" and "Departmental Projection"; eleven columns), `year_end` ("Departmental Projection", excludes "YEAR TO DATE"; eight columns, in every Q4 from FY2011); the captions choose the form, never the quarter (step 8, fact 19). The three prior years share the caption `FY nn Year End Actual`, `FY nn Unaudited Actual` or `FY nn Actual`, bind left to right, and must print the three years before the edition's; the projection is `Year End Departmental Projection`. A column's caption is the words printed over its own values, and the projection's two differences add the heading `Departmental Projection (Over) Under`, printed once over both, as their group, as O-2's do. `YEAR TO DATE`, `FULL YEAR` and the fiscal year join no caption | none: all 50 text editions print the three prior years, so FY-3 and FY-2 wait for a scan that lacks one (S8-H) | QOBL-Q28, Q30, Q31 |
 | QCMR P-1 | `p1_ten_columns` | none | QPOS-Q01 |
 | Collections, City and School | `ordinary`, `june_close` ("NET ACCRUALS") | final, prior budget, current estimate, revised | MCITY-Q14 to Q16, MSCH-Q09 to Q13 |
 | Wage by industry | `nine` | none; the period kind comes from the title | WAGE-Q19, Q23 |
@@ -5369,54 +5372,39 @@ page-1 run. It accepts that page only if its header binds the `fund_balances` er
 also match the page-2 schema, from General down to TOTAL FUND EQUITY. Otherwise it returns a
 `balance_page_not_found` finding. The caption is evidence when present and never required.
 
-QCMR O-3 footnotes and the citywide box (QOBL-Q19, Q20). The body cannot end at a stateless first
-match, because the three metric labels repeat in every section. Two functions in the O-3 module
-replace the stop predicate:
+QCMR O-3 blocks, notes and the citywide block (QOBL-Q12 to Q14, Q19, Q20). The three metric
+labels repeat in every block, so no stateless rule ends the body or tells a note from a heading.
+The O-3 module reads the body lines of the run, in page order, with each lone margin digit taken
+off as a line prefix, before the cut (step 8, shape 5):
 
 ```python
-# datadesk/core/tables/qcmr_personal_services.py (two functions)
-_METRICS = (r"Full.Time\s+Positions", r"Class\s+100\s+Total", r"Class\s+100\s+Overtime")
-_NOTE_START = re.compile(r"^(\(\d+\)|\*+|\d+\s*/|Note[s]?:)\s*")
+# datadesk/core/tables/qcmr_personal_services.py
+_Read = _Opens | _Row | _Plain     # Full-Time Positions | another metric or a valued line | the rest
 
 
-def citywide_end(lines: Sequence[Line]) -> int | Finding:
-    """Index of the last body line: the third metric line after the value-less TOTAL GENERAL
-    FUND line. Lines between, such as footnotes, are dropped by drop_footnotes."""
-    for i, line in enumerate(lines):
-        if line.text.upper().startswith("TOTAL GENERAL FUND") and not has_values(line):
-            found = [j for j in range(i + 1, len(lines))
-                     if any(re.match(m, lines[j].text, re.IGNORECASE) for m in _METRICS)]
-            if len(found) >= 3:
-                return found[2]
-            return Finding(Severity.BLOCK, "citywide_block_short", "qcmr_o3",
-                           f"{len(found)} metric lines after TOTAL GENERAL FUND")
-    return Finding(Severity.BLOCK, "citywide_block_missing", "qcmr_o3",
-                   "no value-less TOTAL GENERAL FUND line")
+def _notes(lines: Sequence[Line], names: frozenset[str]) -> tuple[Line, ...]:
+    """The value-less lines since the last metric row wait. Full-Time Positions takes the longest
+    run of them, counted up from the line above it, that a section's name matches as its
+    heading; every other waiting line is a note. With no match the line above stays a row, and
+    match_rows gives its unknown_row. Lines still waiting at the end are notes."""
 
 
-def drop_footnotes(lines: Sequence[Line], is_row: Callable[[Line], bool]
-                   ) -> tuple[tuple[Line, ...], tuple[Line, ...]]:
-    """A footnote opens with a mark and runs over its wrapped lines until a line that has
-    values or is a known section or metric row. Returns (kept, footnote lines)."""
-    kept: list[Line] = []
-    notes: list[Line] = []
-    in_note = False
-    for line in lines:
-        if _NOTE_START.match(line.text) and not has_values(line):
-            in_note = True
-        elif in_note and (has_values(line) or is_row(line)):
-            in_note = False
-        (notes if in_note else kept).append(line)
-    return tuple(kept), tuple(notes)
+def block_schema(sections: RowSchema) -> RowSchema:
+    """Each section of the rows file gives a HEADING row and a row of each metric, keyed
+    section and metric, `within` the section, whose parent is the same metric of the section's
+    parent or of the root."""
 ```
 
-The O-3 module applies `drop_footnotes` to each page's lines, then cuts the last page's body at
-`citywide_end`. Footnote lines are returned as furniture, so the ink ledger (section 11.2) still
-accounts for every word. The sub-department sections that print beside their parents are
-`BREAKDOWN` rows listed per era in the O-3 row schema (QOBL-Q14). A department that is a parent
-in one span and a division in another has a dated parent in the registry (QOBL-Q15). Whether a
-parent block equals the sum of its sub-blocks is not verified, so `parent_is_sub_blocks` starts
-at WARN (change 16).
+The notes leave the body before the lanes are found, so no note seeds a lane, and go back to
+their pages' furniture, so the ink ledger (section 11.2) still accounts for every word. A note
+needs no mark: FY2026 Q3 continues one on a line that opens with none (fact 20). TOTAL GENERAL
+FUND is a block like any other, the rows file's root, and the body runs to the notice under each
+page's rows; no box or stop rule is needed. The sub-department blocks that print under their
+parents are `BREAKDOWN` sections listed under their parent in the rows file, with the years they
+print (QOBL-Q14). Streets of FY2016 to FY2025 is the group `phl_group_streets_sanitation`, whose
+Sanitation and Transportation print as its sub-blocks in FY2016 and FY2017 (QOBL-Q15).
+`parent_is_sub_blocks` sums them at WARN: a parent misses in 30 of 3,369 sums of the 50 text
+editions, all in the First Judicial District and Public Health (change 16, fact 21).
 
 Unlabeled subtotal on QCMR cash (QCASH-Q27). Current Year Appropriation prints amounts and no
 label. Its `RowDef` has `labels = [""]` and `follows` set to the last expense line item. It can
@@ -5499,7 +5487,7 @@ spellings (change 11).
 |---|---|---|---|
 | QCMR P-1 | closed, by period, root `line=total_all_funds` | `dept` or `group`, `breakdown` for Civilian and Uniform, `line` for the grand total | department (labels from the registry) |
 | QCMR O-2 | closed, by period, root `line=total_general_fund` | `dept`, with `line` for a component under its department, for `unassigned` and for the total | department (names scoped to the table, and table-scoped aliases) |
-| QCMR O-3 | grammar plus a per-era sub-block list | `section`, `metric` (positions, class_100, overtime) | department |
+| QCMR O-3 | closed, by period, root `line=total_general_fund`, each section a block of a heading and three metric rows (`block_schema`) | `section`, `metric` (positions, class_100, overtime), with `line` for a sub-block under its department's `section` that the registry does not name, and for the total | department (names and aliases scoped to the table) |
 | QCMR cash | closed, by period, with `within` blocks | `grid` (revenue, expense, lifecycle, balances), `line`, `memo` | tax concept (link only) |
 | Collections City | closed, with blocks | `block` (fund scope), `tax` or `line`, `cohort` (current, prior) | tax concept (link only) |
 | Collections School | closed, with blocks | `tax`, `cohort` | none; School entities are table-local (MSCH-Q35) |
@@ -5652,7 +5640,7 @@ Checks that start at WARN, because no corpus run has shown they hold (change 16)
 | `remaining_budget` outside Dedicated Parking | collections City | A11 is declared for Dedicated Parking only (MCITY section 5) |
 | `percent_collected` | collections City | A12 was never declared for the City |
 | `percent_collected` | supplemental revenues | never checked by the old code (SUPOP section 6) |
-| `parent_is_sub_blocks` | QCMR O-3 | not verified (R1 section 7.4) |
+| `parent_is_sub_blocks` | QCMR O-3 | a parent misses its sub-blocks in 30 of 3,369 sums of the 50 text editions (step 8, fact 21); the scans are not read yet |
 | every cross-edition check | all | restatement is expected |
 | `vendors_make_subtotal` | QSMR CF-3 | inferred; the dossier does not state it |
 
@@ -6416,7 +6404,7 @@ kit size report that CI prints does.
 | `core/tables/qcmr_common.py` | QCMR band test and quarter helpers | 60 |
 | `core/tables/qcmr_cash.py` | cash page 1 grids, `split_grids`, `month_kind`, `find_balance_page`, page 2 | 225 |
 | `core/tables/qcmr_obligations.py` | O-2 | 120 |
-| `core/tables/qcmr_personal_services.py` | O-3, `citywide_end`, `drop_footnotes` | 170 |
+| `core/tables/qcmr_personal_services.py` | O-3, `block_schema` and the typed reader of notes | 170 |
 | `core/tables/qcmr_positions.py` | P-1 (section 5.1) | 90 |
 | `core/tables/collections_common.py` | `dedupe_overprint`, `attach_stacked_labels`, `caption_year_findings`, `money_measures` | 170 |
 | `core/tables/collections_city.py` | City (section 5.3) | 130 |
@@ -6675,7 +6663,7 @@ the 438 inherent quirks of `docs/evidence/coverage.tsv`, with the number each ca
 
 | Mechanism | Quirks | By dossier |
 |---|---:|---|
-| `DATA:RowSchema` | 42 | BIB 3, BSALES 4, ENT 10, MCITY 5, MSCH 1, QCASH 7, QOBL 2, QPOS 3, RTT 4, WAGE 3 |
+| `DATA:RowSchema` | 43 | BIB 3, BSALES 4, ENT 10, MCITY 5, MSCH 1, QCASH 7, QOBL 3, QPOS 3, RTT 4, WAGE 3 |
 | `DATA:Acknowledgment` | 33 | BIB 4, BSALES 2, MCITY 7, QCASH 1, QOBL 1, QPOS 3, RTT 3, SUPCAP 1, SUPOP 5, VAL 2, WAGE 4 |
 | `datadesk.core.listings.parse_listing` | 24 | BIB 4, BSALES 3, MCITY 1, MSCH 1, QCASH 2, QOBL 1, QPOS 1, RTT 3, WAGE 8 |
 | `DATA:Registry` | 23 | BIB 3, ENT 10, QOBL 6, QPOS 2, SUPOP 2 |
@@ -6697,7 +6685,6 @@ the 438 inherent quirks of `docs/evidence/coverage.tsv`, with the number each ca
 | `checkedtables.table.Additivity` | 7 | BSALES 1, ENT 1, QCASH 1, QPOS 1, RTT 1, WAGE 2 |
 | `datadesk.core.vintage.select_canonical` | 7 | BSALES 2, QCASH 1, QOBL 1, RTT 1, WAGE 2 |
 | `checkedtables.checks.engine.run_checks` | 6 | BIB 1, MCITY 1, MSCH 1, QOBL 1, SUPOP 1, VAL 1 |
-| `datadesk.core.tables.qcmr_personal_services.parse` | 6 | ENT 2, QOBL 3, VAL 1 |
 | `datadesk.core.tables.wage_industry.period_kind` | 6 | WAGE 6 |
 | `DATA:EditionNote` | 5 | MCITY 1, QCASH 1, RTT 1, VAL 1, WAGE 1 |
 | `DATA:SourceCatalog` | 5 | RTT 1, SUPCAP 2, SUPOP 1, WAGE 1 |
@@ -6715,6 +6702,8 @@ the 438 inherent quirks of `docs/evidence/coverage.tsv`, with the number each ca
 | `checkedtables.text.normalize_label` | 3 | BSALES 2, SUPOP 1 |
 | `datadesk.core.periods.fiscal_period` | 3 | RTT 1, WAGE 2 |
 | `datadesk.core.tables.bib_revenue_schedule.parse` | 3 | BIB 3 |
+| `datadesk.core.tables.qcmr_personal_services.block_schema` | 3 | QOBL 3 |
+| `datadesk.core.tables.qcmr_personal_services.parse` | 3 | ENT 2, VAL 1 |
 | `datadesk.core.tables.rtt.split_zones` | 3 | ENT 1, RTT 2 |
 | `datadesk.core.tables.sales.parse` | 3 | BSALES 3 |
 | `checkedtables.checks.acks.match_acknowledgments` | 2 | QCASH 1, VAL 1 |
@@ -6724,7 +6713,6 @@ the 438 inherent quirks of `docs/evidence/coverage.tsv`, with the number each ca
 | `datadesk.core.tables.bib_revenue_schedule.grammar_for` | 2 | BIB 1, ENT 1 |
 | `datadesk.core.tables.collections_city.parse` | 2 | MCITY 2 |
 | `datadesk.core.tables.qcmr_obligations.parse` | 2 | QOBL 2 |
-| `datadesk.core.tables.qcmr_personal_services.citywide_end` | 2 | QOBL 2 |
 | `datadesk.core.tables.rtt.parse` | 2 | RTT 2 |
 | `datadesk.core.tables.wage_residency.parse` | 2 | WAGE 2 |
 | `NOT_HANDLED` | 1 | SUPOP 1 |
@@ -6746,7 +6734,8 @@ the 438 inherent quirks of `docs/evidence/coverage.tsv`, with the number each ca
 | `datadesk.core.tables.collections_school.parse` | 1 | MSCH 1 |
 | `datadesk.core.tables.qcmr_cash.find_balance_page` | 1 | QCASH 1 |
 | `datadesk.core.measures.scope_for` | 1 | QCASH 1 |
-| `datadesk.core.tables.qcmr_personal_services.drop_footnotes` | 1 | QOBL 1 |
+| `datadesk.core.tables.qcmr_personal_services._notes` | 1 | QOBL 1 |
+| `datadesk.core.tables.qcmr_personal_services.measures` | 1 | QOBL 1 |
 | `datadesk.core.tables.qcmr_positions.parse` | 1 | QPOS 1 |
 | `datadesk.core.tables.supp_activity.parse` | 1 | SUPOP 1 |
 | `datadesk.core.tables.supp_common.lift_subtotal_labels` | 1 | SUPOP 1 |
@@ -7485,7 +7474,8 @@ here with the section that answers it.
 - Whether any Budget in Brief category has more than one schedule per fund. The design now
   reports it as a finding (R1).
 - Whether FY2010 Water prints its bold line above or below its children (R1).
-- Whether O-3 parent blocks equal the sum of their sub-blocks; the check starts at WARN (R1).
+- Whether O-3 parent blocks equal the sum of their sub-blocks. In the 50 text editions a parent
+  misses in 30 of 3,369 sums (step 8, fact 21), so the check stays at WARN (R1).
 - How QCMR cash page 2 reads in the editions where its caption is damaged (R1).
 - Whether "Streets" means different things in two tables in one fiscal year. Table-scoped
   aliases can express it if so (R1).
