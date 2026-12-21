@@ -701,8 +701,7 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
     `actual_fy2` reads `FY 08` on pages 26, 27 and 31, where the check expects `FY 06`. 80 `unreadable_cell` and 475
     `unpinned_value` findings, since its records hold no reading of Table O-3. 62 open failures of
     BLOCK checks: 13 `departments_add_up` on page 32, the TOTAL GENERAL FUND rows, 14
-    `projection_vs_adopted`, 15 `projection_vs_target` and 20 `ytd_variance`. 17 results of
-    `parent_is_sub_blocks` fail at WARN.
+    `projection_vs_adopted`, 15 `projection_vs_target` and 20 `ytd_variance`.
 - **A page of entities over time, a note for the step 13 plan** (December 20, 2026, S8-J, from
   "Notes this plan leaves" of `docs/plans/step-08.md`). On December 15, 2026 the owner asked
   whether a page that shows entities over time, their fiscal years and the gaps would help. It was
