@@ -6064,11 +6064,10 @@ holds on, and names who read it, with a note that says what the sum shows and wh
 Its test reads the page's word fixture and parses the page. The page must parse as the line's
 form, the parse must bind the caption to the column, and the box must hold the caption's words
 above the column's values. No row of the page may fail the sum within the table's own rounding
-bound, through the check engine. The sum must relate the column to another printed cell, and on
-every row it reads the meaning must be the measure that `measures.py` declares. A difference must
-be the sum as a linear relation, and a stated column must be an addend or the result. A sum shows
-how a column adds and not always what it counts, so the note says which, and the owner decides the
-rest before the release.
+bound, through the check engine. The sum must relate the column to another printed cell. A
+difference must be the sum as a linear relation, and a stated column must be an addend or the
+result. A sum shows how a column adds and not always what it counts, so the note says which, and
+the owner decides the rest before the release.
 
 OCR words below the confidence floor need a reviewed reading before they lex as a number.
 

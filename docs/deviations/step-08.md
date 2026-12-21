@@ -707,7 +707,7 @@ to `docs/plans/step-08.md`.
   dated to the month before (887) or the old FY2014 Q2 cash being the March 31, 2014 report (266),
   so one line for each would hide the cause. `resolved/qcmr_rules.tsv` holds 100 rules of thirteen
   kinds, and each still checks every cell it covers. The old side takes each cell's year from the
-  old release's own tag, so the 12 year-end editions of O-2 and FY2026 Q4 of O-3 that file a prior
+  old release's own tag, so the year-end editions of O-2 and FY2026 Q4 of O-3 that file a prior
   year's actual under the current year (fact 18) each take a `prior_year_filed_current` rule. The
   279 cell lines keep the precedent's five kinds, and decision 47's 11 cells are `withheld`; the
   blind reads of the entry below fill the other 268. P1 passes on the word fixtures and on Table O-3
