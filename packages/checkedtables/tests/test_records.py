@@ -913,6 +913,24 @@ def test_a_correction_that_changes_the_sign_of_an_amount_is_refused() -> None:
         assert_finding(found, "reading_refused", "c1", kind="correction")
 
 
+def test_a_correction_that_confirms_the_number_an_earlier_record_gave_is_refused() -> None:
+    _, cell_words = cash_row("63")
+    cell = corrected("63", "53")
+    assert isinstance(cell, Amount)
+    assert (cell.text, cell.printed) == ("63", Decimal(53))
+    found = apply_reading(cell, cell_words, OCR, correction("63", "53", cell_words))
+    assert_finding(found, "reading_refused", "c1", kind="correction")
+
+
+def test_a_correction_that_changes_the_sign_an_earlier_record_gave_is_refused() -> None:
+    _, cell_words = cash_row("63")
+    cell = reviewed("63", "-63", COUNT)
+    assert isinstance(cell, Amount)
+    assert (cell.text, cell.printed) == ("63", Decimal(-63))
+    found = apply_reading(cell, cell_words, OCR, correction("63", "53", cell_words))
+    assert_finding(found, "reading_refused", "c1", kind="correction")
+
+
 def test_seen_value_reads_a_cell_less_a_mark_with_no_space() -> None:
     for text, reading, value, seen in (
         ("(5,678)\u2021", "(5,688)", Decimal(-5688), Decimal(-5678)),

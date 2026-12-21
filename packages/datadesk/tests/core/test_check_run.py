@@ -455,12 +455,23 @@ def test_a_pass_proves_a_corrected_cell_with_a_mark_only_when_the_value_ocr_read
 
 
 WARNED = ChildrenSum("warned", Kinds((RowKind.TOTAL,)), ("general",), severity=Severity.WARN)
+CHANGES_A_DIGIT = (n("60"), corrected("53", "63"), n("7"))
+KEEPS_ITS_DIGITS = (n("95930"), corrected("95923", "95.923"), n("7"))
+each_kind = pytest.mark.parametrize(
+    "cells",
+    [
+        pytest.param(CHANGES_A_DIGIT, id="changes_a_digit"),
+        pytest.param(KEEPS_ITS_DIGITS, id="keeps_its_digits"),
+    ],
+)
 
 
-def warned_part(*row_checks: RowSum) -> tuple[list[tuple[str, Outcome, Severity]], list[str]]:
+def warned_part(
+    cells: tuple[Amount, ...], *row_checks: RowSum
+) -> tuple[list[tuple[str, Outcome, Severity]], list[str]]:
     rows = (
         root(BLANK, n("100")),
-        row("a", n("60"), corrected("53", "63"), n("7")),
+        row("a", *cells),
         row("b", BLANK, n("1")),
     )
     tables = (table(*rows),)
@@ -479,6 +490,7 @@ def row_adds(tolerance: Tolerance | None = None, severity: Severity = Severity.B
     return RowSum("row_adds", "total", parts, Keys((key("a"),)), tolerance, severity)
 
 
+@each_kind
 @pytest.mark.parametrize(
     ("row_checks", "passed"),
     [
@@ -496,15 +508,20 @@ def row_adds(tolerance: Tolerance | None = None, severity: Severity = Severity.B
     ],
 )
 def test_a_warn_fail_stops_a_corrected_part_that_no_exact_pass_proves(
-    row_checks: tuple[RowSum, ...], passed: list[tuple[str, Outcome, Severity]]
+    row_checks: tuple[RowSum, ...],
+    passed: list[tuple[str, Outcome, Severity]],
+    cells: tuple[Amount, ...],
 ) -> None:
-    outcomes, found = warned_part(*row_checks)
+    outcomes, found = warned_part(cells, *row_checks)
     assert outcomes == [*passed, ("warned", Outcome.FAIL, Severity.WARN)]
     assert found == [f"{FIX} a failing check reads the corrected cell general of line=a"]
 
 
-def test_a_warn_fail_does_not_stop_a_corrected_part_that_an_exact_pass_proves() -> None:
-    outcomes, found = warned_part(row_adds())
+@each_kind
+def test_a_warn_fail_does_not_stop_a_corrected_part_that_an_exact_pass_proves(
+    cells: tuple[Amount, ...],
+) -> None:
+    outcomes, found = warned_part(cells, row_adds())
     assert outcomes == [
         ("row_adds", Outcome.PASS, Severity.BLOCK),
         ("warned", Outcome.FAIL, Severity.WARN),

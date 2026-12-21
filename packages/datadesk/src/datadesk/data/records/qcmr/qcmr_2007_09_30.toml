@@ -9786,7 +9786,7 @@ page = 35
 box = [343.39, 307.34, 362.80, 313.45]
 seen = "13,553"
 reading = "13,563"
-reason = "The crop shows 13,563, its third digit a 6 whose loop ink fills, where Textract read 13,553. As 13,563, the checks parent_is_sub_blocks of metric=overtime|section=phl_dept_streets in ytd_target at WARN and ytd_variance of line=general_support|metric=overtime|section=phl_dept_streets in ytd_variance pass. Asked on December 21, 2026 \"Do you sign off on the 43 corrections, with the 5 left blank?\", the owner answered \"Yes, sign off on the 43\" (docs/plans/signed-scan-cells.md)."
+reason = "The crop shows 13,563, its fourth digit a 6 whose loop ink fills, where Textract read 13,553. As 13,563, the checks parent_is_sub_blocks of metric=overtime|section=phl_dept_streets in ytd_target at WARN and ytd_variance of line=general_support|metric=overtime|section=phl_dept_streets in ytd_variance pass. Asked on December 21, 2026 \"Do you sign off on the 43 corrections, with the 5 left blank?\", the owner answered \"Yes, sign off on the 43\" (docs/plans/signed-scan-cells.md)."
 read_by = "owner"
 read_on = 2026-12-21
 

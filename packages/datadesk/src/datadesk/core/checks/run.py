@@ -323,7 +323,7 @@ def unproven_corrections(
     report: CheckReport,
     declared: frozenset[tuple[TableId, str]],
 ) -> tuple[Finding, ...]:
-    """Return an ``unproven_correction`` finding for each corrected cell that no sum proves.
+    """Return an ``unproven_correction`` finding for each corrected cell that lacks its proof.
 
     `declared` holds the table and the name of each column whose `ColumnSpec` declares its
     decimals. A corrected cell stops when it is the total of a FAIL result or a MISSING_TOTAL
