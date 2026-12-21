@@ -23,6 +23,9 @@ RUNS = (
     O3Run("qcmr:2025-06-30:none", tuple(range(22, 28)), 220, "year_end"),
     O3Run("qcmr:2026-03-31:none", tuple(range(24, 33)), 244, "in_year"),
 )
+# S8-J: the canary's second edition, FY2026 Q4, so that it serves Table O-3 of both. Its pages
+# stay out of RUNS, whose counts the suites of S8-C pin.
+CANARY_RUN = O3Run("qcmr:2026-06-30:none", tuple(range(23, 30)), 244, "year_end")
 
 
 @dataclass(frozen=True, slots=True)

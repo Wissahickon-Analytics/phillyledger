@@ -8,7 +8,7 @@ from functools import cache
 from importlib import import_module
 
 from packages.checkedtables.tests.ink import misplaced
-from packages.datadesk.tests.fixtures.o3 import RUNS, SCAN_RUNS, O3Run, O3ScanRun
+from packages.datadesk.tests.fixtures.o3 import CANARY_RUN, RUNS, SCAN_RUNS, O3Run, O3ScanRun
 from tests.test_p1_pages import fixture_page
 from tests.test_positions_release import rows_of
 from tests.test_qcmr_obligations import (
@@ -63,7 +63,7 @@ from datadesk.core.tables.qcmr_personal_services import TABLE, checks_for, parse
 from datadesk.core.vocab import How, Kind, Version, Window
 from datadesk.shell.cli import FIXTURE_FOLDER
 
-BY_EDITION = {run.edition: run for run in (*RUNS, *SCAN_RUNS)}
+BY_EDITION = {run.edition: run for run in (*RUNS, *SCAN_RUNS, CANARY_RUN)}
 PRIORS = ("actual_fy3", "actual_fy2", "actual_fy1")
 FULL_YEAR = ("adopted", "target", "projection", "projection_vs_adopted", "projection_vs_target")
 IN_YEAR = (*PRIORS, "ytd_target", "ytd_actual", "ytd_variance", *FULL_YEAR)
@@ -227,6 +227,19 @@ def test_each_fixture_edition_gives_its_blocks_from_its_pages_with_no_finding() 
         assert declared is not None
         assert {(row.key, row.kind) for row in table.rows} == set(declared), run.edition
     assert sum(run.rows for run in RUNS) == 2_252
+
+
+def test_the_canary_s_fy2026_q4_gives_the_blocks_of_the_year_end_form_with_no_finding() -> None:
+    run = CANARY_RUN
+    result = parsed(run.edition)
+    assert isinstance(result, Parsed), f"{run.edition}: {result}"
+    assert result.findings == ()
+    table = table_of(run.edition)
+    assert (table.pages, len(table.rows), table.era) == (run.pages, run.rows, "year_end")
+    assert tuple(column.name for column in table.columns) == FORMS[run.era]
+    declared = declared_rows(TABLE, run.edition)
+    assert declared is not None
+    assert {(row.key, row.kind) for row in table.rows} == set(declared)
 
 
 def test_each_block_is_its_heading_and_then_its_three_metrics() -> None:
