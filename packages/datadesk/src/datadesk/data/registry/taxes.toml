@@ -1,0 +1,29 @@
+# Taxes, named as the revenue grid of the QCMR's cash flow page prints them. A tax is a link
+# target and never a series key (design section 7.2): a cash row keys on its own line and names
+# the tax it reports.
+
+[[tax]]
+id = "phl_tax_real_estate"
+names = [{ value = "Real Estate Tax" }]
+
+# The cash page prints the City's net share as "Total Wage, Earnings, Net Profits".
+[[tax]]
+id = "phl_tax_wage_earnings_net_profits"
+names = [{ value = "Wage, Earnings, Net Profits" }]
+
+[[tax]]
+id = "phl_tax_realty_transfer"
+names = [{ value = "Realty Transfer Tax" }]
+
+[[tax]]
+id = "phl_tax_sales"
+names = [{ value = "Sales Tax" }]
+
+[[tax]]
+id = "phl_tax_business_income_receipts"
+names = [{ value = "Business Income & Receipts Tax" }]
+
+# The Philadelphia Beverage Tax, which the cash page prints from FY2017 Q1.
+[[tax]]
+id = "phl_tax_beverage"
+names = [{ value = "Beverage Tax", first_fy = 2017 }]

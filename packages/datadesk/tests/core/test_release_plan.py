@@ -13,6 +13,7 @@ from packages.datadesk.tests.core.editions import ROOT, checked_editions, repo
 from checkedtables.table import Finding, Severity
 from datadesk.core.catalog import DatasetSpec
 from datadesk.core.checks.run import CheckedEdition
+from datadesk.core.records import EditionNote
 from datadesk.core.release.encode import decode_csv, decode_parquet
 from datadesk.core.release.plan import (
     PreviousRelease,
@@ -68,9 +69,11 @@ def inputs(
     previous: PreviousRelease | None = None,
     release_id: ReleaseId = FIRST,
     datasets: tuple[DatasetSpec, ...] | None = None,
+    notes: tuple[EditionNote, ...] = (),
 ) -> ReleaseInputs:
     return ReleaseInputs(
         checked=tuple(checked_editions),
+        notes=notes,
         datasets=(spec(),) if datasets is None else datasets,
         previous=previous,
         release_id=release_id,

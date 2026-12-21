@@ -111,6 +111,14 @@ notes = [
 ]
 
 [[dataset]]
+id = "qcmr_cash"
+tables = ["qcmr_cash_revenue", "qcmr_cash_expense", "qcmr_cash_lifecycle", "qcmr_cash_balances"]
+vintage = "all_vintages"
+notes = [
+  "Every check compares cells within one edition, and no check compares a value across editions.",
+]
+
+[[dataset]]
 id = "bib_obligation_history"
 tables = ["bib_history"]
 vintage = "all_vintages"

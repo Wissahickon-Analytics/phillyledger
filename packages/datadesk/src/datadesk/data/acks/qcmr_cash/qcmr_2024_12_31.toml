@@ -1,0 +1,405 @@
+[[acknowledgment]]
+id = "qcmr-cash-fy2025-q2-total-current-revenue-estimate"
+kind = "source_arithmetic"
+reason = "On page 90, Total Current Revenue prints 6,267.2 as its estimated revenues, and its lines add to 4,291.7, a residual of 1,975.5. The page prints the gross line City, PICA Wage, Earnings, NP, which adds into no total, and neither the City's net line nor Tax to PICA (QCASH-Q31, fact 8 of docs/plans/step-08.md)."
+reviewed_by = "S8-D"
+reviewed_on = 2026-12-16
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "85b1c8720e1c280090e0f3e3bbe51240086d3b830a9c2774e751dfd54dc27843"
+  check = "lines_add_up"
+  table = "qcmr_cash_revenue"
+  row = "grid=revenue|line=total_current_revenue"
+  column = "estimate"
+  residual = "1975.5"
+  page = 90
+  operands = [
+    ["qcmr_cash_revenue", "grid=revenue|line=total_current_revenue", "estimate", "6267.2"],
+    ["qcmr_cash_revenue", "grid=revenue|line=real_estate_tax", "estimate", "930.1"],
+    ["qcmr_cash_revenue", "grid=revenue|line=realty_transfer_tax", "estimate", "315.4"],
+    ["qcmr_cash_revenue", "grid=revenue|line=sales_tax", "estimate", "307.4"],
+    ["qcmr_cash_revenue", "grid=revenue|line=business_income_receipts_tax", "estimate", "616.7"],
+    ["qcmr_cash_revenue", "grid=revenue|line=beverage_tax", "estimate", "65.7"],
+    ["qcmr_cash_revenue", "grid=revenue|line=other_taxes", "estimate", "52.6"],
+    ["qcmr_cash_revenue", "grid=revenue|line=locally_generated_non_tax", "estimate", "385.1"],
+    ["qcmr_cash_revenue", "grid=revenue|line=other_governments", "estimate", "405.0"],
+    ["qcmr_cash_revenue", "grid=revenue|line=pica_other_governments", "estimate", "732.5"],
+    ["qcmr_cash_revenue", "grid=revenue|line=interfund_transfers", "estimate", "481.2"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-cash-fy2025-q2-total-current-revenue-m01"
+kind = "source_arithmetic"
+reason = "On page 90, Total Current Revenue prints 802.4 in July, and its lines add to 623.5, a residual of 178.9. The page prints the gross line City, PICA Wage, Earnings, NP, which adds into no total, and neither the City's net line nor Tax to PICA (QCASH-Q31, fact 8 of docs/plans/step-08.md)."
+reviewed_by = "S8-D"
+reviewed_on = 2026-12-16
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "85b1c8720e1c280090e0f3e3bbe51240086d3b830a9c2774e751dfd54dc27843"
+  check = "lines_add_up"
+  table = "qcmr_cash_revenue"
+  row = "grid=revenue|line=total_current_revenue"
+  column = "m01"
+  residual = "178.9"
+  page = 90
+  operands = [
+    ["qcmr_cash_revenue", "grid=revenue|line=total_current_revenue", "m01", "802.4"],
+    ["qcmr_cash_revenue", "grid=revenue|line=real_estate_tax", "m01", "11.1"],
+    ["qcmr_cash_revenue", "grid=revenue|line=realty_transfer_tax", "m01", "28.2"],
+    ["qcmr_cash_revenue", "grid=revenue|line=sales_tax", "m01", "34.6"],
+    ["qcmr_cash_revenue", "grid=revenue|line=business_income_receipts_tax", "m01", "14.5"],
+    ["qcmr_cash_revenue", "grid=revenue|line=beverage_tax", "m01", "6.5"],
+    ["qcmr_cash_revenue", "grid=revenue|line=other_taxes", "m01", "4.2"],
+    ["qcmr_cash_revenue", "grid=revenue|line=locally_generated_non_tax", "m01", "41.8"],
+    ["qcmr_cash_revenue", "grid=revenue|line=other_governments", "m01", "5.9"],
+    ["qcmr_cash_revenue", "grid=revenue|line=pica_other_governments", "m01", "57.2"],
+    ["qcmr_cash_revenue", "grid=revenue|line=interfund_transfers", "m01", "419.5"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-cash-fy2025-q2-total-current-revenue-m02"
+kind = "source_arithmetic"
+reason = "On page 90, Total Current Revenue prints 319.1 in August, and its lines add to 187.1, a residual of 132.0. The page prints the gross line City, PICA Wage, Earnings, NP, which adds into no total, and neither the City's net line nor Tax to PICA (QCASH-Q31, fact 8 of docs/plans/step-08.md)."
+reviewed_by = "S8-D"
+reviewed_on = 2026-12-16
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "85b1c8720e1c280090e0f3e3bbe51240086d3b830a9c2774e751dfd54dc27843"
+  check = "lines_add_up"
+  table = "qcmr_cash_revenue"
+  row = "grid=revenue|line=total_current_revenue"
+  column = "m02"
+  residual = "132.0"
+  page = 90
+  operands = [
+    ["qcmr_cash_revenue", "grid=revenue|line=total_current_revenue", "m02", "319.1"],
+    ["qcmr_cash_revenue", "grid=revenue|line=real_estate_tax", "m02", "10.5"],
+    ["qcmr_cash_revenue", "grid=revenue|line=realty_transfer_tax", "m02", "25.9"],
+    ["qcmr_cash_revenue", "grid=revenue|line=sales_tax", "m02", "37.9"],
+    ["qcmr_cash_revenue", "grid=revenue|line=business_income_receipts_tax", "m02", "9.4"],
+    ["qcmr_cash_revenue", "grid=revenue|line=beverage_tax", "m02", "5.8"],
+    ["qcmr_cash_revenue", "grid=revenue|line=other_taxes", "m02", "4.5"],
+    ["qcmr_cash_revenue", "grid=revenue|line=locally_generated_non_tax", "m02", "37.5"],
+    ["qcmr_cash_revenue", "grid=revenue|line=other_governments", "m02", "7.0"],
+    ["qcmr_cash_revenue", "grid=revenue|line=pica_other_governments", "m02", "48.6"],
+    ["qcmr_cash_revenue", "grid=revenue|line=interfund_transfers", "m02", "0.0"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-cash-fy2025-q2-total-current-revenue-m03"
+kind = "source_arithmetic"
+reason = "On page 90, Total Current Revenue prints 557.9 in September, and its lines add to 411.5, a residual of 146.4. The page prints the gross line City, PICA Wage, Earnings, NP, which adds into no total, and neither the City's net line nor Tax to PICA (QCASH-Q31, fact 8 of docs/plans/step-08.md)."
+reviewed_by = "S8-D"
+reviewed_on = 2026-12-16
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "85b1c8720e1c280090e0f3e3bbe51240086d3b830a9c2774e751dfd54dc27843"
+  check = "lines_add_up"
+  table = "qcmr_cash_revenue"
+  row = "grid=revenue|line=total_current_revenue"
+  column = "m03"
+  residual = "146.4"
+  page = 90
+  operands = [
+    ["qcmr_cash_revenue", "grid=revenue|line=total_current_revenue", "m03", "557.9"],
+    ["qcmr_cash_revenue", "grid=revenue|line=real_estate_tax", "m03", "7.8"],
+    ["qcmr_cash_revenue", "grid=revenue|line=realty_transfer_tax", "m03", "39.7"],
+    ["qcmr_cash_revenue", "grid=revenue|line=sales_tax", "m03", "15.6"],
+    ["qcmr_cash_revenue", "grid=revenue|line=business_income_receipts_tax", "m03", "44.6"],
+    ["qcmr_cash_revenue", "grid=revenue|line=beverage_tax", "m03", "5.6"],
+    ["qcmr_cash_revenue", "grid=revenue|line=other_taxes", "m03", "9.8"],
+    ["qcmr_cash_revenue", "grid=revenue|line=locally_generated_non_tax", "m03", "40.8"],
+    ["qcmr_cash_revenue", "grid=revenue|line=other_governments", "m03", "175.4"],
+    ["qcmr_cash_revenue", "grid=revenue|line=pica_other_governments", "m03", "72.2"],
+    ["qcmr_cash_revenue", "grid=revenue|line=interfund_transfers", "m03", "0.0"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-cash-fy2025-q2-total-current-revenue-m04"
+kind = "source_arithmetic"
+reason = "On page 90, Total Current Revenue prints 454.9 in October, and its lines add to 261.6, a residual of 193.3. The page prints the gross line City, PICA Wage, Earnings, NP, which adds into no total, and neither the City's net line nor Tax to PICA (QCASH-Q31, fact 8 of docs/plans/step-08.md)."
+reviewed_by = "S8-D"
+reviewed_on = 2026-12-16
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "85b1c8720e1c280090e0f3e3bbe51240086d3b830a9c2774e751dfd54dc27843"
+  check = "lines_add_up"
+  table = "qcmr_cash_revenue"
+  row = "grid=revenue|line=total_current_revenue"
+  column = "m04"
+  residual = "193.3"
+  page = 90
+  operands = [
+    ["qcmr_cash_revenue", "grid=revenue|line=total_current_revenue", "m04", "454.9"],
+    ["qcmr_cash_revenue", "grid=revenue|line=real_estate_tax", "m04", "8.1"],
+    ["qcmr_cash_revenue", "grid=revenue|line=realty_transfer_tax", "m04", "24.7"],
+    ["qcmr_cash_revenue", "grid=revenue|line=sales_tax", "m04", "17.3"],
+    ["qcmr_cash_revenue", "grid=revenue|line=business_income_receipts_tax", "m04", "34.5"],
+    ["qcmr_cash_revenue", "grid=revenue|line=beverage_tax", "m04", "5.9"],
+    ["qcmr_cash_revenue", "grid=revenue|line=other_taxes", "m04", "3.4"],
+    ["qcmr_cash_revenue", "grid=revenue|line=locally_generated_non_tax", "m04", "26.1"],
+    ["qcmr_cash_revenue", "grid=revenue|line=other_governments", "m04", "87.8"],
+    ["qcmr_cash_revenue", "grid=revenue|line=pica_other_governments", "m04", "53.8"],
+    ["qcmr_cash_revenue", "grid=revenue|line=interfund_transfers", "m04", "0.0"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-cash-fy2025-q2-total-current-revenue-m05"
+kind = "source_arithmetic"
+reason = "On page 90, Total Current Revenue prints 311.5 in November, and its lines add to 167.9, a residual of 143.6. The page prints the gross line City, PICA Wage, Earnings, NP, which adds into no total, and neither the City's net line nor Tax to PICA (QCASH-Q31, fact 8 of docs/plans/step-08.md)."
+reviewed_by = "S8-D"
+reviewed_on = 2026-12-16
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "85b1c8720e1c280090e0f3e3bbe51240086d3b830a9c2774e751dfd54dc27843"
+  check = "lines_add_up"
+  table = "qcmr_cash_revenue"
+  row = "grid=revenue|line=total_current_revenue"
+  column = "m05"
+  residual = "143.6"
+  page = 90
+  operands = [
+    ["qcmr_cash_revenue", "grid=revenue|line=total_current_revenue", "m05", "311.5"],
+    ["qcmr_cash_revenue", "grid=revenue|line=real_estate_tax", "m05", "6.4"],
+    ["qcmr_cash_revenue", "grid=revenue|line=realty_transfer_tax", "m05", "28.1"],
+    ["qcmr_cash_revenue", "grid=revenue|line=sales_tax", "m05", "18.9"],
+    ["qcmr_cash_revenue", "grid=revenue|line=business_income_receipts_tax", "m05", "1.1"],
+    ["qcmr_cash_revenue", "grid=revenue|line=beverage_tax", "m05", "4.4"],
+    ["qcmr_cash_revenue", "grid=revenue|line=other_taxes", "m05", "3.6"],
+    ["qcmr_cash_revenue", "grid=revenue|line=locally_generated_non_tax", "m05", "44.7"],
+    ["qcmr_cash_revenue", "grid=revenue|line=other_governments", "m05", "9.2"],
+    ["qcmr_cash_revenue", "grid=revenue|line=pica_other_governments", "m05", "51.5"],
+    ["qcmr_cash_revenue", "grid=revenue|line=interfund_transfers", "m05", "0.0"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-cash-fy2025-q2-total-current-revenue-m06"
+kind = "source_arithmetic"
+reason = "On page 90, Total Current Revenue prints 402.4 in December, and its lines add to 247.3, a residual of 155.1. The page prints the gross line City, PICA Wage, Earnings, NP, which adds into no total, and neither the City's net line nor Tax to PICA (QCASH-Q31, fact 8 of docs/plans/step-08.md)."
+reviewed_by = "S8-D"
+reviewed_on = 2026-12-16
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "85b1c8720e1c280090e0f3e3bbe51240086d3b830a9c2774e751dfd54dc27843"
+  check = "lines_add_up"
+  table = "qcmr_cash_revenue"
+  row = "grid=revenue|line=total_current_revenue"
+  column = "m06"
+  residual = "155.1"
+  page = 90
+  operands = [
+    ["qcmr_cash_revenue", "grid=revenue|line=total_current_revenue", "m06", "402.4"],
+    ["qcmr_cash_revenue", "grid=revenue|line=real_estate_tax", "m06", "40.6"],
+    ["qcmr_cash_revenue", "grid=revenue|line=realty_transfer_tax", "m06", "25.6"],
+    ["qcmr_cash_revenue", "grid=revenue|line=sales_tax", "m06", "17.6"],
+    ["qcmr_cash_revenue", "grid=revenue|line=business_income_receipts_tax", "m06", "47.5"],
+    ["qcmr_cash_revenue", "grid=revenue|line=beverage_tax", "m06", "5.3"],
+    ["qcmr_cash_revenue", "grid=revenue|line=other_taxes", "m06", "3.4"],
+    ["qcmr_cash_revenue", "grid=revenue|line=locally_generated_non_tax", "m06", "24.4"],
+    ["qcmr_cash_revenue", "grid=revenue|line=other_governments", "m06", "14.1"],
+    ["qcmr_cash_revenue", "grid=revenue|line=pica_other_governments", "m06", "68.8"],
+    ["qcmr_cash_revenue", "grid=revenue|line=interfund_transfers", "m06", "0.0"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-cash-fy2025-q2-total-current-revenue-m07"
+kind = "source_arithmetic"
+reason = "On page 90, Total Current Revenue prints 439.1 in January, and its lines add to 237.5, a residual of 201.6. The page prints the gross line City, PICA Wage, Earnings, NP, which adds into no total, and neither the City's net line nor Tax to PICA (QCASH-Q31, fact 8 of docs/plans/step-08.md)."
+reviewed_by = "S8-D"
+reviewed_on = 2026-12-16
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "85b1c8720e1c280090e0f3e3bbe51240086d3b830a9c2774e751dfd54dc27843"
+  check = "lines_add_up"
+  table = "qcmr_cash_revenue"
+  row = "grid=revenue|line=total_current_revenue"
+  column = "m07"
+  residual = "201.6"
+  page = 90
+  operands = [
+    ["qcmr_cash_revenue", "grid=revenue|line=total_current_revenue", "m07", "439.1"],
+    ["qcmr_cash_revenue", "grid=revenue|line=real_estate_tax", "m07", "47.9"],
+    ["qcmr_cash_revenue", "grid=revenue|line=realty_transfer_tax", "m07", "22.2"],
+    ["qcmr_cash_revenue", "grid=revenue|line=sales_tax", "m07", "16.8"],
+    ["qcmr_cash_revenue", "grid=revenue|line=business_income_receipts_tax", "m07", "22.6"],
+    ["qcmr_cash_revenue", "grid=revenue|line=beverage_tax", "m07", "7.7"],
+    ["qcmr_cash_revenue", "grid=revenue|line=other_taxes", "m07", "3.8"],
+    ["qcmr_cash_revenue", "grid=revenue|line=locally_generated_non_tax", "m07", "25.3"],
+    ["qcmr_cash_revenue", "grid=revenue|line=other_governments", "m07", "18.6"],
+    ["qcmr_cash_revenue", "grid=revenue|line=pica_other_governments", "m07", "72.6"],
+    ["qcmr_cash_revenue", "grid=revenue|line=interfund_transfers", "m07", "0.0"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-cash-fy2025-q2-total-current-revenue-m08"
+kind = "source_arithmetic"
+reason = "On page 90, Total Current Revenue prints 390.2 in February, and its lines add to 237.8, a residual of 152.4. The page prints the gross line City, PICA Wage, Earnings, NP, which adds into no total, and neither the City's net line nor Tax to PICA (QCASH-Q31, fact 8 of docs/plans/step-08.md)."
+reviewed_by = "S8-D"
+reviewed_on = 2026-12-16
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "85b1c8720e1c280090e0f3e3bbe51240086d3b830a9c2774e751dfd54dc27843"
+  check = "lines_add_up"
+  table = "qcmr_cash_revenue"
+  row = "grid=revenue|line=total_current_revenue"
+  column = "m08"
+  residual = "152.4"
+  page = 90
+  operands = [
+    ["qcmr_cash_revenue", "grid=revenue|line=total_current_revenue", "m08", "390.2"],
+    ["qcmr_cash_revenue", "grid=revenue|line=real_estate_tax", "m08", "92.5"],
+    ["qcmr_cash_revenue", "grid=revenue|line=realty_transfer_tax", "m08", "18.3"],
+    ["qcmr_cash_revenue", "grid=revenue|line=sales_tax", "m08", "20.5"],
+    ["qcmr_cash_revenue", "grid=revenue|line=business_income_receipts_tax", "m08", "6.3"],
+    ["qcmr_cash_revenue", "grid=revenue|line=beverage_tax", "m08", "4.8"],
+    ["qcmr_cash_revenue", "grid=revenue|line=other_taxes", "m08", "4.1"],
+    ["qcmr_cash_revenue", "grid=revenue|line=locally_generated_non_tax", "m08", "26.4"],
+    ["qcmr_cash_revenue", "grid=revenue|line=other_governments", "m08", "15.3"],
+    ["qcmr_cash_revenue", "grid=revenue|line=pica_other_governments", "m08", "49.6"],
+    ["qcmr_cash_revenue", "grid=revenue|line=interfund_transfers", "m08", "0.0"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-cash-fy2025-q2-total-current-revenue-m09"
+kind = "source_arithmetic"
+reason = "On page 90, Total Current Revenue prints 903.7 in March, and its lines add to 732.8, a residual of 170.9. The page prints the gross line City, PICA Wage, Earnings, NP, which adds into no total, and neither the City's net line nor Tax to PICA (QCASH-Q31, fact 8 of docs/plans/step-08.md)."
+reviewed_by = "S8-D"
+reviewed_on = 2026-12-16
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "85b1c8720e1c280090e0f3e3bbe51240086d3b830a9c2774e751dfd54dc27843"
+  check = "lines_add_up"
+  table = "qcmr_cash_revenue"
+  row = "grid=revenue|line=total_current_revenue"
+  column = "m09"
+  residual = "170.9"
+  page = 90
+  operands = [
+    ["qcmr_cash_revenue", "grid=revenue|line=total_current_revenue", "m09", "903.7"],
+    ["qcmr_cash_revenue", "grid=revenue|line=real_estate_tax", "m09", "532.6"],
+    ["qcmr_cash_revenue", "grid=revenue|line=realty_transfer_tax", "m09", "28.2"],
+    ["qcmr_cash_revenue", "grid=revenue|line=sales_tax", "m09", "19.4"],
+    ["qcmr_cash_revenue", "grid=revenue|line=business_income_receipts_tax", "m09", "62.4"],
+    ["qcmr_cash_revenue", "grid=revenue|line=beverage_tax", "m09", "4.8"],
+    ["qcmr_cash_revenue", "grid=revenue|line=other_taxes", "m09", "3.9"],
+    ["qcmr_cash_revenue", "grid=revenue|line=locally_generated_non_tax", "m09", "29.6"],
+    ["qcmr_cash_revenue", "grid=revenue|line=other_governments", "m09", "0.8"],
+    ["qcmr_cash_revenue", "grid=revenue|line=pica_other_governments", "m09", "51.1"],
+    ["qcmr_cash_revenue", "grid=revenue|line=interfund_transfers", "m09", "0.0"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-cash-fy2025-q2-total-current-revenue-m10"
+kind = "source_arithmetic"
+reason = "On page 90, Total Current Revenue prints 816.1 in April, and its lines add to 613.7, a residual of 202.4. The page prints the gross line City, PICA Wage, Earnings, NP, which adds into no total, and neither the City's net line nor Tax to PICA (QCASH-Q31, fact 8 of docs/plans/step-08.md)."
+reviewed_by = "S8-D"
+reviewed_on = 2026-12-16
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "85b1c8720e1c280090e0f3e3bbe51240086d3b830a9c2774e751dfd54dc27843"
+  check = "lines_add_up"
+  table = "qcmr_cash_revenue"
+  row = "grid=revenue|line=total_current_revenue"
+  column = "m10"
+  residual = "202.4"
+  page = 90
+  operands = [
+    ["qcmr_cash_revenue", "grid=revenue|line=total_current_revenue", "m10", "816.1"],
+    ["qcmr_cash_revenue", "grid=revenue|line=real_estate_tax", "m10", "142.1"],
+    ["qcmr_cash_revenue", "grid=revenue|line=realty_transfer_tax", "m10", "24.5"],
+    ["qcmr_cash_revenue", "grid=revenue|line=sales_tax", "m10", "33.2"],
+    ["qcmr_cash_revenue", "grid=revenue|line=business_income_receipts_tax", "m10", "281.8"],
+    ["qcmr_cash_revenue", "grid=revenue|line=beverage_tax", "m10", "5.5"],
+    ["qcmr_cash_revenue", "grid=revenue|line=other_taxes", "m10", "4.4"],
+    ["qcmr_cash_revenue", "grid=revenue|line=locally_generated_non_tax", "m10", "26.0"],
+    ["qcmr_cash_revenue", "grid=revenue|line=other_governments", "m10", "16.6"],
+    ["qcmr_cash_revenue", "grid=revenue|line=pica_other_governments", "m10", "79.6"],
+    ["qcmr_cash_revenue", "grid=revenue|line=interfund_transfers", "m10", "0.0"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-cash-fy2025-q2-total-current-revenue-m11"
+kind = "source_arithmetic"
+reason = "On page 90, Total Current Revenue prints 451.8 in May, and its lines add to 295.1, a residual of 156.7. The page prints the gross line City, PICA Wage, Earnings, NP, which adds into no total, and neither the City's net line nor Tax to PICA (QCASH-Q31, fact 8 of docs/plans/step-08.md)."
+reviewed_by = "S8-D"
+reviewed_on = 2026-12-16
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "85b1c8720e1c280090e0f3e3bbe51240086d3b830a9c2774e751dfd54dc27843"
+  check = "lines_add_up"
+  table = "qcmr_cash_revenue"
+  row = "grid=revenue|line=total_current_revenue"
+  column = "m11"
+  residual = "156.7"
+  page = 90
+  operands = [
+    ["qcmr_cash_revenue", "grid=revenue|line=total_current_revenue", "m11", "451.8"],
+    ["qcmr_cash_revenue", "grid=revenue|line=real_estate_tax", "m11", "18.7"],
+    ["qcmr_cash_revenue", "grid=revenue|line=realty_transfer_tax", "m11", "25.8"],
+    ["qcmr_cash_revenue", "grid=revenue|line=sales_tax", "m11", "36.9"],
+    ["qcmr_cash_revenue", "grid=revenue|line=business_income_receipts_tax", "m11", "69.0"],
+    ["qcmr_cash_revenue", "grid=revenue|line=beverage_tax", "m11", "5.3"],
+    ["qcmr_cash_revenue", "grid=revenue|line=other_taxes", "m11", "3.5"],
+    ["qcmr_cash_revenue", "grid=revenue|line=locally_generated_non_tax", "m11", "34.7"],
+    ["qcmr_cash_revenue", "grid=revenue|line=other_governments", "m11", "22.6"],
+    ["qcmr_cash_revenue", "grid=revenue|line=pica_other_governments", "m11", "78.6"],
+    ["qcmr_cash_revenue", "grid=revenue|line=interfund_transfers", "m11", "0.0"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-cash-fy2025-q2-total-current-revenue-m12"
+kind = "source_arithmetic"
+reason = "On page 90, Total Current Revenue prints 380.5 in June, and its lines add to 238.3, a residual of 142.2. The page prints the gross line City, PICA Wage, Earnings, NP, which adds into no total, and neither the City's net line nor Tax to PICA (QCASH-Q31, fact 8 of docs/plans/step-08.md)."
+reviewed_by = "S8-D"
+reviewed_on = 2026-12-16
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "85b1c8720e1c280090e0f3e3bbe51240086d3b830a9c2774e751dfd54dc27843"
+  check = "lines_add_up"
+  table = "qcmr_cash_revenue"
+  row = "grid=revenue|line=total_current_revenue"
+  column = "m12"
+  residual = "142.2"
+  page = 90
+  operands = [
+    ["qcmr_cash_revenue", "grid=revenue|line=total_current_revenue", "m12", "380.5"],
+    ["qcmr_cash_revenue", "grid=revenue|line=real_estate_tax", "m12", "11.6"],
+    ["qcmr_cash_revenue", "grid=revenue|line=realty_transfer_tax", "m12", "24.2"],
+    ["qcmr_cash_revenue", "grid=revenue|line=sales_tax", "m12", "36.9"],
+    ["qcmr_cash_revenue", "grid=revenue|line=business_income_receipts_tax", "m12", "23.0"],
+    ["qcmr_cash_revenue", "grid=revenue|line=beverage_tax", "m12", "5.5"],
+    ["qcmr_cash_revenue", "grid=revenue|line=other_taxes", "m12", "4.0"],
+    ["qcmr_cash_revenue", "grid=revenue|line=locally_generated_non_tax", "m12", "27.8"],
+    ["qcmr_cash_revenue", "grid=revenue|line=other_governments", "m12", "28.8"],
+    ["qcmr_cash_revenue", "grid=revenue|line=pica_other_governments", "m12", "50.6"],
+    ["qcmr_cash_revenue", "grid=revenue|line=interfund_transfers", "m12", "25.9"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-cash-fy2025-q2-total-current-revenue-total"
+kind = "source_arithmetic"
+reason = "On page 90, Total Current Revenue prints 6,229.6 as its Total, and its lines add to 4,254.2, a residual of 1,975.4. The page prints the gross line City, PICA Wage, Earnings, NP, which adds into no total, and neither the City's net line nor Tax to PICA (QCASH-Q31, fact 8 of docs/plans/step-08.md)."
+reviewed_by = "S8-D"
+reviewed_on = 2026-12-16
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "85b1c8720e1c280090e0f3e3bbe51240086d3b830a9c2774e751dfd54dc27843"
+  check = "lines_add_up"
+  table = "qcmr_cash_revenue"
+  row = "grid=revenue|line=total_current_revenue"
+  column = "total"
+  residual = "1975.4"
+  page = 90
+  operands = [
+    ["qcmr_cash_revenue", "grid=revenue|line=total_current_revenue", "total", "6229.6"],
+    ["qcmr_cash_revenue", "grid=revenue|line=real_estate_tax", "total", "930.1"],
+    ["qcmr_cash_revenue", "grid=revenue|line=realty_transfer_tax", "total", "315.4"],
+    ["qcmr_cash_revenue", "grid=revenue|line=sales_tax", "total", "305.6"],
+    ["qcmr_cash_revenue", "grid=revenue|line=business_income_receipts_tax", "total", "616.7"],
+    ["qcmr_cash_revenue", "grid=revenue|line=beverage_tax", "total", "67.1"],
+    ["qcmr_cash_revenue", "grid=revenue|line=other_taxes", "total", "52.6"],
+    ["qcmr_cash_revenue", "grid=revenue|line=locally_generated_non_tax", "total", "385.1"],
+    ["qcmr_cash_revenue", "grid=revenue|line=other_governments", "total", "402.1"],
+    ["qcmr_cash_revenue", "grid=revenue|line=pica_other_governments", "total", "734.2"],
+    ["qcmr_cash_revenue", "grid=revenue|line=interfund_transfers", "total", "445.3"],
+  ]

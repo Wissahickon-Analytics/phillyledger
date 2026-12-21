@@ -7,7 +7,7 @@ from re import compile
 from statistics import median
 
 from checkedtables.kinds import DashMeaning, Density, PercentSign, Presence, ValueKind
-from checkedtables.lines import Line, _is_raised_digit, _value_words
+from checkedtables.lines import _MARK_WORD, Line, _is_raised_digit, _value_words
 from checkedtables.refs import Box
 from checkedtables.rows import RawRow
 from checkedtables.table import Finding, Severity
@@ -418,6 +418,11 @@ def bind_by_position(era: Era, lanes: Sequence[Lane]) -> Binding | Finding:
     return Binding(era.name, tuple(zip(era.columns, lanes, strict=True)), lanes[0].x0)
 
 
+def _is_mark(word: Word) -> bool:
+    """Return whether a word holds only footnote marks, such as ``*`` or a backtick."""
+    return bool(_MARK_WORD.fullmatch(word.text))
+
+
 def cut_line(line: Line, binding: Binding, prefix: tuple[Word, ...]) -> RawRow:
     """Cut one body line into its label, the words of each column's lane, and stray words.
 
@@ -435,7 +440,9 @@ def cut_line(line: Line, binding: Binding, prefix: tuple[Word, ...]) -> RawRow:
     RawRow
         The row. A word whose right edge is at or left of ``binding.label_right`` is a label
         word. Any other word goes to the first bound lane that holds its right edge, or is
-        stray. So every word of the line is in exactly one place.
+        stray. A lane whose words are all mark words holds no cell, and its words are stray
+        too, as the lone backtick of Sales Tax in the Not Accrued lane of a cash page (QCASH
+        fact 9 of step 8). So every word of the line is in exactly one place.
     """
     label: list[Word] = []
     stray: list[Word] = []
@@ -456,6 +463,10 @@ def cut_line(line: Line, binding: Binding, prefix: tuple[Word, ...]) -> RawRow:
             stray.append(word)
         else:
             cells[name].append(word)
+    marks = [name for name, words in cells.items() if words and all(map(_is_mark, words))]
+    out = {word.ref for word in stray} | {word.ref for name in marks for word in cells[name]}
+    stray = [word for word in line.words if word.ref in out]
+    cells = {name: [] if name in marks else words for name, words in cells.items()}
     styles = [word.bold for word in label]
     bold = None if not styles or None in styles else all(styles)
     return RawRow(

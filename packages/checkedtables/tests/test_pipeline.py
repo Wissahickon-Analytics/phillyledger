@@ -1,4 +1,5 @@
 from dataclasses import replace
+from datetime import date
 
 from packages.checkedtables.tests.grid import (
     BODY,
@@ -9,12 +10,14 @@ from packages.checkedtables.tests.grid import (
     ON,
     OPTIONAL_OVER,
     SECOND,
+    at,
     grid_page,
     header,
     values,
 )
 
-from checkedtables.columns import Era
+from checkedtables.columns import ColumnSpec, Era
+from checkedtables.kinds import ValueKind
 from checkedtables.lines import Line, PageLines, has_values
 from checkedtables.pages import BodyRule
 from checkedtables.pipeline import CutPages, Layout, cut_pages
@@ -89,6 +92,39 @@ def test_a_first_row_lost_to_the_header_is_a_finding() -> None:
         ).findings
         == ()
     )
+
+
+DATED = Era(
+    "dated",
+    (r"Jan\s+31",),
+    (
+        ColumnSpec("january", r"Jan\s+31", ValueKind.COUNT),
+        ColumnSpec("february", r"Feb\s+28", ValueKind.COUNT),
+    ),
+    (date(2020, 7, 1), None),
+)
+NAMED_ROWS = BodyRule(
+    start=lambda line: line.text.startswith(("Parks", "Zoo")),
+    stop=lambda line: line.text.startswith("TOTAL"),
+)
+
+
+def dated(*lines: str) -> PageLines:
+    captions = at((16, "Jan 31"), (26, "Feb 28"))
+    return page(3, "\n".join(("TABLE X-2", captions, *lines, values("TOTAL", "13000", "33000"))))
+
+
+def test_a_last_header_line_that_prints_every_caption_is_no_row_though_it_ends_in_a_value() -> None:
+    layout = Layout("dated", (DATED,), NAMED_ROWS)
+    cut = cut_of(cut_pages(layout, (dated(values("Parks", "12000", "30000")),), ON))
+    assert cut.findings == ()
+    assert cut.pages[0].header[-1].text == "Jan 31 Feb 28"
+    lost = cut_of(
+        cut_pages(
+            layout, (dated(values("Lost", "1000", "3000"), values("Parks", "12000", "30000")),), ON
+        )
+    )
+    assert [(f.code, f.page) for f in lost.findings] == [("row_in_header", 3)]
 
 
 def test_a_missing_required_caption_is_a_binding_finding() -> None:

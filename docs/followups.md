@@ -500,9 +500,6 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     table (line 134), where a records loader should refuse the pair as a finding first. This is for
     the step 7 plan, and the note "What step 5 leaves for the step 7 plan" asks its records loader
     to refuse such a pair (F074, pull request 59).
-  - `scope_for` raises `ValueError` for two CUTOFF notes of one file or a value that is not
-    `YYYY-MM`. No records loader exists yet to refuse such a note as a finding first (shape 17).
-    This is for the step 7 plan (F076, pull request 60).
   - `period_of` builds whole months through `fiscal_period`, so it ends every window on the last day
     of a month. All 20 editions end on a quarter's last day, so an edition that ended mid-month
     would get the whole month (F077, pull request 60).
@@ -512,13 +509,6 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
   - `period_of` reads the edition's listed period and never `version.printed_period`, so a December
     cover under a September listing would date `actual_total` 2021-09-30. On all 20 archived
     editions the printed period equals the listed one (F079, pull request 60).
-  - `scope_for` adds a CUTOFF note's id to the used set whether or not the measures read
-    `actual_through`, so a cutoff note on a positions-only file would never be `unused_record`. No
-    CUTOFF record exists at `70280a6`. This is for the step 8 plan (F081, pull request 60).
-  - `DEFINITIONS` in `core/vocab.py` and design section 2.2 give `quantity.budget_basis` as cash
-    plus accruals. By Codex's reading, page 1 of the FY2025 Q2 cash report also adds Not Accrued
-    (6,229.6 + 1.7 + 35.9 = 6,267.2). The cash page was not read again for this list, and no table
-    uses the member yet. This is for the step 8 plan (F082, pull request 60).
   - `tests/test_table_catalog.py` builds its scopes from indexed editions only, so an era with no
     indexed edition gives 0 scopes and no problems, and two optional columns are never checked
     absent together (F083, pull request 60).
@@ -1113,10 +1103,6 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     pages a `[[reading]]` names, and it draws a correction's page too. Shape 6 of the plan says a
     corrected row has "the reading's number as `value`", and the release multiplies it by the
     measure's scale. From the Fable read and the fix round (93-10, pull request 93).
-  - `unproven_correction` takes any `PASS`, and under a `PerOperand` tolerance a sum can pass with
-    a last-place 5 or 6 alike. Table P-1 declares `EXACT`, so nothing published rests on it. A
-    note for the plan of step 8, which brings the first rounded tables. From the Fable read
-    (93-11, pull request 93).
   - A cell that prints a mark word can take no correction: `correction_ok("63 *", "53")` is false,
     so the loader refuses the record before `apply_reading` drops the mark. It fails closed, and
     no known page needs it. From the Fable read (93-12, pull request 93).

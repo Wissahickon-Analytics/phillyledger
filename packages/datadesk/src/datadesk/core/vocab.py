@@ -134,7 +134,11 @@ DEFINITIONS: MappingProxyType[str, str] = MappingProxyType(
             "Capital authorizations merged, printed as Financed Authorizations Merged."
         ),
         "quantity.cash": "Cash received, before accruals.",
-        "quantity.budget_basis": "The amount as the budget counts it: cash plus accruals.",
+        "quantity.budget_basis": (
+            "The amount as the budget counts it: for revenue, cash plus accruals and any amount "
+            "printed as Not Accrued, and for obligations, cash plus vouchers payable and "
+            "encumbrances."
+        ),
         "quantity.accruals": "Amounts accrued to the year and not yet received as cash.",
         "quantity.not_accrued": "The amount printed as Not Accrued in the QCMR cash report.",
         "quantity.vouchers_payable": (

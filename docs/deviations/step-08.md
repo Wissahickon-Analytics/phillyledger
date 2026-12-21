@@ -151,3 +151,94 @@ to `docs/plans/step-08.md`.
 - **The canary serves no O-3 page** (S8-C). As for O-2, `canary.py` drops
   `qcmr_personal_services` from the catalog it writes, so the golden manifest holds. S8-J gives
   it O-3's pages.
+- **A row relation's blank sparse total is a missing total** (S8-D, follow-up 2 of pull request
+  105). A `RowSum` or `RowDifference` whose total was a blank cell of a sparse column gave
+  `MISSING_OPERAND` over valued parts, and a sparse blank needs no note, so the edition passed
+  with no value in that total. Now it gives `MISSING_TOTAL` when the parts give a value other than
+  zero, as a `ColumnSum` does, and `MISSING_OPERAND` when they give zero.
+  `test_a_row_total_blank_in_a_sparse_column_over_valued_parts_is_a_missing_total` failed at
+  `3a2ce98`. No table before the cash pages declares a sparse column. Section 8.2 item 5.
+- **A caption row that ends in a value closes its header** (S8-D, follow-up 1 of pull request
+  105). Page 2 of every cash edition prints `July 31 Aug 31 ... June 30` right above General, so
+  its last header line ends in a value and `cut_pages` gave BLOCK `row_in_header` on all 50. A
+  last header line that prints the caption of every column of the era is now the caption row.
+  No P-1, O-2, O-3 or Budget in Brief page has such a line, so their cuts do not change, and
+  `test_a_first_row_lost_to_the_header_is_a_finding` still holds. The rule needs no field, so
+  `Layout` keeps its shape. Section 3.1, the sketch of `cut_pages`.
+- **A cutoff note belongs to its table, and the release reads it** (S8-D, shape 4, follow-up 3
+  of pull request 105, F076, F081). `scope_for` matched a CUTOFF note by its file alone, so two
+  cash tables of one file could not each have one. It now reads the note of its own file and
+  table. `EditionNote` refuses a CUTOFF value that is no `YYYY-MM`, so the loader gives
+  records_bad_value, and the loader gives records_two_cutoffs for two notes of one file and
+  table. Only the cash parsers, whose measures read `actual_through`, add the note's id to their
+  used set. `ReleaseInputs` holds the notes, and `plan_release` dates each table by them, as
+  `check_all` does. Sections 2.2 and 3.2.
+- **A pass proves a correction only when the value OCR read fails it** (S8-D, shape 9, 93-11).
+  `unproven_correction` took any `PASS` as proof. Under `PerOperand(0.1)` a last-place 5 and 6
+  can both pass, so a check now runs again with `seen_value`, the number of the cell's OCR text
+  with the cell's own sign, in place of the corrected value, and proves the correction only when
+  it fails there under its strict bound. The kit gains `seen_value` in `checkedtables.records`.
+  `test_a_pass_proves_a_corrected_part_only_when_the_value_ocr_read_fails_it` and its total
+  twin fail in five cases under the old rule. P-1 declares `EXACT`, so its ten corrections of
+  FY2008 Q2 stay proven. The text cash editions hold no correction; S8-G's scans will. Sections
+  3.2 and 16.4.
+- **A children sum leaves out a sparse blank too** (S8-D). Shape 8 had a `RowSum` and a
+  `ColumnSum` leave out a blank cell of a sparse column, and a `ChildrenSum` read it as a missing
+  operand. Total Current Revenue and Current Year Appropriation add their children in the
+  accrual, voucher and encumbrance columns, where most lines print nothing, so every such sum
+  went unchecked. `_children_sums` now leaves the blank out as `_term_parts` does.
+  `test_a_children_sum_leaves_out_a_blank_child_of_a_sparse_column` failed at `6de7d26`. No
+  table before the cash pages declares a sparse column. Section 8.2 item 3.
+- **Only a breakdown sits within its parent by default** (S8-D). The rows loader gave every row
+  with a `parent` and no `within` its parent as `within`, so the row matched only below its
+  parent's line. A cash line prints above the subtotal it adds into, as Payroll above Current
+  Year Appropriation, so every line of the four cash tables went unmatched. Now only a breakdown,
+  such as Civilian under Police - Total, takes its parent as `within`. Every row with a parent in
+  the files before the cash pages is a breakdown, so none of them changes.
+  `test_any_other_row_with_a_parent_and_no_within_matches_where_it_prints` failed at `32ffa36`.
+  Section 5.1.
+- **Page 1 splits at three lines into three grids** (S8-D, shapes 1 and 3, fact 6). The design cut
+  page 1 at `REVENUES` and the expense words, into two groups. The captions of a grid print above
+  its first words, so the revenue grid ends at TOTAL CASH RECEIPTS and the expense grid at TOTAL
+  DISBURSEMENTS. `split_grids(lines, doc_sha256, table)` returns `Grids`, three groups of lines:
+  revenue through TOTAL CASH RECEIPTS, expense through TOTAL DISBURSEMENTS, and the four balance
+  lines with the expense captions over them. It matches the words as printed, since no text
+  edition prints `E(cid:` or `ANO` (fact 7). `test_no_ink_is_lost_on_the_100_pages` holds that
+  every word of page 1 lies in one grid, and only the expense captions in two. Sections 6.2 and 12.
+- **Page 2 is found by its rows, and its finder names the file** (S8-D, QCASH-Q38).
+  `find_balance_page(pages, run, doc_sha256)` accepts the page after page 1 only when it prints a
+  General line with values, the month captions above it and a TOTAL FUND EQUITY line with values
+  below. The title is never read. The design's signature had no sha for the finding's subject.
+  `test_page_2_is_found_by_its_rows_when_its_caption_is_damaged` and
+  `test_a_page_without_the_balance_rows_is_not_page_2` show both sides. Section 6.2.
+- **The rows file names Current Year Appropriation** (S8-D, fact 7). The design gave it an
+  unlabeled `RowDef`. Every page seen prints its label. Section 6.2.
+- **The wage tax's two memo lines add into nothing** (S8-D, QCASH-Q28, Q30, Q31). The design made
+  them breakdowns with a children sum. FY2015 Q1 prints the gross line `City, PICA Wage, Earnings,
+  NP` and the City's net line with no `Tax to PICA` between, so no sum of the two holds on every
+  page. They are `memo` rows, `presence = "optional"`, which publish and add into no check. The
+  City's net line is in every edition but FY2025 Q2, which prints the gross line alone, so its
+  rows file names that file in `absent_editions`, and 14 of its sums are acknowledged.
+- **A month opens within 0.1 of the month before's close** (S8-D, fact 9). `opens_at_last_close`
+  takes the table's `PerOperand(0.1)`, whose bound for one cell is 0.1, strict. Two numbers of
+  one decimal must then be equal, and three closing balances print three decimals: December in
+  FY2021 Q2 (861.974) and FY2023 Q2 (1067.614), and January in FY2023 Q2 (1085.164). `EXACT`
+  failed those three.
+- **A lane that holds only marks holds no cell** (S8-D, fact 9, QCASH-Q52). The Sales Tax line
+  prints a backtick right of its accrual in 11 editions, where it touches the accrual's cell and
+  reads as a mark. In FY2025 Q3 the line prints no accrual, so the backtick falls alone in the Not
+  Accrued lane, and `lex_cell` read it as `Unreadable`, which only a null reading clears. Such a
+  reading would fail the pinned `test_the_notes_count_the_blank_and_the_corrected_rows`, which
+  counts every null reading of a QCMR records file. `cut_line` now makes the words of a lane that
+  are all mark words stray, so the cell is `Blank`, and `stray_findings` gives the backtick a
+  WARN `stray_word`, whose message now says "in no cell". A dense column's cell still stops its
+  edition as `blank_cell`. `test_a_lane_that_holds_only_marks_holds_no_cell_and_its_marks_are_stray`
+  failed at `f18a0cf`, and every other kit test passes unchanged. Section 3.1.
+- **`budget_basis` says what each grid adds to its cash** (S8-D, F082). The definition read
+  "cash plus accruals". Page 1 of FY2025 Q2 prints Total Current Revenue's estimate as Total plus
+  Accrued plus Not Accrued (6,229.6 + 1.7 + 35.9 = 6,267.2), and the expense grid's estimate is
+  Total plus vouchers payable and encumbrances, as `estimate_adds_total_and_accruals` declares in
+  both grids. `DEFINITIONS` now names both. The text reaches only the manifest's vocabulary, so
+  `tests/golden/canary_manifest.json` and the vocabulary pin of `tests/test_positions_release.py`
+  change, and `tests/test_positions_release_plan.py` and `tests/test_bib_history_release_plan.py`
+  pass unchanged. Section 2.2.

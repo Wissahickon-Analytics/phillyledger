@@ -160,7 +160,7 @@ class Density(StrEnum):            # step 8, S8-A
     DENSE = "dense"                # a cell that prints no word is a blank_cell finding
     SPARSE = "sparse"              # the column prints a value on some rows alone, such as the
                                    # accruals of a cash grid; a blank cell needs no note, and
-                                   # RowSum and ColumnSum leave it out
+                                   # RowSum, ColumnSum and ChildrenSum leave it out
 
 
 class PercentSign(StrEnum):
@@ -1355,7 +1355,8 @@ class EditionNote:
     table: str          # the table of the file it is about (step 8, S8-A)
     page: int | None
     printed: str        # the exact printed text the note is about; must be found or the note fails
-    value: str          # "2014-03-31", "2009-04", "Oct-Dec 2023"
+    value: str          # "2014-03-31", "2009-04", "Oct-Dec 2023"; a CUTOFF note's is "YYYY-MM"
+                        # with a month 01 to 12, else ValueError (step 8, S8-D, F076)
     reason: str
     row: RowKey | None = None  # BH-D: the one row a BLANK_CELL note is about, which it names
                                # where its page prints the label on more than one row of the
@@ -1532,7 +1533,8 @@ class Quantity(StrEnum):         # set on a column that counts something other t
     ENCUMBERED_AUTHORIZATIONS = "encumbered_authorizations"
     AUTHORIZATIONS_MERGED = "authorizations_merged"
     CASH = "cash"                                # cash received, before accruals (collections June close)
-    BUDGET_BASIS = "budget_basis"                # the amount as the budget counts it: cash plus accruals
+    BUDGET_BASIS = "budget_basis"                # as the budget counts it: revenue is cash plus accruals and any
+                                                 # Not Accrued, obligations cash plus vouchers payable and encumbrances
     ACCRUALS = "accruals"                        # accrued to the year, not yet cash
     NOT_ACCRUED = "not_accrued"                  # QCMR cash, FY2017 on
     VOUCHERS_PAYABLE = "vouchers_payable"
@@ -1673,9 +1675,11 @@ Five need one fact from it:
 | Collections | remaining and percent collected use the revised budget when the edition prints it (MSCH-Q32) | `printed` |
 
 `scope_for` builds the scope once per parsed table from the document version, the table id, the
-printed-column flags and the edition's notes. It replaces `qcmr_cash.mark_actuals`. It returns the
-ids of the notes it used, and they join the parser's used set, so an unused `CUTOFF` note still
-blocks.
+printed-column flags and the edition's notes. It replaces `qcmr_cash.mark_actuals`. It reads only
+the `CUTOFF` note of its own file and table, and returns its id. A parser adds that id to its used
+set only when its measures read `actual_through`, as the four cash tables' do, so a `CUTOFF` note
+of a table whose measures never read it still blocks as unused (step 8, S8-D, F081).
+`plan_release` reads the same notes, so a release row is dated as its check was.
 
 The cash 13th column is the annual sum on flow rows. Opening Balance and CLOSING BALANCE are
 levels in every column (QCASH-Q37, Codex review). A month's opening balance is dated at the end of
@@ -2193,7 +2197,9 @@ def bind_by_position(era: Era, lanes: Sequence[Lane]) -> Binding | Finding: ...
     # count, else a BLOCK finding lane_count_differs. The lanes keep empty captions.
 def cut_line(line: Line, binding: Binding, prefix: tuple[Word, ...]) -> RawRow: ...
     # label words: right edge at or left of label_right; any other word goes to the first bound
-    # lane that holds its right edge; the rest is stray. Each word lands in one place.
+    # lane that holds its right edge; the rest is stray, and so are the words of a lane that
+    # holds only mark words, which then holds no cell (step 8, S8-D). Each word lands in one
+    # place.
 
 
 # checkedtables/pipeline.py
@@ -2216,7 +2222,9 @@ def cut_pages(layout: Layout, pages: Sequence[PageLines], on: date,
     # line-level problems travel in the result (change 19). A row that the body rule does not
     # know goes into the header, so a page that `positional` does not name and whose last
     # header line ends in a value gives a BLOCK row_in_header on its page, in the result's
-    # findings (step 8, S8-A, F029).
+    # findings (step 8, S8-A, F029). A last header line that prints the caption of every
+    # column of the era is the caption row and gives none, as `July 31 ... June 30` over the
+    # balances of the QCMR cash page 2 (step 8, S8-D, follow-up 1 of pull request 105).
 
 
 # checkedtables/lex.py
@@ -2379,7 +2387,8 @@ def match_rows(raws: Sequence[RawRow], schema: RowSchema) -> RowMatch: ...
     # ever guessed.
 def stray_findings(raws: Sequence[RawRow]) -> tuple[Finding, ...]: ...
     # one per stray word, quoted: a value word (has_values) is BLOCK stray_value, a value
-    # outside every lane; others are WARN stray_word. The subject is
+    # outside every lane; others, a mark alone in its lane among them, are WARN stray_word,
+    # "in no cell". The subject is
     # "<doc sha8>:stray:<printed label>", since a raw row knows no table.
 
 
@@ -2418,7 +2427,8 @@ def run_checks(tables: Sequence[Table], checks: Sequence[CheckSet]) -> CheckRepo
 def evaluate(check: Check, tables: Sequence[Table]) -> tuple[Result, ...]: ...
     # expands a check into instances, reads operands, computes the residual exactly in Decimal,
     # compares with the bound. No operand value is ever changed. A None tolerance is EXACT.
-    # A RowSum or a ColumnSum leaves out a Blank cell of a SPARSE column (step 8, S8-A).
+    # A RowSum, a ColumnSum or a ChildrenSum leaves out a Blank cell of a SPARSE column
+    # (step 8, S8-A and S8-D).
 
 
 # checkedtables/checks/coverage.py
@@ -2919,7 +2929,9 @@ def load_records(texts: Sequence[tuple[str, str]], index: ArchiveIndex,
     # refuses and a row on a note of another kind than BLANK_CELL. Step 8 (S8-A) reads the
     # table that a note, a reading and a correction must each name, as records_missing_field
     # refuses, and adds records_unknown_table, with the record's id as its subject, for a table
-    # pages record, a note, a reading or a correction whose table is not in tables. Later kinds
+    # pages record, a note, a reading or a correction whose table is not in tables. S8-D adds
+    # records_two_cutoffs, with "<sha>:<table>", for two CUTOFF notes of one file and table, and
+    # records_bad_value for a CUTOFF note whose value is no "YYYY-MM" (F076). Later kinds
     # add their own refusals
 
 
@@ -3066,9 +3078,11 @@ def load_row_schema(table: str, toml_text: str) -> RowSchemaSource | Refused: ..
 # datadesk/core/measures.py
 def scope_for(version: DocumentVersion, table: TableId, printed: frozenset[str],
               notes: Sequence[EditionNote]) -> tuple[Scope, frozenset[str]]: ...
-    # actual_through is the period end, or the last day of the month that a CUTOFF note for
-    # this sha gives as "YYYY-MM" (QCASH-Q41); ValueError for two such notes or another value;
-    # returns the note ids used, which join the parser's used set. It never sees a cell.
+    # actual_through is the period end, or the last day of the month that a CUTOFF note of
+    # this sha and table gives as "YYYY-MM" (fact 4 of the step 8 plan); ValueError for two
+    # such notes, which the loader refuses first; returns the id of the note it read, which a
+    # parser whose measures read actual_through adds to its used set (F081). It never sees a
+    # cell.
 def measure_for(measures: MeasureSet, row: RowKey, column: str) -> MeasureSpec: ...
     # the override whose match the row's parts hold, else the column's spec; ValueError for
     # two overrides that match, KeyError for a column with no spec
@@ -3268,9 +3282,11 @@ def check_all(parsed: Sequence[ParsedDocument], repo: RepoSnapshot) -> tuple[Che
     # row and column, is the BLOCK finding unproven_correction on the row's page, with the
     # subject "<sha8>:correction:<record id>". A corrected part of a BLOCK FAIL is no finding of
     # its own: that failure stops the gate unless an acknowledgment covers it, and the
-    # acknowledgment pins the corrected value among its operands. The finding joins the report
-    # before any acknowledgment is matched, so no acknowledgment covers an unproven_correction
-    # (decisions 36 and 42, section 16.4).
+    # acknowledgment pins the corrected value among its operands. A PASS proves a corrected
+    # cell only when that check fails with seen_value, the value OCR read with the cell's own
+    # sign, in its place, under the check's strict bound (step 8, S8-D, shape 9, 93-11). The
+    # finding joins the report before any acknowledgment is matched, so no acknowledgment
+    # covers an unproven_correction (decisions 36 and 42, section 16.4).
     # unused_records of records_for the edition's file, narrowed by of_tables to the dataset's
     # tables, with the ids that its Parsed results used, joins the edition's report, so an
     # unused record stops its own dataset's edition alone, and a record of another table of
@@ -3320,12 +3336,22 @@ def money_measures(era: Era, scope: Scope) -> MeasureSet: ...
 
 
 # datadesk/core/tables/qcmr_cash.py
-def split_grids(lines: Sequence[Line]) -> tuple[tuple[Line, ...], tuple[Line, ...]] | Finding: ...
-    # cut page 1 at "REVENUES" and "E(X|(cid:N)| )PENSES AND|ANO OBLIGATIONS"; both required
+@dataclass(frozen=True, slots=True)
+class Grids:                    # the lines of page 1 each grid is cut from, top to bottom
+    revenue: tuple[Line, ...]   # through TOTAL CASH RECEIPTS
+    expense: tuple[Line, ...]   # the expense captions through TOTAL DISBURSEMENTS
+    lifecycle: tuple[Line, ...] # the expense captions, then every line under TOTAL DISBURSEMENTS
+
+def split_grids(lines: tuple[Line, ...], doc_sha256: Sha256, table: str) -> Grids | Finding: ...
+    # cut page 1 at TOTAL CASH RECEIPTS, EXPENSES AND OBLIGATIONS and TOTAL DISBURSEMENTS, in
+    # that order, else BLOCK grids_not_found; no text edition prints E(cid:N) or ANO (fact 7)
 def month_kind(scope: Scope, month: int) -> Kind: ...
     # ACTUAL when the fiscal month ended on or before scope.actual_through, else PROJECTION
-def find_balance_page(pages: Sequence[PageLines], run: PageRun) -> PageLines | Finding: ...
+def find_balance_page(pages: tuple[PageLines, ...], run: PageRun,
+                      doc_sha256: Sha256) -> PageLines | Finding: ...
     # section 6.2
+def printed_cutoff(lines: tuple[Line, ...]) -> date | None: ...
+    # "Projection as (of) March 31, 2014", or a scan's "Actual thru December 2008" as its last day
 
 
 # datadesk/core/tables/rtt.py
@@ -3457,6 +3483,8 @@ class PreviousRelease:                  # in release/plan.py
 @dataclass(frozen=True, slots=True)
 class ReleaseInputs:                    # ValueError for a dataset or an edition given twice, or
     checked: tuple[CheckedEdition, ...] # an edition or a previous row of a dataset not given
+    notes: tuple[EditionNote, ...]      # every records file's notes, as check_all read them; a
+                                        # CUTOFF note moves its table's scope (step 8, S8-D)
     datasets: tuple[DatasetSpec, ...]
     previous: PreviousRelease | None    # None for the first release
     release_id: ReleaseId
@@ -4585,7 +4613,9 @@ labels = ["TOTAL ALL FUNDS"]
 A row says four things the short way, and the long way still loads to the same `RowSource`. A
 row with `entity` and no `key` takes the key `RowKey.of(**{key_part: entity})`, of one part, so
 its file names `key_part`. A key the row writes wins, as each group row's does. A row with no
-`kind` is an `item`. A row with a `parent` and no `within` sits within its parent. `since` and
+`kind` is an `item`. A breakdown row with a `parent` and no `within` sits within its parent.
+Any other row with a `parent` and no `within` matches where it prints, since a line of the
+cash grids prints above the subtotal it adds into (step 8, S8-D). `since` and
 `until` give one span, and either one left out leaves that end open. A row of two or more spans
 keeps `periods`, where `""` is an open end, as City Representative does. `since` or `until`
 beside `periods` is refused, and so is `""` as either one.
@@ -5346,9 +5376,10 @@ Column eras per table, as they will be declared:
 
 | Table | Eras (signature tokens) | Optional columns | Dossier |
 |---|---|---|---|
-| QCMR cash revenue grid | `legacy` ("Under", "Budget Revenues"), `middle` ("Estimated Revenues", excludes "Not Accrued"), `modern` ("Not Accrued") | none; an empty printed column binds Blank | QCASH-Q32, Q34, Q35 |
+| QCMR cash revenue grid | `legacy` ("Under", "Budget Revenues"), `middle` ("Accru" and "Revenues", excludes "Not Accrued"; FY2014 Q3 to FY2016 Q4 among the text editions, which print the accrual's caption as "Accrued", "Net Accrual / Adjust." or "Accrued / Adjust."), `modern` ("Not Accrued", from FY2017 Q1) | none; an empty printed column binds Blank, and the accrual, estimate, voucher and encumbrance columns are `SPARSE` | QCASH-Q32, Q34, Q35 |
 | QCMR cash expense grid | `with_mergers` ("Mergers" or "mergere"), `no_mergers` (excludes it) | none | QCASH-Q26, Q33 |
 | QCMR cash page 2 | `fund_balances` (twelve month captions) | none | QCASH-Q38 |
+| QCMR cash, the four lines under the expense grid | `monthly` (twelve month captions) | none | QCASH-Q43 |
 | QCMR O-2 | `nine` ("YEAR TO DATE" and "CURRENT PROJECTION"), `year_end` ("CURRENT PROJECTION", excludes "YEAR TO DATE"; six columns, printed in every Q4 from FY2011, while Q4 of FY2008 to FY2010 prints nine); captions accept "Original" or "Adopted", and the captions choose the form, never the quarter (step 8, fact 14). A column's caption is the words printed over its own values, and the two differences of the projection add the heading `CURRENT PROJECTION (OVER) UNDER`, printed once over both, as their group. `YEAR TO DATE`, `FULL YEAR` and `FISCAL YEAR` print over groups of columns and join no caption | none | QOBL section 2, Codex review |
 | QCMR O-3 | `in_year` ("YEAR TO DATE" and "Departmental Projection"; eleven columns), `year_end` ("Departmental Projection", excludes "YEAR TO DATE"; eight columns, in every Q4 from FY2011); the captions choose the form, never the quarter (step 8, fact 19). The three prior years share the caption `FY nn Year End Actual`, `FY nn Unaudited Actual` or `FY nn Actual`, bind left to right, and must print the three years before the edition's; the projection is `Year End Departmental Projection`. A column's caption is the words printed over its own values, and the projection's two differences add the heading `Departmental Projection (Over) Under`, printed once over both, as their group, as O-2's do. `YEAR TO DATE`, `FULL YEAR` and the fiscal year join no caption | none: all 50 text editions print the three prior years, so FY-3 and FY-2 wait for a scan that lacks one (S8-H) | QOBL-Q28, Q30, Q31 |
 | QCMR P-1 | `p1_ten_columns` | none | QPOS-Q01 |
@@ -5367,10 +5398,12 @@ Column eras per table, as they will be declared:
 ### 6.2 Three table rules the reviews found unwritten
 
 QCMR cash page 2 (QCASH-Q38). Its caption is damaged or missing in some editions, so a header
-band cannot find it. `qcmr_cash.find_balance_page(pages, run)` takes the page right after the
-page-1 run. It accepts that page only if its header binds the `fund_balances` era. Its rows must
-also match the page-2 schema, from General down to TOTAL FUND EQUITY. Otherwise it returns a
-`balance_page_not_found` finding. The caption is evidence when present and never required.
+band cannot find it. `qcmr_cash.find_balance_page(pages, run, doc_sha256)` takes the page right
+after the page-1 run. It accepts that page only if it prints a General line with values, the
+captions of the `fund_balances` era above that line, and a TOTAL FUND EQUITY line with values
+below it. Otherwise it returns a BLOCK `balance_page_not_found` finding. The parse then matches
+its rows to the page-2 schema, from General down to TOTAL FUND EQUITY. The title is never read,
+and FY2023 Q1 and Q2 wrap it over two lines (step 8, S8-D).
 
 QCMR O-3 blocks, notes and the citywide block (QOBL-Q12 to Q14, Q19, Q20). The three metric
 labels repeat in every block, so no stateless rule ends the body or tells a note from a heading.
@@ -5406,10 +5439,10 @@ Sanitation and Transportation print as its sub-blocks in FY2016 and FY2017 (QOBL
 `parent_is_sub_blocks` sums them at WARN: a parent misses in 30 of 3,369 sums of the 50 text
 editions, all in the First Judicial District and Public Health (change 16, fact 21).
 
-Unlabeled subtotal on QCMR cash (QCASH-Q27). Current Year Appropriation prints amounts and no
-label. Its `RowDef` has `labels = [""]` and `follows` set to the last expense line item. It can
-match only the unlabeled valued line right after that row. Any other unlabeled valued line is an
-`unknown_row` finding (R3).
+Unlabeled subtotal on QCMR cash (QCASH-Q27). The dossier read Current Year Appropriation as a
+line that prints amounts and no label. It prints its label on every page seen, scans included,
+so the rows file names it. The unlabeled line is another one, a subtotal under Prior Year
+Encumbrances in the legacy scans, which S8-G reads (step 8, fact 7 and risk 3).
 
 ### 6.3 Editions
 
@@ -5664,15 +5697,20 @@ that passed in every edition. The owner promotes one by changing its severity in
    one of its own children. A test asserts it for every selector (change 1, R1, R2).
 3. Operands. `Amount` gives its printed value. `Dash(ZERO)` gives 0. Everything else gives no
    value. An N/A operand whose row key is in `na_excluded` is dropped. A `PlusIfPrinted` operand
-   with no value is dropped. `ChildrenSum` sums children whose additivity is `ADDITIVE` or
-   `COMPONENT`; `AdditiveRows` selects `ADDITIVE` only.
+   with no value is dropped. A blank cell of a column its table declares sparse is dropped from
+   a `RowSum`, a `ColumnSum` and a `ChildrenSum` (step 8, S8-A and S8-D). `ChildrenSum` sums
+   children whose additivity is `ADDITIVE` or `COMPONENT`; `AdditiveRows` selects `ADDITIVE`
+   only.
 4. `FirstPresent` resolves once per table: the first listed column the table printed. Its last
    column must be required, so it always resolves. A table that prints none of them gives the
    check no instance.
 5. Outcome, in this order:
    - the total and every part have no value: no instance (an empty Sub-Total, SUPOP-Q23);
    - a required part has no value: `MISSING_OPERAND`, never a failure, never zero;
-   - the total has no value in a row relation: `MISSING_OPERAND`;
+   - the total has no value in a row relation: `MISSING_OPERAND`, since a blank of a dense
+     column already stops its edition as a blank with no note. A row relation whose total is a
+     blank cell of a column its table declares sparse, which needs no note, takes the two rules
+     below for its total, as a `ColumnSum` does (follow-up 2 of pull request 105);
    - the total has no value in a `ColumnSum`, `ChildrenSum` or `CellsEqual` because its cell is
      `Unreadable`: `MISSING_OPERAND`. An unreadable total is a fault of the reading, not of the
      source. A parse finding stops it, or a null reading accepts it and leaves the sums that
@@ -7342,7 +7380,11 @@ acknowledgment covers (clause 4).
 4. The sums. `check_all` finds each corrected `Amount` of an edition's tables in the results of
    its report by table, row and column. A corrected cell must be read by a `PASS`, by no
    `MISSING_TOTAL` and by no `FAIL` of severity `WARN`, and be the total of no `FAIL`, so a
-   correction always makes a printed sum hold. One that is not is the BLOCK finding
+   correction always makes a printed sum hold. A `PASS` proves it only when the same check
+   fails with the value OCR read in its place, which `seen_value` gives with the cell's own
+   sign, under the check's strict bound. Under `PerOperand(0.1)` a cash sum of twelve months
+   allows 0.65, so the read and the corrected value can both pass, and then neither is proven
+   (step 8, S8-D, shape 9, 93-11). One that is not is the BLOCK finding
    `unproven_correction` on its row's page, with the subject `<sha8>:correction:<record id>`. A
    corrected cell may be a part of a `FAIL` of severity `BLOCK`: that failure stops the gate
    unless an acknowledgment covers it, and the acknowledgment pins every operand, the corrected

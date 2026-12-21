@@ -1,20 +1,23 @@
 from dataclasses import replace
 from datetime import date
+from decimal import Decimal
 
 import pytest
+from packages.checkedtables.tests.built import WORDS, T, n, root, row, table
 
+from checkedtables.cells import Amount, Reading
 from checkedtables.checks.acks import AckKind, Acknowledgment, ExpectedFailure
-from checkedtables.checks.dsl import EXACT, declare
-from checkedtables.checks.engine import FailureKey
+from checkedtables.checks.dsl import EXACT, ChildrenSum, Kinds, PerOperand, declare
+from checkedtables.checks.engine import FailureKey, run_checks
 from checkedtables.columns import Binding
 from checkedtables.kinds import SourceKind
 from checkedtables.pipeline import CutPage, CutPages
 from checkedtables.records import ReviewedReading
 from checkedtables.refs import Box, Sha256
-from checkedtables.table import Finding, RowKey, Severity, Table, TableId
+from checkedtables.table import Finding, Row, RowKey, RowKind, Severity, Table, TableId
 from checkedtables.words import Document
 from datadesk.core.catalog import DatasetSpec, SourceCatalog, Withheld
-from datadesk.core.checks.run import check_all, checks_for_document
+from datadesk.core.checks.run import check_all, checks_for_document, unproven_corrections
 from datadesk.core.context import Failed, Parsed, ParsedDocument, RepoSnapshot, Waiting
 from datadesk.core.domain import (
     ArchiveIndex,
@@ -323,3 +326,56 @@ def test_a_word_source_is_used_when_any_table_of_its_file_read_it() -> None:
         assert [[f.subject for f in each.gate.findings] for each in unread] == [
             ["aaaaaaaa:compared"]
         ] * 3
+
+
+ROUNDED = ChildrenSum(
+    "children", Kinds((RowKind.TOTAL,)), ("total",), tolerance=PerOperand(Decimal("0.1"))
+)
+
+
+def corrected(printed: str, seen: str) -> Amount:
+    return Amount(Decimal(printed), seen, WORDS, SourceKind.OCR, Reading.CORRECTED, "fix")
+
+
+def unproven_of(*rows: Row) -> list[str]:
+    tables = (table(*rows),)
+    checks = (declare(T.name, EXACT).add(ROUNDED),)
+    found = unproven_corrections(tables, checks, run_checks(tables, checks))
+    return [finding.subject for finding in found]
+
+
+@pytest.mark.parametrize(
+    ("printed", "parts", "fixed", "seen", "proven"),
+    [
+        pytest.param("10.0", ("4.0",), "6.1", "6.0", False, id="a_part_whose_read_passes"),
+        pytest.param("10.0", ("4.0",), "6.1", "6.8", True, id="a_part_whose_read_fails"),
+        pytest.param("-10.0", ("-4.0",), "-6.1", "(6.0)", False, id="a_negative_part_passes"),
+        pytest.param("-10.0", ("-4.0",), "-6.1", "(6.8)", True, id="a_negative_part_fails"),
+        pytest.param("-10.0", ("-4.0",), "-6.1", "6.0", False, id="the_cell_s_own_sign"),
+        pytest.param("10.0", ("3.0", "3.0"), "4.1", "4.2", True, id="a_residual_on_the_bound"),
+    ],
+)
+def test_a_pass_proves_a_corrected_part_only_when_the_value_ocr_read_fails_it(
+    printed: str, parts: tuple[str, ...], fixed: str, seen: str, proven: bool
+) -> None:
+    others = (row(f"p{index}", n(value)) for index, value in enumerate(parts))
+    found = unproven_of(root(n(printed)), *others, row("fixed", corrected(fixed, seen)))
+    assert found == ([] if proven else ["aaaaaaaa:correction:fix"])
+
+
+@pytest.mark.parametrize(
+    ("fixed", "seen", "proven"),
+    [
+        pytest.param("10.0", "10.1", False, id="a_total_whose_read_passes"),
+        pytest.param("10.0", "16.0", True, id="a_total_whose_read_fails"),
+        pytest.param("-10.0", "(10.1)", False, id="a_negative_total_whose_read_passes"),
+        pytest.param("-10.0", "(16.0)", True, id="a_negative_total_whose_read_fails"),
+    ],
+)
+def test_a_pass_proves_a_corrected_total_only_when_the_value_ocr_read_fails_it(
+    fixed: str, seen: str, proven: bool
+) -> None:
+    sign = "-" if fixed.startswith("-") else ""
+    parts = (row("a", n(f"{sign}4.0")), row("b", n(f"{sign}6.1")))
+    found = unproven_of(root(corrected(fixed, seen)), *parts)
+    assert found == ([] if proven else ["aaaaaaaa:correction:fix"])

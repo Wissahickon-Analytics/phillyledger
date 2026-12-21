@@ -352,13 +352,6 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
   `BUDGET ESTIMATE` printed over no value takes the `200` under `REVISED` in Codex's probe 3 of
   pull request 55. The plan of the step that parses the first page that prints it,
   most likely the cash pages of step 8, builds it on a word fixture of that page.
-- **The archive prints no font code in the cash pages, a note for the step 8 plan** (November
-  25, 2026, the step 4 plan). QCASH-Q14 and VAL-Q05 describe `E(cid:121)PENSES` in the cash pages
-  of FY2023 Q1 and Q2, and design section 3.2 has `split_grids` match `(cid:N)` in that caption.
-  They were read from the old repo's cut copies. No page of the 20 archived files, FY2022 Q1 to
-  FY2026 Q4, gives a word that holds `(cid:` (`docs/plans/step-04.md`, facts 1 and 2). Step 8
-  reads the archived cash pages before it keeps that branch. The OCR reading `ANO` in the same
-  quirk is another matter.
 - **Word boxes and `render` use other frames off the origin, a note for the plan of the first
   step that renders or runs OCR on a page outside the 20 grid pages** (November 27, 2026, the
   step 4 cleanup, from pull requests 49 and 51). When a page's media box is off the origin or its
@@ -398,10 +391,6 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
   - The year of a `month` window's `value_year` is undecided, for the plan of the step that first
     publishes a `month` column.
 - **What the release plan of step 6 leaves for later steps** (December 1, 2026, S6-H).
-  - The notes of a scope, for the step 8 plan. `plan_release` builds each table's scope with
-    `scope_for` and no notes. Step 7 wrote only BLANK_CELL notes, and a CUTOFF note moves
-    `actual_through` (QCASH-Q41), so step 8, which has the first, passes the notes to
-    `plan_release`.
   - The carry-forward and `Withdrawal`, for the step 13 plan. `plan_release` keeps the previous
     rows of every edition it does not release, whether its gate failed or `checked` lacks it, less
     the cells its dataset withholds. A `Withdrawal` (design section 18.3) is the one way to remove

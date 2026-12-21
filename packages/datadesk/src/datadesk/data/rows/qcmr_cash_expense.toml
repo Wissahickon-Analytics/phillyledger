@@ -1,0 +1,75 @@
+# The rows of the expense grid on page 1 of the QCMR's General Fund cash flow, FY2014 Q3 to
+# FY2026 Q4, in millions. The classes of spending add into Current Year Appropriation, which
+# adds with the two prior-year lines into TOTAL DISBURSEMENTS. Every text edition prints the
+# label Current Year Appropriation (fact 7 of docs/plans/step-08.md).
+table = "qcmr_cash_expense"
+root = "grid=expense|line=total_disbursements"
+
+[[row]]
+key = "grid=expense|line=payroll"
+labels = ["Payroll"]
+parent = "grid=expense|line=current_year_appropriation"
+
+[[row]]
+key = "grid=expense|line=employee_benefits"
+labels = ["Employee Benefits"]
+parent = "grid=expense|line=current_year_appropriation"
+
+[[row]]
+key = "grid=expense|line=pension"
+labels = ["Pension"]
+parent = "grid=expense|line=current_year_appropriation"
+
+[[row]]
+key = "grid=expense|line=purchase_of_services"
+labels = ["Purchase of Services"]
+parent = "grid=expense|line=current_year_appropriation"
+
+[[row]]
+key = "grid=expense|line=materials_equipment"
+labels = ["Materials, Equipment"]
+parent = "grid=expense|line=current_year_appropriation"
+
+[[row]]
+key = "grid=expense|line=contributions_indemnities"
+labels = ["Contributions, Indemnities"]
+parent = "grid=expense|line=current_year_appropriation"
+
+[[row]]
+key = "grid=expense|line=debt_service_short_term"
+labels = ["Debt Service-Short Term"]
+parent = "grid=expense|line=current_year_appropriation"
+
+[[row]]
+key = "grid=expense|line=debt_service_long_term"
+labels = ["Debt Service-Long Term"]
+parent = "grid=expense|line=current_year_appropriation"
+
+# FY2014 Q3 and Q4 print "Interfund Charges/Payments to Other Funds".
+[[row]]
+key = "grid=expense|line=interfund_charges"
+labels = ["Interfund Charges", "Interfund Charges/Payments to Other Funds"]
+parent = "grid=expense|line=current_year_appropriation"
+
+[[row]]
+key = "grid=expense|line=advances_misc_payments_labor_obligations"
+labels = ["Advances & Misc. Pmts. / Labor Obligations"]
+parent = "grid=expense|line=current_year_appropriation"
+
+[[row]]
+key = "grid=expense|line=current_year_appropriation"
+kind = "subtotal"
+labels = ["Current Year Appropriation"]
+
+[[row]]
+key = "grid=expense|line=prior_year_encumbrances"
+labels = ["Prior Yr. Expenditures against Encumbrances"]
+
+[[row]]
+key = "grid=expense|line=prior_year_vouchers_payable"
+labels = ["Prior Yr. Salaries & Vouchers Payable"]
+
+[[row]]
+key = "grid=expense|line=total_disbursements"
+kind = "total"
+labels = ["TOTAL DISBURSEMENTS"]

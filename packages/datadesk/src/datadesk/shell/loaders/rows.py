@@ -86,9 +86,12 @@ class _Row(BaseModel):
     @model_validator(mode="before")
     @classmethod
     def _write_out(cls, data: object, info: ValidationInfo) -> object:
-        """Give a row with no key its entity's key, and a row with no within its parent.
+        """Give a row with no key its entity's key, and a breakdown with no within its parent.
 
-        The validation context is the file's ``key_part``. `RowKey.of` builds a key of that one
+        A breakdown prints under its parent, as Civilian under Police - Total, so it matches only
+        in its parent's block. Any other row with a parent matches where it prints, since a line
+        of the cash grids prints above the subtotal it adds into. The validation context is the
+        file's ``key_part``. `RowKey.of` builds a key of that one
         part and refuses an entity id that holds ``|`` or ``=``, so the key's text reads back as
         the same key. A row with no key and no ``entity`` that is a string, or in a file with
         no ``key_part``, is left with no key, which pydantic reports as missing.
@@ -99,7 +102,7 @@ class _Row(BaseModel):
         entity = row.get("entity")
         if "key" not in row and isinstance(entity, str) and info.context is not None:
             row["key"] = str(RowKey.of(**{info.context: entity}))
-        if "within" not in row and "parent" in row:
+        if "within" not in row and "parent" in row and row.get("kind") == RowKind.BREAKDOWN:
             row["within"] = row["parent"]
         return row
 

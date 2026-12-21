@@ -13,6 +13,7 @@ from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass
 from enum import IntEnum, StrEnum
+from re import compile
 from typing import assert_never
 
 from checkedtables.cells import Blank
@@ -25,6 +26,8 @@ from checkedtables.records import CellReading, CorrectedReading, ReviewedReading
 from checkedtables.refs import Sha256
 from checkedtables.table import Finding, RowKey, RowKind, Severity, Table
 from datadesk.core.domain import Period
+
+_CUTOFF_MONTH = compile(r"(\d{4})-(0[1-9]|1[0-2])")
 
 
 class NoteKind(StrEnum):
@@ -74,7 +77,8 @@ class EditionNote:
         The exact printed words the note is about, which the page must print.
     value
         What the note says the words mean. A PRINTED_PERIOD note gives the printed period's
-        end in ISO form, such as "2014-03-31".
+        end in ISO form, such as "2014-03-31", and a CUTOFF note the last month of actual
+        figures as ``YYYY-MM``, such as "2008-05" for `Actual thru May 2008`.
     row
         The key of the one row a BLANK_CELL note is about, which `blank_cells` needs when the
         page prints the note's label on more than one row of the table, or None. A note of
@@ -83,7 +87,8 @@ class EditionNote:
     Raises
     ------
     ValueError
-        When a note of another kind than BLANK_CELL names a row.
+        When a note of another kind than BLANK_CELL names a row, or a CUTOFF note's value
+        is no month as ``YYYY-MM`` (F076).
     """
 
     id: str
@@ -97,9 +102,11 @@ class EditionNote:
     row: RowKey | None = None
 
     def __post_init__(self) -> None:
-        """Refuse a row on a note of another kind than BLANK_CELL, which no reader uses."""
+        """Refuse a row on a note of another kind than BLANK_CELL, and a cutoff with no month."""
         if self.row is not None and self.kind is not NoteKind.BLANK_CELL:
             raise ValueError(f"the {self.kind} note {self.id} names a row")
+        if self.kind is NoteKind.CUTOFF and not _CUTOFF_MONTH.fullmatch(self.value):
+            raise ValueError(f"the cutoff note {self.id} names no month as YYYY-MM: {self.value!r}")
 
 
 class Turn(IntEnum):
