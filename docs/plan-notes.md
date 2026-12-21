@@ -672,6 +672,41 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
     budget line agree. The old release has 1,185.9 (QCASH-Q22, Q23). A person reads that cell again
     on the archived page.
   - Clause 7 of the reading rule, and clause 8 on a text layer, wait for it (design section 16.2).
+- **The five gates of the FY2008 Q1 and Q2 scans, a piece of work of its own** (December 20,
+  2026, S8-J, decision 48). It needs a plan of its own. The owner agreed to start S8-J with these
+  five gates held, and the hub recommended reading the two scans in a piece of their own
+  afterward. What stops each gate, from the lead's `datadesk check` at `ee11d47`:
+  - `qcmr_cash` of FY2008 Q1 (`qcmr:2007-09-30:none`). No sum fails. Every result of 12 checks
+    misses an operand (`check_all_missing`): `receipts_add_up`, `months_add_to_total`,
+    `year_opens_in_july`, the five `opens_at_last_close` and the four `closing_is_general`. Its
+    records hold 86 null readings of the four cash tables. Each check needs a result whose cells
+    all hold a value before the gate can pass.
+  - `qcmr_cash` of FY2008 Q2 (`qcmr:2007-12-31:none`). The same 11 checks, less
+    `year_opens_in_july`, and 83 null readings. Its two failures are acknowledged.
+  - `qcmr_obligations` of FY2008 Q1. Its three failures are acknowledged. 11 `missing_row`
+    findings: Historical Commission, Human Services and its five lines, Managing Director (MDO),
+    Office of Supportive Housing, Police and Public Property. 10 `unknown_row` findings on pages
+    23 and 24: five rows with an empty label, and five lines of Human Services, one
+    spelled `Community Based Provention Services`. 8
+    `blank_cell` findings: every column of `Information Mayors Office` on page 24 prints no word,
+    and no note names it. Every result of `departments_add_up` misses an operand. Its records
+    hold 261 null readings of Table O-2.
+  - `qcmr_obligations` of FY2008 Q2. A `heading_mismatch`: the headings of page 20 read as fiscal
+    year 2003. Three open sums: Indemnities
+    `projection_vs_target`, residual 600000, page 21; Fleet Vehicle Lease Purchase
+    `ytd_variance`, -60, page 20; Space Rentals `ytd_variance`, 99950, page 21. Every result of
+    `departments_add_up` misses an operand. 240 null readings.
+  - `qcmr_personal_services` of FY2008 Q2. Three `heading_mismatch` findings: the caption of
+    `actual_fy2` reads `FY 08` on pages 26, 27 and 31, where the check expects `FY 06`. 80 `unreadable_cell` and 475
+    `unpinned_value` findings, since its records hold no reading of Table O-3. 62 open failures of
+    BLOCK checks: 13 `departments_add_up` on page 32, the TOTAL GENERAL FUND rows, 14
+    `projection_vs_adopted`, 15 `projection_vs_target` and 20 `ytd_variance`. 17 results of
+    `parent_is_sub_blocks` fail at WARN.
+- **A page of entities over time, a note for the step 13 plan** (December 20, 2026, S8-J, from
+  "Notes this plan leaves" of `docs/plans/step-08.md`). On December 15, 2026 the owner asked
+  whether a page that shows entities over time, their fiscal years and the gaps would help. It was
+  his question and not a decision. The manifest's editions and its withheld entries are its
+  natural source.
 - **What S8-I leaves for S8-J** (December 20, 2026, S8-I). The five gates that `datadesk check`
   blocks are the owner's questions and not S8-I's; the lead's table of the 177 null readings, with
   the old text, Textract's text and the blind read of each, goes with them.
@@ -686,11 +721,3 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
     the labeled files take on the balances pages of FY2015 Q3 and FY2022 Q1 (Capital Improvement
     in place of the duplicated group 2) and the Table O-2 pages of FY2021 Q4 and FY2022 Q1
     (Employee Disability under Finance - Employee Benefits *).
-  - A proposal: publish the caption the page prints over a month or a budget. Ours publishes `31`
-    over `July 31` (`qcmr_cash.py` keeps the lane's text, since the word July prints left of the
-    first values of most grids): 2,113 release rows of 63 of the 74 cash editions in the dry run of
-    `f76a15d`, and the labeled pages show it in eight grids of FY2012 Q3, FY2015 Q3 and FY2022 Q1.
-    Ours also publishes `Budget Revenues` where page 61 of FY2009 Q2 prints `Revised Budget
-    Revenues`. A fix changes the
-    released files of `qcmr_cash`, so it waits for the owner, and the labeled test's
-    `CUT_CAPTIONS` goes with it.
