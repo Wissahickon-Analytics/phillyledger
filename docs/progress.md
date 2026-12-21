@@ -815,6 +815,6 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   break one edition through a taken-away acknowledgment, and plan twice for the same bytes. The
   canary serves the four datasets of FY2026 Q3 and Q4, with seven new word fixtures of FY2026
   Q4's Table O-3. Each new dataset's catalog note names its held editions, a call the owner may
-  overturn. Follow-up 69-12 is closed: five of its nine mutants fail a test, and the other four
-  no input of the corpus tells apart (`docs/deviations/step-08.md`). P1 now holds each
+  overturn. Five of the nine mutants of follow-up 69-12 now fail a test, and no input of the
+  corpus tells the other four apart, so they wait (`docs/deviations/step-08.md`). P1 now holds each
   prior-year rule to every cell of its region.

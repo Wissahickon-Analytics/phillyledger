@@ -504,7 +504,12 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
   kept each as a note for this plan. An id such as 68-2 is follow-up 2 of pull request 68.
   S7-I moved 67-1, 67-3, 73-10 and 73-14 here from the note for the step 7 plan
   (`docs/plans/step-07.md`, shape 14). S8-A built 64-2, 64-7, 64-8, 65-2, 65-3, 65-5, 67-1, 67-3
-  and 67-7, S8-F built 73-10 and 73-14, and S8-J built 69-12.
+  and 67-7, and S8-F built 73-10 and 73-14. S8-J found that tests of step 8 kill five of the nine
+  mutants of 69-12.
+  - The other four of 69-12 wait for a table that gives one of them an input: a derived column
+    that is not a difference, a derived column with dims, a canonical group of rows from two
+    tables or instances, or an open `MISSING_TOTAL` in a gate that passes. The plan of the step
+    that adds one adds the test (`docs/deviations/step-08.md`, S8-J).
 - **The step 6 follow-ups for the step 13 plan** (December 2, 2026, the step 6 cleanup). The owner
   kept each as a note for this plan. An id such as 68-2 is follow-up 2 of pull request 68.
   S7-I moved 72-4, 73-1, 73-20 and 73-21 here from the note for the step 7 plan
@@ -703,17 +708,3 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
   whether a page that shows entities over time, their fiscal years and the gaps would help. It was
   his question and not a decision. The manifest's editions and its withheld entries are its
   natural source.
-- **What S8-I leaves for S8-J** (December 20, 2026, S8-I). The five gates that `datadesk check`
-  blocks are the owner's questions and not S8-I's; the lead's table of the 177 null readings, with
-  the old text, Textract's text and the blind read of each, goes with them.
-  - The descriptions the owner settles before the release: the meaning of each of the 16 lines of
-    `docs/evidence/descriptions/qcmr.tsv` holds as a sum, and each note says what the sum leaves
-    open. No sum shows which version of the budget the legacy `budget` and the `with_mergers`
-    `budget` columns are, what a merger is or whether `mergers` is the budget less the other three,
-    what a voucher payable is, whether `accrued` is an accrual, what `not_accrued` counts, or the
-    year of the year-end form's `prior_actual`.
-  - The calls S8-I made that the owner may overturn: the 63 `old_misread` lines of FY2023 Q1,
-    where round B's alternative is a sixth kind, `other_version` (fact 10); and the reader choices
-    the labeled files take on the balances pages of FY2015 Q3 and FY2022 Q1 (Capital Improvement
-    in place of the duplicated group 2) and the Table O-2 pages of FY2021 Q4 and FY2022 Q1
-    (Employee Disability under Finance - Employee Benefits *).
