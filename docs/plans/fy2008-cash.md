@@ -203,8 +203,10 @@ the gate asks two things more of a proof.
   when its bound is zero, which one value of the cell passes, or when the correction keeps
   every digit OCR saw (`correction_keeps_digits`).
 - A `PASS` proves a corrected cell only when no other corrected cell it reads needs a sum. Two
-  corrections that one sum reads each need a proof of their own. The exact pass that lets a
-  corrected part of a failing `WARN` sum stand is held to the same two rules.
+  corrections that one sum reads each need a proof of their own. One result must do both: it
+  refutes the value OCR read, and it reads no other corrected cell that needs a sum. A result
+  that refutes beside a second result that stands alone proves nothing. The exact pass that
+  lets a corrected part of a failing `WARN` sum stand is held to the same rules.
 
 `unproven_corrections` keeps its signature. `_fails_as_read` gives way to a function that
 returns the results in place of a `bool`, so the gate can see which cells each proof reads:
@@ -279,6 +281,36 @@ The Build session reviews each against a 300 dpi crop of the Total column before
 from `qcmr_cash`. The manifest's counted notes, `_NULL_NOTE` and `_CORRECTED_NOTE`, need no
 change: they count the null rows and the corrected rows the release holds.
 
+**Shape 6, the lines against the old release** (`docs/evidence/resolved/qcmr_cash_*.tsv`,
+`tests/test_evidence.py`). The old-release test takes one explanation for each difference, a
+rule or a line and never both (`tests/test_qcmr_names.py`, "differ, by"). Codex ran the
+repository's comparison with the 164 valued cash cells in memory: 132 equal the old release, 11
+differ only as a rule that stands says, such as `qcmr_cash_revenue-decimal-mark`, and 21 need
+a line. One of the 21 is A161, the January opening balance of FY2008 Q2, `94,0` for the old
+`94.0`: `qcmr_cash_lifecycle-decimal-mark` holds the same difference in FY2008 Q1 and does not
+name FY2008 Q2, so the rule gains that edition and the cell takes no line. So of the 169
+`null_reading` lines of the four files, 144 go, with their entries in
+`docs/evidence/crops/qcmr_resolved.tsv`, which the evidence test holds equal to the lines. The
+five open cells keep theirs. Each of the other 20 keeps its key, page, old text, new text,
+`prints` and `read_by` as its null line holds them, and gains its value and the first kind its
+facts bear out:
+
+- `same_value`, as today: the old number is ours and the read is the old text or ours.
+- `old_misread`, as today: the read holds ours and neither the old text nor its number.
+- `corrected`: the line's `review_id` names a record of the cell that gives the line's value,
+  a `[[correction]]` or a signed `[[reading]]`, on the line's table, page and file, with the
+  line's new text as its `seen`. The read is the blind reader's and need not hold the value,
+  as a null line's need not hold the seen text. Its note names the sum that proves the value,
+  or says that the blind read could not tell ours from the old.
+
+The 17 cash corrections are `corrected`. Seven of them hold another number than the old release
+(A020, A024, A060, A075, A102, A109, A136), and the blind read of six of those does not hold
+the signed value, as `48.8` for A020, signed 46.8. Ten hold the old release's number under the
+scan's text. Three are plain readings that hold another number than the old release: A067, whose
+read is ours, is an `old_misread`, and A023 and A093, whose reads `1[68].0` and `[68].0` could
+not tell ours from the old, are `corrected`. Today a qcmr line of that kind is tested by its
+read alone, which must hold the old text and the new, and no line has the kind. That test goes.
+
 ## The check
 
 Each test is written first and fails at `69ad904`, unless its row says it passes with no edit.
@@ -287,18 +319,18 @@ One pull request owns every clause. `CELLS` is `docs/evidence/signed/fy2008_cash
 | Clause | What it says | The test that proves it |
 | --- | --- | --- |
 | G1 | A text that reads as no number is proven only by an exact pass or by its kept digits. | In `packages/datadesk/tests/core/test_check_run.py`: `test_a_text_that_reads_as_no_number_needs_an_exact_pass_or_its_digits`: `3.810.1` corrected to 3,870.1 under a `PerOperand(0.1)` sum that passes is an `unproven_correction`, and corrected to 3,810.1 it is none; `,` corrected to 0 is none under an exact sum and one under the `PerOperand` sum. `test_a_percent_sign_and_a_mark_hide_no_value_from_the_gate`: `6.1%‡` corrected to 6.7, under a `PerOperand` sum that passes with 6.1 and with 6.7, is an `unproven_correction`. |
-| G2 | Two corrections that one sum reads do not prove each other. | In the same file: `test_two_corrections_in_one_sum_do_not_prove_each_other`: 63 as 53 and 10 as 20 under an exact total of 73 are two findings; with a row sum that refutes 63 the first is none and the second is still one; with a row sum for each, neither is. `test_an_exact_pass_over_two_corrections_lets_no_part_of_a_failing_warn_sum_stand`. |
+| G2 | Two corrections that one sum reads do not prove each other, and one result must refute and stand alone. | In the same file: `test_two_corrections_in_one_sum_do_not_prove_each_other`: 63 as 53 and 10 as 20 under an exact total of 73 are two findings; with a row sum that refutes 63 the first is none and the second is still one; with a row sum for each, neither is. `test_a_proof_refutes_and_stands_alone_in_one_result`: under `PerOperand` sums with a bound of 0.15, 6.1 as 6.3 and 4.0 as 3.8 share a total of 10.1, and a second sum of 10.2 reads the first with a part of 4.0 and passes with 6.1 and with 6.3; both are findings. `test_an_exact_pass_over_two_corrections_lets_no_part_of_a_failing_warn_sum_stand`. |
 | G3 | No correction on the branch loses its proof. | Pass with no edit of a record or of an expected finding: `test_the_gates_of_the_twelve_editions_pass_with_the_signed_cells` and `test_each_signed_cell_that_changes_a_digit_has_an_exact_pass` in `tests/test_signed_cells.py`, the tests of `tests/test_positions_checks.py` and `tests/test_cash_checks.py` that name an `unproven_correction`, and the correction tests of `packages/datadesk/tests/core/test_check_run.py`. |
 | F1 | A part that adds if printed is left out when blank and is a missing operand when unreadable. | In `packages/checkedtables/tests/test_check_engine.py`: `test_an_unreadable_part_that_adds_if_printed_is_a_missing_operand`, a `ColumnSum` whose `PlusIfPrinted` part is `Unreadable`, once over a total its other parts add to and once not, each `MISSING_OPERAND`. `test_a_plus_if_printed_part_with_no_value_is_dropped` passes with no edit. |
 | F2 | The kit's shape does not change. | Pass with no edit, in `packages/checkedtables/tests/test_library_shape.py`: `test_kit_dataclass_fields_are_pinned`, `test_closed_lists_are_pinned` and `test_no_bool_parameters_and_at_most_four`. |
-| F3 | Each of the two totals adds the lines its table gives it as children, and leaves out one that prints nothing. | In `tests/test_cash_checks.py`: `test_the_parts_of_the_two_totals_are_the_table_s_own_children`, over every cash table of the fixtures: the keys shape 2 lists that the table holds are the rows whose parent is the total and whose additivity is `ADDITIVE` or `COMPONENT`. `test_a_total_leaves_out_a_line_that_prints_nothing`: on FY2008 Q2, `disbursements_add_up` of December and February is a `PASS` of two parts, 278.1 + 21.5 and 226.8 + 4.8. `test_a_total_waits_for_a_line_no_reader_could_read`: with the null reading of A148 put back in a copy of the records, which is the August cell of Prior Year Vouchers Payable on page 68 of FY2008 Q2, 46.3, `disbursements_add_up` of August is `MISSING_OPERAND` and never a `FAIL`. |
-| F4 | The two totals run 134 more times in ten published scans, each a pass, and no other result of a published edition changes. | `test_the_two_totals_run_where_a_line_prints_nothing` in `tests/test_cash_checks.py`: over the 74 editions, 962 `PASS` of each check and no `MISSING_OPERAND`, with 14 and 120 of them in the ten editions from FY2008 Q3 to FY2010 Q4 where the engine as it was gives `MISSING_OPERAND`. `test_every_text_edition_misses_only_the_33_sums_of_fact_8` and `test_the_gates_of_the_50_text_editions_pass_with_the_33_acknowledgments` pass with no edit. |
-| F5 | The 167 records are the owner's, each where its null reading stood, and no other line of the two files changed. | In a new `tests/test_fy2008_cash_cells.py`, which reads the records alone and runs in CI: `test_the_signed_cells_are_the_owner_s_167` requires of each row of `CELLS` but A056 and A107 its record by id, kind, `seen` and reading, with `read_by` and `read_on` on a correction. `test_each_signed_record_stands_where_its_null_reading_stood` requires the id, sha, table, page and box of the null reading at `69ad904`. `test_the_five_open_cells_keep_their_null_readings`. `test_the_rest_of_the_two_records_files_is_as_it_was` pins the sha of each file less the 167 records. `test_each_correction_says_which_sum_proves_it`. |
+| F3 | Each of the two totals adds the lines its table gives it as children, and waits for one that no reader could read. | In `tests/test_cash_checks.py`, each true at the commit of shape 2 and after the records: `test_the_parts_of_the_two_totals_are_the_table_s_own_children`, over every cash table of the fixtures: the keys shape 2 lists that the table holds are the rows whose parent is the total and whose additivity is `ADDITIVE` or `COMPONENT`. `test_a_total_waits_for_a_line_no_reader_could_read`: over the 76 editions, each result of the two checks that selects an `Unreadable` part is `MISSING_OPERAND` and none is a `FAIL`. At the commit of shape 2 the two held editions hold such results, and the engine as it was gives four of them as a `FAIL` (fact 4). |
+| F4 | The two totals run 134 more times in ten published scans, each a pass, and no other result of a published edition changes. | In `tests/test_cash_checks.py`. `test_the_two_totals_run_where_a_line_prints_nothing` keeps the two `ChildrenSum` declarations of `69ad904` as literals and runs them beside the new ones over the 74 editions, instance by instance, by key: each of the 948 and 842 instances that passed is equal in outcome, severity, residual, bound, total and ordered parts; each of the 14 and 120 that were `MISSING_OPERAND` is a `PASS` whose parts are the old parts that hold a value, in order, all in the ten editions from FY2008 Q3 to FY2010 Q4; and neither side has an instance the other lacks. `test_no_part_that_adds_if_printed_is_unreadable_in_a_published_edition`: over the 74, no part that a `PlusIfPrinted` term selects is `Unreadable`, so shape 1 changes none of their results. No other declaration changes. `test_every_text_edition_misses_only_the_33_sums_of_fact_8` and `test_the_gates_of_the_50_text_editions_pass_with_the_33_acknowledgments` pass with no edit. |
+| F5 | The 167 records are the owner's, each where its null reading stood, and no other line of the two files changed. | In a new `tests/test_fy2008_cash_cells.py`, which reads the records alone and runs in CI. `test_the_signed_list_is_the_one_the_plan_reviewed` pins the sha256 of `CELLS`, `d47c9661967c3ac41adb6e79518e84de8241b88fde5625bbc0333de912735969`, so the build cannot move a value or a residual it is tested against. `test_the_signed_cells_are_the_owner_s_167` requires of each row of `CELLS` but A056 and A107 its record by id, kind, `seen` and reading, with `read_by` and `read_on` on a correction. `test_each_signed_record_stands_where_its_null_reading_stood` requires the id, sha, table, page and box of the null reading at `69ad904`. `test_the_five_open_cells_keep_their_null_readings`. `test_the_rest_of_the_two_records_files_is_as_it_was` pins the sha of each file less the 167 records. `test_each_correction_says_which_sum_proves_it`. |
 | F6 | Each correction is proven by the sum the list names, and none is unproven. | On the fixtures, in `tests/test_fy2008_cash_cells.py`: `test_each_correction_is_proven_by_the_sum_the_list_names` requires of each of the 19 the result `CELLS` names as a `PASS` of severity `BLOCK` with its residual and bound, a failure of that check with the value OCR read, and no other corrected cell among the cells it reads. For A030, A111 and P09, whose text reads as no number, it requires kept digits or a bound of zero in place of the failure. `test_no_correction_of_the_two_editions_is_unproven`: no `unproven_correction` on the cash tables of the two editions, on Table O-3 of FY2008 Q1 or on Table O-2 of FY2008 Q2. |
-| F7 | The two failures of FY2008 Q2 are the page's, and the acknowledgments cover them. | `test_the_two_totals_of_fy2008_q2_miss_their_parts_as_the_page_prints_them` in `tests/test_fy2008_cash_cells.py`: the two failures of fact 7 by check, row, column, residual, bound and operands, each covered by its acknowledgment of shape 4, and a `PASS` of `months_add_to_total` on each total row. In `tests/test_cash_checks.py`, `SCAN_ACKNOWLEDGED["2007-12-31"]` becomes 4. |
-| F8 | The cash gates of FY2008 Q1 and Q2 pass, and every other gate stands as it stood. | `test_the_cash_scans_pass_with_their_acks_but_fy2008_q1_and_q2` in `tests/test_cash_checks.py` becomes `test_the_cash_scans_pass_with_their_acks`, with no edition stopped. In `tests/test_qcmr_names.py`, `BLOCKED` holds Table O-2 of FY2008 Q1 and Q2 alone. `test_every_edition_of_the_fixtures_releases_but_the_four_held_gates` in `tests/test_qcmr_release_plan.py` becomes `test_every_edition_of_the_fixtures_releases_but_the_two_held_gates`. `test_the_gate_of_table_o2_of_fy2008_q2_stops_as_before_less_one_finding` in `tests/test_fy2008_cash_cells.py`: `heading_mismatch` and the three open failures of fact 6, and no `check_all_missing`. `test_each_held_report_passes_its_gate` in `tests/test_held_reports.py` holds the gates of the held reports. |
-| F9 | The release holds each signed value, marked, and each open cell as a null row. | In `tests/test_fy2008_cash_cells.py`, on the rows the plan's Parquet file and CSV file each read back: `test_the_rows_of_the_signed_cells_carry_their_value_and_their_record` requires of each of the 166 rows of the two cash editions and of P42 and P44 its value, the text Textract read as `printed`, `reading` as reviewed or corrected, and its record's id as `review_id`. `test_the_rows_of_the_signed_cells_carry_their_proof` requires `unchecked` of A015 and A054, `acknowledged` of A112, A115 and A154, and `arithmetic` of each other. `test_the_five_open_cells_are_null_rows`. `test_table_o2_of_fy2008_q2_releases_no_row`, so P09 reaches no file. |
-| F10 | Every cell of the two cash editions matches the old release, or a line says why not. | `test_every_cell_of_the_three_tables_matches_the_old_release` in `tests/test_qcmr_names.py` passes with `BLOCKED` as F8 leaves it. `docs/evidence/resolved/qcmr_cash_*.tsv` keeps a `null_reading` line for each of the five open cells alone and gains a line for each signed cell whose number or text the old release holds otherwise, and `LINE_KINDS`, `LINE_READERS` and the null-line test of `tests/test_evidence.py` hold the new counts. |
+| F7 | The two failures of FY2008 Q2 are the page's, the acknowledgments cover them, and December and February add without the line that prints nothing. | In `tests/test_fy2008_cash_cells.py`: `test_the_two_totals_of_fy2008_q2_miss_their_parts_as_the_page_prints_them`: the two failures of fact 7 by check, row, column, residual, bound and operands, each covered by its acknowledgment of shape 4, and a `PASS` of `months_add_to_total` on each total row. `test_december_and_february_of_fy2008_q2_add_without_the_line_that_prints_nothing`: `disbursements_add_up` of each is a `PASS` of two parts, 278.1 + 21.5 and 226.8 + 4.8. `test_a_signed_part_put_back_as_unread_stops_its_total`: with the null reading of A148 put back in a copy of the records, the August cell of Prior Year Vouchers Payable on page 68, 46.3, `disbursements_add_up` of August is `MISSING_OPERAND`. In `tests/test_cash_checks.py`, `SCAN_ACKNOWLEDGED["2007-12-31"]` becomes 4. |
+| F8 | The cash gates of FY2008 Q1 and Q2 pass, and every other gate stands as it stood. | `test_the_cash_scans_pass_with_their_acks_but_fy2008_q1_and_q2` in `tests/test_cash_checks.py` becomes `test_the_cash_scans_pass_with_their_acks`, with no edition stopped. In `tests/test_qcmr_names.py`, `BLOCKED` holds Table O-2 of FY2008 Q1 and Q2 alone. `test_every_edition_of_the_fixtures_releases_but_the_four_held_gates` in `tests/test_qcmr_release_plan.py` becomes `test_every_edition_of_the_fixtures_releases_but_the_two_held_gates`. `test_the_gate_of_table_o2_of_fy2008_q2_stops_as_before_less_one_finding` in `tests/test_fy2008_cash_cells.py`: the finding `heading_mismatch`, the three open failures of fact 6 by key and residual, and no `check_all_missing`. Two held tests, run with none skipped: `test_every_edition_of_every_dataset_releases` in `tests/test_qcmr_release_plan.py`, over the 323 pairs, with 76 cash editions passing in place of 74 and three gates left out, and `test_each_held_report_gives_table_o3` in `tests/test_held_reports.py`. |
+| F9 | The release holds each signed value, marked, and each open cell as a null row. | In `tests/test_fy2008_cash_cells.py`, on the rows the plan's Parquet file and CSV file each read back: `test_the_rows_of_the_signed_cells_carry_their_value_and_their_record` requires of each of the 164 valued cash rows of the two editions, and of P42 and P44, 166 in all, its value, the text Textract read as `printed`, `reading` as reviewed or corrected, and its record's id as `review_id`. `test_the_rows_of_the_signed_cells_carry_their_proof` requires `unchecked` of A015 and A054, `acknowledged` of A112, A115 and A154, and `arithmetic` of each other. `test_the_five_open_cells_are_null_rows` names A009, A013, A056, A063 and A107 by record id. `test_table_o2_of_fy2008_q2_releases_no_row`, so P09 reaches no file. |
+| F10 | Every cell of the two cash editions matches the old release, or one rule or one line says why not, and a line of a signed value names its record. | `test_every_cell_of_the_three_tables_matches_the_old_release` in `tests/test_qcmr_names.py` passes with `BLOCKED` as F8 leaves it and one rule changed, `qcmr_cash_lifecycle-decimal-mark`, by one edition. In `tests/test_evidence.py`: `assert_line_claims` gains the `corrected` case of shape 6 in place of its fall-through, and `test_a_corrected_line_stands_on_its_record` refuses A020's line with a value other than its record's, A109's line with no record, and a `corrected` line whose record is of another cell. `test_the_lines_of_the_signed_cells_keep_their_blind_reads` pins a sha256 over the key, old text, new text, `prints` and `read_by` of the 25 lines, which the build takes from the files at `69ad904` before it edits one and the pull request gives with its command. `LINE_KINDS`, `LINE_READERS` and `test_each_qcmr_line_names_one_crop_of_its_cell_in_the_city_s_file` hold the 144 lines and crops fewer. |
 | F11 | The notes say what the release holds. | `CASH_HELD` goes from `tests/test_catalog_data.py`, and the notes of `qcmr_cash` there are `WITHIN_ONE_EDITION` alone. `test_the_notes_of_the_cash_tables_count_their_null_and_corrected_rows` in `tests/test_fy2008_cash_cells.py`: in the rows of the two cash editions the null readings are the five open cells and the corrected rows are the 17 cash corrections, and the counted notes of the manifest entries of `qcmr_cash` and `qcmr_personal_services` equal the counts of their rows. `tests/golden/canary_manifest.json` changes only where a test of the canary requires it. |
 | F12 | Each sentence of the design, the docstrings and the notes that this changes is true. | The sentences are listed under "The design". Codex reads each against the code. |
 
@@ -307,7 +339,9 @@ Two clauses are proven by a run that the pull request quotes.
 | Clause | What it says | The run that proves it |
 | --- | --- | --- |
 | F13 | The data of the datasets this does not touch is as the release before. | The dry run at the verified head prints, for the files of `qcmr_obligations`, `qcmr_positions` and `bib_obligation_history`, the shas of the release that `releases/latest.json` names. |
-| F14 | The new release adds the two cash editions and changes the values of P42 and P44 alone. | The dry run's diff adds the rows of `qcmr:2007-09-30:none` and `qcmr:2007-12-31:none` of `qcmr_cash` and no other row, removes none, and changes the value of two rows, both of Table O-3 of FY2008 Q1. The pull request quotes the line and the count of `qcmr_cash`'s editions, 76. |
+| F14 | The new release adds the two cash editions and changes the values of P42 and P44 alone. | A script the pull request holds in its text, run at the verified head, reads `ReleasePlanned.plan.diff` of the dry run against the release that `releases/latest.json` names: `removed`, `entity_changed` and `key_changed` are empty; the keys of `added` are the rows of `qcmr:2007-09-30:none` and `qcmr:2007-12-31:none` of `qcmr_cash` and no other, with the count of each; `value_changed` is two rows, P42 from null to 20,477,836 and P44 from null to 110,066, by key. It prints the diff's sha, which is the one `--accept-diff` is given, and the count of `qcmr_cash`'s editions, 76. |
+
+| F15 | In the ten published scans of fact 3 the two totals change the `check_ids` of 402 rows and the proof of 40, and nothing else of a row. | The same script compares each row of `qcmr_cash` of the 74 editions with the release before, by key: 402 rows differ in `check_ids`, each by one of the two ids added; 40 of them differ in `proof`, 34 from `unchecked` to `ocr_arithmetic` and 6 to `arithmetic`; no row differs in its value, its text, its record or its acknowledgments. |
 
 ## The pull request
 
@@ -318,7 +352,8 @@ has landed. This plan and its list are its first commit. One Build session on Op
 tests first, and Codex verifies and reviews it with `codex-review pr fy2008-cash <base>`. Its
 commits go in this order, each with the gates passing: the gate's rule (shape 0, G1 to G3), the
 kit's rule (shape 1, F1 and F2), the two totals with every pin they move (shape 2, F3 and F4),
-then the records, the acknowledgments and the notes with every pin they move (shapes 3 to 5).
+then the records, the acknowledgments, the notes and the lines against the old release with
+every pin they move (shapes 3 to 6).
 
 Files it may touch:
 
@@ -338,9 +373,12 @@ Files it may touch:
   a signed cell, by a sum that a signed cell or shape 2 lets run, or by the note of shape 5,
   and the pull request lists each.
 - Docs: `docs/design.md`, `docs/deviations/step-08.md`, `docs/progress.md`,
-  `docs/followups.md`, `docs/plan-notes.md`, `docs/evidence/signed/fy2008_cash_cells.tsv` and
-  the lines of `docs/evidence/resolved/qcmr_cash_*.tsv` and
-  `docs/evidence/resolved/qcmr_personal_services.tsv` that name a signed cell.
+  `docs/followups.md` and `docs/plan-notes.md`.
+- Evidence: the lines of `docs/evidence/resolved/qcmr_cash_*.tsv` and
+  `docs/evidence/resolved/qcmr_personal_services.tsv` that name a signed cell, their entries
+  in `docs/evidence/crops/qcmr_resolved.tsv`, and the one rule of shape 6 in
+  `docs/evidence/resolved/qcmr_rules.tsv`. `docs/evidence/signed/fy2008_cash_cells.tsv` does
+  not change (F5).
 
 No word fixture changes and none is regenerated. No run calls Textract, and none writes to a
 bucket before the owner's go. Nothing under `../gov-budget-data` is touched.
@@ -348,8 +386,9 @@ bucket before the owner's go. Nothing under `../gov-budget-data` is touched.
 A worktree has no `.env`. The tests that read the held reports, `datadesk readings` and each
 release run are run from the worktree's root with `--env-file
 /Users/nhand/DataProjects/phillyledger/.env`, and the held tests also need `DATADESK_HELD_PDFS`.
-The Build session runs one heavy run at a time, and the pull request quotes pytest's summary
-line with none skipped.
+The Build session runs one heavy run at a time. The pull request quotes pytest's summary line
+of the held tests that F8 names, with none skipped. `just gates` keeps the skips of its opt-in
+contract tests: the Textract contract and the object store contract that writes stay off.
 
 ## The release
 
@@ -365,7 +404,7 @@ The order is fixed, and each stop is the owner's.
    them to him, since a reading is released only after his look at its sheet (decision 30). He
    has seen 63 of the 177 cells of the batch on its sheets and ten on the contested sheets.
 5. It runs the dry run at the verified head with a release id that no release holds, and shows
-   him the lines of F13 and F14.
+   him what F13 to F15 printed.
 6. It publishes only on his go typed in that session, with `--accept-diff` and the sha of the
    dry run's diff.
 
@@ -374,9 +413,13 @@ dry run only reads the two buckets. A `--publish` run stages the plan in the arc
 writes the release bucket and moves the pointer, and his go of step 6 covers those writes of
 that run and no other.
 
-If the release of the 43 is not out by step 5, the dry run of this plan carries those 43 values
-too. F14's diff then changes the value of 45 rows, and F13 names `qcmr_positions` and
-`bib_obligation_history` alone.
+If the release of the 43 is not out when step 5 comes, the dry run of this plan would carry
+those 43 values too, and a reading is released only after his look at its sheet. The Build
+session then stops and asks him which he wants: the 43 first, in their own session, or one
+release of both. One release of both needs his look at the sheets of the 43, in the twelve
+editions of `docs/plans/signed-scan-cells.md`, and a go that names both sets. F14's diff then
+changes the value of 45 rows, the two here and the 43 by the keys of that plan, and F13 names
+`qcmr_positions` and `bib_obligation_history` alone.
 
 In the ten published scans of fact 3 the two totals add their id to the `check_ids` of 402
 cells and change the proof of 40, 34 from `unchecked` to `ocr_arithmetic` and 6 to
@@ -388,10 +431,14 @@ and entities alone, so it lists none of these, and the three files of `qcmr_cash
 These sentences change in the same pull request.
 
 - `docs/design.md`, clause 4 of section 16.4 and the comment on `unproven_corrections` in
-  section 8: the two rules of shape 0, and what a pass under a tolerance proves. The sentence
-  "a text that reads as no number fails every check" goes.
-- `docs/design.md`, section 8.2 item 3: a `PlusIfPrinted` operand with no value is dropped
-  unless its cell is `Unreadable`, which is a missing operand.
+  section 3.2: the two rules of shape 0, and what a pass under a tolerance proves. The
+  sentence "a text that reads as no number fails every check" goes.
+- `docs/design.md`, section 8.2 item 3 and the comment on `PlusIfPrinted` in section 2.1, "a
+  missing operand is dropped, never a failure": a `PlusIfPrinted` operand with no value is
+  dropped unless its cell is `Unreadable`, which is a missing operand.
+- `docs/design.md`, section 8.3, where it gives the kinds of a cell line of the cash tables,
+  Table O-2 and Table O-3: `corrected` is a cell whose value a named reader's record gives, a
+  correction or a signed reading, and its read need not hold the value (shape 6).
 - `docs/design.md`, section 16. A row for decision 50 holds the questions and the answers of
   "The owner's decision" and what he was shown, and then, marked as worked out after he
   answered, which 167 are records, which two wait and why. His answer to the questions below
@@ -440,7 +487,9 @@ assume a yes to the first two.
 
 - **A cash correction is his reading, and its sum proves only that the scan's value is
   wrong.** Under the rounding a cash sum allows, between 3 and 13 values pass in place of each
-  of the 17 (fact 2). He was told that a check proves these cells, and not this limit.
+  of the 17 (fact 2). He was told that a check proves these cells, and not this limit. For
+  seven of the 17 the blind read of December 20 holds the scan's digit and not his: A020,
+  A024, A060, A102, A109, A129 and A136 (shape 6).
 - **The gate asks more of a correction** (shape 0). It refuses none on the branch. In a cash
   column, a text that reads as no number can now take a correction only if it keeps its
   digits.
@@ -473,9 +522,12 @@ assume a yes to the first two.
 1. **The parts of the two totals in every era.** Fact 3 measured them on 152 table instances
    with a patch in memory. F3 holds them as built. If a fixture's table holds a child that
    shape 2 does not list, the list gains it, and the pull request says so.
-2. **A pin that moves by more than its cell.** `SCAN_GAPS` and `SCAN_CITYWIDE_GAPS` in
-   `tests/test_personal_services_checks.py` count blank cells of Table O-3 of FY2008 Q1. P42
-   and P44 should move them by one each. If a count moves by more, the build stops and reports
+2. **A pin that moves by more than its cell.** `SCAN_GAPS` in
+   `tests/test_personal_services_checks.py` counts, for each scan, the sums of three kinds that
+   miss an operand: citywide sums, differences and parent sums. For Table O-3 of FY2008 Q1 it
+   holds (14, 13, 14). Codex applied P42 and P44 in memory and got (13, 12, 13): the two
+   readings give three sums back, and the citywide gap that goes is overtime `ytd_actual`,
+   which `SCAN_CITYWIDE_GAPS` names. If a count moves otherwise, the build stops and reports
    it.
 3. **`tests/test_signed_cells.py`.** It names P09, P42 and P44 as unsigned and pins the sha of
    the FY2008 Q1 records file less its own records. The build changes those pins and no claim
@@ -483,14 +535,51 @@ assume a yes to the first two.
 4. **The old release on the two editions.** Fact 10 counted the differences with a helper that
    imports the comparison of `tests/test_qcmr_names.py`. The test itself has not run with the
    records in. A difference it finds beyond fact 10 is reported before any line is written.
-5. **The evidence lines.** 166 `null_reading` lines of `docs/evidence/resolved/qcmr_cash_*.tsv`
-   name cells that now have a value. The build keeps the file's own rule for a line's kind and
-   changes no line of another edition.
+5. **The evidence lines.** 164 `null_reading` lines of `docs/evidence/resolved/qcmr_cash_*.tsv`
+   name cells that now have a value. Shape 6 says what becomes of each, from Codex's run and
+   the files as they stand. If the comparison as built asks a line of another cell, or a line
+   fits no kind, the build reports it before it writes one. It changes no line of another
+   edition, and the two lines of P42 and P44 in `qcmr_personal_services.tsv` follow the same
+   three kinds.
 6. **The canary.** `tests/test_canary.py` names both checks by id and serves cash pages. Shape
    2 keeps the ids. If the golden manifest moves, the pull request says which line and why.
 
 ## Verification
 
 The Build session runs `just gates`. Codex runs `codex-review pr fy2008-cash <base>` and reads
-the fix diff. The pull request quotes: pytest's summary line with none skipped, the three
-findings of Table O-2 of FY2008 Q2's gate, the counts of F4, and the two lines of the dry run.
+the fix diff. The pull request quotes: pytest's summary line of the held tests of F8 with none
+skipped; the one finding of Table O-2 of FY2008 Q2's gate, `heading_mismatch`, and its three
+open failures by key and residual, with no `check_all_missing`; the counts of F4; and what the
+script of F13 to F15 printed, with the diff's sha.
+
+## Codex review
+
+Codex reviewed the plan at `41bebce` (`.codex-review/fy2008-cash-plan-41bebce3.md`) and gave
+thirteen findings. The hub confirmed each, by rerunning its command or by reading the lines it
+cites, and revised the plan for each. None was dropped.
+
+1. **A test before its records.** F3 asked for a pass of December and February at the commit
+   of shape 2, while both totals are null readings until the records. F3 now holds only what
+   is true at both commits, and F7 owns the two months and the part put back.
+2. **166 valued cash rows.** There are 164, with A056 and A107 null. F9 and risk 5 say so, and
+   F9 names the five null rows.
+3. **One explanation for a difference, and the crop file.** Shape 6 and F10 keep a line only
+   where no rule holds the difference, and the pull request may touch
+   `docs/evidence/crops/qcmr_resolved.tsv`.
+4. **A correction the blind read does not bear out.** No kind fit A020, and A109 passed on its
+   read alone. Shape 6 ties a `corrected` line to its record and keeps the blind read, F10
+   refuses both cases, and "The design" changes the kind's sentence.
+5. **The signed list as its own answer.** F5 pins the sha256 of the list.
+6. **A proof in two halves.** Shape 0 asks one result to refute and to stand alone, and G2
+   holds Codex's case.
+7. **Every other result.** F4 compares each instance with the old declarations, and F15
+   compares each published row's `check_ids` and proof with the release before.
+8. **A count is not a row.** F14 reads the diff by key and value, tied to its sha.
+9. **The 43 in one release.** "The release" stops for his choice, his look at their sheets and
+   a go that names both.
+10. **The held tests.** F8 names the test of the 323 pairs and the held test of Table O-3, and
+    "The pull request" says which skips stand.
+11. **What `SCAN_GAPS` counts.** Risk 2 gives the three counts and the sums that come back.
+12. **Two more sentences of the design.** "The design" names section 3.2 and the comment of
+    section 2.1.
+13. **One finding and three failures.** "Verification" says so.
