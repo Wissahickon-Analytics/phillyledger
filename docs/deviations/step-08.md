@@ -780,3 +780,25 @@ to `docs/plans/step-08.md`.
   edition the index lacks now holds it to the gates of its own dataset: cash and P-1 stop and
   the release leaves them out, and the blocked-release test adds a record to O-2 and O-3 so that
   no dataset has a row. Design section 15, clause C3 of step 6.
+- **P1 holds each prior-year rule to every cell of its region** (S8-J, a gap of rule 2). A
+  `prior_year_filed_current` rule passed once it claimed one cell, so ours could date one prior
+  actual as the old release wrongly dates it, as the Police line of FY2017 Q4's Table O-2 would
+  be, and P1 would hold. `held_to_the_old_release` now requires each such rule inside the
+  coverage to claim every cell of its region that both sides hold.
+  `test_p1_fails_on_a_prior_year_actual_dated_as_the_old_release_dates_it` dates that cell
+  FY2017 and finds it unclaimed, with no problem from the comparison. The rule of FY2026 Q4's
+  Table O-3 claims all 549 cells of its canary fixtures. Design section 15, clause P1.
+- **Follow-up 69-12, the mutants that Table P-1 could not tell apart** (S8-J). Each of the nine,
+  rebuilt one at a time at `3574ded` and run against the release plan tests,
+  `tests/test_qcmr_cash.py`, `tests/test_qcmr_names.py` and `tests/test_qcmr_release_plan.py`,
+  with the code restored after each. Five fail a test. A stated row with no `quantity`, and a
+  subject without its quantity, fail `test_the_release_rows_keep_the_printed_cutoff` in
+  `tests/test_qcmr_cash.py`. A constant derived window fails `tests/test_positions_release.py`
+  in its first form, `FISCAL_YEAR`, and as `QUARTER`. A fiscal `value_year` for every window, and
+  a calendar one for the fiscal year to date, fail
+  `test_every_cell_of_the_three_tables_matches_the_old_release`. The other four pass, and no
+  input of the corpus tells them apart, so no test was forced: every derived column that a table
+  declares is a difference with no dims, so a constant `how` of difference and dropped derived
+  dims change nothing; no group of `select_canonical` holds rows of two tables or instances in
+  any dataset of the fixture corpus, whose instances are all empty; and no passing gate of the
+  fixture corpus holds an open `MISSING_TOTAL`. Design section 12.
