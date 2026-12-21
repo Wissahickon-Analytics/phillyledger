@@ -359,6 +359,10 @@ Files it may touch:
 
 - `packages/datadesk/src/datadesk/core/checks/run.py` and
   `packages/datadesk/tests/core/test_check_run.py`.
+- `tests/test_positions_checks.py`, where
+  `test_a_reviewed_amount_that_no_passing_check_reads_stops_nothing` moves to another row and a
+  new test holds its old setup to a stop, since shape 0 refuses the two corrected totals of that
+  setup, as the hub agreed on December 21, 2026, during the build.
 - `packages/checkedtables/src/checkedtables/checks/engine.py`, the docstring of `PlusIfPrinted`
   in `checks/dsl.py`, and `packages/checkedtables/tests/test_check_engine.py`.
 - `packages/datadesk/src/datadesk/core/tables/qcmr_cash.py`.

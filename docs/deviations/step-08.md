@@ -835,6 +835,32 @@ to `docs/plans/step-08.md`.
   for the other 40. The manifest note on corrected rows takes the words of shape 6. Design
   sections 2.1, 3.1, 3.2, 3.3, 9, 12.1 and 16.4.
 
+- **A proof of a correction refutes the scan's value and stands alone** (December 21, 2026,
+  shape 0 of `docs/plans/fy2008-cash.md`). The gate tried each corrected cell alone with the
+  value OCR read, so two corrections that one sum reads could prove each other: 63 read as 53
+  and 10 read as 20 under a total of 73 gave no finding. It also took a text that reads as no
+  number to fail every check, so any `PASS` proved such a cell, which `3.810.1` read as 3,810.2
+  shows under a cash sum's tolerance. Now one `PASS` must refute the value OCR read and read no
+  other corrected cell that needs a sum. A text that reads as no number needs a `PASS` with a
+  bound of zero or a correction that keeps its digits. A wider rule, which lets a proof read a
+  cell that an exact pass of its own proves, waits until a cell needs it. Each of the 49
+  corrections already in the records keeps its proof
+  (`test_the_gates_of_the_twelve_editions_pass_with_the_signed_cells`, and the gates of Table
+  P-1 and the obligation history). This settles follow-ups 2, 3 and 10 of pull request 119.
+  Design sections 3.2, 9 and 16.4.
+- **One test of Table P-1 changes its row for the rule above** (December 21, 2026).
+  `test_a_reviewed_amount_that_no_passing_check_reads_stops_nothing` nulls two readings of
+  FY2008 Q2, which left two corrected prior totals, Board of Pensions on page 39 and TOTAL ALL
+  FUNDS on page 40, with one sum, `all_funds_total`, that reads both. The new rule stops both, so
+  before the edit `uv run pytest -q tests/test_positions_checks.py` gave 1 failed and 43 passed.
+  The hub agreed to two edits. The test keeps every assertion and now reads `actual_other` of the
+  Zoning Code Commission with `zoning_code_commission_actual_general` and
+  `city_council_actual_other` nulled. Run under the gate of `69ad904` and under the new one, that
+  setup passed both times, with the cell a reviewed `Amount` and `MISSING_OPERAND` the only
+  outcome that reads it. `test_two_corrected_totals_that_only_one_sum_reads_do_not_prove_each_other`
+  keeps the old setup and requires the two findings. The plan's list of files gains
+  `tests/test_positions_checks.py`. The design does not change.
+
 ## The calls the owner may overturn, in one list
 
 This list holds every call of step 8 that the owner may overturn, as the tree stands at the head of
@@ -1418,6 +1444,20 @@ built.
     place. Twelve null readings of O-2 and O-3 in FY2008 Q1 and Q2 still hold a point form, such
     as Pension's year-to-date actual `382.387.999` on FY2008 Q1's Table O-2, and each stays a
     null reading.
+
+### 5. Calls of the FY2008 cash cells (decision 50)
+
+`docs/plans/fy2008-cash.md` lists each of these but the second, which the build adds.
+
+100. **The gate asks more of a correction** (shape 0 of the plan). It refuses none that is in the
+    records. In a cash column, a text that reads as no number can now take a correction only if
+    it keeps its digits.
+
+101. **A test of Table P-1 changes its row.** Shape 0 stops the two corrected totals that
+    `test_a_reviewed_amount_that_no_passing_check_reads_stops_nothing` left with one sum, so the
+    test reads another row with every assertion kept, and a new test requires the two stops. The
+    hub agreed to it during the build. Overturning the call takes shape 0 back, since the old
+    setup cannot pass under it.
 
 ### The proposed corrections, and the null readings that name a number
 

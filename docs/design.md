@@ -3412,18 +3412,20 @@ def check_all(parsed: Sequence[ParsedDocument], repo: RepoSnapshot) -> tuple[Che
     # the edition's file and CONFIDENCE_FLOOR (step 7, S7-E).
     # unproven_corrections(tables, checks, report, declared) reads each corrected Amount of the
     # edition's tables by table, row and column, where declared holds the table and the name of
-    # each column whose ColumnSpec of the table's era declares its decimals. A corrected cell
-    # that is the total of a FAIL, or that a MISSING_TOTAL reads, is the BLOCK finding
-    # unproven_correction on the row's page, with the subject "<sha8>:correction:<record id>".
-    # An exact pass of it is a PASS of severity BLOCK and bound zero that reads it and fails
-    # with seen_value, the value OCR read with the cell's own sign, in its place; a FAIL of
-    # severity WARN that reads it as a part stops it unless it has one. Then a cell that
-    # correction_keeps_digits, in a column of declared, needs no passing check, and any other
-    # needs a PASS that fails with seen_value in its place under the check's strict bound
-    # (step 8, S8-D, shape 9, 93-11; decision 49). A corrected part of a BLOCK FAIL is no
-    # finding of its own: that failure stops the gate unless an acknowledgment covers it, and
-    # the acknowledgment pins the corrected value among its operands. The finding joins the
-    # report before any acknowledgment is matched, so no acknowledgment covers an
+    # each column whose ColumnSpec of the table's era declares its decimals. A cell that
+    # correction_keeps_digits, in a column of declared, needs no sum (decision 49). Any other
+    # needs a proof: one PASS that refutes the value OCR read and reads no other corrected cell
+    # that needs a sum. A PASS refutes seen_value, the value OCR read with the cell's own sign,
+    # when it fails with that value in the cell under the check's strict bound (step 8, S8-D,
+    # shape 9, 93-11). When the text reads as no number, a PASS refutes it only at a bound of
+    # zero, or when the correction keeps every digit OCR saw (shape 0 of
+    # docs/plans/fy2008-cash.md). A corrected cell that is the total of a FAIL, or that a
+    # MISSING_TOTAL reads, is the BLOCK finding unproven_correction on the row's page, with the
+    # subject "<sha8>:correction:<record id>". A FAIL of severity WARN that reads it as a part
+    # stops it unless a proof of it has severity BLOCK and bound zero. A corrected part of a
+    # BLOCK FAIL is no finding of its own: that failure stops the gate unless an acknowledgment
+    # covers it, and the acknowledgment pins the corrected value among its operands. The finding
+    # joins the report before any acknowledgment is matched, so no acknowledgment covers an
     # unproven_correction (decisions 36, 42 and 49, section 16.4).
     # Step 8 (S8-G, decision 46, the pinned rule): TableEntry.pinned_floor is 0 for Table O-2,
     # Table O-3 (S8-H, a choice of the build) and the four cash tables, so no least confidence,
@@ -6212,7 +6214,7 @@ failed effect, a bug or the operator's stop, a `KeyboardInterrupt`.
 | A value cell of a printed column with no word | `Finding` (BLOCK) `blank_cell` | the Build agent looks at the page and writes a `BLANK_CELL` note when the page prints the cell blank (QPOS-Q21, 68-2) |
 | Stale or refused reading (the text in its box changed, or the reading breaks section 16.2) | `Finding` (BLOCK) `stale_reading` or `reading_refused`; a cell under the floor stays `Unreadable` | the Build agent reads the crop again |
 | Two word sources disagree on a digit | `Finding` (BLOCK) `source_disagreement` | a `ReviewedReading` on the primary source |
-| A corrected cell that is the total of a failure, that a `MISSING_TOTAL` reads, or that a `WARN` failure reads as a part with no exact pass; or one that changes a digit, or keeps its digits in a column that declares no decimals, and that no passing check proves | `Finding` (BLOCK) `unproven_correction`, before any acknowledgment is matched (decisions 36, 42 and 49) | the owner reads the crop again |
+| A corrected cell that is the total of a failure, that a `MISSING_TOTAL` reads, or that a `WARN` failure reads as a part with no exact proof; or one that changes a digit, or keeps its digits in a column that declares no decimals, and that no passing check of its own proves (section 16.4) | `Finding` (BLOCK) `unproven_correction`, before any acknowledgment is matched (decisions 36, 42 and 49) | the owner reads the crop again |
 | A number that OCR read under the floor, in Table O-2, Table O-3 or a cash table, that no exact BLOCK check pins: no passing check with a bound of zero reads it with every other cell sure, a reading, a correction or pinned | `Finding` (BLOCK) `unpinned_value` (decision 46) | a reading of the cell |
 | Unused record of any kind | `Finding` (BLOCK) `unused_record` | the owner removes or fixes it |
 | A declared page of a scan with no archived OCR envelope | `Finding` (BLOCK) `ocr_missing` on its edition alone | the owner runs `datadesk ocr --spend` |
@@ -7680,8 +7682,9 @@ owner's yes to the three questions of `docs/plans/signed-scan-cells.md`. In plac
 second, "It may only swap digits that ink fill makes look alike, such as 5 and 6", a
 correction reads one number word or one glyph as any other number, with the sign the word
 prints (clause 2). In place of the fourth, a correction that keeps every digit OCR saw, in a
-column that declares its decimals, needs no passing sum, and an exact pass lets a corrected
-part of a failing `WARN` sum stand (clause 4).
+column that declares its decimals, needs no passing sum, and an exact proof lets a corrected
+part of a failing `WARN` sum stand (clause 4). `docs/plans/fy2008-cash.md` then asks more of a
+proof, before the first corrections under a sum with a tolerance (clause 4).
 
 1. The record. A `CorrectedReading` holds an id, a file, a page, a box, `seen`, a `reading` that
    is never null, a reason, `read_by` and `read_on`. It has no source, since it reads OCR words
@@ -7719,24 +7722,35 @@ part of a failing `WARN` sum stand (clause 4).
    it gives `acknowledged`, since that proof wins over a `PASS` (section 8.3).
 4. The sums. `check_all` finds each corrected `Amount` of an edition's tables in the results of
    its report by table, row and column, and gives `unproven_corrections` the columns of each
-   table's era whose `fmt.decimals` is not None. A corrected cell stops when it is the total of
-   a `FAIL` or a `MISSING_TOTAL` reads it. An exact pass of it is a `PASS` of severity `BLOCK`
-   and bound zero that reads it and fails with the value OCR read in its place, which
-   `seen_value` gives with the cell's own sign; a text that reads as no number fails every
-   check. This is the pass that pins a cell under decision 46. A `FAIL` of severity `WARN`
-   that reads it as a part stops it unless it has an exact pass (decision 49). Then a cell that
-   `correction_keeps_digits`, in a column that declares its decimals, needs no passing check,
-   since its digits and the column's decimals leave one value (decision 49). Any other needs a
-   `PASS` that fails with the value OCR read in its place, under the check's strict bound.
-   Under `PerOperand(0.1)` a cash sum of twelve months allows 0.65, so the read and the
-   corrected value can both pass, and then neither is proven (step 8, S8-D, shape 9, 93-11).
+   table's era whose `fmt.decimals` is not None. A cell that `correction_keeps_digits`, in a
+   column that declares its decimals, needs no passing check, since its digits and the column's
+   decimals leave one value (decision 49). Any other needs a proof, and shape 0 of
+   `docs/plans/fy2008-cash.md` says what one is. A proof is one `PASS` that refutes the value
+   OCR read and reads no other corrected cell that needs a sum.
+   - A `PASS` refutes the value OCR read when it fails with that value in the cell's place,
+     under the check's strict bound. `seen_value` gives the value, with the cell's own sign. A
+     text that reads as no number leaves no value to try, so a `PASS` refutes it only when its
+     bound is zero, which one value of the cell passes, or when the correction keeps every
+     digit OCR saw.
+   - Two corrections that one sum reads could both be wrong and still add. The lines 63 and 10
+     add to 73, and so do 53 and 20. So a sum that reads two cells that each need a sum proves
+     neither, and one result must both refute and stand alone.
+   - Under a tolerance a proof shows that the value OCR read cannot stand while the sum's other
+     cells are right. It does not pick the corrected value: `PerOperand(0.1)` allows a cash sum
+     of twelve months 0.65, and up to 13 values of one cash cell pass every check that reads
+     it. The value is the named reader's. When the read and the corrected value both pass,
+     neither is proven (step 8, S8-D, shape 9, 93-11).
+
    So a correction in a cash column, whose `fmt.decimals` is None, needs its sum whatever it
-   changes. One that is not proven is the BLOCK finding `unproven_correction` on its row's
-   page, with the subject `<sha8>:correction:<record id>`. A corrected cell may be a part of a
-   `FAIL` of severity `BLOCK`: that failure stops the gate unless an acknowledgment covers it,
-   and the acknowledgment pins every operand, the corrected value among them. The finding joins
-   the report before any acknowledgment is matched, so no acknowledgment covers an
-   `unproven_correction` (decision 42).
+   changes. A corrected cell also stops when it is the total of a `FAIL` or a `MISSING_TOTAL`
+   reads it. A `FAIL` of severity `WARN` that reads it as a part stops it unless a proof of it
+   has severity `BLOCK` and bound zero, the pass that pins a cell under decision 46 (decision
+   49). One that stops, or that needs a proof and has none, is the BLOCK finding
+   `unproven_correction` on its row's page, with the subject `<sha8>:correction:<record id>`. A
+   corrected cell may be a part of a `FAIL` of severity `BLOCK`: that failure stops the gate
+   unless an acknowledgment covers it, and the acknowledgment pins every operand, the corrected
+   value among them. The finding joins the report before any acknowledgment is matched, so no
+   acknowledgment covers an `unproven_correction` (decision 42).
 
 ## 17. Known gaps
 

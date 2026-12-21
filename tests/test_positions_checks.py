@@ -855,26 +855,53 @@ def test_a_correction_in_a_pass_and_in_a_covered_missing_total_stops_its_edition
 
 
 def test_a_reviewed_amount_that_no_passing_check_reads_stops_nothing() -> None:
-    pensions = RowKey.of(dept="phl_dept_board_of_pensions")
+    commission = RowKey.of(dept="phl_dept_zoning_code_commission")
     nulls = []
-    for id in ("board_of_pensions_prior_other", "total_all_funds_prior_general"):
+    for id in ("zoning_code_commission_actual_general", "city_council_actual_other"):
         reading = reading_of(id)
         assert isinstance(reading, ReviewedReading)
         nulls.append(replace(reading, reading=None))
     checked = q2_checked((*planted_three(), *nulls))
     assert checked.gate.passed, render_text(checked.report, checked.gate)
     table = table_in(checked.parsed[0])
-    found = table.row(pensions)
+    found = table.row(commission)
     assert found is not None
-    cell = found.cells[[column.name for column in table.columns].index("prior_general")]
+    cell = found.cells[[column.name for column in table.columns].index("actual_other")]
     assert isinstance(cell, Amount)
     assert cell.reading is Reading.REVIEWED
     outcomes = {
         result.outcome
         for result in checked.report.results
-        if (pensions, "prior_general") in {(o.row, o.column) for o in (result.total, *result.parts)}
+        if (commission, "actual_other")
+        in {(o.row, o.column) for o in (result.total, *result.parts)}
     }
     assert outcomes == {Outcome.MISSING_OPERAND}
+
+
+def test_two_corrected_totals_that_only_one_sum_reads_do_not_prove_each_other() -> None:
+    nulls = []
+    for id in ("board_of_pensions_prior_other", "total_all_funds_prior_general"):
+        reading = reading_of(id)
+        assert isinstance(reading, ReviewedReading)
+        nulls.append(replace(reading, reading=None))
+    checked = q2_checked((*planted_three(), *nulls))
+    assert not checked.gate.passed
+    assert checked.gate.blocking == ()
+    beside = "each check that proves it reads another corrected cell beside"
+    assert unproven(checked) == [
+        (
+            "unproven_correction",
+            "27abb152:correction:qcmr_2007_12_31_board_of_pensions_prior_total",
+            39,
+            beside,
+        ),
+        (
+            "unproven_correction",
+            "27abb152:correction:qcmr_2007_12_31_total_all_funds_prior_total",
+            40,
+            beside,
+        ),
+    ]
 
 
 ACK_ID = "qcmr-positions-fy2008-q2-total-all-funds"
