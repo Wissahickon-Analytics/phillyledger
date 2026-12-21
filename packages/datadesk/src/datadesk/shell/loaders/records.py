@@ -204,12 +204,11 @@ class _Correction(BaseModel):
         Raises
         ------
         ValueError
-            When the reading changes more of `seen` than look-alike digits and one point before
-            its first digit, or changes nothing, an inverted box, or a blank id, reason or
-            reader.
+            When `seen` is no one number word or one glyph, or the reading is no other number
+            with the sign that `seen` prints, an inverted box, or a blank id, reason or reader.
         """
         if not correction_ok(self.seen, self.reading):
-            message = f"{self.reading!r} changes more of {self.seen!r} than look-alike digits"
+            message = f"{self.reading!r} reads {self.seen!r} as no other number with its sign"
             raise ValueError(message)
         return CorrectedReading(
             self.id,

@@ -574,15 +574,41 @@ def test_a_correction_loads_with_its_reader_and_date() -> None:
     )
 
 
+def corrected_as(seen: str, reading: str) -> str:
+    return FIX.replace('seen = "63"', f"seen = {seen!r}".replace("'", '"')).replace(
+        'reading = "53"', f"reading = {reading!r}".replace("'", '"')
+    )
+
+
 @pytest.mark.parametrize(
-    "reading",
-    ["63", "43", "530", "5.3", "-53", "(53)", "5B", ""],
+    ("seen", "reading"),
+    [
+        ("63", "63"),
+        ("1*", "1"),
+        ("63", "-53"),
+        ("63", "(53)"),
+        ("(4.920)", "4,920"),
+        ("Bob", "808"),
+        ("408,491,218 1,234", "4084912181234"),
+        ("12 345", "12,345"),
+        ("63", "5B"),
+        ("63", ""),
+    ],
 )
-def test_a_correction_that_keeps_every_digit_or_changes_another_or_adds_a_sign_is_refused(
-    reading: str,
+def test_a_correction_that_confirms_or_changes_the_sign_or_reads_a_label_or_two_words_is_refused(
+    seen: str, reading: str
 ) -> None:
-    text = FIX.replace('reading = "53"', f"reading = {reading!r}".replace("'", '"'))
+    text = corrected_as(seen, reading)
     assert codes(load_records([(PATH, text)], EMPTY, TABLES)) == [("records_bad_value", CORRECTION)]
+
+
+def test_a_correction_of_either_kind_loads() -> None:
+    for seen, reading in (("(4.920)", "(4,920)"), ("4", "0"), ("63", "43")):
+        loaded = load_records([(PATH, corrected_as(seen, reading))], EMPTY, TABLES)
+        assert isinstance(loaded, RepoRecords), (seen, loaded)
+        (only,) = loaded.files[0].readings
+        assert isinstance(only, CorrectedReading)
+        assert (only.seen, only.reading) == (seen, reading)
 
 
 @pytest.mark.parametrize(

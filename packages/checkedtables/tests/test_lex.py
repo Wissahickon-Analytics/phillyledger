@@ -11,9 +11,9 @@ from checkedtables.cells import Amount, Blank, Cell, Dash, NotApplicable, Text, 
 from checkedtables.columns import ColumnSpec, NumberFormat
 from checkedtables.kinds import DashMeaning, PercentSign, SourceKind, UnreadableReason, ValueKind
 from checkedtables.lex import (
-    LOOK_ALIKE_DIGITS,
     correction_ok,
     digits_kept,
+    keeps_digits,
     lex_cell,
     prints_confusable,
     split_numeric_runs,
@@ -494,113 +494,147 @@ def test_the_reading_rule_gives_each_result_of_section_16_2() -> None:
     assert not prints_confusable("150,308")
 
 
-def test_the_look_alike_digits_are_pinned() -> None:
-    assert LOOK_ALIKE_DIGITS == ("5", "6", "8")
-
-
-# Shape 2 of docs/plans/fy2008-q2-readings.md: seen, reading, and whether a correction passes
+# Shape 1 of docs/plans/signed-scan-cells.md: seen, reading, whether a correction passes, and
+# whether it keeps every digit, which only a correction that passes states.
 CORRECTIONS = (
-    ("63", "53", True),
-    ("67", "57", True),
-    ("1,766", "1,756", True),
-    ("1,766", "1756", True),
-    ("(6.3)", "(5.3)", True),
-    ("158", "168", True),
-    ("63", "43", False),
-    ("63", "63", False),
-    ("63", "530", False),
-    ("63", "5.3", False),
-    ("63", "-53", False),
-    ("(63)", "53", False),
-    ("6.3", "5.30", False),
-    ("6B", "58", False),
-    ("63", "5B", False),
-    ("63", "", False),
+    ("63", "53", True, False),
+    ("63", "43", True, False),
+    ("4", "0", True, False),
+    ("t", "0", True, False),
+    ("6B", "58", True, False),
+    ("63", "5.3", True, False),
+    (".63", "53", True, False),
+    ("(5,678)‡", "(5,688)", True, False),
+    ("242,096 *", "242,098", True, False),
+    (".1,816,142", "1,816,142", True, True),
+    ("(4.920)", "(4,920)", True, True),
+    ("12.037.221", "12,037,221", True, True),
+    ("9.1,145", "91,145", True, True),
+    ("29.18", "291.8", True, True),
+    ("D", "0", True, True),
+    ("6B", "68", True, True),
+    ("63", "63", False, None),
+    ("1*", "1", False, None),
+    ("242,096 *", "242,096", False, None),
+    ("63", "-63", False, None),
+    ("(63)", "63", False, None),
+    ("(5,678)‡", "5,678", False, None),
+    ("(6.436.292)", "6,436,292", False, None),
+    ("Bob", "808", False, None),
+    (".-63", "-63", False, None),
+    ("408,491,218 1,234", "4084912181234", False, None),
+    ("12 345", "12,345", False, None),
+    ("(cid:3)", "5", False, None),
+    ("63", "abc", False, None),
 )
 
 
 def test_a_correction_gives_each_result_of_its_rule() -> None:
-    for seen, reading, passes in CORRECTIONS:
+    assert len(CORRECTIONS) == 29
+    for seen, reading, passes, _ in CORRECTIONS:
         assert correction_ok(seen, reading) is passes, (seen, reading)
 
 
-# Decision 41, BIB-Q66: seen, reading, and whether a correction that drops a lead point passes
-LEAD_POINT_CORRECTIONS = (
-    (".1,816,142", "1,816,142", True),
-    (".63", "53", True),
-    ("1.816", "1816", False),
-    ("..1", "1", False),
-    (".1,816,142", "1,816,143", False),
-    (".1,816,142", "-1,816,142", False),
-    (".1,816,142", ".1,816,142", False),
-    (".", "", False),
-    ("-.63", "-63", False),
-    ("(.63)", "(63)", False),
-)
+def test_keeps_digits_gives_each_result_of_its_rule() -> None:
+    for seen, reading, passes, keeps in CORRECTIONS:
+        if passes:
+            assert keeps_digits(seen, reading) is keeps, (seen, reading)
+    for seen, reading in (("Bob", "808"), ("408,491,218 1,234", "4084912181234")):
+        assert digits_kept(seen, reading), (seen, reading)
+        assert not keeps_digits(seen, reading), (seen, reading)
 
 
-def test_a_correction_may_drop_one_point_that_ocr_read_before_the_first_digit() -> None:
-    for seen, reading, passes in LEAD_POINT_CORRECTIONS:
-        assert correction_ok(seen, reading) is passes, (seen, reading)
-
-
-CORRECTION_SIGNS = ("", "-", "()")
-
-
-def number_text(sign: str, whole: str, fraction: str) -> str:
-    body = f"{whole}.{fraction}" if fraction else whole
-    return f"({body})" if sign == "()" else f"{sign}{body}"
+CONFUSABLE_TEXT = "".join(glyph for glyph, _ in CONFUSABLE_GLYPHS)
+CORRECTION_LEADS = (("", False), ("$", False), ("(", True), ("-", True), ("\u2212", True))
+LONE_GLYPHS = (*CONFUSABLE_TEXT, "t", "a", ",", ".", "*", "+")
+LABEL_WORDS = ("Bob", "TAX", "Hith.", "(cid:3)", "Award", "FY", "l2")
+END_GLYPHS = ("", "*", "\u2021", "\xb9", "*\u2020")
+END_WORDS = ("", " *", " \u2021", " * #")
 
 
 @st.composite
-def corrections(draw: st.DrawFn) -> tuple[tuple[str, str, str], tuple[str, str, str]]:
-    look_alike = st.sampled_from(LOOK_ALIKE_DIGITS)
-    any_digit = st.one_of(look_alike, st.sampled_from(digits))
-    sign = draw(st.sampled_from(CORRECTION_SIGNS))
-    lead = draw(st.one_of(look_alike, st.sampled_from(digits[1:])))
-    whole = lead + "".join(draw(st.lists(any_digit, max_size=4)))
-    fraction = "".join(draw(st.lists(any_digit, max_size=2)))
-    changed = "".join(
-        draw(st.one_of(st.just(digit), look_alike, any_digit)) for digit in whole + fraction
+def number_word(draw: st.DrawFn) -> tuple[str, str, bool]:
+    lead, signed = draw(st.sampled_from(CORRECTION_LEADS))
+    first = draw(st.sampled_from(("", ".", ",")))
+    body = draw(st.sampled_from(digits)) + draw(
+        st.text(f"{digits}{CONFUSABLE_TEXT}.,:", max_size=7)
     )
-    point = draw(st.one_of(st.just(len(whole)), st.integers(1, len(changed))))
-    new_sign = draw(st.one_of(st.just(sign), st.sampled_from(CORRECTION_SIGNS)))
-    return (sign, whole, fraction), (new_sign, changed[:point], changed[point:])
+    close = ")" if lead == "(" else ""
+    word = f"{lead}{first}{body}{close}"
+    return word, word + draw(st.sampled_from(END_GLYPHS)), signed
 
 
-@given(corrections())
-@example((("", "63", ""), ("", "53", "")))
-@example((("", "1766", ""), ("", "1756", "")))
-@example((("()", "6", "3"), ("()", "5", "3")))
-def test_a_correction_keeps_the_sign_the_point_and_every_other_digit(
-    pair: tuple[tuple[str, str, str], tuple[str, str, str]],
-) -> None:
-    (sign, whole, fraction), (new_sign, new_whole, new_fraction) = pair
-    if not correction_ok(number_text(sign, whole, fraction), number_text(*pair[1])):
+@st.composite
+def seen_texts(draw: st.DrawFn) -> tuple[str, str, str, bool]:
+    kind = draw(st.sampled_from(("number", "glyph", "label", "two")))
+    if kind == "number":
+        bare, word, signed = draw(number_word())
+    elif kind == "glyph":
+        bare = word = draw(st.sampled_from(LONE_GLYPHS))
+        signed = False
+    elif kind == "label":
+        bare = word = draw(st.sampled_from(LABEL_WORDS))
+        signed = False
+    else:
+        first, _, signed = draw(number_word())
+        second, _, _ = draw(number_word())
+        bare = word = f"{first} {second}"
+    return f"{word}{draw(st.sampled_from(END_WORDS))}", kind, bare, signed
+
+
+def readings_of(seen: str) -> st.SearchStrategy[str]:
+    glyphs = "".join(_digit_of(glyph) for glyph in seen)
+    return st.one_of(
+        st.just(seen),
+        st.just(glyphs),
+        st.just(f"({glyphs})" if glyphs else glyphs),
+        st.just(f"-{glyphs}"),
+        st.builds(str, st.integers(-(10**9), 10**9)),
+        st.builds(lambda whole, part: f"{whole}.{part}", st.integers(0, 10**6), st.integers(0, 99)),
+        st.sampled_from(("0", "(0)", "1,234", "(1,234)", "5B", "", "abc", "1*")),
+    )
+
+
+def _digit_of(glyph: str) -> str:
+    return glyph if glyph in digits else dict(CONFUSABLE_GLYPHS).get(glyph, "")
+
+
+def one_number(reading: str) -> Amount | None:
+    cell = lex_cell(words(reading), MONEY, SourceKind.OCR) if reading.strip() else None
+    return cell if isinstance(cell, Amount) and not cell.marks and " " not in reading else None
+
+
+@settings(max_examples=500)
+@given(st.data())
+def test_a_correction_never_confirms_what_ocr_read_and_keeps_its_sign(data: st.DataObject) -> None:
+    seen, kind, bare, signed = data.draw(seen_texts())
+    reading = data.draw(readings_of(seen))
+    if not correction_ok(seen, reading):
         return
-    assert (new_sign == "") == (sign == "")
-    assert len(new_fraction) == len(fraction)
-    assert len(new_whole + new_fraction) == len(whole + fraction)
-    swapped = [
-        (old, new)
-        for old, new in zip(whole + fraction, new_whole + new_fraction, strict=True)
-        if old != new
-    ]
-    assert swapped != []
-    assert all({old, new} <= set(LOOK_ALIKE_DIGITS) for old, new in swapped)
+    read = one_number(reading)
+    assert read is not None, (seen, reading)
+    assert kind in ("number", "glyph"), (seen, reading)
+    if kind == "number":
+        assert read.printed.is_signed() is signed, (seen, reading)
+    as_seen = lex_cell(words(bare), MONEY, SourceKind.OCR)
+    if isinstance(as_seen, Amount):
+        assert as_seen.printed != read.printed, (seen, reading)
 
 
-@given(corrections())
-@example((("", "1816142", ""), ("", "1816142", "")))
-@example((("", "63", ""), ("", "53", "")))
-@example((("-", "63", ""), ("-", "63", "")))
-def test_a_lead_point_adds_only_the_unchanged_reading_and_only_before_a_digit(
-    pair: tuple[tuple[str, str, str], tuple[str, str, str]],
+@settings(max_examples=500)
+@given(st.data())
+def test_a_correction_that_keeps_its_digits_prints_the_digit_glyphs_ocr_saw(
+    data: st.DataObject,
 ) -> None:
-    (sign, whole, fraction), changed = pair
-    seen, reading = number_text(sign, whole, fraction), number_text(*changed)
-    passes = sign == "" and (reading == seen or correction_ok(seen, reading))
-    assert correction_ok(f".{seen}", reading) is passes
+    seen, kind, bare, signed = data.draw(seen_texts())
+    reading = data.draw(readings_of(seen))
+    if not keeps_digits(seen, reading):
+        return
+    read = one_number(reading)
+    assert read is not None, (seen, reading)
+    assert digits_kept(seen, reading), (seen, reading)
+    assert kind == "number" or (kind == "glyph" and bare in CONFUSABLE_TEXT), (seen, reading)
+    assert read.printed.is_signed() is (signed and kind == "number"), (seen, reading)
 
 
 def test_bare_integers_never_join() -> None:  # QPOS-Q27, VAL-Q21

@@ -18,7 +18,7 @@ from packages.checkedtables.tests.grid import (
 
 from checkedtables.assemble import Assembly, assemble
 from checkedtables.cells import Amount, Blank, Cell, Dash, Reading, Unreadable
-from checkedtables.columns import ColumnSpec, Era
+from checkedtables.columns import ColumnSpec, Era, NumberFormat
 from checkedtables.kinds import DashMeaning, Density, SourceKind, UnreadableReason, ValueKind
 from checkedtables.lines import PageLines, has_values, page_lines
 from checkedtables.pages import BodyRule
@@ -457,6 +457,42 @@ def test_a_correction_in_a_count_column_is_applied() -> None:
     assert cell == Amount(
         Decimal(53), "63", refs(cut, 0, 0), SourceKind.OCR, Reading.CORRECTED, "c1"
     )
+
+
+def test_a_correction_prints_the_decimals_its_column_declares() -> None:
+    for decimals, text, read, applies in (
+        (0, "1.816", "1,816", True),
+        (0, "63", "53", True),
+        (0, "1.816", "18.16", False),
+        (0, "63", "5.3", False),
+        (1, "29.8", "29.6", True),
+        (1, "63", "5.3", True),
+        (1, "29.8", "298", False),
+        (None, "1.816", "1,816", True),
+        (None, "63", "53", True),
+        (None, "1.816", "18.16", True),
+        (None, "63", "5.3", True),
+        (None, "29.8", "29.6", True),
+        (None, "29.8", "298", True),
+    ):
+        money = replace(ERA.columns[0], kind=ValueKind.MONEY, fmt=NumberFormat(decimals))
+        era = replace(ERA, columns=(money, *ERA.columns[1:]))
+        cut = cut_of(values("Parks", text, "3", "14", "4", "2"), confidence={}, era=era)
+        box = Box.around(word.box for word in words_of(cut, text))
+        record = CorrectedReading(
+            "c1", SHA, "staff", 3, box, text, read, "ink", "owner", date(2026, 12, 21)
+        )
+        built = assembled(cut, CellRecords((record,), (), FLOOR))
+        cell = first_cell(built)
+        case = (decimals, text, read)
+        if applies:
+            assert "reading_refused" not in codes(built), case
+            assert isinstance(cell, Amount) and cell.reading is Reading.CORRECTED, case
+            assert built.used == frozenset({"c1"}), case
+        else:
+            assert "reading_refused" in codes(built), case
+            assert not (isinstance(cell, Amount) and cell.reading is Reading.CORRECTED), case
+            assert built.used == frozenset(), case
 
 
 def test_an_ocr_dash_under_the_floor_is_low_confidence_whatever_a_dash_rule_says() -> None:

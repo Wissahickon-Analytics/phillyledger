@@ -884,8 +884,8 @@ keyed by word index, which shifts when the extraction library changes. If the wo
 box stop joining to `seen`, the reading is stale and blocks. A reading whose digits are not a
 transliteration of `seen`, less the mark words that end an `Amount`, is refused
 (`transliteration_ok`, MSCH-Q26, VAL-Q28). A `CorrectedReading` has no source, since it reads
-OCR words alone, and changes look-alike digits, or drops one point that OCR read before the
-first digit, and nothing else (`correction_ok`, section 16.4).
+OCR words alone. It reads one number word or one glyph as another number, with the sign the
+word prints (`correction_ok`, section 16.4, decision 49).
 
 ```python
 # checkedtables/assemble.py
@@ -2354,17 +2354,22 @@ def digits_kept(seen: str, reading: str) -> bool: ...
 def prints_confusable(seen: str) -> bool: ...
     # whether `seen` holds one of the nine confusable glyphs, which clause 6 refuses on a
     # text layer that the publisher's software wrote
-LOOK_ALIKE_DIGITS = ("5", "6", "8")
-    # the digits that ink fill makes look alike on a scan (decision 36, section 16.4)
 def correction_ok(seen: str, reading: str) -> bool: ...
-    # decision 36: true when each text reads as one signed number through the reader of
-    # lex_cell, the two have the same sign, exponent and digit count, each place holds the
-    # same digit or two of LOOK_ALIKE_DIGITS, and at least one place differs. "63" -> "53",
-    # "1,766" -> "1,756" and "(6.3)" -> "(5.3)" pass; "63" -> "43", "63" -> "63", "63" ->
-    # "530", "63" -> "5.3", "63" -> "-53", "(63)" -> "53" and "6B" -> "58" fail. Decision 41:
-    # a seen that begins with one "." directly before a digit is read less that point, and a
-    # reading that drops it needs no other change. ".1,816,142" -> "1,816,142" and ".63" ->
-    # "53" pass; "1.816" -> "1816", "..1" -> "1" and ".1,816,142" -> "1,816,143" fail
+    # decisions 36, 41 and 49 (section 16.4): true when `reading` reads as one signed number
+    # through the reader of lex_cell; `seen`, less the mark words that end it, is one number
+    # word, as clause 2 of section 16.2 tells one, or one glyph alone; for a number word,
+    # `reading` has the sign the word prints; and when the word, less the mark glyphs that end
+    # it, reads as a number through the same reader, `reading` is another number. "63" ->
+    # "43", "t" -> "0", "6B" -> "58", "(5,678)‡" -> "(5,688)", "242,096 *" -> "242,098" and
+    # ".1,816,142" -> "1,816,142" pass; "63" -> "63", "1*" -> "1", "(63)" -> "63", "Bob" ->
+    # "808", ".-63" -> "-63", "12 345" -> "12,345" and "(cid:3)" -> "5" fail
+def keeps_digits(seen: str, reading: str) -> bool: ...
+    # decision 49: true when `seen`, less the mark words that end it, is one number word or one
+    # confusable glyph alone, digits_kept holds, and `reading` reads as one signed number with
+    # the sign the word prints and no sign for a confusable alone. "(4.920)" -> "(4,920)",
+    # "12.037.221" -> "12,037,221", "9.1,145" -> "91,145", "D" -> "0" and "6B" -> "68" keep
+    # their digits; "63" -> "53", "t" -> "0", "Bob" -> "808" and "408,491,218 1,234" ->
+    # "4084912181234" do not
 
 
 # checkedtables/records.py
@@ -2402,8 +2407,9 @@ def apply_reading(cell: Cell, words: Sequence[Word], source: SourceKind,
     # 3. A None reading gives Unreadable(accepted_by=id). An Unreadable keeps its reason, and
     #    an Amount gets "reviewed_null".
     # 4. Any other reading must pass transliteration_ok(kept, reading), where kept is the
-    #    cell's text less the mark words that end an Amount (the whole-word marks, such as a
-    #    small raised digit, are the last words of the text, VAL-Q28), and read as one signed
+    #    cell's text less each mark that ends an Amount, with a space before it or none (the
+    #    whole-word marks, such as a small raised digit, are the last words of the text, and a
+    #    glyph mark such as "‡" may end the number's word, VAL-Q28), and read as one signed
     #    number through the private reader of lex_cell, else reading_refused. So the mark "1"
     #    of "$ 2.8 1" never enters the number, which reads as "2.8" and not "2.81".
     #    No column format applies, so "29.18" reads in a one-decimal column. Then Amount(the
@@ -2412,9 +2418,10 @@ def apply_reading(cell: Cell, words: Sequence[Word], source: SourceKind,
     # A CorrectedReading (decision 36, section 16.4): only an Amount or an Unreadable takes it
     # (decision 41), else reading_refused. A source that is not OCR, a box that does not hold
     # each of the cell's words, or a cell text that is not `seen` is stale_reading.
-    # correction_ok(kept, reading) must hold, else reading_refused. Then Amount(the reading's
-    # number, the cell's text and words, OCR, CORRECTED, the record's id, the cell's marks); an
-    # Unreadable has none.
+    # correction_ok(kept, reading) must hold, else reading_refused, and so is a correction of
+    # an Amount whose number is the number the cell prints or has another sign (decision 49).
+    # Then Amount(the reading's number, the cell's text and words, OCR, CORRECTED, the record's
+    # id, the cell's marks); an Unreadable has none.
     # Every finding of both functions is BLOCK, on the reading's page, with the subject
     # "<doc sha8>:reading:<reading id>", or "<doc sha8>:correction:<record id>" for a
     # CorrectedReading. They have no table name for the form of Finding.subject.
@@ -2425,6 +2432,13 @@ def floored(
     # confidence is under `floor` is Unreadable("low_confidence"); any other cell is as it is.
     # assemble and verify_cell_provenance both call it, so they apply one floor (68-16).
     # Step 8 (S8-G, decision 46, the pinned rule): a cell that pinnable keeps comes back as it is
+def seen_value(amount: Amount) -> Decimal | None: ...
+    # the number of a read cell's text, kept as apply_reading keeps it, with the sign of the
+    # number the cell prints, so "(5,678)‡" gives -5,678; None when it reads as no number
+def correction_keeps_digits(amount: Amount) -> bool: ...
+    # decision 49: keeps_digits of that same text and the number a corrected Amount prints, so
+    # "(55.000)" read as -55,000 keeps its digits. ValueError for an Amount that is not
+    # corrected, a bug of the caller
 def pinnable(cell: Cell, words: Sequence[Word], floor: float, pinned_floor: float) -> bool: ...
     # an Amount read DIRECT from its words, zero or not, with an OCR word under `floor` and
     # none under `pinned_floor`. A word that reads as no number ("O", "7,4" in a one-decimal
@@ -2478,7 +2492,10 @@ def assemble(table_id: TableId, cut: CutPages, rows: Sequence[KeyedRow],
     # the readings and corrections whose table is the table id's name (step 8, S8-A).
     # Step 7 (S7-E): each cell takes the source of its own page (F038). In a count column a
     # reading with a point, and any reading but null of a cell that prints two number words,
-    # is BLOCK reading_refused before apply_reading runs (section 16.2). A cell that no reading
+    # is BLOCK reading_refused before apply_reading runs (section 16.2), and so is a correction
+    # whose reading prints another count of decimals than its column's fmt.decimals, when that
+    # is not None (decision 49): "12.037.221" reads as 12,037,221 alone where a column
+    # declares decimals=0. A plain reading keeps its rule. A cell that no reading
     # accepts, whether none covers it or its reading is refused or stale, is as floored leaves
     # it: an Amount, a Dash or a NotApplicable that holds an OCR word under the confidence
     # floor becomes Unreadable("low_confidence"), a dash under a ZERO rule included (F027,
@@ -6653,8 +6670,8 @@ kit size report that CI prints does.
 | `columns.py` | `NumberFormat`, `ColumnSpec`, `Era`, `Lane`, `Binding`, `choose_era`, lanes, `bind_columns`, `bind_by_position`, `cut_line` | 330 |
 | `pipeline.py` | `Layout`, `CutPage`, `CutPages`, `cut_pages` with the page agreement check | 130 |
 | `cells.py` | the `Cell` union and `Reading` | 90 |
-| `lex.py` | `split_numeric_runs`, `lex_cell`, `transliteration_ok`, `digits_kept`, `prints_confusable`, `LOOK_ALIKE_DIGITS`, `correction_ok` | 265 |
-| `records.py` | `ReviewedReading`, `CorrectedReading`, `CellReading`, `DashRule`, `CellRecords`, `reading_for`, `apply_reading`, `floored` | 210 |
+| `lex.py` | `split_numeric_runs`, `lex_cell`, `transliteration_ok`, `digits_kept`, `prints_confusable`, `correction_ok`, `keeps_digits` | 265 |
+| `records.py` | `ReviewedReading`, `CorrectedReading`, `CellReading`, `DashRule`, `CellRecords`, `reading_for`, `apply_reading`, `seen_value`, `correction_keeps_digits`, `floored`, `pinnable` | 210 |
 | `table.py` | `RowKind`, `Additivity`, `RowKey`, `Finding`, `TableId`, `Column`, `Row`, `Table` | 190 |
 | `rows.py` | `RawRow`, `RowDef`, `RowSchema`, `KeyedRow`, `RowMatch`, `match_rows`, `join_rows`, `starts_known_row`, `stray_findings` | 290 |
 | `grammar.py` | `Values`, `Style`, `AllSlots`, `RowRule`, `Unique`, `Occurrences`, `RowGrammar`, `read_grammar` | 260 |
@@ -7643,38 +7660,50 @@ confirmed that.
 
 ### 16.4 The corrected reading (decision 36)
 
-Decision 36 adds one narrow record for a named person's reading of a scanned cell whose ink fill
-makes two digits look alike. `docs/plans/fy2008-q2-readings.md` gives the rule, and the pull
-request it plans builds it. The owner saw its five limits as the row of decision 36 quotes them,
-and not these clauses. Clause 1 of section 16.2 stands for every `ReviewedReading`: a plain
-reading still cannot change a digit, and a loader refuses one that does. Decision 41 adds one
-limit, a point that OCR read before the first digit, to clauses 2 and 3. Decision 42 changed the
-fourth limit he was shown on December 11, "The corrected value must make the page's sums hold,
-or the report is stopped": a corrected cell may also be a part of a failing total that an
-acknowledgment covers (clause 4).
+Decision 36 adds one narrow record for a named person's reading of a scanned cell.
+`docs/plans/fy2008-q2-readings.md` gave its first rule, and `docs/plans/signed-scan-cells.md`
+gives the rule as it now stands. The owner saw the five limits of decision 36 as its row quotes
+them, and not these clauses. Clause 1 of section 16.2 stands for every `ReviewedReading`: a
+plain reading still cannot change a digit, and a loader refuses one that does. Decision 41 let a
+correction drop a point that OCR read before the first digit. Decision 42 changed the fourth
+limit he was shown on December 11, "The corrected value must make the page's sums hold, or the
+report is stopped": a corrected cell may also be a part of a failing total that an
+acknowledgment covers (clause 4). Decision 49 replaces the second limit, "It may only swap
+digits that ink fill makes look alike, such as 5 and 6", as far as the owner's answer to the
+questions of `docs/plans/signed-scan-cells.md` goes: a correction reads one number word or one
+glyph as any other number, with the sign the word prints (clause 2).
 
 1. The record. A `CorrectedReading` holds an id, a file, a page, a box, `seen`, a `reading` that
    is never null, a reason, `read_by` and `read_on`. It has no source, since it reads OCR words
    alone, and it is a record of its own, never a field or a flag on a `ReviewedReading`. A
    records file writes it as `[[correction]]`.
-2. The two texts. `correction_ok(seen, reading)` holds when each text reads as one signed number
-   through the reader of `lex_cell`, the two numbers have the same sign, the same exponent and
-   as many digits, each place holds the same digit or two of `LOOK_ALIKE_DIGITS`, which are 5, 6
-   and 8, and at least one place differs. When `seen` begins with one `.` directly before a
-   digit, the tests read `seen` less that point, and a correction that drops it needs no other
-   change (decision 41). So ".1,816,142" to "1,816,142" and ".63" to "53" pass, and "1.816" to
-   "1816", "..1" to "1" and ".1,816,142" to "1,816,143" fail. A correction changes look-alike
-   digits, or drops one point that OCR read before the first digit, and nothing else: it adds
-   no point and no sign, which clauses 4 and 5 of section 16.2 let a plain reading add. The
-   rule cannot tell such a point from one the page prints, so the sums of clause 4 prove it.
-   The loader refuses a correction that fails it as `records_bad_value`.
+2. The two texts. `correction_ok(seen, reading)` holds when `reading` reads as one signed
+   number through the reader of `lex_cell`; `seen`, less the mark words that end it, is one
+   number word, as clause 2 of section 16.2 tells one, or one glyph alone; for a number word,
+   `reading` has the sign the word prints; and when the word, less the mark glyphs that end it,
+   reads as a number through the same reader, `reading` is another number (decision 49). So a
+   correction may change any digit, read as 0 a printed zero that OCR read as a comma, a `t` or
+   a `D`, drop a point that OCR read before the first digit (decision 41), and read a comma
+   where OCR read a point: "63" to "43", "t" to "0", ".1,816,142" to "1,816,142" and "(4.920)"
+   to "(4,920)" pass. It never confirms what OCR read, never changes the sign a number word
+   prints, and never reads a label word, a font code or two amounts in one cell: "63" to "63",
+   "1*" to "1", "(63)" to "63", "Bob" to "808" and "12 345" to "12,345" fail.
+   `keeps_digits(seen, reading)` tells a correction that changes no digit: `seen`, less the mark
+   words that end it, is one number word or one confusable glyph alone, `digits_kept` holds, and
+   `reading` has the sign the word prints, and no sign for a confusable alone, as "(4.920)" to
+   "(4,920)" and "D" to "0". The loader refuses a correction that fails `correction_ok` as
+   `records_bad_value`.
 3. The cell. A correction is a candidate only on an OCR page, by the box test of a reading, and
    a reading and a correction on one cell are `duplicate_reading`. Only an `Amount` or an
    `Unreadable` takes it, else `reading_refused`, so ".1,816,142", which lexes as "grouping",
    takes one (decision 41). A source that is not OCR, a box that does not hold each of the
    cell's words, or a cell text that is not `seen` is `stale_reading`. `correction_ok` of the
-   cell's text less the mark words of an `Amount` and the reading must hold, else
-   `reading_refused`. It gives an `Amount` of the reading's number with the cell's text and
+   cell's text less each mark that ends an `Amount`, with a space before it or none, and the
+   reading must hold, and on an `Amount` the reading's number must differ from the number the
+   cell prints and keep its sign, else `reading_refused`. `assemble` also refuses, as
+   `reading_refused`, a correction whose reading prints another count of decimals than its
+   column's `fmt.decimals`, when that is not None, so "12.037.221" reads as 12,037,221 alone in
+   a column of `decimals=0`. It gives an `Amount` of the reading's number with the cell's text and
    words, the marks of an `Amount`, `Reading.CORRECTED` and the record's id. Its operands have
    `Evidence.REVIEWED`, so a `PASS` gives it `arithmetic`, and a covered failure that also reads
    it gives `acknowledged`, since that proof wins over a `PASS` (section 8.3).

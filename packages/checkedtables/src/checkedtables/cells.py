@@ -18,9 +18,9 @@ class Reading(StrEnum):
     REVIEWED
         Supplied by a `ReviewedReading`, which keeps every digit the words print.
     CORRECTED
-        Supplied by a `CorrectedReading`: a named reader's reading of a scan whose ink fill makes
-        look-alike digits of the words (decision 36), or whose speck before the first digit the
-        words hold as a point (decision 41).
+        Supplied by a `CorrectedReading`: a named reader's reading of a scanned cell's one
+        number word or one glyph as another number, with the word's sign (decisions 36, 41 and
+        49).
     """
 
     DIRECT = "direct"
