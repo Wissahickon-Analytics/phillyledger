@@ -483,6 +483,25 @@ assume a yes to the first two.
    rule 6). Recommended: yes to the rule, planned as the next small piece, with the two cells
    blank in this release.
 
+**His answer, December 21, 2026.** The hub showed him the three questions with this plan. It
+gave the two acknowledgments by their numbers: "Total Disbursements prints 3,982.7 and its parts
+add to 3,803.3. The 179.4 missing is Prior Year Encumbrances, which prints a Total of 0.0 where
+its months add to 179.4", and "Total Cash Receipts prints 3,787.9 and its parts add to 3,787.5,
+which is 0.4 short", with "I recommend yes. Without them FY2008 Q2 cash stays held and Q1
+releases alone." On the two cells it said "Total Current Revenue's Total stays 3,696.3, as the
+scan read it" and, of the May cell, "I recommend it publishes 17.8, as the scan read it, and
+waits for the rule of question 3. The other choice is a blank." On A056 and A107 it said "I
+recommend yes to that rule as the next small piece, with the two cells blank in this release."
+It listed the calls below and asked "Do you say yes to the two acknowledgments, to 17.8 for the
+May cell, and to the rule for A056 and A107 as the next piece, and should I start the Opus
+build session for this pull request?" It asked the same twice more under news of pull request
+119, and last as "Should I start the Opus build session for the FY2008 cash pull request, with
+a yes to its three questions as recommended?" He answered "Yes".
+
+So the two acknowledgments of shape 4 go in, the May cell publishes 17.8 with no record, and
+A056 and A107 keep their null readings in this release. The rule for a reading no sum can test
+is the next piece, with a plan of its own, and is no part of this pull request.
+
 ## Calls the owner may overturn
 
 - **A cash correction is his reading, and its sum proves only that the scan's value is
