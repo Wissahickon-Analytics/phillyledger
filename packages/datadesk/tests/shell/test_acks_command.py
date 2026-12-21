@@ -8,7 +8,6 @@ from packages.datadesk.tests.shell.canary import (
     fetched,
     fixture_reader,
     listed,
-    parse_the_served_tables_alone,
 )
 
 from datadesk.core.acks_migrate import LegacyAck, Unchecked, Unmatched
@@ -35,11 +34,6 @@ layouts:
     evidence:
     - pages: [1]
 """
-
-
-@pytest.fixture(autouse=True)
-def served_tables(monkeypatch: pytest.MonkeyPatch) -> None:
-    parse_the_served_tables_alone(monkeypatch)
 
 
 def old(layout: str, end: date, label: str, residual: int, page: int) -> LegacyAck:

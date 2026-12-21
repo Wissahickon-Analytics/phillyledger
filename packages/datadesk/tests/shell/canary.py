@@ -1,12 +1,16 @@
 import shutil
 import tomllib
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from datetime import UTC, date, datetime
 from importlib import import_module
 from pathlib import Path
 
 from packages.datadesk.tests.core.fixtures.qcmr_feed import FEED
-from packages.datadesk.tests.fixtures.p1 import RUNS
+from packages.datadesk.tests.fixtures.cash import RUNS as CASH_RUNS
+from packages.datadesk.tests.fixtures.o2 import RUNS as O2_RUNS
+from packages.datadesk.tests.fixtures.o3 import CANARY_RUN as O3_CANARY_RUN
+from packages.datadesk.tests.fixtures.o3 import RUNS as O3_RUNS
+from packages.datadesk.tests.fixtures.p1 import RUNS as P1_RUNS
 from packages.datadesk.tests.shell.fakes import DictCache, DictStore, FixtureReader
 from packages.datadesk.tests.shell.test_fetch_command import (
     CATALOG_FILE,
@@ -17,11 +21,8 @@ from packages.datadesk.tests.shell.test_fetch_command import (
     reports,
     with_fy2026_q4,
 )
-from pytest import MonkeyPatch
 
 from checkedtables.words import Page
-from datadesk.core import parse_plan
-from datadesk.core.tables.catalog import TABLES
 from datadesk.shell.cli import fetch_command
 from datadesk.shell.gather import ACKS_PATH, RECORDS_PATH, REGISTRY_PATH, ROWS_PATH
 from datadesk.shell.ports import Deps, PdfReader
@@ -34,28 +35,25 @@ CREATED = datetime(2026, 12, 1, 12, 0, tzinfo=UTC)
 TODAY = date(2026, 11, 24)
 WORDS = "packages.datadesk.tests.fixtures.words"
 TABLE_HEADER = "\n[["
-DATASET = "dataset]]\n"
 WITHHELD = "dataset.withheld]]\n"
-UNSERVED_TABLES = frozenset(
-    {
-        "qcmr_obligations",
-        "qcmr_personal_services",
-        "qcmr_cash_revenue",
-        "qcmr_cash_expense",
-        "qcmr_cash_lifecycle",
-        "qcmr_cash_balances",
-    }
-)
 
 
 def listed() -> list[Report]:
     return [report for report in reports(with_fy2026_q4(FEED)) if report.edition.id() in EDITIONS]
 
 
+def page_numbers(edition: str) -> Iterable[int]:
+    (p1,) = (run for run in P1_RUNS if run.edition == edition)
+    yield from () if p1.commentary is None else (p1.commentary,)
+    yield from p1.grid
+    for runs in (O2_RUNS, (*O3_RUNS, O3_CANARY_RUN), CASH_RUNS):
+        (run,) = (run for run in runs if run.edition == edition)
+        yield from run.pages
+
+
 def fixture_pages(edition: str) -> tuple[Page, ...]:
-    (run,) = (run for run in RUNS if run.edition == edition)
-    numbers = (*(() if run.commentary is None else (run.commentary,)), *run.grid)
     stem = f"qcmr_{edition.split(':')[1].replace('-', '_')}"
+    numbers = sorted(page_numbers(edition))
     return tuple(import_module(f"{WORDS}.{stem}_p{number}").PAGE for number in numbers)
 
 
@@ -65,26 +63,8 @@ def fixture_reader(served: Sequence[Report]) -> FixtureReader:
     return FixtureReader(covers, pages)
 
 
-def of_a_served_table(block: str) -> bool:
-    if not block.startswith(DATASET):
-        return True
-    return not set(tomllib.loads(block.removeprefix(DATASET))["tables"]) & UNSERVED_TABLES
-
-
 def full_catalog() -> str:
-    kept: list[str] = []
-    serving = True
-    for block in (REPO / CATALOG_FILE).read_text(encoding="utf-8").split(TABLE_HEADER):
-        if block.startswith(DATASET):
-            serving = of_a_served_table(block)
-        if serving or not block.startswith((DATASET, WITHHELD)):
-            kept.append(block)
-    return TABLE_HEADER.join(kept)
-
-
-def parse_the_served_tables_alone(monkeypatch: MonkeyPatch) -> None:
-    served = tuple(table for table in TABLES if table.name not in UNSERVED_TABLES)
-    monkeypatch.setattr(parse_plan, "TABLES", served)
+    return (REPO / CATALOG_FILE).read_text(encoding="utf-8")
 
 
 def kept_in_canary(block: str) -> bool:

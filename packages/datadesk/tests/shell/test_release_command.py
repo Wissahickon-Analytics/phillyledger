@@ -1,15 +1,17 @@
+import tomllib
 from pathlib import Path
 
 import pytest
 from packages.datadesk.tests.shell.canary import (
     EDITIONS,
     RELEASE_ID,
+    TABLE_HEADER,
+    WITHHELD,
     canary_catalog,
     fetched,
     fixture_reader,
     full_catalog,
     listed,
-    parse_the_served_tables_alone,
 )
 from packages.datadesk.tests.shell.fakes import DictStore
 
@@ -27,11 +29,13 @@ ARCHIVE = {
     "DATADESK_R2_ARCHIVE_BUCKET": "archive",
 }
 RELEASE = {**ARCHIVE, "DATADESK_R2_RELEASE_BUCKET": "releases"}
-
-
-@pytest.fixture(autouse=True)
-def served_tables(monkeypatch: pytest.MonkeyPatch) -> None:
-    parse_the_served_tables_alone(monkeypatch)
+DATASET = "dataset]]\n"
+DATASETS = ("qcmr_cash", "qcmr_obligations", "qcmr_personal_services", "qcmr_positions")
+# A record for each dataset that full_catalog() leaves with none, of an edition the canary lacks.
+UNUSED = {
+    "qcmr_obligations": ("dept=phl_dept_police", "prior_actual"),
+    "qcmr_personal_services": ("line=total_general_fund|metric=positions", "actual_fy1"),
+}
 
 
 def canary(root: Path, catalog: str) -> Deps:
@@ -51,6 +55,21 @@ def commanded(
     monkeypatch.chdir(root)
 
 
+def withheld_in_every_dataset() -> str:
+    blocks: list[str] = []
+    for block in full_catalog().split(TABLE_HEADER):
+        blocks.append(block)
+        if block.startswith(DATASET):
+            dataset = tomllib.loads(block.removeprefix(DATASET))["id"]
+            if dataset in UNUSED:
+                row, column = UNUSED[dataset]
+                blocks.append(
+                    f'{WITHHELD}rows = ["{row}"]\ncolumns = ["{column}"]\n'
+                    f'editions = ["qcmr:2010-06-30:none"]\nreason = "The canary lacks it."\n'
+                )
+    return TABLE_HEADER.join(blocks)
+
+
 def gate_lines(out: str) -> list[str]:
     return [line.partition(" results")[0] for line in out.splitlines() if " gate " in line]
 
@@ -61,12 +80,19 @@ def test_check_exits_1_when_a_gate_does_not_pass_and_0_when_all_pass(
     commanded(monkeypatch, tmp_path / "a", canary(tmp_path / "a", canary_catalog()), ARCHIVE)
     assert main(["check"]) == 0
     out, err = capsys.readouterr()
-    assert gate_lines(out) == [f"qcmr_positions {edition} gate passed:" for edition in EDITIONS]
+    assert gate_lines(out) == [
+        f"{dataset} {edition} gate passed:" for dataset in DATASETS for edition in EDITIONS
+    ]
     assert err == ""
     commanded(monkeypatch, tmp_path / "b", canary(tmp_path / "b", full_catalog()), ARCHIVE)
     assert main(["check"]) == 1
     out, _ = capsys.readouterr()
-    assert gate_lines(out) == [f"qcmr_positions {edition} gate blocked:" for edition in EDITIONS]
+    blocked = ("qcmr_cash", "qcmr_positions")
+    assert gate_lines(out) == [
+        f"{dataset} {edition} gate {'blocked' if dataset in blocked else 'passed'}:"
+        for dataset in DATASETS
+        for edition in EDITIONS
+    ]
     assert "unused_record" in out
 
 
@@ -106,7 +132,7 @@ def test_release_with_publish_moves_the_pointer_and_a_rerun_of_its_id_is_blocked
 def test_a_blocked_release_exits_1_and_puts_no_object(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    deps = canary(tmp_path, full_catalog())
+    deps = canary(tmp_path, withheld_in_every_dataset())
     assert isinstance(deps.public, DictStore)
     commanded(monkeypatch, tmp_path, deps, RELEASE)
     assert main(["release", RELEASE_ID, "--publish"]) == 1

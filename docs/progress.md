@@ -226,13 +226,13 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   with `ModuleNotFoundError: No module named 'packages'`.
 - **Rebuilding the canary's golden manifest** (December 2, 2026, the step 6 cleanup).
   `tests/golden/canary_manifest.json` is the manifest of the canary's release. It holds the 38
-  definitions and the dataset's note, so a changed word fails
+  definitions and each dataset's notes, so a changed word fails
   `test_the_canary_runs_from_bytes_to_a_release`. After a change made on purpose, this command
   writes the file again from the canary, run in memory with no network and no `.env`:
-  `uv run python -c "from pathlib import Path; from tempfile import mkdtemp; from pytest import MonkeyPatch; from packages.datadesk.tests.shell.canary import parse_the_served_tables_alone; from tests.test_canary import GOLDEN, canary, manifest_bytes; parse_the_served_tables_alone(MonkeyPatch()); GOLDEN.write_bytes(manifest_bytes(canary(Path(mkdtemp()))))"`.
-  On December 2, 2026 it gave the committed file byte for byte. The canary parses its served
-  tables alone, as its tests do, so the command does too: without that, on December 16, 2026 it
-  stopped with `KeyError: 'qcmr_cash'`.
+  `uv run python -c "from pathlib import Path; from tempfile import mkdtemp; from tests.test_canary import GOLDEN, canary, manifest_bytes; GOLDEN.write_bytes(manifest_bytes(canary(Path(mkdtemp()))))"`.
+  On December 2, 2026 it gave the committed file byte for byte. Since S8-J the canary serves
+  every table of its two editions, so the command no longer parses the served tables alone, and
+  on December 20, 2026 it wrote the manifest of the four datasets.
 - **A derived column of two periods names `dated_by`** (December 3, 2026, the derived-period
   fix). A derived column is published under the window and period of the stated column that
   `dated_as` gives. A column whose operands are dated in more than one window, year or month

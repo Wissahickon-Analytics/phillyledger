@@ -20,7 +20,6 @@ from packages.datadesk.tests.shell.canary import (
     fixture_reader,
     full_catalog,
     listed,
-    parse_the_served_tables_alone,
 )
 from packages.datadesk.tests.shell.fakes import DictCache, DictStore
 from packages.datadesk.tests.shell.test_fetch_command import Report
@@ -31,32 +30,89 @@ from checkedtables.checks.engine import Outcome
 from checkedtables.refs import Sha256
 from checkedtables.table import Severity
 from datadesk.core.catalog import SourceCatalog
-from datadesk.core.release.plan import MANIFEST, POINTER_KEY, SUMS, ReleaseBlocked, ReleasePlanned
+from datadesk.core.release.plan import MANIFEST, POINTER_KEY, SUMS, ReleasePlanned
 from datadesk.core.vocab import Kind, Version
 from datadesk.shell.adapters.pdf_pdfplumber import PdfPlumberReader
 from datadesk.shell.cli import check_command, release_command
 from datadesk.shell.loaders.catalog import load_catalog
 from datadesk.shell.ports import Deps, PdfReader
 from datadesk.shell.run_release import Released, run_release
-from phillyledger.manifest import FileFormat, FileRole, WithheldEntries, parse_manifest
+from phillyledger.manifest import (
+    BlockedEdition,
+    FileFormat,
+    FileRole,
+    WithheldEntries,
+    parse_manifest,
+)
 
 GOLDEN = Path(__file__).parent / "golden" / "canary_manifest.json"
 HELD_PDFS = "DATADESK_HELD_PDFS"
 FOLDER = f"releases/{RELEASE_ID}"
-DATA_FILES = ("qcmr_positions.checks.parquet", "qcmr_positions.csv", "qcmr_positions.parquet")
-EACH_EDITION = dict.fromkeys(EDITIONS, 63 * 10)
-BOTH_EDITIONS = {
-    "editions": EDITIONS,
-    "rows": 2 * 63 * 10,
-    "withheld": WithheldEntries((), ()),
-    "csv rows": EACH_EDITION,
-    "parquet rows": EACH_EDITION,
+P1, CASH, O2, O3 = (
+    "qcmr_positions",
+    "qcmr_cash",
+    "qcmr_obligations",
+    "qcmr_personal_services",
+)
+DATASETS = tuple(sorted((P1, CASH, O2, O3)))
+DATA_FILES = tuple(
+    f"{dataset}.{end}" for dataset in DATASETS for end in ("checks.parquet", "csv", "parquet")
+)
+# The rows of FY2026 Q3 and Q4: 63 departments of Table P-1 in ten columns; 91 lines of Table
+# O-2 in the nine columns of its third quarter and the six of its year-end form; the 183 metric
+# rows of Table O-3, three for each of its 61 blocks, in its eleven in-year columns and its eight
+# year-end ones; and the cash pages.
+EACH_EDITION = {
+    P1: (63 * 10, 63 * 10),
+    CASH: (664, 664),
+    O2: (91 * 9, 91 * 6),
+    O3: (183 * 11, 183 * 8),
 }
-
-
-@pytest.fixture(autouse=True)
-def served_tables(monkeypatch: pytest.MonkeyPatch) -> None:
-    parse_the_served_tables_alone(monkeypatch)
+BOTH_EDITIONS = {
+    dataset: {
+        "editions": EDITIONS,
+        "rows": sum(rows),
+        "csv rows": dict(zip(EDITIONS, rows, strict=True)),
+        "parquet rows": dict(zip(EDITIONS, rows, strict=True)),
+    }
+    for dataset, rows in EACH_EDITION.items()
+}
+CHECKS = {
+    CASH: (
+        "classes_add_up",
+        "closing_balance_adds_up",
+        "closing_is_general",
+        "disbursements_add_up",
+        "estimate_adds_total_and_accruals",
+        "funds_add_up",
+        "lines_add_up",
+        "months_add_to_total",
+        "opens_at_last_close",
+        "receipts_add_up",
+    ),
+    O2: (
+        "components_add_up",
+        "departments_add_up",
+        "projection_vs_adopted",
+        "projection_vs_target",
+        "ytd_variance",
+    ),
+    O3: (
+        "departments_add_up",
+        "parent_is_sub_blocks",
+        "projection_vs_adopted",
+        "projection_vs_target",
+        "ytd_variance",
+    ),
+    P1: (
+        "all_funds_total",
+        "civilian_plus_uniform",
+        "fund_split_actual",
+        "fund_split_adopted",
+        "fund_split_prior",
+        "variance",
+    ),
+}
 
 
 def released(root: Path, served: list[Report], reader: PdfReader) -> Deps:
@@ -77,18 +133,20 @@ def manifest_bytes(public: DictStore) -> bytes:
     return public.objects[f"{FOLDER}/{MANIFEST}"]
 
 
-def what_was_released(public: DictStore) -> dict[str, object]:
+def what_was_released(public: DictStore) -> dict[str, dict[str, object]]:
     manifest = parse_manifest(manifest_bytes(public).decode())
-    (dataset,) = manifest.datasets
-    csv = DictReader(StringIO(public.objects[f"{FOLDER}/qcmr_positions.csv"].decode()))
-    parquet = pq.read_table(BufferReader(public.objects[f"{FOLDER}/qcmr_positions.parquet"]))
-    return {
-        "editions": dataset.editions,
-        "rows": dataset.rows,
-        "withheld": manifest.withheld,
-        "csv rows": Counter(row["edition_id"] for row in csv),
-        "parquet rows": Counter(parquet.column("edition_id").to_pylist()),
-    }
+    assert manifest.withheld == WithheldEntries((), ())
+    released: dict[str, dict[str, object]] = {}
+    for dataset in manifest.datasets:
+        csv = DictReader(StringIO(public.objects[f"{FOLDER}/{dataset.id}.csv"].decode()))
+        parquet = pq.read_table(BufferReader(public.objects[f"{FOLDER}/{dataset.id}.parquet"]))
+        released[dataset.id] = {
+            "editions": dataset.editions,
+            "rows": dataset.rows,
+            "csv rows": Counter(row["edition_id"] for row in csv),
+            "parquet rows": Counter(parquet.column("edition_id").to_pylist()),
+        }
+    return released
 
 
 def test_the_canary_runs_from_bytes_to_a_release(tmp_path: Path) -> None:
@@ -96,15 +154,7 @@ def test_the_canary_runs_from_bytes_to_a_release(tmp_path: Path) -> None:
     assert manifest_bytes(public) == GOLDEN.read_bytes()
     assert what_was_released(public) == BOTH_EDITIONS
     manifest = parse_manifest(GOLDEN.read_text(encoding="utf-8"))
-    (dataset,) = manifest.datasets
-    assert dataset.checks == (
-        "all_funds_total",
-        "civilian_plus_uniform",
-        "fund_split_actual",
-        "fund_split_adopted",
-        "fund_split_prior",
-        "variance",
-    )
+    assert {dataset.id: dataset.checks for dataset in manifest.datasets} == CHECKS
     assert manifest.previous is None
 
 
@@ -121,44 +171,59 @@ def test_the_canary_s_catalog_drops_only_the_withheld_records_of_editions_it_doe
     assert cut == replace(full, datasets=tuple(replace(s, withheld=()) for s in full.datasets))
 
 
-def test_a_withheld_record_of_an_edition_the_index_lacks_still_blocks_every_gate(
+def test_a_withheld_record_of_an_edition_the_index_lacks_blocks_every_gate_of_its_dataset(
     tmp_path: Path,
 ) -> None:
     deps = fetched(tmp_path, listed(), fixture_reader(listed()), full_catalog())
     checked = check_command(deps, tmp_path).checked
-    assert [each.version.edition.id() for each in checked] == list(EDITIONS)
+    assert [(each.dataset, each.version.edition.id()) for each in checked] == [
+        (dataset, edition) for dataset in DATASETS for edition in EDITIONS
+    ]
+    unused = {P1: 24, CASH: 1}
     for each in checked:
-        assert not each.gate.passed
-        assert {finding.code for finding in each.gate.findings} == {"unused_record"}
-        assert len(each.gate.findings) == 24
+        assert each.gate.passed is (each.dataset not in unused), each.dataset
+        assert [finding.code for finding in each.gate.findings] == ["unused_record"] * unused.get(
+            each.dataset, 0
+        )
         assert (each.gate.blocking, each.gate.covered) == ((), ())
     planned = release_command(deps, tmp_path, RELEASE_ID, CREATED, None)
-    assert isinstance(planned, ReleaseBlocked)
-    assert [finding.code for finding in planned.findings] == ["release_without_rows"]
+    assert isinstance(planned, ReleasePlanned)
+    assert planned.plan.withheld.editions == tuple(
+        BlockedEdition(dataset, edition) for dataset in sorted(unused) for edition in EDITIONS
+    )
+    assert [dataset.id for dataset in planned.plan.manifest.datasets] == [O2, O3]
 
 
 def test_the_check_compares_the_canary_s_two_editions_at_warn(tmp_path: Path) -> None:
     deps = fetched(tmp_path, listed(), fixture_reader(listed()), canary_catalog())
     run = check_command(deps, tmp_path)
-    assert [each.version.edition.id() for each in run.checked] == list(EDITIONS)
+    assert [(each.dataset, each.version.edition.id()) for each in run.checked] == [
+        (dataset, edition) for dataset in DATASETS for edition in EDITIONS
+    ]
     assert all(each.gate.passed for each in run.checked)
-    assert [each.dataset for each in run.series] == ["qcmr_positions"]
-    (report,) = run.series
+    assert [each.dataset for each in run.series] == list(DATASETS)
     earlier, later = EDITIONS
-    compared = Counter(
-        (
-            each.later.edition.id(),
-            each.earlier.edition.id(),
-            each.subject.kind,
-            each.subject.version,
-            each.result.outcome,
-            each.result.severity,
+    compared = {
+        report.dataset: Counter(
+            (
+                each.later.edition.id(),
+                each.earlier.edition.id(),
+                each.subject.kind,
+                each.subject.version,
+                each.result.outcome,
+                each.result.severity,
+            )
+            for each in report.comparisons
         )
-        for each in report.comparisons
-    )
+        for report in run.series
+    }
+    actual = (later, earlier, Kind.ACTUAL, Version.NONE, Outcome.PASS, Severity.WARN)
+    adopted = (later, earlier, Kind.BUDGET, Version.ADOPTED, Outcome.PASS, Severity.WARN)
     assert compared == {
-        (later, earlier, Kind.ACTUAL, Version.NONE, Outcome.PASS, Severity.WARN): 189,
-        (later, earlier, Kind.BUDGET, Version.ADOPTED, Outcome.PASS, Severity.WARN): 189,
+        CASH: {actual: 415},
+        O2: {actual: 91, adopted: 91},
+        O3: {actual: 183 * 3, adopted: 183},
+        P1: {actual: 189, adopted: 189},
     }
 
 
@@ -172,14 +237,18 @@ def test_a_release_holds_its_files_its_manifest_and_a_checksum_list(tmp_path: Pa
         for path in (MANIFEST, *DATA_FILES)
     ]
     manifest = parse_manifest(manifest_bytes(public).decode())
-    (dataset,) = manifest.datasets
-    assert [(f.path, f.sha256, f.size, f.role, f.format) for f in dataset.files] == [
+    roles = (
+        (FileRole.CHECKS, FileFormat.PARQUET),
+        (FileRole.ROWS, FileFormat.CSV),
+        (FileRole.ROWS, FileFormat.PARQUET),
+    )
+    assert [
+        (f.path, f.sha256, f.size, f.role, f.format)
+        for dataset in manifest.datasets
+        for f in dataset.files
+    ] == [
         (path, sha256(data).hexdigest(), len(data), role, form)
-        for path, role, form in (
-            (DATA_FILES[0], FileRole.CHECKS, FileFormat.PARQUET),
-            (DATA_FILES[1], FileRole.ROWS, FileFormat.CSV),
-            (DATA_FILES[2], FileRole.ROWS, FileFormat.PARQUET),
-        )
+        for path, (role, form) in zip(DATA_FILES, roles * len(DATASETS), strict=True)
         for data in (files[f"{FOLDER}/{path}"],)
     ]
     assert manifest.verify == "shasum -a 256 -c SHA256SUMS"

@@ -770,3 +770,13 @@ to `docs/plans/step-08.md`.
   requires the note of each held edition. The release plan prints the notes, so the owner may
   rewrite or drop them before the release. No word of `vocab.py` was needed. Design section 16,
   decision 48.
+- **The canary serves the three tables** (S8-J). The canary released Table P-1 alone, and
+  `UNSERVED_TABLES` kept the cash, O-2 and O-3 tables out of its parse and its catalog. It now
+  parses every table of FY2026 Q3 and Q4 from word fixtures and releases four datasets. The seven
+  pages of Table O-3 in FY2026 Q4, 23 to 29, are new fixtures that `datadesk fixture` wrote from
+  the archived PDF; they parse as the year-end form with 244 rows and no finding, and
+  `CANARY_RUN` keeps them out of the runs whose counts the O-3 suites pin. The golden manifest was
+  rebuilt on purpose with the command in `docs/progress.md`. The test of a withheld record of an
+  edition the index lacks now holds it to the gates of its own dataset: cash and P-1 stop and
+  the release leaves them out, and the blocked-release test adds a record to O-2 and O-3 so that
+  no dataset has a row. Design section 15, clause C3 of step 6.
