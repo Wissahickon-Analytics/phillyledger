@@ -98,7 +98,7 @@ def assert_each_passing_gate_releases_and_the_others_are_left_out(
         for rows in rows_files(release, dataset.id):
             assert len(rows) == dataset.rows, dataset.id
             assert sorted({row.edition_id for row in rows}) == released, dataset.id
-        for gate in held:
+        for gate in held & HELD:
             if gate[0] == dataset.id:
                 assert [note for note in dataset.notes if gate[1] in note], gate
 

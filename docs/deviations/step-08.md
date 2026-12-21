@@ -759,3 +759,14 @@ to `docs/plans/step-08.md`.
   afterward (`docs/plan-notes.md`). `test_every_edition_of_every_dataset_releases` in
   `tests/test_qcmr_release_plan.py` holds the exact set of 323 gates, so it fails if a sixth gate
   stops or one of the five passes. Sections 15 and 16.
+- **Each new dataset says why its FY2008 editions are left out** (S8-J, a choice of the build).
+  The catalog of `qcmr_cash`, `qcmr_obligations` and `qcmr_personal_services` held only the note
+  on comparisons within one edition, so a reader of the manifest saw the held editions missing
+  with no reason. Each now has one note that names its held editions and what stops them, in the
+  form of the note on FY2008 Q2's Table P-1 that pull request 93 removed: the unread cells of the
+  cash scans, the 11 unbound rows of FY2008 Q1's Table O-2 and the year 2003 that its FY2008 Q2
+  headings read as, and the `FY 08` and the 62 open sums of FY2008 Q2's Table O-3. Each count is
+  the lead's `datadesk check` at `ee11d47`. `test_every_edition_of_every_dataset_releases`
+  requires the note of each held edition. The release plan prints the notes, so the owner may
+  rewrite or drop them before the release. No word of `vocab.py` was needed. Design section 16,
+  decision 48.
