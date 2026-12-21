@@ -1,0 +1,170 @@
+sheet	record_id	edition	table	page	row	column	seen	reading	record	proving_check	residual_reading	residual_seen	bound
+A001	qcmr_2007_09_30_cash_revenue_real_estate_tax_m10	qcmr:2007-09-30:none	qcmr_cash_revenue	71	Property Taxes	April 30	18.4	18.4	reading				
+A002	qcmr_2007_09_30_cash_revenue_wage_earnings_net_profits_budget	qcmr:2007-09-30:none	qcmr_cash_revenue	71	Wage, Earnings, NP Tax	Budget	1,215.8	1,215.8	reading				
+A003	qcmr_2007_09_30_cash_revenue_wage_earnings_net_profits_total	qcmr:2007-09-30:none	qcmr_cash_revenue	71	Wage, Earnings, NP Tax	Total (the fiscal year)	1,215.8	1,215.8	reading				
+A004	qcmr_2007_09_30_cash_revenue_wage_earnings_net_profits_m12	qcmr:2007-09-30:none	qcmr_cash_revenue	71	Wage, Earnings, NP Tax	June 30	84.4	84.4	reading				
+A005	qcmr_2007_09_30_cash_revenue_wage_earnings_net_profits_m02	qcmr:2007-09-30:none	qcmr_cash_revenue	71	Wage, Earnings, NP Tax	Aug 31	105,8	105.8	reading				
+A006	qcmr_2007_09_30_cash_revenue_realty_transfer_tax_m07	qcmr:2007-09-30:none	qcmr_cash_revenue	71	Realty Transfer Tax	Jan 31	19.8	19.8	reading				
+A007	qcmr_2007_09_30_cash_revenue_realty_transfer_tax_m03	qcmr:2007-09-30:none	qcmr_cash_revenue	71	Realty Transfer Tax	Sept 30	15.8	15.8	reading				
+A008	qcmr_2007_09_30_cash_revenue_sales_tax_budget	qcmr:2007-09-30:none	qcmr_cash_revenue	71	Sales Tax	Budget	135.9	135.9	reading				
+A010	qcmr_2007_09_30_cash_revenue_sales_tax_m01	qcmr:2007-09-30:none	qcmr_cash_revenue	71	Sales Tax	July 31	12,0	12.0	reading				
+A011	qcmr_2007_09_30_cash_revenue_business_income_receipts_tax_total	qcmr:2007-09-30:none	qcmr_cash_revenue	71	Business Privilege Tax	Total (the fiscal year)	438.2	438.2	reading				
+A012	qcmr_2007_09_30_cash_revenue_business_income_receipts_tax_m11	qcmr:2007-09-30:none	qcmr_cash_revenue	71	Business Privilege Tax	May 31	146.4	146.4	reading				
+A014	qcmr_2007_09_30_cash_revenue_business_income_receipts_tax_m07	qcmr:2007-09-30:none	qcmr_cash_revenue	71	Business Privilege Tax	Jan 31	8.2	8.2	reading				
+A015	qcmr_2007_09_30_cash_revenue_business_income_receipts_tax_m04	qcmr:2007-09-30:none	qcmr_cash_revenue	71	Business Privilege Tax	Oct 31	19.0	19.0	reading				
+A016	qcmr_2007_09_30_cash_revenue_other_taxes_budget	qcmr:2007-09-30:none	qcmr_cash_revenue	71	Other Taxes	Budget	69,2	69.2	reading				
+A017	qcmr_2007_09_30_cash_revenue_other_taxes_total	qcmr:2007-09-30:none	qcmr_cash_revenue	71	Other Taxes	Total (the fiscal year)	69.2	69.2	reading				
+A018	qcmr_2007_09_30_cash_revenue_locally_generated_non_tax_budget	qcmr:2007-09-30:none	qcmr_cash_revenue	71	Locally Generated Non-tax	Budget	274.8	274.8	reading				
+A019	qcmr_2007_09_30_cash_revenue_locally_generated_non_tax_total	qcmr:2007-09-30:none	qcmr_cash_revenue	71	Locally Generated Non-tax	Total (the fiscal year)	274.8	274.8	reading				
+A020	qcmr_2007_09_30_cash_revenue_locally_generated_non_tax_m12	qcmr:2007-09-30:none	qcmr_cash_revenue	71	Locally Generated Non-tax	June 30	48.8	46.8	correction	lines_add_up@qcmr_cash_revenue/grid=revenue|line=total_current_revenue/m12	0.0	-2.0	0.55
+A021	qcmr_2007_09_30_cash_revenue_locally_generated_non_tax_m10	qcmr:2007-09-30:none	qcmr_cash_revenue	71	Locally Generated Non-tax	April 30	17.6	17.6	reading				
+A022	qcmr_2007_09_30_cash_revenue_locally_generated_non_tax_m05	qcmr:2007-09-30:none	qcmr_cash_revenue	71	Locally Generated Non-tax	Nov 30	18.1	18.1	reading				
+A023	qcmr_2007_09_30_cash_revenue_locally_generated_non_tax_m01	qcmr:2007-09-30:none	qcmr_cash_revenue	71	Locally Generated Non-tax	July 31	18.0	18.0	reading				
+A024	qcmr_2007_09_30_cash_revenue_other_governments_budget	qcmr:2007-09-30:none	qcmr_cash_revenue	71	Other Governments	Budget	780.0	790.0	correction	budget_adds_total_and_accruals@qcmr_cash_revenue/grid=revenue|line=other_governments/budget	0.0	-10.0	0.2
+A025	qcmr_2007_09_30_cash_revenue_other_governments_total	qcmr:2007-09-30:none	qcmr_cash_revenue	71	Other Governments	Total (the fiscal year)	680.0	680.0	reading				
+A026	qcmr_2007_09_30_cash_revenue_other_governments_m09	qcmr:2007-09-30:none	qcmr_cash_revenue	71	Other Governments	Mar 31	69,9	69.9	reading				
+A027	qcmr_2007_09_30_cash_revenue_other_governments_m08	qcmr:2007-09-30:none	qcmr_cash_revenue	71	Other Governments	Feb 29	68.8	68.8	reading				
+A028	qcmr_2007_09_30_cash_revenue_other_governments_m07	qcmr:2007-09-30:none	qcmr_cash_revenue	71	Other Governments	Jan 31	30.9	30.9	reading				
+A029	qcmr_2007_09_30_cash_revenue_pica_other_governments_m05	qcmr:2007-09-30:none	qcmr_cash_revenue	71	Other Governments-PICA	Nov 30	26.3	26.3	reading				
+A030	qcmr_2007_09_30_cash_revenue_total_current_revenue_budget	qcmr:2007-09-30:none	qcmr_cash_revenue	71	Total Current Revenue	Budget	3.810.1	3,810.1	correction	budget_adds_total_and_accruals@qcmr_cash_revenue/grid=revenue|line=total_current_revenue/budget	0.0	no number	0.2
+A031	qcmr_2007_09_30_cash_revenue_total_current_revenue_m12	qcmr:2007-09-30:none	qcmr_cash_revenue	71	Total Current Revenue	June 30	292.9	292.9	reading				
+A032	qcmr_2007_09_30_cash_revenue_total_current_revenue_m02	qcmr:2007-09-30:none	qcmr_cash_revenue	71	Total Current Revenue	Aug 31	348.0	348.0	reading				
+A033	qcmr_2007_09_30_cash_revenue_collection_of_prior_year_revenue_total	qcmr:2007-09-30:none	qcmr_cash_revenue	71	Collection of 6-30-07/Govt.	Total (the fiscal year)	90.3	90.3	reading				
+A034	qcmr_2007_09_30_cash_revenue_total_cash_receipts_total	qcmr:2007-09-30:none	qcmr_cash_revenue	71	TOTAL CASH RECEIPTS	Total (the fiscal year)	3,787.3	3,787.3	reading				
+A035	qcmr_2007_09_30_cash_revenue_total_cash_receipts_m12	qcmr:2007-09-30:none	qcmr_cash_revenue	71	TOTAL CASH RECEIPTS	June 30	285.9	285.9	reading				
+A036	qcmr_2007_09_30_cash_revenue_total_cash_receipts_m07	qcmr:2007-09-30:none	qcmr_cash_revenue	71	TOTAL CASH RECEIPTS	Jan 31	279.3	279.3	reading				
+A037	qcmr_2007_09_30_cash_revenue_total_cash_receipts_m03	qcmr:2007-09-30:none	qcmr_cash_revenue	71	TOTAL CASH RECEIPTS	Sept 30	193,7	193.7	reading				
+A038	qcmr_2007_09_30_cash_revenue_total_cash_receipts_m01	qcmr:2007-09-30:none	qcmr_cash_revenue	71	TOTAL CASH RECEIPTS	July 31	249.3	249.3	reading				
+A039	qcmr_2007_09_30_cash_expense_payroll_m10	qcmr:2007-09-30:none	qcmr_cash_expense	71	Payroll	April 30	95.0	95.0	reading				
+A040	qcmr_2007_09_30_cash_expense_payroll_m07	qcmr:2007-09-30:none	qcmr_cash_expense	71	Payroll	Jan 31	153.9	153.9	reading				
+A041	qcmr_2007_09_30_cash_expense_employee_benefits_total	qcmr:2007-09-30:none	qcmr_cash_expense	71	Employee Benefits	Total (the fiscal year)	480.9	480.9	reading				
+A042	qcmr_2007_09_30_cash_expense_employee_benefits_m09	qcmr:2007-09-30:none	qcmr_cash_expense	71	Employee Benefits	Mar 31	46.6	46.6	reading				
+A043	qcmr_2007_09_30_cash_expense_employee_benefits_m03	qcmr:2007-09-30:none	qcmr_cash_expense	71	Employee Benefits	Sept 30	35.8	35.8	reading				
+A044	qcmr_2007_09_30_cash_expense_pension_total	qcmr:2007-09-30:none	qcmr_cash_expense	71	Pension	Total (the fiscal year)	438.7	436.7	correction	budget_adds_total_and_accruals@qcmr_cash_expense/grid=expense|line=pension/budget	0.0	-2.0	0.15
+A045	qcmr_2007_09_30_cash_expense_pension_m02	qcmr:2007-09-30:none	qcmr_cash_expense	71	Pension	Aug 31	363.0	363.0	reading				
+A046	qcmr_2007_09_30_cash_expense_purchase_of_services_m12	qcmr:2007-09-30:none	qcmr_cash_expense	71	Purchase of Services	June 30	87,3	87.3	reading				
+A047	qcmr_2007_09_30_cash_expense_purchase_of_services_m10	qcmr:2007-09-30:none	qcmr_cash_expense	71	Purchase of Services	April 30	83.2	83.2	reading				
+A048	qcmr_2007_09_30_cash_expense_purchase_of_services_m05	qcmr:2007-09-30:none	qcmr_cash_expense	71	Purchase of Services	Nov 30	79.4	79.4	reading				
+A049	qcmr_2007_09_30_cash_expense_purchase_of_services_m03	qcmr:2007-09-30:none	qcmr_cash_expense	71	Purchase of Services	Sept 30	82.6	82.6	reading				
+A050	qcmr_2007_09_30_cash_expense_purchase_of_services_m01	qcmr:2007-09-30:none	qcmr_cash_expense	71	Purchase of Services	July 31	23.0	23.9	correction	months_add_to_total@qcmr_cash_expense/grid=expense|line=purchase_of_services/total	0.0	0.9	0.65
+A051	qcmr_2007_09_30_cash_expense_materials_equipment_budget	qcmr:2007-09-30:none	qcmr_cash_expense	71	Materials, Equipment	Budget	90.4	90.4	reading				
+A052	qcmr_2007_09_30_cash_expense_materials_equipment_encumbrances	qcmr:2007-09-30:none	qcmr_cash_expense	71	Materials, Equipment	Encumbrances	17.5	17.5	reading				
+A053	qcmr_2007_09_30_cash_expense_materials_equipment_m11	qcmr:2007-09-30:none	qcmr_cash_expense	71	Materials, Equipment	May 31	6.1	6.1	reading				
+A054	qcmr_2007_09_30_cash_expense_materials_equipment_m10	qcmr:2007-09-30:none	qcmr_cash_expense	71	Materials, Equipment	April 30	6.4	6.4	reading				
+A055	qcmr_2007_09_30_cash_expense_materials_equipment_m09	qcmr:2007-09-30:none	qcmr_cash_expense	71	Materials, Equipment	Mar 31	6.9	6.9	reading				
+A056	qcmr_2007_09_30_cash_expense_materials_equipment_m01	qcmr:2007-09-30:none	qcmr_cash_expense	71	Materials, Equipment	July 31	5.6	5.8	waits				
+A057	qcmr_2007_09_30_cash_expense_materials_equipment_m03	qcmr:2007-09-30:none	qcmr_cash_expense	71	Materials, Equipment	Sept 30	6.8	6.8	reading				
+A058	qcmr_2007_09_30_cash_expense_contributions_indemnities_m12	qcmr:2007-09-30:none	qcmr_cash_expense	71	Contributions, Indemnities	June 30	18.3	18.3	reading				
+A059	qcmr_2007_09_30_cash_expense_contributions_indemnities_m10	qcmr:2007-09-30:none	qcmr_cash_expense	71	Contributions, Indemnities	April 30	8.1	8.1	reading				
+A060	qcmr_2007_09_30_cash_expense_contributions_indemnities_m06	qcmr:2007-09-30:none	qcmr_cash_expense	71	Contributions, Indemnities	Dec 31	8.3	6.3	correction	classes_add_up@qcmr_cash_expense/grid=expense|line=current_year_appropriation/m06	0.0	-2.0	0.55
+A061	qcmr_2007_09_30_cash_expense_debt_service_long_term_budget	qcmr:2007-09-30:none	qcmr_cash_expense	71	49 Debt Service-Long Term	Budget	89.1	89.1	reading				
+A062	qcmr_2007_09_30_cash_expense_debt_service_long_term_total	qcmr:2007-09-30:none	qcmr_cash_expense	71	49 Debt Service-Long Term	Total (the fiscal year)	89.1	89.1	reading				
+A064	qcmr_2007_09_30_cash_expense_debt_service_long_term_m06	qcmr:2007-09-30:none	qcmr_cash_expense	71	49 Debt Service-Long Term	Dec 31	2.8	2.8	reading				
+A065	qcmr_2007_09_30_cash_expense_debt_service_long_term_m03	qcmr:2007-09-30:none	qcmr_cash_expense	71	49 Debt Service-Long Term	Sept 30	18.8	18.8	reading				
+A066	qcmr_2007_09_30_cash_expense_interfund_charges_total	qcmr:2007-09-30:none	qcmr_cash_expense	71	Interfund Charges	Total (the fiscal year)	30.9	30.9	reading				
+A067	qcmr_2007_09_30_cash_expense_current_year_appropriation_m11	qcmr:2007-09-30:none	qcmr_cash_expense	71	Current Year Appropriation	May 31	334.8	334.8	reading				
+A068	qcmr_2007_09_30_cash_expense_current_year_appropriation_m07	qcmr:2007-09-30:none	qcmr_cash_expense	71	Current Year Appropriation	Jan 31	319.6	319.6	reading				
+A069	qcmr_2007_09_30_cash_expense_current_year_appropriation_m02	qcmr:2007-09-30:none	qcmr_cash_expense	71	Current Year Appropriation	Aug 31	646.5	646.5	reading				
+A070	qcmr_2007_09_30_cash_expense_current_year_appropriation_m04	qcmr:2007-09-30:none	qcmr_cash_expense	71	Current Year Appropriation	Oct 31	258.3	258.3	reading				
+A071	qcmr_2007_09_30_cash_expense_prior_year_encumbrances_m08	qcmr:2007-09-30:none	qcmr_cash_expense	71	Prior Year Encumbrances	Feb 29	4.8	4.8	reading				
+A072	qcmr_2007_09_30_cash_expense_prior_year_vouchers_payable_m01	qcmr:2007-09-30:none	qcmr_cash_expense	71	Prior Year Vouchers Payable	July 31	67.9	67.9	reading				
+A073	qcmr_2007_09_30_cash_expense_total_disbursements_m10	qcmr:2007-09-30:none	qcmr_cash_expense	71	TOTAL DISBURSEMENTS	April 30	294.9	294.9	reading				
+A074	qcmr_2007_09_30_cash_expense_total_disbursements_m04	qcmr:2007-09-30:none	qcmr_cash_expense	71	TOTAL DISBURSEMENTS	Oct 31	267.0	267.0	reading				
+A075	qcmr_2007_09_30_cash_lifecycle_excess_of_receipts_over_disbursements_total	qcmr:2007-09-30:none	qcmr_cash_lifecycle	71	Excess (Daf) of Receipts over Disbursements	Total (the fiscal year)	(121.6)	(121.8)	correction	closing_balance_adds_up@qcmr_cash_lifecycle/grid=lifecycle|line=closing_balance/total	0.0	-0.2	0.2
+A076	qcmr_2007_09_30_cash_lifecycle_excess_of_receipts_over_disbursements_m09	qcmr:2007-09-30:none	qcmr_cash_lifecycle	71	Excess (Daf) of Receipts over Disbursements	Mar 31	81.6	81.6	reading				
+A077	qcmr_2007_09_30_cash_lifecycle_excess_of_receipts_over_disbursements_m05	qcmr:2007-09-30:none	qcmr_cash_lifecycle	71	Excess (Daf) of Receipts over Disbursements	Nov 30	(28.3)	(28.3)	reading				
+A078	qcmr_2007_09_30_cash_lifecycle_opening_balance_m08	qcmr:2007-09-30:none	qcmr_cash_lifecycle	71	Opening Batance	Feb 29	136.5	136.5	reading				
+A079	qcmr_2007_09_30_cash_lifecycle_opening_balance_m09	qcmr:2007-09-30:none	qcmr_cash_lifecycle	71	Opening Batance	Mar 31	348.6	348.6	reading				
+A080	qcmr_2007_09_30_cash_lifecycle_opening_balance_m03	qcmr:2007-09-30:none	qcmr_cash_lifecycle	71	Opening Batance	Sept 30	289.8	289.8	reading				
+A081	qcmr_2007_09_30_cash_lifecycle_opening_balance_m01	qcmr:2007-09-30:none	qcmr_cash_lifecycle	71	Opening Batance	July 31	505,8	505.8	reading				
+A082	qcmr_2007_09_30_cash_lifecycle_closing_balance_m11	qcmr:2007-09-30:none	qcmr_cash_lifecycle	71	CLOSING BALANCE	May 31	450.5	450.5	reading				
+A083	qcmr_2007_09_30_cash_lifecycle_closing_balance_m06	qcmr:2007-09-30:none	qcmr_cash_lifecycle	71	CLOSING BALANCE	Dec 31	181,3	181.3	reading				
+A084	qcmr_2007_09_30_cash_balances_capital_improvement_m02	qcmr:2007-09-30:none	qcmr_cash_balances	72	Capital Improvement	Aug 31	148,9	148.9	reading				
+A085	qcmr_2007_09_30_cash_balances_total_fund_equity_m09	qcmr:2007-09-30:none	qcmr_cash_balances	72	TOTAL FUND EQUITY	Mar 31	613.6	613.6	reading				
+A086	qcmr_2007_09_30_cash_balances_total_fund_equity_m12	qcmr:2007-09-30:none	qcmr_cash_balances	72	TOTAL FUND EQUITY	June 30	549.1	549.1	reading				
+A087	qcmr_2007_12_31_cash_revenue_wage_earnings_net_profits_m03	qcmr:2007-12-31:none	qcmr_cash_revenue	68	Wage. Earnings, NP Tax	Sept 30	89.9	89.9	reading				
+A088	qcmr_2007_12_31_cash_revenue_wage_earnings_net_profits_m04	qcmr:2007-12-31:none	qcmr_cash_revenue	68	Wage. Earnings, NP Tax	Oct 31	96.1	96.1	reading				
+A089	qcmr_2007_12_31_cash_revenue_wage_earnings_net_profits_m09	qcmr:2007-12-31:none	qcmr_cash_revenue	68	Wage. Earnings, NP Tax	Mar 31	114.6	114.6	reading				
+A090	qcmr_2007_12_31_cash_revenue_wage_earnings_net_profits_total	qcmr:2007-12-31:none	qcmr_cash_revenue	68	Wage. Earnings, NP Tax	Total (the fiscal year)	1,215.8	1,215.8	reading				
+A091	qcmr_2007_12_31_cash_revenue_realty_transfer_tax_m01	qcmr:2007-12-31:none	qcmr_cash_revenue	68	Realty Transfer Tax	July 31	21.6	21.6	reading				
+A092	qcmr_2007_12_31_cash_revenue_realty_transfer_tax_m07	qcmr:2007-12-31:none	qcmr_cash_revenue	68	Realty Transfer Tax	Jan 31	16.5	16.5	reading				
+A093	qcmr_2007_12_31_cash_revenue_realty_transfer_tax_under_over	qcmr:2007-12-31:none	qcmr_cash_revenue	68	Realty Transfer Tax	Under (Over)	8.0	8.0	reading				
+A094	qcmr_2007_12_31_cash_revenue_realty_transfer_tax_total	qcmr:2007-12-31:none	qcmr_cash_revenue	68	Realty Transfer Tax	Total (the fiscal year)	197.0	197.0	reading				
+A095	qcmr_2007_12_31_cash_revenue_business_income_receipts_tax_m06	qcmr:2007-12-31:none	qcmr_cash_revenue	68	Business Privilege Tax	Dec 31	1.6	1.6	reading				
+A096	qcmr_2007_12_31_cash_revenue_other_taxes_m04	qcmr:2007-12-31:none	qcmr_cash_revenue	68	Other Taxes	Oct 31	6.4	6.4	reading				
+A097	qcmr_2007_12_31_cash_revenue_locally_generated_non_tax_m01	qcmr:2007-12-31:none	qcmr_cash_revenue	68	Locally Generated Non-tax	July 31	18.0	18.0	reading				
+A098	qcmr_2007_12_31_cash_revenue_locally_generated_non_tax_total	qcmr:2007-12-31:none	qcmr_cash_revenue	68	Locally Generated Non-tax	Total (the fiscal year)	269.7	269.7	reading				
+A099	qcmr_2007_12_31_cash_revenue_other_governments_accrued	qcmr:2007-12-31:none	qcmr_cash_revenue	68	Other Governments	Accrued	108.8	106.8	correction	lines_add_up@qcmr_cash_revenue/grid=revenue|line=total_current_revenue/accrued	0.0	-2.0	0.15
+A100	qcmr_2007_12_31_cash_revenue_other_governments_total	qcmr:2007-12-31:none	qcmr_cash_revenue	68	Other Governments	Total (the fiscal year)	687.8	687.8	reading				
+A101	qcmr_2007_12_31_cash_revenue_other_governments_under_over	qcmr:2007-12-31:none	qcmr_cash_revenue	68	Other Governments	Under (Over)	(4.6)	(4.6)	reading				
+A102	qcmr_2007_12_31_cash_revenue_other_governments_m11	qcmr:2007-12-31:none	qcmr_cash_revenue	68	Other Governments	May 31	98.2	96.2	correction	months_add_to_total@qcmr_cash_revenue/grid=revenue|line=other_governments/total	-0.2	-2.2	0.65
+A103	qcmr_2007_12_31_cash_revenue_pica_other_governments_m01	qcmr:2007-12-31:none	qcmr_cash_revenue	68	Other Governments-PICA	July 31	18.8	18.8	reading				
+A104	qcmr_2007_12_31_cash_revenue_pica_other_governments_m06	qcmr:2007-12-31:none	qcmr_cash_revenue	68	Other Governments-PICA	Dec 31	17.9	17.9	reading				
+A105	qcmr_2007_12_31_cash_revenue_pica_other_governments_m09	qcmr:2007-12-31:none	qcmr_cash_revenue	68	Other Governments-PICA	Mar 31	18.7	18.7	reading				
+A106	qcmr_2007_12_31_cash_revenue_pica_other_governments_budget	qcmr:2007-12-31:none	qcmr_cash_revenue	68	Other Governments-PICA	Budget	262.0	262.0	reading				
+A107	qcmr_2007_12_31_cash_revenue_pica_other_governments_m11	qcmr:2007-12-31:none	qcmr_cash_revenue	68	Other Governments-PICA	May 31	27.0	27.6	waits				
+A108	qcmr_2007_12_31_cash_revenue_interfund_transfers_total	qcmr:2007-12-31:none	qcmr_cash_revenue	68	Interfund Transfers	Total (the fiscal year)	28.5	28.5	reading				
+A109	qcmr_2007_12_31_cash_revenue_total_current_revenue_m04	qcmr:2007-12-31:none	qcmr_cash_revenue	68	Total Current Revenue	Oct 31	380.8	360.6	correction	lines_add_up@qcmr_cash_revenue/grid=revenue|line=total_current_revenue/m04	0.0	20.2	0.55
+A110	qcmr_2007_12_31_cash_revenue_total_current_revenue_m05	qcmr:2007-12-31:none	qcmr_cash_revenue	68	Total Current Revenue	Nov 30	184.9	184.9	reading				
+A111	qcmr_2007_12_31_cash_revenue_total_current_revenue_budget	qcmr:2007-12-31:none	qcmr_cash_revenue	68	Total Current Revenue	Budget	3.810.1	3,810.1	correction	budget_adds_total_and_accruals@qcmr_cash_revenue/grid=revenue|line=total_current_revenue/budget	0.0	no number	0.2
+A112	qcmr_2007_12_31_cash_revenue_collection_of_prior_year_revenue_total	qcmr:2007-12-31:none	qcmr_cash_revenue	68	Collection of 6-30-07/Govt.	Total (the fiscal year)	90.3	90.3	reading				
+A113	qcmr_2007_12_31_cash_revenue_other_fund_balance_adjustments_m01	qcmr:2007-12-31:none	qcmr_cash_revenue	68	Other Fund Balance Adj.	July 31	7.9	7.9	reading				
+A114	qcmr_2007_12_31_cash_revenue_total_cash_receipts_m05	qcmr:2007-12-31:none	qcmr_cash_revenue	68	TOTAL CASH RECEIPTS	Nov 30	184.9	184.9	reading				
+A115	qcmr_2007_12_31_cash_revenue_total_cash_receipts_total	qcmr:2007-12-31:none	qcmr_cash_revenue	68	TOTAL CASH RECEIPTS	Total (the fiscal year)	3,787.9	3,787.9	reading				
+A116	qcmr_2007_12_31_cash_expense_payroll_m01	qcmr:2007-12-31:none	qcmr_cash_expense	68	Payroll	July 31	60.0	60.0	reading				
+A117	qcmr_2007_12_31_cash_expense_payroll_m03	qcmr:2007-12-31:none	qcmr_cash_expense	68	Payroll	Sept 30	105.8	105.8	reading				
+A118	qcmr_2007_12_31_cash_expense_payroll_m06	qcmr:2007-12-31:none	qcmr_cash_expense	68	Payroll	Dec 31	101.8	101.8	reading				
+A119	qcmr_2007_12_31_cash_expense_payroll_m10	qcmr:2007-12-31:none	qcmr_cash_expense	68	Payroll	April 30	94.8	94.8	reading				
+A120	qcmr_2007_12_31_cash_expense_payroll_total	qcmr:2007-12-31:none	qcmr_cash_expense	68	Payroll	Total (the fiscal year)	1,369.5	1,369.5	reading				
+A121	qcmr_2007_12_31_cash_expense_employee_benefits_m03	qcmr:2007-12-31:none	qcmr_cash_expense	68	Employee Benefits	Sept 30	35.8	35.8	reading				
+A122	qcmr_2007_12_31_cash_expense_employee_benefits_m04	qcmr:2007-12-31:none	qcmr_cash_expense	68	Employee Benefits	Oct 31	51.6	51.6	reading				
+A123	qcmr_2007_12_31_cash_expense_employee_benefits_m07	qcmr:2007-12-31:none	qcmr_cash_expense	68	Employee Benefits	Jan 31	49.3	49.3	reading				
+A124	qcmr_2007_12_31_cash_expense_employee_benefits_m11	qcmr:2007-12-31:none	qcmr_cash_expense	68	Employee Benefits	May 31	36.7	36.7	reading				
+A125	qcmr_2007_12_31_cash_expense_pension_m02	qcmr:2007-12-31:none	qcmr_cash_expense	68	Pension	Aug 31	363.0	363.0	reading				
+A126	qcmr_2007_12_31_cash_expense_pension_m03	qcmr:2007-12-31:none	qcmr_cash_expense	68	Pension	Sept 30	(2.6)	(2.6)	reading				
+A127	qcmr_2007_12_31_cash_expense_purchase_of_services_m06	qcmr:2007-12-31:none	qcmr_cash_expense	68	Purchase of Services	Dec 31	97.2	97.2	reading				
+A128	qcmr_2007_12_31_cash_expense_purchase_of_services_m07	qcmr:2007-12-31:none	qcmr_cash_expense	68	Purchase of Services	Jan 31	99,9	99.9	reading				
+A129	qcmr_2007_12_31_cash_expense_purchase_of_services_m09	qcmr:2007-12-31:none	qcmr_cash_expense	68	Purchase of Services	Mar 31	85.3	95.3	correction	months_add_to_total@qcmr_cash_expense/grid=expense|line=purchase_of_services/total	0.0	10.0	0.65
+A130	qcmr_2007_12_31_cash_expense_purchase_of_services_m10	qcmr:2007-12-31:none	qcmr_cash_expense	68	Purchase of Services	April 30	81.2	81.2	reading				
+A131	qcmr_2007_12_31_cash_expense_purchase_of_services_m11	qcmr:2007-12-31:none	qcmr_cash_expense	68	Purchase of Services	May 31	109.1	109.1	reading				
+A132	qcmr_2007_12_31_cash_expense_materials_equipment_m02	qcmr:2007-12-31:none	qcmr_cash_expense	68	Materials, Equipment	Aug 31	6.5	6.5	reading				
+A133	qcmr_2007_12_31_cash_expense_materials_equipment_m04	qcmr:2007-12-31:none	qcmr_cash_expense	68	Materials, Equipment	Oct 31	6.0	6.0	reading				
+A134	qcmr_2007_12_31_cash_expense_materials_equipment_m07	qcmr:2007-12-31:none	qcmr_cash_expense	68	Materials, Equipment	Jan 31	5.6	5.6	reading				
+A135	qcmr_2007_12_31_cash_expense_materials_equipment_m08	qcmr:2007-12-31:none	qcmr_cash_expense	68	Materials, Equipment	Feb 29	6.4	6.4	reading				
+A136	qcmr_2007_12_31_cash_expense_materials_equipment_m09	qcmr:2007-12-31:none	qcmr_cash_expense	68	Materials, Equipment	Mar 31	8.3	6.3	correction	months_add_to_total@qcmr_cash_expense/grid=expense|line=materials_equipment/total	0.0	-2.0	0.65
+A137	qcmr_2007_12_31_cash_expense_materials_equipment_m12	qcmr:2007-12-31:none	qcmr_cash_expense	68	Materials, Equipment	June 30	2.6	2.6	reading				
+A138	qcmr_2007_12_31_cash_expense_materials_equipment_budget	qcmr:2007-12-31:none	qcmr_cash_expense	68	Materials, Equipment	Budget	90.4	90.4	reading				
+A139	qcmr_2007_12_31_cash_expense_contributions_indemnities_m01	qcmr:2007-12-31:none	qcmr_cash_expense	68	Contributions, Indemnities	July 31	16.1	16.1	reading				
+A140	qcmr_2007_12_31_cash_expense_contributions_indemnities_m03	qcmr:2007-12-31:none	qcmr_cash_expense	68	Contributions, Indemnities	Sept 30	7.8	7.8	reading				
+A141	qcmr_2007_12_31_cash_expense_debt_service_long_term_budget	qcmr:2007-12-31:none	qcmr_cash_expense	68	Debt Service-Long Term	Budget	89.1	89.1	reading				
+A142	qcmr_2007_12_31_cash_expense_interfund_charges_budget	qcmr:2007-12-31:none	qcmr_cash_expense	68	49 Interfund Charges	Budget	30.9	30.9	reading				
+A143	qcmr_2007_12_31_cash_expense_current_year_appropriation_m01	qcmr:2007-12-31:none	qcmr_cash_expense	68	Current Year Appropriation	July 31	185.6	185.6	reading				
+A144	qcmr_2007_12_31_cash_expense_current_year_appropriation_vouchers_payable	qcmr:2007-12-31:none	qcmr_cash_expense	68	Current Year Appropriation	V.P. (vouchers payable)	69.6	68.6	correction	carried_adds_appropriation_and_prior_year@qcmr_cash_expense/grid=expense|memo=appropriation_and_prior_year_encumbrances/vouchers_payable	0.0	-1.0	0.15
+A145	qcmr_2007_12_31_cash_expense_current_year_appropriation_budget	qcmr:2007-12-31:none	qcmr_cash_expense	68	Current Year Appropriation	Budget	3,879.1	3,879.1	reading				
+A146	qcmr_2007_12_31_cash_expense_appropriation_and_prior_year_encumbrances_vouchers_payable	qcmr:2007-12-31:none	qcmr_cash_expense	68		V.P. (vouchers payable)	68.9	68.9	reading				
+A147	qcmr_2007_12_31_cash_expense_prior_year_vouchers_payable_m01	qcmr:2007-12-31:none	qcmr_cash_expense	68	Prior Year Vouchers Payable	July 31	67.9	67.9	reading				
+A148	qcmr_2007_12_31_cash_expense_prior_year_vouchers_payable_m02	qcmr:2007-12-31:none	qcmr_cash_expense	68	Prior Year Vouchers Payable	Aug 31	46.3	46.3	reading				
+A149	qcmr_2007_12_31_cash_expense_prior_year_vouchers_payable_m03	qcmr:2007-12-31:none	qcmr_cash_expense	68	Prior Year Vouchers Payable	Sept 30	11,9	11.9	reading				
+A150	qcmr_2007_12_31_cash_expense_total_disbursements_m01	qcmr:2007-12-31:none	qcmr_cash_expense	68	TOTAL DISBURSEMENTS	July 31	313.9	313.9	reading				
+A151	qcmr_2007_12_31_cash_expense_total_disbursements_m03	qcmr:2007-12-31:none	qcmr_cash_expense	68	TOTAL DISBURSEMENTS	Sept 30	279.2	279.2	reading				
+A152	qcmr_2007_12_31_cash_expense_total_disbursements_m06	qcmr:2007-12-31:none	qcmr_cash_expense	68	TOTAL DISBURSEMENTS	Dec 31	289.6	299.6	correction	disbursements_add_up@qcmr_cash_expense/grid=expense|line=total_disbursements/m06	0.0	-10.0	0.15
+A153	qcmr_2007_12_31_cash_expense_total_disbursements_m08	qcmr:2007-12-31:none	qcmr_cash_expense	68	TOTAL DISBURSEMENTS	Feb 29	231.8	231.6	correction	disbursements_add_up@qcmr_cash_expense/grid=expense|line=total_disbursements/m08	0.0	0.2	0.15
+A154	qcmr_2007_12_31_cash_expense_total_disbursements_total	qcmr:2007-12-31:none	qcmr_cash_expense	68	TOTAL DISBURSEMENTS	Total (the fiscal year)	3,982.7	3,982.7	reading				
+A155	qcmr_2007_12_31_cash_lifecycle_excess_of_receipts_over_disbursements_m01	qcmr:2007-12-31:none	qcmr_cash_lifecycle	68	Excess (Def) of Receipts over Disbursements	July 31	(64.6)	(64.6)	reading				
+A156	qcmr_2007_12_31_cash_lifecycle_excess_of_receipts_over_disbursements_m05	qcmr:2007-12-31:none	qcmr_cash_lifecycle	68	Excess (Def) of Receipts over Disbursements	Nov 30	(85.7)	(86.7)	correction	closing_balance_adds_up@qcmr_cash_lifecycle/grid=lifecycle|line=closing_balance/m05	0.0	-1.0	0.15
+A157	qcmr_2007_12_31_cash_lifecycle_excess_of_receipts_over_disbursements_m08	qcmr:2007-12-31:none	qcmr_cash_lifecycle	68	Excess (Def) of Receipts over Disbursements	Feb 29	209.9	209.9	reading				
+A158	qcmr_2007_12_31_cash_lifecycle_excess_of_receipts_over_disbursements_m12	qcmr:2007-12-31:none	qcmr_cash_lifecycle	68	Excess (Def) of Receipts over Disbursements	June 30	(86.3)	(86.3)	reading				
+A159	qcmr_2007_12_31_cash_lifecycle_excess_of_receipts_over_disbursements_total	qcmr:2007-12-31:none	qcmr_cash_lifecycle	68	Excess (Def) of Receipts over Disbursements	Total (the fiscal year)	(194.8)	(194.8)	reading				
+A160	qcmr_2007_12_31_cash_lifecycle_opening_balance_m03	qcmr:2007-12-31:none	qcmr_cash_lifecycle	68	Opening Balance	Sept 30	289.7	289.7	reading				
+A161	qcmr_2007_12_31_cash_lifecycle_opening_balance_m07	qcmr:2007-12-31:none	qcmr_cash_lifecycle	68	Opening Balance	Jan 31	94,0	94.0	reading				
+A162	qcmr_2007_12_31_cash_lifecycle_opening_balance_m08	qcmr:2007-12-31:none	qcmr_cash_lifecycle	68	Opening Balance	Feb 29	60.7	60.7	reading				
+A163	qcmr_2007_12_31_cash_lifecycle_closing_balance_m10	qcmr:2007-12-31:none	qcmr_cash_lifecycle	68	CLOSING BALANCE	April 30	471.8	471.8	reading				
+A164	qcmr_2007_12_31_cash_lifecycle_closing_balance_m11	qcmr:2007-12-31:none	qcmr_cash_lifecycle	68	CLOSING BALANCE	May 31	397.3	397.3	reading				
+A165	qcmr_2007_12_31_cash_balances_vehicle_rental_tax_m02	qcmr:2007-12-31:none	qcmr_cash_balances	69	Vehicle Rental Tax	Aug 31	5.7	5.7	reading				
+A166	qcmr_2007_12_31_cash_balances_total_capital_funds_m12	qcmr:2007-12-31:none	qcmr_cash_balances	69	50 TOTAL CAPITAL FUNDS	June 30	96.1	96.1	reading				
+A167	qcmr_2007_12_31_cash_balances_total_fund_equity_m01	qcmr:2007-12-31:none	qcmr_cash_balances	69	TOTAL FUND EQUITY	July 31	662.1	662.1	reading				
+A168	qcmr_2007_12_31_cash_balances_total_fund_equity_m12	qcmr:2007-12-31:none	qcmr_cash_balances	69	TOTAL FUND EQUITY	June 30	491,2	491.2	reading				
+A169	qcmr_2007_12_31_cash_balances_total_fund_equity_m04	qcmr:2007-12-31:none	qcmr_cash_balances	69	TOTAL FUND EQUITY	Oct 31	499,5	499.5	reading				
+P09	qcmr_2007_12_31_o2_public_property_projection_vs_target	qcmr:2007-12-31:none	qcmr_obligations	21	Public Property	projection_vs_target	,	0	correction	departments_add_up@qcmr_obligations/line=total_general_fund/projection_vs_target	0	no number	0
+P42	qcmr_2007_09_30_o3_public_health_ambulatory_health_services_class_100_actual_fy1	qcmr:2007-09-30:none	qcmr_personal_services	32	Class 100 Total Oblig./Approp.	actual_fy1	20,477,836	20,477,836	reading				
+P44	qcmr_2007_09_30_o3_records_overtime_ytd_actual	qcmr:2007-09-30:none	qcmr_personal_services	33	Class 100 Overtime Oblig./Approp.	ytd_actual	110,086	110,066	correction	departments_add_up@qcmr_personal_services/line=total_general_fund|metric=overtime/ytd_actual	0	-20	0
