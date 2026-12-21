@@ -1,4 +1,4 @@
-# The rows of the expense grid on page 1 of the QCMR's General Fund cash flow, FY2014 Q3 to
+# The rows of the expense grid on page 1 of the QCMR's General Fund cash flow, FY2008 Q1 to
 # FY2026 Q4, in millions. The classes of spending add into Current Year Appropriation, which
 # adds with the two prior-year lines into TOTAL DISBURSEMENTS. Every text edition prints the
 # label Current Year Appropriation (fact 7 of docs/plans/step-08.md).
@@ -22,7 +22,8 @@ parent = "grid=expense|line=current_year_appropriation"
 
 [[row]]
 key = "grid=expense|line=purchase_of_services"
-labels = ["Purchase of Services"]
+# QCASH-Q25: the scan of FY2012 Q3 prints "Purchase", which OCR reads as "Burchase".
+labels = ["Purchase of Services", "Burchase of Services"]
 parent = "grid=expense|line=current_year_appropriation"
 
 [[row]]
@@ -51,23 +52,49 @@ key = "grid=expense|line=interfund_charges"
 labels = ["Interfund Charges", "Interfund Charges/Payments to Other Funds"]
 parent = "grid=expense|line=current_year_appropriation"
 
+# The scans through FY2013 Q2 print "Advances, Subsidies". FY2013 Q3 and Q4 print no such class.
 [[row]]
 key = "grid=expense|line=advances_misc_payments_labor_obligations"
-labels = ["Advances & Misc. Pmts. / Labor Obligations"]
+labels = ["Advances & Misc. Pmts. / Labor Obligations", "Advances, Subsidies"]
 parent = "grid=expense|line=current_year_appropriation"
+periods = [["", "2012-12-31"], ["2013-07-01", ""]]
 
 [[row]]
 key = "grid=expense|line=current_year_appropriation"
 kind = "subtotal"
 labels = ["Current Year Appropriation"]
 
+# FY2013 Q3 and Q4 print "Other Adj. - Provision for Labor Obligations" under Current Year
+# Appropriation, outside its classes, and TOTAL DISBURSEMENTS adds it: on page 65 of FY2013 Q3,
+# June is 214.8 + 43.0 + 3.5 + 27.5 = 288.8.
+[[row]]
+key = "grid=expense|line=provision_for_labor_obligations"
+labels = ["Other Adj. Provision for Labor Obligations"]
+since = "2013-01-01"
+until = "2013-06-30"
+
 [[row]]
 key = "grid=expense|line=prior_year_encumbrances"
-labels = ["Prior Yr. Expenditures against Encumbrances"]
+labels = ["Prior Yr. Expenditures against Encumbrances", "Prior Year Encumbrances"]
+
+# The scans of FY2008 to FY2010 print a line with no label under Prior Year Encumbrances, with
+# values in the V.P. and Encumbrances columns alone. On each of the 12 pages it is Current Year
+# Appropriation plus Prior Year Encumbrances in those two columns (risk 3 of
+# docs/plans/step-08.md), so it adds into nothing.
+[[row]]
+key = "grid=expense|memo=appropriation_and_prior_year_encumbrances"
+kind = "memo"
+labels = [""]
+follows = "grid=expense|line=prior_year_encumbrances"
+until = "2010-06-30"
 
 [[row]]
 key = "grid=expense|line=prior_year_vouchers_payable"
-labels = ["Prior Yr. Salaries & Vouchers Payable"]
+labels = [
+  "Prior Yr. Salaries & Vouchers Payable",
+  "Prior Year Vouchers Payable",
+  "Vouchers Payable & Prior Yr. Salaries",
+]
 
 [[row]]
 key = "grid=expense|line=total_disbursements"

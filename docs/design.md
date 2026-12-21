@@ -387,7 +387,8 @@ class Era:
 @dataclass(frozen=True, slots=True)
 class Lane:
     x0: float                  # a word is in the lane when its right edge is after x0
-    x1: float                  # and at or before x1
+    x1: float                  # and at or before x1, or past it by no more than one of
+                               # its glyphs (cut_line, step 8, S8-G)
     caption: str               # header words over the lane, top to bottom; empty until
                                # bind_columns reads them
 
@@ -868,6 +869,10 @@ class CellRecords:
     readings: tuple[CellReading, ...]       # for this document only
     dash_rules: tuple[DashRule, ...]        # already narrowed to this edition's period
     confidence_floor: float                 # OCR words below it need a reading (change 4)
+    pinned_floor: float | None = None       # step 8 (S8-G), decision 46: an Amount with a
+                                            # word under the floor and none under this keeps
+                                            # its value for a check to pin; None keeps none.
+                                            # ValueError when over confidence_floor
 
     def __post_init__(self) -> None: ...    # ValueError: an id that two records share, two
                                             # readings, two dash rules, or one of each, since
@@ -1375,7 +1380,8 @@ class EditionNote:
     page: int | None
     printed: str        # the exact printed text the note is about; must be found or the note fails
     value: str          # "2014-03-31", "2009-04", "Oct-Dec 2023"; a CUTOFF note's is "YYYY-MM"
-                        # with a month 01 to 12, else ValueError (step 8, S8-D, F076)
+                        # with a month 01 to 12, else ValueError (step 8, S8-D, F076), and
+                        # neither year 0 nor December 9999, which scope_for cannot date (S8-G)
     reason: str
     row: RowKey | None = None  # BH-D: the one row a BLANK_CELL note is about, which it names
                                # where its page prints the label on more than one row of the
@@ -1556,7 +1562,8 @@ class Quantity(StrEnum):         # set on a column that counts something other t
     AUTHORIZATIONS_MERGED = "authorizations_merged"
     CASH = "cash"                                # cash received, before accruals (collections June close)
     BUDGET_BASIS = "budget_basis"                # as the budget counts it: revenue is cash plus accruals and any
-                                                 # Not Accrued, obligations cash plus vouchers payable and encumbrances
+                                                 # Not Accrued, obligations cash plus vouchers payable, encumbrances
+                                                 # and any Mergers (the scans of FY2008 to FY2010)
     ACCRUALS = "accruals"                        # accrued to the year, not yet cash
     NOT_ACCRUED = "not_accrued"                  # QCMR cash, FY2017 on
     VOUCHERS_PAYABLE = "vouchers_payable"
@@ -1638,7 +1645,8 @@ class MeasureSpec:
     repeats: str | None = None   # step 8, S8-A (shape 11): the monthly column that this annual
                                  # column prints again; the catalog rules then let the two
                                  # share a description under an exact check that holds them
-                                 # equal. ValueError when it names its own column
+                                 # equal, and select_canonical marks the monthly cell (S8-G).
+                                 # ValueError when it names its own column
 
 
 @dataclass(frozen=True, slots=True)
@@ -1820,6 +1828,9 @@ class TableEntry:
     cross_checks: Callable[[Sequence[Table]], CheckSet] | None = None
         # checks between a family's tables in one file, from which tables they are; the cash
         # tables share qcmr_cash.cross_checks, and check_all runs it once an edition (S8-E)
+    pinned_floor: float | None = None
+        # decision 46: 0 for Table O-2 and the four cash tables, whose numbers under the floor
+        # keep their values until a check pins each; None keeps every such word for a reading
 
 
 TABLES: tuple[TableEntry, ...] = (
@@ -2119,12 +2130,16 @@ def group_lines(page: Page) -> tuple[Line, ...]: ...
     # A word's span is its top and bottom less tilt x the middle of its box. Words are taken
     # by x0, then bottom, then ref. A word joins a line whose last word ends no more than the
     # text rule's tolerance (0.35 x median word height) right of the word's x0 and whose span
-    # overlaps the word's span; of those, the line whose last word's span middle is nearest,
-    # the first opened on a tie. Otherwise it opens a line. Lines sort by the median span
-    # middle of their words, so a tall margin word does not move its line. Decision 14's move
-    # is not applied, since the overlap holds a raised mark. One tolerance, the text rule's,
-    # and no constant fitted to a page. On the 52 pages it gives 1,628 body lines, each a
-    # whole row, and drops no word.
+    # shares more than a tenth of the shorter span's height with the word's span; of those,
+    # the line whose last word's span middle is nearest, the first opened on a tie. Otherwise
+    # it opens a line. Lines sort by the median span middle of their words, so a tall margin
+    # word does not move its line. Decision 14's move is not applied, since the overlap holds a
+    # raised mark. One tolerance, the text rule's, and no constant fitted to a page. On the 52
+    # pages it gives 1,628 body lines, each a whole row, and drops no word. The tenth came at
+    # S8-G: on page 24 of FY2008 Q1's Table O-2 a tall word of a gray shade, whose row OCR read
+    # no label for, grazed the label below by 0.18 of 5.88 points and took it from its values.
+    # Of the 86,093 joins on the 195 OCR pages that day, it and one margin page number's graze
+    # shared under a tenth, the next 0.13.
 def page_lines(page: Page) -> PageLines: ...             # group_lines, and the page's rules
 def has_values(line: Line) -> bool: ...                  # a value word, as lanes_from_values defines it
     # Decision 15 (section 16) adds value words at the step decision 18 names: N/A and NA in
@@ -2176,7 +2191,11 @@ def lanes_from_values(body: Sequence[Line]) -> tuple[Lane, ...]: ...
     # before it, is a mark too and seeds no lane, though Table O-2 of FY2021 Q1 to Q3 prints
     # it 6.8 points after "Planning & Development", at size 5.16 against 6.48 (QOBL-Q48). A
     # value prints in its label's size. Sorted, an edge joins the open lane when it is within
-    # the median height of the cells of the lane's first edge, so lanes never chain. A lane runs
+    # the median height of the cells of the lane's last edge and within twice that height of
+    # its first edge (step 8, S8-G): one column of Table O-2 of FY2013 Q2, a skewed scan, runs
+    # from 628.2 down the page to 634.6 against a height of 5.86, and no lane chains wider than
+    # twice the height. Of the 1,208 pages that `datadesk check` cuts, its two pages alone
+    # change: two lanes of page 19 join, and two pairs of page 20. A lane runs
     # from the right edge of the lane before it to its own rightmost edge, so lanes meet and a
     # caption over the left part of a column lands over its lane. The first lane starts at the
     # leftmost left edge of its cells, so a "$" that opens a cell is in it.
@@ -2213,6 +2232,11 @@ def bind_columns(era: Era, header: Sequence[Line], lanes: Sequence[Lane],
     #    group's matched words, then the lane's caption as in the band case. On the 52
     #    scanned P-1 pages each page binds its ten columns this way, under the words that
     #    print them, and no page needs a HEADER_ILLEGIBLE note.
+    #    Step 8 (S8-G): a group found on no single line is then matched whole against each
+    #    stack of two header lines that follow each other: a run of the upper line's words,
+    #    then the lower line's words whose middle falls in the run's span. The scans of
+    #    Table O-2 print "CURRENT PROJECTION" over "(OVER) UNDER" (follow-up 3 of pull
+    #    request 106). A stack found more than once is no place either.
     # 4. BLOCK findings whose subject is the era's name, the first of: columns_tie for two
     #    candidates of different caption or group with the same longest match, column_unbound
     #    for a required spec with no lane, lane_unclaimed for a lane with no candidate, and
@@ -2222,9 +2246,18 @@ def bind_by_position(era: Era, lanes: Sequence[Lane]) -> Binding | Finding: ...
     # count, else a BLOCK finding lane_count_differs. The lanes keep empty captions.
 def cut_line(line: Line, binding: Binding, prefix: tuple[Word, ...]) -> RawRow: ...
     # label words: right edge at or left of label_right; any other word goes to the first bound
-    # lane that holds its right edge; the rest is stray, and so are the words of a lane that
-    # holds only mark words, which then holds no cell (step 8, S8-D). Each word lands in one
-    # place.
+    # lane that holds its right edge, or whose right edge it passes by no more than one glyph
+    # of the word, its width over its count of characters (step 8, S8-G); the rest is stray,
+    # and so are the words of a lane that holds only mark words, which then holds no cell
+    # (step 8, S8-D). Each word lands in one place. A lane ends at the rightmost edge of the
+    # cells that seed it, and a row whose last word holds a letter seeds none, so such a row's
+    # cells may end a little past their lanes. The Pension row of Table O-2 on page 18 of the
+    # scan of FY2012 Q1 ends in an OCR "o", and its year to date target ends 0.38 points past
+    # its lane, so it fell in the next lane. Of the words on the 1,208 pages that `datadesk
+    # check` cuts, 26 end less than 3.64 points past a lane's edge, each 0.01 to 0.48 past,
+    # all on the scans of Table O-2; the next is the stray backtick of FY2025 Q3's cash page,
+    # 3.64 past against its width of 1.71. The rule changes 22 of the 34,075 lines cut, all
+    # on those scans.
 
 
 # checkedtables/pipeline.py
@@ -2380,10 +2413,17 @@ def apply_reading(cell: Cell, words: Sequence[Word], source: SourceKind,
     # Every finding of both functions is BLOCK, on the reading's page, with the subject
     # "<doc sha8>:reading:<reading id>", or "<doc sha8>:correction:<record id>" for a
     # CorrectedReading. They have no table name for the form of Finding.subject.
-def floored(cell: Cell, words: Sequence[Word], floor: float) -> Cell: ...
+def floored(
+    cell: Cell, words: Sequence[Word], floor: float, pinned_floor: float | None = None
+) -> Cell: ...
     # step 7 (S7-E): an Amount, a Dash or a NotApplicable that holds an OCR word whose
     # confidence is under `floor` is Unreadable("low_confidence"); any other cell is as it is.
-    # assemble and verify_cell_provenance both call it, so they apply one floor (68-16)
+    # assemble and verify_cell_provenance both call it, so they apply one floor (68-16).
+    # Step 8 (S8-G, decision 46, the pinned rule): a cell that pinnable keeps comes back as it is
+def pinnable(cell: Cell, words: Sequence[Word], floor: float, pinned_floor: float) -> bool: ...
+    # an Amount read DIRECT from its words, zero or not, with an OCR word under `floor` and
+    # none under `pinned_floor`. A word that reads as no number ("O", "7,4" in a one-decimal
+    # column), a Dash, a NotApplicable and a reviewed or corrected Amount are never pinnable
 
 
 # checkedtables/rows.py
@@ -2437,7 +2477,8 @@ def assemble(table_id: TableId, cut: CutPages, rows: Sequence[KeyedRow],
     # accepts, whether none covers it or its reading is refused or stale, is as floored leaves
     # it: an Amount, a Dash or a NotApplicable that holds an OCR word under the confidence
     # floor becomes Unreadable("low_confidence"), a dash under a ZERO rule included (F027,
-    # F028, F039). An Unreadable cell without an accepting reading is BLOCK unreadable_cell.
+    # F028, F039), unless pinnable keeps it under the records' pinned_floor (step 8, S8-G).
+    # An Unreadable cell without an accepting reading is BLOCK unreadable_cell.
     # A record is in `used` when it changed a cell.
     # Duplicate keys (duplicate_key) or dangling parents (dangling_parent) give table=None
     # with findings. The columns are the first page's binding, each with its caption there.
@@ -2967,7 +3008,8 @@ def load_records(texts: Sequence[tuple[str, str]], index: ArchiveIndex,
     # refuses, and adds records_unknown_table, with the record's id as its subject, for a table
     # pages record, a note, a reading or a correction whose table is not in tables. S8-D adds
     # records_two_cutoffs, with "<sha>:<table>", for two CUTOFF notes of one file and table, and
-    # records_bad_value for a CUTOFF note whose value is no "YYYY-MM" (F076). Later kinds
+    # records_bad_value for a CUTOFF note whose value is no "YYYY-MM" (F076), and S8-G for one
+    # of year 0 or of December 9999. Later kinds
     # add their own refusals
 
 
@@ -3205,9 +3247,11 @@ CONFIDENCE_FLOOR = 95.0                  # decision 8: one OCR floor for every s
 def parse_context(job: ParseJob, repo: RepoSnapshot) -> ParseContext: ...
     # the file's index entry (KeyError for a sha the index lacks), the job's row schema
     # narrowed by schema_for, the registry, and the file's notes and TablePages records from
-    # records_for, with CellRecords(readings, (), CONFIDENCE_FLOOR) of the file's readings
-    # (step 7, S7-E); the dash rules wait for step 9. Each record but a word source is the
-    # job's table's alone, by EditionRecords.of_tables (step 8, S8-A)
+    # records_for, with CellRecords(readings, (), CONFIDENCE_FLOOR, pinned_floor) of the file's
+    # readings (step 7, S7-E), whose pinned_floor is the job's table's TABLES entry's, or None
+    # for a table with no entry (step 8, S8-G, decision 46); the dash rules wait for step 9.
+    # Each record but a word source is the job's table's alone, by EditionRecords.of_tables
+    # (step 8, S8-A)
 def run_parse_job(job: ParseJob, doc: Document, ctx: ParseContext) -> ParsedDocument: ...
     # ValueError unless the document, the job and the context are of one file (F064), then
     # TABLES lookup and entry.parse. The FY2007 piece (decision 43) adds compare_keys on the job,
@@ -3345,6 +3389,18 @@ def check_all(parsed: Sequence[ParsedDocument], repo: RepoSnapshot) -> tuple[Che
     # sign, in its place, under the check's strict bound (step 8, S8-D, shape 9, 93-11). The
     # finding joins the report before any acknowledgment is matched, so no acknowledgment
     # covers an unproven_correction (decisions 36 and 42, section 16.4).
+    # Step 8 (S8-G, decision 46, the pinned rule): TableEntry.pinned_floor is 0 for Table O-2
+    # and the four cash tables, so no least confidence, and None for every other table, and
+    # parse_context and verify_cell_provenance pass it on. A cell that pinnable keeps, with
+    # CONFIDENCE_FLOOR and the entry's pinned floor, is faint. A PASS of a BLOCK check with a
+    # bound of zero pins a faint cell it reads, as its total or a part, when every other cell
+    # it reads is a word at or over the floor, a reading, a correction or a pinned cell, and
+    # pins are taken until no check pins another. Each faint cell left unpinned is the BLOCK
+    # finding unpinned_value on the row's page, with the subject "<sha8>:<table id>:<row key>"
+    # and a message that opens with the column, so it needs a reading. A WARN check, a check
+    # that misses an operand, a rounded check and an acknowledged failure pin nothing, and two
+    # faint cells that one check reads and nothing else pins both stay unpinned. A pinned cell
+    # keeps Reading.DIRECT.
     # unused_records of records_for the edition's file, narrowed by of_tables to the dataset's
     # tables, with the ids that its Parsed results used, joins the edition's report, so an
     # unused record stops its own dataset's edition alone, and a record of another table of
@@ -3364,17 +3420,31 @@ def check_all(parsed: Sequence[ParsedDocument], repo: RepoSnapshot) -> tuple[Che
     # the BLOCK finding unused_record on that edition's gate, so a record that names two rows
     # stops an edition that lacks one of them. A record that names an edition the index lacks
     # gives an unused_record finding whose subject names no file, on every gate of the dataset
+def unpinned_values(documents: Sequence[ParsedDocument],
+                    report: CheckReport) -> tuple[Finding, ...]: ...
+    # the unpinned_value findings of the pinned rule, as check_all above gives them (S8-G)
 
 
 # datadesk/core/vintage.py
 def subject_key(row: ReleaseRow) -> Subject | None: ...
     # a stated row's kind, version, quantity, dims, unit and dates, with no start for a point
     # basis: subject_of of its column. None for a derived row, never matched across editions
-def select_canonical(policy: VintagePolicy, rows: Sequence[ReleaseRow]) -> tuple[ReleaseRow, ...]: ...
+def select_canonical(
+    policy: VintagePolicy,
+    rows: Sequence[ReleaseRow],
+    repeats: Mapping[tuple[str, str, str], str],
+) -> tuple[ReleaseRow, ...]: ...
     # every row, in the order given, with is_canonical set. ALL_VINTAGES groups the stated rows
     # by (table, instance, row key, window, subject_key), never by column name, and marks the
     # row of the edition whose period ends last, read from edition_id. Every derived row is
-    # canonical. ValueError for two rows of one group whose editions end on one day
+    # canonical. Step 8, S8-G (shape 11): repeats maps a cell's (table, row key, column) to the
+    # monthly column that its MeasureSpec.repeats names; of the newest edition's rows of a
+    # group, a row whose cell repeats the column of another row of its edition is left
+    # unmarked, so the monthly cell is canonical and both publish. plan_release builds repeats
+    # with measure_for from the measures of every table that an edition of `checked` parsed,
+    # passed or not, so a kept row finds its cell by the fields it publishes. ValueError for
+    # two rows of one group whose editions end on one day, or two rows of one edition where
+    # neither repeats the other
 
 
 # datadesk/core/tables/<table>.py: the interface every table module has (section 5)
@@ -3399,6 +3469,9 @@ class Grids:                    # the lines of page 1 each grid is cut from, top
     revenue: tuple[Line, ...]   # through TOTAL CASH RECEIPTS
     expense: tuple[Line, ...]   # the expense captions through TOTAL DISBURSEMENTS
     lifecycle: tuple[Line, ...] # the expense captions, then every line under TOTAL DISBURSEMENTS
+    # S8-G: where no line of the expense captions prints every month, as on the scans of
+    # FY2008 to FY2010, expense and lifecycle open with the first line before TOTAL CASH
+    # RECEIPTS that does, cut after its Total
 
 def split_grids(lines: tuple[Line, ...], doc_sha256: Sha256, table: str) -> Grids | Finding: ...
     # cut page 1 at TOTAL CASH RECEIPTS, EXPENSES AND OBLIGATIONS and TOTAL DISBURSEMENTS, in
@@ -3408,8 +3481,17 @@ def month_kind(scope: Scope, month: int) -> Kind: ...
 def find_balance_page(pages: tuple[PageLines, ...], run: PageRun,
                       doc_sha256: Sha256) -> PageLines | Finding: ...
     # section 6.2
-def printed_cutoff(lines: tuple[Line, ...]) -> date | None: ...
-    # "Projection as (of) March 31, 2014", or a scan's "Actual thru December 2008" as its last day
+@dataclass(frozen=True, slots=True)
+class UnreadCutoff:             # a cutoff line whose words name no day, as a scan damages
+    text: str                   # "December" into "Decemher": the line as its words print it
+
+PrintedCutoff = date | UnreadCutoff | None
+def printed_cutoff(lines: tuple[Line, ...], fiscal_year: int) -> PrintedCutoff: ...
+    # "Projection as (of) March 31, 2014", or a scan's "Actual thru October" as its last day; a
+    # month or a day printed without its year is of the edition's fiscal year (fact 4).
+    # UnreadCutoff when the words after the lead name no month, or a day that no calendar
+    # holds, as "32,", and None when no line prints the lead. Page 1's cutoff that is not
+    # scope.actual_through, an UnreadCutoff and None are each a BLOCK heading_mismatch (S8-G)
 def cross_checks(tables: Sequence[Table]) -> CheckSet: ...
     # closing_is_general, WARN: page 1's CLOSING BALANCE equals page 2's General in each month,
     # PerOperand(0.1); an empty set unless the tables hold both grids (S8-E)
@@ -3459,8 +3541,8 @@ def proof_of(report: CheckReport, gate: Gate, tables: Sequence[Table]) -> ProofM
     # file no table is of, and when the gate covers a result the report does not hold, so the
     # gate of another report cannot acknowledge a failure whose residual changed (69-3)
 def verify_cell_provenance(table: Table, doc: Document, cut_formats: Sequence[ColumnSpec],
-                           readings: Sequence[CellReading],
-                           floor: float) -> tuple[Finding, ...]: ...
+                           readings: Sequence[CellReading], floor: float,
+                           pinned_floor: float | None = None) -> tuple[Finding, ...]: ...
     # for each cell with words: lex_cell of the words that its refs name in doc, with the
     # column's spec of the era and its page's source, then the reading the cell names
     # (review_id or accepted_by) through apply_reading, a correction as a reading. A cell that
@@ -3469,7 +3551,8 @@ def verify_cell_provenance(table: Table, doc: Document, cut_formats: Sequence[Co
     # that does not apply are the BLOCK finding provenance_mismatch, on the row's page. Step 7
     # (S7-E): a cell that names no reading is read through floored with `floor`, as assemble
     # reads it (68-16), and apply_reading holds a named reading to the cell's box and source.
-    # No dash rule applies yet, so step 9, which has the first, extends it
+    # Step 8 (S8-G): floored takes `pinned_floor` too, the table entry's, as assemble's records
+    # give it (decision 46). No dash rule applies yet, so step 9, which has the first, extends it
 def encode_parquet(rows: Iterable[ReleaseRow]) -> bytes: ...
 def decode_parquet(data: bytes) -> tuple[ReleaseRow, ...]: ...
 def encode_csv(rows: Iterable[ReleaseRow]) -> bytes: ...
@@ -5442,10 +5525,10 @@ Column eras per table, as they will be declared:
 
 | Table | Eras (signature tokens) | Optional columns | Dossier |
 |---|---|---|---|
-| QCMR cash revenue grid | `legacy` ("Under", "Budget Revenues"), `middle` ("Accru" and "Revenues", excludes "Not Accrued"; FY2014 Q3 to FY2016 Q4 among the text editions, which print the accrual's caption as "Accrued", "Net Accrual / Adjust." or "Accrued / Adjust."), `modern` ("Not Accrued", from FY2017 Q1) | none; an empty printed column binds Blank, and the accrual, estimate, voucher and encumbrance columns are `SPARSE` | QCASH-Q32, Q34, Q35 |
-| QCMR cash expense grid | `with_mergers` ("Mergers" or "mergere"), `no_mergers` (excludes it) | none | QCASH-Q26, Q33 |
+| QCMR cash revenue grid | `legacy` ("Under" and "(Over)", FY2008 to FY2010), `middle` ("Accru" and "Revenues", excludes "Not Accrued" and "(Over)"; FY2014 Q3 to FY2016 Q4 among the text editions, which print the accrual's caption as "Accrued", "Net Accrual / Adjust." or "Accrued / Adjust."), `modern` ("Not Accrued", from FY2017 Q1) | none; an empty printed column binds Blank, and the accrual, estimate, voucher and encumbrance columns are `SPARSE` | QCASH-Q32, Q34, Q35 |
+| QCMR cash expense grid | `with_mergers` ("Mergers" or "mergere", FY2008 to FY2010), `no_mergers` ("Vouchers" and "Obligations", excludes "Mergers" or "mergere") | none | QCASH-Q26, Q33 |
 | QCMR cash page 2 | `fund_balances` (twelve month captions) | none | QCASH-Q38 |
-| QCMR cash, the four lines under the expense grid | `monthly` (twelve month captions) | none | QCASH-Q43 |
+| QCMR cash, the four lines under the expense grid | `monthly` ("July 31" and "June 30", excludes "Mergers" or "mergere"; twelve months), `with_year` ("July 31", "June 30" and "Mergers" or "mergere", FY2008 to FY2010; twelve months and Total), each read in the expense captions | none | QCASH-Q43 |
 | QCMR O-2 | `nine` ("YEAR TO DATE" and "CURRENT PROJECTION"), `year_end` ("CURRENT PROJECTION", excludes "YEAR TO DATE"; six columns, printed in every Q4 from FY2011, while Q4 of FY2008 to FY2010 prints nine); captions accept "Original" or "Adopted", and the captions choose the form, never the quarter (step 8, fact 14). A column's caption is the words printed over its own values, and the two differences of the projection add the heading `CURRENT PROJECTION (OVER) UNDER`, printed once over both, as their group. `YEAR TO DATE`, `FULL YEAR` and `FISCAL YEAR` print over groups of columns and join no caption | none | QOBL section 2, Codex review |
 | QCMR O-3 | `in_year` ("YEAR TO DATE" and "Departmental Projection"; eleven columns), `year_end` ("Departmental Projection", excludes "YEAR TO DATE"; eight columns, in every Q4 from FY2011); the captions choose the form, never the quarter (step 8, fact 19). The three prior years share the caption `FY nn Year End Actual`, `FY nn Unaudited Actual` or `FY nn Actual`, bind left to right, and must print the three years before the edition's; the projection is `Year End Departmental Projection`. A column's caption is the words printed over its own values, and the projection's two differences add the heading `Departmental Projection (Over) Under`, printed once over both, as their group, as O-2's do. `YEAR TO DATE`, `FULL YEAR` and the fiscal year join no caption | none: all 50 text editions print the three prior years, so FY-3 and FY-2 wait for a scan that lacks one (S8-H) | QOBL-Q28, Q30, Q31 |
 | QCMR P-1 | `p1_ten_columns` | none | QPOS-Q01 |
@@ -5460,6 +5543,13 @@ Column eras per table, as they will be declared:
 | Supplemental activity | `seven`, with FAMIS and "Fd BAL/AP Adjs" optional | FAMIS, adjustments | SUPOP-Q15 (unsure) |
 | Supplemental capital activity | `nine` and `ten` (leading numeric column) | none | SUPCAP-Q14 |
 | QSMR CF-3 | `one_up`, `two_up` | none | QSMR-Q10 |
+
+A month column of a cash era is the calendar month its caption names, whatever day February's
+caption prints. Its cells are dated as section 2.2 dates them, at the month's last day, or the
+last day of the month before for an opening balance, and the release keeps the printed caption
+in `caption_printed` (step 8, S8-G). In the leap years FY2008 and FY2012 the scans print
+"Feb 28" on both cash pages of FY2008 Q1 and Q2 and FY2012 Q1 to Q4, and on page 2 of FY2008
+Q3 and Q4, whose page 1 prints "Feb 29". Each of those months ends February 29.
 
 ### 6.2 Three table rules the reviews found unwritten
 
@@ -5558,7 +5648,11 @@ same months stay two series. So a June count and the next year's prior-year coun
 subject in two windows, each canonical in its own. A derived row is never matched across
 editions (section 3.2), so every derived row is canonical: the four `over_under` cells that the
 FY2026 editions print for `TOTAL ALL FUNDS` are four observations, each dated at its own
-quarter end.
+quarter end. One edition may print one subject twice in a row: the cash scans of FY2008 to FY2010
+print the year's opening and closing balance under Total, which are July's opening and June's
+closing again. The annual cell's `MeasureSpec.repeats` names the monthly column, so both publish
+and the monthly cell is the canonical one (step 8, S8-G, shape 11). Any other two rows of one
+edition and one group still stop the release with `ValueError`.
 
 Cross-edition relations run in `datadesk.core.checks.series.cross_edition_checks`. Four of the six
 relations first listed here are one statement, `same_subject_agrees`: two editions that print the
@@ -5681,8 +5775,9 @@ One home for each spelling (change 11):
   Sanitation alone claims `Streets`, by its alias. `Commerce` names the department
   from FY2024, and the group Commerce with Aviation through FY2023.
 - A group has a name only for the years a page names it: P-1 prints `City Rep. / Commerce` in
-  FY2008. A table that prints another group as one row reaches it through a table-scoped
-  alias, as P-1 prints `Streets` and `Commerce`. `resolve` reaches a group for a DEPARTMENT.
+  FY2008, and so do the scans of Table O-2 (QOBL-Q53). A table that prints another group as
+  one row reaches it through a table-scoped alias, as P-1 prints `Streets` and `Commerce`.
+  `resolve` reaches a group for a DEPARTMENT.
   Table O-2 prints `Commerce` and `Streets` in years the names exclude (85-6), and its own
   aliases reach them: `Commerce` the department in every year, and `Streets` the group Streets
   with Sanitation in FY2017 to FY2025, since FY2017 Q1 adopts 125,560,192 for the one row that
@@ -5992,6 +6087,7 @@ failed effect, a bug or the operator's stop, a `KeyboardInterrupt`.
 | Stale or refused reading (the text in its box changed, or the reading breaks section 16.2) | `Finding` (BLOCK) `stale_reading` or `reading_refused`; a cell under the floor stays `Unreadable` | the Build agent reads the crop again |
 | Two word sources disagree on a digit | `Finding` (BLOCK) `source_disagreement` | a `ReviewedReading` on the primary source |
 | A corrected cell that no passing check reads, that a `MISSING_TOTAL` or a `WARN` failure reads, or that is the total of a failure | `Finding` (BLOCK) `unproven_correction`, before any acknowledgment is matched (decisions 36 and 42) | the owner reads the crop again |
+| A number that OCR read under the floor, in Table O-2 or a cash table, that no exact BLOCK check pins: no passing check with a bound of zero reads it with every other cell sure, a reading, a correction or pinned | `Finding` (BLOCK) `unpinned_value` (decision 46) | a reading of the cell |
 | Unused record of any kind | `Finding` (BLOCK) `unused_record` | the owner removes or fixes it |
 | A declared page of a scan with no archived OCR envelope | `Finding` (BLOCK) `ocr_missing` on its edition alone | the owner runs `datadesk ocr --spend` |
 | An archived OCR envelope that its page refuses | `IntegrityError` | stop; never read again |
@@ -7165,7 +7261,7 @@ Decision 42 came on December 15, 2026, in the Plan session of
 | 5 | QCMR positions FY2008 Q2 | Withheld for now, fixed later. The release notes list it. |
 | 6 | QSMR repeated labels | The printed vendor number when the edition prints one, unique within the edition. Otherwise an occurrence number within the edition. No vendor identity across editions, and no acknowledgment may target an occurrence key. Decided on November 22 after both Codex runs recommended it. |
 | 7 | What happens to a withheld edition | Keep the previous release's rows. An edition never released, such as FY2008 Q2, is simply absent. |
-| 8 | OCR confidence floor | One floor of 95 for every series. Decision 45 narrows it for a lone zero. |
+| 8 | OCR confidence floor | One floor of 95 for every series. Decision 45 narrowed it for a lone zero, and decision 46 replaced that rule with the pinned rule. |
 | 9 | A wrapped supplemental source label | WARN on each join. |
 | 10 | Keep `verify_cell_provenance` | Keep. |
 | 11 | Six captions where the kind of number is a judgment | As filed in section 2.2. The owner confirmed that Budget in Brief "Current Estimate" and collections "Current Estimates" are projections. |
@@ -7202,7 +7298,8 @@ Decision 42 came on December 15, 2026, in the Plan session of
 | 42 | "Do you approve all four recommendations and read the seven cells as proposed?" | "Yes, all four". He said nothing else. On December 14, 2026 the Plan session sent him one message with two images drawn at 300 dpi from the City's held files: a sheet of the seven cells whose value changes a digit, each above the same cell of the September 2007 report where that report prints it, with the sum that holds; and the Mayor's Office row of June 30, 2007 counts above the same row of the September 2007 report. The message said "the page's own sums settle 34 of the 40 cells, and the other three FY2008 reports settle the last 6. 33 come out exactly as the scan read them. 7 change one digit, always a 5, 6 or 8", and "I recommend yes to each." Its four questions, in its words. The first: "Who reads. You look at a sheet before the release, as on December 12 and 14. The 7 digit changes go in as corrections under your name, and the other 33 as plain readings you check on the report's sheet. The other choice is to publish before you look, marked "awaiting review". That needs a new mark in the release and a change to the rule that every published number is someone's reading of the page, and it gains nothing, since every release waits for your go anyway." The second: "Six cells that no sum of the page settles. Example (second image): Mayor's Office, June 30, 2007 count. The scan reads 56 and 59, and the page's sums also allow 66 and 69, or 86 and 89. The September 2007, March 2008 and June 2008 reports all print 56 and 59 for that same count. May a reading give those three reports as its reason? Without it, 6 cells stay blank: Mayor's Office, Procurement and TOTAL ALL FUNDS, two each." The third: "The City's own bad totals. With the cells filled, two grand totals of this report can be tested for the first time. Both are off, by 9 and by 4. These are the City's errors: the other three reports print the same 29,346 over rows that add to 29,355. On December 11 you were shown "The corrected value must make the page's sums hold, or the report is stopped." As built, that stops the whole report, because three corrected cells (two are yours from December 11) are among the 53 rows those totals add. My recommendation: a corrected cell still needs a sum that holds with it, and it may also be one of the rows of a total we have acknowledged as the City's error. Without it, two cells must stay blank on purpose so that those totals are not tested." The fourth: "Finish tests. Step 7's finish test says nine of the 12 known City errors show up and three in FY2008 Q2 are named as untestable. It becomes ten of 12, with the other two (635 and 27,662) named as old misreads. The December 11 tests that count "40 blank, 3 corrected" take the new counts, 0 and 10. Only you may change a finish test." It ended: "Do you approve all four as recommended, and do you read the seven cells on the sheet as proposed (65, 535, 95, 156, 586, 5 and 27,652)?" The session's closing message of December 14 repeated the four in short, with "recommend yes to each" and "No correction is written in your name before your word": "Who reads. You look at a sheet before the release. The 7 digit changes go in as corrections under your name, and the other 33 as plain readings."; "Six cells no sum settles. May a reading give the other three FY2008 reports as its reason? Without it 6 cells stay blank."; "The City's bad totals. May a corrected cell be one of the rows of a total we acknowledge as the City's error? Without it 2 cells stay blank on purpose."; and "Finish tests. May step 7's finish test and the December 11 tests take the new counts (ten of 12 known errors, 0 blank and 10 corrected)?" It also told him what Codex's review changed in question 3: "The first draft of the rule change let a warning-level failure carry a correction. It now applies to blocking failures only, which keeps question 3 true as I put it to you." It ended: "Do you approve all four as recommended, and do you read the seven cells on the sheet as 65, 535, 95, 156, 586, 5 and 27,652?" The app showed that question under the message as the question of this row, with the answers "Yes, all four" and "Not yet". Worked out after he answered, and not his words: his answer is yes to each of the four questions and also his reading of the seven cells, since the one question asked both and question 1 puts the seven in his name, so the seven corrections carry `read_by` `owner` and `read_on` December 15, 2026: Board of Pensions 65, the District Attorney 535, the Mayor's Office of Community Empowerment 95, Public Property 156, Streets 586, the Zoning Board 5 and TOTAL ALL FUNDS 27,652. The general rule of decision 41 reaches these 40 cells (follow-up 100-9). Each value is the one of the plan's table of the 40: the page's sums settle 34, and the reports of September 30, 2007, March 31, 2008 and June 30, 2008 settle the other six, the June 30, 2007 General Fund and total counts of the Mayor's Office, Procurement and TOTAL ALL FUNDS. 33 are readings with the scan's words, and 7 are corrections. The rule is clause 4 of section 16.4: a corrected cell may be a part of a `BLOCK` failure that an acknowledgment covers, and is still `unproven_correction` when no `PASS` reads it, when a `MISSING_TOTAL` or a `WARN` failure reads it, or when it is the total of a failure. Filled, FY2008 Q2 gives 279 results and four failures, all of TOTAL ALL FUNDS and each acknowledged, and its 600 cells are 487 `direct`, 103 `reviewed` and 10 `corrected`. He looks at the edition's reading sheet and at a crop of the row TOTAL ALL FUNDS before the release, and may change any of the seven there. His answer is no go to publish or to land. Worked out by the build, and not his words: the acknowledgment of FY2008 Q2 is the proposal of `datadesk acks migrate` for the old record, with four failures and +10 left unmatched. Its reviewer is `FY08Q2-A`, the build, on December 15, 2026, which compared each operand of the two column sums with the words of pages 39 and 40, and the row TOTAL ALL FUNDS with a 300 dpi crop of page 40 drawn from the City's held file. The six values rest on the second P-1 page of each other report: September 30, 2007 page 41, March 31, 2008 page 40 and June 30, 2008 page 41. `datadesk check` passes all 95 gates, and FY2008 Q2 gives "gate passed: results 279, failures 4, covered 4". |
 | 43 | "Do you accept all three recommendations: moving FY2007 to a later piece, planning both Textract runs, and accepting zeros that an exact sum proves?" On FY2007. | "Yes, accept all three". On December 15, 2026 the Plan session of step 8 sent him three recommendations in one message. This one read: "I recommend moving the FY07 Q4 check and the source comparison out of step 8, into a later piece that archives those reports and reads all four tables." Above it the message said: "the design expects exactly three source disagreements. The old repo's copy gives 140, and no FY2007 report is archived." |
 | 44 | The same question, on the scans. | "Yes, accept all three". It read: "the 26 scanned reports need 427 Textract pages, about $6.41 at AWS's listed rate. I recommend all of them, in two runs. You would still approve each run. Leaving out the O-3 scans cuts it to 104 pages, about $1.56." |
-| 45 | The same question, on faint zeros. | "Yes, accept all three". It read: "Textract is unsure of most lone zeros. I recommend accepting one when an exact sum proves it. That leaves at least 760 readings for you to check, by my estimate, instead of about 4,350. It narrows your decision 8 (the confidence floor of 95)." Its first sentence was wrong, and the counts do not rest on it: in the old responses for O-2 and O-3, 1,973 of 7,089 lone zeros are under the floor, and they are most of the cells under it (`docs/plans/step-08.md`, fact 3). The least confidence of 50 is the plan's and was not in the message. |
+| 45 | The same question, on faint zeros. | "Yes, accept all three". It read: "Textract is unsure of most lone zeros. I recommend accepting one when an exact sum proves it. That leaves at least 760 readings for you to check, by my estimate, instead of about 4,350. It narrows your decision 8 (the confidence floor of 95)." Its first sentence was wrong, and the counts do not rest on it: in the old responses for O-2 and O-3, 1,973 of 7,089 lone zeros are under the floor, and they are most of the cells under it (`docs/plans/step-08.md`, fact 3). The least confidence of 50 is the plan's and was not in the message. Decision 46 replaced this rule on December 18, 2026. |
+| 46 | "Which rule should count a value under the floor as read: the pinned rule, decision 45 as it stands, or the widened rule?" | "The pinned rule, and bind the rows first". On December 18, 2026 the hub session of step 8 sent him its summary of the stop of the S8-G build, and he answered that summary. It held a table of three rules, each with the readings it needs and what counts without one: "Decision 45 as built", 2,131, "1,227 lone zeros that an exact check passes"; "Widened to any value an exact check passes", 1,892, "239 more cells, 172 of them passing only together with another unsure cell"; and "Pinned rule (the session's recommendation)", "about 2,018", "Any value, zero or not, when every other cell in its passing exact check is sure, read, or pinned the same way". Under the table it read: "Cash is the bulk under any rule. It needs about 1,427 readings, because its sums are rounded and prove no value." "Why not the widened rule. Example 9 on the sheet I sent shows the risk. On FY2008 Q2, two faint 2,500,000s pass their check together, and would pass just as well as 2,600,000." "My view. I agree with the pinned rule. It differs from decision 45 mainly by counting 66 non-zero numbers that an exact check pins, and by asking for readings of up to 78 zeros that 45 accepts today." "Order of work. I'd have the session bind the O-2 rows and recount before it records anything, so you see the true total." He was also told that "The session counted cells only in rows that bind today", that the hub's own count of words finds about 835 more O-2 cells under the floor outside that count, and that the hub's guess of 250 to 320 more readings puts part two "near 2,300 to 2,450 rather than 2,000". That range is a guess and not a count. He saw two sheets drawn at 200 dpi from the archived scans: eight example cells, each boxed on its row, and example 9, FY2008 Q2 page 20, the projection of Art Museum Subsidy boxed on its row. Worked out after he answered, and not his words: a cell under the floor of 95 whose words read as a number is pinned when a `PASS` of a `BLOCK` check with a bound of zero reads it, and every other cell that check reads is a word at or over the floor, a reading, a correction, or a cell pinned the same way. A `WARN` check, a check that misses an operand, a rounded check and an acknowledged failure pin nothing, and a cell that no check pins needs a reading. The rule sets no least confidence, as the count of about 2,018 assumed, so the zero floor of 50 of decision 45 goes. It reaches Table O-2 and the four cash tables, the tables whose cells that count held, and Table P-1 keeps its floor. "Bind the rows first" sets the order: the O-2 rows of FY2008 to FY2014 Q2 bind and the count is rerun over every bound cell before any reading, correction or acknowledgment of these tables is recorded, and he sees that total first. |
 
 ### 16.1 Supplemental reports the City posts
 

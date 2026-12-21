@@ -1,0 +1,107 @@
+[[acknowledgment]]
+id = "qcmr-obligations-fy2014-q2-total-general-fund-ytd-target"
+kind = "source_arithmetic"
+reason = "On page 26, TOTAL GENERAL FUND prints 1,969,283,305 as its year-to-date target, and the 68 departments under it add to 1,969,283,306, a residual of -1. On the 300 dpi crop the whole total and the last digits of every operand read as parsed, so the printed figures leave the residual."
+reviewed_by = "S8-G"
+reviewed_on = 2026-12-18
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "12624a3187feb3f64e5ab9eec2d3a23a6689fd32a73a3a4916d1ac4d56049d47"
+  check = "departments_add_up"
+  table = "qcmr_obligations"
+  row = "line=total_general_fund"
+  column = "ytd_target"
+  residual = "-1"
+  page = 26
+  operands = [
+    ["qcmr_obligations", "line=total_general_fund", "ytd_target", "1969283305"],
+    ["qcmr_obligations", "dept=phl_dept_art_museum", "ytd_target", "1275000"],
+    ["qcmr_obligations", "dept=phl_dept_atwater_kent_museum", "ytd_target", "155184"],
+    ["qcmr_obligations", "dept=phl_dept_auditing_city_controllers_office", "ytd_target", "3717587"],
+    ["qcmr_obligations", "dept=phl_dept_board_of_ethics", "ytd_target", "394203"],
+    ["qcmr_obligations", "dept=phl_dept_board_of_revision_of_taxes", "ytd_target", "537909"],
+    ["qcmr_obligations", "dept=phl_dept_city_commissioners_election_board", "ytd_target", "4744153"],
+    ["qcmr_obligations", "dept=phl_dept_city_council", "ytd_target", "6718648"],
+    ["qcmr_obligations", "dept=phl_dept_city_planning_commission", "ytd_target", "1115280"],
+    ["qcmr_obligations", "dept=phl_dept_city_representative", "ytd_target", "598878"],
+    ["qcmr_obligations", "dept=phl_dept_city_treasurer", "ytd_target", "471925"],
+    ["qcmr_obligations", "dept=phl_dept_civil_service_commission", "ytd_target", "96944"],
+    ["qcmr_obligations", "dept=phl_dept_commerce", "ytd_target", "1684118"],
+    ["qcmr_obligations", "dept=phl_dept_commerce_convention_center_subsidy", "ytd_target", "15000000"],
+    ["qcmr_obligations", "dept=phl_dept_commerce_economic_stimulus", "ytd_target", "0"],
+    ["qcmr_obligations", "dept=phl_dept_district_attorney", "ytd_target", "15873642"],
+    ["qcmr_obligations", "dept=phl_dept_finance", "ytd_target", "9223842"],
+    ["qcmr_obligations", "dept=phl_dept_finance_community_college_subsidy", "ytd_target", "26409207"],
+    ["qcmr_obligations", "dept=phl_dept_finance_employee_benefits", "ytd_target", "333436389"],
+    ["qcmr_obligations", "dept=phl_dept_finance_hero_scholarship_awards", "ytd_target", "18000"],
+    ["qcmr_obligations", "dept=phl_dept_finance_refunds", "ytd_target", "100000"],
+    ["qcmr_obligations", "dept=phl_dept_finance_school_district_contribution", "ytd_target", "114050100"],
+    ["qcmr_obligations", "dept=phl_dept_finance_witness_fees", "ytd_target", "34740"],
+    ["qcmr_obligations", "dept=phl_dept_fire", "ytd_target", "133232438"],
+    ["qcmr_obligations", "dept=phl_dept_first_judicial_district", "ytd_target", "53844254"],
+    ["qcmr_obligations", "dept=phl_dept_fleet_management", "ytd_target", "25941321"],
+    ["qcmr_obligations", "dept=phl_dept_fleet_vehicle_lease_purchase", "ytd_target", "6030797"],
+    ["qcmr_obligations", "dept=phl_dept_free_library", "ytd_target", "19458558"],
+    ["qcmr_obligations", "dept=phl_dept_historical_commission", "ytd_target", "167223"],
+    ["qcmr_obligations", "dept=phl_dept_human_relations_commission", "ytd_target", "892830"],
+    ["qcmr_obligations", "dept=phl_dept_human_services", "ytd_target", "74492412"],
+    ["qcmr_obligations", "dept=phl_dept_l_and_i_board_of_building_standards", "ytd_target", "33001"],
+    ["qcmr_obligations", "dept=phl_dept_l_and_i_board_of_l_and_i_review", "ytd_target", "65267"],
+    ["qcmr_obligations", "dept=phl_dept_l_and_i_zoning_board_of_adjustment", "ytd_target", "176185"],
+    ["qcmr_obligations", "dept=phl_dept_labor_mayors_office_of", "ytd_target", "221168"],
+    ["qcmr_obligations", "dept=phl_dept_law", "ytd_target", "8368769"],
+    ["qcmr_obligations", "dept=phl_dept_licenses_and_inspections", "ytd_target", "12742781"],
+    ["qcmr_obligations", "dept=phl_dept_managing_director_legal_services", "ytd_target", "38806585"],
+    ["qcmr_obligations", "dept=phl_dept_managing_directors_office", "ytd_target", "20481416"],
+    ["qcmr_obligations", "dept=phl_dept_mayors_office", "ytd_target", "2789371"],
+    ["qcmr_obligations", "dept=phl_dept_mayors_office_of_transportation_and_utilities", "ytd_target", "321927"],
+    ["qcmr_obligations", "dept=phl_dept_mayors_office_scholarships", "ytd_target", "200000"],
+    ["qcmr_obligations", "dept=phl_dept_mural_arts_program", "ytd_target", "1176613"],
+    ["qcmr_obligations", "dept=phl_dept_office_of_arts_and_culture", "ytd_target", "687729"],
+    ["qcmr_obligations", "dept=phl_dept_office_of_behavioral_health_and_intellectual_dis", "ytd_target", "13123669"],
+    ["qcmr_obligations", "dept=phl_dept_office_of_homeless_services", "ytd_target", "37317895"],
+    ["qcmr_obligations", "dept=phl_dept_office_of_housing_and_community_development", "ytd_target", "2964000"],
+    ["qcmr_obligations", "dept=phl_dept_office_of_human_resources", "ytd_target", "2701647"],
+    ["qcmr_obligations", "dept=phl_dept_office_of_innovation_and_technology", "ytd_target", "43614290"],
+    ["qcmr_obligations", "dept=phl_dept_office_of_property_assessment", "ytd_target", "5668036"],
+    ["qcmr_obligations", "dept=phl_dept_office_of_the_inspector_general", "ytd_target", "718720"],
+    ["qcmr_obligations", "dept=phl_dept_parks_and_recreation", "ytd_target", "29747360"],
+    ["qcmr_obligations", "dept=phl_dept_police", "ytd_target", "282225775"],
+    ["qcmr_obligations", "dept=phl_dept_prisons", "ytd_target", "146725453"],
+    ["qcmr_obligations", "dept=phl_dept_procurement", "ytd_target", "1872144"],
+    ["qcmr_obligations", "dept=phl_dept_public_health", "ytd_target", "80889965"],
+    ["qcmr_obligations", "dept=phl_dept_public_property", "ytd_target", "27920597"],
+    ["qcmr_obligations", "dept=phl_dept_public_property_septa_subsidy", "ytd_target", "33356600"],
+    ["qcmr_obligations", "dept=phl_dept_public_property_space_rentals", "ytd_target", "19074779"],
+    ["qcmr_obligations", "dept=phl_dept_public_property_utilities", "ytd_target", "30193986"],
+    ["qcmr_obligations", "dept=phl_dept_records", "ytd_target", "2173344"],
+    ["qcmr_obligations", "dept=phl_dept_register_of_wills", "ytd_target", "1652347"],
+    ["qcmr_obligations", "dept=phl_dept_revenue", "ytd_target", "9212893"],
+    ["qcmr_obligations", "dept=phl_dept_sheriff", "ytd_target", "8687383"],
+    ["qcmr_obligations", "dept=phl_dept_sinking_fund_commission", "ytd_target", "148668225"],
+    ["qcmr_obligations", "dept=phl_dept_streets", "ytd_target", "16885512"],
+    ["qcmr_obligations", "dept=phl_dept_streets_sanitation", "ytd_target", "63212579"],
+    ["qcmr_obligations", "dept=phl_dept_youth_commission", "ytd_target", "39221"],
+    ["qcmr_obligations", "dept=phl_finance_indemnities", "ytd_target", "24850492"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-obligations-fy2014-q2-mayors-office-of-transportation-and-utilities-ytd-variance"
+kind = "source_arithmetic"
+reason = "On page 26, Mayor's Office of Transportation & Utilities prints (231,647) as its year-to-date variance, where its year-to-date target 321,927 less its year-to-date actual 553,573 is (231,646), a residual of -1. On the 300 dpi crop the whole total and the last digits of every operand read as parsed, so the printed figures leave the residual."
+reviewed_by = "S8-G"
+reviewed_on = 2026-12-18
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "12624a3187feb3f64e5ab9eec2d3a23a6689fd32a73a3a4916d1ac4d56049d47"
+  check = "ytd_variance"
+  table = "qcmr_obligations"
+  row = "dept=phl_dept_mayors_office_of_transportation_and_utilities"
+  column = "ytd_variance"
+  residual = "-1"
+  page = 26
+  operands = [
+    ["qcmr_obligations", "dept=phl_dept_mayors_office_of_transportation_and_utilities", "ytd_variance", "-231647"],
+    ["qcmr_obligations", "dept=phl_dept_mayors_office_of_transportation_and_utilities", "ytd_actual", "553573"],
+    ["qcmr_obligations", "dept=phl_dept_mayors_office_of_transportation_and_utilities", "ytd_target", "321927"],
+  ]

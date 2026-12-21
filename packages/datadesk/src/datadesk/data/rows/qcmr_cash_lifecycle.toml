@@ -1,4 +1,4 @@
-# The four rows under the expense grid on page 1 of the QCMR's General Fund cash flow, FY2014 Q3
+# The four rows under the expense grid on page 1 of the QCMR's General Fund cash flow, FY2008 Q1
 # to FY2026 Q4, in millions. A month's CLOSING BALANCE is its Opening Balance, plus the excess of
 # its receipts over its disbursements, plus TRAN where it prints (QCASH-Q43).
 table = "qcmr_cash_lifecycle"
@@ -6,15 +6,21 @@ root = "grid=lifecycle|line=closing_balance"
 
 [[row]]
 key = "grid=lifecycle|line=excess_of_receipts_over_disbursements"
-labels = ["Excess (Def) of Receipts over Disbursements"]
+# QCASH-Q24: OCR reads "Def" and "Balance" of the scan of FY2008 Q1 as "Daf" and "Batance".
+# QCASH-Q55: the scan of FY2011 Q2 prints the label's last word alone, "Disbursements".
+labels = [
+  "Excess (Def) of Receipts over Disbursements",
+  "Excess (Daf) of Receipts over Disbursements",
+  "Disbursements",
+]
 
 [[row]]
 key = "grid=lifecycle|line=opening_balance"
-labels = ["Opening Balance"]
+labels = ["Opening Balance", "Opening Batance"]
 
 [[row]]
 key = "grid=lifecycle|line=tran"
-labels = ["TRAN"]
+labels = ["TRAN", "TRANS"]
 
 [[row]]
 key = "grid=lifecycle|line=closing_balance"

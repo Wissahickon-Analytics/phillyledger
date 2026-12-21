@@ -1,12 +1,12 @@
-# The rows of the revenue grid on page 1 of the QCMR's General Fund cash flow, FY2014 Q3 to
+# The rows of the revenue grid on page 1 of the QCMR's General Fund cash flow, FY2008 Q1 to
 # FY2026 Q4, in millions. A tax line names the tax it reports, and the registry spells it
 # (design section 7.2). Every line adds into Total Current Revenue, which adds with the
 # prior year's collections into TOTAL CASH RECEIPTS. Fact numbers are those of
 # docs/plans/step-08.md.
 table = "qcmr_cash_revenue"
 root = "grid=revenue|line=total_cash_receipts"
-# "Other fund balance adjustments" prints no value in any text edition, with a lone point in
-# some, so it is furniture.
+# "Other fund balance adjustments" prints no value from FY2012 Q1, with a lone point in some text
+# editions, so there it is furniture.
 drop = ['^Other fund balance adjustments(?: \.)?$']
 
 [[row]]
@@ -19,7 +19,7 @@ parent = "grid=revenue|line=total_current_revenue"
 [[row]]
 key = "grid=revenue|memo=city_pica_wage_earnings_net_profits"
 kind = "memo"
-labels = ["City, PICA Wage, Earnings, NP"]
+labels = ["City, PICA Wage, Earnings, NP", "City, PICA Wage, E, NP"]
 presence = "optional"
 
 # The PICA share of the gross wage line, a memo that adds into nothing. It prints in five
@@ -33,7 +33,8 @@ presence = "optional"
 [[row]]
 key = "grid=revenue|line=wage_earnings_net_profits"
 entity = "phl_tax_wage_earnings_net_profits"
-forms = ["Total {name}"]
+# The scans of FY2008 to FY2010 print no "Total" before the name (QCASH-Q29).
+forms = ["Total {name}", "{name}"]
 parent = "grid=revenue|line=total_current_revenue"
 absent_editions = ["85b1c8720e1c280090e0f3e3bbe51240086d3b830a9c2774e751dfd54dc27843"]
 
@@ -69,14 +70,50 @@ labels = ["Locally Generated Non-tax"]
 parent = "grid=revenue|line=total_current_revenue"
 
 # FY2024 Q1 adds "Excluding PICA Tax" to the line's label, in the place where it printed.
+# The scans of FY2008 to FY2010 print "Other Governments", and above it in some editions the
+# current and prior years' parts, which add into nothing (QCASH-Q28).
+[[row]]
+key = "grid=revenue|memo=other_governments_current_year"
+kind = "memo"
+labels = ["Other Governments--CY", "Other Governments-CY"]
+presence = "optional"
+until = "2010-06-30"
+
+[[row]]
+key = "grid=revenue|memo=other_governments_prior_year"
+kind = "memo"
+labels = ["Other Governments--PY", "Other Governments-PY"]
+presence = "optional"
+until = "2010-06-30"
+
 [[row]]
 key = "grid=revenue|line=other_governments"
-labels = ["Total Other Governments", "Total Other Governments, Excluding PICA Tax"]
+labels = [
+  "Total Other Governments",
+  "Total Other Governments, Excluding PICA Tax",
+  "Other Governments",
+]
 parent = "grid=revenue|line=total_current_revenue"
+
+# The two parts of PICA's line that the scans print above it in some editions, which add into
+# nothing (QCASH-Q28).
+[[row]]
+key = "grid=revenue|memo=pica_debt_service"
+kind = "memo"
+labels = ["PICA Debt Service"]
+presence = "optional"
+until = "2010-06-30"
+
+[[row]]
+key = "grid=revenue|memo=pica_city_account"
+kind = "memo"
+labels = ["PICA City Account"]
+presence = "optional"
+until = "2010-06-30"
 
 [[row]]
 key = "grid=revenue|line=pica_other_governments"
-labels = ["Total PICA Other Governments"]
+labels = ["Total PICA Other Governments", "Other Governments-PICA"]
 parent = "grid=revenue|line=total_current_revenue"
 
 [[row]]
@@ -89,9 +126,34 @@ key = "grid=revenue|line=total_current_revenue"
 kind = "subtotal"
 labels = ["Total Current Revenue"]
 
+# The scans of FY2008 to FY2010 date the line by the year it collects (QCASH.md, section 6).
 [[row]]
 key = "grid=revenue|line=collection_of_prior_year_revenue"
-labels = ["Collection of prior year(s) revenue"]
+labels = [
+  "Collection of prior year(s) revenue",
+  "Collection of 6-30-07/Govt.",
+  "Collection of 6-30-08/Govt.",
+  "Collection of 6-30-09/Govt.",
+]
+
+# Three lines that the scans of FY2008 to FY2010 print under the prior year's collections, each
+# with a value in some months alone. The scans of FY2011 print the first with a zero in each
+# column, and later editions with no value, as furniture.
+[[row]]
+key = "grid=revenue|line=other_fund_balance_adjustments"
+labels = ["Other Fund Balance Adj.", "Other fund balance adjustments"]
+until = "2011-06-30"
+
+[[row]]
+key = "grid=revenue|line=non_revenue_receipts"
+labels = ["Non-revenue receipts"]
+until = "2010-06-30"
+
+[[row]]
+key = "grid=revenue|line=non_budget_items"
+labels = ["Non-budget items", "Non-budget Items"]
+presence = "optional"
+until = "2010-06-30"
 
 [[row]]
 key = "grid=revenue|line=total_cash_receipts"

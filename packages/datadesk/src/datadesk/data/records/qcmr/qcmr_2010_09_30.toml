@@ -54,10 +54,10 @@ reason = "The report is a scan, so no text shows the cash pages. Page 72 prints 
 id = "qcmr_2010_09_30_cash_balances"
 doc_sha256 = "b701e9ab971463f78596f5af73643181c9e2ee6564c11e2fd841d9001a8bd592"
 table = "qcmr_cash_balances"
-first = 73
+first = 72
 last = 73
 turn = 90
-reason = "The report is a scan, so no text shows the cash pages. Page 73, after cash page 1, prints the Consolidated Cash of All Funds for this period, the month-end equity of each fund. The S8-F build drew the page with this turn as OCR draws it, and on December 17, 2026 read on the drawn page that it stands upright and prints that title (docs/plans/step-08.md, shape 12 and the pages of the 26 scans)."
+reason = "The report is a scan, so no text shows the cash pages. Page 73, after cash page 1 on page 72, prints the Consolidated Cash of All Funds for this period, the month-end equity of each fund. The record names page 72 too, since its printed cutoff dates the months of page 73 and a scan's parse reads only the pages its table declares (docs/plans/step-08.md, follow-up 11 of pull request 109). The S8-F build drew the page with this turn as OCR draws it, and on December 17, 2026 read on the drawn page that it stands upright and prints that title (docs/plans/step-08.md, shape 12 and the pages of the 26 scans)."
 
 [[reading]]
 id = "qcmr_2010_09_30_l_and_i_board_of_l_and_i_review_actual_total"
@@ -157,3 +157,584 @@ source = "ocr"
 seen = "2"
 reading = "2"
 reason = "The crop prints 2, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_09_30_o2_finance_community_college_subsidy_ytd_variance"
+doc_sha256 = "b701e9ab971463f78596f5af73643181c9e2ee6564c11e2fd841d9001a8bd592"
+table = "qcmr_obligations"
+page = 21
+box = [425.96, 249.92, 429.43, 254.33]
+source = "ocr"
+seen = "o"
+reading = "0"
+reason = "The crop prints 0; Textract read it as the letter o."
+
+[[reading]]
+id = "qcmr_2010_09_30_o2_public_health_environmental_protection_services_projection_vs_adopted"
+doc_sha256 = "b701e9ab971463f78596f5af73643181c9e2ee6564c11e2fd841d9001a8bd592"
+table = "qcmr_obligations"
+page = 22
+box = [603.89, 308.06, 630.45, 313.36]
+source = "ocr"
+seen = "2.853,000"
+reason = "The crop prints the italic digits 2 853 000 with a low tailless dot after the 2 and a tailed comma before 000, and since Textract read that dot as a point, which a reading may not move or drop, the cell takes a null reading."
+
+[[reading]]
+id = "qcmr_2010_09_30_o2_public_health_administration_and_support_svcs_projection"
+doc_sha256 = "b701e9ab971463f78596f5af73643181c9e2ee6564c11e2fd841d9001a8bd592"
+table = "qcmr_obligations"
+page = 22
+box = [547.21, 314.98, 576.27, 320.15]
+source = "ocr"
+seen = "11.186,792"
+reason = "The crop prints the italic digits 11 186 792 with a low tailless dot after 11 and a tailed comma before 792, and since Textract read that dot as a point, which a reading may not move or drop, the cell takes a null reading."
+
+[[reading]]
+id = "qcmr_2010_09_30_o2_streets_engineering_design_and_surveying_projection_vs_adopted"
+doc_sha256 = "b701e9ab971463f78596f5af73643181c9e2ee6564c11e2fd841d9001a8bd592"
+table = "qcmr_obligations"
+page = 22
+box = [628.19, 411.19, 631.58, 415.38]
+source = "ocr"
+seen = "o"
+reading = "0"
+reason = "The crop prints 0; Textract read it as the letter o."
+
+[[reading]]
+id = "qcmr_2010_09_30_cash_revenue_real_estate_tax_m02"
+doc_sha256 = "b701e9ab971463f78596f5af73643181c9e2ee6564c11e2fd841d9001a8bd592"
+table = "qcmr_cash_revenue"
+page = 72
+box = [223.23, 126.89, 232.23, 132.09]
+source = "ocr"
+seen = "8,6"
+reading = "8.6"
+reason = "The crop prints 8.6; Textract read its point as a comma."
+
+[[reading]]
+id = "qcmr_2010_09_30_cash_revenue_wage_earnings_net_profits_m01"
+doc_sha256 = "b701e9ab971463f78596f5af73643181c9e2ee6564c11e2fd841d9001a8bd592"
+table = "qcmr_cash_revenue"
+page = 72
+box = [185.56, 134.78, 198.37, 140.08]
+source = "ocr"
+seen = "91.4"
+reading = "91.4"
+reason = "The crop prints 91.4, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_09_30_cash_revenue_wage_earnings_net_profits_m11"
+doc_sha256 = "b701e9ab971463f78596f5af73643181c9e2ee6564c11e2fd841d9001a8bd592"
+table = "qcmr_cash_revenue"
+page = 72
+box = [514.65, 136.80, 530.60, 142.06]
+source = "ocr"
+seen = "109,5"
+reading = "109.5"
+reason = "The crop prints 109.5; Textract read its point as a comma."
+
+[[reading]]
+id = "qcmr_2010_09_30_cash_revenue_realty_transfer_tax_m02"
+doc_sha256 = "b701e9ab971463f78596f5af73643181c9e2ee6564c11e2fd841d9001a8bd592"
+table = "qcmr_cash_revenue"
+page = 72
+box = [220.05, 143.20, 232.33, 148.46]
+source = "ocr"
+seen = "12.5"
+reading = "12.5"
+reason = "The crop prints 12.5, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_09_30_cash_revenue_realty_transfer_tax_m10"
+doc_sha256 = "b701e9ab971463f78596f5af73643181c9e2ee6564c11e2fd841d9001a8bd592"
+table = "qcmr_cash_revenue"
+page = 72
+box = [487.36, 144.94, 496.62, 150.12]
+source = "ocr"
+seen = "9.3"
+reading = "9.3"
+reason = "The crop prints 9.3, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_09_30_cash_revenue_business_income_receipts_tax_m01"
+doc_sha256 = "b701e9ab971463f78596f5af73643181c9e2ee6564c11e2fd841d9001a8bd592"
+table = "qcmr_cash_revenue"
+page = 72
+box = [189.33, 159.60, 198.49, 164.73]
+source = "ocr"
+seen = "2.4"
+reading = "2.4"
+reason = "The crop prints 2.4, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_09_30_cash_revenue_other_taxes_m12"
+doc_sha256 = "b701e9ab971463f78596f5af73643181c9e2ee6564c11e2fd841d9001a8bd592"
+table = "qcmr_cash_revenue"
+page = 72
+box = [554.08, 169.78, 563.32, 174.86]
+source = "ocr"
+seen = "8.5"
+reading = "8.5"
+reason = "The crop prints 8.5, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_09_30_cash_revenue_other_taxes_estimate"
+doc_sha256 = "b701e9ab971463f78596f5af73643181c9e2ee6564c11e2fd841d9001a8bd592"
+table = "qcmr_cash_revenue"
+page = 72
+box = [701.18, 169.82, 713.87, 175.08]
+source = "ocr"
+seen = "97.7"
+reading = "97.7"
+reason = "The crop prints 97.7, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_09_30_cash_revenue_locally_generated_non_tax_m01"
+doc_sha256 = "b701e9ab971463f78596f5af73643181c9e2ee6564c11e2fd841d9001a8bd592"
+table = "qcmr_cash_revenue"
+page = 72
+box = [185.63, 175.86, 198.54, 181.06]
+source = "ocr"
+seen = "20,5"
+reading = "20.5"
+reason = "The crop prints 20.5; Textract read its point as a comma."
+
+[[reading]]
+id = "qcmr_2010_09_30_cash_revenue_locally_generated_non_tax_m10"
+doc_sha256 = "b701e9ab971463f78596f5af73643181c9e2ee6564c11e2fd841d9001a8bd592"
+table = "qcmr_cash_revenue"
+page = 72
+box = [484.06, 177.57, 496.62, 182.70]
+source = "ocr"
+seen = "19.4"
+reading = "19.4"
+reason = "The crop prints 19.4, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_09_30_cash_revenue_locally_generated_non_tax_m11"
+doc_sha256 = "b701e9ab971463f78596f5af73643181c9e2ee6564c11e2fd841d9001a8bd592"
+table = "qcmr_cash_revenue"
+page = 72
+box = [517.83, 177.86, 530.87, 183.15]
+source = "ocr"
+seen = "22.4"
+reading = "22.4"
+reason = "The crop prints 22.4, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_09_30_cash_revenue_collection_of_prior_year_revenue_m09"
+doc_sha256 = "b701e9ab971463f78596f5af73643181c9e2ee6564c11e2fd841d9001a8bd592"
+table = "qcmr_cash_revenue"
+page = 72
+box = [451.67, 227.12, 460.82, 232.25]
+source = "ocr"
+seen = "0.0"
+reading = "0.0"
+reason = "The crop prints 0.0, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_09_30_cash_revenue_total_cash_receipts_m08"
+doc_sha256 = "b701e9ab971463f78596f5af73643181c9e2ee6564c11e2fd841d9001a8bd592"
+table = "qcmr_cash_revenue"
+page = 72
+box = [410.12, 243.38, 426.50, 248.56]
+source = "ocr"
+seen = "521.6"
+reading = "521.6"
+reason = "The crop prints 521.6, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_09_30_cash_expense_payroll_m06"
+doc_sha256 = "b701e9ab971463f78596f5af73643181c9e2ee6564c11e2fd841d9001a8bd592"
+table = "qcmr_cash_expense"
+page = 72
+box = [345.24, 301.48, 361.16, 306.68]
+source = "ocr"
+seen = "140,3"
+reading = "140.3"
+reason = "The crop prints 140.3; Textract read its point as a comma."
+
+[[reading]]
+id = "qcmr_2010_09_30_cash_expense_employee_benefits_m03"
+doc_sha256 = "b701e9ab971463f78596f5af73643181c9e2ee6564c11e2fd841d9001a8bd592"
+table = "qcmr_cash_expense"
+page = 72
+box = [255.68, 309.33, 268.32, 314.41]
+source = "ocr"
+seen = "42.4"
+reading = "42.4"
+reason = "The crop prints 42.4, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_09_30_cash_expense_employee_benefits_encumbrances"
+doc_sha256 = "b701e9ab971463f78596f5af73643181c9e2ee6564c11e2fd841d9001a8bd592"
+table = "qcmr_cash_expense"
+page = 72
+box = [658.07, 310.49, 666.94, 315.55]
+source = "ocr"
+seen = "0.0"
+reading = "0.0"
+reason = "The crop prints 0.0, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_09_30_cash_expense_pension_m03"
+doc_sha256 = "b701e9ab971463f78596f5af73643181c9e2ee6564c11e2fd841d9001a8bd592"
+table = "qcmr_cash_expense"
+page = 72
+box = [256.10, 317.50, 268.54, 322.62]
+source = "ocr"
+seen = "10.9"
+reading = "10.9"
+reason = "The crop prints 10.9, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_09_30_cash_expense_purchase_of_services_m09"
+doc_sha256 = "b701e9ab971463f78596f5af73643181c9e2ee6564c11e2fd841d9001a8bd592"
+table = "qcmr_cash_expense"
+page = 72
+box = [448.35, 326.83, 460.97, 331.95]
+source = "ocr"
+seen = "95.4"
+reading = "95.4"
+reason = "The crop prints 95.4, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_09_30_cash_expense_materials_equipment_m11"
+doc_sha256 = "b701e9ab971463f78596f5af73643181c9e2ee6564c11e2fd841d9001a8bd592"
+table = "qcmr_cash_expense"
+page = 72
+box = [522.13, 335.06, 531.13, 340.26]
+source = "ocr"
+seen = "5.9"
+reading = "5.9"
+reason = "The crop prints 5.9, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_09_30_cash_expense_contributions_indemnities_encumbrances"
+doc_sha256 = "b701e9ab971463f78596f5af73643181c9e2ee6564c11e2fd841d9001a8bd592"
+table = "qcmr_cash_expense"
+page = 72
+box = [658.00, 343.22, 666.90, 348.48]
+source = "ocr"
+seen = "0.0"
+reading = "0.0"
+reason = "The crop prints 0.0, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_09_30_cash_expense_contributions_indemnities_m12"
+doc_sha256 = "b701e9ab971463f78596f5af73643181c9e2ee6564c11e2fd841d9001a8bd592"
+table = "qcmr_cash_expense"
+page = 72
+box = [550.97, 343.27, 563.54, 348.51]
+source = "ocr"
+seen = "12.8"
+reading = "12.8"
+reason = "The crop prints 12.8, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_09_30_cash_expense_debt_service_short_term_m03"
+doc_sha256 = "b701e9ab971463f78596f5af73643181c9e2ee6564c11e2fd841d9001a8bd592"
+table = "qcmr_cash_expense"
+page = 72
+box = [259.39, 350.35, 268.49, 355.55]
+source = "ocr"
+seen = "0,0"
+reading = "0.0"
+reason = "The crop prints 0.0; Textract read its point as a comma."
+
+[[reading]]
+id = "qcmr_2010_09_30_cash_expense_debt_service_short_term_m10"
+doc_sha256 = "b701e9ab971463f78596f5af73643181c9e2ee6564c11e2fd841d9001a8bd592"
+table = "qcmr_cash_expense"
+page = 72
+box = [487.71, 351.42, 496.95, 356.63]
+source = "ocr"
+seen = "0.0"
+reading = "0.0"
+reason = "The crop prints 0.0, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_09_30_cash_expense_debt_service_long_term_m07"
+doc_sha256 = "b701e9ab971463f78596f5af73643181c9e2ee6564c11e2fd841d9001a8bd592"
+table = "qcmr_cash_expense"
+page = 72
+box = [385.01, 359.21, 394.11, 364.30]
+source = "ocr"
+seen = "5.2"
+reading = "5.2"
+reason = "The crop prints 5.2, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_09_30_cash_expense_interfund_charges_m02"
+doc_sha256 = "b701e9ab971463f78596f5af73643181c9e2ee6564c11e2fd841d9001a8bd592"
+table = "qcmr_cash_expense"
+page = 72
+box = [223.64, 366.58, 232.69, 371.67]
+source = "ocr"
+seen = "0.0"
+reading = "0.0"
+reason = "The crop prints 0.0, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_09_30_cash_expense_current_year_appropriation_m10"
+doc_sha256 = "b701e9ab971463f78596f5af73643181c9e2ee6564c11e2fd841d9001a8bd592"
+table = "qcmr_cash_expense"
+page = 72
+box = [480.52, 384.03, 496.92, 389.20]
+source = "ocr"
+seen = "330.8"
+reading = "330.8"
+reason = "The crop prints 330.8, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_09_30_cash_expense_prior_year_encumbrances_m02"
+doc_sha256 = "b701e9ab971463f78596f5af73643181c9e2ee6564c11e2fd841d9001a8bd592"
+table = "qcmr_cash_expense"
+page = 72
+box = [219.91, 399.04, 232.13, 404.40]
+source = "ocr"
+seen = "31.1"
+reading = "31.1"
+reason = "The crop prints 31.1, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_09_30_cash_expense_prior_year_encumbrances_m05"
+doc_sha256 = "b701e9ab971463f78596f5af73643181c9e2ee6564c11e2fd841d9001a8bd592"
+table = "qcmr_cash_expense"
+page = 72
+box = [319.14, 399.60, 328.29, 404.93]
+source = "ocr"
+seen = "5.2"
+reading = "5.2"
+reason = "The crop prints 5.2, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_09_30_cash_expense_prior_year_vouchers_payable_m05"
+doc_sha256 = "b701e9ab971463f78596f5af73643181c9e2ee6564c11e2fd841d9001a8bd592"
+table = "qcmr_cash_expense"
+page = 72
+box = [318.98, 416.29, 328.29, 421.39]
+source = "ocr"
+seen = "0.4"
+reading = "0.4"
+reason = "The crop prints 0.4, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_09_30_cash_expense_prior_year_vouchers_payable_m07"
+doc_sha256 = "b701e9ab971463f78596f5af73643181c9e2ee6564c11e2fd841d9001a8bd592"
+table = "qcmr_cash_expense"
+page = 72
+box = [384.86, 416.62, 394.05, 421.79]
+source = "ocr"
+seen = "0.0"
+reading = "0.0"
+reason = "The crop prints 0.0, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_09_30_cash_expense_prior_year_vouchers_payable_m10"
+doc_sha256 = "b701e9ab971463f78596f5af73643181c9e2ee6564c11e2fd841d9001a8bd592"
+table = "qcmr_cash_expense"
+page = 72
+box = [487.74, 416.96, 496.97, 422.14]
+source = "ocr"
+seen = "0.0"
+reading = "0.0"
+reason = "The crop prints 0.0, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_09_30_cash_expense_total_disbursements_m11"
+doc_sha256 = "b701e9ab971463f78596f5af73643181c9e2ee6564c11e2fd841d9001a8bd592"
+table = "qcmr_cash_expense"
+page = 72
+box = [514.85, 433.37, 530.94, 438.58]
+source = "ocr"
+seen = "278.8"
+reading = "278.8"
+reason = "The crop prints 278.8, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_09_30_cash_lifecycle_opening_balance_m11"
+doc_sha256 = "b701e9ab971463f78596f5af73643181c9e2ee6564c11e2fd841d9001a8bd592"
+table = "qcmr_cash_lifecycle"
+page = 72
+box = [514.69, 467.31, 530.98, 472.69]
+source = "ocr"
+seen = "248.3"
+reading = "248.3"
+reason = "The crop prints 248.3, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_09_30_cash_lifecycle_closing_balance_m11"
+doc_sha256 = "b701e9ab971463f78596f5af73643181c9e2ee6564c11e2fd841d9001a8bd592"
+table = "qcmr_cash_lifecycle"
+page = 72
+box = [514.66, 491.96, 530.48, 497.09]
+source = "ocr"
+seen = "136.1"
+reading = "136.1"
+reason = "The crop prints 136.1, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_09_30_cash_balances_general_m03"
+doc_sha256 = "b701e9ab971463f78596f5af73643181c9e2ee6564c11e2fd841d9001a8bd592"
+table = "qcmr_cash_balances"
+page = 73
+box = [257.41, 123.21, 273.89, 128.35]
+source = "ocr"
+seen = "297.3"
+reading = "297.3"
+reason = "The crop prints 297.3, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_09_30_cash_balances_general_m07"
+doc_sha256 = "b701e9ab971463f78596f5af73643181c9e2ee6564c11e2fd841d9001a8bd592"
+table = "qcmr_cash_balances"
+page = 73
+box = [382.79, 123.42, 399.23, 128.62]
+source = "ocr"
+seen = "192.4"
+reading = "192.4"
+reason = "The crop prints 192.4, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_09_30_cash_balances_general_m12"
+doc_sha256 = "b701e9ab971463f78596f5af73643181c9e2ee6564c11e2fd841d9001a8bd592"
+table = "qcmr_cash_balances"
+page = 73
+box = [552.79, 123.69, 568.95, 128.79]
+source = "ocr"
+seen = "100.2"
+reading = "100.2"
+reason = "The crop prints 100.2, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_09_30_cash_balances_community_development_m07"
+doc_sha256 = "b701e9ab971463f78596f5af73643181c9e2ee6564c11e2fd841d9001a8bd592"
+table = "qcmr_cash_balances"
+page = 73
+box = [388.14, 155.91, 401.68, 162.22]
+source = "ocr"
+seen = "(2.0)"
+reading = "(2.0)"
+reason = "The crop prints (2.0), as Textract read."
+
+[[reading]]
+id = "qcmr_2010_09_30_cash_balances_vehicle_rental_tax_m01"
+doc_sha256 = "b701e9ab971463f78596f5af73643181c9e2ee6564c11e2fd841d9001a8bd592"
+table = "qcmr_cash_balances"
+page = 73
+box = [195.54, 171.98, 204.50, 177.25]
+source = "ocr"
+seen = "5.2"
+reading = "5.2"
+reason = "The crop prints 5.2, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_09_30_cash_balances_vehicle_rental_tax_m12"
+doc_sha256 = "b701e9ab971463f78596f5af73643181c9e2ee6564c11e2fd841d9001a8bd592"
+table = "qcmr_cash_balances"
+page = 73
+box = [559.99, 172.38, 569.06, 177.61]
+source = "ocr"
+seen = "7.4"
+reading = "7.4"
+reason = "The crop prints 7.4, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_09_30_cash_balances_vehicle_rental_tax_m08"
+doc_sha256 = "b701e9ab971463f78596f5af73643181c9e2ee6564c11e2fd841d9001a8bd592"
+table = "qcmr_cash_balances"
+page = 73
+box = [423.39, 172.42, 432.54, 177.58]
+source = "ocr"
+seen = "8.0"
+reading = "8.0"
+reason = "The crop prints 8.0, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_09_30_cash_balances_housing_trust_fund_m02"
+doc_sha256 = "b701e9ab971463f78596f5af73643181c9e2ee6564c11e2fd841d9001a8bd592"
+table = "qcmr_cash_balances"
+page = 73
+box = [226.30, 205.02, 238.57, 210.33]
+source = "ocr"
+seen = "16.4"
+reading = "16.4"
+reason = "The crop prints 16.4, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_09_30_cash_balances_housing_trust_fund_m01"
+doc_sha256 = "b701e9ab971463f78596f5af73643181c9e2ee6564c11e2fd841d9001a8bd592"
+table = "qcmr_cash_balances"
+page = 73
+box = [192.36, 205.06, 204.79, 210.39]
+source = "ocr"
+seen = "16.6"
+reading = "16.6"
+reason = "The crop prints 16.6, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_09_30_cash_balances_other_funds_m01"
+doc_sha256 = "b701e9ab971463f78596f5af73643181c9e2ee6564c11e2fd841d9001a8bd592"
+table = "qcmr_cash_balances"
+page = 73
+box = [192.05, 221.69, 204.72, 226.93]
+source = "ocr"
+seen = "26.5"
+reading = "26.5"
+reason = "The crop prints 26.5, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_09_30_cash_balances_total_operating_funds_m09"
+doc_sha256 = "b701e9ab971463f78596f5af73643181c9e2ee6564c11e2fd841d9001a8bd592"
+table = "qcmr_cash_balances"
+page = 73
+box = [450.73, 238.58, 467.13, 243.80]
+source = "ocr"
+seen = "309.5"
+reading = "309.5"
+reason = "The crop prints 309.5, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_09_30_cash_balances_capital_improvement_m08"
+doc_sha256 = "b701e9ab971463f78596f5af73643181c9e2ee6564c11e2fd841d9001a8bd592"
+table = "qcmr_cash_balances"
+page = 73
+box = [418.68, 271.40, 435.14, 276.67]
+source = "ocr"
+seen = "209,5"
+reading = "209.5"
+reason = "The crop prints 209.5; Textract read its point as a comma."
+
+[[reading]]
+id = "qcmr_2010_09_30_cash_balances_total_fund_equity_m03"
+doc_sha256 = "b701e9ab971463f78596f5af73643181c9e2ee6564c11e2fd841d9001a8bd592"
+table = "qcmr_cash_balances"
+page = 73
+box = [258.67, 328.76, 274.41, 334.06]
+source = "ocr"
+seen = "585.1"
+reading = "585.1"
+reason = "The crop prints 585.1, as Textract read."
+
+[[note]]
+id = "qcmr_2010_09_30_o2_parks_and_recreation_projection_vs_adopted_blank"
+kind = "blank_cell"
+doc_sha256 = "b701e9ab971463f78596f5af73643181c9e2ee6564c11e2fd841d9001a8bd592"
+table = "qcmr_obligations"
+page = 22
+printed = "Parks and Recreation"
+value = "projection_vs_adopted"
+row = "dept=phl_dept_parks_and_recreation"
+reason = "The column of the adopted budget less the projection prints no number on this row, between rows that print one, and the S8-G build saw the blank on a 200 dpi crop of page 22 on December 18, 2026."
+
+[[note]]
+id = "qcmr_2010_09_30_o2_parks_and_recreation_projection_vs_target_blank"
+kind = "blank_cell"
+doc_sha256 = "b701e9ab971463f78596f5af73643181c9e2ee6564c11e2fd841d9001a8bd592"
+table = "qcmr_obligations"
+page = 22
+printed = "Parks and Recreation"
+value = "projection_vs_target"
+row = "dept=phl_dept_parks_and_recreation"
+reason = "The column of the target budget less the projection prints no number on this row, between rows that print one, and the S8-G build saw the blank on a 200 dpi crop of page 22 on December 18, 2026."

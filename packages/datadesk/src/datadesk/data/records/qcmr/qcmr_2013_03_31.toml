@@ -54,10 +54,10 @@ reason = "The report is a scan, so no text shows the cash pages. Page 65 prints 
 id = "qcmr_2013_03_31_cash_balances"
 doc_sha256 = "0511ea204dbaae70ad978a9d35e7906cd2b50ca603a1b7b308300b631e4a88b7"
 table = "qcmr_cash_balances"
-first = 66
+first = 65
 last = 66
 turn = 90
-reason = "The report is a scan, so no text shows the cash pages. Page 66, after cash page 1, prints the Consolidated Cash of All Funds for this period, the month-end equity of each fund. The S8-F build drew the page with this turn as OCR draws it, and on December 17, 2026 read on the drawn page that it stands upright and prints that title (docs/plans/step-08.md, shape 12 and the pages of the 26 scans)."
+reason = "The report is a scan, so no text shows the cash pages. Page 66, after cash page 1 on page 65, prints the Consolidated Cash of All Funds for this period, the month-end equity of each fund. The record names page 65 too, since its printed cutoff dates the months of page 66 and a scan's parse reads only the pages its table declares (docs/plans/step-08.md, follow-up 11 of pull request 109). The S8-F build drew the page with this turn as OCR draws it, and on December 17, 2026 read on the drawn page that it stands upright and prints that title (docs/plans/step-08.md, shape 12 and the pages of the 26 scans)."
 
 [[reading]]
 id = "qcmr_2013_03_31_district_attorney_prior_total"
@@ -91,3 +91,100 @@ source = "ocr"
 seen = "21"
 reading = "21"
 reason = "The crop prints 21, as Textract read."
+
+[[reading]]
+id = "qcmr_2013_03_31_o2_provision_for_iaff_arbitration_prior_actual"
+doc_sha256 = "0511ea204dbaae70ad978a9d35e7906cd2b50ca603a1b7b308300b631e4a88b7"
+table = "qcmr_obligations"
+page = 20
+box = [245.41, 512.31, 282.57, 517.61]
+source = "ocr"
+seen = "Award under"
+reason = "The cell holds the words Award under, part of the IAFF provision's label that runs across the number columns, and the page prints no number there, so the cell takes a null reading."
+
+[[reading]]
+id = "qcmr_2013_03_31_o2_provision_for_iaff_arbitration_ytd_target"
+doc_sha256 = "0511ea204dbaae70ad978a9d35e7906cd2b50ca603a1b7b308300b631e4a88b7"
+table = "qcmr_obligations"
+page = 20
+box = [283.86, 512.71, 303.36, 518.86]
+source = "ocr"
+seen = "appeal"
+reason = "The cell holds the word appeal, the end of the IAFF provision's label that runs across the number columns, and the page prints no number there, so the cell takes a null reading."
+
+[[reading]]
+id = "qcmr_2013_03_31_cash_expense_interfund_charges_m05"
+doc_sha256 = "0511ea204dbaae70ad978a9d35e7906cd2b50ca603a1b7b308300b631e4a88b7"
+table = "qcmr_cash_expense"
+page = 65
+box = [346.23, 317.36, 353.75, 321.78]
+source = "ocr"
+seen = "0.0"
+reading = "0.0"
+reason = "The crop prints 0.0, as Textract read."
+
+[[note]]
+id = "qcmr_2013_03_31_o2_provision_for_dc_33_contract_prior_actual_blank"
+kind = "blank_cell"
+doc_sha256 = "0511ea204dbaae70ad978a9d35e7906cd2b50ca603a1b7b308300b631e4a88b7"
+table = "qcmr_obligations"
+page = 20
+printed = "Provision for DC #33 Contract"
+value = "prior_actual"
+row = "line=provision_for_dc_33_contract"
+reason = "The column of the column prior_actual prints no number on this row, between rows that print one, and the S8-G build saw the blank on a 200 dpi crop of page 20 on December 18, 2026."
+
+[[note]]
+id = "qcmr_2013_03_31_o2_provision_for_dc_33_contract_ytd_target_blank"
+kind = "blank_cell"
+doc_sha256 = "0511ea204dbaae70ad978a9d35e7906cd2b50ca603a1b7b308300b631e4a88b7"
+table = "qcmr_obligations"
+page = 20
+printed = "Provision for DC #33 Contract"
+value = "ytd_target"
+row = "line=provision_for_dc_33_contract"
+reason = "The column of the column ytd_target prints no number on this row, between rows that print one, and the S8-G build saw the blank on a 200 dpi crop of page 20 on December 18, 2026."
+
+[[note]]
+id = "qcmr_2013_03_31_o2_provision_for_dc_33_contract_ytd_actual_blank"
+kind = "blank_cell"
+doc_sha256 = "0511ea204dbaae70ad978a9d35e7906cd2b50ca603a1b7b308300b631e4a88b7"
+table = "qcmr_obligations"
+page = 20
+printed = "Provision for DC #33 Contract"
+value = "ytd_actual"
+row = "line=provision_for_dc_33_contract"
+reason = "The column of the column ytd_actual prints no number on this row, between rows that print one, and the S8-G build saw the blank on a 200 dpi crop of page 20 on December 18, 2026."
+
+[[note]]
+id = "qcmr_2013_03_31_o2_provision_for_dc_33_contract_ytd_variance_blank"
+kind = "blank_cell"
+doc_sha256 = "0511ea204dbaae70ad978a9d35e7906cd2b50ca603a1b7b308300b631e4a88b7"
+table = "qcmr_obligations"
+page = 20
+printed = "Provision for DC #33 Contract"
+value = "ytd_variance"
+row = "line=provision_for_dc_33_contract"
+reason = "The column of the year-to-date target less the year-to-date actual prints no number on this row, between rows that print one, and the S8-G build saw the blank on a 200 dpi crop of page 20 on December 18, 2026."
+
+[[note]]
+id = "qcmr_2013_03_31_o2_provision_for_iaff_arbitration_ytd_actual_blank"
+kind = "blank_cell"
+doc_sha256 = "0511ea204dbaae70ad978a9d35e7906cd2b50ca603a1b7b308300b631e4a88b7"
+table = "qcmr_obligations"
+page = 20
+printed = "Provision for a portion of the IAFF Arbitration"
+value = "ytd_actual"
+row = "line=provision_for_iaff_arbitration"
+reason = "The column of the column ytd_actual prints no number on this row, between rows that print one, and the S8-G build saw the blank on a 200 dpi crop of page 20 on December 18, 2026."
+
+[[note]]
+id = "qcmr_2013_03_31_o2_provision_for_iaff_arbitration_ytd_variance_blank"
+kind = "blank_cell"
+doc_sha256 = "0511ea204dbaae70ad978a9d35e7906cd2b50ca603a1b7b308300b631e4a88b7"
+table = "qcmr_obligations"
+page = 20
+printed = "Provision for a portion of the IAFF Arbitration"
+value = "ytd_variance"
+row = "line=provision_for_iaff_arbitration"
+reason = "The column of the year-to-date target less the year-to-date actual prints no number on this row, between rows that print one, and the S8-G build saw the blank on a 200 dpi crop of page 20 on December 18, 2026."

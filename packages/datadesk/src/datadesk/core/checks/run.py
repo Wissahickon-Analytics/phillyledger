@@ -4,10 +4,10 @@
 edition's results, and a finding blocks the gate of its own edition alone (design section 3.2,
 change 17). It also holds the dataset's withheld records to the cells each edition prints
 (decision 23), each record of the edition's file to a parse that used it, and each corrected
-cell to a passing sum (decision 36). An edition whose
-scan waits for OCR stops alone, with ``ocr_missing``, and an edition the index holds that no
-parse gave stops alone, with ``not_parsed``. Its gate matches the acknowledgments of its own
-dataset and edition (design section 8.4).
+cell to a passing sum, and each number kept under the floor to a check that pins it (decisions
+36 and 46). An edition whose scan waits for OCR stops alone, with ``ocr_missing``, and an
+edition the index holds that no parse gave stops alone, with ``not_parsed``. Its gate matches
+the acknowledgments of its own dataset and edition (design section 8.4).
 """
 
 from collections.abc import Sequence
@@ -19,7 +19,7 @@ from checkedtables.checks.acks import Gate, match_acknowledgments
 from checkedtables.checks.dsl import CellsEqual, CheckSet
 from checkedtables.checks.engine import CheckReport, FailureKey, Outcome, run_checks
 from checkedtables.columns import ColumnSpec
-from checkedtables.records import CellReading, seen_value
+from checkedtables.records import CellReading, pinnable, seen_value
 from checkedtables.refs import Sha256
 from checkedtables.table import Finding, Severity, Table
 from datadesk.core.catalog import DatasetSpec
@@ -123,6 +123,10 @@ def check_all(parsed: Sequence[ParsedDocument], repo: RepoSnapshot) -> tuple[Che
     value among its operands. The report alone cannot find such a cell, since an `Operand` holds
     no reading kind, so the tables are read for it. It joins the report before any acknowledgment
     is matched, so no acknowledgment can cover an ``unproven_correction``.
+
+    Each number that the pinned rule keeps under the floor and that no exact check pins, as
+    `unpinned_values` tells it, is a BLOCK ``unpinned_value`` finding on its row's page, so it
+    needs a reading (decision 46). It joins the report in the same way.
 
     The gate matches the acknowledgments of each `AcksFile` of `repo` whose dataset is the
     edition's dataset and whose stem is the edition's, and none other. An acknowledgment of a
@@ -231,6 +235,7 @@ def _checked(
         *_unmatched(checks, tables, version.sha256),
         *(f for document in documents for f in _blocks(document, records.readings)),
         *unproven_corrections(tables, checks, checked),
+        *unpinned_values(documents, checked),
         *_not_parsed(spec, version, documents),
         *unindexed,
         *((*lacked, *unused_records(own, used)) if ran else ()),
@@ -360,6 +365,73 @@ def unproven_corrections(
     return tuple(found)
 
 
+def unpinned_values(
+    documents: Sequence[ParsedDocument], report: CheckReport
+) -> tuple[Finding, ...]:
+    """Return an ``unpinned_value`` finding for each number under the floor that no check pins.
+
+    The pinned rule keeps a number that OCR read under the floor, in a table whose catalog entry
+    sets a pinned floor, as `pinnable` tells it (decision 46). A PASS of a BLOCK check with a
+    bound of zero pins such a cell when it reads the cell, as its total or a part, and every
+    other cell it reads is sure: a word at or over the floor, a reading, a correction, or a cell
+    pinned the same way. Pins are taken until no check pins another cell. A WARN check, a check
+    that misses an operand, a rounded check and an acknowledged failure pin nothing, so a cell
+    that no check pins needs a reading, and two cells that one check reads and nothing else pins
+    stay unpinned, since any one wrong value printed in both could pass it. A finding is BLOCK
+    on the row's page, with the subject ``"<doc sha8>:<table id>:<row key>"`` and a message that
+    opens with the column's name.
+    """
+    faint: dict[CellAt, Finding] = {}
+    for document in documents:
+        pinned_floor = entry(document.table).pinned_floor
+        if pinned_floor is None:
+            continue
+        words = {word.ref: word for page in document.doc.pages for word in page.words}
+        for table in document.tables:
+            sha = table.doc_sha256
+            for row in table.rows:
+                for column, cell in zip(table.columns, row.cells, strict=True):
+                    if not isinstance(cell, Amount):
+                        continue
+                    own = [words[ref] for ref in cell.words if ref in words]
+                    if not pinnable(cell, own, CONFIDENCE_FLOOR, pinned_floor):
+                        continue
+                    least = min(word.confidence for word in own if word.confidence is not None)
+                    message = (
+                        f"{column.name}: no exact BLOCK check that passes pins the value"
+                        f" {cell.text!r}, which OCR read at a confidence of {least}"
+                    )
+                    subject = f"{sha[:8]}:{table.id}:{row.key}"
+                    faint[(table.id, row.key, column.name)] = Finding(
+                        Severity.BLOCK, "unpinned_value", subject, message, row.page, sha
+                    )
+    exact = [
+        frozenset((o.table, o.row, o.column) for o in (result.total, *result.parts))
+        for result in report.results
+        if result.outcome is Outcome.PASS
+        and result.severity is Severity.BLOCK
+        and result.bound == 0
+    ]
+    pinned = _pinned(exact, frozenset(faint))
+    return tuple(finding for at, finding in faint.items() if at not in pinned)
+
+
+def _pinned(exact: Sequence[frozenset[CellAt]], faint: frozenset[CellAt]) -> frozenset[CellAt]:
+    """Return the faint cells that the exact passing checks pin, taken until none pins another.
+
+    A check pins the one faint cell it reads that is not yet pinned, and pins none while it
+    reads two or more.
+    """
+    pinned: frozenset[CellAt] = frozenset()
+    while True:
+        more = frozenset(
+            cell for cells in exact if len(left := (cells & faint) - pinned) == 1 for cell in left
+        )
+        if not more:
+            return pinned
+        pinned |= more
+
+
 def _fails_as_read(
     tables: Sequence[Table],
     checks: Sequence[CheckSet],
@@ -407,7 +479,12 @@ def _blocks(document: ParsedDocument, readings: Sequence[CellReading]) -> tuple[
         finding
         for table in document.tables
         for finding in verify_cell_provenance(
-            table, document.doc, _columns(table_entry, table.era), readings, CONFIDENCE_FLOOR
+            table,
+            document.doc,
+            _columns(table_entry, table.era),
+            readings,
+            CONFIDENCE_FLOOR,
+            table_entry.pinned_floor,
         )
     )
     sha = document.version.sha256

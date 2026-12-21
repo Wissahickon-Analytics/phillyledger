@@ -1,0 +1,10 @@
+# Spellings that hold in the cash tables alone.
+
+# OCR damage on the scan of FY2008 Q2 (QCASH-Q25). The page prints "Wage, Earnings, NP Tax".
+[[alias]]
+entity = "phl_tax_wage_earnings_net_profits"
+label = "Wage. Earnings, NP Tax"
+tables = ["qcmr_cash_revenue"]
+editions = [
+  "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182",
+]

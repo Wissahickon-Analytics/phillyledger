@@ -6,6 +6,7 @@ from re import fullmatch
 
 import pytest
 from packages.datadesk.tests.fixtures.cash import RUNS
+from packages.datadesk.tests.fixtures.scans import RUNS as SCANS
 from tests.test_qcmr_cash import (
     BY_EDITION,
     DATASET,
@@ -16,6 +17,7 @@ from tests.test_qcmr_cash import (
     job,
     pages_of,
     parsed_document,
+    scan_document,
     table_of,
 )
 from tests.test_qcmr_obligations import edition_of, repo
@@ -108,6 +110,39 @@ ACKNOWLEDGED = {
     "2018-03-31": 2,
     "2024-12-31": 14,
 }
+TEXT_STEMS = {f"qcmr_{run.edition.split(':')[1].replace('-', '_')}" for run in RUNS}
+# S8-G drew each failing sum of the scans' cash pages at 300 dpi on December 18, 2026. In each
+# the printed figures disagree, and each acknowledgment's reason says what the crop prints.
+SCAN_ACKNOWLEDGED = {
+    "2007-12-31": 2,
+    "2008-03-31": 1,
+    "2008-12-31": 5,
+    "2009-09-30": 2,
+    "2009-12-31": 1,
+    "2010-03-31": 1,
+    "2010-06-30": 12,
+    "2011-06-30": 9,
+    "2012-06-30": 2,
+    "2013-03-31": 1,
+}
+# On page 70 of FY2010 Q4, Under (Over) prints the sign opposite to its caption on most lines,
+# and Business Privilege Tax and Sales Tax fit neither sign. What the column means there is the
+# owner's call, so these ten sums of the revenue grid stay open and the edition's cash waits.
+SCAN_OPEN = {
+    ("2010-06-30", "budget_adds_total_and_accruals", RowKey.of(grid="revenue", line=line))
+    for line in (
+        "business_income_receipts_tax",
+        "locally_generated_non_tax",
+        "other_governments",
+        "other_taxes",
+        "pica_other_governments",
+        "real_estate_tax",
+        "realty_transfer_tax",
+        "sales_tax",
+        "total_current_revenue",
+        "wage_earnings_net_profits",
+    )
+}
 
 
 def test_every_text_edition_misses_only_the_33_sums_of_fact_8() -> None:
@@ -148,7 +183,11 @@ def test_the_gates_of_the_50_text_editions_pass_with_the_33_acknowledgments() ->
         if result.gate.covered
     }
     assert covered == ACKNOWLEDGED
-    files = {file.stem: file for file in repo().acks if file.dataset == DATASET}
+    files = {
+        file.stem: file
+        for file in repo().acks
+        if file.dataset == DATASET and file.stem in TEXT_STEMS
+    }
     assert {stem[5:].replace("_", "-"): len(f.acknowledgments) for stem, f in files.items()} == (
         ACKNOWLEDGED
     )
@@ -157,7 +196,7 @@ def test_the_gates_of_the_50_text_editions_pass_with_the_33_acknowledgments() ->
 def test_taking_away_one_acknowledgment_stops_its_edition_and_no_other() -> None:
     editions = [edition_of(end) for end in ACKNOWLEDGED]
     documents = [parsed_document(edition, table) for edition in editions for table in TABLES]
-    files = [file for file in repo().acks if file.dataset == DATASET]
+    files = [file for file in repo().acks if file.dataset == DATASET and file.stem in TEXT_STEMS]
     taken = 0
     for file in files:
         for ack in file.acknowledgments:
@@ -188,6 +227,40 @@ def test_the_scans_of_the_cash_pages_stop_unparsed_until_their_pages_are_read() 
         assert [(f.severity, f.code, f.subject) for f in each.gate.findings] == [
             (Severity.BLOCK, "not_parsed", f"{sha8}:{table}") for table in sorted(TABLES)
         ]
+
+
+def test_the_cash_scans_pass_with_their_acks_but_fy2008_q1_q2_and_fy2010_q4() -> None:
+    documents = [
+        run_parse_job(job(run.edition, t), scan_document(run), context(run.edition, t))
+        for run in SCANS
+        for t in TABLES
+    ]
+    each = {edition.split(":")[1]: result for edition, result in checked_of(documents).items()}
+    assert len(each) == 26
+    covered = {end: len(result.gate.covered) for end, result in each.items() if result.gate.covered}
+    assert covered == SCAN_ACKNOWLEDGED
+    for end, result in each.items():
+        gate = result.gate
+        assert (gate.unused, gate.mismatched, gate.double_covered) == ((),) * 3, end
+        assert [f.subject for f in gate.findings if f.code == "unused_record"] == [], end
+    blocking = {
+        (end, failure.key.check_id, failure.key.row)
+        for end, result in each.items()
+        for failure in result.gate.blocking
+    }
+    assert blocking == SCAN_OPEN
+    stopped = {
+        end: {finding.code for finding in result.gate.findings}
+        for end, result in each.items()
+        if not result.gate.passed
+    }
+    assert stopped == {
+        "2007-09-30": {"check_all_missing"},
+        "2007-12-31": {"check_all_missing"},
+        "2010-06-30": set(),
+    }
+    files = {file.stem for file in repo().acks if file.dataset == DATASET} - TEXT_STEMS
+    assert files == {f"qcmr_{end.replace('-', '_')}" for end in SCAN_ACKNOWLEDGED}
 
 
 def checked_50_and_scans() -> tuple[CheckedEdition, ...]:
@@ -485,6 +558,26 @@ def test_page_one_closing_is_page_two_general_in_every_month_of_the_50_editions(
         ], edition
         assert {(r.outcome, r.severity) for r in results} == {(Outcome.PASS, Severity.WARN)}
         assert {(p.table.name, p.row) for r in results for p in r.parts} == {(BALANCES, GENERAL)}
+
+
+def test_page_two_of_fy2013_q4_prints_page_one_s_june_closing_as_its_general_balance() -> None:
+    (run,) = (run for run in SCANS if run.edition == edition_of("2013-06-30"))
+    documents = [
+        run_parse_job(job(run.edition, t), scan_document(run), context(run.edition, t))
+        for t in TABLES
+    ]
+    (each,) = checked_of(documents).values()
+    (june,) = (
+        r
+        for r in each.report.results
+        if r.key.check_id == CLOSING_IS_GENERAL and r.key.column == "m12"
+    )
+    assert (june.total.row, [p.row for p in june.parts]) == (CLOSING, [GENERAL])
+    assert (june.outcome, june.total.value, june.parts[0].value) == (
+        Outcome.PASS,
+        Decimal("434.3"),
+        Decimal("434.3"),
+    )
 
 
 def raised(edition: str, month: int) -> ParsedDocument:

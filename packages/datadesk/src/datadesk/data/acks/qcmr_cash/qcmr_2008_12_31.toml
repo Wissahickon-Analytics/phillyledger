@@ -1,0 +1,126 @@
+[[acknowledgment]]
+id = "qcmr-cash-fy2009-q2-current-year-appropriation-budget"
+kind = "source_arithmetic"
+reason = "On page 61, Current Year Appropriation prints 3,953.1 as its budget, and the parts the check adds (Total 3,714.8, vouchers payable 124.3, encumbrances 118.8, mergers 0.0) come to 3,957.9, a residual of -4.8. The budgets of its classes add to the 3,953.1 printed. Purchase of Services' budget falls 2.7 short of its own Total and accruals, and this Total counts 11.3 for Debt Service-Short Term, whose Total and budget print 9.3. Every operand reads on the crop as parsed."
+reviewed_by = "S8-G"
+reviewed_on = 2026-12-18
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "73ee1399b74e6cdd9d5f503683f12adb98e2cae54a9c161248a6fc727dbddb45"
+  check = "budget_adds_total_and_accruals"
+  table = "qcmr_cash_expense"
+  row = "grid=expense|line=current_year_appropriation"
+  column = "budget"
+  residual = "-4.8"
+  page = 61
+  operands = [
+    ["qcmr_cash_expense", "grid=expense|line=current_year_appropriation", "budget", "3953.1"],
+    ["qcmr_cash_expense", "grid=expense|line=current_year_appropriation", "encumbrances", "118.8"],
+    ["qcmr_cash_expense", "grid=expense|line=current_year_appropriation", "mergers", "0.0"],
+    ["qcmr_cash_expense", "grid=expense|line=current_year_appropriation", "total", "3714.8"],
+    ["qcmr_cash_expense", "grid=expense|line=current_year_appropriation", "vouchers_payable", "124.3"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-cash-fy2009-q2-prior-year-encumbrances-budget"
+kind = "source_arithmetic"
+reason = "On page 61, Prior Year Encumbrances prints 178.3 as its budget, and the parts the check adds (Total 184.2, mergers 0.0) come to 184.2, a residual of -5.9. Every operand reads on the crop as parsed."
+reviewed_by = "S8-G"
+reviewed_on = 2026-12-18
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "73ee1399b74e6cdd9d5f503683f12adb98e2cae54a9c161248a6fc727dbddb45"
+  check = "budget_adds_total_and_accruals"
+  table = "qcmr_cash_expense"
+  row = "grid=expense|line=prior_year_encumbrances"
+  column = "budget"
+  residual = "-5.9"
+  page = 61
+  operands = [
+    ["qcmr_cash_expense", "grid=expense|line=prior_year_encumbrances", "budget", "178.3"],
+    ["qcmr_cash_expense", "grid=expense|line=prior_year_encumbrances", "mergers", "0.0"],
+    ["qcmr_cash_expense", "grid=expense|line=prior_year_encumbrances", "total", "184.2"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-cash-fy2009-q2-purchase-of-services-budget"
+kind = "source_arithmetic"
+reason = "On page 61, Purchase of Services prints 1,185.8 as its budget, and the parts the check adds (Total 1,027.7, vouchers payable 46.0, encumbrances 114.8, mergers 0.0) come to 1,188.5, a residual of -2.7. Every operand reads on the crop as parsed."
+reviewed_by = "S8-G"
+reviewed_on = 2026-12-18
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "73ee1399b74e6cdd9d5f503683f12adb98e2cae54a9c161248a6fc727dbddb45"
+  check = "budget_adds_total_and_accruals"
+  table = "qcmr_cash_expense"
+  row = "grid=expense|line=purchase_of_services"
+  column = "budget"
+  residual = "-2.7"
+  page = 61
+  operands = [
+    ["qcmr_cash_expense", "grid=expense|line=purchase_of_services", "budget", "1185.8"],
+    ["qcmr_cash_expense", "grid=expense|line=purchase_of_services", "encumbrances", "114.8"],
+    ["qcmr_cash_expense", "grid=expense|line=purchase_of_services", "mergers", "0.0"],
+    ["qcmr_cash_expense", "grid=expense|line=purchase_of_services", "total", "1027.7"],
+    ["qcmr_cash_expense", "grid=expense|line=purchase_of_services", "vouchers_payable", "46.0"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-cash-fy2009-q2-current-year-appropriation-classes"
+kind = "source_arithmetic"
+reason = "On page 61, Current Year Appropriation prints 3,714.8 as its Total, and the 10 classes under it add to 3,712.7, a residual of 2.1. Debt Service-Short Term prints 9.3 as its Total where its months add to 11.3, and with 11.3 in its place the classes add to 3,714.7. Every operand reads on the crop as parsed."
+reviewed_by = "S8-G"
+reviewed_on = 2026-12-18
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "73ee1399b74e6cdd9d5f503683f12adb98e2cae54a9c161248a6fc727dbddb45"
+  check = "classes_add_up"
+  table = "qcmr_cash_expense"
+  row = "grid=expense|line=current_year_appropriation"
+  column = "total"
+  residual = "2.1"
+  page = 61
+  operands = [
+    ["qcmr_cash_expense", "grid=expense|line=current_year_appropriation", "total", "3714.8"],
+    ["qcmr_cash_expense", "grid=expense|line=advances_misc_payments_labor_obligations", "total", "22.7"],
+    ["qcmr_cash_expense", "grid=expense|line=contributions_indemnities", "total", "126.7"],
+    ["qcmr_cash_expense", "grid=expense|line=debt_service_long_term", "total", "99.0"],
+    ["qcmr_cash_expense", "grid=expense|line=debt_service_short_term", "total", "9.3"],
+    ["qcmr_cash_expense", "grid=expense|line=employee_benefits", "total", "484.4"],
+    ["qcmr_cash_expense", "grid=expense|line=interfund_charges", "total", "31.5"],
+    ["qcmr_cash_expense", "grid=expense|line=materials_equipment", "total", "76.9"],
+    ["qcmr_cash_expense", "grid=expense|line=payroll", "total", "1373.4"],
+    ["qcmr_cash_expense", "grid=expense|line=pension", "total", "461.1"],
+    ["qcmr_cash_expense", "grid=expense|line=purchase_of_services", "total", "1027.7"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-cash-fy2009-q2-debt-service-short-term-months"
+kind = "source_arithmetic"
+reason = "On page 61, Debt Service-Short Term prints 9.3 as its Total, and its twelve months add to 11.3, a residual of -2.0. Every month prints 0.0 but June's 11.3, the budget prints 9.3 too, and Current Year Appropriation counts 11.3 for the line. Every operand reads on the crop as parsed."
+reviewed_by = "S8-G"
+reviewed_on = 2026-12-18
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "73ee1399b74e6cdd9d5f503683f12adb98e2cae54a9c161248a6fc727dbddb45"
+  check = "months_add_to_total"
+  table = "qcmr_cash_expense"
+  row = "grid=expense|line=debt_service_short_term"
+  column = "total"
+  residual = "-2.0"
+  page = 61
+  operands = [
+    ["qcmr_cash_expense", "grid=expense|line=debt_service_short_term", "total", "9.3"],
+    ["qcmr_cash_expense", "grid=expense|line=debt_service_short_term", "m01", "0.0"],
+    ["qcmr_cash_expense", "grid=expense|line=debt_service_short_term", "m02", "0.0"],
+    ["qcmr_cash_expense", "grid=expense|line=debt_service_short_term", "m03", "0.0"],
+    ["qcmr_cash_expense", "grid=expense|line=debt_service_short_term", "m04", "0.0"],
+    ["qcmr_cash_expense", "grid=expense|line=debt_service_short_term", "m05", "0.0"],
+    ["qcmr_cash_expense", "grid=expense|line=debt_service_short_term", "m06", "0.0"],
+    ["qcmr_cash_expense", "grid=expense|line=debt_service_short_term", "m07", "0.0"],
+    ["qcmr_cash_expense", "grid=expense|line=debt_service_short_term", "m08", "0.0"],
+    ["qcmr_cash_expense", "grid=expense|line=debt_service_short_term", "m09", "0.0"],
+    ["qcmr_cash_expense", "grid=expense|line=debt_service_short_term", "m10", "0.0"],
+    ["qcmr_cash_expense", "grid=expense|line=debt_service_short_term", "m11", "0.0"],
+    ["qcmr_cash_expense", "grid=expense|line=debt_service_short_term", "m12", "11.3"],
+  ]

@@ -422,6 +422,16 @@ def test_load_records_reads_each_note_and_reading_beside_the_other_records_of_it
             id="a_cutoff_of_month_13",
         ),
         pytest.param(
+            CUTOFF.replace('"2007-11"', '"0000-01"'),
+            [("records_bad_value", f"{PATH}:note 1")],
+            id="a_cutoff_of_year_0",
+        ),
+        pytest.param(
+            CUTOFF.replace('"2007-11"', '"9999-12"'),
+            [("records_bad_value", f"{PATH}:note 1")],
+            id="a_cutoff_whose_month_ends_past_the_calendar",
+        ),
+        pytest.param(
             CUTOFF + CUTOFF.replace("_cutoff", "_cutoff_again").replace("2007-11", "2007-10"),
             [("records_two_cutoffs", f"{SHA}:qcmr_positions")],
             id="two_cutoffs_of_one_file_and_table",

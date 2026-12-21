@@ -1,0 +1,124 @@
+[[acknowledgment]]
+id = "qcmr-cash-fy2011-q4-estimated-revenues"
+kind = "layout_exception"
+reason = "On page 58, Estimated Revenues is not Total plus the accrual on 9 revenue lines: Business Privilege Tax 370.8 against 385.5; Locally Generated Non-tax 266.1 against 260.2; Other Taxes 97.7 against 101.1; Total PICA Other Governments 291.2 against 297.0; Real Estate Tax 488.7 against 490.1; Realty Transfer Tax 117.3 against 116.8; Sales Tax 247.5 against 248.1; Total Current Revenue 3,895.8 against 3,918.5; Total Wage, Earnings, Net Profits 1,167.0 against 1,170.1. The relation holds on Other Governments (627.6 + 157.8 = 785.3 within rounding), Interfund Transfers (35.1 + 29.1 = 64.2) and every expense line of the same page. In FY2012 Q4, FY2013 Q4 and the year ends of the text editions it holds on every line but Total Current Revenue in FY2012 Q4, FY2015 Q4 and FY2016 Q4, whose printed accrual is not the sum of its lines' accruals. So the nine lines are a fact of this page, not of year-end editions. Every operand reads on the crop as parsed."
+reviewed_by = "S8-G"
+reviewed_on = 2026-12-18
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "d508b540b176e7d5c51d219d6d60a3b5123d38fc652232ecdf6c752740df8770"
+  check = "estimate_adds_total_and_accruals"
+  table = "qcmr_cash_revenue"
+  row = "grid=revenue|line=business_income_receipts_tax"
+  column = "estimate"
+  residual = "-14.7"
+  page = 58
+  operands = [
+    ["qcmr_cash_revenue", "grid=revenue|line=business_income_receipts_tax", "estimate", "370.8"],
+    ["qcmr_cash_revenue", "grid=revenue|line=business_income_receipts_tax", "total", "385.5"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "d508b540b176e7d5c51d219d6d60a3b5123d38fc652232ecdf6c752740df8770"
+  check = "estimate_adds_total_and_accruals"
+  table = "qcmr_cash_revenue"
+  row = "grid=revenue|line=locally_generated_non_tax"
+  column = "estimate"
+  residual = "5.9"
+  page = 58
+  operands = [
+    ["qcmr_cash_revenue", "grid=revenue|line=locally_generated_non_tax", "estimate", "266.1"],
+    ["qcmr_cash_revenue", "grid=revenue|line=locally_generated_non_tax", "total", "260.2"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "d508b540b176e7d5c51d219d6d60a3b5123d38fc652232ecdf6c752740df8770"
+  check = "estimate_adds_total_and_accruals"
+  table = "qcmr_cash_revenue"
+  row = "grid=revenue|line=other_taxes"
+  column = "estimate"
+  residual = "-3.4"
+  page = 58
+  operands = [
+    ["qcmr_cash_revenue", "grid=revenue|line=other_taxes", "estimate", "97.7"],
+    ["qcmr_cash_revenue", "grid=revenue|line=other_taxes", "total", "101.1"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "d508b540b176e7d5c51d219d6d60a3b5123d38fc652232ecdf6c752740df8770"
+  check = "estimate_adds_total_and_accruals"
+  table = "qcmr_cash_revenue"
+  row = "grid=revenue|line=pica_other_governments"
+  column = "estimate"
+  residual = "-5.8"
+  page = 58
+  operands = [
+    ["qcmr_cash_revenue", "grid=revenue|line=pica_other_governments", "estimate", "291.2"],
+    ["qcmr_cash_revenue", "grid=revenue|line=pica_other_governments", "total", "297.0"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "d508b540b176e7d5c51d219d6d60a3b5123d38fc652232ecdf6c752740df8770"
+  check = "estimate_adds_total_and_accruals"
+  table = "qcmr_cash_revenue"
+  row = "grid=revenue|line=real_estate_tax"
+  column = "estimate"
+  residual = "-1.4"
+  page = 58
+  operands = [
+    ["qcmr_cash_revenue", "grid=revenue|line=real_estate_tax", "estimate", "488.7"],
+    ["qcmr_cash_revenue", "grid=revenue|line=real_estate_tax", "total", "490.1"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "d508b540b176e7d5c51d219d6d60a3b5123d38fc652232ecdf6c752740df8770"
+  check = "estimate_adds_total_and_accruals"
+  table = "qcmr_cash_revenue"
+  row = "grid=revenue|line=realty_transfer_tax"
+  column = "estimate"
+  residual = "0.5"
+  page = 58
+  operands = [
+    ["qcmr_cash_revenue", "grid=revenue|line=realty_transfer_tax", "estimate", "117.3"],
+    ["qcmr_cash_revenue", "grid=revenue|line=realty_transfer_tax", "total", "116.8"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "d508b540b176e7d5c51d219d6d60a3b5123d38fc652232ecdf6c752740df8770"
+  check = "estimate_adds_total_and_accruals"
+  table = "qcmr_cash_revenue"
+  row = "grid=revenue|line=sales_tax"
+  column = "estimate"
+  residual = "-0.6"
+  page = 58
+  operands = [
+    ["qcmr_cash_revenue", "grid=revenue|line=sales_tax", "estimate", "247.5"],
+    ["qcmr_cash_revenue", "grid=revenue|line=sales_tax", "total", "248.1"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "d508b540b176e7d5c51d219d6d60a3b5123d38fc652232ecdf6c752740df8770"
+  check = "estimate_adds_total_and_accruals"
+  table = "qcmr_cash_revenue"
+  row = "grid=revenue|line=total_current_revenue"
+  column = "estimate"
+  residual = "-22.7"
+  page = 58
+  operands = [
+    ["qcmr_cash_revenue", "grid=revenue|line=total_current_revenue", "estimate", "3895.8"],
+    ["qcmr_cash_revenue", "grid=revenue|line=total_current_revenue", "accrued", "186.9"],
+    ["qcmr_cash_revenue", "grid=revenue|line=total_current_revenue", "total", "3731.6"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "d508b540b176e7d5c51d219d6d60a3b5123d38fc652232ecdf6c752740df8770"
+  check = "estimate_adds_total_and_accruals"
+  table = "qcmr_cash_revenue"
+  row = "grid=revenue|line=wage_earnings_net_profits"
+  column = "estimate"
+  residual = "-3.1"
+  page = 58
+  operands = [
+    ["qcmr_cash_revenue", "grid=revenue|line=wage_earnings_net_profits", "estimate", "1167.0"],
+    ["qcmr_cash_revenue", "grid=revenue|line=wage_earnings_net_profits", "total", "1170.1"],
+  ]

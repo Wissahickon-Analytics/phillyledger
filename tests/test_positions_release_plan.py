@@ -332,7 +332,9 @@ def null_readings() -> list[str]:
         for file in repo().records.files
         if file.stem.startswith("qcmr_")
         for reading in file.readings
-        if isinstance(reading, ReviewedReading) and reading.reading is None
+        if reading.table == TABLE
+        and isinstance(reading, ReviewedReading)
+        and reading.reading is None
     ]
 
 

@@ -54,14 +54,17 @@ def _column(name: str, caption: str, group: str | None = None) -> ColumnSpec:
 # the first two quarters of some years. FY2026 prints the mark "(11)" in the heading over the
 # projection's two differences (QOBL-Q48).
 _OVER_UNDER = r"CURRENT\s+PROJECTION\s+(?:\(\d+\)\s+)?\(OVER\)\s+UNDER"
-_PRIOR = _column("prior_actual", r"FY\s+\d+\s+(?:UNAUDITED\s+)?ACTUAL")
+# The scan of FY2013 Q3 prints a speck after "FY 12", which OCR reads as a point.
+_PRIOR = _column("prior_actual", r"FY\s+\d+\.?\s+(?:UNAUDITED\s+)?ACTUAL")
 _YTD = (
     _column("ytd_target", r"TARGET\s+BUDGET\s+PLAN"),
     _column("ytd_actual", r"ACTUAL"),
     _column("ytd_variance", r"ACTUAL\s+\(OVER\)\s+UNDER\s+TARGET\s+BUDGET"),
 )
 _FULL_YEAR = (
-    _column("adopted", r"ORIGINAL\s+ADOPTED\s+BUDGET"),
+    # On the scan of FY2010 Q4 the "UNDER" of the year to date's difference runs a point into
+    # the lane of the adopted budget.
+    _column("adopted", r"ORIGINAL\s+(?:UNDER\s+)?ADOPTED\s+BUDGET"),
     _column("target", r"TARGET\s+BUDGET"),
     _column("projection", r"CURRENT\s+PROJECTION"),
     _column("projection_vs_adopted", r"ADOPTED\s+BUDGET", _OVER_UNDER),
@@ -117,9 +120,10 @@ def measures(era: Era, scope: Scope) -> MeasureSet:
     )
 
 
-# The digit of the sideways page number that joins a row, as "3 Office of Property Assessment"
-# in FY2020 Q3, or prints on a line of its own (risk 6).
-_LINE_NO = r"\d{1,2}"
+# The digits of the sideways page number that join a row, as "3 Office of Property Assessment"
+# in FY2020 Q3, or print on a line of their own, as "-8-" under the rows of the scan of FY2012
+# Q4, which would seed a lane of its own (risk 6).
+_LINE_NO = r"-?\d{1,2}-?"
 _DOLLAR_WORD = compile(r"\(?\d[\d,]*\)?")
 # The footnotes and the notice under the rows of a page: "(1) Includes Provision for Future
 # Labor Obligations", "(1)Managing Director - ..." in FY2026, "*Pension charges will be

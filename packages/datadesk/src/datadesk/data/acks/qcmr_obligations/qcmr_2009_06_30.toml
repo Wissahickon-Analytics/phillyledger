@@ -1,0 +1,166 @@
+[[acknowledgment]]
+id = "qcmr-obligations-fy2009-q4-employee-benefits-adopted"
+kind = "source_arithmetic"
+root = "qcmr-obligations-fy2009-employee-benefits-adopted"
+reason = "On page 18, Finance - Employee Benefits prints 1,004,944,233 as its adopted budget and 39,756,400 as its variance from it, and its ten lines add to 980,916,833 and 15,729,000, so the total holds 24,027,400 that no line prints. The page prints no further line under Employee Benefits, and its ten lines add up to the total in the target budget and the current projection. Pension Obligation Bonds prints 0 as its adopted budget. No word of the QCMR word fixtures prints 24,027,400, so the line the total holds cannot be named from the pages. The same 24,027,400 recurs in the four editions of FY2009. Every operand reads on the crop as parsed."
+reviewed_by = "S8-G"
+reviewed_on = 2026-12-18
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "dd05f1236aeb94dd0abd5eec080efee193daf95b175103213da8c1b73ca51d7b"
+  check = "components_add_up"
+  table = "qcmr_obligations"
+  row = "dept=phl_dept_finance_employee_benefits"
+  column = "adopted"
+  residual = "24027400"
+  page = 18
+  operands = [
+    ["qcmr_obligations", "dept=phl_dept_finance_employee_benefits", "adopted", "1004944233"],
+    ["qcmr_obligations", "dept=phl_dept_finance_employee_benefits|line=employee_disability", "adopted", "50472890"],
+    ["qcmr_obligations", "dept=phl_dept_finance_employee_benefits|line=fica", "adopted", "69199121"],
+    ["qcmr_obligations", "dept=phl_dept_finance_employee_benefits|line=flex_cash_payments", "adopted", "1000000"],
+    ["qcmr_obligations", "dept=phl_dept_finance_employee_benefits|line=group_legal", "adopted", "4425000"],
+    ["qcmr_obligations", "dept=phl_dept_finance_employee_benefits|line=group_life_insurance", "adopted", "7600000"],
+    ["qcmr_obligations", "dept=phl_dept_finance_employee_benefits|line=health_medical", "adopted", "385827854"],
+    ["qcmr_obligations", "dept=phl_dept_finance_employee_benefits|line=pension", "adopted", "459744000"],
+    ["qcmr_obligations", "dept=phl_dept_finance_employee_benefits|line=pension_obligation_bonds", "adopted", "0"],
+    ["qcmr_obligations", "dept=phl_dept_finance_employee_benefits|line=tool_allowance", "adopted", "100000"],
+    ["qcmr_obligations", "dept=phl_dept_finance_employee_benefits|line=unemployment_compensation", "adopted", "2547968"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "dd05f1236aeb94dd0abd5eec080efee193daf95b175103213da8c1b73ca51d7b"
+  check = "components_add_up"
+  table = "qcmr_obligations"
+  row = "dept=phl_dept_finance_employee_benefits"
+  column = "projection_vs_adopted"
+  residual = "24027400"
+  page = 18
+  operands = [
+    ["qcmr_obligations", "dept=phl_dept_finance_employee_benefits", "projection_vs_adopted", "39756400"],
+    ["qcmr_obligations", "dept=phl_dept_finance_employee_benefits|line=employee_disability", "projection_vs_adopted", "0"],
+    ["qcmr_obligations", "dept=phl_dept_finance_employee_benefits|line=fica", "projection_vs_adopted", "0"],
+    ["qcmr_obligations", "dept=phl_dept_finance_employee_benefits|line=flex_cash_payments", "projection_vs_adopted", "0"],
+    ["qcmr_obligations", "dept=phl_dept_finance_employee_benefits|line=group_legal", "projection_vs_adopted", "0"],
+    ["qcmr_obligations", "dept=phl_dept_finance_employee_benefits|line=group_life_insurance", "projection_vs_adopted", "0"],
+    ["qcmr_obligations", "dept=phl_dept_finance_employee_benefits|line=health_medical", "projection_vs_adopted", "17050000"],
+    ["qcmr_obligations", "dept=phl_dept_finance_employee_benefits|line=pension", "projection_vs_adopted", "81782342"],
+    ["qcmr_obligations", "dept=phl_dept_finance_employee_benefits|line=pension_obligation_bonds", "projection_vs_adopted", "-83103342"],
+    ["qcmr_obligations", "dept=phl_dept_finance_employee_benefits|line=tool_allowance", "projection_vs_adopted", "0"],
+    ["qcmr_obligations", "dept=phl_dept_finance_employee_benefits|line=unemployment_compensation", "projection_vs_adopted", "0"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-obligations-fy2009-q4-first-judicial-district-projection"
+kind = "source_arithmetic"
+reason = "On page 18, First Judicial District prints 108,824,593 as its current projection, and the 4 lines under it add to 108,824,592, a residual of 1. On the 300 dpi crop the whole total and the last digits of every operand read as parsed, so the printed figures leave the residual."
+reviewed_by = "S8-G"
+reviewed_on = 2026-12-18
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "dd05f1236aeb94dd0abd5eec080efee193daf95b175103213da8c1b73ca51d7b"
+  check = "components_add_up"
+  table = "qcmr_obligations"
+  row = "dept=phl_dept_first_judicial_district"
+  column = "projection"
+  residual = "1"
+  page = 18
+  operands = [
+    ["qcmr_obligations", "dept=phl_dept_first_judicial_district", "projection", "108824593"],
+    ["qcmr_obligations", "dept=phl_dept_first_judicial_district|line=common_pleas_court", "projection", "74366903"],
+    ["qcmr_obligations", "dept=phl_dept_first_judicial_district|line=municipal_court", "projection", "7920471"],
+    ["qcmr_obligations", "dept=phl_dept_first_judicial_district|line=office_of_the_exec_administrator", "projection", "21275792"],
+    ["qcmr_obligations", "dept=phl_dept_first_judicial_district|line=traffic_court", "projection", "5261426"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-obligations-fy2009-q4-first-judicial-district-projection-vs-adopted"
+kind = "source_arithmetic"
+reason = "On page 18, First Judicial District prints 5,727,610 as its variance from the adopted budget, and the 4 lines under it add to 5,727,611, a residual of -1. On the 300 dpi crop the whole total and the last digits of every operand read as parsed, so the printed figures leave the residual."
+reviewed_by = "S8-G"
+reviewed_on = 2026-12-18
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "dd05f1236aeb94dd0abd5eec080efee193daf95b175103213da8c1b73ca51d7b"
+  check = "components_add_up"
+  table = "qcmr_obligations"
+  row = "dept=phl_dept_first_judicial_district"
+  column = "projection_vs_adopted"
+  residual = "-1"
+  page = 18
+  operands = [
+    ["qcmr_obligations", "dept=phl_dept_first_judicial_district", "projection_vs_adopted", "5727610"],
+    ["qcmr_obligations", "dept=phl_dept_first_judicial_district|line=common_pleas_court", "projection_vs_adopted", "3914048"],
+    ["qcmr_obligations", "dept=phl_dept_first_judicial_district|line=municipal_court", "projection_vs_adopted", "416867"],
+    ["qcmr_obligations", "dept=phl_dept_first_judicial_district|line=office_of_the_exec_administrator", "projection_vs_adopted", "1119779"],
+    ["qcmr_obligations", "dept=phl_dept_first_judicial_district|line=traffic_court", "projection_vs_adopted", "276917"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-obligations-fy2009-q4-first-judicial-district-target"
+kind = "source_arithmetic"
+reason = "On page 18, First Judicial District prints 108,824,593 as its target budget, and the 4 lines under it add to 108,824,592, a residual of 1. On the 300 dpi crop the whole total and the last digits of every operand read as parsed, so the printed figures leave the residual."
+reviewed_by = "S8-G"
+reviewed_on = 2026-12-18
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "dd05f1236aeb94dd0abd5eec080efee193daf95b175103213da8c1b73ca51d7b"
+  check = "components_add_up"
+  table = "qcmr_obligations"
+  row = "dept=phl_dept_first_judicial_district"
+  column = "target"
+  residual = "1"
+  page = 18
+  operands = [
+    ["qcmr_obligations", "dept=phl_dept_first_judicial_district", "target", "108824593"],
+    ["qcmr_obligations", "dept=phl_dept_first_judicial_district|line=common_pleas_court", "target", "74366903"],
+    ["qcmr_obligations", "dept=phl_dept_first_judicial_district|line=municipal_court", "target", "7920471"],
+    ["qcmr_obligations", "dept=phl_dept_first_judicial_district|line=office_of_the_exec_administrator", "target", "21275792"],
+    ["qcmr_obligations", "dept=phl_dept_first_judicial_district|line=traffic_court", "target", "5261426"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-obligations-fy2009-q4-first-judicial-district-ytd-target"
+kind = "source_arithmetic"
+reason = "On page 18, First Judicial District prints 108,824,593 as its year-to-date target, and the 4 lines under it add to 108,824,592, a residual of 1. On the 300 dpi crop the whole total and the last digits of every operand read as parsed, so the printed figures leave the residual."
+reviewed_by = "S8-G"
+reviewed_on = 2026-12-18
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "dd05f1236aeb94dd0abd5eec080efee193daf95b175103213da8c1b73ca51d7b"
+  check = "components_add_up"
+  table = "qcmr_obligations"
+  row = "dept=phl_dept_first_judicial_district"
+  column = "ytd_target"
+  residual = "1"
+  page = 18
+  operands = [
+    ["qcmr_obligations", "dept=phl_dept_first_judicial_district", "ytd_target", "108824593"],
+    ["qcmr_obligations", "dept=phl_dept_first_judicial_district|line=common_pleas_court", "ytd_target", "74366903"],
+    ["qcmr_obligations", "dept=phl_dept_first_judicial_district|line=municipal_court", "ytd_target", "7920471"],
+    ["qcmr_obligations", "dept=phl_dept_first_judicial_district|line=office_of_the_exec_administrator", "ytd_target", "21275792"],
+    ["qcmr_obligations", "dept=phl_dept_first_judicial_district|line=traffic_court", "ytd_target", "5261426"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-obligations-fy2009-q4-first-judicial-district-ytd-variance"
+kind = "source_arithmetic"
+reason = "On page 18, First Judicial District prints (477,154) as its year-to-date variance, and the 4 lines under it add to (477,155), a residual of 1. On the 300 dpi crop the whole total and the last digits of every operand read as parsed, so the printed figures leave the residual."
+reviewed_by = "S8-G"
+reviewed_on = 2026-12-18
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "dd05f1236aeb94dd0abd5eec080efee193daf95b175103213da8c1b73ca51d7b"
+  check = "components_add_up"
+  table = "qcmr_obligations"
+  row = "dept=phl_dept_first_judicial_district"
+  column = "ytd_variance"
+  residual = "1"
+  page = 18
+  operands = [
+    ["qcmr_obligations", "dept=phl_dept_first_judicial_district", "ytd_variance", "-477154"],
+    ["qcmr_obligations", "dept=phl_dept_first_judicial_district|line=common_pleas_court", "ytd_variance", "-50016"],
+    ["qcmr_obligations", "dept=phl_dept_first_judicial_district|line=municipal_court", "ytd_variance", "-24662"],
+    ["qcmr_obligations", "dept=phl_dept_first_judicial_district|line=office_of_the_exec_administrator", "ytd_variance", "-459242"],
+    ["qcmr_obligations", "dept=phl_dept_first_judicial_district|line=traffic_court", "ytd_variance", "56765"],
+  ]
