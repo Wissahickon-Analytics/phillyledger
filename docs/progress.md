@@ -537,7 +537,21 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   in 46,396 rows, `bib_obligation_history`'s 19 in 26,852, `qcmr_cash`'s 74 in 48,133,
   `qcmr_obligations`' 74 in 58,164 and `qcmr_personal_services`' 75 in 153,494. It leaves out the
   five FY2008 gates of decision 48, and it counts 12 null readings in Table O-2 and 80 in Table
-  O-3. The owner's 43 signed cells are among those and wait for the next release.
+  O-3. The owner's 43 signed cells are among those, and release `2026.12.22` fills them.
+- **Release `2026.12.22`** (December 21, 2026), the first that holds the owner's 43 signed cells of
+  Tables O-2 and O-3. After Astra's review of the 43 he was asked "Do you want me to publish
+  release `2026.12.22` with the 43 values, or not yet?" and answered "Yes". `datadesk release
+  2026.12.22 --publish --accept-diff 5eb5bbac…` ran at `69ad904` on top of `2026.12.21` and
+  printed 43 values changed and nothing added or removed, then "released 2026.12.22: the pointer
+  names it". It took 548 seconds. Read back: the release bucket holds 17 files under
+  `releases/2026.12.22/`, `manifest.json` `a38a085d`, `SHA256SUMS` `89d6d4d5` and three files for
+  each of five datasets, and `SHA256SUMS` agrees with their bytes. The archive bucket holds the
+  same bytes under `releases/2026.12.22/staged/`. `releases/latest.json` names `2026.12.22` and
+  manifest `a38a085d`, and the six earlier releases stay. The nine files of P-1, cash and the
+  Budget in Brief are the bytes of `2026.12.21`. The 43 values that differ are the 43 he signed. On
+  774 other rows of O-2 and O-3 the proof, the check ids or the acknowledgment ids changed and
+  the value did not, since a sum that lacked one of the 43 now runs. The release still leaves out
+  the five FY2008 gates of decision 48, and it counts 2 null readings in Table O-2 and 47 in O-3.
 - **The archive bucket from a worktree** (November 24, 2026, step 3, S3-E). The archive bucket
   on R2 holds the 76 QCMR reports from FY2008 Q1 to FY2026 Q4, each under
   `pdf/<sha[:2]>/<sha>.pdf`, and `index.jsonl` lists them. S7-A's run added the 56 before
