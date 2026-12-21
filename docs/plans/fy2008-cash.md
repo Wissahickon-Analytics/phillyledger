@@ -1,11 +1,11 @@
 # The owner's readings of 169 scanned cells, and the cash tables of FY2008 Q1 and Q2
 
 This plan takes a Plan run and Codex's review of the plan (`docs/plans/README.md`, "Which track
-a step runs on"). Its diff changes published values, two cash checks and one rule of the kit's
-check engine, so the light track does not fit. Design section 15 has no entry for it, so the
-plan holds its own check table. Its design changes are recorded in `docs/deviations/step-08.md`.
-It builds on pull request 119 (`docs/plans/signed-scan-cells.md`) and uses that plan's rule for
-a correction as built.
+a step runs on"). Its diff changes published values, the gate's rule for a correction, two cash
+checks and one rule of the kit's check engine, so the light track does not fit. Design section
+15 has no entry for it, so the plan holds its own check table. Its design changes are recorded
+in `docs/deviations/step-08.md`. It builds on pull request 119
+(`docs/plans/signed-scan-cells.md`) and tightens that plan's rule for a correction (shape 0).
 
 Decision 48 holds five gates of the FY2008 scans. Two are the cash tables of FY2008 Q1 and Q2,
 which stop on `check_all_missing`, since 169 of their cells have a null reading. On December 21,
@@ -14,6 +14,10 @@ O-3 in FY2008 Q1 and one of Table O-2 in FY2008 Q2. `docs/evidence/signed/fy2008
 lists them. This plan records 167 of them, writes two acknowledgments, lets two cash totals be
 checked where a line prints nothing, and releases the two cash tables. Five cash cells keep
 their null readings: the three he left blank, and two he signed that no rule can record yet.
+
+These are the first corrections under a sum with a tolerance. Pull request 119 left three
+follow-ups for that: its second and third, two gaps of the gate, and its tenth, what such a sum
+proves. This plan settles them before it writes a record (fact 11, shape 0).
 
 ## The owner's decision
 
@@ -171,7 +175,54 @@ misses by at his value and at the scan's, and its bound.
     holds 11.6, 23.6, 3.6, 5.6 and 27.0 for the five cells that stay null, and 299.6 and 231.6
     for A152 and A153, as he signed them.
 
+11. **Two gaps of the gate** (follow-ups 2 and 3 of pull request 119). The gate tries each
+    corrected cell alone with the value OCR read, so two corrections that one sum reads can
+    prove each other: 63 read as 53 and 10 read as 20 under a total of 73 give no finding. And
+    it takes a text that reads as no number to fail every check, so any `PASS` proves its
+    correction: with A111 recorded as 3,810.2 in place of 3,810.1, today's gate has no
+    finding. The follow-up's own example does not hold in a cash column, where `6.1‡` lexes as
+    6.1 with its mark and the gate stops it. The gap there is a text such as `6.1%‡`, which
+    reads as no number. No cash cell of the 26 scans prints a mark or a percent sign, of
+    15,672 with words. With both gaps closed as shape 0 closes them, none of the 49
+    corrections on this branch and none of this plan's 19 changes its outcome, and the gate
+    and the report are equal to today's in each of the 17 pairs of edition and dataset that
+    hold a correction or a cash table of FY2008 Q1 or Q2. Each of the 19 has a proof that
+    reads no other corrected cell. Of the 36 results that refute a scan's value for the 19,
+    5 read a second corrected cell: A024 with A030, A129 with A136, and A152 with A153. For
+    the 49 it is 11 of 47. A third rule was measured and left out: reading the value OCR read
+    as `correction_ok` reads `seen` changes no record once shape 0 is in.
+
 ## The shapes
+
+**Shape 0, what proves a correction** (`datadesk/core/checks/run.py`). A pass under a tolerance
+refutes a value and picks none (fact 2). The value of a cash correction is the owner's reading,
+and its sum shows that the scan's value cannot stand while the sum's other cells are right. So
+the gate asks two things more of a proof.
+
+- A text that reads as no number leaves nothing to refute. A `PASS` proves such a cell only
+  when its bound is zero, which one value of the cell passes, or when the correction keeps
+  every digit OCR saw (`correction_keeps_digits`).
+- A `PASS` proves a corrected cell only when no other corrected cell it reads needs a sum. Two
+  corrections that one sum reads each need a proof of their own. The exact pass that lets a
+  corrected part of a failing `WARN` sum stand is held to the same two rules.
+
+`unproven_corrections` keeps its signature. `_fails_as_read` gives way to a function that
+returns the results in place of a `bool`, so the gate can see which cells each proof reads:
+
+```python
+def _refuting(
+    tables: Sequence[Table],
+    checks: Sequence[CheckSet],
+    at: CellAt,
+    cell: Amount,
+    passing: Sequence[Result],
+) -> tuple[Result, ...]: ...
+```
+
+The three messages of today stay. Two are added: "no exact passing check reads", for a text
+that reads as no number, and "each check that proves it reads another corrected cell beside".
+A wider rule, which lets a proof read a cell that an exact pass of its own proves, as `_pinned`
+takes its pins, is left out until a cell needs it: none of the 68 does.
 
 **Shape 1, a part the scan could not read** (`checkedtables/checks/engine.py`). `_term_parts`
 drops a `PlusIfPrinted` part with no value unless its cell is `Unreadable`. The page prints a
@@ -235,12 +286,15 @@ One pull request owns every clause. `CELLS` is `docs/evidence/signed/fy2008_cash
 
 | Clause | What it says | The test that proves it |
 | --- | --- | --- |
+| G1 | A text that reads as no number is proven only by an exact pass or by its kept digits. | In `packages/datadesk/tests/core/test_check_run.py`: `test_a_text_that_reads_as_no_number_needs_an_exact_pass_or_its_digits`: `3.810.1` corrected to 3,870.1 under a `PerOperand(0.1)` sum that passes is an `unproven_correction`, and corrected to 3,810.1 it is none; `,` corrected to 0 is none under an exact sum and one under the `PerOperand` sum. `test_a_percent_sign_and_a_mark_hide_no_value_from_the_gate`: `6.1%‡` corrected to 6.7, under a `PerOperand` sum that passes with 6.1 and with 6.7, is an `unproven_correction`. |
+| G2 | Two corrections that one sum reads do not prove each other. | In the same file: `test_two_corrections_in_one_sum_do_not_prove_each_other`: 63 as 53 and 10 as 20 under an exact total of 73 are two findings; with a row sum that refutes 63 the first is none and the second is still one; with a row sum for each, neither is. `test_an_exact_pass_over_two_corrections_lets_no_part_of_a_failing_warn_sum_stand`. |
+| G3 | No correction on the branch loses its proof. | Pass with no edit of a record or of an expected finding: `test_the_gates_of_the_twelve_editions_pass_with_the_signed_cells` and `test_each_signed_cell_that_changes_a_digit_has_an_exact_pass` in `tests/test_signed_cells.py`, the tests of `tests/test_positions_checks.py` and `tests/test_cash_checks.py` that name an `unproven_correction`, and the correction tests of `packages/datadesk/tests/core/test_check_run.py`. |
 | F1 | A part that adds if printed is left out when blank and is a missing operand when unreadable. | In `packages/checkedtables/tests/test_check_engine.py`: `test_an_unreadable_part_that_adds_if_printed_is_a_missing_operand`, a `ColumnSum` whose `PlusIfPrinted` part is `Unreadable`, once over a total its other parts add to and once not, each `MISSING_OPERAND`. `test_a_plus_if_printed_part_with_no_value_is_dropped` passes with no edit. |
 | F2 | The kit's shape does not change. | Pass with no edit, in `packages/checkedtables/tests/test_library_shape.py`: `test_kit_dataclass_fields_are_pinned`, `test_closed_lists_are_pinned` and `test_no_bool_parameters_and_at_most_four`. |
 | F3 | Each of the two totals adds the lines its table gives it as children, and leaves out one that prints nothing. | In `tests/test_cash_checks.py`: `test_the_parts_of_the_two_totals_are_the_table_s_own_children`, over every cash table of the fixtures: the keys shape 2 lists that the table holds are the rows whose parent is the total and whose additivity is `ADDITIVE` or `COMPONENT`. `test_a_total_leaves_out_a_line_that_prints_nothing`: on FY2008 Q2, `disbursements_add_up` of December and February is a `PASS` of two parts, 278.1 + 21.5 and 226.8 + 4.8. `test_a_total_waits_for_a_line_no_reader_could_read`: with the null reading of A148 put back in a copy of the records, which is the August cell of Prior Year Vouchers Payable on page 68 of FY2008 Q2, 46.3, `disbursements_add_up` of August is `MISSING_OPERAND` and never a `FAIL`. |
 | F4 | The two totals run 134 more times in ten published scans, each a pass, and no other result of a published edition changes. | `test_the_two_totals_run_where_a_line_prints_nothing` in `tests/test_cash_checks.py`: over the 74 editions, 962 `PASS` of each check and no `MISSING_OPERAND`, with 14 and 120 of them in the ten editions from FY2008 Q3 to FY2010 Q4 where the engine as it was gives `MISSING_OPERAND`. `test_every_text_edition_misses_only_the_33_sums_of_fact_8` and `test_the_gates_of_the_50_text_editions_pass_with_the_33_acknowledgments` pass with no edit. |
 | F5 | The 167 records are the owner's, each where its null reading stood, and no other line of the two files changed. | In a new `tests/test_fy2008_cash_cells.py`, which reads the records alone and runs in CI: `test_the_signed_cells_are_the_owner_s_167` requires of each row of `CELLS` but A056 and A107 its record by id, kind, `seen` and reading, with `read_by` and `read_on` on a correction. `test_each_signed_record_stands_where_its_null_reading_stood` requires the id, sha, table, page and box of the null reading at `69ad904`. `test_the_five_open_cells_keep_their_null_readings`. `test_the_rest_of_the_two_records_files_is_as_it_was` pins the sha of each file less the 167 records. `test_each_correction_says_which_sum_proves_it`. |
-| F6 | Each correction is proven by the sum the list names, and none is unproven. | On the fixtures, in `tests/test_fy2008_cash_cells.py`: `test_each_correction_is_proven_by_the_sum_the_list_names` requires of each of the 19 the result `CELLS` names as a `PASS` of severity `BLOCK` with its residual and bound, and a failure of that check with the value OCR read. `test_no_correction_of_the_two_editions_is_unproven`: no `unproven_correction` on the cash tables of the two editions, on Table O-3 of FY2008 Q1 or on Table O-2 of FY2008 Q2. |
+| F6 | Each correction is proven by the sum the list names, and none is unproven. | On the fixtures, in `tests/test_fy2008_cash_cells.py`: `test_each_correction_is_proven_by_the_sum_the_list_names` requires of each of the 19 the result `CELLS` names as a `PASS` of severity `BLOCK` with its residual and bound, a failure of that check with the value OCR read, and no other corrected cell among the cells it reads. For A030, A111 and P09, whose text reads as no number, it requires kept digits or a bound of zero in place of the failure. `test_no_correction_of_the_two_editions_is_unproven`: no `unproven_correction` on the cash tables of the two editions, on Table O-3 of FY2008 Q1 or on Table O-2 of FY2008 Q2. |
 | F7 | The two failures of FY2008 Q2 are the page's, and the acknowledgments cover them. | `test_the_two_totals_of_fy2008_q2_miss_their_parts_as_the_page_prints_them` in `tests/test_fy2008_cash_cells.py`: the two failures of fact 7 by check, row, column, residual, bound and operands, each covered by its acknowledgment of shape 4, and a `PASS` of `months_add_to_total` on each total row. In `tests/test_cash_checks.py`, `SCAN_ACKNOWLEDGED["2007-12-31"]` becomes 4. |
 | F8 | The cash gates of FY2008 Q1 and Q2 pass, and every other gate stands as it stood. | `test_the_cash_scans_pass_with_their_acks_but_fy2008_q1_and_q2` in `tests/test_cash_checks.py` becomes `test_the_cash_scans_pass_with_their_acks`, with no edition stopped. In `tests/test_qcmr_names.py`, `BLOCKED` holds Table O-2 of FY2008 Q1 and Q2 alone. `test_every_edition_of_the_fixtures_releases_but_the_four_held_gates` in `tests/test_qcmr_release_plan.py` becomes `test_every_edition_of_the_fixtures_releases_but_the_two_held_gates`. `test_the_gate_of_table_o2_of_fy2008_q2_stops_as_before_less_one_finding` in `tests/test_fy2008_cash_cells.py`: `heading_mismatch` and the three open failures of fact 6, and no `check_all_missing`. `test_each_held_report_passes_its_gate` in `tests/test_held_reports.py` holds the gates of the held reports. |
 | F9 | The release holds each signed value, marked, and each open cell as a null row. | In `tests/test_fy2008_cash_cells.py`, on the rows the plan's Parquet file and CSV file each read back: `test_the_rows_of_the_signed_cells_carry_their_value_and_their_record` requires of each of the 166 rows of the two cash editions and of P42 and P44 its value, the text Textract read as `printed`, `reading` as reviewed or corrected, and its record's id as `review_id`. `test_the_rows_of_the_signed_cells_carry_their_proof` requires `unchecked` of A015 and A054, `acknowledged` of A112, A115 and A154, and `arithmetic` of each other. `test_the_five_open_cells_are_null_rows`. `test_table_o2_of_fy2008_q2_releases_no_row`, so P09 reaches no file. |
@@ -262,12 +316,14 @@ scanned cells and the cash tables of FY2008 Q1 and Q2`. It is stacked on
 `step-08/m-signed-cells` with `gh stack` while pull request 119 is open, and on `main` once that
 has landed. This plan and its list are its first commit. One Build session on Opus builds it,
 tests first, and Codex verifies and reviews it with `codex-review pr fy2008-cash <base>`. Its
-commits go in this order, each with the gates passing: the kit's rule (shape 1, F1 and F2), the
-two totals with every pin they move (shape 2, F3 and F4), then the records, the
-acknowledgments and the notes with every pin they move (shapes 3 to 5).
+commits go in this order, each with the gates passing: the gate's rule (shape 0, G1 to G3), the
+kit's rule (shape 1, F1 and F2), the two totals with every pin they move (shape 2, F3 and F4),
+then the records, the acknowledgments and the notes with every pin they move (shapes 3 to 5).
 
 Files it may touch:
 
+- `packages/datadesk/src/datadesk/core/checks/run.py` and
+  `packages/datadesk/tests/core/test_check_run.py`.
 - `packages/checkedtables/src/checkedtables/checks/engine.py`, the docstring of `PlusIfPrinted`
   in `checks/dsl.py`, and `packages/checkedtables/tests/test_check_engine.py`.
 - `packages/datadesk/src/datadesk/core/tables/qcmr_cash.py`.
@@ -331,6 +387,9 @@ and entities alone, so it lists none of these, and the three files of `qcmr_cash
 
 These sentences change in the same pull request.
 
+- `docs/design.md`, clause 4 of section 16.4 and the comment on `unproven_corrections` in
+  section 8: the two rules of shape 0, and what a pass under a tolerance proves. The sentence
+  "a text that reads as no number fails every check" goes.
 - `docs/design.md`, section 8.2 item 3: a `PlusIfPrinted` operand with no value is dropped
   unless its cell is `Unreadable`, which is a missing operand.
 - `docs/design.md`, section 16. A row for decision 50 holds the questions and the answers of
@@ -338,12 +397,15 @@ These sentences change in the same pull request.
   answered, which 167 are records, which two wait and why. His answer to the questions below
   goes in the same row with the hub's words. The row of decision 48 stands, and the new row
   says that three of its five gates are still held.
-- The docstrings of `PlusIfPrinted`, `_term_parts`, `revenue_checks` and `expense_checks`, and
-  the comment on `_sparse_blank` that names `PlusIfPrinted`.
+- The docstrings of `unproven_corrections` and `check_all`, and of `PlusIfPrinted`,
+  `_term_parts`, `revenue_checks` and `expense_checks`, and the comment on `_sparse_blank` that
+  names `PlusIfPrinted`.
 - `docs/deviations/step-08.md`: an entry for shapes 1 and 2 with the counts of fact 3, an entry
   for the two cells that wait, and the calls below under "The calls the owner may overturn".
-- `docs/followups.md`: the five open cells with what each needs, and the May cell of fact 8.
-- `docs/plan-notes.md`: for the plan of the rule of question 3, the measurements of fact 5.
+- `docs/followups.md`: the five open cells with what each needs, the May cell of fact 8, and
+  follow-ups 2, 3 and 10 of pull request 119 as closed.
+- `docs/plan-notes.md`: for the plan of the rule of question 3, the measurements of fact 5. The
+  note "A correction and a sum with a tolerance" goes, since shape 0 answers it.
 - `docs/progress.md`: step 8's row, the release, and the three gates decision 48 still holds.
 
 ## Questions for the owner
@@ -376,6 +438,12 @@ assume a yes to the first two.
 
 ## Calls the owner may overturn
 
+- **A cash correction is his reading, and its sum proves only that the scan's value is
+  wrong.** Under the rounding a cash sum allows, between 3 and 13 values pass in place of each
+  of the 17 (fact 2). He was told that a check proves these cells, and not this limit.
+- **The gate asks more of a correction** (shape 0). It refuses none on the branch. In a cash
+  column, a text that reads as no number can now take a correction only if it keeps its
+  digits.
 - **A056 and A107 keep their null readings in this release**, though he signed both. They wait
   for the rule of question 3.
 - **The two totals leave out a line that prints nothing** (shape 2), and a part no reader could
@@ -399,6 +467,9 @@ assume a yes to the first two.
 
 ## Risks to probe
 
+0. **A cell that shape 0 stops.** Fact 11 measured the two rules with a patch in memory, on the
+   records of this branch and of this plan. If a record is refused as built, the build stops
+   and reports the record and the sums around it. It does not widen the rule.
 1. **The parts of the two totals in every era.** Fact 3 measured them on 152 table instances
    with a patch in memory. F3 holds them as built. If a fixture's table holds a child that
    shape 2 does not list, the list gains it, and the pull request says so.
