@@ -1452,14 +1452,17 @@ code that finds a table's pages by its header band must work on the FY2022-on QC
 have a text layer. For older reports, above all the scans, a record names the pages instead. The
 parser then skips the search, and `plan_parse` sends only the declared pages of a scan to OCR
 (`ocr_pages`, section 3.2). A wrong range is caught by the row schema and the checks, as any
-other misread would be. An unused record blocks, like every record.
+other misread would be. An unused record blocks, like every record. From step 8 (S8-F) each of
+the 26 scanned QCMR reports also declares the two pages of Table O-2 and its two cash pages, one
+record for each table, 104 pages beside Table P-1's 52, and each table waits for its own pages
+alone.
 
 `turn` exists because a scan has no glyph whose matrix could say which way its page lies
 (`docs/plans/step-07.md`, fact 18). It is the clockwise quarter turns that set the page upright
 as pdfium draws it with the file's `/Rotate` applied, so the page's frame is `/Rotate` plus
-`turn`, modulo 360. A person reads it from the drawn page. FY2011 Q2 pages 34 and 35 hold
-`/Rotate 270` and lie on their side as drawn, so their turn is 90 and their frame is 0, the
-page drawn with no rotation. A page with glyphs takes its frame from them (section 4), so a
+`turn`, modulo 360. It is read by eye from the page drawn with that turn. FY2011 Q2 pages 34
+and 35 hold `/Rotate 270` and lie on their side as drawn, so their turn is 90 and their frame is
+0, the page drawn with no rotation. A page with glyphs takes its frame from them (section 4), so a
 record's turn applies to a page with no glyph alone, and `render` refuses any turn but
 `Turn.NONE` on a page with glyphs, so a turn is never silently passed over.
 
@@ -4263,7 +4266,8 @@ documents for `AnalyzeDocument` (step 7, S7-D).
 def extract_words(store: ObjectStore, pdf: PdfReader, cache: LocalCache,
                   jobs: Sequence[WordJob]) -> None: ...
     # for each job, pdf.words of store.get(pdf_key(job.doc_sha256)), encoded and put under
-    # job.cache_key; reads no cache entry; ValueError before any read when a job's source is
+    # job.cache_key, each read tried up to three times while it raises EffectError (S8-F,
+    # 73-10); reads no cache entry; ValueError before any read when a job's source is
     # not TEXT_LAYER, since the reader reads the text layer alone; IntegrityError, before the
     # reader reads them, when the bytes under the key have another sha
 def merged_document(cache: LocalCache, keys: Sequence[WordKey]) -> Document: ...
@@ -6409,7 +6413,7 @@ One suite per port, run against the fake and the real adapter:
 | `ObjectStore` | dict store | S3 API via MinIO. The real half reads its target from `DATADESK_CONTRACT_S3_ENDPOINT_URL`, `DATADESK_CONTRACT_S3_ACCESS_KEY_ID`, `DATADESK_CONTRACT_S3_SECRET_ACCESS_KEY` and `DATADESK_CONTRACT_S3_BUCKET`, and skips with a message naming them when one is unset, as in CI |
 | `Http` | replays recorded responses | `http_saved` on a folder the test writes, every commit; from step 13, one phila.gov listing, nightly |
 | `PdfReader` | none needed | `page1_text`, `words` and `render` on PDFs the test builds: a text page, an image page, pages with a box the libraries cannot read or a rotation that is not an integer, a text layer with bold words in two sizes, drawn lines with thin and thick rects, a page turned by `/Rotate 90`, pages whose glyphs run up the page on `/Rotate` 0 and 270 and down it on `/Rotate` 0, which read as the same page with `/Rotate` set to the frame and render like it outside the word boxes, pages with two, half or more than half of their glyphs turned, or with none, and a page with no glyph drawn with each turn, which draws as the page with `/Rotate` set to its frame, `/Rotate 270` with a quarter turn among them |
-| `OcrService` | returns archived responses, keyed by the page's PNG | the first of the 52 declared pages of step 7, through `run_ocr`, archived in the archive bucket. It skips with a message that names the four `DATADESK_R2_*` and three `DATADESK_TEXTRACT_*` variables when one is unset, as in CI, and with one that names `DATADESK_CONTRACT_TEXTRACT_SPEND` unless that variable is `1`. Only the run the owner approves sets it, on its command line: `DATADESK_CONTRACT_TEXTRACT_SPEND=1 uv run --env-file .env pytest packages/datadesk/tests/shell/test_ocr_service_contract.py`. It reads the archived envelope instead of calling Textract when the page's key holds one |
+| `OcrService` | returns archived responses, keyed by the page's PNG | the first page that a `TablePages` record of Table P-1 declares, one of the 52 of step 7, through `run_ocr`, archived in the archive bucket. It skips with a message that names the four `DATADESK_R2_*` and three `DATADESK_TEXTRACT_*` variables when one is unset, as in CI, and with one that names `DATADESK_CONTRACT_TEXTRACT_SPEND` unless that variable is `1`. Only the run the owner approves sets it, on its command line: `DATADESK_CONTRACT_TEXTRACT_SPEND=1 uv run --env-file .env pytest packages/datadesk/tests/shell/test_ocr_service_contract.py`. It reads the archived envelope instead of calling Textract when the page's key holds one |
 | `GitHost` | records the plan | a sandbox repository, before release |
 | `LocalCache` | dict | temp directory |
 

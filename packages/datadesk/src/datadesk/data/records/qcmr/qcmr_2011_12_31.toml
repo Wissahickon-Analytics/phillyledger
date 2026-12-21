@@ -14,6 +14,51 @@ last = 39
 turn = 90
 reason = "The report is a scan, so no text shows the TABLE P-1 band. Each page prints the title of Table P-1 for this period, and a person read the pages and their turn from the drawn pages on December 5, 2026 (docs/plans/step-07.md, facts 5 and 18)."
 
+[[table_pages]]
+id = "qcmr_2011_12_31_o2"
+doc_sha256 = "b24c7ba1f7ece0fc3f64b9bdcaba5881e300a9f5ee60c0366152384c6b929a8e"
+table = "qcmr_obligations"
+first = 21
+last = 22
+turn = 90
+reason = "The report is a scan, so no text shows Table O-2. Pages 21 and 22 print the title of Table O-2, the Departmental Obligations Summary of the General Fund, for this period, between Table O-1 on page 20 and the first page of Table O-3 on page 23. The S8-F build drew each page with this turn as OCR draws it, and on December 17, 2026 read on the drawn page that it stands upright and prints that title (docs/plans/step-08.md, shape 12 and the pages of the 26 scans)."
+
+[[table_pages]]
+id = "qcmr_2011_12_31_cash_revenue"
+doc_sha256 = "b24c7ba1f7ece0fc3f64b9bdcaba5881e300a9f5ee60c0366152384c6b929a8e"
+table = "qcmr_cash_revenue"
+first = 72
+last = 72
+turn = 90
+reason = "The report is a scan, so no text shows the cash pages. Page 72 prints the Cash Flow Projections of the General Fund for this period, whose first grid holds the receipts of each month. The S8-F build drew the page with this turn as OCR draws it, and on December 17, 2026 read on the drawn page that it stands upright and prints that title (docs/plans/step-08.md, shape 12 and the pages of the 26 scans)."
+
+[[table_pages]]
+id = "qcmr_2011_12_31_cash_expense"
+doc_sha256 = "b24c7ba1f7ece0fc3f64b9bdcaba5881e300a9f5ee60c0366152384c6b929a8e"
+table = "qcmr_cash_expense"
+first = 72
+last = 72
+turn = 90
+reason = "The report is a scan, so no text shows the cash pages. Page 72 prints the Cash Flow Projections of the General Fund for this period, whose second grid holds the disbursements of each month. The S8-F build drew the page with this turn as OCR draws it, and on December 17, 2026 read on the drawn page that it stands upright and prints that title (docs/plans/step-08.md, shape 12 and the pages of the 26 scans)."
+
+[[table_pages]]
+id = "qcmr_2011_12_31_cash_lifecycle"
+doc_sha256 = "b24c7ba1f7ece0fc3f64b9bdcaba5881e300a9f5ee60c0366152384c6b929a8e"
+table = "qcmr_cash_lifecycle"
+first = 72
+last = 72
+turn = 90
+reason = "The report is a scan, so no text shows the cash pages. Page 72 prints the Cash Flow Projections of the General Fund for this period, whose last lines carry the balance from month to month. The S8-F build drew the page with this turn as OCR draws it, and on December 17, 2026 read on the drawn page that it stands upright and prints that title (docs/plans/step-08.md, shape 12 and the pages of the 26 scans)."
+
+[[table_pages]]
+id = "qcmr_2011_12_31_cash_balances"
+doc_sha256 = "b24c7ba1f7ece0fc3f64b9bdcaba5881e300a9f5ee60c0366152384c6b929a8e"
+table = "qcmr_cash_balances"
+first = 73
+last = 73
+turn = 90
+reason = "The report is a scan, so no text shows the cash pages. Page 73, after cash page 1, prints the Consolidated Cash of All Funds for this period, the month-end equity of each fund. The S8-F build drew the page with this turn as OCR draws it, and on December 17, 2026 read on the drawn page that it stands upright and prints that title (docs/plans/step-08.md, shape 12 and the pages of the 26 scans)."
+
 [[reading]]
 id = "qcmr_2011_12_31_auditing_city_controllers_office_prior_other"
 doc_sha256 = "b24c7ba1f7ece0fc3f64b9bdcaba5881e300a9f5ee60c0366152384c6b929a8e"

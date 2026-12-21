@@ -267,6 +267,24 @@ def test_main_prints_neither_r2_key_on_the_line_an_effect_error_prints(
     assert not [key for key in keys if key in out + err]
 
 
+def test_main_prints_one_line_and_no_traceback_when_a_pdf_key_holds_other_bytes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    root = checkout(tmp_path / "checkout", version(SHA, "20221116102946"))
+    monkeypatch.setattr(cli, "s3_store", lambda settings: DictStore({pdf_key(SHA): NEWER_PDF}))
+    for name, value in ENVIRON.items():
+        monkeypatch.setenv(name, value)
+    monkeypatch.setenv("DATADESK_R2_SECRET_ACCESS_KEY", NEWER_SHA)
+    monkeypatch.chdir(root)
+    assert main(["fixture", SHA, "35"]) == 1
+    out, err = capsys.readouterr()
+    assert out == ""
+    assert err == (
+        f"datadesk: {pdf_key(SHA)} holds bytes of sha256 $DATADESK_R2_SECRET_ACCESS_KEY\n"
+    )
+    assert fixtures(root) == {}
+
+
 def scan_checkout(root: Path) -> Path:
     scan = DocumentVersion(SCAN_SHA, SCAN_EDITION, "20101001204248", (), "a scan", None, None)
     checkout(root, scan)

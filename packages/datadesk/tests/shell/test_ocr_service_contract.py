@@ -9,7 +9,7 @@ from packages.datadesk.tests.shell.test_run_ocr import FIRST, SCAN, SHA, archive
 from datadesk.core.context import RepoSnapshot
 from datadesk.core.fetch import pdf_key
 from datadesk.core.ocr import OCR_DPI, OcrPage, ocr_pages, textract_to_document
-from datadesk.core.records import records_for
+from datadesk.core.records import Turn, records_for
 from datadesk.shell.adapters.pdf_pdfplumber import PdfPlumberReader
 from datadesk.shell.adapters.s3 import s3_store
 from datadesk.shell.adapters.textract import textract_ocr
@@ -40,7 +40,11 @@ def first_declared_page(repo: RepoSnapshot) -> OcrPage:
         page
         for version in repo.index.versions
         if version.edition.series == "qcmr"
-        for page in ocr_pages(records_for(repo.records, version.sha256, version.edition.period))
+        for page in ocr_pages(
+            records_for(repo.records, version.sha256, version.edition.period).of_tables(
+                frozenset({"qcmr_positions"})
+            )
+        )
     )
 
 
@@ -71,6 +75,15 @@ def textract() -> Setup:
 def setup(request: pytest.FixtureRequest) -> Setup:
     make: Callable[[], Setup] = request.param
     return make()
+
+
+def test_the_approved_run_reads_the_first_page_of_table_p1_whose_response_is_paid_for() -> None:
+    repo = gather_repo(ROOT)
+    assert isinstance(repo, RepoSnapshot), repo
+    page = first_declared_page(repo)
+    version = repo.index.by_sha(page.doc_sha256)
+    assert version is not None
+    assert (version.edition.id(), page.number, page.turn) == ("qcmr:2007-09-30:none", 40, Turn.NONE)
 
 
 def test_a_declared_page_is_asked_for_once_and_its_envelope_reads_back_upright(

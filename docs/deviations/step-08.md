@@ -307,3 +307,24 @@ to `docs/plans/step-08.md`.
   in tests and no step before 13 reads its output. `promotions` comes with `suggest --promote`.
   A new import contract, "no check or release runs suggest", keeps every `datadesk` module from
   importing `checkedtables.suggest`. Sections 3.1, 12 and 12.5.
+- **The 26 scans declare their cash and O-2 pages** (S8-F, shape 12). Each of the 26 scan record
+  files gains five `[[table_pages]]` records after its Table P-1 record: `qcmr_obligations` on the
+  two pages before the first page of O-3, `qcmr_cash_revenue`, `qcmr_cash_expense` and
+  `qcmr_cash_lifecycle` on cash page 1, and `qcmr_cash_balances` on the page after it. They
+  declare 104 pages, four a scan. The build drew each page at 300 dpi with its record's turn, as
+  `run_ocr` draws it, beside the page before and the page after each run. It read on each drawn
+  page that the page stands upright and prints its table's title, and every page of the plan's
+  list holds. The O-2 pages of FY2011 Q4, FY2012 Q4 and FY2013 Q4 print the upright year-end
+  form, and every page of FY2008 Q1 and Q2 stands upright, so they take turn 0. Every other page
+  lies on its side and takes turn 90. No run needs two turns, so no scan has two O-2 records, and
+  no declared page has a glyph. `datadesk ocr` prints exactly the 104 pages. Section 2.2.
+- **The contract test reads Table P-1's first page** (S8-F, a choice of the build).
+  `first_declared_page` took the first page that any record declares. With the new records that
+  is page 23 of FY2008 Q1, an O-2 page with no envelope, so the approved run would have paid for
+  it. It now reads Table P-1's records alone and gives page 40, whose response is archived.
+  Section 11.5.
+- **`extract_words` tries a read again, and `fixture` and `crops` stop with one line** (S8-F,
+  shape 12, 73-10 and 73-14). `extract_words` reads the archive through `retried`, three tries
+  while a read raises `EffectError`. `fixture` and `crops` print an `IntegrityError` through
+  `hide_keys` as one line and exit 1, where they printed a traceback. Section 9 already gave both
+  rules, so only the comment of `extract_words` in section 4.4 changes.
