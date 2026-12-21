@@ -109,7 +109,7 @@ tables = ["qcmr_personal_services"]
 vintage = "all_vintages"
 notes = [
   "Every check of the release compares cells within one edition. Comparisons across editions run at WARN and decide nothing.",
-  "FY2008 Q2, the edition qcmr:2007-12-31:none, is withheld, so this release holds no row of it. On pages 26, 27 and 31 of its scan the words read FY 08 over the actual of fiscal year 2006, and 62 of its sums fail that no acknowledgment covers. It waits for a review.",
+  "FY2008 Q2, the edition qcmr:2007-12-31:none, is withheld, so this release holds no row of it. On pages 26, 27 and 31 of its scan the words read FY 08 over the actual of fiscal year 2006, and 62 of its sums and differences fail at BLOCK, the level that stops an edition, with no acknowledgment for any of them. It waits for a review.",
 ]
 
 [[dataset]]
@@ -118,7 +118,7 @@ tables = ["qcmr_cash_revenue", "qcmr_cash_expense", "qcmr_cash_lifecycle", "qcmr
 vintage = "all_vintages"
 notes = [
   "Every check of the release compares cells within one edition. Comparisons across editions run at WARN and decide nothing.",
-  "FY2008 Q1 and Q2, the editions qcmr:2007-09-30:none and qcmr:2007-12-31:none, are withheld, so this release holds no row of them. Their cash pages are scans in which no reader could read many cells, and every result of some of their checks needs one of those cells, so those checks test nothing. They wait for a review.",
+  "FY2008 Q1 and Q2, the editions qcmr:2007-09-30:none and qcmr:2007-12-31:none, are withheld, so this release holds no row of them. Their cash pages are scans in which no reader could read many cells, and some of their checks have no result that holds every cell it needs, so those checks test nothing. They wait for a review.",
 ]
 
 [[dataset.withheld]]

@@ -803,6 +803,21 @@ to `docs/plans/step-08.md`.
   any dataset of the fixture corpus, whose instances are all empty; and no passing gate of the
   fixture corpus holds an open `MISSING_TOTAL`. The plan said the new tables tell each listed
   mutant apart, and they tell five apart. The design does not change.
+- **The notes on the held FY2008 editions say only what the checks show** (December 21, 2026,
+  after the stack landed). The cash note said every result of some checks needs an unread cell,
+  but 7 of FY2008 Q1's 13 `receipts_add_up` results, and 9 of FY2008 Q2's, miss only blank cells
+  (follow-up 11 of pull request 116). The Table O-3 note counted 62 failing sums with no
+  acknowledgment, where 79 fail with none, 62 at BLOCK and 17 at WARN (follow-up 12). On
+  December 21, 2026 the hub asked the owner "Should the first release of the three tables go out
+  as built once the three manifest notes are reworded?", and he answered "Yes, reword the notes".
+  The new words of the two notes are the hub's, and they stay a call the owner may overturn
+  (entry 53). A recount at `128d6ff` gives 12 and 11 `check_all_missing` findings in the two cash
+  gates, 86 and 83 null readings of their cash cells, and the 7 and the 9 `receipts_add_up`
+  results. It gives FY2008 Q2's Table O-3 79 failures, none covered: 62 at BLOCK (13
+  `departments_add_up`, 14 `projection_vs_adopted`, 15 `projection_vs_target`, 20
+  `ytd_variance`) and 17 `parent_is_sub_blocks` at WARN. `CASH_HELD` and the golden manifest,
+  rebuilt with the command of `docs/progress.md`, carry the new words. The note of
+  `qcmr_obligations` stays. The design does not change.
 
 ## The calls the owner may overturn, in one list
 
@@ -1172,20 +1187,21 @@ the four folders that "The sheets" names.
 53. **Each new dataset's manifest says why its FY2008 editions are left out** (decision 48). The
     catalog gives `qcmr_cash`, `qcmr_obligations` and `qcmr_personal_services` one note each, which
     `manifest.json` publishes and `datadesk release` prints. The plan left the words open, so S8-J
-    built them as a choice a later release can replace. Cash: "FY2008 Q1 and Q2, the editions
+    built them as a choice a later release can replace. The cash and Table O-3 notes were reworded
+    on December 21, 2026 (the last entry above this list). Cash: "FY2008 Q1 and Q2, the editions
     qcmr:2007-09-30:none and qcmr:2007-12-31:none, are withheld, so this release holds no row of
-    them. Their cash pages are scans in which no reader could read many cells, and every result of
-    some of their checks needs one of those cells, so those checks test nothing. They wait for a
-    review." Table O-2: "FY2008 Q1 and Q2, the editions qcmr:2007-09-30:none and
+    them. Their cash pages are scans in which no reader could read many cells, and some of their
+    checks have no result that holds every cell it needs, so those checks test nothing. They wait
+    for a review." Table O-2: "FY2008 Q1 and Q2, the editions qcmr:2007-09-30:none and
     qcmr:2007-12-31:none, are withheld, so this release holds no row of them. The words of the scan
     of FY2008 Q1 bind none of 11 rows of Table O-2, among them Police and Human Services. In the
     scan of FY2008 Q2 the words read the fiscal year of the headings on page 20 as 2003, and three
     of its sums fail that no acknowledgment covers. They wait for a review." Table O-3: "FY2008 Q2,
     the edition qcmr:2007-12-31:none, is withheld, so this release holds no row of it. On pages 26,
     27 and 31 of its scan the words read FY 08 over the actual of fiscal year 2006, and 62 of its
-    sums fail that no acknowledgment covers. It waits for a review." Overturning the call rewords or
-    drops a note, in `manifest.json` alone. S8-J. See
-    `packages/datadesk/src/datadesk/data/catalog.toml`.
+    sums and differences fail at BLOCK, the level that stops an edition, with no acknowledgment for
+    any of them. It waits for a review." Overturning the call rewords or drops a note, in
+    `manifest.json` alone. S8-J. See `packages/datadesk/src/datadesk/data/catalog.toml`.
 
 ### 2. Calls already settled or moot
 
