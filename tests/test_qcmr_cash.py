@@ -27,6 +27,7 @@ from checkedtables.refs import WordRef
 from checkedtables.table import RowKey, Severity, Table, TableId
 from checkedtables.text import normalize_space
 from checkedtables.words import Document, Page, Word
+from datadesk.core.catalog import Withheld
 from datadesk.core.checks.run import CheckedEdition, check_all
 from datadesk.core.context import (
     Failed,
@@ -57,7 +58,7 @@ from datadesk.core.tables.qcmr_cash import (
     printed_cutoff,
 )
 from datadesk.core.vocab import Kind
-from phillyledger.manifest import ReleaseId
+from phillyledger.manifest import ReleaseId, WithheldCells
 
 DATASET = "qcmr_cash"
 TABLES = (REVENUE, EXPENSE, LIFECYCLE, BALANCES)
@@ -674,6 +675,10 @@ def released(release: ReleasePlanned) -> tuple[ReleaseRow, ...]:
     return decode_parquet(release.blobs[sha])
 
 
+def cells_of(rows: tuple[ReleaseRow, ...]) -> Counter[tuple[str, str, str]]:
+    return Counter((row.table, row.row_key, row.column) for row in rows)
+
+
 def test_the_release_rows_keep_the_printed_cutoff() -> None:
     notes = tuple(note for file in repo().records.files for note in file.notes)
     rows = released(planned(checked_50(), notes))
@@ -1219,16 +1224,20 @@ def test_the_release_rows_of_the_scans_keep_the_printed_cutoff() -> None:
         for table in TABLES
     ]
     passed = {edition: each for edition, each in checked_of(documents).items() if each.gate.passed}
-    assert len(passed) == 23
+    assert len(passed) == 24
     notes = tuple(note for file in repo().records.files for note in file.notes)
     by_edition: dict[str, list[ReleaseRow]] = {}
     for row in released(planned(passed, notes)):
         by_edition.setdefault(row.edition_id, []).append(row)
     assert sorted(by_edition) == sorted(passed)
+    spec = repo().catalog.dataset(DATASET)
     for edition, found in by_edition.items():
         cutoff, fiscal_year = SCAN_BY_EDITION[edition].actual_through, fiscal_year_of(edition)
-        cells = Counter((row.table, row.row_key, row.column) for row in found)
-        assert cells == scan_printed_cells(edition), edition
+        withheld = spec.withheld_in(passed[edition].version.edition)
+        held = {(str(row), column) for row, column in withheld}
+        printed = scan_printed_cells(edition)
+        kept = Counter(cell for cell in printed.elements() if cell[1:] not in held)
+        assert cells_of(tuple(found)) == kept, edition
         for row in found:
             expected = scan_cell_kind_and_end(
                 row.table, row.row_key, row.column, fiscal_year, cutoff
@@ -1254,6 +1263,79 @@ def scan_checked(edition: str, snapshot: RepoSnapshot | None = None) -> CheckedE
         for table in TABLES
     ]
     return checked_of(documents, snapshot)[edition]
+
+
+FY2010_Q4 = edition_of("2010-06-30")
+# Page 70 of FY2010 Q4, top to bottom: the 11 revenue lines from Property Taxes to Total Current
+# Revenue print a value under Under (Over), and the 5 lines below them print none.
+UNDER_OVER_ROWS = tuple(
+    RowKey.of(grid="revenue", line=line)
+    for line in (
+        "real_estate_tax",
+        "wage_earnings_net_profits",
+        "realty_transfer_tax",
+        "sales_tax",
+        "business_income_receipts_tax",
+        "other_taxes",
+        "locally_generated_non_tax",
+        "other_governments",
+        "pica_other_governments",
+        "interfund_transfers",
+        "total_current_revenue",
+        "collection_of_prior_year_revenue",
+        "other_fund_balance_adjustments",
+        "non_revenue_receipts",
+        "non_budget_items",
+        "total_cash_receipts",
+    )
+)
+UNDER_OVER_REASON = (
+    "On page 70, the revenue grid's Under (Over) column does not follow its caption, which makes "
+    "it Current Revenues less Total and Accrued. Seven lines print that figure with the opposite "
+    "sign, Sales Tax prints (1.1) where it gives 0.6, Business Privilege Tax prints (12.5) where "
+    "it gives 18.0, and Total Current Revenue prints (35.1), the sum of the column, where it "
+    "gives 40.1. The owner left the column out on December 19, 2026 (decision 47)."
+)
+UNDER_OVER_WITHHELD = Withheld(UNDER_OVER_ROWS, ("under_over",), (FY2010_Q4,), UNDER_OVER_REASON)
+
+
+def test_fy2010_q4_releases_every_cash_cell_but_its_under_over_column() -> None:
+    checked = scan_checked(FY2010_Q4)
+    assert checked.gate.passed, checked.gate.findings
+    notes = tuple(note for file in repo().records.files for note in file.notes)
+    release = planned({FY2010_Q4: checked}, notes)
+    rows = released(release)
+    printed = scan_printed_cells(FY2010_Q4)
+    withheld = Counter((REVENUE, str(row), "under_over") for row in UNDER_OVER_ROWS)
+    assert withheld <= printed
+    assert cells_of(rows) == printed - withheld
+    assert [row for row in rows if row.column == "under_over"] == []
+    assert release.plan.manifest.withheld.cells == (
+        WithheldCells(
+            DATASET,
+            tuple(str(row) for row in UNDER_OVER_ROWS),
+            ("under_over",),
+            (FY2010_Q4,),
+            UNDER_OVER_REASON,
+        ),
+    )
+    outcome = plan_release(
+        ReleaseInputs(
+            checked=(checked,),
+            notes=notes,
+            datasets=(replace(repo().catalog.dataset(DATASET), withheld=()),),
+            previous=None,
+            release_id=ReleaseId("2026.12.16"),
+            created_at=CREATED,
+            accepted_diff=None,
+        )
+    )
+    assert isinstance(outcome, ReleasePlanned), outcome
+    every = released(outcome)
+    assert cells_of(every) == printed
+    valued = {row.row_key: row.value is not None for row in every if row.column == "under_over"}
+    assert [valued[str(row)] for row in UNDER_OVER_ROWS] == [True] * 11 + [False] * 5
+    assert tuple(row for row in every if row.column != "under_over") == rows
 
 
 def year_balances(rows: tuple[ReleaseRow, ...]) -> dict[tuple[str, str], bool]:

@@ -72,8 +72,14 @@ def of_a_served_table(block: str) -> bool:
 
 
 def full_catalog() -> str:
-    blocks = (REPO / CATALOG_FILE).read_text(encoding="utf-8").split(TABLE_HEADER)
-    return TABLE_HEADER.join(block for block in blocks if of_a_served_table(block))
+    kept: list[str] = []
+    serving = True
+    for block in (REPO / CATALOG_FILE).read_text(encoding="utf-8").split(TABLE_HEADER):
+        if block.startswith(DATASET):
+            serving = of_a_served_table(block)
+        if serving or not block.startswith((DATASET, WITHHELD)):
+            kept.append(block)
+    return TABLE_HEADER.join(kept)
 
 
 def parse_the_served_tables_alone(monkeypatch: MonkeyPatch) -> None:

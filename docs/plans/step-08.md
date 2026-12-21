@@ -443,6 +443,38 @@ Builds on S8-G. `feat(datadesk): parse Table O-3 of the scanned editions`.
 - Runs, recorded: `datadesk ocr`, which must print exactly the 323 pages, the same with `--spend`
   after the owner's go, the held test on the 76, and the reading sheets.
 
+### S8-H2, `step-08/h2-fy2010-q4-cash`: the cash of FY2010 Q4 without its Under (Over) column
+
+Builds on S8-H. `feat(datadesk): withhold the Under (Over) column of FY2010 Q4's cash revenue`.
+Added on December 19, 2026 for decision 47, with no Plan run and no Codex review of the plan, by
+the hub's choice.
+
+- Files: `data/catalog.toml`, `data/acks/qcmr_cash/qcmr_2010_06_30.toml`,
+  `tests/test_cash_checks.py`, `tests/test_qcmr_cash.py`, `tests/test_catalog_data.py`.
+- Owns no clause of section 15, and P2 still asks for 323 passing gates. One `[[dataset.withheld]]`
+  record of `qcmr_cash` names the 16 cells of Under (Over) on page 70, 11 that print a value and 5
+  blank, so no row of the column publishes. Ten `source_arithmetic` acknowledgments cover the ten
+  sums of `budget_adds_total_and_accruals` that the column fails, since decision 23 still checks
+  a withheld cell (a call of the build the owner may overturn).
+- Proves, each by a test:
+  - the cash gate of FY2010 Q4 passes, and 24 of the 26 scans pass theirs, with FY2008 Q1 and Q2
+    stopped and no open failure: `test_the_cash_scans_pass_with_their_acks_but_fy2008_q1_and_q2`
+    in `tests/test_cash_checks.py`;
+  - the catalog holds the record: `test_cash_withholds_the_under_over_column_of_fy2010_q4` in
+    `tests/test_catalog_data.py`;
+  - FY2010 Q4 releases every cash cell but the 16, the manifest lists the record, and with the
+    record taken away the 16 cells release, since a withheld record decides what is written and
+    not the gate: `test_fy2010_q4_releases_every_cash_cell_but_its_under_over_column` in
+    `tests/test_qcmr_cash.py`, and 24 editions in
+    `test_the_release_rows_of_the_scans_keep_the_printed_cutoff`;
+  - each of the ten acknowledgments taken away stops FY2010 Q4 on its sum alone:
+    `test_taking_away_one_under_over_acknowledgment_stops_fy2010_q4`, `tests/test_cash_checks.py`;
+  - the record with one more cell that the page does not print stops FY2010 Q4 with
+    `unused_record`: `test_an_under_over_record_naming_a_cell_page_70_lacks_stops_fy2010_q4`, same
+    file.
+- Runs, recorded: `just gates`, `datadesk check` with 318 of 323 gates passing, a dry run of
+  `datadesk release`, and the held test on the 76.
+
 ### S8-I, `step-08/i-names`: evidence that each number has the right name
 
 Builds on S8-H. `test(datadesk): hold the three tables to the old release and to labeled pages`.
