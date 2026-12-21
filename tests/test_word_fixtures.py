@@ -10,6 +10,7 @@ from types import ModuleType
 import pytest
 from packages.datadesk.tests.fixtures.cash import RUNS as CASH_RUNS
 from packages.datadesk.tests.fixtures.o2 import RUNS as O2_RUNS
+from packages.datadesk.tests.fixtures.o3 import CANARY_RUN as O3_CANARY_RUN
 from packages.datadesk.tests.fixtures.o3 import RUNS as O3_RUNS
 from packages.datadesk.tests.fixtures.o3 import SCAN_RUNS as O3_SCAN_RUNS
 from packages.datadesk.tests.fixtures.p1 import OLDER_RUNS, RUNS, SCAN_RUNS, TEXT_RUNS
@@ -143,7 +144,7 @@ def test_each_word_fixture_regenerates_byte_identical(tmp_path: Path) -> None:
 def test_each_word_fixture_is_the_text_render_fixture_writes_of_its_page() -> None:
     held = {series: held_fixtures(series) for series in ("qcmr", "bib")}
     assert {series: len(names) for series, names in held.items()} == {
-        "qcmr": 168 + 103 + 92 + 100 + 104 + 54,
+        "qcmr": 168 + 103 + 92 + 7 + 100 + 104 + 54,
         "bib": 146,
     }
     assert sum(map(len, held.values())) == len(list(FIXTURES.glob("*.py")))
@@ -170,7 +171,8 @@ def o2_fixtures() -> set[str]:
 
 
 def o3_fixtures() -> set[str]:
-    return {f"{stem(run.edition, page)}.py" for run in O3_RUNS for page in run.pages}
+    runs = (*O3_RUNS, O3_CANARY_RUN)
+    return {f"{stem(run.edition, page)}.py" for run in runs for page in run.pages}
 
 
 def cash_fixtures() -> set[str]:
@@ -210,8 +212,8 @@ def test_the_other_qcmr_word_fixtures_are_the_103_pages_of_table_o2() -> None:
         assert module.PAGE.source.kind is SourceKind.TEXT_LAYER, name
 
 
-def test_the_qcmr_word_fixtures_of_table_o3_are_its_92_text_pages() -> None:
-    assert len(o3_fixtures()) == 92
+def test_the_qcmr_word_fixtures_of_table_o3_are_its_99_text_pages() -> None:
+    assert len(o3_fixtures()) == 92 + 7
     assert o3_fixtures() <= set(held_text_fixtures())
     assert not o3_fixtures() & o2_fixtures()
     for name in o3_fixtures():

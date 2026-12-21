@@ -504,12 +504,12 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
   kept each as a note for this plan. An id such as 68-2 is follow-up 2 of pull request 68.
   S7-I moved 67-1, 67-3, 73-10 and 73-14 here from the note for the step 7 plan
   (`docs/plans/step-07.md`, shape 14). S8-A built 64-2, 64-7, 64-8, 65-2, 65-3, 65-5, 67-1, 67-3
-  and 67-7, and S8-F built 73-10 and 73-14.
-  - Mutants survive that no Table P-1 input tells apart, in `rows.py`, `vintage.py` and `proof.py`:
-    a dropped `quantity`, a constant derived window, `how` and dims, a group key without its table,
-    `value_year` on windows P-1 lacks, and an open `MISSING_TOTAL`. Pull request 69 counted nine.
-    Rebuilt at the cleanup's head, seven of these pass every test outside `tests/test_gates.py`
-    (69-12, pull request 69).
+  and 67-7, and S8-F built 73-10 and 73-14. S8-J found that tests of step 8 kill five of the nine
+  mutants of 69-12.
+  - The other four of 69-12 wait for a table that gives one of them an input: a derived column
+    that is not a difference, a derived column with dims, a canonical group of rows from two
+    tables or instances, or an open `MISSING_TOTAL` in a gate that passes. The plan of the step
+    that adds one adds the test (`docs/deviations/step-08.md`, S8-J).
 - **The step 6 follow-ups for the step 13 plan** (December 2, 2026, the step 6 cleanup). The owner
   kept each as a note for this plan. An id such as 68-2 is follow-up 2 of pull request 68.
   S7-I moved 72-4, 73-1, 73-20 and 73-21 here from the note for the step 7 plan
@@ -672,25 +672,38 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
     budget line agree. The old release has 1,185.9 (QCASH-Q22, Q23). A person reads that cell again
     on the archived page.
   - Clause 7 of the reading rule, and clause 8 on a text layer, wait for it (design section 16.2).
-- **What S8-I leaves for S8-J** (December 20, 2026, S8-I). The five gates that `datadesk check`
-  blocks are the owner's questions and not S8-I's; the lead's table of the 177 null readings, with
-  the old text, Textract's text and the blind read of each, goes with them.
-  - The descriptions the owner settles before the release: the meaning of each of the 16 lines of
-    `docs/evidence/descriptions/qcmr.tsv` holds as a sum, and each note says what the sum leaves
-    open. No sum shows which version of the budget the legacy `budget` and the `with_mergers`
-    `budget` columns are, what a merger is or whether `mergers` is the budget less the other three,
-    what a voucher payable is, whether `accrued` is an accrual, what `not_accrued` counts, or the
-    year of the year-end form's `prior_actual`.
-  - The calls S8-I made that the owner may overturn: the 63 `old_misread` lines of FY2023 Q1,
-    where round B's alternative is a sixth kind, `other_version` (fact 10); and the reader choices
-    the labeled files take on the balances pages of FY2015 Q3 and FY2022 Q1 (Capital Improvement
-    in place of the duplicated group 2) and the Table O-2 pages of FY2021 Q4 and FY2022 Q1
-    (Employee Disability under Finance - Employee Benefits *).
-  - A proposal: publish the caption the page prints over a month or a budget. Ours publishes `31`
-    over `July 31` (`qcmr_cash.py` keeps the lane's text, since the word July prints left of the
-    first values of most grids): 2,113 release rows of 63 of the 74 cash editions in the dry run of
-    `f76a15d`, and the labeled pages show it in eight grids of FY2012 Q3, FY2015 Q3 and FY2022 Q1.
-    Ours also publishes `Budget Revenues` where page 61 of FY2009 Q2 prints `Revised Budget
-    Revenues`. A fix changes the
-    released files of `qcmr_cash`, so it waits for the owner, and the labeled test's
-    `CUT_CAPTIONS` goes with it.
+- **The five gates of the FY2008 Q1 and Q2 scans, a piece of work of its own** (December 20,
+  2026, S8-J, decision 48). It needs a plan of its own. The owner agreed to start S8-J with these
+  five gates held, and the hub recommended reading the two scans in a piece of their own
+  afterward. What stops each gate, from the lead's `datadesk check` at `ee11d47`:
+  - `qcmr_cash` of FY2008 Q1 (`qcmr:2007-09-30:none`). No sum fails. It stops on 12
+    `check_all_missing` findings, each a check of one table whose every result misses an
+    operand: one each of `receipts_add_up`, `months_add_to_total` and `year_opens_in_july`, five
+    of `opens_at_last_close` and four of `closing_is_general`. Its records hold 86 null readings
+    of the four cash tables. Each needs a result whose cells all hold a value before the gate can
+    pass.
+  - `qcmr_cash` of FY2008 Q2 (`qcmr:2007-12-31:none`). The same findings but
+    `year_opens_in_july`, 11 in all, and 83 null readings. Its two failures are acknowledged.
+  - `qcmr_obligations` of FY2008 Q1. Its three failures are acknowledged. 11 `missing_row`
+    findings: Historical Commission, Human Services and its five lines, Managing Director (MDO),
+    Office of Supportive Housing, Police and Public Property. 10 `unknown_row` findings on pages
+    23 and 24: five rows with an empty label, and five lines of Human Services, one
+    spelled `Community Based Provention Services`. 8
+    `blank_cell` findings: every column of `Information Mayors Office` on page 24 prints no word,
+    and no note names it. Every result of `departments_add_up` misses an operand. Its records
+    hold 261 null readings of Table O-2.
+  - `qcmr_obligations` of FY2008 Q2. A `heading_mismatch`: the headings of page 20 read as fiscal
+    year 2003. Three open sums: Indemnities
+    `projection_vs_target`, residual 600000, page 21; Fleet Vehicle Lease Purchase
+    `ytd_variance`, -60, page 20; Space Rentals `ytd_variance`, 99950, page 21. Every result of
+    `departments_add_up` misses an operand. 240 null readings.
+  - `qcmr_personal_services` of FY2008 Q2. Three `heading_mismatch` findings: the caption of
+    `actual_fy2` reads `FY 08` on pages 26, 27 and 31, where the check expects `FY 06`. 80 `unreadable_cell` and 475
+    `unpinned_value` findings, since its records hold no reading of Table O-3. 62 open failures of
+    BLOCK checks: 13 `departments_add_up` on page 32, the TOTAL GENERAL FUND rows, 14
+    `projection_vs_adopted`, 15 `projection_vs_target` and 20 `ytd_variance`.
+- **A page of entities over time, a note for the step 13 plan** (December 20, 2026, S8-J, from
+  "Notes this plan leaves" of `docs/plans/step-08.md`). On December 15, 2026 the owner asked
+  whether a page that shows entities over time, their fiscal years and the gaps would help. It was
+  his question and not a decision. The manifest's editions and its withheld entries are its
+  natural source.

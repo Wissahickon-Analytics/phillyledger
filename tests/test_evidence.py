@@ -10,6 +10,7 @@ from typing import assert_never
 
 import pytest
 from packages.checkedtables.tests.ink import cell_refs
+from packages.datadesk.tests.fixtures.o3 import CANARY_RUN as O3_CANARY_RUN
 from tests.test_p1_pages import fixture_page, stem
 from tests.test_positions_checks import repo
 from tests.test_positions_names import (
@@ -493,10 +494,11 @@ def test_each_qcmr_rule_names_one_crop_of_its_page_in_the_city_s_file() -> None:
     for name, printed in PRINTED_WORDS.items():
         assert set(printed) <= set(crops[name]["words"].split(" ")), name
     held = {name for name, crop in crops.items() if not fixture_held(crop)}
+    with_words = O3_FIXTURES | {O3_CANARY_RUN.edition}
     assert held == {
         rule.id
         for rule in rules
-        if rule.table == PERSONAL_SERVICES and rule.edition and rule.edition not in O3_FIXTURES
+        if rule.table == PERSONAL_SERVICES and rule.edition and rule.edition not in with_words
     }
     for name, crop in crops.items():
         if name not in held:

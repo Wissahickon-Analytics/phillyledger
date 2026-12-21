@@ -1541,6 +1541,11 @@ def gated(documents: Sequence[ParsedDocument]) -> tuple[CheckedEdition, ...]:
     )
 
 
+@cache
+def fixture_checked() -> tuple[CheckedEdition, ...]:
+    return gated(fixture_documents())
+
+
 def edition_rows(
     edition: CheckedEdition, repeats: dict[tuple[str, str, str], str]
 ) -> tuple[ReleaseRow, ...]:
@@ -1644,6 +1649,7 @@ def held_to_the_old_release(
     used = {name for name, _ in compared.claims} - {LINE}
     inside = {rule.id for rule in rules if within(rule, covered)}
     assert inside <= used <= {rule.id for rule in rules}
+    assert unclaimed_prior_years(old, parsed, compared, rules, covered) == set()
     shown = compare(old, released, lines, rules, blocked)
     assert shown.problems == ()
     withheld = {key for key, line in lines.items() if line.kind == "withheld"}
@@ -1659,6 +1665,22 @@ def held_to_the_old_release(
 
 def within(rule: RuleLine, covered: Mapping[str, frozenset[str]]) -> bool:
     return rule.editions is None or rule.editions <= covered[rule.table]
+
+
+def unclaimed_prior_years(
+    old: Cells,
+    parsed: Cells,
+    compared: Compared,
+    rules: Sequence[RuleLine],
+    covered: Mapping[str, frozenset[str]],
+) -> set[Key]:
+    return {
+        key
+        for rule in rules
+        if rule.rule is RuleKind.PRIOR_YEAR_FILED_CURRENT and within(rule, covered)
+        for key in old.keys() & parsed.keys()
+        if rule.covers(key) and (rule.id, key) not in compared.claims
+    }
 
 
 def coverage(o3: frozenset[str]) -> dict[str, frozenset[str]]:
@@ -1679,7 +1701,7 @@ class Sides:
 @cache
 def fixture_sides() -> Sides:
     documents = fixture_documents()
-    checked = gated(documents)
+    checked = fixture_checked()
     parsed = parsed_side(documents, notes())
     released = released_side(released_rows(checked))
     return Sides(
@@ -1879,7 +1901,7 @@ def test_p1_fails_on_an_ours_lacks_rule_naming_an_indexed_edition() -> None:
     assert indexed == f"{rule.id}: the index holds the edition"
 
 
-FY2016_Q4 = "qcmr:2016-06-30:none"
+FY2016_Q4, FY2017_Q4 = "qcmr:2016-06-30:none", "qcmr:2017-06-30:none"
 
 
 def test_p1_fails_on_an_old_year_tag_that_no_rule_resolves() -> None:
@@ -1917,6 +1939,18 @@ def test_p1_fails_on_a_released_cell_that_is_not_ours() -> None:
         f"{payroll}: ours holds {cell}, and the release {moved}",
         f"{blank}: ours holds {sides.every_parsed[blank]}, and the release None",
     }
+
+
+def test_p1_fails_on_a_prior_year_actual_dated_as_the_old_release_dates_it() -> None:
+    sides = fixture_sides()
+    read = {key: line for key, line in fixture_lines().items() if line.kind != "withheld"}
+    police = (OBLIGATIONS, FY2017_Q4, "dept=phl_dept_police", "prior_actual")
+    assert (sides.old[police].period, sides.parsed[police].period) == ("FY2017", "FY2016")
+    filed = {**sides.parsed, police: replace(sides.parsed[police], period="FY2017")}
+    compared = compare(sides.old, filed, read, fixture_rules())
+    assert compared.problems == ()
+    covered = coverage(O3_FIXTURES)
+    assert unclaimed_prior_years(sides.old, filed, compared, fixture_rules(), covered) == {police}
 
 
 def test_p1_fails_on_a_published_value_out_of_scale_or_a_year_that_is_not_its_period() -> None:
@@ -2389,10 +2423,15 @@ def held_o3() -> tuple[ParsedDocument, ...]:
     return tuple(documents)
 
 
+@cache
+def held_o3_checked() -> tuple[CheckedEdition, ...]:
+    return gated(held_o3())
+
+
 @pytest.mark.enable_socket
 def test_every_held_edition_of_table_o3_matches_the_old_release() -> None:
     documents = held_o3()
-    checked = gated(documents)
+    checked = held_o3_checked()
     blocked = blocked_of(checked)
     every = frozenset(version.edition.id() for version in versions().values())
     parsed = parsed_side(documents, notes())

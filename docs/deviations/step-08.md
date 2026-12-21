@@ -707,7 +707,7 @@ to `docs/plans/step-08.md`.
   dated to the month before (887) or the old FY2014 Q2 cash being the March 31, 2014 report (266),
   so one line for each would hide the cause. `resolved/qcmr_rules.tsv` holds 100 rules of thirteen
   kinds, and each still checks every cell it covers. The old side takes each cell's year from the
-  old release's own tag, so the 12 year-end editions of O-2 and FY2026 Q4 of O-3 that file a prior
+  old release's own tag, so the year-end editions of O-2 and FY2026 Q4 of O-3 that file a prior
   year's actual under the current year (fact 18) each take a `prior_year_filed_current` rule. The
   279 cell lines keep the precedent's five kinds, and decision 47's 11 cells are `withheld`; the
   blind reads of the entry below fill the other 268. P1 passes on the word fixtures and on Table O-3
@@ -751,3 +751,687 @@ to `docs/plans/step-08.md`.
   and the legacy budget the `Revised` printed alone over its lane on the line above. The labeled
   tie holds every published caption to the page with no list of cut captions, and the caption
   test of the 50 text editions holds `July 31` over each of their 200 first months. Section 8.3.
+- **P2 holds five FY2008 gates by name** (S8-J, decision 48). P2 asked for 323 passing gates. The
+  lead's `datadesk check` at `ee11d47` passes 318, and the five that stop are all in the scans of
+  FY2008 Q1 and Q2: cash and Table O-2 of both, and Table O-3 of FY2008 Q2. The owner agreed to
+  start S8-J with the check changed to 318 of 323 and the five named as held. The hub had
+  recommended it as decision 35 did at step 7, with the two scans read in a piece of their own
+  afterward (`docs/plan-notes.md`). `test_every_edition_of_every_dataset_releases` in
+  `tests/test_qcmr_release_plan.py` holds the exact set of 323 gates, so it fails if a sixth gate
+  stops or one of the five passes. Sections 15 and 16.
+- **Each new dataset says why its FY2008 editions are left out** (S8-J, a choice of the build).
+  The catalog of `qcmr_cash`, `qcmr_obligations` and `qcmr_personal_services` held only the note
+  on comparisons within one edition, so a reader of the manifest saw the held editions missing
+  with no reason. Each now has one note that names its held editions and what stops them, in the
+  form of the note on FY2008 Q2's Table P-1 that pull request 93 removed: the unread cells of the
+  cash scans, the 11 unbound rows of FY2008 Q1's Table O-2 and the year 2003 that its FY2008 Q2
+  headings read as, and the `FY 08` and the 62 open sums of FY2008 Q2's Table O-3. Each count is
+  the lead's `datadesk check` at `ee11d47`. `test_every_edition_of_every_dataset_releases`
+  requires the note of each held edition. The release plan prints the notes, so the owner may
+  rewrite or drop them before the release. No word of `vocab.py` was needed. Design section 16,
+  decision 48.
+- **The canary serves the three tables** (S8-J). The canary released Table P-1 alone, and
+  `UNSERVED_TABLES` kept the cash, O-2 and O-3 tables out of its parse and its catalog. It now
+  parses every table of FY2026 Q3 and Q4 from word fixtures and releases four datasets. The seven
+  pages of Table O-3 in FY2026 Q4, 23 to 29, are new fixtures that `datadesk fixture` wrote from
+  the archived PDF; they parse as the year-end form with 244 rows and no finding, and
+  `CANARY_RUN` keeps them out of the runs whose counts the O-3 suites pin. The golden manifest was
+  rebuilt on purpose with the command in `docs/progress.md`. The test of a withheld record of an
+  edition the index lacks now holds it to the gates of its own dataset: cash and P-1 stop and
+  the release leaves them out, and the blocked-release test adds a record to O-2 and O-3 so that
+  no dataset has a row. Design section 15, clause C3 of step 6.
+- **P1 holds each prior-year rule to every cell of its region** (S8-J, a gap of rule 2). A
+  `prior_year_filed_current` rule passed once it claimed one cell, so ours could date one prior
+  actual as the old release wrongly dates it, as the Police line of FY2017 Q4's Table O-2 would
+  be, and P1 would hold. `held_to_the_old_release` now requires each such rule inside the
+  coverage to claim every cell of its region that both sides hold.
+  `test_p1_fails_on_a_prior_year_actual_dated_as_the_old_release_dates_it` dates that cell
+  FY2017 and finds it unclaimed, with no problem from the comparison. The rule of FY2026 Q4's
+  Table O-3 claims all 549 cells of its canary fixtures. Design section 15, clause P1.
+- **Follow-up 69-12, the mutants that Table P-1 could not tell apart** (S8-J). Each of the nine,
+  rebuilt one at a time at `3574ded` and run against the release plan tests,
+  `tests/test_qcmr_cash.py`, `tests/test_qcmr_names.py` and `tests/test_qcmr_release_plan.py`,
+  with the code restored after each. Five fail a test. A stated row with no `quantity`, and a
+  subject without its quantity, fail `test_the_release_rows_keep_the_printed_cutoff` in
+  `tests/test_qcmr_cash.py`. A constant derived window fails `tests/test_positions_release.py`
+  in its first form, `FISCAL_YEAR`, and as `QUARTER`. A fiscal `value_year` for every window, and
+  a calendar one for the fiscal year to date, fail
+  `test_every_cell_of_the_three_tables_matches_the_old_release`. The other four pass, and no
+  input of the corpus tells them apart, so no test was forced: every derived column that a table
+  declares is a difference with no dims, so a constant `how` of difference and dropped derived
+  dims change nothing; no group of `select_canonical` holds rows of two tables or instances in
+  any dataset of the fixture corpus, whose instances are all empty; and no passing gate of the
+  fixture corpus holds an open `MISSING_TOTAL`. The plan said the new tables tell each listed
+  mutant apart, and they tell five apart. The design does not change.
+
+## The calls the owner may overturn, in one list
+
+This list holds every call of step 8 that the owner may overturn, as the tree stands at the head of
+S8-J. It draws on the text of pull requests 105 to 115 and S8-J, the plan's own list
+(`docs/plans/step-08.md`, "Calls the owner may overturn"), the entries above, and the note "What
+S8-I leaves for S8-J" that `docs/plan-notes.md` held until this list took it in. Pull request 105
+makes no call. A call that two sources name is one entry, and the entry names both. A release file
+here is a data file of a dataset (`.csv`, `.parquet` or `.checks.parquet`) or `manifest.json`.
+
+Each entry gives the call and the page or quirk it rests on, its pull request, the choice that was
+built, what overturning it changes, and where to look. The entries are numbered once across the
+three groups. Counts come from the committed files at `ee11d47` where a file holds them, and S8-J
+changes none of those files but the catalog's notes. The note at the end lists each number that
+rests on a pull request's text or a hand-over note alone. The sheets and crops are out of git, in
+the four folders that "The sheets" names.
+
+### 1. Calls that change what the release holds
+
+#### The cash pages, `qcmr_cash`
+
+1. **Page 1's printed cutoff dates both cash pages** (fact 4). FY2013 Q4 prints June 30, 2013 on
+   page 80 and May 31, 2013 on page 81, and page 81's June General, 434.3, is page 80's June
+   closing balance. The build dates page 2 by page 1's cutoff, so June publishes as actual on page
+   81, and page 2's own cutoff gives a WARN `cutoff_differs`. The plan asked S8-G to stop if the
+   two balances differed, and
+   `test_page_two_of_fy2013_q4_prints_page_one_s_june_closing_as_its_general_balance` shows that
+   they agree. FY2010 Q4's page 71 prints an `Estimate` heading over its later months while page
+   70 says `Actual through June`, so its twelve June balance rows publish as actual, and no
+   warning names the heading. Eight scans print a last month of actuals other than the quarter's,
+   such as FY2008 Q4's "Actual as of May 2008" on page 69, and 32 CUTOFF notes, four in each, date
+   their grids by it. Overturning the call changes the kind and period of page 2's months in those
+   editions. From the plan's list, pull request 109 (call 7) and pull request 114 (follow-up 7).
+   See pages 80 and 81 of FY2013 Q4 and pages 70 and 71 of FY2010 Q4.
+
+2. **Four cells that print three decimals publish as printed** (fact 9). They are the closing
+   balances of December in FY2021 Q2 (861.974, page 74) and FY2023 Q2 (1,067.614, page 71),
+   January in FY2023 Q2 (1,085.164), and Total Current Revenue of February in FY2025 Q4 (348.697,
+   page 82). The build keeps each value as printed, as the old release does. For the three
+   closings, `opens_at_last_close` uses the table's `PerOperand(0.1)` in place of `EXACT`.
+   Overturning the call changes these 4 cells. From the plan's list and pull request 109 (call 6).
+
+3. **The backtick beside Sales Tax is a mark and never a digit** (QCASH-Q52, fact 9). Eleven
+   editions print it right of Sales Tax's accrual. A number it touches publishes without it, and
+   the printed text keeps it. In FY2025 Q3 it falls alone in the Not Accrued lane of page 84, so it
+   is a WARN `stray_word` and the cell publishes blank. Overturning the call changes Sales Tax's
+   accrual in those editions and one blank cell of FY2025 Q3. From the plan's list and pull request
+   109 (call 1). See rule 86 of `rules.tsv` in the S8-I sheets.
+
+4. **A blank cell of a sparse column publishes as a row with no value, and no person reviews it**
+   (fact 12). The accrual, Not Accrued, voucher, encumbrance, Mergers, Under (Over), budget and
+   estimate columns are SPARSE in `core/tables/qcmr_cash.py`, so a blank there needs no note. On
+   page 87 of FY2014 Q3, Real Estate Tax prints a Total of 533.2, no accrual and an estimate of
+   533.2, so its Accrued row publishes with no value. S8-I's round A counted 3,103 blank rows among
+   the 48,133 rows of `qcmr_cash`. Overturning the call drops those rows or asks a review of each.
+   From the plan's list.
+
+5. **The gross wage line and Tax to PICA are memo rows** (QCASH-Q28, Q30, Q31). FY2015 Q1 page 81
+   prints the gross and net lines with no Tax to PICA, so no sum of the two holds on every page.
+   The build publishes both as optional rows of their own that add into no total, and no sum ties
+   them to the net line. FY2025 Q2 is in `absent_editions` for the City's net line. Overturning the
+   call changes the parent and the checks of those rows. From the plan's list and pull request 109
+   (call 5).
+
+6. **The wage tax's entity names the net line.** "Total Wage, Earnings, Net Profits" carries
+   `phl_tax_wage_earnings_net_profits` in 774 rows, and it is the City's share, net of PICA. The
+   gross line has no entity, so a join on that entity across datasets could mix net and gross.
+   Overturning the call changes the `entity_id` of those rows or gives the gross line one. Pull
+   request 109 (follow-up 16) leaves the meaning to step 10's tax families.
+
+7. **Lines that print no value are dropped as page furniture.** "Other fund balance adjustments"
+   prints with no value on page 1 of all 50 text editions, 32 of them with a lone ".", and a lone
+   "." line prints on page 2 of 17 editions, such as FY2017 Q2 page 86. None publishes. Overturning
+   the call adds rows with no value. Pull request 109 (call 4).
+
+8. **An unexplained line of nine numbers publishes nothing.** FY2021 Q1 page 71 prints `5.979
+   5.452 7.861 5.424 5.452 5.452 5.979 5.627 47.225` between TOTAL CASH RECEIPTS and the expense
+   captions. The build keeps it as header, with no finding. Overturning the call publishes it as a
+   row, or gives it a WARN that changes no file (follow-up 15). Pull request 109 (call 3).
+
+9. **FY2013's provision for labor obligations is an expense row of its own.** TOTAL DISBURSEMENTS
+   adds it, and the build asks it for no estimate. The QCASH dossier names no quirk for it.
+   Overturning the call changes those rows' key and parent. Pull request 112 (call 10).
+
+10. **The legacy budget columns mean the revised budget, and Under (Over) is that budget less the
+    total and the accruals** (QCASH-Q26, the `legacy` and `with_mergers` forms of FY2008 Q1 to
+    FY2010 Q4). Every legacy budget row publishes `version=revised`, under the caption `Budget` in
+    FY2008, `Revised` in FY2009 and `Current` in FY2010. L4's sum on page 69 of FY2008 Q4 holds,
+    and no sum shows which version of the budget it is, so L4 passes with `revised` or `adopted`
+    alike (follow-up 2 of pull request 115). Overturning the call changes the version of every
+    legacy budget row of the revenue and expense grids. Pull request 112 (call 12) and pull request
+    115 (follow-up 2). See lines 5 and 14 of `docs/evidence/descriptions/qcmr.tsv`.
+
+11. **Both balances of a legacy year publish, and the month is canonical** (shape 11). The scans
+    of FY2008 to FY2010 print the year's opening and closing balance again under Total. Both
+    publish, and `select_canonical` marks the monthly cell canonical, by a required `repeats` map
+    keyed by table, row key and column and built from every checked edition. A tie of two editions
+    that end on one day keeps its error. Overturning the call changes `is_canonical` on six pairs of
+    FY2008 Q4, FY2009 Q4 and FY2010 Q3, or drops the annual copies. Pull request 112 (call 11).
+
+12. **A February column is dated at the month's end, whatever day its caption prints.** The scans
+    print "Feb 28" where February ends on the 29th, on both cash pages of FY2008 Q1 and Q2 and
+    FY2012 Q1 to Q4, and on page 2 of FY2008 Q3 and Q4, whose page 1 prints "Feb 29". FY2008 Q4's
+    page 70 General "Feb 28", 270.3, dates 2008-02-29, as does page 69's CLOSING BALANCE "Feb 29",
+    270.3, and `closing_is_general` passes there. In 2017 and 2025, 120 rows print "Feb 29" in years
+    with no such day, and those date February 28. `caption_printed` keeps the printed day in every
+    case. Overturning the call dates each such column at the day it prints. Pull request 112 (call
+    14) and pull request 109 (follow-up 9).
+
+13. **2,183 cash rows publish the whole caption the page prints.** `31` becomes `July 31` in 2,113
+    rows of 63 editions (revenue 847, expense 840, balances 314, lifecycle 112), and FY2009's
+    `Budget Revenues` becomes `Revised Budget Revenues` in 70 rows of FY2009 Q1 to Q4. All 3,321
+    first-month rows now read `July 31`. Only `caption_printed` changes. Overturning the call gives
+    back the lane's own words, as at `f76a15d`. Pull request 115 (call 1).
+
+14. **FY2008 Q4's Under (Over) of the wage tax reads (29.2).** On page 69 the blind reader wrote
+    `?`, and the reading keeps Textract's 9 by comparing the glyph with the page's 9s and 8s. No
+    check pins it. Overturning the call makes it a null reading, and the cell publishes no value.
+    Pull request 112 (call 7). See cell 5 of `qcmr_2008_06_30.png` in S8-G's reading sheets.
+
+15. **`closing_is_general` passes reach the cash proofs.** Page 1's CLOSING BALANCE equals page 2's
+    General at WARN in each month, and each pass adds its id to `check_ids` of the two cells it
+    reads. That gave 1,200 cells of the 50 text editions its id, and the checks file 8,992 results
+    in place of 8,392. No cell's proof kind moves. Overturning the call changes `check_ids` and the
+    checks file. Pull request 110 (call 2).
+
+16. **FY2010 Q4's ten revenue sums take acknowledgments** (decision 47). Decision 23 still checks a
+    withheld cell, so the ten `budget_adds_total_and_accruals` sums of page 70 take ten
+    `source_arithmetic` acknowledgments, reviewed by S8-H2, in
+    `data/acks/qcmr_cash/qcmr_2010_06_30.toml`. Total, Accrued and Current Revenues then publish
+    marked acknowledged, a consequence he was not shown. Each acknowledged residual, with the three
+    published operands, gives back the Under (Over) figure the page prints. For Property Taxes,
+    398.9 less 409.8 plus 21.8 is 10.9 (follow-up 6). Two reasons group thousands with a comma the
+    page does not print (follow-up 8). Overturning the call leaves FY2010 Q4's cash held, 691 rows.
+    Pull request 114 (call 1). See `fy2010-q4-cash-page70-marked.png`.
+
+17. **The withheld record names FY2010 Q4's 5 blank Under (Over) cells too.** He was shown 11
+    cells. A blank cell still publishes a row with no value, so the record names 16, and no row of
+    the column publishes. Overturning the call publishes 5 rows with no value. Pull request 114 (call
+    2). See `fy2010-q4-cash-page70-last-columns.png`.
+
+18. **The withheld record's reason quotes six figures, and the manifest publishes it.** It names
+    the printed (1.1), (12.5) and (35.1) and the caption's 0.6, 18.0 and 40.1, which no page
+    prints. No earlier withheld reason carries a figure. Overturning the call gives a reason with no
+    figures, in `manifest.json` alone. The test pin `UNDER_OVER_REASON` moves with it. Pull request
+    114 (call 3).
+
+19. **The 33 cash acknowledgments of fact 8.** S8-D wrote them from the pages, all
+    `source_arithmetic`, in 10 files of `data/acks/qcmr_cash/`, 24 of `lines_add_up` and 9 of
+    `estimate_adds_total_and_accruals`. FY2025 Q2's 14 come first (`qcmr_2024_12_31.toml`), and its
+    residual of 1,975.4 is the net wage line the page does not print. Overturning one reopens its
+    failure, which stops its edition. Pull request 109 (call 8).
+
+#### Table O-2, `qcmr_obligations`
+
+20. **Twelve blank cells publish no value.** FY2016 Q1 to Q3 print no number under either
+    "Projection (Over) Under" column of Office of Innovation and Technology-911 and Office of
+    Sustainability, while each prints its adopted budget, target and projection equal. Each of the
+    12 cells has a `blank_cell` note. With the blanks left out the departments add to TOTAL GENERAL
+    FUND exactly (FY2016 Q3, `projection_vs_target`, -14,616,379 both ways). Overturning the call
+    publishes 0 in each. Pull request 106 (call 1).
+
+21. **Captions leave out the outer headings.** `YEAR TO DATE`, `FULL YEAR` and `FISCAL YEAR` join
+    no caption, since the drawn rule would give `FULL YEAR` to three of its five columns. So
+    `ytd_actual` publishes `ACTUAL`, and only its window tells it from an annual actual. The two
+    differences publish `CURRENT PROJECTION (OVER) UNDER ADOPTED BUDGET` and `... TARGET`, with the
+    mark `(11)` kept in FY2026 Q1 to Q3. Overturning the call changes `caption_printed` of those
+    columns. Pull request 106 (call 2).
+
+22. **`Streets` of FY2017 to FY2025 is the group, and FY2026's `Sanitation (9)` the department**
+    (decision 33 by analogy). FY2017 Q1 adopts 125,560,192 for the one row that FY2016 Q4 prints as
+    Streets-Sanitation and Streets-Transportation. So one printed line's FY2025 figures sit under two
+    keys. FY2025 Q4 projects 112,339,290 under `phl_group_streets_sanitation`, and FY2026 Q1 prints
+    a FY2025 actual of 122,113,339 under `phl_dept_streets_sanitation`. Overturning the call re-keys
+    those rows. Pull request 106 (call 3).
+
+23. **Three Finance reserve entities hold across their renames.** Federal Grant Reserve (FY2018 to
+    FY2021), Recession Reserve, then Recession and Inflation Reserve (FY2022 to FY2024), and Federal
+    Reserve, four printed labels in FY2025 and FY2026. The identity rests on budgets that carry from
+    one edition to the next. Overturning the call splits or joins their `entity_id`. Pull request 106
+    (call 4).
+
+24. **Departments are ITEM rows and components BREAKDOWN rows with no entity of their own.**
+    "Unassigned" (FY2026 Q1 and Q2) is `line=unassigned` under the total. Overturning the call
+    changes the rows' kind or key. Pull request 106 (call 5).
+
+25. **In FY2026 the Citizens Police Oversight Commission is its own department beside the Managing
+    Director's old row for it** (risk 5). Each printed row keeps an entity of its own, so no row is
+    dropped or added to another. Overturning the call joins or drops one of them. From the plan's
+    list and pull request 106.
+
+26. **Three renamed pairs stay separate rows.** Office of the Exec. Administrator (FY2008 to
+    FY2013) and Office of Court Administrator; Contract Admin. & Program Evaluation (FY2008 to
+    FY2012) and Performance Management & Accountability; Chronic Disease (FY2009 Q2 to Q4, 300,000
+    adopted) and Chronic Disease Control (from FY2012 Q3, 2,950,411 adopted). No page says a pair is
+    one line, and the first prior-year actuals of the two new names, 24,196,169 and 1,338,609, are
+    not the last projections of the old, 22,107,250 and 1,830,180. Overturning the call joins each
+    pair under one key. Pull request 112 (call 2).
+
+27. **FY2008's City Rep. / Commerce binds as one combined department** (QOBL-Q53). Overturning the
+    call splits it. Pull request 112 (call 3).
+
+28. **Anticipated Workforce Savings is a line under Employee Benefits, FY2010 to FY2013.**
+    Overturning the call moves the line. Pull request 112 (call 4). See
+    `data/rows/qcmr_obligations.toml`.
+
+29. **Three kit rules change only the scans' pages.** A lane may drift down a skewed page (FY2013
+    Q2). A word that ends up to one glyph past its lane is that lane's, as Pension's year-to-date
+    target `(7,841,215)` on FY2012 Q1 page 18, which ends 0.38 points past and fell in the actual's
+    lane before. A word that shares no more than a tenth of a line's height opens a line of its own.
+    Spies over the 1,208 pages that `datadesk check` cuts show no text edition's line changes.
+    Overturning the call moves words between lanes and lines on those scans. Pull request 112 (call
+    6).
+
+30. **A pinned value publishes as a sure one** (decision 46). A value under the floor of 95 that a
+    passing exact check pins publishes exactly as a word read at 99 would, and no column tells them
+    apart. One example, inferred from the word fixture and the passing gate, is on FY2012 Q1 page
+    18. Board of Ethics prints 143,920 as its year-to-date target and actual, Textract read the
+    variance 0 at confidence 72.3, and no record covers it. Overturning the call adds a column to
+    `qcmr_obligations` and `qcmr_cash`. Pull request 112 (call 1).
+
+31. **The six O-2 acknowledgments of fact 15.** S8-B wrote them, all `source_arithmetic`, four in
+    FY2014 Q3 and two in FY2018 Q3, in `data/acks/qcmr_obligations/qcmr_2014_03_31.toml` and
+    `qcmr_2018_03_31.toml`. A person checks each against its page before a release. Overturning one
+    stops its edition. Pull request 106 (call 6).
+
+32. **S8-G's 86 acknowledgments cover 122 failures of the City's own sums.** In
+    `data/acks/qcmr_obligations/`, 69 sit in 18 files (65 `source_arithmetic`, 4
+    `source_omission`, 86 failures), and in `data/acks/qcmr_cash/`, 17 sit in 10 files (15
+    `source_arithmetic`, 2 `layout_exception`, 36 failures). The two `layout_exception` are FY2010
+    Q4's 12 expense budget sums on page 70 and FY2011 Q4's nine revenue estimates on page 58. Two
+    roots join four editions each, Employee Benefits' 24,027,400 in FY2009 and Human Services' five
+    lines in FY2013. FY2009 Q1 omits Chronic Disease, which Q2 and Q3 print. Five of the 86 sit in
+    gates that do not publish, three of FY2008 Q1's Table O-2 (entry 58) and two of FY2008 Q2's cash.
+    Overturning one reopens its failure. Pull request 112 (call 8).
+
+#### Table O-3, `qcmr_personal_services`
+
+33. **A sub-block that the registry does not name is a line of its department.** The courts of the
+    First Judicial District, the divisions of Human Services and Public Health, the bases of the
+    Managing Director, OIT and Public Safety, and Streets' two divisions of FY2016 and FY2017 key as
+    `line=<slug>|section=<department>`, with O-2's slugs where O-2 prints the same component. A
+    sub-block that is an entity, such as OIT-911, keys by its entity. Overturning the call re-keys
+    those rows. Pull request 108 (call 2).
+
+34. **Sanitation and Transportation of FY2016 and FY2017 are lines of the Streets group.** They key
+    as `line=sanitation|section=phl_group_streets_sanitation` and `line=transportation|...`, while
+    the registry names `phl_dept_streets_sanitation` and `phl_dept_streets` for those years (decision
+    33), and FY2016 Q1 prints under them the prior actuals that FY2015 Q4 prints under those two
+    entities. The Fable read of pull request 108 would overturn it and key them by their entities,
+    with the group as parent, as OIT-911 is. Re-keyed, O-3 gains 12 comparisons and none differs.
+    Pull request 108 (call 4 and follow-up 2) and pull request 110.
+
+35. **The canonical rows count a department twice across a reorganization.** FY2024 positions of
+    the canonical departments add to 22,360 against a printed citywide 20,865, since Streets' 1,495
+    is canonical under `phl_group_streets_sanitation` (FY2025 Q4, page 27) and again under
+    `phl_dept_streets_sanitation` (FY2026 Q3, page 32). Education, Children and Families, and
+    Community Schools and Pre-K overlap too. Each printed value is intact. A fix needs a publishing
+    call on predecessor cells, as Table P-1 had under decisions 23 and 32, and it changes the marks
+    or the withheld cells of `qcmr_personal_services`. Pull request 108 (follow-up 1).
+
+36. **A block's printed heading and its mark reach no release row.** `label_printed` holds a metric
+    label on every row, so none of FY2015 Q1's 2,310 rows prints "Office of Supportive Housing", and
+    FY2026 Q3's "Sanitation *" loses its star. The 22 sub-block keys with no entity are named only
+    by their slugs. Overturning the call publishes the heading's words and marks. Pull request 108
+    (follow-up 3).
+
+37. **One entity names two scopes across O-2 and O-3.** O-2 keys "Managing Director-Base", "Office
+    of Innovation and Technology-Base" and "Office of Public Safety-Base" as the department, while
+    O-3 keys each base as `line=base|section=<department>` and the department as the whole office,
+    as Table P-1 does. A join on `entity_id` pairs a base with a whole. Overturning the call re-keys
+    O-2's three base rows. Pull request 108 (follow-up 4).
+
+38. **The two projection differences publish the group words before their own caption.** They read
+    "Departmental Projection (Over) Under" and then their caption, as O-2's do. Overturning the call
+    shortens `caption_printed`. Pull request 108 (call 8).
+
+39. **Table O-3 takes the pinned rule** (decision 46 named O-2 and cash alone). Its numbers under the
+    floor are whole positions and dollars that its exact `BLOCK` checks pin, each printed difference
+    and each citywide sum. 430 of the 1,712 cells queued for a reading took no record for this
+    reason. Overturning the call leaves O-3 under the floor of 95, so each faint number needs a
+    reading. Pull request 113 (call 1).
+
+40. **`Original Target Budget` and `Current Target Budget` are the target.** Eight scans print the
+    qualifier, `Original` in FY2011 Q2 to FY2012 Q1 and FY2013 Q1, `Current` in FY2013 Q2 to Q4. The
+    build binds all three captions to the column `target`, and each target row publishes the whole
+    caption, in 1,186 rows that print `Original` and 711 that print `Current`. Overturning the call
+    gives each its own column and description. Pull request 113 (call 2).
+
+41. **FY2013 Q1's Non-Rep/Exempt Compensation Package is a section of its own.** Page 36 prints it
+    as a block above TOTAL GENERAL FUND with one row, Class 100 Total, 3,400,000 projected. With it
+    the departments' projection sums to 1,338,136,186, the total's, and without it three Class 100
+    sums fail by 3,400,000. Overturning the call reads the block as a note, and three sums each need
+    an acknowledgment. Pull request 113 (call 3).
+
+42. **A number read with a point in a comma's place is a null reading.** Table O-3 prints whole
+    numbers, and a reading of the point form publishes a value a thousand times too small. Outside
+    FY2008 Q1, eleven cells read so. In three only the readers read a point, and in eight Textract
+    did too. FY2008 Q1's cells that Textract read with a point take the rule as well. Each publishes
+    no value, with the comma form in its reason. Overturning the call writes a correction of each
+    now, so each publishes. "The proposed corrections" below counts them. Pull request 113 (call 4).
+
+43. **Five FY2008 Q1 cells are pinned at Textract's value though a reader read them otherwise.**
+    Mural Arts' Class 100 year-to-date target 148,596 (read 148,598), Homeless Services' overtime
+    year-to-date actual 196,372 (186,372), Public Health Administration & Support's positions
+    variance 1 (7), Revenue's Class 100 target 12,826,474 (12,828,474), and Traffic Engineering's
+    Class 100 target 2,439,821, which two readers read with a point. FY2008 Q1's Table O-3
+    publishes, so these do. Overturning the call gives each a null reading. No sheet draws them,
+    since a pinned cell holds no record. Pull request 113 (follow-up 3).
+
+44. **The 44 O-3 acknowledgments of fact 21.** S8-C wrote them, all `source_arithmetic`, in 12
+    files. 14 are citywide sums and 30 are printed differences (14 `projection_vs_adopted`, 4
+    `projection_vs_target`, 12 `ytd_variance`). Six of their editions have no CI fixture. A person
+    checks each against its page before a release. Pull request 108 (call 11).
+
+45. **S8-H's 64 acknowledgments of the scans' Table O-3.** All are `source_arithmetic`, in 19 files
+    of `data/acks/qcmr_personal_services/`. 30 are `departments_add_up`, 18 `ytd_variance`, 12
+    `projection_vs_target` and 4 `projection_vs_adopted`. Five roots hold 28 failures, among them
+    Streets' General Support's 145,666 from FY2008 Q1 to FY2009 Q4 and Law's 2,673,618 and
+    4,127,977 on FY2012 Q2 page 28. The other 36 have residuals of 1 to 4 with every operand sure.
+    No CI test takes one of the 64 away. Overturning one reopens its failure. Pull request 113
+    (call 5).
+
+#### Across the three datasets
+
+46. **A total that misses its own parts publishes as printed, with an acknowledgment**
+    (decision 41). Step 8 holds 243 acknowledgments with 279 expects across the three datasets,
+    and entries 16, 19, 31, 32, 44 and 45 give them by pull request. Each publishes its cells marked
+    acknowledged. Overturning the call leaves each failing edition held. From the plan's list.
+
+47. **Each dataset is `all_vintages`, and its catalog notes are the build's.** So the newest
+    edition that prints a subject holds its canonical mark. FY2010 Q4 took it from 502 rows of
+    FY2010 Q3. Overturning the call changes `is_canonical` across the dataset. Pull requests 106
+    (call 7), 108 (call 12) and 109 (call 9).
+
+48. **`UNAUDITED ACTUAL` is the same column as the year-end actual, with its printed caption kept**
+    (QOBL-Q30). In Table O-3 the column is `actual_fy1` in both forms, not the prototype's
+    `unaudited_actual`, since the caption prints "Unaudited Actual" in some first quarters and
+    "Actual" in others. Overturning the call gives it a column of its own. From the plan's list and
+    pull request 108 (call 3).
+
+49. **The archive's file of FY2023 Q1 publishes, and not the version the old release read**
+    (fact 10). Its cash differs from the old release in 63 cells. On page 73 the Budget
+    Stabilization Fund's June prints 65.1 where the old release has 40.1. Overturning the call
+    publishes the other version's numbers. From the plan's list. See
+    `cells_2022_09_30_cash_balances_a.png` and the three other FY2023 Q1 sheets.
+
+50. **The meanings that L4's sums leave open.** No page shows what a merger is or whether `mergers`
+    is the budget less the other three, what a voucher payable is, whether `accrued` is an accrual,
+    what `not_accrued` counts, or which year the year-end form's `prior_actual` is (FY2016 Q4 page
+    24 prints `FY 2015 ACTUAL`, published as the year before). Entry 10 holds the budget's version.
+    Overturning a meaning changes the measure of that column's rows and the manifest's vocabulary.
+    From `docs/plan-notes.md` and pull request 115. See `docs/evidence/descriptions/qcmr.tsv`.
+
+51. **`budget_basis` says what each grid adds to its cash.** It reads "The amount as the budget
+    counts it: for revenue, cash plus accruals and any amount printed as Not Accrued, and for
+    obligations, cash plus vouchers payable and encumbrances", and since S8-G "and any amount printed
+    as Mergers", which follow-up 13 of pull request 109 asked for. FY2025 Q2 prints 6,229.6 + 1.7 +
+    35.9 = 6,267.2 for revenue. The text reaches `manifest.json` alone. Pull request 109 (call 10)
+    and pull request 112 (call 13).
+
+52. **The dataset note reads "Every check of the release compares cells within one edition.
+    Comparisons across editions run at WARN and decide nothing."** It reaches every dataset's entry
+    in `manifest.json`. The Fable read would reword it before a public release. Pull request 110
+    (call 3).
+
+53. **Each new dataset's manifest says why its FY2008 editions are left out** (decision 48). The
+    catalog gives `qcmr_cash`, `qcmr_obligations` and `qcmr_personal_services` one note each, which
+    `manifest.json` publishes and `datadesk release` prints. The plan left the words open, so S8-J
+    built them as a choice a later release can replace. Cash: "FY2008 Q1 and Q2, the editions
+    qcmr:2007-09-30:none and qcmr:2007-12-31:none, are withheld, so this release holds no row of
+    them. Their cash pages are scans in which no reader could read many cells, and every result of
+    some of their checks needs one of those cells, so those checks test nothing. They wait for a
+    review." Table O-2: "FY2008 Q1 and Q2, the editions qcmr:2007-09-30:none and
+    qcmr:2007-12-31:none, are withheld, so this release holds no row of them. The words of the scan
+    of FY2008 Q1 bind none of 11 rows of Table O-2, among them Police and Human Services. In the
+    scan of FY2008 Q2 the words read the fiscal year of the headings on page 20 as 2003, and three
+    of its sums fail that no acknowledgment covers. They wait for a review." Table O-3: "FY2008 Q2,
+    the edition qcmr:2007-12-31:none, is withheld, so this release holds no row of it. On pages 26,
+    27 and 31 of its scan the words read FY 08 over the actual of fiscal year 2006, and 62 of its
+    sums fail that no acknowledgment covers. It waits for a review." Overturning the call rewords or
+    drops a note, in `manifest.json` alone. S8-J. See
+    `packages/datadesk/src/datadesk/data/catalog.toml`.
+
+### 2. Calls already settled or moot
+
+54. **The five gates that `datadesk check` holds** (decision 48). At `ee11d47` the cash of FY2008 Q1
+    and Q2 stops on 12 and 11 `check_all_missing` findings, each a check whose every result misses
+    an operand, since the records hold 86 and 83 null readings of its cells. FY2008 Q1's Table O-2
+    stops on 11 rows it does not bind (six departments, among them Police and Human Services, and
+    Human Services' five lines), 10 lines of pages 23 and 24 that match no row, and the eight blank
+    cells of 'Information Mayors Office' on page 24. FY2008 Q2's Table O-2 stops on page 20's
+    heading, which Textract reads as fiscal year 2003, and on three open sums (entry 56). FY2008
+    Q2's Table O-3 stops on `FY 08` read for `FY 06` on pages 26, 27 and 31, on 62 open sums, 13 of
+    them totals on page 32, and on 555 cells that no record reads. Settled by decision 48, to
+    release without the five, and a later piece of work reads the two scans. `docs/plan-notes.md`
+    says what each gate needs. Entries 55 to 63 wait with them.
+
+55. **FY2010 Q4's ten open revenue sums.** Under (Over) prints the opposite sign to its caption on
+    page 70. Settled by decision 47 and pull request 114 (entries 16 to 18). Pull request 112 ("Open
+    for the owner", item 1).
+
+56. **FY2008 Q2's three blurred O-2 sums.** Indemnities 25,013,915 against 25,613,915, Fleet's
+    year-to-date actual 12,477,904 against 12,477,964, and Space Rentals 14,629,039 against
+    14,529,089. Moot under decision 48. Pull request 112 ("Open for the owner", item 2).
+
+57. **A record kind for a named person's reading of a label or heading.** S8-G asked whether to
+    leave FY2008 Q1's and Q2's Table O-2 unpublished, as built, or add such a kind. Moot under
+    decision 48. Pull request 112.
+
+58. **FY2008 Q1's three O-2 acknowledgments that rest on one blurred glyph.** Art Museum Subsidy's
+    target 2,600,000 against a projection of 2,500,000 (page 23), SEPTA Subsidy's year-to-date
+    variance 14,600,250 against a target of 14,500,250, and Environmental Protection Services' target
+    9,061,455 against a projection of 9,081,455 (page 24), each with a printed difference of 0.
+    Moot under decision 48. When the later piece reads the scan, the owner decides whether they stay
+    acknowledged or become open sums. Pull request 112 ("Open for the owner", item 3).
+
+59. **Information Services of FY2008 Q1 binds by an alias of that edition alone, and `Woman's` is a
+    label of Early Childhood, Youth & Women's Health there.** Moot under decision 48, since FY2008
+    Q1's Table O-2 does not publish. Pull request 112 (call 5 and the second half of call 4).
+
+60. **Fourteen FY2008 Q1 and Q2 cells are pinned though the blind reader saw other digits.** One is
+    15,000,000 against 18,000,000 (FY2008 Q1, cell 178). Moot under decision 48. Pull request 112
+    (follow-up 3).
+
+61. **466 null readings of FY2008 Q1 and Q2 give a general reason.** Each says only that a blind
+    reader could not read every glyph on the 1-bit scan, 184 of FY2008 Q1's Table O-2, 229 of FY2008
+    Q2's and 53 of FY2008 Q2's cash. Moot under decision 48. Pull request 112 (follow-up 4).
+
+62. **FY2008 Q2's Table O-3 stays blocked on its headings.** Moot under decision 48. Pull request
+    113 (follow-up 1).
+
+63. **The 169 null cash readings of FY2008 Q1 (86) and Q2 (83).** The blind read holds the old
+    release's text in 161. In 5 more it differs only by a point where the old text has a comma, and
+    in 2 it agrees with Textract and not the old release. One holds neither text, PICA Other
+    Governments' May of FY2008 Q2, read 27.8 against 27.0 in both. Moot under decision 48. Pull
+    request 115. See `cells.tsv` and cell 16 of `cells_2007_12_31_cash_revenue.png`.
+
+64. **The first month's caption `31`.** Settled by S8-I's fix round, `ca952b0`, which publishes
+    `July 31` (entry 13). Pull request 109 (call 2) and the proposal in `docs/plan-notes.md`, whose
+    bullet is now stale.
+
+65. **Weigh decision 45 again before S8-G.** Settled by decision 46, the pinned rule. Pull request
+    111 (follow-up 12).
+
+66. **The owner may look at the contact sheets before the spend.** Moot, since the paid run of
+    December 17, 2026 ran on his go, and S8-G parsed every page at its turn. The records still say
+    "the S8-F build" read each page and turn. Pull request 111 (call 3).
+
+### 3. Calls that change no release file
+
+67. **Only actuals and adopted or proposed budgets are compared across editions**, each later
+    edition against the earliest that prints the subject. Comparisons run at WARN and reach no file.
+    Pull request 110 (call 1).
+
+68. **Each comparison takes the later table's declared tolerance**, `PerOperand(0.1)` for cash and
+    `EXACT` for the rest. On the lifecycle that gives 148 differences against 152. Pull request 110
+    (call 4).
+
+69. **No `datadesk suggest` command before step 13.** Pull request 110 (call 5).
+
+70. **The FY2026 Budget in Brief restates Finance's FY2025 adopted budget.** It prints payments to
+    other funds as 2,500,000 and the total as 27,587,281, where the FY2025 book printed 33,506,714
+    and 58,593,995. Both gaps are 31,006,714, the Housing Trust payment, which the FY2026 book prints
+    as a row of its own. Both publish as printed. Pull request 110 (follow-up 2).
+
+71. **FY2025 Q3 and Q4 restate October 2024 on the cash expense page.** Both print prior-year
+    vouchers payable as 241.8 and total disbursements as 733.6, where FY2025 Q2 printed 51.8 and
+    543.6. Q2 is the odd one of the three. Each publishes as printed. Pull request 110 (follow-up 3).
+
+72. **Table P-1's 332 differences across its 76 editions.** 300 are actuals and 32 adopted budgets,
+    and 240 are the four FY2013 editions against FY2012 Q4, 60 each, all in Other Funds and Total.
+    The Fable read found each side's row sums tie. No one has opened the pages. Pull request 110
+    (follow-up 4).
+
+73. **76 of 3,126 sums of a parent over its sub-blocks miss at WARN on the 25 scans of Table O-3.**
+    Each publishes as printed. Pull request 113 (follow-up 5).
+
+74. **The contract test reads Table P-1's first page**, so the approved run stays free. Pull
+    request 111 (call 1).
+
+75. **A pinned test drops the five new `[[table_pages]]` blocks before it hashes FY2008 Q2's
+    records file.** Pull request 111 (call 2).
+
+76. **The FY2008 Q2 record tests are scoped to Table P-1's records** (decisions 36 and 42). They pin
+    the same ten corrections and 103 readings. Pull request 112 (call 9).
+
+77. **A closed schema and a typed reader of notes read Table O-3**, in place of the kit grammar.
+    Pull request 108 (call 1).
+
+78. **O-3 has its own year check, and `period_findings` reads the month in either case.** Pull
+    request 108 (call 5).
+
+79. **O-3's FY-3 and FY-2 columns are required.** All 50 text editions print the three prior years.
+    Pull request 108 (call 6).
+
+80. **A block's heading is the longest run of value-less lines above Full-Time Positions that names
+    a section.** Pull request 108 (call 7).
+
+81. **Nine O-3 fixture editions, so six acknowledgment editions rest on the held test alone.**
+    Pull request 108 (call 9).
+
+82. **The `adopted` caption pattern is `Adopted` alone**, to avoid a `columns_tie` with "Target
+    Budgt." in FY2014 Q3 to FY2016 Q1. The published caption is still "Adopted Budget". Pull request
+    108 (call 10).
+
+83. **The 63 FY2023 Q1 lines are `old_misread`.** The other choice is a sixth kind,
+    `other_version`, which changes the closed list of kinds. Pull request 115 (call 2).
+
+84. **The readers.** Haiku is the record for 204 cell lines and 91 rules, Opus for the 75 FY2008
+    cash cells and five rules, and Sonnet for the 1,542 labeled cells. The pilot shows Haiku is
+    weaker on the FY2008 scans. Pull request 115 (call 3).
+
+85. **Atwater Kent's Class 100 Total of FY 05 and FY 07 on page 25 of FY2008 Q1 stays out of the
+    labeled file**, though Opus's second read holds ours, 279,409 and 250,997. Pull request 115 (call
+    4).
+
+86. **FICA's cell on page 18 of FY2012 Q4 stays out of the labeled file.** Sonnet read
+    `(2,800.000)`, and Textract's word, at confidence 99.6, is `(2,800,000)`, which ours publishes.
+    Which glyph the page prints is the owner's call. If he reads a point, that one O-2 value is in
+    question. Pull request 115 (call 5).
+
+87. **The labeled files' reader choices.** The balances pages of FY2015 Q3 and FY2022 Q1 take
+    Capital Improvement in place of the duplicated group 2, and the Table O-2 pages of FY2021 Q4 and
+    FY2022 Q1 take Employee Disability under Finance - Employee Benefits *. From
+    `docs/plan-notes.md`.
+
+88. **The two `decimal_mark` rules of balances and lifecycle.** The readers read a point where the
+    OCR words print a comma. The owner's look settles it. From `docs/progress.md` (S8-I). See rules
+    87 and 89 of `rules.tsv`.
+
+89. **QCASH-Q07 is corrected.** The old FY2014 Q2 cash is the March 2014 report, and the fact of
+    the plan that rested on it moves with it. Pull request 115.
+
+90. **S8-H2 ran with no Plan run and no Codex review of the plan**, though its diff changes what
+    publishes. Accepting the track is the owner's call. Pull request 114 (follow-up 10).
+
+91. **FY2026 Q4's seven pages of Table O-3 are new word fixtures, for the canary.** `datadesk
+    fixture` wrote pages 23 to 29 from the archived PDF. They parse as the year-end form, 244 rows
+    with no finding, and `CANARY_RUN` keeps them apart from the runs whose counts the O-3 suites pin.
+    Overturning the call serves the canary Table O-3 of FY2026 Q3 alone. S8-J.
+
+### The proposed corrections, and the null readings that name a number
+
+Pull requests 112 and 113 propose 51 values. Each of the 51 cells holds a null reading at
+`ee11d47`, matched by edition, table, column and Textract's text to the committed records, and
+publishes no value until the owner writes a correction (decision 36). No `[[correction]]` of step 8
+exists. `proposals.tsv` in the S8-I sheets lists each with the old release's value.
+
+- **Table O-2, 13 cells of S8-G** (follow-up 5 of pull request 112). Ten are a letter or mark read
+  for a printed 0 (`,`, `t`, `t`, `D`, `,`, `.`, `+`, `,`, `a`, `Q`), which decision 34 allows only
+  for a lone `O` or `o`. One is a 4 that the crop shows as 0 (FY2009 Q2, cell 5). Two are comma
+  forms of FY2011 Q1 (`2.853,000` and `11.186,792`). The old release holds six of the 13 and agrees
+  with each, at 0. Three are FY2008 Q2's, moot under decision 48, and the old release holds no row
+  of the other four. See `cells_2008_12_31_obligations.png`, `cells_2009_06_30_obligations.png`
+  and `cells_2012_03_31_obligations.png` in the S8-I sheets, and S8-G's reading sheets of the
+  other editions.
+- **Table O-3, 25 cells that a check proves** (follow-up 2 of pull request 113). With the proposed
+  number, at least one `BLOCK` check that reads the cell passes and none fails. Sixteen are point or
+  comma forms, six differ by one digit, and three are a letter or mark, such as FY2008 Q1's `B` for
+  8. Two of the six are Streets' overtime year-to-date target 13,563, where Textract read 13,553
+  (FY2008 Q1), and the First Judicial District's overtime adopted 256,000, where Textract read
+  258,000 (FY2012 Q3). Ten are FY2008 Q1's, which publishes. FY2011 Q1's cell 13 passes its `BLOCK`
+  check but leaves its parent sum 655,000 off at WARN.
+- **Table O-3, 13 cells that no check proves** (follow-up 4 of pull request 113). Five differ by one
+  digit, such as Prisons' overtime 24,600,108 (Textract 24,600,109, both readers). Three are point
+  forms and one is a `D` for 0. Four propose Textract's own text where a reader read a point,
+  FY2008 Q1's 1,061,797, FY2011 Q1's 6,604 and 350,988, and FY2011 Q2's 2,642,223.
+- The old release holds no O-3 of these editions, so it agrees with none of the 38. See S8-H's
+  reading sheets of each edition, and the two tables of pull request 113.
+
+FY2013 Q3's page 20 prints the IAFF provision's words "Award under appeal" across two number cells,
+and both take a null reading that names no number (cells 1 and 2 of
+`cells_2013_03_31_obligations.png`). The 169 null cash readings of FY2008 Q1 and Q2 each carry a
+blind read in `cells.tsv` (entry 63), and they wait with those gates.
+
+### The sheets
+
+- `/Users/nhand/DataProjects/phillyledger/.claude/worktrees/g-scans-5d34df/.cache/readings-s8g/`
+  holds S8-G's 31 reading sheets, `qcmr_<YYYY_MM_DD>.png` for each of the 26 scans and
+  `bib_<YYYY>_06_30_adopted.png` for five books.
+- `/Users/nhand/DataProjects/phillyledger/.claude/worktrees/step-08-a-checks/.cache/readings-s8h/`
+  holds S8-H's 31 reading sheets of the same names, drawn after its O-3 readings.
+- `/Users/nhand/DataProjects/phillyledger/.claude/worktrees/step-08-a-checks/.cache/fy2010-q4-cash/`
+  holds `fy2010-q4-cash-page70-last-columns.png` and `fy2010-q4-cash-page70-marked.png`, the two
+  drawings of decision 47.
+- `/Users/nhand/DataProjects/phillyledger/.claude/worktrees/i-names-c7d225/.cache/s8i-sheets/`
+  holds 24 sheets of the 279 cell lines (`cells_<YYYY_MM_DD>_<table>.png`, with `_a` and `_b` when
+  tall), the 96 rule crops on `rules_a.png` to `rules_e.png`, and `cells.tsv`, `rules.tsv` and
+  `proposals.tsv`.
+
+### Numbers taken from a pull request or a note
+
+Each number below was not recounted from a committed file. The source follows it.
+
+- 434.3, June General of FY2013 Q4, and 270.3 of FY2008 Q4, from `docs/deviations/step-08.md`
+  (S8-G).
+- 861.974, 1,067.614, 1,085.164 and 348.697, from pull request 109, call 6.
+- Eleven editions print the Sales Tax backtick, from `docs/deviations/step-08.md` (S8-D).
+- 3,103 blank rows among 48,133, from the S8-I hand-over note, at `f76a15d`.
+- 774 rows of the wage tax's entity, from pull request 109, follow-up 16.
+- 32 editions with a lone "." and 17 with one on page 2, from pull request 109, call 4.
+- 120 rows that print "Feb 29", from pull request 109, follow-up 9.
+- 2,183, 2,113, 70 and 3,321 caption rows and the four table counts, from pull request 115.
+- 1,200 cells and 8,992 and 8,392 results, from pull request 110, at the 50 text editions.
+- 691 rows of FY2010 Q4 and 502 canonical marks of FY2010 Q3, from pull request 114.
+- 1,975.4, FY2025 Q2's residual, from pull request 109.
+- -14,616,379 and 125,560,192, from pull request 106.
+- 112,339,290 and 122,113,339, from pull request 106, call 3.
+- 22,360, 20,865 and 1,495, from pull request 108, follow-up 1.
+- 2,310 rows of FY2015 Q1 and 22 sub-block keys, from pull request 108, follow-up 3.
+- 12 comparisons gained by re-keying, from pull request 110.
+- 24,196,169, 1,338,609, 22,107,250, 1,830,180 and 2,950,411, from `docs/deviations/step-08.md`
+  (S8-G).
+- 1,208 pages cut, from `docs/deviations/step-08.md` (S8-G).
+- 1,186 and 711 target rows, from `docs/deviations/step-08.md` (S8-H fix round).
+- 1,338,136,186 and 3,400,000, from `docs/deviations/step-08.md` (S8-H).
+- 430 of 1,712 queued cells, from pull request 113.
+- The five roots, 145,666, 2,673,618 and 4,127,977, from pull request 113.
+- 12 and 11 checks with no full set of operands, and the six shaded rows, from pull request 112.
+- 14 pinned cells read otherwise, from pull request 112, follow-up 3.
+- 161, 5, 2 and 1 of the 169 cash reads, from pull request 115. The 169 is recounted.
+- 65.1 against 40.1, from `cells.tsv`, which is out of git. The 63 cells are recounted from
+  `docs/evidence/resolved/`.
+- The 51 proposals and their kinds, counted from `proposals.tsv`, which is out of git, and matched
+  to the committed records.
+- 148 against 152 lifecycle differences and every cross-edition count, from pull request 110.
+- 76 of 3,126 parent sums, from pull request 113, follow-up 5.
+- 204, 91, 75, five and 1,542 reads, from pull request 115.
+- Board of Ethics' 0 at 72.3 on FY2012 Q1 page 18, read from the word fixture
+  `qcmr_2011_09_30_p18.py`, with no record over its box. That a check pins it is inferred from the
+  edition's passing gate.

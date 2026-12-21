@@ -1,0 +1,220 @@
+from collections import Counter
+from collections.abc import Iterable
+from dataclasses import replace
+from functools import cache
+from hashlib import sha256
+
+import pytest
+from packages.datadesk.tests.core.test_release_plan import (
+    blob,
+    inputs,
+    parquet_rows,
+    planned,
+    previous_of,
+)
+from tests.test_bib_history_checks import checked as bib_texts
+from tests.test_bib_history_release_plan import PINNED_DATA_FILES as BIB_DATA_FILES
+from tests.test_bib_history_release_plan import release as release_2026_12_15
+from tests.test_bib_history_scans import checked_scans as bib_scans
+from tests.test_positions_checks import checked_76
+from tests.test_positions_release_plan import PINNED_76_DATA_FILES, manifest_of
+from tests.test_qcmr_names import (
+    BLOCKED,
+    HELD_BLOCKED,
+    OBLIGATIONS,
+    PERSONAL_SERVICES,
+    fixture_checked,
+    fixture_documents,
+    held_o3_checked,
+    notes,
+    repo,
+)
+
+from datadesk.core.checks.run import CheckedEdition, check_all
+from datadesk.core.release.diff import key_of
+from datadesk.core.release.encode import decode_csv
+from datadesk.core.release.plan import ReleasePlanned, plan_release
+from datadesk.core.release.rows import ReleaseRow
+from datadesk.shell.report import render_plan
+from phillyledger.manifest import BlockedEdition, ReleaseId
+
+P1, BIB, CASH = "qcmr_positions", "bib_obligation_history", "qcmr_cash"
+PUBLISHED = (P1, BIB)
+NEW = (CASH, OBLIGATIONS, PERSONAL_SERVICES)
+DATASETS = tuple(sorted((*PUBLISHED, *NEW)))
+# Decision 48: the five gates of the FY2008 Q1 and Q2 scans that stop, of 323. The fixtures hold
+# four of them, since Table O-3 of FY2008 Q2 has no word fixture. What stops each is pinned by
+# test_the_cash_scans_pass_with_their_acks_but_fy2008_q1_and_q2 in tests/test_cash_checks.py,
+# test_the_scans_of_table_o2_pass_with_their_acknowledgments_but_fy2008_q1_and_q2 in
+# tests/test_obligations_checks.py, and SCAN_STOPS in tests/test_held_reports.py.
+HELD = BLOCKED | HELD_BLOCKED
+LATER = ReleaseId("2026.12.03")
+# S8-B acknowledges the City's own sums of Table O-2 in FY2018 Q3 (fact 15).
+BROKEN = (OBLIGATIONS, "qcmr:2018-03-31:none")
+
+
+def corpus(qcmr: Iterable[CheckedEdition]) -> tuple[CheckedEdition, ...]:
+    return (*checked_76().values(), *bib_texts().values(), *bib_scans().values(), *qcmr)
+
+
+def previous_rows() -> tuple[ReleaseRow, ...]:
+    return tuple(
+        row for dataset in PUBLISHED for row in parquet_rows(release_2026_12_15(), dataset)
+    )
+
+
+def planned_on_2026_12_15(checked: Iterable[CheckedEdition]) -> ReleasePlanned:
+    previous = previous_of(release_2026_12_15(), previous_rows())
+    return planned(plan_release(inputs(checked, previous, LATER, repo().catalog.datasets, notes())))
+
+
+@cache
+def fixture_release() -> ReleasePlanned:
+    return planned_on_2026_12_15(corpus(fixture_checked()))
+
+
+def gates(checked: Iterable[CheckedEdition]) -> dict[tuple[str, str], bool]:
+    return {(each.dataset, each.version.edition.id()): each.gate.passed for each in checked}
+
+
+def rows_files(release: ReleasePlanned, dataset: str) -> tuple[tuple[ReleaseRow, ...], ...]:
+    return parquet_rows(release, dataset), decode_csv(blob(release, f"{dataset}.csv"))
+
+
+def assert_each_passing_gate_releases_and_the_others_are_left_out(
+    checked: tuple[CheckedEdition, ...], release: ReleasePlanned, held: frozenset[tuple[str, str]]
+) -> None:
+    passed = gates(checked)
+    assert {gate for gate, passes in passed.items() if not passes} == held
+    manifest = manifest_of(release)
+    assert manifest.withheld.editions == tuple(BlockedEdition(*gate) for gate in sorted(held))
+    assert release.plan.withheld == manifest.withheld
+    assert manifest.previous == manifest_of(release_2026_12_15()).release_id
+    lines = render_plan(release).splitlines()
+    assert {line for line in lines if line.startswith("blocked ")} == {
+        f"blocked {dataset} {edition}" for dataset, edition in held
+    }
+    assert [dataset.id for dataset in manifest.datasets] == list(DATASETS)
+    for dataset in manifest.datasets:
+        released = sorted(e for (d, e), passes in passed.items() if d == dataset.id and passes)
+        assert dataset.editions == tuple(released), dataset.id
+        for rows in rows_files(release, dataset.id):
+            assert len(rows) == dataset.rows, dataset.id
+            assert sorted({row.edition_id for row in rows}) == released, dataset.id
+        for gate in held & HELD:
+            if gate[0] == dataset.id:
+                assert [note for note in dataset.notes if gate[1] in note], gate
+
+
+def assert_the_published_datasets_keep_their_files_and_the_new_ones_are_added(
+    release: ReleasePlanned,
+) -> None:
+    files = {file.path: str(file.sha256) for file in release.plan.files}
+    pinned = {**PINNED_76_DATA_FILES, **BIB_DATA_FILES}
+    assert {path: files[path] for path in pinned} == pinned
+    assert {path: sha256(blob(release, path)).hexdigest() for path in pinned} == pinned
+    for dataset in PUBLISHED:
+        assert parquet_rows(release, dataset) == parquet_rows(release_2026_12_15(), dataset)
+    diff = release.plan.diff
+    assert (diff.removed, diff.value_changed, diff.entity_changed, diff.key_changed) == ((),) * 4
+    added = {key_of(row) for dataset in NEW for row in parquet_rows(release, dataset)}
+    assert {change.key for change in diff.added} == added
+    assert {change.before for change in diff.added} == {None}
+
+
+@pytest.mark.enable_socket
+def test_every_edition_of_every_dataset_releases() -> None:
+    o3 = held_o3_checked()
+    others = tuple(each for each in fixture_checked() if each.dataset != PERSONAL_SERVICES)
+    checked = corpus((*others, *o3))
+    every = {(each.dataset, each.version.edition.id()) for each in check_all([], repo())}
+    assert len(every) == 323
+    assert sorted(gates(checked)) == sorted(every)
+    assert Counter(d for (d, _), passes in gates(checked).items() if passes) == {
+        P1: 76,
+        BIB: 19,
+        CASH: 74,
+        OBLIGATIONS: 74,
+        PERSONAL_SERVICES: 75,
+    }
+    release = planned_on_2026_12_15(checked)
+    assert_each_passing_gate_releases_and_the_others_are_left_out(checked, release, HELD)
+    assert_the_published_datasets_keep_their_files_and_the_new_ones_are_added(release)
+
+
+def test_every_edition_of_the_fixtures_releases_but_the_four_held_gates() -> None:
+    checked = corpus(fixture_checked())
+    assert Counter(d for (d, _), passes in gates(checked).items() if passes) == {
+        P1: 76,
+        BIB: 19,
+        CASH: 74,
+        OBLIGATIONS: 74,
+        PERSONAL_SERVICES: 13,
+    }
+    assert_each_passing_gate_releases_and_the_others_are_left_out(
+        checked, fixture_release(), BLOCKED
+    )
+    assert_the_published_datasets_keep_their_files_and_the_new_ones_are_added(fixture_release())
+
+
+def test_an_edition_whose_acknowledgment_is_taken_away_is_left_out_and_the_others_release() -> None:
+    dataset, edition = BROKEN
+    snapshot = repo()
+    stem = f"qcmr_{edition.split(':')[1].replace('-', '_')}"
+    kept = tuple(file for file in snapshot.acks if (file.dataset, file.stem) != (dataset, stem))
+    assert len(snapshot.acks) - len(kept) == 1
+    (document,) = [
+        d for d in fixture_documents() if (d.table, d.version.edition.id()) == (dataset, edition)
+    ]
+    (rechecked,) = [
+        each
+        for each in check_all([document], replace(snapshot, acks=kept))
+        if (each.dataset, each.version.edition.id()) == BROKEN
+    ]
+    (before,) = [
+        each for each in fixture_checked() if (each.dataset, each.version.edition.id()) == BROKEN
+    ]
+    acknowledged = {failure for failure, _ in before.gate.covered}
+    assert acknowledged
+    assert (rechecked.gate.covered, set(rechecked.gate.blocking)) == ((), acknowledged)
+    checked = corpus(rechecked if each is before else each for each in fixture_checked())
+    release = planned_on_2026_12_15(checked)
+    assert_each_passing_gate_releases_and_the_others_are_left_out(
+        checked, release, BLOCKED | {BROKEN}
+    )
+    whole = [row for d in DATASETS for row in parquet_rows(fixture_release(), d)]
+    others = {
+        key_of(row): replace(row, is_canonical=False)
+        for row in whole
+        if (row.dataset, row.edition_id) != BROKEN
+    }
+    assert len(whole) > len(others)
+    for files in zip(*(rows_files(release, d) for d in DATASETS), strict=True):
+        left = {key_of(row): replace(row, is_canonical=False) for rows in files for row in rows}
+        assert left == others
+
+
+def test_two_plans_of_the_corpus_give_identical_bytes() -> None:
+    previous = previous_of(
+        release_2026_12_15(),
+        reversed(
+            [row for d in PUBLISHED for row in decode_csv(blob(release_2026_12_15(), f"{d}.csv"))]
+        ),
+    )
+    built = inputs(
+        reversed(corpus(fixture_checked())),
+        previous,
+        LATER,
+        tuple(reversed(repo().catalog.datasets)),
+        tuple(reversed(notes())),
+    )
+    again = planned(plan_release(built))
+    assert {file.path for file in again.plan.files} == {
+        "manifest.json",
+        "SHA256SUMS",
+        *(f"{d}.{end}" for d in DATASETS for end in ("parquet", "csv", "checks.parquet")),
+    }
+    for file in fixture_release().plan.files:
+        assert blob(again, file.path) == blob(fixture_release(), file.path), file.path
+    assert dict(again.blobs) == dict(fixture_release().blobs)
+    assert again.plan == fixture_release().plan

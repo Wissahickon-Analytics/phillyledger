@@ -1,5 +1,6 @@
 import os
 import shutil
+import tomllib
 from copy import deepcopy
 from dataclasses import dataclass, replace
 from datetime import date, datetime
@@ -825,7 +826,8 @@ def test_the_saved_folder_gives_the_56_older_reports_once(tmp_path: Path) -> Non
     assert len(newer) == 20
     catalog = (REPO / CATALOG_FILE).read_text(encoding="utf-8")
     root = checkout(tmp_path / "checkout", render_index(ArchiveIndex(newer)), catalog)
-    scans = sorted((root / RECORDS_PATH / "qcmr").glob("*.toml"))
+    records = sorted((root / RECORDS_PATH / "qcmr").glob("*.toml"))
+    scans = [path for path in records if "word_source" in tomllib.loads(path.read_text())]
     assert len(scans) == 26
     store = DictStore()
     deps = Deps(SavedHttp(Path(folder)), store, PdfPlumberReader(), DictCache(), None, None)

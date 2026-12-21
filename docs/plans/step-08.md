@@ -181,7 +181,7 @@ Root tests are in `tests/`. "The 50" are the text editions and "the 26" the scan
 | L4 | From the step's list: each provisional description is settled by reading one page | S8-I | `test_each_provisional_description_is_settled_by_a_named_page` in `tests/test_evidence.py` |
 | L5 | From decision 24: the cross-edition checks, at WARN | S8-E | `test_the_cross_edition_check_reports_the_16_known_differences_of_table_p1` in `tests/test_series_checks.py` |
 | P1 | From the head of section 15: every cell is compared with the pinned old release, and every difference is resolved on the page | S8-I | `test_every_cell_of_the_three_tables_matches_the_old_release` and `test_the_baseline_is_the_pinned_old_release` in `tests/test_qcmr_names.py` |
-| P2 | From the head of section 15: the whole corpus passes before the release | S8-J | `test_every_edition_of_every_dataset_releases` in `tests/test_qcmr_release_plan.py`, and the recorded `datadesk check` |
+| P2 | From the head of section 15: the whole corpus passes before the release, but the five FY2008 gates that decision 48 holds | S8-J | `test_every_edition_of_every_dataset_releases` in `tests/test_qcmr_release_plan.py`, and the recorded `datadesk check` |
 
 C1's tests require the revenue era and the expense era of each edition, each from its own captions,
 and the twelve months of page 2. Each test also swaps the captions of one grid in a copy of a
@@ -493,14 +493,16 @@ Builds on S8-I. `feat(datadesk): release the QCMR cash, O-2 and O-3 tables`.
 
 - Files: `data/catalog.toml`, `datadesk/core/vocab.py`, `release/`, `tests/test_qcmr_release_plan.py`,
   `tests/test_canary.py`.
-- Owns P2. Its test plans a release of the whole corpus and requires 323 passing gates in five
-  datasets: 76 editions each of P-1, O-2, O-3 and cash, and 19 of the obligation history. It breaks
-  one edition's gate, and requires that edition of that dataset named as left out and every other
-  one released. Closes 69-12, since the new tables give `rows.py`, `vintage.py` and `proof.py`
-  inputs that tell each listed mutant apart. Proves that two plans of the release are byte-equal.
-  Lists every call the owner may overturn in one place.
-- Runs, recorded: `datadesk check` on the archive, with every gate passing, then `datadesk release
-  <id>`, and after the owner's go the same with `--publish`.
+- Owns P2. Its test plans a release of the whole corpus and requires 318 passing gates of the 323 in
+  five datasets: 76 editions each of P-1, O-2, O-3 and cash, and 19 of the obligation history. The
+  five of decision 48 stop and are named as left out: cash and O-2 of FY2008 Q1 and Q2, and O-3 of
+  FY2008 Q2. It breaks one edition's gate, and requires that edition of that dataset named as left
+  out and every other one released. Closes 69-12, since the new tables give `rows.py`, `vintage.py`
+  and `proof.py` inputs that tell each listed mutant apart. Proves that two plans of the release are
+  byte-equal. Lists every call the owner may overturn in one place.
+- Runs, recorded: `datadesk check` on the archive, with 318 of the 323 gates passing and the five of
+  decision 48 stopped, then `datadesk release <id>`, and after the owner's go the same with
+  `--publish`.
 
 ## The pages of the 26 scans
 
@@ -592,7 +594,7 @@ a quote, and the plan above is revised for all of them.
 | 8. C4 could pass with a sum missing | The whole expected set of sums is required |
 | 9. C7 followed one month | All twelve months, both pages and the release rows |
 | 10. P1 could miss a cell or keep a wrong column meaning | The union of keys, matched by printed caption |
-| 11. S8-J could pass with a dataset absent | P2 requires 323 passing gates |
+| 11. S8-J could pass with a dataset absent | P2 requires 318 passing gates of 323, and the five that decision 48 holds by name |
 | 12. An official name does not change P-1's files | Shape 7 says so |
 | 13. The cash tables, blanks and taxes were not named | Shapes 3 and 8, and S8-D's files |
 | 14. Two balances would share a description | The annual column names the one it repeats (shape 11) |

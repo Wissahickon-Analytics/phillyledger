@@ -3,6 +3,141 @@
   "datasets": [
     {
       "checks": [
+        "classes_add_up",
+        "closing_balance_adds_up",
+        "closing_is_general",
+        "disbursements_add_up",
+        "estimate_adds_total_and_accruals",
+        "funds_add_up",
+        "lines_add_up",
+        "months_add_to_total",
+        "opens_at_last_close",
+        "receipts_add_up"
+      ],
+      "editions": [
+        "qcmr:2026-03-31:none",
+        "qcmr:2026-06-30:none"
+      ],
+      "files": [
+        {
+          "format": "parquet",
+          "path": "qcmr_cash.checks.parquet",
+          "role": "checks",
+          "sha256": "1c3a7544f0a6b69e4b769a963cc113aaf21c47f5ed3e1e6feb1a6da51ae17840",
+          "size": 4312
+        },
+        {
+          "format": "csv",
+          "path": "qcmr_cash.csv",
+          "role": "rows",
+          "sha256": "9663e361757a40ddff420487f0873e8a23f7894b15ff85b92a658a5c5c1e185e",
+          "size": 532834
+        },
+        {
+          "format": "parquet",
+          "path": "qcmr_cash.parquet",
+          "role": "rows",
+          "sha256": "9ba48bd37f8b200df95b37ca96f71dbe6f3feba705455ee122a45acce180afd4",
+          "size": 22948
+        }
+      ],
+      "id": "qcmr_cash",
+      "notes": [
+        "Every check of the release compares cells within one edition. Comparisons across editions run at WARN and decide nothing.",
+        "FY2008 Q1 and Q2, the editions qcmr:2007-09-30:none and qcmr:2007-12-31:none, are withheld, so this release holds no row of them. Their cash pages are scans in which no reader could read many cells, and every result of some of their checks needs one of those cells, so those checks test nothing. They wait for a review.",
+        "Rows with no value and no printed text, since the page prints the cell blank: 72."
+      ],
+      "rows": 1328,
+      "vintage": "all_vintages"
+    },
+    {
+      "checks": [
+        "components_add_up",
+        "departments_add_up",
+        "projection_vs_adopted",
+        "projection_vs_target",
+        "ytd_variance"
+      ],
+      "editions": [
+        "qcmr:2026-03-31:none",
+        "qcmr:2026-06-30:none"
+      ],
+      "files": [
+        {
+          "format": "parquet",
+          "path": "qcmr_obligations.checks.parquet",
+          "role": "checks",
+          "sha256": "0b2c01b271f93beeb466bd4845e4d850a9cddb0d3b6270929e8a06eee9688223",
+          "size": 4053
+        },
+        {
+          "format": "csv",
+          "path": "qcmr_obligations.csv",
+          "role": "rows",
+          "sha256": "a5d1f7786eec735a067e4acc860cb6cb026caec8048579ba8ce48b90af54e346",
+          "size": 654812
+        },
+        {
+          "format": "parquet",
+          "path": "qcmr_obligations.parquet",
+          "role": "rows",
+          "sha256": "759d756126528b0033b279d397f848961a45dadaae65b5c1d81f35dd87193a28",
+          "size": 30193
+        }
+      ],
+      "id": "qcmr_obligations",
+      "notes": [
+        "Every check of the release compares cells within one edition. Comparisons across editions run at WARN and decide nothing.",
+        "FY2008 Q1 and Q2, the editions qcmr:2007-09-30:none and qcmr:2007-12-31:none, are withheld, so this release holds no row of them. The words of the scan of FY2008 Q1 bind none of 11 rows of Table O-2, among them Police and Human Services. In the scan of FY2008 Q2 the words read the fiscal year of the headings on page 20 as 2003, and three of its sums fail that no acknowledgment covers. They wait for a review."
+      ],
+      "rows": 1365,
+      "vintage": "all_vintages"
+    },
+    {
+      "checks": [
+        "departments_add_up",
+        "parent_is_sub_blocks",
+        "projection_vs_adopted",
+        "projection_vs_target",
+        "ytd_variance"
+      ],
+      "editions": [
+        "qcmr:2026-03-31:none",
+        "qcmr:2026-06-30:none"
+      ],
+      "files": [
+        {
+          "format": "parquet",
+          "path": "qcmr_personal_services.checks.parquet",
+          "role": "checks",
+          "sha256": "a63fa0d20ed1f92923a80c323f1e0b0423b29451aa62188ce11802280c1469a4",
+          "size": 5050
+        },
+        {
+          "format": "csv",
+          "path": "qcmr_personal_services.csv",
+          "role": "rows",
+          "sha256": "102ab18ab97264a057ab2be9842d7da455842f3c6e85dcee0723e94c21d9f17f",
+          "size": 1758221
+        },
+        {
+          "format": "parquet",
+          "path": "qcmr_personal_services.parquet",
+          "role": "rows",
+          "sha256": "60609903e2a72a7b3029260b84c3ef6a93a403ac512366e2b50799bc463a5520",
+          "size": 50777
+        }
+      ],
+      "id": "qcmr_personal_services",
+      "notes": [
+        "Every check of the release compares cells within one edition. Comparisons across editions run at WARN and decide nothing.",
+        "FY2008 Q2, the edition qcmr:2007-12-31:none, is withheld, so this release holds no row of it. On pages 26, 27 and 31 of its scan the words read FY 08 over the actual of fiscal year 2006, and 62 of its sums fail that no acknowledgment covers. It waits for a review."
+      ],
+      "rows": 3477,
+      "vintage": "all_vintages"
+    },
+    {
+      "checks": [
         "all_funds_total",
         "civilian_plus_uniform",
         "fund_split_actual",
