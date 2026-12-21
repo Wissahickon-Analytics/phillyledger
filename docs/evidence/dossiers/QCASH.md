@@ -262,8 +262,14 @@ repo keeps every edition and lets the reader choose; there is no "latest actual 
 
 `qcmr_cash_fy14_q2` is filed as Q2 but prints "Projection as of March 31, 2014" and carries the
 Q3 cutoff (`packages/gov-budget-data/src/gov_budget_data/data/report_editions.json:5-11`). The
-release keeps `report_period=Q2` and sets the as-of date to 2014-03-31. Whether it is byte-equal
-to the FY14 Q3 cut file cannot be checked here. In effect FY14 has two Q3 snapshots and no Q2.
+release keeps `report_period=Q2` and sets the as-of date to 2014-03-31. The old cut file is the
+wrong report, not a Q2 that prints Q3. The City's archived report of December 31, 2013 prints
+"Projection as of December 31, 2013" on its cash pages, PDF pages 78 and 79, and its cutoff is the
+quarter's end (step 8, fact 4). All 578 numbers of the old release's FY14 Q2 cash equal ours of
+FY14 Q3, the report of March 31, 2014 (step 8, S8-I, round A). Rule `same_report` of
+`docs/evidence/resolved/qcmr_rules.tsv` (`qcmr_cash_revenue-fy2014q2-report` and its three
+siblings, edition `qcmr:2013-12-31:none`, pages 78 and 79) holds the difference, so FY14 has a
+true Q2 and the old release has two Q3 snapshots.
 There is no printed-period quarantine for QCMR; that gate exists only for monthly collections
 (`revenue_collections.py:85, 680`).
 
@@ -277,7 +283,7 @@ There is no printed-period quarantine for QCMR; that gate exists only for monthl
 | QCASH-Q04 | Same asset served from admin and www hosts | `phila_source_sync.py:26-30` | inherent |
 | QCASH-Q05 | Period is printed as "PERIOD ENDING"; listing date must agree | `qcmr.py:152-163`, `phila_source_sync.py:55-56` | inherent |
 | QCASH-Q06 | Only FY2022 onward can be split automatically; older cash files were cut by hand with no URL | `phila_source_sync.py:176-179`, `config/source_sync.yml:3-5` | artifact (cut PDFs and a splitter written for the modern layout). Whether older full reports carry the same header is unsure; settle by running the page rule over archived full reports |
-| QCASH-Q07 | FY14 Q2 file prints the Q3 date and cutoff | `report_editions.json:5-11`, `config/semantics.yml:2007-2011` | inherent. Settle whether a true Q2 exists by checking the publisher listing |
+| QCASH-Q07 | The old FY14 Q2 cut file is the report of March 31, 2014, so it prints the Q3 date and cutoff; the City's report of December 31, 2013 prints its own (rule `same_report`, pages 78 and 79) | `report_editions.json:5-11`, `config/semantics.yml:2007-2011` | artifact (the wrong report cut as Q2) |
 | QCASH-Q08 | FY25 Q3 edition was missing from the corpus | `release-notes/data/2026.07.31.yml:13-29` | inherent (archive completeness) |
 | QCASH-Q09 | Page 1 stacks a revenue grid over an expense grid of a different width | `qcmr-cash.yml:4-14`, `geometric_backend.py:891-965` | inherent |
 | QCASH-Q10 | From FY14 a table finder sees only narrow ruled fragments; the span path uses them | `qcmr-cash.yml:4-9`, `geometric_backend.py:147-166, 967-1016` | artifact (pdfplumber table priors as region evidence) |

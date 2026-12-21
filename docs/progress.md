@@ -13,7 +13,7 @@ Every session reads this file first, so it stays short.
 | 5 | QCMR positions parser, registry, row schemas, column vocabulary | check passed | `step-05/a-raised-marks`, `step-05/b-cut`, `step-05/c-rows`, `step-05/d-registry`, `step-05/e-positions`, `step-05/f-vocabulary` | November 28, 2026, head `6848f2e`, run 46194041311 |
 | 6 | Checks, gate and release for positions (first release-quality dataset) | check passed; the store's contract suite ran on the release bucket on December 1, 2026, and release `2026.12.02` was published on December 2, 2026 | `step-06/a-check-dsl`, `step-06/b-engine`, `step-06/c-gate`, `step-06/d-check-all`, `step-06/e-release-rows`, `step-06/f-files`, `step-06/g-names`, `step-06/h-plan`, `step-06/i-release`, `step-06/j-cleanup` | December 2, 2026, head `b10dd07`, run 47025122204 |
 | 7 | Older QCMR positions | check passed; release `2026.12.11` was published on December 11, 2026, release `2026.12.12`, which adds FY2008 Q2, on December 12, 2026, and release `2026.12.15`, which gives its 40 blank cells their values, on December 15, 2026 | `step-07/a-archive`, `step-07/b-reader`, `step-07/c-text-editions`, `step-07/d-ocr`, `step-07/e-ocr-pages`, `step-07/f-scans`, `step-07/g-acks`, `step-07/h-names`, `step-07/i-release` | December 11, 2026, head `dafef61`, run 48902311527 |
-| 8 | Cash, O-2, O-3, `suggest` | building (`docs/plans/step-08.md`): S8-A to S8-D in review, S8-E and S8-F built, S8-G parts one and two built | `step-08/a-checks`, `step-08/b-obligations`, `step-08/c-personal-services`, `step-08/d-cash`, `step-08/e-series`, `step-08/f-ocr`, `step-08/g-scans` | |
+| 8 | Cash, O-2, O-3, `suggest` | building (`docs/plans/step-08.md`): S8-A to S8-D in review, S8-E and S8-F built, S8-G parts one and two built, S8-H and S8-H2 built, S8-I built | `step-08/a-checks`, `step-08/b-obligations`, `step-08/c-personal-services`, `step-08/d-cash`, `step-08/e-series`, `step-08/f-ocr`, `step-08/g-scans`, `step-08/h-scans-o3`, `step-08/h2-fy2010-q4-cash`, `step-08/i-names` | |
 | 9 | Monthly City and School collections | not started | | |
 | 10 | Five tax families | not started | | |
 | 11 | Budget in Brief | not passed; one of its four tables, the obligation history, is in release `2026.12.14`, published on December 14, 2026 (`docs/plans/bib-obligation-history.md`) | | |
@@ -784,3 +784,26 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   stop. The acknowledgments and the record's 5 blank cells are calls of the build the owner may
   overturn (`docs/deviations/step-08.md`). `datadesk check` passes 318 of 323 gates, and a dry
   run of release 2026.12.19 writes `qcmr_cash` at 74 editions. No module under `src` changes.
+- **S8-I: each number of the three tables has its name** (December 20, 2026, `step-08/i-names`).
+  P1 holds every cell of cash, O-2 and O-3 to the old release `2026.08.02` through 279 cell lines
+  and 100 rules, and L4 settles the 16 provisional descriptions on
+  named pages (`docs/evidence/descriptions/qcmr.tsv`). Blind readers, who saw no value, filled
+  the lines and rules: Haiku read every crop, and Opus read again the 75 FY2008 Q1 and Q2 cash
+  cells where Haiku's read missed a text, and is the record there. The lines are 177
+  `null_reading`, 89 `old_misread`, 2 `same_value` and 11 `withheld`, and no read contradicts a
+  published number.
+  The 63 `old_misread` lines of FY2023 Q1 are a call the owner may overturn, with round B's
+  alternative, a sixth kind `other_version`. Every one of the 96 rules with a crop takes a read:
+  Opus read five again, `qcmr_cash_expense-subtotal-filed-below`,
+  `qcmr_obligations-2014-06-30-columns` and `qcmr_obligations-component-rows`, whose boxes cut
+  words and are now fixed, and the two `decimal_mark` rules of balances and lifecycle, which both
+  readers read with a point where the OCR words print a comma (the build saw a comma's tail at
+  300 dpi; the owner's look settles it). The labeled files of the three tables tie 1,542 cells of
+  17 pages read by Sonnet; three cells stay out: FICA's `(2,800.000)` on page 18 of FY2012 Q4,
+  where what the point means is the owner's call, and Atwater Kent's Class 100 Total of FY 05 and
+  FY 07 on page 25 of FY2008 Q1, whose Opus second read holds ours. The tie found two published
+  captions that drop a word the page prints: `31` over `July 31` in eight cash grids of FY2012
+  Q3, FY2015 Q3 and FY2022 Q1 (2,113 release rows of 63 cash editions in all), and `Budget
+  Revenues` under `Revised` on page 61 of FY2009 Q2. The fix round makes
+  `core/tables/qcmr_cash.py` publish both as the page prints them. The owner's table of
+  the 177 null readings is the lead's, for the five blocked gates.

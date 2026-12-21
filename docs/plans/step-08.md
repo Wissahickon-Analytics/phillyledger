@@ -4,7 +4,8 @@ Build step 8 of `docs/design.md` section 15 adds the rest of the Quarterly City 
 the General Fund cash flow pages, Table O-2 (obligations by department) and Table O-3 (full-time
 positions and Class 100 by department). It covers the 76 editions the index holds, FY2008 Q1 to
 FY2026 Q4. It is for the owner, who checks the readings of the scans and decides the release, and
-for the Build sessions. Ten pull requests stack in the order S8-A to S8-J.
+for the Build sessions. Eleven pull requests stack in the order S8-A to S8-J, with S8-H2
+between S8-H and S8-I.
 
 The step's check, as the design worded it at `9fa96cc`: "cash eras are chosen by captions in every edition. FY07
 Q4 reports exactly three source disagreements, and three readings clear them. Page 2 is found by
@@ -477,7 +478,7 @@ the hub's choice.
 
 ### S8-I, `step-08/i-names`: evidence that each number has the right name
 
-Builds on S8-H. `test(datadesk): hold the three tables to the old release and to labeled pages`.
+Builds on S8-H2. `test(datadesk): hold the three tables to the old release and to labeled pages`.
 
 - Files: `docs/evidence/baseline/`, `resolved/`, `labeled/`, `crops/`, `descriptions/`,
   `datadesk/core/measures.py`, `tests/test_qcmr_names.py`, `tests/test_evidence.py`.

@@ -672,3 +672,25 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
     budget line agree. The old release has 1,185.9 (QCASH-Q22, Q23). A person reads that cell again
     on the archived page.
   - Clause 7 of the reading rule, and clause 8 on a text layer, wait for it (design section 16.2).
+- **What S8-I leaves for S8-J** (December 20, 2026, S8-I). The five gates that `datadesk check`
+  blocks are the owner's questions and not S8-I's; the lead's table of the 177 null readings, with
+  the old text, Textract's text and the blind read of each, goes with them.
+  - The descriptions the owner settles before the release: the meaning of each of the 16 lines of
+    `docs/evidence/descriptions/qcmr.tsv` holds as a sum, and each note says what the sum leaves
+    open. No sum shows which version of the budget the legacy `budget` and the `with_mergers`
+    `budget` columns are, what a merger is or whether `mergers` is the budget less the other three,
+    what a voucher payable is, whether `accrued` is an accrual, what `not_accrued` counts, or the
+    year of the year-end form's `prior_actual`.
+  - The calls S8-I made that the owner may overturn: the 63 `old_misread` lines of FY2023 Q1,
+    where round B's alternative is a sixth kind, `other_version` (fact 10); and the reader choices
+    the labeled files take on the balances pages of FY2015 Q3 and FY2022 Q1 (Capital Improvement
+    in place of the duplicated group 2) and the Table O-2 pages of FY2021 Q4 and FY2022 Q1
+    (Employee Disability under Finance - Employee Benefits *).
+  - A proposal: publish the caption the page prints over a month or a budget. Ours publishes `31`
+    over `July 31` (`qcmr_cash.py` keeps the lane's text, since the word July prints left of the
+    first values of most grids): 2,113 release rows of 63 of the 74 cash editions in the dry run of
+    `f76a15d`, and the labeled pages show it in eight grids of FY2012 Q3, FY2015 Q3 and FY2022 Q1.
+    Ours also publishes `Budget Revenues` where page 61 of FY2009 Q2 prints `Revised Budget
+    Revenues`. A fix changes the
+    released files of `qcmr_cash`, so it waits for the owner, and the labeled test's
+    `CUT_CAPTIONS` goes with it.

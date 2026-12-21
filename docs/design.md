@@ -6003,11 +6003,72 @@ reading gives no value (decision 31), `same_value`, equal values printed apart, 
 crop that prints the new text where the old release read another, `withheld`, a cell the catalog
 withholds, whose note is the record's reason, and `corrected`, a cell whose text is the old one
 and whose value a named reader's correction gives (decision 36). Its last field, `read_by`, names
-who read each line's crop and when. In what a crop prints, `[56]` stands for one glyph
-that is a 5 or a 6. The crop file `crops/qcmr_positions_resolved.tsv` names the page and the boxes
+who read each line's crop and when. In what a crop prints, a bracket stands for one glyph that
+could be any character it holds: `[56]` is a 5 or a 6, and `[.,]` a point or a comma. The crop file `crops/qcmr_positions_resolved.tsv` names the page and the boxes
 of each crop, in points of the upright frame. The labeled file ties cells of eight pages to their
 row labels and captions. A scan's `label_printed` keeps Textract's words, so a label the page prints
 otherwise is a literal of the test, with its edition.
+
+For the four cash tables, Table O-2 and Table O-3 (step 8, S8-I) the baseline holds one file for
+each table, `baseline/<table>_2026.08.02.tsv`, with one line for each printed row of the old
+release. P1's test compares every cell of both sides by edition, table, row key and column, as
+number, printed text and period, the period being the month and its kind or the fiscal year, as
+the old release tags it and as our caption gives it. It holds our parsed cells of every edition
+and our release rows of the editions that pass, and a blocked edition or a withheld cell must be all
+that sets them apart. A difference passes only when a cell line or a rule holds it. The cell lines
+are in `resolved/<table>.tsv`, in the precedent's fields with the row key and the column in place of
+the entity and its qualifier, and their kinds are the precedent's five. The rules are in
+`resolved/qcmr_rules.tsv`, one line for each cause that would run to hundreds of cell lines. Each
+names its table, its editions, rows and columns as patterns. A rule's kind is one of thirteen. Five
+say where the cells are: `same_report` (the old edition is another archived report, so its keys move
+there), `subtotal_filed_below` (the old release files a printed subtotal under the row below it),
+`old_lacks`, `ours_lacks` (only where the index holds no edition) and `old_mark`. Three say when
+they are: `opening_dated_before`, `prior_year_filed_current` and `cutoff_moved`. Five say how the
+old text reads: `decimal_mark`, `zero_letter`, `backtick`, `old_glyph` and `old_no_number`. A rule
+still checks each cell it covers. A moved key must agree where it lands, a subtotal must be the sum
+of its printed parts within 0.1, and a region must hold no cell on the side it says lacks one. A
+line or a rule that claims no difference fails the test. In CI the test reads the word fixtures,
+which hold every edition of cash and O-2 and 13 of O-3. A held test reads Table O-3 of every edition
+from the City's files and the archived envelopes, and skips in CI (step 8, shape 2).
+
+The blind reads of S8-I fill every cell line and each of the 96 rules with a crop. A cell line's
+read must bear out its kind: `old_misread` must hold ours and neither the old text nor its number,
+`withheld` must print the old text, and `null_reading` claims only that ours publishes no value,
+that a reviewed reading with no value names the cell by its id, page and seen text, and that the
+line has a read. The seen text is Textract's, and the read need not hold it. A rule's
+read must hold the words of its crop. Where Textract's word and the page differ, as `0-2` for
+`O-2`, the test names the word and what the page prints, rule by rule. The labeled files
+`labeled/qcmr_cash.tsv`, `labeled/qcmr_obligations.tsv` and `labeled/qcmr_personal_services.tsv`
+hold 1,542 cells of 17 pages read blind, every layout of the three tables and scans among them, in
+the precedent's fields with `caption` in place of `fund_caption`. The test ties each line by
+under and row label to one row key, and by the caption bands and caption to one column whose
+published caption is the last words of what the page prints over the cell. The words before it
+must be a band (`Amounts in Millions`, `FISCAL YEAR 2012 YEAR TO DATE`), and the band, any year
+the caption names and the month of a month's caption must agree with the cell's period. Then the
+value must be ours. A blank read under a caption of the page's other grid stands for a cell our
+table does not publish. Three lists of the test are the only other freedom, each entry looked at
+on the page: the headings the page prints that our table holds no row for (`REVENUES`, over the
+rows it names), and the labels and the captions Textract reads otherwise (`V.P.` for `V. P.`).
+
+The page that settles each provisional description of the QCMR tables is in
+`descriptions/qcmr.tsv` (step 8, S8-I, shape 17 of `docs/plans/step-08.md`). It holds one line for
+each of the 16 columns that the prototype marks provisional: the prior year's actual in the
+year-end form of Table O-2, and the columns right of Total in each form of the two cash grids. A
+line names the table, the form, the column, the edition, the sha256 of the City's archived file and
+a page. It gives the caption as the page prints it and the box of its words, the meaning in the
+words of `measures.py`, such as `stated: kind=projection window=fiscal_year quantity=accruals` or
+`derived: how=difference of=budget,total,accrued`, and the sum on the page that shows it. The sum
+is an equation in column names, such as `estimate = total + accrued + not_accrued`, or a row that
+is the sum of its components. The line also counts the rows that print the column and that the sum
+holds on, and names who read it, with a note that says what the sum shows and what it leaves open.
+Its test reads the page's word fixture and parses the page. The page must parse as the line's
+form, the parse must bind the caption to the column, and the box must hold the caption's words
+above the column's values. No row of the page may fail the sum within the table's own rounding
+bound, through the check engine. The sum must relate the column to another printed cell, and on
+every row it reads the meaning must be the measure that `measures.py` declares. A difference must
+be the sum as a linear relation, and a stated column must be an addend or the result. A sum shows
+how a column adds and not always what it counts, so the note says which, and the owner decides the
+rest before the release.
 
 OCR words below the confidence floor need a reviewed reading before they lex as a number.
 

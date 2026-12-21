@@ -700,3 +700,54 @@ to `docs/plans/step-08.md`.
   Q3 lose the canonical mark, and with FY2010 Q4 taken out and the marks chosen again,
   `qcmr_cash.csv`, its parquet and its checks file are byte for byte the ones at `38322dc`.
   Section 16.
+- **P1's differences take rules as well as cell lines** (S8-I). The precedent holds each difference
+  with the old release in one cell line. Round A counted 1,949 parsed cells of the three tables that
+  differ from the old release, 2,300 that only it holds and 100,940 that only ours holds. Nearly all
+  come from a few causes, such as a table the old release lacks (87,511 cells), an opening balance
+  dated to the month before (887) or the old FY2014 Q2 cash being the March 31, 2014 report (266),
+  so one line for each would hide the cause. `resolved/qcmr_rules.tsv` holds 100 rules of thirteen
+  kinds, and each still checks every cell it covers. The old side takes each cell's year from the
+  old release's own tag, so the 12 year-end editions of O-2 and FY2026 Q4 of O-3 that file a prior
+  year's actual under the current year (fact 18) each take a `prior_year_filed_current` rule. The
+  279 cell lines keep the precedent's five kinds, and decision 47's 11 cells are `withheld`; the
+  blind reads of the entry below fill the other 268. P1 passes on the word fixtures and on Table O-3
+  of all 76 held editions. It fails on a dropped cell, an extra cell, a right number under a wrong
+  period, two departments swapped in FY2017 Q1 and each shape of rule broken, and on the same four
+  breaks made in a copy of the data files. Section 8.3.
+- **A provisional description is settled by a line of evidence** (S8-I, shape 17). Section 8.3
+  gains `descriptions/qcmr.tsv`, one line for each of the 16 provisional columns of the QCMR
+  tables, with the page, the caption and its box, the meaning, the sum on the page and the rows it
+  holds on. Its test parses each page from its word fixture, runs each sum through the check
+  engine at the table's own bound and holds the meaning to `measures.py`. It passes on the 16
+  lines, and fails on a sum that does not hold, a meaning or a sum that is not the declared
+  measure, a missing column, a wrong caption or box, form or file, and on the declared Under
+  (Over) and legacy budget each changed in a copy of the code. Section 8.3.
+- **Blind reads fill P1's lines and rules, a null reading claims no relation to Textract's text,
+  and labeled files tie the three tables** (S8-I). A null reading accepts its cell as unreadable
+  (decision 31), so the test no longer holds its read to Textract's text, which 19 of the 177 reads
+  do not hold. It holds what a null reading claims: no published
+  value, a reviewed reading with no value that names the cell, and a read. `old_misread` must hold
+  ours and neither the old text nor its number. A pilot of 50 crops found Haiku naming single
+  digits on the FY2008 scans that the old release and Textract both contradict, so Opus read again
+  the 75 cash cells of FY2008 Q1 and Q2 where Haiku's read missed a text, and its read is the
+  record there (`agent opus 2026-12-20`); Haiku's is the record elsewhere. The 279 lines are 177
+  `null_reading`, 89 `old_misread`, 2 `same_value` and 11 `withheld`. The 63 lines of FY2023 Q1 take
+  `old_misread`, a choice of the build the owner may overturn for round B's sixth kind,
+  `other_version` (fact 10). 91 of the 96 rules with a crop take Haiku's read. Opus read the other
+  five again: three whose boxes cut words, now fixed, and the two `decimal_mark` rules of balances
+  and lifecycle, which both readers read with a point where the OCR words print a comma. Sonnet
+  read 17 labeled pages, and 1,478 of their 1,542 cells tie to a released cell, its period and its
+  value, and 64 blanks to a caption of the page's other grid. Three cells stay out: FICA's
+  `(2,800.000)` on page 18 of FY2012 Q4, where what the point means is the owner's call, and
+  Atwater Kent's Class 100 Total of FY 05 and FY 07 on page 25 of FY2008 Q1, whose Opus second
+  read (`27[689],40[89]` and `250,[689][689]7`) holds ours, 279,409 and 250,997. The tie found
+  two published captions that drop a word the page prints: `31` for July 31 in eight cash grids of
+  the labeled pages and 2,113 release rows in all, and `Budget Revenues` under `Revised`. Section
+  8.3.
+- **A cash caption takes the word its lane cuts off** (S8-I fix round). The first lane starts at
+  the left edge of its values, so the lane over July held `31` alone, and the legacy budget's
+  caption starts at `Budget`, below the `Revised` that FY2009 Q1 to Q4 print over it.
+  `core/tables/qcmr_cash.py` now gives the first month the `July` printed right before its `31`,
+  and the legacy budget the `Revised` printed alone over its lane on the line above. The labeled
+  tie holds every published caption to the page with no list of cut captions, and the caption
+  test of the 50 text editions holds `July 31` over each of their 200 first months. Section 8.3.
