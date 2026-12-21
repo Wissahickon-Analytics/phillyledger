@@ -2,12 +2,12 @@
 
 `check_all` checks each edition of each dataset on its own, so no edition's report holds another
 edition's results, and a finding blocks the gate of its own edition alone (design section 3.2,
-change 17). It also holds the dataset's withheld records to the cells each edition prints
-(decision 23), each record of the edition's file to a parse that used it, and each corrected
-cell to a passing sum, and each number kept under the floor to a check that pins it (decisions
-36 and 46). An edition whose scan waits for OCR stops alone, with ``ocr_missing``, and an
-edition the index holds that no parse gave stops alone, with ``not_parsed``. Its gate matches
-the acknowledgments of its own dataset and edition (design section 8.4).
+change 17). It also holds the dataset's withheld records to the cells each edition prints (decision
+23), each record of the edition's file to a parse that used it, each corrected cell that changes a
+digit to a passing sum, and each number kept under the floor to a check that pins it (decisions 36,
+46 and 49). An edition whose scan waits for OCR stops alone, with ``ocr_missing``, and an edition
+the index holds that no parse gave stops alone, with ``not_parsed``. Its gate matches the
+acknowledgments of its own dataset and edition (design section 8.4).
 """
 
 from collections.abc import Sequence
@@ -17,11 +17,11 @@ from typing import assert_never
 from checkedtables.cells import Amount, Reading
 from checkedtables.checks.acks import Gate, match_acknowledgments
 from checkedtables.checks.dsl import CellsEqual, CheckSet
-from checkedtables.checks.engine import CheckReport, FailureKey, Outcome, run_checks
+from checkedtables.checks.engine import CheckReport, FailureKey, Outcome, Result, run_checks
 from checkedtables.columns import ColumnSpec
-from checkedtables.records import CellReading, pinnable, seen_value
+from checkedtables.records import CellReading, correction_keeps_digits, pinnable, seen_value
 from checkedtables.refs import Sha256
-from checkedtables.table import Finding, Severity, Table
+from checkedtables.table import Finding, Severity, Table, TableId
 from datadesk.core.catalog import DatasetSpec
 from datadesk.core.context import Failed, Parsed, ParsedDocument, RepoSnapshot, Waiting
 from datadesk.core.domain import ArchiveIndex, DocumentVersion, EditionKey, Period
@@ -114,15 +114,16 @@ def check_all(parsed: Sequence[ParsedDocument], repo: RepoSnapshot) -> tuple[Che
     it is used when a parse of any table of the file used it. The `ocr_source` of a scan counts
     as used, since the plan read the scan's words through it.
 
-    Each corrected `Amount` of the edition's tables that no PASS result proves, as
-    `unproven_corrections` reads a PASS, that a MISSING_TOTAL result or a FAIL result of
-    severity WARN reads, or that is the total of a FAIL result, is a BLOCK
-    ``unproven_correction`` finding on its row's page (decisions 36 and 42, design section
-    16.4). A corrected part of a BLOCK FAIL is no finding of its own: that failure
-    stops the gate unless an acknowledgment covers it, and the acknowledgment pins the corrected
-    value among its operands. The report alone cannot find such a cell, since an `Operand` holds
-    no reading kind, so the tables are read for it. It joins the report before any acknowledgment
-    is matched, so no acknowledgment can cover an ``unproven_correction``.
+    Each corrected `Amount` of the edition's tables that `unproven_corrections` finds unproven
+    is a BLOCK ``unproven_correction`` finding on its row's page (decisions 36, 42 and 49,
+    design section 16.4): the total of a FAIL result, a cell that a MISSING_TOTAL result reads,
+    a part of a FAIL result of severity WARN with no exact pass, and a cell that no PASS result
+    proves unless it keeps every digit OCR saw in a column whose `ColumnSpec`, of its table's
+    era, declares its decimals. A corrected part of a BLOCK FAIL is no finding of its own: that
+    failure stops the gate unless an acknowledgment covers it, and the acknowledgment pins the
+    corrected value among its operands. The report alone cannot find such a cell, since an
+    `Operand` holds no reading kind, so the tables are read for it. It joins the report before
+    any acknowledgment is matched, so no acknowledgment can cover an ``unproven_correction``.
 
     Each number that the pinned rule keeps under the floor and that no exact check pins, as
     `unpinned_values` tells it, is a BLOCK ``unpinned_value`` finding on its row's page, so it
@@ -221,6 +222,13 @@ def _checked(
     )
     tables = tuple(table for document in documents for table in document.tables)
     checked = run_checks(tables, checks)
+    declared = frozenset(
+        (table.id, spec.name)
+        for document in documents
+        for table in document.tables
+        for spec in _columns(entry(document.table), table.era)
+        if spec.fmt.decimals is not None
+    )
     records = records_for(repo.records, version.sha256, version.edition.period)
     used = frozenset(record for document in documents for record in _used(document.result))
     used |= {source.id for source in records.word_sources if source.id in read}
@@ -234,7 +242,7 @@ def _checked(
         *checked.findings,
         *_unmatched(checks, tables, version.sha256),
         *(f for document in documents for f in _blocks(document, records.readings)),
-        *unproven_corrections(tables, checks, checked),
+        *unproven_corrections(tables, checks, checked, declared),
         *unpinned_values(documents, checked),
         *_not_parsed(spec, version, documents),
         *unindexed,
@@ -310,31 +318,43 @@ def _used(result: Parsed | Failed | Waiting) -> frozenset[str]:
 
 
 def unproven_corrections(
-    tables: Sequence[Table], checks: Sequence[CheckSet], report: CheckReport
+    tables: Sequence[Table],
+    checks: Sequence[CheckSet],
+    report: CheckReport,
+    declared: frozenset[tuple[TableId, str]],
 ) -> tuple[Finding, ...]:
     """Return an ``unproven_correction`` finding for each corrected cell that no sum proves.
 
-    A corrected cell must be read by a PASS result, by no MISSING_TOTAL result and by no FAIL
-    result of severity WARN, and be the total of no FAIL result, so a correction always makes a
-    printed sum hold. A PASS proves it only when the same check fails with the value OCR read in
-    its place, as `seen_value` gives it with the cell's own sign, under the check's own strict
-    bound: under `PerOperand` two values of one cell can both pass (shape 9 of the step 8 plan,
-    93-11). It may be a part of a BLOCK FAIL: that failure stops the gate unless an
-    acknowledgment covers it, and the acknowledgment pins every operand, the corrected value
-    among them. A WARN failure is left out of that, since one that no acknowledgment claims stops
-    no gate (design section 8.4, rule 5). A finding's subject is ``"<sha8>:correction:<id>"``.
+    `declared` holds the table and the name of each column whose `ColumnSpec` declares its
+    decimals. A corrected cell stops when it is the total of a FAIL result or a MISSING_TOTAL
+    result reads it. An exact pass of it is a PASS result of severity BLOCK and bound zero that
+    reads it and fails with the value OCR read in its place, as `seen_value` gives it with the
+    cell's own sign, the pass that pins a cell under decision 46. A cell that a FAIL result of
+    severity WARN reads as a part stops unless it has one. Then a cell that keeps every digit
+    OCR saw, as `correction_keeps_digits` tells it, in a column of `declared`, needs no passing
+    check, since its digits and its column's decimals leave one value (decision 49). Any other
+    needs a PASS result that fails with the value OCR read, under the check's own strict bound:
+    under `PerOperand` two values of one cell can both pass (shape 9 of the step 8 plan, 93-11).
+    A text that reads as no number fails every check. A cell may be a part of a BLOCK FAIL:
+    that failure stops the gate unless an acknowledgment covers it, and the acknowledgment pins
+    every operand, the corrected value among them. A finding's subject is
+    ``"<sha8>:correction:<id>"``.
     """
-    passed: dict[CellAt, list[FailureKey]] = {}
-    failed: set[CellAt] = set()
+    passed: dict[CellAt, list[Result]] = {}
+    stopped: set[CellAt] = set()
+    warned: set[CellAt] = set()
     for result in report.results:
-        cells = {(o.table, o.row, o.column) for o in (result.total, *result.parts)}
+        total = (result.total.table, result.total.row, result.total.column)
+        cells = {total, *((o.table, o.row, o.column) for o in result.parts)}
         if result.outcome is Outcome.PASS:
             for at in cells:
-                passed.setdefault(at, []).append(result.key)
-        elif result.outcome is Outcome.FAIL and result.severity is Severity.BLOCK:
-            failed.add((result.total.table, result.total.row, result.total.column))
-        elif result.outcome in (Outcome.FAIL, Outcome.MISSING_TOTAL):
-            failed |= cells
+                passed.setdefault(at, []).append(result)
+        elif result.outcome is Outcome.MISSING_TOTAL:
+            stopped |= cells
+        elif result.outcome is Outcome.FAIL:
+            stopped.add(total)
+            if result.severity is Severity.WARN:
+                warned |= cells
     found: list[Finding] = []
     for table in tables:
         for row in table.rows:
@@ -342,11 +362,17 @@ def unproven_corrections(
                 if not isinstance(cell, Amount) or cell.reading is not Reading.CORRECTED:
                     continue
                 at = (table.id, row.key, column.name)
-                if at in failed:
+                passing = passed.get(at, [])
+                exact = [r.key for r in passing if r.severity is Severity.BLOCK and r.bound == 0]
+                if at in stopped or (
+                    at in warned and not (exact and _fails_as_read(tables, checks, at, cell, exact))
+                ):
                     why = "a failing check reads"
-                elif at not in passed:
+                elif (table.id, column.name) in declared and correction_keeps_digits(cell):
+                    continue
+                elif not passing:
                     why = "no passing check reads"
-                elif not _fails_as_read(tables, checks, at, cell, passed[at]):
+                elif not _fails_as_read(tables, checks, at, cell, [r.key for r in passing]):
                     why = "every passing check passes with the value OCR read for"
                 else:
                     continue

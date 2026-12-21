@@ -949,7 +949,7 @@ def test_a_corrected_part_of_a_covered_fail_that_no_pass_reads_stops_its_edition
     ]
 
 
-def test_a_corrected_part_of_a_warn_fail_stops_its_edition(
+def test_a_corrected_part_of_a_warn_fail_passes_when_an_exact_pass_proves_it(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     real = entry(TABLE)
@@ -979,20 +979,24 @@ def test_a_corrected_part_of_a_warn_fail_stops_its_edition(
         ("fund_split_actual", "actual_total", Severity.BLOCK, ACK_ID),
         ("fund_split_adopted", "adopted_total", Severity.BLOCK, ACK_ID),
     ]
-    assert not edition.gate.passed
-    assert unproven(edition) == [
-        (
-            "unproven_correction",
-            f"27abb152:correction:{Q2_STEM}_{name}",
-            page,
-            "a failing check reads",
+    assert unproven(edition) == []
+    assert edition.gate.passed
+    for name, column, split in (
+        ("city_planning_commission", "adopted_total", "fund_split_adopted"),
+        ("l_and_i_zoning_board_of_adjustment", "adopted_total", "fund_split_adopted"),
+        ("mayors_office", "actual_total", "fund_split_actual"),
+    ):
+        dept = RowKey.of(dept=f"phl_dept_{name}")
+        reads = sorted(
+            (r.key.check_id, r.key.column, r.outcome, r.severity, r.bound)
+            for r in edition.report.results
+            if (dept, column) in {(o.row, o.column) for o in (r.total, *r.parts)}
         )
-        for name, page in (
-            ("city_planning_commission_adopted_total", 39),
-            ("l_and_i_zoning_board_of_adjustment_adopted_total", 40),
-            ("mayors_office_actual_total", 40),
-        )
-    ]
+        assert reads == [
+            ("all_funds_total", column, Outcome.FAIL, Severity.WARN, 0),
+            (split, column, Outcome.PASS, Severity.BLOCK, 0),
+            ("variance", "over_under", Outcome.PASS, Severity.BLOCK, 0),
+        ], name
 
 
 # The checks with a PASS that reads each of the ten corrected cells

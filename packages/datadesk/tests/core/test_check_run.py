@@ -3,12 +3,21 @@ from datetime import date
 from decimal import Decimal
 
 import pytest
-from packages.checkedtables.tests.built import WORDS, T, n, root, row, table
+from packages.checkedtables.tests.built import BLANK, WORDS, T, key, n, root, row, table
 
 from checkedtables.cells import Amount, Reading
 from checkedtables.checks.acks import AckKind, Acknowledgment, ExpectedFailure
-from checkedtables.checks.dsl import EXACT, ChildrenSum, Kinds, PerOperand, declare
-from checkedtables.checks.engine import FailureKey, run_checks
+from checkedtables.checks.dsl import (
+    EXACT,
+    ChildrenSum,
+    Keys,
+    Kinds,
+    PerOperand,
+    RowSum,
+    Tolerance,
+    declare,
+)
+from checkedtables.checks.engine import FailureKey, Outcome, run_checks
 from checkedtables.columns import Binding
 from checkedtables.kinds import SourceKind
 from checkedtables.pipeline import CutPage, CutPages
@@ -337,10 +346,10 @@ def corrected(printed: str, seen: str) -> Amount:
     return Amount(Decimal(printed), seen, WORDS, SourceKind.OCR, Reading.CORRECTED, "fix")
 
 
-def unproven_of(*rows: Row) -> list[str]:
+def unproven_of(*rows: Row, declared: frozenset[tuple[TableId, str]] = frozenset()) -> list[str]:
     tables = (table(*rows),)
     checks = (declare(T.name, EXACT).add(ROUNDED),)
-    found = unproven_corrections(tables, checks, run_checks(tables, checks))
+    found = unproven_corrections(tables, checks, run_checks(tables, checks), declared)
     return [finding.subject for finding in found]
 
 
@@ -379,3 +388,125 @@ def test_a_pass_proves_a_corrected_total_only_when_the_value_ocr_read_fails_it(
     parts = (row("a", n(f"{sign}4.0")), row("b", n(f"{sign}6.1")))
     found = unproven_of(root(corrected(fixed, seen)), *parts)
     assert found == ([] if proven else ["aaaaaaaa:correction:fix"])
+
+
+def outcomes_of(*rows: Row) -> set[Outcome]:
+    tables = (table(*rows),)
+    return {r.outcome for r in run_checks(tables, (declare(T.name, EXACT).add(ROUNDED),)).results}
+
+
+FIX = "aaaaaaaa:correction:fix"
+
+
+def test_a_correction_that_keeps_its_digits_needs_no_passing_check() -> None:
+    alone = root(n("10"), corrected("4920", "4.920"))
+    assert outcomes_of(alone) == set()
+    assert unproven_of(alone) == [FIX]
+    assert unproven_of(alone, declared=frozenset({(T, "general")})) == []
+    unread = (root(n("10")), row("a", corrected("4920", "4.920")), row("b", BLANK))
+    assert outcomes_of(*unread) == {Outcome.MISSING_OPERAND}
+    assert unproven_of(*unread) == [FIX]
+    assert unproven_of(*unread, declared=frozenset({(T, "total")})) == []
+
+
+def test_a_correction_that_keeps_its_digits_is_stopped_as_the_total_of_a_fail_and_by_a_missing_total() -> (  # noqa: E501
+    None
+):
+    total = (root(corrected("4920", "4.920")), row("a", n("4000")), row("b", n("1")))
+    assert outcomes_of(*total) == {Outcome.FAIL}
+    assert unproven_of(*total, declared=frozenset({(T, "total")})) == [FIX]
+    part = (root(BLANK), row("a", corrected("4920", "4.920")), row("b", n("1")))
+    assert outcomes_of(*part) == {Outcome.MISSING_TOTAL}
+    assert unproven_of(*part, declared=frozenset({(T, "total")})) == [FIX]
+
+
+def test_a_correction_that_keeps_its_digits_needs_a_pass_where_the_column_declares_no_decimals() -> (  # noqa: E501
+    None
+):
+    alone = root(n("10"), corrected("291.8", "29.18"))
+    assert unproven_of(alone, declared=frozenset({(T, "total"), (T, "other")})) == [FIX]
+    assert unproven_of(alone, declared=frozenset({(T, "general")})) == []
+
+
+def test_a_correction_of_a_lone_glyph_that_is_no_confusable_needs_a_pass() -> None:
+    declared = frozenset({(T, "general")})
+    assert unproven_of(root(n("10"), corrected("0", "t")), declared=declared) == [FIX]
+    assert unproven_of(root(n("10"), corrected("0", "D")), declared=declared) == []
+
+
+@pytest.mark.parametrize(
+    ("tolerance", "part", "proven"),
+    [
+        pytest.param(PerOperand(Decimal("10")), "-5683", False, id="the_read_passes_too"),
+        pytest.param(EXACT, "-5688", True, id="the_read_fails"),
+    ],
+)
+def test_a_pass_proves_a_corrected_cell_with_a_mark_only_when_the_value_ocr_read_fails_it(
+    tolerance: Tolerance, part: str, proven: bool
+) -> None:
+    marked = replace(corrected("-5688", "(5,678)‡"), marks=("‡",))
+    tables = (table(root(marked), row("a", n(part))),)
+    adds = ChildrenSum("children", Kinds((RowKind.TOTAL,)), ("total",), tolerance=tolerance)
+    checks = (declare(T.name, EXACT).add(adds),)
+    report = run_checks(tables, checks)
+    assert {r.outcome for r in report.results} == {Outcome.PASS}
+    found = unproven_corrections(tables, checks, report, frozenset({(T, "total")}))
+    assert [f.subject for f in found] == ([] if proven else [FIX])
+
+
+WARNED = ChildrenSum("warned", Kinds((RowKind.TOTAL,)), ("general",), severity=Severity.WARN)
+
+
+def warned_part(*row_checks: RowSum) -> tuple[list[tuple[str, Outcome, Severity]], list[str]]:
+    rows = (
+        root(BLANK, n("100")),
+        row("a", n("60"), corrected("53", "63"), n("7")),
+        row("b", BLANK, n("1")),
+    )
+    tables = (table(*rows),)
+    check_set = declare(T.name, EXACT).add(WARNED)
+    for check in row_checks:
+        check_set = check_set.add(check)
+    checks = (check_set,)
+    report = run_checks(tables, checks)
+    outcomes = sorted((r.key.check_id, r.outcome, r.severity) for r in report.results)
+    found = unproven_corrections(tables, checks, report, frozenset({(T, "general")}))
+    return outcomes, [f"{f.subject} {f.message}" for f in found]
+
+
+def row_adds(tolerance: Tolerance | None = None, severity: Severity = Severity.BLOCK) -> RowSum:
+    parts = ("general", "other")
+    return RowSum("row_adds", "total", parts, Keys((key("a"),)), tolerance, severity)
+
+
+@pytest.mark.parametrize(
+    ("row_checks", "passed"),
+    [
+        pytest.param((), [], id="no_pass"),
+        pytest.param(
+            (row_adds(tolerance=PerOperand(Decimal("0.1"))),),
+            [("row_adds", Outcome.PASS, Severity.BLOCK)],
+            id="a_pass_under_a_tolerance",
+        ),
+        pytest.param(
+            (row_adds(severity=Severity.WARN),),
+            [("row_adds", Outcome.PASS, Severity.WARN)],
+            id="a_warn_pass",
+        ),
+    ],
+)
+def test_a_warn_fail_stops_a_corrected_part_that_no_exact_pass_proves(
+    row_checks: tuple[RowSum, ...], passed: list[tuple[str, Outcome, Severity]]
+) -> None:
+    outcomes, found = warned_part(*row_checks)
+    assert outcomes == [*passed, ("warned", Outcome.FAIL, Severity.WARN)]
+    assert found == [f"{FIX} a failing check reads the corrected cell general of line=a"]
+
+
+def test_a_warn_fail_does_not_stop_a_corrected_part_that_an_exact_pass_proves() -> None:
+    outcomes, found = warned_part(row_adds())
+    assert outcomes == [
+        ("row_adds", Outcome.PASS, Severity.BLOCK),
+        ("warned", Outcome.FAIL, Severity.WARN),
+    ]
+    assert found == []
