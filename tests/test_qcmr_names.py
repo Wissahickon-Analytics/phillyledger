@@ -1541,6 +1541,11 @@ def gated(documents: Sequence[ParsedDocument]) -> tuple[CheckedEdition, ...]:
     )
 
 
+@cache
+def fixture_checked() -> tuple[CheckedEdition, ...]:
+    return gated(fixture_documents())
+
+
 def edition_rows(
     edition: CheckedEdition, repeats: dict[tuple[str, str, str], str]
 ) -> tuple[ReleaseRow, ...]:
@@ -1679,7 +1684,7 @@ class Sides:
 @cache
 def fixture_sides() -> Sides:
     documents = fixture_documents()
-    checked = gated(documents)
+    checked = fixture_checked()
     parsed = parsed_side(documents, notes())
     released = released_side(released_rows(checked))
     return Sides(
@@ -2389,10 +2394,15 @@ def held_o3() -> tuple[ParsedDocument, ...]:
     return tuple(documents)
 
 
+@cache
+def held_o3_checked() -> tuple[CheckedEdition, ...]:
+    return gated(held_o3())
+
+
 @pytest.mark.enable_socket
 def test_every_held_edition_of_table_o3_matches_the_old_release() -> None:
     documents = held_o3()
-    checked = gated(documents)
+    checked = held_o3_checked()
     blocked = blocked_of(checked)
     every = frozenset(version.edition.id() for version in versions().values())
     parsed = parsed_side(documents, notes())
