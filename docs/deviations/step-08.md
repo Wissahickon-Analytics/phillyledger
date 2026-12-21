@@ -751,3 +751,11 @@ to `docs/plans/step-08.md`.
   and the legacy budget the `Revised` printed alone over its lane on the line above. The labeled
   tie holds every published caption to the page with no list of cut captions, and the caption
   test of the 50 text editions holds `July 31` over each of their 200 first months. Section 8.3.
+- **P2 holds five FY2008 gates by name** (S8-J, decision 48). P2 asked for 323 passing gates. The
+  lead's `datadesk check` at `ee11d47` passes 318, and the five that stop are all in the scans of
+  FY2008 Q1 and Q2: cash and Table O-2 of both, and Table O-3 of FY2008 Q2. The owner agreed to
+  start S8-J with the check changed to 318 of 323 and the five named as held. The hub had
+  recommended it as decision 35 did at step 7, with the two scans read in a piece of their own
+  afterward (`docs/plan-notes.md`). `test_every_edition_of_every_dataset_releases` in
+  `tests/test_qcmr_release_plan.py` holds the exact set of 323 gates, so it fails if a sixth gate
+  stops or one of the five passes. Sections 15 and 16.
