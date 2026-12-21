@@ -43,7 +43,10 @@ PUBLISHED = (P1, BIB)
 NEW = (CASH, OBLIGATIONS, PERSONAL_SERVICES)
 DATASETS = tuple(sorted((*PUBLISHED, *NEW)))
 # Decision 48: the five gates of the FY2008 Q1 and Q2 scans that stop, of 323. The fixtures hold
-# four of them, since Table O-3 of FY2008 Q2 has no word fixture.
+# four of them, since Table O-3 of FY2008 Q2 has no word fixture. What stops each is pinned by
+# test_the_cash_scans_pass_with_their_acks_but_fy2008_q1_and_q2 in tests/test_cash_checks.py,
+# test_the_scans_of_table_o2_pass_with_their_acknowledgments_but_fy2008_q1_and_q2 in
+# tests/test_obligations_checks.py, and SCAN_STOPS in tests/test_held_reports.py.
 HELD = BLOCKED | HELD_BLOCKED
 LATER = ReleaseId("2026.12.03")
 # S8-B acknowledges the City's own sums of Table O-2 in FY2018 Q3 (fact 15).
