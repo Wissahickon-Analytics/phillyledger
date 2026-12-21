@@ -671,13 +671,14 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
   2026, S8-J, decision 48). It needs a plan of its own. The owner agreed to start S8-J with these
   five gates held, and the hub recommended reading the two scans in a piece of their own
   afterward. What stops each gate, from the lead's `datadesk check` at `ee11d47`:
-  - `qcmr_cash` of FY2008 Q1 (`qcmr:2007-09-30:none`). No sum fails. Every result of 12 checks
-    misses an operand (`check_all_missing`): `receipts_add_up`, `months_add_to_total`,
-    `year_opens_in_july`, the five `opens_at_last_close` and the four `closing_is_general`. Its
-    records hold 86 null readings of the four cash tables. Each check needs a result whose cells
-    all hold a value before the gate can pass.
-  - `qcmr_cash` of FY2008 Q2 (`qcmr:2007-12-31:none`). The same 11 checks, less
-    `year_opens_in_july`, and 83 null readings. Its two failures are acknowledged.
+  - `qcmr_cash` of FY2008 Q1 (`qcmr:2007-09-30:none`). No sum fails. It stops on 12
+    `check_all_missing` findings, each a check of one table whose every result misses an
+    operand: one each of `receipts_add_up`, `months_add_to_total` and `year_opens_in_july`, five
+    of `opens_at_last_close` and four of `closing_is_general`. Its records hold 86 null readings
+    of the four cash tables. Each needs a result whose cells all hold a value before the gate can
+    pass.
+  - `qcmr_cash` of FY2008 Q2 (`qcmr:2007-12-31:none`). The same findings but
+    `year_opens_in_july`, 11 in all, and 83 null readings. Its two failures are acknowledged.
   - `qcmr_obligations` of FY2008 Q1. Its three failures are acknowledged. 11 `missing_row`
     findings: Historical Commission, Human Services and its five lines, Managing Director (MDO),
     Office of Supportive Housing, Police and Public Property. 10 `unknown_row` findings on pages
