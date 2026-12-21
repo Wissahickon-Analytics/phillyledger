@@ -11,6 +11,7 @@ import pytest
 from packages.datadesk.tests.fixtures.cash import RUNS as CASH_RUNS
 from packages.datadesk.tests.fixtures.o2 import RUNS as O2_RUNS
 from packages.datadesk.tests.fixtures.o3 import RUNS as O3_RUNS
+from packages.datadesk.tests.fixtures.o3 import SCAN_RUNS as O3_SCAN_RUNS
 from packages.datadesk.tests.fixtures.p1 import OLDER_RUNS, RUNS, SCAN_RUNS, TEXT_RUNS
 from packages.datadesk.tests.fixtures.scans import RUNS as SCAN_TABLE_RUNS
 from packages.datadesk.tests.shell.fakes import DictCache, DictStore
@@ -50,7 +51,7 @@ def held_fixtures(series: str) -> dict[str, bytes]:
 
 def held_text_fixtures() -> dict[str, bytes]:
     scans = {f"{stem(edition, page)}.py" for edition, page, _ in scan_pages()}
-    scans |= scan_table_fixtures()
+    scans |= scan_table_fixtures() | o3_scan_fixtures()
     return {name: data for name, data in held_fixtures("qcmr").items() if name not in scans}
 
 
@@ -142,7 +143,7 @@ def test_each_word_fixture_regenerates_byte_identical(tmp_path: Path) -> None:
 def test_each_word_fixture_is_the_text_render_fixture_writes_of_its_page() -> None:
     held = {series: held_fixtures(series) for series in ("qcmr", "bib")}
     assert {series: len(names) for series, names in held.items()} == {
-        "qcmr": 168 + 103 + 92 + 100 + 104,
+        "qcmr": 168 + 103 + 92 + 100 + 104 + 54,
         "bib": 146,
     }
     assert sum(map(len, held.values())) == len(list(FIXTURES.glob("*.py")))
@@ -184,8 +185,13 @@ def scan_table_fixtures() -> set[str]:
     }
 
 
+def o3_scan_fixtures() -> set[str]:
+    return {f"{stem(run.edition, page)}.py" for run in O3_SCAN_RUNS for page in run.pages}
+
+
 def table_fixtures() -> set[str]:
-    return o2_fixtures() | o3_fixtures() | cash_fixtures() | scan_table_fixtures()
+    scans = scan_table_fixtures() | o3_scan_fixtures()
+    return o2_fixtures() | o3_fixtures() | cash_fixtures() | scans
 
 
 def test_the_word_fixtures_are_the_p1_pages_of_the_50_text_runs_and_the_26_scans() -> None:
@@ -285,6 +291,7 @@ def test_no_word_of_the_p1_pages_holds_a_font_code() -> None:
 def test_the_qcmr_word_fixtures_of_the_26_scans_are_their_104_cash_and_o2_pages() -> None:
     assert (len(SCAN_TABLE_RUNS), len(scan_table_fixtures())) == (26, 104)
     assert not scan_table_fixtures() & (o2_fixtures() | o3_fixtures() | cash_fixtures())
+    assert not scan_table_fixtures() & o3_scan_fixtures()
     index = parse_index((REPO / INDEX_PATH).read_text(encoding="utf-8"))
     for run in SCAN_TABLE_RUNS:
         for page in (*run.o2_pages, *run.cash_pages):

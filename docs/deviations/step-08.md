@@ -504,3 +504,176 @@ to `docs/plans/step-08.md`.
   that month, so page 2's "Feb 28" balance is page 1's "Feb 29" close. The other choice is to
   date such a column at the day its caption prints.
   `test_a_february_caption_of_a_leap_year_dates_its_month_at_the_month_end` holds it. Section 6.
+- **The 26 scans declare their O-3 pages** (S8-H, shape 12). Each of the 26 scan record files
+  gains one `qcmr_personal_services` `[[table_pages]]` record after its O-2 record, on the
+  plan's run of Table O-3: 323 pages, 11 to 17 a scan, the longest FY2012 Q4's pages 20 to 36.
+  The build checked each held City file's sha256 against its record, drew each page of a run and
+  the page before and after it at 200 dpi at each of the four turns, as `PdfPlumberReader.render`
+  draws it, and ran Tesseract on the top of each drawing. On every page of a run Tesseract read
+  the title of Table O-3 at the record's turn and at none of the other three, and the drawn pages,
+  read by eye, stand upright and print Table O-3, the Personal Services Summary of the General
+  Fund, for the edition's period. The page before each run is Table O-2 and the page after it
+  Table O-4. Every page of FY2008 Q1 and Q2 stands upright and takes turn 0. Every other run
+  lies on its side and takes turn 90, the year-end runs of FY2011 Q4, FY2012 Q4 and FY2013 Q4
+  too, though their O-2 and O-4 pages stand upright. No run needs two turns, and no declared page
+  has a glyph. `datadesk ocr` prints exactly the 323 pages and none of the 195 whose responses
+  are archived. Section 2.2.
+- **Table O-3 takes the pinned rule** (S8-H, a choice of the build that the owner may overturn,
+  not his answer). Decision 46 named Table O-2 and the four cash tables. The build gives Table
+  O-3's `TableEntry` the same `pinned_floor` of 0, since its numbers under the floor are whole
+  positions and dollars that its exact checks can pin, as O-2's are: each printed difference in
+  its row, and each metric of TOTAL GENERAL FUND as the sum over the departments, both `BLOCK`.
+  The sum of a department's sub-blocks is a `WARN` check and pins nothing. The other choice is
+  to leave Table O-3 under the floor of 95, so that each of its faint numbers needs a reading.
+  No text edition changes: a text page refuses an OCR confidence, so `pinnable` never keeps a
+  cell of one and `floored` returns it as it is, and the nine fixture editions parse the same
+  with and without the pinned floor. The tests in `tests/test_qcmr_personal_services.py` plant
+  a faint value that a passing exact check pins, a wrong one that stops its edition, and one
+  that only the `WARN` sum reads. Sections 2.2, 3.2, 9 and 16 (decision 46).
+- **A scan's O-3 columns bind by caption length** (S8-H). A scan draws no rule, so a column
+  binds the lane whose caption matches it longest, as Table O-2's do on the scans. The two
+  differences take the short captions `Adopted` and `Target` under their group's caption, and
+  the budgets the long ones. OCR reads `Target` as `Targot` on the scans of FY2008 Q1 and Q2,
+  `Category` as `Catogory`, `O-3` as `0-3`, `0.3` or `D-3`, and the slash of `Department /
+  Category` as `I`, and the header words take each. FY2008 Q4, FY2009 Q4 and FY2010 Q4 print
+  the in-year form, with its year to date, and the year-end form starts at FY2011 Q4 (step 8,
+  fact 19). All 323 declared pages bind every column of their form. The nine text fixtures keep
+  their lanes and counts. Section 6.2.
+- **`(Original|Current) Target Budget` is the target** (S8-H, a choice of the build that the
+  owner may overturn). Eight scans from FY2011 Q2 to FY2013 Q4 print the full year's target as
+  `Original Target Budget` or `Current Target Budget`, where the other scans and the text
+  editions print `Target Budget`. The build binds all three to the column `target`, one measure,
+  since each sits in the same place between the adopted budget and the projection and the two
+  differences subtract from it. The other choice is a column of its own for each, which would
+  publish the scans' targets under another description. Section 6.2.
+- **A target that prints its qualifier takes an era of its own** (S8-H fix round, finding 1 of the
+  Codex review). The eight scans print `Original` or `Current` on a header line above `Target`.
+  `Binding.captions` reads a caption from the lowest header line from which its regex still
+  matches, so the optional qualifier of the target's one regex was dropped from 1,186 release rows
+  that print `Original` and 711 that print `Current`, and no one regex can need the qualifier and
+  also match `Target Budget` alone. Each form gains a second era, `in_year_qualified` and
+  `year_end_qualified`, which the header's `Original` or `Current` chooses and whose target needs
+  it; `in_year` and `year_end` exclude those words. A dump of the 26 scans before and after
+  differs in the eight scans' era names and target captions alone, and the 50 text editions' rows,
+  eras and captions stay byte for byte. Sections 6.1 and 6.2.
+- **An OCR mark after a label seeds no lane** (S8-H). The scans of FY2008 Q1 to FY2009 Q4 print
+  `Full-Time Positions (1)` once each, and Textract gives the `(1)` no size, so the size rule of
+  QOBL-Q48 could not tell it from a value and it seeded a lane. In `checkedtables.columns` a run
+  of one `(N)` on a page with no sizes is a mark when it starts less than twice the line's
+  median word height after a lettered word: the eight print it 6.6 to 7.4 points off, 1.18 to
+  1.55 heights. `parse_label` also splits `(Note N)`, as FY2012 Q4 prints `Full-Time Positions
+  (Note 1)`. No fixture lane of the other tables moves. Section 4 (QOBL-Q24).
+- **A scan's margin page number is a line prefix** (S8-H, risk 6). OCR reads the sideways page
+  number as `-20-` on a row, as `-24-` on a line of its own, or as `I`, so `_LINE_NO` takes the
+  dashes and the `I`. Over the 26 scans 289 such words sit in the left margin, and taking them
+  away changes no number, no row and no finding but a label's subject. Section 6.2.
+- **The rows and names of Table O-3 from FY2008 Q1** (S8-H, fact 21). The rows file gains the
+  departments that only the scans print (Camp William Penn, Capital Program Office, City Rep. /
+  Commerce of FY2008, Clerk of Quarter Sessions, Fairmount Park, Housing and Community
+  Development, Recreation) and the old sub-blocks of Human Services and Public Health, each with
+  the years it prints. Through FY2013 Sanitation prints as a department of its own, the entity
+  `phl_dept_streets_sanitation` that Table O-2 of the scans uses, and Streets as the sum of five
+  divisions in italics, `BREAKDOWN` lines under `phl_dept_streets`, so `departments_add_up` adds
+  Streets and Sanitation and `parent_is_sub_blocks` sums the five at `WARN`. `(See footnote
+  above)` prints under the Overtime row of three divisions, and of Sanitation in FY2012 Q4; it
+  is a note. The names the scans print take aliases with their years, and three OCR
+  misspellings take aliases scoped to the one file that prints each: `Office of Housing &
+  Community Dov.` in FY2008 Q1, `Sherlff` in FY2011 Q2 and `Board of L & 1 Review` in FY2012 Q3,
+  each checked on a 200 dpi crop. Section 7.2.
+- **A table line takes an edition label** (S8-H, ENT-Q06). A row of a rows file that holds the
+  table's own labels may hold `[[row.edition_labels]]`, each a `label` and the shas of the files
+  it holds in, and `schema_for` adds it to the row's labels in those files alone, as an
+  `[[alias]]` with `editions` does for an entity. The change is one value type, `EditionLabel`,
+  one field of `SchemaLabels`, three lines of `schema_for` and a private model of the rows
+  loader, which refuses an edition label that names no file and one on a row that names an
+  entity. Table O-3 uses it for `Early Childhood, Youth & Women's Hith.`: the 17 scans whose
+  words print it are named by sha, and crops at 200 dpi of four of them show `Hlth.`. Taking the
+  label away stops FY2008 Q1 on `unknown_row` again. Sections 3.2, 5.1, 6.1 and 13.
+- **Textract's misreadings of the three metric labels are labels of every block** (S8-H). The
+  metric labels come from `_METRICS` in `qcmr_personal_services`, not from the rows file, so an
+  edition label cannot reach them. FY2008 Q2 prints `Full-Time Positions`, `Class 100 Total
+  Oblig./Approp.` and `Class 100 Overtime Oblig./Approp.` in faint ink, and Textract reads
+  `Fuß-Time Positions`, `Full-Timo Positions`, `Ful-Time Positions`, `Fuß-Tlme Positions`,
+  `Obilg.`, `Obtig.` and `Overtimo`; FY2014 Q2 prints `Approp.` on page 35 and Textract reads
+  `Aporop.`. Each is a further label of its metric, with a comment naming the two scans, as S8-G
+  did for `Flax Cash Payments`, and is listed with follow-up 13 of pull request 112. A held test
+  reads the words of all 76 editions and pins the pages of the scans that print each spelling;
+  the cached words show none in a text edition. Section 6.2.
+- **A title's comma that OCR reads as a point prints the period end** (S8-H, QOBL-Q04). On
+  pages 25, 27 and 33 of FY2008 Q1 Textract reads `SEPTEMBER 30, 2007` as `SEPTEMBER 30. 2007`.
+  `period_findings` reads a point between the day and a four-digit year as the comma, and every
+  other date still stops its page; Table O-2 shares the rule and only gains. Section 6.2.
+- **FY2013 Q1's Non-Rep/Exempt Compensation Package is a section of its own** (S8-H, a choice of
+  the build that the owner may overturn). Page 36, drawn at 200 dpi, prints the package as a
+  block above TOTAL GENERAL FUND: its heading and one row, Class 100 Total Oblig./Approp., zero
+  in eight columns, 3,400,000 projected and (3,400,000) in both differences, with no positions
+  and no overtime row. TOTAL GENERAL FUND adds it: with it the departments' projection sums to
+  1,338,136,186, the total's, and every Class 100 sum of `departments_add_up` passes, where
+  without it three would fail by 3,400,000. The build gives it Table O-2's line,
+  `line=non_rep_exempt_compensation_package`, for FY2013 Q1 alone, and `block_schema` gives it
+  the Class 100 row alone, so its heading opens a block at Class 100 Total and Zoning keeps one
+  Class 100 row. The other choice is to read the block as a note, which leaves TOTAL GENERAL
+  FUND 3,400,000 over its departments in three columns, each needing an acknowledgment.
+  Section 6.2.
+- **One scan's Table O-3 stays blocked on its words** (S8-H, hard rule 4). Round A left 18 scans
+  blocked on words. This round binds what the words say: `Hith.` in 17 scans as an edition
+  label, the metric misreadings of FY2008 Q2 and FY2014 Q2 as further labels, FY2008 Q1's
+  `30.` in its title, and FY2013 Q1's package as a block of its own, each in an entry above.
+  All 26 scans now build Table O-3, and the 50 text editions parse to the same rows, cells and
+  findings as at `d5d8349`. FY2008 Q2 still stops on `heading_mismatch`: on pages 26, 27 and 31
+  the page prints `FY 05 / FY 06 / FY 07` over the prior years' actuals, as a 200 dpi drawing
+  shows, and Textract reads `FY 08` for `FY 06`, a wrong digit that no spelling binds. It waits
+  for the owner. Every scan's gate also stops on cells that need a reading, which this round
+  does not write. Section 6.2.
+- **The scans' Table O-3 takes readings and blank notes** (S8-H, hard rule 4). Round C queued
+  1,712 cells of the 25 scans that parse: each number under the floor that no exact check pins,
+  each cell Textract read as no number, and each blank cell. Haiku readers read each cell blind,
+  from a crop with no OCR text, and an Opus reader took a blind second look at each cell they
+  could not settle or read with other digits. Round D decides each cell by rule and writes 1,173
+  readings, 80 null readings and 29 `BLANK_CELL` notes, and 430 cells take no record, since a
+  passing exact check pins Textract's value once the others are in (decision 46). A reading
+  records the crop's number only when a reader saw Textract's very text, or a lone o for 0
+  (decision 34). A null reading's reason says what the readers saw and names a blind reader's
+  differing number. No correction is written. A passing check proves four FY2008 Q1 cells at
+  Textract's value though a first reader wrote other digits: Mural Arts' Class 100 year-to-date
+  target 148,596 (read 148,598), Homeless Services' overtime year-to-date actual 196,372
+  (186,372), Public Health's Administration & Support positions variance 1 (7) and Revenue's
+  Class 100 target 12,826,474 (12,828,474). FY2008 Q2 takes none, since its headings stop its
+  parse. Sections 2 and 9.
+- **A number read with a point in Table O-3 is a null reading** (S8-H, a choice of the build
+  that the owner may overturn). Table O-3 prints whole numbers. Outside FY2008 Q1, eleven cells
+  read with a point in a comma's place: in three the readers read a point where Textract read a
+  comma (FY2011 Q1's `6.604` and `350.988`, FY2011 Q2's `2,642.223`), and in eight Textract and
+  the readers both read a point (six in FY2011 Q1, two in FY2014 Q1). A reading of the point
+  form publishes a value a thousand times too small: before this rule, FY2011 Q1's difference
+  checks failed by exactly the comma form less the point form. A reading of the comma form
+  records what no reader saw, so it would be a correction. The build writes a null reading with
+  the comma form in its reason, so the cell publishes no value until the owner corrects it
+  (decision 36). The other choice is a correction of each now. Sections 2 and 9.
+- **The City's own sums in Table O-3 of the scans take acknowledgments** (S8-H, a choice of the
+  build that the owner may overturn). With the readings in, 64 exact `BLOCK` checks fail in 19
+  of the 25 scans: 30 citywide sums and 34 printed differences. Each was drawn at 200 dpi, and
+  each takes one acknowledgment of kind `source_arithmetic`, reviewed by S8-H, in
+  `data/acks/qcmr_personal_services/`, as S8-C and S8-G wrote theirs. Five groups, 28 failures,
+  share a root: Streets' General Support prints 145,666 as its overtime target less projection
+  from FY2008 Q1 to FY2009 Q4 while its projection moves, Early Childhood prints 46,747 as its
+  overtime variance in FY2011 Q1 to Q3, Law prints 2,673,618 and 4,127,977 as its Class 100
+  differences in FY2012 Q1 to Q3, and TOTAL GENERAL FUND's overtime variance is 1,066 off in
+  FY2011 Q2 and Q3 and its overtime difference 3,000 off in FY2014 Q1. The other 36 have
+  residuals of 1 to 4 with every operand sure. Before blaming the City, the build tried each
+  one-digit change of each operand, kept those that close every failing check reading the cell
+  and break no passing one, and drew the 20 such digits at four times their size: each prints
+  clearly. In 11 no such change exists. The other choice is to leave each open for the owner.
+  All 25 gates pass. Section 8.
+- **What stays open on the scans' Table O-3** (S8-H). No exact sum of the 25 is left failing.
+  Over them, 76 of 3,126 sums of a parent over its sub-blocks miss at `WARN`, among them
+  Streets' 145,666 in seven editions, Human Services' Class 100 in FY2011 Q1 and Q2, where
+  Children & Youth prints 268,930,087 as the prior year's actual and FY2011 Q3 prints 56,241,981,
+  and Public Health's Class 100 from FY2012 Q4 to FY2014 Q2, whose prior years' actuals miss by
+  the 1,902,842 that FY2015 Q4 misses too. 32 of
+  798 citywide sums and 60 of 16,657 differences miss an operand, a blank or a null reading. 25
+  null readings name a number with which a `BLOCK` check reading the cell passes and none fails,
+  among them eight of the eleven comma forms above, FY2008 Q1's `B` for 8 and Streets' overtime
+  year-to-date target 13,563 where Textract read 13,553; the pull request lists each as a
+  correction the owner may make. FY2008 Q2 still stops on its headings and holds no record of Table O-3. Sections 8
+  and 17.

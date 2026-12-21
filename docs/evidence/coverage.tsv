@@ -98,7 +98,7 @@ ENT-Q02	DATA:RowSchema	Two RowDefs with disjoint periods; labels come from each 
 ENT-Q03	datadesk.core.tables.rtt.split_zones	Property and location zones are separate table instances with separate schemas.
 ENT-Q04	checkedtables.rows.match_rows	Block context separates the two "Other Services" rows; marks are not needed.
 ENT-Q05	DATA:RowSchema	Edition-bound labels (RowDef label with editions) for HOTEL TAX and the 2020-06 PILOT row.
-ENT-Q06	DATA:RowSchema	OCR spellings of table lines are edition-bound labels; OCR spellings of departments are registry aliases with an editions list. Never global.
+ENT-Q06	DATA:RowSchema	OCR spellings of table lines are edition-bound labels ([[row.edition_labels]]); OCR spellings of departments are registry aliases with an editions list. Never global, but for Table O-3's metric labels, which are code: their misreadings on FY2008 Q2 and FY2014 Q2 are labels of every block, and a held test pins the scans that print each (S8-H).
 ENT-Q07	checkedtables.text.parse_label	Marks split off with parse_label and kept as a field.
 ENT-Q08	checkedtables.text.split_line_prefix	Leading line numbers leave the line before lanes are found, by the table's declared prefix.
 ENT-Q09	checkedtables.rows.Truncation	UNIQUE_PREFIX on the City schema; an ambiguous prefix is a finding.
@@ -270,23 +270,23 @@ QCASH-Q61	datadesk.core.watch.plan_watch	Expected editions come from the catalog
 QOBL-Q01	checkedtables.pages.find_runs	Header band predicate "TABLE O-2" or "TABLE O-3", exact code.
 QOBL-Q02	checkedtables.text.normalize_space	NBSP collapses before band matching.
 QOBL-Q03	checkedtables.pages.only_run	Every run is returned; the contents page is outside the header band, and two runs are a finding.
-QOBL-Q04	datadesk.core.fetch.qcmr_period	Period end to fiscal quarter; Sep and Dec belong to the next FY.
+QOBL-Q04	datadesk.core.fetch.qcmr_period	Period end to fiscal quarter; Sep and Dec belong to the next FY. A title's comma after the day that OCR reads as a point reads as the comma (qcmr_common.period_findings, S8-H).
 QOBL-Q05	datadesk.core.listings.parse_listing	Infographics skipped by title.
 QOBL-Q06	datadesk.core.fetch.confirm_period	Printed and listed period disagree: rejection unless a PRINTED_PERIOD note exists.
 QOBL-Q10	datadesk.core.watch.plan_watch	Missing O-3 quarters are gaps in the watch pull request.
-QOBL-Q12	datadesk.core.tables.qcmr_personal_services.block_schema	Each section of the rows file gives a heading row and three metric rows keyed by section and metric, which match only inside its block.
+QOBL-Q12	datadesk.core.tables.qcmr_personal_services.block_schema	Each section of the rows file gives a heading row and its metric rows keyed by section and metric, which match only inside its block.
 QOBL-Q13	datadesk.core.tables.qcmr_personal_services.block_schema	TOTAL GENERAL FUND is the root section line=total_general_fund, a value-less heading and three TOTAL metric rows.
 QOBL-Q14	DATA:RowSchema	Sub-blocks are BREAKDOWN sections listed under their parent with the years they print; block_schema gives each metric the parent's metric as parent.
-QOBL-Q15	DATA:RowSchema	Sanitation parent or division by period.
+QOBL-Q15	DATA:RowSchema	Sanitation parent or division by period; through FY2013 Sanitation is a department and Streets the sum of five BREAKDOWN divisions.
 QOBL-Q16	DATA:RowSchema	OPS parent and OPS-* sub-blocks from FY26.
 QOBL-Q17	DATA:RowSchema	FY26 prints Sanitation as a department again, declared from 2025-07-01 under phl_dept_streets_sanitation.
-QOBL-Q18	datadesk.core.tables.qcmr_personal_services._notes	The heading is the longest run of value-less lines above Full-Time Positions that a section name matches, so a known section is never read as a note's tail (scans wait for S8-H).
+QOBL-Q18	datadesk.core.tables.qcmr_personal_services._notes	The heading is the longest run of value-less lines above Full-Time Positions that a section name matches, so a known section is never read as a note's tail, on the text editions and the scans, where (See footnote above) is a note.
 QOBL-Q19	datadesk.core.tables.qcmr_personal_services._notes	Every value-less body line that heads no block is a note, marked or not, and goes to the page's furniture before the cut.
 QOBL-Q20	datadesk.core.tables.qcmr_personal_services.block_schema	TOTAL GENERAL FUND is a block like any other; the body runs to the page's notice, with no box detection.
 QOBL-Q21	checkedtables.pages.slice_body	No drawn rules are needed for the citywide box.
 QOBL-Q22	datadesk.core.tables.qcmr_personal_services.block_schema	The citywide block is found by its heading and metric rows, scan or text.
 QOBL-Q23	checkedtables.columns.bind_columns	Lanes come from values and captions; rules are not required.
-QOBL-Q24	checkedtables.text.parse_label	Marks such as "(1)" and "(*)" split off the metric label.
+QOBL-Q24	checkedtables.text.parse_label	Marks such as "(1)", "(Note 1)" and "(*)" split off the metric label; on a page with no sizes a "(1)" under twice the line height after a label seeds no lane (checkedtables.columns._is_small_mark).
 QOBL-Q26	checkedtables.checks.dsl.Tolerance	Every O-3 check is EXACT, on position and dollar rows alike.
 QOBL-Q27	datadesk.core.tables.qcmr_personal_services.measures	A row override on metric=positions gives every column the unit positions and the basis POINT, with the column's meaning.
 QOBL-Q28	checkedtables.columns.choose_era	Year-end and in-year forms chosen by captions.

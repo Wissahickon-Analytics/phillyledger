@@ -1254,7 +1254,7 @@ def test_the_rest_of_the_records_file_of_fy2008_q2_is_as_it_was() -> None:
     named = re.compile(r'(\n\[\[(?:note|reading|correction)\]\]\n(?:\w+ = .*\n)*?)table = ".*"\n')
     rest = named.sub(r"\1", rest)
     pages = re.compile(r"\n\[\[table_pages\]\]\n(?:\w+ = .*\n)+")
-    assert sum(p1 not in found.group(0) for found in pages.finditer(rest)) == 5
+    assert sum(p1 not in found.group(0) for found in pages.finditer(rest)) == 6
     rest = pages.sub(lambda found: found.group(0) if p1 in found.group(0) else "", rest)
     assert sha256(rest.encode("utf-8")).hexdigest() == (
         "68a24f86bfb561ecd4e48628edc9bcfc222d991a24e6c92f5b969060dc8da321"
@@ -1494,7 +1494,9 @@ def test_while_the_cash_and_o2_pages_wait_p1_passes_in_the_26_and_each_wait_name
                 *[("ocr_missing", f"{sha8}:p{scan.cash}")] * 4,
                 ("ocr_missing", f"{sha8}:p{scan.cash + 1}"),
             ],
-            "qcmr_personal_services": [("not_parsed", f"{sha8}:qcmr_personal_services")],
+            "qcmr_personal_services": [
+                ("ocr_missing", f"{sha8}:p{number}") for number in range(scan.o3, scan.o3_last + 1)
+            ],
         }, edition
         assert gates["qcmr_positions", edition].passed, edition
 

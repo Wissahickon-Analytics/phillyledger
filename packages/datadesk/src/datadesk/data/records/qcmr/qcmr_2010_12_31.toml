@@ -24,6 +24,15 @@ turn = 90
 reason = "The report is a scan, so no text shows Table O-2. Pages 18 and 19 print the title of Table O-2, the Departmental Obligations Summary of the General Fund, for this period, between Table O-1 on page 17 and the first page of Table O-3 on page 20. The S8-F build drew each page with this turn as OCR draws it, and on December 17, 2026 read on the drawn page that it stands upright and prints that title (docs/plans/step-08.md, shape 12 and the pages of the 26 scans)."
 
 [[table_pages]]
+id = "qcmr_2010_12_31_o3"
+doc_sha256 = "74e24b10f79547bc246c22a7916f30fb8da4b6ef37c31fdb2476e12d7c3a140d"
+table = "qcmr_personal_services"
+first = 20
+last = 31
+turn = 90
+reason = "The report is a scan, so no text shows Table O-3. Pages 20 to 31 print the title of Table O-3, the Personal Services Summary of the General Fund, for this period, between the second page of Table O-2 on page 19 and the first page of Table O-4 on page 32. The S8-H build drew each page with this turn as OCR draws it, and on December 19, 2026 read on the drawn page that it stands upright and prints that title, and Tesseract read the title at this turn and at none of the other three (docs/plans/step-08.md, shape 12 and the pages of the 26 scans)."
+
+[[table_pages]]
 id = "qcmr_2010_12_31_cash_revenue"
 doc_sha256 = "74e24b10f79547bc246c22a7916f30fb8da4b6ef37c31fdb2476e12d7c3a140d"
 table = "qcmr_cash_revenue"
@@ -674,3 +683,508 @@ source = "ocr"
 seen = "347.1"
 reading = "347.1"
 reason = "The crop prints 347.1, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_12_31_o3_atwater_kent_museum_overtime_ytd_target"
+doc_sha256 = "74e24b10f79547bc246c22a7916f30fb8da4b6ef37c31fdb2476e12d7c3a140d"
+table = "qcmr_personal_services"
+page = 20
+box = [373.19, 178.92, 376.77, 183.76]
+source = "ocr"
+seen = "o"
+reading = "0"
+reason = "The crop prints 0; Textract read it as the letter o."
+
+[[reading]]
+id = "qcmr_2010_12_31_o3_board_of_ethics_overtime_ytd_actual"
+doc_sha256 = "74e24b10f79547bc246c22a7916f30fb8da4b6ef37c31fdb2476e12d7c3a140d"
+table = "qcmr_personal_services"
+page = 20
+box = [426.74, 352.57, 430.35, 357.39]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_12_31_o3_l_and_i_board_of_l_and_i_review_overtime_ytd_variance"
+doc_sha256 = "74e24b10f79547bc246c22a7916f30fb8da4b6ef37c31fdb2476e12d7c3a140d"
+table = "qcmr_personal_services"
+page = 20
+box = [473.39, 410.71, 477.11, 415.62]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_12_31_o3_l_and_i_board_of_l_and_i_review_overtime_actual_fy1"
+doc_sha256 = "74e24b10f79547bc246c22a7916f30fb8da4b6ef37c31fdb2476e12d7c3a140d"
+table = "qcmr_personal_services"
+page = 20
+box = [322.08, 411.21, 325.72, 416.03]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_12_31_o3_board_of_revision_of_taxes_overtime_ytd_variance"
+doc_sha256 = "74e24b10f79547bc246c22a7916f30fb8da4b6ef37c31fdb2476e12d7c3a140d"
+table = "qcmr_personal_services"
+page = 20
+box = [473.67, 469.57, 477.38, 474.54]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_12_31_o3_board_of_revision_of_taxes_overtime_actual_fy1"
+doc_sha256 = "74e24b10f79547bc246c22a7916f30fb8da4b6ef37c31fdb2476e12d7c3a140d"
+table = "qcmr_personal_services"
+page = 20
+box = [322.36, 469.93, 325.93, 474.89]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_12_31_o3_camp_william_penn_overtime_actual_fy1"
+doc_sha256 = "74e24b10f79547bc246c22a7916f30fb8da4b6ef37c31fdb2476e12d7c3a140d"
+table = "qcmr_personal_services"
+page = 20
+box = [322.62, 529.64, 326.24, 534.65]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_12_31_o3_city_council_overtime_actual_fy2"
+doc_sha256 = "74e24b10f79547bc246c22a7916f30fb8da4b6ef37c31fdb2476e12d7c3a140d"
+table = "qcmr_personal_services"
+page = 21
+box = [270.15, 295.01, 273.81, 299.96]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_12_31_o3_city_planning_commission_overtime_projection"
+doc_sha256 = "74e24b10f79547bc246c22a7916f30fb8da4b6ef37c31fdb2476e12d7c3a140d"
+table = "qcmr_personal_services"
+page = 21
+box = [630.59, 352.46, 634.23, 357.31]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_12_31_o3_city_planning_commission_overtime_actual_fy3"
+doc_sha256 = "74e24b10f79547bc246c22a7916f30fb8da4b6ef37c31fdb2476e12d7c3a140d"
+table = "qcmr_personal_services"
+page = 21
+box = [218.08, 353.06, 221.81, 358.01]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_12_31_o3_city_representative_positions_actual_fy3"
+doc_sha256 = "74e24b10f79547bc246c22a7916f30fb8da4b6ef37c31fdb2476e12d7c3a140d"
+table = "qcmr_personal_services"
+page = 21
+box = [218.23, 388.01, 221.96, 392.86]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_12_31_o3_city_representative_overtime_projection_vs_adopted"
+doc_sha256 = "74e24b10f79547bc246c22a7916f30fb8da4b6ef37c31fdb2476e12d7c3a140d"
+table = "qcmr_personal_services"
+page = 21
+box = [688.37, 410.51, 692.05, 415.38]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_12_31_o3_city_representative_overtime_projection"
+doc_sha256 = "74e24b10f79547bc246c22a7916f30fb8da4b6ef37c31fdb2476e12d7c3a140d"
+table = "qcmr_personal_services"
+page = 21
+box = [630.78, 410.55, 634.48, 415.46]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_12_31_o3_city_representative_overtime_actual_fy1"
+doc_sha256 = "74e24b10f79547bc246c22a7916f30fb8da4b6ef37c31fdb2476e12d7c3a140d"
+table = "qcmr_personal_services"
+page = 21
+box = [322.65, 411.15, 326.42, 416.13]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_12_31_o3_civil_service_commission_overtime_actual_fy2"
+doc_sha256 = "74e24b10f79547bc246c22a7916f30fb8da4b6ef37c31fdb2476e12d7c3a140d"
+table = "qcmr_personal_services"
+page = 21
+box = [270.80, 529.39, 274.60, 534.46]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_12_31_o3_civil_service_commission_overtime_ytd_variance"
+doc_sha256 = "74e24b10f79547bc246c22a7916f30fb8da4b6ef37c31fdb2476e12d7c3a140d"
+table = "qcmr_personal_services"
+page = 21
+box = [474.22, 529.40, 477.90, 534.46]
+source = "ocr"
+seen = "o"
+reading = "0"
+reason = "The crop prints 0; Textract read it as the letter o."
+
+[[reading]]
+id = "qcmr_2010_12_31_o3_civil_service_commission_overtime_ytd_target"
+doc_sha256 = "74e24b10f79547bc246c22a7916f30fb8da4b6ef37c31fdb2476e12d7c3a140d"
+table = "qcmr_personal_services"
+page = 21
+box = [375.40, 529.45, 379.16, 534.44]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_12_31_o3_commerce_overtime_actual_fy2"
+doc_sha256 = "74e24b10f79547bc246c22a7916f30fb8da4b6ef37c31fdb2476e12d7c3a140d"
+table = "qcmr_personal_services"
+page = 22
+box = [267.93, 237.48, 271.51, 242.30]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_12_31_o3_office_of_innovation_and_technology_class_100_projection_vs_target"
+doc_sha256 = "74e24b10f79547bc246c22a7916f30fb8da4b6ef37c31fdb2476e12d7c3a140d"
+table = "qcmr_personal_services"
+page = 22
+box = [743.79, 340.01, 747.19, 344.69]
+source = "ocr"
+seen = "o"
+reading = "0"
+reason = "The crop prints 0; Textract read it as the letter o."
+
+[[reading]]
+id = "qcmr_2010_12_31_o3_first_judicial_district_traffic_court_positions_projection_vs_target"
+doc_sha256 = "74e24b10f79547bc246c22a7916f30fb8da4b6ef37c31fdb2476e12d7c3a140d"
+table = "qcmr_personal_services"
+page = 23
+box = [742.97, 211.91, 746.67, 216.70]
+source = "ocr"
+seen = "o"
+reading = "0"
+reason = "The crop prints 0; Textract read it as the letter o."
+
+[[reading]]
+id = "qcmr_2010_12_31_o3_first_judicial_district_traffic_court_overtime_actual_fy1"
+doc_sha256 = "74e24b10f79547bc246c22a7916f30fb8da4b6ef37c31fdb2476e12d7c3a140d"
+table = "qcmr_personal_services"
+page = 23
+box = [320.26, 236.67, 324.10, 241.40]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_12_31_o3_historical_commission_overtime_actual_fy2"
+doc_sha256 = "74e24b10f79547bc246c22a7916f30fb8da4b6ef37c31fdb2476e12d7c3a140d"
+table = "qcmr_personal_services"
+page = 24
+box = [265.70, 179.69, 269.14, 184.54]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_12_31_o3_mayors_office_overtime_ytd_actual"
+doc_sha256 = "74e24b10f79547bc246c22a7916f30fb8da4b6ef37c31fdb2476e12d7c3a140d"
+table = "qcmr_personal_services"
+page = 25
+box = [425.55, 471.32, 429.23, 476.25]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_12_31_o3_office_of_arts_and_culture_overtime_ytd_variance"
+doc_sha256 = "74e24b10f79547bc246c22a7916f30fb8da4b6ef37c31fdb2476e12d7c3a140d"
+table = "qcmr_personal_services"
+page = 25
+box = [473.03, 529.70, 476.90, 534.63]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_12_31_o3_mayors_office_of_community_empowerment_and_oppo_class_100_actual_fy2"
+doc_sha256 = "74e24b10f79547bc246c22a7916f30fb8da4b6ef37c31fdb2476e12d7c3a140d"
+table = "qcmr_personal_services"
+page = 26
+box = [265.02, 170.74, 268.62, 175.45]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_12_31_o3_office_of_the_inspector_general_overtime_actual_fy1"
+doc_sha256 = "74e24b10f79547bc246c22a7916f30fb8da4b6ef37c31fdb2476e12d7c3a140d"
+table = "qcmr_personal_services"
+page = 26
+box = [318.56, 239.63, 322.15, 244.58]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_12_31_o3_office_of_housing_and_community_development_overtime_actual_fy1"
+doc_sha256 = "74e24b10f79547bc246c22a7916f30fb8da4b6ef37c31fdb2476e12d7c3a140d"
+table = "qcmr_personal_services"
+page = 27
+box = [319.99, 237.46, 323.59, 242.21]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_12_31_o3_public_health_phila_nursing_home_positions_ytd_actual"
+doc_sha256 = "74e24b10f79547bc246c22a7916f30fb8da4b6ef37c31fdb2476e12d7c3a140d"
+table = "qcmr_personal_services"
+page = 28
+box = [423.98, 272.55, 427.73, 277.20]
+source = "ocr"
+seen = "o"
+reading = "0"
+reason = "The crop prints 0; Textract read it as the letter o."
+
+[[reading]]
+id = "qcmr_2010_12_31_o3_public_health_phila_nursing_home_positions_actual_fy1"
+doc_sha256 = "74e24b10f79547bc246c22a7916f30fb8da4b6ef37c31fdb2476e12d7c3a140d"
+table = "qcmr_personal_services"
+page = 28
+box = [319.79, 272.79, 322.86, 277.47]
+source = "ocr"
+seen = "1"
+reading = "1"
+reason = "The crop prints 1, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_12_31_o3_public_health_phila_nursing_home_class_100_projection_vs_adopted"
+doc_sha256 = "74e24b10f79547bc246c22a7916f30fb8da4b6ef37c31fdb2476e12d7c3a140d"
+table = "qcmr_personal_services"
+page = 28
+box = [685.03, 283.16, 688.64, 287.77]
+source = "ocr"
+seen = "o"
+reading = "0"
+reason = "The crop prints 0; Textract read it as the letter o."
+
+[[reading]]
+id = "qcmr_2010_12_31_o3_public_health_phila_nursing_home_overtime_projection_vs_target"
+doc_sha256 = "74e24b10f79547bc246c22a7916f30fb8da4b6ef37c31fdb2476e12d7c3a140d"
+table = "qcmr_personal_services"
+page = 28
+box = [742.47, 294.67, 746.01, 299.27]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_12_31_o3_public_health_phila_nursing_home_overtime_projection_vs_adopted"
+doc_sha256 = "74e24b10f79547bc246c22a7916f30fb8da4b6ef37c31fdb2476e12d7c3a140d"
+table = "qcmr_personal_services"
+page = 28
+box = [685.00, 294.90, 688.81, 299.63]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_12_31_o3_public_health_phila_nursing_home_overtime_adopted"
+doc_sha256 = "74e24b10f79547bc246c22a7916f30fb8da4b6ef37c31fdb2476e12d7c3a140d"
+table = "qcmr_personal_services"
+page = 28
+box = [522.84, 295.40, 526.55, 300.18]
+source = "ocr"
+seen = "o"
+reading = "0"
+reason = "The crop prints 0; Textract read it as the letter o."
+
+[[reading]]
+id = "qcmr_2010_12_31_o3_public_health_phila_nursing_home_overtime_ytd_variance"
+doc_sha256 = "74e24b10f79547bc246c22a7916f30fb8da4b6ef37c31fdb2476e12d7c3a140d"
+table = "qcmr_personal_services"
+page = 28
+box = [470.60, 295.62, 474.43, 300.42]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_12_31_o3_public_health_phila_nursing_home_overtime_ytd_actual"
+doc_sha256 = "74e24b10f79547bc246c22a7916f30fb8da4b6ef37c31fdb2476e12d7c3a140d"
+table = "qcmr_personal_services"
+page = 28
+box = [424.04, 295.75, 427.92, 300.43]
+source = "ocr"
+seen = "o"
+reading = "0"
+reason = "The crop prints 0; Textract read it as the letter o."
+
+[[reading]]
+id = "qcmr_2010_12_31_o3_public_health_phila_nursing_home_overtime_ytd_target"
+doc_sha256 = "74e24b10f79547bc246c22a7916f30fb8da4b6ef37c31fdb2476e12d7c3a140d"
+table = "qcmr_personal_services"
+page = 28
+box = [371.54, 295.82, 375.26, 300.64]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_12_31_o3_public_health_phila_nursing_home_overtime_actual_fy1"
+doc_sha256 = "74e24b10f79547bc246c22a7916f30fb8da4b6ef37c31fdb2476e12d7c3a140d"
+table = "qcmr_personal_services"
+page = 28
+box = [319.62, 296.04, 323.34, 300.67]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_12_31_o3_public_health_phila_nursing_home_overtime_actual_fy2"
+doc_sha256 = "74e24b10f79547bc246c22a7916f30fb8da4b6ef37c31fdb2476e12d7c3a140d"
+table = "qcmr_personal_services"
+page = 28
+box = [267.43, 296.15, 271.24, 300.87]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_12_31_o3_public_health_infectious_disease_control_class_100_actual_fy2"
+doc_sha256 = "74e24b10f79547bc246c22a7916f30fb8da4b6ef37c31fdb2476e12d7c3a140d"
+table = "qcmr_personal_services"
+page = 28
+box = [243.62, 518.69, 271.68, 524.27]
+source = "ocr"
+seen = "2,642,223"
+reason = "Textract read 2,642,223. A first blind reader, who did not see Textract's text, could not settle every glyph of it on the scan, and a second, on a wide crop, read 2,642.223, with a point where Textract read a comma of 2,642,223. Table O-3 prints whole numbers, so the build records no reading that turns a grouping comma into a point, which would publish a thousandth of the value. The crop cannot settle Textract's 2,642,223, and no passing exact check pins it."
+
+[[reading]]
+id = "qcmr_2010_12_31_o3_register_of_wills_overtime_ytd_actual"
+doc_sha256 = "74e24b10f79547bc246c22a7916f30fb8da4b6ef37c31fdb2476e12d7c3a140d"
+table = "qcmr_personal_services"
+page = 29
+box = [426.25, 294.55, 429.95, 299.45]
+source = "ocr"
+seen = "0"
+reading = "0"
+reason = "The crop prints 0, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_12_31_o3_streets_highways_positions_projection_vs_target"
+doc_sha256 = "74e24b10f79547bc246c22a7916f30fb8da4b6ef37c31fdb2476e12d7c3a140d"
+table = "qcmr_personal_services"
+page = 30
+box = [742.23, 163.21, 745.88, 167.73]
+source = "ocr"
+seen = "o"
+reading = "0"
+reason = "The crop prints 0; Textract read it as the letter o."
+
+[[reading]]
+id = "qcmr_2010_12_31_o3_streets_highways_positions_ytd_variance"
+doc_sha256 = "74e24b10f79547bc246c22a7916f30fb8da4b6ef37c31fdb2476e12d7c3a140d"
+table = "qcmr_personal_services"
+page = 30
+box = [470.70, 165.67, 474.42, 170.34]
+source = "ocr"
+seen = "o"
+reading = "0"
+reason = "The crop prints 0; Textract read it as the letter o."
+
+[[reading]]
+id = "qcmr_2010_12_31_o3_streets_highways_class_100_projection_vs_adopted"
+doc_sha256 = "74e24b10f79547bc246c22a7916f30fb8da4b6ef37c31fdb2476e12d7c3a140d"
+table = "qcmr_personal_services"
+page = 30
+box = [685.12, 175.36, 688.58, 179.95]
+source = "ocr"
+seen = "o"
+reading = "0"
+reason = "The crop prints 0; Textract read it as the letter o."
+
+[[reading]]
+id = "qcmr_2010_12_31_o3_streets_street_lighting_positions_actual_fy3"
+doc_sha256 = "74e24b10f79547bc246c22a7916f30fb8da4b6ef37c31fdb2476e12d7c3a140d"
+table = "qcmr_personal_services"
+page = 30
+box = [212.31, 236.97, 219.07, 241.69]
+source = "ocr"
+seen = "21"
+reading = "21"
+reason = "The crop prints 21, as Textract read."
+
+[[reading]]
+id = "qcmr_2010_12_31_o3_streets_traffic_engineering_class_100_projection_vs_adopted"
+doc_sha256 = "74e24b10f79547bc246c22a7916f30fb8da4b6ef37c31fdb2476e12d7c3a140d"
+table = "qcmr_personal_services"
+page = 30
+box = [686.36, 315.46, 690.03, 320.25]
+source = "ocr"
+seen = "o"
+reading = "0"
+reason = "The crop prints 0; Textract read it as the letter o."
+
+[[note]]
+id = "qcmr_2010_12_31_o3_law_overtime_projection_vs_adopted_blank"
+kind = "blank_cell"
+doc_sha256 = "74e24b10f79547bc246c22a7916f30fb8da4b6ef37c31fdb2476e12d7c3a140d"
+table = "qcmr_personal_services"
+page = 25
+printed = "Class 100 Overtime Oblig./Approp."
+value = "projection_vs_adopted"
+row = "metric=overtime|section=phl_dept_law"
+reason = "The column of the adopted budget less the projection prints no number on this row of Table O-3, between rows that print one, and the S8-H build saw the blank on a 200 dpi crop of page 25 on December 19, 2026."

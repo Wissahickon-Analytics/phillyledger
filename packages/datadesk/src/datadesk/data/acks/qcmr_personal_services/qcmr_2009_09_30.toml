@@ -1,0 +1,95 @@
+[[acknowledgment]]
+id = "qcmr-personal-services-fy2010-q1-total-general-fund-class-100-ytd-target-sum"
+kind = "source_arithmetic"
+reason = "On page 34, TOTAL GENERAL FUND prints 305,904,280 as its Class 100 Total year-to-date target, and the 56 department blocks above it add to 305,904,281, a residual of -1. Every number the check reads is sure: read by Textract at 95 or over, read by a blind reader, or held by another check that passes. Each digit whose change alone would close it, and break no check that passes, prints clearly on a 200 dpi drawing of the page. So the residual is the City's own, like those of the text editions' 14 failing citywide sums, which run from 1 to 1,200,000 (fact 21 of docs/plans/step-08.md)."
+reviewed_by = "S8-H"
+reviewed_on = 2026-12-19
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "a4e3b3ad4520df538c8fb4679b5de3b2aa9bf016fe78dad73cb0d36cd58f0cb1"
+  check = "departments_add_up"
+  table = "qcmr_personal_services"
+  row = "line=total_general_fund|metric=class_100"
+  column = "ytd_target"
+  residual = "-1"
+  page = 34
+  operands = [
+    ["qcmr_personal_services", "line=total_general_fund|metric=class_100", "ytd_target", "305904280"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_atwater_kent_museum", "ytd_target", "49658"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_auditing_city_controllers_office", "ytd_target", "1525359"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_board_of_ethics", "ytd_target", "147301"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_board_of_revision_of_taxes", "ytd_target", "1604081"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_camp_william_penn", "ytd_target", "7354"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_capital_program_office", "ytd_target", "0"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_city_commissioners_election_board", "ytd_target", "1117510"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_city_council", "ytd_target", "3195960"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_city_planning_commission", "ytd_target", "613814"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_city_representative", "ytd_target", "75129"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_city_treasurer", "ytd_target", "150569"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_civil_service_commission", "ytd_target", "25610"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_clerk_of_quarter_sessions", "ytd_target", "982748"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_commerce", "ytd_target", "341261"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_district_attorney", "ytd_target", "6285485"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_fairmount_park", "ytd_target", "2150429"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_finance", "ytd_target", "1793328"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_fire", "ytd_target", "36514165"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_first_judicial_district", "ytd_target", "20693143"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_fleet_management", "ytd_target", "3810431"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_free_library", "ytd_target", "7037634"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_historical_commission", "ytd_target", "86976"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_human_relations_commission", "ytd_target", "434180"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_human_services", "ytd_target", "20475177"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_l_and_i_board_of_building_standards", "ytd_target", "13425"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_l_and_i_board_of_l_and_i_review", "ytd_target", "25063"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_l_and_i_zoning_board_of_adjustment", "ytd_target", "71885"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_labor_mayors_office_of", "ytd_target", "112185"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_law", "ytd_target", "2310349"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_licenses_and_inspections", "ytd_target", "3322022"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_managing_directors_office", "ytd_target", "3020724"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_mayors_office", "ytd_target", "717760"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_mayors_office_of_community_empowerment_and_oppo", "ytd_target", "0"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_mayors_office_of_transportation_and_utilities", "ytd_target", "111111"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_mural_arts_program", "ytd_target", "91220"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_office_of_arts_and_culture", "ytd_target", "48156"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_office_of_behavioral_health_and_intellectual_dis", "ytd_target", "354308"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_office_of_homeless_services", "ytd_target", "1517289"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_office_of_housing_and_community_development", "ytd_target", "0"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_office_of_human_resources", "ytd_target", "758792"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_office_of_innovation_and_technology", "ytd_target", "2150468"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_office_of_the_inspector_general", "ytd_target", "248789"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_police", "ytd_target", "109929273"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_prisons", "ytd_target", "27883416"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_procurement", "ytd_target", "511208"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_public_health", "ytd_target", "9052831"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_public_property", "ytd_target", "1576647"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_records", "ytd_target", "597406"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_recreation", "ytd_target", "8095376"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_register_of_wills", "ytd_target", "703976"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_revenue", "ytd_target", "2560209"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_sheriff", "ytd_target", "3222738"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_streets", "ytd_target", "6189332"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_streets_sanitation", "ytd_target", "11556385"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_youth_commission", "ytd_target", "11750"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_zoning_code_commission", "ytd_target", "22886"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-personal-services-fy2010-q1-total-general-fund-class-100-ytd-variance-difference"
+kind = "source_arithmetic"
+reason = "On page 34, TOTAL GENERAL FUND prints 154,440 as its Class 100 Total year-to-date variance, and its year-to-date target 305,904,280 less its year-to-date actual 305,749,841 is 154,439, a residual of +1. Every number the check reads is sure: read by Textract at 95 or over, read by a blind reader, or held by another check that passes. Each digit whose change alone would close it, and break no check that passes, prints clearly on a 200 dpi drawing of the page. So the residual is the City's own, like those of the text editions' 14 failing citywide sums, which run from 1 to 1,200,000 (fact 21 of docs/plans/step-08.md)."
+reviewed_by = "S8-H"
+reviewed_on = 2026-12-19
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "a4e3b3ad4520df538c8fb4679b5de3b2aa9bf016fe78dad73cb0d36cd58f0cb1"
+  check = "ytd_variance"
+  table = "qcmr_personal_services"
+  row = "line=total_general_fund|metric=class_100"
+  column = "ytd_variance"
+  residual = "1"
+  page = 34
+  operands = [
+    ["qcmr_personal_services", "line=total_general_fund|metric=class_100", "ytd_variance", "154440"],
+    ["qcmr_personal_services", "line=total_general_fund|metric=class_100", "ytd_actual", "305749841"],
+    ["qcmr_personal_services", "line=total_general_fund|metric=class_100", "ytd_target", "305904280"],
+  ]

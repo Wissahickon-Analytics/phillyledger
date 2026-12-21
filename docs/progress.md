@@ -741,3 +741,38 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   `docs/deviations/step-08.md` lists each change. Counted as design section 12 counts,
   `core/vintage.py` holds 64 lines (estimate 100, from 42) and `core/release/plan.py` 337 (210,
   from 316).
+- **S8-H, round A: Table O-3 of the scans parses and binds, and is counted** (December 19,
+  2026, `step-08/h-scans-o3`). Forty word fixtures are in, written on purpose: FY2008 Q1 (turn
+  0), FY2011 Q3 and FY2012 Q4. All 323 declared pages bind every column of their form, and eight
+  scans build Table O-3: FY2010 Q2 and Q4, FY2011 Q3 and Q4, FY2012 Q4, FY2013 Q2 and Q3 and
+  FY2014 Q1. The other 18 stay blocked by Textract's words, 16 of them on `Hith.` for `Hlth.` in a
+  line label of Public Health that no record kind can scope to an edition. No gate of the 26
+  passes: no reading, note, correction or acknowledgment of Table O-3 is written yet, and round A
+  counts what they need. `test_each_held_report_gives_table_o3` reads all 76 editions, the scans
+  from their archived envelopes, with the scans' results as Textract gives them today.
+  `docs/deviations/step-08.md` lists each change. `qcmr_personal_services.py` grows by 17 lines,
+  most of them comments on the scans' captions, and the kit's `columns.py` by 2.
+- **S8-H, round B: every scan's words bind Table O-3** (December 19, 2026,
+  `step-08/h-scans-o3`). A row of a rows file takes `[[row.edition_labels]]`, a spelling that
+  holds in the files it names alone, and Table O-3 binds `Hith.` with it in the 17 scans that
+  print it. Textract's misreadings of the metric labels on FY2008 Q2 and FY2014 Q2 are further
+  labels of every block, FY2008 Q1's title reads `30.` as `30,`, and FY2013 Q1's Non-Rep/Exempt
+  Compensation Package is a block of Class 100 Total alone that TOTAL GENERAL FUND adds, a call
+  the owner may overturn. All 26 scans build Table O-3, and FY2008 Q2 alone still stops on its
+  words: `FY 08` for `FY 06` over a prior year on pages 26, 27 and 31. Fourteen word fixtures of
+  FY2013 Q1 are in, written on purpose. The 50 text editions parse to the same rows, cells and
+  findings as at `d5d8349`. No gate of the 26 passes, since no reading is written yet.
+  `qcmr_personal_services.py` grows by 35 lines, 20 of them the metric labels, to 345 against
+  an estimate of 170; `rowschemas.py` by 10 and `loaders/rows.py` by 15.
+- **S8-H, rounds C and D: the scans' Table O-3 is read and 25 of its gates pass** (December
+  19, 2026, `step-08/h-scans-o3`). Haiku readers read 1,712 queued cells of the 25 scans that
+  parse, blind, from crops with no OCR text, and an Opus reader took a blind second look at
+  each cell they could not settle. The records hold 1,173 readings, 80 null readings and 29
+  `BLANK_CELL` notes of Table O-3, and 430 cells take no record, since a passing exact check
+  pins Textract's value. No correction is written. 64 failures of the City's own sums take
+  acknowledgments, reviewed by S8-H, and the gates of all 25 pass. FY2008 Q2 still stops on
+  `FY 08` over a prior year and holds no O-3 record. A number read with a point in a comma's
+  place is a null reading, and the acknowledgments are a call of the build; both are the
+  owner's to overturn. 25 null readings name a number that a check proves, which the pull
+  request lists as corrections he may make. `docs/deviations/step-08.md` lists each change. No
+  module changes.

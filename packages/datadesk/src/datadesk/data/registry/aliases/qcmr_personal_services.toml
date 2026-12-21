@@ -1,5 +1,5 @@
-# Spellings that hold in Table O-3 alone, in its 50 text editions. O-3 prints a department's
-# name as its block's heading, and a name that wraps is read whole (shape 5 of
+# Spellings that hold in Table O-3 alone, in its 50 text editions and its 26 scans. O-3 prints a
+# department's name as its block's heading, and a name that wraps is read whole (shape 5 of
 # docs/plans/step-08.md).
 
 [[alias]]
@@ -136,3 +136,74 @@ entity = "phl_dept_office_of_prison_oversight"
 label = "OPS-Prison Oversight"
 tables = ["qcmr_personal_services"]
 first_fy = 2026
+
+# The scans of FY2008 Q1 to FY2013 Q4 print these spellings of departments whose registry names
+# are Table P-1's. Through FY2011 a heading reads "Office of Behavioral Health/Mental" over
+# "Retardation Services", read whole. Fact 21: through FY2013 Sanitation prints a block of its
+# own beside Streets.
+[[alias]]
+entity = "phl_dept_board_of_revision_of_taxes"
+label = "Bd. of Revision of Taxes"
+tables = ["qcmr_personal_services"]
+first_fy = 2011
+last_fy = 2013
+
+[[alias]]
+entity = "phl_dept_mayors_office_of_community_empowerment_and_oppo"
+label = "Mayor's Office of Community Services"
+tables = ["qcmr_personal_services"]
+last_fy = 2013
+
+[[alias]]
+entity = "phl_dept_office_of_behavioral_health_and_intellectual_dis"
+label = "Office of Behavioral Health/Mental Retardation Services"
+tables = ["qcmr_personal_services"]
+last_fy = 2011
+
+[[alias]]
+entity = "phl_dept_office_of_homeless_services"
+label = "Office of Supportive Housing"
+tables = ["qcmr_personal_services"]
+last_fy = 2013
+
+[[alias]]
+entity = "phl_dept_office_of_housing_and_community_development"
+label = "Office of Housing & Community Dev."
+tables = ["qcmr_personal_services"]
+last_fy = 2013
+
+[[alias]]
+entity = "phl_dept_streets_sanitation"
+label = "Sanitation"
+tables = ["qcmr_personal_services"]
+last_fy = 2013
+
+# OCR damage on the scans, as in Table O-2 (QPOS-Q09). Each alias names the label as OCR reads
+# it, and its comment what the page prints at 200 dpi.
+
+# The page prints Office of Housing & Community Dev.
+[[alias]]
+entity = "phl_dept_office_of_housing_and_community_development"
+label = "Office of Housing & Community Dov."
+tables = ["qcmr_personal_services"]
+editions = [
+  "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2",
+]
+
+# The page prints Board of L & I Review.
+[[alias]]
+entity = "phl_dept_l_and_i_board_of_l_and_i_review"
+label = "Board of L & 1 Review"
+tables = ["qcmr_personal_services"]
+editions = [
+  "c8ddcefa4a1aa00102b8ec52dc2e1469d9bbf4d4e6fff0b52e0e3e762f66e57d",
+]
+
+# The page prints Sheriff.
+[[alias]]
+entity = "phl_dept_sheriff"
+label = "Sherlff"
+tables = ["qcmr_personal_services"]
+editions = [
+  "74e24b10f79547bc246c22a7916f30fb8da4b6ef37c31fdb2476e12d7c3a140d",
+]
