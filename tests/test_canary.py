@@ -61,7 +61,7 @@ DATA_FILES = tuple(
 # The rows of FY2026 Q3 and Q4: 63 departments of Table P-1 in ten columns; 91 lines of Table
 # O-2 in the nine columns of its third quarter and the six of its year-end form; the 183 metric
 # rows of Table O-3, three for each of its 61 blocks, in its eleven in-year columns and its eight
-# year-end ones; and the cash pages.
+# year-end ones; and the 664 rows of the four cash tables in each.
 EACH_EDITION = {
     P1: (63 * 10, 63 * 10),
     CASH: (664, 664),
