@@ -1700,15 +1700,17 @@ seen = "o"
 reading = "0"
 reason = "The crop prints 0; Textract read it as the letter o."
 
-[[reading]]
+[[correction]]
 id = "qcmr_2009_09_30_o3_human_services_performance_management_and_accountability_overtime_ytd_variance"
 doc_sha256 = "a4e3b3ad4520df538c8fb4679b5de3b2aa9bf016fe78dad73cb0d36cd58f0cb1"
 table = "qcmr_personal_services"
 page = 27
 box = [460.10, 409.74, 463.93, 414.37]
-source = "ocr"
 seen = "a"
-reason = "Textract read \"a\", which reads as no number. Two blind readers, who did not see Textract's text, each read 0 on the scan. The cell takes a null reading."
+reading = "0"
+reason = "The crop shows a 0, a small oval, where Textract read an a. As 0, the checks parent_is_sub_blocks of metric=overtime|section=phl_dept_human_services in ytd_variance at WARN and ytd_variance of line=performance_management_and_accountability|metric=overtime|section=phl_dept_human_services in ytd_variance pass. Asked on December 21, 2026 \"Do you sign off on the 43 corrections, with the 5 left blank?\", the owner answered \"Yes, sign off on the 43\" (docs/plans/signed-scan-cells.md)."
+read_by = "owner"
+read_on = 2026-12-21
 
 [[reading]]
 id = "qcmr_2009_09_30_o3_office_of_the_inspector_general_overtime_actual_fy2"

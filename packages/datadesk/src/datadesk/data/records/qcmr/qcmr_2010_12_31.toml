@@ -1110,7 +1110,8 @@ page = 28
 box = [243.62, 518.69, 271.68, 524.27]
 source = "ocr"
 seen = "2,642,223"
-reason = "Textract read 2,642,223. A first blind reader, who did not see Textract's text, could not settle every glyph of it on the scan, and a second, on a wide crop, read 2,642.223, with a point where Textract read a comma of 2,642,223. Table O-3 prints whole numbers, so the build records no reading that turns a grouping comma into a point, which would publish a thousandth of the value. The crop cannot settle Textract's 2,642,223, and no passing exact check pins it."
+reading = "2,642,223"
+reason = "The crop shows 2,642.223 as drawn: its second separator shows no tail, in a column that prints whole numbers, where Textract read 2,642,223. As 2,642,223, the check parent_is_sub_blocks of metric=class_100|section=phl_dept_public_health in actual_fy2 at WARN passes. Asked on December 21, 2026 \"Do you sign off on the 43 corrections, with the 5 left blank?\", the owner answered \"Yes, sign off on the 43\" (docs/plans/signed-scan-cells.md)."
 
 [[reading]]
 id = "qcmr_2010_12_31_o3_register_of_wills_overtime_ytd_actual"

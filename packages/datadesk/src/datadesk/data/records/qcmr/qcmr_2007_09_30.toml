@@ -7017,15 +7017,17 @@ source = "ocr"
 seen = "1,062,483"
 reason = "Textract read 1,062,483. Two blind readers, who did not see Textract's text, could not settle every glyph of it on the 1-bit scan, the second on a wide crop (\"eighth glyph prints a solid top with only a lower counter (6 or 8)\"). The crop cannot settle Textract's 1,062,483, and no passing exact check pins it."
 
-[[reading]]
+[[correction]]
 id = "qcmr_2007_09_30_o3_city_council_positions_ytd_variance"
 doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
 table = "qcmr_personal_services"
 page = 26
 box = [467.23, 281.72, 471.14, 287.02]
-source = "ocr"
 seen = "B"
-reason = "Textract read \"B\", which no reading may stand for, since a reading reads no letter but o as a digit. A blind reader, who did not see Textract's text, read 8 on the 1-bit scan, so the cell takes a null reading."
+reading = "8"
+reason = "The crop shows an 8 whose loops ink fills, so that its left side reads straight, where Textract read a B. As 8, the checks departments_add_up of line=total_general_fund|metric=positions in ytd_variance and ytd_variance of metric=positions|section=phl_dept_city_council in ytd_variance pass. Asked on December 21, 2026 \"Do you sign off on the 43 corrections, with the 5 left blank?\", the owner answered \"Yes, sign off on the 43\" (docs/plans/signed-scan-cells.md)."
+read_by = "owner"
+read_on = 2026-12-21
 
 [[reading]]
 id = "qcmr_2007_09_30_o3_city_council_class_100_actual_fy3"
@@ -7302,7 +7304,8 @@ page = 27
 box = [340.68, 521.61, 369.30, 527.95]
 source = "ocr"
 seen = "1,061,797"
-reason = "Textract read 1,061,797. A first blind reader, who did not see Textract's text, could not settle every glyph of it on the 1-bit scan, and a second, on a wide crop, read 1,061.797, with a point where Textract read a comma of 1,061,797. Table O-3 prints whole numbers, so the build records no reading that turns a grouping comma into a point, which would publish a thousandth of the value. The crop cannot settle Textract's 1,061,797, and no passing exact check pins it."
+reading = "1,061,797"
+reason = "The crop shows 1,061.797 as drawn: its second separator shows no tail, in a column that prints whole numbers, where Textract read 1,061,797. As 1,061,797, the check parent_is_sub_blocks of metric=class_100|section=phl_dept_first_judicial_district in ytd_target at WARN passes. The check ytd_variance of line=traffic_court|metric=class_100|section=phl_dept_first_judicial_district in ytd_variance misses an operand and proves nothing. Asked on December 21, 2026 \"Do you sign off on the 43 corrections, with the 5 left blank?\", the owner answered \"Yes, sign off on the 43\" (docs/plans/signed-scan-cells.md)."
 
 [[reading]]
 id = "qcmr_2007_09_30_o3_first_judicial_district_traffic_court_class_100_ytd_variance"
@@ -7377,15 +7380,17 @@ seen = "0"
 reading = "0"
 reason = "The crop prints 0, as Textract read."
 
-[[reading]]
+[[correction]]
 id = "qcmr_2007_09_30_o3_first_judicial_district_municipal_court_overtime_target"
 doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
 table = "qcmr_personal_services"
 page = 28
 box = [557.33, 189.70, 573.22, 195.46]
-source = "ocr"
 seen = "4.524"
-reason = "Textract read 4.524, which no reading may stand for, since a reading may not move or drop a point that Textract read. A blind reader, who did not see Textract's text, read 4,524 on the 1-bit scan, so the cell takes a null reading."
+reading = "4,524"
+reason = "The crop shows 4,524, its separator a comma with a tail, where Textract read 4.524. As 4,524, the checks parent_is_sub_blocks of metric=overtime|section=phl_dept_first_judicial_district in target at WARN and projection_vs_target of line=municipal_court|metric=overtime|section=phl_dept_first_judicial_district in projection_vs_target pass. Asked on December 21, 2026 \"Do you sign off on the 43 corrections, with the 5 left blank?\", the owner answered \"Yes, sign off on the 43\" (docs/plans/signed-scan-cells.md)."
+read_by = "owner"
+read_on = 2026-12-21
 
 [[reading]]
 id = "qcmr_2007_09_30_o3_first_judicial_district_common_pleas_court_positions_actual_fy2"
@@ -7964,15 +7969,17 @@ seen = "88"
 reading = "88"
 reason = "A first blind reader, who did not see Textract's text, could not settle every glyph of this number on the 1-bit scan, and a blind second look by another reader, on a wide crop that shows no OCR text, read 88, as Textract read."
 
-[[reading]]
+[[correction]]
 id = "qcmr_2007_09_30_o3_managing_directors_office_positions_actual_fy2"
 doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
 table = "qcmr_personal_services"
 page = 30
 box = [255.99, 399.50, 263.17, 405.15]
-source = "ocr"
 seen = "67"
-reason = "Textract read 67. A first blind reader, who did not see Textract's text, could not settle every glyph of it on the 1-bit scan, and a second, on a wide crop, read 87. The crop cannot settle Textract's 67, and no passing exact check pins it."
+reading = "87"
+reason = "The crop shows 87, its first digit an 8 whose loops ink fills, where Textract read 67. As 87, the check departments_add_up of line=total_general_fund|metric=positions in actual_fy2 passes. Asked on December 21, 2026 \"Do you sign off on the 43 corrections, with the 5 left blank?\", the owner answered \"Yes, sign off on the 43\" (docs/plans/signed-scan-cells.md)."
+read_by = "owner"
+read_on = 2026-12-21
 
 [[reading]]
 id = "qcmr_2007_09_30_o3_managing_directors_office_class_100_projection_vs_target"
@@ -8466,15 +8473,17 @@ seen = "43,012,449"
 reading = "43,012,449"
 reason = "A first blind reader, who did not see Textract's text, could not settle every glyph of this number on the 1-bit scan, and a blind second look by another reader, on a wide crop that shows no OCR text, read 43,012,449, as Textract read."
 
-[[reading]]
+[[correction]]
 id = "qcmr_2007_09_30_o3_police_overtime_projection_vs_target"
 doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
 table = "qcmr_personal_services"
 page = 31
 box = [711.06, 486.00, 743.83, 492.55]
-source = "ocr"
 seen = "(1,469,455)"
-reason = "Textract read (1,469,455). A first blind reader, who did not see Textract's text, could not settle every glyph of it on the 1-bit scan, and a second, on a wide crop, read (1,469,465). The crop cannot settle Textract's (1,469,455), and no passing exact check pins it."
+reading = "(1,469,465)"
+reason = "The crop shows (1,469,465), its tens digit a 6, where Textract read (1,469,455). As (1,469,465), the check projection_vs_target of metric=overtime|section=phl_dept_police in projection_vs_target passes. The check departments_add_up of line=total_general_fund|metric=overtime in projection_vs_target misses an operand and proves nothing. Asked on December 21, 2026 \"Do you sign off on the 43 corrections, with the 5 left blank?\", the owner answered \"Yes, sign off on the 43\" (docs/plans/signed-scan-cells.md)."
+read_by = "owner"
+read_on = 2026-12-21
 
 [[reading]]
 id = "qcmr_2007_09_30_o3_prisons_overtime_actual_fy1"
@@ -8757,35 +8766,41 @@ seen = "89,479"
 reading = "89,479"
 reason = "A first blind reader, who did not see Textract's text, could not settle every glyph of this number on the 1-bit scan, and a blind second look by another reader, on a wide crop that shows no OCR text, read 89,479, as Textract read."
 
-[[reading]]
+[[correction]]
 id = "qcmr_2007_09_30_o3_public_health_administration_and_support_svcs_class_100_projection"
 doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
 table = "qcmr_personal_services"
 page = 32
 box = [597.60, 527.02, 626.10, 533.15]
-source = "ocr"
 seen = "6.436.292"
-reason = "Textract read 6.436.292, which no reading may stand for, since a reading may not move or drop a point that Textract read. A blind reader, who did not see Textract's text, read 6,436,292 on the 1-bit scan, so the cell takes a null reading."
+reading = "6,436,292"
+reason = "The crop shows 6,436,292, both separators commas with tails, where Textract read 6.436.292. As 6,436,292, the checks parent_is_sub_blocks of metric=class_100|section=phl_dept_public_health in projection at WARN, projection_vs_adopted of line=administration_and_support_svcs|metric=class_100|section=phl_dept_public_health in projection_vs_adopted and projection_vs_target of line=administration_and_support_svcs|metric=class_100|section=phl_dept_public_health in projection_vs_target pass. Asked on December 21, 2026 \"Do you sign off on the 43 corrections, with the 5 left blank?\", the owner answered \"Yes, sign off on the 43\" (docs/plans/signed-scan-cells.md)."
+read_by = "owner"
+read_on = 2026-12-21
 
-[[reading]]
+[[correction]]
 id = "qcmr_2007_09_30_o3_public_health_administration_and_support_svcs_class_100_adopted"
 doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
 table = "qcmr_personal_services"
 page = 32
 box = [491.14, 527.93, 519.37, 534.25]
-source = "ocr"
 seen = "6.525.771"
-reason = "Textract read 6.525.771, which no reading may stand for, since a reading may not move or drop a point that Textract read. A blind reader, who did not see Textract's text, read 6,525,771 on the 1-bit scan, so the cell takes a null reading."
+reading = "6,525,771"
+reason = "The crop shows 6,525.771 as drawn: its first separator a comma with a tail and its second a mark that reaches a little under the digits with no clear tail, in a column that prints whole numbers, where Textract read 6.525.771. As 6,525,771, the checks parent_is_sub_blocks of metric=class_100|section=phl_dept_public_health in adopted at WARN and projection_vs_adopted of line=administration_and_support_svcs|metric=class_100|section=phl_dept_public_health in projection_vs_adopted pass. Asked on December 21, 2026 \"Do you sign off on the 43 corrections, with the 5 left blank?\", the owner answered \"Yes, sign off on the 43\" (docs/plans/signed-scan-cells.md)."
+read_by = "owner"
+read_on = 2026-12-21
 
-[[reading]]
+[[correction]]
 id = "qcmr_2007_09_30_o3_public_health_administration_and_support_svcs_class_100_ytd_actual"
 doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
 table = "qcmr_personal_services"
 page = 32
 box = [391.23, 528.54, 419.92, 534.88]
-source = "ocr"
 seen = "1.438,420"
-reason = "Textract read 1.438,420, which no reading may stand for, since a reading may not move or drop a point that Textract read. A blind reader, who did not see Textract's text, read 1,438,420 on the 1-bit scan, so the cell takes a null reading."
+reading = "1,438,420"
+reason = "The crop shows 1,438,420, its first separator a small comma whose tail is faint, where Textract read 1.438,420. As 1,438,420, the checks parent_is_sub_blocks of metric=class_100|section=phl_dept_public_health in ytd_actual at WARN and ytd_variance of line=administration_and_support_svcs|metric=class_100|section=phl_dept_public_health in ytd_variance pass. Asked on December 21, 2026 \"Do you sign off on the 43 corrections, with the 5 left blank?\", the owner answered \"Yes, sign off on the 43\" (docs/plans/signed-scan-cells.md)."
+read_by = "owner"
+read_on = 2026-12-21
 
 [[reading]]
 id = "qcmr_2007_09_30_o3_public_health_administration_and_support_svcs_overtime_actual_fy3"
@@ -9255,15 +9270,17 @@ seen = "0"
 reading = "0"
 reason = "The crop prints 0, as Textract read."
 
-[[reading]]
+[[correction]]
 id = "qcmr_2007_09_30_o3_register_of_wills_overtime_actual_fy1"
 doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
 table = "qcmr_personal_services"
 page = 33
 box = [312.11, 540.39, 315.94, 544.91]
-source = "ocr"
 seen = "D"
-reason = "Textract read \"D\", which no reading may stand for, since a reading reads no letter but o as a digit. A blind reader, who did not see Textract's text, read 0 on the 1-bit scan, so the cell takes a null reading."
+reading = "0"
+reason = "The crop shows a 0, a heavy oval whose left side ink makes straight, where Textract read a D. As 0, no check that reads it passes. The check departments_add_up of line=total_general_fund|metric=overtime in actual_fy1 misses an operand and proves nothing. Asked on December 21, 2026 \"Do you sign off on the 43 corrections, with the 5 left blank?\", the owner answered \"Yes, sign off on the 43\" (docs/plans/signed-scan-cells.md)."
+read_by = "owner"
+read_on = 2026-12-21
 
 [[reading]]
 id = "qcmr_2007_09_30_o3_revenue_positions_projection_vs_target"
@@ -9276,15 +9293,17 @@ seen = "o"
 reading = "0"
 reason = "The crop prints 0; Textract read it as the letter o."
 
-[[reading]]
+[[correction]]
 id = "qcmr_2007_09_30_o3_revenue_class_100_actual_fy2"
 doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
 table = "qcmr_personal_services"
 page = 34
 box = [226.72, 186.50, 258.22, 192.62]
-source = "ocr"
 seen = "12.037.221"
-reason = "Textract read 12.037.221, which no reading may stand for, since a reading may not move or drop a point that Textract read. A blind reader, who did not see Textract's text, read 12,037,221 on the 1-bit scan, so the cell takes a null reading."
+reading = "12,037,221"
+reason = "The crop shows 12,037,221, both separators commas with short tails, where Textract read 12.037.221. As 12,037,221, no check that reads it passes. The check departments_add_up of line=total_general_fund|metric=class_100 in actual_fy2 misses an operand and proves nothing. Asked on December 21, 2026 \"Do you sign off on the 43 corrections, with the 5 left blank?\", the owner answered \"Yes, sign off on the 43\" (docs/plans/signed-scan-cells.md)."
+read_by = "owner"
+read_on = 2026-12-21
 
 [[reading]]
 id = "qcmr_2007_09_30_o3_revenue_class_100_actual_fy1"
@@ -9308,15 +9327,17 @@ seen = "0"
 reading = "0"
 reason = "The crop prints 0, as Textract read."
 
-[[reading]]
+[[correction]]
 id = "qcmr_2007_09_30_o3_revenue_class_100_adopted"
 doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
 table = "qcmr_personal_services"
 page = 34
 box = [485.49, 187.93, 517.80, 194.21]
-source = "ocr"
 seen = "13.002.458"
-reason = "Textract read 13.002.458, which no reading may stand for, since a reading may not move or drop a point that Textract read. A blind reader, who did not see Textract's text, read 13,002,458 on the 1-bit scan, so the cell takes a null reading."
+reading = "13,002,458"
+reason = "The crop shows 13,002,458, both separators commas with tails, where Textract read 13.002.458. As 13,002,458, the check projection_vs_adopted of metric=class_100|section=phl_dept_revenue in projection_vs_adopted passes. The check departments_add_up of line=total_general_fund|metric=class_100 in adopted misses an operand and proves nothing. Asked on December 21, 2026 \"Do you sign off on the 43 corrections, with the 5 left blank?\", the owner answered \"Yes, sign off on the 43\" (docs/plans/signed-scan-cells.md)."
+read_by = "owner"
+read_on = 2026-12-21
 
 [[reading]]
 id = "qcmr_2007_09_30_o3_sheriff_positions_projection_vs_target"
@@ -9589,15 +9610,17 @@ seen = "647,688"
 reading = "647,688"
 reason = "A first blind reader, who did not see Textract's text, could not settle every glyph of this number on the 1-bit scan, and a blind second look by another reader, on a wide crop that shows no OCR text, read 647,688, as Textract read."
 
-[[reading]]
+[[correction]]
 id = "qcmr_2007_09_30_o3_streets_street_lighting_class_100_adopted"
 doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
 table = "qcmr_personal_services"
 page = 34
 box = [492.44, 518.21, 516.00, 524.49]
-source = "ocr"
 seen = "657.688"
-reason = "Textract read 657.688, which no reading may stand for, since a reading may not move or drop a point that Textract read. A blind reader, who did not see Textract's text, read 657,688 on the 1-bit scan, so the cell takes a null reading."
+reading = "657,688"
+reason = "The crop shows 657,688, its separator a comma with a short tail, where Textract read 657.688. As 657,688, the check projection_vs_adopted of line=street_lighting|metric=class_100|section=phl_dept_streets in projection_vs_adopted passes. The check parent_is_sub_blocks of metric=class_100|section=phl_dept_streets in adopted at WARN misses an operand and proves nothing. Asked on December 21, 2026 \"Do you sign off on the 43 corrections, with the 5 left blank?\", the owner answered \"Yes, sign off on the 43\" (docs/plans/signed-scan-cells.md)."
+read_by = "owner"
+read_on = 2026-12-21
 
 [[reading]]
 id = "qcmr_2007_09_30_o3_streets_street_lighting_overtime_actual_fy3"
@@ -9610,15 +9633,17 @@ seen = "95,715"
 reading = "95,715"
 reason = "The crop prints 95,715, as Textract read."
 
-[[reading]]
+[[correction]]
 id = "qcmr_2007_09_30_o3_streets_street_lighting_overtime_actual_fy2"
 doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
 table = "qcmr_personal_services"
 page = 34
 box = [236.23, 530.06, 256.15, 535.71]
-source = "ocr"
 seen = "95.923"
-reason = "Textract read 95.923, which no reading may stand for, since a reading may not move or drop a point that Textract read. A blind reader, who did not see Textract's text, read 95,923 on the 1-bit scan, so the cell takes a null reading."
+reading = "95,923"
+reason = "The crop shows 95,923, its separator a comma with a short tail that blurs, where Textract read 95.923. As 95,923, the check parent_is_sub_blocks of metric=overtime|section=phl_dept_streets in actual_fy2 at WARN passes. Asked on December 21, 2026 \"Do you sign off on the 43 corrections, with the 5 left blank?\", the owner answered \"Yes, sign off on the 43\" (docs/plans/signed-scan-cells.md)."
+read_by = "owner"
+read_on = 2026-12-21
 
 [[reading]]
 id = "qcmr_2007_09_30_o3_streets_traffic_engineering_positions_ytd_variance"
@@ -9675,15 +9700,17 @@ seen = "866,408"
 reading = "866,408"
 reason = "A first blind reader, who did not see Textract's text, could not settle every glyph of this number on the 1-bit scan, and a blind second look by another reader, on a wide crop that shows no OCR text, read 866,408, as Textract read."
 
-[[reading]]
+[[correction]]
 id = "qcmr_2007_09_30_o3_streets_traffic_engineering_class_100_ytd_variance"
 doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
 table = "qcmr_personal_services"
 page = 35
 box = [444.36, 237.88, 464.78, 244.19]
-source = "ocr"
 seen = "(1.043)"
-reason = "Textract read (1.043), which no reading may stand for, since a reading may not move or drop a point that Textract read. A blind reader, who did not see Textract's text, read (1,043) on the 1-bit scan, so the cell takes a null reading."
+reading = "(1,043)"
+reason = "The crop shows (1,043), its separator a comma with a tail, where Textract read (1.043). As (1,043), the checks parent_is_sub_blocks of metric=class_100|section=phl_dept_streets in ytd_variance at WARN and ytd_variance of line=traffic_engineering|metric=class_100|section=phl_dept_streets in ytd_variance pass. Asked on December 21, 2026 \"Do you sign off on the 43 corrections, with the 5 left blank?\", the owner answered \"Yes, sign off on the 43\" (docs/plans/signed-scan-cells.md)."
+read_by = "owner"
+read_on = 2026-12-21
 
 [[reading]]
 id = "qcmr_2007_09_30_o3_streets_traffic_engineering_class_100_projection_vs_target"
@@ -9751,15 +9778,17 @@ seen = "o"
 reading = "0"
 reason = "The crop prints 0; Textract read it as the letter o."
 
-[[reading]]
+[[correction]]
 id = "qcmr_2007_09_30_o3_streets_general_support_overtime_ytd_target"
 doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
 table = "qcmr_personal_services"
 page = 35
 box = [343.39, 307.34, 362.80, 313.45]
-source = "ocr"
 seen = "13,553"
-reason = "Textract read 13,553. Two blind readers, who did not see Textract's text, each read 13,563 on the 1-bit scan. The crop cannot settle Textract's 13,553, and no passing exact check pins it."
+reading = "13,563"
+reason = "The crop shows 13,563, its third digit a 6 whose loop ink fills, where Textract read 13,553. As 13,563, the checks parent_is_sub_blocks of metric=overtime|section=phl_dept_streets in ytd_target at WARN and ytd_variance of line=general_support|metric=overtime|section=phl_dept_streets in ytd_variance pass. Asked on December 21, 2026 \"Do you sign off on the 43 corrections, with the 5 left blank?\", the owner answered \"Yes, sign off on the 43\" (docs/plans/signed-scan-cells.md)."
+read_by = "owner"
+read_on = 2026-12-21
 
 [[reading]]
 id = "qcmr_2007_09_30_o3_streets_sanitation_class_100_actual_fy3"

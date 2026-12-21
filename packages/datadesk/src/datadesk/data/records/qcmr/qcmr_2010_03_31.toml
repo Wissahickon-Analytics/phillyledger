@@ -1337,15 +1337,17 @@ seen = "12"
 reading = "12"
 reason = "The crop prints 12, as Textract read."
 
-[[reading]]
+[[correction]]
 id = "qcmr_2010_03_31_o3_public_health_early_childhood_youth_and_womens_health_overtime_target"
 doc_sha256 = "7f59b976dee19e5b1d4729f751abb7f283eb10f9a84094001e41ce8a28530845"
 table = "qcmr_personal_services"
 page = 28
 box = [556.89, 507.87, 576.42, 513.49]
-source = "ocr"
 seen = "9.1,145"
-reason = "Textract read 9.1,145, which reads as no number. Two blind readers, who did not see Textract's text, each read 91,145 on the scan, with no point where Textract read 9.1,145. A reading may not drop a point that Textract read. The cell takes a null reading."
+reading = "91,145"
+reason = "The crop shows 91,145 with a speck of ink at the foot of the 9, where Textract read 9.1,145. As 91,145, the checks parent_is_sub_blocks of metric=overtime|section=phl_dept_public_health in target at WARN and projection_vs_target of line=early_childhood_youth_and_womens_health|metric=overtime|section=phl_dept_public_health in projection_vs_target pass. Asked on December 21, 2026 \"Do you sign off on the 43 corrections, with the 5 left blank?\", the owner answered \"Yes, sign off on the 43\" (docs/plans/signed-scan-cells.md)."
+read_by = "owner"
+read_on = 2026-12-21
 
 [[reading]]
 id = "qcmr_2010_03_31_o3_public_health_phila_nursing_home_positions_ytd_target"

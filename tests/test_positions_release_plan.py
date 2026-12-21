@@ -115,9 +115,8 @@ NULL_NOTE = (
     "so printed holds the words read and review_id names the reading"
 )
 CORRECTED_NOTE = (
-    "Rows whose value a named reader read on the page, where the scan's words hold a look-alike "
-    "digit or a point before the first digit, so printed holds those words, reading is corrected "
-    "and review_id names the record"
+    "Rows whose value a named reader read on the page in place of the scan's words, so printed "
+    "holds those words, reading is corrected and review_id names the record"
 )
 
 

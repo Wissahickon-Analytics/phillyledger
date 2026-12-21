@@ -87,7 +87,8 @@ page = 29
 box = [403.04, 373.80, 437.89, 380.15]
 source = "ocr"
 seen = "33,042,397."
-reason = "Textract read 33,042,397. with a point after the last digit, which reads as no number. Two blind readers, who did not see Textract's text, could not settle the cell on the scan: the second, on a wide crop, read the digits 33,042,397 clearly but could not tell whether a solid mark before the first digit is a point, a comma or an ink spot, so the cell takes a null reading."
+reading = "33,042,397"
+reason = "The crop shows 33,042,397 with a small mark at the foot of the line before its first digit, where Textract read 33,042,397. with a point after the last digit. As 33,042,397, the checks parent_is_sub_blocks of metric=class_100|section=phl_dept_first_judicial_district in ytd_actual at WARN and ytd_variance of line=common_pleas_court|metric=class_100|section=phl_dept_first_judicial_district in ytd_variance pass. Asked on December 21, 2026 \"Do you sign off on the 43 corrections, with the 5 left blank?\", the owner answered \"Yes, sign off on the 43\" (docs/plans/signed-scan-cells.md)."
 
 [[reading]]
 id = "qcmr_2013_12_31_o3_first_judicial_district_common_pleas_court_class_100_ytd_variance"

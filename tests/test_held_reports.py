@@ -279,13 +279,13 @@ def test_each_held_report_gives_table_o3() -> None:
     assert year_end == quarter_4 - in_year_q4
     assert len(forms) == 76
     assert stops == SCAN_STOPS
-    assert citywide == {Outcome.PASS: 2_257, Outcome.FAIL: 57, Outcome.MISSING_OPERAND: 50}
+    assert citywide == {Outcome.PASS: 2_262, Outcome.FAIL: 57, Outcome.MISSING_OPERAND: 45}
     assert outcomes(list(forms), results, "departments_add_up") == citywide_sums(forms)
     assert {(e, m, c, r) for e, _, m, c, r in failed["departments_add_up"]} == (
         CITYWIDE_FAILURES | SCAN_CITYWIDE_FAILURES
     )
     assert failed["differences"] == DIFFERENCE_FAILURES | SCAN_DIFFERENCE_FAILURES
-    assert parents == {Outcome.PASS: 6_425, Outcome.FAIL: 123, Outcome.MISSING_OPERAND: 79}
+    assert parents == {Outcome.PASS: 6_447, Outcome.FAIL: 124, Outcome.MISSING_OPERAND: 56}
     assert failed["parent_is_sub_blocks"] == PARENT_MISSES | SCAN_PARENT_FAILURES
     assert gaps == SCAN_GAPS
     checked = [

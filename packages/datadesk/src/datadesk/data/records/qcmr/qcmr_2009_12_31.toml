@@ -534,15 +534,17 @@ seen = "O"
 reading = "0"
 reason = "The crop prints 0; Textract read it as the letter O."
 
-[[reading]]
+[[correction]]
 id = "qcmr_2009_12_31_o2_streets_traffic_engineering_projection_vs_adopted"
 doc_sha256 = "51bb34487daa5c9e4f0badb1c9b78e0f83fc6c22d9c4c5724dc92a1d29547b21"
 table = "qcmr_obligations"
 page = 20
 box = [626.72, 444.38, 630.43, 448.88]
-source = "ocr"
 seen = "a"
-reason = "The crop prints a plain 0 like the zeros above and below it in the column, which Textract read as the letter a; decision 34 lets a reading read only a lone O or o as 0, so the cell takes a null reading."
+reading = "0"
+reason = "The crop shows a 0, an italic oval open at its top right, where Textract read an a. As 0, the checks components_add_up of dept=phl_dept_streets in projection_vs_adopted and projection_vs_adopted of dept=phl_dept_streets|line=traffic_engineering in projection_vs_adopted pass. Asked on December 21, 2026 \"Do you sign off on the 43 corrections, with the 5 left blank?\", the owner answered \"Yes, sign off on the 43\" (docs/plans/signed-scan-cells.md)."
+read_by = "owner"
+read_on = 2026-12-21
 
 [[reading]]
 id = "qcmr_2009_12_31_cash_revenue_real_estate_tax_budget"

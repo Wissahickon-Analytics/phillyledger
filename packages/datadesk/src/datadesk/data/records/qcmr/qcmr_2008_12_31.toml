@@ -178,35 +178,41 @@ seen = "0"
 reading = "0"
 reason = "The crop prints 0, as Textract read."
 
-[[reading]]
+[[correction]]
 id = "qcmr_2008_12_31_o2_capital_program_office_projection_vs_target"
 doc_sha256 = "73ee1399b74e6cdd9d5f503683f12adb98e2cae54a9c161248a6fc727dbddb45"
 table = "qcmr_obligations"
 page = 18
 box = [665.21, 185.93, 668.73, 190.53]
-source = "ocr"
 seen = ","
-reason = "The crop prints a plain 0 like the zeros above and below it in the column, which Textract read as a comma; decision 34 lets a reading read only a lone O or o as 0, so the cell takes a null reading."
+reading = "0"
+reason = "The crop shows a 0, an oval with breaks in its sides, where Textract read a comma. As 0, the checks departments_add_up of line=total_general_fund in projection_vs_target and projection_vs_target of dept=phl_dept_capital_program_office in projection_vs_target pass. Asked on December 21, 2026 \"Do you sign off on the 43 corrections, with the 5 left blank?\", the owner answered \"Yes, sign off on the 43\" (docs/plans/signed-scan-cells.md)."
+read_by = "owner"
+read_on = 2026-12-21
 
-[[reading]]
+[[correction]]
 id = "qcmr_2008_12_31_o2_city_council_projection_vs_target"
 doc_sha256 = "73ee1399b74e6cdd9d5f503683f12adb98e2cae54a9c161248a6fc727dbddb45"
 table = "qcmr_obligations"
 page = 18
 box = [665.24, 199.21, 668.77, 203.74]
-source = "ocr"
 seen = "t"
-reason = "The crop prints a plain 0 like the zeros above and below it in the column, which Textract read as the letter t; decision 34 lets a reading read only a lone O or o as 0, so the cell takes a null reading."
+reading = "0"
+reason = "The crop shows a 0, an oval with breaks in its sides, where Textract read a t. As 0, the checks departments_add_up of line=total_general_fund in projection_vs_target and projection_vs_target of dept=phl_dept_city_council in projection_vs_target pass. Asked on December 21, 2026 \"Do you sign off on the 43 corrections, with the 5 left blank?\", the owner answered \"Yes, sign off on the 43\" (docs/plans/signed-scan-cells.md)."
+read_by = "owner"
+read_on = 2026-12-21
 
-[[reading]]
+[[correction]]
 id = "qcmr_2008_12_31_o2_fairmount_park_projection_vs_target"
 doc_sha256 = "73ee1399b74e6cdd9d5f503683f12adb98e2cae54a9c161248a6fc727dbddb45"
 table = "qcmr_obligations"
 page = 18
 box = [665.24, 272.18, 668.78, 276.74]
-source = "ocr"
 seen = "t"
-reason = "The crop prints a plain 0 like the zeros above and below it in the column, which Textract read as the letter t; decision 34 lets a reading read only a lone O or o as 0, so the cell takes a null reading."
+reading = "0"
+reason = "The crop shows a 0, an oval with breaks in its sides, where Textract read a t. As 0, the checks departments_add_up of line=total_general_fund in projection_vs_target and projection_vs_target of dept=phl_dept_fairmount_park in projection_vs_target pass. Asked on December 21, 2026 \"Do you sign off on the 43 corrections, with the 5 left blank?\", the owner answered \"Yes, sign off on the 43\" (docs/plans/signed-scan-cells.md)."
+read_by = "owner"
+read_on = 2026-12-21
 
 [[reading]]
 id = "qcmr_2008_12_31_o2_finance_school_district_contribution_ytd_actual"
@@ -219,15 +225,17 @@ seen = "0"
 reading = "0"
 reason = "The crop prints 0, as Textract read."
 
-[[reading]]
+[[correction]]
 id = "qcmr_2008_12_31_o2_finance_school_district_contribution_ytd_variance"
 doc_sha256 = "73ee1399b74e6cdd9d5f503683f12adb98e2cae54a9c161248a6fc727dbddb45"
 table = "qcmr_obligations"
 page = 18
 box = [420.48, 285.30, 424.00, 289.79]
-source = "ocr"
 seen = "4"
-reason = "The crop prints a plain 0 like the zeros above and below it in the column, not the 4 that Textract read at 45.4, so the cell takes a null reading and the 0 goes to the owner."
+reading = "0"
+reason = "The crop shows a 0, an oval with breaks in its sides, where Textract read a 4. As 0, the check ytd_variance of dept=phl_dept_finance_school_district_contribution in ytd_variance passes. The check departments_add_up of line=total_general_fund in ytd_variance fails by -1, as the same sum of ytd_target does, and qcmr-obligations-fy2009-q2-total-general-fund-ytd-variance acknowledges it (fact 5 of docs/plans/signed-scan-cells.md). Asked on December 21, 2026 \"Do you sign off on the 43 corrections, with the 5 left blank?\", the owner answered \"Yes, sign off on the 43\" (docs/plans/signed-scan-cells.md)."
+read_by = "owner"
+read_on = 2026-12-21
 
 [[reading]]
 id = "qcmr_2008_12_31_o2_finance_employee_benefits_projection_vs_target"
@@ -1373,15 +1381,17 @@ seen = "0"
 reading = "0"
 reason = "The crop prints 0, as Textract read."
 
-[[reading]]
+[[correction]]
 id = "qcmr_2008_12_31_o3_board_of_ethics_overtime_adopted"
 doc_sha256 = "73ee1399b74e6cdd9d5f503683f12adb98e2cae54a9c161248a6fc727dbddb45"
 table = "qcmr_personal_services"
 page = 20
 box = [517.93, 351.97, 521.34, 356.34]
-source = "ocr"
 seen = "1"
-reason = "Textract read 1. Two blind readers, who did not see Textract's text, each read 0 on the scan. The crop cannot settle Textract's 1, and no passing exact check pins it."
+reading = "0"
+reason = "The crop shows a 0, a narrow oval broken at its sides, where Textract read a 1. As 0, the checks departments_add_up of line=total_general_fund|metric=overtime in adopted and projection_vs_adopted of metric=overtime|section=phl_dept_board_of_ethics in projection_vs_adopted pass. Asked on December 21, 2026 \"Do you sign off on the 43 corrections, with the 5 left blank?\", the owner answered \"Yes, sign off on the 43\" (docs/plans/signed-scan-cells.md)."
+read_by = "owner"
+read_on = 2026-12-21
 
 [[reading]]
 id = "qcmr_2008_12_31_o3_l_and_i_board_of_l_and_i_review_positions_actual_fy3"

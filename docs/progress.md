@@ -13,7 +13,7 @@ Every session reads this file first, so it stays short.
 | 5 | QCMR positions parser, registry, row schemas, column vocabulary | check passed | `step-05/a-raised-marks`, `step-05/b-cut`, `step-05/c-rows`, `step-05/d-registry`, `step-05/e-positions`, `step-05/f-vocabulary` | November 28, 2026, head `6848f2e`, run 46194041311 |
 | 6 | Checks, gate and release for positions (first release-quality dataset) | check passed; the store's contract suite ran on the release bucket on December 1, 2026, and release `2026.12.02` was published on December 2, 2026 | `step-06/a-check-dsl`, `step-06/b-engine`, `step-06/c-gate`, `step-06/d-check-all`, `step-06/e-release-rows`, `step-06/f-files`, `step-06/g-names`, `step-06/h-plan`, `step-06/i-release`, `step-06/j-cleanup` | December 2, 2026, head `b10dd07`, run 47025122204 |
 | 7 | Older QCMR positions | check passed; release `2026.12.11` was published on December 11, 2026, release `2026.12.12`, which adds FY2008 Q2, on December 12, 2026, and release `2026.12.15`, which gives its 40 blank cells their values, on December 15, 2026 | `step-07/a-archive`, `step-07/b-reader`, `step-07/c-text-editions`, `step-07/d-ocr`, `step-07/e-ocr-pages`, `step-07/f-scans`, `step-07/g-acks`, `step-07/h-names`, `step-07/i-release` | December 11, 2026, head `dafef61`, run 48902311527 |
-| 8 | Cash, O-2, O-3, `suggest` | check passed, without the two parts that decision 43 moves to the FY2007 reports and with the five FY2008 gates that decision 48 holds; the stack landed on December 21, 2026, and no release holds the three tables yet | `step-08/a-checks`, `step-08/b-obligations`, `step-08/c-personal-services`, `step-08/d-cash`, `step-08/e-series`, `step-08/f-ocr`, `step-08/g-scans`, `step-08/h-scans-o3`, `step-08/h2-fy2010-q4-cash`, `step-08/i-names`, `step-08/j-release` | December 20, 2026, head `7b83101`, run 50720274371 |
+| 8 | Cash, O-2, O-3, `suggest` | check passed, without the two parts that decision 43 moves to the FY2007 reports and with the five FY2008 gates that decision 48 holds; the stack landed on December 21, 2026, and release `2026.12.21`, the first with the three tables, was published the same day | `step-08/a-checks`, `step-08/b-obligations`, `step-08/c-personal-services`, `step-08/d-cash`, `step-08/e-series`, `step-08/f-ocr`, `step-08/g-scans`, `step-08/h-scans-o3`, `step-08/h2-fy2010-q4-cash`, `step-08/i-names`, `step-08/j-release` | December 20, 2026, head `7b83101`, run 50720274371 |
 | 9 | Monthly City and School collections | not started | | |
 | 10 | Five tax families | not started | | |
 | 11 | Budget in Brief | not passed; one of its four tables, the obligation history, is in release `2026.12.14`, published on December 14, 2026 (`docs/plans/bib-obligation-history.md`) | | |
@@ -523,6 +523,21 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   pointer, byte for byte, so the manifest differs from the dry run's `58691844` by `created_at`
   alone. The release holds `qcmr_positions`' 76 editions in 46,396 rows and
   `bib_obligation_history`'s 19 in 26,852, its three files the bytes of `2026.12.14`.
+- **Release `2026.12.21`** (December 21, 2026), the first that holds the cash tables, Table O-2
+  and Table O-3. Asked "Should I publish release 2026.12.21 as built to the release bucket, and
+  start the build that adds the 43 signed cells with a yes to all three questions?", the owner
+  answered "Yes" (decision 49). `datadesk release 2026.12.21 --publish --accept-diff ed96fe42…`
+  ran at `6cfc661` on top of `2026.12.15` and printed 259,791 rows added and none removed or
+  changed, then "released 2026.12.21: the pointer names it". It took 409 seconds and 5.8 GB of
+  memory. Read back: the release bucket holds 17 files under `releases/2026.12.21/`,
+  `manifest.json` `5e4d16a2`, `SHA256SUMS` `44536aad` and three files for each of five datasets,
+  and `SHA256SUMS` agrees with their bytes. The archive bucket holds the same bytes under
+  `releases/2026.12.21/staged/`. `releases/latest.json` names `2026.12.21` and manifest
+  `5e4d16a2`, and the five earlier releases stay. The release holds `qcmr_positions`' 76 editions
+  in 46,396 rows, `bib_obligation_history`'s 19 in 26,852, `qcmr_cash`'s 74 in 48,133,
+  `qcmr_obligations`' 74 in 58,164 and `qcmr_personal_services`' 75 in 153,494. It leaves out the
+  five FY2008 gates of decision 48, and it counts 12 null readings in Table O-2 and 80 in Table
+  O-3. The owner's 43 signed cells are among those and wait for the next release.
 - **The archive bucket from a worktree** (November 24, 2026, step 3, S3-E). The archive bucket
   on R2 holds the 76 QCMR reports from FY2008 Q1 to FY2026 Q4, each under
   `pdf/<sha[:2]>/<sha>.pdf`, and `index.jsonl` lists them. S7-A's run added the 56 before
@@ -818,3 +833,16 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   overturn. Five of the nine mutants of follow-up 69-12 now fail a test, and no input of the
   corpus tells the other four apart, so they wait (`docs/deviations/step-08.md`). P1 now holds each
   prior-year rule to every cell of its region.
+- **What a correction may be** (December 21, 2026, decision 49, `step-08/m-signed-cells`). A
+  `[[correction]]` reads one number word, or one glyph alone, as another number with the sign
+  the word prints, and never confirms what OCR read (`correction_ok`). It prints the decimals
+  its column declares, or `assemble` refuses it. One that keeps every digit OCR saw
+  (`keeps_digits`, a point read for a comma or a lone `B`, `D` or `Q`) needs no passing check
+  in a column that declares its decimals, and a cash column declares none. Any other needs a
+  passing check that fails with the value OCR read, and a failing `WARN` sum stops a corrected
+  part that no exact pass proves. A text that reads as the signed value is a `[[reading]]` with
+  `source = "ocr"`. The owner's 43 cells of Tables O-2 and O-3 are 38 corrections and 5
+  readings, and the eight he did not sign keep their null readings. Counted as design section
+  12 counts, `lex.py` holds 274 lines (estimate 265, from 264), `records.py` 250 (210, from
+  232), `assemble.py` 184 (140, from 176) and `core/checks/run.py` 368 (150, from 348). The kit
+  size report prints 3,416 lines against its budget of 3,800.

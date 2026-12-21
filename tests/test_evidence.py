@@ -276,7 +276,7 @@ def test_a_crop_that_misses_its_cell_is_refused() -> None:
 
 
 # P1's lines and rules of the three QCMR tables (shape 18 of docs/plans/step-08.md).
-LINE_KINDS = {"null_reading": 177, "old_misread": 89, "same_value": 2, "withheld": 11}
+LINE_KINDS = {"null_reading": 171, "old_misread": 89, "same_value": 8, "withheld": 11}
 LINE_READERS = {"agent haiku 2026-12-20": 204, "agent opus 2026-12-20": 75}
 OPUS_EDITIONS = frozenset({"qcmr:2007-09-30:none", "qcmr:2007-12-31:none"})
 RULE_KINDS = {
@@ -387,7 +387,11 @@ def test_a_qcmr_line_whose_read_does_not_bear_out_its_kind_is_refused() -> None:
     readings = null_readings()
     numbers = old_numbers()
     null = next(line for line in lines.values() if line.kind == "null_reading")
-    same = next(line for line in lines.values() if line.kind == "same_value")
+    same = next(
+        line
+        for line in lines.values()
+        if line.kind == "same_value" and line.key[1] == "qcmr:2011-03-31:none"
+    )
     misread = next(
         line
         for line in lines.values()
