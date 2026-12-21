@@ -10,17 +10,19 @@ from typing import assert_never
 
 from checkedtables.cells import Amount
 from checkedtables.checks.dsl import (
+    CellRef,
     CellSel,
     CellsEqual,
     Check,
     CheckSet,
     ChildrenSum,
     ColumnSum,
+    FileCellSel,
     Ratio,
     RowDifference,
     RowSum,
 )
-from checkedtables.checks.engine import FailureKey, Outcome, Result, _scope
+from checkedtables.checks.engine import FailureKey, Outcome, Result, _names, _scope
 from checkedtables.table import Finding, Row, RowKey, RowKind, Severity, Table, TableId
 
 _FirstCell = tuple[str, TableId, RowKey | None, str | None]
@@ -89,7 +91,7 @@ def _unevaluated(
     return ()
 
 
-def _first_cell(check_id: str, cell: CellSel) -> _FirstCell:
+def _first_cell(check_id: str, cell: CellRef) -> _FirstCell:
     """Return the id and the cell that key the results of a `CellsEqual`."""
     return (check_id, cell.table, cell.row, cell.column)
 
@@ -98,19 +100,24 @@ def _answers(key: FailureKey, check: Check, table: Table, equal: frozenset[_Firs
     """Return whether a result's key is one of the check's on this table.
 
     A `CellsEqual` gives one result in a file, keyed on its first left cell, which answers for
-    every table it names. A result whose id and cell are those of a `CellsEqual` in `equal`
-    answers no other relation.
+    every table it names. One of `FileCellSel` cells gives one result, keyed on the file of its
+    first left cell, which answers for the tables of every file it names. A result whose id and
+    cell are those of a `CellsEqual` in `equal` answers no other relation.
     """
-    if (key.doc_sha256, key.check_id) != (table.doc_sha256, check.id):
+    if key.check_id != check.id:
         return False
+    at = (key.table, key.row, key.column)
     match check:
-        case CellsEqual(left=(first, *_)):
-            return (key.table, key.row, key.column) == (first.table, first.row, first.column)
+        case CellsEqual(left=(FileCellSel() as first, *_)):
+            return (key.doc_sha256, *at) == (first.doc_sha256, first.table, first.row, first.column)
+        case CellsEqual(left=(CellSel() as first, *_)):
+            same = (first.table, first.row, first.column)
+            return key.doc_sha256 == table.doc_sha256 and at == same
         case CellsEqual():
             return False
         case RowSum() | RowDifference() | ColumnSum() | ChildrenSum() | Ratio():
-            own = (key.check_id, key.table, key.row, key.column) not in equal
-            return key.table == table.id and own
+            own = (key.check_id, *at) not in equal
+            return (key.doc_sha256, key.table) == (table.doc_sha256, table.id) and own
         case _:
             assert_never(check)
 
@@ -155,6 +162,6 @@ def _named_totals(table: Table, checks: Sequence[CheckSet]) -> frozenset[RowKey]
         for check in check_set.checks
         if isinstance(check, CellsEqual)
         for cell in check.left
-        if cell.table == table.id
+        if _names(table, cell)
     )
     return frozenset((*summed, *equal))

@@ -471,22 +471,6 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
   real pages, before a table module is written. The files named here are the old repo's copies
   under `../gov-budget-data/data/phila/collections/`, and some are cut from the publisher's
   files, so the plan probes the archived bytes first.
-- **The cross-edition checks, a note for the step 8 plan** (November 28, 2026, from the hub's
-  arithmetic pass over the 20 parsed P-1 tables at `6848f2e`; pull request 59 holds the run.
-  Updated November 30, 2026, S6-D). The owner moved the cross-edition checks of
-  `core/checks/series.py` to step 8, with the first cross-table check (decision 24). A `CellSel`
-  names a table, a row and a column and no file, so the kit's closed check types change for a
-  check that compares two editions, with their pin test and the design (hard rule 6). The first
-  such check on P-1 reports 16 known differences (`docs/plans/step-06.md`, fact 6). The four
-  FY2023 editions (`2022-09-30`, `2022-12-31`, `2023-03-31` and `2023-06-30`) print the prior
-  year of `Managing Director's Office`, the FY2022 year-end actual, as 324 General and 439 Total.
-  The `2022-06-30` edition prints its month-end actual as 311 General and 426 Total. `TOTAL ALL
-  FUNDS` carries the same 13: 21,055 against 21,042 General, and 26,432 against 26,419 Total. The
-  numbers were recounted from the word fixtures. On the other 2,690 of the 2,706 cells compared,
-  the prior-year block of an edition equals the month-end actual block of the June edition before
-  it. 44 rows had no row of the same key in that June edition and were not compared. Both June
-  2022 values publish, each canonical in its own window (`docs/plans/step-06.md`, shape 10), and
-  the check is WARN (section 8.1), so it reports them and blocks no edition.
 - **`verify_cell_provenance` applies no dash rule, a note for the step 9 plan** (November 30,
   2026, S6-D. Cut December 10, 2026, S7-E, which applies the confidence floor). It lexes a
   cell's words and applies the reading the cell names, and `assemble` also gives a dash the

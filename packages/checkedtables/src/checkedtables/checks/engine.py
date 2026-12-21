@@ -29,6 +29,7 @@ from checkedtables.checks.dsl import (
     Absolute,
     AdditiveRows,
     AllRows,
+    CellRef,
     CellSel,
     CellsEqual,
     Check,
@@ -38,6 +39,7 @@ from checkedtables.checks.dsl import (
     ColumnSum,
     Exact,
     Except,
+    FileCellSel,
     FirstPresent,
     Has,
     Keys,
@@ -379,8 +381,8 @@ def _scope(check_set: CheckSet, check: Check, tables: Sequence[Table]) -> tuple[
     """Return the tables a declared check runs on, which `check_coverage` holds it to."""
     match check:
         case CellsEqual():
-            named = {cell.table for cell in (*check.left, *check.right)}
-            return tuple(table for table in tables if table.id in named)
+            cells = (*check.left, *check.right)
+            return tuple(table for table in tables if any(_names(table, cell) for cell in cells))
         case RowSum() | RowDifference() | ColumnSum() | ChildrenSum() | Ratio():
             return tuple(table for table in tables if table.id.name == check_set.table)
         case _:
@@ -505,11 +507,22 @@ def _children_sums(check: ChildrenSum, tables: Sequence[Table]) -> Iterable[_Ins
 def _cells_equal(check: CellsEqual, tables: Sequence[Table]) -> Iterable[_Instance]:
     """Read a `CellsEqual` once in each file whose tables hold every cell it names.
 
-    The first left cell is the total. The other left cells come off the right cells, so the
-    residual is the left sum less the right sum.
+    A `CellsEqual` of `FileCellSel` cells is read once instead, from the files they name, and
+    its result is keyed on the file of its first left cell. The first left cell is the total.
+    The other left cells come off the right cells, so the residual is the left sum less the
+    right sum.
     """
-    for doc in sorted({table.doc_sha256 for table in tables}):
-        in_file = tuple(table for table in tables if table.doc_sha256 == doc)
+    match check.left[0]:
+        case FileCellSel(doc_sha256=doc):
+            files: Iterable[tuple[Sha256, Sequence[Table]]] = ((doc, tables),)
+        case CellSel():
+            files = (
+                (doc, tuple(table for table in tables if table.doc_sha256 == doc))
+                for doc in sorted({table.doc_sha256 for table in tables})
+            )
+        case _:
+            assert_never(check.left[0])
+    for doc, in_file in files:
         read = (_cell(in_file, sel) for sel in (*check.left, *check.right))
         cells = tuple(operand for operand in read if operand is not None)
         if not check.left or len(cells) != len(check.left) + len(check.right):
@@ -667,13 +680,24 @@ def _index(table: Table, column: str) -> int:
     return [each.name for each in table.columns].index(column)
 
 
-def _cell(tables: Sequence[Table], sel: CellSel) -> Operand | None:
-    """Read the cell a `CellSel` names, or None when the tables do not hold it."""
-    table = next((each for each in tables if each.id == sel.table), None)
+def _cell(tables: Sequence[Table], sel: CellRef) -> Operand | None:
+    """Read the cell a `CellSel` or a `FileCellSel` names, or None when no table holds it."""
+    table = next((each for each in tables if _names(each, sel)), None)
     row = None if table is None else table.row(sel.row)
     if table is None or row is None or not _has_column(table, sel.column):
         return None
     return _operand(table, row, sel.column)
+
+
+def _names(table: Table, cell: CellRef) -> bool:
+    """Return whether a cell names a table: its instance, and its file when the cell names one."""
+    match cell:
+        case CellSel():
+            return table.id == cell.table
+        case FileCellSel():
+            return (table.doc_sha256, table.id) == (cell.doc_sha256, cell.table)
+        case _:
+            assert_never(cell)
 
 
 def _operand(table: Table, row: Row, column: str) -> Operand:

@@ -974,6 +974,17 @@ class CellSel:
     column: str
 
 
+@dataclass(frozen=True, slots=True)
+class FileCellSel:                    # step 8, S8-E: a cell of one file, so two editions compare
+    doc_sha256: Sha256
+    table: TableId
+    row: RowKey
+    column: str
+
+
+CellRef = CellSel | FileCellSel
+
+
 # Terms of a column sum: a closed union.
 @dataclass(frozen=True, slots=True)
 class Plus:
@@ -1050,13 +1061,15 @@ class Ratio:
 @dataclass(frozen=True, slots=True)
 class CellsEqual:
     id: str
-    left: tuple[CellSel, ...]
-    right: tuple[CellSel, ...]
+    left: tuple[CellRef, ...]
+    right: tuple[CellRef, ...]
     tolerance: Tolerance | None = None
     severity: Severity = Severity.BLOCK
 
-    def __post_init__(self) -> None: ...   # ValueError: an empty side, or a cell named twice
-                                           # across the two sides (step 8, S8-A, 65-5)
+    def __post_init__(self) -> None: ...   # ValueError: an empty side, a cell named twice
+                                           # across the two sides (step 8, S8-A, 65-5), or
+                                           # cells that name a file beside cells that name
+                                           # none (S8-E)
 
 
 Check = RowSum | RowDifference | ColumnSum | ChildrenSum | Ratio | CellsEqual
@@ -1092,6 +1105,12 @@ column. Step 8 (S8-A, 64-7 and 67-7) keeps that key, which the checks parquet an
 acknowledgment pin, and refuses the checks whose results would share one: a `CellsEqual` id that
 is also a relation's id, and two `CellsEqual` of one id and one first left cell. `CheckSet`
 refuses them within a set and `run_checks` across its sets.
+
+A `CellSel` names no file, so its `CellsEqual` runs once in each file. A `FileCellSel` names the
+file by its sha, as `Table.doc_sha256` and `FailureKey` do, so a `CellsEqual` of them runs once,
+on the files it names, and its result is keyed on the file of its first left cell. That is how
+`same_subject_agrees` compares two editions (section 6.4). A `CellsEqual` names a file for every
+cell or for none (step 8, S8-E).
 
 ```python
 # checkedtables/checks/engine.py
@@ -1795,6 +1814,9 @@ class TableEntry:
     checks_for: Callable[[str, Period], CheckSet]        # (era name, period): never the parsed table
     eras: tuple[Era, ...]
     measures: Callable[[Era, Scope], MeasureSet]         # column descriptions and row overrides
+    cross_checks: Callable[[Sequence[Table]], CheckSet] | None = None
+        # checks between a family's tables in one file, from which tables they are; the cash
+        # tables share qcmr_cash.cross_checks, and check_all runs it once an edition (S8-E)
 
 
 TABLES: tuple[TableEntry, ...] = (
@@ -2472,11 +2494,22 @@ class Suggestion:
     holds_in: int
     fails_in: int
 def suggest_checks(tables: Sequence[Table], tolerance: Tolerance) -> tuple[Suggestion, ...]: ...
-    # tries only the six relation classes: adjacent-column row sums and differences, children
-    # sums from parent links, column sums into each TOTAL row. Prints chained Python, runs nothing.
+    # the editions of one table (ValueError for two names). Tries only: a column that adds the
+    # two or more adjacent columns on its left or right, in the rows that print it (RowSum over
+    # Has); a column that is the difference of the two on its left, either order; each parent
+    # that adds its children; each TOTAL row that adds the item rows or the subtotal rows. Each
+    # candidate runs on each table alone, as run_checks runs it: holds_in counts the tables
+    # with a PASS and no failure, fails_in those with a FAIL or MISSING_TOTAL. A candidate is a
+    # suggestion when it holds in at least two tables and in more than it fails in. The
+    # one-column candidates of a parent, or of a total and a kind of row, join in one check over
+    # the columns where each is a suggestion, and the joined check must pass the same rule, so
+    # a sum that holds in some months by chance is none (step 8, S8-E). Runs at no publish,
+    # adds no check, changes no cell; no datadesk module imports it (section 12.5)
 def promotions(report: CheckReport, warn_ids: Sequence[str]) -> tuple[Suggestion, ...]: ...
-    # WARN checks that passed in every edition of the corpus (change 16)
+    # not built: step 13, with datadesk suggest --promote. WARN checks that passed in every
+    # edition of the corpus (change 16)
 def render_chain(suggestions: Sequence[Suggestion]) -> str: ...
+    # a line ".add(<check>)  # holds in N, fails in M" for each, Python that builds the check
 
 
 # checkedtables/testing.py (shipped in the wheel, from B)
@@ -3235,12 +3268,31 @@ def decode_parse_result(data: bytes) -> ParseResult: ...    # dropped (section 1
 
 
 # datadesk/core/checks/series.py: built at step 8, with the first cross-table check (decision 24)
-def cross_edition_checks(dataset: str, tables: Sequence[tuple[DocumentVersion, Table]]) -> CheckSet: ...
+def cross_edition_checks(dataset: str, tables: Sequence[tuple[DocumentVersion, Table]],
+                         notes: Sequence[EditionNote]) -> CheckSet: ...
     # WARN severity. One generic relation, same_subject_agrees: two editions that print the same
-    # (table, instance, row key, Subject) should print the same value. It covers prior columns
-    # against earlier editions, the adopted budget across a year's quarters, and Q4 against the
-    # next FY-1 actual. Declared beside it: FYTD deltas, and the occurrence counts of a list
-    # table's labels between editions
+    # (table, instance, row key, Subject) of an actual, an adopted budget or a proposed budget
+    # should print the same value (section 6.4). Each later edition's Amount is a CellsEqual of
+    # FileCellSel cells against the earliest edition that prints the subject, within the later
+    # table's declared rounding. It covers prior columns against earlier editions, the adopted
+    # budget across a year's quarters, and Q4 against the next FY-1 actual. `notes` gives the
+    # CUTOFF notes that date the cash months. ValueError for a table of another dataset.
+    # Declared beside it later: FYTD deltas, and the occurrence counts of a list table's labels
+    # between editions
+@dataclass(frozen=True, slots=True)
+class Comparison:
+    subject: Subject
+    earlier: DocumentVersion          # the earliest edition that prints the subject: the part
+    later: DocumentVersion            # the file that keys the result: the total
+    result: Result                    # WARN; residual = later value less earlier value
+@dataclass(frozen=True, slots=True)
+class SeriesReport:
+    dataset: str
+    comparisons: tuple[Comparison, ...]   # sorted by result key; a FAIL is a difference
+def compare_editions(checked: Sequence[CheckedEdition],
+                     notes: Sequence[EditionNote]) -> tuple[SeriesReport, ...]: ...
+    # one report a dataset, sorted; it reads the editions and changes none, so no edition's
+    # report, gate or release file holds a comparison. `datadesk check` prints them
 
 
 # datadesk/core/checks/run.py
@@ -3255,7 +3307,10 @@ class CheckedEdition:
     gate: Gate
     # the constructor refuses a member of parsed whose version is not version
 def checks_for_document(entry: TableEntry, tables: Sequence[Table], period: Period) -> tuple[CheckSet, ...]: ...
-    # entry.checks_for(table.era, period) for each table, plus the family's cross-table checks
+    # entry.checks_for(era, period) for each era the tables print
+def cross_checks_for(documents: Sequence[ParsedDocument]) -> tuple[CheckSet, ...]: ...
+    # each distinct TableEntry.cross_checks of the parses' tables, once, on all their tables;
+    # check_all adds them to the edition's sets (S8-E)
 def check_all(parsed: Sequence[ParsedDocument], repo: RepoSnapshot) -> tuple[CheckedEdition, ...]: ...
     # one CheckedEdition for each (dataset, edition), sorted; ValueError for two files of one
     # edition. The editions are those of the parses and each current version that repo.index
@@ -3352,6 +3407,9 @@ def find_balance_page(pages: tuple[PageLines, ...], run: PageRun,
     # section 6.2
 def printed_cutoff(lines: tuple[Line, ...]) -> date | None: ...
     # "Projection as (of) March 31, 2014", or a scan's "Actual thru December 2008" as its last day
+def cross_checks(tables: Sequence[Table]) -> CheckSet: ...
+    # closing_is_general, WARN: page 1's CLOSING BALANCE equals page 2's General in each month,
+    # PerOperand(0.1); an empty set unless the tables hold both grids (S8-E)
 
 
 # datadesk/core/tables/rtt.py
@@ -4327,14 +4385,18 @@ part that does not match raises `IntegrityError`.
 
 `datadesk check` reads the four archive variables, builds `Deps` with no `http` and no `public`,
 runs `check_command(deps, root)`, prints each edition's dataset, id and `render_text` of its gate,
-and exits 1 when one gate does not pass and 0 when all pass. `datadesk release <release id>`
-reads the five variables, prints `render_plan` of what `release_command` gives and puts no object
-in either store. Both commands may fill the local word cache. With `--publish` a planned release
-runs `run_release`, and `--accept-diff <sha>` passes the sha the owner accepts. The plan prints
-each file, each dataset's counts and notes, each blocked edition and withheld record, the diff's
-sha, the count of each of its lists and each key and entity change, and the pointer's move. A blocked
-plan exits 1, and prints its findings and the same diff. `release` reads the clock once, for
-`created_at` in whole seconds, and `check` reads none. Both print every line through `hide_keys`.
+and exits 1 when one gate does not pass and 0 when all pass. From step 8 (S8-E) `check_command`
+gives a `CheckRun`, the checked editions and `compare_editions` of them, and the command then prints
+`render_series`: for each dataset and table the cells compared across editions and how many differ,
+and each difference, every line at WARN. A difference changes no exit code. `datadesk release
+<release id>` reads the five variables, prints `render_plan` of what `release_command` gives and
+puts no object in either store. Both commands may fill the local word cache. With `--publish` a
+planned release runs `run_release`, and `--accept-diff <sha>` passes the sha the owner accepts. The
+plan prints each file, each dataset's counts and notes, each blocked edition and withheld record,
+the diff's sha, the count of each of its lists and each key and entity change, and the pointer's
+move. A blocked plan exits 1, and prints its findings and the same diff. `release` reads the clock
+once, for `created_at` in whole seconds, and `check` reads none. Both print every line through
+`hide_keys`.
 
 `ReleasePlan` holds `files` (path, sha, size), `manifest`, `diff`, `withheld` and `pointer`. The
 bytes travel beside it in `ReleasePlanned.blobs`, keyed by sha. A dry run prints the plan without
@@ -5494,10 +5556,18 @@ editions (section 3.2), so every derived row is canonical: the four `over_under`
 FY2026 editions print for `TOTAL ALL FUNDS` are four observations, each dated at its own
 quarter end.
 
-Cross-edition relations run in `datadesk.core.checks.series.cross_edition_checks`. Four of the
-six relations first listed here are one statement, `same_subject_agrees`: two editions that print
-the same row and the same subject should print the same value. It compares by span alone, so a
-fiscal year to date at June 30 is checked against next year's prior-year actual.
+Cross-edition relations run in `datadesk.core.checks.series.cross_edition_checks`. Four of the six
+relations first listed here are one statement, `same_subject_agrees`: two editions that print the
+same row and the same subject of a fact that no edition restates, an actual or an adopted or
+proposed budget, should print the same value. It compares by span alone, so a fiscal year to date at
+June 30 is checked against next year's prior-year actual. A projection, a target and a revised
+budget are left out, since each edition restates them on purpose: comparing them would add 2,563
+differences among 6,548 more cells on the 50 editions of O-2 and 4,817 among 6,735 on the cash
+pages, against 228 and 508 differences of the facts (step 8, S8-E). A derived column has no subject
+and is never compared. Each later edition's cell is compared with the cell of the earliest edition
+that prints the subject. Comparing neighbours would hide a restatement that later editions repeat:
+on the 20 P-1 editions of FY2022 to FY2026 it gives 4 of the 16 known differences of decision 24,
+where the earliest edition gives all 16, among 5,949 cells compared.
 
 - `same_subject_agrees` covers the adopted budget across a fiscal year's QCMR quarters, Q4
   against the next year's prior-year actual, sales and RTT prior columns against earlier
@@ -5505,6 +5575,8 @@ fiscal year to date at June 30 is checked against next year's prior-year actual.
 - FYTD deltas for collections stay declared (MCITY A13 to A15), since they relate two subjects;
 - a list table's occurrence count per label between editions stays declared.
 
+No edition's report holds a cross-edition result, so none reaches a row's proof, a checks file or
+a gate, and both printed values of a difference publish as they are. `datadesk check` prints them.
 They are WARN because restatement is expected. Whether any of them should ever block is an
 owner decision (section 16, decision 2). Promotion is a one-word severity change in code.
 
@@ -5655,7 +5727,11 @@ read department ids without owning a copy (ENT-Q65).
 
 Checks are declared in each table module's `checks_for(era, period)` with `declare(...).add(...)`
 chains over the six relation classes of section 2.1. A check has a stable id written by a person.
-`suggest` may print candidate chains. It never runs at publish time and never adds a check.
+`suggest` may print candidate chains. It never runs at publish time and never adds a check. A
+candidate is a suggestion when it holds in at least two editions and in more than it fails in
+(section 3.1). On the 50 cash editions it finds 17, which `tests/test_cash_checks.py` pins. It
+cannot find a month that opens at the last month's close, which joins two rows in two columns,
+or page 1's closing as page 2's General, which joins two tables.
 
 Cross-table checks are built by code from the set of parsed tables and their keys:
 
@@ -5675,6 +5751,7 @@ Checks that start at WARN, because no corpus run has shown they hold (change 16)
 | `percent_collected` | supplemental revenues | never checked by the old code (SUPOP section 6) |
 | `parent_is_sub_blocks` | QCMR O-3 | a parent misses its sub-blocks in 30 of 3,369 sums of the 50 text editions (step 8, fact 21); the scans are not read yet |
 | every cross-edition check | all | restatement is expected |
+| `closing_is_general` | QCMR cash | page 1's closing is page 2's General in all 600 months of the 50 text editions (step 8, S8-E), and no scan is read yet |
 | `vendors_make_subtotal` | QSMR CF-3 | inferred; the dossier does not state it |
 
 `datadesk suggest --promote` runs `promotions` over the corpus report and prints the WARN checks
@@ -5687,8 +5764,9 @@ that passed in every edition. The owner promotes one by changing its severity in
    - `ColumnSum`: once per named column.
    - `ChildrenSum`: once per (selected parent that has at least one child, column).
    - `CellsEqual`: once in each file whose tables hold every cell it names, since a `CellSel`
-     names no file. Its first left cell is the total, and its other left cells are parts taken
-     away.
+     names no file. One of `FileCellSel` cells runs once, on the files they name, and its key
+     takes the file of its first left cell (S8-E). Its first left cell is the total, and its
+     other left cells are parts taken away.
 
    The total of a `RowDifference` or `Ratio` is its result column, and a `RowDifference` takes
    its subtrahend away. A column, a `ColumnSum` total row or a `CellSel` cell that the tables
@@ -6252,6 +6330,7 @@ def test_bool_fields_are_page_facts_only() -> None:
 def test_closed_lists_are_pinned() -> None:
     assert [c.__name__ for c in get_args(Check)] == ["RowSum", "RowDifference", "ColumnSum",
                                                      "ChildrenSum", "Ratio", "CellsEqual"]
+    assert [c.__name__ for c in get_args(CellRef)] == ["CellSel", "FileCellSel"]   # S8-E
     assert [c.__name__ for c in get_args(RowSel)] == ["AllRows", "Keys", "Kinds", "AdditiveRows",
                                                       "Has", "Except"]
     assert [d.value for d in Density] == ["dense", "sparse"]            # step 8, S8-A
@@ -6382,7 +6461,7 @@ kit size report that CI prints does.
 | `checks/coverage.py` | `check_coverage`: unevaluated checks, totals without parts | 90 |
 | `checks/acks.py` | `AckKind`, `ExpectedFailure`, `Acknowledgment`, `Gate`, `match_acknowledgments` | 190 |
 | `checks/report.py` | `report_rows`, `render_text` | 100 |
-| `suggest.py` | `Suggestion`, `suggest_checks`, `promotions`, `render_chain` | 210 |
+| `suggest.py` | `Suggestion`, `suggest_checks`, `render_chain`; `promotions` at step 13 | 210 |
 | `testing.py` | `page_from_text`, `doc_of`, shipped for users' tests (from B) | 90 |
 | **total** | 24 modules | **3,785** |
 
@@ -6427,7 +6506,7 @@ kit size report that CI prints does.
 | `core/words_audit.py` | `compare_sources` | 90 |
 | `core/parse_plan.py` | `WordKey`, `word_key`, `ocr_word_key`, `WordJob`, `ParseJob`, `ParseSnapshot`, `ParsePlan`, `plan_parse`, `CONFIDENCE_FLOOR`, `parse_context`, `run_parse_job` | 215 |
 | `core/vintage.py` | `VintagePolicy`, `subject_key`, `select_canonical` by `Subject` | 100 |
-| `core/checks/series.py` | `cross_edition_checks`, `same_subject_agrees` | 200 |
+| `core/checks/series.py` | `cross_edition_checks`, `same_subject_agrees`, `compare_editions` | 200 |
 | `core/checks/run.py` | `CheckedEdition`, `checks_for_document`, `check_all`: checks, coverage, provenance, one gate per edition | 150 |
 | `core/acks_migrate.py` | `LegacyAck`, `Rekeyed`, `Unmatched`, `Unchecked`, `propose_rekey` for the 215 old records, `render_acks`, `render_migration` | 140 |
 | `core/release/rows.py` | `ReleaseRow`, `BoundBy`, `EntityStatus`, `DERIVED`, `DERIVED_DEFINITION`, `to_release_rows` | 180 |
@@ -6484,7 +6563,7 @@ kit size report that CI prints does.
 | `shell/run_ocr.py` | OCR executor, only behind `--spend` | 50 |
 | `shell/run_parse.py` | parse executor: `run_parse`, `parse_snapshot`, `extract_words`, `decode_ocr`, `merged_document` | 90 |
 | `shell/run_release.py` | release executor: `Released`, `StagingCorrupted`, `staged_key`, `release_key`, `run_release`, `load_previous_release` | 75 |
-| `shell/report.py` | printing findings, plans and gates: `render_gates`, `render_plan`; from step 4, the crop file's `CropRow` and `read_crop_rows`, `row_line`, and the row bands and sheet that `datadesk crops` draws; from step 7, `reading_crop`, `reading_caption` and `reading_sheet` for `datadesk readings` | 140 |
+| `shell/report.py` | printing findings, plans and gates: `render_gates`, `render_plan`, from step 8 `render_series`; from step 4, the crop file's `CropRow` and `read_crop_rows`, `row_line`, and the row bands and sheet that `datadesk crops` draws; from step 7, `reading_crop`, `reading_caption` and `reading_sheet` for `datadesk readings` | 140 |
 | `shell/cli.py` | `datadesk` commands on typer | 246 |
 | **total** | 82 modules | **10,516** |
 
@@ -6600,6 +6679,12 @@ forbidden_modules = ["datadesk.shell", "pdfplumber", "pypdfium2", "fitz", "boto3
                      "httpx", "requests", "urllib", "http", "logging", "subprocess", "socket",
                      "asyncio", "threading", "os", "pathlib", "time", "random", "tempfile",
                      "shutil", "importlib", "yaml"]
+
+[[tool.importlinter.contracts]]
+name = "no check or release runs suggest"          # step 8, S8-E
+type = "forbidden"
+source_modules = ["datadesk"]
+forbidden_modules = ["checkedtables.suggest"]
 
 [[tool.importlinter.contracts]]
 name = "datadesk imports the reader's pure modules alone"

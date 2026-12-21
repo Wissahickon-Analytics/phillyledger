@@ -10,6 +10,7 @@ from dataclasses import dataclass, replace
 from decimal import Decimal
 from typing import assert_never
 
+from checkedtables.refs import Sha256
 from checkedtables.table import RowKey, RowKind, Severity, TableId
 
 
@@ -170,6 +171,34 @@ class CellSel:
     table: TableId
     row: RowKey
     column: str
+
+
+@dataclass(frozen=True, slots=True)
+class FileCellSel:
+    """One cell of one table instance in one publisher file, so two editions of a table compare.
+
+    A `CellsEqual` of `CellSel` cells runs once in each file, while one of these runs once, on
+    the files its cells name (design section 6.4).
+
+    Attributes
+    ----------
+    doc_sha256 : Sha256
+        The sha256 of the publisher file that prints the cell.
+    table : TableId
+        The table, with its instance parts.
+    row : RowKey
+        The cell's row.
+    column : str
+        The cell's column.
+    """
+
+    doc_sha256: Sha256
+    table: TableId
+    row: RowKey
+    column: str
+
+
+CellRef = CellSel | FileCellSel
 
 
 @dataclass(frozen=True, slots=True)
@@ -380,15 +409,17 @@ class CellsEqual:
     """The sum of some cells equals the sum of others, which may be in other tables.
 
     A cross-table relation adds one for each pair of cell sets, all with one id, each with its
-    own first left cell, since a result is keyed on that cell (67-7).
+    own first left cell, since a result is keyed on that cell (67-7). Its cells are all
+    `CellSel`, which it reads in each file, or all `FileCellSel`, which it reads in the files
+    they name, as a cross-edition relation does.
 
     Attributes
     ----------
     id : str
         The relation's stable id, which acknowledgments and the report name.
-    left : tuple[CellSel, ...]
+    left : tuple[CellRef, ...]
         The cells whose sum is the total, the first of them the total's cell.
-    right : tuple[CellSel, ...]
+    right : tuple[CellRef, ...]
         The cells whose sum is the parts.
     tolerance : Tolerance or None
         The allowance, or None for the default of its `CheckSet`.
@@ -399,22 +430,25 @@ class CellsEqual:
     ------
     ValueError
         When a side names no cell or a cell is named twice, on one side or on both, since the
-        total would then be one of its own parts (65-5).
+        total would then be one of its own parts (65-5), and when some cells name a file and
+        others do not, since it would run in each file and on named files at once.
     """
 
     id: str
-    left: tuple[CellSel, ...]
-    right: tuple[CellSel, ...]
+    left: tuple[CellRef, ...]
+    right: tuple[CellRef, ...]
     tolerance: Tolerance | None = None
     severity: Severity = Severity.BLOCK
 
     def __post_init__(self) -> None:
-        """Refuse an empty side and a cell named twice."""
+        """Refuse an empty side, a cell named twice and cells of files beside cells of none."""
         if not self.left or not self.right:
             raise ValueError(f"{self.id}: each side of a CellsEqual names a cell")
         cells = (*self.left, *self.right)
         if len(set(cells)) != len(cells):
             raise ValueError(f"{self.id}: a CellsEqual names a cell twice")
+        if len({type(cell) for cell in cells}) > 1:
+            raise ValueError(f"{self.id}: a CellsEqual names a file for every cell or for none")
 
 
 Check = RowSum | RowDifference | ColumnSum | ChildrenSum | Ratio | CellsEqual

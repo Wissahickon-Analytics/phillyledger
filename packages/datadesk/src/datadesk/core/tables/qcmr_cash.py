@@ -15,7 +15,7 @@ CUTOFF note of the table says otherwise. A printed cutoff that is not ``actual_t
 the edition, so a record must explain each one that differs from the quarter's end.
 """
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, replace
 from datetime import date
 from decimal import Decimal
@@ -48,7 +48,7 @@ from checkedtables.pages import BodyRule, PageRun, find_runs, only_run
 from checkedtables.pipeline import CutPages, Layout, cut_pages
 from checkedtables.refs import Sha256
 from checkedtables.rows import match_rows, starts_known_row, stray_findings
-from checkedtables.table import Finding, RowKey, RowKind, Severity, TableId
+from checkedtables.table import Finding, RowKey, RowKind, Severity, Table, TableId
 from checkedtables.text import split_line_prefix
 from checkedtables.words import Document
 from datadesk.core.context import Failed, ParseContext, Parsed, ParseResult
@@ -70,6 +70,7 @@ REVENUE = "qcmr_cash_revenue"
 EXPENSE = "qcmr_cash_expense"
 LIFECYCLE = "qcmr_cash_lifecycle"
 BALANCES = "qcmr_cash_balances"
+CLOSING_IS_GENERAL = "closing_is_general"
 # Four cells print three decimals, such as 861.974 in FY2021 Q2 (fact 9), and publish as printed.
 _AS_PRINTED = NumberFormat(decimals=None)
 _MILLIONS = Decimal(1_000_000)
@@ -704,3 +705,26 @@ def balance_checks(era: str, period: Period) -> CheckSet:
             "funds_add_up", parents=Kinds((RowKind.SUBTOTAL, RowKind.TOTAL)), columns=MONTH_COLUMNS
         )
     )
+
+
+def cross_checks(tables: Sequence[Table]) -> CheckSet:
+    """Declare that page 1's CLOSING BALANCE is page 2's General balance in each month, at WARN.
+
+    Both print the General Fund's cash at the month's end, in millions, so the two cells of a
+    month agree within 0.05 each (fact 8, design section 8.1). The check is WARN until the owner
+    confirms it. The set is empty unless the tables hold both grids, since it reads both.
+    """
+    checks = declare(CLOSING_IS_GENERAL, tolerance=_ROUNDED)
+    if not {LIFECYCLE, BALANCES} <= {table.id.name for table in tables}:
+        return checks
+    general = _key("balances", "general")
+    for month in MONTH_COLUMNS:
+        checks = checks.add(
+            CellsEqual(
+                CLOSING_IS_GENERAL,
+                left=(CellSel(TableId(LIFECYCLE), _CLOSING, month),),
+                right=(CellSel(TableId(BALANCES), general, month),),
+                severity=Severity.WARN,
+            )
+        )
+    return checks

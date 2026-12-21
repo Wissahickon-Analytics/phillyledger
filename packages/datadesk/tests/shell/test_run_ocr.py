@@ -247,7 +247,7 @@ def test_one_missing_envelope_closes_its_own_edition_s_gate_alone(tmp_path: Path
     deps = with_scan(tmp_path)
     assert isinstance(deps.store, DictStore)
     deps.store.objects[FIRST.key] = envelope(FIRST)
-    checked = {each.version.edition.id(): each for each in check_command(deps, tmp_path)}
+    checked = {each.version.edition.id(): each for each in check_command(deps, tmp_path).checked}
     assert sorted(checked) == [
         "qcmr:2007-06-30:none",
         "qcmr:2026-03-31:none",
@@ -267,7 +267,7 @@ def test_once_every_envelope_is_archived_the_scan_is_parsed_from_their_words(
     assert isinstance(deps.store, DictStore)
     for page in (FIRST, SECOND):
         deps.store.objects[page.key] = envelope(page)
-    checked = {each.version.edition.id(): each for each in check_command(deps, tmp_path)}
+    checked = {each.version.edition.id(): each for each in check_command(deps, tmp_path).checked}
     (document,) = checked["qcmr:2007-06-30:none"].parsed
     assert document.doc == textract_to_document(
         SHA, [(FIRST, envelope(FIRST)), (SECOND, envelope(SECOND))]
