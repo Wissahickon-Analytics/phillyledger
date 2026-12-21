@@ -13,7 +13,7 @@ Every session reads this file first, so it stays short.
 | 5 | QCMR positions parser, registry, row schemas, column vocabulary | check passed | `step-05/a-raised-marks`, `step-05/b-cut`, `step-05/c-rows`, `step-05/d-registry`, `step-05/e-positions`, `step-05/f-vocabulary` | November 28, 2026, head `6848f2e`, run 46194041311 |
 | 6 | Checks, gate and release for positions (first release-quality dataset) | check passed; the store's contract suite ran on the release bucket on December 1, 2026, and release `2026.12.02` was published on December 2, 2026 | `step-06/a-check-dsl`, `step-06/b-engine`, `step-06/c-gate`, `step-06/d-check-all`, `step-06/e-release-rows`, `step-06/f-files`, `step-06/g-names`, `step-06/h-plan`, `step-06/i-release`, `step-06/j-cleanup` | December 2, 2026, head `b10dd07`, run 47025122204 |
 | 7 | Older QCMR positions | check passed; release `2026.12.11` was published on December 11, 2026, release `2026.12.12`, which adds FY2008 Q2, on December 12, 2026, and release `2026.12.15`, which gives its 40 blank cells their values, on December 15, 2026 | `step-07/a-archive`, `step-07/b-reader`, `step-07/c-text-editions`, `step-07/d-ocr`, `step-07/e-ocr-pages`, `step-07/f-scans`, `step-07/g-acks`, `step-07/h-names`, `step-07/i-release` | December 11, 2026, head `dafef61`, run 48902311527 |
-| 8 | Cash, O-2, O-3, `suggest` | building (`docs/plans/step-08.md`): S8-A to S8-D in review, S8-E and S8-F built, S8-G parts one and two built, S8-H and S8-H2 built, S8-I built | `step-08/a-checks`, `step-08/b-obligations`, `step-08/c-personal-services`, `step-08/d-cash`, `step-08/e-series`, `step-08/f-ocr`, `step-08/g-scans`, `step-08/h-scans-o3`, `step-08/h2-fy2010-q4-cash`, `step-08/i-names` | |
+| 8 | Cash, O-2, O-3, `suggest` | building (`docs/plans/step-08.md`): S8-A to S8-D in review, S8-E and S8-F built, S8-G parts one and two built, S8-H and S8-H2 built, S8-I built, S8-J built; the check is not passed until the owner lands the stack | `step-08/a-checks`, `step-08/b-obligations`, `step-08/c-personal-services`, `step-08/d-cash`, `step-08/e-series`, `step-08/f-ocr`, `step-08/g-scans`, `step-08/h-scans-o3`, `step-08/h2-fy2010-q4-cash`, `step-08/i-names`, `step-08/j-release` | |
 | 9 | Monthly City and School collections | not started | | |
 | 10 | Five tax families | not started | | |
 | 11 | Budget in Brief | not passed; one of its four tables, the obligation history, is in release `2026.12.14`, published on December 14, 2026 (`docs/plans/bib-obligation-history.md`) | | |
@@ -807,3 +807,14 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   Revenues` under `Revised` on page 61 of FY2009 Q2. The fix round makes
   `core/tables/qcmr_cash.py` publish both as the page prints them. The owner's table of
   the 177 null readings is the lead's, for the five blocked gates.
+- **S8-J: the release of the three tables** (December 20, 2026, `step-08/j-release`). P2 holds
+  318 of the index's 323 gates to pass and the five of decision 48 to stop, each named as left
+  out: cash and Table O-2 of FY2008 Q1 and Q2, and Table O-3 of FY2008 Q2. Its held test reads
+  Table O-3 of all 76 editions from the held reports; its CI tests plan the fixtures, with the
+  four held gates of cash and O-2, on top of the plan that stands in for release `2026.12.15`,
+  break one edition through a taken-away acknowledgment, and plan twice for the same bytes. The
+  canary serves the four datasets of FY2026 Q3 and Q4, with seven new word fixtures of FY2026
+  Q4's Table O-3. Each new dataset's catalog note names its held editions, a call the owner may
+  overturn. Follow-up 69-12 is closed: five of its nine mutants fail a test, and the other four
+  no input of the corpus tells apart (`docs/deviations/step-08.md`). P1 now holds each
+  prior-year rule to every cell of its region.

@@ -801,4 +801,8 @@ to `docs/plans/step-08.md`.
   declares is a difference with no dims, so a constant `how` of difference and dropped derived
   dims change nothing; no group of `select_canonical` holds rows of two tables or instances in
   any dataset of the fixture corpus, whose instances are all empty; and no passing gate of the
-  fixture corpus holds an open `MISSING_TOTAL`. Design section 12.
+  fixture corpus holds an open `MISSING_TOTAL`. The design does not change.
+
+## The calls the owner may overturn, in one list
+
+The lead writes this section before the release, from the calls of S8-A to S8-J.
