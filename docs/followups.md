@@ -1297,7 +1297,9 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     list: `Evidence.REVIEWED` and `_evidence` of `checkedtables/checks/engine.py`,
     `core/release/provenance.py`, and `ReleaseRow.reading` and `review_id` of
     `core/release/rows.py`.
-  - A030's reason opens "The crop shows 3.810.1 as drawn", and its line's blind read prints 3,810.1.
-    The test of the five reasons takes the record's value, 3,810.1, which that read holds.
+  - A111, the FY2008 Q2 twin of A030, still says "The crop shows 3.810.1 as drawn". Codex's review
+    of December 22, 2026, after the owner's yes, found A030's claim, and the hub allowed the
+    rewording of A030 alone (entry 130 of `docs/deviations/step-08.md`). A111's line leaves both
+    separators open, so the test holds its claim only because `3[.,]810[.,]1` covers 3.810.1.
   - `datadesk crops` cannot read `docs/evidence/crops/qcmr_resolved.tsv`, whose header is not the one
     it asks for, so a new row of that file is drawn by hand.

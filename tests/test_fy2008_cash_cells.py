@@ -1,3 +1,4 @@
+import re
 from collections import Counter
 from collections.abc import Iterable
 from csv import DictReader
@@ -407,6 +408,10 @@ def records_of_the_two_editions() -> dict[str, CellReading]:
     return {key: record for key, (file, record) in signed_records().items() if file in (Q1, Q2)}
 
 
+CLAIMED_NUMBER = re.compile(r"The crop shows ([(\d.,]*\d\)?)")
+CLAIMS_NO_NUMBER = {f"{Q2}_cash_expense_current_year_appropriation_vouchers_payable"}
+
+
 def test_a_reason_claims_the_crop_only_where_the_blind_read_holds_the_value() -> None:
     lines = {line.review: line for line in cell_lines().values() if line.review}
     claims = {
@@ -414,17 +419,20 @@ def test_a_reason_claims_the_crop_only_where_the_blind_read_holds_the_value() ->
         for key, record in records_of_the_two_editions().items()
         if record.reason.startswith("The crop shows")
     }
-    with_line = {key: record.reading for key, record in claims.items() if key in lines}
+    with_line = {
+        key: CLAIMED_NUMBER.match(record.reason) for key, record in claims.items() if key in lines
+    }
     assert with_line
     assert {
         key
         for key, record in claims.items()
         if record.table in CASH and not isinstance(record, ReviewedReading)
     } <= set(with_line)
+    assert {key for key, claimed in with_line.items() if claimed is None} == CLAIMS_NO_NUMBER
     wrong = {
-        key: (value, lines[key].prints)
-        for key, value in with_line.items()
-        if value not in glyph_texts(lines[key].prints)
+        key: (claimed[1], lines[key].prints)
+        for key, claimed in with_line.items()
+        if claimed is not None and claimed[1] not in glyph_texts(lines[key].prints)
     }
     assert wrong == {}
 
@@ -442,7 +450,11 @@ def test_a_reason_says_no_sum_runs_only_where_none_does() -> None:
         for claim, outcomes in OUTCOMES_THAT_REFUTE.items()
         if claim in record.reason
     }
-    assert claims
+    reasons = [record.reason for record in records_of_the_two_editions().values()]
+    unclaimed = {
+        claim for claim in OUTCOMES_THAT_REFUTE if not any(claim in reason for reason in reasons)
+    }
+    assert unclaimed == set()
     held, wrong = set(), []
     for edition in checked().values():
         for place, cell in amounts(edition).items():

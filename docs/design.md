@@ -1435,7 +1435,7 @@ class RecordsFile:                   # one file data/records/<series>/<stem>.tom
     word_sources: tuple[WordSourcePlan, ...]
     table_pages: tuple[TablePages, ...] = ()
     notes: tuple[EditionNote, ...] = ()
-    readings: tuple[CellReading, ...] = ()    # [[reading]], [[correction]], then [[untested]]
+    readings: tuple[CellReading, ...] = ()    # [[reading]], [[correction]] and [[untested]]
 
 
 @dataclass(frozen=True, slots=True)
@@ -1466,7 +1466,7 @@ class AcksFile:                      # one file data/acks/<dataset>/<stem>.toml
 `RecordsFile` and `EditionRecords` hold `word_sources` from step 7's S7-A, `table_pages` from
 S7-D, and `notes` and `readings` from S7-E, each after `word_sources` with the default `()`.
 Decision 36 adds `[[correction]]`, whose `CorrectedReading`s join the readings, and decision 51
-adds `[[untested]]`, whose `UntestedReading`s join them last.
+adds `[[untested]]`, whose `UntestedReading`s join them.
 From step 8 (S8-A) one file may print several tables, so every record but a word source names
 its table: `[[table_pages]]`, `[[note]]`, `[[reading]]`, `[[correction]]` and `[[untested]]` each
 hold `table`.

@@ -110,8 +110,8 @@ May 31 on page 68 of FY2008 Q2.
 5. **The old release holds the scan's value for all three**: 5.6, 27.0 and 17.8
    (`docs/evidence/baseline/qcmr_cash_expense_2026.08.02.tsv` and
    `qcmr_cash_revenue_2026.08.02.tsv`).
-6. **Five reasons say "The crop shows" a value the blind read does not hold.** Of the cash
-   records of the two editions, 159 have a reason that opens "The crop shows". For 144 the
+6. **Five reasons say "The crop shows" his value where the blind read does not hold it.** Of the
+   cash records of the two editions, 159 have a reason that opens "The crop shows". For 144 the
    cell agrees with the old release, so it has no line and no blind read on file, and all 144
    are plain readings that keep the scan's digits. The other 15 have a line in
    `docs/evidence/resolved/qcmr_cash_*.tsv`: 12 corrections and 3 readings. The `prints` field
@@ -236,6 +236,9 @@ May 31 on page 68 of FY2008 Q2.
      reason as it is. A015 holds the same sentence, and it stays, since a run shows that no sum
      that reads A015 runs. A second test holds each record of the two editions that makes the
      claim to the results that read its cell. It changes no published value.
+   - **A seventh reason, found by Codex's review on December 22, 2026, after the owner's yes, and
+     allowed by the hub.** The reason of A030 claimed 3.810.1, and its line's blind read is
+     `3,810.1`. It now says that the crop does not settle the first separator.
 7. **The evidence against the old release.** The old release holds the scan's value for all
    three cells (fact 5). The `null_reading` lines of A056 and A107 become `corrected` lines,
    which name the record and give its value (design section 8.3), and keep the blind read
@@ -280,7 +283,7 @@ One pull request, UR, owns every clause.
 | R2 | The cash gates of FY2008 Q1 and Q2 pass. Each untested cell's row and column sums, run again on the real pages apart from the gate, have the residuals of fact 1 at his value and at the scan's. No correction of the two editions loses its proof, and no proof reads an untested cell. | `test_no_untested_reading_of_the_two_editions_is_refused`, `test_each_untested_cell_passes_its_row_and_its_column_at_both_values`, `test_no_correction_of_the_two_editions_is_unproven`, and `test_each_correction_is_proven_by_the_sum_the_list_names`, which also refuses an untested operand, in `tests/test_fy2008_cash_cells.py` |
 | R3 | 320 of the index's 323 gates pass, and what `render_text` gives of each of the three that stop is byte for byte what it gave at `12f0be8`. | `test_the_held_gates_of_table_o2_print_what_they_printed` in `tests/test_obligations_checks.py` and `test_the_held_gate_of_table_o3_prints_what_it_printed` in `tests/test_held_reports.py`, each a pinned sha256; `test_every_edition_of_every_dataset_releases` in `tests/test_qcmr_release_plan.py` |
 | E1 | Each cell of the old release still has one explanation, with `corrected` lines for the cells of shape 7 and no `null_reading` line for a cell that holds a value. | `tests/test_qcmr_names.py` and `tests/test_evidence.py`, with `named_values()` and the two pins as shape 7 gives them, and `test_an_untested_cell_has_a_corrected_line_and_no_null_line` |
-| E2 | No record of the two editions whose cell has a line says "The crop shows" a value that the line's blind read does not hold. | `test_a_reason_claims_the_crop_only_where_the_blind_read_holds_the_value` in `tests/test_fy2008_cash_cells.py`, which fails on the five reasons of fact 6 as they stand, and the pull request quotes that run |
+| E2 | No record of the two editions whose cell has a line says "The crop shows" a value that the line's blind read does not hold. | `test_a_reason_claims_the_crop_only_where_the_blind_read_holds_the_value` in `tests/test_fy2008_cash_cells.py`, which reads the number the reason claims. It fails on the five reasons of fact 6 and on A030's as they stood at `12f0be8`, and the pull request quotes that run. A030 joins by Codex's review of December 22, 2026, after the owner's yes, and the hub allowed it (shape 6). |
 | E3 | No record of the two editions says "No sum that reads it runs" where a passing or a failing sum reads its cell, and at least one record makes the claim. Added as a hub finding of December 22, 2026, after the owner's yes (shape 6). | `test_a_reason_says_no_sum_runs_only_where_none_does` in `tests/test_fy2008_cash_cells.py`, which fails on A054 with A056 valued and the old reason in place, and the pull request quotes that run |
 | T1 | The test of a total that waits for an unread line fails when a column gives no result. | `test_a_total_waits_for_a_line_no_reader_could_read`, with the mutant of follow-up 1 run once and recorded in the pull request |
 | D1 | The design holds the rule as built: decision 51, section 16.5, and the lines of sections 2.1, 2.2, 3.1, 3.2, 3.3, 8.3, 12 and 16.4 that "The design" names. `docs/deviations/step-08.md` records each, and gives entries 102 and 109 their numbers (follow-up 5). | the pull request's diff, read by Codex and by the Fable delegate |
@@ -290,7 +293,7 @@ Two clauses are proven by a run that the pull request quotes.
 | Clause | What it says | The run that proves it |
 |---|---|---|
 | R4 | The release rows differ from those of `2026.12.23` as fact 4 lists them, and in nothing else. | A script the pull request holds in its text, run at the verified head, plans the dry run on the release that `releases/latest.json` names and compares each decoded row of every dataset with that release's row, by key and by every field. It prints the diff's sha, which is the one `--accept-diff` is given. No key is added or removed. The 46 keys of fact 4 differ and no other: 44 gain one check id, A056 and A107 gain two with their value and `reading`, and A054 and Debt Service-Long Term in July change proof. On a yes to question 2 the May row also differs in `value`, `reading`, `review_id` and `proof`. |
-| R5 | The two records files change in the blocks of this plan alone. | A script in the pull request's text takes each of `qcmr_2007_09_30.toml` and `qcmr_2007_12_31.toml` at `12f0be8` and at the verified head, drops the blocks of A020, A024, A054, A056, A060, A102, A107, A109 and the May cell, and prints one sha256 for both sides of each file. A054 joins the list by the hub's finding of December 22, 2026, made after the owner's yes (shape 6). |
+| R5 | The two records files change in the blocks of this plan alone. | A script in the pull request's text takes each of `qcmr_2007_09_30.toml` and `qcmr_2007_12_31.toml` at `12f0be8` and at the verified head, drops the blocks of A020, A024, A030, A054, A056, A060, A102, A107, A109 and the May cell, and prints one sha256 for both sides of each file. A054 joins the list by the hub's finding of December 22, 2026, made after the owner's yes, and A030 by Codex's review of that day, also after it and allowed by the hub (shape 6). |
 
 A count that a run does not bear out is a finding for the hub, and no test is changed to fit
 it.

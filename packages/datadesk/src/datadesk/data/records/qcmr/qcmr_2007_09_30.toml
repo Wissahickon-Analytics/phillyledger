@@ -4816,7 +4816,7 @@ page = 71
 box = [692.86, 170.73, 711.50, 176.16]
 seen = "3.810.1"
 reading = "3,810.1"
-reason = "The crop shows 3.810.1 as drawn, under a rule: its first separator shows little or no tail, in a column that prints one decimal, and Textract read 3.810.1. As 3,810.1, the check budget_adds_total_and_accruals of grid=revenue|line=total_current_revenue in budget passes, 0.0 off under a bound of 0.2. The reading keeps every digit Textract read. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
+reason = "The crop does not settle the first separator, a point or a comma, under a rule, in a column that prints one decimal. A blind reader read 3,810.1 and Textract read 3.810.1. As 3,810.1, the check budget_adds_total_and_accruals of grid=revenue|line=total_current_revenue in budget passes, 0.0 off under a bound of 0.2. The reading keeps every digit Textract read. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
 read_by = "owner"
 read_on = 2026-12-21
 

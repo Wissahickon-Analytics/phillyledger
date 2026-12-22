@@ -162,7 +162,7 @@ class MarkingReader(DrawingReader):
         return replace(drawn, png=png.getvalue())
 
 
-def corrected_sheet(folder: Path, **changed: str) -> ReadingSheet:
+def planning_sheet(folder: Path, kind: str = "correction", **changed: str) -> ReadingSheet:
     root = scan_checkout(folder / "checkout")
     fields = {"seen": '"63"', "reading": '"53"', "read_by": '"owner"', "read_on": "2026-12-11"}
     fields |= changed
@@ -170,7 +170,7 @@ def corrected_sheet(folder: Path, **changed: str) -> ReadingSheet:
         "a", encoding="utf-8"
     ) as file:
         file.write(
-            f'[[correction]]\nid = "fy08_q2_planning"\ndoc_sha256 = "{SCAN}"\n'
+            f'[[{kind}]]\nid = "fy08_q2_planning"\ndoc_sha256 = "{SCAN}"\n'
             'table = "qcmr_positions"\npage = 39\n'
             f"box = [{PLANNING.x0}, {PLANNING.top}, {PLANNING.x1}, {PLANNING.bottom}]\n"
             f"seen = {fields['seen']}\nreading = {fields['reading']}\n"
@@ -181,7 +181,7 @@ def corrected_sheet(folder: Path, **changed: str) -> ReadingSheet:
 
 
 def test_the_sheet_draws_a_correction_with_its_reader(tmp_path: Path) -> None:
-    sheet = corrected_sheet(tmp_path / "owner")
+    sheet = planning_sheet(tmp_path / "owner")
     assert sheet == ReadingSheet(
         tmp_path / "owner" / "sheets" / "qcmr_2007_12_31.png",
         ("fy08_q2_police", "fy08_q2_fire", "fy08_q2_streets", "fy08_q2_planning"),
@@ -200,7 +200,7 @@ def test_the_sheet_draws_a_correction_with_its_reader(tmp_path: Path) -> None:
         ("read_by", '"a reviewer"'),
         ("read_on", "2026-12-12"),
     ):
-        other = corrected_sheet(tmp_path / field, **{field: value})
+        other = planning_sheet(tmp_path / field, **{field: value})
         assert other.path.read_bytes() != sheet.path.read_bytes(), field
     made = CorrectedReading(
         "c1",
@@ -219,7 +219,7 @@ def test_the_sheet_draws_a_correction_with_its_reader(tmp_path: Path) -> None:
     )
 
 
-def test_the_caption_of_an_untested_reading_says_so() -> None:
+def test_the_caption_of_an_untested_reading_says_so(tmp_path: Path) -> None:
     box = Box(1.0, 2.0, 3.0, 4.0)
     day = date(2026, 12, 21)
     made = UntestedReading(
@@ -228,6 +228,10 @@ def test_the_caption_of_an_untested_reading_says_so() -> None:
     assert reading_caption(made) == (
         "u1 page 71: seen '5.6' | untested 5.8 | read by owner on 2026-12-21"
     )
+    untested = planning_sheet(tmp_path / "untested", "untested")
+    corrected = planning_sheet(tmp_path / "correction")
+    assert untested.readings == corrected.readings
+    assert untested.path.read_bytes() != corrected.path.read_bytes()
 
 
 def test_a_reading_of_a_file_the_index_lacks_stops_before_any_read(tmp_path: Path) -> None:

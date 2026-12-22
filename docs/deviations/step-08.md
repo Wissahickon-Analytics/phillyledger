@@ -926,7 +926,8 @@ to `docs/plans/step-08.md`.
   `docs/plans/untested-readings.md`). The reasons of A020, A024, A060, A102 and A109 opened "The
   crop shows" his value, where the blind read on file holds the scan's digit or leaves it open.
   `test_a_reason_claims_the_crop_only_where_the_blind_read_holds_the_value` fails on those five
-  as they stood and on no other record. The design does not change.
+  as they stood, on A030 as it stood (entry 130) and on no other record. The design does not
+  change.
 - **A054's reason names the sum that A056 completes** (December 22, 2026, a hub finding made after
   the owner's yes). It said "No sum that reads it runs, since each misses another cell." With A056
   at 5.8 its row runs and passes, so the sentence was false. A run gives the sum and the residual
@@ -1660,6 +1661,13 @@ the release.
     the other tables by their kind. It failed because its pattern did not know `[[untested]]`. The
     pattern now takes that kind, a P-1 block of any kind is still kept, and the pinned sha256
     stays. The hub allowed it on December 22, 2026.
+
+130. **A030's reason is reworded** (found by Codex's review on December 22, 2026, after the owner's
+    yes, and allowed by the hub). Its line's blind read is `3,810.1`. Old: "The crop shows 3.810.1
+    as drawn, under a rule: its first separator shows little or no tail, in a column that prints one
+    decimal, and Textract read 3.810.1." New: "The crop does not settle the first separator, a point
+    or a comma, under a rule, in a column that prints one decimal. A blind reader read 3,810.1 and
+    Textract read 3.810.1."
 
 ### The proposed corrections, and the null readings that name a number
 
