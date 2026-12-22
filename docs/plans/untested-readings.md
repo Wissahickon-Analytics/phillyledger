@@ -24,8 +24,21 @@ the evidence holds.
   reviewer could not read, though you signed both." It ended "I would publish and fix both
   with the next piece, the rule for a reading no sum can test, since that piece changes these
   notes anyway." He answered "Okay do it".
-- He has not seen the limits of the rule as "Questions for the owner" words them, and he has
-  not decided the May cell of fact 3. The build waits for his answer to both.
+- **December 22, 2026, after Codex's review.** The hub showed him this plan with question 1 in
+  its six lines, as "Questions for the owner" words them, and "A056 at 5.8 and A107 at 27.6
+  both meet it. I recommend yes." For question 2 it sent him the sheet of the May cell and gave
+  three things. For 17.6: "its row closes exactly at 17.6 and is 0.2 off at 17.8. Its column is
+  0.1 off at 17.6 and 0.3 off at 17.8, and no passing revenue month column in the 50
+  text-layer reports is 0.3 off." For 17.8: "the ink. The scan and both blind crop reads gave
+  17.8." And "One caveat: the column evidence assumes A107 is 27.6, a value no reader read
+  from the ink. The row evidence does not depend on A107." It said "I recommend yes. Without it
+  the cell stays 17.8 with no mark." It named three of the calls below: A107's 27.6 "is the
+  value that closes its row. Its reason will say that no reader read it from the ink"; "P40,
+  P41 and P48 of Table O-3 stay blank, since no sum reads them"; and "The note on corrected
+  rows drops "read on the page" in every dataset." It ended "Yes to both questions as
+  recommended, and start the Opus build?" He answered "Yes".
+- The hub's message said the plan lists nine calls and gave those three. The other six are
+  his to read in "Calls the owner may overturn" before the release.
 
 ## What a run found
 
@@ -336,11 +349,12 @@ new records are, and the release and the landing each need his word.
    - The release marks the cell `untested`, with what the scan read beside it, and gives it no
      proof. The release's notes count such cells apart.
 
-   Recommended: yes.
+   Recommended: yes. He answered "Yes" on December 22, 2026.
 2. **The May cell of Locally Generated Non-tax, FY2008 Q2.** It publishes 17.8, as the scan
    read it. Fact 3 gives the evidence for 17.6. May it publish 17.6 as his untested reading?
    Recommended: yes. Without it the cell stays 17.8 with no mark. With it the build takes one
-   more blind read of the cell's crop for the evidence file (shape 7).
+   more blind read of the cell's crop for the evidence file (shape 7). He answered "Yes" on
+   December 22, 2026, so the May cell is an `[[untested]]` that reads "17.6", read on that day.
 
 ## Calls the owner may overturn
 
