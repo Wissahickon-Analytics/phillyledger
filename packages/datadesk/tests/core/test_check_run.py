@@ -13,6 +13,8 @@ from checkedtables.checks.dsl import (
     Keys,
     Kinds,
     PerOperand,
+    Ratio,
+    RowDifference,
     RowSum,
     Tolerance,
     declare,
@@ -26,7 +28,12 @@ from checkedtables.refs import Box, Sha256
 from checkedtables.table import Finding, Row, RowKey, RowKind, Severity, Table, TableId
 from checkedtables.words import Document
 from datadesk.core.catalog import DatasetSpec, SourceCatalog, Withheld
-from datadesk.core.checks.run import check_all, checks_for_document, unproven_corrections
+from datadesk.core.checks.run import (
+    check_all,
+    checks_for_document,
+    refused_untested_readings,
+    unproven_corrections,
+)
 from datadesk.core.context import Failed, Parsed, ParsedDocument, RepoSnapshot, Waiting
 from datadesk.core.domain import (
     ArchiveIndex,
@@ -686,3 +693,260 @@ def test_an_exact_pass_over_two_corrections_lets_no_part_of_a_failing_warn_sum_s
         f"{FIX} a failing check reads the corrected cell general of line=a",
         f"{SECOND} {BESIDE} other of line=a",
     ]
+
+
+OWN, OTHER_ONE, THIRD = (f"aaaaaaaa:untested:{name}" for name in ("own", "other", "third"))
+CELL = "the untested cell general of line=a"
+
+
+def untested(printed: str, seen: str, record: str = "own") -> Amount:
+    return Amount(Decimal(printed), seen, WORDS, SourceKind.OCR, Reading.UNTESTED, record)
+
+
+def refused_of(
+    rows: tuple[Row, ...], *added: ChildrenSum | RowSum | RowDifference | Ratio
+) -> tuple[dict[str, tuple[Outcome, Severity, Decimal]], list[str]]:
+    tables = (table(*rows),)
+    check_set = declare(T.name, EXACT)
+    for check in added:
+        check_set = check_set.add(check)
+    report = run_checks(tables, (check_set,))
+    outcomes = {r.key.check_id: (r.outcome, r.severity, r.bound) for r in report.results}
+    found = refused_untested_readings(tables, (check_set,), report)
+    assert {(f.severity, f.code, f.page) for f in found} <= {
+        (Severity.BLOCK, "refused_untested_reading", 1)
+    }
+    return outcomes, [f"{f.subject} {f.message}" for f in found]
+
+
+PASSES = (Outcome.PASS, Severity.BLOCK, Decimal("0.15"))
+A_ROW = row("a", n("10.0"), untested("5.8", "5.7"), n("4.2"))
+B_ROW = row("b", BLANK, n("3.0"))
+
+
+@pytest.mark.parametrize(
+    "rows",
+    [
+        pytest.param((root(BLANK, n("8.8")), A_ROW, B_ROW), id="a_part_of_each"),
+        pytest.param(
+            (
+                root(BLANK, n("8.8")),
+                row("a", untested("10.0", "10.1"), n("5.8"), n("4.2")),
+                B_ROW,
+            ),
+            id="a_total",
+        ),
+        pytest.param(
+            (
+                root(BLANK, n("-8.8")),
+                row("a", n("-10.0"), untested("-5.8", "(5.7)"), n("-4.2")),
+                row("b", BLANK, n("-3.0")),
+            ),
+            id="a_negative",
+        ),
+    ],
+)
+def test_an_untested_cell_stands_where_each_sum_passes_with_both_values(
+    rows: tuple[Row, ...],
+) -> None:
+    outcomes, found = refused_of(rows, cells_adds("a", CENTS), column_adds("general", CENTS))
+    assert outcomes == {"a_adds": PASSES, "general_adds": PASSES}
+    assert found == []
+
+
+def test_two_untested_cells_of_one_sum_stand_where_it_passes_with_every_mix() -> None:
+    rows = (
+        root(BLANK, n("10.0")),
+        row("a", BLANK, untested("6.0", "6.1")),
+        row("b", BLANK, untested("4.0", "3.9", "other")),
+    )
+    outcomes, found = refused_of(rows, column_adds("general", CENTS))
+    assert outcomes == {"general_adds": PASSES}
+    assert found == []
+
+
+@pytest.mark.parametrize("severity", list(Severity))
+@pytest.mark.parametrize(
+    ("total", "part"), [pytest.param("other", "general", id="part"), ("general", "other")]
+)
+def test_a_failing_sum_stops_an_untested_cell(total: str, part: str, severity: Severity) -> None:
+    fails = RowSum("fails", total, (part,), Keys((key("a"),)), CENTS, severity)
+    outcomes, found = refused_of((A_ROW,), cells_adds("a", CENTS), fails)
+    assert outcomes == {"a_adds": PASSES, "fails": (Outcome.FAIL, severity, Decimal("0.10"))}
+    assert found == [f"{OWN} a check that fails or lacks a value reads {CELL}"]
+
+
+def test_an_acknowledged_failure_still_stops_an_untested_cell() -> None:
+    sha = Sha256("a" * 64)
+    (era,) = entry(TABLE).eras
+    columns = tuple(spec.name for spec in era.columns[:3])
+    total, own, part = columns
+    checks = (
+        declare("alpha", CENTS)
+        .add(RowSum("adds", total, (own, part)))
+        .add(RowSum("fails", part, (own,)))
+    )
+    alpha = replace(
+        table(A_ROW, columns=columns, table_id=TableId("alpha")), doc_sha256=sha, era=era.name
+    )
+    (failure,) = run_checks((alpha,), (checks,)).failures()
+    ack = Acknowledgment(
+        "ack", AckKind.SOURCE_ARITHMETIC, (ExpectedFailure.of(failure),), "r", "s", date.min
+    )
+    with pytest.MonkeyPatch.context() as monkeypatch:
+        repo = three_tables(monkeypatch)
+        monkeypatch.setattr(
+            "datadesk.core.checks.run.entry",
+            lambda name: replace(
+                entry(TABLE), name=name, dataset=f"d_{name}", checks_for=lambda _, __: checks
+            ),
+        )
+        document = parsed_of(sha, "alpha", frozenset())
+        assert isinstance(document.result, Parsed)
+        document = replace(document, result=replace(document.result, tables=(alpha,)))
+        stem = document.version.edition.stem()
+        (checked,) = check_all([document], replace(repo, acks=(AcksFile("d_alpha", stem, (ack,)),)))
+    assert checked.gate.covered == ((failure, "ack"),)
+    assert checked.gate.blocking == ()
+    assert not checked.gate.passed
+    assert [f.subject for f in checked.gate.findings if f.code == "refused_untested_reading"] == [
+        OWN
+    ]
+
+
+def test_a_sum_with_no_total_stops_an_untested_cell() -> None:
+    rows = (root(BLANK, BLANK), A_ROW, B_ROW)
+    outcomes, found = refused_of(rows, cells_adds("a", CENTS), column_adds("general", CENTS))
+    assert outcomes == {
+        "a_adds": PASSES,
+        "general_adds": (Outcome.MISSING_TOTAL, Severity.BLOCK, Decimal("0.15")),
+    }
+    assert found == [f"{OWN} a check that fails or lacks a value reads {CELL}"]
+
+
+def test_a_sum_that_misses_an_operand_stops_an_untested_cell() -> None:
+    rows = (root(BLANK, n("8.8")), A_ROW, row("b"))
+    outcomes, found = refused_of(rows, cells_adds("a", CENTS), column_adds("general", CENTS))
+    assert outcomes == {
+        "a_adds": PASSES,
+        "general_adds": (Outcome.MISSING_OPERAND, Severity.BLOCK, Decimal("0.15")),
+    }
+    assert found == [f"{OWN} a check that fails or lacks a value reads {CELL}"]
+
+
+def test_an_untested_cell_that_no_sum_reads_stops() -> None:
+    rows = (A_ROW, row("c", n("10.0"), n("5.8"), n("4.2")))
+    outcomes, found = refused_of(rows, cells_adds("c", CENTS))
+    assert outcomes == {"c_adds": PASSES}
+    assert found == [f"{OWN} no check reads {CELL}"]
+
+
+@pytest.mark.parametrize(
+    ("other", "exact"),
+    [
+        pytest.param("4.2", cells_adds("a"), id="fails_with_the_scan_s_value"),
+        pytest.param(
+            "0.0",
+            RowDifference("a_adds", "general", "general", "other", Keys((key("a"),))),
+            id="passes_with_any_value",
+        ),
+    ],
+)
+def test_an_exact_sum_stops_an_untested_cell(other: str, exact: RowSum | RowDifference) -> None:
+    rows = (
+        root(BLANK, n("8.8")),
+        row("a", n("10.0"), untested("5.8", "5.7"), n(other)),
+        B_ROW,
+    )
+    outcomes, found = refused_of(rows, exact, column_adds("general", CENTS))
+    assert outcomes == {
+        "a_adds": (Outcome.PASS, Severity.BLOCK, Decimal(0)),
+        "general_adds": PASSES,
+    }
+    assert found == [f"{OWN} an exact check reads {CELL}"]
+
+
+def test_an_untested_cell_that_a_sum_tells_from_the_scan_s_value_stops() -> None:
+    rows = (
+        root(BLANK, n("8.7")),
+        row("a", n("10.0"), untested("5.8", "5.6"), n("4.2")),
+        B_ROW,
+    )
+    outcomes, found = refused_of(rows, cells_adds("a", CENTS), column_adds("general", CENTS))
+    assert outcomes == {"a_adds": PASSES, "general_adds": PASSES}
+    assert found == [f"{OWN} a check does not pass with the value OCR read for {CELL}"]
+
+
+def test_a_sum_the_scan_s_value_leaves_unevaluated_stops_an_untested_cell() -> None:
+    rows = (
+        root(BLANK, n("3.1")),
+        row("a", n("1.0"), untested("0.1", "0.0"), n("10.0")),
+        B_ROW,
+    )
+    ratio = Ratio("ratio", "total", "general", "other", Decimal(1), Keys((key("a"),)))
+    outcomes, found = refused_of(rows, ratio, column_adds("general", CENTS))
+    assert outcomes == {
+        "ratio": (Outcome.PASS, Severity.BLOCK, Decimal("0.05")),
+        "general_adds": PASSES,
+    }
+    assert found == [f"{OWN} a check does not pass with the value OCR read for {CELL}"]
+
+
+def test_two_untested_cells_that_one_sum_tells_apart_only_together_stop() -> None:
+    first, second_cell = untested("6.0", "6.1"), untested("4.0", "4.1", "other")
+    for cells, stops in (
+        ((first, n("4.0")), False),
+        ((n("6.0"), second_cell), False),
+        ((first, second_cell), True),
+    ):
+        rows = (
+            root(BLANK, n("10.0")),
+            row("a", BLANK, cells[0]),
+            row("b", BLANK, cells[1]),
+        )
+        outcomes, found = refused_of(rows, column_adds("general", CENTS))
+        assert outcomes == {"general_adds": PASSES}
+        why = "a check does not pass with the values OCR read for two cells, one of them"
+        assert found == (
+            [f"{OWN} {why} {CELL}", f"{OTHER_ONE} {why} the untested cell general of line=b"]
+            if stops
+            else []
+        )
+
+
+def test_three_untested_cells_of_one_sum_stop() -> None:
+    cells = (
+        untested("6.0", "6.01"),
+        untested("3.0", "3.01", "other"),
+        untested("1.0", "1.01", "third"),
+    )
+    rows = tuple(row(name, BLANK, cell) for name, cell in zip("abc", cells, strict=True))
+    outcomes, found = refused_of((root(BLANK, n("10.0")), *rows), column_adds("general", CENTS))
+    assert outcomes == {"general_adds": (Outcome.PASS, Severity.BLOCK, Decimal("0.20"))}
+    why = "a check reads two or more other untested cells beside the untested cell general of"
+    assert found == [
+        f"{OWN} {why} line=a",
+        f"{OTHER_ONE} {why} line=b",
+        f"{THIRD} {why} line=c",
+    ]
+
+
+def test_a_sum_that_reads_an_untested_cell_proves_no_correction() -> None:
+    rows = (
+        root(BLANK, n("73.0")),
+        row("a", n("60.0"), corrected("53.0", "63.0"), n("7.0")),
+        row("b", BLANK, untested("20.0", "20.1")),
+    )
+    outcomes, found = proofs_of(rows, column_adds("general", CENTS))
+    assert outcomes == {"general_adds": (Outcome.PASS, Decimal("0.15"))}
+    assert found == [
+        f"{FIX} each check that proves it reads an untested cell or another corrected cell beside"
+        " the corrected cell general of line=a"
+    ]
+    assert proofs_of(rows, column_adds("general", CENTS), cells_adds("a", CENTS))[1] == []
+
+
+def test_an_untested_cell_whose_text_is_no_number_is_a_bug() -> None:
+    rows = (row("a", n("10.0"), untested("5.8", "t"), n("4.2")),)
+    with pytest.raises(ValueError, match="the untested cell of own reads 't', no number"):
+        refused_of(rows, cells_adds("a", CENTS))
