@@ -1277,20 +1277,27 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     and `correction_ok("63%", "63")` does not.
 - **What the FY2008 cash cells leave** (December 21, 2026, decision 50,
   `docs/plans/fy2008-cash.md`).
-  - Five cash cells keep their null readings. The owner left three blank, all of FY2008 Q1: A009,
+  - Three cash cells keep their null readings. The owner left them blank, all of FY2008 Q1: A009,
     Sales Tax in October (Textract 11.8, the old release 11.6), A013, Business Privilege Tax in March
     (23.6 in both), and A063, Debt Service-Long Term in April (3.6 in both). Astra could not decide
     between a 6 and an 8 in A009 and A063, and the sums pass with either value of A013. A cleaner
     copy of the report would settle them, or the figure in another report.
-  - The other two he signed, and no sum can tell his value from the scan's: A056, Materials,
-    Equipment in July of FY2008 Q1, signed 5.8 for 5.6, and A107, Other Governments-PICA in May of
-    FY2008 Q2, signed 27.6 for 27.0. They wait for the rule of question 3, a reading marked as one
-    no sum can test. `docs/plan-notes.md` holds the measurements its plan needs.
-  - Locally Generated Non-tax in May of FY2008 Q2 (page 68) publishes 17.8 as the scan read it. Its
-    row is exact at 17.6 and 0.2 off at 17.8, each check passes either way, and the readers split
-    (fact 8 of the plan). It waits for the same rule.
-  - A015, Business Privilege Tax in October, and A054, Materials, Equipment in April, both of FY2008
-    Q1, publish as `unchecked` until A009 or A013, and A056 or A063, hold a value.
+  - The other two he signed, A056 and A107, and the May cell of Locally Generated Non-tax in FY2008
+    Q2 are untested readings since December 22, 2026 (decision 51), and A054 is `arithmetic` with
+    A056 in.
+  - A015, Business Privilege Tax in October of FY2008 Q1, publishes as `unchecked` until A009 or A013
+    holds a value.
   - Follow-ups 2, 3 and 10 of pull request 119 are closed: two corrections in one sum no longer prove
     each other, a text that reads as no number needs an exact pass or its kept digits, and design
     section 16.4 says what a pass under a tolerance proves (shape 0).
+- **What the untested readings leave** (December 22, 2026, decision 51,
+  `docs/plans/untested-readings.md`). Follow-ups 1, 3, 4, 5 and 7 of pull request 120 are closed
+  here. Its follow-ups 2 and 6 stand.
+  - Docstrings that list the kinds of reading leave out the untested one, in files the plan does not
+    list: `Evidence.REVIEWED` and `_evidence` of `checkedtables/checks/engine.py`,
+    `core/release/provenance.py`, and `ReleaseRow.reading` and `review_id` of
+    `core/release/rows.py`.
+  - A030's reason opens "The crop shows 3.810.1 as drawn", and its line's blind read prints 3,810.1.
+    The test of the five reasons takes the record's value, 3,810.1, which that read holds.
+  - `datadesk crops` cannot read `docs/evidence/crops/qcmr_resolved.tsv`, whose header is not the one
+    it asks for, so a new row of that file is drawn by hand.

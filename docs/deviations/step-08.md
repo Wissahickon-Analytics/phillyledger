@@ -898,6 +898,41 @@ to `docs/plans/step-08.md`.
   19 are `corrected` and A067 is an `old_misread`
   (`test_a_corrected_line_stands_on_its_record`,
   `test_the_lines_of_the_signed_cells_keep_their_blind_reads`). Design section 8.3.
+- **A signed reading that no sum can test is a record of its own** (December 22, 2026, decision 51,
+  `docs/plans/untested-readings.md`, UR). The kit gains `UntestedReading`, `Reading.UNTESTED` and
+  `untested_ok`, a records file `[[untested]]`, and the gate `refused_untested_readings`, which
+  stops such a cell unless each sum that reads it passes with his value and with the scan's. A
+  field on a correction would have let a correction go without its proof. A056 publishes 5.8, A107
+  27.6 and the May cell of Locally Generated Non-tax 17.6, each marked `untested` with the proof
+  `unchecked` (`test_the_rows_of_the_untested_cells_carry_their_mark`). On the real pages each of
+  their six sums has the residuals of the plan's fact 1 at both values
+  (`test_each_untested_cell_passes_its_row_and_its_column_at_both_values`). The mark is needed
+  because a value that fits its sums is not proven by them. Two rules that would take a correction
+  on its fit were tried on 30,511 cells of the 50 text editions, one exact sum that the scan's value
+  misses and every sum exact. Given a value 0.1 wrong they accept 9.31% and 8.10% of 61,022 trials,
+  and 0.2 wrong 1.62% and 0.47% (a run of December 21, 2026, from the note that `docs/plan-notes.md`
+  held for this plan). Design sections 2.1, 2.2, 3.1, 3.2, 3.3, 8.3, 9, 12 and 16.5, with decision
+  51.
+- **A proof of a correction reads no untested cell** (December 22, 2026, shape 2 of
+  `docs/plans/untested-readings.md`). The scan's value could stand in an untested cell, so a sum
+  that reads one could pass with the scan's value in both. No correction of the two editions loses
+  its proof (`test_no_correction_of_the_two_editions_is_unproven`). Design sections 3.2 and 16.4.
+- **The note on corrected rows says "gave" where it said "read on the page"** (December 22, 2026,
+  shape 4 of `docs/plans/untested-readings.md`). Seven corrected rows of release `2026.12.23` rest on
+  their sum and his sign-off, and their records do not say that the crop shows the value (A129,
+  A136, A144, A152, A153, A156 and P44). The note changes in each dataset that holds a corrected
+  row. Design section 3.3.
+- **Five reasons no longer claim the crop** (December 22, 2026, shape 6 of
+  `docs/plans/untested-readings.md`). The reasons of A020, A024, A060, A102 and A109 opened "The
+  crop shows" his value, where the blind read on file holds the scan's digit or leaves it open.
+  `test_a_reason_claims_the_crop_only_where_the_blind_read_holds_the_value` fails on those five
+  as they stood and on no other record. The design does not change.
+- **A054's reason names the sum that A056 completes** (December 22, 2026, a hub finding made after
+  the owner's yes). It said "No sum that reads it runs, since each misses another cell." With A056
+  at 5.8 its row runs and passes, so the sentence was false. A run gives the sum and the residual
+  that replace it. `test_a_reason_says_no_sum_runs_only_where_none_does` fails on A054 alone with
+  the old sentence in place. No sum that reads A015, whose reason holds the same sentence, runs. The
+  design does not change.
 
 ## The calls the owner may overturn, in one list
 
@@ -1470,7 +1505,7 @@ built.
 97. **The words of the manifest note** on corrected rows, which every release with one prints:
     "Rows whose value a named reader read on the page in place of the scan's words, so printed
     holds those words, reading is corrected and review_id names the record". O-2 counts 10 such
-    rows, O-3 28 and Table P-1 10.
+    rows, O-3 28 and Table P-1 10. Entry 123 replaces the words "read on the page in place of".
 
 98. **The reasons of the 43 records are the build's words.** Each says what the crop of its
     sign-off sheet shows, as the build read sheets `signoff_a.png` to `signoff_n.png`, names each
@@ -1498,8 +1533,9 @@ built.
 
 102. **The two cash totals leave out a line that prints nothing, and a line no reader could read
     stops them** (shapes 1 and 2). The owner was not asked about either. They prove A152 and
-    A153, two corrected totals of FY2008 Q2, and they change the proof and the check ids of cells
-    in ten published scans. They change no value.
+    A153, two corrected totals of FY2008 Q2, and they change the check ids of 442 cells in ten
+    published scans and the proof of 40 of them, 34 from `unchecked` to `ocr_arithmetic` and 6
+    from `unchecked` to `arithmetic`. They change no value.
 
 103. **A cash correction is his reading, and its sum proves only that the scan's value is wrong.**
     Between 3 and 13 values of one decimal pass in place of each of the 17 (fact 2). He was told
@@ -1507,7 +1543,7 @@ built.
     and A136 the blind read of December 20 holds the scan's digit and not his.
 
 104. **A056 and A107 keep their null readings**, though he signed both. They wait for the rule of
-    question 3.
+    question 3. Decision 51 is that rule, and both publish as untested readings.
 
 105. **P42 and P44 change a published table.** Table O-3 of FY2008 Q1 is released, so two blank rows
     gain a value: 20,477,836, as the scan read it, and 110,066 where it read 110,086. The crop
@@ -1517,16 +1553,30 @@ built.
     FY2008 Q2 passes its gate.
 
 107. **A015 and A054 publish with the proof `unchecked`.** Each is a signed reading that confirms the
-    scan, and each sum that reads it misses an open cell.
+    scan, and each sum that reads it misses an open cell. With A056 valued, A054 is `arithmetic`
+    (entry 122).
 
 108. **A009, A013 and A063, which he left blank, differ from the old release**, which holds 11.6, 23.6
     and 3.6 for them. The new release holds no value.
 
-109. **Ten signed values differ from the old release**: A020, A023, A024, A060, A067 and A075 of
-    FY2008 Q1, and A093, A102, A109 and A136 of FY2008 Q2. Each is his reading.
+109. **Ten signed values differ from the old release.** Each is his reading.
+
+    | Cell | Edition | Old release | His |
+    |---|---|---|---|
+    | A020 | FY2008 Q1 | 48.8 | 46.8 |
+    | A023 | FY2008 Q1 | 16.0 | 18.0 |
+    | A024 | FY2008 Q1 | 780.0 | 790.0 |
+    | A060 | FY2008 Q1 | 8.3 | 6.3 |
+    | A067 | FY2008 Q1 | 334.6 | 334.8 |
+    | A075 | FY2008 Q1 | (121.6) | (121.8) |
+    | A093 | FY2008 Q2 | 6.0 | 8.0 |
+    | A102 | FY2008 Q2 | 98.2 | 96.2 |
+    | A109 | FY2008 Q2 | 360.8 | 360.6 |
+    | A136 | FY2008 Q2 | 8.3 | 6.3 |
 
 110. **The May cell of Locally Generated Non-tax in FY2008 Q2 publishes 17.8**, as the scan read it,
-    while the evidence leans to 17.6 (question 2).
+    while the evidence leans to 17.6 (question 2). Decision 51 publishes 17.6 as an untested
+    reading.
 
 111. **Total Current Revenue's Total in FY2008 Q2 stays 3,696.3** with no record of its own, and the
     acknowledgment of the receipts total rests on it.
@@ -1538,12 +1588,66 @@ built.
 113. **The reasons of the 167 records are the build's words.** Each says what the build read on the
     cell's crop of batch 1, and a correction names the sum the signed list names. Five say that the
     crop does not settle a digit (A129, A136, A152, A153 and A156), and A144's and P44's say that it
-    draws another digit than his.
+    draws another digit than his. Entry 121 rewords five that said the crop shows his value, so ten
+    say that it does not settle a digit.
 
 114. **The lines of A030 and A129 are `corrected`.** Shape 6 says that the 17 cash corrections are,
     and also that a line takes the first kind its facts bear out, which for both is `same_value`:
     the old number is his and the read is the old text or the new. The build follows the first
     sentence, so each line of a correction names its record. It changes no published value.
+
+### 6. Calls of the untested readings (decision 51)
+
+`docs/plans/untested-readings.md` lists the first nine, and the build adds the rest. The hub gave
+the owner three of the nine before his yes: 116, 118 and 123. The other six are his to read before
+the release.
+
+115. **The mark is the word `untested` in `reading`, and the proof is `unchecked`.** The row lists
+    in `check_ids` the sums that hold with it.
+
+116. **A107's 27.6 is the value that closes its row.** The scan read 27.0 and two crop reads gave
+    27.8. No reader read 27.6 from the ink, and its reason says so.
+
+117. **Any sum that fails, or that a blank leaves unevaluated, stops an untested cell**, an
+    acknowledged failure too. A correction may be a part of an acknowledged failure (decision 42).
+
+118. **A cell that no sum reads takes no untested reading.** P40, P41 and P48 of Table O-3 stay
+    blank.
+
+119. **No exact sum reads an untested cell**, so the rule serves the tables whose sums are
+    rounded, the cash tables today.
+
+120. **One sum reads two untested cells at most.** A107 and the May cell are two in one column.
+
+121. **Five reasons are reworded in the build's words**, those of A020, A024, A060, A102 and A109.
+    No release file holds a reason.
+
+122. **A sum that an untested value completes gives its other cells a proof.** A054 goes from
+    `unchecked` to `arithmetic`, and Debt Service-Long Term in July of FY2008 Q1 from `unchecked`
+    to `ocr_arithmetic`.
+
+123. **The note on corrected rows changes its words in every dataset**: "Rows whose value a named
+    reader gave in place of the scan's words, so printed holds those words, reading is corrected
+    and review_id names the record".
+
+124. **A054's reason is reworded** (the hub's finding of December 22, 2026). Old: "No sum that reads
+    it runs, since each misses another cell." New: "As 6.4, the check months_add_to_total of
+    grid=expense|line=materials_equipment in total passes, 0.0 off under a bound of 0.65."
+
+125. **The words of the three records are the build's**, and so are the notes of their evidence
+    lines. The line of A056 says that the owner read 5.8, and those of A107 and the May cell say
+    that he signed the value, which its row gives.
+
+126. **The reader of the May cell's crop is `agent astra`, December 22, 2026.** The prompt named
+    neither value and outlined the cell in red on a 600 dpi crop. `datadesk crops` does not read
+    `docs/evidence/crops/qcmr_resolved.tsv`, whose header differs, so the build drew the crop with
+    the same renderer from the row's own box. It printed 17.8.
+
+127. **An untested cell whose text reads as no number raises.** It is a ValueError and no finding,
+    since the kit never gives one.
+
+128. **The no-sum test covers two sentences.** It holds "No sum that reads it runs" and "no check
+    that reads it passes" on every record of the two editions, not on A015 and A054 by name.
 
 ### The proposed corrections, and the null readings that name a number
 
@@ -1637,6 +1741,8 @@ Each number below was not recounted from a committed file. The source follows it
 - 148 against 152 lifecycle differences and every cross-edition count, from pull request 110.
 - 76 of 3,126 parent sums, from pull request 113, follow-up 5.
 - 204, 91, 75, five and 1,542 reads, from pull request 115.
+- 442 cells and 40 proofs of entry 102, from pull request 120. The old values of entry 109 are
+  recounted from `docs/evidence/resolved/`.
 - Board of Ethics' 0 at 72.3 on FY2012 Q1 page 18, read from the word fixture
   `qcmr_2011_09_30_p18.py`, with no record over its box. That a check pins it is inferred from the
   edition's passing gate.
