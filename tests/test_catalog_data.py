@@ -51,12 +51,6 @@ PARKS = (
     "The three prior-year cells of Parks and Recreation equal the June 30, 2010 cells of "
     "Recreation in the 2010-06-30 edition, and no page prints a note."
 )
-CASH_HELD = (
-    "FY2008 Q1 and Q2, the editions qcmr:2007-09-30:none and qcmr:2007-12-31:none, are "
-    "withheld, so this release holds no row of them. Their cash pages are scans in which no "
-    "reader could read many cells, and some of their checks have no result that holds every cell "
-    "it needs, so those checks test nothing. They wait for a review."
-)
 
 
 def catalog() -> SourceCatalog:
@@ -213,7 +207,7 @@ def test_cash_withholds_the_under_over_column_of_fy2010_q4() -> None:
             "qcmr_cash_balances",
         ),
         vintage=VintagePolicy.ALL_VINTAGES,
-        notes=(WITHIN_ONE_EDITION, CASH_HELD),
+        notes=(WITHIN_ONE_EDITION,),
         withheld=(
             Withheld(
                 rows=UNDER_OVER_ROWS,

@@ -466,6 +466,11 @@ each_kind = pytest.mark.parametrize(
 )
 
 
+def stops_of(found: tuple[Finding, ...]) -> list[str]:
+    assert {(f.severity, f.code) for f in found} <= {(Severity.BLOCK, "unproven_correction")}
+    return [f"{f.subject} {f.message}" for f in found]
+
+
 def warned_part(
     cells: tuple[Amount, ...], *row_checks: RowSum
 ) -> tuple[list[tuple[str, Outcome, Severity]], list[str]]:
@@ -482,7 +487,7 @@ def warned_part(
     report = run_checks(tables, checks)
     outcomes = sorted((r.key.check_id, r.outcome, r.severity) for r in report.results)
     found = unproven_corrections(tables, checks, report, frozenset({(T, "general")}))
-    return outcomes, [f"{f.subject} {f.message}" for f in found]
+    return outcomes, stops_of(found)
 
 
 def row_adds(tolerance: Tolerance | None = None, severity: Severity = Severity.BLOCK) -> RowSum:
@@ -527,3 +532,157 @@ def test_a_warn_fail_does_not_stop_a_corrected_part_that_an_exact_pass_proves(
         ("warned", Outcome.FAIL, Severity.WARN),
     ]
     assert found == []
+
+
+SECOND = "aaaaaaaa:correction:second"
+BESIDE = "each check that proves it reads another corrected cell beside the corrected cell"
+CENTS = PerOperand(Decimal("0.1"))
+
+
+def second(printed: str, seen: str) -> Amount:
+    return replace(corrected(printed, seen), review_id="second")
+
+
+def column_adds(column: str, tolerance: Tolerance = EXACT) -> ChildrenSum:
+    return ChildrenSum(f"{column}_adds", Kinds((RowKind.TOTAL,)), (column,), tolerance=tolerance)
+
+
+def cells_adds(name: str, tolerance: Tolerance = EXACT) -> RowSum:
+    return RowSum(f"{name}_adds", "total", ("general", "other"), Keys((key(name),)), tolerance)
+
+
+def proofs_of(
+    rows: tuple[Row, ...],
+    *added: ChildrenSum | RowSum,
+    declared: frozenset[tuple[TableId, str]] = frozenset(),
+) -> tuple[dict[str, tuple[Outcome, Decimal]], list[str]]:
+    tables = (table(*rows),)
+    check_set = declare(T.name, EXACT)
+    for check in added:
+        check_set = check_set.add(check)
+    report = run_checks(tables, (check_set,))
+    outcomes = {r.key.check_id: (r.outcome, r.bound) for r in report.results}
+    found = unproven_corrections(tables, (check_set,), report, declared)
+    return outcomes, stops_of(found)
+
+
+@pytest.mark.parametrize(
+    ("rows", "tolerance", "outcome", "expected"),
+    [
+        pytest.param(
+            (root(n("3874.1")), row("a", corrected("3870.1", "3.810.1")), row("b", n("4.0"))),
+            CENTS,
+            (Outcome.PASS, Decimal("0.15")),
+            [f"{FIX} no exact passing check reads the corrected cell total of line=a"],
+            id="a_changed_digit_under_a_tolerance",
+        ),
+        pytest.param(
+            (root(n("3814.1")), row("a", corrected("3810.1", "3.810.1")), row("b", n("4.0"))),
+            CENTS,
+            (Outcome.PASS, Decimal("0.15")),
+            [],
+            id="kept_digits_under_a_tolerance",
+        ),
+        pytest.param(
+            (root(n("4.0")), row("a", corrected("0", ",")), row("b", n("4.0"))),
+            EXACT,
+            (Outcome.PASS, Decimal(0)),
+            [],
+            id="a_comma_under_an_exact_sum",
+        ),
+        pytest.param(
+            (root(n("4.0")), row("a", corrected("0", ",")), row("b", n("4.0"))),
+            CENTS,
+            (Outcome.PASS, Decimal("0.15")),
+            [f"{FIX} no exact passing check reads the corrected cell total of line=a"],
+            id="a_comma_under_a_tolerance",
+        ),
+    ],
+)
+def test_a_text_that_reads_as_no_number_needs_an_exact_pass_or_its_digits(
+    rows: tuple[Row, ...],
+    tolerance: Tolerance,
+    outcome: tuple[Outcome, Decimal],
+    expected: list[str],
+) -> None:
+    outcomes, found = proofs_of(rows, column_adds("total", tolerance))
+    assert outcomes == {"total_adds": outcome}
+    assert found == expected
+
+
+def test_a_percent_sign_and_a_mark_hide_no_value_from_the_gate() -> None:
+    parts = tuple(row(f"p{index}", n("1.0")) for index in range(12))
+    for value in ("6.1", "6.7"):
+        sums = (root(n("18.4")), row("a", n(value)), *parts)
+        assert proofs_of(sums, column_adds("total", CENTS))[0] == {
+            "total_adds": (Outcome.PASS, Decimal("0.70"))
+        }, value
+    rows = (root(n("18.4")), row("a", corrected("6.7", "6.1%‡")), *parts)
+    _, found = proofs_of(rows, column_adds("total", CENTS))
+    assert found == [f"{FIX} no exact passing check reads the corrected cell total of line=a"]
+
+
+@pytest.mark.parametrize(
+    ("row_checks", "expected"),
+    [
+        pytest.param(
+            (),
+            [f"{FIX} {BESIDE} general of line=a", f"{SECOND} {BESIDE} general of line=b"],
+            id="the_shared_sum_alone",
+        ),
+        pytest.param(
+            (cells_adds("a"),),
+            [f"{SECOND} {BESIDE} general of line=b"],
+            id="a_row_sum_for_the_first",
+        ),
+        pytest.param((cells_adds("a"), cells_adds("b")), [], id="a_row_sum_for_each"),
+    ],
+)
+def test_two_corrections_in_one_sum_do_not_prove_each_other(
+    row_checks: tuple[RowSum, ...], expected: list[str]
+) -> None:
+    rows = (
+        root(BLANK, n("73")),
+        row("a", n("60"), corrected("53", "63"), n("7")),
+        row("b", n("21"), second("20", "10"), n("1")),
+    )
+    outcomes, found = proofs_of(rows, column_adds("general"), *row_checks)
+    assert set(outcomes.values()) == {(Outcome.PASS, Decimal(0))}
+    assert found == expected
+
+
+def test_a_correction_that_needs_no_sum_stands_beside_one_that_does() -> None:
+    rows = (
+        root(BLANK, n("4973")),
+        row("a", BLANK, corrected("53", "63")),
+        row("b", BLANK, second("4920", "4.920")),
+    )
+    declared = frozenset({(T, "general")})
+    assert proofs_of(rows, column_adds("general"), declared=declared)[1] == []
+
+
+def test_a_proof_refutes_and_stands_alone_in_one_result() -> None:
+    rows = (
+        root(BLANK, n("10.1")),
+        row("a", n("10.2"), corrected("6.3", "6.1"), n("4.0")),
+        row("b", BLANK, second("3.8", "4.0")),
+    )
+    outcomes, found = proofs_of(rows, column_adds("general", CENTS), cells_adds("a", CENTS))
+    assert outcomes == {
+        "general_adds": (Outcome.PASS, Decimal("0.15")),
+        "a_adds": (Outcome.PASS, Decimal("0.15")),
+    }
+    assert found == [f"{FIX} {BESIDE} general of line=a", f"{SECOND} {BESIDE} general of line=b"]
+
+
+def test_an_exact_pass_over_two_corrections_lets_no_part_of_a_failing_warn_sum_stand() -> None:
+    assert warned_part((n("60"), corrected("53", "63"), n("7")), row_adds())[1] == []
+    outcomes, found = warned_part((n("60"), corrected("53", "63"), second("7", "1")), row_adds())
+    assert outcomes == [
+        ("row_adds", Outcome.PASS, Severity.BLOCK),
+        ("warned", Outcome.FAIL, Severity.WARN),
+    ]
+    assert found == [
+        f"{FIX} a failing check reads the corrected cell general of line=a",
+        f"{SECOND} {BESIDE} other of line=a",
+    ]

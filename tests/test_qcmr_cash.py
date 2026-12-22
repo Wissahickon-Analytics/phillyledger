@@ -1286,7 +1286,7 @@ def test_the_release_rows_of_the_scans_keep_the_printed_cutoff() -> None:
         for table in TABLES
     ]
     passed = {edition: each for edition, each in checked_of(documents).items() if each.gate.passed}
-    assert len(passed) == 24
+    assert len(passed) == 26
     notes = tuple(note for file in repo().records.files for note in file.notes)
     by_edition: dict[str, list[ReleaseRow]] = {}
     for row in released(planned(passed, notes)):

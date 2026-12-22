@@ -185,7 +185,6 @@ SCAN_CITYWIDE_GAPS = {
     (edition_of("2007-09-30"), "overtime", "actual_fy3"),
     (edition_of("2007-09-30"), "overtime", "projection_vs_adopted"),
     (edition_of("2007-09-30"), "overtime", "projection_vs_target"),
-    (edition_of("2007-09-30"), "overtime", "ytd_actual"),
     (edition_of("2007-09-30"), "positions", "actual_fy1"),
     (edition_of("2007-12-31"), "class_100", "actual_fy1"),
     (edition_of("2007-12-31"), "class_100", "actual_fy2"),
@@ -1099,7 +1098,7 @@ SCAN_PARENT_FAILURES = {
 # The gaps of each of the 26, as (citywide sums, differences, parent sums). A sum is a gap
 # exactly when a cell it reads holds no number (`gaps_of`).
 SCAN_GAPS = {
-    edition_of("2007-09-30"): (14, 13, 14),
+    edition_of("2007-09-30"): (13, 12, 13),
     edition_of("2007-12-31"): (18, 58, 27),
     edition_of("2008-03-31"): (0, 0, 0),
     edition_of("2008-06-30"): (0, 0, 0),
@@ -1213,9 +1212,9 @@ def test_the_citywide_rows_are_the_exact_sums_of_the_departments() -> None:
     found = outcomes(list(forms), fixture_results(), "departments_add_up")
     assert found == citywide_sums(forms)
     assert Counter(outcome for outcome, _ in found.values()) == {
-        Outcome.PASS: 369,
+        Outcome.PASS: 370,
         Outcome.FAIL: 17,
-        Outcome.MISSING_OPERAND: 16,
+        Outcome.MISSING_OPERAND: 15,
     }
     streets = {"phl_dept_streets", "phl_dept_streets_sanitation"}
     for edition in forms:
@@ -1327,9 +1326,9 @@ def test_a_parent_that_misses_its_sub_blocks_warns_and_stops_nothing() -> None:
         gaps = gaps_of(table_of(edition), results[edition])
         assert gaps == SCAN_GAPS.get(edition, (0, 0, 0)), edition
     assert Counter(outcome for outcome, _ in found.values()) == {
-        Outcome.PASS: 1_166,
+        Outcome.PASS: 1_167,
         Outcome.FAIL: 20,
-        Outcome.MISSING_OPERAND: 20,
+        Outcome.MISSING_OPERAND: 19,
     }
     gate = checked_fixtures()[Q1_2015].gate
     assert gate.passed

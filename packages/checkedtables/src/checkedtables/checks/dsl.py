@@ -229,10 +229,11 @@ class Minus:
 
 @dataclass(frozen=True, slots=True)
 class PlusIfPrinted:
-    """Rows that add into a column sum where they hold a value, and are dropped where not.
+    """Rows that add into a column sum where they print a value, and are dropped where not.
 
     A blank TRANS cell under the cash closing balance means no transfer was printed, so it is
-    left out and never read as zero or as a missing operand (QCASH-Q43).
+    left out and never read as zero or as a missing operand (QCASH-Q43). A cell that prints a
+    value no reader could read, an `Unreadable` one, is a missing operand, as under `Plus`.
 
     Attributes
     ----------

@@ -835,6 +835,70 @@ to `docs/plans/step-08.md`.
   for the other 40. The manifest note on corrected rows takes the words of shape 6. Design
   sections 2.1, 3.1, 3.2, 3.3, 9, 12.1 and 16.4.
 
+- **A proof of a correction refutes the scan's value and stands alone** (December 21, 2026,
+  shape 0 of `docs/plans/fy2008-cash.md`). The gate tried each corrected cell alone with the
+  value OCR read, so two corrections that one sum reads could prove each other: 63 read as 53
+  and 10 read as 20 under a total of 73 gave no finding. It also took a text that reads as no
+  number to fail every check, so any `PASS` proved such a cell, which `3.810.1` read as 3,810.2
+  shows under a cash sum's tolerance. Now one `PASS` must refute the value OCR read and read no
+  other corrected cell that needs a sum. A text that reads as no number needs a `PASS` with a
+  bound of zero or a correction that keeps its digits. A wider rule, which lets a proof read a
+  cell that an exact pass of its own proves, waits until a cell needs it. Each of the 49
+  corrections already in the records keeps its proof
+  (`test_the_gates_of_the_twelve_editions_pass_with_the_signed_cells`, and the gates of Table
+  P-1 and the obligation history). This settles follow-ups 2, 3 and 10 of pull request 119.
+  Design sections 3.2, 9 and 16.4.
+- **One test of Table P-1 changes its row for the rule above** (December 21, 2026).
+  `test_a_reviewed_amount_that_no_passing_check_reads_stops_nothing` nulls two readings of
+  FY2008 Q2, which left two corrected prior totals, Board of Pensions on page 39 and TOTAL ALL
+  FUNDS on page 40, with one sum, `all_funds_total`, that reads both. The new rule stops both, so
+  before the edit `uv run pytest -q tests/test_positions_checks.py` gave 1 failed and 43 passed.
+  The hub agreed to two edits. The test keeps every assertion and now reads `actual_other` of the
+  Zoning Code Commission with `zoning_code_commission_actual_general` and
+  `city_council_actual_other` nulled. Run under the gate of `69ad904` and under the new one, that
+  setup passed both times, with the cell a reviewed `Amount` and `MISSING_OPERAND` the only
+  outcome that reads it. `test_two_corrected_totals_that_only_one_sum_reads_do_not_prove_each_other`
+  keeps the old setup and requires the two findings. The plan's list of files gains
+  `tests/test_positions_checks.py`. The design does not change.
+- **A part no reader could read stops a sum that adds it if printed** (December 21, 2026, shape 1
+  of `docs/plans/fy2008-cash.md`). `PlusIfPrinted` left out every part with no value, so an
+  `Unreadable` part was left out as a blank one is, and the sum ran over a page value that no
+  reader could read. With the two totals of shape 2 and the null readings of FY2008 Q1 and Q2,
+  that gave four false failures, of 68.0, 4.7, 46.3 and 7.9, each the size of the part (fact 4 of
+  the plan). Such a part is now a missing operand, as it is under `Plus`. A blank part and an N/A
+  part are left out as before. Design sections 2.1 and 8.2, item 3.
+- **A cash total leaves out a line that prints nothing** (December 21, 2026, shape 2 of
+  `docs/plans/fy2008-cash.md`). `receipts_add_up` and `disbursements_add_up` summed the children
+  of TOTAL CASH RECEIPTS and TOTAL DISBURSEMENTS, so a month in which one line prints nothing was
+  never checked. Each is now a `ColumnSum` that adds the current year's line with `Plus` and the
+  lines under it with `PlusIfPrinted`, under the same id, columns, tolerance and severity. Over
+  the 74 cash editions published before this change, 14 results of `disbursements_add_up` and 120
+  of `receipts_add_up` go from `MISSING_OPERAND` to `PASS`, all in the ten scans from FY2008 Q3
+  to FY2010 Q4. The 948 and 842 that passed are equal in every field, and none fails
+  (`test_the_two_totals_run_where_a_line_prints_nothing`). The design names neither check, so it
+  does not change.
+- **The plan miscounted the rows that gain a check id** (December 21, 2026, clause F15 of
+  `docs/plans/fy2008-cash.md`). The clause said that 402 rows of the ten published scans differ in
+  `check_ids` and that 40 of them differ in `proof`. The plan's probe counted rows by the exact set
+  of fields that changed, and its log gives `"check_ids": 402` and `"proof | check_ids": 40`, two
+  sets that share no row. So 442 rows gain an id and 40 of them also change their proof. Over the
+  74 editions of the fixtures the build counted `{False: 402, True: 40}`, by whether the proof
+  changes. The hub agreed to correct the two sentences during the build. The code and the design do
+  not change.
+- **Two cells the owner signed keep their null readings** (December 21, 2026, decision 50). He
+  signed A056 as 5.8 and A107 as 27.6, where Textract read 5.6 and 27.0. Each sum that reads
+  either cell passes with his value and with Textract's, so the gate would stop each correction as
+  unproven (fact 5 of `docs/plans/fy2008-cash.md`). They wait for a rule for a reading no sum can
+  test, which has a plan of its own. Design section 16, decision 50.
+- **A `corrected` line of the QCMR tables stands on its record** (December 21, 2026, shape 6 of
+  `docs/plans/fy2008-cash.md`). A line of that kind had to hold the old text and the new in its
+  read, and no line had the kind. The blind read of A020 holds 48.8 where the owner reads 46.8, so
+  that test could not hold it. The line now names a record of its cell that gives its value, and
+  its read stays the blind reader's. Of the 164 null lines of the cells that gain a value, 144 go,
+  19 are `corrected` and A067 is an `old_misread`
+  (`test_a_corrected_line_stands_on_its_record`,
+  `test_the_lines_of_the_signed_cells_keep_their_blind_reads`). Design section 8.3.
+
 ## The calls the owner may overturn, in one list
 
 This list holds every call of step 8 that the owner may overturn, as the tree stands at the head of
@@ -1418,6 +1482,68 @@ built.
     place. Twelve null readings of O-2 and O-3 in FY2008 Q1 and Q2 still hold a point form, such
     as Pension's year-to-date actual `382.387.999` on FY2008 Q1's Table O-2, and each stays a
     null reading.
+
+### 5. Calls of the FY2008 cash cells (decision 50)
+
+`docs/plans/fy2008-cash.md` lists each of these but 101, 112, 113 and 114, which the build adds.
+
+100. **The gate asks more of a correction** (shape 0 of the plan). It refuses none that is in the
+    records.
+
+101. **A test of Table P-1 changes its row.** Shape 0 stops the two corrected totals that
+    `test_a_reviewed_amount_that_no_passing_check_reads_stops_nothing` left with one sum, so the
+    test reads another row with every assertion kept, and a new test requires the two stops. The
+    hub agreed to it during the build. Overturning the call takes shape 0 back, since the old
+    setup cannot pass under it.
+
+102. **The two cash totals leave out a line that prints nothing, and a line no reader could read
+    stops them** (shapes 1 and 2). The owner was not asked about either. They prove A152 and
+    A153, two corrected totals of FY2008 Q2, and they change the proof and the check ids of cells
+    in ten published scans. They change no value.
+
+103. **A cash correction is his reading, and its sum proves only that the scan's value is wrong.**
+    Between 3 and 13 values of one decimal pass in place of each of the 17 (fact 2). He was told
+    that a check proves these cells, and not this limit. For A020, A024, A060, A102, A109, A129
+    and A136 the blind read of December 20 holds the scan's digit and not his.
+
+104. **A056 and A107 keep their null readings**, though he signed both. They wait for the rule of
+    question 3.
+
+105. **P42 and P44 change a published table.** Table O-3 of FY2008 Q1 is released, so two blank rows
+    gain a value: 20,477,836, as the scan read it, and 110,066 where it read 110,086. The crop
+    draws P44's tens digit like an 8, and two exact sums give 110,066.
+
+106. **P09 is recorded though its table stays held.** It reaches no release file until Table O-2 of
+    FY2008 Q2 passes its gate.
+
+107. **A015 and A054 publish with the proof `unchecked`.** Each is a signed reading that confirms the
+    scan, and each sum that reads it misses an open cell.
+
+108. **A009, A013 and A063, which he left blank, differ from the old release**, which holds 11.6, 23.6
+    and 3.6 for them. The new release holds no value.
+
+109. **Ten signed values differ from the old release**: A020, A023, A024, A060, A067 and A075 of
+    FY2008 Q1, and A093, A102, A109 and A136 of FY2008 Q2. Each is his reading.
+
+110. **The May cell of Locally Generated Non-tax in FY2008 Q2 publishes 17.8**, as the scan read it,
+    while the evidence leans to 17.6 (question 2).
+
+111. **Total Current Revenue's Total in FY2008 Q2 stays 3,696.3** with no record of its own, and the
+    acknowledgment of the receipts total rests on it.
+
+112. **The words of the two acknowledgments are the build's**, as is their `reviewed_by`,
+    `fy2008-cash`, the plan's name. The owner said yes to both by their numbers. The build read each
+    operand on a 300 dpi crop of the Total column of page 68 before it wrote them.
+
+113. **The reasons of the 167 records are the build's words.** Each says what the build read on the
+    cell's crop of batch 1, and a correction names the sum the signed list names. Five say that the
+    crop does not settle a digit (A129, A136, A152, A153 and A156), and A144's and P44's say that it
+    draws another digit than his.
+
+114. **The lines of A030 and A129 are `corrected`.** Shape 6 says that the 17 cash corrections are,
+    and also that a line takes the first kind its facts bear out, which for both is `same_value`:
+    the old number is his and the read is the old text or the new. The build follows the first
+    sentence, so each line of a correction names its record. It changes no published value.
 
 ### The proposed corrections, and the null readings that name a number
 

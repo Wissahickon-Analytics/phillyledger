@@ -44,7 +44,6 @@
       "id": "qcmr_cash",
       "notes": [
         "Every check of the release compares cells within one edition. Comparisons across editions run at WARN and decide nothing.",
-        "FY2008 Q1 and Q2, the editions qcmr:2007-09-30:none and qcmr:2007-12-31:none, are withheld, so this release holds no row of them. Their cash pages are scans in which no reader could read many cells, and some of their checks have no result that holds every cell it needs, so those checks test nothing. They wait for a review.",
         "Rows with no value and no printed text, since the page prints the cell blank: 72."
       ],
       "rows": 1328,

@@ -1,12 +1,4 @@
 edition	row	column	page	old	new	value	review_id	prints	kind	note	read_by
-qcmr:2007-09-30:none	grid=balances|line=capital_improvement	m02	72	148.9	148,9		qcmr_2007_09_30_cash_balances_capital_improvement_m02	148.9	null_reading	ours publishes a null reading (S8-G, S8-H)	agent opus 2026-12-20
-qcmr:2007-09-30:none	grid=balances|line=total_fund_equity	m09	72	613.6	613.6		qcmr_2007_09_30_cash_balances_total_fund_equity_m09	613[.,]6	null_reading	ours publishes a null reading (S8-G, S8-H)	agent haiku 2026-12-20
-qcmr:2007-09-30:none	grid=balances|line=total_fund_equity	m12	72	549.1	549.1		qcmr_2007_09_30_cash_balances_total_fund_equity_m12	549.1	null_reading	ours publishes a null reading (S8-G, S8-H)	agent haiku 2026-12-20
-qcmr:2007-12-31:none	grid=balances|line=total_capital_funds	m12	69	96.1	96.1		qcmr_2007_12_31_cash_balances_total_capital_funds_m12	96.1	null_reading	ours publishes a null reading (S8-G, S8-H)	agent haiku 2026-12-20
-qcmr:2007-12-31:none	grid=balances|line=total_fund_equity	m01	69	662.1	662.1		qcmr_2007_12_31_cash_balances_total_fund_equity_m01	662.1	null_reading	ours publishes a null reading (S8-G, S8-H)	agent haiku 2026-12-20
-qcmr:2007-12-31:none	grid=balances|line=total_fund_equity	m04	69	499.5	499,5		qcmr_2007_12_31_cash_balances_total_fund_equity_m04	499.5	null_reading	ours publishes a null reading (S8-G, S8-H)	agent opus 2026-12-20
-qcmr:2007-12-31:none	grid=balances|line=total_fund_equity	m12	69	491.2	491,2		qcmr_2007_12_31_cash_balances_total_fund_equity_m12	491.2	null_reading	ours publishes a null reading (S8-G, S8-H)	agent opus 2026-12-20
-qcmr:2007-12-31:none	grid=balances|line=vehicle_rental_tax	m02	69	5.7	5.7		qcmr_2007_12_31_cash_balances_vehicle_rental_tax_m02	5.7	null_reading	ours publishes a null reading (S8-G, S8-H)	agent haiku 2026-12-20
 qcmr:2022-09-30:none	grid=balances|line=budget_stabilization_fund	m12	73	40.1	65.1	65.1		65.1	old_misread	the old FY2023 Q1 cash is another version of the report (fact 10)	agent haiku 2026-12-20
 qcmr:2022-09-30:none	grid=balances|line=capital_improvement	m07	73	281.8	408.9	408.9		408.9	old_misread	the old FY2023 Q1 cash is another version of the report (fact 10)	agent haiku 2026-12-20
 qcmr:2022-09-30:none	grid=balances|line=capital_improvement	m08	73	266.8	393.9	393.9		393.9	old_misread	the old FY2023 Q1 cash is another version of the report (fact 10)	agent haiku 2026-12-20

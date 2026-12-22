@@ -3,6 +3,7 @@ from dataclasses import replace
 from datetime import date
 from decimal import Decimal
 from functools import cache
+from hashlib import sha256
 from re import fullmatch
 
 import pytest
@@ -22,13 +23,14 @@ from tests.test_qcmr_cash import (
     pages_of,
     parsed_document,
     scan_document,
+    scan_table,
     table_of,
 )
 from tests.test_qcmr_obligations import edition_of, repo
 from tests.test_registry_data import versions
 
 from checkedtables import suggest
-from checkedtables.cells import Amount, Reading
+from checkedtables.cells import Amount, Reading, Unreadable
 from checkedtables.checks.dsl import (
     CellsEqual,
     Check,
@@ -40,14 +42,18 @@ from checkedtables.checks.dsl import (
     Kinds,
     PerOperand,
     Plus,
+    PlusIfPrinted,
     RowSum,
+    Term,
+    declare,
 )
-from checkedtables.checks.engine import Outcome, run_checks
+from checkedtables.checks.engine import Outcome, Result, run_checks
 from checkedtables.checks.report import render_text
+from checkedtables.kinds import UnreadableReason
 from checkedtables.lines import group_lines
 from checkedtables.records import CorrectedReading, correction_keeps_digits
 from checkedtables.suggest import Suggestion, suggest_checks
-from checkedtables.table import RowKey, RowKind, Severity
+from checkedtables.table import Additivity, Row, RowKey, RowKind, Severity, Table
 from checkedtables.words import Document, Word
 from datadesk.core.checks.run import CheckedEdition, check_all
 from datadesk.core.context import ParsedDocument
@@ -124,7 +130,7 @@ TEXT_STEMS = {f"qcmr_{run.edition.split(':')[1].replace('-', '_')}" for run in R
 # the ten of FY2010 Q4's revenue grid at 200 dpi a day later. In each the printed figures
 # disagree, and each acknowledgment's reason says what the crop prints.
 SCAN_ACKNOWLEDGED = {
-    "2007-12-31": 2,
+    "2007-12-31": 4,
     "2008-03-31": 1,
     "2008-12-31": 5,
     "2009-09-30": 2,
@@ -240,13 +246,19 @@ def test_the_scans_of_the_cash_pages_stop_unparsed_until_their_pages_are_read() 
         ]
 
 
-def test_the_cash_scans_pass_with_their_acks_but_fy2008_q1_and_q2() -> None:
-    documents = [
-        run_parse_job(job(run.edition, t), scan_document(run), context(run.edition, t))
-        for run in SCANS
-        for t in TABLES
-    ]
-    each = {edition.split(":")[1]: result for edition, result in checked_of(documents).items()}
+@cache
+def checked_scans() -> dict[str, CheckedEdition]:
+    return checked_of(
+        [
+            run_parse_job(job(run.edition, t), scan_document(run), context(run.edition, t))
+            for run in SCANS
+            for t in TABLES
+        ]
+    )
+
+
+def test_the_cash_scans_pass_with_their_acks() -> None:
+    each = {edition.split(":")[1]: result for edition, result in checked_scans().items()}
     assert len(each) == 26
     covered = {end: len(result.gate.covered) for end, result in each.items() if result.gate.covered}
     assert covered == SCAN_ACKNOWLEDGED
@@ -260,12 +272,7 @@ def test_the_cash_scans_pass_with_their_acks_but_fy2008_q1_and_q2() -> None:
         for failure in result.gate.blocking
     }
     assert blocking == set()
-    stopped = {
-        end: {finding.code for finding in result.gate.findings}
-        for end, result in each.items()
-        if not result.gate.passed
-    }
-    assert stopped == {"2007-09-30": {"check_all_missing"}, "2007-12-31": {"check_all_missing"}}
+    assert [end for end, result in each.items() if not result.gate.passed] == []
     revenue = {
         (failure.key.check_id, failure.key.row, failure.key.column, ack)
         for failure, ack in each["2010-06-30"].gate.covered
@@ -274,6 +281,202 @@ def test_the_cash_scans_pass_with_their_acks_but_fy2008_q1_and_q2() -> None:
     assert revenue == {(BUDGET, row, "budget", ack) for row, ack in UNDER_OVER_SUMS.items()}
     files = {file.stem for file in repo().acks if file.dataset == DATASET} - TEXT_STEMS
     assert files == {f"qcmr_{end.replace('-', '_')}" for end in SCAN_ACKNOWLEDGED}
+
+
+EDITIONS = (*BY_EDITION, *SCAN_BY_EDITION)
+PUBLISHED_74 = tuple(e for e in EDITIONS if e.split(":")[1] not in {"2007-09-30", "2007-12-31"})
+OF_CHILDREN = {
+    REVENUE: ChildrenSum("receipts_add_up", Kinds((RowKind.TOTAL,)), (*MONTH_COLUMNS, "total")),
+    EXPENSE: ChildrenSum(
+        "disbursements_add_up", Kinds((RowKind.TOTAL,)), (*MONTH_COLUMNS, "total")
+    ),
+}
+
+
+# What `other_results` gives on the code of a8c99ea, the commit this pull request starts from.
+OTHER_RESULTS = {
+    ("budget_adds_total_and_accruals", Outcome.FAIL): 30,
+    ("budget_adds_total_and_accruals", Outcome.PASS): 212,
+    ("carried_adds_appropriation_and_prior_year", Outcome.PASS): 20,
+    ("classes_add_up", Outcome.FAIL): 1,
+    ("classes_add_up", Outcome.PASS): 1_193,
+    ("closing_balance_adds_up", Outcome.PASS): 898,
+    ("closing_is_general", Outcome.FAIL): 3,
+    ("closing_is_general", Outcome.PASS): 885,
+    ("estimate_adds_total_and_accruals", Outcome.FAIL): 19,
+    ("estimate_adds_total_and_accruals", Outcome.PASS): 1_440,
+    ("funds_add_up", Outcome.PASS): 2_664,
+    ("lines_add_up", Outcome.FAIL): 26,
+    ("lines_add_up", Outcome.PASS): 1_134,
+    ("months_add_to_total", Outcome.FAIL): 1,
+    ("months_add_to_total", Outcome.MISSING_OPERAND): 34,
+    ("months_add_to_total", Outcome.PASS): 2_082,
+    ("opens_at_last_close", Outcome.PASS): 814,
+    ("year_closes_in_june", Outcome.PASS): 10,
+    ("year_opens_in_july", Outcome.PASS): 10,
+}
+OTHER_RESULTS_SHA256 = "67aa667aea89589577c42d1f84b854bfabc9e02aed2a3ee0a235d56c0acb8fcb"
+
+
+def cash_table(edition: str, table: str) -> Table:
+    return (scan_table if edition in SCAN_BY_EDITION else table_of)(edition, table)
+
+
+def cash_checks(edition: str, table: str) -> CheckSet:
+    era = cash_table(edition, table).era
+    return entry(table).checks_for(era, context(edition, table).period)
+
+
+def total_check(edition: str, table: str) -> ColumnSum:
+    (check,) = (c for c in cash_checks(edition, table).checks if c.id == OF_CHILDREN[table].id)
+    assert isinstance(check, ColumnSum), check
+    return check
+
+
+def results_of(built: Table, checks: CheckSet) -> list[Result]:
+    report = run_checks([built], [checks])
+    return [r for r in report.results if r.key.check_id == OF_CHILDREN[built.id.name].id]
+
+
+def with_unread(built: Table, line: Row) -> Table:
+    cell = Unreadable("7.o", line.label_words, UnreadableReason.NOT_A_NUMBER)
+    unread = replace(line, cells=(cell,) * len(line.cells))
+    return replace(built, rows=tuple(unread if row is line else row for row in built.rows))
+
+
+def rows_named(term: Term, built: Table) -> list[Row]:
+    assert isinstance(term.rows, Keys), term
+    return [row for row in built.rows if row.key in term.rows.keys]
+
+
+def test_the_parts_of_the_two_totals_are_the_table_s_own_children() -> None:
+    assert len(EDITIONS) == 76
+    for edition in EDITIONS:
+        for table in OF_CHILDREN:
+            built = cash_table(edition, table)
+            check = total_check(edition, table)
+            named = [row for term in check.terms for row in rows_named(term, built)]
+            summed = {Additivity.ADDITIVE, Additivity.COMPONENT}
+            assert [row.key for row in named] == [
+                row.key for row in built.children(check.total) if row.additivity in summed
+            ], (edition, table)
+
+
+def test_a_total_waits_for_a_line_no_reader_could_read() -> None:
+    hidden: Counter[str] = Counter()
+    for edition in EDITIONS:
+        for table in OF_CHILDREN:
+            built = cash_table(edition, table)
+            check = total_check(edition, table)
+            checks = replace(cash_checks(edition, table), checks=(check,))
+            lines = [row for term in check.terms for row in rows_named(term, built)]
+            columns = [column.name for column in built.columns]
+            unread = {
+                column
+                for row in lines
+                for column, cell in zip(columns, row.cells, strict=True)
+                if isinstance(cell, Unreadable)
+            }
+            for result in results_of(built, checks):
+                if result.key.column in unread:
+                    assert result.outcome is Outcome.MISSING_OPERAND, (edition, result.key)
+            for line in lines:
+                outcomes = {r.outcome for r in results_of(with_unread(built, line), checks)}
+                assert outcomes == {Outcome.MISSING_OPERAND}, (edition, line.key)
+                hidden[check.id] += 1
+    assert hidden == {"disbursements_add_up": 230, "receipts_add_up": 192}
+
+
+def test_the_two_totals_run_where_a_line_prints_nothing() -> None:
+    outcomes: Counter[tuple[str, Outcome]] = Counter()
+    gained = set()
+    for edition in PUBLISHED_74:
+        for table, of_children in OF_CHILDREN.items():
+            built = cash_table(edition, table)
+            before = results_of(built, declare(table, PER_NUMBER).add(of_children))
+            after = {r.key: r for r in results_of(built, cash_checks(edition, table))}
+            assert [result.key for result in before] == list(after), (edition, table)
+            for old in before:
+                new = after[old.key]
+                outcomes[of_children.id, old.outcome] += 1
+                if old.outcome is Outcome.PASS:
+                    assert new == old, (edition, old.key)
+                    continue
+                gained.add(edition.split(":")[1])
+                assert (old.outcome, new.outcome) == (Outcome.MISSING_OPERAND, Outcome.PASS)
+                assert (new.total, new.severity) == (old.total, old.severity), (edition, old.key)
+                assert new.parts == tuple(p for p in old.parts if p.value is not None)
+    assert len(PUBLISHED_74) == 74
+    assert outcomes == {
+        ("disbursements_add_up", Outcome.PASS): 948,
+        ("disbursements_add_up", Outcome.MISSING_OPERAND): 14,
+        ("receipts_add_up", Outcome.PASS): 842,
+        ("receipts_add_up", Outcome.MISSING_OPERAND): 120,
+    }
+    assert sorted(gained) == [
+        "2008-03-31",
+        "2008-06-30",
+        "2008-09-30",
+        "2008-12-31",
+        "2009-03-31",
+        "2009-06-30",
+        "2009-09-30",
+        "2009-12-31",
+        "2010-03-31",
+        "2010-06-30",
+    ]
+
+
+def text_of(result: Result) -> str:
+    key = result.key
+    instance = (key.doc_sha256, key.check_id, key.table, key.row, key.column)
+    found = (result.outcome, result.severity, result.residual, result.bound)
+    operands = (
+        (each.table, each.row, each.column, each.page, each.value, each.cell, each.evidence)
+        for each in (result.total, *result.parts)
+    )
+    fields = (*instance, *found, *(field for operand in operands for field in operand))
+    return "\t".join(str(field) for field in fields) + "\n"
+
+
+def other_results() -> tuple[Counter[tuple[str, Outcome]], str]:
+    totals = {check.id for check in OF_CHILDREN.values()}
+    checked = {**checked_50(), **checked_scans()}
+    others = [
+        result
+        for edition in PUBLISHED_74
+        for result in checked[edition].report.results
+        if result.key.check_id not in totals
+    ]
+    counts = Counter((result.key.check_id, result.outcome) for result in others)
+    return counts, sha256("".join(text_of(result) for result in others).encode()).hexdigest()
+
+
+def test_no_other_result_of_a_published_edition_changes() -> None:
+    counts, digest = other_results()
+    assert counts == OTHER_RESULTS
+    assert digest == OTHER_RESULTS_SHA256
+
+
+def test_no_part_that_adds_if_printed_is_unreadable_in_a_published_edition() -> None:
+    terms = 0
+    for edition in PUBLISHED_74:
+        for table in TABLES:
+            built = cash_table(edition, table)
+            for check in cash_checks(edition, table).checks:
+                for term in check.terms if isinstance(check, ColumnSum) else ():
+                    if not isinstance(term, PlusIfPrinted):
+                        continue
+                    assert isinstance(check, ColumnSum)
+                    terms += 1
+                    unread = [
+                        (row.key, column.name)
+                        for row in rows_named(term, built)
+                        for column, cell in zip(built.columns, row.cells, strict=True)
+                        if column.name in check.columns and isinstance(cell, Unreadable)
+                    ]
+                    assert unread == [], (edition, check.id)
+    assert terms == 3 * len(PUBLISHED_74)
 
 
 def fy2010_q4_documents() -> list[ParsedDocument]:

@@ -1,9 +1,10 @@
 import importlib.util
 import re
 from collections import Counter
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 from decimal import Decimal
+from hashlib import sha256
 from itertools import product, takewhile
 from pathlib import Path
 from typing import assert_never
@@ -11,6 +12,7 @@ from typing import assert_never
 import pytest
 from packages.checkedtables.tests.ink import cell_refs
 from packages.datadesk.tests.fixtures.o3 import CANARY_RUN as O3_CANARY_RUN
+from tests.test_fy2008_cash_cells import OPEN, recorded
 from tests.test_p1_pages import fixture_page, stem
 from tests.test_positions_checks import repo
 from tests.test_positions_names import (
@@ -56,11 +58,11 @@ from tests.test_qcmr_names import (
 from tests.test_qcmr_names import repo as qcmr_repo
 from tests.test_registry_data import versions
 
-from checkedtables.cells import Cell
+from checkedtables.cells import Amount, Cell
 from checkedtables.checks.dsl import ChildrenSum, Keys, RowSum, declare
 from checkedtables.checks.engine import CellKind, Outcome, Result, run_checks
 from checkedtables.lines import page_lines
-from checkedtables.records import CorrectedReading, ReviewedReading
+from checkedtables.records import CellReading, CorrectedReading, ReviewedReading
 from checkedtables.refs import Box
 from checkedtables.table import RowKey, Table
 from checkedtables.text import normalize_space
@@ -276,9 +278,18 @@ def test_a_crop_that_misses_its_cell_is_refused() -> None:
 
 
 # P1's lines and rules of the three QCMR tables (shape 18 of docs/plans/step-08.md).
-LINE_KINDS = {"null_reading": 171, "old_misread": 89, "same_value": 8, "withheld": 11}
-LINE_READERS = {"agent haiku 2026-12-20": 204, "agent opus 2026-12-20": 75}
+LINE_KINDS = {
+    "null_reading": 7,
+    "corrected": 19,
+    "old_misread": 90,
+    "same_value": 8,
+    "withheld": 11,
+}
+LINE_READERS = {"agent haiku 2026-12-20": 117, "agent opus 2026-12-20": 18}
 OPUS_EDITIONS = frozenset({"qcmr:2007-09-30:none", "qcmr:2007-12-31:none"})
+# The sha256 of the key, old text, new text, read and reader of the 25 lines of the signed cells
+# that shape 6 of docs/plans/fy2008-cash.md keeps, at 69ad904.
+BLIND_READS = "451c91d1c95edebb65a8fdf6938190f5a61b4d720027d8ad6667abf4d308f32d"
 RULE_KINDS = {
     "old_lacks",
     "ours_lacks",
@@ -318,6 +329,17 @@ def null_readings() -> dict[str, ReviewedReading]:
     }
 
 
+def named_values() -> dict[str, CellReading]:
+    """The records whose value a named reader gives: a correction, or a signed reading."""
+    signed = {cell.record_id for cell in recorded().values()}
+    return {
+        reading.id: reading
+        for file in qcmr_repo().records.files
+        for reading in file.readings
+        if isinstance(reading, CorrectedReading) or reading.id in signed
+    }
+
+
 def old_numbers() -> dict[Key, Decimal | None]:
     index = Rules(rule_lines())
     found: dict[Key, Decimal | None] = {}
@@ -330,7 +352,7 @@ def old_numbers() -> dict[Key, Decimal | None]:
 
 
 def assert_line_claims(
-    line: CellLine, readings: dict[str, ReviewedReading], old: Decimal | None
+    line: CellLine, readings: Mapping[str, CellReading], old: Decimal | None
 ) -> None:
     assert line.page > 0 and line.note, line
     if line.kind == "withheld":
@@ -349,6 +371,7 @@ def assert_line_claims(
         case "null_reading":
             reading = readings.get(line.review)
             assert line.value is None and reading is not None, f"no null reading: {line}"
+            assert reading.reading is None, f"the reading holds a value: {line}"
             table, edition, _, _ = line.key
             held = (reading.table, reading.page, reading.seen, reading.doc_sha256)
             assert held == (table, line.page, line.new, versions()[edition].sha256), line
@@ -358,8 +381,18 @@ def assert_line_claims(
                 old is None or number_of(text) != old for text in texts
             )
             assert misses, f"the read holds the old number: {line}"
-        case _:
-            assert len(texts) > 1 and {line.old, line.new} <= texts, line
+        case "corrected":
+            record = readings.get(line.review)
+            assert record is not None and record.reading, f"no record gives a value: {line}"
+            table, edition, row, column = line.key
+            held = (record.table, record.page, record.seen, record.doc_sha256)
+            place = (table, line.page, line.new, versions()[edition].sha256)
+            assert held == place, f"the record is of another cell: {line}"
+            assert number_of(record.reading) == line.value, f"the record gives another: {line}"
+            tables = tables_of([document_of(table, edition)])
+            cell = cell_of(tables[(table, edition)], row, column)
+            assert isinstance(cell, Amount), line
+            assert cell.review_id == record.id, f"the record is of another cell: {line}"
 
 
 def test_each_qcmr_line_prints_what_its_kind_claims() -> None:
@@ -367,13 +400,13 @@ def test_each_qcmr_line_prints_what_its_kind_claims() -> None:
     readings = null_readings()
     numbers = old_numbers()
     for key, line in lines.items():
-        assert_line_claims(line, readings, numbers.get(key))
+        assert_line_claims(line, {**readings, **named_values()}, numbers.get(key))
     assert Counter(line.kind for line in lines.values()) == LINE_KINDS
     assert Counter(line.read_by for line in lines.values()) == LINE_READERS
     assert {key for key, line in lines.items() if line.read_by.startswith("agent opus")} <= {
         key
         for key, line in lines.items()
-        if line.kind == "null_reading" and key[0] in CASH and key[1] in OPUS_EDITIONS
+        if line.review and key[0] in CASH and key[1] in OPUS_EDITIONS
     }
     named = {line.review: line.key[0] for line in lines.values() if line.kind == "null_reading"}
     assert {name for name, table in named.items() if table in CASH} == {
@@ -418,6 +451,39 @@ def test_a_qcmr_line_whose_read_does_not_bear_out_its_kind_is_refused() -> None:
         assert_line_claims(line, readings, numbers.get(line.key))
         with pytest.raises(AssertionError, match=refusal):
             assert_line_claims(replace(line, **changed), readings, old)
+
+
+def test_a_corrected_line_stands_on_its_record() -> None:
+    lines = {line.review: line for line in cell_lines().values() if line.kind == "corrected"}
+    assert len(lines) == LINE_KINDS["corrected"]
+    records = named_values()
+    names = {
+        sheet: cell.record_id for sheet, cell in recorded().items() if sheet in {"A020", "A109"}
+    }
+    a020, a109 = lines[names["A020"]], lines[names["A109"]]
+    twin = replace(records[a020.review], id=a109.review)
+    for line, changed, held, refusal in (
+        (a020, {"value": Decimal("48.8")}, records, "the record gives another"),
+        (a109, {"review": ""}, records, "no record gives a value"),
+        (a109, {}, null_readings(), "no record gives a value"),
+        (a020, {"review": a109.review}, records, "the record is of another cell"),
+        (a020, {"review": a109.review}, {a109.review: twin}, "the record is of another cell"),
+    ):
+        assert_line_claims(line, records, None)
+        with pytest.raises(AssertionError, match=refusal):
+            assert_line_claims(replace(line, **changed), held, None)
+
+
+def test_the_lines_of_the_signed_cells_keep_their_blind_reads() -> None:
+    signed = {cell.record_id for cell in recorded().values()} | set(OPEN.values())
+    reads = sorted(
+        (*line.key, line.old, line.new, line.prints, line.read_by)
+        for line in cell_lines().values()
+        if line.review in signed
+    )
+    assert len(reads) == 25
+    text = "".join("\t".join(each) + "\n" for each in reads)
+    assert sha256(text.encode()).hexdigest() == BLIND_READS
 
 
 def test_each_qcmr_line_names_one_crop_of_its_cell_in_the_city_s_file() -> None:

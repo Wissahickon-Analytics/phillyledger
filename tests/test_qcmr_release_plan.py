@@ -42,9 +42,8 @@ P1, BIB, CASH = "qcmr_positions", "bib_obligation_history", "qcmr_cash"
 PUBLISHED = (P1, BIB)
 NEW = (CASH, OBLIGATIONS, PERSONAL_SERVICES)
 DATASETS = tuple(sorted((*PUBLISHED, *NEW)))
-# Decision 48: the five gates of the FY2008 Q1 and Q2 scans that stop, of 323. The fixtures hold
-# four of them, since Table O-3 of FY2008 Q2 has no word fixture. What stops each is pinned by
-# test_the_cash_scans_pass_with_their_acks_but_fy2008_q1_and_q2 in tests/test_cash_checks.py,
+# Decision 50 leaves three of the five gates of decision 48 held, of 323. The fixtures hold two of
+# them, since Table O-3 of FY2008 Q2 has no word fixture. What stops each is pinned by
 # test_the_scans_of_table_o2_pass_with_their_acknowledgments_but_fy2008_q1_and_q2 in
 # tests/test_obligations_checks.py, and SCAN_STOPS in tests/test_held_reports.py.
 HELD = BLOCKED | HELD_BLOCKED
@@ -133,7 +132,7 @@ def test_every_edition_of_every_dataset_releases() -> None:
     assert Counter(d for (d, _), passes in gates(checked).items() if passes) == {
         P1: 76,
         BIB: 19,
-        CASH: 74,
+        CASH: 76,
         OBLIGATIONS: 74,
         PERSONAL_SERVICES: 75,
     }
@@ -142,12 +141,12 @@ def test_every_edition_of_every_dataset_releases() -> None:
     assert_the_published_datasets_keep_their_files_and_the_new_ones_are_added(release)
 
 
-def test_every_edition_of_the_fixtures_releases_but_the_four_held_gates() -> None:
+def test_every_edition_of_the_fixtures_releases_but_the_two_held_gates() -> None:
     checked = corpus(fixture_checked())
     assert Counter(d for (d, _), passes in gates(checked).items() if passes) == {
         P1: 76,
         BIB: 19,
-        CASH: 74,
+        CASH: 76,
         OBLIGATIONS: 74,
         PERSONAL_SERVICES: 13,
     }

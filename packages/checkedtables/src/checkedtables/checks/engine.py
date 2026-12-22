@@ -459,8 +459,10 @@ def _column_sums(check: ColumnSum, tables: Sequence[Table]) -> Iterable[_Instanc
 def _term_parts(term: Term, table: Table, column: str, check: ColumnSum) -> tuple[_Part, ...]:
     """Read the rows one term selects, less the total row, each with the term's sign.
 
-    A `PlusIfPrinted` row with no value is dropped, never a missing operand (QCASH-Q43), and so
-    are an N/A cell of a row that `na_excluded` names and a blank cell of a sparse column.
+    A `PlusIfPrinted` row with no value is dropped, never a missing operand (QCASH-Q43), unless
+    its cell is `Unreadable`: the page prints a value there that no reader could read, so the sum
+    waits for it as it does under `Plus`. An N/A cell of a row that `na_excluded` names and a
+    blank cell of a sparse column are dropped too.
     """
     match term:
         case Plus() | PlusIfPrinted():
@@ -474,7 +476,11 @@ def _term_parts(term: Term, table: Table, column: str, check: ColumnSum) -> tupl
     return tuple(
         (operand, sign)
         for operand in operands
-        if (operand.value is not None or not isinstance(term, PlusIfPrinted))
+        if (
+            operand.value is not None
+            or operand.cell is CellKind.UNREADABLE
+            or not isinstance(term, PlusIfPrinted)
+        )
         and not _excluded(operand, check.na_excluded)
         and not _sparse_blank(operand, (table,))
     )
@@ -743,7 +749,7 @@ def _sparse_blank(operand: Operand, tables: Sequence[Table]) -> bool:
     """Return whether an operand is a blank cell of a column its table declares sparse (fact 12).
 
     Such a cell holds nothing, so a `RowSum`, a `ColumnSum` or a `ChildrenSum` leaves it out as
-    `PlusIfPrinted` leaves out a row.
+    `PlusIfPrinted` leaves out a row that prints nothing.
     """
     if operand.cell is not CellKind.BLANK:
         return False
