@@ -860,6 +860,13 @@ to `docs/plans/step-08.md`.
   outcome that reads it. `test_two_corrected_totals_that_only_one_sum_reads_do_not_prove_each_other`
   keeps the old setup and requires the two findings. The plan's list of files gains
   `tests/test_positions_checks.py`. The design does not change.
+- **A part no reader could read stops a sum that adds it if printed** (December 21, 2026, shape 1
+  of `docs/plans/fy2008-cash.md`). `PlusIfPrinted` left out every part with no value, so an
+  `Unreadable` part was left out as a blank one is, and the sum ran over a page value that no
+  reader could read. With the two totals of shape 2 and the null readings of FY2008 Q1 and Q2,
+  that gave four false failures, of 68.0, 4.7, 46.3 and 7.9, each the size of the part (fact 4 of
+  the plan). Such a part is now a missing operand, as it is under `Plus`. A blank part and an N/A
+  part are left out as before. Design sections 2.1 and 8.2, item 3.
 
 ## The calls the owner may overturn, in one list
 

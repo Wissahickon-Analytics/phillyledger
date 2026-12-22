@@ -300,6 +300,15 @@ def test_a_plus_if_printed_part_with_no_value_is_dropped() -> None:
     assert (printed.outcome, rows_of(printed)) == (Outcome.PASS, [key("a"), key("b")])
 
 
+@pytest.mark.parametrize("printed", ["5", "7"], ids=["its_other_parts_add", "they_do_not"])
+def test_an_unreadable_part_that_adds_if_printed_is_a_missing_operand(printed: str) -> None:
+    check = column_sum(Plus(Keys((key("a"),))), PlusIfPrinted(Keys((key("b"),))))
+    unread = Unreadable("2.o", WORDS, UnreadableReason.NOT_A_NUMBER)
+    result = only(check, table(root(n(printed)), row("a", n("5")), row("b", unread)))
+    assert (result.outcome, result.residual) == (Outcome.MISSING_OPERAND, None)
+    assert rows_of(result) == [key("a"), key("b")]
+
+
 def sparse(rows: Table, name: str) -> Table:
     columns = tuple(
         replace(column, density=Density.SPARSE) if column.name == name else column

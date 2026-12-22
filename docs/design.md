@@ -1004,7 +1004,8 @@ class Minus:
 
 @dataclass(frozen=True, slots=True)
 class PlusIfPrinted:
-    rows: RowSel                   # a missing operand is dropped, never a failure (TRANS)
+    rows: RowSel                   # an operand with no value is dropped (TRANS), but an
+                                   # Unreadable one is missing, as under Plus
 
 
 Term = Plus | Minus | PlusIfPrinted
@@ -5942,10 +5943,11 @@ that passed in every edition. The owner promotes one by changing its severity in
    one of its own children. A test asserts it for every selector (change 1, R1, R2).
 3. Operands. `Amount` gives its printed value. `Dash(ZERO)` gives 0. Everything else gives no
    value. An N/A operand whose row key is in `na_excluded` is dropped. A `PlusIfPrinted` operand
-   with no value is dropped. A blank cell of a column its table declares sparse is dropped from
-   a `RowSum`, a `ColumnSum` and a `ChildrenSum` (step 8, S8-A and S8-D). `ChildrenSum` sums
-   children whose additivity is `ADDITIVE` or `COMPONENT`; `AdditiveRows` selects `ADDITIVE`
-   only.
+   with no value is dropped unless its cell is `Unreadable`: the page prints a value there that
+   no reader could read, so it is a missing operand (shape 1 of `docs/plans/fy2008-cash.md`). A
+   blank cell of a column its table declares sparse is dropped from a `RowSum`, a `ColumnSum`
+   and a `ChildrenSum` (step 8, S8-A and S8-D). `ChildrenSum` sums children whose additivity is
+   `ADDITIVE` or `COMPONENT`; `AdditiveRows` selects `ADDITIVE` only.
 4. `FirstPresent` resolves once per table: the first listed column the table printed. Its last
    column must be required, so it always resolves. A table that prints none of them gives the
    check no instance.
