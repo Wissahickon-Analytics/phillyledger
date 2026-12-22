@@ -99,6 +99,11 @@ SCAN_STOPS = {
     for page in (26, 27, 31)
 }
 
+# The one gate of Table O-3 that stops, and the sha256 of what `render_text` gave of it at
+# 12f0be8. The plan of that gate changes it.
+O3_HELD = "qcmr:2007-12-31:none"
+O3_HELD_GATE = "a2f5beecfe1b7922b8f7ad41758a29e99013631039cf029225512b444caf8b49"
+
 
 def held_reports(
     span: tuple[str, str], runs: tuple[P1Run, ...]
@@ -301,6 +306,20 @@ def test_each_held_report_gives_table_o3() -> None:
     }
     assert sorted(blocked) == ["qcmr:2007-12-31:none"], blocked
     assert sum(len(each.gate.covered) for each in checked) == 108
+
+
+@pytest.mark.enable_socket
+def test_the_held_gate_of_table_o3_prints_what_it_printed() -> None:
+    version = versions()[O3_HELD]
+    job = ParseJob(version.sha256, qcmr_personal_services.TABLE, ())
+    document = run_parse_job(job, held_o3_scans()[O3_HELD], parse_context(job, repo()))
+    (gated,) = (
+        each
+        for each in check_all([document], repo())
+        if each.dataset == qcmr_personal_services.TABLE and each.version == version
+    )
+    printed = render_text(gated.report, gated.gate)
+    assert sha256(printed.encode()).hexdigest() == O3_HELD_GATE, printed
 
 
 @pytest.mark.enable_socket

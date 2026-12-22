@@ -2,6 +2,7 @@ from collections import Counter
 from dataclasses import replace
 from decimal import Decimal
 from functools import cache
+from hashlib import sha256
 
 from packages.datadesk.tests.fixtures.o2 import RUNS
 from packages.datadesk.tests.fixtures.scans import RUNS as SCANS
@@ -72,6 +73,13 @@ SCAN_UNREAD = {
     ("2007-12-31", "projection_vs_target", RowKey.of(dept="phl_finance_indemnities")),
     ("2007-12-31", "ytd_variance", RowKey.of(dept="phl_dept_fleet_vehicle_lease_purchase")),
     ("2007-12-31", "ytd_variance", RowKey.of(dept="phl_dept_public_property_space_rentals")),
+}
+
+# The sha256 of what `render_text` gave of the two gates that stop at 12f0be8. The plan of each
+# held gate changes its own.
+HELD_GATES = {
+    "qcmr:2007-09-30:none": "e9ef6dbcad0e7d5ae9f97d096b43552a0d95607c87cf9e2cbeb14ac8e135eff4",
+    "qcmr:2007-12-31:none": "f5868feca3df2c2e8c3ff9df3e7f7c2081230fd818ee42071694330b233a4bab",
 }
 
 
@@ -237,6 +245,16 @@ def test_the_scans_of_table_o2_pass_with_their_acknowledgments_but_fy2008_q1_and
     ]
     files = {file.stem for file in repo().acks if file.dataset == DATASET} - TEXT_STEMS
     assert files == {f"qcmr_{end.replace('-', '_')}" for end in SCAN_ACKNOWLEDGED}
+
+
+def test_the_held_gates_of_table_o2_print_what_they_printed() -> None:
+    every = check_all([scan_document(edition) for edition in HELD_GATES], repo())
+    printed = {
+        each.version.edition.id(): sha256(render_text(each.report, each.gate).encode()).hexdigest()
+        for each in every
+        if each.dataset == DATASET and each.version.edition.id() in HELD_GATES
+    }
+    assert printed == HELD_GATES
 
 
 def moved(table: Table, row: RowKey, column: str, value: Decimal) -> Table:
