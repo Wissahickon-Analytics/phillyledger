@@ -147,8 +147,7 @@ class ReleaseRow:
         The first and last day the column covers in this edition, both included.
     reading : Reading
         Whether the number was read from its words, from a reviewed reading, or from a named
-        reader's correction of a look-alike digit or of a point before the first digit
-        (decisions 36 and 41).
+        reader's correction of what a scan's words print (decisions 36, 41 and 49).
     review_id : str or None
         The reading or correction that gave the number, or the reading that accepted the cell
         as null.

@@ -44,12 +44,13 @@ BLANK_ROWS = (
 BLANK_COLUMNS = ("projection_vs_adopted", "projection_vs_target")
 TEXT_STEMS = {f"qcmr_{run.edition.split(':')[1].replace('-', '_')}" for run in RUNS}
 # S8-G drew each failing sum of the scans at 300 dpi on December 18, 2026. In each the printed
-# figures disagree, and each acknowledgment's reason says what the crop prints.
+# figures disagree, and each acknowledgment's reason says what the crop prints. FY2009 Q2's
+# fourth is the variance total that the owner's 0 of December 21, 2026 lets run (decision 49).
 SCAN_ACKNOWLEDGED = {
     "2007-09-30": 3,
     "2008-03-31": 2,
     "2008-09-30": 20,
-    "2008-12-31": 3,
+    "2008-12-31": 4,
     "2009-03-31": 7,
     "2009-06-30": 7,
     "2009-12-31": 1,

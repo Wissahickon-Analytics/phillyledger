@@ -37,8 +37,6 @@ _CONFUSABLES = (
     ("q", "0"),
     ("&", "6"),
 )
-LOOK_ALIKE_DIGITS = ("5", "6", "8")
-_LEAD_POINT = compile(r"\.(?=[0-9])")
 _NUMBER = compile(
     r"(?!.*\$.*\$)\$?(?:(?P<open>\()|(?P<minus>[" + _MINUS + r"]))?\$?"
     r"(?P<digits>(?:0|[1-9][0-9]{0,2}(?:,[0-9]{3})*|[1-9][0-9]*)(?:\.[0-9]+)?)%?(?(open)\))"
@@ -362,45 +360,81 @@ def prints_confusable(seen: str) -> bool:
 
 
 def correction_ok(seen: str, reading: str) -> bool:
-    """Return whether a correction changes only look-alike digits or a lead point of a scan's cell.
+    """Return whether a named reader may read a scan's cell as the number `reading` gives.
 
-    A scan whose ink fills a glyph can make the digits of `LOOK_ALIKE_DIGITS` look alike, so a
-    named reader may read one of them as another (decision 36, design section 16.4). A speck
-    low before a number can also reach OCR as a point joined to it, as ".1,816,142" on page 73
-    of the FY2014 Budget in Brief (BIB-Q66), so the reader may drop one point that `seen`
-    prints before its first digit (decision 41). Unlike a reviewed reading, it adds no point
-    and no sign, which clauses 4 and 5 of section 16.2 let a reading add. The rule cannot tell
-    a speck from a point the page prints, so the sums that read the cell prove it (section
-    16.4, clause 4).
+    A scan can fill a glyph with ink, read a printed 0 as a comma or a letter, or read a comma
+    as a point, so a person who looks at the page may read its one number word, or its one
+    glyph, as another number (decisions 36, 41 and 49, design section 16.4). Unlike a reviewed
+    reading, a correction may change a digit, and the sums that read the cell then prove it,
+    unless it keeps every digit OCR saw (`keeps_digits`, section 16.4, clause 4). It never
+    changes a sign that a number word prints and never confirms what OCR read.
 
     Parameters
     ----------
     seen : str
-        What OCR returns inside the record's box, less the mark words that end an `Amount`.
+        What OCR returns inside the record's box, with the mark words that end it.
     reading : str
         What the reader reads on the rendered page.
 
     Returns
     -------
     bool
-        True when `seen`, less one ``.`` that stands first and directly before a digit, and
-        `reading` read as one signed number through the reader of `lex_cell`, the two numbers
-        have one sign, one exponent and as many digits, each place holds one digit or two
-        look-alikes, and at least one place differs or that lead point was dropped. So "63" to
-        "53", "1,766" to "1,756", ".1,816,142" to "1,816,142" and ".63" to "53" pass, and "63"
-        to "43", "63" to "5.3", "63" to "-53", "6B" to "58", "1.816" to "1816", "..1" to "1"
-        and "-.63" to "-63" fail.
+        True when each of four rules holds. `reading` reads as one signed number through the
+        reader of `lex_cell`. `seen`, less the mark words that end it, is one number word, as
+        clause 2 of the reading rule tells one, or one glyph alone, so a label word, a font
+        code and two amounts in one cell take none (VAL, "Two count cells in one lane"). For
+        a number word, `reading` has the sign the word prints. When the word, less the mark
+        glyphs that end it, reads as a number through the same reader, `reading` is another
+        number. So "63" to "43", "t" to "0", "(5,678)‡" to "(5,688)" and "(4.920)" to
+        "(4,920)" pass, and "63" to "63", "1*" to "1", "(63)" to "63", "Bob" to "808" and
+        "12 345" to "12,345" fail.
     """
-    lead_point = _LEAD_POINT.match(seen) is not None
-    before, after = _read_number(seen[1:] if lead_point else seen), _read_number(reading)
-    if before is None or after is None:
+    after, word = _read_number(reading), _ending_unmarked(seen)
+    signed = _one_word_sign(word)
+    if after is None or (signed is None and len(word) != 1):
         return False
-    old, new = before.as_tuple(), after.as_tuple()
-    if (old.sign, old.exponent, len(old.digits)) != (new.sign, new.exponent, len(new.digits)):
+    if signed is not None and after.is_signed() is not signed:
         return False
-    swapped = [f"{a}{b}" for a, b in zip(old.digits, new.digits, strict=True) if a != b]
-    changed = bool(swapped) or lead_point
-    return changed and all(set(pair) <= set(LOOK_ALIKE_DIGITS) for pair in swapped)
+    before = _read_number(word.rstrip(_MARKS))
+    return before is None or before != after
+
+
+def keeps_digits(seen: str, reading: str) -> bool:
+    """Return whether a correction keeps every digit and the sign of what OCR saw.
+
+    Such a correction changes only a point, a comma or a confusable letter, so in a column
+    that declares its decimals its digits leave one value, and it needs no passing sum (design
+    section 16.4, clause 4). `assemble` holds its reading to those decimals.
+
+    Returns
+    -------
+    bool
+        True when `seen`, less the mark words that end it, is one number word or one OCR
+        confusable alone, such as ``D`` for 0 (decision 34 reads a lone ``O`` so in a plain
+        reading), `digits_kept` holds, and `reading` reads as one signed number with the sign
+        the word prints, and no sign for a confusable alone. So "(4.920)" to "(4,920)",
+        "9.1,145" to "91,145" and "D" to "0" keep their digits, and "63" to "53", "t" to "0",
+        "Bob" to "808" and "408,491,218 1,234" to "4084912181234" do not.
+    """
+    after, word = _read_number(reading), _ending_unmarked(seen)
+    signed = _one_word_sign(word)
+    if signed is None and (len(word) != 1 or word not in _CONFUSABLE_GLYPHS):
+        return False
+    return after is not None and digits_kept(seen, reading) and after.is_signed() is bool(signed)
+
+
+def _ending_unmarked(seen: str) -> str:
+    """Return `seen` less the mark words that end it, keeping its first word."""
+    words = seen.split(" ")
+    while len(words) > 1 and _MARK_WORD.fullmatch(words[-1]):
+        words.pop()
+    return " ".join(words)
+
+
+def _one_word_sign(word: str) -> bool | None:
+    """Return whether one number word prints a sign, or None when `word` is no one number word."""
+    shaped = None if " " in word else _number_words(word)
+    return shaped[1] if shaped is not None and len(shaped[0]) == 1 else None
 
 
 def _number_words(seen: str) -> tuple[tuple[str, ...], bool] | None:

@@ -20,9 +20,11 @@ from checkedtables.records import (
     EveryRow,
     ReviewedReading,
     apply_reading,
+    correction_keeps_digits,
     floored,
     pinnable,
     reading_for,
+    seen_value,
 )
 from checkedtables.refs import Box, Sha256, WordRef
 from checkedtables.table import Finding, Severity
@@ -835,7 +837,12 @@ def test_only_an_amount_or_an_unreadable_cell_takes_a_correction() -> None:
 
 
 def test_a_correction_of_an_unreadable_cell_that_fails_its_rule_is_refused() -> None:
-    for text, reading in (("6B", "58"), (".1,816,142", "1,816,143"), (".63", ".63")):
+    for text, reading in (
+        ("Bob", "808"),
+        ("408,491,218 1,234", "4084912181234"),
+        (".63", ".63"),
+        ("63%", "63"),
+    ):
         page, cell_words = cash_row(text)
         cell = lex_cell(cell_words, COUNT, OCR)
         assert isinstance(cell, Unreadable), text
@@ -869,9 +876,98 @@ def test_a_correction_whose_box_or_seen_is_off_is_stale() -> None:
         assert_finding(found, "stale_reading", "c1", kind="correction")
 
 
-def test_a_correction_that_changes_another_digit_is_refused() -> None:
-    for reading in ("43", "63", "530", "5.3", "-53", "(53)", "5B"):
+def test_a_correction_that_changes_another_digit_is_applied() -> None:
+    for text, reading, value in (
+        ("63", "43", Decimal(43)),
+        ("63", "530", Decimal(530)),
+        ("63", "5.3", Decimal("5.3")),
+        ("4", "0", Decimal(0)),
+        ("13,553", "13,563", Decimal(13563)),
+        ("t", "0", Decimal(0)),
+        ("6B", "58", Decimal(58)),
+    ):
+        result = corrected(text, reading)
+        assert isinstance(result, Amount), (text, reading, result)
+        assert (result.printed, result.text, result.reading) == (value, text, Reading.CORRECTED)
+    for reading in ("63", "-53", "(53)", "5B"):
         assert_finding(corrected("63", reading), "reading_refused", "c1", kind="correction")
+
+
+def test_a_correction_that_confirms_an_amount_with_a_mark_is_refused() -> None:
+    for text, reading in (("1*", "1"), ("1,234 *", "1,234"), ("(5,678)\u2021", "(5,678)")):
+        page, cell_words = cash_row(text)
+        cell = lex_cell(cell_words, COUNT, OCR)
+        assert isinstance(cell, Amount) and cell.marks, (text, cell)
+        record = correction(text, reading, cell_words)
+        assert reading_for(cell_words, page.words, OCR, (record,)) == record
+        found = apply_reading(cell, cell_words, OCR, record)
+        assert_finding(found, "reading_refused", "c1", kind="correction")
+
+
+def test_a_correction_that_changes_the_sign_of_an_amount_is_refused() -> None:
+    for text, reading in (("(5,678)\u2021", "5,678"), ("5,678 *", "(5,688)"), ("(63)", "53")):
+        _, cell_words = cash_row(text)
+        cell = lex_cell(cell_words, COUNT, OCR)
+        assert isinstance(cell, Amount), (text, cell)
+        found = apply_reading(cell, cell_words, OCR, correction(text, reading, cell_words))
+        assert_finding(found, "reading_refused", "c1", kind="correction")
+
+
+def test_a_correction_that_confirms_the_number_an_earlier_record_gave_is_refused() -> None:
+    _, cell_words = cash_row("63")
+    cell = corrected("63", "53")
+    assert isinstance(cell, Amount)
+    assert (cell.text, cell.printed) == ("63", Decimal(53))
+    found = apply_reading(cell, cell_words, OCR, correction("63", "53", cell_words))
+    assert_finding(found, "reading_refused", "c1", kind="correction")
+
+
+def test_a_correction_that_changes_the_sign_an_earlier_record_gave_is_refused() -> None:
+    _, cell_words = cash_row("63")
+    cell = reviewed("63", "-63", COUNT)
+    assert isinstance(cell, Amount)
+    assert (cell.text, cell.printed) == ("63", Decimal(-63))
+    found = apply_reading(cell, cell_words, OCR, correction("63", "53", cell_words))
+    assert_finding(found, "reading_refused", "c1", kind="correction")
+
+
+def test_seen_value_reads_a_cell_less_a_mark_with_no_space() -> None:
+    for text, reading, value, seen in (
+        ("(5,678)\u2021", "(5,688)", Decimal(-5688), Decimal(-5678)),
+        ("242,096 *", "242,098", Decimal(242098), Decimal(242096)),
+        ("13,553\xb9", "13,563", Decimal(13563), Decimal(13553)),
+    ):
+        result = corrected(text, reading)
+        assert isinstance(result, Amount), (text, result)
+        assert result.printed == value, text
+        assert seen_value(result) == seen, text
+
+
+def test_a_corrected_amount_tells_whether_it_keeps_its_digits() -> None:
+    for text, reading, keeps in (
+        ("(4.920)\u2021", "(4,920)", True),
+        ("4.524 *", "4,524", True),
+        ("(55.000)", "(55,000)", True),
+        ("12.037.221", "12,037,221", True),
+        ("D", "0", True),
+        ("4", "0", False),
+        ("13,553", "13,563", False),
+        ("(5,678)\u2021", "(5,688)", False),
+        ("63 *", "53", False),
+    ):
+        _, cell_words = cash_row(text)
+        cell = lex_cell(cell_words, MONEY, OCR)
+        result = apply_reading(cell, cell_words, OCR, correction(text, reading, cell_words))
+        assert isinstance(result, Amount), (text, result)
+        assert correction_keeps_digits(result) is keeps, (text, reading)
+    _, cell_words = cash_row("1,234")
+    direct = lex_cell(cell_words, MONEY, OCR)
+    assert isinstance(direct, Amount)
+    reviewed_cell = apply_reading(direct, cell_words, OCR, record("1,234", "1234", cell_words))
+    assert isinstance(reviewed_cell, Amount)
+    for uncorrected in (direct, reviewed_cell):
+        with pytest.raises(ValueError, match="corrected"):
+            correction_keeps_digits(uncorrected)
 
 
 def test_a_reading_and_a_correction_on_one_cell_are_duplicates() -> None:

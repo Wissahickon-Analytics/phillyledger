@@ -702,6 +702,14 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
     `unpinned_value` findings, since its records hold no reading of Table O-3. 62 open failures of
     BLOCK checks: 13 `departments_add_up` on page 32, the TOTAL GENERAL FUND rows, 14
     `projection_vs_adopted`, 15 `projection_vs_target` and 20 `ytd_variance`.
+  - A correction and a sum with a tolerance (December 21, 2026, decision 49, risk 1 of
+    `docs/plans/signed-scan-cells.md`). A correction may now read any number a sum proves, and
+    a cash sum of `PerOperand` allows up to 0.65, so one `PASS` can hold two readings of one
+    cell. A correction that changes a digit still stands on a `PASS` that the value OCR read
+    fails under the check's strict bound, and one that keeps its digits needs a `PASS` in a
+    cash column, which declares no decimals. The plan of the FY2008 cash cells decides what
+    such a `PASS` proves before it writes a cash correction. No check with a tolerance reads
+    any of the 43 signed cells (`test_no_check_that_reads_a_signed_cell_has_a_tolerance`).
 - **A page of entities over time, a note for the step 13 plan** (December 20, 2026, S8-J, from
   "Notes this plan leaves" of `docs/plans/step-08.md`). On December 15, 2026 the owner asked
   whether a page that shows entities over time, their fiscal years and the gaps would help. It was

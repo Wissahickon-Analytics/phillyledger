@@ -178,25 +178,29 @@ seen = "o"
 reading = "0"
 reason = "The crop prints 0; Textract read it as the letter o."
 
-[[reading]]
+[[correction]]
 id = "qcmr_2010_09_30_o2_public_health_environmental_protection_services_projection_vs_adopted"
 doc_sha256 = "b701e9ab971463f78596f5af73643181c9e2ee6564c11e2fd841d9001a8bd592"
 table = "qcmr_obligations"
 page = 22
 box = [603.89, 308.06, 630.45, 313.36]
-source = "ocr"
 seen = "2.853,000"
-reason = "The crop prints the italic digits 2 853 000 with a low tailless dot after the 2 and a tailed comma before 000, and since Textract read that dot as a point, which a reading may not move or drop, the cell takes a null reading."
+reading = "2,853,000"
+reason = "The crop shows 2.853,000 as drawn: its first separator is a speck at the foot of the digits with no tail to be seen, in a column that prints whole numbers, where Textract read the same. As 2,853,000, the checks components_add_up of dept=phl_dept_public_health in projection_vs_adopted and projection_vs_adopted of dept=phl_dept_public_health|line=environmental_protection_services in projection_vs_adopted pass. Asked on December 21, 2026 \"Do you sign off on the 43 corrections, with the 5 left blank?\", the owner answered \"Yes, sign off on the 43\" (docs/plans/signed-scan-cells.md)."
+read_by = "owner"
+read_on = 2026-12-21
 
-[[reading]]
+[[correction]]
 id = "qcmr_2010_09_30_o2_public_health_administration_and_support_svcs_projection"
 doc_sha256 = "b701e9ab971463f78596f5af73643181c9e2ee6564c11e2fd841d9001a8bd592"
 table = "qcmr_obligations"
 page = 22
 box = [547.21, 314.98, 576.27, 320.15]
-source = "ocr"
 seen = "11.186,792"
-reason = "The crop prints the italic digits 11 186 792 with a low tailless dot after 11 and a tailed comma before 792, and since Textract read that dot as a point, which a reading may not move or drop, the cell takes a null reading."
+reading = "11,186,792"
+reason = "The crop shows 11.186,792 as drawn: its first separator is a faint speck with no tail to be seen, in a column that prints whole numbers, where Textract read the same. As 11,186,792, the checks components_add_up of dept=phl_dept_public_health in projection, projection_vs_adopted of dept=phl_dept_public_health|line=administration_and_support_svcs in projection_vs_adopted and projection_vs_target of dept=phl_dept_public_health|line=administration_and_support_svcs in projection_vs_target pass. Asked on December 21, 2026 \"Do you sign off on the 43 corrections, with the 5 left blank?\", the owner answered \"Yes, sign off on the 43\" (docs/plans/signed-scan-cells.md)."
+read_by = "owner"
+read_on = 2026-12-21
 
 [[reading]]
 id = "qcmr_2010_09_30_o2_streets_engineering_design_and_surveying_projection_vs_adopted"
@@ -803,15 +807,17 @@ seen = "o"
 reading = "0"
 reason = "The crop prints 0; Textract read it as the letter o."
 
-[[reading]]
+[[correction]]
 id = "qcmr_2010_09_30_o3_first_judicial_district_common_pleas_court_overtime_projection_vs_target"
 doc_sha256 = "b701e9ab971463f78596f5af73643181c9e2ee6564c11e2fd841d9001a8bd592"
 table = "qcmr_personal_services"
 page = 26
 box = [714.33, 350.36, 733.66, 356.36]
-source = "ocr"
 seen = "(4.920)"
-reason = "Textract read (4.920), which reads as no value, since Table O-3 prints whole numbers and the point stands where a comma groups thousands. A blind reader, who did not see Textract's text, read (4.920) too, with a point. A reading of (4.920) would publish a thousandth of the value, and a reading may not turn the point into a comma. The cell takes a null reading."
+reading = "(4,920)"
+reason = "The crop shows (4.920) as drawn: the separator after the 4 is a point with no tail to be seen, in a column that prints whole numbers, where Textract read the same. As (4,920), the checks parent_is_sub_blocks of metric=overtime|section=phl_dept_first_judicial_district in projection_vs_target at WARN and projection_vs_target of line=common_pleas_court|metric=overtime|section=phl_dept_first_judicial_district in projection_vs_target pass. Asked on December 21, 2026 \"Do you sign off on the 43 corrections, with the 5 left blank?\", the owner answered \"Yes, sign off on the 43\" (docs/plans/signed-scan-cells.md)."
+read_by = "owner"
+read_on = 2026-12-21
 
 [[reading]]
 id = "qcmr_2010_09_30_o3_first_judicial_district_office_of_court_administrator_positions_ytd_actual"
@@ -824,15 +830,17 @@ seen = "219"
 reading = "219"
 reason = "The crop prints 219, as Textract read."
 
-[[reading]]
+[[correction]]
 id = "qcmr_2010_09_30_o3_first_judicial_district_office_of_court_administrator_class_100_ytd_variance"
 doc_sha256 = "b701e9ab971463f78596f5af73643181c9e2ee6564c11e2fd841d9001a8bd592"
 table = "qcmr_personal_services"
 page = 26
 box = [447.33, 392.25, 473.86, 398.47]
-source = "ocr"
 seen = "(198.254)"
-reason = "Textract read (198.254), which reads as no value, since Table O-3 prints whole numbers and the point stands where a comma groups thousands. A blind reader, who did not see Textract's text, read (198.254) too, with a point. A reading of (198.254) would publish a thousandth of the value, and a reading may not turn the point into a comma. The cell takes a null reading."
+reading = "(198,254)"
+reason = "The crop shows (198.254) as drawn: the separator after the 8 is a small mark with no tail to be seen, in a column that prints whole numbers, where Textract read the same. As (198,254), the checks parent_is_sub_blocks of metric=class_100|section=phl_dept_first_judicial_district in ytd_variance at WARN and ytd_variance of line=office_of_court_administrator|metric=class_100|section=phl_dept_first_judicial_district in ytd_variance pass. Asked on December 21, 2026 \"Do you sign off on the 43 corrections, with the 5 left blank?\", the owner answered \"Yes, sign off on the 43\" (docs/plans/signed-scan-cells.md)."
+read_by = "owner"
+read_on = 2026-12-21
 
 [[reading]]
 id = "qcmr_2010_09_30_o3_human_services_administration_and_management_positions_projection_vs_target"
@@ -845,25 +853,29 @@ seen = "O"
 reading = "0"
 reason = "The crop prints 0; Textract read it as the letter O."
 
-[[reading]]
+[[correction]]
 id = "qcmr_2010_09_30_o3_human_services_administration_and_management_overtime_projection_vs_adopted"
 doc_sha256 = "b701e9ab971463f78596f5af73643181c9e2ee6564c11e2fd841d9001a8bd592"
 table = "qcmr_personal_services"
 page = 27
 box = [661.33, 350.52, 684.33, 356.62]
-source = "ocr"
 seen = "(31.474)"
-reason = "Textract read (31.474), which reads as no value, since Table O-3 prints whole numbers and the point stands where a comma groups thousands. A blind reader, who did not see Textract's text, read (31.474) too, with a point. A reading of (31.474) would publish a thousandth of the value, and a reading may not turn the point into a comma. The cell takes a null reading."
+reading = "(31,474)"
+reason = "The crop shows (31.474) as drawn: the separator is a point with no tail to be seen, in a column that prints whole numbers, where Textract read the same. As (31,474), the checks parent_is_sub_blocks of metric=overtime|section=phl_dept_human_services in projection_vs_adopted at WARN and projection_vs_adopted of line=administration_and_management|metric=overtime|section=phl_dept_human_services in projection_vs_adopted pass. Asked on December 21, 2026 \"Do you sign off on the 43 corrections, with the 5 left blank?\", the owner answered \"Yes, sign off on the 43\" (docs/plans/signed-scan-cells.md)."
+read_by = "owner"
+read_on = 2026-12-21
 
-[[reading]]
+[[correction]]
 id = "qcmr_2010_09_30_o3_human_services_performance_management_and_accountability_class_100_projection_vs_target"
 doc_sha256 = "b701e9ab971463f78596f5af73643181c9e2ee6564c11e2fd841d9001a8bd592"
 table = "qcmr_personal_services"
 page = 27
 box = [716.65, 392.76, 739.50, 398.48]
-source = "ocr"
 seen = "(55.000)"
-reason = "Textract read (55.000), which reads as no value, since Table O-3 prints whole numbers and the point stands where a comma groups thousands. A blind reader, who did not see Textract's text, read (55.000) too, with a point. A reading of (55.000) would publish a thousandth of the value, and a reading may not turn the point into a comma. The cell takes a null reading."
+reading = "(55,000)"
+reason = "The crop shows (55.000) as drawn: the separator is a point with no tail to be seen, in a column that prints whole numbers, where Textract read the same. As (55,000), the check projection_vs_target of line=performance_management_and_accountability|metric=class_100|section=phl_dept_human_services in projection_vs_target passes. The check parent_is_sub_blocks of metric=class_100|section=phl_dept_human_services in projection_vs_target at WARN fails by 655000, as the same sum of that block does at WARN in 8 of its other 10 columns (fact 6 of docs/plans/signed-scan-cells.md). Asked on December 21, 2026 \"Do you sign off on the 43 corrections, with the 5 left blank?\", the owner answered \"Yes, sign off on the 43\" (docs/plans/signed-scan-cells.md)."
+read_by = "owner"
+read_on = 2026-12-21
 
 [[reading]]
 id = "qcmr_2010_09_30_o3_human_services_juvenile_justice_services_overtime_projection_vs_adopted"
@@ -876,15 +888,17 @@ seen = "O"
 reading = "0"
 reason = "The crop prints 0; Textract read it as the letter O."
 
-[[reading]]
+[[correction]]
 id = "qcmr_2010_09_30_o3_human_services_community_based_prevention_services_overtime_projection_vs_target"
 doc_sha256 = "b701e9ab971463f78596f5af73643181c9e2ee6564c11e2fd841d9001a8bd592"
 table = "qcmr_personal_services"
 page = 28
 box = [718.52, 192.98, 737.75, 198.31]
-source = "ocr"
 seen = "24.101"
-reason = "Textract read 24.101, which reads as no value, since Table O-3 prints whole numbers and the point stands where a comma groups thousands. A blind reader, who did not see Textract's text, read 24.101 too, with a point. A reading of 24.101 would publish a thousandth of the value, and a reading may not turn the point into a comma. The cell takes a null reading."
+reading = "24,101"
+reason = "The crop shows 24.101 as drawn: the separator is a point with no tail to be seen, in a column that prints whole numbers, where Textract read the same. As 24,101, the checks parent_is_sub_blocks of metric=overtime|section=phl_dept_human_services in projection_vs_target at WARN and projection_vs_target of line=community_based_prevention_services|metric=overtime|section=phl_dept_human_services in projection_vs_target pass. Asked on December 21, 2026 \"Do you sign off on the 43 corrections, with the 5 left blank?\", the owner answered \"Yes, sign off on the 43\" (docs/plans/signed-scan-cells.md)."
+read_by = "owner"
+read_on = 2026-12-21
 
 [[reading]]
 id = "qcmr_2010_09_30_o3_office_of_the_inspector_general_positions_actual_fy1"
@@ -1048,17 +1062,20 @@ page = 33
 box = [667.55, 258.15, 683.09, 263.24]
 source = "ocr"
 seen = "6,604"
-reason = "Textract read 6,604. A blind reader, who did not see Textract's text, read 6.604, with a point where Textract read a comma of 6,604. A reading of 6.604 would publish a thousandth of the value, and the build records no comma that no reader saw. The crop cannot settle Textract's 6,604, and no passing exact check pins it."
+reading = "6,604"
+reason = "The crop shows 6,604, its separator a comma with a very short tail, where Textract read the same. As 6,604, the checks parent_is_sub_blocks of metric=overtime|section=phl_dept_streets in projection_vs_adopted at WARN and projection_vs_adopted of line=street_lighting|metric=overtime|section=phl_dept_streets in projection_vs_adopted pass. Asked on December 21, 2026 \"Do you sign off on the 43 corrections, with the 5 left blank?\", the owner answered \"Yes, sign off on the 43\" (docs/plans/signed-scan-cells.md)."
 
-[[reading]]
+[[correction]]
 id = "qcmr_2010_09_30_o3_streets_street_lighting_overtime_projection"
 doc_sha256 = "b701e9ab971463f78596f5af73643181c9e2ee6564c11e2fd841d9001a8bd592"
 table = "qcmr_personal_services"
 page = 33
 box = [609.33, 258.26, 627.96, 263.34]
-source = "ocr"
 seen = "77.766"
-reason = "Textract read 77.766, which reads as no value, since Table O-3 prints whole numbers and the point stands where a comma groups thousands. A blind reader, who did not see Textract's text, read 77.766 too, with a point. A reading of 77.766 would publish a thousandth of the value, and a reading may not turn the point into a comma. The cell takes a null reading."
+reading = "77,766"
+reason = "The crop shows 77.766 as drawn: the separator is a point with no tail to be seen, in a column that prints whole numbers, where Textract read the same. As 77,766, the checks parent_is_sub_blocks of metric=overtime|section=phl_dept_streets in projection at WARN, projection_vs_adopted of line=street_lighting|metric=overtime|section=phl_dept_streets in projection_vs_adopted and projection_vs_target of line=street_lighting|metric=overtime|section=phl_dept_streets in projection_vs_target pass. Asked on December 21, 2026 \"Do you sign off on the 43 corrections, with the 5 left blank?\", the owner answered \"Yes, sign off on the 43\" (docs/plans/signed-scan-cells.md)."
+read_by = "owner"
+read_on = 2026-12-21
 
 [[reading]]
 id = "qcmr_2010_09_30_o3_streets_traffic_engineering_class_100_actual_fy3"
@@ -1079,7 +1096,8 @@ page = 33
 box = [210.82, 319.55, 233.23, 325.02]
 source = "ocr"
 seen = "350,988"
-reason = "Textract read 350,988. A blind reader, who did not see Textract's text, read 350.988, with a point where Textract read a comma of 350,988. A reading of 350.988 would publish a thousandth of the value, and the build records no comma that no reader saw. The crop cannot settle Textract's 350,988, and no passing exact check pins it."
+reading = "350,988"
+reason = "The crop shows 350,988, its separator a comma with a faint tail apart from its dot, where Textract read the same. As 350,988, the check parent_is_sub_blocks of metric=overtime|section=phl_dept_streets in actual_fy3 at WARN passes. Asked on December 21, 2026 \"Do you sign off on the 43 corrections, with the 5 left blank?\", the owner answered \"Yes, sign off on the 43\" (docs/plans/signed-scan-cells.md)."
 
 [[note]]
 id = "qcmr_2010_09_30_o3_law_overtime_projection_vs_adopted_blank"

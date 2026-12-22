@@ -8,7 +8,13 @@ from typing import assert_never
 
 from checkedtables.cells import Amount, Cell, Dash, NotApplicable, Reading, Unreadable
 from checkedtables.kinds import DashMeaning, SourceKind, UnreadableReason
-from checkedtables.lex import _read_number, correction_ok, prints_confusable, transliteration_ok
+from checkedtables.lex import (
+    _read_number,
+    correction_ok,
+    keeps_digits,
+    prints_confusable,
+    transliteration_ok,
+)
 from checkedtables.refs import Box, Sha256
 from checkedtables.table import Finding, RowKey, Severity
 from checkedtables.words import Word
@@ -80,12 +86,13 @@ class ReviewedReading:
 
 @dataclass(frozen=True, slots=True)
 class CorrectedReading:
-    """A named person's reading of a cell on a scan whose ink fill makes two digits look alike.
+    """A named person's reading of a scanned cell as a number that OCR did not read.
 
     It is a record of its own, never a field of a `ReviewedReading`, so a plain reading still
     cannot change a digit (decision 36, design section 16.4). It reads OCR words alone, so it
-    has no source, and `correction_ok` limits it to the digits of `LOOK_ALIKE_DIGITS` and to one
-    point that OCR read before the first digit (decision 41).
+    has no source. `correction_ok` limits it to one number word or one glyph, read as another
+    number with the word's sign (decisions 41 and 49), and a sum must prove it unless it keeps
+    every digit OCR saw in a column that declares its decimals (`correction_keeps_digits`).
 
     Attributes
     ----------
@@ -104,7 +111,8 @@ class CorrectedReading:
     reading : str
         What the reader reads on the rendered page, such as "53". Never null.
     reason : str
-        Why the reader reads it so: the filled glyph and the sum that then holds. Never blank.
+        Why the reader reads it so: what the page shows and the sums that then hold. Never
+        blank.
     read_by : str
         The person who read the page, such as "owner". Never blank.
     read_on : date
@@ -326,20 +334,43 @@ def seen_value(amount: Amount) -> Decimal | None:
     """Return the number that the words of a read cell give, before its record changed it.
 
     A corrected `Amount` keeps the text OCR returned and prints the reader's number. This
-    reads that text, less the mark words that end it, through the reader of `lex_cell`, and
-    gives it the sign of the number the cell prints. So a sum can be tried with the value OCR
-    read, and pass only for the right digits (shape 9 of the step 8 plan). None when the text is
-    no one number, such as ".1,816,142" with a speck before its first digit (BIB-Q66).
+    reads that text, less each mark that ends it, with a space before it or none, through the
+    reader of `lex_cell`, and gives it the sign of the number the cell prints. So "(5,678)‡"
+    gives -5,678, and a sum can be tried with the value OCR read, and pass only for the right
+    digits (shape 9 of the step 8 plan). None when the text is no one number, such as
+    ".1,816,142" with a speck before its first digit (BIB-Q66).
     """
-    number = _read_number(_without_mark_words(amount.text, amount.marks))
+    number = _read_number(_without_marks(amount.text, amount.marks))
     return None if number is None else number.copy_sign(amount.printed)
 
 
-def _without_mark_words(text: str, marks: Sequence[str]) -> str:
+def correction_keeps_digits(amount: Amount) -> bool:
+    """Return whether a corrected `Amount` keeps every digit and the sign of the words OCR read.
+
+    It gives `keeps_digits` of the cell's text less each mark that ends it, as `seen_value`
+    reads it, and the number the cell prints, so ``(55.000)`` read as -55,000 keeps its
+    digits. The gate needs no passing sum for such a cell in a column that declares its
+    decimals (design section 16.4, clause 4).
+
+    Raises
+    ------
+    ValueError
+        When the `Amount` is not corrected, a bug of the caller.
+    """
+    if amount.reading is not Reading.CORRECTED:
+        raise ValueError(f"the cell {amount.text!r} is {amount.reading}, not corrected")
+    return keeps_digits(_without_marks(amount.text, amount.marks), f"{amount.printed:f}")
+
+
+def _without_marks(text: str, marks: Sequence[str]) -> str:
+    """Return a cell's text less each of its marks that ends it, after a space or with none."""
     for mark in reversed(marks):
-        if not text.endswith(f" {mark}"):
+        if text.endswith(f" {mark}"):
+            text = text.removesuffix(f" {mark}")
+        elif text.endswith(mark):
+            text = text.removesuffix(mark)
+        else:
             break
-        text = text.removesuffix(f" {mark}")
     return text
 
 
@@ -353,19 +384,20 @@ def apply_reading(
     alone, its box must hold each of the cell's words on its file and page, and the cell's text
     must equal its `seen`, so a record never puts its value on another cell's words (68-4).
 
-    Then a reading of None accepts the cell as null. Any other reading must pass the tests of
-    design section 16.2 that step 7 builds, on the cell's text less the mark words that end an
-    `Amount`, such as a small raised footnote digit. Clause 6: on a text layer that text holds
-    no OCR confusable glyph. Clause 8: on an OCR page, a reading that reads as the very number
-    an `Amount` already prints, with an equal ``as_tuple()``, confirms it. Clauses 1 to 5:
-    otherwise `transliteration_ok` must pass. Clause 8 on a text layer waits for step 8, which
-    settles whether clause 6 still applies to it (decision 18). No column format applies, so
-    "29.18" reads in a one-decimal column, and `assemble` makes the tests that need the column.
+    Then a reading of None accepts the cell as null. Any other reading must pass the tests of design
+    section 16.2 that step 7 builds, on the cell's text less each mark that ends an `Amount`, with a
+    space before it or none, such as a small raised footnote digit or a ``‡``. Clause 6: on a text
+    layer that text holds no OCR confusable glyph. Clause 8: on an OCR page, a reading that reads as
+    the very number an `Amount` already prints, with an equal ``as_tuple()``, confirms it. Clauses 1
+    to 5: otherwise `transliteration_ok` must pass. Clause 8 on a text layer waits for step 8, which
+    settles whether clause 6 still applies to it (decision 18). No column format applies, so "29.18"
+    reads in a one-decimal column, and `assemble` makes the tests that need the column.
 
-    A correction must pass `correction_ok` on the same kept text, so it changes look-alike
-    digits, or drops one point that OCR read before the first digit, and nothing else (decisions
-    36 and 41, design section 16.4). An `Unreadable` cell takes it as an `Amount` does, so
-    ".1,816,142", which lexes as "grouping", reads as 1,816,142 (BIB-Q66).
+    A correction must pass `correction_ok` on the same text, so it reads one number word or one
+    glyph as another number with the word's sign (decisions 36, 41 and 49, design section 16.4). On
+    an `Amount` its number must also differ from the number the cell prints and keep its sign. An
+    `Unreadable` cell takes it as an `Amount` does, so ".1,816,142", which lexes as "grouping",
+    reads as 1,816,142 (BIB-Q66).
 
     Parameters
     ----------
@@ -392,7 +424,8 @@ def apply_reading(
         takes the place of the cell in two cases. "stale_reading" means the cell is not the one
         the record was written for. "reading_refused" means the cell takes no such record, or
         the reading fails clause 6, or confirms no number and fails `transliteration_ok`, or
-        the correction fails `correction_ok`.
+        the correction fails `correction_ok`, or confirms the number of an `Amount` or changes
+        its sign.
 
     Raises
     ------
@@ -438,7 +471,7 @@ def _reviewed(
         reason = cell.reason if isinstance(cell, Unreadable) else UnreadableReason.REVIEWED_NULL
         return Unreadable(cell.text, cell.words, reason, reading.id)
     marks = cell.marks if isinstance(cell, Amount) else ()
-    kept = _without_mark_words(cell.text, marks)
+    kept = _without_marks(cell.text, marks)
     number = _read_number(reading.reading)
     if source is SourceKind.TEXT_LAYER and prints_confusable(kept):
         message = f"the text layer prints {kept!r} with a letter that OCR confuses for a digit"
@@ -466,10 +499,15 @@ def _corrected(
     if (stale := _stale(cell, words, source, reading)) is not None:
         return stale
     marks = cell.marks if isinstance(cell, Amount) else ()
-    kept = _without_mark_words(cell.text, marks)
+    kept = _without_marks(cell.text, marks)
     number = _read_number(reading.reading)
     if number is None or not correction_ok(kept, reading.reading):
-        message = f"{reading.reading!r} changes more of {kept!r} than look-alike digits"
+        message = f"{reading.reading!r} reads {kept!r} as no other number with its sign"
+        return _finding("reading_refused", reading, message)
+    if isinstance(cell, Amount) and (
+        number == cell.printed or number.is_signed() is not cell.printed.is_signed()
+    ):
+        message = f"{reading.reading!r} keeps the number of {kept!r} or changes its sign"
         return _finding("reading_refused", reading, message)
     return Amount(
         number, cell.text, cell.words, SourceKind.OCR, Reading.CORRECTED, reading.id, marks

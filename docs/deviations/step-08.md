@@ -818,6 +818,22 @@ to `docs/plans/step-08.md`.
   `ytd_variance`) and 17 `parent_is_sub_blocks` at WARN. `CASH_HELD` and the golden manifest,
   rebuilt with the command of `docs/progress.md`, carry the new words. The note of
   `qcmr_obligations` stays. The design does not change.
+- **A correction reads any number a sum proves, or keeps the digits OCR saw** (December 21,
+  2026, decision 49, `docs/plans/signed-scan-cells.md`). The owner signed 43 of the 51 proposed
+  cells of Tables O-2 and O-3, and 34 of them fell outside both of decision 36's rules (fact 1
+  of the plan). `correction_ok` now takes one number word, or one glyph alone, read as another
+  number with the sign the word prints, and never confirms what OCR read. `keeps_digits` tells
+  a correction that changes no digit, and the gate lets such a cell go with no passing sum in a
+  column that declares its decimals, where `assemble` now refuses a correction whose decimals
+  are not its column's. A failing `WARN` sum stops a corrected part only when no exact pass
+  proves it. The 38 corrections and 5 readings replace their null readings, and the
+  acknowledgment `qcmr-obligations-fy2009-q2-total-general-fund-ytd-variance` covers the
+  variance total that P04's 0 lets run, one off as its target total is. The held run at the
+  head of the build gives 23 of the 24 gates of the 12 editions passing, O-2 of FY2008 Q1
+  stopping with the 30 findings it has at `6cfc661`, every result that reads a signed cell at
+  bound 0, and the proofs `acknowledged` for P04, `unchecked` for P45 and P46 and `arithmetic`
+  for the other 40. The manifest note on corrected rows takes the words of shape 6. Design
+  sections 2.1, 3.1, 3.2, 3.3, 9, 12.1 and 16.4.
 
 ## The calls the owner may overturn, in one list
 
@@ -1361,12 +1377,59 @@ the four folders that "The sheets" names.
     with no finding, and `CANARY_RUN` keeps them apart from the runs whose counts the O-3 suites pin.
     Overturning the call serves the canary Table O-3 of FY2026 Q3 alone. S8-J.
 
+### 4. Calls of the 43 signed cells (decision 49)
+
+The plan `docs/plans/signed-scan-cells.md` lists the first six, and the build adds the last two.
+Each changes what a release holds, and the first release that holds the 43 follows the one as
+built.
+
+92. **The acknowledgment of fact 5.** P04 publishes only with
+    `qcmr-obligations-fy2009-q2-total-general-fund-ytd-variance`. Without it P04 keeps its null
+    reading and FY2009 Q2 publishes as before. Its reason and its `reviewed_by`,
+    `signed-scan-cells` in place of a stage's id, are the build's.
+
+93. **Five of the 43 are readings and not corrections.** P38, P39, P49, P50 and P51 read the
+    text Textract read, so each is a `[[reading]]` with `source = "ocr"`, and a correction never
+    confirms what OCR read.
+
+94. **The 43 follow the release as built.** They could wait in one release with it.
+
+95. **The decimals test of shape 2 and the declared columns of shape 3.** They let a correction
+    that keeps its digits go without a sum, and the owner was not asked about them. A passing
+    `BLOCK` check of bound 0 reads 21 of the 24 such cells all the same, and none reads P45, P46
+    or P47.
+
+96. **A confusable alone.** A correction may read a `B`, a `D` or a `Q` that stands alone as
+    the digit it stands for with no sum. Decision 34 covered a lone `O` in a plain reading. P05,
+    P11, P14 and P45 read so, and no passing check reads P45.
+
+97. **The words of the manifest note** on corrected rows, which every release with one prints:
+    "Rows whose value a named reader read on the page in place of the scan's words, so printed
+    holds those words, reading is corrected and review_id names the record". O-2 counts 10 such
+    rows, O-3 28 and Table P-1 10.
+
+98. **The reasons of the 43 records are the build's words.** Each says what the crop of its
+    sign-off sheet shows, as the build read sheets `signoff_a.png` to `signoff_n.png`, names each
+    passing check that reads the cell by check, row and column, says why a failing one does not
+    stop it, and quotes the owner's question and answer.
+
+99. **Call 42 stands for the point forms the owner did not see.** Every point form among the 51
+    proposals is a signed cell now, and the eight he did not sign print no point in a comma's
+    place. Twelve null readings of O-2 and O-3 in FY2008 Q1 and Q2 still hold a point form, such
+    as Pension's year-to-date actual `382.387.999` on FY2008 Q1's Table O-2, and each stays a
+    null reading.
+
 ### The proposed corrections, and the null readings that name a number
 
-Pull requests 112 and 113 propose 51 values. Each of the 51 cells holds a null reading at
+Pull requests 112 and 113 propose 51 values. Each of the 51 cells held a null reading at
 `ee11d47`, matched by edition, table, column and Textract's text to the committed records, and
-publishes no value until the owner writes a correction (decision 36). No `[[correction]]` of step 8
-exists. `proposals.tsv` in the S8-I sheets lists each with the old release's value.
+published no value until the owner wrote a correction (decision 36). `proposals.tsv` in the S8-I
+sheets lists each with the old release's value. On December 21, 2026 the owner signed 43 of the
+51 (decision 49, `docs/plans/signed-scan-cells.md`), which hold 38 corrections and 5 readings of
+Textract's text now. The eight he did not sign keep their null readings: P07, P08 and P09 of
+FY2008 Q2's Table O-2, the three below that wait with that gate, and P40, P41, P42, P44 and P48
+of FY2008 Q1's Table O-3, five of the 13 that no check proves, each on a 6, an 8 or a 9 in
+doubt. The counts below are those of pull requests 112 and 113.
 
 - **Table O-2, 13 cells of S8-G** (follow-up 5 of pull request 112). Ten are a letter or mark read
   for a printed 0 (`,`, `t`, `t`, `D`, `,`, `.`, `+`, `,`, `a`, `Q`), which decision 34 allows only

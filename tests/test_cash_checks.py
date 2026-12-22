@@ -1,5 +1,6 @@
 from collections import Counter
 from dataclasses import replace
+from datetime import date
 from decimal import Decimal
 from functools import cache
 from re import fullmatch
@@ -27,6 +28,7 @@ from tests.test_qcmr_obligations import edition_of, repo
 from tests.test_registry_data import versions
 
 from checkedtables import suggest
+from checkedtables.cells import Amount, Reading
 from checkedtables.checks.dsl import (
     CellsEqual,
     Check,
@@ -43,12 +45,15 @@ from checkedtables.checks.dsl import (
 from checkedtables.checks.engine import Outcome, run_checks
 from checkedtables.checks.report import render_text
 from checkedtables.lines import group_lines
+from checkedtables.records import CorrectedReading, correction_keeps_digits
 from checkedtables.suggest import Suggestion, suggest_checks
 from checkedtables.table import RowKey, RowKind, Severity
 from checkedtables.words import Document, Word
 from datadesk.core.checks.run import CheckedEdition, check_all
 from datadesk.core.context import ParsedDocument
+from datadesk.core.domain import Period
 from datadesk.core.parse_plan import run_parse_job
+from datadesk.core.records import RepoRecords
 from datadesk.core.tables.catalog import entry
 from datadesk.core.tables.qcmr_cash import (
     BALANCES,
@@ -317,6 +322,81 @@ def test_an_under_over_record_naming_a_cell_page_70_lacks_stops_fy2010_q4() -> N
         ("unused_record", f"{sha8}:{DATASET}:{payroll}", "under_over")
     ]
     assert (gate.blocking, gate.unused, gate.mismatched, gate.double_covered) == ((),) * 4
+    assert not gate.passed
+
+
+def test_a_cash_correction_that_moves_a_point_needs_a_pass(monkeypatch: pytest.MonkeyPatch) -> None:
+    doc = scan_document(SCAN_BY_EDITION[FY2010_Q4])
+    payroll = RowKey.of(grid="expense", line="payroll")
+    (parsed,) = (d for d in fy2010_q4_documents() if d.table == EXPENSE)
+    (printed,) = (
+        cell
+        for table in parsed.tables
+        for row in table.rows
+        if row.key == payroll
+        for column, cell in zip(table.columns, row.cells, strict=True)
+        if column.name == "m01"
+    )
+    assert isinstance(printed, Amount)
+    (ref,) = printed.words
+    word = doc.page(ref.page).words[ref.index]
+    assert word.text == "87.6"
+    sha = versions()[FY2010_Q4].sha256
+    fix = CorrectedReading(
+        "qcmr_2010_06_30_cash_expense_payroll_m01",
+        sha,
+        EXPENSE,
+        word.ref.page,
+        word.box,
+        word.text,
+        "8.76",
+        "planted",
+        "owner",
+        date(2026, 12, 21),
+    )
+    files = tuple(
+        replace(file, readings=(*file.readings, fix)) if file.stem == "qcmr_2010_06_30" else file
+        for file in repo().records.files
+    )
+    snapshot = replace(repo(), records=RepoRecords(files))
+    real = entry(EXPENSE)
+    read_it = {"classes_add_up", "months_add_to_total"}
+
+    def without(era: str, period: Period) -> CheckSet:
+        checks = real.checks_for(era, period)
+        return replace(checks, checks=tuple(c for c in checks.checks if c.id not in read_it))
+
+    monkeypatch.setattr(
+        "datadesk.core.checks.run.entry",
+        lambda name: replace(real, checks_for=without) if name == EXPENSE else entry(name),
+    )
+    documents = [
+        run_parse_job(job(FY2010_Q4, t), doc, context(FY2010_Q4, t, snapshot)) for t in TABLES
+    ]
+    (fixed,) = (
+        cell
+        for d in documents
+        for table in d.tables
+        for row in table.rows
+        if row.key == payroll and d.table == EXPENSE
+        for column, cell in zip(table.columns, row.cells, strict=True)
+        if column.name == "m01"
+    )
+    assert isinstance(fixed, Amount)
+    assert (fixed.printed, fixed.reading, fixed.review_id) == (
+        Decimal("8.76"),
+        Reading.CORRECTED,
+        fix.id,
+    )
+    assert correction_keeps_digits(fixed)
+    gate = checked_of(documents, snapshot)[FY2010_Q4].gate
+    assert [(f.code, f.subject, f.message) for f in gate.findings] == [
+        (
+            "unproven_correction",
+            f"{sha[:8]}:correction:{fix.id}",
+            f"no passing check reads the corrected cell m01 of {payroll}",
+        )
+    ]
     assert not gate.passed
 
 

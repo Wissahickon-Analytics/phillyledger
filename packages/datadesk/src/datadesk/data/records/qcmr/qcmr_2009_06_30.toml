@@ -306,15 +306,17 @@ seen = "o"
 reading = "0"
 reason = "The crop prints 0; Textract read it as the letter o."
 
-[[reading]]
+[[correction]]
 id = "qcmr_2009_06_30_o2_art_museum_projection_vs_adopted"
 doc_sha256 = "dd05f1236aeb94dd0abd5eec080efee193daf95b175103213da8c1b73ca51d7b"
 table = "qcmr_obligations"
 page = 18
 box = [622.51, 135.60, 626.03, 139.79]
-source = "ocr"
 seen = "D"
-reason = "The crop prints a plain 0 like the zeros above and below it in the column, which Textract read as the letter D; decision 34 lets a reading read only a lone O or o as 0, so the cell takes a null reading."
+reading = "0"
+reason = "The crop shows a 0, a heavy oval whose left side ink makes straight, where Textract read a D. As 0, the checks departments_add_up of line=total_general_fund in projection_vs_adopted and projection_vs_adopted of dept=phl_dept_art_museum in projection_vs_adopted pass. Asked on December 21, 2026 \"Do you sign off on the 43 corrections, with the 5 left blank?\", the owner answered \"Yes, sign off on the 43\" (docs/plans/signed-scan-cells.md)."
+read_by = "owner"
+read_on = 2026-12-21
 
 [[reading]]
 id = "qcmr_2009_06_30_o2_city_representative_prior_actual"

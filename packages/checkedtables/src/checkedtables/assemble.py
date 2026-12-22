@@ -7,7 +7,7 @@ from typing import assert_never
 from checkedtables.cells import Amount, Blank, Cell, Dash, NotApplicable, Text, Unreadable
 from checkedtables.columns import ColumnSpec
 from checkedtables.kinds import DashMeaning, SourceKind, ValueKind
-from checkedtables.lex import lex_cell
+from checkedtables.lex import _read_number, lex_cell
 from checkedtables.pipeline import CutPage, CutPages
 from checkedtables.records import (
     CellReading,
@@ -65,7 +65,9 @@ def assemble(
     names itself on the dash when that meaning is ZERO. Then `reading_for` looks for a reading
     of the cell among the words of its cut page, and `apply_reading` applies the one it finds.
     In a count column a reading with a point, and any reading but null of a cell that prints
-    two number words, is refused first (design section 16.2). A cell that no reading accepts is
+    two number words, is refused first (design section 16.2), and so is a correction whose
+    reading prints other decimals than its column declares, when the column declares them
+    (section 16.4). A cell that no reading accepts is
     as `floored` leaves it: one that reads as an `Amount`, a `Dash` or a `NotApplicable` and
     holds an OCR word under the records' floor is `Unreadable` with "low_confidence", whether
     no reading covers it or its reading is refused or stale (design section 8.3, F027, F028),
@@ -203,7 +205,7 @@ def _read(
         case Finding():
             return _Step(floored(cell, words, floor, pinned_floor), (found,))
         case ReviewedReading() | CorrectedReading():
-            refused = _count_refusal(cell, spec, found)
+            refused = _count_refusal(cell, spec, found) or _decimals_refusal(spec, found)
             applied = apply_reading(cell, words, source, found) if refused is None else refused
             match applied:
                 case Finding():
@@ -233,6 +235,22 @@ def _count_refusal(cell: Cell, spec: ColumnSpec, reading: CellReading) -> Findin
         message = f"a count cell of two number words, {text!r}, reads only null"
         return _finding("reading_refused", reading, message)
     return None
+
+
+def _decimals_refusal(spec: ColumnSpec, reading: CellReading) -> Finding | None:
+    """Refuse a correction whose reading prints other decimals than its column declares.
+
+    A correction may change a point, so it reads only as many decimals as the column prints,
+    and "12.037.221" reads as 12,037,221 alone where the column declares none (design section
+    16.4). A plain reading keeps its rule, under which no column format applies.
+    """
+    if not isinstance(reading, CorrectedReading) or spec.fmt.decimals is None:
+        return None
+    number = _read_number(reading.reading)
+    if number is None or len(f"{number:f}".partition(".")[2]) == spec.fmt.decimals:
+        return None
+    message = f"{reading.reading!r} prints other decimals than the column's {spec.fmt.decimals}"
+    return _finding("reading_refused", reading, message)
 
 
 def _unaccepted(

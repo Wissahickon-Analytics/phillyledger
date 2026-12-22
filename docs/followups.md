@@ -1260,3 +1260,20 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     reason names its ground. 194 other cells of the table whose words hold a 5, a 6 or an 8 are
     `direct` with no record, and a passing check reads each. A tie does not prove digits
     (design section 8.3), and the confirming readings that hold one did not change.
+- **What the 43 signed cells leave** (December 21, 2026, decision 49,
+  `docs/plans/signed-scan-cells.md`).
+  - Five cells of FY2008 Q1's Table O-3 keep their null readings, since a 6, an 8 or a 9 of that
+    scan is in doubt and no sum proves them: P40, Office of Homeless Services' Class 100 actual of
+    FY 07 (Textract 6,828,986), P41, Prisons' overtime actual of FY 07 (24,600,109), P42, Public
+    Health's Ambulatory Health Services' Class 100 actual of FY 07 (20,477,836), P44, Records'
+    overtime year-to-date actual (110,086), and P48, Streets' Sanitation overtime actual of FY 07
+    (5,722,009). The blind reader that read the controls misread a 6 as an 8 once on that scan (fact
+    10 of the plan). A cleaner copy of the report, or a sum that runs once its other cells hold
+    values, would settle them.
+  - Three cells of FY2008 Q2's Table O-2 wait with that gate (decision 48): P07, City
+    Treasurer's projection against adopted (Textract `.`), P08, Human Relations Commission's
+    projection against adopted (`+`), and P09, Public Property's projection against target
+    (`,`). Each crop prints a 0.
+  - 100-2 changes: section 16.4 no longer says a correction changes look-alike digits or drops
+    a lead point "and nothing else" (decision 49). `correction_ok("63%", "53")` still holds,
+    and `correction_ok("63%", "63")` does not.

@@ -884,8 +884,9 @@ keyed by word index, which shifts when the extraction library changes. If the wo
 box stop joining to `seen`, the reading is stale and blocks. A reading whose digits are not a
 transliteration of `seen`, less the mark words that end an `Amount`, is refused
 (`transliteration_ok`, MSCH-Q26, VAL-Q28). A `CorrectedReading` has no source, since it reads
-OCR words alone, and changes look-alike digits, or drops one point that OCR read before the
-first digit, and nothing else (`correction_ok`, section 16.4).
+OCR words alone. It reads one number word or one glyph as another number, with the sign the
+word prints (`correction_ok`, section 16.4), and a sum proves it unless it keeps every digit
+OCR saw in a column that declares its decimals (`keeps_digits`, decision 49).
 
 ```python
 # checkedtables/assemble.py
@@ -2354,17 +2355,22 @@ def digits_kept(seen: str, reading: str) -> bool: ...
 def prints_confusable(seen: str) -> bool: ...
     # whether `seen` holds one of the nine confusable glyphs, which clause 6 refuses on a
     # text layer that the publisher's software wrote
-LOOK_ALIKE_DIGITS = ("5", "6", "8")
-    # the digits that ink fill makes look alike on a scan (decision 36, section 16.4)
 def correction_ok(seen: str, reading: str) -> bool: ...
-    # decision 36: true when each text reads as one signed number through the reader of
-    # lex_cell, the two have the same sign, exponent and digit count, each place holds the
-    # same digit or two of LOOK_ALIKE_DIGITS, and at least one place differs. "63" -> "53",
-    # "1,766" -> "1,756" and "(6.3)" -> "(5.3)" pass; "63" -> "43", "63" -> "63", "63" ->
-    # "530", "63" -> "5.3", "63" -> "-53", "(63)" -> "53" and "6B" -> "58" fail. Decision 41:
-    # a seen that begins with one "." directly before a digit is read less that point, and a
-    # reading that drops it needs no other change. ".1,816,142" -> "1,816,142" and ".63" ->
-    # "53" pass; "1.816" -> "1816", "..1" -> "1" and ".1,816,142" -> "1,816,143" fail
+    # decisions 36, 41 and 49 (section 16.4): true when `reading` reads as one signed number
+    # through the reader of lex_cell; `seen`, less the mark words that end it, is one number
+    # word, as clause 2 of section 16.2 tells one, or one glyph alone; for a number word,
+    # `reading` has the sign the word prints; and when the word, less the mark glyphs that end
+    # it, reads as a number through the same reader, `reading` is another number. "63" ->
+    # "43", "t" -> "0", "6B" -> "58", "(5,678)‡" -> "(5,688)", "242,096 *" -> "242,098" and
+    # ".1,816,142" -> "1,816,142" pass; "63" -> "63", "1*" -> "1", "(63)" -> "63", "Bob" ->
+    # "808", ".-63" -> "-63", "12 345" -> "12,345" and "(cid:3)" -> "5" fail
+def keeps_digits(seen: str, reading: str) -> bool: ...
+    # decision 49: true when `seen`, less the mark words that end it, is one number word or one
+    # confusable glyph alone, digits_kept holds, and `reading` reads as one signed number with
+    # the sign the word prints and no sign for a confusable alone. "(4.920)" -> "(4,920)",
+    # "12.037.221" -> "12,037,221", "9.1,145" -> "91,145", "D" -> "0" and "6B" -> "68" keep
+    # their digits; "63" -> "53", "t" -> "0", "Bob" -> "808" and "408,491,218 1,234" ->
+    # "4084912181234" do not
 
 
 # checkedtables/records.py
@@ -2402,8 +2408,9 @@ def apply_reading(cell: Cell, words: Sequence[Word], source: SourceKind,
     # 3. A None reading gives Unreadable(accepted_by=id). An Unreadable keeps its reason, and
     #    an Amount gets "reviewed_null".
     # 4. Any other reading must pass transliteration_ok(kept, reading), where kept is the
-    #    cell's text less the mark words that end an Amount (the whole-word marks, such as a
-    #    small raised digit, are the last words of the text, VAL-Q28), and read as one signed
+    #    cell's text less each mark that ends an Amount, with a space before it or none (the
+    #    whole-word marks, such as a small raised digit, are the last words of the text, and a
+    #    glyph mark such as "‡" may end the number's word, VAL-Q28), and read as one signed
     #    number through the private reader of lex_cell, else reading_refused. So the mark "1"
     #    of "$ 2.8 1" never enters the number, which reads as "2.8" and not "2.81".
     #    No column format applies, so "29.18" reads in a one-decimal column. Then Amount(the
@@ -2412,9 +2419,10 @@ def apply_reading(cell: Cell, words: Sequence[Word], source: SourceKind,
     # A CorrectedReading (decision 36, section 16.4): only an Amount or an Unreadable takes it
     # (decision 41), else reading_refused. A source that is not OCR, a box that does not hold
     # each of the cell's words, or a cell text that is not `seen` is stale_reading.
-    # correction_ok(kept, reading) must hold, else reading_refused. Then Amount(the reading's
-    # number, the cell's text and words, OCR, CORRECTED, the record's id, the cell's marks); an
-    # Unreadable has none.
+    # correction_ok(kept, reading) must hold, else reading_refused, and so is a correction of
+    # an Amount whose number is the number the cell prints or has another sign (decision 49).
+    # Then Amount(the reading's number, the cell's text and words, OCR, CORRECTED, the record's
+    # id, the cell's marks); an Unreadable has none.
     # Every finding of both functions is BLOCK, on the reading's page, with the subject
     # "<doc sha8>:reading:<reading id>", or "<doc sha8>:correction:<record id>" for a
     # CorrectedReading. They have no table name for the form of Finding.subject.
@@ -2425,6 +2433,13 @@ def floored(
     # confidence is under `floor` is Unreadable("low_confidence"); any other cell is as it is.
     # assemble and verify_cell_provenance both call it, so they apply one floor (68-16).
     # Step 8 (S8-G, decision 46, the pinned rule): a cell that pinnable keeps comes back as it is
+def seen_value(amount: Amount) -> Decimal | None: ...
+    # the number of a read cell's text, kept as apply_reading keeps it, with the sign of the
+    # number the cell prints, so "(5,678)‡" gives -5,678; None when it reads as no number
+def correction_keeps_digits(amount: Amount) -> bool: ...
+    # decision 49: keeps_digits of that same text and the number a corrected Amount prints, so
+    # "(55.000)" read as -55,000 keeps its digits. ValueError for an Amount that is not
+    # corrected, a bug of the caller
 def pinnable(cell: Cell, words: Sequence[Word], floor: float, pinned_floor: float) -> bool: ...
     # an Amount read DIRECT from its words, zero or not, with an OCR word under `floor` and
     # none under `pinned_floor`. A word that reads as no number ("O", "7,4" in a one-decimal
@@ -2478,7 +2493,10 @@ def assemble(table_id: TableId, cut: CutPages, rows: Sequence[KeyedRow],
     # the readings and corrections whose table is the table id's name (step 8, S8-A).
     # Step 7 (S7-E): each cell takes the source of its own page (F038). In a count column a
     # reading with a point, and any reading but null of a cell that prints two number words,
-    # is BLOCK reading_refused before apply_reading runs (section 16.2). A cell that no reading
+    # is BLOCK reading_refused before apply_reading runs (section 16.2), and so is a correction
+    # whose reading prints another count of decimals than its column's fmt.decimals, when that
+    # is not None (decision 49): "12.037.221" reads as 12,037,221 alone where a column
+    # declares decimals=0. A plain reading keeps its rule. A cell that no reading
     # accepts, whether none covers it or its reading is refused or stale, is as floored leaves
     # it: an Amount, a Dash or a NotApplicable that holds an OCR word under the confidence
     # floor becomes Unreadable("low_confidence"), a dash under a ZERO rule included (F027,
@@ -3392,16 +3410,21 @@ def check_all(parsed: Sequence[ParsedDocument], repo: RepoSnapshot) -> tuple[Che
     # "<sha8>:<set table>", since none of its checks ran (finding 2 of
     # docs/reviews/codex-2026-12-03.md). verify_cell_provenance reads each cell again with the readings of records_for
     # the edition's file and CONFIDENCE_FLOOR (step 7, S7-E).
-    # Each corrected Amount of the edition's tables that no PASS of its report reads, that a
-    # MISSING_TOTAL or a FAIL of severity WARN reads, or that is the total of a FAIL, by table,
-    # row and column, is the BLOCK finding unproven_correction on the row's page, with the
-    # subject "<sha8>:correction:<record id>". A corrected part of a BLOCK FAIL is no finding of
-    # its own: that failure stops the gate unless an acknowledgment covers it, and the
-    # acknowledgment pins the corrected value among its operands. A PASS proves a corrected
-    # cell only when that check fails with seen_value, the value OCR read with the cell's own
-    # sign, in its place, under the check's strict bound (step 8, S8-D, shape 9, 93-11). The
-    # finding joins the report before any acknowledgment is matched, so no acknowledgment
-    # covers an unproven_correction (decisions 36 and 42, section 16.4).
+    # unproven_corrections(tables, checks, report, declared) reads each corrected Amount of the
+    # edition's tables by table, row and column, where declared holds the table and the name of
+    # each column whose ColumnSpec of the table's era declares its decimals. A corrected cell
+    # that is the total of a FAIL, or that a MISSING_TOTAL reads, is the BLOCK finding
+    # unproven_correction on the row's page, with the subject "<sha8>:correction:<record id>".
+    # An exact pass of it is a PASS of severity BLOCK and bound zero that reads it and fails
+    # with seen_value, the value OCR read with the cell's own sign, in its place; a FAIL of
+    # severity WARN that reads it as a part stops it unless it has one. Then a cell that
+    # correction_keeps_digits, in a column of declared, needs no passing check, and any other
+    # needs a PASS that fails with seen_value in its place under the check's strict bound
+    # (step 8, S8-D, shape 9, 93-11; decision 49). A corrected part of a BLOCK FAIL is no
+    # finding of its own: that failure stops the gate unless an acknowledgment covers it, and
+    # the acknowledgment pins the corrected value among its operands. The finding joins the
+    # report before any acknowledgment is matched, so no acknowledgment covers an
+    # unproven_correction (decisions 36, 42 and 49, section 16.4).
     # Step 8 (S8-G, decision 46, the pinned rule): TableEntry.pinned_floor is 0 for Table O-2,
     # Table O-3 (S8-H, a choice of the build) and the four cash tables, so no least confidence,
     # and None for every other table, and parse_context and verify_cell_provenance pass it on. A
@@ -3751,15 +3774,15 @@ class DatasetEntry:
     checks: tuple[str, ...]            # the ids of the checks its report holds
     notes: tuple[str, ...]             # DatasetSpec.notes, then a count of the rows of each
                                        # kind the dataset holds, when it holds any (S7-E,
-                                       # decision 36): "Rows with no value and no printed text,
-                                       # since the page prints the cell blank: <n>.", "Rows with
-                                       # no value, since a reviewer could not read the cell on
-                                       # the page with confidence, so printed holds the words
-                                       # read and review_id names the reading: <n>." and "Rows
-                                       # whose value a named reader read on the page, where the
-                                       # scan's words hold a look-alike digit or a point before
-                                       # the first digit, so printed holds those words, reading
-                                       # is corrected and review_id names the record: <n>."
+                                       # decisions 36 and 49): "Rows with no value and no
+                                       # printed text, since the page prints the cell blank:
+                                       # <n>.", "Rows with no value, since a reviewer could not
+                                       # read the cell on the page with confidence, so printed
+                                       # holds the words read and review_id names the reading:
+                                       # <n>." and "Rows whose value a named reader read on the
+                                       # page in place of the scan's words, so printed holds
+                                       # those words, reading is corrected and review_id names
+                                       # the record: <n>."
     files: tuple[FileEntry, ...]
 
 
@@ -6189,7 +6212,7 @@ failed effect, a bug or the operator's stop, a `KeyboardInterrupt`.
 | A value cell of a printed column with no word | `Finding` (BLOCK) `blank_cell` | the Build agent looks at the page and writes a `BLANK_CELL` note when the page prints the cell blank (QPOS-Q21, 68-2) |
 | Stale or refused reading (the text in its box changed, or the reading breaks section 16.2) | `Finding` (BLOCK) `stale_reading` or `reading_refused`; a cell under the floor stays `Unreadable` | the Build agent reads the crop again |
 | Two word sources disagree on a digit | `Finding` (BLOCK) `source_disagreement` | a `ReviewedReading` on the primary source |
-| A corrected cell that no passing check reads, that a `MISSING_TOTAL` or a `WARN` failure reads, or that is the total of a failure | `Finding` (BLOCK) `unproven_correction`, before any acknowledgment is matched (decisions 36 and 42) | the owner reads the crop again |
+| A corrected cell that is the total of a failure, that a `MISSING_TOTAL` reads, or that a `WARN` failure reads as a part with no exact pass; or one that changes a digit, or keeps its digits in a column that declares no decimals, and that no passing check proves | `Finding` (BLOCK) `unproven_correction`, before any acknowledgment is matched (decisions 36, 42 and 49) | the owner reads the crop again |
 | A number that OCR read under the floor, in Table O-2, Table O-3 or a cash table, that no exact BLOCK check pins: no passing check with a bound of zero reads it with every other cell sure, a reading, a correction or pinned | `Finding` (BLOCK) `unpinned_value` (decision 46) | a reading of the cell |
 | Unused record of any kind | `Finding` (BLOCK) `unused_record` | the owner removes or fixes it |
 | A declared page of a scan with no archived OCR envelope | `Finding` (BLOCK) `ocr_missing` on its edition alone | the owner runs `datadesk ocr --spend` |
@@ -6653,8 +6676,8 @@ kit size report that CI prints does.
 | `columns.py` | `NumberFormat`, `ColumnSpec`, `Era`, `Lane`, `Binding`, `choose_era`, lanes, `bind_columns`, `bind_by_position`, `cut_line` | 330 |
 | `pipeline.py` | `Layout`, `CutPage`, `CutPages`, `cut_pages` with the page agreement check | 130 |
 | `cells.py` | the `Cell` union and `Reading` | 90 |
-| `lex.py` | `split_numeric_runs`, `lex_cell`, `transliteration_ok`, `digits_kept`, `prints_confusable`, `LOOK_ALIKE_DIGITS`, `correction_ok` | 265 |
-| `records.py` | `ReviewedReading`, `CorrectedReading`, `CellReading`, `DashRule`, `CellRecords`, `reading_for`, `apply_reading`, `floored` | 210 |
+| `lex.py` | `split_numeric_runs`, `lex_cell`, `transliteration_ok`, `digits_kept`, `prints_confusable`, `correction_ok`, `keeps_digits` | 265 |
+| `records.py` | `ReviewedReading`, `CorrectedReading`, `CellReading`, `DashRule`, `CellRecords`, `reading_for`, `apply_reading`, `seen_value`, `correction_keeps_digits`, `floored`, `pinnable` | 210 |
 | `table.py` | `RowKind`, `Additivity`, `RowKey`, `Finding`, `TableId`, `Column`, `Row`, `Table` | 190 |
 | `rows.py` | `RawRow`, `RowDef`, `RowSchema`, `KeyedRow`, `RowMatch`, `match_rows`, `join_rows`, `starts_known_row`, `stray_findings` | 290 |
 | `grammar.py` | `Values`, `Style`, `AllSlots`, `RowRule`, `Unique`, `Occurrences`, `RowGrammar`, `read_grammar` | 260 |
@@ -7415,6 +7438,7 @@ after he answered, marked as such.
 | 46 | "Which rule should count a value under the floor as read: the pinned rule, decision 45 as it stands, or the widened rule?" | "The pinned rule, and bind the rows first". On December 18, 2026 the hub session of step 8 sent him its summary of the stop of the S8-G build, and he answered that summary. It held a table of three rules, each with the readings it needs and what counts without one: "Decision 45 as built", 2,131, "1,227 lone zeros that an exact check passes"; "Widened to any value an exact check passes", 1,892, "239 more cells, 172 of them passing only together with another unsure cell"; and "Pinned rule (the session's recommendation)", "about 2,018", "Any value, zero or not, when every other cell in its passing exact check is sure, read, or pinned the same way". Under the table it read: "Cash is the bulk under any rule. It needs about 1,427 readings, because its sums are rounded and prove no value." "Why not the widened rule. Example 9 on the sheet I sent shows the risk. On FY2008 Q2, two faint 2,500,000s pass their check together, and would pass just as well as 2,600,000." "My view. I agree with the pinned rule. It differs from decision 45 mainly by counting 66 non-zero numbers that an exact check pins, and by asking for readings of up to 78 zeros that 45 accepts today." "Order of work. I'd have the session bind the O-2 rows and recount before it records anything, so you see the true total." He was also told that "The session counted cells only in rows that bind today", that the hub's own count of words finds about 835 more O-2 cells under the floor outside that count, and that the hub's guess of 250 to 320 more readings puts part two "near 2,300 to 2,450 rather than 2,000". That range is a guess and not a count. He saw two sheets drawn at 200 dpi from the archived scans: eight example cells, each boxed on its row, and example 9, FY2008 Q2 page 20, the projection of Art Museum Subsidy boxed on its row. Worked out after he answered, and not his words: a cell under the floor of 95 whose words read as a number is pinned when a `PASS` of a `BLOCK` check with a bound of zero reads it, and every other cell that check reads is a word at or over the floor, a reading, a correction, or a cell pinned the same way. A `WARN` check, a check that misses an operand, a rounded check and an acknowledged failure pin nothing, and a cell that no check pins needs a reading. The rule sets no least confidence, as the count of about 2,018 assumed, so the zero floor of 50 of decision 45 goes. It reaches Table O-2 and the four cash tables, the tables whose cells that count held, and Table P-1 keeps its floor. "Bind the rows first" sets the order: the O-2 rows of FY2008 to FY2014 Q2 bind and the count is rerun over every bound cell before any reading, correction or acknowledgment of these tables is recorded, and he sees that total first. The S8-H build extends the rule to Table O-3 as a choice of the build, which the owner may overturn (`docs/deviations/step-08.md`). |
 | 47 | "Which should it be for FY2010 Q4's Under (Over) column: withhold it, publish it as printed with acknowledgments, describe it as reversed, or leave the edition held?" | "Let's leave out the column on that 2010 cash report". He answered on December 19, 2026. Before he answered, the hub session of step 8 showed him two drawings of PDF page 70 of the June 30, 2010 report: the row labels beside the last four columns, and the whole page with the ten failing sums marked. It told him "No digit is misread", that each column adds down to its total, and "The trouble is across each row". It showed him a table of ten lines, each with Total, Accrued, Current Revenues, Under (Over) as printed, and what the caption gives: Property Taxes 409.8, blank, 398.9, 10.9, (10.9); Wage, Earnings, NP Tax 1,132.1, blank, 1,136.3, (4.2), 4.2; Realty Transfer Tax 118.4, blank, 114.7, 3.7, (3.7); Sales Tax 184.2, 20.0, 204.8, (1.1), 0.6; Business Privilege Tax 358.7, blank, 376.7, (12.5), 18.0; Other Taxes 93.8, blank, 94.7, (0.9), 0.9; Locally Generated Non-tax 229.9, 0.0, 247.3, (17.4), 17.4; Other Governments 649.9, 190.0, 855.7, (15.8), 15.8; Other Governments-PICA 284.4, 6.0, 288.2, 2.2, (2.2); Total Current Revenue 3,478.1, 232.1, 3,750.3, (35.1), 40.1. It said that seven lines are the exact reverse of the caption, that Sales Tax is off by 0.5 and Business Privilege Tax by 5.5 and fit neither way, and that the total line is the sum of the printed column, so it carries their net 5.0. It said that FY2008 Q4 follows its caption (Property Taxes, 406.0 collected against a budget of 399.7, prints (6.3)), that FY2009 Q4 and FY2010 Q3 print 0.0 on every line, and that FY2010 Q4 is the only scan where this sum fails. It gave four choices. The first, which the hub recommended: "Withhold the column on this page. Everything else on the page publishes, and the 11 cells of Under (Over) publish no value, with the reason. The positions release already withholds cells whose printed values don't mean what their column says. Anyone can still work the figure out from the other three columns." The others: publish as printed and acknowledge the ten sums; describe the column as reversed for this one edition; leave the edition's cash held. The hub also wrote: "I have not checked how much code it needs on the cash tables." |
 | 48 | "Want me to start the S8-J session with its check changed to 318 of 323 gates and the five FY2008 gates named as held?" | "Let's do it". He answered on December 20, 2026, and said nothing else. Before he answered, the hub session of step 8 showed him: "The plan's last check requires all 323 gates to pass. Five do not, all in the two FY2008 scans:", then a table of two columns, "Gate" and "What holds it", with four rows: "Cash, FY2008 Q1 and Q2", "No sum fails. The 169 blank cells leave whole checks with nothing to compute."; "Table O-2, FY2008 Q1", "Pages 23 and 24 bind no row for 11 departments, Police and Human Services among them."; "Table O-2, FY2008 Q2", "Textract reads the heading's year as 2003, and three sums fail."; and "Table O-3, FY2008 Q2", "Textract reads `FY 08` where the page prints `FY 06`, and 13 totals fail." Then: "I recommend changing the check to 318 of 323, with the five gates named as held, and reading the two scans in a piece of their own afterward. That is what you did at step 7 (decision 35), and FY2008 Q2's positions followed in pull requests 102 and 103. The other choice is to hold S8-J until the five pass. That needs a person's reading of the 169 cash cells and the O-2 rows, plus a new kind of record for a misread heading, which is a build of its own." Worked out after he answered, and not his words: the hub corrected two of its sentences in its next message to him. Table O-2 of FY2008 Q1 lacks 11 rows, not 11 departments: six departments (Historical Commission, Human Services, Managing Director, Supportive Housing, Police, Public Property) and Human Services' five lines. In the cash of FY2008 Q2 two sums fail and an acknowledgment covers each, so none is open. The 169 blank cells of the two cash gates are null readings of the records, 86 of FY2008 Q1 and 83 of FY2008 Q2. The session's `datadesk check` at `ee11d47` passes 318 of the 323 gates: 76 of 76 of Table P-1, 19 of 19 of the obligation history, 74 of 76 of cash, 74 of 76 of Table O-2 and 75 of 76 of Table O-3. The five that stop are `qcmr_cash` and `qcmr_obligations` of `qcmr:2007-09-30:none` and `qcmr:2007-12-31:none`, and `qcmr_personal_services` of `qcmr:2007-12-31:none`. The cash of FY2008 Q1 gives 190 results and no failure, and stops on 12 `check_all_missing` findings, and that of FY2008 Q2 gives 190 results and two failures, both covered, and stops on 11. Table O-2 of FY2008 Q1 gives 296 results and three failures, all covered, and stops on 11 `missing_row` findings, 10 `unknown_row` findings of pages 23 and 24, 8 `blank_cell` findings of the row printed `Information Mayors Office` on page 24 and one `check_all_missing` of `departments_add_up`. Table O-2 of FY2008 Q2 gives 347 results and three open failures, and stops on them, on a `heading_mismatch` of page 20, whose headings print fiscal year 2003 as Textract reads them, and on one `check_all_missing` of `departments_add_up`. Table O-3 of FY2008 Q2 gives 830 results and 79 failures, none covered: 62 open failures of BLOCK checks, of which 13 are totals (`departments_add_up`) and 49 printed differences, and 17 of `parent_is_sub_blocks` at WARN. It stops on the 62, on three `heading_mismatch` findings of pages 26, 27 and 31, 80 `unreadable_cell` and 475 `unpinned_value`. So Table O-3 fails in 49 printed differences besides the 13 totals he was shown. |
+| 49 | "Do you sign off on the 43 corrections, with the 5 left blank?", and then "Should I publish release 2026.12.21 as built to the release bucket, and start the build that adds the 43 signed cells with a yes to all three questions?" | "Yes, sign off on the 43", and then "Yes". He gave both answers on December 21, 2026, and said nothing else with the second. Before the first answer the hub session of step 8 sent him 15 sheets, `signoff_a.png` to `signoff_o.png`, drawn from the City's archived files. For each of 51 proposed cells of Tables O-2 and O-3, and for two published cells in doubt, a sheet shows its crop, its row under the column heads, what Textract read, the proposed value, the old release's value, the earlier readers' reads and two blind reads by `gpt-6.3-astra`. With the sheets came a table of three columns, "My take", "Cells" and "Which", with four rows: "Accept, a blocking check proves the value", 25, "Group A's 15, plus 10 from group C: P17, P27 to P32, P36 to P38"; "Accept, read and not proven", 18, "P01 to P06, P10 to P13, P39, P43, P45 to P47, P49 to P51"; "Leave blank, a digit is in doubt", 5, "P40, P41, P42, P44, P48"; and "Wait with the held FY2008 Q2", 3, "P07 to P09". Of the cells where only a separator is in doubt it said "These tables print whole numbers, so it can only be a comma." It also said "The corrections get tested when written. Each one runs through the checks, so a wrong value that breaks a sum stops its edition and shows up at once." Before the second answer the hub sent him the plan `docs/plans/signed-scan-cells.md`, as revised at `df0f49e`, and a message. Under "Two things I told you before you signed that were off" the message said: "I called 18 cells "read and not proven". A passing sum actually reads 16 of them. Only P45 and P46 have no sum that can run." and "I said the 43 would go in the first release. The first release is ready now, so the plan puts the 43 in the release after it." Under "Three questions in the plan, each with my recommendation of yes" it said: "Any digit, when a sum proves it. Ten cells read a 0 where the scan read a 1, a 4, a comma, a `t` or an `a`. The limit you saw in December allowed only look-alike digits such as 5 and 6. Each of the ten is proven by a sum of its own row."; "No sum, when the scan read every digit. 24 cells keep every digit and only change a point, a comma or a letter that stands for a digit. A sum reads 22 of them anyway. P45 and P46 would publish as your reading, marked `unchecked`."; and "A failing warning-level sum. P30 is proven by its own row, but its block's parent line already fails against its divisions in 8 of 11 columns on `main`. The rule would let such a failure pass a cell that an exact sum proves." Under "Calls I made that you can overturn" it said: "P04 needs one new acknowledgment: its column total is off by 1 because the page's target total is off by 1, which an existing acknowledgment already covers."; "Five of the 43 go in as plain readings, since the scan's digits were already right."; "A lone `B`, `D` or `Q` may be read as its digit with no sum."; and "The manifest note on corrected rows gets new words, since "a look-alike digit" is no longer true of every corrected row." It told him of the twelve findings of the plan's review, and said of one: "The "no sum needed" case reached the cash tables, where moving a decimal point keeps every digit but changes the value. It now applies only to columns that print whole numbers, which is all of O-2 and O-3." Worked out after he answered, and not his words: the rule is shapes 1 to 6 of the plan, and section 16.4 states it. A correction reads one number word, or one glyph alone, as another number with the sign the word prints. It prints the decimals its column declares. One that changes a digit needs a passing check that fails with the value OCR read. One that keeps every digit needs none in a column that declares its decimals. A failing `WARN` sum stops a corrected part that no exact pass proves. The 43 are 38 corrections and 5 readings, with one new acknowledgment. The build's runs bear out the hub's counts: a passing sum reads 16 of the 18, 12 of them at `BLOCK` and P39, P47, P50 and P51 at `WARN` alone; each of the ten zeros has a passing `BLOCK` check of its own row; a passing sum reads 22 of the 24, P47 at `WARN` alone; and the parent line of P30's block fails in 8 of its 11 columns without P30 and in 9 with it. Three sentences do not hold as written. The rule takes any of the nine glyphs that OCR confuses for a digit, `B`, `b`, `D`, `d`, `O`, `o`, `Q`, `q` and `&`, and not a `B`, a `D` or a `Q` alone; the 43 hold only those three. The case with no sum reaches every column that declares its decimals, which takes in Table P-1 and the Budget in Brief's obligation history beside O-2 and O-3, and each of them prints whole numbers. A wrong value of P39, P50 or P51 would break a `WARN` sum alone, which stops no edition for a plain reading, and no passing sum reads P45 or P46, so a wrong value there would not show up. He was not asked about the decimals test, the declared columns or the order of the two releases, so each is a call he may overturn (`docs/deviations/step-08.md`). |
 
 ### 16.1 Supplemental reports the City posts
 
@@ -7643,56 +7667,76 @@ confirmed that.
 
 ### 16.4 The corrected reading (decision 36)
 
-Decision 36 adds one narrow record for a named person's reading of a scanned cell whose ink fill
-makes two digits look alike. `docs/plans/fy2008-q2-readings.md` gives the rule, and the pull
-request it plans builds it. The owner saw its five limits as the row of decision 36 quotes them,
-and not these clauses. Clause 1 of section 16.2 stands for every `ReviewedReading`: a plain
-reading still cannot change a digit, and a loader refuses one that does. Decision 41 adds one
-limit, a point that OCR read before the first digit, to clauses 2 and 3. Decision 42 changed the
-fourth limit he was shown on December 11, "The corrected value must make the page's sums hold,
-or the report is stopped": a corrected cell may also be a part of a failing total that an
-acknowledgment covers (clause 4).
+Decision 36 adds one narrow record for a named person's reading of a scanned cell.
+`docs/plans/fy2008-q2-readings.md` gave its first rule, and `docs/plans/signed-scan-cells.md`
+gives the rule as it now stands. The owner saw the five limits of decision 36 as its row quotes
+them, and not these clauses. Clause 1 of section 16.2 stands for every `ReviewedReading`: a
+plain reading still cannot change a digit, and a loader refuses one that does. Decision 41 let a
+correction drop a point that OCR read before the first digit. Decision 42 changed the fourth
+limit he was shown on December 11, "The corrected value must make the page's sums hold, or the
+report is stopped": a corrected cell may also be a part of a failing total that an
+acknowledgment covers (clause 4). Decision 49 replaces the second and the fourth limits, on the
+owner's yes to the three questions of `docs/plans/signed-scan-cells.md`. In place of the
+second, "It may only swap digits that ink fill makes look alike, such as 5 and 6", a
+correction reads one number word or one glyph as any other number, with the sign the word
+prints (clause 2). In place of the fourth, a correction that keeps every digit OCR saw, in a
+column that declares its decimals, needs no passing sum, and an exact pass lets a corrected
+part of a failing `WARN` sum stand (clause 4).
 
 1. The record. A `CorrectedReading` holds an id, a file, a page, a box, `seen`, a `reading` that
    is never null, a reason, `read_by` and `read_on`. It has no source, since it reads OCR words
    alone, and it is a record of its own, never a field or a flag on a `ReviewedReading`. A
    records file writes it as `[[correction]]`.
-2. The two texts. `correction_ok(seen, reading)` holds when each text reads as one signed number
-   through the reader of `lex_cell`, the two numbers have the same sign, the same exponent and
-   as many digits, each place holds the same digit or two of `LOOK_ALIKE_DIGITS`, which are 5, 6
-   and 8, and at least one place differs. When `seen` begins with one `.` directly before a
-   digit, the tests read `seen` less that point, and a correction that drops it needs no other
-   change (decision 41). So ".1,816,142" to "1,816,142" and ".63" to "53" pass, and "1.816" to
-   "1816", "..1" to "1" and ".1,816,142" to "1,816,143" fail. A correction changes look-alike
-   digits, or drops one point that OCR read before the first digit, and nothing else: it adds
-   no point and no sign, which clauses 4 and 5 of section 16.2 let a plain reading add. The
-   rule cannot tell such a point from one the page prints, so the sums of clause 4 prove it.
-   The loader refuses a correction that fails it as `records_bad_value`.
+2. The two texts. `correction_ok(seen, reading)` holds when `reading` reads as one signed
+   number through the reader of `lex_cell`; `seen`, less the mark words that end it, is one
+   number word, as clause 2 of section 16.2 tells one, or one glyph alone; for a number word,
+   `reading` has the sign the word prints; and when the word, less the mark glyphs that end it,
+   reads as a number through the same reader, `reading` is another number (decision 49). So a
+   correction may change any digit, read as 0 a printed zero that OCR read as a comma, a `t` or
+   a `D`, drop a point that OCR read before the first digit (decision 41), and read a comma
+   where OCR read a point: "63" to "43", "t" to "0", ".1,816,142" to "1,816,142" and "(4.920)"
+   to "(4,920)" pass. It never confirms what OCR read, never changes the sign a number word
+   prints, and never reads a label word, a font code or two amounts in one cell: "63" to "63",
+   "1*" to "1", "(63)" to "63", "Bob" to "808" and "12 345" to "12,345" fail.
+   `keeps_digits(seen, reading)` tells a correction that changes no digit: `seen`, less the mark
+   words that end it, is one number word or one confusable glyph alone, `digits_kept` holds, and
+   `reading` has the sign the word prints, and no sign for a confusable alone, as "(4.920)" to
+   "(4,920)" and "D" to "0". The loader refuses a correction that fails `correction_ok` as
+   `records_bad_value`.
 3. The cell. A correction is a candidate only on an OCR page, by the box test of a reading, and
    a reading and a correction on one cell are `duplicate_reading`. Only an `Amount` or an
    `Unreadable` takes it, else `reading_refused`, so ".1,816,142", which lexes as "grouping",
    takes one (decision 41). A source that is not OCR, a box that does not hold each of the
    cell's words, or a cell text that is not `seen` is `stale_reading`. `correction_ok` of the
-   cell's text less the mark words of an `Amount` and the reading must hold, else
-   `reading_refused`. It gives an `Amount` of the reading's number with the cell's text and
+   cell's text less each mark that ends an `Amount`, with a space before it or none, and the
+   reading must hold, and on an `Amount` the reading's number must differ from the number the
+   cell prints and keep its sign, else `reading_refused`. `assemble` also refuses, as
+   `reading_refused`, a correction whose reading prints another count of decimals than its
+   column's `fmt.decimals`, when that is not None, so "12.037.221" reads as 12,037,221 alone in
+   a column of `decimals=0`. It gives an `Amount` of the reading's number with the cell's text and
    words, the marks of an `Amount`, `Reading.CORRECTED` and the record's id. Its operands have
    `Evidence.REVIEWED`, so a `PASS` gives it `arithmetic`, and a covered failure that also reads
    it gives `acknowledged`, since that proof wins over a `PASS` (section 8.3).
 4. The sums. `check_all` finds each corrected `Amount` of an edition's tables in the results of
-   its report by table, row and column. A corrected cell must be read by a `PASS`, by no
-   `MISSING_TOTAL` and by no `FAIL` of severity `WARN`, and be the total of no `FAIL`, so a
-   correction always makes a printed sum hold. A `PASS` proves it only when the same check
-   fails with the value OCR read in its place, which `seen_value` gives with the cell's own
-   sign, under the check's strict bound. Under `PerOperand(0.1)` a cash sum of twelve months
-   allows 0.65, so the read and the corrected value can both pass, and then neither is proven
-   (step 8, S8-D, shape 9, 93-11). One that is not is the BLOCK finding
-   `unproven_correction` on its row's page, with the subject `<sha8>:correction:<record id>`. A
-   corrected cell may be a part of a `FAIL` of severity `BLOCK`: that failure stops the gate
-   unless an acknowledgment covers it, and the acknowledgment pins every operand, the corrected
-   value among them. A `WARN` failure is left out of that, since one that no acknowledgment
-   claims stops no gate (section 8.4, rule 5). The finding joins the report before any
-   acknowledgment is matched, so no acknowledgment covers an `unproven_correction` (decision
-   42).
+   its report by table, row and column, and gives `unproven_corrections` the columns of each
+   table's era whose `fmt.decimals` is not None. A corrected cell stops when it is the total of
+   a `FAIL` or a `MISSING_TOTAL` reads it. An exact pass of it is a `PASS` of severity `BLOCK`
+   and bound zero that reads it and fails with the value OCR read in its place, which
+   `seen_value` gives with the cell's own sign; a text that reads as no number fails every
+   check. This is the pass that pins a cell under decision 46. A `FAIL` of severity `WARN`
+   that reads it as a part stops it unless it has an exact pass (decision 49). Then a cell that
+   `correction_keeps_digits`, in a column that declares its decimals, needs no passing check,
+   since its digits and the column's decimals leave one value (decision 49). Any other needs a
+   `PASS` that fails with the value OCR read in its place, under the check's strict bound.
+   Under `PerOperand(0.1)` a cash sum of twelve months allows 0.65, so the read and the
+   corrected value can both pass, and then neither is proven (step 8, S8-D, shape 9, 93-11).
+   So a correction in a cash column, whose `fmt.decimals` is None, needs its sum whatever it
+   changes. One that is not proven is the BLOCK finding `unproven_correction` on its row's
+   page, with the subject `<sha8>:correction:<record id>`. A corrected cell may be a part of a
+   `FAIL` of severity `BLOCK`: that failure stops the gate unless an acknowledgment covers it,
+   and the acknowledgment pins every operand, the corrected value among them. The finding joins
+   the report before any acknowledgment is matched, so no acknowledgment covers an
+   `unproven_correction` (decision 42).
 
 ## 17. Known gaps
 
