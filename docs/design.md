@@ -7738,16 +7738,15 @@ proof, before the first corrections under a sum with a tolerance (clause 4).
    - A `PASS` refutes the value OCR read when it fails with that value in the cell's place,
      under the check's strict bound. `seen_value` gives the value, with the cell's own sign. A
      text that reads as no number leaves no value to try, so a `PASS` refutes it only when its
-     bound is zero, which one value of the cell passes, or when the correction keeps every
-     digit OCR saw.
+     bound is zero or when the correction keeps every digit OCR saw.
    - Two corrections that one sum reads could both be wrong and still add. The lines 63 and 10
      add to 73, and so do 53 and 20. So a sum that reads two cells that each need a sum proves
      neither, and one result must both refute and stand alone.
    - Under a tolerance a proof shows that the value OCR read cannot stand while the sum's other
      cells are right. It does not pick the corrected value: `PerOperand(0.1)` allows a cash sum
-     of twelve months 0.65, and up to 13 values of one cash cell pass every check that reads
-     it. The value is the named reader's. When the read and the corrected value both pass,
-     neither is proven (step 8, S8-D, shape 9, 93-11).
+     of twelve months 0.65, and up to 13 values of one cash cell pass. The value is the named
+     reader's. When the read and the corrected value both pass, neither is proven (step 8, S8-D,
+     shape 9, 93-11).
 
    So a correction in a cash column, whose `fmt.decimals` is None, needs its sum whatever it
    changes. A corrected cell also stops when it is the total of a `FAIL` or a `MISSING_TOTAL`

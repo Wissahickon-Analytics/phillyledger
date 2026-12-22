@@ -1488,8 +1488,7 @@ built.
 `docs/plans/fy2008-cash.md` lists each of these but 101, 112, 113 and 114, which the build adds.
 
 100. **The gate asks more of a correction** (shape 0 of the plan). It refuses none that is in the
-    records. In a cash column, a text that reads as no number can now take a correction only if
-    it keeps its digits.
+    records.
 
 101. **A test of Table P-1 changes its row.** Shape 0 stops the two corrected totals that
     `test_a_reviewed_amount_that_no_passing_check_reads_stops_nothing` left with one sum, so the

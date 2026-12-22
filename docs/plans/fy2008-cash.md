@@ -94,8 +94,7 @@ misses by at his value and at the scan's, and its bound.
    `year_closes_in_june` allows 0.05 for each printed number, under a strict bound: 0.65 for
    twelve months and their total, 0.55 for ten lines, 0.15 for two parts. Such a pass refutes
    the scan's value when the scan's value fails it. It does not single out the signed value:
-   for the 17 cash cells where the scan read another number, between 3 and 13 values of one
-   decimal pass every check that reads the cell.
+   between 3 and 13 values of one decimal pass in place of each of the 17 cash corrections.
 3. **Two totals are never checked where a line prints nothing.** `disbursements_add_up` and
    `receipts_add_up` are `ChildrenSum` checks, and a child that prints no number in a month
    makes the result `MISSING_OPERAND`. Release `2026.12.21` holds 14 such results of the first
@@ -200,8 +199,8 @@ and its sum shows that the scan's value cannot stand while the sum's other cells
 the gate asks two things more of a proof.
 
 - A text that reads as no number leaves nothing to refute. A `PASS` proves such a cell only
-  when its bound is zero, which one value of the cell passes, or when the correction keeps
-  every digit OCR saw (`correction_keeps_digits`).
+  when its bound is zero or when the correction keeps every digit OCR saw
+  (`correction_keeps_digits`).
 - A `PASS` proves a corrected cell only when no other corrected cell it reads needs a sum. Two
   corrections that one sum reads each need a proof of their own. One result must do both: it
   refutes the value OCR read, and it reads no other corrected cell that needs a sum. A result
@@ -513,9 +512,7 @@ is the next piece, with a plan of its own, and is no part of this pull request.
   of the 17 (fact 2). He was told that a check proves these cells, and not this limit. For
   seven of the 17 the blind read of December 20 holds the scan's digit and not his: A020,
   A024, A060, A102, A109, A129 and A136 (shape 6).
-- **The gate asks more of a correction** (shape 0). It refuses none on the branch. In a cash
-  column, a text that reads as no number can now take a correction only if it keeps its
-  digits.
+- **The gate asks more of a correction** (shape 0). It refuses none on the branch.
 - **A056 and A107 keep their null readings in this release**, though he signed both. They wait
   for the rule of question 3.
 - **The two totals leave out a line that prints nothing** (shape 2), and a part no reader could

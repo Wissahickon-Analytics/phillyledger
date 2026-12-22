@@ -466,6 +466,11 @@ each_kind = pytest.mark.parametrize(
 )
 
 
+def stops_of(found: tuple[Finding, ...]) -> list[str]:
+    assert {(f.severity, f.code) for f in found} <= {(Severity.BLOCK, "unproven_correction")}
+    return [f"{f.subject} {f.message}" for f in found]
+
+
 def warned_part(
     cells: tuple[Amount, ...], *row_checks: RowSum
 ) -> tuple[list[tuple[str, Outcome, Severity]], list[str]]:
@@ -482,7 +487,7 @@ def warned_part(
     report = run_checks(tables, checks)
     outcomes = sorted((r.key.check_id, r.outcome, r.severity) for r in report.results)
     found = unproven_corrections(tables, checks, report, frozenset({(T, "general")}))
-    return outcomes, [f"{f.subject} {f.message}" for f in found]
+    return outcomes, stops_of(found)
 
 
 def row_adds(tolerance: Tolerance | None = None, severity: Severity = Severity.BLOCK) -> RowSum:
@@ -558,7 +563,7 @@ def proofs_of(
     report = run_checks(tables, (check_set,))
     outcomes = {r.key.check_id: (r.outcome, r.bound) for r in report.results}
     found = unproven_corrections(tables, (check_set,), report, declared)
-    return outcomes, [f"{f.subject} {f.message}" for f in found]
+    return outcomes, stops_of(found)
 
 
 @pytest.mark.parametrize(

@@ -479,8 +479,8 @@ def _refuting(
 
     A result refutes the number `seen_value` gives when it fails with that number in the cell
     and every other cell as it is. A text that reads as no number leaves none to try, so a
-    result refutes it only when its bound is zero, which one value of the cell passes, or when
-    the correction keeps every digit OCR saw.
+    result refutes it only when its bound is zero or when the correction keeps every digit OCR
+    saw.
     """
     seen = seen_value(cell)
     if seen is None:
