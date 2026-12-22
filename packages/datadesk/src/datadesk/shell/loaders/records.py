@@ -3,11 +3,10 @@
 A records file is ``data/records/<series>/<stem>.toml``, and its stem names one edition as
 `EditionKey.stem` writes it, such as ``qcmr_2007_12_31``, since an edition id holds colons. It
 holds an array of tables for each kind of record. ``[[word_source]]``, ``[[table_pages]]``,
-``[[note]]``, ``[[reading]]`` and ``[[correction]]`` have readers, and each other kind joins with
-its reader
-(design section 2.2), so an array of another name is an unknown field. Each record is read on
-its own, and its reader builds the core's value, so a value that breaks the rule of its
-dataclass is a finding of the record.
+``[[note]]``, ``[[reading]]``, ``[[correction]]`` and ``[[untested]]`` have readers, and each
+other kind joins with its reader (design section 2.2), so an array of another name is an unknown
+field. Each record is read on its own, and its reader builds the core's value, so a value that
+breaks the rule of its dataclass is a finding of the record.
 """
 
 from collections import Counter
@@ -20,8 +19,13 @@ from typing import Annotated
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, ValidationError
 
 from checkedtables.kinds import SourceKind
-from checkedtables.lex import correction_ok, digits_kept, prints_confusable
-from checkedtables.records import CellReading, CorrectedReading, ReviewedReading
+from checkedtables.lex import correction_ok, digits_kept, prints_confusable, untested_ok
+from checkedtables.records import (
+    CellReading,
+    CorrectedReading,
+    ReviewedReading,
+    UntestedReading,
+)
 from checkedtables.refs import Box, Sha256
 from checkedtables.table import Finding, RowKey, Severity
 from datadesk.core.context import Refused
@@ -225,7 +229,39 @@ class _Correction(BaseModel):
 
 
 _CORRECTION = TypeAdapter(Annotated[CorrectedReading, built_by(_Correction.corrected, _Correction)])
-_KINDS = ("word_source", "table_pages", "note", "reading", "correction")
+
+
+class _Untested(_Correction):
+    """One ``[[untested]]``, which has the keys of a ``[[correction]]``."""
+
+    def untested(self) -> UntestedReading:
+        """Return the untested reading as the core holds it, after `untested_ok`.
+
+        Raises
+        ------
+        ValueError
+            When `seen` reads as no number, or the reading is no other number with its sign, an
+            inverted box, or a blank id, reason or reader.
+        """
+        if not untested_ok(self.seen, self.reading):
+            message = f"{self.reading!r} reads {self.seen!r} as no other number with its sign"
+            raise ValueError(message)
+        return UntestedReading(
+            self.id,
+            self.doc_sha256,
+            self.table,
+            self.page,
+            Box(*self.box),
+            self.seen,
+            self.reading,
+            self.reason,
+            self.read_by,
+            self.read_on,
+        )
+
+
+_UNTESTED = TypeAdapter(Annotated[UntestedReading, built_by(_Untested.untested, _Untested)])
+_KINDS = ("word_source", "table_pages", "note", "reading", "correction", "untested")
 
 
 def load_records(
@@ -247,8 +283,9 @@ def load_records(
         The archive index of the checkout.
     tables : frozenset[str]
         The names of the `TABLES` entries, each the table of a catalog dataset. A
-        ``[[table_pages]]``, ``[[note]]``, ``[[reading]]`` or ``[[correction]]`` names one of
-        them, and a ``[[word_source]]`` names none, since it holds for the whole file.
+        ``[[table_pages]]``, ``[[note]]``, ``[[reading]]``, ``[[correction]]`` or
+        ``[[untested]]`` names one of them, and a ``[[word_source]]`` names none, since it holds
+        for the whole file.
 
     Returns
     -------
@@ -264,8 +301,8 @@ def load_records(
         `WordSourcePlan` or `TablePages` refuses, a turn that is not 0, 90, 180 or 270, a note
         kind that is no `NoteKind`, a note's row that is no `RowKey` or that a note of another
         kind than BLANK_CELL names, a CUTOFF note's value that is no ``YYYY-MM``, an inverted
-        box, a reading that fails clause 1 or clause 6
-        of design section 16.2, or a correction that fails `correction_ok`;
+        box, a reading that fails clause 1 or clause 6 of design section 16.2, a correction that
+        fails `correction_ok`, or an untested reading that fails `untested_ok`;
         records_duplicate_id, with the id as subject, for two records of any kinds;
         records_two_word_sources, with the sha as subject, for two word sources of one file;
         records_two_table_pages, with ``"<sha>:<table>"``, for two `TablePages` of one file
@@ -313,8 +350,10 @@ def load_records(
                             notes.append(_NOTE.validate_python(record))
                         case "reading":
                             readings.append(_READING.validate_python(record))
-                        case _:
+                        case "correction":
                             readings.append(_CORRECTION.validate_python(record))
+                        case _:
+                            readings.append(_UNTESTED.validate_python(record))
                 except ValidationError as error:
                     findings.append(finding("records", f"{path}:{name} {number}", error))
         stem = PurePosixPath(path).stem

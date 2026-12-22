@@ -11,7 +11,7 @@ from packages.datadesk.tests.shell.test_crops_command import ENVIRON, PDF, SHA, 
 from PIL import Image, ImageDraw
 
 from checkedtables.kinds import SourceKind
-from checkedtables.records import CorrectedReading, ReviewedReading
+from checkedtables.records import CorrectedReading, ReviewedReading, UntestedReading
 from checkedtables.refs import Box, Sha256
 from checkedtables.words import Document
 from datadesk.core.context import RepoSnapshot
@@ -216,6 +216,17 @@ def test_the_sheet_draws_a_correction_with_its_reader(tmp_path: Path) -> None:
     )
     assert reading_caption(made) == (
         "c1 page 39: seen '63' | corrected 53 | read by owner on 2026-12-11"
+    )
+
+
+def test_the_caption_of_an_untested_reading_says_so() -> None:
+    box = Box(1.0, 2.0, 3.0, 4.0)
+    day = date(2026, 12, 21)
+    made = UntestedReading(
+        "u1", SCAN, "qcmr_cash_expense", 71, box, "5.6", "5.8", "ink", "owner", day
+    )
+    assert reading_caption(made) == (
+        "u1 page 71: seen '5.6' | untested 5.8 | read by owner on 2026-12-21"
     )
 
 
