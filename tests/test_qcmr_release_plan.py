@@ -185,7 +185,7 @@ def test_the_notes_of_every_dataset_count_its_rows_in_the_new_words() -> None:
         for dataset in datasets
         if any(note.startswith(CORRECTED_NOTE) for note in dataset.notes)
     }
-    assert corrected == {P1, BIB, CASH, PERSONAL_SERVICES}
+    assert corrected == set(DATASETS)
     untested = [d.id for d in datasets if any(n.startswith(UNTESTED_NOTE) for n in d.notes)]
     assert untested == [CASH]
 

@@ -429,8 +429,7 @@ def test_a_reason_claims_the_crop_only_where_the_blind_read_holds_the_value() ->
     assert wrong == {}
 
 
-# What a reason says of the sums that read its cell, and the outcomes that would make it false.
-CLAIMS = {
+OUTCOMES_THAT_REFUTE = {
     "No sum that reads it runs": {Outcome.PASS, Outcome.FAIL},
     "no check that reads it passes": {Outcome.PASS},
 }
@@ -440,7 +439,7 @@ def test_a_reason_says_no_sum_runs_only_where_none_does() -> None:
     claims = {
         key: outcomes
         for key, record in records_of_the_two_editions().items()
-        for claim, outcomes in CLAIMS.items()
+        for claim, outcomes in OUTCOMES_THAT_REFUTE.items()
         if claim in record.reason
     }
     assert claims
@@ -451,10 +450,9 @@ def test_a_reason_says_no_sum_runs_only_where_none_does() -> None:
                 continue
             held.add(cell.review_id)
             wrong += [
-                (cell.review_id, each.key.check_id, str(each.key.row), each.key.column, residual)
+                (cell.review_id, each.key, str(each.residual))
                 for each in edition.report.results
                 if reads(each, place) and each.outcome in claims[cell.review_id]
-                for residual in (str(each.residual),)
             ]
     assert held == set(claims)
     assert wrong == []
