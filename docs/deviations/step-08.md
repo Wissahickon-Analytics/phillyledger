@@ -877,6 +877,14 @@ to `docs/plans/step-08.md`.
   to FY2010 Q4. The 948 and 842 that passed are equal in every field, and none fails
   (`test_the_two_totals_run_where_a_line_prints_nothing`). The design names neither check, so it
   does not change.
+- **The plan miscounted the rows that gain a check id** (December 21, 2026, clause F15 of
+  `docs/plans/fy2008-cash.md`). The clause said that 402 rows of the ten published scans differ in
+  `check_ids` and that 40 of them differ in `proof`. The plan's probe counted rows by the exact set
+  of fields that changed, and its log gives `"check_ids": 402` and `"proof | check_ids": 40`, two
+  sets that share no row. So 442 rows gain an id and 40 of them also change their proof. Over the
+  74 editions of the fixtures the build counted `{False: 402, True: 40}`, by whether the proof
+  changes. The hub agreed to correct the two sentences during the build. The code and the design do
+  not change.
 - **Two cells the owner signed keep their null readings** (December 21, 2026, decision 50). He
   signed A056 as 5.8 and A107 as 27.6, where Textract read 5.6 and 27.0. Each sum that reads
   either cell passes with his value and with Textract's, so the gate would stop each correction as

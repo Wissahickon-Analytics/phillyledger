@@ -341,7 +341,7 @@ Two clauses are proven by a run that the pull request quotes.
 | F13 | The data of the datasets this does not touch is as the release before. | The dry run at the verified head prints, for the files of `qcmr_obligations`, `qcmr_positions` and `bib_obligation_history`, the shas of the release that `releases/latest.json` names. |
 | F14 | The new release adds the two cash editions and changes the values of P42 and P44 alone. | A script the pull request holds in its text, run at the verified head, reads `ReleasePlanned.plan.diff` of the dry run against the release that `releases/latest.json` names: `removed`, `entity_changed` and `key_changed` are empty; the keys of `added` are the rows of `qcmr:2007-09-30:none` and `qcmr:2007-12-31:none` of `qcmr_cash` and no other, with the count of each; `value_changed` is two rows, P42 from null to 20,477,836 and P44 from null to 110,066, by key. It prints the diff's sha, which is the one `--accept-diff` is given, and the count of `qcmr_cash`'s editions, 76. |
 
-| F15 | In the ten published scans of fact 3 the two totals change the `check_ids` of 402 rows and the proof of 40, and nothing else of a row. | The same script compares each row of `qcmr_cash` of the 74 editions with the release before, by key: 402 rows differ in `check_ids`, each by one of the two ids added; 40 of them differ in `proof`, 34 from `unchecked` to `ocr_arithmetic` and 6 to `arithmetic`; no row differs in its value, its text, its record or its acknowledgments. |
+| F15 | In the ten published scans of fact 3 the two totals change the `check_ids` of 442 rows and the proof of 40 of them, and nothing else of a row. | The same script compares each row of `qcmr_cash` of the 74 editions with the release before, by key: 442 rows differ in `check_ids`, each by one of the two ids added; 40 of them also differ in `proof`, 34 from `unchecked` to `ocr_arithmetic` and 6 to `arithmetic`; no row differs in its value, its text, its record or its acknowledgments. |
 
 ## The pull request
 
@@ -425,8 +425,8 @@ editions of `docs/plans/signed-scan-cells.md`, and a go that names both sets. F1
 changes the value of 45 rows, the two here and the 43 by the keys of that plan, and F13 names
 `qcmr_positions` and `bib_obligation_history` alone.
 
-In the ten published scans of fact 3 the two totals add their id to the `check_ids` of 402
-cells and change the proof of 40, 34 from `unchecked` to `ocr_arithmetic` and 6 to
+In the ten published scans of fact 3 the two totals add their id to the `check_ids` of 442
+cells and change the proof of 40 of them, 34 from `unchecked` to `ocr_arithmetic` and 6 to
 `arithmetic`. 134 rows of `qcmr_cash.checks.parquet` change. The release diff compares values
 and entities alone, so it lists none of these, and the three files of `qcmr_cash` get new shas.
 
