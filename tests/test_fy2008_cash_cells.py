@@ -9,7 +9,12 @@ from hashlib import sha256
 from pathlib import Path
 
 from packages.datadesk.tests.core.test_release_plan import blob, inputs, parquet_rows, planned
-from tests.test_positions_release_plan import CORRECTED_NOTE, NULL_NOTE, manifest_of
+from tests.test_positions_release_plan import (
+    CORRECTED_NOTE,
+    NULL_NOTE,
+    UNTESTED_NOTE,
+    manifest_of,
+)
 from tests.test_qcmr_cash import DATASET as QCMR_CASH
 from tests.test_qcmr_cash import EXPENSE, SCAN_BY_EDITION, context, job, scan_document
 from tests.test_qcmr_names import (
@@ -18,8 +23,10 @@ from tests.test_qcmr_names import (
     FY2008_Q2,
     OBLIGATIONS,
     PERSONAL_SERVICES,
+    cell_lines,
     document_of,
     gated,
+    glyph_texts,
     notes,
     repo,
 )
@@ -32,6 +39,7 @@ from checkedtables.records import (
     CellReading,
     CorrectedReading,
     ReviewedReading,
+    UntestedReading,
     correction_keeps_digits,
     seen_value,
 )
@@ -57,24 +65,30 @@ QUESTION = (
 ANSWER = "Yes, sign off on the 169"
 SIGNED_ON = date(2026, 12, 21)
 Q1, Q2 = "qcmr_2007_09_30", "qcmr_2007_12_31"
-# He left A009, A013 and A063 blank. He signed A056 and A107, which no sum can tell from the
-# scan's value, so they wait (docs/plans/fy2008-cash.md, fact 5).
 OPEN = {
     "A009": f"{Q1}_cash_revenue_sales_tax_m04",
     "A013": f"{Q1}_cash_revenue_business_income_receipts_tax_m09",
-    "A056": f"{Q1}_cash_expense_materials_equipment_m01",
     "A063": f"{Q1}_cash_expense_debt_service_long_term_m10",
-    "A107": f"{Q2}_cash_revenue_pica_other_governments_m11",
 }
+# No sum can tell his value of A056, A107 and the May cell from the scan's (fact 1 of
+# docs/plans/untested-readings.md). The signed list holds the first two as `waits`.
 WAITS = {"A056", "A107"}
-UNCHECKED = {"A015", "A054"}
+A056 = f"{Q1}_cash_expense_materials_equipment_m01"
+A107 = f"{Q2}_cash_revenue_pica_other_governments_m11"
+MAY = f"{Q2}_cash_revenue_locally_generated_non_tax_m11"
+UNTESTED = {
+    A056: (FY2008_Q1, "5.6", "5.8"),
+    A107: (FY2008_Q2, "27.0", "27.6"),
+    MAY: (FY2008_Q2, "17.8", "17.6"),
+}
+UNCHECKED = {"A015"}
 ACKNOWLEDGED = {"A112", "A115", "A154"}
 # The sha256 of where each null reading of the 167 stood at 69ad904, and of each records file's
-# text there less the 167.
+# text at 12f0be8 less the 167 and the untested cells.
 PLACES = "cb878532ae8b1c36876467e50edf90d025cbad569ba771bf411536bd61ff7dae"
 REST = {
-    Q1: "e110cb543f660f2978ed80caf453ed2afd8a6ddc5c16be43d4e93a0e1f58b3ef",
-    Q2: "f4e31923f813ccaf214d5032bf001bf69cf03cc2060f8987820d987f7a2cc959",
+    Q1: "57672fabc1b0d69876401dc5284b0d2f41c8c0301c2755dea2f8be4f4d49f01b",
+    Q2: "6e3e12d7973f080c73e242ce51faadcc93d352dd50074697be21041f990abbe4",
 }
 MILLIONS = Decimal(1_000_000)
 TOTAL_DISBURSEMENTS = RowKey.of(grid="expense", line="total_disbursements")
@@ -166,19 +180,39 @@ def test_each_signed_record_stands_where_its_null_reading_stood() -> None:
     assert sha256(text.encode()).hexdigest() == PLACES
 
 
-def test_the_five_open_cells_keep_their_null_readings() -> None:
+def test_the_three_open_cells_keep_their_null_readings() -> None:
     records = signed_records()
     for sheet, record in OPEN.items():
         _, found = records[record]
         assert isinstance(found, ReviewedReading), sheet
         assert found.reading is None, sheet
-    assert {sheet: signed_cells()[sheet].record_id for sheet in WAITS} == {
-        sheet: OPEN[sheet] for sheet in WAITS
-    }
+
+
+def test_the_two_cells_that_waited_are_untested_readings() -> None:
+    records = signed_records()
+    assert {signed_cells()[sheet].record_id for sheet in WAITS} == {A056, A107}
+    for sheet in WAITS:
+        cell = signed_cells()[sheet]
+        _, found = records[cell.record_id]
+        assert isinstance(found, UntestedReading), sheet
+        assert (found.seen, found.reading) == (cell.seen, cell.reading), sheet
+        assert (found.read_by, found.read_on) == ("owner", SIGNED_ON), sheet
+        assert f'"{QUESTION}"' in found.reason, sheet
+        assert f'"{ANSWER}"' in found.reason, sheet
+    assert "No reader read 27.6 from the ink" in records[A107][1].reason
+
+
+def test_the_may_cell_is_an_untested_reading_of_december_22() -> None:
+    _, found = signed_records()[MAY]
+    assert isinstance(found, UntestedReading)
+    assert (found.seen, found.reading) == ("17.8", "17.6")
+    assert (found.read_by, found.read_on) == ("owner", date(2026, 12, 22))
+    held = {key for key, (_, r) in signed_records().items() if isinstance(r, UntestedReading)}
+    assert held == set(UNTESTED)
 
 
 def test_the_rest_of_the_two_records_files_is_as_it_was() -> None:
-    ids = {cell.record_id for cell in recorded().values()}
+    ids = {cell.record_id for cell in recorded().values()} | set(UNTESTED)
     for stem, expected in REST.items():
         blocks = (RECORDS / f"{stem}.toml").read_text(encoding="utf-8").split("\n\n")
         rest = [
@@ -253,12 +287,12 @@ def test_each_correction_is_proven_by_the_sum_the_list_names() -> None:
             assert result.residual == Decimal(signed.residual_reading), sheet
             assert result.bound == Decimal(signed.bound), sheet
             assert reads(result, place) is not None, sheet
-            corrected = {
+            read = {
                 each
                 for each in cells_read(result)
-                if each in held and held[each].reading is Reading.CORRECTED
+                if each in held and held[each].reading in (Reading.CORRECTED, Reading.UNTESTED)
             }
-            assert corrected == {place}, sheet
+            assert read == {place}, sheet
             seen = seen_value(cell)
             if signed.residual_seen == "no number":
                 assert seen is None, sheet
@@ -285,6 +319,145 @@ def test_no_correction_of_the_two_editions_is_unproven() -> None:
     for name, edition in checked().items():
         codes = {finding.code for finding in edition.gate.findings}
         assert "unproven_correction" not in codes, name
+
+
+def test_no_untested_reading_of_the_two_editions_is_refused() -> None:
+    held = set()
+    for edition in (FY2008_Q1, FY2008_Q2):
+        cash = checked()[(QCMR_CASH, edition)]
+        assert cash.gate.passed, edition
+        assert "refused_untested_reading" not in {f.code for f in cash.report.findings}, edition
+        cells = amounts(cash).values()
+        held |= {cell.review_id for cell in cells if cell.reading is Reading.UNTESTED}
+    assert held == set(UNTESTED)
+
+
+CURRENT_YEAR = "grid=expense|line=current_year_appropriation"
+CURRENT_REVENUE = "grid=revenue|line=total_current_revenue"
+# Fact 1 of docs/plans/untested-readings.md: the values in the cells, then the residual of each
+# sum that reads one, as check, row and column.
+RESIDUALS = (
+    (
+        {A056: "5.8"},
+        {
+            ("classes_add_up", CURRENT_YEAR, "m01"): "0.0",
+            ("months_add_to_total", "grid=expense|line=materials_equipment", "total"): "0.0",
+        },
+    ),
+    (
+        {A056: "5.6"},
+        {
+            ("classes_add_up", CURRENT_YEAR, "m01"): "0.2",
+            ("months_add_to_total", "grid=expense|line=materials_equipment", "total"): "0.2",
+        },
+    ),
+    *(
+        (
+            {A107: a107, MAY: may},
+            {
+                ("lines_add_up", CURRENT_REVENUE, "m11"): column,
+                ("months_add_to_total", "grid=revenue|line=pica_other_governments", "total"): own,
+                ("months_add_to_total", "grid=revenue|line=locally_generated_non_tax", "total"): (
+                    row
+                ),
+            },
+        )
+        for a107, may, column, own, row in (
+            ("27.6", "17.6", "-0.1", "0.0", "0.0"),
+            ("27.0", "17.6", "0.5", "0.6", "0.0"),
+            ("27.6", "17.8", "-0.3", "0.0", "-0.2"),
+            ("27.0", "17.8", "0.3", "0.6", "-0.2"),
+        )
+    ),
+)
+BOUNDS = {
+    "classes_add_up": Decimal("0.55"),
+    "lines_add_up": Decimal("0.55"),
+    "months_add_to_total": Decimal("0.65"),
+}
+
+
+def test_each_untested_cell_passes_its_row_and_its_column_at_both_values() -> None:
+    tried = set()
+    for values, expected in RESIDUALS:
+        (name,) = {UNTESTED[record][0] for record in values}
+        edition = checked()[(QCMR_CASH, name)]
+        held = amounts(edition)
+        at = {cell.review_id: place for place, cell in held.items() if cell.review_id in values}
+        tables = tables_of(edition)
+        for record, value in values.items():
+            tried.add((record, value))
+            place = at[record]
+            cell = replace(held[place], printed=Decimal(value))
+            tables = tuple(
+                with_cell(table, place, cell) if table.id == place[0] else table for table in tables
+            )
+        found = {
+            (each.key.check_id, str(each.key.row), each.key.column): each
+            for each in run_checks(tables, checks_of(edition)).results
+            if any(reads(each, place) for place in at.values())
+        }
+        assert {key: str(each.residual) for key, each in found.items()} == expected, values
+        for (check, _, _), each in found.items():
+            assert (each.outcome, each.bound) == (Outcome.PASS, BOUNDS[check]), values
+    assert tried == {(record, value) for record, (_, *both) in UNTESTED.items() for value in both}
+
+
+def records_of_the_two_editions() -> dict[str, CellReading]:
+    return {key: record for key, (file, record) in signed_records().items() if file in (Q1, Q2)}
+
+
+def test_a_reason_claims_the_crop_only_where_the_blind_read_holds_the_value() -> None:
+    lines = {line.review: line for line in cell_lines().values() if line.review}
+    claims = {
+        key: record
+        for key, record in records_of_the_two_editions().items()
+        if record.reason.startswith("The crop shows")
+    }
+    with_line = {key: record.reading for key, record in claims.items() if key in lines}
+    assert with_line
+    assert {
+        key
+        for key, record in claims.items()
+        if record.table in CASH and not isinstance(record, ReviewedReading)
+    } <= set(with_line)
+    wrong = {
+        key: (value, lines[key].prints)
+        for key, value in with_line.items()
+        if value not in glyph_texts(lines[key].prints)
+    }
+    assert wrong == {}
+
+
+# What a reason says of the sums that read its cell, and the outcomes that would make it false.
+CLAIMS = {
+    "No sum that reads it runs": {Outcome.PASS, Outcome.FAIL},
+    "no check that reads it passes": {Outcome.PASS},
+}
+
+
+def test_a_reason_says_no_sum_runs_only_where_none_does() -> None:
+    claims = {
+        key: outcomes
+        for key, record in records_of_the_two_editions().items()
+        for claim, outcomes in CLAIMS.items()
+        if claim in record.reason
+    }
+    assert claims
+    held, wrong = set(), []
+    for edition in checked().values():
+        for place, cell in amounts(edition).items():
+            if cell.review_id not in claims:
+                continue
+            held.add(cell.review_id)
+            wrong += [
+                (cell.review_id, each.key.check_id, str(each.key.row), each.key.column, residual)
+                for each in edition.report.results
+                if reads(each, place) and each.outcome in claims[cell.review_id]
+                for residual in (str(each.residual),)
+            ]
+    assert held == set(claims)
+    assert wrong == []
 
 
 def test_the_two_totals_of_fy2008_q2_miss_their_parts_as_the_page_prints_them() -> None:
@@ -444,10 +617,23 @@ def test_the_rows_of_the_signed_cells_carry_their_proof() -> None:
         assert {sheet for sheet, proof in proofs.items() if proof is Proof.ACKNOWLEDGED} == (
             ACKNOWLEDGED
         )
-        assert Counter(proofs.values())[Proof.ARITHMETIC] == 161
+        assert Counter(proofs.values())[Proof.ARITHMETIC] == 162
 
 
-def test_the_five_open_cells_are_null_rows() -> None:
+def test_the_rows_of_the_untested_cells_carry_their_mark() -> None:
+    for rows in rows_files():
+        found = {row.review_id: row for row in rows if row.reading is Reading.UNTESTED}
+        assert set(found) == set(UNTESTED)
+        for record, (edition, seen, reading) in UNTESTED.items():
+            row = found[record]
+            assert (row.edition_id, row.printed) == (edition, seen), record
+            assert row.value == Decimal(reading) * MILLIONS, record
+            assert (row.proof, row.ack_ids) == (Proof.UNCHECKED, ""), record
+            column = "classes_add_up" if record == A056 else "lines_add_up"
+            assert row.check_ids == f"{column},months_add_to_total", record
+
+
+def test_the_three_open_cells_are_null_rows() -> None:
     for rows in rows_files():
         found = rows_by_record(rows)
         for sheet, record in OPEN.items():
@@ -462,7 +648,7 @@ def test_table_o2_of_fy2008_q2_releases_no_row() -> None:
         assert {row.table for row in rows} == {*CASH, PERSONAL_SERVICES}
 
 
-def test_the_notes_of_the_cash_tables_count_their_null_and_corrected_rows() -> None:
+def test_the_notes_of_the_cash_tables_count_their_null_corrected_and_untested_rows() -> None:
     held = {dataset.id: dataset.notes for dataset in manifest_of(release()).datasets}
     for rows in rows_files():
         cash = [row for row in rows if row.dataset == QCMR_CASH]
@@ -476,7 +662,12 @@ def test_the_notes_of_the_cash_tables_count_their_null_and_corrected_rows() -> N
             mine = [row for row in rows if row.dataset == dataset]
             nulls = sum(row.value is None and row.review_id is not None for row in mine)
             corrected = sum(row.reading is Reading.CORRECTED for row in mine)
-            for note, count in ((NULL_NOTE, nulls), (CORRECTED_NOTE, corrected)):
-                assert [each for each in held[dataset] if each.startswith(note)] == [
-                    f"{note}: {count}."
-                ], dataset
+            untested = sum(row.reading is Reading.UNTESTED for row in mine)
+            assert untested == (3 if dataset == QCMR_CASH else 0)
+            for note, count in (
+                (NULL_NOTE, nulls),
+                (CORRECTED_NOTE, corrected),
+                (UNTESTED_NOTE, untested),
+            ):
+                counted = [f"{note}: {count}."] if count else []
+                assert [each for each in held[dataset] if each.startswith(note)] == counted, dataset

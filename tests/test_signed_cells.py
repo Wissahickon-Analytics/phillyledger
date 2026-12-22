@@ -30,6 +30,7 @@ from checkedtables.kinds import SourceKind
 from checkedtables.records import (
     CorrectedReading,
     ReviewedReading,
+    UntestedReading,
     correction_keeps_digits,
     seen_value,
 )
@@ -291,7 +292,7 @@ UNSIGNED = {
 # The sha256 of each records file's text less the blocks of the 43, at 6cfc661 less their null
 # readings. The first file's holds the 84 records of docs/plans/fy2008-cash.md too.
 REST = {
-    "qcmr_2007_09_30": "b1c863cf5ea44d654c58348f106415f2c2ff7ec860a49e9cb7330f7499411b1a",
+    "qcmr_2007_09_30": "b34c905bdbd74b97e4739c234c4d4d326aa7c357e0aee27ce174352e571489e8",
     "qcmr_2008_12_31": "87bb91a37b8c64f9f8308a88324e45783d0e9945eb3622c38c4d3cf5dbee89ff",
     "qcmr_2009_06_30": "a2b670b952f5d359bdb429e5d2241005dd7473ebc387334447a4d8322d61fcab",
     "qcmr_2009_09_30": "91f6cc943f315f11f88cf10db648557e0e299d5bb45ba971be8f4dec15b0fb55",
@@ -670,12 +671,12 @@ def value_of(read: str) -> Decimal:
     return -number if read.startswith("(") else number
 
 
-def signed_records() -> dict[str, tuple[str, ReviewedReading | CorrectedReading]]:
+def signed_records() -> dict[str, tuple[str, ReviewedReading | CorrectedReading | UntestedReading]]:
     return {
         reading.id: (file.stem, reading)
         for file in repo().records.files
         for reading in file.readings
-        if isinstance(reading, ReviewedReading | CorrectedReading)
+        if isinstance(reading, ReviewedReading | CorrectedReading | UntestedReading)
     }
 
 
