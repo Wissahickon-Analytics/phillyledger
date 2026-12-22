@@ -37,6 +37,9 @@ the evidence holds.
   P41 and P48 of Table O-3 stay blank, since no sum reads them"; and "The note on corrected
   rows drops "read on the page" in every dataset." It ended "Yes to both questions as
   recommended, and start the Opus build?" He answered "Yes".
+- A hub finding of December 22, 2026, made after his yes: the reason he was given for P40, P41
+  and P48 was loose, since one sum reads each of them, `departments_add_up` under `actual_fy1`,
+  which is exact and misses an operand.
 - The hub's message said the plan lists nine calls and gave those three. The other six are
   his to read in "Calls the owner may overturn" before the release.
 
@@ -375,8 +378,10 @@ new records are, and the release and the landing each need his word.
 - **Any sum that fails, or that a blank leaves unevaluated, stops an untested cell**, an
   acknowledged failure too. A correction may be a part of an acknowledged failure (decision
   42), and an untested reading may not.
-- **A cell that no sum reads takes no untested reading.** P40, P41 and P48 of Table O-3 are
-  such cells, and they stay blank under this rule.
+- **A cell that no sum reads takes no untested reading.** P40, P41 and P48 of Table O-3 are not
+  such cells, and they stay blank under this rule all the same. One result reads each,
+  `departments_add_up` under `actual_fy1` in TOTAL GENERAL FUND. It is exact and it misses an
+  operand, and the rule refuses a cell for either.
 - **No exact sum reads an untested cell.** So the rule serves the tables whose sums are
   rounded, the cash tables today.
 - **One sum reads two untested cells at most.** A107 and the May cell are two in one column,

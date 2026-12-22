@@ -1611,8 +1611,13 @@ the release.
 117. **Any sum that fails, or that a blank leaves unevaluated, stops an untested cell**, an
     acknowledged failure too. A correction may be a part of an acknowledged failure (decision 42).
 
-118. **A cell that no sum reads takes no untested reading.** P40, P41 and P48 of Table O-3 stay
-    blank.
+118. **A cell that no sum reads takes no untested reading.** P40, P41 and P48 of FY2008 Q1's
+    Table O-3 stay blank for another reason. One result of the edition's 822 reads each,
+    `departments_add_up` under `actual_fy1`, and it is exact and misses an operand. The rule
+    refuses a cell for either. P40's sum, TOTAL GENERAL FUND's Class 100 Total, has no value in 3
+    cells beside it. P41 and P48 are in one sum, TOTAL GENERAL FUND's Overtime, which has no value
+    in 9 cells: these two, 6 other parts and the total. He was told "no sum reads them", and the
+    hub found otherwise on December 22, 2026, after his yes.
 
 119. **No exact sum reads an untested cell**, so the rule serves the tables whose sums are
     rounded, the cash tables today.
