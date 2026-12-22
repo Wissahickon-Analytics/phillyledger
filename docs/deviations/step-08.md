@@ -867,6 +867,16 @@ to `docs/plans/step-08.md`.
   that gave four false failures, of 68.0, 4.7, 46.3 and 7.9, each the size of the part (fact 4 of
   the plan). Such a part is now a missing operand, as it is under `Plus`. A blank part and an N/A
   part are left out as before. Design sections 2.1 and 8.2, item 3.
+- **A cash total leaves out a line that prints nothing** (December 21, 2026, shape 2 of
+  `docs/plans/fy2008-cash.md`). `receipts_add_up` and `disbursements_add_up` summed the children
+  of TOTAL CASH RECEIPTS and TOTAL DISBURSEMENTS, so a month in which one line prints nothing was
+  never checked. Each is now a `ColumnSum` that adds the current year's line with `Plus` and the
+  lines under it with `PlusIfPrinted`, under the same id, columns, tolerance and severity. Over
+  the 74 cash editions published before this change, 14 results of `disbursements_add_up` and 120
+  of `receipts_add_up` go from `MISSING_OPERAND` to `PASS`, all in the ten scans from FY2008 Q3
+  to FY2010 Q4. The 948 and 842 that passed are equal in every field, and none fails
+  (`test_the_two_totals_run_where_a_line_prints_nothing`). The design names neither check, so it
+  does not change.
 
 ## The calls the owner may overturn, in one list
 
@@ -1465,6 +1475,11 @@ built.
     test reads another row with every assertion kept, and a new test requires the two stops. The
     hub agreed to it during the build. Overturning the call takes shape 0 back, since the old
     setup cannot pass under it.
+
+102. **The two cash totals leave out a line that prints nothing, and a line no reader could read
+    stops them** (shapes 1 and 2). The owner was not asked about either. They prove A152 and
+    A153, two corrected totals of FY2008 Q2, and they change the proof and the check ids of cells
+    in ten published scans. They change no value.
 
 ### The proposed corrections, and the null readings that name a number
 

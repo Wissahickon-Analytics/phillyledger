@@ -859,14 +859,34 @@ def _key(grid: str, line: str) -> RowKey:
     return RowKey.of(grid=grid, line=line)
 
 
+_BELOW_CURRENT_REVENUE = tuple(
+    _key("revenue", line)
+    for line in (
+        "collection_of_prior_year_revenue",
+        "other_fund_balance_adjustments",
+        "non_revenue_receipts",
+        "non_budget_items",
+    )
+)
+_PRIOR_YEAR_AND_PROVISION = tuple(
+    _key("expense", line)
+    for line in (
+        "prior_year_encumbrances",
+        "prior_year_vouchers_payable",
+        "provision_for_labor_obligations",
+    )
+)
+
+
 def revenue_checks(era: str, period: Period) -> CheckSet:
     """Declare the sums of the revenue grid, each within 0.05 for each printed number (shape 9).
 
     In every line the twelve months add to Total. In every line that prints an estimate, it is
     Total plus the accrual columns, and Collection of prior year(s) revenue and TOTAL CASH
     RECEIPTS print none. Total Current Revenue adds its lines in every column, and TOTAL CASH
-    RECEIPTS adds it and the prior year's collections in the months and Total. The memo lines
-    add into nothing.
+    RECEIPTS adds it and the lines between the two in the months and Total. A line between them
+    that prints nothing in a month adds nothing to its total, and one that no reader could read
+    stops the sum. The memo lines add into nothing.
 
     The scans of FY2008 to FY2010 print the budget in place of the estimate. It is Total plus
     Accrued plus Under (Over) in every line above the prior year's collections, and the three
@@ -878,16 +898,7 @@ def revenue_checks(era: str, period: Period) -> CheckSet:
     accruals = tuple(
         name for name in ("total", "accrued", "not_accrued", "under_over") if name in columns
     )
-    unestimated = tuple(
-        _key("revenue", line)
-        for line in (
-            "collection_of_prior_year_revenue",
-            "other_fund_balance_adjustments",
-            "non_revenue_receipts",
-            "non_budget_items",
-            "total_cash_receipts",
-        )
-    )
+    unestimated = (*_BELOW_CURRENT_REVENUE, _key("revenue", "total_cash_receipts"))
     estimate = "budget" if "budget" in columns else "estimate"
     return (
         _checks(REVENUE)
@@ -908,9 +919,13 @@ def revenue_checks(era: str, period: Period) -> CheckSet:
             )
         )
         .add(
-            ChildrenSum(
+            ColumnSum(
                 "receipts_add_up",
-                parents=Kinds((RowKind.TOTAL,)),
+                total=_key("revenue", "total_cash_receipts"),
+                terms=(
+                    Plus(Keys((_key("revenue", "total_current_revenue"),))),
+                    PlusIfPrinted(Keys(_BELOW_CURRENT_REVENUE)),
+                ),
                 columns=(*MONTH_COLUMNS, "total"),
             )
         )
@@ -924,7 +939,9 @@ def expense_checks(era: str, period: Period) -> CheckSet:
     Total plus vouchers payable and encumbrances, and the two prior-year lines, FY2013's
     provision for labor obligations and TOTAL DISBURSEMENTS print none (page 65 of FY2013 Q3).
     Current Year Appropriation adds its classes in every column, and TOTAL DISBURSEMENTS adds
-    it, the provision and the two prior-year lines in the months and Total.
+    it, the provision and the two prior-year lines in the months and Total. One of those three
+    that prints nothing in a month adds nothing to its total, as Prior Year Vouchers Payable from
+    December on in FY2008 Q2 (page 68), and one that no reader could read stops the sum.
 
     The scans of FY2008 to FY2010 print the budget in place of the estimate. It is Total plus
     vouchers payable, encumbrances and Mergers in every line but Prior Year Vouchers Payable,
@@ -965,9 +982,13 @@ def expense_checks(era: str, period: Period) -> CheckSet:
             )
         )
         .add(
-            ChildrenSum(
+            ColumnSum(
                 "disbursements_add_up",
-                parents=Kinds((RowKind.TOTAL,)),
+                total=_key("expense", "total_disbursements"),
+                terms=(
+                    Plus(Keys((_key("expense", "current_year_appropriation"),))),
+                    PlusIfPrinted(Keys(_PRIOR_YEAR_AND_PROVISION)),
+                ),
                 columns=(*MONTH_COLUMNS, "total"),
             )
         )
