@@ -552,6 +552,22 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   774 other rows of O-2 and O-3 the proof, the check ids or the acknowledgment ids changed and
   the value did not, since a sum that lacked one of the 43 now runs. The release still leaves out
   the five FY2008 gates of decision 48, and it counts 2 null readings in Table O-2 and 47 in O-3.
+- **Release `2026.12.23`** (December 22, 2026), the first that holds the cash tables of FY2008 Q1
+  and Q2. The owner got the 167 signed cells as crops cut from the two sheets that `datadesk
+  readings` drew. Asked "Have you checked the 167 cells, and may I publish release `2026.12.23`
+  with that diff sha?", he answered "Checked, publish". `datadesk release 2026.12.23 --publish
+  --accept-diff dca25d00…` ran at `61889334` on top of `2026.12.22` and printed 1,366 rows added,
+  none removed and two values changed, then "released 2026.12.23: the pointer names it". It took
+  434 seconds. Read back: the release bucket holds 17 files under `releases/2026.12.23/`,
+  `manifest.json` `ddc0d983`, `SHA256SUMS` `f275b0ea` and three files for each of five datasets,
+  and `SHA256SUMS` agrees with their bytes. The archive bucket holds the same bytes under
+  `releases/2026.12.23/staged/`. `releases/latest.json` names `2026.12.23` and manifest
+  `ddc0d983`, and the seven earlier releases stay. The nine files of P-1, Table O-2 and the Budget
+  in Brief are the bytes of `2026.12.22`. `qcmr_cash` holds 76 editions in 49,499 rows, 683 of
+  them in each new edition. 166 of the 167 signed cells are published as signed, with the scan's
+  text beside each. The other is P09, whose table is still held. The two changed values are P42,
+  20,477,836, and P44, 110,066, in Table O-3. The release leaves out three gates: Table O-2 of
+  FY2008 Q1 and Q2, and Table O-3 of FY2008 Q2.
 - **The archive bucket from a worktree** (November 24, 2026, step 3, S3-E). The archive bucket
   on R2 holds the 76 QCMR reports from FY2008 Q1 to FY2026 Q4, each under
   `pdf/<sha[:2]>/<sha>.pdf`, and `index.jsonl` lists them. S7-A's run added the 56 before
@@ -862,8 +878,8 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   size report prints 3,416 lines against its budget of 3,800.
 - **The cash of FY2008 Q1 and Q2** (December 21, 2026, decision 50, `step-08/n-fy2008-cash`,
   `docs/plans/fy2008-cash.md`). 167 readings the owner signed are records, so both cash gates pass
-  and P2 holds 320 of the index's 323 gates to pass and three to stop. No release holds them yet. A
-  correction now needs one passing check that refutes the scan's value and reads no other
+  and P2 holds 320 of the index's 323 gates to pass and three to stop. Release `2026.12.23` holds
+  them. A correction now needs one passing check that refutes the scan's value and reads no other
   correction that needs a sum, and a text that reads as no number needs an exact pass or its kept
   digits. The two cash totals leave out a line that prints nothing, and a line no reader could read
   stops them. Five cash cells keep null readings, and `docs/followups.md` says what each needs.
