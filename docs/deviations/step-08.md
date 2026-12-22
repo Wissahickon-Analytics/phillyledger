@@ -1654,6 +1654,13 @@ the release.
 128. **The no-sum test covers two sentences.** It holds "No sum that reads it runs" and "no check
     that reads it passes" on every record of the two editions, not on A015 and A054 by name.
 
+129. **One line of a test the plan does not list changes.**
+    `test_the_rest_of_the_records_file_of_fy2008_q2_is_as_it_was` of
+    `tests/test_positions_checks.py` pins Table P-1's records of the file and drops the blocks of
+    the other tables by their kind. It failed because its pattern did not know `[[untested]]`. The
+    pattern now takes that kind, a P-1 block of any kind is still kept, and the pinned sha256
+    stays. The hub allowed it on December 22, 2026.
+
 ### The proposed corrections, and the null readings that name a number
 
 Pull requests 112 and 113 propose 51 values. Each of the 51 cells held a null reading at

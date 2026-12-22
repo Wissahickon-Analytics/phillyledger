@@ -3462,8 +3462,7 @@ def check_all(parsed: Sequence[ParsedDocument], repo: RepoSnapshot) -> tuple[Che
     # acknowledgment covers it, and the acknowledgment pins the corrected value among its
     # operands. The finding joins the report before any acknowledgment is matched, so no
     # acknowledgment covers an unproven_correction (decisions 36, 42 and 49, section 16.4).
-    # refused_untested_readings(tables, checks, report) -> tuple[Finding, ...] gives each
-    # untested
+    # refused_untested_readings(tables, checks, report) -> tuple[Finding, ...] gives each untested
     # Amount of the edition's tables the BLOCK finding refused_untested_reading on the row's page,
     # with the subject "<sha8>:untested:<record id>", unless a result reads it, every result that
     # reads it is a PASS with a bound over zero and a PASS again with seen_value in the cell's

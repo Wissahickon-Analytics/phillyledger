@@ -314,6 +314,10 @@ commit holds the two pinned tests of R3 alone, with the sha256 that each gate's 
 - The tests the tables name, and `tests/test_signed_cells.py`: `signed_records()` takes the
   third class, and `REST` takes the new sha256 of `qcmr_2007_09_30.toml`, which R5 ties to the
   blocks of this plan.
+- One line of `tests/test_positions_checks.py`, found by the build on December 22, 2026 and
+  allowed by the hub. `test_the_rest_of_the_records_file_of_fy2008_q2_is_as_it_was` drops the
+  blocks of the other tables by their kind, and its pattern `others` takes `untested`. Its pinned
+  sha256 stays.
 - `docs/design.md`, `docs/deviations/step-08.md`, `docs/progress.md`, `docs/followups.md`,
   `docs/plan-notes.md` and this plan.
 
