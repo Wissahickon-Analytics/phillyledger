@@ -34,7 +34,12 @@ def test_an_amount_names_a_review_exactly_when_its_reading_is_not_direct() -> No
         assert ocr_amount("63", reading, REVIEW if named else None).reading is reading
         with pytest.raises(ValueError, match="names its review, and only then"):
             ocr_amount("63", reading, None if named else REVIEW)
-    assert [reading.value for reading in Reading] == ["direct", "reviewed", "corrected"]
+    assert [reading.value for reading in Reading] == [
+        "direct",
+        "reviewed",
+        "corrected",
+        "untested",
+    ]
 
 
 def test_amount_refuses_an_empty_review_id() -> None:

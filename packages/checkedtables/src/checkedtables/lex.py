@@ -399,6 +399,19 @@ def correction_ok(seen: str, reading: str) -> bool:
     return before is None or before != after
 
 
+def untested_ok(seen: str, reading: str) -> bool:
+    """Return whether a named reader may read a scan's number as another that no sum can test.
+
+    An untested reading is held to the sums with the scan's number in its place too (design
+    section 16.5), so there must be such a number: `correction_ok` holds, and `seen`, less the
+    mark glyphs that end it, reads as a number through the reader of `lex_cell`. So "5.6" to
+    "5.8" and "(5,678)‡" to "(5,688)" pass, and "3.810.1" to "3870.1", "t" to "0" and
+    ".1,816,142" to "1,816,142" fail, though each is a correction.
+    """
+    number = _read_number(_ending_unmarked(seen).rstrip(_MARKS))
+    return number is not None and correction_ok(seen, reading)
+
+
 def keeps_digits(seen: str, reading: str) -> bool:
     """Return whether a correction keeps every digit and the sign of what OCR saw.
 

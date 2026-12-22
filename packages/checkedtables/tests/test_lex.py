@@ -18,6 +18,7 @@ from checkedtables.lex import (
     prints_confusable,
     split_numeric_runs,
     transliteration_ok,
+    untested_ok,
 )
 from checkedtables.lines import group_lines, has_values
 from checkedtables.refs import Box, Sha256, WordRef
@@ -542,6 +543,31 @@ def test_keeps_digits_gives_each_result_of_its_rule() -> None:
     for seen, reading in (("Bob", "808"), ("408,491,218 1,234", "4084912181234")):
         assert digits_kept(seen, reading), (seen, reading)
         assert not keeps_digits(seen, reading), (seen, reading)
+
+
+def test_untested_ok_reads_one_number_as_another() -> None:
+    for seen, reading in (
+        ("5.6", "5.8"),
+        ("27.0", "27.6"),
+        ("(5,678)‡", "(5,688)"),
+        ("242,096 *", "242,098"),
+    ):
+        assert untested_ok(seen, reading), (seen, reading)
+    refused = [(seen, reading) for seen, reading, passes, _ in CORRECTIONS if not passes]
+    assert len(refused) == 13
+    for seen, reading in refused:
+        assert not untested_ok(seen, reading), (seen, reading)
+
+
+def test_untested_ok_refuses_a_text_that_reads_as_no_number() -> None:
+    for seen, reading in (
+        ("3.810.1", "3870.1"),
+        ("t", "0"),
+        (".1,816,142", "1,816,142"),
+        ("6B", "58"),
+    ):
+        assert correction_ok(seen, reading), (seen, reading)
+        assert not untested_ok(seen, reading), (seen, reading)
 
 
 CONFUSABLE_TEXT = "".join(glyph for glyph, _ in CONFUSABLE_GLYPHS)
