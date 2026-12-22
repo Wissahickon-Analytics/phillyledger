@@ -276,20 +276,22 @@ PLACES = {
     "P50": ("qcmr_2010_09_30", O3, 33, (210.82, 319.55, 233.23, 325.02)),
     "P51": ("qcmr_2010_12_31", O3, 28, (243.62, 518.69, 271.68, 524.27)),
 }
+# Two of the eight he left unsigned here and signed later as corrections (decision 50).
+SIGNED_LATER = {
+    "qcmr_2007_12_31_o2_public_property_projection_vs_target",
+    "qcmr_2007_09_30_o3_records_overtime_ytd_actual",
+}
 UNSIGNED = {
     "P07": "qcmr_2007_12_31_o2_city_treasurer_projection_vs_adopted",
     "P08": "qcmr_2007_12_31_o2_human_relations_commission_projection_vs_adopted",
-    "P09": "qcmr_2007_12_31_o2_public_property_projection_vs_target",
     "P40": "qcmr_2007_09_30_o3_office_of_homeless_services_class_100_actual_fy1",
     "P41": "qcmr_2007_09_30_o3_prisons_overtime_actual_fy1",
-    "P42": "qcmr_2007_09_30_o3_public_health_ambulatory_health_services_class_100_actual_fy1",
-    "P44": "qcmr_2007_09_30_o3_records_overtime_ytd_actual",
     "P48": "qcmr_2007_09_30_o3_streets_sanitation_overtime_actual_fy1",
 }
 # The sha256 of each records file's text less the blocks of the 43, at 6cfc661 less their null
-# readings.
+# readings. The first file's holds the 84 records of docs/plans/fy2008-cash.md too.
 REST = {
-    "qcmr_2007_09_30": "b1c7d68fd1e90f670d1dae88b6b9eaf48feed72a792b18192befff835ce39869",
+    "qcmr_2007_09_30": "b1c863cf5ea44d654c58348f106415f2c2ff7ec860a49e9cb7330f7499411b1a",
     "qcmr_2008_12_31": "87bb91a37b8c64f9f8308a88324e45783d0e9945eb3622c38c4d3cf5dbee89ff",
     "qcmr_2009_06_30": "a2b670b952f5d359bdb429e5d2241005dd7473ebc387334447a4d8322d61fcab",
     "qcmr_2009_09_30": "91f6cc943f315f11f88cf10db648557e0e299d5bb45ba971be8f4dec15b0fb55",
@@ -721,7 +723,8 @@ def test_the_corrections_of_the_two_tables_are_the_38() -> None:
         for reading in file.readings
         if isinstance(reading, CorrectedReading) and reading.table in TABLES
     }
-    assert corrected == {record for record, sheet in SHEET.items() if sheet not in READINGS}
+    signed = {record for record, sheet in SHEET.items() if sheet not in READINGS}
+    assert corrected == signed | SIGNED_LATER
 
 
 def without_signed(text: str) -> str:
@@ -740,7 +743,7 @@ def test_the_rest_of_the_twelve_records_files_is_as_it_was() -> None:
     } == REST
 
 
-def test_the_eight_unsigned_proposals_keep_their_null_readings() -> None:
+def test_the_five_unsigned_proposals_keep_their_null_readings() -> None:
     records = signed_records()
     for sheet, record in UNSIGNED.items():
         _, found = records[record]
@@ -1051,6 +1054,6 @@ def test_the_two_tables_keep_their_rows() -> None:
 @pytest.mark.enable_socket
 def test_the_notes_of_the_two_tables_count_their_corrected_rows() -> None:
     held = {dataset.id: dataset.notes for dataset in manifest_of(signed_release()).datasets}
-    for dataset, count in ((OBLIGATIONS, 10), (PERSONAL_SERVICES, 28)):
+    for dataset, count in ((OBLIGATIONS, 10), (PERSONAL_SERVICES, 29)):
         corrected = [note for note in held[dataset] if note.startswith(CORRECTED_NOTE)]
         assert corrected == [f"{CORRECTED_NOTE}: {count}."], dataset

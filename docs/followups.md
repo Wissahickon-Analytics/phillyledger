@@ -1261,19 +1261,36 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     `direct` with no record, and a passing check reads each. A tie does not prove digits
     (design section 8.3), and the confirming readings that hold one did not change.
 - **What the 43 signed cells leave** (December 21, 2026, decision 49,
-  `docs/plans/signed-scan-cells.md`).
-  - Five cells of FY2008 Q1's Table O-3 keep their null readings, since a 6, an 8 or a 9 of that
+  `docs/plans/signed-scan-cells.md`). The owner signed P09, P42 and P44 later that day (decision
+  50).
+  - Three cells of FY2008 Q1's Table O-3 keep their null readings, since a 6, an 8 or a 9 of that
     scan is in doubt and no sum proves them: P40, Office of Homeless Services' Class 100 actual of
-    FY 07 (Textract 6,828,986), P41, Prisons' overtime actual of FY 07 (24,600,109), P42, Public
-    Health's Ambulatory Health Services' Class 100 actual of FY 07 (20,477,836), P44, Records'
-    overtime year-to-date actual (110,086), and P48, Streets' Sanitation overtime actual of FY 07
-    (5,722,009). The blind reader that read the controls misread a 6 as an 8 once on that scan (fact
-    10 of the plan). A cleaner copy of the report, or a sum that runs once its other cells hold
-    values, would settle them.
-  - Three cells of FY2008 Q2's Table O-2 wait with that gate (decision 48): P07, City
-    Treasurer's projection against adopted (Textract `.`), P08, Human Relations Commission's
-    projection against adopted (`+`), and P09, Public Property's projection against target
-    (`,`). Each crop prints a 0.
+    FY 07 (Textract 6,828,986), P41, Prisons' overtime actual of FY 07 (24,600,109), and P48,
+    Streets' Sanitation overtime actual of FY 07 (5,722,009). The blind reader that read the
+    controls misread a 6 as an 8 once on that scan (fact 10 of the plan). They are in batch 2 of the
+    review.
+  - Two cells of FY2008 Q2's Table O-2 wait with that gate (decision 48) and are in batch 2: P07,
+    City Treasurer's projection against adopted (Textract `.`), and P08, Human Relations
+    Commission's projection against adopted (`+`). Each crop prints a 0.
   - 100-2 changes: section 16.4 no longer says a correction changes look-alike digits or drops
     a lead point "and nothing else" (decision 49). `correction_ok("63%", "53")` still holds,
     and `correction_ok("63%", "63")` does not.
+- **What the FY2008 cash cells leave** (December 21, 2026, decision 50,
+  `docs/plans/fy2008-cash.md`).
+  - Five cash cells keep their null readings. The owner left three blank, all of FY2008 Q1: A009,
+    Sales Tax in October (Textract 11.8, the old release 11.6), A013, Business Privilege Tax in March
+    (23.6 in both), and A063, Debt Service-Long Term in April (3.6 in both). Astra could not decide
+    between a 6 and an 8 in A009 and A063, and the sums pass with either value of A013. A cleaner
+    copy of the report would settle them, or the figure in another report.
+  - The other two he signed, and no sum can tell his value from the scan's: A056, Materials,
+    Equipment in July of FY2008 Q1, signed 5.8 for 5.6, and A107, Other Governments-PICA in May of
+    FY2008 Q2, signed 27.6 for 27.0. They wait for the rule of question 3, a reading marked as one
+    no sum can test. `docs/plan-notes.md` holds the measurements its plan needs.
+  - Locally Generated Non-tax in May of FY2008 Q2 (page 68) publishes 17.8 as the scan read it. Its
+    row is exact at 17.6 and 0.2 off at 17.8, each check passes either way, and the readers split
+    (fact 8 of the plan). It waits for the same rule.
+  - A015, Business Privilege Tax in October, and A054, Materials, Equipment in April, both of FY2008
+    Q1, publish as `unchecked` until A009 or A013, and A056 or A063, hold a value.
+  - Follow-ups 2, 3 and 10 of pull request 119 are closed: two corrections in one sum no longer prove
+    each other, a text that reads as no number needs an exact pass or its kept digits, and design
+    section 16.4 says what a pass under a tolerance proves (shape 0).

@@ -128,7 +128,7 @@ TEXT_STEMS = {f"qcmr_{run.edition.split(':')[1].replace('-', '_')}" for run in R
 # the ten of FY2010 Q4's revenue grid at 200 dpi a day later. In each the printed figures
 # disagree, and each acknowledgment's reason says what the crop prints.
 SCAN_ACKNOWLEDGED = {
-    "2007-12-31": 2,
+    "2007-12-31": 4,
     "2008-03-31": 1,
     "2008-12-31": 5,
     "2009-09-30": 2,
@@ -244,7 +244,7 @@ def test_the_scans_of_the_cash_pages_stop_unparsed_until_their_pages_are_read() 
         ]
 
 
-def test_the_cash_scans_pass_with_their_acks_but_fy2008_q1_and_q2() -> None:
+def test_the_cash_scans_pass_with_their_acks() -> None:
     documents = [
         run_parse_job(job(run.edition, t), scan_document(run), context(run.edition, t))
         for run in SCANS
@@ -264,12 +264,7 @@ def test_the_cash_scans_pass_with_their_acks_but_fy2008_q1_and_q2() -> None:
         for failure in result.gate.blocking
     }
     assert blocking == set()
-    stopped = {
-        end: {finding.code for finding in result.gate.findings}
-        for end, result in each.items()
-        if not result.gate.passed
-    }
-    assert stopped == {"2007-09-30": {"check_all_missing"}, "2007-12-31": {"check_all_missing"}}
+    assert [end for end, result in each.items() if not result.gate.passed] == []
     revenue = {
         (failure.key.check_id, failure.key.row, failure.key.column, ack)
         for failure, ack in each["2010-06-30"].gate.covered

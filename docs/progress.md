@@ -13,7 +13,7 @@ Every session reads this file first, so it stays short.
 | 5 | QCMR positions parser, registry, row schemas, column vocabulary | check passed | `step-05/a-raised-marks`, `step-05/b-cut`, `step-05/c-rows`, `step-05/d-registry`, `step-05/e-positions`, `step-05/f-vocabulary` | November 28, 2026, head `6848f2e`, run 46194041311 |
 | 6 | Checks, gate and release for positions (first release-quality dataset) | check passed; the store's contract suite ran on the release bucket on December 1, 2026, and release `2026.12.02` was published on December 2, 2026 | `step-06/a-check-dsl`, `step-06/b-engine`, `step-06/c-gate`, `step-06/d-check-all`, `step-06/e-release-rows`, `step-06/f-files`, `step-06/g-names`, `step-06/h-plan`, `step-06/i-release`, `step-06/j-cleanup` | December 2, 2026, head `b10dd07`, run 47025122204 |
 | 7 | Older QCMR positions | check passed; release `2026.12.11` was published on December 11, 2026, release `2026.12.12`, which adds FY2008 Q2, on December 12, 2026, and release `2026.12.15`, which gives its 40 blank cells their values, on December 15, 2026 | `step-07/a-archive`, `step-07/b-reader`, `step-07/c-text-editions`, `step-07/d-ocr`, `step-07/e-ocr-pages`, `step-07/f-scans`, `step-07/g-acks`, `step-07/h-names`, `step-07/i-release` | December 11, 2026, head `dafef61`, run 48902311527 |
-| 8 | Cash, O-2, O-3, `suggest` | check passed, without the two parts that decision 43 moves to the FY2007 reports and with the five FY2008 gates that decision 48 holds; the stack landed on December 21, 2026, and release `2026.12.21`, the first with the three tables, was published the same day | `step-08/a-checks`, `step-08/b-obligations`, `step-08/c-personal-services`, `step-08/d-cash`, `step-08/e-series`, `step-08/f-ocr`, `step-08/g-scans`, `step-08/h-scans-o3`, `step-08/h2-fy2010-q4-cash`, `step-08/i-names`, `step-08/j-release` | December 20, 2026, head `7b83101`, run 50720274371 |
+| 8 | Cash, O-2, O-3, `suggest` | check passed, without the two parts that decision 43 moves to the FY2007 reports and with the five FY2008 gates that decision 48 held, of which three still stop (Table O-2 of FY2008 Q1 and Q2, Table O-3 of FY2008 Q2); the stack landed on December 21, 2026, and release `2026.12.21`, the first with the three tables, was published the same day | `step-08/a-checks`, `step-08/b-obligations`, `step-08/c-personal-services`, `step-08/d-cash`, `step-08/e-series`, `step-08/f-ocr`, `step-08/g-scans`, `step-08/h-scans-o3`, `step-08/h2-fy2010-q4-cash`, `step-08/i-names`, `step-08/j-release`, `step-08/n-fy2008-cash` | December 20, 2026, head `7b83101`, run 50720274371 |
 | 9 | Monthly City and School collections | not started | | |
 | 10 | Five tax families | not started | | |
 | 11 | Budget in Brief | not passed; one of its four tables, the obligation history, is in release `2026.12.14`, published on December 14, 2026 (`docs/plans/bib-obligation-history.md`) | | |
@@ -860,3 +860,12 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   12 counts, `lex.py` holds 274 lines (estimate 265, from 264), `records.py` 250 (210, from
   232), `assemble.py` 184 (140, from 176) and `core/checks/run.py` 368 (150, from 348). The kit
   size report prints 3,416 lines against its budget of 3,800.
+- **The cash of FY2008 Q1 and Q2** (December 21, 2026, decision 50, `step-08/n-fy2008-cash`,
+  `docs/plans/fy2008-cash.md`). 167 readings the owner signed are records, so both cash gates pass
+  and P2 holds 320 of the index's 323 gates to pass and three to stop. No release holds them yet. A
+  correction now needs one passing check that refutes the scan's value and reads no other
+  correction that needs a sum, and a text that reads as no number needs an exact pass or its kept
+  digits. The two cash totals leave out a line that prints nothing, and a line no reader could read
+  stops them. Five cash cells keep null readings, and `docs/followups.md` says what each needs.
+  `core/checks/run.py` holds 377 lines (from 368), `checks/engine.py` 431 (270, from 427) and
+  `core/tables/qcmr_cash.py` 730 (225, from 714).

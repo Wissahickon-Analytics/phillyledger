@@ -877,6 +877,19 @@ to `docs/plans/step-08.md`.
   to FY2010 Q4. The 948 and 842 that passed are equal in every field, and none fails
   (`test_the_two_totals_run_where_a_line_prints_nothing`). The design names neither check, so it
   does not change.
+- **Two cells the owner signed keep their null readings** (December 21, 2026, decision 50). He
+  signed A056 as 5.8 and A107 as 27.6, where Textract read 5.6 and 27.0. Each sum that reads
+  either cell passes with his value and with Textract's, so the gate would stop each correction as
+  unproven (fact 5 of `docs/plans/fy2008-cash.md`). They wait for a rule for a reading no sum can
+  test, which has a plan of its own. Design section 16, decision 50.
+- **A `corrected` line of the QCMR tables stands on its record** (December 21, 2026, shape 6 of
+  `docs/plans/fy2008-cash.md`). A line of that kind had to hold the old text and the new in its
+  read, and no line had the kind. The blind read of A020 holds 48.8 where the owner reads 46.8, so
+  that test could not hold it. The line now names a record of its cell that gives its value, and
+  its read stays the blind reader's. Of the 164 null lines of the cells that gain a value, 144 go,
+  19 are `corrected` and A067 is an `old_misread`
+  (`test_a_corrected_line_stands_on_its_record`,
+  `test_the_lines_of_the_signed_cells_keep_their_blind_reads`). Design section 8.3.
 
 ## The calls the owner may overturn, in one list
 
@@ -1464,7 +1477,7 @@ built.
 
 ### 5. Calls of the FY2008 cash cells (decision 50)
 
-`docs/plans/fy2008-cash.md` lists each of these but the second, which the build adds.
+`docs/plans/fy2008-cash.md` lists each of these but 101, 112, 113 and 114, which the build adds.
 
 100. **The gate asks more of a correction** (shape 0 of the plan). It refuses none that is in the
     records. In a cash column, a text that reads as no number can now take a correction only if
@@ -1480,6 +1493,50 @@ built.
     stops them** (shapes 1 and 2). The owner was not asked about either. They prove A152 and
     A153, two corrected totals of FY2008 Q2, and they change the proof and the check ids of cells
     in ten published scans. They change no value.
+
+103. **A cash correction is his reading, and its sum proves only that the scan's value is wrong.**
+    Between 3 and 13 values of one decimal pass in place of each of the 17 (fact 2). He was told
+    that a check proves these cells, and not this limit. For A020, A024, A060, A102, A109, A129
+    and A136 the blind read of December 20 holds the scan's digit and not his.
+
+104. **A056 and A107 keep their null readings**, though he signed both. They wait for the rule of
+    question 3.
+
+105. **P42 and P44 change a published table.** Table O-3 of FY2008 Q1 is released, so two blank rows
+    gain a value: 20,477,836, as the scan read it, and 110,066 where it read 110,086. The crop
+    draws P44's tens digit like an 8, and two exact sums give 110,066.
+
+106. **P09 is recorded though its table stays held.** It reaches no release file until Table O-2 of
+    FY2008 Q2 passes its gate.
+
+107. **A015 and A054 publish with the proof `unchecked`.** Each is a signed reading that confirms the
+    scan, and each sum that reads it misses an open cell.
+
+108. **A009, A013 and A063, which he left blank, differ from the old release**, which holds 11.6, 23.6
+    and 3.6 for them. The new release holds no value.
+
+109. **Ten signed values differ from the old release**: A020, A023, A024, A060, A067 and A075 of
+    FY2008 Q1, and A093, A102, A109 and A136 of FY2008 Q2. Each is his reading.
+
+110. **The May cell of Locally Generated Non-tax in FY2008 Q2 publishes 17.8**, as the scan read it,
+    while the evidence leans to 17.6 (question 2).
+
+111. **Total Current Revenue's Total in FY2008 Q2 stays 3,696.3** with no record of its own, and the
+    acknowledgment of the receipts total rests on it.
+
+112. **The words of the two acknowledgments are the build's**, as is their `reviewed_by`,
+    `fy2008-cash`, the plan's name. The owner said yes to both by their numbers. The build read each
+    operand on a 300 dpi crop of the Total column of page 68 before it wrote them.
+
+113. **The reasons of the 167 records are the build's words.** Each says what the build read on the
+    cell's crop of batch 1, and a correction names the sum the signed list names. Five say that the
+    crop does not settle a digit (A129, A136, A152, A153 and A156), and A144's and P44's say that it
+    draws another digit than his.
+
+114. **The lines of A030 and A129 are `corrected`.** Shape 6 says that the 17 cash corrections are,
+    and also that a line takes the first kind its facts bear out, which for both is `same_value`:
+    the old number is his and the read is the old text or the new. The build follows the first
+    sentence, so each line of a correction names its record. It changes no published value.
 
 ### The proposed corrections, and the null readings that name a number
 

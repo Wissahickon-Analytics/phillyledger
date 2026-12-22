@@ -4201,15 +4201,17 @@ source = "ocr"
 seen = "3,622,108"
 reason = "A blind reader, who did not see Textract's text, could not read every glyph of this number on the 1-bit scan, so the crop cannot settle Textract's 3,622,108, and no passing exact check pins it."
 
-[[reading]]
+[[correction]]
 id = "qcmr_2007_12_31_o2_public_property_projection_vs_target"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
 table = "qcmr_obligations"
 page = 21
 box = [663.89, 318.02, 667.52, 322.91]
-source = "ocr"
 seen = ","
-reason = "The crop prints a plain 0 like the zeros above and below it in the column, which Textract read as a comma and a blind reader read as 0; decision 34 lets a reading read only a lone O or o as 0, so the cell takes a null reading."
+reading = "0"
+reason = "The crop shows a plain 0, like the zeros above and below it in the column, where Textract read a comma. As 0, the check departments_add_up of line=total_general_fund in projection_vs_target passes exactly. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
+read_by = "owner"
+read_on = 2026-12-21
 
 [[reading]]
 id = "qcmr_2007_12_31_o2_public_property_projection_vs_adopted"
@@ -5093,7 +5095,8 @@ page = 68
 box = [268.88, 105.02, 280.68, 110.26]
 source = "ocr"
 seen = "89.9"
-reason = "A blind reader, who did not see Textract's text, could not read every glyph of this number on the 1-bit scan, so the crop cannot settle Textract's 89.9, and no passing exact check pins it."
+reading = "89.9"
+reason = "The crop shows 89.9, its 8 and its first 9 joined by ink, as Textract read. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
 
 [[reading]]
 id = "qcmr_2007_12_31_cash_revenue_wage_earnings_net_profits_m04"
@@ -5103,7 +5106,8 @@ page = 68
 box = [300.29, 105.03, 311.74, 110.20]
 source = "ocr"
 seen = "96.1"
-reason = "A blind reader, who did not see Textract's text, could not read every glyph of this number on the 1-bit scan, so the crop cannot settle Textract's 96.1, and no passing exact check pins it."
+reading = "96.1"
+reason = "The crop shows 96.1, its 9 and its 6 joined by ink, as Textract read. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
 
 [[reading]]
 id = "qcmr_2007_12_31_cash_revenue_wage_earnings_net_profits_m09"
@@ -5113,7 +5117,8 @@ page = 68
 box = [457.45, 105.51, 472.34, 110.69]
 source = "ocr"
 seen = "114.6"
-reason = "A blind reader, who did not see Textract's text, could not read every glyph of this number on the 1-bit scan, so the crop cannot settle Textract's 114.6, and no passing exact check pins it."
+reading = "114.6"
+reason = "The crop shows 114.6, its last digit a 6 whose top ink closes, so that it could pass for an 8, as Textract read. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
 
 [[reading]]
 id = "qcmr_2007_12_31_cash_revenue_wage_earnings_net_profits_total"
@@ -5123,7 +5128,8 @@ page = 68
 box = [580.81, 106.13, 600.49, 111.74]
 source = "ocr"
 seen = "1,215.8"
-reason = "A blind reader, who did not see Textract's text, could not read every glyph of this number on the 1-bit scan, so the crop cannot settle Textract's 1,215.8, and no passing exact check pins it."
+reading = "1,215.8"
+reason = "The crop shows 1,215.8, its last digit an 8 whose loops ink fills, as Textract read. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
 
 [[reading]]
 id = "qcmr_2007_12_31_cash_revenue_realty_transfer_tax_m01"
@@ -5133,7 +5139,8 @@ page = 68
 box = [204.72, 111.77, 216.78, 116.81]
 source = "ocr"
 seen = "21.6"
-reason = "A blind reader, who did not see Textract's text, could not read every glyph of this number on the 1-bit scan, so the crop cannot settle Textract's 21.6, and no passing exact check pins it."
+reading = "21.6"
+reason = "The crop shows 21.6, its last digit a 6 whose top ink closes, so that it could pass for an 8, as Textract read. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
 
 [[reading]]
 id = "qcmr_2007_12_31_cash_revenue_realty_transfer_tax_m07"
@@ -5143,7 +5150,8 @@ page = 68
 box = [396.64, 112.07, 407.90, 117.12]
 source = "ocr"
 seen = "16.5"
-reason = "A blind reader, who did not see Textract's text, could not read every glyph of this number on the 1-bit scan, so the crop cannot settle Textract's 16.5, and no passing exact check pins it."
+reading = "16.5"
+reason = "The crop shows 16.5, its second digit a 6 whose top ink closes, so that it could pass for an 8, as Textract read. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
 
 [[reading]]
 id = "qcmr_2007_12_31_cash_revenue_realty_transfer_tax_m06"
@@ -5175,7 +5183,8 @@ page = 68
 box = [687.28, 112.89, 695.76, 117.94]
 source = "ocr"
 seen = "8.0"
-reason = "A blind reader, who did not see Textract's text, could not read every glyph of this number on the 1-bit scan, so the crop cannot settle Textract's 8.0, and no passing exact check pins it."
+reading = "8.0"
+reason = "The crop shows 8.0, its first digit an 8 whose loops ink fills, so that it could pass for a 6, as Textract read. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
 
 [[reading]]
 id = "qcmr_2007_12_31_cash_revenue_realty_transfer_tax_budget"
@@ -5196,7 +5205,8 @@ page = 68
 box = [585.58, 113.13, 599.97, 118.07]
 source = "ocr"
 seen = "197.0"
-reason = "A blind reader, who did not see Textract's text, could not read every glyph of this number on the 1-bit scan, so the crop cannot settle Textract's 197.0, and no passing exact check pins it."
+reading = "197.0"
+reason = "The crop shows 197.0, its second digit a 9 whose loops ink fills, as Textract read. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
 
 [[reading]]
 id = "qcmr_2007_12_31_cash_revenue_sales_tax_budget"
@@ -5228,7 +5238,8 @@ page = 68
 box = [367.96, 125.64, 376.38, 130.87]
 source = "ocr"
 seen = "1.6"
-reason = "A blind reader, who did not see Textract's text, could not read every glyph of this number on the 1-bit scan, so the crop cannot settle Textract's 1.6, and no passing exact check pins it."
+reading = "1.6"
+reason = "The crop shows 1.6, its last digit a 6 whose top ink closes, so that it could pass for an 8, as Textract read. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
 
 [[reading]]
 id = "qcmr_2007_12_31_cash_revenue_business_income_receipts_tax_m07"
@@ -5249,7 +5260,8 @@ page = 68
 box = [303.70, 132.64, 312.27, 137.86]
 source = "ocr"
 seen = "6.4"
-reason = "A blind reader, who did not see Textract's text, could not read every glyph of this number on the 1-bit scan, so the crop cannot settle Textract's 6.4, and no passing exact check pins it."
+reading = "6.4"
+reason = "The crop shows 6.4, its first digit an open 6, as Textract read. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
 
 [[reading]]
 id = "qcmr_2007_12_31_cash_revenue_other_taxes_total"
@@ -5281,7 +5293,8 @@ page = 68
 box = [205.32, 139.35, 216.92, 144.54]
 source = "ocr"
 seen = "18.0"
-reason = "A blind reader, who did not see Textract's text, could not read every glyph of this number on the 1-bit scan, so the crop cannot settle Textract's 18.0, and no passing exact check pins it."
+reading = "18.0"
+reason = "The crop shows 18.0, its second digit an 8 whose loops ink fills, as Textract read. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
 
 [[reading]]
 id = "qcmr_2007_12_31_cash_revenue_locally_generated_non_tax_m12"
@@ -5302,17 +5315,20 @@ page = 68
 box = [585.24, 140.69, 600.17, 145.92]
 source = "ocr"
 seen = "269.7"
-reason = "A blind reader, who did not see Textract's text, could not read every glyph of this number on the 1-bit scan, so the crop cannot settle Textract's 269.7, and no passing exact check pins it."
+reading = "269.7"
+reason = "The crop shows 269.7, its first three digits joined by ink, as Textract read. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
 
-[[reading]]
+[[correction]]
 id = "qcmr_2007_12_31_cash_revenue_other_governments_accrued"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
 table = "qcmr_cash_revenue"
 page = 68
 box = [617.15, 146.62, 632.01, 151.94]
-source = "ocr"
 seen = "108.8"
-reason = "A blind reader, who did not see Textract's text, could not read every glyph of this number on the 1-bit scan, so the crop cannot settle Textract's 108.8, and no passing exact check pins it."
+reading = "106.8"
+reason = "The crop shows 106.8, its 0 and its 6 joined by ink, where Textract read 108.8. As 106.8, the check lines_add_up of grid=revenue|line=total_current_revenue in accrued passes, 0.0 off under a bound of 0.15. With 108.8 it is 2.0 off and fails. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
+read_by = "owner"
+read_on = 2026-12-21
 
 [[reading]]
 id = "qcmr_2007_12_31_cash_revenue_other_governments_total"
@@ -5322,7 +5338,8 @@ page = 68
 box = [584.80, 146.63, 599.99, 151.87]
 source = "ocr"
 seen = "687.8"
-reason = "A blind reader, who did not see Textract's text, could not read every glyph of this number on the 1-bit scan, so the crop cannot settle Textract's 687.8, and no passing exact check pins it."
+reading = "687.8"
+reason = "The crop shows 687.8, its second digit an 8 whose loops ink fills, as Textract read. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
 
 [[reading]]
 id = "qcmr_2007_12_31_cash_revenue_other_governments_under_over"
@@ -5332,17 +5349,20 @@ page = 68
 box = [685.10, 146.71, 697.77, 152.93]
 source = "ocr"
 seen = "(4.6)"
-reason = "A blind reader, who did not see Textract's text, could not read every glyph of this number on the 1-bit scan, so the crop cannot settle Textract's (4.6), and no passing exact check pins it."
+reading = "(4.6)"
+reason = "The crop shows (4.6), its last digit a 6 whose top ink closes, so that it could pass for an 8, as Textract read. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
 
-[[reading]]
+[[correction]]
 id = "qcmr_2007_12_31_cash_revenue_other_governments_m11"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
 table = "qcmr_cash_revenue"
 page = 68
 box = [523.84, 146.80, 536.14, 152.03]
-source = "ocr"
 seen = "98.2"
-reason = "A blind reader, who did not see Textract's text, could not read every glyph of this number on the 1-bit scan, so the crop cannot settle Textract's 98.2, and no passing exact check pins it."
+reading = "96.2"
+reason = "The crop shows 96.2, its 9 and its 6 joined by ink, where Textract read 98.2. As 96.2, the check months_add_to_total of grid=revenue|line=other_governments in total passes, 0.2 off under a bound of 0.65. With 98.2 it is 2.2 off and fails. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
+read_by = "owner"
+read_on = 2026-12-21
 
 [[reading]]
 id = "qcmr_2007_12_31_cash_revenue_pica_other_governments_m01"
@@ -5352,7 +5372,8 @@ page = 68
 box = [205.33, 151.96, 216.59, 157.19]
 source = "ocr"
 seen = "18.8"
-reason = "A blind reader, who did not see Textract's text, could not read every glyph of this number on the 1-bit scan, so the crop cannot settle Textract's 18.8, and no passing exact check pins it."
+reading = "18.8"
+reason = "The crop shows 18.8, its two 8s with loops that ink fills, as Textract read. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
 
 [[reading]]
 id = "qcmr_2007_12_31_cash_revenue_pica_other_governments_m02"
@@ -5373,7 +5394,8 @@ page = 68
 box = [364.58, 152.53, 376.20, 157.81]
 source = "ocr"
 seen = "17.9"
-reason = "A blind reader, who did not see Textract's text, could not read every glyph of this number on the 1-bit scan, so the crop cannot settle Textract's 17.9, and no passing exact check pins it."
+reading = "17.9"
+reason = "The crop shows 17.9, its last digit a 9 whose loops ink fills, as Textract read. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
 
 [[reading]]
 id = "qcmr_2007_12_31_cash_revenue_pica_other_governments_m09"
@@ -5383,7 +5405,8 @@ page = 68
 box = [460.79, 152.93, 472.12, 158.29]
 source = "ocr"
 seen = "18.7"
-reason = "A blind reader, who did not see Textract's text, could not read every glyph of this number on the 1-bit scan, so the crop cannot settle Textract's 18.7, and no passing exact check pins it."
+reading = "18.7"
+reason = "The crop shows 18.7, its second digit an 8 whose loops ink fills, as Textract read. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
 
 [[reading]]
 id = "qcmr_2007_12_31_cash_revenue_pica_other_governments_budget"
@@ -5393,7 +5416,8 @@ page = 68
 box = [708.41, 153.37, 723.74, 158.81]
 source = "ocr"
 seen = "262.0"
-reason = "A blind reader, who did not see Textract's text, could not read every glyph of this number on the 1-bit scan, so the crop cannot settle Textract's 262.0, and no passing exact check pins it."
+reading = "262.0"
+reason = "The crop shows 262.0, its second digit a 6 whose top ink closes, so that it could pass for an 8, as Textract read. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
 
 [[reading]]
 id = "qcmr_2007_12_31_cash_revenue_pica_other_governments_m11"
@@ -5457,17 +5481,20 @@ page = 68
 box = [588.15, 160.32, 599.96, 165.67]
 source = "ocr"
 seen = "28.5"
-reason = "A blind reader, who did not see Textract's text, could not read every glyph of this number on the 1-bit scan, so the crop cannot settle Textract's 28.5, and no passing exact check pins it."
+reading = "28.5"
+reason = "The crop shows 28.5, above a rule, its second digit an 8 whose loops ink fills, as Textract read. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
 
-[[reading]]
+[[correction]]
 id = "qcmr_2007_12_31_cash_revenue_total_current_revenue_m04"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
 table = "qcmr_cash_revenue"
 page = 68
 box = [297.02, 166.39, 312.18, 171.67]
-source = "ocr"
 seen = "380.8"
-reason = "A blind reader, who did not see Textract's text, could not read every glyph of this number on the 1-bit scan, so the crop cannot settle Textract's 380.8, and no passing exact check pins it."
+reading = "360.6"
+reason = "The crop shows 360.6 under a rule that touches it, its second digit a 6 and its last a 6 whose top ink closes, where Textract read 380.8. As 360.6, the check lines_add_up of grid=revenue|line=total_current_revenue in m04 passes, 0.0 off under a bound of 0.55. With 380.8 it is 20.2 off and fails. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
+read_by = "owner"
+read_on = 2026-12-21
 
 [[reading]]
 id = "qcmr_2007_12_31_cash_revenue_total_current_revenue_m05"
@@ -5477,7 +5504,8 @@ page = 68
 box = [329.57, 166.46, 344.37, 171.73]
 source = "ocr"
 seen = "184.9"
-reason = "A blind reader, who did not see Textract's text, could not read every glyph of this number on the 1-bit scan, so the crop cannot settle Textract's 184.9, and no passing exact check pins it."
+reading = "184.9"
+reason = "The crop shows 184.9, under a rule that touches it, its second digit an 8 whose loops ink fills, as Textract read. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
 
 [[reading]]
 id = "qcmr_2007_12_31_cash_revenue_total_current_revenue_m09"
@@ -5501,15 +5529,17 @@ seen = "447.3"
 reading = "447.3"
 reason = "The crop prints 447.3, as Textract read."
 
-[[reading]]
+[[correction]]
 id = "qcmr_2007_12_31_cash_revenue_total_current_revenue_budget"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
 table = "qcmr_cash_revenue"
 page = 68
 box = [704.11, 167.26, 723.50, 172.97]
-source = "ocr"
 seen = "3.810.1"
-reason = "Textract read 3.810.1. The scan prints an 8 that a blind reader could not tell from a 6, so the cell takes a null reading."
+reading = "3,810.1"
+reason = "The crop shows 3.810.1 as drawn, under a rule: its first separator shows little or no tail, in a column that prints one decimal, and Textract read 3.810.1. As 3,810.1, the check budget_adds_total_and_accruals of grid=revenue|line=total_current_revenue in budget passes, 0.0 off under a bound of 0.2. The reading keeps every digit Textract read. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
+read_by = "owner"
+read_on = 2026-12-21
 
 [[reading]]
 id = "qcmr_2007_12_31_cash_revenue_total_current_revenue_accrued"
@@ -5552,7 +5582,8 @@ page = 68
 box = [587.98, 181.41, 599.56, 186.85]
 source = "ocr"
 seen = "90.3"
-reason = "A blind reader, who did not see Textract's text, could not read every glyph of this number on the 1-bit scan, so the crop cannot settle Textract's 90.3, and no passing exact check pins it."
+reading = "90.3"
+reason = "The crop shows 90.3, its 9 and its 0 joined by ink, as Textract read. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
 
 [[reading]]
 id = "qcmr_2007_12_31_cash_revenue_other_fund_balance_adjustments_m01"
@@ -5562,7 +5593,8 @@ page = 68
 box = [208.10, 186.79, 216.61, 192.06]
 source = "ocr"
 seen = "7.9"
-reason = "The scan prints the last digit with two closed counters, so that a blind reader could not tell 9 from 8. The crop cannot settle Textract's 7.9, and no passing exact check pins it."
+reading = "7.9"
+reason = "The crop shows 7.9, its last digit a 9 whose loops ink fills, so that it could pass for an 8, as Textract read. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
 
 [[reading]]
 id = "qcmr_2007_12_31_cash_revenue_non_revenue_receipts_total"
@@ -5583,7 +5615,8 @@ page = 68
 box = [329.60, 208.63, 344.30, 213.94]
 source = "ocr"
 seen = "184.9"
-reason = "A blind reader, who did not see Textract's text, could not read every glyph of this number on the 1-bit scan, so the crop cannot settle Textract's 184.9, and no passing exact check pins it."
+reading = "184.9"
+reason = "The crop shows 184.9, under a rule, its second digit an 8 whose loops ink fills, as Textract read. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
 
 [[reading]]
 id = "qcmr_2007_12_31_cash_revenue_total_cash_receipts_total"
@@ -5593,7 +5626,8 @@ page = 68
 box = [579.89, 209.63, 599.53, 215.26]
 source = "ocr"
 seen = "3,787.9"
-reason = "A blind reader, who did not see Textract's text, could not read every glyph of this number on the 1-bit scan, so the crop cannot settle Textract's 3,787.9, and no passing exact check pins it."
+reading = "3,787.9"
+reason = "The crop shows 3,787.9, under a rule, each digit clear, as Textract read. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
 
 [[reading]]
 id = "qcmr_2007_12_31_cash_expense_payroll_m01"
@@ -5603,7 +5637,8 @@ page = 68
 box = [204.19, 250.30, 216.41, 255.55]
 source = "ocr"
 seen = "60.0"
-reason = "A blind reader, who did not see Textract's text, could not read every glyph of this number on the 1-bit scan, so the crop cannot settle Textract's 60.0, and no passing exact check pins it."
+reading = "60.0"
+reason = "The crop shows 60.0, its 6 and its first 0 joined by ink, as Textract read. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
 
 [[reading]]
 id = "qcmr_2007_12_31_cash_expense_payroll_m03"
@@ -5613,7 +5648,8 @@ page = 68
 box = [265.66, 250.73, 280.40, 256.10]
 source = "ocr"
 seen = "105.8"
-reason = "A blind reader, who did not see Textract's text, could not read every glyph of this number on the 1-bit scan, so the crop cannot settle Textract's 105.8, and no passing exact check pins it."
+reading = "105.8"
+reason = "The crop shows 105.8, its 0 and its 5 joined by ink, as Textract read. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
 
 [[reading]]
 id = "qcmr_2007_12_31_cash_expense_payroll_m06"
@@ -5623,7 +5659,8 @@ page = 68
 box = [361.16, 250.83, 375.95, 256.39]
 source = "ocr"
 seen = "101.8"
-reason = "A blind reader, who did not see Textract's text, could not read every glyph of this number on the 1-bit scan, so the crop cannot settle Textract's 101.8, and no passing exact check pins it."
+reading = "101.8"
+reason = "The crop shows 101.8, its last digit an 8 whose loops ink fills, as Textract read. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
 
 [[reading]]
 id = "qcmr_2007_12_31_cash_expense_payroll_m10"
@@ -5633,7 +5670,8 @@ page = 68
 box = [491.90, 251.65, 503.94, 257.03]
 source = "ocr"
 seen = "94.8"
-reason = "A blind reader, who did not see Textract's text, could not read every glyph of this number on the 1-bit scan, so the crop cannot settle Textract's 94.8, and no passing exact check pins it."
+reading = "94.8"
+reason = "The crop shows 94.8, its 9 and its 4 joined by ink, as Textract read. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
 
 [[reading]]
 id = "qcmr_2007_12_31_cash_expense_payroll_m11"
@@ -5665,7 +5703,8 @@ page = 68
 box = [580.51, 251.85, 600.28, 257.69]
 source = "ocr"
 seen = "1,369.5"
-reason = "A blind reader, who did not see Textract's text, could not read every glyph of this number on the 1-bit scan, so the crop cannot settle Textract's 1,369.5, and no passing exact check pins it."
+reading = "1,369.5"
+reason = "The crop shows 1,369.5, its 3 and its 6 joined by ink, as Textract read. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
 
 [[reading]]
 id = "qcmr_2007_12_31_cash_expense_employee_benefits_m03"
@@ -5675,7 +5714,8 @@ page = 68
 box = [268.51, 257.90, 280.53, 263.35]
 source = "ocr"
 seen = "35.8"
-reason = "A blind reader, who did not see Textract's text, could not read every glyph of this number on the 1-bit scan, so the crop cannot settle Textract's 35.8, and no passing exact check pins it."
+reading = "35.8"
+reason = "The crop shows 35.8, its 3 and its 5 joined by ink, as Textract read. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
 
 [[reading]]
 id = "qcmr_2007_12_31_cash_expense_employee_benefits_m04"
@@ -5685,7 +5725,8 @@ page = 68
 box = [300.11, 257.91, 311.98, 263.39]
 source = "ocr"
 seen = "51.6"
-reason = "A blind reader, who did not see Textract's text, could not read every glyph of this number on the 1-bit scan, so the crop cannot settle Textract's 51.6, and no passing exact check pins it."
+reading = "51.6"
+reason = "The crop shows 51.6, its last digit a 6 whose top ink closes, so that it could pass for an 8, as Textract read. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
 
 [[reading]]
 id = "qcmr_2007_12_31_cash_expense_employee_benefits_m07"
@@ -5695,7 +5736,8 @@ page = 68
 box = [395.98, 258.26, 407.85, 263.61]
 source = "ocr"
 seen = "49.3"
-reason = "A blind reader, who did not see Textract's text, could not read every glyph of this number on the 1-bit scan, so the crop cannot settle Textract's 49.3, and no passing exact check pins it."
+reading = "49.3"
+reason = "The crop shows 49.3, its second digit a 9 whose loops ink fills, so that it could pass for an 8, as Textract read. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
 
 [[reading]]
 id = "qcmr_2007_12_31_cash_expense_employee_benefits_m09"
@@ -5716,7 +5758,8 @@ page = 68
 box = [523.91, 258.72, 536.09, 264.24]
 source = "ocr"
 seen = "36.7"
-reason = "A blind reader, who did not see Textract's text, could not read every glyph of this number on the 1-bit scan, so the crop cannot settle Textract's 36.7, and no passing exact check pins it."
+reading = "36.7"
+reason = "The crop shows 36.7, its 3 and its 6 joined by ink, as Textract read. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
 
 [[reading]]
 id = "qcmr_2007_12_31_cash_expense_employee_benefits_budget"
@@ -5737,7 +5780,8 @@ page = 68
 box = [233.48, 264.84, 248.74, 270.37]
 source = "ocr"
 seen = "363.0"
-reason = "A blind reader, who did not see Textract's text, could not read every glyph of this number on the 1-bit scan, so the crop cannot settle Textract's 363.0, and no passing exact check pins it."
+reading = "363.0"
+reason = "The crop shows 363.0, its first three digits joined by ink and its 6 with a closed top, as Textract read. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
 
 [[reading]]
 id = "qcmr_2007_12_31_cash_expense_pension_m03"
@@ -5747,7 +5791,8 @@ page = 68
 box = [269.87, 265.18, 282.24, 271.56]
 source = "ocr"
 seen = "(2.6)"
-reason = "A blind reader, who did not see Textract's text, could not read every glyph of this number on the 1-bit scan, so the crop cannot settle Textract's (2.6), and no passing exact check pins it."
+reading = "(2.6)"
+reason = "The crop shows (2.6), its last digit a 6 whose top ink closes, as Textract read. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
 
 [[reading]]
 id = "qcmr_2007_12_31_cash_expense_pension_mergers"
@@ -5768,7 +5813,8 @@ page = 68
 box = [364.08, 272.40, 376.00, 277.72]
 source = "ocr"
 seen = "97.2"
-reason = "A blind reader, who did not see Textract's text, could not read every glyph of this number on the 1-bit scan, so the crop cannot settle Textract's 97.2, and no passing exact check pins it."
+reading = "97.2"
+reason = "The crop shows 97.2, its first digit a 9 whose loops ink fills, as Textract read. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
 
 [[reading]]
 id = "qcmr_2007_12_31_cash_expense_purchase_of_services_m07"
@@ -5778,17 +5824,20 @@ page = 68
 box = [395.98, 272.65, 407.69, 277.76]
 source = "ocr"
 seen = "99,9"
-reason = "Textract read 99,9, and a blind reader, who did not see the text, could not read every glyph of the number on the 1-bit scan, so the cell takes a null reading."
+reading = "99.9"
+reason = "The crop shows 99.9, its first two 9s joined by ink, where Textract read 99,9. The separator is the decimal point of a column that prints one decimal. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
 
-[[reading]]
+[[correction]]
 id = "qcmr_2007_12_31_cash_expense_purchase_of_services_m09"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
 table = "qcmr_cash_expense"
 page = 68
 box = [459.96, 272.92, 472.00, 278.18]
-source = "ocr"
 seen = "85.3"
-reason = "A blind reader, who did not see Textract's text, could not read every glyph of this number on the 1-bit scan, so the crop cannot settle Textract's 85.3, and no passing exact check pins it."
+reading = "95.3"
+reason = "The crop does not settle the first digit, an 8 or a 9 joined to the 5 by ink, and Textract read 85.3. As 95.3, the check months_add_to_total of grid=expense|line=purchase_of_services in total passes, 0.0 off under a bound of 0.65. With 85.3 it is 10.0 off and fails. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
+read_by = "owner"
+read_on = 2026-12-21
 
 [[reading]]
 id = "qcmr_2007_12_31_cash_expense_purchase_of_services_m10"
@@ -5798,7 +5847,8 @@ page = 68
 box = [491.95, 273.19, 503.69, 278.44]
 source = "ocr"
 seen = "81.2"
-reason = "A blind reader, who did not see Textract's text, could not read every glyph of this number on the 1-bit scan, so the crop cannot settle Textract's 81.2, and no passing exact check pins it."
+reading = "81.2"
+reason = "The crop shows 81.2, its first digit an 8 whose loops ink fills, as Textract read. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
 
 [[reading]]
 id = "qcmr_2007_12_31_cash_expense_purchase_of_services_m11"
@@ -5808,7 +5858,8 @@ page = 68
 box = [521.05, 273.28, 535.15, 278.64]
 source = "ocr"
 seen = "109.1"
-reason = "A blind reader, who did not see Textract's text, could not read every glyph of this number on the 1-bit scan, so the crop cannot settle Textract's 109.1, and no passing exact check pins it."
+reading = "109.1"
+reason = "The crop shows 109.1, its 0 and its 9 joined by ink, as Textract read. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
 
 [[reading]]
 id = "qcmr_2007_12_31_cash_expense_materials_equipment_m02"
@@ -5818,7 +5869,8 @@ page = 68
 box = [239.68, 279.13, 248.53, 284.55]
 source = "ocr"
 seen = "6.5"
-reason = "A blind reader, who did not see Textract's text, could not read every glyph of this number on the 1-bit scan, so the crop cannot settle Textract's 6.5, and no passing exact check pins it."
+reading = "6.5"
+reason = "The crop shows 6.5, its first digit a 6 whose top ink closes, as Textract read. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
 
 [[reading]]
 id = "qcmr_2007_12_31_cash_expense_materials_equipment_m04"
@@ -5828,7 +5880,8 @@ page = 68
 box = [303.16, 279.41, 311.95, 284.85]
 source = "ocr"
 seen = "6.0"
-reason = "A blind reader, who did not see Textract's text, could not read every glyph of this number on the 1-bit scan, so the crop cannot settle Textract's 6.0, and no passing exact check pins it."
+reading = "6.0"
+reason = "The crop shows 6.0, its first digit a 6 whose top ink closes, as Textract read. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
 
 [[reading]]
 id = "qcmr_2007_12_31_cash_expense_materials_equipment_m07"
@@ -5838,7 +5891,8 @@ page = 68
 box = [399.16, 279.60, 407.70, 285.06]
 source = "ocr"
 seen = "5.6"
-reason = "A blind reader, who did not see Textract's text, could not read every glyph of this number on the 1-bit scan, so the crop cannot settle Textract's 5.6, and no passing exact check pins it."
+reading = "5.6"
+reason = "The crop shows 5.6, its last digit a 6 whose top ink closes, so that it could pass for an 8, as Textract read. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
 
 [[reading]]
 id = "qcmr_2007_12_31_cash_expense_materials_equipment_m08"
@@ -5848,7 +5902,8 @@ page = 68
 box = [431.03, 279.89, 439.81, 285.23]
 source = "ocr"
 seen = "6.4"
-reason = "A blind reader, who did not see Textract's text, could not read every glyph of this number on the 1-bit scan, so the crop cannot settle Textract's 6.4, and no passing exact check pins it."
+reading = "6.4"
+reason = "The crop shows 6.4, its first digit a 6 whose top ink closes, so that it could pass for an 8, as Textract read. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
 
 [[reading]]
 id = "qcmr_2007_12_31_cash_expense_materials_equipment_m10"
@@ -5861,15 +5916,17 @@ seen = "5.7"
 reading = "5.7"
 reason = "The crop prints 5.7, as Textract read."
 
-[[reading]]
+[[correction]]
 id = "qcmr_2007_12_31_cash_expense_materials_equipment_m09"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
 table = "qcmr_cash_expense"
 page = 68
 box = [463.09, 280.08, 471.84, 285.33]
-source = "ocr"
 seen = "8.3"
-reason = "A blind reader, who did not see Textract's text, could not read every glyph of this number on the 1-bit scan, so the crop cannot settle Textract's 8.3, and no passing exact check pins it."
+reading = "6.3"
+reason = "The crop does not settle the first digit, a 6 or an 8 with straight sides, and Textract read 8.3. As 6.3, the check months_add_to_total of grid=expense|line=materials_equipment in total passes, 0.0 off under a bound of 0.65. With 8.3 it is 2.0 off and fails. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
+read_by = "owner"
+read_on = 2026-12-21
 
 [[reading]]
 id = "qcmr_2007_12_31_cash_expense_materials_equipment_m12"
@@ -5879,7 +5936,8 @@ page = 68
 box = [559.40, 280.43, 567.95, 285.64]
 source = "ocr"
 seen = "2.6"
-reason = "A blind reader, who did not see Textract's text, could not read every glyph of this number on the 1-bit scan, so the crop cannot settle Textract's 2.6, and no passing exact check pins it."
+reading = "2.6"
+reason = "The crop shows 2.6, its last digit a 6 whose top ink closes, so that it could pass for an 8, as Textract read. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
 
 [[reading]]
 id = "qcmr_2007_12_31_cash_expense_materials_equipment_budget"
@@ -5889,7 +5947,8 @@ page = 68
 box = [711.61, 280.50, 723.67, 285.84]
 source = "ocr"
 seen = "90.4"
-reason = "A blind reader, who did not see Textract's text, could not read every glyph of this number on the 1-bit scan, so the crop cannot settle Textract's 90.4, and no passing exact check pins it."
+reading = "90.4"
+reason = "The crop shows 90.4, its 9 and its 0 joined by ink, as Textract read. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
 
 [[reading]]
 id = "qcmr_2007_12_31_cash_expense_contributions_indemnities_m01"
@@ -5899,7 +5958,8 @@ page = 68
 box = [204.72, 285.92, 215.71, 291.32]
 source = "ocr"
 seen = "16.1"
-reason = "A blind reader, who did not see Textract's text, could not read every glyph of this number on the 1-bit scan, so the crop cannot settle Textract's 16.1, and no passing exact check pins it."
+reading = "16.1"
+reason = "The crop shows 16.1, its second digit a 6 whose top ink closes, so that it could pass for an 8, as Textract read. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
 
 [[reading]]
 id = "qcmr_2007_12_31_cash_expense_contributions_indemnities_m03"
@@ -5909,7 +5969,8 @@ page = 68
 box = [271.46, 286.29, 280.25, 291.66]
 source = "ocr"
 seen = "7.8"
-reason = "A blind reader, who did not see Textract's text, could not read every glyph of this number on the 1-bit scan, so the crop cannot settle Textract's 7.8, and no passing exact check pins it."
+reading = "7.8"
+reason = "The crop shows 7.8, its last digit an 8 with two small loops, as Textract read. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
 
 [[reading]]
 id = "qcmr_2007_12_31_cash_expense_contributions_indemnities_m04"
@@ -5985,7 +6046,8 @@ page = 68
 box = [711.83, 301.76, 722.95, 307.16]
 source = "ocr"
 seen = "89.1"
-reason = "A blind reader, who did not see Textract's text, could not read every glyph of this number on the 1-bit scan, so the crop cannot settle Textract's 89.1, and no passing exact check pins it."
+reading = "89.1"
+reason = "The crop shows 89.1, its first digit an 8 whose loops ink fills, as Textract read. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
 
 [[reading]]
 id = "qcmr_2007_12_31_cash_expense_interfund_charges_m02"
@@ -6017,7 +6079,8 @@ page = 68
 box = [711.74, 308.71, 723.67, 314.00]
 source = "ocr"
 seen = "30.9"
-reason = "A blind reader, who did not see Textract's text, could not read every glyph of this number on the 1-bit scan, so the crop cannot settle Textract's 30.9, and no passing exact check pins it."
+reading = "30.9"
+reason = "The crop shows 30.9, its 3 and its 0 joined by ink, as Textract read. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
 
 [[reading]]
 id = "qcmr_2007_12_31_cash_expense_advances_misc_payments_labor_obligations_m02"
@@ -6071,7 +6134,8 @@ page = 68
 box = [201.37, 320.73, 216.25, 325.91]
 source = "ocr"
 seen = "185.6"
-reason = "The scan prints the second and last digits with small blurred counters, so that a blind reader could not tell 8 from 6. The crop cannot settle Textract's 185.6, and no passing exact check pins it."
+reading = "185.6"
+reason = "The crop shows 185.6, under a rule, its second digit an 8 whose loops ink fills, as Textract read. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
 
 [[reading]]
 id = "qcmr_2007_12_31_cash_expense_current_year_appropriation_m12"
@@ -6095,15 +6159,17 @@ seen = "175.4"
 reading = "175.4"
 reason = "The crop prints 175.4 with digits a blind reader found clear and a separator it could not settle as a point or a comma; before one final digit either mark reads as a point, since such a comma does not group thousands, so the cell reads 175.4 as Textract read it."
 
-[[reading]]
+[[correction]]
 id = "qcmr_2007_12_31_cash_expense_current_year_appropriation_vouchers_payable"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
 table = "qcmr_cash_expense"
 page = 68
 box = [619.59, 322.35, 631.73, 327.66]
-source = "ocr"
 seen = "69.6"
-reason = "The scan prints the first, second and last digits with blurred counters, so that a blind reader could not tell 6, 8 and 9 apart. The crop cannot settle Textract's 69.6, and no passing exact check pins it."
+reading = "68.6"
+reason = "The crop shows a second digit drawn like a 9, under a rule and joined to the 6 by ink, and Textract read 69.6. As 68.6, the check carried_adds_appropriation_and_prior_year of grid=expense|memo=appropriation_and_prior_year_encumbrances in vouchers_payable passes, 0.0 off under a bound of 0.15. With 69.6 it is 1.0 off and fails. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
+read_by = "owner"
+read_on = 2026-12-21
 
 [[reading]]
 id = "qcmr_2007_12_31_cash_expense_current_year_appropriation_budget"
@@ -6113,7 +6179,8 @@ page = 68
 box = [703.62, 322.37, 723.28, 328.04]
 source = "ocr"
 seen = "3,879.1"
-reason = "The scan prints the second and fourth digits with blurred counters, so that a blind reader could not tell 6, 8 and 9 apart. The crop cannot settle Textract's 3,879.1, and no passing exact check pins it."
+reading = "3,879.1"
+reason = "The crop shows 3,879.1, under a rule, each digit clear, as Textract read. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
 
 [[reading]]
 id = "qcmr_2007_12_31_cash_expense_prior_year_encumbrances_encumbrances"
@@ -6134,7 +6201,8 @@ page = 68
 box = [619.55, 343.41, 631.80, 348.50]
 source = "ocr"
 seen = "68.9"
-reason = "The scan prints the first, second and last digits with blurred counters, so that a blind reader could not tell 6, 8 and 9 apart. The crop cannot settle Textract's 68.9, and no passing exact check pins it."
+reading = "68.9"
+reason = "The crop shows 68.9, between rules, its 6 and its 8 with loops that ink fills, as Textract read. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
 
 [[reading]]
 id = "qcmr_2007_12_31_cash_expense_prior_year_vouchers_payable_m01"
@@ -6144,7 +6212,8 @@ page = 68
 box = [203.79, 348.56, 216.05, 353.89]
 source = "ocr"
 seen = "67.9"
-reason = "The scan prints the first and last digits with blurred counters, so that a blind reader could not tell 6, 8 and 9 apart. The crop cannot settle Textract's 67.9, and no passing exact check pins it."
+reading = "67.9"
+reason = "The crop shows 67.9, above a rule, its first digit a 6 whose top ink closes, as Textract read. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
 
 [[reading]]
 id = "qcmr_2007_12_31_cash_expense_prior_year_vouchers_payable_m02"
@@ -6154,7 +6223,8 @@ page = 68
 box = [236.34, 348.95, 248.19, 354.09]
 source = "ocr"
 seen = "46.3"
-reason = "The scan prints the second digit with an enclosed gap at its upper right, so that a blind reader could not tell 6 from 8. The crop cannot settle Textract's 46.3, and no passing exact check pins it."
+reading = "46.3"
+reason = "The crop shows 46.3, above a rule, its second digit a 6 whose top ink closes, so that it could pass for an 8, as Textract read. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
 
 [[reading]]
 id = "qcmr_2007_12_31_cash_expense_prior_year_vouchers_payable_m03"
@@ -6164,7 +6234,8 @@ page = 68
 box = [268.59, 349.19, 280.06, 354.32]
 source = "ocr"
 seen = "11,9"
-reason = "Textract read 11,9. The scan prints the last digit with its lower-left end touching the bowl, so that a blind reader could not tell 9 from 8. The cell takes a null reading."
+reading = "11.9"
+reason = "The crop shows 11.9, above a rule, its last digit a 9 whose loops ink fills, where Textract read 11,9. The separator is the decimal point of a column that prints one decimal. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
 
 [[reading]]
 id = "qcmr_2007_12_31_cash_expense_prior_year_vouchers_payable_m04"
@@ -6196,7 +6267,8 @@ page = 68
 box = [200.95, 355.49, 215.97, 360.57]
 source = "ocr"
 seen = "313.9"
-reason = "The scan prints the last digit with two closed counters of similar size, so that a blind reader could not tell 9 from 8. The crop cannot settle Textract's 313.9, and no passing exact check pins it."
+reading = "313.9"
+reason = "The crop shows 313.9, under a rule, its last digit a 9 whose loops ink fills, as Textract read. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
 
 [[reading]]
 id = "qcmr_2007_12_31_cash_expense_total_disbursements_m03"
@@ -6206,27 +6278,32 @@ page = 68
 box = [264.92, 355.96, 280.07, 361.22]
 source = "ocr"
 seen = "279.2"
-reason = "The scan prints the third digit with a closed upper counter and an almost filled lower part, so that a blind reader could not tell 9 from 8. The crop cannot settle Textract's 279.2, and no passing exact check pins it."
+reading = "279.2"
+reason = "The crop shows 279.2, under a rule, its third digit a 9 whose loops ink fills, as Textract read. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
 
-[[reading]]
+[[correction]]
 id = "qcmr_2007_12_31_cash_expense_total_disbursements_m06"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
 table = "qcmr_cash_expense"
 page = 68
 box = [360.64, 356.07, 375.79, 361.33]
-source = "ocr"
 seen = "289.6"
-reason = "The scan prints digits with closed counters, so blurred that a blind reader could not tell 8, 6 and 9 apart. The crop cannot settle Textract's 289.6, and no passing exact check pins it."
+reading = "299.6"
+reason = "The crop does not settle the second and third digits, each an 8 or a 9, under a rule that touches them, and Textract read 289.6. As 299.6, the check disbursements_add_up of grid=expense|line=total_disbursements in m06 passes, 0.0 off under a bound of 0.15. With 289.6 it is 10.0 off and fails. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
+read_by = "owner"
+read_on = 2026-12-21
 
-[[reading]]
+[[correction]]
 id = "qcmr_2007_12_31_cash_expense_total_disbursements_m08"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
 table = "qcmr_cash_expense"
 page = 68
 box = [424.29, 356.45, 439.70, 361.60]
-source = "ocr"
 seen = "231.8"
-reason = "The scan prints the last digit with blurred counters, so that a blind reader could not tell 6 from 8. The crop cannot settle Textract's 231.8, and no passing exact check pins it."
+reading = "231.6"
+reason = "The crop does not settle the last digit, a 6 or an 8, under a rule, and Textract read 231.8. As 231.6, the check disbursements_add_up of grid=expense|line=total_disbursements in m08 passes, 0.0 off under a bound of 0.15. With 231.8 it is 0.2 off and fails. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
+read_by = "owner"
+read_on = 2026-12-21
 
 [[reading]]
 id = "qcmr_2007_12_31_cash_expense_total_disbursements_total"
@@ -6236,7 +6313,8 @@ page = 68
 box = [579.91, 357.19, 600.10, 362.69]
 source = "ocr"
 seen = "3,982.7"
-reason = "The scan prints the second digit with two closed counters, so that a blind reader could not tell 9 from 8. The crop cannot settle Textract's 3,982.7, and no passing exact check pins it."
+reading = "3,982.7"
+reason = "The crop shows 3,982.7, under a rule, its 9 and its 8 joined by ink, the loops of both filled, as Textract read. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
 
 [[reading]]
 id = "qcmr_2007_12_31_cash_lifecycle_excess_of_receipts_over_disbursements_m01"
@@ -6246,17 +6324,20 @@ page = 68
 box = [201.83, 376.27, 217.78, 382.61]
 source = "ocr"
 seen = "(64.6)"
-reason = "The scan prints the second and last digits with blurred counters, so that a blind reader could not tell 6 from 8. The crop cannot settle Textract's (64.6), and no passing exact check pins it."
+reading = "(64.6)"
+reason = "The crop shows (64.6), its last digit a 6 whose top ink closes, so that it could pass for an 8, as Textract read. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
 
-[[reading]]
+[[correction]]
 id = "qcmr_2007_12_31_cash_lifecycle_excess_of_receipts_over_disbursements_m05"
 doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
 table = "qcmr_cash_lifecycle"
 page = 68
 box = [329.98, 376.77, 345.69, 383.21]
-source = "ocr"
 seen = "(85.7)"
-reason = "The scan prints the second digit with two closed counters and the third with an enclosed hole, so that a blind reader could not tell 8, 6 and 5 apart. The crop cannot settle Textract's (85.7), and no passing exact check pins it."
+reading = "(86.7)"
+reason = "The crop does not settle the second digit, a 5 or a 6 joined to the 8 by ink, and Textract read (85.7). As (86.7), the check closing_balance_adds_up of grid=lifecycle|line=closing_balance in m05 passes, 0.0 off under a bound of 0.15. With (85.7) it is 1.0 off and fails. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
+read_by = "owner"
+read_on = 2026-12-21
 
 [[reading]]
 id = "qcmr_2007_12_31_cash_lifecycle_excess_of_receipts_over_disbursements_m08"
@@ -6266,7 +6347,8 @@ page = 68
 box = [424.12, 377.33, 439.69, 382.60]
 source = "ocr"
 seen = "209.9"
-reason = "The scan prints the last two digits with closed upper counters and nearly filled lower parts, so that a blind reader could not tell 9 from 8. The crop cannot settle Textract's 209.9, and no passing exact check pins it."
+reading = "209.9"
+reason = "The crop shows 209.9, its first three digits joined by ink, as Textract read. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
 
 [[reading]]
 id = "qcmr_2007_12_31_cash_lifecycle_excess_of_receipts_over_disbursements_m12"
@@ -6276,7 +6358,8 @@ page = 68
 box = [553.87, 377.81, 569.83, 384.13]
 source = "ocr"
 seen = "(86.3)"
-reason = "The scan prints the first two digits with blurred counters, so that a blind reader could not tell 8 from 6. The crop cannot settle Textract's (86.3), and no passing exact check pins it."
+reading = "(86.3)"
+reason = "The crop shows (86.3), its 8 and its 6 with loops that ink fills, as Textract read. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
 
 [[reading]]
 id = "qcmr_2007_12_31_cash_lifecycle_excess_of_receipts_over_disbursements_total"
@@ -6286,7 +6369,8 @@ page = 68
 box = [583.04, 377.98, 601.89, 384.22]
 source = "ocr"
 seen = "(194.8)"
-reason = "The scan prints the third and last digits with blurred counters, so that a blind reader could not tell 9, 8 and 6 apart. The crop cannot settle Textract's (194.8), and no passing exact check pins it."
+reading = "(194.8)"
+reason = "The crop shows (194.8), its 9 and its 8 with loops that ink fills, as Textract read. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
 
 [[reading]]
 id = "qcmr_2007_12_31_cash_lifecycle_opening_balance_m03"
@@ -6296,7 +6380,8 @@ page = 68
 box = [264.71, 383.95, 279.55, 389.47]
 source = "ocr"
 seen = "289.7"
-reason = "The scan prints the second and third digits with blurred counters, so that a blind reader could not tell 8 from 9. The crop cannot settle Textract's 289.7, and no passing exact check pins it."
+reading = "289.7"
+reason = "The crop shows 289.7, its 8 and its 9 with loops that ink fills, as Textract read. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
 
 [[reading]]
 id = "qcmr_2007_12_31_cash_lifecycle_opening_balance_m07"
@@ -6306,7 +6391,8 @@ page = 68
 box = [395.52, 384.59, 407.47, 389.86]
 source = "ocr"
 seen = "94,0"
-reason = "Textract read 94,0. The scan prints the first digit with a small upper counter and a filled lower part, so that a blind reader could not tell 9 from 8. The cell takes a null reading."
+reading = "94.0"
+reason = "The crop shows 94.0, its 9 and its 4 joined by ink, where Textract read 94,0. The separator is the decimal point of a column that prints one decimal. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
 
 [[reading]]
 id = "qcmr_2007_12_31_cash_lifecycle_opening_balance_m08"
@@ -6316,7 +6402,8 @@ page = 68
 box = [427.30, 384.61, 439.30, 389.93]
 source = "ocr"
 seen = "60.7"
-reason = "The scan prints the first digit with a small enclosed gap at its upper right and a lower counter, so that a blind reader could not tell 6 from 8. The crop cannot settle Textract's 60.7, and no passing exact check pins it."
+reading = "60.7"
+reason = "The crop shows 60.7, its 6 and its 0 joined by ink, as Textract read. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
 
 [[reading]]
 id = "qcmr_2007_12_31_cash_lifecycle_closing_balance_m04"
@@ -6337,7 +6424,8 @@ page = 68
 box = [488.27, 406.31, 503.33, 411.61]
 source = "ocr"
 seen = "471.8"
-reason = "The scan prints the last digit with a large lower counter and a tiny upper one, so that a blind reader could not tell 8 from 6. The crop cannot settle Textract's 471.8, and no passing exact check pins it."
+reading = "471.8"
+reason = "The crop shows 471.8, between rules, its last digit an 8 whose loops ink fills, as Textract read. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
 
 [[reading]]
 id = "qcmr_2007_12_31_cash_lifecycle_closing_balance_m11"
@@ -6347,7 +6435,8 @@ page = 68
 box = [520.16, 406.39, 535.69, 411.86]
 source = "ocr"
 seen = "397.3"
-reason = "The scan prints the second digit with two closed counters, so that a blind reader could not tell 9 from 8. The crop cannot settle Textract's 397.3, and no passing exact check pins it."
+reading = "397.3"
+reason = "The crop shows 397.3, between rules, its 9 and its 7 joined by ink, as Textract read. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
 
 [[reading]]
 id = "qcmr_2007_12_31_cash_balances_general_m04"
@@ -6379,7 +6468,8 @@ page = 69
 box = [303.42, 206.32, 314.25, 212.90]
 source = "ocr"
 seen = "5.7"
-reason = "The scan prints the first digit with a closed lower bowl, so that a blind reader could not tell 5 from 6. The crop cannot settle Textract's 5.7, and no passing exact check pins it."
+reading = "5.7"
+reason = "The crop shows 5.7, its first digit a 5 whose lower curve ink nearly closes, as Textract read. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
 
 [[reading]]
 id = "qcmr_2007_12_31_cash_balances_vehicle_rental_tax_m01"
@@ -6433,7 +6523,8 @@ page = 69
 box = [719.84, 325.57, 733.59, 331.91]
 source = "ocr"
 seen = "96.1"
-reason = "The scan prints the first two digits with two closed counters each, so that a blind reader could not tell 9, 6 and 8 apart. The crop cannot settle Textract's 96.1, and no passing exact check pins it."
+reading = "96.1"
+reason = "The crop shows 96.1, above a rule, each digit clear, as Textract read. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
 
 [[reading]]
 id = "qcmr_2007_12_31_cash_balances_total_fund_equity_m01"
@@ -6443,7 +6534,8 @@ page = 69
 box = [252.90, 352.75, 271.97, 359.20]
 source = "ocr"
 seen = "662.1"
-reason = "The scan prints the first two digits with two closed counters each, so that a blind reader could not tell 6 from 8. The crop cannot settle Textract's 662.1, and no passing exact check pins it."
+reading = "662.1"
+reason = "The crop shows 662.1, above a double rule, each digit clear, as Textract read. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
 
 [[reading]]
 id = "qcmr_2007_12_31_cash_balances_total_fund_equity_m02"
@@ -6464,7 +6556,8 @@ page = 69
 box = [715.38, 352.78, 734.71, 359.27]
 source = "ocr"
 seen = "491,2"
-reason = "Textract read 491,2. The scan prints the second digit with a closed upper counter and a closed lower counter half its size, so that a blind reader could not tell 9 from 8. The cell takes a null reading."
+reading = "491.2"
+reason = "The crop shows 491.2, above a double rule, each digit clear, where Textract read 491,2. The separator is the decimal point of a column that prints one decimal. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
 
 [[reading]]
 id = "qcmr_2007_12_31_cash_balances_total_fund_equity_m03"
@@ -6485,7 +6578,8 @@ page = 69
 box = [378.86, 352.99, 398.49, 359.18]
 source = "ocr"
 seen = "499,5"
-reason = "Textract read 499,5. The scan prints the second and third digits with two closed counters each, so that a blind reader could not tell 9 from 8. The cell takes a null reading."
+reading = "499.5"
+reason = "The crop shows 499.5, above a double rule, each digit clear, where Textract read 499,5. The separator is the decimal point of a column that prints one decimal. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
 
 [[note]]
 id = "qcmr_2007_12_31_cash_revenue_other_fund_balance_adjustments_m02_blank"

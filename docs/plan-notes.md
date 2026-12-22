@@ -673,17 +673,11 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
     on the archived page.
   - Clause 7 of the reading rule, and clause 8 on a text layer, wait for it (design section 16.2).
 - **The five gates of the FY2008 Q1 and Q2 scans, a piece of work of its own** (December 20,
-  2026, S8-J, decision 48). It needs a plan of its own. The owner agreed to start S8-J with these
-  five gates held, and the hub recommended reading the two scans in a piece of their own
-  afterward. What stops each gate, from the lead's `datadesk check` at `ee11d47`:
-  - `qcmr_cash` of FY2008 Q1 (`qcmr:2007-09-30:none`). No sum fails. It stops on 12
-    `check_all_missing` findings, each a check of one table whose every result misses an
-    operand: one each of `receipts_add_up`, `months_add_to_total` and `year_opens_in_july`, five
-    of `opens_at_last_close` and four of `closing_is_general`. Its records hold 86 null readings
-    of the four cash tables. Each needs a result whose cells all hold a value before the gate can
-    pass.
-  - `qcmr_cash` of FY2008 Q2 (`qcmr:2007-12-31:none`). The same findings but
-    `year_opens_in_july`, 11 in all, and 83 null readings. Its two failures are acknowledged.
+  2026, S8-J, decision 48. Updated December 21, 2026, decision 50). It needs a plan of its own.
+  The owner agreed to start S8-J with these five gates held, and the hub recommended reading the
+  two scans in a piece of their own afterward. The two cash gates pass with the readings he signed
+  (`docs/plans/fy2008-cash.md`), so three are held. What stops each, from the lead's `datadesk
+  check` at `ee11d47`:
   - `qcmr_obligations` of FY2008 Q1. Its three failures are acknowledged. 11 `missing_row`
     findings: Historical Commission, Human Services and its five lines, Managing Director (MDO),
     Office of Supportive Housing, Police and Public Property. 10 `unknown_row` findings on pages
@@ -702,6 +696,24 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
     `unpinned_value` findings, since its records hold no reading of Table O-3. 62 open failures of
     BLOCK checks: 13 `departments_add_up` on page 32, the TOTAL GENERAL FUND rows, 14
     `projection_vs_adopted`, 15 `projection_vs_target` and 20 `ytd_variance`.
+- **A reading no sum can test, for the plan of its rule** (December 21, 2026, decision 50, fact 5 of
+  `docs/plans/fy2008-cash.md`). The owner signed two cells whose sums pass with his value and with
+  the scan's, and he said yes to a rule for them as the next piece. They keep null readings until
+  then. The rule needs a mark in the release that says no sum tests the value, so it changes a
+  closed list (hard rule 6).
+  - A056, Materials, Equipment in July on page 71 of FY2008 Q1: scan 5.6, signed 5.8. Its row and
+    its column are exact at 5.8 and 0.2 off at 5.6, under bounds of 0.65 and 0.55. FY2008 Q2, Q3 and
+    Q4 print 5.8 for the month.
+  - A107, Other Governments-PICA in May on page 68 of FY2008 Q2: scan 27.0, signed 27.6. Its row is
+    exact at 27.6 and 0.6 off at 27.0, under 0.65, and its column is 0.3 off either way. No other
+    report prints the figure.
+  - The May cell of Locally Generated Non-tax on the same page is the third. It publishes 17.8 as the
+    scan read it. Its row is exact at 17.6 and 0.2 off at 17.8, and its column is 0.3 off at 17.8
+    and 0.1 off at 17.6 with A107 at 27.6.
+  - Taking a correction on its fit is not safe. Two rules were tried on 30,511 cells of the 50
+    editions with a text layer: one exact sum that the scan's value misses, and every sum exact.
+    Given a wrong value 0.1 away they accept 9.31% and 8.10% of 61,022 trials, and 0.2 away 1.62%
+    and 0.47%. The first also accepts 23.8 for A013 and 3.8 for A063, two cells he left blank.
 - **A page of entities over time, a note for the step 13 plan** (December 20, 2026, S8-J, from
   "Notes this plan leaves" of `docs/plans/step-08.md`). On December 15, 2026 the owner asked
   whether a page that shows entities over time, their fiscal years and the gaps would help. It was

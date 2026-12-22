@@ -1475,12 +1475,8 @@ def subtotal_problems(
 O3_FIXTURES = frozenset(run.edition for run in (*O3_RUNS, *O3_SCAN_RUNS))
 DATASETS = frozenset(DATASET_OF.values())
 FY2008_Q1, FY2008_Q2 = "qcmr:2007-09-30:none", "qcmr:2007-12-31:none"
-# The gates that stop in the fixtures: cash and Table O-2 of FY2008 Q1 and Q2 (S8-G).
-BLOCKED = frozenset(
-    (dataset, edition)
-    for dataset in ("qcmr_cash", OBLIGATIONS)
-    for edition in (FY2008_Q1, FY2008_Q2)
-)
+# The gates that stop in the fixtures: Table O-2 of FY2008 Q1 and Q2 (S8-G).
+BLOCKED = frozenset((OBLIGATIONS, edition) for edition in (FY2008_Q1, FY2008_Q2))
 # The held reports add Table O-3 of FY2008 Q2, whose headings stop it (S8-H).
 HELD_BLOCKED = frozenset({(PERSONAL_SERVICES, FY2008_Q2)})
 

@@ -51,3 +51,49 @@ reviewed_on = 2026-12-18
     ["qcmr_cash_expense", "grid=expense|line=prior_year_encumbrances", "m11", "4.3"],
     ["qcmr_cash_expense", "grid=expense|line=prior_year_encumbrances", "m12", "4.5"],
   ]
+
+[[acknowledgment]]
+id = "qcmr-cash-fy2008-q2-total-disbursements-total"
+kind = "source_arithmetic"
+reason = "On page 68, TOTAL DISBURSEMENTS prints 3,982.7 as its Total, and the parts the check adds (Current Year Appropriation 3,676.2, Prior Year Encumbrances 0.0, Prior Year Vouchers Payable 127.1) come to 3,803.3, a residual of 179.4. Prior Year Encumbrances prints 0.0 as its Total where its months add to 179.4, which qcmr-cash-fy2008-q2-prior-year-encumbrances-months acknowledges. The twelve months of TOTAL DISBURSEMENTS add to 3,982.7, so its month sum passes. Every operand reads on a 300 dpi crop of the Total column as parsed, and the owner said yes to this acknowledgment on December 21, 2026 (docs/plans/fy2008-cash.md)."
+reviewed_by = "fy2008-cash"
+reviewed_on = 2026-12-21
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+  check = "disbursements_add_up"
+  table = "qcmr_cash_expense"
+  row = "grid=expense|line=total_disbursements"
+  column = "total"
+  residual = "179.4"
+  page = 68
+  operands = [
+    ["qcmr_cash_expense", "grid=expense|line=total_disbursements", "total", "3982.7"],
+    ["qcmr_cash_expense", "grid=expense|line=current_year_appropriation", "total", "3676.2"],
+    ["qcmr_cash_expense", "grid=expense|line=prior_year_encumbrances", "total", "0.0"],
+    ["qcmr_cash_expense", "grid=expense|line=prior_year_vouchers_payable", "total", "127.1"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-cash-fy2008-q2-total-cash-receipts-total"
+kind = "source_arithmetic"
+reason = "On page 68, TOTAL CASH RECEIPTS prints 3,787.9 as its Total, and the parts the check adds (Total Current Revenue 3,696.3, Collection of 6-30-07/Govt. 90.3, Other Fund Balance Adj. 0.9, Non-revenue receipts 0.0, Non-budget items 0.0) come to 3,787.5, a residual of 0.4 under a bound of 0.3. The gap is in Total Current Revenue. At the printed 3,696.3 the ten lines above it add up and its budget is its Total plus Accrued plus Under (Over), each exactly, and its twelve months add to 3,696.7, 0.4 more. The last digit of 3,696.3 prints as a 3. The twelve months of TOTAL CASH RECEIPTS add to 3,787.9, so its month sum passes. Every operand reads on a 300 dpi crop of the Total column as parsed, and the owner said yes to this acknowledgment on December 21, 2026 (docs/plans/fy2008-cash.md)."
+reviewed_by = "fy2008-cash"
+reviewed_on = 2026-12-21
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+  check = "receipts_add_up"
+  table = "qcmr_cash_revenue"
+  row = "grid=revenue|line=total_cash_receipts"
+  column = "total"
+  residual = "0.4"
+  page = 68
+  operands = [
+    ["qcmr_cash_revenue", "grid=revenue|line=total_cash_receipts", "total", "3787.9"],
+    ["qcmr_cash_revenue", "grid=revenue|line=total_current_revenue", "total", "3696.3"],
+    ["qcmr_cash_revenue", "grid=revenue|line=collection_of_prior_year_revenue", "total", "90.3"],
+    ["qcmr_cash_revenue", "grid=revenue|line=other_fund_balance_adjustments", "total", "0.9"],
+    ["qcmr_cash_revenue", "grid=revenue|line=non_revenue_receipts", "total", "0.0"],
+    ["qcmr_cash_revenue", "grid=revenue|line=non_budget_items", "total", "0.0"],
+  ]
