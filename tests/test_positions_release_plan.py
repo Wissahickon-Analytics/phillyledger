@@ -115,8 +115,13 @@ NULL_NOTE = (
     "so printed holds the words read and review_id names the reading"
 )
 CORRECTED_NOTE = (
-    "Rows whose value a named reader read on the page in place of the scan's words, so printed "
-    "holds those words, reading is corrected and review_id names the record"
+    "Rows whose value a named reader gave in place of the scan's words, so printed holds those "
+    "words, reading is corrected and review_id names the record"
+)
+UNTESTED_NOTE = (
+    "Rows whose value a named reader gave in place of the scan's words, where each sum that reads "
+    "the cell holds with either, so printed holds those words, reading is untested and review_id "
+    "names the record"
 )
 
 

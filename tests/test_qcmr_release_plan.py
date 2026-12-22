@@ -17,7 +17,14 @@ from tests.test_bib_history_release_plan import PINNED_DATA_FILES as BIB_DATA_FI
 from tests.test_bib_history_release_plan import release as release_2026_12_15
 from tests.test_bib_history_scans import checked_scans as bib_scans
 from tests.test_positions_checks import checked_76
-from tests.test_positions_release_plan import PINNED_76_DATA_FILES, manifest_of
+from tests.test_positions_release_plan import (
+    BLANK_NOTE,
+    CORRECTED_NOTE,
+    NULL_NOTE,
+    PINNED_76_DATA_FILES,
+    UNTESTED_NOTE,
+    manifest_of,
+)
 from tests.test_qcmr_names import (
     BLOCKED,
     HELD_BLOCKED,
@@ -30,6 +37,7 @@ from tests.test_qcmr_names import (
     repo,
 )
 
+from checkedtables.cells import Reading
 from datadesk.core.checks.run import CheckedEdition, check_all
 from datadesk.core.release.diff import key_of
 from datadesk.core.release.encode import decode_csv
@@ -121,11 +129,19 @@ def assert_the_published_datasets_keep_their_files_and_the_new_ones_are_added(
     assert {change.before for change in diff.added} == {None}
 
 
+def held_corpus() -> tuple[CheckedEdition, ...]:
+    others = tuple(each for each in fixture_checked() if each.dataset != PERSONAL_SERVICES)
+    return corpus((*others, *held_o3_checked()))
+
+
+@cache
+def held_release() -> ReleasePlanned:
+    return planned_on_2026_12_15(held_corpus())
+
+
 @pytest.mark.enable_socket
 def test_every_edition_of_every_dataset_releases() -> None:
-    o3 = held_o3_checked()
-    others = tuple(each for each in fixture_checked() if each.dataset != PERSONAL_SERVICES)
-    checked = corpus((*others, *o3))
+    checked = held_corpus()
     every = {(each.dataset, each.version.edition.id()) for each in check_all([], repo())}
     assert len(every) == 323
     assert sorted(gates(checked)) == sorted(every)
@@ -136,9 +152,42 @@ def test_every_edition_of_every_dataset_releases() -> None:
         OBLIGATIONS: 74,
         PERSONAL_SERVICES: 75,
     }
-    release = planned_on_2026_12_15(checked)
+    release = held_release()
     assert_each_passing_gate_releases_and_the_others_are_left_out(checked, release, HELD)
     assert_the_published_datasets_keep_their_files_and_the_new_ones_are_added(release)
+
+
+def counted_notes(rows: Iterable[ReleaseRow]) -> list[str]:
+    counts: Counter[str] = Counter()
+    for row in rows:
+        if row.reading is Reading.CORRECTED:
+            counts[CORRECTED_NOTE] += 1
+        elif row.reading is Reading.UNTESTED:
+            counts[UNTESTED_NOTE] += 1
+        elif row.value is None:
+            counts[BLANK_NOTE if row.printed is None else NULL_NOTE] += 1
+    order = (BLANK_NOTE, NULL_NOTE, CORRECTED_NOTE, UNTESTED_NOTE)
+    return [f"{note}: {counts[note]}." for note in order if counts[note]]
+
+
+@pytest.mark.enable_socket
+def test_the_notes_of_every_dataset_count_its_rows_in_the_new_words() -> None:
+    release = held_release()
+    datasets = manifest_of(release).datasets
+    assert [dataset.id for dataset in datasets] == list(DATASETS)
+    for dataset in datasets:
+        for rows in rows_files(release, dataset.id):
+            counted = counted_notes(rows)
+            assert [note for note in dataset.notes if note.startswith("Rows ")] == counted
+        assert not [note for note in dataset.notes if "read on the page" in note], dataset.id
+    corrected = {
+        dataset.id
+        for dataset in datasets
+        if any(note.startswith(CORRECTED_NOTE) for note in dataset.notes)
+    }
+    assert corrected == {P1, BIB, CASH, PERSONAL_SERVICES}
+    untested = [d.id for d in datasets if any(n.startswith(UNTESTED_NOTE) for n in d.notes)]
+    assert untested == [CASH]
 
 
 def test_every_edition_of_the_fixtures_releases_but_the_two_held_gates() -> None:
