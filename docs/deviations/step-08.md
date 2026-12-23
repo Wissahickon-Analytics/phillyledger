@@ -1966,6 +1966,19 @@ here was made from a real read, and every test of a value uses made-up reads or 
     a grand total of 121 and 16,923. It now adds the QSMR's 13 modules and 1,290 lines to the total
     above it.
 
+180. **A009, A013 and A063 take the panel's records.** The rule gives 11.8, 23.6 and 3.6, each
+    `uncertain`, with 11.6, 23.8 and 3.8 listed. `docs/evidence/panel/first_batch.tsv` lists each
+    field of a release row that changes: three values from null, and `check_ids` or `proof` on 64
+    other rows, whose sums missed one of the three. The old release holds 11.6, 23.6 and 3.6. So
+    A009 keeps a cell line, now `corrected`, and the lines and crops of the other two are gone.
+    The design's sentence on `corrected` names the panel. Section 8.3.
+
+181. **A015's reason names the sum that now reads it.** It said "No sum that reads it runs, since each
+    misses another cell." With 11.8 in A009 its month runs and passes, 0.0 off, and its proof goes
+    from `unchecked` to `arithmetic`. That sum rests on A009, which is uncertain, and the reason says
+    so. `test_a_reason_says_no_sum_runs_only_where_none_does` fails on A015 alone with the old
+    sentence in place.
+
 ### The proposed corrections, and the null readings that name a number
 
 Pull requests 112 and 113 propose 51 values. Each of the 51 cells held a null reading at

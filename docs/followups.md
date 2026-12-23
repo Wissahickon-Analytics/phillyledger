@@ -1272,7 +1272,8 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     and `correction_ok("63%", "63")` does not.
 - **What the FY2008 cash cells leave** (December 21, 2026, decision 50,
   `docs/plans/fy2008-cash.md`).
-  - Three cash cells keep their null readings. The owner left them blank, all of FY2008 Q1: A009,
+  - Three cash cells take the panel's records, each `uncertain` (entry 180 of
+    `docs/deviations/step-08.md`). The owner had left them blank, all of FY2008 Q1: A009,
     Sales Tax in October (Textract 11.8, the old release 11.6), A013, Business Privilege Tax in March
     (23.6 in both), and A063, Debt Service-Long Term in April (3.6 in both). Astra could not decide
     between a 6 and an 8 in A009 and A063, and the sums pass with either value of A013. A cleaner
@@ -1280,8 +1281,8 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
   - The other two he signed, A056 and A107, and the May cell of Locally Generated Non-tax in FY2008
     Q2 are untested readings since December 22, 2026 (decision 51), and A054 is `arithmetic` with
     A056 in.
-  - A015, Business Privilege Tax in October of FY2008 Q1, publishes as `unchecked` until A009 or A013
-    holds a value.
+  - Closed by `panel/d-release`: A015, Business Privilege Tax in October of FY2008 Q1, is
+    `arithmetic` with A009 in (entry 181).
   - Follow-ups 2, 3 and 10 of pull request 119 are closed: two corrections in one sum no longer prove
     each other, a text that reads as no number needs an exact pass or its kept digits, and design
     section 16.4 says what a pass under a tolerance proves (shape 0).
