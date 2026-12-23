@@ -1,12 +1,27 @@
 from collections import Counter
+from dataclasses import replace
 from decimal import Decimal
+from functools import cache
+from pathlib import Path
+from tomllib import loads
 
-from tests.test_panel_reads import FIRST_BATCH, FY2008, fixture_scans, score_cells
-from tests.test_qcmr_names import fixture_checked, repo
+import pytest
+from tests.test_panel_reads import (
+    FIRST_BATCH,
+    FY2008,
+    PANEL,
+    fixture_scans,
+    panel_cells,
+    score_cells,
+)
+from tests.test_qcmr_names import fixture_checked, fixture_documents, repo
 
 from checkedtables.checks.engine import Outcome
-from datadesk.core.panel.reads import RUNS, PanelCell, Reader
+from datadesk.core.panel.cells import record_reads
+from datadesk.core.panel.ink import InkRead
+from datadesk.core.panel.reads import RUNS, PanelCell, PanelRead, Reader
 from datadesk.core.panel.rule import (
+    THRESHOLDS,
     AgreedReads,
     CellReads,
     Decided,
@@ -17,7 +32,19 @@ from datadesk.core.panel.rule import (
     decide_cells,
     other_reports,
 )
+from datadesk.core.panel.score import ReadCell, choose_thresholds, owner_readings, score_page
 from datadesk.core.records import EditionNote
+from datadesk.shell import run_panel
+from datadesk.shell.adapters.cache_dir import DirCache
+from datadesk.shell.loaders.panel import (
+    INK_READS,
+    READS,
+    SCORE_CELLS,
+    render_ink_reads,
+    render_reads,
+)
+from datadesk.shell.ports import Deps
+from datadesk.shell.run_panel import PANEL_PATH, decide_command, decided_panel, panel_reads
 
 READS_ALONE = Thresholds(AgreedReads.MODELS, 2, InkUse.RANK)
 
@@ -90,3 +117,108 @@ def test_one_read_value_that_two_rounded_sums_allow_is_agreed_and_not_proven() -
         for edition in fixture_checked()
         if edition.version.edition.id() == FY2008[0]
     }
+
+
+def test_the_panel_reads_again_the_signed_cells_that_a_sum_proves() -> None:
+    signed = owner_readings(repo().records)
+    again = {
+        record.id: each
+        for each in score_cells()
+        for record in signed
+        if record_reads(record, each.cell)
+    }
+    assert (len(signed), len(again)) == (269, 65)
+
+
+@cache
+def made_up_page() -> str:
+    cells = [
+        ReadCell(replace(each, cell=replace(each.cell, seen="t")), made_up(str(each.value)))
+        for each in score_cells()
+    ]
+    first = {cell: made_up(cell.seen) for cell in fixture_scans().first_batch}
+    pick = choose_thresholds(cells)
+    batch = decide_cells(fixture_checked(), notes(), first, pick)
+    return score_page(cells, batch, repo().records)
+
+
+def test_the_page_quotes_the_answer_that_left_the_first_batch_blank() -> None:
+    page = made_up_page()
+    batch = page.partition("## The first batch")[2]
+    assert batch.count("### ") == 3
+    assert "On December 21, 2026 he was asked" in batch
+    assert "A009, A063 and A013 left blank" in batch
+    assert batch.count("he was asked") == 1
+    for table, row, column in FIRST_BATCH:
+        assert f"{table}, {row.replace('|', ', ')}, {column}, page 71" in batch
+
+
+def test_the_page_counts_the_scored_cells_by_group_and_edition() -> None:
+    page = made_up_page()
+    assert "| all | 301 | 299 |" in page
+    assert "| `misread` | 32 | 32 |" in page
+    assert "| `qcmr:2007-09-30:none` | 0 | 2 | 43 | 111 | 5 |" in page
+    assert "hold cells of `qcmr:2007-09-30:none` and `qcmr:2007-12-31:none`" in page
+    assert "signed 269 cells" in page
+    assert "read 65 of them again" in page
+    assert "not the other 204" in page
+
+
+def test_decide_prints_a_record_of_each_cell_of_the_first_batch_and_writes_no_file(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    panel = tmp_path / PANEL_PATH
+    (panel / "reads").mkdir(parents=True)
+    (panel / SCORE_CELLS).write_bytes((PANEL / SCORE_CELLS).read_bytes())
+    for reader in Reader:
+        text = {1: "2[36].6", 2: "23.6"}
+        reads = [PanelRead(cell.name, run, text[run]) for cell in panel_cells() for run in RUNS]
+        (panel / READS[reader]).write_text(render_reads(reads), encoding="utf-8")
+    ink = render_ink_reads(InkRead(cell.name, None) for cell in panel_cells())
+    (panel / INK_READS).write_text(ink, encoding="utf-8")
+    monkeypatch.setattr(run_panel, "run_parse", lambda *_: fixture_documents())
+    monkeypatch.setattr(run_panel, "check_all", lambda *_: fixture_checked())
+    held = sorted(path for path in tmp_path.rglob("*"))
+    printed = decide_command(
+        Deps(None, None, None, DirCache(tmp_path), None, None), repo(), tmp_path
+    )
+    assert sorted(path for path in tmp_path.rglob("*")) == held
+    records = {record["id"]: record for record in loads(printed)["panel"]}
+    nulls = {
+        reading.id: reading
+        for file in repo().records.files
+        for reading in file.readings
+        if reading.id in records
+    }
+    assert len(records) == len(nulls) == len(FIRST_BATCH)
+    for own, record in records.items():
+        null = nulls[own]
+        assert null.reading is None
+        assert (record["doc_sha256"], record["table"], record["page"], record["seen"]) == (
+            null.doc_sha256,
+            null.table,
+            null.page,
+            null.seen,
+        )
+        assert [round(side, 1) for side in record["box"]] == [
+            round(side, 1) for side in (null.box.x0, null.box.top, null.box.x1, null.box.bottom)
+        ]
+        assert record["grade"] == "uncertain"
+        assert {record["reading"], *record["others"]} == {"23.6", "26.6", null.seen}
+        assert record["reason"].startswith(f"The panel rule reads {record['reading']} ")
+        assert record.keys() == {
+            *("id", "doc_sha256", "table", "page", "box", "seen"),
+            *("reading", "grade", "others", "reason"),
+        }
+
+
+def test_the_thresholds_are_the_setting_half_s() -> None:
+    reads = panel_reads(PANEL, panel_cells())
+    cells = [ReadCell(each, reads[each.cell]) for each in score_cells()]
+    assert choose_thresholds(cells) == THRESHOLDS
+
+
+def test_the_score_page_is_rebuilt_from_the_read_files() -> None:
+    cells, batch = decided_panel(PANEL, fixture_checked(), repo())
+    page = score_page(cells, batch, repo().records)
+    assert (PANEL / "scores.md").read_text(encoding="utf-8") == page

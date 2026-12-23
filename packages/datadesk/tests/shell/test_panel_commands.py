@@ -15,7 +15,9 @@ from PIL import Image, ImageDraw, ImageFont
 
 from checkedtables.refs import Box, Sha256, WordRef
 from checkedtables.words import Word
+from datadesk.core.catalog import SourceCatalog
 from datadesk.core.context import RepoSnapshot
+from datadesk.core.domain import ArchiveIndex
 from datadesk.core.fetch import pdf_key
 from datadesk.core.panel.cells import PanelScans, examples
 from datadesk.core.panel.ink import GlyphVotes, InkRead, Vote
@@ -26,14 +28,22 @@ from datadesk.core.panel.reads import (
     Call,
     CellName,
     PanelCell,
+    PanelRead,
     Reader,
     numbers,
     plan_batches,
 )
-from datadesk.core.records import Turn
+from datadesk.core.records import RepoRecords, Turn
+from datadesk.core.registry.model import Registry
 from datadesk.core.tables.catalog import entry
 from datadesk.shell import run_panel
-from datadesk.shell.loaders.panel import load_calls, load_reads, render_calls
+from datadesk.shell.loaders.panel import (
+    load_calls,
+    load_reads,
+    render_calls,
+    render_ink_reads,
+    render_reads,
+)
 from datadesk.shell.ports import Deps, Rendered
 from datadesk.shell.report import PANEL_ZOOM, READING_PAD, panel_image, panel_pixels
 from datadesk.shell.run_panel import (
@@ -44,6 +54,8 @@ from datadesk.shell.run_panel import (
     call_line,
     collect_command,
     ink_reads,
+    panel_reads,
+    score_command,
     write_batches,
 )
 
@@ -430,3 +442,63 @@ def test_an_openai_call_names_its_effort_and_leaves_none_to_the_settings(
 ) -> None:
     batch = plan_batches(CELLS, 1)[0]
     assert "-c model_reasoning_effort=xhigh " in call_line(reader, batch, tmp_path)
+
+
+EMPTY = RepoSnapshot(
+    SourceCatalog((), ()), ArchiveIndex(()), Registry((), (), ()), (), RepoRecords(())
+)
+NO_BUCKET = Deps(None, DictStore({}), FakePdf({}), DictCache(), None, None)
+SCORE_HEADER = (
+    "stratum\thalf\tedition\tdoc_sha256\ttable\trow_key\tcolumn\tpage\tbox\tseen\tvalue\t"
+    "other_reports\torder\n"
+)
+
+
+def read_files(root: Path, text: str, readers: Sequence[Reader] = tuple(Reader)) -> Path:
+    panel = checkout(root) / PANEL_PATH
+    lines = "".join(
+        f"number_later\t{half}\tqcmr:2009-06-30:none\t{cell.name.doc_sha256}\t{TABLE}\t"
+        f"{cell.name.row_key}\t{cell.name.column}\t1\t{cell.box.x0},{cell.box.top},"
+        f"{cell.box.x1},{cell.box.bottom}\tt\t4680\t\t{cell.name.order[:12]}\n"
+        for half, cell in zip(("set", "score"), CELLS[:2], strict=True)
+    )
+    (panel / "score_cells.tsv").write_text(SCORE_HEADER + lines, encoding="utf-8")
+    (panel / "reads").mkdir()
+    for reader in readers:
+        reads = [PanelRead(cell.name, run, text) for cell in CELLS[:2] for run in (1, 2)]
+        (panel / f"reads/{reader}.tsv").write_text(render_reads(reads), encoding="utf-8")
+    ink = render_ink_reads(InkRead(cell.name, None) for cell in CELLS[:2])
+    (panel / "reads/ink.tsv").write_text(ink, encoding="utf-8")
+    return root
+
+
+def test_score_prints_no_page_while_a_reader_s_reads_are_missing(tmp_path: Path) -> None:
+    root = read_files(tmp_path, "blank", [Reader.OPUS])
+    with pytest.raises(PanelStopped) as stopped:
+        score_command(NO_BUCKET, EMPTY, root)
+    assert "gpt-6.3-astra" in str(stopped.value)
+    assert "gpt-6.2-sol" in str(stopped.value)
+    assert "claude-opus-5-6" not in str(stopped.value)
+
+
+@pytest.mark.parametrize("name", ["sol", "ink"])
+def test_no_read_of_a_cell_may_be_missing(name: str, tmp_path: Path) -> None:
+    panel = read_files(tmp_path, "4,680") / PANEL_PATH
+    found = panel_reads(panel, CELLS[:2])
+    assert {len(each.models) for each in found.values()} == {6}
+    assert {text for each in found.values() for text in each.models.values()} == {"4,680"}
+    path = panel / f"reads/{name}.tsv"
+    lines = path.read_text(encoding="utf-8").splitlines(keepends=True)
+    path.write_text("".join(lines[:-1]), encoding="utf-8")
+    with pytest.raises(PanelStopped) as stopped:
+        panel_reads(panel, CELLS[:2])
+    assert ("gpt-6.2-sol" in str(stopped.value)) == (name == "sol")
+    assert ("the digit classifier" in str(stopped.value)) == (name == "ink")
+
+
+def test_score_prints_the_page_only_at_the_thresholds_that_the_rule_holds(tmp_path: Path) -> None:
+    page = score_command(NO_BUCKET, EMPTY, read_files(tmp_path / "ties", "blank"))
+    assert page.startswith("# ")
+    assert page.endswith("?\n")
+    with pytest.raises(PanelStopped, match="models"):
+        score_command(NO_BUCKET, EMPTY, read_files(tmp_path / "agrees", "4,680"))
