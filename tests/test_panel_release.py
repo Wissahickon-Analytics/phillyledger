@@ -347,6 +347,25 @@ def test_the_uncertain_note_gives_the_share_of_the_score_page(panel_root: Path) 
     assert tell_share(notes.uncertain) in cash_notes(planned_from(panel_root))[-1]
 
 
+@pytest.mark.parametrize("fault", ["another_pick", "a_missing_file"])
+def test_a_release_with_an_uncertain_row_stops_when_its_share_is_not_the_page_s(
+    fault: str,
+    panel_root: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    deps = commanded(monkeypatch, panel_root, parsed_cash(snapshot_of(panel_root)))
+    approve(panel_root, "# A page\n")
+    if fault == "another_pick":
+        monkeypatch.setattr(run_panel, "THRESHOLDS", replace(PICK_OF_THE_MADE_UP_READS, reports=2))
+    else:
+        (panel_root / PANEL_PATH / READS[Reader.SOL]).unlink()
+    assert main(["release", RELEASE_ID, "--publish"]) == 1
+    said = {"another_pick": "the setting half picks", "a_missing_file": "gpt-6.2-sol"}[fault]
+    assert said in capsys.readouterr().err
+    assert puts(deps) == ([], [])
+
+
 def planned_from(
     root: Path, doc: Document | None = None, previous: ReleasePlanned | None = None
 ) -> ReleasePlanned:
