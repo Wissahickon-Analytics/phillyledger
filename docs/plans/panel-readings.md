@@ -318,6 +318,9 @@ when an image of the batch was not opened.
   credits the account holds. On December 23 they read 85% used, a reset on December 26, and credits
   held. Credits may pay for a call past the limit, so no Codex call starts at 90% or more, and the
   session reads the share after each call and waits for the reset. A failed turn stops the block.
+  Asked on December 23, 2026 "Should I run the 128 OpenAI reads today, with the limit raised from
+  90% to 95%?", the owner answered "Sure". The 128 calls ran that day from 86% to 89% and drew no
+  credit. His answer covers those calls alone.
 
 Credits on for Claude, or a value the session cannot read, is stop 1.
 
