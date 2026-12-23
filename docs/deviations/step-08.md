@@ -1606,8 +1606,8 @@ the release.
 115. **The mark is the word `untested` in `reading`, and the proof is `unchecked`.** The row lists
     in `check_ids` the sums that hold with it.
 
-116. **A107's 27.6 is the value that closes its row.** The scan read 27.0 and two crop reads gave
-    27.8. No reader read 27.6 from the ink, and its reason says so.
+116. **A107's 27.6 is the value that closes its row.** The scan read 27.0, two blind crop reads gave
+    27.8, and two more gave 27.6 with the digit marked as a 6 or an 8 (entry 131).
 
 117. **Any sum that fails, or that a blank leaves unevaluated, stops an untested cell**, an
     acknowledged failure too. A correction may be a part of an acknowledged failure (decision 42).
@@ -1668,6 +1668,17 @@ the release.
     decimal, and Textract read 3.810.1." New: "The crop does not settle the first separator, a point
     or a comma, under a rule, in a column that prints one decimal. A blind reader read 3,810.1 and
     Textract read 3.810.1."
+
+131. **A107's reason is corrected.** It said "No reader read 27.6 from the ink", and the owner was
+    told the same before his yes to decision 51. It was false. Both blind crop reads by Opus 5.6 of
+    December 21, 2026 gave 27.6, with the digit marked as a 6 or an 8 (`a_reads.tsv` and
+    `b2_reads.tsv` in `.cache/astra-review/opus56/out/` of the main checkout). The hub wrote the
+    sentence first, in the plan, though the message of December 21 had shown him both reads. The
+    session found it on December 22, when he asked who said what on the three cells. Asked whether to
+    correct it before he decides on the release, he answered "Fix it first". No value changes. The
+    quotes of what he was told stay as they were, and the plan and decision 51 now say which of them
+    were false. One more was: that no reader on file read his value of A020, A060, A102 or A109 from
+    the ink. The same two files hold at least one such read of each. No record repeats that claim.
 
 ### The proposed corrections, and the null readings that name a number
 

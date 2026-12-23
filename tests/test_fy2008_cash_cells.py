@@ -76,6 +76,13 @@ OPEN = {
 WAITS = {"A056", "A107"}
 A056 = f"{Q1}_cash_expense_materials_equipment_m01"
 A107 = f"{Q2}_cash_revenue_pica_other_governments_m11"
+# The four blind reads of A107's crop: 27.8 by `agent opus` of December 20, 2026
+# (docs/evidence/resolved/qcmr_cash_revenue.tsv) and by Astra, and 27.6 twice by Opus 5.6, each
+# with the doubt 27.[68] (entry 131 of docs/deviations/step-08.md).
+CROP_READS_OF_A107 = (
+    "two blind reads of the crop gave 27.8, and two more gave 27.6 with the digit marked as a 6 or "
+    "an 8"
+)
 MAY = f"{Q2}_cash_revenue_locally_generated_non_tax_m11"
 UNTESTED = {
     A056: (FY2008_Q1, "5.6", "5.8"),
@@ -200,7 +207,7 @@ def test_the_two_cells_that_waited_are_untested_readings() -> None:
         assert (found.read_by, found.read_on) == ("owner", SIGNED_ON), sheet
         assert f'"{QUESTION}"' in found.reason, sheet
         assert f'"{ANSWER}"' in found.reason, sheet
-    assert "No reader read 27.6 from the ink" in records[A107][1].reason
+    assert CROP_READS_OF_A107 in records[A107][1].reason
 
 
 def test_the_may_cell_is_an_untested_reading_of_december_22() -> None:

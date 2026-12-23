@@ -40,6 +40,12 @@ the evidence holds.
 - A hub finding of December 22, 2026, made after his yes: the reason he was given for P40, P41
   and P48 was loose, since one sum reads each of them, `departments_add_up` under `actual_fy1`,
   which is exact and misses an operand.
+- A finding of December 22, 2026, made after his yes: two claims of the hub quoted above were
+  false. No reader had read 27.6 from the ink, it said, and Opus 5.6's two blind crop reads of
+  December 21 both gave 27.6, with the digit marked as a 6 or an 8. No reader on file had read
+  his value of A020, A060, A102 or A109 from the ink, it said, and at least one of the same two
+  reads of each gave it. He was told of A107 and asked whether to correct its record before the
+  release, and he answered "Fix it first" (entry 131 of `docs/deviations/step-08.md`).
 - The hub's message said the plan lists nine calls and gave those three. The other six are
   his to read in "Calls the owner may overturn" before the release.
 
@@ -216,10 +222,10 @@ May 31 on page 68 of FY2008 Q2.
    `qcmr_2007_12_31.toml` the null reading of A107 becomes one with the reading "27.6". Both
    name the owner and December 21, 2026. Each reason gives the sums that read the cell with
    their residual at his value and at the scan's, what the blind reads on file hold, and the
-   question and his answer. A107's says that no reader read 27.6 from the ink and that its row
-   gives the value. On a yes to question 2 the May cell of Locally Generated Non-tax gains an
-   `[[untested]]` that reads "17.6" for "17.8", with the day of his answer. A009, A013 and A063
-   keep their null readings. `docs/evidence/signed/fy2008_cash_cells.tsv` does not change.
+   question and his answer. A107's says that two blind reads gave 27.8 and two gave 27.6, and
+   that its row gives the value. On a yes to question 2 the May cell of Locally Generated
+   Non-tax gains an `[[untested]]` that reads "17.6" for "17.8", with the day of his answer.
+   A009, A013 and A063 keep their null readings. `docs/evidence/signed/fy2008_cash_cells.tsv` does not change.
 6. **Five reasons say what the reads on file hold.** The reasons of A020, A024, A060, A102 and
    A109 open with "The crop shows" his value, and the blind read on file of each holds the
    scan's digit or leaves it open (fact 6). Each is reworded as A129's is: the crop does not
@@ -379,9 +385,9 @@ new records are, and the release and the landing each need his word.
 
 - **The mark is the word `untested` in `reading`, and the proof is `unchecked`.** The row
   still lists the sums that hold with it in `check_ids`.
-- **A107's 27.6 is the value that closes its row.** The scan read 27.0 and two crop reads gave
-  27.8. No reader read 27.6 from the ink. He signed it after "The row closes only at 27.6",
-  and its reason says so.
+- **A107's 27.6 is the value that closes its row.** The scan read 27.0, two blind crop reads
+  gave 27.8, and two more gave 27.6 with the digit marked as a 6 or an 8. He signed it after
+  "The row closes only at 27.6".
 - **Any sum that fails, or that a blank leaves unevaluated, stops an untested cell**, an
   acknowledged failure too. A correction may be a part of an acknowledged failure (decision
   42), and an untested reading may not.

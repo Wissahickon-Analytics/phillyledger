@@ -5439,7 +5439,7 @@ page = 68
 box = [523.79, 153.48, 536.18, 158.71]
 seen = "27.0"
 reading = "27.6"
-reason = "No reader read 27.6 from the ink: Textract read 27.0, and two blind reads of the crop gave 27.8. The row gives the value, since its other eleven months leave 27.6 for its printed total. No sum tells 27.6 from 27.0. The check months_add_to_total of grid=revenue|line=pica_other_governments in total passes 0.0 off with 27.6 and 0.6 off with 27.0, under a bound of 0.65. The check lines_add_up of grid=revenue|line=total_current_revenue in m11 passes 0.1 off with 27.6 and 0.5 off with 27.0, under a bound of 0.55. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
+reason = "The crop does not settle the last digit, a 0, a 6 or an 8: Textract read 27.0, two blind reads of the crop gave 27.8, and two more gave 27.6 with the digit marked as a 6 or an 8. The row gives the value, since its other eleven months leave 27.6 for its printed total. No sum tells 27.6 from 27.0. The check months_add_to_total of grid=revenue|line=pica_other_governments in total passes 0.0 off with 27.6 and 0.6 off with 27.0, under a bound of 0.65. The check lines_add_up of grid=revenue|line=total_current_revenue in m11 passes 0.1 off with 27.6 and 0.5 off with 27.0, under a bound of 0.55. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
 read_by = "owner"
 read_on = 2026-12-21
 
