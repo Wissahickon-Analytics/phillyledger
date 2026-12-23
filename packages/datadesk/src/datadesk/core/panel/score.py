@@ -7,7 +7,7 @@ rule. It counts each number that it prints, and it says what the counts do not m
 
 from collections import Counter
 from collections.abc import Iterable, Mapping, Sequence
-from dataclasses import astuple, dataclass, replace
+from dataclasses import dataclass, replace
 from decimal import Decimal
 from itertools import product
 from re import compile
@@ -15,6 +15,7 @@ from re import compile
 from checkedtables.records import CellReading, CorrectedReading, UntestedReading
 from checkedtables.refs import Sha256
 from datadesk.core.panel.cells import Half, ScoreCell, Stratum, column_of, record_reads
+from datadesk.core.panel.clauses import SECTION, Rewritten
 from datadesk.core.panel.ink import NO_INK_READ, VOTERS, number_in, render_votes
 from datadesk.core.panel.reads import MODELS, RUNS, CellName, PanelCell, Reader
 from datadesk.core.panel.rule import (
@@ -48,6 +49,7 @@ PAIRS = ("68", "56", "89", "08", "38")
 
 _MARKS = ("Right", "Allows the proven value", "Sure and wrong")
 _HALVES = ("Sets the thresholds", "Scores the rule")
+_NOT_BEFORE = "It did not stand before."
 _OWNER = "owner"
 _ANSWERED = "the owner answered"
 _ASKED = compile(
@@ -250,7 +252,12 @@ def tell_share(count: GradeCount) -> str:
     )
 
 
-def score_page(cells: Sequence[ReadCell], batch: Sequence[Decision], records: RepoRecords) -> str:
+def score_page(
+    cells: Sequence[ReadCell],
+    batch: Sequence[Decision],
+    records: RepoRecords,
+    rewritten: Sequence[Rewritten],
+) -> str:
     """Write the page on which the owner approves the rule and its thresholds, in Markdown.
 
     Parameters
@@ -261,6 +268,8 @@ def score_page(cells: Sequence[ReadCell], batch: Sequence[Decision], records: Re
         The first batch, decided with its sums at the setting that `choose_thresholds` picks.
     records : RepoRecords
         The records, which hold the readings the owner signed and his answers.
+    rewritten : Sequence[Rewritten]
+        Each clause of the panel reading that the piece rewrote.
     """
     tallies = tally_settings(cells)
     pick = _picked(tallies).thresholds
@@ -285,6 +294,7 @@ def score_page(cells: Sequence[ReadCell], batch: Sequence[Decision], records: Re
         _left_open(cells, scored, batch, pick),
         _signed(cells, owner_readings(records), pick),
         _first_batch(batch, records),
+        _clauses(rewritten),
         "## The question",
         "Do you approve the panel rule and its thresholds as this page gives them?\n",
     )
@@ -394,7 +404,10 @@ def _grades(scored: int, counts: Mapping[Grade, GradeCount]) -> str:
         _table(
             ("Grade", "Cells", "The value is right", "The candidates hold the proven value"),
             [
-                *((f"`{grade}`", *astuple(own)) for grade, own in counts.items()),
+                *(
+                    (f"`{grade}`", own.cells, own.right, own.holding)
+                    for grade, own in counts.items()
+                ),
                 ("no candidate, so blank", blank, 0, 0),
             ],
         ),
@@ -588,6 +601,24 @@ def _first_batch(batch: Sequence[Decision], records: RepoRecords) -> str:
 def _edition(own: Decision) -> tuple[Sha256, str]:
     """Name the edition whose gate holds a cell by its file and its table's dataset."""
     return own.cell.name.doc_sha256, entry(_table_of(own.cell.name)).dataset
+
+
+def _clauses(rewritten: Sequence[Rewritten]) -> str:
+    shown = []
+    for own in rewritten:
+        shown.append(f"### {own.name}")
+        shown += ["As it stood:", _quoted(own.before)] if own.before else [_NOT_BEFORE]
+        shown += ["As it stands:", _quoted(own.after)] if own.after else ["It no longer stands."]
+    return _text(
+        "## The clauses that this piece rewrote",
+        f"Section {SECTION} of the design states the rule. Building it settled what the section had"
+        " left to a plan. A yes to the rule is a yes to each clause as it stands here.",
+        *shown,
+    )
+
+
+def _quoted(text: str) -> str:
+    return "\n".join(f"> {line}".rstrip() for line in text.splitlines())
 
 
 def _table_of(name: CellName) -> str:

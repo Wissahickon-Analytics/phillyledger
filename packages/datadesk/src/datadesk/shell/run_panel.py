@@ -46,6 +46,7 @@ from datadesk.core.panel.cells import (
     rule_cells,
     scanned_pages,
 )
+from datadesk.core.panel.clauses import Rewritten, rewritten_clauses
 from datadesk.core.panel.ink import InkRead, KnownDigit, count_votes, ink_text, is_digit_glyph
 from datadesk.core.panel.reads import (
     MODELS,
@@ -102,6 +103,8 @@ from datadesk.shell.run_parse import run_parse
 from phillyledger.manifest import Sha256 as ManifestSha256
 
 PANEL_PATH = "docs/evidence/panel"
+DESIGN_PATH = "docs/design.md"
+CLAUSES_BEFORE = "clauses_before.md"
 KEY = "key.tsv"
 
 _GRID = (16, 24)
@@ -401,10 +404,20 @@ def score_command(deps: Deps, repo: RepoSnapshot, root: Path) -> str:
     """
     panel = root / PANEL_PATH
     _refuse_a_missing_file(panel)
+    clauses = panel_clauses(root)
     repo = before_the_panel(repo)
     cells, batch = decided_panel(panel, check_all(run_parse(deps, repo), repo), repo)
     _refuse_another_pick(cells)
-    return score_page(cells, batch, repo.records)
+    return score_page(cells, batch, repo.records, clauses)
+
+
+def panel_clauses(root: Path) -> tuple[Rewritten, ...]:
+    """Return each clause of the panel reading that the piece rewrote, from the checkout's texts.
+
+    ``clauses_before.md`` is the section as it stood at the commit ``f09d0e1``, before the piece.
+    """
+    before = (root / PANEL_PATH / CLAUSES_BEFORE).read_text(encoding="utf-8")
+    return rewritten_clauses(before, (root / DESIGN_PATH).read_text(encoding="utf-8"))
 
 
 def panel_notes(panel: Path, records: RepoRecords) -> PanelNotes | None:

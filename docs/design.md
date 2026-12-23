@@ -169,6 +169,12 @@ class PercentSign(StrEnum):
     ABSENT = "absent"
 
 
+class Grade(StrEnum):              # how sure a panel of readers leaves a number (decision 52)
+    PROVEN = "proven"
+    AGREED = "agreed"
+    UNCERTAIN = "uncertain"
+
+
 class UnreadableReason(StrEnum):   # why a cell's words give no value of its column
     NOT_A_NUMBER = "not_a_number"
     TWO_TOKENS = "two_tokens"
@@ -463,6 +469,9 @@ class Reading(StrEnum):
     REVIEWED = "reviewed"          # a ReviewedReading supplied the value
     CORRECTED = "corrected"        # a CorrectedReading supplied the value (decision 36)
     UNTESTED = "untested"          # an UntestedReading supplied the value (decision 51)
+    PANEL_PROVEN = "panel_proven"        # a PanelReading supplied the value, with its Grade
+    PANEL_AGREED = "panel_agreed"        # (decision 52)
+    PANEL_UNCERTAIN = "panel_uncertain"
 
 
 @dataclass(frozen=True, slots=True)
@@ -861,7 +870,28 @@ class UntestedReading:             # decision 51, section 16.5
     def __post_init__(self) -> None: ...   # ValueError as a CorrectedReading's
 
 
-CellReading = ReviewedReading | CorrectedReading | UntestedReading
+@dataclass(frozen=True, slots=True)
+class PanelReading:                # decision 52, section 16.6. Code writes it, so it has no reader
+    id: str                    # never blank: the panel's Amount names it
+    doc_sha256: Sha256
+    table: str                 # never blank, as a ReviewedReading's
+    page: int
+    box: Box                   # the box of the cell's words
+    seen: str                  # what OCR returns inside the box, joined
+    reading: str               # the number the cell takes. Never null
+    grade: Grade
+    others: tuple[str, ...]    # the other candidates, in the order that ranks them
+    reason: str                # never blank
+
+    def __post_init__(self) -> None: ...   # ValueError: an id, a table or a reason empty after
+                                           # strip(), a doc_sha256 that is not a Sha256, or
+                                           # values that are not each a number and all different
+
+    @property
+    def values(self) -> tuple[Decimal, ...]: ...   # the reading, then the others, as numbers
+
+
+CellReading = ReviewedReading | CorrectedReading | UntestedReading | PanelReading
 
 
 @dataclass(frozen=True, slots=True)
@@ -906,7 +936,11 @@ word prints (`correction_ok`, section 16.4), and a sum proves it unless it keeps
 OCR saw in a column that declares its decimals (`keeps_digits`, decision 49). An
 `UntestedReading` has a correction's fields and claims no proof: it reads one number as another
 (`untested_ok`) where every sum of the cell passes with either (section 16.5, decision 51). It is
-a record of its own, so a correction still claims a proof and the gate still asks for it.
+a record of its own, so a correction still claims a proof and the gate still asks for it. A
+`PanelReading` gives a scanned cell the number that the panel rule took (section 16.6, decision
+52). Its readers saw the image, so it may change a digit, a point or a sign, and it may give the
+number OCR read. It carries its grade and its other candidates, and it names no reader, since no
+person wrote it. The kit applies it, and the gate and a test hold its grade.
 
 ```python
 # checkedtables/assemble.py
@@ -1466,10 +1500,11 @@ class AcksFile:                      # one file data/acks/<dataset>/<stem>.toml
 `RecordsFile` and `EditionRecords` hold `word_sources` from step 7's S7-A, `table_pages` from
 S7-D, and `notes` and `readings` from S7-E, each after `word_sources` with the default `()`.
 Decision 36 adds `[[correction]]`, whose `CorrectedReading`s join the readings, and decision 51
-adds `[[untested]]`, whose `UntestedReading`s join them.
+adds `[[untested]]`, whose `UntestedReading`s join them. Decision 52 adds `[[panel]]`, whose
+`PanelReading`s join them too.
 From step 8 (S8-A) one file may print several tables, so every record but a word source names
-its table: `[[table_pages]]`, `[[note]]`, `[[reading]]`, `[[correction]]` and `[[untested]]` each
-hold `table`.
+its table: `[[table_pages]]`, `[[note]]`, `[[reading]]`, `[[correction]]`, `[[untested]]` and
+`[[panel]]` each hold `table`.
 A `[[word_source]]` names none, since the file is read once for all its tables.
 Each other kind of record joins them with its reader, at the pull request that writes the
 first record of the kind (`docs/plans/step-07.md`, shape 1). The acknowledgments are kept
@@ -2408,10 +2443,10 @@ def reading_for(cell_words: Sequence[Word], page_words: Sequence[Word], source: 
     # words of a reading stand within the gap limit of decision 16. As built:
     # A reading is a candidate when its source is `source` and its box, with 1.0 pt of slack,
     # holds a cell word of its file and page. A CorrectedReading is a candidate by the same
-    # box test, and only when `source` is OCR (decision 36), and so is an UntestedReading
-    # (decision 51). None: no candidate. duplicate_reading: two or more, of any two kinds,
-    # named by the least id. The page words the box holds must be exactly the cell's
-    # words, each as many times, and the cell's words joined by one space in the order given,
+    # box test, and only when `source` is OCR (decision 36), and so are an UntestedReading
+    # (decision 51) and a PanelReading (decision 52). None: no candidate. duplicate_reading: two
+    # or more, of any two kinds, named by the least id. The page words the box holds must be
+    # exactly the cell's words, each as many times, and the cell's words joined by one space in the order given,
     # the order lex_cell joins them in, must equal `seen`, else stale_reading. So a box that
     # holds part of a cell or two cells is stale for each, and a cell whose words share a left
     # edge reads as group_lines ordered them.
@@ -2454,10 +2489,13 @@ def apply_reading(cell: Cell, words: Sequence[Word], source: SourceKind,
     # An UntestedReading (decision 51, section 16.5) passes the same tests, with untested_ok in
     # place of correction_ok, and only an Amount takes it: an Unreadable is reading_refused.
     # Its Amount is UNTESTED.
+    # A PanelReading (decision 52, section 16.6): an Amount or an Unreadable takes it, else
+    # reading_refused, and it is stale_reading as a correction is. No test compares its number
+    # with the text. Its Amount has the reading of its grade: PANEL_PROVEN, PANEL_AGREED or
+    # PANEL_UNCERTAIN.
     # Every finding of both functions is BLOCK, on the reading's page, with the subject
-    # "<doc sha8>:reading:<reading id>", "<doc sha8>:correction:<record id>" for a
-    # CorrectedReading or "<doc sha8>:untested:<record id>" for an UntestedReading. They have no
-    # table name for the form of Finding.subject.
+    # "<doc sha8>:reading:<reading id>", or with correction, untested or panel in place of
+    # reading for a record of that kind. They have no table name for the form of Finding.subject.
 def floored(
     cell: Cell, words: Sequence[Word], floor: float, pinned_floor: float | None = None
 ) -> Cell: ...
@@ -2476,8 +2514,7 @@ def correction_keeps_digits(amount: Amount) -> bool: ...
 def pinnable(cell: Cell, words: Sequence[Word], floor: float, pinned_floor: float) -> bool: ...
     # an Amount read DIRECT from its words, zero or not, with an OCR word under `floor` and
     # none under `pinned_floor`. A word that reads as no number ("O", "7,4" in a one-decimal
-    # column), a Dash, a NotApplicable and a reviewed, corrected or untested Amount are never
-    # pinnable
+    # column), a Dash, a NotApplicable and an Amount that a record gave are never pinnable
 
 
 # checkedtables/rows.py
@@ -2527,10 +2564,10 @@ def assemble(table_id: TableId, cut: CutPages, rows: Sequence[KeyedRow],
     # the readings of every kind whose table is the table id's name (step 8, S8-A).
     # Step 7 (S7-E): each cell takes the source of its own page (F038). In a count column a
     # reading with a point, and any reading but null of a cell that prints two number words,
-    # is BLOCK reading_refused before apply_reading runs (section 16.2), and so is a correction or
-    # an untested reading that prints another count of decimals than its column's fmt.decimals,
-    # when that is not None (decisions 49 and 51): "12.037.221" reads as 12,037,221 alone where
-    # a column declares decimals=0. A plain reading keeps its rule. A cell that no reading
+    # is BLOCK reading_refused before apply_reading runs (section 16.2), and so is a correction, an
+    # untested reading or a panel reading that prints another count of decimals than its column's
+    # fmt.decimals, when that is not None (decisions 49, 51 and 52): "12.037.221" reads as
+    # 12,037,221 alone where a column declares decimals=0. A plain reading keeps its rule. A cell that no reading
     # accepts, whether none covers it or its reading is refused or stale, is as floored leaves
     # it: an Amount, a Dash or a NotApplicable that holds an OCR word under the confidence
     # floor becomes Unreadable("low_confidence"), a dash under a ZERO rule included (F027,
@@ -3059,7 +3096,10 @@ def load_records(texts: Sequence[tuple[str, str]], index: ArchiveIndex,
     # reads [[correction]], whose box is a reading's, whose reading is never omitted and whose
     # read_on is a TOML date, and refuses one that fails correction_ok as records_bad_value
     # (section 16.4). Decision 51 reads [[untested]], with a correction's keys, and refuses one
-    # that fails untested_ok as records_bad_value (section 16.5). BH-D reads a note's row, which
+    # that fails untested_ok as records_bad_value (section 16.5). Decision 52 reads [[panel]],
+    # with a correction's keys less read_by and read_on, and with grade and others, an array of
+    # texts that may be empty and is never omitted. It refuses a grade that is no Grade and what
+    # PanelReading refuses as records_bad_value (section 16.6). BH-D reads a note's row, which
     # a note names as the text of a RowKey and omits where it names none, and refuses as
     # records_bad_value a row that RowKey.parse refuses and a row on a note of another kind than
     # BLANK_CELL. Step 8 (S8-A) reads the table that a note and a reading of any kind must each
@@ -3450,7 +3490,8 @@ def check_all(parsed: Sequence[ParsedDocument], repo: RepoSnapshot) -> tuple[Che
     # each column whose ColumnSpec of the table's era declares its decimals. A cell that
     # correction_keeps_digits, in a column of declared, needs no sum (decision 49). Any other
     # needs a proof: one PASS that refutes the value OCR read and reads no untested cell
-    # (decision 51) and no other corrected cell that needs a sum. A PASS refutes seen_value, the
+    # (decision 51), no panel cell graded proven or uncertain (decision 52) and no other
+    # corrected cell that needs a sum. A PASS refutes seen_value, the
     # value OCR read with the cell's own sign, when it fails with that value in the cell under
     # the check's strict bound (step 8, S8-D, shape 9, 93-11). When the text reads as no number,
     # a PASS refutes it only at a bound of zero, or when the correction keeps every digit OCR
@@ -3470,13 +3511,25 @@ def check_all(parsed: Sequence[ParsedDocument], repo: RepoSnapshot) -> tuple[Che
     # the checks once more for each untested cell and each pair that one result reads. The finding
     # joins the report beside those of unproven_corrections, so no acknowledgment covers one
     # (decision 51, section 16.5).
+    # refused_panel_readings(tables, checks, report, readings, unsure) -> tuple[Finding, ...]
+    # gives each Amount that a PanelReading graded proven the BLOCK finding refused_panel_reading
+    # on the row's page, with the subject "<sha8>:panel:<record id>", unless its value is the one
+    # candidate that proven_alone finds. proven_alone holds the proof of clause 6 of section 16.6,
+    # and decide of core/panel/rule.py calls it too, so the rule and the gate hold one proof. The
+    # candidates are the record's values, each tried in the cell's place with the checks run once
+    # more. unsure is what unsure_cells tells, which counts each panel cell graded proven or
+    # uncertain. An agreed cell counts as sure, as a reviewed one does, and the gate does not hold
+    # an agreed or an uncertain grade, since no result shows the reads and the reports behind it.
+    # The finding joins the report beside the others, so no acknowledgment covers one (decision
+    # 52).
     # Step 8 (S8-G, decision 46, the pinned rule): TableEntry.pinned_floor is 0 for Table O-2,
     # Table O-3 (S8-H, a choice of the build) and the four cash tables, so no least confidence,
     # and None for every other table, and parse_context and verify_cell_provenance pass it on. A
     # cell that pinnable keeps, with CONFIDENCE_FLOOR and the entry's pinned floor, is faint. A
     # PASS of a BLOCK check with a bound of zero pins a faint cell it reads, as its total or a
     # part, when every other cell it reads is a word at or over the floor, a reading, a
-    # correction or a pinned cell, and pins are taken until no check pins another. Each faint
+    # correction or a pinned cell, and pins are taken until no check pins another. A panel cell
+    # graded proven or uncertain is none of these (decision 52). Each faint
     # cell left unpinned is the BLOCK finding unpinned_value on the row's page, with the subject
     # "<sha8>:<table id>:<row key>" and a message that opens with the column, so it needs a
     # reading. A WARN check, a check that misses an operand, a rounded check and an acknowledged
@@ -3613,13 +3666,14 @@ def to_release_rows(dataset: str, scope: Scope, table: Table, cut: CutPages, doc
     # ack_ids are empty. An Amount that a CorrectedReading gave has the words read as printed,
     # reading CORRECTED, review_id the record's id and its proof (decision 36). One that an
     # UntestedReading gave has the same with reading UNTESTED and proof UNCHECKED (decision 51).
+    # One that a PanelReading gave has the same with the reading of its grade (decision 52).
     # ValueError for a Dash, a NotApplicable, a Text and an Unreadable that no reading
     # accepted, whose rows step 9 shapes, for a blank cell in a column its page does not
     # print, and for a derived column that `dated_as` refuses
 def proof_of(report: CheckReport, gate: Gate, tables: Sequence[Table]) -> ProofMap: ...
-    # the proof of each Amount of the tables (section 8.3), UNCHECKED for an untested one
-    # whatever reads it (decision 51). An instance reads its total and its parts; a covered
-    # failure is a result of the report that gate.covered holds, an open failure any other FAIL
+    # the proof of each Amount of the tables (section 8.3), UNCHECKED for an untested one and for
+    # one the panel graded uncertain, whatever reads it (decisions 51 and 52). An instance reads
+    # its total and its parts; a covered failure is a result of the report that gate.covered holds, an open failure any other FAIL
     # or MISSING_TOTAL. ValueError when the report holds a result of a file no table is of, and
     # when the gate covers a result the report does not hold, so the gate of another report
     # cannot acknowledge a failure whose residual changed (69-3)
@@ -3717,6 +3771,14 @@ class ReleaseInputs:                    # ValueError for a dataset or an edition
     release_id: ReleaseId
     created_at: datetime                # UTC
     accepted_diff: Sha256 | None
+    panel: PanelNotes | None = None     # None when no record is graded uncertain (decision 52)
+
+
+@dataclass(frozen=True, slots=True)
+class PanelNotes:                       # what the note on uncertain rows says and no row holds
+    others: Mapping[str, tuple[str, ...]]   # each panel record's other candidates, by its id
+    uncertain: GradeCount               # the uncertain cells of the score page, and how many of
+                                        # them have the proven value among their candidates
 
 
 @dataclass(frozen=True, slots=True)
@@ -3753,6 +3815,7 @@ class ReleasePlan:
     diff: RowDiff
     withheld: WithheldEntries           # as the manifest lists it
     pointer: PointerMove
+    panel_rows: int                     # the rows the panel rule read, kept rows among them
 
 
 @dataclass(frozen=True, slots=True)
@@ -3768,6 +3831,13 @@ class ReleaseBlocked:
                                         # shows each key and entity change before it is accepted
 
 
+@dataclass(frozen=True, slots=True)
+class Approval:                         # one line of docs/evidence/panel/approval.tsv
+    approved_on: date
+    page_sha256: Sha256                 # of the score page he read
+    words: str                          # his words. ValueError when blank
+
+
 def plan_release(inputs: ReleaseInputs) -> ReleasePlanned | ReleaseBlocked: ...
     # a passed edition releases its rows from proof_of, to_release_rows with the dataset's
     # withheld_in(edition), and select_canonical over every row its dataset's release holds; a
@@ -3775,7 +3845,8 @@ def plan_release(inputs: ReleaseInputs) -> ReleasePlanned | ReleaseBlocked: ...
     # not in checked keeps its rows; a kept row of a withheld cell is dropped. Blocked by
     # diff_not_accepted (a key or entity change, and no accepted_diff), accepted_diff_differs
     # (an accepted_diff that is not diff.sha, whatever the diff holds), release_id_taken (the
-    # previous release's id) and release_without_rows (no dataset has a row). A dataset with no
+    # previous release's id), release_without_rows (no dataset has a row) and
+    # panel_candidates_missing (an uncertain row whose id panel.others lacks). A dataset with no
     # row is absent, with no entry and no files; its blocked editions and withheld cells are
     # still listed. Writes <id>.parquet, <id>.csv and <id>.checks.parquet (the report_rows of the
     # editions it releases, the header once, editions by id) for each dataset with a row,
@@ -3783,6 +3854,12 @@ def plan_release(inputs: ReleaseInputs) -> ReleasePlanned | ReleaseBlocked: ...
     # latest.json is JSON of release_id and manifest_sha256 with sorted keys, two spaces to a
     # level and a final newline. ValueError when a rows file does not decode as its rows in key
     # order, or vocabulary_problems names a word of its rows
+def approval_problem(planned: ReleasePlanned, approval: Approval | Refused | None,
+                     page_sha256: Sha256 | None) -> Finding | None: ...
+    # the BLOCK finding panel_not_approved when the plan has a panel row and approval does not
+    # name the sha of the score page as it is now (section 16.6, clause 9). approval is None for a
+    # missing file, and Refused for one that cannot be read; page_sha256 is None for a page that
+    # is missing or cannot be read. None when panel_rows is zero
 ```
 
 `release/encode.py` imports names from `pyarrow` and `pyarrow.parquet`, never a module, so the
@@ -4543,8 +4620,9 @@ def release_command(deps: Deps, root: Path, release_id: ReleaseId, created_at: d
     repo = _snapshot(root, ReleaseStopped)                    # a checkout it cannot read stops it
     previous = load_previous_release(given(deps.public, "the release bucket"))
     checked = check_all(run_parse(deps, repo), repo)          # as check_command does
+    panel = panel_notes(root / PANEL_PATH, repo.records)
     return plan_release(ReleaseInputs(checked, repo.catalog.datasets, previous, release_id,
-                                      created_at, accepted_diff))   # puts no object
+                                      created_at, accepted_diff, panel))   # puts no object
 
 
 # datadesk/shell/run_fetch.py (excerpt)
@@ -4568,6 +4646,19 @@ pointer's put is the last put. When it is refused and `latest.json` already hold
 release's pointer bytes, the move is done, since a put whose reply was lost looks the same.
 Otherwise the error stands and the owner plans again. A rerun of a release the pointer already
 names plans to `release_id_taken`.
+
+A release with a row that the panel rule read needs the owner's approval of the score page (decision
+52, section 16.6). `panel_approval` reads `docs/evidence/panel/approval.tsv` and the sha of
+`docs/evidence/panel/scores.md` and calls `approval_problem`. The approval file holds the header
+`approved_on<TAB>page_sha256<TAB>words` and one line. Every run of `datadesk release` prints the
+finding. A dry run goes on, and `--publish` exits 1 before `run_release` puts any object. A missing
+file, a file that cannot be read, one that is not UTF-8 or holds no line or two, and one that names
+another page each stop it.
+
+`panel_notes` gives the note on uncertain rows its other candidates and its share. It reads the
+read files only when a record is graded `uncertain`, and it raises `PanelStopped` when a read is
+missing or when `THRESHOLDS` is not the setting that the score cells pick. The share then equals the
+one that the page prints, since `tell_share` writes both.
 
 `load_previous_release` reads the pointer's etag before and after its body and reads again when
 the two differ, so the etag the plan keeps is that of the body it read. It then holds each part
@@ -6069,18 +6160,18 @@ Cell proof for the release:
 
 | Proof | Meaning |
 |---|---|
-| `arithmetic` | the cell is a text-layer, reviewed or corrected value (decision 36), and the total or a part in at least one `PASS`. It says the sums tie. It does not say the number sits under the right row or column: swapping two funds or two departments preserves every sum (Codex review, problem 1). |
+| `arithmetic` | the cell is a text-layer, reviewed or corrected value (decision 36), or a panel value graded `proven` or `agreed` (decision 52), and the total or a part in at least one `PASS`. It says the sums tie. It does not say the number sits under the right row or column: swapping two funds or two departments preserves every sum (Codex review, problem 1). |
 | `ocr_arithmetic` | the cell is an OCR value with no reviewed reading, in at least one `PASS`. The totals tie, and a tie does not prove digits (change 4, R3 case F4). |
 | `acknowledged` | the cell is in a covered failure and in no open failure. It wins over a `PASS` on the same cell. |
-| `unchecked` | the cell is in no evaluated instance, or only in `MISSING_OPERAND` instances, or in an open failure and in no `PASS`, or the cell is an untested reading (decision 51) |
+| `unchecked` | the cell is in no evaluated instance, or only in `MISSING_OPERAND` instances, or in an open failure and in no `PASS`, or the cell is an untested reading (decision 51) or a panel value graded `uncertain` (decision 52) |
 
 `proof_of` gives an untested reading `unchecked`, since each sum that reads it passes with the
-value OCR read as well (section 16.5). It gives any other `Amount` cell `acknowledged` when that
-row holds, else `arithmetic` or `ocr_arithmetic` when the cell is in a `PASS`, and else
-`unchecked`. So an open failure takes nothing from a `PASS`. An instance reads its total and its
+value OCR read as well (section 16.5). It gives an uncertain panel value `unchecked` too, since no
+sum settled it. It gives any other `Amount` cell `acknowledged` when that row holds, else
+`arithmetic` or `ocr_arithmetic` when the cell is in a `PASS`, and else `unchecked`. So an open failure takes nothing from a `PASS`. An instance reads its total and its
 parts. A covered failure is one that `Gate.covered` lists, and an open failure is any other `FAIL`
 or `MISSING_TOTAL`. A cell's `check_ids` are the checks with a `PASS` that reads it, for an
-untested reading too, and its `ack_ids` the acknowledgments of the covered failures that read it.
+untested reading and an uncertain panel value too, and its `ack_ids` the acknowledgments of the covered failures that read it.
 No row is written for a cell that is not an `Amount` yet, so it has no proof.
 
 Binding is shown separately in `bound_by`. Evidence that a number is under the right name comes
@@ -6292,6 +6383,9 @@ failed effect, a bug or the operator's stop, a `KeyboardInterrupt`.
 | Two word sources disagree on a digit | `Finding` (BLOCK) `source_disagreement` | a `ReviewedReading` on the primary source |
 | A corrected cell that is the total of a failure, that a `MISSING_TOTAL` reads, or that a `WARN` failure reads as a part with no exact proof; or one that changes a digit, or keeps its digits in a column that declares no decimals, and that no passing check of its own proves (section 16.4) | `Finding` (BLOCK) `unproven_correction`, before any acknowledgment is matched (decisions 36, 42 and 49) | the owner reads the crop again |
 | An untested cell that no sum reads, that a failure, an acknowledged one too, or a result with no value reads, that an exact sum reads, that a sum tells from the value OCR read, or that shares one sum with two others (section 16.5) | `Finding` (BLOCK) `refused_untested_reading`, before any acknowledgment is matched (decision 51) | the owner reads the crop again: a sum that tells the two values apart asks for a correction |
+| A cell that the panel graded `proven` whose value no sum that stands alone proves any more, against the record's other candidates (section 16.6, clause 6) | `Finding` (BLOCK) `refused_panel_reading`, before any acknowledgment is matched (decision 52) | a Build agent runs `datadesk panel decide` again and writes the record it prints |
+| A release with a panel row and no approval of the score page as it is now | `Finding` (BLOCK) `panel_not_approved`, from `approval_problem`; `--publish` exits 1 and a dry run prints it (decision 52) | the owner reads the page and approves it |
+| An uncertain panel row whose other candidates no record gives | `ReleaseBlocked` with `panel_candidates_missing` (decision 52) | a Build agent puts the record back, or the owner's own record replaces it |
 | A number that OCR read under the floor, in Table O-2, Table O-3 or a cash table, that no exact BLOCK check pins: no passing check with a bound of zero reads it with every other cell sure, a reading, a correction or pinned | `Finding` (BLOCK) `unpinned_value` (decision 46) | a reading of the cell |
 | Unused record of any kind | `Finding` (BLOCK) `unused_record` | the owner removes or fixes it |
 | A declared page of a scan with no archived OCR envelope | `Finding` (BLOCK) `ocr_missing` on its edition alone | the owner runs `datadesk ocr --spend` |
@@ -6746,7 +6840,9 @@ estimates; nothing has been written. They leave out docstrings, blank lines and 
 kit size report that CI prints does. As decision 51 was built, the ten modules it changed hold, in
 lines counted the same way: `cells.py` 52 lines, `lex.py` 277, `records.py` 278, `assemble.py`
 185, `core/records.py` 236, `core/checks/run.py` 447, `core/release/proof.py` 69,
-`core/release/plan.py` 347, `shell/loaders/records.py` 291 and `shell/report.py` 261.
+`core/release/plan.py` 347, `shell/loaders/records.py` 291 and `shell/report.py` 261. As the third
+pull request of decision 52 was built, `records.py` holds 328, `core/checks/run.py` 556,
+`core/release/plan.py` 443 and `shell/loaders/records.py` 320.
 
 ### 12.1 `packages/checkedtables` (on PyPI)
 
@@ -6754,7 +6850,7 @@ lines counted the same way: `cells.py` 52 lines, `lex.py` 277, `records.py` 278,
 |---|---|---:|
 | `__init__.py` | public re-exports, nothing else | 30 |
 | `refs.py` | `Box`, `Sha256`, `WordRef` | 60 |
-| `kinds.py` | `SourceKind`, `ValueKind`, `DashMeaning`, `Presence`, `Density`, `PercentSign`, `UnreadableReason` | 40 |
+| `kinds.py` | `SourceKind`, `ValueKind`, `DashMeaning`, `Presence`, `Density`, `PercentSign`, `Grade`, `UnreadableReason` | 40 |
 | `words.py` | `WordSource`, `Word`, `Rule`, `Page`, `Document` | 90 |
 | `labels.py` | `Label`, kept apart so tables and checks never import words | 30 |
 | `text.py` | `normalize_space`, `normalize_label`, `squash`, `parse_label`, `split_line_prefix` | 150 |
@@ -6764,7 +6860,7 @@ lines counted the same way: `cells.py` 52 lines, `lex.py` 277, `records.py` 278,
 | `pipeline.py` | `Layout`, `CutPage`, `CutPages`, `cut_pages` with the page agreement check | 130 |
 | `cells.py` | the `Cell` union and `Reading` | 90 |
 | `lex.py` | `split_numeric_runs`, `lex_cell`, `transliteration_ok`, `digits_kept`, `prints_confusable`, `correction_ok`, `keeps_digits`, `untested_ok` | 265 |
-| `records.py` | `ReviewedReading`, `CorrectedReading`, `UntestedReading`, `CellReading`, `DashRule`, `CellRecords`, `reading_for`, `apply_reading`, `seen_value`, `correction_keeps_digits`, `floored`, `pinnable` | 210 |
+| `records.py` | `ReviewedReading`, `CorrectedReading`, `UntestedReading`, `PanelReading`, `CellReading`, `DashRule`, `CellRecords`, `reading_for`, `apply_reading`, `seen_value`, `correction_keeps_digits`, `floored`, `pinnable` | 210 |
 | `table.py` | `RowKind`, `Additivity`, `RowKey`, `Finding`, `TableId`, `Column`, `Row`, `Table` | 190 |
 | `rows.py` | `RawRow`, `RowDef`, `RowSchema`, `KeyedRow`, `RowMatch`, `match_rows`, `join_rows`, `starts_known_row`, `stray_findings` | 290 |
 | `grammar.py` | `Values`, `Style`, `AllSlots`, `RowRule`, `Unique`, `Occurrences`, `RowGrammar`, `read_grammar` | 260 |
@@ -6820,19 +6916,20 @@ lines counted the same way: `cells.py` 52 lines, `lex.py` 277, `records.py` 278,
 | `core/parse_plan.py` | `WordKey`, `word_key`, `ocr_word_key`, `WordJob`, `ParseJob`, `ParseSnapshot`, `ParsePlan`, `plan_parse`, `CONFIDENCE_FLOOR`, `parse_context`, `run_parse_job` | 215 |
 | `core/vintage.py` | `VintagePolicy`, `subject_key`, `select_canonical` by `Subject` | 100 |
 | `core/checks/series.py` | `cross_edition_checks`, `same_subject_agrees`, `compare_editions`, `fixed_cells` | 200 |
-| `core/checks/run.py` | `CheckedEdition`, `checks_for_document`, `declared_checks`, `unsure_cells`, `check_all`: checks, coverage, provenance, one gate per edition | 150 |
+| `core/checks/run.py` | `CheckedEdition`, `checks_for_document`, `declared_checks`, `unsure_cells`, `Tried`, `tried_at`, `proven_alone`, `refused_panel_readings`, `check_all`: checks, coverage, provenance, one gate per edition | 150 |
 | `core/acks_migrate.py` | `LegacyAck`, `Rekeyed`, `Unmatched`, `Unchecked`, `propose_rekey` for the 215 old records, `render_acks`, `render_migration` | 140 |
 | `core/panel/reads.py` | what the panel asks and what comes back (section 16.6): `Reader`, `CellName`, `PanelCell`, `Batch`, `plan_batches`, `parse_read`, `PanelRead`, `Call`, `parse_answer`, and the readers of the two kinds of log | 193 |
 | `core/panel/ink.py` | the digit classifier: `KnownDigit`, `count_votes`, `GlyphVotes`, `InkRead`, `ink_text`, `number_in`, and the votes as text | 74 |
-| `core/panel/cells.py` | `rule_cells`, `ScoreCell`, `PanelScans`, `panel_scans`, `clear_words`, `examples`, `column_of`, `record_reads` | 143 |
-| `core/panel/rule.py` | the panel rule: `CellReads`, `Thresholds`, `Candidate`, `candidates`, `try_candidates`, `other_reports`, `Grade`, `Decision`, `decide`, `decide_cells`, `write_reason`, `render_panel` | 377 |
-| `core/panel/score.py` | `SETTINGS`, `ReadCell`, `tally_settings`, `choose_thresholds` and `score_page`, the page the owner approves | 440 |
+| `core/panel/cells.py` | `rule_cells`, `before_the_panel`, `ScoreCell`, `PanelScans`, `panel_scans`, `clear_words`, `examples`, `column_of`, `record_reads` | 163 |
+| `core/panel/rule.py` | the panel rule: `CellReads`, `Thresholds`, `Candidate`, `candidates`, `try_candidates`, `other_reports`, `Decision`, `decide`, `decide_cells`, `write_reason`, `render_panel` | 349 |
+| `core/panel/score.py` | `SETTINGS`, `ReadCell`, `tally_settings`, `choose_thresholds`, `GradeCount`, `count_grade`, `tell_share` and `score_page`, the page the owner approves | 481 |
+| `core/panel/clauses.py` | `Rewritten` and `rewritten_clauses`: the clauses of section 16.6 that changed, for that page | 34 |
 | `core/release/rows.py` | `ReleaseRow`, `BoundBy`, `EntityStatus`, `DERIVED`, `DERIVED_DEFINITION`, `to_release_rows` | 180 |
 | `core/release/proof.py` | `Proof`, `CellProof`, `ProofMap`, `proof_of` | 110 |
 | `core/release/provenance.py` | `verify_cell_provenance` | 90 |
 | `core/release/encode.py` | `encode_parquet`, `encode_csv`, their decoders, `encode_checks`, `release_vocabulary` | 130 |
 | `core/release/diff.py` | `ReleaseKey`, `RowState`, `RowChange`, `RowDiff`, `diff_rows`, `key_of` | 150 |
-| `core/release/plan.py` | `PreviousRelease`, `ReleaseInputs`, `PointerAbsent`, `PointerAt`, `PointerMove`, `ReleaseFile`, `ReleasePlan`, `ReleasePlanned`, `ReleaseBlocked`, `plan_release`, per-edition withholding | 210 |
+| `core/release/plan.py` | `PreviousRelease`, `ReleaseInputs`, `PointerAbsent`, `PointerAt`, `PointerMove`, `ReleaseFile`, `ReleasePlan`, `ReleasePlanned`, `ReleaseBlocked`, `plan_release`, `PanelNotes`, `Approval`, `approval_problem`, per-edition withholding | 210 |
 | `core/articles.py` | `ArticleFigure` records and `recompute_figures` against a pinned release (section 18) | 80 |
 | `core/tables/catalog.py` | `TableEntry`, `TABLES`, `entry` | 90 |
 | `core/tables/common.py` | what tables of several families share: `link_departments` | 59 |
@@ -6869,7 +6966,7 @@ lines counted the same way: `cells.py` 52 lines, `lex.py` 277, `records.py` 278,
 | `shell/loaders/records.py` | `load_records` and its private pydantic models | 97 |
 | `shell/loaders/acks.py` | `load_acks`, `load_legacy_acks`, the one reader of YAML, and their private pydantic models | 197 |
 | `shell/loaders/findings.py` | what the loaders share: `built_by`, and `findings` and `finding`, which turn pydantic's errors into BLOCK findings | 43 |
-| `shell/loaders/panel.py` | the panel's files, read and written: `load_score_cells`, `load_reads`, `load_ink_reads`, `load_calls` and a `render_` function for each file but the first | 118 |
+| `shell/loaders/panel.py` | the panel's files, read and written: `load_score_cells`, `load_reads`, `load_ink_reads`, `load_calls`, `load_approval` and a `render_` function for each file but the first and the last | 134 |
 | `shell/adapters/http_saved.py` | `Http` adapter over a folder that a browser saved (step 3) | 50 |
 | `shell/adapters/http_httpx.py` | live `Http` adapter (step 13) | 60 |
 | `shell/adapters/s3.py` | `ObjectStore` adapter, `s3_store`, `release_store` | 140 |
@@ -6881,11 +6978,11 @@ lines counted the same way: `cells.py` 52 lines, `lex.py` 277, `records.py` 278,
 | `shell/run_fetch.py` | fetch executor | 60 |
 | `shell/run_ocr.py` | OCR executor, only behind `--spend` | 50 |
 | `shell/run_parse.py` | parse executor: `run_parse`, `parse_snapshot`, `extract_words`, `decode_ocr`, `merged_document` | 90 |
-| `shell/run_panel.py` | `datadesk panel`: `batches_command`, `collect_command`, `ink_command`, `panel_reads`, `score_command`, `decide_command`, the drawing of the batches and the cut of a word into glyphs | 456 |
+| `shell/run_panel.py` | `datadesk panel`: `batches_command`, `collect_command`, `ink_command`, `panel_reads`, `score_command`, `decide_command`, `panel_clauses`, `panel_notes`, `panel_approval`, the drawing of the batches and the cut of a word into glyphs | 511 |
 | `shell/run_release.py` | release executor: `Released`, `StagingCorrupted`, `staged_key`, `release_key`, `run_release`, `load_previous_release` | 75 |
 | `shell/report.py` | printing findings, plans and gates: `render_gates`, `render_plan`, from step 8 `render_series`; from step 4, the crop file's `CropRow` and `read_crop_rows`, `row_line`, and the row bands and sheet that `datadesk crops` draws; from step 7, `reading_crop`, `reading_caption` and `reading_sheet` for `datadesk readings` | 140 |
 | `shell/cli.py` | `datadesk` commands on typer | 246 |
-| **total** | 89 modules | **12,298** |
+| **total** | 90 modules | **12,436** |
 
 `datadesk/data/` holds data, not code: `catalog.toml`, `rows/*.toml` (one per table),
 `registry/`, `acks/` and `records/`. It is not in the line counts.
@@ -6901,8 +6998,9 @@ in the shell at step 7, S7-A, with 97 lines, and the estimate of `core/records.p
 loaders it holds, gave up the same 97 (`docs/deviations/step-07.md`). `shell/loaders/acks.py`
 was counted when it landed at S7-G, with 197 lines, and added to the totals, since no estimate
 held it. `core/tables/common.py` was counted when it landed at BH-C, with 59 lines, and added to
-the totals. The five modules of `core/panel/`, `shell/loaders/panel.py` and `shell/run_panel.py`
-were counted when they landed, with 1,801 lines, and added to the totals. `supp_common.py` keeps
+the totals. The six modules of `core/panel/`, `shell/loaders/panel.py` and `shell/run_panel.py`
+were counted as the third pull request of decision 52 was built, with 1,939 lines, and added to the
+totals. `supp_common.py` keeps
 its 180, since its estimate never gave `link_departments` a share of its own.
 
 ### 12.4 Totals
@@ -6911,10 +7009,10 @@ its 180, since its estimate never gave `link_departments` a share of its own.
 |---|---:|---:|
 | `checkedtables` | 24 | 3,785 |
 | `phillyledger` | 8 | 840 |
-| `datadesk` (core 9,318, shell 2,999) | 89 | 12,317 |
-| **Grand total** | **121** | **16,942** |
+| `datadesk` (core 9,385, shell 3,070) | 90 | 12,455 |
+| **Grand total** | **122** | **17,080** |
 | QSMR, added in build step 14 | 13 | 1,290 |
-| Grand total with the QSMR | 127 | 16,431 |
+| Grand total with the QSMR | 135 | 18,370 |
 
 QSMR modules, for the last build step:
 
@@ -7927,7 +8025,7 @@ Decision 52 takes the owner out of the reading of a scanned cell. A panel of rea
 cell, code picks the value, and the release says how sure the reading is. The owner saw the five
 lines that the decision's row quotes, and not these clauses. The clauses are the hub's write-up of
 December 22, 2026. The plan of the panel piece, `docs/plans/panel-readings.md`, turns them into
-types, checks and release columns, and clauses 1, 2, 4, 5, 6 and 8 stand as it settles them.
+types, checks and release columns, and clauses 1, 2, 4, 5, 6, 8 and 10 stand as it settles them.
 
 He saw "every cell publishes with a grade". Clause 10 says less. The rule gives a cell its value
 and changes no gate, so an edition whose gate fails for another reason stays held.
@@ -8006,12 +8104,15 @@ and changes no gate, so an edition whose gate fails for another reason stays hel
    the panel's, so he may overturn any cell. A cell he has signed keeps its record and its
    value, and takes no grade. Its proof follows the sums, as it does today, and a sentence of its
    reason that a later reading makes false is corrected as `docs/plans/README.md` says.
-10. The release. Each cell with a candidate takes a value in its table, with its grade, with what
-    OCR read in `printed`, and for an uncertain cell with the other candidates. An edition is still
+10. The release. Each cell with a candidate takes a value in its table, with what OCR read in
+    `printed` and the id of its record in `review_id`. Its `reading` is `panel_proven`,
+    `panel_agreed` or `panel_uncertain`. The `proof` of a proven or an agreed cell follows the sums
+    that read it, as a reviewed cell's does, and an uncertain cell's is `unchecked`. The dataset's
+    notes count each grade. The note on uncertain cells lists the other candidates of each by its
+    `review_id`, since no column holds them, and gives the share of clause 8. An edition is still
     released only when its gate passes. So a `BLOCK` sum that fails with every candidate, a row that
-    does not bind or a heading that OCR misread holds its edition as before. The dataset's notes
-    count each grade. The plan maps the grades onto the `reading` and `proof` columns and changes
-    each pinned list that it must, with this design (hard rule 6).
+    does not bind or a heading that OCR misread holds its edition as before. The gate also refuses a
+    `proven` cell whose proof no longer stands.
 
 The first pull request of the piece builds clauses 1, 2a, 2b and 3 and the split of clause 8, by the
 letters of the plan's check. The rule's cells are 1,058: 3 of cash and 261 of Table O-2 in FY2008
@@ -8027,6 +8128,17 @@ clause 8. `core/panel/rule.py` picks a cell's value and grade, and `core/panel/s
 thresholds and writes the page. `datadesk panel score` prints the page, and it prints none while a
 read is missing or while `THRESHOLDS` is not the setting that the half picks. The first batch is
 each cell of clause 1 in an edition whose gate passes.
+
+The third builds clauses 9 and 10 and the test of clause 7. A `[[panel]]` record holds each value
+the rule decided, with its grade, its other candidates and its reason, and takes the place and the
+id of the cell's null reading. A test rebuilds every such record from the read files and compares
+it, so a record that a person edits fails. The rule skips a cell with a record (clause 1), so
+the panel's own records would empty the first batch. `before_the_panel` turns each back into the
+null reading it replaced before the rule, the page or a batch folder is built, so the page he
+approved is still the page that the files give. `approval_problem` holds clause 9: no release with a
+panel row is published unless his approval names the page as it is now. The page also shows each
+clause above that the piece rewrote, as it stood at `f09d0e1`, which
+`docs/evidence/panel/clauses_before.md` keeps, and as it stands here.
 
 The clauses left four things open. The plan settles them so, and each goes on the page that he
 approves.
