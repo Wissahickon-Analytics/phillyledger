@@ -407,7 +407,7 @@ def score_command(deps: Deps, repo: RepoSnapshot, root: Path) -> str:
     return score_page(cells, batch, repo.records)
 
 
-def panel_notes(root: Path, records: RepoRecords) -> PanelNotes | None:
+def panel_notes(panel: Path, records: RepoRecords) -> PanelNotes | None:
     """Return what the note on uncertain rows says, or None when no record is graded uncertain.
 
     The share comes from the reads of the scored cells and the function that writes the page, so
@@ -424,7 +424,6 @@ def panel_notes(root: Path, records: RepoRecords) -> PanelNotes | None:
     ]
     if not any(each.grade is Grade.UNCERTAIN for each in own):
         return None
-    panel = root / PANEL_PATH
     _refuse_a_missing_file(panel)
     score = _loaded(load_score_cells((panel / SCORE_CELLS).read_text(encoding="utf-8")))
     reads = _reads_of(panel, [each.cell for each in score], None)

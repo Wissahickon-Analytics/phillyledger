@@ -79,6 +79,7 @@ from datadesk.shell.report import (
 from datadesk.shell.run_fetch import retried, run_fetch
 from datadesk.shell.run_ocr import run_ocr
 from datadesk.shell.run_panel import (
+    PANEL_PATH,
     PanelStopped,
     batches_command,
     collect_command,
@@ -629,7 +630,7 @@ def release_command(
             release_id,
             created_at,
             accepted_diff,
-            panel_notes(root, repo.records),
+            panel_notes(root / PANEL_PATH, repo.records),
         )
     )
 
