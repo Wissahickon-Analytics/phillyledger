@@ -258,6 +258,11 @@ def puts(deps: Deps) -> tuple[list[str], list[str]]:
     return deps.store.puts, deps.public.puts
 
 
+def diff_sha(printed: str) -> str:
+    (line,) = [line for line in printed.splitlines() if line.startswith("diff ")]
+    return line.removeprefix("diff ").partition(":")[0]
+
+
 OPENINGS = {
     "no_approval": lambda panel: (panel / APPROVAL).unlink(),
     "no_line": lambda panel: (panel / APPROVAL).write_text("approved_on\tpage_sha256\twords\n"),
@@ -294,6 +299,27 @@ def test_a_release_with_a_panel_row_is_not_published_without_his_approval_of_its
     out, _ = capsys.readouterr()
     assert f"block panel_not_approved release:{RELEASE_ID}: " in out
     assert puts(deps) == ([], [])
+    assert main(["release", RELEASE_ID, "--publish", "--accept-diff", diff_sha(out)]) == 1
+    out, err = capsys.readouterr()
+    assert err == ""
+    assert f"block panel_not_approved release:{RELEASE_ID}: the release has 3 rows" in out
+    assert puts(deps) == ([], [])
+
+
+def test_a_release_with_an_approved_page_is_published_with_the_accepted_diff(
+    panel_root: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    deps = commanded(monkeypatch, panel_root, parsed_cash(snapshot_of(panel_root)))
+    approve(panel_root, "# A page\n")
+    assert main(["release", RELEASE_ID]) == 0
+    accepted = diff_sha(capsys.readouterr().out)
+    assert puts(deps) == ([], [])
+    assert main(["release", RELEASE_ID, "--publish", "--accept-diff", accepted]) == 0
+    assert f"released {RELEASE_ID}: the pointer names it" in capsys.readouterr().out
+    archived, published = puts(deps)
+    assert f"releases/{RELEASE_ID}/manifest.json" in published
+    assert published[-1] == "releases/latest.json"
+    assert archived
 
 
 def test_the_dry_run_and_the_manifest_hold_the_same_notes(
@@ -423,6 +449,20 @@ def test_a_panel_row_has_its_grade_its_printed_words_and_its_record(panel_root: 
     assert cash_notes(release)[-1].endswith(f"by review_id: {ROW_OF[DEBT]} 3.8.")
 
 
+@pytest.mark.usefixtures("reads_the_cash_scan")
+def test_a_panel_row_keeps_the_scan_s_words_when_the_rule_reads_another_number(
+    tmp_path: Path,
+) -> None:
+    root = checkout(tmp_path)
+    write_reads(root, {**MADE_UP, SALES: ["11.6"] * 6})
+    put_the_panel_in(root, decide_command(NO_STORE, snapshot_of(root), root))
+    release = planned_from(root)
+    for rows in (cash_rows(release), decode_csv(blob(release, "qcmr_cash.csv"))):
+        (sales,) = [row for row in rows if row.review_id == ROW_OF[SALES]]
+        assert (sales.value, sales.printed) == (Decimal(11_600_000), "11.8")
+        assert sales.reading is Reading.PANEL_UNCERTAIN
+
+
 HIS_REASON = 'Asked on December 28, 2026 "What does the cell print?", the owner answered "23.6".'
 
 
@@ -538,7 +578,11 @@ def held_records(root: Path) -> list[Record]:
 
 def test_the_panel_records_are_the_rule_s_and_no_other() -> None:
     _, batch = decided_panel(PANEL, unread_checked(), unread_repo())
-    readings = [each for file in unread_repo().records.files for each in file.readings]
+    readings = [
+        replace(each, reason="The reason of a null reading.") if each.reading is None else each
+        for file in unread_repo().records.files
+        for each in file.readings
+    ]
     ruled = loads(render_panel(batch, readings))["panel"]
     assert records_that_differ(held_records(REPO), ruled) == {}
     assert held_records(REPO)
