@@ -202,6 +202,38 @@ def test_a_blank_read_and_a_text_that_is_no_number_of_the_column_give_no_candida
     assert [each.value for each in candidates(given, WHOLE)] == [1250]
 
 
+@pytest.mark.parametrize(
+    ("text", "value"),
+    [
+        ("24.101", "24101"),
+        ("(55.000)", "-55000"),
+        ("2.853,000", "2853000"),
+        ("6.525.771", "6525771"),
+        ("2.853[.,]000", "2853000"),
+        ("24.10", None),
+        ("24.1011", None),
+        ("1234.567", None),
+        ("0.101", None),
+        (".101", None),
+        ("524,", None),
+    ],
+)
+def test_a_point_before_three_digits_is_a_comma_in_a_column_of_whole_numbers(
+    text: str, value: str | None
+) -> None:
+    found = {str(each.value) for each in candidates({RUNS_OF_ALL[0]: parse_read(text)}, WHOLE)}
+    assert found == ({value} if value else set())
+
+
+def test_a_point_stays_a_point_in_a_column_that_may_print_decimals() -> None:
+    assert MONTH.fmt.decimals is None
+    found = candidates({RUNS_OF_ALL[0]: parse_read("24.101")}, MONTH)
+    assert [str(each.value) for each in found] == ["24.101"]
+    three = replace(WHOLE, fmt=replace(WHOLE.fmt, decimals=3))
+    found = candidates({RUNS_OF_ALL[0]: parse_read("24.101")}, three)
+    assert [str(each.value) for each in found] == ["24.101"]
+
+
 def test_one_number_at_two_counts_of_decimals_is_one_candidate() -> None:
     for texts in (("23.60", "23.6"), ("23.6", "23.60")):
         given: dict[Source, Read] = dict(zip(RUNS_OF_ALL, map(parse_read, texts), strict=False))
@@ -399,18 +431,18 @@ def test_a_sum_beside_a_cell_that_needs_one_proves_nothing() -> None:
             id="then_the_other_reports",
         ),
         pytest.param(
-            reads("6", "6", "8", "[38]", "8", "[89]", votes="6:9"),
+            reads("6", "6", "6", "6", "6", "8", votes="8:5,6:4"),
             {"8": [NEAR], "6": [NEAR]},
             [("e1", D(8)), ("e2", D(6))],
             "6",
-            id="then_the_model_reads_that_give_or_fit_it",
+            id="then_the_classifier_s_votes",
         ),
         pytest.param(
-            reads("6", "6", "6", "8", "8", "8", votes="8:5,6:4"),
+            reads("6", "6", "8", "[38]", "8", "[89]", votes="0:9"),
             {},
             [],
             "6",
-            id="then_the_classifier_s_votes",
+            id="then_the_model_reads_that_give_or_fit_it",
         ),
         pytest.param(
             reads("6", "6", "6", "8", "8", "8", votes="0:9"),
