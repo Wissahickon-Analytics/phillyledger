@@ -503,7 +503,8 @@ def _stands_alone(own: Weighed, every: Sequence[Weighed]) -> bool:
     """Return whether one passing sum proves a candidate, as clause 6 of section 16.6 asks.
 
     A pass under a tolerance proves it only against another candidate, and only when the sum fails
-    with each other one. So the two July cells that pass with a 6 or an 8 stay unproven.
+    with each other one. Both sums of A013 pass with 23.6 and with 23.8 (decision 50), so they prove
+    neither when both are candidates.
     """
     if own.fails:
         return False
@@ -649,14 +650,14 @@ def write_reason(decision: Decided) -> str:
         [text for run, text in sorted(reads.models.items()) if run.reader is reader]
         for reader in Reader
     ]
-    by_model = [f"{reader} {_listed(own)}" for reader, own in zip(Reader, texts, strict=True)]
+    by_model = [f"{reader} {listed(own)}" for reader, own in zip(Reader, texts, strict=True)]
     ink = "no read of the classifier"
     if reads.votes is not None:
         ink = f"the classifier's votes {render_votes(reads.votes)}"
     return " ".join(
         (
             f"The panel rule reads {decision.value} and grades it {decision.grade}.",
-            f"The reads are {_listed((*by_model, f'OCR {decision.cell.seen}', ink))}.",
+            f"The reads are {listed((*by_model, f'OCR {decision.cell.seen}', ink))}.",
             *(_evidence_for(each) for each in decision.ranked),
         )
     )
@@ -666,7 +667,7 @@ def _evidence_for(each: Weighed) -> str:
     """Return the sentence on one candidate: its results, then the reports that print it."""
     results = [_told(tried) for tried in each.tried] or ["no sum reads the cell"]
     reports = [f"{report} prints it" for report in each.reports]
-    return f"With {each.candidate.value}, {_listed((*results, *reports))}."
+    return f"With {each.candidate.value}, {listed((*results, *reports))}."
 
 
 def _told(tried: Tried) -> str:
@@ -681,7 +682,6 @@ def _named(result: Result) -> str:
     return f"{result.key.check_id} of {result.total.row} in {result.total.column}"
 
 
-def _listed(parts: Sequence[str]) -> str:
-    """Join parts with commas and a last "and"."""
-    *first, last = parts
-    return f"{', '.join(first)} and {last}" if first else last
+def listed(parts: Sequence[str]) -> str:
+    """Return parts as a list in words, with commas and a last "and", or nothing for no part."""
+    return " and ".join(filter(None, (", ".join(parts[:-1]), *parts[-1:])))

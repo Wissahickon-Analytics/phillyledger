@@ -33,6 +33,7 @@ from datadesk.core.panel.rule import (
     digits_of,
     failing_blocks,
     glyphs_of,
+    listed,
     write_reason,
 )
 from datadesk.core.records import RepoRecords
@@ -251,7 +252,7 @@ def _sample(drawn: Sequence[ScoreCell]) -> str:
         "OCR misread each `misread` cell, and a record corrects it. In each other cell OCR read a"
         " word under the confidence floor, or a record gives the value. A `number` has several"
         f" digits and a `digit` has one. The groups named for a year hold cells of"
-        f" {_listed(named) or 'no edition'}.",
+        f" {_coded(named) or 'no edition'}.",
         "The cells were chosen because they are hard and a sum proves them. They are not a random"
         " sample, so no count here is a rate for all scanned cells. They were split into two halves"
         " before any model read one.",
@@ -272,10 +273,10 @@ def _thresholds(tallies: Sequence[Tally]) -> str:
         "The rule grades a cell `agreed` when one candidate alone has support: enough other reports"
         " print it, or every read that the setting asks gives it. A cell that is neither `agreed`"
         " nor `proven` is `uncertain`.",
-        f"Each of the {len(tallies)} settings ran on the first half of the cells, and no cell of"
-        " that half scores the rule below. The pick has the fewest wrong `agreed` cells, then the"
-        " most cells whose candidates hold the proven value, then the most `agreed` cells, and then"
-        " it is the strictest. The table lists the settings from the strictest. The pick is"
+        f"Each of the {len(tallies)} settings ran on the first half of the cells. The tables by"
+        " reader, by grade and by pair of digits leave that half out. The pick has the fewest wrong"
+        " `agreed` cells, then the most cells whose candidates hold the proven value, then the most"
+        " `agreed` cells, and then it is the strictest. The table lists the settings from the strictest. The pick is"
         f" `{pick.agreed_reads}` for the reads, {pick.reports} for the reports and `{pick.ink}` for"
         f" the classifier. With it {own.wrong} of {own.agreed} `agreed` cells are wrong, and the"
         f" candidates of {own.holding} cells hold the proven value.",
@@ -285,7 +286,7 @@ def _thresholds(tallies: Sequence[Tally]) -> str:
         " on it.\n"
         "- **Classifier.** At `rank` it only ranks the candidates of an uncertain cell, so where"
         " the setting asks for its read, no cell is `agreed` by reads. At `best` its best digits"
-        f" are one more read. At {_listed(opening)} that read also stays open to each other digit"
+        f" are one more read. At {_coded(opening)} that read also stays open to each other digit"
         f" with that many of its {VOTERS} votes.",
         _table(
             ("Reads", "Reports", "Classifier", "Wrong `agreed`", "Hold the value", "`agreed`", ""),
@@ -441,11 +442,11 @@ def _left_open(
     return _text(
         "## What the design left open",
         "### The third reader and the number of reads",
-        f"The readers are {_listed(MODELS.values())}, and each reads every cell {len(RUNS)} times."
+        f"The readers are {_coded(MODELS.values())}, and each reads every cell {len(RUNS)} times."
         " This table counts the cells of both halves where the reads of a model differ.",
         _table(("Model", "Cells"), [(MODELS[reader], own) for reader, own in differ.items()]),
-        "The rule scores so on the second half from every read, and from fewer at the same"
-        " thresholds.",
+        "This table scores the rule on the second half at the picked thresholds, from every read"
+        " and from the first read of each model alone.",
         _table(
             ("", *_MARKS),
             [
@@ -535,8 +536,8 @@ def _cell(cell: PanelCell) -> str:
     return f"{row}, page {cell.page} of {name.doc_sha256[:8]}"
 
 
-def _listed(names: Iterable[str]) -> str:
-    return " and ".join(f"`{name}`" for name in names)
+def _coded(names: Iterable[str]) -> str:
+    return listed([f"`{name}`" for name in names])
 
 
 def _text(*parts: str) -> str:
