@@ -4657,9 +4657,10 @@ finding. A dry run goes on, and `--publish` exits 1 before `run_release` puts an
 file, a file that cannot be read, one that is not UTF-8 or holds no line or two, and one that names
 another page each stop it.
 
-`panel_notes` gives the note on uncertain rows its other candidates and its share. It reads the
-read files only when a record is graded `uncertain`, and it raises `PanelStopped` when a read is
-missing or when `THRESHOLDS` is not the setting that the score cells pick.
+`panel_notes` gives the note on uncertain rows its other candidates, its share and its count of
+right values. It reads the read files only when a record is graded `uncertain`, and it raises
+`PanelStopped` when a scored cell's read is missing or when `THRESHOLDS` is not the setting that the
+score cells pick.
 
 `load_previous_release` reads the pointer's etag before and after its body and reads again when
 the two differ, so the etag the plan keeps is that of the body it read. It then holds each part

@@ -1944,7 +1944,8 @@ real reads give.
     dollars, so a reader can compare them with `printed`. The note says so.
 
 174. **A release reads the read files only when a record is graded `uncertain`.** No other note needs
-    the share. It stops when a read is missing or when the thresholds are not the pick. Section 4.5.
+    the share. It stops when a scored cell's read is missing or when the thresholds are not the pick.
+    Section 4.5.
 
 175. **Kept rows need the approval too.** `ReleasePlan.panel_rows` counts each panel row of the
     release, those of a held edition among them, so a new page asks him again before any release that

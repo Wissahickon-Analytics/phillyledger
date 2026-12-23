@@ -1375,8 +1375,8 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     but the tests that rebuild the page and the records fail, and the page he approved cannot be built
     again. Whoever writes his record decides what the first batch then holds.
   - The note on uncertain rows takes its share from the read files as they are, and the approval
-    names the page alone. When a read file changes after his yes, the note gives another share than
-    the page he approved, and only the pins in `tests/test_panel_reads.py` catch it.
+    names the page alone. When a read file changes after his yes, the note can give another share
+    than the page he approved, and only the tests catch it.
   - A row that a held edition keeps from an earlier release takes the other candidates of its record
     as it is now, so after a changed reading it can list its own value. The fix comes before a
     release that changes a panel reading, which piece 3 of `docs/queue.md` may make.
