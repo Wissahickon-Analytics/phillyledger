@@ -37,8 +37,8 @@ class Stratum(StrEnum):
     MISREAD
         OCR misread the cell, its record is a correction, and an exact sum reads it.
     NUMBER_FY2008, NUMBER_LATER
-        A number of two or more digits that OCR read under the floor, in the reports of FY2008
-        Q1 and Q2 or in a later one.
+        A number of two or more digits with no correction, which OCR read under the floor or
+        whose value a record gives, in the reports of FY2008 Q1 and Q2 or in a later one.
     DIGIT_FY2008, DIGIT_LATER
         The same for a number of one digit.
     """

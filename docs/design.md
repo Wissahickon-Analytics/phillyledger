@@ -6875,7 +6875,7 @@ lines counted the same way: `cells.py` 52 lines, `lex.py` 277, `records.py` 278,
 | `shell/run_fetch.py` | fetch executor | 60 |
 | `shell/run_ocr.py` | OCR executor, only behind `--spend` | 50 |
 | `shell/run_parse.py` | parse executor: `run_parse`, `parse_snapshot`, `extract_words`, `decode_ocr`, `merged_document` | 90 |
-| `shell/run_panel.py` | `datadesk panel`: `batches_command`, `collect_command`, `ink_command`, the drawing of the batches and the cut of a word into glyphs | 379 |
+| `shell/run_panel.py` | `datadesk panel`: `batches_command`, `collect_command`, `ink_command`, the drawing of the batches and the cut of a word into glyphs | 386 |
 | `shell/run_release.py` | release executor: `Released`, `StagingCorrupted`, `staged_key`, `release_key`, `run_release`, `load_previous_release` | 75 |
 | `shell/report.py` | printing findings, plans and gates: `render_gates`, `render_plan`, from step 8 `render_series`; from step 4, the crop file's `CropRow` and `read_crop_rows`, `row_line`, and the row bands and sheet that `datadesk crops` draws; from step 7, `reading_crop`, `reading_caption` and `reading_sheet` for `datadesk readings` | 140 |
 | `shell/cli.py` | `datadesk` commands on typer | 246 |
@@ -6896,7 +6896,7 @@ loaders it holds, gave up the same 97 (`docs/deviations/step-07.md`). `shell/loa
 was counted when it landed at S7-G, with 197 lines, and added to the totals, since no estimate
 held it. `core/tables/common.py` was counted when it landed at BH-C, with 59 lines, and added to
 the totals. The three modules of `core/panel/`, `shell/loaders/panel.py` and `shell/run_panel.py`
-were counted when they landed, with 886 lines, and added to the totals. `supp_common.py` keeps
+were counted when they landed, with 893 lines, and added to the totals. `supp_common.py` keeps
 its 180, since its estimate never gave `link_departments` a share of its own.
 
 ### 12.4 Totals
@@ -6905,8 +6905,8 @@ its 180, since its estimate never gave `link_departments` a share of its own.
 |---|---:|---:|
 | `checkedtables` | 24 | 3,785 |
 | `phillyledger` | 8 | 840 |
-| `datadesk` (core 8,480, shell 2,922) | 87 | 11,402 |
-| **Grand total** | **119** | **16,027** |
+| `datadesk` (core 8,480, shell 2,929) | 87 | 11,409 |
+| **Grand total** | **119** | **16,034** |
 | QSMR, added in build step 14 | 13 | 1,290 |
 | Grand total with the QSMR | 127 | 16,431 |
 
@@ -7987,13 +7987,14 @@ and changes no gate, so an edition whose gate fails for another reason stays hel
     count each grade. The plan maps the grades onto the `reading` and `proof` columns and changes
     each pinned list that it must, with this design (hard rule 6).
 
-The first pull request of the piece builds clauses 1, 2 and 3 and the split of clause 8. The rule's
-cells are 1,058: 3 of cash and 261 of Table O-2 in FY2008 Q1, and 239 of Table O-2 and 555 of Table
-O-3 in FY2008 Q2. The gate of cash passes, so its 3 are read first, with the 600 score cells of
-`docs/evidence/panel/score_cells.tsv`. A reader sees each cell in a batch that holds 19 cells of any
-report, under a number, with six clear words of the same page and their text beside them. No clear
-word and no digit that the classifier knows is of a cell that the rule reads or of a score cell. The
-modules that hold the reads and the votes import no check (section 12.5), so neither can use a sum.
+The first pull request of the piece builds clauses 1, 2a, 2b and 3 and the split of clause 8, by the
+letters of the plan's check. The rule's cells are 1,058: 3 of cash and 261 of Table O-2 in FY2008
+Q1, and 239 of Table O-2 and 555 of Table O-3 in FY2008 Q2. The gate of cash passes, so its 3 are
+read first, with the 600 score cells of `docs/evidence/panel/score_cells.tsv`. A reader sees each
+cell in a batch of up to 19 cells of any report, under a number, with six clear words of the same
+page and their text beside them. No clear word and no digit that the classifier knows is of a cell
+that the rule reads or of a score cell. The modules that hold the reads and the votes import no
+check (section 12.5), so neither can use a sum.
 
 The clauses leave four things open. The plan settles each from a run, and each goes on the page
 that he approves.

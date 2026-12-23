@@ -201,10 +201,11 @@ Step 1 creates these. Keep this list true as tooling changes.
   its digest, and the release does not wait for him. It only reads the bucket. Keep its images
   out of git.
 - `uv run --env-file .env datadesk panel batches <folder>` draws the cells that the panel reads
-  (design section 16.6), in one folder for each call that `docs/evidence/panel/runs.tsv` lacks, and
-  prints the shell line of each call. `<folder>` must be outside the checkout. It caches the words
-  in `.cache/words` and only reads the bucket. It calls no model, and the spend guard of
-  `docs/plans/panel-readings.md` comes before each block of calls. Keep its images out of git.
+  (design section 16.6) for each call that `docs/evidence/panel/runs.tsv` lacks, and prints the
+  shell line of each call. The calls of one run and batch share one folder. `<folder>` must be
+  outside the checkout. It caches the words in `.cache/words` and only reads the bucket. It calls no
+  model, and the spend guard of `docs/plans/panel-readings.md` comes before each block of calls.
+  Keep its images out of git.
 - `uv run datadesk panel collect <folder>` takes each new answer from the logs in that folder, writes
   the read files and `runs.tsv` under `docs/evidence/panel/`, and exits 1 when it refuses a call. It
   reads Codex's session files for the model of each call, and no bucket.
