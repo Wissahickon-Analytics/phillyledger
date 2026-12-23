@@ -1343,6 +1343,10 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
   - 124-8: `Printed.faint` of `tests/test_panel_reads.py` takes an OCR confidence of 0 as 100, so a
     number read at 0 would count as sure when the held test draws the score cells again. The review
     found no such number in the fixtures.
+  - 124-10: `collect` takes a key that gives one cell two numbers. It then writes that cell's read
+    twice, and the file no longer loads. Found by the read of the fix.
+  - 124-11: The rows of design section 12.3 add up to 25 lines more than the totals of section 12.4,
+    10 in the core and 15 in the shell, as they did before this piece. Found by the read of the fix.
 - **What the panel rule and its score page leave** (December 23, 2026, pull request 125,
   `docs/plans/panel-readings.md`). Codex's review found each.
   - The rule reads a point before three digits as a comma in a column of whole numbers, and
@@ -1358,10 +1362,25 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
   - `render_panel` and the score page treat every `Decision` that is not `Decided` as a
     `NoCandidate`, with no `assert_never`. If `Decision` takes a third member, `ty check` still
     passes.
+  - The page counts the cells with one same wrong value from every model by the text that names each,
+    which holds eight characters of the file's sha256. Two cells that differ only after those
+    characters would count as one. The text of each of the 600 score cells is different. Found by the
+    read of the fix.
 - **What the panel's grades leave** (December 23, 2026, decision 52, `docs/plans/panel-readings.md`).
-  The build of `panel/d-release` found it by a run on made-up reads.
+  The build of pull request 126 found the first by a run on made-up reads, and Codex's review of it
+  the rest.
   - `datadesk panel score` and `decide` stop once a cell of the first batch leaves it, since the read
     files still name the cell: "the panel reads no cell". That happens when the owner puts his own
     record on such a cell, and when the gate of its edition stops passing. The release does not stop,
     but the tests that rebuild the page and the records fail, and the page he approved cannot be built
     again. Whoever writes his record decides what the first batch then holds.
+  - The note on uncertain rows takes its share from the read files as they are, and the approval
+    names the page alone. When a read file changes after his yes, the note gives another share than
+    the page he approved, and only the pins in `tests/test_panel_reads.py` catch it.
+  - A row that a held edition keeps from an earlier release takes the other candidates of its record
+    as it is now, so after a changed reading it can list its own value. The fix comes before a
+    release that changes a panel reading, which piece 3 of `docs/queue.md` may make.
+  - `approval_problem` counts any words in `approval.tsv` as a yes, even "No". The root writes the
+    file only after the owner's yes.
+  - A `panel_proven` cell with no record raises `KeyError` in `refused_panel_readings`, so the gate
+    gives no report. No parse gives such a cell.
