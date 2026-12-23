@@ -323,8 +323,9 @@ UNSIGNED = {
     "P08": "qcmr_2007_12_31_o2_human_relations_commission_projection_vs_adopted",
 }
 # The sha256 of each records file's text less the blocks of the 43, at 6cfc661 less their null
-# readings. The first file's holds the 84 records of docs/plans/fy2008-cash.md and the 45 of
-# docs/plans/fy2008-q1-o3-cells.md too.
+# readings. The first file's holds the 84 records of docs/plans/fy2008-cash.md, A056 of
+# docs/plans/untested-readings.md and the 45 of docs/plans/fy2008-q1-o3-cells.md too, and the
+# three `[[panel]]` records and A015's new reason of docs/plans/panel-readings.md.
 REST = {
     "qcmr_2007_09_30": "dc4192b4a7dfafac717b5d4b65a6ca80b61242c38c2566727ca2cd7eadae2e53",
     "qcmr_2008_12_31": "87bb91a37b8c64f9f8308a88324e45783d0e9945eb3622c38c4d3cf5dbee89ff",
