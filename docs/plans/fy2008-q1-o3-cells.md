@@ -342,9 +342,10 @@ Each is recorded in `docs/deviations/step-08.md` as a choice of the run.
 3. **The comparisons across editions.** The Opus owner runs `datadesk check` at the base and at the
    head and gives the series lines of `qcmr_personal_services` in the pull request. Three gates are
    held at both, so the command exits 1 at both. The comparison takes actuals and adopted or
-   proposed budgets alone. So it reads 37 of the 45, and the digest lists each of those that it
-   says differs. It says nothing of the other eight, a target, a projection or a difference: F003,
-   F004, F014, F019, F022, F027, F029 and F039.
+   proposed budgets alone. So it reads 35 of the 45, and the digest lists each of those that it
+   says differs. It says nothing of the other ten. F003, F004, F014, F019, F022, F027, F029 and
+   F039 are each a target, a projection or a difference. F018 and F024 are year-to-date actuals
+   through September 30, 2007, which no other edition prints.
 4. **A pin the Plan run did not find.** Fact 7 and C8 were counted on one edition, and no
    pytest ran with the 45 in. A count of the held run that differs is reported with both
    numbers before it is changed.
