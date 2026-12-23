@@ -23,7 +23,7 @@ from checkedtables.checks.engine import Outcome, Result, run_checks
 from checkedtables.columns import ColumnSpec
 from checkedtables.kinds import SourceKind
 from checkedtables.refs import WordRef
-from checkedtables.table import RowKey, Table
+from checkedtables.table import RowKey, Severity, Table
 from datadesk.core.checks.run import (
     CheckedEdition,
     cells_read,
@@ -535,7 +535,7 @@ def _rank(each: Weighed) -> tuple[object, ...]:
 
 def _votes_for(value: Decimal, votes: tuple[GlyphVotes, ...] | None) -> int:
     """Return the classifier's votes for a value's digits, added over the glyphs."""
-    digits = [glyph for glyph in f"{value:f}" if glyph.isdigit()]
+    digits = digits_of(value)
     if votes is None or len(votes) != len(digits):
         return 0
     return sum(
@@ -544,6 +544,11 @@ def _votes_for(value: Decimal, votes: tuple[GlyphVotes, ...] | None) -> int:
         for vote in each.votes
         if vote.digit == digit
     )
+
+
+def digits_of(value: Decimal) -> str:
+    """Return the digits that a value prints, from the left, with no sign, comma or point."""
+    return "".join(glyph for glyph in f"{value:f}" if glyph.isdigit())
 
 
 def decide_cells(
@@ -591,6 +596,15 @@ def decide_cells(
     return tuple(decided[cell] for cell in cells)
 
 
+def failing_blocks(decision: Decided) -> tuple[str, ...]:
+    """Name each BLOCK result that fails with the cell's value, which holds the cell's edition."""
+    return tuple(
+        _named(each.result)
+        for each in decision.ranked[0].tried
+        if each.result.severity is Severity.BLOCK and each.result.outcome in _FAILS
+    )
+
+
 def write_reason(decision: Decided) -> str:
     """Say in words why a cell has its value and its grade, from the decision alone (clause 7).
 
@@ -626,8 +640,12 @@ def _told(tried: Tried) -> str:
     """Say which result this is and what it found, and whether an unsure cell sits beside."""
     result = tried.result
     beside = " beside an unsure cell" if tried.beside else ""
-    where = f"{result.key.check_id} of {result.total.row} in {result.total.column}"
-    return f"{where} {_FOUND[result.outcome]}{beside}"
+    return f"{_named(result)} {_FOUND[result.outcome]}{beside}"
+
+
+def _named(result: Result) -> str:
+    """Name a result by its check and the cell of its total."""
+    return f"{result.key.check_id} of {result.total.row} in {result.total.column}"
 
 
 def _listed(parts: Sequence[str]) -> str:
