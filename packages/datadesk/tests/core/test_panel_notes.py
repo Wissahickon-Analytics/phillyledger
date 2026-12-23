@@ -76,6 +76,7 @@ def test_the_notes_count_each_grade_and_list_the_other_candidates() -> None:
     assert agreed.endswith("reading is panel_agreed and review_id names the record: 1.")
     head, _, tail = uncertain.partition(": 2. ")
     assert head.endswith("reading is panel_uncertain and review_id names the record")
+    assert "In 21 of the 40 uncertain cells the value is the proven one." in tail
     assert "The candidates of 30 of the 40 uncertain cells hold the proven value (75.0%)." in tail
     assert "No sum ranked those cells" in tail
     assert "does not measure these rows" in tail

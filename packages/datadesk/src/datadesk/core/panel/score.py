@@ -226,28 +226,41 @@ class GradeCount:
 
 def count_grade(cells: Sequence[ReadCell], pick: Thresholds, grade: Grade) -> GradeCount:
     """Count what the rule gives the scoring half of `cells` that it grades `grade`."""
-    own = [
-        (each, decision)
-        for each in _half(cells, Half.SCORE)
-        if isinstance(decision := score_decision(each, pick), Decided) and decision.grade is grade
-    ]
+    own = _graded(cells, pick, grade)
     return GradeCount(
         len(own),
-        sum(decision.value == each.score.value for each, decision in own),
+        _right(own),
         sum(each.holds(one.candidate for one in decision.ranked) for each, decision in own),
     )
 
 
-def tell_share(count: GradeCount) -> str:
-    """Say how many uncertain cells allow the proven value, as the page and the release's note do.
+type _Graded = Sequence[tuple[ReadCell, Decided]]
 
-    It is a share of scored cells, whose value no sum ranked, and no error rate of a release.
+
+def _graded(cells: Sequence[ReadCell], pick: Thresholds, grade: Grade) -> _Graded:
+    return [
+        (each, decision)
+        for each in _half(cells, Half.SCORE)
+        if isinstance(decision := score_decision(each, pick), Decided) and decision.grade is grade
+    ]
+
+
+def _right(own: _Graded) -> int:
+    return sum(decision.value == each.score.value for each, decision in own)
+
+
+def tell_share(count: GradeCount) -> str:
+    """Say how many uncertain cells take the proven value and how many allow it.
+
+    The page and the release's note both say it. It counts scored cells, whose value no sum ranked,
+    and it is no error rate of a release.
     """
     share = "no share"
     if count.cells:
         share = f"{round(Decimal(100 * count.holding) / count.cells, 1)}%"
     return (
-        f"The candidates of {count.holding} of the {count.cells} uncertain cells hold the proven"
+        f"In {count.right} of the {count.cells} uncertain cells the value is the proven one."
+        f" The candidates of {count.holding} of the {count.cells} uncertain cells hold the proven"
         f" value ({share})."
     )
 
@@ -275,6 +288,7 @@ def score_page(
     pick = _picked(tallies).thresholds
     scored = _half(cells, Half.SCORE)
     answers = _answers(scored, pick)
+    uncertain = _graded(cells, pick, Grade.UNCERTAIN)
     return _text(
         "# The score of the panel rule",
         f"{len(MODELS)} models and a digit classifier each read an image of a scanned cell, and the"
@@ -283,17 +297,18 @@ def score_page(
         " proves. `datadesk panel score` counted every number here from the files of"
         " `docs/evidence/panel/`, the records and the checks.",
         _sample([each.score for each in cells]),
-        _thresholds(tallies),
+        _thresholds(tallies, cells),
         _readers(scored, answers),
         _grades(
             len(scored),
             {grade: count_grade(cells, pick, grade) for grade in (Grade.AGREED, Grade.UNCERTAIN)},
+            uncertain,
         ),
         _pairs(scored, answers),
         _same_wrong(cells),
         _left_open(cells, scored, batch, pick),
         _signed(cells, owner_readings(records), pick),
-        _first_batch(batch, records),
+        _first_batch(batch, records, uncertain),
         _clauses(rewritten),
         "## The question",
         "Do you approve the panel rule and its thresholds as this page gives them?\n",
@@ -326,7 +341,7 @@ def _sample(drawn: Sequence[ScoreCell]) -> str:
     )
 
 
-def _thresholds(tallies: Sequence[Tally]) -> str:
+def _thresholds(tallies: Sequence[Tally], cells: Sequence[ReadCell]) -> str:
     own = _picked(tallies)
     pick = own.thresholds
     opening = [ink for ink in InkUse if ink not in (InkUse.RANK, InkUse.BEST)]
@@ -335,7 +350,8 @@ def _thresholds(tallies: Sequence[Tally]) -> str:
         "The rule grades a cell `agreed` when it is not `proven`, one candidate alone has support"
         " and no sum that reads the cell fails with it. A candidate has support when enough other"
         " reports print it, or when every read that the setting asks gives it. A cell that is"
-        " neither `agreed` nor `proven` is `uncertain`.",
+        " neither `agreed` nor `proven` is `uncertain` when it has a candidate. A cell with no"
+        " candidate stays blank and has no grade.",
         f"Each of the {len(tallies)} settings ran on the first half of the cells. The tables by"
         " reader, by grade and by pair of digits leave that half out. The pick has the fewest wrong"
         " `agreed` cells, then the most cells whose candidates hold the proven value, then the most"
@@ -362,12 +378,34 @@ def _thresholds(tallies: Sequence[Tally]) -> str:
                 for each in tallies
             ],
         ),
+        "This table gives the second half at each choice of reads, from the strictest, with the"
+        " picked reports and classifier. The pick was made without that half. A stricter choice can"
+        " leave fewer wrong `agreed` values and more wrong values among the uncertain ones.",
+        _by_reads(cells, pick),
         "The rule changed once after a first score of these cells, and the owner said yes to both"
         " changes. The classifier now ranks the candidates of an uncertain cell before the models"
         " do, and the first half alone led to that. A point before three digits now reads as a"
         " comma in a column of whole numbers, and cells of both halves showed the need. The second"
         " half had been counted under the earlier rule. No setting was picked from it. The notes of"
         " the build under `docs/deviations/` give the counts.",
+    )
+
+
+def _by_reads(cells: Sequence[ReadCell], pick: Thresholds) -> str:
+    rows = []
+    for reads in AgreedReads:
+        setting = replace(pick, agreed_reads=reads)
+        agreed = count_grade(cells, setting, Grade.AGREED)
+        unsure = count_grade(cells, setting, Grade.UNCERTAIN)
+        rows.append(
+            (
+                *(f"`{reads}`", agreed.cells, agreed.cells - agreed.right),
+                *(unsure.cells, unsure.cells - unsure.right, agreed.right + unsure.right),
+            )
+        )
+    return _table(
+        ("Reads", "`agreed`", "Wrong `agreed`", "`uncertain`", "Wrong `uncertain`", "Right in all"),
+        rows,
     )
 
 
@@ -384,6 +422,9 @@ def _readers(scored: Sequence[ReadCell], answers: _Answers) -> str:
         "OCR's row follows from how the cells were chosen and does not show how well OCR reads. The"
         " `misread` cells are the ones whose text a record had to correct, and in the other groups"
         " no digit that it read is wrong.",
+        "A reader is asked to read what is inside the box that OCR drew round the cell. So no"
+        " reader is asked for a digit that OCR left out of the box, and no count here shows how"
+        " often that happens.",
         _table(("", *_MARKS), [(name, *_marks(scored, own)) for name, own in answers.items()]),
     )
 
@@ -397,8 +438,13 @@ def _marks(cells: Sequence[ReadCell], answers: Sequence[_Answer]) -> tuple[int, 
     )
 
 
-def _grades(scored: int, counts: Mapping[Grade, GradeCount]) -> str:
+def _grades(scored: int, counts: Mapping[Grade, GradeCount], uncertain: _Graded) -> str:
     blank = scored - sum(own.cells for own in counts.values())
+    by_ink = [
+        (each, decision)
+        for each, decision in uncertain
+        if _read_answer(each, Machine.INK, InkUse.BEST).value == decision.value
+    ]
     return _text(
         "## The rule by grade",
         _table(
@@ -412,7 +458,9 @@ def _grades(scored: int, counts: Mapping[Grade, GradeCount]) -> str:
             ],
         ),
         f"{tell_share(counts[Grade.UNCERTAIN])} The value of an uncertain cell is the candidate"
-        " that ranks first.",
+        f" that ranks first. In {len(by_ink)} of the {len(uncertain)} cells it is the value that"
+        " the classifier's best digits give, and"
+        f" {_right(by_ink)} of those {len(by_ink)} are right.",
         "These cells were ranked with no sum, since their sums were kept from the rule. A released"
         " uncertain cell is ranked by its sums first, so its share is not measured here. No cell"
         f" here takes `{Grade.PROVEN}`, which rests on a sum, so this page does not measure how"
@@ -557,7 +605,7 @@ def _signed(cells: Sequence[ReadCell], signed: Sequence[CellReading], pick: Thre
     )
 
 
-def _first_batch(batch: Sequence[Decision], records: RepoRecords) -> str:
+def _first_batch(batch: Sequence[Decision], records: RepoRecords, uncertain: _Graded) -> str:
     files = {(own.cell.name.doc_sha256, _table_of(own.cell.name)) for own in batch}
     asked = dict.fromkeys(
         found.group("day", "question", "answer")
@@ -569,6 +617,16 @@ def _first_batch(batch: Sequence[Decision], records: RepoRecords) -> str:
         f'The owner left them blank. On {day} he was asked "{question}" and answered "{answer}".'
         for day, question, answer in asked
     ]
+    pairs = Counter(
+        pair for own in batch if isinstance(own, Decided) and (pair := _pair_between(own))
+    )
+    for pair, cells in pairs.items():
+        alike = [own for own in uncertain if _pair_between(own[1]) == pair]
+        said.append(
+            f"In {cells} of these cells the only two candidates differ in one digit,"
+            f" {' or '.join(pair)}. The same is true of {len(alike)} uncertain cells of the second"
+            f" half, and the value is right in {_right(alike)} of them."
+        )
     for own in batch:
         said.append(f"### {_cell(own.cell)}")
         if not isinstance(own, Decided):
@@ -596,6 +654,18 @@ def _first_batch(batch: Sequence[Decision], records: RepoRecords) -> str:
         " Each is blank today in an edition that passes its gate.",
         *said,
     )
+
+
+def _pair_between(own: Decided) -> str | None:
+    """Return the two digits that a cell turns on, as `PAIRS` writes a pair, or None.
+
+    A cell turns on two digits when it has two candidates and they print alike but for one digit.
+    """
+    printed = [f"{each.candidate.value:f}" for each in own.ranked]
+    if len(printed) != 2 or len(printed[0]) != len(printed[1]):
+        return None
+    apart = ["".join(sorted(each)) for each in zip(*printed, strict=True) if len(set(each)) > 1]
+    return apart[0] if len(apart) == 1 and apart[0].isdigit() else None
 
 
 def _edition(own: Decision) -> tuple[Sha256, str]:

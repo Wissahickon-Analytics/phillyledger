@@ -702,7 +702,7 @@ def _panel_notes(rows: Sequence[ReleaseRow], panel: PanelNotes | None) -> tuple[
         *before,
         f"{last} The rule was scored on other scanned cells, whose value an exact sum proves."
         f" {tell_share(panel.uncertain)} No sum ranked those cells, and the sums rank these rows"
-        " first, so the share does not measure these rows. The other candidates of each row, as"
+        " first, so the score does not measure these rows. The other candidates of each row, as"
         f" the page prints them and in its unit, by review_id: {listed}.",
     )
 

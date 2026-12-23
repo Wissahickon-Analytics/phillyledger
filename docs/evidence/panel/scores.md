@@ -50,7 +50,7 @@ The cells were chosen because they are hard and a sum proves them. They are not 
 
 ## The thresholds
 
-The rule grades a cell `agreed` when it is not `proven`, one candidate alone has support and no sum that reads the cell fails with it. A candidate has support when enough other reports print it, or when every read that the setting asks gives it. A cell that is neither `agreed` nor `proven` is `uncertain`.
+The rule grades a cell `agreed` when it is not `proven`, one candidate alone has support and no sum that reads the cell fails with it. A candidate has support when enough other reports print it, or when every read that the setting asks gives it. A cell that is neither `agreed` nor `proven` is `uncertain` when it has a candidate. A cell with no candidate stays blank and has no grade.
 
 Each of the 32 settings ran on the first half of the cells. The tables by reader, by grade and by pair of digits leave that half out. The pick has the fewest wrong `agreed` cells, then the most cells whose candidates hold the proven value, then the most `agreed` cells, and then it is the strictest. The table lists the settings from the strictest. The pick is `models` for the reads, 2 for the reports and `open_3` for the classifier. With it 0 of 195 `agreed` cells are wrong, and the candidates of 300 cells hold the proven value.
 
@@ -93,6 +93,15 @@ Each of the 32 settings ran on the first half of the cells. The tables by reader
 | models | 1 | open_3 | 0 | 300 | 195 |  |
 | models | 1 | open_2 | 0 | 300 | 195 |  |
 
+This table gives the second half at each choice of reads, from the strictest, with the picked reports and classifier. The pick was made without that half. A stricter choice can leave fewer wrong `agreed` values and more wrong values among the uncertain ones.
+
+| Reads | `agreed` | Wrong `agreed` | `uncertain` | Wrong `uncertain` | Right in all |
+|---|---|---|---|---|---|
+| `all` | 178 | 0 | 121 | 18 | 281 |
+| `models_ink` | 181 | 0 | 118 | 18 | 281 |
+| `models_ocr` | 192 | 1 | 107 | 14 | 284 |
+| `models` | 200 | 1 | 99 | 14 | 284 |
+
 The rule changed once after a first score of these cells, and the owner said yes to both changes. The classifier now ranks the candidates of an uncertain cell before the models do, and the first half alone led to that. A point before three digits now reads as a comma in a column of whole numbers, and cells of both halves showed the need. The second half had been counted under the earlier rule. No setting was picked from it. The notes of the build under `docs/deviations/` give the counts.
 
 ## Each reader and the rule
@@ -102,6 +111,8 @@ The other half has 299 cells. A reader is right when it gives the proven value w
 The rule is right when its value is the proven one, whatever the grade. It allows the value when a candidate is the proven one, and it is sure and wrong when it grades another value `agreed`.
 
 OCR's row follows from how the cells were chosen and does not show how well OCR reads. The `misread` cells are the ones whose text a record had to correct, and in the other groups no digit that it read is wrong.
+
+A reader is asked to read what is inside the box that OCR drew round the cell. So no reader is asked for a digit that OCR left out of the box, and no count here shows how often that happens.
 
 |  | Right | Allows the proven value | Sure and wrong |
 |---|---|---|---|
@@ -125,7 +136,7 @@ OCR's row follows from how the cells were chosen and does not show how well OCR 
 | `uncertain` | 99 | 85 | 99 |
 | no candidate, so blank | 0 | 0 | 0 |
 
-The candidates of 99 of the 99 uncertain cells hold the proven value (100.0%). The value of an uncertain cell is the candidate that ranks first.
+In 85 of the 99 uncertain cells the value is the proven one. The candidates of 99 of the 99 uncertain cells hold the proven value (100.0%). The value of an uncertain cell is the candidate that ranks first. In 94 of the 99 cells it is the value that the classifier's best digits give, and 80 of those 94 are right.
 
 These cells were ranked with no sum, since their sums were kept from the rule. A released uncertain cell is ranked by its sums first, so its share is not measured here. No cell here takes `proven`, which rests on a sum, so this page does not measure how often that grade is right. A sum with a tolerance proves a value against the other candidates alone, so it can also pass with a value that no read allows.
 
@@ -213,6 +224,8 @@ The owner signed 269 cells. The panel read 65 of them again, the ones among the 
 The rule decides 3 cells first, with their sums and at the picked thresholds. Each is blank today in an edition that passes its gate.
 
 The owner left them blank. On December 21, 2026 he was asked "Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?" and answered "Yes, sign off on the 169".
+
+In 3 of these cells the only two candidates differ in one digit, 6 or 8. The same is true of 24 uncertain cells of the second half, and the value is right in 22 of them.
 
 ### qcmr_cash_expense, grid=expense, line=debt_service_long_term, m10, page 71 of 7b7bae79
 
