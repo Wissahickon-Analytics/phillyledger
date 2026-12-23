@@ -247,6 +247,11 @@ def test_the_page_gives_each_grade_and_names_the_share_for_what_it_measures() ->
     assert "The candidates of 1 of the 3 uncertain cells hold the proven value (33.3%)" in told
     assert "ranked with no sum" in told
     assert "its share is not measured here" in told
+    outranked = one(Half.SCORE, "8", ("6", "6", "6", "6", "6", "8"))
+    page = page_of(extra=[outranked])
+    assert row(page, grades, "`uncertain`") == ["4", "1", "2"]
+    told = " ".join(lines_of(page, grades))
+    assert "The candidates of 2 of the 4 uncertain cells hold the proven value (50.0%)" in told
 
 
 def test_the_page_counts_each_pair_of_digits_that_a_reader_takes_for_another() -> None:
