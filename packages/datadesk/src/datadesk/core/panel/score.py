@@ -332,10 +332,10 @@ def _thresholds(tallies: Sequence[Tally]) -> str:
     opening = [ink for ink in InkUse if ink not in (InkUse.RANK, InkUse.BEST)]
     return _text(
         "## The thresholds",
-        "The rule grades a cell `agreed` when one candidate alone has support and no sum that reads"
-        " the cell fails with it. A candidate has support when enough other reports print it, or"
-        " when every read that the setting asks gives it. A cell that is neither `agreed` nor"
-        " `proven` is `uncertain`.",
+        "The rule grades a cell `agreed` when it is not `proven`, one candidate alone has support"
+        " and no sum that reads the cell fails with it. A candidate has support when enough other"
+        " reports print it, or when every read that the setting asks gives it. A cell that is"
+        " neither `agreed` nor `proven` is `uncertain`.",
         f"Each of the {len(tallies)} settings ran on the first half of the cells. The tables by"
         " reader, by grade and by pair of digits leave that half out. The pick has the fewest wrong"
         " `agreed` cells, then the most cells whose candidates hold the proven value, then the most"

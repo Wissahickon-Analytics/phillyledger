@@ -66,7 +66,7 @@ PINNED = {
     "reads/opus.tsv": "ca48fe1559487738ef76af7cb72df7c777fba3e5c6528e7c41a9ce835f614f54",
     "reads/sol.tsv": "02381650c4b5e6c1111ff6c6e41af5774d1222b3cb2f26e9945b59c06c83ba5d",
     "runs.tsv": "b6854ca44a292d079bc8a374475d9ea7dd7d7c94048a2d3ccb52d5fd6491e711",
-    "scores.md": "ce0cc514e882680af5007afd12ed12855fb9da019280d8c0a76996868d0768bf",
+    "scores.md": "edc0dabe5b51201508d2a17878bce715fb809d149e41ebec9121c5d49ce1654a",
     "score_cells.tsv": "8f014d7849a99053548fb8cb4417a46511e1bd1e74189246b9e0a5ab2930d46e",
 }
 FIRST_BATCH = {
