@@ -11,7 +11,7 @@ from hypothesis import strategies as st
 
 from checkedtables.cells import Amount, Blank, Dash, NotApplicable, Reading, Text, Unreadable
 from checkedtables.columns import ColumnSpec, NumberFormat
-from checkedtables.kinds import DashMeaning, SourceKind, UnreadableReason, ValueKind
+from checkedtables.kinds import DashMeaning, Grade, SourceKind, UnreadableReason, ValueKind
 from checkedtables.lex import digits_kept, lex_cell, transliteration_ok
 from checkedtables.records import (
     CellReading,
@@ -19,6 +19,7 @@ from checkedtables.records import (
     CorrectedReading,
     DashRule,
     EveryRow,
+    PanelReading,
     ReviewedReading,
     UntestedReading,
     apply_reading,
@@ -1001,8 +1002,13 @@ def test_a_correction_needs_an_id_a_reason_and_a_reader() -> None:
         CellRecords((made, replace(record("63", "63", cell_words), id="c1")), (), 95.0)
 
 
-def test_cell_reading_is_the_three_records() -> None:
-    assert get_args(CellReading) == (ReviewedReading, CorrectedReading, UntestedReading)
+def test_cell_reading_is_the_four_records() -> None:
+    assert get_args(CellReading) == (
+        ReviewedReading,
+        CorrectedReading,
+        UntestedReading,
+        PanelReading,
+    )
     shapes = [
         [(field.name, field.type) for field in fields(kind)]
         for kind in (CorrectedReading, UntestedReading)
@@ -1097,3 +1103,128 @@ def test_an_untested_reading_needs_an_id_a_reason_and_a_reader() -> None:
                 replace(made, **{field: blank})
     with pytest.raises(ValueError, match="Sha256"):
         replace(made, doc_sha256="a" * 64)
+
+
+def panel(
+    seen: str,
+    reading: str,
+    held: Sequence[Word],
+    grade: Grade = Grade.AGREED,
+    others: tuple[str, ...] = (),
+) -> PanelReading:
+    box = Box.around(word.box for word in held)
+    return PanelReading("p1", SHA, "t", PAGE, box, seen, reading, grade, others, "code wrote it")
+
+
+def test_a_panel_reading_gives_an_amount_of_its_grade() -> None:
+    graded = {
+        Grade.PROVEN: Reading.PANEL_PROVEN,
+        Grade.AGREED: Reading.PANEL_AGREED,
+        Grade.UNCERTAIN: Reading.PANEL_UNCERTAIN,
+    }
+    assert graded.keys() == set(Grade)
+    for text, reading, value, marks in (
+        ("5.6", "5.8", Decimal("5.8"), ()),
+        ("5.6", "5.6", Decimal("5.6"), ()),
+        ("(5.6)\u2021", "-5.8", Decimal("-5.8"), ("\u2021",)),
+        ("(5.6)", "5.6", Decimal("5.6"), ()),
+        (".5.6", "5.6", Decimal("5.6"), ()),
+        ("t", "0", Decimal(0), ()),
+    ):
+        page, laid_out = cash_row(text)
+        cell_words = tuple(replace(word, confidence=77.3) for word in laid_out)
+        refs = tuple(word.ref for word in cell_words)
+        for grade, how in graded.items():
+            made = panel(text, reading, cell_words, grade, ("9.9",))
+            page_words = (page.words[0], *cell_words)
+            assert reading_for(cell_words, page_words, OCR, (made,)) == made, text
+            result = apply_reading(lex_cell(cell_words, CASH, OCR), cell_words, OCR, made)
+            assert result == Amount(value, text, refs, OCR, how, "p1", marks), (text, grade)
+
+
+def test_a_panel_record_applies_to_its_document_box_and_seen_text_alone() -> None:
+    page, cell_words = cash_row("63")
+    cell = lex_cell(cell_words, COUNT, OCR)
+    made = panel("63", "53", cell_words)
+    assert reading_for(cell_words, page.words, OCR, (made,)) == made
+    for elsewhere in (replace(made, doc_sha256=OTHER_SHA), replace(made, page=PAGE + 1)):
+        assert reading_for(cell_words, page.words, OCR, (elsewhere,)) is None
+        found = apply_reading(cell, cell_words, OCR, elsewhere)
+        assert_finding(
+            found,
+            "stale_reading",
+            "p1",
+            kind="panel",
+            sha=elsewhere.doc_sha256,
+            page=elsewhere.page,
+        )
+    off = replace(made, box=Box(0.0, 0.0, 6.0, 12.0))
+    assert reading_for(cell_words, page.words, OCR, (off,)) is None
+    assert_finding(apply_reading(cell, cell_words, OCR, off), "stale_reading", "p1", kind="panel")
+    wide = panel("63", "53", page.words)
+    found = reading_for(cell_words, page.words, OCR, (wide,))
+    assert_finding(found, "stale_reading", "p1", kind="panel")
+    other_text = panel("68", "53", cell_words)
+    for found in (
+        reading_for(cell_words, page.words, OCR, (other_text,)),
+        apply_reading(cell, cell_words, OCR, other_text),
+    ):
+        assert_finding(found, "stale_reading", "p1", kind="panel")
+
+
+def test_a_panel_record_on_a_text_layer_is_no_candidate_and_is_stale_when_applied() -> None:
+    page = page_from_text("Taxes 63", SHA, PAGE)
+    cell_words = page.words[1:]
+    made = panel("63", "53", cell_words)
+    assert reading_for(cell_words, page.words, TEXT_LAYER, (made,)) is None
+    cell = lex_cell(cell_words, COUNT, TEXT_LAYER)
+    found = apply_reading(cell, cell_words, TEXT_LAYER, made)
+    assert_finding(found, "stale_reading", "p1", kind="panel")
+
+
+def test_only_an_amount_or_an_unreadable_cell_takes_a_panel_record() -> None:
+    _, cell_words = cash_row("63")
+    refs = tuple(word.ref for word in cell_words)
+    made = panel("63", "53", cell_words)
+    for cell in (
+        Blank(),
+        Dash("63", refs, DashMeaning.NO_VALUE),
+        NotApplicable("63", refs),
+        Text("63", refs),
+    ):
+        found = apply_reading(cell, cell_words, OCR, made)
+        assert_finding(found, "reading_refused", "p1", kind="panel")
+
+
+def test_a_panel_record_beside_a_record_of_any_kind_on_its_cell_is_a_duplicate() -> None:
+    page, cell_words = cash_row("63")
+    made = panel("63", "53", cell_words)
+    for other in (
+        record("63", "63", cell_words, "z1"),
+        correction("63", "53", cell_words, "z1"),
+        untested("63", "53", cell_words, "z1"),
+        replace(made, id="z1"),
+    ):
+        for both in ((made, other), (other, made)):
+            found = reading_for(cell_words, page.words, OCR, both)
+            assert_finding(found, "duplicate_reading", "p1", kind="panel")
+            assert isinstance(found, Finding)
+            assert "p1" in found.message and "z1" in found.message
+
+
+def test_a_panel_record_needs_its_words_and_one_number_for_each_candidate() -> None:
+    _, cell_words = cash_row("63")
+    made = panel("63", "53", cell_words, others=("58", "-53"))
+    assert made.values == (Decimal(53), Decimal(58), Decimal(-53))
+    for blank in BLANKS:
+        for field in ("id", "table", "reason"):
+            with pytest.raises(ValueError, match="needs"):
+                replace(made, **{field: blank})
+    with pytest.raises(ValueError, match="Sha256"):
+        replace(made, doc_sha256="a" * 64)
+    for change in ({"reading": "5B"}, {"reading": ""}, {"others": ("58", "t")}):
+        with pytest.raises(ValueError, match="no number"):
+            replace(made, **change)
+    for change in ({"others": ("53",)}, {"others": ("58", "58.0")}):
+        with pytest.raises(ValueError, match="twice"):
+            replace(made, **change)

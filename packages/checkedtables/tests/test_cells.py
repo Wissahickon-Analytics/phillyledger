@@ -39,6 +39,9 @@ def test_an_amount_names_a_review_exactly_when_its_reading_is_not_direct() -> No
         "reviewed",
         "corrected",
         "untested",
+        "panel_proven",
+        "panel_agreed",
+        "panel_uncertain",
     ]
 
 

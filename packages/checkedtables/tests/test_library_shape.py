@@ -24,7 +24,7 @@ from checkedtables.cells import Reading
 from checkedtables.checks.acks import AckKind
 from checkedtables.checks.dsl import CellRef, Check, RowSel
 from checkedtables.grammar import Style, Values
-from checkedtables.kinds import Density, UnreadableReason
+from checkedtables.kinds import Density, Grade, UnreadableReason
 from datadesk.core.fetch import PeriodRefusal, Refusal
 from datadesk.core.listings.titles import SkipReason
 from datadesk.core.records import NoteKind
@@ -97,6 +97,18 @@ FIELD_SNAPSHOT: dict[str, tuple[str, ...]] = {
         "reason",
         "read_by",
         "read_on",
+    ),
+    "PanelReading": (
+        "id",
+        "doc_sha256",
+        "table",
+        "page",
+        "box",
+        "seen",
+        "reading",
+        "grade",
+        "others",
+        "reason",
     ),
     "EveryRow": (),
     "DashRule": ("id", "table", "columns", "rows", "meaning", "evidence"),
@@ -525,7 +537,16 @@ def test_closed_lists_are_pinned() -> None:
         "not_a_quarter_end",
         "unstaged",
     ]
-    assert [r.value for r in Reading] == ["direct", "reviewed", "corrected", "untested"]
+    assert [r.value for r in Reading] == [
+        "direct",
+        "reviewed",
+        "corrected",
+        "untested",
+        "panel_proven",
+        "panel_agreed",
+        "panel_uncertain",
+    ]
+    assert [g.value for g in Grade] == ["proven", "agreed", "uncertain"]
     assert [v.value for v in Values] == ["any", "present", "absent"]
     assert [s.value for s in Style] == ["any", "bold", "not_bold"]
     assert [r.value for r in UnreadableReason] == [
