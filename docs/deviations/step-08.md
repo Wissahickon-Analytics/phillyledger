@@ -1917,7 +1917,7 @@ The third pull request of `docs/plans/panel-readings.md` carries each grade into
 rewrites clause 10 of design section 16.6, as the plan's "The design" says. These are the calls that
 the plan did not settle. Entries 169 to 179 are choices of the run, and none changes a published
 value. None of them was made from a real read. Entries 180 and 181 hold the first batch, which the
-real reads give.
+real reads give, and entry 182 is on the score page.
 
 169. **The panel's own records are taken away before the rule runs.** The rule skips a cell with a
     record, so `[[panel]]` records would empty the first batch and change the page. A record keeps
@@ -1978,6 +1978,25 @@ real reads give.
     from `unchecked` to `arithmetic`. That sum rests on A009, which is uncertain, and the reason says
     so. `test_a_reason_says_no_sum_runs_only_where_none_does` fails on A015 alone with the old
     sentence in place.
+
+182. **The score page says four things that the plan did not ask for.** The last read of the piece
+    found that the page left them out, and the owner approves the rule from this page alone. It
+    gives what each choice of reads does on the second half, how often the classifier's best digits
+    give an uncertain value, how the cells came out that turn on the two digits of the first batch,
+    and that no reader is asked for a digit outside the box that OCR drew. At 2 reports and
+    `open_3` the choices give these counts.
+
+    | Reads | `agreed` | Wrong | `uncertain` | Wrong | Right in all |
+    |---|---:|---:|---:|---:|---:|
+    | `all` | 178 | 0 | 121 | 18 | 281 |
+    | `models_ink` | 181 | 0 | 118 | 18 | 281 |
+    | `models_ocr` | 192 | 1 | 107 | 14 | 284 |
+    | `models` | 200 | 1 | 99 | 14 | 284 |
+
+    The pick stays `models`, since the setting half makes it and no count of the second half may.
+    The sentence on the share of uncertain cells now also says how many of their values are right,
+    85 of 99, on the page and in the release's note. No value, grade or threshold changes, and no
+    count that the page gave before. Section 4.5.
 
 ### The proposed corrections, and the null readings that name a number
 

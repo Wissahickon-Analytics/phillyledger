@@ -6927,7 +6927,7 @@ pull request of decision 52 was built, `records.py` holds 328, `core/checks/run.
 | `core/panel/ink.py` | the digit classifier: `KnownDigit`, `count_votes`, `GlyphVotes`, `InkRead`, `ink_text`, `number_in`, and the votes as text | 74 |
 | `core/panel/cells.py` | `rule_cells`, `before_the_panel`, `ScoreCell`, `PanelScans`, `panel_scans`, `clear_words`, `examples`, `column_of`, `record_reads` | 163 |
 | `core/panel/rule.py` | the panel rule: `CellReads`, `Thresholds`, `Candidate`, `candidates`, `try_candidates`, `other_reports`, `Decision`, `decide`, `decide_cells`, `write_reason`, `render_panel` | 354 |
-| `core/panel/score.py` | `SETTINGS`, `ReadCell`, `tally_settings`, `choose_thresholds`, `GradeCount`, `count_grade`, `tell_share` and `score_page`, the page the owner approves | 490 |
+| `core/panel/score.py` | `SETTINGS`, `ReadCell`, `tally_settings`, `choose_thresholds`, `GradeCount`, `count_grade`, `tell_share` and `score_page`, the page the owner approves | 545 |
 | `core/panel/clauses.py` | `Rewritten` and `rewritten_clauses`: the clauses of section 16.6 that changed, for that page | 34 |
 | `core/release/rows.py` | `ReleaseRow`, `BoundBy`, `EntityStatus`, `DERIVED`, `DERIVED_DEFINITION`, `to_release_rows` | 180 |
 | `core/release/proof.py` | `Proof`, `CellProof`, `ProofMap`, `proof_of` | 110 |
@@ -6987,7 +6987,7 @@ pull request of decision 52 was built, `records.py` holds 328, `core/checks/run.
 | `shell/run_release.py` | release executor: `Released`, `StagingCorrupted`, `staged_key`, `release_key`, `run_release`, `load_previous_release` | 75 |
 | `shell/report.py` | printing findings, plans and gates: `render_gates`, `render_plan`, from step 8 `render_series`; from step 4, the crop file's `CropRow` and `read_crop_rows`, `row_line`, and the row bands and sheet that `datadesk crops` draws; from step 7, `reading_crop`, `reading_caption` and `reading_sheet` for `datadesk readings` | 140 |
 | `shell/cli.py` | `datadesk` commands on typer | 246 |
-| **total** | 90 modules | **12,469** |
+| **total** | 90 modules | **12,524** |
 
 `datadesk/data/` holds data, not code: `catalog.toml`, `rows/*.toml` (one per table),
 `registry/`, `acks/` and `records/`. It is not in the line counts.
@@ -7004,7 +7004,7 @@ loaders it holds, gave up the same 97 (`docs/deviations/step-07.md`). `shell/loa
 was counted when it landed at S7-G, with 197 lines, and added to the totals, since no estimate
 held it. `core/tables/common.py` was counted when it landed at BH-C, with 59 lines, and added to
 the totals. The six modules of `core/panel/`, `shell/loaders/panel.py` and `shell/run_panel.py`
-were counted as the third pull request of decision 52 was built, with 1,953 lines, and added to the
+were counted as the third pull request of decision 52 was built, with 2,008 lines, and added to the
 totals. `supp_common.py` keeps
 its 180, since its estimate never gave `link_departments` a share of its own.
 
@@ -7014,10 +7014,10 @@ its 180, since its estimate never gave `link_departments` a share of its own.
 |---|---:|---:|
 | `checkedtables` | 24 | 3,785 |
 | `phillyledger` | 8 | 840 |
-| `datadesk` (core 9,399, shell 3,070) | 90 | 12,469 |
-| **Grand total** | **122** | **17,094** |
+| `datadesk` (core 9,454, shell 3,070) | 90 | 12,524 |
+| **Grand total** | **122** | **17,149** |
 | QSMR, added in build step 14 | 13 | 1,290 |
-| Grand total with the QSMR | 135 | 18,384 |
+| Grand total with the QSMR | 135 | 18,439 |
 
 QSMR modules, for the last build step:
 

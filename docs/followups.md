@@ -1367,8 +1367,8 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     characters would count as one. The text of each of the 600 score cells is different. Found by the
     read of the fix.
 - **What the panel's grades leave** (December 23, 2026, decision 52, `docs/plans/panel-readings.md`).
-  The build of pull request 126 found the first by a run on made-up reads, and Codex's review of it
-  the rest.
+  The build of pull request 126 found the first by a run on made-up reads, Codex's review of it the
+  next four, and the last read of the piece the sixth.
   - `datadesk panel score` and `decide` stop once a cell of the first batch leaves it, since the read
     files still name the cell: "the panel reads no cell". That happens when the owner puts his own
     record on such a cell, and when the gate of its edition stops passing. The release does not stop,
@@ -1384,3 +1384,6 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     file only after the owner's yes.
   - A `panel_proven` cell with no record raises `KeyError` in `refused_panel_readings`, so the gate
     gives no report. No parse gives such a cell.
+  - `render_panel` unpacks exactly one null reading for each cell, so it raises `ValueError` for a
+    cell that has a number under the floor or text that is no number. The plan's table counts 555 of
+    the 1,058 rule cells as such. The fix comes before piece 3 of `docs/queue.md` writes a record.
