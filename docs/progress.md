@@ -888,7 +888,7 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   passing check that fails with the value OCR read, and a failing `WARN` sum stops a corrected
   part that no exact pass proves. A text that reads as the signed value is a `[[reading]]` with
   `source = "ocr"`. The owner's 43 cells of Tables O-2 and O-3 are 38 corrections and 5
-  readings, and the eight he did not sign keep their null readings. Counted as design section
+  readings, and the eight he did not sign kept their null readings. Counted as design section
   12 counts, `lex.py` holds 274 lines (estimate 265, from 264), `records.py` 250 (210, from
   232), `assemble.py` 184 (140, from 176) and `core/checks/run.py` 368 (150, from 348). The kit
   size report prints 3,416 lines against its budget of 3,800.

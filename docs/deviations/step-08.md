@@ -1708,10 +1708,10 @@ entry 141 is what section 16.6 adds to the five lines he saw.
     since no sum reads them": one exact sum reads each, and misses an operand
     (`docs/plans/untested-readings.md`). "In six, the blind read saw a 6 as an 8 or the reverse",
     of seven flagged cells of Table O-3 of FY2008 Q1: that holds for four, F012, F013, F032 and
-    F035 (`docs/plans/fy2008-q1-o3-cells.md`). A107's 27.6
-    is "a value no reader read from the ink", and of A020, A060, A102 and A109 "No reader on file
-    read it from the ink alone": entry 131 gives the reads that show otherwise. A fifth figure, "10
-    of the 39", could not be reproduced (the row of decision 52).
+    F035 (`docs/plans/fy2008-q1-o3-cells.md`). A107's 27.6 is "a value no reader read from the
+    ink", and of A020, A060, A102 and A109 "No reader on file read it from the ink alone": entry
+    131 gives the reads that show otherwise. A fifth figure, "10 of the 39", could not be
+    reproduced (the row of decision 52).
 133. **The rule has seven stops where he was shown five.** The sixth, the public release of step
     13, and the seventh, a change to the rules, come from "I would keep three things with you:
     spend, the first public release and the rule itself". The sixth adds an upload to PyPI. The
