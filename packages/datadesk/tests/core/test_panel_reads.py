@@ -94,6 +94,7 @@ def test_an_answer_gives_the_read_of_each_number_in_order() -> None:
         f"{ANSWER_HEADER}\n001\t11.8\n002\t",
         f"{ANSWER_HEADER}\n001\t11.8\n002\tblank\tunsure",
         f"{READS}\n003\t5",
+        f"{ANSWER_HEADER}\n001\t11\x078\n002\tblank",
         f"{READS}\nThe second is faint.",
         "",
     ],

@@ -1,8 +1,8 @@
 """What the panel asks its readers, and what they answer (docs/plans/panel-readings.md).
 
 A batch is 19 images of cells under numbers, so a reader is told no table, no row and no report.
-A reader answers one line for each number, and its log must show that it opened the batch's
-images and nothing else. No function here takes a value that a sum proves or a check gives.
+A reader answers one line for each number, and its log must show no other file and no tool but the
+one that opens an image. No function here takes a value that a sum proves or a check gives.
 """
 
 from collections.abc import Sequence
@@ -260,7 +260,7 @@ def parse_answer(answer: str, count: int) -> tuple[str, ...] | CallRefused:
     if header != ANSWER_HEADER:
         return CallRefused("the answer does not open with its header line")
     fields = [line.split("\t") for line in lines]
-    if any(len(line) != 2 or not line[1].strip() for line in fields):
+    if any(len(line) != 2 or not line[1].strip() or not line[1].isprintable() for line in fields):
         return CallRefused("a line of the answer is not a number, a tab and a read")
     if tuple(number for number, _ in fields) != numbers(count):
         return CallRefused(f"the numbers of the answer are not 001 to {count:03d} in order")

@@ -2,7 +2,7 @@ import os
 import re
 from collections import Counter, defaultdict
 from collections.abc import Callable, Iterable, Sequence
-from dataclasses import astuple, dataclass
+from dataclasses import astuple, dataclass, replace
 from datetime import date
 from decimal import Decimal
 from functools import cache
@@ -10,14 +10,15 @@ from hashlib import sha256
 from pathlib import Path
 
 import pytest
-from tests.test_qcmr_names import fixture_documents, repo
+from tests.test_qcmr_names import fixture_checked, fixture_documents, repo
 from tests.test_registry_data import REPO
 
 from checkedtables.cells import Amount, Cell, Reading, Unreadable
-from checkedtables.checks.engine import Outcome
+from checkedtables.checks.engine import CheckReport, Outcome
 from checkedtables.refs import Box, Sha256
-from checkedtables.table import Severity
+from checkedtables.table import RowKey, Severity
 from checkedtables.words import Word
+from datadesk.core.catalog import DatasetSpec, Withheld
 from datadesk.core.checks.run import CheckedEdition, check_all
 from datadesk.core.checks.series import _fixed
 from datadesk.core.measures import measure_for, scope_for, subject_of
@@ -27,6 +28,7 @@ from datadesk.core.panel.cells import (
     clear_words,
     examples,
     panel_scans,
+    rule_cells,
     scanned_pages,
 )
 from datadesk.core.panel.reads import MODELS, RUNS, CellName, PanelCell, Reader, plan_batches
@@ -149,6 +151,41 @@ def test_the_first_batch_is_the_three_cash_cells() -> None:
         (cell.name.table, cell.name.row_key, cell.name.column): cell.seen for cell in first
     } == FIRST_BATCH
     assert {(edition_of(cell), cell.page) for cell in first} == {(FY2008[0], 71)}
+
+
+def test_a_withheld_cell_is_not_the_rule_s_and_an_unpinned_number_is() -> None:
+    cells = {(cell.name.table, cell.name.row_key, cell.name.column) for cell in fixture_cash()}
+    assert cells == FIRST_BATCH.keys()
+    spec = repo().catalog.dataset("qcmr_cash")
+    column = Withheld(
+        (RowKey.parse("grid=revenue|line=sales_tax"),), ("m04",), (FY2008[0],), "a test"
+    )
+    left = {cell.name.column for cell in fixture_cash(spec=replace(spec, withheld=(column,)))}
+    assert left == {"m09", "m10"}
+    unpinned = set(fixture_cash(report=CheckReport((), ()))) - set(fixture_cash())
+    assert len(unpinned) > 0
+    printed = {
+        each.name: each for each in printed_cells(cash_of_fy2008_q1()).values() if each.faint
+    }
+    assert {cell.name for cell in unpinned} <= printed.keys()
+
+
+def cash_of_fy2008_q1() -> CheckedEdition:
+    return next(
+        each
+        for each in fixture_checked()
+        if (each.dataset, each.version.edition.id()) == ("qcmr_cash", FY2008[0])
+    )
+
+
+def fixture_cash(
+    spec: DatasetSpec | None = None, report: CheckReport | None = None
+) -> tuple[PanelCell, ...]:
+    edition = cash_of_fy2008_q1()
+    return rule_cells(
+        replace(edition, report=report or edition.report),
+        spec or repo().catalog.dataset(edition.dataset),
+    )
 
 
 def test_the_score_cells_are_split_as_shape_1_says() -> None:

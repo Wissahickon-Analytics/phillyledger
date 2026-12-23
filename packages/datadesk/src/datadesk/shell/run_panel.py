@@ -99,6 +99,15 @@ def read_scans(deps: Deps, repo: RepoSnapshot, score: frozenset[CellName]) -> Pa
     return panel_scans(run_parse(deps, replace(repo, index=ArchiveIndex(scans))), repo, score)
 
 
+def _scans_and_cells(
+    deps: Deps, repo: RepoSnapshot, panel: Path
+) -> tuple[PanelScans, tuple[PanelCell, ...]]:
+    """Return the parsed scans, and the cells to read: each score cell, then the first batch."""
+    score = _loaded(load_score_cells((panel / SCORE_CELLS).read_text(encoding="utf-8")))
+    scans = read_scans(deps, repo, frozenset(each.cell.name for each in score))
+    return scans, (*(each.cell for each in score), *scans.first_batch)
+
+
 def batches_command(deps: Deps, repo: RepoSnapshot, root: Path, folder: Path) -> tuple[str, ...]:
     """Draw the batches of each call that ``runs.tsv`` lacks, and return the line of each call.
 
@@ -113,10 +122,8 @@ def batches_command(deps: Deps, repo: RepoSnapshot, root: Path, folder: Path) ->
     if folder.resolve().is_relative_to(root.resolve()):
         raise PanelStopped(f"{folder} is inside the checkout, and a reader must not be")
     panel = root / PANEL_PATH
-    score = _loaded(load_score_cells((panel / SCORE_CELLS).read_text(encoding="utf-8")))
     made = {(call.reader, call.run, call.batch) for call in _calls(panel)}
-    scans = read_scans(deps, repo, frozenset(each.cell.name for each in score))
-    cells = (*(each.cell for each in score), *scans.first_batch)
+    scans, cells = _scans_and_cells(deps, repo, panel)
     lacking = [
         (reader, batch)
         for reader in Reader
@@ -258,9 +265,7 @@ def ink_command(deps: Deps, repo: RepoSnapshot, root: Path) -> Path:
         When ``score_cells.tsv`` cannot be read.
     """
     panel = root / PANEL_PATH
-    score = _loaded(load_score_cells((panel / SCORE_CELLS).read_text(encoding="utf-8")))
-    scans = read_scans(deps, repo, frozenset(each.cell.name for each in score))
-    cells = (*(each.cell for each in score), *scans.first_batch)
+    scans, cells = _scans_and_cells(deps, repo, panel)
     target = panel / INK_READS
     _write(target, render_ink_reads(ink_reads(deps.store, deps.pdf, scans, cells)))
     return target
