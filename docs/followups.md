@@ -1384,6 +1384,6 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     file only after the owner's yes.
   - A `panel_proven` cell with no record raises `KeyError` in `refused_panel_readings`, so the gate
     gives no report. No parse gives such a cell.
-  - `render_panel` unpacks exactly one null reading for each cell, so it raises `ValueError` for a
-    cell that has a number under the floor or text that is no number. The plan's table counts 555 of
-    the 1,058 rule cells as such. The fix comes before piece 3 of `docs/queue.md` writes a record.
+  - `render_panel` raises `ValueError` for a cell that the rule gives a value and that has no null
+    reading. The plan's table counts 555 of the 1,058 rule cells with no null reading. The fix comes
+    before piece 3 of `docs/queue.md` writes a record.
