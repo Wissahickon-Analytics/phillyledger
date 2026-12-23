@@ -423,8 +423,8 @@ def panel_clauses(root: Path) -> tuple[Rewritten, ...]:
 def panel_notes(panel: Path, records: RepoRecords) -> PanelNotes | None:
     """Return what the note on uncertain rows says, or None when no record is graded uncertain.
 
-    The share comes from the reads of the scored cells and the function that writes the page, so
-    the note and the page give one share. No parse is needed for it.
+    The share comes from the reads of the scored cells and the function that writes the page. No
+    parse is needed for it.
 
     Raises
     ------

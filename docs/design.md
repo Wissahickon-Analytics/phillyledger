@@ -4621,8 +4621,9 @@ def release_command(deps: Deps, root: Path, release_id: ReleaseId, created_at: d
     repo = _snapshot(root, ReleaseStopped)                    # a checkout it cannot read stops it
     previous = load_previous_release(given(deps.public, "the release bucket"))
     checked = check_all(run_parse(deps, repo), repo)          # as check_command does
+    notes = tuple(note for file in repo.records.files for note in file.notes)
     panel = panel_notes(root / PANEL_PATH, repo.records)
-    return plan_release(ReleaseInputs(checked, repo.catalog.datasets, previous, release_id,
+    return plan_release(ReleaseInputs(checked, notes, repo.catalog.datasets, previous, release_id,
                                       created_at, accepted_diff, panel))   # puts no object
 
 
@@ -4658,8 +4659,7 @@ another page each stop it.
 
 `panel_notes` gives the note on uncertain rows its other candidates and its share. It reads the
 read files only when a record is graded `uncertain`, and it raises `PanelStopped` when a read is
-missing or when `THRESHOLDS` is not the setting that the score cells pick. The share then equals the
-one that the page prints, since `tell_share` writes both.
+missing or when `THRESHOLDS` is not the setting that the score cells pick.
 
 `load_previous_release` reads the pointer's etag before and after its body and reads again when
 the two differ, so the etag the plan keeps is that of the body it read. It then holds each part

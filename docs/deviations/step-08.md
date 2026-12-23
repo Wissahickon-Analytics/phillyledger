@@ -1944,9 +1944,7 @@ real reads give.
     dollars, so a reader can compare them with `printed`. The note says so.
 
 174. **A release reads the read files only when a record is graded `uncertain`.** No other note needs
-    the share. It stops when a read is missing or when the thresholds are not the pick, so the share
-    is always the page's own. `count_grade` and `tell_share` in `core/panel/score.py` write both.
-    Section 4.5.
+    the share. It stops when a read is missing or when the thresholds are not the pick. Section 4.5.
 
 175. **Kept rows need the approval too.** `ReleasePlan.panel_rows` counts each panel row of the
     release, those of a held edition among them, so a new page asks him again before any release that
@@ -1964,7 +1962,7 @@ real reads give.
     glyph, so no test compares its number with the text, and `_read_number` of `records.py` reads it.
 
 179. **The last total of design section 12.4 was stale.** It gave 127 modules and 16,431 lines under
-    a grand total of 121 and 16,923. It now adds the QSMR's 13 modules and 1,290 lines to the total
+    a grand total of 121 and 16,942. It now adds the QSMR's 13 modules and 1,290 lines to the total
     above it.
 
 180. **A009, A013 and A063 take the panel's records.** The rule gives 11.8, 23.6 and 3.6, each
