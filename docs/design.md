@@ -2446,8 +2446,9 @@ def reading_for(cell_words: Sequence[Word], page_words: Sequence[Word], source: 
     # box test, and only when `source` is OCR (decision 36), and so are an UntestedReading
     # (decision 51) and a PanelReading (decision 52). None: no candidate. duplicate_reading: two
     # or more, of any two kinds, named by the least id. The page words the box holds must be
-    # exactly the cell's words, each as many times, and the cell's words joined by one space in the order given,
-    # the order lex_cell joins them in, must equal `seen`, else stale_reading. So a box that
+    # exactly the cell's words, each as many times, and the cell's words joined by one space in
+    # the order given, the order lex_cell joins them in, must equal `seen`, else
+    # stale_reading. So a box that
     # holds part of a cell or two cells is stale for each, and a cell whose words share a left
     # edge reads as group_lines ordered them.
     # page_words takes the place of a page number, which every word's ref carries: without
@@ -2567,8 +2568,8 @@ def assemble(table_id: TableId, cut: CutPages, rows: Sequence[KeyedRow],
     # is BLOCK reading_refused before apply_reading runs (section 16.2), and so is a correction, an
     # untested reading or a panel reading that prints another count of decimals than its column's
     # fmt.decimals, when that is not None (decisions 49, 51 and 52): "12.037.221" reads as
-    # 12,037,221 alone where a column declares decimals=0. A plain reading keeps its rule. A cell that no reading
-    # accepts, whether none covers it or its reading is refused or stale, is as floored leaves
+    # 12,037,221 alone where a column declares decimals=0. A plain reading keeps its rule. A cell
+    # that no reading accepts, whether none covers it or its reading is refused or stale, is as floored leaves
     # it: an Amount, a Dash or a NotApplicable that holds an OCR word under the confidence
     # floor becomes Unreadable("low_confidence"), a dash under a ZERO rule included (F027,
     # F028, F039), unless pinnable keeps it under the records' pinned_floor (step 8, S8-G).
