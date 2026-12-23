@@ -1915,8 +1915,9 @@ made-up reads. Entries 167 and 168 came after the first score of the real reads.
 
 The third pull request of `docs/plans/panel-readings.md` carries each grade into the release and
 rewrites clause 10 of design section 16.6, as the plan's "The design" says. These are the calls that
-the plan did not settle. Each is a choice of the run, and none changes a published value. No call
-here was made from a real read, and every test of a value uses made-up reads or a made-up record.
+the plan did not settle. Entries 169 to 179 are choices of the run, and none changes a published
+value. None of them was made from a real read. Entries 180 and 181 hold the first batch, which the
+real reads give.
 
 169. **The panel's own records are taken away before the rule runs.** The rule skips a cell with a
     record, so `[[panel]]` records would empty the first batch and change the page. A record keeps
