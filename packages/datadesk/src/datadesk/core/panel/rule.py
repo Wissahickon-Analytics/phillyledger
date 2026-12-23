@@ -16,6 +16,7 @@ from decimal import Decimal
 from enum import StrEnum
 from itertools import product
 from json import dumps
+from re import compile
 from types import MappingProxyType
 
 from checkedtables.cells import Amount, Reading
@@ -172,6 +173,7 @@ _FOUND = MappingProxyType(
         Outcome.MISSING_OPERAND: "misses an operand",
     }
 )
+_COMMA_AS_POINT = compile(r"(?<=[0-9])\.(?=[0-9]{3}(?![0-9]))")
 _OPENS_AT = MappingProxyType({InkUse.BEST: VOTERS, InkUse.OPEN_3: 3, InkUse.OPEN_2: 2})
 
 
@@ -230,8 +232,9 @@ def candidates(reads: Mapping[Source, Read], column: ColumnSpec) -> tuple[Candid
     """Return every value that a read of the cell gives or allows, from the least up.
 
     A value is a candidate when a read gives it, or when it fits a read at every glyph but the
-    ones that read leaves open, and it reads as one number of the column. The function is given no
-    check result, so no sum can add a candidate or open a glyph.
+    ones that read leaves open, and it reads as one number of the column. In a column that prints
+    no decimals a point before three digits reads as the comma, since a scan can lose the tail of
+    one. The function is given no check result, so no sum can add a candidate or open a glyph.
     """
     allowed = {source: _values(read, column) for source, read in reads.items()}
     closed = {
@@ -256,7 +259,10 @@ def _values(read: Read, column: ColumnSpec) -> frozenset[Decimal]:
     """Return each number of the column that one read gives or fits."""
     if not isinstance(read, Glyphs):
         return frozenset()
-    numbers = (number_in("".join(glyphs), column) for glyphs in product(*read.options))
+    texts = ("".join(glyphs) for glyphs in product(*read.options))
+    if column.fmt.decimals == 0:
+        texts = (_COMMA_AS_POINT.sub(",", text) for text in texts)
+    numbers = (number_in(text, column) for text in texts)
     return frozenset(number for number in numbers if number is not None)
 
 
@@ -525,12 +531,16 @@ def _stands_alone(own: Weighed, every: Sequence[Weighed]) -> bool:
 
 
 def _rank(each: Weighed) -> tuple[object, ...]:
-    """Order the candidates of an uncertain cell, the first one first (shape 7 of the plan)."""
+    """Order the candidates of an uncertain cell, the first one first (shape 7 of the plan).
+
+    The classifier comes before the models, which often read the 6 of a scan as an 8 and its 5 as
+    a 6 (entry 167 of docs/deviations/step-08.md).
+    """
     return (
         -sum(tried.result.outcome is Outcome.PASS for tried in each.tried),
         -len(each.reports),
-        -sum(isinstance(source, ModelRun) for source in each.candidate.fits),
         -each.votes,
+        -sum(isinstance(source, ModelRun) for source in each.candidate.fits),
         Machine.SCAN not in each.candidate.given,
         each.candidate.value,
     )

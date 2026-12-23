@@ -531,7 +531,7 @@ ONE_BLANK = reads("6", "6", "6", "6", "6", "blank")
             reads("6", votes="8:9"),
             asks(AgreedReads.MODELS_INK),
             (),
-            (Grade.UNCERTAIN, "6"),
+            (Grade.UNCERTAIN, "8"),
             id="the_classifier_reads_another",
         ),
         pytest.param(
