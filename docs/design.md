@@ -2569,10 +2569,10 @@ def assemble(table_id: TableId, cut: CutPages, rows: Sequence[KeyedRow],
     # untested reading or a panel reading that prints another count of decimals than its column's
     # fmt.decimals, when that is not None (decisions 49, 51 and 52): "12.037.221" reads as
     # 12,037,221 alone where a column declares decimals=0. A plain reading keeps its rule. A cell
-    # that no reading accepts, whether none covers it or its reading is refused or stale, is as floored leaves
-    # it: an Amount, a Dash or a NotApplicable that holds an OCR word under the confidence
-    # floor becomes Unreadable("low_confidence"), a dash under a ZERO rule included (F027,
-    # F028, F039), unless pinnable keeps it under the records' pinned_floor (step 8, S8-G).
+    # that no reading accepts, whether none covers it or its reading is refused or stale, is as
+    # floored leaves it: an Amount, a Dash or a NotApplicable that holds an OCR word under the
+    # confidence floor becomes Unreadable("low_confidence"), a dash under a ZERO rule included
+    # (F027, F028, F039), unless pinnable keeps it under the records' pinned_floor (step 8, S8-G).
     # An Unreadable cell without an accepting reading is BLOCK unreadable_cell.
     # A record is in `used` when it changed a cell.
     # Duplicate keys (duplicate_key) or dangling parents (dangling_parent) give table=None
@@ -3674,10 +3674,10 @@ def to_release_rows(dataset: str, scope: Scope, table: Table, cut: CutPages, doc
 def proof_of(report: CheckReport, gate: Gate, tables: Sequence[Table]) -> ProofMap: ...
     # the proof of each Amount of the tables (section 8.3), UNCHECKED for an untested one and for
     # one the panel graded uncertain, whatever reads it (decisions 51 and 52). An instance reads
-    # its total and its parts; a covered failure is a result of the report that gate.covered holds, an open failure any other FAIL
-    # or MISSING_TOTAL. ValueError when the report holds a result of a file no table is of, and
-    # when the gate covers a result the report does not hold, so the gate of another report
-    # cannot acknowledge a failure whose residual changed (69-3)
+    # its total and its parts; a covered failure is a result of the report that gate.covered holds,
+    # an open failure any other FAIL or MISSING_TOTAL. ValueError when the report holds a result of
+    # a file no table is of, and when the gate covers a result the report does not hold, so the gate
+    # of another report cannot acknowledge a failure whose residual changed (69-3)
 def verify_cell_provenance(table: Table, doc: Document, cut_formats: Sequence[ColumnSpec],
                            readings: Sequence[CellReading], floor: float,
                            pinned_floor: float | None = None) -> tuple[Finding, ...]: ...
@@ -6169,11 +6169,13 @@ Cell proof for the release:
 `proof_of` gives an untested reading `unchecked`, since each sum that reads it passes with the
 value OCR read as well (section 16.5). It gives an uncertain panel value `unchecked` too, since no
 sum settled it. It gives any other `Amount` cell `acknowledged` when that row holds, else
-`arithmetic` or `ocr_arithmetic` when the cell is in a `PASS`, and else `unchecked`. So an open failure takes nothing from a `PASS`. An instance reads its total and its
-parts. A covered failure is one that `Gate.covered` lists, and an open failure is any other `FAIL`
+`arithmetic` or `ocr_arithmetic` when the cell is in a `PASS`, and else `unchecked`. So an open
+failure takes nothing from a `PASS`. An instance reads its total and its parts. A covered failure is
+one that `Gate.covered` lists, and an open failure is any other `FAIL`
 or `MISSING_TOTAL`. A cell's `check_ids` are the checks with a `PASS` that reads it, for an
-untested reading and an uncertain panel value too, and its `ack_ids` the acknowledgments of the covered failures that read it.
-No row is written for a cell that is not an `Amount` yet, so it has no proof.
+untested reading and an uncertain panel value too, and its `ack_ids` the acknowledgments of the
+covered failures that read it. No row is written for a cell that is not an `Amount` yet, so it has
+no proof.
 
 Binding is shown separately in `bound_by`. Evidence that a number is under the right name comes
 from three places, none of them arithmetic: caption binding on every page, labeled page fixtures
