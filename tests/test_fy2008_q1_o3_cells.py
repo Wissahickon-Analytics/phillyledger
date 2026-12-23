@@ -62,7 +62,7 @@ CELLS_SHA256 = "2cceef7b999815953bc07b3017943fdfccdaa9e65a9c257b6409fe2517c82279
 ROWS = REPO / "docs/evidence/signed/fy2008_q1_o3_rows.tsv"
 ROWS_SHA256 = "437450cc2a4518e2a551b0a2511d1e5704e6542ec5149ac5c624bb32627a43b1"
 DOC_SHA256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
-# The page and the box of each null reading of the 45 at c199a82.
+# The page and the box of each null reading of the 45 at f09d0e1.
 PLACES = {
     "F001": (25, (299.75, 420.5, 316.03, 426.8)),
     "F002": (25, (491.58, 467.71, 520.82, 474.59)),
@@ -130,9 +130,9 @@ CHANGES_A_DIGIT = {
 }
 # The sha of the diff that the 45 make, from fact 7 of docs/plans/fy2008-q1-o3-cells.md.
 DIFF_SHA256 = "c36ad48d4d5ae195deeb9f817af82880695022f577f89804c9fea8afb8c31412"
-# The sha256 of the records file at c199a82 less the 45 and less the reasons of the six.
+# The sha256 of the records file at f09d0e1 less the 45 and less the reasons of the six.
 REST = "cbe908d8b04d9bf9e16da595d4febbe393eb85209ffadbe443ad18873b2316db"
-# The six reasons at c199a82 that say a sum misses an operand which the 45 give.
+# The six reasons at f09d0e1 that say a sum misses an operand which the 45 give.
 REASONS = {
     "P17": (
         "The crop shows (1,469,465), its tens digit a 6, where Textract read (1,469,455). As "
