@@ -1,0 +1,319 @@
+import json
+from collections.abc import Mapping, Sequence
+from dataclasses import replace
+from datetime import date
+from hashlib import sha256
+from io import BytesIO
+from os import utime
+from pathlib import Path
+from random import Random
+from typing import cast
+
+import pytest
+from packages.datadesk.tests.shell.fakes import DictCache, DictStore, FakePdf
+from PIL import Image, ImageDraw, ImageFont
+
+from checkedtables.refs import Box, Sha256, WordRef
+from checkedtables.words import Word
+from datadesk.core.context import RepoSnapshot
+from datadesk.core.fetch import pdf_key
+from datadesk.core.panel.cells import PanelScans, examples
+from datadesk.core.panel.ink import GlyphVotes, InkRead, Vote
+from datadesk.core.panel.reads import (
+    ANSWER_HEADER,
+    MODELS,
+    Call,
+    CellName,
+    PanelCell,
+    Reader,
+    numbers,
+    plan_batches,
+)
+from datadesk.core.records import Turn
+from datadesk.core.tables.catalog import entry
+from datadesk.shell import run_panel
+from datadesk.shell.loaders.panel import load_calls, load_reads, render_calls
+from datadesk.shell.ports import Deps, Rendered
+from datadesk.shell.report import PANEL_ZOOM, READING_PAD, panel_image, panel_pixels
+from datadesk.shell.run_panel import (
+    PANEL_PATH,
+    Collected,
+    PanelStopped,
+    batches_command,
+    call_line,
+    collect_command,
+    ink_reads,
+    write_batches,
+)
+
+PDF = b"%PDF-1.4 a scan"
+SHA = Sha256(sha256(PDF).hexdigest())
+AT = (SHA, 1)
+SCALE = 300 / 72
+CLEAR = ("1,305", "3,338", "15,205", "2,864", "8,801", "9,417", "7,777")
+TABLE = "qcmr_obligations"
+PROMPT = b"Read each image.\n"
+DAY = date(2026, 12, 24)
+
+
+def word(index: int, text: str, x: float, y: float) -> Word:
+    box = Box(x, y, x + 5.6 * len(text), y + 9)
+    return Word(WordRef(SHA, 1, index), text, box, None, None, 99.9)
+
+
+SHOWN = tuple(word(index, text, 40, 20 + 30 * index) for index, text in enumerate(CLEAR))
+CELLS = tuple(
+    PanelCell(
+        CellName(SHA, TABLE, f"dept=d{number:02d}", "ytd_actual"),
+        1,
+        Box(
+            150 + 80 * (number % 5),
+            20 + 40 * (number // 5),
+            178 + 80 * (number % 5),
+            29 + 40 * (number // 5),
+        ),
+        "4,680",
+    )
+    for number in range(21)
+)
+COLUMN = next(c for c in entry(TABLE).eras[0].columns if c.name == "ytd_actual")
+SCANS = PanelScans(
+    CELLS, CELLS, {AT: SHOWN}, {AT: Turn.NONE}, {cell.name: COLUMN for cell in CELLS}
+)
+
+
+def page(texts: Mapping[Box, str]) -> Image.Image:
+    sheet = Image.new("L", (round(612 * SCALE), round(792 * SCALE)), 255)
+    draw = ImageDraw.Draw(sheet)
+    font = ImageFont.load_default(size=38)
+    for box, text in texts.items():
+        draw.text((box.x0 * SCALE, box.top * SCALE - 6), text, fill=0, font=font)
+    return sheet
+
+
+PRINTED = {each.box: each.text for each in SHOWN} | {cell.box: cell.seen for cell in CELLS}
+
+
+class PagePdf(FakePdf):
+    def __init__(self, sheet: Image.Image) -> None:
+        super().__init__({})
+        self.sheet = sheet
+
+    def render(self, pdf: bytes, page: int, dpi: int, turn: Turn) -> Rendered:
+        assert (pdf, page, dpi, turn) == (PDF, 1, 300, Turn.NONE)
+        image = BytesIO()
+        self.sheet.save(image, "PNG")
+        return Rendered(image.getvalue(), 612.0, 792.0, 0)
+
+
+def store() -> DictStore:
+    return DictStore({pdf_key(SHA): PDF})
+
+
+def test_a_batch_folder_holds_numbered_images_and_the_prompt_alone(tmp_path: Path) -> None:
+    batches = plan_batches(CELLS, 1)
+    write_batches(store(), PagePdf(page(PRINTED)), SCANS, batches, PROMPT, tmp_path)
+    assert sorted(path.name for path in tmp_path.iterdir()) == ["r1_b01", "r1_b02"]
+    for batch in batches:
+        folder = tmp_path / batch.folder
+        held = sorted(path.name for path in folder.iterdir())
+        assert held == [*(f"{number}.png" for number in numbers(len(batch.cells))), "prompt.md"]
+        assert (folder / "prompt.md").read_bytes() == PROMPT
+
+
+def scrambled(sheet: Image.Image, kept: Sequence[tuple[int, int, int, int]]) -> Image.Image:
+    noise = Image.frombytes("L", sheet.size, Random(8).randbytes(sheet.width * sheet.height))
+    for box in kept:
+        noise.paste(sheet.crop(box), box[:2])
+    return noise
+
+
+def test_each_drawn_box_is_the_cell_s_or_an_example_s() -> None:
+    sheet, cell, shown = page(PRINTED), CELLS[7], examples(SHOWN)
+    pad = round(READING_PAD * SCALE) + 1
+    left, top, right, bottom = panel_pixels(cell.box, 300)
+    round_cell = (left - pad, top - pad, right + pad, bottom + pad)
+    boxes = [round_cell, *(panel_pixels(each.box, 300) for each in shown)]
+    drawn = panel_image("008", sheet, cell.box, shown, 300)
+    assert panel_image("008", scrambled(sheet, boxes), cell.box, shown, 300) == drawn
+    for index in range(len(boxes)):
+        others = [box for at, box in enumerate(boxes) if at != index]
+        assert panel_image("008", scrambled(sheet, others), cell.box, shown, 300) != drawn
+
+
+def test_the_ink_round_a_cell_is_dimmed_and_the_cell_s_is_not() -> None:
+    black = Image.new("L", (400, 400), 0)
+    box = Box(30, 30, 60, 40)
+    image = Image.open(BytesIO(panel_image("001", black, box, SHOWN[:1], 300)))
+    levels = {level for _, level in image.getcolors() or ()}
+    left, top, right, bottom = panel_pixels(box, 300)
+    inside = (right - left) * (bottom - top) * PANEL_ZOOM**2
+    assert {0, 192} <= levels
+    assert image.histogram()[0] >= inside
+
+
+def test_an_example_is_the_first_clear_word_not_yet_taken() -> None:
+    assert tuple(each.text for each in examples(SHOWN)) == CLEAR[:6]
+    with pytest.raises(ValueError, match="holds a 9"):
+        examples(SHOWN[:5])
+
+
+def test_only_a_clear_word_of_the_report_is_a_known_digit() -> None:
+    clear = tuple(word(index, "1,234,567,890", 40, 300 + 20 * index) for index in range(10))
+    sheet = page({each.box: each.text for each in clear} | {CELLS[0].box: "4,630"})
+    scans = replace(SCANS, clear={AT: clear})
+    (found,) = ink_reads(store(), PagePdf(sheet), scans, CELLS[:1])
+    assert found.glyphs is not None
+    assert "".join(each.votes[0].digit for each in found.glyphs) == "4630"
+    sevens = replace(SCANS, clear={AT: (word(0, "7,777", 40, 300),)})
+    sheet = page({Box(40, 300, 68, 309): "7,777", CELLS[0].box: "4,630"})
+    (alone,) = ink_reads(store(), PagePdf(sheet), sevens, CELLS[:1])
+    assert alone.glyphs == (GlyphVotes((Vote("7", 4),)),) * 4
+
+
+def test_a_cell_whose_ink_holds_another_count_of_digits_has_no_ink_read() -> None:
+    printed = PRINTED | {CELLS[0].box: "46,80"[:2]}
+    assert ink_reads(store(), PagePdf(page(printed)), SCANS, CELLS[:1]) == (
+        InkRead(CELLS[0].name, None),
+    )
+
+
+def checkout(root: Path) -> Path:
+    panel = root / PANEL_PATH
+    panel.mkdir(parents=True)
+    (panel / "prompt.md").write_bytes(PROMPT)
+    return root
+
+
+def key_of(folder: Path) -> list[CellName]:
+    batches = [batch for run in (1, 2) for batch in plan_batches(CELLS, run)]
+    lines = [
+        (batch.folder, number, cell.name)
+        for batch in batches
+        for number, cell in zip(numbers(len(batch.cells)), batch.cells, strict=True)
+    ]
+    for batch in batches:
+        (folder / batch.folder).mkdir(parents=True)
+        (folder / batch.folder / "prompt.md").write_bytes(PROMPT)
+    text = "".join(
+        f"{name}\t{number}\t{cell.doc_sha256}\t{cell.table}\t{cell.row_key}\t{cell.column}\n"
+        for name, number, cell in lines
+    )
+    (folder / "key.tsv").write_text(text, encoding="utf-8")
+    return [cell for name, _, cell in lines if name == "r1_b02"]
+
+
+def codex_log(folder: Path, reader: str, answer: str, thread: str) -> Path:
+    events = [
+        {"type": "thread.started", "thread_id": thread},
+        {"type": "item.completed", "item": {"type": "agent_message", "text": answer}},
+        {"type": "turn.completed"},
+    ]
+    path = folder / f"{reader}_r1_b02.jsonl"
+    path.write_text("".join(f"{json.dumps(event)}\n" for event in events), encoding="utf-8")
+    utime(path, (1_798_120_800, 1_798_120_800))
+    return path
+
+
+def session(folder: Path, thread: str, model: str) -> None:
+    folder.mkdir(exist_ok=True)
+    line = json.dumps({"type": "turn_context", "payload": {"model": model}})
+    (folder / f"rollout-{thread}.jsonl").write_text(f"{line}\n", encoding="utf-8")
+
+
+ANSWER = f"{ANSWER_HEADER}\n001\t4,[68]80\n002\tdon't know"
+
+
+def test_collect_writes_each_read_once_and_names_what_it_refused(tmp_path: Path) -> None:
+    root, folder, sessions = checkout(tmp_path / "repo"), tmp_path / "out", tmp_path / "sessions"
+    named = key_of(folder)
+    codex_log(folder, "astra", ANSWER, "t1")
+    codex_log(folder, "sol", ANSWER, "t2")
+    session(sessions, "t1", "gpt-6.3-astra")
+    session(sessions, "t2", "gpt-6.3-astra")
+    found = collect_command(root, folder, sessions)
+    assert [(call.reader, call.run, call.batch) for call in found.taken] == [(Reader.ASTRA, 1, 2)]
+    assert found.refused == (("sol_r1_b02.jsonl", "the session names the models gpt-6.3-astra"),)
+    panel = root / PANEL_PATH
+    (call,) = found.taken
+    assert (call.model, call.read_on) == ("gpt-6.3-astra", DAY)
+    assert call.prompt_sha256 == sha256(PROMPT).hexdigest()
+    assert load_calls((panel / "runs.tsv").read_text(encoding="utf-8")) == (call,)
+    reads = load_reads(
+        Reader.ASTRA, (panel / "reads/astra.tsv").read_text(encoding="utf-8"), set(named)
+    )
+    assert isinstance(reads, tuple)
+    assert {(each.cell, each.run, each.text) for each in reads} == {
+        (named[0], 1, "4,[68]80"),
+        (named[1], 1, "don't know"),
+    }
+    assert not (panel / "reads/sol.tsv").exists()
+    session(sessions, "t2", "gpt-6.2-sol")
+    codex_log(folder, "astra", ANSWER.replace("80", "81"), "t1")
+    written = (panel / "reads/astra.tsv").read_bytes()
+    again = collect_command(root, folder, sessions)
+    assert [call.reader for call in again.taken] == [Reader.SOL]
+    assert (panel / "reads/astra.tsv").read_bytes() == written
+
+
+def test_collect_refuses_an_answer_to_another_prompt(tmp_path: Path) -> None:
+    root, folder, sessions = checkout(tmp_path / "repo"), tmp_path / "out", tmp_path / "sessions"
+    key_of(folder)
+    codex_log(folder, "astra", ANSWER, "t1")
+    session(sessions, "t1", "gpt-6.3-astra")
+    (root / PANEL_PATH / "prompt.md").write_text("Read them again.\n", encoding="utf-8")
+    assert collect_command(root, folder, sessions) == Collected(
+        (), (("astra_r1_b02.jsonl", "the batch holds another prompt"),)
+    )
+    assert not (root / PANEL_PATH / "runs.tsv").exists()
+
+
+def test_batches_draws_each_call_that_the_files_lack(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root, folder = checkout(tmp_path / "repo"), tmp_path / "out"
+    panel = root / PANEL_PATH
+    (panel / "score_cells.tsv").write_text(
+        "stratum\thalf\tedition\tdoc_sha256\ttable\trow_key\tcolumn\tpage\tbox\tseen\tvalue\t"
+        "other_reports\torder\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(run_panel, "read_scans", lambda *_: SCANS)
+    deps = Deps(None, store(), PagePdf(page(PRINTED)), DictCache(), None, None)
+    repo = cast(RepoSnapshot, None)
+    lines = batches_command(deps, repo, root, folder)
+    batches = [batch for run in (1, 2) for batch in plan_batches(CELLS, run)]
+    assert lines == tuple(
+        call_line(reader, batch, folder) for reader in Reader for batch in batches
+    )
+    key = (folder / "key.tsv").read_text(encoding="utf-8")
+    assert len(key.splitlines()) == 2 * len(CELLS)
+    sha = Sha256(sha256(PROMPT).hexdigest())
+    made = [
+        Call(reader, batch.run, MODELS[reader], batch.number, DAY, sha)
+        for reader in Reader
+        for batch in batches
+        if batch.folder != "r2_b01"
+    ]
+    (panel / "runs.tsv").write_text(render_calls(made), encoding="utf-8")
+    again = tmp_path / "again"
+    assert batches_command(deps, repo, root, again) == tuple(
+        call_line(reader, batches[2], again) for reader in Reader
+    )
+    assert sorted(path.name for path in again.iterdir()) == ["key.tsv", "r2_b01"]
+    assert (again / "key.tsv").read_text(encoding="utf-8") == key
+    with pytest.raises(PanelStopped, match="inside the checkout"):
+        batches_command(deps, repo, root, root / "out")
+
+
+@pytest.mark.parametrize("reader", Reader)
+def test_a_call_runs_in_its_batch_folder_and_names_no_other_place_but_its_log(
+    reader: Reader, tmp_path: Path
+) -> None:
+    batch = plan_batches(CELLS, 2)[1]
+    line = call_line(reader, batch, tmp_path)
+    assert line.startswith(f"(cd {tmp_path}/r2_b02 && ")
+    assert line.endswith(f" < prompt.md > {tmp_path}/{reader}_r2_b02.jsonl)")
+    assert line.count(str(tmp_path)) == 2
+    attached = "-i 001.png 002.png" in line
+    assert attached == (reader is not Reader.OPUS)

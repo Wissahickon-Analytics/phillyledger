@@ -77,6 +77,12 @@ from datadesk.shell.report import (
 )
 from datadesk.shell.run_fetch import retried, run_fetch
 from datadesk.shell.run_ocr import run_ocr
+from datadesk.shell.run_panel import (
+    PanelStopped,
+    batches_command,
+    collect_command,
+    ink_command,
+)
 from datadesk.shell.run_parse import (
     decode_ocr,
     extract_words,
@@ -87,6 +93,7 @@ from datadesk.shell.run_parse import (
 from datadesk.shell.run_release import StagingCorrupted, load_previous_release, run_release
 from datadesk.shell.settings import (
     MissingSettings,
+    Settings,
     hide_keys,
     load_release_settings,
     load_settings,
@@ -97,6 +104,7 @@ from phillyledger.manifest import Sha256 as ManifestSha256
 
 FIXTURE_FOLDER = "packages/datadesk/tests/fixtures/words"
 CROP_DPI = 200
+_CODEX_SESSIONS = ".codex/sessions"
 _WORD_CACHE = ".cache/words"
 
 _PAGES = compile(r"[1-9][0-9]*(,[1-9][0-9]*)*")
@@ -105,6 +113,8 @@ _FIXTURE_SHA = compile(r"^SHA = Sha256\('([0-9a-f]{64})'\)$", MULTILINE)
 app = typer.Typer(add_completion=False, pretty_exceptions_enable=False, rich_markup_mode=None)
 acks = typer.Typer(add_completion=False, pretty_exceptions_enable=False, rich_markup_mode=None)
 app.add_typer(acks, name="acks")
+panel = typer.Typer(add_completion=False, pretty_exceptions_enable=False, rich_markup_mode=None)
+app.add_typer(panel, name="panel")
 
 
 @dataclass(frozen=True, slots=True)
@@ -781,6 +791,77 @@ def migrate(
         raise typer.Exit(1) from None
 
 
+@panel.callback()
+def panel_group() -> None:
+    """Draw what the panel reads, take its answers and read the ink. No command calls a model."""
+
+
+@panel.command()
+def batches(
+    folder: Annotated[
+        Path, typer.Argument(help="a folder outside the checkout for the batches and the logs")
+    ],
+) -> None:
+    """Draw the batches of each call that runs.tsv lacks, and print the line of each call."""
+    try:
+        settings = load_settings(environ)
+    except MissingSettings as error:
+        print(f"datadesk: {error}", file=sys.stderr)
+        raise typer.Exit(1) from None
+    try:
+        root = Path.cwd()
+        repo = _snapshot(root, PanelStopped)
+        for line in batches_command(_panel_deps(settings, root), repo, root, folder):
+            print(hide_keys(line, settings))
+    except (PanelStopped, EffectError, IntegrityError) as error:
+        print(hide_keys(f"datadesk: {error}", settings), file=sys.stderr)
+        raise typer.Exit(1) from None
+    except BaseException:  # noqa: BLE001
+        print(hide_keys(format_exc(), settings), end="", file=sys.stderr)
+        raise typer.Exit(1) from None
+
+
+@panel.command()
+def collect(
+    folder: Annotated[Path, typer.Argument(help="the folder that panel batches wrote")],
+) -> None:
+    """Take each new answer whose log keeps the rules of form, and exit 1 when one is refused.
+
+    It reads no bucket and no setting, so it hides no key.
+    """
+    try:
+        found = collect_command(Path.cwd(), folder, Path.home() / _CODEX_SESSIONS)
+    except PanelStopped as error:
+        print(f"datadesk: {error}", file=sys.stderr)
+        raise typer.Exit(1) from None
+    print(f"took {len(found.taken)} calls")
+    for log, why in found.refused:
+        print(f"refused {log}: {why}")
+    if found.refused:
+        raise typer.Exit(1)
+
+
+@panel.command()
+def ink() -> None:
+    """Write the digit classifier's read of each cell of the panel to reads/ink.tsv."""
+    try:
+        settings = load_settings(environ)
+    except MissingSettings as error:
+        print(f"datadesk: {error}", file=sys.stderr)
+        raise typer.Exit(1) from None
+    try:
+        root = Path.cwd()
+        repo = _snapshot(root, PanelStopped)
+        written = ink_command(_panel_deps(settings, root), repo, root)
+        print(hide_keys(f"wrote {written}", settings))
+    except (PanelStopped, EffectError, IntegrityError) as error:
+        print(hide_keys(f"datadesk: {error}", settings), file=sys.stderr)
+        raise typer.Exit(1) from None
+    except BaseException:  # noqa: BLE001
+        print(hide_keys(format_exc(), settings), end="", file=sys.stderr)
+        raise typer.Exit(1) from None
+
+
 @app.command()
 def ocr(
     spend: Annotated[
@@ -891,6 +972,12 @@ def main(argv: Sequence[str] | None = None) -> int:
             return stop.code
         raise
     return 0
+
+
+def _panel_deps(settings: Settings, root: Path) -> Deps:
+    """Return the ports of a panel command, which reads the archive bucket and nothing else."""
+    cache = DirCache(root / _WORD_CACHE)
+    return Deps(None, s3_store(settings), PdfPlumberReader(), cache, None, None)
 
 
 def _snapshot(root: Path, stopped: type[Exception]) -> RepoSnapshot:
