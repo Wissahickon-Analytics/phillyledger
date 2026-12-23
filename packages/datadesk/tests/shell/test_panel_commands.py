@@ -304,6 +304,41 @@ def test_collect_refuses_an_answer_to_another_prompt(tmp_path: Path) -> None:
     assert not (root / PANEL_PATH / "runs.tsv").exists()
 
 
+def test_collect_goes_by_the_number_of_a_key_line_and_not_by_its_place(tmp_path: Path) -> None:
+    root, folder, sessions = checkout(tmp_path / "repo"), tmp_path / "out", tmp_path / "sessions"
+    named = key_of(folder)
+    key = folder / "key.tsv"
+    lines = key.read_text(encoding="utf-8").splitlines(keepends=True)
+    key.write_text("".join(reversed(lines)), encoding="utf-8")
+    codex_log(folder, "astra", ANSWER, "t1")
+    session(sessions, "t1", "gpt-6.3-astra")
+    assert collect_command(root, folder, sessions).refused == ()
+    saved = (root / PANEL_PATH / "reads/astra.tsv").read_text(encoding="utf-8")
+    reads = load_reads(Reader.ASTRA, saved, set(named))
+    assert isinstance(reads, tuple), reads
+    assert {each.cell: each.text for each in reads} == {
+        named[0]: "4,[68]80",
+        named[1]: "don't know",
+    }
+
+
+@pytest.mark.parametrize("second", ["001", "003"])
+def test_collect_stops_at_a_key_whose_numbers_are_not_those_of_its_batch(
+    second: str, tmp_path: Path
+) -> None:
+    root, folder, sessions = checkout(tmp_path / "repo"), tmp_path / "out", tmp_path / "sessions"
+    key_of(folder)
+    key = folder / "key.tsv"
+    text = key.read_text(encoding="utf-8").replace("r1_b02\t002", f"r1_b02\t{second}")
+    key.write_text(text, encoding="utf-8")
+    codex_log(folder, "astra", ANSWER, "t1")
+    session(sessions, "t1", "gpt-6.3-astra")
+    with pytest.raises(PanelStopped, match="r1_b02"):
+        collect_command(root, folder, sessions)
+    assert not (root / PANEL_PATH / "runs.tsv").exists()
+    assert not (root / PANEL_PATH / "reads/astra.tsv").exists()
+
+
 def draw(
     root: Path, folder: Path, sheet: Image.Image, monkeypatch: pytest.MonkeyPatch
 ) -> tuple[str, ...]:

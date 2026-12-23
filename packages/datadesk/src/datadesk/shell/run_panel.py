@@ -172,6 +172,25 @@ def _key(batches: Iterable[Batch]) -> str:
     )
 
 
+def _cells_of(key: str) -> dict[str, tuple[CellName, ...]]:
+    """Return the cells of each batch of ``key.tsv``, by its folder, in the order of their numbers.
+
+    Raises
+    ------
+    PanelStopped
+        When the numbers of a batch are not the ones `numbers` gives it, each once.
+    """
+    lines: dict[str, list[tuple[str, CellName]]] = defaultdict(list)
+    for line in key.splitlines():
+        batch, number, sha, *name = line.split("\t")
+        lines[batch].append((number, CellName(Sha256(sha), *name)))
+    for batch, cells in lines.items():
+        cells.sort()
+        if tuple(number for number, _ in cells) != numbers(len(cells)):
+            raise PanelStopped(f"{KEY} does not number the {len(cells)} cells of {batch} from 001")
+    return {batch: tuple(name for _, name in cells) for batch, cells in lines.items()}
+
+
 def call_line(reader: Reader, batch: Batch, folder: Path) -> str:
     """Return the shell line that asks one reader for one batch and keeps its log.
 
@@ -210,13 +229,11 @@ def collect_command(root: Path, folder: Path, sessions: Path) -> Collected:
     Raises
     ------
     PanelStopped
-        When a file of the panel cannot be read.
+        When a file of the panel cannot be read, or the key does not number the cells of a batch
+        from ``001``, each once.
     """
     panel = root / PANEL_PATH
-    key: dict[str, list[CellName]] = defaultdict(list)
-    for line in (folder / KEY).read_text(encoding="utf-8").splitlines():
-        batch, _, sha, *name = line.split("\t")
-        key[batch].append(CellName(Sha256(sha), *name))
+    key = _cells_of((folder / KEY).read_text(encoding="utf-8"))
     prompt = (panel / PROMPT).read_bytes()
     calls = list(_calls(panel))
     made = {(call.reader, call.run, call.batch) for call in calls}
@@ -227,7 +244,7 @@ def collect_command(root: Path, folder: Path, sessions: Path) -> Collected:
         for run in RUNS:
             for number in range(1, len(key) + 1):
                 log = folder / _log_name(reader, run, number)
-                names = key.get(batch_folder(run, number), [])
+                names = key.get(batch_folder(run, number), ())
                 if (reader, run, number) in made or not names or not log.exists():
                     continue
                 place = folder / batch_folder(run, number)
