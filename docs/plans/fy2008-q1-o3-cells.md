@@ -139,7 +139,7 @@ were not run with the 45 in. They are `WARN`, and no edition's report or release
    they are. A `reading` line keeps `[[reading]]` and `source = "ocr"` and gains `reading`. A
    `correction` line becomes a `[[correction]]` with `reading`, `read_by = "owner"` and
    `read_on = 2026-12-22`, and loses `source`, as the corrections of December 21 are written.
-2. **The reason of each.** Code builds it whole from `CELLS`, the results that read the cell
+2. **The reason of each.** A script builds it whole from `CELLS`, the results that read the cell
    and his answer, and no sentence of it is written by hand. Four hand-written sentences about
    what a reader or a sum showed were false in December (entry 132 of
    `docs/deviations/step-08.md`). Its sentences come in this order, with one space between
@@ -188,14 +188,14 @@ of C7 parses its three states once each.
 | --- | --- | --- |
 | C1 | The signed list and the list of rows are the ones this plan reviewed. | Holds at the base: `test_the_signed_list_is_the_one_the_plan_reviewed` pins the sha256 of `CELLS`, `2cceef7b999815953bc07b3017943fdfccdaa9e65a9c257b6409fe2517c82279`, with 29 readings and 16 corrections, 7 lines `read` and 38 `unsettled`. It pins that of `ROWS`, `437450cc2a4518e2a551b0a2511d1e5704e6542ec5149ac5c624bb32627a43b1`, with 1,195 lines of 743 rows. |
 | C2 | The 45 records are the owner's, each where its null reading stood. | `test_the_signed_cells_are_the_owner_s_45`: each line's record by id, kind, `seen` and reading, `source` OCR on a reading, `read_by` `owner` and `read_on` December 22, 2026 on a correction. `test_no_reading_of_table_o3_is_null`: no records file holds a null reading of `qcmr_personal_services`. Holds at the base: `test_each_signed_record_stands_where_its_null_reading_stood` pins the id, sha, table, page and box of the 45, as a literal the first commit takes at the base. |
-| C3 | Each reason is the text that shape 2 builds, to the letter. | On the fixtures, `test_each_reason_is_the_text_the_list_and_the_results_give`: the test builds each reason from `CELLS`, the results that read the cell and his answer, and requires the record's reason to equal it. So a missing or added sentence, a wrong value after `As`, a result left out and a missing `The reading keeps every digit Textract read.` each fail. The Opus owner writes the 45 reasons with the function of this test. |
+| C3 | Each reason is the text that shape 2 builds, to the letter. | On the fixtures, `test_each_reason_says_what_the_list_and_the_results_give`: the test takes each committed reason apart by one pattern for each sentence of shape 2, with nothing left over, and compares what it reads with the sources: the text after `Textract read` with `seen`, the value after each `As` with `reading`, the checks, row keys, columns and `at WARN` marks, in order, with the results of the fixtures that read the cell and pass, the number after `it is` with `residual_seen`, the sentence on kept digits with the four of fact 2, and the last sentence with a literal of his question and answer. `test_a_false_reason_is_refused` puts five false reasons through the same comparison, and each fails: `seen` after `As`, a result left out, an added sentence, a wrong residual and `at WARN` left out. The script that writes the 45 reasons is not in the test file, and no test calls it. |
 | C4 | Nothing else in the records file changed but the six reasons, and each of those by shape 3 alone. | Holds at the base: `test_the_rest_of_the_records_file_is_as_it_was` pins the sha256 of the file less the 45 records and less the `reason` line of the six, as a literal the first commit takes at the base. `test_the_six_earlier_reasons_change_by_the_sentences_of_shape_3`: each reason is its reason at the base, a literal of the first commit, less the cut sentences and with the new sentence at its end. |
 | C5 | Each correction that changes a digit is proven by the sum the list names, and none is unproven. | On the fixtures: `test_each_correction_is_proven_by_the_sum_the_list_names` requires of each of the 12 the result `CELLS` names as a `PASS` of severity `BLOCK` with residual 0 and bound 0, a failure of that check with the value the scan read at the listed residual, and no other corrected cell that needs a sum among the cells it reads. `test_no_correction_of_table_o3_of_fy2008_q1_is_unproven`: 31 corrected cells and no `unproven_correction`. |
-| C6 | The gate passes, every sum that reads a signed cell passes exactly, and the 45 change 38 results and no other. | On the fixtures: `test_the_gate_of_table_o3_of_fy2008_q1_passes_with_the_45`: no finding, 822 results, none a `MISSING_OPERAND`, and the two results of fact 3 that are not a `PASS`, by check, row, column, severity and residual, the `BLOCK` one covered by its acknowledgment. `test_every_sum_that_reads_a_signed_cell_passes_exactly`: each of the 45 is read by at least one result, each a `PASS` with residual 0 and bound 0, and the five of fact 5 are the ones no `BLOCK` result reads. `test_the_45_let_38_sums_run_and_change_no_other_result` compares the results by key with the 45 and with a null reading in the place of each: the same 822 keys, 38 from `MISSING_OPERAND` to `PASS`, which are 13 of `departments_add_up`, 13 of `parent_is_sub_blocks`, 5 of `projection_vs_adopted`, 5 of `projection_vs_target` and 2 of `ytd_variance`, and the other 784 the same in outcome, severity, residual and bound. |
+| C6 | The gate passes, every sum that reads a signed cell passes exactly, and the 45 change 38 results and no other. | On the fixtures: `test_the_gate_of_table_o3_of_fy2008_q1_passes_with_the_45`: no finding, 822 results, none a `MISSING_OPERAND`, and the two results of fact 3 that are not a `PASS`, by check, row, column, severity and residual, the `BLOCK` one covered by its acknowledgment. `test_every_sum_that_reads_a_signed_cell_passes_exactly`: each of the 45 is read by at least one result, each a `PASS` with residual 0 and bound 0, and the five of fact 5 are the ones no `BLOCK` result reads. `test_the_45_let_38_sums_run_and_change_no_other_result` compares the results by key with the 45 and with a null reading in the place of each: the same 822 keys, 784 equal as whole `Result` values, and 38 from `MISSING_OPERAND` to `PASS`, which are 13 of `departments_add_up`, 13 of `parent_is_sub_blocks`, 5 of `projection_vs_adopted`, 5 of `projection_vs_target` and 2 of `ytd_variance`. Each of the 38 keeps its severity, its bound, and the table, row, column and page of its total and of each part, and the operands that differ are signed cells alone. |
 | C7 | With the other 42 in, P40 is needed to prove F041, and P41 and P48 are each needed to prove F037. | On the fixtures: `test_a_cell_of_batch_1_put_back_as_null_leaves_a_correction_unproven`: with P40 null in memory the gate stops on `unproven_correction` of F041 alone, and with P41 or with P48 null on that of F037 alone. |
 | C8 | The pinned counts of the table's sums move by those 38 results. | The pins move in `tests/test_personal_services_checks.py`: the citywide sums from 370, 17, 15 to 383, 17, 2, the parents sums from 1167, 20, 19 to 1180, 20, 6, `SCAN_GAPS` from 13, 12, 13 to 0, 0, 0, and `SCAN_CITYWIDE_GAPS` loses its 13 entries of `2007-09-30`. In `tests/test_held_reports.py` the citywide sums go from 2263, 57, 44 to 2276, 57, 31 and the parents sums from 6448, 124, 55 to 6461, 124, 42. Each count of `FAIL` stays. C6 holds which results moved. |
 | C9 | The release holds each signed value, marked, and its rows change by the lines of `ROWS` and no other. | On the fixtures: `test_the_rows_change_by_the_lines_of_the_list_and_no_other` plans the edition with the 45 and with a null reading in the place of each. In the rows the Parquet file reads back, and in those of the CSV file, the keys are the same, and the fields that differ, each by row key, column, field and its text before and after, are the lines of `ROWS`, a value compared as a number. `diff_rows` of the two gives 45 changed values, each from no value to its signed value, nothing in its other four lists, and the sha of fact 7. On the held scan, on the rows that the Parquet file and the CSV file each read back: `test_the_rows_of_the_signed_cells_carry_their_value_and_their_record` requires of each of the 45 its value, the text Textract read as `printed`, `reading` as reviewed for the 29 and corrected for the 16, its record's id as `review_id` and `arithmetic` as `proof`. `test_the_signed_records_change_45_values_and_no_other` requires the same diff and the same lines of `ROWS`. `test_the_two_tables_keep_their_rows` in `tests/test_signed_cells.py` passes with no edit. |
-| C10 | The older tests of signed cells hold, with the null state of shape 4. | In `tests/test_signed_cells.py`: the test of shape 4. `UNSIGNED` holds P07 and P08 alone, and its test, `test_the_five_unsigned_proposals_keep_their_null_readings` at the base, is `test_the_two_unsigned_proposals_keep_their_null_readings`. `SIGNED_LATER` gains the 16 corrections of `CELLS`, so `test_the_corrections_of_the_two_tables_are_the_38` allows them and no other. `READS` gives `PASS` with residual 0 for the six results of fact 8, and `PROOFS` gives `arithmetic` for P45 and P46. `test_each_signed_record_says_why` passes with the reasons of shape 3. The `REST` pin of `qcmr_2007_09_30` there and in `tests/test_fy2008_cash_cells.py` moves, and C4 holds what those two pins held. |
+| C10 | The older tests of signed cells hold, with the null state of shape 4. | In `tests/test_signed_cells.py`: the test of shape 4. `UNSIGNED` holds P07 and P08 alone, and its test, `test_the_five_unsigned_proposals_keep_their_null_readings` at the base, is `test_the_two_unsigned_proposals_keep_their_null_readings`. `SIGNED_LATER` gains the 16 corrections of `CELLS`, so `test_the_corrections_of_the_two_tables_are_the_38` allows them and no other. `READS` gives `PASS` with residual 0 for the six results of fact 8, and `PROOFS` gives `arithmetic` for P45 and P46. `test_each_signed_record_says_why` passes with the reasons of shape 3. The `REST` pin of `qcmr_2007_09_30` there and in `tests/test_fy2008_cash_cells.py` moves, and C4 holds what those two pins held. In `tests/test_fy2008_cash_cells.py`, shape 3 takes away the only two reasons that say "no check that reads it passes", so `test_a_reason_says_no_sum_runs_only_where_none_does` requires "No sum that reads it runs" to occur and still refuses either phrase in the reason of a cell whose results refute it. `test_a_planted_claim_that_no_check_passes_is_refused` puts the second phrase in P45's reason in memory and requires the same check to name P45. |
 | C11 | The notes say what the release holds. | `test_the_notes_of_the_two_tables_count_their_corrected_rows` in `tests/test_signed_cells.py` counts 45 corrected rows of `qcmr_personal_services`, where it counts 29 at the base. On the fixtures, `test_table_o3_has_no_note_on_rows_with_no_value` in the new file: with the 45 in, no row of the planned edition has a record and no value, and its manifest entry holds no note that opens with the null note's words. With the 45 null, that note counts 45. C2 holds that no records file has a null reading of the table. The test of the counted notes in `tests/test_fy2008_cash_cells.py` requires no note where a count is zero, as `_null_notes` writes them, and passes with no edit. |
 | C12 | Each sentence of the design, the deviations, the progress notes and the follow-ups that this changes is true. | The sentences are listed under "The design". Codex reads each against the code. |
 
@@ -206,7 +206,7 @@ says in the pull request how it compared the columns.
 
 | Clause | What it says | The run that proves it |
 | --- | --- | --- |
-| C13 | The planned release changes the 45 values alone. | The dry run of release `2026.12.25` prints `release 2026.12.25, previous 2026.12.24`, the line `diff c36ad48d4d5ae195deeb9f817af82880695022f577f89804c9fea8afb8c31412: added 0, removed 0, value changed 45, entity changed 0, key changed 0`, and for the files of `qcmr_cash`, `qcmr_obligations`, `qcmr_positions` and `bib_obligation_history` the shas of release `2026.12.24`. C9 holds that sha to the 45 lines of `CELLS`. |
+| C13 | The planned release changes the 45 values alone. | The dry run of release `2026.12.25`, or of the id that step 3 of "The release" takes, prints `release 2026.12.25, previous 2026.12.24`, the line `diff c36ad48d4d5ae195deeb9f817af82880695022f577f89804c9fea8afb8c31412: added 0, removed 0, value changed 45, entity changed 0, key changed 0`, and for the files of `qcmr_cash`, `qcmr_obligations`, `qcmr_positions` and `bib_obligation_history` the shas of release `2026.12.24`. C9 holds that sha to the 45 lines of `CELLS`. |
 | C14 | Outside this table and edition no row changes, and inside it the rows change as `ROWS` says. | A script the pull request holds in its text keeps the `ReleasePlanned` that `release_command` returns for that dry run, and prints it with `render_plan`. It reads each dataset's Parquet bytes from its `blobs` by the sha in `plan.files`, and compares every field of every row with the rows that `load_previous_release` reads, by `key_of`. The keys are the same, and the fields that differ are the lines of `ROWS`, each of `qcmr_personal_services` and `qcmr:2007-09-30:none`, and no other. |
 
 ## The pull request
@@ -254,20 +254,21 @@ No step waits for the owner. The root publishes and lands, and no delegate does.
    run, and the Fable read. The root confirms each finding. It writes each confirmed follow-up
    into `docs/followups.md`, and the state of piece 1 into `docs/queue.md`, in commits of those
    files alone.
-3. At the top head, with the six gates and CI passing and no finding that blocks, the root
-   runs the dry run again as release `2026.12.25`. It requires the lines of C13 and the
-   comparison of C14. If the pointer names another release than `2026.12.24`, it takes the
-   next id that no release holds, and corrects the id in `docs/queue.md` and
-   `docs/progress.md` first. A dry run that differs from C13 or C14 is a finding that blocks
-   and goes to a fix round. One that changes or removes a published value outside `CELLS`, or
-   changes a key or an entity, stops the run (stop 5).
+3. At the top head, with the six gates and CI passing and no finding that blocks, the root runs the
+   dry run again as release `2026.12.25`. It requires the lines of C13 and the comparison of C14.
+   If the pointer names another release than `2026.12.24`, that release is the new base: the root
+   takes the next id that no release holds, writes both ids in C13 and wherever a file of the pull
+   request names them, and runs the gates, CI and the dry run again at the new head. Every later
+   step uses that one id. A dry run that differs from C13 or C14 is a finding that blocks and goes
+   to a fix round. One that changes or removes a published value outside `CELLS`, or changes a key
+   or an entity, stops the run (stop 5).
 4. The root draws the sheets with `datadesk readings <folder>`, in a folder out of git. One
    sheet stacks every reading of the edition, so the root cuts the crops of the 45 from
    `qcmr_2007_09_30.png` into a paged PDF and names both files in the digest. The release does
    not wait for him to check them (entry 139 of `docs/deviations/step-08.md`).
-5. The root writes the head, the diff's sha and the release id into the pull request's text.
-   It publishes with `datadesk release 2026.12.25 --publish --accept-diff` and the sha of
-   C13, and adds the line the run prints, `released 2026.12.25: the pointer names it`.
+5. The root writes the head, the diff's sha and the release id into the pull request's text. It
+   publishes that id with `datadesk release <id> --publish --accept-diff` and the sha of C13, and
+   adds the line the run prints, `released <id>: the pointer names it`.
 6. The root lands the pull request by squash, with its title and a blank body, and sends the
    digest: the release id, the counts of C13 and of `ROWS`, the two files of step 4, the calls
    below, the follow-ups, the series lines of risk 3, and the hub's correction of "In six".
@@ -284,16 +285,18 @@ writes the release bucket and moves the pointer.
   `personal_services` or `FY2008 Q1` finds rows 35, 48 and 50 of that table alone. They are
   history and stay. The build greps again at its base, there and in `docs/plan-notes.md`, and
   changes a sentence it finds that the 45 make false.
-- `docs/deviations/step-08.md`: a new section 8 of its list of calls, for decision 54, with
-  one entry for each call below, from 142, each marked a choice of the run. The line numbers
-  here are those of `05d261b`. In entry 99, at line 1532, "Twelve null readings of O-2 and O-3
-  in FY2008 Q1 and Q2 still hold a point form" counts eight. The sentence at line 1763, under
-  "The proposed corrections, and the null readings that name a number", no longer names P40,
-  P41 and P48 as waiting. Entries 95 and 96, at lines 1510 to 1518, say that no passing check
-  reads P45 or P46. Each gains a dated sentence that the sum of fact 8 passes since this pull
-  request, with the count of the 24 that a passing `BLOCK` check of bound 0 reads, which the
-  build takes from a run. Entry 118, at line 1629, says that P40, P41 and P48 stay blank, and
-  gains a dated sentence too.
+- `docs/deviations/step-08.md`: a new section 8 of its list of calls, for decision 54, with one
+  entry for each call below, from 142, each marked a choice of the run. The line numbers here are
+  those of `05d261b`. In entry 99, at line 1532, "Twelve null readings of O-2 and O-3 in FY2008 Q1
+  and Q2 still hold a point form" counts eight. The sentence at line 1763, under "The proposed
+  corrections, and the null readings that name a number", says that the eight he did not sign keep
+  their null readings. It becomes what held on December 21, 2026, and a dated sentence after it
+  says that P09, P42 and P44 have values since decision 50, that P40, P41 and P48 have them since
+  this one, and that P07 and P08 alone keep a null reading. Entries 95 and 96, at lines 1510 to
+  1518, say that no passing check reads P45 or P46. Each gains a dated sentence that the sum of
+  fact 8 passes since this pull request, with the count of the 24 that a passing `BLOCK` check of
+  bound 0 reads, which the build takes from a run. Entry 118, at line 1629, says that P40, P41 and
+  P48 stay blank, and gains a dated sentence too.
 - `docs/followups.md`, line 1266: the follow-up on P40, P41 and P48 closes. The root adds the
   confirmed follow-ups of this pull request (step 2 of "The release").
 - `docs/progress.md`: one entry, with release `2026.12.25` and its count of null readings of
@@ -315,9 +318,9 @@ Each is recorded in `docs/deviations/step-08.md` as a choice of the run.
 1. **The six earlier reasons are reworded.** Each loses a sentence that turned false and gains
    one that names the sum and the day it came to pass. What he signed on December 21 does not
    change.
-2. **A reason names no later report.** His sign-off rested in part on what later reports
-   print, and this plan records that. A record's reason holds Textract's text, the sums of its
-   own page and his answer.
+2. **A reason names no later report.** His sign-off rested in part on what later reports print, and
+   this plan records that. A record's reason holds Textract's text, the sums of its own edition
+   that read the cell, and his answer.
 3. **No reason says what the crop shows.** For 38 of the 45, one of Astra's reads on file
    leaves a glyph open or gives another text (`ink` of `CELLS`). Those reads are in `.cache`
    alone, so no reason rests on them, and the 38 rows carry no mark of doubt. The value
@@ -332,14 +335,16 @@ Each is recorded in `docs/deviations/step-08.md` as a choice of the run.
 1. **The base.** The rerun at the base is the guard, and each literal of C2 and C4 is taken
    there.
 2. **A false sentence in a reason.** Each of the 45 reasons states the record's own text, the
-   results that read its cell and his answer, and C3 rebuilds it, so a result that changes
-   fails the test. The six of shape 3 are the only hand-written reasons the diff touches. It
-   cuts from them and adds one built sentence. A false sentence found before the release is
-   corrected as `docs/plans/README.md` says, in a commit of its own that Codex reads.
-3. **The comparisons across editions.** The Opus owner runs `datadesk check` at the base and
-   at the head and gives the series lines of `qcmr_personal_services` in the pull request. A
-   signed value that differs from what another edition prints stops nothing, and the digest
-   lists each one.
+   results that read its cell and his answer, and C3 reads each sentence back against them, so a
+   result that changes fails the test. The six of shape 3 are the only hand-written reasons the
+   diff touches. It cuts from them and adds one built sentence. A false sentence found before the
+   release is corrected as `docs/plans/README.md` says, in a commit of its own that Codex reads.
+3. **The comparisons across editions.** The Opus owner runs `datadesk check` at the base and at the
+   head and gives the series lines of `qcmr_personal_services` in the pull request. Three gates are
+   held at both, so the command exits 1 at both. The comparison takes actuals and adopted or
+   proposed budgets alone. So it reads 37 of the 45, and the digest lists each of those that it
+   says differs. It says nothing of the other eight, a target, a projection or a difference: F003,
+   F004, F014, F019, F022, F027, F029 and F039.
 4. **A pin the Plan run did not find.** Fact 7 and C8 were counted on one edition, and no
    pytest ran with the 45 in. A count of the held run that differs is reported with both
    numbers before it is changed.
@@ -404,5 +409,21 @@ This revision, of December 23, 2026, brings the plan to decisions 52 and 53 and 
 - The row of his sign-off is 54, and `docs/queue.md` joins the files. Each line number and
   name that pull requests 121 and 122 moved is cited as it stands at `05d261b`.
 
-Codex reads the revision with `codex-review plan fy2008-q1-o3-cells`. The root records its
-report here, with what each confirmed finding changed.
+Codex read the revision at `8e3466d` (`.codex-review/fy2008-q1-o3-cells-plan-8e3466de.md`). Its
+own run in memory gave the 822 results, the 38 that come to pass, the 1,195 lines of `ROWS` in
+both files and the sha of the diff. It gave seven findings. The root ran or opened each, and
+kept all seven.
+
+1. **Shape 3 breaks a test of the cash cells.** A run gave P45 and P46 as the only reasons with
+   "no check that reads it passes", and the test requires one. C10 names the change.
+2. **C6 compared four fields of a result.** The checks file also prints the total's page and the
+   count of parts. C6 compares whole results. A run gave 784 equal and 38 that differ in signed
+   operands and the residual alone.
+3. **C3 checked the reasons with the function that wrote them.** C3 reads each sentence back
+   against its source, and five false reasons fail.
+4. **The next free id contradicted C13 and the publish command.** Step 3 takes one id for every
+   later step.
+5. **The digest promised eight comparisons that `datadesk check` does not make.** Risk 3 names
+   them, and says that the command exits 1 on the three held gates.
+6. **One sentence of the deviations would still name P09, P42 and P44 as null.** It is dated.
+7. **Call 2 called a citywide sum one of the cell's page.** It says edition.
