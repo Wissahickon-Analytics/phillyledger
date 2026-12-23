@@ -189,7 +189,6 @@ REASONS = {
         "(docs/plans/signed-scan-cells.md)."
     ),
 }
-# The sum that each of the six reasons names: its check, its place, and its mark at WARN.
 TOTAL = "line=total_general_fund"
 SUMS = {
     "P17": ("departments_add_up", f"{TOTAL}|metric=overtime in projection_vs_target", ""),
@@ -466,10 +465,10 @@ def test_every_sum_that_reads_a_signed_cell_passes_exactly() -> None:
 
 
 def test_the_45_let_38_sums_run_and_change_no_other_result() -> None:
-    before, after = (
-        {result.key: result for result in edition(fixture_words, nulls).report.results}
-        for nulls in (THE_45, AS_BUILT)
-    )
+    states = [edition(fixture_words, nulls).report.results for nulls in (THE_45, AS_BUILT)]
+    for results in states:
+        assert (len(results), len({result.key for result in results})) == (822, 822)
+    before, after = ({result.key: result for result in results} for results in states)
     assert before.keys() == after.keys()
     moved = [key for key in after if before[key] != after[key]]
     assert (len(after), len(after) - len(moved)) == (822, 784)
