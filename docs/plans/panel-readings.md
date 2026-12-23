@@ -231,7 +231,9 @@ section 16.6 says more than he saw.
    core counts the votes, and there is no weights file. The 28 files have 495 table pages.
 5. **The candidates.** `candidates(reads, column) -> tuple[Candidate, ...]`. A value is a
    candidate when a read gives it or it fits a read at each glyph but the open ones, and it
-   lexes as one number of that column. The function takes no check result.
+   lexes as one number of that column. In a column that prints no decimals a point before three
+   digits reads as a comma (a change of December 23, "The two changes to the rule"). The function
+   takes no check result.
 6. **The thresholds.** `Thresholds(agreed_reads, reports, ink)`, a frozen value in
    `core/panel/rule.py`.
    - `agreed_reads`: `models`, `models_ocr`, `models_ink` or `all`. Which reads must each give
@@ -254,9 +256,10 @@ section 16.6 says more than he saw.
    from the row and the column, so a null cell is matched the same way. Every such edition counts
    and not the earliest alone, held or not, once for each value. A sum that reads an untested or an
    uncertain cell proves nothing. An uncertain cell's candidates rank by the count of results that
-   pass with each, then by the count of other reports that print it, then by the count of model
-   reads that give or fit it, then by the classifier's votes, then the value the scan read, then the
-   lesser number.
+   pass with each, then by the count of other reports that print it, then by the classifier's
+   votes, then by the count of model reads that give or fit it, then the value the scan read, then
+   the lesser number. The classifier stood after the models until December 23 ("The two changes to
+   the rule").
 8. **The record.** `PanelReading` in the kit, written `[[panel]]`: `id`, `doc_sha256`, `table`,
    `page`, `box`, `seen`, `reading`, `grade`, `others` and `reason`. It is a record of its own, and
    two records of any two kinds on one cell are `duplicate_reading`. `assemble` gives its cell an
@@ -289,6 +292,15 @@ section 16.6 says more than he saw.
     `scores.md`. A dry run prints the finding and is not refused. A test rebuilds the page from the
     read files and the rule, so a change of a threshold makes a page he has not approved. A later
     batch writes its own page.
+
+## The two changes to the rule
+
+The first score of the real reads, on December 23, 2026, showed two faults in the rule, and a change
+to it is the owner's (stop 7). Entries 167 and 168 of `docs/deviations/step-08.md` hold what he was
+shown, his answer and the counts. The page says that the rule changed after a first score.
+
+1. **The classifier's votes rank before the models' reads** (shape 7, clause 6).
+2. **A point before three digits reads as a comma in a column of whole numbers** (shape 5, clause 4).
 
 ## The readers
 

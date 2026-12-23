@@ -225,8 +225,17 @@ def test_the_page_gives_the_pick_and_the_counts_behind_it() -> None:
     assert sum(line.startswith("| ") for line in lines_of(page, "The thresholds")) == 33
 
 
+def test_the_page_says_that_the_rule_changed_after_a_first_score() -> None:
+    told = " ".join(lines_of(page_of(), "The thresholds"))
+    assert "The rule changed once after a first score of these cells" in told
+    assert "The second half had been counted under the earlier rule" in told
+
+
 def test_the_page_scores_each_reader_and_the_rule_on_the_scoring_half() -> None:
     page = page_of()
+    assert "OCR's row follows from how the cells were chosen" in " ".join(
+        lines_of(page, "Each reader and the rule")
+    )
     readers = "Each reader and the rule"
     assert row(page, readers, "gpt-6.3-astra, read 1") == ["2", "2", "2"]
     assert row(page, readers, "gpt-6.3-astra, read 2") == ["1", "1", "3"]

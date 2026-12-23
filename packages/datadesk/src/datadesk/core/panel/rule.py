@@ -6,8 +6,7 @@ comes from a sum (hard rule 4). The same reads, results and reports give the sam
 whatever order they come.
 
 `THRESHOLDS` is the setting that the rule decides at, and a test holds it to the one that
-`choose_thresholds` picks. Until the reads of every model are in, it is the strictest of the 32
-settings, and no score has picked it.
+`choose_thresholds` picks from the setting half of the scored cells.
 """
 
 from collections.abc import Mapping, Sequence
@@ -154,7 +153,7 @@ class Thresholds:
     ink: InkUse
 
 
-THRESHOLDS = Thresholds(AgreedReads.ALL, 2, InkUse.RANK)
+THRESHOLDS = Thresholds(AgreedReads.MODELS, 2, InkUse.OPEN_3)
 
 _FAILS = frozenset({Outcome.FAIL, Outcome.MISSING_TOTAL})
 _ASKED = MappingProxyType(

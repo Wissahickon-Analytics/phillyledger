@@ -299,6 +299,12 @@ def _thresholds(tallies: Sequence[Tally]) -> str:
                 for each in tallies
             ],
         ),
+        "The rule changed once after a first score of these cells, and the owner said yes to both"
+        " changes. The classifier now ranks the candidates of an uncertain cell before the models"
+        " do, and the first half alone led to that. A point before three digits now reads as a"
+        " comma in a column of whole numbers, and cells of both halves showed the need. The second"
+        " half had been counted under the earlier rule. No setting was picked from it. The notes of"
+        " the build under `docs/deviations/` give the counts.",
     )
 
 
@@ -312,6 +318,9 @@ def _readers(scored: Sequence[ReadCell], answers: _Answers) -> str:
         "The rule is right when its value is the proven one, whatever the grade. It allows the"
         " value when a candidate is the proven one, and it is sure and wrong when it grades another"
         " value `agreed`.",
+        "OCR's row follows from how the cells were chosen and does not show how well OCR reads. The"
+        " `misread` cells are the ones whose text a record had to correct, and in the other groups"
+        " no digit that it read is wrong.",
         _table(("", *_MARKS), [(name, *_marks(scored, own)) for name, own in answers.items()]),
     )
 

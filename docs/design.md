@@ -7927,7 +7927,7 @@ Decision 52 takes the owner out of the reading of a scanned cell. A panel of rea
 cell, code picks the value, and the release says how sure the reading is. The owner saw the five
 lines that the decision's row quotes, and not these clauses. The clauses are the hub's write-up of
 December 22, 2026. The plan of the panel piece, `docs/plans/panel-readings.md`, turns them into
-types, checks and release columns, and clauses 1, 2, 5, 6 and 8 stand as it settles them.
+types, checks and release columns, and clauses 1, 2, 4, 5, 6 and 8 stand as it settles them.
 
 He saw "every cell publishes with a grade". Clause 10 says less. The rule gives a cell its value
 and changes no gate, so an edition whose gate fails for another reason stays held.
@@ -7949,8 +7949,9 @@ and changes no gate, so an edition whose gate fails for another reason stays hel
    one pins each list under `docs/evidence/signed/`. No read is kept in a cache alone.
 4. The candidates. A value is a candidate when a read gave it, or when it fits a read at every
    glyph but the ones that read left open. A sum adds no candidate and opens no glyph (hard rule
-   4). So where no read leaves a glyph open, no sum changes it. The second open question below
-   asks whether the classifier's score is a read that can leave one open.
+   4). So where no read leaves a glyph open, no sum changes it. In a column that prints no decimals
+   a point before three digits reads as a comma, since a scan can lose the tail of one. The second
+   open question below asks whether the classifier's score is a read that can leave one open.
 5. The checks. Code evaluates every result that reads the cell, of any severity, with each
    candidate in its place, and looks for another report that prints the same figure. A figure is a
    table, a row key and the fixed subject of section 6.4, so a cell with no value is matched the
@@ -7967,9 +7968,9 @@ and changes no gate, so an edition whose gate fails for another reason stays hel
    - `agreed`: one candidate alone has this support: as many other reports as the thresholds ask
      print it for the same figure, or every read that they ask gave it with no glyph left open.
    - `uncertain`: any other cell. Its value is the candidate that the rule ranks first: by the count
-     of results that pass with it, then of other reports that print it, then of model reads that
-     give it or fit it at every glyph but the open ones, then of the classifier's votes for its
-     digits. A tie on all four goes to the value that OCR read, and then to the lesser number, so
+     of results that pass with it, then of other reports that print it, then of the classifier's
+     votes for its digits, then of model reads that give it or fit it at every glyph but the open
+     ones. A tie on all four goes to the value that OCR read, and then to the lesser number, so
      the same read files always give the same value. The release lists the other candidates beside
      it.
 

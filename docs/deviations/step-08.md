@@ -1830,10 +1830,10 @@ any of them.
 
 The second pull request of `docs/plans/panel-readings.md` builds the rule. It rewrites clauses 1, 2,
 5, 6 and 8 of design section 16.6 and the four open things, as the plan's "The design" says, and
-item 9 of the page will show him each one. These are the calls that the plan did not settle. Each
-is a choice of the run, and none changes a published value. No call here was made from a real read:
-two of the three models had none when the code was written, and every test of a value uses made-up
-reads.
+item 9 of the page will show him each one. These are the calls that the plan did not settle. Entries
+154 to 166 are choices of the run, and none changes a published value. None of them was made from a
+real read: two of the three models had none when the code was written, and every test of a value uses
+made-up reads. Entries 167 and 168 came after the first score of the real reads.
 
 154. **`THRESHOLDS` starts at the strictest setting.** No score has picked it. A test holds it to
     the pick, and it fails until all the reads are in, as does the test that rebuilds the page.
@@ -1886,6 +1886,30 @@ reads.
 166. **The core may import `itertools.product`.** The rule needs every way to fill a read's open
     glyphs, and the score needs the 32 settings. The function has no effect. The pin of
     `tests/test_purity.py` names it, and the list of section 11.1 already holds `itertools`.
+
+167. **The classifier ranks an uncertain cell's candidates before the models do**, a change to the rule
+    that the owner approved. Clause 6 and shape 7 had the models first. On the setting half, at the
+    setting it picks, 107 cells were `uncertain`. The candidate ranked first was the proven value in
+    71 of them with the models first and in 95 with the classifier first. In 34 cells one
+    order alone is right, the classifier's in 29 of them. It leads both where OCR misread the
+    cell (10 of 10 against 8) and elsewhere (85 of 97 against 63). `gpt-6.3-astra` gave 47 of 170
+    printed 6s as an 8, and `gpt-6.2-sol` 54 of 215 and 50 of 204 printed 5s as a 6. No sum ranks a
+    score cell, so the change acts where the sums and the other reports leave a tie. The scoring half
+    had been counted once under the old order, 59 of 103. Section 16.6, clause 6.
+
+168. **A point before three digits reads as a comma in a column of whole numbers**, a change to the
+    rule that the owner approved. On five score cells the scan shows a point where a comma belongs,
+    as `24.101`, and every read but one gives that text. The column takes no decimals, so no read
+    gave a value and the cell stayed blank. He had signed such readings himself. A column that prints
+    decimals, or prints them as they come, keeps its point. `524,` still gives no value. Section 16.6,
+    clause 4.
+
+    For both, he was asked on December 23, 2026 "Should I make both changes to the rule before I
+    build your score page?" and answered "Yes". The question came with the counts 71 and 95 of 107,
+    the pairs 6 and 8 and 5 and 6, that A013 would publish 23.6 and not 23.8 and stay uncertain, the
+    six cells that stayed blank with `24.101` as the example, that the thresholds would be picked
+    again and the scoring half scored again, and that the page would say that the rule changed after
+    a first score. The setting half picks the same thresholds under the changed rule.
 
 ### The proposed corrections, and the null readings that name a number
 
