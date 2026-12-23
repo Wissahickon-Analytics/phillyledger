@@ -33,6 +33,7 @@ from datadesk.core.panel.reads import (
     numbers,
     plan_batches,
 )
+from datadesk.core.panel.rule import AgreedReads, InkUse, Thresholds
 from datadesk.core.records import RepoRecords, Turn
 from datadesk.core.registry.model import Registry
 from datadesk.core.tables.catalog import entry
@@ -503,9 +504,22 @@ def test_no_read_of_a_cell_may_be_missing(name: str, tmp_path: Path) -> None:
     assert ("the digit classifier" in str(stopped.value)) == (name == "ink")
 
 
-def test_score_prints_the_page_only_at_the_thresholds_that_the_rule_holds(tmp_path: Path) -> None:
-    page = score_command(NO_BUCKET, EMPTY, read_files(tmp_path / "ties", "blank"))
-    assert page.startswith("# ")
-    assert page.endswith("?\n")
-    with pytest.raises(PanelStopped, match="models"):
-        score_command(NO_BUCKET, EMPTY, read_files(tmp_path / "agrees", "4,680"))
+def test_score_prints_the_page_only_at_the_thresholds_that_the_rule_holds(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    ties = Thresholds(AgreedReads.ALL, 2, InkUse.RANK)
+    agrees = Thresholds(AgreedReads.MODELS, 2, InkUse.RANK)
+    roots = {
+        ties: read_files(tmp_path / "ties", "blank"),
+        agrees: read_files(tmp_path / "agrees", "4,680"),
+    }
+    for held in roots:
+        monkeypatch.setattr(run_panel, "THRESHOLDS", held)
+        for picked, root in roots.items():
+            if picked == held:
+                page = score_command(NO_BUCKET, EMPTY, root)
+                assert page.startswith("# ")
+                assert page.endswith("?\n")
+            else:
+                with pytest.raises(PanelStopped, match="the setting half picks"):
+                    score_command(NO_BUCKET, EMPTY, root)
