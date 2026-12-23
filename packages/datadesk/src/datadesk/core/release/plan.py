@@ -532,13 +532,20 @@ def _null_notes(rows: Sequence[ReleaseRow]) -> tuple[str, ...]:
 
     A blank cell that a BLANK_CELL note names, and a cell that a null reading accepted, each
     publish a row whose value is null (shape 9 of docs/plans/step-07.md). A corrected cell
-    publishes the value a named reader read, beside the scan's words (decision 36). A dataset
-    with none of them gets no note, so its manifest entry is as it was.
+    publishes the value a named reader gave, beside the scan's words (decision 36), and so does
+    an untested cell, which no sum tells from what the scan read (decision 51). A dataset with
+    none of them gets no note, so its manifest entry is as it was.
     """
     blank = sum(row.value is None and row.printed is None for row in rows)
     null = sum(row.value is None and row.review_id is not None for row in rows)
     corrected = sum(row.reading is Reading.CORRECTED for row in rows)
-    counted = ((blank, _BLANK_NOTE), (null, _NULL_NOTE), (corrected, _CORRECTED_NOTE))
+    untested = sum(row.reading is Reading.UNTESTED for row in rows)
+    counted = (
+        (blank, _BLANK_NOTE),
+        (null, _NULL_NOTE),
+        (corrected, _CORRECTED_NOTE),
+        (untested, _UNTESTED_NOTE),
+    )
     return tuple(f"{text}: {count}." for count, text in counted if count)
 
 
@@ -548,8 +555,13 @@ _NULL_NOTE = (
     "so printed holds the words read and review_id names the reading"
 )
 _CORRECTED_NOTE = (
-    "Rows whose value a named reader read on the page in place of the scan's words, so printed "
-    "holds those words, reading is corrected and review_id names the record"
+    "Rows whose value a named reader gave in place of the scan's words, so printed holds those "
+    "words, reading is corrected and review_id names the record"
+)
+_UNTESTED_NOTE = (
+    "Rows whose value a named reader gave in place of the scan's words, where each sum that reads "
+    "the cell holds with either, so printed holds those words, reading is untested and review_id "
+    "names the record"
 )
 
 

@@ -12,7 +12,7 @@ from typing import assert_never
 import pytest
 from packages.checkedtables.tests.ink import cell_refs
 from packages.datadesk.tests.fixtures.o3 import CANARY_RUN as O3_CANARY_RUN
-from tests.test_fy2008_cash_cells import OPEN, recorded
+from tests.test_fy2008_cash_cells import OPEN, UNTESTED, recorded, signed_cells
 from tests.test_p1_pages import fixture_page, stem
 from tests.test_positions_checks import repo
 from tests.test_positions_names import (
@@ -62,7 +62,12 @@ from checkedtables.cells import Amount, Cell
 from checkedtables.checks.dsl import ChildrenSum, Keys, RowSum, declare
 from checkedtables.checks.engine import CellKind, Outcome, Result, run_checks
 from checkedtables.lines import page_lines
-from checkedtables.records import CellReading, CorrectedReading, ReviewedReading
+from checkedtables.records import (
+    CellReading,
+    CorrectedReading,
+    ReviewedReading,
+    UntestedReading,
+)
 from checkedtables.refs import Box
 from checkedtables.table import RowKey, Table
 from checkedtables.text import normalize_space
@@ -279,13 +284,17 @@ def test_a_crop_that_misses_its_cell_is_refused() -> None:
 
 # P1's lines and rules of the three QCMR tables (shape 18 of docs/plans/step-08.md).
 LINE_KINDS = {
-    "null_reading": 7,
-    "corrected": 19,
+    "null_reading": 5,
+    "corrected": 22,
     "old_misread": 90,
     "same_value": 8,
     "withheld": 11,
 }
-LINE_READERS = {"agent haiku 2026-12-20": 117, "agent opus 2026-12-20": 18}
+LINE_READERS = {
+    "agent haiku 2026-12-20": 117,
+    "agent opus 2026-12-20": 18,
+    "agent astra 2026-12-22": 1,
+}
 OPUS_EDITIONS = frozenset({"qcmr:2007-09-30:none", "qcmr:2007-12-31:none"})
 # The sha256 of the key, old text, new text, read and reader of the 25 lines of the signed cells
 # that shape 6 of docs/plans/fy2008-cash.md keeps, at 69ad904.
@@ -330,13 +339,13 @@ def null_readings() -> dict[str, ReviewedReading]:
 
 
 def named_values() -> dict[str, CellReading]:
-    """The records whose value a named reader gives: a correction, or a signed reading."""
+    """The records whose value a named reader gives: a correction, an untested or signed reading."""
     signed = {cell.record_id for cell in recorded().values()}
     return {
         reading.id: reading
         for file in qcmr_repo().records.files
         for reading in file.readings
-        if isinstance(reading, CorrectedReading) or reading.id in signed
+        if isinstance(reading, CorrectedReading | UntestedReading) or reading.id in signed
     }
 
 
@@ -474,8 +483,17 @@ def test_a_corrected_line_stands_on_its_record() -> None:
             assert_line_claims(replace(line, **changed), held, None)
 
 
+def test_an_untested_cell_has_a_corrected_line_and_no_null_line() -> None:
+    lines = [line for line in cell_lines().values() if line.review in UNTESTED]
+    assert {line.review: (line.kind, line.new, line.value) for line in lines} == {
+        record: ("corrected", seen, Decimal(reading))
+        for record, (_, seen, reading) in UNTESTED.items()
+    }
+    assert len(lines) == len(UNTESTED)
+
+
 def test_the_lines_of_the_signed_cells_keep_their_blind_reads() -> None:
-    signed = {cell.record_id for cell in recorded().values()} | set(OPEN.values())
+    signed = {cell.record_id for cell in signed_cells().values()} | set(OPEN.values())
     reads = sorted(
         (*line.key, line.old, line.new, line.prints, line.read_by)
         for line in cell_lines().values()

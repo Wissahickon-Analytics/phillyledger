@@ -5,6 +5,7 @@ step 7 `blank_cells`. Each kind of record joins `RecordsFile` and `EditionRecord
 loader, at the step that writes the first record of the kind (design section 2.2). Step 7
 starts with `WordSourcePlan`, then `TablePages` joins with the turn of a scan's pages, and
 notes and readings join for the scans' cells, and corrections for FY2008 Q2's (decision 36).
+Untested readings join for the cash cells of FY2008 Q1 and Q2 (decision 51).
 The acknowledgments of a dataset's gate are kept
 apart, one `AcksFile` for each file of ``data/acks``, since no parse reads them.
 """
@@ -22,7 +23,12 @@ from checkedtables.kinds import Density, SourceKind
 from checkedtables.labels import Label
 from checkedtables.lines import PageLines
 from checkedtables.pages import PageRun
-from checkedtables.records import CellReading, CorrectedReading, ReviewedReading
+from checkedtables.records import (
+    CellReading,
+    CorrectedReading,
+    ReviewedReading,
+    UntestedReading,
+)
 from checkedtables.refs import Sha256
 from checkedtables.table import Finding, RowKey, RowKind, Severity, Table
 from datadesk.core.domain import Period
@@ -242,7 +248,7 @@ class RecordsFile:
     notes : tuple[EditionNote, ...]
         Its ``[[note]]`` tables, in file order.
     readings : tuple[CellReading, ...]
-        Its ``[[reading]]`` and ``[[correction]]`` tables, in file order.
+        Its ``[[reading]]``, ``[[correction]]`` and ``[[untested]]`` tables, in file order.
     """
 
     stem: str
@@ -283,7 +289,8 @@ class AcksFile:
 class EditionRecords:
     """The records of one file, gathered from every records file, which its parse should use.
 
-    Its readings hold the file's reviewed readings and corrections, which a parse applies alike.
+    Its readings hold the file's reviewed readings, corrections and untested readings, which a
+    parse applies alike.
     """
 
     word_sources: tuple[WordSourcePlan, ...]
@@ -292,7 +299,7 @@ class EditionRecords:
     readings: tuple[CellReading, ...] = ()
 
     def of_tables(self, tables: frozenset[str]) -> "EditionRecords":
-        """Keep the `TablePages`, notes, readings and corrections of these tables alone.
+        """Keep the `TablePages`, notes and readings of every kind of these tables alone.
 
         The word sources stay, since one holds for the whole file and every table reads it.
         """
@@ -351,7 +358,7 @@ def ocr_source(records: EditionRecords) -> WordSourcePlan | None:
 def unused_records(records: EditionRecords, used: frozenset[str]) -> tuple[Finding, ...]:
     """Return a BLOCK unused_record finding for each record whose id is not in `used`.
 
-    A reading or a correction is used when it changed a cell, and a note when a parser read it.
+    A reading of any kind is used when it changed a cell, and a note when a parser read it.
 
     A record passed in and not used blocks, like every record (design section 2.2). The finding
     names the record's file by its whole sha, so it stops that file's gate alone.
@@ -383,6 +390,8 @@ def _kind(reading: CellReading) -> str:
             return "reading"
         case CorrectedReading():
             return "correction"
+        case UntestedReading():
+            return "untested"
         case _:
             assert_never(reading)
 

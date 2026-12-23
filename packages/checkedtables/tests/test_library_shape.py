@@ -86,6 +86,18 @@ FIELD_SNAPSHOT: dict[str, tuple[str, ...]] = {
         "read_by",
         "read_on",
     ),
+    "UntestedReading": (
+        "id",
+        "doc_sha256",
+        "table",
+        "page",
+        "box",
+        "seen",
+        "reading",
+        "reason",
+        "read_by",
+        "read_on",
+    ),
     "EveryRow": (),
     "DashRule": ("id", "table", "columns", "rows", "meaning", "evidence"),
     "CellRecords": ("readings", "dash_rules", "confidence_floor", "pinned_floor"),
@@ -513,7 +525,7 @@ def test_closed_lists_are_pinned() -> None:
         "not_a_quarter_end",
         "unstaged",
     ]
-    assert [r.value for r in Reading] == ["direct", "reviewed", "corrected"]
+    assert [r.value for r in Reading] == ["direct", "reviewed", "corrected", "untested"]
     assert [v.value for v in Values] == ["any", "present", "absent"]
     assert [s.value for s in Style] == ["any", "bold", "not_bold"]
     assert [r.value for r in UnreadableReason] == [

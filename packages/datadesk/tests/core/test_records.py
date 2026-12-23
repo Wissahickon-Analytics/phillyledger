@@ -11,7 +11,7 @@ from checkedtables.kinds import Density, SourceKind, ValueKind
 from checkedtables.labels import Label
 from checkedtables.lines import PageLines, page_lines
 from checkedtables.pages import PageRun
-from checkedtables.records import CorrectedReading, ReviewedReading
+from checkedtables.records import CorrectedReading, ReviewedReading, UntestedReading
 from checkedtables.refs import Box, Sha256, WordRef
 from checkedtables.table import Column, Finding, Row, RowKey, RowKind, Severity, Table, TableId
 from checkedtables.testing import page_from_text
@@ -249,6 +249,33 @@ def test_an_unused_correction_is_an_unused_record() -> None:
     file = RecordsFile("qcmr_2007_12_31", (), (), (), (fix,))
     assert records_for(RepoRecords((file,)), SHA, DECEMBER).readings == (fix,)
     assert records_for(RepoRecords((file,)), OTHER, DECEMBER).readings == ()
+
+
+def test_an_unused_untested_reading_is_an_unused_record() -> None:
+    record = UntestedReading(
+        "u1",
+        SHA,
+        "qcmr_positions",
+        37,
+        Box(0, 0, 9, 9),
+        "63",
+        "53",
+        "ink",
+        "owner",
+        date(2026, 12, 21),
+    )
+    records = EditionRecords((), (), (), (READING, record))
+    unused = unused_records(records, frozenset({"r1"}))
+    assert [(f.severity, f.code, f.subject, f.message) for f in unused] == [
+        (
+            Severity.BLOCK,
+            "unused_record",
+            "aaaaaaaa:u1",
+            "no parse used the untested record u1",
+        )
+    ]
+    assert not match_acknowledgments(CheckReport((), unused), (), frozenset({SHA})).passed
+    assert unused_records(records, frozenset({"r1", "u1"})) == ()
 
 
 def test_the_ocr_source_is_the_scan_s_word_source_when_its_pages_are_declared() -> None:

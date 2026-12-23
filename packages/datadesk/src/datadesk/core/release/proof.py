@@ -33,7 +33,8 @@ class Proof(StrEnum):
         A value in a covered failure and in no open failure. It wins over a PASS.
     UNCHECKED
         Any other value: in no instance, only in MISSING_OPERAND instances, or in an open
-        failure and no PASS.
+        failure and no PASS. An untested value too, whatever reads it, since each sum that
+        reads it passes with the value OCR read as well (decision 51).
     """
 
     ARITHMETIC = "arithmetic"
@@ -131,7 +132,9 @@ def _proven(cell: Amount, passed: set[str], acked: set[str], failing: bool) -> C
     failing : bool
         Whether an open failure reads the cell, which keeps it from ACKNOWLEDGED.
     """
-    if acked and not failing:
+    if cell.reading is Reading.UNTESTED:
+        proof = Proof.UNCHECKED
+    elif acked and not failing:
         proof = Proof.ACKNOWLEDGED
     elif passed and cell.reading is Reading.DIRECT and cell.source is SourceKind.OCR:
         proof = Proof.OCR_ARITHMETIC

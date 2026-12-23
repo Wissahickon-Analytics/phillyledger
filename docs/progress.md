@@ -13,7 +13,7 @@ Every session reads this file first, so it stays short.
 | 5 | QCMR positions parser, registry, row schemas, column vocabulary | check passed | `step-05/a-raised-marks`, `step-05/b-cut`, `step-05/c-rows`, `step-05/d-registry`, `step-05/e-positions`, `step-05/f-vocabulary` | November 28, 2026, head `6848f2e`, run 46194041311 |
 | 6 | Checks, gate and release for positions (first release-quality dataset) | check passed; the store's contract suite ran on the release bucket on December 1, 2026, and release `2026.12.02` was published on December 2, 2026 | `step-06/a-check-dsl`, `step-06/b-engine`, `step-06/c-gate`, `step-06/d-check-all`, `step-06/e-release-rows`, `step-06/f-files`, `step-06/g-names`, `step-06/h-plan`, `step-06/i-release`, `step-06/j-cleanup` | December 2, 2026, head `b10dd07`, run 47025122204 |
 | 7 | Older QCMR positions | check passed; release `2026.12.11` was published on December 11, 2026, release `2026.12.12`, which adds FY2008 Q2, on December 12, 2026, and release `2026.12.15`, which gives its 40 blank cells their values, on December 15, 2026 | `step-07/a-archive`, `step-07/b-reader`, `step-07/c-text-editions`, `step-07/d-ocr`, `step-07/e-ocr-pages`, `step-07/f-scans`, `step-07/g-acks`, `step-07/h-names`, `step-07/i-release` | December 11, 2026, head `dafef61`, run 48902311527 |
-| 8 | Cash, O-2, O-3, `suggest` | check passed, without the two parts that decision 43 moves to the FY2007 reports and with the five FY2008 gates that decision 48 held, of which three still stop (Table O-2 of FY2008 Q1 and Q2, Table O-3 of FY2008 Q2); the stack landed on December 21, 2026, and release `2026.12.21`, the first with the three tables, was published the same day | `step-08/a-checks`, `step-08/b-obligations`, `step-08/c-personal-services`, `step-08/d-cash`, `step-08/e-series`, `step-08/f-ocr`, `step-08/g-scans`, `step-08/h-scans-o3`, `step-08/h2-fy2010-q4-cash`, `step-08/i-names`, `step-08/j-release`, `step-08/n-fy2008-cash` | December 20, 2026, head `7b83101`, run 50720274371 |
+| 8 | Cash, O-2, O-3, `suggest` | check passed, without the two parts that decision 43 moves to the FY2007 reports and with the five FY2008 gates that decision 48 held, of which three still stop (Table O-2 of FY2008 Q1 and Q2, Table O-3 of FY2008 Q2); the stack landed on December 21, 2026, and release `2026.12.21`, the first with the three tables, was published the same day | `step-08/a-checks`, `step-08/b-obligations`, `step-08/c-personal-services`, `step-08/d-cash`, `step-08/e-series`, `step-08/f-ocr`, `step-08/g-scans`, `step-08/h-scans-o3`, `step-08/h2-fy2010-q4-cash`, `step-08/i-names`, `step-08/j-release`, `step-08/n-fy2008-cash`, `step-08/o-untested-readings` | December 20, 2026, head `7b83101`, run 50720274371 |
 | 9 | Monthly City and School collections | not started | | |
 | 10 | Five tax families | not started | | |
 | 11 | Budget in Brief | not passed; one of its four tables, the obligation history, is in release `2026.12.14`, published on December 14, 2026 (`docs/plans/bib-obligation-history.md`) | | |
@@ -568,6 +568,20 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   text beside each. The other is P09, whose table is still held. The two changed values are P42,
   20,477,836, and P44, 110,066, in Table O-3. The release leaves out three gates: Table O-2 of
   FY2008 Q1 and Q2, and Table O-3 of FY2008 Q2.
+- **Release `2026.12.24`** (December 22, 2026), the first that holds readings no sum can test. The
+  owner got the three cells as crops, each in its printed row and enlarged beside clear digits of
+  its page, with what each reader said. Asked "May I publish release `2026.12.24` to the release
+  bucket, with 5.8, 17.6 and 27.6 each marked `untested`", he answered "Yea". `datadesk release
+  2026.12.24 --publish --accept-diff 843f7a59…` ran at `d63181e` on top of `2026.12.23` and printed
+  three values changed and nothing added or removed, then "released 2026.12.24: the pointer names
+  it". It took 520 seconds. Read back: the release bucket holds 17 files under
+  `releases/2026.12.24/`, `manifest.json` `3937dcf1`, `SHA256SUMS` `58720fcf` and three files for
+  each of five datasets, and `SHA256SUMS` agrees with their bytes. The archive bucket holds the same
+  bytes under `releases/2026.12.24/staged/`. `releases/latest.json` names `2026.12.24` and manifest
+  `3937dcf1`, and the eight earlier releases stay. The 12 files of P-1, Tables O-2 and O-3 and the
+  Budget in Brief are the bytes of `2026.12.23`. `qcmr_cash` holds 49,499 rows, as before, three of
+  them `untested` with the proof `unchecked` and the scan's text beside each. The release leaves out
+  the three gates that `2026.12.23` left out.
 - **The archive bucket from a worktree** (November 24, 2026, step 3, S3-E). The archive bucket
   on R2 holds the 76 QCMR reports from FY2008 Q1 to FY2026 Q4, each under
   `pdf/<sha[:2]>/<sha>.pdf`, and `index.jsonl` lists them. S7-A's run added the 56 before
@@ -882,6 +896,21 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   them. A correction now needs one passing check that refutes the scan's value and reads no other
   correction that needs a sum, and a text that reads as no number needs an exact pass or its kept
   digits. The two cash totals leave out a line that prints nothing, and a line no reader could read
-  stops them. Five cash cells keep null readings, and `docs/followups.md` says what each needs.
+  stops them. Three cash cells keep null readings, and `docs/followups.md` says what each needs.
   `core/checks/run.py` holds 377 lines (from 368), `checks/engine.py` 431 (270, from 427) and
   `core/tables/qcmr_cash.py` 730 (225, from 714).
+- **A signed reading that no sum can test** (December 22, 2026, decision 51,
+  `step-08/o-untested-readings`, `docs/plans/untested-readings.md`). An `[[untested]]` reads one
+  scanned number as another where every sum that reads the cell passes with either (design section
+  16.5). `refused_untested_readings` stops any other, and no correction is proven by a sum that
+  reads one. Its row has `reading = untested`, the scan's words in `printed` and the proof
+  `unchecked`. Three cash cells of FY2008 take one: Materials, Equipment in July of Q1 publishes
+  5.8, and in May of Q2 Other Governments-PICA publishes 27.6 and Locally Generated Non-tax 17.6.
+  Release `2026.12.24` holds them. 320 of the 323 gates pass, as before, and a pinned
+  sha256 holds what each of the three that stop prints: `HELD_GATES` in
+  `tests/test_obligations_checks.py` for Table O-2 and `O3_HELD_GATE` in
+  `tests/test_held_reports.py` for Table O-3. The plan of a held gate moves its own pin. Counted as
+  design section 12 counts, `core/checks/run.py` holds 447 lines (150, from 377), the kit's
+  `records.py` 278 (210, from 250), `core/release/plan.py` 347 (210, from 336) and
+  `shell/loaders/records.py` 291 (97, from 266). The kit size report prints 3,453 lines, from
+  3,420, against its budget of 3,800.

@@ -21,11 +21,15 @@ class Reading(StrEnum):
         Supplied by a `CorrectedReading`: a named reader's reading of a scanned cell's one
         number word or one glyph as another number, with the word's sign (decisions 36, 41 and
         49).
+    UNTESTED
+        Supplied by an `UntestedReading`: a named reader's reading of one scanned number as
+        another, which no sum on the page can tell from what the scan read (decision 51).
     """
 
     DIRECT = "direct"
     REVIEWED = "reviewed"
     CORRECTED = "corrected"
+    UNTESTED = "untested"
 
 
 @dataclass(frozen=True, slots=True)

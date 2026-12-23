@@ -69,6 +69,25 @@ def test_each_amount_gets_the_proof_of_the_checks_that_read_it() -> None:
     }
 
 
+def test_an_untested_cell_is_unchecked_and_keeps_its_check_ids() -> None:
+    cell = Amount(Decimal(4), "9", WORDS, SourceKind.OCR, Reading.UNTESTED, "u1")
+    held = table(
+        row("text", n("7"), n("3"), cell),
+        row("shared", n("9"), n("4"), cell),
+        row("alone", n("5"), BLANK, cell),
+        columns=COLUMNS,
+    )
+    report = run_checks([held], [declare("t", EXACT).add(SPLIT).add(MIRROR)])
+    gate = match_acknowledgments(report, (ack("a", expect(failure_of(report, "shared"))),), SCOPE)
+    proofs = proof_of(report, gate, [held])
+    assert {name: proofs[at(name, "other")] for name in ("text", "shared", "alone")} == {
+        "text": proven(Proof.UNCHECKED, ("split",)),
+        "shared": proven(Proof.UNCHECKED, ("mirror",), ("a",)),
+        "alone": proven(Proof.UNCHECKED),
+    }
+    assert proofs[at("text", "general")] == proven(Proof.ARITHMETIC, ("split",))
+
+
 def test_an_open_failure_proves_nothing_and_takes_nothing_from_a_pass() -> None:
     gate = match_acknowledgments(REPORT, (), SCOPE)
     proofs = proof_of(REPORT, gate, [TABLE])

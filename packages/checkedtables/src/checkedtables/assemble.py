@@ -16,6 +16,7 @@ from checkedtables.records import (
     DashRule,
     EveryRow,
     ReviewedReading,
+    UntestedReading,
     _finding,
     apply_reading,
     floored,
@@ -65,9 +66,9 @@ def assemble(
     names itself on the dash when that meaning is ZERO. Then `reading_for` looks for a reading
     of the cell among the words of its cut page, and `apply_reading` applies the one it finds.
     In a count column a reading with a point, and any reading but null of a cell that prints
-    two number words, is refused first (design section 16.2), and so is a correction whose
-    reading prints other decimals than its column declares, when the column declares them
-    (section 16.4). A cell that no reading accepts is
+    two number words, is refused first (design section 16.2), and so is a correction or an
+    untested reading that prints other decimals than its column declares, when the column
+    declares them (section 16.4). A cell that no reading accepts is
     as `floored` leaves it: one that reads as an `Amount`, a `Dash` or a `NotApplicable` and
     holds an OCR word under the records' floor is `Unreadable` with "low_confidence", whether
     no reading covers it or its reading is refused or stale (design section 8.3, F027, F028),
@@ -76,8 +77,8 @@ def assemble(
     Parameters
     ----------
     table_id : TableId
-        The table and its instance. A dash rule, a reading or a correction applies when its
-        table is the id's name.
+        The table and its instance. A dash rule or a record of a cell applies when its table is
+        the id's name.
     cut : CutPages
         The table's cut pages, from `cut_pages`.
     rows : Sequence[KeyedRow]
@@ -193,7 +194,7 @@ def _read(
     found: CellReading | Finding | None,
     records: CellRecords,
 ) -> _Step:
-    """Apply the reading or correction that `reading_for` found, or else the OCR confidence floor.
+    """Apply the record that `reading_for` found, or else the OCR confidence floor.
 
     A record that is refused or stale leaves the cell as the floor leaves it, so an OCR word
     under the floor never reads as a number without a record that applies (F028).
@@ -204,7 +205,7 @@ def _read(
             return _Step(floored(cell, words, floor, pinned_floor))
         case Finding():
             return _Step(floored(cell, words, floor, pinned_floor), (found,))
-        case ReviewedReading() | CorrectedReading():
+        case ReviewedReading() | CorrectedReading() | UntestedReading():
             refused = _count_refusal(cell, spec, found) or _decimals_refusal(spec, found)
             applied = apply_reading(cell, words, source, found) if refused is None else refused
             match applied:
@@ -238,13 +239,14 @@ def _count_refusal(cell: Cell, spec: ColumnSpec, reading: CellReading) -> Findin
 
 
 def _decimals_refusal(spec: ColumnSpec, reading: CellReading) -> Finding | None:
-    """Refuse a correction whose reading prints other decimals than its column declares.
+    """Refuse a named reader's number that prints other decimals than its column declares.
 
     A correction may change a point, so it reads only as many decimals as the column prints,
     and "12.037.221" reads as 12,037,221 alone where the column declares none (design section
-    16.4). A plain reading keeps its rule, under which no column format applies.
+    16.4). An untested reading is held to the same. A plain reading keeps its rule, under which
+    no column format applies.
     """
-    if not isinstance(reading, CorrectedReading) or spec.fmt.decimals is None:
+    if isinstance(reading, ReviewedReading) or spec.fmt.decimals is None:
         return None
     number = _read_number(reading.reading)
     if number is None or len(f"{number:f}".partition(".")[2]) == spec.fmt.decimals:

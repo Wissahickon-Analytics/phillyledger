@@ -380,9 +380,12 @@ def test_a_total_waits_for_a_line_no_reader_could_read() -> None:
             for result in results_of(built, checks):
                 if result.key.column in unread:
                     assert result.outcome is Outcome.MISSING_OPERAND, (edition, result.key)
+            waits = dict.fromkeys(check.columns, Outcome.MISSING_OPERAND)
+            assert len(waits) == 13, (edition, check.id)
             for line in lines:
-                outcomes = {r.outcome for r in results_of(with_unread(built, line), checks)}
-                assert outcomes == {Outcome.MISSING_OPERAND}, (edition, line.key)
+                results = results_of(with_unread(built, line), checks)
+                outcomes = {r.key.column: r.outcome for r in results}
+                assert outcomes == waits, (edition, line.key)
                 hidden[check.id] += 1
     assert hidden == {"disbursements_add_up": 230, "receipts_add_up": 192}
 

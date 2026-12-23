@@ -4616,7 +4616,7 @@ page = 71
 box = [546.71, 144.96, 558.49, 150.04]
 seen = "48.8"
 reading = "46.8"
-reason = "The crop shows 46.8, its 4 and its 6 joined by ink and the 6 with a closed top, where Textract read 48.8. As 46.8, the check lines_add_up of grid=revenue|line=total_current_revenue in m12 passes, 0.0 off under a bound of 0.55. With 48.8 it is 2.0 off and fails. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
+reason = "The crop does not settle the second digit, an 8 or a 6 with a closed top, joined to the 4 by ink. A blind reader and Textract both read 48.8. As 46.8, the check lines_add_up of grid=revenue|line=total_current_revenue in m12 passes, 0.0 off under a bound of 0.55. With 48.8 it is 2.0 off and fails. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
 read_by = "owner"
 read_on = 2026-12-21
 
@@ -4683,7 +4683,7 @@ page = 71
 box = [697.33, 149.67, 712.17, 154.75]
 seen = "780.0"
 reading = "790.0"
-reason = "The crop shows 790.0, its 9 joined to the first 0 by ink, where Textract read 780.0. As 790.0, the check budget_adds_total_and_accruals of grid=revenue|line=other_governments in budget passes, 0.0 off under a bound of 0.2. With 780.0 it is 10.0 off and fails. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
+reason = "The crop does not settle the second digit, an 8 or a 9, joined to the first 0 by ink. A blind reader and Textract both read 780.0. As 790.0, the check budget_adds_total_and_accruals of grid=revenue|line=other_governments in budget passes, 0.0 off under a bound of 0.2. With 780.0 it is 10.0 off and fails. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
 read_by = "owner"
 read_on = 2026-12-21
 
@@ -4816,7 +4816,7 @@ page = 71
 box = [692.86, 170.73, 711.50, 176.16]
 seen = "3.810.1"
 reading = "3,810.1"
-reason = "The crop shows 3.810.1 as drawn, under a rule: its first separator shows little or no tail, in a column that prints one decimal, and Textract read 3.810.1. As 3,810.1, the check budget_adds_total_and_accruals of grid=revenue|line=total_current_revenue in budget passes, 0.0 off under a bound of 0.2. The reading keeps every digit Textract read. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
+reason = "The crop does not settle the first separator, a point or a comma, under a rule, in a column that prints one decimal. A blind reader read 3,810.1 and Textract read 3.810.1. As 3,810.1, the check budget_adds_total_and_accruals of grid=revenue|line=total_current_revenue in budget passes, 0.0 off under a bound of 0.2. The reading keeps every digit Textract read. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
 read_by = "owner"
 read_on = 2026-12-21
 
@@ -5282,7 +5282,7 @@ box = [488.98, 281.83, 497.22, 286.67]
 source = "ocr"
 seen = "6.4"
 reading = "6.4"
-reason = "The crop shows 6.4, its first digit a 6 whose top ink closes, so that it could pass for an 8, as Textract read. No sum that reads it runs, since each misses another cell. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
+reason = "The crop shows 6.4, its first digit a 6 whose top ink closes, so that it could pass for an 8, as Textract read. As 6.4, the check months_add_to_total of grid=expense|line=materials_equipment in total passes, 0.0 off under a bound of 0.65. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
 
 [[reading]]
 id = "qcmr_2007_09_30_cash_expense_materials_equipment_m09"
@@ -5295,15 +5295,17 @@ seen = "6.9"
 reading = "6.9"
 reason = "The crop shows 6.9, its 6 and its 9 with loops that ink fills, as Textract read. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
 
-[[reading]]
+[[untested]]
 id = "qcmr_2007_09_30_cash_expense_materials_equipment_m01"
 doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
 table = "qcmr_cash_expense"
 page = 71
 box = [207.54, 282.75, 215.98, 287.73]
-source = "ocr"
 seen = "5.6"
-reason = "The scan prints a 5 and a digit so blurred that a blind reader could not read the 5 with certainty or tell 8 from 6. The crop cannot settle Textract's 5.6, and no passing exact check pins it."
+reading = "5.8"
+reason = "The crop does not settle the last digit, a 6 or an 8: Textract read 5.6, one blind reader 5.[68] and another 5.8. No sum tells 5.8 from 5.6. The check months_add_to_total of grid=expense|line=materials_equipment in total passes 0.0 off with 5.8 and 0.2 off with 5.6, under a bound of 0.65. The check classes_add_up of grid=expense|line=current_year_appropriation in m01 passes 0.0 off with 5.8 and 0.2 off with 5.6, under a bound of 0.55. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
+read_by = "owner"
+read_on = 2026-12-21
 
 [[reading]]
 id = "qcmr_2007_09_30_cash_expense_materials_equipment_m03"
@@ -5368,7 +5370,7 @@ page = 71
 box = [363.91, 289.07, 372.30, 294.02]
 seen = "8.3"
 reading = "6.3"
-reason = "The crop shows 6.3, its first digit a 6 whose top ink closes, where Textract read 8.3. As 6.3, the check classes_add_up of grid=expense|line=current_year_appropriation in m06 passes, 0.0 off under a bound of 0.55. With 8.3 it is 2.0 off and fails. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
+reason = "The crop does not settle the first digit, an 8 or a 6 whose top ink closes. A blind reader and Textract both read 8.3. As 6.3, the check classes_add_up of grid=expense|line=current_year_appropriation in m06 passes, 0.0 off under a bound of 0.55. With 8.3 it is 2.0 off and fails. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
 read_by = "owner"
 read_on = 2026-12-21
 

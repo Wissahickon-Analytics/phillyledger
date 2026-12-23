@@ -1,9 +1,9 @@
 from collections.abc import Sequence
-from dataclasses import replace
+from dataclasses import fields, replace
 from datetime import date
 from decimal import Decimal
 from string import digits
-from typing import Any
+from typing import Any, get_args
 
 import pytest
 from hypothesis import example, given
@@ -14,11 +14,13 @@ from checkedtables.columns import ColumnSpec, NumberFormat
 from checkedtables.kinds import DashMeaning, SourceKind, UnreadableReason, ValueKind
 from checkedtables.lex import digits_kept, lex_cell, transliteration_ok
 from checkedtables.records import (
+    CellReading,
     CellRecords,
     CorrectedReading,
     DashRule,
     EveryRow,
     ReviewedReading,
+    UntestedReading,
     apply_reading,
     correction_keeps_digits,
     floored,
@@ -784,6 +786,11 @@ def correction(
     return CorrectedReading(review, SHA, "t", PAGE, box, seen, reading, reason, "owner", day)
 
 
+def untested(seen: str, reading: str, held: Sequence[Word], review: str = "u1") -> UntestedReading:
+    made = correction(seen, reading, held, review)
+    return UntestedReading(*(getattr(made, field.name) for field in fields(made)))
+
+
 def corrected(text: str, reading: str, confidence: float = 100.0) -> object:
     page, cell_words = cash_row(text)
     low = tuple(replace(word, confidence=confidence) for word in cell_words)
@@ -965,7 +972,9 @@ def test_a_corrected_amount_tells_whether_it_keeps_its_digits() -> None:
     assert isinstance(direct, Amount)
     reviewed_cell = apply_reading(direct, cell_words, OCR, record("1,234", "1234", cell_words))
     assert isinstance(reviewed_cell, Amount)
-    for uncorrected in (direct, reviewed_cell):
+    untested_cell = apply_reading(direct, cell_words, OCR, untested("1,234", "1,284", cell_words))
+    assert isinstance(untested_cell, Amount)
+    for uncorrected in (direct, reviewed_cell, untested_cell):
         with pytest.raises(ValueError, match="corrected"):
             correction_keeps_digits(uncorrected)
 
@@ -990,3 +999,101 @@ def test_a_correction_needs_an_id_a_reason_and_a_reader() -> None:
         replace(made, doc_sha256="a" * 64)
     with pytest.raises(ValueError, match="c1"):
         CellRecords((made, replace(record("63", "63", cell_words), id="c1")), (), 95.0)
+
+
+def test_cell_reading_is_the_three_records() -> None:
+    assert get_args(CellReading) == (ReviewedReading, CorrectedReading, UntestedReading)
+    shapes = [
+        [(field.name, field.type) for field in fields(kind)]
+        for kind in (CorrectedReading, UntestedReading)
+    ]
+    assert shapes[0] == shapes[1]
+
+
+def test_an_untested_reading_gives_an_untested_amount() -> None:
+    for text, reading, value, seen, marks in (
+        ("5.6", "5.8", Decimal("5.8"), Decimal("5.6"), ()),
+        ("(5.6)\u2021", "(5.8)", Decimal("-5.8"), Decimal("-5.6"), ("\u2021",)),
+        ("5.6 *", "5.8", Decimal("5.8"), Decimal("5.6"), ("*",)),
+    ):
+        page, laid_out = cash_row(text)
+        cell_words = tuple(replace(word, confidence=77.3) for word in laid_out)
+        made = untested(text, reading, cell_words)
+        page_words = (page.words[0], *cell_words)
+        assert reading_for(cell_words, page_words, OCR, (made,)) == made, text
+        result = apply_reading(lex_cell(cell_words, CASH, OCR), cell_words, OCR, made)
+        refs = tuple(word.ref for word in cell_words)
+        assert result == Amount(value, text, refs, OCR, Reading.UNTESTED, "u1", marks), text
+        assert isinstance(result, Amount)
+        assert seen_value(result) == seen, text
+
+
+def test_an_untested_reading_is_refused_where_a_correction_is() -> None:
+    page, cell_words = cash_row("63")
+    refs = tuple(word.ref for word in cell_words)
+    cell = lex_cell(cell_words, COUNT, OCR)
+    made = untested("63", "53", cell_words)
+    for other in (
+        Blank(),
+        Dash("63", refs, DashMeaning.NO_VALUE),
+        NotApplicable("63", refs),
+        Text("63", refs),
+    ):
+        found = apply_reading(other, cell_words, OCR, made)
+        assert_finding(found, "reading_refused", "u1", kind="untested")
+    for reading in ("63", "-53", "(53)", "5B"):
+        found = apply_reading(cell, cell_words, OCR, untested("63", reading, cell_words))
+        assert_finding(found, "reading_refused", "u1", kind="untested")
+    for earlier, reading in ((corrected("63", "53"), "53"), (reviewed("63", "-63", COUNT), "53")):
+        assert isinstance(earlier, Amount)
+        found = apply_reading(earlier, cell_words, OCR, untested("63", reading, cell_words))
+        assert_finding(found, "reading_refused", "u1", kind="untested")
+    elsewhere = replace(made, box=Box(0.0, 0.0, 6.0, 12.0))
+    for stale in (untested("68", "58", cell_words), elsewhere):
+        found = apply_reading(cell, cell_words, OCR, stale)
+        assert_finding(found, "stale_reading", "u1", kind="untested")
+    found = reading_for(cell_words, page.words, OCR, (untested("63", "53", page.words),))
+    assert_finding(found, "stale_reading", "u1", kind="untested")
+    layer = page_from_text("Taxes 63", SHA, PAGE)
+    on_layer = untested("63", "53", layer.words[1:])
+    assert reading_for(layer.words[1:], layer.words, TEXT_LAYER, (on_layer,)) is None
+    layer_cell = lex_cell(layer.words[1:], COUNT, TEXT_LAYER)
+    found = apply_reading(layer_cell, layer.words[1:], TEXT_LAYER, on_layer)
+    assert_finding(found, "stale_reading", "u1", kind="untested")
+
+
+def test_an_unreadable_cell_takes_no_untested_reading() -> None:
+    for text, reading in (("6.3", "5.3"), ("63%", "53"), (".63", "53"), ("3.810.1", "3870.1")):
+        _, cell_words = cash_row(text)
+        cell = lex_cell(cell_words, COUNT, OCR)
+        assert isinstance(cell, Unreadable), text
+        applied = apply_reading(cell, cell_words, OCR, correction(text, reading, cell_words))
+        assert isinstance(applied, Amount), text
+        found = apply_reading(cell, cell_words, OCR, untested(text, reading, cell_words))
+        assert_finding(found, "reading_refused", "u1", kind="untested")
+
+
+def test_an_untested_reading_beside_another_record_of_its_cell_is_a_duplicate() -> None:
+    page, cell_words = cash_row("63")
+    made = untested("63", "53", cell_words)
+    for other in (
+        record("63", "63", cell_words, "z1"),
+        correction("63", "53", cell_words, "z1"),
+        untested("63", "58", cell_words, "z1"),
+    ):
+        for both in ((made, other), (other, made)):
+            found = reading_for(cell_words, page.words, OCR, both)
+            assert_finding(found, "duplicate_reading", "u1", kind="untested")
+            assert isinstance(found, Finding)
+            assert "u1" in found.message and "z1" in found.message
+
+
+def test_an_untested_reading_needs_an_id_a_reason_and_a_reader() -> None:
+    _, cell_words = cash_row("63")
+    made = untested("63", "53", cell_words)
+    for blank in BLANKS:
+        for field in ("id", "table", "reason", "read_by"):
+            with pytest.raises(ValueError, match="needs"):
+                replace(made, **{field: blank})
+    with pytest.raises(ValueError, match="Sha256"):
+        replace(made, doc_sha256="a" * 64)

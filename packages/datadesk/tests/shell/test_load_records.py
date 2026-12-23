@@ -7,7 +7,7 @@ import pytest
 from packages.datadesk.tests.core.editions import repo
 
 from checkedtables.kinds import SourceKind
-from checkedtables.records import CorrectedReading, ReviewedReading
+from checkedtables.records import CorrectedReading, ReviewedReading, UntestedReading
 from checkedtables.refs import Box, Sha256
 from checkedtables.table import RowKey, Severity, Table
 from checkedtables.words import Document
@@ -643,6 +643,54 @@ def test_a_correction_shares_no_id_with_a_reading() -> None:
     assert codes(load_records([(PATH, shared + FIX)], EMPTY, TABLES)) == [
         ("records_duplicate_id", "qcmr_2007_12_31_city_planning_commission_adopted_total")
     ]
+
+
+UNTESTED = FIX.replace("[[correction]]", "[[untested]]").replace(
+    "_city_planning_commission_adopted_total", "_city_council_adopted_total"
+)
+
+
+def test_load_records_reads_an_untested_table() -> None:
+    loaded = load_records([(PATH, SCAN + READ + FIX + UNTESTED)], EMPTY, TABLES)
+    record = UntestedReading(
+        "qcmr_2007_12_31_city_council_adopted_total",
+        CORRECTED.doc_sha256,
+        CORRECTED.table,
+        CORRECTED.page,
+        CORRECTED.box,
+        CORRECTED.seen,
+        CORRECTED.reading,
+        CORRECTED.reason,
+        CORRECTED.read_by,
+        CORRECTED.read_on,
+    )
+    assert loaded == RepoRecords(
+        (RecordsFile("qcmr_2007_12_31", (PLAN,), (), (), (REVIEWED, CORRECTED, record)),)
+    )
+    for text, code in (
+        (UNTESTED + 'source = "ocr"\n', "records_unknown_field"),
+        (UNTESTED.replace('read_by = "owner"\n', ""), "records_missing_field"),
+        (UNTESTED.replace("read_on = 2026-12-11\n", ""), "records_missing_field"),
+        (UNTESTED.replace('reading = "53"\n', ""), "records_missing_field"),
+        (UNTESTED.replace('read_by = "owner"', 'read_by = " "'), "records_bad_value"),
+    ):
+        found = codes(load_records([(PATH, text)], EMPTY, TABLES))
+        assert found == [(code, f"{PATH}:untested 1")]
+
+
+def test_an_untested_table_whose_seen_text_is_no_number_is_refused() -> None:
+    for seen, reading in (("3.810.1", "3870.1"), ("t", "0"), (".1,816,142", "1,816,142")):
+        fix = corrected_as(seen, reading)
+        assert isinstance(load_records([(PATH, fix)], EMPTY, TABLES), RepoRecords), seen
+        text = fix.replace("[[correction]]", "[[untested]]")
+        assert codes(load_records([(PATH, text)], EMPTY, TABLES)) == [
+            ("records_bad_value", f"{PATH}:untested 1")
+        ], seen
+    for seen, reading in (("63", "63"), ("63", "-53"), ("63", "5B")):
+        text = corrected_as(seen, reading).replace("[[correction]]", "[[untested]]")
+        assert codes(load_records([(PATH, text)], EMPTY, TABLES)) == [
+            ("records_bad_value", f"{PATH}:untested 1")
+        ], seen
 
 
 def fy2009_history() -> Table:

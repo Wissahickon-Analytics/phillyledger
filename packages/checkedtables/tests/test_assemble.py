@@ -29,6 +29,7 @@ from checkedtables.records import (
     DashRule,
     EveryRow,
     ReviewedReading,
+    UntestedReading,
 )
 from checkedtables.refs import Box, Sha256, WordRef
 from checkedtables.rows import RowDef, RowSchema, match_rows
@@ -493,6 +494,56 @@ def test_a_correction_prints_the_decimals_its_column_declares() -> None:
             assert "reading_refused" in codes(built), case
             assert not (isinstance(cell, Amount) and cell.reading is Reading.CORRECTED), case
             assert built.used == frozenset(), case
+
+
+def untested_cut(
+    decimals: int | None, text: str, read: str, confidence: float
+) -> tuple[CutPages, CellRecords]:
+    money = replace(ERA.columns[0], kind=ValueKind.MONEY, fmt=NumberFormat(decimals))
+    era = replace(ERA, columns=(money, *ERA.columns[1:]))
+    cut = cut_of(values("Parks", text, "3", "14", "4", "2"), confidence={text: confidence}, era=era)
+    box = Box.around(word.box for word in words_of(cut, text))
+    record = UntestedReading(
+        "u1", SHA, "staff", 3, box, text, read, "ink", "owner", date(2026, 12, 21)
+    )
+    return cut, CellRecords((record,), (), FLOOR)
+
+
+def test_an_untested_reading_gives_an_untested_amount() -> None:
+    for confidence in (100.0, 77.3):
+        cut, records = untested_cut(None, "5.6", "5.8", confidence)
+        built = assembled(cut, records)
+        assert "reading_refused" not in codes(built)
+        assert built.used == frozenset({"u1"})
+        assert first_cell(built) == Amount(
+            Decimal("5.8"), "5.6", refs(cut, 0, 0), SourceKind.OCR, Reading.UNTESTED, "u1"
+        )
+
+
+def test_an_untested_reading_is_refused_where_a_correction_is() -> None:
+    for decimals, text, read, applies in (
+        (1, "29.8", "29.6", True),
+        (1, "29.8", "298", False),
+        (0, "63", "53", True),
+        (0, "63", "5.3", False),
+        (None, "29.8", "298", True),
+    ):
+        cut, records = untested_cut(decimals, text, read, 100.0)
+        built = assembled(cut, records)
+        case = (decimals, text, read)
+        cell = first_cell(built)
+        assert isinstance(cell, Amount), case
+        assert cell.reading is (Reading.UNTESTED if applies else Reading.DIRECT), case
+        assert ("reading_refused" in codes(built)) is not applies, case
+        assert built.used == (frozenset({"u1"}) if applies else frozenset()), case
+
+
+def test_an_unreadable_cell_takes_no_untested_reading() -> None:
+    cut, records = untested_cut(None, "3.810.1", "3870.1", 100.0)
+    built = assembled(cut, records)
+    assert codes(built) == ["reading_refused", "unreadable_cell"]
+    assert isinstance(first_cell(built), Unreadable)
+    assert built.used == frozenset()
 
 
 def test_an_ocr_dash_under_the_floor_is_low_confidence_whatever_a_dash_rule_says() -> None:

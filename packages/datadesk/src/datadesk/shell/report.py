@@ -21,7 +21,12 @@ from PIL import Image, ImageDraw, ImageFont
 from checkedtables.checks.engine import Outcome
 from checkedtables.checks.report import render_text
 from checkedtables.lines import Line, group_lines
-from checkedtables.records import CellReading, CorrectedReading, ReviewedReading
+from checkedtables.records import (
+    CellReading,
+    CorrectedReading,
+    ReviewedReading,
+    UntestedReading,
+)
 from checkedtables.refs import Box, Sha256
 from checkedtables.words import Page
 from datadesk.core.checks.run import CheckedEdition
@@ -382,7 +387,7 @@ def reading_caption(reading: CellReading) -> str:
 
     A null reading prints ``null``, so a person sees that the cell publishes with no value. A
     correction prints ``corrected`` before its reading, then who read the page and on what day
-    (decision 36).
+    (decision 36), and an untested reading the same with ``untested`` (decision 51).
     """
     head = f"{reading.id} page {reading.page}: seen {reading.seen!r}"
     match reading:
@@ -391,14 +396,19 @@ def reading_caption(reading: CellReading) -> str:
         case ReviewedReading(reading=read):
             return f"{head} | reading {read}"
         case CorrectedReading():
-            reader = f"read by {reading.read_by} on {reading.read_on.isoformat()}"
-            return f"{head} | corrected {reading.reading} | {reader}"
+            return f"{head} | corrected {reading.reading} | {_reader(reading)}"
+        case UntestedReading():
+            return f"{head} | untested {reading.reading} | {_reader(reading)}"
         case _:
             assert_never(reading)
 
 
+def _reader(reading: CorrectedReading | UntestedReading) -> str:
+    return f"read by {reading.read_by} on {reading.read_on.isoformat()}"
+
+
 def reading_sheet(crops: Sequence[tuple[CellReading, bytes]]) -> bytes:
-    """Stack the crops of one edition's readings and corrections, each over its `reading_caption`.
+    """Stack the crops of one edition's records of cells, each over its `reading_caption`.
 
     The owner checks each reading against the crop above it before the release (decision 30).
     The sheet is as wide as the widest crop and its caption, on white.

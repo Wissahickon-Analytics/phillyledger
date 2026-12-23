@@ -25,7 +25,13 @@ from tests.test_bib_history_scans import (
 )
 from tests.test_positions_checks import checked_76
 from tests.test_positions_names import as_number, unique
-from tests.test_positions_release_plan import PINNED_76_DATA_FILES, manifest_of, seventy_six
+from tests.test_positions_release_plan import (
+    BLANK_NOTE,
+    CORRECTED_NOTE,
+    PINNED_76_DATA_FILES,
+    manifest_of,
+    seventy_six,
+)
 from tests.test_registry_data import versions
 from tests.test_release_plan import CHECKS_HEADER
 
@@ -250,3 +256,10 @@ def test_the_corrected_cell_is_the_owner_s_reading() -> None:
         record = corrections[row.review_id]
         assert (record.doc_sha256, record.page) == (sha, 73)
         assert (record.read_by, record.read_on) == ("owner", date(2026, 12, 14))
+
+
+def test_the_note_on_the_corrected_row_of_the_budget_in_brief() -> None:
+    (bib,) = [each for each in manifest_of(release()).datasets if each.id == DATASET]
+    counted = [note for note in bib.notes if note.startswith("Rows ")]
+    assert counted == [f"{BLANK_NOTE}: {BLANK_ROWS}.", f"{CORRECTED_NOTE}: 1."]
+    assert not [note for note in bib.notes if "read on the page" in note]
