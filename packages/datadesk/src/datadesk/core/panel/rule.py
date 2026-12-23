@@ -1,0 +1,636 @@
+"""The panel rule: the value that a scanned cell takes from its reads, and its grade.
+
+Design section 16.6, clauses 4 to 7, as docs/plans/panel-readings.md settles them. The candidates
+come from the reads alone. The checks and the other reports only choose among them, so no value
+comes from a sum (hard rule 4). The same reads, results and reports give the same decision in
+whatever order they come.
+
+`THRESHOLDS` is the setting that the rule decides at, and a test holds it to the one that
+`choose_thresholds` picks. Until the reads of every model are in, it is the strictest of the 32
+settings, and no score has picked it.
+"""
+
+from collections.abc import Collection, Mapping, Sequence
+from dataclasses import dataclass
+from decimal import Decimal
+from enum import StrEnum
+from itertools import product
+from types import MappingProxyType
+
+from checkedtables.cells import Amount, Reading
+from checkedtables.checks.dsl import CheckSet
+from checkedtables.checks.engine import Outcome, Result, run_checks
+from checkedtables.columns import ColumnSpec
+from checkedtables.kinds import SourceKind
+from checkedtables.refs import WordRef
+from checkedtables.table import RowKey, Table
+from datadesk.core.checks.run import (
+    CheckedEdition,
+    cells_read,
+    declared_checks,
+    unsure_cells,
+    with_cell,
+)
+from datadesk.core.checks.series import fixed_cells
+from datadesk.core.measures import Subject
+from datadesk.core.panel.cells import column_of
+from datadesk.core.panel.ink import VOTERS, GlyphVotes, is_digit_glyph, number_in, render_votes
+from datadesk.core.panel.reads import (
+    MOST_OPEN,
+    BlankRead,
+    CellName,
+    Glyphs,
+    NoValue,
+    PanelCell,
+    Reader,
+    parse_read,
+)
+from datadesk.core.parse_plan import CONFIDENCE_FLOOR
+from datadesk.core.records import EditionNote
+from datadesk.core.release.proof import CellAt
+
+
+class Machine(StrEnum):
+    """A read that no model gives: what OCR read in the cell, or the digit classifier's."""
+
+    SCAN = "scan"
+    INK = "ink"
+
+
+@dataclass(frozen=True, slots=True, order=True)
+class ModelRun:
+    """One of the times that a model read each cell."""
+
+    reader: Reader
+    run: int
+
+
+type Source = ModelRun | Machine
+type Read = Glyphs | BlankRead | NoValue
+
+
+@dataclass(frozen=True, slots=True)
+class CellReads:
+    """What the panel read in one cell, before `glyphs_of` tells what each read allows.
+
+    Attributes
+    ----------
+    models : Mapping[ModelRun, str]
+        The text of each model's read, as its read file holds it.
+    votes : tuple[GlyphVotes, ...] or None
+        The classifier's votes on each digit glyph of OCR's text, or None for no ink read.
+
+    Raises
+    ------
+    ValueError
+        When one of the three models has no read, since a rule of two models is not the one that
+        the owner approves.
+    """
+
+    models: Mapping[ModelRun, str]
+    votes: tuple[GlyphVotes, ...] | None
+
+    def __post_init__(self) -> None:
+        """Refuse reads that lack one of the three models."""
+        if lacking := [each for each in Reader if each not in {run.reader for run in self.models}]:
+            raise ValueError(f"the cell has no read of {', '.join(lacking)}")
+
+
+class AgreedReads(StrEnum):
+    """Which reads must each give a value, with no glyph open, for the reads to agree on it.
+
+    Every read of each model must. `ALL` asks OCR and the classifier too, `MODELS_INK` the
+    classifier and `MODELS_OCR` OCR. The members stand from the strictest to the least strict,
+    the order that breaks a tie of two settings.
+    """
+
+    ALL = "all"
+    MODELS_INK = "models_ink"
+    MODELS_OCR = "models_ocr"
+    MODELS = "models"
+
+
+class InkUse(StrEnum):
+    """What the digit classifier does besides ranking the candidates of an uncertain cell.
+
+    The members stand from the strictest to the least strict, as those of `AgreedReads` do.
+
+    Attributes
+    ----------
+    RANK
+        Nothing else. It is no read, so a setting that asks for its read agrees no value by reads.
+    BEST
+        Its best digit at each glyph is one more read.
+    OPEN_3, OPEN_2
+        That read also leaves a glyph open, to each other digit that has three, or two, of the
+        nine votes.
+    """
+
+    RANK = "rank"
+    BEST = "best"
+    OPEN_3 = "open_3"
+    OPEN_2 = "open_2"
+
+
+@dataclass(frozen=True, slots=True)
+class Thresholds:
+    """One setting of the rule: what `agreed` asks, and what the classifier may do.
+
+    Attributes
+    ----------
+    agreed_reads : AgreedReads
+        The reads that must each give a value for the reads to agree on it.
+    reports : int
+        How many other reports must print a value for them to support it, 1 or 2.
+    ink : InkUse
+        What the classifier does besides ranking.
+    """
+
+    agreed_reads: AgreedReads
+    reports: int
+    ink: InkUse
+
+
+THRESHOLDS = Thresholds(AgreedReads.ALL, 2, InkUse.RANK)
+
+_FAILS = frozenset({Outcome.FAIL, Outcome.MISSING_TOTAL})
+_ASKED = MappingProxyType(
+    {
+        AgreedReads.ALL: frozenset(Machine),
+        AgreedReads.MODELS_INK: frozenset({Machine.INK}),
+        AgreedReads.MODELS_OCR: frozenset({Machine.SCAN}),
+        AgreedReads.MODELS: frozenset[Machine](),
+    }
+)
+_FOUND = MappingProxyType(
+    {
+        Outcome.PASS: "passes",
+        Outcome.FAIL: "fails",
+        Outcome.MISSING_TOTAL: "fails for want of a printed total",
+        Outcome.MISSING_OPERAND: "misses an operand",
+    }
+)
+_OPENS_AT = MappingProxyType({InkUse.BEST: VOTERS, InkUse.OPEN_3: 3, InkUse.OPEN_2: 2})
+
+
+@dataclass(frozen=True, slots=True)
+class Candidate:
+    """A value that the reads allow for a cell, with the reads that allow it.
+
+    Attributes
+    ----------
+    value : Decimal
+        The number, in the fewest decimals that a read gives it. 23.60 and 23.6 are one value.
+    given : frozenset[Source]
+        The reads that give it with no glyph open.
+    fits : frozenset[Source]
+        Those reads, and each that it fits at every glyph but the open ones.
+    """
+
+    value: Decimal
+    given: frozenset[Source]
+    fits: frozenset[Source]
+
+
+def glyphs_of(cell: PanelCell, reads: CellReads, ink: InkUse) -> dict[Source, Read]:
+    """Return each read of a cell, glyph by glyph: the models', OCR's and the classifier's.
+
+    OCR's read is the text of its words as `lex_cell` would read them, so a letter that it took
+    for a digit gives no value. The classifier names the digits alone and keeps OCR's marks. It
+    has no read at `InkUse.RANK`.
+    """
+    found: dict[Source, Read] = {run: parse_read(text) for run, text in reads.models.items()}
+    found[Machine.SCAN] = Glyphs(tuple(cell.seen))
+    if ink is not InkUse.RANK:
+        found[Machine.INK] = _ink_glyphs(cell.seen, reads.votes, _OPENS_AT[ink])
+    return found
+
+
+def _ink_glyphs(seen: str, votes: tuple[GlyphVotes, ...] | None, opens_at: int) -> Read:
+    """Put the digits that the votes allow at each digit glyph of OCR's text.
+
+    A glyph stays open to each digit but the best that has `opens_at` votes. No second digit has
+    all nine, so `InkUse.BEST` leaves none open.
+    """
+    if votes is None or len(votes) != sum(map(is_digit_glyph, seen)):
+        return NoValue(render_votes(votes))
+    allowed = iter(
+        "".join((best.digit, *(vote.digit for vote in others if vote.count >= opens_at)))
+        for best, *others in (each.votes for each in votes)
+    )
+    options = tuple(next(allowed) if is_digit_glyph(mark) else mark for mark in seen)
+    if sum(len(each) > 1 for each in options) > MOST_OPEN:
+        return NoValue(render_votes(votes))
+    return Glyphs(options)
+
+
+def candidates(reads: Mapping[Source, Read], column: ColumnSpec) -> tuple[Candidate, ...]:
+    """Return every value that a read of the cell gives or allows, from the least up.
+
+    A value is a candidate when a read gives it, or when it fits a read at every glyph but the
+    ones that read leaves open, and it reads as one number of the column. The function is given no
+    check result, so no sum can add a candidate or open a glyph.
+    """
+    allowed = {source: _values(read, column) for source, read in reads.items()}
+    closed = {
+        source
+        for source, read in reads.items()
+        if isinstance(read, Glyphs) and all(len(each) == 1 for each in read.options)
+    }
+    longest_first = sorted(
+        (value for values in allowed.values() for value in values),
+        key=lambda value: len(str(value)),
+        reverse=True,
+    )
+    shortest = {value: value for value in longest_first}
+    found = []
+    for value in sorted(shortest.values()):
+        fits = frozenset(source for source, values in allowed.items() if value in values)
+        found.append(Candidate(value, fits & closed, fits))
+    return tuple(found)
+
+
+def _values(read: Read, column: ColumnSpec) -> frozenset[Decimal]:
+    """Return each number of the column that one read gives or fits."""
+    if not isinstance(read, Glyphs):
+        return frozenset()
+    numbers = (number_in("".join(glyphs), column) for glyphs in product(*read.options))
+    return frozenset(number for number in numbers if number is not None)
+
+
+@dataclass(frozen=True, slots=True)
+class Sums:
+    """The checks of one edition, to run again with a candidate in a cell.
+
+    Attributes
+    ----------
+    tables : tuple[Table, ...]
+        The edition's tables as its records leave them.
+    checks : tuple[CheckSet, ...]
+        Every check that `check_all` runs on them.
+    unsure : frozenset[CellAt]
+        The cells that no proof may lean on, as `unsure_cells` tells them.
+    """
+
+    tables: tuple[Table, ...]
+    checks: tuple[CheckSet, ...]
+    unsure: frozenset[CellAt]
+
+
+def sums_of(edition: CheckedEdition) -> Sums:
+    """Return the checks of a checked edition with its tables and its unsure cells."""
+    return Sums(
+        tuple(table for document in edition.parsed for table in document.tables),
+        declared_checks(edition.parsed, edition.version.edition.period),
+        unsure_cells(edition),
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class Tried:
+    """One result that reads the cell, evaluated with a candidate in the cell's place.
+
+    Attributes
+    ----------
+    result : Result
+        What the check found.
+    beside : frozenset[CellAt]
+        The other cells it reads that are unsure. A pass beside one proves nothing.
+    """
+
+    result: Result
+    beside: frozenset[CellAt]
+
+
+def try_candidates(
+    sums: Sums, at: CellAt, found: Sequence[Candidate]
+) -> dict[Candidate, tuple[Tried, ...]]:
+    """Evaluate every result that reads a cell with each candidate in its place, one at a time.
+
+    Every other cell stays as the edition has it, so a sum that reads another cell with no value
+    misses an operand and passes for no candidate. A check reads no words, so the value stands in
+    the cell on a word of its file that no check looks at.
+    """
+    word = WordRef(sums.tables[0].doc_sha256, 1, 0)
+    tried: dict[Candidate, tuple[Tried, ...]] = {}
+    for each in found:
+        cell = Amount(each.value, str(each.value), (word,), SourceKind.OCR)
+        swapped = tuple(with_cell(table, at, cell) for table in sums.tables)
+        tried[each] = tuple(
+            Tried(result, (read & sums.unsure) - {at})
+            for result in run_checks(swapped, sums.checks).results
+            if at in (read := cells_read(result))
+        )
+    return tried
+
+
+def other_reports(
+    checked: Sequence[CheckedEdition],
+    notes: Sequence[EditionNote],
+    cells: Collection[CellName],
+) -> dict[CellName, tuple[tuple[str, Decimal], ...]]:
+    """Return, for each cell, the other editions that print its figure in sure words.
+
+    A figure is a table, a row key and a `Subject` that no later edition restates (section 6.4). It
+    comes from the cell's row and column, so a cell with no value is matched too. An edition
+    counts when it prints the figure in a cell read direct, from a text layer or from words that are
+    each at or over the floor, whether or not its gate holds it. It counts once for each value it
+    prints, and the cell's own edition never counts.
+
+    Returns
+    -------
+    dict[CellName, tuple[tuple[str, Decimal], ...]]
+        The id of each such edition with the value it prints, sorted, for every cell of `cells`.
+    """
+    figure: dict[CellName, tuple[str, tuple[str, str, Subject]]] = {}
+    printed: dict[tuple[str, str, Subject], set[tuple[str, Decimal]]] = {}
+    for edition in checked:
+        edition_id = edition.version.edition.id()
+        for document in edition.parsed:
+            faint = {
+                word.ref
+                for page in document.doc.pages
+                for word in page.words
+                if word.confidence is not None and word.confidence < CONFIDENCE_FLOOR
+            }
+            for table in document.tables:
+                for row, column, cell, subject in fixed_cells(edition.version, table, notes):
+                    name = CellName(table.doc_sha256, str(table.id), str(row.key), column)
+                    same = (name.table, name.row_key, subject)
+                    if name in cells:
+                        figure[name] = (edition_id, same)
+                    if (
+                        isinstance(cell, Amount)
+                        and cell.reading is Reading.DIRECT
+                        and faint.isdisjoint(cell.words)
+                    ):
+                        printed.setdefault(same, set()).add((edition_id, cell.printed))
+    found: dict[CellName, tuple[tuple[str, Decimal], ...]] = dict.fromkeys(cells, ())
+    for name, (own, same) in figure.items():
+        found[name] = tuple(sorted(each for each in printed.get(same, ()) if each[0] != own))
+    return found
+
+
+class Grade(StrEnum):
+    """How sure the rule is of a cell's value, as clause 6 of section 16.6 states each grade.
+
+    In the first two no result that reads the cell fails with the value.
+
+    Attributes
+    ----------
+    PROVEN
+        One passing sum reads the cell, leans on no other unsure cell, and allows no other
+        candidate.
+    AGREED
+        One candidate alone has the support of enough other reports, or of every read asked.
+    UNCERTAIN
+        Neither. The value is the candidate that ranks first.
+    """
+
+    PROVEN = "proven"
+    AGREED = "agreed"
+    UNCERTAIN = "uncertain"
+
+
+@dataclass(frozen=True, slots=True)
+class Weighed:
+    """A candidate with the evidence that grades and ranks it.
+
+    Attributes
+    ----------
+    candidate : Candidate
+        The value and the reads that allow it.
+    tried : tuple[Tried, ...]
+        Each result that reads the cell, with this value in it.
+    reports : tuple[str, ...]
+        The ids of the other editions that print the value, sorted.
+    votes : int
+        The classifier's votes for the value's digits, added over the glyphs. 0 when it has no ink
+        read, or when the value has another count of digits.
+    """
+
+    candidate: Candidate
+    tried: tuple[Tried, ...]
+    reports: tuple[str, ...]
+    votes: int
+
+    @property
+    def fails(self) -> bool:
+        """Whether a result that reads the cell, of any severity, fails with the value."""
+        return any(each.result.outcome in _FAILS for each in self.tried)
+
+
+@dataclass(frozen=True, slots=True)
+class Decided:
+    """The value that the rule gives a cell, its grade and every other candidate.
+
+    Attributes
+    ----------
+    ranked : tuple[Weighed, ...]
+        The cell's value, then the other candidates in the order that ranks an uncertain cell.
+    """
+
+    cell: PanelCell
+    reads: CellReads
+    grade: Grade
+    ranked: tuple[Weighed, ...]
+
+    @property
+    def value(self) -> Decimal:
+        """The value the cell takes."""
+        return self.ranked[0].candidate.value
+
+
+@dataclass(frozen=True, slots=True)
+class NoCandidate:
+    """A cell that no read gives a value, so it stays blank and takes no grade."""
+
+    cell: PanelCell
+    reads: CellReads
+
+
+type Decision = Decided | NoCandidate
+
+
+def decide(
+    cell: PanelCell,
+    reads: CellReads,
+    results_by_candidate: Mapping[Candidate, Sequence[Tried]],
+    other_reports: Sequence[tuple[str, Decimal]],
+    thresholds: Thresholds,
+) -> Decision:
+    """Give a cell its value and the first grade that holds.
+
+    Parameters
+    ----------
+    results_by_candidate : Mapping[Candidate, Sequence[Tried]]
+        Every candidate of the cell at `thresholds`, each with what `try_candidates` gives, or
+        with no result for a cell that is scored.
+    other_reports : Sequence[tuple[str, Decimal]]
+        The other editions that print the cell's figure, each with the value it prints.
+    """
+    weighed = [
+        Weighed(
+            candidate,
+            tuple(tried),
+            tuple(sorted({report for report, value in other_reports if value == candidate.value})),
+            _votes_for(candidate.value, reads.votes),
+        )
+        for candidate, tried in results_by_candidate.items()
+    ]
+    if not weighed:
+        return NoCandidate(cell, reads)
+    ranked = sorted(weighed, key=_rank)
+    asked = frozenset(reads.models) | _ASKED[thresholds.agreed_reads]
+    proven = [each for each in ranked if _stands_alone(each, ranked)]
+    backed = [
+        each
+        for each in ranked
+        if len(each.reports) >= thresholds.reports or asked <= each.candidate.given
+    ]
+    if len(proven) == 1:
+        grade, first = Grade.PROVEN, proven[0]
+    elif len(backed) == 1 and not backed[0].fails:
+        grade, first = Grade.AGREED, backed[0]
+    else:
+        grade, first = Grade.UNCERTAIN, ranked[0]
+    return Decided(cell, reads, grade, (first, *(each for each in ranked if each is not first)))
+
+
+def _stands_alone(own: Weighed, every: Sequence[Weighed]) -> bool:
+    """Return whether one passing sum proves a candidate, as clause 6 of section 16.6 asks.
+
+    A pass under a tolerance proves it only against another candidate, and only when the sum fails
+    with each other one. So the two July cells that pass with a 6 or an 8 stay unproven.
+    """
+    if own.fails:
+        return False
+    failed = [
+        {each.result.key for each in other.tried if each.result.outcome in _FAILS}
+        for other in every
+        if other is not own
+    ]
+    return any(
+        each.result.outcome is Outcome.PASS
+        and not each.beside
+        and (
+            each.result.bound == 0
+            or (bool(failed) and all(each.result.key in keys for keys in failed))
+        )
+        for each in own.tried
+    )
+
+
+def _rank(each: Weighed) -> tuple[object, ...]:
+    """Order the candidates of an uncertain cell, the first one first (shape 7 of the plan)."""
+    return (
+        -sum(tried.result.outcome is Outcome.PASS for tried in each.tried),
+        -len(each.reports),
+        -sum(isinstance(source, ModelRun) for source in each.candidate.fits),
+        -each.votes,
+        Machine.SCAN not in each.candidate.given,
+        each.candidate.value,
+    )
+
+
+def _votes_for(value: Decimal, votes: tuple[GlyphVotes, ...] | None) -> int:
+    """Return the classifier's votes for a value's digits, added over the glyphs."""
+    digits = [glyph for glyph in f"{value:f}" if glyph.isdigit()]
+    if votes is None or len(votes) != len(digits):
+        return 0
+    return sum(
+        vote.count
+        for digit, each in zip(digits, votes, strict=True)
+        for vote in each.votes
+        if vote.digit == digit
+    )
+
+
+def decide_cells(
+    checked: Sequence[CheckedEdition],
+    notes: Sequence[EditionNote],
+    cells: Mapping[PanelCell, CellReads],
+    thresholds: Thresholds,
+) -> tuple[Decision, ...]:
+    """Decide each cell with the sums and the other reports of the checked editions.
+
+    Parameters
+    ----------
+    checked : Sequence[CheckedEdition]
+        Every edition that `check_all` gives, those that print none of the cells included, since
+        they are the other reports.
+
+    Returns
+    -------
+    tuple[Decision, ...]
+        One for each cell, in the order of `cells`.
+
+    Raises
+    ------
+    KeyError
+        When no edition of `checked` prints a cell.
+    """
+    reports = other_reports(checked, notes, frozenset(cell.name for cell in cells))
+    decided: dict[PanelCell, Decision] = {}
+    for edition in checked:
+        tables = {
+            (table.doc_sha256, str(table.id)): table.id
+            for document in edition.parsed
+            for table in document.tables
+        }
+        own = [each for each in cells if (each.name.doc_sha256, each.name.table) in tables]
+        if not own:
+            continue
+        sums = sums_of(edition)
+        for cell in own:
+            name, reads = cell.name, cells[cell]
+            at = (tables[name.doc_sha256, name.table], RowKey.parse(name.row_key), name.column)
+            found = candidates(glyphs_of(cell, reads, thresholds.ink), column_of(name))
+            results = try_candidates(sums, at, found)
+            decided[cell] = decide(cell, reads, results, reports[name], thresholds)
+    return tuple(decided[cell] for cell in cells)
+
+
+def write_reason(decision: Decided) -> str:
+    """Say in words why a cell has its value and its grade, from the decision alone (clause 7).
+
+    It names each read as the read files hold it, then each candidate with every result that reads
+    the cell and every other report that prints it.
+    """
+    reads = decision.reads
+    texts = [
+        [text for run, text in sorted(reads.models.items()) if run.reader is reader]
+        for reader in Reader
+    ]
+    by_model = [f"{reader} {_listed(own)}" for reader, own in zip(Reader, texts, strict=True)]
+    ink = "no read of the classifier"
+    if reads.votes is not None:
+        ink = f"the classifier's votes {render_votes(reads.votes)}"
+    return " ".join(
+        (
+            f"The panel rule reads {decision.value} and grades it {decision.grade}.",
+            f"The reads are {_listed((*by_model, f'OCR {decision.cell.seen}', ink))}.",
+            *(_evidence_for(each) for each in decision.ranked),
+        )
+    )
+
+
+def _evidence_for(each: Weighed) -> str:
+    """Return the sentence on one candidate: its results, then the reports that print it."""
+    results = [_told(tried) for tried in each.tried] or ["no sum reads the cell"]
+    reports = [f"{report} prints it" for report in each.reports]
+    return f"With {each.candidate.value}, {_listed((*results, *reports))}."
+
+
+def _told(tried: Tried) -> str:
+    """Say which result this is and what it found, and whether an unsure cell sits beside."""
+    result = tried.result
+    beside = " beside an unsure cell" if tried.beside else ""
+    where = f"{result.key.check_id} of {result.total.row} in {result.total.column}"
+    return f"{where} {_FOUND[result.outcome]}{beside}"
+
+
+def _listed(parts: Sequence[str]) -> str:
+    """Join parts with commas and a last "and"."""
+    *first, last = parts
+    return f"{', '.join(first)} and {last}" if first else last

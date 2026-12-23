@@ -5,34 +5,13 @@ from decimal import Decimal
 from re import compile
 
 import pytest
-from datadesk.core.panel.rule import (
-    AgreedReads,
-    Candidate,
-    CellReads,
-    Decided,
-    Decision,
-    Grade,
-    InkUse,
-    Machine,
-    ModelRun,
-    NoCandidate,
-    Sums,
-    Thresholds,
-    Tried,
-    candidates,
-    decide,
-    glyphs_of,
-    other_reports,
-    try_candidates,
-    write_reason,
-)
 from hypothesis import example, given
 from hypothesis import strategies as st
 from packages.checkedtables.tests.built import BLANK, T, key, n, root, row, table
 
 from checkedtables.cells import Amount, Cell, Reading, Unreadable
 from checkedtables.checks.acks import Gate
-from checkedtables.checks.dsl import EXACT, ChildrenSum, Keys, Kinds, PerOperand, RowSum, declare
+from checkedtables.checks.dsl import EXACT, ChildrenSum, Kinds, PerOperand, RowSum, declare
 from checkedtables.checks.engine import (
     CellKind,
     CheckReport,
@@ -53,6 +32,29 @@ from datadesk.core.domain import DocumentVersion, EditionKey, Period
 from datadesk.core.panel.cells import column_of
 from datadesk.core.panel.ink import parse_votes
 from datadesk.core.panel.reads import RUNS, CellName, PanelCell, Reader, parse_read
+from datadesk.core.panel.rule import (
+    AgreedReads,
+    Candidate,
+    CellReads,
+    Decided,
+    Decision,
+    Grade,
+    InkUse,
+    Machine,
+    ModelRun,
+    NoCandidate,
+    Read,
+    Source,
+    Sums,
+    Thresholds,
+    Tried,
+    candidates,
+    decide,
+    glyphs_of,
+    other_reports,
+    try_candidates,
+    write_reason,
+)
 from datadesk.core.tables.catalog import entry
 
 SHA = Sha256("a" * 64)
@@ -106,9 +108,15 @@ def tried(
     severity: Severity = Severity.BLOCK,
     beside: bool = False,
 ) -> Tried:
-    own = Operand(T, key("own"), "total", 1, None, CellKind.AMOUNT, None)
+    total = Operand(T, key("root"), "total", 1, None, CellKind.AMOUNT, None)
     result = Result(
-        FailureKey(SHA, check, T, key("root"), "total"), outcome, None, D(bound), own, (), severity
+        FailureKey(SHA, check, T, key("root"), "total"),
+        outcome,
+        None,
+        D(bound),
+        total,
+        (),
+        severity,
     )
     return Tried(result, frozenset({(T, key("b"), "total")}) if beside else frozenset())
 
@@ -169,7 +177,9 @@ def test_the_candidates_are_every_value_that_fits_a_read_and_no_other(
     written: list[list[str]],
 ) -> None:
     texts = ["".join(each if len(each) == 1 else f"[{each}]" for each in read) for read in written]
-    given = {run: parse_read(text) for run, text in zip(RUNS_OF_ALL, texts, strict=False)}
+    given: dict[Source, Read] = {
+        run: parse_read(text) for run, text in zip(RUNS_OF_ALL, texts, strict=False)
+    }
     found = candidates(given, MONTH)
     fitting = [
         (run, all(len(each) == 1 for each in read), spelled(read))
@@ -183,16 +193,18 @@ def test_the_candidates_are_every_value_that_fits_a_read_and_no_other(
 
 
 def test_a_blank_read_and_a_text_that_is_no_number_of_the_column_give_no_candidate() -> None:
-    given = {
+    given: dict[Source, Read] = {
         run: parse_read(text)
-        for run, text in zip(RUNS_OF_ALL, ("blank", "12.5", "1,23", "it says 4", "1,250"))
+        for run, text in zip(
+            RUNS_OF_ALL, ("blank", "12.5", "1,23", "it says 4", "1,250"), strict=False
+        )
     }
     assert [each.value for each in candidates(given, WHOLE)] == [1250]
 
 
 def test_one_number_at_two_counts_of_decimals_is_one_candidate() -> None:
     for texts in (("23.60", "23.6"), ("23.6", "23.60")):
-        given = dict(zip(RUNS_OF_ALL, map(parse_read, texts), strict=False))
+        given: dict[Source, Read] = dict(zip(RUNS_OF_ALL, map(parse_read, texts), strict=False))
         assert [str(each.value) for each in candidates(given, MONTH)] == ["23.6"]
 
 
@@ -231,9 +243,7 @@ def test_no_check_result_changes_the_candidates(total: str) -> None:
 
 
 def test_each_result_that_reads_the_cell_runs_with_each_candidate() -> None:
-    adds_up = RowSum(
-        "adds_up", Keys((key("own"), key("a"))), "total", ("general", "other"), None, Severity.WARN
-    )
+    adds_up = RowSum("adds_up", "total", ("general", "other"), severity=Severity.WARN)
     rounds = ChildrenSum("rounds", Kinds((RowKind.TOTAL,)), ("general",), tolerance=ROUNDED)
     rows = (
         root(n("30"), n("10"), BLANK),
@@ -241,7 +251,7 @@ def test_each_result_that_reads_the_cell_runs_with_each_candidate() -> None:
         row("own", n("9"), unread("6"), n("1")),
     )
     unsure = frozenset({(T, key("a"), "general"), AT})
-    checks = (declare(T.name, EXACT).add(ADDS, adds_up, rounds),)
+    checks = (declare(T.name, EXACT).add(ADDS).add(adds_up).add(rounds),)
     found = found_in("6", reads("[68]"))
     results = try_candidates(Sums((table(*rows),), checks, unsure), AT, found)
     assert list(results) == list(found)
