@@ -129,14 +129,16 @@ piece lands.
 ```
 
 - The session is the run's root. It writes each plan and reads each diff through a Fable
-  delegate, builds through Opus owners, and has Codex review each plan and verify each pull
-  request. It publishes each release and lands each pull request itself.
+  delegate, builds through Opus owners, and has Codex review each full-track plan and verify
+  each pull request. It publishes each release and lands each pull request itself.
 - It asks you nothing but the seven stops. Each other question becomes a call that the digest
   lists, and you overturn one by saying so in any session.
 - A message from you stops or redirects it at once. To change the order, edit `docs/queue.md`
   or tell the root.
 - A run that ends early leaves its state where a new run finds it: the queue's State column,
-  the open pull requests and `releases/latest.json`. Start a new run with the same prompt.
+  the open pull requests and `releases/latest.json`. Before it publishes, the root writes the
+  head and the diff's sha into the pull request's text, so a new run can tell a piece that
+  published and did not land. Start a new run with the same prompt.
 - The root runs one heavy job at a time, so a piece takes hours.
 
 ## Known gaps in Claude Code

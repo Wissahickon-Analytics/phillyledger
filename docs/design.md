@@ -4351,8 +4351,10 @@ does (section 9), and it reads the working directory inside the part it catches,
 one prints its traceback through `hide_keys`. No image goes in git.
 
 `datadesk readings <folder>` draws the sheets that the owner checks before a release that holds
-reviewed readings (decision 30, step 7 shape 11). `readings_command(store, pdf, root, *,
-folder)` stops with `ReadingsStopped` before it reads any PDF for a checkout it cannot read and
+reviewed readings (decision 30, step 7 shape 11). A run under the standing go draws them and
+names them in its digest, and its release does not wait for his check (decision 53). Once the
+panel piece is released, a reading of the panel needs no check of his (decision 52).
+`readings_command(store, pdf, root, *, folder)` stops with `ReadingsStopped` before it reads any PDF for a checkout it cannot read and
 a reading whose sha the index lacks. It draws each page that a reading names once, at 200 dpi
 with `PdfReader.render`, turned by the `TablePages` record that declares the page or not at all.
 `reading_crop` in `shell/report.py` cuts the reading's box with four points round it, in the
@@ -4566,7 +4568,9 @@ gives a `CheckRun`, the checked editions and `compare_editions` of them, and the
 and each difference, every line at WARN. A difference changes no exit code. `datadesk release
 <release id>` reads the five variables, prints `render_plan` of what `release_command` gives and
 puts no object in either store. Both commands may fill the local word cache. With `--publish` a
-planned release runs `run_release`, and `--accept-diff <sha>` passes the sha the owner accepts. The
+planned release runs `run_release`, and `--accept-diff <sha>` passes the sha the owner accepts. A
+run under the standing go passes the sha of the dry run it checked, when that diff changes no key
+and no entity, which holds the published diff to the checked one (decision 53). The
 plan prints each file, each dataset's counts and notes, each blocked edition and withheld record,
 the diff's sha, the count of each of its lists and each key and entity change, and the pointer's
 move. A blocked plan exits 1, and prints its findings and the same diff. `release` reads the clock
@@ -6148,7 +6152,8 @@ above the column's values. No row of the page may fail the sum within the table'
 bound, through the check engine. The sum must relate the column to another printed cell. A
 difference must be the sum as a linear relation, and a stated column must be an addend or the
 result. A sum shows how a column adds and not always what it counts, so the note says which, and
-the owner decides the rest before the release.
+the owner decides the rest before the release. A run under the standing go decides it as a
+recorded call, which he reads in its digest (decision 53).
 
 OCR words below the confidence floor need a reviewed reading before they lex as a number.
 
@@ -6285,6 +6290,10 @@ failed effect, a bug or the operator's stop, a `KeyboardInterrupt`.
 | `Table` or `RowSchema` invariant violated in `__post_init__` | `ValueError` | a bug: a loader or `assemble` should have produced a finding |
 | HTTP, S3 or Textract error | `EffectError` from the adapter | the executor tries the same plan item three times in all, then stops; index and pointer are written last, so nothing is half committed. A `PreconditionFailed` is not an `EffectError` and is never tried again |
 | Hash mismatch on staged or downloaded bytes | `StagingCorrupted`, `IntegrityError` | stop; never retried silently |
+
+Where this table names the owner, a run under the standing go does the work as a recorded call
+and lists it in its digest (decision 53, `CLAUDE.md`). Two rows stay his in every run: a paid
+`datadesk ocr --spend`, and a key or entity change. They are stops 1 and 5.
 
 Findings are collected per line (change 19). A page-level failure stops its table, because
 nothing below it can be read. A line-level problem becomes a finding and the parse continues, so
@@ -7220,7 +7229,7 @@ Why each dossier's `artifact` quirks do not arise here:
 | RTT | The index keys by sha, with versions. Zones split by headings, with no consensus region or budget-detail clip. Each zone is one long table with the window as data. |
 | SUPCAP | The period is read from the page. Column eras are declared. The reporting-year exclusion is an `Except` selector declared in the check. |
 | SUPOP | Lanes bind by caption and rules, so no positional shift. No region bridging. Acks are semantic. |
-| VAL | No backend ranking, letter maps or arithmetic digit picks. One lexer, which never inserts a decimal point. Dash meaning is declared. Every published row carries its evidence and proof kind. |
+| VAL | No backend ranking, letter maps or arithmetic digit picks, but for the panel rule of a scanned cell, where a sum may choose among the values that readers read (decision 52, section 16.6). One lexer, which never inserts a decimal point. Dash meaning is declared. Every published row carries its evidence and proof kind. |
 | WAGE | `watch` owns the URL reuse guard for every command. Subsets are typed by period kind. Per-edition notes replace copied profiles. Years are read from headers. |
 
 ## 14. What moves from the old code
@@ -7888,10 +7897,13 @@ lines that the decision's row quotes, and not these clauses. The clauses are the
 December 22, 2026, and no run has tested one of them. The plan of the panel piece,
 `docs/plans/panel-readings.md`, turns them into types, checks and release columns.
 
+He saw "every cell publishes with a grade". Clause 10 says less. The rule gives a cell its value
+and changes no gate, so an edition whose gate fails for another reason stays held.
+
 1. The cells. The rule reads the number of every cell of a scanned page that needs a record
    before its edition's gate passes, and of every cell that a null reading leaves blank. A heading
    or a row label that OCR misread is not its subject. A cell that the owner signed keeps his
-   record (clause 9).
+   record (clause 9), and a cell that the catalog withholds stays withheld.
 2. The readers. At least three models of at least two vendors read the crop of the cell, each more
    than once: `gpt-6.3-astra`, `claude-opus-5-6` and a third that the plan names. A read is blind:
    the reader sees the crop and is told no sum, no other read, no other report and no candidate.
@@ -7901,47 +7913,63 @@ December 22, 2026, and no run has tested one of them. The plan of the panel piec
    the run, the text it read, and each glyph it left open. A test pins the sha256 of each file, as
    one pins each list under `docs/evidence/signed/`. No read is kept in a cache alone.
 4. The candidates. A value is a candidate when a read gave it, or when it fits a read at every
-   glyph but the ones that read left open. A sum adds no candidate (hard rule 4).
+   glyph but the ones that read left open. A sum adds no candidate and opens no glyph (hard rule
+   4). So where every read gives a glyph as an 8 and leaves it closed, a 6 there is no candidate,
+   whatever a sum gives (the second open question below).
 5. The checks. Code evaluates every result that reads the cell with each candidate in its place,
-   and looks for another report that prints the same figure.
-6. The grade. Code gives each cell with a candidate one of three grades, and no model and no
-   person writes one.
-   - `proven`: a sum passes with the value and fails with every other candidate. A correction
-     needs a proof of this kind today (`unproven_corrections`).
-   - `agreed`: no sum tells the candidates apart, and another report prints the value for the same
-     figure, or every blind read gave it with no glyph left open.
+   and looks for another report that prints the same figure. The plan says which reports count:
+   one that prints the same period's figure from a text layer, or from a cell that is itself
+   settled.
+6. The grade. Code gives each cell with a candidate one grade, the first of these three that
+   holds, and no model and no person writes one. In the first two, no result that reads the cell
+   fails with the value.
+   - `proven`: one passing sum reads the cell and stands alone, as section 16.4 asks of a
+     correction's proof: it reads no untested cell and no other cell whose own grade needs this
+     sum. Its bound is zero, or the cell has another candidate and the sum fails with each other
+     candidate in the cell's place.
+   - `agreed`: another report prints the value for the same figure, or every blind read gave it
+     with no glyph left open.
    - `uncertain`: any other cell. Its value is the candidate that the rule ranks first: by the sums
-     that pass, then by another report, then by the blind reads, then by the classifier's score.
-     The release lists the other candidates beside it.
+     that pass with it, then by another report, then by the blind reads, then by the classifier's
+     score. The plan fixes the order that breaks a tie on all four, so the same read files always
+     give the same value. The release lists the other candidates beside it.
 
-   A cell with no candidate stays blank.
-7. The reason. Code writes each record's reason from the read files and the check results, and a
-   test rebuilds every reason and compares it. A plan, a pull request and this design cite the
-   files and do not restate what a reader read or what a sum showed. Four sentences that the hub
-   gave the owner on December 22, 2026 about what a reader or a sum read were false, and each was
-   written by hand (entry 132 of `docs/deviations/step-08.md`).
+   In the words of hard rule 4, the rule settles a cell that is `proven` or `agreed`, and it does
+   not settle one that is `uncertain`. A cell with no candidate stays blank.
+7. The reason. Code writes the reason of each record that the rule writes, from the read files and
+   the check results, and a test rebuilds every such reason and compares it. A plan, a pull
+   request and this design cite the files and do not restate what a reader read or what a sum
+   showed. Four sentences that the hub gave the owner on December 22, 2026 about what a reader or
+   a sum read were false, and each was written by hand (entry 132 of
+   `docs/deviations/step-08.md`).
 8. The scores. Before the rule decides a cell, the panel reads the scanned cells whose digits an
-   exact sum already proves, with those sums kept from the rule. The score page gives, for each
-   reader and for the rule, the share it got right, by grade and by pair of digits. The plan sets
-   the thresholds of clause 6 from that page: how many reads there are, and what `agreed` asks.
-   The release's note on its uncertain cells gives the measured share.
+   exact sum already proves, with those sums kept from the rule. The plan splits those cells in
+   two before any read. It sets the thresholds of clause 6 on one half: how many reads there are,
+   and what `agreed` asks. The score page gives, for each reader and for the rule, the share it
+   got right on the other half, by grade and by pair of digits. The release's note on its
+   uncertain cells gives the measured share.
 9. The owner's part. He approves the rule and its thresholds once, on the score page of the first
-   batch. That is the one question of the plan, and stop 7 of the standing go. After it no cell
-   waits for him. A record of his own on a cell wins over the panel's, so he may overturn any
-   cell, and the cells he has signed stand.
-10. The release. Every cell with a candidate publishes, with its grade, with what OCR read in
-    `printed`, and for an uncertain cell with the other candidates. The dataset's notes count each
-    grade. The plan maps the grades onto the `reading` and `proof` columns and changes each pinned
-    list that it must, with this design (hard rule 6).
+   batch. That page is stop 7 of the standing go, and no reading that the rule decides is released
+   before he approves it. After it no cell waits for him. A record of his own on a cell wins over
+   the panel's, so he may overturn any cell. A cell he has signed keeps its record, with the
+   reading, the proof and the reason it has today, and takes no grade.
+10. The release. Each cell with a candidate takes a value in its table, with its grade, with what
+    OCR read in `printed`, and for an uncertain cell with the other candidates. An edition is still
+    released only when its gate passes. So a sum that fails with every candidate, a row that does
+    not bind or a heading that OCR misread holds its edition as before. The dataset's notes count
+    each grade. The plan maps the grades onto the `reading` and `proof` columns and changes each
+    pinned list that it must, with this design (hard rule 6).
 
 The clauses leave four things open. The plan settles each from a run, and each goes on the page
 that he approves.
 
 - The third reader, and how many reads each reader gives.
-- Whether a glyph that every read agrees on may take another digit when an exact sum fails with
-  it and passes with the other, and on what classifier score.
+- What leaves a glyph open: a reader's own mark alone, or also a classifier score for another
+  digit above a threshold that the score page sets. Only an open glyph can take a digit that no
+  read gave. P44 of `docs/plans/fy2008-cash.md` is such a cell: each crop read gave its tens digit
+  as an 8, and two exact sums give a 6.
 - Whether a sum of a scanned page that fails with every candidate takes an acknowledgment that
-  the rule writes.
+  the rule writes. Until one does, such a sum holds its edition.
 - Whether the panel reads again the cells he signed, and what a difference does.
 
 ### 16.7 The standing go (decision 53)
@@ -7953,22 +7981,39 @@ that the decision's row quotes. The hub's write-up of December 22, 2026 goes bey
 places, and he may overturn each (entries 133 to 140 of `docs/deviations/step-08.md`).
 
 1. The row's "Stops" line names five things. The rule has seven. The sixth and the seventh come
-   from "I would keep three things with you: spend, the first public release and the rule itself",
-   and the sixth adds an upload to PyPI.
-2. The root session alone publishes and lands, on three conditions that hold at one head. He was
-   told "One Opus session takes each from plan to landing".
-3. A question that a plan or a build would have asked him becomes a recorded call, and that covers
-   what a printed number means. Hard rule 7 stopped for it before.
+   from "I would keep three things with you: spend, the first public release and the rule itself".
+   The sixth adds an upload to PyPI. The seventh adds the page of the panel piece that he
+   approves and the list of what blocks a pull request. Stop 4 adds a clause of a check that no
+   test proves, and stop 5 adds a key or entity change, which this design gave him already
+   (section 9).
+2. The root session alone publishes and lands, on three conditions that hold at the head of the
+   piece's last pull request. He was told "One Opus session takes each from plan to landing". The
+   root passes `--accept-diff` with the sha of the dry run it checked, which the design and the
+   code call the sha the owner accepts. Under the standing go that is his acceptance, given once,
+   of a diff that the plan lists and that changes no key and no entity.
+3. A question that a plan or a build would have asked him becomes a recorded call. That covers
+   what a printed number means, and an acknowledgment of a printed total that does not add,
+   which `gpt-6.3-astra` first checks against the page. Hard rule 7 stopped for the first before,
+   and section 9 gave him the second.
 4. The second fix round runs without his go. He was told that a run stops on "a blocking Codex
-   finding still open after a second fix round".
+   finding still open after a second fix round". A light-track piece keeps its one round.
 5. A false sentence in a record's reason is corrected in a commit of its own that changes no
    value, whenever it is found before the release, and Codex reads that commit. It is no fix round
    (`docs/plans/README.md`).
 6. Each confirmed follow-up goes into `docs/followups.md` in the piece's own pull request, and he
    picks the ones to fix from the digest.
 7. The root draws the reading sheets and names them in the digest, and a release does not wait for
-   him to check them.
+   him to check them. Decision 30 had him check each sheet before the release.
 8. The order of `docs/queue.md` is the hub's proposal.
+
+Two limits of the rule are known and not closed.
+
+- The release diff covers keys, values and entities. A change of a label, a period, a proof or a
+  reading shows in no diff, so the root compares those columns by a script of its own until
+  `datadesk release` prints them (`docs/plans/derived-period.md` met the same limit).
+- `releases/latest.json` names a release and no git head. A new run learns which head published
+  from the pull request's text, where the root wrote the head and the diff's sha before it
+  published.
 
 ## 17. Known gaps
 

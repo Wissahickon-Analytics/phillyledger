@@ -943,7 +943,11 @@ to `docs/plans/step-08.md`.
   work runs here" of `CLAUDE.md` change, with `docs/plans/README.md`,
   `docs/working-with-claude-code.md` and the `codex-review` skill. `docs/queue.md` is new. Design
   sections 16.6 and 16.7 are new, and entries 132 to 141 below list what the write-up adds to the
-  lines he saw.
+  lines he saw. Sections 4.2, 4.5, 8.3, 9 and 13, the VAL dossier and the docstring of
+  `reading_sheet` each gain a sentence where they named the owner or barred a digit picked by a
+  sum. A rebased verdict now carries over on `git patch-id --verbatim`: a run in a scratch
+  repository gave one plain id to patches that write `"Other Tax"` and `"OtherTax"`, and two ids
+  with `--verbatim`.
 
 ## The calls the owner may overturn, in one list
 
@@ -1708,32 +1712,45 @@ entry 141 is what section 16.6 adds to the five lines he saw.
     of the 39", could not be reproduced (the row of decision 52).
 133. **The rule has seven stops where he was shown five.** The sixth, the public release of step
     13, and the seventh, a change to the rules, come from "I would keep three things with you:
-    spend, the first public release and the rule itself". The sixth adds an upload to PyPI.
-    Overturning one drops or adds a line of the list in `CLAUDE.md`.
-134. **The root session alone publishes and lands.** It does so when the gates and CI pass, Codex's
-    verification and the Fable read leave no finding that blocks, and the dry run changes exactly
-    the rows the plan lists, all at one head. No delegate merges.
+    spend, the first public release and the rule itself". The sixth adds an upload to PyPI. The
+    seventh adds the page of the panel piece that he approves and the list of what blocks a pull
+    request. Stop 4 adds a clause of a check that no test proves, and stop 5 adds a key or entity
+    change, which design section 9 gave him already. Overturning one drops or adds a line of the
+    list in `CLAUDE.md`.
+134. **The root session alone publishes and lands.** It does so at the head of the piece's last
+    pull request, when the gates and CI pass, Codex's report and the Fable read leave no finding
+    that blocks, and the dry run's diff is the one the plan lists. It passes `--accept-diff` with
+    the sha of that dry run, which the design and the code call the sha the owner accepts. No
+    delegate merges.
 135. **A question that a plan or a build would have asked him becomes a recorded call**, what a
-    printed number means among them. Hard rule 7 stopped for that before. To overturn it, he names
-    the kinds of question that still stop a run.
+    printed number means among them, and an acknowledgment of a printed total that does not add,
+    which `gpt-6.3-astra` first checks against the page. Hard rule 7 stopped for the first
+    before, and design section 9 gave him the second. To overturn it, he names the kinds of
+    question that still stop a run.
 136. **The second fix round runs without his go**, for a finding under rules 1, 3 and 4 of "What
-    blocks a pull request". A finding that blocks after it stops the run.
+    blocks a pull request", and for a clause of the check that no test proves. A finding that
+    blocks after it stops the run. A light-track piece keeps its one round.
 137. **A false sentence in a record's reason is corrected at once in a run**, in a commit of its own
     that changes no value, and Codex reads that commit. The session of pull request 121 asked him
     first, on December 22, 2026, and he answered "Fix it first" (entry 131).
 138. **Each confirmed follow-up goes into `docs/followups.md` in the piece's own pull request.** He
     picks the ones to fix from the digest. Before, he chose which ones the file keeps.
 139. **A release in a run does not wait for him to check the reading sheets.** The root draws them
-    and names them in the digest.
+    and names them in the digest. Decision 30 had him check each sheet before the release.
 140. **The order of `docs/queue.md` is the hub's**: the 45 cells of Table O-3 of FY2008 Q1, the
-    panel, what the panel can settle in the FY2008 scans, the FY2007 reports, then steps 9 to 12.
-141. **Section 16.6 says more than the five lines he saw.** A value is a candidate only when a read
-    gave it or it fits a read at each glyph the read did not leave open, and a sum adds none. The
-    rule reads numbers and no heading or row label. The readers are at least three models of at
-    least two vendors. `agreed` and the order that ranks an uncertain cell's candidates are spelled
-    out. A record of his own wins over the panel's, and the cells he signed stand. A plan, a pull
-    request and the design cite the read files and do not restate them. Four questions stay open
-    for the plan of the panel piece, and each goes on the page he approves.
+    panel, what the panel can settle in the FY2008 scans, what else holds the three FY2008
+    gates, the FY2007 reports, then steps 9 to 12.
+141. **Section 16.6 says more than the five lines he saw, and in one place less.** A value is a
+    candidate only when a read gave it or it fits a read at each glyph the read did not leave
+    open, and a sum adds none. The rule reads numbers and no heading or row label. The readers
+    are at least three models of at least two vendors. The three grades are tested in order, and
+    `proven` asks for a sum that stands alone, as section 16.4 does. The thresholds are set on
+    one half of the proven cells and scored on the other. A record of his own wins over the
+    panel's, and a cell he signed keeps its record and takes no grade. A plan, a pull request and
+    the design cite the read files and do not restate them. Four questions stay open for the plan
+    of the panel piece, and each goes on the page he approves. The place where it says less: he
+    saw "every cell publishes with a grade", and the rule changes no gate, so an edition that
+    another finding holds stays held.
 
 ### The proposed corrections, and the null readings that name a number
 

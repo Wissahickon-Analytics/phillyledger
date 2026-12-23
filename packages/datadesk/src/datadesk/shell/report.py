@@ -410,7 +410,8 @@ def _reader(reading: CorrectedReading | UntestedReading) -> str:
 def reading_sheet(crops: Sequence[tuple[CellReading, bytes]]) -> bytes:
     """Stack the crops of one edition's records of cells, each over its `reading_caption`.
 
-    The owner checks each reading against the crop above it before the release (decision 30).
+    The owner checks each reading against the crop above it (decision 30), before the release
+    or, in a run under the standing go, from its digest (decision 53).
     The sheet is as wide as the widest crop and its caption, on white.
 
     Returns

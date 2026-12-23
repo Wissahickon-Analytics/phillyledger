@@ -11,11 +11,19 @@ that adds this file, and he has not been asked about it piece by piece.
 | # | Piece | Plan | State |
 |---|---|---|---|
 | 1 | Table O-3 of FY2008 Q1: the 45 blank cells he signed | `docs/plans/fy2008-q1-o3-cells.md`, written and reviewed by Codex, on the branch `step-08/p-o3-fy2008-q1`, which is not on GitHub | not built |
-| 2 | The panel reading of design section 16.6: the readers, the read files, the classifier as a `datadesk` command, the rule, the grades in the release and the scores | `docs/plans/panel-readings.md`, not written | not planned. Its plan ends with the one page he approves |
-| 3 | What the panel can settle in the FY2008 scans: A009, A013 and A063 of the cash tables, and the cells behind the sums that fail in the three gates decision 48 still holds | not written | not planned |
-| 4 | The FY2007 reports (decision 43) | not written | not planned |
-| 5 | Step 9, monthly City and School collections | `docs/plans/step-09.md`, not written | not started |
-| 6 | Steps 10 to 12, in the order of section 15 | not written | step 11 has one of its four tables released |
+| 2 | The panel reading of design section 16.6: the readers, the read files, the classifier as a `datadesk` command, the rule, the grades in the release and the scores | `docs/plans/panel-readings.md`, not written | not planned. It stops once, on the page he approves (stop 7) |
+| 3 | What the panel can settle in the FY2008 scans: A009, A013 and A063 of the cash tables, and the numbers behind the sums that fail in the three gates decision 48 still holds | not written | not planned |
+| 4 | What else holds those three gates, which the panel does not read: the rows of Table O-2 of FY2008 Q1 that do not bind, and the headings of FY2008 Q2 that OCR misread (`docs/plan-notes.md`) | not written | not planned |
+| 5 | The FY2007 reports (decision 43) | not written | not planned |
+| 6 | Step 9, monthly City and School collections | `docs/plans/step-09.md`, not written | not started |
+| 7 | Step 10 | `docs/plans/step-10.md`, not written | not started |
+| 8 | Step 11 | `docs/plans/step-11.md`, not written | one of its four tables is released |
+| 9 | Step 12 | `docs/plans/step-12.md`, not written | not started |
+
+The plan of piece 1 was written before decisions 52 and 53. It keeps each stop with the owner,
+it gives the number 52 to the row of his sign-off of the 45, which now takes the next free
+number, and its list of files lacks this one. A run revises the plan for the three before the
+build, and Codex reads the revision.
 
 Pull request 121, the untested readings of decision 51, is not in the queue. It was built before
 the standing go, and its release and its landing wait for his word in its own session. Piece 1
