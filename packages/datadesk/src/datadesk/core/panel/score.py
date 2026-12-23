@@ -7,7 +7,7 @@ rule. It counts each number that it prints, and it says what the counts do not m
 
 from collections import Counter
 from collections.abc import Iterable, Mapping, Sequence
-from dataclasses import dataclass, replace
+from dataclasses import astuple, dataclass, replace
 from decimal import Decimal
 from itertools import product
 from re import compile
@@ -203,6 +203,53 @@ def owner_readings(records: RepoRecords) -> tuple[CellReading, ...]:
     )
 
 
+@dataclass(frozen=True, slots=True)
+class GradeCount:
+    """What the rule gives the cells of one grade, on the half of the score cells that scores it.
+
+    Attributes
+    ----------
+    cells : int
+        The cells that take the grade.
+    right : int
+        Those whose value is the proven one.
+    holding : int
+        Those with the proven value among their candidates.
+    """
+
+    cells: int
+    right: int
+    holding: int
+
+
+def count_grade(cells: Sequence[ReadCell], pick: Thresholds, grade: Grade) -> GradeCount:
+    """Count what the rule gives the scoring half of `cells` that it grades `grade`."""
+    own = [
+        (each, decision)
+        for each in _half(cells, Half.SCORE)
+        if isinstance(decision := score_decision(each, pick), Decided) and decision.grade is grade
+    ]
+    return GradeCount(
+        len(own),
+        sum(decision.value == each.score.value for each, decision in own),
+        sum(each.holds(one.candidate for one in decision.ranked) for each, decision in own),
+    )
+
+
+def tell_share(count: GradeCount) -> str:
+    """Say how many uncertain cells allow the proven value, as the page and the release's note do.
+
+    It is a share of scored cells, whose value no sum ranked, and no error rate of a release.
+    """
+    share = "no share"
+    if count.cells:
+        share = f"{round(Decimal(100 * count.holding) / count.cells, 1)}%"
+    return (
+        f"The candidates of {count.holding} of the {count.cells} uncertain cells hold the proven"
+        f" value ({share})."
+    )
+
+
 def score_page(cells: Sequence[ReadCell], batch: Sequence[Decision], records: RepoRecords) -> str:
     """Write the page on which the owner approves the rule and its thresholds, in Markdown.
 
@@ -229,7 +276,10 @@ def score_page(cells: Sequence[ReadCell], batch: Sequence[Decision], records: Re
         _sample([each.score for each in cells]),
         _thresholds(tallies),
         _readers(scored, answers),
-        _grades([(each, score_decision(each, pick)) for each in scored]),
+        _grades(
+            len(scored),
+            {grade: count_grade(cells, pick, grade) for grade in (Grade.AGREED, Grade.UNCERTAIN)},
+        ),
         _pairs(scored, answers),
         _same_wrong(cells),
         _left_open(cells, scored, batch, pick),
@@ -337,30 +387,19 @@ def _marks(cells: Sequence[ReadCell], answers: Sequence[_Answer]) -> tuple[int, 
     )
 
 
-def _grades(decided: Sequence[tuple[ReadCell, Decision]]) -> str:
-    counts = {}
-    for grade in (Grade.AGREED, Grade.UNCERTAIN):
-        own = [
-            (each.score.value, [one.candidate.value for one in decision.ranked])
-            for each, decision in decided
-            if isinstance(decision, Decided) and decision.grade is grade
-        ]
-        right = sum(proven == values[0] for proven, values in own)
-        counts[grade] = (len(own), right, sum(proven in values for proven, values in own))
-    cells, _, holding = counts[Grade.UNCERTAIN]
-    blank = len(decided) - sum(own[0] for own in counts.values())
-    share = f"{round(Decimal(100 * holding) / cells, 1)}%" if cells else "no share"
+def _grades(scored: int, counts: Mapping[Grade, GradeCount]) -> str:
+    blank = scored - sum(own.cells for own in counts.values())
     return _text(
         "## The rule by grade",
         _table(
             ("Grade", "Cells", "The value is right", "The candidates hold the proven value"),
             [
-                *((f"`{grade}`", *own) for grade, own in counts.items()),
+                *((f"`{grade}`", *astuple(own)) for grade, own in counts.items()),
                 ("no candidate, so blank", blank, 0, 0),
             ],
         ),
-        f"The candidates of {holding} of the {cells} uncertain cells hold the proven value"
-        f" ({share}). The value of an uncertain cell is the candidate that ranks first.",
+        f"{tell_share(counts[Grade.UNCERTAIN])} The value of an uncertain cell is the candidate"
+        " that ranks first.",
         "These cells were ranked with no sum, since their sums were kept from the rule. A released"
         " uncertain cell is ranked by its sums first, so its share is not measured here. No cell"
         f" here takes `{Grade.PROVEN}`, which rests on a sum, so this page does not measure how"

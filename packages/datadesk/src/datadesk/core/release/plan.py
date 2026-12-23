@@ -7,9 +7,10 @@ the findings that stop the release, so the executor only copies bytes and two ru
 inputs give equal bytes (design sections 4.5 and 10).
 """
 
+from collections import Counter
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import date, datetime
 from hashlib import sha256
 from json import dumps
 from types import MappingProxyType
@@ -23,8 +24,9 @@ from checkedtables.pipeline import CutPages
 from checkedtables.table import Finding, RowKey, Severity, Table
 from datadesk.core.catalog import DatasetSpec
 from datadesk.core.checks.run import CheckedEdition
-from datadesk.core.context import Failed, Parsed, ParsedDocument, Waiting
+from datadesk.core.context import Failed, Parsed, ParsedDocument, Refused, Waiting
 from datadesk.core.measures import MeasureSet, Scope, measure_for, scope_for
+from datadesk.core.panel.score import GradeCount, tell_share
 from datadesk.core.records import EditionNote
 from datadesk.core.release.diff import RowDiff, diff_rows, key_of
 from datadesk.core.release.encode import (
@@ -81,6 +83,22 @@ class PreviousRelease:
 
 
 @dataclass(frozen=True, slots=True)
+class PanelNotes:
+    """What the note on uncertain rows says and no row holds (decision 52).
+
+    Attributes
+    ----------
+    others : Mapping[str, tuple[str, ...]]
+        The other candidates of each panel record, by the record's id, as the page prints them.
+    uncertain : GradeCount
+        The uncertain cells of the score page, whose share the note gives.
+    """
+
+    others: Mapping[str, tuple[str, ...]]
+    uncertain: GradeCount
+
+
+@dataclass(frozen=True, slots=True)
 class ReleaseInputs:
     """Everything one release is planned from, and nothing read from a clock or a store.
 
@@ -99,6 +117,8 @@ class ReleaseInputs:
         When the release is planned, in UTC, as the manifest publishes it.
     accepted_diff : Sha256 or None
         The sha of the diff the owner accepts, when there is one to accept.
+    panel : PanelNotes or None
+        What the note on uncertain rows needs. None when no record is graded uncertain.
 
     Raises
     ------
@@ -114,6 +134,7 @@ class ReleaseInputs:
     release_id: ReleaseId
     created_at: datetime
     accepted_diff: Sha256 | None
+    panel: PanelNotes | None = None
 
     def __post_init__(self) -> None:
         """Refuse inputs that name a dataset twice, an edition twice or a dataset with no spec."""
@@ -201,6 +222,9 @@ class ReleasePlan:
         The change from the previous release's rows to this one's.
     withheld : WithheldEntries
         The blocked editions and the withheld cells, as the manifest lists them.
+    panel_rows : int
+        How many rows of the release the panel rule read, the kept ones among them. With one or
+        more the owner's approval is needed, as `approval_problem` holds it.
     """
 
     release_id: ReleaseId
@@ -209,6 +233,7 @@ class ReleasePlan:
     diff: RowDiff
     withheld: WithheldEntries
     pointer: PointerMove
+    panel_rows: int
 
 
 @dataclass(frozen=True, slots=True)
@@ -254,7 +279,8 @@ def plan_release(inputs: ReleaseInputs) -> ReleasePlanned | ReleaseBlocked:
 
     The release is blocked when its diff has a key or entity change and `accepted_diff` is not
     the diff's sha, when `accepted_diff` is given and is not the diff's sha, when the previous
-    release has its id, or when no dataset has a row. A dataset with no row is absent from the
+    release has its id, when `panel` lacks the other candidates of an uncertain row, or when no
+    dataset has a row. A dataset with no row is absent from the
     release, with no entry and no files, and the manifest still lists its blocked editions and
     its withheld cells (design section 4.5, decision 7).
 
@@ -295,7 +321,11 @@ def plan_release(inputs: ReleaseInputs) -> ReleasePlanned | ReleaseBlocked:
         tuple(sorted(blocked, key=lambda edition: (edition.dataset, edition.edition))),
         _withheld_records(specs),
     )
-    datasets = [_dataset_files(spec, rows[spec.id], released) for spec in specs if rows[spec.id]]
+    datasets = [
+        _dataset_files(spec, rows[spec.id], released, inputs.panel)
+        for spec in specs
+        if rows[spec.id]
+    ]
     manifest = Manifest(
         format=FORMAT,
         format_version=FORMAT_VERSION,
@@ -318,8 +348,80 @@ def plan_release(inputs: ReleaseInputs) -> ReleasePlanned | ReleaseBlocked:
     latest = _pointer_bytes(inputs.release_id, _sha(folder[MANIFEST]))
     pointer = PointerMove(POINTER_KEY, _sha(latest), _precondition(inputs.previous))
     blobs = {**{file.sha256: folder[file.path] for file in files}, pointer.new_sha256: latest}
-    plan = ReleasePlan(inputs.release_id, files, manifest, diff, withheld, pointer)
+    paneled = sum(row.reading in _PANEL_NOTES for each in rows.values() for row in each)
+    plan = ReleasePlan(inputs.release_id, files, manifest, diff, withheld, pointer, paneled)
     return ReleasePlanned(plan, MappingProxyType(blobs))
+
+
+@dataclass(frozen=True, slots=True)
+class Approval:
+    """The owner's yes to the score page of the panel rule, one line of ``approval.tsv``.
+
+    Attributes
+    ----------
+    approved_on : date
+        The day he said it.
+    page_sha256 : Sha256
+        The sha of the page he read.
+    words : str
+        His words.
+
+    Raises
+    ------
+    ValueError
+        When `words` is blank.
+    """
+
+    approved_on: date
+    page_sha256: Sha256
+    words: str
+
+    def __post_init__(self) -> None:
+        """Refuse an approval that quotes no word of his."""
+        if not self.words.strip():
+            raise ValueError("an approval quotes the owner's words")
+
+
+def approval_problem(
+    planned: ReleasePlanned, approval: Approval | Refused | None, page_sha256: Sha256 | None
+) -> Finding | None:
+    """Return the ``panel_not_approved`` finding of a release that he has not approved.
+
+    A release with no row that the panel rule read needs no approval. Any other needs one of the
+    page as it is now, so a change of a threshold, a read or a record that the page shows asks
+    him again (design section 16.6, clause 9).
+
+    Parameters
+    ----------
+    approval : Approval or Refused or None
+        What ``approval.tsv`` holds: his approval, the findings of a file that cannot be read, or
+        None when there is no file.
+    page_sha256 : Sha256 or None
+        The sha of ``scores.md``, or None when the page is missing or cannot be read.
+    """
+    rows = planned.plan.panel_rows
+    if not rows:
+        return None
+    match approval:
+        case None:
+            why = "there is no approval.tsv"
+        case Refused(findings=findings):
+            why = f"approval.tsv is refused: {findings[0].message}"
+        case Approval() if page_sha256 is None:
+            why = "scores.md cannot be read"
+        case Approval(page_sha256=approved) if approved != page_sha256:
+            why = f"he approved the page {approved}, and scores.md is {page_sha256}"
+        case Approval():
+            return None
+        case _:
+            assert_never(approval)
+    counted = f"{rows} row{'' if rows == 1 else 's'}"
+    return Finding(
+        Severity.BLOCK,
+        "panel_not_approved",
+        f"release:{planned.plan.release_id}",
+        f"the release has {counted} that the panel rule read, and {why}",
+    )
 
 
 def _previous(inputs: ReleaseInputs) -> tuple[ReleaseRow, ...]:
@@ -466,6 +568,13 @@ def _findings(
     if inputs.previous is not None and inputs.previous.manifest.release_id == inputs.release_id:
         message = "the previous release has this id"
         found.append(Finding(Severity.BLOCK, "release_id_taken", subject, message))
+    known = {} if inputs.panel is None else inputs.panel.others
+    uncertain = {str(row.review_id) for each in rows.values() for row in _uncertain(each)}
+    if missing := sorted(uncertain - known.keys()):
+        message = (
+            f"no note can give the other candidates of the uncertain rows {', '.join(missing)}"
+        )
+        found.append(Finding(Severity.BLOCK, "panel_candidates_missing", subject, message))
     if not any(rows.values()):
         message = "no dataset has a row to release"
         found.append(Finding(Severity.BLOCK, "release_without_rows", subject, message))
@@ -491,7 +600,10 @@ def _withheld_records(specs: Iterable[DatasetSpec]) -> tuple[WithheldCells, ...]
 
 
 def _dataset_files(
-    spec: DatasetSpec, rows: Sequence[ReleaseRow], released: Sequence[CheckedEdition]
+    spec: DatasetSpec,
+    rows: Sequence[ReleaseRow],
+    released: Sequence[CheckedEdition],
+    panel: PanelNotes | None,
 ) -> _DatasetFiles:
     """Write one dataset's three files and its manifest entry, and read its rows files back.
 
@@ -518,7 +630,7 @@ def _dataset_files(
         rows=len(rows),
         vintage=spec.vintage.value,
         checks=tuple(sorted({r.key.check_id for each in ran for r in each.report.results})),
-        notes=(*spec.notes, *_null_notes(rows)),
+        notes=(*spec.notes, *_null_notes(rows), *_panel_notes(rows, panel)),
         files=tuple(
             FileEntry(path, _sha(data), len(data), role, FileFormat(path.rpartition(".")[2]))
             for path, data, role in files
@@ -562,6 +674,57 @@ _UNTESTED_NOTE = (
     "Rows whose value a named reader gave in place of the scan's words, where each sum that reads "
     "the cell holds with either, so printed holds those words, reading is untested and review_id "
     "names the record"
+)
+
+
+def _panel_notes(rows: Sequence[ReleaseRow], panel: PanelNotes | None) -> tuple[str, ...]:
+    """Return one note for each grade that the panel rule gave a row, with its count.
+
+    The note on uncertain rows also gives the share of the score page, says what it does not
+    measure, and lists each row's other candidates, since no column of a row holds them. A dataset
+    with no panel row gets no note.
+    """
+    counts = Counter(row.reading for row in rows)
+    notes = [
+        f"{text}, so printed holds the scan's words, reading is {reading} and review_id names the"
+        f" record: {counts[reading]}."
+        for reading, text in _PANEL_NOTES.items()
+        if counts[reading]
+    ]
+    if panel is None or not (uncertain := _uncertain(rows)):
+        return tuple(notes)
+    others = {str(row.review_id): panel.others[str(row.review_id)] for row in uncertain}
+    listed = "; ".join(
+        f"{record} {', '.join(values) or 'none'}" for record, values in sorted(others.items())
+    )
+    *before, last = notes
+    return (
+        *before,
+        f"{last} The rule was scored on other scanned cells, whose value an exact sum proves."
+        f" {tell_share(panel.uncertain)} No sum ranked those cells, and the sums rank these rows"
+        " first, so the share does not measure these rows. The other candidates of each row, as"
+        f" the page prints them and in its unit, by review_id: {listed}.",
+    )
+
+
+def _uncertain(rows: Iterable[ReleaseRow]) -> tuple[ReleaseRow, ...]:
+    return tuple(row for row in rows if row.reading is Reading.PANEL_UNCERTAIN)
+
+
+_PANEL_NOTES = MappingProxyType(
+    {
+        Reading.PANEL_PROVEN: (
+            "Rows whose value the panel rule took from blind reads of the scan and one sum proves"
+        ),
+        Reading.PANEL_AGREED: (
+            "Rows whose value the panel rule took from blind reads of the scan, where the reads"
+            " agree or other reports print the value and no sum that reads the cell fails"
+        ),
+        Reading.PANEL_UNCERTAIN: (
+            "Rows whose value the panel rule could not settle, so it is the candidate that ranks"
+            " first among those that blind reads of the scan give"
+        ),
+    }
 )
 
 

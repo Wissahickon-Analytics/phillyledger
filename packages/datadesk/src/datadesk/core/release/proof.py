@@ -24,8 +24,8 @@ class Proof(StrEnum):
     Attributes
     ----------
     ARITHMETIC
-        A text-layer, reviewed or corrected value that is the total or a part of at least one
-        PASS. The sums tie.
+        A text-layer, reviewed or corrected value, or one that the panel rule graded proven or
+        agreed, that is the total or a part of at least one PASS. The sums tie.
     OCR_ARITHMETIC
         An OCR value with no reviewed reading in at least one PASS. The totals tie, and a tie
         does not prove digits (change 4).
@@ -34,7 +34,8 @@ class Proof(StrEnum):
     UNCHECKED
         Any other value: in no instance, only in MISSING_OPERAND instances, or in an open
         failure and no PASS. An untested value too, whatever reads it, since each sum that
-        reads it passes with the value OCR read as well (decision 51).
+        reads it passes with the value OCR read as well (decision 51), and a value that the panel
+        rule graded uncertain, since no sum settled it (decision 52).
     """
 
     ARITHMETIC = "arithmetic"
@@ -132,7 +133,7 @@ def _proven(cell: Amount, passed: set[str], acked: set[str], failing: bool) -> C
     failing : bool
         Whether an open failure reads the cell, which keeps it from ACKNOWLEDGED.
     """
-    if cell.reading is Reading.UNTESTED:
+    if cell.reading in {Reading.UNTESTED, Reading.PANEL_UNCERTAIN}:
         proof = Proof.UNCHECKED
     elif acked and not failing:
         proof = Proof.ACKNOWLEDGED
