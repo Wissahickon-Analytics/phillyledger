@@ -1,0 +1,146 @@
+from collections.abc import Sequence
+from dataclasses import replace
+from datetime import date
+
+import pytest
+from packages.datadesk.tests.core.test_release_plan import (
+    FIVE,
+    JUNE,
+    NEXT,
+    blocked,
+    checked,
+    edition_id,
+    first,
+    inputs,
+    parquet_rows,
+    planned,
+    previous_of,
+)
+
+from checkedtables.cells import Reading
+from checkedtables.table import Finding, Severity
+from datadesk.core.context import Refused
+from datadesk.core.panel.score import GradeCount
+from datadesk.core.release.plan import (
+    Approval,
+    PanelNotes,
+    ReleaseBlocked,
+    ReleaseInputs,
+    ReleasePlanned,
+    approval_problem,
+    plan_release,
+)
+from datadesk.core.release.proof import Proof
+from datadesk.core.release.rows import ReleaseRow
+from phillyledger.manifest import Sha256
+
+SHARE = GradeCount(40, 21, 30)
+PROVEN, AGREED, UNCERTAIN = (
+    Reading.PANEL_PROVEN,
+    Reading.PANEL_AGREED,
+    Reading.PANEL_UNCERTAIN,
+)
+PAGE, ANOTHER = Sha256("1" * 64), Sha256("2" * 64)
+YES = Approval(date(2026, 12, 27), PAGE, "yes")
+
+
+def kept(readings: Sequence[Reading]) -> tuple[ReleaseRow, ...]:
+    rows = list(parquet_rows(first()))
+    places = [at for at, row in enumerate(rows) if row.edition_id == JUNE]
+    for number, (at, reading) in enumerate(zip(places, readings, strict=False), 1):
+        proof = Proof.UNCHECKED if reading is UNCERTAIN else Proof.ARITHMETIC
+        rows[at] = replace(
+            rows[at], printed="t", reading=reading, review_id=f"p{number}", proof=proof
+        )
+    return tuple(rows)
+
+
+def held_with(*readings: Reading, panel: PanelNotes | None = None) -> ReleaseInputs:
+    editions = [blocked(e) if edition_id(e) == JUNE else e for e in checked(*FIVE)]
+    return replace(inputs(editions, previous_of(first(), kept(readings)), NEXT), panel=panel)
+
+
+def notes_of(outcome: object) -> tuple[str, ...]:
+    (dataset,) = planned(outcome).plan.manifest.datasets
+    return dataset.notes
+
+
+def test_the_notes_count_each_grade_and_list_the_other_candidates() -> None:
+    others = {"p6": ("23.8", "28.6"), "p5": (), "p9": ("1",)}
+    readings = (PROVEN, PROVEN, PROVEN, AGREED, UNCERTAIN, UNCERTAIN)
+    outcome = plan_release(held_with(*readings, panel=PanelNotes(others, SHARE)))
+    before = notes_of(first())
+    proven, agreed, uncertain = notes_of(outcome)[len(before) :]
+    assert notes_of(outcome)[: len(before)] == before
+    assert proven.endswith("reading is panel_proven and review_id names the record: 3.")
+    assert agreed.endswith("reading is panel_agreed and review_id names the record: 1.")
+    head, _, tail = uncertain.partition(": 2. ")
+    assert head.endswith("reading is panel_uncertain and review_id names the record")
+    assert "The candidates of 30 of the 40 uncertain cells hold the proven value (75.0%)." in tail
+    assert "No sum ranked those cells" in tail
+    assert "does not measure these rows" in tail
+    assert "error" not in uncertain
+    assert tail.endswith("by review_id: p5 none; p6 23.8, 28.6.")
+
+
+def test_a_release_with_no_panel_row_has_no_panel_note() -> None:
+    given = plan_release(replace(inputs(checked(*FIVE)), panel=PanelNotes({"p1": ()}, SHARE)))
+    assert given == first()
+
+
+@pytest.mark.parametrize("panel", [None, PanelNotes({"p2": ("1",)}, SHARE)])
+def test_an_uncertain_row_whose_other_candidates_are_unknown_blocks_the_release(
+    panel: PanelNotes | None,
+) -> None:
+    outcome = plan_release(held_with(PROVEN, AGREED, UNCERTAIN, panel=panel))
+    assert isinstance(outcome, ReleaseBlocked)
+    assert outcome.findings == (
+        Finding(
+            Severity.BLOCK,
+            "panel_candidates_missing",
+            f"release:{NEXT}",
+            "no note can give the other candidates of the uncertain rows p3",
+        ),
+    )
+
+
+def panel_release() -> ReleasePlanned:
+    return planned(plan_release(held_with(PROVEN)))
+
+
+def test_a_release_counts_its_panel_rows_the_kept_ones_too() -> None:
+    assert first().plan.panel_rows == 0
+    assert panel_release().plan.panel_rows == 1
+    notes = PanelNotes({"p3": ()}, SHARE)
+    assert (
+        planned(plan_release(held_with(PROVEN, AGREED, UNCERTAIN, panel=notes))).plan.panel_rows
+        == 3
+    )
+
+
+BROKEN = Refused((Finding(Severity.BLOCK, "panel_bad_header", "approval.tsv", "no header"),))
+
+
+@pytest.mark.parametrize(
+    ("approval", "page", "why"),
+    [
+        (None, PAGE, "there is no approval.tsv"),
+        (BROKEN, PAGE, "approval.tsv is refused: no header"),
+        (YES, None, "scores.md cannot be read"),
+        (YES, ANOTHER, f"he approved the page {PAGE}, and scores.md is {ANOTHER}"),
+        (None, None, "there is no approval.tsv"),
+    ],
+)
+def test_a_release_with_a_panel_row_needs_his_approval_of_its_page(
+    approval: Approval | Refused | None, page: Sha256 | None, why: str
+) -> None:
+    found = approval_problem(panel_release(), approval, page)
+    message = f"the release has 1 row that the panel rule read, and {why}"
+    assert found == Finding(Severity.BLOCK, "panel_not_approved", f"release:{NEXT}", message)
+    assert approval_problem(first(), approval, page) is None
+
+
+def test_the_approval_of_the_page_lets_the_release_go() -> None:
+    assert approval_problem(panel_release(), YES, PAGE) is None
+    with pytest.raises(ValueError, match="words"):
+        Approval(date(2026, 12, 27), PAGE, " ")

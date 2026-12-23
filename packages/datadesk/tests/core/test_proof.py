@@ -88,6 +88,36 @@ def test_an_untested_cell_is_unchecked_and_keeps_its_check_ids() -> None:
     assert proofs[at("text", "general")] == proven(Proof.ARITHMETIC, ("split",))
 
 
+def test_the_proof_of_each_grade() -> None:
+    grades = {
+        "text": Reading.PANEL_PROVEN,
+        "shared": Reading.PANEL_AGREED,
+        "ocr": Reading.PANEL_UNCERTAIN,
+        "alone": Reading.PANEL_AGREED,
+    }
+    cells = {
+        name: Amount(Decimal(4), "9", WORDS, SourceKind.OCR, reading, name)
+        for name, reading in grades.items()
+    }
+    held = table(
+        row("text", n("7"), n("3"), cells["text"]),
+        row("shared", n("9"), n("4"), cells["shared"]),
+        row("ocr", n("8"), n("4"), cells["ocr"]),
+        row("alone", n("5"), BLANK, cells["alone"]),
+        columns=COLUMNS,
+    )
+    report = run_checks([held], [declare("t", EXACT).add(SPLIT).add(MIRROR)])
+    gate = match_acknowledgments(report, (ack("a", expect(failure_of(report, "shared"))),), SCOPE)
+    proofs = proof_of(report, gate, [held])
+    assert {name: proofs[at(name, "other")] for name in grades} == {
+        "text": proven(Proof.ARITHMETIC, ("split",)),
+        "shared": proven(Proof.ACKNOWLEDGED, ("mirror",), ("a",)),
+        "ocr": proven(Proof.UNCHECKED, ("split",)),
+        "alone": proven(Proof.UNCHECKED),
+    }
+    assert proofs[at("ocr", "general")] == proven(Proof.ARITHMETIC, ("split",))
+
+
 def test_an_open_failure_proves_nothing_and_takes_nothing_from_a_pass() -> None:
     gate = match_acknowledgments(REPORT, (), SCOPE)
     proofs = proof_of(REPORT, gate, [TABLE])
