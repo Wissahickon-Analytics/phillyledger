@@ -1,5 +1,6 @@
 from collections.abc import Iterable
-from dataclasses import replace
+from csv import DictReader
+from dataclasses import dataclass, replace
 from datetime import date
 from decimal import Decimal
 from functools import cache
@@ -277,22 +278,55 @@ PLACES = {
     "P50": ("qcmr_2010_09_30", O3, 33, (210.82, 319.55, 233.23, 325.02)),
     "P51": ("qcmr_2010_12_31", O3, 28, (243.62, 518.69, 271.68, 524.27)),
 }
-# Two of the eight he left unsigned here and signed later as corrections (decision 50).
+# The owner's 45 cells of December 22, 2026 (docs/plans/fy2008-q1-o3-cells.md).
+O3_CELLS = Path(__file__).parents[1] / "docs/evidence/signed/fy2008_q1_o3_cells.tsv"
+
+
+@dataclass(frozen=True, slots=True)
+class O3Cell:
+    sheet: str
+    record_id: str
+    edition: str
+    table: str
+    page: str
+    row_key: str
+    column: str
+    seen: str
+    reading: str
+    record: str
+    proving_check: str
+    residual_reading: str
+    residual_seen: str
+    bound: str
+    ink: str
+
+    def proof(self) -> tuple[str, str, str]:
+        check, place = self.proving_check.split("@")
+        _, row, column = place.split("/")
+        return check, row, column
+
+
+@cache
+def o3_cells() -> dict[str, O3Cell]:
+    lines = DictReader(O3_CELLS.read_text(encoding="utf-8").splitlines(), delimiter="\t")
+    return {line["sheet"]: O3Cell(**line) for line in lines}
+
+
+# The corrections he signed after the 43: two of the eight he left unsigned here (decision 50), and
+# the 16 of Table O-3 of FY2008 Q1 (decision 54).
 SIGNED_LATER = {
     "qcmr_2007_12_31_o2_public_property_projection_vs_target",
     "qcmr_2007_09_30_o3_records_overtime_ytd_actual",
-}
+} | {cell.record_id for cell in o3_cells().values() if cell.record == "correction"}
 UNSIGNED = {
     "P07": "qcmr_2007_12_31_o2_city_treasurer_projection_vs_adopted",
     "P08": "qcmr_2007_12_31_o2_human_relations_commission_projection_vs_adopted",
-    "P40": "qcmr_2007_09_30_o3_office_of_homeless_services_class_100_actual_fy1",
-    "P41": "qcmr_2007_09_30_o3_prisons_overtime_actual_fy1",
-    "P48": "qcmr_2007_09_30_o3_streets_sanitation_overtime_actual_fy1",
 }
 # The sha256 of each records file's text less the blocks of the 43, at 6cfc661 less their null
-# readings. The first file's holds the 84 records of docs/plans/fy2008-cash.md too.
+# readings. The first file's holds the 84 records of docs/plans/fy2008-cash.md and the 45 of
+# docs/plans/fy2008-q1-o3-cells.md too.
 REST = {
-    "qcmr_2007_09_30": "ed0bef03d3ed537d4841fda21604e28682cb7f029c00d01035bb61a5a0246bdf",
+    "qcmr_2007_09_30": "fc71567d8e6b9c2f0cfa2a1e067b5d9349af6a73799d7e6b208c34d90b40bc0a",
     "qcmr_2008_12_31": "87bb91a37b8c64f9f8308a88324e45783d0e9945eb3622c38c4d3cf5dbee89ff",
     "qcmr_2009_06_30": "a2b670b952f5d359bdb429e5d2241005dd7473ebc387334447a4d8322d61fcab",
     "qcmr_2009_09_30": "91f6cc943f315f11f88cf10db648557e0e299d5bb45ba971be8f4dec15b0fb55",
@@ -361,7 +395,7 @@ READS = {
         "departments_add_up/line=total_general_fund|metric=positions/actual_fy2/part/block/pass/0",
     ),
     "P17": (
-        "departments_add_up/line=total_general_fund|metric=overtime/projection_vs_target/part/block/missing_operand/none",
+        "departments_add_up/line=total_general_fund|metric=overtime/projection_vs_target/part/block/pass/0",
         "projection_vs_target/metric=overtime|section=phl_dept_police/projection_vs_target/total/block/pass/0",
     ),
     "P18": (
@@ -374,11 +408,11 @@ READS = {
         "ytd_variance/line=administration_and_support_svcs|metric=class_100|section=phl_dept_public_health/ytd_variance/part/block/pass/0",
     ),
     "P20": (
-        "departments_add_up/line=total_general_fund|metric=class_100/adopted/part/block/missing_operand/none",
+        "departments_add_up/line=total_general_fund|metric=class_100/adopted/part/block/pass/0",
         "projection_vs_adopted/metric=class_100|section=phl_dept_revenue/projection_vs_adopted/part/block/pass/0",
     ),
     "P21": (
-        "parent_is_sub_blocks/metric=class_100|section=phl_dept_streets/adopted/part/warn/missing_operand/none",
+        "parent_is_sub_blocks/metric=class_100|section=phl_dept_streets/adopted/part/warn/pass/0",
         "projection_vs_adopted/line=street_lighting|metric=class_100|section=phl_dept_streets/projection_vs_adopted/part/block/pass/0",
     ),
     "P22": (
@@ -453,17 +487,17 @@ READS = {
     ),
     "P39": (
         "parent_is_sub_blocks/metric=class_100|section=phl_dept_first_judicial_district/ytd_target/part/warn/pass/0",
-        "ytd_variance/line=traffic_court|metric=class_100|section=phl_dept_first_judicial_district/ytd_variance/part/block/missing_operand/none",
+        "ytd_variance/line=traffic_court|metric=class_100|section=phl_dept_first_judicial_district/ytd_variance/part/block/pass/0",
     ),
     "P43": (
         "parent_is_sub_blocks/metric=class_100|section=phl_dept_public_health/adopted/part/warn/pass/0",
         "projection_vs_adopted/line=administration_and_support_svcs|metric=class_100|section=phl_dept_public_health/projection_vs_adopted/part/block/pass/0",
     ),
     "P45": (
-        "departments_add_up/line=total_general_fund|metric=overtime/actual_fy1/part/block/missing_operand/none",
+        "departments_add_up/line=total_general_fund|metric=overtime/actual_fy1/part/block/pass/0",
     ),
     "P46": (
-        "departments_add_up/line=total_general_fund|metric=class_100/actual_fy2/part/block/missing_operand/none",
+        "departments_add_up/line=total_general_fund|metric=class_100/actual_fy2/part/block/pass/0",
     ),
     "P47": (
         "parent_is_sub_blocks/metric=overtime|section=phl_dept_streets/actual_fy2/part/warn/pass/0",
@@ -498,11 +532,7 @@ CHANGES_A_DIGIT = frozenset(
     }
 )
 READ_AS_NUMBER = frozenset({"P04", "P16", "P17", "P23", "P24", "P34", "P35"})
-PROOFS = dict.fromkeys(SHEET.values(), Proof.ARITHMETIC) | {
-    "P04": Proof.ACKNOWLEDGED,
-    "P45": Proof.UNCHECKED,
-    "P46": Proof.UNCHECKED,
-}
+PROOFS = dict.fromkeys(SHEET.values(), Proof.ARITHMETIC) | {"P04": Proof.ACKNOWLEDGED}
 FY2008_Q1, FY2009_Q2 = "qcmr:2007-09-30:none", "qcmr:2008-12-31:none"
 EDITIONS = tuple(sorted({f"qcmr:{record[5:15].replace('_', '-')}:none" for record in SHEET}))
 # What stops O-2 of FY2008 Q1 at 6cfc661 (decision 48): each finding's code, subject and message.
@@ -744,7 +774,7 @@ def test_the_rest_of_the_twelve_records_files_is_as_it_was() -> None:
     } == REST
 
 
-def test_the_five_unsigned_proposals_keep_their_null_readings() -> None:
+def test_the_two_unsigned_proposals_keep_their_null_readings() -> None:
     records = signed_records()
     for sheet, record in UNSIGNED.items():
         _, found = records[record]
@@ -752,8 +782,7 @@ def test_the_five_unsigned_proposals_keep_their_null_readings() -> None:
         assert found.reading is None, sheet
 
 
-def repo_with_null_readings() -> RepoSnapshot:
-    snapshot = repo()
+def with_null_readings(snapshot: RepoSnapshot, ids: frozenset[str]) -> RepoSnapshot:
     nulls = {
         found.id: ReviewedReading(
             found.id,
@@ -764,22 +793,32 @@ def repo_with_null_readings() -> RepoSnapshot:
             SourceKind.OCR,
             found.seen,
             None,
-            "The null reading this cell held at 6cfc661.",
+            "The null reading this cell held before the owner signed it.",
         )
         for _, found in signed_records().values()
-        if found.id in SHEET
+        if found.id in ids
     }
     files = tuple(
         replace(file, readings=tuple(nulls.get(reading.id, reading) for reading in file.readings))
         for file in snapshot.records.files
     )
+    return replace(snapshot, records=RepoRecords(files))
+
+
+def values_signed() -> dict[str, str]:
+    later = {cell.record_id: cell.reading for cell in o3_cells().values()}
+    return {record: read for _, record, _, read in SIGNED} | later
+
+
+def repo_with_null_readings() -> RepoSnapshot:
+    snapshot = with_null_readings(repo(), frozenset(values_signed()))
     acks = tuple(
         replace(
             file, acknowledgments=tuple(a for a in file.acknowledgments if a.id != VARIANCE_ACK)
         )
         for file in snapshot.acks
     )
-    return replace(snapshot, records=RepoRecords(files), acks=acks)
+    return replace(snapshot, acks=acks)
 
 
 def words_of(table: str, edition: str) -> Document:
@@ -1023,8 +1062,9 @@ def test_the_rows_of_the_signed_cells_carry_their_proof() -> None:
 
 
 @pytest.mark.enable_socket
-def test_the_signed_records_change_43_values_and_no_other() -> None:
-    read_as = {sheet: read for sheet, _, _, read in SIGNED}
+def test_the_signed_records_change_88_values_and_no_other() -> None:
+    signed_as = values_signed()
+    assert len(signed_as) == 88
     counts = [
         {dataset.id: dataset.rows for dataset in manifest_of(release).datasets}
         for release in (null_release(), signed_release())
@@ -1035,13 +1075,13 @@ def test_the_signed_records_change_43_values_and_no_other() -> None:
         assert len(before) == len(after) == sum(counts[1].values())
         diff = diff_rows(before, after)
         assert (diff.added, diff.removed, diff.entity_changed, diff.key_changed) == ((),) * 4
-        keys = {key_of(row): sheet for sheet, row in signed_rows(after).items()}
-        assert sorted(keys[change.key] for change in diff.value_changed) == sorted(SHEET.values())
+        keys = {key_of(row): row.review_id for row in after if row.review_id in signed_as}
+        assert sorted(keys[change.key] for change in diff.value_changed) == sorted(signed_as)
         for change in diff.value_changed:
             assert change.before is not None, change.key
             assert change.after is not None, change.key
             values = (change.before.value, change.after.value)
-            assert values == (None, value_of(read_as[keys[change.key]])), change.key
+            assert values == (None, value_of(signed_as[keys[change.key]])), change.key
 
 
 @pytest.mark.enable_socket
@@ -1055,6 +1095,6 @@ def test_the_two_tables_keep_their_rows() -> None:
 @pytest.mark.enable_socket
 def test_the_notes_of_the_two_tables_count_their_corrected_rows() -> None:
     held = {dataset.id: dataset.notes for dataset in manifest_of(signed_release()).datasets}
-    for dataset, count in ((OBLIGATIONS, 10), (PERSONAL_SERVICES, 29)):
+    for dataset, count in ((OBLIGATIONS, 10), (PERSONAL_SERVICES, 45)):
         corrected = [note for note in held[dataset] if note.startswith(CORRECTED_NOTE)]
         assert corrected == [f"{CORRECTED_NOTE}: {count}."], dataset

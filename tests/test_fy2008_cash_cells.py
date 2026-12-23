@@ -34,7 +34,7 @@ from tests.test_qcmr_names import (
 from tests.test_signed_cells import checks_of, reads, signed_records, value_of, with_cell
 
 from checkedtables.cells import Amount, Reading
-from checkedtables.checks.engine import Outcome, Result, run_checks
+from checkedtables.checks.engine import FailureKey, Outcome, Result, run_checks
 from checkedtables.kinds import SourceKind
 from checkedtables.records import (
     CellReading,
@@ -92,10 +92,11 @@ UNTESTED = {
 UNCHECKED = {"A015"}
 ACKNOWLEDGED = {"A112", "A115", "A154"}
 # The sha256 of where each null reading of the 167 stood at 69ad904, and of each records file's
-# text at 12f0be8 less the 167 and the untested cells.
+# text at 12f0be8 less the 167 and the untested cells. The first file's holds the 45 records and
+# the six reasons of docs/plans/fy2008-q1-o3-cells.md too.
 PLACES = "cb878532ae8b1c36876467e50edf90d025cbad569ba771bf411536bd61ff7dae"
 REST = {
-    Q1: "57672fabc1b0d69876401dc5284b0d2f41c8c0301c2755dea2f8be4f4d49f01b",
+    Q1: "818beb270541c8fb107a0b7ece6401077af0f326594508f61089af6bf9a0907f",
     Q2: "6e3e12d7973f080c73e242ce51faadcc93d352dd50074697be21041f990abbe4",
 }
 MILLIONS = Decimal(1_000_000)
@@ -450,18 +451,12 @@ OUTCOMES_THAT_REFUTE = {
 }
 
 
-def test_a_reason_says_no_sum_runs_only_where_none_does() -> None:
-    claims = {
-        key: outcomes
-        for key, record in records_of_the_two_editions().items()
-        for claim, outcomes in OUTCOMES_THAT_REFUTE.items()
-        if claim in record.reason
-    }
-    reasons = [record.reason for record in records_of_the_two_editions().values()]
-    unclaimed = {
-        claim for claim in OUTCOMES_THAT_REFUTE if not any(claim in reason for reason in reasons)
-    }
-    assert unclaimed == set()
+def refuted_claims(records: dict[str, CellReading]) -> list[tuple[str, FailureKey, str]]:
+    claims: dict[str, set[Outcome]] = {}
+    for key, record in records.items():
+        for claim, outcomes in OUTCOMES_THAT_REFUTE.items():
+            if claim in record.reason:
+                claims[key] = claims.get(key, set()) | outcomes
     held, wrong = set(), []
     for edition in checked().values():
         for place, cell in amounts(edition).items():
@@ -474,7 +469,26 @@ def test_a_reason_says_no_sum_runs_only_where_none_does() -> None:
                 if reads(each, place) and each.outcome in claims[cell.review_id]
             ]
     assert held == set(claims)
-    assert wrong == []
+    return wrong
+
+
+def test_a_reason_says_no_sum_runs_only_where_none_does() -> None:
+    records = records_of_the_two_editions()
+    assert any("No sum that reads it runs" in record.reason for record in records.values())
+    assert refuted_claims(records) == []
+
+
+def test_a_planted_claim_that_no_check_passes_is_refused() -> None:
+    p45 = f"{Q1}_o3_register_of_wills_overtime_actual_fy1"
+    receipts = f"{Q2}_cash_revenue_non_revenue_receipts_total"
+    records = records_of_the_two_editions()
+    for key, claim in (
+        (p45, "As 0, no check that reads it passes."),
+        (receipts, "No sum that reads it runs. As 0.0, no check that reads it passes."),
+    ):
+        false = f"{claim} {records[key].reason}"
+        planted = records | {key: replace(records[key], reason=false)}
+        assert {record for record, _, _ in refuted_claims(planted)} == {key}
 
 
 def test_the_two_totals_of_fy2008_q2_miss_their_parts_as_the_page_prints_them() -> None:

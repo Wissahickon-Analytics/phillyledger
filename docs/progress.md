@@ -13,7 +13,7 @@ Every session reads this file first, so it stays short.
 | 5 | QCMR positions parser, registry, row schemas, column vocabulary | check passed | `step-05/a-raised-marks`, `step-05/b-cut`, `step-05/c-rows`, `step-05/d-registry`, `step-05/e-positions`, `step-05/f-vocabulary` | November 28, 2026, head `6848f2e`, run 46194041311 |
 | 6 | Checks, gate and release for positions (first release-quality dataset) | check passed; the store's contract suite ran on the release bucket on December 1, 2026, and release `2026.12.02` was published on December 2, 2026 | `step-06/a-check-dsl`, `step-06/b-engine`, `step-06/c-gate`, `step-06/d-check-all`, `step-06/e-release-rows`, `step-06/f-files`, `step-06/g-names`, `step-06/h-plan`, `step-06/i-release`, `step-06/j-cleanup` | December 2, 2026, head `b10dd07`, run 47025122204 |
 | 7 | Older QCMR positions | check passed; release `2026.12.11` was published on December 11, 2026, release `2026.12.12`, which adds FY2008 Q2, on December 12, 2026, and release `2026.12.15`, which gives its 40 blank cells their values, on December 15, 2026 | `step-07/a-archive`, `step-07/b-reader`, `step-07/c-text-editions`, `step-07/d-ocr`, `step-07/e-ocr-pages`, `step-07/f-scans`, `step-07/g-acks`, `step-07/h-names`, `step-07/i-release` | December 11, 2026, head `dafef61`, run 48902311527 |
-| 8 | Cash, O-2, O-3, `suggest` | check passed, without the two parts that decision 43 moves to the FY2007 reports and with the five FY2008 gates that decision 48 held, of which three still stop (Table O-2 of FY2008 Q1 and Q2, Table O-3 of FY2008 Q2); the stack landed on December 21, 2026, and release `2026.12.21`, the first with the three tables, was published the same day | `step-08/a-checks`, `step-08/b-obligations`, `step-08/c-personal-services`, `step-08/d-cash`, `step-08/e-series`, `step-08/f-ocr`, `step-08/g-scans`, `step-08/h-scans-o3`, `step-08/h2-fy2010-q4-cash`, `step-08/i-names`, `step-08/j-release`, `step-08/n-fy2008-cash`, `step-08/o-untested-readings` | December 20, 2026, head `7b83101`, run 50720274371 |
+| 8 | Cash, O-2, O-3, `suggest` | check passed, without the two parts that decision 43 moves to the FY2007 reports and with the five FY2008 gates that decision 48 held, of which three still stop (Table O-2 of FY2008 Q1 and Q2, Table O-3 of FY2008 Q2); the stack landed on December 21, 2026, and release `2026.12.21`, the first with the three tables, was published the same day | `step-08/a-checks`, `step-08/b-obligations`, `step-08/c-personal-services`, `step-08/d-cash`, `step-08/e-series`, `step-08/f-ocr`, `step-08/g-scans`, `step-08/h-scans-o3`, `step-08/h2-fy2010-q4-cash`, `step-08/i-names`, `step-08/j-release`, `step-08/n-fy2008-cash`, `step-08/o-untested-readings`, `step-08/p-o3-fy2008-q1` | December 20, 2026, head `7b83101`, run 50720274371 |
 | 9 | Monthly City and School collections | not started | | |
 | 10 | Five tax families | not started | | |
 | 11 | Budget in Brief | not passed; one of its four tables, the obligation history, is in release `2026.12.14`, published on December 14, 2026 (`docs/plans/bib-obligation-history.md`) | | |
@@ -888,7 +888,7 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   passing check that fails with the value OCR read, and a failing `WARN` sum stops a corrected
   part that no exact pass proves. A text that reads as the signed value is a `[[reading]]` with
   `source = "ocr"`. The owner's 43 cells of Tables O-2 and O-3 are 38 corrections and 5
-  readings, and the eight he did not sign keep their null readings. Counted as design section
+  readings, and the eight he did not sign kept their null readings. Counted as design section
   12 counts, `lex.py` holds 274 lines (estimate 265, from 264), `records.py` 250 (210, from
   232), `assemble.py` 184 (140, from 176) and `core/checks/run.py` 368 (150, from 348). The kit
   size report prints 3,416 lines against its budget of 3,800.
@@ -916,3 +916,10 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   `records.py` 278 (210, from 250), `core/release/plan.py` 347 (210, from 336) and
   `shell/loaders/records.py` 291 (97, from 266). The kit size report prints 3,453 lines, from
   3,420, against its budget of 3,800.
+- **The 45 blank cells of Table O-3 of FY2008 Q1** (December 23, 2026, decision 54,
+  `step-08/p-o3-fy2008-q1`, `docs/plans/fy2008-q1-o3-cells.md`). Each of the 45 null readings is now
+  the reading the owner signed, 29 `[[reading]]` and 16 `[[correction]]`, so the records hold 0 null
+  readings of Table O-3. The 38 sums of the edition that missed an operand pass, and its other 784
+  results do not change. Release `2026.12.25` publishes the 45 values and adds, removes and re-keys
+  no row. `docs/evidence/signed/fy2008_q1_o3_rows.tsv` lists each field of a release row that
+  changes. No module changes.
