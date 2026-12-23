@@ -1883,6 +1883,10 @@ reads.
 165. **A `[[panel]]` record takes the id of the null reading it replaces**, so `review_id` still leads
     to the same cell. A cell with no candidate gets no record. Section 4.2.
 
+166. **The core may import `itertools.product`.** The rule needs every way to fill a read's open
+    glyphs, and the score needs the 32 settings. The function has no effect. The pin of
+    `tests/test_purity.py` names it, and the list of section 11.1 already holds `itertools`.
+
 ### The proposed corrections, and the null readings that name a number
 
 Pull requests 112 and 113 propose 51 values. Each of the 51 cells held a null reading at

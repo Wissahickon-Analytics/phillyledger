@@ -73,7 +73,7 @@ def test_the_other_reports_of_a_score_cell_are_the_ones_its_line_names() -> None
         for each in score_cells()
         if (each.cell.name.table, each.edition) in printed
     }
-    assert other_reports(fixture_checked(), notes(), named) == named
+    assert other_reports(fixture_checked(), notes(), frozenset(named)) == named
     assert Counter(map(bool, named.values())) == {True: 19, False: 228}
 
 

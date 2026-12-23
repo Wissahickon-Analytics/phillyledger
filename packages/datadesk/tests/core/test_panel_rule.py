@@ -674,7 +674,7 @@ def edition(
 
 def printed_by(own: CheckedEdition, *others: CheckedEdition, column: str = "adopted") -> object:
     name = CellName(own.version.sha256, O2, str(DEPT), column)
-    return other_reports((*others, own), (), [name])[name]
+    return other_reports((*others, own), (), frozenset({name}))[name]
 
 
 def test_another_report_counts_when_read_direct_from_text_or_sure_words() -> None:

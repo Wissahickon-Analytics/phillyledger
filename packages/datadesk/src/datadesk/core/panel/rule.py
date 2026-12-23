@@ -10,7 +10,7 @@ whatever order they come.
 settings, and no score has picked it.
 """
 
-from collections.abc import Collection, Mapping, Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from decimal import Decimal
 from enum import StrEnum
@@ -329,7 +329,7 @@ def try_candidates(
 def other_reports(
     checked: Sequence[CheckedEdition],
     notes: Sequence[EditionNote],
-    cells: Collection[CellName],
+    cells: frozenset[CellName],
 ) -> dict[CellName, tuple[tuple[str, Decimal], ...]]:
     """Return, for each cell, the other editions that print its figure in sure words.
 
