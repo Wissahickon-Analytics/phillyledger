@@ -452,12 +452,11 @@ OUTCOMES_THAT_REFUTE = {
 
 
 def refuted_claims(records: dict[str, CellReading]) -> list[tuple[str, FailureKey, str]]:
-    claims = {
-        key: outcomes
-        for key, record in records.items()
-        for claim, outcomes in OUTCOMES_THAT_REFUTE.items()
-        if claim in record.reason
-    }
+    claims: dict[str, set[Outcome]] = {}
+    for key, record in records.items():
+        for claim, outcomes in OUTCOMES_THAT_REFUTE.items():
+            if claim in record.reason:
+                claims[key] = claims.get(key, set()) | outcomes
     held, wrong = set(), []
     for edition in checked().values():
         for place, cell in amounts(edition).items():
@@ -481,10 +480,15 @@ def test_a_reason_says_no_sum_runs_only_where_none_does() -> None:
 
 def test_a_planted_claim_that_no_check_passes_is_refused() -> None:
     p45 = f"{Q1}_o3_register_of_wills_overtime_actual_fy1"
+    receipts = f"{Q2}_cash_revenue_non_revenue_receipts_total"
     records = records_of_the_two_editions()
-    false = f"As 0, no check that reads it passes. {records[p45].reason}"
-    planted = records | {p45: replace(records[p45], reason=false)}
-    assert {record for record, _, _ in refuted_claims(planted)} == {p45}
+    for key, claim in (
+        (p45, "As 0, no check that reads it passes."),
+        (receipts, "No sum that reads it runs. As 0.0, no check that reads it passes."),
+    ):
+        false = f"{claim} {records[key].reason}"
+        planted = records | {key: replace(records[key], reason=false)}
+        assert {record for record, _, _ in refuted_claims(planted)} == {key}
 
 
 def test_the_two_totals_of_fy2008_q2_miss_their_parts_as_the_page_prints_them() -> None:
