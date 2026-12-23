@@ -1288,10 +1288,9 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
 - **What the untested readings leave** (December 22, 2026, decision 51,
   `docs/plans/untested-readings.md`). Follow-ups 1, 3, 4, 5 and 7 of pull request 120 are closed
   here. Its follow-ups 2 and 6 stand.
-  - Docstrings that list the kinds of reading leave out the untested one, in files the plan does not
-    list: `Evidence.REVIEWED` and `_evidence` of `checkedtables/checks/engine.py`,
-    `core/release/provenance.py`, and `ReleaseRow.reading` and `review_id` of
-    `core/release/rows.py`.
+  - Closed by `panel/d-release`: the docstrings that list the kinds of reading in
+    `checkedtables/checks/engine.py`, `core/release/provenance.py` and `core/release/rows.py` name
+    the untested reading and the panel's.
   - A111, the FY2008 Q2 twin of A030, still says "The crop shows 3.810.1 as drawn". Codex's review
     of December 22, 2026, after the owner's yes, found A030's claim, and the hub allowed the
     rewording of A030 alone (entry 130 of `docs/deviations/step-08.md`). A111's line leaves both
@@ -1358,3 +1357,10 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
   - `render_panel` and the score page treat every `Decision` that is not `Decided` as a
     `NoCandidate`, with no `assert_never`. If `Decision` takes a third member, `ty check` still
     passes.
+- **What the panel's grades leave** (December 23, 2026, decision 52, `docs/plans/panel-readings.md`).
+  The build of `panel/d-release` found it by a run on made-up reads.
+  - `datadesk panel score` and `decide` stop once a cell of the first batch leaves it, since the read
+    files still name the cell: "the panel reads no cell". That happens when the owner puts his own
+    record on such a cell, and when the gate of its edition stops passing. The release does not stop,
+    but the tests that rebuild the page and the records fail, and the page he approved cannot be built
+    again. Whoever writes his record decides what the first batch then holds.

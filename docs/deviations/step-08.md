@@ -1918,51 +1918,51 @@ rewrites clause 10 of design section 16.6, as the plan's "The design" says. Thes
 the plan did not settle. Each is a choice of the run, and none changes a published value. No call
 here was made from a real read, and every test of a value uses made-up reads or a made-up record.
 
-167. **The panel's own records are taken away before the rule runs.** The rule skips a cell with a
+169. **The panel's own records are taken away before the rule runs.** The rule skips a cell with a
     record, so `[[panel]]` records would empty the first batch and change the page. A record keeps
     the id, page, box and `seen` of the null reading it replaced, and `before_the_panel` turns it
     back into that reading for `score`, `decide`, `batches` and `ink`. The gate and the release see
     the records. A test writes made-up records and finds the page, the first batch and the printed
     records unchanged. Section 16.6.
 
-168. **The gate and the rule hold one proof.** The proof of clause 6 moved, unchanged, from
+170. **The gate and the rule hold one proof.** The proof of clause 6 moved, unchanged, from
     `core/panel/rule.py` to `proven_alone` in `core/checks/run.py`, and `refused_panel_readings`
     calls it with the record's other candidates. Section 3.2.
 
-169. **A sum beside a proven panel cell proves nothing.** Shape 9 of the plan names uncertain cells
+171. **A sum beside a proven panel cell proves nothing.** Shape 9 of the plan names uncertain cells
     alone. Clause 6 also excludes a cell "whose own proof is a sum", so both kinds prove no
     correction and no other panel cell, and pin no number under the floor. An agreed cell counts as
     sure, as a reviewed one does. Sections 3.2 and 16.6.
 
-170. **An uncertain row is not published without its other candidates.** `plan_release` gives
+172. **An uncertain row is not published without its other candidates.** `plan_release` gives
     `panel_candidates_missing` when no record has the row's id. That can happen to a row that a held
     edition keeps from an earlier release after its record is gone. A kept row takes the candidates
     of the record that has its id now. Sections 3.2 and 9.
 
-171. **The other candidates stand in the note as the page prints them**, and not in the row's
+173. **The other candidates stand in the note as the page prints them**, and not in the row's
     dollars, so a reader can compare them with `printed`. The note says so.
 
-172. **A release reads the read files only when a record is graded `uncertain`.** No other note needs
+174. **A release reads the read files only when a record is graded `uncertain`.** No other note needs
     the share. It stops when a read is missing or when the thresholds are not the pick, so the share
     is always the page's own. `count_grade` and `tell_share` in `core/panel/score.py` write both.
     Section 4.5.
 
-173. **Kept rows need the approval too.** `ReleasePlan.panel_rows` counts each panel row of the
+175. **Kept rows need the approval too.** `ReleasePlan.panel_rows` counts each panel row of the
     release, those of a held edition among them, so a new page asks him again before any release that
     still holds a panel value. Section 4.5.
 
-174. **`first_batch.tsv` has a `table` column**, since the first batch is of two tables: `table`,
+176. **`first_batch.tsv` has a `table` column**, since the first batch is of two tables: `table`,
     `row_key`, `column`, `field`, `before` and `after`. The test that reads it also writes its text.
 
-175. **The section as it stood is a file**, `docs/evidence/panel/clauses_before.md`, copied from
+177. **The section as it stood is a file**, `docs/evidence/panel/clauses_before.md`, copied from
     `f09d0e1` and pinned by its sha256, since a test cannot call git. Item 9 compares the words of
-    each clause and of the open things, so a line that wraps elsewhere is no change. The page shows
-    clauses 1, 2, 5, 6, 8 and 10 and the open things. Section 16.6.
+    each clause and of the open things, so a line that wraps elsewhere is no change. A test holds
+    the clauses it shows to the ones that the section's first paragraph names. Section 16.6.
 
-176. **`checkedtables/lex.py` did not change.** The plan lists it. A panel reading may change any
+178. **`checkedtables/lex.py` did not change.** The plan lists it. A panel reading may change any
     glyph, so no test compares its number with the text, and `_read_number` of `records.py` reads it.
 
-177. **The last total of design section 12.4 was stale.** It gave 127 modules and 16,431 lines under
+179. **The last total of design section 12.4 was stale.** It gave 127 modules and 16,431 lines under
     a grand total of 121 and 16,923. It now adds the QSMR's 13 modules and 1,290 lines to the total
     above it.
 

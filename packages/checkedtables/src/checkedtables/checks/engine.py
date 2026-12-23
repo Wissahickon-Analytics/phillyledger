@@ -100,7 +100,7 @@ class Evidence(StrEnum):
     OCR
         OCR words with no reviewed reading, whose digits a passing sum does not prove.
     REVIEWED
-        A reviewed or corrected reading, whatever the source of the words (decision 36).
+        A record of any kind, whatever the source of the words (decisions 36, 51 and 52).
     """
 
     TEXT_LAYER = "text_layer"

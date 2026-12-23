@@ -55,11 +55,13 @@ from datadesk.core.measures import (
 )
 from datadesk.core.parse_plan import ParseJob, parse_context, run_parse_job
 from datadesk.core.records import EditionNote, label_printed
+from datadesk.core.release.plan import PanelNotes
 from datadesk.core.release.proof import proof_of
 from datadesk.core.release.rows import DERIVED, ReleaseRow, to_release_rows
 from datadesk.core.vintage import select_canonical
 from datadesk.core.vocab import Window
 from datadesk.shell.adapters.pdf_pdfplumber import PdfPlumberReader
+from datadesk.shell.run_panel import PANEL_PATH, panel_notes
 
 REPO = Path(__file__).parents[1]
 BASELINE = REPO / "docs" / "evidence" / "baseline"
@@ -1496,6 +1498,11 @@ def touches_fixtures(rule: RuleLine) -> bool:
 @cache
 def notes() -> tuple[EditionNote, ...]:
     return tuple(note for file in repo().records.files for note in file.notes)
+
+
+@cache
+def panel() -> PanelNotes | None:
+    return panel_notes(REPO / PANEL_PATH, repo().records)
 
 
 @cache

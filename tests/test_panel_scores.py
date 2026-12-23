@@ -1,3 +1,4 @@
+import re
 from collections import Counter
 from dataclasses import replace
 from decimal import Decimal
@@ -23,6 +24,7 @@ from tests.test_registry_data import REPO
 
 from checkedtables.checks.engine import Outcome
 from datadesk.core.panel.cells import record_reads
+from datadesk.core.panel.clauses import rewritten_clauses
 from datadesk.core.panel.ink import InkRead
 from datadesk.core.panel.reads import RUNS, PanelCell, PanelRead, Reader
 from datadesk.core.panel.rule import (
@@ -199,8 +201,10 @@ def test_the_page_shows_each_clause_that_this_piece_rewrote_as_it_stood_and_stan
     after = (REPO / "docs/design.md").read_text(encoding="utf-8")
     assert before.startswith("### 16.6 ")
     clauses = panel_clauses(REPO)
+    said = re.search(r"release columns, and clauses ([\d, and]+) stand as it settles them", after)
+    assert said is not None
     assert [own.name for own in clauses] == [
-        *(f"Clause {number}" for number in (1, 2, 5, 6, 8, 10)),
+        *(f"Clause {number}" for number in re.findall(r"\d+", said[1])),
         "What the clauses leave open",
     ]
     page = made_up_page()
@@ -210,6 +214,15 @@ def test_the_page_shows_each_clause_that_this_piece_rewrote_as_it_stood_and_stan
         assert f"### {own.name}\n" in page
         for text in (own.before, own.after):
             assert "\n".join(f"> {line}".rstrip() for line in text.splitlines()) in page
+
+
+@pytest.mark.parametrize("number", range(1, 11))
+def test_a_word_changed_in_any_clause_of_the_section_puts_it_on_the_page(number: int) -> None:
+    before = (PANEL / "clauses_before.md").read_text(encoding="utf-8")
+    after = before.replace(f"\n{number}. ", f"\n{number}. Changed. ")
+    (own,) = rewritten_clauses(before, after)
+    assert own.name == f"Clause {number}"
+    assert own.after == own.before.replace(f"{number}. ", f"{number}. Changed. ", 1)
 
 
 def test_the_page_quotes_the_answer_that_left_the_first_batch_blank() -> None:

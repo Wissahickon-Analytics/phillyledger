@@ -26,6 +26,7 @@ from checkedtables.words import Page
 from datadesk.shell.cli import fetch_command
 from datadesk.shell.gather import ACKS_PATH, RECORDS_PATH, REGISTRY_PATH, ROWS_PATH
 from datadesk.shell.ports import Deps, PdfReader
+from datadesk.shell.run_panel import PANEL_PATH
 from phillyledger.manifest import ReleaseId
 
 REPO = Path(__file__).parents[4]
@@ -82,7 +83,7 @@ def fetched(root: Path, served: Sequence[Report], reader: PdfReader, catalog: st
     (root / INDEX_FILE).parent.mkdir(parents=True)
     (root / CATALOG_FILE).write_text(catalog, encoding="utf-8")
     (root / INDEX_FILE).write_text("", encoding="utf-8")
-    for folder in (REGISTRY_PATH, ROWS_PATH, RECORDS_PATH, ACKS_PATH):
+    for folder in (REGISTRY_PATH, ROWS_PATH, RECORDS_PATH, ACKS_PATH, PANEL_PATH):
         shutil.copytree(REPO / folder, root / folder)
     feed = only(with_fy2026_q4(FEED), *(report.title for report in served))
     deps = Deps(fake_http(feed, list(served)), DictStore(), reader, DictCache(), DictStore(), None)

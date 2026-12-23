@@ -34,6 +34,7 @@ from tests.test_qcmr_names import (
     fixture_documents,
     held_o3_checked,
     notes,
+    panel,
     repo,
 )
 
@@ -72,7 +73,8 @@ def previous_rows() -> tuple[ReleaseRow, ...]:
 
 def planned_on_2026_12_15(checked: Iterable[CheckedEdition]) -> ReleasePlanned:
     previous = previous_of(release_2026_12_15(), previous_rows())
-    return planned(plan_release(inputs(checked, previous, LATER, repo().catalog.datasets, notes())))
+    datasets = repo().catalog.datasets
+    return planned(plan_release(inputs(checked, previous, LATER, datasets, notes(), panel())))
 
 
 @cache
@@ -255,6 +257,7 @@ def test_two_plans_of_the_corpus_give_identical_bytes() -> None:
         LATER,
         tuple(reversed(repo().catalog.datasets)),
         tuple(reversed(notes())),
+        panel(),
     )
     again = planned(plan_release(built))
     assert {file.path for file in again.plan.files} == {
