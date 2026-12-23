@@ -96,6 +96,34 @@ def cross_checks_for(documents: Sequence[ParsedDocument]) -> tuple[CheckSet, ...
     return tuple(family(tables) for family in families if family is not None)
 
 
+def declared_checks(documents: Sequence[ParsedDocument], period: Period) -> tuple[CheckSet, ...]:
+    """Declare every check of one edition, of each table and between the tables of a family.
+
+    `period` is the edition's. The sets are those that `check_all` runs.
+    """
+    own = (
+        check_set
+        for document in documents
+        for check_set in checks_for_document(entry(document.table), document.tables, period)
+    )
+    return (*own, *cross_checks_for(documents))
+
+
+def unsure_cells(edition: CheckedEdition) -> frozenset[CellAt]:
+    """Return each cell of an edition that no sum beside it may lean on.
+
+    Such a cell is untested, or its own proof is a sum: a corrected cell that changes a digit, as
+    `unproven_corrections` tells one, or a number that `unpinned_cells` finds unpinned. A sum that
+    reads two of them can pass with both wrong.
+    """
+    tables = tuple(table for document in edition.parsed for table in document.tables)
+    return (
+        frozenset(_untested(tables))
+        | _needs_a_sum(tables, _declared_decimals(edition.parsed))
+        | frozenset(unpinned_cells(edition.parsed, edition.report))
+    )
+
+
 def check_all(parsed: Sequence[ParsedDocument], repo: RepoSnapshot) -> tuple[CheckedEdition, ...]:
     """Check each edition of each dataset on its own, and decide its gate.
 
@@ -216,25 +244,10 @@ def _checked(
     if len(files := sorted({document.version.sha256 for document in documents})) > 1:
         named = ", ".join(sha[:8] for sha in files)
         raise ValueError(f"one edition of {dataset} is parsed from the files {named}")
-    checks = (
-        *(
-            check_set
-            for document in documents
-            for check_set in checks_for_document(
-                entry(document.table), document.tables, version.edition.period
-            )
-        ),
-        *cross_checks_for(documents),
-    )
+    checks = declared_checks(documents, version.edition.period)
     tables = tuple(table for document in documents for table in document.tables)
     checked = run_checks(tables, checks)
-    declared = frozenset(
-        (table.id, spec.name)
-        for document in documents
-        for table in document.tables
-        for spec in _columns(entry(document.table), table.era)
-        if spec.fmt.decimals is not None
-    )
+    declared = _declared_decimals(documents)
     records = records_for(repo.records, version.sha256, version.edition.period)
     used = frozenset(record for document in documents for record in _used(document.result))
     used |= {source.id for source in records.word_sources if source.id in read}
@@ -355,7 +368,7 @@ def unproven_corrections(
     stopped: set[CellAt] = set()
     warned: set[CellAt] = set()
     for result in report.results:
-        cells = _reads(result)
+        cells = cells_read(result)
         if result.outcome is Outcome.PASS:
             for at in cells:
                 passed.setdefault(at, []).append(result)
@@ -365,27 +378,18 @@ def unproven_corrections(
             stopped.add((result.total.table, result.total.row, result.total.column))
             if result.severity is Severity.WARN:
                 warned |= cells
-    corrected = [
-        (table, (table.id, row.key, column.name), row, cell)
-        for table in tables
-        for row in table.rows
-        for column, cell in zip(table.columns, row.cells, strict=True)
-        if isinstance(cell, Amount) and cell.reading is Reading.CORRECTED
-    ]
-    needs = frozenset(
-        at
-        for _, at, _, cell in corrected
-        if (at[0], at[2]) not in declared or not correction_keeps_digits(cell)
-    )
+    needs = _needs_a_sum(tables, declared)
     untested = frozenset(_untested(tables))
     held = needs | warned | stopped
     found: list[Finding] = []
-    for table, at, row, cell in corrected:
+    for table, at, row, cell in _corrected(tables):
         if at not in held:
             continue
         passing = passed.get(at, [])
         refuting = _refuting(tables, checks, at, cell, passing) if passing else ()
-        proofs = [result for result in refuting if (_reads(result) & (needs | untested)) <= {at}]
+        proofs = [
+            result for result in refuting if (cells_read(result) & (needs | untested)) <= {at}
+        ]
         exact = any(proof.severity is Severity.BLOCK and proof.bound == 0 for proof in proofs)
         if at in stopped or (at in warned and not exact):
             why = "a failing check reads"
@@ -393,7 +397,7 @@ def unproven_corrections(
             continue
         elif not passing:
             why = "no passing check reads"
-        elif any(_reads(result) & untested for result in refuting):
+        elif any(cells_read(result) & untested for result in refuting):
             why = (
                 "each check that proves it reads an untested cell or another corrected cell beside"
             )
@@ -411,6 +415,39 @@ def unproven_corrections(
             )
         )
     return tuple(found)
+
+
+def _corrected(tables: Sequence[Table]) -> list[tuple[Table, CellAt, Row, Amount]]:
+    """Return each corrected cell of the tables with its table and its row, in print order."""
+    return [
+        (table, (table.id, row.key, column.name), row, cell)
+        for table in tables
+        for row in table.rows
+        for column, cell in zip(table.columns, row.cells, strict=True)
+        if isinstance(cell, Amount) and cell.reading is Reading.CORRECTED
+    ]
+
+
+def _needs_a_sum(
+    tables: Sequence[Table], declared: frozenset[tuple[TableId, str]]
+) -> frozenset[CellAt]:
+    """Return each corrected cell whose proof is a sum: it changes a digit, or a point may move."""
+    return frozenset(
+        at
+        for _, at, _, cell in _corrected(tables)
+        if (at[0], at[2]) not in declared or not correction_keeps_digits(cell)
+    )
+
+
+def _declared_decimals(documents: Sequence[ParsedDocument]) -> frozenset[tuple[TableId, str]]:
+    """Return the table and the name of each column whose `ColumnSpec` declares its decimals."""
+    return frozenset(
+        (table.id, spec.name)
+        for document in documents
+        for table in document.tables
+        for spec in _columns(entry(document.table), table.era)
+        if spec.fmt.decimals is not None
+    )
 
 
 def refused_untested_readings(
@@ -443,7 +480,7 @@ def refused_untested_readings(
         When the text of an untested cell reads as no number, which `apply_reading` never gives.
     """
     untested = _untested(tables)
-    shared = [frozenset(_reads(result) & untested.keys()) for result in report.results]
+    shared = [frozenset(cells_read(result) & untested.keys()) for result in report.results]
     mixes = {frozenset({at}) for at in untested} | {cells for cells in shared if len(cells) == 2}
     passing = {
         mix: _passing_as_seen(tables, checks, {at: untested[at][2] for at in mix}) for mix in mixes
@@ -506,7 +543,7 @@ def _passing_as_seen(
             raise ValueError(
                 f"the untested cell of {cell.review_id} reads {cell.text!r}, no number"
             )
-        swapped = tuple(_with_cell(table, at, replace(cell, printed=seen)) for table in swapped)
+        swapped = tuple(with_cell(table, at, replace(cell, printed=seen)) for table in swapped)
     results = run_checks(swapped, checks).results
     return frozenset(result.key for result in results if result.outcome is Outcome.PASS)
 
@@ -559,7 +596,7 @@ def unpinned_cells(
                         Severity.BLOCK, "unpinned_value", subject, message, row.page, sha
                     )
     exact = [
-        _reads(result)
+        cells_read(result)
         for result in report.results
         if result.outcome is Outcome.PASS
         and result.severity is Severity.BLOCK
@@ -603,17 +640,17 @@ def _refuting(
     if seen is None:
         keeps = correction_keeps_digits(cell)
         return tuple(result for result in passing if keeps or result.bound == 0)
-    swapped = tuple(_with_cell(table, at, replace(cell, printed=seen)) for table in tables)
+    swapped = tuple(with_cell(table, at, replace(cell, printed=seen)) for table in tables)
     outcomes = {result.key: result.outcome for result in run_checks(swapped, checks).results}
     return tuple(result for result in passing if outcomes.get(result.key) is Outcome.FAIL)
 
 
-def _reads(result: Result) -> frozenset[CellAt]:
+def cells_read(result: Result) -> frozenset[CellAt]:
     """Return the cells that a result reads, its total and its parts."""
     return frozenset((o.table, o.row, o.column) for o in (result.total, *result.parts))
 
 
-def _with_cell(table: Table, at: CellAt, cell: Amount) -> Table:
+def with_cell(table: Table, at: CellAt, cell: Amount) -> Table:
     """Return the table with one cell in place of the cell at `at`, when the table holds it."""
     if table.id != at[0]:
         return table

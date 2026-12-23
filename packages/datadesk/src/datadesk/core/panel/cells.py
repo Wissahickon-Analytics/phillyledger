@@ -214,6 +214,24 @@ def examples(clear: Sequence[Word]) -> tuple[Word, ...]:
     return tuple(taken)
 
 
+def column_of(name: CellName) -> ColumnSpec:
+    """Return the column a cell sits in, from the table's catalog entry and no parse.
+
+    A column has one kind and one number format in every era of its table, so the first era that
+    has it tells how its numbers read.
+
+    Raises
+    ------
+    KeyError
+        When the table has no column of the name.
+    """
+    for era in entry(name.table.partition("|")[0]).eras:
+        for column in era.columns:
+            if column.name == name.column:
+                return column
+    raise KeyError(f"{name.table} has no column {name.column}")
+
+
 def _name(table: Table, row: Row, column: str) -> CellName:
     return CellName(table.doc_sha256, str(table.id), str(row.key), column)
 

@@ -22,10 +22,10 @@ BATCH_SIZE = 19
 RUNS = (1, 2)
 PROMPT = "prompt.md"
 ANSWER_HEADER = "number\tread"
+MOST_OPEN = 3
 
 _MARKS = "0123456789,.()-"
 _GLYPH = compile(r"\[(?P<few>[0-9,.()-]+)\]|(?P<any>\?)|(?P<one>[0-9,.()-])")
-_MOST_OPEN = 3
 
 
 class Reader(StrEnum):
@@ -180,7 +180,7 @@ def parse_read(text: str) -> Glyphs | BlankRead | NoValue:
         few = found["few"] or found["one"] or _MARKS[:10]
         options.append("".join(mark for mark in _MARKS if mark in few))
         at = found.end()
-    if not options or sum(len(each) > 1 for each in options) > _MOST_OPEN:
+    if not options or sum(len(each) > 1 for each in options) > MOST_OPEN:
         return NoValue(text)
     return Glyphs(tuple(options))
 
