@@ -22,6 +22,7 @@ from datadesk.core.panel.ink import GlyphVotes, InkRead, Vote
 from datadesk.core.panel.reads import (
     ANSWER_HEADER,
     MODELS,
+    Batch,
     Call,
     CellName,
     PanelCell,
@@ -92,6 +93,8 @@ def page(texts: Mapping[Box, str]) -> Image.Image:
 
 
 PRINTED = {each.box: each.text for each in SHOWN} | {cell.box: cell.seen for cell in CELLS}
+FIGURES = {cell.name: f"{4_100 + index:,}" for index, cell in enumerate(CELLS)}
+OF_FIGURES = PRINTED | {cell.box: FIGURES[cell.name] for cell in CELLS}
 
 
 class PagePdf(FakePdf):
@@ -119,6 +122,39 @@ def test_a_batch_folder_holds_numbered_images_and_the_prompt_alone(tmp_path: Pat
         held = sorted(path.name for path in folder.iterdir())
         assert held == [*(f"{number}.png" for number in numbers(len(batch.cells))), "prompt.md"]
         assert (folder / "prompt.md").read_bytes() == PROMPT
+
+
+def test_an_image_of_a_batch_says_its_number_the_examples_and_the_crop_and_no_word_of_the_cell(
+    tmp_path: Path,
+) -> None:
+    sheet = page(OF_FIGURES)
+    renamed = tuple(
+        Batch(
+            batch.run,
+            batch.number,
+            tuple(
+                replace(cell, name=CellName(SHA, "qcmr_cash", "fund=f1", "m04"), seen="9,999")
+                for cell in batch.cells
+            ),
+        )
+        for batch in plan_batches(CELLS, 1)
+    )
+    write_batches(store(), PagePdf(sheet), SCANS, plan_batches(CELLS, 1), PROMPT, tmp_path / "a")
+    write_batches(store(), PagePdf(sheet), SCANS, renamed, PROMPT, tmp_path / "b")
+    for batch in plan_batches(CELLS, 1):
+        for name, cell in zip(batch.images, batch.cells, strict=True):
+            image = (tmp_path / "a" / batch.folder / name).read_bytes()
+            assert image == panel_image(name[:3], sheet, cell.box, SHOWN[:6], 300)
+            assert image == (tmp_path / "b" / batch.folder / name).read_bytes()
+
+
+def test_an_image_changes_with_its_number_and_with_the_text_over_each_example() -> None:
+    sheet, box, shown = page(PRINTED), CELLS[0].box, SHOWN[:6]
+    drawn = panel_image("001", sheet, box, shown, 300)
+    assert panel_image("002", sheet, box, shown, 300) != drawn
+    for index, each in enumerate(shown):
+        other = (*shown[:index], replace(each, text="1"), *shown[index + 1 :])
+        assert panel_image("001", sheet, box, other, 300) != drawn
 
 
 def scrambled(sheet: Image.Image, kept: Sequence[tuple[int, int, int, int]]) -> Image.Image:
@@ -203,13 +239,13 @@ def key_of(folder: Path) -> list[CellName]:
     return [cell for name, _, cell in lines if name == "r1_b02"]
 
 
-def codex_log(folder: Path, reader: str, answer: str, thread: str) -> Path:
+def codex_log(folder: Path, reader: str, answer: str, thread: str, batch: str = "r1_b02") -> Path:
     events = [
         {"type": "thread.started", "thread_id": thread},
         {"type": "item.completed", "item": {"type": "agent_message", "text": answer}},
         {"type": "turn.completed"},
     ]
-    path = folder / f"{reader}_r1_b02.jsonl"
+    path = folder / f"{reader}_{batch}.jsonl"
     path.write_text("".join(f"{json.dumps(event)}\n" for event in events), encoding="utf-8")
     utime(path, (1_798_120_800, 1_798_120_800))
     return path
@@ -268,20 +304,54 @@ def test_collect_refuses_an_answer_to_another_prompt(tmp_path: Path) -> None:
     assert not (root / PANEL_PATH / "runs.tsv").exists()
 
 
-def test_batches_draws_each_call_that_the_files_lack(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    root, folder = checkout(tmp_path / "repo"), tmp_path / "out"
-    panel = root / PANEL_PATH
-    (panel / "score_cells.tsv").write_text(
+def draw(
+    root: Path, folder: Path, sheet: Image.Image, monkeypatch: pytest.MonkeyPatch
+) -> tuple[str, ...]:
+    (root / PANEL_PATH / "score_cells.tsv").write_text(
         "stratum\thalf\tedition\tdoc_sha256\ttable\trow_key\tcolumn\tpage\tbox\tseen\tvalue\t"
         "other_reports\torder\n",
         encoding="utf-8",
     )
     monkeypatch.setattr(run_panel, "read_scans", lambda *_: SCANS)
-    deps = Deps(None, store(), PagePdf(page(PRINTED)), DictCache(), None, None)
-    repo = cast(RepoSnapshot, None)
-    lines = batches_command(deps, repo, root, folder)
+    deps = Deps(None, store(), PagePdf(sheet), DictCache(), None, None)
+    return batches_command(deps, cast(RepoSnapshot, None), root, folder)
+
+
+def figure_in(image: Path, sheet: Image.Image) -> str:
+    drawn = image.read_bytes()
+    return next(
+        FIGURES[cell.name]
+        for cell in CELLS
+        if panel_image(image.stem, sheet, cell.box, SHOWN[:6], 300) == drawn
+    )
+
+
+def test_each_read_is_saved_for_the_cell_that_its_image_shows(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root, folder, sessions = checkout(tmp_path / "repo"), tmp_path / "out", tmp_path / "sessions"
+    sheet = page(OF_FIGURES)
+    draw(root, folder, sheet, monkeypatch)
+    for batch in ("r1_b01", "r1_b02", "r2_b01", "r2_b02"):
+        images = sorted((folder / batch).glob("*.png"))
+        said = "".join(f"\n{image.stem}\t{figure_in(image, sheet)}" for image in images)
+        codex_log(folder, "astra", f"{ANSWER_HEADER}{said}", batch, batch)
+        session(sessions, batch, "gpt-6.3-astra")
+    assert collect_command(root, folder, sessions).refused == ()
+    saved = (root / PANEL_PATH / "reads/astra.tsv").read_text(encoding="utf-8")
+    reads = load_reads(Reader.ASTRA, saved, set(FIGURES))
+    assert isinstance(reads, tuple), reads
+    assert {(each.run, each.cell): each.text for each in reads} == {
+        (run, name): figure for run in (1, 2) for name, figure in FIGURES.items()
+    }
+
+
+def test_batches_draws_each_call_that_the_files_lack(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root, folder = checkout(tmp_path / "repo"), tmp_path / "out"
+    panel, sheet = root / PANEL_PATH, page(PRINTED)
+    lines = draw(root, folder, sheet, monkeypatch)
     batches = [batch for run in (1, 2) for batch in plan_batches(CELLS, run)]
     assert lines == tuple(
         call_line(reader, batch, folder) for reader in Reader for batch in batches
@@ -297,13 +367,13 @@ def test_batches_draws_each_call_that_the_files_lack(
     ]
     (panel / "runs.tsv").write_text(render_calls(made), encoding="utf-8")
     again = tmp_path / "again"
-    assert batches_command(deps, repo, root, again) == tuple(
+    assert draw(root, again, sheet, monkeypatch) == tuple(
         call_line(reader, batches[2], again) for reader in Reader
     )
     assert sorted(path.name for path in again.iterdir()) == ["key.tsv", "r2_b01"]
     assert (again / "key.tsv").read_text(encoding="utf-8") == key
     with pytest.raises(PanelStopped, match="inside the checkout"):
-        batches_command(deps, repo, root, root / "out")
+        draw(root, root / "out", sheet, monkeypatch)
 
 
 @pytest.mark.parametrize("reader", Reader)
