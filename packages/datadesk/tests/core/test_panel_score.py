@@ -126,6 +126,10 @@ def test_the_pick_has_the_fewest_wrong_then_the_most_held_then_the_most_agreed()
     assert choose_thresholds([right, right]).agreed_reads is AgreedReads.MODELS
     assert choose_thresholds([right, right, wrong]).agreed_reads is AgreedReads.ALL
     two = [("e1", "8"), ("e2", "8")]
+    misled = to_set("7", SPLIT, seen="1", votes="8:9", reports=two)
+    helped = to_set("6", NOTHING, seen="1", votes="6:9")
+    assert choose_thresholds([helped]) == Thresholds(AgreedReads.ALL, 2, InkUse.BEST)
+    assert choose_thresholds([helped, misled]) == Thresholds(AgreedReads.ALL, 2, InkUse.RANK)
     contested = to_set("6", ["6"], seen="6", votes="6:6,8:3", reports=two)
     opened = to_set("7", ("1", "1", "1", "2", "2", "2"), seen="1", votes="1:6,7:3")
     assert choose_thresholds([contested]) == Thresholds(AgreedReads.ALL, 2, InkUse.BEST)

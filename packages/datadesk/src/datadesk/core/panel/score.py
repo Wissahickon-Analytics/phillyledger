@@ -276,10 +276,11 @@ def _thresholds(tallies: Sequence[Tally]) -> str:
         f"Each of the {len(tallies)} settings ran on the first half of the cells. The tables by"
         " reader, by grade and by pair of digits leave that half out. The pick has the fewest wrong"
         " `agreed` cells, then the most cells whose candidates hold the proven value, then the most"
-        " `agreed` cells, and then it is the strictest. The table lists the settings from the strictest. The pick is"
-        f" `{pick.agreed_reads}` for the reads, {pick.reports} for the reports and `{pick.ink}` for"
-        f" the classifier. With it {own.wrong} of {own.agreed} `agreed` cells are wrong, and the"
-        f" candidates of {own.holding} cells hold the proven value.",
+        " `agreed` cells, and then it is the strictest. The table lists the settings from the"
+        f" strictest. The pick is `{pick.agreed_reads}` for the reads, {pick.reports} for the"
+        f" reports and `{pick.ink}` for the classifier. With it {own.wrong} of {own.agreed}"
+        f" `agreed` cells are wrong, and the candidates of {own.holding} cells hold the proven"
+        " value.",
         "- **Reads.** `models` asks every read of each model to give the value with no digit left"
         " open. `models_ocr` asks OCR too, `models_ink` the classifier, and `all` both.\n"
         "- **Reports.** This many other reports must print the value, where the reads do not agree"

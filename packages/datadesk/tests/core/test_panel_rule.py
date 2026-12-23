@@ -365,6 +365,15 @@ def test_a_rounded_pass_with_two_candidates_proves_neither() -> None:
     assert graded(apart) == (Grade.PROVEN, "6.0")
 
 
+def test_a_rounded_pass_proves_only_when_that_one_sum_fails_with_each_other_candidate() -> None:
+    given = reads("6", "6", "8", "8", "5", "5")
+    months = [tried(outcome, "0.65", "months") for outcome in (Outcome.PASS, Outcome.FAIL)]
+    results = {"6": [NEAR, months[0]], "8": [FAR, months[0]], "5": [NEAR, months[1]]}
+    assert graded(decided("6", given, results=results)) == (Grade.UNCERTAIN, "6")
+    results["5"] = [FAR, months[1]]
+    assert graded(decided("6", given, results=results)) == (Grade.PROVEN, "6")
+
+
 def test_a_sum_beside_a_cell_that_needs_one_proves_nothing() -> None:
     assert graded(summed(n("10"), n("4"), SPLIT)) == (Grade.PROVEN, "6")
     unsure = frozenset({(T, key("a"), "general")})
