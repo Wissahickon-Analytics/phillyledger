@@ -1298,3 +1298,31 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     separators open, so the test holds its claim only because `3[.,]810[.,]1` covers 3.810.1.
   - `datadesk crops` cannot read `docs/evidence/crops/qcmr_resolved.tsv`, whose header is not the one
     it asks for, so a new row of that file is drawn by hand.
+- **What the 45 signed cells leave** (December 23, 2026, decision 54,
+  `docs/plans/fy2008-q1-o3-cells.md`). The reviews of pull request 123 found the first five, and
+  its build and runs the rest.
+  - Nothing in the release tells a reader which signed cells have ink that a blind read left open.
+    For 38 of the 45, `ink` of `docs/evidence/signed/fy2008_q1_o3_cells.tsv` says `unsettled`. Their
+    rows say `reviewed` or `corrected` and `arithmetic`, as the other 7 do. Clause 9 of design
+    section 16.6 gives a signed cell no grade, and whether the panel reads one again is the last of
+    the four things that section leaves open.
+  - Entry 144 of `docs/deviations/step-08.md` does not say what the reworded reasons drop. At
+    `f09d0e1` the reason of each of the 45 told of a blind read, and three gave its other number: P40
+    6,820,986, P41 24,600,108 and P48 6,722,009. No reason tells of one now, and the git history alone
+    keeps those sentences.
+  - Entry 145 and the plan's fourth call name three cells that a `WARN` sum alone reads, F020, F021
+    and F032. There are five, with the corrections F017 and F025, as fact 5 of the plan and
+    `test_every_sum_that_reads_a_signed_cell_passes_exactly` say.
+  - Row 54 of design section 16 does not say that the owner's message of decision 52, that he cannot
+    "reliably weigh in" on tricky cells, came after his yes to the 45, on the same day.
+  - `docs/deviations/step-08.md` says that the eight he did not sign "that day" kept their null
+    readings. He signed P09, P42 and P44 later that day (decision 50).
+  - Two cells of FY2008 Q2's Table O-3 look misread. Sheriff's overtime actual of FY2007 is read as
+    2,936,803, where FY2008 Q1 and ten later reports have 2,938,803, and that report's own citywide
+    overtime sum in `actual_fy1` is off by 2,000. Civil Service Commission's overtime actual of
+    FY2005 is read as 716, where FY2008 Q1 and two later reports have 718. Nobody has looked at the
+    crops for this. That gate is held, so neither is published. Both are for piece 3 of
+    `docs/queue.md`.
+  - `run_parse` decodes the words of a file again for each table it parses, 551 jobs over 95 files.
+  - `test_each_untested_cell_passes_its_row_and_its_column_at_both_values` keys results before it
+    compares them, so a result given twice would not show.

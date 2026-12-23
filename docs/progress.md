@@ -920,6 +920,6 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   `step-08/p-o3-fy2008-q1`, `docs/plans/fy2008-q1-o3-cells.md`). Each of the 45 null readings is now
   the reading the owner signed, 29 `[[reading]]` and 16 `[[correction]]`, so the records hold 0 null
   readings of Table O-3. The 38 sums of the edition that missed an operand pass, and its other 784
-  results do not change. Release `2026.12.25` is to publish the 45 values and to add, remove or
-  re-key no row. `docs/evidence/signed/fy2008_q1_o3_rows.tsv` lists each field of a release row that
+  results do not change. Release `2026.12.25` publishes the 45 values and adds, removes and re-keys
+  no row. `docs/evidence/signed/fy2008_q1_o3_rows.tsv` lists each field of a release row that
   changes. No module changes.
