@@ -47,6 +47,8 @@ No session reads these by default. Open one when the work needs it.
 - `docs/plan-notes.md`: notes that a step left for the plan of a later step, and gaps in the
   gates that review reads for. The Plan run of a step reads the ones that name it.
 - `docs/followups.md`: confirmed findings that did not block their pull request, by step.
+- `docs/queue.md`: the pieces a run under the standing go takes, in the owner's order. The root
+  of such a run reads it. No other session does.
 
 ## Notes for every session
 

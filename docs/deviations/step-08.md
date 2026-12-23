@@ -935,6 +935,16 @@ to `docs/plans/step-08.md`.
   the old sentence in place. No sum that reads A015, whose reason holds the same sentence, runs. The
   design does not change.
 
+- **A panel reads a scanned cell, and one go covers a queue** (December 22, 2026, decisions 52 and
+  53). The owner said he could not weigh in reliably on the tricky cells, and asked whether the
+  work could run with fewer sign-offs. The hub proposed both rules in chat, and he asked for them
+  written up as one pull request. No run shows either rule: the panel piece's plan measures the
+  first, and the first run under the standing go tries the second. Hard rules 4, 7 and 9 and "How
+  work runs here" of `CLAUDE.md` change, with `docs/plans/README.md`,
+  `docs/working-with-claude-code.md` and the `codex-review` skill. `docs/queue.md` is new. Design
+  sections 16.6 and 16.7 are new, and entries 132 to 141 below list what the write-up adds to the
+  lines he saw.
+
 ## The calls the owner may overturn, in one list
 
 This list holds every call of step 8 that the owner may overturn, as the tree stands at the head of
@@ -1679,6 +1689,51 @@ the release.
     quotes of what he was told stay as they were, and the plan and decision 51 now say which of them
     were false. One more was: that no reader on file read his value of A020, A060, A102 or A109 from
     the ink. The same two files hold at least one such read of each. No record repeats that claim.
+
+### 7. Calls of the panel reading and the standing go (decisions 52 and 53)
+
+The hub wrote both rules up on December 22, 2026, after the owner's "Yes, write both changes up
+as one pull request". He lands them with that pull request. Entry 132 is the ground for clause 7
+of design section 16.6. Entries 133 to 140 are the eight places of section 16.7, in its order, and
+entry 141 is what section 16.6 adds to the five lines he saw.
+
+132. **Four sentences the hub gave the owner on December 22, 2026 were false.** Each said what a
+    reader or a sum read, and each was written by hand. "P40, P41 and P48 of Table O-3 stay blank,
+    since no sum reads them": one exact sum reads each, and misses an operand
+    (`docs/plans/untested-readings.md`). "In six, the blind read saw a 6 as an 8 or the reverse",
+    of seven flagged cells of Table O-3 of FY2008 Q1: that holds for four, F012, F013, F032 and
+    F035 (`docs/plans/fy2008-q1-o3-cells.md`, on the branch `step-08/p-o3-fy2008-q1`). A107's 27.6
+    is "a value no reader read from the ink", and of A020, A060, A102 and A109 "No reader on file
+    read it from the ink alone": entry 131 gives the reads that show otherwise. A fifth figure, "10
+    of the 39", could not be reproduced (the row of decision 52).
+133. **The rule has seven stops where he was shown five.** The sixth, the public release of step
+    13, and the seventh, a change to the rules, come from "I would keep three things with you:
+    spend, the first public release and the rule itself". The sixth adds an upload to PyPI.
+    Overturning one drops or adds a line of the list in `CLAUDE.md`.
+134. **The root session alone publishes and lands.** It does so when the gates and CI pass, Codex's
+    verification and the Fable read leave no finding that blocks, and the dry run changes exactly
+    the rows the plan lists, all at one head. No delegate merges.
+135. **A question that a plan or a build would have asked him becomes a recorded call**, what a
+    printed number means among them. Hard rule 7 stopped for that before. To overturn it, he names
+    the kinds of question that still stop a run.
+136. **The second fix round runs without his go**, for a finding under rules 1, 3 and 4 of "What
+    blocks a pull request". A finding that blocks after it stops the run.
+137. **A false sentence in a record's reason is corrected at once in a run**, in a commit of its own
+    that changes no value, and Codex reads that commit. The session of pull request 121 asked him
+    first, on December 22, 2026, and he answered "Fix it first" (entry 131).
+138. **Each confirmed follow-up goes into `docs/followups.md` in the piece's own pull request.** He
+    picks the ones to fix from the digest. Before, he chose which ones the file keeps.
+139. **A release in a run does not wait for him to check the reading sheets.** The root draws them
+    and names them in the digest.
+140. **The order of `docs/queue.md` is the hub's**: the 45 cells of Table O-3 of FY2008 Q1, the
+    panel, what the panel can settle in the FY2008 scans, the FY2007 reports, then steps 9 to 12.
+141. **Section 16.6 says more than the five lines he saw.** A value is a candidate only when a read
+    gave it or it fits a read at each glyph the read did not leave open, and a sum adds none. The
+    rule reads numbers and no heading or row label. The readers are at least three models of at
+    least two vendors. `agreed` and the order that ranks an uncertain cell's candidates are spelled
+    out. A record of his own wins over the panel's, and the cells he signed stand. A plan, a pull
+    request and the design cite the read files and do not restate them. Four questions stay open
+    for the plan of the panel piece, and each goes on the page he approves.
 
 ### The proposed corrections, and the null readings that name a number
 
