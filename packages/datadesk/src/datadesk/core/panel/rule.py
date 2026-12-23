@@ -28,8 +28,10 @@ from checkedtables.refs import WordRef
 from checkedtables.table import RowKey, Severity, Table
 from datadesk.core.checks.run import (
     CheckedEdition,
-    cells_read,
+    Tried,
     declared_checks,
+    proven_alone,
+    tried_at,
     unsure_cells,
     with_cell,
 )
@@ -155,7 +157,6 @@ class Thresholds:
 
 THRESHOLDS = Thresholds(AgreedReads.MODELS, 2, InkUse.OPEN_3)
 
-_FAILS = frozenset({Outcome.FAIL, Outcome.MISSING_TOTAL})
 _ASKED = MappingProxyType(
     {
         AgreedReads.ALL: frozenset(Machine),
@@ -294,22 +295,6 @@ def sums_of(edition: CheckedEdition) -> Sums:
     )
 
 
-@dataclass(frozen=True, slots=True)
-class Tried:
-    """One result that reads the cell, evaluated with a candidate in the cell's place.
-
-    Attributes
-    ----------
-    result : Result
-        What the check found.
-    beside : frozenset[CellAt]
-        The other cells it reads that are unsure. A pass beside one proves nothing.
-    """
-
-    result: Result
-    beside: frozenset[CellAt]
-
-
 def try_candidates(
     sums: Sums, at: CellAt, found: Sequence[Candidate]
 ) -> dict[Candidate, tuple[Tried, ...]]:
@@ -324,11 +309,7 @@ def try_candidates(
     for each in found:
         cell = Amount(each.value, str(each.value), (word,), SourceKind.OCR)
         swapped = tuple(with_cell(table, at, cell) for table in sums.tables)
-        tried[each] = tuple(
-            Tried(result, (read & sums.unsure) - {at})
-            for result in run_checks(swapped, sums.checks).results
-            if at in (read := cells_read(result))
-        )
+        tried[each] = tried_at(run_checks(swapped, sums.checks).results, at, sums.unsure)
     return tried
 
 
@@ -404,7 +385,7 @@ class Weighed:
     @property
     def fails(self) -> bool:
         """Whether a result that reads the cell, of any severity, fails with the value."""
-        return any(each.result.outcome in _FAILS for each in self.tried)
+        return any(each.fails for each in self.tried)
 
 
 @dataclass(frozen=True, slots=True)
@@ -472,7 +453,7 @@ def decide(
         return NoCandidate(cell, reads)
     ranked = sorted(weighed, key=_rank)
     asked = frozenset(reads.models) | _ASKED[thresholds.agreed_reads]
-    proven = [each for each in ranked if _stands_alone(each, ranked)]
+    proven = [ranked[place] for place in proven_alone([each.tried for each in ranked])]
     backed = [
         each
         for each in ranked
@@ -485,31 +466,6 @@ def decide(
     else:
         grade, first = Grade.UNCERTAIN, ranked[0]
     return Decided(cell, reads, grade, (first, *(each for each in ranked if each is not first)))
-
-
-def _stands_alone(own: Weighed, every: Sequence[Weighed]) -> bool:
-    """Return whether one passing sum proves a candidate, as clause 6 of section 16.6 asks.
-
-    A pass under a tolerance proves it only against another candidate, and only when the sum fails
-    with each other one. Both sums of A013 pass with 23.6 and with 23.8 (decision 50), so they prove
-    neither when both are candidates.
-    """
-    if own.fails:
-        return False
-    failed = [
-        {each.result.key for each in other.tried if each.result.outcome in _FAILS}
-        for other in every
-        if other is not own
-    ]
-    return any(
-        each.result.outcome is Outcome.PASS
-        and not each.beside
-        and (
-            each.result.bound == 0
-            or (bool(failed) and all(each.result.key in keys for keys in failed))
-        )
-        for each in own.tried
-    )
 
 
 def _rank(each: Weighed) -> tuple[object, ...]:
@@ -627,7 +583,7 @@ def failing_blocks(decision: Decided) -> tuple[str, ...]:
     return tuple(
         _named(each.result)
         for each in decision.ranked[0].tried
-        if each.result.severity is Severity.BLOCK and each.result.outcome in _FAILS
+        if each.result.severity is Severity.BLOCK and each.fails
     )
 
 
