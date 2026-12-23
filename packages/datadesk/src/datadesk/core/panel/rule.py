@@ -184,6 +184,7 @@ class Candidate:
     ----------
     value : Decimal
         The number, in the fewest decimals that a read gives it. 23.60 and 23.6 are one value.
+        (0.0) and 0.0 are one too, kept as 0.0.
     given : frozenset[Source]
         The reads that give it with no glyph open.
     fits : frozenset[Source]
@@ -243,7 +244,7 @@ def candidates(reads: Mapping[Source, Read], column: ColumnSpec) -> tuple[Candid
     }
     longest_first = sorted(
         (value for values in allowed.values() for value in values),
-        key=lambda value: len(str(value)),
+        key=lambda value: (len(digits_of(value)), value.is_signed()),
         reverse=True,
     )
     shortest = {value: value for value in longest_first}

@@ -240,6 +240,15 @@ def test_one_number_at_two_counts_of_decimals_is_one_candidate() -> None:
         assert [str(each.value) for each in candidates(given, MONTH)] == ["23.6"]
 
 
+@pytest.mark.parametrize(("other", "shown"), [("0.00", "-0.0"), ("0.0", "0.0"), ("0", "0")])
+def test_a_zero_in_parentheses_and_one_without_are_one_candidate_in_either_order(
+    other: str, shown: str
+) -> None:
+    for texts in (("(0.0)", other), (other, "(0.0)")):
+        given: dict[Source, Read] = dict(zip(RUNS_OF_ALL, map(parse_read, texts), strict=False))
+        assert [str(each.value) for each in candidates(given, MONTH)] == [shown]
+
+
 ADDS = ChildrenSum("children", Kinds((RowKind.TOTAL,)), ("total", "general"))
 AT = (T, key("own"), "general")
 
@@ -588,7 +597,9 @@ def test_a_cell_with_no_candidate_has_no_grade() -> None:
     )
 
 
-READ_TEXTS = st.sampled_from(["6", "8", "6.0", "[68]", "?", "blank", "(6)", "3[56].8", "none"])
+READ_TEXTS = st.sampled_from(
+    ["6", "8", "6.0", "[68]", "?", "blank", "(6)", "3[56].8", "none", "0.00", "(0.0)"]
+)
 
 
 @given(
@@ -597,6 +608,13 @@ READ_TEXTS = st.sampled_from(["6", "8", "6.0", "[68]", "?", "blank", "(6)", "3[5
     st.sampled_from(["none", "6:5,8:4", "8:9"]),
     st.lists(st.tuples(st.sampled_from(["e1", "e2", "e3"]), st.sampled_from([D(6), D(8)]))),
     st.sampled_from([READS_ALONE, NEVER_BY_READS, asks(AgreedReads.MODELS, InkUse.OPEN_2, 1)]),
+)
+@example(
+    ["(0.0)", "0.00", "1.8", "1.8", "1.8", "1.8"],
+    [5, 4, 3, 2, 1, 0],
+    "1:7,0:2|0:9",
+    [("e1", D(0)), ("e2", D("1.8"))],
+    READS_ALONE,
 )
 def test_reads_in_any_order_give_the_same_decision(
     texts: list[str],
