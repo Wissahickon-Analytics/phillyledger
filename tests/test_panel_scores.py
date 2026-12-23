@@ -134,6 +134,33 @@ def test_a_far_misread_lets_a_rounded_sum_prove_a_value_that_its_neighbour_passe
     }
 
 
+@pytest.mark.parametrize(
+    ("month", "value", "other", "grade"),
+    [
+        pytest.param("m02", "6.5", "9.5", Grade.PROVEN, id="one_of_two_sums_reads_none"),
+        pytest.param("m06", "5.4", "9.4", Grade.UNCERTAIN, id="both_sums_read_one"),
+    ],
+)
+def test_a_sum_that_reads_another_unsure_cell_of_the_edition_proves_no_value(
+    month: str, value: str, other: str, grade: Grade
+) -> None:
+    drawn = fixture_scans().first_batch[0]
+    line = replace(
+        drawn.name,
+        table="qcmr_cash_expense",
+        row_key="grid=expense|line=materials_equipment",
+        column=month,
+    )
+    cells = {replace(drawn, name=line, seen=value): made_up(*[value] * 5, other)}
+    (decision,) = decide_cells(fixture_checked(), notes(), cells, READS_ALONE)
+    assert isinstance(decision, Decided)
+    assert [[each.result.outcome for each in one.tried] for one in decision.ranked] == [
+        [Outcome.PASS] * 2,
+        [Outcome.FAIL] * 2,
+    ]
+    assert (decision.grade, str(decision.value)) == (grade, value)
+
+
 def test_the_panel_reads_again_the_signed_cells_that_a_sum_proves() -> None:
     signed = owner_readings(repo().records)
     again = {

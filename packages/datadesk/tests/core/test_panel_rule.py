@@ -50,6 +50,7 @@ from datadesk.core.panel.rule import (
     Tried,
     candidates,
     decide,
+    decide_cells,
     glyphs_of,
     other_reports,
     try_candidates,
@@ -434,6 +435,16 @@ def test_a_sum_beside_a_cell_that_needs_one_proves_nothing() -> None:
         ),
         pytest.param(
             reads("6", "6", "6", "6", "6", "8", votes="6:9"),
+            {
+                "8": [NEAR, tried(Outcome.PASS, "0.65", "months", beside=True)],
+                "6": [NEAR, tried(Outcome.FAIL, "0.65", "months", beside=True)],
+            },
+            [("e1", D(6))],
+            "6",
+            id="and_two_that_pass_come_before_one",
+        ),
+        pytest.param(
+            reads("6", "6", "6", "6", "6", "8", votes="6:9"),
             {"8": [NEAR], "6": [NEAR]},
             [("e1", D(8))],
             "6",
@@ -757,3 +768,25 @@ def test_a_null_cell_is_matched_and_an_edition_counts_once() -> None:
     assert not held.gate.passed
     assert printed_by(own, held) == once
     assert printed_by(edition("a", Q1, {"adopted": ("520", 99.0)})) == ()
+
+
+@pytest.mark.parametrize(
+    ("printed", "expected"),
+    [
+        (("524", "524"), (Grade.AGREED, "524")),
+        (("524", "530"), (Grade.UNCERTAIN, "524")),
+        (("520", "520"), (Grade.AGREED, "520")),
+    ],
+)
+def test_two_other_reports_of_the_checked_editions_make_a_cell_agreed(
+    printed: tuple[str, str], expected: tuple[Grade, str]
+) -> None:
+    own = edition("a", Q1, {"adopted": ("t", 40.0)})
+    others = [
+        edition(letter, period, {"adopted": (text, None)})
+        for letter, period, text in zip("bc", (Q2, Q3), printed, strict=True)
+    ]
+    name = CellName(own.version.sha256, O2, str(DEPT), "adopted")
+    split = {PanelCell(name, 1, Box(0, 0, 1, 1), "t"): reads(*["520"] * 3, *["524"] * 3)}
+    (decision,) = decide_cells([own, *others], (), split, READS_ALONE)
+    assert graded(decision) == expected
