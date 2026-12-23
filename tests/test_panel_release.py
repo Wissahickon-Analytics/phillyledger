@@ -60,6 +60,7 @@ from datadesk.shell.loaders.panel import (
 )
 from datadesk.shell.ports import Deps
 from datadesk.shell.run_panel import (
+    DESIGN_PATH,
     PANEL_PATH,
     decide_command,
     decided_panel,
@@ -112,6 +113,9 @@ def first_batch() -> tuple[PanelCell, ...]:
 def checkout(root: Path) -> Path:
     shutil.copytree(REPO / DATA, root / DATA)
     put_the_nulls_back(root)
+    for path in (DESIGN_PATH, f"{PANEL_PATH}/clauses_before.md"):
+        (root / path).parent.mkdir(parents=True, exist_ok=True)
+        (root / path).write_bytes((REPO / path).read_bytes())
     return root
 
 
@@ -133,7 +137,7 @@ def write_reads(
     root: Path, texts: Mapping[str, Iterable[str]], batch: Sequence[PanelCell] | None = None
 ) -> None:
     panel = root / PANEL_PATH
-    (panel / "reads").mkdir(parents=True)
+    (panel / "reads").mkdir()
     (panel / SCORE_CELLS).write_bytes((PANEL / SCORE_CELLS).read_bytes())
     runs = [(reader, run) for reader in Reader for run in RUNS]
     of_batch = {

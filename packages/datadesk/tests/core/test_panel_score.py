@@ -19,6 +19,7 @@ from checkedtables.refs import Box, Sha256
 from checkedtables.table import RowKey, Severity, TableId
 from datadesk.core.panel import score
 from datadesk.core.panel.cells import Half, ScoreCell, Stratum, column_of
+from datadesk.core.panel.clauses import Rewritten, rewritten_clauses
 from datadesk.core.panel.ink import parse_votes
 from datadesk.core.panel.reads import RUNS, CellName, PanelCell, Reader
 from datadesk.core.panel.rule import (
@@ -210,12 +211,20 @@ MADE_UP = [
 NO_RECORDS = RepoRecords(())
 
 
+REWRITTEN = (
+    Rewritten(
+        "Clause 1", "1. It reads two\n   cells.\n\n   - Or three.", "1. It reads four cells."
+    ),
+    Rewritten("Clause 4", "", "4. A new clause."),
+)
+
+
 def page_of(
     batch: Sequence[Decision] = (),
     records: RepoRecords = NO_RECORDS,
     extra: Sequence[ReadCell] = (),
 ) -> str:
-    return score_page([*MADE_UP, *extra], batch, records)
+    return score_page([*MADE_UP, *extra], batch, records, REWRITTEN)
 
 
 def test_the_page_gives_the_pick_and_the_counts_behind_it() -> None:
@@ -401,13 +410,78 @@ def test_a_sum_that_fails_with_one_cell_holds_every_cell_of_its_edition_and_no_o
     assert findall(r"would publish ([\d.]+),", page_of(batch[1:])) == ["11.8", "3.6", "512", "4.1"]
 
 
-def test_the_page_asks_one_question_and_shows_no_rewritten_clause() -> None:
+def test_the_page_asks_one_question_and_shows_each_rewritten_clause() -> None:
     page = page_of()
     assert page.count("?") == 1
     assert page.rstrip().endswith(
         "Do you approve the panel rule and its thresholds as this page gives them?"
     )
-    assert "clause" not in page.lower()
+    shown = page.partition("## The clauses that this piece rewrote\n")[2].partition("\n## ")[0]
+    assert shown.partition("### ")[2] == (
+        "Clause 1\n\n"
+        "As it stood:\n\n> 1. It reads two\n>    cells.\n>\n>    - Or three.\n\n"
+        "As it stands:\n\n> 1. It reads four cells.\n\n"
+        "### Clause 4\n\n"
+        "It did not stand before.\n\n"
+        "As it stands:\n\n> 4. A new clause.\n"
+    )
+    assert page.index("## The first batch") < page.index("## The clauses that this piece rewrote")
+
+
+BEFORE = """### 16.6 The panel reading
+
+The opening is no clause.
+
+1. The cells. It reads two
+   cells.
+2. The readers. Three.
+
+   - A list of its own.
+3. A clause that goes.
+
+A paragraph that is no clause.
+
+The clauses leave two things open.
+
+- The third reader.
+
+### 16.7 Another section
+
+2. A list that is no clause of the section.
+"""
+
+
+def test_a_clause_is_rewritten_when_a_word_of_it_changed() -> None:
+    assert rewritten_clauses(BEFORE, BEFORE) == ()
+    flowed = BEFORE.replace("It reads two\n   cells.", "It\n   reads two cells.")
+    assert rewritten_clauses(BEFORE, flowed) == ()
+    after = (
+        BEFORE.replace("Three.", "Four.")
+        .replace("3. A clause that goes.\n", "4. A clause that comes.\n")
+        .replace("The clauses leave", "Another opening.\n\nThe clauses left")
+        .replace("The third reader.", "The third reader is known.")
+        .replace("2. A list that", "2. Another list that")
+        .replace("no clause.\n\nThe", "still no clause.\n\nThe")
+    )
+    assert rewritten_clauses(BEFORE, after) == (
+        Rewritten(
+            "Clause 2",
+            "2. The readers. Three.\n\n   - A list of its own.",
+            "2. The readers. Four.\n\n   - A list of its own.",
+        ),
+        Rewritten("Clause 3", "3. A clause that goes.", ""),
+        Rewritten(
+            "What the clauses leave open",
+            "The clauses leave two things open.\n\n- The third reader.",
+            "The clauses left two things open.\n\n- The third reader is known.",
+        ),
+        Rewritten("Clause 4", "", "4. A clause that comes."),
+    )
+
+
+def test_a_design_with_no_section_of_the_panel_is_refused() -> None:
+    with pytest.raises(ValueError, match="no section 16.6"):
+        rewritten_clauses(BEFORE, "## 16. Another")
 
 
 def test_no_number_is_typed_into_the_page_s_text() -> None:

@@ -58,6 +58,7 @@ from datadesk.shell.settings import MissingSettings, load_settings
 PANEL = REPO / PANEL_PATH
 FY2008 = ("qcmr:2007-09-30:none", "qcmr:2007-12-31:none")
 PINNED = {
+    "clauses_before.md": "c5aacab2314f1b0b5a3808e64b2cd15dff50d9153a0a858f450584d654058b09",
     "prompt.md": "46f3b9a1208f214d168e2c5b3046f34b54a99057d0feba6a1ac76e16805a995d",
     "reads/astra.tsv": "66b54aebeb1e2601d1267447f3991893178f4b570c65254e87f9190c13921023",
     "reads/ink.tsv": "5ac9ff17aa4f77828eb4f41f3eab039615f3b74e8702667bf024cb35a9df0955",

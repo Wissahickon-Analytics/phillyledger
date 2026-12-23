@@ -19,6 +19,7 @@ from tests.test_panel_reads import (
     unread_repo,
 )
 from tests.test_qcmr_names import repo
+from tests.test_registry_data import REPO
 
 from checkedtables.checks.engine import Outcome
 from datadesk.core.panel.cells import record_reads
@@ -47,7 +48,13 @@ from datadesk.shell.loaders.panel import (
     render_reads,
 )
 from datadesk.shell.ports import Deps
-from datadesk.shell.run_panel import PANEL_PATH, decide_command, decided_panel, panel_reads
+from datadesk.shell.run_panel import (
+    PANEL_PATH,
+    decide_command,
+    decided_panel,
+    panel_clauses,
+    panel_reads,
+)
 
 READS_ALONE = Thresholds(AgreedReads.MODELS, 2, InkUse.RANK)
 
@@ -184,12 +191,30 @@ def made_up_page() -> str:
     first = {cell: made_up(cell.seen) for cell in fixture_scans().first_batch}
     pick = choose_thresholds(cells)
     batch = decide_cells(unread_checked(), notes(), first, pick)
-    return score_page(cells, batch, unread_repo().records)
+    return score_page(cells, batch, unread_repo().records, panel_clauses(REPO))
+
+
+def test_the_page_shows_each_clause_that_this_piece_rewrote_as_it_stood_and_stands() -> None:
+    before = (PANEL / "clauses_before.md").read_text(encoding="utf-8")
+    after = (REPO / "docs/design.md").read_text(encoding="utf-8")
+    assert before.startswith("### 16.6 ")
+    clauses = panel_clauses(REPO)
+    assert [own.name for own in clauses] == [
+        *(f"Clause {number}" for number in (1, 2, 5, 6, 8, 10)),
+        "What the clauses leave open",
+    ]
+    page = made_up_page()
+    for own in clauses:
+        assert own.before in before
+        assert own.after in after
+        assert f"### {own.name}\n" in page
+        for text in (own.before, own.after):
+            assert "\n".join(f"> {line}".rstrip() for line in text.splitlines()) in page
 
 
 def test_the_page_quotes_the_answer_that_left_the_first_batch_blank() -> None:
     page = made_up_page()
-    batch = page.partition("## The first batch")[2]
+    batch = page.partition("\n## The first batch")[2].partition("\n## ")[0]
     assert batch.count("### ") == 3
     assert "On December 21, 2026 he was asked" in batch
     assert "A009, A063 and A013 left blank" in batch
@@ -264,5 +289,5 @@ def test_the_thresholds_are_the_setting_half_s() -> None:
 
 def test_the_score_page_is_rebuilt_from_the_read_files() -> None:
     cells, batch = decided_panel(PANEL, unread_checked(), unread_repo())
-    page = score_page(cells, batch, unread_repo().records)
+    page = score_page(cells, batch, unread_repo().records, panel_clauses(REPO))
     assert (PANEL / "scores.md").read_text(encoding="utf-8") == page
