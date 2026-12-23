@@ -4,7 +4,6 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
-from types import MappingProxyType
 from typing import assert_never
 
 from checkedtables.cells import Amount, Cell, Dash, NotApplicable, Reading, Unreadable
@@ -22,13 +21,6 @@ from checkedtables.table import Finding, RowKey, Severity
 from checkedtables.words import Word
 
 _SLACK = 1.0
-_GRADED = MappingProxyType(
-    {
-        Grade.PROVEN: Reading.PANEL_PROVEN,
-        Grade.AGREED: Reading.PANEL_AGREED,
-        Grade.UNCERTAIN: Reading.PANEL_UNCERTAIN,
-    }
-)
 
 
 @dataclass(frozen=True, slots=True)
@@ -691,7 +683,15 @@ def _graded(
     if (stale := _stale(cell, words, source, reading)) is not None:
         return stale
     marks = cell.marks if isinstance(cell, Amount) else ()
-    how = _GRADED[reading.grade]
+    match reading.grade:
+        case Grade.PROVEN:
+            how = Reading.PANEL_PROVEN
+        case Grade.AGREED:
+            how = Reading.PANEL_AGREED
+        case Grade.UNCERTAIN:
+            how = Reading.PANEL_UNCERTAIN
+        case _:
+            assert_never(reading.grade)
     return Amount(reading.values[0], cell.text, cell.words, SourceKind.OCR, how, reading.id, marks)
 
 
