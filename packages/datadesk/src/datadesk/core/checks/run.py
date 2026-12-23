@@ -735,12 +735,11 @@ def unpinned_cells(
     other cell it reads is sure: a word at or over the floor, a reading, a correction, or a cell
     pinned the same way. A panel cell graded proven or uncertain is not sure, since a sum that reads
     it and a faint number could pass with both wrong. Pins are taken until no check pins another
-    cell. A WARN check, a check
-    that misses an operand, a rounded check and an acknowledged failure pin nothing, so a cell
-    that no check pins needs a reading, and two cells that one check reads and nothing else pins
-    stay unpinned, since any one wrong value printed in both could pass it. A finding is BLOCK
-    on the row's page, with the subject ``"<doc sha8>:<table id>:<row key>"`` and a message that
-    opens with the column's name.
+    cell. A WARN check, a check that misses an operand, a rounded check and an acknowledged failure
+    pin nothing, so a cell that no check pins needs a reading, and two cells that one check reads
+    and nothing else pins stay unpinned, since any one wrong value printed in both could pass it. A
+    finding is BLOCK on the row's page, with the subject ``"<doc sha8>:<table id>:<row key>"`` and a
+    message that opens with the column's name.
     """
     faint: dict[CellAt, Finding] = {}
     for document in documents:

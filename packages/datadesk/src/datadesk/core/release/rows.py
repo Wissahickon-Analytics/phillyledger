@@ -146,11 +146,11 @@ class ReleaseRow:
     period_start, period_end : date
         The first and last day the column covers in this edition, both included.
     reading : Reading
-        Whether the number was read from its words, from a reviewed reading, or from a named
-        reader's correction of what a scan's words print (decisions 36, 41 and 49).
+        Whether the number was read from its words, from a reviewed reading, from a named
+        reader's correction of what a scan's words print (decisions 36, 41 and 49), or from the
+        panel rule, with the grade it gave (decision 52).
     review_id : str or None
-        The reading or correction that gave the number, or the reading that accepted the cell
-        as null.
+        The record that gave the number, or the reading that accepted the cell as null.
     page : int
         The 1-based page of the row in the publisher's file.
     box : str
