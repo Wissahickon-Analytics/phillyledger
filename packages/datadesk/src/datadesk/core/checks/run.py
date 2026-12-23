@@ -514,7 +514,14 @@ def _passing_as_seen(
 def unpinned_values(
     documents: Sequence[ParsedDocument], report: CheckReport
 ) -> tuple[Finding, ...]:
-    """Return an ``unpinned_value`` finding for each number under the floor that no check pins.
+    """Return the ``unpinned_value`` finding of each cell that `unpinned_cells` names."""
+    return tuple(unpinned_cells(documents, report).values())
+
+
+def unpinned_cells(
+    documents: Sequence[ParsedDocument], report: CheckReport
+) -> dict[CellAt, Finding]:
+    """Return each number under the floor that no check pins, with its ``unpinned_value`` finding.
 
     The pinned rule keeps a number that OCR read under the floor, in a table whose catalog entry
     sets a pinned floor, as `pinnable` tells it (decision 46). A PASS of a BLOCK check with a
@@ -559,7 +566,7 @@ def unpinned_values(
         and result.bound == 0
     ]
     pinned = _pinned(exact, frozenset(faint))
-    return tuple(finding for at, finding in faint.items() if at not in pinned)
+    return {at: finding for at, finding in faint.items() if at not in pinned}
 
 
 def _pinned(exact: Sequence[frozenset[CellAt]], faint: frozenset[CellAt]) -> frozenset[CellAt]:
