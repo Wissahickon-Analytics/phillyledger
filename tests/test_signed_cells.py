@@ -1,5 +1,6 @@
 from collections.abc import Iterable
-from dataclasses import replace
+from csv import DictReader
+from dataclasses import dataclass, replace
 from datetime import date
 from decimal import Decimal
 from functools import cache
@@ -664,6 +665,39 @@ VARIANCE_ACK = "qcmr-obligations-fy2009-q2-total-general-fund-ytd-variance"
 TARGET_ACK = "qcmr-obligations-fy2009-q2-total-general-fund-ytd-target"
 
 CellAt = tuple[TableId, RowKey, str]
+
+# The owner's 45 cells of December 22, 2026 (docs/plans/fy2008-q1-o3-cells.md).
+O3_CELLS = Path(__file__).parents[1] / "docs/evidence/signed/fy2008_q1_o3_cells.tsv"
+
+
+@dataclass(frozen=True, slots=True)
+class O3Cell:
+    sheet: str
+    record_id: str
+    edition: str
+    table: str
+    page: str
+    row_key: str
+    column: str
+    seen: str
+    reading: str
+    record: str
+    proving_check: str
+    residual_reading: str
+    residual_seen: str
+    bound: str
+    ink: str
+
+    def proof(self) -> tuple[str, str, str]:
+        check, place = self.proving_check.split("@")
+        _, row, column = place.split("/")
+        return check, row, column
+
+
+@cache
+def o3_cells() -> dict[str, O3Cell]:
+    lines = DictReader(O3_CELLS.read_text(encoding="utf-8").splitlines(), delimiter="\t")
+    return {line["sheet"]: O3Cell(**line) for line in lines}
 
 
 def value_of(read: str) -> Decimal:
