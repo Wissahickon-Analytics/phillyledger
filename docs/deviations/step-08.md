@@ -1820,6 +1820,12 @@ any of them.
     the panel sees no check` stops `core/panel/reads.py` and `core/panel/ink.py` from importing a
     check, a release module or the score cells. Section 12.5.
 
+153. **An OpenAI call names its reasoning effort**, a choice of the run. The line passes
+    `-c model_reasoning_effort=xhigh`, the effort of the owner's Codex settings on December 23,
+    2026. Without it a change of those settings would change the reader, and neither the log nor
+    `runs.tsv` would show it. The 64 calls to Opus named none. The user settings of Claude Code
+    said `high` that day, and no log says which effort a call used.
+
 ### The proposed corrections, and the null readings that name a number
 
 Pull requests 112 and 113 propose 51 values. Each of the 51 cells held a null reading at

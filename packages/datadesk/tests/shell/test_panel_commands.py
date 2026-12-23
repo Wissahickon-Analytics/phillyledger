@@ -317,3 +317,11 @@ def test_a_call_runs_in_its_batch_folder_and_names_no_other_place_but_its_log(
     assert line.count(str(tmp_path)) == 2
     attached = "-i 001.png 002.png" in line
     assert attached == (reader is not Reader.OPUS)
+
+
+@pytest.mark.parametrize("reader", [Reader.ASTRA, Reader.SOL])
+def test_an_openai_call_names_its_effort_and_leaves_none_to_the_settings(
+    reader: Reader, tmp_path: Path
+) -> None:
+    batch = plan_batches(CELLS, 1)[0]
+    assert "-c model_reasoning_effort=xhigh " in call_line(reader, batch, tmp_path)

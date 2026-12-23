@@ -176,8 +176,8 @@ def call_line(reader: Reader, batch: Batch, folder: Path) -> str:
     """Return the shell line that asks one reader for one batch and keeps its log.
 
     The line runs in the batch folder. The OpenAI readers get the images attached and Opus opens
-    them, as the plan's section "The readers" says. The log goes to `folder` and not to the
-    batch folder.
+    them, as the plan's section "The readers" says. The OpenAI lines name their effort, since the
+    log does not say it. The log goes to `folder` and not to the batch folder.
     """
     model = MODELS[reader]
     match reader:
@@ -185,7 +185,7 @@ def call_line(reader: Reader, batch: Batch, folder: Path) -> str:
             attached = " ".join(batch.images)
             call = (
                 f"codex exec --sandbox read-only --skip-git-repo-check -m {model} "
-                f"-i {attached} --json -"
+                f"-c model_reasoning_effort=xhigh -i {attached} --json -"
             )
         case Reader.OPUS:
             call = (
