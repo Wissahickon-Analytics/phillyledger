@@ -1835,9 +1835,9 @@ item 9 of the page will show him each one. These are the calls that the plan did
 real read: two of the three models had none when the code was written, and every test of a value uses
 made-up reads. Entries 167 and 168 came after the first score of the real reads.
 
-154. **`THRESHOLDS` starts at the strictest setting.** No score has picked it. A test holds it to
-    the pick, and it fails until all the reads are in, as does the test that rebuilds the page.
-    `datadesk panel score` prints no page while the two differ. Section 16.6.
+154. **`THRESHOLDS` is a constant of the code, and a test holds it to the pick.** It stood at the
+    strictest setting until all the reads were in, and now it is the setting half's pick: `models`, 2
+    and `open_3`. `datadesk panel score` prints no page while the two differ. Section 16.6.
 
 155. **At `rank` the classifier is no read.** So a setting that asks for its read, `all` or
     `models_ink`, grades no cell `agreed` by its reads at `rank`, and only other reports can. The
