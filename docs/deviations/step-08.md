@@ -1826,6 +1826,63 @@ any of them.
     `runs.tsv` would show it. The 64 calls to Opus named none. The user settings of Claude Code
     said `high` that day, and no log says which effort a call used.
 
+### 10. Calls of the panel rule and its score page
+
+The second pull request of `docs/plans/panel-readings.md` builds the rule. It rewrites clauses 1, 2,
+5, 6 and 8 of design section 16.6 and the four open things, as the plan's "The design" says, and
+item 9 of the page will show him each one. These are the calls that the plan did not settle. Each
+is a choice of the run, and none changes a published value. No call here was made from a real read:
+two of the three models had none when the code was written, and every test of a value uses made-up
+reads.
+
+154. **`THRESHOLDS` starts at the strictest setting.** No score has picked it. A test holds it to
+    the pick, and it fails until all the reads are in, as does the test that rebuilds the page.
+    `datadesk panel score` prints no page while the two differ. Section 16.6.
+
+155. **At `rank` the classifier is no read.** So a setting that asks for its read, `all` or
+    `models_ink`, grades no cell `agreed` by its reads at `rank`, and only other reports can. The
+    plan gives the settings and not what this pair means. The page says it.
+
+156. **A letter in OCR's text gives no value.** The `B` of `12B` leaves OCR with no read of that
+    cell, where the classifier reads the glyph (entry 149). The kit lexes no letter as a digit.
+
+157. **23.6 and 23.60 are one candidate**, shown in the fewest decimals that a read gives it.
+
+158. **A sum is no proof beside a corrected cell that needs one or an unpinned number.** The plan
+    names untested and uncertain cells. The gate holds a correction's proof to the same list, so
+    `unsure_cells` in `core/checks/run.py` tells it for both. A sum with no printed total counts as
+    a failure, as it does at the gate.
+
+159. **Two proven candidates prove neither, and two with support agree on neither.** The cell goes to
+    the next grade that holds.
+
+160. **A rounded sum proves a value against the other candidates alone.** Clause 6 says so, and one
+    far misread is enough to meet it. Take A013 at the setting `models` with made-up reads. Six
+    that give 23.6 grade it `agreed`. When one of the six gives 28.6, both sums fail with that and
+    the cell is `proven`, and they would pass with 23.8 too. When it gives 23.8, the cell is
+    `uncertain`. A test holds all three. The page says that such a sum can pass with a value that
+    no read allows.
+
+161. **At `open_3` and `open_2` a glyph opens to every other digit with that many votes**, and not to
+    the second alone. A read that this leaves with more than three open glyphs gives no value, as a
+    model's does.
+
+162. **The page counts each digit of a pair, and each run of a model on its own row.** It compares a
+    read with the proven value only where both have the same number of digits, and it counts the
+    digits it could not compare. A wrong value is every model's when each gave it in one of its two
+    reads or more.
+
+163. **`score` and `decide` read the bucket.** The plan says that `batches` and `ink` do. The other
+    reports of a cell come from a check of every edition, which reads the words. Section 4.2.
+
+164. **The page finds his readings by their records.** A correction and an untested reading name him
+    in `read_by`. A plain reading names no reader, so its reason must say "the owner answered".
+    That gives 269 readings, 65 of them on scored cells. His question and answer on the first batch
+    are quoted from the same reasons.
+
+165. **A `[[panel]]` record takes the id of the null reading it replaces**, so `review_id` still leads
+    to the same cell. A cell with no candidate gets no record. Section 4.2.
+
 ### The proposed corrections, and the null readings that name a number
 
 Pull requests 112 and 113 propose 51 values. Each of the 51 cells held a null reading at
