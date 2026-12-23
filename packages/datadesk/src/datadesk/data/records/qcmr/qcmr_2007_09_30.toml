@@ -4500,7 +4500,7 @@ box = [297.31, 132.88, 308.28, 137.86]
 source = "ocr"
 seen = "19.0"
 reading = "19.0"
-reason = "The crop shows 19.0, its second digit a 9 whose loops ink fills, as Textract read. No sum that reads it runs, since each misses another cell. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
+reason = "The crop shows 19.0, its second digit a 9 whose loops ink fills, as Textract read. As 19.0, the check lines_add_up of grid=revenue|line=total_current_revenue in m04 passes, 0.0 off under a bound of 0.55. That sum also reads the 11.8 of grid=revenue|line=sales_tax in m04, which the panel rule graded uncertain. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
 
 [[reading]]
 id = "qcmr_2007_09_30_cash_revenue_other_taxes_budget"
