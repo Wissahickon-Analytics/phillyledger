@@ -302,10 +302,11 @@ def codex_models(session: str) -> frozenset[str] | CallRefused:
 def claude_answer(log: str, folder: str, images: Sequence[str]) -> Answer | CallRefused:
     """Return the result of a ``claude -p --output-format stream-json`` log of one batch.
 
-    `folder` is the batch folder's absolute path and `images` the file names in it. The reader
-    may open the batch's images and its prompt with ``Read``. The call is refused when the log
-    shows another tool or another file, a file that did not open, an image that was never
-    opened, a model other than Opus's of `MODELS`, or a result that is an error.
+    `folder` is the batch folder's absolute path and `images` the names of the images in it. The
+    call is refused when the log shows a tool other than ``Read``, a file outside the folder, an
+    image that never opened, a model other than Opus's of `MODELS`, or a result that is an error.
+    The folder holds the images and the prompt alone, so a file that opened in it is one of them,
+    and a number past the last image opens nothing.
     """
     events = _events(log)
     if isinstance(events, CallRefused):
@@ -318,10 +319,9 @@ def claude_answer(log: str, folder: str, images: Sequence[str]) -> Answer | Call
     uses = [block for block in blocks if block.get("type") == "tool_use"]
     if tools := sorted({use["name"] for use in uses} - {"Read"}):
         return CallRefused(f"the log shows the tools {', '.join(tools)}")
-    allowed = {f"{folder}/{name}": name for name in (*images, PROMPT)}
-    opened = {use["id"]: use["input"].get("file_path") for use in uses}
-    if any(path not in allowed for path in opened.values()):
-        return CallRefused("the log shows a file that is not of the batch")
+    asked = {use["id"]: str(use["input"].get("file_path")).rpartition("/") for use in uses}
+    if any(place != folder for place, _, _ in asked.values()):
+        return CallRefused("the log shows a file outside the batch folder")
     results = [
         block
         for event in events
@@ -329,8 +329,8 @@ def claude_answer(log: str, folder: str, images: Sequence[str]) -> Answer | Call
         for block in event["message"]["content"]
         if block.get("type") == "tool_result"
     ]
-    read = {allowed[opened[block["tool_use_id"]]] for block in results if not block.get("is_error")}
-    if missed := sorted(set(images) - read):
+    opened = {asked[block["tool_use_id"]][2] for block in results if not block.get("is_error")}
+    if missed := sorted(set(images) - opened):
         return CallRefused(f"the log shows no opening of {', '.join(missed)}")
     ends = [event for event in events if event.get("type") == "result"]
     if len(ends) != 1 or ends[0].get("is_error") is not False:

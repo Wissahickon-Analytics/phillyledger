@@ -152,8 +152,11 @@ def test_a_run_whose_log_shows_another_file_or_a_tool_is_refused() -> None:
 
     assert answer(claude_log(opened(*BOTH))) == Answer(READS)
     assert answer(claude_log(opened(*BOTH, f"{FOLDER}/prompt.md"))) == Answer(READS)
+    past = opened(*BOTH, f"{FOLDER}/003.png")
+    assert answer(claude_log(past, failed=["u2"])) == Answer(READS)
     refused = [
         claude_log(opened(*BOTH, "/tmp/panel/key.tsv")),
+        claude_log(opened(*BOTH, FOLDER)),
         claude_log(opened(*BOTH, f"{FOLDER}/../r1_b02/001.png")),
         claude_log(opened(*BOTH, "score_cells.tsv")),
         claude_log([*opened(*BOTH), use(9, "Bash", BOTH[0])]),
