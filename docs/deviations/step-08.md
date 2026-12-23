@@ -1717,11 +1717,11 @@ entry 141 is what section 16.6 adds to the five lines he saw.
     request. Stop 4 adds a clause of a check that no test proves, and stop 5 adds a key or entity
     change, which design section 9 gave him already. Overturning one drops or adds a line of the
     list in `CLAUDE.md`.
-134. **The root session alone publishes and lands.** It does so at the head of the piece's last
-    pull request, when the gates and CI pass, Codex's report and the Fable read leave no finding
-    that blocks, and the dry run's diff is the one the plan lists. It passes `--accept-diff` with
-    the sha of that dry run, which the design and the code call the sha the owner accepts. No
-    delegate merges.
+134. **The root session alone publishes and lands.** It does so at the top head of the piece, which
+     in a run is one pull request or one stack, when the gates and CI pass, Codex's report and the
+     Fable read leave no finding that blocks, and the dry run's diff is the one the plan lists. It
+     passes `--accept-diff` with the sha of that dry run, which the design and the code call the sha
+     the owner accepts. No delegate merges.
 135. **A question that a plan or a build would have asked him becomes a recorded call**, what a
     printed number means among them, and an acknowledgment of a printed total that does not add,
     which `gpt-6.3-astra` first checks against the page. Hard rule 7 stopped for the first
@@ -1741,16 +1741,16 @@ entry 141 is what section 16.6 adds to the five lines he saw.
     panel, what the panel can settle in the FY2008 scans, what else holds the three FY2008
     gates, the FY2007 reports, then steps 9 to 12.
 141. **Section 16.6 says more than the five lines he saw, and in one place less.** A value is a
-    candidate only when a read gave it or it fits a read at each glyph the read did not leave
-    open, and a sum adds none. The rule reads numbers and no heading or row label. The readers
-    are at least three models of at least two vendors. The three grades are tested in order, and
-    `proven` asks for a sum that stands alone, as section 16.4 does. The thresholds are set on
-    one half of the proven cells and scored on the other. A record of his own wins over the
-    panel's, and a cell he signed keeps its record and takes no grade. A plan, a pull request and
-    the design cite the read files and do not restate them. Four questions stay open for the plan
-    of the panel piece, and each goes on the page he approves. The place where it says less: he
-    saw "every cell publishes with a grade", and the rule changes no gate, so an edition that
-    another finding holds stays held.
+     candidate only when a read gave it or it fits a read at each glyph the read did not leave open,
+     and a sum adds none. The rule reads numbers and no heading or row label. The readers are at
+     least three models of at least two vendors. The three grades are tested in order, and `proven`
+     asks for a sum that stands alone, as section 16.4 does. The thresholds are set on one half of
+     the proven cells and scored on the other. A record of his own wins over the panel's, and a cell
+     he signed keeps its record and its value and takes no grade. A plan, a pull request and the
+     design cite the read files and do not restate them. Four questions stay open for the plan of
+     the panel piece, and each goes on the page he approves. The place where it says less: he saw
+     "every cell publishes with a grade", and the rule changes no gate, so an edition that another
+     finding holds stays held.
 
 ### The proposed corrections, and the null readings that name a number
 

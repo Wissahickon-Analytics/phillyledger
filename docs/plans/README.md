@@ -56,7 +56,8 @@ From step 3 on, the pull requests of a step that build on one another are one Gi
   diff against its base is unchanged, shown by an equal `git patch-id --verbatim` of
   `git diff <base>...<head>` before and after, and `CI` passes at the new head. A plain
   `git patch-id` drops white space, so it gives one id to a patch that writes `"Other Tax"`
-  and to one that writes `"OtherTax"`.
+  and to one that writes `"OtherTax"`. Either form ignores line numbers, so equal ids show
+  that the same lines changed and not where they sit.
 - The owner, or the root of a run under the standing go, lands the stack from its top pull
   request by squash. Each layer lands as one commit, in order.
 
@@ -81,9 +82,9 @@ Each pull request gets one Build session on Opus (`CLAUDE.md`, "How work runs he
    (`codex-review fix N <reviewed-head>`). On the light track no fix read runs.
 6. A fresh Fable delegate reads the whole diff once, against the plan and the design.
 7. The session hands the pull request to the owner with its verdict and its follow-ups. In a run
-   under the standing go nothing is handed over. Once the piece's last pull request is verified,
-   the root publishes the piece's release once and lands its pull requests in order, on the
-   conditions that `CLAUDE.md` gives.
+   under the standing go nothing is handed over. A piece there is one pull request or one stack.
+   Once its top pull request is verified, the root publishes the piece's release once and lands
+   its pull requests in order, on the conditions that `CLAUDE.md` gives.
 
 No Claude agent verifies the pull request, reviews its comments or reviews a decision trail.
 The Opus owner applies the `no-comments` and `deslop` skills to its own diff. Both keep the
@@ -146,8 +147,10 @@ it in a commit of its own that changes no value, whenever it is found before the
 Codex reads that commit. The gates and the dry run then run again at the new head.
 
 The root publishes and lands at one head. Codex's review and the Fable read count at that head
-only when each commit after them is a fix round that Codex has read, or such a correction. A
-Codex review that could not run is no review, and the run waits for it.
+only when each commit after them is one of four kinds: a fix round, which Codex has read on the
+full track; such a correction; a rebase that the stack rule carries a verdict over; or a commit
+that changes only `docs/followups.md`, `docs/queue.md` or `docs/progress.md`. A Codex review
+that could not run is no review, and the run waits for it.
 
 pstack draws nearly the same line for a verified queue: only a bug a user would hit, a failed
 gate or a wrong shipped doc blocks, and everything else goes in a follow-up (the Autopilot-full

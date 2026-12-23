@@ -133,12 +133,12 @@ piece lands.
   each pull request. It publishes each release and lands each pull request itself.
 - It asks you nothing but the seven stops. Each other question becomes a call that the digest
   lists, and you overturn one by saying so in any session.
-- A message from you stops or redirects it at once. To change the order, edit `docs/queue.md`
-  or tell the root.
+- A message from you that says stop, or that changes what it does, is followed at once. To
+  change the order, edit `docs/queue.md` or tell the root.
 - A run that ends early leaves its state where a new run finds it: the queue's State column,
   the open pull requests and `releases/latest.json`. Before it publishes, the root writes the
-  head and the diff's sha into the pull request's text, so a new run can tell a piece that
-  published and did not land. Start a new run with the same prompt.
+  head, the diff's sha and the release id into the pull request's text. A piece published when
+  the pointer names that id. Start a new run with the same prompt.
 - The root runs one heavy job at a time, so a piece takes hours.
 
 ## Known gaps in Claude Code

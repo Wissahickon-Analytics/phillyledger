@@ -4351,22 +4351,21 @@ does (section 9), and it reads the working directory inside the part it catches,
 one prints its traceback through `hide_keys`. No image goes in git.
 
 `datadesk readings <folder>` draws the sheets that the owner checks before a release that holds
-reviewed readings (decision 30, step 7 shape 11). A run under the standing go draws them and
-names them in its digest, and its release does not wait for his check (decision 53). Once the
-panel piece is released, a reading of the panel needs no check of his (decision 52).
-`readings_command(store, pdf, root, *, folder)` stops with `ReadingsStopped` before it reads any PDF for a checkout it cannot read and
-a reading whose sha the index lacks. It draws each page that a reading names once, at 200 dpi
-with `PdfReader.render`, turned by the `TablePages` record that declares the page or not at all.
-`reading_crop` in `shell/report.py` cuts the reading's box with four points round it, in the
-page's upright frame, the frame of the box. `reading_sheet` stacks an edition's crops in the
-order of its records files, each followed by `reading_caption`: the reading's id, its page,
-the text seen and the reading, or `null`. A correction's caption says `corrected` and an untested
-reading's `untested`, each with the reader and the day (decisions 36 and 51). The command writes
-`<folder>/<stem>.png` for each edition with a reading, under a temporary name and renamed, and
-returns each sheet's path with the ids it shows, so a test holds the sheets to the records one to
-one. It builds the store from the four `DATADESK_R2_*` variables and the pdfplumber reader, prints
-`wrote <path>: <n> readings` for each sheet through `hide_keys`, and stops as `crops` does. No
-image goes in git.
+reviewed readings (decision 30, step 7 shape 11). A run under the standing go draws them and names
+them in its digest, and its release does not wait for his check (decision 53). Once the panel piece
+is released, a reading of the panel needs no check of his (decision 52). `readings_command(store,
+pdf, root, *, folder)` stops with `ReadingsStopped` before it reads any PDF for a checkout it cannot
+read and a reading whose sha the index lacks. It draws each page that a reading names once, at 200
+dpi with `PdfReader.render`, turned by the `TablePages` record that declares the page or not at all.
+`reading_crop` in `shell/report.py` cuts the reading's box with four points round it, in the page's
+upright frame, the frame of the box. `reading_sheet` stacks an edition's crops in the order of its
+records files, each followed by `reading_caption`: the reading's id, its page, the text seen and the
+reading, or `null`. A correction's caption says `corrected` and an untested reading's `untested`,
+each with the reader and the day (decisions 36 and 51). The command writes `<folder>/<stem>.png` for
+each edition with a reading, under a temporary name and renamed, and returns each sheet's path with
+the ids it shows, so a test holds the sheets to the records one to one. It builds the store from the
+four `DATADESK_R2_*` variables and the pdfplumber reader, prints `wrote <path>: <n> readings` for
+each sheet through `hide_keys`, and stops as `crops` does. No image goes in git.
 
 The saved folder holds the saved files and `responses.tsv`, whose first row is the header
 `url<TAB>file` and whose other rows each pair a URL with a file name. `SavedHttp(folder)` reads it
@@ -6293,7 +6292,8 @@ failed effect, a bug or the operator's stop, a `KeyboardInterrupt`.
 
 Where this table names the owner, a run under the standing go does the work as a recorded call
 and lists it in its digest (decision 53, `CLAUDE.md`). Two rows stay his in every run: a paid
-`datadesk ocr --spend`, and a key or entity change. They are stops 1 and 5.
+`datadesk ocr --spend`, and a key or entity change. They are stops 1 and 5. Once the panel piece
+is released, a reading of the panel needs no sheet check of his in any release (decision 52).
 
 Findings are collected per line (change 19). A page-level failure stops its table, because
 nothing below it can be read. A line-level problem becomes a finding and the parse continues, so
@@ -7229,7 +7229,7 @@ Why each dossier's `artifact` quirks do not arise here:
 | RTT | The index keys by sha, with versions. Zones split by headings, with no consensus region or budget-detail clip. Each zone is one long table with the window as data. |
 | SUPCAP | The period is read from the page. Column eras are declared. The reporting-year exclusion is an `Except` selector declared in the check. |
 | SUPOP | Lanes bind by caption and rules, so no positional shift. No region bridging. Acks are semantic. |
-| VAL | No backend ranking, letter maps or arithmetic digit picks, but for the panel rule of a scanned cell, where a sum may choose among the values that readers read (decision 52, section 16.6). One lexer, which never inserts a decimal point. Dash meaning is declared. Every published row carries its evidence and proof kind. |
+| VAL | No backend ranking, letter maps or arithmetic digit picks, but for the panel rule of a scanned cell, where a sum may choose among the values that readers read, or settle a glyph that a reader left open (decision 52, section 16.6). One lexer, which never inserts a decimal point. Dash meaning is declared. Every published row carries its evidence and proof kind. |
 | WAGE | `watch` owns the URL reuse guard for every command. Subsets are typed by period kind. Per-edition notes replace copied profiles. Years are read from headers. |
 
 ## 14. What moves from the old code
@@ -7914,21 +7914,21 @@ and changes no gate, so an edition whose gate fails for another reason stays hel
    one pins each list under `docs/evidence/signed/`. No read is kept in a cache alone.
 4. The candidates. A value is a candidate when a read gave it, or when it fits a read at every
    glyph but the ones that read left open. A sum adds no candidate and opens no glyph (hard rule
-   4). So where every read gives a glyph as an 8 and leaves it closed, a 6 there is no candidate,
-   whatever a sum gives (the second open question below).
+   4). So where no read leaves a glyph open, no sum changes it. The second open question below
+   asks whether the classifier's score is a read that can leave one open.
 5. The checks. Code evaluates every result that reads the cell with each candidate in its place,
    and looks for another report that prints the same figure. The plan says which reports count:
-   one that prints the same period's figure from a text layer, or from a cell that is itself
-   settled.
+   one that prints the same period's figure from a text layer, or from a scanned cell that the
+   rule settled without this one.
 6. The grade. Code gives each cell with a candidate one grade, the first of these three that
    holds, and no model and no person writes one. In the first two, no result that reads the cell
    fails with the value.
    - `proven`: one passing sum reads the cell and stands alone, as section 16.4 asks of a
-     correction's proof: it reads no untested cell and no other cell whose own grade needs this
+     correction's proof: it reads no untested cell and no other cell whose own grade needs a
      sum. Its bound is zero, or the cell has another candidate and the sum fails with each other
      candidate in the cell's place.
-   - `agreed`: another report prints the value for the same figure, or every blind read gave it
-     with no glyph left open.
+   - `agreed`: one candidate alone has this support: another report prints it for the same
+     figure, or every blind read gave it with no glyph left open.
    - `uncertain`: any other cell. Its value is the candidate that the rule ranks first: by the sums
      that pass with it, then by another report, then by the blind reads, then by the classifier's
      score. The plan fixes the order that breaks a tie on all four, so the same read files always
@@ -7951,14 +7951,15 @@ and changes no gate, so an edition whose gate fails for another reason stays hel
 9. The owner's part. He approves the rule and its thresholds once, on the score page of the first
    batch. That page is stop 7 of the standing go, and no reading that the rule decides is released
    before he approves it. After it no cell waits for him. A record of his own on a cell wins over
-   the panel's, so he may overturn any cell. A cell he has signed keeps its record, with the
-   reading, the proof and the reason it has today, and takes no grade.
+   the panel's, so he may overturn any cell. A cell he has signed keeps its record and its
+   value, and takes no grade. Its proof follows the sums, as it does today, and a sentence of its
+   reason that a later reading makes false is corrected as `docs/plans/README.md` says.
 10. The release. Each cell with a candidate takes a value in its table, with its grade, with what
     OCR read in `printed`, and for an uncertain cell with the other candidates. An edition is still
-    released only when its gate passes. So a sum that fails with every candidate, a row that does
-    not bind or a heading that OCR misread holds its edition as before. The dataset's notes count
-    each grade. The plan maps the grades onto the `reading` and `proof` columns and changes each
-    pinned list that it must, with this design (hard rule 6).
+    released only when its gate passes. So a `BLOCK` sum that fails with every candidate, a row that
+    does not bind or a heading that OCR misread holds its edition as before. The dataset's notes
+    count each grade. The plan maps the grades onto the `reading` and `proof` columns and changes
+    each pinned list that it must, with this design (hard rule 6).
 
 The clauses leave four things open. The plan settles each from a run, and each goes on the page
 that he approves.
@@ -7966,10 +7967,9 @@ that he approves.
 - The third reader, and how many reads each reader gives.
 - What leaves a glyph open: a reader's own mark alone, or also a classifier score for another
   digit above a threshold that the score page sets. Only an open glyph can take a digit that no
-  read gave. P44 of `docs/plans/fy2008-cash.md` is such a cell: each crop read gave its tens digit
-  as an 8, and two exact sums give a 6.
+  read gave. P44 of `docs/plans/fy2008-cash.md` is a cell that turns on this.
 - Whether a sum of a scanned page that fails with every candidate takes an acknowledgment that
-  the rule writes. Until one does, such a sum holds its edition.
+  the rule writes. Until one does, such a sum at `BLOCK` holds its edition.
 - Whether the panel reads again the cells he signed, and what a difference does.
 
 ### 16.7 The standing go (decision 53)
@@ -7986,11 +7986,11 @@ places, and he may overturn each (entries 133 to 140 of `docs/deviations/step-08
    approves and the list of what blocks a pull request. Stop 4 adds a clause of a check that no
    test proves, and stop 5 adds a key or entity change, which this design gave him already
    (section 9).
-2. The root session alone publishes and lands, on three conditions that hold at the head of the
-   piece's last pull request. He was told "One Opus session takes each from plan to landing". The
-   root passes `--accept-diff` with the sha of the dry run it checked, which the design and the
-   code call the sha the owner accepts. Under the standing go that is his acceptance, given once,
-   of a diff that the plan lists and that changes no key and no entity.
+2. The root session alone publishes and lands, on three conditions that hold at the top head of the
+   piece, which in a run is one pull request or one stack. He was told "One Opus session takes each
+   from plan to landing". The root passes `--accept-diff` with the sha of the dry run it checked,
+   which the design and the code call the sha the owner accepts. Under the standing go that is his
+   acceptance, given once, of a diff that the plan lists and that changes no key and no entity.
 3. A question that a plan or a build would have asked him becomes a recorded call. That covers
    what a printed number means, and an acknowledgment of a printed total that does not add,
    which `gpt-6.3-astra` first checks against the page. Hard rule 7 stopped for the first before,
@@ -8006,14 +8006,20 @@ places, and he may overturn each (entries 133 to 140 of `docs/deviations/step-08
    him to check them. Decision 30 had him check each sheet before the release.
 8. The order of `docs/queue.md` is the hub's proposal.
 
-Two limits of the rule are known and not closed.
+Three limits of the rule are known and not closed.
 
 - The release diff covers keys, values and entities. A change of a label, a period, a proof or a
   reading shows in no diff, so the root compares those columns by a script of its own until
   `datadesk release` prints them (`docs/plans/derived-period.md` met the same limit).
-- `releases/latest.json` names a release and no git head. A new run learns which head published
-  from the pull request's text, where the root wrote the head and the diff's sha before it
-  published.
+- A plan gives the count of the rows a piece adds, for each dataset and edition, and not each
+  row. A count does not tell one added row from another, so the edition's gate is what holds an
+  added row.
+- A verdict carries over a rebase on an equal `git patch-id --verbatim` (`docs/plans/README.md`).
+  A patch id ignores line numbers, and in a run no person looks at the rebased head.
+
+`releases/latest.json` names a release id and no git head. Before it publishes, the root writes
+the head, the diff's sha and the release id into the pull request's text, so a new run knows
+that a piece published when the pointer names that id.
 
 ## 17. Known gaps
 

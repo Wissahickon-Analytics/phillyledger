@@ -35,8 +35,8 @@ step is finished when its check passes.
   round needs the owner's go. `docs/plans/README.md` says which confirmed findings block. Every
   other one is a follow-up, listed in the pull request's text. A false sentence can open the
   fix round and never a second one, and its fix cuts the sentence where it can. In a run under
-  the standing go, below, the second round needs no go, and a finding that blocks after it
-  stops the run.
+  the standing go, below, the second round needs no go, a finding under rule 2 goes to it
+  too, and a finding that blocks after it stops the run.
 - **Fewer stops in a build.** The owner's go to build a step covers each pull request of its
   plan, in order. After the fix round a confirmed finding is a follow-up without asking,
   unless it falls under rule 1, 3 or 4 of "What blocks a pull request". One under rule 2 is
@@ -63,8 +63,10 @@ step is finished when its check passes.
     owner may overturn" and records it in `docs/deviations/` as a choice of the run. That
     covers what a printed number means, what gets published, and an acknowledgment of a printed
     total that does not add, which `gpt-6.3-astra` first checks against the page.
-  - **The root publishes and lands, and no delegate does.** It does both at the head of the
-    piece's last pull request, and only when all of these hold there.
+  - **The root publishes and lands, and no delegate does.** In a run a piece is one pull
+    request or one stack, even where a layer builds on nothing of the one below, so the top
+    head holds the whole piece. The root does both at that head, and only when all of these
+    hold there.
     1. The six gates and CI pass.
     2. Codex's report on the piece exists and, with the Fable read, leaves no finding that
        blocks. A commit that follows either read counts only as `docs/plans/README.md` says.
@@ -72,26 +74,28 @@ step is finished when its check passes.
        which the plan names lists: each changed or removed row with its value before and
        after, and the count of added rows for each dataset and edition. The diff covers keys,
        values and entities. Where a piece changes a label, a period, a proof or a reading, the
-       root also compares those columns of the planned rows with the current release, and
-       says how in the pull request.
+       root also compares those columns of every planned row with the current release, finds
+       the changes that the plan lists and no other, and says how in the pull request.
 
-    The root writes that head and the diff's sha into the pull request's text. It publishes
-    with `--accept-diff` set to that sha, so the published diff is the one it checked, and
-    then lands the piece's pull requests by squash (hard rule 9). A piece lands with no
-    release only when its diff changes no file under `packages/`, or when its dry run shows
-    an empty diff. A dry run that differs from the plan in a way that stop 5 does not name is
-    a finding that blocks, and the plan or the code changes in a fix round.
+    The root writes that head, the diff's sha and the release id into the pull request's text.
+    It publishes with `--accept-diff` set to that sha, so the published diff is the one it
+    checked, and then lands the piece's pull requests by squash (hard rule 9). A piece lands
+    with no release only when its diff changes no file under `packages/`, or when its dry
+    run shows an empty diff. A dry run that differs from the plan in a way that stop 5 does
+    not name is a finding that blocks, and it goes to a fix round.
   - **Seven things stop a run.**
-    1. Any spend (hard rule 8). His go names the command and its page count, and that one run
-       uses it up. A model call that is billed by use is spend. One that a subscription
-       already covers is not.
+    1. Any spend (hard rule 8). His go names the command and its page count. The root runs
+       it only when the same command without `--spend` lists that count, and that one run,
+       with its tries, uses the go up. A model call that is billed by use is spend. One that
+       a subscription already covers is not.
     2. Work that cannot be done without a change to `../gov-budget-data` (hard rule 1).
     3. A check that passes only when it is weakened, skipped or reworded (hard rule 2). The
        run stops at once and sends it to no fix round.
     4. A finding that blocks, or a clause of the piece's check with no test that proves it,
-       still open after the second fix round.
-    5. A dry run that changes or removes a published value which the plan does not list, or
-       that changes a key or an entity. He accepts such a diff by its sha, as before.
+       still open after the piece's last fix round.
+    5. A dry run that changes or removes a published value which neither the plan nor the
+       file it names lists, or that changes a key or an entity. He accepts such a diff by its
+       sha, as before.
     6. The public release of step 13, and any upload to PyPI.
     7. The page of the panel piece on which he approves the panel rule and its thresholds
        (design section 16.6, clause 9), and any change to a hard rule, to this bullet, to that
@@ -124,8 +128,8 @@ step is finished when its check passes.
   The Build session writes the short plan as the first commit of the pull request, and Codex
   does not review the plan or read the fix diff. The rest of the Build run and every hard rule
   below still hold. In a run under the standing go the root applies the same test to each
-  piece. A light-track piece there keeps its one fix round, and a finding that blocks after
-  it stops the run.
+  piece. A light-track piece there keeps its one fix round, and a finding that blocks, or a
+  clause of its check that no test proves, stops the run when it is still open after it.
 - After steps 6, 13 and 14, Codex also reviews the whole design against the code, the way it
   reviewed the design on November 22, 2026 (`docs/reviews/`).
 - Start every session by reading `docs/progress.md`, then the part of `docs/design.md` the work
@@ -237,15 +241,15 @@ Step 1 creates these. Keep this list true as tooling changes.
    not a log line. The purity test enforces this. One exception stands, by decision 26:
    libarrow's own C++ code reads process settings from the environment, and no Python code of
    the core reads them.
-4. A number is published only from words on the page. No value repair, and no search over values
-   that no reader read from the page. A reading of a scanned cell is a record with a page, its
-   readers and a reason. Until the panel piece is released, a reading is recorded as it was
-   before decision 52. From then on the panel rule reads each scanned cell that needs a reading
-   (decision 52, design section 16.6). Under it a sum may choose among the values that readers
-   read from the page, or settle a glyph that a reader left open, and it supplies no other
-   value. A cell that the rule does not settle takes the reading it ranks first, marked
-   uncertain, with the other readings listed. A cell that no reader read stays blank, and no
-   value that the rule did not settle is published without the mark.
+4. A number is published only from words on the page. No value repair, and no search for a value
+   beyond the glyphs that readers read, or left open, on the page. A reading of a scanned cell is a
+   record with a page, its readers and a reason. Until the panel piece is released, a reading is
+   recorded as it was before decision 52. From then on the panel rule reads each scanned cell that
+   needs a reading (decision 52, design section 16.6). Under it a sum may choose among the values
+   that readers read from the page, or settle a glyph that a reader left open, and it supplies no
+   other value. A cell that the rule does not settle takes the reading it ranks first, marked
+   uncertain, with the other readings listed. A cell that no reader read stays blank, and no value
+   that the rule did not settle is published without the mark.
 5. Public functions in `checkedtables` take no `bool` parameters, and its types have no flag
    fields. The shape test enforces this.
 6. Closed lists stay closed. Adding a member to a pinned list (check relations, note kinds, the

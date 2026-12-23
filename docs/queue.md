@@ -13,7 +13,7 @@ that adds this file, and he has not been asked about it piece by piece.
 | 1 | Table O-3 of FY2008 Q1: the 45 blank cells he signed | `docs/plans/fy2008-q1-o3-cells.md`, written and reviewed by Codex, on the branch `step-08/p-o3-fy2008-q1`, which is not on GitHub | not built |
 | 2 | The panel reading of design section 16.6: the readers, the read files, the classifier as a `datadesk` command, the rule, the grades in the release and the scores | `docs/plans/panel-readings.md`, not written | not planned. It stops once, on the page he approves (stop 7) |
 | 3 | What the panel can settle in the FY2008 scans: A009, A013 and A063 of the cash tables, and the numbers behind the sums that fail in the three gates decision 48 still holds | not written | not planned |
-| 4 | What else holds those three gates, which the panel does not read: the rows of Table O-2 of FY2008 Q1 that do not bind, and the headings of FY2008 Q2 that OCR misread (`docs/plan-notes.md`) | not written | not planned |
+| 4 | What else holds those three gates, which the panel does not read: the rows of Table O-2 of FY2008 Q1 that do not bind, its eight blank cells of `Information Mayors Office`, and the headings of FY2008 Q2 that OCR misread (`docs/plan-notes.md`) | not written | not planned |
 | 5 | The FY2007 reports (decision 43) | not written | not planned |
 | 6 | Step 9, monthly City and School collections | `docs/plans/step-09.md`, not written | not started |
 | 7 | Step 10 | `docs/plans/step-10.md`, not written | not started |
