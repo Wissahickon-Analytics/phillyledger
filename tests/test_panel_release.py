@@ -22,6 +22,7 @@ from datadesk.core.context import ParsedDocument, RepoSnapshot
 from datadesk.core.panel.cells import ScoreCell, Stratum, rule_cells
 from datadesk.core.panel.ink import InkRead
 from datadesk.core.panel.reads import RUNS, PanelCell, PanelRead, Reader
+from datadesk.core.panel.rule import AgreedReads, InkUse, Thresholds
 from datadesk.core.panel.score import tell_share
 from datadesk.core.parse_plan import run_parse_job
 from datadesk.core.release.plan import plan_release
@@ -50,6 +51,7 @@ from phillyledger.manifest import parse_manifest
 CASH_FILE = f"{RECORDS_PATH}/qcmr/qcmr_2007_09_30.toml"
 DATA = "packages/datadesk/src/datadesk/data"
 NO_STORE = Deps(None, DictStore({}), FakePdf({}), DictCache(), None, None)
+PICK_OF_THE_MADE_UP_READS = Thresholds(AgreedReads.ALL, 1, InkUse.RANK)
 RELEASE_ID, NEXT_ID = "2026.12.30", "2026.12.31"
 SALES, INCOME, DEBT = "m04", "m09", "m10"
 MADE_UP = {SALES: ["11.8"] * 6, INCOME: ["23.6"] * 5 + ["28.6"], DEBT: ["3.6", "3.8"] * 3}
@@ -133,7 +135,7 @@ def put_the_panel_in(root: Path, printed: str) -> None:
 @pytest.fixture
 def reads_the_cash_scan(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(run_panel, "run_parse", lambda _, snapshot: parsed_cash(snapshot))
-    monkeypatch.setattr(run_panel, "choose_thresholds", lambda _: run_panel.THRESHOLDS)
+    monkeypatch.setattr(run_panel, "THRESHOLDS", PICK_OF_THE_MADE_UP_READS)
 
 
 UNUSED = """

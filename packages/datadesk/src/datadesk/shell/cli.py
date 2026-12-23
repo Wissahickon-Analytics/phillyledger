@@ -65,6 +65,7 @@ from datadesk.shell.report import (
     NoLine,
     TwoLines,
     contact_sheet,
+    finding_line,
     read_crop_rows,
     reading_crop,
     reading_sheet,
@@ -83,6 +84,8 @@ from datadesk.shell.run_panel import (
     collect_command,
     decide_command,
     ink_command,
+    panel_approval,
+    panel_notes,
     score_command,
 )
 from datadesk.shell.run_parse import (
@@ -601,6 +604,8 @@ def release_command(
     ------
     ReleaseStopped
         Before the archive or the release bucket is read, for a checkout that cannot be read.
+    PanelStopped
+        When a record is graded uncertain and `panel_notes` cannot give the note on its row.
     IntegrityError
         When a part of the previous release does not match what names it, or the archive holds
         other bytes under a file's key.
@@ -615,9 +620,17 @@ def release_command(
     previous = load_previous_release(given(deps.public, "the release bucket"))
     checked = check_all(run_parse(deps, repo), repo)
     notes = tuple(note for file in repo.records.files for note in file.notes)
-    datasets = repo.catalog.datasets
     return plan_release(
-        ReleaseInputs(checked, notes, datasets, previous, release_id, created_at, accepted_diff)
+        ReleaseInputs(
+            checked,
+            notes,
+            repo.catalog.datasets,
+            previous,
+            release_id,
+            created_at,
+            accepted_diff,
+            panel_notes(root, repo.records),
+        )
     )
 
 
@@ -645,7 +658,7 @@ def fetch(
         run = fetch_command(deps, root, source, today)
         lines = [
             f"listing sha256 {run.listing_sha256}",
-            *(f"{f.severity} {f.code} {f.subject}: {f.message}" for f in run.findings),
+            *map(finding_line, run.findings),
             "",
             run.plan.pull_request.title,
             "",
@@ -943,7 +956,11 @@ def release(
         str | None, typer.Option("--accept-diff", help="the sha of the diff the owner accepts")
     ] = None,
 ) -> None:
-    """Plan a release of every checked edition, and publish it with --publish."""
+    """Plan a release of every checked edition, and publish it with --publish.
+
+    A release with a row that the panel rule read is published only after the owner has approved the
+    score page as it is. A dry run says when he has not, and goes on.
+    """
     created_at = datetime.now(UTC).replace(microsecond=0)
     try:
         settings = load_release_settings(environ)
@@ -964,7 +981,12 @@ def release(
         outcome = release_command(deps, root, planned_id, created_at, accepted)
         print(hide_keys(render_plan(outcome), settings.archive), end="")
         code = 0
+        problem = panel_approval(root, outcome) if isinstance(outcome, ReleasePlanned) else None
+        if problem is not None:
+            print(hide_keys(finding_line(problem), settings.archive))
         match outcome:
+            case ReleasePlanned() if publish and problem is not None:
+                code = 1
             case ReleasePlanned() if publish:
                 released = run_release(deps, outcome).manifest.release_id
                 print(hide_keys(f"released {released}: the pointer names it", settings.archive))
@@ -974,7 +996,13 @@ def release(
                 code = 1
             case _:
                 assert_never(outcome)
-    except (ReleaseStopped, IntegrityError, StagingCorrupted, EffectError) as error:
+    except (
+        ReleaseStopped,
+        PanelStopped,
+        IntegrityError,
+        StagingCorrupted,
+        EffectError,
+    ) as error:
         print(hide_keys(f"datadesk: {error}", settings.archive), file=sys.stderr)
         raise typer.Exit(1) from None
     except PreconditionFailed as error:

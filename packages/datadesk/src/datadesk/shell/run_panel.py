@@ -1,5 +1,8 @@
 """The commands of the panel: three take its reads, and two score and decide from them.
 
+A release also reads the panel's files here: `panel_notes` for the note on its uncertain rows, and
+`panel_approval` for the owner's yes.
+
 No function here calls a model. `batches_command` prints the line of each call, a person or a
 session runs it, and `collect_command` takes what its log holds (docs/plans/panel-readings.md,
 shapes 3, 4 and 11). The pictures are drawn one page at a time. `score_command` and
@@ -9,7 +12,7 @@ and after the panel's records are written.
 """
 
 from collections import defaultdict
-from collections.abc import Iterable, Iterator, Mapping, Sequence
+from collections.abc import Collection, Iterable, Iterator, Mapping, Sequence
 from dataclasses import astuple, dataclass, replace
 from datetime import date
 from functools import partial
@@ -24,7 +27,10 @@ from typing import assert_never
 
 from PIL import Image
 
+from checkedtables.kinds import Grade
+from checkedtables.records import PanelReading
 from checkedtables.refs import Box, Sha256
+from checkedtables.table import Finding, Severity
 from checkedtables.words import Word
 from datadesk.core.checks.run import CheckedEdition, check_all
 from datadesk.core.context import Refused, RepoSnapshot
@@ -70,13 +76,17 @@ from datadesk.core.panel.rule import (
     decide_cells,
     render_panel,
 )
-from datadesk.core.panel.score import ReadCell, choose_thresholds, score_page
-from datadesk.core.records import Turn
+from datadesk.core.panel.score import ReadCell, choose_thresholds, count_grade, score_page
+from datadesk.core.records import RepoRecords, Turn
+from datadesk.core.release.plan import Approval, PanelNotes, ReleasePlanned, approval_problem
 from datadesk.shell.loaders.panel import (
+    APPROVAL,
     CALLS,
     INK_READS,
     READS,
     SCORE_CELLS,
+    SCORES,
+    load_approval,
     load_calls,
     load_ink_reads,
     load_reads,
@@ -89,6 +99,7 @@ from datadesk.shell.ports import Deps, IntegrityError, ObjectStore, PdfReader
 from datadesk.shell.report import panel_image, panel_pixels
 from datadesk.shell.run_fetch import retried
 from datadesk.shell.run_parse import run_parse
+from phillyledger.manifest import Sha256 as ManifestSha256
 
 PANEL_PATH = "docs/evidence/panel"
 KEY = "key.tsv"
@@ -320,19 +331,27 @@ def panel_reads(panel: Path, cells: Sequence[PanelCell]) -> dict[PanelCell, Cell
         When a reader lacks one of its reads of a cell. It names each such reader. Also when a file
         holds a line that is no read of one of `cells`.
     """
+    return _reads_of(panel, cells, {cell.name for cell in cells})
+
+
+def _reads_of(
+    panel: Path, cells: Sequence[PanelCell], known: Collection[CellName] | None
+) -> dict[PanelCell, CellReads]:
+    """Read every read of each cell, from files whose lines each name a cell of `known`, or any."""
     names = {cell.name for cell in cells}
     texts: dict[CellName, dict[ModelRun, str]] = defaultdict(dict)
     lacking = []
     for reader in Reader:
         text = _text_of(panel / READS[reader])
-        reads = _loaded(load_reads(reader, text, names)) if text else ()
+        every = _loaded(load_reads(reader, text, known)) if text else ()
+        reads = [each for each in every if each.cell in names]
         for each in reads:
             texts[each.cell][ModelRun(reader, each.run)] = each.text
         if missing := len(names) * len(RUNS) - len(reads):
             lacking.append(f"{MODELS[reader]} lacks {missing}")
     text = _text_of(panel / INK_READS)
     votes = {
-        each.cell: each.glyphs for each in (_loaded(load_ink_reads(text, names)) if text else ())
+        each.cell: each.glyphs for each in (_loaded(load_ink_reads(text, known)) if text else ())
     }
     if missing := len(names - votes.keys()):
         lacking.append(f"the digit classifier lacks {missing}")
@@ -384,9 +403,62 @@ def score_command(deps: Deps, repo: RepoSnapshot, root: Path) -> str:
     _refuse_a_missing_file(panel)
     repo = before_the_panel(repo)
     cells, batch = decided_panel(panel, check_all(run_parse(deps, repo), repo), repo)
+    _refuse_another_pick(cells)
+    return score_page(cells, batch, repo.records)
+
+
+def panel_notes(root: Path, records: RepoRecords) -> PanelNotes | None:
+    """Return what the note on uncertain rows says, or None when no record is graded uncertain.
+
+    The share comes from the reads of the scored cells and the function that writes the page, so
+    the note and the page give one share. No parse is needed for it.
+
+    Raises
+    ------
+    PanelStopped
+        When a file of the panel cannot be read or lacks a read of a scored cell, or when the
+        thresholds that the setting half picks are not `THRESHOLDS`.
+    """
+    own = [
+        each for file in records.files for each in file.readings if isinstance(each, PanelReading)
+    ]
+    if not any(each.grade is Grade.UNCERTAIN for each in own):
+        return None
+    panel = root / PANEL_PATH
+    _refuse_a_missing_file(panel)
+    score = _loaded(load_score_cells((panel / SCORE_CELLS).read_text(encoding="utf-8")))
+    reads = _reads_of(panel, [each.cell for each in score], None)
+    cells = [ReadCell(each, reads[each.cell]) for each in score]
+    _refuse_another_pick(cells)
+    return PanelNotes(
+        {each.id: each.others for each in own}, count_grade(cells, THRESHOLDS, Grade.UNCERTAIN)
+    )
+
+
+def panel_approval(root: Path, planned: ReleasePlanned) -> Finding | None:
+    """Return the ``panel_not_approved`` finding of a planned release, from the checkout's files.
+
+    A file that is there and cannot be read stops the release as a missing one does.
+    """
+    panel = root / PANEL_PATH
+    approval: Approval | Refused | None
+    try:
+        approval = load_approval((panel / APPROVAL).read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        approval = None
+    except (OSError, UnicodeDecodeError) as error:
+        problem = Finding(Severity.BLOCK, "panel_unreadable", APPROVAL, type(error).__name__)
+        approval = Refused((problem,))
+    try:
+        page = ManifestSha256(sha256((panel / SCORES).read_bytes()).hexdigest())
+    except OSError:
+        page = None
+    return approval_problem(planned, approval, page)
+
+
+def _refuse_another_pick(cells: Sequence[ReadCell]) -> None:
     if (pick := choose_thresholds(cells)) != THRESHOLDS:
         raise PanelStopped(f"the setting half picks {pick}, and the rule decides at {THRESHOLDS}")
-    return score_page(cells, batch, repo.records)
 
 
 def decide_command(deps: Deps, repo: RepoSnapshot, root: Path) -> str:
