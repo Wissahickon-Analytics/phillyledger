@@ -786,8 +786,7 @@ def test_the_five_unsigned_proposals_keep_their_null_readings() -> None:
         assert found.reading is None, sheet
 
 
-def repo_with_null_readings() -> RepoSnapshot:
-    snapshot = repo()
+def with_null_readings(snapshot: RepoSnapshot, ids: frozenset[str]) -> RepoSnapshot:
     nulls = {
         found.id: ReviewedReading(
             found.id,
@@ -798,22 +797,27 @@ def repo_with_null_readings() -> RepoSnapshot:
             SourceKind.OCR,
             found.seen,
             None,
-            "The null reading this cell held at 6cfc661.",
+            "The null reading this cell held before the owner signed it.",
         )
         for _, found in signed_records().values()
-        if found.id in SHEET
+        if found.id in ids
     }
     files = tuple(
         replace(file, readings=tuple(nulls.get(reading.id, reading) for reading in file.readings))
         for file in snapshot.records.files
     )
+    return replace(snapshot, records=RepoRecords(files))
+
+
+def repo_with_null_readings() -> RepoSnapshot:
+    snapshot = with_null_readings(repo(), frozenset(SHEET))
     acks = tuple(
         replace(
             file, acknowledgments=tuple(a for a in file.acknowledgments if a.id != VARIANCE_ACK)
         )
         for file in snapshot.acks
     )
-    return replace(snapshot, records=RepoRecords(files), acks=acks)
+    return replace(snapshot, acks=acks)
 
 
 def words_of(table: str, edition: str) -> Document:

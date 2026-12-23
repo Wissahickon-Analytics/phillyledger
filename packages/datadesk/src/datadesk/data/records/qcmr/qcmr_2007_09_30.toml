@@ -6959,7 +6959,8 @@ page = 25
 box = [299.75, 420.50, 316.03, 426.80]
 source = "ocr"
 seen = "2,383"
-reason = "Textract read 2,383. Two blind readers, who did not see Textract's text, could not settle every glyph of it on the 1-bit scan, the second on a wide crop (\"third digit prints a solid top with only a lower counter (6 or 8)\"). The crop cannot settle Textract's 2,383, and no passing exact check pins it."
+reading = "2,383"
+reason = "Textract read 2,383. As 2,383, the check departments_add_up of line=total_general_fund|metric=overtime in actual_fy1 passes. Asked on December 22, 2026 \"Do you sign off on the 45 cells as Astra decided them?\", the owner answered \"Yes, sign off on the 45\" (docs/plans/fy2008-q1-o3-cells.md)."
 
 [[reading]]
 id = "qcmr_2007_09_30_o3_board_of_revision_of_taxes_class_100_adopted"
@@ -6969,27 +6970,32 @@ page = 25
 box = [491.58, 467.71, 520.82, 474.59]
 source = "ocr"
 seen = "7,894,854"
-reason = "Textract read 7,894,854. Two blind readers, who did not see Textract's text, could not settle every glyph of it on the 1-bit scan, the second on a wide crop (\"third and sixth glyphs have two counters with nothing that decides between 8 and 6\"). The crop cannot settle Textract's 7,894,854, and no passing exact check pins it."
+reading = "7,894,854"
+reason = "Textract read 7,894,854. As 7,894,854, the check departments_add_up of line=total_general_fund|metric=class_100 in adopted passes. As 7,894,854, the check projection_vs_adopted of metric=class_100|section=phl_dept_board_of_revision_of_taxes in projection_vs_adopted passes. Asked on December 22, 2026 \"Do you sign off on the 45 cells as Astra decided them?\", the owner answered \"Yes, sign off on the 45\" (docs/plans/fy2008-q1-o3-cells.md)."
 
-[[reading]]
+[[correction]]
 id = "qcmr_2007_09_30_o3_board_of_revision_of_taxes_class_100_target"
 doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
 table = "qcmr_personal_services"
 page = 25
 box = [545.03, 468.37, 574.18, 474.96]
-source = "ocr"
 seen = "5,128,256"
-reason = "Textract read 5,128,256. Two blind readers, who did not see Textract's text, could not settle every glyph of it on the 1-bit scan, the second on a wide crop (\"first and fourth glyphs print a solid top with only a lower counter (6 or 8)\"). The crop cannot settle Textract's 5,128,256, and no passing exact check pins it."
+reading = "8,128,256"
+reason = "Textract read 5,128,256. As 8,128,256, the check departments_add_up of line=total_general_fund|metric=class_100 in target passes. With 5,128,256 it is 3,000,000 off and fails. As 8,128,256, the check projection_vs_target of metric=class_100|section=phl_dept_board_of_revision_of_taxes in projection_vs_target passes. Asked on December 22, 2026 \"Do you sign off on the 45 cells as Astra decided them?\", the owner answered \"Yes, sign off on the 45\" (docs/plans/fy2008-q1-o3-cells.md)."
+read_by = "owner"
+read_on = 2026-12-22
 
-[[reading]]
+[[correction]]
 id = "qcmr_2007_09_30_o3_board_of_revision_of_taxes_class_100_projection"
 doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
 table = "qcmr_personal_services"
 page = 25
 box = [596.84, 468.58, 625.40, 475.14]
-source = "ocr"
 seen = "8,128,255"
-reason = "Textract read 8,128,255. Two blind readers, who did not see Textract's text, could not settle every glyph of it on the 1-bit scan, the second on a wide crop (\"first and fourth glyphs print a solid top with only a lower counter (6 or 8)\"). The crop cannot settle Textract's 8,128,255, and no passing exact check pins it."
+reading = "8,128,256"
+reason = "Textract read 8,128,255. As 8,128,256, the check departments_add_up of line=total_general_fund|metric=class_100 in projection passes. As 8,128,256, the check projection_vs_adopted of metric=class_100|section=phl_dept_board_of_revision_of_taxes in projection_vs_adopted passes. With 8,128,255 it is 1 off and fails. As 8,128,256, the check projection_vs_target of metric=class_100|section=phl_dept_board_of_revision_of_taxes in projection_vs_target passes. Asked on December 22, 2026 \"Do you sign off on the 45 cells as Astra decided them?\", the owner answered \"Yes, sign off on the 45\" (docs/plans/fy2008-q1-o3-cells.md)."
+read_by = "owner"
+read_on = 2026-12-22
 
 [[reading]]
 id = "qcmr_2007_09_30_o3_board_of_revision_of_taxes_overtime_actual_fy2"
@@ -6999,7 +7005,8 @@ page = 25
 box = [244.03, 479.26, 263.23, 485.77]
 source = "ocr"
 seen = "16,873"
-reason = "Textract read 16,873. Two blind readers, who did not see Textract's text, could not settle every glyph of it on the 1-bit scan, the second on a wide crop (\"fourth digit prints a solid top with only a lower counter (6 or 8)\"). The crop cannot settle Textract's 16,873, and no passing exact check pins it."
+reading = "16,873"
+reason = "Textract read 16,873. As 16,873, the check departments_add_up of line=total_general_fund|metric=overtime in actual_fy2 passes. Asked on December 22, 2026 \"Do you sign off on the 45 cells as Astra decided them?\", the owner answered \"Yes, sign off on the 45\" (docs/plans/fy2008-q1-o3-cells.md)."
 
 [[reading]]
 id = "qcmr_2007_09_30_o3_board_of_revision_of_taxes_overtime_actual_fy3"
@@ -7009,7 +7016,8 @@ page = 25
 box = [194.10, 479.49, 210.87, 485.86]
 source = "ocr"
 seen = "9,388"
-reason = "Textract read 9,388. Two blind readers, who did not see Textract's text, could not settle every glyph of it on the 1-bit scan, the second on a wide crop (\"third and fourth digits print a solid top with only a lower counter (6 or 8)\"). The crop cannot settle Textract's 9,388, and no passing exact check pins it."
+reading = "9,388"
+reason = "Textract read 9,388. As 9,388, the check departments_add_up of line=total_general_fund|metric=overtime in actual_fy3 passes. Asked on December 22, 2026 \"Do you sign off on the 45 cells as Astra decided them?\", the owner answered \"Yes, sign off on the 45\" (docs/plans/fy2008-q1-o3-cells.md)."
 
 [[reading]]
 id = "qcmr_2007_09_30_o3_camp_william_penn_overtime_actual_fy3"
@@ -7096,7 +7104,8 @@ page = 26
 box = [289.30, 234.22, 318.48, 240.76]
 source = "ocr"
 seen = "4,858,835"
-reason = "Textract read 4,858,835. Two blind readers, who did not see Textract's text, could not settle every glyph of it on the 1-bit scan, the second on a wide crop (\"the digits at positions 3, 5 and 7 each have two counters (6 or 8)\"). The crop cannot settle Textract's 4,858,835, and no passing exact check pins it."
+reading = "4,858,835"
+reason = "Textract read 4,858,835. As 4,858,835, the check departments_add_up of line=total_general_fund|metric=class_100 in actual_fy1 passes. Asked on December 22, 2026 \"Do you sign off on the 45 cells as Astra decided them?\", the owner answered \"Yes, sign off on the 45\" (docs/plans/fy2008-q1-o3-cells.md)."
 
 [[reading]]
 id = "qcmr_2007_09_30_o3_city_commissioners_election_board_overtime_actual_fy1"
@@ -7106,7 +7115,8 @@ page = 26
 box = [289.90, 246.07, 318.69, 252.33]
 source = "ocr"
 seen = "1,062,483"
-reason = "Textract read 1,062,483. Two blind readers, who did not see Textract's text, could not settle every glyph of it on the 1-bit scan, the second on a wide crop (\"eighth glyph prints a solid top with only a lower counter (6 or 8)\"). The crop cannot settle Textract's 1,062,483, and no passing exact check pins it."
+reading = "1,062,483"
+reason = "Textract read 1,062,483. As 1,062,483, the check departments_add_up of line=total_general_fund|metric=overtime in actual_fy1 passes. Asked on December 22, 2026 \"Do you sign off on the 45 cells as Astra decided them?\", the owner answered \"Yes, sign off on the 45\" (docs/plans/fy2008-q1-o3-cells.md)."
 
 [[correction]]
 id = "qcmr_2007_09_30_o3_city_council_positions_ytd_variance"
@@ -7128,7 +7138,8 @@ page = 26
 box = [180.69, 292.70, 212.70, 299.10]
 source = "ocr"
 seen = "10,893,841"
-reason = "Textract read 10,893,841. Two blind readers, who did not see Textract's text, could not settle every glyph of it on the 1-bit scan, the second on a wide crop (\"first digit of the second group prints a solid top (6 or 8)\"). The crop cannot settle Textract's 10,893,841, and no passing exact check pins it."
+reading = "10,893,841"
+reason = "Textract read 10,893,841. As 10,893,841, the check departments_add_up of line=total_general_fund|metric=class_100 in actual_fy3 passes. Asked on December 22, 2026 \"Do you sign off on the 45 cells as Astra decided them?\", the owner answered \"Yes, sign off on the 45\" (docs/plans/fy2008-q1-o3-cells.md)."
 
 [[reading]]
 id = "qcmr_2007_09_30_o3_city_council_overtime_actual_fy3"
@@ -7182,7 +7193,8 @@ page = 26
 box = [310.84, 363.59, 318.38, 369.18]
 source = "ocr"
 seen = "85"
-reason = "Textract read 85. Two blind readers, who did not see Textract's text, could not settle every glyph of it on the 1-bit scan, the second on a wide crop (\"first digit prints a solid top with only a lower counter (6 or 8)\"). The crop cannot settle Textract's 85, and no passing exact check pins it."
+reading = "85"
+reason = "Textract read 85. As 85, the check departments_add_up of line=total_general_fund|metric=overtime in actual_fy1 passes. Asked on December 22, 2026 \"Do you sign off on the 45 cells as Astra decided them?\", the owner answered \"Yes, sign off on the 45\" (docs/plans/fy2008-q1-o3-cells.md)."
 
 [[reading]]
 id = "qcmr_2007_09_30_o3_city_planning_commission_overtime_ytd_target"
@@ -7247,7 +7259,8 @@ page = 26
 box = [201.01, 541.92, 211.91, 547.43]
 source = "ocr"
 seen = "718"
-reason = "Textract read 718. Two blind readers, who did not see Textract's text, could not settle every glyph of it on the 1-bit scan, the second on a wide crop (\"third digit prints a solid top with only a lower counter (6 or 8)\"). The crop cannot settle Textract's 718, and no passing exact check pins it."
+reading = "718"
+reason = "Textract read 718. As 718, the check departments_add_up of line=total_general_fund|metric=overtime in actual_fy3 passes. Asked on December 22, 2026 \"Do you sign off on the 45 cells as Astra decided them?\", the owner answered \"Yes, sign off on the 45\" (docs/plans/fy2008-q1-o3-cells.md)."
 
 [[reading]]
 id = "qcmr_2007_09_30_o3_clerk_of_quarter_sessions_class_100_actual_fy1"
@@ -7257,17 +7270,20 @@ page = 27
 box = [287.17, 169.66, 315.53, 176.19]
 source = "ocr"
 seen = "4,642,061"
-reason = "Textract read 4,642,061. Two blind readers, who did not see Textract's text, could not settle every glyph of it on the 1-bit scan, the second on a wide crop (\"seventh glyph has two counters (8 or 6)\"). The crop cannot settle Textract's 4,642,061, and no passing exact check pins it."
+reading = "4,642,061"
+reason = "Textract read 4,642,061. As 4,642,061, the check departments_add_up of line=total_general_fund|metric=class_100 in actual_fy1 passes. Asked on December 22, 2026 \"Do you sign off on the 45 cells as Astra decided them?\", the owner answered \"Yes, sign off on the 45\" (docs/plans/fy2008-q1-o3-cells.md)."
 
-[[reading]]
+[[correction]]
 id = "qcmr_2007_09_30_o3_clerk_of_quarter_sessions_overtime_actual_fy2"
 doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
 table = "qcmr_personal_services"
 page = 27
 box = [240.15, 181.31, 263.13, 187.80]
-source = "ocr"
 seen = "167,650"
-reason = "Textract read 167,650. Two blind readers, who did not see Textract's text, could not settle every glyph of it on the 1-bit scan, the second on a wide crop (\"second digit has two counters, the upper one a vertical slit (6 or 8)\"). The crop cannot settle Textract's 167,650, and no passing exact check pins it."
+reading = "167,660"
+reason = "Textract read 167,650. As 167,660, the check departments_add_up of line=total_general_fund|metric=overtime in actual_fy2 passes. With 167,650 it is 10 off and fails. Asked on December 22, 2026 \"Do you sign off on the 45 cells as Astra decided them?\", the owner answered \"Yes, sign off on the 45\" (docs/plans/fy2008-q1-o3-cells.md)."
+read_by = "owner"
+read_on = 2026-12-22
 
 [[reading]]
 id = "qcmr_2007_09_30_o3_district_attorney_class_100_projection_vs_target"
@@ -7313,15 +7329,17 @@ seen = "21,560,544"
 reading = "21,560,544"
 reason = "A first blind reader, who did not see Textract's text, could not settle every glyph of this number on the 1-bit scan, and a blind second look by another reader, on a wide crop that shows no OCR text, read 21,560,544, as Textract read."
 
-[[reading]]
+[[correction]]
 id = "qcmr_2007_09_30_o3_fire_overtime_projection_vs_adopted"
 doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
 table = "qcmr_personal_services"
 page = 27
 box = [662.88, 416.53, 685.65, 423.00]
-source = "ocr"
 seen = "270,691"
-reason = "Textract read 270,691. Two blind readers, who did not see Textract's text, could not settle every glyph of it on the 1-bit scan, the second on a wide crop (\"first digit after the first comma has two counters, a small upper hole with a thick wall (8 or 6)\"). The crop cannot settle Textract's 270,691, and no passing exact check pins it."
+reading = "270,891"
+reason = "Textract read 270,691. As 270,891, the check departments_add_up of line=total_general_fund|metric=overtime in projection_vs_adopted passes. With 270,691 it is 200 off and fails. As 270,891, the check projection_vs_adopted of metric=overtime|section=phl_dept_fire in projection_vs_adopted passes. Asked on December 22, 2026 \"Do you sign off on the 45 cells as Astra decided them?\", the owner answered \"Yes, sign off on the 45\" (docs/plans/fy2008-q1-o3-cells.md)."
+read_by = "owner"
+read_on = 2026-12-22
 
 [[reading]]
 id = "qcmr_2007_09_30_o3_first_judicial_district_positions_actual_fy2"
@@ -7345,15 +7363,17 @@ seen = "o"
 reading = "0"
 reason = "The crop prints 0; Textract read it as the letter o."
 
-[[reading]]
+[[correction]]
 id = "qcmr_2007_09_30_o3_first_judicial_district_class_100_adopted"
 doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
 table = "qcmr_personal_services"
 page = 27
 box = [490.00, 463.25, 522.44, 469.75]
-source = "ocr"
 seen = "86,948,623"
-reason = "Textract read 86,948,623. Two blind readers, who did not see Textract's text, could not settle every glyph of it on the 1-bit scan, the second on a wide crop (\"first two digits and the digit before the second comma print a solid top (6 or 8)\"). The crop cannot settle Textract's 86,948,623, and no passing exact check pins it."
+reading = "88,948,623"
+reason = "Textract read 86,948,623. As 88,948,623, the check departments_add_up of line=total_general_fund|metric=class_100 in adopted passes. With 86,948,623 it is 2,000,000 off and fails. As 88,948,623, the check parent_is_sub_blocks of metric=class_100|section=phl_dept_first_judicial_district in adopted at WARN passes. As 88,948,623, the check projection_vs_adopted of metric=class_100|section=phl_dept_first_judicial_district in projection_vs_adopted passes. Asked on December 22, 2026 \"Do you sign off on the 45 cells as Astra decided them?\", the owner answered \"Yes, sign off on the 45\" (docs/plans/fy2008-q1-o3-cells.md)."
+read_by = "owner"
+read_on = 2026-12-22
 
 [[reading]]
 id = "qcmr_2007_09_30_o3_first_judicial_district_class_100_projection_vs_adopted"
@@ -7374,7 +7394,8 @@ page = 27
 box = [240.57, 474.62, 263.85, 481.06]
 source = "ocr"
 seen = "344,184"
-reason = "Textract read 344,184. Two blind readers, who did not see Textract's text, could not settle every glyph of it on the 1-bit scan, the second on a wide crop (\"fifth digit has a flat top, no upper opening and a small lower hole (5, 6 or 8)\"). The crop cannot settle Textract's 344,184, and no passing exact check pins it."
+reading = "344,184"
+reason = "Textract read 344,184. As 344,184, the check departments_add_up of line=total_general_fund|metric=overtime in actual_fy2 passes. As 344,184, the check parent_is_sub_blocks of metric=overtime|section=phl_dept_first_judicial_district in actual_fy2 at WARN passes. Asked on December 22, 2026 \"Do you sign off on the 45 cells as Astra decided them?\", the owner answered \"Yes, sign off on the 45\" (docs/plans/fy2008-q1-o3-cells.md)."
 
 [[reading]]
 id = "qcmr_2007_09_30_o3_first_judicial_district_overtime_target"
@@ -7396,7 +7417,7 @@ box = [340.68, 521.61, 369.30, 527.95]
 source = "ocr"
 seen = "1,061,797"
 reading = "1,061,797"
-reason = "The crop shows 1,061.797 as drawn: its second separator shows no tail, in a column that prints whole numbers, where Textract read 1,061,797. As 1,061,797, the check parent_is_sub_blocks of metric=class_100|section=phl_dept_first_judicial_district in ytd_target at WARN passes. The check ytd_variance of line=traffic_court|metric=class_100|section=phl_dept_first_judicial_district in ytd_variance misses an operand and proves nothing. Asked on December 21, 2026 \"Do you sign off on the 43 corrections, with the 5 left blank?\", the owner answered \"Yes, sign off on the 43\" (docs/plans/signed-scan-cells.md)."
+reason = "The crop shows 1,061.797 as drawn: its second separator shows no tail, in a column that prints whole numbers, where Textract read 1,061,797. As 1,061,797, the check parent_is_sub_blocks of metric=class_100|section=phl_dept_first_judicial_district in ytd_target at WARN passes. Asked on December 21, 2026 \"Do you sign off on the 43 corrections, with the 5 left blank?\", the owner answered \"Yes, sign off on the 43\" (docs/plans/signed-scan-cells.md). With the 45 cells the owner signed on December 22, 2026 in, the check ytd_variance of line=traffic_court|metric=class_100|section=phl_dept_first_judicial_district in ytd_variance passes (docs/plans/fy2008-q1-o3-cells.md)."
 
 [[reading]]
 id = "qcmr_2007_09_30_o3_first_judicial_district_traffic_court_class_100_ytd_variance"
@@ -7406,7 +7427,8 @@ page = 27
 box = [445.54, 521.66, 468.38, 527.85]
 source = "ocr"
 seen = "108,731"
-reason = "Textract read 108,731. Two blind readers, who did not see Textract's text, could not settle every glyph of it on the 1-bit scan, the second on a wide crop (\"third digit has two counters, the upper one a narrow vertical slit with a thick right wall and the right edge receding under it, as a closed-hook 6 on this crop prints (8 or 6)\"). The crop cannot settle Textract's 108,731, and no passing exact check pins it."
+reading = "108,731"
+reason = "Textract read 108,731. As 108,731, the check parent_is_sub_blocks of metric=class_100|section=phl_dept_first_judicial_district in ytd_variance at WARN passes. As 108,731, the check ytd_variance of line=traffic_court|metric=class_100|section=phl_dept_first_judicial_district in ytd_variance passes. Asked on December 22, 2026 \"Do you sign off on the 45 cells as Astra decided them?\", the owner answered \"Yes, sign off on the 45\" (docs/plans/fy2008-q1-o3-cells.md)."
 
 [[reading]]
 id = "qcmr_2007_09_30_o3_first_judicial_district_traffic_court_class_100_actual_fy1"
@@ -7419,15 +7441,17 @@ seen = "4,265,777"
 reading = "4,265,777"
 reason = "A first blind reader, who did not see Textract's text, could not settle every glyph of this number on the 1-bit scan, and a blind second look by another reader, on a wide crop that shows no OCR text, read 4,265,777, as Textract read."
 
-[[reading]]
+[[correction]]
 id = "qcmr_2007_09_30_o3_first_judicial_district_traffic_court_class_100_actual_fy3"
 doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
 table = "qcmr_personal_services"
 page = 27
 box = [181.74, 521.73, 210.54, 528.22]
-source = "ocr"
 seen = "4.129.697"
-reason = "Textract read 4.129.697, which no reading may stand for, since a reading may not move or drop a point that Textract read. A blind reader, who did not see Textract's text, could not read every glyph of it on the 1-bit scan, so the cell takes a null reading."
+reading = "4,129,697"
+reason = "Textract read 4.129.697. As 4,129,697, the check parent_is_sub_blocks of metric=class_100|section=phl_dept_first_judicial_district in actual_fy3 at WARN passes. The reading keeps every digit Textract read. Asked on December 22, 2026 \"Do you sign off on the 45 cells as Astra decided them?\", the owner answered \"Yes, sign off on the 45\" (docs/plans/fy2008-q1-o3-cells.md)."
+read_by = "owner"
+read_on = 2026-12-22
 
 [[reading]]
 id = "qcmr_2007_09_30_o3_first_judicial_district_traffic_court_class_100_ytd_actual"
@@ -7437,7 +7461,8 @@ page = 27
 box = [397.98, 521.77, 421.37, 528.08]
 source = "ocr"
 seen = "953,066"
-reason = "Textract read 953,066. Two blind readers, who did not see Textract's text, could not settle every glyph of it on the 1-bit scan, the second on a wide crop (\"last digit has two counters, a small upper hole with a 2 px right wall and the right edge receding under it\"). The crop cannot settle Textract's 953,066, and no passing exact check pins it."
+reading = "953,066"
+reason = "Textract read 953,066. As 953,066, the check parent_is_sub_blocks of metric=class_100|section=phl_dept_first_judicial_district in ytd_actual at WARN passes. As 953,066, the check ytd_variance of line=traffic_court|metric=class_100|section=phl_dept_first_judicial_district in ytd_variance passes. Asked on December 22, 2026 \"Do you sign off on the 45 cells as Astra decided them?\", the owner answered \"Yes, sign off on the 45\" (docs/plans/fy2008-q1-o3-cells.md)."
 
 [[reading]]
 id = "qcmr_2007_09_30_o3_first_judicial_district_municipal_court_class_100_actual_fy2"
@@ -7447,7 +7472,8 @@ page = 28
 box = [233.82, 176.72, 262.08, 183.00]
 source = "ocr"
 seen = "7,362,389"
-reason = "Textract read 7,362,389. Two blind readers, who did not see Textract's text, could not settle every glyph of it on the 1-bit scan, the second on a wide crop (\"sixth digit has two counters, a wide upper hole with a 5 px right wall\"). The crop cannot settle Textract's 7,362,389, and no passing exact check pins it."
+reading = "7,362,389"
+reason = "Textract read 7,362,389. As 7,362,389, the check parent_is_sub_blocks of metric=class_100|section=phl_dept_first_judicial_district in actual_fy2 at WARN passes. Asked on December 22, 2026 \"Do you sign off on the 45 cells as Astra decided them?\", the owner answered \"Yes, sign off on the 45\" (docs/plans/fy2008-q1-o3-cells.md)."
 
 [[reading]]
 id = "qcmr_2007_09_30_o3_first_judicial_district_municipal_court_class_100_projection_vs_adopted"
@@ -7513,7 +7539,8 @@ page = 28
 box = [291.32, 246.75, 315.19, 253.11]
 source = "ocr"
 seen = "357,860"
-reason = "Textract read 357,860. Two blind readers, who did not see Textract's text, could not settle every glyph of it on the 1-bit scan, the second on a wide crop (\"fourth digit has two counters (8 or 6)\"). The crop cannot settle Textract's 357,860, and no passing exact check pins it."
+reading = "357,860"
+reason = "Textract read 357,860. As 357,860, the check parent_is_sub_blocks of metric=overtime|section=phl_dept_first_judicial_district in actual_fy1 at WARN passes. Asked on December 22, 2026 \"Do you sign off on the 45 cells as Astra decided them?\", the owner answered \"Yes, sign off on the 45\" (docs/plans/fy2008-q1-o3-cells.md)."
 
 [[reading]]
 id = "qcmr_2007_09_30_o3_first_judicial_district_office_of_court_administrator_overtime_projection_vs_target"
@@ -7592,15 +7619,17 @@ seen = "33,995,130"
 reading = "33,995,130"
 reason = "A first blind reader, who did not see Textract's text, could not settle every glyph of this number on the 1-bit scan, and a blind second look by another reader, on a wide crop that shows no OCR text, read 33,995,130, as Textract read."
 
-[[reading]]
+[[correction]]
 id = "qcmr_2007_09_30_o3_free_library_class_100_projection"
 doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
 table = "qcmr_personal_services"
 page = 28
 box = [595.00, 413.20, 627.37, 419.59]
-source = "ocr"
 seen = "34,671,920"
-reason = "Textract read 34,671,920. Two blind readers, who did not see Textract's text, could not settle every glyph of it on the 1-bit scan, the second on a wide crop (\"digit 3 is 6 or 8\"). The crop cannot settle Textract's 34,671,920, and no passing exact check pins it."
+reading = "34,871,920"
+reason = "Textract read 34,671,920. As 34,871,920, the check departments_add_up of line=total_general_fund|metric=class_100 in projection passes. As 34,871,920, the check projection_vs_adopted of metric=class_100|section=phl_dept_free_library in projection_vs_adopted passes. With 34,671,920 it is 200,000 off and fails. As 34,871,920, the check projection_vs_target of metric=class_100|section=phl_dept_free_library in projection_vs_target passes. Asked on December 22, 2026 \"Do you sign off on the 45 cells as Astra decided them?\", the owner answered \"Yes, sign off on the 45\" (docs/plans/fy2008-q1-o3-cells.md)."
+read_by = "owner"
+read_on = 2026-12-22
 
 [[reading]]
 id = "qcmr_2007_09_30_o3_free_library_overtime_actual_fy2"
@@ -7610,7 +7639,8 @@ page = 28
 box = [239.09, 424.59, 262.05, 430.92]
 source = "ocr"
 seen = "896,586"
-reason = "Textract read 896,586. Two blind readers, who did not see Textract's text, could not settle every glyph of it on the 1-bit scan, the second on a wide crop (\"digit 3 is 6 or 8\"). The crop cannot settle Textract's 896,586, and no passing exact check pins it."
+reading = "896,586"
+reason = "Textract read 896,586. As 896,586, the check departments_add_up of line=total_general_fund|metric=overtime in actual_fy2 passes. Asked on December 22, 2026 \"Do you sign off on the 45 cells as Astra decided them?\", the owner answered \"Yes, sign off on the 45\" (docs/plans/fy2008-q1-o3-cells.md)."
 
 [[reading]]
 id = "qcmr_2007_09_30_o3_historical_commission_overtime_actual_fy3"
@@ -7865,15 +7895,17 @@ seen = "52,079,463"
 reading = "52,079,463"
 reason = "A first blind reader, who did not see Textract's text, could not settle every glyph of this number on the 1-bit scan, and a blind second look by another reader, on a wide crop that shows no OCR text, read 52,079,463, as Textract read."
 
-[[reading]]
+[[correction]]
 id = "qcmr_2007_09_30_o3_human_services_children_and_youth_child_welfare_class_100_ytd_actual"
 doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
 table = "qcmr_personal_services"
 page = 29
 box = [387.94, 439.60, 420.01, 445.92]
-source = "ocr"
 seen = "13.645,794"
-reason = "Textract read 13.645,794, which no reading may stand for, since a reading may not move or drop a point that Textract read. A blind reader, who did not see Textract's text, could not read every glyph of it on the 1-bit scan, so the cell takes a null reading."
+reading = "13,645,794"
+reason = "Textract read 13.645,794. As 13,645,794, the check parent_is_sub_blocks of metric=class_100|section=phl_dept_human_services in ytd_actual at WARN passes. As 13,645,794, the check ytd_variance of line=children_and_youth_child_welfare|metric=class_100|section=phl_dept_human_services in ytd_variance passes. The reading keeps every digit Textract read. Asked on December 22, 2026 \"Do you sign off on the 45 cells as Astra decided them?\", the owner answered \"Yes, sign off on the 45\" (docs/plans/fy2008-q1-o3-cells.md)."
+read_by = "owner"
+read_on = 2026-12-22
 
 [[reading]]
 id = "qcmr_2007_09_30_o3_human_services_children_and_youth_child_welfare_class_100_ytd_variance"
@@ -7919,15 +7951,17 @@ seen = "o"
 reading = "0"
 reason = "The crop prints 0; Textract read it as the letter o."
 
-[[reading]]
+[[correction]]
 id = "qcmr_2007_09_30_o3_human_services_children_and_youth_child_welfare_overtime_actual_fy3"
 doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
 table = "qcmr_personal_services"
 page = 29
 box = [180.53, 451.56, 209.68, 458.08]
-source = "ocr"
 seen = "2.530.128"
-reason = "Textract read 2.530.128, which no reading may stand for, since a reading may not move or drop a point that Textract read. A blind reader, who did not see Textract's text, could not read every glyph of it on the 1-bit scan, so the cell takes a null reading."
+reading = "2,530,128"
+reason = "Textract read 2.530.128. As 2,530,128, the check parent_is_sub_blocks of metric=overtime|section=phl_dept_human_services in actual_fy3 at WARN passes. The reading keeps every digit Textract read. Asked on December 22, 2026 \"Do you sign off on the 45 cells as Astra decided them?\", the owner answered \"Yes, sign off on the 45\" (docs/plans/fy2008-q1-o3-cells.md)."
+read_by = "owner"
+read_on = 2026-12-22
 
 [[reading]]
 id = "qcmr_2007_09_30_o3_human_services_community_based_prevention_services_positions_actual_fy3"
@@ -8014,7 +8048,8 @@ page = 30
 box = [243.33, 187.40, 262.72, 193.55]
 source = "ocr"
 seen = "23,807"
-reason = "Textract read 23,807. Two blind readers, who did not see Textract's text, could not settle every glyph of it on the 1-bit scan, the second on a wide crop (\"digit 3 is a solid blob with only a small lower counter, straight left side, no right recess\"). The crop cannot settle Textract's 23,807, and no passing exact check pins it."
+reading = "23,807"
+reason = "Textract read 23,807. As 23,807, the check departments_add_up of line=total_general_fund|metric=overtime in actual_fy2 passes. Asked on December 22, 2026 \"Do you sign off on the 45 cells as Astra decided them?\", the owner answered \"Yes, sign off on the 45\" (docs/plans/fy2008-q1-o3-cells.md)."
 
 [[reading]]
 id = "qcmr_2007_09_30_o3_office_of_innovation_and_technology_overtime_ytd_actual"
@@ -8333,7 +8368,8 @@ page = 31
 box = [286.63, 296.51, 315.01, 303.19]
 source = "ocr"
 seen = "6,828,986"
-reason = "Textract read 6,828,986. A first blind reader, who did not see Textract's text, read 6,820,986, and a second, on a wide crop of the 1-bit scan, could not settle every glyph (\"digit 6 is a solid blob with straight sides and a lower counter\"). The crop cannot settle Textract's 6,828,986, and no passing exact check pins it."
+reading = "6,828,986"
+reason = "Textract read 6,828,986. As 6,828,986, the check departments_add_up of line=total_general_fund|metric=class_100 in actual_fy1 passes. Asked on December 22, 2026 \"Do you sign off on the 45 cells as Astra decided them?\", the owner answered \"Yes, sign off on the 45\" (docs/plans/fy2008-q1-o3-cells.md)."
 
 [[reading]]
 id = "qcmr_2007_09_30_o3_office_of_homeless_services_class_100_actual_fy3"
@@ -8346,15 +8382,17 @@ seen = "7,272,056"
 reading = "7,272,056"
 reason = "The crop prints 7,272,056, as Textract read."
 
-[[reading]]
+[[correction]]
 id = "qcmr_2007_09_30_o3_office_of_homeless_services_class_100_projection_vs_target"
 doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
 table = "qcmr_personal_services"
 page = 31
 box = [721.04, 298.32, 744.88, 305.11]
-source = "ocr"
 seen = "(85,805)"
-reason = "Textract read (85,805). Two blind readers, who did not see Textract's text, could not settle every glyph of it on the 1-bit scan, the second on a wide crop (\"digit 3 has a closed upper counter with a 2-3 px right recess at that counter and a straight left side (6-like), but the crop has no clear 8 to compare\"). The crop cannot settle Textract's (85,805), and no passing exact check pins it."
+reading = "(85,806)"
+reason = "Textract read (85,805). As (85,806), the check departments_add_up of line=total_general_fund|metric=class_100 in projection_vs_target passes. With (85,805) it is 1 off and fails. As (85,806), the check projection_vs_target of metric=class_100|section=phl_dept_office_of_homeless_services in projection_vs_target passes. Asked on December 22, 2026 \"Do you sign off on the 45 cells as Astra decided them?\", the owner answered \"Yes, sign off on the 45\" (docs/plans/fy2008-q1-o3-cells.md)."
+read_by = "owner"
+read_on = 2026-12-22
 
 [[reading]]
 id = "qcmr_2007_09_30_o3_office_of_homeless_services_overtime_actual_fy1"
@@ -8364,7 +8402,8 @@ page = 31
 box = [291.88, 308.34, 314.67, 314.68]
 source = "ocr"
 seen = "743,878"
-reason = "Textract read 743,878. Two blind readers, who did not see Textract's text, could not settle every glyph of it on the 1-bit scan, the second on a wide crop (\"digit 6 is a solid blob with straight sides and a wide lower counter\"). The crop cannot settle Textract's 743,878, and no passing exact check pins it."
+reading = "743,878"
+reason = "Textract read 743,878. As 743,878, the check departments_add_up of line=total_general_fund|metric=overtime in actual_fy1 passes. Asked on December 22, 2026 \"Do you sign off on the 45 cells as Astra decided them?\", the owner answered \"Yes, sign off on the 45\" (docs/plans/fy2008-q1-o3-cells.md)."
 
 [[reading]]
 id = "qcmr_2007_09_30_o3_office_of_homeless_services_overtime_actual_fy2"
@@ -8572,7 +8611,7 @@ page = 31
 box = [711.06, 486.00, 743.83, 492.55]
 seen = "(1,469,455)"
 reading = "(1,469,465)"
-reason = "The crop shows (1,469,465), its tens digit a 6, where Textract read (1,469,455). As (1,469,465), the check projection_vs_target of metric=overtime|section=phl_dept_police in projection_vs_target passes. The check departments_add_up of line=total_general_fund|metric=overtime in projection_vs_target misses an operand and proves nothing. Asked on December 21, 2026 \"Do you sign off on the 43 corrections, with the 5 left blank?\", the owner answered \"Yes, sign off on the 43\" (docs/plans/signed-scan-cells.md)."
+reason = "The crop shows (1,469,465), its tens digit a 6, where Textract read (1,469,455). As (1,469,465), the check projection_vs_target of metric=overtime|section=phl_dept_police in projection_vs_target passes. Asked on December 21, 2026 \"Do you sign off on the 43 corrections, with the 5 left blank?\", the owner answered \"Yes, sign off on the 43\" (docs/plans/signed-scan-cells.md). With the 45 cells the owner signed on December 22, 2026 in, the check departments_add_up of line=total_general_fund|metric=overtime in projection_vs_target passes (docs/plans/fy2008-q1-o3-cells.md)."
 read_by = "owner"
 read_on = 2026-12-21
 
@@ -8584,17 +8623,20 @@ page = 31
 box = [283.92, 543.99, 315.14, 550.45]
 source = "ocr"
 seen = "24,600,109"
-reason = "Textract read 24,600,109. Two blind readers, who did not see Textract's text, each read 24,600,108 on the 1-bit scan. The crop cannot settle Textract's 24,600,109, and no passing exact check pins it."
+reading = "24,600,109"
+reason = "Textract read 24,600,109. As 24,600,109, the check departments_add_up of line=total_general_fund|metric=overtime in actual_fy1 passes. Asked on December 22, 2026 \"Do you sign off on the 45 cells as Astra decided them?\", the owner answered \"Yes, sign off on the 45\" (docs/plans/fy2008-q1-o3-cells.md)."
 
-[[reading]]
+[[correction]]
 id = "qcmr_2007_09_30_o3_prisons_overtime_projection_vs_target"
 doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
 table = "qcmr_personal_services"
 page = 31
 box = [710.82, 544.72, 743.10, 551.35]
-source = "ocr"
 seen = "(6,142,783)"
-reason = "Textract read (6,142,783). Two blind readers, who did not see Textract's text, could not settle every glyph of it on the 1-bit scan, the second on a wide crop (\"first digit inside the parenthesis is a filled blob, 6 or 8 (its upper pocket is closed, as some 6s on this scan print)\"). The crop cannot settle Textract's (6,142,783), and no passing exact check pins it."
+reading = "(8,142,783)"
+reason = "Textract read (6,142,783). As (8,142,783), the check departments_add_up of line=total_general_fund|metric=overtime in projection_vs_target passes. As (8,142,783), the check projection_vs_target of metric=overtime|section=phl_dept_prisons in projection_vs_target passes. With (6,142,783) it is 2,000,000 off and fails. Asked on December 22, 2026 \"Do you sign off on the 45 cells as Astra decided them?\", the owner answered \"Yes, sign off on the 45\" (docs/plans/fy2008-q1-o3-cells.md)."
+read_by = "owner"
+read_on = 2026-12-22
 
 [[reading]]
 id = "qcmr_2007_09_30_o3_procurement_positions_projection_vs_target"
@@ -8607,15 +8649,17 @@ seen = "o"
 reading = "0"
 reason = "The crop prints 0; Textract read it as the letter o."
 
-[[reading]]
+[[correction]]
 id = "qcmr_2007_09_30_o3_public_health_positions_actual_fy1"
 doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
 table = "qcmr_personal_services"
 page = 32
 box = [303.45, 222.16, 314.65, 227.52]
-source = "ocr"
 seen = "654"
-reason = "Textract read 654. Two blind readers, who did not see Textract's text, could not settle every glyph of it on the 1-bit scan, the second on a wide crop (\"first and second digits are blobs with closed upper pockets and lower holes, 6 or 8\"). The crop cannot settle Textract's 654, and no passing exact check pins it."
+reading = "664"
+reason = "Textract read 654. As 664, the check departments_add_up of line=total_general_fund|metric=positions in actual_fy1 passes. With 654 it is 10 off and fails. As 664, the check parent_is_sub_blocks of metric=positions|section=phl_dept_public_health in actual_fy1 at WARN passes. Asked on December 22, 2026 \"Do you sign off on the 45 cells as Astra decided them?\", the owner answered \"Yes, sign off on the 45\" (docs/plans/fy2008-q1-o3-cells.md)."
+read_by = "owner"
+read_on = 2026-12-22
 
 [[reading]]
 id = "qcmr_2007_09_30_o3_public_health_class_100_actual_fy3"
@@ -8625,7 +8669,8 @@ page = 32
 box = [176.30, 233.65, 207.65, 239.95]
 source = "ocr"
 seen = "38,048,911"
-reason = "Textract read 38,048,911. Two blind readers, who did not see Textract's text, could not settle every glyph of it on the 1-bit scan, the second on a wide crop (\"the digit after \"04\" has a small closed upper pocket and a lower hole, 6 or 8\"). The crop cannot settle Textract's 38,048,911, and no passing exact check pins it."
+reading = "38,048,911"
+reason = "Textract read 38,048,911. As 38,048,911, the check departments_add_up of line=total_general_fund|metric=class_100 in actual_fy3 passes. As 38,048,911, the check parent_is_sub_blocks of metric=class_100|section=phl_dept_public_health in actual_fy3 at WARN passes. Asked on December 22, 2026 \"Do you sign off on the 45 cells as Astra decided them?\", the owner answered \"Yes, sign off on the 45\" (docs/plans/fy2008-q1-o3-cells.md)."
 
 [[reading]]
 id = "qcmr_2007_09_30_o3_public_health_ambulatory_health_services_positions_projection_vs_target"
@@ -9045,7 +9090,8 @@ page = 33
 box = [180.36, 233.59, 208.75, 239.79]
 source = "ocr"
 seen = "1,090,436"
-reason = "Textract read 1,090,436. Two blind readers, who did not see Textract's text, could not settle every glyph of it on the 1-bit scan, the second on a wide crop (\"last digit has a medium closed upper loop and a lower hole, 6 or 8, with no 6 or 8 elsewhere on the crop to compare\"). The crop cannot settle Textract's 1,090,436, and no passing exact check pins it."
+reading = "1,090,436"
+reason = "Textract read 1,090,436. As 1,090,436, the check parent_is_sub_blocks of metric=class_100|section=phl_dept_public_health in actual_fy3 at WARN passes. Asked on December 22, 2026 \"Do you sign off on the 45 cells as Astra decided them?\", the owner answered \"Yes, sign off on the 45\" (docs/plans/fy2008-q1-o3-cells.md)."
 
 [[reading]]
 id = "qcmr_2007_09_30_o3_public_health_aids_activities_coordinating_office_class_100_actual_fy2"
@@ -9286,7 +9332,8 @@ page = 33
 box = [233.76, 350.05, 262.83, 356.57]
 source = "ocr"
 seen = "8,084,578"
-reason = "Textract read 8,084,578. Two blind readers, who did not see Textract's text, could not settle every glyph of it on the 1-bit scan, the second on a wide crop (\"third digit has a filled upper half with only the lower bowl open, 6 or 8\"). The crop cannot settle Textract's 8,084,578, and no passing exact check pins it."
+reading = "8,084,578"
+reason = "Textract read 8,084,578. As 8,084,578, the check departments_add_up of line=total_general_fund|metric=class_100 in actual_fy2 passes. Asked on December 22, 2026 \"Do you sign off on the 45 cells as Astra decided them?\", the owner answered \"Yes, sign off on the 45\" (docs/plans/fy2008-q1-o3-cells.md)."
 
 [[reading]]
 id = "qcmr_2007_09_30_o3_public_property_class_100_actual_fy3"
@@ -9296,7 +9343,8 @@ page = 33
 box = [180.99, 350.16, 209.61, 356.63]
 source = "ocr"
 seen = "8,470,038"
-reason = "Textract read 8,470,038. Two blind readers, who did not see Textract's text, could not settle every glyph of it on the 1-bit scan, the second on a wide crop (\"first digit is filled in its upper half with a lower hole, 6 or 8\"). The crop cannot settle Textract's 8,470,038, and no passing exact check pins it."
+reading = "8,470,038"
+reason = "Textract read 8,470,038. As 8,470,038, the check departments_add_up of line=total_general_fund|metric=class_100 in actual_fy3 passes. Asked on December 22, 2026 \"Do you sign off on the 45 cells as Astra decided them?\", the owner answered \"Yes, sign off on the 45\" (docs/plans/fy2008-q1-o3-cells.md)."
 
 [[reading]]
 id = "qcmr_2007_09_30_o3_public_property_overtime_actual_fy1"
@@ -9306,7 +9354,8 @@ page = 33
 box = [287.54, 361.85, 315.98, 368.33]
 source = "ocr"
 seen = "1,464,320"
-reason = "Textract read 1,464,320. Two blind readers, who did not see Textract's text, could not settle every glyph of it on the 1-bit scan, the second on a wide crop (\"third digit has a closed upper loop with a medium right stroke and a lower hole, 6 or 8\"). The crop cannot settle Textract's 1,464,320, and no passing exact check pins it."
+reading = "1,464,320"
+reason = "Textract read 1,464,320. As 1,464,320, the check departments_add_up of line=total_general_fund|metric=overtime in actual_fy1 passes. Asked on December 22, 2026 \"Do you sign off on the 45 cells as Astra decided them?\", the owner answered \"Yes, sign off on the 45\" (docs/plans/fy2008-q1-o3-cells.md)."
 
 [[reading]]
 id = "qcmr_2007_09_30_o3_records_class_100_projection_vs_target"
@@ -9372,7 +9421,7 @@ page = 33
 box = [312.11, 540.39, 315.94, 544.91]
 seen = "D"
 reading = "0"
-reason = "The crop shows a 0, a heavy oval whose left side ink makes straight, where Textract read a D. As 0, no check that reads it passes. The check departments_add_up of line=total_general_fund|metric=overtime in actual_fy1 misses an operand and proves nothing. Asked on December 21, 2026 \"Do you sign off on the 43 corrections, with the 5 left blank?\", the owner answered \"Yes, sign off on the 43\" (docs/plans/signed-scan-cells.md)."
+reason = "The crop shows a 0, a heavy oval whose left side ink makes straight, where Textract read a D. Asked on December 21, 2026 \"Do you sign off on the 43 corrections, with the 5 left blank?\", the owner answered \"Yes, sign off on the 43\" (docs/plans/signed-scan-cells.md). With the 45 cells the owner signed on December 22, 2026 in, the check departments_add_up of line=total_general_fund|metric=overtime in actual_fy1 passes (docs/plans/fy2008-q1-o3-cells.md)."
 read_by = "owner"
 read_on = 2026-12-21
 
@@ -9395,7 +9444,7 @@ page = 34
 box = [226.72, 186.50, 258.22, 192.62]
 seen = "12.037.221"
 reading = "12,037,221"
-reason = "The crop shows 12,037,221, both separators commas with short tails, where Textract read 12.037.221. As 12,037,221, no check that reads it passes. The check departments_add_up of line=total_general_fund|metric=class_100 in actual_fy2 misses an operand and proves nothing. Asked on December 21, 2026 \"Do you sign off on the 43 corrections, with the 5 left blank?\", the owner answered \"Yes, sign off on the 43\" (docs/plans/signed-scan-cells.md)."
+reason = "The crop shows 12,037,221, both separators commas with short tails, where Textract read 12.037.221. Asked on December 21, 2026 \"Do you sign off on the 43 corrections, with the 5 left blank?\", the owner answered \"Yes, sign off on the 43\" (docs/plans/signed-scan-cells.md). With the 45 cells the owner signed on December 22, 2026 in, the check departments_add_up of line=total_general_fund|metric=class_100 in actual_fy2 passes (docs/plans/fy2008-q1-o3-cells.md)."
 read_by = "owner"
 read_on = 2026-12-21
 
@@ -9429,7 +9478,7 @@ page = 34
 box = [485.49, 187.93, 517.80, 194.21]
 seen = "13.002.458"
 reading = "13,002,458"
-reason = "The crop shows 13,002,458, both separators commas with tails, where Textract read 13.002.458. As 13,002,458, the check projection_vs_adopted of metric=class_100|section=phl_dept_revenue in projection_vs_adopted passes. The check departments_add_up of line=total_general_fund|metric=class_100 in adopted misses an operand and proves nothing. Asked on December 21, 2026 \"Do you sign off on the 43 corrections, with the 5 left blank?\", the owner answered \"Yes, sign off on the 43\" (docs/plans/signed-scan-cells.md)."
+reason = "The crop shows 13,002,458, both separators commas with tails, where Textract read 13.002.458. As 13,002,458, the check projection_vs_adopted of metric=class_100|section=phl_dept_revenue in projection_vs_adopted passes. Asked on December 21, 2026 \"Do you sign off on the 43 corrections, with the 5 left blank?\", the owner answered \"Yes, sign off on the 43\" (docs/plans/signed-scan-cells.md). With the 45 cells the owner signed on December 22, 2026 in, the check departments_add_up of line=total_general_fund|metric=class_100 in adopted passes (docs/plans/fy2008-q1-o3-cells.md)."
 read_by = "owner"
 read_on = 2026-12-21
 
@@ -9463,17 +9512,20 @@ page = 34
 box = [177.37, 257.00, 205.35, 263.22]
 source = "ocr"
 seen = "1,880,287"
-reason = "Textract read 1,880,287. Two blind readers, who did not see Textract's text, could not settle every glyph of it on the 1-bit scan, the second on a wide crop (\"second, third and sixth digits are 6 or 8 (filled or closed upper parts with lower holes)\"). The crop cannot settle Textract's 1,880,287, and no passing exact check pins it."
+reading = "1,880,287"
+reason = "Textract read 1,880,287. As 1,880,287, the check departments_add_up of line=total_general_fund|metric=overtime in actual_fy3 passes. Asked on December 22, 2026 \"Do you sign off on the 45 cells as Astra decided them?\", the owner answered \"Yes, sign off on the 45\" (docs/plans/fy2008-q1-o3-cells.md)."
 
-[[reading]]
+[[correction]]
 id = "qcmr_2007_09_30_o3_sheriff_overtime_actual_fy1"
 doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
 table = "qcmr_personal_services"
 page = 34
 box = [282.60, 257.51, 310.69, 263.83]
-source = "ocr"
 seen = "2,938,603"
-reason = "Textract read 2,938,603. Two blind readers, who did not see Textract's text, could not settle every glyph of it on the 1-bit scan, the second on a wide crop (\"second, fourth and fifth digits are 6 or 8 (closed upper and lower holes)\"). The crop cannot settle Textract's 2,938,603, and no passing exact check pins it."
+reading = "2,938,803"
+reason = "Textract read 2,938,603. As 2,938,803, the check departments_add_up of line=total_general_fund|metric=overtime in actual_fy1 passes. With 2,938,603 it is 200 off and fails. Asked on December 22, 2026 \"Do you sign off on the 45 cells as Astra decided them?\", the owner answered \"Yes, sign off on the 45\" (docs/plans/fy2008-q1-o3-cells.md)."
+read_by = "owner"
+read_on = 2026-12-22
 
 [[reading]]
 id = "qcmr_2007_09_30_o3_streets_class_100_actual_fy3"
@@ -9552,15 +9604,17 @@ seen = "5,580,489"
 reading = "5,580,489"
 reason = "A first blind reader, who did not see Textract's text, could not settle every glyph of this number on the 1-bit scan, and a blind second look by another reader, on a wide crop that shows no OCR text, read 5,580,489, as Textract read."
 
-[[reading]]
+[[correction]]
 id = "qcmr_2007_09_30_o3_streets_engineering_design_and_surveying_class_100_projection"
 doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
 table = "qcmr_personal_services"
 page = 34
 box = [593.36, 387.70, 621.83, 393.84]
-source = "ocr"
 seen = "5.580.489"
-reason = "Textract read 5.580.489, which no reading may stand for, since a reading may not move or drop a point that Textract read. A blind reader, who did not see Textract's text, could not read every glyph of it on the 1-bit scan, so the cell takes a null reading."
+reading = "5,580,489"
+reason = "Textract read 5.580.489. As 5,580,489, the check parent_is_sub_blocks of metric=class_100|section=phl_dept_streets in projection at WARN passes. As 5,580,489, the check projection_vs_adopted of line=engineering_design_and_surveying|metric=class_100|section=phl_dept_streets in projection_vs_adopted passes. As 5,580,489, the check projection_vs_target of line=engineering_design_and_surveying|metric=class_100|section=phl_dept_streets in projection_vs_target passes. The reading keeps every digit Textract read. Asked on December 22, 2026 \"Do you sign off on the 45 cells as Astra decided them?\", the owner answered \"Yes, sign off on the 45\" (docs/plans/fy2008-q1-o3-cells.md)."
+read_by = "owner"
+read_on = 2026-12-22
 
 [[reading]]
 id = "qcmr_2007_09_30_o3_streets_engineering_design_and_surveying_class_100_projection_vs_adopted"
@@ -9581,7 +9635,8 @@ page = 34
 box = [487.74, 387.77, 516.45, 393.84]
 source = "ocr"
 seen = "5,580,489"
-reason = "Textract read 5,580,489. Two blind readers, who did not see Textract's text, could not settle every glyph of it on the 1-bit scan, the second on a wide crop (\"the 8 before the final 9 has only a small upper pocket and its right side touches the 9, so 6 or 8\"). The crop cannot settle Textract's 5,580,489, and no passing exact check pins it."
+reading = "5,580,489"
+reason = "Textract read 5,580,489. As 5,580,489, the check parent_is_sub_blocks of metric=class_100|section=phl_dept_streets in adopted at WARN passes. As 5,580,489, the check projection_vs_adopted of line=engineering_design_and_surveying|metric=class_100|section=phl_dept_streets in projection_vs_adopted passes. Asked on December 22, 2026 \"Do you sign off on the 45 cells as Astra decided them?\", the owner answered \"Yes, sign off on the 45\" (docs/plans/fy2008-q1-o3-cells.md)."
 
 [[reading]]
 id = "qcmr_2007_09_30_o3_streets_highways_positions_projection_vs_target"
@@ -9712,7 +9767,7 @@ page = 34
 box = [492.44, 518.21, 516.00, 524.49]
 seen = "657.688"
 reading = "657,688"
-reason = "The crop shows 657,688, its separator a comma with a short tail, where Textract read 657.688. As 657,688, the check projection_vs_adopted of line=street_lighting|metric=class_100|section=phl_dept_streets in projection_vs_adopted passes. The check parent_is_sub_blocks of metric=class_100|section=phl_dept_streets in adopted at WARN misses an operand and proves nothing. Asked on December 21, 2026 \"Do you sign off on the 43 corrections, with the 5 left blank?\", the owner answered \"Yes, sign off on the 43\" (docs/plans/signed-scan-cells.md)."
+reason = "The crop shows 657,688, its separator a comma with a short tail, where Textract read 657.688. As 657,688, the check projection_vs_adopted of line=street_lighting|metric=class_100|section=phl_dept_streets in projection_vs_adopted passes. Asked on December 21, 2026 \"Do you sign off on the 43 corrections, with the 5 left blank?\", the owner answered \"Yes, sign off on the 43\" (docs/plans/signed-scan-cells.md). With the 45 cells the owner signed on December 22, 2026 in, the check parent_is_sub_blocks of metric=class_100|section=phl_dept_streets in adopted at WARN passes (docs/plans/fy2008-q1-o3-cells.md)."
 read_by = "owner"
 read_on = 2026-12-21
 
@@ -9884,25 +9939,29 @@ reason = "The crop shows 13,563, its fourth digit a 6 whose loop ink fills, wher
 read_by = "owner"
 read_on = 2026-12-21
 
-[[reading]]
+[[correction]]
 id = "qcmr_2007_09_30_o3_streets_sanitation_class_100_actual_fy3"
 doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
 table = "qcmr_personal_services"
 page = 35
 box = [173.57, 354.43, 205.58, 360.96]
-source = "ocr"
 seen = "48,095,894"
-reason = "Textract read 48,095,894. Two blind readers, who did not see Textract's text, could not settle every glyph of it on the 1-bit scan, the second on a wide crop (\"second digit 6 or 8, fourth digit 9 or 8, sixth digit 6 or 8, seventh digit 9 or 8 (closed blobs)\"). The crop cannot settle Textract's 48,095,894, and no passing exact check pins it."
+reading = "46,095,894"
+reason = "Textract read 48,095,894. As 46,095,894, the check departments_add_up of line=total_general_fund|metric=class_100 in actual_fy3 passes. With 48,095,894 it is 2,000,000 off and fails. Asked on December 22, 2026 \"Do you sign off on the 45 cells as Astra decided them?\", the owner answered \"Yes, sign off on the 45\" (docs/plans/fy2008-q1-o3-cells.md)."
+read_by = "owner"
+read_on = 2026-12-22
 
-[[reading]]
+[[correction]]
 id = "qcmr_2007_09_30_o3_streets_sanitation_class_100_actual_fy1"
 doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
 table = "qcmr_personal_services"
 page = 35
 box = [278.66, 354.44, 310.47, 360.90]
-source = "ocr"
 seen = "44,488,301"
-reason = "Textract read 44,488,301. Two blind readers, who did not see Textract's text, could not settle every glyph of it on the 1-bit scan, the second on a wide crop (\"fifth digit is filled above a lower hole, 6 or 8\"). The crop cannot settle Textract's 44,488,301, and no passing exact check pins it."
+reading = "44,468,301"
+reason = "Textract read 44,488,301. As 44,468,301, the check departments_add_up of line=total_general_fund|metric=class_100 in actual_fy1 passes. With 44,488,301 it is 20,000 off and fails. Asked on December 22, 2026 \"Do you sign off on the 45 cells as Astra decided them?\", the owner answered \"Yes, sign off on the 45\" (docs/plans/fy2008-q1-o3-cells.md)."
+read_by = "owner"
+read_on = 2026-12-22
 
 [[reading]]
 id = "qcmr_2007_09_30_o3_streets_sanitation_overtime_actual_fy1"
@@ -9912,7 +9971,8 @@ page = 35
 box = [282.25, 366.29, 311.23, 372.78]
 source = "ocr"
 seen = "5,722,009"
-reason = "Textract read 5,722,009. A first blind reader, who did not see Textract's text, read 6,722,009, and a second, on a wide crop of the 1-bit scan, could not settle every glyph (\"first digit 5 or 6: the upper-right notch matches this page's 5, but the lower-left is closed by a medium stroke\"). The crop cannot settle Textract's 5,722,009, and no passing exact check pins it."
+reading = "5,722,009"
+reason = "Textract read 5,722,009. As 5,722,009, the check departments_add_up of line=total_general_fund|metric=overtime in actual_fy1 passes. Asked on December 22, 2026 \"Do you sign off on the 45 cells as Astra decided them?\", the owner answered \"Yes, sign off on the 45\" (docs/plans/fy2008-q1-o3-cells.md)."
 
 [[reading]]
 id = "qcmr_2007_09_30_o3_total_general_fund_overtime_actual_fy1"
@@ -9922,4 +9982,5 @@ page = 35
 box = [275.58, 496.21, 311.25, 502.78]
 source = "ocr"
 seen = "149,371,996"
-reason = "Textract read 149,371,996. Two blind readers, who did not see Textract's text, could not settle every glyph of it on the 1-bit scan, the second on a wide crop (\"third digit 9 or 8: its lower counter is closed by a thin, set-in left stroke like a 9's tail, but the counter is as large as an 8's\"). The crop cannot settle Textract's 149,371,996, and no passing exact check pins it."
+reading = "149,371,996"
+reason = "Textract read 149,371,996. As 149,371,996, the check departments_add_up of line=total_general_fund|metric=overtime in actual_fy1 passes. Asked on December 22, 2026 \"Do you sign off on the 45 cells as Astra decided them?\", the owner answered \"Yes, sign off on the 45\" (docs/plans/fy2008-q1-o3-cells.md)."
