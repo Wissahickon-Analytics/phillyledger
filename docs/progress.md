@@ -568,6 +568,20 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   text beside each. The other is P09, whose table is still held. The two changed values are P42,
   20,477,836, and P44, 110,066, in Table O-3. The release leaves out three gates: Table O-2 of
   FY2008 Q1 and Q2, and Table O-3 of FY2008 Q2.
+- **Release `2026.12.24`** (December 22, 2026), the first that holds readings no sum can test. The
+  owner got the three cells as crops, each in its printed row and enlarged beside clear digits of
+  its page, with what each reader said. Asked "May I publish release `2026.12.24` to the release
+  bucket, with 5.8, 17.6 and 27.6 each marked `untested`", he answered "Yea". `datadesk release
+  2026.12.24 --publish --accept-diff 843f7a59…` ran at `d63181e` on top of `2026.12.23` and printed
+  three values changed and nothing added or removed, then "released 2026.12.24: the pointer names
+  it". It took 520 seconds. Read back: the release bucket holds 17 files under
+  `releases/2026.12.24/`, `manifest.json` `3937dcf1`, `SHA256SUMS` `58720fcf` and three files for
+  each of five datasets, and `SHA256SUMS` agrees with their bytes. The archive bucket holds the same
+  bytes under `releases/2026.12.24/staged/`. `releases/latest.json` names `2026.12.24` and manifest
+  `3937dcf1`, and the eight earlier releases stay. The 12 files of P-1, Tables O-2 and O-3 and the
+  Budget in Brief are the bytes of `2026.12.23`. `qcmr_cash` holds 49,499 rows, as before, three of
+  them `untested` with the proof `unchecked` and the scan's text beside each. The release leaves out
+  the three gates that `2026.12.23` left out.
 - **The archive bucket from a worktree** (November 24, 2026, step 3, S3-E). The archive bucket
   on R2 holds the 76 QCMR reports from FY2008 Q1 to FY2026 Q4, each under
   `pdf/<sha[:2]>/<sha>.pdf`, and `index.jsonl` lists them. S7-A's run added the 56 before
@@ -892,7 +906,7 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   reads one. Its row has `reading = untested`, the scan's words in `printed` and the proof
   `unchecked`. Three cash cells of FY2008 take one: Materials, Equipment in July of Q1 publishes
   5.8, and in May of Q2 Other Governments-PICA publishes 27.6 and Locally Generated Non-tax 17.6.
-  They need a release on top of `2026.12.23`. 320 of the 323 gates pass, as before, and a pinned
+  Release `2026.12.24` holds them. 320 of the 323 gates pass, as before, and a pinned
   sha256 holds what each of the three that stop prints: `HELD_GATES` in
   `tests/test_obligations_checks.py` for Table O-2 and `O3_HELD_GATE` in
   `tests/test_held_reports.py` for Table O-3. The plan of a held gate moves its own pin. Counted as
