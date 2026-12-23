@@ -6,6 +6,7 @@ from pathlib import Path
 from tomllib import loads
 
 import pytest
+from packages.datadesk.tests.shell.fakes import DictCache, DictStore, FakePdf
 from tests.test_panel_reads import (
     FIRST_BATCH,
     FY2008,
@@ -35,7 +36,6 @@ from datadesk.core.panel.rule import (
 from datadesk.core.panel.score import ReadCell, choose_thresholds, owner_readings, score_page
 from datadesk.core.records import EditionNote
 from datadesk.shell import run_panel
-from datadesk.shell.adapters.cache_dir import DirCache
 from datadesk.shell.loaders.panel import (
     INK_READS,
     READS,
@@ -119,6 +119,21 @@ def test_one_read_value_that_two_rounded_sums_allow_is_agreed_and_not_proven() -
     }
 
 
+def test_a_far_misread_lets_a_rounded_sum_prove_a_value_that_its_neighbour_passes_too() -> None:
+    (cell,) = (each for each in fixture_scans().first_batch if each.name.column == "m09")
+    grades = {}
+    for other in ("23.6", "28.6", "23.8"):
+        cells = {cell: made_up(*["23.6"] * 5, other)}
+        (decision,) = decide_cells(fixture_checked(), notes(), cells, READS_ALONE)
+        assert isinstance(decision, Decided)
+        grades[other] = (decision.grade, str(decision.value))
+    assert grades == {
+        "23.6": (Grade.AGREED, "23.6"),
+        "28.6": (Grade.PROVEN, "23.6"),
+        "23.8": (Grade.UNCERTAIN, "23.6"),
+    }
+
+
 def test_the_panel_reads_again_the_signed_cells_that_a_sum_proves() -> None:
     signed = owner_readings(repo().records)
     again = {
@@ -179,9 +194,8 @@ def test_decide_prints_a_record_of_each_cell_of_the_first_batch_and_writes_no_fi
     monkeypatch.setattr(run_panel, "run_parse", lambda *_: fixture_documents())
     monkeypatch.setattr(run_panel, "check_all", lambda *_: fixture_checked())
     held = sorted(path for path in tmp_path.rglob("*"))
-    printed = decide_command(
-        Deps(None, None, None, DirCache(tmp_path), None, None), repo(), tmp_path
-    )
+    deps = Deps(None, DictStore({}), FakePdf({}), DictCache(), None, None)
+    printed = decide_command(deps, repo(), tmp_path)
     assert sorted(path for path in tmp_path.rglob("*")) == held
     records = {record["id"]: record for record in loads(printed)["panel"]}
     nulls = {
@@ -203,9 +217,9 @@ def test_decide_prints_a_record_of_each_cell_of_the_first_batch_and_writes_no_fi
         assert [round(side, 1) for side in record["box"]] == [
             round(side, 1) for side in (null.box.x0, null.box.top, null.box.x1, null.box.bottom)
         ]
-        assert record["grade"] == "uncertain"
-        assert {record["reading"], *record["others"]} == {"23.6", "26.6", null.seen}
-        assert record["reason"].startswith(f"The panel rule reads {record['reading']} ")
+        assert (record["grade"], record["reading"]) == ("proven", null.seen)
+        assert set(record["others"]) == {"23.6", "26.6"} - {null.seen}
+        assert record["reason"].startswith(f"The panel rule reads {null.seen} ")
         assert record.keys() == {
             *("id", "doc_sha256", "table", "page", "box", "seen"),
             *("reading", "grade", "others", "reason"),

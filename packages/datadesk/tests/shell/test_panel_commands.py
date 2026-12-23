@@ -10,7 +10,7 @@ from random import Random
 from typing import cast
 
 import pytest
-from packages.datadesk.tests.shell.fakes import DictCache, DictStore, FakePdf
+from packages.datadesk.tests.shell.fakes import FIXTURE_TOOL, DictCache, DictStore, FakePdf
 from PIL import Image, ImageDraw, ImageFont
 
 from checkedtables.refs import Box, Sha256, WordRef
@@ -447,7 +447,14 @@ def test_an_openai_call_names_its_effort_and_leaves_none_to_the_settings(
 EMPTY = RepoSnapshot(
     SourceCatalog((), ()), ArchiveIndex(()), Registry((), (), ()), (), RepoRecords(())
 )
-NO_BUCKET = Deps(None, DictStore({}), FakePdf({}), DictCache(), None, None)
+
+
+class ToolPdf(FakePdf):
+    def tool(self) -> str:
+        return FIXTURE_TOOL
+
+
+NO_BUCKET = Deps(None, DictStore({}), ToolPdf({}), DictCache(), None, None)
 SCORE_HEADER = (
     "stratum\thalf\tedition\tdoc_sha256\ttable\trow_key\tcolumn\tpage\tbox\tseen\tvalue\t"
     "other_reports\torder\n"

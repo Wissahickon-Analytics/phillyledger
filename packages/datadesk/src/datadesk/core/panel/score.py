@@ -350,7 +350,8 @@ def _grades(decided: Sequence[tuple[ReadCell, Decision]]) -> str:
         "These cells were ranked with no sum, since their sums were kept from the rule. A released"
         " uncertain cell is ranked by its sums first, so its share is not measured here. No cell"
         f" here takes `{Grade.PROVEN}`, which rests on a sum, so this page does not measure how"
-        " often that grade is right.",
+        " often that grade is right. A sum with a tolerance proves a value against the other"
+        " candidates alone, so it can also pass with a value that no read allows.",
     )
 
 

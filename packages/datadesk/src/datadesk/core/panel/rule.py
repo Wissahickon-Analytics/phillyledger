@@ -15,6 +15,7 @@ from dataclasses import dataclass
 from decimal import Decimal
 from enum import StrEnum
 from itertools import product
+from json import dumps
 from types import MappingProxyType
 
 from checkedtables.cells import Amount, Reading
@@ -22,6 +23,7 @@ from checkedtables.checks.dsl import CheckSet
 from checkedtables.checks.engine import Outcome, Result, run_checks
 from checkedtables.columns import ColumnSpec
 from checkedtables.kinds import SourceKind
+from checkedtables.records import CellReading
 from checkedtables.refs import WordRef
 from checkedtables.table import RowKey, Severity, Table
 from datadesk.core.checks.run import (
@@ -33,7 +35,7 @@ from datadesk.core.checks.run import (
 )
 from datadesk.core.checks.series import fixed_cells
 from datadesk.core.measures import Subject
-from datadesk.core.panel.cells import column_of
+from datadesk.core.panel.cells import column_of, record_reads
 from datadesk.core.panel.ink import VOTERS, GlyphVotes, is_digit_glyph, number_in, render_votes
 from datadesk.core.panel.reads import (
     MOST_OPEN,
@@ -594,6 +596,37 @@ def decide_cells(
             results = try_candidates(sums, at, found)
             decided[cell] = decide(cell, reads, results, reports[name], thresholds)
     return tuple(decided[cell] for cell in cells)
+
+
+def render_panel(decisions: Sequence[Decision], readings: Sequence[CellReading]) -> str:
+    """Write the ``[[panel]]`` record of each decided cell, as TOML.
+
+    A record takes the id of the null reading in `readings` that leaves its cell blank, which it
+    replaces. A cell with no candidate gets no record, so its null reading stays.
+    """
+    blocks = []
+    for own in decisions:
+        if not isinstance(own, Decided):
+            continue
+        cell = own.cell
+        (null,) = [each for each in readings if each.reading is None and record_reads(each, cell)]
+        value, *others = [str(each.candidate.value) for each in own.ranked]
+        box = (cell.box.x0, cell.box.top, cell.box.x1, cell.box.bottom)
+        lines = [
+            "[[panel]]",
+            f"id = {dumps(null.id)}",
+            f"doc_sha256 = {dumps(null.doc_sha256)}",
+            f"table = {dumps(null.table)}",
+            f"page = {cell.page}",
+            f"box = [{', '.join(f'{side:.2f}' for side in box)}]",
+            f"seen = {dumps(cell.seen)}",
+            f"reading = {dumps(value)}",
+            f"grade = {dumps(own.grade)}",
+            f"others = {dumps(others)}",
+            f"reason = {dumps(write_reason(own))}",
+        ]
+        blocks.append("\n".join(lines) + "\n")
+    return "\n".join(blocks)
 
 
 def failing_blocks(decision: Decided) -> tuple[str, ...]:
