@@ -1326,3 +1326,20 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
   - `run_parse` decodes the words of a file again for each table it parses, 551 jobs over 95 files.
   - `test_each_untested_cell_passes_its_row_and_its_column_at_both_values` keys results before it
     compares them, so a result given twice would not show.
+- **What the panel's blind reads leave** (December 23, 2026, decision 52,
+  `docs/plans/panel-readings.md`). Codex's review of pull request 124 found each. The first four
+  come before the next batch of reads is taken, which piece 3 of `docs/queue.md` does.
+  - 124-4: `datadesk panel batches` keeps what a batch folder already holds, and `collect` takes an
+    Opus log that opened any file of that folder. When `score_cells.tsv` sits in a reused folder and
+    Opus opens it, the call is taken.
+  - 124-5: When `prompt.md` changes and the batches are drawn again, `collect` takes an answer to
+    the old prompt as one to the new prompt. A Codex log copied to the other run's name is taken as
+    that run's read, with no second call.
+  - 124-6: `collect` writes the read files one by one and `runs.tsv` last. When it stops between
+    them, as at a malformed `sol.tsv`, a retry writes the reads of the earlier file twice, and that
+    file no longer loads.
+  - 124-7: `datadesk panel ink` does not stop when the archive lacks OCR envelopes. With all 518
+    missing it dropped the three cash cells and wrote `none` for each of the 600 score cells.
+  - 124-8: `Printed.faint` of `tests/test_panel_reads.py` takes an OCR confidence of 0 as 100, so a
+    number read at 0 would count as sure when the held test draws the score cells again. The review
+    found no such number in the fixtures.
