@@ -1,13 +1,14 @@
-"""Records that a person writes to change cells: the three kinds of reading, and dash rules."""
+"""Records that change cells: a person's three kinds of reading, a panel's one, and dash rules."""
 
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
+from types import MappingProxyType
 from typing import assert_never
 
 from checkedtables.cells import Amount, Cell, Dash, NotApplicable, Reading, Unreadable
-from checkedtables.kinds import DashMeaning, SourceKind, UnreadableReason
+from checkedtables.kinds import DashMeaning, Grade, SourceKind, UnreadableReason
 from checkedtables.lex import (
     _read_number,
     correction_ok,
@@ -21,6 +22,13 @@ from checkedtables.table import Finding, RowKey, Severity
 from checkedtables.words import Word
 
 _SLACK = 1.0
+_GRADED = MappingProxyType(
+    {
+        Grade.PROVEN: Reading.PANEL_PROVEN,
+        Grade.AGREED: Reading.PANEL_AGREED,
+        Grade.UNCERTAIN: Reading.PANEL_UNCERTAIN,
+    }
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -140,6 +148,7 @@ class CorrectedReading:
     def __post_init__(self) -> None:
         """Refuse a blank id, table, reason or reader, or a hash that is not a `Sha256`."""
         _refuse_blanks(self, "corrected reading")
+        _refuse_no_reader(self, "corrected reading")
 
 
 @dataclass(frozen=True, slots=True)
@@ -196,10 +205,78 @@ class UntestedReading:
     def __post_init__(self) -> None:
         """Refuse a blank id, table, reason or reader, or a hash that is not a `Sha256`."""
         _refuse_blanks(self, "untested reading")
+        _refuse_no_reader(self, "untested reading")
 
 
-def _refuse_blanks(reading: CorrectedReading | UntestedReading, kind: str) -> None:
-    """Raise ValueError for a field that a named reader's record of `kind` never leaves blank."""
+@dataclass(frozen=True, slots=True)
+class PanelReading:
+    """The number that a panel of readers gives one scanned cell, with how sure it is.
+
+    Code writes it and no person does, so it names no reader (decision 52, design section 16.6). It
+    may confirm the number OCR read or change its digits, its point or its sign, since the readers
+    saw the cell's image. The caller holds the grade to what each reader read.
+
+    Attributes
+    ----------
+    id : str
+        The id of the record. Never blank, since the `Amount` it gives names it.
+    doc_sha256 : Sha256
+        The sha256 of the publisher file.
+    table : str
+        The name of the table whose cell it reads, which `assemble` applies it to alone.
+    page : int
+        The 1-based page in the publisher file.
+    box : Box
+        The box of the cell's words.
+    seen : str
+        What OCR returns inside the box, the word texts joined by one space, such as "11.8".
+    reading : str
+        The number the cell takes, such as "11.6". Never null.
+    grade : Grade
+        How sure the number is.
+    others : tuple[str, ...]
+        Each other number that a reader read or left open, in the order that ranks them. Empty when
+        there is none.
+    reason : str
+        What each reader read and what each sum gives. Never blank.
+
+    Raises
+    ------
+    ValueError
+        When `id`, `table` or `reason` is empty or only whitespace, `doc_sha256` is not a `Sha256`,
+        or `reading` and `others` are not each one number and each another number.
+    """
+
+    id: str
+    doc_sha256: Sha256
+    table: str
+    page: int
+    box: Box
+    seen: str
+    reading: str
+    grade: Grade
+    others: tuple[str, ...]
+    reason: str
+
+    def __post_init__(self) -> None:
+        """Refuse a blank field, a hash that is not a `Sha256`, and one number given twice."""
+        _refuse_blanks(self, "panel reading")
+        if len(set(self.values)) <= len(self.others):
+            raise ValueError(f"panel reading {self.id} gives one number twice")
+
+    @property
+    def values(self) -> tuple[Decimal, ...]:
+        """The number the cell takes, then each other number, in the order that ranks them."""
+        found = []
+        for text in (self.reading, *self.others):
+            if (number := _read_number(text)) is None:
+                raise ValueError(f"panel reading {self.id} reads {text!r}, which is no number")
+            found.append(number)
+        return tuple(found)
+
+
+def _refuse_blanks(reading: CorrectedReading | UntestedReading | PanelReading, kind: str) -> None:
+    """Raise ValueError for a field that a record of `kind` never leaves blank, or a bad hash."""
     if not reading.id.strip():
         raise ValueError(f"a record of a {kind} needs an id")
     if not isinstance(reading.doc_sha256, Sha256):
@@ -210,11 +287,15 @@ def _refuse_blanks(reading: CorrectedReading | UntestedReading, kind: str) -> No
         raise ValueError(f"{kind} {reading.id} needs a table")
     if not reading.reason.strip():
         raise ValueError(f"{kind} {reading.id} needs a reason")
+
+
+def _refuse_no_reader(reading: CorrectedReading | UntestedReading, kind: str) -> None:
+    """Raise ValueError when a named reader's record of `kind` names no reader."""
     if not reading.read_by.strip():
         raise ValueError(f"{kind} {reading.id} needs the name of its reader")
 
 
-CellReading = ReviewedReading | CorrectedReading | UntestedReading
+CellReading = ReviewedReading | CorrectedReading | UntestedReading | PanelReading
 
 
 @dataclass(frozen=True, slots=True)
@@ -268,7 +349,7 @@ class CellRecords:
     Attributes
     ----------
     readings : tuple[CellReading, ...]
-        The reviewed, corrected and untested readings of this document only.
+        The records of this document's cells only, of every kind.
     dash_rules : tuple[DashRule, ...]
         The dash rules, already narrowed to the period of this edition.
     confidence_floor : float
@@ -318,6 +399,8 @@ def _kind_and_source(reading: CellReading) -> tuple[str, SourceKind]:
             return "correction", SourceKind.OCR
         case UntestedReading():
             return "untested", SourceKind.OCR
+        case PanelReading():
+            return "panel", SourceKind.OCR
         case _:
             assert_never(reading)
 
@@ -337,7 +420,7 @@ def reading_for(
     """Find the one record that reads a cell, and check that its box holds the cell.
 
     A record is a candidate when it reads words of `source`, as a reading names its own source
-    and a correction or an untested reading reads OCR alone, and its box, grown by 1.0 point on
+    and a record of any other kind reads OCR alone, and its box, grown by 1.0 point on
     every side, holds a word of the cell on the record's file and page. The words of
     `page_words` that the box holds must be exactly the words of the cell, each as many times,
     and the texts of the cell's words, joined by one space in the order given, must equal the
@@ -359,9 +442,9 @@ def reading_for(
     CellReading or Finding or None
         None when no record is a candidate. The record when exactly one is and its box holds
         exactly the cell's words, which join to `seen`. Otherwise a BLOCK finding on the
-        record's page with the subject ``"<doc sha8>:reading:<id>"``, with ``correction`` or
-        ``untested`` in place of ``reading`` for a record of that kind: "duplicate_reading" for
-        two or more candidates, of any two kinds, named by the least id, or
+        record's page with the subject ``"<doc sha8>:reading:<id>"``, with ``correction``,
+        ``untested`` or ``panel`` in place of ``reading`` for a record of that kind:
+        "duplicate_reading" for two or more candidates, of any two kinds, named by the least id, or
         "stale_reading" for one whose box does not hold exactly the cell's words, each as many
         times, or whose cell does not join to `seen`.
     """
@@ -443,11 +526,11 @@ def apply_reading(
 ) -> Cell | Finding:
     """Apply a record of a cell to the cell it was written for.
 
-    Only an `Amount` or an `Unreadable` takes a reviewed reading or a correction, and only an
-    `Amount` an untested reading. The record must read the cell's word source, as a reading
-    names its own and the other two read OCR alone, its box must hold each of the cell's words on
-    its file and page, and the cell's text must equal its `seen`, so a record never puts its value
-    on another cell's words (68-4).
+    Only an `Amount` or an `Unreadable` takes a reviewed reading, a correction or a panel reading,
+    and only an `Amount` an untested reading. The record must read the cell's word source, as a
+    reading names its own and the others read OCR alone, its box must hold each of the cell's words
+    on its file and page, and the cell's text must equal its `seen`, so a record never puts its
+    value on another cell's words (68-4).
 
     Then a reading of None accepts the cell as null. Any other reading must pass the tests of design
     section 16.2 that step 7 builds, on the cell's text less each mark that ends an `Amount`, with a
@@ -466,6 +549,9 @@ def apply_reading(
 
     An untested reading passes the same tests with `untested_ok` in place of `correction_ok`, so
     the cell always has a number of its own to try the sums with (design section 16.5).
+
+    A panel reading gives its number as it is, whatever the text prints, since its readers saw the
+    image (design section 16.6). The gate and the rule that wrote it hold the number.
 
     Parameters
     ----------
@@ -486,7 +572,8 @@ def apply_reading(
         any other reading, a reviewed `Amount` of the cell's text and words, the reading's
         source and the reading's id, with the marks of an `Amount` cell. For a correction, a
         corrected `Amount` of the cell's text and words, source OCR and the record's id, with
-        the marks of an `Amount` cell, and for an untested reading an untested one.
+        the marks of an `Amount` cell, for an untested reading an untested one, and for a panel
+        reading one of its grade.
         Its number is the reading, read as one signed number by the grammar `lex_cell` uses
         for one word. A BLOCK finding on the record's page, with the subject of `reading_for`,
         takes the place of the cell in two cases. "stale_reading" means the cell is not the one
@@ -510,6 +597,8 @@ def apply_reading(
             return _finding("reading_refused", reading, message)
         case UntestedReading():
             return _renumbered(cell, words, source, reading, untested_ok, Reading.UNTESTED)
+        case PanelReading():
+            return _graded(cell, words, source, reading)
         case _:
             assert_never(reading)
 
@@ -590,6 +679,20 @@ def _renumbered(
         message = f"{reading.reading!r} keeps the number of {kept!r} or changes its sign"
         return _finding("reading_refused", reading, message)
     return Amount(number, cell.text, cell.words, SourceKind.OCR, how, reading.id, marks)
+
+
+def _graded(
+    cell: Cell, words: Sequence[Word], source: SourceKind, reading: PanelReading
+) -> Cell | Finding:
+    """Give a cell the number that a panel reads, with the `Reading` of its grade."""
+    if not isinstance(cell, Amount | Unreadable):
+        message = f"a {type(cell).__name__} takes no panel record"
+        return _finding("reading_refused", reading, message)
+    if (stale := _stale(cell, words, source, reading)) is not None:
+        return stale
+    marks = cell.marks if isinstance(cell, Amount) else ()
+    how = _GRADED[reading.grade]
+    return Amount(reading.values[0], cell.text, cell.words, SourceKind.OCR, how, reading.id, marks)
 
 
 def floored(

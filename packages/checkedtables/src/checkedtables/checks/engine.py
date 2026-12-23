@@ -733,7 +733,7 @@ def _operand(table: Table, row: Row, column: str) -> Operand:
 
 
 def _evidence(amount: Amount) -> Evidence:
-    """Return REVIEWED for a reviewed or corrected `Amount`, else the source of its words."""
+    """Return REVIEWED for an `Amount` that a record of any kind gave, else its words' source."""
     if amount.reading is not Reading.DIRECT:
         return Evidence.REVIEWED
     match amount.source:

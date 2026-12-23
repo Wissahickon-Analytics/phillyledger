@@ -1,4 +1,4 @@
-"""Closed lists of where words came from, how a column's cells print, and why one is unreadable."""
+"""Closed lists of where words came from, how cells print and read, and why one is unreadable."""
 
 from enum import StrEnum
 
@@ -62,6 +62,26 @@ class PercentSign(StrEnum):
     REQUIRED = "required"
     OPTIONAL = "optional"
     ABSENT = "absent"
+
+
+class Grade(StrEnum):
+    """How sure a panel of readers leaves the number of a scanned cell.
+
+    The caller decides each grade. The kit carries it from a `PanelReading` to its `Amount`.
+
+    Attributes
+    ----------
+    PROVEN
+        A sum allows the number and no other that a reader read.
+    AGREED
+        The readers, or other reports, support the number and no other.
+    UNCERTAIN
+        Nothing settles the number. It is the one that ranks first.
+    """
+
+    PROVEN = "proven"
+    AGREED = "agreed"
+    UNCERTAIN = "uncertain"
 
 
 class UnreadableReason(StrEnum):

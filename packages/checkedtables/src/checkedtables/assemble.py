@@ -15,6 +15,7 @@ from checkedtables.records import (
     CorrectedReading,
     DashRule,
     EveryRow,
+    PanelReading,
     ReviewedReading,
     UntestedReading,
     _finding,
@@ -205,7 +206,7 @@ def _read(
             return _Step(floored(cell, words, floor, pinned_floor))
         case Finding():
             return _Step(floored(cell, words, floor, pinned_floor), (found,))
-        case ReviewedReading() | CorrectedReading() | UntestedReading():
+        case ReviewedReading() | CorrectedReading() | UntestedReading() | PanelReading():
             refused = _count_refusal(cell, spec, found) or _decimals_refusal(spec, found)
             applied = apply_reading(cell, words, source, found) if refused is None else refused
             match applied:
@@ -239,12 +240,12 @@ def _count_refusal(cell: Cell, spec: ColumnSpec, reading: CellReading) -> Findin
 
 
 def _decimals_refusal(spec: ColumnSpec, reading: CellReading) -> Finding | None:
-    """Refuse a named reader's number that prints other decimals than its column declares.
+    """Refuse a record's number that prints other decimals than its column declares.
 
     A correction may change a point, so it reads only as many decimals as the column prints,
     and "12.037.221" reads as 12,037,221 alone where the column declares none (design section
-    16.4). An untested reading is held to the same. A plain reading keeps its rule, under which
-    no column format applies.
+    16.4). An untested reading and a panel reading are held to the same. A plain reading keeps its
+    rule, under which no column format applies.
     """
     if isinstance(reading, ReviewedReading) or spec.fmt.decimals is None:
         return None
