@@ -24,6 +24,7 @@ from checkedtables.lines import Line, group_lines
 from checkedtables.records import (
     CellReading,
     CorrectedReading,
+    PanelReading,
     ReviewedReading,
     UntestedReading,
 )
@@ -392,7 +393,8 @@ def reading_caption(reading: CellReading) -> str:
 
     A null reading prints ``null``, so a person sees that the cell publishes with no value. A
     correction prints ``corrected`` before its reading, then who read the page and on what day
-    (decision 36), and an untested reading the same with ``untested`` (decision 51).
+    (decision 36), and an untested reading the same with ``untested`` (decision 51). A panel reading
+    prints its value and its grade.
     """
     head = f"{reading.id} page {reading.page}: seen {reading.seen!r}"
     match reading:
@@ -404,6 +406,8 @@ def reading_caption(reading: CellReading) -> str:
             return f"{head} | corrected {reading.reading} | {_reader(reading)}"
         case UntestedReading():
             return f"{head} | untested {reading.reading} | {_reader(reading)}"
+        case PanelReading():
+            return f"{head} | the panel reads {reading.reading} | {reading.grade}"
         case _:
             assert_never(reading)
 

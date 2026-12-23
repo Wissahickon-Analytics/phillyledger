@@ -22,7 +22,7 @@ from checkedtables.cells import Amount, Reading
 from checkedtables.checks.dsl import CheckSet
 from checkedtables.checks.engine import Outcome, Result, run_checks
 from checkedtables.columns import ColumnSpec
-from checkedtables.kinds import SourceKind
+from checkedtables.kinds import Grade, SourceKind
 from checkedtables.records import CellReading
 from checkedtables.refs import WordRef
 from checkedtables.table import RowKey, Severity, Table
@@ -379,27 +379,6 @@ def other_reports(
     return found
 
 
-class Grade(StrEnum):
-    """How sure the rule is of a cell's value, as clause 6 of section 16.6 states each grade.
-
-    In the first two no result that reads the cell fails with the value.
-
-    Attributes
-    ----------
-    PROVEN
-        One passing sum reads the cell, leans on no other unsure cell, and allows no other
-        candidate.
-    AGREED
-        One candidate alone has the support of enough other reports, or of every read asked.
-    UNCERTAIN
-        Neither. The value is the candidate that ranks first.
-    """
-
-    PROVEN = "proven"
-    AGREED = "agreed"
-    UNCERTAIN = "uncertain"
-
-
 @dataclass(frozen=True, slots=True)
 class Weighed:
     """A candidate with the evidence that grades and ranks it.
@@ -434,6 +413,9 @@ class Decided:
 
     Attributes
     ----------
+    grade : Grade
+        The first grade that holds, as clause 6 of section 16.6 states each. In `PROVEN` and
+        `AGREED` no result that reads the cell fails with the value.
     ranked : tuple[Weighed, ...]
         The cell's value, then the other candidates in the order that ranks an uncertain cell.
     """

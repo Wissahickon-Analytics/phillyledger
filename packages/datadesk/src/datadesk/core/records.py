@@ -1,13 +1,13 @@
-"""Records that a person writes about an edition's file, such as a note on what it prints.
+"""Records about an edition's file, such as a note on what it prints.
 
 Step 5 builds `TablePages`, `declared_run` and `illegible_pages`, which the parsers call, and
 step 7 `blank_cells`. Each kind of record joins `RecordsFile` and `EditionRecords` with its
 loader, at the step that writes the first record of the kind (design section 2.2). Step 7
 starts with `WordSourcePlan`, then `TablePages` joins with the turn of a scan's pages, and
 notes and readings join for the scans' cells, and corrections for FY2008 Q2's (decision 36).
-Untested readings join for the cash cells of FY2008 Q1 and Q2 (decision 51).
-The acknowledgments of a dataset's gate are kept
-apart, one `AcksFile` for each file of ``data/acks``, since no parse reads them.
+Untested readings join for the cash cells of FY2008 Q1 and Q2 (decision 51), and panel readings for
+the cells that the panel rule decides (decision 52). The acknowledgments of a dataset's gate are
+kept apart, one `AcksFile` for each file of ``data/acks``, since no parse reads them.
 """
 
 from collections import Counter
@@ -26,6 +26,7 @@ from checkedtables.pages import PageRun
 from checkedtables.records import (
     CellReading,
     CorrectedReading,
+    PanelReading,
     ReviewedReading,
     UntestedReading,
 )
@@ -248,7 +249,8 @@ class RecordsFile:
     notes : tuple[EditionNote, ...]
         Its ``[[note]]`` tables, in file order.
     readings : tuple[CellReading, ...]
-        Its ``[[reading]]``, ``[[correction]]`` and ``[[untested]]`` tables, in file order.
+        Its ``[[reading]]``, ``[[correction]]``, ``[[untested]]`` and ``[[panel]]`` tables, in file
+        order.
     """
 
     stem: str
@@ -289,8 +291,7 @@ class AcksFile:
 class EditionRecords:
     """The records of one file, gathered from every records file, which its parse should use.
 
-    Its readings hold the file's reviewed readings, corrections and untested readings, which a
-    parse applies alike.
+    Its readings hold the file's records of cells of every kind, which a parse applies alike.
     """
 
     word_sources: tuple[WordSourcePlan, ...]
@@ -392,6 +393,8 @@ def _kind(reading: CellReading) -> str:
             return "correction"
         case UntestedReading():
             return "untested"
+        case PanelReading():
+            return "panel"
         case _:
             assert_never(reading)
 
