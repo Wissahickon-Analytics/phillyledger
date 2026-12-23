@@ -10,8 +10,13 @@ from packages.datadesk.tests.shell.fakes import DictStore
 from packages.datadesk.tests.shell.test_crops_command import ENVIRON, PDF, SHA, checkout
 from PIL import Image, ImageDraw
 
-from checkedtables.kinds import SourceKind
-from checkedtables.records import CorrectedReading, ReviewedReading, UntestedReading
+from checkedtables.kinds import Grade, SourceKind
+from checkedtables.records import (
+    CorrectedReading,
+    PanelReading,
+    ReviewedReading,
+    UntestedReading,
+)
 from checkedtables.refs import Box, Sha256
 from checkedtables.words import Document
 from datadesk.core.context import RepoSnapshot
@@ -232,6 +237,14 @@ def test_the_caption_of_an_untested_reading_says_so(tmp_path: Path) -> None:
     corrected = planning_sheet(tmp_path / "correction")
     assert untested.readings == corrected.readings
     assert untested.path.read_bytes() != corrected.path.read_bytes()
+
+
+def test_the_caption_of_a_panel_reading_gives_its_grade_and_names_no_reader() -> None:
+    box = Box(1.0, 2.0, 3.0, 4.0)
+    made = PanelReading(
+        "p1", SCAN, "qcmr_cash_expense", 71, box, "5.6", "5.8", Grade.AGREED, (), "code wrote it"
+    )
+    assert reading_caption(made) == "p1 page 71: seen '5.6' | the panel reads 5.8 | agreed"
 
 
 def test_a_reading_of_a_file_the_index_lacks_stops_before_any_read(tmp_path: Path) -> None:
