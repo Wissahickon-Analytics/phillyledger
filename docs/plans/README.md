@@ -17,14 +17,21 @@ A plan is short. The design says how the code works, and the plan says who prove
 - The pull requests in landing order, with what each builds on and the files it may touch.
 - The risks the build should probe, each with the quirk id or the design line behind it.
 - The questions only the owner can answer, asked before the build. A question covers its whole
-  class, such as the year of every window and not the quarter's alone.
+  class, such as the year of every window and not the quarter's alone. In a run under the
+  standing go (`CLAUDE.md`) the plan asks none but one that falls under its seven stops. It
+  lists each other one as a call, with the choice it takes. It also says what its release
+  changes, or names the file of the pull request that will: each row it changes or removes,
+  with the value before and after, and the count of rows it adds for each dataset and edition.
+  A piece with no release says why it has none.
 
 A plan does not follow the Multi-phase plan format of `/pstack:poteto-mode`. It has no lanes, no
 perf boxes and no list of edits. This differs from pstack, and the project rule wins. The plans
 of steps 1 and 2 used that format and ran to 713 and 909 lines, which every owner and verifier
 then read.
 
-A plan is written, reviewed once by Codex and then by the owner, and only then built. When
+A plan is written, reviewed once by Codex and then by the owner, and only then built. In a run
+under the standing go the build follows Codex's review at once, and the owner reads the digest
+after the piece lands. When
 building shows the plan was wrong, the plan changes only where a pull request that is not yet
 built would be built wrong from it. The design holds each rule as it now stands, and
 `docs/deviations/step-NN.md` holds the reason, so a fix round does not restate its change in the
@@ -46,10 +53,13 @@ From step 3 on, the pull requests of a step that build on one another are one Gi
   takes its parent's new head by `git rebase --onto <new parent head> <old parent head>` and
   a push with a lease.
 - A rebase gives a branch new commit SHAs. Its verdict carries over when the pull request's
-  diff against its base is unchanged, shown by an equal `git patch-id` of
-  `git diff <base>...<head>` before and after, and `CI` passes at the new head.
-- The owner lands the stack from its top pull request by squash. Each layer lands as one
-  commit, in order.
+  diff against its base is unchanged, shown by an equal `git patch-id --verbatim` of
+  `git diff <base>...<head>` before and after, and `CI` passes at the new head. A plain
+  `git patch-id` drops white space, so it gives one id to a patch that writes `"Other Tax"`
+  and to one that writes `"OtherTax"`. Either form ignores line numbers, so equal ids show
+  that the same lines changed and not where they sit.
+- The owner, or the root of a run under the standing go, lands the stack from its top pull
+  request by squash. Each layer lands as one commit, in order.
 
 Step 2 was built before this rule, and shows why it exists. Hard rule 9 then forbade a
 force-push by an agent that did not create the branch, so each fix round merged the parent
@@ -71,7 +81,10 @@ Each pull request gets one Build session on Opus (`CLAUDE.md`, "How work runs he
    new head. On the full track Codex then reads only the fix diff
    (`codex-review fix N <reviewed-head>`). On the light track no fix read runs.
 6. A fresh Fable delegate reads the whole diff once, against the plan and the design.
-7. The session hands the pull request to the owner with its verdict and its follow-ups.
+7. The session hands the pull request to the owner with its verdict and its follow-ups. In a run
+   under the standing go nothing is handed over. A piece there is one pull request or one stack.
+   Once its top pull request is verified, the root publishes the piece's release once and lands
+   its pull requests in order, on the conditions that `CLAUDE.md` gives.
 
 No Claude agent verifies the pull request, reviews its comments or reviews a decision trail.
 The Opus owner applies the `no-comments` and `deslop` skills to its own diff. Both keep the
@@ -114,12 +127,30 @@ what a command prints or which exception it raises.
 The session lists follow-ups under `## Follow-ups` in the pull request's text, which no other
 branch of a stack edits. When the step's last pull request is verified, the session shows the
 owner the step's follow-ups. The ones he keeps go into `docs/followups.md`, and one cleanup pull
-request fixes the ones he picks.
+request fixes the ones he picks. In a run under the standing go each confirmed follow-up goes
+into `docs/followups.md` in the piece's own pull request, and the digest lists them for him to
+pick from.
 
 A pull request gets one Codex review and one fix round. A second round needs the owner's go,
 and only a finding under rules 1, 3 and 4 can ask for it: one in the fix diff, or one from the
 Fable read after the fix round is spent. A finding under rule 2 found then is the first of the
 follow-ups.
+
+In a run under the standing go the second round needs no go, for the same findings, and Codex
+reads its diff. A finding that blocks after it stops the run. A finding under rule 2 goes to
+the second round there as well, and one still open after it stops the run, since no person
+reads the follow-ups before the landing. A light-track piece has no fix review, so it keeps
+its one round, and a finding that blocks after it stops the run.
+
+A false sentence in a record's `reason` is no finding of a round in such a run. The root corrects
+it in a commit of its own that changes no value, whenever it is found before the release, and
+Codex reads that commit. The gates and the dry run then run again at the new head.
+
+The root publishes and lands at one head. Codex's review and the Fable read count at that head
+only when each commit after them is one of four kinds: a fix round, which Codex has read on the
+full track; such a correction; a rebase that the stack rule carries a verdict over; or a commit
+that changes only `docs/followups.md`, `docs/queue.md` or `docs/progress.md`. A Codex review
+that could not run is no review, and the run waits for it.
 
 pstack draws nearly the same line for a verified queue: only a bug a user would hit, a failed
 gate or a wrong shipped doc blocks, and everything else goes in a follow-up (the Autopilot-full
@@ -233,6 +264,8 @@ By that rule steps 2 and 4 to 14 take a Plan run. Step 1 qualified for the light
 before this rule existed. Step 3 is the owner's call. Its storage and index code qualify, but
 `confirm_period` decides the period a report is filed under. A step that is mixed or unclear
 takes a Plan run.
+
+In a run under the standing go the root applies the same test to each piece of the queue.
 
 Work outside the numbered steps takes its track by the same test. A change to a skill or a
 review script can change none of the four, so it runs on the light track.

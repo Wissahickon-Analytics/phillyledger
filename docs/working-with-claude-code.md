@@ -100,7 +100,8 @@ To rerun a Codex review by hand, commit and run `/codex-review plan N`,
 `/codex-review pr N <base-branch>` or `/codex-review fix N <reviewed-head>`. Reports land in
 `.codex-review/`, which git ignores.
 
-A second fix round, or a finding that blocks after the first one, waits for your go. Only a
+Outside a run under the standing go, a second fix round, or a finding that blocks after the
+first one, waits for your go. Only a
 failed gate, a broken hard rule or a wrong number can ask for one. An unproven clause found
 then is the first of the follow-ups. For a design question the plan leaves open, or a pull
 request that feels wrong:
@@ -114,6 +115,32 @@ rule 9 in `CLAUDE.md`). A stack lands from its top pull request, by squash. The 
 squash default is the pull request title with a blank body, which keeps every line of the branch
 commits out of `main`. Then update the step's row in `docs/progress.md` if the run did not.
 
+## A run under the standing go
+
+While every release is private you can give your go once for a queue of pieces (`CLAUDE.md`,
+"The standing go"). Put the pieces in your order in `docs/queue.md`. Then, in a new session on
+Opus, type:
+
+```text
+/pstack:poteto-mode Run the queue of docs/queue.md under the standing go of CLAUDE.md, with the
+Autopilot-full playbook as CLAUDE.md changes it. Take one piece at a time from its plan to its
+landing. Stop only on the seven stops that CLAUDE.md lists, and send me one digest when each
+piece lands.
+```
+
+- The session is the run's root. It writes each plan and reads each diff through a Fable
+  delegate, builds through Opus owners, and has Codex review each full-track plan and verify
+  each pull request. It publishes each release and lands each pull request itself.
+- It asks you nothing but the seven stops. Each other question becomes a call that the digest
+  lists, and you overturn one by saying so in any session.
+- A message from you that says stop, or that changes what it does, is followed at once. To
+  change the order, edit `docs/queue.md` or tell the root.
+- A run that ends early leaves its state where a new run finds it: the queue's State column,
+  the open pull requests and `releases/latest.json`. Before it publishes, the root writes the
+  head, the diff's sha and the release id into the pull request's text. A piece published when
+  the pointer names that id. Start a new run with the same prompt.
+- The root runs one heavy job at a time, so a piece takes hours.
+
 ## Known gaps in Claude Code
 
 - pstack's review panels want one seat from another vendor. In Claude Code that seat runs on
@@ -122,3 +149,6 @@ commits out of `main`. Then update the step's row in `docs/progress.md` if the r
   design against the code.
 - `/deslop` comes from Cursor's `cursor-team-kit`, which is not in the Claude Code marketplace.
   This repo ships an adapted copy in `.claude/skills/deslop/`.
+- While you were on Remote Control, the desktop app refused to start a session on a turn that
+  no message of yours began. That was seen on November 28, December 3 and December 10, 2026. So
+  the root of a run under the standing go keeps the work in its own session and uses delegates.

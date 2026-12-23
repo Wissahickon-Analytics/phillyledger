@@ -4351,20 +4351,21 @@ does (section 9), and it reads the working directory inside the part it catches,
 one prints its traceback through `hide_keys`. No image goes in git.
 
 `datadesk readings <folder>` draws the sheets that the owner checks before a release that holds
-reviewed readings (decision 30, step 7 shape 11). `readings_command(store, pdf, root, *,
-folder)` stops with `ReadingsStopped` before it reads any PDF for a checkout it cannot read and
-a reading whose sha the index lacks. It draws each page that a reading names once, at 200 dpi
-with `PdfReader.render`, turned by the `TablePages` record that declares the page or not at all.
-`reading_crop` in `shell/report.py` cuts the reading's box with four points round it, in the
-page's upright frame, the frame of the box. `reading_sheet` stacks an edition's crops in the
-order of its records files, each followed by `reading_caption`: the reading's id, its page,
-the text seen and the reading, or `null`. A correction's caption says `corrected` and an untested
-reading's `untested`, each with the reader and the day (decisions 36 and 51). The command writes
-`<folder>/<stem>.png` for each edition with a reading, under a temporary name and renamed, and
-returns each sheet's path with the ids it shows, so a test holds the sheets to the records one to
-one. It builds the store from the four `DATADESK_R2_*` variables and the pdfplumber reader, prints
-`wrote <path>: <n> readings` for each sheet through `hide_keys`, and stops as `crops` does. No
-image goes in git.
+reviewed readings (decision 30, step 7 shape 11). A run under the standing go draws them and names
+them in its digest, and its release does not wait for his check (decision 53). Once the panel piece
+is released, a reading of the panel needs no check of his (decision 52). `readings_command(store,
+pdf, root, *, folder)` stops with `ReadingsStopped` before it reads any PDF for a checkout it cannot
+read and a reading whose sha the index lacks. It draws each page that a reading names once, at 200
+dpi with `PdfReader.render`, turned by the `TablePages` record that declares the page or not at all.
+`reading_crop` in `shell/report.py` cuts the reading's box with four points round it, in the page's
+upright frame, the frame of the box. `reading_sheet` stacks an edition's crops in the order of its
+records files, each followed by `reading_caption`: the reading's id, its page, the text seen and the
+reading, or `null`. A correction's caption says `corrected` and an untested reading's `untested`,
+each with the reader and the day (decisions 36 and 51). The command writes `<folder>/<stem>.png` for
+each edition with a reading, under a temporary name and renamed, and returns each sheet's path with
+the ids it shows, so a test holds the sheets to the records one to one. It builds the store from the
+four `DATADESK_R2_*` variables and the pdfplumber reader, prints `wrote <path>: <n> readings` for
+each sheet through `hide_keys`, and stops as `crops` does. No image goes in git.
 
 The saved folder holds the saved files and `responses.tsv`, whose first row is the header
 `url<TAB>file` and whose other rows each pair a URL with a file name. `SavedHttp(folder)` reads it
@@ -4566,7 +4567,9 @@ gives a `CheckRun`, the checked editions and `compare_editions` of them, and the
 and each difference, every line at WARN. A difference changes no exit code. `datadesk release
 <release id>` reads the five variables, prints `render_plan` of what `release_command` gives and
 puts no object in either store. Both commands may fill the local word cache. With `--publish` a
-planned release runs `run_release`, and `--accept-diff <sha>` passes the sha the owner accepts. The
+planned release runs `run_release`, and `--accept-diff <sha>` passes the sha the owner accepts. A
+run under the standing go passes the sha of the dry run it checked, when that diff changes no key
+and no entity, which holds the published diff to the checked one (decision 53). The
 plan prints each file, each dataset's counts and notes, each blocked edition and withheld record,
 the diff's sha, the count of each of its lists and each key and entity change, and the pointer's
 move. A blocked plan exits 1, and prints its findings and the same diff. `release` reads the clock
@@ -6148,7 +6151,8 @@ above the column's values. No row of the page may fail the sum within the table'
 bound, through the check engine. The sum must relate the column to another printed cell. A
 difference must be the sum as a linear relation, and a stated column must be an addend or the
 result. A sum shows how a column adds and not always what it counts, so the note says which, and
-the owner decides the rest before the release.
+the owner decides the rest before the release. A run under the standing go decides it as a
+recorded call, which he reads in its digest (decision 53).
 
 OCR words below the confidence floor need a reviewed reading before they lex as a number.
 
@@ -6285,6 +6289,11 @@ failed effect, a bug or the operator's stop, a `KeyboardInterrupt`.
 | `Table` or `RowSchema` invariant violated in `__post_init__` | `ValueError` | a bug: a loader or `assemble` should have produced a finding |
 | HTTP, S3 or Textract error | `EffectError` from the adapter | the executor tries the same plan item three times in all, then stops; index and pointer are written last, so nothing is half committed. A `PreconditionFailed` is not an `EffectError` and is never tried again |
 | Hash mismatch on staged or downloaded bytes | `StagingCorrupted`, `IntegrityError` | stop; never retried silently |
+
+Where this table names the owner, a run under the standing go does the work as a recorded call
+and lists it in its digest (decision 53, `CLAUDE.md`). Two rows stay his in every run: a paid
+`datadesk ocr --spend`, and a key or entity change. They are stops 1 and 5. Once the panel piece
+is released, a reading of the panel needs no sheet check of his in any release (decision 52).
 
 Findings are collected per line (change 19). A page-level failure stops its table, because
 nothing below it can be read. A line-level problem becomes a finding and the parse continues, so
@@ -7220,7 +7229,7 @@ Why each dossier's `artifact` quirks do not arise here:
 | RTT | The index keys by sha, with versions. Zones split by headings, with no consensus region or budget-detail clip. Each zone is one long table with the window as data. |
 | SUPCAP | The period is read from the page. Column eras are declared. The reporting-year exclusion is an `Except` selector declared in the check. |
 | SUPOP | Lanes bind by caption and rules, so no positional shift. No region bridging. Acks are semantic. |
-| VAL | No backend ranking, letter maps or arithmetic digit picks. One lexer, which never inserts a decimal point. Dash meaning is declared. Every published row carries its evidence and proof kind. |
+| VAL | No backend ranking, letter maps or arithmetic digit picks, but for the panel rule of a scanned cell, where a sum may choose among the values that readers read, or settle a glyph that a reader left open (decision 52, section 16.6). One lexer, which never inserts a decimal point. Dash meaning is declared. Every published row carries its evidence and proof kind. |
 | WAGE | `watch` owns the URL reuse guard for every command. Subsets are typed by period kind. Per-edition notes replace copied profiles. Years are read from headers. |
 
 ## 14. What moves from the old code
@@ -7450,6 +7459,9 @@ builds it. Its row gives his words and what he was shown, and `docs/deviations/s
 what the build chose. Decision 48 came on December 20, 2026, in the same hub session, and pull
 request S8-J builds it. Its row gives his words and what he was shown, then what was worked out
 after he answered, marked as such.
+Decisions 52 and 53 came on December 22, 2026, in the same hub session. Each row gives his words
+and what he was shown. His answer asks for a write-up of both rules. Sections 16.6 and 16.7 and
+`CLAUDE.md` hold it, and he adopts both by landing the pull request that adds them.
 
 | # | Question | Answer |
 |---|---|---|
@@ -7504,6 +7516,8 @@ after he answered, marked as such.
 | 49 | "Do you sign off on the 43 corrections, with the 5 left blank?", and then "Should I publish release 2026.12.21 as built to the release bucket, and start the build that adds the 43 signed cells with a yes to all three questions?" | "Yes, sign off on the 43", and then "Yes". He gave both answers on December 21, 2026, and said nothing else with the second. Before the first answer the hub session of step 8 sent him 15 sheets, `signoff_a.png` to `signoff_o.png`, drawn from the City's archived files. For each of 51 proposed cells of Tables O-2 and O-3, and for two published cells in doubt, a sheet shows its crop, its row under the column heads, what Textract read, the proposed value, the old release's value, the earlier readers' reads and two blind reads by `gpt-6.3-astra`. With the sheets came a table of three columns, "My take", "Cells" and "Which", with four rows: "Accept, a blocking check proves the value", 25, "Group A's 15, plus 10 from group C: P17, P27 to P32, P36 to P38"; "Accept, read and not proven", 18, "P01 to P06, P10 to P13, P39, P43, P45 to P47, P49 to P51"; "Leave blank, a digit is in doubt", 5, "P40, P41, P42, P44, P48"; and "Wait with the held FY2008 Q2", 3, "P07 to P09". Of the cells where only a separator is in doubt it said "These tables print whole numbers, so it can only be a comma." It also said "The corrections get tested when written. Each one runs through the checks, so a wrong value that breaks a sum stops its edition and shows up at once." Before the second answer the hub sent him the plan `docs/plans/signed-scan-cells.md`, as revised at `df0f49e`, and a message. Under "Two things I told you before you signed that were off" the message said: "I called 18 cells "read and not proven". A passing sum actually reads 16 of them. Only P45 and P46 have no sum that can run." and "I said the 43 would go in the first release. The first release is ready now, so the plan puts the 43 in the release after it." Under "Three questions in the plan, each with my recommendation of yes" it said: "Any digit, when a sum proves it. Ten cells read a 0 where the scan read a 1, a 4, a comma, a `t` or an `a`. The limit you saw in December allowed only look-alike digits such as 5 and 6. Each of the ten is proven by a sum of its own row."; "No sum, when the scan read every digit. 24 cells keep every digit and only change a point, a comma or a letter that stands for a digit. A sum reads 22 of them anyway. P45 and P46 would publish as your reading, marked `unchecked`."; and "A failing warning-level sum. P30 is proven by its own row, but its block's parent line already fails against its divisions in 8 of 11 columns on `main`. The rule would let such a failure pass a cell that an exact sum proves." Under "Calls I made that you can overturn" it said: "P04 needs one new acknowledgment: its column total is off by 1 because the page's target total is off by 1, which an existing acknowledgment already covers."; "Five of the 43 go in as plain readings, since the scan's digits were already right."; "A lone `B`, `D` or `Q` may be read as its digit with no sum."; and "The manifest note on corrected rows gets new words, since "a look-alike digit" is no longer true of every corrected row." It told him of the twelve findings of the plan's review, and said of one: "The "no sum needed" case reached the cash tables, where moving a decimal point keeps every digit but changes the value. It now applies only to columns that print whole numbers, which is all of O-2 and O-3." Worked out after he answered, and not his words: the rule is shapes 1 to 6 of the plan, and section 16.4 states it. A correction reads one number word, or one glyph alone, as another number with the sign the word prints. It prints the decimals its column declares. One that changes a digit needs a passing check that fails with the value OCR read. One that keeps every digit needs none in a column that declares its decimals. A failing `WARN` sum stops a corrected part that no exact pass proves. The 43 are 38 corrections and 5 readings, with one new acknowledgment. The build's runs bear out the hub's counts: a passing sum reads 16 of the 18, 12 of them at `BLOCK` and P39, P47, P50 and P51 at `WARN` alone; each of the ten zeros has a passing `BLOCK` check of its own row; a passing sum reads 22 of the 24, P47 at `WARN` alone; and the parent line of P30's block fails in 8 of its 11 columns without P30 and in 9 with it. Three sentences do not hold as written. The rule takes any of the nine glyphs that OCR confuses for a digit, `B`, `b`, `D`, `d`, `O`, `o`, `Q`, `q` and `&`, and not a `B`, a `D` or a `Q` alone; the 43 hold only those three. The case with no sum reaches every column that declares its decimals, which takes in Table P-1 and the Budget in Brief's obligation history beside O-2 and O-3, and each of them prints whole numbers. A wrong value of P39, P50 or P51 would break a `WARN` sum alone, which stops no edition for a plain reading, and no passing sum reads P45 or P46, so a wrong value there would not show up. He was not asked about the decimals test, the declared columns or the order of the two releases, so each is a call he may overturn (`docs/deviations/step-08.md`). |
 | 50 | "Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?", and then "Should I start the Opus build session for the FY2008 cash pull request, with a yes to its three questions as recommended?" | "Yes, sign off on the 169", and then "Yes". He gave both answers on December 21, 2026. Before the first answer the hub session of step 8 sent him the results of batch 1, a review by `gpt-6.3-astra` of 177 cells: the 169 cash cells of FY2008 Q1 and Q2 with a null reading, and the 8 cells of Tables O-2 and O-3 that decision 49 left unsigned. He was sent sheets 01 to 17, which hold the 8 cells and the 55 cash cells with a flag, and was told that sheets 18 to 46, of the other 114 cash cells, were on disk. Its table had three columns, "My take", "Cells" and "Which", and four rows: "Accept: a check proves it, or it confirms what the scan read", 165, "162 cash cells, plus P09, P42, P44"; "Leave blank: Astra could not decide between a 6 and an 8", 2, "A009, A063"; "Leave blank: the sums pass with Astra's value and with the scan's", 5, "A013, A056, A107, A152, A153"; and "Wait for the next batch", 5, "P07, P08, P40, P41, P48". It said "FY2008 Q1 cash passes" and "FY2008 Q2 cash passes with two new acknowledgments", and asked "Do you sign off on the 165, with 7 left blank and 5 waiting for the next batch?" He answered "Should you show me any pictures to sign off on ones Astra couldn't figure out? And opus 5.6 is out. Should we ask for its review on any?" The hub then sent him four sheets, and later six, of ten contested cells: the seven left blank, and A129, A144 and P44. The six add each reader's value: the scan, Astra, two blind reads, one review with the full context by `claude-opus-5-6`, and the estimate of a prototype digit classifier that he had proposed. It said of A056 "Three later reports print 5.8, and both sums close", of A107 "The row closes only at 27.6", of A152 "Its parts add to it, and Q3 and Q4 print it" and of A153 "Two separate sums give it", and "Sign 169: the 165 from before, plus A056, A107, A152 and A153. As before, that carries the two new FY2008 Q2 cash acknowledgments". Before the second answer the hub sent him the plan `docs/plans/fy2008-cash.md` with three questions. On the two acknowledgments it said "Total Disbursements prints 3,982.7 and its parts add to 3,803.3. The 179.4 missing is Prior Year Encumbrances, which prints a Total of 0.0 where its months add to 179.4", "Total Cash Receipts prints 3,787.9 and its parts add to 3,787.5, which is 0.4 short" and "I recommend yes. Without them FY2008 Q2 cash stays held and Q1 releases alone." On two cells that he had not been asked to sign it said "Total Current Revenue's Total stays 3,696.3, as the scan read it" and, of Locally Generated Non-tax in May, "I recommend it publishes 17.8, as the scan read it, and waits for the rule of question 3. The other choice is a blank." On A056 and A107 it said "I recommend yes to that rule as the next small piece, with the two cells blank in this release." Worked out after he answered, and not his words: 167 of the 169 are records, 148 readings that give the number the scan read and 19 corrections. A sum passes with each correction and fails with the scan's value, but for three whose text reads as no number: A030 and A111 keep every digit, and P09's sum is exact. A sum with a tolerance refutes the scan's value and does not single out his: between 3 and 13 values of one decimal pass in place of each of the 17 cash corrections, and he was told that a check proves these cells and not this limit. A152 and A153 are proven once two cash totals leave out a line that prints nothing (shape 2 of the plan). A056 and A107 wait, since each sum that reads them passes with his value and with the scan's, and "The row closes only at 27.6" means that A107's row adds exactly at 27.6 alone. The message that asked him to sign those two did not say that no rule recorded them, and the first message did not say that Total Current Revenue's own months add to 3,696.7. So A009, A013 and A063, which he left blank, and A056 and A107 keep their null readings, and 17.8 publishes with no record. Both cash gates of decision 48 pass. Three of its five are still held, Table O-2 of FY2008 Q1 and Q2 and Table O-3 of FY2008 Q2, and P09 is recorded in the second of them. `docs/plans/fy2008-cash.md` holds more of each message. |
 | 51 | "Yes to both questions as recommended, and start the Opus build?" | "Yes". He answered on December 22, 2026. Two answers came before it. On December 21, 2026 question 3 of `docs/plans/fy2008-cash.md` said that publishing A056 and A107 "takes a new kind of record: his reading of a digit, marked in the release as one that no sum can test", and recommended "yes to the rule, planned as the next small piece, with the two cells blank in this release". He answered "Yes" (decision 50). On December 22, 2026 the hub session told him pull request 120 was verified and gave "Two things to weigh before you say publish. Neither is a wrong number." The first: "Four record reasons say too much. For A020, A060, A102 and A109 the reason says "The crop shows" your value. No reader on file read it from the ink alone. Each stands on its sum and your sign-off." The second: "The release's notes miscount nine rows. Seven values are counted as read "on the page" where the sum and your sign-off give the digit. A056 and A107 are counted as cells a reviewer could not read, though you signed both." It ended "I would publish and fix both with the next piece, the rule for a reading no sum can test, since that piece changes these notes anyway." He answered "Okay do it". After Codex's review of `docs/plans/untested-readings.md` the hub showed him that plan, with its first question, the rule, in six lines: "It applies only to a scanned page."; "It reads one printed number as another number, with the same sign."; "It carries his name, the date, the page and the reason."; "At least one sum must read the cell. Every sum that reads it must be whole and must hold, with his value and with the scan's. A blank elsewhere in a sum stops the cell. If a sum can tell his value from the scan's, the cell takes a correction, as today."; "One sum may read two such cells at most, and must hold with every mix of their values."; and "The release marks the cell `untested`, with what the scan read beside it, and gives it no proof. The release's notes count such cells apart." It said "A056 at 5.8 and A107 at 27.6 both meet it. I recommend yes." The second question was whether Locally Generated Non-tax in May of FY2008 Q2, which publishes 17.8 as the scan read it, may publish 17.6 as his untested reading. The hub sent him the sheet of the cell and gave three things. For 17.6: "its row closes exactly at 17.6 and is 0.2 off at 17.8. Its column is 0.1 off at 17.6 and 0.3 off at 17.8, and no passing revenue month column in the 50 text-layer reports is 0.3 off." For 17.8: "the ink. The scan and both blind crop reads gave 17.8." And "One caveat: the column evidence assumes A107 is 27.6, a value no reader read from the ink. The row evidence does not depend on A107." It said "I recommend yes. Without it the cell stays 17.8 with no mark." It named three of the plan's calls: A107's 27.6 "is the value that closes its row. Its reason will say that no reader read it from the ink"; "P40, P41 and P48 of Table O-3 stay blank, since no sum reads them"; and "The note on corrected rows drops "read on the page" in every dataset." The hub's message said the plan lists nine calls and gave those three. The other six are his to read before the release. Worked out after he answered, and not his words: section 16.5 holds the rule as the plan and the build wrote it out, and the one more blind read of the May cell that the second question asked for printed 17.8. One sum does read each of P40, P41 and P48, `departments_add_up` under `actual_fy1`. It is exact and misses an operand, so the rule leaves the three blank all the same. Two of the hub's claims quoted here were false, which was found on December 22, 2026 after his yes: Opus 5.6's blind crop reads gave 27.6 for A107 twice, and his value of A020, A060, A102 and A109 at least once each. He was told of A107 and asked whether to correct its record before the release, and he answered "Fix it first" (entry 131 of `docs/deviations/step-08.md`). |
+| 52 | "Do you want me to write both changes into CLAUDE.md and the design as one pull request for you to read once: the panel rule for scanned cells, and the standing go for builds, releases and landings?" On the panel reading. | "Yes, write both changes up as one pull request". He answered on December 22, 2026, in the hub session of step 8. The answer asks for the write-up. He adopts the rule by landing the pull request that adds this row, and until then section 16.6 is a proposal. The question followed a message of his the same day, which began "I have two issues." The first: "i don't feel like i can reliably weigh in or acknowledge / make decisions on tricky cells right now with the current workflow. I feel like we should maybe build the most robust independent review possible using other agents/models (including the classifier) and maybe publish all but include notes when they are uncertain?" The hub answered "Yes to both. They share a cause: your sign-off stands in as the evidence for a digit, and you see that digit only through my summaries. Four of those summaries were wrong today, so your doubt is warranted." It went on "I would stop asking you to read digits and build what you describe:", in five lines: "Readers: Astra, Opus 5.6 and one more model each read the crop blind, more than once, and the classifier reads it too. Every read is saved as a data file in the repository."; "Checks: code runs every sum under each candidate and looks for other reports that print the same figure."; "Verdict: a rule in code picks the value and a grade, and generates the reason from the files. Today's errors were all sentences I wrote by hand about what readers or sums showed."; "Publishing: every cell publishes with a grade. The grades are proven by a sum, agreed by the readers or another report, or uncertain with the other candidates listed. A cell stays blank only when nothing supports any value."; and "Scoring: the panel is scored first on cells where an exact sum already proves the digit, so "uncertain" carries a measured error rate. This matters more than adding readers, because models share blind spots. In batch 1, 10 of the 39 digits Astra read as an 8 in such cells were 6s." Then: "There are two costs. Some values marked uncertain will be wrong. And this rewrites hard rule 4, which bars guessing and speaks of a human reading. You would approve the rule and its thresholds once, then read one page of scores per batch." A hub finding of December 22, 2026, made after his answer: the hub could not reproduce "10 of the 39". Its recount of `decisions.tsv` of batch 1, which is out of git, compares Astra's blind read of each cell with its decision, digit by digit. Of the 36 digits read as an 8 in the cells decided by ink and a sum, 8 were decided as a 6, and of the 89 in every cell with a decision, 16 were. |
+| 53 | The question of decision 52. On the standing go. | "Yes, write both changes up as one pull request", the answer of decision 52, on December 22, 2026. It asks for the write-up. He adopts the rule by landing the pull request that adds this row, and until then the rule is a proposal. The second of his two issues read: "can we speed this process up at all? I feel like i have to sign off on a bunch of stuff. If we really want to make progress can we delegate more or use like a "persistent mode" similar to what codex just rolled out" The hub answered "Your approvals come in four kinds: cell sign-offs, the go to build, the publish and the landing. Part 1 removes the first. For the rest I propose a standing go while every release is private, which is until step 13:", in three lines: "One run: you set the order of pieces once. One Opus session takes each from plan to landing, then starts the next. Codex still reviews and verifies, and Fable only plans and reads each diff once."; "Stops: it comes to you only for money, the old repo, a check that cannot pass honestly, a blocking Codex finding still open after a second fix round, or a release that changes a published value the plan did not list."; and "Digest: you get one per landed piece, with the calls you may overturn. A later release can replace anything, since nothing is public." Under "The limits:" it gave three more: "Codex's new mode: I don't know it, since it is newer than what I know. The nearest thing here is pstack's autopilot playbook, which you start once by typing the command yourself."; "Sessions: the app does not let one session start another without a message from you, so the run stays in one session and uses subagents."; and "The machine: it still runs one heavy job at a time, so a piece takes hours. They would not be your hours." It ended "I would keep three things with you: spend, the first public release and the rule itself. Pull request 121 still needs your publish word under today's rules." `CLAUDE.md` holds the rule ("The standing go"), and section 16.7 says where the write-up goes beyond these lines. |
 
 ### 16.1 Supplemental reports the City posts
 
@@ -7874,6 +7888,138 @@ column.
 
 The last two are in one column, so each one's residuals there hold the other at its published
 value. With both at the values OCR read, the column is 0.3 off.
+
+### 16.6 The panel reading (decision 52)
+
+Decision 52 takes the owner out of the reading of a scanned cell. A panel of readers reads the
+cell, code picks the value, and the release says how sure the reading is. The owner saw the five
+lines that the decision's row quotes, and not these clauses. The clauses are the hub's write-up of
+December 22, 2026, and no run has tested one of them. The plan of the panel piece,
+`docs/plans/panel-readings.md`, turns them into types, checks and release columns.
+
+He saw "every cell publishes with a grade". Clause 10 says less. The rule gives a cell its value
+and changes no gate, so an edition whose gate fails for another reason stays held.
+
+1. The cells. The rule reads the number of every cell of a scanned page that needs a record
+   before its edition's gate passes, and of every cell that a null reading leaves blank. A heading
+   or a row label that OCR misread is not its subject. A cell that the owner signed keeps his
+   record (clause 9), and a cell that the catalog withholds stays withheld.
+2. The readers. At least three models of at least two vendors read the crop of the cell, each more
+   than once: `gpt-6.3-astra`, `claude-opus-5-6` and a third that the plan names. A read is blind:
+   the reader sees the crop and is told no sum, no other read, no other report and no candidate.
+   The digit classifier, as a `datadesk` command, scores each glyph from the ink alone. What OCR
+   read counts as one more read.
+3. The read files. Each read is one row of a data file in the repository: the cell, the reader,
+   the run, the text it read, and each glyph it left open. A test pins the sha256 of each file, as
+   one pins each list under `docs/evidence/signed/`. No read is kept in a cache alone.
+4. The candidates. A value is a candidate when a read gave it, or when it fits a read at every
+   glyph but the ones that read left open. A sum adds no candidate and opens no glyph (hard rule
+   4). So where no read leaves a glyph open, no sum changes it. The second open question below
+   asks whether the classifier's score is a read that can leave one open.
+5. The checks. Code evaluates every result that reads the cell with each candidate in its place,
+   and looks for another report that prints the same figure. The plan says which reports count:
+   one that prints the same period's figure from a text layer, or from a scanned cell that the
+   rule settled without this one.
+6. The grade. Code gives each cell with a candidate one grade, the first of these three that
+   holds, and no model and no person writes one. In the first two, no result that reads the cell
+   fails with the value.
+   - `proven`: one passing sum reads the cell and stands alone, as section 16.4 asks of a
+     correction's proof: it reads no untested cell and no other cell whose own grade needs a
+     sum. Its bound is zero, or the cell has another candidate and the sum fails with each other
+     candidate in the cell's place.
+   - `agreed`: one candidate alone has this support: another report prints it for the same
+     figure, or every blind read gave it with no glyph left open.
+   - `uncertain`: any other cell. Its value is the candidate that the rule ranks first: by the sums
+     that pass with it, then by another report, then by the blind reads, then by the classifier's
+     score. The plan fixes the order that breaks a tie on all four, so the same read files always
+     give the same value. The release lists the other candidates beside it.
+
+   In the words of hard rule 4, the rule settles a cell that is `proven` or `agreed`, and it does
+   not settle one that is `uncertain`. A cell with no candidate stays blank.
+7. The reason. Code writes the reason of each record that the rule writes, from the read files and
+   the check results, and a test rebuilds every such reason and compares it. A plan, a pull
+   request and this design cite the files and do not restate what a reader read or what a sum
+   showed. Four sentences that the hub gave the owner on December 22, 2026 about what a reader or
+   a sum read were false, and each was written by hand (entry 132 of
+   `docs/deviations/step-08.md`).
+8. The scores. Before the rule decides a cell, the panel reads the scanned cells whose digits an
+   exact sum already proves, with those sums kept from the rule. The plan splits those cells in
+   two before any read. It sets the thresholds of clause 6 on one half: how many reads there are,
+   and what `agreed` asks. The score page gives, for each reader and for the rule, the share it
+   got right on the other half, by grade and by pair of digits. The release's note on its
+   uncertain cells gives the measured share.
+9. The owner's part. He approves the rule and its thresholds once, on the score page of the first
+   batch. That page is stop 7 of the standing go, and no reading that the rule decides is released
+   before he approves it. After it no cell waits for him. A record of his own on a cell wins over
+   the panel's, so he may overturn any cell. A cell he has signed keeps its record and its
+   value, and takes no grade. Its proof follows the sums, as it does today, and a sentence of its
+   reason that a later reading makes false is corrected as `docs/plans/README.md` says.
+10. The release. Each cell with a candidate takes a value in its table, with its grade, with what
+    OCR read in `printed`, and for an uncertain cell with the other candidates. An edition is still
+    released only when its gate passes. So a `BLOCK` sum that fails with every candidate, a row that
+    does not bind or a heading that OCR misread holds its edition as before. The dataset's notes
+    count each grade. The plan maps the grades onto the `reading` and `proof` columns and changes
+    each pinned list that it must, with this design (hard rule 6).
+
+The clauses leave four things open. The plan settles each from a run, and each goes on the page
+that he approves.
+
+- The third reader, and how many reads each reader gives.
+- What leaves a glyph open: a reader's own mark alone, or also a classifier score for another
+  digit above a threshold that the score page sets. Only an open glyph can take a digit that no
+  read gave. P44 of `docs/plans/fy2008-cash.md` is a cell that turns on this.
+- Whether a sum of a scanned page that fails with every candidate takes an acknowledgment that
+  the rule writes. Until one does, such a sum at `BLOCK` holds its edition.
+- Whether the panel reads again the cells he signed, and what a difference does.
+
+### 16.7 The standing go (decision 53)
+
+Decision 53 gives the owner's go once for a queue of pieces, while every release is private.
+`CLAUDE.md` holds the rule ("The standing go"), `docs/queue.md` holds the queue, and
+`docs/working-with-claude-code.md` holds the prompt that starts a run. The owner saw the lines
+that the decision's row quotes. The hub's write-up of December 22, 2026 goes beyond them in eight
+places, and he may overturn each (entries 133 to 140 of `docs/deviations/step-08.md`).
+
+1. The row's "Stops" line names five things. The rule has seven. The sixth and the seventh come
+   from "I would keep three things with you: spend, the first public release and the rule itself".
+   The sixth adds an upload to PyPI. The seventh adds the page of the panel piece that he
+   approves and the list of what blocks a pull request. Stop 4 adds a clause of a check that no
+   test proves, and stop 5 adds a key or entity change, which this design gave him already
+   (section 9).
+2. The root session alone publishes and lands, on three conditions that hold at the top head of the
+   piece, which in a run is one pull request or one stack. He was told "One Opus session takes each
+   from plan to landing". The root passes `--accept-diff` with the sha of the dry run it checked,
+   which the design and the code call the sha the owner accepts. Under the standing go that is his
+   acceptance, given once, of a diff that the plan lists and that changes no key and no entity.
+3. A question that a plan or a build would have asked him becomes a recorded call. That covers
+   what a printed number means, and an acknowledgment of a printed total that does not add,
+   which `gpt-6.3-astra` first checks against the page. Hard rule 7 stopped for the first before,
+   and section 9 gave him the second.
+4. The second fix round runs without his go. He was told that a run stops on "a blocking Codex
+   finding still open after a second fix round". A light-track piece keeps its one round.
+5. A false sentence in a record's reason is corrected in a commit of its own that changes no
+   value, whenever it is found before the release, and Codex reads that commit. It is no fix round
+   (`docs/plans/README.md`).
+6. Each confirmed follow-up goes into `docs/followups.md` in the piece's own pull request, and he
+   picks the ones to fix from the digest.
+7. The root draws the reading sheets and names them in the digest, and a release does not wait for
+   him to check them. Decision 30 had him check each sheet before the release.
+8. The order of `docs/queue.md` is the hub's proposal.
+
+Three limits of the rule are known and not closed.
+
+- The release diff covers keys, values and entities. A change of a label, a period, a proof or a
+  reading shows in no diff, so the root compares those columns by a script of its own until
+  `datadesk release` prints them (`docs/plans/derived-period.md` met the same limit).
+- A plan gives the count of the rows a piece adds, for each dataset and edition, and not each
+  row. A count does not tell one added row from another, so the edition's gate is what holds an
+  added row.
+- A verdict carries over a rebase on an equal `git patch-id --verbatim` (`docs/plans/README.md`).
+  A patch id ignores line numbers, and in a run no person looks at the rebased head.
+
+`releases/latest.json` names a release id and no git head. Before it publishes, the root writes
+the head, the diff's sha and the release id into the pull request's text, so a new run knows
+that a piece published when the pointer names that id.
 
 ## 17. Known gaps
 

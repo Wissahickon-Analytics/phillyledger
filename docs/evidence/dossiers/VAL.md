@@ -402,7 +402,7 @@ For QCMR the hash is of the cut section PDF. The publisher hash and page are kep
 4. Build lines and lanes, or rebin a ruled grid for BiB and supplemental forms. Count tables run in a strict mode: one word per numeric cell, no joining of bare integers.
 5. Stitch only pages the parser names. Read headers into declared column roles per era.
 6. Lex each cell into a typed state: number (Decimal, with its unit and scale), dash, N/A, blank or unreadable. Keep the token. A dash becomes zero only under a rule declared per table, column role and era.
-7. Apply only word-based value rules: a declared per-column fixed scale, fused-amount separation, and page-cited reviewed cells. Never pick a digit or a word source from arithmetic.
+7. Apply only word-based value rules: a declared per-column fixed scale, fused-amount separation, and page-cited reviewed cells. Never pick a digit or a word source from arithmetic. Decision 52 changes this for a scanned cell alone: a sum may choose among the values that readers read from the page, or settle a glyph that a reader left open (design section 16.6).
 8. Declare checks per table and era: row sums, column sums, same-label rollups and cross-table equalities, each with a rounding increment or exact. Counts are exact.
 9. Match failures to acknowledgments keyed by file hash, page, check id, row label, column role and the residual as a decimal string. An unused acknowledgment fails the release.
 10. Write each value with hash, page, box, word ids, source, method and review id.

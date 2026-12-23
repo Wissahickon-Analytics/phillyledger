@@ -28,7 +28,8 @@ ones a run or a quote confirms.
 3. If the script stops because `codex` is missing, the tree is dirty, or no `gov-budget-data`
    sits beside the folder that holds the repository's `.git`, which is the main checkout in this
    repository, report that in one line and go on. Never install Codex or change its
-   configuration.
+   configuration. In a run under the standing go (`CLAUDE.md`), report it and wait instead: no
+   pull request lands there without Codex's report.
 
 ## Confirm each finding
 
@@ -46,7 +47,8 @@ Every other one is a follow-up. Codex labels each finding, and its label is a le
 
 - **Plan review.** Revise the plan for each kept finding, or write why you
   disagree under a `## Codex review` heading at the end of the plan. Show the owner the kept
-  findings with the revised plan before the build starts.
+  findings with the revised plan before the build starts. In a run under the standing go
+  (`CLAUDE.md`) the build starts at once, and the pull request's text carries the kept findings.
 - **Pull request review.** Give the findings that block to one fresh `pstack:poteto-agent` on
   the feature model, with each finding, its evidence, and the original brief. That is the pull
   request's one fix round. Tell it that a fix for a false sentence cuts the sentence, or
@@ -56,7 +58,9 @@ Every other one is a follow-up. Codex labels each finding, and its label is a le
   head and, on the full track, `fix N <reviewed-head>`. The light track has no fix review.
 - **Fix review.** Rules 1, 3 and 4 alone block in a fix diff. A finding under rule 2 found
   there is the first of the follow-ups, and a false sentence there is a follow-up. A finding
-  that blocks goes to the owner. So does any second round. Do not start one without his go.
+  that blocks goes to the owner. So does any second round. Do not start one without his go. In
+  a run under the standing go the second round starts at once on the full track, for a finding
+  under rule 2 as well, Codex reads its diff, and a finding that blocks after it stops the run.
 - List the follow-ups under `## Follow-ups` in the pull request's text.
 - Add a short summary to the pull request's `## Verification` section: each Codex report's path
   and commit, the findings fixed, and the findings dropped with the reason for each.
