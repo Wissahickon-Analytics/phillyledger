@@ -1262,13 +1262,8 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     (design section 8.3), and the confirming readings that hold one did not change.
 - **What the 43 signed cells leave** (December 21, 2026, decision 49,
   `docs/plans/signed-scan-cells.md`). The owner signed P09, P42 and P44 later that day (decision
-  50).
-  - Three cells of FY2008 Q1's Table O-3 keep their null readings, since a 6, an 8 or a 9 of that
-    scan is in doubt and no sum proves them: P40, Office of Homeless Services' Class 100 actual of
-    FY 07 (Textract 6,828,986), P41, Prisons' overtime actual of FY 07 (24,600,109), and P48,
-    Streets' Sanitation overtime actual of FY 07 (5,722,009). The blind reader that read the
-    controls misread a 6 as an 8 once on that scan (fact 10 of the plan). They are in batch 2 of the
-    review.
+  50). The follow-up on P40, P41 and P48 of FY2008 Q1's Table O-3 is closed: he signed them on
+  December 22, 2026 (decision 54), and the sums that read them pass.
   - Two cells of FY2008 Q2's Table O-2 wait with that gate (decision 48) and are in batch 2: P07,
     City Treasurer's projection against adopted (Textract `.`), and P08, Human Relations
     Commission's projection against adopted (`+`). Each crop prints a 0.

@@ -1511,11 +1511,12 @@ built.
 95. **The decimals test of shape 2 and the declared columns of shape 3.** They let a correction
     that keeps its digits go without a sum, and the owner was not asked about them. A passing
     `BLOCK` check of bound 0 reads 21 of the 24 such cells all the same, and none reads P45, P46
-    or P47.
+    or P47. Since December 23, 2026 (decision 54) one reads P45 and one reads P46, so 23 of the 24.
 
 96. **A confusable alone.** A correction may read a `B`, a `D` or a `Q` that stands alone as
     the digit it stands for with no sum. Decision 34 covered a lone `O` in a plain reading. P05,
-    P11, P14 and P45 read so, and no passing check reads P45.
+    P11, P14 and P45 read so, and no passing check reads P45. Since December 23, 2026 (decision 54)
+    `departments_add_up` of TOTAL GENERAL FUND's Overtime under `actual_fy1` passes and reads it.
 
 97. **The words of the manifest note** on corrected rows, which every release with one prints:
     "Rows whose value a named reader read on the page in place of the scan's words, so printed
@@ -1529,9 +1530,9 @@ built.
 
 99. **Call 42 stands for the point forms the owner did not see.** Every point form among the 51
     proposals is a signed cell now, and the eight he did not sign print no point in a comma's
-    place. Twelve null readings of O-2 and O-3 in FY2008 Q1 and Q2 still hold a point form, such
-    as Pension's year-to-date actual `382.387.999` on FY2008 Q1's Table O-2, and each stays a
-    null reading.
+    place. Eight null readings of O-2 in FY2008 Q1 and Q2 still hold a point form, such as
+    Pension's year-to-date actual `382.387.999` on FY2008 Q1's Table O-2, and each stays a null
+    reading. Four more, of FY2008 Q1's Table O-3, are corrections since decision 54.
 
 ### 5. Calls of the FY2008 cash cells (decision 50)
 
@@ -1632,7 +1633,8 @@ the release.
     refuses a cell for either. P40's sum, TOTAL GENERAL FUND's Class 100 Total, has no value in 3
     cells beside it. P41 and P48 are in one sum, TOTAL GENERAL FUND's Overtime, which has no value
     in 9 cells: these two, 6 other parts and the total. He was told "no sum reads them", and the
-    hub found otherwise on December 22, 2026, after his yes.
+    hub found otherwise on December 22, 2026, after his yes. Since December 23, 2026 (decision 54)
+    the three hold readings he signed, and both sums pass.
 
 119. **No exact sum reads an untested cell**, so the rule serves the tables whose sums are
     rounded, the cash tables today.
@@ -1706,7 +1708,7 @@ entry 141 is what section 16.6 adds to the five lines he saw.
     since no sum reads them": one exact sum reads each, and misses an operand
     (`docs/plans/untested-readings.md`). "In six, the blind read saw a 6 as an 8 or the reverse",
     of seven flagged cells of Table O-3 of FY2008 Q1: that holds for four, F012, F013, F032 and
-    F035 (`docs/plans/fy2008-q1-o3-cells.md`, on the branch `step-08/p-o3-fy2008-q1`). A107's 27.6
+    F035 (`docs/plans/fy2008-q1-o3-cells.md`). A107's 27.6
     is "a value no reader read from the ink", and of A020, A060, A102 and A109 "No reader on file
     read it from the ink alone": entry 131 gives the reads that show otherwise. A fifth figure, "10
     of the 39", could not be reproduced (the row of decision 52).
@@ -1752,6 +1754,32 @@ entry 141 is what section 16.6 adds to the five lines he saw.
      "every cell publishes with a grade", and the rule changes no gate, so an edition that another
      finding holds stays held.
 
+### 8. Calls of the 45 cells of Table O-3 of FY2008 Q1 (decision 54)
+
+A run under the standing go built `docs/plans/fy2008-q1-o3-cells.md`, which lists each of these.
+The owner may overturn any of them.
+
+142. **Six earlier reasons are reworded**, those of P17, P20, P21, P39, P45 and P46, a choice of the
+    run. Each said that a sum "misses an operand and proves nothing", and P45 and P46 that no check
+    that reads the cell passes. The 45 let each of those sums run, and it passes, so each reason
+    loses the false sentence and names the sum and the day he signed the 45. What he signed on
+    December 21 does not change.
+    `test_the_six_earlier_reasons_change_by_the_sentences_of_shape_3` holds each to its words before.
+
+143. **A reason names no later report**, a choice of the run. His sign-off rested in part on what
+    later reports print. A reason of the 45 holds Textract's text, the sums of its own edition that
+    read the cell, and his answer.
+
+144. **No reason says what the crop shows**, a choice of the run. For 38 of the 45 one of Astra's
+    reads on file leaves a glyph open or gives another text (`ink` of
+    `docs/evidence/signed/fy2008_q1_o3_cells.tsv`), and those reads are out of git. So the 38 rows
+    carry no mark of doubt. The value of each is the one he signed. Whether the panel reads a signed
+    cell again is an open question of design section 16.6.
+
+145. **F020, F021 and F032 are read by a `WARN` sum alone**, a choice of the run. Each keeps the
+    scan's digits, and the sum of its department's parts passes exactly, so its row says
+    `arithmetic`, as the release's rule gives it for any passing sum.
+
 ### The proposed corrections, and the null readings that name a number
 
 Pull requests 112 and 113 propose 51 values. Each of the 51 cells held a null reading at
@@ -1759,10 +1787,12 @@ Pull requests 112 and 113 propose 51 values. Each of the 51 cells held a null re
 published no value until the owner wrote a correction (decision 36). `proposals.tsv` in the S8-I
 sheets lists each with the old release's value. On December 21, 2026 the owner signed 43 of the
 51 (decision 49, `docs/plans/signed-scan-cells.md`), which hold 38 corrections and 5 readings of
-Textract's text now. The eight he did not sign keep their null readings: P07, P08 and P09 of
-FY2008 Q2's Table O-2, the three below that wait with that gate, and P40, P41, P42, P44 and P48
+Textract's text now. The eight he did not sign that day kept their null readings: P07, P08 and P09
+of FY2008 Q2's Table O-2, the three below that wait with that gate, and P40, P41, P42, P44 and P48
 of FY2008 Q1's Table O-3, five of the 13 that no check proves, each on a 6, an 8 or a 9 in
-doubt. The counts below are those of pull requests 112 and 113.
+doubt. As of December 23, 2026, P09, P42 and P44 have values since decision 50, P40, P41 and P48
+have them since decision 54, and P07 and P08 alone keep a null reading. The counts below are those
+of pull requests 112 and 113.
 
 - **Table O-2, 13 cells of S8-G** (follow-up 5 of pull request 112). Ten are a letter or mark read
   for a printed 0 (`,`, `t`, `t`, `D`, `,`, `.`, `+`, `,`, `a`, `Q`), which decision 34 allows only
