@@ -4,6 +4,8 @@ No function here calls a model. `batches_command` prints the line of each call, 
 session runs it, and `collect_command` takes what its log holds (docs/plans/panel-readings.md,
 shapes 3, 4 and 11). The pictures are drawn one page at a time. `score_command` and
 `decide_command` stop when a read is missing, so no page and no record rests on part of the reads.
+Each command reads the checkout as `before_the_panel` gives it, so it finds the same cells before
+and after the panel's records are written.
 """
 
 from collections import defaultdict
@@ -32,6 +34,7 @@ from datadesk.core.ocr import OCR_DPI
 from datadesk.core.panel.cells import (
     PageAt,
     PanelScans,
+    before_the_panel,
     examples,
     panel_scans,
     rule_cells,
@@ -114,6 +117,7 @@ class Collected:
 
 def read_scans(deps: Deps, repo: RepoSnapshot, score: frozenset[CellName]) -> PanelScans:
     """Parse every scan of the index, and no other file, and find what the panel needs in them."""
+    repo = before_the_panel(repo)
     scans = tuple(v for v in repo.index.versions if scanned_pages(repo, v))
     return panel_scans(run_parse(deps, replace(repo, index=ArchiveIndex(scans))), repo, score)
 
@@ -378,6 +382,7 @@ def score_command(deps: Deps, repo: RepoSnapshot, root: Path) -> str:
     """
     panel = root / PANEL_PATH
     _refuse_a_missing_file(panel)
+    repo = before_the_panel(repo)
     cells, batch = decided_panel(panel, check_all(run_parse(deps, repo), repo), repo)
     if (pick := choose_thresholds(cells)) != THRESHOLDS:
         raise PanelStopped(f"the setting half picks {pick}, and the rule decides at {THRESHOLDS}")
@@ -394,6 +399,7 @@ def decide_command(deps: Deps, repo: RepoSnapshot, root: Path) -> str:
     """
     panel = root / PANEL_PATH
     _refuse_a_missing_file(panel)
+    repo = before_the_panel(repo)
     _, batch = decided_panel(panel, check_all(run_parse(deps, repo), repo), repo)
     readings = [reading for file in repo.records.files for reading in file.readings]
     return render_panel(batch, readings)

@@ -6,14 +6,14 @@ digits. None of them is a word of a cell that the panel reads.
 """
 
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from decimal import Decimal
 from enum import StrEnum
 
 from checkedtables.cells import Amount, Cell, Reading, Unreadable
 from checkedtables.columns import ColumnSpec
 from checkedtables.kinds import SourceKind
-from checkedtables.records import CellReading
+from checkedtables.records import CellReading, PanelReading, ReviewedReading
 from checkedtables.refs import Box, Sha256
 from checkedtables.table import Column, Row, Table
 from checkedtables.words import Page, Word
@@ -23,7 +23,7 @@ from datadesk.core.context import ParsedDocument, RepoSnapshot
 from datadesk.core.domain import DocumentVersion
 from datadesk.core.ocr import OcrPage, ocr_pages
 from datadesk.core.panel.reads import CellName, PanelCell
-from datadesk.core.records import Turn, records_for
+from datadesk.core.records import RepoRecords, Turn, records_for
 from datadesk.core.tables.catalog import entry
 
 CLEAR = 99
@@ -147,6 +147,37 @@ def panel_scans(
     }
     shown = {at: tuple(words) for at, words in clear.items()}
     return PanelScans(tuple(every), tuple(first), shown, turns, columns)
+
+
+def before_the_panel(repo: RepoSnapshot) -> RepoSnapshot:
+    """Return the checkout with each panel record as the null reading whose place and id it took.
+
+    `rule_cells` leaves out a cell that takes its value from a record. So from the checkout as it
+    stands, the rule would find no first batch once its own records are in, and the page that the
+    owner approved by its sha256 could not be built again. Every panel command and every test that
+    rebuilds the page or the records starts here.
+    """
+    files = tuple(
+        replace(file, readings=tuple(_unread(each) for each in file.readings))
+        for file in repo.records.files
+    )
+    return replace(repo, records=RepoRecords(files))
+
+
+def _unread(record: CellReading) -> CellReading:
+    if not isinstance(record, PanelReading):
+        return record
+    return ReviewedReading(
+        record.id,
+        record.doc_sha256,
+        record.table,
+        record.page,
+        record.box,
+        SourceKind.OCR,
+        record.seen,
+        None,
+        record.reason,
+    )
 
 
 def rule_cells(edition: CheckedEdition, spec: DatasetSpec) -> tuple[PanelCell, ...]:
