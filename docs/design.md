@@ -6209,7 +6209,8 @@ that sets them apart. A difference passes only when a cell line or a rule holds 
 are in `resolved/<table>.tsv`, in the precedent's fields with the row key and the column in place of
 the entity and its qualifier, and their kinds are the precedent's five. In these tables `corrected`
 is a cell whose value a named reader's record gives: a correction, a signed reading (decision 50,
-shape 6 of `docs/plans/fy2008-cash.md`) or an untested reading (decision 51). The rules are in
+shape 6 of `docs/plans/fy2008-cash.md`) or an untested reading (decision 51), or whose value the
+panel rule gives where it is not the old release's (decision 52). The rules are in
 `resolved/qcmr_rules.tsv`, one line for each cause that would run to hundreds of cell lines. Each
 names its table, its editions, rows and columns as patterns. A rule's kind is one of thirteen. Five
 say where the cells are: `same_report` (the old edition is another archived report, so its keys move

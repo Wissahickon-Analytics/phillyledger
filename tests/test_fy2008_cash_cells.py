@@ -29,16 +29,18 @@ from tests.test_qcmr_names import (
     gated,
     glyph_texts,
     notes,
+    panel,
     repo,
 )
 from tests.test_signed_cells import checks_of, reads, signed_records, value_of, with_cell
 
 from checkedtables.cells import Amount, Reading
 from checkedtables.checks.engine import FailureKey, Outcome, Result, run_checks
-from checkedtables.kinds import SourceKind
+from checkedtables.kinds import Grade, SourceKind
 from checkedtables.records import (
     CellReading,
     CorrectedReading,
+    PanelReading,
     ReviewedReading,
     UntestedReading,
     correction_keeps_digits,
@@ -58,6 +60,7 @@ from datadesk.core.tables.catalog import entry
 REPO = Path(__file__).parents[1]
 RECORDS = REPO / "packages/datadesk/src/datadesk/data/records/qcmr"
 CELLS = REPO / "docs/evidence/signed/fy2008_cash_cells.tsv"
+FIRST_BATCH = REPO / "docs/evidence/panel/first_batch.tsv"
 CELLS_SHA256 = "d47c9661967c3ac41adb6e79518e84de8241b88fde5625bbc0333de912735969"
 QUESTION = (
     "Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five "
@@ -89,14 +92,13 @@ UNTESTED = {
     A107: (FY2008_Q2, "27.0", "27.6"),
     MAY: (FY2008_Q2, "17.8", "17.6"),
 }
-UNCHECKED = {"A015"}
 ACKNOWLEDGED = {"A112", "A115", "A154"}
 # The sha256 of where each null reading of the 167 stood at 69ad904, and of each records file's
 # text at 12f0be8 less the 167 and the untested cells. The first file's holds the 45 records and
 # the six reasons of docs/plans/fy2008-q1-o3-cells.md too.
 PLACES = "cb878532ae8b1c36876467e50edf90d025cbad569ba771bf411536bd61ff7dae"
 REST = {
-    Q1: "818beb270541c8fb107a0b7ece6401077af0f326594508f61089af6bf9a0907f",
+    Q1: "b7ae54b988724e1b03102a06c39488185dd666584d033f3e97edbc71cb09e47e",
     Q2: "6e3e12d7973f080c73e242ce51faadcc93d352dd50074697be21041f990abbe4",
 }
 MILLIONS = Decimal(1_000_000)
@@ -189,12 +191,22 @@ def test_each_signed_record_stands_where_its_null_reading_stood() -> None:
     assert sha256(text.encode()).hexdigest() == PLACES
 
 
-def test_the_three_open_cells_keep_their_null_readings() -> None:
-    records = signed_records()
+def panel_records() -> dict[str, PanelReading]:
+    return {
+        reading.id: reading
+        for file in repo().records.files
+        for reading in file.readings
+        if isinstance(reading, PanelReading)
+    }
+
+
+def test_the_three_cells_he_left_blank_take_the_panel_s_records() -> None:
+    records = panel_records()
+    assert set(OPEN.values()) <= records.keys()
+    assert not set(OPEN.values()) & signed_records().keys()
     for sheet, record in OPEN.items():
-        _, found = records[record]
-        assert isinstance(found, ReviewedReading), sheet
-        assert found.reading is None, sheet
+        assert records[record].grade is Grade.UNCERTAIN, sheet
+        assert len(records[record].others) == 1, sheet
 
 
 def test_the_two_cells_that_waited_are_untested_readings() -> None:
@@ -278,6 +290,14 @@ def result_of(results: Iterable[Result], check: str, row: str, column: str) -> R
     return found
 
 
+LEANS_ON_NONE = {
+    Reading.CORRECTED,
+    Reading.UNTESTED,
+    Reading.PANEL_PROVEN,
+    Reading.PANEL_UNCERTAIN,
+}
+
+
 def test_each_correction_is_proven_by_the_sum_the_list_names() -> None:
     proven = set()
     for edition in checked().values():
@@ -299,7 +319,7 @@ def test_each_correction_is_proven_by_the_sum_the_list_names() -> None:
             read = {
                 each
                 for each in cells_read(result)
-                if each in held and held[each].reading in (Reading.CORRECTED, Reading.UNTESTED)
+                if each in held and held[each].reading in LEANS_ON_NONE
             }
             assert read == {place}, sheet
             seen = seen_value(cell)
@@ -598,7 +618,9 @@ DATASETS = (OBLIGATIONS, PERSONAL_SERVICES, QCMR_CASH)
 @cache
 def release() -> ReleasePlanned:
     datasets = tuple(spec for spec in repo().catalog.datasets if spec.id in DATASETS)
-    return planned(plan_release(inputs(checked().values(), datasets=datasets, notes=notes())))
+    return planned(
+        plan_release(inputs(checked().values(), datasets=datasets, notes=notes(), panel=panel()))
+    )
 
 
 def rows_files() -> tuple[tuple[ReleaseRow, ...], ...]:
@@ -644,11 +666,11 @@ def test_the_rows_of_the_signed_cells_carry_their_proof() -> None:
     for rows in rows_files():
         found = rows_by_record(rows)
         proofs = {sheet: found[cell.record_id].proof for sheet, cell in released_cells().items()}
-        assert {sheet for sheet, proof in proofs.items() if proof is Proof.UNCHECKED} == UNCHECKED
+        assert Proof.UNCHECKED not in proofs.values()
         assert {sheet for sheet, proof in proofs.items() if proof is Proof.ACKNOWLEDGED} == (
             ACKNOWLEDGED
         )
-        assert Counter(proofs.values())[Proof.ARITHMETIC] == 162
+        assert Counter(proofs.values())[Proof.ARITHMETIC] == 163
 
 
 def test_the_rows_of_the_untested_cells_carry_their_mark() -> None:
@@ -664,13 +686,26 @@ def test_the_rows_of_the_untested_cells_carry_their_mark() -> None:
             assert row.check_ids == f"{column},months_add_to_total", record
 
 
-def test_the_three_open_cells_are_null_rows() -> None:
+def test_the_three_cells_he_left_blank_publish_what_the_first_batch_lists() -> None:
+    lines = DictReader(FIRST_BATCH.read_text(encoding="utf-8").splitlines(), delimiter="\t")
+    listed = {
+        (each["table"], each["row_key"], each["column"], each["field"]): each for each in lines
+    }
+    assert sum(field == "value" for *_, field in listed) == len(OPEN)
+    records = panel_records()
     for rows in rows_files():
         found = rows_by_record(rows)
         for sheet, record in OPEN.items():
-            assert found[record].value is None, sheet
-            assert found[record].reading is Reading.REVIEWED, sheet
-            assert found[record].printed, sheet
+            row = found[record]
+            at = (row.table, row.row_key, row.column)
+            value, reading = listed[(*at, "value")], listed[(*at, "reading")]
+            assert value["before"] == "", sheet
+            assert row.value == Decimal(value["after"]), sheet
+            assert row.value == value_of(records[record].reading) * MILLIONS, sheet
+            assert (reading["before"], reading["after"]) == ("reviewed", row.reading), sheet
+            assert row.reading is Reading.PANEL_UNCERTAIN, sheet
+            assert row.printed == records[record].seen, sheet
+            assert (row.proof, row.ack_ids) == (Proof.UNCHECKED, ""), sheet
 
 
 def test_table_o2_of_fy2008_q2_releases_no_row() -> None:
@@ -679,11 +714,12 @@ def test_table_o2_of_fy2008_q2_releases_no_row() -> None:
         assert {row.table for row in rows} == {*CASH, PERSONAL_SERVICES}
 
 
-def test_the_notes_of_the_cash_tables_count_their_null_corrected_and_untested_rows() -> None:
+def test_the_notes_of_the_cash_tables_count_their_null_corrected_untested_and_panel_rows() -> None:
     held = {dataset.id: dataset.notes for dataset in manifest_of(release()).datasets}
     for rows in rows_files():
         cash = [row for row in rows if row.dataset == QCMR_CASH]
-        assert {row.review_id for row in cash if row.value is None and row.review_id} == set(
+        assert not [row for row in cash if row.value is None and row.review_id]
+        assert {row.review_id for row in cash if row.reading is Reading.PANEL_UNCERTAIN} == set(
             OPEN.values()
         )
         assert {row.review_id for row in cash if row.reading is Reading.CORRECTED} == {

@@ -65,6 +65,7 @@ from checkedtables.lines import page_lines
 from checkedtables.records import (
     CellReading,
     CorrectedReading,
+    PanelReading,
     ReviewedReading,
     UntestedReading,
 )
@@ -284,21 +285,22 @@ def test_a_crop_that_misses_its_cell_is_refused() -> None:
 
 # P1's lines and rules of the three QCMR tables (shape 18 of docs/plans/step-08.md).
 LINE_KINDS = {
-    "null_reading": 5,
-    "corrected": 22,
+    "null_reading": 2,
+    "corrected": 23,
     "old_misread": 90,
     "same_value": 8,
     "withheld": 11,
 }
 LINE_READERS = {
     "agent haiku 2026-12-20": 117,
-    "agent opus 2026-12-20": 18,
+    "agent opus 2026-12-20": 16,
     "agent astra 2026-12-22": 1,
 }
 OPUS_EDITIONS = frozenset({"qcmr:2007-09-30:none", "qcmr:2007-12-31:none"})
-# The sha256 of the key, old text, new text, read and reader of the 25 lines of the signed cells
-# that shape 6 of docs/plans/fy2008-cash.md keeps, at 69ad904.
-BLIND_READS = "451c91d1c95edebb65a8fdf6938190f5a61b4d720027d8ad6667abf4d308f32d"
+# The sha256 of the key, old text, new text, read and reader of 23 of the 25 lines of the signed
+# cells that shape 6 of docs/plans/fy2008-cash.md keeps, at 69ad904. A013 and A063 have none, since
+# the panel gives them the old release's number.
+BLIND_READS = "b1ae9ea8bc439d74753dd56bfbe2cfdab64ec37138f83a6f3a3e29c270767fde"
 RULE_KINDS = {
     "old_lacks",
     "ours_lacks",
@@ -339,13 +341,14 @@ def null_readings() -> dict[str, ReviewedReading]:
 
 
 def named_values() -> dict[str, CellReading]:
-    """The records whose value a named reader gives: a correction, an untested or signed reading."""
+    """The records that give a value in place of OCR's: a named reader's, or the panel's."""
     signed = {cell.record_id for cell in recorded().values()}
     return {
         reading.id: reading
         for file in qcmr_repo().records.files
         for reading in file.readings
-        if isinstance(reading, CorrectedReading | UntestedReading) or reading.id in signed
+        if isinstance(reading, CorrectedReading | UntestedReading | PanelReading)
+        or reading.id in signed
     }
 
 
@@ -499,7 +502,7 @@ def test_the_lines_of_the_signed_cells_keep_their_blind_reads() -> None:
         for line in cell_lines().values()
         if line.review in signed
     )
-    assert len(reads) == 25
+    assert len(reads) == 23
     text = "".join("\t".join(each) + "\n" for each in reads)
     assert sha256(text.encode()).hexdigest() == BLIND_READS
 

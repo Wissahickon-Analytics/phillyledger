@@ -59,13 +59,14 @@ PANEL = REPO / PANEL_PATH
 FY2008 = ("qcmr:2007-09-30:none", "qcmr:2007-12-31:none")
 PINNED = {
     "clauses_before.md": "c5aacab2314f1b0b5a3808e64b2cd15dff50d9153a0a858f450584d654058b09",
+    "first_batch.tsv": "09056fe1aaad510ccd548888f8a84e6a01223228531aa63a8d6c1f83522b9129",
     "prompt.md": "46f3b9a1208f214d168e2c5b3046f34b54a99057d0feba6a1ac76e16805a995d",
     "reads/astra.tsv": "66b54aebeb1e2601d1267447f3991893178f4b570c65254e87f9190c13921023",
     "reads/ink.tsv": "5ac9ff17aa4f77828eb4f41f3eab039615f3b74e8702667bf024cb35a9df0955",
     "reads/opus.tsv": "ca48fe1559487738ef76af7cb72df7c777fba3e5c6528e7c41a9ce835f614f54",
     "reads/sol.tsv": "02381650c4b5e6c1111ff6c6e41af5774d1222b3cb2f26e9945b59c06c83ba5d",
     "runs.tsv": "b6854ca44a292d079bc8a374475d9ea7dd7d7c94048a2d3ccb52d5fd6491e711",
-    "scores.md": "c53d4982ef419fb191661d4529e42957c27649accba9aaf957e678093c896a42",
+    "scores.md": "ce0cc514e882680af5007afd12ed12855fb9da019280d8c0a76996868d0768bf",
     "score_cells.tsv": "8f014d7849a99053548fb8cb4417a46511e1bd1e74189246b9e0a5ab2930d46e",
 }
 FIRST_BATCH = {

@@ -326,7 +326,7 @@ UNSIGNED = {
 # readings. The first file's holds the 84 records of docs/plans/fy2008-cash.md and the 45 of
 # docs/plans/fy2008-q1-o3-cells.md too.
 REST = {
-    "qcmr_2007_09_30": "fc71567d8e6b9c2f0cfa2a1e067b5d9349af6a73799d7e6b208c34d90b40bc0a",
+    "qcmr_2007_09_30": "a86e94fec6a84af082f79b39342991525d28242d1590d20bce0168f524e3b601",
     "qcmr_2008_12_31": "87bb91a37b8c64f9f8308a88324e45783d0e9945eb3622c38c4d3cf5dbee89ff",
     "qcmr_2009_06_30": "a2b670b952f5d359bdb429e5d2241005dd7473ebc387334447a4d8322d61fcab",
     "qcmr_2009_09_30": "91f6cc943f315f11f88cf10db648557e0e299d5bb45ba971be8f4dec15b0fb55",

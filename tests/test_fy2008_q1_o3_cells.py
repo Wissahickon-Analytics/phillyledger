@@ -131,7 +131,7 @@ CHANGES_A_DIGIT = {
 # The sha of the diff that the 45 make, from fact 7 of docs/plans/fy2008-q1-o3-cells.md.
 DIFF_SHA256 = "c36ad48d4d5ae195deeb9f817af82880695022f577f89804c9fea8afb8c31412"
 # The sha256 of the records file at f09d0e1 less the 45 and less the reasons of the six.
-REST = "cbe908d8b04d9bf9e16da595d4febbe393eb85209ffadbe443ad18873b2316db"
+REST = "28101d0a7e5c8f3d42e58510924f2ee012c5b8a5eedf20fed65d475bdba9bfd4"
 # The six reasons at f09d0e1 that say a sum misses an operand which the 45 give.
 REASONS = {
     "P17": (
