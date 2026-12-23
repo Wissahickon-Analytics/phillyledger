@@ -126,8 +126,7 @@ section 16.6 says more than he saw.
    its value. An exact `BLOCK` pass whose every other cell is sure reads 5,146 hard cells that
    have no correction. The value of 4,685 is one digit, and in 4,422 that digit is a 0. So the
    sample takes every one of the 461 whose value has two or more digits, 75 of the lone digits,
-   and the 64 cells with a correction that an exact `BLOCK` pass reads, where the scan misread
-   and a sum proves it (`split.py`).
+   and the 64 cells with a correction that an exact `BLOCK` pass reads (`split.py`).
 3. **Another report.** For 499 of those 5,210 cells another edition prints the same figure from a
    text layer or from words at or over the floor (shape 7). In 498 every such edition prints the
    proven value. In one, an edition prints 520 for a proven 524. 134 of the 600 have one: two or

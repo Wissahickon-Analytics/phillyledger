@@ -4,7 +4,7 @@
 
 ## The 600 scored cells
 
-OCR misread each `misread` cell, and a record corrects it. In each other cell OCR read a word under the confidence floor, or a record gives the value. A `number` has several digits and a `digit` has one. The groups named for a year hold cells of `qcmr:2007-09-30:none` and `qcmr:2007-12-31:none`.
+A correction gives the value of each `misread` cell. In each other cell OCR read a word under the confidence floor, or a record gives the value. A `number` has several digits and a `digit` has one. The groups named for a year hold cells of `qcmr:2007-09-30:none` and `qcmr:2007-12-31:none`.
 
 The cells were chosen because they are hard and a sum proves them. They are not a random sample, so no count here is a rate for all scanned cells. They were split into two halves before any model read one.
 
@@ -50,7 +50,7 @@ The cells were chosen because they are hard and a sum proves them. They are not 
 
 ## The thresholds
 
-The rule grades a cell `agreed` when one candidate alone has support: enough other reports print it, or every read that the setting asks gives it. A cell that is neither `agreed` nor `proven` is `uncertain`.
+The rule grades a cell `agreed` when one candidate alone has support and no sum that reads the cell fails with it. A candidate has support when enough other reports print it, or when every read that the setting asks gives it. A cell that is neither `agreed` nor `proven` is `uncertain`.
 
 Each of the 32 settings ran on the first half of the cells. The tables by reader, by grade and by pair of digits leave that half out. The pick has the fewest wrong `agreed` cells, then the most cells whose candidates hold the proven value, then the most `agreed` cells, and then it is the strictest. The table lists the settings from the strictest. The pick is `models` for the reads, 2 for the reports and `open_3` for the classifier. With it 0 of 195 `agreed` cells are wrong, and the candidates of 300 cells hold the proven value.
 

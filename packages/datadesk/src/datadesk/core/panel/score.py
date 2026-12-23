@@ -13,6 +13,7 @@ from itertools import product
 from re import compile
 
 from checkedtables.records import CellReading, CorrectedReading, UntestedReading
+from checkedtables.refs import Sha256
 from datadesk.core.panel.cells import Half, ScoreCell, Stratum, column_of, record_reads
 from datadesk.core.panel.ink import NO_INK_READ, VOTERS, number_in, render_votes
 from datadesk.core.panel.reads import MODELS, RUNS, CellName, PanelCell, Reader
@@ -37,6 +38,7 @@ from datadesk.core.panel.rule import (
     write_reason,
 )
 from datadesk.core.records import RepoRecords
+from datadesk.core.tables.catalog import entry
 
 SETTINGS = tuple(
     Thresholds(agreed, reports, ink)
@@ -249,9 +251,9 @@ def _sample(drawn: Sequence[ScoreCell]) -> str:
     total = ("all", *(sum(each.half is half for each in drawn) for half in Half))
     return _text(
         f"## The {len(drawn)} scored cells",
-        "OCR misread each `misread` cell, and a record corrects it. In each other cell OCR read a"
-        " word under the confidence floor, or a record gives the value. A `number` has several"
-        f" digits and a `digit` has one. The groups named for a year hold cells of"
+        "A correction gives the value of each `misread` cell. In each other cell OCR read a word"
+        " under the confidence floor, or a record gives the value. A `number` has several digits"
+        " and a `digit` has one. The groups named for a year hold cells of"
         f" {_coded(named) or 'no edition'}.",
         "The cells were chosen because they are hard and a sum proves them. They are not a random"
         " sample, so no count here is a rate for all scanned cells. They were split into two halves"
@@ -270,9 +272,10 @@ def _thresholds(tallies: Sequence[Tally]) -> str:
     opening = [ink for ink in InkUse if ink not in (InkUse.RANK, InkUse.BEST)]
     return _text(
         "## The thresholds",
-        "The rule grades a cell `agreed` when one candidate alone has support: enough other reports"
-        " print it, or every read that the setting asks gives it. A cell that is neither `agreed`"
-        " nor `proven` is `uncertain`.",
+        "The rule grades a cell `agreed` when one candidate alone has support and no sum that reads"
+        " the cell fails with it. A candidate has support when enough other reports print it, or"
+        " when every read that the setting asks gives it. A cell that is neither `agreed` nor"
+        " `proven` is `uncertain`.",
         f"Each of the {len(tallies)} settings ran on the first half of the cells. The tables by"
         " reader, by grade and by pair of digits leave that half out. The pick has the fewest wrong"
         " `agreed` cells, then the most cells whose candidates hold the proven value, then the most"
@@ -413,10 +416,11 @@ def _same_wrong(cells: Sequence[ReadCell]) -> str:
                 times = f"{len(gave)} of {len(reads.models)}"
                 wrong = (each.score.value, found.value, times, votes, cell.seen)
                 rows.append((_cell(cell), each.score.half, *wrong))
+    misled = len({name for name, *_ in rows})
     header = ("Cell", "Half", "Proven", "Wrong", "Reads that gave it", "Classifier's votes", "OCR")
     return _text(
         "## The same wrong value from every model",
-        f"In {len(rows)} of the {len(cells)} cells of both halves every model gave one same wrong"
+        f"In {misled} of the {len(cells)} cells of both halves every model gave one same wrong"
         " value, in one of its reads or more, with no digit left open. The classifier's votes stand"
         " glyph by glyph.",
         *([_table(header, rows)] if rows else []),
@@ -508,6 +512,7 @@ def _first_batch(batch: Sequence[Decision], records: RepoRecords) -> str:
         for own in owner_readings(records)
         if (own.doc_sha256, own.table) in files and (found := _ASKED.search(own.reason))
     )
+    held = {_edition(own) for own in batch if isinstance(own, Decided) and failing_blocks(own)}
     said = [
         f'The owner left them blank. On {day} he was asked "{question}" and answered "{answer}".'
         for day, question, answer in asked
@@ -523,6 +528,11 @@ def _first_batch(batch: Sequence[Decision], records: RepoRecords) -> str:
                 "A `BLOCK` sum that fails with the value holds the edition at its earlier rows:"
                 f" {', '.join(failing)}."
             )
+        elif _edition(own) in held:
+            said.append(
+                "No `BLOCK` sum fails with the value. One fails with another cell of its edition,"
+                " so this value is not published."
+            )
         else:
             said.append(
                 "No `BLOCK` sum fails with the value. After his yes the release would publish"
@@ -534,6 +544,11 @@ def _first_batch(batch: Sequence[Decision], records: RepoRecords) -> str:
         " Each is blank today in an edition that passes its gate.",
         *said,
     )
+
+
+def _edition(own: Decision) -> tuple[Sha256, str]:
+    """Name the edition whose gate holds a cell by its file and its table's dataset."""
+    return own.cell.name.doc_sha256, entry(_table_of(own.cell.name)).dataset
 
 
 def _table_of(name: CellName) -> str:

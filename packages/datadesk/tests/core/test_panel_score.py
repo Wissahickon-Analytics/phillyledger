@@ -1,11 +1,12 @@
 import ast
 import inspect
 from collections.abc import Sequence
+from dataclasses import replace
 from datetime import date
 from decimal import Decimal
 from functools import partial
 from itertools import count
-from re import search
+from re import findall, search
 
 import pytest
 from hypothesis import given
@@ -280,6 +281,14 @@ def test_the_page_lists_a_wrong_value_that_every_model_gave_with_the_votes() -> 
     }
 
 
+def test_a_cell_with_two_wrong_values_from_every_model_is_one_cell_and_two_rows() -> None:
+    twice = one(Half.SCORE, "5", ("6", "8"), place=17)
+    lines = lines_of(page_of(extra=[twice]), "The same wrong value from every model")
+    assert "In 3 of the 10 cells of both halves" in " ".join(lines)
+    wrong = [line.split("|")[4].strip() for line in lines if "line=l17" in line]
+    assert wrong == ["6", "8"]
+
+
 def test_the_page_answers_the_four_open_things_with_the_run_s_counts() -> None:
     page = page_of()
     things = "What the design left open"
@@ -319,8 +328,13 @@ def test_the_page_lists_each_signed_cell_that_the_rule_reads_otherwise() -> None
     ]
 
 
-def in_batch(value: str, *outcomes: tuple[str, Outcome, Severity]) -> Decision:
-    cell = PanelCell(CellName(SHA, CASH, "grid=revenue|line=sales_tax", "m04"), 71, BOX, value)
+SALES_TAX = CellName(SHA, CASH, "grid=revenue|line=sales_tax", "m04")
+
+
+def in_batch(
+    value: str, *outcomes: tuple[str, Outcome, Severity], name: CellName = SALES_TAX
+) -> Decision:
+    cell = PanelCell(name, 71, BOX, value)
     given = reads([value])
     found = candidates(glyphs_of(cell, given, InkUse.RANK), column_of(cell.name))
     root = RowKey.of(line="root")
@@ -370,6 +384,21 @@ def test_the_page_shows_the_first_batch_and_the_sum_that_would_hold_it() -> None
     assert "lines_add_up of line=root in m04" in open_things
     empty = NoCandidate(passes.cell, reads(NOTHING))
     assert "stays blank" in " ".join(lines_of(page_of([empty], records), batch))
+
+
+def test_a_sum_that_fails_with_one_cell_holds_every_cell_of_its_edition_and_no_other() -> None:
+    passing = ("adds_up", Outcome.PASS, Severity.BLOCK)
+    batch = [
+        in_batch("23.6", ("adds_up", Outcome.FAIL, Severity.BLOCK)),
+        in_batch("11.8", passing, name=replace(SALES_TAX, column="m05")),
+        in_batch("3.6", passing, name=CellName(SHA, "qcmr_cash_expense", "grid=expense", "m10")),
+        in_batch("512", passing, name=CellName(SHA, "qcmr_obligations", "dept=d", "adopted")),
+        in_batch("4.1", passing, name=replace(SALES_TAX, doc_sha256=Sha256("b" * 64))),
+    ]
+    page = page_of(batch)
+    assert findall(r"would publish ([\d.]+),", page) == ["512", "4.1"]
+    assert page.count("One fails with another cell of its edition") == 2
+    assert findall(r"would publish ([\d.]+),", page_of(batch[1:])) == ["11.8", "3.6", "512", "4.1"]
 
 
 def test_the_page_asks_one_question_and_shows_no_rewritten_clause() -> None:

@@ -6826,7 +6826,7 @@ lines counted the same way: `cells.py` 52 lines, `lex.py` 277, `records.py` 278,
 | `core/panel/ink.py` | the digit classifier: `KnownDigit`, `count_votes`, `GlyphVotes`, `InkRead`, `ink_text`, `number_in`, and the votes as text | 74 |
 | `core/panel/cells.py` | `rule_cells`, `ScoreCell`, `PanelScans`, `panel_scans`, `clear_words`, `examples`, `column_of`, `record_reads` | 143 |
 | `core/panel/rule.py` | the panel rule: `CellReads`, `Thresholds`, `Candidate`, `candidates`, `try_candidates`, `other_reports`, `Grade`, `Decision`, `decide`, `decide_cells`, `write_reason`, `render_panel` | 377 |
-| `core/panel/score.py` | `SETTINGS`, `ReadCell`, `tally_settings`, `choose_thresholds` and `score_page`, the page the owner approves | 428 |
+| `core/panel/score.py` | `SETTINGS`, `ReadCell`, `tally_settings`, `choose_thresholds` and `score_page`, the page the owner approves | 440 |
 | `core/release/rows.py` | `ReleaseRow`, `BoundBy`, `EntityStatus`, `DERIVED`, `DERIVED_DEFINITION`, `to_release_rows` | 180 |
 | `core/release/proof.py` | `Proof`, `CellProof`, `ProofMap`, `proof_of` | 110 |
 | `core/release/provenance.py` | `verify_cell_provenance` | 90 |
@@ -6902,7 +6902,7 @@ loaders it holds, gave up the same 97 (`docs/deviations/step-07.md`). `shell/loa
 was counted when it landed at S7-G, with 197 lines, and added to the totals, since no estimate
 held it. `core/tables/common.py` was counted when it landed at BH-C, with 59 lines, and added to
 the totals. The five modules of `core/panel/`, `shell/loaders/panel.py` and `shell/run_panel.py`
-were counted when they landed, with 1,789 lines, and added to the totals. `supp_common.py` keeps
+were counted when they landed, with 1,801 lines, and added to the totals. `supp_common.py` keeps
 its 180, since its estimate never gave `link_departments` a share of its own.
 
 ### 12.4 Totals
@@ -6911,8 +6911,8 @@ its 180, since its estimate never gave `link_departments` a share of its own.
 |---|---:|---:|
 | `checkedtables` | 24 | 3,785 |
 | `phillyledger` | 8 | 840 |
-| `datadesk` (core 9,306, shell 2,999) | 89 | 12,305 |
-| **Grand total** | **121** | **16,930** |
+| `datadesk` (core 9,318, shell 2,999) | 89 | 12,317 |
+| **Grand total** | **121** | **16,942** |
 | QSMR, added in build step 14 | 13 | 1,290 |
 | Grand total with the QSMR | 127 | 16,431 |
 
@@ -7988,9 +7988,10 @@ and changes no gate, so an edition whose gate fails for another reason stays hel
    `docs/deviations/step-08.md`).
 8. The scores. Before the rule decides a cell, the panel reads 600 scanned cells whose digits an
    exact sum already proves, and the rule gets no sum of any of them. They are the 64 cells whose
-   digits OCR misread, the 461 other hard cells of two or more digits and 75 of one digit, where a
-   hard cell has a word under the floor or its value from a record. They are no random sample of
-   the scanned cells. The plan split them in two, stratum by stratum, before any read. Code tries
+   value a correction gives, the 461 other hard cells of two or more digits and 75 of one digit,
+   where a hard cell has a word under the floor or its value from a record. They are no random
+   sample of the scanned cells.
+   The plan split them in two, stratum by stratum, before any read. Code tries
    32 settings on one half: which reads `agreed` asks, how many other reports it asks, and what the
    classifier may do. It picks the one with the fewest wrong `agreed` cells, then the most cells
    whose candidates hold the proven value, then the most `agreed` cells, then the strictest. The
