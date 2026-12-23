@@ -26,7 +26,7 @@ number, and its list of files lacks this one. A run revises the plan for the thr
 build, and Codex reads the revision.
 
 Pull request 121, the untested readings of decision 51, is not in the queue. It was built before
-the standing go, and its release and its landing wait for his word in its own session. Piece 1
-builds on it.
+the standing go, and it landed on December 22, 2026 with release `2026.12.24`, each on his word.
+Piece 1 builds on it.
 
 Step 13 is not in the queue. It holds the first public release, which is his.
