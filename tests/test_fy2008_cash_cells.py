@@ -26,6 +26,7 @@ from tests.test_qcmr_names import (
     PERSONAL_SERVICES,
     cell_lines,
     document_of,
+    edition_rows,
     gated,
     glyph_texts,
     notes,
@@ -34,7 +35,7 @@ from tests.test_qcmr_names import (
 )
 from tests.test_signed_cells import checks_of, reads, signed_records, value_of, with_cell
 
-from checkedtables.cells import Amount, Reading
+from checkedtables.cells import Amount, Cell, Reading, Unreadable
 from checkedtables.checks.engine import FailureKey, Outcome, Result, run_checks
 from checkedtables.kinds import Grade, SourceKind
 from checkedtables.records import (
@@ -607,6 +608,15 @@ def test_the_gate_of_table_o2_of_fy2008_q2_stops_as_before_less_one_finding() ->
     assert gate.covered == ()
 
 
+def with_open_cells_accepted(table: Table) -> Table:
+    def accepted(cell: Cell) -> Cell:
+        is_open = isinstance(cell, Unreadable) and cell.accepted_by is None
+        return replace(cell, accepted_by="a_null_reading") if is_open else cell
+
+    rows = tuple(replace(row, cells=tuple(map(accepted, row.cells))) for row in table.rows)
+    return replace(table, rows=rows)
+
+
 def test_the_headings_of_fy2008_q2_read_as_their_other_pages_print_them() -> None:
     years = {OBLIGATIONS: r"FISCAL YEAR (\d{4})", PERSONAL_SERVICES: r"FY (\d\d)"}
     printed = {OBLIGATIONS: ["2008"], PERSONAL_SERVICES: ["05", "06", "07"]}
@@ -641,7 +651,8 @@ def test_the_headings_of_fy2008_q2_read_as_their_other_pages_print_them() -> Non
         31: {"projection_vs_target": "Departmental Projection (Over) Under Targot Budget"},
     }
     for table, pages in ((OBLIGATIONS, range(20, 22)), (PERSONAL_SERVICES, range(22, 33))):
-        result = document_of(table, FY2008_Q2).result
+        document = document_of(table, FY2008_Q2)
+        result = document.result
         assert isinstance(result, Parsed), result
         assert "heading_mismatch" not in {finding.code for finding in result.findings}
         (built,), (cut,) = result.tables, result.cuts
@@ -652,6 +663,10 @@ def test_the_headings_of_fy2008_q2_read_as_their_other_pages_print_them() -> Non
             read = captions[table] | misread_by_ocr.get(page.number, {})
             assert dict(page.binding.captions) == read, page.number
         assert {column.name: column.caption for column in built.columns} == captions[table]
+        accepted = replace(result, tables=(with_open_cells_accepted(built),))
+        (edition,) = gated([replace(document, result=accepted)])
+        released = {(row.column, row.caption_printed) for row in edition_rows(edition, {})}
+        assert released == set(captions[table].items())
 
 
 DATASETS = (OBLIGATIONS, PERSONAL_SERVICES, QCMR_CASH)
