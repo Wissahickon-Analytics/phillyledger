@@ -6,6 +6,7 @@ each line that is none.
 """
 
 from collections.abc import Callable, Collection, Iterable, Sequence
+from dataclasses import astuple
 from datetime import date
 from decimal import Decimal, InvalidOperation
 from types import MappingProxyType
@@ -16,6 +17,7 @@ from datadesk.core.context import Refused
 from datadesk.core.panel.cells import BatchCell, BatchKind, Half, ScoreCell, Stratum
 from datadesk.core.panel.ink import InkRead, parse_votes, render_votes
 from datadesk.core.panel.reads import Call, CellName, PanelCell, PanelRead, Reader
+from datadesk.core.panel.sums import SumCheck
 from datadesk.core.release.plan import Approval
 from phillyledger.manifest import Sha256 as ManifestSha256
 
@@ -25,6 +27,7 @@ CALLS = "runs.tsv"
 INK_READS = "reads/ink.tsv"
 SCORES = "scores.md"
 APPROVAL = "approval.tsv"
+SUM_CHECKS = "sum_checks.tsv"
 READS = MappingProxyType({reader: f"reads/{reader}.tsv" for reader in Reader})
 
 _NAME = "doc_sha256\ttable\trow_key\tcolumn"
@@ -33,7 +36,9 @@ _BATCH_HEADER = f"batch\tkind\t{_NAME}\tpage\tbox\tseen\tbefore\tother_reports"
 _READ_HEADER = f"{_NAME}\trun\tread"
 _INK_HEADER = f"{_NAME}\tvotes"
 _CALL_HEADER = "reader\trun\tmodel\tbatch\tread_on\tprompt_sha256"
+_SUM_HEADER = f"{_NAME}\theld\tsums\tread\tcall\tread_on\tprompt_sha256"
 _APPROVAL_HEADER = "approved_on\tpage_sha256\twords"
+_BETWEEN_SUMS = "; "
 
 
 def load_score_cells(text: str) -> tuple[ScoreCell, ...] | Refused:
@@ -85,6 +90,11 @@ def load_calls(text: str) -> tuple[Call, ...] | Refused:
     )
 
 
+def load_sum_checks(text: str) -> tuple[SumCheck, ...] | Refused:
+    """Read ``sum_checks.tsv``, whose lines each hold what the check said of one operand."""
+    return _records(SUM_CHECKS, text, _SUM_HEADER, _sum_check, lambda each: each.cell)
+
+
 def load_approval(text: str) -> Approval | Refused:
     """Read ``approval.tsv``, whose one line is the owner's yes to the score page.
 
@@ -123,6 +133,46 @@ def render_calls(calls: Iterable[Call]) -> str:
     )
 
 
+def render_batch_cells(cells: Iterable[BatchCell]) -> str:
+    """Return ``batch_cells.tsv``, its cells in the order given."""
+    return _file(
+        _BATCH_HEADER,
+        (
+            (
+                str(each.batch),
+                each.kind,
+                *_parts(each.cell.name),
+                str(each.cell.page),
+                ",".join(f"{side:.2f}" for side in astuple(each.cell.box)),
+                each.cell.seen,
+                each.before or "",
+                "|".join(f"{report}={value}" for report, value in each.other_reports),
+            )
+            for each in cells
+        ),
+    )
+
+
+def render_sum_checks(checks: Iterable[SumCheck]) -> str:
+    """Return ``sum_checks.tsv``, its lines by cell."""
+    ordered = sorted(checks, key=lambda each: each.cell)
+    return _file(
+        _SUM_HEADER,
+        (
+            (
+                *_parts(c.cell),
+                str(c.held),
+                _BETWEEN_SUMS.join(c.sums),
+                c.read,
+                str(c.call),
+                c.read_on.isoformat(),
+                c.prompt_sha256,
+            )
+            for c in ordered
+        ),
+    )
+
+
 def _score_cell(fields: Sequence[str]) -> ScoreCell:
     stratum, half, edition, *name, page, box, seen, value, others, order = fields
     cell = PanelCell(_name(name), _whole(page), _box(box), seen)
@@ -147,6 +197,13 @@ def _call(fields: Sequence[str]) -> Call:
     reader, run, model, batch, read_on, prompt = fields
     day = date.fromisoformat(read_on)
     return Call(Reader(reader), _whole(run), model, _whole(batch), day, Sha256(prompt))
+
+
+def _sum_check(fields: Sequence[str]) -> SumCheck:
+    *name, held, sums, read, call, read_on, prompt = fields
+    day = date.fromisoformat(read_on)
+    own = tuple(sums.split(_BETWEEN_SUMS))
+    return SumCheck(_name(name), Decimal(held), own, read, _whole(call), day, Sha256(prompt))
 
 
 def _approval(fields: Sequence[str]) -> Approval:

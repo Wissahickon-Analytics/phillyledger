@@ -607,7 +607,7 @@ def test_a_collect_that_stops_writes_no_file(
         collect_command(root, folder, sessions)
     assert held_files(root) == before
     sol.unlink()
-    write = run_panel._write
+    write = run_panel.write_file
 
     def stops_at_runs(target: Path, text: str) -> None:
         if target.name == "runs.tsv":
@@ -615,7 +615,7 @@ def test_a_collect_that_stops_writes_no_file(
         write(target, text)
 
     with monkeypatch.context() as patched:
-        patched.setattr(run_panel, "_write", stops_at_runs)
+        patched.setattr(run_panel, "write_file", stops_at_runs)
         with pytest.raises(OSError, match="disk"):
             collect_command(root, folder, sessions)
     assert not (root / PANEL_PATH / "runs.tsv").exists()

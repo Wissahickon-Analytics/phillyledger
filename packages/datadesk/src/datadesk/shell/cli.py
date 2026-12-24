@@ -97,6 +97,7 @@ from datadesk.shell.run_parse import (
     run_parse,
 )
 from datadesk.shell.run_release import StagingCorrupted, load_previous_release, run_release
+from datadesk.shell.run_sums import sums_command
 from datadesk.shell.settings import (
     MissingSettings,
     Settings,
@@ -886,8 +887,23 @@ def score() -> None:
 
 @panel.command()
 def decide() -> None:
-    """Print the record of each cell of the first batch as the rule decides it. Write no file."""
+    """Print the record of each cell of the last batch as the rule decides it. Write no file."""
     _print_of_the_panel(decide_command)
+
+
+@panel.command()
+def sums(
+    folder: Annotated[
+        Path, typer.Argument(help="a folder outside the checkout, for the images and then the logs")
+    ],
+) -> None:
+    """Draw each operand of a sum that still fails, then say from the logs what becomes of it."""
+
+    def command(deps: Deps, repo: RepoSnapshot, root: Path) -> str:
+        lines = sums_command(deps, repo, root, folder, Path.home() / _CODEX_SESSIONS)
+        return "".join(f"{line}\n" for line in lines)
+
+    _print_of_the_panel(command)
 
 
 def _print_of_the_panel(command: Callable[[Deps, RepoSnapshot, Path], str]) -> None:

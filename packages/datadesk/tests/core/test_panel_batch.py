@@ -59,9 +59,12 @@ def key(name: str, table: str = O2) -> RowKey:
 
 
 def edition(
-    rows: Mapping[str, Printed], parents: Mapping[str, str] | None = None, table: str = O2
+    rows: Mapping[str, Printed],
+    parents: Mapping[str, str] | None = None,
+    table: str = O2,
+    sha: Sha256 = SHA,
 ) -> CheckedEdition:
-    version = DocumentVersion(SHA, EditionKey("qcmr", Q2), "1", (), "title", Q2, None)
+    version = DocumentVersion(sha, EditionKey("qcmr", Q2), "1", (), "title", Q2, None)
     words: list[Word] = []
     columns = tuple(dict.fromkeys(name for cells in rows.values() for name in cells))
 
@@ -69,7 +72,7 @@ def edition(
         if not text:
             return Blank()
         faint = text.endswith("?")
-        shown, ref = text.removesuffix("?"), WordRef(SHA, 1, len(words))
+        shown, ref = text.removesuffix("?"), WordRef(sha, 1, len(words))
         box = Box(len(words), 0, len(words) + 1, 1)
         words.append(Word(ref, shown, box, None, None, 80.0 if faint else 99.0))
         if not shown.lstrip("-").isdigit():
@@ -88,15 +91,15 @@ def edition(
     )
     names = tuple(Column(name, ValueKind.MONEY, name, True) for name in columns)
     era = entry(table).eras[0]
-    made = Table(TableId(table), SHA, era.name, (1,), names, built)
+    made = Table(TableId(table), sha, era.name, (1,), names, built)
     binding = Binding(era.name, (), 0.0)
     cut = CutPages(era, binding, (CutPage(1, SourceKind.OCR, (), binding, (), ()),), ())
-    page = Page(SHA, 1, 612, 792, 0, WordSource(SourceKind.OCR, "a test"), tuple(words))
+    page = Page(sha, 1, 612, 792, 0, WordSource(SourceKind.OCR, "a test"), tuple(words))
     parsed = ParsedDocument(
-        version, table, Document(SHA, (page,)), Parsed((made,), (cut,), (), frozenset())
+        version, table, Document(sha, (page,)), Parsed((made,), (cut,), (), frozenset())
     )
     report = run_checks((made,), declared_checks((parsed,), Q2))
-    gate = match_acknowledgments(report, (), frozenset({SHA}))
+    gate = match_acknowledgments(report, (), frozenset({sha}))
     return CheckedEdition(table, version, (parsed,), report, gate)
 
 

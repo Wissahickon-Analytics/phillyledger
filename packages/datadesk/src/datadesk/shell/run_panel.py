@@ -122,6 +122,7 @@ _SMALL = 0.6
 _BROKEN = 0.95
 _BEARING = 0.15
 _LOW = 0.95
+_NONE_HELD: Mapping[CellName, str] = MappingProxyType({})
 _MARKS = MappingProxyType({",": 0.5, ".": 0.5, "-": 0.6, "(": 0.6, ")": 0.6})
 
 
@@ -174,10 +175,10 @@ def _lacking(parsed: Sequence[ParsedDocument]) -> list[str]:
     return [f"{edition} page {number}" for edition, number in sorted(pages)]
 
 
-def _cells(panel: Path) -> tuple[tuple[ScoreCell, ...], tuple[BatchCell, ...]]:
+def panel_cells(panel: Path) -> tuple[tuple[ScoreCell, ...], tuple[BatchCell, ...]]:
     """Read the two lists of cells that the panel reads: the scored ones, and those of a batch."""
-    score = _loaded(load_score_cells((panel / SCORE_CELLS).read_text(encoding="utf-8")))
-    return score, _loaded(load_batch_cells((panel / BATCH_CELLS).read_text(encoding="utf-8")))
+    score = loaded(load_score_cells((panel / SCORE_CELLS).read_text(encoding="utf-8")))
+    return score, loaded(load_batch_cells((panel / BATCH_CELLS).read_text(encoding="utf-8")))
 
 
 def batches_command(deps: Deps, repo: RepoSnapshot, root: Path, folder: Path) -> tuple[str, ...]:
@@ -193,13 +194,10 @@ def batches_command(deps: Deps, repo: RepoSnapshot, root: Path, folder: Path) ->
         When `folder` is inside `root` or holds a file, a file of the panel cannot be read, or the
         archive lacks an envelope (`read_scans`).
     """
-    if folder.resolve().is_relative_to(root.resolve()):
-        raise PanelStopped(f"{folder} is inside the checkout, and a reader must not be")
-    if folder.exists() and any(folder.iterdir()):
-        raise PanelStopped(f"{folder} is not empty, and each draw goes in a folder of its own")
+    refuse_a_used_folder(root, folder)
     panel = root / PANEL_PATH
     made = {(call.reader, call.run, call.batch) for call in _calls(panel)}
-    scored, cells = _cells(panel)
+    scored, cells = panel_cells(panel)
     score = [each.cell for each in scored]
     last = max(each.batch for each in cells)
     calls = [call for run in RUNS for call in calls_of(score, cells, last, run)]
@@ -211,10 +209,18 @@ def batches_command(deps: Deps, repo: RepoSnapshot, root: Path, folder: Path) ->
     ]
     scans = read_scans(deps, repo, score, cells, last)
     prompt = (panel / PROMPT).read_bytes()
-    _write(folder / KEY, _key(calls))
+    write_file(folder / KEY, _key(calls))
     wanted = tuple(dict.fromkeys(call for _, call in lacking))
     write_batches(deps.store, deps.pdf, scans, wanted, prompt, folder)
     return tuple(call_line(reader, call, prompt, folder.resolve()) for reader, call in lacking)
+
+
+def refuse_a_used_folder(root: Path, folder: Path) -> None:
+    """Stop a draw into a folder that is inside the checkout or that holds a file."""
+    if folder.resolve().is_relative_to(root.resolve()):
+        raise PanelStopped(f"{folder} is inside the checkout, and a reader must not be")
+    if folder.exists() and any(folder.iterdir()):
+        raise PanelStopped(f"{folder} is not empty, and each draw goes in a folder of its own")
 
 
 def write_batches(
@@ -224,8 +230,12 @@ def write_batches(
     batches: Sequence[Batch],
     prompt: bytes,
     folder: Path,
+    held: Mapping[CellName, str] = _NONE_HELD,
 ) -> None:
-    """Write one folder for each batch, with an image under each number and the prompt alone."""
+    """Write one folder for each batch, with an image under each number and the prompt alone.
+
+    An image shows a cell's text of `held` beside its number. No blind read is given one.
+    """
     places: dict[PageAt, list[tuple[Path, str, PanelCell]]] = defaultdict(list)
     for batch in batches:
         own = folder / batch_folder(batch.run, batch.number, prompt)
@@ -236,7 +246,8 @@ def write_batches(
     for at, page in _drawn(store, pdf, scans.turns, places):
         shown = examples(scans.clear[at])
         for own, number, cell in places[at]:
-            image = panel_image(number, page, cell.box, shown, OCR_DPI)
+            caption = "  ".join(filter(None, (number, held.get(cell.name))))
+            image = panel_image(caption, page, cell.box, shown, OCR_DPI)
             (own / f"{number}.png").write_bytes(image)
 
 
@@ -296,7 +307,7 @@ def call_line(reader: Reader, batch: Batch, prompt: bytes, folder: Path) -> str:
             )
         case _:
             assert_never(reader)
-    log = folder / _log_name(reader, batch.run, batch.number)
+    log = folder / log_name(reader, batch.run, batch.number)
     place = quote(str(folder / batch_folder(batch.run, batch.number, prompt)))
     return f"(cd {place} && {call} < {PROMPT} > {quote(str(log))})"
 
@@ -324,33 +335,25 @@ def collect_command(root: Path, folder: Path, sessions: Path) -> Collected:
     refused: list[tuple[str, str]] = []
     for reader in Reader:
         for run, number in sorted(key):
-            log = folder / _log_name(reader, run, number)
+            log = folder / log_name(reader, run, number)
             if (reader, run, number) in made or not log.exists():
                 continue
             names = key[run, number]
-            place = folder / batch_folder(run, number, prompt)
-            if not place.is_dir():
-                refused.append((log.name, "the draw has no folder of this prompt"))
-                continue
-            if (place / PROMPT).read_bytes() != prompt:
-                refused.append((log.name, "the batch holds another prompt"))
-                continue
-            model = model_of(reader, run, number)
-            answer = _answered(reader, log, place.resolve(), numbers(len(names)), sessions, model)
+            answer = answer_of(reader, run, number, len(names), prompt, folder, sessions)
             if isinstance(answer, CallRefused):
                 refused.append((log.name, answer.why))
                 continue
             day = date.fromtimestamp(log.stat().st_mtime)
             sha = Sha256(sha256(prompt).hexdigest())
-            taken.append(Call(reader, run, model, number, day, sha))
+            taken.append(Call(reader, run, model_of(reader, run, number), number, day, sha))
             reads[reader] += (
                 PanelRead(name, run, text) for name, text in zip(names, answer, strict=True)
             )
     files = {panel / READS[reader]: _joined(panel, reader, new) for reader, new in reads.items()}
     for path, text in files.items():
-        _write(path, text)
+        write_file(path, text)
     if taken:
-        _write(panel / CALLS, render_calls((*calls, *taken)))
+        write_file(panel / CALLS, render_calls((*calls, *taken)))
     return Collected(tuple(taken), tuple(refused))
 
 
@@ -361,7 +364,7 @@ def _joined(panel: Path, reader: Reader, new: Sequence[PanelRead]) -> str:
     before it wrote that file, and the call is now taken again.
     """
     text = _text_of(panel / READS[reader])
-    held = _loaded(load_reads(reader, text, None)) if text else ()
+    held = loaded(load_reads(reader, text, None)) if text else ()
     again = {(each.cell, each.run) for each in new}
     return render_reads((*(each for each in held if (each.cell, each.run) not in again), *new))
 
@@ -378,14 +381,14 @@ def ink_command(deps: Deps, repo: RepoSnapshot, root: Path) -> Path:
         When a file of the panel cannot be read, or the archive lacks an envelope (`read_scans`).
     """
     panel = root / PANEL_PATH
-    scored, cells = _cells(panel)
+    scored, cells = panel_cells(panel)
     score = [each.cell for each in scored]
     found: list[InkRead] = []
     for batch in range(1, max(each.batch for each in cells) + 1):
         scans = read_scans(deps, repo, score, cells, batch)
         found += ink_reads(deps.store, deps.pdf, scans, cells_read(score, cells, batch))
     target = panel / INK_READS
-    _write(target, render_ink_reads(found))
+    write_file(target, render_ink_reads(found))
     return target
 
 
@@ -398,7 +401,7 @@ def panel_reads(panel: Path, cells: Sequence[PanelCell]) -> dict[PanelCell, Cell
         When a reader lacks one of its reads of a cell. It names each such reader. Also when a file
         holds a line of a cell that is no score cell and in no batch.
     """
-    score, batches = _cells(panel)
+    score, batches = panel_cells(panel)
     return _reads_of(panel, cells, {each.cell.name for each in (*score, *batches)})
 
 
@@ -411,7 +414,7 @@ def _reads_of(
     lacking = []
     for reader in Reader:
         text = _text_of(panel / READS[reader])
-        every = _loaded(load_reads(reader, text, known)) if text else ()
+        every = loaded(load_reads(reader, text, known)) if text else ()
         reads = [each for each in every if each.cell in names]
         for each in reads:
             texts[each.cell][ModelRun(reader, each.run)] = each.text
@@ -419,7 +422,7 @@ def _reads_of(
             lacking.append(f"{MODELS[reader]} lacks {missing}")
     text = _text_of(panel / INK_READS)
     votes = {
-        each.cell: each.glyphs for each in (_loaded(load_ink_reads(text, known)) if text else ())
+        each.cell: each.glyphs for each in (loaded(load_ink_reads(text, known)) if text else ())
     }
     if missing := len(names - votes.keys()):
         lacking.append(f"the digit classifier lacks {missing}")
@@ -440,7 +443,7 @@ def scored_cells(panel: Path) -> tuple[ReadCell, ...]:
     PanelStopped
         When a file of the panel cannot be read, or `panel_reads` finds a read missing.
     """
-    score, _ = _cells(panel)
+    score, _ = panel_cells(panel)
     reads = panel_reads(panel, [each.cell for each in score])
     return tuple(ReadCell(each, reads[each.cell]) for each in score)
 
@@ -459,7 +462,7 @@ def decided_panel(
     PanelStopped
         When a file of the panel cannot be read, or `panel_reads` finds a read missing.
     """
-    own = [each for each in _cells(panel)[1] if each.batch == batch]
+    own = [each for each in panel_cells(panel)[1] if each.batch == batch]
     reads = panel_reads(panel, [each.cell for each in own])
     found = []
     for edition in checked:
@@ -493,7 +496,7 @@ def score_command(deps: Deps, repo: RepoSnapshot, root: Path) -> str:
     clauses = panel_clauses(root)
     cells = scored_cells(panel)
     _refuse_another_pick(cells)
-    repo = before_the_panel(repo, _cells(panel)[1], 1)
+    repo = before_the_panel(repo, panel_cells(panel)[1], 1)
     first = decided_panel(panel, check_all(run_parse(deps, repo), repo), 1)
     batch = [decision for _, decided in first for decision in decided.decisions]
     return score_page(cells, batch, repo.records, clauses)
@@ -526,7 +529,7 @@ def panel_notes(panel: Path, records: RepoRecords) -> PanelNotes | None:
     if not any(each.grade is Grade.UNCERTAIN for each in own):
         return None
     _refuse_a_missing_file(panel)
-    score = _loaded(load_score_cells((panel / SCORE_CELLS).read_text(encoding="utf-8")))
+    score = loaded(load_score_cells((panel / SCORE_CELLS).read_text(encoding="utf-8")))
     reads = _reads_of(panel, [each.cell for each in score], None)
     cells = [ReadCell(each, reads[each.cell]) for each in score]
     _refuse_another_pick(cells)
@@ -580,7 +583,7 @@ def decide_command(deps: Deps, repo: RepoSnapshot, root: Path) -> str:
         for reading in file.readings
         if reading.reading is not None and not isinstance(reading, PanelReading)
     ]
-    cells = _cells(panel)[1]
+    cells = panel_cells(panel)[1]
     last = max(each.batch for each in cells)
     repo = before_the_panel(repo, cells, last)
     decided = [
@@ -789,6 +792,23 @@ def _grid(crop: Image.Image, piece: _Piece) -> int:
     return int(black, 2)
 
 
+def answer_of(
+    reader: Reader, run: int, batch: int, count: int, prompt: bytes, folder: Path, sessions: Path
+) -> tuple[str, ...] | CallRefused:
+    """Return the read of each of the `count` numbers of one call, or why the call is refused.
+
+    `folder` holds the batch folders and the logs of a draw. The batch folder must hold `prompt`.
+    """
+    place = folder / batch_folder(run, batch, prompt)
+    if not place.is_dir():
+        return CallRefused("the draw has no folder of this prompt")
+    if (place / PROMPT).read_bytes() != prompt:
+        return CallRefused("the batch holds another prompt")
+    log = folder / log_name(reader, run, batch)
+    model = model_of(reader, run, batch)
+    return _answered(reader, log, place.resolve(), numbers(count), sessions, model)
+
+
 def _answered(
     reader: Reader, log: Path, folder: Path, named: Sequence[str], sessions: Path, model: str
 ) -> tuple[str, ...] | CallRefused:
@@ -827,16 +847,17 @@ def _answered(
             assert_never(answer)
 
 
-def _log_name(reader: Reader, run: int, batch: int) -> str:
+def log_name(reader: Reader, run: int, batch: int) -> str:
+    """Return the name of a call's log, such as ``astra_r1_b01.jsonl``."""
     return f"{reader}_{batch_name(run, batch)}.jsonl"
 
 
 def _calls(panel: Path) -> tuple[Call, ...]:
     path = panel / CALLS
-    return _loaded(load_calls(path.read_text(encoding="utf-8"))) if path.exists() else ()
+    return loaded(load_calls(path.read_text(encoding="utf-8"))) if path.exists() else ()
 
 
-def _loaded[T](records: tuple[T, ...] | Refused) -> tuple[T, ...]:
+def loaded[T](records: tuple[T, ...] | Refused) -> tuple[T, ...]:
     """Return a loader's records, or stop the command with each of its findings."""
     match records:
         case Refused(findings=findings):
@@ -848,7 +869,7 @@ def _loaded[T](records: tuple[T, ...] | Refused) -> tuple[T, ...]:
             assert_never(records)
 
 
-def _write(target: Path, text: str) -> None:
+def write_file(target: Path, text: str) -> None:
     """Write a file through a temporary one with a fixed name in its folder."""
     target.parent.mkdir(parents=True, exist_ok=True)
     written = target.with_name(f".{target.name}.tmp")

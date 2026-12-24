@@ -1,0 +1,256 @@
+import json
+from collections.abc import Callable, Mapping
+from dataclasses import replace
+from hashlib import sha256
+from pathlib import Path
+
+import pytest
+from packages.datadesk.tests.core.test_check_run import REPO
+from packages.datadesk.tests.core.test_panel_batch import (
+    O2,
+    TOTAL,
+    batch_cell,
+    edition,
+    key,
+)
+from packages.datadesk.tests.core.test_panel_sums import SPEC
+from packages.datadesk.tests.shell.fakes import DictCache
+from packages.datadesk.tests.shell.test_panel_commands import (
+    SCORE_HEADER,
+    PagePdf,
+    codex_log,
+    page,
+    session,
+    store,
+)
+from packages.datadesk.tests.shell.test_panel_commands import SHA as SCAN
+
+from checkedtables.kinds import SourceKind
+from checkedtables.refs import Box
+from checkedtables.words import Page, Word
+from datadesk.core.catalog import SourceCatalog
+from datadesk.core.checks.run import CheckedEdition, check_all
+from datadesk.core.context import ParsedDocument, RepoSnapshot
+from datadesk.core.domain import ArchiveIndex
+from datadesk.core.panel.cells import BatchKind, examples
+from datadesk.core.panel.reads import ANSWER_HEADER, Batch, CellName, Reader, plan_batches
+from datadesk.core.panel.sums import HeldOperand, unread_operands
+from datadesk.core.records import RecordsFile, RepoRecords, TablePages, Turn, WordSourcePlan
+from datadesk.shell import run_sums
+from datadesk.shell.loaders.panel import (
+    BATCH_CELLS,
+    SCORE_CELLS,
+    SUM_CHECKS,
+    load_batch_cells,
+    load_sum_checks,
+    render_batch_cells,
+)
+from datadesk.shell.ports import Deps
+from datadesk.shell.report import panel_image
+from datadesk.shell.run_panel import PANEL_PATH, PanelStopped, call_line
+from datadesk.shell.run_sums import SUMS_PROMPT, sums_command
+
+PROMPT = b"Say what is printed.\n"
+ENDING = f"_{sha256(PROMPT).hexdigest()[:8]}"
+CLEAR = ("1305", "3338", "15205", "2864", "8801", "9417")
+NAMES = ("fire", "police", "water", "courts", "health", "streets")
+WRONG = ("adopted", "ytd_target", "ytd_actual")
+PRINTED = {
+    TOTAL: {"prior_actual": "40930", **dict.fromkeys(WRONG, "22")},
+    **{
+        name: {"prior_actual": figure, "adopted": str(at), "ytd_target": str(at), "ytd_actual": "2"}
+        for at, (name, figure) in enumerate(zip(NAMES, CLEAR, strict=True), 1)
+    },
+}
+
+
+def placed(sheet: Page) -> Page:
+    def at(word: Word) -> Word:
+        x, y = 40 + 80 * (word.ref.index % 4), 20 + 30 * (word.ref.index // 4)
+        ref = replace(word.ref, doc_sha256=SCAN)
+        return replace(word, ref=ref, box=Box(x, y, x + 6 * len(word.text), y + 9))
+
+    return replace(sheet, doc_sha256=SCAN, words=tuple(map(at, sheet.words)))
+
+
+def scan(printed: Mapping[str, Mapping[str, str]] = PRINTED) -> ParsedDocument:
+    (document,) = edition(printed, sha=SCAN).parsed
+    pages = tuple(map(placed, document.doc.pages))
+    return replace(document, doc=replace(document.doc, pages=pages))
+
+
+def snapshot(document: ParsedDocument) -> RepoSnapshot:
+    source = WordSourcePlan("ocr", SCAN, (), SourceKind.OCR, None, "a scan")
+    pages = TablePages("pages", SCAN, O2, 1, 1, Turn.NONE, "a scan")
+    return replace(
+        REPO,
+        catalog=SourceCatalog((), (SPEC,)),
+        index=ArchiveIndex((document.version,)),
+        records=RepoRecords((RecordsFile("qcmr_2007_12_31", (source,), (pages,)),)),
+    )
+
+
+class Desk:
+    def __init__(self, root: Path, monkeypatch: pytest.MonkeyPatch, document: ParsedDocument):
+        self.root, self.document = root / "repo", document
+        self.panel = self.root / PANEL_PATH
+        self.folder, self.sessions = root / "out", root / "sessions"
+        self.panel.mkdir(parents=True)
+        (self.panel / SUMS_PROMPT).write_bytes(PROMPT)
+        (self.panel / SCORE_CELLS).write_text(SCORE_HEADER, encoding="utf-8")
+        first = replace(batch_cell("courts", "adopted"), batch=2)
+        name = replace(first.cell.name, doc_sha256=SCAN)
+        first = replace(first, cell=replace(first.cell, name=name))
+        (self.panel / BATCH_CELLS).write_text(render_batch_cells([first]), encoding="utf-8")
+        ((sheet,),) = (document.doc.pages,)
+        self.image = page({word.box: word.text for word in sheet.words})
+        monkeypatch.setattr(run_sums, "run_parse", lambda *_: (self.document,))
+
+    def run(self) -> tuple[str, ...]:
+        deps = Deps(None, store(), PagePdf(self.image), DictCache(), None, None)
+        repo = snapshot(self.document)
+        return sums_command(deps, repo, self.root, self.folder, self.sessions)
+
+    def checked(self) -> CheckedEdition:
+        (found,) = check_all([self.document], snapshot(self.document))
+        return found
+
+    def calls(self) -> dict[Batch, dict[CellName, HeldOperand]]:
+        shown = {each.cell: each for each in unread_operands(self.checked())}
+        calls = plan_batches([*shown], 1)
+        return {call: {cell.name: shown[cell] for cell in call.cells} for call in calls}
+
+    def operands(self) -> dict[CellName, HeldOperand]:
+        return {name: each for shown in self.calls().values() for name, each in shown.items()}
+
+    def answer(self, **otherwise: str) -> None:
+        for call, shown in self.calls().items():
+            lines = [ANSWER_HEADER]
+            for image, (name, each) in zip(call.images, shown.items(), strict=True):
+                text = otherwise.get(f"{name.row_key.partition('=')[2]}_{name.column}")
+                lines.append(f"{image[:3]}\t{text or each.held}")
+            codex_log(self.folder, "astra", "\n".join(lines), f"t{call.number}", call.name)
+            place = self.folder / f"{call.name}{ENDING}"
+            session(self.sessions, f"t{call.number}", "gpt-6.3-astra", place)
+
+
+@pytest.fixture
+def desk(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Desk:
+    return Desk(tmp_path, monkeypatch, scan())
+
+
+def test_sums_draws_each_operand_with_its_held_value_and_prints_the_line_of_each_call(
+    desk: Desk,
+) -> None:
+    lines = desk.run()
+    calls = desk.calls()
+    assert [len(call.cells) for call in calls] == [19, 2]
+    assert lines == tuple(call_line(Reader.ASTRA, call, PROMPT, desk.folder) for call in calls)
+    assert all("-m gpt-6.3-astra -c model_reasoning_effort=xhigh -i 001.png" in x for x in lines)
+    assert all("codex exec --sandbox read-only" in line for line in lines)
+    ((sheet,),) = (desk.document.doc.pages,)
+    clear = examples([word for word in sheet.words if word.text in {"40930", *CLEAR}])
+    for call, shown in calls.items():
+        place = desk.folder / f"{call.name}{ENDING}"
+        assert sorted(path.name for path in place.iterdir()) == [*call.images, "prompt.md"]
+        assert (place / "prompt.md").read_bytes() == PROMPT
+        for name, each in zip(call.images, shown.values(), strict=True):
+            caption = f"{name[:3]}  our table holds {each.held:,}"
+            drawn = panel_image(caption, desk.image, each.cell.box, clear, 300)
+            assert (place / name).read_bytes() == drawn
+    assert not (desk.panel / SUM_CHECKS).exists()
+
+
+def test_the_check_is_written_once_every_log_is_in_and_the_sums_then_have_their_fate(
+    desk: Desk,
+) -> None:
+    desk.run()
+    desk.answer()
+    log = desk.folder / "astra_r1_b02.jsonl"
+    held = log.read_bytes()
+    log.unlink()
+    with pytest.raises(PanelStopped, match=r"astra_r1_b02\.jsonl: there is no log"):
+        desk.run()
+    assert not (desk.panel / SUM_CHECKS).exists()
+    codex_log(desk.folder, "astra", "", "t2", "r1_b02").write_bytes(held)
+    lines = desk.run()
+    checks = load_sum_checks((desk.panel / SUM_CHECKS).read_text(encoding="utf-8"))
+    assert isinstance(checks, tuple), checks
+    assert {(each.cell, each.held, each.sums) for each in checks} == {
+        (name, each.held, each.sums)
+        for shown in desk.calls().values()
+        for name, each in shown.items()
+    }
+    assert all(each.as_held for each in checks)
+    assert {(each.call, each.prompt_sha256) for each in checks} == {
+        (number, sha256(PROMPT).hexdigest()) for number in (1, 2)
+    }
+    (acks,) = lines
+    assert acks.startswith(f"# {O2}/qcmr_2007_12_31.toml\n[[acknowledgment]]\n")
+    assert acks.count('kind = "source_arithmetic"') == len(WRONG)
+    assert desk.run() == lines
+
+
+def tool_call(desk: Desk) -> None:
+    log = desk.folder / "astra_r1_b01.jsonl"
+    item = {"type": "item.completed", "item": {"type": "command_execution"}}
+    log.write_text(f"{json.dumps(item)}\n{log.read_text(encoding='utf-8')}", encoding="utf-8")
+
+
+def another_folder(desk: Desk) -> None:
+    session(desk.sessions, "t1", "gpt-6.3-astra", desk.folder / f"r1_b02{ENDING}")
+
+
+def another_model(desk: Desk) -> None:
+    session(desk.sessions, "t1", "gpt-6.2-sol", desk.folder / f"r1_b01{ENDING}")
+
+
+def another_prompt(desk: Desk) -> None:
+    (desk.panel / SUMS_PROMPT).write_bytes(b"Say it again.\n")
+
+
+def another_value(desk: Desk) -> None:
+    printed = {**PRINTED, TOTAL: {**PRINTED[TOTAL], "adopted": "23"}}
+    desk.document = scan(printed)
+
+
+@pytest.mark.parametrize(
+    ("change", "why"),
+    [
+        (tool_call, "the log shows the items command_execution"),
+        (another_folder, "the session is of a call in another folder"),
+        (another_model, "the session names the models gpt-6.2-sol"),
+        (another_prompt, "the draw has no folder of this prompt"),
+        (another_value, "is of other cells or other values"),
+    ],
+)
+def test_a_log_of_the_check_with_a_tool_call_is_refused(
+    desk: Desk, change: Callable[[Desk], None], why: str
+) -> None:
+    desk.run()
+    desk.answer()
+    change(desk)
+    with pytest.raises(PanelStopped, match=why):
+        desk.run()
+    assert not (desk.panel / SUM_CHECKS).exists()
+
+
+def test_what_the_check_reads_otherwise_becomes_the_third_batch(desk: Desk) -> None:
+    desk.run()
+    desk.answer(fire_adopted="7")
+    before = (desk.panel / BATCH_CELLS).read_text(encoding="utf-8")
+    (line,) = desk.run()
+    assert line == "wrote batch 3 to batch_cells.tsv. Its cells to read and decide: 1"
+    text = (desk.panel / BATCH_CELLS).read_text(encoding="utf-8")
+    assert text.startswith(before)
+    cells = load_batch_cells(text)
+    assert isinstance(cells, tuple), cells
+    *_, third = cells
+    assert (third.batch, third.kind, third.before) == (3, BatchKind.DOUBTED, None)
+    assert third.cell == desk.operands()[CellName(SCAN, O2, str(key("fire")), "adopted")].cell
+    holds, acks = desk.run()
+    assert holds == (
+        f"holds {O2} qcmr:2007-12-31:none: departments_add_up of dept={TOTAL} in adopted:"
+        " the check does not read adopted of dept=fire as held"
+    )
+    assert acks.count("[[acknowledgment]]") == 2
