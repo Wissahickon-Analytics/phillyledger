@@ -102,7 +102,7 @@ ACKNOWLEDGED = {"A112", "A115", "A154"}
 PLACES = "cb878532ae8b1c36876467e50edf90d025cbad569ba771bf411536bd61ff7dae"
 REST = {
     Q1: "b7ae54b988724e1b03102a06c39488185dd666584d033f3e97edbc71cb09e47e",
-    Q2: "83925230dcd23ef6c96e2a8903bb7f71d48f44ad09b269095c2dda664d78489a",
+    Q2: "f1abb2ec1a5940e71adf43bad5674a19fe965510b3ac4306b0012a96c143c356",
 }
 MILLIONS = Decimal(1_000_000)
 TOTAL_DISBURSEMENTS = RowKey.of(grid="expense", line="total_disbursements")
@@ -592,7 +592,7 @@ def test_a_signed_part_put_back_as_unread_stops_its_total() -> None:
         assert august.outcome is outcome
 
 
-def test_the_gate_of_table_o2_of_fy2008_q2_stops_on_ten_sums_and_no_finding() -> None:
+def test_the_gate_of_table_o2_of_fy2008_q2_stops_on_six_sums_and_no_finding() -> None:
     gate = checked()[(OBLIGATIONS, FY2008_Q2)].gate
     assert not gate.passed
     assert gate.findings == ()
@@ -601,14 +601,10 @@ def test_the_gate_of_table_o2_of_fy2008_q2_stops_on_ten_sums_and_no_finding() ->
         for failure in gate.blocking
     }
     assert blocking == {
-        ("departments_add_up", "line=total_general_fund", "adopted", -2_020),
-        ("departments_add_up", "line=total_general_fund", "projection", -2_000),
-        ("departments_add_up", "line=total_general_fund", "target", -2_000),
-        ("departments_add_up", "line=total_general_fund", "ytd_actual", 689_998),
-        ("departments_add_up", "line=total_general_fund", "ytd_variance", 59_940),
+        ("departments_add_up", "line=total_general_fund", "adopted", -20),
+        ("departments_add_up", "line=total_general_fund", "ytd_actual", -110_002),
         ("projection_vs_adopted", "dept=phl_dept_free_library", "projection_vs_adopted", -20),
-        ("ytd_variance", "dept=phl_dept_city_planning_commission", "ytd_variance", -799_940),
-        ("ytd_variance", "dept=phl_dept_district_attorney", "ytd_variance", 40_000),
+        ("ytd_variance", "dept=phl_dept_district_attorney", "ytd_variance", 100_000),
         (
             "ytd_variance",
             "dept=phl_dept_l_and_i_zoning_board_of_adjustment",

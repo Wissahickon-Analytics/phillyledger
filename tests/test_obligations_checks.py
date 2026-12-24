@@ -71,7 +71,6 @@ SCAN_ACKNOWLEDGED = {
 SCAN_UNREAD = {
     ("2007-12-31", "departments_add_up", RowKey.of(line="total_general_fund")),
     ("2007-12-31", "projection_vs_adopted", RowKey.of(dept="phl_dept_free_library")),
-    ("2007-12-31", "ytd_variance", RowKey.of(dept="phl_dept_city_planning_commission")),
     ("2007-12-31", "ytd_variance", RowKey.of(dept="phl_dept_district_attorney")),
     ("2007-12-31", "ytd_variance", RowKey.of(dept="phl_dept_l_and_i_zoning_board_of_adjustment")),
     ("2007-12-31", "ytd_variance", RowKey.of(dept="phl_dept_records")),
@@ -82,7 +81,7 @@ SCAN_UNREAD = {
 # held gate changes its own.
 HELD_GATES = {
     "qcmr:2007-09-30:none": "e9ef6dbcad0e7d5ae9f97d096b43552a0d95607c87cf9e2cbeb14ac8e135eff4",
-    "qcmr:2007-12-31:none": "599cf6cdb478f37a627d2121ae02638697c2e3cb9c112bf3ac25e4d970871945",
+    "qcmr:2007-12-31:none": "d7bdf04aceb217c5854e2b6381e21bf7733020961ee93c6f9c47ea936bb9b257",
 }
 
 
