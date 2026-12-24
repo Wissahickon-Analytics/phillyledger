@@ -861,9 +861,13 @@ def test_the_ink_file_is_the_command_s(tmp_path: Path) -> None:
     for name in (SCORE_CELLS, BATCH_CELLS):
         (tmp_path / PANEL_PATH / name).write_bytes((PANEL / name).read_bytes())
     written = ink_command(deps, with_the_second_batch_decided(), tmp_path).read_bytes()
-    held = (PANEL / INK_READS).read_bytes()
-    assert written.startswith(held)
-    assert len(written.splitlines()) == len(held.splitlines()) + 812
+    asked = cells_read([each.cell for each in score_cells()], batch_cells(), 2)
+    second = {"\t".join(astuple(cell.name)).encode() for cell in asked}
+    lines = [(line.rpartition(b"\t")[0], line) for line in written.splitlines(keepends=True)]
+    assert b"".join(line for name, line in lines if name not in second) == (
+        (PANEL / INK_READS).read_bytes()
+    )
+    assert Counter(name for name, _ in lines if name in second) == dict.fromkeys(second, 1)
 
 
 def test_ink_stops_when_an_envelope_is_missing(tmp_path: Path) -> None:

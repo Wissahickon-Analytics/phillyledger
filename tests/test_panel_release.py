@@ -212,7 +212,9 @@ def test_the_first_batch_its_page_and_its_records_are_the_same_once_the_records_
     batch = drawn_from(before)
     page = score_command(NO_STORE, before, root)
     printed = decide_command(NO_STORE, before, root)
-    assert {told(cell) for cell in batch} == {told(cell) for cell in first_batch()}
+    assert {(cell.name, told(cell)) for cell in batch} == {
+        (cell.name, told(cell)) for cell in first_batch()
+    }
     put_the_panel_in(root, printed)
     after = snapshot_of(root)
     assert len(panel_records(after)) == len(batch) == 3
