@@ -1384,6 +1384,12 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     file only after the owner's yes.
   - A `panel_proven` cell with no record raises `KeyError` in `refused_panel_readings`, so the gate
     gives no report. No parse gives such a cell.
+  - `test_the_notes_of_every_dataset_count_its_rows_in_the_new_words` of
+    `tests/test_qcmr_release_plan.py` fails at the head of pull request 126. Its helper
+    `counted_notes` does not count the panel's grades, and the cash tables now have a note on their
+    three `uncertain` rows. It reads the archive, so CI skips it. The same count with the grades
+    added agrees with the notes of all five datasets in the dry run of `2026.12.26`. Piece 3 of
+    `docs/queue.md` mends the helper before it changes a record.
   - `render_panel` raises `ValueError` for a cell that the rule gives a value and that has no null
     reading. The plan's table counts 555 of the 1,058 rule cells with no null reading. The fix comes
     before piece 3 of `docs/queue.md` writes a record.
