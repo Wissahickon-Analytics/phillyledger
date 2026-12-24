@@ -6,10 +6,10 @@ from pathlib import Path
 
 import pytest
 from tests.test_panel_batch import O2, made_up
-from tests.test_panel_reads import PANEL, batch, unread_checked
+from tests.test_panel_reads import PANEL, batch_cells, unread_checked
 from tests.test_panel_release import batches_with_reads
-from tests.test_panel_sums import made_up_checks, of_the_batches
-from tests.test_qcmr_names import fixture_checked, repo
+from tests.test_panel_sums import O3, made_up_checks, of_the_batches
+from tests.test_qcmr_names import fixture_checked, held_o3_checked, notes, repo
 
 from checkedtables.cells import Amount
 from checkedtables.kinds import Grade
@@ -138,7 +138,8 @@ def test_the_page_of_a_made_up_batch_counts_its_decisions(tmp_path: Path) -> Non
     decided = own.decided.decisions
     grades = Counter(each.grade if isinstance(each, Decided) else None for each in decided)
     counted = [grades[grade] for grade in (*Grade, None)]
-    kept = sum(each.cell.name.table == O2 for each in batch(2)) - len(decided)
+    held = [each for each in batch_cells() if each.batch > 1 and each.cell.name.table == O2]
+    kept = len(held) - len(decided)
     line = f"| `{O2}` | `qcmr:2007-12-31:none` | "
     assert line + " | ".join(map(str, (*counted, kept, 0))) + " |" in page.splitlines()
     for each in decided:
@@ -183,7 +184,7 @@ def test_the_page_names_each_call_that_another_model_answered(tmp_path: Path) ->
         " cells."
     )
     short = (
-        f"`gpt-6.1-sol` answered call {last} of run 2 in place of `gpt-6.2-sol`. It read 14 cells."
+        f"`gpt-6.1-sol` answered call {last} of run 2 in place of `gpt-6.2-sol`. It read 5 cells."
     )
     told = {}
     for name, held in {"real": calls, "planted": planted, "first": first, "own": own}.items():
@@ -204,3 +205,17 @@ def test_the_batch_page_is_rebuilt_from_the_read_files() -> None:
         assert held == {}
     else:
         assert held == {PAGE: piece_page(PANEL, repo(), fixture_checked())}
+
+
+@pytest.mark.enable_socket
+def test_the_figures_of_fy2008_q2_are_the_ones_that_other_reports_print() -> None:
+    every = (*(each for each in fixture_checked() if each.dataset != O3), *held_o3_checked())
+    own = of_the_batches(every)
+    names = frozenset(name for edition in own for name in numbers_of(edition))
+    reports = other_reports(every, notes(), names)
+    figures = [figure for edition in own for figure in other_figures(edition, reports)]
+    held = (PANEL / OTHER_FIGURES).read_text(encoding="utf-8")
+    assert render_other_figures(figures) == held
+    for edition in own:
+        witnessed = {row for row, _ in agree(edition, reports)}
+        assert {name.row_key for name in numbers_of(edition)} == witnessed, edition.dataset

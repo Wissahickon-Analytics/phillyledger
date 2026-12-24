@@ -1,0 +1,8 @@
+doc_sha256	table	row_key	column	value	other_reports
+27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182	qcmr_obligations	dept=phl_dept_finance_hero_scholarship_awards	prior_actual	26000	qcmr:2007-09-30:none=28000|qcmr:2008-03-31:none=26000|qcmr:2008-06-30:none=26000
+27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182	qcmr_obligations	dept=phl_dept_free_library	adopted	41531085	qcmr:2008-03-31:none=41531065|qcmr:2008-06-30:none=41531065
+27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182	qcmr_obligations	dept=phl_dept_procurement	prior_actual	4932621	qcmr:2007-09-30:none=4932821|qcmr:2008-03-31:none=4932621|qcmr:2008-06-30:none=4932621
+27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182	qcmr_personal_services	line=total_general_fund|metric=overtime	adopted	114924848	qcmr:2007-09-30:none=113552124|qcmr:2008-03-31:none=114924848|qcmr:2008-06-30:none=114924848
+27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182	qcmr_personal_services	line=total_general_fund|metric=positions	adopted	23978	qcmr:2007-09-30:none=23987|qcmr:2008-03-31:none=23987|qcmr:2008-06-30:none=23987
+27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182	qcmr_personal_services	metric=class_100|section=phl_dept_labor_mayors_office_of	actual_fy2	507778	qcmr:2007-09-30:none=567778|qcmr:2008-03-31:none=567778|qcmr:2008-06-30:none=567778|qcmr:2008-09-30:none=567778|qcmr:2008-12-31:none=567778|qcmr:2009-03-31:none=567778|qcmr:2009-06-30:none=567778
+27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182	qcmr_personal_services	metric=overtime|section=phl_dept_fairmount_park	adopted	1433345	qcmr:2007-09-30:none=60621|qcmr:2008-03-31:none=1433345|qcmr:2008-06-30:none=1433345
