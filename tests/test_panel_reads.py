@@ -8,6 +8,7 @@ from decimal import Decimal
 from functools import cache
 from hashlib import sha256
 from pathlib import Path
+from tomllib import loads
 
 import pytest
 from packages.datadesk.tests.shell.test_panel_commands import NO_BUCKET
@@ -42,7 +43,13 @@ from datadesk.core.panel.cells import (
     scanned_pages,
 )
 from datadesk.core.panel.reads import MODELS, RUNS, CellName, PanelCell, Reader, plan_batches
-from datadesk.core.panel.rule import other_reports
+from datadesk.core.panel.rule import (
+    CellReads,
+    ModelRun,
+    NoCandidate,
+    other_reports,
+    render_panel,
+)
 from datadesk.core.parse_plan import CONFIDENCE_FLOOR, ParseJob, parse_context, run_parse_job
 from datadesk.core.records import RepoRecords
 from datadesk.core.tables.catalog import entry
@@ -378,6 +385,21 @@ def test_a_freed_cell_with_reads_is_in_no_call() -> None:
     assert len(asked) == 812
     assert set(asked.values()) == {len(RUNS)}
     assert asked.keys().isdisjoint(cell.name for call in first for cell in call.cells)
+
+
+def test_each_cell_of_the_second_batch_has_a_record_s_id_of_its_own() -> None:
+    held = {reading.id for reading in readings_of(repo())}
+    blank = CellReads({ModelRun(reader, run): "blank" for reader in Reader for run in RUNS}, None)
+    stems = {version.sha256: version.edition.stem() for version in repo().index.versions}
+    cells = [each.cell for each in batch(2)]
+    nulls = [each for each in readings_of(unread_repo(2)) if each.reading is None]
+    written = loads(render_panel([NoCandidate(cell, blank) for cell in cells], nulls, stems))
+    records = [str(record["id"]) for record in written["reading"]]
+    assert len(set(records)) == len(records) == len([each for each in batch(2) if not each.before])
+    assert held.isdisjoint(records)
+    named = loads(render_panel([NoCandidate(cell, blank) for cell in cells], [], stems))["reading"]
+    given = {str(record["id"]) for record in named}
+    assert {each.before for each in batch(2) if each.before} <= given
 
 
 def test_a_withheld_cell_is_not_the_rule_s_and_an_unpinned_number_is() -> None:

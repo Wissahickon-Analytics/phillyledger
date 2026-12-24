@@ -552,7 +552,8 @@ def decide_command(deps: Deps, repo: RepoSnapshot, root: Path) -> str:
         each for each in batch if not any(record_reads(reading, each.cell) for reading in signed)
     ]
     readings = [reading for file in repo.records.files for reading in file.readings]
-    return render_panel(unsigned, readings)
+    stems = {version.sha256: version.edition.stem() for version in repo.index.versions}
+    return render_panel(unsigned, readings, stems)
 
 
 def _refuse_a_missing_file(panel: Path) -> None:

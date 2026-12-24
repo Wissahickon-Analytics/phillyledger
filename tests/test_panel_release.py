@@ -589,7 +589,7 @@ def test_the_panel_records_are_the_rule_s_and_no_other() -> None:
         for file in unread_repo().records.files
         for each in file.readings
     ]
-    ruled = loads(render_panel(batch, readings))["panel"]
+    ruled = loads(render_panel(batch, readings, {}))["panel"]
     assert records_that_differ(held_records(REPO), ruled) == {}
     assert held_records(REPO)
 
