@@ -611,12 +611,34 @@ def test_the_headings_of_fy2008_q2_read_as_their_other_pages_print_them() -> Non
     years = {OBLIGATIONS: r"FISCAL YEAR (\d{4})", PERSONAL_SERVICES: r"FY (\d\d)"}
     printed = {OBLIGATIONS: ["2008"], PERSONAL_SERVICES: ["05", "06", "07"]}
     captions = {
-        OBLIGATIONS: {"prior_actual": "FY 07 ACTUAL"},
+        OBLIGATIONS: {
+            "prior_actual": "FY 07 ACTUAL",
+            "ytd_target": "TARGET BUDGET PLAN",
+            "ytd_actual": "ACTUAL",
+            "ytd_variance": "ACTUAL (OVER) UNDER TARGET BUDGET",
+            "adopted": "ORIGINAL ADOPTED BUDGET",
+            "target": "TARGET BUDGET",
+            "projection": "CURRENT PROJECTION",
+            "projection_vs_adopted": "CURRENT PROJECTION (OVER) UNDER ADOPTED BUDGET",
+            "projection_vs_target": "CURRENT PROJECTION (OVER) UNDER TARGET",
+        },
         PERSONAL_SERVICES: {
             "actual_fy3": "FY 05 Year End Actual",
             "actual_fy2": "FY 06 Year End Actual",
             "actual_fy1": "FY 07 Year End Actual",
+            "ytd_target": "Target Budget Plan",
+            "ytd_actual": "Actual",
+            "ytd_variance": "Actual (Over) Under Target Budgt.",
+            "adopted": "Adopted Budget",
+            "target": "Target Budget",
+            "projection": "Year End Departmental Projection",
+            "projection_vs_adopted": "Departmental Projection (Over) Under Adopted Budget",
+            "projection_vs_target": "Departmental Projection (Over) Under Target Budget",
         },
+    }
+    misread_by_ocr = {
+        23: {"target": "Targot Budget"},
+        31: {"projection_vs_target": "Departmental Projection (Over) Under Targot Budget"},
     }
     for table, pages in ((OBLIGATIONS, range(20, 22)), (PERSONAL_SERVICES, range(22, 33))):
         result = document_of(table, FY2008_Q2).result
@@ -627,10 +649,9 @@ def test_the_headings_of_fy2008_q2_read_as_their_other_pages_print_them() -> Non
         for page in cut.pages:
             headings = " ".join(line.text for line in page.header)
             assert re.findall(years[table], headings) == printed[table], page.number
-            bound = dict(page.binding.captions)
-            assert {name: bound[name] for name in captions[table]} == captions[table], page.number
-        published = {column.name: column.caption for column in built.columns}
-        assert {name: published[name] for name in captions[table]} == captions[table]
+            read = captions[table] | misread_by_ocr.get(page.number, {})
+            assert dict(page.binding.captions) == read, page.number
+        assert {column.name: column.caption for column in built.columns} == captions[table]
 
 
 DATASETS = (OBLIGATIONS, PERSONAL_SERVICES, QCMR_CASH)
