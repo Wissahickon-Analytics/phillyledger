@@ -14741,3 +14741,15 @@ reading = "0"
 grade = "agreed"
 others = []
 reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund|metric=positions in projection_vs_adopted misses an operand beside an unsure cell and projection_vs_adopted of metric=positions|section=phl_dept_records in projection_vs_adopted misses an operand."
+
+[[panel]]
+id = "qcmr_2007_12_31_o3_revenue_class_100_ytd_variance"
+doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_personal_services"
+page = 31
+box = [455.17, 179.28, 478.48, 185.73]
+seen = "213,381"
+reading = "213381"
+grade = "uncertain"
+others = ["213361"]
+reason = "The panel rule reads 213381 and grades it uncertain. The reads are astra 213,3[68]1 and 213,361, sol 213,381 and 213,361, opus 213,3[68]1 and 213,3[86]1, OCR 213,381 and the classifier's votes 2:9|1:9|3:9|3:9|8:9|1:9. With 213381, departments_add_up of line=total_general_fund|metric=class_100 in ytd_variance fails beside an unsure cell and ytd_variance of metric=class_100|section=phl_dept_revenue in ytd_variance passes beside an unsure cell. With 213361, departments_add_up of line=total_general_fund|metric=class_100 in ytd_variance fails beside an unsure cell and ytd_variance of metric=class_100|section=phl_dept_revenue in ytd_variance fails beside an unsure cell."

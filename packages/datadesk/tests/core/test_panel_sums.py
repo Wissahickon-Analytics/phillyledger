@@ -11,6 +11,7 @@ from packages.datadesk.tests.core.test_panel_batch import (
     TOTAL,
     Printed,
     batch_cell,
+    column_and_told,
     edition,
     key,
     split,
@@ -30,7 +31,13 @@ from checkedtables.refs import Sha256
 from datadesk.core.catalog import DatasetSpec, VintagePolicy
 from datadesk.core.checks.run import CheckedEdition, with_cells
 from datadesk.core.panel.batch import decide_batch
-from datadesk.core.panel.cells import BatchKind, last_reads, scanned_cells
+from datadesk.core.panel.cells import (
+    BatchCell,
+    BatchKind,
+    calls_of,
+    last_reads,
+    scanned_cells,
+)
 from datadesk.core.panel.reads import RUNS, Call, CellName, Reader
 from datadesk.core.panel.sums import (
     CitysOwn,
@@ -357,13 +364,16 @@ THIRD = {
 }
 
 
-def third(checks: Mapping[CellName, SumCheck], *read: str) -> dict[str, BatchKind]:
+def of_police(*columns: str) -> frozenset[CellName]:
+    return frozenset(CellName(SHA, O2, str(key("police")), column) for column in columns)
+
+
+def third(
+    checks: Mapping[CellName, SumCheck], score: Sequence[str] = (), drawn: Sequence[str] = ()
+) -> dict[str, BatchKind]:
     own = gated(edition(THIRD))
-    known = {CellName(SHA, O2, str(key("police")), column) for column in read}
-    return {
-        cell.name.column: kind
-        for cell, kind in third_batch(own, SPEC, checks, frozenset(known)).items()
-    }
+    found = third_batch(own, SPEC, checks, of_police(*score), of_police(*drawn))
+    return {cell.name.column: kind for cell, kind in found.items()}
 
 
 def test_the_third_batch_is_what_the_check_reads_otherwise_and_what_it_frees() -> None:
@@ -372,13 +382,38 @@ def test_the_third_batch_is_what_the_check_reads_otherwise_and_what_it_frees() -
     otherwise = checks_of(own, police_adopted="12")
     both = {"adopted": BatchKind.DOUBTED, "projection": BatchKind.FREED}
     assert third(otherwise) == both
-    assert third(otherwise, "projection") == {"adopted": BatchKind.DOUBTED}
-    assert third(otherwise, "adopted") == {}
+    assert third(otherwise, drawn=["projection"]) == {"adopted": BatchKind.DOUBTED}
+    assert third(otherwise, score=["projection"]) == both
+    for asked in ({"score": ["adopted"]}, {"drawn": ["adopted"]}):
+        assert third(otherwise, **asked) == {}
     assert third({}) == {}
     variance = checks_of(own, police_projection_vs_adopted="5")
     assert third(variance) == {
         "projection_vs_adopted": BatchKind.DOUBTED,
         "projection": BatchKind.FREED,
+    }
+
+
+def test_a_freed_cell_that_the_panel_has_read_is_in_no_call_and_is_decided_on_those_reads() -> None:
+    own = gated(edition(THIRD))
+    (scored,) = (
+        shown for _, shown in scanned_cells(own).values() if shown.name in of_police("projection")
+    )
+    checks = checks_of(own, police_adopted="12")
+    found = third_batch(own, SPEC, checks, frozenset({scored.name}), frozenset())
+    cells = [BatchCell(3, kind, cell, None, ()) for cell, kind in found.items()]
+    asked = [
+        cell.name.column
+        for run in RUNS
+        for call in calls_of([scored], cells, 3, run)
+        for cell in call.cells
+    ]
+    assert asked == ["adopted"] * len(RUNS)
+    given = {"adopted": reads("12"), "projection": reads("8")}
+    decided = decide_batch(own, {each: given[each.cell.name.column] for each in cells}, READS_ALONE)
+    assert column_and_told(decided.decisions) == {
+        "adopted": ("proven", "12"),
+        "projection": ("uncertain", "8"),
     }
 
 
@@ -391,8 +426,9 @@ def test_the_third_batch_holds_a_number_that_the_owner_was_told_of_though_read_a
     checks = checks_of(own)
     assert all(each.as_held for each in checks.values())
     named = CellName(sha, O2, str(key(ZONING)), "ytd_actual")
-    found = third_batch(own, SPEC, checks, frozenset())
+    found = third_batch(own, SPEC, checks, frozenset(), frozenset())
     assert {cell.name: kind for cell, kind in found.items()} == (
         {named: BatchKind.DOUBTED} if sha == OF_THE_ZONING_BOARD else {}
     )
-    assert third_batch(own, SPEC, checks, frozenset({named})) == {}
+    assert third_batch(own, SPEC, checks, frozenset({named}), frozenset()) == {}
+    assert third_batch(own, SPEC, checks, frozenset(), frozenset({named})) == {}

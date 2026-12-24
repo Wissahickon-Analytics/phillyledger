@@ -142,20 +142,29 @@ def third_batch(
     edition: CheckedEdition,
     spec: DatasetSpec,
     checks: Mapping[CellName, SumCheck],
-    read: frozenset[CellName],
+    score: frozenset[CellName],
+    drawn: frozenset[CellName],
 ) -> dict[PanelCell, BatchKind]:
-    """Return the cells of an edition that the panel reads in its one second pass.
+    """Return the cells of an edition that the panel decides in its one second pass.
 
     They are each operand that the check reads otherwise or that `is_told_of` names, and each number
-    under the floor that has no proof once those are blank. `read` names the cells that the panel
-    has read. None of them is asked for again, so one that needs a value holds its edition.
+    under the floor that has no proof once those are blank.
+
+    Parameters
+    ----------
+    score : frozenset[CellName]
+        The score cells. The panel has read them and asks for none again, so an operand among them
+        is left out. A number that has lost its proof is not, since clause 1 of section 16.6 gives
+        it to the rule, which decides it on the reads that it has.
+    drawn : frozenset[CellName]
+        The cells of the earlier batches, which are left out.
     """
     doubted = {
         each.cell: BatchKind.DOUBTED
         for each in unread_operands(edition)
         if (check := checks.get(each.cell.name))
         and (not check.as_held or is_told_of(check.cell))
-        and check.cell not in read
+        and check.cell not in score | drawn
     }
     if not doubted:
         return {}
@@ -167,7 +176,7 @@ def third_batch(
     freed = {
         cell: BatchKind.FREED
         for cell in rule_cells(with_cells(edition, blank), spec)
-        if cell not in doubted and cell.name not in read
+        if cell not in doubted and cell.name not in drawn
     }
     return doubted | freed
 

@@ -22,6 +22,7 @@ from datadesk.core.domain import ArchiveIndex
 from datadesk.core.panel.cells import (
     BatchCell,
     calls_of,
+    cells_read,
     last_reads,
     panel_scans,
     record_reads,
@@ -92,9 +93,10 @@ def sums_command(
     answers become that file.
 
     Once the file is there, each number that the check reads otherwise, and each that it frees,
-    goes in ``batch_cells.tsv`` as the third batch. When there is no such cell, the lines are, for
-    each edition, each sum that holds it and then the acknowledgments file of its other open sums,
-    the City's own and those that read an uncertain cell alike.
+    goes in ``batch_cells.tsv`` as the third batch. A score cell that it frees is among them, and no
+    reader is asked for it again. When there is no such cell, the lines are, for each edition, each
+    sum that holds it and then the acknowledgments file of its other open sums, the City's own and
+    those that read an uncertain cell alike.
 
     Raises
     ------
@@ -123,12 +125,14 @@ def sums_command(
         found = _collected(calls, operands, prompt, folder, sessions)
         write_file(path, render_sum_checks(found))
     checks = _sum_checks(panel)
-    read = frozenset(each.cell.name for each in (*score, *cells))
+    scored = [each.cell for each in score]
+    read = frozenset(each.name for each in scored)
+    drawn = frozenset(each.cell.name for each in cells)
     third = {
         cell: kind
         for edition in editions
         for cell, kind in third_batch(
-            edition, repo.catalog.dataset(edition.dataset), checks, read
+            edition, repo.catalog.dataset(edition.dataset), checks, read, drawn
         ).items()
     }
     if not third:
@@ -151,7 +155,11 @@ def sums_command(
         for cell, kind in third.items()
     ]
     write_file(panel / BATCH_CELLS, render_batch_cells((*cells, *new)))
-    return (f"wrote batch {number} to {BATCH_CELLS}. Its cells to read and decide: {len(new)}",)
+    asked = len(cells_read(scored, new, number))
+    return (
+        f"wrote batch {number} to {BATCH_CELLS}. Cells to decide: {len(new)}. Cells to read first:"
+        f" {asked}",
+    )
 
 
 def page_command(deps: Deps, repo: RepoSnapshot, root: Path) -> str:

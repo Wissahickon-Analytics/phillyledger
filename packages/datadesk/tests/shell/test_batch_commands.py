@@ -1,6 +1,6 @@
 import json
 from collections.abc import Callable, Mapping
-from dataclasses import replace
+from dataclasses import astuple, replace
 from decimal import Decimal
 from hashlib import sha256
 from pathlib import Path
@@ -254,7 +254,7 @@ def test_what_the_check_reads_otherwise_becomes_the_third_batch(desk: Desk) -> N
     desk.answer(fire_adopted="7")
     before = (desk.panel / BATCH_CELLS).read_text(encoding="utf-8")
     (line,) = desk.run()
-    assert line == "wrote batch 3 to batch_cells.tsv. Its cells to read and decide: 1"
+    assert line == "wrote batch 3 to batch_cells.tsv. Cells to decide: 1. Cells to read first: 1"
     text = (desk.panel / BATCH_CELLS).read_text(encoding="utf-8")
     assert text.startswith(before)
     cells = load_batch_cells(text)
@@ -268,6 +268,30 @@ def test_what_the_check_reads_otherwise_becomes_the_third_batch(desk: Desk) -> N
         " the check does not read adopted of dept=fire as held"
     )
     assert acks.count("[[acknowledgment]]") == 2
+
+
+def test_the_third_batch_holds_a_score_cell_that_it_frees_and_asks_no_reader_for_it(
+    desk: Desk,
+) -> None:
+    police = {**PRINTED["police"], "ytd_actual": "2", "ytd_variance": "0?"}
+    desk.document = scan({**PRINTED, "police": police})
+    ((freed, box),) = (
+        (shown.name, shown.box)
+        for _, shown in scanned_cells(desk.checked()).values()
+        if shown.name.column == "ytd_variance"
+    )
+    sides = ",".join(map(str, astuple(box)))
+    line = ("misread", "set", "e", *astuple(freed), "1", sides, "0", "0", "", freed.order[:12])
+    (desk.panel / SCORE_CELLS).write_text(SCORE_HEADER + "\t".join(line) + "\n", encoding="utf-8")
+    desk.run()
+    desk.answer(police_ytd_target="5")
+    (told,) = desk.run()
+    assert told == "wrote batch 3 to batch_cells.tsv. Cells to decide: 2. Cells to read first: 1"
+    held = load_batch_cells((desk.panel / BATCH_CELLS).read_text(encoding="utf-8"))
+    assert isinstance(held, tuple), held
+    third = {each.cell.name: each.kind for each in held if each.batch == 3}
+    asked = replace(freed, column="ytd_target")
+    assert third == {asked: BatchKind.DOUBTED, freed: BatchKind.FREED}
 
 
 def test_sums_prints_the_records_of_both_kinds_and_a_line_for_each_sum_that_still_holds(

@@ -246,13 +246,13 @@ def test_the_prompt_of_the_check_is_the_one_its_file_names() -> None:
 
 
 def thirds(editions: Iterable[CheckedEdition], checks: Checks) -> dict[PanelCell, BatchKind]:
-    earlier = [each.cell.name for each in batch_cells() if each.batch < 3]
-    read = {*earlier, *(each.cell.name for each in score_cells())}
+    drawn = frozenset(each.cell.name for each in batch_cells() if each.batch < 3)
+    score = frozenset(each.cell.name for each in score_cells())
     return {
         cell: kind
         for edition in editions
         for cell, kind in third_batch(
-            edition, repo().catalog.dataset(edition.dataset), checks, frozenset(read)
+            edition, repo().catalog.dataset(edition.dataset), checks, score, drawn
         ).items()
     }
 
@@ -288,8 +288,8 @@ def test_the_third_batch_of_the_checkout_holds_the_five_numbers_that_the_owner_w
     checks = sum_checks()
     assert {name: checks[name].held for name in TOLD_OF} == TOLD_OF
     assert all(checks[name].as_held for name in TOLD_OF)
-    as_held = {name for name in kinds.keys() & checks.keys() if checks[name].as_held}
-    assert as_held == TOLD_OF.keys()
+    doubted = {name for name, kind in kinds.items() if kind is BatchKind.DOUBTED}
+    assert {name for name in doubted if checks[name].as_held} == TOLD_OF.keys()
 
 
 def test_the_check_of_the_checkout_shows_one_cell_with_a_record() -> None:
