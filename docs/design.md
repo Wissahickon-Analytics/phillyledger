@@ -4467,8 +4467,9 @@ each sheet through `hide_keys`, and stops as `crops` does. No image goes in git.
 model. `docs/evidence/panel/batch_cells.tsv` lists the cells of each batch of the panel's work, and
 one call holds up to 19 of them. `datadesk panel batches <folder>` parses and checks every scan as
 it stood before the last batch of that list, and draws one folder for each call of the batch that a
-reader still lacks, `<folder>/r<run>_b<call>/`, with an image under each number, `prompt.md` and
-nothing else. The calls are numbered on from the batch before, so batch 2 starts at 33.
+reader still lacks, `<folder>/r<run>_b<call>_<prompt>/`, with an image under each number,
+`prompt.md` and nothing else. `<prompt>` is the first eight hex digits of the sha256 of `prompt.md`,
+as in `r1_b33_46f3b9a1`. The calls are numbered on from the batch before, so batch 2 starts at 33.
 `<folder>/key.tsv` says which cell each number is, so the folder must be outside the checkout. It
 must also be empty, so nothing of an earlier draw is taken for this one. The command prints the
 shell line of each call, which runs in the call's folder and keeps its log at
@@ -4476,8 +4477,10 @@ shell line of each call, which runs in the call's folder and keeps its log at
 `datadesk panel collect <folder>` takes each new answer from its log, writes
 `docs/evidence/panel/reads/<reader>.tsv` and `runs.tsv`, and prints each call it refuses. A call is
 refused for its form, its model, a tool, an opened file that is not an image of the call or the
-prompt, or another folder than the call's own, which its log or its Codex session names. So an
-answer to another run or to an earlier prompt is refused. No call is refused for what it read.
+prompt, or another folder than the call's own, which its log or its Codex session names. `collect`
+builds the name of that folder from the checkout's prompt, and it also refuses a call when the draw
+has no such folder or the folder's `prompt.md` holds other bytes. So an answer to another run or to
+an earlier prompt is refused. No call is refused for what it read.
 `collect` reads every file it adds to before it writes one, and a read that a stopped `collect`
 left in a file is written once when it runs again.
 `datadesk panel ink` writes the classifier's votes on every batch to `reads/ink.tsv`, each batch
@@ -6955,7 +6958,7 @@ pull request of decision 52 was built, `records.py` holds 328, `core/checks/run.
 | `core/checks/series.py` | `cross_edition_checks`, `same_subject_agrees`, `compare_editions`, `fixed_cells` | 200 |
 | `core/checks/run.py` | `CheckedEdition`, `checks_for_document`, `declared_checks`, `unsure_cells`, `Tried`, `tried_at`, `proven_alone`, `refused_panel_readings`, `check_all`: checks, coverage, provenance, one gate per edition | 150 |
 | `core/acks_migrate.py` | `LegacyAck`, `Rekeyed`, `Unmatched`, `Unchecked`, `propose_rekey` for the 215 old records, `render_acks`, `render_migration` | 140 |
-| `core/panel/reads.py` | what the panel asks and what comes back (section 16.6): `Reader`, `CellName`, `PanelCell`, `Batch`, `plan_batches`, `parse_read`, `PanelRead`, `Call`, `parse_answer`, `CodexSession`, and the readers of the two kinds of log | 204 |
+| `core/panel/reads.py` | what the panel asks and what comes back (section 16.6): `Reader`, `CellName`, `PanelCell`, `Batch`, `plan_batches`, `parse_read`, `PanelRead`, `Call`, `parse_answer`, `CodexSession`, and the readers of the two kinds of log | 206 |
 | `core/panel/ink.py` | the digit classifier: `KnownDigit`, `count_votes`, `GlyphVotes`, `InkRead`, `ink_text`, `number_in`, and the votes as text | 74 |
 | `core/panel/cells.py` | `rule_cells`, `BatchKind`, `BatchCell`, `before_the_panel`, `cells_read`, `calls_of`, `ScoreCell`, `PanelScans`, `panel_scans`, `clear_words`, `examples`, `column_of`, `record_reads` | 185 |
 | `core/panel/rule.py` | the panel rule: `CellReads`, `Thresholds`, `Candidate`, `candidates`, `try_candidates`, `other_reports`, `Decision`, `decide`, `decide_cells`, `write_reason`, `render_panel` | 385 |
@@ -7015,11 +7018,11 @@ pull request of decision 52 was built, `records.py` holds 328, `core/checks/run.
 | `shell/run_fetch.py` | fetch executor | 60 |
 | `shell/run_ocr.py` | OCR executor, only behind `--spend` | 50 |
 | `shell/run_parse.py` | parse executor: `run_parse`, `parse_snapshot`, `extract_words`, `decode_ocr`, `merged_document` | 90 |
-| `shell/run_panel.py` | `datadesk panel`: `batches_command`, `collect_command`, `ink_command`, `panel_reads`, `score_command`, `decide_command`, `panel_clauses`, `panel_notes`, `panel_approval`, the drawing of the batches and the cut of a word into glyphs | 553 |
+| `shell/run_panel.py` | `datadesk panel`: `batches_command`, `collect_command`, `ink_command`, `panel_reads`, `score_command`, `decide_command`, `panel_clauses`, `panel_notes`, `panel_approval`, the drawing of the batches and the cut of a word into glyphs | 558 |
 | `shell/run_release.py` | release executor: `Released`, `StagingCorrupted`, `staged_key`, `release_key`, `run_release`, `load_previous_release` | 75 |
 | `shell/report.py` | printing findings, plans and gates: `render_gates`, `render_plan`, from step 8 `render_series`; from step 4, the crop file's `CropRow` and `read_crop_rows`, `row_line`, and the row bands and sheet that `datadesk crops` draws; from step 7, `reading_crop`, `reading_caption` and `reading_sheet` for `datadesk readings` | 140 |
 | `shell/cli.py` | `datadesk` commands on typer | 246 |
-| **total** | 90 modules | **12,633** |
+| **total** | 90 modules | **12,640** |
 
 `datadesk/data/` holds data, not code: `catalog.toml`, `rows/*.toml` (one per table),
 `registry/`, `acks/` and `records/`. It is not in the line counts.
@@ -7037,7 +7040,7 @@ was counted when it landed at S7-G, with 197 lines, and added to the totals, sin
 held it. `core/tables/common.py` was counted when it landed at BH-C, with 59 lines, and added to
 the totals. The six modules of `core/panel/`, `shell/loaders/panel.py` and `shell/run_panel.py`
 were counted as the third pull request of decision 52 was built, with 2,008 lines, and added to the
-totals. They hold 2,117 since the batch became a pinned list. `supp_common.py` keeps its 180, since
+totals. They hold 2,124 since the batch became a pinned list. `supp_common.py` keeps its 180, since
 its estimate never gave `link_departments` a share of its own.
 
 ### 12.4 Totals
@@ -7046,10 +7049,10 @@ its estimate never gave `link_departments` a share of its own.
 |---|---:|---:|
 | `checkedtables` | 24 | 3,785 |
 | `phillyledger` | 8 | 840 |
-| `datadesk` (core 9,518, shell 3,115) | 90 | 12,633 |
-| **Grand total** | **122** | **17,258** |
+| `datadesk` (core 9,520, shell 3,120) | 90 | 12,640 |
+| **Grand total** | **122** | **17,265** |
 | QSMR, added in build step 14 | 13 | 1,290 |
-| Grand total with the QSMR | 135 | 18,548 |
+| Grand total with the QSMR | 135 | 18,555 |
 
 QSMR modules, for the last build step:
 

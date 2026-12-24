@@ -2034,10 +2034,10 @@ threshold or published value changes. Entries 186, 190 and 192 are choices that 
     Table O-3.
 
 189. **`batches`, `collect` and `ink` refuse more**, which closes follow-ups 124-4 to 124-7.
-    `batches` wants an empty folder. `collect` wants each log to name the call's own folder and an
-    Opus log to open nothing but its images and prompt, and it builds every file before it writes
-    one. `ink` and `batches` stop when a page has no envelope. The 192 logs of the first batch still
-    pass. Section 4.2.
+    `batches` wants an empty folder, and it ends the name of a call's folder in the first eight hex
+    digits of the prompt's sha256, as in `r1_b33_46f3b9a1`. `collect` wants each log to name that
+    folder and an Opus log to open nothing but its images and prompt, and it builds every file
+    before it writes one. `ink` and `batches` stop when a page has no envelope. Section 4.2.
 
 190. **`collect` replaces a read that the read file holds and `runs.tsv` does not list.** Such a
     read is of a `collect` that stopped before its last file, and its call is taken again. The

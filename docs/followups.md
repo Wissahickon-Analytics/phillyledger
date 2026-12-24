@@ -1369,3 +1369,13 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     that he "was probably just signing off on whatever was presented" (decision 55). A blind read of
     the 204 would list where the panel differs, and clause 9 keeps his record until he says
     otherwise. It is offered to him and in no piece of `docs/queue.md`.
+- **What the headings and the second batch leave** (December 24, 2026, pull request 128,
+  `docs/plans/panel-fy2008.md`). Codex's review found each.
+  - `collect` writes a new read over the held one of the same cell and run, and does not ask whether
+    `runs.tsv` lists the call that gave the held one. So a key damaged to give a cell of a finished
+    call to a new call replaces a finished read.
+  - `EditionNote` compares the words of a heading note by their spaces, so it takes `FISCAL  2008`,
+    with two spaces, for a `printed` of three words.
+  - `before_the_panel` puts back a null reading that `batch_cells.tsv` names only where the cell
+    still has a record. When the records file has lost that record, the cell comes back with none and
+    nothing is refused.

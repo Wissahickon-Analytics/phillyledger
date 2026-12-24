@@ -1478,7 +1478,6 @@ def subtotal_problems(
 O3_FIXTURES = frozenset(run.edition for run in (*O3_RUNS, *O3_SCAN_RUNS, O3_HELD_SCAN_RUN))
 DATASETS = frozenset(DATASET_OF.values())
 FY2008_Q1, FY2008_Q2 = "qcmr:2007-09-30:none", "qcmr:2007-12-31:none"
-# The gates that stop: Table O-2 of FY2008 Q1 and Q2 (S8-G), and Table O-3 of FY2008 Q2 (S8-H).
 BLOCKED = frozenset(
     {(OBLIGATIONS, FY2008_Q1), (OBLIGATIONS, FY2008_Q2), (PERSONAL_SERVICES, FY2008_Q2)}
 )
