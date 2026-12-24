@@ -6,7 +6,7 @@ so no value here comes from it. Its answers say which numbers the panel reads ne
 are the City's own.
 """
 
-from collections.abc import Collection, Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
@@ -121,7 +121,7 @@ def third_batch(
     edition: CheckedEdition,
     spec: DatasetSpec,
     checks: Mapping[CellName, SumCheck],
-    read: Collection[CellName],
+    read: frozenset[CellName],
 ) -> dict[PanelCell, BatchKind]:
     """Return the cells of an edition that the panel reads in its one second pass.
 
@@ -183,7 +183,7 @@ def open_sums(edition: CheckedEdition, checks: Mapping[CellName, SumCheck]) -> t
 
 
 def _acknowledged(
-    edition: CheckedEdition, failure: Result, checks: Collection[SumCheck]
+    edition: CheckedEdition, failure: Result, checks: Sequence[SumCheck]
 ) -> Acknowledgment:
     """Write the acknowledgment of a sum that is the City's own. It names the check's calls."""
     year, quarter = fiscal_quarter(edition.version.edition.period.end)

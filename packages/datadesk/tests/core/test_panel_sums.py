@@ -169,7 +169,10 @@ THIRD = {
 def third(checks: Mapping[CellName, SumCheck], *read: str) -> dict[str, BatchKind]:
     own = gated(edition(THIRD))
     known = {CellName(SHA, O2, str(key("police")), column) for column in read}
-    return {cell.name.column: kind for cell, kind in third_batch(own, SPEC, checks, known).items()}
+    return {
+        cell.name.column: kind
+        for cell, kind in third_batch(own, SPEC, checks, frozenset(known)).items()
+    }
 
 
 def test_the_third_batch_is_what_the_check_reads_otherwise_and_what_it_frees() -> None:

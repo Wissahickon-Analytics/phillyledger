@@ -5,7 +5,7 @@ number on it. The owner reads it once the batch has landed, in place of any digi
 """
 
 from collections import Counter
-from collections.abc import Collection, Iterable, Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from decimal import Decimal
 from typing import assert_never
@@ -79,7 +79,7 @@ def batch_page(
     `cells` holds the batch and its second pass, `checks` the lines of ``sum_checks.tsv`` and
     `figures` those of ``other_figures.tsv``.
     """
-    names = {each.cell.name for each in cells}
+    names = frozenset(each.cell.name for each in cells)
     grades = ("Proven", "Agreed", "Uncertain", "No value", "As the scan gave it")
     header = ("Table", "Edition", *grades, "Rows the release adds")
     parts = [
@@ -96,7 +96,7 @@ def batch_page(
     return "\n\n".join(parts) + "\n"
 
 
-def _counts(own: PageEdition, names: Collection[CellName]) -> tuple[object, ...]:
+def _counts(own: PageEdition, names: frozenset[CellName]) -> tuple[object, ...]:
     """Return an edition's line of the first table, from its cells of the batch as they stand."""
     found = [cell for cell, shown in scanned_cells(own.checked).values() if shown.name in names]
     how = Counter(cell.reading for cell in found if isinstance(cell, Amount))

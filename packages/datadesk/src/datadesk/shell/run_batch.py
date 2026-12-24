@@ -104,7 +104,7 @@ def sums_command(
         found = _collected(calls, operands, prompt, folder, sessions)
         write_file(path, render_sum_checks(found))
     checks = _sum_checks(panel)
-    read = {each.cell.name for each in (*score, *cells)}
+    read = frozenset(each.cell.name for each in (*score, *cells))
     third = {
         cell: kind
         for edition in editions

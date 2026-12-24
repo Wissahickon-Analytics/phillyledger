@@ -152,7 +152,7 @@ def thirds(editions: Iterable[CheckedEdition], checks: Checks) -> dict[PanelCell
         cell: kind
         for edition in editions
         for cell, kind in third_batch(
-            edition, repo().catalog.dataset(edition.dataset), checks, read
+            edition, repo().catalog.dataset(edition.dataset), checks, frozenset(read)
         ).items()
     }
 
