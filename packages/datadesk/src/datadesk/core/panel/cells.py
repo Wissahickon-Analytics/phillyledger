@@ -11,10 +11,11 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 from decimal import Decimal
 from enum import StrEnum
+from types import MappingProxyType
 
 from checkedtables.cells import Amount, Cell, Reading, Unreadable
 from checkedtables.columns import ColumnSpec
-from checkedtables.kinds import SourceKind
+from checkedtables.kinds import Grade, SourceKind, UnreadableReason
 from checkedtables.records import CellReading, ReviewedReading
 from checkedtables.refs import Box, Sha256
 from checkedtables.table import Column, Row, Table
@@ -26,10 +27,18 @@ from datadesk.core.domain import DocumentVersion
 from datadesk.core.ocr import OcrPage, ocr_pages
 from datadesk.core.panel.reads import Batch, CellName, PanelCell, plan_batches
 from datadesk.core.records import RecordsFile, RepoRecords, Turn, records_for
+from datadesk.core.release.proof import CellAt
 from datadesk.core.tables.catalog import entry
 
 CLEAR = 99
 SHOWN_DIGITS = "035689"
+PANEL_READINGS = MappingProxyType(
+    {
+        Grade.PROVEN: Reading.PANEL_PROVEN,
+        Grade.AGREED: Reading.PANEL_AGREED,
+        Grade.UNCERTAIN: Reading.PANEL_UNCERTAIN,
+    }
+)
 
 
 class Stratum(StrEnum):
@@ -264,19 +273,41 @@ def rule_cells(edition: CheckedEdition, spec: DatasetSpec) -> tuple[PanelCell, .
     """
     unpinned = unpinned_cells(edition.parsed, edition.report)
     withheld = spec.withheld_in(edition.version.edition)
-    found: list[PanelCell] = []
-    for document in edition.parsed:
-        for table, row, column, cell, words in _scanned(document):
-            needs = isinstance(cell, Unreadable) or (table.id, row.key, column.name) in unpinned
-            if not needs or (row.key, column.name) in withheld:
-                continue
-            seen = " ".join(word.text for word in words)
-            if len(seen) == 1 or any("0" <= glyph <= "9" for glyph in seen):
-                name = _name(table, row, column.name)
-                found.append(
-                    PanelCell(name, words[0].ref.page, Box.around(word.box for word in words), seen)
-                )
-    return tuple(found)
+    return tuple(
+        shown
+        for at, (cell, shown) in scanned_cells(edition).items()
+        if (isinstance(cell, Unreadable) or at in unpinned)
+        and at[1:] not in withheld
+        and (len(shown.seen) == 1 or any("0" <= glyph <= "9" for glyph in shown.seen))
+    )
+
+
+def scanned_cells(edition: CheckedEdition) -> dict[CellAt, tuple[Cell, PanelCell]]:
+    """Return each cell of an edition that prints words of a scanned page, as a reader is shown it.
+
+    The cells come in the order the tables print them.
+    """
+    return {
+        (table.id, row.key, column.name): (
+            cell,
+            PanelCell(
+                _name(table, row, column.name),
+                words[0].ref.page,
+                Box.around(word.box for word in words),
+                " ".join(word.text for word in words),
+            ),
+        )
+        for document in edition.parsed
+        for table, row, column, cell, words in _scanned(document)
+    }
+
+
+def blank_cell(cell: Cell, record: str) -> Cell:
+    """Return a cell as the parse gives it once a null reading of it stands."""
+    if not isinstance(cell, Amount | Unreadable):
+        raise ValueError(f"a {type(cell).__name__} takes no null reading")
+    why = cell.reason if isinstance(cell, Unreadable) else UnreadableReason.REVIEWED_NULL
+    return Unreadable(cell.text, cell.words, why, record)
 
 
 def clear_words(

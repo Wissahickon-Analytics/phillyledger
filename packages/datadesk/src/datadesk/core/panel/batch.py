@@ -8,22 +8,19 @@ records stand when it does.
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 from decimal import Decimal
-from types import MappingProxyType
 
-from checkedtables.cells import Amount, Cell, Reading, Unreadable
-from checkedtables.checks.engine import CheckReport, Outcome, run_checks
-from checkedtables.kinds import Grade, SourceKind, UnreadableReason
+from checkedtables.cells import Amount, Cell, Unreadable
+from checkedtables.checks.engine import Outcome
+from checkedtables.kinds import Grade, SourceKind
 from checkedtables.refs import WordRef
 from checkedtables.table import RowKey, Severity, TableId
 from datadesk.core.checks.run import (
     CheckedEdition,
     cells_read,
-    declared_checks,
     unpinned_cells,
-    with_cell,
+    with_cells,
 )
-from datadesk.core.context import Parsed
-from datadesk.core.panel.cells import BatchCell, BatchKind, column_of
+from datadesk.core.panel.cells import PANEL_READINGS, BatchCell, BatchKind, blank_cell, column_of
 from datadesk.core.panel.reads import CellName
 from datadesk.core.panel.rule import (
     Candidate,
@@ -44,14 +41,6 @@ from datadesk.core.panel.rule import (
 from datadesk.core.release.proof import CellAt
 
 type Step = tuple[Decision, ...]
-
-_HOW = MappingProxyType(
-    {
-        Grade.PROVEN: Reading.PANEL_PROVEN,
-        Grade.AGREED: Reading.PANEL_AGREED,
-        Grade.UNCERTAIN: Reading.PANEL_UNCERTAIN,
-    }
-)
 
 
 @dataclass(frozen=True, slots=True)
@@ -145,7 +134,9 @@ def decide_batch(
     """
     doubts = _doubts(edition, cells, thresholds)
     places = [_place(edition, name) for name in doubts]
-    before = _with_cells(edition, {at: _blank(_cell_at(edition, at), "doubted") for at in places})
+    before = with_cells(
+        edition, {at: blank_cell(_cell_at(edition, at), "doubted") for at in places}
+    )
     own = _rule_s_own(before, cells, doubts, thresholds)
     state = _settling_rounds(_State(before, sums_of(before), {}, ()), own, thresholds)
     for each in own:
@@ -177,7 +168,7 @@ def _rule_s_own(
     }
     word = WordRef(edition.version.sha256, 1, 0)
     filled = Amount(Decimal(0), "0", (word,), SourceKind.OCR)
-    results = _with_cells(edition, dict.fromkeys(ruled, filled)).report.results
+    results = with_cells(edition, dict.fromkeys(ruled, filled)).report.results
     rows: dict[CellAt, set[tuple[TableId, RowKey]]] = {at: {at[:2]} for at in ruled}
     for read in map(cells_read, results):
         for at in read & rows.keys():
@@ -262,7 +253,7 @@ def _decided(state: _State, own: _Own, thresholds: Thresholds) -> Decision:
 def _after(state: _State, step: Mapping[CellAt, Decision]) -> _State:
     """Return the state once the decisions of a step are the records of their cells."""
     cells = {at: _recorded(_cell_at(state.edition, at), each) for at, each in step.items()}
-    edition = _with_cells(state.edition, cells)
+    edition = with_cells(state.edition, cells)
     steps = (*state.steps, tuple(step.values()))
     return _State(edition, sums_of(edition), {**state.records, **step}, steps)
 
@@ -323,20 +314,12 @@ def _doubts(
 def _recorded(cell: Cell, decision: Decision) -> Cell:
     """Return a cell as the parse gives it once the decision's record is in the records file."""
     if not isinstance(decision, Decided):
-        return _blank(cell, str(decision.cell.name))
+        return blank_cell(cell, str(decision.cell.name))
     if not isinstance(cell, Amount | Unreadable):
         raise ValueError(f"a {type(cell).__name__} takes no panel record")
     marks = cell.marks if isinstance(cell, Amount) else ()
-    how, record = _HOW[decision.grade], str(decision.cell.name)
+    how, record = PANEL_READINGS[decision.grade], str(decision.cell.name)
     return Amount(decision.value, cell.text, cell.words, SourceKind.OCR, how, record, marks)
-
-
-def _blank(cell: Cell, record: str) -> Cell:
-    """Return a cell as the parse gives it once a null reading of it stands."""
-    if not isinstance(cell, Amount | Unreadable):
-        raise ValueError(f"a {type(cell).__name__} takes no null reading")
-    why = cell.reason if isinstance(cell, Unreadable) else UnreadableReason.REVIEWED_NULL
-    return Unreadable(cell.text, cell.words, why, record)
 
 
 def _place(edition: CheckedEdition, name: CellName) -> CellAt:
@@ -358,19 +341,3 @@ def _cell_at(edition: CheckedEdition, at: CellAt) -> Cell:
                         names = [column.name for column in table.columns]
                         return row.cells[names.index(at[2])]
     raise KeyError(at)
-
-
-def _with_cells(edition: CheckedEdition, cells: Mapping[CellAt, Cell]) -> CheckedEdition:
-    """Return the edition with each of `cells` in its place, and its checks run again."""
-    parsed = []
-    for document in edition.parsed:
-        if isinstance(result := document.result, Parsed):
-            tables = result.tables
-            for at, cell in cells.items():
-                tables = tuple(with_cell(table, at, cell) for table in tables)
-            document = replace(document, result=replace(result, tables=tables))
-        parsed.append(document)
-    tables = tuple(table for document in parsed for table in document.tables)
-    results = run_checks(tables, declared_checks(parsed, edition.version.edition.period)).results
-    report = CheckReport(results, edition.report.findings)
-    return replace(edition, parsed=tuple(parsed), report=report)

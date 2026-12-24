@@ -836,6 +836,25 @@ def with_cell(table: Table, at: CellAt, cell: Cell) -> Table:
     return replace(table, rows=rows)
 
 
+def with_cells(edition: CheckedEdition, cells: Mapping[CellAt, Cell]) -> CheckedEdition:
+    """Return an edition with other cells in some places, and its declared checks run again.
+
+    Its findings and its gate stay the ones it was given, so they speak of the cells as they were.
+    """
+    parsed = []
+    for document in edition.parsed:
+        if isinstance(result := document.result, Parsed):
+            tables = result.tables
+            for at, cell in cells.items():
+                tables = tuple(with_cell(table, at, cell) for table in tables)
+            document = replace(document, result=replace(result, tables=tables))
+        parsed.append(document)
+    tables = tuple(table for document in parsed for table in document.tables)
+    results = run_checks(tables, declared_checks(parsed, edition.version.edition.period)).results
+    report = CheckReport(results, edition.report.findings)
+    return replace(edition, parsed=tuple(parsed), report=report)
+
+
 def _blocks(document: ParsedDocument, readings: Sequence[CellReading]) -> tuple[Finding, ...]:
     """Return the BLOCK findings of a parse, its provenance, a failure, no table or a wait.
 
