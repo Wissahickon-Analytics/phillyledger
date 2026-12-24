@@ -196,7 +196,7 @@ def batches_command(deps: Deps, repo: RepoSnapshot, root: Path, folder: Path) ->
     """
     refuse_a_used_folder(root, folder)
     panel = root / PANEL_PATH
-    made = {(call.reader, call.run, call.batch) for call in _calls(panel)}
+    made = {(call.reader, call.run, call.batch) for call in calls_taken(panel)}
     scored, cells = panel_cells(panel)
     score = [each.cell for each in scored]
     last = max(each.batch for each in cells)
@@ -328,7 +328,7 @@ def collect_command(root: Path, folder: Path, sessions: Path) -> Collected:
     panel = root / PANEL_PATH
     key = _cells_of((folder / KEY).read_text(encoding="utf-8"))
     prompt = (panel / PROMPT).read_bytes()
-    calls = list(_calls(panel))
+    calls = list(calls_taken(panel))
     made = {(call.reader, call.run, call.batch) for call in calls}
     taken: list[Call] = []
     reads: dict[Reader, list[PanelRead]] = defaultdict(list)
@@ -852,7 +852,8 @@ def log_name(reader: Reader, run: int, batch: int) -> str:
     return f"{reader}_{batch_name(run, batch)}.jsonl"
 
 
-def _calls(panel: Path) -> tuple[Call, ...]:
+def calls_taken(panel: Path) -> tuple[Call, ...]:
+    """Return each line of ``runs.tsv``, or none before the first `collect` writes it."""
     path = panel / CALLS
     return loaded(load_calls(path.read_text(encoding="utf-8"))) if path.exists() else ()
 

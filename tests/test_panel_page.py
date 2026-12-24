@@ -18,13 +18,16 @@ from datadesk.core.checks.run import CheckedEdition
 from datadesk.core.context import Parsed
 from datadesk.core.panel.cells import scanned_cells
 from datadesk.core.panel.page import OtherFigure, other_figures
-from datadesk.core.panel.reads import CellName
+from datadesk.core.panel.reads import MODELS, CellName, Reader
 from datadesk.core.panel.rule import Decided, other_reports
 from datadesk.shell.loaders.panel import (
     BATCH_CELLS,
+    CALLS,
     OTHER_FIGURES,
     SCORE_CELLS,
     SUM_CHECKS,
+    load_calls,
+    render_calls,
     render_other_figures,
     render_sum_checks,
 )
@@ -116,16 +119,22 @@ def test_two_columns_with_their_names_swapped_fail_that_comparison(name: str) ->
             assert {column for _, column in found} == {one, other}
 
 
-def test_the_page_of_a_made_up_batch_counts_its_decisions(tmp_path: Path) -> None:
+def made_up_page(panel: Path) -> str:
     own = made_up()
     for name in (SCORE_CELLS, BATCH_CELLS):
-        (tmp_path / name).write_bytes((PANEL / name).read_bytes())
+        (panel / name).write_bytes((PANEL / name).read_bytes())
     checks = made_up_checks(own.checked)
-    (tmp_path / SUM_CHECKS).write_text(render_sum_checks(checks.values()), encoding="utf-8")
+    (panel / SUM_CHECKS).write_text(render_sum_checks(checks.values()), encoding="utf-8")
+    first = own.decided.decisions[0].cell.name
+    figure = OtherFigure(first, Decimal(1), (("qcmr:2008-03-31:none", Decimal(2)),))
+    (panel / OTHER_FIGURES).write_text(render_other_figures([figure]), encoding="utf-8")
+    return piece_page(panel, own.after, [*fixture_checked()[:1], own.checked])
+
+
+def test_the_page_of_a_made_up_batch_counts_its_decisions(tmp_path: Path) -> None:
+    page = made_up_page(tmp_path)
+    own = made_up()
     decided = own.decided.decisions
-    figure = OtherFigure(decided[0].cell.name, Decimal(1), (("qcmr:2008-03-31:none", Decimal(2)),))
-    (tmp_path / OTHER_FIGURES).write_text(render_other_figures([figure]), encoding="utf-8")
-    page = piece_page(tmp_path, own.after, [*fixture_checked()[:1], own.checked])
     grades = Counter(each.grade if isinstance(each, Decided) else None for each in decided)
     counted = [grades[grade] for grade in (*Grade, None)]
     kept = sum(each.cell.name.table == O2 for each in batch(2)) - len(decided)
@@ -141,6 +150,38 @@ def test_the_page_of_a_made_up_batch_counts_its_decisions(tmp_path: Path) -> Non
     assert page.count("| may take an acknowledgment |") == 2
     failing = own.checked.gate.blocking
     assert page.count("| holds the edition, since ") == len(failing) - 2
+
+
+def test_the_page_names_each_call_that_another_model_answered(tmp_path: Path) -> None:
+    calls = load_calls((PANEL / CALLS).read_text(encoding="utf-8"))
+    assert isinstance(calls, tuple)
+    last = max(call.batch for call in calls)
+    planted = [
+        replace(call, model="gpt-6.1-sol")
+        if (call.reader, call.run, call.batch) == (Reader.SOL, 2, last)
+        else call
+        for call in calls
+    ]
+    first = [replace(call, model="gpt-6.1-sol") if call.batch == 1 else call for call in calls]
+    own = [replace(call, model=MODELS[call.reader]) for call in calls]
+    stood_in = (
+        "`claude-opus-5-5` answered call 52 of run 1 in place of `claude-opus-5-6`. It read 19"
+        " cells."
+    )
+    short = (
+        f"`gpt-6.1-sol` answered call {last} of run 2 in place of `gpt-6.2-sol`. It read 14 cells."
+    )
+    told = {}
+    for name, held in {"real": calls, "planted": planted, "first": first, "own": own}.items():
+        (tmp_path / CALLS).write_text(render_calls(held), encoding="utf-8")
+        page = made_up_page(tmp_path)
+        told[name] = [line for line in page.splitlines() if " in place of " in line]
+    assert told == {
+        "real": [stood_in],
+        "planted": [stood_in, short],
+        "first": [stood_in],
+        "own": [],
+    }
 
 
 def test_the_batch_page_is_rebuilt_from_the_read_files() -> None:

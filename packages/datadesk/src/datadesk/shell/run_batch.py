@@ -19,9 +19,17 @@ from datadesk.core.acks_migrate import render_acks
 from datadesk.core.checks.run import CheckedEdition, check_all
 from datadesk.core.context import ParsedDocument, RepoSnapshot
 from datadesk.core.domain import ArchiveIndex
-from datadesk.core.panel.cells import BatchCell, panel_scans, scanned_cells
+from datadesk.core.panel.cells import BatchCell, calls_of, panel_scans, scanned_cells
 from datadesk.core.panel.page import PageEdition, batch_page, other_figures
-from datadesk.core.panel.reads import Batch, CallRefused, CellName, Reader, numbers, plan_batches
+from datadesk.core.panel.reads import (
+    RUNS,
+    Batch,
+    CallRefused,
+    CellName,
+    Reader,
+    numbers,
+    plan_batches,
+)
 from datadesk.core.panel.rule import named, other_reports
 from datadesk.core.panel.sums import (
     CitysOwn,
@@ -50,6 +58,7 @@ from datadesk.shell.run_panel import (
     PanelStopped,
     answer_of,
     call_line,
+    calls_taken,
     loaded,
     log_name,
     panel_cells,
@@ -146,7 +155,7 @@ def piece_page(panel: Path, repo: RepoSnapshot, checked: Sequence[CheckedEdition
 
     `checked` need hold only the editions that print a cell of the batch.
     """
-    cells = panel_cells(panel)[1]
+    score, cells = panel_cells(panel)
     readings = [reading for file in repo.records.files for reading in file.readings]
     others = {each.id: each.others for each in readings if isinstance(each, PanelReading)}
     notes = [note for file in repo.records.files for note in file.notes]
@@ -157,7 +166,13 @@ def piece_page(panel: Path, repo: RepoSnapshot, checked: Sequence[CheckedEdition
         editions.append(PageEdition(each, rows, others))
     figures = loaded(load_other_figures((panel / OTHER_FIGURES).read_text(encoding="utf-8")))
     own = [each for each in cells if each.batch >= _SECOND_BATCH]
-    return batch_page(editions, own, _sum_checks(panel), figures)
+    asked = [
+        call
+        for number in sorted({each.batch for each in own})
+        for run in RUNS
+        for call in calls_of([each.cell for each in score], cells, number, run)
+    ]
+    return batch_page(editions, own, asked, calls_taken(panel), _sum_checks(panel), figures)
 
 
 def _of_the_batch(

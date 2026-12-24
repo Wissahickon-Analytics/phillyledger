@@ -60,7 +60,7 @@ def test_the_page_tells_the_grades_the_uncertain_cells_the_sums_and_the_other_fi
     (ack,) = [each.acknowledgment for each in open_sums(own, checks) if isinstance(each, CitysOwn)]
     own = gated(own, [ack])
     figure = OtherFigure(name_of("fire", "adopted"), Decimal(1), ((REPORT, Decimal(4)),))
-    page = batch_page([PageEdition(own, 0, {"read": ("8",)})], [*batch], checks, [figure])
+    page = batch_page([PageEdition(own, 0, {"read": ("8",)})], [*batch], [], [], checks, [figure])
     assert "| `qcmr_obligations` | `qcmr:2007-12-31:none` | 1 | 0 | 1 | 0 | 1 | 0 |" in page
     assert "Its gate does not pass, so the release adds no row of it." in page
     lines = page.splitlines()
@@ -82,8 +82,10 @@ def test_the_page_tells_the_rows_of_an_edition_that_releases_and_a_sum_that_now_
     mended = replace(mended, gate=replace(mended.gate, findings=()))
     cells = [batch_cell("police", "adopted", "10", BatchKind.DOUBTED)]
     checks = checks_of(before, police_adopted="11")
-    page = batch_page([PageEdition(mended, 3, {})], cells, checks, [])
+    page = batch_page([PageEdition(mended, 3, {})], cells, [], [], checks, [])
     assert "Its gate passes, so the release adds its 3 rows." in page
     assert "held 10, read 11 | it passes now |" in page
     assert page.count("There is none.") == 2
-    assert batch_page([PageEdition(mended, 3, {})], cells, {}, []).count("There is none.") == 3
+    assert (
+        batch_page([PageEdition(mended, 3, {})], cells, [], [], {}, []).count("There is none.") == 3
+    )

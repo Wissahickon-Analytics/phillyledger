@@ -15,7 +15,7 @@ from checkedtables.checks.engine import Operand, Outcome, Result
 from checkedtables.table import Severity
 from datadesk.core.checks.run import CheckedEdition
 from datadesk.core.panel.cells import PANEL_READINGS, BatchCell, scanned_cells
-from datadesk.core.panel.reads import CellName
+from datadesk.core.panel.reads import MODELS, Batch, Call, CellName
 from datadesk.core.panel.rule import named
 from datadesk.core.panel.score import markdown_table
 from datadesk.core.panel.sums import CitysOwn, Holds, OpenSum, SumCheck, open_sums
@@ -71,12 +71,15 @@ def other_figures(
 def batch_page(
     editions: Sequence[PageEdition],
     cells: Sequence[BatchCell],
+    batches: Sequence[Batch],
+    calls: Sequence[Call],
     checks: Mapping[CellName, SumCheck],
     figures: Sequence[OtherFigure],
 ) -> str:
-    """Write the page of a batch from its editions, its cells and the lines of two files.
+    """Write the page of a batch from its editions, its cells and the lines of three files.
 
-    `cells` holds the batch and its second pass, `checks` the lines of ``sum_checks.tsv`` and
+    `cells` holds the batch and its second pass, and `batches` the calls that asked a reader for
+    them. `calls` holds the lines of ``runs.tsv``, `checks` those of ``sum_checks.tsv`` and
     `figures` those of ``other_figures.tsv``.
     """
     names = frozenset(each.cell.name for each in cells)
@@ -87,6 +90,7 @@ def batch_page(
         "3 models and a digit classifier each read an image of every cell of the batch, and the"
         " panel rule picked its value from those reads and graded it. `datadesk panel page` counted"
         " every number here from the files of `docs/evidence/panel/`, the records and the checks.",
+        *_stand_ins(batches, calls),
         markdown_table(header, [_counts(each, names) for each in editions]),
         "A cell counted as the scan gave it is a number that a failing sum or another report put in"
         " question, or that such a number proved, and that the rule did not take.",
@@ -94,6 +98,17 @@ def batch_page(
     for each in editions:
         parts += _sections(each, checks, figures)
     return "\n\n".join(parts) + "\n"
+
+
+def _stand_ins(batches: Sequence[Batch], calls: Sequence[Call]) -> list[str]:
+    """Name each call of `batches` that another model than the reader's own answered."""
+    asked = {(each.run, each.number): len(each.cells) for each in batches}
+    return [
+        f"`{call.model}` answered call {call.batch} of run {call.run} in place of"
+        f" `{MODELS[call.reader]}`. It read {asked[call.run, call.batch]} cells."
+        for call in calls
+        if (call.run, call.batch) in asked and call.model != MODELS[call.reader]
+    ]
 
 
 def _counts(own: PageEdition, names: frozenset[CellName]) -> tuple[object, ...]:
