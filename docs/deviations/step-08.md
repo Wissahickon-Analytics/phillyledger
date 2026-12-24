@@ -1998,6 +1998,65 @@ real reads give, and entry 182 is on the score page.
     85 of 99, on the page and in the release's note. No value, grade or threshold changes, and no
     count that the page gave before. Section 4.5.
 
+### 12. Calls of the headings and the second batch
+
+The first pull request of `docs/plans/panel-fy2008.md` made these on December 24, 2026. No grade,
+threshold or published value changes. Entries 186, 190 and 192 are choices that the plan left open.
+
+183. **`NoteKind.HEADER_MISREAD` joins the pinned list**, with `reread_headers` in
+    `core/records.py` and the finding `header_note_unproven`. Four notes give the headings of pages
+    20, 26, 27 and 31 of FY2008 Q2. A run over the two tables before and after gave the same cells,
+    readings and results, and only the four `heading_mismatch` findings went. Sections 2.2, 3.2, 9
+    and 11.4.
+
+184. **`reread_headers` takes a fourth parameter, the table's `BodyRule`.** The plan gives it the
+    notes, the sha and the pages. The header is the lines above the body, and the rule for the body
+    is each table's own. Section 3.2.
+
+185. **`load_records` refuses a heading note whose `value` has another count of words than its
+    `printed`**, as `records_bad_value`. Each word takes the word at its place, so another count has
+    no meaning. Section 3.2.
+
+186. **A heading note is refused in two cases that the plan does not name.** One is a note whose
+    `printed` stands twice in the header of its page, since nothing says which one it means. The
+    other is a second note on the same words. Section 3.2.
+
+187. **A batch is a pinned list**, `docs/evidence/panel/batch_cells.tsv`, and no longer the cells of
+    the gates that pass. So `PanelScans` loses `first_batch` and `columns`, `before_the_panel` takes
+    the list and a batch, and `score` and `decide` no longer stop when the owner signs a cell of the
+    first batch or its gate stops passing. `decide` prints no record for a cell that he signed.
+    `scores.md` keeps its sha256, `cf2a730f`. Sections 4.2, 12.3 and 16.6.
+
+188. **The code that finds the doubted and the freed cells is in the test**, not in `core/panel`.
+    Only `rule_cells` and the checks are the product's. The list is written once and read from then
+    on, and `test_the_batch_cells_are_the_archive_s` draws it again. Batch 2 came to the plan's 813
+    cells: 239 `rule`, 9 `doubted` and 3 `freed` of Table O-2, and 555 `rule` and 7 `doubted` of
+    Table O-3.
+
+189. **`batches`, `collect` and `ink` refuse more**, which closes follow-ups 124-4 to 124-7.
+    `batches` wants an empty folder. `collect` wants each log to name the call's own folder and an
+    Opus log to open nothing but its images and prompt, and it builds every file before it writes
+    one. `ink` and `batches` stop when a page has no envelope. The 192 logs of the first batch still
+    pass. Section 4.2.
+
+190. **`collect` replaces a read that the read file holds and `runs.tsv` does not list.** Such a
+    read is of a `collect` that stopped before its last file, and its call is taken again. The
+    other choice is to stop until someone removes the lines by hand. Section 4.2.
+
+191. **`ink` reads each batch from its own checkout.** The votes of a batch come from the clear
+    words of its pages, and a later batch's records change them. Written with made-up records of
+    every cell of batch 2 in place, the 603 lines are the same. Sections 4.2 and 16.6.
+
+192. **A new record's id is the edition's stem, `o2` or `o3`, the row and the column**, as
+    `qcmr_2007_12_31_o3_streets_sanitation_positions_actual_fy1`. The section or the department
+    comes first, without `phl_dept_`, then the line, then the metric. For each cell of batch 2 with
+    a null reading the function gives the id that the file has, and the other ids are new and
+    unlike. Section 4.2.
+
+193. **`render_panel` raises for a cell that a record already reads.** It takes the null reading of
+    a cell when there is one and writes a record without one when there is none. A record with a
+    value, or two records of one cell, is a bug of the caller. Section 4.2.
+
 ### The proposed corrections, and the null readings that name a number
 
 Pull requests 112 and 113 propose 51 values. Each of the 51 cells held a null reading at

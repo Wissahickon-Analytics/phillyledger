@@ -1327,19 +1327,7 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
   - `test_each_untested_cell_passes_its_row_and_its_column_at_both_values` keys results before it
     compares them, so a result given twice would not show.
 - **What the panel's blind reads leave** (December 23, 2026, decision 52,
-  `docs/plans/panel-readings.md`). Codex's review of pull request 124 found each. The first four
-  come before the next batch of reads is taken, which piece 3 of `docs/queue.md` does.
-  - 124-4: `datadesk panel batches` keeps what a batch folder already holds, and `collect` takes an
-    Opus log that opened any file of that folder. When `score_cells.tsv` sits in a reused folder and
-    Opus opens it, the call is taken.
-  - 124-5: When `prompt.md` changes and the batches are drawn again, `collect` takes an answer to
-    the old prompt as one to the new prompt. A Codex log copied to the other run's name is taken as
-    that run's read, with no second call.
-  - 124-6: `collect` writes the read files one by one and `runs.tsv` last. When it stops between
-    them, as at a malformed `sol.tsv`, a retry writes the reads of the earlier file twice, and that
-    file no longer loads.
-  - 124-7: `datadesk panel ink` does not stop when the archive lacks OCR envelopes. With all 518
-    missing it dropped the three cash cells and wrote `none` for each of the 600 score cells.
+  `docs/plans/panel-readings.md`). Codex's review of pull request 124 found each.
   - 124-8: `Printed.faint` of `tests/test_panel_reads.py` takes an OCR confidence of 0 as 100, so a
     number read at 0 would count as sure when the held test draws the score cells again. The review
     found no such number in the fixtures.
@@ -1351,29 +1339,22 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
   `docs/plans/panel-readings.md`). Codex's review found each.
   - The rule reads a point before three digits as a comma in a column of whole numbers, and
     `ink_text` does not. So `docs/evidence/panel/reads/ink.tsv` holds `none` for the 20 score cells
-    whose text has such a point. The next run of `datadesk panel ink`, in piece 3 of
-    `docs/queue.md`, settles it once `ink_text` reads the point the same way.
+    whose text has such a point. The mend would move those 20 rows, then the score page, and so his
+    approval, so piece 3 of `docs/queue.md` leaves it (`docs/plans/panel-fy2008.md`).
   - The share of the uncertain cells on the score page is rounded in the caller's decimal context.
     Under another rounding mode a share that is not exact can differ in its last digit. The share
     of the page, 99 of 99, is exact.
   - When a model has no read file, `datadesk panel score` and `datadesk panel decide` name only the
     models with no file. They leave out a model whose file is empty and a classifier with no file,
     where design section 4.2 says that each names every reader whose reads are missing.
-  - `render_panel` and the score page treat every `Decision` that is not `Decided` as a
-    `NoCandidate`, with no `assert_never`. If `Decision` takes a third member, `ty check` still
-    passes.
+  - The score page treats every `Decision` that is not `Decided` as a `NoCandidate`, with no
+    `assert_never`. If `Decision` takes a third member, `ty check` still passes.
   - The page counts the cells with one same wrong value from every model by the text that names each,
     which holds eight characters of the file's sha256. Two cells that differ only after those
     characters would count as one. The text of each of the 600 score cells is different. Found by the
     read of the fix.
 - **What the panel's grades leave** (December 23, 2026, decision 52, `docs/plans/panel-readings.md`).
-  The build of pull request 126 found the first by a run on made-up reads, Codex's review of it the
-  next four, and the last read of the piece the sixth.
-  - `datadesk panel score` and `decide` stop once a cell of the first batch leaves it, since the read
-    files still name the cell: "the panel reads no cell". That happens when the owner puts his own
-    record on such a cell, and when the gate of its edition stops passing. The release does not stop,
-    but the tests that rebuild the page and the records fail, and the page he approved cannot be built
-    again. Whoever writes his record decides what the first batch then holds.
+  Codex's review of pull request 126 found the first four.
   - The note on uncertain rows takes its share from the read files as they are, and the approval
     names the page alone. When a read file changes after his yes, the note can give another share
     than the page he approved, and only the tests catch it.
@@ -1384,15 +1365,6 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     file only after the owner's yes.
   - A `panel_proven` cell with no record raises `KeyError` in `refused_panel_readings`, so the gate
     gives no report. No parse gives such a cell.
-  - `test_the_notes_of_every_dataset_count_its_rows_in_the_new_words` of
-    `tests/test_qcmr_release_plan.py` fails at the head of pull request 126. Its helper
-    `counted_notes` does not count the panel's grades, and the cash tables now have a note on their
-    three `uncertain` rows. It reads the archive, so CI skips it. The same count with the grades
-    added agrees with the notes of all five datasets in the dry run of `2026.12.26`. Piece 3 of
-    `docs/queue.md` mends the helper before it changes a record.
-  - `render_panel` raises `ValueError` for a cell that the rule gives a value and that has no null
-    reading. The plan's table counts 555 of the 1,058 rule cells with no null reading. The fix comes
-    before piece 3 of `docs/queue.md` writes a record.
   - The panel has not read 204 of the 269 cells that the owner signed. He wrote on December 23, 2026
     that he "was probably just signing off on whatever was presented" (decision 55). A blind read of
     the 204 would list where the panel differs, and clause 9 keeps his record until he says
