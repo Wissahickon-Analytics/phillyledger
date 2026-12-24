@@ -1,6 +1,7 @@
 import json
 from collections.abc import Callable, Mapping
 from dataclasses import replace
+from decimal import Decimal
 from hashlib import sha256
 from pathlib import Path
 
@@ -33,22 +34,25 @@ from datadesk.core.checks.run import CheckedEdition, check_all
 from datadesk.core.context import ParsedDocument, RepoSnapshot
 from datadesk.core.domain import ArchiveIndex
 from datadesk.core.panel.cells import BatchKind, examples
+from datadesk.core.panel.page import OtherFigure
 from datadesk.core.panel.reads import ANSWER_HEADER, Batch, CellName, Reader, plan_batches
 from datadesk.core.panel.sums import HeldOperand, unread_operands
 from datadesk.core.records import RecordsFile, RepoRecords, TablePages, Turn, WordSourcePlan
-from datadesk.shell import run_sums
+from datadesk.shell import run_batch
 from datadesk.shell.loaders.panel import (
     BATCH_CELLS,
+    OTHER_FIGURES,
     SCORE_CELLS,
     SUM_CHECKS,
     load_batch_cells,
+    load_other_figures,
     load_sum_checks,
     render_batch_cells,
 )
 from datadesk.shell.ports import Deps
 from datadesk.shell.report import panel_image
+from datadesk.shell.run_batch import SUMS_PROMPT, page_command, sums_command
 from datadesk.shell.run_panel import PANEL_PATH, PanelStopped, call_line
-from datadesk.shell.run_sums import SUMS_PROMPT, sums_command
 
 PROMPT = b"Say what is printed.\n"
 ENDING = f"_{sha256(PROMPT).hexdigest()[:8]}"
@@ -104,12 +108,16 @@ class Desk:
         (self.panel / BATCH_CELLS).write_text(render_batch_cells([first]), encoding="utf-8")
         ((sheet,),) = (document.doc.pages,)
         self.image = page({word.box: word.text for word in sheet.words})
-        monkeypatch.setattr(run_sums, "run_parse", lambda *_: (self.document,))
+        monkeypatch.setattr(run_batch, "run_parse", lambda *_: (self.document,))
 
     def run(self) -> tuple[str, ...]:
         deps = Deps(None, store(), PagePdf(self.image), DictCache(), None, None)
         repo = snapshot(self.document)
         return sums_command(deps, repo, self.root, self.folder, self.sessions)
+
+    def page(self) -> str:
+        deps = Deps(None, store(), PagePdf(self.image), DictCache(), None, None)
+        return page_command(deps, snapshot(self.document), self.root)
 
     def checked(self) -> CheckedEdition:
         (found,) = check_all([self.document], snapshot(self.document))
@@ -254,3 +262,16 @@ def test_what_the_check_reads_otherwise_becomes_the_third_batch(desk: Desk) -> N
         " the check does not read adopted of dept=fire as held"
     )
     assert acks.count("[[acknowledgment]]") == 2
+
+
+def test_page_writes_the_list_of_other_figures_and_prints_the_page(
+    desk: Desk, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    name = CellName(SCAN, O2, str(key("fire")), "prior_actual")
+    printed = {name: (("qcmr:2008-03-31:none", Decimal(1306)),)}
+    monkeypatch.setattr(run_batch, "other_reports", lambda *_: printed)
+    page = desk.page()
+    figures = load_other_figures((desk.panel / OTHER_FIGURES).read_text(encoding="utf-8"))
+    assert figures == (OtherFigure(name, Decimal(1305), printed[name]),)
+    assert "| `dept=fire` | `prior_actual` | 1 | 1,305 | `qcmr:2008-03-31:none` 1,306 |" in page
+    assert page.count("| holds the edition, since ") == len(WRONG)

@@ -40,7 +40,7 @@ from datadesk.shell.loaders.panel import (
     load_sum_checks,
     render_batch_cells,
 )
-from datadesk.shell.run_sums import SUMS_PROMPT
+from datadesk.shell.run_batch import SUMS_PROMPT
 
 type Checks = Mapping[CellName, SumCheck]
 

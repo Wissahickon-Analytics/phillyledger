@@ -456,7 +456,12 @@ def _release_rows(
         and row.edition_id not in fresh
         and (row.edition_id, row.row_key, row.column) not in withheld
     )
-    new = (row for each in released if each.dataset == spec.id for row in _rows(each, spec, notes))
+    new = (
+        row
+        for each in released
+        if each.dataset == spec.id
+        for row in edition_rows(each, spec, notes)
+    )
     return select_canonical(spec.vintage, (*new, *kept), repeats)
 
 
@@ -484,7 +489,7 @@ def _repeats(
     return found
 
 
-def _rows(
+def edition_rows(
     edition: CheckedEdition, spec: DatasetSpec, notes: Sequence[EditionNote]
 ) -> tuple[ReleaseRow, ...]:
     """Write the release rows of each table of an edition whose gate passed.

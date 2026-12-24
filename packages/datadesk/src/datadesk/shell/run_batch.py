@@ -1,9 +1,10 @@
-"""The command that checks the sums which still fail once a batch has its records.
+"""The two commands of a batch of the panel that has its records: its failing sums, and its page.
 
-It calls no model, as no command of `run_panel` does. Its first run draws the calls and prints the
-line of each. Its next, with every log in, writes ``sum_checks.tsv``. From then on it says what
-becomes of each sum (shape 6 of docs/plans/panel-fy2008.md). It sits here since `run_panel` holds
-all that one module should.
+`sums_command` calls no model, as no command of `run_panel` does. Its first run draws the calls and
+prints the line of each. Its next, with every log in, writes ``sum_checks.tsv``. From then on it
+says what becomes of each sum (shape 6 of docs/plans/panel-fy2008.md). `page_command` writes the
+list of the figures that other reports print otherwise, and prints the page (shape 7).
+The two sit here since `run_panel` holds all that one module should.
 """
 
 from collections.abc import Mapping, Sequence
@@ -13,12 +14,14 @@ from hashlib import sha256
 from pathlib import Path
 from typing import assert_never
 
+from checkedtables.records import PanelReading
 from checkedtables.refs import Sha256
 from datadesk.core.acks_migrate import render_acks
 from datadesk.core.checks.run import CheckedEdition, check_all
 from datadesk.core.context import ParsedDocument, RepoSnapshot
 from datadesk.core.domain import ArchiveIndex
-from datadesk.core.panel.cells import BatchCell, panel_scans
+from datadesk.core.panel.cells import BatchCell, panel_scans, scanned_cells
+from datadesk.core.panel.page import PageEdition, batch_page, other_figures
 from datadesk.core.panel.reads import Batch, CallRefused, CellName, Reader, numbers, plan_batches
 from datadesk.core.panel.rule import named, other_reports
 from datadesk.core.panel.sums import (
@@ -30,11 +33,15 @@ from datadesk.core.panel.sums import (
     third_batch,
     unread_operands,
 )
+from datadesk.core.release.plan import edition_rows
 from datadesk.shell.loaders.panel import (
     BATCH_CELLS,
+    OTHER_FIGURES,
     SUM_CHECKS,
+    load_other_figures,
     load_sum_checks,
     render_batch_cells,
+    render_other_figures,
     render_sum_checks,
 )
 from datadesk.shell.ports import Deps
@@ -54,6 +61,7 @@ from datadesk.shell.run_panel import (
 from datadesk.shell.run_parse import run_parse
 
 SUMS_PROMPT = "sum_check_prompt.md"
+PIECE = 2
 
 
 def sums_command(
@@ -81,16 +89,7 @@ def sums_command(
     score, cells = panel_cells(panel)
     parsed = run_parse(deps, repo)
     checked = check_all(parsed, repo)
-    own = {(each.cell.name.doc_sha256, each.cell.name.table) for each in cells}
-    editions = [
-        edition
-        for edition in checked
-        if any(
-            (table.doc_sha256, str(table.id)) in own
-            for document in edition.parsed
-            for table in document.tables
-        )
-    ]
+    editions = _of_the_piece(checked, cells)
     path = panel / SUM_CHECKS
     operands = {each.cell.name: each for own in editions for each in unread_operands(own)}
     if operands and not path.exists():
@@ -106,8 +105,7 @@ def sums_command(
             raise PanelStopped(f"the draw in {folder} is of other cells or other values")
         found = _collected(calls, operands, prompt, folder, sessions)
         write_file(path, render_sum_checks(found))
-    held = loaded(load_sum_checks(path.read_text(encoding="utf-8"))) if path.exists() else ()
-    checks = {each.cell: each for each in held}
+    checks = _sum_checks(panel)
     read = {each.cell.name for each in (*score, *cells)}
     third = {
         cell: kind
@@ -124,6 +122,68 @@ def sums_command(
     new = [BatchCell(number, kind, cell, None, reports[cell.name]) for cell, kind in third.items()]
     write_file(panel / BATCH_CELLS, render_batch_cells((*cells, *new)))
     return (f"wrote batch {number} to {BATCH_CELLS}. Its cells to read and decide: {len(new)}",)
+
+
+def page_command(deps: Deps, repo: RepoSnapshot, root: Path) -> str:
+    """Write ``other_figures.tsv`` from a parse and check of every edition, and return the page.
+
+    Raises
+    ------
+    PanelStopped
+        When a file of the panel cannot be read.
+    """
+    panel = root / PANEL_PATH
+    checked = check_all(run_parse(deps, repo), repo)
+    editions = _of_the_piece(checked, panel_cells(panel)[1])
+    notes = [note for file in repo.records.files for note in file.notes]
+    names = [shown.name for each in editions for _, shown in scanned_cells(each).values()]
+    reports = other_reports(checked, notes, frozenset(names))
+    figures = [figure for each in editions for figure in other_figures(each, reports)]
+    write_file(panel / OTHER_FIGURES, render_other_figures(figures))
+    return piece_page(panel, repo, checked)
+
+
+def piece_page(panel: Path, repo: RepoSnapshot, checked: Sequence[CheckedEdition]) -> str:
+    """Return the page of the second batch, from the files under `panel` and the checked editions.
+
+    `checked` need hold only the editions that print a cell of the batch.
+    """
+    cells = panel_cells(panel)[1]
+    readings = [reading for file in repo.records.files for reading in file.readings]
+    others = {each.id: each.others for each in readings if isinstance(each, PanelReading)}
+    notes = [note for file in repo.records.files for note in file.notes]
+    editions = []
+    for each in _of_the_piece(checked, cells):
+        spec = repo.catalog.dataset(each.dataset)
+        rows = len(edition_rows(each, spec, notes)) if each.gate.passed else 0
+        editions.append(PageEdition(each, rows, others))
+    figures = loaded(load_other_figures((panel / OTHER_FIGURES).read_text(encoding="utf-8")))
+    own = [each for each in cells if each.batch >= PIECE]
+    return batch_page(editions, own, _sum_checks(panel), figures)
+
+
+def _of_the_piece(
+    checked: Sequence[CheckedEdition], cells: Sequence[BatchCell]
+) -> list[CheckedEdition]:
+    """Return each edition that prints a cell of the second batch or a later one."""
+    own = {
+        (each.cell.name.doc_sha256, each.cell.name.table) for each in cells if each.batch >= PIECE
+    }
+    return [
+        edition
+        for edition in checked
+        if any(
+            (table.doc_sha256, str(table.id)) in own
+            for document in edition.parsed
+            for table in document.tables
+        )
+    ]
+
+
+def _sum_checks(panel: Path) -> dict[CellName, SumCheck]:
+    path = panel / SUM_CHECKS
+    held = loaded(load_sum_checks(path.read_text(encoding="utf-8"))) if path.exists() else ()
+    return {each.cell: each for each in held}
 
 
 def _key(calls: Sequence[Batch], operands: Mapping[CellName, HeldOperand]) -> str:

@@ -16,6 +16,7 @@ from checkedtables.table import Finding, Severity
 from datadesk.core.context import Refused
 from datadesk.core.panel.cells import BatchCell, BatchKind, Half, ScoreCell, Stratum
 from datadesk.core.panel.ink import InkRead, parse_votes, render_votes
+from datadesk.core.panel.page import OtherFigure
 from datadesk.core.panel.reads import Call, CellName, PanelCell, PanelRead, Reader
 from datadesk.core.panel.sums import SumCheck
 from datadesk.core.release.plan import Approval
@@ -28,6 +29,7 @@ INK_READS = "reads/ink.tsv"
 SCORES = "scores.md"
 APPROVAL = "approval.tsv"
 SUM_CHECKS = "sum_checks.tsv"
+OTHER_FIGURES = "other_figures.tsv"
 READS = MappingProxyType({reader: f"reads/{reader}.tsv" for reader in Reader})
 
 _NAME = "doc_sha256\ttable\trow_key\tcolumn"
@@ -37,6 +39,7 @@ _READ_HEADER = f"{_NAME}\trun\tread"
 _INK_HEADER = f"{_NAME}\tvotes"
 _CALL_HEADER = "reader\trun\tmodel\tbatch\tread_on\tprompt_sha256"
 _SUM_HEADER = f"{_NAME}\theld\tsums\tread\tcall\tread_on\tprompt_sha256"
+_FIGURE_HEADER = f"{_NAME}\tvalue\tother_reports"
 _APPROVAL_HEADER = "approved_on\tpage_sha256\twords"
 _BETWEEN_SUMS = "; "
 
@@ -95,6 +98,16 @@ def load_sum_checks(text: str) -> tuple[SumCheck, ...] | Refused:
     return _records(SUM_CHECKS, text, _SUM_HEADER, _sum_check, lambda each: each.cell)
 
 
+def load_other_figures(text: str) -> tuple[OtherFigure, ...] | Refused:
+    """Read ``other_figures.tsv``, whose lines each hold one figure that another report prints."""
+
+    def build(fields: Sequence[str]) -> OtherFigure:
+        *name, value, others = fields
+        return OtherFigure(_name(name), Decimal(value), _reports(others))
+
+    return _records(OTHER_FIGURES, text, _FIGURE_HEADER, build, lambda each: each.cell)
+
+
 def load_approval(text: str) -> Approval | Refused:
     """Read ``approval.tsv``, whose one line is the owner's yes to the score page.
 
@@ -146,10 +159,18 @@ def render_batch_cells(cells: Iterable[BatchCell]) -> str:
                 ",".join(f"{side:.2f}" for side in astuple(each.cell.box)),
                 each.cell.seen,
                 each.before or "",
-                "|".join(f"{report}={value}" for report, value in each.other_reports),
+                _told(each.other_reports),
             )
             for each in cells
         ),
+    )
+
+
+def render_other_figures(figures: Iterable[OtherFigure]) -> str:
+    """Return ``other_figures.tsv``, its lines by cell."""
+    ordered = sorted(figures, key=lambda each: each.cell)
+    return _file(
+        _FIGURE_HEADER, ((*_parts(f.cell), str(f.value), _told(f.others)) for f in ordered)
     )
 
 
@@ -191,6 +212,11 @@ def _reports(text: str) -> tuple[tuple[str, Decimal], ...]:
     """Read the other editions of a cell, as ``qcmr:2008-06-30:none=128`` joined by ``|``."""
     each = (one.rpartition("=") for one in text.split("|") if one)
     return tuple((report, Decimal(printed)) for report, _, printed in each)
+
+
+def _told(reports: Iterable[tuple[str, Decimal]]) -> str:
+    """Write the other editions of a cell as `_reports` reads them."""
+    return "|".join(f"{report}={value}" for report, value in reports)
 
 
 def _call(fields: Sequence[str]) -> Call:

@@ -76,6 +76,7 @@ from datadesk.shell.report import (
     row_band,
     row_line,
 )
+from datadesk.shell.run_batch import page_command, sums_command
 from datadesk.shell.run_fetch import retried, run_fetch
 from datadesk.shell.run_ocr import run_ocr
 from datadesk.shell.run_panel import (
@@ -97,7 +98,6 @@ from datadesk.shell.run_parse import (
     run_parse,
 )
 from datadesk.shell.run_release import StagingCorrupted, load_previous_release, run_release
-from datadesk.shell.run_sums import sums_command
 from datadesk.shell.settings import (
     MissingSettings,
     Settings,
@@ -904,6 +904,12 @@ def sums(
         return "".join(f"{line}\n" for line in lines)
 
     _print_of_the_panel(command)
+
+
+@panel.command()
+def page() -> None:
+    """Write other_figures.tsv, and print the page of what the rule gave the second batch."""
+    _print_of_the_panel(page_command)
 
 
 def _print_of_the_panel(command: Callable[[Deps, RepoSnapshot, Path], str]) -> None:

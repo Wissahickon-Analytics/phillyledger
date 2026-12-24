@@ -333,8 +333,8 @@ def _sample(drawn: Sequence[ScoreCell]) -> str:
         "The cells were chosen because they are hard and a sum proves them. They are not a random"
         " sample, so no count here is a rate for all scanned cells. They were split into two halves"
         " before any model read one.",
-        _table(("Group", *_HALVES), [*split, total]),
-        _table(
+        markdown_table(("Group", *_HALVES), [*split, total]),
+        markdown_table(
             ("Edition", *(f"`{table}`" for table in tables)),
             [(f"`{own}`", *(places[own, table] for table in tables)) for own in editions],
         ),
@@ -368,7 +368,7 @@ def _thresholds(tallies: Sequence[Tally], cells: Sequence[ReadCell]) -> str:
         " the setting asks for its read, no cell is `agreed` by reads. At `best` its best digits"
         f" are one more read. At {_coded(opening)} that read also stays open to each other digit"
         f" with that many of its {VOTERS} votes.",
-        _table(
+        markdown_table(
             ("Reads", "Reports", "Classifier", "Wrong `agreed`", "Hold the value", "`agreed`", ""),
             [
                 (
@@ -403,7 +403,7 @@ def _by_reads(cells: Sequence[ReadCell], pick: Thresholds) -> str:
                 *(unsure.cells, unsure.cells - unsure.right, agreed.right + unsure.right),
             )
         )
-    return _table(
+    return markdown_table(
         ("Reads", "`agreed`", "Wrong `agreed`", "`uncertain`", "Wrong `uncertain`", "Right in all"),
         rows,
     )
@@ -425,7 +425,9 @@ def _readers(scored: Sequence[ReadCell], answers: _Answers) -> str:
         "A reader is asked to read what is inside the box that OCR drew round the cell. So no"
         " reader is asked for a digit that OCR left out of the box, and no count here shows how"
         " often that happens.",
-        _table(("", *_MARKS), [(name, *_marks(scored, own)) for name, own in answers.items()]),
+        markdown_table(
+            ("", *_MARKS), [(name, *_marks(scored, own)) for name, own in answers.items()]
+        ),
     )
 
 
@@ -447,7 +449,7 @@ def _grades(scored: int, counts: Mapping[Grade, GradeCount], uncertain: _Graded)
     ]
     return _text(
         "## The rule by grade",
-        _table(
+        markdown_table(
             ("Grade", "Cells", "The value is right", "The candidates hold the proven value"),
             [
                 *(
@@ -479,7 +481,7 @@ def _pairs(scored: Sequence[ReadCell], answers: _Answers) -> str:
         " joins to them, out of every digit compared. The last counts the digits that were not"
         " compared, since the reader gave no value, left a digit open or gave another number of"
         " digits. The rule's row takes its value whatever the grade.",
-        _table(
+        markdown_table(
             ("", *named, "Any other pair", "Not compared"),
             [(name, *_swaps(scored, own)) for name, own in answers.items()],
         ),
@@ -523,7 +525,7 @@ def _same_wrong(cells: Sequence[ReadCell]) -> str:
         f"In {misled} of the {len(cells)} cells of both halves every model gave one same wrong"
         " value, in one of its reads or more, with no digit left open. The classifier's votes stand"
         " glyph by glyph.",
-        *([_table(header, rows)] if rows else []),
+        *([markdown_table(header, rows)] if rows else []),
     )
 
 
@@ -558,10 +560,12 @@ def _left_open(
         "### The third reader and the number of reads",
         f"The readers are {_coded(MODELS.values())}, and each reads every cell {len(RUNS)} times."
         " This table counts the cells of both halves where the reads of a model differ.",
-        _table(("Model", "Cells"), [(MODELS[reader], own) for reader, own in differ.items()]),
+        markdown_table(
+            ("Model", "Cells"), [(MODELS[reader], own) for reader, own in differ.items()]
+        ),
         "This table scores the rule on the second half at the picked thresholds, from every read"
         " and from the first read of each model alone.",
-        _table(
+        markdown_table(
             ("", *_MARKS),
             [
                 (name, *_marks(own, [_rule_answer(each, pick) for each in own]))
@@ -572,7 +576,7 @@ def _left_open(
         "A model's own mark does, and so does the classifier where the setting lets it. This table"
         " counts the cells with no proven value among their candidates, at each setting of the"
         " classifier.",
-        _table(("Classifier", *_HALVES), lacking),
+        markdown_table(("Classifier", *_HALVES), lacking),
         "### A sum that fails with every candidate",
         "The rule writes no acknowledgment, so a `BLOCK` sum that fails with a cell's value holds"
         f" its edition. In the first batch such sums read {len(failing)} cells.",
@@ -601,7 +605,7 @@ def _signed(cells: Sequence[ReadCell], signed: Sequence[CellReading], pick: Thre
         f" among the scored cells, and not the other {len(signed) - len(again)}. The rule, with no"
         f" sum, gives {len(differ)} of the {len(again)} another value than his, or none. A"
         " difference changes nothing in the release.",
-        *([_table(("Cell", "His reading", "The rule", "Grade"), differ)] if differ else []),
+        *([markdown_table(("Cell", "His reading", "The rule", "Grade"), differ)] if differ else []),
     )
 
 
@@ -709,6 +713,7 @@ def _text(*parts: str) -> str:
     return "\n\n".join(parts)
 
 
-def _table(header: Sequence[str], rows: Sequence[Sequence[object]]) -> str:
+def markdown_table(header: Sequence[str], rows: Sequence[Sequence[object]]) -> str:
+    """Return a table of a page in Markdown, a line for each of `rows` under its header."""
     text = [f"| {' | '.join(str(each) for each in line)} |" for line in (header, *rows)]
     return "\n".join((text[0], f"|{'---|' * len(header)}", *text[1:]))
