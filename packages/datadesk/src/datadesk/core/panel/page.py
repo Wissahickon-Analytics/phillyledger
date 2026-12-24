@@ -20,6 +20,13 @@ from datadesk.core.panel.rule import named
 from datadesk.core.panel.score import markdown_table
 from datadesk.core.panel.sums import CitysOwn, Holds, OpenSum, ReadsUncertain, SumCheck
 
+_OF_THE_SUMS = (
+    "The residual is the printed result of the sum less what its parts give now. The check is one"
+    " more read, by one model, of each number of these sums that had no record, and it changed no"
+    " value. Held is what the edition gave for the number then. The panel has read each number that"
+    " the check read otherwise, and the panel rule gives its value."
+)
+
 
 @dataclass(frozen=True, slots=True)
 class OtherFigure:
@@ -167,9 +174,11 @@ def _sections(
         f"## {' of '.join(_edition(own.checked))}",
         gate,
         "### The uncertain cells",
-        markdown_table((*cell, "Other candidates"), uncertain) if uncertain else "There is none.",
+        markdown_table((*cell, "Other candidates, in the rule's order"), uncertain)
+        if uncertain
+        else "There is none.",
         "### The sums that failed once the batch had its records",
-        markdown_table(asked, sums) if sums else "There is none.",
+        *([_OF_THE_SUMS, markdown_table(asked, sums)] if sums else ["There is none."]),
         "### The figures that another report prints otherwise",
         markdown_table((*cell, "Other reports"), printed) if printed else "There is none.",
     ]
@@ -211,7 +220,7 @@ def _name(result: Result, operand: Operand) -> CellName:
 
 
 def _read(result: Result, checks: Mapping[CellName, SumCheck]) -> str:
-    """Say how many operands of a sum the check read as held, and what it read for each other."""
+    """Say how many numbers of a sum the check read as held, and what it read for each other."""
     names = [_name(result, each) for each in (result.total, *result.parts)]
     own = [checks[name] for name in names if name in checks]
     others = [
@@ -219,7 +228,10 @@ def _read(result: Result, checks: Mapping[CellName, SumCheck]) -> str:
         for each in own
         if not each.as_held
     ]
-    return ". ".join((f"as held: {len(own) - len(others)} of {len(names)}", *others))
+    if not own:
+        return f"none of its {len(names)} numbers"
+    counts = f"{len(own)} of its {len(names)} numbers, {len(own) - len(others)} as held"
+    return ". ".join((counts, *others))
 
 
 def _done(result: Result, fate: OpenSum | None, covered: str | None) -> str:

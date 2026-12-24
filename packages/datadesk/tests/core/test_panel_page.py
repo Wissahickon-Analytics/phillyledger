@@ -79,11 +79,11 @@ def test_the_page_tells_the_grades_the_uncertain_cells_the_sums_and_the_other_fi
     assert "| `dept=police` | `projection` | 1 | 6 | 8 |" in lines
     sums = [line for line in lines if line.startswith("| `departments_add_up` |")]
     assert sums == [
-        f"| `departments_add_up` | `dept={TOTAL}` | `adopted` | 1 | 1 | as held: 3 of 3 |"
-        f" acknowledged as `{ack.id}` |",
-        f"| `departments_add_up` | `dept={TOTAL}` | `prior_actual` | 1 | 1 | as held: 2 of 3."
-        " `dept=police`, `prior_actual`: held 3, read 4 | holds the edition, since the check"
-        " does not read prior_actual of dept=police as held |",
+        f"| `departments_add_up` | `dept={TOTAL}` | `adopted` | 1 | 1 | 3 of its 3 numbers, 3 as"
+        f" held | acknowledged as `{ack.id}` |",
+        f"| `departments_add_up` | `dept={TOTAL}` | `prior_actual` | 1 | 1 | 3 of its 3 numbers, 2"
+        " as held. `dept=police`, `prior_actual`: held 3, read 4 | holds the edition, since"
+        " the check does not read prior_actual of dept=police as held |",
     ]
     assert "| `dept=fire` | `adopted` | 1 | 1 | `qcmr:2008-03-31:none` 4 |" in lines
 
@@ -113,7 +113,9 @@ def test_the_page_says_what_was_done_with_a_sum_that_reads_an_uncertain_cell(
     (sum_,) = sums
     assert isinstance(sum_, ReadsUncertain)
     covered = gated(own, [sum_.acknowledgment])
-    start = f"| `departments_add_up` | `dept={TOTAL}` | `adopted` | 1 | 2 | as held: 0 of 3 | "
+    start = (
+        f"| `departments_add_up` | `dept={TOTAL}` | `adopted` | 1 | 2 | none of its 3 numbers | "
+    )
     told = {}
     for edition_, fates in ((own, sums), (covered, open_sums(covered, {}, read, others))):
         page = batch_page([PageEdition(edition_, 0, others, fates)], [], [], [], {}, [])
