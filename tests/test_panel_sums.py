@@ -19,9 +19,12 @@ from tests.test_panel_reads import (
     PANEL,
     batch,
     batch_cells,
+    panel_record,
+    readings_of,
     score_cells,
     unread_checked,
     unread_repo,
+    with_records,
 )
 from tests.test_qcmr_names import document_of, fixture_checked, repo
 
@@ -31,7 +34,7 @@ from checkedtables.checks.engine import Outcome
 from checkedtables.refs import Sha256
 from datadesk.core.checks.run import CheckedEdition, with_cells
 from datadesk.core.panel.batch import decide_batch
-from datadesk.core.panel.cells import BatchCell, BatchKind, scanned_cells
+from datadesk.core.panel.cells import BatchCell, BatchKind, before_the_panel, scanned_cells
 from datadesk.core.panel.reads import CellName, PanelCell
 from datadesk.core.panel.rule import THRESHOLDS, Decided
 from datadesk.core.panel.sums import (
@@ -186,8 +189,12 @@ def left_by_the_second_batch() -> tuple[CheckedEdition, ...]:
 
 def test_the_third_batch_of_the_checkout_is_what_its_sum_checks_give() -> None:
     assert {each.batch for each in batch_cells()} <= {1, 2, 3}
-    held = {each.cell: each.kind for each in batch(3)}
-    assert thirds(left_by_the_second_batch(), sum_checks()) == held
+    found = thirds(left_by_the_second_batch(), sum_checks())
+    drawn = [BatchCell(3, kind, cell, None, ()) for cell, kind in found.items()]
+    held = [replace(each, before=None, other_reports=()) for each in batch(3)]
+    assert sorted(render_batch_cells(drawn).splitlines()) == sorted(
+        render_batch_cells(held).splitlines()
+    )
     before = {each.cell.name: each.before for each in batch(3) if each.before}
     assert before in ({}, {ZONING: ZONING_RECORD})
 
@@ -231,6 +238,21 @@ def mended(own: CheckedEdition) -> tuple[HeldOperand, Decimal]:
                 if value > 0 and tried.outcome is Outcome.PASS:
                     return held[name], value
     raise AssertionError("no open sum of this edition has an operand that the panel has not read")
+
+
+def test_undoing_the_batch_of_the_cell_that_is_read_again_gives_the_build_s_record_back() -> None:
+    before = unread_repo(3)
+    (build,) = (each for each in readings_of(before) if each.id == ZONING_RECORD)
+    (cell,) = (
+        each.cell
+        for edition in left_by_the_second_batch()
+        for each in unread_operands(edition)
+        if each.cell.name == ZONING
+    )
+    line = BatchCell(3, BatchKind.DOUBTED, cell, build.id, ())
+    read = with_records(before, {build.id: panel_record(line, build.id)})
+    assert read != before
+    assert before_the_panel(read, [line], 3) == before
 
 
 def test_a_number_that_the_check_reads_otherwise_is_decided_with_the_second_batch() -> None:

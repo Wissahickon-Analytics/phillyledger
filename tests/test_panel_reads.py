@@ -355,7 +355,7 @@ def test_undoing_a_batch_removes_a_null_reading_that_the_batch_brought() -> None
     later = with_records(repo(), brought)
     assert len(readings_of(later)) == len(readings_of(repo())) + len(brought)
     assert before_the_panel(later, batch_cells(), 2) == unread_repo(2)
-    assert before_the_panel(later, batch_cells(), 3) == later
+    assert before_the_panel(later, batch_cells(), batch_cells()[-1].batch + 1) == later
 
 
 def test_each_failure_that_no_rule_cell_reads_has_its_operands_in_the_batch() -> None:
