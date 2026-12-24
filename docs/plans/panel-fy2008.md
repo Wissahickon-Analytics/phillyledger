@@ -165,9 +165,9 @@ mends. So this plan cuts by report.
    - A sum that still fails, that reads no cell with a panel record, and whose every operand the
      check read as held, is the City's own. It takes a `source_arithmetic` acknowledgment that pins
      each operand and names the check.
-   - Any other sum holds its edition, and one that reads a cell with a panel record always does. The
-     page that the owner approved says that a `BLOCK` sum that fails with a cell's value holds its
-     edition. The check changes no value, since it is not a blind read (hard rule 4).
+   - A sum that reads an `uncertain` cell takes a record of shape 10. Any other holds its edition,
+     as the page that the owner approved says of a `BLOCK` sum that fails with a cell's value. The
+     check changes no value, since it is not a blind read (hard rule 4).
 7. **The page of the piece.** `batch_page` in `core/panel/batch.py` writes
    `docs/evidence/panel/batch_2.md`, and `datadesk panel page` prints it. It gives, for each
    edition, the cells in each grade, the rows that the release adds, each uncertain cell with
@@ -198,8 +198,26 @@ mends. So this plan cuts by report.
      operand, batch 3 may hold it, and its panel record then takes the build's place.
      `is_read_again` in `core/panel/cells.py` names it, and no other cell with a record is let
      through.
-10. **A failing sum that reads an uncertain cell** (decision 57, its second change). Not built yet.
-    Its owner writes this shape, and until then the last item of shape 6 holds.
+10. **A failing sum that reads an uncertain cell** (December 24, 2026, decision 57, its second
+    change). It no longer holds its edition, and the release names it.
+   - **Which sum.** `open_sums` in `core/panel/sums.py` gives a failing `BLOCK` sum the outcome
+     `ReadsUncertain` when at least one operand is `uncertain` as the edition stands, each other one
+     has a record of any kind, was read as held by the check or was read by the panel in a batch,
+     and the sum has a residual. A sum with no printed total holds its edition. So does one that
+     reads a `proven` or an `agreed` cell and no `uncertain` one, and one with an operand that
+     nobody read again, a dash among them.
+   - **Its record.** An acknowledgment of the new kind `uncertain_reading`. Code writes its reason:
+     the sum, its page and its residual, each uncertain cell with its value and its other
+     candidates, and that the run does not know whether a reading or the City's sum is wrong. Its
+     date is the last day in `sum_checks.tsv` or `runs.tsv` on which an operand was read.
+   - **The gate.** The record pins each operand, so it covers nothing once a value changes.
+     `refused_acknowledgments` in `core/checks/run.py` stops the edition when the record covers a
+     sum that reads no uncertain cell, and when another kind covers one that does.
+   - **The release.** The last note of the dataset names each such sum with its check, row, column
+     and residual, and the page of shape 7 says that the release names it. An uncertain cell keeps
+     the proof `unchecked`, and a sure number of the sum is `acknowledged` with the record's id. The
+     note also names a `WARN` sum that fails with an uncertain cell. Such a sum never held a table,
+     so it takes no record.
 
 ## The check
 
@@ -213,12 +231,12 @@ mends. So this plan cuts by report.
 | 6 | A cell with no null reading takes a record, a cell with no candidate a null reading, and the held notes test counts the grades | 1 | `test_a_cell_with_no_null_reading_takes_a_panel_record`, `test_a_cell_with_no_candidate_takes_a_null_reading`. Held: `test_the_notes_of_every_dataset_count_its_rows_in_the_new_words`, mended by `mend_counted_notes.patch` |
 | 7 | Each cell of batch 2 has two blind reads of each model and the classifier's votes, and no earlier row changes | 2 | `test_each_cell_has_two_reads_of_each_of_the_three_models`, `test_the_rows_of_the_first_603_cells_are_unchanged`, `test_runs_names_the_model_and_the_prompt_of_each_read`. Held: `test_the_ink_file_is_the_command_s` |
 | 8 | The order of a batch, every record is `decide`'s on the records before it, and at the end no settled cell sits in a failing result | 3 | `test_a_round_gives_the_settled_cells_their_records_and_the_next_reads_them`, `test_the_cells_left_are_decided_one_at_a_time_in_order`, `test_a_sum_that_reads_a_proven_or_an_uncertain_cell_proves_none`, `test_three_cells_that_agree_in_one_round_lose_the_grade_when_their_sum_fails`, `test_a_failing_warning_takes_the_grade_too`, `test_no_settled_cell_of_the_records_sits_in_a_failing_result`, `test_a_decision_changes_when_one_of_its_reports_is_removed`, `test_the_panel_records_are_the_rule_s_and_no_other`, which replays each batch from `batch_cells.tsv` and the read files |
-| 9 | A failing sum: the check, the one second pass with every read that batch 2 has, and an acknowledgment only where no operand has a panel record and each is as held | 3 | `test_a_sure_number_that_no_other_read_mends_keeps_the_scan_s_reading`, `test_a_sure_number_takes_a_null_reading_when_another_read_mends_the_sum`, `test_a_sure_number_that_no_read_gives_takes_a_null_reading`, `test_the_third_batch_is_what_the_check_reads_otherwise_and_what_it_frees`, the tests of clause 7 on batch 3, `test_each_acknowledgment_of_the_batch_has_every_operand_read_as_held`, `test_a_failing_sum_that_reads_a_panel_cell_takes_no_acknowledgment`, `test_a_log_of_the_check_with_a_tool_call_is_refused`, `test_a_block_sum_that_fails_with_every_candidate_holds_the_edition_and_its_earlier_rows`. A test plants a third batch when the real one is empty |
+| 9 | A failing sum: the check, the one second pass with every read that batch 2 has, and a `source_arithmetic` acknowledgment only where no operand has a panel record and each is as held | 3 | `test_a_sure_number_that_no_other_read_mends_keeps_the_scan_s_reading`, `test_a_sure_number_takes_a_null_reading_when_another_read_mends_the_sum`, `test_a_sure_number_that_no_read_gives_takes_a_null_reading`, `test_the_third_batch_is_what_the_check_reads_otherwise_and_what_it_frees`, the tests of clause 7 on batch 3, `test_each_acknowledgment_of_the_batch_has_every_operand_read_as_held`, `test_a_failing_sum_that_reads_a_panel_cell_takes_no_acknowledgment`, `test_a_log_of_the_check_with_a_tool_call_is_refused`, `test_a_block_sum_that_fails_with_every_candidate_holds_the_edition_and_its_earlier_rows`. A test plants a third batch when the real one is empty |
 | 10 | The release adds the rows of each of the two editions whose gate passes, with its grades, and changes no other row | 3 | `test_the_second_batch_adds_the_rows_of_its_page_and_changes_no_other`, `test_a_panel_row_has_its_grade_its_printed_words_and_its_record`, `test_the_notes_count_each_grade_and_list_the_other_candidates`, the gate count of `tests/test_qcmr_release_plan.py` |
 | 11 | Each row and column has its name. The old release holds no cell of the two editions, so the figures that other reports print are the witness | 3 | Held: `test_the_figures_of_fy2008_q2_are_the_ones_that_other_reports_print`, each agrees or is a line of a pinned list with both values, and each row has one that agrees or is named. In CI: `test_two_rows_with_their_names_swapped_fail_that_comparison`, the same for two columns, and `test_every_cell_of_the_three_tables_matches_the_old_release` with its `old_lacks` lines unchanged |
 | 12 | Code writes the page of the piece | 3 | `test_the_batch_page_is_rebuilt_from_the_read_files` |
 | 13 | The open cells of a row take the one combination of their reads' values that leaves the fewest results failing, and stay `uncertain`. Batches 2 and 3 are decided as one, and one cell with a build's record is read again (decision 57, its first change) | 3 | `test_two_cells_of_a_row_that_mend_a_sum_only_together_both_change`, `test_a_row_keeps_its_values_when_no_combination_alone_has_the_fewest`, which plants a tie, a combination that mends nothing and a value that no read gives, `test_a_combination_is_taken_only_when_it_has_fewer_failing_than_the_values_that_stand`, `test_a_cell_elsewhere_that_the_mended_sum_reads_gets_its_grade_back`, `test_a_cell_that_changed_with_its_row_stays_uncertain_though_every_reader_reads_it_so`, `test_a_sure_number_changes_with_the_open_cells_of_its_row`, `test_a_joint_choice_that_leaves_no_fewer_results_failing_stops_with_an_error`, `test_a_joint_choice_that_returns_to_an_earlier_state_stops_with_an_error`, `test_every_step_is_decide_s_on_the_records_before_it`, which tries every combination, `test_the_record_of_a_cell_that_changed_with_its_row_tells_the_whole_combination`, `test_a_third_batch_is_decided_as_one_with_the_second`, `test_the_check_is_shown_one_cell_with_a_build_s_record_and_no_other`, `test_the_check_of_the_checkout_shows_one_cell_with_a_record`, `test_undoing_the_batch_of_the_cell_that_is_read_again_gives_the_build_s_record_back`, and the replay of clause 8 on the real reads |
-| 14 | The second change of decision 57 | 3 | Its owner writes this clause with shape 10 |
+| 14 | A failing `BLOCK` sum that reads an `uncertain` cell takes a record that says so, only when something has read each other operand again and it has a residual. The record stops covering when a value changes and stops the edition when no operand is uncertain. The release and the page name the sum and its residual (decision 57, its second change) | 3 | `test_closed_lists_are_pinned` with the new kind, `test_a_failing_sum_that_reads_an_uncertain_cell_takes_a_record_that_says_so`, `test_a_failing_sum_that_reads_a_panel_cell_takes_no_acknowledgment` for a `proven` and an `agreed` cell, `test_an_uncertain_cell_frees_no_sum_with_an_operand_that_nothing_read_again`, `test_a_sum_with_no_printed_total_holds_its_edition_whatever_it_reads`, `test_the_record_of_a_sum_covers_nothing_once_a_value_of_it_changes`, `test_the_record_names_the_sum_its_residual_and_each_uncertain_cell_with_its_candidates`, `test_a_sum_whose_every_operand_has_a_record_takes_the_day_of_the_panel_s_last_read`, `test_a_cell_of_a_batch_is_read_on_the_day_of_its_last_call_once_every_call_is_in`, `test_a_record_of_an_uncertain_reading_stands_only_while_its_sum_reads_one`, `test_no_other_kind_covers_a_sum_that_reads_an_uncertain_cell`, `test_no_record_of_an_uncertain_reading_covers_a_sum_with_no_residual`, `test_the_notes_name_each_failing_sum_that_reads_an_uncertain_row_with_its_residual`, `test_the_notes_name_a_failing_sum_that_no_record_covers_since_it_never_blocks`, `test_a_sure_number_that_such_a_sum_reads_is_acknowledged_and_the_uncertain_one_unchecked`, `test_the_page_says_what_was_done_with_a_sum_that_reads_an_uncertain_cell`, `test_sums_prints_the_records_of_both_kinds_and_a_line_for_each_sum_that_still_holds`, `test_each_open_sum_of_a_made_up_batch_that_reads_an_uncertain_cell_takes_a_record`, and `test_the_acknowledgments_files_of_the_batch_are_rebuilt_from_its_records_and_checks` on the committed files |
 
 Clause 10 does not ask that a gate pass. No honest test can, since a sum of shape 6 may hold an
 edition. The pull request names each gate that still stops, and its pin moves to what the gate
@@ -363,6 +381,10 @@ found no change to the rule once the settling rounds of shape 4 end with their l
     of the row have one best combination of its own. The words of decision 57 are "only when a
     single combination leaves the fewest sums failing". With the records of batch 2 no row
     is held back by such a tie.
+11. **Three details of the second change of decision 57** (shape 10). A sure number that a named sum
+    reads has the proof `acknowledged` and not `unchecked`. A sum with an operand that nobody read
+    again still holds its edition, and a dash is such an operand. No other kind of acknowledgment
+    covers a sum that reads an uncertain cell.
 
 ## Left out
 
@@ -434,7 +456,7 @@ what each changed.
 |---|---|
 | 1. The 14 null readings free a fifteenth cell | The kind `freed`. The root's run gives the same cell, and two more for the two figures that other reports contradict |
 | 2. Undoing a later batch does not give back the classifier's first run | No null reading before the reads, and each batch is drawn from the checkout before it (shape 2) |
-| 3. A later failure can void an `agreed` grade and still be acknowledged | The last pass of shape 4, and no acknowledgment of a sum that reads a panel record |
+| 3. A later failure can void an `agreed` grade and still be acknowledged | The last pass of shape 4, and no acknowledgment of a sum that reads a panel record. Decision 57 lets the record of shape 10 cover one that reads an uncertain cell |
 | 4. The names test proves nothing for these editions | Clause 11 compares the figures that other reports print |
 | 5. Files that a pull request must change were not listed | The lists of pull requests 1 and 3 |
 | 6. CI lacks the reports that can decide a grade | The column `other_reports` of `batch_cells.tsv` |

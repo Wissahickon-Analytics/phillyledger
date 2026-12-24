@@ -1361,6 +1361,9 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
   - A row that a held edition keeps from an earlier release takes the other candidates of its record
     as it is now, so after a changed reading it can list its own value. The fix comes before a
     release that changes a panel reading, which piece 3 of `docs/queue.md` may make.
+  - An edition kept from an earlier release has no line in the checks file, so the note that names
+    each failing sum that reads an uncertain row leaves out its sums (decision 57). Such an edition
+    keeps its uncertain rows, and their `ack_ids` still name the records.
   - `approval_problem` counts any words in `approval.tsv` as a yes, even "No". The root writes the
     file only after the owner's yes.
   - A `panel_proven` cell with no record raises `KeyError` in `refused_panel_readings`, so the gate

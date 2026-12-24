@@ -2147,6 +2147,16 @@ clauses of section 16.6 are as they were. Each entry but 195 is a choice that th
     record in `before`, so undoing the batch gives that record back. This too was written after the
     reads of batch 2. Sections 4.2 and 16.6.
 
+209. **A failing sum that reads an uncertain cell takes a record of its own kind, and the release
+    names it**, by the second change of decision 57. `AckKind.UNCERTAIN_READING` is the fifth member
+    of a closed list, and its record says that nobody knows whether a reading or the City's sum is
+    wrong. `open_sums` gives it only when each other operand has a record or was read again and the
+    sum has a residual. The finding `refused_acknowledgment` holds the kind of every acknowledgment
+    to the cells that its failure reads, and every edition of the checkout keeps it.
+    `test_a_failing_sum_that_reads_a_panel_cell_takes_no_acknowledgment` held each panel cell to the
+    rule before this decision. It now holds the `proven` and the `agreed` ones, and another test
+    holds the uncertain ones to the new rule. Sections 2.1, 3.2, 4.2, 8.3, 8.4, 9 and 16.6.
+
 ### The proposed corrections, and the null readings that name a number
 
 Pull requests 112 and 113 propose 51 values. Each of the 51 cells held a null reading at
