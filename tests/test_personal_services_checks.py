@@ -128,12 +128,11 @@ DIFFERENCES = ("ytd_variance", "projection_vs_adopted", "projection_vs_target")
 # because no reader could settle it. FY2008 Q2 holds the panel's records.
 SCAN_CITYWIDE_FAILURES = {
     (edition_of("2007-12-31"), "class_100", "actual_fy2", Decimal(60_000)),
-    (edition_of("2007-12-31"), "class_100", "ytd_actual", Decimal(-2_000)),
     (edition_of("2007-12-31"), "class_100", "ytd_target", Decimal(-1)),
     (edition_of("2007-12-31"), "class_100", "ytd_variance", Decimal(-1)),
     (edition_of("2007-12-31"), "overtime", "ytd_variance", Decimal(-1)),
     (edition_of("2007-12-31"), "positions", "adopted", Decimal(-9)),
-    (edition_of("2007-12-31"), "positions", "projection", Decimal(-10)),
+    (edition_of("2007-12-31"), "positions", "projection", Decimal(-9)),
     (edition_of("2007-12-31"), "positions", "target", Decimal(-9)),
     (edition_of("2007-12-31"), "positions", "ytd_actual", Decimal(-64)),
     (edition_of("2007-12-31"), "positions", "ytd_target", Decimal(-9)),
@@ -198,27 +197,6 @@ SCAN_DIFFERENCE_FAILURES = {
         "overtime",
         "projection_vs_target",
         Decimal(153_508),
-    ),
-    (
-        edition_of("2007-12-31"),
-        "section=phl_dept_city_council",
-        "class_100",
-        "ytd_variance",
-        Decimal(2_000),
-    ),
-    (
-        edition_of("2007-12-31"),
-        "section=phl_dept_l_and_i_zoning_board_of_adjustment",
-        "positions",
-        "projection_vs_adopted",
-        Decimal(1),
-    ),
-    (
-        edition_of("2007-12-31"),
-        "section=phl_dept_l_and_i_zoning_board_of_adjustment",
-        "positions",
-        "projection_vs_target",
-        Decimal(1),
     ),
     (edition_of("2007-12-31"), TOTAL, "overtime", "ytd_variance", Decimal(-1)),
     (edition_of("2007-12-31"), TOTAL, "positions", "ytd_variance", Decimal(-60)),
@@ -859,6 +837,7 @@ def test_the_gates_of_the_fixture_editions_pass_with_their_acknowledgments() -> 
     files = {file.stem: file for file in repo().acks if file.dataset == TABLE}
     assert {stem: len(file.acknowledgments) for stem, file in files.items()} == {
         "qcmr_2007_09_30": 1,
+        "qcmr_2007_12_31": 13,
         "qcmr_2008_03_31": 1,
         "qcmr_2008_06_30": 1,
         "qcmr_2008_09_30": 6,

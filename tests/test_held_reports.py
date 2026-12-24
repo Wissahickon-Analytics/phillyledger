@@ -91,10 +91,10 @@ SCAN_PARSES: dict[str, tuple[int | None, dict[str, int]]] = {
     "qcmr:2013-12-31:none": (280, {}),
 }
 
-# The one gate of Table O-3 that stops, and the sha256 of what `render_text` gives of it with the
-# panel's records of docs/plans/panel-fy2008.md. The plan of that gate changes it.
-O3_HELD = "qcmr:2007-12-31:none"
-O3_HELD_GATE = "fed707f7c008f2a2d5bc513ac6f6a5f67230648a6aee047e0ef50f64a1ec1fd5"
+# The one edition of Table O-3 that the panel read, and the sha256 of what `render_text` gives of
+# its gate with the records of docs/plans/panel-fy2008.md.
+O3_OF_THE_PANEL = "qcmr:2007-12-31:none"
+O3_GATE = "7e4b938f988acb304756a3ec89160c99f629f1444c69cb117fb06b071a9d0600"
 
 
 def held_reports(
@@ -276,7 +276,7 @@ def test_each_held_report_gives_table_o3() -> None:
     assert year_end == quarter_4 - in_year_q4
     assert len(forms) == 76
     assert stops == set()
-    assert citywide == {Outcome.PASS: 2_296, Outcome.FAIL: 55, Outcome.MISSING_OPERAND: 13}
+    assert citywide == {Outcome.PASS: 2_297, Outcome.FAIL: 54, Outcome.MISSING_OPERAND: 13}
     assert outcomes(list(forms), results, "departments_add_up") == citywide_sums(forms)
     assert {(e, m, c, r) for e, _, m, c, r in failed["departments_add_up"]} == (
         CITYWIDE_FAILURES | SCAN_CITYWIDE_FAILURES
@@ -296,22 +296,22 @@ def test_each_held_report_gives_table_o3() -> None:
         for each in checked
         if not each.gate.passed
     }
-    assert sorted(blocked) == ["qcmr:2007-12-31:none"], blocked
-    assert sum(len(each.gate.covered) for each in checked) == 108
+    assert blocked == {}, blocked
+    assert sum(len(each.gate.covered) for each in checked) == 121
 
 
 @pytest.mark.enable_socket
-def test_the_held_gate_of_table_o3_prints_what_it_printed() -> None:
-    version = versions()[O3_HELD]
+def test_the_gate_of_table_o3_of_fy2008_q2_prints_what_it_printed() -> None:
+    version = versions()[O3_OF_THE_PANEL]
     job = ParseJob(version.sha256, qcmr_personal_services.TABLE, ())
-    document = run_parse_job(job, held_o3_scans()[O3_HELD], parse_context(job, repo()))
+    document = run_parse_job(job, held_o3_scans()[O3_OF_THE_PANEL], parse_context(job, repo()))
     (gated,) = (
         each
         for each in check_all([document], repo())
         if each.dataset == qcmr_personal_services.TABLE and each.version == version
     )
     printed = render_text(gated.report, gated.gate)
-    assert sha256(printed.encode()).hexdigest() == O3_HELD_GATE, printed
+    assert sha256(printed.encode()).hexdigest() == O3_GATE, printed
 
 
 @pytest.mark.enable_socket

@@ -1478,9 +1478,7 @@ def subtotal_problems(
 O3_FIXTURES = frozenset(run.edition for run in (*O3_RUNS, *O3_SCAN_RUNS, O3_HELD_SCAN_RUN))
 DATASETS = frozenset(DATASET_OF.values())
 FY2008_Q1, FY2008_Q2 = "qcmr:2007-09-30:none", "qcmr:2007-12-31:none"
-BLOCKED = frozenset(
-    {(OBLIGATIONS, FY2008_Q1), (OBLIGATIONS, FY2008_Q2), (PERSONAL_SERVICES, FY2008_Q2)}
-)
+BLOCKED = frozenset({(OBLIGATIONS, FY2008_Q1)})
 
 
 def in_fixtures(key: Key) -> bool:

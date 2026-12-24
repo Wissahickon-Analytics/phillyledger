@@ -49,6 +49,7 @@ TEXT_STEMS = {f"qcmr_{run.edition.split(':')[1].replace('-', '_')}" for run in R
 # fourth is the variance total that the owner's 0 of December 21, 2026 lets run (decision 49).
 SCAN_ACKNOWLEDGED = {
     "2007-09-30": 3,
+    "2007-12-31": 2,
     "2008-03-31": 2,
     "2008-09-30": 20,
     "2008-12-31": 4,
@@ -67,21 +68,12 @@ SCAN_ACKNOWLEDGED = {
     "2013-06-30": 3,
     "2013-12-31": 2,
 }
-# The sums of FY2008 Q2 that fail with the panel's records. Each reads a cell with one.
-SCAN_UNREAD = {
-    ("2007-12-31", "departments_add_up", RowKey.of(line="total_general_fund")),
-    ("2007-12-31", "projection_vs_adopted", RowKey.of(dept="phl_dept_free_library")),
-    ("2007-12-31", "ytd_variance", RowKey.of(dept="phl_dept_district_attorney")),
-    ("2007-12-31", "ytd_variance", RowKey.of(dept="phl_dept_l_and_i_zoning_board_of_adjustment")),
-    ("2007-12-31", "ytd_variance", RowKey.of(dept="phl_dept_records")),
-}
 
-# The sha256 of what `render_text` gives of the two gates that stop. FY2008 Q1's is as it was at
-# 12f0be8, and FY2008 Q2's has the panel's records of docs/plans/panel-fy2008.md. The plan of each
-# held gate changes its own.
-HELD_GATES = {
+# The sha256 of what `render_text` gives of two gates. FY2008 Q1's stops, and it is as it was at
+# 12f0be8. FY2008 Q2's passes with the records of docs/plans/panel-fy2008.md.
+FY2008_GATES = {
     "qcmr:2007-09-30:none": "e9ef6dbcad0e7d5ae9f97d096b43552a0d95607c87cf9e2cbeb14ac8e135eff4",
-    "qcmr:2007-12-31:none": "d7bdf04aceb217c5854e2b6381e21bf7733020961ee93c6f9c47ea936bb9b257",
+    "qcmr:2007-12-31:none": "7dfa2370dd0bcbfa2157048264e1e6cf8d667a5a2e42668d3bb338ec88f53af0",
 }
 
 
@@ -220,7 +212,7 @@ def scan_document(edition: str) -> ParsedDocument:
     return run_parse_job(job(edition), doc, parse_context(job(edition), repo()))
 
 
-def test_the_scans_of_table_o2_pass_with_their_acknowledgments_but_fy2008_q1_and_q2() -> None:
+def test_the_scans_of_table_o2_pass_with_their_acknowledgments_but_fy2008_q1() -> None:
     editions = {run.edition for run in SCANS}
     every = check_all([scan_document(edition) for edition in sorted(editions)], repo())
     each = {
@@ -240,23 +232,20 @@ def test_the_scans_of_table_o2_pass_with_their_acknowledgments_but_fy2008_q1_and
         for end, result in each.items()
         for failure in result.gate.blocking
     }
-    assert blocking == SCAN_UNREAD
-    assert sorted(end for end, result in each.items() if not result.gate.passed) == [
-        "2007-09-30",
-        "2007-12-31",
-    ]
+    assert blocking == set()
+    assert [end for end, result in each.items() if not result.gate.passed] == ["2007-09-30"]
     files = {file.stem for file in repo().acks if file.dataset == DATASET} - TEXT_STEMS
     assert files == {f"qcmr_{end.replace('-', '_')}" for end in SCAN_ACKNOWLEDGED}
 
 
-def test_the_held_gates_of_table_o2_print_what_they_printed() -> None:
-    every = check_all([scan_document(edition) for edition in HELD_GATES], repo())
+def test_the_two_gates_of_table_o2_of_fy2008_print_what_they_printed() -> None:
+    every = check_all([scan_document(edition) for edition in FY2008_GATES], repo())
     printed = {
         each.version.edition.id(): sha256(render_text(each.report, each.gate).encode()).hexdigest()
         for each in every
-        if each.dataset == DATASET and each.version.edition.id() in HELD_GATES
+        if each.dataset == DATASET and each.version.edition.id() in FY2008_GATES
     }
-    assert printed == HELD_GATES
+    assert printed == FY2008_GATES
 
 
 def moved(table: Table, row: RowKey, column: str, value: Decimal) -> Table:
