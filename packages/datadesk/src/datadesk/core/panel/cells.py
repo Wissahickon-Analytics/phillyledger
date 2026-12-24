@@ -91,6 +91,15 @@ class ScoreCell:
     other_reports: tuple[tuple[str, Decimal], ...]
 
 
+_READ_AGAIN = CellName(
+    Sha256("27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"),
+    "qcmr_obligations",
+    "dept=phl_dept_l_and_i_zoning_board_of_adjustment",
+    "ytd_actual",
+)
+_DECIDED_WITH = MappingProxyType({3: 2})
+
+
 class BatchKind(StrEnum):
     """Why a batch holds a cell.
 
@@ -102,6 +111,8 @@ class BatchKind(StrEnum):
         A sure number with no record that something else on paper contradicts: a ``BLOCK`` sum that
         fails with it and reads no rule cell, or another report, when one prints the figure in sure
         words and none prints it the same.
+        In the third batch it is a number that the check of the sums reads otherwise, and the cell
+        of `is_read_again` may be one.
     FREED
         A number under the floor whose one proof reads a doubted number, so it has none when that
         number is blank.
@@ -124,8 +135,8 @@ class BatchCell:
     batch : int
         The number of the batch, from 1.
     before : str or None
-        The id of the null reading that the cell had when the batch was drawn, or None when it had
-        no record.
+        The id of the record that the cell had when the batch was drawn, or None when it had none.
+        It is a null reading of each cell but the one of `is_read_again`.
     other_reports : tuple[tuple[str, Decimal], ...]
         Each other edition that prints the figure in sure words, with the number it prints.
     """
@@ -188,11 +199,31 @@ def panel_scans(
     return PanelScans(tuple(every), shown, turns)
 
 
+def is_read_again(cell: CellName) -> bool:
+    """Return whether the panel reads a cell though a record gives it a value, as one cell is.
+
+    A build recorded 167,440 in it as Textract read it, and the sums that read it fail. The owner
+    said yes to a second read of it by the panel (decision 57). Clause 1 of section 16.6 leaves out
+    every other cell with such a record.
+    """
+    return cell == _READ_AGAIN
+
+
+def opening_batch(batch: int) -> int:
+    """Return the first of the batches that are decided as one with a batch and stand before it.
+
+    The third holds numbers that the second kept as the scan gave them. The two are decided from the
+    checkout as it stood before the second, and the third is drawn from it, so deciding both again
+    moves no word that a reader of the third was shown.
+    """
+    return _DECIDED_WITH.get(batch, batch)
+
+
 def before_the_panel(repo: RepoSnapshot, cells: Sequence[BatchCell], batch: int) -> RepoSnapshot:
     """Return the checkout as it stood before a batch, from every line of ``batch_cells.tsv``.
 
-    Each cell of that batch or a later one has the null reading that its `before` names, and any
-    other record of the cell is gone, a null reading that the batch brought included.
+    Each cell of that batch or a later one has the record that its `before` names, and any other
+    record of the cell is gone, a null reading that the batch brought included.
 
     A cell that takes its value from a record is no rule cell, and its word is no clear word. So
     from the checkout as it stands, the records of a batch would change what the readers of that
@@ -208,7 +239,7 @@ def before_the_panel(repo: RepoSnapshot, cells: Sequence[BatchCell], batch: int)
 
 
 def _undo(file: RecordsFile, undone: Mapping[PageAt, Sequence[BatchCell]]) -> RecordsFile:
-    """Return a records file with the first record of each undone cell as its null reading."""
+    """Return a records file with the first record of each undone cell as it stood before."""
     kept: list[CellReading] = []
     stood: set[str] = set()
     for record in file.readings:
@@ -217,12 +248,13 @@ def _undo(file: RecordsFile, undone: Mapping[PageAt, Sequence[BatchCell]]) -> Re
         if cell is None:
             kept.append(record)
         elif cell.before is not None and cell.before not in stood:
-            kept.append(_unread(record, cell.before))
+            kept.append(_unread(record, cell.before, cell.cell.name))
             stood.add(cell.before)
     return replace(file, readings=tuple(kept))
 
 
-def _unread(record: CellReading, before: str) -> CellReading:
+def _unread(record: CellReading, before: str, cell: CellName) -> CellReading:
+    """Return a record as the null reading it was, or the build's record of `is_read_again`."""
     return ReviewedReading(
         before,
         record.doc_sha256,
@@ -231,7 +263,7 @@ def _unread(record: CellReading, before: str) -> CellReading:
         record.box,
         SourceKind.OCR,
         record.seen,
-        None,
+        record.seen if is_read_again(cell) else None,
         record.reason,
     )
 

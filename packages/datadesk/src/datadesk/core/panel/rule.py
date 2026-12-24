@@ -38,7 +38,7 @@ from datadesk.core.checks.run import (
 )
 from datadesk.core.checks.series import fixed_cells
 from datadesk.core.measures import Subject
-from datadesk.core.panel.cells import record_reads
+from datadesk.core.panel.cells import is_read_again, record_reads
 from datadesk.core.panel.ink import VOTERS, GlyphVotes, is_digit_glyph, number_in, render_votes
 from datadesk.core.panel.reads import (
     MOST_OPEN,
@@ -588,8 +588,9 @@ def render_panel(
     """Write the record of each cell of a batch, as TOML.
 
     A decided cell gets a ``[[panel]]`` record. It takes the id of the null reading in `readings`
-    that leaves the cell blank, which it replaces. A cell with no candidate keeps that null reading,
-    and gets one when it has none, so no cell of the batch is left with no record.
+    that leaves the cell blank, or of the build's record of the cell of `is_read_again`, and
+    replaces it. A cell with no candidate keeps that null reading, and gets one when it has none, so
+    no cell of the batch is left with no record.
 
     Parameters
     ----------
@@ -602,13 +603,16 @@ def render_panel(
     Raises
     ------
     ValueError
-        When a record of `readings` already gives a cell its value, or two are of one cell.
+        When a record of `readings` already gives a cell its value and it is not the cell of
+        `is_read_again`, or when two records are of one cell.
     """
     blocks = []
     for own in decisions:
         name, cell = own.cell.name, own.cell
         held = [each for each in readings if record_reads(each, cell)]
-        if len(held) > 1 or any(each.reading is not None for each in held):
+        if len(held) > 1 or (
+            not is_read_again(name) and any(each.reading is not None for each in held)
+        ):
             named = ", ".join(each.id for each in held)
             raise ValueError(f"a cell to decide has {named}, and not one null reading at most")
         box = (cell.box.x0, cell.box.top, cell.box.x1, cell.box.bottom)

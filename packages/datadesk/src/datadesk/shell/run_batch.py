@@ -19,7 +19,13 @@ from datadesk.core.acks_migrate import render_acks
 from datadesk.core.checks.run import CheckedEdition, check_all
 from datadesk.core.context import ParsedDocument, RepoSnapshot
 from datadesk.core.domain import ArchiveIndex
-from datadesk.core.panel.cells import BatchCell, calls_of, panel_scans, scanned_cells
+from datadesk.core.panel.cells import (
+    BatchCell,
+    calls_of,
+    panel_scans,
+    record_reads,
+    scanned_cells,
+)
 from datadesk.core.panel.page import PageEdition, batch_page, other_figures
 from datadesk.core.panel.reads import (
     RUNS,
@@ -126,7 +132,17 @@ def sums_command(
     notes = [note for file in repo.records.files for note in file.notes]
     reports = other_reports(checked, notes, frozenset(cell.name for cell in third))
     number = max(each.batch for each in cells) + 1
-    new = [BatchCell(number, kind, cell, None, reports[cell.name]) for cell, kind in third.items()]
+    readings = [reading for file in repo.records.files for reading in file.readings]
+    new = [
+        BatchCell(
+            number,
+            kind,
+            cell,
+            next((each.id for each in readings if record_reads(each, cell)), None),
+            reports[cell.name],
+        )
+        for cell, kind in third.items()
+    ]
     write_file(panel / BATCH_CELLS, render_batch_cells((*cells, *new)))
     return (f"wrote batch {number} to {BATCH_CELLS}. Its cells to read and decide: {len(new)}",)
 

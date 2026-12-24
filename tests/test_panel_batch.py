@@ -34,7 +34,7 @@ from datadesk.core.records import RepoRecords
 from datadesk.core.release.proof import CellAt
 from datadesk.shell.loaders.records import load_records
 
-O2 = "qcmr_obligations"
+O2, O3 = "qcmr_obligations", "qcmr_personal_services"
 Q2 = FY2008[1]
 STEM = "qcmr_2007_12_31"
 READS_OF_A_CELL = tuple(ModelRun(reader, run) for reader in Reader for run in RUNS)
@@ -87,7 +87,7 @@ def edition_of(document: ParsedDocument, snapshot: RepoSnapshot) -> CheckedEditi
 def with_the_records_of(decided: DecidedBatch, before: RepoSnapshot) -> RepoSnapshot:
     stems = {each.cell.name.doc_sha256: STEM for each in decided.decisions}
     written = render_panel(decided.decisions, [*readings_of(before)], stems, decided.doubts)
-    loaded = load_records([(f"{STEM}.toml", written)], before.index, frozenset({O2}))
+    loaded = load_records([(f"{STEM}.toml", written)], before.index, frozenset({O2, O3}))
     assert isinstance(loaded, RepoRecords), loaded
     return with_records(before, {each.id: each for each in loaded.files[0].readings})
 

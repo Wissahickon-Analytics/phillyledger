@@ -22,6 +22,7 @@ from datadesk.core.panel.cells import (
     BatchKind,
     blank_cell,
     column_of,
+    is_read_again,
     rule_cells,
     scanned_cells,
 )
@@ -103,7 +104,8 @@ def unread_operands(edition: CheckedEdition) -> tuple[HeldOperand, ...]:
     """Return each number with no record that an open ``BLOCK`` failure of an edition reads, once.
 
     A failure is open when no acknowledgment covers it. A cell with a record of any kind is left
-    out, so a sum that reads one is never the City's own (`open_sums`).
+    out, so a sum that reads one is never the City's own (`open_sums`). The cell of
+    `is_read_again` alone is shown with a record, until it has one of the panel.
     """
     scanned = scanned_cells(edition)
     sums: dict[PanelCell, list[str]] = {}
@@ -111,10 +113,16 @@ def unread_operands(edition: CheckedEdition) -> tuple[HeldOperand, ...]:
     for failure in edition.gate.blocking:
         for operand in (failure.total, *failure.parts):
             cell, shown = scanned.get((operand.table, operand.row, operand.column), (None, None))
-            if shown and isinstance(cell, Amount) and cell.reading is Reading.DIRECT:
+            if shown and isinstance(cell, Amount) and _is_asked(cell, shown.name):
                 values[shown] = cell.printed
                 sums.setdefault(shown, []).append(named(failure))
     return tuple(HeldOperand(cell, held, tuple(sums[cell])) for cell, held in values.items())
+
+
+def _is_asked(cell: Amount, name: CellName) -> bool:
+    if is_read_again(name):
+        return cell.reading not in PANEL_READINGS.values()
+    return cell.reading is Reading.DIRECT
 
 
 def third_batch(

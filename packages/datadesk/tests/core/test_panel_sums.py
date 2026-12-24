@@ -18,12 +18,13 @@ from packages.datadesk.tests.core.test_panel_batch import (
 )
 from packages.datadesk.tests.core.test_panel_rule import reads
 
+from checkedtables.cells import Amount, Reading
 from checkedtables.checks.acks import AckKind, Acknowledgment, match_acknowledgments
 from checkedtables.refs import Sha256
 from datadesk.core.catalog import DatasetSpec, VintagePolicy
-from datadesk.core.checks.run import CheckedEdition
+from datadesk.core.checks.run import CheckedEdition, with_cells
 from datadesk.core.panel.batch import decide_batch
-from datadesk.core.panel.cells import BatchKind
+from datadesk.core.panel.cells import BatchKind, scanned_cells
 from datadesk.core.panel.reads import CellName
 from datadesk.core.panel.sums import (
     CitysOwn,
@@ -41,7 +42,9 @@ SHORT = {TOTAL: {"adopted": "12"}, "fire": {"adopted": "1"}, "police": {"adopted
 
 
 def gated(own: CheckedEdition, acks: Sequence[Acknowledgment] = ()) -> CheckedEdition:
-    return replace(own, gate=match_acknowledgments(own.report, acks, frozenset({SHA})))
+    return replace(
+        own, gate=match_acknowledgments(own.report, acks, frozenset({own.version.sha256}))
+    )
 
 
 def checks_of(own: CheckedEdition, **otherwise: str) -> dict[CellName, SumCheck]:
@@ -115,6 +118,34 @@ def test_the_check_is_shown_each_operand_of_a_failing_sum_that_no_record_gives_o
     (document,) = own.parsed
     boxes = {word.box: word.text for page in document.doc.pages for word in page.words}
     assert all(boxes[each.cell.box] == each.cell.seen for each in shown)
+
+
+ZONING = "phl_dept_l_and_i_zoning_board_of_adjustment"
+OF_THE_ZONING_BOARD = Sha256("27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182")
+OF_THE_PANEL = {Reading.PANEL_PROVEN, Reading.PANEL_AGREED, Reading.PANEL_UNCERTAIN}
+
+
+def with_readings(own: CheckedEdition, reading: Reading) -> CheckedEdition:
+    record = None if reading is Reading.DIRECT else "a_record"
+    cells = {
+        at: replace(cell, reading=reading, review_id=record)
+        for at, (cell, _) in scanned_cells(own).items()
+        if isinstance(cell, Amount)
+    }
+    return gated(with_cells(own, cells))
+
+
+@pytest.mark.parametrize("reading", set(Reading) - {Reading.DIRECT})
+def test_the_check_is_shown_one_cell_with_a_build_s_record_and_no_other(reading: Reading) -> None:
+    fails = {"ytd_target": "10", "ytd_actual": "7", "ytd_variance": "4"}
+    shown = {
+        (sha == OF_THE_ZONING_BOARD, dept(each.cell.name), each.cell.name.column)
+        for sha in (OF_THE_ZONING_BOARD, SHA)
+        for each in unread_operands(
+            with_readings(edition({ZONING: fails, "phl_dept_police": fails}, sha=sha), reading)
+        )
+    }
+    assert shown == (set() if reading in OF_THE_PANEL else {(True, ZONING, "ytd_actual")})
 
 
 def test_a_sum_whose_every_operand_is_read_as_held_is_the_city_s_own() -> None:

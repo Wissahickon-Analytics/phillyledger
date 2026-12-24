@@ -26,14 +26,17 @@ from packages.datadesk.tests.shell.test_panel_commands import (
 )
 from packages.datadesk.tests.shell.test_panel_commands import SHA as SCAN
 
+from checkedtables.cells import Amount, Reading
 from checkedtables.kinds import SourceKind
+from checkedtables.records import CellReading, ReviewedReading
 from checkedtables.refs import Box
 from checkedtables.words import Page, Word
 from datadesk.core.catalog import SourceCatalog
-from datadesk.core.checks.run import CheckedEdition, check_all
+from datadesk.core.checks.run import CheckedEdition, check_all, with_cells
 from datadesk.core.context import ParsedDocument, RepoSnapshot
 from datadesk.core.domain import ArchiveIndex
-from datadesk.core.panel.cells import BatchKind, examples
+from datadesk.core.panel import cells
+from datadesk.core.panel.cells import BatchKind, examples, scanned_cells
 from datadesk.core.panel.page import OtherFigure
 from datadesk.core.panel.reads import ANSWER_HEADER, Batch, CellName, Reader, plan_batches
 from datadesk.core.panel.sums import HeldOperand, unread_operands
@@ -83,20 +86,21 @@ def scan(printed: Mapping[str, Mapping[str, str]] = PRINTED) -> ParsedDocument:
     return replace(document, doc=replace(document.doc, pages=pages))
 
 
-def snapshot(document: ParsedDocument) -> RepoSnapshot:
+def snapshot(document: ParsedDocument, readings: tuple[CellReading, ...] = ()) -> RepoSnapshot:
     source = WordSourcePlan("ocr", SCAN, (), SourceKind.OCR, None, "a scan")
     pages = TablePages("pages", SCAN, O2, 1, 1, Turn.NONE, "a scan")
     return replace(
         REPO,
         catalog=SourceCatalog((), (SPEC,)),
         index=ArchiveIndex((document.version,)),
-        records=RepoRecords((RecordsFile("qcmr_2007_12_31", (source,), (pages,)),)),
+        records=RepoRecords((RecordsFile("qcmr_2007_12_31", (source,), (pages,), (), readings),)),
     )
 
 
 class Desk:
     def __init__(self, root: Path, monkeypatch: pytest.MonkeyPatch, document: ParsedDocument):
         self.root, self.document = root / "repo", document
+        self.readings: tuple[CellReading, ...] = ()
         self.panel = self.root / PANEL_PATH
         self.folder, self.sessions = root / "out", root / "sessions"
         self.panel.mkdir(parents=True)
@@ -112,7 +116,7 @@ class Desk:
 
     def run(self) -> tuple[str, ...]:
         deps = Deps(None, store(), PagePdf(self.image), DictCache(), None, None)
-        repo = snapshot(self.document)
+        repo = snapshot(self.document, self.readings)
         return sums_command(deps, repo, self.root, self.folder, self.sessions)
 
     def page(self) -> str:
@@ -262,6 +266,29 @@ def test_what_the_check_reads_otherwise_becomes_the_third_batch(desk: Desk) -> N
         " the check does not read adopted of dept=fire as held"
     )
     assert acks.count("[[acknowledgment]]") == 2
+
+
+def test_the_third_batch_names_the_build_s_record_of_the_cell_that_is_read_again(
+    desk: Desk, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    fire = desk.operands()[CellName(SCAN, O2, str(key("fire")), "adopted")].cell
+    monkeypatch.setattr(cells, "_READ_AGAIN", fire.name)
+    box, seen = fire.box, fire.seen
+    record = ReviewedReading("a_build", SCAN, O2, 1, box, SourceKind.OCR, seen, seen, "made up")
+    own = desk.checked()
+    ((at, cell),) = (
+        (at, cell) for at, (cell, shown) in scanned_cells(own).items() if shown.name == fire.name
+    )
+    assert isinstance(cell, Amount)
+    reviewed = replace(cell, reading=Reading.REVIEWED, review_id=record.id)
+    (desk.document,) = with_cells(own, {at: reviewed}).parsed
+    desk.readings = (record,)
+    desk.run()
+    desk.answer(fire_adopted="7")
+    desk.run()
+    held = load_batch_cells((desk.panel / BATCH_CELLS).read_text(encoding="utf-8"))
+    assert isinstance(held, tuple), held
+    assert [(each.cell, each.before) for each in held if each.batch == 3] == [(fire, "a_build")]
 
 
 def test_page_writes_the_list_of_other_figures_and_prints_the_page(

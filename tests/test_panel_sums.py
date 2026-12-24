@@ -12,9 +12,17 @@ from tests.test_panel_batch import (
     cells_of,
     edition_of,
     made_up,
+    made_up_reads,
     with_the_records_of,
 )
-from tests.test_panel_reads import PANEL, batch, batch_cells, score_cells, unread_checked
+from tests.test_panel_reads import (
+    PANEL,
+    batch,
+    batch_cells,
+    score_cells,
+    unread_checked,
+    unread_repo,
+)
 from tests.test_qcmr_names import document_of, fixture_checked, repo
 
 from checkedtables.cells import Amount, Reading
@@ -23,7 +31,7 @@ from checkedtables.checks.engine import Outcome
 from checkedtables.refs import Sha256
 from datadesk.core.checks.run import CheckedEdition, with_cells
 from datadesk.core.panel.batch import decide_batch
-from datadesk.core.panel.cells import BatchCell, BatchKind
+from datadesk.core.panel.cells import BatchCell, BatchKind, scanned_cells
 from datadesk.core.panel.reads import CellName, PanelCell
 from datadesk.core.panel.rule import THRESHOLDS, Decided
 from datadesk.core.panel.sums import (
@@ -41,12 +49,20 @@ from datadesk.shell.loaders.panel import (
     render_batch_cells,
 )
 from datadesk.shell.run_batch import SUMS_PROMPT
+from datadesk.shell.run_panel import decided_panel
 
 type Checks = Mapping[CellName, SumCheck]
 
 DAY = date(2026, 12, 24)
 LEASE = "dept=phl_dept_fleet_vehicle_lease_purchase"
 RENTALS = "dept=phl_dept_public_property_space_rentals"
+ZONING = CellName(
+    Sha256("27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"),
+    O2,
+    "dept=phl_dept_l_and_i_zoning_board_of_adjustment",
+    "ytd_actual",
+)
+ZONING_RECORD = "qcmr_2007_12_31_o2_l_and_i_zoning_board_of_adjustment_ytd_actual"
 
 
 @cache
@@ -157,10 +173,41 @@ def thirds(editions: Iterable[CheckedEdition], checks: Checks) -> dict[PanelCell
     }
 
 
+@cache
+def left_by_the_second_batch() -> tuple[CheckedEdition, ...]:
+    if not batch(3):
+        return tuple(of_the_batches(fixture_checked()))
+    before = unread_repo(2)
+    return tuple(
+        edition_of(document_of(edition.dataset, Q2), with_the_records_of(decided, before))
+        for edition, decided in decided_panel(PANEL, unread_checked(2), 2)
+    )
+
+
 def test_the_third_batch_of_the_checkout_is_what_its_sum_checks_give() -> None:
     assert {each.batch for each in batch_cells()} <= {1, 2, 3}
     held = {each.cell: each.kind for each in batch(3)}
-    assert thirds(of_the_batches(unread_checked(3)), sum_checks()) == held
+    assert thirds(left_by_the_second_batch(), sum_checks()) == held
+    before = {each.cell.name: each.before for each in batch(3) if each.before}
+    assert before in ({}, {ZONING: ZONING_RECORD})
+
+
+def test_the_check_of_the_checkout_shows_one_cell_with_a_record() -> None:
+    shown = {
+        each.cell.name: each.held
+        for edition in left_by_the_second_batch()
+        for each in unread_operands(edition)
+    }
+    recorded = {
+        name: cell.review_id
+        for edition in left_by_the_second_batch()
+        for cell, own in scanned_cells(edition).values()
+        if (name := own.name) in shown
+        and isinstance(cell, Amount)
+        and cell.reading is not Reading.DIRECT
+    }
+    assert recorded == {ZONING: ZONING_RECORD}
+    assert shown[ZONING] == 167_440
 
 
 def test_the_batch_cells_are_written_as_the_file_holds_them() -> None:
@@ -186,7 +233,7 @@ def mended(own: CheckedEdition) -> tuple[HeldOperand, Decimal]:
     raise AssertionError("no open sum of this edition has an operand that the panel has not read")
 
 
-def test_a_third_batch_is_decided_on_the_records_of_the_second() -> None:
+def test_a_number_that_the_check_reads_otherwise_is_decided_with_the_second_batch() -> None:
     own = made_up()
     operand, value = mended(own.checked)
     checks = made_up_checks(own.checked)
@@ -194,14 +241,14 @@ def test_a_third_batch_is_decided_on_the_records_of_the_second() -> None:
     checks[name] = replace(checks[name], read=f"{value:,}")
     ((cell, kind),) = thirds([own.checked], checks).items()
     assert (cell, kind) == (operand.cell, BatchKind.DOUBTED)
-    each = BatchCell(3, kind, cell, None, ())
-    decided = decide_batch(own.checked, {each: all_say(f"{value:,}")}, THRESHOLDS)
-    (decision,) = decided.decisions
+    second = made_up_reads(each for each in batch(2) if each.cell.name.table == O2)
+    third = {BatchCell(3, kind, cell, None, ()): all_say(f"{value:,}")}
+    decided = decide_batch(own.before, second | third, THRESHOLDS)
+    (decision,) = (each for each in decided.decisions if each.cell.name == name)
     assert isinstance(decision, Decided)
-    assert (decision.value, set(decided.doubts)) == (value, {name})
-    after = edition_of(document_of(O2, Q2), with_the_records_of(decided, own.after))
-    earlier, now = cells_of(own.checked), cells_of(after)
-    assert {place for place in now if now[place] != earlier[place]} == {(name.row_key, name.column)}
+    assert decision.value == value
+    assert decided.doubts.keys() - own.decided.doubts.keys() == {name}
+    after = edition_of(document_of(O2, Q2), with_the_records_of(decided, unread_repo(2)))
     assert after.gate.findings == ()
     failing = {each.key for each in after.gate.blocking}
     assert {each.key for each in own.checked.gate.blocking} - failing

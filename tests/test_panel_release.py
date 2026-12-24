@@ -39,7 +39,7 @@ from checkedtables.records import PanelReading
 from checkedtables.words import Document
 from datadesk.core.checks.run import CheckedEdition, check_all
 from datadesk.core.context import ParsedDocument, RepoSnapshot
-from datadesk.core.panel.cells import ScoreCell, Stratum, rule_cells
+from datadesk.core.panel.cells import ScoreCell, Stratum, opening_batch, rule_cells
 from datadesk.core.panel.ink import InkRead
 from datadesk.core.panel.reads import RUNS, PanelCell, PanelRead, Reader
 from datadesk.core.panel.rule import AgreedReads, InkUse, Thresholds, render_panel
@@ -599,9 +599,14 @@ def batches_with_reads() -> tuple[int, ...]:
     return tuple(sorted({each.batch for each in batch_cells()} - waits))
 
 
+def batches_decided() -> tuple[int, ...]:
+    return tuple({opening_batch(number): number for number in batches_with_reads()}.values())
+
+
 def rule_s_records(number: int) -> dict[str, list[Record]]:
-    snapshot = unread_repo(number)
-    decided = [each for _, each in decided_panel(PANEL, unread_checked(number), number)]
+    first = opening_batch(number)
+    snapshot = unread_repo(first)
+    decided = [each for _, each in decided_panel(PANEL, unread_checked(first), number)]
     readings = [
         replace(each, reason="The reason of a null reading.") if each.reading is None else each
         for file in snapshot.records.files
@@ -614,7 +619,7 @@ def rule_s_records(number: int) -> dict[str, list[Record]]:
 
 
 def test_the_panel_records_are_the_rule_s_and_no_other() -> None:
-    ruled = [rule_s_records(number) for number in batches_with_reads()]
+    ruled = [rule_s_records(number) for number in batches_decided()]
     panel, blank = ([one for each in ruled for one in each.get(kind, [])] for kind in KINDS)
     assert records_that_differ(held_records(REPO), panel) == {}
     assert held_records(REPO)

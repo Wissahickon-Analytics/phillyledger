@@ -49,6 +49,8 @@ from datadesk.core.panel.cells import (
     cells_read,
     column_of,
     examples,
+    is_read_again,
+    opening_batch,
     panel_scans,
     record_reads,
     scanned_pages,
@@ -147,7 +149,9 @@ def read_scans(
 ) -> PanelScans:
     """Parse every scan of the index, and no other file, as it stood before a batch.
 
-    `score` holds the score cells and `cells` every line of ``batch_cells.tsv``.
+    `score` holds the score cells and `cells` every line of ``batch_cells.tsv``. A batch that is
+    decided with an earlier one stands where that one does (`opening_batch`), and no word of either
+    is a clear one.
 
     Raises
     ------
@@ -155,12 +159,13 @@ def read_scans(
         When a scan has no parse, since the archive lacks the envelope of a declared page. The
         classifier would have no known digit of that report, and the page no example.
     """
-    repo = before_the_panel(repo, cells, batch)
+    first = opening_batch(batch)
+    repo = before_the_panel(repo, cells, first)
     scans = tuple(v for v in repo.index.versions if scanned_pages(repo, v))
     parsed = run_parse(deps, replace(repo, index=ArchiveIndex(scans)))
     if lacking := _lacking(parsed):
         raise PanelStopped(f"the archive has no OCR envelope of {', '.join(lacking)}")
-    own = {each.cell.name for each in cells if each.batch == batch}
+    own = {each.cell.name for each in cells if first <= each.batch <= batch}
     return panel_scans(parsed, repo, frozenset(own.union(cell.name for cell in score)))
 
 
@@ -453,16 +458,16 @@ def decided_panel(
 ) -> tuple[tuple[CheckedEdition, DecidedBatch], ...]:
     """Return each edition that prints a cell of a batch, with what the rule gives those cells.
 
-    `checked` holds each such edition as it stood before the batch, as `before_the_panel` gives the
-    checkout. The other reports of a cell come from its line of ``batch_cells.tsv``, so no other
-    edition is asked for.
+    A batch is decided with each one from its `opening_batch` on. `checked` holds each such edition
+    as it stood before that one, as `before_the_panel` gives the checkout. The other reports of a
+    cell come from its line of ``batch_cells.tsv``, so no other edition is asked for.
 
     Raises
     ------
     PanelStopped
         When a file of the panel cannot be read, or `panel_reads` finds a read missing.
     """
-    own = [each for each in panel_cells(panel)[1] if each.batch == batch]
+    own = [each for each in panel_cells(panel)[1] if opening_batch(batch) <= each.batch <= batch]
     reads = panel_reads(panel, [each.cell for each in own])
     found = []
     for edition in checked:
@@ -567,8 +572,9 @@ def _refuse_another_pick(cells: Sequence[ReadCell]) -> None:
 def decide_command(deps: Deps, repo: RepoSnapshot, root: Path) -> str:
     """Return the record of each cell of the last batch that is the rule's, and write no file.
 
-    A cell that has taken its value from a record of the owner's since the batch was drawn gets
-    none (clause 9 of section 16.6).
+    The batches that are decided with it come with it (`opening_batch`). A cell that has taken its
+    value from a record of the owner's since the batch was drawn gets none (clause 9 of section
+    16.6). The one of `is_read_again` had a build's record then, and gets one.
 
     Raises
     ------
@@ -585,7 +591,7 @@ def decide_command(deps: Deps, repo: RepoSnapshot, root: Path) -> str:
     ]
     cells = panel_cells(panel)[1]
     last = max(each.batch for each in cells)
-    repo = before_the_panel(repo, cells, last)
+    repo = before_the_panel(repo, cells, opening_batch(last))
     decided = [
         each for _, each in decided_panel(panel, check_all(run_parse(deps, repo), repo), last)
     ]
@@ -593,7 +599,8 @@ def decide_command(deps: Deps, repo: RepoSnapshot, root: Path) -> str:
         each
         for batch in decided
         for each in batch.decisions
-        if not any(record_reads(reading, each.cell) for reading in signed)
+        if is_read_again(each.cell.name)
+        or not any(record_reads(reading, each.cell) for reading in signed)
     ]
     readings = [reading for file in repo.records.files for reading in file.readings]
     stems = {version.sha256: version.edition.stem() for version in repo.index.versions}
