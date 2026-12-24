@@ -99,7 +99,7 @@ def load_sum_checks(text: str) -> tuple[SumCheck, ...] | Refused:
 
 
 def load_other_figures(text: str) -> tuple[OtherFigure, ...] | Refused:
-    """Read ``other_figures.tsv``, whose lines each hold one figure that another report prints."""
+    """Read ``other_figures.tsv``, each line a figure that another report prints otherwise."""
 
     def build(fields: Sequence[str]) -> OtherFigure:
         *name, value, others = fields

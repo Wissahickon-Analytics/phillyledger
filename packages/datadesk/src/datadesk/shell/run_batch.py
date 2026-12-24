@@ -60,7 +60,7 @@ from datadesk.shell.run_panel import (
 from datadesk.shell.run_parse import run_parse
 
 SUMS_PROMPT = "sum_check_prompt.md"
-PIECE = 2
+_SECOND_BATCH = 2
 
 
 def sums_command(
@@ -87,7 +87,7 @@ def sums_command(
     score, cells = panel_cells(panel)
     parsed = run_parse(deps, repo)
     checked = check_all(parsed, repo)
-    editions = _of_the_piece(checked, cells)
+    editions = _of_the_batch(checked, cells)
     path = panel / SUM_CHECKS
     operands = {each.cell.name: each for own in editions for each in unread_operands(own)}
     if operands and not path.exists():
@@ -132,7 +132,7 @@ def page_command(deps: Deps, repo: RepoSnapshot, root: Path) -> str:
     """
     panel = root / PANEL_PATH
     checked = check_all(run_parse(deps, repo), repo)
-    editions = _of_the_piece(checked, panel_cells(panel)[1])
+    editions = _of_the_batch(checked, panel_cells(panel)[1])
     notes = [note for file in repo.records.files for note in file.notes]
     names = [shown.name for each in editions for _, shown in scanned_cells(each).values()]
     reports = other_reports(checked, notes, frozenset(names))
@@ -151,21 +151,23 @@ def piece_page(panel: Path, repo: RepoSnapshot, checked: Sequence[CheckedEdition
     others = {each.id: each.others for each in readings if isinstance(each, PanelReading)}
     notes = [note for file in repo.records.files for note in file.notes]
     editions = []
-    for each in _of_the_piece(checked, cells):
+    for each in _of_the_batch(checked, cells):
         spec = repo.catalog.dataset(each.dataset)
         rows = len(edition_rows(each, spec, notes)) if each.gate.passed else 0
         editions.append(PageEdition(each, rows, others))
     figures = loaded(load_other_figures((panel / OTHER_FIGURES).read_text(encoding="utf-8")))
-    own = [each for each in cells if each.batch >= PIECE]
+    own = [each for each in cells if each.batch >= _SECOND_BATCH]
     return batch_page(editions, own, _sum_checks(panel), figures)
 
 
-def _of_the_piece(
+def _of_the_batch(
     checked: Sequence[CheckedEdition], cells: Sequence[BatchCell]
 ) -> list[CheckedEdition]:
     """Return each edition that prints a cell of the second batch or a later one, by its table."""
     own = {
-        (each.cell.name.doc_sha256, each.cell.name.table) for each in cells if each.batch >= PIECE
+        (each.cell.name.doc_sha256, each.cell.name.table)
+        for each in cells
+        if each.batch >= _SECOND_BATCH
     }
     found = [
         edition
