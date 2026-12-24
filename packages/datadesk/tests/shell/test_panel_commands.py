@@ -631,11 +631,11 @@ def test_a_collect_that_stops_writes_no_file(
 ASKED = {
     Reader.ASTRA: (
         "codex exec --sandbox read-only --skip-git-repo-check -m gpt-6.3-astra "
-        "-c model_reasoning_effort=xhigh -i 001.png 002.png --json -"
+        "-c model_reasoning_effort=xhigh -i {images} --json -"
     ),
     Reader.SOL: (
         "codex exec --sandbox read-only --skip-git-repo-check -m gpt-6.2-sol "
-        "-c model_reasoning_effort=xhigh -i 001.png 002.png --json -"
+        "-c model_reasoning_effort=xhigh -i {images} --json -"
     ),
     Reader.OPUS: (
         "claude -p --model claude-opus-5-6 --tools Read --allowedTools Read "
@@ -645,21 +645,20 @@ ASKED = {
 }
 
 
+@pytest.mark.parametrize("run", [1, 2])
 @pytest.mark.parametrize("reader", Reader)
 def test_a_call_tells_its_reader_nothing_beyond_its_prompt_and_its_images(
-    reader: Reader, tmp_path: Path
+    reader: Reader, run: int, tmp_path: Path
 ) -> None:
-    line = call_line(reader, plan_batches(CELLS, 2)[1], PROMPT, tmp_path)
-    place, log = f"{tmp_path}/r2_b02{ENDING}", f"{tmp_path}/{reader}_r2_b02.jsonl"
-    assert line == f"(cd {place} && {ASKED[reader]} < prompt.md > {log})"
-
-
-@pytest.mark.parametrize("reader", [Reader.ASTRA, Reader.SOL])
-def test_an_openai_call_names_its_effort_and_leaves_none_to_the_settings(
-    reader: Reader, tmp_path: Path
-) -> None:
-    batch = plan_batches(CELLS, 1)[0]
-    assert "-c model_reasoning_effort=xhigh " in call_line(reader, batch, PROMPT, tmp_path)
+    expected = []
+    for number, count in ((1, 19), (2, 2)):
+        batch = f"r{run}_b0{number}"
+        images = " ".join(f"{image:03d}.png" for image in range(1, count + 1))
+        asked = ASKED[reader].format(images=images)
+        log = f"{tmp_path}/{reader}_{batch}.jsonl"
+        expected.append(f"(cd {tmp_path}/{batch}{ENDING} && {asked} < prompt.md > {log})")
+    batches = plan_batches(CELLS, run)
+    assert [call_line(reader, batch, PROMPT, tmp_path) for batch in batches] == expected
 
 
 EMPTY = RepoSnapshot(
