@@ -132,9 +132,16 @@ def off(at: tuple[str, str], by: int, reading: Reading, record: str) -> dict[Cel
     }
 
 
-def with_failing_sums(cells: Mapping[CellAt, Cell], uncertain: str) -> CheckedEdition:
+def with_failing_sums(
+    cells: Mapping[CellAt, Cell], uncertain: str, warned: str = "none"
+) -> CheckedEdition:
     (june,) = [each for each in checked(*FIVE) if edition_id(each) == JUNE]
     changed = with_cells(june, cells)
+    results = tuple(
+        replace(each, severity=Severity.WARN) if each.key.check_id == warned else each
+        for each in changed.report.results
+    )
+    changed = replace(changed, report=replace(changed.report, results=results))
     acks = [
         Acknowledgment(
             f"ack-{number}",
@@ -146,7 +153,11 @@ def with_failing_sums(cells: Mapping[CellAt, Cell], uncertain: str) -> CheckedEd
             "s",
             date(2026, 12, 24),
         )
-        for number, expected in enumerate(map(ExpectedFailure.of, changed.report.failures()))
+        for number, expected in enumerate(
+            ExpectedFailure.of(each)
+            for each in changed.report.failures()
+            if each.severity is Severity.BLOCK
+        )
     ]
     gate = match_acknowledgments(changed.report, acks, frozenset({june.version.sha256}))
     assert gate.passed
@@ -181,6 +192,43 @@ def test_the_notes_name_each_failing_sum_that_reads_an_uncertain_row_with_its_re
     }
     assert failed == covered
     assert len(failed) > 2
+
+
+def test_the_notes_name_a_failing_sum_that_no_record_covers_since_it_never_blocks() -> None:
+    unsure = off((AT, "actual_general"), 7, UNCERTAIN, "p1")
+    own = with_failing_sums(unsure, "actual_general", warned="fund_split_actual")
+    assert len(own.gate.covered) == 1
+    editions = [own if edition_id(each) == JUNE else each for each in checked(*FIVE)]
+    given = replace(inputs(editions), panel=PanelNotes({"p1": ("5",)}, SHARE))
+    assert (
+        f"; fund_split_actual of {AT} in actual_total, residual -7."
+        in (notes_of(plan_release(given))[-1])
+    )
+
+
+def test_a_sure_number_that_such_a_sum_reads_is_acknowledged_and_the_uncertain_one_unchecked() -> (
+    None
+):
+    own = with_failing_sums(off((AT, "actual_general"), 7, UNCERTAIN, "p1"), "actual_general")
+    editions = [own if edition_id(each) == JUNE else each for each in checked(*FIVE)]
+    given = replace(inputs(editions), panel=PanelNotes({"p1": ("5",)}, SHARE))
+    rows = {
+        (row.row_key, row.column): row
+        for row in parquet_rows(planned(plan_release(given)))
+        if row.edition_id == JUNE
+    }
+    acks = {(str(result.total.row), result.total.column): ack for result, ack in own.gate.covered}
+    total, split = ("line=total_all_funds", "actual_general"), (AT, "actual_total")
+    assert acks.keys() == {total, split}
+    unsure, beside = rows[AT, "actual_general"], rows[AT, "actual_other"]
+    assert (unsure.proof, unsure.ack_ids) == (
+        Proof.UNCHECKED,
+        ",".join(sorted(acks.values())),
+    )
+    assert (beside.proof, beside.ack_ids) == (Proof.ACKNOWLEDGED, acks[split])
+    assert "all_funds_total" in beside.check_ids
+    for at, ack in acks.items():
+        assert (rows[at].proof, rows[at].ack_ids) == (Proof.ACKNOWLEDGED, ack)
 
 
 def test_a_release_whose_sums_read_no_uncertain_row_does_not_name_one() -> None:

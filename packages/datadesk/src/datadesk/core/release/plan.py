@@ -18,7 +18,7 @@ from typing import assert_never
 
 from checkedtables.cells import Reading
 from checkedtables.checks.acks import match_acknowledgments
-from checkedtables.checks.engine import CheckReport
+from checkedtables.checks.engine import CheckReport, Outcome
 from checkedtables.checks.report import report_rows
 from checkedtables.pipeline import CutPages
 from checkedtables.table import Finding, RowKey, Severity, Table
@@ -716,17 +716,18 @@ def _panel_notes(rows: Sequence[ReleaseRow], panel: PanelNotes | None) -> tuple[
 def _sum_notes(editions: Sequence[CheckedEdition]) -> tuple[str, ...]:
     """Return one note that names each failing sum that reads an uncertain row, with its residual.
 
-    Such a sum no longer holds its table back, so the release says which it is and how far off
-    (decision 57). `editions` holds those whose rows this run releases, as the checks file does, so
-    an edition kept from the previous release is not named. A dataset with no such sum gets no note.
+    Such a sum does not hold its table back, so the release says which it is and how far off
+    (decision 57). One of severity ``WARN`` never did, and it is named too. `editions` holds those
+    whose rows this run releases, as the checks file does, so an edition kept from the previous
+    release is not named. A dataset with no such sum gets no note.
     """
     told = []
     for each in editions:
         uncertain = uncertain_cells(each)
         sums = [
             f"{named(result)}, residual {result.residual}"
-            for result, _ in each.gate.covered
-            if uncertain & cells_read(result)
+            for result in each.report.results
+            if result.outcome is Outcome.FAIL and uncertain & cells_read(result)
         ]
         if sums:
             told.append(f" In {each.version.edition.id()}: {'; '.join(sums)}.")
@@ -737,8 +738,8 @@ _SUMS_NOTE = (
     "Sums that fail and that read a number whose reading is panel_uncertain. A misreading or the"
     " report's own arithmetic may be the reason, and which one is not known. Each is named by its"
     " check and by the row_key and the column of the number it checks. Its residual is that number"
-    " less what the other numbers of the sum give, in the page's unit. The checks file names the"
-    " record of each in its acknowledgment column."
+    " less what the other numbers of the sum give, in the page's unit. The checks file has a line"
+    " for each, with the id of the record that covers it, if any, in its acknowledgment column."
 )
 
 
