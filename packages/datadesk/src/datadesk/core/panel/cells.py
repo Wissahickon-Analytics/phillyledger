@@ -7,7 +7,6 @@ a reader the page's font and give the classifier its known digits. None of them 
 that the panel reads.
 """
 
-from collections import defaultdict
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 from decimal import Decimal
@@ -191,10 +190,10 @@ def before_the_panel(repo: RepoSnapshot, cells: Sequence[BatchCell], batch: int)
     batch and of each earlier one were shown, the classifier's votes, and the page that the owner
     approved by its sha256. Every panel command and every test that builds one of them starts here.
     """
-    undone: dict[PageAt, list[BatchCell]] = defaultdict(list)
+    undone: dict[PageAt, list[BatchCell]] = {}
     for each in cells:
         if each.batch >= batch:
-            undone[each.cell.name.doc_sha256, each.cell.page].append(each)
+            undone.setdefault((each.cell.name.doc_sha256, each.cell.page), []).append(each)
     files = tuple(_undo(file, undone) for file in repo.records.files)
     return replace(repo, records=RepoRecords(files))
 
