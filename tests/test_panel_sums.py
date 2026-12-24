@@ -144,11 +144,16 @@ def made_up_checks(own: CheckedEdition, **otherwise: str) -> dict[CellName, SumC
     }
 
 
-def wrongly_acknowledged(editions: Iterable[CheckedEdition], checks: Checks) -> list[str]:
+def wrongly_acknowledged(
+    editions: Iterable[CheckedEdition], acks: Iterable[Acknowledgment], checks: Checks
+) -> list[str]:
+    kinds = {ack.id: ack.kind for ack in acks}
     wrong = []
     for edition in editions:
         cells = cells_of(edition)
         for failure, ack in edition.gate.covered:
+            if kinds[ack] is AckKind.UNCERTAIN_READING:
+                continue
             for each in (failure.total, *failure.parts):
                 name = CellName(failure.key.doc_sha256, str(each.table), str(each.row), each.column)
                 _, cell = cells[name.row_key, name.column]
@@ -177,7 +182,8 @@ def acknowledged(own: CheckedEdition, acks: list[Acknowledgment]) -> CheckedEdit
 
 
 def test_each_acknowledgment_of_the_batch_has_every_operand_read_as_held() -> None:
-    assert wrongly_acknowledged(of_the_batches(fixture_checked()), sum_checks()) == []
+    held = [ack for file in repo().acks for ack in file.acknowledgments]
+    assert wrongly_acknowledged(of_the_batches(fixture_checked()), held, sum_checks()) == []
     own = made_up().checked
     checks = made_up_checks(own)
     sums = sums_of(own, made_up().after, checks)
@@ -186,14 +192,21 @@ def test_each_acknowledgment_of_the_batch_has_every_operand_read_as_held() -> No
     after = acknowledged(own, acks)
     assert len(after.gate.covered) == 2
     assert not after.gate.unused
-    assert wrongly_acknowledged([after], checks) == []
+    assert wrongly_acknowledged([after], acks, checks) == []
     (lease,) = [ack for ack in acks if str(ack.expects[0].key.row) == LEASE]
     otherwise = made_up_checks(own, ytd_actual="12,477,964")
-    assert wrongly_acknowledged([after], otherwise) == [lease.id]
+    assert wrongly_acknowledged([after], acks, otherwise) == [lease.id]
     of_the_panel = next(each for each in sums if isinstance(each, ReadsUncertain))
     pinned = ExpectedFailure.of(of_the_panel.failure)
-    forced = acknowledged(own, [replace(lease, id="forced", expects=(pinned,))])
-    assert wrongly_acknowledged([forced], checks) == ["forced"]
+    forced = replace(lease, id="forced", expects=(pinned,))
+    assert wrongly_acknowledged([acknowledged(own, [forced])], [forced], checks) == ["forced"]
+    of_uncertain = [each.acknowledgment for each in sums if isinstance(each, ReadsUncertain)]
+    named = acknowledged(own, of_uncertain)
+    assert wrongly_acknowledged([named], of_uncertain, checks) == []
+    of_the_citys_kind = [replace(ack, kind=AckKind.SOURCE_ARITHMETIC) for ack in of_uncertain]
+    assert sorted(wrongly_acknowledged([named], of_the_citys_kind, checks)) == sorted(
+        ack.id for ack in of_uncertain
+    )
 
 
 def test_each_open_sum_of_a_made_up_batch_that_reads_an_uncertain_cell_takes_a_record() -> None:
