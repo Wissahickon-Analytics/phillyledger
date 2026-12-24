@@ -378,3 +378,19 @@ def test_the_third_batch_is_what_the_check_reads_otherwise_and_what_it_frees() -
         "projection_vs_adopted": BatchKind.DOUBTED,
         "projection": BatchKind.FREED,
     }
+
+
+@pytest.mark.parametrize("sha", [OF_THE_ZONING_BOARD, SHA])
+def test_the_third_batch_holds_a_number_that_the_owner_was_told_of_though_read_as_held(
+    sha: Sha256,
+) -> None:
+    fails = {"ytd_target": "10", "ytd_actual": "7", "ytd_variance": "4"}
+    own = gated(edition({ZONING: fails, "phl_dept_police": fails}, sha=sha))
+    checks = checks_of(own)
+    assert all(each.as_held for each in checks.values())
+    named = CellName(sha, O2, str(key(ZONING)), "ytd_actual")
+    found = third_batch(own, SPEC, checks, frozenset())
+    assert {cell.name: kind for cell, kind in found.items()} == (
+        {named: BatchKind.DOUBTED} if sha == OF_THE_ZONING_BOARD else {}
+    )
+    assert third_batch(own, SPEC, checks, frozenset({named})) == {}

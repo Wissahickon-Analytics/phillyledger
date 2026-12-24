@@ -108,6 +108,25 @@ _READ_AGAIN = CellName(
     "dept=phl_dept_l_and_i_zoning_board_of_adjustment",
     "ytd_actual",
 )
+_TOLD_OF = frozenset(
+    {
+        _READ_AGAIN,
+        replace(_READ_AGAIN, row_key="dept=phl_dept_district_attorney"),
+        replace(_READ_AGAIN, row_key="dept=phl_dept_records"),
+        CellName(
+            _READ_AGAIN.doc_sha256,
+            "qcmr_personal_services",
+            "metric=class_100|section=phl_dept_city_council",
+            "ytd_actual",
+        ),
+        CellName(
+            _READ_AGAIN.doc_sha256,
+            "qcmr_personal_services",
+            "metric=positions|section=phl_dept_l_and_i_zoning_board_of_adjustment",
+            "projection",
+        ),
+    }
+)
 _DECIDED_WITH = MappingProxyType({3: 2})
 
 
@@ -122,8 +141,8 @@ class BatchKind(StrEnum):
         A sure number with no record that something else on paper contradicts: a ``BLOCK`` sum that
         fails with it and reads no rule cell, or another report, when one prints the figure in sure
         words and none prints it the same.
-        In the third batch it is a number that the check of the sums reads otherwise, and the cell
-        of `is_read_again` may be one.
+        In the third batch it is a number that the check of the sums reads otherwise, or one that
+        `is_told_of` names.
     FREED
         A number under the floor whose one proof reads a doubted number, so it has none when that
         number is blank.
@@ -218,6 +237,16 @@ def is_read_again(cell: CellName) -> bool:
     every other cell with such a record.
     """
     return cell == _READ_AGAIN
+
+
+def is_told_of(cell: CellName) -> bool:
+    """Return whether the third batch holds a number whatever the check of the sums reads.
+
+    Five do. The owner was told that the sums point to five sure numbers as misread, and that the
+    panel would read each with no word of the sums (decision 57). The check then read all five as
+    held, with the held value beside each, so it alone would send none of them to the panel.
+    """
+    return cell in _TOLD_OF
 
 
 def opening_batch(batch: int) -> int:

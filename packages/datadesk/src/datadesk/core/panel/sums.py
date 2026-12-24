@@ -25,6 +25,7 @@ from datadesk.core.panel.cells import (
     blank_cell,
     column_of,
     is_read_again,
+    is_told_of,
     rule_cells,
     scanned_cells,
 )
@@ -145,14 +146,16 @@ def third_batch(
 ) -> dict[PanelCell, BatchKind]:
     """Return the cells of an edition that the panel reads in its one second pass.
 
-    They are each operand that the check reads otherwise, and each number under the floor that has
-    no proof once those are blank. `read` names the cells that the panel has read. None of them is
-    asked for again, so one that needs a value holds its edition.
+    They are each operand that the check reads otherwise or that `is_told_of` names, and each number
+    under the floor that has no proof once those are blank. `read` names the cells that the panel
+    has read. None of them is asked for again, so one that needs a value holds its edition.
     """
     doubted = {
         each.cell: BatchKind.DOUBTED
         for each in unread_operands(edition)
-        if (check := checks.get(each.cell.name)) and not check.as_held and check.cell not in read
+        if (check := checks.get(each.cell.name))
+        and (not check.as_held or is_told_of(check.cell))
+        and check.cell not in read
     }
     if not doubted:
         return {}

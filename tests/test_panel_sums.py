@@ -86,6 +86,19 @@ ZONING = CellName(
     "ytd_actual",
 )
 ZONING_RECORD = "qcmr_2007_12_31_o2_l_and_i_zoning_board_of_adjustment_ytd_actual"
+O3 = "qcmr_personal_services"
+TOLD_OF = {
+    ZONING: 167_440,
+    replace(ZONING, row_key="dept=phl_dept_district_attorney"): 14_630_791,
+    replace(ZONING, row_key="dept=phl_dept_records"): 5_233_708,
+    replace(ZONING, table=O3, row_key="metric=class_100|section=phl_dept_city_council"): 5_298_500,
+    replace(
+        ZONING,
+        table=O3,
+        row_key="metric=positions|section=phl_dept_l_and_i_zoning_board_of_adjustment",
+        column="projection",
+    ): 6,
+}
 
 
 @cache
@@ -254,6 +267,18 @@ def test_the_third_batch_of_the_checkout_is_what_its_sum_checks_give() -> None:
     assert before in ({}, {ZONING: ZONING_RECORD})
 
 
+def test_the_third_batch_of_the_checkout_holds_the_five_numbers_that_the_owner_was_told_of() -> (
+    None
+):
+    kinds = {each.cell.name: each.kind for each in batch(3)}
+    assert {name: kinds.get(name) for name in TOLD_OF} == dict.fromkeys(TOLD_OF, BatchKind.DOUBTED)
+    checks = sum_checks()
+    assert {name: checks[name].held for name in TOLD_OF} == TOLD_OF
+    assert all(checks[name].as_held for name in TOLD_OF)
+    as_held = {name for name in kinds.keys() & checks.keys() if checks[name].as_held}
+    assert as_held == TOLD_OF.keys()
+
+
 def test_the_check_of_the_checkout_shows_one_cell_with_a_record() -> None:
     shown = {
         each.cell.name: each.held
@@ -316,7 +341,9 @@ def test_a_number_that_the_check_reads_otherwise_is_decided_with_the_second_batc
     checks = made_up_checks(own.checked)
     name = operand.cell.name
     checks[name] = replace(checks[name], read=f"{value:,}")
-    ((cell, kind),) = thirds([own.checked], checks).items()
+    ((cell, kind),) = (
+        each for each in thirds([own.checked], checks).items() if each[0].name not in TOLD_OF
+    )
     assert (cell, kind) == (operand.cell, BatchKind.DOUBTED)
     second = made_up_reads(each for each in batch(2) if each.cell.name.table == O2)
     third = {BatchCell(3, kind, cell, None, ()): all_say(f"{value:,}")}
