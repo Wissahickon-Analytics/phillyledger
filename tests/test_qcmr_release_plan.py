@@ -156,6 +156,22 @@ def test_every_edition_of_every_dataset_releases() -> None:
     assert_the_published_datasets_keep_their_files_and_the_new_ones_are_added(release)
 
 
+PANEL_NOTES = {
+    Reading.PANEL_PROVEN: "Rows whose value the panel rule took from blind reads",
+    Reading.PANEL_AGREED: "Rows whose value the panel rule took from blind reads",
+    Reading.PANEL_UNCERTAIN: "Rows whose value the panel rule could not settle",
+}
+
+
+def counted_panel_notes(rows: Iterable[ReleaseRow]) -> list[tuple[str, str]]:
+    counts = Counter(row.reading for row in rows)
+    return [
+        (text, f"reading is {grade} and review_id names the record: {counts[grade]}.")
+        for grade, text in PANEL_NOTES.items()
+        if counts[grade]
+    ]
+
+
 def counted_notes(rows: Iterable[ReleaseRow]) -> list[str]:
     counts: Counter[str] = Counter()
     for row in rows:
@@ -163,6 +179,8 @@ def counted_notes(rows: Iterable[ReleaseRow]) -> list[str]:
             counts[CORRECTED_NOTE] += 1
         elif row.reading is Reading.UNTESTED:
             counts[UNTESTED_NOTE] += 1
+        elif row.reading in PANEL_NOTES:
+            continue
         elif row.value is None:
             counts[BLANK_NOTE if row.printed is None else NULL_NOTE] += 1
     order = (BLANK_NOTE, NULL_NOTE, CORRECTED_NOTE, UNTESTED_NOTE)
@@ -176,8 +194,13 @@ def test_the_notes_of_every_dataset_count_its_rows_in_the_new_words() -> None:
     assert [dataset.id for dataset in datasets] == list(DATASETS)
     for dataset in datasets:
         for rows in rows_files(release, dataset.id):
-            counted = counted_notes(rows)
-            assert [note for note in dataset.notes if note.startswith("Rows ")] == counted
+            told = [note for note in dataset.notes if note.startswith("Rows ")]
+            counted, paneled = counted_notes(rows), counted_panel_notes(rows)
+            assert told[: len(counted)] == counted
+            assert len(told) == len(counted) + len(paneled)
+            for note, (text, tail) in zip(told[len(counted) :], paneled, strict=True):
+                assert note.startswith(text)
+                assert tail in note
         assert not [note for note in dataset.notes if "read on the page" in note], dataset.id
     corrected = {
         dataset.id
