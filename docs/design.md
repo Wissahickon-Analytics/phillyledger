@@ -7039,11 +7039,11 @@ pull request of decision 52 was built, `records.py` holds 328, `core/checks/run.
 | `shell/run_ocr.py` | OCR executor, only behind `--spend` | 50 |
 | `shell/run_parse.py` | parse executor: `run_parse`, `parse_snapshot`, `extract_words`, `decode_ocr`, `merged_document` | 90 |
 | `shell/run_panel.py` | `datadesk panel`: `batches_command`, `collect_command`, `ink_command`, `panel_reads`, `score_command`, `decide_command`, `panel_clauses`, `panel_notes`, `panel_approval`, the drawing of the batches and the cut of a word into glyphs | 590 |
-| `shell/run_batch.py` | the two commands of a batch that has its records: `sums_command`, `page_command` and `piece_page` | 201 |
+| `shell/run_batch.py` | the two commands of a batch that has its records: `sums_command`, `page_command` and `piece_page` | 204 |
 | `shell/run_release.py` | release executor: `Released`, `StagingCorrupted`, `staged_key`, `release_key`, `run_release`, `load_previous_release` | 75 |
 | `shell/report.py` | printing findings, plans and gates: `render_gates`, `render_plan`, from step 8 `render_series`; from step 4, the crop file's `CropRow` and `read_crop_rows`, `row_line`, and the row bands and sheet that `datadesk crops` draws; from step 7, `reading_crop`, `reading_caption` and `reading_sheet` for `datadesk readings` | 140 |
 | `shell/cli.py` | `datadesk` commands on typer | 246 |
-| **total** | 94 modules | **13,448** |
+| **total** | 94 modules | **13,451** |
 
 `datadesk/data/` holds data, not code: `catalog.toml`, `rows/*.toml` (one per table),
 `registry/`, `acks/` and `records/`. It is not in the line counts.
@@ -7063,7 +7063,7 @@ the totals. The six modules of `core/panel/`, `shell/loaders/panel.py` and `shel
 were counted as the third pull request of decision 52 was built, with 2,008 lines, and added to the
 totals. They held 2,124 once the batch became a pinned list. With `core/panel/batch.py`,
 `core/panel/sums.py`, `core/panel/page.py` and `shell/run_batch.py`, which decide a batch, check its
-sums and write its page, the twelve hold 2,932. `supp_common.py` keeps its 180, since
+sums and write its page, the twelve hold 2,935. `supp_common.py` keeps its 180, since
 its estimate never gave `link_departments` a share of its own.
 
 ### 12.4 Totals
@@ -7072,10 +7072,10 @@ its estimate never gave `link_departments` a share of its own.
 |---|---:|---:|
 | `checkedtables` | 24 | 3,785 |
 | `phillyledger` | 8 | 840 |
-| `datadesk` (core 10,034, shell 3,414) | 94 | 13,448 |
-| **Grand total** | **126** | **18,073** |
+| `datadesk` (core 10,034, shell 3,417) | 94 | 13,451 |
+| **Grand total** | **126** | **18,076** |
 | QSMR, added in build step 14 | 13 | 1,290 |
-| Grand total with the QSMR | 139 | 19,363 |
+| Grand total with the QSMR | 139 | 19,366 |
 
 QSMR modules, for the last build step:
 
