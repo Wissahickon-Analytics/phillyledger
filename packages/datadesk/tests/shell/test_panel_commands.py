@@ -628,17 +628,30 @@ def test_a_collect_that_stops_writes_no_file(
         assert sorted(each.text for each in reads) == [first, "don't know"]
 
 
+ASKED = {
+    Reader.ASTRA: (
+        "codex exec --sandbox read-only --skip-git-repo-check -m gpt-6.3-astra "
+        "-c model_reasoning_effort=xhigh -i 001.png 002.png --json -"
+    ),
+    Reader.SOL: (
+        "codex exec --sandbox read-only --skip-git-repo-check -m gpt-6.2-sol "
+        "-c model_reasoning_effort=xhigh -i 001.png 002.png --json -"
+    ),
+    Reader.OPUS: (
+        "claude -p --model claude-opus-5-6 --tools Read --allowedTools Read "
+        "--disable-slash-commands --strict-mcp-config --no-session-persistence "
+        "--output-format stream-json --verbose"
+    ),
+}
+
+
 @pytest.mark.parametrize("reader", Reader)
-def test_a_call_runs_in_its_batch_folder_and_names_no_other_place_but_its_log(
+def test_a_call_tells_its_reader_nothing_beyond_its_prompt_and_its_images(
     reader: Reader, tmp_path: Path
 ) -> None:
-    batch = plan_batches(CELLS, 2)[1]
-    line = call_line(reader, batch, PROMPT, tmp_path)
-    assert line.startswith(f"(cd {tmp_path}/r2_b02{ENDING} && ")
-    assert line.endswith(f" < prompt.md > {tmp_path}/{reader}_r2_b02.jsonl)")
-    assert line.count(str(tmp_path)) == 2
-    attached = "-i 001.png 002.png" in line
-    assert attached == (reader is not Reader.OPUS)
+    line = call_line(reader, plan_batches(CELLS, 2)[1], PROMPT, tmp_path)
+    place, log = f"{tmp_path}/r2_b02{ENDING}", f"{tmp_path}/{reader}_r2_b02.jsonl"
+    assert line == f"(cd {place} && {ASKED[reader]} < prompt.md > {log})"
 
 
 @pytest.mark.parametrize("reader", [Reader.ASTRA, Reader.SOL])

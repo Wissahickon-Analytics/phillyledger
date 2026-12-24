@@ -1385,3 +1385,5 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
   - A safeguard of Opus 5.6 stopped 1 of 86 calls, twice, over crops of printed numbers. The other
     run of Opus read the same 19 cells. It can stop a call of a later batch too, and decision 56
     covers the one call alone.
+  - `claude_answer` checks which model wrote the last message and takes the text of the `result`
+    event, and it does not compare the two. No log of the 86 calls differs.
