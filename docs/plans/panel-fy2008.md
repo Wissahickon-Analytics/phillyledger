@@ -124,10 +124,13 @@ mends. So this plan cuts by report.
    - An operand that the check reads otherwise and that has no record takes a null reading and
      joins batch 3. The three models read batch 3 blind, each twice, and `decide_batch` decides
      it. This pass runs once.
-   - A sum that still fails, and whose every operand the check read as held, is the City's own.
-     It takes a `source_arithmetic` acknowledgment that pins each operand and names the check.
-   - Any other sum holds its edition (section 16.6, clause 10). The check changes no value,
-     since it is not a blind read (hard rule 4).
+   - A sum that still fails, that reads no `uncertain` cell, and whose every operand the check
+     read as held, is the City's own. It takes a `source_arithmetic` acknowledgment that pins
+     each operand and names the check.
+   - Any other sum holds its edition, and one that reads an `uncertain` cell always does. The
+     score page that the owner approved says that a `BLOCK` sum that fails with a cell's value
+     holds its edition (section 16.6, clause 10). The check changes no value, since it is not a
+     blind read (hard rule 4).
 7. **The page of the piece.** `batch_page` in `core/panel/batch.py` writes
    `docs/evidence/panel/batch_2.md`, and `datadesk panel page` prints it. It gives, for each
    edition, the cells in each grade, the rows that the release adds, each uncertain cell with
@@ -148,7 +151,7 @@ mends. So this plan cuts by report.
 | 6 | A cell with no null reading takes a record, a cell with no candidate a null reading, and the held notes test counts the grades | 1 | `test_a_cell_with_no_null_reading_takes_a_panel_record`, `test_a_cell_with_no_candidate_takes_a_null_reading`. Held: `test_the_notes_of_every_dataset_count_its_rows_in_the_new_words`, mended by `mend_counted_notes.patch` |
 | 7 | Each cell of batch 2 has two blind reads of each model and the classifier's votes, and no earlier row changes | 2 | `test_each_cell_has_two_reads_of_each_of_the_three_models`, `test_the_rows_of_the_first_603_cells_are_unchanged`, `test_runs_names_the_model_and_the_prompt_of_each_read`. Held: `test_the_ink_file_is_the_command_s` |
 | 8 | The order of a batch, and every record is `decide`'s on the records before it | 3 | `test_a_round_gives_the_settled_cells_their_records_and_the_next_reads_them`, `test_the_cells_left_are_decided_one_at_a_time_in_order`, `test_a_sum_that_reads_a_proven_or_an_uncertain_cell_proves_none`, `test_the_panel_records_are_the_rule_s_and_no_other`, which replays both batches from `batch_cells.tsv` and the read files |
-| 9 | A failing sum: the check, the one second pass, an acknowledgment only where every operand is as held | 3 | `test_the_third_batch_is_the_cells_with_no_record_that_the_check_reads_otherwise`, `test_each_acknowledgment_of_the_batch_has_every_operand_read_as_held`, `test_a_log_of_the_check_with_a_tool_call_is_refused`, `test_a_block_sum_that_fails_with_every_candidate_holds_the_edition_and_its_earlier_rows` |
+| 9 | A failing sum: the check, the one second pass, an acknowledgment only where every operand is as held and none is `uncertain` | 3 | `test_the_third_batch_is_the_cells_with_no_record_that_the_check_reads_otherwise`, `test_each_acknowledgment_of_the_batch_has_every_operand_read_as_held`, `test_a_failing_sum_that_reads_an_uncertain_cell_takes_no_acknowledgment`, `test_a_log_of_the_check_with_a_tool_call_is_refused`, `test_a_block_sum_that_fails_with_every_candidate_holds_the_edition_and_its_earlier_rows` |
 | 10 | The release adds the rows of each of the two editions whose gate passes, with its grades, and changes no other row | 3 | `test_the_second_batch_adds_the_rows_of_its_page_and_changes_no_other`, `test_a_panel_row_has_its_grade_its_printed_words_and_its_record`, `test_the_notes_count_each_grade_and_list_the_other_candidates`, the gate count of `tests/test_qcmr_release_plan.py` |
 | 11 | Each number of the two editions has its name: every cell is the old release's or a line of the resolved files | 3 | `test_every_cell_of_the_three_tables_matches_the_old_release` of `tests/test_qcmr_names.py`, with each released edition in. Held: `test_every_held_edition_of_table_o3_matches_the_old_release` |
 | 12 | Code writes the page of the piece | 3 | `test_the_batch_page_is_rebuilt_from_the_read_files` |
@@ -262,9 +265,9 @@ the root stops the run if one is a change to the rule.
    editions held until he rules on each sum.
 4. **A batch is decided in settling rounds, then one cell at a time.** The other choice, one
    pass, can prove 78 cells where this order can reach 755.
-5. **A failing sum is acknowledged as the City's own when Astra's check reads every operand as
-   held**, an uncertain cell among them. The pull request lists each acknowledgment with its
-   operands, and `batch_2.md` shows it.
+5. **A failing sum is acknowledged as the City's own when it reads no `uncertain` cell and
+   Astra's check reads every operand as held.** The pull request lists each acknowledgment with
+   its operands, and `batch_2.md` shows it.
 6. **The other candidates of an uncertain row stay in the dataset's note**, hundreds of them. A
    column would change the bytes of every data file of every dataset and the reader's schema.
    Step 13 sets that schema and takes the question.
@@ -277,6 +280,9 @@ the root stops the run if one is a change to the rule.
 ## Left out
 
 - Table O-2 of FY2008 Q1, its seven shaded rows and its 261 cells ("The cut").
+- An acknowledgment of a failing sum that reads an `uncertain` cell. It would release an edition
+  that clause 10 holds, which is a change to the rule, and his to approve. The page of the piece
+  names each such sum, so he can decide it with the counts in hand.
 - A choice among the candidates of several cells at once. Hard rule 4 lets a sum choose among
   the values that readers read, and clause 6 of section 16.6 tries one cell at a time. That is a
   change to the rule, and his to approve.
@@ -286,29 +292,33 @@ the root stops the run if one is a change to the rule.
 
 ## Risks to probe
 
-1. **A wrong `agreed` value in an early round.** The score page has one in 200. A later sum
+1. **Neither table may release.** An open total of the departments reads 23.5 cells of the rule on
+   average in Table O-2, and 14.8 or 11.2 in Table O-3, where it lacks an operand or fails today
+   (`*.results.tsv` of the root's output). One wrong value among them fails the total and holds the
+   table. In the test 85 of 99 `uncertain` cells were right.
+2. **A wrong `agreed` value in an early round.** The score page has one in 200. A later sum
    then fails or proves a neighbour wrong. The gate holds the edition, and the page shows it.
-2. **A sure number that is misread in a column with no printed difference.** The three prior
+3. **A sure number that is misread in a column with no printed difference.** The three prior
    years of Table O-3 and the prior year of Table O-2 are read by `departments_add_up` alone, a
    sum of 52 operands in Table O-3. Shape 6 is the only way such a cell is found.
-3. **The time of the replay in CI.** At 19 ms a run and about three candidates a cell, one round
+4. **The time of the replay in CI.** At 19 ms a run and about three candidates a cell, one round
    of Table O-3 is about 30 seconds. If the test takes more than a minute, a round decides again
    only the cells that share a sum with a cell the round before settled, and a test holds the
    two to the same records.
-4. **The numbering of calls.** `plan_batches` orders every cell together today, so adding cells
+5. **The numbering of calls.** `plan_batches` orders every cell together today, so adding cells
    would move the 603. Clause 5 holds it.
-5. **The lone `o` and `O`.** 74 of the 555 cells of Table O-3. A letter gives no value, so their
+6. **The lone `o` and `O`.** 74 of the 555 cells of Table O-3. A letter gives no value, so their
    candidates come from the models alone. Another 187 are a lone `0`.
-6. **The names test.** The resolved files hold no line of FY2008 Q1 or Q2 for the two tables.
+7. **The names test.** The resolved files hold no line of FY2008 Q1 or Q2 for the two tables.
    Each cell whose value is not the old release's needs one, and the count is not known before
    the records.
-7. **The records file is shared.** `qcmr_2007_12_31.toml` holds 685 records, those of Table P-1
+8. **The records file is shared.** `qcmr_2007_12_31.toml` holds 685 records, those of Table P-1
    and of cash among them, and their pins must not move. Table O-2 holds one correction of the
    owner's and 121 readings with a value. Each keeps its record and takes no grade (section
    16.6, clause 1).
-8. **Memory.** `batches` and `ink` draw 13 pages at 300 dpi, and a dry run holds 6 GB. One heavy
+9. **Memory.** `batches` and `ink` draw 13 pages at 300 dpi, and a dry run holds 6 GB. One heavy
    run at a time.
-9. **A header word that a note changes keeps its box and its ref.** `verify_cell_provenance`
+10. **A header word that a note changes keeps its box and its ref.** `verify_cell_provenance`
    reads cells alone, so no provenance check reads a header.
 
 ## Verification
