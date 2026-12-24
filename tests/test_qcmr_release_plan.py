@@ -242,6 +242,13 @@ def counts_of_the_page() -> dict[tuple[str, str], tuple[int, ...]]:
     }
 
 
+def subject_of(row: ReleaseRow) -> tuple[object, ...]:
+    return (
+        *(row.table, row.table_instance, row.row_key, row.kind, row.version),
+        *(row.window, row.period_start, row.period_end),
+    )
+
+
 def test_the_second_batch_adds_the_rows_of_its_page_and_changes_no_other() -> None:
     earlier = planned_on_2026_12_15(corpus(unread_checked(2)))
     before, after = (
@@ -250,8 +257,13 @@ def test_the_second_batch_adds_the_rows_of_its_page_and_changes_no_other() -> No
     )
     diff = diff_rows(tuple(before.values()), tuple(after.values()))
     assert (diff.removed, diff.value_changed, diff.entity_changed, diff.key_changed) == ((),) * 4
-    assert {key: after[key] for key in before} == before
+    kept = {key: replace(after[key], is_canonical=row.is_canonical) for key, row in before.items()}
+    assert kept == before
     added = [after[change.key] for change in diff.added]
+    superseded = [row for key, row in before.items() if after[key] != row]
+    assert superseded and all(row.is_canonical for row in superseded)
+    newest = {subject_of(row) for row in added if row.is_canonical}
+    assert {subject_of(row) for row in superseded} <= newest
     counts = counts_of_the_page()
     assert counts.keys() == {(OBLIGATIONS, FY2008_Q2), (PERSONAL_SERVICES, FY2008_Q2)}
     rows = Counter((row.dataset, row.edition_id) for row in added)
