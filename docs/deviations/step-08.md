@@ -2152,7 +2152,10 @@ clauses of section 16.6 are as they were. Each entry but 195 is a choice that th
     of a closed list, and its record says that nobody knows whether a reading or the City's sum is
     wrong. `open_sums` gives it only when each other operand has a record or was read again and the
     sum has a residual. The finding `refused_acknowledgment` holds the kind of every acknowledgment
-    to the cells that its failure reads, and every edition of the checkout keeps it.
+    to the cells that its failure reads, and every edition of the checkout keeps it. The note also
+    names a `WARN` sum that fails with an uncertain cell, since the words of the decision name every
+    such sum. `before_the_panel` drops the records that the command wrote, so a batch replays as it
+    was decided.
     `test_a_failing_sum_that_reads_a_panel_cell_takes_no_acknowledgment` held each panel cell to the
     rule before this decision. It now holds the `proven` and the `agreed` ones, and another test
     holds the uncertain ones to the new rule. Sections 2.1, 3.2, 4.2, 8.3, 8.4, 9 and 16.6.

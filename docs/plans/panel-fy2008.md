@@ -112,7 +112,8 @@ mends. So this plan cuts by report.
    fixtures. A test pins the file's sha256, and a held test draws it again from the archive.
    Batch 1 is the three cash cells. `before_the_panel(repo, cells, batch)` returns the checkout as
    it stood before a batch: for each cell of that batch or a later one, the null reading that
-   `before` names stands, and any other record of the cell is gone. The clear words, the known
+   `before` names stands, and any other record of the cell is gone. So is each acknowledgment that
+   `datadesk panel sums` wrote for the file of such a cell. The clear words, the known
    digits and the classifier's votes of a batch are drawn from that checkout. They bar the rule's
    cells there, the score cells and the batch's own cells. So the 603 lines of `ink.tsv`, the draw
    of the score cells and `docs/evidence/panel/scores.md` keep their bytes, and the approval of

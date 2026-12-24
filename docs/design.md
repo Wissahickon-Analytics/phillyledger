@@ -7001,12 +7001,12 @@ pull request of decision 52 was built, `records.py` holds 328, `core/checks/run.
 | `core/acks_migrate.py` | `LegacyAck`, `Rekeyed`, `Unmatched`, `Unchecked`, `propose_rekey` for the 215 old records, `render_acks`, `render_migration` | 140 |
 | `core/panel/reads.py` | what the panel asks and what comes back (section 16.6): `Reader`, `model_of`, `CellName`, `PanelCell`, `Batch`, `plan_batches`, `parse_read`, `PanelRead`, `Call`, `parse_answer`, `CodexSession`, and the readers of the two kinds of log | 210 |
 | `core/panel/ink.py` | the digit classifier: `KnownDigit`, `count_votes`, `GlyphVotes`, `InkRead`, `ink_text`, `number_in`, and the votes as text | 74 |
-| `core/panel/cells.py` | `scanned_cells`, `rule_cells`, `PANEL_READINGS`, `blank_cell`, `BatchKind`, `BatchCell`, `before_the_panel`, `cells_read`, `calls_of`, `last_reads`, `is_read_again`, `opening_batch`, `ScoreCell`, `PanelScans`, `panel_scans`, `clear_words`, `examples`, `column_of`, `record_reads` | 218 |
+| `core/panel/cells.py` | `scanned_cells`, `rule_cells`, `PANEL_READINGS`, `blank_cell`, `BatchKind`, `BatchCell`, `before_the_panel`, `cells_read`, `calls_of`, `last_reads`, `is_read_again`, `opening_batch`, `ScoreCell`, `PanelScans`, `panel_scans`, `clear_words`, `examples`, `column_of`, `record_reads` | 255 |
 | `core/panel/rule.py` | the panel rule: `CellReads`, `Thresholds`, `Candidate`, `candidates`, `try_candidates`, `beside`, `other_reports`, `Decision`, `decide`, `JointChoice`, `Chosen`, `write_reason`, `render_panel` | 423 |
 | `core/panel/joint.py` | `OpenCell`, `failing` and `choose_together`: the one combination of the open cells of a row that leaves the fewest results failing (decision 57) | 87 |
 | `core/panel/batch.py` | `decide_batch` and `DecidedBatch`: the order in which the rule decides a batch, which doubted numbers it takes, and where the joint choice runs | 281 |
-| `core/panel/sums.py` | the check of the sums that still fail: `HeldOperand`, `unread_operands`, `SumCheck`, `third_batch`, `open_sums` with `CitysOwn`, `ReadsUncertain` and `Holds` | 139 |
-| `core/panel/page.py` | `PageEdition`, `OtherFigure`, `other_figures` and `batch_page`, the page of a batch | 167 |
+| `core/panel/sums.py` | the check of the sums that still fail: `HeldOperand`, `unread_operands`, `SumCheck`, `third_batch`, `open_sums` with `CitysOwn`, `ReadsUncertain` and `Holds` | 196 |
+| `core/panel/page.py` | `PageEdition`, `OtherFigure`, `other_figures` and `batch_page`, the page of a batch | 177 |
 | `core/panel/score.py` | `SETTINGS`, `ReadCell`, `tally_settings`, `choose_thresholds`, `GradeCount`, `count_grade`, `tell_share`, `markdown_table` and `score_page`, the page the owner approves | 558 |
 | `core/panel/clauses.py` | `Rewritten` and `rewritten_clauses`: the clauses of section 16.6 that changed, for that page | 34 |
 | `core/release/rows.py` | `ReleaseRow`, `BoundBy`, `EntityStatus`, `DERIVED`, `DERIVED_DEFINITION`, `to_release_rows` | 180 |
@@ -7064,11 +7064,11 @@ pull request of decision 52 was built, `records.py` holds 328, `core/checks/run.
 | `shell/run_ocr.py` | OCR executor, only behind `--spend` | 50 |
 | `shell/run_parse.py` | parse executor: `run_parse`, `parse_snapshot`, `extract_words`, `decode_ocr`, `merged_document` | 90 |
 | `shell/run_panel.py` | `datadesk panel`: `batches_command`, `collect_command`, `ink_command`, `panel_reads`, `score_command`, `decide_command`, `panel_clauses`, `panel_notes`, `panel_approval`, the drawing of the batches and the cut of a word into glyphs | 597 |
-| `shell/run_batch.py` | the two commands of a batch that has its records: `sums_command`, `page_command`, `open_sums_of` and `piece_page` | 235 |
+| `shell/run_batch.py` | the two commands of a batch that has its records: `sums_command`, `page_command`, `open_sums_of` and `piece_page` | 250 |
 | `shell/run_release.py` | release executor: `Released`, `StagingCorrupted`, `staged_key`, `release_key`, `run_release`, `load_previous_release` | 75 |
 | `shell/report.py` | printing findings, plans and gates: `render_gates`, `render_plan`, from step 8 `render_series`; from step 4, the crop file's `CropRow` and `read_crop_rows`, `row_line`, and the row bands and sheet that `datadesk crops` draws; from step 7, `reading_crop`, `reading_caption` and `reading_sheet` for `datadesk readings` | 140 |
 | `shell/cli.py` | `datadesk` commands on typer | 246 |
-| **total** | 95 modules | **13,737** |
+| **total** | 95 modules | **13,856** |
 
 `datadesk/data/` holds data, not code: `catalog.toml`, `rows/*.toml` (one per table),
 `registry/`, `acks/` and `records/`. It is not in the line counts.
@@ -7089,8 +7089,9 @@ were counted as the third pull request of decision 52 was built, with 2,008 line
 totals. They held 2,124 once the batch became a pinned list. With `core/panel/batch.py`,
 `core/panel/sums.py`, `core/panel/page.py` and `shell/run_batch.py`, which decide a batch, check its
 sums and write its page, the twelve held 2,968. With `core/panel/joint.py`, which chooses the open
-cells of a row together, the thirteen hold 3,221. `supp_common.py` keeps its 180, since
-its estimate never gave `link_departments` a share of its own.
+cells of a row together, the thirteen held 3,221. They hold 3,340 since a failing sum that reads an
+uncertain cell takes a record. `supp_common.py` keeps its 180, since its estimate never gave
+`link_departments` a share of its own.
 
 ### 12.4 Totals
 
@@ -7098,10 +7099,10 @@ its estimate never gave `link_departments` a share of its own.
 |---|---:|---:|
 | `checkedtables` | 24 | 3,785 |
 | `phillyledger` | 8 | 840 |
-| `datadesk` (core 10,282, shell 3,455) | 95 | 13,737 |
-| **Grand total** | **127** | **18,362** |
+| `datadesk` (core 10,386, shell 3,470) | 95 | 13,856 |
+| **Grand total** | **127** | **18,481** |
 | QSMR, added in build step 14 | 13 | 1,290 |
-| Grand total with the QSMR | 140 | 19,652 |
+| Grand total with the QSMR | 140 | 19,771 |
 
 QSMR modules, for the last build step:
 
@@ -8246,6 +8247,7 @@ figure. Batch 1 is the 3 cells of cash. Batch 2 is 813 cells of Tables O-2 and O
 794 of clause 1, 16 sure numbers that a failing sum or every other report contradicts, and three
 numbers under the floor whose only proof reads one of the 16. For each cell of a batch or of a later
 one, `before_the_panel` puts back the null reading that the list names and drops any other record.
+It also drops each acknowledgment that `datadesk panel sums` wrote for the file of such a cell.
 So a record of batch 2 moves no word that batch 1 was read beside. A cell of a batch that is also a
 score cell keeps the reads it has.
 
@@ -8289,13 +8291,13 @@ sentences on what the clauses leave open, whose words are those of the page that
   an acknowledgment of the kind `uncertain_reading` (section 8.4), once each other operand has a
   record, was read as held by the check or was read by the panel in a batch. Code writes its reason:
   the sum, its page and its residual, each uncertain cell with its value and its other candidates,
-  and that nobody knows whether a reading or the City's sum is wrong. A sum with no printed total has no
-  residual and holds its edition. So does one that reads a `proven` or an `agreed` cell and no
-  `uncertain` one.
+  and that the run does not know whether a reading or the City's sum is wrong. A sum with no printed
+  total has no residual and holds its edition. So does one that reads a `proven` or an `agreed` cell
+  and no `uncertain` one.
 - The release names the sum. The last of its dataset's notes gives its check, its row, its column
   and its residual, and its line of the checks file holds the residual and the record's id. Each
-  uncertain cell of the sum keeps the proof `unchecked`, and each sure number that it reads is
-  `acknowledged` (section 8.3). The note also names a sum of severity `WARN` that fails with an
+  uncertain cell of the sum keeps the proof `unchecked`, and a sure number that it reads is
+  `acknowledged` unless an open failure reads it too (section 8.3). The note also names a sum of severity `WARN` that fails with an
   uncertain cell. Such a sum never held a table, so it takes no record.
 - The acknowledgment pins every operand, so it covers nothing once a value changes.
   `refused_acknowledgments` in `core/checks/run.py` stops the edition once the uncertain cell has a
