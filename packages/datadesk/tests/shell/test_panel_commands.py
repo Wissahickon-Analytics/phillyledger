@@ -68,6 +68,8 @@ SCALE = 300 / 72
 CLEAR = ("1,305", "3,338", "15,205", "2,864", "8,801", "9,417", "7,777")
 TABLE = "qcmr_obligations"
 PROMPT = b"Read each image.\n"
+ENDING = "_34d4d104"
+PLACE = f"r1_b02{ENDING}"
 DAY = date(2026, 12, 24)
 
 
@@ -127,9 +129,9 @@ def store() -> DictStore:
 def test_a_batch_folder_holds_numbered_images_and_the_prompt_alone(tmp_path: Path) -> None:
     batches = plan_batches(CELLS, 1)
     write_batches(store(), PagePdf(page(PRINTED)), SCANS, batches, PROMPT, tmp_path)
-    assert sorted(path.name for path in tmp_path.iterdir()) == ["r1_b01", "r1_b02"]
+    assert sorted(path.name for path in tmp_path.iterdir()) == [f"r1_b01{ENDING}", PLACE]
     for batch in batches:
-        folder = tmp_path / batch.folder
+        folder = tmp_path / f"{batch.name}{ENDING}"
         held = sorted(path.name for path in folder.iterdir())
         assert held == [*(f"{number}.png" for number in numbers(len(batch.cells))), "prompt.md"]
         assert (folder / "prompt.md").read_bytes() == PROMPT
@@ -153,10 +155,11 @@ def test_an_image_of_a_batch_says_its_number_the_examples_and_the_crop_and_no_wo
     write_batches(store(), PagePdf(sheet), SCANS, plan_batches(CELLS, 1), PROMPT, tmp_path / "a")
     write_batches(store(), PagePdf(sheet), SCANS, renamed, PROMPT, tmp_path / "b")
     for batch in plan_batches(CELLS, 1):
+        place = f"{batch.name}{ENDING}"
         for name, cell in zip(batch.images, batch.cells, strict=True):
-            image = (tmp_path / "a" / batch.folder / name).read_bytes()
+            image = (tmp_path / "a" / place / name).read_bytes()
             assert image == panel_image(name[:3], sheet, cell.box, SHOWN[:6], 300)
-            assert image == (tmp_path / "b" / batch.folder / name).read_bytes()
+            assert image == (tmp_path / "b" / place / name).read_bytes()
 
 
 def test_an_image_changes_with_its_number_and_with_the_text_over_each_example() -> None:
@@ -271,13 +274,14 @@ def checkout(root: Path) -> Path:
 def key_of(folder: Path) -> list[CellName]:
     batches = [batch for run in (1, 2) for batch in plan_batches(CELLS, run)]
     lines = [
-        (batch.folder, number, cell.name)
+        (batch.name, number, cell.name)
         for batch in batches
         for number, cell in zip(numbers(len(batch.cells)), batch.cells, strict=True)
     ]
     for batch in batches:
-        (folder / batch.folder).mkdir(parents=True)
-        (folder / batch.folder / "prompt.md").write_bytes(PROMPT)
+        place = folder / f"{batch.name}{ENDING}"
+        place.mkdir(parents=True)
+        (place / "prompt.md").write_bytes(PROMPT)
     text = "".join(
         f"{name}\t{number}\t{cell.doc_sha256}\t{cell.table}\t{cell.row_key}\t{cell.column}\n"
         for name, number, cell in lines
@@ -323,7 +327,7 @@ def opus_log(folder: Path, answer: str, place: Path, opened: Sequence[str]) -> P
         {"type": "user", "message": {"content": results}},
         {"type": "result", "is_error": False, "result": answer},
     ]
-    path = folder / f"opus_{place.name}.jsonl"
+    path = folder / f"opus_{place.name.removesuffix(ENDING)}.jsonl"
     path.write_text("".join(f"{json.dumps(event)}\n" for event in events), encoding="utf-8")
     return path
 
@@ -336,8 +340,8 @@ def test_collect_writes_each_read_once_and_names_what_it_refused(tmp_path: Path)
     named = key_of(folder)
     codex_log(folder, "astra", ANSWER, "t1")
     codex_log(folder, "sol", ANSWER, "t2")
-    session(sessions, "t1", "gpt-6.3-astra", folder / "r1_b02")
-    session(sessions, "t2", "gpt-6.3-astra", folder / "r1_b02")
+    session(sessions, "t1", "gpt-6.3-astra", folder / PLACE)
+    session(sessions, "t2", "gpt-6.3-astra", folder / PLACE)
     found = collect_command(root, folder, sessions)
     assert [(call.reader, call.run, call.batch) for call in found.taken] == [(Reader.ASTRA, 1, 2)]
     assert found.refused == (("sol_r1_b02.jsonl", "the session names the models gpt-6.3-astra"),)
@@ -355,7 +359,7 @@ def test_collect_writes_each_read_once_and_names_what_it_refused(tmp_path: Path)
         (named[1], 1, "don't know"),
     }
     assert not (panel / "reads/sol.tsv").exists()
-    session(sessions, "t2", "gpt-6.2-sol", folder / "r1_b02")
+    session(sessions, "t2", "gpt-6.2-sol", folder / PLACE)
     codex_log(folder, "astra", ANSWER.replace("80", "81"), "t1")
     written = (panel / "reads/astra.tsv").read_bytes()
     again = collect_command(root, folder, sessions)
@@ -363,14 +367,33 @@ def test_collect_writes_each_read_once_and_names_what_it_refused(tmp_path: Path)
     assert (panel / "reads/astra.tsv").read_bytes() == written
 
 
-def test_collect_refuses_an_answer_to_another_prompt(tmp_path: Path) -> None:
+@pytest.mark.parametrize(
+    ("changed", "why"),
+    [
+        pytest.param(
+            f"repo/{PANEL_PATH}/prompt.md",
+            "the draw has no folder of this prompt",
+            id="in_the_checkout",
+        ),
+        pytest.param(
+            f"out/{PLACE}/prompt.md", "the batch holds another prompt", id="in_the_batch_folder"
+        ),
+    ],
+)
+def test_collect_refuses_an_answer_to_another_prompt(
+    changed: str, why: str, tmp_path: Path
+) -> None:
     root, folder, sessions = checkout(tmp_path / "repo"), tmp_path / "out", tmp_path / "sessions"
     key_of(folder)
-    codex_log(folder, "astra", ANSWER, "t1")
-    session(sessions, "t1", "gpt-6.3-astra", folder / "r1_b02")
-    (root / PANEL_PATH / "prompt.md").write_text("Read them again.\n", encoding="utf-8")
+    for reader, thread in ((Reader.ASTRA, "t1"), (Reader.SOL, "t2")):
+        codex_log(folder, reader, ANSWER, thread)
+        session(sessions, thread, MODELS[reader], folder / PLACE)
+    opus_log(folder, ANSWER, folder / PLACE, ["001.png", "002.png"])
+    unchanged = collect_command(checkout(tmp_path / "unchanged"), folder, sessions)
+    assert [call.reader for call in unchanged.taken] == list(Reader)
+    (tmp_path / changed).write_text("Read them again.\n", encoding="utf-8")
     assert collect_command(root, folder, sessions) == Collected(
-        (), (("astra_r1_b02.jsonl", "the batch holds another prompt"),)
+        (), tuple((f"{reader}_r1_b02.jsonl", why) for reader in Reader)
     )
     assert not (root / PANEL_PATH / "runs.tsv").exists()
 
@@ -382,7 +405,7 @@ def test_collect_goes_by_the_number_of_a_key_line_and_not_by_its_place(tmp_path:
     lines = key.read_text(encoding="utf-8").splitlines(keepends=True)
     key.write_text("".join(reversed(lines)), encoding="utf-8")
     codex_log(folder, "astra", ANSWER, "t1")
-    session(sessions, "t1", "gpt-6.3-astra", folder / "r1_b02")
+    session(sessions, "t1", "gpt-6.3-astra", folder / PLACE)
     assert collect_command(root, folder, sessions).refused == ()
     saved = (root / PANEL_PATH / "reads/astra.tsv").read_text(encoding="utf-8")
     reads = load_reads(Reader.ASTRA, saved, set(named))
@@ -403,7 +426,7 @@ def test_collect_stops_at_a_key_whose_numbers_are_not_those_of_its_batch(
     text = key.read_text(encoding="utf-8").replace("r1_b02\t002", f"r1_b02\t{second}")
     key.write_text(text, encoding="utf-8")
     codex_log(folder, "astra", ANSWER, "t1")
-    session(sessions, "t1", "gpt-6.3-astra", folder / "r1_b02")
+    session(sessions, "t1", "gpt-6.3-astra", folder / PLACE)
     with pytest.raises(PanelStopped, match="r1_b02"):
         collect_command(root, folder, sessions)
     assert not (root / PANEL_PATH / "runs.tsv").exists()
@@ -434,10 +457,11 @@ def test_each_read_is_saved_for_the_cell_that_its_image_shows(
     sheet = page(OF_FIGURES)
     draw(root, folder, sheet, monkeypatch)
     for batch in ("r1_b01", "r1_b02", "r2_b01", "r2_b02"):
-        images = sorted((folder / batch).glob("*.png"))
+        place = folder / f"{batch}{ENDING}"
+        images = sorted(place.glob("*.png"))
         said = "".join(f"\n{image.stem}\t{figure_in(image, sheet)}" for image in images)
         codex_log(folder, "astra", f"{ANSWER_HEADER}{said}", batch, batch)
-        session(sessions, batch, "gpt-6.3-astra", folder / batch)
+        session(sessions, batch, "gpt-6.3-astra", place)
     assert collect_command(root, folder, sessions).refused == ()
     saved = (root / PANEL_PATH / "reads/astra.tsv").read_text(encoding="utf-8")
     reads = load_reads(Reader.ASTRA, saved, set(FIGURES))
@@ -455,7 +479,7 @@ def test_batches_draws_each_call_that_the_files_lack(
     lines = draw(root, folder, sheet, monkeypatch)
     batches = [batch for run in (1, 2) for batch in plan_batches(CELLS, run)]
     assert lines == tuple(
-        call_line(reader, batch, folder) for reader in Reader for batch in batches
+        call_line(reader, batch, PROMPT, folder) for reader in Reader for batch in batches
     )
     key = (folder / "key.tsv").read_text(encoding="utf-8")
     assert len(key.splitlines()) == 2 * len(CELLS)
@@ -464,14 +488,14 @@ def test_batches_draws_each_call_that_the_files_lack(
         Call(reader, batch.run, MODELS[reader], batch.number, DAY, sha)
         for reader in Reader
         for batch in batches
-        if batch.folder != "r2_b01"
+        if batch.name != "r2_b01"
     ]
     (panel / "runs.tsv").write_text(render_calls(made), encoding="utf-8")
     again = tmp_path / "again"
     assert draw(root, again, sheet, monkeypatch) == tuple(
-        call_line(reader, batches[2], again) for reader in Reader
+        call_line(reader, batches[2], PROMPT, again) for reader in Reader
     )
-    assert sorted(path.name for path in again.iterdir()) == ["key.tsv", "r2_b01"]
+    assert sorted(path.name for path in again.iterdir()) == ["key.tsv", f"r2_b01{ENDING}"]
     assert (again / "key.tsv").read_text(encoding="utf-8") == key
     with pytest.raises(PanelStopped, match="inside the checkout"):
         draw(root, root / "out", sheet, monkeypatch)
@@ -487,11 +511,9 @@ def test_a_second_batch_draws_no_call_of_the_first(
     assert len(drawn) == 2 * 2 * len(Reader)
     put_cells(root, scored, [first, second])
     lines = draw(root, folder, page(PRINTED), monkeypatch)
-    assert [line.partition(" && ")[0].rpartition("/")[2] for line in lines] == [
-        "r1_b03",
-        "r2_b03",
-    ] * len(Reader)
-    assert sorted(path.name for path in folder.iterdir()) == ["key.tsv", "r1_b03", "r2_b03"]
+    places = [f"r1_b03{ENDING}", f"r2_b03{ENDING}"]
+    assert [line.partition(" && ")[0].rpartition("/")[2] for line in lines] == places * len(Reader)
+    assert sorted(path.name for path in folder.iterdir()) == ["key.tsv", *places]
     key = (folder / "key.tsv").read_text(encoding="utf-8")
     assert [line.split("\t")[4] for line in key.splitlines()] == [CELLS[20].name.row_key] * 2
 
@@ -507,7 +529,7 @@ def test_a_folder_that_holds_another_file_is_refused(
         draw(root, reused, page(PRINTED), monkeypatch)
     assert [path.name for path in reused.rglob("*") if path.is_file()] == ["score_cells.tsv"]
     draw(root, folder, page(PRINTED), monkeypatch)
-    place, images = folder / "r1_b02", ["001.png", "002.png"]
+    place, images = folder / PLACE, ["001.png", "002.png"]
     (place / "score_cells.tsv").write_text("a sum\n", encoding="utf-8")
     log = opus_log(folder, ANSWER, place, [*images, "score_cells.tsv"])
     assert collect_command(root, folder, tmp_path / "sessions") == Collected(
@@ -523,7 +545,7 @@ def test_an_answer_to_another_prompt_or_run_is_refused(
 ) -> None:
     root, folder, sessions = checkout(tmp_path / "repo"), tmp_path / "out", tmp_path / "sessions"
     draw(root, folder, page(PRINTED), monkeypatch)
-    place, images = folder / "r1_b02", ["001.png", "002.png"]
+    place, images = folder / PLACE, ["001.png", "002.png"]
     logs = [
         codex_log(folder, "astra", ANSWER, "t1"),
         opus_log(folder, ANSWER, place, images),
@@ -543,18 +565,21 @@ def test_an_answer_to_another_prompt_or_run_is_refused(
     (root / PANEL_PATH / "prompt.md").write_text("Read them again.\n", encoding="utf-8")
     with pytest.raises(PanelStopped, match="is not empty"):
         draw(root, folder, page(PRINTED), monkeypatch)
-    again = tmp_path / "again"
-    draw(root, again, page(PRINTED), monkeypatch)
-    for log in logs:
-        (again / log.name).write_bytes(log.read_bytes())
-    assert collect_command(root, again, sessions) == Collected(
-        (),
-        (
-            ("astra_r1_b02.jsonl", "the session is of a call in another folder"),
-            ("opus_r1_b02.jsonl", "the log is of a call in another folder"),
-        ),
-    )
-    assert not (root / PANEL_PATH / "runs.tsv").exists()
+    aside = folder.rename(tmp_path / "aside")
+    for drawn in (tmp_path / "again", folder):
+        draw(root, drawn, page(PRINTED), monkeypatch)
+        for log in logs:
+            (drawn / log.name).write_bytes((aside / log.name).read_bytes())
+        assert collect_command(root, drawn, sessions) == Collected(
+            (),
+            (
+                ("astra_r1_b02.jsonl", "the session is of a call in another folder"),
+                ("opus_r1_b02.jsonl", "the log is of a call in another folder"),
+            ),
+        )
+    panel = root / PANEL_PATH
+    assert not (panel / "runs.tsv").exists()
+    assert not (panel / "reads").exists()
 
 
 def held_files(root: Path) -> dict[str, bytes]:
@@ -573,7 +598,7 @@ def test_a_collect_that_stops_writes_no_file(
     key_of(folder)
     for reader, thread in ((Reader.ASTRA, "t1"), (Reader.SOL, "t2")):
         codex_log(folder, reader, ANSWER, thread)
-        session(sessions, thread, MODELS[reader], folder / "r1_b02")
+        session(sessions, thread, MODELS[reader], folder / PLACE)
     sol = root / PANEL_PATH / "reads/sol.tsv"
     sol.parent.mkdir()
     sol.write_text("no header\n", encoding="utf-8")
@@ -608,8 +633,8 @@ def test_a_call_runs_in_its_batch_folder_and_names_no_other_place_but_its_log(
     reader: Reader, tmp_path: Path
 ) -> None:
     batch = plan_batches(CELLS, 2)[1]
-    line = call_line(reader, batch, tmp_path)
-    assert line.startswith(f"(cd {tmp_path}/r2_b02 && ")
+    line = call_line(reader, batch, PROMPT, tmp_path)
+    assert line.startswith(f"(cd {tmp_path}/r2_b02{ENDING} && ")
     assert line.endswith(f" < prompt.md > {tmp_path}/{reader}_r2_b02.jsonl)")
     assert line.count(str(tmp_path)) == 2
     attached = "-i 001.png 002.png" in line
@@ -621,7 +646,7 @@ def test_an_openai_call_names_its_effort_and_leaves_none_to_the_settings(
     reader: Reader, tmp_path: Path
 ) -> None:
     batch = plan_batches(CELLS, 1)[0]
-    assert "-c model_reasoning_effort=xhigh " in call_line(reader, batch, tmp_path)
+    assert "-c model_reasoning_effort=xhigh " in call_line(reader, batch, PROMPT, tmp_path)
 
 
 EMPTY = RepoSnapshot(

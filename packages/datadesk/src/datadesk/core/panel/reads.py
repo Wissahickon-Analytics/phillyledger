@@ -102,9 +102,9 @@ class Batch:
     cells: tuple[PanelCell, ...]
 
     @property
-    def folder(self) -> str:
-        """The name of the batch's folder, such as ``r1_b01``, which says nothing of its cells."""
-        return batch_folder(self.run, self.number)
+    def name(self) -> str:
+        """The batch's name, such as ``r1_b01``, which says nothing of its cells."""
+        return batch_name(self.run, self.number)
 
     @property
     def images(self) -> tuple[str, ...]:
@@ -112,9 +112,18 @@ class Batch:
         return tuple(f"{number}.png" for number in numbers(len(self.cells)))
 
 
-def batch_folder(run: int, number: int) -> str:
-    """Return the folder name of a run's batch, such as ``r1_b01``."""
+def batch_name(run: int, number: int) -> str:
+    """Return the name of a run's batch, such as ``r1_b01``, as the key and the logs give it."""
     return f"r{run}_b{number:02d}"
+
+
+def batch_folder(run: int, number: int, prompt: bytes) -> str:
+    """Return the folder name of a run's batch under one prompt, such as ``r1_b01_46f3b9a1``.
+
+    It ends in the first eight hex digits of the prompt's sha256. The log of a call
+    names the folder it ran in, and so the prompt that the reader got.
+    """
+    return f"{batch_name(run, number)}_{sha256(prompt).hexdigest()[:8]}"
 
 
 def numbers(count: int) -> tuple[str, ...]:

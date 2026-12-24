@@ -68,6 +68,7 @@ from datadesk.core.panel.reads import (
     PanelRead,
     Reader,
     batch_folder,
+    batch_name,
     claude_answer,
     codex_answer,
     codex_session,
@@ -209,10 +210,11 @@ def batches_command(deps: Deps, repo: RepoSnapshot, root: Path, folder: Path) ->
         if (reader, call.run, call.number) not in made
     ]
     scans = read_scans(deps, repo, score, cells, last)
+    prompt = (panel / PROMPT).read_bytes()
     _write(folder / KEY, _key(calls))
     wanted = tuple(dict.fromkeys(call for _, call in lacking))
-    write_batches(deps.store, deps.pdf, scans, wanted, (panel / PROMPT).read_bytes(), folder)
-    return tuple(call_line(reader, call, folder.resolve()) for reader, call in lacking)
+    write_batches(deps.store, deps.pdf, scans, wanted, prompt, folder)
+    return tuple(call_line(reader, call, prompt, folder.resolve()) for reader, call in lacking)
 
 
 def write_batches(
@@ -226,7 +228,7 @@ def write_batches(
     """Write one folder for each batch, with an image under each number and the prompt alone."""
     places: dict[PageAt, list[tuple[Path, str, PanelCell]]] = defaultdict(list)
     for batch in batches:
-        own = folder / batch.folder
+        own = folder / batch_folder(batch.run, batch.number, prompt)
         own.mkdir(parents=True, exist_ok=True)
         (own / PROMPT).write_bytes(prompt)
         for number, cell in zip(numbers(len(batch.cells)), batch.cells, strict=True):
@@ -244,7 +246,7 @@ def _key(batches: Iterable[Batch]) -> str:
     It sits beside the batch folders and in none of them.
     """
     return "".join(
-        "\t".join((batch.folder, number, *astuple(cell.name))) + "\n"
+        "\t".join((batch.name, number, *astuple(cell.name))) + "\n"
         for batch in batches
         for number, cell in zip(numbers(len(batch.cells)), batch.cells, strict=True)
     )
@@ -260,18 +262,18 @@ def _cells_of(key: str) -> dict[tuple[int, int], tuple[CellName, ...]]:
     """
     lines: dict[tuple[int, int], list[tuple[str, CellName]]] = defaultdict(list)
     for line in key.splitlines():
-        folder, number, sha, *name = line.split("\t")
-        run, _, batch = folder.removeprefix("r").partition("_b")
+        named, number, sha, *name = line.split("\t")
+        run, _, batch = named.removeprefix("r").partition("_b")
         lines[int(run), int(batch)].append((number, CellName(Sha256(sha), *name)))
     for at, cells in lines.items():
         cells.sort()
         if tuple(number for number, _ in cells) != numbers(len(cells)):
-            named = batch_folder(*at)
+            named = batch_name(*at)
             raise PanelStopped(f"{KEY} does not number the {len(cells)} cells of {named} from 001")
     return {at: tuple(name for _, name in cells) for at, cells in lines.items()}
 
 
-def call_line(reader: Reader, batch: Batch, folder: Path) -> str:
+def call_line(reader: Reader, batch: Batch, prompt: bytes, folder: Path) -> str:
     """Return the shell line that asks one reader for one batch and keeps its log.
 
     The line runs in the batch folder. The OpenAI readers get the images attached and Opus opens
@@ -295,7 +297,7 @@ def call_line(reader: Reader, batch: Batch, folder: Path) -> str:
         case _:
             assert_never(reader)
     log = folder / _log_name(reader, batch.run, batch.number)
-    place = quote(str(folder / batch.folder))
+    place = quote(str(folder / batch_folder(batch.run, batch.number, prompt)))
     return f"(cd {place} && {call} < {PROMPT} > {quote(str(log))})"
 
 
@@ -326,7 +328,10 @@ def collect_command(root: Path, folder: Path, sessions: Path) -> Collected:
             if (reader, run, number) in made or not log.exists():
                 continue
             names = key[run, number]
-            place = folder / batch_folder(run, number)
+            place = folder / batch_folder(run, number, prompt)
+            if not place.is_dir():
+                refused.append((log.name, "the draw has no folder of this prompt"))
+                continue
             if (place / PROMPT).read_bytes() != prompt:
                 refused.append((log.name, "the batch holds another prompt"))
                 continue
@@ -753,7 +758,7 @@ def _answered(
     """Return the read of each number of one call, or why the call is refused.
 
     `folder` is the batch folder's real path, where the reader's own log must say that it ran. So a
-    log under the name of another batch or run, or of an earlier draw, is refused.
+    log of another batch, run or prompt is refused.
     """
     text = log.read_text(encoding="utf-8")
     match reader:
@@ -785,7 +790,7 @@ def _answered(
 
 
 def _log_name(reader: Reader, run: int, batch: int) -> str:
-    return f"{reader}_{batch_folder(run, batch)}.jsonl"
+    return f"{reader}_{batch_name(run, batch)}.jsonl"
 
 
 def _calls(panel: Path) -> tuple[Call, ...]:

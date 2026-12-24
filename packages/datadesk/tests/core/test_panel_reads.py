@@ -17,6 +17,7 @@ from datadesk.core.panel.reads import (
     Glyphs,
     NoValue,
     PanelCell,
+    batch_folder,
     claude_answer,
     codex_answer,
     codex_session,
@@ -70,10 +71,10 @@ def test_a_batch_holds_19_cells_in_the_order_of_the_run_and_the_cell() -> None:
     cells = [cell(number) for number in range(40)]
     first, second = plan_batches(cells, 1), plan_batches(cells, 2)
     assert [len(batch.cells) for batch in first] == [19, 19, 2]
-    assert [batch.folder for batch in first] == ["r1_b01", "r1_b02", "r1_b03"]
+    assert [batch.name for batch in first] == ["r1_b01", "r1_b02", "r1_b03"]
     assert plan_batches(cells[::-1], 1) == first
     later = plan_batches(cells, 1, first=33)
-    assert [batch.folder for batch in later] == ["r1_b33", "r1_b34", "r1_b35"]
+    assert [batch.name for batch in later] == ["r1_b33", "r1_b34", "r1_b35"]
     assert [batch.cells for batch in later] == [batch.cells for batch in first]
     order = [each.name for batch in first for each in batch.cells]
     assert order != [each.name for batch in second for each in batch.cells]
@@ -82,6 +83,11 @@ def test_a_batch_holds_19_cells_in_the_order_of_the_run_and_the_cell() -> None:
         for name in order
     ]
     assert [key.hexdigest() for key in keys] == sorted(key.hexdigest() for key in keys)
+
+
+def test_a_batch_folder_is_named_for_its_call_and_its_prompt() -> None:
+    assert batch_folder(1, 33, b"Read each image.\n") == "r1_b33_34d4d104"
+    assert batch_folder(1, 33, b"Read them again.\n") == "r1_b33_86fe77b6"
 
 
 def test_an_answer_gives_the_read_of_each_number_in_order() -> None:
