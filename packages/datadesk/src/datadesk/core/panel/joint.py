@@ -5,7 +5,6 @@ place it mends neither. Here the open cells of a row are tried together. The val
 that their reads allow, so no sum gives one (hard rule 4).
 """
 
-from collections import defaultdict
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from decimal import Decimal
@@ -56,11 +55,11 @@ def choose_together(
         None when two combinations share the fewest, or when no combination leaves fewer failing
         than the values that stand.
     """
-    reading: dict[tuple[int, ...], list[Result]] = defaultdict(list)
+    reading: dict[tuple[int, ...], list[Result]] = {}
     for result in results:
         read = cells_read(result)
         if group := tuple(place for place, cell in enumerate(row) if cell.at in read):
-            reading[group].append(result)
+            reading.setdefault(group, []).append(result)
     before = failing(result for own in reading.values() for result in own)
     if not before:
         return None
@@ -116,7 +115,7 @@ def _failing_with(
 
     `results` read these open cells of the row and no other. The checks run on what they read alone.
     """
-    read = {at for result in results for at in cells_read(result)}
+    read = frozenset(at for result in results for at in cells_read(result))
     keys = {result.key for result in results}
     ids = {key.check_id for key in keys}
     tables = beside(sums, read).tables

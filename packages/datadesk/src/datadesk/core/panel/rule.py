@@ -9,7 +9,7 @@ whatever order they come.
 `choose_thresholds` picks from the setting half of the scored cells.
 """
 
-from collections.abc import Collection, Mapping, Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 from decimal import Decimal
 from enum import StrEnum
@@ -297,7 +297,7 @@ def sums_of(edition: CheckedEdition) -> Sums:
     )
 
 
-def beside(sums: Sums, cells: Collection[CellAt]) -> Sums:
+def beside(sums: Sums, cells: frozenset[CellAt]) -> Sums:
     """Return the checks with their tables cut to the rows and the columns of some cells.
 
     Each result that reads no other cell is the same there. In Table O-3 it is found in a fraction

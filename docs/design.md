@@ -7005,7 +7005,7 @@ pull request of decision 52 was built, `records.py` holds 328, `core/checks/run.
 | `core/panel/ink.py` | the digit classifier: `KnownDigit`, `count_votes`, `GlyphVotes`, `InkRead`, `ink_text`, `number_in`, and the votes as text | 74 |
 | `core/panel/cells.py` | `scanned_cells`, `rule_cells`, `PANEL_READINGS`, `blank_cell`, `BatchKind`, `BatchCell`, `before_the_panel`, `cells_read`, `calls_of`, `last_reads`, `is_read_again`, `is_told_of`, `opening_batch`, `ScoreCell`, `PanelScans`, `panel_scans`, `clear_words`, `examples`, `column_of`, `record_reads` | 277 |
 | `core/panel/rule.py` | the panel rule: `CellReads`, `Thresholds`, `Candidate`, `candidates`, `try_candidates`, `beside`, `other_reports`, `Decision`, `decide`, `JointChoice`, `Chosen`, `write_reason`, `render_panel` | 423 |
-| `core/panel/joint.py` | `OpenCell`, `failing` and `choose_together`: the one combination of the open cells of a row that leaves the fewest results failing (decision 57) | 87 |
+| `core/panel/joint.py` | `OpenCell`, `failing` and `choose_together`: the one combination of the open cells of a row that leaves the fewest results failing (decision 57) | 86 |
 | `core/panel/batch.py` | `decide_batch` and `DecidedBatch`: the order in which the rule decides a batch, which doubted numbers it takes, and where the joint choice runs | 281 |
 | `core/panel/sums.py` | the check of the sums that still fail: `HeldOperand`, `unread_operands`, `SumCheck`, `third_batch`, `open_sums` with `CitysOwn`, `ReadsUncertain` and `Holds` | 200 |
 | `core/panel/page.py` | `PageEdition`, `OtherFigure`, `other_figures` and `batch_page`, the page of a batch | 199 |
@@ -7070,7 +7070,7 @@ pull request of decision 52 was built, `records.py` holds 328, `core/checks/run.
 | `shell/run_release.py` | release executor: `Released`, `StagingCorrupted`, `staged_key`, `release_key`, `run_release`, `load_previous_release` | 75 |
 | `shell/report.py` | printing findings, plans and gates: `render_gates`, `render_plan`, from step 8 `render_series`; from step 4, the crop file's `CropRow` and `read_crop_rows`, `row_line`, and the row bands and sheet that `datadesk crops` draws; from step 7, `reading_crop`, `reading_caption` and `reading_sheet` for `datadesk readings` | 140 |
 | `shell/cli.py` | `datadesk` commands on typer | 246 |
-| **total** | 95 modules | **13,911** |
+| **total** | 95 modules | **13,910** |
 
 `datadesk/data/` holds data, not code: `catalog.toml`, `rows/*.toml` (one per table),
 `registry/`, `acks/` and `records/`. It is not in the line counts.
@@ -7092,7 +7092,7 @@ totals. They held 2,124 once the batch became a pinned list. With `core/panel/ba
 `core/panel/sums.py`, `core/panel/page.py` and `shell/run_batch.py`, which decide a batch, check its
 sums and write its page, the twelve held 2,968. With `core/panel/joint.py`, which chooses the open
 cells of a row together, the thirteen held 3,221. They held 3,340 once a failing sum that reads an
-uncertain cell took a record, and 3,395 with the third batch. `supp_common.py` keeps its 180, since
+uncertain cell took a record, and 3,394 with the third batch. `supp_common.py` keeps its 180, since
 its estimate never gave `link_departments` a share of its own.
 
 ### 12.4 Totals
@@ -7101,10 +7101,10 @@ its estimate never gave `link_departments` a share of its own.
 |---|---:|---:|
 | `checkedtables` | 24 | 3,785 |
 | `phillyledger` | 8 | 840 |
-| `datadesk` (core 10,434, shell 3,477) | 95 | 13,911 |
-| **Grand total** | **127** | **18,536** |
+| `datadesk` (core 10,433, shell 3,477) | 95 | 13,910 |
+| **Grand total** | **127** | **18,535** |
 | QSMR, added in build step 14 | 13 | 1,290 |
-| Grand total with the QSMR | 140 | 19,826 |
+| Grand total with the QSMR | 140 | 19,825 |
 
 QSMR modules, for the last build step:
 
