@@ -2,6 +2,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import replace
 from datetime import date
 from decimal import Decimal
+from itertools import product
 
 import pytest
 from hypothesis import given, settings
@@ -28,14 +29,17 @@ from datadesk.core.panel.reads import CellName, PanelCell
 from datadesk.core.panel.rule import (
     AgreedReads,
     CellReads,
+    Chosen,
     Decided,
     Decision,
     InkUse,
+    JointChoice,
     NoCandidate,
     Thresholds,
     candidates,
     decide,
     glyphs_of,
+    named,
     sums_of,
     try_candidates,
 )
@@ -46,6 +50,8 @@ SHA = Sha256("d" * 64)
 Q2 = Period(date(2007, 10, 1), date(2007, 12, 31))
 O2, O3 = "qcmr_obligations", "qcmr_personal_services"
 TOTAL = "total_general_fund"
+
+IN_PRINT = ("ytd_target", "ytd_actual", "ytd_variance")
 
 type Printed = Mapping[str, str]
 
@@ -122,7 +128,7 @@ def split(*values: str) -> CellReads:
 
 def told(decision: Decision) -> tuple[str, str]:
     match decision:
-        case Decided():
+        case Decided() | Chosen():
             return str(decision.grade), str(decision.value)
         case NoCandidate():
             return "none", ""
@@ -384,6 +390,173 @@ def test_a_freed_cell_is_the_rule_s_only_once_it_has_lost_its_proof(
     assert column_and_told(decided.decisions) == expected
 
 
+def row_of(target: str, actual: str, variance: str) -> dict[str, str]:
+    return dict(zip(IN_PRINT, (target, actual, variance), strict=True))
+
+
+def most(first: str, then: str) -> CellReads:
+    return reads(first, first, first, first, then, then)
+
+
+HELD_IN_PLACE = {
+    batch_cell("police", "ytd_actual"): most("3", "6"),
+    batch_cell("police", "ytd_variance"): most("5", "4"),
+}
+
+
+def test_two_cells_of_a_row_that_mend_a_sum_only_together_both_change() -> None:
+    own = edition({"police": row_of("10", "t", "t")})
+    cells = HELD_IN_PLACE
+    for order in (cells, dict(reversed(cells.items()))):
+        decided = decide_batch(own, order, READS_ALONE)
+        assert column_and_told(decided.decisions) == {
+            "ytd_actual": ("uncertain", "6"),
+            "ytd_variance": ("uncertain", "4"),
+        }
+        assert column_and_told(decided.steps[-1]) == column_and_told(decided.decisions)
+        sum_of_row = f"ytd_variance of {key('police')} in ytd_variance"
+        choice = JointChoice(
+            key("police"),
+            (("ytd_actual", Decimal(6)), ("ytd_variance", Decimal(4))),
+            (sum_of_row,),
+            (),
+        )
+        assert {type(each) for each in decided.decisions} == {Chosen}
+        for each in decided.decisions:
+            assert isinstance(each, Chosen)
+            assert each.choice == choice
+
+
+@pytest.mark.parametrize(
+    ("actual", "variance"),
+    [
+        pytest.param(reads(*"333367"), reads(*"555543"), id="two_combinations_mend_it"),
+        pytest.param(most("3", "6"), most("5", "2"), id="no_combination_mends_it"),
+        pytest.param(reads("3"), reads("5"), id="no_read_gives_a_value_that_mends_it"),
+    ],
+)
+def test_a_row_keeps_its_values_when_no_combination_alone_has_the_fewest(
+    actual: CellReads, variance: CellReads
+) -> None:
+    own = edition({"police": row_of("10", "t", "t")})
+    cells = {
+        batch_cell("police", "ytd_actual"): actual,
+        batch_cell("police", "ytd_variance"): variance,
+    }
+    decided = decide_batch(own, cells, READS_ALONE)
+    assert column_and_told(decided.decisions) == {
+        "ytd_actual": ("uncertain", "3"),
+        "ytd_variance": ("uncertain", "5"),
+    }
+    assert {type(each) for step in decided.steps for each in step} == {Decided}
+
+
+def test_a_combination_is_taken_only_when_it_has_fewer_failing_than_the_values_that_stand() -> None:
+    own = edition({TOTAL: row_of("10", "9", "5"), "police": row_of("10", "t", "t")})
+    decided = decide_batch(own, HELD_IN_PLACE, READS_ALONE)
+    assert column_and_told(decided.decisions)["ytd_variance"] == ("uncertain", "5")
+
+
+def test_a_cell_elsewhere_that_the_mended_sum_reads_gets_its_grade_back() -> None:
+    own = edition(
+        {
+            TOTAL: {"ytd_actual": "13"},
+            "fire": {"ytd_actual": "t"},
+            "law": {"ytd_actual": "2?"},
+            "zoo": row_of("10", "t", "t"),
+        }
+    )
+    fire = batch_cell("fire", "ytd_actual")
+    cells = {
+        fire: reads("5"),
+        batch_cell("zoo", "ytd_actual"): most("3", "6"),
+        batch_cell("zoo", "ytd_variance"): most("7", "4"),
+    }
+    decided = decide_batch(own, cells, READS_ALONE)
+    assert [told(each) for step in decided.steps for each in step if each.cell == fire.cell] == [
+        ("agreed", "5"),
+        ("uncertain", "5"),
+        ("agreed", "5"),
+    ]
+    assert [(each.cell.name.column, *told(each)) for each in decided.decisions[1:]] == [
+        ("ytd_actual", "uncertain", "6"),
+        ("ytd_variance", "uncertain", "4"),
+    ]
+
+
+def test_a_cell_that_changed_with_its_row_stays_uncertain_though_every_reader_reads_it_so() -> None:
+    own = edition(
+        {
+            TOTAL: {"ytd_actual": "14"},
+            "fire": row_of("9", "5", "t"),
+            "zoo": row_of("10", "3?", "t"),
+        }
+    )
+    zoo = batch_cell("zoo", "ytd_actual", "3")
+    cells = {
+        batch_cell("fire", "ytd_actual", "5", BatchKind.DOUBTED): most("5", "8"),
+        batch_cell("fire", "ytd_variance"): reads("1"),
+        zoo: reads("6"),
+        batch_cell("zoo", "ytd_variance"): most("7", "4"),
+    }
+    decided = decide_batch(own, cells, READS_ALONE)
+    assert [told(each) for each in decided.decisions] == [
+        ("uncertain", "8"),
+        ("uncertain", "1"),
+        ("uncertain", "6"),
+        ("uncertain", "4"),
+    ]
+    assert [told(each) for step in decided.steps for each in step if each.cell == zoo.cell] == [
+        ("uncertain", "3"),
+        ("uncertain", "6"),
+    ]
+
+
+def test_a_sure_number_changes_with_the_open_cells_of_its_row() -> None:
+    own = edition(
+        {
+            TOTAL: {"ytd_actual": "11"},
+            "fire": {"ytd_actual": "t"},
+            "police": row_of("10?", "7", "t"),
+        }
+    )
+    actual = batch_cell("police", "ytd_actual", "7", BatchKind.DOUBTED)
+    cells = {
+        batch_cell("fire", "ytd_actual"): reads("5"),
+        actual: most("7", "6"),
+        batch_cell("police", "ytd_variance"): most("3", "4"),
+    }
+    decided = decide_batch(own, cells, READS_ALONE)
+    assert [told(each) for each in decided.decisions] == [
+        ("agreed", "5"),
+        ("uncertain", "6"),
+        ("uncertain", "4"),
+    ]
+    assert decided.doubts == {
+        actual.cell.name: "The scan's 7 is in doubt: the open cells of its row leave fewer results"
+        " failing with another number."
+    }
+
+
+def test_a_joint_choice_that_leaves_no_fewer_results_failing_stops_with_an_error(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    worse = JointChoice(key("police"), (("ytd_actual", Decimal(6)),), ("one",), ())
+    monkeypatch.setattr(batch, "choose_together", lambda *_: worse)
+    own = edition({"police": row_of("10", "t", "7?")})
+    with pytest.raises(ValueError, match="leaves no fewer results failing"):
+        decide_batch(own, {batch_cell("police", "ytd_actual"): split("3", "6")}, READS_ALONE)
+
+
+def test_a_joint_choice_that_returns_to_an_earlier_state_stops_with_an_error(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(batch, "_chosen_together", lambda state, _: replace(state))
+    own = edition({"police": {"adopted": "t"}})
+    with pytest.raises(ValueError, match="an earlier joint choice"):
+        decide_batch(own, {batch_cell("police", "adopted"): split("6", "8")}, READS_ALONE)
+
+
 HOW = {
     Grade.PROVEN: Reading.PANEL_PROVEN,
     Grade.AGREED: Reading.PANEL_AGREED,
@@ -408,7 +581,7 @@ def with_record(own: CheckedEdition, decision: Decision) -> CheckedEdition:
                     cells[place] = Unreadable(
                         was.text, was.words, UnreadableReason.REVIEWED_NULL, "read"
                     )
-                    if isinstance(decision, Decided):
+                    if not isinstance(decision, NoCandidate):
                         how, value = HOW[decision.grade], decision.value
                         cells[place] = Amount(
                             value, was.text, was.words, SourceKind.OCR, how, "read"
@@ -440,12 +613,78 @@ def failing_reads(own: CheckedEdition) -> set[tuple[str, str, str]]:
     }
 
 
+def joint_choice(
+    own: CheckedEdition, row: Sequence[BatchCell], cells: Mapping[BatchCell, CellReads]
+) -> dict[BatchCell, Decision]:
+    names = [each.cell.name for each in row]
+    places = {(name.table, name.row_key, name.column) for name in names}
+    found = [
+        candidates(glyphs_of(each.cell, cells[each], InkUse.RANK), column_of(each.cell.name))
+        for each in row
+    ]
+
+    def left(state: CheckedEdition) -> list[str]:
+        return sorted(
+            named(result)
+            for result in state.report.results
+            if result.outcome in {Outcome.FAIL, Outcome.MISSING_TOTAL}
+            and not places.isdisjoint(
+                (str(each.table), str(each.row), each.column)
+                for each in (result.total, *result.parts)
+            )
+        )
+
+    def chosen(values: Sequence[Decimal], after: Sequence[str]) -> list[Chosen]:
+        choice = JointChoice(
+            RowKey.parse(names[0].row_key),
+            tuple((name.column, value) for name, value in zip(names, values, strict=True)),
+            tuple(left(own)),
+            tuple(after),
+        )
+        return [
+            Chosen(
+                each.cell,
+                cells[each],
+                value,
+                tuple(one.value for one in allowed if one.value != value),
+                choice,
+            )
+            for each, allowed, value in zip(row, found, values, strict=True)
+        ]
+
+    tried = []
+    for values in product(*([one.value for one in allowed] for allowed in found)):
+        state = own
+        for decision in chosen(values, ()):
+            state = with_record(state, decision)
+        tried.append((left(state), values))
+    after, values = min(tried, key=lambda each: len(each[0]))
+    if sum(len(other) == len(after) for other, _ in tried) > 1 or len(after) >= len(left(own)):
+        return {}
+    held = {
+        (str(table.id), str(line.key), column.name): cell.printed
+        for document in own.parsed
+        for table in document.tables
+        for line in table.rows
+        for column, cell in zip(table.columns, line.cells, strict=True)
+        if isinstance(cell, Amount)
+    }
+    return {
+        each: decision
+        for each, decision in zip(row, chosen(values, after), strict=True)
+        if held[each.cell.name.table, each.cell.name.row_key, each.cell.name.column]
+        != decision.value
+    }
+
+
 def replayed(
     own: CheckedEdition, cells: Mapping[BatchCell, CellReads], at: Thresholds
 ) -> tuple[list[tuple[Decision, ...]], CheckedEdition]:
-    left = sorted(cells, key=lambda each: each.cell.name.order)
+    ordered = sorted(cells, key=lambda each: each.cell.name.order)
     held: dict[BatchCell, Decision] = {}
     steps: list[tuple[Decision, ...]] = []
+    (table,) = (table for document in own.parsed for table in document.tables)
+    in_print = [column.name for column in table.columns]
 
     def take(state: CheckedEdition, taken: Mapping[BatchCell, Decision]) -> CheckedEdition:
         held.update(taken)
@@ -454,35 +693,53 @@ def replayed(
             state = with_record(state, decision)
         return state
 
-    while settled := {
-        each: decision
-        for each in left
-        if told(decision := decided_on(own, each, cells[each], at))[0] in {"proven", "agreed"}
-    }:
-        own = take(own, settled)
-        left = [each for each in left if each not in settled]
-    for each in left:
-        own = take(own, {each: decided_on(own, each, cells[each], at)})
-    before: dict[BatchCell, Decision] = {}
-    while before != held:
-        before = dict(held)
-        for each in sorted(cells, key=lambda each: each.cell.name.order):
-            name = each.cell.name
-            again = decided_on(own, each, cells[each], at)
-            fails = (name.table, name.row_key, name.column) in failing_reads(own)
-            fallen = told(held[each])[0] == "proven" and told(again) != told(held[each])
-            if (fails and again != held[each]) or fallen:
-                own = take(own, {each: again})
+    def shape_4(own: CheckedEdition) -> CheckedEdition:
+        free = [each for each in ordered if not isinstance(held.get(each), Chosen)]
+        while settled := {
+            each: decision
+            for each in free
+            if each not in held or told(held[each])[0] == "uncertain"
+            if told(decision := decided_on(own, each, cells[each], at))[0] in {"proven", "agreed"}
+        }:
+            own = take(own, settled)
+        for each in free:
+            if each not in held:
+                own = take(own, {each: decided_on(own, each, cells[each], at)})
+        before: dict[BatchCell, Decision] = {}
+        while before != held:
+            before = dict(held)
+            for each in free:
+                name = each.cell.name
+                again = decided_on(own, each, cells[each], at)
+                fails = (name.table, name.row_key, name.column) in failing_reads(own)
+                fallen = told(held[each])[0] == "proven" and told(again) != told(held[each])
+                if (fails and again != held[each]) or fallen:
+                    own = take(own, {each: again})
+        return own
+
+    def shape_9(own: CheckedEdition) -> CheckedEdition:
+        opened = [each for each in ordered if told(held[each])[0] == "uncertain"]
+        for row_key in dict.fromkeys(each.cell.name.row_key for each in opened):
+            row = [each for each in opened if each.cell.name.row_key == row_key]
+            row.sort(key=lambda each: in_print.index(each.cell.name.column))
+            if changed := joint_choice(own, row, cells):
+                own = take(own, changed)
+        return own
+
+    count = -1
+    while count != len(steps):
+        own = shape_4(own)
+        count = len(steps)
+        passed = -1
+        while passed != len(steps):
+            passed = len(steps)
+            own = shape_9(own)
     return steps, own
 
 
 SMALL = st.sampled_from(("1", "2", "3"))
 READ = st.one_of(SMALL.map(reads), st.tuples(SMALL, SMALL).map(lambda two: split(*two)))
-GRID = tuple(
-    (name, column)
-    for name in (TOTAL, "fire", "police")
-    for column in ("ytd_target", "ytd_actual", "ytd_variance")
-)
+GRID = tuple((name, column) for name in (TOTAL, "fire", "police") for column in IN_PRINT)
 
 
 @settings(max_examples=60, deadline=None)

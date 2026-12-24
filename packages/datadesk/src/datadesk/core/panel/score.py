@@ -22,12 +22,14 @@ from datadesk.core.panel.rule import (
     AgreedReads,
     Candidate,
     CellReads,
+    Chosen,
     Decided,
     Decision,
     Grade,
     InkUse,
     Machine,
     ModelRun,
+    NoCandidate,
     Source,
     Thresholds,
     candidates,
@@ -89,7 +91,7 @@ class Tally:
     agreed: int
 
 
-def score_decision(each: ReadCell, thresholds: Thresholds) -> Decision:
+def score_decision(each: ReadCell, thresholds: Thresholds) -> Decided | NoCandidate:
     """Decide a scored cell from its reads and the other reports, with no result of a check."""
     return _decided(each, _found(each, thresholds.ink), thresholds)
 
@@ -99,7 +101,9 @@ def _found(each: ReadCell, ink: InkUse) -> tuple[Candidate, ...]:
     return candidates(glyphs_of(cell, each.reads, ink), column_of(cell.name))
 
 
-def _decided(each: ReadCell, found: Sequence[Candidate], thresholds: Thresholds) -> Decision:
+def _decided(
+    each: ReadCell, found: Sequence[Candidate], thresholds: Thresholds
+) -> Decided | NoCandidate:
     unsummed = dict.fromkeys(found, ())
     return decide(each.score.cell, each.reads, unsummed, each.score.other_reports, thresholds)
 
@@ -283,12 +287,20 @@ def score_page(
         The records, which hold the readings the owner signed and his answers.
     rewritten : Sequence[Rewritten]
         Each clause of the panel reading that the piece rewrote.
+
+    Raises
+    ------
+    ValueError
+        When a joint choice changed a cell of the batch, since the page has no words for one.
     """
     tallies = tally_settings(cells)
     pick = _picked(tallies).thresholds
     scored = _half(cells, Half.SCORE)
     answers = _answers(scored, pick)
     uncertain = _graded(cells, pick, Grade.UNCERTAIN)
+    first = [own for own in batch if not isinstance(own, Chosen)]
+    if len(first) < len(batch):
+        raise ValueError("a joint choice changed a cell of the first batch")
     return _text(
         "# The score of the panel rule",
         f"{len(MODELS)} models and a digit classifier each read an image of a scanned cell, and the"
@@ -306,9 +318,9 @@ def score_page(
         ),
         _pairs(scored, answers),
         _same_wrong(cells),
-        _left_open(cells, scored, batch, pick),
+        _left_open(cells, scored, first, pick),
         _signed(cells, owner_readings(records), pick),
-        _first_batch(batch, records, uncertain),
+        _first_batch(first, records, uncertain),
         _clauses(rewritten),
         "## The question",
         "Do you approve the panel rule and its thresholds as this page gives them?\n",
@@ -532,7 +544,7 @@ def _same_wrong(cells: Sequence[ReadCell]) -> str:
 def _left_open(
     cells: Sequence[ReadCell],
     scored: Sequence[ReadCell],
-    batch: Sequence[Decision],
+    batch: Sequence[Decided | NoCandidate],
     pick: Thresholds,
 ) -> str:
     differ = {
@@ -609,7 +621,9 @@ def _signed(cells: Sequence[ReadCell], signed: Sequence[CellReading], pick: Thre
     )
 
 
-def _first_batch(batch: Sequence[Decision], records: RepoRecords, uncertain: _Graded) -> str:
+def _first_batch(
+    batch: Sequence[Decided | NoCandidate], records: RepoRecords, uncertain: _Graded
+) -> str:
     files = {(own.cell.name.doc_sha256, _table_of(own.cell.name)) for own in batch}
     asked = dict.fromkeys(
         found.group("day", "question", "answer")
@@ -672,7 +686,7 @@ def _pair_between(own: Decided) -> str | None:
     return apart[0] if len(apart) == 1 and apart[0].isdigit() else None
 
 
-def _edition(own: Decision) -> tuple[Sha256, str]:
+def _edition(own: Decided | NoCandidate) -> tuple[Sha256, str]:
     """Name the edition whose gate holds a cell by its file and its table's dataset."""
     return own.cell.name.doc_sha256, entry(_table_of(own.cell.name)).dataset
 

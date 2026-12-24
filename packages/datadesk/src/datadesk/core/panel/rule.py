@@ -9,8 +9,8 @@ whatever order they come.
 `choose_thresholds` picks from the setting half of the scored cells.
 """
 
-from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from collections.abc import Collection, Mapping, Sequence
+from dataclasses import dataclass, replace
 from decimal import Decimal
 from enum import StrEnum
 from itertools import product
@@ -297,6 +297,35 @@ def sums_of(edition: CheckedEdition) -> Sums:
     )
 
 
+def beside(sums: Sums, cells: Collection[CellAt]) -> Sums:
+    """Return the checks with their tables cut to the rows and the columns of some cells.
+
+    Each result that reads no other cell is the same there. In Table O-3 it is found in a fraction
+    of the time.
+    """
+    tables = []
+    for table in sums.tables:
+        rows = {row for name, row, _ in cells if name == table.id}
+        columns = {column for name, _, column in cells if name == table.id}
+        kept = [place for place, column in enumerate(table.columns) if column.name in columns]
+        tables.append(
+            replace(
+                table,
+                columns=tuple(table.columns[place] for place in kept),
+                rows=tuple(
+                    replace(
+                        row,
+                        cells=tuple(row.cells[place] for place in kept),
+                        parent=row.parent if row.parent in rows else None,
+                    )
+                    for row in table.rows
+                    if row.key in rows
+                ),
+            )
+        )
+    return replace(sums, tables=tuple(tables))
+
+
 def try_candidates(
     sums: Sums, at: CellAt, found: Sequence[Candidate]
 ) -> dict[Candidate, tuple[Tried, ...]]:
@@ -413,6 +442,52 @@ class Decided:
         """The value the cell takes."""
         return self.ranked[0].candidate.value
 
+    @property
+    def others(self) -> tuple[Decimal, ...]:
+        """Every other candidate, in the order of `ranked`."""
+        return tuple(each.candidate.value for each in self.ranked[1:])
+
+
+@dataclass(frozen=True, slots=True)
+class JointChoice:
+    """The values that the open cells of one row took together (decision 57).
+
+    Attributes
+    ----------
+    row : RowKey
+        The row that prints the cells.
+    values : tuple[tuple[str, Decimal], ...]
+        The value of each open cell by its column, in print order. One that kept its value is here
+        too.
+    before, after : tuple[str, ...]
+        Each result that reads one of the cells and fails, as `named` names it: with the values that
+        stood, and with these.
+    """
+
+    row: RowKey
+    values: tuple[tuple[str, Decimal], ...]
+    before: tuple[str, ...]
+    after: tuple[str, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class Chosen:
+    """A cell whose value changed when the open cells of its row were chosen together.
+
+    `others` holds every other candidate, from the least up.
+    """
+
+    cell: PanelCell
+    reads: CellReads
+    value: Decimal
+    others: tuple[Decimal, ...]
+    choice: JointChoice
+
+    @property
+    def grade(self) -> Grade:
+        """The grade, which is `UNCERTAIN` whatever the reads agree on."""
+        return Grade.UNCERTAIN
+
 
 @dataclass(frozen=True, slots=True)
 class NoCandidate:
@@ -422,7 +497,7 @@ class NoCandidate:
     reads: CellReads
 
 
-type Decision = Decided | NoCandidate
+type Decision = Decided | Chosen | NoCandidate
 
 
 def decide(
@@ -431,7 +506,7 @@ def decide(
     results_by_candidate: Mapping[Candidate, Sequence[Tried]],
     other_reports: Sequence[tuple[str, Decimal]],
     thresholds: Thresholds,
-) -> Decision:
+) -> Decided | NoCandidate:
     """Give a cell its value and the first grade that holds.
 
     Parameters
@@ -545,14 +620,14 @@ def render_panel(
             f"box = [{', '.join(f'{side:.2f}' for side in box)}]",
         ]
         match own:
-            case Decided():
-                value, *others = [str(each.candidate.value) for each in own.ranked]
+            case Decided() | Chosen():
+                others = [str(each) for each in own.others]
                 reason = f"{doubts.get(name, '')} {write_reason(own)}".lstrip()
                 lines = [
                     "[[panel]]",
                     *lines,
                     f"seen = {dumps(cell.seen)}",
-                    f"reading = {dumps(value)}",
+                    f"reading = {dumps(str(own.value))}",
                     f"grade = {dumps(own.grade)}",
                     f"others = {dumps(others)}",
                     f"reason = {dumps(reason)}",
@@ -596,18 +671,40 @@ def failing_blocks(decision: Decided) -> tuple[str, ...]:
     )
 
 
-def write_reason(decision: Decided) -> str:
+def write_reason(decision: Decided | Chosen) -> str:
     """Say in words why a cell has its value and its grade, from the decision alone (clause 7).
 
-    It names each read as the read files hold it, then each candidate with every result that reads
-    the cell and every other report that prints it.
+    It names each read as the read files hold it. Of a cell that `decide` decided it then tells each
+    candidate with every result that reads the cell and every other report that prints it. Of one
+    that was chosen with its row it tells the combination.
     """
-    return " ".join(
-        (
-            f"The panel rule reads {decision.value} and grades it {decision.grade}.",
-            _told_reads(decision),
-            *(_evidence_for(each) for each in decision.ranked),
-        )
+    match decision:
+        case Decided():
+            why = [_evidence_for(each) for each in decision.ranked]
+        case Chosen():
+            why = _told_choice(decision)
+        case _:
+            assert_never(decision)
+    opening = f"The panel rule reads {decision.value} and grades it {decision.grade}."
+    return " ".join((opening, _told_reads(decision), *why))
+
+
+def _told_choice(decision: Chosen) -> list[str]:
+    """Return the sentences on the open cells that were chosen together, and the failing results."""
+    choice = decision.choice
+    values = listed([f"{value} in {column}" for column, value in choice.values])
+    return [
+        f"The open cells of {choice.row} were chosen together: {values}.",
+        "No other combination of values that the reads allow leaves as few failing results.",
+        f"With the values that stood, {_told_failing(choice.before)}.",
+        f"With these, {_told_failing(choice.after)}.",
+        f"The other candidates of this cell: {listed([str(each) for each in decision.others])}.",
+    ]
+
+
+def _told_failing(results: Sequence[str]) -> str:
+    return (
+        f"{listed(results)} {'fails' if len(results) == 1 else 'fail'}" if results else "none fails"
     )
 
 

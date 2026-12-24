@@ -39,10 +39,12 @@ from datadesk.core.panel.rule import (
     AgreedReads,
     Candidate,
     CellReads,
+    Chosen,
     Decided,
     Decision,
     Grade,
     InkUse,
+    JointChoice,
     Machine,
     ModelRun,
     NoCandidate,
@@ -782,6 +784,47 @@ def test_a_record_takes_the_id_of_the_null_reading_and_no_cell_with_a_value() ->
     assert written["id"] == "a_null"
     with pytest.raises(ValueError, match="signed"):
         render_panel([decision], [null("signed", "6")], STEMS, {})
+
+
+@pytest.mark.parametrize(
+    ("after", "told"),
+    [
+        ((), "With these, none fails."),
+        (
+            ("months_add of line=root in total",),
+            "With these, months_add of line=root in total fails.",
+        ),
+    ],
+)
+def test_the_record_of_a_cell_that_changed_with_its_row_tells_the_whole_combination(
+    after: tuple[str, ...], told: str
+) -> None:
+    before = ("months_add of line=root in total", "months_add of line=root in m09")
+    choice = JointChoice(RowKey.of(line="root"), (("m08", D("3")), ("m09", D("6"))), before, after)
+    given = reads("6", "8", "6", "8", "8", "8")
+    decision = Chosen(cell("8"), given, D("6"), (D("5"), D("8")), choice)
+    (written,) = loads(render_panel([decision], [null("a_null")], STEMS, {}))["panel"]
+    reason = written.pop("reason")
+    assert {name: written[name] for name in ("id", "seen", "reading", "grade", "others")} == {
+        "id": "a_null",
+        "seen": "8",
+        "reading": "6",
+        "grade": "uncertain",
+        "others": ["5", "8"],
+    }
+    assert reason == " ".join(
+        (
+            "The panel rule reads 6 and grades it uncertain.",
+            "The reads are astra 6 and 8, sol 6 and 8, opus 8 and 8, OCR 8 and no read of"
+            " the classifier.",
+            "The open cells of line=root were chosen together: 3 in m08 and 6 in m09.",
+            "No other combination of values that the reads allow leaves as few failing results.",
+            "With the values that stood, months_add of line=root in total and months_add of"
+            " line=root in m09 fail.",
+            told,
+            "The other candidates of this cell: 5 and 8.",
+        )
+    )
 
 
 def test_the_record_of_a_doubted_number_says_first_why_the_scan_s_number_went() -> None:

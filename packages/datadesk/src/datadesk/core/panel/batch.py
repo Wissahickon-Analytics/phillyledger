@@ -1,12 +1,12 @@
 """The order in which the panel rule decides a batch, so each record rests on those before it.
 
-Design section 16.6 leaves the order open, and shape 4 of docs/plans/panel-fy2008.md gives it.
-`decide` in `rule` makes every decision. This module says which cells a step decides and which
-records stand when it does.
+Design section 16.6 leaves the order open, and shapes 4 and 9 of docs/plans/panel-fy2008.md give it.
+`decide` in `rule` decides one cell, and `choose_together` in `joint` the open cells of a row. This
+module says which cells a step decides and which records stand when it does.
 """
 
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from decimal import Decimal
 
 from checkedtables.cells import Amount, Cell, Unreadable
@@ -21,15 +21,20 @@ from datadesk.core.checks.run import (
     with_cells,
 )
 from datadesk.core.panel.cells import PANEL_READINGS, BatchCell, BatchKind, blank_cell, column_of
+from datadesk.core.panel.joint import OpenCell, choose_together, failing
 from datadesk.core.panel.reads import CellName
 from datadesk.core.panel.rule import (
     Candidate,
     CellReads,
+    Chosen,
     Decided,
     Decision,
+    JointChoice,
     ModelRun,
+    NoCandidate,
     Sums,
     Thresholds,
+    beside,
     candidates,
     decide,
     glyphs_of,
@@ -54,7 +59,8 @@ class DecidedBatch:
         A doubted number that is not here keeps that number and takes no record.
     steps : tuple[Step, ...]
         The decisions of each step, in the order taken. Those of one step rest on the records that
-        the steps before it left. A step of the last pass replaces the record of its one cell.
+        the steps before it left. A step may replace the record that an earlier one gave a cell. One
+        that a joint choice takes holds each cell whose value it changed.
     decisions : tuple[Decision, ...]
         The last decision on each cell that is the rule's, in the order the batch gives them.
     """
@@ -66,21 +72,21 @@ class DecidedBatch:
 
 @dataclass(frozen=True, slots=True)
 class _Own:
-    """A cell of the batch that is the rule's, with what no step changes.
+    """A cell of the batch, with what no step changes.
 
     Attributes
     ----------
     found : tuple[Candidate, ...]
         Every value that its reads allow.
-    rows : frozenset[tuple[TableId, RowKey]]
-        Each row that a result which reads the cell reads.
+    beside : frozenset[CellAt]
+        Each cell that a result which reads the cell reads, the cell among them.
     """
 
     cell: BatchCell
     reads: CellReads
     found: tuple[Candidate, ...]
     at: CellAt
-    rows: frozenset[tuple[TableId, RowKey]]
+    beside: frozenset[CellAt]
 
 
 @dataclass(frozen=True, slots=True)
@@ -118,6 +124,11 @@ def decide_batch(
     a failing result reads, of any severity, and each proven cell whose proof no longer stands,
     until a pass changes no record.
 
+    Then the open cells of each row are chosen together (`choose_together`), row after row, until no
+    row takes a combination. A cell is open when it is uncertain, or a doubted number that keeps the
+    scan's. The rounds and the last pass run again over the cells that no joint choice changed, and
+    then the joint choice, until it takes nothing.
+
     Parameters
     ----------
     edition : CheckedEdition
@@ -128,7 +139,8 @@ def decide_batch(
     Raises
     ------
     ValueError
-        When a pass returns to the records of an earlier one, so that no pass would be the last.
+        When the records of an earlier pass, or of an earlier joint choice, return, so that none
+        would be the last. Also when a joint choice leaves no fewer results of the edition failing.
     KeyError
         When the edition does not print a cell.
     """
@@ -137,68 +149,101 @@ def decide_batch(
     before = with_cells(
         edition, {at: blank_cell(_cell_at(edition, at), "doubted") for at in places}
     )
-    own = _rule_s_own(before, cells, doubts, thresholds)
-    state = _settling_rounds(_State(before, sums_of(before), {}, ()), own, thresholds)
-    for each in own:
-        if each.at not in state.records:
-            state = _after(state, {each.at: _decided(state, each, thresholds)})
-    state = _last_passes(state, own, thresholds)
+    own = _own_cells(before, cells, thresholds)
+    state = _each_decided(_State(before, sums_of(before), {}, ()), own, doubts, thresholds)
+    seen = [state.records]
+    while (chosen := _chosen_together(state, own)) is not state:
+        state = _each_decided(chosen, own, doubts, thresholds)
+        if state.records in seen:
+            raise ValueError("the batch returned to the records of an earlier joint choice")
+        seen.append(state.records)
     last = {decision.cell.name: decision for decision in state.records.values()}
     decisions = tuple(last[each.cell.name] for each in cells if each.cell.name in last)
-    return DecidedBatch(doubts, state.steps, decisions)
+    chosen_too = {
+        each.cell.name: f"The scan's {each.cell.seen} is in doubt: the open cells of its row leave"
+        " fewer results failing with another number."
+        for each in cells
+        if each.kind is BatchKind.DOUBTED and each.cell.name in last.keys() - doubts.keys()
+    }
+    return DecidedBatch(doubts | chosen_too, state.steps, decisions)
 
 
-def _rule_s_own(
-    edition: CheckedEdition,
-    cells: Mapping[BatchCell, CellReads],
-    doubts: Mapping[CellName, str],
-    thresholds: Thresholds,
+def _own_cells(
+    edition: CheckedEdition, cells: Mapping[BatchCell, CellReads], thresholds: Thresholds
 ) -> tuple[_Own, ...]:
-    """Return the cells that the rule decides, by the sha256 of their names.
+    """Return the cells of the batch by the sha256 of their names.
 
-    `edition` has the doubted numbers blank. A freed cell that a check still pins is not among them.
+    `edition` has the doubted numbers blank.
     """
-    unpinned = unpinned_cells(edition.parsed, edition.report)
-    ruled = {
-        at: each
+    places = {
+        _place(edition, each.cell.name): each
         for each in sorted(cells, key=lambda each: each.cell.name.order)
-        if (at := _place(edition, each.cell.name)) in unpinned
-        or each.kind is BatchKind.RULE
-        or each.cell.name in doubts
     }
     word = WordRef(edition.version.sha256, 1, 0)
     filled = Amount(Decimal(0), "0", (word,), SourceKind.OCR)
-    results = with_cells(edition, dict.fromkeys(ruled, filled)).report.results
-    rows: dict[CellAt, set[tuple[TableId, RowKey]]] = {at: {at[:2]} for at in ruled}
+    results = with_cells(edition, dict.fromkeys(places, filled)).report.results
+    together: dict[CellAt, set[CellAt]] = {at: {at} for at in places}
     for read in map(cells_read, results):
-        for at in read & rows.keys():
-            rows[at] |= {(table, row) for table, row, _ in read}
+        for at in read & together.keys():
+            together[at] |= read
     return tuple(
         _Own(
             each,
             reads := cells[each],
             candidates(glyphs_of(each.cell, reads, thresholds.ink), column_of(each.cell.name)),
             at,
-            frozenset(rows[at]),
+            frozenset(together[at]),
         )
-        for at, each in ruled.items()
+        for at, each in places.items()
     )
+
+
+def _each_decided(
+    state: _State,
+    own: Sequence[_Own],
+    doubts: Mapping[CellName, str],
+    thresholds: Thresholds,
+) -> _State:
+    """Decide each cell of the rule one at a time, in the order of shape 4.
+
+    A freed cell is the rule's once no check pins it. A cell that a joint choice changed keeps its
+    record.
+    """
+    unpinned = unpinned_cells(state.edition.parsed, state.edition.report)
+    ruled = [
+        each
+        for each in own
+        if each.at in state.records
+        or each.at in unpinned
+        or each.cell.kind is BatchKind.RULE
+        or each.cell.cell.name in doubts
+    ]
+    state = _settling_rounds(state, ruled, thresholds)
+    for each in ruled:
+        if each.at not in state.records:
+            state = _after(state, {each.at: _decided(state, each, thresholds)})
+    return _last_passes(state, ruled, thresholds)
 
 
 def _settling_rounds(state: _State, own: Sequence[_Own], thresholds: Thresholds) -> _State:
     """Give each cell that a round settles its record, until a round settles none.
 
-    A cell is settled when it is proven or agreed.
+    A cell is settled when it is proven or agreed. A round decides each one that is not, but for one
+    that a joint choice changed.
     """
     while settled := {
         each.at: decision
         for each in own
-        if each.at not in state.records
-        and isinstance(decision := _decided(state, each, thresholds), Decided)
-        and decision.grade is not Grade.UNCERTAIN
+        if not _is_settled(record := state.records.get(each.at))
+        and not isinstance(record, Chosen)
+        and _is_settled(decision := _decided(state, each, thresholds))
     }:
         state = _after(state, settled)
     return state
+
+
+def _is_settled(decision: Decision | None) -> bool:
+    return isinstance(decision, Decided) and decision.grade is not Grade.UNCERTAIN
 
 
 def _last_passes(state: _State, own: Sequence[_Own], thresholds: Thresholds) -> _State:
@@ -210,43 +255,89 @@ def _last_passes(state: _State, own: Sequence[_Own], thresholds: Thresholds) -> 
         seen.append(state.records)
         for each in own:
             record = state.records[each.at]
-            failing = any(
-                each.at in cells_read(result)
-                for result in state.edition.report.results
-                if result.outcome in {Outcome.FAIL, Outcome.MISSING_TOTAL}
+            if isinstance(record, Chosen):
+                continue
+            fails = any(
+                each.at in cells_read(result) for result in failing(state.edition.report.results)
             )
             proven = isinstance(record, Decided) and record.grade is Grade.PROVEN
-            if not failing and not proven:
+            if not fails and not proven:
                 continue
             again = _decided(state, each, thresholds)
-            if again != record if failing else _told(again) != _told(record):
+            if again != record if fails else _told(again) != _told(record):
                 state = _after(state, {each.at: again})
     return state
 
 
+def _chosen_together(state: _State, own: Sequence[_Own]) -> _State:
+    """Choose the open cells of each row together, until a whole pass over the rows takes nothing.
+
+    A row stands where the first of its open cells does. Each combination taken leaves fewer results
+    of the edition failing, so the passes end.
+    """
+    before = None
+    while state is not before:
+        before = state
+        for row in _open_rows(state, own):
+            cells = [OpenCell(each.at, tuple(one.value for one in each.found)) for each in row]
+            choice = choose_together(state.sums, state.edition.report.results, cells)
+            if choice is None:
+                continue
+            after = _after(state, _changed(state, row, choice))
+            if len(failing(after.edition.report.results)) >= len(
+                failing(state.edition.report.results)
+            ):
+                raise ValueError(
+                    f"the joint choice of {choice.row} leaves no fewer results failing"
+                )
+            state = after
+    return state
+
+
+def _open_rows(state: _State, own: Sequence[_Own]) -> list[list[_Own]]:
+    """Return the open cells of each row, each row's in print order."""
+    columns = {
+        (table.id, column.name): place
+        for table in state.sums.tables
+        for place, column in enumerate(table.columns)
+    }
+    rows: dict[tuple[TableId, RowKey], list[_Own]] = {}
+    for each in own:
+        match state.records.get(each.at):
+            case None:
+                is_open = each.cell.kind is BatchKind.DOUBTED
+            case Decided(grade=grade) | Chosen(grade=grade):
+                is_open = grade is Grade.UNCERTAIN
+            case NoCandidate():
+                is_open = False
+        if is_open:
+            rows.setdefault(each.at[:2], []).append(each)
+    return [sorted(row, key=lambda each: columns[each.at[0], each.at[2]]) for row in rows.values()]
+
+
+def _changed(state: _State, row: Sequence[_Own], choice: JointChoice) -> dict[CellAt, Chosen]:
+    """Return the record of each cell of a row whose value a joint choice changed."""
+    values = dict(choice.values)
+    found = {}
+    for each in row:
+        value, stood = values[each.at[2]], _cell_at(state.edition, each.at)
+        if not isinstance(stood, Amount) or stood.printed != value:
+            others = tuple(own.value for own in each.found if own.value != value)
+            found[each.at] = Chosen(each.cell.cell, each.reads, value, others, choice)
+    return found
+
+
 def _told(decision: Decision) -> tuple[Grade, Decimal] | None:
     """Return the grade and the value of a decision, or None for a cell with no candidate."""
-    return (decision.grade, decision.value) if isinstance(decision, Decided) else None
+    return None if isinstance(decision, NoCandidate) else (decision.grade, decision.value)
 
 
-def _decided(state: _State, own: _Own, thresholds: Thresholds) -> Decision:
+def _decided(state: _State, own: _Own, thresholds: Thresholds) -> Decided | NoCandidate:
     """Return what `decide` gives a cell on the records of a state.
 
-    The checks run on the cell's own rows alone. Each result that reads the cell is the same there,
-    and a run of every check takes seven times as long in Table O-3.
+    The checks run on the cells that its results read alone (`beside`).
     """
-    tables = tuple(
-        replace(
-            table,
-            rows=tuple(
-                row if (table.id, row.parent) in own.rows else replace(row, parent=None)
-                for row in table.rows
-                if (table.id, row.key) in own.rows
-            ),
-        )
-        for table in state.sums.tables
-    )
-    results = try_candidates(replace(state.sums, tables=tables), own.at, own.found)
+    results = try_candidates(beside(state.sums, own.beside), own.at, own.found)
     return decide(own.cell.cell, own.reads, results, own.cell.other_reports, thresholds)
 
 
@@ -313,7 +404,7 @@ def _doubts(
 
 def _recorded(cell: Cell, decision: Decision) -> Cell:
     """Return a cell as the parse gives it once the decision's record is in the records file."""
-    if not isinstance(decision, Decided):
+    if isinstance(decision, NoCandidate):
         return blank_cell(cell, str(decision.cell.name))
     if not isinstance(cell, Amount | Unreadable):
         raise ValueError(f"a {type(cell).__name__} takes no panel record")
