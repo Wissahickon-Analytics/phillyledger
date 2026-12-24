@@ -203,7 +203,7 @@ mends. So this plan cuts by report.
     change). It no longer holds its edition, and the release names it.
    - **Which sum.** `open_sums` in `core/panel/sums.py` gives a failing `BLOCK` sum the outcome
      `ReadsUncertain` when at least one operand is `uncertain` as the edition stands, each other one
-     has a record of any kind, was read as held by the check or was read by the panel in a batch,
+     has a record of any kind, was read as held by the check or was read by the panel, a score cell too,
      and the sum has a residual. A sum with no printed total holds its edition. So does one that
      reads a `proven` or an `agreed` cell and no `uncertain` one, and one with an operand that
      nobody read again, a dash among them.

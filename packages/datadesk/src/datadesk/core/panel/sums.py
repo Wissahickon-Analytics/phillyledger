@@ -188,8 +188,7 @@ def open_sums(
     Parameters
     ----------
     read : Mapping[CellName, date]
-        The day of the last read of each cell that the panel has read in a batch, as `last_reads`
-        gives it.
+        The day of the last read of each cell that the panel has read, as `last_reads` gives it.
     others : Mapping[str, tuple[str, ...]]
         The other candidates of each panel record, by its id.
 

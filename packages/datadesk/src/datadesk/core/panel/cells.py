@@ -353,13 +353,15 @@ def calls_of(
 def last_reads(
     score: Sequence[PanelCell], cells: Sequence[BatchCell], calls: Sequence[Call]
 ) -> dict[CellName, date]:
-    """Return the day of the last read of each batch cell that the panel has read.
+    """Return the day of the last read of each cell that the panel has read, a score cell too.
 
     `calls` holds the lines of ``runs.tsv``. The panel has read a cell when each reader has
     answered for it in each run, so a batch that is drawn and not all read gives no cell.
     """
     taken = {(each.batch, each.run, each.reader): each.read_on for each in calls}
-    days: dict[CellName, list[date]] = {each.cell.name: [] for each in cells}
+    days: dict[CellName, list[date]] = {
+        each.name: [] for each in (*score, *(each.cell for each in cells))
+    }
     for run in RUNS:
         for number in sorted({each.batch for each in cells}):
             for call in calls_of(score, cells, number, run):
@@ -367,8 +369,7 @@ def last_reads(
                     taken[key] for reader in Reader if (key := (call.number, run, reader)) in taken
                 ]
                 for cell in call.cells:
-                    if cell.name in days:
-                        days[cell.name] += read_on
+                    days[cell.name] += read_on
     whole = len(RUNS) * len(Reader)
     return {name: max(found) for name, found in days.items() if len(found) == whole}
 

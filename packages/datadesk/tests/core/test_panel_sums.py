@@ -339,11 +339,13 @@ def test_a_cell_of_a_batch_is_read_on_the_day_of_its_last_call_once_every_call_i
     of_the_first = calls_on(date(2026, 12, 23), 1)
     read = last_reads([scored, alone], cells, [*of_the_first, *some, replace(last, read_on=late)])
     assert read == {
+        alone.name: date(2026, 12, 23),
         first.cell.name: date(2026, 12, 23),
         also.cell.name: date(2026, 12, 23),
         second.cell.name: late,
     }
     assert last_reads([scored, alone], cells, [*of_the_first, *some]).keys() == {
+        alone.name,
         first.cell.name,
         also.cell.name,
     }

@@ -8289,7 +8289,7 @@ sentences on what the clauses leave open, whose words are those of the page that
 - **Clause 10 holds an edition for a `BLOCK` sum that fails with every candidate, and one that reads
   an `uncertain` cell no longer holds it.** `open_sums` in `core/panel/sums.py` gives such a sum
   an acknowledgment of the kind `uncertain_reading` (section 8.4), once each other operand has a
-  record, was read as held by the check or was read by the panel in a batch. Code writes its reason:
+  record, was read as held by the check or was read by the panel, a score cell too. Code writes its reason:
   the sum, its page and its residual, each uncertain cell with its value and its other candidates,
   and that the run does not know whether a reading or the City's sum is wrong. A sum with no printed
   total has no residual and holds its edition. So does one that reads a `proven` or an `agreed` cell
