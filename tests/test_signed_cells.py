@@ -27,9 +27,10 @@ from tests.test_registry_data import versions
 from checkedtables.cells import Amount, Reading
 from checkedtables.checks.dsl import CheckSet
 from checkedtables.checks.engine import Outcome, Result, run_checks
-from checkedtables.kinds import SourceKind
+from checkedtables.kinds import Grade, SourceKind
 from checkedtables.records import (
     CorrectedReading,
+    PanelReading,
     ReviewedReading,
     UntestedReading,
     correction_keeps_digits,
@@ -775,12 +776,17 @@ def test_the_rest_of_the_twelve_records_files_is_as_it_was() -> None:
     } == REST
 
 
-def test_the_two_unsigned_proposals_keep_their_null_readings() -> None:
-    records = signed_records()
+def test_the_two_unsigned_proposals_have_the_panel_s_reading_and_no_signature() -> None:
+    signed = signed_records()
+    panel = {
+        found.id: found
+        for file in repo().records.files
+        for found in file.readings
+        if isinstance(found, PanelReading)
+    }
     for sheet, record in UNSIGNED.items():
-        _, found = records[record]
-        assert isinstance(found, ReviewedReading), sheet
-        assert found.reading is None, sheet
+        assert record not in signed, sheet
+        assert (panel[record].reading, panel[record].grade) == ("0", Grade.AGREED), sheet
 
 
 def with_null_readings(snapshot: RepoSnapshot, ids: frozenset[str]) -> RepoSnapshot:

@@ -2140,8 +2140,9 @@ Textract's text now. The eight he did not sign that day kept their null readings
 of FY2008 Q2's Table O-2, the three below that wait with that gate, and P40, P41, P42, P44 and P48
 of FY2008 Q1's Table O-3, five of the 13 that no check proves, each on a 6, an 8 or a 9 in
 doubt. As of December 23, 2026, P09, P42 and P44 have values since decision 50, P40, P41 and P48
-have them since decision 54, and P07 and P08 alone keep a null reading. The counts below are those
-of pull requests 112 and 113.
+have them since decision 54, and P07 and P08 alone keep a null reading. On December 24, 2026 the
+panel rule read both as 0 and graded them `agreed`. The counts below are those of pull requests 112
+and 113.
 
 - **Table O-2, 13 cells of S8-G** (follow-up 5 of pull request 112). Ten are a letter or mark read
   for a printed 0 (`,`, `t`, `t`, `D`, `,`, `.`, `+`, `,`, `a`, `Q`), which decision 34 allows only
