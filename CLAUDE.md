@@ -218,9 +218,21 @@ Step 1 creates these. Keep this list true as tooling changes.
   `core/panel/rule.py` are not the ones that the setting half picks. It writes no file, caches the
   words in `.cache/words` and only reads the bucket. The page shows clauses of design section 16.6,
   so an edit of one makes a page that the owner has not approved.
-- `uv run --env-file .env datadesk panel decide` prints the record of each cell of the first batch as
+- `uv run --env-file .env datadesk panel decide` prints the record of each cell of the last batch as
   the rule decides it, and stops on missing reads as `score` does. It writes no
   file, caches the words in `.cache/words` and only reads the bucket.
+- `uv run --env-file .env datadesk panel sums <folder>` works on the sums that still fail in the
+  editions of the panel's second batch, once that batch has its records. Its first run draws each
+  operand with no record beside the value that the edition holds, and prints the shell line of each
+  call. Run again with every log in `<folder>`, it writes `docs/evidence/panel/sum_checks.tsv`. It
+  then adds batch 3 to `batch_cells.tsv`, or, with no cell for one, prints each sum that holds its
+  edition and the acknowledgments to put in `packages/datadesk/src/datadesk/data/acks/`.
+  `<folder>` follows the rule of `batches`. It calls no model, caches the words in `.cache/words`
+  and only reads the bucket. Keep its images out of git.
+- `uv run --env-file .env datadesk panel page` writes `docs/evidence/panel/other_figures.tsv` and
+  prints the page of the second batch, `docs/evidence/panel/batch_2.md`: the grades, the uncertain
+  cells, the sums and the figures that other reports print otherwise. It caches the words in
+  `.cache/words` and only reads the bucket.
 - `uv run --env-file .env datadesk ocr` lists the archived OCR envelopes and prints each
   declared page of a scan that has none, with its turn and the key its envelope would take. It
   needs the four `DATADESK_R2_*` variables, only reads the bucket and calls no service. With

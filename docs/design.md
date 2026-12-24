@@ -4463,7 +4463,7 @@ the ids it shows, so a test holds the sheets to the records one to one. It build
 four `DATADESK_R2_*` variables and the pdfplumber reader, prints `wrote <path>: <n> readings` for
 each sheet through `hide_keys`, and stops as `crops` does. No image goes in git.
 
-`datadesk panel` holds the five commands of the panel (section 16.6), and none of them calls a
+`datadesk panel` holds the seven commands of the panel (section 16.6), and none of them calls a
 model. `docs/evidence/panel/batch_cells.tsv` lists the cells of each batch of the panel's work, and
 one call holds up to 19 of them. `datadesk panel batches <folder>` parses and checks every scan as
 it stood before the last batch of that list, and draws one folder for each call of the batch that a
@@ -4488,11 +4488,28 @@ from the scans as they stood before it. `batches` and `ink` draw a page at 300 d
 resolution, and only read the bucket. Both stop, naming the pages, when the archive lacks an
 envelope of a declared page. No image goes in git.
 `datadesk panel score` prints the score page and `datadesk panel decide` the record of each cell of
-the first batch: a `[[panel]]` under the id of the null reading it replaces, or under a new id for a
+the last batch: a `[[panel]]` under the id of the null reading it replaces, or under a new id for a
 cell with no record, and a null `[[reading]]` for a cell with no candidate and no record. A cell
 that has the owner's own record gets none. Neither command writes a file.
 Both parse and check every edition first, since any may print a figure of the batch, so they read
 the bucket too. Each stops and names every reader whose reads are missing.
+
+The last two commands follow a batch that has its records (`shell/run_batch.py`). `datadesk panel
+sums <folder>` works on the open `BLOCK` failures of the editions of batch 2.
+Its first run draws each operand that has no record as `batches` draws a cell, with the value that
+the edition holds beside the number, and prints the `codex exec` line of each call. Its prompt is
+`docs/evidence/panel/sum_check_prompt.md`. With every log in, the next run writes
+`docs/evidence/panel/sum_checks.tsv`: the cell, the value held, the sums that asked for it, what the
+check read, the call, its day and the sha256 of the prompt. It refuses a log as `collect` does, and
+it stops before it writes when one log is missing or refused, or when the draw's key names other
+cells or values than the edition holds. From then on each run does one of two things. When the check
+reads a number otherwise that the panel has not read, it adds that cell to `batch_cells.tsv` as
+batch 3, with each cell that it frees and that has no reads. When there is no such cell, it prints
+each sum that holds its edition with the reason, and the acknowledgments file of the others.
+`datadesk panel page` parses and checks every edition, writes
+`docs/evidence/panel/other_figures.tsv`, each figure of those editions that another report prints
+otherwise, and prints the page of the batch, `batch_2.md`. The page is built from the files and the
+checked editions alone, so a test rebuilds it.
 
 The saved folder holds the saved files and `responses.tsv`, whose first row is the header
 `url<TAB>file` and whose other rows each pair a URL with a file name. `SavedHttp(folder)` reads it
@@ -6956,13 +6973,16 @@ pull request of decision 52 was built, `records.py` holds 328, `core/checks/run.
 | `core/parse_plan.py` | `WordKey`, `word_key`, `ocr_word_key`, `WordJob`, `ParseJob`, `ParseSnapshot`, `ParsePlan`, `plan_parse`, `CONFIDENCE_FLOOR`, `parse_context`, `run_parse_job` | 215 |
 | `core/vintage.py` | `VintagePolicy`, `subject_key`, `select_canonical` by `Subject` | 100 |
 | `core/checks/series.py` | `cross_edition_checks`, `same_subject_agrees`, `compare_editions`, `fixed_cells` | 200 |
-| `core/checks/run.py` | `CheckedEdition`, `checks_for_document`, `declared_checks`, `unsure_cells`, `Tried`, `tried_at`, `proven_alone`, `refused_panel_readings`, `check_all`: checks, coverage, provenance, one gate per edition | 150 |
+| `core/checks/run.py` | `CheckedEdition`, `checks_for_document`, `declared_checks`, `unsure_cells`, `Tried`, `tried_at`, `with_cells`, `proven_alone`, `refused_panel_readings`, `check_all`: checks, coverage, provenance, one gate per edition | 150 |
 | `core/acks_migrate.py` | `LegacyAck`, `Rekeyed`, `Unmatched`, `Unchecked`, `propose_rekey` for the 215 old records, `render_acks`, `render_migration` | 140 |
 | `core/panel/reads.py` | what the panel asks and what comes back (section 16.6): `Reader`, `model_of`, `CellName`, `PanelCell`, `Batch`, `plan_batches`, `parse_read`, `PanelRead`, `Call`, `parse_answer`, `CodexSession`, and the readers of the two kinds of log | 206 |
 | `core/panel/ink.py` | the digit classifier: `KnownDigit`, `count_votes`, `GlyphVotes`, `InkRead`, `ink_text`, `number_in`, and the votes as text | 74 |
-| `core/panel/cells.py` | `rule_cells`, `BatchKind`, `BatchCell`, `before_the_panel`, `cells_read`, `calls_of`, `ScoreCell`, `PanelScans`, `panel_scans`, `clear_words`, `examples`, `column_of`, `record_reads` | 185 |
-| `core/panel/rule.py` | the panel rule: `CellReads`, `Thresholds`, `Candidate`, `candidates`, `try_candidates`, `other_reports`, `Decision`, `decide`, `decide_cells`, `write_reason`, `render_panel` | 385 |
-| `core/panel/score.py` | `SETTINGS`, `ReadCell`, `tally_settings`, `choose_thresholds`, `GradeCount`, `count_grade`, `tell_share` and `score_page`, the page the owner approves | 545 |
+| `core/panel/cells.py` | `scanned_cells`, `rule_cells`, `PANEL_READINGS`, `blank_cell`, `BatchKind`, `BatchCell`, `before_the_panel`, `cells_read`, `calls_of`, `ScoreCell`, `PanelScans`, `panel_scans`, `clear_words`, `examples`, `column_of`, `record_reads` | 207 |
+| `core/panel/rule.py` | the panel rule: `CellReads`, `Thresholds`, `Candidate`, `candidates`, `try_candidates`, `other_reports`, `Decision`, `decide`, `write_reason`, `render_panel` | 364 |
+| `core/panel/batch.py` | `decide_batch` and `DecidedBatch`: the order in which the rule decides a batch, and which doubted numbers it takes | 219 |
+| `core/panel/sums.py` | the check of the sums that still fail: `HeldOperand`, `unread_operands`, `SumCheck`, `third_batch`, `open_sums` with `CitysOwn` and `Holds` | 134 |
+| `core/panel/page.py` | `PageEdition`, `OtherFigure`, `other_figures` and `batch_page`, the page of a batch | 156 |
+| `core/panel/score.py` | `SETTINGS`, `ReadCell`, `tally_settings`, `choose_thresholds`, `GradeCount`, `count_grade`, `tell_share`, `markdown_table` and `score_page`, the page the owner approves | 549 |
 | `core/panel/clauses.py` | `Rewritten` and `rewritten_clauses`: the clauses of section 16.6 that changed, for that page | 34 |
 | `core/release/rows.py` | `ReleaseRow`, `BoundBy`, `EntityStatus`, `DERIVED`, `DERIVED_DEFINITION`, `to_release_rows` | 180 |
 | `core/release/proof.py` | `Proof`, `CellProof`, `ProofMap`, `proof_of` | 110 |
@@ -7006,7 +7026,7 @@ pull request of decision 52 was built, `records.py` holds 328, `core/checks/run.
 | `shell/loaders/records.py` | `load_records` and its private pydantic models | 97 |
 | `shell/loaders/acks.py` | `load_acks`, `load_legacy_acks`, the one reader of YAML, and their private pydantic models | 197 |
 | `shell/loaders/findings.py` | what the loaders share: `built_by`, and `findings` and `finding`, which turn pydantic's errors into BLOCK findings | 43 |
-| `shell/loaders/panel.py` | the panel's files, read and written: `load_score_cells`, `load_batch_cells`, `load_reads`, `load_ink_reads`, `load_calls`, `load_approval` and a `render_` function for the reads, the votes and the calls | 137 |
+| `shell/loaders/panel.py` | the panel's files, read and written: `load_score_cells`, `load_batch_cells`, `load_reads`, `load_ink_reads`, `load_calls`, `load_sum_checks`, `load_other_figures`, `load_approval` and a `render_` function for each file that a command writes | 198 |
 | `shell/adapters/http_saved.py` | `Http` adapter over a folder that a browser saved (step 3) | 50 |
 | `shell/adapters/http_httpx.py` | live `Http` adapter (step 13) | 60 |
 | `shell/adapters/s3.py` | `ObjectStore` adapter, `s3_store`, `release_store` | 140 |
@@ -7018,11 +7038,12 @@ pull request of decision 52 was built, `records.py` holds 328, `core/checks/run.
 | `shell/run_fetch.py` | fetch executor | 60 |
 | `shell/run_ocr.py` | OCR executor, only behind `--spend` | 50 |
 | `shell/run_parse.py` | parse executor: `run_parse`, `parse_snapshot`, `extract_words`, `decode_ocr`, `merged_document` | 90 |
-| `shell/run_panel.py` | `datadesk panel`: `batches_command`, `collect_command`, `ink_command`, `panel_reads`, `score_command`, `decide_command`, `panel_clauses`, `panel_notes`, `panel_approval`, the drawing of the batches and the cut of a word into glyphs | 558 |
+| `shell/run_panel.py` | `datadesk panel`: `batches_command`, `collect_command`, `ink_command`, `panel_reads`, `score_command`, `decide_command`, `panel_clauses`, `panel_notes`, `panel_approval`, the drawing of the batches and the cut of a word into glyphs | 590 |
+| `shell/run_batch.py` | the two commands of a batch that has its records: `sums_command`, `page_command` and `piece_page` | 201 |
 | `shell/run_release.py` | release executor: `Released`, `StagingCorrupted`, `staged_key`, `release_key`, `run_release`, `load_previous_release` | 75 |
 | `shell/report.py` | printing findings, plans and gates: `render_gates`, `render_plan`, from step 8 `render_series`; from step 4, the crop file's `CropRow` and `read_crop_rows`, `row_line`, and the row bands and sheet that `datadesk crops` draws; from step 7, `reading_crop`, `reading_caption` and `reading_sheet` for `datadesk readings` | 140 |
 | `shell/cli.py` | `datadesk` commands on typer | 246 |
-| **total** | 90 modules | **12,640** |
+| **total** | 94 modules | **13,448** |
 
 `datadesk/data/` holds data, not code: `catalog.toml`, `rows/*.toml` (one per table),
 `registry/`, `acks/` and `records/`. It is not in the line counts.
@@ -7040,7 +7061,9 @@ was counted when it landed at S7-G, with 197 lines, and added to the totals, sin
 held it. `core/tables/common.py` was counted when it landed at BH-C, with 59 lines, and added to
 the totals. The six modules of `core/panel/`, `shell/loaders/panel.py` and `shell/run_panel.py`
 were counted as the third pull request of decision 52 was built, with 2,008 lines, and added to the
-totals. They hold 2,124 since the batch became a pinned list. `supp_common.py` keeps its 180, since
+totals. They held 2,124 once the batch became a pinned list. With `core/panel/batch.py`,
+`core/panel/sums.py`, `core/panel/page.py` and `shell/run_batch.py`, which decide a batch, check its
+sums and write its page, the twelve hold 2,932. `supp_common.py` keeps its 180, since
 its estimate never gave `link_departments` a share of its own.
 
 ### 12.4 Totals
@@ -7049,10 +7072,10 @@ its estimate never gave `link_departments` a share of its own.
 |---|---:|---:|
 | `checkedtables` | 24 | 3,785 |
 | `phillyledger` | 8 | 840 |
-| `datadesk` (core 9,520, shell 3,120) | 90 | 12,640 |
-| **Grand total** | **122** | **17,265** |
+| `datadesk` (core 10,034, shell 3,414) | 94 | 13,448 |
+| **Grand total** | **126** | **18,073** |
 | QSMR, added in build step 14 | 13 | 1,290 |
-| Grand total with the QSMR | 135 | 18,555 |
+| Grand total with the QSMR | 139 | 19,363 |
 
 QSMR modules, for the last build step:
 
@@ -8175,7 +8198,7 @@ The second builds clauses 4 to 7, what OCR read as one more read, and the thresh
 clause 8. `core/panel/rule.py` picks a cell's value and grade, and `core/panel/score.py` picks the
 thresholds and writes the page. `datadesk panel score` prints the page, and it prints none while a
 read is missing or while `THRESHOLDS` is not the setting that the half picks. The first batch is
-each cell of clause 1 in an edition whose gate passes.
+the 3 cells of cash, whose gate passes.
 
 The third builds clauses 9 and 10 and the test of clause 7. A `[[panel]]` record holds each value
 the rule decided, with its grade, its other candidates and its reason, and takes the place and the
@@ -8198,6 +8221,22 @@ numbers under the floor whose only proof reads one of the 16. For each cell of a
 one, `before_the_panel` puts back the null reading that the list names and drops any other record.
 So a record of batch 2 moves no word that batch 1 was read beside. A cell of a batch that is also a
 score cell keeps the reads it has.
+
+The clauses leave open the order in which a batch is decided, and the plan of the second batch sets
+it. `decide_batch` in `core/panel/batch.py` calls `decide` for each decision. A sure number of the
+batch first goes blank when a read allows a value that mends what contradicts it, or when no model
+reads the scan's number. Any other keeps the scan's reading and takes no record. Rounds then decide
+every cell that has no record, and each `proven` or `agreed` cell takes its record, until a round
+settles none. The cells left are decided one at a time, each on the records before it. Last, each
+cell that a failing result reads and each `proven` cell whose proof no longer stands is decided
+again, until a pass changes nothing. So at the end of a batch no settled cell sits in a failing result.
+
+A `BLOCK` sum that still fails is checked once (`core/panel/sums.py`). `gpt-6.3-astra` sees each
+operand that has no record, with the value that the edition holds beside it. That is no blind read,
+so it changes no value. A number that it reads otherwise and that the panel has not read goes to the
+panel as batch 3, with each cell that it frees. A sum that reads no cell with a panel record, and
+whose every operand the check read as held, may take an acknowledgment that names the check. Any
+other holds its edition.
 
 The clauses left four things open. The plan settles them so, and each goes on the page that he
 approves.

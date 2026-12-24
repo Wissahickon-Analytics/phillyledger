@@ -373,7 +373,7 @@ def test_the_second_batch_is_the_rule_s_cells_the_doubted_and_the_freed() -> Non
     assert len(batch(2)) == 813
     pinned = {each.cell.name: each.other_reports for each in batch_cells()}
     drawn = drawn_batch_cells(fixture_documents(), lambda _: pinned)
-    assert drawn.splitlines() == (PANEL / BATCH_CELLS).read_text(encoding="utf-8").splitlines()
+    assert drawn.splitlines() == lines_of_the_drawn_batches()
     contradicted = {
         (each.cell.name.row_key, each.cell.name.column)
         for each in batch(2)
@@ -836,6 +836,11 @@ def reports_of_the_archive(checked: Sequence[CheckedEdition]) -> Reports:
     return reports
 
 
+def lines_of_the_drawn_batches() -> list[str]:
+    header, *lines = (PANEL / BATCH_CELLS).read_text(encoding="utf-8").splitlines()
+    return [header, *(line for line in lines if int(line.partition("\t")[0]) in BATCHES)]
+
+
 def drawn_batch_cells(
     documents: Sequence[ParsedDocument],
     reports_of: Callable[[Sequence[CheckedEdition]], Reports],
@@ -894,8 +899,12 @@ def test_the_score_cells_are_the_proven_cells_of_the_archive() -> None:
 
 @pytest.mark.enable_socket
 def test_the_batch_cells_are_the_archive_s() -> None:
-    drawn = drawn_batch_cells(run_parse(held_deps(), repo()), reports_of_the_archive)
-    assert drawn.splitlines() == (PANEL / BATCH_CELLS).read_text(encoding="utf-8").splitlines()
+    parsed = run_parse(held_deps(), repo())
+    drawn = drawn_batch_cells(parsed, reports_of_the_archive)
+    assert drawn.splitlines() == lines_of_the_drawn_batches()
+    printed = reports_of_the_archive(check_all(parsed, repo()))
+    third = {each.cell.name: each.other_reports for each in batch(3)}
+    assert third == {name: printed.get(name, ()) for name in third}
 
 
 @pytest.mark.enable_socket

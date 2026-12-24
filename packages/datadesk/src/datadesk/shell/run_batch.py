@@ -3,8 +3,7 @@
 `sums_command` calls no model, as no command of `run_panel` does. Its first run draws the calls and
 prints the line of each. Its next, with every log in, writes ``sum_checks.tsv``. From then on it
 says what becomes of each sum (shape 6 of docs/plans/panel-fy2008.md). `page_command` writes the
-list of the figures that other reports print otherwise, and prints the page (shape 7).
-The two sit here since `run_panel` holds all that one module should.
+list of the figures that other reports print otherwise, and returns the page (shape 7).
 """
 
 from collections.abc import Mapping, Sequence
@@ -75,9 +74,8 @@ def sums_command(
     answers become that file.
 
     Once the file is there, each number that the check reads otherwise, and each that it frees,
-    goes in ``batch_cells.tsv`` as the third batch. When it gives no such cell, the lines are the
-    acknowledgment of each sum that is the City's own, as the file it goes in, and then each sum
-    that holds its edition.
+    goes in ``batch_cells.tsv`` as the third batch. When there is no such cell, the lines are, for
+    each edition, each sum that holds it and then the acknowledgments file of its other open sums.
 
     Raises
     ------
@@ -165,11 +163,11 @@ def piece_page(panel: Path, repo: RepoSnapshot, checked: Sequence[CheckedEdition
 def _of_the_piece(
     checked: Sequence[CheckedEdition], cells: Sequence[BatchCell]
 ) -> list[CheckedEdition]:
-    """Return each edition that prints a cell of the second batch or a later one."""
+    """Return each edition that prints a cell of the second batch or a later one, by its table."""
     own = {
         (each.cell.name.doc_sha256, each.cell.name.table) for each in cells if each.batch >= PIECE
     }
-    return [
+    found = [
         edition
         for edition in checked
         if any(
@@ -178,6 +176,7 @@ def _of_the_piece(
             for table in document.tables
         )
     ]
+    return sorted(found, key=lambda each: (each.dataset, each.version.edition.id()))
 
 
 def _sum_checks(panel: Path) -> dict[CellName, SumCheck]:

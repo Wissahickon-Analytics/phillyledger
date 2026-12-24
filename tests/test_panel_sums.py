@@ -158,6 +158,7 @@ def thirds(editions: Iterable[CheckedEdition], checks: Checks) -> dict[PanelCell
 
 
 def test_the_third_batch_of_the_checkout_is_what_its_sum_checks_give() -> None:
+    assert {each.batch for each in batch_cells()} <= {1, 2, 3}
     held = {each.cell: each.kind for each in batch(3)}
     assert thirds(of_the_batches(unread_checked(3)), sum_checks()) == held
 
