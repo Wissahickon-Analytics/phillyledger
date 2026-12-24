@@ -11,7 +11,7 @@ from pathlib import Path
 from tomllib import loads
 
 import pytest
-from packages.datadesk.tests.shell.test_panel_commands import NO_BUCKET
+from packages.datadesk.tests.shell.test_panel_commands import ASKED, NO_BUCKET
 from tests.test_qcmr_names import fixture_checked, fixture_documents, repo
 from tests.test_registry_data import REPO
 
@@ -42,7 +42,15 @@ from datadesk.core.panel.cells import (
     rule_cells,
     scanned_pages,
 )
-from datadesk.core.panel.reads import MODELS, RUNS, CellName, PanelCell, Reader, plan_batches
+from datadesk.core.panel.reads import (
+    MODELS,
+    RUNS,
+    Batch,
+    CellName,
+    PanelCell,
+    Reader,
+    plan_batches,
+)
 from datadesk.core.panel.rule import (
     CellReads,
     ModelRun,
@@ -69,7 +77,7 @@ from datadesk.shell.loaders.panel import (
     load_score_cells,
 )
 from datadesk.shell.ports import Deps
-from datadesk.shell.run_panel import PANEL_PATH, PanelStopped, ink_command
+from datadesk.shell.run_panel import PANEL_PATH, PanelStopped, call_line, ink_command
 from datadesk.shell.run_parse import run_parse
 from datadesk.shell.settings import MissingSettings, load_settings
 
@@ -506,20 +514,84 @@ def test_the_batches_of_a_run_follow_the_order_of_shape_3() -> None:
     assert places[0] != places[1]
 
 
-def test_the_prompt_names_no_cell_no_sum_and_no_report() -> None:
-    prompt = (PANEL / "prompt.md").read_text(encoding="utf-8").lower()
-    words = set(re.findall(r"[a-z_]+", prompt))
+def names_in(text: str) -> set[str]:
+    cells = (*(each.cell for each in score_cells()), *(each.cell for each in batch_cells()))
     names = {
         part
-        for each in score_cells()
-        for text in (each.cell.name.table, each.cell.name.row_key, each.cell.name.column)
-        for part in re.split(r"[|=]", text)
+        for name in (cell.name for cell in cells)
+        for own in (name.table, name.row_key, name.column)
+        for part in re.split(r"[|=]", own)
         if not part.isdigit()
     }
-    assert words & names == set()
-    assert TOLD.search(prompt) is None
+    return (names & set(re.findall(r"[a-z_]+", text.lower()))) | set(TOLD.findall(text.lower()))
+
+
+def test_the_prompt_names_no_cell_no_sum_and_no_report() -> None:
+    prompt = (PANEL / "prompt.md").read_text(encoding="utf-8")
+    assert names_in(prompt) == set()
     printed = {each.cell.seen for each in score_cells() if len(each.cell.seen) > 1}
     assert {each for each in printed if each in prompt} == set()
+
+
+type LineOf = Callable[[Reader, Batch, bytes, Path], str]
+
+DRAW = Path("/draw")
+
+
+def shapes_of_the_calls(line_of: LineOf) -> Counter[tuple[Reader, int, str]]:
+    prompt, score = (PANEL / "prompt.md").read_bytes(), [each.cell for each in score_cells()]
+    found: Counter[tuple[Reader, int, str]] = Counter()
+    for number in {each.batch for each in batch_cells()}:
+        for run in RUNS:
+            for call in calls_of(score, batch_cells(), number, run):
+                images = " ".join(f"{image:03d}.png" for image in range(1, len(call.cells) + 1))
+                name = f"r{run}_b{call.number:02d}"
+                for reader in Reader:
+                    line = line_of(reader, call, prompt, DRAW)
+                    folder, log = f"{DRAW}/{name}_46f3b9a1", f"{DRAW}/{reader}_{name}.jsonl"
+                    assert (line.count(folder), line.count(log)) == (1, 1)
+                    shape = line.replace(folder, "{folder}").replace(log, "{log}")
+                    found[reader, number, shape.replace(images, "{images}")] += 1
+    return found
+
+
+def test_each_call_of_the_batches_tells_its_reader_its_prompt_and_its_images_alone() -> None:
+    shapes = shapes_of_the_calls(call_line)
+    told = {
+        reader: f"(cd {{folder}} && {ASKED[reader]} < prompt.md > {{log}})" for reader in Reader
+    }
+    assert {(reader, shape) for reader, _, shape in shapes} == set(told.items())
+    assert {number: shapes[Reader.OPUS, number, told[Reader.OPUS]] for number in (1, 2)} == {
+        1: 64,
+        2: 86,
+    }
+    assert sum(count for (_, number, _), count in shapes.items() if number == 2) == 258
+    said = " ".join(told.values()).replace("--skip-git-repo-check", "")
+    assert names_in(said) == set()
+
+
+@pytest.mark.parametrize(
+    "leak",
+    [
+        pytest.param(lambda call: call.cells[0].seen, id="a_read"),
+        pytest.param(lambda call: call.cells[0].name.row_key, id="a_cell"),
+        pytest.param(lambda _: "departments_add_up is 200 off", id="a_sum"),
+    ],
+)
+@pytest.mark.parametrize("reader", Reader)
+def test_a_leak_in_the_calls_of_the_second_batch_alone_changes_their_shape(
+    reader: Reader, leak: Callable[[Batch], str]
+) -> None:
+    def leaking(asked: Reader, call: Batch, prompt: bytes, folder: Path) -> str:
+        line = call_line(asked, call, prompt, folder)
+        if asked is not reader or call.number < 33:
+            return line
+        return line.replace(" < prompt.md", f" '{leak(call)}' < prompt.md")
+
+    honest = {(own, number, shape) for own, number, shape in shapes_of_the_calls(call_line)}
+    moved = {each for each in shapes_of_the_calls(leaking) if each not in honest}
+    assert {own for own, _, _ in moved} == {reader}
+    assert {number for _, number, _ in moved} == {each.batch for each in batch_cells()} - {1}
 
 
 def test_no_example_word_is_of_a_score_cell_or_a_rule_cell() -> None:
