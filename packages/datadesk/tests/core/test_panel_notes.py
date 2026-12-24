@@ -1,12 +1,15 @@
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import replace
 from datetime import date
 
+import pyarrow.parquet as pq
 import pytest
 from packages.datadesk.tests.core.test_release_plan import (
+    DATASET,
     FIVE,
     JUNE,
     NEXT,
+    blob,
     blocked,
     checked,
     edition_id,
@@ -16,9 +19,17 @@ from packages.datadesk.tests.core.test_release_plan import (
     planned,
     previous_of,
 )
+from pyarrow import BufferReader
 
-from checkedtables.cells import Reading
+from checkedtables.cells import Amount, Cell, Reading
+from checkedtables.checks.acks import (
+    AckKind,
+    Acknowledgment,
+    ExpectedFailure,
+    match_acknowledgments,
+)
 from checkedtables.table import Finding, Severity
+from datadesk.core.checks.run import CheckedEdition, with_cells
 from datadesk.core.context import Refused
 from datadesk.core.panel.score import GradeCount
 from datadesk.core.release.plan import (
@@ -30,7 +41,7 @@ from datadesk.core.release.plan import (
     approval_problem,
     plan_release,
 )
-from datadesk.core.release.proof import Proof
+from datadesk.core.release.proof import CellAt, Proof
 from datadesk.core.release.rows import ReleaseRow
 from phillyledger.manifest import Sha256
 
@@ -103,6 +114,81 @@ def test_an_uncertain_row_whose_other_candidates_are_unknown_blocks_the_release(
             "no note can give the other candidates of the uncertain rows p3",
         ),
     )
+
+
+AT = "dept=phl_dept_aviation"
+
+
+def off(at: tuple[str, str], by: int, reading: Reading, record: str) -> dict[CellAt, Cell]:
+    (june,) = [each for each in checked(*FIVE) if edition_id(each) == JUNE]
+    (table,) = june.parsed[0].tables
+    return {
+        (table.id, row.key, column.name): replace(
+            cell, printed=cell.printed + by, reading=reading, review_id=record
+        )
+        for row in table.rows
+        for column, cell in zip(table.columns, row.cells, strict=True)
+        if (str(row.key), column.name) == at and isinstance(cell, Amount)
+    }
+
+
+def with_failing_sums(cells: Mapping[CellAt, Cell], uncertain: str) -> CheckedEdition:
+    (june,) = [each for each in checked(*FIVE) if edition_id(each) == JUNE]
+    changed = with_cells(june, cells)
+    acks = [
+        Acknowledgment(
+            f"ack-{number}",
+            AckKind.UNCERTAIN_READING
+            if (AT, uncertain) in {(row, column) for _, row, column, _ in expected.operands}
+            else AckKind.SOURCE_ARITHMETIC,
+            (expected,),
+            "r",
+            "s",
+            date(2026, 12, 24),
+        )
+        for number, expected in enumerate(map(ExpectedFailure.of, changed.report.failures()))
+    ]
+    gate = match_acknowledgments(changed.report, acks, frozenset({june.version.sha256}))
+    assert gate.passed
+    return replace(changed, gate=gate)
+
+
+def test_the_notes_name_each_failing_sum_that_reads_an_uncertain_row_with_its_residual() -> None:
+    unsure = off((AT, "actual_general"), 7, UNCERTAIN, "p1")
+    sure = off((AT, "prior_other"), 3, Reading.REVIEWED, "r1")
+    own = with_failing_sums({**unsure, **sure}, "actual_general")
+    editions = [own if edition_id(each) == JUNE else each for each in checked(*FIVE)]
+    given = replace(inputs(editions), panel=PanelNotes({"p1": ("5",)}, SHARE))
+    release = planned(plan_release(given))
+    note = notes_of(release)[-1]
+    assert "reading is panel_uncertain" in note
+    assert "is not known" in note
+    head, _, tail = note.partition(f"In {JUNE}: ")
+    assert head
+    assert tail.removesuffix(".").split("; ") == [
+        "all_funds_total of line=total_all_funds in actual_general, residual -7",
+        f"fund_split_actual of {AT} in actual_total, residual -7",
+    ]
+    checks = pq.read_table(BufferReader(blob(release, f"{DATASET}.checks.parquet"))).to_pylist()
+    failed = {
+        (row["check_id"], row["row"], row["column"], row["residual"], row["acknowledgment"])
+        for row in checks
+        if row["outcome"] == "fail"
+    }
+    covered = {
+        (r.key.check_id, str(r.total.row), r.total.column, str(r.residual), ack)
+        for r, ack in own.gate.covered
+    }
+    assert failed == covered
+    assert len(failed) > 2
+
+
+def test_a_release_whose_sums_read_no_uncertain_row_does_not_name_one() -> None:
+    sure = off((AT, "prior_other"), 3, Reading.REVIEWED, "r1")
+    own = with_failing_sums(sure, "none")
+    editions = [own if edition_id(each) == JUNE else each for each in checked(*FIVE)]
+    assert len(own.gate.covered) > 0
+    assert notes_of(plan_release(inputs(editions))) == notes_of(first())
 
 
 def panel_release() -> ReleasePlanned:

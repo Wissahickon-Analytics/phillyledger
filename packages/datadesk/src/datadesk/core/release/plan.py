@@ -23,9 +23,10 @@ from checkedtables.checks.report import report_rows
 from checkedtables.pipeline import CutPages
 from checkedtables.table import Finding, RowKey, Severity, Table
 from datadesk.core.catalog import DatasetSpec
-from datadesk.core.checks.run import CheckedEdition
+from datadesk.core.checks.run import CheckedEdition, cells_read, uncertain_cells
 from datadesk.core.context import Failed, Parsed, ParsedDocument, Refused, Waiting
 from datadesk.core.measures import MeasureSet, Scope, measure_for, scope_for
+from datadesk.core.panel.rule import named
 from datadesk.core.panel.score import GradeCount, tell_share
 from datadesk.core.records import EditionNote
 from datadesk.core.release.diff import RowDiff, diff_rows, key_of
@@ -635,7 +636,7 @@ def _dataset_files(
         rows=len(rows),
         vintage=spec.vintage.value,
         checks=tuple(sorted({r.key.check_id for each in ran for r in each.report.results})),
-        notes=(*spec.notes, *_null_notes(rows), *_panel_notes(rows, panel)),
+        notes=(*spec.notes, *_null_notes(rows), *_panel_notes(rows, panel), *_sum_notes(ran)),
         files=tuple(
             FileEntry(path, _sha(data), len(data), role, FileFormat(path.rpartition(".")[2]))
             for path, data, role in files
@@ -710,6 +711,35 @@ def _panel_notes(rows: Sequence[ReleaseRow], panel: PanelNotes | None) -> tuple[
         " first, so the score does not measure these rows. The other candidates of each row, as"
         f" the page prints them and in its unit, by review_id: {listed}.",
     )
+
+
+def _sum_notes(editions: Sequence[CheckedEdition]) -> tuple[str, ...]:
+    """Return one note that names each failing sum that reads an uncertain row, with its residual.
+
+    Such a sum no longer holds its table back, so the release says which it is and how far off
+    (decision 57). `editions` holds those whose rows this run releases, as the checks file does, so
+    an edition kept from the previous release is not named. A dataset with no such sum gets no note.
+    """
+    told = []
+    for each in editions:
+        uncertain = uncertain_cells(each)
+        sums = [
+            f"{named(result)}, residual {result.residual}"
+            for result, _ in each.gate.covered
+            if uncertain & cells_read(result)
+        ]
+        if sums:
+            told.append(f" In {each.version.edition.id()}: {'; '.join(sums)}.")
+    return (f"{_SUMS_NOTE}{''.join(told)}",) if told else ()
+
+
+_SUMS_NOTE = (
+    "Sums that fail and that read a number whose reading is panel_uncertain. A misreading or the"
+    " report's own arithmetic may be the reason, and which one is not known. Each is named by its"
+    " check and by the row_key and the column of the number it checks. Its residual is that number"
+    " less what the other numbers of the sum give, in the page's unit. The checks file names the"
+    " record of each in its acknowledgment column."
+)
 
 
 def _uncertain(rows: Iterable[ReleaseRow]) -> tuple[ReleaseRow, ...]:
