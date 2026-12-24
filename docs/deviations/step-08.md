@@ -2066,58 +2066,58 @@ threshold or published value changes. Entries 186, 190 and 192 are choices that 
 
 The code of the third pull request of `docs/plans/panel-fy2008.md` was written on December 24, 2026,
 on made-up reads, before its author saw a read of batch 2. `decide`, the thresholds and the numbered
-clauses of section 16.6 are as they were. Each entry but 194 is a choice that the plan left open.
+clauses of section 16.6 are as they were. Each entry but 195 is a choice that the plan left open.
 
-194. **`decide_batch(edition, cells, thresholds)` takes one edition**, a mapping of its `BatchCell`s
+195. **`decide_batch(edition, cells, thresholds)` takes one edition**, a mapping of its `BatchCell`s
     to their `CellReads`, and returns a `DecidedBatch`: why each doubted number went blank, the
     decisions of each step, and the last decision on each cell. It replaces `decide_cells`, and
     batch 1 comes out with the records it had. Sections 4.2, 12.3 and 16.6.
 
-195. **No round leaves out a cell.** The plan lets a round skip a cell that shares no result with one
+196. **No round leaves out a cell.** The plan lets a round skip a cell that shares no result with one
     that the last round settled. The code runs the checks on the cell's own rows instead, so every
     cell is decided in every round. With the text of OCR as every read, Table O-2 takes 9 seconds
     and Table O-3 takes 29. A property test holds the steps equal to those of a replay that runs
     every check on the whole edition. Section 16.6.
 
-196. **What contradicts a doubted number** is each `BLOCK` sum that fails with it and reads no rule
+197. **What contradicts a doubted number** is each `BLOCK` sum that fails with it and reads no rule
     cell of the batch, and the other reports when none prints that number. A value that a read
     allows and that mends any one of them is enough. Each doubted number is judged on the edition
     as the batch found it, and those that go blank go blank together. The sentence that says why
     opens the reason of the record. Section 16.6.
 
-197. **A cell is decided again with its own record left in place**, since `decide` tries each value in
+198. **A cell is decided again with its own record left in place**, since `decide` tries each value in
     the cell anyway. A `proven` cell in no failing result takes a new record only when its grade or
     its value changes. Section 16.6.
 
-198. **Any answer but the held value counts as read otherwise**, one with a glyph left open too. So
+199. **Any answer but the held value counts as read otherwise**, one with a glyph left open too. So
     the panel reads that number in batch 3, or its sum holds the edition when the panel has read it
     before. Section 16.6.
 
-199. **Batch 3 decides no cell of batch 2 again.** `load_batch_cells` refuses a cell that two batches
+200. **Batch 3 decides no cell of batch 2 again.** `load_batch_cells` refuses a cell that two batches
     name. If a new value of batch 3 breaks a sum that a settled cell of batch 2 reads,
     `test_no_settled_cell_of_the_records_sits_in_a_failing_result` fails, and so does the gate when
     the sum is of severity `BLOCK`. Section 16.6.
 
-200. **`panel sums` writes the rows of batch 3 and prints the acknowledgments.** The rows are data
+201. **`panel sums` writes the rows of batch 3 and prints the acknowledgments.** The rows are data
     that code alone gives. An acknowledgment changes what a gate lets through, so whoever builds the
     piece puts it in its file. Its `reviewed_by` is `datadesk panel sums`, its reason names the
     calls, and it is printed only when no cell waits for batch 3. An operand with a record of any
     kind, one that prints a dash and a sum with no total are never read as held. Section 4.2.
 
-201. **`sum_checks.tsv` has a `sums` column**, the open sums that asked for each operand. A sum that
+202. **`sum_checks.tsv` has a `sums` column**, the open sums that asked for each operand. A sum that
     passes once batch 3 is in is then still on the page. Sections 4.2 and 16.6.
 
-202. **Four modules hold the work of one.** The plan puts `decide_batch` and `batch_page` in
+203. **Four modules hold the work of one.** The plan puts `decide_batch` and `batch_page` in
     `core/panel/batch.py`, at 300 lines. The order is there with 219, the check of the sums is in
     `core/panel/sums.py` with 134, and the page in `core/panel/page.py` with 156. The two new
     commands are in `shell/run_batch.py`, since `run_panel.py` is at 590 lines. Section 12.3.
 
-203. **`other_figures.tsv` lists a figure when any other report prints another number for it**, with
+204. **`other_figures.tsv` lists a figure when any other report prints another number for it**, with
     each report that prints it, one that agrees too. The plan's test needs only a figure that no
     report agrees with. `panel page` writes the file from every edition, and the page reads it, so
     CI rebuilds the page from the fixtures. Section 4.2.
 
-204. **The test of two swapped rows takes the neighbours that the list can tell apart.** On the
+205. **The test of two swapped rows takes the neighbours that the list can tell apart.** On the
     fixtures 55 pairs of Table O-2 and 135 of Table O-3 each have a column where both figures agree
     with another report and the two numbers differ. Every such pair, swapped, brings lines for both
     rows. The list can miss another pair: the Board of Revision of Taxes and Camp William Penn,
