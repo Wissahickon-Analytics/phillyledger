@@ -8,13 +8,14 @@ so the same grids give the same votes on every machine (docs/plans/panel-reading
 from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass
+from decimal import Decimal
 from re import compile
 
 from checkedtables.cells import Amount
 from checkedtables.columns import ColumnSpec
 from checkedtables.kinds import SourceKind
 from checkedtables.lex import lex_cell, prints_confusable
-from checkedtables.refs import WordRef
+from checkedtables.refs import Box, Sha256, WordRef
 from checkedtables.words import Word
 from datadesk.core.panel.reads import CellName, PanelCell
 
@@ -22,6 +23,8 @@ VOTERS = 9
 NO_INK_READ = "none"
 
 _VOTE = compile(r"([0-9]):([1-9])")
+_NO_FILE = Sha256("0" * 64)
+_NO_BOX = Box(0.0, 0.0, 0.0, 0.0)
 
 
 @dataclass(frozen=True, slots=True, order=True)
@@ -109,11 +112,21 @@ def ink_text(cell: PanelCell, glyphs: Sequence[GlyphVotes], column: ColumnSpec) 
         return None
     named = iter(each.votes[0].digit for each in glyphs)
     text = "".join(next(named) if is_digit_glyph(mark) else mark for mark in cell.seen)
+    return None if number_in(text, column) is None else text
+
+
+def number_in(text: str, column: ColumnSpec) -> Decimal | None:
+    """Return the one number of the column that a scan's text gives, or None for any other text.
+
+    It is the number that `lex_cell` reads in a cell of the words that the spaces of `text` part,
+    so the panel reads a text as the parser does. A letter that OCR took for a digit gives none.
+    """
     words = [
-        Word(WordRef(cell.name.doc_sha256, cell.page, index), part, cell.box, None, None, 100.0)
+        Word(WordRef(_NO_FILE, 1, index), part, _NO_BOX, None, None, None)
         for index, part in enumerate(text.split(" "))
     ]
-    return text if isinstance(lex_cell(words, column, SourceKind.OCR), Amount) else None
+    cell = lex_cell(words, column, SourceKind.OCR)
+    return cell.printed if isinstance(cell, Amount) else None
 
 
 def render_votes(glyphs: Sequence[GlyphVotes] | None) -> str:

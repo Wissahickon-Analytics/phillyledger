@@ -18,10 +18,10 @@ are.
 from collections.abc import Sequence
 from dataclasses import dataclass
 
-from checkedtables.cells import Amount
+from checkedtables.cells import Amount, Cell
 from checkedtables.checks.dsl import EXACT, CellsEqual, CheckSet, FileCellSel, Tolerance
 from checkedtables.checks.engine import Result, evaluate
-from checkedtables.table import RowKey, Severity, Table, TableId
+from checkedtables.table import Row, RowKey, Severity, Table, TableId
 from datadesk.core.checks.run import CheckedEdition
 from datadesk.core.domain import DocumentVersion
 from datadesk.core.measures import Subject, measure_for, scope_for, subject_of
@@ -143,6 +143,30 @@ def compare_editions(
     return tuple(reports)
 
 
+def fixed_cells(
+    version: DocumentVersion, table: Table, notes: Sequence[EditionNote]
+) -> list[tuple[Row, str, Cell, Subject]]:
+    """Return each cell of a printed column whose figure no later edition restates on purpose.
+
+    Each comes with its row, its column's name and its `Subject`, an actual or an adopted or
+    proposed budget. The subject comes from the row and the column, so a cell that is blank or
+    unreadable has one too.
+    """
+    table_entry = entry(table.id.name)
+    printed = frozenset(column.name for column in table.columns if column.printed)
+    scope, _ = scope_for(version, table.id, printed, notes)
+    eras = {era.name: era for era in table_entry.eras}
+    measures = table_entry.measures(eras[table.era], scope)
+    return [
+        (row, column.name, cell, subject)
+        for row in table.rows
+        for column, cell in zip(table.columns, row.cells, strict=True)
+        if column.printed
+        and (subject := subject_of(measure_for(measures, row.key, column.name), scope)) is not None
+        and _fixed(subject)
+    ]
+
+
 def _by_key(comparison: Comparison) -> tuple[object, ...]:
     """Sort comparisons by the key of their result."""
     key = comparison.result.key
@@ -166,21 +190,11 @@ def _pairs(
         table_entry = entry(table.id.name)
         if table_entry.dataset != dataset:
             raise ValueError(f"{table.id.name} is a table of {table_entry.dataset}, not {dataset}")
-        printed = frozenset(column.name for column in table.columns if column.printed)
-        scope, _ = scope_for(version, table.id, printed, notes)
-        eras = {era.name: era for era in table_entry.eras}
-        measures = table_entry.measures(eras[table.era], scope)
         declared = table_entry.checks_for(table.era, version.edition.period)
         rounding[(version, table.id)] = declared.default_tolerance
-        for row in table.rows:
-            for column, cell in zip(table.columns, row.cells, strict=True):
-                if not column.printed or not isinstance(cell, Amount):
-                    continue
-                subject = subject_of(measure_for(measures, row.key, column.name), scope)
-                if subject is not None and _fixed(subject):
-                    found.setdefault((table.id, row.key, subject), []).append(
-                        (version, table, column.name)
-                    )
+        for row, column, cell, subject in fixed_cells(version, table, notes):
+            if isinstance(cell, Amount):
+                found.setdefault((table.id, row.key, subject), []).append((version, table, column))
     pairs: list[_Pair] = []
     for (table_id, row_key, subject), cells in found.items():
         (earlier, first, earlier_column), *later_cells = cells

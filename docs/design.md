@@ -4367,8 +4367,8 @@ the ids it shows, so a test holds the sheets to the records one to one. It build
 four `DATADESK_R2_*` variables and the pdfplumber reader, prints `wrote <path>: <n> readings` for
 each sheet through `hide_keys`, and stops as `crops` does. No image goes in git.
 
-`datadesk panel` holds the three commands of the panel's reads (section 16.6), and none of them
-calls a model. `datadesk panel batches <folder>` parses and checks every scan, finds the cells, and
+`datadesk panel` holds the five commands of the panel (section 16.6), and none of them calls a
+model. `datadesk panel batches <folder>` parses and checks every scan, finds the cells, and
 draws one folder for each batch of 19 that a call still lacks, `<folder>/r<run>_b<batch>/`, with an
 image under each number, `prompt.md` and nothing else. `<folder>/key.tsv` says which cell each
 number is, so the folder must be outside the checkout. The command prints the shell line of each
@@ -4378,6 +4378,10 @@ call, which runs in the batch folder and keeps its log at `<folder>/<reader>_r<r
 refused for its form, its model, a tool or an opened file, and never for what it read.
 `datadesk panel ink` writes the classifier's votes to `reads/ink.tsv`. `batches` and `ink` draw a
 page at 300 dpi, the scans' own resolution, and only read the bucket. No image goes in git.
+`datadesk panel score` prints the score page and `datadesk panel decide` the `[[panel]]` record of
+each cell of the first batch, under the id of the null reading it replaces. Neither writes a file.
+Both parse and check every edition first, since any may print a figure of the batch, so they read
+the bucket too. Each stops and names every reader whose reads are missing.
 
 The saved folder holds the saved files and `responses.tsv`, whose first row is the header
 `url<TAB>file` and whose other rows each pair a URL with a file name. `SavedHttp(folder)` reads it
@@ -6815,12 +6819,14 @@ lines counted the same way: `cells.py` 52 lines, `lex.py` 277, `records.py` 278,
 | `core/words_audit.py` | `compare_sources` | 90 |
 | `core/parse_plan.py` | `WordKey`, `word_key`, `ocr_word_key`, `WordJob`, `ParseJob`, `ParseSnapshot`, `ParsePlan`, `plan_parse`, `CONFIDENCE_FLOOR`, `parse_context`, `run_parse_job` | 215 |
 | `core/vintage.py` | `VintagePolicy`, `subject_key`, `select_canonical` by `Subject` | 100 |
-| `core/checks/series.py` | `cross_edition_checks`, `same_subject_agrees`, `compare_editions` | 200 |
-| `core/checks/run.py` | `CheckedEdition`, `checks_for_document`, `check_all`: checks, coverage, provenance, one gate per edition | 150 |
+| `core/checks/series.py` | `cross_edition_checks`, `same_subject_agrees`, `compare_editions`, `fixed_cells` | 200 |
+| `core/checks/run.py` | `CheckedEdition`, `checks_for_document`, `declared_checks`, `unsure_cells`, `check_all`: checks, coverage, provenance, one gate per edition | 150 |
 | `core/acks_migrate.py` | `LegacyAck`, `Rekeyed`, `Unmatched`, `Unchecked`, `propose_rekey` for the 215 old records, `render_acks`, `render_migration` | 140 |
 | `core/panel/reads.py` | what the panel asks and what comes back (section 16.6): `Reader`, `CellName`, `PanelCell`, `Batch`, `plan_batches`, `parse_read`, `PanelRead`, `Call`, `parse_answer`, and the readers of the two kinds of log | 193 |
-| `core/panel/ink.py` | the digit classifier: `KnownDigit`, `count_votes`, `GlyphVotes`, `InkRead`, `ink_text`, and the votes as text | 68 |
-| `core/panel/cells.py` | `rule_cells`, `ScoreCell`, `PanelScans`, `panel_scans`, `clear_words`, `examples` | 128 |
+| `core/panel/ink.py` | the digit classifier: `KnownDigit`, `count_votes`, `GlyphVotes`, `InkRead`, `ink_text`, `number_in`, and the votes as text | 74 |
+| `core/panel/cells.py` | `rule_cells`, `ScoreCell`, `PanelScans`, `panel_scans`, `clear_words`, `examples`, `column_of`, `record_reads` | 143 |
+| `core/panel/rule.py` | the panel rule: `CellReads`, `Thresholds`, `Candidate`, `candidates`, `try_candidates`, `other_reports`, `Grade`, `Decision`, `decide`, `decide_cells`, `write_reason`, `render_panel` | 377 |
+| `core/panel/score.py` | `SETTINGS`, `ReadCell`, `tally_settings`, `choose_thresholds` and `score_page`, the page the owner approves | 440 |
 | `core/release/rows.py` | `ReleaseRow`, `BoundBy`, `EntityStatus`, `DERIVED`, `DERIVED_DEFINITION`, `to_release_rows` | 180 |
 | `core/release/proof.py` | `Proof`, `CellProof`, `ProofMap`, `proof_of` | 110 |
 | `core/release/provenance.py` | `verify_cell_provenance` | 90 |
@@ -6875,11 +6881,11 @@ lines counted the same way: `cells.py` 52 lines, `lex.py` 277, `records.py` 278,
 | `shell/run_fetch.py` | fetch executor | 60 |
 | `shell/run_ocr.py` | OCR executor, only behind `--spend` | 50 |
 | `shell/run_parse.py` | parse executor: `run_parse`, `parse_snapshot`, `extract_words`, `decode_ocr`, `merged_document` | 90 |
-| `shell/run_panel.py` | `datadesk panel`: `batches_command`, `collect_command`, `ink_command`, the drawing of the batches and the cut of a word into glyphs | 386 |
+| `shell/run_panel.py` | `datadesk panel`: `batches_command`, `collect_command`, `ink_command`, `panel_reads`, `score_command`, `decide_command`, the drawing of the batches and the cut of a word into glyphs | 456 |
 | `shell/run_release.py` | release executor: `Released`, `StagingCorrupted`, `staged_key`, `release_key`, `run_release`, `load_previous_release` | 75 |
 | `shell/report.py` | printing findings, plans and gates: `render_gates`, `render_plan`, from step 8 `render_series`; from step 4, the crop file's `CropRow` and `read_crop_rows`, `row_line`, and the row bands and sheet that `datadesk crops` draws; from step 7, `reading_crop`, `reading_caption` and `reading_sheet` for `datadesk readings` | 140 |
 | `shell/cli.py` | `datadesk` commands on typer | 246 |
-| **total** | 87 modules | **11,402** |
+| **total** | 89 modules | **12,298** |
 
 `datadesk/data/` holds data, not code: `catalog.toml`, `rows/*.toml` (one per table),
 `registry/`, `acks/` and `records/`. It is not in the line counts.
@@ -6895,8 +6901,8 @@ in the shell at step 7, S7-A, with 97 lines, and the estimate of `core/records.p
 loaders it holds, gave up the same 97 (`docs/deviations/step-07.md`). `shell/loaders/acks.py`
 was counted when it landed at S7-G, with 197 lines, and added to the totals, since no estimate
 held it. `core/tables/common.py` was counted when it landed at BH-C, with 59 lines, and added to
-the totals. The three modules of `core/panel/`, `shell/loaders/panel.py` and `shell/run_panel.py`
-were counted when they landed, with 893 lines, and added to the totals. `supp_common.py` keeps
+the totals. The five modules of `core/panel/`, `shell/loaders/panel.py` and `shell/run_panel.py`
+were counted when they landed, with 1,801 lines, and added to the totals. `supp_common.py` keeps
 its 180, since its estimate never gave `link_departments` a share of its own.
 
 ### 12.4 Totals
@@ -6905,8 +6911,8 @@ its 180, since its estimate never gave `link_departments` a share of its own.
 |---|---:|---:|
 | `checkedtables` | 24 | 3,785 |
 | `phillyledger` | 8 | 840 |
-| `datadesk` (core 8,480, shell 2,929) | 87 | 11,409 |
-| **Grand total** | **119** | **16,034** |
+| `datadesk` (core 9,318, shell 2,999) | 89 | 12,317 |
+| **Grand total** | **121** | **16,942** |
 | QSMR, added in build step 14 | 13 | 1,290 |
 | Grand total with the QSMR | 127 | 16,431 |
 
@@ -7920,45 +7926,57 @@ value. With both at the values OCR read, the column is 0.3 off.
 Decision 52 takes the owner out of the reading of a scanned cell. A panel of readers reads the
 cell, code picks the value, and the release says how sure the reading is. The owner saw the five
 lines that the decision's row quotes, and not these clauses. The clauses are the hub's write-up of
-December 22, 2026, and no run has tested one of them. The plan of the panel piece,
-`docs/plans/panel-readings.md`, turns them into types, checks and release columns.
+December 22, 2026. The plan of the panel piece, `docs/plans/panel-readings.md`, turns them into
+types, checks and release columns, and clauses 1, 2, 4, 5, 6 and 8 stand as it settles them.
 
 He saw "every cell publishes with a grade". Clause 10 says less. The rule gives a cell its value
 and changes no gate, so an edition whose gate fails for another reason stays held.
 
-1. The cells. The rule reads the number of every cell of a scanned page that needs a record
-   before its edition's gate passes, and of every cell that a null reading leaves blank. A heading
-   or a row label that OCR misread is not its subject. A cell that the owner signed keeps his
-   record (clause 9), and a cell that the catalog withholds stays withheld.
-2. The readers. At least three models of at least two vendors read the crop of the cell, each more
-   than once: `gpt-6.3-astra`, `claude-opus-5-6` and a third that the plan names. A read is blind:
-   the reader sees the crop and is told no sum, no other read, no other report and no candidate.
-   The digit classifier, as a `datadesk` command, scores each glyph from the ink alone. What OCR
-   read counts as one more read.
+1. The cells. The rule reads each cell of a scanned page that has no value, a null reading's cell
+   among them, and each number under the confidence floor that `unpinned_values` names, since no
+   exact sum pins it. A cell whose text holds no digit and is more than one glyph is a label, and
+   it is not the rule's subject. A cell that takes its value from a build's record keeps that
+   record. A cell that the owner signed keeps his record (clause 9), and a cell that the catalog
+   withholds stays withheld.
+2. The readers. Three models of two vendors read the crop of the cell, each twice:
+   `gpt-6.3-astra`, `gpt-6.2-sol` and `claude-opus-5-6`. A read is blind: the reader sees the crop
+   and is told no sum, no other read, no other report and no candidate. The digit classifier,
+   `datadesk panel ink`, votes on each digit glyph from the ink alone. It takes the nine known
+   digits of the same report that differ least from the glyph, and each gives one vote to its digit.
+   What OCR read counts as one more read. A letter in OCR's text gives no value.
 3. The read files. Each read is one row of a data file in the repository: the cell, the reader,
    the run, the text it read, and each glyph it left open. A test pins the sha256 of each file, as
    one pins each list under `docs/evidence/signed/`. No read is kept in a cache alone.
 4. The candidates. A value is a candidate when a read gave it, or when it fits a read at every
    glyph but the ones that read left open. A sum adds no candidate and opens no glyph (hard rule
-   4). So where no read leaves a glyph open, no sum changes it. The second open question below
-   asks whether the classifier's score is a read that can leave one open.
-5. The checks. Code evaluates every result that reads the cell with each candidate in its place,
-   and looks for another report that prints the same figure. The plan says which reports count:
-   one that prints the same period's figure from a text layer, or from a scanned cell that the
-   rule settled without this one.
+   4). So where no read leaves a glyph open, no sum changes it. In a column that prints no decimals
+   a point before three digits reads as a comma, since a scan can lose the tail of one. The second
+   open question below asks whether the classifier's score is a read that can leave one open.
+5. The checks. Code evaluates every result that reads the cell, of any severity, with each
+   candidate in its place, and looks for another report that prints the same figure. A figure is a
+   table, a row key and the fixed subject of section 6.4, so a cell with no value is matched the
+   same way. Another report counts when its cell is read direct, from a text layer or from words
+   that are each at or over the floor, whether or not its gate holds it. It counts once for each
+   value it prints. A cell with a record does not count, the panel's own included.
 6. The grade. Code gives each cell with a candidate one grade, the first of these three that
    holds, and no model and no person writes one. In the first two, no result that reads the cell
    fails with the value.
-   - `proven`: one passing sum reads the cell and stands alone, as section 16.4 asks of a
-     correction's proof: it reads no untested cell and no other cell whose own grade needs a
-     sum. Its bound is zero, or the cell has another candidate and the sum fails with each other
-     candidate in the cell's place.
-   - `agreed`: one candidate alone has this support: another report prints it for the same
-     figure, or every blind read gave it with no glyph left open.
-   - `uncertain`: any other cell. Its value is the candidate that the rule ranks first: by the sums
-     that pass with it, then by another report, then by the blind reads, then by the classifier's
-     score. The plan fixes the order that breaks a tie on all four, so the same read files always
-     give the same value. The release lists the other candidates beside it.
+   - `proven`: one candidate alone has a passing sum that reads the cell and stands alone, as
+     section 16.4 asks of a correction's proof: it reads no other cell that is untested, that is
+     unpinned or whose own proof is a sum. Its bound is zero, or the cell has another candidate
+     and that same sum fails with each other candidate in the cell's place.
+   - `agreed`: one candidate alone has this support: as many other reports as the thresholds ask
+     print it for the same figure, or every read that they ask gave it with no glyph left open.
+   - `uncertain`: any other cell. Its value is the candidate that the rule ranks first: by the count
+     of results that pass with it, then of other reports that print it, then of the classifier's
+     votes for its digits, then of model reads that give it or fit it at every glyph but the open
+     ones. A tie on all four goes to the value that OCR read, and then to the lesser number, so
+     the same read files always give the same value. The release lists the other candidates beside
+     it.
+
+   A sum with a tolerance passes with each value near the printed one. So it proves a value against
+   the other candidates alone, and it can pass with a neighbour that no read allows. A result that
+   misses an operand is neither a pass nor a failure, and one that misses its total is a failure.
 
    In the words of hard rule 4, the rule settles a cell that is `proven` or `agreed`, and it does
    not settle one that is `uncertain`. A cell with no candidate stays blank.
@@ -7968,11 +7986,19 @@ and changes no gate, so an edition whose gate fails for another reason stays hel
    showed. Four sentences that the hub gave the owner on December 22, 2026 about what a reader or
    a sum read were false, and each was written by hand (entry 132 of
    `docs/deviations/step-08.md`).
-8. The scores. Before the rule decides a cell, the panel reads the scanned cells whose digits an
-   exact sum already proves, with those sums kept from the rule. The plan splits those cells in
-   two before any read. It sets the thresholds of clause 6 on one half: how many reads there are,
-   and what `agreed` asks. The score page gives, for each reader and for the rule, the share it
-   got right on the other half, by grade and by pair of digits. The release's note on its
+8. The scores. Before the rule decides a cell, the panel reads 600 scanned cells whose digits an
+   exact sum already proves, and the rule gets no sum of any of them. They are the 64 cells whose
+   value a correction gives, the 461 other hard cells of two or more digits and 75 of one digit,
+   where a hard cell has a word under the floor or its value from a record. They are no random
+   sample of the scanned cells.
+   The plan split them in two, stratum by stratum, before any read. Code tries
+   32 settings on one half: which reads `agreed` asks, how many other reports it asks, and what the
+   classifier may do. It picks the one with the fewest wrong `agreed` cells, then the most cells
+   whose candidates hold the proven value, then the most `agreed` cells, then the strictest. The
+   score page counts, on the other half, what each reader and the rule got right, by grade and by
+   pair of digits. For the uncertain cells it gives the share whose candidates hold the proven
+   value, by that name. No sum ranked the scored cells, so the page says that this share does not
+   measure a released uncertain cell, which its sums ranked first. The release's note on its
    uncertain cells gives the measured share.
 9. The owner's part. He approves the rule and its thresholds once, on the score page of the first
    batch. That page is stop 7 of the standing go, and no reading that the rule decides is released
@@ -7996,16 +8022,28 @@ page and their text beside them. No clear word and no digit that the classifier 
 that the rule reads or of a score cell. The modules that hold the reads and the votes import no
 check (section 12.5), so neither can use a sum.
 
-The clauses leave four things open. The plan settles each from a run, and each goes on the page
-that he approves.
+The second builds clauses 4 to 7, what OCR read as one more read, and the thresholds and the page of
+clause 8. `core/panel/rule.py` picks a cell's value and grade, and `core/panel/score.py` picks the
+thresholds and writes the page. `datadesk panel score` prints the page, and it prints none while a
+read is missing or while `THRESHOLDS` is not the setting that the half picks. The first batch is
+each cell of clause 1 in an edition whose gate passes.
 
-- The third reader, and how many reads each reader gives.
-- What leaves a glyph open: a reader's own mark alone, or also a classifier score for another
-  digit above a threshold that the score page sets. Only an open glyph can take a digit that no
-  read gave. P44 of `docs/plans/fy2008-cash.md` is a cell that turns on this.
-- Whether a sum of a scanned page that fails with every candidate takes an acknowledgment that
-  the rule writes. Until one does, such a sum at `BLOCK` holds its edition.
-- Whether the panel reads again the cells he signed, and what a difference does.
+The clauses left four things open. The plan settles them so, and each goes on the page that he
+approves.
+
+- The third reader is `gpt-6.2-sol`, a second OpenAI model, since no third vendor has a route that
+  a subscription covers. Each model reads a cell twice. The page counts the cells where a model's
+  two reads differ, and scores the rule from the first read of each model alone.
+- A reader's own mark leaves a glyph open. The classifier leaves one open only where the picked
+  setting lets it, to each other digit that has three, or two, of its nine votes. Only an open
+  glyph can take a digit that no read gave. The page counts, for each setting of the classifier,
+  the cells whose candidates lack the proven value. P44 of `docs/plans/fy2008-cash.md` is a cell
+  that turns on this.
+- The rule writes no acknowledgment. So a `BLOCK` sum that fails with the cell's value holds its
+  edition, as clause 10 says, and the page names each such sum of the first batch.
+- The panel reads again the cells he signed that are among the 600, 65 of 269, for the score
+  alone. The page lists each one that the rule reads otherwise, and a difference changes nothing in
+  the release.
 
 ### 16.7 The standing go (decision 53)
 

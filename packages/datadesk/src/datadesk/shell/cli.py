@@ -1,7 +1,7 @@
 """The `datadesk` command line, the one module that imports typer."""
 
 import sys
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from functools import partial
@@ -81,7 +81,9 @@ from datadesk.shell.run_panel import (
     PanelStopped,
     batches_command,
     collect_command,
+    decide_command,
     ink_command,
+    score_command,
 )
 from datadesk.shell.run_parse import (
     decode_ocr,
@@ -793,7 +795,7 @@ def migrate(
 
 @panel.callback()
 def panel_group() -> None:
-    """Draw what the panel reads, take its answers and read the ink. No command calls a model."""
+    """Take the panel's reads, score its rule and decide its cells. No command calls a model."""
 
 
 @panel.command()
@@ -854,6 +856,36 @@ def ink() -> None:
         repo = _snapshot(root, PanelStopped)
         written = ink_command(_panel_deps(settings, root), repo, root)
         print(hide_keys(f"wrote {written}", settings))
+    except (PanelStopped, EffectError, IntegrityError) as error:
+        print(hide_keys(f"datadesk: {error}", settings), file=sys.stderr)
+        raise typer.Exit(1) from None
+    except BaseException:  # noqa: BLE001
+        print(hide_keys(format_exc(), settings), end="", file=sys.stderr)
+        raise typer.Exit(1) from None
+
+
+@panel.command()
+def score() -> None:
+    """Print the score page of the panel rule, once every model's reads are in."""
+    _print_of_the_panel(score_command)
+
+
+@panel.command()
+def decide() -> None:
+    """Print the record of each cell that the panel rule decides, and write no file."""
+    _print_of_the_panel(decide_command)
+
+
+def _print_of_the_panel(command: Callable[[Deps, RepoSnapshot, Path], str]) -> None:
+    try:
+        settings = load_settings(environ)
+    except MissingSettings as error:
+        print(f"datadesk: {error}", file=sys.stderr)
+        raise typer.Exit(1) from None
+    try:
+        root = Path.cwd()
+        repo = _snapshot(root, PanelStopped)
+        print(hide_keys(command(_panel_deps(settings, root), repo, root), settings), end="")
     except (PanelStopped, EffectError, IntegrityError) as error:
         print(hide_keys(f"datadesk: {error}", settings), file=sys.stderr)
         raise typer.Exit(1) from None

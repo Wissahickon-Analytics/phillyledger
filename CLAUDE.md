@@ -212,6 +212,14 @@ Step 1 creates these. Keep this list true as tooling changes.
 - `uv run --env-file .env datadesk panel ink` writes the digit classifier's votes on each cell to
   `docs/evidence/panel/reads/ink.tsv`. It caches the words in `.cache/words` and only reads the
   bucket.
+- `uv run --env-file .env datadesk panel score` prints the page on which the owner approves the
+  panel rule, `docs/evidence/panel/scores.md`, from the read files and a check of every edition. It
+  exits 1 and names each reader whose reads are missing, and it exits 1 when the thresholds in
+  `core/panel/rule.py` are not the ones that the setting half picks. It writes no file, caches the
+  words in `.cache/words` and only reads the bucket.
+- `uv run --env-file .env datadesk panel decide` prints the `[[panel]]` record of each cell of the
+  first batch as the rule decides it, and stops on missing reads as `score` does. It writes no
+  file, caches the words in `.cache/words` and only reads the bucket.
 - `uv run --env-file .env datadesk ocr` lists the archived OCR envelopes and prints each
   declared page of a scan that has none, with its turn and the key its envelope would take. It
   needs the four `DATADESK_R2_*` variables, only reads the bucket and calls no service. With

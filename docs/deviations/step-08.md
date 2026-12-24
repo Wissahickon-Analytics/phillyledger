@@ -1826,6 +1826,91 @@ any of them.
     `runs.tsv` would show it. The 64 calls to Opus named none. The user settings of Claude Code
     said `high` that day, and no log says which effort a call used.
 
+### 10. Calls of the panel rule and its score page
+
+The second pull request of `docs/plans/panel-readings.md` builds the rule. It rewrites clauses 1, 2,
+5, 6 and 8 of design section 16.6 and the four open things, as the plan's "The design" says, and
+item 9 of the page will show him each one. These are the calls that the plan did not settle. Entries
+154 to 166 are choices of the run, and none changes a published value. None of them was made from a
+real read: two of the three models had none when the code was written, and every test of a value uses
+made-up reads. Entries 167 and 168 came after the first score of the real reads.
+
+154. **`THRESHOLDS` is a constant of the code, and a test holds it to the pick.** It stood at the
+    strictest setting until all the reads were in, and now it is the setting half's pick: `models`, 2
+    and `open_3`. `datadesk panel score` prints no page while the two differ. Section 16.6.
+
+155. **At `rank` the classifier is no read.** So a setting that asks for its read, `all` or
+    `models_ink`, grades no cell `agreed` by its reads at `rank`, and only other reports can. The
+    plan gives the settings and not what this pair means. The page says it.
+
+156. **A letter in OCR's text gives no value.** The `B` of `12B` leaves OCR with no read of that
+    cell, where the classifier reads the glyph (entry 149). The kit lexes no letter as a digit.
+
+157. **23.6 and 23.60 are one candidate**, shown in the fewest decimals that a read gives it.
+
+158. **A sum is no proof beside a corrected cell that needs one or an unpinned number.** The plan
+    names untested and uncertain cells. The gate holds a correction's proof to the same list, so
+    `unsure_cells` in `core/checks/run.py` tells it for both. A sum with no printed total counts as
+    a failure, as it does at the gate.
+
+159. **Two proven candidates prove neither, and two with support agree on neither.** The cell goes to
+    the next grade that holds.
+
+160. **A rounded sum proves a value against the other candidates alone.** Clause 6 says so, and one
+    far misread is enough to meet it. Take A013 at the setting `models` with made-up reads. Six
+    that give 23.6 grade it `agreed`. When one of the six gives 28.6, both sums fail with that and
+    the cell is `proven`, and they would pass with 23.8 too. When it gives 23.8, the cell is
+    `uncertain`. A test holds all three. The page says that such a sum can pass with a value that
+    no read allows.
+
+161. **At `open_3` and `open_2` a glyph opens to every other digit with that many votes**, and not to
+    the second alone. A read that this leaves with more than three open glyphs gives no value, as a
+    model's does.
+
+162. **The page counts each digit of a pair, and each run of a model on its own row.** It compares a
+    read with the proven value only where both have the same number of digits, and it counts the
+    digits it could not compare. A wrong value is every model's when each gave it in one of its two
+    reads or more.
+
+163. **`score` and `decide` read the bucket.** The plan says that `batches` and `ink` do. The other
+    reports of a cell come from a check of every edition, which reads the words. Section 4.2.
+
+164. **The page finds his readings by their records.** A correction and an untested reading name him
+    in `read_by`. A plain reading names no reader, so its reason must say "the owner answered".
+    That gives 269 readings, 65 of them on scored cells. His question and answer on the first batch
+    are quoted from the same reasons.
+
+165. **A `[[panel]]` record takes the id of the null reading it replaces**, so `review_id` still leads
+    to the same cell. A cell with no candidate gets no record. Section 4.2.
+
+166. **The core may import `itertools.product`.** The rule needs every way to fill a read's open
+    glyphs, and the score needs the 32 settings. The function has no effect. The pin of
+    `tests/test_purity.py` names it, and the list of section 11.1 already holds `itertools`.
+
+167. **The classifier ranks an uncertain cell's candidates before the models do**, a change to the rule
+    that the owner approved. Clause 6 and shape 7 had the models first. On the setting half, at the
+    setting it picks, 107 cells were `uncertain`. The candidate ranked first was the proven value in
+    71 of them with the models first and in 95 with the classifier first. In 34 cells one
+    order alone is right, the classifier's in 29 of them. It leads both where OCR misread the
+    cell (10 of 10 against 8) and elsewhere (85 of 97 against 63). `gpt-6.3-astra` gave 47 of 170
+    printed 6s as an 8, and `gpt-6.2-sol` 54 of 215 and 50 of 204 printed 5s as a 6. No sum ranks a
+    score cell, so the change acts where the sums and the other reports leave a tie. The scoring half
+    had been counted once under the old order, 59 of 103. Section 16.6, clause 6.
+
+168. **A point before three digits reads as a comma in a column of whole numbers**, a change to the
+    rule that the owner approved. On five score cells the scan shows a point where a comma belongs,
+    as `24.101`, and every read but one gives that text. The column takes no decimals, so no read
+    gave a value and the cell stayed blank. He had signed such readings himself. A column that prints
+    decimals, or prints them as they come, keeps its point. `524,` still gives no value. Section 16.6,
+    clause 4.
+
+    For both, he was asked on December 23, 2026 "Should I make both changes to the rule before I
+    build your score page?" and answered "Yes". The question came with the counts 71 and 95 of 107,
+    the pairs 6 and 8 and 5 and 6, that A013 would publish 23.6 and not 23.8 and stay uncertain, the
+    six cells that stayed blank with `24.101` as the example, that the thresholds would be picked
+    again and the scoring half scored again, and that the page would say that the rule changed after
+    a first score. The setting half picks the same thresholds under the changed rule.
+
 ### The proposed corrections, and the null readings that name a number
 
 Pull requests 112 and 113 propose 51 values. Each of the 51 cells held a null reading at

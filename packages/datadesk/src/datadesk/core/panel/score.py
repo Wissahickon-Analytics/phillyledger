@@ -1,0 +1,574 @@
+"""The score of the panel rule: the thresholds that one half picks, and the page of the other half.
+
+The scored cells are ones whose value an exact sum proves, and no sum of theirs is given to the
+rule (design section 16.6, clause 8). `score_page` writes the page on which the owner approves the
+rule. It counts each number that it prints, and it says what the counts do not measure.
+"""
+
+from collections import Counter
+from collections.abc import Iterable, Mapping, Sequence
+from dataclasses import dataclass, replace
+from decimal import Decimal
+from itertools import product
+from re import compile
+
+from checkedtables.records import CellReading, CorrectedReading, UntestedReading
+from checkedtables.refs import Sha256
+from datadesk.core.panel.cells import Half, ScoreCell, Stratum, column_of, record_reads
+from datadesk.core.panel.ink import NO_INK_READ, VOTERS, number_in, render_votes
+from datadesk.core.panel.reads import MODELS, RUNS, CellName, PanelCell, Reader
+from datadesk.core.panel.rule import (
+    AgreedReads,
+    Candidate,
+    CellReads,
+    Decided,
+    Decision,
+    Grade,
+    InkUse,
+    Machine,
+    ModelRun,
+    Source,
+    Thresholds,
+    candidates,
+    decide,
+    digits_of,
+    failing_blocks,
+    glyphs_of,
+    listed,
+    write_reason,
+)
+from datadesk.core.records import RepoRecords
+from datadesk.core.tables.catalog import entry
+
+SETTINGS = tuple(
+    Thresholds(agreed, reports, ink)
+    for agreed, reports, ink in product(AgreedReads, (2, 1), InkUse)
+)
+PAIRS = ("68", "56", "89", "08", "38")
+
+_MARKS = ("Right", "Allows the proven value", "Sure and wrong")
+_HALVES = ("Sets the thresholds", "Scores the rule")
+_OWNER = "owner"
+_ANSWERED = "the owner answered"
+_ASKED = compile(
+    r'Asked on (?P<day>[^"]+) "(?P<question>[^"]+)", the owner answered "(?P<answer>[^"]+)"'
+)
+
+
+@dataclass(frozen=True, slots=True)
+class ReadCell:
+    """A scored cell with every read of it. It holds no result of a check."""
+
+    score: ScoreCell
+    reads: CellReads
+
+    def holds(self, found: Iterable[Candidate]) -> bool:
+        """Return whether one of the candidates is the value that the sum proves."""
+        return any(each.value == self.score.value for each in found)
+
+
+@dataclass(frozen=True, slots=True)
+class Tally:
+    """What one setting gives on the setting half.
+
+    Attributes
+    ----------
+    wrong : int
+        The cells it grades `agreed` with another value than the proven one.
+    holding : int
+        The cells whose candidates hold the proven value.
+    agreed : int
+        The cells it grades `agreed`.
+    """
+
+    thresholds: Thresholds
+    wrong: int
+    holding: int
+    agreed: int
+
+
+def score_decision(each: ReadCell, thresholds: Thresholds) -> Decision:
+    """Decide a scored cell from its reads and the other reports, with no result of a check."""
+    return _decided(each, _found(each, thresholds.ink), thresholds)
+
+
+def _found(each: ReadCell, ink: InkUse) -> tuple[Candidate, ...]:
+    cell = each.score.cell
+    return candidates(glyphs_of(cell, each.reads, ink), column_of(cell.name))
+
+
+def _decided(each: ReadCell, found: Sequence[Candidate], thresholds: Thresholds) -> Decision:
+    unsummed = dict.fromkeys(found, ())
+    return decide(each.score.cell, each.reads, unsummed, each.score.other_reports, thresholds)
+
+
+def tally_settings(cells: Sequence[ReadCell]) -> tuple[Tally, ...]:
+    """Run each of `SETTINGS` on the setting half of `cells`, and on no cell of the other half."""
+    own = _half(cells, Half.SET)
+    found = {ink: [_found(each, ink) for each in own] for ink in InkUse}
+    tallies = []
+    for setting in SETTINGS:
+        allowed = found[setting.ink]
+        agreed = [
+            decision.value == each.score.value
+            for each, values in zip(own, allowed, strict=True)
+            if isinstance(decision := _decided(each, values, setting), Decided)
+            and decision.grade is Grade.AGREED
+        ]
+        holding = sum(each.holds(values) for each, values in zip(own, allowed, strict=True))
+        tallies.append(Tally(setting, agreed.count(False), holding, len(agreed)))
+    return tuple(tallies)
+
+
+def choose_thresholds(cells: Sequence[ReadCell]) -> Thresholds:
+    """Pick the setting of the rule from the setting half alone.
+
+    It has the fewest wrong `agreed` cells, then the most cells whose candidates hold the proven
+    value, then the most `agreed` cells. The strictest of those that tie comes first in `SETTINGS`.
+    """
+    return _picked(tally_settings(cells)).thresholds
+
+
+def _picked(tallies: Sequence[Tally]) -> Tally:
+    return min(tallies, key=lambda each: (each.wrong, -each.holding, -each.agreed))
+
+
+def _half(cells: Iterable[ReadCell], half: Half) -> list[ReadCell]:
+    return [each for each in cells if each.score.half is half]
+
+
+@dataclass(frozen=True, slots=True)
+class _Answer:
+    """What a reader or the rule says of one cell.
+
+    `value` is the number it gives, or None when it gives none or leaves a glyph open. `sure` is
+    whether it gives that number as settled, and `allowed` holds each number it does not rule out.
+    """
+
+    value: Decimal | None
+    sure: bool
+    allowed: frozenset[Decimal]
+
+
+def _read_answer(each: ReadCell, source: Source, ink: InkUse) -> _Answer:
+    cell = each.score.cell
+    read = glyphs_of(cell, each.reads, ink)[source]
+    found = candidates({source: read}, column_of(cell.name))
+    given = next((one.value for one in found if one.given), None)
+    return _Answer(given, given is not None, frozenset(one.value for one in found))
+
+
+def _rule_answer(each: ReadCell, thresholds: Thresholds) -> _Answer:
+    decision = score_decision(each, thresholds)
+    if not isinstance(decision, Decided):
+        return _Answer(None, False, frozenset())
+    allowed = frozenset(one.candidate.value for one in decision.ranked)
+    return _Answer(decision.value, decision.grade is not Grade.UNCERTAIN, allowed)
+
+
+type _Answers = Mapping[str, Sequence[_Answer]]
+
+
+def _answers(scored: Sequence[ReadCell], pick: Thresholds) -> _Answers:
+    """Return what each reader says of each cell, and the rule last, by the name of its row."""
+    sources: dict[str, tuple[Source, InkUse]] = {
+        f"{MODELS[reader]}, read {run}": (ModelRun(reader, run), InkUse.RANK)
+        for reader in Reader
+        for run in RUNS
+    }
+    sources["OCR"] = (Machine.SCAN, InkUse.RANK)
+    for ink in InkUse:
+        if ink is not InkUse.RANK:
+            sources[f"the digit classifier, `{ink}`"] = (Machine.INK, ink)
+    found = {name: [_read_answer(each, *own) for each in scored] for name, own in sources.items()}
+    return {**found, "the rule": [_rule_answer(each, pick) for each in scored]}
+
+
+def owner_readings(records: RepoRecords) -> tuple[CellReading, ...]:
+    """Return the readings that the owner gave a value and signed.
+
+    A correction and an untested reading name him as their reader. A plain reading names no reader,
+    and its reason quotes his answer.
+    """
+    return tuple(
+        each
+        for file in records.files
+        for each in file.readings
+        if each.reading is not None
+        and (
+            each.read_by == _OWNER
+            if isinstance(each, CorrectedReading | UntestedReading)
+            else _ANSWERED in each.reason
+        )
+    )
+
+
+def score_page(cells: Sequence[ReadCell], batch: Sequence[Decision], records: RepoRecords) -> str:
+    """Write the page on which the owner approves the rule and its thresholds, in Markdown.
+
+    Parameters
+    ----------
+    cells : Sequence[ReadCell]
+        Every scored cell, of both halves.
+    batch : Sequence[Decision]
+        The first batch, decided with its sums at the setting that `choose_thresholds` picks.
+    records : RepoRecords
+        The records, which hold the readings the owner signed and his answers.
+    """
+    tallies = tally_settings(cells)
+    pick = _picked(tallies).thresholds
+    scored = _half(cells, Half.SCORE)
+    answers = _answers(scored, pick)
+    return _text(
+        "# The score of the panel rule",
+        f"{len(MODELS)} models and a digit classifier each read an image of a scanned cell, and the"
+        " text that OCR read is one more read. The rule picks the cell's value from those reads and"
+        " grades it. This page scores the readers and the rule on cells whose value an exact sum"
+        " proves. `datadesk panel score` counted every number here from the files of"
+        " `docs/evidence/panel/`, the records and the checks.",
+        _sample([each.score for each in cells]),
+        _thresholds(tallies),
+        _readers(scored, answers),
+        _grades([(each, score_decision(each, pick)) for each in scored]),
+        _pairs(scored, answers),
+        _same_wrong(cells),
+        _left_open(cells, scored, batch, pick),
+        _signed(cells, owner_readings(records), pick),
+        _first_batch(batch, records),
+        "## The question",
+        "Do you approve the panel rule and its thresholds as this page gives them?\n",
+    )
+
+
+def _sample(drawn: Sequence[ScoreCell]) -> str:
+    tables = sorted({_table_of(each.cell.name) for each in drawn})
+    editions = sorted({each.edition for each in drawn})
+    first = (Stratum.NUMBER_FY2008, Stratum.DIGIT_FY2008)
+    named = sorted({each.edition for each in drawn if each.stratum in first})
+    places = Counter((each.edition, _table_of(each.cell.name)) for each in drawn)
+    halves = Counter((each.stratum, each.half) for each in drawn)
+    split = [(f"`{own}`", *(halves[own, half] for half in Half)) for own in Stratum]
+    total = ("all", *(sum(each.half is half for each in drawn) for half in Half))
+    return _text(
+        f"## The {len(drawn)} scored cells",
+        "A correction gives the value of each `misread` cell. In each other cell OCR read a word"
+        " under the confidence floor, or a record gives the value. A `number` has several digits"
+        " and a `digit` has one. The groups named for a year hold cells of"
+        f" {_coded(named) or 'no edition'}.",
+        "The cells were chosen because they are hard and a sum proves them. They are not a random"
+        " sample, so no count here is a rate for all scanned cells. They were split into two halves"
+        " before any model read one.",
+        _table(("Group", *_HALVES), [*split, total]),
+        _table(
+            ("Edition", *(f"`{table}`" for table in tables)),
+            [(f"`{own}`", *(places[own, table] for table in tables)) for own in editions],
+        ),
+    )
+
+
+def _thresholds(tallies: Sequence[Tally]) -> str:
+    own = _picked(tallies)
+    pick = own.thresholds
+    opening = [ink for ink in InkUse if ink not in (InkUse.RANK, InkUse.BEST)]
+    return _text(
+        "## The thresholds",
+        "The rule grades a cell `agreed` when one candidate alone has support and no sum that reads"
+        " the cell fails with it. A candidate has support when enough other reports print it, or"
+        " when every read that the setting asks gives it. A cell that is neither `agreed` nor"
+        " `proven` is `uncertain`.",
+        f"Each of the {len(tallies)} settings ran on the first half of the cells. The tables by"
+        " reader, by grade and by pair of digits leave that half out. The pick has the fewest wrong"
+        " `agreed` cells, then the most cells whose candidates hold the proven value, then the most"
+        " `agreed` cells, and then it is the strictest. The table lists the settings from the"
+        f" strictest. The pick is `{pick.agreed_reads}` for the reads, {pick.reports} for the"
+        f" reports and `{pick.ink}` for the classifier. With it {own.wrong} of {own.agreed}"
+        f" `agreed` cells are wrong, and the candidates of {own.holding} cells hold the proven"
+        " value.",
+        "- **Reads.** `models` asks every read of each model to give the value with no digit left"
+        " open. `models_ocr` asks OCR too, `models_ink` the classifier, and `all` both.\n"
+        "- **Reports.** This many other reports must print the value, where the reads do not agree"
+        " on it.\n"
+        "- **Classifier.** At `rank` it only ranks the candidates of an uncertain cell, so where"
+        " the setting asks for its read, no cell is `agreed` by reads. At `best` its best digits"
+        f" are one more read. At {_coded(opening)} that read also stays open to each other digit"
+        f" with that many of its {VOTERS} votes.",
+        _table(
+            ("Reads", "Reports", "Classifier", "Wrong `agreed`", "Hold the value", "`agreed`", ""),
+            [
+                (
+                    *(each.thresholds.agreed_reads, each.thresholds.reports, each.thresholds.ink),
+                    *(each.wrong, each.holding, each.agreed, "picked" if each is own else ""),
+                )
+                for each in tallies
+            ],
+        ),
+        "The rule changed once after a first score of these cells, and the owner said yes to both"
+        " changes. The classifier now ranks the candidates of an uncertain cell before the models"
+        " do, and the first half alone led to that. A point before three digits now reads as a"
+        " comma in a column of whole numbers, and cells of both halves showed the need. The second"
+        " half had been counted under the earlier rule. No setting was picked from it. The notes of"
+        " the build under `docs/deviations/` give the counts.",
+    )
+
+
+def _readers(scored: Sequence[ReadCell], answers: _Answers) -> str:
+    return _text(
+        "## Each reader and the rule",
+        f"The other half has {len(scored)} cells. A reader is right when it gives the proven value"
+        " with no digit left open. It allows the value when it gives it or leaves it open. It is"
+        " sure and wrong when it gives another value with no digit left open. The rest of its reads"
+        " give no value, or leave a digit open and rule the proven value out.",
+        "The rule is right when its value is the proven one, whatever the grade. It allows the"
+        " value when a candidate is the proven one, and it is sure and wrong when it grades another"
+        " value `agreed`.",
+        "OCR's row follows from how the cells were chosen and does not show how well OCR reads. The"
+        " `misread` cells are the ones whose text a record had to correct, and in the other groups"
+        " no digit that it read is wrong.",
+        _table(("", *_MARKS), [(name, *_marks(scored, own)) for name, own in answers.items()]),
+    )
+
+
+def _marks(cells: Sequence[ReadCell], answers: Sequence[_Answer]) -> tuple[int, int, int]:
+    proven = [(each.score.value, own) for each, own in zip(cells, answers, strict=True)]
+    return (
+        sum(own.value == value for value, own in proven),
+        sum(value in own.allowed for value, own in proven),
+        sum(own.sure and own.value != value for value, own in proven),
+    )
+
+
+def _grades(decided: Sequence[tuple[ReadCell, Decision]]) -> str:
+    counts = {}
+    for grade in (Grade.AGREED, Grade.UNCERTAIN):
+        own = [
+            (each.score.value, [one.candidate.value for one in decision.ranked])
+            for each, decision in decided
+            if isinstance(decision, Decided) and decision.grade is grade
+        ]
+        right = sum(proven == values[0] for proven, values in own)
+        counts[grade] = (len(own), right, sum(proven in values for proven, values in own))
+    cells, _, holding = counts[Grade.UNCERTAIN]
+    blank = len(decided) - sum(own[0] for own in counts.values())
+    share = f"{round(Decimal(100 * holding) / cells, 1)}%" if cells else "no share"
+    return _text(
+        "## The rule by grade",
+        _table(
+            ("Grade", "Cells", "The value is right", "The candidates hold the proven value"),
+            [
+                *((f"`{grade}`", *own) for grade, own in counts.items()),
+                ("no candidate, so blank", blank, 0, 0),
+            ],
+        ),
+        f"The candidates of {holding} of the {cells} uncertain cells hold the proven value"
+        f" ({share}). The value of an uncertain cell is the candidate that ranks first.",
+        "These cells were ranked with no sum, since their sums were kept from the rule. A released"
+        " uncertain cell is ranked by its sums first, so its share is not measured here. No cell"
+        f" here takes `{Grade.PROVEN}`, which rests on a sum, so this page does not measure how"
+        " often that grade is right. A sum with a tolerance proves a value against the other"
+        " candidates alone, so it can also pass with a value that no read allows.",
+    )
+
+
+def _pairs(scored: Sequence[ReadCell], answers: _Answers) -> str:
+    named = [" and ".join(pair) for pair in PAIRS]
+    return _text(
+        "## Pairs of digits",
+        "Under each pair is the count of its printed digits that the reader gave as the other digit"
+        " of the pair, out of all of its printed digits that were compared. A digit in two pairs"
+        " counts in both. The next column counts the digits given as a digit that no pair here"
+        " joins to them, out of every digit compared. The last counts the digits that were not"
+        " compared, since the reader gave no value, left a digit open or gave another number of"
+        " digits. The rule's row takes its value whatever the grade.",
+        _table(
+            ("", *named, "Any other pair", "Not compared"),
+            [(name, *_swaps(scored, own)) for name, own in answers.items()],
+        ),
+    )
+
+
+def _swaps(cells: Sequence[ReadCell], answers: Sequence[_Answer]) -> tuple[str, ...]:
+    compared: list[tuple[str, str]] = []
+    left = 0
+    for each, own in zip(cells, answers, strict=True):
+        printed = digits_of(each.score.value)
+        given = "" if own.value is None else digits_of(own.value)
+        if len(given) == len(printed):
+            compared += zip(printed, given, strict=True)
+        else:
+            left += len(printed)
+    wrong = Counter(frozenset(each) for each in compared if each[0] != each[1])
+    pairs = [
+        f"{wrong[frozenset(pair)]} of {sum(printed in pair for printed, _ in compared)}"
+        for pair in PAIRS
+    ]
+    others = wrong.total() - sum(wrong[frozenset(pair)] for pair in PAIRS)
+    return (*pairs, f"{others} of {len(compared)}", str(left))
+
+
+def _same_wrong(cells: Sequence[ReadCell]) -> str:
+    rows = []
+    for each in cells:
+        cell, reads = each.score.cell, each.reads
+        votes = NO_INK_READ if reads.votes is None else render_votes(reads.votes).replace("|", " ")
+        for found in _found(each, InkUse.RANK):
+            gave = [source for source in found.given if isinstance(source, ModelRun)]
+            if found.value != each.score.value and {run.reader for run in gave} == set(Reader):
+                times = f"{len(gave)} of {len(reads.models)}"
+                wrong = (each.score.value, found.value, times, votes, cell.seen)
+                rows.append((_cell(cell), each.score.half, *wrong))
+    misled = len({name for name, *_ in rows})
+    header = ("Cell", "Half", "Proven", "Wrong", "Reads that gave it", "Classifier's votes", "OCR")
+    return _text(
+        "## The same wrong value from every model",
+        f"In {misled} of the {len(cells)} cells of both halves every model gave one same wrong"
+        " value, in one of its reads or more, with no digit left open. The classifier's votes stand"
+        " glyph by glyph.",
+        *([_table(header, rows)] if rows else []),
+    )
+
+
+def _left_open(
+    cells: Sequence[ReadCell],
+    scored: Sequence[ReadCell],
+    batch: Sequence[Decision],
+    pick: Thresholds,
+) -> str:
+    differ = {
+        reader: sum(
+            len({text for run, text in each.reads.models.items() if run.reader is reader}) > 1
+            for each in cells
+        )
+        for reader in Reader
+    }
+    rule = {
+        "the rule, from every read": scored,
+        "the rule, from the first read of each model": [_first_reads(each) for each in scored],
+    }
+    lacking = []
+    for ink in InkUse:
+        halves = [[each.holds(_found(each, ink)) for each in _half(cells, half)] for half in Half]
+        lacking.append((f"`{ink}`", *(f"{own.count(False)} of {len(own)}" for own in halves)))
+    failing = [
+        f"- {_cell(own.cell)}, with {own.value}: {', '.join(names)}."
+        for own in batch
+        if isinstance(own, Decided) and (names := failing_blocks(own))
+    ]
+    return _text(
+        "## What the design left open",
+        "### The third reader and the number of reads",
+        f"The readers are {_coded(MODELS.values())}, and each reads every cell {len(RUNS)} times."
+        " This table counts the cells of both halves where the reads of a model differ.",
+        _table(("Model", "Cells"), [(MODELS[reader], own) for reader, own in differ.items()]),
+        "This table scores the rule on the second half at the picked thresholds, from every read"
+        " and from the first read of each model alone.",
+        _table(
+            ("", *_MARKS),
+            [
+                (name, *_marks(own, [_rule_answer(each, pick) for each in own]))
+                for name, own in rule.items()
+            ],
+        ),
+        "### What leaves a digit open",
+        "A model's own mark does, and so does the classifier where the setting lets it. This table"
+        " counts the cells with no proven value among their candidates, at each setting of the"
+        " classifier.",
+        _table(("Classifier", *_HALVES), lacking),
+        "### A sum that fails with every candidate",
+        "The rule writes no acknowledgment, so a `BLOCK` sum that fails with a cell's value holds"
+        f" its edition. In the first batch such sums read {len(failing)} cells.",
+        *(["\n".join(failing)] if failing else []),
+    )
+
+
+def _first_reads(each: ReadCell) -> ReadCell:
+    models = {run: text for run, text in each.reads.models.items() if run.run == RUNS[0]}
+    return replace(each, reads=replace(each.reads, models=models))
+
+
+def _signed(cells: Sequence[ReadCell], signed: Sequence[CellReading], pick: Thresholds) -> str:
+    again = [(each, own) for each in cells for own in signed if record_reads(own, each.score.cell)]
+    differ = []
+    for each, own in again:
+        cell, decision = each.score.cell, score_decision(each, pick)
+        his = number_in(own.reading or "", column_of(cell.name))
+        if not isinstance(decision, Decided):
+            differ.append((_cell(cell), own.reading, "none", "no candidate"))
+        elif decision.value != his:
+            differ.append((_cell(cell), own.reading, decision.value, f"`{decision.grade}`"))
+    return _text(
+        "### The cells the owner signed",
+        f"The owner signed {len(signed)} cells. The panel read {len(again)} of them again, the ones"
+        f" among the scored cells, and not the other {len(signed) - len(again)}. The rule, with no"
+        f" sum, gives {len(differ)} of the {len(again)} another value than his, or none. A"
+        " difference changes nothing in the release.",
+        *([_table(("Cell", "His reading", "The rule", "Grade"), differ)] if differ else []),
+    )
+
+
+def _first_batch(batch: Sequence[Decision], records: RepoRecords) -> str:
+    files = {(own.cell.name.doc_sha256, _table_of(own.cell.name)) for own in batch}
+    asked = dict.fromkeys(
+        found.group("day", "question", "answer")
+        for own in owner_readings(records)
+        if (own.doc_sha256, own.table) in files and (found := _ASKED.search(own.reason))
+    )
+    held = {_edition(own) for own in batch if isinstance(own, Decided) and failing_blocks(own)}
+    said = [
+        f'The owner left them blank. On {day} he was asked "{question}" and answered "{answer}".'
+        for day, question, answer in asked
+    ]
+    for own in batch:
+        said.append(f"### {_cell(own.cell)}")
+        if not isinstance(own, Decided):
+            said.append("No read gives a value, so the cell stays blank.")
+            continue
+        said.append(write_reason(own))
+        if failing := failing_blocks(own):
+            said.append(
+                "A `BLOCK` sum that fails with the value holds the edition at its earlier rows:"
+                f" {', '.join(failing)}."
+            )
+        elif _edition(own) in held:
+            said.append(
+                "No `BLOCK` sum fails with the value. One fails with another cell of its edition,"
+                " so this value is not published."
+            )
+        else:
+            said.append(
+                "No `BLOCK` sum fails with the value. After his yes the release would publish"
+                f" {own.value}, graded `{own.grade}`."
+            )
+    return _text(
+        "## The first batch",
+        f"The rule decides {len(batch)} cells first, with their sums and at the picked thresholds."
+        " Each is blank today in an edition that passes its gate.",
+        *said,
+    )
+
+
+def _edition(own: Decision) -> tuple[Sha256, str]:
+    """Name the edition whose gate holds a cell by its file and its table's dataset."""
+    return own.cell.name.doc_sha256, entry(_table_of(own.cell.name)).dataset
+
+
+def _table_of(name: CellName) -> str:
+    return name.table.partition("|")[0]
+
+
+def _cell(cell: PanelCell) -> str:
+    name = cell.name
+    row = f"{name.table}, {name.row_key}, {name.column}".replace("|", ", ")
+    return f"{row}, page {cell.page} of {name.doc_sha256[:8]}"
+
+
+def _coded(names: Iterable[str]) -> str:
+    return listed([f"`{name}`" for name in names])
+
+
+def _text(*parts: str) -> str:
+    return "\n\n".join(parts)
+
+
+def _table(header: Sequence[str], rows: Sequence[Sequence[object]]) -> str:
+    text = [f"| {' | '.join(str(each) for each in line)} |" for line in (header, *rows)]
+    return "\n".join((text[0], f"|{'---|' * len(header)}", *text[1:]))

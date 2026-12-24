@@ -1,8 +1,9 @@
-"""The three commands of the panel's reads: draw the batches, collect the answers, read the ink.
+"""The commands of the panel: three take its reads, and two score and decide from them.
 
 No function here calls a model. `batches_command` prints the line of each call, a person or a
 session runs it, and `collect_command` takes what its log holds (docs/plans/panel-readings.md,
-shapes 3, 4 and 11). The pictures are drawn one page at a time.
+shapes 3, 4 and 11). The pictures are drawn one page at a time. `score_command` and
+`decide_command` stop when a read is missing, so no page and no record rests on part of the reads.
 """
 
 from collections import defaultdict
@@ -23,11 +24,19 @@ from PIL import Image
 
 from checkedtables.refs import Box, Sha256
 from checkedtables.words import Word
+from datadesk.core.checks.run import CheckedEdition, check_all
 from datadesk.core.context import Refused, RepoSnapshot
 from datadesk.core.domain import ArchiveIndex
 from datadesk.core.fetch import pdf_key
 from datadesk.core.ocr import OCR_DPI
-from datadesk.core.panel.cells import PageAt, PanelScans, examples, panel_scans, scanned_pages
+from datadesk.core.panel.cells import (
+    PageAt,
+    PanelScans,
+    examples,
+    panel_scans,
+    rule_cells,
+    scanned_pages,
+)
 from datadesk.core.panel.ink import InkRead, KnownDigit, count_votes, ink_text, is_digit_glyph
 from datadesk.core.panel.reads import (
     MODELS,
@@ -50,6 +59,15 @@ from datadesk.core.panel.reads import (
     parse_answer,
     plan_batches,
 )
+from datadesk.core.panel.rule import (
+    THRESHOLDS,
+    CellReads,
+    Decision,
+    ModelRun,
+    decide_cells,
+    render_panel,
+)
+from datadesk.core.panel.score import ReadCell, choose_thresholds, score_page
 from datadesk.core.records import Turn
 from datadesk.shell.loaders.panel import (
     CALLS,
@@ -57,6 +75,7 @@ from datadesk.shell.loaders.panel import (
     READS,
     SCORE_CELLS,
     load_calls,
+    load_ink_reads,
     load_reads,
     load_score_cells,
     render_calls,
@@ -286,6 +305,104 @@ def ink_command(deps: Deps, repo: RepoSnapshot, root: Path) -> Path:
     target = panel / INK_READS
     _write(target, render_ink_reads(ink_reads(deps.store, deps.pdf, scans, cells)))
     return target
+
+
+def panel_reads(panel: Path, cells: Sequence[PanelCell]) -> dict[PanelCell, CellReads]:
+    """Read every read of each cell from the read files under `panel`.
+
+    Raises
+    ------
+    PanelStopped
+        When a reader lacks one of its reads of a cell. It names each such reader. Also when a file
+        holds a line that is no read of one of `cells`.
+    """
+    names = {cell.name for cell in cells}
+    texts: dict[CellName, dict[ModelRun, str]] = defaultdict(dict)
+    lacking = []
+    for reader in Reader:
+        text = _text_of(panel / READS[reader])
+        reads = _loaded(load_reads(reader, text, names)) if text else ()
+        for each in reads:
+            texts[each.cell][ModelRun(reader, each.run)] = each.text
+        if missing := len(names) * len(RUNS) - len(reads):
+            lacking.append(f"{MODELS[reader]} lacks {missing}")
+    text = _text_of(panel / INK_READS)
+    votes = {
+        each.cell: each.glyphs for each in (_loaded(load_ink_reads(text, names)) if text else ())
+    }
+    if missing := len(names - votes.keys()):
+        lacking.append(f"the digit classifier lacks {missing}")
+    if lacking:
+        raise PanelStopped(f"the panel's reads are not all in: {', '.join(lacking)}")
+    return {cell: CellReads(texts[cell.name], votes[cell.name]) for cell in cells}
+
+
+def _text_of(path: Path) -> str:
+    return path.read_text(encoding="utf-8") if path.exists() else ""
+
+
+def decided_panel(
+    panel: Path, checked: Sequence[CheckedEdition], repo: RepoSnapshot
+) -> tuple[tuple[ReadCell, ...], tuple[Decision, ...]]:
+    """Return each scored cell with its reads, and the first batch as the rule decides it.
+
+    The first batch is each cell that the rule reads in an edition whose gate passes. `checked`
+    holds every edition, since any of them may print a figure of the batch.
+
+    Raises
+    ------
+    PanelStopped
+        When a file of the panel cannot be read, or `panel_reads` finds a read missing.
+    """
+    score = _loaded(load_score_cells((panel / SCORE_CELLS).read_text(encoding="utf-8")))
+    first = tuple(
+        cell
+        for edition in checked
+        if edition.gate.passed
+        for cell in rule_cells(edition, repo.catalog.dataset(edition.dataset))
+    )
+    reads = panel_reads(panel, (*(each.cell for each in score), *first))
+    notes = tuple(note for file in repo.records.files for note in file.notes)
+    batch = decide_cells(checked, notes, {cell: reads[cell] for cell in first}, THRESHOLDS)
+    return tuple(ReadCell(each, reads[each.cell]) for each in score), batch
+
+
+def score_command(deps: Deps, repo: RepoSnapshot, root: Path) -> str:
+    """Return the score page, from the read files and a parse and check of every edition.
+
+    Raises
+    ------
+    PanelStopped
+        When `decided_panel` stops, or when the thresholds that the setting half picks are not
+        `THRESHOLDS`, since the page would then score another rule than the one that decides.
+    """
+    panel = root / PANEL_PATH
+    _refuse_a_missing_file(panel)
+    cells, batch = decided_panel(panel, check_all(run_parse(deps, repo), repo), repo)
+    if (pick := choose_thresholds(cells)) != THRESHOLDS:
+        raise PanelStopped(f"the setting half picks {pick}, and the rule decides at {THRESHOLDS}")
+    return score_page(cells, batch, repo.records)
+
+
+def decide_command(deps: Deps, repo: RepoSnapshot, root: Path) -> str:
+    """Return the record of each cell of the first batch that has a candidate, and write no file.
+
+    Raises
+    ------
+    PanelStopped
+        When `decided_panel` stops.
+    """
+    panel = root / PANEL_PATH
+    _refuse_a_missing_file(panel)
+    _, batch = decided_panel(panel, check_all(run_parse(deps, repo), repo), repo)
+    readings = [reading for file in repo.records.files for reading in file.readings]
+    return render_panel(batch, readings)
+
+
+def _refuse_a_missing_file(panel: Path) -> None:
+    """Stop before the parse of every edition, which takes minutes, when a model has no file."""
+    if missing := [MODELS[reader] for reader in Reader if not (panel / READS[reader]).exists()]:
+        raise PanelStopped(f"the panel has no reads of {' and '.join(missing)}")
 
 
 def ink_reads(

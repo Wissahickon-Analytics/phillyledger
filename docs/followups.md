@@ -1343,3 +1343,18 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
   - 124-8: `Printed.faint` of `tests/test_panel_reads.py` takes an OCR confidence of 0 as 100, so a
     number read at 0 would count as sure when the held test draws the score cells again. The review
     found no such number in the fixtures.
+- **What the panel rule and its score page leave** (December 23, 2026, pull request 125,
+  `docs/plans/panel-readings.md`). Codex's review found each.
+  - The rule reads a point before three digits as a comma in a column of whole numbers, and
+    `ink_text` does not. So `docs/evidence/panel/reads/ink.tsv` holds `none` for the 20 score cells
+    whose text has such a point. The next run of `datadesk panel ink`, in piece 3 of
+    `docs/queue.md`, settles it once `ink_text` reads the point the same way.
+  - The share of the uncertain cells on the score page is rounded in the caller's decimal context.
+    Under another rounding mode a share that is not exact can differ in its last digit. The share
+    of the page, 99 of 99, is exact.
+  - When a model has no read file, `datadesk panel score` and `datadesk panel decide` name only the
+    models with no file. They leave out a model whose file is empty and a classifier with no file,
+    where design section 4.2 says that each names every reader whose reads are missing.
+  - `render_panel` and the score page treat every `Decision` that is not `Decided` as a
+    `NoCandidate`, with no `assert_never`. If `Decision` takes a third member, `ty check` still
+    passes.
