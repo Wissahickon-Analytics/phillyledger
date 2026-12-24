@@ -120,8 +120,7 @@ def batch_name(run: int, number: int) -> str:
 def batch_folder(run: int, number: int, prompt: bytes) -> str:
     """Return the folder name of a run's batch under one prompt, such as ``r1_b01_46f3b9a1``.
 
-    It ends in the first eight hex digits of the prompt's sha256. The log of a call
-    names the folder it ran in, and so the prompt that the reader got.
+    It ends in the first eight hex digits of the prompt's sha256.
     """
     return f"{batch_name(run, number)}_{sha256(prompt).hexdigest()[:8]}"
 

@@ -4479,8 +4479,8 @@ shell line of each call, which runs in the call's folder and keeps its log at
 refused for its form, its model, a tool, an opened file that is not an image of the call or the
 prompt, or another folder than the call's own, which its log or its Codex session names. `collect`
 builds the name of that folder from the checkout's prompt, and it also refuses a call when the draw
-has no such folder or the folder's `prompt.md` holds other bytes. So an answer to another run or to
-an earlier prompt is refused. No call is refused for what it read.
+has no such folder or the folder's `prompt.md` holds other bytes. No call is refused for
+what it read.
 `collect` reads every file it adds to before it writes one, and a read that a stopped `collect`
 left in a file is written once when it runs again.
 `datadesk panel ink` writes the classifier's votes on every batch to `reads/ink.tsv`, each batch
