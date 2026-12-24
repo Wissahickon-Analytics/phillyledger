@@ -1,0 +1,532 @@
+"""The three commands of the panel's reads: draw the batches, collect the answers, read the ink.
+
+No function here calls a model. `batches_command` prints the line of each call, a person or a
+session runs it, and `collect_command` takes what its log holds (docs/plans/panel-readings.md,
+shapes 3, 4 and 11). The pictures are drawn one page at a time.
+"""
+
+from collections import defaultdict
+from collections.abc import Iterable, Iterator, Mapping, Sequence
+from dataclasses import astuple, dataclass, replace
+from datetime import date
+from functools import partial
+from hashlib import sha256
+from io import BytesIO
+from itertools import groupby
+from pathlib import Path
+from shlex import quote
+from statistics import median
+from types import MappingProxyType
+from typing import assert_never
+
+from PIL import Image
+
+from checkedtables.refs import Box, Sha256
+from checkedtables.words import Word
+from datadesk.core.context import Refused, RepoSnapshot
+from datadesk.core.domain import ArchiveIndex
+from datadesk.core.fetch import pdf_key
+from datadesk.core.ocr import OCR_DPI
+from datadesk.core.panel.cells import PageAt, PanelScans, examples, panel_scans, scanned_pages
+from datadesk.core.panel.ink import InkRead, KnownDigit, count_votes, ink_text, is_digit_glyph
+from datadesk.core.panel.reads import (
+    MODELS,
+    PROMPT,
+    RUNS,
+    Answer,
+    Batch,
+    Call,
+    CallRefused,
+    CellName,
+    CodexAnswer,
+    PanelCell,
+    PanelRead,
+    Reader,
+    batch_folder,
+    claude_answer,
+    codex_answer,
+    codex_models,
+    numbers,
+    parse_answer,
+    plan_batches,
+)
+from datadesk.core.records import Turn
+from datadesk.shell.loaders.panel import (
+    CALLS,
+    INK_READS,
+    READS,
+    SCORE_CELLS,
+    load_calls,
+    load_reads,
+    load_score_cells,
+    render_calls,
+    render_ink_reads,
+    render_reads,
+)
+from datadesk.shell.ports import Deps, IntegrityError, ObjectStore, PdfReader
+from datadesk.shell.report import panel_image, panel_pixels
+from datadesk.shell.run_fetch import retried
+from datadesk.shell.run_parse import run_parse
+
+PANEL_PATH = "docs/evidence/panel"
+KEY = "key.tsv"
+
+_GRID = (16, 24)
+_INK = 128
+_SPECK = 4
+_SMALL = 0.6
+_BROKEN = 0.95
+_BEARING = 0.15
+_LOW = 0.95
+_MARKS = MappingProxyType({",": 0.5, ".": 0.5, "-": 0.6, "(": 0.6, ")": 0.6})
+
+
+class PanelStopped(Exception):
+    """A panel command stopped before it wrote a file. The message says why."""
+
+
+@dataclass(frozen=True, slots=True)
+class Collected:
+    """What one collect took: each call it wrote, and each it refused, as its log's name and why."""
+
+    taken: tuple[Call, ...]
+    refused: tuple[tuple[str, str], ...]
+
+
+def read_scans(deps: Deps, repo: RepoSnapshot, score: frozenset[CellName]) -> PanelScans:
+    """Parse every scan of the index, and no other file, and find what the panel needs in them."""
+    scans = tuple(v for v in repo.index.versions if scanned_pages(repo, v))
+    return panel_scans(run_parse(deps, replace(repo, index=ArchiveIndex(scans))), repo, score)
+
+
+def _scans_and_cells(
+    deps: Deps, repo: RepoSnapshot, panel: Path
+) -> tuple[PanelScans, tuple[PanelCell, ...]]:
+    """Return the parsed scans, and the cells to read: each score cell, then the first batch."""
+    score = _loaded(load_score_cells((panel / SCORE_CELLS).read_text(encoding="utf-8")))
+    scans = read_scans(deps, repo, frozenset(each.cell.name for each in score))
+    return scans, (*(each.cell for each in score), *scans.first_batch)
+
+
+def batches_command(deps: Deps, repo: RepoSnapshot, root: Path, folder: Path) -> tuple[str, ...]:
+    """Draw the batches of each call that ``runs.tsv`` lacks, and return the line of each call.
+
+    The batch folders and the key from number to cell go in `folder`, which must be outside the
+    checkout `root`, so nothing of the repository is beside an image.
+
+    Raises
+    ------
+    PanelStopped
+        When `folder` is inside `root`, or a file of the panel cannot be read.
+    """
+    if folder.resolve().is_relative_to(root.resolve()):
+        raise PanelStopped(f"{folder} is inside the checkout, and a reader must not be")
+    panel = root / PANEL_PATH
+    made = {(call.reader, call.run, call.batch) for call in _calls(panel)}
+    scans, cells = _scans_and_cells(deps, repo, panel)
+    lacking = [
+        (reader, batch)
+        for reader in Reader
+        for run in RUNS
+        for batch in plan_batches(cells, run)
+        if (reader, batch.run, batch.number) not in made
+    ]
+    _write(folder / KEY, _key(batch for run in RUNS for batch in plan_batches(cells, run)))
+    wanted = tuple(dict.fromkeys(batch for _, batch in lacking))
+    write_batches(deps.store, deps.pdf, scans, wanted, (panel / PROMPT).read_bytes(), folder)
+    return tuple(call_line(reader, batch, folder.resolve()) for reader, batch in lacking)
+
+
+def write_batches(
+    store: ObjectStore,
+    pdf: PdfReader,
+    scans: PanelScans,
+    batches: Sequence[Batch],
+    prompt: bytes,
+    folder: Path,
+) -> None:
+    """Write one folder for each batch, with an image under each number and the prompt alone."""
+    places: dict[PageAt, list[tuple[Path, str, PanelCell]]] = defaultdict(list)
+    for batch in batches:
+        own = folder / batch.folder
+        own.mkdir(parents=True, exist_ok=True)
+        (own / PROMPT).write_bytes(prompt)
+        for number, cell in zip(numbers(len(batch.cells)), batch.cells, strict=True):
+            places[cell.name.doc_sha256, cell.page].append((own, number, cell))
+    for at, page in _drawn(store, pdf, scans.turns, places):
+        shown = examples(scans.clear[at])
+        for own, number, cell in places[at]:
+            image = panel_image(number, page, cell.box, shown, OCR_DPI)
+            (own / f"{number}.png").write_bytes(image)
+
+
+def _key(batches: Iterable[Batch]) -> str:
+    """Return ``key.tsv``, which says which cell each number of each batch is.
+
+    It sits beside the batch folders and in none of them.
+    """
+    return "".join(
+        "\t".join((batch.folder, number, *astuple(cell.name))) + "\n"
+        for batch in batches
+        for number, cell in zip(numbers(len(batch.cells)), batch.cells, strict=True)
+    )
+
+
+def _cells_of(key: str) -> dict[str, tuple[CellName, ...]]:
+    """Return the cells of each batch of ``key.tsv``, by its folder, in the order of their numbers.
+
+    Raises
+    ------
+    PanelStopped
+        When the numbers of a batch are not the ones `numbers` gives it, each once.
+    """
+    lines: dict[str, list[tuple[str, CellName]]] = defaultdict(list)
+    for line in key.splitlines():
+        batch, number, sha, *name = line.split("\t")
+        lines[batch].append((number, CellName(Sha256(sha), *name)))
+    for batch, cells in lines.items():
+        cells.sort()
+        if tuple(number for number, _ in cells) != numbers(len(cells)):
+            raise PanelStopped(f"{KEY} does not number the {len(cells)} cells of {batch} from 001")
+    return {batch: tuple(name for _, name in cells) for batch, cells in lines.items()}
+
+
+def call_line(reader: Reader, batch: Batch, folder: Path) -> str:
+    """Return the shell line that asks one reader for one batch and keeps its log.
+
+    The line runs in the batch folder. The OpenAI readers get the images attached and Opus opens
+    them, as the plan's section "The readers" says. The OpenAI lines name their effort, since the
+    log does not say it. The log goes to `folder` and not to the batch folder.
+    """
+    model = MODELS[reader]
+    match reader:
+        case Reader.ASTRA | Reader.SOL:
+            attached = " ".join(batch.images)
+            call = (
+                f"codex exec --sandbox read-only --skip-git-repo-check -m {model} "
+                f"-c model_reasoning_effort=xhigh -i {attached} --json -"
+            )
+        case Reader.OPUS:
+            call = (
+                f"claude -p --model {model} --tools Read --allowedTools Read "
+                "--disable-slash-commands --strict-mcp-config --no-session-persistence "
+                "--output-format stream-json --verbose"
+            )
+        case _:
+            assert_never(reader)
+    log = folder / _log_name(reader, batch.run, batch.number)
+    place = quote(str(folder / batch.folder))
+    return f"(cd {place} && {call} < {PROMPT} > {quote(str(log))})"
+
+
+def collect_command(root: Path, folder: Path, sessions: Path) -> Collected:
+    """Take each new answer whose log keeps the rules of form, and write it to the read files.
+
+    `folder` is the one that `batches_command` wrote and `sessions` the folder of Codex's session
+    files, which name the model of each call. A refused call is written nowhere. It is never
+    refused for what it read.
+
+    Raises
+    ------
+    PanelStopped
+        When a file of the panel cannot be read, or the key does not number the cells of a batch
+        from ``001``, each once.
+    """
+    panel = root / PANEL_PATH
+    key = _cells_of((folder / KEY).read_text(encoding="utf-8"))
+    prompt = (panel / PROMPT).read_bytes()
+    calls = list(_calls(panel))
+    made = {(call.reader, call.run, call.batch) for call in calls}
+    taken: list[Call] = []
+    reads: dict[Reader, list[PanelRead]] = defaultdict(list)
+    refused: list[tuple[str, str]] = []
+    for reader in Reader:
+        for run in RUNS:
+            for number in range(1, len(key) + 1):
+                log = folder / _log_name(reader, run, number)
+                names = key.get(batch_folder(run, number), ())
+                if (reader, run, number) in made or not names or not log.exists():
+                    continue
+                place = folder / batch_folder(run, number)
+                if (place / PROMPT).read_bytes() != prompt:
+                    refused.append((log.name, "the batch holds another prompt"))
+                    continue
+                answer = _answered(reader, log, place.resolve(), numbers(len(names)), sessions)
+                if isinstance(answer, CallRefused):
+                    refused.append((log.name, answer.why))
+                    continue
+                day = date.fromtimestamp(log.stat().st_mtime)
+                sha = Sha256(sha256(prompt).hexdigest())
+                taken.append(Call(reader, run, MODELS[reader], number, day, sha))
+                reads[reader] += (
+                    PanelRead(name, run, text) for name, text in zip(names, answer, strict=True)
+                )
+    known = {name for names in key.values() for name in names}
+    for reader, new in reads.items():
+        path = panel / READS[reader]
+        held = ()
+        if path.exists():
+            held = _loaded(load_reads(reader, path.read_text(encoding="utf-8"), known))
+        _write(path, render_reads((*held, *new)))
+    if taken:
+        _write(panel / CALLS, render_calls((*calls, *taken)))
+    return Collected(tuple(taken), tuple(refused))
+
+
+def ink_command(deps: Deps, repo: RepoSnapshot, root: Path) -> Path:
+    """Write the classifier's read of each score cell and each cell of the first batch.
+
+    Raises
+    ------
+    PanelStopped
+        When ``score_cells.tsv`` cannot be read.
+    """
+    panel = root / PANEL_PATH
+    scans, cells = _scans_and_cells(deps, repo, panel)
+    target = panel / INK_READS
+    _write(target, render_ink_reads(ink_reads(deps.store, deps.pdf, scans, cells)))
+    return target
+
+
+def ink_reads(
+    store: ObjectStore, pdf: PdfReader, scans: PanelScans, cells: Sequence[PanelCell]
+) -> tuple[InkRead, ...]:
+    """Return the classifier's read of each cell, from the known digits of the cell's own report."""
+    files = {cell.name.doc_sha256 for cell in cells}
+    grids: dict[CellName, tuple[int, ...]] = {}
+    known: dict[Sha256, list[KnownDigit]] = defaultdict(list)
+    for (sha, number), page in _drawn(
+        store, pdf, scans.turns, [at for at in scans.clear if at[0] in files]
+    ):
+        ink = page.point(lambda value: 255 if value < _INK else 0)
+        words = scans.clear[sha, number]
+        advance = _advance(ink, words)
+        if advance is None:
+            continue
+        for word in words:
+            digits = [glyph for glyph in word.text if is_digit_glyph(glyph)]
+            if (cut := _cut(ink, word.box, word.text, advance)) is not None:
+                known[sha] += map(KnownDigit, digits, cut)
+        for cell in cells:
+            if (cell.name.doc_sha256, cell.page) == (sha, number):
+                cut = _cut(ink, cell.box, cell.seen, advance)
+                grids[cell.name] = () if cut is None else cut
+    reads = []
+    for cell in cells:
+        glyphs = tuple(
+            count_votes(grid, known[cell.name.doc_sha256]) for grid in grids.get(cell.name, ())
+        )
+        read = glyphs and ink_text(cell, glyphs, scans.columns[cell.name]) is not None
+        reads.append(InkRead(cell.name, glyphs if read else None))
+    return tuple(reads)
+
+
+def _drawn(
+    store: ObjectStore, pdf: PdfReader, turns: Mapping[PageAt, Turn], pages: Iterable[PageAt]
+) -> Iterator[tuple[PageAt, Image.Image]]:
+    """Draw each page in gray at `OCR_DPI`, the scans' own resolution, one at a time."""
+    for sha, numbered in groupby(sorted(pages), key=lambda at: at[0]):
+        data = retried(partial(store.get, pdf_key(sha)))
+        if (held := sha256(data).hexdigest()) != sha:
+            raise IntegrityError(f"{pdf_key(sha)} holds bytes of sha256 {held}")
+        for at in numbered:
+            png = pdf.render(data, at[1], OCR_DPI, turns[at]).png
+            yield at, Image.open(BytesIO(png)).convert("L")
+
+
+@dataclass(frozen=True, slots=True)
+class _Piece:
+    """A run of inked columns of a word, in pixels of its crop, with the rows its ink spans."""
+
+    left: int
+    right: int
+    top: int
+    bottom: int
+
+
+def _crop(ink: Image.Image, box: Box, widest: float) -> Image.Image:
+    """Cut out a word, less each printed rule: a row whose ink runs as wide as `widest`."""
+    left, top, right, bottom = panel_pixels(box, OCR_DPI)
+    crop = ink.crop((left - 3, top - 1, right + 3, bottom + 1))
+    width, height = crop.size
+    data = bytearray(crop.tobytes())
+    for start in range(0, width * height, width):
+        row = bytes(data[start : start + width])
+        if len(max(row.split(b"\x00"))) >= min(width, widest):
+            data[start : start + width] = bytes(width)
+    return Image.frombytes("L", crop.size, bytes(data))
+
+
+def _pieces(crop: Image.Image) -> list[_Piece]:
+    """Cut a word at its columns with no ink, and drop its specks."""
+    data = crop.tobytes()
+    inked = [x for x in range(crop.width) if any(data[x :: crop.width])]
+    runs = groupby(enumerate(inked), key=lambda each: each[1] - each[0])
+    columns = [[x for _, x in run] for _, run in runs]
+    pieces = [_piece(crop, run[0], run[-1] + 1) for run in columns]
+    return [piece for piece in pieces if piece is not None]
+
+
+def _without_marks(crop: Image.Image, advance: float) -> Image.Image:
+    """Blank each column whose ink is all low on the line, so a comma parts from its neighbours.
+
+    A digit is about 1.3 advances high, and a comma that blurs into the digits beside it starts
+    lower than `_LOW` of an advance (Table O-2 of FY2008 Q2).
+    """
+    found = _pieces(crop)
+    if not found:
+        return crop
+    data = bytearray(crop.tobytes())
+    low = round(min(piece.top for piece in found) + _LOW * advance)
+    for x in range(crop.width):
+        if not any(data[x : low * crop.width : crop.width]):
+            data[x :: crop.width] = bytes(len(data[x :: crop.width]))
+    return Image.frombytes("L", crop.size, bytes(data))
+
+
+def _piece(crop: Image.Image, left: int, right: int) -> _Piece | None:
+    """Return the piece of ink between two columns, or None for a speck."""
+    part = crop.crop((left, 0, right, crop.height))
+    bounds = part.getbbox()
+    if bounds is None or part.histogram()[255] < _SPECK:
+        return None
+    return _Piece(left + bounds[0], left + bounds[2], bounds[1], bounds[3])
+
+
+def _advance(ink: Image.Image, words: Sequence[Word]) -> float | None:
+    """Return the font's advance for a digit on one page, in pixels, or None when no word shows it.
+
+    It is the middle one of what the words of two or more digits give, each from the width of its
+    ink. That width is an advance for each digit and the part of one that `_MARKS` gives for each
+    mark, less the blank at the two ends.
+    """
+    found = []
+    for word in words:
+        steps = sum(_MARKS.get(glyph, 1) for glyph in word.text) - _BEARING
+        bounds = _crop(ink, word.box, float("inf")).getbbox()
+        if bounds is not None and steps > 1:
+            found.append((bounds[2] - bounds[0]) / steps)
+    return median(found) if found else None
+
+
+def _cut(ink: Image.Image, box: Box, text: str, advance: float) -> tuple[int, ...] | None:
+    """Return the grid of each digit glyph of a word, or None when the ink has another count.
+
+    Two pieces that together are no wider than a digit are one broken glyph, and a piece as wide
+    as several digits is cut at the font's advance, each time where the ink is thinnest. A piece
+    under `_SMALL` of the tallest is a point or a comma.
+    """
+    crop = _without_marks(_crop(ink, box, 3 * advance), advance)
+    joined: list[_Piece] = []
+    for piece in _pieces(crop):
+        if joined and piece.right - joined[-1].left <= _BROKEN * advance:
+            last = joined.pop()
+            piece = _Piece(
+                last.left, piece.right, min(last.top, piece.top), max(last.bottom, piece.bottom)
+            )
+        joined.append(piece)
+    tallest = max((piece.bottom - piece.top for piece in joined), default=0)
+    tall: list[_Piece] = []
+    for piece in joined:
+        if piece.bottom - piece.top >= _SMALL * tallest:
+            tall += _parted(crop, piece, advance)
+    wanted = [glyph for glyph in text if is_digit_glyph(glyph) or glyph in "()"]
+    if len(tall) != len(wanted):
+        return None
+    return tuple(
+        _grid(crop, piece)
+        for piece, glyph in zip(tall, wanted, strict=True)
+        if is_digit_glyph(glyph)
+    )
+
+
+def _parted(crop: Image.Image, piece: _Piece, advance: float) -> list[_Piece]:
+    """Cut a piece of touching digits into one piece for each digit."""
+    width = piece.right - piece.left
+    count = max(1, round(width / advance + _BEARING))
+    reach = max(1, round(advance / 5))
+    cuts = [piece.left]
+    for index in range(1, count):
+        near = round(piece.left + width * index / count)
+        columns = range(near - reach, near + reach + 1)
+        cuts.append(
+            min(
+                columns,
+                key=lambda x: (
+                    crop.crop((x, 0, x + 1, crop.height)).histogram()[255],
+                    abs(x - near),
+                ),
+            )
+        )
+    parts = [_piece(crop, a, b) for a, b in zip(cuts, (*cuts[1:], piece.right), strict=True)]
+    return [part for part in parts if part is not None]
+
+
+def _grid(crop: Image.Image, piece: _Piece) -> int:
+    """Scale a glyph to the grid's height, its shape kept, and hold the points as one integer."""
+    width, height = _GRID
+    glyph = crop.crop((piece.left, piece.top, piece.right, piece.bottom))
+    across = min(width, max(1, round(glyph.width * height / glyph.height)))
+    grid = Image.new("L", _GRID)
+    grid.paste(glyph.resize((across, height), Image.Resampling.BOX), ((width - across) // 2, 0))
+    black = "".join("1" if value >= _INK else "0" for value in grid.tobytes())
+    return int(black, 2)
+
+
+def _answered(
+    reader: Reader, log: Path, folder: Path, named: Sequence[str], sessions: Path
+) -> tuple[str, ...] | CallRefused:
+    """Return the read of each number of one call, or why the call is refused."""
+    text = log.read_text(encoding="utf-8")
+    match reader:
+        case Reader.ASTRA | Reader.SOL:
+            answer = codex_answer(text)
+            if isinstance(answer, CodexAnswer):
+                files = sorted(sessions.rglob(f"*{answer.thread}.jsonl"))
+                if len(files) != 1:
+                    return CallRefused("the call's thread has no one session file")
+                models = codex_models(files[0].read_text(encoding="utf-8"))
+                if isinstance(models, CallRefused):
+                    return models
+                if models != {MODELS[reader]}:
+                    return CallRefused(f"the session names the models {', '.join(sorted(models))}")
+        case Reader.OPUS:
+            answer = claude_answer(text, str(folder), [f"{number}.png" for number in named])
+        case _:
+            assert_never(reader)
+    match answer:
+        case CallRefused():
+            return answer
+        case Answer(text=said) | CodexAnswer(text=said):
+            return parse_answer(said, len(named))
+        case _:
+            assert_never(answer)
+
+
+def _log_name(reader: Reader, run: int, batch: int) -> str:
+    return f"{reader}_{batch_folder(run, batch)}.jsonl"
+
+
+def _calls(panel: Path) -> tuple[Call, ...]:
+    path = panel / CALLS
+    return _loaded(load_calls(path.read_text(encoding="utf-8"))) if path.exists() else ()
+
+
+def _loaded[T](records: tuple[T, ...] | Refused) -> tuple[T, ...]:
+    """Return a loader's records, or stop the command with each of its findings."""
+    match records:
+        case Refused(findings=findings):
+            said = "; ".join(f"{f.code} {f.subject}: {f.message}" for f in findings)
+            raise PanelStopped(said)
+        case tuple():
+            return records
+        case _:
+            assert_never(records)
+
+
+def _write(target: Path, text: str) -> None:
+    """Write a file through a temporary one with a fixed name in its folder."""
+    target.parent.mkdir(parents=True, exist_ok=True)
+    written = target.with_name(f".{target.name}.tmp")
+    written.write_text(text, encoding="utf-8", newline="")
+    written.replace(target)

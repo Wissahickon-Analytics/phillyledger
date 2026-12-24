@@ -28,7 +28,7 @@ from checkedtables.records import (
     UntestedReading,
 )
 from checkedtables.refs import Box, Sha256
-from checkedtables.words import Page
+from checkedtables.words import Page, Word
 from datadesk.core.checks.run import CheckedEdition
 from datadesk.core.checks.series import RELATION, Comparison, SeriesReport
 from datadesk.core.parse_plan import ParsePlan
@@ -43,10 +43,15 @@ from datadesk.core.release.plan import (
 
 ROW_PAD = 1.0
 READING_PAD = 4.0
+PANEL_ZOOM = 3
 
 _PAGE = compile(r"[1-9][0-9]*")
 _CAPTION_SIZE = 28
 _CAPTION_MARGIN = 6
+_PANEL_TYPE = 40
+_PANEL_GAP = 40
+_PANEL_ACROSS = 3
+_DIMMED = 4
 
 
 class RowEnd(StrEnum):
@@ -437,6 +442,63 @@ def reading_sheet(crops: Sequence[tuple[CellReading, bytes]]) -> bytes:
         draw.text((_CAPTION_MARGIN, top + _CAPTION_MARGIN), text, fill="black", font=font)
         top += caption
     return _png(sheet)
+
+
+def panel_image(number: str, page: Image.Image, box: Box, shown: Sequence[Word], dpi: int) -> bytes:
+    """Draw what a reader of the panel sees of one cell, under its number.
+
+    `page` is the cell's page in gray at `dpi`, in the frame of its words. The cell's box comes
+    first, with `READING_PAD` points round it, where the ink is dimmed so that no neighbour reads
+    as the cell's. Under it is each word of `shown`, cut at its own box, with its text over it.
+    Every cut is enlarged `PANEL_ZOOM` times with no smoothing. The image says nothing else of the
+    page, so a reader learns no row, no caption and no total (docs/plans/panel-readings.md, shape
+    3).
+
+    Returns
+    -------
+    bytes
+        The image as a PNG.
+    """
+    font = ImageFont.load_default(size=_PANEL_TYPE)
+    pad = ceil(READING_PAD * dpi / 72)
+    left, top, right, bottom = panel_pixels(box, dpi)
+    cell = page.crop((left - pad, top - pad, right + pad, bottom + pad))
+    dimmed = cell.point(lambda value: 255 - (255 - value) // _DIMMED)
+    dimmed.paste(page.crop((left, top, right, bottom)), (pad, pad))
+    cuts = [_enlarged(page.crop(panel_pixels(word.box, dpi))) for word in shown]
+    cell = _enlarged(dimmed)
+    line = _PANEL_TYPE + _CAPTION_MARGIN
+    step = max(cut.width for cut in cuts) + _PANEL_GAP
+    deep = max(cut.height for cut in cuts) + line + _PANEL_GAP
+    rows = ceil(len(cuts) / _PANEL_ACROSS)
+    width = max(cell.width + 2 * _PANEL_GAP, _PANEL_ACROSS * step + _PANEL_GAP)
+    under = line + cell.height + 2 * _PANEL_GAP
+    sheet = Image.new("L", (width, under + rows * deep), 255)
+    draw = ImageDraw.Draw(sheet)
+    draw.text((_PANEL_GAP, _CAPTION_MARGIN), number, fill=0, font=font)
+    sheet.paste(cell, (_PANEL_GAP, line + _PANEL_GAP // 2))
+    for index, (word, cut) in enumerate(zip(shown, cuts, strict=True)):
+        x = _PANEL_GAP + index % _PANEL_ACROSS * step
+        y = under + index // _PANEL_ACROSS * deep
+        draw.text((x, y), word.text, fill=0, font=font)
+        sheet.paste(cut, (x, y + line))
+    return _png(sheet)
+
+
+def panel_pixels(box: Box, dpi: int) -> tuple[int, int, int, int]:
+    """Return a box in whole pixels of a page drawn at `dpi`, rounded out."""
+    scale = dpi / 72
+    return (
+        floor(box.x0 * scale),
+        floor(box.top * scale),
+        ceil(box.x1 * scale),
+        ceil(box.bottom * scale),
+    )
+
+
+def _enlarged(image: Image.Image) -> Image.Image:
+    size = (image.width * PANEL_ZOOM, image.height * PANEL_ZOOM)
+    return image.resize(size, Image.Resampling.NEAREST)
 
 
 def _crop_row(number: int, line: str) -> CropRow:

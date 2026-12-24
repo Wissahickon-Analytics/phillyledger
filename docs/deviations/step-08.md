@@ -1780,6 +1780,52 @@ The owner may overturn any of them.
     scan's digits, and the sum of its department's parts passes exactly, so its row says
     `arithmetic`, as the release's rule gives it for any passing sum.
 
+### 9. Calls of the panel's blind reads
+
+A run under the standing go builds `docs/plans/panel-readings.md`. These are the calls of its first
+pull request that the plan did not settle. None changes a published value. The owner may overturn
+any of them.
+
+146. **`collect` takes an answer from the call's log**, a choice of the run. The plan's Codex line
+    also wrote the last message to a file with `--output-last-message`. The log holds the same
+    message, so the line drops the flag, and no second file can differ from the log. The line runs
+    in the batch folder, so it drops `--cd` too.
+
+147. **Opus may ask for a number that its batch lacks**, a choice of the run. In the trial it asked
+    for `020.png` to `025.png` after the 19 images, and none exists. The plan refuses a `Read`
+    outside the batch folder, and these are inside it and open nothing. So the log check refuses a
+    path outside the folder and an image that never opened, and the prompt says where to stop.
+
+148. **A rule cell holds a digit or is one glyph**, a choice of the run. That is how code tells a
+    number from a label, as `Award under` and `appeal` in the total columns of Table O-2 of FY2013
+    Q3, which a reading leaves null. It gives the plan's 1,058 cells and no other.
+
+149. **A letter that OCR confuses for a digit is a glyph to name**, a choice of the run, by the kit's
+    own list (`prints_confusable`). So the classifier reads the `B` of `12B`. A letter off that list,
+    as the `a` or `t` that OCR read for a lone zero, leaves the cell with no ink read.
+
+150. **The cut and the grid of the classifier**, a choice of the run. A glyph is a grid of 16 by 24
+    points. A page's advance is the middle one of what its clear words give, and a column whose ink
+    is all low on the line is dropped as a comma or a point, since the commas of FY2008 Q1 and Q2
+    touch the digits beside them. These were set by how often the cut gives OCR's count of digits,
+    and never by which digit it named. The cut gives that count for 589 of the 603 cells. In 25 of
+    the 589 the scan's marks make no number of the column, as `6.525.771`, so 39 cells have no ink
+    read.
+
+151. **The votes keep their order in the file**, a choice of the run. `reads/ink.tsv` gives each
+    glyph's digits from the best to the last, as `6:5,8:4`, so the file says how a tie went. A cell
+    with no ink read has a line that says `none`.
+
+152. **A contract keeps the checks from the reads**, a choice of the run. The import rule `a read of
+    the panel sees no check` stops `core/panel/reads.py` and `core/panel/ink.py` from importing a
+    check, a release module or the score cells. Section 12.5.
+
+153. **An OpenAI call names its reasoning effort**, a choice of the run. The line passes
+    `-c model_reasoning_effort=xhigh`, the effort of the owner's Codex settings on December 23,
+    2026. Without it a change of those settings would change the reader, and neither the log nor
+    `runs.tsv` would show it. The 64 calls to Opus named none. The user settings of Claude Code
+    said `high` that day, and no log says which effort a call used.
+
 ### The proposed corrections, and the null readings that name a number
 
 Pull requests 112 and 113 propose 51 values. Each of the 51 cells held a null reading at

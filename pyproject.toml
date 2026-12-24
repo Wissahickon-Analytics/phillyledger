@@ -181,6 +181,13 @@ forbidden_modules = ["datadesk.core.tables.catalog", "datadesk.core.tables.qcmr_
                      "datadesk.core.tables.supp_capital"]
 
 [[tool.importlinter.contracts]]
+name = "a read of the panel sees no check"
+type = "forbidden"
+source_modules = ["datadesk.core.panel.reads", "datadesk.core.panel.ink"]
+forbidden_modules = ["checkedtables.checks", "datadesk.core.checks", "datadesk.core.release",
+                     "datadesk.core.panel.cells"]
+
+[[tool.importlinter.contracts]]
 name = "only the command line imports typer"
 type = "forbidden"
 source_modules = ["checkedtables", "phillyledger", "datadesk"]
