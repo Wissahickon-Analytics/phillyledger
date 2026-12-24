@@ -88,8 +88,8 @@ def batch_page(
         " panel rule picked its value from those reads and graded it. `datadesk panel page` counted"
         " every number here from the files of `docs/evidence/panel/`, the records and the checks.",
         markdown_table(header, [_counts(each, names) for each in editions]),
-        "A cell counted as the scan gave it is one that a failing sum or another report put in"
-        " question, and that the reads left alone.",
+        "A cell counted as the scan gave it is a number that a failing sum or another report put in"
+        " question, or that such a number proved, and that the rule did not take.",
     ]
     for each in editions:
         parts += _sections(each, checks, figures)
