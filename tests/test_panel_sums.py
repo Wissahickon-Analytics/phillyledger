@@ -234,7 +234,7 @@ def thirds(editions: Iterable[CheckedEdition], checks: Checks) -> dict[PanelCell
 @cache
 def left_by_the_second_batch() -> tuple[CheckedEdition, ...]:
     if not batch(3):
-        return tuple(of_the_batches(fixture_checked()))
+        return tuple(acknowledged(each, []) for each in of_the_batches(fixture_checked()))
     before = unread_repo(2)
     return tuple(
         edition_of(document_of(edition.dataset, Q2), with_the_records_of(decided, before))
@@ -296,7 +296,7 @@ def mended(own: CheckedEdition) -> tuple[HeldOperand, Decimal]:
 
 
 def test_undoing_the_batch_of_the_cell_that_is_read_again_gives_the_build_s_record_back() -> None:
-    before = unread_repo(3)
+    before = replace(unread_repo(3), acks=unread_repo(2).acks)
     (build,) = (each for each in readings_of(before) if each.id == ZONING_RECORD)
     (cell,) = (
         each.cell

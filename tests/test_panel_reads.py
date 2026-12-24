@@ -28,6 +28,7 @@ from datadesk.core.checks.series import _fixed
 from datadesk.core.context import ParsedDocument, RepoSnapshot
 from datadesk.core.measures import measure_for, scope_for, subject_of
 from datadesk.core.panel.cells import (
+    CHECKED_BY,
     BatchCell,
     BatchKind,
     PanelScans,
@@ -59,7 +60,7 @@ from datadesk.core.panel.rule import (
     render_panel,
 )
 from datadesk.core.parse_plan import CONFIDENCE_FLOOR, ParseJob, parse_context, run_parse_job
-from datadesk.core.records import RepoRecords
+from datadesk.core.records import AcksFile, RepoRecords
 from datadesk.core.tables.catalog import entry
 from datadesk.shell.adapters.cache_dir import DirCache
 from datadesk.shell.adapters.pdf_pdfplumber import PdfPlumberReader
@@ -333,6 +334,24 @@ def test_undoing_a_batch_gives_the_records_before_it() -> None:
     assert len(readings_of(decided) - readings_of(repo())) == len(batch(2))
     assert before_the_panel(decided, batch_cells(), 2) == unread_repo(2)
     assert before_the_panel(decided, batch_cells(), 1) == unread_repo()
+
+
+STEM = "qcmr_2007_12_31"
+
+
+def test_undoing_a_batch_drops_the_acknowledgments_that_its_command_wrote() -> None:
+    file = next(each for each in repo().acks if (each.dataset, each.stem) == ("qcmr_cash", STEM))
+    (person, *_) = file.acknowledgments
+    assert person.expects[0].key.doc_sha256 in {each.cell.name.doc_sha256 for each in batch(2)}
+    written = replace(person, id="written", reviewed_by=CHECKED_BY)
+    both = replace(file, acknowledgments=(*file.acknowledgments, written))
+    alone = AcksFile("qcmr_made_up", STEM, (written,))
+    held = tuple(both if each == file else each for each in repo().acks)
+    planted = replace(repo(), acks=(*held, alone))
+    assert before_the_panel(planted, batch_cells(), 2).acks == unread_repo(2).acks
+    assert file in unread_repo(2).acks
+    of_the_first = [each for each in batch_cells() if each.batch == 1]
+    assert before_the_panel(planted, of_the_first, 1).acks == planted.acks
 
 
 def test_undoing_a_batch_removes_a_null_reading_that_the_batch_brought() -> None:

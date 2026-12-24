@@ -19,6 +19,7 @@ from checkedtables.refs import Sha256
 from datadesk.core.catalog import DatasetSpec
 from datadesk.core.checks.run import CheckedEdition, with_cells
 from datadesk.core.panel.cells import (
+    CHECKED_BY,
     PANEL_READINGS,
     BatchKind,
     blank_cell,
@@ -30,8 +31,6 @@ from datadesk.core.panel.cells import (
 from datadesk.core.panel.reads import CellName, PanelCell, Reader, parse_read
 from datadesk.core.panel.rule import ModelRun, Read, Source, candidates, listed, named
 from datadesk.core.periods import fiscal_quarter
-
-CHECKED_BY = "datadesk panel sums"
 
 
 @dataclass(frozen=True, slots=True)

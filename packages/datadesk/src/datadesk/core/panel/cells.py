@@ -15,6 +15,7 @@ from enum import StrEnum
 from types import MappingProxyType
 
 from checkedtables.cells import Amount, Cell, Reading, Unreadable
+from checkedtables.checks.acks import Acknowledgment
 from checkedtables.columns import ColumnSpec
 from checkedtables.kinds import Grade, SourceKind, UnreadableReason
 from checkedtables.records import CellReading, ReviewedReading
@@ -41,6 +42,7 @@ from datadesk.core.tables.catalog import entry
 
 CLEAR = 99
 SHOWN_DIGITS = "035689"
+CHECKED_BY = "datadesk panel sums"
 PANEL_READINGS = MappingProxyType(
     {
         Grade.PROVEN: Reading.PANEL_PROVEN,
@@ -232,7 +234,9 @@ def before_the_panel(repo: RepoSnapshot, cells: Sequence[BatchCell], batch: int)
     """Return the checkout as it stood before a batch, from every line of ``batch_cells.tsv``.
 
     Each cell of that batch or a later one has the record that its `before` names, and any other
-    record of the cell is gone, a null reading that the batch brought included.
+    record of the cell is gone, a null reading that the batch brought included. Gone too are the
+    acknowledgments that ``datadesk panel sums`` wrote for a file with such a cell, since it writes
+    them from the values of the batch.
 
     A cell that takes its value from a record is no rule cell, and its word is no clear word. So
     from the checkout as it stands, the records of a batch would change what the readers of that
@@ -244,7 +248,20 @@ def before_the_panel(repo: RepoSnapshot, cells: Sequence[BatchCell], batch: int)
         if each.batch >= batch:
             undone.setdefault((each.cell.name.doc_sha256, each.cell.page), []).append(each)
     files = tuple(_undo(file, undone) for file in repo.records.files)
-    return replace(repo, records=RepoRecords(files))
+    scans = frozenset(sha for sha, _ in undone)
+    acks = tuple(
+        replace(file, acknowledgments=kept)
+        for file in repo.acks
+        if (kept := tuple(ack for ack in file.acknowledgments if not _follows(ack, scans)))
+    )
+    return replace(repo, records=RepoRecords(files), acks=acks)
+
+
+def _follows(ack: Acknowledgment, scans: frozenset[Sha256]) -> bool:
+    """Return whether ``datadesk panel sums`` wrote an acknowledgment for one of some scans."""
+    return ack.reviewed_by == CHECKED_BY and any(
+        expected.key.doc_sha256 in scans for expected in ack.expects
+    )
 
 
 def _undo(file: RecordsFile, undone: Mapping[PageAt, Sequence[BatchCell]]) -> RecordsFile:
