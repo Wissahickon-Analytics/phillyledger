@@ -36,6 +36,7 @@ from datadesk.shell.loaders.records import load_records
 
 O2 = "qcmr_obligations"
 Q2 = FY2008[1]
+STEM = "qcmr_2007_12_31"
 READS_OF_A_CELL = tuple(ModelRun(reader, run) for reader in Reader for run in RUNS)
 REP = "dept=phl_group_city_representative_commerce"
 SETTLED = {Reading.PANEL_PROVEN, Reading.PANEL_AGREED}
@@ -43,9 +44,8 @@ SETTLED = {Reading.PANEL_PROVEN, Reading.PANEL_AGREED}
 
 @dataclass(frozen=True, slots=True)
 class MadeUp:
-    before: RepoSnapshot
+    before: CheckedEdition
     decided: DecidedBatch
-    written: str
     after: RepoSnapshot
     checked: CheckedEdition
 
@@ -84,19 +84,22 @@ def edition_of(document: ParsedDocument, snapshot: RepoSnapshot) -> CheckedEditi
     return found
 
 
+def with_the_records_of(decided: DecidedBatch, before: RepoSnapshot) -> RepoSnapshot:
+    stems = {each.cell.name.doc_sha256: STEM for each in decided.decisions}
+    written = render_panel(decided.decisions, [*readings_of(before)], stems, decided.doubts)
+    loaded = load_records([(f"{STEM}.toml", written)], before.index, frozenset({O2}))
+    assert isinstance(loaded, RepoRecords), loaded
+    return with_records(before, {each.id: each for each in loaded.files[0].readings})
+
+
 @cache
 def made_up() -> MadeUp:
-    document, before = document_of(O2, Q2), unread_repo(2)
+    before = unread_repo(2)
     cells = [each for each in batch(2) if each.cell.name.table == O2]
-    decided = decide_batch(edition_of(document, before), made_up_reads(cells), THRESHOLDS)
-    stem = "qcmr_2007_12_31"
-    stems = {document.version.sha256: stem}
-    written = render_panel(decided.decisions, [*readings_of(before)], stems, decided.doubts)
-    loaded = load_records([(f"{stem}.toml", written)], before.index, frozenset({O2}))
-    assert isinstance(loaded, RepoRecords), loaded
-    records = {each.id: each for file in loaded.files for each in file.readings}
-    after = with_records(before, records)
-    return MadeUp(before, decided, written, after, edition_of(document, after))
+    edition = edition_of(document_of(O2, Q2), before)
+    decided = decide_batch(edition, made_up_reads(cells), THRESHOLDS)
+    after = with_the_records_of(decided, before)
+    return MadeUp(edition, decided, after, edition_of(document_of(O2, Q2), after))
 
 
 def cells_of(edition: CheckedEdition) -> dict[tuple[str, str], tuple[CellAt, Amount | Unreadable]]:
@@ -132,7 +135,7 @@ def test_the_records_of_a_batch_give_the_edition_that_its_last_decision_left() -
     }
     grades = {each.grade if isinstance(each, Decided) else None for each in decided.values()}
     assert grades == {*Grade, None}
-    before = cells_of(edition_of(document_of(O2, Q2), own.before))
+    before = cells_of(own.before)
     for place, (_, cell) in cells_of(own.checked).items():
         each = decided.get(place)
         if each is None:

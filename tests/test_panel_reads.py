@@ -88,6 +88,7 @@ PINNED = {
     "runs.tsv": "0ab9339613c3aa075ace29d6478a0362ea7949fc4aea0437899c392b2862c52e",
     "scores.md": "cf2a730fc9fab68fed3eed5dad0b2954fef7340667ef6432b168ee639f33a821",
     "score_cells.tsv": "8f014d7849a99053548fb8cb4417a46511e1bd1e74189246b9e0a5ab2930d46e",
+    "sum_check_prompt.md": "04d98cac1efd6768e6b10f2026bfacbade2fde955a9e00ddb89519f1fd096b32",
 }
 FIRST_READS = {
     "reads/astra.tsv": "66b54aebeb1e2601d1267447f3991893178f4b570c65254e87f9190c13921023",
