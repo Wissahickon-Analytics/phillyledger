@@ -121,8 +121,9 @@ def test_two_columns_with_their_names_swapped_fail_that_comparison(name: str) ->
 
 def made_up_page(panel: Path) -> str:
     own = made_up()
-    for name in (SCORE_CELLS, BATCH_CELLS):
-        (panel / name).write_bytes((PANEL / name).read_bytes())
+    for name in (SCORE_CELLS, BATCH_CELLS, CALLS):
+        if not (panel / name).exists():
+            (panel / name).write_bytes((PANEL / name).read_bytes())
     checks = made_up_checks(own.checked)
     (panel / SUM_CHECKS).write_text(render_sum_checks(checks.values()), encoding="utf-8")
     first = own.decided.decisions[0].cell.name
@@ -149,7 +150,20 @@ def test_the_page_of_a_made_up_batch_counts_its_decisions(tmp_path: Path) -> Non
     assert page.count("| acknowledged as") == 0
     assert page.count("| may take an acknowledgment |") == 2
     failing = own.checked.gate.blocking
-    assert page.count("| holds the edition, since ") == len(failing) - 2
+    uncertain = {
+        (each.cell.name.row_key, each.cell.name.column)
+        for each in decided
+        if isinstance(each, Decided) and each.grade is Grade.UNCERTAIN
+    }
+    named = sum(
+        any((str(part.row), part.column) in uncertain for part in (each.total, *each.parts))
+        for each in failing
+    )
+    assert named > 0
+    assert page.count("| may take a record that names it, since it reads an uncertain cell |") == (
+        named
+    )
+    assert page.count("| holds the edition, since ") == len(failing) - 2 - named
 
 
 def test_the_page_names_each_call_that_another_model_answered(tmp_path: Path) -> None:

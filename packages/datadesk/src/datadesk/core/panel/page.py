@@ -13,12 +13,12 @@ from typing import assert_never
 from checkedtables.cells import Amount, Reading, Unreadable
 from checkedtables.checks.engine import Operand, Outcome, Result
 from checkedtables.table import Severity
-from datadesk.core.checks.run import CheckedEdition
+from datadesk.core.checks.run import CheckedEdition, cells_read, uncertain_cells
 from datadesk.core.panel.cells import PANEL_READINGS, BatchCell, scanned_cells
 from datadesk.core.panel.reads import MODELS, Batch, Call, CellName
 from datadesk.core.panel.rule import named
 from datadesk.core.panel.score import markdown_table
-from datadesk.core.panel.sums import CitysOwn, Holds, OpenSum, SumCheck, open_sums
+from datadesk.core.panel.sums import CitysOwn, Holds, OpenSum, ReadsUncertain, SumCheck
 
 
 @dataclass(frozen=True, slots=True)
@@ -44,11 +44,14 @@ class PageEdition:
         How many rows the release adds for it, which is none while its gate does not pass.
     others : Mapping[str, tuple[str, ...]]
         The other candidates of each panel record, by its id.
+    sums : tuple[OpenSum, ...]
+        What `open_sums` says of each failure that no acknowledgment covers.
     """
 
     checked: CheckedEdition
     rows: int
     others: Mapping[str, tuple[str, ...]]
+    sums: tuple[OpenSum, ...]
 
 
 def other_figures(
@@ -142,7 +145,7 @@ def _sections(
         and cell.reading is Reading.PANEL_UNCERTAIN
         and cell.review_id is not None
     ]
-    sums = _sums(own.checked, {name: each for name, each in checks.items() if name in pages})
+    sums = _sums(own, {name: each for name, each in checks.items() if name in pages})
     printed = [
         (
             *_place(each.cell),
@@ -172,11 +175,21 @@ def _sections(
     ]
 
 
-def _sums(checked: CheckedEdition, checks: Mapping[CellName, SumCheck]) -> list[tuple[object, ...]]:
-    """Return a line for each sum that the check was asked about, and for each that is open."""
+def _sums(own: PageEdition, checks: Mapping[CellName, SumCheck]) -> list[tuple[object, ...]]:
+    """Return a line for each sum that the check was asked about, that is open or has a record.
+
+    The check is shown no cell with a record, so it was asked about no sum whose every operand has
+    one.
+    """
     asked = {name for each in checks.values() for name in each.sums}
-    fates = {each.failure.key: each for each in open_sums(checked, checks)}
-    acks = {result.key: ack for result, ack in checked.gate.covered}
+    fates = {each.failure.key: each for each in own.sums}
+    uncertain = uncertain_cells(own.checked)
+    acks = {
+        result.key: f"named in the release as `{ack}`, since it reads an uncertain cell"
+        if uncertain & cells_read(result)
+        else f"acknowledged as `{ack}`"
+        for result, ack in own.checked.gate.covered
+    }
     return [
         (
             f"`{result.key.check_id}`",
@@ -186,8 +199,9 @@ def _sums(checked: CheckedEdition, checks: Mapping[CellName, SumCheck]) -> list[
             _read(result, checks),
             _done(result, fates.get(result.key), acks.get(result.key)),
         )
-        for result in checked.report.results
-        if result.severity is Severity.BLOCK and (named(result) in asked or result.key in fates)
+        for result in own.checked.report.results
+        if result.severity is Severity.BLOCK
+        and (named(result) in asked or result.key in fates or result.key in acks)
     ]
 
 
@@ -208,15 +222,17 @@ def _read(result: Result, checks: Mapping[CellName, SumCheck]) -> str:
     return ". ".join((f"as held: {len(own) - len(others)} of {len(names)}", *others))
 
 
-def _done(result: Result, fate: OpenSum | None, ack: str | None) -> str:
-    """Say what became of a sum that failed, in words."""
+def _done(result: Result, fate: OpenSum | None, covered: str | None) -> str:
+    """Say what became of a sum that failed, in words. `covered` says it of one with a record."""
     match fate:
         case Holds(why=why):
             return f"holds the edition, since {_plain(why)}"
         case CitysOwn():
             return "may take an acknowledgment"
-        case None if ack is not None:
-            return f"acknowledged as `{ack}`"
+        case ReadsUncertain():
+            return "may take a record that names it, since it reads an uncertain cell"
+        case None if covered is not None:
+            return covered
         case None:
             return "it passes now" if result.outcome is Outcome.PASS else "it lacks a value now"
         case _:

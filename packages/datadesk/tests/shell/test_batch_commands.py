@@ -27,8 +27,9 @@ from packages.datadesk.tests.shell.test_panel_commands import (
 from packages.datadesk.tests.shell.test_panel_commands import SHA as SCAN
 
 from checkedtables.cells import Amount, Reading
-from checkedtables.kinds import SourceKind
-from checkedtables.records import CellReading, ReviewedReading
+from checkedtables.checks.acks import AckKind
+from checkedtables.kinds import Grade, SourceKind
+from checkedtables.records import CellReading, PanelReading, ReviewedReading
 from checkedtables.refs import Box
 from checkedtables.words import Page, Word
 from datadesk.core.catalog import SourceCatalog
@@ -42,6 +43,7 @@ from datadesk.core.panel.reads import ANSWER_HEADER, Batch, CellName, Reader, pl
 from datadesk.core.panel.sums import HeldOperand, unread_operands
 from datadesk.core.records import RecordsFile, RepoRecords, TablePages, Turn, WordSourcePlan
 from datadesk.shell import run_batch
+from datadesk.shell.loaders.acks import load_acks
 from datadesk.shell.loaders.panel import (
     BATCH_CELLS,
     OTHER_FIGURES,
@@ -266,6 +268,39 @@ def test_what_the_check_reads_otherwise_becomes_the_third_batch(desk: Desk) -> N
         " the check does not read adopted of dept=fire as held"
     )
     assert acks.count("[[acknowledgment]]") == 2
+
+
+def test_sums_prints_the_records_of_both_kinds_and_a_line_for_each_sum_that_still_holds(
+    desk: Desk,
+) -> None:
+    desk.run()
+    desk.answer(fire_adopted="7", police_ytd_target="5")
+    desk.run()
+    fire = desk.operands()[CellName(SCAN, O2, str(key("fire")), "adopted")].cell
+    box = fire.box
+    record = PanelReading("p1", SCAN, O2, 1, box, "1", "1", Grade.UNCERTAIN, ("7",), "code")
+    cells = {
+        at: replace(cell, reading=Reading.PANEL_UNCERTAIN, review_id="p1")
+        for at, (cell, shown) in scanned_cells(desk.checked()).items()
+        if shown.name == fire.name and isinstance(cell, Amount)
+    }
+    (desk.document,) = with_cells(desk.checked(), cells).parsed
+    desk.readings = (record,)
+    holds, file = desk.run()
+    assert holds == (
+        f"holds {O2} qcmr:2007-12-31:none: departments_add_up of dept={TOTAL} in ytd_target:"
+        " the check does not read ytd_target of dept=police as held"
+    )
+    loaded = load_acks(
+        [(f"{O2}/qcmr_2007_12_31.toml", file)], ArchiveIndex((desk.document.version,))
+    )
+    assert isinstance(loaded, tuple), loaded
+    kinds = {ack.expects[0].key.column: ack.kind for ack in loaded[0].acknowledgments}
+    assert kinds == {
+        "adopted": AckKind.UNCERTAIN_READING,
+        "ytd_actual": AckKind.SOURCE_ARITHMETIC,
+    }
+    assert "adopted of dept=fire is 1, with the other candidate 7." in file
 
 
 def test_the_third_batch_names_the_build_s_record_of_the_cell_that_is_read_again(

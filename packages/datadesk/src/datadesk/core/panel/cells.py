@@ -9,6 +9,7 @@ that the panel reads.
 
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
+from datetime import date
 from decimal import Decimal
 from enum import StrEnum
 from types import MappingProxyType
@@ -25,7 +26,15 @@ from datadesk.core.checks.run import CheckedEdition, check_all, unpinned_cells
 from datadesk.core.context import ParsedDocument, RepoSnapshot
 from datadesk.core.domain import DocumentVersion
 from datadesk.core.ocr import OcrPage, ocr_pages
-from datadesk.core.panel.reads import Batch, CellName, PanelCell, plan_batches
+from datadesk.core.panel.reads import (
+    RUNS,
+    Batch,
+    Call,
+    CellName,
+    PanelCell,
+    Reader,
+    plan_batches,
+)
 from datadesk.core.records import RecordsFile, RepoRecords, Turn, records_for
 from datadesk.core.release.proof import CellAt
 from datadesk.core.tables.catalog import entry
@@ -293,6 +302,29 @@ def calls_of(
     for earlier in range(1, batch):
         first += len(plan_batches(cells_read(score, cells, earlier), run))
     return plan_batches(cells_read(score, cells, batch), run, first)
+
+
+def last_reads(
+    score: Sequence[PanelCell], cells: Sequence[BatchCell], calls: Sequence[Call]
+) -> dict[CellName, date]:
+    """Return the day of the last read of each batch cell that the panel has read.
+
+    `calls` holds the lines of ``runs.tsv``. The panel has read a cell when each reader has
+    answered for it in each run, so a batch that is drawn and not all read gives no cell.
+    """
+    taken = {(each.batch, each.run, each.reader): each.read_on for each in calls}
+    days: dict[CellName, list[date]] = {each.cell.name: [] for each in cells}
+    for run in RUNS:
+        for number in sorted({each.batch for each in cells}):
+            for call in calls_of(score, cells, number, run):
+                read_on = [
+                    taken[key] for reader in Reader if (key := (call.number, run, reader)) in taken
+                ]
+                for cell in call.cells:
+                    if cell.name in days:
+                        days[cell.name] += read_on
+    whole = len(RUNS) * len(Reader)
+    return {name: max(found) for name, found in days.items() if len(found) == whole}
 
 
 def rule_cells(edition: CheckedEdition, spec: DatasetSpec) -> tuple[PanelCell, ...]:

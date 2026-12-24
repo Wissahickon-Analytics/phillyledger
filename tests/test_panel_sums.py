@@ -27,32 +27,52 @@ from tests.test_panel_reads import (
     with_records,
 )
 from tests.test_qcmr_names import document_of, fixture_checked, repo
+from tests.test_registry_data import REPO
 
 from checkedtables.cells import Amount, Reading
-from checkedtables.checks.acks import Acknowledgment, ExpectedFailure, match_acknowledgments
+from checkedtables.checks.acks import (
+    AckKind,
+    Acknowledgment,
+    ExpectedFailure,
+    match_acknowledgments,
+)
 from checkedtables.checks.engine import Outcome
+from checkedtables.records import PanelReading
 from checkedtables.refs import Sha256
-from datadesk.core.checks.run import CheckedEdition, with_cells
+from datadesk.core.acks_migrate import render_acks
+from datadesk.core.checks.run import CheckedEdition, cells_read, uncertain_cells, with_cells
+from datadesk.core.context import RepoSnapshot
 from datadesk.core.panel.batch import decide_batch
-from datadesk.core.panel.cells import BatchCell, BatchKind, before_the_panel, scanned_cells
+from datadesk.core.panel.cells import (
+    BatchCell,
+    BatchKind,
+    before_the_panel,
+    last_reads,
+    scanned_cells,
+)
 from datadesk.core.panel.reads import CellName, PanelCell
 from datadesk.core.panel.rule import THRESHOLDS, Decided
 from datadesk.core.panel.sums import (
     CitysOwn,
     HeldOperand,
+    Holds,
+    OpenSum,
+    ReadsUncertain,
     SumCheck,
     open_sums,
     third_batch,
     unread_operands,
 )
+from datadesk.core.records import AcksFile
+from datadesk.shell.gather import ACKS_PATH
 from datadesk.shell.loaders.panel import (
     BATCH_CELLS,
     SUM_CHECKS,
     load_sum_checks,
     render_batch_cells,
 )
-from datadesk.shell.run_batch import SUMS_PROMPT
-from datadesk.shell.run_panel import decided_panel
+from datadesk.shell.run_batch import SUMS_PROMPT, open_sums_of
+from datadesk.shell.run_panel import calls_taken, decided_panel
 
 type Checks = Mapping[CellName, SumCheck]
 
@@ -132,6 +152,12 @@ def wrongly_acknowledged(editions: Iterable[CheckedEdition], checks: Checks) -> 
     return wrong
 
 
+def sums_of(own: CheckedEdition, snapshot: RepoSnapshot, checks: Checks) -> tuple[OpenSum, ...]:
+    read = last_reads([each.cell for each in score_cells()], batch_cells(), calls_taken(PANEL))
+    readings = [each for each in readings_of(snapshot) if isinstance(each, PanelReading)]
+    return open_sums(own, checks, read, {each.id: each.others for each in readings})
+
+
 def acknowledged(own: CheckedEdition, acks: list[Acknowledgment]) -> CheckedEdition:
     gate = match_acknowledgments(own.report, acks, frozenset({own.version.sha256}))
     return replace(own, gate=gate)
@@ -141,7 +167,7 @@ def test_each_acknowledgment_of_the_batch_has_every_operand_read_as_held() -> No
     assert wrongly_acknowledged(of_the_batches(fixture_checked()), sum_checks()) == []
     own = made_up().checked
     checks = made_up_checks(own)
-    sums = open_sums(own, checks)
+    sums = sums_of(own, made_up().after, checks)
     acks = [each.acknowledgment for each in sums if isinstance(each, CitysOwn)]
     assert {str(ack.expects[0].key.row) for ack in acks} == {LEASE, RENTALS}
     after = acknowledged(own, acks)
@@ -151,12 +177,41 @@ def test_each_acknowledgment_of_the_batch_has_every_operand_read_as_held() -> No
     (lease,) = [ack for ack in acks if str(ack.expects[0].key.row) == LEASE]
     otherwise = made_up_checks(own, ytd_actual="12,477,964")
     assert wrongly_acknowledged([after], otherwise) == [lease.id]
-    of_the_panel = next(
-        each for each in sums if not isinstance(each, CitysOwn) and "panel record" in each.why
-    )
+    of_the_panel = next(each for each in sums if isinstance(each, ReadsUncertain))
     pinned = ExpectedFailure.of(of_the_panel.failure)
     forced = acknowledged(own, [replace(lease, id="forced", expects=(pinned,))])
     assert wrongly_acknowledged([forced], checks) == ["forced"]
+
+
+def test_each_open_sum_of_a_made_up_batch_that_reads_an_uncertain_cell_takes_a_record() -> None:
+    own, after = made_up().checked, made_up().after
+    uncertain = uncertain_cells(own)
+    sums = sums_of(own, after, made_up_checks(own))
+    reads = {each.failure.key: bool(uncertain & cells_read(each.failure)) for each in sums}
+    assert {type(each) for each in sums} == {ReadsUncertain, CitysOwn, Holds}
+    assert all(isinstance(each, ReadsUncertain) is reads[each.failure.key] for each in sums)
+    acks = [each.acknowledgment for each in sums if not isinstance(each, Holds)]
+    assert len({each.id for each in acks}) == len(acks)
+    assert {each.kind for each in acks} == {AckKind.SOURCE_ARITHMETIC, AckKind.UNCERTAIN_READING}
+    file = AcksFile(O2, own.version.edition.stem(), tuple(acks))
+    covered = edition_of(document_of(O2, Q2), replace(after, acks=(file,)))
+    assert covered.gate.findings == ()
+    assert covered.gate.unused == covered.gate.mismatched == covered.gate.double_covered == ()
+    assert len(covered.gate.covered) == len(acks)
+    held = [each.failure.key for each in sums if isinstance(each, Holds)]
+    assert [each.key for each in covered.gate.blocking] == held
+
+
+def test_the_acknowledgments_files_of_the_batch_are_rebuilt_from_its_records_and_checks() -> None:
+    editions = [acknowledged(each, []) for each in of_the_batches(fixture_checked())]
+    held, built = {}, {}
+    for each, sums in zip(editions, open_sums_of(PANEL, repo(), editions), strict=True):
+        name = f"{each.dataset}/{each.version.edition.stem()}.toml"
+        if (path := REPO / ACKS_PATH / name).exists():
+            held[name] = path.read_text(encoding="utf-8")
+        if acks := [own.acknowledgment for own in sums if not isinstance(own, Holds)]:
+            built[name] = render_acks(acks)
+    assert held == built
 
 
 def test_the_prompt_of_the_check_is_the_one_its_file_names() -> None:

@@ -1,6 +1,7 @@
 from dataclasses import replace
 from decimal import Decimal
 
+import pytest
 from packages.datadesk.tests.core.test_panel_batch import (
     READS_ALONE,
     SHA,
@@ -12,13 +13,21 @@ from packages.datadesk.tests.core.test_panel_batch import (
     with_record,
 )
 from packages.datadesk.tests.core.test_panel_rule import reads
-from packages.datadesk.tests.core.test_panel_sums import O2, SHORT, checks_of, gated
+from packages.datadesk.tests.core.test_panel_sums import (
+    DAY,
+    O2,
+    SHORT,
+    checks_of,
+    gated,
+    with_records,
+)
 
+from checkedtables.cells import Reading
 from datadesk.core.panel.batch import decide_batch
 from datadesk.core.panel.cells import BatchKind
 from datadesk.core.panel.page import OtherFigure, PageEdition, batch_page, other_figures
 from datadesk.core.panel.reads import CellName
-from datadesk.core.panel.sums import CitysOwn, open_sums
+from datadesk.core.panel.sums import CitysOwn, ReadsUncertain, open_sums
 
 REPORT = "qcmr:2008-03-31:none"
 
@@ -57,10 +66,13 @@ def test_the_page_tells_the_grades_the_uncertain_cells_the_sums_and_the_other_fi
         own = with_record(own, decision)
     own = gated(own)
     checks = checks_of(own, police_prior_actual="4")
-    (ack,) = [each.acknowledgment for each in open_sums(own, checks) if isinstance(each, CitysOwn)]
+    sums = open_sums(own, checks, {}, {})
+    (ack,) = [each.acknowledgment for each in sums if isinstance(each, CitysOwn)]
     own = gated(own, [ack])
+    sums = open_sums(own, checks, {}, {})
     figure = OtherFigure(name_of("fire", "adopted"), Decimal(1), ((REPORT, Decimal(4)),))
-    page = batch_page([PageEdition(own, 0, {"read": ("8",)})], [*batch], [], [], checks, [figure])
+    shown = PageEdition(own, 0, {"read": ("8",)}, sums)
+    page = batch_page([shown], [*batch], [], [], checks, [figure])
     assert "| `qcmr_obligations` | `qcmr:2007-12-31:none` | 1 | 0 | 1 | 0 | 1 | 0 |" in page
     assert "Its gate does not pass, so the release adds no row of it." in page
     lines = page.splitlines()
@@ -82,10 +94,34 @@ def test_the_page_tells_the_rows_of_an_edition_that_releases_and_a_sum_that_now_
     mended = replace(mended, gate=replace(mended.gate, findings=()))
     cells = [batch_cell("police", "adopted", "10", BatchKind.DOUBTED)]
     checks = checks_of(before, police_adopted="11")
-    page = batch_page([PageEdition(mended, 3, {})], cells, [], [], checks, [])
+    page = batch_page([PageEdition(mended, 3, {}, ())], cells, [], [], checks, [])
     assert "Its gate passes, so the release adds its 3 rows." in page
     assert "held 10, read 11 | it passes now |" in page
     assert page.count("There is none.") == 2
-    assert (
-        batch_page([PageEdition(mended, 3, {})], cells, [], [], {}, []).count("There is none.") == 3
-    )
+    page = batch_page([PageEdition(mended, 3, {}, ())], cells, [], [], {}, [])
+    assert page.count("There is none.") == 3
+
+
+@pytest.mark.parametrize("records", [("police_adopted",), (f"{TOTAL}_adopted", "police_adopted")])
+def test_the_page_says_what_was_done_with_a_sum_that_reads_an_uncertain_cell(
+    records: tuple[str, ...],
+) -> None:
+    own = with_records({**SHORT, "fire": {"adopted": "0"}}, Reading.PANEL_UNCERTAIN, *records)
+    others = dict.fromkeys(records, ("14",))
+    read = {name_of(name, "adopted"): DAY for name in (TOTAL, "fire", "police")}
+    sums = open_sums(own, {}, read, others)
+    (sum_,) = sums
+    assert isinstance(sum_, ReadsUncertain)
+    covered = gated(own, [sum_.acknowledgment])
+    start = f"| `departments_add_up` | `dept={TOTAL}` | `adopted` | 1 | 2 | as held: 0 of 3 | "
+    told = {}
+    for edition_, fates in ((own, sums), (covered, open_sums(covered, {}, read, others))):
+        page = batch_page([PageEdition(edition_, 0, others, fates)], [], [], [], {}, [])
+        (line,) = [line for line in page.splitlines() if line.startswith("| `departments_add_up`")]
+        assert line.startswith(start)
+        told[edition_ is covered] = line.removeprefix(start)
+    assert told == {
+        False: "may take a record that names it, since it reads an uncertain cell |",
+        True: f"named in the release as `{sum_.acknowledgment.id}`, since it reads an uncertain"
+        " cell |",
+    }

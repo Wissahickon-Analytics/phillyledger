@@ -22,6 +22,7 @@ from datadesk.core.domain import ArchiveIndex
 from datadesk.core.panel.cells import (
     BatchCell,
     calls_of,
+    last_reads,
     panel_scans,
     record_reads,
     scanned_cells,
@@ -41,6 +42,8 @@ from datadesk.core.panel.sums import (
     CitysOwn,
     HeldOperand,
     Holds,
+    OpenSum,
+    ReadsUncertain,
     SumCheck,
     open_sums,
     third_batch,
@@ -90,7 +93,8 @@ def sums_command(
 
     Once the file is there, each number that the check reads otherwise, and each that it frees,
     goes in ``batch_cells.tsv`` as the third batch. When there is no such cell, the lines are, for
-    each edition, each sum that holds it and then the acknowledgments file of its other open sums.
+    each edition, each sum that holds it and then the acknowledgments file of its other open sums,
+    the City's own and those that read an uncertain cell alike.
 
     Raises
     ------
@@ -128,7 +132,10 @@ def sums_command(
         ).items()
     }
     if not third:
-        return tuple(line for edition in editions for line in _fates(edition, checks))
+        sums = open_sums_of(panel, repo, editions)
+        return tuple(
+            line for own, each in zip(editions, sums, strict=True) for line in _fates(own, each)
+        )
     notes = [note for file in repo.records.files for note in file.notes]
     reports = other_reports(checked, notes, frozenset(cell.name for cell in third))
     number = max(each.batch for each in cells) + 1
@@ -172,14 +179,14 @@ def piece_page(panel: Path, repo: RepoSnapshot, checked: Sequence[CheckedEdition
     `checked` need hold only the editions that print a cell of the batch.
     """
     score, cells = panel_cells(panel)
-    readings = [reading for file in repo.records.files for reading in file.readings]
-    others = {each.id: each.others for each in readings if isinstance(each, PanelReading)}
     notes = [note for file in repo.records.files for note in file.notes]
+    others = _others(repo)
+    of_the_batch = _of_the_batch(checked, cells)
     editions = []
-    for each in _of_the_batch(checked, cells):
+    for each, sums in zip(of_the_batch, open_sums_of(panel, repo, of_the_batch), strict=True):
         spec = repo.catalog.dataset(each.dataset)
         rows = len(edition_rows(each, spec, notes)) if each.gate.passed else 0
-        editions.append(PageEdition(each, rows, others))
+        editions.append(PageEdition(each, rows, others, sums))
     figures = loaded(load_other_figures((panel / OTHER_FIGURES).read_text(encoding="utf-8")))
     own = [each for each in cells if each.batch >= _SECOND_BATCH]
     asked = [
@@ -189,6 +196,28 @@ def piece_page(panel: Path, repo: RepoSnapshot, checked: Sequence[CheckedEdition
         for call in calls_of([each.cell for each in score], cells, number, run)
     ]
     return batch_page(editions, own, asked, calls_taken(panel), _sum_checks(panel), figures)
+
+
+def open_sums_of(
+    panel: Path, repo: RepoSnapshot, editions: Sequence[CheckedEdition]
+) -> list[tuple[OpenSum, ...]]:
+    """Return what `open_sums` says of each edition, from the files under `panel` and the records.
+
+    Raises
+    ------
+    PanelStopped
+        When a file of the panel cannot be read.
+    """
+    score, cells = panel_cells(panel)
+    read = last_reads([each.cell for each in score], cells, calls_taken(panel))
+    checks, others = _sum_checks(panel), _others(repo)
+    return [open_sums(each, checks, read, others) for each in editions]
+
+
+def _others(repo: RepoSnapshot) -> dict[str, tuple[str, ...]]:
+    """Return the other candidates of each panel record, by its id."""
+    readings = [reading for file in repo.records.files for reading in file.readings]
+    return {each.id: each.others for each in readings if isinstance(each, PanelReading)}
 
 
 def _of_the_batch(
@@ -279,14 +308,13 @@ def _collected(
     return found
 
 
-def _fates(edition: CheckedEdition, checks: Mapping[CellName, SumCheck]) -> list[str]:
+def _fates(edition: CheckedEdition, sums: Sequence[OpenSum]) -> list[str]:
     """Return the acknowledgments file of an edition, and a line for each sum that holds it."""
-    sums = open_sums(edition, checks)
     key = edition.version.edition
     acks, holds = [], []
     for each in sums:
         match each:
-            case CitysOwn(acknowledgment=ack):
+            case CitysOwn(acknowledgment=ack) | ReadsUncertain(acknowledgment=ack):
                 acks.append(ack)
             case Holds(failure=failure, why=why):
                 holds.append(f"holds {edition.dataset} {key.id()}: {named(failure)}: {why}")
