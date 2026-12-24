@@ -8,12 +8,16 @@ sets its state here. The owner changes the order by editing this file, or by tel
 The order below is the hub's proposal of December 22, 2026. He lands it with the pull request
 that adds this file, and he has not been asked about it piece by piece.
 
+Pieces 3 and 4 were first cut by the kind of work, the numbers that the panel reads and then the
+rest, across all three tables that were held. The plan of piece 3 cuts them by report
+(`docs/plans/panel-fy2008.md`, "The cut").
+
 | # | Piece | Plan | State |
 |---|---|---|---|
 | 1 | Table O-3 of FY2008 Q1: the 45 blank cells he signed | `docs/plans/fy2008-q1-o3-cells.md` | landed, release `2026.12.25` |
 | 2 | The panel reading of design section 16.6: the readers, the read files, the classifier as a `datadesk` command, the rule, the grades in the release and the scores | `docs/plans/panel-readings.md` | landed, release `2026.12.26` |
-| 3 | What the panel can settle in the FY2008 scans: the numbers behind the sums that fail in the three gates decision 48 still holds | not written | not planned |
-| 4 | What else holds those three gates, which the panel does not read: the rows of Table O-2 of FY2008 Q1 that do not bind, its eight blank cells of `Information Mayors Office`, and the headings of FY2008 Q2 that OCR misread (`docs/plan-notes.md`) | not written | not planned |
+| 3 | Tables O-2 and O-3 of FY2008 Q2: the headings that OCR misread and every number that the panel reads | `docs/plans/panel-fy2008.md` | in review, pull requests 128, 129 and the third |
+| 4 | Table O-2 of FY2008 Q1, the last gate that decision 48 holds: the seven shaded rows that do not bind, its eight blank cells of `Information Mayors Office` and the 261 cells for the panel (`docs/plans/panel-fy2008.md`, "The cut", and `docs/plan-notes.md`) | not written | not planned |
 | 5 | The FY2007 reports (decision 43) | not written | not planned |
 | 6 | Step 9, monthly City and School collections | `docs/plans/step-09.md`, not written | not started |
 | 7 | Step 10 | `docs/plans/step-10.md`, not written | not started |

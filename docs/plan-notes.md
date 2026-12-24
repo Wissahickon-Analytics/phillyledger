@@ -676,8 +676,9 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
   2026, S8-J, decision 48. Updated December 21, 2026, decision 50). It needs a plan of its own.
   The owner agreed to start S8-J with these five gates held, and the hub recommended reading the
   two scans in a piece of their own afterward. The two cash gates pass with the readings he signed
-  (`docs/plans/fy2008-cash.md`), so three are held. What stops each, from the lead's `datadesk
-  check` at `ee11d47`:
+  (`docs/plans/fy2008-cash.md`), and the two gates of FY2008 Q2 pass with the panel's records
+  (`docs/plans/panel-fy2008.md`). So Table O-2 of FY2008 Q1 alone is held. What stopped each of the
+  three, from the lead's `datadesk check` at `ee11d47`:
   - `qcmr_obligations` of FY2008 Q1. Its three failures are acknowledged. 11 `missing_row`
     findings: Historical Commission, Human Services and its five lines, Managing Director (MDO),
     Office of Supportive Housing, Police and Public Property. 10 `unknown_row` findings on pages

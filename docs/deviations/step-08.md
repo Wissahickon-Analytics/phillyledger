@@ -2160,6 +2160,44 @@ clauses of section 16.6 are as they were. Each entry but 195 is a choice that th
     rule before this decision. It now holds the `proven` and the `agreed` ones, and another test
     holds the uncertain ones to the new rule. Sections 2.1, 3.2, 4.2, 8.3, 8.4, 9 and 16.6.
 
+210. **The panel reads five sure numbers that the check read as held.** The message above the
+    question of decision 57 told the owner that the sums point to five sure numbers, and that the
+    panel would read all five again. The check of shape 6 then read each as the tables held it, so
+    its rule alone sent none of them on. `is_told_of` names the five, and batch 3 holds them as
+    `doubted`. They were named after the reads of batch 2 and the answers of the check had been
+    seen. The panel gave each another number, all `uncertain`. A model's read gave four of the
+    numbers. The digit classifier gave the fifth, Records' year-to-date actual, with 6 of its 9
+    votes. Sections 4.2 and 16.6.
+
+211. **Batch 3 is 50 cells, and it let 8 of the 23 failing sums pass.** 34 are sure numbers in
+    doubt, 29 that the check read otherwise and the five of entry 210, and 16 are cells that they
+    free. 16 of the 50 took a record: the five changed their number and the other 11 did not. No
+    number of batch 2 changed when the two were decided as one. 59 of its cells rose from
+    `uncertain`, 36 to `proven` and 23 to `agreed`. The 15 sums that still fail, 2 in Table O-2 and
+    13 in Table O-3, each read an `uncertain` cell and take a record of entry 209. None is the
+    City's own by the check. Section 16.6.
+
+212. **An operand that is a score cell counts as read by the panel** (`82b9c4c`). `last_reads` gave
+    no day to a score cell, so an operand that the check read otherwise and that the panel had read
+    in batch 1 held its edition. 13 such operands held 7 of the 15 sums, though the panel had read
+    each six times. The owner's words are "after the re-read", and the narrower condition came from
+    the root's brief. The root made the change after it had seen the result. Section 16.6.
+
+213. **Batch 3 also holds a freed cell that the panel has read.** Clause 1 of section 16.6 gives the
+    rule each number under the floor that no exact sum pins. `third_batch` left such a cell out when
+    it was a score cell, since it had reads. Revenue's year-to-date variance of class 100, 213,381
+    at 82.6, then had no proof and no grade, and `unpinned_value` stopped the gate of Table O-3. The
+    change was made after that result was seen, since the gate stopped on that one cell. It adds
+    seven cells to batch 3 and asks no reader for one again. Six keep the scan's number with no
+    record. Revenue's takes a record, `uncertain`, with the number it had. No other record changed.
+    Sections 4.2 and 16.6.
+
+214. **The test of the City's own sums leaves out the records of uncertain readings.**
+    `test_each_acknowledgment_of_the_batch_has_every_operand_read_as_held` asked that no operand of
+    any acknowledged sum have a panel record. Entry 209 lets a sum that reads an uncertain cell take
+    a record of its own kind, so the test now skips that kind alone. A new plant gives each such
+    record the City's kind, and the test refuses every one. Section 16.6.
+
 ### The proposed corrections, and the null readings that name a number
 
 Pull requests 112 and 113 propose 51 values. Each of the 51 cells held a null reading at

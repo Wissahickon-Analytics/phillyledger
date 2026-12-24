@@ -13,7 +13,7 @@ Every session reads this file first, so it stays short.
 | 5 | QCMR positions parser, registry, row schemas, column vocabulary | check passed | `step-05/a-raised-marks`, `step-05/b-cut`, `step-05/c-rows`, `step-05/d-registry`, `step-05/e-positions`, `step-05/f-vocabulary` | November 28, 2026, head `6848f2e`, run 46194041311 |
 | 6 | Checks, gate and release for positions (first release-quality dataset) | check passed; the store's contract suite ran on the release bucket on December 1, 2026, and release `2026.12.02` was published on December 2, 2026 | `step-06/a-check-dsl`, `step-06/b-engine`, `step-06/c-gate`, `step-06/d-check-all`, `step-06/e-release-rows`, `step-06/f-files`, `step-06/g-names`, `step-06/h-plan`, `step-06/i-release`, `step-06/j-cleanup` | December 2, 2026, head `b10dd07`, run 47025122204 |
 | 7 | Older QCMR positions | check passed; release `2026.12.11` was published on December 11, 2026, release `2026.12.12`, which adds FY2008 Q2, on December 12, 2026, and release `2026.12.15`, which gives its 40 blank cells their values, on December 15, 2026 | `step-07/a-archive`, `step-07/b-reader`, `step-07/c-text-editions`, `step-07/d-ocr`, `step-07/e-ocr-pages`, `step-07/f-scans`, `step-07/g-acks`, `step-07/h-names`, `step-07/i-release` | December 11, 2026, head `dafef61`, run 48902311527 |
-| 8 | Cash, O-2, O-3, `suggest` | check passed, without the two parts that decision 43 moves to the FY2007 reports and with the five FY2008 gates that decision 48 held, of which three still stop (Table O-2 of FY2008 Q1 and Q2, Table O-3 of FY2008 Q2); the stack landed on December 21, 2026, and release `2026.12.21`, the first with the three tables, was published the same day | `step-08/a-checks`, `step-08/b-obligations`, `step-08/c-personal-services`, `step-08/d-cash`, `step-08/e-series`, `step-08/f-ocr`, `step-08/g-scans`, `step-08/h-scans-o3`, `step-08/h2-fy2010-q4-cash`, `step-08/i-names`, `step-08/j-release`, `step-08/n-fy2008-cash`, `step-08/o-untested-readings`, `step-08/p-o3-fy2008-q1` | December 20, 2026, head `7b83101`, run 50720274371 |
+| 8 | Cash, O-2, O-3, `suggest` | check passed, without the two parts that decision 43 moves to the FY2007 reports and with the five FY2008 gates that decision 48 held, of which one still stops (Table O-2 of FY2008 Q1); the stack landed on December 21, 2026, and release `2026.12.21`, the first with the three tables, was published the same day | `step-08/a-checks`, `step-08/b-obligations`, `step-08/c-personal-services`, `step-08/d-cash`, `step-08/e-series`, `step-08/f-ocr`, `step-08/g-scans`, `step-08/h-scans-o3`, `step-08/h2-fy2010-q4-cash`, `step-08/i-names`, `step-08/j-release`, `step-08/n-fy2008-cash`, `step-08/o-untested-readings`, `step-08/p-o3-fy2008-q1` | December 20, 2026, head `7b83101`, run 50720274371 |
 | 9 | Monthly City and School collections | not started | | |
 | 10 | Five tax families | not started | | |
 | 11 | Budget in Brief | not passed; one of its four tables, the obligation history, is in release `2026.12.14`, published on December 14, 2026 (`docs/plans/bib-obligation-history.md`) | | |
@@ -567,7 +567,7 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   `ddc0d983`, and the seven earlier releases stay. The nine files of P-1, Table O-2 and the Budget
   in Brief are the bytes of `2026.12.22`. `qcmr_cash` holds 76 editions in 49,499 rows, 683 of
   them in each new edition. 166 of the 167 signed cells are published as signed, with the scan's
-  text beside each. The other is P09, whose table is still held. The two changed values are P42,
+  text beside each. The other is P09, whose table was held. The two changed values are P42,
   20,477,836, and P44, 110,066, in Table O-3. The release leaves out three gates: Table O-2 of
   FY2008 Q1 and Q2, and Table O-3 of FY2008 Q2.
 - **Release `2026.12.24`** (December 22, 2026), the first that holds readings no sum can test. The
@@ -819,7 +819,7 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   print it. Textract's misreadings of the metric labels on FY2008 Q2 and FY2014 Q2 are further
   labels of every block, FY2008 Q1's title reads `30.` as `30,`, and FY2013 Q1's Non-Rep/Exempt
   Compensation Package is a block of Class 100 Total alone that TOTAL GENERAL FUND adds, a call
-  the owner may overturn. All 26 scans build Table O-3, and FY2008 Q2 alone still stops on its
+  the owner may overturn. All 26 scans build Table O-3, and FY2008 Q2 alone stopped on its
   words: `FY 08` for `FY 06` over a prior year on pages 26, 27 and 31. Fourteen word fixtures of
   FY2013 Q1 are in, written on purpose. The 50 text editions parse to the same rows, cells and
   findings as at `d5d8349`. No gate of the 26 passes, since no reading is written yet.
@@ -831,8 +831,8 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   each cell they could not settle. The records hold 1,173 readings, 80 null readings and 29
   `BLANK_CELL` notes of Table O-3, and 430 cells take no record, since a passing exact check
   pins Textract's value. No correction is written. 64 failures of the City's own sums take
-  acknowledgments, reviewed by S8-H, and the gates of all 25 pass. FY2008 Q2 still stops on
-  `FY 08` over a prior year and holds no O-3 record. A number read with a point in a comma's
+  acknowledgments, reviewed by S8-H, and the gates of all 25 pass. FY2008 Q2 stopped on
+  `FY 08` over a prior year and held no O-3 record. A number read with a point in a comma's
   place is a null reading, and the acknowledgments are a call of the build; both are the
   owner's to overturn. 25 null readings name a number that a check proves, which the pull
   request lists as corrections he may make. `docs/deviations/step-08.md` lists each change. No
@@ -909,9 +909,9 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   `unchecked`. Three cash cells of FY2008 take one: Materials, Equipment in July of Q1 publishes
   5.8, and in May of Q2 Other Governments-PICA publishes 27.6 and Locally Generated Non-tax 17.6.
   Release `2026.12.24` holds them. 320 of the 323 gates pass, as before, and a pinned
-  sha256 holds what each of the three that stop prints: `HELD_GATES` in
-  `tests/test_obligations_checks.py` for Table O-2 and `O3_HELD_GATE` in
-  `tests/test_held_reports.py` for Table O-3. The plan of a held gate moves its own pin. Counted as
+  sha256 holds what each of the three that stopped prints: `FY2008_GATES` in
+  `tests/test_obligations_checks.py` for Table O-2 and `O3_GATE` in
+  `tests/test_held_reports.py` for Table O-3. The plan of each gate moves its own pin. Counted as
   design section 12 counts, `core/checks/run.py` holds 447 lines (150, from 377), the kit's
   `records.py` 278 (210, from 250), `core/release/plan.py` 347 (210, from 336) and
   `shell/loaders/records.py` 291 (97, from 266). The kit size report prints 3,453 lines, from
@@ -932,3 +932,18 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   cells take `[[panel]]` records, each `uncertain`, so no cash table holds a null reading. He
   approved `docs/evidence/panel/scores.md` on December 23, 2026 (decision 55), and release
   `2026.12.26` publishes the three values.
+- **Tables O-2 and O-3 of FY2008 Q2** (December 24, 2026, `panel-fy2008/b-shape`,
+  `panel-fy2008/c-reads` and `panel-fy2008/d-records`, `docs/plans/panel-fy2008.md`). Both gates
+  pass, so 322 of the index's 323 pass and Table O-2 of FY2008 Q1 alone stops. Four notes give the
+  words of the headings that OCR misread. The panel read 855 cells for this piece, and its records
+  hold 250 cells of Table O-2 and 568 of Table O-3. 15 `BLOCK` sums still fail, 2 in Table O-2 and
+  13 in Table O-3. Each reads an `uncertain` cell, so the release names it with its residual
+  (decision 57). `docs/evidence/panel/batch_2.md` is the page of the piece, which the owner reads.
+  What the next panel piece needs to know:
+  - `datadesk panel sums` runs three times in a piece: to draw the operands, to take the logs and
+    write the next batch, and to print the acknowledgments once the next batch has its records.
+    `panel decide` and this last run print files that go in by hand, byte for byte.
+  - The third batch is decided with the second, from the checkout as it stood before both. So a
+    change to either prints every record of both again.
+  - A run of `datadesk panel decide` or `datadesk panel sums` parses all 95 files and takes four to
+    six minutes.
