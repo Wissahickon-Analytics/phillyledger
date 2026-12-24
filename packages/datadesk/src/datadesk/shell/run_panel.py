@@ -38,6 +38,7 @@ from datadesk.core.context import ParsedDocument, Refused, RepoSnapshot, Waiting
 from datadesk.core.domain import ArchiveIndex
 from datadesk.core.fetch import pdf_key
 from datadesk.core.ocr import OCR_DPI
+from datadesk.core.panel.batch import DecidedBatch, decide_batch
 from datadesk.core.panel.cells import (
     BatchCell,
     PageAt,
@@ -79,9 +80,7 @@ from datadesk.core.panel.reads import (
 from datadesk.core.panel.rule import (
     THRESHOLDS,
     CellReads,
-    Decision,
     ModelRun,
-    decide_cells,
     render_panel,
 )
 from datadesk.core.panel.score import ReadCell, choose_thresholds, count_grade, score_page
@@ -433,25 +432,50 @@ def _text_of(path: Path) -> str:
     return path.read_text(encoding="utf-8") if path.exists() else ""
 
 
-def decided_panel(
-    panel: Path, checked: Sequence[CheckedEdition], repo: RepoSnapshot
-) -> tuple[tuple[ReadCell, ...], tuple[Decision, ...]]:
-    """Return each scored cell with its reads, and the first batch as the rule decides it.
-
-    `checked` holds every edition as it stood before the first batch, and `repo` that checkout,
-    since any edition may print a figure of the batch.
+def scored_cells(panel: Path) -> tuple[ReadCell, ...]:
+    """Return each scored cell with its reads.
 
     Raises
     ------
     PanelStopped
         When a file of the panel cannot be read, or `panel_reads` finds a read missing.
     """
-    score, cells = _cells(panel)
-    first = tuple(each.cell for each in cells if each.batch == 1)
-    reads = panel_reads(panel, (*(each.cell for each in score), *first))
-    notes = tuple(note for file in repo.records.files for note in file.notes)
-    batch = decide_cells(checked, notes, {cell: reads[cell] for cell in first}, THRESHOLDS)
-    return tuple(ReadCell(each, reads[each.cell]) for each in score), batch
+    score, _ = _cells(panel)
+    reads = panel_reads(panel, [each.cell for each in score])
+    return tuple(ReadCell(each, reads[each.cell]) for each in score)
+
+
+def decided_panel(
+    panel: Path, checked: Sequence[CheckedEdition], batch: int
+) -> tuple[tuple[CheckedEdition, DecidedBatch], ...]:
+    """Return each edition that prints a cell of a batch, with what the rule gives those cells.
+
+    `checked` holds each such edition as it stood before the batch, as `before_the_panel` gives the
+    checkout. The other reports of a cell come from its line of ``batch_cells.tsv``, so no other
+    edition is asked for.
+
+    Raises
+    ------
+    PanelStopped
+        When a file of the panel cannot be read, or `panel_reads` finds a read missing.
+    """
+    own = [each for each in _cells(panel)[1] if each.batch == batch]
+    reads = panel_reads(panel, [each.cell for each in own])
+    found = []
+    for edition in checked:
+        tables = {
+            (table.doc_sha256, str(table.id))
+            for document in edition.parsed
+            for table in document.tables
+        }
+        printed = {
+            each: reads[each.cell]
+            for each in own
+            if (each.cell.name.doc_sha256, each.cell.name.table) in tables
+        }
+        if printed:
+            found.append((edition, decide_batch(edition, printed, THRESHOLDS)))
+    return tuple(found)
 
 
 def score_command(deps: Deps, repo: RepoSnapshot, root: Path) -> str:
@@ -460,15 +484,18 @@ def score_command(deps: Deps, repo: RepoSnapshot, root: Path) -> str:
     Raises
     ------
     PanelStopped
-        When `decided_panel` stops, or when the thresholds that the setting half picks are not
-        `THRESHOLDS`, since the page would then score another rule than the one that decides.
+        When a file of the panel cannot be read or lacks a read, or when the thresholds that the
+        setting half picks are not `THRESHOLDS`, since the page would then score another rule than
+        the one that decides.
     """
     panel = root / PANEL_PATH
     _refuse_a_missing_file(panel)
     clauses = panel_clauses(root)
-    repo = before_the_panel(repo, _cells(panel)[1], 1)
-    cells, batch = decided_panel(panel, check_all(run_parse(deps, repo), repo), repo)
+    cells = scored_cells(panel)
     _refuse_another_pick(cells)
+    repo = before_the_panel(repo, _cells(panel)[1], 1)
+    first = decided_panel(panel, check_all(run_parse(deps, repo), repo), 1)
+    batch = [decision for _, decided in first for decision in decided.decisions]
     return score_page(cells, batch, repo.records, clauses)
 
 
@@ -535,7 +562,7 @@ def _refuse_another_pick(cells: Sequence[ReadCell]) -> None:
 
 
 def decide_command(deps: Deps, repo: RepoSnapshot, root: Path) -> str:
-    """Return the record of each cell of the first batch that has a candidate, and write no file.
+    """Return the record of each cell of the last batch that is the rule's, and write no file.
 
     A cell that has taken its value from a record of the owner's since the batch was drawn gets
     none (clause 9 of section 16.6).
@@ -553,14 +580,22 @@ def decide_command(deps: Deps, repo: RepoSnapshot, root: Path) -> str:
         for reading in file.readings
         if reading.reading is not None and not isinstance(reading, PanelReading)
     ]
-    repo = before_the_panel(repo, _cells(panel)[1], 1)
-    _, batch = decided_panel(panel, check_all(run_parse(deps, repo), repo), repo)
+    cells = _cells(panel)[1]
+    last = max(each.batch for each in cells)
+    repo = before_the_panel(repo, cells, last)
+    decided = [
+        each for _, each in decided_panel(panel, check_all(run_parse(deps, repo), repo), last)
+    ]
     unsigned = [
-        each for each in batch if not any(record_reads(reading, each.cell) for reading in signed)
+        each
+        for batch in decided
+        for each in batch.decisions
+        if not any(record_reads(reading, each.cell) for reading in signed)
     ]
     readings = [reading for file in repo.records.files for reading in file.readings]
     stems = {version.sha256: version.edition.stem() for version in repo.index.versions}
-    return render_panel(unsigned, readings, stems)
+    doubts = {name: why for batch in decided for name, why in batch.doubts.items()}
+    return render_panel(unsigned, readings, stems, doubts)
 
 
 def _refuse_a_missing_file(panel: Path) -> None:

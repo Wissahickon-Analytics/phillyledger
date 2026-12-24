@@ -22,6 +22,7 @@ from tests.test_panel_reads import (
     FIRST_BATCH,
     PANEL,
     batch_cells,
+    cells_of_the_first_batch,
     first_batch,
     score_cells,
     told,
@@ -59,6 +60,7 @@ from datadesk.shell.loaders.panel import (
     READS,
     SCORE_CELLS,
     SCORES,
+    load_reads,
     render_ink_reads,
     render_reads,
 )
@@ -114,6 +116,7 @@ def checkout(root: Path) -> Path:
     for path in (DESIGN_PATH, *(f"{PANEL_PATH}/{name}" for name in CELL_FILES)):
         (root / path).parent.mkdir(parents=True, exist_ok=True)
         (root / path).write_bytes((REPO / path).read_bytes())
+    (root / PANEL_PATH / BATCH_CELLS).write_text(cells_of_the_first_batch(), encoding="utf-8")
     return root
 
 
@@ -193,7 +196,7 @@ def panel_records(snapshot: RepoSnapshot) -> dict[str, PanelReading]:
         reading.id: reading
         for file in snapshot.records.files
         for reading in file.readings
-        if isinstance(reading, PanelReading)
+        if isinstance(reading, PanelReading) and reading.id.startswith(Q1)
     }
 
 
@@ -576,29 +579,53 @@ def records_that_differ(held: Iterable[Record], ruled: Iterable[Record]) -> dict
     }
 
 
-def held_records(root: Path) -> list[Record]:
+KINDS = ("panel", "reading")
+
+
+def held_records(root: Path, kind: str = "panel") -> list[Record]:
     return [
         record
         for path in sorted((root / RECORDS_PATH).rglob("*.toml"))
-        for record in loads(path.read_text(encoding="utf-8")).get("panel", [])
+        for record in loads(path.read_text(encoding="utf-8")).get(kind, [])
     ]
+
+
+def batches_with_reads() -> tuple[int, ...]:
+    text = (PANEL / READS[Reader.ASTRA]).read_text(encoding="utf-8")
+    read = load_reads(Reader.ASTRA, text, None)
+    assert isinstance(read, tuple)
+    lacking = {each.cell.name for each in batch_cells()} - {each.cell for each in read}
+    waits = {each.batch for each in batch_cells() if each.cell.name in lacking}
+    return tuple(sorted({each.batch for each in batch_cells()} - waits))
+
+
+def rule_s_records(number: int) -> dict[str, list[Record]]:
+    snapshot = unread_repo(number)
+    decided = [each for _, each in decided_panel(PANEL, unread_checked(number), number)]
+    readings = [
+        replace(each, reason="The reason of a null reading.") if each.reading is None else each
+        for file in snapshot.records.files
+        for each in file.readings
+    ]
+    stems = {version.sha256: version.edition.stem() for version in snapshot.index.versions}
+    doubts = {name: why for each in decided for name, why in each.doubts.items()}
+    decisions = [decision for each in decided for decision in each.decisions]
+    return loads(render_panel(decisions, readings, stems, doubts))
 
 
 def test_the_panel_records_are_the_rule_s_and_no_other() -> None:
-    _, batch = decided_panel(PANEL, unread_checked(), unread_repo())
-    readings = [
-        replace(each, reason="The reason of a null reading.") if each.reading is None else each
-        for file in unread_repo().records.files
-        for each in file.readings
-    ]
-    ruled = loads(render_panel(batch, readings, {}))["panel"]
-    assert records_that_differ(held_records(REPO), ruled) == {}
+    ruled = [rule_s_records(number) for number in batches_with_reads()]
+    panel, blank = ([one for each in ruled for one in each.get(kind, [])] for kind in KINDS)
+    assert records_that_differ(held_records(REPO), panel) == {}
     assert held_records(REPO)
+    brought = {str(each["id"]) for each in blank}
+    held = [each for each in held_records(REPO, "reading") if each["id"] in brought]
+    assert records_that_differ(held, blank) == {}
 
 
 def test_each_field_of_a_panel_record_is_told_from_the_rule_s(panel_root: Path) -> None:
     ruled = loads(decide_command(NO_STORE, snapshot_of(panel_root), panel_root))["panel"]
-    held = held_records(panel_root)
+    held = [each for each in held_records(panel_root) if str(each["id"]).startswith(Q1)]
     assert records_that_differ(held, ruled) == {}
     assert records_that_differ(held[1:], ruled) == {held[0]["id"]: list(held[0])}
     for field in held[0]:
@@ -640,7 +667,7 @@ def assert_three_values_change_and_no_key(
 
 
 def test_the_first_batch_changes_three_values_and_no_key(tmp_path: Path) -> None:
-    decided_panel(PANEL, unread_checked(), unread_repo())
+    decided_panel(PANEL, unread_checked(), 1)
     shutil.copytree(REPO / DATA, tmp_path / DATA)
     shutil.copytree(PANEL, tmp_path / PANEL_PATH)
     after = cash_rows(planned_from(tmp_path))
@@ -659,7 +686,7 @@ def test_a_made_up_first_batch_changes_three_values_and_no_key(panel_root: Path)
 
 def put_the_nulls_back(root: Path) -> None:
     blocks = {}
-    for record in held_records(root):
+    for record in loads((root / CASH_FILE).read_text(encoding="utf-8")).get("panel", []):
         lines = block_of(root, str(record["id"])).splitlines()
         dropped = {"reading", "grade", "others"}
         kept = [line for line in lines[1:] if line.partition(" = ")[0] not in dropped]

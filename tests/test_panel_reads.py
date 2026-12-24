@@ -154,6 +154,11 @@ def batch_cells() -> tuple[BatchCell, ...]:
     return found
 
 
+def cells_of_the_first_batch() -> str:
+    header, *lines = (PANEL / BATCH_CELLS).read_text(encoding="utf-8").splitlines(keepends=True)
+    return "".join((header, *(line for line in lines if line.startswith("1\t"))))
+
+
 def batch(number: int) -> tuple[BatchCell, ...]:
     return tuple(each for each in batch_cells() if each.batch == number)
 
@@ -406,11 +411,13 @@ def test_each_cell_of_the_second_batch_has_a_record_s_id_of_its_own() -> None:
     stems = {version.sha256: version.edition.stem() for version in repo().index.versions}
     cells = [each.cell for each in batch(2)]
     nulls = [each for each in readings_of(unread_repo(2)) if each.reading is None]
-    written = loads(render_panel([NoCandidate(cell, blank) for cell in cells], nulls, stems))
+    written = loads(render_panel([NoCandidate(cell, blank) for cell in cells], nulls, stems, {}))
     records = [str(record["id"]) for record in written["reading"]]
     assert len(set(records)) == len(records) == len([each for each in batch(2) if not each.before])
     assert held.isdisjoint(records)
-    named = loads(render_panel([NoCandidate(cell, blank) for cell in cells], [], stems))["reading"]
+    named = loads(render_panel([NoCandidate(cell, blank) for cell in cells], [], stems, {}))[
+        "reading"
+    ]
     given = {str(record["id"]) for record in named}
     assert {each.before for each in batch(2) if each.before} <= given
 

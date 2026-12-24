@@ -38,7 +38,7 @@ from datadesk.core.checks.run import (
 )
 from datadesk.core.checks.series import fixed_cells
 from datadesk.core.measures import Subject
-from datadesk.core.panel.cells import column_of, record_reads
+from datadesk.core.panel.cells import record_reads
 from datadesk.core.panel.ink import VOTERS, GlyphVotes, is_digit_glyph, number_in, render_votes
 from datadesk.core.panel.reads import (
     MOST_OPEN,
@@ -504,53 +504,11 @@ def digits_of(value: Decimal) -> str:
     return "".join(glyph for glyph in f"{value:f}" if glyph.isdigit())
 
 
-def decide_cells(
-    checked: Sequence[CheckedEdition],
-    notes: Sequence[EditionNote],
-    cells: Mapping[PanelCell, CellReads],
-    thresholds: Thresholds,
-) -> tuple[Decision, ...]:
-    """Decide each cell with the sums and the other reports of the checked editions.
-
-    Parameters
-    ----------
-    checked : Sequence[CheckedEdition]
-        Every edition that `check_all` gives, those that print none of the cells included, since
-        they are the other reports.
-
-    Returns
-    -------
-    tuple[Decision, ...]
-        One for each cell, in the order of `cells`.
-
-    Raises
-    ------
-    KeyError
-        When no edition of `checked` prints a cell.
-    """
-    reports = other_reports(checked, notes, frozenset(cell.name for cell in cells))
-    decided: dict[PanelCell, Decision] = {}
-    for edition in checked:
-        tables = {
-            (table.doc_sha256, str(table.id)): table.id
-            for document in edition.parsed
-            for table in document.tables
-        }
-        own = [each for each in cells if (each.name.doc_sha256, each.name.table) in tables]
-        if not own:
-            continue
-        sums = sums_of(edition)
-        for cell in own:
-            name, reads = cell.name, cells[cell]
-            at = (tables[name.doc_sha256, name.table], RowKey.parse(name.row_key), name.column)
-            found = candidates(glyphs_of(cell, reads, thresholds.ink), column_of(name))
-            results = try_candidates(sums, at, found)
-            decided[cell] = decide(cell, reads, results, reports[name], thresholds)
-    return tuple(decided[cell] for cell in cells)
-
-
 def render_panel(
-    decisions: Sequence[Decision], readings: Sequence[CellReading], stems: Mapping[Sha256, str]
+    decisions: Sequence[Decision],
+    readings: Sequence[CellReading],
+    stems: Mapping[Sha256, str],
+    doubts: Mapping[CellName, str],
 ) -> str:
     """Write the record of each cell of a batch, as TOML.
 
@@ -562,6 +520,9 @@ def render_panel(
     ----------
     stems : Mapping[Sha256, str]
         The stem of each file's edition, as ``qcmr_2007_12_31``, which opens a new record's id.
+    doubts : Mapping[CellName, str]
+        Why a number that the scan read is in doubt, as `decide_batch` says it. It opens the reason
+        of that cell's record.
 
     Raises
     ------
@@ -586,6 +547,7 @@ def render_panel(
         match own:
             case Decided():
                 value, *others = [str(each.candidate.value) for each in own.ranked]
+                reason = f"{doubts.get(name, '')} {write_reason(own)}".lstrip()
                 lines = [
                     "[[panel]]",
                     *lines,
@@ -593,7 +555,7 @@ def render_panel(
                     f"reading = {dumps(value)}",
                     f"grade = {dumps(own.grade)}",
                     f"others = {dumps(others)}",
-                    f"reason = {dumps(write_reason(own))}",
+                    f"reason = {dumps(reason)}",
                 ]
             case NoCandidate():
                 if held:
