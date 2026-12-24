@@ -1249,6 +1249,9 @@ class AckKind(StrEnum):
     SOURCE_TYPO = "source_typo"               # one printed cell blank, repeated or misplaced
     SOURCE_OMISSION = "source_omission"       # the total leaves out a printed row
     LAYOUT_EXCEPTION = "layout_exception"     # the relation does not hold by design in this edition
+    UNCERTAIN_READING = "uncertain_reading"   # it reads a number whose reading is uncertain, so a
+                                              # misreading or the source may be the reason
+                                              # (decision 57)
 
 
 @dataclass(frozen=True, slots=True)
@@ -1305,8 +1308,10 @@ class Gate:
                     or self.double_covered or self.refused)
 ```
 
-There is no `AckKind` for extraction errors. An extraction error is fixed by a word source or a
-reviewed reading, never by acknowledging arithmetic (MSCH-Q27, MSCH-Q28).
+The first four kinds say that the failure is the source's, and none of them covers an extraction
+error. An extraction error is fixed by a word source or a reviewed reading, never by acknowledging
+arithmetic (MSCH-Q27, MSCH-Q28). `UNCERTAIN_READING` covers a failure that may be either, and its
+record says so (decision 57).
 
 ### 2.2 `datadesk.core` types
 
@@ -6798,7 +6803,7 @@ def test_closed_lists_are_pinned() -> None:
                                                       "Has", "Except"]
     assert [d.value for d in Density] == ["dense", "sparse"]            # step 8, S8-A
     assert [k.value for k in AckKind] == ["source_arithmetic", "source_typo", "source_omission",
-                                          "layout_exception"]
+                                          "layout_exception", "uncertain_reading"]
     assert [k.value for k in NoteKind] == ["printed_period", "cutoff", "header_misprint",
                                            "drop_line", "header_illegible", "header_misread",
                                            "blank_cell"]

@@ -1,7 +1,8 @@
 """Acknowledgments of check failures, and the gate that decides whether an edition passes.
 
 When a person reads a failure on the page and finds that the source prints it, they record an
-`Acknowledgment`. Each of its expectations names one failure by its key, residual, page and
+`Acknowledgment`. One of the kind `UNCERTAIN_READING` says only that nobody knows whether the source
+prints the failure. Each expectation of a record names one failure by its key, residual, page and
 operands. `match_acknowledgments` matches them to a report's failures and gives the `Gate`
 (design section 8.4).
 """
@@ -18,10 +19,11 @@ from checkedtables.table import Finding, RowKey, Severity, TableId
 
 
 class AckKind(StrEnum):
-    """Why a failure comes from the source and not from the parser.
+    """Why a record covers a failure.
 
-    No kind covers an extraction error, which a word source or a reviewed reading fixes
-    (MSCH-Q27, MSCH-Q28).
+    The first four say that the failure comes from the source and not from the parser. None of them
+    covers an extraction error, which a word source or a reviewed reading fixes (MSCH-Q27,
+    MSCH-Q28). The last covers a failure that may come from either, and its record says so.
 
     Attributes
     ----------
@@ -33,17 +35,21 @@ class AckKind(StrEnum):
         The total leaves out a printed row.
     LAYOUT_EXCEPTION
         The relation does not hold by design in this edition.
+    UNCERTAIN_READING
+        The failure reads a number whose reading is uncertain, so a misreading or the source's own
+        numbers may be the reason.
     """
 
     SOURCE_ARITHMETIC = "source_arithmetic"
     SOURCE_TYPO = "source_typo"
     SOURCE_OMISSION = "source_omission"
     LAYOUT_EXCEPTION = "layout_exception"
+    UNCERTAIN_READING = "uncertain_reading"
 
 
 @dataclass(frozen=True, slots=True)
 class ExpectedFailure:
-    """One failure that an acknowledgment covers, as a person read it on the page.
+    """One failure that an acknowledgment covers, as it was read from the page.
 
     It claims a failure only when the residual, the page and the `operands` tuple agree.
 
@@ -80,22 +86,22 @@ class ExpectedFailure:
 
 @dataclass(frozen=True, slots=True)
 class Acknowledgment:
-    """A person's record that some failures come from the source, with the reason.
+    """A record that some failures come from the source, or may, with the reason.
 
     Attributes
     ----------
     id : str
         The record's stable id.
     kind : AckKind
-        Why the failures are the source's.
+        Why the record covers the failures.
     expects : tuple[ExpectedFailure, ...]
         The failures it covers, at least one.
     reason : str
         What the page shows, in words.
     reviewed_by : str
-        Who read the page.
+        Who read the page, or the command that wrote the record from what others read.
     reviewed_on : date
-        The day they read it.
+        The day of that reading.
     root : str or None
         An id that groups one defect repeated across editions.
 
