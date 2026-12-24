@@ -44,6 +44,17 @@ MODELS = MappingProxyType(
         Reader.OPUS: "claude-opus-5-6",
     }
 )
+_ANSWERED_BY = MappingProxyType({(Reader.OPUS, 1, 52): "claude-opus-5-5"})
+
+
+def model_of(reader: Reader, run: int, batch: int) -> str:
+    """Return the model whose answer to one call the panel takes.
+
+    It is the reader's own of `MODELS` for every call but one. A safeguard of Opus 5.6 stopped its
+    first run of batch 52 twice, the second time Claude Code gave the call to Opus 5.5, and the
+    owner took that answer (decision 56).
+    """
+    return _ANSWERED_BY.get((reader, run, batch), MODELS[reader])
 
 
 @dataclass(frozen=True, slots=True, order=True)
@@ -320,14 +331,16 @@ def codex_session(session: str) -> CodexSession | CallRefused:
     )
 
 
-def claude_answer(log: str, folder: str, images: Sequence[str]) -> Answer | CallRefused:
+def claude_answer(log: str, folder: str, images: Sequence[str], model: str) -> Answer | CallRefused:
     """Return the result of a ``claude -p --output-format stream-json`` log of one batch.
 
-    `folder` is the batch folder's absolute path and `images` the names of the images in it. The
-    call is refused when the log ran in another folder, or when it shows a tool other than
-    ``Read``, a file outside the folder, an opened file that is neither an image of the batch nor
-    the prompt, an image that never opened, a model other than Opus's of `MODELS`, or a result that
-    is an error. A number past the last image opens nothing, so it refuses no call.
+    `folder` is the batch folder's absolute path, `images` the names of the images in it and `model`
+    the one that `model_of` gives the call. The call is refused when the log ran in another folder,
+    or when it shows a tool other than ``Read``, a file outside the folder, an opened file that is
+    neither an image of the batch nor the prompt, an image that never opened, or a result that is
+    an error. A number past the last image opens nothing, so it refuses no call. A call is refused
+    too unless Opus's own of `MODELS` took part, `model` wrote the last message and no other model
+    took part.
     """
     events = _events(log)
     if isinstance(events, CallRefused):
@@ -335,9 +348,10 @@ def claude_answer(log: str, folder: str, images: Sequence[str]) -> Answer | Call
     if {event.get("cwd") for event in events if event.get("subtype") == "init"} != {folder}:
         return CallRefused("the log is of a call in another folder")
     messages = [event["message"] for event in events if event.get("type") == "assistant"]
-    models = {str(message.get("model")) for message in messages}
-    if models != {MODELS[Reader.OPUS]}:
-        return CallRefused(f"the log names the models {', '.join(sorted(models)) or 'none'}")
+    models = [str(message.get("model")) for message in messages]
+    if set(models) != {MODELS[Reader.OPUS], model} or models[-1] != model:
+        named = ", ".join(sorted(set(models))) or "none"
+        return CallRefused(f"the log names the models {named}")
     blocks = [block for message in messages for block in message["content"]]
     uses = [block for block in blocks if block.get("type") == "tool_use"]
     if tools := sorted({use["name"] for use in uses} - {"Read"}):

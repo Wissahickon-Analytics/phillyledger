@@ -242,7 +242,7 @@ records must be built from reads that Codex has reviewed.
 |---|---:|---:|---|
 | `gpt-6.3-astra` | 86 | 1,624 | `codex exec` |
 | `gpt-6.2-sol` | 86 | 1,624 | `codex exec -m gpt-6.2-sol` |
-| `claude-opus-5-6` | 86 | 1,624 | `claude -p` |
+| `claude-opus-5-6` | 86, one of them answered by `claude-opus-5-5` (decision 56) | 1,624 | `claude -p` |
 | the digit classifier | 0 | 812 | `datadesk panel ink`, on this machine |
 | Textract | 0 | 812 | the archived envelopes of pages 20 to 32 |
 | `gpt-6.3-astra`, the check of shape 6 | counted then | | `codex exec` |

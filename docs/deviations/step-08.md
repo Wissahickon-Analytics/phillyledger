@@ -2056,6 +2056,11 @@ threshold or published value changes. Entries 186, 190 and 192 are choices that 
 193. **`render_panel` raises for a cell that a record already reads.** It takes the null reading of
     a cell when there is one and writes a record without one when there is none. A record with a
     value, or two records of one cell, is a bug of the caller. Section 4.2.
+194. **One call of the panel is answered by Opus 5.5.** A safeguard of Opus 5.6 stopped the first run
+    of batch 52 on December 24, 2026, and stopped its one repeat after 16 of the 19 images. Claude
+    Code gave the repeat to Opus 5.5, and the owner took that answer (decision 56). `model_of` holds
+    the one exception. It stands under clause 2 as a paragraph of its own, so the clause keeps the
+    words of the page that he approved, whose scores are of Opus 5.6. Section 16.6.
 
 ### The proposed corrections, and the null readings that name a number
 
