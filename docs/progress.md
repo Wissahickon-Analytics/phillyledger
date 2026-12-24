@@ -929,5 +929,6 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   commands. The owner approved two changes to the rule after a first score (entries 167 and 168 of
   `docs/deviations/step-08.md`). On the scoring half the rule gives the proven value in 284 of 299
   cells: 199 of the 200 it grades `agreed` and 85 of the 99 it grades `uncertain`. The three cash
-  cells take `[[panel]]` records, each `uncertain`, so no cash table holds a null reading. No
-  release holds them yet: he has not approved `docs/evidence/panel/scores.md`.
+  cells take `[[panel]]` records, each `uncertain`, so no cash table holds a null reading. He
+  approved `docs/evidence/panel/scores.md` on December 23, 2026 (decision 55), and release
+  `2026.12.26` publishes the three values.

@@ -1387,3 +1387,7 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
   - `render_panel` raises `ValueError` for a cell that the rule gives a value and that has no null
     reading. The plan's table counts 555 of the 1,058 rule cells with no null reading. The fix comes
     before piece 3 of `docs/queue.md` writes a record.
+  - The panel has not read 204 of the 269 cells that the owner signed. He wrote on December 23, 2026
+    that he "was probably just signing off on whatever was presented" (decision 55). A blind read of
+    the 204 would list where the panel differs, and clause 9 keeps his record until he says
+    otherwise. It is offered to him and in no piece of `docs/queue.md`.
