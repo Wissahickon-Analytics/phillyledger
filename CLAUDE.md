@@ -200,17 +200,17 @@ Step 1 creates these. Keep this list true as tooling changes.
   (decisions 30 and 52). In a run under the standing go the root draws them and names them in
   its digest, and the release does not wait for him. It only reads the bucket. Keep its images
   out of git.
-- `uv run --env-file .env datadesk panel batches <folder>` draws the cells that the panel reads
-  (design section 16.6) for each call that `docs/evidence/panel/runs.tsv` lacks, and prints the
-  shell line of each call. The calls of one run and batch share one folder. `<folder>` must be
-  outside the checkout. It caches the words in `.cache/words` and only reads the bucket. It calls no
+- `uv run --env-file .env datadesk panel batches <folder>` draws the cells of the last batch of
+  `docs/evidence/panel/batch_cells.tsv` (design section 16.6) for each call that `runs.tsv` beside
+  it lacks, and prints the shell line of each call. The three readers of one run share the folder of
+  each call. `<folder>` must be outside the checkout and empty. It caches the words in `.cache/words` and only reads the bucket. It calls no
   model, and the spend guard of `docs/plans/panel-readings.md` comes before each block of calls.
   Keep its images out of git.
 - `uv run datadesk panel collect <folder>` takes each new answer from the logs in that folder, writes
   the read files and `runs.tsv` under `docs/evidence/panel/`, and exits 1 when it refuses a call. It
-  reads Codex's session files for the model of each call, and no bucket.
-- `uv run --env-file .env datadesk panel ink` writes the digit classifier's votes on each cell to
-  `docs/evidence/panel/reads/ink.tsv`. It caches the words in `.cache/words` and only reads the
+  reads Codex's session files for the model and the folder of each call, and no bucket.
+- `uv run --env-file .env datadesk panel ink` writes the digit classifier's votes on each cell of each batch to
+  `docs/evidence/panel/reads/ink.tsv`. It stops when the archive lacks an OCR envelope. It caches the words in `.cache/words` and only reads the
   bucket.
 - `uv run --env-file .env datadesk panel score` prints the page on which the owner approves the
   panel rule, `docs/evidence/panel/scores.md`, from the read files and a check of every edition. It
@@ -218,8 +218,8 @@ Step 1 creates these. Keep this list true as tooling changes.
   `core/panel/rule.py` are not the ones that the setting half picks. It writes no file, caches the
   words in `.cache/words` and only reads the bucket. The page shows clauses of design section 16.6,
   so an edit of one makes a page that the owner has not approved.
-- `uv run --env-file .env datadesk panel decide` prints the `[[panel]]` record of each cell of the
-  first batch as the rule decides it, and stops on missing reads as `score` does. It writes no
+- `uv run --env-file .env datadesk panel decide` prints the record of each cell of the first batch as
+  the rule decides it, and stops on missing reads as `score` does. It writes no
   file, caches the words in `.cache/words` and only reads the bucket.
 - `uv run --env-file .env datadesk ocr` lists the archived OCR envelopes and prints each
   declared page of a scan that has none, with its turn and the key its envelope would take. It

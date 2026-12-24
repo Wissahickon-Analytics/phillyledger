@@ -51,3 +51,6 @@ SCAN_RUNS = (
     O3ScanRun("qcmr:2012-06-30:none", tuple(range(20, 37)), 90, "year_end", 320),
     O3ScanRun("qcmr:2012-09-30:none", tuple(range(23, 37)), 90, "in_year_qualified", 318),
 )
+# Table O-3 of FY2008 Q2 (docs/plans/panel-fy2008.md). It is held until the panel's records are in,
+# so it stays out of SCAN_RUNS, whose editions release.
+HELD_SCAN_RUN = O3ScanRun("qcmr:2007-12-31:none", tuple(range(22, 33)), 0, "in_year", 296)

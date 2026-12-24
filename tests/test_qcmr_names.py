@@ -18,6 +18,7 @@ import pytest
 from packages.checkedtables.tests.ink import cell_refs
 from packages.datadesk.tests.fixtures.cash import RUNS as CASH_RUNS
 from packages.datadesk.tests.fixtures.o2 import RUNS as O2_RUNS
+from packages.datadesk.tests.fixtures.o3 import HELD_SCAN_RUN as O3_HELD_SCAN_RUN
 from packages.datadesk.tests.fixtures.o3 import RUNS as O3_RUNS
 from packages.datadesk.tests.fixtures.o3 import SCAN_RUNS as O3_SCAN_RUNS
 from packages.datadesk.tests.fixtures.p1 import ALL_RUNS
@@ -1474,13 +1475,12 @@ def subtotal_problems(
     return problems
 
 
-O3_FIXTURES = frozenset(run.edition for run in (*O3_RUNS, *O3_SCAN_RUNS))
+O3_FIXTURES = frozenset(run.edition for run in (*O3_RUNS, *O3_SCAN_RUNS, O3_HELD_SCAN_RUN))
 DATASETS = frozenset(DATASET_OF.values())
 FY2008_Q1, FY2008_Q2 = "qcmr:2007-09-30:none", "qcmr:2007-12-31:none"
-# The gates that stop in the fixtures: Table O-2 of FY2008 Q1 and Q2 (S8-G).
-BLOCKED = frozenset((OBLIGATIONS, edition) for edition in (FY2008_Q1, FY2008_Q2))
-# The held reports add Table O-3 of FY2008 Q2, whose headings stop it (S8-H).
-HELD_BLOCKED = frozenset({(PERSONAL_SERVICES, FY2008_Q2)})
+BLOCKED = frozenset(
+    {(OBLIGATIONS, FY2008_Q1), (OBLIGATIONS, FY2008_Q2), (PERSONAL_SERVICES, FY2008_Q2)}
+)
 
 
 def in_fixtures(key: Key) -> bool:
@@ -2447,7 +2447,7 @@ def test_every_held_edition_of_table_o3_matches_the_old_release() -> None:
         [rule for rule in rule_lines() if rule.table == PERSONAL_SERVICES],
         {PERSONAL_SERVICES: every},
     )
-    assert blocked == HELD_BLOCKED
+    assert blocked == {gate for gate in BLOCKED if gate[0] == PERSONAL_SERVICES}
     pages = pages_of(documents)
     named = {rule.id: rule for rule in rule_lines() if rule.table == PERSONAL_SERVICES}
     crops = [crop for crop in crop_lines(RULE_CROPS, RULE_CROP_HEADER) if crop["id"] in named]

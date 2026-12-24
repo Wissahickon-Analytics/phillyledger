@@ -1,5 +1,5 @@
 import shutil
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Iterable, Mapping
 from dataclasses import fields, replace
 from decimal import Decimal
 from functools import cache
@@ -21,13 +21,16 @@ from packages.datadesk.tests.shell.test_release_command import RELEASE
 from tests.test_panel_reads import (
     FIRST_BATCH,
     PANEL,
+    batch_cells,
+    first_batch,
     score_cells,
+    told,
     unread_checked,
     unread_repo,
 )
 from tests.test_qcmr_cash import SCAN_BY_EDITION, context, job
 from tests.test_qcmr_cash import scan_document as cash_scan_document
-from tests.test_qcmr_names import CASH, FY2008_Q1, repo
+from tests.test_qcmr_names import CASH, FY2008_Q1
 from tests.test_registry_data import REPO, versions
 
 from checkedtables.cells import Reading
@@ -51,6 +54,7 @@ from datadesk.shell.cli import main
 from datadesk.shell.gather import RECORDS_PATH, gather_repo
 from datadesk.shell.loaders.panel import (
     APPROVAL,
+    BATCH_CELLS,
     INK_READS,
     READS,
     SCORE_CELLS,
@@ -73,6 +77,7 @@ from phillyledger.manifest import ReleaseId, parse_manifest
 Q1 = "qcmr_2007_09_30"
 CASH_FILE = f"{RECORDS_PATH}/qcmr/{Q1}.toml"
 DATA = "packages/datadesk/src/datadesk/data"
+CELL_FILES = ("clauses_before.md", SCORE_CELLS, BATCH_CELLS)
 NO_STORE = Deps(None, DictStore({}), FakePdf({}), DictCache(), None, None)
 PICK_OF_THE_MADE_UP_READS = Thresholds(AgreedReads.ALL, 1, InkUse.RANK)
 RELEASE_ID, NEXT_ID = "2026.12.30", "2026.12.31"
@@ -103,17 +108,10 @@ def checked_cash(snapshot: RepoSnapshot, doc: Document | None = None) -> Checked
     return edition
 
 
-@cache
-def first_batch() -> tuple[PanelCell, ...]:
-    cells = rule_cells(checked_cash(unread_repo()), repo().catalog.dataset("qcmr_cash"))
-    assert {cell.name.column for cell in cells} == {column for _, _, column in FIRST_BATCH}
-    return cells
-
-
 def checkout(root: Path) -> Path:
     shutil.copytree(REPO / DATA, root / DATA)
     put_the_nulls_back(root)
-    for path in (DESIGN_PATH, f"{PANEL_PATH}/clauses_before.md"):
+    for path in (DESIGN_PATH, *(f"{PANEL_PATH}/{name}" for name in CELL_FILES)):
         (root / path).parent.mkdir(parents=True, exist_ok=True)
         (root / path).write_bytes((REPO / path).read_bytes())
     return root
@@ -133,16 +131,13 @@ def made_up_text(each: ScoreCell, reader: Reader, run: int) -> str:
     return str(each.value) if run == 1 and each.cell.name.order < "8" else "blank"
 
 
-def write_reads(
-    root: Path, texts: Mapping[str, Iterable[str]], batch: Sequence[PanelCell] | None = None
-) -> None:
+def write_reads(root: Path, texts: Mapping[str, Iterable[str]]) -> None:
     panel = root / PANEL_PATH
     (panel / "reads").mkdir()
-    (panel / SCORE_CELLS).write_bytes((PANEL / SCORE_CELLS).read_bytes())
     runs = [(reader, run) for reader in Reader for run in RUNS]
     of_batch = {
         (reader, run, cell.name): text
-        for cell in batch or first_batch()
+        for cell in first_batch()
         for (reader, run), text in zip(runs, texts[cell.name.column], strict=True)
     }
     of_score = {
@@ -202,6 +197,11 @@ def panel_records(snapshot: RepoSnapshot) -> dict[str, PanelReading]:
     }
 
 
+def drawn_from(snapshot: RepoSnapshot) -> tuple[PanelCell, ...]:
+    score = [each.cell for each in score_cells()]
+    return read_scans(NO_STORE, snapshot, score, batch_cells(), 1).rule
+
+
 @pytest.mark.usefixtures("reads_the_cash_scan")
 def test_the_first_batch_its_page_and_its_records_are_the_same_once_the_records_stand(
     tmp_path: Path,
@@ -209,15 +209,17 @@ def test_the_first_batch_its_page_and_its_records_are_the_same_once_the_records_
     root = checkout(tmp_path)
     write_reads(root, MADE_UP)
     before = snapshot_of(root)
-    batch = read_scans(NO_STORE, before, frozenset()).first_batch
+    batch = drawn_from(before)
     page = score_command(NO_STORE, before, root)
     printed = decide_command(NO_STORE, before, root)
-    assert batch == first_batch()
+    assert {(cell.name, told(cell)) for cell in batch} == {
+        (cell.name, told(cell)) for cell in first_batch()
+    }
     put_the_panel_in(root, printed)
     after = snapshot_of(root)
     assert len(panel_records(after)) == len(batch) == 3
     assert rule_cells(checked_cash(after), after.catalog.dataset("qcmr_cash")) == ()
-    assert read_scans(NO_STORE, after, frozenset()).first_batch == batch
+    assert drawn_from(after) == batch
     assert score_command(NO_STORE, after, root) == page
     assert decide_command(NO_STORE, after, root) == printed
 
@@ -486,11 +488,13 @@ def his(record: str, root: Path) -> str:
 @pytest.mark.usefixtures("reads_the_cash_scan")
 def test_a_signed_cell_takes_no_panel_record(tmp_path: Path) -> None:
     root = checkout(tmp_path)
+    write_reads(root, MADE_UP)
+    page = score_command(NO_STORE, snapshot_of(root), root)
     put_in(root, {ROW_OF[INCOME]: his("his", root)})
     snapshot = snapshot_of(root)
-    batch = read_scans(NO_STORE, snapshot, frozenset()).first_batch
-    assert {cell.name.column for cell in batch} == {SALES, DEBT}
-    write_reads(root, MADE_UP, batch)
+    cells = rule_cells(checked_cash(snapshot), snapshot.catalog.dataset("qcmr_cash"))
+    assert {cell.name.column for cell in cells} == {SALES, DEBT}
+    assert score_command(NO_STORE, snapshot, root) == page
     printed = loads(decide_command(NO_STORE, snapshot, root))["panel"]
     assert {record["id"] for record in printed} == {ROW_OF[SALES], ROW_OF[DEBT]}
 
@@ -532,6 +536,10 @@ def test_a_block_sum_that_fails_with_every_candidate_holds_the_edition_and_its_e
     misread = replace(cash_scan(), pages=pages)
     own = block_of(root, ROW_OF[INCOME]).replace('seen = "23.6"', 'seen = "99.6"')
     put_in(root, {ROW_OF[INCOME]: own})
+    cells = root / PANEL_PATH / BATCH_CELLS
+    pinned = cells.read_text(encoding="utf-8")
+    assert pinned.count("\t23.6\t") == 1
+    cells.write_text(pinned.replace("\t23.6\t", "\t99.6\t"), encoding="utf-8")
     earlier = planned_from(root, misread)
     assert earlier.plan.panel_rows == 0
     monkeypatch.setattr(run_panel, "run_parse", lambda _, snapshot: parsed_cash(snapshot, misread))
@@ -583,7 +591,7 @@ def test_the_panel_records_are_the_rule_s_and_no_other() -> None:
         for file in unread_repo().records.files
         for each in file.readings
     ]
-    ruled = loads(render_panel(batch, readings))["panel"]
+    ruled = loads(render_panel(batch, readings, {}))["panel"]
     assert records_that_differ(held_records(REPO), ruled) == {}
     assert held_records(REPO)
 

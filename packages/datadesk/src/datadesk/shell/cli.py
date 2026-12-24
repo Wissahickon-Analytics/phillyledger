@@ -815,10 +815,10 @@ def panel_group() -> None:
 @panel.command()
 def batches(
     folder: Annotated[
-        Path, typer.Argument(help="a folder outside the checkout for the batches and the logs")
+        Path, typer.Argument(help="an empty folder outside the checkout, for the images and logs")
     ],
 ) -> None:
-    """Draw the batches of each call that runs.tsv lacks, and print the line of each call."""
+    """Draw each call of the last batch that runs.tsv lacks, and print the line of each call."""
     try:
         settings = load_settings(environ)
     except MissingSettings as error:
@@ -886,7 +886,7 @@ def score() -> None:
 
 @panel.command()
 def decide() -> None:
-    """Print the record of each cell that the panel rule decides, and write no file."""
+    """Print the record of each cell of the first batch as the rule decides it. Write no file."""
     _print_of_the_panel(decide_command)
 
 
