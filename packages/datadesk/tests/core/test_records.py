@@ -160,6 +160,11 @@ def test_a_misread_heading_takes_its_note_s_words() -> None:
             id="another_page_prints_them_below_its_header",
         ),
         pytest.param("FY 05 FY 06\nFY 07 Actual\nPolice 12", MISREAD, id="another_page_wraps_them"),
+        pytest.param(
+            "FY 05 FY 06 FY 07 Actual\nPolice 12",
+            replace(MISREAD, printed="FY 08", value="YEAR 2008"),
+            id="its_page_alone_prints_them_on_another_line",
+        ),
         pytest.param(AS_PRINTED, replace(MISREAD, page=24), id="a_page_off_the_run"),
         pytest.param(AS_PRINTED, replace(MISREAD, page=None), id="no_page"),
         pytest.param(
