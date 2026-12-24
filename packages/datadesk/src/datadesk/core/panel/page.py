@@ -24,7 +24,7 @@ _OF_THE_SUMS = (
     "The residual is the printed result of the sum less what its parts give now. The check is one"
     " more read, by one model, of each number of these sums that had no record, and it changed no"
     " value. Held is what the edition gave for the number then. The panel has read each number that"
-    " the check read otherwise, and the panel rule gives its value."
+    " the check read otherwise, and the panel rule alone can change one."
 )
 
 
@@ -98,8 +98,9 @@ def batch_page(
     parts = [
         "# The second batch of the panel",
         "3 models and a digit classifier each read an image of every cell of the batch, and the"
-        " panel rule picked its value from those reads and graded it. `datadesk panel page` counted"
-        " every number here from the files of `docs/evidence/panel/`, the records and the checks.",
+        f" panel rule picked its value from those reads and graded it. {_size(cells)} `datadesk"
+        " panel page` counted every number here from the files of `docs/evidence/panel/`, the"
+        " records and the checks.",
         *_stand_ins(batches, calls),
         markdown_table(header, [_counts(each, names) for each in editions]),
         "A cell counted as the scan gave it is a number that a failing sum or another report put in"
@@ -108,6 +109,19 @@ def batch_page(
     for each in editions:
         parts += _sections(each, checks, figures)
     return "\n\n".join(parts) + "\n"
+
+
+def _size(cells: Sequence[BatchCell]) -> str:
+    """Say how many cells the batch holds, and how many of them its second pass added."""
+    first = min((each.batch for each in cells), default=0)
+    added = sum(each.batch > first for each in cells)
+    told = f"It holds {len(cells)} cells."
+    if not added:
+        return told
+    return (
+        f"{told} {added} of them came in after the check of the sums below, and all were decided"
+        " together."
+    )
 
 
 def _stand_ins(batches: Sequence[Batch], calls: Sequence[Call]) -> list[str]:
@@ -131,7 +145,7 @@ def _counts(own: PageEdition, names: frozenset[CellName]) -> tuple[object, ...]:
         *graded,
         sum(isinstance(cell, Unreadable) for cell in found),
         how.total() - sum(graded),
-        own.rows,
+        f"{own.rows:,}",
     )
 
 
@@ -165,7 +179,7 @@ def _sections(
     ]
     gate = "Its gate does not pass, so the release adds no row of it."
     if own.checked.gate.passed:
-        gate = f"Its gate passes, so the release adds its {own.rows} rows."
+        gate = f"Its gate passes, so the release adds its {own.rows:,} rows."
     elif findings := own.checked.gate.findings:
         gate += f" Its open findings: {_joined(sorted({f'`{each.code}`' for each in findings}))}."
     cell = ("Row", "Column", "Page", "Value")
