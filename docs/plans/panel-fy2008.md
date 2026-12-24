@@ -11,7 +11,9 @@ number read by the panel rule that he approved on December 23, 2026 (decision 55
 with its grade. He reads no digit. This piece takes two of the three, Table O-2 and Table O-3 of
 FY2008 Q2. Table O-2 of FY2008 Q1 becomes the next piece ("The cut").
 
-No question goes to him. Three calls sit beside stop 7, and "Beside the stops" names them.
+The plan put no question to him. Three calls sit beside stop 7, and "Beside the stops" names them.
+Once the reads of batch 2 were in, he was asked for two changes to the rule and approved both
+(decision 57). Shape 9 holds the first.
 
 ## The counts
 
@@ -155,8 +157,11 @@ mends. So this plan cuts by report.
    tool call, as `collect` does. Then, in this order:
    - An operand that the check reads otherwise and that the panel has not read is a `doubted` cell
      of batch 3, with each cell that it would free and that has no reads. The three models read
-     batch 3 blind, each twice, the classifier votes, and `decide_batch` decides it with batch 2's
-     records in place. This pass runs once. A cell that has no reads after it holds its edition.
+     batch 3 blind, each twice, and the classifier votes. `decide_batch` then decides batches 2 and
+     3 as one, on the checkout as it stood before batch 2, and batch 3 is drawn from that checkout
+     too. So a number that the check doubts takes part in the choice of its row (shape 9), and
+     deciding batch 2 again moves no word that a reader of batch 3 was shown. This pass runs once. A
+     cell that has no reads after it holds its edition.
    - A sum that still fails, that reads no cell with a panel record, and whose every operand the
      check read as held, is the City's own. It takes a `source_arithmetic` acknowledgment that pins
      each operand and names the check.
@@ -170,6 +175,31 @@ mends. So this plan cuts by report.
    figure that another report prints otherwise. A test rebuilds it.
 8. **The other candidates stay in the dataset's note**, by `review_id`, as release `2026.12.26`
    holds them (call 6).
+9. **The open cells of a row are chosen together** (December 24, 2026, decision 57, its first
+   change). `decide` tries one cell at a time, so where two misread cells of a row hold each other
+   in place it mends neither. `decide` and the thresholds do not change. `choose_together` in
+   `core/panel/joint.py` is a step of `decide_batch` that follows the last pass of shape 4.
+   - **Its cells** are the open cells of one row of one table: each `uncertain` cell, and each
+     doubted number that keeps the scan's. A cell takes only a value that `candidates` gives it from
+     its reads (hard rule 4).
+   - **What counts** is each result that reads one of those cells and fails or misses its total, of
+     any severity, with every other cell as held. A combination is taken when it alone has the
+     fewest, and fewer than the values that stand. A tie changes nothing in the row.
+   - **The order.** Rows go in the order of shape 1 of `docs/plans/panel-readings.md`, each where
+     the first of its open cells stands, until a pass takes none. Each combination taken leaves
+     fewer results of the edition failing, and the code stops with an error when one does not. Then
+     the rounds and the last pass of shape 4 run again over the cells that no combination changed,
+     and then this step, until nothing changes.
+   - **The grade.** A cell whose value a combination changed stays `uncertain`, though every read
+     agree on it. Only another combination gives it another value. Its reason is code's, and it
+     tells the combination by column and the failing results before and after.
+   - **One cell with a build's record is read again**: `ytd_actual` of the Zoning Board of
+     Adjustment in Table O-2, held as 167,440. The check of shape 6 shows it as it shows any
+     operand, batch 3 may hold it, and its panel record then takes the build's place.
+     `is_read_again` in `core/panel/cells.py` names it, and no other cell with a record is let
+     through.
+10. **A failing sum that reads an uncertain cell** (decision 57, its second change). Not built yet.
+    Its owner writes this shape, and until then the last item of shape 6 holds.
 
 ## The check
 
@@ -187,6 +217,8 @@ mends. So this plan cuts by report.
 | 10 | The release adds the rows of each of the two editions whose gate passes, with its grades, and changes no other row | 3 | `test_the_second_batch_adds_the_rows_of_its_page_and_changes_no_other`, `test_a_panel_row_has_its_grade_its_printed_words_and_its_record`, `test_the_notes_count_each_grade_and_list_the_other_candidates`, the gate count of `tests/test_qcmr_release_plan.py` |
 | 11 | Each row and column has its name. The old release holds no cell of the two editions, so the figures that other reports print are the witness | 3 | Held: `test_the_figures_of_fy2008_q2_are_the_ones_that_other_reports_print`, each agrees or is a line of a pinned list with both values, and each row has one that agrees or is named. In CI: `test_two_rows_with_their_names_swapped_fail_that_comparison`, the same for two columns, and `test_every_cell_of_the_three_tables_matches_the_old_release` with its `old_lacks` lines unchanged |
 | 12 | Code writes the page of the piece | 3 | `test_the_batch_page_is_rebuilt_from_the_read_files` |
+| 13 | The open cells of a row take the one combination of their reads' values that leaves the fewest results failing, and stay `uncertain`. Batches 2 and 3 are decided as one, and one cell with a build's record is read again (decision 57, its first change) | 3 | `test_two_cells_of_a_row_that_mend_a_sum_only_together_both_change`, `test_a_row_keeps_its_values_when_no_combination_alone_has_the_fewest`, which plants a tie, a combination that mends nothing and a value that no read gives, `test_a_combination_is_taken_only_when_it_has_fewer_failing_than_the_values_that_stand`, `test_a_cell_elsewhere_that_the_mended_sum_reads_gets_its_grade_back`, `test_a_cell_that_changed_with_its_row_stays_uncertain_though_every_reader_reads_it_so`, `test_a_sure_number_changes_with_the_open_cells_of_its_row`, `test_a_joint_choice_that_leaves_no_fewer_results_failing_stops_with_an_error`, `test_a_joint_choice_that_returns_to_an_earlier_state_stops_with_an_error`, `test_every_step_is_decide_s_on_the_records_before_it`, which tries every combination, `test_the_record_of_a_cell_that_changed_with_its_row_tells_the_whole_combination`, `test_a_third_batch_is_decided_as_one_with_the_second`, `test_the_check_is_shown_one_cell_with_a_build_s_record_and_no_other`, `test_the_check_of_the_checkout_shows_one_cell_with_a_record`, and the replay of clause 8 on the real reads |
+| 14 | The second change of decision 57 | 3 | Its owner writes this clause with shape 10 |
 
 Clause 10 does not ask that a gate pass. No honest test can, since a sum of shape 6 may hold an
 edition. The pull request names each gate that still stops, and its pin moves to what the gate
@@ -286,8 +318,14 @@ batch.
 
 ## Beside the stops
 
-No clause of section 16.6, no threshold and no hard rule changes, and `decide` is called as it
-is. Three calls are near stop 7. Codex's review of this plan tested each against it. It
+As the plan was reviewed, no clause of section 16.6, no threshold and no hard rule changed, and
+`decide` was called as it is. Two changes to the rule came after the reads of batch 2, and both are
+stop 7's: a choice among several cells (shape 9), and a release with a failing sum that is named
+(shape 10). The owner was asked and said yes on December 24, 2026 (decision 57). They stand under
+the numbered clauses in a paragraph of their own, so the page he approved keeps its bytes.
+`decide`, the thresholds and the hard rules are still as they were.
+
+Three calls of the plan are near stop 7. Codex's review of this plan tested each against it. It
 found no change to the rule once the settling rounds of shape 4 end with their last pass.
 
 - **Shape 3 lets the panel read 16 sure numbers**, and gives the rule each one that the reads put
@@ -321,16 +359,22 @@ found no change to the rule once the settling rounds of shape 4 end with their l
 8. **An edition that a sum still holds stays held, and the piece lands.** Its records are in,
    and the page names each sum.
 9. **One second pass and no third** for the numbers that the check reads otherwise.
+10. **A tie among any of a row's open cells leaves the whole row as it stands**, though another part
+    of the row have one best combination of its own. The words of decision 57 are "only when a
+    single combination leaves the fewest sums failing". With the records of batch 2 no row
+    is held back by such a tie.
 
 ## Left out
 
 - Table O-2 of FY2008 Q1, its seven shaded rows and its 261 cells ("The cut").
-- An acknowledgment of a failing sum that reads a cell the panel decided. It would release an
+- ~~An acknowledgment of a failing sum that reads a cell the panel decided. It would release an
   edition that clause 10 holds, which is a change to the rule, and his to approve. The page of the
-  piece names each such sum, so he can decide it with the counts in hand.
-- A choice among the candidates of several cells at once. Hard rule 4 lets a sum choose among
+  piece names each such sum, so he can decide it with the counts in hand.~~ He decided it on
+  December 24, 2026 (decision 57), and shape 10 takes it.
+- ~~A choice among the candidates of several cells at once. Hard rule 4 lets a sum choose among
   the values that readers read, and clause 6 of section 16.6 tries one cell at a time. That is a
-  change to the rule, and his to approve.
+  change to the rule, and his to approve.~~ He approved it on December 24, 2026 (decision 57), and
+  shape 9 builds it.
 - The note of a kept row (`docs/followups.md`, "What the panel's grades leave"). No panel
   reading changes here, and no edition with a panel row is kept from an earlier release.
 - The 204 signed cells that the panel has not read, and the 3,230 readings of builds.

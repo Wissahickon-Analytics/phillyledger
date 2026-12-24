@@ -2129,6 +2129,24 @@ clauses of section 16.6 are as they were. Each entry but 195 is a choice that th
     which, and how many cells it read. For batch 2 that is the call of decision 56. This one entry
     was written once the reads were in. Section 16.6.
 
+207. **The open cells of a row are chosen together**, by the first change of decision 57. This rule
+    was written on December 24, 2026, after the reads of batch 2 had been seen and its records had
+    shown which sums fail. It names no cell and no value. `choose_together` tries every combination
+    of the values that the reads of a row's open cells allow, and takes the one that alone leaves
+    the fewest results failing. In Table O-2 of FY2008 Q2 it changed 15 of 245 decisions: six cells
+    of three rows took another value, all `uncertain` before and after, and nine others rose from
+    `uncertain` to `proven` with the value they had, once the rounds ran again. The `BLOCK` sums
+    that fail there went from ten to six. It changed none of the 557 decisions of Table O-3, where
+    17 fail. A tie anywhere among a row's open cells leaves the whole row, and no row of the two
+    tables is held back by one. Section 16.6.
+
+208. **Batches 2 and 3 are decided as one, and one cell with a build's record is read again.** This
+    replaces entry 200 but for its refusal of a cell that two batches name. Batch 3 is drawn, voted
+    on and decided from the checkout as it stood before batch 2 (`opening_batch`). `is_read_again`
+    names the one cell, by decision 57. Its line in `batch_cells.tsv` holds the id of the build's
+    record in `before`, so undoing the batch gives that record back. This too was written after the
+    reads of batch 2. Sections 4.2 and 16.6.
+
 ### The proposed corrections, and the null readings that name a number
 
 Pull requests 112 and 113 propose 51 values. Each of the 51 cells held a null reading at

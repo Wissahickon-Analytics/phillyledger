@@ -4466,7 +4466,8 @@ each sheet through `hide_keys`, and stops as `crops` does. No image goes in git.
 `datadesk panel` holds the seven commands of the panel (section 16.6), and none of them calls a
 model. `docs/evidence/panel/batch_cells.tsv` lists the cells of each batch of the panel's work, and
 one call holds up to 19 of them. `datadesk panel batches <folder>` parses and checks every scan as
-it stood before the last batch of that list, and draws one folder for each call of the batch that a
+it stood before the last batch of that list, or before the second when the last is the third, since
+the two are decided as one (section 16.6), and draws one folder for each call of the batch that a
 reader still lacks, `<folder>/r<run>_b<call>_<prompt>/`, with an image under each number,
 `prompt.md` and nothing else. `<prompt>` is the first eight hex digits of the sha256 of `prompt.md`,
 as in `r1_b33_46f3b9a1`. The calls are numbered on from the batch before, so batch 2 starts at 33.
@@ -4484,20 +4485,22 @@ what it read.
 `collect` reads every file it adds to before it writes one, and a read that a stopped `collect`
 left in a file is written once when it runs again.
 `datadesk panel ink` writes the classifier's votes on every batch to `reads/ink.tsv`, each batch
-from the scans as they stood before it. `batches` and `ink` draw a page at 300 dpi, the scans' own
-resolution, and only read the bucket. Both stop, naming the pages, when the archive lacks an
+from the scans that `batches` draws it from. `batches` and `ink` draw a page at 300 dpi, the scans'
+own resolution, and only read the bucket. Both stop, naming the pages, when the archive lacks an
 envelope of a declared page. No image goes in git.
 `datadesk panel score` prints the score page and `datadesk panel decide` the record of each cell of
-the last batch: a `[[panel]]` under the id of the null reading it replaces, or under a new id for a
-cell with no record, and a null `[[reading]]` for a cell with no candidate and no record. A cell
-that has the owner's own record gets none. Neither command writes a file.
+the last batch, and of the second with the third: a `[[panel]]` under the id of the null reading it
+replaces, or under a new id for a cell with no record, and a null `[[reading]]` for a cell with no
+candidate and no record. A cell that has the owner's own record gets none. Neither command writes a
+file.
 Both parse and check every edition first, since any may print a figure of the batch, so they read
 the bucket too. Each stops and names every reader whose reads are missing.
 
 The last two commands follow a batch that has its records (`shell/run_batch.py`). `datadesk panel
 sums <folder>` works on the open `BLOCK` failures of the editions of batch 2.
-Its first run draws each operand that has no record as `batches` draws a cell, with the value that
-the edition holds beside the number, and prints the `codex exec` line of each call. Its prompt is
+Its first run draws each operand that has no record, and the one cell with a build's record that
+decision 57 lets through, as `batches` draws a cell, with the value that the edition holds beside
+the number, and prints the `codex exec` line of each call. Its prompt is
 `docs/evidence/panel/sum_check_prompt.md`. With every log in, the next run writes
 `docs/evidence/panel/sum_checks.tsv`: the cell, the value held, the sums that asked for it, what the
 check read, the call, its day and the sha256 of the prompt. It refuses a log as `collect` does, and
@@ -6977,12 +6980,13 @@ pull request of decision 52 was built, `records.py` holds 328, `core/checks/run.
 | `core/acks_migrate.py` | `LegacyAck`, `Rekeyed`, `Unmatched`, `Unchecked`, `propose_rekey` for the 215 old records, `render_acks`, `render_migration` | 140 |
 | `core/panel/reads.py` | what the panel asks and what comes back (section 16.6): `Reader`, `model_of`, `CellName`, `PanelCell`, `Batch`, `plan_batches`, `parse_read`, `PanelRead`, `Call`, `parse_answer`, `CodexSession`, and the readers of the two kinds of log | 210 |
 | `core/panel/ink.py` | the digit classifier: `KnownDigit`, `count_votes`, `GlyphVotes`, `InkRead`, `ink_text`, `number_in`, and the votes as text | 74 |
-| `core/panel/cells.py` | `scanned_cells`, `rule_cells`, `PANEL_READINGS`, `blank_cell`, `BatchKind`, `BatchCell`, `before_the_panel`, `cells_read`, `calls_of`, `ScoreCell`, `PanelScans`, `panel_scans`, `clear_words`, `examples`, `column_of`, `record_reads` | 207 |
-| `core/panel/rule.py` | the panel rule: `CellReads`, `Thresholds`, `Candidate`, `candidates`, `try_candidates`, `other_reports`, `Decision`, `decide`, `write_reason`, `render_panel` | 364 |
-| `core/panel/batch.py` | `decide_batch` and `DecidedBatch`: the order in which the rule decides a batch, and which doubted numbers it takes | 219 |
-| `core/panel/sums.py` | the check of the sums that still fail: `HeldOperand`, `unread_operands`, `SumCheck`, `third_batch`, `open_sums` with `CitysOwn` and `Holds` | 134 |
+| `core/panel/cells.py` | `scanned_cells`, `rule_cells`, `PANEL_READINGS`, `blank_cell`, `BatchKind`, `BatchCell`, `before_the_panel`, `cells_read`, `calls_of`, `is_read_again`, `opening_batch`, `ScoreCell`, `PanelScans`, `panel_scans`, `clear_words`, `examples`, `column_of`, `record_reads` | 218 |
+| `core/panel/rule.py` | the panel rule: `CellReads`, `Thresholds`, `Candidate`, `candidates`, `try_candidates`, `beside`, `other_reports`, `Decision`, `decide`, `JointChoice`, `Chosen`, `write_reason`, `render_panel` | 423 |
+| `core/panel/joint.py` | `OpenCell`, `failing` and `choose_together`: the one combination of the open cells of a row that leaves the fewest results failing (decision 57) | 87 |
+| `core/panel/batch.py` | `decide_batch` and `DecidedBatch`: the order in which the rule decides a batch, which doubted numbers it takes, and where the joint choice runs | 281 |
+| `core/panel/sums.py` | the check of the sums that still fail: `HeldOperand`, `unread_operands`, `SumCheck`, `third_batch`, `open_sums` with `CitysOwn` and `Holds` | 139 |
 | `core/panel/page.py` | `PageEdition`, `OtherFigure`, `other_figures` and `batch_page`, the page of a batch | 167 |
-| `core/panel/score.py` | `SETTINGS`, `ReadCell`, `tally_settings`, `choose_thresholds`, `GradeCount`, `count_grade`, `tell_share`, `markdown_table` and `score_page`, the page the owner approves | 549 |
+| `core/panel/score.py` | `SETTINGS`, `ReadCell`, `tally_settings`, `choose_thresholds`, `GradeCount`, `count_grade`, `tell_share`, `markdown_table` and `score_page`, the page the owner approves | 558 |
 | `core/panel/clauses.py` | `Rewritten` and `rewritten_clauses`: the clauses of section 16.6 that changed, for that page | 34 |
 | `core/release/rows.py` | `ReleaseRow`, `BoundBy`, `EntityStatus`, `DERIVED`, `DERIVED_DEFINITION`, `to_release_rows` | 180 |
 | `core/release/proof.py` | `Proof`, `CellProof`, `ProofMap`, `proof_of` | 110 |
@@ -7038,12 +7042,12 @@ pull request of decision 52 was built, `records.py` holds 328, `core/checks/run.
 | `shell/run_fetch.py` | fetch executor | 60 |
 | `shell/run_ocr.py` | OCR executor, only behind `--spend` | 50 |
 | `shell/run_parse.py` | parse executor: `run_parse`, `parse_snapshot`, `extract_words`, `decode_ocr`, `merged_document` | 90 |
-| `shell/run_panel.py` | `datadesk panel`: `batches_command`, `collect_command`, `ink_command`, `panel_reads`, `score_command`, `decide_command`, `panel_clauses`, `panel_notes`, `panel_approval`, the drawing of the batches and the cut of a word into glyphs | 593 |
-| `shell/run_batch.py` | the two commands of a batch that has its records: `sums_command`, `page_command` and `piece_page` | 219 |
+| `shell/run_panel.py` | `datadesk panel`: `batches_command`, `collect_command`, `ink_command`, `panel_reads`, `score_command`, `decide_command`, `panel_clauses`, `panel_notes`, `panel_approval`, the drawing of the batches and the cut of a word into glyphs | 597 |
+| `shell/run_batch.py` | the two commands of a batch that has its records: `sums_command`, `page_command` and `piece_page` | 235 |
 | `shell/run_release.py` | release executor: `Released`, `StagingCorrupted`, `staged_key`, `release_key`, `run_release`, `load_previous_release` | 75 |
 | `shell/report.py` | printing findings, plans and gates: `render_gates`, `render_plan`, from step 8 `render_series`; from step 4, the crop file's `CropRow` and `read_crop_rows`, `row_line`, and the row bands and sheet that `datadesk crops` draws; from step 7, `reading_crop`, `reading_caption` and `reading_sheet` for `datadesk readings` | 140 |
 | `shell/cli.py` | `datadesk` commands on typer | 246 |
-| **total** | 94 modules | **13,484** |
+| **total** | 95 modules | **13,737** |
 
 `datadesk/data/` holds data, not code: `catalog.toml`, `rows/*.toml` (one per table),
 `registry/`, `acks/` and `records/`. It is not in the line counts.
@@ -7063,7 +7067,8 @@ the totals. The six modules of `core/panel/`, `shell/loaders/panel.py` and `shel
 were counted as the third pull request of decision 52 was built, with 2,008 lines, and added to the
 totals. They held 2,124 once the batch became a pinned list. With `core/panel/batch.py`,
 `core/panel/sums.py`, `core/panel/page.py` and `shell/run_batch.py`, which decide a batch, check its
-sums and write its page, the twelve hold 2,968. `supp_common.py` keeps its 180, since
+sums and write its page, the twelve held 2,968. With `core/panel/joint.py`, which chooses the open
+cells of a row together, the thirteen hold 3,221. `supp_common.py` keeps its 180, since
 its estimate never gave `link_departments` a share of its own.
 
 ### 12.4 Totals
@@ -7072,10 +7077,10 @@ its estimate never gave `link_departments` a share of its own.
 |---|---:|---:|
 | `checkedtables` | 24 | 3,785 |
 | `phillyledger` | 8 | 840 |
-| `datadesk` (core 10,049, shell 3,435) | 94 | 13,484 |
-| **Grand total** | **126** | **18,109** |
+| `datadesk` (core 10,282, shell 3,455) | 95 | 13,737 |
+| **Grand total** | **127** | **18,362** |
 | QSMR, added in build step 14 | 13 | 1,290 |
-| Grand total with the QSMR | 139 | 19,399 |
+| Grand total with the QSMR | 140 | 19,652 |
 
 QSMR modules, for the last build step:
 
@@ -7713,6 +7718,7 @@ and what he was shown. His answer asks for a write-up of both rules. Sections 16
 | 54 | "Do you sign off on the 45 cells as Astra decided them?" | "Yes, sign off on the 45". He answered on December 22, 2026. On December 21, 2026 he had set a standing rule: "My proposal was for any cells needing acknowledgments or human review, let's use Astra 6.3 to review as the "human" first and then i will review its decision." On December 22 he asked "Show me Astra's sheets for Table O-3 of FY2008 Q1". The hub sent one file of 15 pages: "Pages 1-2: the five cells Astra flagged, where its decision differs from its own blind read of the crop", "Pages 3-12: the other 37 cells" and "Pages 13-15: the earlier sheets that hold P40, P41 and P48, the three cells of this table left blank in the first batch." With it came a table of what Astra decided for the 45: "Keeps the scan's digits", 29, "Changes one digit", 12, and "Reads commas where the scan read points, as 4.129.697 to 4,129,697", 4. The hub also wrote: "The 12 digit changes: by Astra's run, each has an exact sum that passes with its value and fails with the scan's. I have not rerun those sums."; "The seven flagged cells are F012, F013, F032, F035 and F040 on pages 1-2, and P41 and P48 on pages 13-14. In six, the blind read saw a 6 as an 8 or the reverse, and Astra goes with what later reports print. F040 is the one to look at hardest. Astra overrules both the scan and its own blind read, 48,095,894 to 46,095,894. The column sum is off by exactly 2,000,000 with the scan's value, and three later reports print 46,095,894."; "What the sums do not settle: for 29 of the 42, no sum alone fixes the value, since it could move together with another cell. Those rest on the ink plus later reports. Only F018 and F019 have no later report printing the same figure, and both are clear ink."; "Astra's "refused" label is out of date.", since the hub had run the kit's rule on the four cells that read commas for points, "and each passes as a correction that keeps every digit."; "The gate has not been rerun on today's code.", since Astra's run "was before the stricter proof rule that landed with pull request 120. Rerunning it is the first step of this piece's plan, and anything that fails comes back to you."; and "I told you P40, P41 and P48 stay blank "since no sum reads them". That was loose. A sum reads each one. It cannot run while other cells in its column are blank." It said "I recommend signing them." and asked the question. A correction by the hub, made after his yes: "In six, the blind read saw a 6 as an 8 or the reverse" holds for four, F012, F013, F032 and F035. In P41 the blind reads gave a last digit 8, or left it open, where the scan read 9. In P48 one of two blind reads gave a first digit 6 where the scan read 5. No value he signed changes (entry 132 of `docs/deviations/step-08.md`). Worked out after he answered, and not his words: the 45 are the last null readings of `qcmr_personal_services`, and `docs/evidence/signed/fy2008_q1_o3_cells.tsv` lists each. 29 are readings and 16 are corrections, 12 of which change one digit. The gate rerun on the code of pull request 122 passes with the 45 in, and each of the 12 has an exact sum that fails with the value the scan read. `docs/plans/fy2008-q1-o3-cells.md` holds the rest. |
 | 55 | "Do you approve the panel rule and its thresholds as the score page gives them, so I can publish private release 2026.12.26 and merge pull requests 124, 125 and 126?" | "Yes". He answered on December 23, 2026, in the session of the run, and said nothing else. The session had sent him `docs/evidence/panel/scores.md`, the page whose sha is in `docs/evidence/panel/approval.tsv`, with a message. It gave the counts of the second half, 199 of 200 `agreed` and 85 of 99 `uncertain` cells right, and the three cells of the release with their values, 11.8, 23.6 and 3.6, and the other option of each. It recommended yes, and said "A stricter setting would have avoided that one `agreed` mistake, but got 281 values right instead of 284." He first asked about the one `agreed` cell that is wrong, the Mayor's Office of FY2008 Q2, 67 for 57: "That agreed mistake was because i said 57 earlier? I was probably just signing off on whatever was presented. That's not necessarily right". The session answered that the page's sums give 57, as 54 + 3 = 57 and 67 - 57 = 10, and sent the row drawn from the scan. It also said that the panel has not read the other 204 cells he signed, and that about 175 of them lean on his sign-off. Then it asked the question again. |
 | 56 | "Do you want me to accept the Opus 5.5 answer for this one call, and add that single exception to the panel rule?" | "Sure". He answered on December 24, 2026, in the session of the run. One of the 258 calls that read batch 2 had been stopped by a safeguard of Opus 5.6, and he had answered "Yes" to "Do you want me to run that one stopped Opus call again, with the same 19 images and the same instructions?" The message with the question said that the safeguard flagged the call again after image 16, that Claude Code switched to Opus 5.5 by itself and that Opus 5.5 finished all 19 cells. It said that the rule names Opus 5.6, so the collector refused the answer, and that the session had compared it with no other read. It gave him two other ways, to grade the 19 cells on five reads, or to leave the call out, which would hold both tables. It recommended the exception and said "The catch with option 1 is that Opus 5.5 was never part of the accuracy test you approved." |
+| 57 | "Should I make both changes to the panel rule, so the two FY2008 Q2 tables can be published with their uncertain cells marked and their failing sums named?" | "Make both changes and you permission to use more credits". He answered on December 24, 2026, in the session of the run. The message above the question gave the two changes in these words: "**Choose cells together:** the rule may change several cells at once, only to values the readers read, and only when a single combination leaves the fewest sums failing. Those cells stay marked uncertain." and "**Publish with a note:** after the re-read, a failing sum that uses an uncertain cell no longer holds back its table. The release names the sum and how far off it is." It also said "The second change loosens a check, so a few wrong numbers could be published, though marked uncertain. Releases are still private, and a later one can replace them." On the sure numbers it said "Misread 'sure' numbers: the sums point to five, but the scan is too blurred for me to confirm them by eye. One is a number you signed: Zoning Board of Adjustment, 167,440, which the sums put at 157,440. The panel would re-read all five without being told the sums." The words "a number you signed" were wrong. A build recorded that reading (pull request 112), and the session told him so. Worked out after he answered, and not his words: the sentences quoted here do not say three things. A sure number of the batch that keeps the scan's may change with the uncertain cells of its row. When a combination mends a sum, the cells that it did not change are decided again, so a grade can rise. The rule was written after the reads of batch 2 were seen, and entry 207 of `docs/deviations/step-08.md` counts what it changed. |
 
 ### 16.1 Supplemental reports the City posts
 
@@ -8237,6 +8243,27 @@ so it changes no value. A number that it reads otherwise and that the panel has 
 panel as batch 3, with each cell that it frees. A sum that reads no cell with a panel record, and
 whose every operand the check read as held, may take an acknowledgment that names the check. Any
 other holds its edition.
+
+Decision 57 changes the rule in two ways, and the first is built. It stands beside clauses 1 and 6,
+whose words are those of the page that he approved.
+
+- **Clause 6 tries one cell at a time, and the open cells of a row are now also chosen together.**
+  The open cells are the `uncertain` ones and each sure number of the batch that keeps the scan's.
+  After the last pass, `choose_together` in `core/panel/joint.py` tries every combination of the
+  values that their reads allow. It takes one when that combination alone leaves the fewest results
+  failing, of any severity, among those that read the cells, and fewer than the values that stand. A
+  tie changes nothing. A cell whose value changes so stays `uncertain`, though every read agree on
+  it. The rounds and the last pass then run again over the other cells, since a sum that a
+  combination mended no longer fails, and the joint choice after them, until nothing changes.
+- **Clause 1 leaves out a cell that takes its value from a build's record, and one such cell is read
+  again.** It is year-to-date actual of the Zoning Board of Adjustment in Table O-2 of FY2008 Q2,
+  for which a build recorded 167,440. The check shows it, batch 3 may hold it, and its panel record
+  then takes the build's place. `is_read_again` in `core/panel/cells.py` names that cell alone.
+- Batch 3 holds numbers that batch 2 kept as the scan gave them. So `decide_batch` decides the two
+  as one, on the checkout as it stood before batch 2, and batch 3 is drawn from that checkout. A
+  number that the check doubts then takes part in the choice of its row.
+- *The second change, a failing sum that reads an `uncertain` cell, is not built yet, and its
+  paragraph goes here. Until then such a sum holds its edition.*
 
 The clauses left four things open. The plan settles them so, and each goes on the page that he
 approves.
