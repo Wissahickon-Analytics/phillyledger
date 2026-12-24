@@ -7,11 +7,16 @@ import pytest
 from checkedtables.cells import Amount, Blank, Cell
 from checkedtables.checks.acks import match_acknowledgments
 from checkedtables.checks.engine import CheckReport
-from checkedtables.kinds import Density, SourceKind, ValueKind
+from checkedtables.kinds import Density, Grade, SourceKind, ValueKind
 from checkedtables.labels import Label
 from checkedtables.lines import PageLines, page_lines
 from checkedtables.pages import PageRun
-from checkedtables.records import CorrectedReading, ReviewedReading, UntestedReading
+from checkedtables.records import (
+    CorrectedReading,
+    PanelReading,
+    ReviewedReading,
+    UntestedReading,
+)
 from checkedtables.refs import Box, Sha256, WordRef
 from checkedtables.table import Column, Finding, Row, RowKey, RowKind, Severity, Table, TableId
 from checkedtables.testing import page_from_text
@@ -276,6 +281,18 @@ def test_an_unused_untested_reading_is_an_unused_record() -> None:
     ]
     assert not match_acknowledgments(CheckReport((), unused), (), frozenset({SHA})).passed
     assert unused_records(records, frozenset({"r1", "u1"})) == ()
+
+
+def test_an_unused_panel_reading_is_an_unused_record() -> None:
+    box = Box(0, 0, 9, 9)
+    record = PanelReading(
+        "p1", SHA, "qcmr_positions", 37, box, "63", "53", Grade.PROVEN, (), "code wrote it"
+    )
+    unused = unused_records(EditionRecords((), (), (), (record,)), frozenset())
+    assert [(f.severity, f.code, f.subject, f.message) for f in unused] == [
+        (Severity.BLOCK, "unused_record", "aaaaaaaa:p1", "no parse used the panel record p1")
+    ]
+    assert unused_records(EditionRecords((), (), (), (record,)), frozenset({"p1"})) == ()
 
 
 def test_the_ocr_source_is_the_scan_s_word_source_when_its_pages_are_declared() -> None:

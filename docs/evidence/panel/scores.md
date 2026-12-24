@@ -50,7 +50,7 @@ The cells were chosen because they are hard and a sum proves them. They are not 
 
 ## The thresholds
 
-The rule grades a cell `agreed` when one candidate alone has support and no sum that reads the cell fails with it. A candidate has support when enough other reports print it, or when every read that the setting asks gives it. A cell that is neither `agreed` nor `proven` is `uncertain`.
+The rule grades a cell `agreed` when it is not `proven`, one candidate alone has support and no sum that reads the cell fails with it. A candidate has support when enough other reports print it, or when every read that the setting asks gives it. A cell that is neither `agreed` nor `proven` is `uncertain` when it has a candidate. A cell with no candidate stays blank and has no grade.
 
 Each of the 32 settings ran on the first half of the cells. The tables by reader, by grade and by pair of digits leave that half out. The pick has the fewest wrong `agreed` cells, then the most cells whose candidates hold the proven value, then the most `agreed` cells, and then it is the strictest. The table lists the settings from the strictest. The pick is `models` for the reads, 2 for the reports and `open_3` for the classifier. With it 0 of 195 `agreed` cells are wrong, and the candidates of 300 cells hold the proven value.
 
@@ -93,6 +93,15 @@ Each of the 32 settings ran on the first half of the cells. The tables by reader
 | models | 1 | open_3 | 0 | 300 | 195 |  |
 | models | 1 | open_2 | 0 | 300 | 195 |  |
 
+This table gives the second half at each choice of reads, from the strictest, with the picked reports and classifier. The pick was made without that half. A stricter choice can leave fewer wrong `agreed` values and more wrong values among the uncertain ones.
+
+| Reads | `agreed` | Wrong `agreed` | `uncertain` | Wrong `uncertain` | Right in all |
+|---|---|---|---|---|---|
+| `all` | 178 | 0 | 121 | 18 | 281 |
+| `models_ink` | 181 | 0 | 118 | 18 | 281 |
+| `models_ocr` | 192 | 1 | 107 | 14 | 284 |
+| `models` | 200 | 1 | 99 | 14 | 284 |
+
 The rule changed once after a first score of these cells, and the owner said yes to both changes. The classifier now ranks the candidates of an uncertain cell before the models do, and the first half alone led to that. A point before three digits now reads as a comma in a column of whole numbers, and cells of both halves showed the need. The second half had been counted under the earlier rule. No setting was picked from it. The notes of the build under `docs/deviations/` give the counts.
 
 ## Each reader and the rule
@@ -102,6 +111,8 @@ The other half has 299 cells. A reader is right when it gives the proven value w
 The rule is right when its value is the proven one, whatever the grade. It allows the value when a candidate is the proven one, and it is sure and wrong when it grades another value `agreed`.
 
 OCR's row follows from how the cells were chosen and does not show how well OCR reads. The `misread` cells are the ones whose text a record had to correct, and in the other groups no digit that it read is wrong.
+
+A reader is asked to read what is inside the box that OCR drew round the cell. So no reader is asked for a digit that OCR left out of the box, and no count here shows how often that happens.
 
 |  | Right | Allows the proven value | Sure and wrong |
 |---|---|---|---|
@@ -125,7 +136,7 @@ OCR's row follows from how the cells were chosen and does not show how well OCR 
 | `uncertain` | 99 | 85 | 99 |
 | no candidate, so blank | 0 | 0 | 0 |
 
-The candidates of 99 of the 99 uncertain cells hold the proven value (100.0%). The value of an uncertain cell is the candidate that ranks first.
+In 85 of the 99 uncertain cells the value is the proven one. The candidates of 99 of the 99 uncertain cells hold the proven value (100.0%). The value of an uncertain cell is the candidate that ranks first. In 94 of the 99 cells it is the value that the classifier's best digits give, and 80 of those 94 are right.
 
 These cells were ranked with no sum, since their sums were kept from the rule. A released uncertain cell is ranked by its sums first, so its share is not measured here. No cell here takes `proven`, which rests on a sum, so this page does not measure how often that grade is right. A sum with a tolerance proves a value against the other candidates alone, so it can also pass with a value that no read allows.
 
@@ -214,6 +225,8 @@ The rule decides 3 cells first, with their sums and at the picked thresholds. Ea
 
 The owner left them blank. On December 21, 2026 he was asked "Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?" and answered "Yes, sign off on the 169".
 
+In 3 of these cells the only two candidates differ in one digit, 6 or 8. The same is true of 24 uncertain cells of the second half, and the value is right in 22 of them.
+
 ### qcmr_cash_expense, grid=expense, line=debt_service_long_term, m10, page 71 of 7b7bae79
 
 The panel rule reads 3.6 and grades it uncertain. The reads are astra 3.8 and 3.8, sol 3.6 and 3.6, opus 3.[68] and 3.[68], OCR 3.6 and the classifier's votes 3:9|6:9. With 3.6, classes_add_up of grid=expense|line=current_year_appropriation in m10 passes and months_add_to_total of grid=expense|line=debt_service_long_term in total passes. With 3.8, classes_add_up of grid=expense|line=current_year_appropriation in m10 passes and months_add_to_total of grid=expense|line=debt_service_long_term in total passes.
@@ -231,6 +244,213 @@ No `BLOCK` sum fails with the value. After his yes the release would publish 11.
 The panel rule reads 23.6 and grades it uncertain. The reads are astra 23.8 and 23.8, sol 23.8 and 23.8, opus 23.[86] and 23.[86], OCR 23.6 and the classifier's votes 2:9|3:9|6:7,8:2. With 23.6, lines_add_up of grid=revenue|line=total_current_revenue in m09 passes and months_add_to_total of grid=revenue|line=business_income_receipts_tax in total passes. With 23.8, lines_add_up of grid=revenue|line=total_current_revenue in m09 passes and months_add_to_total of grid=revenue|line=business_income_receipts_tax in total passes.
 
 No `BLOCK` sum fails with the value. After his yes the release would publish 23.6, graded `uncertain`.
+
+## The clauses that this piece rewrote
+
+Section 16.6 of the design states the rule. Building it settled what the section had left to a plan. A yes to the rule is a yes to each clause as it stands here.
+
+### Clause 1
+
+As it stood:
+
+> 1. The cells. The rule reads the number of every cell of a scanned page that needs a record
+>    before its edition's gate passes, and of every cell that a null reading leaves blank. A heading
+>    or a row label that OCR misread is not its subject. A cell that the owner signed keeps his
+>    record (clause 9), and a cell that the catalog withholds stays withheld.
+
+As it stands:
+
+> 1. The cells. The rule reads each cell of a scanned page that has no value, a null reading's cell
+>    among them, and each number under the confidence floor that `unpinned_values` names, since no
+>    exact sum pins it. A cell whose text holds no digit and is more than one glyph is a label, and
+>    it is not the rule's subject. A cell that takes its value from a build's record keeps that
+>    record. A cell that the owner signed keeps his record (clause 9), and a cell that the catalog
+>    withholds stays withheld.
+
+### Clause 2
+
+As it stood:
+
+> 2. The readers. At least three models of at least two vendors read the crop of the cell, each more
+>    than once: `gpt-6.3-astra`, `claude-opus-5-6` and a third that the plan names. A read is blind:
+>    the reader sees the crop and is told no sum, no other read, no other report and no candidate.
+>    The digit classifier, as a `datadesk` command, scores each glyph from the ink alone. What OCR
+>    read counts as one more read.
+
+As it stands:
+
+> 2. The readers. Three models of two vendors read the crop of the cell, each twice:
+>    `gpt-6.3-astra`, `gpt-6.2-sol` and `claude-opus-5-6`. A read is blind: the reader sees the crop
+>    and is told no sum, no other read, no other report and no candidate. The digit classifier,
+>    `datadesk panel ink`, votes on each digit glyph from the ink alone. It takes the nine known
+>    digits of the same report that differ least from the glyph, and each gives one vote to its digit.
+>    What OCR read counts as one more read. A letter in OCR's text gives no value.
+
+### Clause 4
+
+As it stood:
+
+> 4. The candidates. A value is a candidate when a read gave it, or when it fits a read at every
+>    glyph but the ones that read left open. A sum adds no candidate and opens no glyph (hard rule
+>    4). So where no read leaves a glyph open, no sum changes it. The second open question below
+>    asks whether the classifier's score is a read that can leave one open.
+
+As it stands:
+
+> 4. The candidates. A value is a candidate when a read gave it, or when it fits a read at every
+>    glyph but the ones that read left open. A sum adds no candidate and opens no glyph (hard rule
+>    4). So where no read leaves a glyph open, no sum changes it. In a column that prints no decimals
+>    a point before three digits reads as a comma, since a scan can lose the tail of one. The second
+>    open question below asks whether the classifier's score is a read that can leave one open.
+
+### Clause 5
+
+As it stood:
+
+> 5. The checks. Code evaluates every result that reads the cell with each candidate in its place,
+>    and looks for another report that prints the same figure. The plan says which reports count:
+>    one that prints the same period's figure from a text layer, or from a scanned cell that the
+>    rule settled without this one.
+
+As it stands:
+
+> 5. The checks. Code evaluates every result that reads the cell, of any severity, with each
+>    candidate in its place, and looks for another report that prints the same figure. A figure is a
+>    table, a row key and the fixed subject of section 6.4, so a cell with no value is matched the
+>    same way. Another report counts when its cell is read direct, from a text layer or from words
+>    that are each at or over the floor, whether or not its gate holds it. It counts once for each
+>    value it prints. A cell with a record does not count, the panel's own included.
+
+### Clause 6
+
+As it stood:
+
+> 6. The grade. Code gives each cell with a candidate one grade, the first of these three that
+>    holds, and no model and no person writes one. In the first two, no result that reads the cell
+>    fails with the value.
+>    - `proven`: one passing sum reads the cell and stands alone, as section 16.4 asks of a
+>      correction's proof: it reads no untested cell and no other cell whose own grade needs a
+>      sum. Its bound is zero, or the cell has another candidate and the sum fails with each other
+>      candidate in the cell's place.
+>    - `agreed`: one candidate alone has this support: another report prints it for the same
+>      figure, or every blind read gave it with no glyph left open.
+>    - `uncertain`: any other cell. Its value is the candidate that the rule ranks first: by the sums
+>      that pass with it, then by another report, then by the blind reads, then by the classifier's
+>      score. The plan fixes the order that breaks a tie on all four, so the same read files always
+>      give the same value. The release lists the other candidates beside it.
+>
+>    In the words of hard rule 4, the rule settles a cell that is `proven` or `agreed`, and it does
+>    not settle one that is `uncertain`. A cell with no candidate stays blank.
+
+As it stands:
+
+> 6. The grade. Code gives each cell with a candidate one grade, the first of these three that
+>    holds, and no model and no person writes one. In the first two, no result that reads the cell
+>    fails with the value.
+>    - `proven`: one candidate alone has a passing sum that reads the cell and stands alone, as
+>      section 16.4 asks of a correction's proof: it reads no other cell that is untested, that is
+>      unpinned or whose own proof is a sum. Its bound is zero, or the cell has another candidate
+>      and that same sum fails with each other candidate in the cell's place.
+>    - `agreed`: one candidate alone has this support: as many other reports as the thresholds ask
+>      print it for the same figure, or every read that they ask gave it with no glyph left open.
+>    - `uncertain`: any other cell. Its value is the candidate that the rule ranks first: by the count
+>      of results that pass with it, then of other reports that print it, then of the classifier's
+>      votes for its digits, then of model reads that give it or fit it at every glyph but the open
+>      ones. A tie on all four goes to the value that OCR read, and then to the lesser number, so
+>      the same read files always give the same value. The release lists the other candidates beside
+>      it.
+>
+>    A sum with a tolerance passes with each value near the printed one. So it proves a value against
+>    the other candidates alone, and it can pass with a neighbour that no read allows. A result that
+>    misses an operand is neither a pass nor a failure, and one that misses its total is a failure.
+>
+>    In the words of hard rule 4, the rule settles a cell that is `proven` or `agreed`, and it does
+>    not settle one that is `uncertain`. A cell with no candidate stays blank.
+
+### Clause 8
+
+As it stood:
+
+> 8. The scores. Before the rule decides a cell, the panel reads the scanned cells whose digits an
+>    exact sum already proves, with those sums kept from the rule. The plan splits those cells in
+>    two before any read. It sets the thresholds of clause 6 on one half: how many reads there are,
+>    and what `agreed` asks. The score page gives, for each reader and for the rule, the share it
+>    got right on the other half, by grade and by pair of digits. The release's note on its
+>    uncertain cells gives the measured share.
+
+As it stands:
+
+> 8. The scores. Before the rule decides a cell, the panel reads 600 scanned cells whose digits an
+>    exact sum already proves, and the rule gets no sum of any of them. They are the 64 cells whose
+>    value a correction gives, the 461 other hard cells of two or more digits and 75 of one digit,
+>    where a hard cell has a word under the floor or its value from a record. They are no random
+>    sample of the scanned cells.
+>    The plan split them in two, stratum by stratum, before any read. Code tries
+>    32 settings on one half: which reads `agreed` asks, how many other reports it asks, and what the
+>    classifier may do. It picks the one with the fewest wrong `agreed` cells, then the most cells
+>    whose candidates hold the proven value, then the most `agreed` cells, then the strictest. The
+>    score page counts, on the other half, what each reader and the rule got right, by grade and by
+>    pair of digits. For the uncertain cells it gives the share whose candidates hold the proven
+>    value, by that name. No sum ranked the scored cells, so the page says that this share does not
+>    measure a released uncertain cell, which its sums ranked first. The release's note on its
+>    uncertain cells gives the measured share.
+
+### Clause 10
+
+As it stood:
+
+> 10. The release. Each cell with a candidate takes a value in its table, with its grade, with what
+>     OCR read in `printed`, and for an uncertain cell with the other candidates. An edition is still
+>     released only when its gate passes. So a `BLOCK` sum that fails with every candidate, a row that
+>     does not bind or a heading that OCR misread holds its edition as before. The dataset's notes
+>     count each grade. The plan maps the grades onto the `reading` and `proof` columns and changes
+>     each pinned list that it must, with this design (hard rule 6).
+
+As it stands:
+
+> 10. The release. Each cell with a candidate takes a value in its table, with what OCR read in
+>     `printed` and the id of its record in `review_id`. Its `reading` is `panel_proven`,
+>     `panel_agreed` or `panel_uncertain`. The `proof` of a proven or an agreed cell follows the sums
+>     that read it, as a reviewed cell's does, and an uncertain cell's is `unchecked`. The dataset's
+>     notes count each grade. The note on uncertain cells lists the other candidates of each by its
+>     `review_id`, since no column holds them, and gives the share of clause 8. An edition is still
+>     released only when its gate passes. So a `BLOCK` sum that fails with every candidate, a row that
+>     does not bind or a heading that OCR misread holds its edition as before. The gate also refuses a
+>     `proven` cell whose proof no longer stands.
+
+### What the clauses leave open
+
+As it stood:
+
+> The clauses leave four things open. The plan settles each from a run, and each goes on the page
+> that he approves.
+>
+> - The third reader, and how many reads each reader gives.
+> - What leaves a glyph open: a reader's own mark alone, or also a classifier score for another
+>   digit above a threshold that the score page sets. Only an open glyph can take a digit that no
+>   read gave. P44 of `docs/plans/fy2008-cash.md` is a cell that turns on this.
+> - Whether a sum of a scanned page that fails with every candidate takes an acknowledgment that
+>   the rule writes. Until one does, such a sum at `BLOCK` holds its edition.
+> - Whether the panel reads again the cells he signed, and what a difference does.
+
+As it stands:
+
+> The clauses left four things open. The plan settles them so, and each goes on the page that he
+> approves.
+>
+> - The third reader is `gpt-6.2-sol`, a second OpenAI model, since no third vendor has a route that
+>   a subscription covers. Each model reads a cell twice. The page counts the cells where a model's
+>   two reads differ, and scores the rule from the first read of each model alone.
+> - A reader's own mark leaves a glyph open. The classifier leaves one open only where the picked
+>   setting lets it, to each other digit that has three, or two, of its nine votes. Only an open
+>   glyph can take a digit that no read gave. The page counts, for each setting of the classifier,
+>   the cells whose candidates lack the proven value. P44 of `docs/plans/fy2008-cash.md` is a cell
+>   that turns on this.
+> - The rule writes no acknowledgment. So a `BLOCK` sum that fails with the cell's value holds its
+>   edition, as clause 10 says, and the page names each such sum of the first batch.
+> - The panel reads again the cells he signed that are among the 600, 65 of 269, for the score
+>   alone. The page lists each one that the rule reads otherwise, and a difference changes nothing in
+>   the release.
 
 ## The question
 

@@ -19,7 +19,14 @@ from packages.checkedtables.tests.grid import (
 from checkedtables.assemble import Assembly, assemble
 from checkedtables.cells import Amount, Blank, Cell, Dash, Reading, Unreadable
 from checkedtables.columns import ColumnSpec, Era, NumberFormat
-from checkedtables.kinds import DashMeaning, Density, SourceKind, UnreadableReason, ValueKind
+from checkedtables.kinds import (
+    DashMeaning,
+    Density,
+    Grade,
+    SourceKind,
+    UnreadableReason,
+    ValueKind,
+)
 from checkedtables.lines import PageLines, has_values, page_lines
 from checkedtables.pages import BodyRule
 from checkedtables.pipeline import CutPages, Layout, cut_pages
@@ -28,6 +35,7 @@ from checkedtables.records import (
     CorrectedReading,
     DashRule,
     EveryRow,
+    PanelReading,
     ReviewedReading,
     UntestedReading,
 )
@@ -544,6 +552,35 @@ def test_an_unreadable_cell_takes_no_untested_reading() -> None:
     assert codes(built) == ["reading_refused", "unreadable_cell"]
     assert isinstance(first_cell(built), Unreadable)
     assert built.used == frozenset()
+
+
+def test_a_panel_record_gives_its_cell_the_reading_of_its_grade() -> None:
+    for decimals, text, read, applies in (
+        (1, "29.8", "29.6", True),
+        (1, "29.8", "29.8", True),
+        (1, "298", "29.8", True),
+        (1, "29.8", "298", False),
+        (0, "63", "5.3", False),
+        (None, "3.810.1", "3870.1", True),
+    ):
+        money = replace(ERA.columns[0], kind=ValueKind.MONEY, fmt=NumberFormat(decimals))
+        era = replace(ERA, columns=(money, *ERA.columns[1:]))
+        row = values("Parks", text, "3", "14", "4", "2")
+        cut = cut_of(row, confidence={text: 77.3}, era=era)
+        box = Box.around(word.box for word in words_of(cut, text))
+        for grade, how in zip(Grade, tuple(Reading)[-3:], strict=True):
+            record = PanelReading("p1", SHA, "staff", 3, box, text, read, grade, ("1.1",), "code")
+            built = assembled(cut, CellRecords((record,), (), FLOOR))
+            cell = first_cell(built)
+            case = (decimals, text, read, grade)
+            if applies:
+                expected = Amount(Decimal(read), text, refs(cut, 0, 0), SourceKind.OCR, how, "p1")
+                assert cell == expected, case
+                assert built.used == frozenset({"p1"}), case
+            else:
+                assert "reading_refused" in codes(built), case
+                assert isinstance(cell, Unreadable), case
+                assert built.used == frozenset(), case
 
 
 def test_an_ocr_dash_under_the_floor_is_low_confidence_whatever_a_dash_rule_says() -> None:

@@ -1911,6 +1911,93 @@ made-up reads. Entries 167 and 168 came after the first score of the real reads.
     again and the scoring half scored again, and that the page would say that the rule changed after
     a first score. The setting half picks the same thresholds under the changed rule.
 
+### 11. Calls of the panel's grades in the release
+
+The third pull request of `docs/plans/panel-readings.md` carries each grade into the release and
+rewrites clause 10 of design section 16.6, as the plan's "The design" says. These are the calls that
+the plan did not settle. Entries 169 to 179 are choices of the run, and none changes a published
+value. None of them was made from a real read. Entries 180 and 181 hold the first batch, which the
+real reads give, and entry 182 is on the score page.
+
+169. **The panel's own records are taken away before the rule runs.** The rule skips a cell with a
+    record, so `[[panel]]` records would empty the first batch and change the page. A record keeps
+    the id, page, box and `seen` of the null reading it replaced, and `before_the_panel` turns it
+    back into that reading for `score`, `decide`, `batches` and `ink`. The gate and the release see
+    the records. A test writes made-up records and finds the page, the first batch and the printed
+    records unchanged. Section 16.6.
+
+170. **The gate and the rule hold one proof.** The proof of clause 6 moved, unchanged, from
+    `core/panel/rule.py` to `proven_alone` in `core/checks/run.py`, and `refused_panel_readings`
+    calls it with the record's other candidates. Section 3.2.
+
+171. **A sum beside a proven panel cell proves nothing.** Shape 9 of the plan names uncertain cells
+    alone. Clause 6 also excludes a cell "whose own proof is a sum", so both kinds prove no
+    correction and no other panel cell, and pin no number under the floor. An agreed cell counts as
+    sure, as a reviewed one does. Sections 3.2 and 16.6.
+
+172. **An uncertain row is not published without its other candidates.** `plan_release` gives
+    `panel_candidates_missing` when no record has the row's id. That can happen to a row that a held
+    edition keeps from an earlier release after its record is gone. A kept row takes the candidates
+    of the record that has its id now. Sections 3.2 and 9.
+
+173. **The other candidates stand in the note as the page prints them**, and not in the row's
+    dollars, so a reader can compare them with `printed`. The note says so.
+
+174. **A release reads the read files only when a record is graded `uncertain`.** No other note needs
+    the share. It stops when a scored cell's read is missing or when the thresholds are not the pick.
+    Section 4.5.
+
+175. **Kept rows need the approval too.** `ReleasePlan.panel_rows` counts each panel row of the
+    release, those of a held edition among them, so a new page asks him again before any release that
+    still holds a panel value. Section 4.5.
+
+176. **`first_batch.tsv` has a `table` column**, since the first batch is of two tables: `table`,
+    `row_key`, `column`, `field`, `before` and `after`. The test that reads it also writes its text.
+
+177. **The section as it stood is a file**, `docs/evidence/panel/clauses_before.md`, copied from
+    `f09d0e1` and pinned by its sha256, since a test cannot call git. Item 9 compares the words of
+    each clause and of the open things, so a line that wraps elsewhere is no change. A test holds
+    the clauses it shows to the ones that the section's first paragraph names. Section 16.6.
+
+178. **`checkedtables/lex.py` did not change.** The plan lists it. A panel reading may change any
+    glyph, so no test compares its number with the text, and `_read_number` of `records.py` reads it.
+
+179. **The last total of design section 12.4 was stale.** It gave 127 modules and 16,431 lines under
+    a grand total of 121 and 16,942. It now adds the QSMR's 13 modules and 1,290 lines to the total
+    above it.
+
+180. **A009, A013 and A063 take the panel's records.** The rule gives 11.8, 23.6 and 3.6, each
+    `uncertain`, with 11.6, 23.8 and 3.8 listed. `docs/evidence/panel/first_batch.tsv` lists each
+    field of a release row that changes: three values from null, and `check_ids` or `proof` on 64
+    other rows, whose sums missed one of the three. The old release holds 11.6, 23.6 and 3.6. So
+    A009 keeps a cell line, now `corrected`, and the lines and crops of the other two are gone.
+    The design's sentence on `corrected` names the panel. Section 8.3.
+
+181. **A015's reason names the sum that now reads it.** It said "No sum that reads it runs, since each
+    misses another cell." With 11.8 in A009 its month runs and passes, 0.0 off, and its proof goes
+    from `unchecked` to `arithmetic`. That sum rests on A009, which is uncertain, and the reason says
+    so. `test_a_reason_says_no_sum_runs_only_where_none_does` fails on A015 alone with the old
+    sentence in place.
+
+182. **The score page says four things that the plan did not ask for.** The last read of the piece
+    found that the page left them out, and the owner approves the rule from this page alone. It
+    gives what each choice of reads does on the second half, how often the classifier's best digits
+    give an uncertain value, how the cells came out that turn on the two digits of the first batch,
+    and that no reader is asked for a digit outside the box that OCR drew. At 2 reports and
+    `open_3` the choices give these counts.
+
+    | Reads | `agreed` | Wrong | `uncertain` | Wrong | Right in all |
+    |---|---:|---:|---:|---:|---:|
+    | `all` | 178 | 0 | 121 | 18 | 281 |
+    | `models_ink` | 181 | 0 | 118 | 18 | 281 |
+    | `models_ocr` | 192 | 1 | 107 | 14 | 284 |
+    | `models` | 200 | 1 | 99 | 14 | 284 |
+
+    The pick stays `models`, since the setting half makes it and no count of the second half may.
+    The sentence on the share of uncertain cells now also says how many of their values are right,
+    85 of 99, on the page and in the release's note. No value, grade or threshold changes, and no
+    count that the page gave before. Section 4.5.
+
 ### The proposed corrections, and the null readings that name a number
 
 Pull requests 112 and 113 propose 51 values. Each of the 51 cells held a null reading at

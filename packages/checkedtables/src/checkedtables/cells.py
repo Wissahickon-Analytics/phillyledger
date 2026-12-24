@@ -9,7 +9,7 @@ from checkedtables.refs import WordRef
 
 
 class Reading(StrEnum):
-    """How an Amount got its value: from its words, or from a person's record of the cell.
+    """How an Amount got its value: from its words, or from a record of the cell.
 
     Attributes
     ----------
@@ -24,12 +24,18 @@ class Reading(StrEnum):
     UNTESTED
         Supplied by an `UntestedReading`: a named reader's reading of one scanned number as
         another, which no sum on the page can tell from what the scan read (decision 51).
+    PANEL_PROVEN, PANEL_AGREED, PANEL_UNCERTAIN
+        Supplied by a `PanelReading`: the number that a panel of readers gives a scanned cell, with
+        its `Grade` (decision 52).
     """
 
     DIRECT = "direct"
     REVIEWED = "reviewed"
     CORRECTED = "corrected"
     UNTESTED = "untested"
+    PANEL_PROVEN = "panel_proven"
+    PANEL_AGREED = "panel_agreed"
+    PANEL_UNCERTAIN = "panel_uncertain"
 
 
 @dataclass(frozen=True, slots=True)

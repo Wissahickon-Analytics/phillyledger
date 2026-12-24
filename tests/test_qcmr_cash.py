@@ -15,7 +15,7 @@ from packages.datadesk.tests.fixtures.scans import ScanRun
 from tests.test_p1_pages import fixture_page
 from tests.test_positions_release import measures_of, rows_of
 from tests.test_qcmr_obligations import as_ocr, edition_of, repo, stem, swaps_of
-from tests.test_registry_data import versions
+from tests.test_registry_data import REPO, versions
 from tests.test_table_catalog import declared_rows
 
 from checkedtables.cells import Amount, Blank, Cell
@@ -58,6 +58,7 @@ from datadesk.core.tables.qcmr_cash import (
     printed_cutoff,
 )
 from datadesk.core.vocab import Kind
+from datadesk.shell.run_panel import PANEL_PATH, panel_notes
 from phillyledger.manifest import ReleaseId, WithheldCells
 
 DATASET = "qcmr_cash"
@@ -664,6 +665,7 @@ def planned(checked: dict[str, CheckedEdition], notes: tuple[EditionNote, ...]) 
             release_id=ReleaseId("2026.12.16"),
             created_at=CREATED,
             accepted_diff=None,
+            panel=panel_notes(REPO / PANEL_PATH, repo().records),
         )
     )
     assert isinstance(outcome, ReleasePlanned), outcome

@@ -1,0 +1,659 @@
+import shutil
+from collections.abc import Iterable, Mapping, Sequence
+from dataclasses import fields, replace
+from decimal import Decimal
+from functools import cache
+from hashlib import sha256
+from json import dumps
+from pathlib import Path
+from tomllib import loads
+
+import pytest
+from packages.datadesk.tests.core.test_release_plan import (
+    blob,
+    inputs,
+    parquet_rows,
+    planned,
+    previous_of,
+)
+from packages.datadesk.tests.shell.fakes import DictCache, DictStore, FakePdf
+from packages.datadesk.tests.shell.test_release_command import RELEASE
+from tests.test_panel_reads import (
+    FIRST_BATCH,
+    PANEL,
+    score_cells,
+    unread_checked,
+    unread_repo,
+)
+from tests.test_qcmr_cash import SCAN_BY_EDITION, context, job
+from tests.test_qcmr_cash import scan_document as cash_scan_document
+from tests.test_qcmr_names import CASH, FY2008_Q1, repo
+from tests.test_registry_data import REPO, versions
+
+from checkedtables.cells import Reading
+from checkedtables.records import PanelReading
+from checkedtables.words import Document
+from datadesk.core.checks.run import CheckedEdition, check_all
+from datadesk.core.context import ParsedDocument, RepoSnapshot
+from datadesk.core.panel.cells import ScoreCell, Stratum, rule_cells
+from datadesk.core.panel.ink import InkRead
+from datadesk.core.panel.reads import RUNS, PanelCell, PanelRead, Reader
+from datadesk.core.panel.rule import AgreedReads, InkUse, Thresholds, render_panel
+from datadesk.core.panel.score import tell_share
+from datadesk.core.parse_plan import run_parse_job
+from datadesk.core.release.diff import diff_rows, key_of
+from datadesk.core.release.encode import decode_csv
+from datadesk.core.release.plan import ReleasePlanned, plan_release
+from datadesk.core.release.proof import Proof
+from datadesk.core.release.rows import ReleaseRow
+from datadesk.shell import cli, run_panel
+from datadesk.shell.cli import main
+from datadesk.shell.gather import RECORDS_PATH, gather_repo
+from datadesk.shell.loaders.panel import (
+    APPROVAL,
+    INK_READS,
+    READS,
+    SCORE_CELLS,
+    SCORES,
+    render_ink_reads,
+    render_reads,
+)
+from datadesk.shell.ports import Deps
+from datadesk.shell.run_panel import (
+    DESIGN_PATH,
+    PANEL_PATH,
+    decide_command,
+    decided_panel,
+    panel_notes,
+    read_scans,
+    score_command,
+)
+from phillyledger.manifest import ReleaseId, parse_manifest
+
+Q1 = "qcmr_2007_09_30"
+CASH_FILE = f"{RECORDS_PATH}/qcmr/{Q1}.toml"
+DATA = "packages/datadesk/src/datadesk/data"
+NO_STORE = Deps(None, DictStore({}), FakePdf({}), DictCache(), None, None)
+PICK_OF_THE_MADE_UP_READS = Thresholds(AgreedReads.ALL, 1, InkUse.RANK)
+RELEASE_ID, NEXT_ID = "2026.12.30", "2026.12.31"
+SALES, INCOME, DEBT = "m04", "m09", "m10"
+MADE_UP = {SALES: ["11.8"] * 6, INCOME: ["23.6"] * 5 + ["28.6"], DEBT: ["3.6", "3.8"] * 3}
+
+
+@cache
+def cash_scan() -> Document:
+    return cash_scan_document(SCAN_BY_EDITION[FY2008_Q1])
+
+
+def parsed_cash(snapshot: RepoSnapshot, doc: Document | None = None) -> tuple[ParsedDocument, ...]:
+    return tuple(
+        run_parse_job(
+            job(FY2008_Q1, table), doc or cash_scan(), context(FY2008_Q1, table, snapshot)
+        )
+        for table in CASH
+    )
+
+
+def checked_cash(snapshot: RepoSnapshot, doc: Document | None = None) -> CheckedEdition:
+    (edition,) = (
+        each
+        for each in check_all(parsed_cash(snapshot, doc), snapshot)
+        if (each.dataset, each.version.edition.id()) == ("qcmr_cash", FY2008_Q1)
+    )
+    return edition
+
+
+@cache
+def first_batch() -> tuple[PanelCell, ...]:
+    cells = rule_cells(checked_cash(unread_repo()), repo().catalog.dataset("qcmr_cash"))
+    assert {cell.name.column for cell in cells} == {column for _, _, column in FIRST_BATCH}
+    return cells
+
+
+def checkout(root: Path) -> Path:
+    shutil.copytree(REPO / DATA, root / DATA)
+    put_the_nulls_back(root)
+    for path in (DESIGN_PATH, f"{PANEL_PATH}/clauses_before.md"):
+        (root / path).parent.mkdir(parents=True, exist_ok=True)
+        (root / path).write_bytes((REPO / path).read_bytes())
+    return root
+
+
+def snapshot_of(root: Path) -> RepoSnapshot:
+    found = gather_repo(root)
+    assert isinstance(found, RepoSnapshot), found
+    return found
+
+
+def made_up_text(each: ScoreCell, reader: Reader, run: int) -> str:
+    if each.stratum is not Stratum.MISREAD or reader is Reader.SOL:
+        return "blank"
+    if reader is Reader.ASTRA:
+        return str(each.value + 1)
+    return str(each.value) if run == 1 and each.cell.name.order < "8" else "blank"
+
+
+def write_reads(
+    root: Path, texts: Mapping[str, Iterable[str]], batch: Sequence[PanelCell] | None = None
+) -> None:
+    panel = root / PANEL_PATH
+    (panel / "reads").mkdir()
+    (panel / SCORE_CELLS).write_bytes((PANEL / SCORE_CELLS).read_bytes())
+    runs = [(reader, run) for reader in Reader for run in RUNS]
+    of_batch = {
+        (reader, run, cell.name): text
+        for cell in batch or first_batch()
+        for (reader, run), text in zip(runs, texts[cell.name.column], strict=True)
+    }
+    of_score = {
+        (*run, each.cell.name): made_up_text(each, *run) for each in score_cells() for run in runs
+    }
+    every = of_score | of_batch
+    for reader in Reader:
+        reads = [
+            PanelRead(name, run, text) for (own, run, name), text in every.items() if own is reader
+        ]
+        (panel / READS[reader]).write_text(render_reads(reads), encoding="utf-8")
+    ink = render_ink_reads(InkRead(name, None) for name in {name for _, _, name in every})
+    (panel / INK_READS).write_text(ink, encoding="utf-8")
+
+
+def put_in(root: Path, blocks: Mapping[str, str]) -> None:
+    path = root / CASH_FILE
+    found = []
+    for block in path.read_text(encoding="utf-8").split("\n\n"):
+        own = [record for record in blocks if f'\nid = "{record}"\n' in block]
+        found.append(blocks[own[0]] if own else block)
+    assert set(blocks.values()) <= set(found)
+    path.write_text("\n\n".join(found), encoding="utf-8")
+
+
+def put_the_panel_in(root: Path, printed: str) -> None:
+    put_in(root, {loads(block)["panel"][0]["id"]: block for block in printed.split("\n\n")})
+
+
+@pytest.fixture
+def reads_the_cash_scan(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(run_panel, "run_parse", lambda _, snapshot: parsed_cash(snapshot))
+    monkeypatch.setattr(run_panel, "THRESHOLDS", PICK_OF_THE_MADE_UP_READS)
+
+
+UNUSED = """
+[[panel]]
+id = "a_record_that_no_cell_uses"
+doc_sha256 = "{sha}"
+table = "qcmr_cash_expense"
+page = 71
+box = [1.0, 2.0, 3.0, 4.0]
+seen = "1"
+reading = "1"
+grade = "agreed"
+others = []
+reason = "made up"
+"""
+
+
+def panel_records(snapshot: RepoSnapshot) -> dict[str, PanelReading]:
+    return {
+        reading.id: reading
+        for file in snapshot.records.files
+        for reading in file.readings
+        if isinstance(reading, PanelReading)
+    }
+
+
+@pytest.mark.usefixtures("reads_the_cash_scan")
+def test_the_first_batch_its_page_and_its_records_are_the_same_once_the_records_stand(
+    tmp_path: Path,
+) -> None:
+    root = checkout(tmp_path)
+    write_reads(root, MADE_UP)
+    before = snapshot_of(root)
+    batch = read_scans(NO_STORE, before, frozenset()).first_batch
+    page = score_command(NO_STORE, before, root)
+    printed = decide_command(NO_STORE, before, root)
+    assert batch == first_batch()
+    put_the_panel_in(root, printed)
+    after = snapshot_of(root)
+    assert len(panel_records(after)) == len(batch) == 3
+    assert rule_cells(checked_cash(after), after.catalog.dataset("qcmr_cash")) == ()
+    assert read_scans(NO_STORE, after, frozenset()).first_batch == batch
+    assert score_command(NO_STORE, after, root) == page
+    assert decide_command(NO_STORE, after, root) == printed
+
+
+@pytest.fixture
+def panel_root(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, reads_the_cash_scan: None) -> Path:
+    root = checkout(tmp_path)
+    write_reads(root, MADE_UP)
+    put_the_panel_in(root, decide_command(NO_STORE, snapshot_of(root), root))
+    return root
+
+
+def commanded(
+    monkeypatch: pytest.MonkeyPatch, root: Path, parsed: tuple[ParsedDocument, ...]
+) -> Deps:
+    deps = Deps(None, DictStore({}), FakePdf({}), DictCache(), DictStore({}), None)
+    monkeypatch.setattr(cli, "s3_store", lambda _: deps.store)
+    monkeypatch.setattr(cli, "release_store", lambda _: deps.public)
+    monkeypatch.setattr(cli, "run_parse", lambda *_: parsed)
+    for name, value in RELEASE.items():
+        monkeypatch.setenv(name, value)
+    monkeypatch.chdir(root)
+    return deps
+
+
+def approve(root: Path, page: str, approved: str | None = None) -> None:
+    panel = root / PANEL_PATH
+    (panel / SCORES).write_text(page, encoding="utf-8")
+    sha = sha256((page if approved is None else approved).encode()).hexdigest()
+    (panel / APPROVAL).write_text(
+        f"approved_on\tpage_sha256\twords\n2026-12-27\t{sha}\tyes\n", encoding="utf-8"
+    )
+
+
+def puts(deps: Deps) -> tuple[list[str], list[str]]:
+    assert isinstance(deps.store, DictStore)
+    assert isinstance(deps.public, DictStore)
+    return deps.store.puts, deps.public.puts
+
+
+def diff_sha(printed: str) -> str:
+    (line,) = [line for line in printed.splitlines() if line.startswith("diff ")]
+    return line.removeprefix("diff ").partition(":")[0]
+
+
+OPENINGS = {
+    "no_approval": lambda panel: (panel / APPROVAL).unlink(),
+    "no_line": lambda panel: (panel / APPROVAL).write_text("approved_on\tpage_sha256\twords\n"),
+    "two_lines": lambda panel: (panel / APPROVAL).write_text(
+        (panel / APPROVAL).read_text() + f"2026-12-28\t{'1' * 64}\tyes\n"
+    ),
+    "no_words": lambda panel: (panel / APPROVAL).write_text(
+        (panel / APPROVAL).read_text().replace("\tyes", "\t ")
+    ),
+    "no_text": lambda panel: (panel / APPROVAL).write_bytes(b"\xff"),
+    "a_folder": lambda panel: ((panel / APPROVAL).unlink(), (panel / APPROVAL).mkdir()),
+    "no_page": lambda panel: (panel / SCORES).unlink(),
+    "a_page_that_is_a_folder": lambda panel: ((panel / SCORES).unlink(), (panel / SCORES).mkdir()),
+    "another_page": lambda panel: (panel / SCORES).write_text("# Another page\n"),
+}
+
+
+@pytest.mark.parametrize("opening", OPENINGS)
+def test_a_release_with_a_panel_row_is_not_published_without_his_approval_of_its_page(
+    opening: str,
+    panel_root: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    deps = commanded(monkeypatch, panel_root, parsed_cash(snapshot_of(panel_root)))
+    approve(panel_root, "# A page\n")
+    OPENINGS[opening](panel_root / PANEL_PATH)
+    assert main(["release", RELEASE_ID, "--publish"]) == 1
+    out, err = capsys.readouterr()
+    assert err == ""
+    assert f"block panel_not_approved release:{RELEASE_ID}: the release has 3 rows" in out
+    assert puts(deps) == ([], [])
+    assert main(["release", RELEASE_ID]) == 0
+    out, _ = capsys.readouterr()
+    assert f"block panel_not_approved release:{RELEASE_ID}: " in out
+    assert puts(deps) == ([], [])
+    assert main(["release", RELEASE_ID, "--publish", "--accept-diff", diff_sha(out)]) == 1
+    out, err = capsys.readouterr()
+    assert err == ""
+    assert f"block panel_not_approved release:{RELEASE_ID}: the release has 3 rows" in out
+    assert puts(deps) == ([], [])
+
+
+def test_a_release_with_an_approved_page_is_published_with_the_accepted_diff(
+    panel_root: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    deps = commanded(monkeypatch, panel_root, parsed_cash(snapshot_of(panel_root)))
+    approve(panel_root, "# A page\n")
+    assert main(["release", RELEASE_ID]) == 0
+    accepted = diff_sha(capsys.readouterr().out)
+    assert puts(deps) == ([], [])
+    assert main(["release", RELEASE_ID, "--publish", "--accept-diff", accepted]) == 0
+    assert f"released {RELEASE_ID}: the pointer names it" in capsys.readouterr().out
+    archived, published = puts(deps)
+    assert f"releases/{RELEASE_ID}/manifest.json" in published
+    assert published[-1] == "releases/latest.json"
+    assert archived
+
+
+def test_the_dry_run_and_the_manifest_hold_the_same_notes(
+    panel_root: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    deps = commanded(monkeypatch, panel_root, parsed_cash(snapshot_of(panel_root)))
+    approve(panel_root, "# A page\n")
+    assert main(["release", RELEASE_ID]) == 0
+    out, _ = capsys.readouterr()
+    assert "panel_not_approved" not in out
+    dry = [line for line in out.splitlines() if line.startswith("note qcmr_cash: ")]
+    assert main(["release", RELEASE_ID, "--publish"]) == 0
+    assert deps.public is not None
+    manifest = parse_manifest(deps.public.get(f"releases/{RELEASE_ID}/manifest.json").decode())
+    (cash,) = manifest.datasets
+    assert [f"note qcmr_cash: {note}" for note in cash.notes] == dry
+    assert [reading for reading in Reading if f"reading is {reading} " in "".join(dry)] == [
+        Reading.CORRECTED,
+        Reading.UNTESTED,
+        Reading.PANEL_PROVEN,
+        Reading.PANEL_UNCERTAIN,
+    ]
+
+
+def test_a_panel_row_kept_from_the_last_release_still_needs_his_approval(
+    panel_root: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    deps = commanded(monkeypatch, panel_root, parsed_cash(snapshot_of(panel_root)))
+    approve(panel_root, "# A page\n")
+    assert main(["release", RELEASE_ID, "--publish"]) == 0
+    before = [list(each) for each in puts(deps)]
+    unused = UNUSED.format(sha=versions()[FY2008_Q1].sha256)
+    path = panel_root / CASH_FILE
+    path.write_text(path.read_text(encoding="utf-8") + unused, encoding="utf-8")
+    (panel_root / PANEL_PATH / APPROVAL).unlink()
+    capsys.readouterr()
+    assert main(["release", NEXT_ID, "--publish"]) == 1
+    out, _ = capsys.readouterr()
+    assert f"blocked qcmr_cash {FY2008_Q1}" in out
+    assert "the release has 3 rows that the panel rule read" in out
+    assert [list(each) for each in puts(deps)] == before
+
+
+def test_the_uncertain_note_gives_the_share_of_the_score_page(panel_root: Path) -> None:
+    snapshot = snapshot_of(panel_root)
+    page = score_command(NO_STORE, snapshot, panel_root)
+    notes = panel_notes(panel_root / PANEL_PATH, snapshot.records)
+    assert notes is not None
+    assert 0 < notes.uncertain.right < notes.uncertain.holding < notes.uncertain.cells
+    assert tell_share(notes.uncertain) in page
+    assert tell_share(notes.uncertain) in cash_notes(planned_from(panel_root))[-1]
+
+
+@pytest.mark.parametrize("fault", ["another_pick", "a_missing_file"])
+def test_a_release_with_an_uncertain_row_stops_when_its_share_is_not_the_page_s(
+    fault: str,
+    panel_root: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    deps = commanded(monkeypatch, panel_root, parsed_cash(snapshot_of(panel_root)))
+    approve(panel_root, "# A page\n")
+    if fault == "another_pick":
+        monkeypatch.setattr(run_panel, "THRESHOLDS", replace(PICK_OF_THE_MADE_UP_READS, reports=2))
+    else:
+        (panel_root / PANEL_PATH / READS[Reader.SOL]).unlink()
+    assert main(["release", RELEASE_ID, "--publish"]) == 1
+    said = {"another_pick": "the setting half picks", "a_missing_file": "gpt-6.2-sol"}[fault]
+    assert said in capsys.readouterr().err
+    assert puts(deps) == ([], [])
+
+
+def planned_from(
+    root: Path, doc: Document | None = None, previous: ReleasePlanned | None = None
+) -> ReleasePlanned:
+    snapshot = snapshot_of(root)
+    given = inputs(
+        [checked_cash(snapshot, doc)],
+        None if previous is None else previous_of(previous, cash_rows(previous)),
+        ReleaseId(RELEASE_ID if previous is None else NEXT_ID),
+        snapshot.catalog.datasets,
+        tuple(note for file in snapshot.records.files for note in file.notes),
+    )
+    return planned(
+        plan_release(replace(given, panel=panel_notes(root / PANEL_PATH, snapshot.records)))
+    )
+
+
+def cash_rows(release: ReleasePlanned) -> tuple[ReleaseRow, ...]:
+    return parquet_rows(release, "qcmr_cash")
+
+
+def cash_notes(release: ReleasePlanned) -> tuple[str, ...]:
+    (dataset,) = release.plan.manifest.datasets
+    return dataset.notes
+
+
+def block_of(root: Path, record: str) -> str:
+    blocks = (root / CASH_FILE).read_text(encoding="utf-8").split("\n\n")
+    (found,) = [block for block in blocks if f'\nid = "{record}"\n' in block]
+    return found
+
+
+ROW_OF = {
+    SALES: f"{Q1}_cash_revenue_sales_tax_m04",
+    INCOME: f"{Q1}_cash_revenue_business_income_receipts_tax_m09",
+    DEBT: f"{Q1}_cash_expense_debt_service_long_term_m10",
+}
+
+
+def test_a_panel_row_has_its_grade_its_printed_words_and_its_record(panel_root: Path) -> None:
+    sales = block_of(panel_root, ROW_OF[SALES])
+    agreed = sales.replace('grade = "uncertain"', 'grade = "agreed"')
+    put_in(panel_root, {ROW_OF[SALES]: agreed})
+    release = planned_from(panel_root)
+    assert release.plan.panel_rows == 3
+    for rows in (cash_rows(release), decode_csv(blob(release, "qcmr_cash.csv"))):
+        found = {row.review_id: row for row in rows if row.review_id in ROW_OF.values()}
+        assert {
+            column: (row.value, row.printed, row.reading, row.proof)
+            for column, row in ((own, found[record]) for own, record in ROW_OF.items())
+        } == {
+            SALES: (Decimal(11_800_000), "11.8", Reading.PANEL_AGREED, Proof.ARITHMETIC),
+            INCOME: (Decimal(23_600_000), "23.6", Reading.PANEL_PROVEN, Proof.ARITHMETIC),
+            DEBT: (Decimal(3_600_000), "3.6", Reading.PANEL_UNCERTAIN, Proof.UNCHECKED),
+        }
+    assert cash_notes(release)[-1].endswith(f"by review_id: {ROW_OF[DEBT]} 3.8.")
+
+
+@pytest.mark.usefixtures("reads_the_cash_scan")
+def test_a_panel_row_keeps_the_scan_s_words_when_the_rule_reads_another_number(
+    tmp_path: Path,
+) -> None:
+    root = checkout(tmp_path)
+    write_reads(root, {**MADE_UP, SALES: ["11.6"] * 6})
+    put_the_panel_in(root, decide_command(NO_STORE, snapshot_of(root), root))
+    release = planned_from(root)
+    for rows in (cash_rows(release), decode_csv(blob(release, "qcmr_cash.csv"))):
+        (sales,) = [row for row in rows if row.review_id == ROW_OF[SALES]]
+        assert (sales.value, sales.printed) == (Decimal(11_600_000), "11.8")
+        assert sales.reading is Reading.PANEL_UNCERTAIN
+
+
+HIS_REASON = 'Asked on December 28, 2026 "What does the cell print?", the owner answered "23.6".'
+
+
+def his(record: str, root: Path) -> str:
+    lines = [
+        line
+        for line in block_of(root, ROW_OF[INCOME]).splitlines()
+        if line.partition(" = ")[0] in {"doc_sha256", "table", "page", "box", "seen"}
+    ]
+    own = (
+        "[[reading]]",
+        f'id = "{record}"',
+        *lines,
+        'source = "ocr"',
+        'reading = "23.6"',
+        f"reason = {dumps(HIS_REASON)}",
+    )
+    return "\n".join(own)
+
+
+@pytest.mark.usefixtures("reads_the_cash_scan")
+def test_a_signed_cell_takes_no_panel_record(tmp_path: Path) -> None:
+    root = checkout(tmp_path)
+    put_in(root, {ROW_OF[INCOME]: his("his", root)})
+    snapshot = snapshot_of(root)
+    batch = read_scans(NO_STORE, snapshot, frozenset()).first_batch
+    assert {cell.name.column for cell in batch} == {SALES, DEBT}
+    write_reads(root, MADE_UP, batch)
+    printed = loads(decide_command(NO_STORE, snapshot, root))["panel"]
+    assert {record["id"] for record in printed} == {ROW_OF[SALES], ROW_OF[DEBT]}
+
+
+def test_a_record_of_the_owner_s_replaces_the_panel_s(panel_root: Path) -> None:
+    before = planned_from(panel_root)
+    own = block_of(panel_root, ROW_OF[INCOME])
+    signed = his("his", panel_root)
+    put_in(panel_root, {ROW_OF[INCOME]: f"{own}\n\n{signed}"})
+    both = checked_cash(snapshot_of(panel_root))
+    assert "duplicate_reading" in {finding.code for finding in both.gate.findings}
+    put_in(panel_root, {ROW_OF[INCOME]: "", "his": signed})
+    after = planned_from(panel_root)
+    (row,) = [each for each in cash_rows(after) if each.review_id == "his"]
+    assert (row.value, row.reading) == (Decimal(23_600_000), Reading.REVIEWED)
+    assert (before.plan.panel_rows, after.plan.panel_rows) == (3, 2)
+    assert ROW_OF[INCOME] not in {each.review_id for each in cash_rows(after)}
+    assert any("panel_proven" in note for note in cash_notes(before))
+    assert not any("panel_proven" in note for note in cash_notes(after))
+
+
+def test_a_block_sum_that_fails_with_every_candidate_holds_the_edition_and_its_earlier_rows(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = checkout(tmp_path)
+    (income,) = [cell for cell in first_batch() if cell.name.column == INCOME]
+    pages = tuple(
+        replace(
+            page,
+            words=tuple(
+                replace(word, text="99.6")
+                if page.number == income.page and income.box.contains(word.box, 0.01)
+                else word
+                for word in page.words
+            ),
+        )
+        for page in cash_scan().pages
+    )
+    misread = replace(cash_scan(), pages=pages)
+    own = block_of(root, ROW_OF[INCOME]).replace('seen = "23.6"', 'seen = "99.6"')
+    put_in(root, {ROW_OF[INCOME]: own})
+    earlier = planned_from(root, misread)
+    assert earlier.plan.panel_rows == 0
+    monkeypatch.setattr(run_panel, "run_parse", lambda _, snapshot: parsed_cash(snapshot, misread))
+    monkeypatch.setattr(run_panel, "THRESHOLDS", PICK_OF_THE_MADE_UP_READS)
+    write_reads(root, {**MADE_UP, INCOME: ["99.6", "89.6"] * 3})
+    page = score_command(NO_STORE, snapshot_of(root), root)
+    assert "A `BLOCK` sum that fails with the value holds the edition at its earlier rows" in page
+    put_the_panel_in(root, decide_command(NO_STORE, snapshot_of(root), root))
+    checked = checked_cash(snapshot_of(root), misread)
+    assert {result.key.check_id for result in checked.gate.blocking} == {
+        "lines_add_up",
+        "months_add_to_total",
+    }
+    held = planned_from(root, misread, earlier)
+    assert [each.edition for each in held.plan.withheld.editions] == [FY2008_Q1]
+    assert cash_rows(held) == cash_rows(earlier)
+    assert held.plan.panel_rows == 0
+    assert cash_notes(held) == cash_notes(earlier)
+
+
+type Record = dict[str, object]
+
+
+def records_that_differ(held: Iterable[Record], ruled: Iterable[Record]) -> dict[str, list[str]]:
+    stood, made = ({str(each["id"]): each for each in own} for own in (held, ruled))
+    return {
+        own: [
+            field
+            for field in {**stood.get(own, {}), **made.get(own, {})}
+            if stood.get(own, {}).get(field) != made.get(own, {}).get(field)
+        ]
+        for own in sorted({*stood, *made})
+        if stood.get(own) != made.get(own)
+    }
+
+
+def held_records(root: Path) -> list[Record]:
+    return [
+        record
+        for path in sorted((root / RECORDS_PATH).rglob("*.toml"))
+        for record in loads(path.read_text(encoding="utf-8")).get("panel", [])
+    ]
+
+
+def test_the_panel_records_are_the_rule_s_and_no_other() -> None:
+    _, batch = decided_panel(PANEL, unread_checked(), unread_repo())
+    readings = [
+        replace(each, reason="The reason of a null reading.") if each.reading is None else each
+        for file in unread_repo().records.files
+        for each in file.readings
+    ]
+    ruled = loads(render_panel(batch, readings))["panel"]
+    assert records_that_differ(held_records(REPO), ruled) == {}
+    assert held_records(REPO)
+
+
+def test_each_field_of_a_panel_record_is_told_from_the_rule_s(panel_root: Path) -> None:
+    ruled = loads(decide_command(NO_STORE, snapshot_of(panel_root), panel_root))["panel"]
+    held = held_records(panel_root)
+    assert records_that_differ(held, ruled) == {}
+    assert records_that_differ(held[1:], ruled) == {held[0]["id"]: list(held[0])}
+    for field in held[0]:
+        changed = {**held[0], field: "changed"}
+        assert field in records_that_differ([changed, *held[1:]], ruled)[str(changed["id"])]
+
+
+FIRST_BATCH_HEADER = "table\trow_key\tcolumn\tfield\tbefore\tafter"
+
+
+def first_batch_text(before: Iterable[ReleaseRow], after: Iterable[ReleaseRow]) -> str:
+    old, new = ({key_of(row): row for row in rows} for rows in (before, after))
+    assert old.keys() == new.keys()
+
+    def told(value: object) -> str:
+        return "" if value is None else f"{value:f}" if isinstance(value, Decimal) else str(value)
+
+    lines = [
+        (key.table, key.row_key, key.column, field.name, told(was), told(now))
+        for key in old
+        for field in fields(ReleaseRow)
+        if (was := getattr(old[key], field.name)) != (now := getattr(new[key], field.name))
+    ]
+    return "".join(f"{line}\n" for line in (FIRST_BATCH_HEADER, *map("\t".join, sorted(lines))))
+
+
+def assert_three_values_change_and_no_key(
+    before: tuple[ReleaseRow, ...], after: tuple[ReleaseRow, ...]
+) -> None:
+    diff = diff_rows(before, after)
+    assert (diff.added, diff.removed, diff.entity_changed, diff.key_changed) == ((),) * 4
+    changed = {(own.key.table, own.key.row_key, own.key.column) for own in diff.value_changed}
+    assert changed == set(FIRST_BATCH)
+    assert {own.before.value for own in diff.value_changed if own.before} == {None}
+    lines = [line.split("\t") for line in first_batch_text(before, after).splitlines()[1:]]
+    others = [line for line in lines if (line[0], line[1], line[2]) not in changed]
+    assert {line[3] for line in others} <= {"proof", "check_ids"}
+    assert len({tuple(line[:3]) for line in others}) == 64
+
+
+def test_the_first_batch_changes_three_values_and_no_key(tmp_path: Path) -> None:
+    decided_panel(PANEL, unread_checked(), unread_repo())
+    shutil.copytree(REPO / DATA, tmp_path / DATA)
+    shutil.copytree(PANEL, tmp_path / PANEL_PATH)
+    after = cash_rows(planned_from(tmp_path))
+    put_the_nulls_back(tmp_path)
+    before = cash_rows(planned_from(tmp_path))
+    assert_three_values_change_and_no_key(before, after)
+    held = (PANEL / "first_batch.tsv").read_text(encoding="utf-8")
+    assert held == first_batch_text(before, after)
+
+
+def test_a_made_up_first_batch_changes_three_values_and_no_key(panel_root: Path) -> None:
+    after = cash_rows(planned_from(panel_root))
+    put_the_nulls_back(panel_root)
+    assert_three_values_change_and_no_key(cash_rows(planned_from(panel_root)), after)
+
+
+def put_the_nulls_back(root: Path) -> None:
+    blocks = {}
+    for record in held_records(root):
+        lines = block_of(root, str(record["id"])).splitlines()
+        dropped = {"reading", "grade", "others"}
+        kept = [line for line in lines[1:] if line.partition(" = ")[0] not in dropped]
+        blocks[str(record["id"])] = "\n".join(("[[reading]]", *kept, 'source = "ocr"'))
+    put_in(root, blocks)

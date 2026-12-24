@@ -216,7 +216,8 @@ Step 1 creates these. Keep this list true as tooling changes.
   panel rule, `docs/evidence/panel/scores.md`, from the read files and a check of every edition. It
   exits 1 and names each reader whose reads are missing, and it exits 1 when the thresholds in
   `core/panel/rule.py` are not the ones that the setting half picks. It writes no file, caches the
-  words in `.cache/words` and only reads the bucket.
+  words in `.cache/words` and only reads the bucket. The page shows clauses of design section 16.6,
+  so an edit of one makes a page that the owner has not approved.
 - `uv run --env-file .env datadesk panel decide` prints the `[[panel]]` record of each cell of the
   first batch as the rule decides it, and stops on missing reads as `score` does. It writes no
   file, caches the words in `.cache/words` and only reads the bucket.
@@ -247,7 +248,12 @@ Step 1 creates these. Keep this list true as tooling changes.
   plans a release on top of the one `releases/latest.json` names, and prints the plan. It also
   needs `DATADESK_R2_RELEASE_BUCKET` in `.env`, and it only reads the two buckets. With
   `--publish` it stages the plan in the archive bucket, publishes it to the release bucket and
-  moves the pointer. `--accept-diff <sha>` accepts the diff whose sha the plan printed.
+  moves the pointer. `--accept-diff <sha>` accepts the diff whose sha the plan printed. When the
+  release has a row that the panel rule read, each run prints `panel_not_approved` until
+  `docs/evidence/panel/approval.tsv` holds the owner's yes to `scores.md` as it is now, and
+  `--publish` exits 1 before it writes anything. The file has the header
+  `approved_on<TAB>page_sha256<TAB>words` and one line. When a record is graded `uncertain` the
+  command also needs every read of the panel, for the share that its note gives.
 
 ## Hard rules
 

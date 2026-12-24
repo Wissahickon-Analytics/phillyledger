@@ -4412,15 +4412,17 @@ seen = "11.2"
 reading = "11.2"
 reason = "A blind reader read 11,2, with a comma where Textract read a point; a comma before one final digit does not group thousands and reads as a point, so the cell reads 11.2 with Textract's digits."
 
-[[reading]]
+[[panel]]
 id = "qcmr_2007_09_30_cash_revenue_sales_tax_m04"
 doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
 table = "qcmr_cash_revenue"
 page = 71
 box = [297.12, 125.91, 308.11, 130.85]
-source = "ocr"
 seen = "11.8"
-reason = "The scan prints the last digit so blurred that a blind reader could not tell 6 from 8. The crop cannot settle Textract's 11.8, and no passing exact check pins it."
+reading = "11.8"
+grade = "uncertain"
+others = ["11.6"]
+reason = "The panel rule reads 11.8 and grades it uncertain. The reads are astra 11.8 and 11.6, sol 11.8 and 11.[68], opus 11.[68] and 11.[68], OCR 11.8 and the classifier's votes 1:9|1:9|8:6,6:3. With 11.8, lines_add_up of grid=revenue|line=total_current_revenue in m04 passes and months_add_to_total of grid=revenue|line=sales_tax in total passes. With 11.6, lines_add_up of grid=revenue|line=total_current_revenue in m04 passes and months_add_to_total of grid=revenue|line=sales_tax in total passes."
 
 [[reading]]
 id = "qcmr_2007_09_30_cash_revenue_sales_tax_m01"
@@ -4455,15 +4457,17 @@ seen = "146.4"
 reading = "146.4"
 reason = "The crop shows 146.4, its first 4 and its 6 joined by ink, as Textract read. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
 
-[[reading]]
+[[panel]]
 id = "qcmr_2007_09_30_cash_revenue_business_income_receipts_tax_m09"
 doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
 table = "qcmr_cash_revenue"
 page = 71
 box = [452.61, 132.00, 464.46, 136.96]
-source = "ocr"
 seen = "23.6"
-reason = "The scan prints the last digit so blurred that a blind reader could not tell 6 from 8. The crop cannot settle Textract's 23.6, and no passing exact check pins it."
+reading = "23.6"
+grade = "uncertain"
+others = ["23.8"]
+reason = "The panel rule reads 23.6 and grades it uncertain. The reads are astra 23.8 and 23.8, sol 23.8 and 23.8, opus 23.[86] and 23.[86], OCR 23.6 and the classifier's votes 2:9|3:9|6:7,8:2. With 23.6, lines_add_up of grid=revenue|line=total_current_revenue in m09 passes and months_add_to_total of grid=revenue|line=business_income_receipts_tax in total passes. With 23.8, lines_add_up of grid=revenue|line=total_current_revenue in m09 passes and months_add_to_total of grid=revenue|line=business_income_receipts_tax in total passes."
 
 [[reading]]
 id = "qcmr_2007_09_30_cash_revenue_business_income_receipts_tax_m07"
@@ -4496,7 +4500,7 @@ box = [297.31, 132.88, 308.28, 137.86]
 source = "ocr"
 seen = "19.0"
 reading = "19.0"
-reason = "The crop shows 19.0, its second digit a 9 whose loops ink fills, as Textract read. No sum that reads it runs, since each misses another cell. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
+reason = "The crop shows 19.0, its second digit a 9 whose loops ink fills, as Textract read. As 19.0, the check lines_add_up of grid=revenue|line=total_current_revenue in m04 passes, 0.0 off under a bound of 0.55. That sum also reads the 11.8 of grid=revenue|line=sales_tax in m04, which the panel rule graded uncertain. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
 
 [[reading]]
 id = "qcmr_2007_09_30_cash_revenue_other_taxes_budget"
@@ -5429,15 +5433,17 @@ seen = "89.1"
 reading = "89.1"
 reason = "The crop shows 89.1, its first digit an 8 whose loops ink fills, as Textract read. Asked on December 21, 2026 \"Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?\", the owner answered \"Yes, sign off on the 169\" (docs/plans/fy2008-cash.md)."
 
-[[reading]]
+[[panel]]
 id = "qcmr_2007_09_30_cash_expense_debt_service_long_term_m10"
 doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
 table = "qcmr_cash_expense"
 page = 71
 box = [489.16, 302.28, 497.66, 307.58]
-source = "ocr"
 seen = "3.6"
-reason = "The scan prints one digit so blurred that a blind reader could not tell 6 from 8. The crop cannot settle Textract's 3.6, and no passing exact check pins it."
+reading = "3.6"
+grade = "uncertain"
+others = ["3.8"]
+reason = "The panel rule reads 3.6 and grades it uncertain. The reads are astra 3.8 and 3.8, sol 3.6 and 3.6, opus 3.[68] and 3.[68], OCR 3.6 and the classifier's votes 3:9|6:9. With 3.6, classes_add_up of grid=expense|line=current_year_appropriation in m10 passes and months_add_to_total of grid=expense|line=debt_service_long_term in total passes. With 3.8, classes_add_up of grid=expense|line=current_year_appropriation in m10 passes and months_add_to_total of grid=expense|line=debt_service_long_term in total passes."
 
 [[reading]]
 id = "qcmr_2007_09_30_cash_expense_debt_service_long_term_m06"

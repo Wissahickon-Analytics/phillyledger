@@ -19,6 +19,7 @@ from checkedtables.refs import Box, Sha256
 from checkedtables.table import RowKey, Severity, TableId
 from datadesk.core.panel import score
 from datadesk.core.panel.cells import Half, ScoreCell, Stratum, column_of
+from datadesk.core.panel.clauses import Rewritten, rewritten_clauses
 from datadesk.core.panel.ink import parse_votes
 from datadesk.core.panel.reads import RUNS, CellName, PanelCell, Reader
 from datadesk.core.panel.rule import (
@@ -210,12 +211,20 @@ MADE_UP = [
 NO_RECORDS = RepoRecords(())
 
 
+REWRITTEN = (
+    Rewritten(
+        "Clause 1", "1. It reads two\n   cells.\n\n   - Or three.", "1. It reads four cells."
+    ),
+    Rewritten("Clause 4", "", "4. A new clause."),
+)
+
+
 def page_of(
     batch: Sequence[Decision] = (),
     records: RepoRecords = NO_RECORDS,
     extra: Sequence[ReadCell] = (),
 ) -> str:
-    return score_page([*MADE_UP, *extra], batch, records)
+    return score_page([*MADE_UP, *extra], batch, records, REWRITTEN)
 
 
 def test_the_page_gives_the_pick_and_the_counts_behind_it() -> None:
@@ -223,7 +232,27 @@ def test_the_page_gives_the_pick_and_the_counts_behind_it() -> None:
     page = page_of()
     assert row(page, "The thresholds", "models", "2", "rank") == ["0", "3", "2", "picked"]
     assert row(page, "The thresholds", "all", "2", "rank") == ["0", "3", "0", ""]
-    assert sum(line.startswith("| ") for line in lines_of(page, "The thresholds")) == 33
+    assert sum(line.count("|") == 8 for line in lines_of(page, "The thresholds")) == 34
+
+
+def test_the_page_scores_each_choice_of_reads_on_the_scoring_half() -> None:
+    page = page_of(
+        extra=[
+            one(Half.SCORE, "6", ["6"], seen="6", votes="6:9", place=21),
+            one(Half.SCORE, "6", ["6"], seen="8", votes="8:9", place=22),
+        ]
+    )
+    thresholds = "The thresholds"
+    assert row(page, thresholds, "`models`") == ["4", "1", "3", "2", "4"]
+    assert row(page, thresholds, "`models_ocr`") == ["1", "0", "6", "4", "3"]
+    assert row(page, thresholds, "`models_ink`") == ["0", "0", "7", "4", "3"]
+    assert row(page, thresholds, "`all`") == ["0", "0", "7", "4", "3"]
+
+
+def test_the_page_gives_a_cell_with_no_candidate_no_grade() -> None:
+    told = " ".join(lines_of(page_of(), "The thresholds"))
+    assert "neither `agreed` nor `proven` is `uncertain` when it has a candidate" in told
+    assert "A cell with no candidate stays blank and has no grade" in told
 
 
 def test_the_page_says_that_the_rule_changed_after_a_first_score() -> None:
@@ -262,6 +291,32 @@ def test_the_page_gives_each_grade_and_names_the_share_for_what_it_measures() ->
     assert row(page, grades, "`uncertain`") == ["4", "1", "2"]
     told = " ".join(lines_of(page, grades))
     assert "The candidates of 2 of the 4 uncertain cells hold the proven value (50.0%)" in told
+
+
+def test_the_page_says_how_often_an_uncertain_value_is_right() -> None:
+    grades = "The rule by grade"
+    told = " ".join(lines_of(page_of(), grades))
+    assert "In 1 of the 3 uncertain cells the value is the proven one" in told
+    outranked = one(Half.SCORE, "8", ("6", "6", "6", "6", "6", "8"), place=21)
+    told = " ".join(lines_of(page_of(extra=[outranked]), grades))
+    assert "In 1 of the 4 uncertain cells the value is the proven one" in told
+
+
+def test_the_page_counts_the_uncertain_values_that_the_classifier_s_best_digits_give() -> None:
+    grades = "The rule by grade"
+    told = " ".join(lines_of(page_of(), grades))
+    assert "In 2 of the 3 cells it is the value that the classifier's best digits give" in told
+    assert "1 of those 2 are right" in told
+    split = ("6", "8")
+    page = page_of(
+        extra=[
+            one(Half.SCORE, "6", split, seen="8", votes="6:5,8:4", place=21),
+            one(Half.SCORE, "6", split, seen="8", votes="5:5,6:4", place=22),
+        ]
+    )
+    told = " ".join(lines_of(page, grades))
+    assert "In 3 of the 5 cells it is the value that the classifier's best digits give" in told
+    assert "2 of those 3 are right" in told
 
 
 def test_the_page_counts_each_pair_of_digits_that_a_reader_takes_for_another() -> None:
@@ -386,6 +441,40 @@ def test_the_page_shows_the_first_batch_and_the_sum_that_would_hold_it() -> None
     assert "stays blank" in " ".join(lines_of(page_of([empty], records), batch))
 
 
+def test_the_page_counts_the_uncertain_cells_that_turn_on_the_digits_of_the_first_batch() -> None:
+    def between(value: str, *texts: str, half: Half = Half.SCORE) -> ReadCell:
+        return one(half, value, texts)
+
+    setting = Thresholds(AgreedReads.MODELS, 2, InkUse.RANK)
+    batch = [
+        score_decision(between(texts[0], *texts), setting)
+        for texts in [
+            *(("3.8", "3.6"), ("26.1", "28.1"), ("5", "6"), ("6", "8", "5"), ("66", "88")),
+            *(("6", "68"), ("3.6", "396"), ("7",)),
+        ]
+    ]
+    page = page_of(
+        batch,
+        extra=[
+            between("6", "6", "8"),
+            between("66", "68", "66"),
+            between("68", "68", "66"),
+            between("5", "5", "6"),
+            between("6", "6", "8", "5"),
+            between("66", "66", "88"),
+            between("6", "6", "68"),
+            between("3.6", "3.6", "396"),
+            between("6", "6", "8", half=Half.SET),
+        ],
+    )
+    told = [line for line in lines_of(page, "The first batch") if "differ in one digit" in line]
+    assert [findall(r"\d+", line) for line in told] == [
+        ["2", "6", "8", "3", "2"],
+        ["1", "5", "6", "1", "1"],
+    ]
+    assert "differ in one digit" not in page_of(batch[3:])
+
+
 def test_a_sum_that_fails_with_one_cell_holds_every_cell_of_its_edition_and_no_other() -> None:
     passing = ("adds_up", Outcome.PASS, Severity.BLOCK)
     batch = [
@@ -401,13 +490,78 @@ def test_a_sum_that_fails_with_one_cell_holds_every_cell_of_its_edition_and_no_o
     assert findall(r"would publish ([\d.]+),", page_of(batch[1:])) == ["11.8", "3.6", "512", "4.1"]
 
 
-def test_the_page_asks_one_question_and_shows_no_rewritten_clause() -> None:
+def test_the_page_asks_one_question_and_shows_each_rewritten_clause() -> None:
     page = page_of()
     assert page.count("?") == 1
     assert page.rstrip().endswith(
         "Do you approve the panel rule and its thresholds as this page gives them?"
     )
-    assert "clause" not in page.lower()
+    shown = page.partition("## The clauses that this piece rewrote\n")[2].partition("\n## ")[0]
+    assert shown.partition("### ")[2] == (
+        "Clause 1\n\n"
+        "As it stood:\n\n> 1. It reads two\n>    cells.\n>\n>    - Or three.\n\n"
+        "As it stands:\n\n> 1. It reads four cells.\n\n"
+        "### Clause 4\n\n"
+        "It did not stand before.\n\n"
+        "As it stands:\n\n> 4. A new clause.\n"
+    )
+    assert page.index("## The first batch") < page.index("## The clauses that this piece rewrote")
+
+
+BEFORE = """### 16.6 The panel reading
+
+The opening is no clause.
+
+1. The cells. It reads two
+   cells.
+2. The readers. Three.
+
+   - A list of its own.
+3. A clause that goes.
+
+A paragraph that is no clause.
+
+The clauses leave two things open.
+
+- The third reader.
+
+### 16.7 Another section
+
+2. A list that is no clause of the section.
+"""
+
+
+def test_a_clause_is_rewritten_when_a_word_of_it_changed() -> None:
+    assert rewritten_clauses(BEFORE, BEFORE) == ()
+    flowed = BEFORE.replace("It reads two\n   cells.", "It\n   reads two cells.")
+    assert rewritten_clauses(BEFORE, flowed) == ()
+    after = (
+        BEFORE.replace("Three.", "Four.")
+        .replace("3. A clause that goes.\n", "4. A clause that comes.\n")
+        .replace("The clauses leave", "Another opening.\n\nThe clauses left")
+        .replace("The third reader.", "The third reader is known.")
+        .replace("2. A list that", "2. Another list that")
+        .replace("no clause.\n\nThe", "still no clause.\n\nThe")
+    )
+    assert rewritten_clauses(BEFORE, after) == (
+        Rewritten(
+            "Clause 2",
+            "2. The readers. Three.\n\n   - A list of its own.",
+            "2. The readers. Four.\n\n   - A list of its own.",
+        ),
+        Rewritten("Clause 3", "3. A clause that goes.", ""),
+        Rewritten(
+            "What the clauses leave open",
+            "The clauses leave two things open.\n\n- The third reader.",
+            "The clauses left two things open.\n\n- The third reader is known.",
+        ),
+        Rewritten("Clause 4", "", "4. A clause that comes."),
+    )
+
+
+def test_a_design_with_no_section_of_the_panel_is_refused() -> None:
+    with pytest.raises(ValueError, match="no section 16.6"):
+        rewritten_clauses(BEFORE, "## 16. Another")
 
 
 def test_no_number_is_typed_into_the_page_s_text() -> None:

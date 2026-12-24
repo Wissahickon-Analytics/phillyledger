@@ -1272,7 +1272,8 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     and `correction_ok("63%", "63")` does not.
 - **What the FY2008 cash cells leave** (December 21, 2026, decision 50,
   `docs/plans/fy2008-cash.md`).
-  - Three cash cells keep their null readings. The owner left them blank, all of FY2008 Q1: A009,
+  - Three cash cells take the panel's records, each `uncertain` (entry 180 of
+    `docs/deviations/step-08.md`). The owner had left them blank, all of FY2008 Q1: A009,
     Sales Tax in October (Textract 11.8, the old release 11.6), A013, Business Privilege Tax in March
     (23.6 in both), and A063, Debt Service-Long Term in April (3.6 in both). Astra could not decide
     between a 6 and an 8 in A009 and A063, and the sums pass with either value of A013. A cleaner
@@ -1280,18 +1281,17 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
   - The other two he signed, A056 and A107, and the May cell of Locally Generated Non-tax in FY2008
     Q2 are untested readings since December 22, 2026 (decision 51), and A054 is `arithmetic` with
     A056 in.
-  - A015, Business Privilege Tax in October of FY2008 Q1, publishes as `unchecked` until A009 or A013
-    holds a value.
+  - Closed by `panel/d-release`: A015, Business Privilege Tax in October of FY2008 Q1, is
+    `arithmetic` with A009 in (entry 181).
   - Follow-ups 2, 3 and 10 of pull request 119 are closed: two corrections in one sum no longer prove
     each other, a text that reads as no number needs an exact pass or its kept digits, and design
     section 16.4 says what a pass under a tolerance proves (shape 0).
 - **What the untested readings leave** (December 22, 2026, decision 51,
   `docs/plans/untested-readings.md`). Follow-ups 1, 3, 4, 5 and 7 of pull request 120 are closed
   here. Its follow-ups 2 and 6 stand.
-  - Docstrings that list the kinds of reading leave out the untested one, in files the plan does not
-    list: `Evidence.REVIEWED` and `_evidence` of `checkedtables/checks/engine.py`,
-    `core/release/provenance.py`, and `ReleaseRow.reading` and `review_id` of
-    `core/release/rows.py`.
+  - Closed by `panel/d-release`: the docstrings that list the kinds of reading in
+    `checkedtables/checks/engine.py`, `core/release/provenance.py` and `core/release/rows.py` name
+    the untested reading and the panel's.
   - A111, the FY2008 Q2 twin of A030, still says "The crop shows 3.810.1 as drawn". Codex's review
     of December 22, 2026, after the owner's yes, found A030's claim, and the hub allowed the
     rewording of A030 alone (entry 130 of `docs/deviations/step-08.md`). A111's line leaves both
@@ -1343,6 +1343,10 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
   - 124-8: `Printed.faint` of `tests/test_panel_reads.py` takes an OCR confidence of 0 as 100, so a
     number read at 0 would count as sure when the held test draws the score cells again. The review
     found no such number in the fixtures.
+  - 124-10: `collect` takes a key that gives one cell two numbers. It then writes that cell's read
+    twice, and the file no longer loads. Found by the read of the fix.
+  - 124-11: The rows of design section 12.3 add up to 25 lines more than the totals of section 12.4,
+    10 in the core and 15 in the shell, as they did before this piece. Found by the read of the fix.
 - **What the panel rule and its score page leave** (December 23, 2026, pull request 125,
   `docs/plans/panel-readings.md`). Codex's review found each.
   - The rule reads a point before three digits as a comma in a column of whole numbers, and
@@ -1358,3 +1362,38 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
   - `render_panel` and the score page treat every `Decision` that is not `Decided` as a
     `NoCandidate`, with no `assert_never`. If `Decision` takes a third member, `ty check` still
     passes.
+  - The page counts the cells with one same wrong value from every model by the text that names each,
+    which holds eight characters of the file's sha256. Two cells that differ only after those
+    characters would count as one. The text of each of the 600 score cells is different. Found by the
+    read of the fix.
+- **What the panel's grades leave** (December 23, 2026, decision 52, `docs/plans/panel-readings.md`).
+  The build of pull request 126 found the first by a run on made-up reads, Codex's review of it the
+  next four, and the last read of the piece the sixth.
+  - `datadesk panel score` and `decide` stop once a cell of the first batch leaves it, since the read
+    files still name the cell: "the panel reads no cell". That happens when the owner puts his own
+    record on such a cell, and when the gate of its edition stops passing. The release does not stop,
+    but the tests that rebuild the page and the records fail, and the page he approved cannot be built
+    again. Whoever writes his record decides what the first batch then holds.
+  - The note on uncertain rows takes its share from the read files as they are, and the approval
+    names the page alone. When a read file changes after his yes, the note can give another share
+    than the page he approved, and only the tests catch it.
+  - A row that a held edition keeps from an earlier release takes the other candidates of its record
+    as it is now, so after a changed reading it can list its own value. The fix comes before a
+    release that changes a panel reading, which piece 3 of `docs/queue.md` may make.
+  - `approval_problem` counts any words in `approval.tsv` as a yes, even "No". The root writes the
+    file only after the owner's yes.
+  - A `panel_proven` cell with no record raises `KeyError` in `refused_panel_readings`, so the gate
+    gives no report. No parse gives such a cell.
+  - `test_the_notes_of_every_dataset_count_its_rows_in_the_new_words` of
+    `tests/test_qcmr_release_plan.py` fails at the head of pull request 126. Its helper
+    `counted_notes` does not count the panel's grades, and the cash tables now have a note on their
+    three `uncertain` rows. It reads the archive, so CI skips it. The same count with the grades
+    added agrees with the notes of all five datasets in the dry run of `2026.12.26`. Piece 3 of
+    `docs/queue.md` mends the helper before it changes a record.
+  - `render_panel` raises `ValueError` for a cell that the rule gives a value and that has no null
+    reading. The plan's table counts 555 of the 1,058 rule cells with no null reading. The fix comes
+    before piece 3 of `docs/queue.md` writes a record.
+  - The panel has not read 204 of the 269 cells that the owner signed. He wrote on December 23, 2026
+    that he "was probably just signing off on whatever was presented" (decision 55). A blind read of
+    the 204 would list where the panel differs, and clause 9 keeps his record until he says
+    otherwise. It is offered to him and in no piece of `docs/queue.md`.

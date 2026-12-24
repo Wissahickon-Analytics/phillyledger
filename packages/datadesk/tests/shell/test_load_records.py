@@ -6,8 +6,13 @@ from pathlib import Path
 import pytest
 from packages.datadesk.tests.core.editions import repo
 
-from checkedtables.kinds import SourceKind
-from checkedtables.records import CorrectedReading, ReviewedReading, UntestedReading
+from checkedtables.kinds import Grade, SourceKind
+from checkedtables.records import (
+    CorrectedReading,
+    PanelReading,
+    ReviewedReading,
+    UntestedReading,
+)
 from checkedtables.refs import Box, Sha256
 from checkedtables.table import RowKey, Severity, Table
 from checkedtables.words import Document
@@ -691,6 +696,52 @@ def test_an_untested_table_whose_seen_text_is_no_number_is_refused() -> None:
         assert codes(load_records([(PATH, text)], EMPTY, TABLES)) == [
             ("records_bad_value", f"{PATH}:untested 1")
         ], seen
+
+
+PANEL = (
+    FIX.replace("[[correction]]", "[[panel]]")
+    .replace("_city_planning_commission_adopted_total", "_city_council_adopted_total")
+    .replace('read_by = "owner"\n', 'grade = "uncertain"\n')
+    .replace("read_on = 2026-12-11\n", 'others = ["58", "63"]\n')
+)
+
+
+def test_load_records_reads_a_panel_table() -> None:
+    loaded = load_records([(PATH, SCAN + READ + FIX + PANEL)], EMPTY, TABLES)
+    record = PanelReading(
+        "qcmr_2007_12_31_city_council_adopted_total",
+        CORRECTED.doc_sha256,
+        CORRECTED.table,
+        CORRECTED.page,
+        CORRECTED.box,
+        CORRECTED.seen,
+        CORRECTED.reading,
+        Grade.UNCERTAIN,
+        ("58", "63"),
+        CORRECTED.reason,
+    )
+    assert loaded == RepoRecords(
+        (RecordsFile("qcmr_2007_12_31", (PLAN,), (), (), (REVIEWED, CORRECTED, record)),)
+    )
+
+
+@pytest.mark.parametrize(
+    ("before", "after", "code"),
+    [
+        pytest.param("", 'source = "ocr"\n', "records_unknown_field", id="a_source"),
+        pytest.param("", 'read_by = "owner"\n', "records_unknown_field", id="a_reader"),
+        pytest.param('grade = "uncertain"\n', "", "records_missing_field", id="no_grade"),
+        pytest.param('others = ["58", "63"]\n', "", "records_missing_field", id="no_others"),
+        pytest.param('reading = "53"\n', "", "records_missing_field", id="no_reading"),
+        pytest.param('"uncertain"', '"sure"', "records_bad_value", id="an_unknown_grade"),
+        pytest.param('["58", "63"]', '["58", "53"]', "records_bad_value", id="its_own_value_again"),
+        pytest.param('["58", "63"]', '["5B"]', "records_bad_value", id="no_number"),
+        pytest.param('["58", "63"]', '"58"', "records_wrong_type", id="no_list"),
+    ],
+)
+def test_a_panel_table_with_a_bad_field_is_refused(before: str, after: str, code: str) -> None:
+    text = PANEL.replace(before, after) if before else PANEL + after
+    assert codes(load_records([(PATH, text)], EMPTY, TABLES)) == [(code, f"{PATH}:panel 1")]
 
 
 def fy2009_history() -> Table:

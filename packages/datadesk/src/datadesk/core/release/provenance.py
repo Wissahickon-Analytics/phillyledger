@@ -29,7 +29,7 @@ def verify_cell_provenance(
 
     For each cell with words, the words come from `doc` by ref and are lexed with the column's
     spec and the source of their page, as `assemble` lexes them. When the cell names a record,
-    as a reviewed or corrected `Amount` or an accepted `Unreadable` does, that record is applied
+    as an `Amount` that a record gave or an accepted `Unreadable` does, that record is applied
     with `apply_reading`, which holds it to the cell's box and source (68-4). Otherwise the
     confidence floor applies through `floored`, as in `assemble` (68-16). The cell must equal
     the result. A ref that names no word of `doc`, as a ref of another file does, and a record
@@ -41,7 +41,7 @@ def verify_cell_provenance(
     cut_formats : Sequence[ColumnSpec]
         The columns of the table's era.
     readings : Sequence[CellReading]
-        The reviewed readings and the corrections of the document. Those of another table are
+        The records of the document's cells, of every kind. Those of another table are
         left out, as `assemble` leaves them out.
     floor : float
         The OCR confidence floor that the parse applied.
@@ -128,7 +128,7 @@ def _refs(cell: Cell) -> tuple[WordRef, ...]:
 
 
 def _review_id(cell: Cell) -> str | None:
-    """Return the reviewed reading that a cell names: a reviewed `Amount`'s or an acceptance."""
+    """Return the record that a cell names, which gave its `Amount` or accepted it as null."""
     match cell:
         case Amount():
             return cell.review_id

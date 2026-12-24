@@ -48,6 +48,7 @@ from datadesk.shell.loaders.panel import (
 from datadesk.shell.ports import Deps, Rendered
 from datadesk.shell.report import PANEL_ZOOM, READING_PAD, panel_image, panel_pixels
 from datadesk.shell.run_panel import (
+    DESIGN_PATH,
     PANEL_PATH,
     Collected,
     PanelStopped,
@@ -231,6 +232,8 @@ def checkout(root: Path) -> Path:
     panel = root / PANEL_PATH
     panel.mkdir(parents=True)
     (panel / "prompt.md").write_bytes(PROMPT)
+    for path in (DESIGN_PATH, f"{PANEL_PATH}/clauses_before.md"):
+        (root / path).write_text("### 16.6 The panel\n\n1. A clause.\n", encoding="utf-8")
     return root
 
 

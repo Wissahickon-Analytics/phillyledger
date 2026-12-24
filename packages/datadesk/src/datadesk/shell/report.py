@@ -24,10 +24,12 @@ from checkedtables.lines import Line, group_lines
 from checkedtables.records import (
     CellReading,
     CorrectedReading,
+    PanelReading,
     ReviewedReading,
     UntestedReading,
 )
 from checkedtables.refs import Box, Sha256
+from checkedtables.table import Finding
 from checkedtables.words import Page, Word
 from datadesk.core.checks.run import CheckedEdition
 from datadesk.core.checks.series import RELATION, Comparison, SeriesReport
@@ -217,12 +219,17 @@ def render_plan(outcome: ReleasePlanned | ReleaseBlocked) -> str:
         case ReleaseBlocked(findings=findings, diff=diff):
             lines = [
                 "release blocked",
-                *(f"{f.severity} {f.code} {f.subject}: {f.message}" for f in findings),
+                *map(finding_line, findings),
                 *_diff_lines(diff),
             ]
         case _:
             assert_never(outcome)
     return "\n".join(lines) + "\n"
+
+
+def finding_line(finding: Finding) -> str:
+    """Return a finding that stops a release as its severity, code, subject and message."""
+    return f"{finding.severity} {finding.code} {finding.subject}: {finding.message}"
 
 
 def _diff_lines(diff: RowDiff) -> list[str]:
@@ -392,7 +399,8 @@ def reading_caption(reading: CellReading) -> str:
 
     A null reading prints ``null``, so a person sees that the cell publishes with no value. A
     correction prints ``corrected`` before its reading, then who read the page and on what day
-    (decision 36), and an untested reading the same with ``untested`` (decision 51).
+    (decision 36), and an untested reading the same with ``untested`` (decision 51). A panel reading
+    prints its value and its grade.
     """
     head = f"{reading.id} page {reading.page}: seen {reading.seen!r}"
     match reading:
@@ -404,6 +412,8 @@ def reading_caption(reading: CellReading) -> str:
             return f"{head} | corrected {reading.reading} | {_reader(reading)}"
         case UntestedReading():
             return f"{head} | untested {reading.reading} | {_reader(reading)}"
+        case PanelReading():
+            return f"{head} | the panel reads {reading.reading} | {reading.grade}"
         case _:
             assert_never(reading)
 

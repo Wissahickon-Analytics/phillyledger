@@ -16,6 +16,7 @@ from datadesk.core.checks.run import CheckedEdition
 from datadesk.core.records import EditionNote
 from datadesk.core.release.encode import decode_csv, decode_parquet
 from datadesk.core.release.plan import (
+    PanelNotes,
     PreviousRelease,
     ReleaseInputs,
     ReleasePlanned,
@@ -70,6 +71,7 @@ def inputs(
     release_id: ReleaseId = FIRST,
     datasets: tuple[DatasetSpec, ...] | None = None,
     notes: tuple[EditionNote, ...] = (),
+    panel: PanelNotes | None = None,
 ) -> ReleaseInputs:
     return ReleaseInputs(
         checked=tuple(checked_editions),
@@ -79,6 +81,7 @@ def inputs(
         release_id=release_id,
         created_at=CREATED,
         accepted_diff=None,
+        panel=panel,
     )
 
 

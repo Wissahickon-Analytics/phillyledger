@@ -3,10 +3,10 @@
 A records file is ``data/records/<series>/<stem>.toml``, and its stem names one edition as
 `EditionKey.stem` writes it, such as ``qcmr_2007_12_31``, since an edition id holds colons. It
 holds an array of tables for each kind of record. ``[[word_source]]``, ``[[table_pages]]``,
-``[[note]]``, ``[[reading]]``, ``[[correction]]`` and ``[[untested]]`` have readers, and each
-other kind joins with its reader (design section 2.2), so an array of another name is an unknown
-field. Each record is read on its own, and its reader builds the core's value, so a value that
-breaks the rule of its dataclass is a finding of the record.
+``[[note]]``, ``[[reading]]``, ``[[correction]]``, ``[[untested]]`` and ``[[panel]]`` have readers,
+and each other kind joins with its reader (design section 2.2), so an array of another name is an
+unknown field. Each record is read on its own, and its reader builds the core's value, so a value
+that breaks the rule of its dataclass is a finding of the record.
 """
 
 from collections import Counter
@@ -18,11 +18,12 @@ from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, ValidationError
 
-from checkedtables.kinds import SourceKind
+from checkedtables.kinds import Grade, SourceKind
 from checkedtables.lex import correction_ok, digits_kept, prints_confusable, untested_ok
 from checkedtables.records import (
     CellReading,
     CorrectedReading,
+    PanelReading,
     ReviewedReading,
     UntestedReading,
 )
@@ -261,7 +262,52 @@ class _Untested(_Correction):
 
 
 _UNTESTED = TypeAdapter(Annotated[UntestedReading, built_by(_Untested.untested, _Untested)])
-_KINDS = ("word_source", "table_pages", "note", "reading", "correction", "untested")
+
+
+class _Panel(BaseModel):
+    """One ``[[panel]]``, as ``datadesk panel decide`` prints it.
+
+    It has no source and no reader, since the panel reads scans alone and code writes the record.
+    """
+
+    model_config = ConfigDict(strict=True, extra="forbid")
+
+    id: str
+    doc_sha256: Annotated[Sha256, built_by(Sha256)]
+    table: str
+    page: int
+    box: Annotated[list[float], Field(min_length=4, max_length=4)]
+    seen: str
+    reading: str
+    grade: Annotated[Grade, built_by(Grade)]
+    others: list[str]
+    reason: str
+
+    def panel(self) -> PanelReading:
+        """Return the panel reading as the core holds it.
+
+        Raises
+        ------
+        ValueError
+            When a candidate is no number or is given twice, an inverted box, or a blank id or
+            reason.
+        """
+        return PanelReading(
+            self.id,
+            self.doc_sha256,
+            self.table,
+            self.page,
+            Box(*self.box),
+            self.seen,
+            self.reading,
+            self.grade,
+            tuple(self.others),
+            self.reason,
+        )
+
+
+_PANEL = TypeAdapter(Annotated[PanelReading, built_by(_Panel.panel, _Panel)])
+_KINDS = ("word_source", "table_pages", "note", "reading", "correction", "untested", "panel")
 
 
 def load_records(
@@ -283,8 +329,8 @@ def load_records(
         The archive index of the checkout.
     tables : frozenset[str]
         The names of the `TABLES` entries, each the table of a catalog dataset. A
-        ``[[table_pages]]``, ``[[note]]``, ``[[reading]]``, ``[[correction]]`` or
-        ``[[untested]]`` names one of them, and a ``[[word_source]]`` names none, since it holds
+        ``[[table_pages]]``, ``[[note]]``, ``[[reading]]``, ``[[correction]]``, ``[[untested]]``
+        or ``[[panel]]`` names one of them, and a ``[[word_source]]`` names none, since it holds
         for the whole file.
 
     Returns
@@ -302,7 +348,8 @@ def load_records(
         kind that is no `NoteKind`, a note's row that is no `RowKey` or that a note of another
         kind than BLANK_CELL names, a CUTOFF note's value that is no ``YYYY-MM``, an inverted
         box, a reading that fails clause 1 or clause 6 of design section 16.2, a correction that
-        fails `correction_ok`, or an untested reading that fails `untested_ok`;
+        fails `correction_ok`, an untested reading that fails `untested_ok`, or a panel reading
+        whose grade is no `Grade` or whose candidates are not each another number;
         records_duplicate_id, with the id as subject, for two records of any kinds;
         records_two_word_sources, with the sha as subject, for two word sources of one file;
         records_two_table_pages, with ``"<sha>:<table>"``, for two `TablePages` of one file
@@ -352,8 +399,10 @@ def load_records(
                             readings.append(_READING.validate_python(record))
                         case "correction":
                             readings.append(_CORRECTION.validate_python(record))
-                        case _:
+                        case "untested":
                             readings.append(_UNTESTED.validate_python(record))
+                        case _:
+                            readings.append(_PANEL.validate_python(record))
                 except ValidationError as error:
                     findings.append(finding("records", f"{path}:{name} {number}", error))
         stem = PurePosixPath(path).stem

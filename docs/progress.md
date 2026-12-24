@@ -923,3 +923,12 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   results do not change. Release `2026.12.25` publishes the 45 values and adds, removes and re-keys
   no row. `docs/evidence/signed/fy2008_q1_o3_rows.tsv` lists each field of a release row that
   changes. No module changes.
+- **The panel reading** (December 23, 2026, decision 52, `panel/b-reads`, `panel/c-rule` and
+  `panel/d-release`, `docs/plans/panel-readings.md`). Three models and a digit classifier each read
+  the 600 scored cells and the three blank cells of FY2008 Q1 cash, and `datadesk panel` holds the
+  commands. The owner approved two changes to the rule after a first score (entries 167 and 168 of
+  `docs/deviations/step-08.md`). On the scoring half the rule gives the proven value in 284 of 299
+  cells: 199 of the 200 it grades `agreed` and 85 of the 99 it grades `uncertain`. The three cash
+  cells take `[[panel]]` records, each `uncertain`, so no cash table holds a null reading. He
+  approved `docs/evidence/panel/scores.md` on December 23, 2026 (decision 55), and release
+  `2026.12.26` publishes the three values.

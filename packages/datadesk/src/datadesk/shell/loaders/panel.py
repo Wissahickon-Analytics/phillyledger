@@ -16,10 +16,14 @@ from datadesk.core.context import Refused
 from datadesk.core.panel.cells import Half, ScoreCell, Stratum
 from datadesk.core.panel.ink import InkRead, parse_votes, render_votes
 from datadesk.core.panel.reads import Call, CellName, PanelCell, PanelRead, Reader
+from datadesk.core.release.plan import Approval
+from phillyledger.manifest import Sha256 as ManifestSha256
 
 SCORE_CELLS = "score_cells.tsv"
 CALLS = "runs.tsv"
 INK_READS = "reads/ink.tsv"
+SCORES = "scores.md"
+APPROVAL = "approval.tsv"
 READS = MappingProxyType({reader: f"reads/{reader}.tsv" for reader in Reader})
 
 _NAME = "doc_sha256\ttable\trow_key\tcolumn"
@@ -27,6 +31,7 @@ _SCORE_HEADER = f"stratum\thalf\tedition\t{_NAME}\tpage\tbox\tseen\tvalue\tother
 _READ_HEADER = f"{_NAME}\trun\tread"
 _INK_HEADER = f"{_NAME}\tvotes"
 _CALL_HEADER = "reader\trun\tmodel\tbatch\tread_on\tprompt_sha256"
+_APPROVAL_HEADER = "approved_on\tpage_sha256\twords"
 
 
 def load_score_cells(text: str) -> tuple[ScoreCell, ...] | Refused:
@@ -39,9 +44,12 @@ def load_score_cells(text: str) -> tuple[ScoreCell, ...] | Refused:
 
 
 def load_reads(
-    reader: Reader, text: str, cells: Collection[CellName]
+    reader: Reader, text: str, cells: Collection[CellName] | None
 ) -> tuple[PanelRead, ...] | Refused:
-    """Read one reader's file, whose lines each hold one read of one of `cells` in one run."""
+    """Read one reader's file, whose lines each hold one read of one of `cells` in one run.
+
+    With no `cells` a line may name any cell.
+    """
 
     def build(fields: Sequence[str]) -> PanelRead:
         *name, run, read = fields
@@ -50,8 +58,11 @@ def load_reads(
     return _records(READS[reader], text, _READ_HEADER, build, lambda each: (each.cell, each.run))
 
 
-def load_ink_reads(text: str, cells: Collection[CellName]) -> tuple[InkRead, ...] | Refused:
-    """Read the classifier's file, whose lines each hold its votes on one of `cells`."""
+def load_ink_reads(text: str, cells: Collection[CellName] | None) -> tuple[InkRead, ...] | Refused:
+    """Read the classifier's file, whose lines each hold its votes on one of `cells`.
+
+    With no `cells` a line may name any cell.
+    """
 
     def build(fields: Sequence[str]) -> InkRead:
         *name, votes = fields
@@ -65,6 +76,20 @@ def load_calls(text: str) -> tuple[Call, ...] | Refused:
     return _records(
         CALLS, text, _CALL_HEADER, _call, lambda each: (each.reader, each.run, each.batch)
     )
+
+
+def load_approval(text: str) -> Approval | Refused:
+    """Read ``approval.tsv``, whose one line is the owner's yes to the score page.
+
+    A file with no line or with two is refused, so it never says which page he approved in two ways.
+    """
+    found = _records(APPROVAL, text, _APPROVAL_HEADER, _approval, lambda each: each.page_sha256)
+    if isinstance(found, Refused):
+        return found
+    if len(found) != 1:
+        message = f"the file holds {len(found)} approvals and not one"
+        return Refused((Finding(Severity.BLOCK, "panel_bad_line", APPROVAL, message),))
+    return found[0]
 
 
 def render_reads(reads: Iterable[PanelRead]) -> str:
@@ -113,14 +138,19 @@ def _call(fields: Sequence[str]) -> Call:
     return Call(Reader(reader), _whole(run), model, _whole(batch), day, Sha256(prompt))
 
 
+def _approval(fields: Sequence[str]) -> Approval:
+    approved_on, page, words = fields
+    return Approval(date.fromisoformat(approved_on), ManifestSha256(page), words)
+
+
 def _name(fields: Sequence[str]) -> CellName:
     sha, table, row_key, column = fields
     return CellName(Sha256(sha), table, row_key, column)
 
 
-def _known(fields: Sequence[str], cells: Collection[CellName]) -> CellName:
+def _known(fields: Sequence[str], cells: Collection[CellName] | None) -> CellName:
     name = _name(fields)
-    if name not in cells:
+    if cells is not None and name not in cells:
         raise ValueError(f"the panel reads no cell {'|'.join(fields)}")
     return name
 

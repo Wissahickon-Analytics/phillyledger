@@ -15,16 +15,19 @@ from tests.test_registry_data import REPO
 
 from checkedtables.cells import Amount, Cell, Reading, Unreadable
 from checkedtables.checks.engine import CheckReport, Outcome
+from checkedtables.records import PanelReading
 from checkedtables.refs import Box, Sha256
 from checkedtables.table import RowKey, Severity
 from checkedtables.words import Word
 from datadesk.core.catalog import DatasetSpec, Withheld
 from datadesk.core.checks.run import CheckedEdition, check_all
 from datadesk.core.checks.series import _fixed
+from datadesk.core.context import ParsedDocument, RepoSnapshot
 from datadesk.core.measures import measure_for, scope_for, subject_of
 from datadesk.core.panel.cells import (
     PanelScans,
     ScoreCell,
+    before_the_panel,
     clear_words,
     examples,
     panel_scans,
@@ -32,7 +35,7 @@ from datadesk.core.panel.cells import (
     scanned_pages,
 )
 from datadesk.core.panel.reads import MODELS, RUNS, CellName, PanelCell, Reader, plan_batches
-from datadesk.core.parse_plan import CONFIDENCE_FLOOR
+from datadesk.core.parse_plan import CONFIDENCE_FLOOR, ParseJob, parse_context, run_parse_job
 from datadesk.core.tables.catalog import entry
 from datadesk.shell.adapters.cache_dir import DirCache
 from datadesk.shell.adapters.pdf_pdfplumber import PdfPlumberReader
@@ -55,13 +58,16 @@ from datadesk.shell.settings import MissingSettings, load_settings
 PANEL = REPO / PANEL_PATH
 FY2008 = ("qcmr:2007-09-30:none", "qcmr:2007-12-31:none")
 PINNED = {
+    "approval.tsv": "7233330d6ba2317069eb65c50d47b4aa696b08d877d2ec09e1df02f47d32d9bd",
+    "clauses_before.md": "c5aacab2314f1b0b5a3808e64b2cd15dff50d9153a0a858f450584d654058b09",
+    "first_batch.tsv": "09056fe1aaad510ccd548888f8a84e6a01223228531aa63a8d6c1f83522b9129",
     "prompt.md": "46f3b9a1208f214d168e2c5b3046f34b54a99057d0feba6a1ac76e16805a995d",
     "reads/astra.tsv": "66b54aebeb1e2601d1267447f3991893178f4b570c65254e87f9190c13921023",
     "reads/ink.tsv": "5ac9ff17aa4f77828eb4f41f3eab039615f3b74e8702667bf024cb35a9df0955",
     "reads/opus.tsv": "ca48fe1559487738ef76af7cb72df7c777fba3e5c6528e7c41a9ce835f614f54",
     "reads/sol.tsv": "02381650c4b5e6c1111ff6c6e41af5774d1222b3cb2f26e9945b59c06c83ba5d",
     "runs.tsv": "b6854ca44a292d079bc8a374475d9ea7dd7d7c94048a2d3ccb52d5fd6491e711",
-    "scores.md": "c53d4982ef419fb191661d4529e42957c27649accba9aaf957e678093c896a42",
+    "scores.md": "cf2a730fc9fab68fed3eed5dad0b2954fef7340667ef6432b168ee639f33a821",
     "score_cells.tsv": "8f014d7849a99053548fb8cb4417a46511e1bd1e74189246b9e0a5ab2930d46e",
 }
 FIRST_BATCH = {
@@ -99,9 +105,43 @@ def score_cells() -> tuple[ScoreCell, ...]:
 
 
 @cache
+def unread_repo() -> RepoSnapshot:
+    return before_the_panel(repo())
+
+
+@cache
+def unread_documents() -> tuple[ParsedDocument, ...]:
+    paneled = {
+        reading.doc_sha256
+        for file in repo().records.files
+        for reading in file.readings
+        if isinstance(reading, PanelReading)
+    }
+    found = []
+    for document in fixture_documents():
+        if document.version.sha256 in paneled:
+            job = ParseJob(document.version.sha256, document.table, ())
+            document = run_parse_job(job, document.doc, parse_context(job, unread_repo()))
+        found.append(document)
+    return tuple(found)
+
+
+@cache
+def unread_checked() -> tuple[CheckedEdition, ...]:
+    if unread_repo() == repo():
+        return fixture_checked()
+    datasets = {edition.dataset for edition in fixture_checked()}
+    return tuple(
+        each
+        for each in check_all(unread_documents(), unread_repo())
+        if each.dataset in datasets and each.parsed
+    )
+
+
+@cache
 def fixture_scans() -> PanelScans:
     return panel_scans(
-        fixture_documents(), repo(), frozenset(each.cell.name for each in score_cells())
+        unread_documents(), unread_repo(), frozenset(each.cell.name for each in score_cells())
     )
 
 
@@ -140,7 +180,7 @@ def test_the_rule_s_cells_need_a_record_and_have_none_of_the_owner_s() -> None:
     assert Counter((edition_of(cell), cell.name.table) for cell in rule) == (IN_FIXTURES)
     signed = in_boxes(
         (reading.doc_sha256, reading.page, reading.box)
-        for file in repo().records.files
+        for file in unread_repo().records.files
         for reading in file.readings
         if reading.reading is not None
     )
@@ -176,7 +216,7 @@ def test_a_withheld_cell_is_not_the_rule_s_and_an_unpinned_number_is() -> None:
 def cash_of_fy2008_q1() -> CheckedEdition:
     return next(
         each
-        for each in fixture_checked()
+        for each in unread_checked()
         if (each.dataset, each.version.edition.id()) == ("qcmr_cash", FY2008[0])
     )
 
@@ -447,11 +487,11 @@ def drawn_score_cells(checked: Sequence[CheckedEdition]) -> str:
 @pytest.mark.enable_socket
 def test_the_score_cells_are_the_proven_cells_of_the_archive() -> None:
     deps = held_deps()
-    parsed = run_parse(deps, repo())
-    checked = check_all(parsed, repo())
+    parsed = run_parse(deps, unread_repo())
+    checked = check_all(parsed, unread_repo())
     held = (PANEL / SCORE_CELLS).read_text(encoding="utf-8")
     assert drawn_score_cells(checked).splitlines() == held.splitlines()
-    scans = panel_scans(parsed, repo(), frozenset(each.cell.name for each in score_cells()))
+    scans = panel_scans(parsed, unread_repo(), frozenset(each.cell.name for each in score_cells()))
     assert Counter((edition_of(cell), cell.name.table) for cell in scans.rule) == {
         **IN_FIXTURES,
         (FY2008[1], "qcmr_personal_services"): 555,

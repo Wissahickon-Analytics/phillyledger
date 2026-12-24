@@ -4,14 +4,15 @@
 edition's results, and a finding blocks the gate of its own edition alone (design section 3.2,
 change 17). It also holds the dataset's withheld records to the cells each edition prints (decision
 23), each record of the edition's file to a parse that used it, each corrected cell that changes a
-digit to a passing sum, each untested cell to sums that pass with either value, and each number kept
-under the floor to a check that pins it (decisions 36, 46, 49 and 51). An edition whose scan waits
+digit to a passing sum, each untested cell to sums that pass with either value, each number kept
+under the floor to a check that pins it, and each proven cell of the panel to one sum that proves it
+(decisions 36, 46, 49, 51 and 52). An edition whose scan waits
 for OCR stops alone, with ``ocr_missing``, and an edition the index holds that no parse gave stops
 alone, with ``not_parsed``. Its gate matches the acknowledgments of its own dataset and edition
 (design section 8.4).
 """
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from typing import assert_never
 
@@ -20,7 +21,13 @@ from checkedtables.checks.acks import Gate, match_acknowledgments
 from checkedtables.checks.dsl import CellsEqual, CheckSet
 from checkedtables.checks.engine import CheckReport, FailureKey, Outcome, Result, run_checks
 from checkedtables.columns import ColumnSpec
-from checkedtables.records import CellReading, correction_keeps_digits, pinnable, seen_value
+from checkedtables.records import (
+    CellReading,
+    PanelReading,
+    correction_keeps_digits,
+    pinnable,
+    seen_value,
+)
 from checkedtables.refs import Sha256
 from checkedtables.table import Finding, Row, Severity, Table, TableId
 from datadesk.core.catalog import DatasetSpec
@@ -113,14 +120,20 @@ def unsure_cells(edition: CheckedEdition) -> frozenset[CellAt]:
     """Return each cell of an edition that no sum beside it may lean on.
 
     Such a cell is untested, or its own proof is a sum: a corrected cell that changes a digit, as
-    `unproven_corrections` tells one, or a number that `unpinned_cells` finds unpinned. A sum that
+    `unproven_corrections` tells one, a number that `unpinned_cells` finds unpinned, or a cell that
+    the panel rule graded proven. A cell that it graded uncertain has no proof at all. A sum that
     reads two of them can pass with both wrong.
     """
-    tables = tuple(table for document in edition.parsed for table in document.tables)
+    return _unsure(edition.parsed, edition.report)
+
+
+def _unsure(documents: Sequence[ParsedDocument], report: CheckReport) -> frozenset[CellAt]:
+    tables = tuple(table for document in documents for table in document.tables)
     return (
         frozenset(_untested(tables))
-        | _needs_a_sum(tables, _declared_decimals(edition.parsed))
-        | frozenset(unpinned_cells(edition.parsed, edition.report))
+        | _unsettled(tables)
+        | _needs_a_sum(tables, _declared_decimals(documents))
+        | frozenset(unpinned_cells(documents, report))
     )
 
 
@@ -148,12 +161,13 @@ def check_all(parsed: Sequence[ParsedDocument], repo: RepoSnapshot) -> tuple[Che
     16.4): the total of a FAIL result, a cell that a MISSING_TOTAL result reads, a part of a FAIL
     result of severity WARN with no exact proof, and a cell with no proof, unless it keeps every
     digit OCR saw in a column whose `ColumnSpec`, of its table's era, declares its decimals. A proof
-    is one PASS result that refutes the value OCR read and reads no untested cell and no other
-    corrected cell that needs one. A corrected part of a BLOCK FAIL is no finding of its own: that
-    failure stops the gate unless an acknowledgment covers it, and the acknowledgment pins the
-    corrected value among its operands. The report alone cannot find such a cell, since an `Operand`
-    holds no reading kind, so the tables are read for it. It joins the report before any
-    acknowledgment is matched, so no acknowledgment can cover an ``unproven_correction``.
+    is one PASS result that refutes the value OCR read and reads no untested cell, no panel cell
+    graded proven or uncertain, and no other corrected cell that needs one. A corrected part of a
+    BLOCK FAIL is no finding of its own: that failure stops the gate unless an acknowledgment covers
+    it, and the acknowledgment pins the corrected value among its operands. The report alone cannot
+    find such a cell, since an `Operand` holds no reading kind, so the tables are read for it. It
+    joins the report before any acknowledgment is matched, so no acknowledgment can cover an
+    ``unproven_correction``.
 
     Each untested `Amount` that `refused_untested_readings` refuses is a BLOCK
     ``refused_untested_reading`` finding on its row's page (decision 51, design section 16.5). It
@@ -162,6 +176,10 @@ def check_all(parsed: Sequence[ParsedDocument], repo: RepoSnapshot) -> tuple[Che
     Each number that the pinned rule keeps under the floor and that no exact check pins, as
     `unpinned_values` tells it, is a BLOCK ``unpinned_value`` finding on its row's page, so it
     needs a reading (decision 46). It joins the report in the same way.
+
+    Each `Amount` that the panel rule graded proven and that `refused_panel_readings` refuses is a
+    BLOCK ``refused_panel_reading`` finding on its row's page (decision 52, design section 16.6). It
+    joins the report in the same way, so no acknowledgment can cover one.
 
     The gate matches the acknowledgments of each `AcksFile` of `repo` whose dataset is the
     edition's dataset and whose stem is the edition's, and none other. An acknowledgment of a
@@ -257,6 +275,7 @@ def _checked(
     spec = repo.catalog.dataset(dataset)
     lacked, unindexed = _unused(spec, version, tables, repo.index)
     own = records.of_tables(frozenset(spec.tables))
+    unsure = _unsure(documents, checked)
     findings = (
         *checked.findings,
         *_unmatched(checks, tables, version.sha256),
@@ -264,6 +283,7 @@ def _checked(
         *unproven_corrections(tables, checks, checked, declared),
         *refused_untested_readings(tables, checks, checked),
         *unpinned_values(documents, checked),
+        *refused_panel_readings(tables, checks, checked, records.readings, unsure),
         *_not_parsed(spec, version, documents),
         *unindexed,
         *((*lacked, *unused_records(own, used)) if ran else ()),
@@ -353,9 +373,10 @@ def unproven_corrections(
     sum. Two corrections that one sum reads could both be wrong and still add, as 53 and 20 do under
     a total of 73 whose lines are 63 and 10, so each needs a proof of its own. An untested cell
     could hold the scan's value, and the sum could then pass with the value OCR read for both cells,
-    so it proves nothing either (decision 51). Under a tolerance a proof shows that the value OCR
-    read cannot stand while the sum's other cells are right, and it picks no value: the value is the
-    reader's (fact 2 of ``docs/plans/fy2008-cash.md``).
+    so it proves nothing either (decision 51). Nor does a sum that reads a panel cell graded proven,
+    whose own proof is another sum, or uncertain, which has none (decision 52). Under a tolerance a
+    proof shows that the value OCR read cannot stand while the sum's other cells are right, and it
+    picks no value: the value is the reader's (fact 2 of ``docs/plans/fy2008-cash.md``).
 
     A corrected cell stops when it is the total of a FAIL result or a MISSING_TOTAL result reads
     it. A cell that a FAIL result of severity WARN reads as a part also stops, whether or not it
@@ -380,6 +401,7 @@ def unproven_corrections(
                 warned |= cells
     needs = _needs_a_sum(tables, declared)
     untested = frozenset(_untested(tables))
+    unsettled = _unsettled(tables)
     held = needs | warned | stopped
     found: list[Finding] = []
     for table, at, row, cell in _corrected(tables):
@@ -388,7 +410,9 @@ def unproven_corrections(
         passing = passed.get(at, [])
         refuting = _refuting(tables, checks, at, cell, passing) if passing else ()
         proofs = [
-            result for result in refuting if (cells_read(result) & (needs | untested)) <= {at}
+            result
+            for result in refuting
+            if (cells_read(result) & (needs | untested | unsettled)) <= {at}
         ]
         exact = any(proof.severity is Severity.BLOCK and proof.bound == 0 for proof in proofs)
         if at in stopped or (at in warned and not exact):
@@ -397,6 +421,11 @@ def unproven_corrections(
             continue
         elif not passing:
             why = "no passing check reads"
+        elif any(cells_read(result) & unsettled for result in refuting):
+            why = (
+                "each check that proves it reads a panel cell, an untested cell or another"
+                " corrected cell beside"
+            )
         elif any(cells_read(result) & untested for result in refuting):
             why = (
                 "each check that proves it reads an untested cell or another corrected cell beside"
@@ -523,12 +552,17 @@ def refused_untested_readings(
 
 def _untested(tables: Sequence[Table]) -> dict[CellAt, tuple[Table, Row, Amount]]:
     """Return each untested cell of the tables with its table and its row, in print order."""
+    return _amounts(tables, Reading.UNTESTED)
+
+
+def _amounts(tables: Sequence[Table], reading: Reading) -> dict[CellAt, tuple[Table, Row, Amount]]:
+    """Return each number of one reading with its table and its row, in print order."""
     return {
         (table.id, row.key, column.name): (table, row, cell)
         for table in tables
         for row in table.rows
         for column, cell in zip(table.columns, row.cells, strict=True)
-        if isinstance(cell, Amount) and cell.reading is Reading.UNTESTED
+        if isinstance(cell, Amount) and cell.reading is reading
     }
 
 
@@ -548,6 +582,141 @@ def _passing_as_seen(
     return frozenset(result.key for result in results if result.outcome is Outcome.PASS)
 
 
+@dataclass(frozen=True, slots=True)
+class Tried:
+    """One result that reads a cell, evaluated with a candidate in the cell's place.
+
+    Attributes
+    ----------
+    result : Result
+        What the check found.
+    beside : frozenset[CellAt]
+        The other cells it reads that are unsure. A pass beside one proves nothing.
+    """
+
+    result: Result
+    beside: frozenset[CellAt]
+
+    @property
+    def fails(self) -> bool:
+        """Whether the result fails or has no printed total to compare."""
+        return self.result.outcome in {Outcome.FAIL, Outcome.MISSING_TOTAL}
+
+
+def tried_at(results: Iterable[Result], at: CellAt, unsure: frozenset[CellAt]) -> tuple[Tried, ...]:
+    """Return each result that reads a cell, with the unsure cells that it reads beside."""
+    return tuple(
+        Tried(result, (read & unsure) - {at})
+        for result in results
+        if at in (read := cells_read(result))
+    )
+
+
+def proven_alone(candidates: Sequence[Sequence[Tried]]) -> tuple[int, ...]:
+    """Return the place of each candidate of a cell that one passing sum proves.
+
+    Clause 6 of design section 16.6 asks for exactly one such candidate. No result that reads the
+    cell fails with it, and one PASS that reads no unsure cell beside has a bound of zero, or is
+    under a tolerance and fails with each other candidate, of which there is at least one. Both sums
+    of A013 pass with 23.6 and with 23.8 (decision 50), so they prove neither when both are
+    candidates.
+
+    Parameters
+    ----------
+    candidates : Sequence[Sequence[Tried]]
+        For each candidate, every result that reads the cell with that candidate in its place.
+    """
+    failed = [{each.result.key for each in tried if each.fails} for tried in candidates]
+    return tuple(
+        place
+        for place, tried in enumerate(candidates)
+        if not failed[place]
+        and any(
+            each.result.outcome is Outcome.PASS
+            and not each.beside
+            and (
+                each.result.bound == 0
+                or (
+                    len(candidates) > 1
+                    and all(
+                        each.result.key in keys for at, keys in enumerate(failed) if at != place
+                    )
+                )
+            )
+            for each in tried
+        )
+    )
+
+
+def refused_panel_readings(
+    tables: Sequence[Table],
+    checks: Sequence[CheckSet],
+    report: CheckReport,
+    readings: Sequence[CellReading],
+    unsure: frozenset[CellAt],
+) -> tuple[Finding, ...]:
+    """Return a ``refused_panel_reading`` finding for each proven panel cell that no sum proves.
+
+    The rule graded the cell from the edition as it stood before the panel's records. The cell must
+    still be proven, by the same `proven_alone`, among the edition's cells as they are now. The gate
+    does not hold an agreed or an uncertain cell, since its grade rests on reads and reports that no
+    result shows.
+
+    Parameters
+    ----------
+    readings : Sequence[CellReading]
+        The records of the edition's file, among them the `PanelReading` that names each cell's
+        other candidates.
+    unsure : frozenset[CellAt]
+        The cells that no proof may lean on, as `unsure_cells` tells them.
+
+    Returns
+    -------
+    tuple[Finding, ...]
+        One BLOCK finding for each cell refused, in the order the tables print them, on its row's
+        page, with the subject ``"<sha8>:panel:<record id>"``.
+
+    Raises
+    ------
+    KeyError
+        When `readings` lacks the record of a proven cell, which no parse gives.
+    """
+    records = {each.id: each for each in readings if isinstance(each, PanelReading)}
+    found: list[Finding] = []
+    for at, (table, row, cell) in _amounts(tables, Reading.PANEL_PROVEN).items():
+        tried = [tried_at(report.results, at, unsure)]
+        for value in records[str(cell.review_id)].values[1:]:
+            swapped = tuple(with_cell(each, at, replace(cell, printed=value)) for each in tables)
+            tried.append(tried_at(run_checks(swapped, checks).results, at, unsure))
+        if proven_alone(tried) == (0,):
+            continue
+        why = "no check that stands alone proves the value of"
+        if any(each.fails for each in tried[0]):
+            why = "a failing check reads"
+        found.append(
+            Finding(
+                Severity.BLOCK,
+                "refused_panel_reading",
+                f"{table.doc_sha256[:8]}:panel:{cell.review_id}",
+                f"{why} the panel cell {at[2]} of {row.key}",
+                row.page,
+                table.doc_sha256,
+            )
+        )
+    return tuple(found)
+
+
+def _unsettled(tables: Sequence[Table]) -> frozenset[CellAt]:
+    """Return each panel cell that a sum beside it may not lean on.
+
+    A proven cell rests on a sum of its own, and an uncertain cell on nothing. An agreed cell rests
+    on its reads or on other reports, as a reviewed cell rests on its reader.
+    """
+    return frozenset(_amounts(tables, Reading.PANEL_PROVEN)) | frozenset(
+        _amounts(tables, Reading.PANEL_UNCERTAIN)
+    )
+
+
 def unpinned_values(
     documents: Sequence[ParsedDocument], report: CheckReport
 ) -> tuple[Finding, ...]:
@@ -564,12 +733,13 @@ def unpinned_cells(
     sets a pinned floor, as `pinnable` tells it (decision 46). A PASS of a BLOCK check with a
     bound of zero pins such a cell when it reads the cell, as its total or a part, and every
     other cell it reads is sure: a word at or over the floor, a reading, a correction, or a cell
-    pinned the same way. Pins are taken until no check pins another cell. A WARN check, a check
-    that misses an operand, a rounded check and an acknowledged failure pin nothing, so a cell
-    that no check pins needs a reading, and two cells that one check reads and nothing else pins
-    stay unpinned, since any one wrong value printed in both could pass it. A finding is BLOCK
-    on the row's page, with the subject ``"<doc sha8>:<table id>:<row key>"`` and a message that
-    opens with the column's name.
+    pinned the same way. A panel cell graded proven or uncertain is not sure, since a sum that reads
+    it and a faint number could pass with both wrong. Pins are taken until no check pins another
+    cell. A WARN check, a check that misses an operand, a rounded check and an acknowledged failure
+    pin nothing, so a cell that no check pins needs a reading, and two cells that one check reads
+    and nothing else pins stay unpinned, since any one wrong value printed in both could pass it. A
+    finding is BLOCK on the row's page, with the subject ``"<doc sha8>:<table id>:<row key>"`` and a
+    message that opens with the column's name.
     """
     faint: dict[CellAt, Finding] = {}
     for document in documents:
@@ -595,12 +765,14 @@ def unpinned_cells(
                     faint[(table.id, row.key, column.name)] = Finding(
                         Severity.BLOCK, "unpinned_value", subject, message, row.page, sha
                     )
+    unsettled = _unsettled([table for document in documents for table in document.tables])
     exact = [
         cells_read(result)
         for result in report.results
         if result.outcome is Outcome.PASS
         and result.severity is Severity.BLOCK
         and result.bound == 0
+        and not cells_read(result) & unsettled
     ]
     pinned = _pinned(exact, frozenset(faint))
     return {at: finding for at, finding in faint.items() if at not in pinned}
