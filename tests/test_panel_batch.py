@@ -1,0 +1,179 @@
+from collections.abc import Iterable
+from dataclasses import dataclass, replace
+from functools import cache
+from random import Random
+
+from tests.test_panel_reads import (
+    FY2008,
+    batch,
+    readings_of,
+    reparsed,
+    unread_repo,
+    with_records,
+)
+from tests.test_qcmr_names import document_of, fixture_checked, repo
+
+from checkedtables.cells import Amount, Reading, Unreadable
+from checkedtables.checks.engine import Outcome
+from checkedtables.kinds import Grade
+from datadesk.core.checks.run import CheckedEdition, cells_read, check_all, with_cells
+from datadesk.core.context import ParsedDocument, RepoSnapshot
+from datadesk.core.panel.batch import DecidedBatch, decide_batch
+from datadesk.core.panel.cells import PANEL_READINGS, BatchCell, BatchKind, column_of
+from datadesk.core.panel.reads import RUNS, PanelCell, Reader
+from datadesk.core.panel.rule import (
+    THRESHOLDS,
+    CellReads,
+    Decided,
+    ModelRun,
+    candidates,
+    glyphs_of,
+    render_panel,
+)
+from datadesk.core.records import RepoRecords
+from datadesk.core.release.proof import CellAt
+from datadesk.shell.loaders.records import load_records
+
+O2 = "qcmr_obligations"
+Q2 = FY2008[1]
+READS_OF_A_CELL = tuple(ModelRun(reader, run) for reader in Reader for run in RUNS)
+REP = "dept=phl_group_city_representative_commerce"
+SETTLED = {Reading.PANEL_PROVEN, Reading.PANEL_AGREED}
+
+
+@dataclass(frozen=True, slots=True)
+class MadeUp:
+    before: RepoSnapshot
+    decided: DecidedBatch
+    written: str
+    after: RepoSnapshot
+    checked: CheckedEdition
+
+
+def misread(text: str, rng: Random) -> str:
+    at = rng.choice([place for place, mark in enumerate(text) if mark.isdigit()])
+    return text[:at] + rng.choice([d for d in "0123456789" if d != text[at]]) + text[at + 1 :]
+
+
+def all_say(text: str) -> CellReads:
+    return CellReads(dict.fromkeys(READS_OF_A_CELL, text), None)
+
+
+def no_value_in_the_scan(cell: PanelCell) -> bool:
+    reads = glyphs_of(cell, all_say("blank"), THRESHOLDS.ink)
+    return candidates(reads, column_of(cell.name)) == ()
+
+
+def made_up_reads(cells: Iterable[BatchCell]) -> dict[BatchCell, CellReads]:
+    rng, found = Random(8), {}
+    for each in cells:
+        name, seen = each.cell.name, each.cell.seen
+        if (name.row_key, name.column) == (REP, "adopted"):
+            text = "10,106,154"
+        elif no_value_in_the_scan(each.cell):
+            text = "blank" if rng.random() < 0.5 else "0"
+        else:
+            text = misread(seen, rng) if rng.random() < 0.05 else seen
+        found[each] = all_say(text)
+    return found
+
+
+def edition_of(document: ParsedDocument, snapshot: RepoSnapshot) -> CheckedEdition:
+    documents = reparsed([document], repo(), snapshot)
+    (found,) = (each for each in check_all(documents, snapshot) if each.parsed)
+    return found
+
+
+@cache
+def made_up() -> MadeUp:
+    document, before = document_of(O2, Q2), unread_repo(2)
+    cells = [each for each in batch(2) if each.cell.name.table == O2]
+    decided = decide_batch(edition_of(document, before), made_up_reads(cells), THRESHOLDS)
+    stem = "qcmr_2007_12_31"
+    stems = {document.version.sha256: stem}
+    written = render_panel(decided.decisions, [*readings_of(before)], stems, decided.doubts)
+    loaded = load_records([(f"{stem}.toml", written)], before.index, frozenset({O2}))
+    assert isinstance(loaded, RepoRecords), loaded
+    records = {each.id: each for file in loaded.files for each in file.readings}
+    after = with_records(before, records)
+    return MadeUp(before, decided, written, after, edition_of(document, after))
+
+
+def cells_of(edition: CheckedEdition) -> dict[tuple[str, str], tuple[CellAt, Amount | Unreadable]]:
+    return {
+        (str(row.key), column.name): ((table.id, row.key, column.name), cell)
+        for document in edition.parsed
+        for table in document.tables
+        for row in table.rows
+        for column, cell in zip(table.columns, row.cells, strict=True)
+        if isinstance(cell, Amount | Unreadable)
+    }
+
+
+def settled_in_a_failing_result(editions: Iterable[CheckedEdition]) -> list[CellAt]:
+    return [
+        at
+        for edition in editions
+        for at, cell in cells_of(edition).values()
+        if isinstance(cell, Amount)
+        and cell.reading in SETTLED
+        and any(
+            at in cells_read(result)
+            for result in edition.report.results
+            if result.outcome in {Outcome.FAIL, Outcome.MISSING_TOTAL}
+        )
+    ]
+
+
+def test_the_records_of_a_batch_give_the_edition_that_its_last_decision_left() -> None:
+    own = made_up()
+    decided = {
+        (each.cell.name.row_key, each.cell.name.column): each for each in own.decided.decisions
+    }
+    grades = {each.grade if isinstance(each, Decided) else None for each in decided.values()}
+    assert grades == {*Grade, None}
+    before = cells_of(edition_of(document_of(O2, Q2), own.before))
+    for place, (_, cell) in cells_of(own.checked).items():
+        each = decided.get(place)
+        if each is None:
+            assert cell == before[place][1]
+        elif isinstance(each, Decided):
+            assert isinstance(cell, Amount)
+            assert (cell.printed, cell.reading) == (each.value, PANEL_READINGS[each.grade])
+        else:
+            assert isinstance(cell, Unreadable)
+            assert cell.accepted_by
+    assert own.checked.gate.findings == ()
+
+
+def test_the_doubted_number_that_a_read_mends_brings_its_freed_cells_to_the_rule() -> None:
+    own = made_up()
+    ruled = {
+        (each.cell.name.row_key, each.cell.name.column): each for each in own.decided.decisions
+    }
+    freed = {
+        (each.cell.name.row_key, each.cell.name.column)
+        for each in batch(2)
+        if each.kind is BatchKind.FREED and each.cell.name.row_key == REP
+    }
+    assert freed
+    assert {(REP, "adopted"), *freed} <= ruled.keys()
+    (name,) = [
+        name for name in own.decided.doubts if (name.row_key, name.column) == (REP, "adopted")
+    ]
+    assert "qcmr:2008-03-31:none agrees with 10106154" in own.decided.doubts[name]
+
+
+def test_no_settled_cell_of_the_records_sits_in_a_failing_result() -> None:
+    assert settled_in_a_failing_result(fixture_checked()) == []
+    assert settled_in_a_failing_result([made_up().checked]) == []
+    moved = made_up().checked
+    at = next(
+        at
+        for at, cell in cells_of(moved).values()
+        if isinstance(cell, Amount) and cell.reading is Reading.PANEL_AGREED
+    )
+    cell = cells_of(moved)[str(at[1]), at[2]][1]
+    assert isinstance(cell, Amount)
+    wrong = with_cells(moved, {at: replace(cell, printed=cell.printed + 1)})
+    assert at in settled_in_a_failing_result([wrong])
