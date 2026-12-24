@@ -13,12 +13,13 @@ from datadesk.core.panel.reads import (
     CallRefused,
     CellName,
     CodexAnswer,
+    CodexSession,
     Glyphs,
     NoValue,
     PanelCell,
     claude_answer,
     codex_answer,
-    codex_models,
+    codex_session,
     parse_answer,
     parse_read,
     plan_batches,
@@ -71,6 +72,9 @@ def test_a_batch_holds_19_cells_in_the_order_of_the_run_and_the_cell() -> None:
     assert [len(batch.cells) for batch in first] == [19, 19, 2]
     assert [batch.folder for batch in first] == ["r1_b01", "r1_b02", "r1_b03"]
     assert plan_batches(cells[::-1], 1) == first
+    later = plan_batches(cells, 1, first=33)
+    assert [batch.folder for batch in later] == ["r1_b33", "r1_b34", "r1_b35"]
+    assert [batch.cells for batch in later] == [batch.cells for batch in first]
     order = [each.name for batch in first for each in batch.cells]
     assert order != [each.name for batch in second for each in batch.cells]
     keys = [
@@ -126,13 +130,14 @@ def claude_log(
     model: str = OPUS,
     failed: Sequence[str] = (),
     is_error: bool = False,
+    cwd: str = FOLDER,
 ) -> str:
     results = [
         {"type": "tool_result", "tool_use_id": each["id"], "is_error": each["id"] in failed}
         for each in uses
     ]
     return log(
-        {"type": "system", "subtype": "init", "model": model},
+        {"type": "system", "subtype": "init", "model": model, "cwd": cwd},
         {"type": "assistant", "message": {"model": model, "content": list(uses)}},
         {"type": "user", "message": {"content": results}},
         {"type": "assistant", "message": {"model": model, "content": [message(READS)]}},
@@ -160,6 +165,9 @@ def test_a_run_whose_log_shows_another_file_or_a_tool_is_refused() -> None:
         claude_log(opened(*BOTH, FOLDER)),
         claude_log(opened(*BOTH, f"{FOLDER}/../r1_b02/001.png")),
         claude_log(opened(*BOTH, "score_cells.tsv")),
+        claude_log(opened(*BOTH, f"{FOLDER}/score_cells.tsv")),
+        claude_log(opened(*BOTH), cwd="/tmp/panel/r2_b01"),
+        claude_log(opened(*BOTH)).partition("\n")[2],
         claude_log([*opened(*BOTH), use(9, "Bash", BOTH[0])]),
         claude_log(opened(BOTH[0])),
         claude_log(opened(*BOTH), failed=["u1"]),
@@ -187,8 +195,12 @@ def test_a_run_whose_log_shows_another_file_or_a_tool_is_refused() -> None:
     assert [each for each in refused if not isinstance(codex_answer(each), CallRefused)] == []
 
 
-def test_the_session_file_names_the_model_of_each_turn() -> None:
-    turn = {"type": "turn_context", "payload": {"model": "gpt-6.3-astra"}}
-    other = {"type": "turn_context", "payload": {"model": "gpt-6.2-sol"}}
-    assert codex_models(log({"type": "session_meta"}, turn, turn)) == {"gpt-6.3-astra"}
-    assert codex_models(log(turn, other)) == {"gpt-6.3-astra", "gpt-6.2-sol"}
+def test_the_session_file_names_the_model_and_the_folder_of_each_turn() -> None:
+    turn = {"type": "turn_context", "payload": {"model": "gpt-6.3-astra", "cwd": FOLDER}}
+    other = {"type": "turn_context", "payload": {"model": "gpt-6.2-sol", "cwd": "/tmp"}}
+    assert codex_session(log({"type": "session_meta"}, turn, turn)) == CodexSession(
+        frozenset({"gpt-6.3-astra"}), frozenset({FOLDER})
+    )
+    assert codex_session(log(turn, other)) == CodexSession(
+        frozenset({"gpt-6.3-astra", "gpt-6.2-sol"}), frozenset({FOLDER, "/tmp"})
+    )

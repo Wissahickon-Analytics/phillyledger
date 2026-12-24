@@ -12,7 +12,7 @@ from tests.test_panel_reads import (
     FIRST_BATCH,
     FY2008,
     PANEL,
-    fixture_scans,
+    first_batch,
     panel_cells,
     score_cells,
     unread_checked,
@@ -43,6 +43,7 @@ from datadesk.core.panel.score import ReadCell, choose_thresholds, owner_reading
 from datadesk.core.records import EditionNote
 from datadesk.shell import run_panel
 from datadesk.shell.loaders.panel import (
+    BATCH_CELLS,
     INK_READS,
     READS,
     SCORE_CELLS,
@@ -92,7 +93,7 @@ def test_the_other_reports_of_a_score_cell_are_the_ones_its_line_names() -> None
 def test_the_first_batch_is_weighed_by_the_two_sums_of_its_own_edition() -> None:
     cells: dict[PanelCell, CellReads] = {
         cell: made_up(*["23.2", "24.2", "2?.[2368]", "23.6", "23.8", "23.8"])
-        for cell in fixture_scans().first_batch
+        for cell in first_batch()
         if cell.name.column == "m09"
     }
     (decision,) = decide_cells(unread_checked(), notes(), cells, READS_ALONE)
@@ -114,7 +115,7 @@ def test_the_first_batch_is_weighed_by_the_two_sums_of_its_own_edition() -> None
 
 
 def test_one_read_value_that_two_rounded_sums_allow_is_agreed_and_not_proven() -> None:
-    first = fixture_scans().first_batch
+    first = first_batch()
     assert {cell.name.column for cell in first} == {column for _, _, column in FIRST_BATCH}
     cells = {cell: made_up(cell.seen) for cell in first}
     decisions = decide_cells(unread_checked(), notes(), cells, READS_ALONE)
@@ -132,7 +133,7 @@ def test_one_read_value_that_two_rounded_sums_allow_is_agreed_and_not_proven() -
 
 
 def test_a_far_misread_lets_a_rounded_sum_prove_a_value_that_its_neighbour_passes_too() -> None:
-    (cell,) = (each for each in fixture_scans().first_batch if each.name.column == "m09")
+    (cell,) = (each for each in first_batch() if each.name.column == "m09")
     grades = {}
     for other in ("23.6", "28.6", "23.8"):
         cells = {cell: made_up(*["23.6"] * 5, other)}
@@ -156,7 +157,7 @@ def test_a_far_misread_lets_a_rounded_sum_prove_a_value_that_its_neighbour_passe
 def test_a_sum_that_reads_another_unsure_cell_of_the_edition_proves_no_value(
     month: str, value: str, other: str, grade: Grade
 ) -> None:
-    drawn = fixture_scans().first_batch[0]
+    drawn = first_batch()[0]
     line = replace(
         drawn.name,
         table="qcmr_cash_expense",
@@ -190,7 +191,7 @@ def made_up_page() -> str:
         ReadCell(replace(each, cell=replace(each.cell, seen="t")), made_up(str(each.value)))
         for each in score_cells()
     ]
-    first = {cell: made_up(cell.seen) for cell in fixture_scans().first_batch}
+    first = {cell: made_up(cell.seen) for cell in first_batch()}
     pick = choose_thresholds(cells)
     batch = decide_cells(unread_checked(), notes(), first, pick)
     return score_page(cells, batch, unread_repo().records, panel_clauses(REPO))
@@ -252,7 +253,8 @@ def test_decide_prints_a_record_of_each_cell_of_the_first_batch_and_writes_no_fi
 ) -> None:
     panel = tmp_path / PANEL_PATH
     (panel / "reads").mkdir(parents=True)
-    (panel / SCORE_CELLS).write_bytes((PANEL / SCORE_CELLS).read_bytes())
+    for name in (SCORE_CELLS, BATCH_CELLS):
+        (panel / name).write_bytes((PANEL / name).read_bytes())
     for reader in Reader:
         text = {1: "2[36].6", 2: "23.6"}
         reads = [PanelRead(cell.name, run, text[run]) for cell in panel_cells() for run in RUNS]

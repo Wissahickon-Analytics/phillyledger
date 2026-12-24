@@ -3,12 +3,13 @@ from decimal import Decimal
 
 import pytest
 
-from checkedtables.refs import Sha256
+from checkedtables.refs import Box, Sha256
 from datadesk.core.context import Refused
-from datadesk.core.panel.cells import Half, Stratum
+from datadesk.core.panel.cells import BatchCell, BatchKind, Half, Stratum
 from datadesk.core.panel.ink import GlyphVotes, InkRead, Vote
-from datadesk.core.panel.reads import Call, CellName, PanelRead, Reader
+from datadesk.core.panel.reads import Call, CellName, PanelCell, PanelRead, Reader
 from datadesk.shell.loaders.panel import (
+    load_batch_cells,
     load_calls,
     load_ink_reads,
     load_reads,
@@ -89,3 +90,41 @@ def test_a_score_cell_holds_its_value_and_each_other_report_s() -> None:
 def test_a_score_cell_under_another_order_is_refused() -> None:
     found = load_score_cells(SCORE.replace(FIRST.order[:12], "0" * 12))
     assert isinstance(found, Refused)
+
+
+BATCH_HEADER = (
+    "batch\tkind\tdoc_sha256\ttable\trow_key\tcolumn\tpage\tbox\tseen\tbefore\tother_reports\n"
+)
+RULE = f"1\trule\t{SHA}\to2\tdept=fire\tm04\t7\t1.50,2.00,9.25,8.00\t12B\ta_null\t\n"
+DOUBTED = (
+    f"2\tdoubted\t{SHA}\to2\tdept=police\tm04\t7\t1.50,2.00,9.25,8.00\t128\t\t"
+    "qcmr:2008-06-30:none=129\n"
+)
+
+
+def test_a_batch_cell_holds_its_batch_its_kind_and_the_null_reading_before_it() -> None:
+    box = Box(1.5, 2, 9.25, 8)
+    assert load_batch_cells(BATCH_HEADER + RULE + DOUBTED) == (
+        BatchCell(1, BatchKind.RULE, PanelCell(FIRST, 7, box, "12B"), "a_null", ()),
+        BatchCell(
+            2,
+            BatchKind.DOUBTED,
+            PanelCell(SECOND, 7, box, "128"),
+            None,
+            (("qcmr:2008-06-30:none", Decimal(129)),),
+        ),
+    )
+
+
+@pytest.mark.parametrize(
+    ("line", "why"),
+    [
+        (RULE.replace("1\t", "2\t", 1), "an earlier line holds the same record"),
+        (DOUBTED.replace("doubted", "sure"), "'sure' is not a valid BatchKind"),
+        (DOUBTED.replace("2\t", "0\t", 1), "'0' is no positive integer"),
+    ],
+)
+def test_a_batch_file_refuses_a_cell_named_twice_and_a_kind_it_has_not(line: str, why: str) -> None:
+    found = load_batch_cells(BATCH_HEADER + RULE + line)
+    assert isinstance(found, Refused)
+    assert [each.message for each in found.findings] == [why]

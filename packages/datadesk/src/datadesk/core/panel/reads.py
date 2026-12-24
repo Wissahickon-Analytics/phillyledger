@@ -1,8 +1,9 @@
 """What the panel asks its readers, and what they answer (docs/plans/panel-readings.md).
 
 A batch is 19 images of cells under numbers, so a reader is told no table, no row and no report.
-A reader answers one line for each number, and its log must show no other file and no tool but the
-one that opens an image. No function here takes a value that a sum proves or a check gives.
+A reader answers one line for each number, and its log must show no other file, no tool but the
+one that opens an image and no folder but the batch's own, so an answer to another batch, run or
+prompt is no answer to this one. No function here takes a value that a sum proves or a check gives.
 """
 
 from collections.abc import Sequence
@@ -121,11 +122,12 @@ def numbers(count: int) -> tuple[str, ...]:
     return tuple(f"{number:03d}" for number in range(1, count + 1))
 
 
-def plan_batches(cells: Sequence[PanelCell], run: int) -> tuple[Batch, ...]:
+def plan_batches(cells: Sequence[PanelCell], run: int, first: int = 1) -> tuple[Batch, ...]:
     """Put the cells of one run in batches of `BATCH_SIZE`, the last one with what is left.
 
     The order is that of the sha256 of the run and the cell's `order`, joined by ``|``, so a
     cell sits beside other cells in each run, and the same cells always give the same batches.
+    The batches are numbered from `first`.
     """
 
     def drawn(cell: PanelCell) -> str:
@@ -135,7 +137,7 @@ def plan_batches(cells: Sequence[PanelCell], run: int) -> tuple[Batch, ...]:
     starts = range(0, len(ordered), BATCH_SIZE)
     return tuple(
         Batch(run, number, tuple(ordered[start : start + BATCH_SIZE]))
-        for number, start in enumerate(starts, 1)
+        for number, start in enumerate(starts, first)
     )
 
 
@@ -250,6 +252,14 @@ class CodexAnswer:
     thread: str
 
 
+@dataclass(frozen=True, slots=True)
+class CodexSession:
+    """What a Codex session file says of its turns: the models that took them, and the folders."""
+
+    models: frozenset[str]
+    folders: frozenset[str]
+
+
 def parse_answer(answer: str, count: int) -> tuple[str, ...] | CallRefused:
     """Return the text a reader wrote for each number of its batch, in order.
 
@@ -290,27 +300,32 @@ def codex_answer(log: str) -> CodexAnswer | CallRefused:
     return CodexAnswer(said[-1], threads[0])
 
 
-def codex_models(session: str) -> frozenset[str] | CallRefused:
-    """Return the ids of the models that a Codex session file names, one for each turn it took."""
+def codex_session(session: str) -> CodexSession | CallRefused:
+    """Return the model and the working folder that a Codex session file names for each turn."""
     events = _events(session)
     if isinstance(events, CallRefused):
         return events
     turns = [event["payload"] for event in events if event.get("type") == "turn_context"]
-    return frozenset(str(turn.get("model")) for turn in turns)
+    return CodexSession(
+        frozenset(str(turn.get("model")) for turn in turns),
+        frozenset(str(turn.get("cwd")) for turn in turns),
+    )
 
 
 def claude_answer(log: str, folder: str, images: Sequence[str]) -> Answer | CallRefused:
     """Return the result of a ``claude -p --output-format stream-json`` log of one batch.
 
     `folder` is the batch folder's absolute path and `images` the names of the images in it. The
-    call is refused when the log shows a tool other than ``Read``, a file outside the folder, an
-    image that never opened, a model other than Opus's of `MODELS`, or a result that is an error.
-    The folder holds the images and the prompt alone, so a file that opened in it is one of them,
-    and a number past the last image opens nothing.
+    call is refused when the log ran in another folder, or when it shows a tool other than
+    ``Read``, a file outside the folder, an opened file that is neither an image of the batch nor
+    the prompt, an image that never opened, a model other than Opus's of `MODELS`, or a result that
+    is an error. A number past the last image opens nothing, so it refuses no call.
     """
     events = _events(log)
     if isinstance(events, CallRefused):
         return events
+    if {event.get("cwd") for event in events if event.get("subtype") == "init"} != {folder}:
+        return CallRefused("the log is of a call in another folder")
     messages = [event["message"] for event in events if event.get("type") == "assistant"]
     models = {str(message.get("model")) for message in messages}
     if models != {MODELS[Reader.OPUS]}:
@@ -330,6 +345,8 @@ def claude_answer(log: str, folder: str, images: Sequence[str]) -> Answer | Call
         if block.get("type") == "tool_result"
     ]
     opened = {asked[block["tool_use_id"]][2] for block in results if not block.get("is_error")}
+    if other := sorted(opened - {PROMPT, *images}):
+        return CallRefused(f"the log shows the opening of {', '.join(other)}")
     if missed := sorted(set(images) - opened):
         return CallRefused(f"the log shows no opening of {', '.join(missed)}")
     ends = [event for event in events if event.get("type") == "result"]

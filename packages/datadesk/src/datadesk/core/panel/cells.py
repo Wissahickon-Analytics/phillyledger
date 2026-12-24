@@ -1,10 +1,13 @@
 """The cells the panel reads: the ones the rule must decide, and the ones that score it.
 
-Design section 16.6, clauses 1 and 8, as docs/plans/panel-readings.md settles them. It also picks
-the clear words of a page, which show a reader the page's font and give the classifier its known
-digits. None of them is a word of a cell that the panel reads.
+Design section 16.6, clauses 1 and 8, as docs/plans/panel-readings.md settles them. The rule's
+cells come in pinned batches, each drawn from the checkout as it stood before the batch
+(docs/plans/panel-fy2008.md, shape 2). This module also picks the clear words of a page, which show
+a reader the page's font and give the classifier its known digits. None of them is a word of a cell
+that the panel reads.
 """
 
+from collections import defaultdict
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 from decimal import Decimal
@@ -13,7 +16,7 @@ from enum import StrEnum
 from checkedtables.cells import Amount, Cell, Reading, Unreadable
 from checkedtables.columns import ColumnSpec
 from checkedtables.kinds import SourceKind
-from checkedtables.records import CellReading, PanelReading, ReviewedReading
+from checkedtables.records import CellReading, ReviewedReading
 from checkedtables.refs import Box, Sha256
 from checkedtables.table import Column, Row, Table
 from checkedtables.words import Page, Word
@@ -22,8 +25,8 @@ from datadesk.core.checks.run import CheckedEdition, check_all, unpinned_cells
 from datadesk.core.context import ParsedDocument, RepoSnapshot
 from datadesk.core.domain import DocumentVersion
 from datadesk.core.ocr import OcrPage, ocr_pages
-from datadesk.core.panel.reads import CellName, PanelCell
-from datadesk.core.records import RepoRecords, Turn, records_for
+from datadesk.core.panel.reads import Batch, CellName, PanelCell, plan_batches
+from datadesk.core.records import RecordsFile, RepoRecords, Turn, records_for
 from datadesk.core.tables.catalog import entry
 
 CLEAR = 99
@@ -80,6 +83,52 @@ class ScoreCell:
     other_reports: tuple[tuple[str, Decimal], ...]
 
 
+class BatchKind(StrEnum):
+    """Why a batch holds a cell.
+
+    Attributes
+    ----------
+    RULE
+        A cell that clause 1 of section 16.6 names (`rule_cells`).
+    DOUBTED
+        A sure number with no record that something else on paper contradicts: a ``BLOCK`` sum that
+        fails with it and reads no rule cell, or another report, when one prints the figure in sure
+        words and none prints it the same.
+    FREED
+        A number under the floor whose one proof reads a doubted number, so it has none when that
+        number is blank.
+    """
+
+    RULE = "rule"
+    DOUBTED = "doubted"
+    FREED = "freed"
+
+
+@dataclass(frozen=True, slots=True)
+class BatchCell:
+    """One line of ``batch_cells.tsv``: a cell of a batch, fixed before any reader reads it.
+
+    A batch here is all the cells of one piece of work. The `Batch` of `reads` is the cells of one
+    call.
+
+    Attributes
+    ----------
+    batch : int
+        The number of the batch, from 1.
+    before : str or None
+        The id of the null reading that the cell had when the batch was drawn, or None when it had
+        no record.
+    other_reports : tuple[tuple[str, Decimal], ...]
+        Each other edition that prints the figure in sure words, with the number it prints.
+    """
+
+    batch: int
+    kind: BatchKind
+    cell: PanelCell
+    before: str | None
+    other_reports: tuple[tuple[str, Decimal], ...]
+
+
 type PageAt = tuple[Sha256, int]
 
 
@@ -91,21 +140,15 @@ class PanelScans:
     ----------
     rule : tuple[PanelCell, ...]
         Every cell that the rule must give a value, one of a held edition too.
-    first_batch : tuple[PanelCell, ...]
-        The ones among them whose edition passes its gate, which the panel reads first.
     clear : Mapping[PageAt, tuple[Word, ...]]
-        The clear words of each page with a table, with none of a rule cell or a score cell.
+        The clear words of each page with a table, with none of a rule cell or of a cell read.
     turns : Mapping[PageAt, Turn]
         The turn that sets each page with a table upright.
-    columns : Mapping[CellName, ColumnSpec]
-        The column of each score cell and of each cell of the first batch.
     """
 
     rule: tuple[PanelCell, ...]
-    first_batch: tuple[PanelCell, ...]
     clear: Mapping[PageAt, tuple[Word, ...]]
     turns: Mapping[PageAt, Turn]
-    columns: Mapping[CellName, ColumnSpec]
 
 
 def scanned_pages(repo: RepoSnapshot, version: DocumentVersion) -> tuple[OcrPage, ...]:
@@ -114,61 +157,66 @@ def scanned_pages(repo: RepoSnapshot, version: DocumentVersion) -> tuple[OcrPage
 
 
 def panel_scans(
-    parsed: Sequence[ParsedDocument], repo: RepoSnapshot, score: frozenset[CellName]
+    parsed: Sequence[ParsedDocument], repo: RepoSnapshot, read: frozenset[CellName]
 ) -> PanelScans:
     """Check the parsed scans against the whole checkout, and find what the panel needs in them.
 
-    `score` names the score cells. The checks run as ``datadesk check`` runs them, so each scan
-    has its own gate.
+    `read` names the score cells and the cells of the batch at hand. No clear word is one of them.
     """
-    every: list[PanelCell] = []
-    first: list[PanelCell] = []
-    for edition in check_all(parsed, repo):
-        found = rule_cells(edition, repo.catalog.dataset(edition.dataset))
-        every += found
-        first += found if edition.gate.passed else ()
+    every = [
+        cell
+        for edition in check_all(parsed, repo)
+        for cell in rule_cells(edition, repo.catalog.dataset(edition.dataset))
+    ]
     clear: dict[PageAt, list[Word]] = {}
-    for word in clear_words(parsed, score.union(cell.name for cell in every)):
+    for word in clear_words(parsed, read.union(cell.name for cell in every)):
         clear.setdefault((word.ref.doc_sha256, word.ref.page), []).append(word)
-    wanted = score.union(cell.name for cell in first)
-    columns = {}
-    for document in parsed:
-        eras = {era.name: era.columns for era in entry(document.table).eras}
-        for table in document.tables:
-            for row in table.rows:
-                for column in eras[table.era]:
-                    name = _name(table, row, column.name)
-                    if name in wanted:
-                        columns[name] = column
     turns = {
         (page.doc_sha256, page.number): page.turn
         for version in repo.index.versions
         for page in scanned_pages(repo, version)
     }
     shown = {at: tuple(words) for at, words in clear.items()}
-    return PanelScans(tuple(every), tuple(first), shown, turns, columns)
+    return PanelScans(tuple(every), shown, turns)
 
 
-def before_the_panel(repo: RepoSnapshot) -> RepoSnapshot:
-    """Return the checkout with each panel record as the null reading whose place and id it took.
+def before_the_panel(repo: RepoSnapshot, cells: Sequence[BatchCell], batch: int) -> RepoSnapshot:
+    """Return the checkout as it stood before a batch, from every line of ``batch_cells.tsv``.
 
-    `rule_cells` leaves out a cell that takes its value from a record. So from the checkout as it
-    stands, the rule would find no first batch once its own records are in, and the page that the
-    owner approved by its sha256 could not be built again. Every panel command and every test that
-    rebuilds the page or the records starts here.
+    Each cell of that batch or a later one has the null reading that its `before` names, and any
+    other record of the cell is gone, a null reading that the batch brought included.
+
+    A cell that takes its value from a record is no rule cell, and its word is no clear word. So
+    from the checkout as it stands, the records of a batch would change what the readers of that
+    batch and of each earlier one were shown, the classifier's votes, and the page that the owner
+    approved by its sha256. Every panel command and every test that builds one of them starts here.
     """
-    files = tuple(
-        replace(file, readings=tuple(_unread(each) for each in file.readings))
-        for file in repo.records.files
-    )
+    undone: dict[PageAt, list[BatchCell]] = defaultdict(list)
+    for each in cells:
+        if each.batch >= batch:
+            undone[each.cell.name.doc_sha256, each.cell.page].append(each)
+    files = tuple(_undo(file, undone) for file in repo.records.files)
     return replace(repo, records=RepoRecords(files))
 
 
-def _unread(record: CellReading) -> CellReading:
-    if not isinstance(record, PanelReading):
-        return record
+def _undo(file: RecordsFile, undone: Mapping[PageAt, Sequence[BatchCell]]) -> RecordsFile:
+    """Return a records file with the first record of each undone cell as its null reading."""
+    kept: list[CellReading] = []
+    stood: set[str] = set()
+    for record in file.readings:
+        own = undone.get((record.doc_sha256, record.page), ())
+        cell = next((each for each in own if record_reads(record, each.cell)), None)
+        if cell is None:
+            kept.append(record)
+        elif cell.before is not None and cell.before not in stood:
+            kept.append(_unread(record, cell.before))
+            stood.add(cell.before)
+    return replace(file, readings=tuple(kept))
+
+
+def _unread(record: CellReading, before: str) -> CellReading:
     return ReviewedReading(
-        record.id,
+        before,
         record.doc_sha256,
         record.table,
         record.page,
@@ -178,6 +226,33 @@ def _unread(record: CellReading) -> CellReading:
         None,
         record.reason,
     )
+
+
+def cells_read(
+    score: Sequence[PanelCell], cells: Sequence[BatchCell], batch: int
+) -> tuple[PanelCell, ...]:
+    """Return the cells that a batch asks the readers for.
+
+    They are its own cells, less each one that is a score cell, whose reads serve the batch too.
+    The first batch also asked for the score cells, which stand before its own.
+    """
+    scored = {cell.name for cell in score}
+    own = [each.cell for each in cells if each.batch == batch and each.cell.name not in scored]
+    return (*score, *own) if batch == 1 else tuple(own)
+
+
+def calls_of(
+    score: Sequence[PanelCell], cells: Sequence[BatchCell], batch: int, run: int
+) -> tuple[Batch, ...]:
+    """Return the calls that ask one reader for a batch in one run.
+
+    Their numbers go on from the last call of the batch before, so no two batches share a folder
+    name or a line of ``runs.tsv``.
+    """
+    first = 1
+    for earlier in range(1, batch):
+        first += len(plan_batches(cells_read(score, cells, earlier), run))
+    return plan_batches(cells_read(score, cells, batch), run, first)
 
 
 def rule_cells(edition: CheckedEdition, spec: DatasetSpec) -> tuple[PanelCell, ...]:
