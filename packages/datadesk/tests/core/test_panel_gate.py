@@ -1,4 +1,6 @@
+from collections.abc import Callable
 from dataclasses import replace
+from datetime import date
 from decimal import Decimal
 
 import pytest
@@ -18,13 +20,14 @@ from checkedtables.cells import Amount, Reading
 from checkedtables.checks.acks import AckKind, Acknowledgment, ExpectedFailure, Gate
 from checkedtables.checks.dsl import (
     EXACT,
+    CheckSet,
     ChildrenSum,
     Keys,
     RowDifference,
     RowSum,
     declare,
 )
-from checkedtables.checks.engine import CheckReport, run_checks
+from checkedtables.checks.engine import CheckReport, Result, run_checks
 from checkedtables.kinds import Grade, SourceKind
 from checkedtables.records import PanelReading
 from checkedtables.refs import Box, WordRef
@@ -213,6 +216,30 @@ def test_a_sum_that_reads_a_panel_cell_no_other_sum_settled_pins_no_faint_number
     assert set(found) == (set() if pinned else {(built.id, key("a"), second)})
 
 
+def gated_with(
+    document: ParsedDocument,
+    checks: CheckSet,
+    acks: tuple[Acknowledgment, ...],
+    *readings: PanelReading,
+) -> CheckedEdition:
+    stem = document.version.edition.stem()
+    repo = replace(
+        REPO,
+        catalog=SourceCatalog((), (DatasetSpec(O2, (O2,), VintagePolicy.ALL_VINTAGES, (), ()),)),
+        records=RepoRecords((RecordsFile(stem, (), readings=readings),)),
+        acks=(AcksFile(O2, stem, acks),),
+    )
+    declared = replace(entry(O2), checks_for=lambda _, __: checks, cross_checks=None)
+    with pytest.MonkeyPatch.context() as monkeypatch:
+        monkeypatch.setattr("datadesk.core.checks.run.entry", lambda _: declared)
+        (checked,) = check_all([document], repo)
+    return checked
+
+
+def an_ack(failure: Result, kind: AckKind = AckKind.SOURCE_ARITHMETIC) -> Acknowledgment:
+    return Acknowledgment("ack", kind, (ExpectedFailure.of(failure),), "r", "s", date.min)
+
+
 def test_an_acknowledged_failure_still_stops_a_proven_panel_cell() -> None:
     document = document_of(a_row())
     assert isinstance(document.result, Parsed)
@@ -225,26 +252,79 @@ def test_an_acknowledged_failure_still_stops_a_proven_panel_cell() -> None:
         .add(RowSum("fails", part, (own,)))
     )
     (failure,) = run_checks((built,), (checks,)).failures()
-    day = document.version.edition.period.end
-    ack = Acknowledgment(
-        "ack", AckKind.SOURCE_ARITHMETIC, (ExpectedFailure.of(failure),), "r", "s", day
-    )
-    stem = document.version.edition.stem()
-    repo = replace(
-        REPO,
-        catalog=SourceCatalog((), (DatasetSpec(O2, (O2,), VintagePolicy.ALL_VINTAGES, (), ()),)),
-        records=RepoRecords((RecordsFile(stem, (), readings=(record("6.0", name=O2),)),)),
-        acks=(AcksFile(O2, stem, (ack,)),),
-    )
-    declared = replace(entry(O2), checks_for=lambda _, __: checks, cross_checks=None)
-    with pytest.MonkeyPatch.context() as monkeypatch:
-        monkeypatch.setattr("datadesk.core.checks.run.entry", lambda _: declared)
-        (checked,) = check_all([document], repo)
+    checked = gated_with(document, checks, (an_ack(failure),), record("6.0", name=O2))
     assert checked.gate.covered == ((failure, "ack"),)
     assert not checked.gate.passed
     assert "aaaaaaaa:panel:p1" in {
         f.subject for f in checked.gate.findings if f.code == "refused_panel_reading"
     }
+
+
+def kinds_refused(
+    row_: Row, kind: AckKind, change: Callable[[Acknowledgment], Acknowledgment] = lambda ack: ack
+) -> tuple[Gate, list[str]]:
+    document = document_of(row_)
+    (built,) = document.tables
+    total, own, part = (column.name for column in built.columns)
+    checks = declare(O2, EXACT).add(RowSum("adds", total, (own, part)))
+    (failure,) = run_checks((built,), (checks,)).failures()
+    gate = gated_with(document, checks, (change(an_ack(failure, kind)),)).gate
+    found = [f for f in gate.findings if f.code == "refused_acknowledgment"]
+    assert {(f.severity, f.subject, f.page, f.doc_sha256) for f in found} <= {
+        (Severity.BLOCK, "aaaaaaaa:ack:ack", 1, SHA)
+    }
+    return gate, [f.message for f in found]
+
+
+FAILING = n("99.0")
+UNSURE, AGREED = (
+    row("a", FAILING, panel("6.0", grade), n("4.0")) for grade in (Grade.UNCERTAIN, Grade.AGREED)
+)
+SURE = row("a", FAILING, n("6.0"), n("4.0"))
+
+
+@pytest.mark.parametrize("sure", [AGREED, SURE])
+def test_a_record_of_an_uncertain_reading_stands_only_while_its_sum_reads_one(sure: Row) -> None:
+    assert kinds_refused(UNSURE, AckKind.UNCERTAIN_READING)[1] == []
+    gate, found = kinds_refused(sure, AckKind.UNCERTAIN_READING)
+    assert len(gate.covered) == 1
+    assert len(found) == 1
+    assert "reads no uncertain cell" in found[0]
+    assert not gate.passed
+
+
+@pytest.mark.parametrize("kind", set(AckKind) - {AckKind.UNCERTAIN_READING})
+def test_no_other_kind_covers_a_sum_that_reads_an_uncertain_cell(kind: AckKind) -> None:
+    gate, found = kinds_refused(UNSURE, kind)
+    assert len(gate.covered) == 1
+    assert len(found) == 1
+    assert "reads an uncertain cell" in found[0]
+    assert not gate.passed
+    for sure in (AGREED, SURE):
+        assert kinds_refused(sure, kind)[1] == []
+
+
+def test_a_record_that_covers_no_failure_is_refused_by_the_gate_and_not_by_its_kind() -> None:
+    def of_another_residual(ack: Acknowledgment) -> Acknowledgment:
+        (expected,) = ack.expects
+        return replace(ack, expects=(replace(expected, residual=Decimal(1)),))
+
+    gate, found = kinds_refused(SURE, AckKind.UNCERTAIN_READING, of_another_residual)
+    assert found == []
+    assert len(gate.mismatched) == 1
+    assert not gate.passed
+
+
+def test_no_record_of_an_uncertain_reading_covers_a_sum_with_no_residual() -> None:
+    document = document_of(root(BLANK, BLANK), a_row(grade=Grade.UNCERTAIN))
+    (built,) = document.tables
+    _, own, _ = (column.name for column in built.columns)
+    checks = declare(O2, EXACT).add(column_adds(own))
+    (failure,) = run_checks((built,), (checks,)).failures()
+    assert failure.residual is None
+    gate = gated_with(document, checks, (an_ack(failure, AckKind.UNCERTAIN_READING),)).gate
+    (message,) = [f.message for f in gate.findings if f.code == "refused_acknowledgment"]
+    assert "no residual" in message
 
 
 def test_the_unsure_cells_hold_each_panel_cell_but_an_agreed_one() -> None:
