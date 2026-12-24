@@ -1422,6 +1422,9 @@ class NoteKind(StrEnum):
     HEADER_MISPRINT = "header_misprint"   # a caption prints a wrong year (wage 2023_12)
     DROP_LINE = "drop_line"               # one printed line is debris (City 2023-07 orphan)
     HEADER_ILLEGIBLE = "header_illegible" # scan header unreadable; bind by lane order on this page
+    HEADER_MISREAD = "header_misread"     # OCR misread words of a scan's header: printed is a run of
+                                          # words of one header line as OCR read them, value the same
+                                          # count of words as the page prints them (FY2008 Q2)
     BLANK_CELL = "blank_cell"             # a value cell the page prints blank (QPOS-Q21); printed
                                           # is the row's label_printed, value the column's name,
                                           # row its key where the label prints on more than one row
@@ -1437,7 +1440,9 @@ class EditionNote:
     printed: str        # the exact printed text the note is about; must be found or the note fails
     value: str          # "2014-03-31", "2009-04", "Oct-Dec 2023"; a CUTOFF note's is "YYYY-MM"
                         # with a month 01 to 12, else ValueError (step 8, S8-D, F076), and
-                        # neither year 0 nor December 9999, which scope_for cannot date (S8-G)
+                        # neither year 0 nor December 9999, which scope_for cannot date (S8-G);
+                        # a HEADER_MISREAD note's has a word for each word of printed, else
+                        # ValueError
     reason: str
     row: RowKey | None = None  # BH-D: the one row a BLANK_CELL note is about, which it names
                                # where its page prints the label on more than one row of the
@@ -3108,8 +3113,9 @@ def load_records(texts: Sequence[tuple[str, str]], index: ArchiveIndex,
     # id as its subject, for a table pages record, a note or a reading of any kind whose table
     # is not in tables. S8-D adds records_two_cutoffs, with "<sha>:<table>", for two CUTOFF
     # notes of one file and table, and records_bad_value for a CUTOFF note whose value is no
-    # "YYYY-MM" (F076), and S8-G for one of year 0 or of December 9999. Later kinds
-    # add their own refusals
+    # "YYYY-MM" (F076), and S8-G for one of year 0 or of December 9999. A HEADER_MISREAD note
+    # whose value has another count of words than its printed is records_bad_value. Later
+    # kinds add their own refusals
 
 
 # datadesk/shell/loaders/acks.py: in the shell (section 4), and listed here beside its values
@@ -3150,6 +3156,18 @@ def illegible_pages(notes: Sequence[EditionNote], sha: Sha256,
     # note names its page only when the page is in the table's run and a line of it prints
     # the note's non-empty printed text, so a note on a wrong page binds nothing and stays
     # unused (F065, F066); a note on no page names none
+def reread_headers(
+    notes: Sequence[EditionNote], sha: Sha256, run: Sequence[PageLines], body: BodyRule
+) -> tuple[tuple[PageLines, ...], tuple[Finding, ...], frozenset[str]]: ...
+    # the run's pages with each word that a HEADER_MISREAD note of this sha names in its value's
+    # text, before they are cut, so the heading checks and caption_printed read the page's words.
+    # A note stands only on an OCR page of the run whose header, the lines above its body, holds
+    # printed once on one line, and only when another page of the run holds value on one line of
+    # its header, word for word, as OCR read it. Any other note of the sha, and a second note on
+    # the same words, changes nothing and is a BLOCK header_note_unproven finding with the subject
+    # "<sha8>:<note id>" on the note's page. The ids are of every note read, so a refused one is
+    # no unused_record. No word below a header changes, so no note changes a value. The parsers of
+    # Tables O-2 and O-3 call it
 def declared_run(records: Sequence[TablePages], table: str) -> tuple[PageRun | None, frozenset[str]]: ...
     # the run a TablePages record names for this table, and its id for the used set; raises
     # ValueError when two records name the table
@@ -6385,6 +6403,7 @@ failed effect, a bug or the operator's stop, a `KeyboardInterrupt`.
 | Unreadable cell, or an OCR value under the confidence floor, without a reading | `Finding` (BLOCK) `unreadable_cell` | the Build agent reads the cell from a 200 dpi crop and writes a `ReviewedReading`, and the owner checks the sheet that `datadesk readings` draws before the release (decision 30); or a `WordSourcePlan` |
 | A value cell of a printed column with no word | `Finding` (BLOCK) `blank_cell` | the Build agent looks at the page and writes a `BLANK_CELL` note when the page prints the cell blank (QPOS-Q21, 68-2) |
 | Stale or refused reading (the text in its box changed, or the reading breaks section 16.2) | `Finding` (BLOCK) `stale_reading` or `reading_refused`; a cell under the floor stays `Unreadable` | the Build agent reads the crop again |
+| A `HEADER_MISREAD` note that no other page of its run proves, or whose own page is no scan that reads its words once in its header (section 3.2) | `Finding` (BLOCK) `header_note_unproven` | the Build agent looks at the page and fixes or removes the note |
 | Two word sources disagree on a digit | `Finding` (BLOCK) `source_disagreement` | a `ReviewedReading` on the primary source |
 | A corrected cell that is the total of a failure, that a `MISSING_TOTAL` reads, or that a `WARN` failure reads as a part with no exact proof; or one that changes a digit, or keeps its digits in a column that declares no decimals, and that no passing check of its own proves (section 16.4) | `Finding` (BLOCK) `unproven_correction`, before any acknowledgment is matched (decisions 36, 42 and 49) | the owner reads the crop again |
 | An untested cell that no sum reads, that a failure, an acknowledged one too, or a result with no value reads, that an exact sum reads, that a sum tells from the value OCR read, or that shares one sum with two others (section 16.5) | `Finding` (BLOCK) `refused_untested_reading`, before any acknowledgment is matched (decision 51) | the owner reads the crop again: a sum that tells the two values apart asks for a correction |
@@ -6746,7 +6765,8 @@ def test_closed_lists_are_pinned() -> None:
     assert [k.value for k in AckKind] == ["source_arithmetic", "source_typo", "source_omission",
                                           "layout_exception"]
     assert [k.value for k in NoteKind] == ["printed_period", "cutoff", "header_misprint",
-                                           "drop_line", "header_illegible", "blank_cell"]
+                                           "drop_line", "header_illegible", "header_misread",
+                                           "blank_cell"]
     assert [k.value for k in PeriodRefusal] == ["period_unreadable", "period_ambiguous",
                                                 "period_not_a_quarter_end"]
     assert [k.value for k in Refusal] == ["content_alias", "superseded_sha_relisted",
@@ -6910,7 +6930,7 @@ pull request of decision 52 was built, `records.py` holds 328, `core/checks/run.
 | `core/watch.py` | `plan_listing_fetches`, `judge_listing_responses`, `plan_watch`, `pick_capture`, `plan_pull_request` | 320 |
 | `core/fetch.py` | `confirm_period`, `plan_fetch` | 230 |
 | `core/index.py` | archive index parse, render, add | 100 |
-| `core/records.py` | record types, `records_for`, `unused_records`, `drop_noted_lines`, `illegible_pages`, `declared_run`, `blank_cells`, `label_printed` | 273 |
+| `core/records.py` | record types, `records_for`, `unused_records`, `drop_noted_lines`, `illegible_pages`, `reread_headers`, `declared_run`, `blank_cells`, `label_printed` | 273 |
 | `core/rowschemas.py` | `RegistryLabels`, `EditionLabel`, `SchemaLabels`, `RowSource`, `RowSchemaSource`, `schema_for` with registry labels, forms and edition labels | 77 |
 | `core/registry/model.py` | entity, alias, relation and resolution types, `MatchedBy` | 120 |
 | `core/registry/resolve.py` | `resolve`, `resolve_fund`, `labels_for`, `normalize_printed_code` | 190 |

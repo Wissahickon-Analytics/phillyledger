@@ -27,7 +27,6 @@ from tests.test_positions_release_plan import (
 )
 from tests.test_qcmr_names import (
     BLOCKED,
-    HELD_BLOCKED,
     OBLIGATIONS,
     PERSONAL_SERVICES,
     fixture_checked,
@@ -51,11 +50,9 @@ P1, BIB, CASH = "qcmr_positions", "bib_obligation_history", "qcmr_cash"
 PUBLISHED = (P1, BIB)
 NEW = (CASH, OBLIGATIONS, PERSONAL_SERVICES)
 DATASETS = tuple(sorted((*PUBLISHED, *NEW)))
-# Decision 50 leaves three of the five gates of decision 48 held, of 323. The fixtures hold two of
-# them, since Table O-3 of FY2008 Q2 has no word fixture. What stops each is pinned by
-# test_the_scans_of_table_o2_pass_with_their_acknowledgments_but_fy2008_q1_and_q2 in
-# tests/test_obligations_checks.py, and SCAN_STOPS in tests/test_held_reports.py.
-HELD = BLOCKED | HELD_BLOCKED
+# Decision 50 leaves three of the five gates of decision 48 held, of 323. What stops each is
+# pinned by test_the_scans_of_table_o2_pass_with_their_acknowledgments_but_fy2008_q1_and_q2 in
+# tests/test_obligations_checks.py, and by O3_HELD_GATE in tests/test_held_reports.py.
 LATER = ReleaseId("2026.12.03")
 # S8-B acknowledges the City's own sums of Table O-2 in FY2018 Q3 (fact 15).
 BROKEN = (OBLIGATIONS, "qcmr:2018-03-31:none")
@@ -110,7 +107,7 @@ def assert_each_passing_gate_releases_and_the_others_are_left_out(
         for rows in rows_files(release, dataset.id):
             assert len(rows) == dataset.rows, dataset.id
             assert sorted({row.edition_id for row in rows}) == released, dataset.id
-        for gate in held & HELD:
+        for gate in held & BLOCKED:
             if gate[0] == dataset.id:
                 assert [note for note in dataset.notes if gate[1] in note], gate
 
@@ -155,7 +152,7 @@ def test_every_edition_of_every_dataset_releases() -> None:
         PERSONAL_SERVICES: 75,
     }
     release = held_release()
-    assert_each_passing_gate_releases_and_the_others_are_left_out(checked, release, HELD)
+    assert_each_passing_gate_releases_and_the_others_are_left_out(checked, release, BLOCKED)
     assert_the_published_datasets_keep_their_files_and_the_new_ones_are_added(release)
 
 
@@ -192,7 +189,7 @@ def test_the_notes_of_every_dataset_count_its_rows_in_the_new_words() -> None:
     assert untested == [CASH]
 
 
-def test_every_edition_of_the_fixtures_releases_but_the_two_held_gates() -> None:
+def test_every_edition_of_the_fixtures_releases_but_the_three_held_gates() -> None:
     checked = corpus(fixture_checked())
     assert Counter(d for (d, _), passes in gates(checked).items() if passes) == {
         P1: 76,

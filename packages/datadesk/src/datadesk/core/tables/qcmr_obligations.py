@@ -37,7 +37,7 @@ from checkedtables.words import Document
 from datadesk.core.context import Failed, ParseContext, Parsed, ParseResult
 from datadesk.core.domain import Period
 from datadesk.core.measures import Basis, Derived, Meaning, MeasureSet, MeasureSpec, Scope, Stated
-from datadesk.core.records import blank_cells, declared_run, illegible_pages
+from datadesk.core.records import blank_cells, declared_run, illegible_pages, reread_headers
 from datadesk.core.tables.qcmr_common import prints_band, title_findings
 from datadesk.core.vocab import How, Kind, Version, Window
 
@@ -152,9 +152,10 @@ def parse(doc: Document, ctx: ParseContext) -> ParseResult:
     """Read Table O-2 from the words of a whole QCMR report.
 
     The run is the pages that a `TablePages` record names, or else the one run of pages whose
-    two-line band prints TABLE O-2. Each page's header chooses its form by its captions, and its
-    title must print the edition's period end and years (`title_findings`). The rows match the
-    edition's schema. A value cell that prints no word is BLOCK ``blank_cell`` unless a
+    two-line band prints TABLE O-2. A header word that OCR misread takes the word of its note
+    (`reread_headers`). Each page's header chooses its form by its captions, and its title must
+    print the edition's period end and years (`title_findings`). The rows match the edition's
+    schema. A value cell that prints no word is BLOCK ``blank_cell`` unless a
     BLANK_CELL note names it (`blank_cells`).
 
     Returns
@@ -176,9 +177,10 @@ def parse(doc: Document, ctx: ParseContext) -> ParseResult:
             return Failed((run,))
         case _:
             assert_never(run)
-    taken = run.take(pages)
+    layout = _layout(schema)
+    taken, unproven, reread = reread_headers(ctx.notes, doc.sha256, run.take(pages), layout.body)
     positional, notes_used = illegible_pages(ctx.notes, doc.sha256, taken)
-    cut = cut_pages(_layout(schema), taken, ctx.period.end, positional)
+    cut = cut_pages(layout, taken, ctx.period.end, positional)
     match cut:
         case CutPages():
             pass
@@ -189,6 +191,7 @@ def parse(doc: Document, ctx: ParseContext) -> ParseResult:
     matched = match_rows(cut.raws, schema)
     built = assemble(TableId(TABLE), cut, matched.rows, ctx.cell_records)
     findings = (
+        *unproven,
         *cut.findings,
         *title_findings(cut, ctx, f"{doc.sha256[:8]}:{TABLE}"),
         *matched.findings,
@@ -198,7 +201,7 @@ def parse(doc: Document, ctx: ParseContext) -> ParseResult:
     if built.table is None:
         return Failed(tuple(sorted(findings)))
     blanks, blanks_used = blank_cells(built.table, ctx.notes)
-    used = built.used | notes_used | pages_used | blanks_used
+    used = built.used | notes_used | reread | pages_used | blanks_used
     return Parsed((built.table,), (cut,), tuple(sorted((*findings, *blanks))), used)
 
 

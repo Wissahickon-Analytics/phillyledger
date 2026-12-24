@@ -75,11 +75,12 @@ SCAN_UNREAD = {
     ("2007-12-31", "ytd_variance", RowKey.of(dept="phl_dept_public_property_space_rentals")),
 }
 
-# The sha256 of what `render_text` gave of the two gates that stop at 12f0be8. The plan of each
-# held gate changes its own.
+# The sha256 of what `render_text` gives of the two gates that stop. FY2008 Q1's is as it was at
+# 12f0be8, and FY2008 Q2's is that text less the heading that a header note rereads. The plan of
+# each held gate changes its own.
 HELD_GATES = {
     "qcmr:2007-09-30:none": "e9ef6dbcad0e7d5ae9f97d096b43552a0d95607c87cf9e2cbeb14ac8e135eff4",
-    "qcmr:2007-12-31:none": "f5868feca3df2c2e8c3ff9df3e7f7c2081230fd818ee42071694330b233a4bab",
+    "qcmr:2007-12-31:none": "10cc85220ce851ef5d7fd60f006c025b8b60dbfdad69ce7076dcfaf240c72e14",
 }
 
 

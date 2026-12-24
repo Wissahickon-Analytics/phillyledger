@@ -86,7 +86,7 @@ def test_the_other_reports_of_a_score_cell_are_the_ones_its_line_names() -> None
         if (each.cell.name.table, each.edition) in printed
     }
     assert other_reports(unread_checked(), notes(), frozenset(named)) == named
-    assert Counter(map(bool, named.values())) == {True: 19, False: 228}
+    assert Counter(map(bool, named.values())) == {True: 40, False: 307}
 
 
 def test_the_first_batch_is_weighed_by_the_two_sums_of_its_own_edition() -> None:

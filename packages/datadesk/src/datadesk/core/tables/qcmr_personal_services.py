@@ -50,7 +50,7 @@ from datadesk.core.measures import (
     Scope,
     Stated,
 )
-from datadesk.core.records import blank_cells, declared_run, illegible_pages
+from datadesk.core.records import blank_cells, declared_run, illegible_pages, reread_headers
 from datadesk.core.tables.qcmr_common import period_findings, prints_band
 from datadesk.core.vocab import How, Kind, Version, Window
 
@@ -480,7 +480,8 @@ def parse(doc: Document, ctx: ParseContext) -> ParseResult:
     """Read Table O-3 from the words of a whole QCMR report.
 
     The run is the pages that a `TablePages` record names, or else the one run of pages whose
-    two-line band prints TABLE O-3. The notes come out of the body before the cut, so no note
+    two-line band prints TABLE O-3. A header word that OCR misread takes the word of its note
+    (`reread_headers`). The notes come out of the body before the cut, so no note
     seeds a lane, and they go back as furniture (`_notes`). Each page's header chooses its form
     by its captions, and its title and years must be the edition's. The rows match the
     edition's blocks (`block_schema`). A value cell that prints no word is BLOCK
@@ -505,7 +506,7 @@ def parse(doc: Document, ctx: ParseContext) -> ParseResult:
             return Failed((run,))
         case _:
             assert_never(run)
-    taken = run.take(pages)
+    taken, unproven, reread = reread_headers(ctx.notes, doc.sha256, run.take(pages), _BODY)
     positional, notes_used = illegible_pages(ctx.notes, doc.sha256, taken)
     kept, notes = _without_notes(taken, _names(schema))
     cut = cut_pages(_LAYOUT, kept, ctx.period.end, positional)
@@ -520,6 +521,7 @@ def parse(doc: Document, ctx: ParseContext) -> ParseResult:
     built = assemble(TableId(TABLE), cut, matched.rows, ctx.cell_records)
     subject = f"{doc.sha256[:8]}:{TABLE}"
     findings = (
+        *unproven,
         *cut.findings,
         *period_findings(cut, ctx, subject),
         *_year_findings(cut, ctx, subject),
@@ -530,7 +532,7 @@ def parse(doc: Document, ctx: ParseContext) -> ParseResult:
     if built.table is None:
         return Failed(tuple(sorted(findings)))
     blanks, blanks_used = blank_cells(built.table, ctx.notes)
-    used = built.used | notes_used | pages_used | blanks_used
+    used = built.used | notes_used | reread | pages_used | blanks_used
     return Parsed((built.table,), (cut,), tuple(sorted((*findings, *blanks))), used)
 
 

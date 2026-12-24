@@ -10,7 +10,7 @@ from checkedtables.checks.engine import CheckReport
 from checkedtables.kinds import Density, Grade, SourceKind, ValueKind
 from checkedtables.labels import Label
 from checkedtables.lines import PageLines, page_lines
-from checkedtables.pages import PageRun
+from checkedtables.pages import BodyRule, PageRun
 from checkedtables.records import (
     CorrectedReading,
     PanelReading,
@@ -36,6 +36,7 @@ from datadesk.core.records import (
     label_printed,
     ocr_source,
     records_for,
+    reread_headers,
     unused_records,
 )
 
@@ -107,6 +108,113 @@ def test_a_header_illegible_note_whose_text_its_page_does_not_print_names_no_pag
     for printed in ("GENERAL FUNDS", "", "Fire"):
         note = replace(ILLEGIBLE, printed=printed)
         assert illegible_pages((note,), SHA, run_of(36)) == (frozenset(), frozenset()), printed
+
+
+MISREAD = EditionNote(
+    "h1",
+    NoteKind.HEADER_MISREAD,
+    SHA,
+    "qcmr_personal_services",
+    26,
+    "FY 05 FY 08 FY 07",
+    "FY 05 FY 06 FY 07",
+    "OCR read an 8 for the 6",
+)
+POLICE = BodyRule(start=lambda line: line.text.startswith("Police"), stop=None)
+AS_PRINTED = "FISCAL YEAR 2008\nFY 05 FY 06 FY 07 Actual\nPolice 12"
+AS_READ = "FISCAL YEAR 2008\nFY 05 FY 08 FY 07 Actual\nPolice FY 05 FY 08 FY 07"
+
+
+def lines_of(number: int, text: str) -> PageLines:
+    return page_lines(page_from_text(text, SHA, number))
+
+
+def texts(pages: tuple[PageLines, ...]) -> list[list[str]]:
+    return [[line.text for line in page.lines] for page in pages]
+
+
+def test_a_misread_heading_takes_its_note_s_words() -> None:
+    run = (lines_of(25, f"#ocr\n{AS_PRINTED}"), lines_of(26, f"#ocr\n{AS_READ}"))
+    of_another_file = replace(MISREAD, id="h2", doc_sha256=OTHER, page=25)
+    pages, findings, used = reread_headers((MISREAD, of_another_file), SHA, run, POLICE)
+    assert (findings, used) == ((), frozenset({"h1"}))
+    assert pages[0] == run[0]
+    assert texts(pages)[1] == [
+        "FISCAL YEAR 2008",
+        "FY 05 FY 06 FY 07 Actual",
+        "Police FY 05 FY 08 FY 07",
+    ]
+    for now, before in zip(pages[1].lines, run[1].lines, strict=True):
+        for word, was in zip(now.words, before.words, strict=True):
+            assert replace(word, text=was.text) == was
+    assert reread_headers((), SHA, run, POLICE) == (run, (), frozenset())
+
+
+@pytest.mark.parametrize(
+    ("other", "note"),
+    [
+        pytest.param(AS_READ, MISREAD, id="no_other_page_prints_the_words"),
+        pytest.param(
+            "FISCAL YEAR 2008\nPolice FY 05 FY 06 FY 07",
+            MISREAD,
+            id="another_page_prints_them_below_its_header",
+        ),
+        pytest.param("FY 05 FY 06\nFY 07 Actual\nPolice 12", MISREAD, id="another_page_wraps_them"),
+        pytest.param(AS_PRINTED, replace(MISREAD, page=24), id="a_page_off_the_run"),
+        pytest.param(AS_PRINTED, replace(MISREAD, page=None), id="no_page"),
+        pytest.param(
+            AS_PRINTED,
+            replace(MISREAD, printed="FY 05 FY 03 FY 07"),
+            id="its_page_reads_no_such_words",
+        ),
+        pytest.param(
+            AS_PRINTED,
+            replace(MISREAD, printed="Police FY 05 FY", value="FY 05 FY 06"),
+            id="its_page_reads_them_below_its_header",
+        ),
+        pytest.param(
+            AS_PRINTED,
+            replace(MISREAD, printed="FY", value="YEAR"),
+            id="its_page_reads_them_more_than_once",
+        ),
+    ],
+)
+def test_a_header_note_that_no_other_page_prints_is_refused(other: str, note: EditionNote) -> None:
+    run = (lines_of(25, f"#ocr\n{other}"), lines_of(26, f"#ocr\n{AS_READ}"))
+    pages, findings, used = reread_headers((note,), SHA, run, POLICE)
+    assert pages == run
+    assert [(f.code, f.severity, f.subject, f.page) for f in findings] == [
+        ("header_note_unproven", Severity.BLOCK, "aaaaaaaa:h1", note.page)
+    ]
+    assert used == {"h1"}
+
+
+def test_two_header_notes_do_not_prove_each_other() -> None:
+    run = (lines_of(25, f"#ocr\n{AS_READ}"), lines_of(26, f"#ocr\n{AS_READ}"))
+    notes = (MISREAD, replace(MISREAD, id="h2", page=25))
+    pages, findings, _ = reread_headers(notes, SHA, run, POLICE)
+    assert pages == run
+    assert [f.code for f in findings] == ["header_note_unproven"] * 2
+
+
+def test_a_second_header_note_on_the_same_words_is_refused() -> None:
+    run = (lines_of(25, f"#ocr\n{AS_PRINTED}"), lines_of(26, f"#ocr\n{AS_READ}"))
+    second = replace(MISREAD, id="h2", printed="FY 08", value="FY 05")
+    pages, findings, _ = reread_headers((MISREAD, second), SHA, run, POLICE)
+    assert texts(pages)[1][1] == "FY 05 FY 06 FY 07 Actual"
+    assert [(f.code, f.subject) for f in findings] == [("header_note_unproven", "aaaaaaaa:h2")]
+
+
+def test_a_header_note_of_a_text_page_is_refused() -> None:
+    run = (lines_of(25, AS_PRINTED), lines_of(26, AS_READ))
+    pages, findings, _ = reread_headers((MISREAD,), SHA, run, POLICE)
+    assert pages == run
+    assert [(f.code, f.page) for f in findings] == [("header_note_unproven", 26)]
+
+
+def test_a_header_note_gives_a_word_for_each_word_it_names() -> None:
+    with pytest.raises(ValueError, match="h1"):
+        replace(MISREAD, value="FY 05 FY 06")
 
 
 @pytest.mark.parametrize(

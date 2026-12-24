@@ -84,6 +84,7 @@ IN_FIXTURES = {
     (FY2008[0], "qcmr_cash_expense"): 1,
     (FY2008[0], "qcmr_obligations"): 261,
     (FY2008[1], "qcmr_obligations"): 239,
+    (FY2008[1], "qcmr_personal_services"): 555,
 }
 STRATA = {
     "misread": 64,
@@ -492,10 +493,7 @@ def test_the_score_cells_are_the_proven_cells_of_the_archive() -> None:
     held = (PANEL / SCORE_CELLS).read_text(encoding="utf-8")
     assert drawn_score_cells(checked).splitlines() == held.splitlines()
     scans = panel_scans(parsed, unread_repo(), frozenset(each.cell.name for each in score_cells()))
-    assert Counter((edition_of(cell), cell.name.table) for cell in scans.rule) == {
-        **IN_FIXTURES,
-        (FY2008[1], "qcmr_personal_services"): 555,
-    }
+    assert Counter((edition_of(cell), cell.name.table) for cell in scans.rule) == IN_FIXTURES
     assert set(scans.first_batch) == set(fixture_scans().first_batch)
 
 
