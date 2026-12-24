@@ -2126,7 +2126,8 @@ clauses of section 16.6 are as they were. Each entry but 195 is a choice that th
 
 206. **The page names each call that another model answered.** `batch_page` takes the lines of
     `runs.tsv` and the calls that the batch list gives. It says which model answered, in place of
-    which, and how many cells it read. For batch 2 that is the call of decision 56. Section 16.6.
+    which, and how many cells it read. For batch 2 that is the call of decision 56. This one entry
+    was written once the reads were in. Section 16.6.
 
 ### The proposed corrections, and the null readings that name a number
 

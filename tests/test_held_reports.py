@@ -61,11 +61,10 @@ HELD_PDFS = "DATADESK_HELD_PDFS"
 EVERY = ("2007-09-30", "2026-06-30")
 # S8-H: how Table O-3 of each scan parses from Textract's words and the records, as its rows and
 # the count of each finding. Every scan builds its table. A reading or a blank note clears the
-# finding of each cell it names, and FY2008 Q2 holds none, since its headings stop it. FY2009 Q4
-# and FY2010 Q4 print the in-year form.
+# finding of each cell it names. FY2009 Q4 and FY2010 Q4 print the in-year form.
 SCAN_PARSES: dict[str, tuple[int | None, dict[str, int]]] = {
     "qcmr:2007-09-30:none": (292, {}),
-    "qcmr:2007-12-31:none": (296, {"unreadable_cell": 80}),
+    "qcmr:2007-12-31:none": (296, {}),
     "qcmr:2008-03-31:none": (296, {}),
     "qcmr:2008-06-30:none": (296, {}),
     "qcmr:2008-09-30:none": (308, {}),
@@ -92,10 +91,10 @@ SCAN_PARSES: dict[str, tuple[int | None, dict[str, int]]] = {
     "qcmr:2013-12-31:none": (280, {}),
 }
 
-# The one gate of Table O-3 that stops, and the sha256 of what `render_text` gives of it: the text
-# at 12f0be8 less the three headings that header notes reread. The plan of that gate changes it.
+# The one gate of Table O-3 that stops, and the sha256 of what `render_text` gives of it with the
+# panel's records of docs/plans/panel-fy2008.md. The plan of that gate changes it.
 O3_HELD = "qcmr:2007-12-31:none"
-O3_HELD_GATE = "b610cb414eb863cb5a63aab7f2d744b06093fa7312115c9dd1244976a655ce8f"
+O3_HELD_GATE = "fed707f7c008f2a2d5bc513ac6f6a5f67230648a6aee047e0ef50f64a1ec1fd5"
 
 
 def held_reports(
@@ -277,13 +276,13 @@ def test_each_held_report_gives_table_o3() -> None:
     assert year_end == quarter_4 - in_year_q4
     assert len(forms) == 76
     assert stops == set()
-    assert citywide == {Outcome.PASS: 2_276, Outcome.FAIL: 57, Outcome.MISSING_OPERAND: 31}
+    assert citywide == {Outcome.PASS: 2_296, Outcome.FAIL: 55, Outcome.MISSING_OPERAND: 13}
     assert outcomes(list(forms), results, "departments_add_up") == citywide_sums(forms)
     assert {(e, m, c, r) for e, _, m, c, r in failed["departments_add_up"]} == (
         CITYWIDE_FAILURES | SCAN_CITYWIDE_FAILURES
     )
     assert failed["differences"] == DIFFERENCE_FAILURES | SCAN_DIFFERENCE_FAILURES
-    assert parents == {Outcome.PASS: 6_461, Outcome.FAIL: 124, Outcome.MISSING_OPERAND: 42}
+    assert parents == {Outcome.PASS: 6_504, Outcome.FAIL: 108, Outcome.MISSING_OPERAND: 15}
     assert failed["parent_is_sub_blocks"] == PARENT_MISSES | SCAN_PARENT_FAILURES
     assert gaps == SCAN_GAPS
     checked = [

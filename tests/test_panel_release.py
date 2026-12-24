@@ -543,11 +543,11 @@ def test_a_block_sum_that_fails_with_every_candidate_holds_the_edition_and_its_e
     pinned = cells.read_text(encoding="utf-8")
     assert pinned.count("\t23.6\t") == 1
     cells.write_text(pinned.replace("\t23.6\t", "\t99.6\t"), encoding="utf-8")
-    earlier = planned_from(root, misread)
-    assert earlier.plan.panel_rows == 0
     monkeypatch.setattr(run_panel, "run_parse", lambda _, snapshot: parsed_cash(snapshot, misread))
     monkeypatch.setattr(run_panel, "THRESHOLDS", PICK_OF_THE_MADE_UP_READS)
     write_reads(root, {**MADE_UP, INCOME: ["99.6", "89.6"] * 3})
+    earlier = planned_from(root, misread)
+    assert earlier.plan.panel_rows == 0
     page = score_command(NO_STORE, snapshot_of(root), root)
     assert "A `BLOCK` sum that fails with the value holds the edition at its earlier rows" in page
     put_the_panel_in(root, decide_command(NO_STORE, snapshot_of(root), root))

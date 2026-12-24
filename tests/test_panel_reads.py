@@ -407,7 +407,7 @@ def test_a_freed_cell_with_reads_is_in_no_call() -> None:
 
 
 def test_each_cell_of_the_second_batch_has_a_record_s_id_of_its_own() -> None:
-    held = {reading.id for reading in readings_of(repo())}
+    held = {reading.id for reading in readings_of(unread_repo(2))}
     blank = CellReads({ModelRun(reader, run): "blank" for reader in Reader for run in RUNS}, None)
     stems = {version.sha256: version.edition.stem() for version in repo().index.versions}
     cells = [each.cell for each in batch(2)]

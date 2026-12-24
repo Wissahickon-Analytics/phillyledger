@@ -97,12 +97,12 @@ ACKNOWLEDGED = {"A112", "A115", "A154"}
 # The sha256 of where each null reading of the 167 stood at 69ad904, and of each records file's
 # text at 12f0be8 less the 167 and the untested cells. The first file's holds the 45 records and
 # the six reasons of docs/plans/fy2008-q1-o3-cells.md too, and the three `[[panel]]` records of
-# docs/plans/panel-readings.md. The second's holds the four header notes of
-# docs/plans/panel-fy2008.md.
+# docs/plans/panel-readings.md. The second's holds the four header notes and the 802 `[[panel]]`
+# records of docs/plans/panel-fy2008.md.
 PLACES = "cb878532ae8b1c36876467e50edf90d025cbad569ba771bf411536bd61ff7dae"
 REST = {
     Q1: "b7ae54b988724e1b03102a06c39488185dd666584d033f3e97edbc71cb09e47e",
-    Q2: "40aa0bf43219d613fd41838ace714b10b31757edd673267ffb5410b3aff21641",
+    Q2: "83925230dcd23ef6c96e2a8903bb7f71d48f44ad09b269095c2dda664d78489a",
 }
 MILLIONS = Decimal(1_000_000)
 TOTAL_DISBURSEMENTS = RowKey.of(grid="expense", line="total_disbursements")
@@ -592,7 +592,7 @@ def test_a_signed_part_put_back_as_unread_stops_its_total() -> None:
         assert august.outcome is outcome
 
 
-def test_the_gate_of_table_o2_of_fy2008_q2_stops_as_before_less_one_finding() -> None:
+def test_the_gate_of_table_o2_of_fy2008_q2_stops_on_ten_sums_and_no_finding() -> None:
     gate = checked()[(OBLIGATIONS, FY2008_Q2)].gate
     assert not gate.passed
     assert gate.findings == ()
@@ -601,9 +601,21 @@ def test_the_gate_of_table_o2_of_fy2008_q2_stops_as_before_less_one_finding() ->
         for failure in gate.blocking
     }
     assert blocking == {
-        ("projection_vs_target", "dept=phl_finance_indemnities", "projection_vs_target", 600_000),
-        ("ytd_variance", "dept=phl_dept_fleet_vehicle_lease_purchase", "ytd_variance", -60),
-        ("ytd_variance", "dept=phl_dept_public_property_space_rentals", "ytd_variance", 99_950),
+        ("departments_add_up", "line=total_general_fund", "adopted", -2_020),
+        ("departments_add_up", "line=total_general_fund", "projection", -2_000),
+        ("departments_add_up", "line=total_general_fund", "target", -2_000),
+        ("departments_add_up", "line=total_general_fund", "ytd_actual", 689_998),
+        ("departments_add_up", "line=total_general_fund", "ytd_variance", 59_940),
+        ("projection_vs_adopted", "dept=phl_dept_free_library", "projection_vs_adopted", -20),
+        ("ytd_variance", "dept=phl_dept_city_planning_commission", "ytd_variance", -799_940),
+        ("ytd_variance", "dept=phl_dept_district_attorney", "ytd_variance", 40_000),
+        (
+            "ytd_variance",
+            "dept=phl_dept_l_and_i_zoning_board_of_adjustment",
+            "ytd_variance",
+            10_000,
+        ),
+        ("ytd_variance", "dept=phl_dept_records", "ytd_variance", 2),
     }
     assert gate.covered == ()
 

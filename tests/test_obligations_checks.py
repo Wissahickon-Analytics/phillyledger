@@ -67,20 +67,22 @@ SCAN_ACKNOWLEDGED = {
     "2013-06-30": 3,
     "2013-12-31": 2,
 }
-# FY2008 Q2's scan blurs 0 with 6, 5 with 6 and 3 with 8 in these rows, so their reading is the
-# owner's call and each sum stays failing.
+# The sums of FY2008 Q2 that fail with the panel's records. Each reads a cell with one.
 SCAN_UNREAD = {
-    ("2007-12-31", "projection_vs_target", RowKey.of(dept="phl_finance_indemnities")),
-    ("2007-12-31", "ytd_variance", RowKey.of(dept="phl_dept_fleet_vehicle_lease_purchase")),
-    ("2007-12-31", "ytd_variance", RowKey.of(dept="phl_dept_public_property_space_rentals")),
+    ("2007-12-31", "departments_add_up", RowKey.of(line="total_general_fund")),
+    ("2007-12-31", "projection_vs_adopted", RowKey.of(dept="phl_dept_free_library")),
+    ("2007-12-31", "ytd_variance", RowKey.of(dept="phl_dept_city_planning_commission")),
+    ("2007-12-31", "ytd_variance", RowKey.of(dept="phl_dept_district_attorney")),
+    ("2007-12-31", "ytd_variance", RowKey.of(dept="phl_dept_l_and_i_zoning_board_of_adjustment")),
+    ("2007-12-31", "ytd_variance", RowKey.of(dept="phl_dept_records")),
 }
 
 # The sha256 of what `render_text` gives of the two gates that stop. FY2008 Q1's is as it was at
-# 12f0be8, and FY2008 Q2's is that text less the heading that a header note rereads. The plan of
-# each held gate changes its own.
+# 12f0be8, and FY2008 Q2's has the panel's records of docs/plans/panel-fy2008.md. The plan of each
+# held gate changes its own.
 HELD_GATES = {
     "qcmr:2007-09-30:none": "e9ef6dbcad0e7d5ae9f97d096b43552a0d95607c87cf9e2cbeb14ac8e135eff4",
-    "qcmr:2007-12-31:none": "10cc85220ce851ef5d7fd60f006c025b8b60dbfdad69ce7076dcfaf240c72e14",
+    "qcmr:2007-12-31:none": "599cf6cdb478f37a627d2121ae02638697c2e3cb9c112bf3ac25e4d970871945",
 }
 
 
