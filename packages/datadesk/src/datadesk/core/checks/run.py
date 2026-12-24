@@ -16,7 +16,7 @@ from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from typing import assert_never
 
-from checkedtables.cells import Amount, Reading
+from checkedtables.cells import Amount, Cell, Reading
 from checkedtables.checks.acks import Gate, match_acknowledgments
 from checkedtables.checks.dsl import CellsEqual, CheckSet
 from checkedtables.checks.engine import CheckReport, FailureKey, Outcome, Result, run_checks
@@ -822,7 +822,7 @@ def cells_read(result: Result) -> frozenset[CellAt]:
     return frozenset((o.table, o.row, o.column) for o in (result.total, *result.parts))
 
 
-def with_cell(table: Table, at: CellAt, cell: Amount) -> Table:
+def with_cell(table: Table, at: CellAt, cell: Cell) -> Table:
     """Return the table with one cell in place of the cell at `at`, when the table holds it."""
     if table.id != at[0]:
         return table

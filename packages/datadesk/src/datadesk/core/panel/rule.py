@@ -628,7 +628,7 @@ def _new_id(name: CellName, stem: str) -> str:
 def failing_blocks(decision: Decided) -> tuple[str, ...]:
     """Name each BLOCK result that fails with the cell's value, which holds the cell's edition."""
     return tuple(
-        _named(each.result)
+        named(each.result)
         for each in decision.ranked[0].tried
         if each.result.severity is Severity.BLOCK and each.fails
     )
@@ -674,10 +674,10 @@ def _told(tried: Tried) -> str:
     """Say which result this is and what it found, and whether an unsure cell sits beside."""
     result = tried.result
     beside = " beside an unsure cell" if tried.beside else ""
-    return f"{_named(result)} {_FOUND[result.outcome]}{beside}"
+    return f"{named(result)} {_FOUND[result.outcome]}{beside}"
 
 
-def _named(result: Result) -> str:
+def named(result: Result) -> str:
     """Name a result by its check and the cell of its total."""
     return f"{result.key.check_id} of {result.total.row} in {result.total.column}"
 
