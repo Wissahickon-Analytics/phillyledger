@@ -3807,8 +3807,10 @@ class ReleaseInputs:                    # ValueError for a dataset or an edition
 @dataclass(frozen=True, slots=True)
 class PanelNotes:                       # what the note on uncertain rows says and no row holds
     others: Mapping[str, tuple[str, ...]]   # each panel record's other candidates, by its id
-    uncertain: GradeCount               # the uncertain cells of the score page, and how many of
-                                        # them have the proven value among their candidates
+    scored: GradeCount                  # the uncertain cells of the scoring half in the two scans
+                                        # of FY2008, and how many have the proven value
+    proven: GradeCount                  # the same of the cells graded proven, decided again with
+                                        # no sum (decision 58)
 
 
 @dataclass(frozen=True, slots=True)
@@ -4727,10 +4729,10 @@ finding. A dry run goes on, and `--publish` exits 1 before `run_release` puts an
 file, a file that cannot be read, one that is not UTF-8 or holds no line or two, and one that names
 another page each stop it.
 
-`panel_notes` gives the note on uncertain rows its other candidates, its share and its count of
-right values. It reads the read files only when a record is graded `uncertain`, and it raises
-`PanelStopped` when a scored cell's read is missing or when `THRESHOLDS` is not the setting that the
-score cells pick.
+`panel_notes` gives the note on uncertain rows its other candidates and its two counts of right
+values. It reads the read files only when a record is graded `uncertain`, and it raises
+`PanelStopped` when a read of a counted cell is missing or when `THRESHOLDS` is not the setting that
+the score cells pick.
 
 `load_previous_release` reads the pointer's etag before and after its body and reads again when
 the two differ, so the etag the plan keeps is that of the body it read. It then holds each part
@@ -7744,6 +7746,7 @@ and what he was shown. His answer asks for a write-up of both rules. Sections 16
 | 55 | "Do you approve the panel rule and its thresholds as the score page gives them, so I can publish private release 2026.12.26 and merge pull requests 124, 125 and 126?" | "Yes". He answered on December 23, 2026, in the session of the run, and said nothing else. The session had sent him `docs/evidence/panel/scores.md`, the page whose sha is in `docs/evidence/panel/approval.tsv`, with a message. It gave the counts of the second half, 199 of 200 `agreed` and 85 of 99 `uncertain` cells right, and the three cells of the release with their values, 11.8, 23.6 and 3.6, and the other option of each. It recommended yes, and said "A stricter setting would have avoided that one `agreed` mistake, but got 281 values right instead of 284." He first asked about the one `agreed` cell that is wrong, the Mayor's Office of FY2008 Q2, 67 for 57: "That agreed mistake was because i said 57 earlier? I was probably just signing off on whatever was presented. That's not necessarily right". The session answered that the page's sums give 57, as 54 + 3 = 57 and 67 - 57 = 10, and sent the row drawn from the scan. It also said that the panel has not read the other 204 cells he signed, and that about 175 of them lean on his sign-off. Then it asked the question again. |
 | 56 | "Do you want me to accept the Opus 5.5 answer for this one call, and add that single exception to the panel rule?" | "Sure". He answered on December 24, 2026, in the session of the run. One of the 258 calls that read batch 2 had been stopped by a safeguard of Opus 5.6, and he had answered "Yes" to "Do you want me to run that one stopped Opus call again, with the same 19 images and the same instructions?" The message with the question said that the safeguard flagged the call again after image 16, that Claude Code switched to Opus 5.5 by itself and that Opus 5.5 finished all 19 cells. It said that the rule names Opus 5.6, so the collector refused the answer, and that the session had compared it with no other read. It gave him two other ways, to grade the 19 cells on five reads, or to leave the call out, which would hold both tables. It recommended the exception and said "The catch with option 1 is that Opus 5.5 was never part of the accuracy test you approved." |
 | 57 | "Should I make both changes to the panel rule, so the two FY2008 Q2 tables can be published with their uncertain cells marked and their failing sums named?" | "Make both changes and you permission to use more credits". He answered on December 24, 2026, in the session of the run. The message above the question gave the two changes in these words: "**Choose cells together:** the rule may change several cells at once, only to values the readers read, and only when a single combination leaves the fewest sums failing. Those cells stay marked uncertain." and "**Publish with a note:** after the re-read, a failing sum that uses an uncertain cell no longer holds back its table. The release names the sum and how far off it is." It also said "The second change loosens a check, so a few wrong numbers could be published, though marked uncertain. Releases are still private, and a later one can replace them." On the sure numbers it said "Misread 'sure' numbers: the sums point to five, but the scan is too blurred for me to confirm them by eye. One is a number you signed: Zoning Board of Adjustment, 167,440, which the sums put at 157,440. The panel would re-read all five without being told the sums." The words "a number you signed" were wrong. A build recorded that reading (pull request 112), and the session told him so. Worked out after he answered, and not his words: the sentences quoted here do not say three things. A sure number of the batch that keeps the scan's may change with the uncertain cells of its row. When a combination mends a sum, the cells that it did not change are decided again, so a grade can rise. The rule was written after the reads of batch 2 were seen, and entry 207 of `docs/deviations/step-08.md` counts what it changed. Nor do they say three things of the second change. The sure numbers of a sum that is named keep their place beside its uncertain ones, with the proof `acknowledged` and not `unchecked`. The rule holds for every later edition too, and not for these two tables alone. A sum with no printed total still holds its table, since there is no number to say how far off it is. The check of the sums then read all five numbers as the tables held them, and the panel read them anyway, as batch 3, since he had been told that it would (entry 210). |
+| 58 | "Should I widen the classifier setting, require the classifier's agreement for "agreed", and correct the release note, with your yes also approving the updated score page?", and then "Should I have the rule skip the settings that check the classifier twice, so it keeps the setting you approved, with your yes also covering the score page that explains this?" | "Yes, make both changes and correct the release note", and then "Yes". He gave both answers on December 24, 2026, in the session of the run. He had asked whether the panel of models and the classifier is the best way to read these digits, and two reviewers had read the rule and its results. The message above the first question told him: "**The classifier's second choices are cut off too tightly (both reviewers).** A wider setting scores the same on the test cells. In these tables it corrects the Free Library number to 41,531,065, which two later reports also print. It also leaves O-2 with no failing sums."; "**"Agreed" ignores the classifier when it disagrees (both).** On FY2008 cells with known answers, when all six AI reads matched and the classifier agreed, they were wrong 1 time in 152. When it disagreed, they were wrong 4 times in 10."; and "**The release note is too rosy (both).** It says 85 of 99 uncertain numbers were right on the test cells. On harder numbers from these tables, it was 77 of 100." A table gave now and after: proven 166 and 190, agreed 349 and 373, uncertain 303 and 255, and failing sums 15 and 13. Then: "**What changes:** only the Free Library value. One other number drops from proven to uncertain, and the three cash numbers already published stay the same."; "**Test cells:** the same 284 of 299 are right, and the one wrong "agreed" becomes uncertain."; and "**The catch:** we chose these changes after seeing the results, so those test cells are no longer an untouched check. The score page will say so." It also told him that one read of each model instead of two, a stronger classifier and numbers built digit by digit are not part of this. The build then found that the consent makes another setting win. The message above the second question told him: "If several settings make no "agreed" mistakes there, it takes the one that marks the most numbers "agreed". Now that "agreed" also needs the classifier, a different setting wins by two numbers, 182 to 180. That setting does worse overall". A table set the setting he had approved against the one that the rule would pick: test cells right, 284 and 281 of 299; wrong "agreed" on the scoring half, 0 and 0; proven, agreed and uncertain, 190 / 373 / 255 and 165 / 342 / 311; failing sums, 13 and 15; and the Free Library, 41,531,065 "(two later reports print this)" and 41,531,085 "(unchanged)". It said "The setting that wins belongs to a group that already required the classifier's agreement in its own way. Your change now requires that everywhere, so the group checks the classifier twice." and "**The catch:** I'd be changing how the rule picks after seeing the results. The score page would say so and show both counts, 182 and 180." Worked out after he answered, and not his words: a cell that loses only the consent keeps the value that its reads agree on, since ranking its candidates afresh gives 281 of the 299 test cells their proven value against 284. He was not shown that choice or those two numbers for it, so it is a call he may overturn (entry 215 of `docs/deviations/step-08.md`). |
 
 ### 16.1 Supplemental reports the City posts
 
@@ -8166,13 +8169,15 @@ to `claude-opus-5-5`, whose answer the panel takes. `runs.tsv` names that model 
      unpinned or whose own proof is a sum. Its bound is zero, or the cell has another candidate
      and that same sum fails with each other candidate in the cell's place.
    - `agreed`: one candidate alone has this support: as many other reports as the thresholds ask
-     print it for the same figure, or every read that they ask gave it with no glyph left open.
-   - `uncertain`: any other cell. Its value is the candidate that the rule ranks first: by the count
-     of results that pass with it, then of other reports that print it, then of the classifier's
-     votes for its digits, then of model reads that give it or fit it at every glyph but the open
-     ones. A tie on all four goes to the value that OCR read, and then to the lesser number, so
-     the same read files always give the same value. The release lists the other candidates beside
-     it.
+     print it for the same figure, or every read that they ask gave it with no glyph left open and
+     the classifier's best digits give the same value.
+   - `uncertain`: any other cell. Where the reads agree on a value and only the classifier's does
+     not, the cell keeps the value that the reads agree on. The value of any other is the candidate
+     that the rule ranks first: by the count of results that pass with it, then of other reports
+     that print it, then of the classifier's votes for its digits, then of model reads that give it
+     or fit it at every glyph but the open ones. A tie on all four goes to the value that OCR read,
+     and then to the lesser number, so the same read files always give the same value. The release
+     lists the other candidates beside it.
 
    A sum with a tolerance passes with each value near the printed one. So it proves a value against
    the other candidates alone, and it can pass with a neighbour that no read allows. A result that
@@ -8191,15 +8196,18 @@ to `claude-opus-5-5`, whose answer the panel takes. `runs.tsv` names that model 
    value a correction gives, the 461 other hard cells of two or more digits and 75 of one digit,
    where a hard cell has a word under the floor or its value from a record. They are no random
    sample of the scanned cells.
-   The plan split them in two, stratum by stratum, before any read. Code tries
-   32 settings on one half: which reads `agreed` asks, how many other reports it asks, and what the
-   classifier may do. It picks the one with the fewest wrong `agreed` cells, then the most cells
-   whose candidates hold the proven value, then the most `agreed` cells, then the strictest. The
-   score page counts, on the other half, what each reader and the rule got right, by grade and by
-   pair of digits. For the uncertain cells it gives the share whose candidates hold the proven
-   value, by that name. No sum ranked the scored cells, so the page says that this share does not
-   measure a released uncertain cell, which its sums ranked first. The release's note on its
-   uncertain cells gives the measured share.
+   The plan split them in two, stratum by stratum, before any read. Code tries 32 settings on one
+   half: which reads `agreed` asks, how many other reports it asks, and what the classifier may do.
+   It picks the one with the fewest wrong `agreed` cells, then the most cells whose candidates hold
+   the proven value, then the most `agreed` cells, then the one whose classifier leaves the most
+   glyphs open, then the strictest. It passes over the settings that ask the classifier's read of an
+   `agreed` cell, since clause 6 already asks for its value. The score page counts, on the other
+   half, what each reader and the rule got right, by grade and by pair of digits. For the uncertain
+   cells it gives the share whose candidates hold the proven value, by that name. No sum ranked the
+   scored cells, so the page says that this share does not measure a released uncertain cell, which
+   its sums ranked first. The release's note on its uncertain cells gives that share for the two
+   scans of FY2008 alone, and beside it the same count for the `proven` cells of the batches,
+   decided again with no sum.
 9. The owner's part. He approves the rule and its thresholds once, on the score page of the first
    batch. That page is stop 7 of the standing go, and no reading that the rule decides is released
    before he approves it. After it no cell waits for him. A record of his own on a cell wins over
@@ -8211,7 +8219,7 @@ to `claude-opus-5-5`, whose answer the panel takes. `runs.tsv` names that model 
     `panel_agreed` or `panel_uncertain`. The `proof` of a proven or an agreed cell follows the sums
     that read it, as a reviewed cell's does, and an uncertain cell's is `unchecked`. The dataset's
     notes count each grade. The note on uncertain cells lists the other candidates of each by its
-    `review_id`, since no column holds them, and gives the share of clause 8. An edition is still
+    `review_id`, since no column holds them, and gives the two counts of clause 8. An edition is still
     released only when its gate passes. So a `BLOCK` sum that fails with every candidate, a row that
     does not bind or a heading that OCR misread holds its edition as before. The gate also refuses a
     `proven` cell whose proof no longer stands.
@@ -8275,7 +8283,8 @@ read as held, may take an acknowledgment that names the check. So may a sum that
 cell, as the second change of decision 57 says below. Any other holds its edition.
 
 Decision 57 changes the rule in two ways. It stands beside clauses 1, 6 and 10 and beside the last
-sentences on what the clauses leave open, whose words are those of the page that he approved.
+sentences on what the clauses leave open, and it changed no word of the page that he had approved on
+December 23, 2026.
 
 - **Clause 6 tries one cell at a time, and the open cells of a row are now also chosen together.**
   The open cells are the `uncertain` ones and each sure number of the batch that keeps the scan's.
@@ -8309,6 +8318,23 @@ sentences on what the clauses leave open, whose words are those of the page that
 - The acknowledgment pins every operand, so it covers nothing once a value changes.
   `refused_acknowledgments` in `core/checks/run.py` stops the edition once the uncertain cell has a
   sure value, and it lets no other kind cover a sum that reads an uncertain cell.
+
+Decision 58 changes the rule in two more ways, and clauses 6, 8 and 10 now hold them.
+
+- **The classifier may leave more digits open.** The picked setting went from `open_3` to `open_2`.
+  The two tie on the setting half, and a sum can only choose among the values that a read allows, so
+  a tie now goes to the wider one.
+- **The classifier must agree.** A value that every model read gives is `agreed` only when the
+  classifier's best digits give it too, unless enough other reports print it. Each of the 32
+  settings asks for this consent. So the settings `all` and `models_ink` ask the classifier twice,
+  and the pick passes over them. Without that, `models_ink` at `open_3` would win by 182 `agreed`
+  cells to 180, and it scores 281 of 299 on the other half against 284.
+- He approved both changes, and then the way of picking, after the reads of the scored cells and of
+  batches 2 and 3 and these counts had been seen. So neither half of the scored cells is an
+  untouched check any more, and the page says so.
+- Batches 2 and 3 were drawn, and their sums checked, under the rule as it stood before. The lists
+  keep every byte. `DRAWN_BY` in `core/panel/rule.py` names that rule, and the tests that draw a
+  list again use it.
 
 The clauses left four things open. The plan settles them so, and each goes on the page that he
 approves.

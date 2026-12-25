@@ -2,7 +2,7 @@ import shutil
 from collections.abc import Iterable, Mapping
 from dataclasses import fields, replace
 from decimal import Decimal
-from functools import cache
+from functools import cache, partial
 from hashlib import sha256
 from json import dumps
 from pathlib import Path
@@ -20,6 +20,7 @@ from packages.datadesk.tests.shell.fakes import DictCache, DictStore, FakePdf
 from packages.datadesk.tests.shell.test_release_command import RELEASE
 from tests.test_panel_reads import (
     FIRST_BATCH,
+    FY2008,
     PANEL,
     batch_cells,
     cells_of_the_first_batch,
@@ -31,19 +32,37 @@ from tests.test_panel_reads import (
 )
 from tests.test_qcmr_cash import SCAN_BY_EDITION, context, job
 from tests.test_qcmr_cash import scan_document as cash_scan_document
-from tests.test_qcmr_names import CASH, FY2008_Q1
+from tests.test_qcmr_names import CASH, FY2008_Q1, repo
 from tests.test_registry_data import REPO, versions
 
 from checkedtables.cells import Reading
+from checkedtables.kinds import Grade
 from checkedtables.records import PanelReading
 from checkedtables.words import Document
 from datadesk.core.checks.run import CheckedEdition, check_all
 from datadesk.core.context import ParsedDocument, RepoSnapshot
-from datadesk.core.panel.cells import ScoreCell, Stratum, opening_batch, rule_cells
+from datadesk.core.panel.cells import (
+    ScoreCell,
+    Stratum,
+    column_of,
+    opening_batch,
+    record_reads,
+    rule_cells,
+)
 from datadesk.core.panel.ink import InkRead
 from datadesk.core.panel.reads import RUNS, PanelCell, PanelRead, Reader
-from datadesk.core.panel.rule import AgreedReads, InkUse, Thresholds, render_panel
-from datadesk.core.panel.score import tell_share
+from datadesk.core.panel.rule import (
+    THRESHOLDS,
+    AgreedReads,
+    Decided,
+    InkUse,
+    Thresholds,
+    candidates,
+    decide,
+    glyphs_of,
+    render_panel,
+)
+from datadesk.core.panel.score import GradeCount, count_grade, tell_share
 from datadesk.core.parse_plan import run_parse_job
 from datadesk.core.release.diff import diff_rows, key_of
 from datadesk.core.release.encode import decode_csv
@@ -71,8 +90,10 @@ from datadesk.shell.run_panel import (
     decide_command,
     decided_panel,
     panel_notes,
+    panel_reads,
     read_scans,
     score_command,
+    scored_cells,
 )
 from phillyledger.manifest import ReleaseId, parse_manifest
 
@@ -81,7 +102,7 @@ CASH_FILE = f"{RECORDS_PATH}/qcmr/{Q1}.toml"
 DATA = "packages/datadesk/src/datadesk/data"
 CELL_FILES = ("clauses_before.md", SCORE_CELLS, BATCH_CELLS)
 NO_STORE = Deps(None, DictStore({}), FakePdf({}), DictCache(), None, None)
-PICK_OF_THE_MADE_UP_READS = Thresholds(AgreedReads.ALL, 1, InkUse.RANK)
+PICK_OF_THE_MADE_UP_READS = Thresholds(AgreedReads.MODELS_OCR, 1, InkUse.OPEN_2)
 RELEASE_ID, NEXT_ID = "2026.12.30", "2026.12.31"
 SALES, INCOME, DEBT = "m04", "m09", "m10"
 MADE_UP = {SALES: ["11.8"] * 6, INCOME: ["23.6"] * 5 + ["28.6"], DEBT: ["3.6", "3.8"] * 3}
@@ -368,14 +389,88 @@ def test_a_panel_row_kept_from_the_last_release_still_needs_his_approval(
     assert [list(each) for each in puts(deps)] == before
 
 
-def test_the_uncertain_note_gives_the_share_of_the_score_page(panel_root: Path) -> None:
+def test_the_uncertain_note_counts_the_scored_cells_of_the_fy2008_scans_alone(
+    panel_root: Path,
+) -> None:
     snapshot = snapshot_of(panel_root)
     page = score_command(NO_STORE, snapshot, panel_root)
     notes = panel_notes(panel_root / PANEL_PATH, snapshot.records)
     assert notes is not None
-    assert 0 < notes.uncertain.right < notes.uncertain.holding < notes.uncertain.cells
-    assert tell_share(notes.uncertain) in page
-    assert tell_share(notes.uncertain) in cash_notes(planned_from(panel_root))[-1]
+    cells = scored_cells(panel_root / PANEL_PATH)
+    count = partial(count_grade, pick=PICK_OF_THE_MADE_UP_READS, grade=Grade.UNCERTAIN)
+    every = count(cells)
+    assert notes.scored == count([each for each in cells if each.score.edition in FY2008])
+    assert 0 < notes.scored.right < notes.scored.holding < notes.scored.cells < every.cells
+    assert tell_share(every) in page
+    assert tell_share(notes.scored) not in page
+    assert tell_share(notes.scored) in cash_notes(planned_from(panel_root))[-1]
+
+
+@pytest.mark.parametrize(
+    ("income", "reports", "again"),
+    [
+        pytest.param(["23.6"] * 5 + ["28.6"], "", (1, 1, 1), id="ranked_first"),
+        pytest.param(["28.6"] * 5 + ["23.6"], "", (1, 0, 1), id="outranked"),
+        pytest.param(
+            ["23.6"] * 5 + ["28.6"], "qcmr:2008-06-30:none=23.6", (0, 0, 0), id="a_report_agrees"
+        ),
+    ],
+)
+def test_the_uncertain_note_counts_the_proven_cells_again_with_no_sum(
+    income: list[str],
+    reports: str,
+    again: tuple[int, int, int],
+    tmp_path: Path,
+    reads_the_cash_scan: None,
+) -> None:
+    root = checkout(tmp_path)
+    path = root / PANEL_PATH / BATCH_CELLS
+    lines = path.read_text(encoding="utf-8").splitlines()
+    path.write_text(
+        "".join(
+            f"{line.rstrip(chr(9))}{chr(9)}{reports}\n" if "\tm09\t" in line else f"{line}\n"
+            for line in lines
+        ),
+        encoding="utf-8",
+    )
+    write_reads(root, MADE_UP | {INCOME: income})
+    put_the_panel_in(root, decide_command(NO_STORE, snapshot_of(root), root))
+    snapshot = snapshot_of(root)
+    grades = {record.id: record.grade for record in panel_records(snapshot).values()}
+    assert grades[ROW_OF[INCOME]] is Grade.PROVEN
+    notes = panel_notes(root / PANEL_PATH, snapshot.records)
+    assert notes is not None
+    assert notes.proven == GradeCount(*again)
+    said = f"{again[0]} of them are uncertain, and in {again[1]} of those the value is"
+    assert said in cash_notes(planned_from(root))[-1]
+
+
+def test_the_counts_of_the_note_are_the_checkout_s() -> None:
+    notes = panel_notes(PANEL, repo().records)
+    assert notes is not None
+    reads = panel_reads(PANEL, [each.cell for each in batch_cells()])
+    records = [
+        record
+        for file in repo().records.files
+        for record in file.readings
+        if isinstance(record, PanelReading) and record.grade is Grade.PROVEN
+    ]
+    left = {}
+    for record in records:
+        (line,) = (each for each in batch_cells() if record_reads(record, each.cell))
+        found = candidates(
+            glyphs_of(line.cell, reads[line.cell], THRESHOLDS.ink), column_of(line.cell.name)
+        )
+        decision = decide(
+            line.cell, reads[line.cell], dict.fromkeys(found, ()), line.other_reports, THRESHOLDS
+        )
+        assert isinstance(decision, Decided)
+        if decision.grade is Grade.UNCERTAIN:
+            left[record.id] = str(decision.value) == record.reading
+    assert notes.proven == GradeCount(len(left), sum(left.values()), len(left))
+    fy2008 = [each for each in scored_cells(PANEL) if each.score.edition in FY2008]
+    assert notes.scored == count_grade(fy2008, THRESHOLDS, Grade.UNCERTAIN)
+    assert (notes.scored, notes.proven) == (GradeCount(103, 88, 103), GradeCount(0, 0, 0))
 
 
 @pytest.mark.parametrize("fault", ["another_pick", "a_missing_file"])

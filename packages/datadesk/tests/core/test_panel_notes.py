@@ -45,7 +45,7 @@ from datadesk.core.release.proof import CellAt, Proof
 from datadesk.core.release.rows import ReleaseRow
 from phillyledger.manifest import Sha256
 
-SHARE = GradeCount(40, 21, 30)
+SHARE, AGAIN = GradeCount(40, 21, 30), GradeCount(12, 7, 12)
 PROVEN, AGREED, UNCERTAIN = (
     Reading.PANEL_PROVEN,
     Reading.PANEL_AGREED,
@@ -79,7 +79,7 @@ def notes_of(outcome: object) -> tuple[str, ...]:
 def test_the_notes_count_each_grade_and_list_the_other_candidates() -> None:
     others = {"p6": ("23.8", "28.6"), "p5": (), "p9": ("1",)}
     readings = (PROVEN, PROVEN, PROVEN, AGREED, UNCERTAIN, UNCERTAIN)
-    outcome = plan_release(held_with(*readings, panel=PanelNotes(others, SHARE)))
+    outcome = plan_release(held_with(*readings, panel=PanelNotes(others, SHARE, AGAIN)))
     before = notes_of(first())
     proven, agreed, uncertain = notes_of(outcome)[len(before) :]
     assert notes_of(outcome)[: len(before)] == before
@@ -89,18 +89,22 @@ def test_the_notes_count_each_grade_and_list_the_other_candidates() -> None:
     assert head.endswith("reading is panel_uncertain and review_id names the record")
     assert "In 21 of the 40 uncertain cells the value is the proven one." in tail
     assert "The candidates of 30 of the 40 uncertain cells hold the proven value (75.0%)." in tail
-    assert "No sum ranked those cells" in tail
-    assert "does not measure these rows" in tail
+    assert "of the ones in the two scanned reports of FY2008" in tail
+    assert "The cells of the panel's own batches that a sum proves are harder" in tail
+    assert "their proven value is the rule's own choice among the reads" in tail
+    assert "12 of them are uncertain, and in 7 of those the value is the proven one." in tail
+    assert "No sum ranked the cells of either count, and the sums rank these rows first" in tail
+    assert "neither count measures these rows" in tail
     assert "error" not in uncertain
     assert tail.endswith("by review_id: p5 none; p6 23.8, 28.6.")
 
 
 def test_a_release_with_no_panel_row_has_no_panel_note() -> None:
-    given = plan_release(replace(inputs(checked(*FIVE)), panel=PanelNotes({"p1": ()}, SHARE)))
-    assert given == first()
+    notes = PanelNotes({"p1": ()}, SHARE, AGAIN)
+    assert plan_release(replace(inputs(checked(*FIVE)), panel=notes)) == first()
 
 
-@pytest.mark.parametrize("panel", [None, PanelNotes({"p2": ("1",)}, SHARE)])
+@pytest.mark.parametrize("panel", [None, PanelNotes({"p2": ("1",)}, SHARE, AGAIN)])
 def test_an_uncertain_row_whose_other_candidates_are_unknown_blocks_the_release(
     panel: PanelNotes | None,
 ) -> None:
@@ -169,7 +173,7 @@ def test_the_notes_name_each_failing_sum_that_reads_an_uncertain_row_with_its_re
     sure = off((AT, "prior_other"), 3, Reading.REVIEWED, "r1")
     own = with_failing_sums({**unsure, **sure}, "actual_general")
     editions = [own if edition_id(each) == JUNE else each for each in checked(*FIVE)]
-    given = replace(inputs(editions), panel=PanelNotes({"p1": ("5",)}, SHARE))
+    given = replace(inputs(editions), panel=PanelNotes({"p1": ("5",)}, SHARE, AGAIN))
     release = planned(plan_release(given))
     note = notes_of(release)[-1]
     assert "reading is panel_uncertain" in note
@@ -199,7 +203,7 @@ def test_the_notes_name_a_failing_sum_that_no_record_covers_since_it_never_block
     own = with_failing_sums(unsure, "actual_general", warned="fund_split_actual")
     assert len(own.gate.covered) == 1
     editions = [own if edition_id(each) == JUNE else each for each in checked(*FIVE)]
-    given = replace(inputs(editions), panel=PanelNotes({"p1": ("5",)}, SHARE))
+    given = replace(inputs(editions), panel=PanelNotes({"p1": ("5",)}, SHARE, AGAIN))
     assert (
         f"; fund_split_actual of {AT} in actual_total, residual -7."
         in (notes_of(plan_release(given))[-1])
@@ -211,7 +215,7 @@ def test_a_sure_number_that_such_a_sum_reads_is_acknowledged_and_the_uncertain_o
 ):
     own = with_failing_sums(off((AT, "actual_general"), 7, UNCERTAIN, "p1"), "actual_general")
     editions = [own if edition_id(each) == JUNE else each for each in checked(*FIVE)]
-    given = replace(inputs(editions), panel=PanelNotes({"p1": ("5",)}, SHARE))
+    given = replace(inputs(editions), panel=PanelNotes({"p1": ("5",)}, SHARE, AGAIN))
     rows = {
         (row.row_key, row.column): row
         for row in parquet_rows(planned(plan_release(given)))
@@ -246,7 +250,7 @@ def panel_release() -> ReleasePlanned:
 def test_a_release_counts_its_panel_rows_the_kept_ones_too() -> None:
     assert first().plan.panel_rows == 0
     assert panel_release().plan.panel_rows == 1
-    notes = PanelNotes({"p3": ()}, SHARE)
+    notes = PanelNotes({"p3": ()}, SHARE, AGAIN)
     assert (
         planned(plan_release(held_with(PROVEN, AGREED, UNCERTAIN, panel=notes))).plan.panel_rows
         == 3

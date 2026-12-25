@@ -91,12 +91,16 @@ class PanelNotes:
     ----------
     others : Mapping[str, tuple[str, ...]]
         The other candidates of each panel record, by the record's id, as the page prints them.
-    uncertain : GradeCount
-        The uncertain cells of the score page, whose share the note gives.
+    scored : GradeCount
+        The uncertain cells of the scoring half in the two scans of FY2008.
+    proven : GradeCount
+        The uncertain cells among those that the panel's records grade `proven`, each decided again
+        with no sum.
     """
 
     others: Mapping[str, tuple[str, ...]]
-    uncertain: GradeCount
+    scored: GradeCount
+    proven: GradeCount
 
 
 @dataclass(frozen=True, slots=True)
@@ -686,7 +690,7 @@ _UNTESTED_NOTE = (
 def _panel_notes(rows: Sequence[ReleaseRow], panel: PanelNotes | None) -> tuple[str, ...]:
     """Return one note for each grade that the panel rule gave a row, with its count.
 
-    The note on uncertain rows also gives the share of the score page, says what it does not
+    The note on uncertain rows also gives the two counts of `PanelNotes`, says what they do not
     measure, and lists each row's other candidates, since no column of a row holds them. A dataset
     with no panel row gets no note.
     """
@@ -706,10 +710,15 @@ def _panel_notes(rows: Sequence[ReleaseRow], panel: PanelNotes | None) -> tuple[
     *before, last = notes
     return (
         *before,
-        f"{last} The rule was scored on other scanned cells, whose value an exact sum proves."
-        f" {tell_share(panel.uncertain)} No sum ranked those cells, and the sums rank these rows"
-        " first, so the score does not measure these rows. The other candidates of each row, as"
-        f" the page prints them and in its unit, by review_id: {listed}.",
+        f"{last} The rule was scored on other scanned cells, whose value an exact sum proves, and"
+        " these counts are of the ones in the two scanned reports of FY2008."
+        f" {tell_share(panel.scored)} The cells of the panel's own batches that a sum proves are"
+        " harder, and their proven value is the rule's own choice among the reads. Decided again"
+        f" with their sums withheld, {panel.proven.cells} of them are uncertain, and in"
+        f" {panel.proven.right} of those the value is the proven one. No sum ranked the cells of"
+        " either count, and the sums rank these rows first, so neither count measures these rows."
+        " The other candidates of each row, as the page prints them and in its unit, by review_id:"
+        f" {listed}.",
     )
 
 
@@ -753,12 +762,13 @@ _PANEL_NOTES = MappingProxyType(
             "Rows whose value the panel rule took from blind reads of the scan and one sum proves"
         ),
         Reading.PANEL_AGREED: (
-            "Rows whose value the panel rule took from blind reads of the scan, where the reads"
-            " agree or other reports print the value and no sum that reads the cell fails"
+            "Rows whose value the panel rule took from blind reads of the scan, where the models"
+            " and the digit classifier agree or other reports print the value, and no sum that"
+            " reads the cell fails"
         ),
         Reading.PANEL_UNCERTAIN: (
-            "Rows whose value the panel rule could not settle, so it is the candidate that ranks"
-            " first among those that blind reads of the scan give"
+            "Rows whose value the panel rule could not settle, so it is the candidate that the"
+            " rule takes among those that blind reads of the scan give"
         ),
     }
 )

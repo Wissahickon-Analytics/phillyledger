@@ -13,9 +13,10 @@ batch, or of a later one, are written.
 """
 
 from collections import defaultdict
-from collections.abc import Collection, Iterable, Iterator, Mapping, Sequence
+from collections.abc import Iterable, Iterator, Mapping, Sequence
 from dataclasses import astuple, dataclass, replace
 from datetime import date
+from decimal import Decimal
 from functools import partial
 from hashlib import sha256
 from io import BytesIO
@@ -85,7 +86,14 @@ from datadesk.core.panel.rule import (
     ModelRun,
     render_panel,
 )
-from datadesk.core.panel.score import ReadCell, choose_thresholds, count_grade, score_page
+from datadesk.core.panel.score import (
+    ReadCell,
+    choose_thresholds,
+    count_grade,
+    count_without_sums,
+    of_fy2008,
+    score_page,
+)
 from datadesk.core.records import RepoRecords, Turn
 from datadesk.core.release.plan import Approval, PanelNotes, ReleasePlanned, approval_problem
 from datadesk.shell.loaders.panel import (
@@ -407,13 +415,7 @@ def panel_reads(panel: Path, cells: Sequence[PanelCell]) -> dict[PanelCell, Cell
         holds a line of a cell that is no score cell and in no batch.
     """
     score, batches = panel_cells(panel)
-    return _reads_of(panel, cells, {each.cell.name for each in (*score, *batches)})
-
-
-def _reads_of(
-    panel: Path, cells: Sequence[PanelCell], known: Collection[CellName] | None
-) -> dict[PanelCell, CellReads]:
-    """Read every read of each cell, from files whose lines each name a cell of `known`, or any."""
+    known = {each.cell.name for each in (*score, *batches)}
     names = {cell.name for cell in cells}
     texts: dict[CellName, dict[ModelRun, str]] = defaultdict(dict)
     lacking = []
@@ -519,14 +521,15 @@ def panel_clauses(root: Path) -> tuple[Rewritten, ...]:
 def panel_notes(panel: Path, records: RepoRecords) -> PanelNotes | None:
     """Return what the note on uncertain rows says, or None when no record is graded uncertain.
 
-    The share comes from the reads of the scored cells and the function that writes the page. No
-    parse is needed for it.
+    Both counts come from the read files and need no parse: one of the scored cells of the scans of
+    FY2008, and one of each cell of a batch whose record is graded proven. The score page does not
+    give the second, which a later batch changes.
 
     Raises
     ------
     PanelStopped
-        When a file of the panel cannot be read or lacks a read of a scored cell, or when the
-        thresholds that the setting half picks are not `THRESHOLDS`.
+        When a file of the panel cannot be read or lacks a read of a cell that is counted, or
+        when the thresholds that the setting half picks are not `THRESHOLDS`.
     """
     own = [
         each for file in records.files for each in file.readings if isinstance(each, PanelReading)
@@ -534,12 +537,19 @@ def panel_notes(panel: Path, records: RepoRecords) -> PanelNotes | None:
     if not any(each.grade is Grade.UNCERTAIN for each in own):
         return None
     _refuse_a_missing_file(panel)
-    score = loaded(load_score_cells((panel / SCORE_CELLS).read_text(encoding="utf-8")))
-    reads = _reads_of(panel, [each.cell for each in score], None)
-    cells = [ReadCell(each, reads[each.cell]) for each in score]
+    cells = scored_cells(panel)
     _refuse_another_pick(cells)
+    proven = [
+        (line, Decimal(record.reading))
+        for line in panel_cells(panel)[1]
+        for record in own
+        if record.grade is Grade.PROVEN and record_reads(record, line.cell)
+    ]
+    reads = panel_reads(panel, [line.cell for line, _ in proven])
     return PanelNotes(
-        {each.id: each.others for each in own}, count_grade(cells, THRESHOLDS, Grade.UNCERTAIN)
+        {each.id: each.others for each in own},
+        count_grade(of_fy2008(cells), THRESHOLDS, Grade.UNCERTAIN),
+        count_without_sums([(line, value, reads[line.cell]) for line, value in proven], THRESHOLDS),
     )
 
 
