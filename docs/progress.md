@@ -934,9 +934,10 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   on December 23, 2026 (decision 55), and release `2026.12.26` publishes the three values.
 - **The classifier's say in the rule** (December 24, 2026, decision 58, in
   `panel-fy2008/d-records`). Its second choices stay open at two votes and not three, and a value
-  that the models agree on is `agreed` only when its best digits give it too. The owner approved the
-  new page the same day. `DRAWN_BY` in `core/panel/rule.py` is the rule as batches 2 and 3 were
-  drawn by it, and a test that draws them again uses it.
+  that the models agree on is `agreed` only when its best digits give it too. The owner's yes of the
+  same day covers the new page, whose counts he was told before it was written. `DRAWN_BY` in
+  `core/panel/rule.py` is the rule as batches 2 and 3 were drawn by it, and a test that draws them
+  again uses it.
 - **Tables O-2 and O-3 of FY2008 Q2** (December 24, 2026, `panel-fy2008/b-shape`,
   `panel-fy2008/c-reads` and `panel-fy2008/d-records`, `docs/plans/panel-fy2008.md`). Both gates
   pass, so 322 of the index's 323 pass and Table O-2 of FY2008 Q1 alone stops. Four notes give the
