@@ -322,3 +322,16 @@ def test_the_score_page_is_rebuilt_from_the_read_files() -> None:
         scored_cells(PANEL), first.decisions, unread_repo().records, panel_clauses(REPO)
     )
     assert (PANEL / "scores.md").read_text(encoding="utf-8") == page
+
+
+def test_the_page_shows_what_the_owner_was_told() -> None:
+    page = (PANEL / "scores.md").read_text(encoding="utf-8")
+    assert "\n| the rule | 284 | 299 | 0 |\n" in page
+    assert "\n| `agreed` | 184 | 184 | 184 |\n" in page
+    assert "\n| models | 2 | open_2 | 0 | 300 | 180 | picked |\n" in page
+    assert "\n| models_ink | 2 | open_3 | 0 | 300 | 182 |  |\n" in page
+    assert "with 182 `agreed` cells against 180. On the second half it gives 281 of the 299" in page
+    assert "The way of picking changed too, after the results had been seen." in page
+    assert "So neither half is an untouched check any more." in page
+    wrong = "actual_total, page 40 of 27abb152 | 57 | 67 | `uncertain` |"
+    assert f"\n| qcmr_positions, dept=phl_dept_mayors_office, {wrong}\n" in page
