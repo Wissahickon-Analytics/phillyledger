@@ -1264,9 +1264,9 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
   `docs/plans/signed-scan-cells.md`). The owner signed P09, P42 and P44 later that day (decision
   50). The follow-up on P40, P41 and P48 of FY2008 Q1's Table O-3 is closed: he signed them on
   December 22, 2026 (decision 54), and the sums that read them pass.
-  - Two cells of FY2008 Q2's Table O-2 wait with that gate (decision 48) and are in batch 2: P07,
-    City Treasurer's projection against adopted (Textract `.`), and P08, Human Relations
-    Commission's projection against adopted (`+`). Each crop prints a 0.
+  - Closed by `panel-fy2008/d-records`: P07, City Treasurer's projection against adopted in Table
+    O-2 of FY2008 Q2 (Textract `.`), and P08, Human Relations Commission's (`+`). The panel reads
+    each as 0 and grades it `proven`.
   - 100-2 changes: section 16.4 no longer says a correction changes look-alike digits or drops
     a lead point "and nothing else" (decision 49). `correction_ok("63%", "53")` still holds,
     and `correction_ok("63%", "63")` does not.
@@ -1320,9 +1320,8 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
   - Two cells of FY2008 Q2's Table O-3 look misread. Sheriff's overtime actual of FY2007 is read as
     2,936,803, where FY2008 Q1 and ten later reports have 2,938,803, and that report's own citywide
     overtime sum in `actual_fy1` is off by 2,000. Civil Service Commission's overtime actual of
-    FY2005 is read as 716, where FY2008 Q1 and two later reports have 718. Nobody has looked at the
-    crops for this. That gate is held, so neither is published. Both are for piece 3 of
-    `docs/queue.md`.
+    FY2005 is read as 716, where FY2008 Q1 and two later reports have 718. Closed by
+    `panel-fy2008/d-records`: the panel gives 2,938,803 and 718, each `agreed`.
   - `run_parse` decodes the words of a file again for each table it parses, 551 jobs over 95 files.
   - `test_each_untested_cell_passes_its_row_and_its_column_at_both_values` keys results before it
     compares them, so a result given twice would not show.
@@ -1355,12 +1354,15 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     read of the fix.
 - **What the panel's grades leave** (December 23, 2026, decision 52, `docs/plans/panel-readings.md`).
   Codex's review of pull request 126 found the first four.
-  - The note on uncertain rows takes its share from the read files as they are, and the approval
-    names the page alone. When a read file changes after his yes, the note can give another share
-    than the page he approved, and only the tests catch it.
+  - The note on uncertain rows takes its two counts from the read files and the records as they are,
+    and the approval names the page alone, which gives neither count (decision 58). When a read file
+    changes after his yes, the note can give another count, and only the tests catch it.
   - A row that a held edition keeps from an earlier release takes the other candidates of its record
     as it is now, so after a changed reading it can list its own value. The fix comes before a
-    release that changes a panel reading, which piece 3 of `docs/queue.md` may make.
+    release that changes a panel reading. Piece 3 of `docs/queue.md` changes none that is published.
+  - An edition kept from an earlier release has no line in the checks file, so the note that names
+    each failing sum that reads an uncertain row leaves out its sums (decision 57). Such an edition
+    keeps its uncertain rows, and their `ack_ids` still name the records.
   - `approval_problem` counts any words in `approval.tsv` as a yes, even "No". The root writes the
     file only after the owner's yes.
   - A `panel_proven` cell with no record raises `KeyError` in `refused_panel_readings`, so the gate
@@ -1387,3 +1389,18 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     covers the one call alone.
   - `claude_answer` checks which model wrote the last message and takes the text of the `result`
     event, and it does not compare the two. No log of the 86 calls differs.
+- **What the records of the second and third batches leave** (December 24, 2026,
+  `docs/plans/panel-fy2008.md`).
+  - The raw logs of the panel's calls are in a git-ignored folder on the owner's computer and
+    nowhere else. Git holds the reads that `collect` took from them. Archive the logs.
+  - The check of the failing sums cost 277 Codex credits and read all five numbers that the sums
+    point to as held. A plan for another table should pick the cells of its second pass straight
+    from the sums. Nothing of FY2008 Q2 is read again.
+  - Answered on December 24, 2026: whether one run of each model does as well as two. By the
+    reviewers' reruns the first read of each model settles about as many cells of FY2008 Q2 and
+    loses one proven number of 166.
+  - A number whose every digit some reader read, and that no reader read whole, is no candidate.
+    22,978, the year-to-date actual of total positions in Table O-3 of FY2008 Q2, is one. Allowing
+    it would change hard rule 4, so it needs the owner.
+  - A second classifier, and one read of each model, wait for the plan of Table O-2 of FY2008 Q1
+    (`docs/plan-notes.md`, "Two changes to the panel rule").

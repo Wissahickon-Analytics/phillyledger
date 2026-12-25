@@ -5,19 +5,25 @@ edition's results, and a finding blocks the gate of its own edition alone (desig
 change 17). It also holds the dataset's withheld records to the cells each edition prints (decision
 23), each record of the edition's file to a parse that used it, each corrected cell that changes a
 digit to a passing sum, each untested cell to sums that pass with either value, each number kept
-under the floor to a check that pins it, and each proven cell of the panel to one sum that proves it
-(decisions 36, 46, 49, 51 and 52). An edition whose scan waits
-for OCR stops alone, with ``ocr_missing``, and an edition the index holds that no parse gave stops
-alone, with ``not_parsed``. Its gate matches the acknowledgments of its own dataset and edition
-(design section 8.4).
+under the floor to a check that pins it, each proven cell of the panel to one sum that proves it,
+and the kind of each acknowledgment to what its failure reads (decisions 36, 46, 49, 51, 52 and 57).
+An edition whose scan waits for OCR stops alone, with ``ocr_missing``, and an edition the index
+holds that no parse gave stops alone, with ``not_parsed``. Its gate matches the acknowledgments of
+its own dataset and edition (design section 8.4).
 """
 
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from typing import assert_never
 
-from checkedtables.cells import Amount, Reading
-from checkedtables.checks.acks import Gate, match_acknowledgments
+from checkedtables.cells import Amount, Cell, Reading
+from checkedtables.checks.acks import (
+    AckKind,
+    Acknowledgment,
+    ExpectedFailure,
+    Gate,
+    match_acknowledgments,
+)
 from checkedtables.checks.dsl import CellsEqual, CheckSet
 from checkedtables.checks.engine import CheckReport, FailureKey, Outcome, Result, run_checks
 from checkedtables.columns import ColumnSpec
@@ -125,6 +131,12 @@ def unsure_cells(edition: CheckedEdition) -> frozenset[CellAt]:
     reads two of them can pass with both wrong.
     """
     return _unsure(edition.parsed, edition.report)
+
+
+def uncertain_cells(edition: CheckedEdition) -> frozenset[CellAt]:
+    """Return each number of an edition that the panel rule graded uncertain."""
+    tables = tuple(table for document in edition.parsed for table in document.tables)
+    return frozenset(_amounts(tables, Reading.PANEL_UNCERTAIN))
 
 
 def _unsure(documents: Sequence[ParsedDocument], report: CheckReport) -> frozenset[CellAt]:
@@ -276,6 +288,10 @@ def _checked(
     lacked, unindexed = _unused(spec, version, tables, repo.index)
     own = records.of_tables(frozenset(spec.tables))
     unsure = _unsure(documents, checked)
+    stem = version.edition.stem()
+    acks = [
+        a for f in repo.acks if (f.dataset, f.stem) == (dataset, stem) for a in f.acknowledgments
+    ]
     findings = (
         *checked.findings,
         *_unmatched(checks, tables, version.sha256),
@@ -284,15 +300,12 @@ def _checked(
         *refused_untested_readings(tables, checks, checked),
         *unpinned_values(documents, checked),
         *refused_panel_readings(tables, checks, checked, records.readings, unsure),
+        *refused_acknowledgments(tables, checked, acks),
         *_not_parsed(spec, version, documents),
         *unindexed,
         *((*lacked, *unused_records(own, used)) if ran else ()),
     )
     report = CheckReport(checked.results, tuple(sorted(findings)))
-    stem = version.edition.stem()
-    acks = [
-        a for f in repo.acks if (f.dataset, f.stem) == (dataset, stem) for a in f.acknowledgments
-    ]
     gate = match_acknowledgments(report, acks, frozenset({version.sha256}))
     ordered = tuple(sorted(documents, key=lambda document: document.table))
     return CheckedEdition(dataset, version, ordered, report, gate)
@@ -706,6 +719,49 @@ def refused_panel_readings(
     return tuple(found)
 
 
+def refused_acknowledgments(
+    tables: Sequence[Table], report: CheckReport, acks: Sequence[Acknowledgment]
+) -> tuple[Finding, ...]:
+    """Return a ``refused_acknowledgment`` finding for each failure under a record of a wrong kind.
+
+    A failure that reads an uncertain cell may come from a misreading, so only a record of the kind
+    `AckKind.UNCERTAIN_READING` covers it, and such a record covers no other failure. So the record
+    is refused once the cell takes a sure value. Nor does it cover a failure with no residual, since
+    the release says how far off the sum is (decision 57). An expectation that claims no failure
+    gets no finding here, since the gate stops on it.
+
+    Returns
+    -------
+    tuple[Finding, ...]
+        One BLOCK finding for each such failure, on the page of its total, with the subject
+        ``"<sha8>:ack:<acknowledgment id>"``.
+    """
+    uncertain = _amounts(tables, Reading.PANEL_UNCERTAIN).keys()
+    failures = {ExpectedFailure.of(each): each for each in report.failures()}
+    found: list[Finding] = []
+    for ack in acks:
+        for failure in (failures[each] for each in ack.expects if each in failures):
+            reads = bool(uncertain & cells_read(failure))
+            if (ack.kind is AckKind.UNCERTAIN_READING) != reads:
+                why = f"reads {'an' if reads else 'no'} uncertain cell"
+            elif reads and failure.residual is None:
+                why = "has no residual"
+            else:
+                continue
+            found.append(
+                Finding(
+                    Severity.BLOCK,
+                    "refused_acknowledgment",
+                    f"{failure.key.doc_sha256[:8]}:ack:{ack.id}",
+                    f"the kind {ack.kind} does not cover {failure.key.check_id} of"
+                    f" {failure.total.row} in {failure.total.column}, which {why}",
+                    failure.total.page,
+                    failure.key.doc_sha256,
+                )
+            )
+    return tuple(found)
+
+
 def _unsettled(tables: Sequence[Table]) -> frozenset[CellAt]:
     """Return each panel cell that a sum beside it may not lean on.
 
@@ -822,7 +878,7 @@ def cells_read(result: Result) -> frozenset[CellAt]:
     return frozenset((o.table, o.row, o.column) for o in (result.total, *result.parts))
 
 
-def with_cell(table: Table, at: CellAt, cell: Amount) -> Table:
+def with_cell(table: Table, at: CellAt, cell: Cell) -> Table:
     """Return the table with one cell in place of the cell at `at`, when the table holds it."""
     if table.id != at[0]:
         return table
@@ -834,6 +890,25 @@ def with_cell(table: Table, at: CellAt, cell: Amount) -> Table:
         for row in table.rows
     )
     return replace(table, rows=rows)
+
+
+def with_cells(edition: CheckedEdition, cells: Mapping[CellAt, Cell]) -> CheckedEdition:
+    """Return an edition with other cells in some places, and its declared checks run again.
+
+    Its findings and its gate stay the ones it was given, so they speak of the cells as they were.
+    """
+    parsed = []
+    for document in edition.parsed:
+        if isinstance(result := document.result, Parsed):
+            tables = result.tables
+            for at, cell in cells.items():
+                tables = tuple(with_cell(table, at, cell) for table in tables)
+            document = replace(document, result=replace(result, tables=tables))
+        parsed.append(document)
+    tables = tuple(table for document in parsed for table in document.tables)
+    results = run_checks(tables, declared_checks(parsed, edition.version.edition.period)).results
+    report = CheckReport(results, edition.report.findings)
+    return replace(edition, parsed=tuple(parsed), report=report)
 
 
 def _blocks(document: ParsedDocument, readings: Sequence[CellReading]) -> tuple[Finding, ...]:

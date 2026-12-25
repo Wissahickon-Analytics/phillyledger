@@ -61,11 +61,10 @@ HELD_PDFS = "DATADESK_HELD_PDFS"
 EVERY = ("2007-09-30", "2026-06-30")
 # S8-H: how Table O-3 of each scan parses from Textract's words and the records, as its rows and
 # the count of each finding. Every scan builds its table. A reading or a blank note clears the
-# finding of each cell it names, and FY2008 Q2 holds none, since its headings stop it. FY2009 Q4
-# and FY2010 Q4 print the in-year form.
+# finding of each cell it names. FY2009 Q4 and FY2010 Q4 print the in-year form.
 SCAN_PARSES: dict[str, tuple[int | None, dict[str, int]]] = {
     "qcmr:2007-09-30:none": (292, {}),
-    "qcmr:2007-12-31:none": (296, {"unreadable_cell": 80}),
+    "qcmr:2007-12-31:none": (296, {}),
     "qcmr:2008-03-31:none": (296, {}),
     "qcmr:2008-06-30:none": (296, {}),
     "qcmr:2008-09-30:none": (308, {}),
@@ -92,10 +91,10 @@ SCAN_PARSES: dict[str, tuple[int | None, dict[str, int]]] = {
     "qcmr:2013-12-31:none": (280, {}),
 }
 
-# The one gate of Table O-3 that stops, and the sha256 of what `render_text` gives of it: the text
-# at 12f0be8 less the three headings that header notes reread. The plan of that gate changes it.
-O3_HELD = "qcmr:2007-12-31:none"
-O3_HELD_GATE = "b610cb414eb863cb5a63aab7f2d744b06093fa7312115c9dd1244976a655ce8f"
+# The one edition of Table O-3 that the panel read, and the sha256 of what `render_text` gives of
+# its gate with the records of docs/plans/panel-fy2008.md.
+O3_OF_THE_PANEL = "qcmr:2007-12-31:none"
+O3_GATE = "7e4b938f988acb304756a3ec89160c99f629f1444c69cb117fb06b071a9d0600"
 
 
 def held_reports(
@@ -277,13 +276,13 @@ def test_each_held_report_gives_table_o3() -> None:
     assert year_end == quarter_4 - in_year_q4
     assert len(forms) == 76
     assert stops == set()
-    assert citywide == {Outcome.PASS: 2_276, Outcome.FAIL: 57, Outcome.MISSING_OPERAND: 31}
+    assert citywide == {Outcome.PASS: 2_297, Outcome.FAIL: 54, Outcome.MISSING_OPERAND: 13}
     assert outcomes(list(forms), results, "departments_add_up") == citywide_sums(forms)
     assert {(e, m, c, r) for e, _, m, c, r in failed["departments_add_up"]} == (
         CITYWIDE_FAILURES | SCAN_CITYWIDE_FAILURES
     )
     assert failed["differences"] == DIFFERENCE_FAILURES | SCAN_DIFFERENCE_FAILURES
-    assert parents == {Outcome.PASS: 6_461, Outcome.FAIL: 124, Outcome.MISSING_OPERAND: 42}
+    assert parents == {Outcome.PASS: 6_504, Outcome.FAIL: 108, Outcome.MISSING_OPERAND: 15}
     assert failed["parent_is_sub_blocks"] == PARENT_MISSES | SCAN_PARENT_FAILURES
     assert gaps == SCAN_GAPS
     checked = [
@@ -297,22 +296,22 @@ def test_each_held_report_gives_table_o3() -> None:
         for each in checked
         if not each.gate.passed
     }
-    assert sorted(blocked) == ["qcmr:2007-12-31:none"], blocked
-    assert sum(len(each.gate.covered) for each in checked) == 108
+    assert blocked == {}, blocked
+    assert sum(len(each.gate.covered) for each in checked) == 121
 
 
 @pytest.mark.enable_socket
-def test_the_held_gate_of_table_o3_prints_what_it_printed() -> None:
-    version = versions()[O3_HELD]
+def test_the_gate_of_table_o3_of_fy2008_q2_prints_what_it_printed() -> None:
+    version = versions()[O3_OF_THE_PANEL]
     job = ParseJob(version.sha256, qcmr_personal_services.TABLE, ())
-    document = run_parse_job(job, held_o3_scans()[O3_HELD], parse_context(job, repo()))
+    document = run_parse_job(job, held_o3_scans()[O3_OF_THE_PANEL], parse_context(job, repo()))
     (gated,) = (
         each
         for each in check_all([document], repo())
         if each.dataset == qcmr_personal_services.TABLE and each.version == version
     )
     printed = render_text(gated.report, gated.gate)
-    assert sha256(printed.encode()).hexdigest() == O3_HELD_GATE, printed
+    assert sha256(printed.encode()).hexdigest() == O3_GATE, printed
 
 
 @pytest.mark.enable_socket

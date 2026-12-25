@@ -2062,6 +2062,176 @@ threshold or published value changes. Entries 186, 190 and 192 are choices that 
     the one exception. It stands under clause 2 as a paragraph of its own, so the clause keeps the
     words of the page that he approved, whose scores are of Opus 5.6. Section 16.6.
 
+### 13. Calls of the code that decides the second batch
+
+The code of the third pull request of `docs/plans/panel-fy2008.md` was written on December 24, 2026,
+on made-up reads, before its author saw a read of batch 2. `decide`, the thresholds and the numbered
+clauses of section 16.6 are as they were. Each entry but 195 is a choice that the plan left open.
+
+195. **`decide_batch(edition, cells, thresholds)` takes one edition**, a mapping of its `BatchCell`s
+    to their `CellReads`, and returns a `DecidedBatch`: why each doubted number went blank, the
+    decisions of each step, and the last decision on each cell. It replaces `decide_cells`, and
+    batch 1 comes out with the records it had. Sections 4.2, 12.3 and 16.6.
+
+196. **No round leaves out a cell.** The plan lets a round skip a cell that shares no result with one
+    that the last round settled. The code runs the checks on the cell's own rows instead, so every
+    cell is decided in every round. With the text of OCR as every read, Table O-2 takes 9 seconds
+    and Table O-3 takes 29. A property test holds the steps equal to those of a replay that runs
+    every check on the whole edition. Section 16.6.
+
+197. **What contradicts a doubted number** is each `BLOCK` sum that fails with it and reads no rule
+    cell of the batch, and the other reports when none prints that number. A value that a read
+    allows and that mends any one of them is enough. Each doubted number is judged on the edition
+    as the batch found it, and those that go blank go blank together. The sentence that says why
+    opens the reason of the record. Section 16.6.
+
+198. **A cell is decided again with its own record left in place**, since `decide` tries each value in
+    the cell anyway. A `proven` cell in no failing result takes a new record only when its grade or
+    its value changes. Section 16.6.
+
+199. **Any answer but the held value counts as read otherwise**, one with a glyph left open too. So
+    the panel reads that number in batch 3, or its sum holds the edition when the panel has read it
+    before. Section 16.6.
+
+200. **Batch 3 decides no cell of batch 2 again.** `load_batch_cells` refuses a cell that two batches
+    name. If a new value of batch 3 breaks a sum that a settled cell of batch 2 reads,
+    `test_no_settled_cell_of_the_records_sits_in_a_failing_result` fails, and so does the gate when
+    the sum is of severity `BLOCK`. Section 16.6.
+
+201. **`panel sums` writes the rows of batch 3 and prints the acknowledgments.** The rows are data
+    that code alone gives. An acknowledgment changes what a gate lets through, so whoever builds the
+    piece puts it in its file. Its `reviewed_by` is `datadesk panel sums`, its reason names the
+    calls, and it is printed only when no cell waits for batch 3. An operand with a record of any
+    kind, one that prints a dash and a sum with no total are never read as held. Section 4.2.
+
+202. **`sum_checks.tsv` has a `sums` column**, the open sums that asked for each operand. A sum that
+    passes once batch 3 is in is then still on the page. Sections 4.2 and 16.6.
+
+203. **Four modules hold the work of one.** The plan puts `decide_batch` and `batch_page` in
+    `core/panel/batch.py`, at 300 lines. The order is there with 219, the check of the sums is in
+    `core/panel/sums.py` with 134, and the page in `core/panel/page.py` with 156. The two new
+    commands are in `shell/run_batch.py`, since `run_panel.py` is at 590 lines. Section 12.3.
+
+204. **`other_figures.tsv` lists a figure when any other report prints another number for it**, with
+    each report that prints it, one that agrees too. The plan's test needs only a figure that no
+    report agrees with. `panel page` writes the file from every edition, and the page reads it, so
+    CI rebuilds the page from the fixtures. Section 4.2.
+
+205. **The test of two swapped rows takes the neighbours that the list can tell apart.** On the
+    fixtures 55 pairs of Table O-2 and 135 of Table O-3 each have a column where both figures agree
+    with another report and the two numbers differ. Every such pair, swapped, brings lines for both
+    rows. The list can miss another pair: the Board of Revision of Taxes and Camp William Penn,
+    swapped, bring none. Every pair of columns with a figure that agrees brings lines
+    for both. Section 16.6.
+
+206. **The page names each call that another model answered.** `batch_page` takes the lines of
+    `runs.tsv` and the calls that the batch list gives. It says which model answered, in place of
+    which, and how many cells it read. For batch 2 that is the call of decision 56. This one entry
+    was written once the reads were in. Section 16.6.
+
+207. **The open cells of a row are chosen together**, by the first change of decision 57. This rule
+    was written on December 24, 2026, after the reads of batch 2 had been seen and its records had
+    shown which sums fail. It names no cell and no value. `choose_together` tries every combination
+    of the values that the reads of a row's open cells allow, and takes the one that alone leaves
+    the fewest results failing. In Table O-2 of FY2008 Q2 it changed 15 of 245 decisions: six cells
+    of three rows took another value, all `uncertain` before and after, and nine others rose from
+    `uncertain` to `proven` with the value they had, once the rounds ran again. The `BLOCK` sums
+    that fail there went from ten to six. It changed none of the 557 decisions of Table O-3, where
+    17 fail. A tie anywhere among a row's open cells leaves the whole row, and no row of the two
+    tables is held back by one. Section 16.6.
+
+208. **Batches 2 and 3 are decided as one, and one cell with a build's record is read again.** This
+    replaces entry 200 but for its refusal of a cell that two batches name. Batch 3 is drawn, voted
+    on and decided from the checkout as it stood before batch 2 (`opening_batch`). `is_read_again`
+    names the one cell, by decision 57. Its line in `batch_cells.tsv` holds the id of the build's
+    record in `before`, so undoing the batch gives that record back. This too was written after the
+    reads of batch 2. Sections 4.2 and 16.6.
+
+209. **A failing sum that reads an uncertain cell takes a record of its own kind, and the release
+    names it**, by the second change of decision 57. `AckKind.UNCERTAIN_READING` is the fifth member
+    of a closed list, and its record says that nobody knows whether a reading or the City's sum is
+    wrong. `open_sums` gives it only when each other operand has a record or was read again and the
+    sum has a residual. The finding `refused_acknowledgment` holds the kind of every acknowledgment
+    to the cells that its failure reads, and every edition of the checkout keeps it. The note also
+    names a `WARN` sum that fails with an uncertain cell, since the words of the decision name every
+    such sum. `before_the_panel` drops the records that the command wrote, so a batch replays as it
+    was decided.
+    `test_a_failing_sum_that_reads_a_panel_cell_takes_no_acknowledgment` held each panel cell to the
+    rule before this decision. It now holds the `proven` and the `agreed` ones, and another test
+    holds the uncertain ones to the new rule. Sections 2.1, 3.2, 4.2, 8.3, 8.4, 9 and 16.6.
+
+210. **The panel reads five sure numbers that the check read as held.** The message above the
+    question of decision 57 told the owner that the sums point to five sure numbers, and that the
+    panel would read all five again. The check of shape 6 then read each as the tables held it, so
+    its rule alone sent none of them on. `is_told_of` names the five, and batch 3 holds them as
+    `doubted`. They were named after the reads of batch 2 and the answers of the check had been
+    seen. The panel gave each another number, all `uncertain`. A model's read gave four of the
+    numbers. The digit classifier gave the fifth, Records' year-to-date actual, with 6 of its 9
+    votes. Sections 4.2 and 16.6.
+
+211. **Batch 3 is 50 cells, and it let 8 of the 23 failing sums pass.** 34 are sure numbers in
+    doubt, 29 that the check read otherwise and the five of entry 210, and 16 are cells that they
+    free. 16 of the 50 took a record: the five changed their number and the other 11 did not. No
+    number of batch 2 changed when the two were decided as one. 59 of its cells rose from
+    `uncertain`, 36 to `proven` and 23 to `agreed`. The 15 sums that still failed, 2 in Table O-2
+    and 13 in Table O-3, each read an `uncertain` cell and take a record of entry 209. Entry 215
+    leaves the 13. None is the City's own by the check. On December 24, 2026 the owner wrote "We
+    can't get the original files. This is the best we can do". The run takes the scans of FY2008 Q1
+    and Q2 as the final source for the two reports. An `uncertain` cell with its other readings
+    listed, and a failing sum that the release names, are the finished state. Section 16.6.
+
+212. **An operand that is a score cell counts as read by the panel** (`82b9c4c`). `last_reads` gave
+    no day to a score cell, so an operand that the check read otherwise and that the panel had read
+    in batch 1 held its edition. 13 such operands held 7 of the 15 sums, though the panel had read
+    each six times. The owner's words are "after the re-read", and the narrower condition came from
+    the root's brief. The root made the change after it had seen the result. Section 16.6.
+
+213. **Batch 3 also holds a freed cell that the panel has read.** Clause 1 of section 16.6 gives the
+    rule each number under the floor that no exact sum pins. `third_batch` left such a cell out when
+    it was a score cell, since it had reads. Revenue's year-to-date variance of class 100, 213,381
+    at 82.6, then had no proof and no grade, and `unpinned_value` stopped the gate of Table O-3. The
+    change was made after that result was seen, since the gate stopped on that one cell. It adds
+    seven cells to batch 3 and asks no reader for one again. Six keep the scan's number with no
+    record. Revenue's takes a record, `uncertain`, with the number it had. No other record changed.
+    Sections 4.2 and 16.6.
+
+214. **The test of the City's own sums leaves out the records of uncertain readings.**
+    `test_each_acknowledgment_of_the_batch_has_every_operand_read_as_held` asked that no operand of
+    any acknowledged sum have a panel record. Entry 209 lets a sum that reads an uncertain cell take
+    a record of its own kind, so the test now skips that kind alone. A new plant gives each such
+    record the City's kind, and the test refuses every one. Section 16.6.
+
+215. **The classifier may leave more digits open, and `agreed` needs its consent** (decision 58). The
+    owner asked whether the panel of models and the classifier is the best way to read these
+    digits. Two reviewers, each alone, answered yes, with changes, and the root reran their counts.
+    He approved two changes to the rule and a corrected note.
+    - `THRESHOLDS` went from `open_3` to `open_2`. The two tie on the setting half, so a tie now
+      goes to the setting whose classifier leaves the most digits open.
+    - A value that the reads agree on is `agreed` only when the classifier's best digits give it
+      too, unless enough other reports print it. That holds at each of the 32 settings.
+    - Both changes were chosen after the reads of the scored cells and of batches 2 and 3 had been
+      seen. So was a third. With the consent, `models_ink` at `open_3` has 182 `agreed` cells on the
+      setting half and the approved setting 180, so the order that picks would have taken it by two
+      cells. It scores 281 of 299 on the other half, against 284. It asks the classifier for its
+      read, and the consent asks again, so the pick now passes over it and over `all`. The build
+      stopped there, and he was asked and said yes. The page tells all of this, and says that
+      neither half is an untouched check any more.
+    - A cell that loses only the consent keeps the value that its reads agree on. When its
+      candidates are ranked afresh, 281 of the 299 scored cells get their proven value, and 284 when
+      it keeps the value. He was not shown this choice, so he may overturn it.
+    - In Tables O-2 and O-3 of FY2008 Q2 the records went from 166 `proven`, 349 `agreed` and 303
+      `uncertain` to 190, 373 and 255, and the failing `BLOCK` sums from 15 to 13. One value
+      changed, the Free Library's adopted budget, from 41,531,085 to 41,531,065, which two later
+      reports print. No list of cells and no read changed. `DRAWN_BY` holds the rule that drew
+      them.
+    - `approval.tsv` held one line, his yes of December 23, 2026 to the page whose sha256 begins
+      `cf2a730f`. The loader takes one line, so his answers to decision 58 stand in its place.
+    - The page said that the three cells of the first batch are blank today and what the release
+      would publish after his yes. Release `2026.12.26` publishes them, so the page now says that
+      each was blank when the batch was drawn.
+
+    Sections 3.2, 4.2, 12 and 16.6.
+
 ### The proposed corrections, and the null readings that name a number
 
 Pull requests 112 and 113 propose 51 values. Each of the 51 cells held a null reading at
@@ -2073,8 +2243,9 @@ Textract's text now. The eight he did not sign that day kept their null readings
 of FY2008 Q2's Table O-2, the three below that wait with that gate, and P40, P41, P42, P44 and P48
 of FY2008 Q1's Table O-3, five of the 13 that no check proves, each on a 6, an 8 or a 9 in
 doubt. As of December 23, 2026, P09, P42 and P44 have values since decision 50, P40, P41 and P48
-have them since decision 54, and P07 and P08 alone keep a null reading. The counts below are those
-of pull requests 112 and 113.
+have them since decision 54, and P07 and P08 alone keep a null reading. On December 24, 2026 the
+panel rule read both as 0 and graded them `proven`. The counts below are those of pull requests 112
+and 113.
 
 - **Table O-2, 13 cells of S8-G** (follow-up 5 of pull request 112). Ten are a letter or mark read
   for a printed 0 (`,`, `t`, `t`, `D`, `,`, `.`, `+`, `,`, `a`, `Q`), which decision 34 allows only

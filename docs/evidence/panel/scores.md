@@ -50,13 +50,13 @@ The cells were chosen because they are hard and a sum proves them. They are not 
 
 ## The thresholds
 
-The rule grades a cell `agreed` when it is not `proven`, one candidate alone has support and no sum that reads the cell fails with it. A candidate has support when enough other reports print it, or when every read that the setting asks gives it. A cell that is neither `agreed` nor `proven` is `uncertain` when it has a candidate. A cell with no candidate stays blank and has no grade.
+The rule grades a cell `agreed` when it is not `proven`, one candidate alone has support and no sum that reads the cell fails with it. A candidate has support when enough other reports print it, or when every read that the setting asks gives it. A value that the reads support and too few reports print also needs the classifier's consent, which it has when the classifier's best digits give the same value. Without the consent the cell keeps the value and is `uncertain`. A cell that is neither `agreed` nor `proven` is `uncertain` when it has a candidate. A cell with no candidate stays blank and has no grade.
 
-Each of the 32 settings ran on the first half of the cells. The tables by reader, by grade and by pair of digits leave that half out. The pick has the fewest wrong `agreed` cells, then the most cells whose candidates hold the proven value, then the most `agreed` cells, and then it is the strictest. The table lists the settings from the strictest. The pick is `models` for the reads, 2 for the reports and `open_3` for the classifier. With it 0 of 195 `agreed` cells are wrong, and the candidates of 300 cells hold the proven value.
+Each of the 32 settings ran on the first half of the cells. The tables by reader, by grade and by pair of digits leave that half out. The pick has the fewest wrong `agreed` cells, then the most cells whose candidates hold the proven value, then the most `agreed` cells. On a tie the setting whose classifier leaves the most digits open comes first, since a sum can only choose among what a read allows, and then the strictest. The table lists the settings from the strictest. The pick is `models` for the reads, 2 for the reports and `open_2` for the classifier. With it 0 of 180 `agreed` cells are wrong, and the candidates of 300 cells hold the proven value.
 
-- **Reads.** `models` asks every read of each model to give the value with no digit left open. `models_ocr` asks OCR too, `models_ink` the classifier, and `all` both.
+- **Reads.** `models` asks every read of each model to give the value with no digit left open. `models_ocr` asks OCR too, `models_ink` the classifier, and `all` both. The consent asks the classifier at every setting, so `models_ink` and `all` ask it twice, and the pick passes over them.
 - **Reports.** This many other reports must print the value, where the reads do not agree on it.
-- **Classifier.** At `rank` it only ranks the candidates of an uncertain cell, so where the setting asks for its read, no cell is `agreed` by reads. At `best` its best digits are one more read. At `open_3` and `open_2` that read also stays open to each other digit with that many of its 9 votes.
+- **Classifier.** At `rank` it only ranks the candidates of an uncertain cell and gives its consent, so where the setting asks for its read, no cell is `agreed` by reads. At `best` its best digits are one more read. At `open_3` and `open_2` that read also stays open to each other digit with that many of its 9 votes.
 
 | Reads | Reports | Classifier | Wrong `agreed` | Hold the value | `agreed` |  |
 |---|---|---|---|---|---|---|
@@ -76,33 +76,37 @@ Each of the 32 settings ran on the first half of the cells. The tables by reader
 | models_ink | 1 | best | 1 | 298 | 181 |  |
 | models_ink | 1 | open_3 | 0 | 300 | 182 |  |
 | models_ink | 1 | open_2 | 0 | 300 | 181 |  |
-| models_ocr | 2 | rank | 1 | 298 | 184 |  |
-| models_ocr | 2 | best | 1 | 298 | 184 |  |
-| models_ocr | 2 | open_3 | 0 | 300 | 184 |  |
-| models_ocr | 2 | open_2 | 0 | 300 | 184 |  |
-| models_ocr | 1 | rank | 1 | 298 | 184 |  |
-| models_ocr | 1 | best | 1 | 298 | 184 |  |
-| models_ocr | 1 | open_3 | 0 | 300 | 184 |  |
-| models_ocr | 1 | open_2 | 0 | 300 | 184 |  |
-| models | 2 | rank | 1 | 298 | 195 |  |
-| models | 2 | best | 1 | 298 | 195 |  |
-| models | 2 | open_3 | 0 | 300 | 195 | picked |
-| models | 2 | open_2 | 0 | 300 | 195 |  |
-| models | 1 | rank | 1 | 298 | 195 |  |
-| models | 1 | best | 1 | 298 | 195 |  |
-| models | 1 | open_3 | 0 | 300 | 195 |  |
-| models | 1 | open_2 | 0 | 300 | 195 |  |
+| models_ocr | 2 | rank | 1 | 298 | 173 |  |
+| models_ocr | 2 | best | 1 | 298 | 173 |  |
+| models_ocr | 2 | open_3 | 0 | 300 | 173 |  |
+| models_ocr | 2 | open_2 | 0 | 300 | 173 |  |
+| models_ocr | 1 | rank | 1 | 298 | 173 |  |
+| models_ocr | 1 | best | 1 | 298 | 173 |  |
+| models_ocr | 1 | open_3 | 0 | 300 | 173 |  |
+| models_ocr | 1 | open_2 | 0 | 300 | 173 |  |
+| models | 2 | rank | 1 | 298 | 180 |  |
+| models | 2 | best | 1 | 298 | 180 |  |
+| models | 2 | open_3 | 0 | 300 | 180 |  |
+| models | 2 | open_2 | 0 | 300 | 180 | picked |
+| models | 1 | rank | 1 | 298 | 180 |  |
+| models | 1 | best | 1 | 298 | 180 |  |
+| models | 1 | open_3 | 0 | 300 | 180 |  |
+| models | 1 | open_2 | 0 | 300 | 180 |  |
 
-This table gives the second half at each choice of reads, from the strictest, with the picked reports and classifier. The pick was made without that half. A stricter choice can leave fewer wrong `agreed` values and more wrong values among the uncertain ones.
+The way of picking changed too, after the results had been seen. If the pick passed over no setting, another would have been picked: `models_ink` for the reads, 2 for the reports and `open_3` for the classifier, with 182 `agreed` cells against 180. On the second half it gives 281 of the 299 cells the proven value, and the pick 284. It was passed over after both counts had been seen.
+
+This table gives the second half at each choice of reads, from the strictest, with the picked reports and classifier. No count of that half goes into the pick. A stricter choice can leave fewer wrong `agreed` values and more wrong values among the uncertain ones.
 
 | Reads | `agreed` | Wrong `agreed` | `uncertain` | Wrong `uncertain` | Right in all |
 |---|---|---|---|---|---|
-| `all` | 178 | 0 | 121 | 18 | 281 |
-| `models_ink` | 181 | 0 | 118 | 18 | 281 |
-| `models_ocr` | 192 | 1 | 107 | 14 | 284 |
-| `models` | 200 | 1 | 99 | 14 | 284 |
+| `all` | 177 | 0 | 122 | 18 | 281 |
+| `models_ink` | 180 | 0 | 119 | 18 | 281 |
+| `models_ocr` | 181 | 0 | 118 | 15 | 284 |
+| `models` | 184 | 0 | 115 | 15 | 284 |
 
 The rule changed once after a first score of these cells, and the owner said yes to both changes. The classifier now ranks the candidates of an uncertain cell before the models do, and the first half alone led to that. A point before three digits now reads as a comma in a column of whole numbers, and cells of both halves showed the need. The second half had been counted under the earlier rule. No setting was picked from it. The notes of the build under `docs/deviations/` give the counts.
+
+The rule changed a second time after the owner had approved it. A tie now goes to the setting whose classifier leaves the most digits open, and a value that the reads agree on now needs the classifier's consent. Both changes, and the way of picking that goes with them, were chosen after the reads of these cells and of the second and third batches had been seen. So neither half is an untouched check any more. The owner said yes to both changes and was then asked about the settings that the pick passes over.
 
 ## Each reader and the rule
 
@@ -126,17 +130,17 @@ A reader is asked to read what is inside the box that OCR drew round the cell. S
 | the digit classifier, `best` | 259 | 259 | 23 |
 | the digit classifier, `open_3` | 239 | 269 | 9 |
 | the digit classifier, `open_2` | 218 | 277 | 3 |
-| the rule | 284 | 299 | 1 |
+| the rule | 284 | 299 | 0 |
 
 ## The rule by grade
 
 | Grade | Cells | The value is right | The candidates hold the proven value |
 |---|---|---|---|
-| `agreed` | 200 | 199 | 200 |
-| `uncertain` | 99 | 85 | 99 |
+| `agreed` | 184 | 184 | 184 |
+| `uncertain` | 115 | 100 | 115 |
 | no candidate, so blank | 0 | 0 | 0 |
 
-In 85 of the 99 uncertain cells the value is the proven one. The candidates of 99 of the 99 uncertain cells hold the proven value (100.0%). The value of an uncertain cell is the candidate that ranks first. In 94 of the 99 cells it is the value that the classifier's best digits give, and 80 of those 94 are right.
+In 100 of the 115 uncertain cells the value is the proven one. The candidates of 115 of the 115 uncertain cells hold the proven value (100.0%). The value of an uncertain cell is the one that its reads agree on, where only the classifier's consent is missing, and otherwise the candidate that ranks first. In 94 of the 115 cells it is the value that the classifier's best digits give, and 80 of those 94 are right.
 
 These cells were ranked with no sum, since their sums were kept from the rule. A released uncertain cell is ranked by its sums first, so its share is not measured here. No cell here takes `proven`, which rests on a sum, so this page does not measure how often that grade is right. A sum with a tolerance proves a value against the other candidates alone, so it can also pass with a value that no read allows.
 
@@ -157,6 +161,19 @@ Under each pair is the count of its printed digits that the reader gave as the o
 | the digit classifier, `open_3` | 4 of 179 | 2 of 163 | 0 of 177 | 0 of 220 | 0 of 184 | 3 of 937 | 297 |
 | the digit classifier, `open_2` | 2 of 140 | 0 of 129 | 0 of 140 | 0 of 170 | 0 of 147 | 1 of 762 | 472 |
 | the rule | 7 of 254 | 3 of 226 | 0 of 243 | 0 of 293 | 0 of 250 | 6 of 1234 | 0 |
+
+## Where every read of every model agrees
+
+In 343 of the 600 cells of both halves every read of every model gives one same value with no digit left open. This table tells what the classifier's best digits give there. It has no consent to give where it gives another value or none. The last column counts the cells where the value of the models is not the proven one.
+
+| Scans | The classifier | Cells | The models are wrong |
+|---|---|---|---|
+| `qcmr:2007-09-30:none` and `qcmr:2007-12-31:none` | gives it too | 88 | 1 |
+| `qcmr:2007-09-30:none` and `qcmr:2007-12-31:none` | gives another value | 8 | 2 |
+| `qcmr:2007-09-30:none` and `qcmr:2007-12-31:none` | gives none | 9 | 0 |
+| the later scans | gives it too | 218 | 0 |
+| the later scans | gives another value | 1 | 0 |
+| the later scans | gives none | 19 | 0 |
 
 ## The same wrong value from every model
 
@@ -193,8 +210,8 @@ This table scores the rule on the second half at the picked thresholds, from eve
 
 |  | Right | Allows the proven value | Sure and wrong |
 |---|---|---|---|
-| the rule, from every read | 284 | 299 | 1 |
-| the rule, from the first read of each model | 283 | 299 | 2 |
+| the rule, from every read | 284 | 299 | 0 |
+| the rule, from the first read of each model | 283 | 299 | 0 |
 
 ### What leaves a digit open
 
@@ -217,33 +234,33 @@ The owner signed 269 cells. The panel read 65 of them again, the ones among the 
 
 | Cell | His reading | The rule | Grade |
 |---|---|---|---|
-| qcmr_positions, dept=phl_dept_mayors_office, actual_total, page 40 of 27abb152 | 57 | 67 | `agreed` |
+| qcmr_positions, dept=phl_dept_mayors_office, actual_total, page 40 of 27abb152 | 57 | 67 | `uncertain` |
 
 ## The first batch
 
-The rule decides 3 cells first, with their sums and at the picked thresholds. Each is blank today in an edition that passes its gate.
+The rule decides 3 cells first, with their sums and at the picked thresholds. Each was blank when the batch was drawn, in an edition that passes its gate.
 
 The owner left them blank. On December 21, 2026 he was asked "Do you sign off on the 169 cells of batch 1, with A009, A063 and A013 left blank and the five waiting for batch 2?" and answered "Yes, sign off on the 169".
 
-In 3 of these cells the only two candidates differ in one digit, 6 or 8. The same is true of 24 uncertain cells of the second half, and the value is right in 22 of them.
+In 3 of these cells the only two candidates differ in one digit, 6 or 8. The same is true of 23 uncertain cells of the second half, and the value is right in 21 of them.
 
 ### qcmr_cash_expense, grid=expense, line=debt_service_long_term, m10, page 71 of 7b7bae79
 
 The panel rule reads 3.6 and grades it uncertain. The reads are astra 3.8 and 3.8, sol 3.6 and 3.6, opus 3.[68] and 3.[68], OCR 3.6 and the classifier's votes 3:9|6:9. With 3.6, classes_add_up of grid=expense|line=current_year_appropriation in m10 passes and months_add_to_total of grid=expense|line=debt_service_long_term in total passes. With 3.8, classes_add_up of grid=expense|line=current_year_appropriation in m10 passes and months_add_to_total of grid=expense|line=debt_service_long_term in total passes.
 
-No `BLOCK` sum fails with the value. After his yes the release would publish 3.6, graded `uncertain`.
+No `BLOCK` sum fails with the value. With his yes a release would publish 3.6, graded `uncertain`.
 
 ### qcmr_cash_revenue, grid=revenue, line=sales_tax, m04, page 71 of 7b7bae79
 
 The panel rule reads 11.8 and grades it uncertain. The reads are astra 11.8 and 11.6, sol 11.8 and 11.[68], opus 11.[68] and 11.[68], OCR 11.8 and the classifier's votes 1:9|1:9|8:6,6:3. With 11.8, lines_add_up of grid=revenue|line=total_current_revenue in m04 passes and months_add_to_total of grid=revenue|line=sales_tax in total passes. With 11.6, lines_add_up of grid=revenue|line=total_current_revenue in m04 passes and months_add_to_total of grid=revenue|line=sales_tax in total passes.
 
-No `BLOCK` sum fails with the value. After his yes the release would publish 11.8, graded `uncertain`.
+No `BLOCK` sum fails with the value. With his yes a release would publish 11.8, graded `uncertain`.
 
 ### qcmr_cash_revenue, grid=revenue, line=business_income_receipts_tax, m09, page 71 of 7b7bae79
 
 The panel rule reads 23.6 and grades it uncertain. The reads are astra 23.8 and 23.8, sol 23.8 and 23.8, opus 23.[86] and 23.[86], OCR 23.6 and the classifier's votes 2:9|3:9|6:7,8:2. With 23.6, lines_add_up of grid=revenue|line=total_current_revenue in m09 passes and months_add_to_total of grid=revenue|line=business_income_receipts_tax in total passes. With 23.8, lines_add_up of grid=revenue|line=total_current_revenue in m09 passes and months_add_to_total of grid=revenue|line=business_income_receipts_tax in total passes.
 
-No `BLOCK` sum fails with the value. After his yes the release would publish 23.6, graded `uncertain`.
+No `BLOCK` sum fails with the value. With his yes a release would publish 23.6, graded `uncertain`.
 
 ## The clauses that this piece rewrote
 
@@ -352,13 +369,15 @@ As it stands:
 >      unpinned or whose own proof is a sum. Its bound is zero, or the cell has another candidate
 >      and that same sum fails with each other candidate in the cell's place.
 >    - `agreed`: one candidate alone has this support: as many other reports as the thresholds ask
->      print it for the same figure, or every read that they ask gave it with no glyph left open.
->    - `uncertain`: any other cell. Its value is the candidate that the rule ranks first: by the count
->      of results that pass with it, then of other reports that print it, then of the classifier's
->      votes for its digits, then of model reads that give it or fit it at every glyph but the open
->      ones. A tie on all four goes to the value that OCR read, and then to the lesser number, so
->      the same read files always give the same value. The release lists the other candidates beside
->      it.
+>      print it for the same figure, or every read that they ask gave it with no glyph left open and
+>      the classifier's best digits give the same value.
+>    - `uncertain`: any other cell. Where the reads agree on a value and only the classifier's does
+>      not, the cell keeps the value that the reads agree on. The value of any other is the candidate
+>      that the rule ranks first: by the count of results that pass with it, then of other reports
+>      that print it, then of the classifier's votes for its digits, then of model reads that give it
+>      or fit it at every glyph but the open ones. A tie on all four goes to the value that OCR read,
+>      and then to the lesser number, so the same read files always give the same value. The release
+>      lists the other candidates beside it.
 >
 >    A sum with a tolerance passes with each value near the printed one. So it proves a value against
 >    the other candidates alone, and it can pass with a neighbour that no read allows. A result that
@@ -385,15 +404,18 @@ As it stands:
 >    value a correction gives, the 461 other hard cells of two or more digits and 75 of one digit,
 >    where a hard cell has a word under the floor or its value from a record. They are no random
 >    sample of the scanned cells.
->    The plan split them in two, stratum by stratum, before any read. Code tries
->    32 settings on one half: which reads `agreed` asks, how many other reports it asks, and what the
->    classifier may do. It picks the one with the fewest wrong `agreed` cells, then the most cells
->    whose candidates hold the proven value, then the most `agreed` cells, then the strictest. The
->    score page counts, on the other half, what each reader and the rule got right, by grade and by
->    pair of digits. For the uncertain cells it gives the share whose candidates hold the proven
->    value, by that name. No sum ranked the scored cells, so the page says that this share does not
->    measure a released uncertain cell, which its sums ranked first. The release's note on its
->    uncertain cells gives the measured share.
+>    The plan split them in two, stratum by stratum, before any read. Code tries 32 settings on one
+>    half: which reads `agreed` asks, how many other reports it asks, and what the classifier may do.
+>    It picks the one with the fewest wrong `agreed` cells, then the most cells whose candidates hold
+>    the proven value, then the most `agreed` cells, then the one whose classifier leaves the most
+>    glyphs open, then the strictest. It passes over the settings that ask the classifier's read of an
+>    `agreed` cell, since clause 6 already asks for its value. The score page counts, on the other
+>    half, what each reader and the rule got right, by grade and by pair of digits. For the uncertain
+>    cells it gives the share whose candidates hold the proven value, by that name. No sum ranked the
+>    scored cells, so the page says that this share does not measure a released uncertain cell, which
+>    its sums ranked first. The release's note on its uncertain cells gives that share for the two
+>    scans of FY2008 alone, and beside it the same count for the `proven` cells of the batches,
+>    decided again with no sum.
 
 ### Clause 10
 
@@ -413,7 +435,7 @@ As it stands:
 >     `panel_agreed` or `panel_uncertain`. The `proof` of a proven or an agreed cell follows the sums
 >     that read it, as a reviewed cell's does, and an uncertain cell's is `unchecked`. The dataset's
 >     notes count each grade. The note on uncertain cells lists the other candidates of each by its
->     `review_id`, since no column holds them, and gives the share of clause 8. An edition is still
+>     `review_id`, since no column holds them, and gives the two counts of clause 8. An edition is still
 >     released only when its gate passes. So a `BLOCK` sum that fails with every candidate, a row that
 >     does not bind or a heading that OCR misread holds its edition as before. The gate also refuses a
 >     `proven` cell whose proof no longer stands.

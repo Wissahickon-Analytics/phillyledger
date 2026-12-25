@@ -31,17 +31,21 @@ from checkedtables.words import Document, Page, Word, WordSource
 from datadesk.core.checks.run import CheckedEdition
 from datadesk.core.context import Parsed, ParsedDocument
 from datadesk.core.domain import DocumentVersion, EditionKey, Period
-from datadesk.core.panel.cells import column_of
+from datadesk.core.panel.batch import decide_batch
+from datadesk.core.panel.cells import BatchCell, BatchKind, column_of
 from datadesk.core.panel.ink import parse_votes
 from datadesk.core.panel.reads import RUNS, CellName, PanelCell, Reader, parse_read
 from datadesk.core.panel.rule import (
+    DRAWN_BY,
     AgreedReads,
     Candidate,
     CellReads,
+    Chosen,
     Decided,
     Decision,
     Grade,
     InkUse,
+    JointChoice,
     Machine,
     ModelRun,
     NoCandidate,
@@ -52,13 +56,13 @@ from datadesk.core.panel.rule import (
     Tried,
     candidates,
     decide,
-    decide_cells,
     glyphs_of,
     other_reports,
     render_panel,
     try_candidates,
     write_reason,
 )
+from datadesk.core.panel.score import SETTINGS
 from datadesk.core.tables.catalog import entry
 
 SHA = Sha256("a" * 64)
@@ -130,8 +134,9 @@ def test_the_scan_s_text_is_a_read() -> None:
     assert found == {D("23.6"): SIX, D("23.8"): {Machine.SCAN}}
     assert [each.value for each in found_in("t", reads("23.6"))] == [D("23.6")]
     asks = Thresholds(AgreedReads.MODELS_OCR, 2, InkUse.RANK)
-    assert graded(decided("23.6", reads("23.6"), asks)) == (Grade.AGREED, "23.6")
-    assert graded(decided("23.8", reads("23.6"), asks)) == (Grade.UNCERTAIN, "23.6")
+    given = reads("23.6", votes="2:9|3:9|6:9")
+    assert graded(decided("23.6", given, asks)) == (Grade.AGREED, "23.6")
+    assert graded(decided("23.8", given, asks)) == (Grade.UNCERTAIN, "23.6")
 
 
 def test_the_classifier_s_best_digits_are_a_read_only_where_the_setting_says_so() -> None:
@@ -328,7 +333,7 @@ SPLIT = reads("6", "6", "6", "8", "8", "8")
 
 
 def test_the_first_grade_that_holds_is_the_cell_s() -> None:
-    every_model = reads("8")
+    every_model = reads("8", votes="8:9")
     assert graded(decided("6", every_model)) == (Grade.AGREED, "8")
     proven = decided("6", every_model, results={"6": [PASSES], "8": [FAILS]})
     assert graded(proven) == (Grade.PROVEN, "6")
@@ -498,14 +503,15 @@ def asks(agreed: AgreedReads, ink: InkUse = InkUse.BEST, reports: int = 2) -> Th
     return Thresholds(agreed, reports, ink)
 
 
-ONE_OPEN = reads("6", "6", "6", "6", "6", "[68]")
-ONE_BLANK = reads("6", "6", "6", "6", "6", "blank")
+EVERY_READ = reads("6", votes="6:9")
+ONE_OPEN = reads("6", "6", "6", "6", "6", "[68]", votes="6:9")
+ONE_BLANK = reads("6", "6", "6", "6", "6", "blank", votes="6:9")
 
 
 @pytest.mark.parametrize(
     ("given", "thresholds", "reports", "expected"),
     [
-        pytest.param(reads("6"), READS_ALONE, (), (Grade.AGREED, "6"), id="every_model_read"),
+        pytest.param(EVERY_READ, READS_ALONE, (), (Grade.AGREED, "6"), id="every_model_read"),
         pytest.param(ONE_OPEN, READS_ALONE, (), (Grade.UNCERTAIN, "6"), id="one_leaves_it_open"),
         pytest.param(ONE_BLANK, READS_ALONE, (), (Grade.UNCERTAIN, "6"), id="one_reads_none"),
         pytest.param(
@@ -530,21 +536,21 @@ ONE_BLANK = reads("6", "6", "6", "6", "6", "blank")
             id="two_reports_where_two_are_asked",
         ),
         pytest.param(
-            reads("6"),
+            EVERY_READ,
             asks(AgreedReads.MODELS, reports=1),
             (("e1", D(8)),),
             (Grade.UNCERTAIN, "8"),
             id="the_reads_give_one_and_a_report_prints_another",
         ),
         pytest.param(
-            reads("6"),
+            EVERY_READ,
             asks(AgreedReads.MODELS, reports=1),
             (("e1", D(9)),),
             (Grade.AGREED, "6"),
             id="a_report_prints_a_value_that_no_read_allows",
         ),
         pytest.param(
-            reads("6", votes="6:9"),
+            EVERY_READ,
             asks(AgreedReads.MODELS_INK),
             (),
             (Grade.AGREED, "6"),
@@ -572,14 +578,14 @@ ONE_BLANK = reads("6", "6", "6", "6", "6", "blank")
             id="the_classifier_leaves_it_open",
         ),
         pytest.param(
-            reads("6", votes="6:9"),
+            EVERY_READ,
             asks(AgreedReads.MODELS_INK, InkUse.RANK),
             (),
             (Grade.UNCERTAIN, "6"),
             id="the_classifier_only_ranks",
         ),
         pytest.param(
-            reads("6", votes="6:9"),
+            EVERY_READ,
             asks(AgreedReads.ALL),
             (),
             (Grade.UNCERTAIN, "6"),
@@ -599,9 +605,81 @@ def test_agreed_asks_one_candidate_alone_with_support(
 @pytest.mark.parametrize("outcome", [Outcome.FAIL, Outcome.MISSING_TOTAL])
 def test_no_value_that_a_result_fails_with_is_agreed(outcome: Outcome) -> None:
     fails = {"6": [tried(outcome, severity=Severity.WARN)]}
-    assert graded(decided("6", reads("6"), results=fails)) == (Grade.UNCERTAIN, "6")
+    assert graded(decided("6", EVERY_READ, results=fails)) == (Grade.UNCERTAIN, "6")
     waits = {"6": [tried(Outcome.MISSING_OPERAND)]}
-    assert graded(decided("6", reads("6"), results=waits)) == (Grade.AGREED, "6")
+    assert graded(decided("6", EVERY_READ, results=waits)) == (Grade.AGREED, "6")
+
+
+TWO_PRINT_IT = (("e1", D(8)), ("e2", D(8)))
+
+
+@pytest.mark.parametrize(
+    ("seen", "given", "results", "reports", "expected"),
+    [
+        pytest.param("8", reads("6", votes="6:5,8:4"), {}, (), (Grade.AGREED, "6"), id="given"),
+        pytest.param("8", reads("6", votes="8:9"), {}, (), (Grade.UNCERTAIN, "6"), id="refused"),
+        pytest.param("8", reads("6"), {}, (), (Grade.UNCERTAIN, "6"), id="no_read"),
+        pytest.param(
+            "23.8",
+            reads("23.60", votes="2:9|3:9|6:9"),
+            {},
+            (),
+            (Grade.AGREED, "23.6"),
+            id="the_same_value_in_other_digits",
+        ),
+        pytest.param(
+            "8",
+            reads("8", votes="6:9"),
+            {},
+            TWO_PRINT_IT[:1],
+            (Grade.UNCERTAIN, "8"),
+            id="too_few_reports_print_it",
+        ),
+        pytest.param(
+            "8",
+            reads("8", votes="6:9"),
+            {},
+            TWO_PRINT_IT,
+            (Grade.AGREED, "8"),
+            id="enough_reports_print_it",
+        ),
+        pytest.param(
+            "8",
+            reads("6", votes="8:9"),
+            {"6": [PASSES], "8": [FAILS]},
+            (),
+            (Grade.PROVEN, "6"),
+            id="a_sum_proves_it",
+        ),
+    ],
+)
+def test_reads_that_agree_need_the_consent_of_the_classifier(
+    seen: str,
+    given: CellReads,
+    results: Mapping[str, Sequence[Tried]],
+    reports: tuple[tuple[str, Decimal], ...],
+    expected: tuple[Grade, str],
+) -> None:
+    for ink in InkUse:
+        setting = asks(AgreedReads.MODELS, ink)
+        decision = decided(seen, given, setting, results, reports)
+        assert (decision.grade, decision.value) == (expected[0], D(expected[1]))
+
+
+@pytest.mark.parametrize("thresholds", SETTINGS)
+def test_no_setting_agrees_a_value_by_reads_without_the_consent(thresholds: Thresholds) -> None:
+    for votes in ("none", "8:9"):
+        decision = decided("6", reads("6", votes=votes), thresholds)
+        assert decision.grade is Grade.UNCERTAIN
+
+
+def test_the_rule_that_drew_the_lists_asks_for_no_consent() -> None:
+    assert DRAWN_BY not in SETTINGS
+    assert DRAWN_BY.ink is InkUse.OPEN_3
+    for votes in ("none", "8:9"):
+        assert graded(decided("8", reads("6", votes=votes), DRAWN_BY)) == (Grade.AGREED, "6")
+    open_at_two = reads("blank", votes="8:7,6:2")
+    assert [str(each.value) for each in found_in("8", open_at_two, DRAWN_BY.ink)] == ["8"]
 
 
 def test_a_cell_with_no_candidate_has_no_grade() -> None:
@@ -737,8 +815,8 @@ def null(record: str, reading: str | None = None) -> ReviewedReading:
 def test_a_cell_with_no_null_reading_takes_a_panel_record(
     table: str, row_key: str, column: str, record: str
 ) -> None:
-    decision = of_cell(CellName(SHA, table, row_key, column), decided("6", reads("6")))
-    (written,) = loads(render_panel([decision], [], STEMS))["panel"]
+    decision = of_cell(CellName(SHA, table, row_key, column), decided("6", EVERY_READ))
+    (written,) = loads(render_panel([decision], [], STEMS, {}))["panel"]
     assert isinstance(decision, Decided)
     assert written == {
         "id": f"qcmr_2007_12_31_{record}",
@@ -758,7 +836,7 @@ def test_a_cell_with_no_candidate_takes_a_null_reading() -> None:
     texts = ("blank", "don't know", "6 or 8", "????", "blank", "blank")
     given = reads(*texts, votes="6:9")
     blank = NoCandidate(cell("t"), given)
-    (written,) = loads(render_panel([blank], [], STEMS))["reading"]
+    (written,) = loads(render_panel([blank], [], STEMS, {}))["reading"]
     reason = written.pop("reason")
     assert written == {
         "id": "qcmr_2007_12_31_cash_revenue_sales_tax_m09",
@@ -773,15 +851,63 @@ def test_a_cell_with_no_candidate_takes_a_null_reading() -> None:
         assert f"{reader} {pair[0]} and {pair[1]}" in reason
     assert "OCR t" in reason
     assert "6:9" in reason
-    assert render_panel([blank], [null("a_null")], STEMS) == ""
+    assert render_panel([blank], [null("a_null")], STEMS, {}) == ""
 
 
 def test_a_record_takes_the_id_of_the_null_reading_and_no_cell_with_a_value() -> None:
     decision = decided("6", reads("6"))
-    (written,) = loads(render_panel([decision], [null("a_null")], STEMS))["panel"]
+    (written,) = loads(render_panel([decision], [null("a_null")], STEMS, {}))["panel"]
     assert written["id"] == "a_null"
     with pytest.raises(ValueError, match="signed"):
-        render_panel([decision], [null("signed", "6")], STEMS)
+        render_panel([decision], [null("signed", "6")], STEMS, {})
+
+
+@pytest.mark.parametrize(
+    ("after", "told"),
+    [
+        ((), "With these, none fails."),
+        (
+            ("months_add of line=root in total",),
+            "With these, months_add of line=root in total fails.",
+        ),
+    ],
+)
+def test_the_record_of_a_cell_that_changed_with_its_row_tells_the_whole_combination(
+    after: tuple[str, ...], told: str
+) -> None:
+    before = ("months_add of line=root in total", "months_add of line=root in m09")
+    choice = JointChoice(RowKey.of(line="root"), (("m08", D("3")), ("m09", D("6"))), before, after)
+    given = reads("6", "8", "6", "8", "8", "8")
+    decision = Chosen(cell("8"), given, D("6"), (D("5"), D("8")), choice)
+    (written,) = loads(render_panel([decision], [null("a_null")], STEMS, {}))["panel"]
+    reason = written.pop("reason")
+    assert {name: written[name] for name in ("id", "seen", "reading", "grade", "others")} == {
+        "id": "a_null",
+        "seen": "8",
+        "reading": "6",
+        "grade": "uncertain",
+        "others": ["5", "8"],
+    }
+    assert reason == " ".join(
+        (
+            "The panel rule reads 6 and grades it uncertain.",
+            "The reads are astra 6 and 8, sol 6 and 8, opus 8 and 8, OCR 8 and no read of"
+            " the classifier.",
+            "The open cells of line=root were chosen together: 3 in m08 and 6 in m09.",
+            "No other combination of values that the reads allow leaves as few failing results.",
+            "With the values that stood, months_add of line=root in total and months_add of"
+            " line=root in m09 fail.",
+            told,
+            "The other candidates of this cell: 5 and 8.",
+        )
+    )
+
+
+def test_the_record_of_a_doubted_number_says_first_why_the_scan_s_number_went() -> None:
+    decision = decided("6", reads("6"))
+    why = "The scan's 8 is in doubt: no model reads it."
+    (written,) = loads(render_panel([decision], [], STEMS, {decision.cell.name: why}))["panel"]
+    assert written["reason"] == f"{why} {write_reason(decision)}"
 
 
 Q1, Q2, Q3 = (
@@ -882,6 +1008,8 @@ def test_two_other_reports_of_the_checked_editions_make_a_cell_agreed(
         for letter, period, text in zip("bc", (Q2, Q3), printed, strict=True)
     ]
     name = CellName(own.version.sha256, O2, str(DEPT), "adopted")
-    split = {PanelCell(name, 1, Box(0, 0, 1, 1), "t"): reads(*["520"] * 3, *["524"] * 3)}
-    (decision,) = decide_cells([own, *others], (), split, READS_ALONE)
+    reports = other_reports([own, *others], (), frozenset({name}))[name]
+    split = BatchCell(1, BatchKind.RULE, PanelCell(name, 1, Box(0, 0, 1, 1), "t"), None, reports)
+    texts = reads(*["520"] * 3, *["524"] * 3)
+    (decision,) = decide_batch(own, {split: texts}, READS_ALONE).decisions
     assert graded(decision) == expected

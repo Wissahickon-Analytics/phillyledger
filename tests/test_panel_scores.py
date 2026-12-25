@@ -1,5 +1,6 @@
 import re
 from collections import Counter
+from collections.abc import Mapping
 from dataclasses import replace
 from decimal import Decimal
 from functools import cache
@@ -12,6 +13,7 @@ from tests.test_panel_reads import (
     FIRST_BATCH,
     FY2008,
     PANEL,
+    cells_of_the_first_batch,
     first_batch,
     panel_cells,
     score_cells,
@@ -23,7 +25,8 @@ from tests.test_qcmr_names import repo
 from tests.test_registry_data import REPO
 
 from checkedtables.checks.engine import Outcome
-from datadesk.core.panel.cells import record_reads
+from datadesk.core.panel.batch import decide_batch
+from datadesk.core.panel.cells import BatchCell, BatchKind, record_reads
 from datadesk.core.panel.clauses import rewritten_clauses
 from datadesk.core.panel.ink import InkRead
 from datadesk.core.panel.reads import RUNS, PanelCell, PanelRead, Reader
@@ -32,11 +35,11 @@ from datadesk.core.panel.rule import (
     AgreedReads,
     CellReads,
     Decided,
+    Decision,
     Grade,
     InkUse,
     ModelRun,
     Thresholds,
-    decide_cells,
     other_reports,
 )
 from datadesk.core.panel.score import ReadCell, choose_thresholds, owner_readings, score_page
@@ -57,9 +60,10 @@ from datadesk.shell.run_panel import (
     decided_panel,
     panel_clauses,
     panel_reads,
+    scored_cells,
 )
 
-READS_ALONE = Thresholds(AgreedReads.MODELS, 2, InkUse.RANK)
+READS_ALONE = Thresholds(AgreedReads.MODELS_ALONE, 2, InkUse.RANK)
 
 
 def notes() -> tuple[EditionNote, ...]:
@@ -70,6 +74,16 @@ def made_up(*texts: str) -> CellReads:
     runs = [ModelRun(reader, run) for reader in Reader for run in RUNS]
     every = texts * len(runs) if len(texts) == 1 else texts
     return CellReads(dict(zip(runs, every, strict=True)), None)
+
+
+def decided(cells: Mapping[PanelCell, CellReads], thresholds: Thresholds) -> tuple[Decision, ...]:
+    batch = {BatchCell(1, BatchKind.RULE, each, None, ()): cells[each] for each in cells}
+    (cash,) = [
+        edition
+        for edition in unread_checked()
+        if (edition.dataset, edition.version.edition.id()) == ("qcmr_cash", FY2008[0])
+    ]
+    return decide_batch(cash, batch, thresholds).decisions
 
 
 def test_the_other_reports_of_a_score_cell_are_the_ones_its_line_names() -> None:
@@ -96,7 +110,7 @@ def test_the_first_batch_is_weighed_by_the_two_sums_of_its_own_edition() -> None
         for cell in first_batch()
         if cell.name.column == "m09"
     }
-    (decision,) = decide_cells(unread_checked(), notes(), cells, READS_ALONE)
+    (decision,) = decided(cells, READS_ALONE)
     assert isinstance(decision, Decided)
     outcomes = {
         str(each.candidate.value): {
@@ -118,7 +132,7 @@ def test_one_read_value_that_two_rounded_sums_allow_is_agreed_and_not_proven() -
     first = first_batch()
     assert {cell.name.column for cell in first} == {column for _, _, column in FIRST_BATCH}
     cells = {cell: made_up(cell.seen) for cell in first}
-    decisions = decide_cells(unread_checked(), notes(), cells, READS_ALONE)
+    decisions = decided(cells, READS_ALONE)
     assert [decision.cell for decision in decisions] == list(first)
     for decision in decisions:
         assert isinstance(decision, Decided)
@@ -137,7 +151,7 @@ def test_a_far_misread_lets_a_rounded_sum_prove_a_value_that_its_neighbour_passe
     grades = {}
     for other in ("23.6", "28.6", "23.8"):
         cells = {cell: made_up(*["23.6"] * 5, other)}
-        (decision,) = decide_cells(unread_checked(), notes(), cells, READS_ALONE)
+        (decision,) = decided(cells, READS_ALONE)
         assert isinstance(decision, Decided)
         grades[other] = (decision.grade, str(decision.value))
     assert grades == {
@@ -165,7 +179,7 @@ def test_a_sum_that_reads_another_unsure_cell_of_the_edition_proves_no_value(
         column=month,
     )
     cells = {replace(drawn, name=line, seen=value): made_up(*[value] * 5, other)}
-    (decision,) = decide_cells(unread_checked(), notes(), cells, READS_ALONE)
+    (decision,) = decided(cells, READS_ALONE)
     assert isinstance(decision, Decided)
     assert [[each.result.outcome for each in one.tried] for one in decision.ranked] == [
         [Outcome.PASS] * 2,
@@ -193,7 +207,7 @@ def made_up_page() -> str:
     ]
     first = {cell: made_up(cell.seen) for cell in first_batch()}
     pick = choose_thresholds(cells)
-    batch = decide_cells(unread_checked(), notes(), first, pick)
+    batch = decided(first, pick)
     return score_page(cells, batch, unread_repo().records, panel_clauses(REPO))
 
 
@@ -253,8 +267,8 @@ def test_decide_prints_a_record_of_each_cell_of_the_first_batch_and_writes_no_fi
 ) -> None:
     panel = tmp_path / PANEL_PATH
     (panel / "reads").mkdir(parents=True)
-    for name in (SCORE_CELLS, BATCH_CELLS):
-        (panel / name).write_bytes((PANEL / name).read_bytes())
+    (panel / SCORE_CELLS).write_bytes((PANEL / SCORE_CELLS).read_bytes())
+    (panel / BATCH_CELLS).write_text(cells_of_the_first_batch(), encoding="utf-8")
     for reader in Reader:
         text = {1: "2[36].6", 2: "23.6"}
         reads = [PanelRead(cell.name, run, text[run]) for cell in panel_cells() for run in RUNS]
@@ -303,6 +317,21 @@ def test_the_thresholds_are_the_setting_half_s() -> None:
 
 
 def test_the_score_page_is_rebuilt_from_the_read_files() -> None:
-    cells, batch = decided_panel(PANEL, unread_checked(), unread_repo())
-    page = score_page(cells, batch, unread_repo().records, panel_clauses(REPO))
+    ((_, first),) = decided_panel(PANEL, unread_checked(), 1, THRESHOLDS)
+    page = score_page(
+        scored_cells(PANEL), first.decisions, unread_repo().records, panel_clauses(REPO)
+    )
     assert (PANEL / "scores.md").read_text(encoding="utf-8") == page
+
+
+def test_the_page_shows_what_the_owner_was_told() -> None:
+    page = (PANEL / "scores.md").read_text(encoding="utf-8")
+    assert "\n| the rule | 284 | 299 | 0 |\n" in page
+    assert "\n| `agreed` | 184 | 184 | 184 |\n" in page
+    assert "\n| models | 2 | open_2 | 0 | 300 | 180 | picked |\n" in page
+    assert "\n| models_ink | 2 | open_3 | 0 | 300 | 182 |  |\n" in page
+    assert "with 182 `agreed` cells against 180. On the second half it gives 281 of the 299" in page
+    assert "The way of picking changed too, after the results had been seen." in page
+    assert "So neither half is an untouched check any more." in page
+    wrong = "actual_total, page 40 of 27abb152 | 57 | 67 | `uncertain` |"
+    assert f"\n| qcmr_positions, dept=phl_dept_mayors_office, {wrong}\n" in page

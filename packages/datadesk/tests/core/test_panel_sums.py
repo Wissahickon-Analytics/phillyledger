@@ -1,0 +1,434 @@
+from collections.abc import Mapping, Sequence
+from dataclasses import replace
+from datetime import date
+from decimal import Decimal
+
+import pytest
+from packages.datadesk.tests.core.test_panel_batch import (
+    O2,
+    READS_ALONE,
+    SHA,
+    TOTAL,
+    Printed,
+    batch_cell,
+    column_and_told,
+    edition,
+    key,
+    split,
+    with_record,
+)
+from packages.datadesk.tests.core.test_panel_rule import reads
+
+from checkedtables.cells import Amount, Reading
+from checkedtables.checks.acks import (
+    AckKind,
+    Acknowledgment,
+    ExpectedFailure,
+    match_acknowledgments,
+)
+from checkedtables.checks.engine import Outcome
+from checkedtables.refs import Sha256
+from datadesk.core.catalog import DatasetSpec, VintagePolicy
+from datadesk.core.checks.run import CheckedEdition, with_cells
+from datadesk.core.panel.batch import decide_batch
+from datadesk.core.panel.cells import (
+    BatchCell,
+    BatchKind,
+    calls_of,
+    last_reads,
+    scanned_cells,
+)
+from datadesk.core.panel.reads import RUNS, Call, CellName, Reader
+from datadesk.core.panel.sums import (
+    CitysOwn,
+    Holds,
+    ReadsUncertain,
+    SumCheck,
+    open_sums,
+    third_batch,
+    unread_operands,
+)
+
+DAY = date(2026, 12, 24)
+PROMPT = Sha256("e" * 64)
+SPEC = DatasetSpec(O2, (O2,), VintagePolicy.ALL_VINTAGES, (), ())
+SHORT = {TOTAL: {"adopted": "12"}, "fire": {"adopted": "1"}, "police": {"adopted": "10"}}
+
+
+def gated(own: CheckedEdition, acks: Sequence[Acknowledgment] = ()) -> CheckedEdition:
+    return replace(
+        own, gate=match_acknowledgments(own.report, acks, frozenset({own.version.sha256}))
+    )
+
+
+def checks_of(own: CheckedEdition, **otherwise: str) -> dict[CellName, SumCheck]:
+    found = {}
+    for number, each in enumerate(unread_operands(own)):
+        name = each.cell.name
+        text = otherwise.get(f"{dept(name)}_{name.column}", f"{each.held:,}")
+        call = 1 + number // 2
+        found[name] = SumCheck(name, each.held, each.sums, text, call, DAY, PROMPT)
+    return found
+
+
+def dept(name: CellName) -> str:
+    return name.row_key.partition("=")[2]
+
+
+def fates(own: CheckedEdition, checks: Mapping[CellName, SumCheck]) -> dict[str, str | None]:
+    return {
+        f"{each.failure.key.check_id}:{each.failure.key.column}": each.why
+        if isinstance(each, Holds)
+        else None
+        for each in open_sums(own, checks, {}, {})
+    }
+
+
+def with_records(printed: Mapping[str, Printed], reading: Reading, *records: str) -> CheckedEdition:
+    own = edition(printed)
+    cells = {
+        at: replace(cell, reading=reading, review_id=record)
+        for at, (cell, shown) in scanned_cells(own).items()
+        if (record := f"{dept(shown.name)}_{shown.name.column}") in records
+        and isinstance(cell, Amount)
+    }
+    assert len(cells) == len(records)
+    return gated(with_cells(own, cells))
+
+
+def adopted(name: str) -> CellName:
+    return CellName(SHA, O2, str(key(name)), "adopted")
+
+
+@pytest.mark.parametrize(
+    ("column", "held", "read", "as_held"),
+    [
+        ("adopted", "4626003", "4,626,003", True),
+        ("adopted", "4626003", "4.626,003", True),
+        ("ytd_variance", "-979231", "(979,231)", True),
+        ("ytd_variance", "-979231", "979,231", False),
+        ("adopted", "4626003", "4,628,003", False),
+        ("adopted", "4626003", "4,62[68],003", False),
+        ("adopted", "4626003", "blank", False),
+        ("adopted", "4626003", "as shown", False),
+    ],
+)
+def test_the_check_reads_a_number_as_held_only_when_it_gives_that_number_and_no_other(
+    column: str, held: str, read: str, as_held: bool
+) -> None:
+    name = CellName(SHA, O2, str(key("police")), column)
+    assert SumCheck(name, Decimal(held), (), read, 1, DAY, PROMPT).as_held is as_held
+
+
+def test_the_check_is_shown_each_operand_of_a_failing_sum_that_no_record_gives_once() -> None:
+    rows: dict[str, Printed] = {
+        TOTAL: {"ytd_target": "12", "ytd_actual": "9", "ytd_variance": "3"},
+        "fire": {"ytd_target": "t", "ytd_actual": "2", "ytd_variance": "0"},
+        "police": {"ytd_target": "11", "ytd_actual": "7", "ytd_variance": "3"},
+    }
+    own = edition(rows)
+    fire = batch_cell("fire", "ytd_target")
+    (decision,) = decide_batch(own, {fire: reads("2")}, READS_ALONE).decisions
+    own = gated(with_record(own, decision))
+    failing = {(each.key.check_id, str(each.key.column)) for each in own.gate.blocking}
+    assert failing == {("ytd_variance", "ytd_variance"), ("departments_add_up", "ytd_target")}
+    shown = unread_operands(own)
+    columns = f"departments_add_up of dept={TOTAL} in ytd_target"
+    police = "ytd_variance of dept=police in ytd_variance"
+    assert {
+        (dept(each.cell.name), each.cell.name.column): (each.cell.seen, str(each.held), each.sums)
+        for each in shown
+    } == {
+        (TOTAL, "ytd_target"): ("12", "12", (columns,)),
+        ("police", "ytd_target"): ("11", "11", (columns, police)),
+        ("police", "ytd_actual"): ("7", "7", (police,)),
+        ("police", "ytd_variance"): ("3", "3", (police,)),
+    }
+    assert len(shown) == 4
+    (document,) = own.parsed
+    boxes = {word.box: word.text for page in document.doc.pages for word in page.words}
+    assert all(boxes[each.cell.box] == each.cell.seen for each in shown)
+
+
+ZONING = "phl_dept_l_and_i_zoning_board_of_adjustment"
+OF_THE_ZONING_BOARD = Sha256("27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182")
+OF_THE_PANEL = {Reading.PANEL_PROVEN, Reading.PANEL_AGREED, Reading.PANEL_UNCERTAIN}
+
+
+def with_readings(own: CheckedEdition, reading: Reading) -> CheckedEdition:
+    record = None if reading is Reading.DIRECT else "a_record"
+    cells = {
+        at: replace(cell, reading=reading, review_id=record)
+        for at, (cell, _) in scanned_cells(own).items()
+        if isinstance(cell, Amount)
+    }
+    return gated(with_cells(own, cells))
+
+
+@pytest.mark.parametrize("reading", set(Reading) - {Reading.DIRECT})
+def test_the_check_is_shown_one_cell_with_a_build_s_record_and_no_other(reading: Reading) -> None:
+    fails = {"ytd_target": "10", "ytd_actual": "7", "ytd_variance": "4"}
+    shown = {
+        (sha == OF_THE_ZONING_BOARD, dept(each.cell.name), each.cell.name.column)
+        for sha in (OF_THE_ZONING_BOARD, SHA)
+        for each in unread_operands(
+            with_readings(edition({ZONING: fails, "phl_dept_police": fails}, sha=sha), reading)
+        )
+    }
+    assert shown == (set() if reading in OF_THE_PANEL else {(True, ZONING, "ytd_actual")})
+
+
+def test_a_sum_whose_every_operand_is_read_as_held_is_the_city_s_own() -> None:
+    own = gated(edition(SHORT))
+    (sum_,) = open_sums(own, checks_of(own), {}, {})
+    assert isinstance(sum_, CitysOwn)
+    ack = sum_.acknowledgment
+    assert ack.kind is AckKind.SOURCE_ARITHMETIC
+    assert ack.id == "qcmr-obligations-fy2008-q2-departments-add-up-total-general-fund-adopted"
+    assert [value for expected in ack.expects for *_, value in expected.operands] == [
+        "12",
+        "1",
+        "10",
+    ]
+    assert "sum_checks.tsv" in ack.reason
+    assert "calls 1 and 2" in ack.reason
+    assert (ack.reviewed_by, ack.reviewed_on) == ("datadesk panel sums", DAY)
+    assert gated(own, [ack]).gate.blocking == ()
+    assert open_sums(gated(own, [ack]), checks_of(own), {}, {}) == ()
+
+
+def test_a_sum_with_an_operand_that_is_not_read_as_held_holds_its_edition() -> None:
+    own = gated(edition(SHORT))
+    as_held = checks_of(own)
+    police = CellName(SHA, O2, str(key("police")), "adopted")
+    moved = {**as_held, police: replace(as_held[police], held=Decimal(11), read="11")}
+    without = {name: each for name, each in as_held.items() if name != police}
+    for checks in (checks_of(own, police_adopted="11"), without, moved):
+        (why,) = fates(own, checks).values()
+        assert why is not None
+        assert str(police.row_key) in why
+
+
+@pytest.mark.parametrize("reading", [Reading.PANEL_PROVEN, Reading.PANEL_AGREED])
+def test_a_failing_sum_that_reads_a_panel_cell_takes_no_acknowledgment(reading: Reading) -> None:
+    own = with_records(SHORT, reading, "police_adopted")
+    as_held = checks_of(gated(edition(SHORT)))
+    (sum_,) = open_sums(own, as_held, {adopted("police"): DAY}, {"police_adopted": ()})
+    assert isinstance(sum_, Holds)
+    assert "reads 1 cell with a panel record" in sum_.why
+
+
+@pytest.mark.parametrize("read", ["10", "[17]0", "11"])
+def test_a_failing_sum_that_reads_an_uncertain_cell_takes_a_record_that_says_so(read: str) -> None:
+    own = edition(SHORT | {"police": {"adopted": "t"}})
+    as_held = checks_of(gated(edition(SHORT)))
+    cells = {batch_cell("police", "adopted"): reads(read) if read != "11" else split("10", "14")}
+    (decision,) = decide_batch(own, cells, READS_ALONE).decisions
+    own = gated(with_record(own, decision))
+    panel = {adopted("police"): DAY}, {"read": ("14",)}
+    (sum_,) = open_sums(own, as_held, *panel)
+    assert isinstance(sum_, ReadsUncertain)
+    ack = sum_.acknowledgment
+    assert ack.kind is AckKind.UNCERTAIN_READING
+    assert ack.id == "qcmr-obligations-fy2008-q2-departments-add-up-total-general-fund-adopted"
+    assert ack.expects == (ExpectedFailure.of(sum_.failure),)
+    assert (ack.reviewed_by, ack.reviewed_on) == ("datadesk panel sums", DAY)
+    covered = gated(own, [ack])
+    assert covered.gate.covered == ((sum_.failure, ack.id),)
+    assert covered.gate.blocking == ()
+    assert open_sums(covered, as_held, *panel) == ()
+
+
+def test_the_record_names_the_sum_its_residual_and_each_uncertain_cell_with_its_candidates() -> (
+    None
+):
+    own = with_records(SHORT, Reading.PANEL_UNCERTAIN, "fire_adopted", "police_adopted")
+    others = {"fire_adopted": (), "police_adopted": ("14", "18"), "another": ("99",)}
+    read = {adopted("fire"): DAY, adopted("police"): DAY}
+    (sum_,) = open_sums(own, checks_of(own), read, others)
+    assert isinstance(sum_, ReadsUncertain)
+    reason = sum_.acknowledgment.reason
+    assert f"On page 1, departments_add_up of dept={TOTAL} in adopted" in reason
+    assert "a residual of 1." in reason
+    assert "2 cells that the panel rule graded uncertain" in reason
+    assert "adopted of dept=fire is 1, with no other candidate" in reason
+    assert "adopted of dept=police is 10, with the other candidates 14 and 18" in reason
+    assert "does not know whether a reading or the City's sum is wrong" in reason
+    assert "99" not in reason
+
+
+def test_a_sum_whose_every_operand_has_a_record_takes_the_day_of_the_panel_s_last_read() -> None:
+    records = (f"{TOTAL}_adopted", "fire_adopted", "police_adopted")
+    own = with_records(SHORT, Reading.PANEL_UNCERTAIN, *records)
+    assert unread_operands(own) == ()
+    others = dict.fromkeys(records, ())
+    read = {adopted(TOTAL): DAY, adopted("fire"): date(2026, 12, 25), adopted("police"): DAY}
+    (sum_,) = open_sums(own, {}, read, others)
+    assert isinstance(sum_, ReadsUncertain)
+    assert sum_.acknowledgment.reviewed_on == date(2026, 12, 25)
+
+
+def test_a_sum_that_the_check_saw_after_the_panel_s_last_read_takes_the_day_of_the_check() -> None:
+    own = with_records(SHORT, Reading.PANEL_UNCERTAIN, "police_adopted")
+    read = {adopted("police"): date(2026, 12, 23)}
+    (sum_,) = open_sums(own, checks_of(own), read, {"police_adopted": ()})
+    assert isinstance(sum_, ReadsUncertain)
+    assert sum_.acknowledgment.reviewed_on == DAY
+
+
+def test_an_uncertain_cell_frees_no_sum_with_an_operand_that_nothing_read_again() -> None:
+    own = with_records(SHORT, Reading.PANEL_UNCERTAIN, "police_adopted")
+    others = {"police_adopted": ()}
+    as_held, otherwise = checks_of(own), checks_of(own, fire_adopted="7")
+    police, both = {adopted("police"): DAY}, {adopted("police"): DAY, adopted("fire"): DAY}
+    without = {name: each for name, each in as_held.items() if name != adopted("fire")}
+    fire = replace(as_held[adopted("fire")], held=Decimal(7), read="7")
+    moved = {**as_held, adopted("fire"): fire}
+    for checks in (otherwise, without, moved):
+        (held,) = open_sums(own, checks, police, others)
+        assert isinstance(held, Holds)
+        assert "adopted of dept=fire" in held.why
+        assert "police" not in held.why
+        (named,) = open_sums(own, checks, both, others)
+        assert isinstance(named, ReadsUncertain)
+    recorded = with_cells(
+        own,
+        {
+            at: replace(cell, reading=Reading.REVIEWED, review_id="a_build")
+            for at, (cell, shown) in scanned_cells(own).items()
+            if shown.name == adopted("fire") and isinstance(cell, Amount)
+        },
+    )
+    (named,) = open_sums(gated(recorded), without, police, others)
+    assert isinstance(named, ReadsUncertain)
+
+
+def test_a_sum_with_no_printed_total_holds_its_edition_whatever_it_reads() -> None:
+    printed = {**SHORT, TOTAL: {"adopted": ""}}
+    own = with_records(printed, Reading.PANEL_UNCERTAIN, "fire_adopted", "police_adopted")
+    (failure,) = own.gate.blocking
+    assert failure.outcome is Outcome.MISSING_TOTAL
+    read = {adopted("fire"): DAY, adopted("police"): DAY}
+    (sum_,) = open_sums(own, {}, read, {"fire_adopted": (), "police_adopted": ()})
+    assert isinstance(sum_, Holds)
+    assert "no residual" in sum_.why
+
+
+def test_the_record_of_a_sum_covers_nothing_once_a_value_of_it_changes() -> None:
+    own = with_records(SHORT, Reading.PANEL_UNCERTAIN, "police_adopted")
+    read = {adopted("police"): DAY}
+    (sum_,) = open_sums(own, checks_of(own), read, {"police_adopted": ()})
+    assert isinstance(sum_, ReadsUncertain)
+    for changed in ({"fire": {"adopted": "0"}}, {"police": {"adopted": "9"}}):
+        after = with_records(SHORT | changed, Reading.PANEL_UNCERTAIN, "police_adopted")
+        gate = gated(after, [sum_.acknowledgment]).gate
+        assert gate.covered == ()
+        assert len(gate.blocking) == len(gate.mismatched) == 1
+        assert not gate.passed
+
+
+def calls_on(day: date, *batches: int) -> list[Call]:
+    return [
+        Call(reader, run, "a model", number, day, PROMPT)
+        for reader in Reader
+        for run in RUNS
+        for number in batches
+    ]
+
+
+def test_a_cell_of_a_batch_is_read_on_the_day_of_its_last_call_once_every_call_is_in() -> None:
+    scored, alone = batch_cell("zoo", "adopted").cell, batch_cell("law", "adopted").cell
+    first, second = batch_cell("fire", "adopted"), replace(batch_cell("police", "adopted"), batch=2)
+    also = replace(batch_cell("zoo", "adopted"), batch=2)
+    cells = [first, second, also]
+    late = date(2026, 12, 26)
+    *some, last = calls_on(DAY, 2)
+    of_the_first = calls_on(date(2026, 12, 23), 1)
+    read = last_reads([scored, alone], cells, [*of_the_first, *some, replace(last, read_on=late)])
+    assert read == {
+        alone.name: date(2026, 12, 23),
+        first.cell.name: date(2026, 12, 23),
+        also.cell.name: date(2026, 12, 23),
+        second.cell.name: late,
+    }
+    assert last_reads([scored, alone], cells, [*of_the_first, *some]).keys() == {
+        alone.name,
+        first.cell.name,
+        also.cell.name,
+    }
+
+
+THIRD = {
+    TOTAL: {"adopted": "12", "projection": "7", "projection_vs_adopted": "5"},
+    "police": {"adopted": "10", "projection": "6?", "projection_vs_adopted": "4"},
+}
+
+
+def of_police(*columns: str) -> frozenset[CellName]:
+    return frozenset(CellName(SHA, O2, str(key("police")), column) for column in columns)
+
+
+def third(
+    checks: Mapping[CellName, SumCheck], score: Sequence[str] = (), drawn: Sequence[str] = ()
+) -> dict[str, BatchKind]:
+    own = gated(edition(THIRD))
+    found = third_batch(own, SPEC, checks, of_police(*score), of_police(*drawn))
+    return {cell.name.column: kind for cell, kind in found.items()}
+
+
+def test_the_third_batch_is_what_the_check_reads_otherwise_and_what_it_frees() -> None:
+    own = gated(edition(THIRD))
+    assert third(checks_of(own)) == {}
+    otherwise = checks_of(own, police_adopted="12")
+    both = {"adopted": BatchKind.DOUBTED, "projection": BatchKind.FREED}
+    assert third(otherwise) == both
+    assert third(otherwise, drawn=["projection"]) == {"adopted": BatchKind.DOUBTED}
+    assert third(otherwise, score=["projection"]) == both
+    for asked in ({"score": ["adopted"]}, {"drawn": ["adopted"]}):
+        assert third(otherwise, **asked) == {}
+    assert third({}) == {}
+    variance = checks_of(own, police_projection_vs_adopted="5")
+    assert third(variance) == {
+        "projection_vs_adopted": BatchKind.DOUBTED,
+        "projection": BatchKind.FREED,
+    }
+
+
+def test_a_freed_cell_that_the_panel_has_read_is_in_no_call_and_is_decided_on_those_reads() -> None:
+    own = gated(edition(THIRD))
+    (scored,) = (
+        shown for _, shown in scanned_cells(own).values() if shown.name in of_police("projection")
+    )
+    checks = checks_of(own, police_adopted="12")
+    found = third_batch(own, SPEC, checks, frozenset({scored.name}), frozenset())
+    cells = [BatchCell(3, kind, cell, None, ()) for cell, kind in found.items()]
+    asked = [
+        cell.name.column
+        for run in RUNS
+        for call in calls_of([scored], cells, 3, run)
+        for cell in call.cells
+    ]
+    assert asked == ["adopted"] * len(RUNS)
+    given = {"adopted": reads("12"), "projection": reads("8")}
+    decided = decide_batch(own, {each: given[each.cell.name.column] for each in cells}, READS_ALONE)
+    assert column_and_told(decided.decisions) == {
+        "adopted": ("proven", "12"),
+        "projection": ("uncertain", "8"),
+    }
+
+
+@pytest.mark.parametrize("sha", [OF_THE_ZONING_BOARD, SHA])
+def test_the_third_batch_holds_a_number_that_the_owner_was_told_of_though_read_as_held(
+    sha: Sha256,
+) -> None:
+    fails = {"ytd_target": "10", "ytd_actual": "7", "ytd_variance": "4"}
+    own = gated(edition({ZONING: fails, "phl_dept_police": fails}, sha=sha))
+    checks = checks_of(own)
+    assert all(each.as_held for each in checks.values())
+    named = CellName(sha, O2, str(key(ZONING)), "ytd_actual")
+    found = third_batch(own, SPEC, checks, frozenset(), frozenset())
+    assert {cell.name: kind for cell, kind in found.items()} == (
+        {named: BatchKind.DOUBTED} if sha == OF_THE_ZONING_BOARD else {}
+    )
+    assert third_batch(own, SPEC, checks, frozenset({named}), frozenset()) == {}
+    assert third_batch(own, SPEC, checks, frozenset(), frozenset({named})) == {}

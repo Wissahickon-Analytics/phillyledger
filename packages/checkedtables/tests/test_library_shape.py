@@ -506,6 +506,7 @@ def test_closed_lists_are_pinned() -> None:
         "source_typo",
         "source_omission",
         "layout_exception",
+        "uncertain_reading",
     ]
     assert [k.value for k in NoteKind] == [
         "printed_period",

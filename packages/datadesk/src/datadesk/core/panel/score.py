@@ -14,7 +14,14 @@ from re import compile
 
 from checkedtables.records import CellReading, CorrectedReading, UntestedReading
 from checkedtables.refs import Sha256
-from datadesk.core.panel.cells import Half, ScoreCell, Stratum, column_of, record_reads
+from datadesk.core.panel.cells import (
+    BatchCell,
+    Half,
+    ScoreCell,
+    Stratum,
+    column_of,
+    record_reads,
+)
 from datadesk.core.panel.clauses import SECTION, Rewritten
 from datadesk.core.panel.ink import NO_INK_READ, VOTERS, number_in, render_votes
 from datadesk.core.panel.reads import MODELS, RUNS, CellName, PanelCell, Reader
@@ -22,12 +29,14 @@ from datadesk.core.panel.rule import (
     AgreedReads,
     Candidate,
     CellReads,
+    Chosen,
     Decided,
     Decision,
     Grade,
     InkUse,
     Machine,
     ModelRun,
+    NoCandidate,
     Source,
     Thresholds,
     candidates,
@@ -41,9 +50,12 @@ from datadesk.core.panel.rule import (
 from datadesk.core.records import RepoRecords
 from datadesk.core.tables.catalog import entry
 
+ASKED_ONCE = (AgreedReads.MODELS_OCR, AgreedReads.MODELS)
 SETTINGS = tuple(
     Thresholds(agreed, reports, ink)
-    for agreed, reports, ink in product(AgreedReads, (2, 1), InkUse)
+    for agreed, reports, ink in product(
+        (AgreedReads.ALL, AgreedReads.MODELS_INK, *ASKED_ONCE), (2, 1), InkUse
+    )
 )
 PAIRS = ("68", "56", "89", "08", "38")
 
@@ -89,9 +101,24 @@ class Tally:
     agreed: int
 
 
-def score_decision(each: ReadCell, thresholds: Thresholds) -> Decision:
+def score_decision(each: ReadCell, thresholds: Thresholds) -> Decided | NoCandidate:
     """Decide a scored cell from its reads and the other reports, with no result of a check."""
     return _decided(each, _found(each, thresholds.ink), thresholds)
+
+
+def of_fy2008(cells: Sequence[ReadCell]) -> tuple[ReadCell, ...]:
+    """Return the scored cells of the scans of FY2008, whatever their stratum.
+
+    The strata named for that year give the scans. A `misread` cell can be of any scan.
+    """
+    scans = fy2008_scans([each.score for each in cells])
+    return tuple(each for each in cells if each.score.edition in scans)
+
+
+def fy2008_scans(drawn: Iterable[ScoreCell]) -> tuple[str, ...]:
+    """Return the ids of the editions of the strata that are named for FY2008, sorted."""
+    named = (Stratum.NUMBER_FY2008, Stratum.DIGIT_FY2008)
+    return tuple(sorted({each.edition for each in drawn if each.stratum in named}))
 
 
 def _found(each: ReadCell, ink: InkUse) -> tuple[Candidate, ...]:
@@ -99,7 +126,9 @@ def _found(each: ReadCell, ink: InkUse) -> tuple[Candidate, ...]:
     return candidates(glyphs_of(cell, each.reads, ink), column_of(cell.name))
 
 
-def _decided(each: ReadCell, found: Sequence[Candidate], thresholds: Thresholds) -> Decision:
+def _decided(
+    each: ReadCell, found: Sequence[Candidate], thresholds: Thresholds
+) -> Decided | NoCandidate:
     unsummed = dict.fromkeys(found, ())
     return decide(each.score.cell, each.reads, unsummed, each.score.other_reports, thresholds)
 
@@ -126,13 +155,31 @@ def choose_thresholds(cells: Sequence[ReadCell]) -> Thresholds:
     """Pick the setting of the rule from the setting half alone.
 
     It has the fewest wrong `agreed` cells, then the most cells whose candidates hold the proven
-    value, then the most `agreed` cells. The strictest of those that tie comes first in `SETTINGS`.
+    value, then the most `agreed` cells. Of those that tie, the one whose classifier leaves the most
+    digits open comes first, since a sum can only choose among what a read allows. The strictest of
+    those that still tie comes first in `SETTINGS`.
+
+    The pick is one of `ASKED_ONCE`. The other choices of reads ask the classifier for its read, and
+    the rule already asks it for its consent at every setting (decision 58).
     """
     return _picked(tally_settings(cells)).thresholds
 
 
 def _picked(tallies: Sequence[Tally]) -> Tally:
-    return min(tallies, key=lambda each: (each.wrong, -each.holding, -each.agreed))
+    return _best([each for each in tallies if each.thresholds.agreed_reads in ASKED_ONCE])
+
+
+def _best(tallies: Sequence[Tally]) -> Tally:
+    widest = tuple(reversed(InkUse))
+    return min(
+        tallies,
+        key=lambda each: (
+            each.wrong,
+            -each.holding,
+            -each.agreed,
+            widest.index(each.thresholds.ink),
+        ),
+    )
 
 
 def _half(cells: Iterable[ReadCell], half: Half) -> list[ReadCell]:
@@ -207,7 +254,7 @@ def owner_readings(records: RepoRecords) -> tuple[CellReading, ...]:
 
 @dataclass(frozen=True, slots=True)
 class GradeCount:
-    """What the rule gives the cells of one grade, on the half of the score cells that scores it.
+    """What the rule gives the cells of one grade, among cells whose value a sum proves.
 
     Attributes
     ----------
@@ -226,11 +273,32 @@ class GradeCount:
 
 def count_grade(cells: Sequence[ReadCell], pick: Thresholds, grade: Grade) -> GradeCount:
     """Count what the rule gives the scoring half of `cells` that it grades `grade`."""
-    own = _graded(cells, pick, grade)
+    return _counted([(each.score.value, own) for each, own in _graded(cells, pick, grade)])
+
+
+def count_without_sums(
+    proven: Iterable[tuple[BatchCell, Decimal, CellReads]], pick: Thresholds
+) -> GradeCount:
+    """Count the cells that a sum proves and that are `uncertain` when no sum is given.
+
+    Each cell of a batch comes with the value of its `proven` record and its reads, and is decided
+    as a scored cell is: its other reports count, and no result does. The proven value is one that
+    the rule chose among those reads, so the candidates always hold it.
+    """
+    decided = []
+    for each, value, reads in proven:
+        found = candidates(glyphs_of(each.cell, reads, pick.ink), column_of(each.cell.name))
+        own = decide(each.cell, reads, dict.fromkeys(found, ()), each.other_reports, pick)
+        if isinstance(own, Decided) and own.grade is Grade.UNCERTAIN:
+            decided.append((value, own))
+    return _counted(decided)
+
+
+def _counted(own: Sequence[tuple[Decimal, Decided]]) -> GradeCount:
     return GradeCount(
         len(own),
-        _right(own),
-        sum(each.holds(one.candidate for one in decision.ranked) for each, decision in own),
+        sum(decision.value == value for value, decision in own),
+        sum(value in {one.candidate.value for one in decision.ranked} for value, decision in own),
     )
 
 
@@ -252,8 +320,8 @@ def _right(own: _Graded) -> int:
 def tell_share(count: GradeCount) -> str:
     """Say how many uncertain cells take the proven value and how many allow it.
 
-    The page and the release's note both say it. It counts scored cells, whose value no sum ranked,
-    and it is no error rate of a release.
+    The page says it of every scan and the release's note of the scans of FY2008. It counts scored
+    cells, whose value no sum ranked, and it is no error rate of a release.
     """
     share = "no share"
     if count.cells:
@@ -283,12 +351,20 @@ def score_page(
         The records, which hold the readings the owner signed and his answers.
     rewritten : Sequence[Rewritten]
         Each clause of the panel reading that the piece rewrote.
+
+    Raises
+    ------
+    ValueError
+        When a joint choice changed a cell of the batch, since the page has no words for one.
     """
     tallies = tally_settings(cells)
     pick = _picked(tallies).thresholds
     scored = _half(cells, Half.SCORE)
     answers = _answers(scored, pick)
     uncertain = _graded(cells, pick, Grade.UNCERTAIN)
+    first = [own for own in batch if not isinstance(own, Chosen)]
+    if len(first) < len(batch):
+        raise ValueError("a joint choice changed a cell of the first batch")
     return _text(
         "# The score of the panel rule",
         f"{len(MODELS)} models and a digit classifier each read an image of a scanned cell, and the"
@@ -305,10 +381,11 @@ def score_page(
             uncertain,
         ),
         _pairs(scored, answers),
+        _where_models_agree(cells),
         _same_wrong(cells),
-        _left_open(cells, scored, batch, pick),
+        _left_open(cells, scored, first, pick),
         _signed(cells, owner_readings(records), pick),
-        _first_batch(batch, records, uncertain),
+        _first_batch(first, records, uncertain),
         _clauses(rewritten),
         "## The question",
         "Do you approve the panel rule and its thresholds as this page gives them?\n",
@@ -318,8 +395,7 @@ def score_page(
 def _sample(drawn: Sequence[ScoreCell]) -> str:
     tables = sorted({_table_of(each.cell.name) for each in drawn})
     editions = sorted({each.edition for each in drawn})
-    first = (Stratum.NUMBER_FY2008, Stratum.DIGIT_FY2008)
-    named = sorted({each.edition for each in drawn if each.stratum in first})
+    named = fy2008_scans(drawn)
     places = Counter((each.edition, _table_of(each.cell.name)) for each in drawn)
     halves = Counter((each.stratum, each.half) for each in drawn)
     split = [(f"`{own}`", *(halves[own, half] for half in Half)) for own in Stratum]
@@ -333,8 +409,8 @@ def _sample(drawn: Sequence[ScoreCell]) -> str:
         "The cells were chosen because they are hard and a sum proves them. They are not a random"
         " sample, so no count here is a rate for all scanned cells. They were split into two halves"
         " before any model read one.",
-        _table(("Group", *_HALVES), [*split, total]),
-        _table(
+        markdown_table(("Group", *_HALVES), [*split, total]),
+        markdown_table(
             ("Edition", *(f"`{table}`" for table in tables)),
             [(f"`{own}`", *(places[own, table] for table in tables)) for own in editions],
         ),
@@ -349,26 +425,32 @@ def _thresholds(tallies: Sequence[Tally], cells: Sequence[ReadCell]) -> str:
         "## The thresholds",
         "The rule grades a cell `agreed` when it is not `proven`, one candidate alone has support"
         " and no sum that reads the cell fails with it. A candidate has support when enough other"
-        " reports print it, or when every read that the setting asks gives it. A cell that is"
-        " neither `agreed` nor `proven` is `uncertain` when it has a candidate. A cell with no"
-        " candidate stays blank and has no grade.",
+        " reports print it, or when every read that the setting asks gives it. A value that the"
+        " reads support and too few reports print also needs the classifier's consent, which it has"
+        " when the classifier's best digits give the same value. Without the consent the cell keeps"
+        " the value and is `uncertain`. A cell that is neither `agreed` nor `proven` is `uncertain`"
+        " when it has a candidate. A cell with no candidate stays blank and has no grade.",
         f"Each of the {len(tallies)} settings ran on the first half of the cells. The tables by"
         " reader, by grade and by pair of digits leave that half out. The pick has the fewest wrong"
         " `agreed` cells, then the most cells whose candidates hold the proven value, then the most"
-        " `agreed` cells, and then it is the strictest. The table lists the settings from the"
-        f" strictest. The pick is `{pick.agreed_reads}` for the reads, {pick.reports} for the"
-        f" reports and `{pick.ink}` for the classifier. With it {own.wrong} of {own.agreed}"
+        " `agreed` cells. On a tie the setting whose classifier leaves the most digits open comes"
+        " first, since a sum can only choose among what a read allows, and then the strictest. The"
+        " table lists the settings from the strictest."
+        f" The pick is {_setting(pick)}. With it {own.wrong} of {own.agreed}"
         f" `agreed` cells are wrong, and the candidates of {own.holding} cells hold the proven"
         " value.",
         "- **Reads.** `models` asks every read of each model to give the value with no digit left"
-        " open. `models_ocr` asks OCR too, `models_ink` the classifier, and `all` both.\n"
+        " open. `models_ocr` asks OCR too, `models_ink` the classifier, and `all` both. The consent"
+        " asks the classifier at every setting, so `models_ink` and `all` ask it twice, and the"
+        " pick passes over them.\n"
         "- **Reports.** This many other reports must print the value, where the reads do not agree"
         " on it.\n"
-        "- **Classifier.** At `rank` it only ranks the candidates of an uncertain cell, so where"
-        " the setting asks for its read, no cell is `agreed` by reads. At `best` its best digits"
+        "- **Classifier.** At `rank` it only ranks the candidates of an uncertain cell and gives"
+        " its consent, so where the setting asks for its read, no cell is `agreed` by reads. At"
+        " `best` its best digits"
         f" are one more read. At {_coded(opening)} that read also stays open to each other digit"
         f" with that many of its {VOTERS} votes.",
-        _table(
+        markdown_table(
             ("Reads", "Reports", "Classifier", "Wrong `agreed`", "Hold the value", "`agreed`", ""),
             [
                 (
@@ -378,9 +460,11 @@ def _thresholds(tallies: Sequence[Tally], cells: Sequence[ReadCell]) -> str:
                 for each in tallies
             ],
         ),
+        *_passed_over(tallies, own, cells),
         "This table gives the second half at each choice of reads, from the strictest, with the"
-        " picked reports and classifier. The pick was made without that half. A stricter choice can"
-        " leave fewer wrong `agreed` values and more wrong values among the uncertain ones.",
+        " picked reports and classifier. No count of that half goes into the pick. A stricter"
+        " choice can leave fewer wrong `agreed` values and more wrong values among the uncertain"
+        " ones.",
         _by_reads(cells, pick),
         "The rule changed once after a first score of these cells, and the owner said yes to both"
         " changes. The classifier now ranks the candidates of an uncertain cell before the models"
@@ -388,12 +472,45 @@ def _thresholds(tallies: Sequence[Tally], cells: Sequence[ReadCell]) -> str:
         " comma in a column of whole numbers, and cells of both halves showed the need. The second"
         " half had been counted under the earlier rule. No setting was picked from it. The notes of"
         " the build under `docs/deviations/` give the counts.",
+        "The rule changed a second time after the owner had approved it. A tie now goes to the"
+        " setting whose classifier leaves the most digits open, and a value that the reads agree on"
+        " now needs the classifier's consent. Both changes, and the way of picking that goes with"
+        " them, were chosen after the reads of these cells and of the second and third batches had"
+        " been seen. So neither half is an untouched check any more. The owner said yes to both"
+        " changes and was then asked about the settings that the pick passes over.",
+    )
+
+
+def _setting(own: Thresholds) -> str:
+    return (
+        f"`{own.agreed_reads}` for the reads, {own.reports} for the reports and `{own.ink}` for the"
+        " classifier"
+    )
+
+
+def _passed_over(
+    tallies: Sequence[Tally], own: Tally, cells: Sequence[ReadCell]
+) -> tuple[str, ...]:
+    """Say which setting the pick would be if it passed over none, when that is another one."""
+    other = _best(tallies)
+    if other is own:
+        return ()
+    ours, theirs = (
+        sum(count_grade(cells, each.thresholds, grade).right for grade in Grade)
+        for each in (own, other)
+    )
+    return (
+        "The way of picking changed too, after the results had been seen. If the pick passed over"
+        f" no setting, another would have been picked: {_setting(other.thresholds)}, with"
+        f" {other.agreed} `agreed` cells against {own.agreed}. On the second half it gives {theirs}"
+        f" of the {len(_half(cells, Half.SCORE))} cells the proven value, and the pick {ours}. It"
+        " was passed over after both counts had been seen.",
     )
 
 
 def _by_reads(cells: Sequence[ReadCell], pick: Thresholds) -> str:
     rows = []
-    for reads in AgreedReads:
+    for reads in dict.fromkeys(each.agreed_reads for each in SETTINGS):
         setting = replace(pick, agreed_reads=reads)
         agreed = count_grade(cells, setting, Grade.AGREED)
         unsure = count_grade(cells, setting, Grade.UNCERTAIN)
@@ -403,7 +520,7 @@ def _by_reads(cells: Sequence[ReadCell], pick: Thresholds) -> str:
                 *(unsure.cells, unsure.cells - unsure.right, agreed.right + unsure.right),
             )
         )
-    return _table(
+    return markdown_table(
         ("Reads", "`agreed`", "Wrong `agreed`", "`uncertain`", "Wrong `uncertain`", "Right in all"),
         rows,
     )
@@ -425,7 +542,9 @@ def _readers(scored: Sequence[ReadCell], answers: _Answers) -> str:
         "A reader is asked to read what is inside the box that OCR drew round the cell. So no"
         " reader is asked for a digit that OCR left out of the box, and no count here shows how"
         " often that happens.",
-        _table(("", *_MARKS), [(name, *_marks(scored, own)) for name, own in answers.items()]),
+        markdown_table(
+            ("", *_MARKS), [(name, *_marks(scored, own)) for name, own in answers.items()]
+        ),
     )
 
 
@@ -447,7 +566,7 @@ def _grades(scored: int, counts: Mapping[Grade, GradeCount], uncertain: _Graded)
     ]
     return _text(
         "## The rule by grade",
-        _table(
+        markdown_table(
             ("Grade", "Cells", "The value is right", "The candidates hold the proven value"),
             [
                 *(
@@ -457,9 +576,10 @@ def _grades(scored: int, counts: Mapping[Grade, GradeCount], uncertain: _Graded)
                 ("no candidate, so blank", blank, 0, 0),
             ],
         ),
-        f"{tell_share(counts[Grade.UNCERTAIN])} The value of an uncertain cell is the candidate"
-        f" that ranks first. In {len(by_ink)} of the {len(uncertain)} cells it is the value that"
-        " the classifier's best digits give, and"
+        f"{tell_share(counts[Grade.UNCERTAIN])} The value of an uncertain cell is the one that its"
+        " reads agree on, where only the classifier's consent is missing, and otherwise the"
+        f" candidate that ranks first. In {len(by_ink)} of the {len(uncertain)} cells it is the"
+        " value that the classifier's best digits give, and"
         f" {_right(by_ink)} of those {len(by_ink)} are right.",
         "These cells were ranked with no sum, since their sums were kept from the rule. A released"
         " uncertain cell is ranked by its sums first, so its share is not measured here. No cell"
@@ -479,7 +599,7 @@ def _pairs(scored: Sequence[ReadCell], answers: _Answers) -> str:
         " joins to them, out of every digit compared. The last counts the digits that were not"
         " compared, since the reader gave no value, left a digit open or gave another number of"
         " digits. The rule's row takes its value whatever the grade.",
-        _table(
+        markdown_table(
             ("", *named, "Any other pair", "Not compared"),
             [(name, *_swaps(scored, own)) for name, own in answers.items()],
         ),
@@ -505,6 +625,43 @@ def _swaps(cells: Sequence[ReadCell], answers: Sequence[_Answer]) -> tuple[str, 
     return (*pairs, f"{others} of {len(compared)}", str(left))
 
 
+def _where_models_agree(cells: Sequence[ReadCell]) -> str:
+    """Tell how often the classifier gives the value of every model read, and which are wrong."""
+    scans = fy2008_scans(each.score for each in cells)
+    counts: Counter[tuple[bool, str]] = Counter()
+    wrong: Counter[tuple[bool, str]] = Counter()
+    for each in cells:
+        runs = [_read_answer(each, run, InkUse.RANK).value for run in each.reads.models]
+        if None in runs or len(set(runs)) > 1:
+            continue
+        best = _read_answer(each, Machine.INK, InkUse.BEST).value
+        if best is None:
+            gives = "gives none"
+        elif best == runs[0]:
+            gives = "gives it too"
+        else:
+            gives = "gives another value"
+        place = each.score.edition in scans, gives
+        counts[place] += 1
+        wrong[place] += runs[0] != each.score.value
+    named = {True: _coded(scans) or "no scan", False: "the later scans"}
+    return _text(
+        "## Where every read of every model agrees",
+        f"In {counts.total()} of the {len(cells)} cells of both halves every read of every model"
+        " gives one same value with no digit left open. This table tells what the classifier's best"
+        " digits give there. It has no consent to give where it gives another value or none. The"
+        " last column counts the cells where the value of the models is not the proven one.",
+        markdown_table(
+            ("Scans", "The classifier", "Cells", "The models are wrong"),
+            [
+                (name, gives, counts[place, gives], wrong[place, gives])
+                for place, name in named.items()
+                for gives in ("gives it too", "gives another value", "gives none")
+            ],
+        ),
+    )
+
+
 def _same_wrong(cells: Sequence[ReadCell]) -> str:
     rows = []
     for each in cells:
@@ -523,14 +680,14 @@ def _same_wrong(cells: Sequence[ReadCell]) -> str:
         f"In {misled} of the {len(cells)} cells of both halves every model gave one same wrong"
         " value, in one of its reads or more, with no digit left open. The classifier's votes stand"
         " glyph by glyph.",
-        *([_table(header, rows)] if rows else []),
+        *([markdown_table(header, rows)] if rows else []),
     )
 
 
 def _left_open(
     cells: Sequence[ReadCell],
     scored: Sequence[ReadCell],
-    batch: Sequence[Decision],
+    batch: Sequence[Decided | NoCandidate],
     pick: Thresholds,
 ) -> str:
     differ = {
@@ -558,10 +715,12 @@ def _left_open(
         "### The third reader and the number of reads",
         f"The readers are {_coded(MODELS.values())}, and each reads every cell {len(RUNS)} times."
         " This table counts the cells of both halves where the reads of a model differ.",
-        _table(("Model", "Cells"), [(MODELS[reader], own) for reader, own in differ.items()]),
+        markdown_table(
+            ("Model", "Cells"), [(MODELS[reader], own) for reader, own in differ.items()]
+        ),
         "This table scores the rule on the second half at the picked thresholds, from every read"
         " and from the first read of each model alone.",
-        _table(
+        markdown_table(
             ("", *_MARKS),
             [
                 (name, *_marks(own, [_rule_answer(each, pick) for each in own]))
@@ -572,7 +731,7 @@ def _left_open(
         "A model's own mark does, and so does the classifier where the setting lets it. This table"
         " counts the cells with no proven value among their candidates, at each setting of the"
         " classifier.",
-        _table(("Classifier", *_HALVES), lacking),
+        markdown_table(("Classifier", *_HALVES), lacking),
         "### A sum that fails with every candidate",
         "The rule writes no acknowledgment, so a `BLOCK` sum that fails with a cell's value holds"
         f" its edition. In the first batch such sums read {len(failing)} cells.",
@@ -601,11 +760,13 @@ def _signed(cells: Sequence[ReadCell], signed: Sequence[CellReading], pick: Thre
         f" among the scored cells, and not the other {len(signed) - len(again)}. The rule, with no"
         f" sum, gives {len(differ)} of the {len(again)} another value than his, or none. A"
         " difference changes nothing in the release.",
-        *([_table(("Cell", "His reading", "The rule", "Grade"), differ)] if differ else []),
+        *([markdown_table(("Cell", "His reading", "The rule", "Grade"), differ)] if differ else []),
     )
 
 
-def _first_batch(batch: Sequence[Decision], records: RepoRecords, uncertain: _Graded) -> str:
+def _first_batch(
+    batch: Sequence[Decided | NoCandidate], records: RepoRecords, uncertain: _Graded
+) -> str:
     files = {(own.cell.name.doc_sha256, _table_of(own.cell.name)) for own in batch}
     asked = dict.fromkeys(
         found.group("day", "question", "answer")
@@ -645,13 +806,13 @@ def _first_batch(batch: Sequence[Decision], records: RepoRecords, uncertain: _Gr
             )
         else:
             said.append(
-                "No `BLOCK` sum fails with the value. After his yes the release would publish"
+                "No `BLOCK` sum fails with the value. With his yes a release would publish"
                 f" {own.value}, graded `{own.grade}`."
             )
     return _text(
         "## The first batch",
         f"The rule decides {len(batch)} cells first, with their sums and at the picked thresholds."
-        " Each is blank today in an edition that passes its gate.",
+        " Each was blank when the batch was drawn, in an edition that passes its gate.",
         *said,
     )
 
@@ -668,7 +829,7 @@ def _pair_between(own: Decided) -> str | None:
     return apart[0] if len(apart) == 1 and apart[0].isdigit() else None
 
 
-def _edition(own: Decision) -> tuple[Sha256, str]:
+def _edition(own: Decided | NoCandidate) -> tuple[Sha256, str]:
     """Name the edition whose gate holds a cell by its file and its table's dataset."""
     return own.cell.name.doc_sha256, entry(_table_of(own.cell.name)).dataset
 
@@ -709,6 +870,7 @@ def _text(*parts: str) -> str:
     return "\n\n".join(parts)
 
 
-def _table(header: Sequence[str], rows: Sequence[Sequence[object]]) -> str:
+def markdown_table(header: Sequence[str], rows: Sequence[Sequence[object]]) -> str:
+    """Return a table of a page in Markdown, a line for each of `rows` under its header."""
     text = [f"| {' | '.join(str(each) for each in line)} |" for line in (header, *rows)]
     return "\n".join((text[0], f"|{'---|' * len(header)}", *text[1:]))

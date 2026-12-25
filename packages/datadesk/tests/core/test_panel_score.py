@@ -41,8 +41,10 @@ from datadesk.core.panel.score import (
     SETTINGS,
     ReadCell,
     choose_thresholds,
+    of_fy2008,
     score_decision,
     score_page,
+    tally_settings,
 )
 from datadesk.core.records import RecordsFile, RepoRecords
 
@@ -70,6 +72,11 @@ def one(
     return ReadCell(drawn, reads(texts, votes))
 
 
+def place_of(each: ReadCell, at: int) -> PanelCell:
+    name = replace(each.score.cell.name, row_key=f"grid=revenue|line=l{at}")
+    return replace(each.score.cell, name=name)
+
+
 def reads(texts: Sequence[str], votes: str = "none") -> CellReads:
     every = [*texts] * (len(RUNS_OF_ALL) // len(texts))
     return CellReads(dict(zip(RUNS_OF_ALL, every, strict=True)), parse_votes(votes))
@@ -82,62 +89,93 @@ SPLIT = ("6", "6", "6", "5", "5", "5")
 NOTHING = ("blank",)
 
 
+TWO_SAY_8 = [("e1", "8"), ("e2", "8")]
+
+
 @pytest.mark.parametrize(
     ("cells", "pick"),
     [
-        pytest.param([to_set("6", NOTHING)], ("all", 2, "rank"), id="every_setting_ties"),
-        pytest.param([to_set("6", ["6"], seen="8")], ("models", 2, "rank"), id="the_models_agree"),
-        pytest.param([to_set("6", ["6"], seen="6")], ("models_ocr", 2, "rank"), id="and_ocr"),
+        pytest.param([to_set("6", NOTHING)], ("models_ocr", 2, "open_2"), id="every_setting_ties"),
         pytest.param(
             [to_set("6", ["6"], seen="8", votes="6:9")],
-            ("models_ink", 2, "best"),
-            id="and_the_classifier",
+            ("models", 2, "open_2"),
+            id="the_models_agree",
         ),
         pytest.param(
-            [to_set("6", ["6"], seen="6", votes="6:9")], ("all", 2, "best"), id="and_both"
+            [to_set("6", ["6"], seen="6", votes="6:9")],
+            ("models_ocr", 2, "open_2"),
+            id="and_ocr",
         ),
         pytest.param(
-            [to_set("6", SPLIT, reports=[("e1", "6")])], ("all", 1, "rank"), id="one_report"
+            [to_set("6", ["6"], seen="8", votes="8:9")],
+            ("models_ocr", 2, "open_2"),
+            id="the_classifier_withholds_its_consent",
+        ),
+        pytest.param(
+            [to_set("6", SPLIT, reports=[("e1", "6")])],
+            ("models_ocr", 1, "open_2"),
+            id="one_report",
         ),
         pytest.param(
             [to_set("6", SPLIT, reports=[("e1", "6"), ("e2", "6")])],
-            ("all", 2, "rank"),
+            ("models_ocr", 2, "open_2"),
             id="two_reports",
         ),
         pytest.param(
             [to_set("6", NOTHING, seen="1", votes="1:6,6:3")],
-            ("all", 2, "open_3"),
+            ("models_ocr", 2, "open_2"),
             id="a_second_digit_with_three_votes",
         ),
         pytest.param(
-            [to_set("6", NOTHING, seen="1", votes="1:7,6:2")],
-            ("all", 2, "open_2"),
-            id="a_second_digit_with_two_votes",
+            [to_set("6", ["6"], seen="6", votes="6:7,8:2", reports=TWO_SAY_8)],
+            ("models_ocr", 2, "open_3"),
+            id="a_second_digit_with_two_votes_takes_a_grade",
+        ),
+        pytest.param(
+            [to_set("6", ["6"], seen="6", votes="6:6,8:3", reports=TWO_SAY_8)],
+            ("models_ocr", 2, "best"),
+            id="a_second_digit_with_three_votes_takes_a_grade",
         ),
     ],
 )
-def test_a_tie_of_settings_takes_the_strictest(
+def test_a_tie_of_settings_takes_the_widest_classifier_and_then_the_strictest(
     cells: list[ReadCell], pick: tuple[str, int, str]
 ) -> None:
     assert choose_thresholds(cells) == Thresholds(AgreedReads(pick[0]), pick[1], InkUse(pick[2]))
 
 
 def test_the_pick_has_the_fewest_wrong_then_the_most_held_then_the_most_agreed() -> None:
-    right = to_set("6", ["6"], seen="8")
-    wrong = to_set("6", ["8"], seen="5")
+    right = to_set("6", ["6"], seen="8", votes="6:9")
+    wrong = to_set("6", ["8"], seen="5", votes="8:9")
     assert choose_thresholds([right, right]).agreed_reads is AgreedReads.MODELS
-    assert choose_thresholds([right, right, wrong]).agreed_reads is AgreedReads.ALL
-    two = [("e1", "8"), ("e2", "8")]
-    misled = to_set("7", SPLIT, seen="1", votes="8:9", reports=two)
+    assert choose_thresholds([right, right, wrong]).agreed_reads is AgreedReads.MODELS_OCR
+    misled = to_set("7", SPLIT, seen="1", votes="8:9", reports=TWO_SAY_8)
     helped = to_set("6", NOTHING, seen="1", votes="6:9")
-    assert choose_thresholds([helped]) == Thresholds(AgreedReads.ALL, 2, InkUse.BEST)
-    assert choose_thresholds([helped, misled]) == Thresholds(AgreedReads.ALL, 2, InkUse.RANK)
-    contested = to_set("6", ["6"], seen="6", votes="6:6,8:3", reports=two)
+    strictest = partial(Thresholds, AgreedReads.MODELS_OCR, 2)
+    assert choose_thresholds([helped]) == strictest(InkUse.OPEN_2)
+    assert choose_thresholds([helped, misled]) == strictest(InkUse.RANK)
+    contested = to_set("6", ["6"], seen="6", votes="6:6,8:3", reports=TWO_SAY_8)
     opened = to_set("7", ("1", "1", "1", "2", "2", "2"), seen="1", votes="1:6,7:3")
-    assert choose_thresholds([contested]) == Thresholds(AgreedReads.ALL, 2, InkUse.BEST)
-    assert choose_thresholds([contested, opened]) == Thresholds(
-        AgreedReads.MODELS_OCR, 2, InkUse.OPEN_3
+    assert choose_thresholds([contested]) == strictest(InkUse.BEST)
+    assert choose_thresholds([contested, opened]) == strictest(InkUse.OPEN_2)
+
+
+TWO_SAY_6 = [("e1", "6"), ("e2", "6")]
+PASSED_OVER = to_set(
+    "5", ["6"], seen="6", votes="6:5,5:4", reports=[("e1", "5"), ("e2", "5")], place=4
+)
+
+
+def test_the_pick_passes_over_the_reads_that_ask_the_classifier_twice() -> None:
+    agreed = {each.thresholds: each.agreed for each in tally_settings([PASSED_OVER])}
+    assert agreed.keys() == set(SETTINGS)
+    asked_twice = Thresholds(AgreedReads.MODELS_INK, 2, InkUse.OPEN_3)
+    assert (agreed[asked_twice], agreed[replace(asked_twice, agreed_reads=AgreedReads.MODELS)]) == (
+        1,
+        0,
     )
+    pick = choose_thresholds([PASSED_OVER])
+    assert pick == Thresholds(AgreedReads.MODELS_OCR, 2, InkUse.OPEN_2)
 
 
 def test_each_of_the_settings_is_tried_once() -> None:
@@ -191,8 +229,8 @@ def row(page: str, heading: str, *opening: str) -> list[str]:
 
 
 MADE_UP = [
-    to_set("6", ["6"], seen="8", place=1),
-    to_set("6", ["6"], seen="8", place=2),
+    to_set("6", ["6"], seen="8", votes="6:9", place=1),
+    to_set("6", ["6"], seen="8", votes="6:9", place=2),
     to_set("6", ["[68]"], seen="8", place=3),
     one(Half.SCORE, "23.6", ["23.6"], seen="23.8", votes="2:9|3:9|6:5,8:4", place=11),
     one(Half.SCORE, "23.6", ["23.8"], seen="23.6", votes="2:9|3:9|8:5,6:4", place=12),
@@ -228,9 +266,10 @@ def page_of(
 
 
 def test_the_page_gives_the_pick_and_the_counts_behind_it() -> None:
-    assert choose_thresholds(MADE_UP) == Thresholds(AgreedReads.MODELS, 2, InkUse.RANK)
+    assert choose_thresholds(MADE_UP) == Thresholds(AgreedReads.MODELS, 2, InkUse.OPEN_2)
     page = page_of()
-    assert row(page, "The thresholds", "models", "2", "rank") == ["0", "3", "2", "picked"]
+    assert row(page, "The thresholds", "models", "2", "open_2") == ["0", "3", "2", "picked"]
+    assert row(page, "The thresholds", "models", "2", "open_3") == ["0", "3", "2", ""]
     assert row(page, "The thresholds", "all", "2", "rank") == ["0", "3", "0", ""]
     assert sum(line.count("|") == 8 for line in lines_of(page, "The thresholds")) == 34
 
@@ -243,10 +282,10 @@ def test_the_page_scores_each_choice_of_reads_on_the_scoring_half() -> None:
         ]
     )
     thresholds = "The thresholds"
-    assert row(page, thresholds, "`models`") == ["4", "1", "3", "2", "4"]
+    assert row(page, thresholds, "`models`") == ["3", "1", "4", "2", "4"]
     assert row(page, thresholds, "`models_ocr`") == ["1", "0", "6", "4", "3"]
-    assert row(page, thresholds, "`models_ink`") == ["0", "0", "7", "4", "3"]
-    assert row(page, thresholds, "`all`") == ["0", "0", "7", "4", "3"]
+    assert row(page, thresholds, "`models_ink`") == ["1", "0", "6", "4", "3"]
+    assert row(page, thresholds, "`all`") == ["1", "0", "6", "4", "3"]
 
 
 def test_the_page_gives_a_cell_with_no_candidate_no_grade() -> None:
@@ -261,6 +300,60 @@ def test_the_page_says_that_the_rule_changed_after_a_first_score() -> None:
     assert "The second half had been counted under the earlier rule" in told
 
 
+def test_the_page_says_that_the_rule_changed_a_second_time() -> None:
+    told = " ".join(lines_of(page_of(), "The thresholds"))
+    assert "The rule changed a second time" in told
+    assert (
+        "after the reads of these cells and of the second and third batches had been seen" in told
+    )
+    assert "neither half is an untouched check any more" in told
+
+
+def test_the_page_counts_the_setting_that_the_pick_passes_over() -> None:
+    more = one(Half.SCORE, "6", ["6"], seen="8", votes="8:9", place=21)
+    twice = replace(PASSED_OVER, score=replace(PASSED_OVER.score, cell=place_of(PASSED_OVER, 5)))
+    closed_at_three = to_set("6", ["6"], seen="8", votes="6:7,8:2", place=6)
+    page = page_of(extra=[PASSED_OVER, twice, closed_at_three, more])
+    told = " ".join(lines_of(page, "The thresholds"))
+    assert row(page, "The thresholds", "models_ink", "2", "open_3") == ["0", "6", "5", ""]
+    assert row(page, "The thresholds", "models", "2", "open_2") == ["0", "6", "3", "picked"]
+    assert (
+        "would have been picked: `models_ink` for the reads, 2 for the reports and `open_3` for the"
+        " classifier, with 5 `agreed` cells against 3." in told
+    )
+    assert "On the second half it gives 2 of the 7 cells the proven value, and the pick 3." in told
+    assert "passed over after both counts had been seen" in told
+    assert "would have been picked" not in page_of(extra=[closed_at_three])
+
+
+def fy2008(cell: ReadCell, edition: str = "qcmr:2007-09-30:none") -> ReadCell:
+    return replace(cell, score=replace(cell.score, stratum=Stratum.NUMBER_FY2008, edition=edition))
+
+
+def test_the_page_tells_what_the_classifier_reads_where_every_model_read_agrees() -> None:
+    q2 = "qcmr:2007-12-31:none"
+    misread = fy2008(one(Half.SET, "6", ["8"], seen="8", votes="8:9", place=33), q2)
+    page = page_of(
+        extra=[
+            fy2008(one(Half.SET, "6", ["6"], seen="6", votes="6:5,8:4", place=31)),
+            fy2008(one(Half.SCORE, "6", ["8"], seen="6", votes="6:9", place=32), q2),
+            replace(misread, score=replace(misread.score, stratum=Stratum.MISREAD)),
+            fy2008(one(Half.SCORE, "6", ["6"], seen="6", place=34)),
+            fy2008(one(Half.SCORE, "6", ["6", "8"], seen="6", votes="6:9", place=35)),
+        ]
+    )
+    heading = "Where every read of every model agrees"
+    scans = "`qcmr:2007-09-30:none` and `qcmr:2007-12-31:none`"
+    assert row(page, heading, scans, "gives it too") == ["2", "1"]
+    assert row(page, heading, scans, "gives another value") == ["1", "1"]
+    assert row(page, heading, scans, "gives none") == ["1", "0"]
+    later = "the later scans"
+    assert row(page, heading, later, "gives it too") == ["4", "1"]
+    assert row(page, heading, later, "gives another value") == ["0", "0"]
+    assert row(page, heading, later, "gives none") == ["0", "0"]
+    assert of_fy2008([MADE_UP[0], misread]) == (misread,)
+
+
 def test_the_page_scores_each_reader_and_the_rule_on_the_scoring_half() -> None:
     page = page_of()
     assert "OCR's row follows from how the cells were chosen" in " ".join(
@@ -273,24 +366,24 @@ def test_the_page_scores_each_reader_and_the_rule_on_the_scoring_half() -> None:
     assert row(page, readers, "OCR") == ["2", "2", "2"]
     assert row(page, readers, "the digit classifier, `best`") == ["2", "2", "2"]
     assert row(page, readers, "the digit classifier, `open_3`") == ["1", "4", "0"]
-    assert row(page, readers, "the rule") == ["2", "3", "1"]
+    assert row(page, readers, "the rule") == ["2", "4", "1"]
 
 
 def test_the_page_gives_each_grade_and_names_the_share_for_what_it_measures() -> None:
     page = page_of()
     grades = "The rule by grade"
     assert row(page, grades, "`agreed`") == ["2", "1", "2"]
-    assert row(page, grades, "`uncertain`") == ["3", "1", "1"]
+    assert row(page, grades, "`uncertain`") == ["3", "1", "2"]
     assert row(page, grades, "no candidate, so blank") == ["1", "0", "0"]
     told = " ".join(lines_of(page, grades))
-    assert "The candidates of 1 of the 3 uncertain cells hold the proven value (33.3%)" in told
+    assert "The candidates of 2 of the 3 uncertain cells hold the proven value (66.7%)" in told
     assert "ranked with no sum" in told
     assert "its share is not measured here" in told
     outranked = one(Half.SCORE, "8", ("6", "6", "6", "6", "6", "8"))
     page = page_of(extra=[outranked])
-    assert row(page, grades, "`uncertain`") == ["4", "1", "2"]
+    assert row(page, grades, "`uncertain`") == ["4", "1", "3"]
     told = " ".join(lines_of(page, grades))
-    assert "The candidates of 2 of the 4 uncertain cells hold the proven value (50.0%)" in told
+    assert "The candidates of 3 of the 4 uncertain cells hold the proven value (75.0%)" in told
 
 
 def test_the_page_says_how_often_an_uncertain_value_is_right() -> None:
@@ -311,7 +404,7 @@ def test_the_page_counts_the_uncertain_values_that_the_classifier_s_best_digits_
     page = page_of(
         extra=[
             one(Half.SCORE, "6", split, seen="8", votes="6:5,8:4", place=21),
-            one(Half.SCORE, "6", split, seen="8", votes="5:5,6:4", place=22),
+            one(Half.SCORE, "6", split, seen="8", votes="5:5,6:4", reports=TWO_SAY_6[:1], place=22),
         ]
     )
     told = " ".join(lines_of(page, grades))
@@ -345,15 +438,16 @@ def test_a_cell_with_two_wrong_values_from_every_model_is_one_cell_and_two_rows(
 
 
 def test_the_page_answers_the_four_open_things_with_the_run_s_counts() -> None:
-    page = page_of()
+    again = one(Half.SCORE, "8", ("6", "8", "6", "6", "6", "6"), seen="8", votes="6:9", place=21)
+    page = page_of(extra=[again])
     things = "What the design left open"
-    assert row(page, things, "gpt-6.3-astra") == ["1"]
+    assert row(page, things, "gpt-6.3-astra") == ["2"]
     assert row(page, things, "gpt-6.2-sol") == ["2"]
     assert row(page, things, "claude-opus-5-6") == ["1"]
-    assert row(page, things, "the rule, from every read") == ["2", "3", "1"]
-    assert row(page, things, "the rule, from the first read of each model") == ["2", "3", "2"]
-    assert row(page, things, "`rank`") == ["0 of 3", "3 of 6"]
-    assert row(page, things, "`open_3`") == ["0 of 3", "2 of 6"]
+    assert row(page, things, "the rule, from every read") == ["2", "5", "1"]
+    assert row(page, things, "the rule, from the first read of each model") == ["2", "5", "2"]
+    assert row(page, things, "`rank`") == ["0 of 3", "3 of 7"]
+    assert row(page, things, "`open_3`") == ["0 of 3", "2 of 7"]
 
 
 def signed(place: int, reading: str, page: int = 71) -> CorrectedReading:
@@ -390,7 +484,7 @@ def in_batch(
     value: str, *outcomes: tuple[str, Outcome, Severity], name: CellName = SALES_TAX
 ) -> Decision:
     cell = PanelCell(name, 71, BOX, value)
-    given = reads([value])
+    given = reads([value], "|".join(f"{digit}:9" for digit in value if digit.isdigit()))
     found = candidates(glyphs_of(cell, given, InkUse.RANK), column_of(cell.name))
     root = RowKey.of(line="root")
     table = TableId(CASH)

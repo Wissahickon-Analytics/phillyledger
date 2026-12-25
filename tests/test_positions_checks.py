@@ -1280,7 +1280,7 @@ def test_the_rest_of_the_records_file_of_fy2008_q2_is_as_it_was() -> None:
     assert sum(found.group(1) in forty for found in block.finditer(text)) == 40
     rest = block.sub(lambda found: "" if found.group(1) in forty else found.group(0), text)
     p1 = f'\ntable = "{TABLE}"\n'
-    others = re.compile(r"\n\[\[(?:note|reading|correction|untested)\]\]\n(?:\w+ = .*\n)+")
+    others = re.compile(r"\n\[\[(?:note|reading|correction|untested|panel)\]\]\n(?:\w+ = .*\n)+")
     rest = others.sub(lambda found: found.group(0) if p1 in found.group(0) else "", rest)
     named = re.compile(r'(\n\[\[(?:note|reading|correction)\]\]\n(?:\w+ = .*\n)*?)table = ".*"\n')
     rest = named.sub(r"\1", rest)

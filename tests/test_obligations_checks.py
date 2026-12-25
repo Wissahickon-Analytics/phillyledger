@@ -67,20 +67,12 @@ SCAN_ACKNOWLEDGED = {
     "2013-06-30": 3,
     "2013-12-31": 2,
 }
-# FY2008 Q2's scan blurs 0 with 6, 5 with 6 and 3 with 8 in these rows, so their reading is the
-# owner's call and each sum stays failing.
-SCAN_UNREAD = {
-    ("2007-12-31", "projection_vs_target", RowKey.of(dept="phl_finance_indemnities")),
-    ("2007-12-31", "ytd_variance", RowKey.of(dept="phl_dept_fleet_vehicle_lease_purchase")),
-    ("2007-12-31", "ytd_variance", RowKey.of(dept="phl_dept_public_property_space_rentals")),
-}
 
-# The sha256 of what `render_text` gives of the two gates that stop. FY2008 Q1's is as it was at
-# 12f0be8, and FY2008 Q2's is that text less the heading that a header note rereads. The plan of
-# each held gate changes its own.
-HELD_GATES = {
+# The sha256 of what `render_text` gives of two gates. FY2008 Q1's stops, and it is as it was at
+# 12f0be8. FY2008 Q2's passes with the records of docs/plans/panel-fy2008.md.
+FY2008_GATES = {
     "qcmr:2007-09-30:none": "e9ef6dbcad0e7d5ae9f97d096b43552a0d95607c87cf9e2cbeb14ac8e135eff4",
-    "qcmr:2007-12-31:none": "10cc85220ce851ef5d7fd60f006c025b8b60dbfdad69ce7076dcfaf240c72e14",
+    "qcmr:2007-12-31:none": "c9618848cb5515da77905aaf1befe7ca42b5ca8c2f9fdf0f879b4937789f7768",
 }
 
 
@@ -219,7 +211,7 @@ def scan_document(edition: str) -> ParsedDocument:
     return run_parse_job(job(edition), doc, parse_context(job(edition), repo()))
 
 
-def test_the_scans_of_table_o2_pass_with_their_acknowledgments_but_fy2008_q1_and_q2() -> None:
+def test_the_scans_of_table_o2_pass_with_their_acknowledgments_but_fy2008_q1() -> None:
     editions = {run.edition for run in SCANS}
     every = check_all([scan_document(edition) for edition in sorted(editions)], repo())
     each = {
@@ -239,23 +231,20 @@ def test_the_scans_of_table_o2_pass_with_their_acknowledgments_but_fy2008_q1_and
         for end, result in each.items()
         for failure in result.gate.blocking
     }
-    assert blocking == SCAN_UNREAD
-    assert sorted(end for end, result in each.items() if not result.gate.passed) == [
-        "2007-09-30",
-        "2007-12-31",
-    ]
+    assert blocking == set()
+    assert [end for end, result in each.items() if not result.gate.passed] == ["2007-09-30"]
     files = {file.stem for file in repo().acks if file.dataset == DATASET} - TEXT_STEMS
     assert files == {f"qcmr_{end.replace('-', '_')}" for end in SCAN_ACKNOWLEDGED}
 
 
-def test_the_held_gates_of_table_o2_print_what_they_printed() -> None:
-    every = check_all([scan_document(edition) for edition in HELD_GATES], repo())
+def test_the_two_gates_of_table_o2_of_fy2008_print_what_they_printed() -> None:
+    every = check_all([scan_document(edition) for edition in FY2008_GATES], repo())
     printed = {
         each.version.edition.id(): sha256(render_text(each.report, each.gate).encode()).hexdigest()
         for each in every
-        if each.dataset == DATASET and each.version.edition.id() in HELD_GATES
+        if each.dataset == DATASET and each.version.edition.id() in FY2008_GATES
     }
-    assert printed == HELD_GATES
+    assert printed == FY2008_GATES
 
 
 def moved(table: Table, row: RowKey, column: str, value: Decimal) -> Table:
