@@ -1398,3 +1398,5 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     from the sums. Nothing of FY2008 Q2 is read again.
   - Each cell of the 1,458 has two runs of each model. The reads on hand can show, with no model
     call, whether one run gives the same grades as two.
+  - A second classifier, and one read of each model, wait for the plan of Table O-2 of FY2008 Q1
+    (`docs/plan-notes.md`, "Two changes to the panel rule").
