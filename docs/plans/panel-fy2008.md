@@ -78,15 +78,17 @@ pages of Table O-3 read `FY 06` in that caption.
 
 **What the build counts** (December 24, 2026). Batch 3 is 50 cells: 34 sure numbers in doubt and
 16 that they free. The three models read 43 of them, and the other 7 are score cells that they had
-read (shape 6). `docs/evidence/panel/batch_2.md` has every cell and sum.
+read (shape 6). The table is the count under decision 58. Before it Table O-2 had 28, 56 and 166 and
+Table O-3 had 138, 293 and 137, with 2 and 13 failing sums. `docs/evidence/panel/batch_2.md` has
+every cell and sum.
 
 | | Table O-2, FY2008 Q2 | Table O-3, FY2008 Q2 |
 |---|---:|---:|
-| Panel records graded `proven` | 28 | 138 |
-| Graded `agreed` | 56 | 293 |
-| Graded `uncertain` | 166 | 137 |
+| Panel records graded `proven` | 52 | 138 |
+| Graded `agreed` | 81 | 292 |
+| Graded `uncertain` | 117 | 138 |
 | Numbers of the batches that keep the scan's reading | 15 | 30 |
-| `BLOCK` sums that still fail, each named in the release | 2 | 13 |
+| `BLOCK` sums that still fail, each named in the release | 0 | 13 |
 | Cells of the table that the release adds | 918 | 2,442 |
 
 Every row of both tables now has a figure that another report prints the same (clause 11).
@@ -124,18 +126,19 @@ mends. So this plan cuts by report.
    `before` and `other_reports`. `kind` is `rule` for a cell of clause 1, `doubted` for a sure
    number of shape 3 and `freed` for a cell that loses its proof when the doubted ones are blank.
    `before` is the id of the null reading that the cell had when the batch was drawn, or nothing.
-   `other_reports` holds each other edition that prints the figure in sure words, with its value,
-   as `score_cells.tsv` does, so CI decides a cell with every report and not the few in its
-   fixtures. A test pins the file's sha256, and a held test draws it again from the archive.
-   Batch 1 is the three cash cells. `before_the_panel(repo, cells, batch)` returns the checkout as
-   it stood before a batch: for each cell of that batch or a later one, the null reading that
-   `before` names stands, and any other record of the cell is gone. So is each acknowledgment that
-   `datadesk panel sums` wrote for the file of such a cell. The clear words, the known
-   digits and the classifier's votes of a batch are drawn from that checkout. They bar the rule's
-   cells there, the score cells and the batch's own cells. So the 603 lines of `ink.tsv`, the draw
-   of the score cells and `docs/evidence/panel/scores.md` keep their bytes, and the approval of
-   decision 55 stands. Batch 2 numbers its calls from 33, so no call of the first 192 is drawn
-   again. A cell that the panel has read keeps those reads, by its key, and is in no new call.
+   `other_reports` holds each other edition that prints the figure in sure words, with its value, as
+   `score_cells.tsv` does, so CI decides a cell with every report and not the few in its fixtures. A
+   test pins the file's sha256, and a held test draws it again from the archive. Batch 1 is the
+   three cash cells. `before_the_panel(repo, cells, batch)` returns the checkout as it stood before
+   a batch: for each cell of that batch or a later one, the null reading that `before` names stands,
+   and any other record of the cell is gone. So is each acknowledgment that `datadesk panel sums`
+   wrote for the file of such a cell. The clear words, the known digits and the classifier's votes
+   of a batch are drawn from that checkout. They bar the rule's cells there, the score cells and the
+   batch's own cells. So the 603 lines of `ink.tsv`, the draw of the score cells and
+   `docs/evidence/panel/scores.md` keep their bytes, whatever a batch holds. Decision 58 alone
+   changed the page, with a yes of its own. Batch 2 numbers its calls from 33, so no call of the
+   first 192 is drawn again. A cell that the panel has read keeps those reads, by its key, and is in
+   no new call.
 3. **The 16 sure numbers.** A number that the scan read at 95 or more and that has no record is
    `doubted` when a `BLOCK` sum fails with it and reads no cell of the rule, or when another report
    prints the figure in sure words and none prints it the same. The panel reads each one blind
@@ -201,7 +204,7 @@ mends. So this plan cuts by report.
    holds them (call 6).
 9. **The open cells of a row are chosen together** (December 24, 2026, decision 57, its first
    change). `decide` tries one cell at a time, so where two misread cells of a row hold each other
-   in place it mends neither. `decide` and the thresholds do not change. `choose_together` in
+   in place it mends neither. This change leaves `decide` as it was. `choose_together` in
    `core/panel/joint.py` is a step of `decide_batch` that follows the last pass of shape 4.
    - **Its cells** are the open cells of one row of one table: each `uncertain` cell, and each
      doubted number that keeps the scan's. A cell takes only a value that `candidates` gives it from
@@ -330,7 +333,8 @@ pull request 1.
    the kit's `checks/acks.py` with the kind of shape 10. Data: the records of batches 2 and 3 in
    `qcmr_2007_12_31.toml`, the acknowledgments in `data/acks/qcmr_obligations/` and
    `data/acks/qcmr_personal_services/`, the two notes on held editions in `data/catalog.toml`,
-   `sum_checks.tsv`, `batch_2.md`, the list of clause 11 at `docs/evidence/panel/other_figures.tsv`,
+   `scores.md` and `approval.tsv` with decision 58, `sum_checks.tsv`, `batch_2.md`, the list of
+   clause 11 at `docs/evidence/panel/other_figures.tsv`,
    and the rows of batch 3 in `batch_cells.tsv`, `runs.tsv` and the four read files. Tests in
    `tests/`: `test_panel_reads.py` (its pins and the reads of batch 3), `test_panel_release.py`,
    `test_qcmr_release_plan.py`, `test_qcmr_names.py`, `test_evidence.py`,
@@ -392,13 +396,15 @@ One release on top of `2026.12.26`, with the next free id, after pull request 3 
   `2026.12.26` with the plan and finds no change.
 - The notes of the two datasets change: the count of each grade, the other candidates of each
   uncertain row, and the note on held editions, which then names Table O-2 of FY2008 Q1 and each
-  edition that a sum still holds.
+  edition that a sum still holds. The notes of `qcmr_cash` change too, since its three panel rows
+  take the two counts and the words of decision 58.
 - An edition that a sum still holds adds no row. When both are held, the dry run shows an empty
   diff and the piece lands with no release.
 
-The approval of decision 55 covers the release, since `scores.md` and the thresholds do not
-change. He reads `batch_2.md` after the landing, as decision 52 gives him one page for each
-batch.
+Decision 58 changed the thresholds and `scores.md`, so the approval of decision 55 no longer covers
+a release. His yes to decision 58 does. It is the one line of `approval.tsv`, which names the new
+page by its sha256. He reads `batch_2.md` after the landing, as decision 52 gives him one page for
+each batch.
 
 ## Beside the stops
 
@@ -406,8 +412,12 @@ As the plan was reviewed, no clause of section 16.6, no threshold and no hard ru
 `decide` was called as it is. Two changes to the rule came after the reads of batch 2, and both are
 stop 7's: a choice among several cells (shape 9), and a release with a failing sum that is named
 (shape 10). The owner was asked and said yes on December 24, 2026 (decision 57). They stand under
-the numbered clauses in a paragraph of their own, so the page he approved keeps its bytes.
-`decide`, the thresholds and the hard rules are still as they were.
+the numbered clauses in a paragraph of their own.
+
+Two more changes to the rule came after the records of batches 2 and 3, and they are stop 7's too:
+the wider setting (shape 11) and the classifier's consent (shape 12). The owner was asked and said
+yes the same day, and was asked again about the settings that the pick passes over (decision 58).
+They change `decide`, the thresholds, clauses 6, 8 and 10 and the score page. No hard rule changed.
 
 Two changes of the build came after the root had seen that a sum or a gate would stop without them.
 A score cell counts as one that the panel has read (`82b9c4c`), and batch 3 holds a freed cell that
@@ -470,13 +480,17 @@ found no change to the rule once the settling rounds of shape 4 end with their l
 15. **`test_each_acknowledgment_of_the_batch_has_every_operand_read_as_held` leaves out the records
     of kind `uncertain_reading`.** It holds clause 9, which is about `source_arithmetic` alone since
     decision 57.
+16. **A cell that loses only the classifier's consent keeps the value that its reads agree on**
+    (shape 12). The owner was not shown this choice or its reason: ranking the candidates of such a
+    cell afresh gives 281 of the 299 scored cells their proven value, and keeping it gives 284.
 
 ## Left out
 
 - A look at the figures that every other report prints otherwise. Shape 3 lets another report's
-  figure put a number in doubt and never lets it supply one. `other_figures.tsv` lists three:
-  41,531,085 for 41,531,065, 23,978 for 23,987 and 507,778 for 567,778. No read gives the other
-  number of any of them.
+  figure put a number in doubt and never lets it supply one. `other_figures.tsv` holds two such:
+  23,978 for 23,987 and 507,778 for 567,778. No read gives the other number of either. A third,
+  the Free Library's adopted budget, left the list with decision 58. The classifier's second choice
+  allows the 41,531,065 that two other reports print, and the table then takes it.
 - Table O-2 of FY2008 Q1, its seven shaded rows and its 261 cells ("The cut").
 - ~~An acknowledgment of a failing sum that reads a cell the panel decided. It would release an
   edition that clause 10 holds, which is a change to the rule, and his to approve. The page of the
@@ -495,8 +509,10 @@ found no change to the rule once the settling rounds of shape 4 end with their l
 1. **Neither table may release.** An open total of the departments reads 23.5 cells of the rule on
    average in Table O-2, and 14.8 or 11.2 in Table O-3, where it lacks an operand or fails today
    (`*.results.tsv` of the root's output). One wrong value among them fails the total and holds the
-   table. In the test 85 of 99 `uncertain` cells were right.
-2. **A wrong `agreed` value in an early round.** The score page has one in 200. A later sum then
+   table. In the test 85 of 99 `uncertain` cells were right when this was written, and 100 of 115
+   are under decision 58.
+2. **A wrong `agreed` value in an early round.** The score page had one in 200 when this was
+   written, and has none in 184 under decision 58. A later sum then
    fails, and the last pass takes its grade, or a neighbour's candidate makes the sum pass and is
    marked `uncertain`, or in the worst case `proven`. The page lists each figure that another
    report prints otherwise.

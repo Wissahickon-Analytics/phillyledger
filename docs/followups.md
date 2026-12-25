@@ -1354,9 +1354,9 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     read of the fix.
 - **What the panel's grades leave** (December 23, 2026, decision 52, `docs/plans/panel-readings.md`).
   Codex's review of pull request 126 found the first four.
-  - The note on uncertain rows takes its share from the read files as they are, and the approval
-    names the page alone. When a read file changes after his yes, the note can give another share
-    than the page he approved, and only the tests catch it.
+  - The note on uncertain rows takes its two counts from the read files and the records as they are,
+    and the approval names the page alone, which gives neither count (decision 58). When a read file
+    changes after his yes, the note can give another count, and only the tests catch it.
   - A row that a held edition keeps from an earlier release takes the other candidates of its record
     as it is now, so after a changed reading it can list its own value. The fix comes before a
     release that changes a panel reading. Piece 3 of `docs/queue.md` changes none that is published.
@@ -1396,7 +1396,11 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
   - The check of the failing sums cost 277 Codex credits and read all five numbers that the sums
     point to as held. A plan for another table should pick the cells of its second pass straight
     from the sums. Nothing of FY2008 Q2 is read again.
-  - Each cell of the 1,458 has two runs of each model. The reads on hand can show, with no model
-    call, whether one run gives the same grades as two.
+  - Answered on December 24, 2026: whether one run of each model does as well as two. By the
+    reviewers' reruns the first read of each model settles about as many cells of FY2008 Q2 and
+    loses one proven number of 166.
+  - A number whose every digit some reader read, and that no reader read whole, is no candidate.
+    22,978, the year-to-date actual of total positions in Table O-3 of FY2008 Q2, is one. Allowing
+    it would change hard rule 4, so it needs the owner.
   - A second classifier, and one read of each model, wait for the plan of Table O-2 of FY2008 Q1
     (`docs/plan-notes.md`, "Two changes to the panel rule").

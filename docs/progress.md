@@ -928,17 +928,23 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   the 600 scored cells and the three blank cells of FY2008 Q1 cash, and `datadesk panel` holds the
   commands. The owner approved two changes to the rule after a first score (entries 167 and 168 of
   `docs/deviations/step-08.md`). On the scoring half the rule gives the proven value in 284 of 299
-  cells: 199 of the 200 it grades `agreed` and 85 of the 99 it grades `uncertain`. The three cash
-  cells take `[[panel]]` records, each `uncertain`, so no cash table holds a null reading. He
-  approved `docs/evidence/panel/scores.md` on December 23, 2026 (decision 55), and release
-  `2026.12.26` publishes the three values.
+  cells. It was 199 of the 200 it graded `agreed` and 85 of the 99 it graded `uncertain`, and since
+  decision 58 it is 184 of 184 and 100 of 115. The three cash cells take `[[panel]]` records, each
+  `uncertain`, so no cash table holds a null reading. He approved `docs/evidence/panel/scores.md`
+  on December 23, 2026 (decision 55), and release `2026.12.26` publishes the three values.
+- **The classifier's say in the rule** (December 24, 2026, decision 58, in
+  `panel-fy2008/d-records`). Its second choices stay open at two votes and not three, and a value
+  that the models agree on is `agreed` only when its best digits give it too. The owner approved the
+  new page the same day. `DRAWN_BY` in `core/panel/rule.py` is the rule as batches 2 and 3 were
+  drawn by it, and a test that draws them again uses it.
 - **Tables O-2 and O-3 of FY2008 Q2** (December 24, 2026, `panel-fy2008/b-shape`,
   `panel-fy2008/c-reads` and `panel-fy2008/d-records`, `docs/plans/panel-fy2008.md`). Both gates
   pass, so 322 of the index's 323 pass and Table O-2 of FY2008 Q1 alone stops. Four notes give the
   words of the headings that OCR misread. The panel read 855 cells for this piece, and its records
-  hold 250 cells of Table O-2 and 568 of Table O-3. 15 `BLOCK` sums still fail, 2 in Table O-2 and
-  13 in Table O-3. Each reads an `uncertain` cell, so the release names it with its residual
-  (decision 57). `docs/evidence/panel/batch_2.md` is the page of the piece, which the owner reads.
+  hold 250 cells of Table O-2 and 568 of Table O-3: 190 `proven`, 373 `agreed` and 255 `uncertain`.
+  13 `BLOCK` sums still fail, all in Table O-3. Each reads an `uncertain` cell, so the release names
+  it with its residual (decision 57). `docs/evidence/panel/batch_2.md` is the page of the piece,
+  which the owner reads.
   What the next panel piece needs to know:
   - `datadesk panel sums` runs three times in a piece: to draw the operands, to take the logs and
     write the next batch, and to print the acknowledgments once the next batch has its records.

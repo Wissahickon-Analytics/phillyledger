@@ -710,7 +710,8 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
     report, 163 and 152 from both FY2008 reports, 152 and 145 from all 28 scanned reports, and 139
     and 119 from the 26 later ones alone. So it learns from scans with the same damage. It is not
     tested on the seven shaded rows, and no count here says how it reads FY2008 Q1's Table O-2. The
-    scripts are in the git-ignored `.cache/panel-fy2008/general/` on the owner's computer.
+    scripts are in the git-ignored `.cache/panel-fy2008/general/` on the owner's computer, with the
+    counts of each start in `out0.txt` and `out1_3.txt`.
   - One read of each model in place of two. By the reviewers' reruns on FY2008 Q2, the first read of
     each model settles about as many cells and loses one proven number of 166.
 - **A page of entities over time, a note for the step 13 plan** (December 20, 2026, S8-J, from

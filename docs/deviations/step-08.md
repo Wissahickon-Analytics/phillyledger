@@ -2201,6 +2201,37 @@ clauses of section 16.6 are as they were. Each entry but 195 is a choice that th
     a record of its own kind, so the test now skips that kind alone. A new plant gives each such
     record the City's kind, and the test refuses every one. Section 16.6.
 
+215. **The classifier may leave more digits open, and `agreed` needs its consent** (decision 58). The
+    owner asked whether the panel of models and the classifier is the best way to read these
+    digits. Two reviewers, each alone, answered yes, with changes, and the root reran their counts.
+    He approved two changes to the rule and a corrected note.
+    - `THRESHOLDS` went from `open_3` to `open_2`. The two tie on the setting half, so a tie now
+      goes to the setting whose classifier leaves the most digits open.
+    - A value that the reads agree on is `agreed` only when the classifier's best digits give it
+      too, unless enough other reports print it. That holds at each of the 32 settings.
+    - Both changes were chosen after the reads of the scored cells and of batches 2 and 3 had been
+      seen. So was a third. With the consent, `models_ink` at `open_3` has 182 `agreed` cells on the
+      setting half and the approved setting 180, so the order that picks would have taken it by two
+      cells. It scores 281 of 299 on the other half, against 284. It asks the classifier for its
+      read, and the consent asks again, so the pick now passes over it and over `all`. The build
+      stopped there, and he was asked and said yes. The page tells all of this, and says that
+      neither half is an untouched check any more.
+    - A cell that loses only the consent keeps the value that its reads agree on. When its
+      candidates are ranked afresh, 281 of the 299 scored cells get their proven value, and 284 when
+      it keeps the value. He was not shown this choice, so he may overturn it.
+    - In Tables O-2 and O-3 of FY2008 Q2 the records went from 166 `proven`, 349 `agreed` and 303
+      `uncertain` to 190, 373 and 255, and the failing `BLOCK` sums from 15 to 13. One value
+      changed, the Free Library's adopted budget, from 41,531,085 to 41,531,065, which two later
+      reports print. No list of cells and no read changed. `DRAWN_BY` holds the rule that drew
+      them.
+    - `approval.tsv` held one line, his yes of December 23, 2026 to the page whose sha256 begins
+      `cf2a730f`. The loader takes one line, so his answers to decision 58 stand in its place.
+    - The page said that the three cells of the first batch are blank today and what the release
+      would publish after his yes. Release `2026.12.26` publishes them, so the page now says that
+      each was blank when the batch was drawn.
+
+    Sections 3.2, 4.2, 12 and 16.6.
+
 ### The proposed corrections, and the null readings that name a number
 
 Pull requests 112 and 113 propose 51 values. Each of the 51 cells held a null reading at
