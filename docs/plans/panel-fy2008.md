@@ -13,7 +13,9 @@ FY2008 Q2. Table O-2 of FY2008 Q1 becomes the next piece ("The cut").
 
 The plan put no question to him. Three calls sit beside stop 7, and "Beside the stops" names them.
 Once the reads of batch 2 were in, he was asked for two changes to the rule and approved both
-(decision 57). Shapes 9 and 10 hold them.
+(decision 57). Shapes 9 and 10 hold them. After two outside reviews of the rule he was asked for two
+more, with a corrected release note, and then for the way the setting is picked, and he approved
+each (decision 58). Shapes 11 to 13 hold them.
 
 ## The counts
 
@@ -240,6 +242,37 @@ mends. So this plan cuts by report.
      the proof `unchecked`, and a sure number of the sum is `acknowledged` with the record's id. The
      note also names a `WARN` sum that fails with an uncertain cell. Such a sum never held a table,
      so it takes no record.
+11. **On a tie the classifier's widest use is picked** (December 24, 2026, decision 58, its first
+    change). `THRESHOLDS` is `models`, 2, `open_2`.
+    - **The order.** `choose_thresholds` takes the fewest wrong `agreed` cells, then the most cells
+      whose candidates hold the proven value, then the most `agreed` cells, as before. Then the
+      setting whose classifier leaves the most digits open comes first, and then the strictest reads
+      and reports. A sum can only choose among what a read allows, so on a tie the wider candidates
+      are the better ones.
+    - **What it passes over.** The consent of shape 12 asks the classifier at every setting, so
+      `all` and `models_ink` ask it twice. The pick passes over both. All 32 settings are still
+      counted, and the page's table shows them. By the order above `models_ink`, 2, `open_3` would
+      have been picked, with 182 `agreed` cells against 180. The page says so, with its score on the
+      other half beside the pick's, and says that it was passed over after both had been seen.
+    - **The lists stay.** Batches 2 and 3 were drawn, and the sums checked, by the rule as it stood
+      before this decision. `DRAWN_BY` in `core/panel/rule.py` is that rule. A test that draws a
+      list again uses it, so `batch_cells.tsv`, `sum_checks.tsv`, `runs.tsv`, the four read files
+      and the split of the score cells keep every byte.
+12. **The classifier's consent** (decision 58, its second change). A value that the reads agree on,
+    and that fewer other reports print than the setting asks, is `agreed` only when the classifier's
+    best digits give the same value. The values are compared and not the digits, so 23.60 and 23.6
+    are one. Without the consent the cell is `uncertain`: where the classifier reads another number,
+    and where it has no read. The cell keeps the value that its reads agree on, and does not take
+    the one that would rank first. A sum still makes it `proven`, and enough other reports still
+    make it `agreed`. It holds at every setting that the score page tries.
+13. **The note on uncertain cells** (decision 58). `panel_notes` gives it two counts, from the
+    records and the read files with no parse: the uncertain cells of the scoring half in the two
+    scans of FY2008, and the uncertain cells among those that the panel's records grade `proven`,
+    each decided again with its sums withheld and its other reports kept. The note says that the
+    second kind of cell is harder, that its proven value is the rule's own choice among the reads,
+    and that no sum ranked the cells of either count while the sums rank the rows it is about. The
+    score page keeps its counts over every scan. It does not hold the second count, which a later
+    batch would change.
 
 ## The check
 
@@ -259,6 +292,9 @@ mends. So this plan cuts by report.
 | 12 | Code writes the page of the piece | 3 | `test_the_batch_page_is_rebuilt_from_the_read_files` |
 | 13 | The open cells of a row take the one combination of their reads' values that leaves the fewest results failing, and stay `uncertain`. Batches 2 and 3 are decided as one, and one cell with a build's record is read again (decision 57, its first change) | 3 | `test_two_cells_of_a_row_that_mend_a_sum_only_together_both_change`, `test_a_row_keeps_its_values_when_no_combination_alone_has_the_fewest`, which plants a tie, a combination that mends nothing and a value that no read gives, `test_a_combination_is_taken_only_when_it_has_fewer_failing_than_the_values_that_stand`, `test_a_cell_elsewhere_that_the_mended_sum_reads_gets_its_grade_back`, `test_a_cell_that_changed_with_its_row_stays_uncertain_though_every_reader_reads_it_so`, `test_a_sure_number_changes_with_the_open_cells_of_its_row`, `test_a_joint_choice_that_leaves_no_fewer_results_failing_stops_with_an_error`, `test_a_joint_choice_that_returns_to_an_earlier_state_stops_with_an_error`, `test_every_step_is_decide_s_on_the_records_before_it`, which tries every combination, `test_the_record_of_a_cell_that_changed_with_its_row_tells_the_whole_combination`, `test_a_third_batch_is_decided_as_one_with_the_second`, `test_the_check_is_shown_one_cell_with_a_build_s_record_and_no_other`, `test_the_check_of_the_checkout_shows_one_cell_with_a_record`, `test_undoing_the_batch_of_the_cell_that_is_read_again_gives_the_build_s_record_back`, and the replay of clause 8 on the real reads |
 | 14 | A failing `BLOCK` sum that reads an `uncertain` cell takes a record that says so, only when something has read each other operand again and it has a residual. The record stops covering when a value changes and stops the edition when no operand is uncertain. The release and the page name the sum and its residual (decision 57, its second change) | 3 | `test_closed_lists_are_pinned` with the new kind, `test_a_failing_sum_that_reads_an_uncertain_cell_takes_a_record_that_says_so`, `test_a_failing_sum_that_reads_a_panel_cell_takes_no_acknowledgment` for a `proven` and an `agreed` cell, `test_an_uncertain_cell_frees_no_sum_with_an_operand_that_nothing_read_again`, `test_a_sum_with_no_printed_total_holds_its_edition_whatever_it_reads`, `test_the_record_of_a_sum_covers_nothing_once_a_value_of_it_changes`, `test_the_record_names_the_sum_its_residual_and_each_uncertain_cell_with_its_candidates`, `test_a_sum_whose_every_operand_has_a_record_takes_the_day_of_the_panel_s_last_read`, `test_a_cell_of_a_batch_is_read_on_the_day_of_its_last_call_once_every_call_is_in`, `test_a_record_of_an_uncertain_reading_stands_only_while_its_sum_reads_one`, `test_no_other_kind_covers_a_sum_that_reads_an_uncertain_cell`, `test_no_record_of_an_uncertain_reading_covers_a_sum_with_no_residual`, `test_the_notes_name_each_failing_sum_that_reads_an_uncertain_row_with_its_residual`, `test_the_notes_name_a_failing_sum_that_no_record_covers_since_it_never_blocks`, `test_a_sure_number_that_such_a_sum_reads_is_acknowledged_and_the_uncertain_one_unchecked`, `test_the_page_says_what_was_done_with_a_sum_that_reads_an_uncertain_cell`, `test_sums_prints_the_records_of_both_kinds_and_a_line_for_each_sum_that_still_holds`, `test_each_open_sum_of_a_made_up_batch_that_reads_an_uncertain_cell_takes_a_record`, and `test_the_acknowledgments_files_of_the_batch_are_rebuilt_from_its_records_and_checks` on the committed files |
+| 15 | The setting is picked from the setting half by a rule. On a tie the classifier's widest use comes first and then the strictest reads and reports. The pick passes over the reads that ask the classifier twice, and the page counts what it passed over. The lists drawn before keep every byte and are drawn again by the rule of their day (decision 58, its first change) | 3 | `test_a_tie_of_settings_takes_the_widest_classifier_and_then_the_strictest`, `test_the_pick_has_the_fewest_wrong_then_the_most_held_then_the_most_agreed`, `test_the_pick_passes_over_the_reads_that_ask_the_classifier_twice`, `test_the_page_counts_the_setting_that_the_pick_passes_over`, `test_the_thresholds_are_the_setting_half_s`, `test_the_page_says_that_the_rule_changed_a_second_time`, `test_the_third_batch_of_the_checkout_is_what_its_sum_checks_give` by `DRAWN_BY`, and `test_each_panel_file_has_its_pinned_sha256` with the pins of the lists and the reads unmoved |
+| 16 | A value that the reads agree on and too few reports print is `agreed` only with the classifier's consent, at every setting. Without it the cell is `uncertain` and keeps the value (decision 58, its second change) | 3 | `test_reads_that_agree_need_the_consent_of_the_classifier`, `test_no_setting_agrees_a_value_by_reads_without_the_consent`, `test_the_rule_that_drew_the_lists_asks_for_no_consent`, `test_the_page_tells_what_the_classifier_reads_where_every_model_read_agrees`, `test_the_page_shows_what_the_owner_was_told`, and the replay of clause 8, which rebuilds every record |
+| 17 | The note on uncertain cells gives the share on the scored cells of the two scans of FY2008 and on the `proven` cells decided with no sum, says that these are harder and what neither count measures, and the score page does not hold the second count (decision 58) | 3 | `test_the_notes_count_each_grade_and_list_the_other_candidates`, `test_the_uncertain_note_counts_the_scored_cells_of_the_fy2008_scans_alone`, `test_the_uncertain_note_counts_the_proven_cells_again_with_no_sum`, `test_the_counts_of_the_note_are_the_checkout_s`, `test_the_first_batch_its_page_and_its_records_are_the_same_once_the_records_stand` |
 
 Clause 10 does not ask that a gate pass. No honest test can, since a sum of shape 6 may hold an
 edition. The pull request names each gate that still stops, and its pin moves to what the gate
@@ -287,7 +323,7 @@ pull request 1.
 2. **`panel-fy2008/c-reads`, the reads.** Clause 7. Data alone: `runs.tsv` and the four read
    files under `docs/evidence/panel/`, and their pins in `tests/test_panel_reads.py`. Its session
    runs the 258 calls and `datadesk panel ink`, and records them in the pull request.
-3. **`panel-fy2008/d-records`, the records and the release.** Clauses 8 to 14. New: in
+3. **`panel-fy2008/d-records`, the records and the release.** Clauses 8 to 17. New: in
    `core/panel/`, `batch.py`, `joint.py`, `sums.py` and `page.py`, and `shell/run_batch.py`.
    Changed: `core/panel/cells.py`, `rule.py` and `score.py`, `core/checks/run.py`,
    `core/release/plan.py` and `proof.py`, `shell/run_panel.py`, `cli.py` and `loaders/panel.py`, and
