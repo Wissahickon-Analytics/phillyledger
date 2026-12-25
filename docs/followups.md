@@ -1394,6 +1394,7 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
   - The raw logs of the panel's calls are in a git-ignored folder on the owner's computer and
     nowhere else. Git holds the reads that `collect` took from them. Archive the logs.
   - The check of the failing sums cost 277 Codex credits and read all five numbers that the sums
-    point to as held. The next plan should pick the cells to read again straight from the sums.
+    point to as held. A plan for another table should pick the cells of its second pass straight
+    from the sums. Nothing of FY2008 Q2 is read again.
   - Each cell of the 1,458 has two runs of each model. The reads on hand can show, with no model
     call, whether one run gives the same grades as two.

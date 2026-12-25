@@ -104,7 +104,7 @@ mends. So this plan cuts by report.
   column, so no total can run or prove a cell until they have values, and the kit has no record
   that gives a value to a cell with no word. Reading the 261 other cells now would decide them
   without those sums. That plan first draws the 63 cells and counts how many the three models
-  can read, and looks for a cleaner copy on the Wayback Machine.
+  can read.
 
 ## The shapes
 

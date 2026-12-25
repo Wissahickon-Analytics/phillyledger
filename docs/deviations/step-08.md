@@ -2175,7 +2175,10 @@ clauses of section 16.6 are as they were. Each entry but 195 is a choice that th
     number of batch 2 changed when the two were decided as one. 59 of its cells rose from
     `uncertain`, 36 to `proven` and 23 to `agreed`. The 15 sums that still fail, 2 in Table O-2 and
     13 in Table O-3, each read an `uncertain` cell and take a record of entry 209. None is the
-    City's own by the check. Section 16.6.
+    City's own by the check. On December 24, 2026 the owner wrote "We can't get the original files.
+    This is the best we can do". The run takes the scans of FY2008 Q1 and Q2 as the final source
+    for the two reports. An `uncertain` cell with its other readings listed, and a failing sum that
+    the release names, are the finished state. Section 16.6.
 
 212. **An operand that is a score cell counts as read by the panel** (`82b9c4c`). `last_reads` gave
     no day to a score cell, so an operand that the check read otherwise and that the panel had read
