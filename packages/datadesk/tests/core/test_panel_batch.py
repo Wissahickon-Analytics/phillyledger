@@ -167,6 +167,25 @@ def test_a_round_gives_the_settled_cells_their_records_and_the_next_reads_them()
     }
 
 
+@pytest.mark.parametrize(
+    ("votes", "expected"),
+    [("4:9", ("agreed", "proven")), ("9:9", ("uncertain", "uncertain"))],
+)
+def test_a_cell_that_lacks_only_the_consent_keeps_its_value_and_proves_no_other(
+    votes: str, expected: tuple[str, str]
+) -> None:
+    own = edition({"police": {"ytd_target": "10", "ytd_actual": "t", "ytd_variance": "t"}})
+    cells = {
+        batch_cell("police", "ytd_variance", seen="4"): reads("4", votes=votes),
+        batch_cell("police", "ytd_actual"): split("6", "8"),
+    }
+    variance, actual = expected
+    assert column_and_told(decide_batch(own, cells, THRESHOLDS).decisions) == {
+        "ytd_variance": (variance, "4"),
+        "ytd_actual": (actual, "6"),
+    }
+
+
 def test_the_cells_left_are_decided_one_at_a_time_in_order() -> None:
     own = edition({"police": {"ytd_target": "10", "ytd_actual": "t", "ytd_variance": "t"}})
     cells = {

@@ -804,13 +804,13 @@ def _first_batch(
             )
         else:
             said.append(
-                "No `BLOCK` sum fails with the value. After his yes the release would publish"
+                "No `BLOCK` sum fails with the value. With his yes a release would publish"
                 f" {own.value}, graded `{own.grade}`."
             )
     return _text(
         "## The first batch",
         f"The rule decides {len(batch)} cells first, with their sums and at the picked thresholds."
-        " Each is blank today in an edition that passes its gate.",
+        " Each was blank when the batch was drawn, in an edition that passes its gate.",
         *said,
     )
 
