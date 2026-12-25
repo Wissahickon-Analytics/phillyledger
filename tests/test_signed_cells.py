@@ -19,6 +19,7 @@ from tests.test_qcmr_names import (
     fixture_checked,
     held_o3_checked,
     notes,
+    panel,
     repo,
 )
 from tests.test_qcmr_obligations import stem
@@ -862,7 +863,7 @@ def null() -> dict[tuple[str, str], CheckedEdition]:
 
 def released(checked: Iterable[CheckedEdition]) -> ReleasePlanned:
     datasets = tuple(spec for spec in repo().catalog.datasets if spec.id in TABLES)
-    return planned(plan_release(inputs(checked, datasets=datasets, notes=notes())))
+    return planned(plan_release(inputs(checked, datasets=datasets, notes=notes(), panel=panel())))
 
 
 @cache
@@ -1096,7 +1097,7 @@ def test_the_two_tables_keep_their_rows() -> None:
     o2 = tuple(each for each in fixture_checked() if each.dataset == OBLIGATIONS)
     release = released((*o2, *held_o3_checked()))
     rows = {dataset.id: dataset.rows for dataset in manifest_of(release).datasets}
-    assert rows == {OBLIGATIONS: 58164, PERSONAL_SERVICES: 153494}
+    assert rows == {OBLIGATIONS: 59082, PERSONAL_SERVICES: 155936}
 
 
 @pytest.mark.enable_socket
