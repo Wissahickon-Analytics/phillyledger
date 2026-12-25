@@ -2173,12 +2173,12 @@ clauses of section 16.6 are as they were. Each entry but 195 is a choice that th
     doubt, 29 that the check read otherwise and the five of entry 210, and 16 are cells that they
     free. 16 of the 50 took a record: the five changed their number and the other 11 did not. No
     number of batch 2 changed when the two were decided as one. 59 of its cells rose from
-    `uncertain`, 36 to `proven` and 23 to `agreed`. The 15 sums that still fail, 2 in Table O-2 and
-    13 in Table O-3, each read an `uncertain` cell and take a record of entry 209. None is the
-    City's own by the check. On December 24, 2026 the owner wrote "We can't get the original files.
-    This is the best we can do". The run takes the scans of FY2008 Q1 and Q2 as the final source
-    for the two reports. An `uncertain` cell with its other readings listed, and a failing sum that
-    the release names, are the finished state. Section 16.6.
+    `uncertain`, 36 to `proven` and 23 to `agreed`. The 15 sums that still failed, 2 in Table O-2
+    and 13 in Table O-3, each read an `uncertain` cell and take a record of entry 209. Entry 215
+    leaves the 13. None is the City's own by the check. On December 24, 2026 the owner wrote "We
+    can't get the original files. This is the best we can do". The run takes the scans of FY2008 Q1
+    and Q2 as the final source for the two reports. An `uncertain` cell with its other readings
+    listed, and a failing sum that the release names, are the finished state. Section 16.6.
 
 212. **An operand that is a score cell counts as read by the panel** (`82b9c4c`). `last_reads` gave
     no day to a score cell, so an operand that the check read otherwise and that the panel had read
@@ -2244,7 +2244,7 @@ of FY2008 Q2's Table O-2, the three below that wait with that gate, and P40, P41
 of FY2008 Q1's Table O-3, five of the 13 that no check proves, each on a 6, an 8 or a 9 in
 doubt. As of December 23, 2026, P09, P42 and P44 have values since decision 50, P40, P41 and P48
 have them since decision 54, and P07 and P08 alone keep a null reading. On December 24, 2026 the
-panel rule read both as 0 and graded them `agreed`. The counts below are those of pull requests 112
+panel rule read both as 0 and graded them `proven`. The counts below are those of pull requests 112
 and 113.
 
 - **Table O-2, 13 cells of S8-G** (follow-up 5 of pull request 112). Ten are a letter or mark read

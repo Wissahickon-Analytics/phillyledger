@@ -948,7 +948,9 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   What the next panel piece needs to know:
   - `datadesk panel sums` runs three times in a piece: to draw the operands, to take the logs and
     write the next batch, and to print the acknowledgments once the next batch has its records.
-    `panel decide` and this last run print files that go in by hand, byte for byte.
+    `panel decide` and this last run print files that go in by hand, byte for byte. The last run
+    prints a sum only while no acknowledgment covers it, so when a record changes, take the files of
+    its edition out of `data/acks/` first.
   - The third batch is decided with the second, from the checkout as it stood before both. So a
     change to either prints every record of both again.
   - A run of `datadesk panel decide` or `datadesk panel sums` parses all 95 files and takes four to

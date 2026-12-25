@@ -1266,7 +1266,7 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
   December 22, 2026 (decision 54), and the sums that read them pass.
   - Closed by `panel-fy2008/d-records`: P07, City Treasurer's projection against adopted in Table
     O-2 of FY2008 Q2 (Textract `.`), and P08, Human Relations Commission's (`+`). The panel reads
-    each as 0 and grades it `agreed`.
+    each as 0 and grades it `proven`.
   - 100-2 changes: section 16.4 no longer says a correction changes look-alike digits or drops
     a lead point "and nothing else" (decision 49). `correction_ok("63%", "53")` still holds,
     and `correction_ok("63%", "63")` does not.

@@ -331,10 +331,9 @@ pull request 1.
    Changed: `core/panel/cells.py`, `rule.py` and `score.py`, `core/checks/run.py`,
    `core/release/plan.py` and `proof.py`, `shell/run_panel.py`, `cli.py` and `loaders/panel.py`, and
    the kit's `checks/acks.py` with the kind of shape 10. Data: the records of batches 2 and 3 in
-   `qcmr_2007_12_31.toml`, the acknowledgments in `data/acks/qcmr_obligations/` and
-   `data/acks/qcmr_personal_services/`, the two notes on held editions in `data/catalog.toml`,
-   `scores.md` and `approval.tsv` with decision 58, `sum_checks.tsv`, `batch_2.md`, the list of
-   clause 11 at `docs/evidence/panel/other_figures.tsv`,
+   `qcmr_2007_12_31.toml`, the acknowledgments in `data/acks/qcmr_personal_services/`, the two notes
+   on held editions in `data/catalog.toml`, `scores.md` and `approval.tsv` with decision 58,
+   `sum_checks.tsv`, `batch_2.md`, the list of clause 11 at `docs/evidence/panel/other_figures.tsv`,
    and the rows of batch 3 in `batch_cells.tsv`, `runs.tsv` and the four read files. Tests in
    `tests/`: `test_panel_reads.py` (its pins and the reads of batch 3), `test_panel_release.py`,
    `test_qcmr_release_plan.py`, `test_qcmr_names.py`, `test_evidence.py`,
@@ -512,10 +511,9 @@ found no change to the rule once the settling rounds of shape 4 end with their l
    table. In the test 85 of 99 `uncertain` cells were right when this was written, and 100 of 115
    are under decision 58.
 2. **A wrong `agreed` value in an early round.** The score page had one in 200 when this was
-   written, and has none in 184 under decision 58. A later sum then
-   fails, and the last pass takes its grade, or a neighbour's candidate makes the sum pass and is
-   marked `uncertain`, or in the worst case `proven`. The page lists each figure that another
-   report prints otherwise.
+   written, and has none in 184 under decision 58. A later sum then fails, and the last pass takes
+   its grade, or a neighbour's candidate makes the sum pass and is marked `uncertain`, or in the
+   worst case `proven`. The page lists each figure that another report prints otherwise.
 3. **A sure number that is misread in a column with no printed difference.** The three prior
    years of Table O-3 and the prior year of Table O-2 are read by `departments_add_up` alone, a
    sum of 52 operands in Table O-3. Shape 6 finds such a cell, and so does another report that
