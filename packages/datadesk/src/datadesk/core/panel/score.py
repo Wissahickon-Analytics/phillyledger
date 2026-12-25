@@ -174,7 +174,9 @@ def _best(tallies: Sequence[Tally]) -> Tally:
     return min(
         tallies,
         key=lambda each: (
-            *(each.wrong, -each.holding, -each.agreed),
+            each.wrong,
+            -each.holding,
+            -each.agreed,
             widest.index(each.thresholds.ink),
         ),
     )
