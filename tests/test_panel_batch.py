@@ -20,7 +20,7 @@ from datadesk.core.checks.run import CheckedEdition, cells_read, check_all, with
 from datadesk.core.context import ParsedDocument, RepoSnapshot
 from datadesk.core.panel.batch import DecidedBatch, decide_batch
 from datadesk.core.panel.cells import PANEL_READINGS, BatchCell, BatchKind, column_of
-from datadesk.core.panel.ink import is_digit_glyph, parse_votes
+from datadesk.core.panel.ink import GlyphVotes, is_digit_glyph, parse_votes
 from datadesk.core.panel.reads import RUNS, PanelCell, Reader
 from datadesk.core.panel.rule import (
     THRESHOLDS,
@@ -56,11 +56,14 @@ def misread(text: str, rng: Random) -> str:
     return text[:at] + rng.choice([d for d in "0123456789" if d != text[at]]) + text[at + 1 :]
 
 
-def read_by_all(cell: PanelCell, text: str) -> CellReads:
+def votes_for(cell: PanelCell, text: str) -> tuple[GlyphVotes, ...] | None:
     best = [f"{mark}:9" for mark in text if mark.isdigit()]
     glyphs = sum(map(is_digit_glyph, cell.seen))
-    votes = parse_votes("|".join(best)) if best and len(best) == glyphs else None
-    return CellReads(dict.fromkeys(READS_OF_A_CELL, text), votes)
+    return parse_votes("|".join(best)) if best and len(best) == glyphs else None
+
+
+def read_by_all(cell: PanelCell, text: str) -> CellReads:
+    return CellReads(dict.fromkeys(READS_OF_A_CELL, text), votes_for(cell, text))
 
 
 def no_value_in_the_scan(cell: PanelCell) -> bool:

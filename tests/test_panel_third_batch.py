@@ -4,6 +4,7 @@ from pathlib import Path
 from tomllib import loads
 
 import pytest
+from tests.test_panel_batch import votes_for
 from tests.test_panel_release import (
     CASH_FILE,
     MADE_UP,
@@ -78,7 +79,10 @@ def add_reads(root: Path, texts: Mapping[PanelCell, tuple[str, str]]) -> None:
         path.write_text(render_reads([*held, *new]), encoding="utf-8")
     votes = load_ink_reads((panel / INK_READS).read_text(encoding="utf-8"), None)
     assert isinstance(votes, tuple)
-    new_votes = [InkRead(cell.name, None) for cell in texts]
+    new_votes = [
+        InkRead(cell.name, votes_for(cell, first) if first == then else None)
+        for cell, (first, then) in texts.items()
+    ]
     (panel / INK_READS).write_text(render_ink_reads([*votes, *new_votes]), encoding="utf-8")
 
 
@@ -134,7 +138,8 @@ def test_a_third_batch_is_decided_as_one_with_the_second(
 ) -> None:
     root = checkout(tmp_path)
     shown = shown_in(root, cash_scan())
-    texts = {(TAX, OPEN): "x", (WAGES, sure): "x", (TAX, sure): scan}
+    misread = wages.replace("0", "o")
+    texts = {(TAX, OPEN): "x", (WAGES, sure): misread, (TAX, sure): scan}
     doc = misprinted(
         cash_scan(), {shown[at].box: text for at, text in texts.items()}, shown[TAX, OPEN].page
     )
@@ -166,7 +171,7 @@ def test_a_third_batch_is_decided_as_one_with_the_second(
     alone = decide_command(NO_STORE, snapshot_of(root), root)
     assert told(alone) == {
         (TAX, OPEN): ("uncertain", "2.9", "x"),
-        (WAGES, sure): ("uncertain", wages, "x"),
+        (WAGES, sure): ("uncertain", wages, misread),
     }
     put_in(root, alone)
 
@@ -184,7 +189,7 @@ def test_a_third_batch_is_decided_as_one_with_the_second(
     assert told(together) == {
         (TAX, sure): ("uncertain", printed, scan),
         (TAX, OPEN): ("uncertain", "5.9", "x"),
-        (WAGES, sure): ("agreed", wages, "x"),
+        (WAGES, sure): ("agreed", wages, misread),
     }
     assert f"The scan's {scan} is in doubt: the open cells of its row leave" in together
     put_in(root, together)

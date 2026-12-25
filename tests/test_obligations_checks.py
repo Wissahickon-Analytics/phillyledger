@@ -49,7 +49,6 @@ TEXT_STEMS = {f"qcmr_{run.edition.split(':')[1].replace('-', '_')}" for run in R
 # fourth is the variance total that the owner's 0 of December 21, 2026 lets run (decision 49).
 SCAN_ACKNOWLEDGED = {
     "2007-09-30": 3,
-    "2007-12-31": 2,
     "2008-03-31": 2,
     "2008-09-30": 20,
     "2008-12-31": 4,
@@ -73,7 +72,7 @@ SCAN_ACKNOWLEDGED = {
 # 12f0be8. FY2008 Q2's passes with the records of docs/plans/panel-fy2008.md.
 FY2008_GATES = {
     "qcmr:2007-09-30:none": "e9ef6dbcad0e7d5ae9f97d096b43552a0d95607c87cf9e2cbeb14ac8e135eff4",
-    "qcmr:2007-12-31:none": "7dfa2370dd0bcbfa2157048264e1e6cf8d667a5a2e42668d3bb338ec88f53af0",
+    "qcmr:2007-12-31:none": "c9618848cb5515da77905aaf1befe7ca42b5ca8c2f9fdf0f879b4937789f7768",
 }
 
 

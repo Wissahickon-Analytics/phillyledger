@@ -110,7 +110,6 @@ def test_gather_repo_loads_the_catalog_the_index_the_registry_the_rows_records_a
         ("qcmr_cash", "qcmr_2018_03_31"),
         ("qcmr_cash", "qcmr_2024_12_31"),
         ("qcmr_obligations", "qcmr_2007_09_30"),
-        ("qcmr_obligations", "qcmr_2007_12_31"),
         ("qcmr_obligations", "qcmr_2008_03_31"),
         ("qcmr_obligations", "qcmr_2008_09_30"),
         ("qcmr_obligations", "qcmr_2008_12_31"),

@@ -102,7 +102,7 @@ ACKNOWLEDGED = {"A112", "A115", "A154"}
 PLACES = "cb878532ae8b1c36876467e50edf90d025cbad569ba771bf411536bd61ff7dae"
 REST = {
     Q1: "b7ae54b988724e1b03102a06c39488185dd666584d033f3e97edbc71cb09e47e",
-    Q2: "e3ea83dee999130fdf44b458b359ca5b7bf8e9d21424f2c384196a749463c12c",
+    Q2: "c33e046c805f377b9763782a6cd3d2f3a446591257f242ec38c4fcd5506b1de6",
 }
 MILLIONS = Decimal(1_000_000)
 TOTAL_DISBURSEMENTS = RowKey.of(grid="expense", line="total_disbursements")
@@ -592,18 +592,10 @@ def test_a_signed_part_put_back_as_unread_stops_its_total() -> None:
         assert august.outcome is outcome
 
 
-def test_the_gate_of_table_o2_of_fy2008_q2_passes_with_two_named_sums_and_no_finding() -> None:
+def test_the_gate_of_table_o2_of_fy2008_q2_passes_with_no_named_sum_and_no_finding() -> None:
     gate = checked()[(OBLIGATIONS, FY2008_Q2)].gate
     assert gate.passed
-    assert (gate.findings, gate.blocking) == ((), ())
-    covered = {
-        (failure.key.check_id, str(failure.key.row), failure.key.column, failure.residual)
-        for failure, _ in gate.covered
-    }
-    assert covered == {
-        ("departments_add_up", "line=total_general_fund", "adopted", -20),
-        ("projection_vs_adopted", "dept=phl_dept_free_library", "projection_vs_adopted", -20),
-    }
+    assert (gate.findings, gate.blocking, gate.covered) == ((), (), ())
 
 
 def with_open_cells_accepted(table: Table) -> Table:

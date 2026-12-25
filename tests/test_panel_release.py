@@ -470,7 +470,7 @@ def test_the_counts_of_the_note_are_the_checkout_s() -> None:
     assert notes.proven == GradeCount(len(left), sum(left.values()), len(left))
     fy2008 = [each for each in scored_cells(PANEL) if each.score.edition in FY2008]
     assert notes.scored == count_grade(fy2008, THRESHOLDS, Grade.UNCERTAIN)
-    assert (notes.scored, notes.proven) == (GradeCount(103, 88, 103), GradeCount(0, 0, 0))
+    assert (notes.scored, notes.proven) == (GradeCount(103, 88, 103), GradeCount(104, 84, 104))
 
 
 @pytest.mark.parametrize("fault", ["another_pick", "a_missing_file"])

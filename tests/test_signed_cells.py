@@ -787,7 +787,7 @@ def test_the_two_unsigned_proposals_have_the_panel_s_reading_and_no_signature() 
     }
     for sheet, record in UNSIGNED.items():
         assert record not in signed, sheet
-        assert (panel[record].reading, panel[record].grade) == ("0", Grade.AGREED), sheet
+        assert (panel[record].reading, panel[record].grade) == ("0", Grade.PROVEN), sheet
 
 
 def with_null_readings(snapshot: RepoSnapshot, ids: frozenset[str]) -> RepoSnapshot:
