@@ -701,7 +701,7 @@ def batches_decided() -> tuple[int, ...]:
 def rule_s_records(number: int) -> dict[str, list[Record]]:
     first = opening_batch(number)
     snapshot = unread_repo(first)
-    decided = [each for _, each in decided_panel(PANEL, unread_checked(first), number)]
+    decided = [each for _, each in decided_panel(PANEL, unread_checked(first), number, THRESHOLDS)]
     readings = [
         replace(each, reason="The reason of a null reading.") if each.reading is None else each
         for file in snapshot.records.files
@@ -767,7 +767,7 @@ def assert_three_values_change_and_no_key(
 
 
 def test_the_first_batch_changes_three_values_and_no_key(tmp_path: Path) -> None:
-    decided_panel(PANEL, unread_checked(), 1)
+    decided_panel(PANEL, unread_checked(), 1, THRESHOLDS)
     shutil.copytree(REPO / DATA, tmp_path / DATA)
     shutil.copytree(PANEL, tmp_path / PANEL_PATH)
     after = cash_rows(planned_from(tmp_path))

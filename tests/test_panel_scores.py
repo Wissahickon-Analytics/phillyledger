@@ -317,7 +317,7 @@ def test_the_thresholds_are_the_setting_half_s() -> None:
 
 
 def test_the_score_page_is_rebuilt_from_the_read_files() -> None:
-    ((_, first),) = decided_panel(PANEL, unread_checked(), 1)
+    ((_, first),) = decided_panel(PANEL, unread_checked(), 1, THRESHOLDS)
     page = score_page(
         scored_cells(PANEL), first.decisions, unread_repo().records, panel_clauses(REPO)
     )

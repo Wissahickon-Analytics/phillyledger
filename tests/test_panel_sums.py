@@ -8,11 +8,11 @@ from hashlib import sha256
 from tests.test_panel_batch import (
     O2,
     Q2,
-    all_say,
     cells_of,
     edition_of,
     made_up,
     made_up_reads,
+    read_by_all,
     with_the_records_of,
 )
 from tests.test_panel_reads import (
@@ -51,7 +51,7 @@ from datadesk.core.panel.cells import (
     scanned_cells,
 )
 from datadesk.core.panel.reads import CellName, PanelCell
-from datadesk.core.panel.rule import THRESHOLDS, Decided
+from datadesk.core.panel.rule import DRAWN_BY, THRESHOLDS, Decided
 from datadesk.core.panel.sums import (
     CitysOwn,
     HeldOperand,
@@ -264,7 +264,7 @@ def left_by_the_second_batch() -> tuple[CheckedEdition, ...]:
     before = unread_repo(2)
     return tuple(
         edition_of(document_of(edition.dataset, Q2), with_the_records_of(decided, before))
-        for edition, decided in decided_panel(PANEL, unread_checked(2), 2)
+        for edition, decided in decided_panel(PANEL, unread_checked(2), 2, DRAWN_BY)
     )
 
 
@@ -359,7 +359,7 @@ def test_a_number_that_the_check_reads_otherwise_is_decided_with_the_second_batc
     )
     assert (cell, kind) == (operand.cell, BatchKind.DOUBTED)
     second = made_up_reads(each for each in batch(2) if each.cell.name.table == O2)
-    third = {BatchCell(3, kind, cell, None, ()): all_say(f"{value:,}")}
+    third = {BatchCell(3, kind, cell, None, ()): read_by_all(cell, f"{value:,}")}
     decided = decide_batch(own.before, second | third, THRESHOLDS)
     (decision,) = (each for each in decided.decisions if each.cell.name == name)
     assert isinstance(decision, Decided)

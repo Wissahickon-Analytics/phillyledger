@@ -84,6 +84,7 @@ from datadesk.core.panel.rule import (
     THRESHOLDS,
     CellReads,
     ModelRun,
+    Thresholds,
     render_panel,
 )
 from datadesk.core.panel.score import (
@@ -456,13 +457,14 @@ def scored_cells(panel: Path) -> tuple[ReadCell, ...]:
 
 
 def decided_panel(
-    panel: Path, checked: Sequence[CheckedEdition], batch: int
+    panel: Path, checked: Sequence[CheckedEdition], batch: int, thresholds: Thresholds
 ) -> tuple[tuple[CheckedEdition, DecidedBatch], ...]:
     """Return each edition that prints a cell of a batch, with what the rule gives those cells.
 
     A batch is decided with each one from its `opening_batch` on. `checked` holds each such edition
     as it stood before that one, as `before_the_panel` gives the checkout. The other reports of a
-    cell come from its line of ``batch_cells.tsv``, so no other edition is asked for.
+    cell come from its line of ``batch_cells.tsv``, so no other edition is asked for. The commands
+    decide at `THRESHOLDS`. `DRAWN_BY` gives what batch 2 left when batch 3 was drawn.
 
     Raises
     ------
@@ -484,7 +486,7 @@ def decided_panel(
             if (each.cell.name.doc_sha256, each.cell.name.table) in tables
         }
         if printed:
-            found.append((edition, decide_batch(edition, printed, THRESHOLDS)))
+            found.append((edition, decide_batch(edition, printed, thresholds)))
     return tuple(found)
 
 
@@ -504,7 +506,7 @@ def score_command(deps: Deps, repo: RepoSnapshot, root: Path) -> str:
     cells = scored_cells(panel)
     _refuse_another_pick(cells)
     repo = before_the_panel(repo, panel_cells(panel)[1], 1)
-    first = decided_panel(panel, check_all(run_parse(deps, repo), repo), 1)
+    first = decided_panel(panel, check_all(run_parse(deps, repo), repo), 1, THRESHOLDS)
     batch = [decision for _, decided in first for decision in decided.decisions]
     return score_page(cells, batch, repo.records, clauses)
 
@@ -602,9 +604,8 @@ def decide_command(deps: Deps, repo: RepoSnapshot, root: Path) -> str:
     cells = panel_cells(panel)[1]
     last = max(each.batch for each in cells)
     repo = before_the_panel(repo, cells, opening_batch(last))
-    decided = [
-        each for _, each in decided_panel(panel, check_all(run_parse(deps, repo), repo), last)
-    ]
+    checked = check_all(run_parse(deps, repo), repo)
+    decided = [each for _, each in decided_panel(panel, checked, last, THRESHOLDS)]
     unsigned = [
         each
         for batch in decided
