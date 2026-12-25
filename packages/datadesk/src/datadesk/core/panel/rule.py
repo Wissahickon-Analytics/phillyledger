@@ -6,7 +6,9 @@ comes from a sum (hard rule 4). The same reads, results and reports give the sam
 whatever order they come.
 
 `THRESHOLDS` is the setting that the rule decides at, and a test holds it to the one that
-`choose_thresholds` picks from the setting half of the scored cells.
+`choose_thresholds` picks from the setting half of the scored cells. `DRAWN_BY` is the rule as it
+stood when the second and third batches were drawn, before decision 58. Those lists keep what was
+seen, so whatever draws one again uses it.
 """
 
 from collections.abc import Mapping, Sequence
@@ -38,7 +40,7 @@ from datadesk.core.checks.run import (
 )
 from datadesk.core.checks.series import fixed_cells
 from datadesk.core.measures import Subject
-from datadesk.core.panel.cells import is_read_again, record_reads
+from datadesk.core.panel.cells import column_of, is_read_again, record_reads
 from datadesk.core.panel.ink import VOTERS, GlyphVotes, is_digit_glyph, number_in, render_votes
 from datadesk.core.panel.reads import (
     MOST_OPEN,
@@ -105,20 +107,24 @@ class AgreedReads(StrEnum):
     """Which reads must each give a value, with no glyph open, for the reads to agree on it.
 
     Every read of each model must. `ALL` asks OCR and the classifier too, `MODELS_INK` the
-    classifier and `MODELS_OCR` OCR. The members stand from the strictest to the least strict,
-    the order that breaks a tie of two settings.
+    classifier and `MODELS_OCR` OCR. A value that they agree on then needs the classifier's consent,
+    which is its best digits and not that read (decision 58). `MODELS_ALONE` asks for no consent, as
+    the rule did before. No setting has it, and only `DRAWN_BY` does. The members stand from the
+    strictest to the least strict, the order that breaks the last tie of two settings.
     """
 
     ALL = "all"
     MODELS_INK = "models_ink"
     MODELS_OCR = "models_ocr"
     MODELS = "models"
+    MODELS_ALONE = "models_alone"
 
 
 class InkUse(StrEnum):
-    """What the digit classifier does besides ranking the candidates of an uncertain cell.
+    """What the digit classifier does besides ranking candidates and giving its consent.
 
-    The members stand from the strictest to the least strict, as those of `AgreedReads` do.
+    The members stand from the strictest to the least strict, as those of `AgreedReads` do. On a tie
+    of two settings the least strict comes first, since a sum can only choose what a read allows.
 
     Attributes
     ----------
@@ -148,7 +154,7 @@ class Thresholds:
     reports : int
         How many other reports must print a value for them to support it, 1 or 2.
     ink : InkUse
-        What the classifier does besides ranking.
+        What the classifier does besides ranking and giving its consent.
     """
 
     agreed_reads: AgreedReads
@@ -156,7 +162,8 @@ class Thresholds:
     ink: InkUse
 
 
-THRESHOLDS = Thresholds(AgreedReads.MODELS, 2, InkUse.OPEN_3)
+THRESHOLDS = Thresholds(AgreedReads.MODELS, 2, InkUse.OPEN_2)
+DRAWN_BY = Thresholds(AgreedReads.MODELS_ALONE, 2, InkUse.OPEN_3)
 
 _ASKED = MappingProxyType(
     {
@@ -164,6 +171,7 @@ _ASKED = MappingProxyType(
         AgreedReads.MODELS_INK: frozenset({Machine.INK}),
         AgreedReads.MODELS_OCR: frozenset({Machine.SCAN}),
         AgreedReads.MODELS: frozenset[Machine](),
+        AgreedReads.MODELS_ALONE: frozenset[Machine](),
     }
 )
 _FOUND = MappingProxyType(
@@ -429,7 +437,9 @@ class Decided:
         The first grade that holds, as clause 6 of section 16.6 states each. In `PROVEN` and
         `AGREED` no result that reads the cell fails with the value.
     ranked : tuple[Weighed, ...]
-        The cell's value, then the other candidates in the order that ranks an uncertain cell.
+        The cell's value, then the other candidates in the order that ranks an uncertain cell. The
+        value of an uncertain cell ranks first too, unless its reads agree on it and only the
+        classifier's consent is missing.
     """
 
     cell: PanelCell
@@ -539,10 +549,26 @@ def decide(
     if len(proven) == 1:
         grade, first = Grade.PROVEN, proven[0]
     elif len(backed) == 1 and not backed[0].fails:
-        grade, first = Grade.AGREED, backed[0]
+        first = backed[0]
+        sure = len(first.reports) >= thresholds.reports or _has_consent(
+            first.candidate.value, cell, reads, thresholds
+        )
+        grade = Grade.AGREED if sure else Grade.UNCERTAIN
     else:
         grade, first = Grade.UNCERTAIN, ranked[0]
     return Decided(cell, reads, grade, (first, *(each for each in ranked if each is not first)))
+
+
+def _has_consent(value: Decimal, cell: PanelCell, reads: CellReads, thresholds: Thresholds) -> bool:
+    """Return whether the classifier's best digits give a value that the reads agree on.
+
+    A classifier with no read gives no consent. The numbers are compared, so 23.60 has the consent
+    of 23.6.
+    """
+    if thresholds.agreed_reads is AgreedReads.MODELS_ALONE:
+        return True
+    best = _ink_glyphs(cell.seen, reads.votes, VOTERS)
+    return value in _values(best, column_of(cell.name))
 
 
 def _rank(each: Weighed) -> tuple[object, ...]:

@@ -27,6 +27,7 @@ from datadesk.core.panel.batch import DecidedBatch, decide_batch
 from datadesk.core.panel.cells import BatchCell, BatchKind, column_of
 from datadesk.core.panel.reads import CellName, PanelCell
 from datadesk.core.panel.rule import (
+    THRESHOLDS,
     AgreedReads,
     CellReads,
     Chosen,
@@ -45,7 +46,7 @@ from datadesk.core.panel.rule import (
 )
 from datadesk.core.tables.catalog import entry
 
-READS_ALONE = Thresholds(AgreedReads.MODELS, 2, InkUse.RANK)
+READS_ALONE = Thresholds(AgreedReads.MODELS_ALONE, 2, InkUse.RANK)
 SHA = Sha256("d" * 64)
 Q2 = Period(date(2007, 10, 1), date(2007, 12, 31))
 O2, O3 = "qcmr_obligations", "qcmr_personal_services"
@@ -746,9 +747,12 @@ GRID = tuple((name, column) for name in (TOTAL, "fire", "police") for column in 
 @given(
     st.fixed_dictionaries({at: st.one_of(SMALL, st.just("t"), st.just("2?")) for at in GRID}),
     st.fixed_dictionaries(dict.fromkeys(GRID, READ)),
+    st.sampled_from((READS_ALONE, THRESHOLDS)),
 )
 def test_every_step_is_decide_s_on_the_records_before_it(
-    printed: dict[tuple[str, str], str], texts: dict[tuple[str, str], CellReads]
+    printed: dict[tuple[str, str], str],
+    texts: dict[tuple[str, str], CellReads],
+    thresholds: Thresholds,
 ) -> None:
     rows: dict[str, dict[str, str]] = {}
     for (name, column), text in printed.items():
@@ -759,8 +763,8 @@ def test_every_step_is_decide_s_on_the_records_before_it(
         for at, text in printed.items()
         if text in {"t", "2?"}
     }
-    decided = decide_batch(own, cells, READS_ALONE)
-    steps, last = replayed(own, cells, READS_ALONE)
+    decided = decide_batch(own, cells, thresholds)
+    steps, last = replayed(own, cells, thresholds)
     assert list(decided.steps) == steps
     assert {
         (name.table, name.row_key, name.column)

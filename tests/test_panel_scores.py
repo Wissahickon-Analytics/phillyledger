@@ -63,7 +63,7 @@ from datadesk.shell.run_panel import (
     scored_cells,
 )
 
-READS_ALONE = Thresholds(AgreedReads.MODELS, 2, InkUse.RANK)
+READS_ALONE = Thresholds(AgreedReads.MODELS_ALONE, 2, InkUse.RANK)
 
 
 def notes() -> tuple[EditionNote, ...]:
