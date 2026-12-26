@@ -1401,11 +1401,13 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     loses one proven number of 166.
   - A number whose every digit some reader read, and that no reader read whole, is no candidate.
     22,978, the year-to-date actual of total positions in Table O-3 of FY2008 Q2, is one. Allowing
-    it would change hard rule 4, so it needs the owner.
+    it would change hard rule 4, so it needs the owner. The last point of the entry below tells what
+    Table P-1 says of it.
   - A second classifier, and one read of each model, wait for the plan of Table O-2 of FY2008 Q1
     (`docs/plan-notes.md`, "Two changes to the panel rule").
 - **What the review of Tables O-2 and O-3 of FY2008 Q2 leaves** (December 26, 2026, pull request 131,
   `docs/plans/panel-fy2008.md`). Codex's review found the first four, and the root ran each again.
+  The final read of the whole diff found the last three.
   - `is_read_again` knows the Zoning Board's cell of Table O-2 by its address alone, so a later
     reading of that cell by the owner would be passed over. With one of 167,440 in the records in
     memory, `datadesk panel decide` still printed a panel record of 157,440 for the cell. No
@@ -1430,3 +1432,19 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     is 60 now. The slowest files on 3.14 were `test_qcmr_release_plan.py` at 256 seconds,
     `test_gates.py` at 217, `test_panel_release.py` at 149, `test_positions_release_plan.py` at 102
     and `test_panel_sums.py` at 57.
+  - A record's reason tells how the sums stood when the rule decided its cell, and clause 7 of
+    section 16.6 does not say so. In 469 of the 807 records that no joint choice wrote, the reason
+    says that a sum fails or misses an operand with the record's value, and that sum passes in the
+    finished table. A line on that waits for the owner's next approval of a page, with the wording
+    of clause 6.
+  - `uncertain_reading` does not test that an uncertain cell explains its sum. Every failing sum
+    that reads a cell of the batches reads an uncertain one, since `_last_passes` takes the grade of
+    each settled cell in it. In 10 of the 13 failing `BLOCK` sums of Table O-3 no combination of the
+    listed candidates closes the residual. The guard is that something has read each sure number of
+    the sum again.
+  - Table P-1 of the same report tells more about two totals of positions in Table O-3. On page 40
+    it prints 29,346 and 27,592 for all funds. Each is its number for the other funds and the
+    General Fund's total without the Board of Ethics, 23,978 + 5,368 and 22,978 + 4,614. So the City
+    printed 23,978 as the adopted total, and the year-to-date actual is almost surely 22,978, where
+    the table holds 22,918, `uncertain`. No reader read 22,978 whole, so the rule cannot take it. The
+    owner could give the reading himself.
