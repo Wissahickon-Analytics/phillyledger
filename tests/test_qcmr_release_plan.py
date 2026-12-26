@@ -1,6 +1,7 @@
 from collections import Counter
 from collections.abc import Iterable
 from dataclasses import replace
+from decimal import Decimal
 from functools import cache
 from hashlib import sha256
 
@@ -40,6 +41,7 @@ from tests.test_qcmr_names import (
 )
 
 from checkedtables.cells import Reading
+from checkedtables.records import PanelReading
 from datadesk.core.checks.run import CheckedEdition, check_all
 from datadesk.core.release.diff import diff_rows, key_of
 from datadesk.core.release.encode import decode_csv
@@ -271,6 +273,25 @@ def test_the_second_batch_adds_the_rows_of_its_page_and_changes_no_other() -> No
     grades = Counter((row.dataset, row.reading) for row in added)
     for (dataset, _), told in counts.items():
         assert tuple(grades[dataset, reading] for reading in PANEL_NOTES) == told[:3], dataset
+
+
+def test_each_panel_row_has_the_grade_the_value_and_the_words_of_its_record() -> None:
+    for dataset, count in ((OBLIGATIONS, 250), (PERSONAL_SERVICES, 568)):
+        given = {
+            record.id: (f"panel_{record.grade}", Decimal(record.reading), record.seen, record.page)
+            for file in repo().records.files
+            for record in file.readings
+            if isinstance(record, PanelReading) and record.table == dataset
+        }
+        assert len(given) == count
+        for rows in rows_files(fixture_release(), dataset):
+            told = [
+                (row.review_id, (row.reading, row.value, row.printed, row.page))
+                for row in rows
+                if row.reading in PANEL_NOTES
+            ]
+            assert len(told) == count
+            assert dict(told) == given
 
 
 def test_an_edition_whose_acknowledgment_is_taken_away_is_left_out_and_the_others_release() -> None:
