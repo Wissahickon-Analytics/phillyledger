@@ -646,6 +646,14 @@ TWO_PRINT_IT = (("e1", D(8)), ("e2", D(8)))
         pytest.param(
             "8",
             reads("6", votes="8:9"),
+            {},
+            TWO_PRINT_IT,
+            (Grade.UNCERTAIN, "8"),
+            id="enough_reports_print_another",
+        ),
+        pytest.param(
+            "8",
+            reads("6", votes="8:9"),
             {"6": [PASSES], "8": [FAILS]},
             (),
             (Grade.PROVEN, "6"),

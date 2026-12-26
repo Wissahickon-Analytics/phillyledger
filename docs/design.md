@@ -5894,8 +5894,8 @@ every block, and its `Hith.` for `Hlth.` in 17 scans is an edition label (sectio
 A title that OCR reads `SEPTEMBER 30. 2007`, with a point for the comma after the day, prints
 the period end (QOBL-Q04). On page 36 FY2013 Q1 prints the Non-Rep/Exempt Compensation Package
 above TOTAL GENERAL FUND, as a block of its heading and Class 100 Total alone. It is a section of
-that quarter, and the total adds it. On pages 26, 27 and 31 FY2008 Q2 prints `FY 06` over the prior
-year's actual and Textract reads `FY 08`, a wrong digit that a `HEADER_MISREAD` note mends.
+that quarter, and the total adds it. On pages 26, 27 and 31 FY2008 Q2 prints `FY 06` over the second
+prior year's actual and Textract reads `FY 08`, a wrong digit that a `HEADER_MISREAD` note mends.
 
 Unlabeled subtotal on QCMR cash (QCASH-Q27). The dossier read Current Year Appropriation as a
 line that prints amounts and no label. It prints its label on every page seen, scans included,
@@ -8324,11 +8324,13 @@ Decision 58 changes the rule in two more ways, and clauses 6, 8 and 10 now hold 
 - **The classifier may leave more digits open.** The picked setting went from `open_3` to `open_2`.
   The two tie on the setting half, and a sum can only choose among the values that a read allows, so
   a tie now goes to the wider one.
-- **The classifier must agree.** A value that every model read gives is `agreed` only when the
-  classifier's best digits give it too, unless enough other reports print it. Each of the 32
-  settings asks for this consent. So the settings `all` and `models_ink` ask the classifier twice,
-  and the pick passes over them. Without that, `models_ink` at `open_3` would win by 182 `agreed`
-  cells to 180, and it scores 281 of 299 on the other half against 284.
+- **The classifier must agree.** A candidate has support when enough other reports print it, or when
+  every read that the setting asks gives it, and one candidate alone must have it. A value that the
+  reads support and too few reports print then also needs the classifier's consent, which it has
+  when the classifier's best digits give the same value. Each of the 32 settings asks for this
+  consent. So the settings `all` and `models_ink` ask the classifier twice, and the pick passes over
+  them. Without that, `models_ink` at `open_3` would win by 182 `agreed` cells to 180, and it scores
+  281 of 299 on the other half against 284.
 - He approved both changes, and then the way of picking, after the reads of the scored cells and of
   batches 2 and 3 and these counts had been seen. So neither half of the scored cells is an
   untouched check any more, and the page says so.
