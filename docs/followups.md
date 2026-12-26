@@ -1379,3 +1379,11 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
   - `before_the_panel` puts back a null reading that `batch_cells.tsv` names only where the cell
     still has a record. When the records file has lost that record, the cell comes back with none and
     nothing is refused.
+  - `collect` compares the prompt of a call's folder when it collects. A prompt that was changed
+    during the call and then put back does not show.
+- **What the reads of the second batch leave** (December 24, 2026, `docs/plans/panel-fy2008.md`).
+  - A safeguard of Opus 5.6 stopped 1 of 86 calls, twice, over crops of printed numbers. The other
+    run of Opus read the same 19 cells. It can stop a call of a later batch too, and decision 56
+    covers the one call alone.
+  - `claude_answer` checks which model wrote the last message and takes the text of the `result`
+    event, and it does not compare the two. No log of the 86 calls differs.

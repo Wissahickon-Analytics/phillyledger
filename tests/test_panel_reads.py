@@ -81,13 +81,20 @@ PINNED = {
     "clauses_before.md": "c5aacab2314f1b0b5a3808e64b2cd15dff50d9153a0a858f450584d654058b09",
     "first_batch.tsv": "09056fe1aaad510ccd548888f8a84e6a01223228531aa63a8d6c1f83522b9129",
     "prompt.md": "46f3b9a1208f214d168e2c5b3046f34b54a99057d0feba6a1ac76e16805a995d",
+    "reads/astra.tsv": "4eedcb4452b835bf20c1dbbf836df9ed0614f65c0fbf55e497b7d4382e0676bd",
+    "reads/ink.tsv": "9b1479d479ad5aa29de51e0d99fff9b153cf580361a94d8fd757cc76eb57d804",
+    "reads/opus.tsv": "fc815a63d51a420f2ad98113719f7aec40127d3738b12570cf4d1b5cf59ad65a",
+    "reads/sol.tsv": "c684939d7841256007ce3e5603cb2880c77fd519e0994f86453e4d53ab5a7acc",
+    "runs.tsv": "0ab9339613c3aa075ace29d6478a0362ea7949fc4aea0437899c392b2862c52e",
+    "scores.md": "cf2a730fc9fab68fed3eed5dad0b2954fef7340667ef6432b168ee639f33a821",
+    "score_cells.tsv": "8f014d7849a99053548fb8cb4417a46511e1bd1e74189246b9e0a5ab2930d46e",
+}
+FIRST_READS = {
     "reads/astra.tsv": "66b54aebeb1e2601d1267447f3991893178f4b570c65254e87f9190c13921023",
     "reads/ink.tsv": "5ac9ff17aa4f77828eb4f41f3eab039615f3b74e8702667bf024cb35a9df0955",
     "reads/opus.tsv": "ca48fe1559487738ef76af7cb72df7c777fba3e5c6528e7c41a9ce835f614f54",
     "reads/sol.tsv": "02381650c4b5e6c1111ff6c6e41af5774d1222b3cb2f26e9945b59c06c83ba5d",
     "runs.tsv": "b6854ca44a292d079bc8a374475d9ea7dd7d7c94048a2d3ccb52d5fd6491e711",
-    "scores.md": "cf2a730fc9fab68fed3eed5dad0b2954fef7340667ef6432b168ee639f33a821",
-    "score_cells.tsv": "8f014d7849a99053548fb8cb4417a46511e1bd1e74189246b9e0a5ab2930d46e",
 }
 FIRST_BATCH = {
     ("qcmr_cash_revenue", "grid=revenue|line=sales_tax", "m04"): "11.8",
@@ -196,6 +203,12 @@ def unread_checked(number: int = 1) -> tuple[CheckedEdition, ...]:
 
 def panel_cells() -> tuple[PanelCell, ...]:
     return cells_read([each.cell for each in score_cells()], batch_cells(), 1)
+
+
+def names_read() -> set[CellName]:
+    score = [each.cell for each in score_cells()]
+    numbers = {each.batch for each in batch_cells()}
+    return {cell.name for number in numbers for cell in cells_read(score, batch_cells(), number)}
 
 
 @cache
@@ -536,7 +549,8 @@ def test_each_panel_file_has_its_pinned_sha256() -> None:
 
 
 def test_each_cell_has_two_reads_of_each_of_the_three_models() -> None:
-    names = {cell.name for cell in panel_cells()}
+    names = names_read()
+    assert len(names) == 603 + 812
     for reader, path in READS.items():
         reads = load_reads(reader, (PANEL / path).read_text(encoding="utf-8"), names)
         assert isinstance(reads, tuple), reads
@@ -545,8 +559,25 @@ def test_each_cell_has_two_reads_of_each_of_the_three_models() -> None:
         }
 
 
+def test_the_rows_of_the_first_603_cells_are_unchanged() -> None:
+    first = {"\t".join(astuple(cell.name)) for cell in panel_cells()}
+    calls = {str(call.number) for run in RUNS for call in plan_batches(panel_cells(), run)}
+    for path, digest in FIRST_READS.items():
+        header, *lines = (PANEL / path).read_text(encoding="utf-8").splitlines(keepends=True)
+        kept = [
+            line
+            for line in lines
+            if (
+                line.split("\t")[3] in calls
+                if path == CALLS
+                else "\t".join(line.split("\t")[:4]) in first
+            )
+        ]
+        assert sha256("".join((header, *kept)).encode()).hexdigest() == digest, path
+
+
 def test_the_classifier_has_a_line_for_each_cell() -> None:
-    names = {cell.name for cell in panel_cells()}
+    names = names_read()
     reads = load_ink_reads((PANEL / INK_READS).read_text(encoding="utf-8"), names)
     assert isinstance(reads, tuple), reads
     assert {each.cell for each in reads} == names
@@ -556,15 +587,20 @@ def test_runs_names_the_model_and_the_prompt_of_each_read() -> None:
     calls = load_calls((PANEL / CALLS).read_text(encoding="utf-8"))
     assert isinstance(calls, tuple), calls
     made = {(call.reader, call.run, call.batch): call for call in calls}
+    score = [each.cell for each in score_cells()]
     batches = {
-        (reader, run, batch.number)
+        (reader, run, call.number)
         for reader in Reader
         for run in RUNS
-        for batch in plan_batches(panel_cells(), run)
+        for number in {each.batch for each in batch_cells()}
+        for call in calls_of(score, batch_cells(), number, run)
     }
     assert made.keys() == batches
     prompt = sha256((PANEL / "prompt.md").read_bytes()).hexdigest()
-    assert {(call.reader, call.model) for call in calls} == set(MODELS.items())
+    own = {at for at, call in made.items() if call.model == MODELS[call.reader]}
+    assert {at: call.model for at, call in made.items() if at not in own} == {
+        (Reader.OPUS, 1, 52): "claude-opus-5-5"
+    }
     assert {call.prompt_sha256 for call in calls} == {prompt}
     assert all(date(2026, 12, 23) <= call.read_on for call in calls)
 
@@ -861,13 +897,7 @@ def test_the_ink_file_is_the_command_s(tmp_path: Path) -> None:
     for name in (SCORE_CELLS, BATCH_CELLS):
         (tmp_path / PANEL_PATH / name).write_bytes((PANEL / name).read_bytes())
     written = ink_command(deps, with_the_second_batch_decided(), tmp_path).read_bytes()
-    asked = cells_read([each.cell for each in score_cells()], batch_cells(), 2)
-    second = {"\t".join(astuple(cell.name)).encode() for cell in asked}
-    lines = [(line.rpartition(b"\t")[0], line) for line in written.splitlines(keepends=True)]
-    assert b"".join(line for name, line in lines if name not in second) == (
-        (PANEL / INK_READS).read_bytes()
-    )
-    assert Counter(name for name, _ in lines if name in second) == dict.fromkeys(second, 1)
+    assert written == (PANEL / INK_READS).read_bytes()
 
 
 def test_ink_stops_when_an_envelope_is_missing(tmp_path: Path) -> None:

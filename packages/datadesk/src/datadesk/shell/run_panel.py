@@ -72,6 +72,7 @@ from datadesk.core.panel.reads import (
     claude_answer,
     codex_answer,
     codex_session,
+    model_of,
     numbers,
     parse_answer,
 )
@@ -335,13 +336,14 @@ def collect_command(root: Path, folder: Path, sessions: Path) -> Collected:
             if (place / PROMPT).read_bytes() != prompt:
                 refused.append((log.name, "the batch holds another prompt"))
                 continue
-            answer = _answered(reader, log, place.resolve(), numbers(len(names)), sessions)
+            model = model_of(reader, run, number)
+            answer = _answered(reader, log, place.resolve(), numbers(len(names)), sessions, model)
             if isinstance(answer, CallRefused):
                 refused.append((log.name, answer.why))
                 continue
             day = date.fromtimestamp(log.stat().st_mtime)
             sha = Sha256(sha256(prompt).hexdigest())
-            taken.append(Call(reader, run, MODELS[reader], number, day, sha))
+            taken.append(Call(reader, run, model, number, day, sha))
             reads[reader] += (
                 PanelRead(name, run, text) for name, text in zip(names, answer, strict=True)
             )
@@ -753,12 +755,12 @@ def _grid(crop: Image.Image, piece: _Piece) -> int:
 
 
 def _answered(
-    reader: Reader, log: Path, folder: Path, named: Sequence[str], sessions: Path
+    reader: Reader, log: Path, folder: Path, named: Sequence[str], sessions: Path, model: str
 ) -> tuple[str, ...] | CallRefused:
     """Return the read of each number of one call, or why the call is refused.
 
     `folder` is the batch folder's real path, where the reader's own log must say that it ran. So a
-    log of another batch, run or prompt is refused.
+    log of another batch, run or prompt is refused. `model` is the one that `model_of` gives it.
     """
     text = log.read_text(encoding="utf-8")
     match reader:
@@ -771,13 +773,14 @@ def _answered(
                 session = codex_session(files[0].read_text(encoding="utf-8"))
                 if isinstance(session, CallRefused):
                     return session
-                if session.models != {MODELS[reader]}:
+                if session.models != {model}:
                     named = ", ".join(sorted(session.models))
                     return CallRefused(f"the session names the models {named}")
                 if session.folders != {str(folder)}:
                     return CallRefused("the session is of a call in another folder")
         case Reader.OPUS:
-            answer = claude_answer(text, str(folder), [f"{number}.png" for number in named])
+            images = [f"{number}.png" for number in named]
+            answer = claude_answer(text, str(folder), images, model)
         case _:
             assert_never(reader)
     match answer:

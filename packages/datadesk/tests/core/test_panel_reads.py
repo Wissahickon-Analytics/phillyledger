@@ -8,6 +8,8 @@ import pytest
 from checkedtables.refs import Box, Sha256
 from datadesk.core.panel.reads import (
     ANSWER_HEADER,
+    MODELS,
+    RUNS,
     Answer,
     BlankRead,
     CallRefused,
@@ -17,10 +19,12 @@ from datadesk.core.panel.reads import (
     Glyphs,
     NoValue,
     PanelCell,
+    Reader,
     batch_folder,
     claude_answer,
     codex_answer,
     codex_session,
+    model_of,
     parse_answer,
     parse_read,
     plan_batches,
@@ -30,6 +34,7 @@ SHA = Sha256("a" * 64)
 FOLDER = "/tmp/panel/r1_b01"
 IMAGES = ("001.png", "002.png")
 OPUS = "claude-opus-5-6"
+STAND_IN = "claude-opus-5-5"
 READS = f"{ANSWER_HEADER}\n001\t11.8\n002\tblank"
 ALL = "0123456789"
 
@@ -134,6 +139,7 @@ def claude_log(
     uses: Sequence[dict[str, Any]],
     *,
     model: str = OPUS,
+    ended_by: str | None = None,
     failed: Sequence[str] = (),
     is_error: bool = False,
     cwd: str = FOLDER,
@@ -146,7 +152,10 @@ def claude_log(
         {"type": "system", "subtype": "init", "model": model, "cwd": cwd},
         {"type": "assistant", "message": {"model": model, "content": list(uses)}},
         {"type": "user", "message": {"content": results}},
-        {"type": "assistant", "message": {"model": model, "content": [message(READS)]}},
+        {
+            "type": "assistant",
+            "message": {"model": ended_by or model, "content": [message(READS)]},
+        },
         {"type": "result", "is_error": is_error, "result": READS},
     )
 
@@ -160,7 +169,7 @@ BOTH = [f"{FOLDER}/{name}" for name in IMAGES]
 
 def test_a_run_whose_log_shows_another_file_or_a_tool_is_refused() -> None:
     def answer(text: str) -> Answer | CallRefused:
-        return claude_answer(text, FOLDER, IMAGES)
+        return claude_answer(text, FOLDER, IMAGES, OPUS)
 
     assert answer(claude_log(opened(*BOTH))) == Answer(READS)
     assert answer(claude_log(opened(*BOTH, f"{FOLDER}/prompt.md"))) == Answer(READS)
@@ -178,6 +187,7 @@ def test_a_run_whose_log_shows_another_file_or_a_tool_is_refused() -> None:
         claude_log(opened(BOTH[0])),
         claude_log(opened(*BOTH), failed=["u1"]),
         claude_log(opened(*BOTH), model="claude-sonnet-5"),
+        claude_log(opened(*BOTH), ended_by=STAND_IN),
         claude_log(opened(*BOTH), is_error=True),
         "no json",
         "",
@@ -210,3 +220,23 @@ def test_the_session_file_names_the_model_and_the_folder_of_each_turn() -> None:
     assert codex_session(log(turn, other)) == CodexSession(
         frozenset({"gpt-6.3-astra", "gpt-6.2-sol"}), frozenset({FOLDER, "/tmp"})
     )
+
+
+def test_one_call_alone_is_answered_by_another_model() -> None:
+    asked = {(reader, run, batch) for reader in Reader for run in RUNS for batch in range(1, 200)}
+    others = {call: model_of(*call) for call in asked if model_of(*call) != MODELS[call[0]]}
+    assert others == {(Reader.OPUS, 1, 52): STAND_IN}
+
+
+def test_an_answer_of_the_stand_in_is_taken_only_after_opus_had_the_call() -> None:
+    def answer(text: str) -> Answer | CallRefused:
+        return claude_answer(text, FOLDER, IMAGES, STAND_IN)
+
+    assert answer(claude_log(opened(*BOTH), ended_by=STAND_IN)) == Answer(READS)
+    refused = [
+        claude_log(opened(*BOTH)),
+        claude_log(opened(*BOTH), model=STAND_IN),
+        claude_log(opened(*BOTH), model=STAND_IN, ended_by=OPUS),
+        claude_log(opened(*BOTH), ended_by="claude-sonnet-5"),
+    ]
+    assert [each for each in refused if not isinstance(answer(each), CallRefused)] == []
