@@ -1406,10 +1406,9 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
   - A second classifier, and one read of each model, wait for the plan of Table O-2 of FY2008 Q1
     (`docs/plan-notes.md`, "Two changes to the panel rule").
 - **What the review of Tables O-2 and O-3 of FY2008 Q2 leaves** (December 26, 2026, pull request 131,
-  `docs/plans/panel-fy2008.md`). Codex's review found the first four, and the root ran each again.
-  The final read of the whole diff found the last three. Codex's review of the second fix round
-  found the one told first, after the last round that the rules allow, so the run stopped and asked
-  the owner.
+  `docs/plans/panel-fy2008.md`). Codex's review of the second fix round found the first, after the
+  last round that the rules allow, so the run stopped and asked the owner. Codex's first review found
+  the next four, and the root ran each again. The final read of the whole diff found the last three.
   - `test_each_panel_row_has_the_grade_the_value_and_the_words_of_its_record` finds a released row
     by its document, table, row key and column, and leaves out `table_instance`. With one row given
     a made-up instance, it and every other test of the release pass. The field is empty in all 3,360
