@@ -2165,9 +2165,8 @@ clauses of section 16.6 are as they were. Each entry but 195 is a choice that th
     panel would read all five again. The check of shape 6 then read each as the tables held it, so
     its rule alone sent none of them on. `is_told_of` names the five, and batch 3 holds them as
     `doubted`. They were named after the reads of batch 2 and the answers of the check had been
-    seen. The panel gave each another number, all `uncertain`. A model's read gave four of the
-    numbers. The digit classifier gave the fifth, Records' year-to-date actual, with 6 of its 9
-    votes. Sections 4.2 and 16.6.
+    seen. The panel gave each another number, all `uncertain`. The digit classifier alone gave the
+    last digit of one, Records' year-to-date actual, with 6 of its 9 votes. Sections 4.2 and 16.6.
 
 211. **Batch 3 is 50 cells, and it let 8 of the 23 failing sums pass.** 34 are sure numbers in
     doubt, 29 that the check read otherwise and the five of entry 210, and 16 are cells that they
