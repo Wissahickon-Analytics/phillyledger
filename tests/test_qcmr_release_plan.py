@@ -9,7 +9,6 @@ import pytest
 from packages.datadesk.tests.core.test_release_plan import (
     blob,
     inputs,
-    parquet_rows,
     planned,
     previous_of,
 )
@@ -44,7 +43,7 @@ from checkedtables.cells import Reading
 from checkedtables.records import PanelReading
 from datadesk.core.checks.run import CheckedEdition, check_all
 from datadesk.core.release.diff import diff_rows, key_of
-from datadesk.core.release.encode import decode_csv
+from datadesk.core.release.encode import decode_csv, decode_parquet
 from datadesk.core.release.plan import ReleasePlanned, plan_release
 from datadesk.core.release.rows import ReleaseRow
 from datadesk.shell.report import render_plan
@@ -60,6 +59,16 @@ DATASETS = tuple(sorted((*PUBLISHED, *NEW)))
 LATER = ReleaseId("2026.12.03")
 # S8-B acknowledges the City's own sums of Table O-2 in FY2018 Q3 (fact 15).
 BROKEN = (OBLIGATIONS, "qcmr:2018-03-31:none")
+
+rows_of_parquet, rows_of_csv = cache(decode_parquet), cache(decode_csv)
+
+
+def parquet_rows(release: ReleasePlanned, dataset: str) -> tuple[ReleaseRow, ...]:
+    return rows_of_parquet(blob(release, f"{dataset}.parquet"))
+
+
+def rows_files(release: ReleasePlanned, dataset: str) -> tuple[tuple[ReleaseRow, ...], ...]:
+    return parquet_rows(release, dataset), rows_of_csv(blob(release, f"{dataset}.csv"))
 
 
 def corpus(qcmr: Iterable[CheckedEdition]) -> tuple[CheckedEdition, ...]:
@@ -85,10 +94,6 @@ def fixture_release() -> ReleasePlanned:
 
 def gates(checked: Iterable[CheckedEdition]) -> dict[tuple[str, str], bool]:
     return {(each.dataset, each.version.edition.id()): each.gate.passed for each in checked}
-
-
-def rows_files(release: ReleasePlanned, dataset: str) -> tuple[tuple[ReleaseRow, ...], ...]:
-    return parquet_rows(release, dataset), decode_csv(blob(release, f"{dataset}.csv"))
 
 
 def assert_each_passing_gate_releases_and_the_others_are_left_out(
