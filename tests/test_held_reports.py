@@ -65,7 +65,7 @@ EVERY = ("2007-09-30", "2026-06-30")
 # and FY2010 Q4 print the in-year form.
 SCAN_PARSES: dict[str, tuple[int | None, dict[str, int]]] = {
     "qcmr:2007-09-30:none": (292, {}),
-    "qcmr:2007-12-31:none": (296, {"heading_mismatch": 3, "unreadable_cell": 80}),
+    "qcmr:2007-12-31:none": (296, {"unreadable_cell": 80}),
     "qcmr:2008-03-31:none": (296, {}),
     "qcmr:2008-06-30:none": (296, {}),
     "qcmr:2008-09-30:none": (308, {}),
@@ -91,18 +91,11 @@ SCAN_PARSES: dict[str, tuple[int | None, dict[str, int]]] = {
     "qcmr:2013-09-30:none": (280, {}),
     "qcmr:2013-12-31:none": (280, {}),
 }
-# The findings that stop a scan and are not a cell's, as (edition, page, message). The page of
-# FY2008 Q2 prints FY 06 over the prior year's actual on pages 26, 27 and 31, and Textract
-# reads FY 08: a wrong digit, which no spelling binds.
-SCAN_STOPS = {
-    ("qcmr:2007-12-31:none", page, "actual_fy2 prints FY 08, in fiscal year 2008")
-    for page in (26, 27, 31)
-}
 
-# The one gate of Table O-3 that stops, and the sha256 of what `render_text` gave of it at
-# 12f0be8. The plan of that gate changes it.
+# The one gate of Table O-3 that stops, and the sha256 of what `render_text` gives of it: the text
+# at 12f0be8 less the three headings that header notes reread. The plan of that gate changes it.
 O3_HELD = "qcmr:2007-12-31:none"
-O3_HELD_GATE = "a2f5beecfe1b7922b8f7ad41758a29e99013631039cf029225512b444caf8b49"
+O3_HELD_GATE = "b610cb414eb863cb5a63aab7f2d744b06093fa7312115c9dd1244976a655ce8f"
 
 
 def held_reports(
@@ -283,7 +276,7 @@ def test_each_held_report_gives_table_o3() -> None:
     in_year_q4 = {"qcmr:2008-06-30:none", "qcmr:2009-06-30:none", "qcmr:2010-06-30:none"}
     assert year_end == quarter_4 - in_year_q4
     assert len(forms) == 76
-    assert stops == SCAN_STOPS
+    assert stops == set()
     assert citywide == {Outcome.PASS: 2_276, Outcome.FAIL: 57, Outcome.MISSING_OPERAND: 31}
     assert outcomes(list(forms), results, "departments_add_up") == citywide_sums(forms)
     assert {(e, m, c, r) for e, _, m, c, r in failed["departments_add_up"]} == (

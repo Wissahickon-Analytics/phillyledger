@@ -8,7 +8,14 @@ from functools import cache
 from importlib import import_module
 
 from packages.checkedtables.tests.ink import misplaced
-from packages.datadesk.tests.fixtures.o3 import CANARY_RUN, RUNS, SCAN_RUNS, O3Run, O3ScanRun
+from packages.datadesk.tests.fixtures.o3 import (
+    CANARY_RUN,
+    HELD_SCAN_RUN,
+    RUNS,
+    SCAN_RUNS,
+    O3Run,
+    O3ScanRun,
+)
 from tests.test_p1_pages import fixture_page
 from tests.test_positions_release import rows_of
 from tests.test_qcmr_obligations import (
@@ -63,7 +70,7 @@ from datadesk.core.tables.qcmr_personal_services import TABLE, checks_for, parse
 from datadesk.core.vocab import How, Kind, Version, Window
 from datadesk.shell.cli import FIXTURE_FOLDER
 
-BY_EDITION = {run.edition: run for run in (*RUNS, *SCAN_RUNS, CANARY_RUN)}
+BY_EDITION = {run.edition: run for run in (*RUNS, *SCAN_RUNS, HELD_SCAN_RUN, CANARY_RUN)}
 PRIORS = ("actual_fy3", "actual_fy2", "actual_fy1")
 FULL_YEAR = ("adopted", "target", "projection", "projection_vs_adopted", "projection_vs_target")
 IN_YEAR = (*PRIORS, "ytd_target", "ytd_actual", "ytd_variance", *FULL_YEAR)
@@ -619,15 +626,17 @@ def built_scans() -> list[O3ScanRun]:
     return [run for run in SCAN_RUNS if run.rows is not None]
 
 
-def test_the_word_fixtures_of_the_o3_scans_are_the_54_pages_their_records_declare() -> None:
-    assert sum(len(run.pages) for run in SCAN_RUNS) == 54
-    assert [(run.turn, run.era) for run in SCAN_RUNS] == [
+def test_the_word_fixtures_of_the_o3_scans_are_the_65_pages_their_records_declare() -> None:
+    runs = (*SCAN_RUNS, HELD_SCAN_RUN)
+    assert sum(len(run.pages) for run in runs) == 65
+    assert [(run.turn, run.era) for run in runs] == [
         (0, "in_year"),
         (90, "in_year_qualified"),
         (90, "year_end"),
         (90, "in_year_qualified"),
+        (0, "in_year"),
     ]
-    for run in SCAN_RUNS:
+    for run in runs:
         (declared,) = (pages for pages in context(run.edition).table_pages if pages.table == TABLE)
         assert run.pages == tuple(range(declared.first, declared.last + 1)), run.edition
         assert declared.turn == run.turn, run.edition
@@ -649,9 +658,9 @@ def blocks_of(table: Table) -> list[tuple[RowKey, list[RowKey]]]:
     ]
 
 
-def test_the_four_o3_scans_give_their_blocks() -> None:
+def test_the_five_o3_scans_give_their_blocks() -> None:
     assert built_scans() == list(SCAN_RUNS)
-    for run in built_scans():
+    for run in (*built_scans(), HELD_SCAN_RUN):
         table = table_of(run.edition)
         assert (table.era, table.pages, len(table.rows)) == (run.era, run.pages, run.rows)
         declared = declared_rows(TABLE, run.edition)

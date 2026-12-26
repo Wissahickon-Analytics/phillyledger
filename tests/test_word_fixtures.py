@@ -11,6 +11,7 @@ import pytest
 from packages.datadesk.tests.fixtures.cash import RUNS as CASH_RUNS
 from packages.datadesk.tests.fixtures.o2 import RUNS as O2_RUNS
 from packages.datadesk.tests.fixtures.o3 import CANARY_RUN as O3_CANARY_RUN
+from packages.datadesk.tests.fixtures.o3 import HELD_SCAN_RUN as O3_HELD_SCAN_RUN
 from packages.datadesk.tests.fixtures.o3 import RUNS as O3_RUNS
 from packages.datadesk.tests.fixtures.o3 import SCAN_RUNS as O3_SCAN_RUNS
 from packages.datadesk.tests.fixtures.p1 import OLDER_RUNS, RUNS, SCAN_RUNS, TEXT_RUNS
@@ -144,7 +145,7 @@ def test_each_word_fixture_regenerates_byte_identical(tmp_path: Path) -> None:
 def test_each_word_fixture_is_the_text_render_fixture_writes_of_its_page() -> None:
     held = {series: held_fixtures(series) for series in ("qcmr", "bib")}
     assert {series: len(names) for series, names in held.items()} == {
-        "qcmr": 168 + 103 + 92 + 7 + 100 + 104 + 54,
+        "qcmr": 168 + 103 + 92 + 7 + 100 + 104 + 65,
         "bib": 146,
     }
     assert sum(map(len, held.values())) == len(list(FIXTURES.glob("*.py")))
@@ -188,7 +189,8 @@ def scan_table_fixtures() -> set[str]:
 
 
 def o3_scan_fixtures() -> set[str]:
-    return {f"{stem(run.edition, page)}.py" for run in O3_SCAN_RUNS for page in run.pages}
+    runs = (*O3_SCAN_RUNS, O3_HELD_SCAN_RUN)
+    return {f"{stem(run.edition, page)}.py" for run in runs for page in run.pages}
 
 
 def table_fixtures() -> set[str]:

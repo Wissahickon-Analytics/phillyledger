@@ -1,21 +1,24 @@
 import os
 import re
 from collections import Counter, defaultdict
-from collections.abc import Callable, Iterable, Sequence
+from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
 from dataclasses import astuple, dataclass, replace
 from datetime import date
 from decimal import Decimal
 from functools import cache
 from hashlib import sha256
 from pathlib import Path
+from tomllib import loads
 
 import pytest
+from packages.datadesk.tests.shell.test_panel_commands import NO_BUCKET
 from tests.test_qcmr_names import fixture_checked, fixture_documents, repo
 from tests.test_registry_data import REPO
 
 from checkedtables.cells import Amount, Cell, Reading, Unreadable
 from checkedtables.checks.engine import CheckReport, Outcome
-from checkedtables.records import PanelReading
+from checkedtables.kinds import Grade, SourceKind
+from checkedtables.records import CellReading, PanelReading, ReviewedReading
 from checkedtables.refs import Box, Sha256
 from checkedtables.table import RowKey, Severity
 from checkedtables.words import Word
@@ -25,33 +28,48 @@ from datadesk.core.checks.series import _fixed
 from datadesk.core.context import ParsedDocument, RepoSnapshot
 from datadesk.core.measures import measure_for, scope_for, subject_of
 from datadesk.core.panel.cells import (
+    BatchCell,
+    BatchKind,
     PanelScans,
     ScoreCell,
     before_the_panel,
+    calls_of,
+    cells_read,
     clear_words,
     examples,
     panel_scans,
+    record_reads,
     rule_cells,
     scanned_pages,
 )
 from datadesk.core.panel.reads import MODELS, RUNS, CellName, PanelCell, Reader, plan_batches
+from datadesk.core.panel.rule import (
+    CellReads,
+    ModelRun,
+    NoCandidate,
+    other_reports,
+    render_panel,
+)
 from datadesk.core.parse_plan import CONFIDENCE_FLOOR, ParseJob, parse_context, run_parse_job
+from datadesk.core.records import RepoRecords
 from datadesk.core.tables.catalog import entry
 from datadesk.shell.adapters.cache_dir import DirCache
 from datadesk.shell.adapters.pdf_pdfplumber import PdfPlumberReader
 from datadesk.shell.adapters.s3 import s3_store
 from datadesk.shell.loaders.panel import (
+    BATCH_CELLS,
     CALLS,
     INK_READS,
     READS,
     SCORE_CELLS,
+    load_batch_cells,
     load_calls,
     load_ink_reads,
     load_reads,
     load_score_cells,
 )
 from datadesk.shell.ports import Deps
-from datadesk.shell.run_panel import PANEL_PATH, ink_command
+from datadesk.shell.run_panel import PANEL_PATH, PanelStopped, ink_command
 from datadesk.shell.run_parse import run_parse
 from datadesk.shell.settings import MissingSettings, load_settings
 
@@ -59,6 +77,7 @@ PANEL = REPO / PANEL_PATH
 FY2008 = ("qcmr:2007-09-30:none", "qcmr:2007-12-31:none")
 PINNED = {
     "approval.tsv": "7233330d6ba2317069eb65c50d47b4aa696b08d877d2ec09e1df02f47d32d9bd",
+    "batch_cells.tsv": "bb1329ef859802eaec9a160f1deb08a7d36ea422a06379431e492cb2dd8c00b6",
     "clauses_before.md": "c5aacab2314f1b0b5a3808e64b2cd15dff50d9153a0a858f450584d654058b09",
     "first_batch.tsv": "09056fe1aaad510ccd548888f8a84e6a01223228531aa63a8d6c1f83522b9129",
     "prompt.md": "46f3b9a1208f214d168e2c5b3046f34b54a99057d0feba6a1ac76e16805a995d",
@@ -75,6 +94,22 @@ FIRST_BATCH = {
     ("qcmr_cash_revenue", "grid=revenue|line=business_income_receipts_tax", "m09"): "23.6",
     ("qcmr_cash_expense", "grid=expense|line=debt_service_long_term", "m10"): "3.6",
 }
+BEFORE = {
+    "m04": "qcmr_2007_09_30_cash_revenue_sales_tax_m04",
+    "m09": "qcmr_2007_09_30_cash_revenue_business_income_receipts_tax_m09",
+    "m10": "qcmr_2007_09_30_cash_expense_debt_service_long_term_m10",
+}
+BATCHES = {
+    1: {("qcmr_cash", FY2008[0])},
+    2: {("qcmr_obligations", FY2008[1]), ("qcmr_personal_services", FY2008[1])},
+}
+SECOND_BATCH = {
+    ("qcmr_obligations", BatchKind.RULE): 239,
+    ("qcmr_personal_services", BatchKind.RULE): 555,
+    ("qcmr_obligations", BatchKind.DOUBTED): 9,
+    ("qcmr_personal_services", BatchKind.DOUBTED): 7,
+    ("qcmr_obligations", BatchKind.FREED): 3,
+}
 TOLD = re.compile(
     r"\b(?:add|budget|cash|check|city|column|department|dept|fiscal|fund|obligation|philadelphia|"
     r"proven|qcmr|quarter|report|revenue|row|score|sum|table|total|year)s?\b"
@@ -84,6 +119,7 @@ IN_FIXTURES = {
     (FY2008[0], "qcmr_cash_expense"): 1,
     (FY2008[0], "qcmr_obligations"): 261,
     (FY2008[1], "qcmr_obligations"): 239,
+    (FY2008[1], "qcmr_personal_services"): 555,
 }
 STRATA = {
     "misread": 64,
@@ -105,48 +141,67 @@ def score_cells() -> tuple[ScoreCell, ...]:
 
 
 @cache
-def unread_repo() -> RepoSnapshot:
-    return before_the_panel(repo())
+def batch_cells() -> tuple[BatchCell, ...]:
+    found = load_batch_cells((PANEL / BATCH_CELLS).read_text(encoding="utf-8"))
+    assert isinstance(found, tuple), found
+    return found
+
+
+def batch(number: int) -> tuple[BatchCell, ...]:
+    return tuple(each for each in batch_cells() if each.batch == number)
+
+
+def first_batch() -> tuple[PanelCell, ...]:
+    return tuple(each.cell for each in batch(1))
 
 
 @cache
-def unread_documents() -> tuple[ParsedDocument, ...]:
-    paneled = {
-        reading.doc_sha256
-        for file in repo().records.files
-        for reading in file.readings
-        if isinstance(reading, PanelReading)
-    }
+def unread_repo(number: int = 1) -> RepoSnapshot:
+    return before_the_panel(repo(), batch_cells(), number)
+
+
+def readings_of(snapshot: RepoSnapshot) -> frozenset[CellReading]:
+    return frozenset(reading for file in snapshot.records.files for reading in file.readings)
+
+
+def reparsed(
+    documents: Iterable[ParsedDocument], before: RepoSnapshot, after: RepoSnapshot
+) -> tuple[ParsedDocument, ...]:
+    changed = {each.doc_sha256 for each in readings_of(before) ^ readings_of(after)}
     found = []
-    for document in fixture_documents():
-        if document.version.sha256 in paneled:
+    for document in documents:
+        if document.version.sha256 in changed:
             job = ParseJob(document.version.sha256, document.table, ())
-            document = run_parse_job(job, document.doc, parse_context(job, unread_repo()))
+            document = run_parse_job(job, document.doc, parse_context(job, after))
         found.append(document)
     return tuple(found)
 
 
 @cache
-def unread_checked() -> tuple[CheckedEdition, ...]:
-    if unread_repo() == repo():
+def unread_documents(number: int = 1) -> tuple[ParsedDocument, ...]:
+    return reparsed(fixture_documents(), repo(), unread_repo(number))
+
+
+@cache
+def unread_checked(number: int = 1) -> tuple[CheckedEdition, ...]:
+    if unread_repo(number) == repo():
         return fixture_checked()
     datasets = {edition.dataset for edition in fixture_checked()}
     return tuple(
         each
-        for each in check_all(unread_documents(), unread_repo())
+        for each in check_all(unread_documents(number), unread_repo(number))
         if each.dataset in datasets and each.parsed
     )
 
 
+def panel_cells() -> tuple[PanelCell, ...]:
+    return cells_read([each.cell for each in score_cells()], batch_cells(), 1)
+
+
 @cache
 def fixture_scans() -> PanelScans:
-    return panel_scans(
-        unread_documents(), unread_repo(), frozenset(each.cell.name for each in score_cells())
-    )
-
-
-def panel_cells() -> tuple[PanelCell, ...]:
-    return (*(each.cell for each in score_cells()), *fixture_scans().first_batch)
+    names = frozenset(cell.name for cell in panel_cells())
+    return panel_scans(unread_documents(), unread_repo(), names)
 
 
 def in_boxes(places: Iterable[Place]) -> Callable[[Sha256, int, Box], bool]:
@@ -177,7 +232,7 @@ def edition_of(cell: PanelCell) -> str:
 
 def test_the_rule_s_cells_need_a_record_and_have_none_of_the_owner_s() -> None:
     rule = fixture_scans().rule
-    assert Counter((edition_of(cell), cell.name.table) for cell in rule) == (IN_FIXTURES)
+    assert Counter((edition_of(cell), cell.name.table) for cell in rule) == IN_FIXTURES
     signed = in_boxes(
         (reading.doc_sha256, reading.page, reading.box)
         for file in unread_repo().records.files
@@ -189,11 +244,162 @@ def test_the_rule_s_cells_need_a_record_and_have_none_of_the_owner_s() -> None:
 
 
 def test_the_first_batch_is_the_three_cash_cells() -> None:
-    first = fixture_scans().first_batch
+    first = first_batch()
     assert {
         (cell.name.table, cell.name.row_key, cell.name.column): cell.seen for cell in first
     } == FIRST_BATCH
     assert {(edition_of(cell), cell.page) for cell in first} == {(FY2008[0], 71)}
+    assert {each.cell.name.column: each.before for each in batch(1)} == BEFORE
+    assert {each.kind for each in batch(1)} == {BatchKind.RULE}
+    passing = {
+        cell.name
+        for edition in unread_checked()
+        if edition.gate.passed
+        for cell in rule_cells(edition, repo().catalog.dataset(edition.dataset))
+    }
+    assert {cell.name for cell in first} == passing
+
+
+def with_records(snapshot: RepoSnapshot, records: Mapping[str, CellReading]) -> RepoSnapshot:
+    files = []
+    for file in snapshot.records.files:
+        shas = {reading.doc_sha256 for reading in file.readings}
+        own = {name: each for name, each in records.items() if each.doc_sha256 in shas}
+        kept = tuple(own.pop(reading.id, reading) for reading in file.readings)
+        files.append(replace(file, readings=(*kept, *own.values())))
+    return replace(snapshot, records=RepoRecords(tuple(files)))
+
+
+def panel_record(each: BatchCell, record: str) -> PanelReading:
+    null = next((one for one in readings_of(repo()) if one.id == each.before), None)
+    name, cell = each.cell.name, each.cell
+    return PanelReading(
+        record,
+        name.doc_sha256,
+        name.table,
+        cell.page,
+        null.box if null else cell.box,
+        null.seen if null else cell.seen,
+        "1",
+        Grade.UNCERTAIN,
+        (),
+        null.reason if null else "made up",
+    )
+
+
+def with_the_second_batch_decided() -> RepoSnapshot:
+    names = {each: each.before or f"made_up_{at}" for at, each in enumerate(batch(2))}
+    return with_records(repo(), {name: panel_record(each, name) for each, name in names.items()})
+
+
+def test_undoing_a_batch_gives_the_records_before_it() -> None:
+    nulls = {reading.id: reading for reading in readings_of(unread_repo())}
+    for each in batch(1):
+        assert each.before is not None
+        assert nulls[each.before].reading is None
+        assert record_reads(nulls[each.before], each.cell)
+    assert not any(isinstance(reading, PanelReading) for reading in readings_of(unread_repo()))
+    assert {
+        reading.id for reading in readings_of(unread_repo(2)) if isinstance(reading, PanelReading)
+    } == set(BEFORE.values())
+    decided = with_the_second_batch_decided()
+    assert len(readings_of(decided) - readings_of(repo())) == len(batch(2))
+    assert before_the_panel(decided, batch_cells(), 2) == unread_repo(2)
+    assert before_the_panel(decided, batch_cells(), 1) == unread_repo()
+
+
+def test_undoing_a_batch_removes_a_null_reading_that_the_batch_brought() -> None:
+    brought = {
+        f"brought_{at}": ReviewedReading(
+            f"brought_{at}",
+            each.cell.name.doc_sha256,
+            each.cell.name.table,
+            each.cell.page,
+            each.cell.box,
+            SourceKind.OCR,
+            each.cell.seen,
+            None,
+            "made up",
+        )
+        for at, each in enumerate(batch(2))
+        if each.kind is BatchKind.DOUBTED
+    }
+    assert brought
+    later = with_records(repo(), brought)
+    assert len(readings_of(later)) == len(readings_of(repo())) + len(brought)
+    assert before_the_panel(later, batch_cells(), 2) == unread_repo(2)
+    assert before_the_panel(later, batch_cells(), 3) == later
+
+
+def test_each_failure_that_no_rule_cell_reads_has_its_operands_in_the_batch() -> None:
+    kinds = {each.cell.name: each.kind for each in batch(2)}
+    rule = {name for name, kind in kinds.items() if kind is BatchKind.RULE}
+    failures = 0
+    read = set()
+    for edition in unread_checked(2):
+        if (edition.dataset, edition.version.edition.id()) in BATCHES[2]:
+            cells = printed_cells(edition)
+            for operands in failures_with_no_rule_cell(edition, rule):
+                failures += 1
+                read |= operands
+                assert {name for name in operands if cells[name].sure} <= kinds.keys()
+    assert (failures, len(read)) == (5, 15)
+    (given,) = read - kinds.keys()
+    assert (given.row_key, given.column) == ("dept=phl_finance_indemnities", "projection_vs_target")
+    assert {kinds[name] for name in read - {given}} == {BatchKind.DOUBTED}
+
+
+def test_the_second_batch_is_the_rule_s_cells_the_doubted_and_the_freed() -> None:
+    assert Counter((each.cell.name.table, each.kind) for each in batch(2)) == SECOND_BATCH
+    assert len(batch(2)) == 813
+    pinned = {each.cell.name: each.other_reports for each in batch_cells()}
+    drawn = drawn_batch_cells(fixture_documents(), lambda _: pinned)
+    assert drawn.splitlines() == (PANEL / BATCH_CELLS).read_text(encoding="utf-8").splitlines()
+    contradicted = {
+        (each.cell.name.row_key, each.cell.name.column)
+        for each in batch(2)
+        if each.kind is BatchKind.DOUBTED
+        and each.other_reports
+        and Decimal(each.cell.seen.replace(",", "")) not in {n for _, n in each.other_reports}
+    }
+    assert contradicted == {
+        ("dept=phl_group_city_representative_commerce", "adopted"),
+        ("line=total_general_fund|metric=positions", "adopted"),
+    }
+
+
+def test_a_freed_cell_with_reads_is_in_no_call() -> None:
+    score = [each.cell for each in score_cells()]
+    (again,) = {each.name for each in score} & {each.cell.name for each in batch(2)}
+    assert (again.row_key, again.column) == (
+        "dept=phl_finance_indemnities",
+        "projection_vs_adopted",
+    )
+    first, second = (
+        [call for run in RUNS for call in calls_of(score, batch_cells(), n, run)] for n in (1, 2)
+    )
+    assert [call.number for call in first] == [*range(1, 33)] * 2
+    assert [call.number for call in second] == [*range(33, 76)] * 2
+    asked = Counter(cell.name for call in second for cell in call.cells)
+    assert set(asked) == {each.cell.name for each in batch(2)} - {again}
+    assert len(asked) == 812
+    assert set(asked.values()) == {len(RUNS)}
+    assert asked.keys().isdisjoint(cell.name for call in first for cell in call.cells)
+
+
+def test_each_cell_of_the_second_batch_has_a_record_s_id_of_its_own() -> None:
+    held = {reading.id for reading in readings_of(repo())}
+    blank = CellReads({ModelRun(reader, run): "blank" for reader in Reader for run in RUNS}, None)
+    stems = {version.sha256: version.edition.stem() for version in repo().index.versions}
+    cells = [each.cell for each in batch(2)]
+    nulls = [each for each in readings_of(unread_repo(2)) if each.reading is None]
+    written = loads(render_panel([NoCandidate(cell, blank) for cell in cells], nulls, stems))
+    records = [str(record["id"]) for record in written["reading"]]
+    assert len(set(records)) == len(records) == len([each for each in batch(2) if not each.before])
+    assert held.isdisjoint(records)
+    named = loads(render_panel([NoCandidate(cell, blank) for cell in cells], [], stems))["reading"]
+    given = {str(record["id"]) for record in named}
+    assert {each.before for each in batch(2) if each.before} <= given
 
 
 def test_a_withheld_cell_is_not_the_rule_s_and_an_unpinned_number_is() -> None:
@@ -262,6 +468,9 @@ def test_the_score_cells_are_split_as_shape_1_says() -> None:
 def test_the_batches_of_a_run_follow_the_order_of_shape_3() -> None:
     cells = panel_cells()
     assert len({cell.name for cell in cells}) == 603
+    assert calls_of([each.cell for each in score_cells()], batch_cells(), 1, 1) == (
+        plan_batches(cells, 1)
+    )
     places = []
     for run in RUNS:
         batches = plan_batches(cells, run)
@@ -419,21 +628,47 @@ def figures(edition: CheckedEdition) -> dict[CellName, tuple[str, ...]]:
     return found
 
 
+type Reports = Mapping[CellName, tuple[tuple[str, Decimal], ...]]
+
+
+def printed_elsewhere(checked: Sequence[CheckedEdition]) -> Reports:
+    printed: dict[tuple[str, ...], set[tuple[str, Decimal]]] = defaultdict(set)
+    figure: dict[CellName, tuple[str, tuple[str, ...]]] = {}
+    for edition in checked:
+        cells, own = printed_cells(edition), edition.version.edition.id()
+        for name, key in figures(edition).items():
+            figure[name] = (own, key)
+            cell = cells[name].cell
+            if isinstance(cell, Amount) and cells[name].sure:
+                printed[key].add((own, cell.printed))
+    return {
+        name: tuple(sorted(each for each in printed[key] if each[0] != own))
+        for name, (own, key) in figure.items()
+    }
+
+
+def told(cell: PanelCell) -> tuple[str, str, str]:
+    sides = (cell.box.x0, cell.box.top, cell.box.x1, cell.box.bottom)
+    return str(cell.page), ",".join(f"{side:.2f}" for side in sides), cell.seen
+
+
+def reported(reports: Reports, name: CellName) -> str:
+    return "|".join(f"{edition}={value}" for edition, value in reports.get(name, ()))
+
+
+def panel_cell(each: Printed) -> PanelCell:
+    box = Box.around(word.box for word in each.words)
+    return PanelCell(each.name, each.page, box, " ".join(word.text for word in each.words))
+
+
 def drawn_score_cells(checked: Sequence[CheckedEdition]) -> str:
     proven: dict[CellName, Printed] = {}
     alone: set[CellName] = set()
-    others: dict[tuple[str, ...], set[tuple[str, Decimal]]] = defaultdict(set)
-    figure: dict[CellName, tuple[str, ...]] = {}
+    reports = printed_elsewhere(checked)
     for edition in checked:
-        cells = printed_cells(edition)
-        same = figures(edition)
-        figure |= same
-        for name, key in same.items():
-            cell = cells[name].cell
-            if isinstance(cell, Amount) and cells[name].sure:
-                others[key].add((edition.version.edition.id(), cell.printed))
         if not scanned_pages(repo(), edition.version):
             continue
+        cells = printed_cells(edition)
         at = {(name.table, name.row_key, name.column): name for name in cells}
         for result in edition.report.results:
             if (result.outcome, result.severity, result.bound) != (
@@ -463,19 +698,18 @@ def drawn_score_cells(checked: Sequence[CheckedEdition]) -> str:
         drawn = sorted(pools[stratum], key=lambda each: each.name.order)
         for rank, each in enumerate(drawn[:count]):
             assert isinstance(each.cell, Amount)
-            box = Box.around(word.box for word in each.words)
-            reports = sorted(others[figure[each.name]]) if each.name in figure else []
+            page, box, _ = told(panel_cell(each))
             lines.append(
                 (
                     stratum,
                     ("set", "score")[rank % 2],
                     each.edition,
                     *astuple(each.name),
-                    str(each.page),
-                    ",".join(f"{side:.2f}" for side in (box.x0, box.top, box.x1, box.bottom)),
+                    page,
+                    box,
                     each.cell.text,
                     str(each.cell.printed),
-                    "|".join(f"{at}={value}" for at, value in reports if at != each.edition),
+                    reported(reports, each.name),
                     each.name.order[:12],
                 )
             )
@@ -484,25 +718,166 @@ def drawn_score_cells(checked: Sequence[CheckedEdition]) -> str:
     return "".join(f"{line}\n" for line in (header, *map("\t".join, lines)))
 
 
+def failures_with_no_rule_cell(
+    edition: CheckedEdition, rule: Collection[CellName]
+) -> list[frozenset[CellName]]:
+    at = {(name.table, name.row_key, name.column): name for name in printed_cells(edition)}
+    failing = [
+        frozenset(
+            at[str(each.table), str(each.row), each.column]
+            for each in (result.total, *result.parts)
+        )
+        for result in edition.report.results
+        if (result.outcome, result.severity) == (Outcome.FAIL, Severity.BLOCK)
+    ]
+    return [read for read in failing if read.isdisjoint(rule)]
+
+
+def doubted_in(
+    edition: CheckedEdition, rule: Collection[CellName], reports: Reports
+) -> dict[CellName, Printed]:
+    sure = {
+        name: each
+        for name, each in printed_cells(edition).items()
+        if isinstance(each.cell, Amount) and each.sure and each.words
+    }
+    failing = {name for read in failures_with_no_rule_cell(edition, rule) for name in read}
+    return {
+        name: each
+        for name, each in sure.items()
+        if name in failing
+        or (
+            (elsewhere := {value for _, value in reports.get(name, ())})
+            and isinstance(each.cell, Amount)
+            and each.cell.printed not in elsewhere
+        )
+    }
+
+
+def freed_by(
+    doubted: Mapping[CellName, Printed],
+    documents: Sequence[ParsedDocument],
+    snapshot: RepoSnapshot,
+) -> tuple[PanelCell, ...]:
+    blank = {
+        f"blank_{at}": ReviewedReading(
+            f"blank_{at}",
+            name.doc_sha256,
+            name.table,
+            each.page,
+            panel_cell(each).box,
+            SourceKind.OCR,
+            panel_cell(each).seen,
+            None,
+            "a sure number taken away",
+        )
+        for at, (name, each) in enumerate(doubted.items())
+    }
+    after = with_records(snapshot, blank)
+    shas = {name.doc_sha256 for name in doubted}
+    own = [each for each in documents if each.version.sha256 in shas]
+    return tuple(
+        cell
+        for edition in check_all(reparsed(own, snapshot, after), after)
+        if edition.parsed
+        for cell in rule_cells(edition, after.catalog.dataset(edition.dataset))
+        if cell.name not in doubted
+    )
+
+
+def reports_of_the_archive(checked: Sequence[CheckedEdition]) -> Reports:
+    notes = [note for file in repo().records.files for note in file.notes]
+    reports = printed_elsewhere(checked)
+    assert other_reports(checked, notes, frozenset(reports)) == reports
+    return reports
+
+
+def drawn_batch_cells(
+    documents: Sequence[ParsedDocument],
+    reports_of: Callable[[Sequence[CheckedEdition]], Reports],
+) -> str:
+    lines = []
+    for number, gates in BATCHES.items():
+        snapshot = unread_repo(number)
+        parsed = reparsed(documents, repo(), snapshot)
+        checked = check_all(parsed, snapshot)
+        reports = reports_of(checked)
+        found: dict[PanelCell, BatchKind] = {}
+        doubted: dict[CellName, Printed] = {}
+        for edition in checked:
+            if (edition.dataset, edition.version.edition.id()) not in gates:
+                continue
+            rule = rule_cells(edition, snapshot.catalog.dataset(edition.dataset))
+            found |= dict.fromkeys(rule, BatchKind.RULE)
+            if number > 1:
+                doubted |= doubted_in(edition, {cell.name for cell in rule}, reports)
+        found |= {panel_cell(each): BatchKind.DOUBTED for each in doubted.values()}
+        if doubted:
+            ruled = {cell.name for cell in found}
+            tables = {name.table for name in ruled}
+            found |= {
+                cell: BatchKind.FREED
+                for cell in freed_by(doubted, parsed, snapshot)
+                if cell.name not in ruled and cell.name.table in tables
+            }
+        nulls = [each for each in readings_of(snapshot) if each.reading is None]
+        for cell in found:
+            before = [each.id for each in nulls if record_reads(each, cell)]
+            assert len(before) <= 1
+            lines.append(
+                (
+                    str(number),
+                    found[cell],
+                    *astuple(cell.name),
+                    *told(cell),
+                    *(before or [""]),
+                    reported(reports, cell.name),
+                )
+            )
+    header = "batch\tkind\tdoc_sha256\ttable\trow_key\tcolumn\tpage\tbox\tseen\tbefore\t"
+    return "".join(f"{line}\n" for line in (f"{header}other_reports", *map("\t".join, lines)))
+
+
 @pytest.mark.enable_socket
 def test_the_score_cells_are_the_proven_cells_of_the_archive() -> None:
-    deps = held_deps()
-    parsed = run_parse(deps, unread_repo())
+    parsed = run_parse(held_deps(), unread_repo())
     checked = check_all(parsed, unread_repo())
     held = (PANEL / SCORE_CELLS).read_text(encoding="utf-8")
     assert drawn_score_cells(checked).splitlines() == held.splitlines()
     scans = panel_scans(parsed, unread_repo(), frozenset(each.cell.name for each in score_cells()))
-    assert Counter((edition_of(cell), cell.name.table) for cell in scans.rule) == {
-        **IN_FIXTURES,
-        (FY2008[1], "qcmr_personal_services"): 555,
-    }
-    assert set(scans.first_batch) == set(fixture_scans().first_batch)
+    assert Counter((edition_of(cell), cell.name.table) for cell in scans.rule) == IN_FIXTURES
+
+
+@pytest.mark.enable_socket
+def test_the_batch_cells_are_the_archive_s() -> None:
+    drawn = drawn_batch_cells(run_parse(held_deps(), repo()), reports_of_the_archive)
+    assert drawn.splitlines() == (PANEL / BATCH_CELLS).read_text(encoding="utf-8").splitlines()
 
 
 @pytest.mark.enable_socket
 def test_the_ink_file_is_the_command_s(tmp_path: Path) -> None:
     deps = held_deps()
     (tmp_path / PANEL_PATH).mkdir(parents=True)
-    (tmp_path / PANEL_PATH / SCORE_CELLS).write_bytes((PANEL / SCORE_CELLS).read_bytes())
-    written = ink_command(deps, repo(), tmp_path)
-    assert written.read_bytes() == (PANEL / INK_READS).read_bytes()
+    for name in (SCORE_CELLS, BATCH_CELLS):
+        (tmp_path / PANEL_PATH / name).write_bytes((PANEL / name).read_bytes())
+    written = ink_command(deps, with_the_second_batch_decided(), tmp_path).read_bytes()
+    asked = cells_read([each.cell for each in score_cells()], batch_cells(), 2)
+    second = {"\t".join(astuple(cell.name)).encode() for cell in asked}
+    lines = [(line.rpartition(b"\t")[0], line) for line in written.splitlines(keepends=True)]
+    assert b"".join(line for name, line in lines if name not in second) == (
+        (PANEL / INK_READS).read_bytes()
+    )
+    assert Counter(name for name, _ in lines if name in second) == dict.fromkeys(second, 1)
+
+
+def test_ink_stops_when_an_envelope_is_missing(tmp_path: Path) -> None:
+    (tmp_path / PANEL_PATH).mkdir(parents=True)
+    for name in (SCORE_CELLS, BATCH_CELLS):
+        (tmp_path / PANEL_PATH / name).write_bytes((PANEL / name).read_bytes())
+    held = sorted(tmp_path.rglob("*"))
+    with pytest.raises(PanelStopped) as stopped:
+        ink_command(NO_BUCKET, repo(), tmp_path)
+    named = str(stopped.value).removeprefix("the archive has no OCR envelope of ").split(", ")
+    assert f"{FY2008[0]} page 23" in named
+    assert len(set(named)) == len(named) == 518
+    assert sorted(tmp_path.rglob("*")) == held

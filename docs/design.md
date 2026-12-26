@@ -1422,6 +1422,9 @@ class NoteKind(StrEnum):
     HEADER_MISPRINT = "header_misprint"   # a caption prints a wrong year (wage 2023_12)
     DROP_LINE = "drop_line"               # one printed line is debris (City 2023-07 orphan)
     HEADER_ILLEGIBLE = "header_illegible" # scan header unreadable; bind by lane order on this page
+    HEADER_MISREAD = "header_misread"     # OCR misread words of a scan's header: printed is a run of
+                                          # words of one header line as OCR read them, value the same
+                                          # count of words as the page prints them (FY2008 Q2)
     BLANK_CELL = "blank_cell"             # a value cell the page prints blank (QPOS-Q21); printed
                                           # is the row's label_printed, value the column's name,
                                           # row its key where the label prints on more than one row
@@ -1437,7 +1440,9 @@ class EditionNote:
     printed: str        # the exact printed text the note is about; must be found or the note fails
     value: str          # "2014-03-31", "2009-04", "Oct-Dec 2023"; a CUTOFF note's is "YYYY-MM"
                         # with a month 01 to 12, else ValueError (step 8, S8-D, F076), and
-                        # neither year 0 nor December 9999, which scope_for cannot date (S8-G)
+                        # neither year 0 nor December 9999, which scope_for cannot date (S8-G);
+                        # a HEADER_MISREAD note's has a word for each word of printed, else
+                        # ValueError
     reason: str
     row: RowKey | None = None  # BH-D: the one row a BLANK_CELL note is about, which it names
                                # where its page prints the label on more than one row of the
@@ -3108,8 +3113,9 @@ def load_records(texts: Sequence[tuple[str, str]], index: ArchiveIndex,
     # id as its subject, for a table pages record, a note or a reading of any kind whose table
     # is not in tables. S8-D adds records_two_cutoffs, with "<sha>:<table>", for two CUTOFF
     # notes of one file and table, and records_bad_value for a CUTOFF note whose value is no
-    # "YYYY-MM" (F076), and S8-G for one of year 0 or of December 9999. Later kinds
-    # add their own refusals
+    # "YYYY-MM" (F076), and S8-G for one of year 0 or of December 9999. A HEADER_MISREAD note
+    # whose value has another count of words than its printed is records_bad_value. Later
+    # kinds add their own refusals
 
 
 # datadesk/shell/loaders/acks.py: in the shell (section 4), and listed here beside its values
@@ -3150,6 +3156,18 @@ def illegible_pages(notes: Sequence[EditionNote], sha: Sha256,
     # note names its page only when the page is in the table's run and a line of it prints
     # the note's non-empty printed text, so a note on a wrong page binds nothing and stays
     # unused (F065, F066); a note on no page names none
+def reread_headers(
+    notes: Sequence[EditionNote], sha: Sha256, run: Sequence[PageLines], body: BodyRule
+) -> tuple[tuple[PageLines, ...], tuple[Finding, ...], frozenset[str]]: ...
+    # the run's pages with each word that a HEADER_MISREAD note of this sha names in its value's
+    # text, before they are cut, so the heading checks and caption_printed read the page's words.
+    # A note stands only on an OCR page of the run whose header, the lines above its body, holds
+    # printed once on one line, and only when another page of the run holds value on one line of
+    # its header, word for word, as OCR read it. Any other note of the sha, and a second note on
+    # the same words, changes nothing and is a BLOCK header_note_unproven finding with the subject
+    # "<sha8>:<note id>" on the note's page. The ids are of every note read, so a refused one is
+    # no unused_record. No word below a header changes, so no note changes a value. The parsers of
+    # Tables O-2 and O-3 call it
 def declared_run(records: Sequence[TablePages], table: str) -> tuple[PageRun | None, frozenset[str]]: ...
     # the run a TablePages record names for this table, and its id for the used set; raises
     # ValueError when two records name the table
@@ -4446,18 +4464,33 @@ four `DATADESK_R2_*` variables and the pdfplumber reader, prints `wrote <path>: 
 each sheet through `hide_keys`, and stops as `crops` does. No image goes in git.
 
 `datadesk panel` holds the five commands of the panel (section 16.6), and none of them calls a
-model. `datadesk panel batches <folder>` parses and checks every scan, finds the cells, and
-draws one folder for each batch of 19 that a call still lacks, `<folder>/r<run>_b<batch>/`, with an
-image under each number, `prompt.md` and nothing else. `<folder>/key.tsv` says which cell each
-number is, so the folder must be outside the checkout. The command prints the shell line of each
-call, which runs in the batch folder and keeps its log at `<folder>/<reader>_r<run>_b<batch>.jsonl`.
+model. `docs/evidence/panel/batch_cells.tsv` lists the cells of each batch of the panel's work, and
+one call holds up to 19 of them. `datadesk panel batches <folder>` parses and checks every scan as
+it stood before the last batch of that list, and draws one folder for each call of the batch that a
+reader still lacks, `<folder>/r<run>_b<call>_<prompt>/`, with an image under each number,
+`prompt.md` and nothing else. `<prompt>` is the first eight hex digits of the sha256 of `prompt.md`,
+as in `r1_b33_46f3b9a1`. The calls are numbered on from the batch before, so batch 2 starts at 33.
+`<folder>/key.tsv` says which cell each number is, so the folder must be outside the checkout. It
+must also be empty, so nothing of an earlier draw is taken for this one. The command prints the
+shell line of each call, which runs in the call's folder and keeps its log at
+`<folder>/<reader>_r<run>_b<call>.jsonl`.
 `datadesk panel collect <folder>` takes each new answer from its log, writes
 `docs/evidence/panel/reads/<reader>.tsv` and `runs.tsv`, and prints each call it refuses. A call is
-refused for its form, its model, a tool or an opened file, and never for what it read.
-`datadesk panel ink` writes the classifier's votes to `reads/ink.tsv`. `batches` and `ink` draw a
-page at 300 dpi, the scans' own resolution, and only read the bucket. No image goes in git.
-`datadesk panel score` prints the score page and `datadesk panel decide` the `[[panel]]` record of
-each cell of the first batch, under the id of the null reading it replaces. Neither writes a file.
+refused for its form, its model, a tool, an opened file that is not an image of the call or the
+prompt, or another folder than the call's own, which its log or its Codex session names. `collect`
+builds the name of that folder from the checkout's prompt, and it also refuses a call when the draw
+has no such folder or the folder's `prompt.md` holds other bytes. No call is refused for
+what it read.
+`collect` reads every file it adds to before it writes one, and a read that a stopped `collect`
+left in a file is written once when it runs again.
+`datadesk panel ink` writes the classifier's votes on every batch to `reads/ink.tsv`, each batch
+from the scans as they stood before it. `batches` and `ink` draw a page at 300 dpi, the scans' own
+resolution, and only read the bucket. Both stop, naming the pages, when the archive lacks an
+envelope of a declared page. No image goes in git.
+`datadesk panel score` prints the score page and `datadesk panel decide` the record of each cell of
+the first batch: a `[[panel]]` under the id of the null reading it replaces, or under a new id for a
+cell with no record, and a null `[[reading]]` for a cell with no candidate and no record. A cell
+that has the owner's own record gets none. Neither command writes a file.
 Both parse and check every edition first, since any may print a figure of the batch, so they read
 the bucket too. Each stops and names every reader whose reads are missing.
 
@@ -6385,6 +6418,7 @@ failed effect, a bug or the operator's stop, a `KeyboardInterrupt`.
 | Unreadable cell, or an OCR value under the confidence floor, without a reading | `Finding` (BLOCK) `unreadable_cell` | the Build agent reads the cell from a 200 dpi crop and writes a `ReviewedReading`, and the owner checks the sheet that `datadesk readings` draws before the release (decision 30); or a `WordSourcePlan` |
 | A value cell of a printed column with no word | `Finding` (BLOCK) `blank_cell` | the Build agent looks at the page and writes a `BLANK_CELL` note when the page prints the cell blank (QPOS-Q21, 68-2) |
 | Stale or refused reading (the text in its box changed, or the reading breaks section 16.2) | `Finding` (BLOCK) `stale_reading` or `reading_refused`; a cell under the floor stays `Unreadable` | the Build agent reads the crop again |
+| A `HEADER_MISREAD` note that no other page of its run proves, or whose own page is no scan that reads its words once in its header (section 3.2) | `Finding` (BLOCK) `header_note_unproven` | the Build agent looks at the page and fixes or removes the note |
 | Two word sources disagree on a digit | `Finding` (BLOCK) `source_disagreement` | a `ReviewedReading` on the primary source |
 | A corrected cell that is the total of a failure, that a `MISSING_TOTAL` reads, or that a `WARN` failure reads as a part with no exact proof; or one that changes a digit, or keeps its digits in a column that declares no decimals, and that no passing check of its own proves (section 16.4) | `Finding` (BLOCK) `unproven_correction`, before any acknowledgment is matched (decisions 36, 42 and 49) | the owner reads the crop again |
 | An untested cell that no sum reads, that a failure, an acknowledged one too, or a result with no value reads, that an exact sum reads, that a sum tells from the value OCR read, or that shares one sum with two others (section 16.5) | `Finding` (BLOCK) `refused_untested_reading`, before any acknowledgment is matched (decision 51) | the owner reads the crop again: a sum that tells the two values apart asks for a correction |
@@ -6746,7 +6780,8 @@ def test_closed_lists_are_pinned() -> None:
     assert [k.value for k in AckKind] == ["source_arithmetic", "source_typo", "source_omission",
                                           "layout_exception"]
     assert [k.value for k in NoteKind] == ["printed_period", "cutoff", "header_misprint",
-                                           "drop_line", "header_illegible", "blank_cell"]
+                                           "drop_line", "header_illegible", "header_misread",
+                                           "blank_cell"]
     assert [k.value for k in PeriodRefusal] == ["period_unreadable", "period_ambiguous",
                                                 "period_not_a_quarter_end"]
     assert [k.value for k in Refusal] == ["content_alias", "superseded_sha_relisted",
@@ -6910,7 +6945,7 @@ pull request of decision 52 was built, `records.py` holds 328, `core/checks/run.
 | `core/watch.py` | `plan_listing_fetches`, `judge_listing_responses`, `plan_watch`, `pick_capture`, `plan_pull_request` | 320 |
 | `core/fetch.py` | `confirm_period`, `plan_fetch` | 230 |
 | `core/index.py` | archive index parse, render, add | 100 |
-| `core/records.py` | record types, `records_for`, `unused_records`, `drop_noted_lines`, `illegible_pages`, `declared_run`, `blank_cells`, `label_printed` | 273 |
+| `core/records.py` | record types, `records_for`, `unused_records`, `drop_noted_lines`, `illegible_pages`, `reread_headers`, `declared_run`, `blank_cells`, `label_printed` | 273 |
 | `core/rowschemas.py` | `RegistryLabels`, `EditionLabel`, `SchemaLabels`, `RowSource`, `RowSchemaSource`, `schema_for` with registry labels, forms and edition labels | 77 |
 | `core/registry/model.py` | entity, alias, relation and resolution types, `MatchedBy` | 120 |
 | `core/registry/resolve.py` | `resolve`, `resolve_fund`, `labels_for`, `normalize_printed_code` | 190 |
@@ -6923,10 +6958,10 @@ pull request of decision 52 was built, `records.py` holds 328, `core/checks/run.
 | `core/checks/series.py` | `cross_edition_checks`, `same_subject_agrees`, `compare_editions`, `fixed_cells` | 200 |
 | `core/checks/run.py` | `CheckedEdition`, `checks_for_document`, `declared_checks`, `unsure_cells`, `Tried`, `tried_at`, `proven_alone`, `refused_panel_readings`, `check_all`: checks, coverage, provenance, one gate per edition | 150 |
 | `core/acks_migrate.py` | `LegacyAck`, `Rekeyed`, `Unmatched`, `Unchecked`, `propose_rekey` for the 215 old records, `render_acks`, `render_migration` | 140 |
-| `core/panel/reads.py` | what the panel asks and what comes back (section 16.6): `Reader`, `CellName`, `PanelCell`, `Batch`, `plan_batches`, `parse_read`, `PanelRead`, `Call`, `parse_answer`, and the readers of the two kinds of log | 193 |
+| `core/panel/reads.py` | what the panel asks and what comes back (section 16.6): `Reader`, `CellName`, `PanelCell`, `Batch`, `plan_batches`, `parse_read`, `PanelRead`, `Call`, `parse_answer`, `CodexSession`, and the readers of the two kinds of log | 206 |
 | `core/panel/ink.py` | the digit classifier: `KnownDigit`, `count_votes`, `GlyphVotes`, `InkRead`, `ink_text`, `number_in`, and the votes as text | 74 |
-| `core/panel/cells.py` | `rule_cells`, `before_the_panel`, `ScoreCell`, `PanelScans`, `panel_scans`, `clear_words`, `examples`, `column_of`, `record_reads` | 163 |
-| `core/panel/rule.py` | the panel rule: `CellReads`, `Thresholds`, `Candidate`, `candidates`, `try_candidates`, `other_reports`, `Decision`, `decide`, `decide_cells`, `write_reason`, `render_panel` | 354 |
+| `core/panel/cells.py` | `rule_cells`, `BatchKind`, `BatchCell`, `before_the_panel`, `cells_read`, `calls_of`, `ScoreCell`, `PanelScans`, `panel_scans`, `clear_words`, `examples`, `column_of`, `record_reads` | 185 |
+| `core/panel/rule.py` | the panel rule: `CellReads`, `Thresholds`, `Candidate`, `candidates`, `try_candidates`, `other_reports`, `Decision`, `decide`, `decide_cells`, `write_reason`, `render_panel` | 385 |
 | `core/panel/score.py` | `SETTINGS`, `ReadCell`, `tally_settings`, `choose_thresholds`, `GradeCount`, `count_grade`, `tell_share` and `score_page`, the page the owner approves | 545 |
 | `core/panel/clauses.py` | `Rewritten` and `rewritten_clauses`: the clauses of section 16.6 that changed, for that page | 34 |
 | `core/release/rows.py` | `ReleaseRow`, `BoundBy`, `EntityStatus`, `DERIVED`, `DERIVED_DEFINITION`, `to_release_rows` | 180 |
@@ -6971,7 +7006,7 @@ pull request of decision 52 was built, `records.py` holds 328, `core/checks/run.
 | `shell/loaders/records.py` | `load_records` and its private pydantic models | 97 |
 | `shell/loaders/acks.py` | `load_acks`, `load_legacy_acks`, the one reader of YAML, and their private pydantic models | 197 |
 | `shell/loaders/findings.py` | what the loaders share: `built_by`, and `findings` and `finding`, which turn pydantic's errors into BLOCK findings | 43 |
-| `shell/loaders/panel.py` | the panel's files, read and written: `load_score_cells`, `load_reads`, `load_ink_reads`, `load_calls`, `load_approval` and a `render_` function for each file but the first and the last | 134 |
+| `shell/loaders/panel.py` | the panel's files, read and written: `load_score_cells`, `load_batch_cells`, `load_reads`, `load_ink_reads`, `load_calls`, `load_approval` and a `render_` function for the reads, the votes and the calls | 137 |
 | `shell/adapters/http_saved.py` | `Http` adapter over a folder that a browser saved (step 3) | 50 |
 | `shell/adapters/http_httpx.py` | live `Http` adapter (step 13) | 60 |
 | `shell/adapters/s3.py` | `ObjectStore` adapter, `s3_store`, `release_store` | 140 |
@@ -6983,11 +7018,11 @@ pull request of decision 52 was built, `records.py` holds 328, `core/checks/run.
 | `shell/run_fetch.py` | fetch executor | 60 |
 | `shell/run_ocr.py` | OCR executor, only behind `--spend` | 50 |
 | `shell/run_parse.py` | parse executor: `run_parse`, `parse_snapshot`, `extract_words`, `decode_ocr`, `merged_document` | 90 |
-| `shell/run_panel.py` | `datadesk panel`: `batches_command`, `collect_command`, `ink_command`, `panel_reads`, `score_command`, `decide_command`, `panel_clauses`, `panel_notes`, `panel_approval`, the drawing of the batches and the cut of a word into glyphs | 511 |
+| `shell/run_panel.py` | `datadesk panel`: `batches_command`, `collect_command`, `ink_command`, `panel_reads`, `score_command`, `decide_command`, `panel_clauses`, `panel_notes`, `panel_approval`, the drawing of the batches and the cut of a word into glyphs | 558 |
 | `shell/run_release.py` | release executor: `Released`, `StagingCorrupted`, `staged_key`, `release_key`, `run_release`, `load_previous_release` | 75 |
 | `shell/report.py` | printing findings, plans and gates: `render_gates`, `render_plan`, from step 8 `render_series`; from step 4, the crop file's `CropRow` and `read_crop_rows`, `row_line`, and the row bands and sheet that `datadesk crops` draws; from step 7, `reading_crop`, `reading_caption` and `reading_sheet` for `datadesk readings` | 140 |
 | `shell/cli.py` | `datadesk` commands on typer | 246 |
-| **total** | 90 modules | **12,524** |
+| **total** | 90 modules | **12,640** |
 
 `datadesk/data/` holds data, not code: `catalog.toml`, `rows/*.toml` (one per table),
 `registry/`, `acks/` and `records/`. It is not in the line counts.
@@ -7005,8 +7040,8 @@ was counted when it landed at S7-G, with 197 lines, and added to the totals, sin
 held it. `core/tables/common.py` was counted when it landed at BH-C, with 59 lines, and added to
 the totals. The six modules of `core/panel/`, `shell/loaders/panel.py` and `shell/run_panel.py`
 were counted as the third pull request of decision 52 was built, with 2,008 lines, and added to the
-totals. `supp_common.py` keeps
-its 180, since its estimate never gave `link_departments` a share of its own.
+totals. They hold 2,124 since the batch became a pinned list. `supp_common.py` keeps its 180, since
+its estimate never gave `link_departments` a share of its own.
 
 ### 12.4 Totals
 
@@ -7014,10 +7049,10 @@ its 180, since its estimate never gave `link_departments` a share of its own.
 |---|---:|---:|
 | `checkedtables` | 24 | 3,785 |
 | `phillyledger` | 8 | 840 |
-| `datadesk` (core 9,454, shell 3,070) | 90 | 12,524 |
-| **Grand total** | **122** | **17,149** |
+| `datadesk` (core 9,520, shell 3,120) | 90 | 12,640 |
+| **Grand total** | **122** | **17,265** |
 | QSMR, added in build step 14 | 13 | 1,290 |
-| Grand total with the QSMR | 135 | 18,439 |
+| Grand total with the QSMR | 135 | 18,555 |
 
 QSMR modules, for the last build step:
 
@@ -8139,12 +8174,23 @@ The third builds clauses 9 and 10 and the test of clause 7. A `[[panel]]` record
 the rule decided, with its grade, its other candidates and its reason, and takes the place and the
 id of the cell's null reading. A test rebuilds every such record from the read files and compares
 it, so a record that a person edits fails. The rule skips a cell with a record (clause 1), so
-the panel's own records would empty the first batch. `before_the_panel` turns each back into the
-null reading it replaced before the rule, the page or a batch folder is built, so the page he
-approved is still the page that the files give. `approval_problem` holds clause 9: no release with a
+the panel's own records would change the cells, the words that a reader is shown and the
+classifier's votes. `before_the_panel` gives the checkout as it stood before a batch, and the rule,
+the page, the votes and the folders of a batch are built from that, so the page he approved is still
+the page that the files give. `approval_problem` holds clause 9: no release with a
 panel row is published unless his approval names the page as it is now. The page also shows each
 clause above that the piece rewrote, as it stood at `f09d0e1`, which
 `docs/evidence/panel/clauses_before.md` keeps, and as it stands here.
+
+Each batch is a list that is fixed before any reader sees a cell of it (`docs/plans/panel-fy2008.md`,
+shape 2). `docs/evidence/panel/batch_cells.tsv` names each cell with its batch, why the batch holds
+it, the null reading that it had when the batch was drawn, and each other report that prints its
+figure. Batch 1 is the 3 cells of cash. Batch 2 is 813 cells of Tables O-2 and O-3 of FY2008 Q2: the
+794 of clause 1, 16 sure numbers that a failing sum or every other report contradicts, and three
+numbers under the floor whose only proof reads one of the 16. For each cell of a batch or of a later
+one, `before_the_panel` puts back the null reading that the list names and drops any other record.
+So a record of batch 2 moves no word that batch 1 was read beside. A cell of a batch that is also a
+score cell keeps the reads it has.
 
 The clauses left four things open. The plan settles them so, and each goes on the page that he
 approves.

@@ -7298,3 +7298,43 @@ printed = "TRANS"
 value = "m12"
 row = "grid=lifecycle|line=tran"
 reason = "The column of the column m12 prints no number on this row, between rows that print one, and the S8-G build saw the blank on a 200 dpi crop of page 68 on December 18, 2026."
+
+[[note]]
+id = "qcmr_2007_12_31_o2_fiscal_year_p20"
+kind = "header_misread"
+doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_obligations"
+page = 20
+printed = "FISCAL YEAR 2003"
+value = "FISCAL YEAR 2008"
+reason = "Textract read the year of the heading on page 20 as 2003. Page 21, the other page of the table, prints FISCAL YEAR 2008 there."
+
+[[note]]
+id = "qcmr_2007_12_31_o3_prior_years_p26"
+kind = "header_misread"
+doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_personal_services"
+page = 26
+printed = "FY 05 FY 08 FY 07"
+value = "FY 05 FY 06 FY 07"
+reason = "Textract read the second prior year of the captions on page 26 as FY 08. Eight other pages of the table print FY 05 FY 06 FY 07 there."
+
+[[note]]
+id = "qcmr_2007_12_31_o3_prior_years_p27"
+kind = "header_misread"
+doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_personal_services"
+page = 27
+printed = "FY 05 FY 08 FY 07"
+value = "FY 05 FY 06 FY 07"
+reason = "Textract read the second prior year of the captions on page 27 as FY 08. Eight other pages of the table print FY 05 FY 06 FY 07 there."
+
+[[note]]
+id = "qcmr_2007_12_31_o3_prior_years_p31"
+kind = "header_misread"
+doc_sha256 = "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"
+table = "qcmr_personal_services"
+page = 31
+printed = "FY 05 FY 08 FY 07"
+value = "FY 05 FY 06 FY 07"
+reason = "Textract read the second prior year of the captions on page 31 as FY 08. Eight other pages of the table print FY 05 FY 06 FY 07 there."

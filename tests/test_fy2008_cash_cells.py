@@ -26,6 +26,7 @@ from tests.test_qcmr_names import (
     PERSONAL_SERVICES,
     cell_lines,
     document_of,
+    edition_rows,
     gated,
     glyph_texts,
     notes,
@@ -34,7 +35,7 @@ from tests.test_qcmr_names import (
 )
 from tests.test_signed_cells import checks_of, reads, signed_records, value_of, with_cell
 
-from checkedtables.cells import Amount, Reading
+from checkedtables.cells import Amount, Cell, Reading, Unreadable
 from checkedtables.checks.engine import FailureKey, Outcome, Result, run_checks
 from checkedtables.kinds import Grade, SourceKind
 from checkedtables.records import (
@@ -48,7 +49,7 @@ from checkedtables.records import (
 )
 from checkedtables.table import RowKey, Severity, Table, TableId
 from datadesk.core.checks.run import CheckedEdition
-from datadesk.core.context import RepoSnapshot
+from datadesk.core.context import Parsed, RepoSnapshot
 from datadesk.core.parse_plan import run_parse_job
 from datadesk.core.records import RepoRecords
 from datadesk.core.release.encode import decode_csv
@@ -96,11 +97,12 @@ ACKNOWLEDGED = {"A112", "A115", "A154"}
 # The sha256 of where each null reading of the 167 stood at 69ad904, and of each records file's
 # text at 12f0be8 less the 167 and the untested cells. The first file's holds the 45 records and
 # the six reasons of docs/plans/fy2008-q1-o3-cells.md too, and the three `[[panel]]` records of
-# docs/plans/panel-readings.md.
+# docs/plans/panel-readings.md. The second's holds the four header notes of
+# docs/plans/panel-fy2008.md.
 PLACES = "cb878532ae8b1c36876467e50edf90d025cbad569ba771bf411536bd61ff7dae"
 REST = {
     Q1: "b7ae54b988724e1b03102a06c39488185dd666584d033f3e97edbc71cb09e47e",
-    Q2: "6e3e12d7973f080c73e242ce51faadcc93d352dd50074697be21041f990abbe4",
+    Q2: "40aa0bf43219d613fd41838ace714b10b31757edd673267ffb5410b3aff21641",
 }
 MILLIONS = Decimal(1_000_000)
 TOTAL_DISBURSEMENTS = RowKey.of(grid="expense", line="total_disbursements")
@@ -593,13 +595,7 @@ def test_a_signed_part_put_back_as_unread_stops_its_total() -> None:
 def test_the_gate_of_table_o2_of_fy2008_q2_stops_as_before_less_one_finding() -> None:
     gate = checked()[(OBLIGATIONS, FY2008_Q2)].gate
     assert not gate.passed
-    assert [(f.code, f.subject, f.message) for f in gate.findings] == [
-        (
-            "heading_mismatch",
-            "27abb152:qcmr_obligations",
-            "the headings print fiscal years [2003], not 2008",
-        )
-    ]
+    assert gate.findings == ()
     blocking = {
         (failure.key.check_id, str(failure.key.row), failure.key.column, failure.residual)
         for failure in gate.blocking
@@ -610,6 +606,67 @@ def test_the_gate_of_table_o2_of_fy2008_q2_stops_as_before_less_one_finding() ->
         ("ytd_variance", "dept=phl_dept_public_property_space_rentals", "ytd_variance", 99_950),
     }
     assert gate.covered == ()
+
+
+def with_open_cells_accepted(table: Table) -> Table:
+    def accepted(cell: Cell) -> Cell:
+        is_open = isinstance(cell, Unreadable) and cell.accepted_by is None
+        return replace(cell, accepted_by="a_null_reading") if is_open else cell
+
+    rows = tuple(replace(row, cells=tuple(map(accepted, row.cells))) for row in table.rows)
+    return replace(table, rows=rows)
+
+
+def test_the_headings_of_fy2008_q2_read_as_their_other_pages_print_them() -> None:
+    years = {OBLIGATIONS: r"FISCAL YEAR (\d{4})", PERSONAL_SERVICES: r"FY (\d\d)"}
+    printed = {OBLIGATIONS: ["2008"], PERSONAL_SERVICES: ["05", "06", "07"]}
+    captions = {
+        OBLIGATIONS: {
+            "prior_actual": "FY 07 ACTUAL",
+            "ytd_target": "TARGET BUDGET PLAN",
+            "ytd_actual": "ACTUAL",
+            "ytd_variance": "ACTUAL (OVER) UNDER TARGET BUDGET",
+            "adopted": "ORIGINAL ADOPTED BUDGET",
+            "target": "TARGET BUDGET",
+            "projection": "CURRENT PROJECTION",
+            "projection_vs_adopted": "CURRENT PROJECTION (OVER) UNDER ADOPTED BUDGET",
+            "projection_vs_target": "CURRENT PROJECTION (OVER) UNDER TARGET",
+        },
+        PERSONAL_SERVICES: {
+            "actual_fy3": "FY 05 Year End Actual",
+            "actual_fy2": "FY 06 Year End Actual",
+            "actual_fy1": "FY 07 Year End Actual",
+            "ytd_target": "Target Budget Plan",
+            "ytd_actual": "Actual",
+            "ytd_variance": "Actual (Over) Under Target Budgt.",
+            "adopted": "Adopted Budget",
+            "target": "Target Budget",
+            "projection": "Year End Departmental Projection",
+            "projection_vs_adopted": "Departmental Projection (Over) Under Adopted Budget",
+            "projection_vs_target": "Departmental Projection (Over) Under Target Budget",
+        },
+    }
+    misread_by_ocr = {
+        23: {"target": "Targot Budget"},
+        31: {"projection_vs_target": "Departmental Projection (Over) Under Targot Budget"},
+    }
+    for table, pages in ((OBLIGATIONS, range(20, 22)), (PERSONAL_SERVICES, range(22, 33))):
+        document = document_of(table, FY2008_Q2)
+        result = document.result
+        assert isinstance(result, Parsed), result
+        assert "heading_mismatch" not in {finding.code for finding in result.findings}
+        (built,), (cut,) = result.tables, result.cuts
+        assert [page.number for page in cut.pages] == list(pages)
+        for page in cut.pages:
+            headings = " ".join(line.text for line in page.header)
+            assert re.findall(years[table], headings) == printed[table], page.number
+            read = captions[table] | misread_by_ocr.get(page.number, {})
+            assert dict(page.binding.captions) == read, page.number
+        assert {column.name: column.caption for column in built.columns} == captions[table]
+        accepted = replace(result, tables=(with_open_cells_accepted(built),))
+        (edition,) = gated([replace(document, result=accepted)])
+        released = {(row.column, row.caption_printed) for row in edition_rows(edition, {})}
+        assert released == set(captions[table].items())
 
 
 DATASETS = (OBLIGATIONS, PERSONAL_SERVICES, QCMR_CASH)

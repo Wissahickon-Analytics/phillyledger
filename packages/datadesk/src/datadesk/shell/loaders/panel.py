@@ -13,13 +13,14 @@ from types import MappingProxyType
 from checkedtables.refs import Box, Sha256
 from checkedtables.table import Finding, Severity
 from datadesk.core.context import Refused
-from datadesk.core.panel.cells import Half, ScoreCell, Stratum
+from datadesk.core.panel.cells import BatchCell, BatchKind, Half, ScoreCell, Stratum
 from datadesk.core.panel.ink import InkRead, parse_votes, render_votes
 from datadesk.core.panel.reads import Call, CellName, PanelCell, PanelRead, Reader
 from datadesk.core.release.plan import Approval
 from phillyledger.manifest import Sha256 as ManifestSha256
 
 SCORE_CELLS = "score_cells.tsv"
+BATCH_CELLS = "batch_cells.tsv"
 CALLS = "runs.tsv"
 INK_READS = "reads/ink.tsv"
 SCORES = "scores.md"
@@ -28,6 +29,7 @@ READS = MappingProxyType({reader: f"reads/{reader}.tsv" for reader in Reader})
 
 _NAME = "doc_sha256\ttable\trow_key\tcolumn"
 _SCORE_HEADER = f"stratum\thalf\tedition\t{_NAME}\tpage\tbox\tseen\tvalue\tother_reports\torder"
+_BATCH_HEADER = f"batch\tkind\t{_NAME}\tpage\tbox\tseen\tbefore\tother_reports"
 _READ_HEADER = f"{_NAME}\trun\tread"
 _INK_HEADER = f"{_NAME}\tvotes"
 _CALL_HEADER = "reader\trun\tmodel\tbatch\tread_on\tprompt_sha256"
@@ -41,6 +43,11 @@ def load_score_cells(text: str) -> tuple[ScoreCell, ...] | Refused:
     refused, since the split and the batches rest on it.
     """
     return _records(SCORE_CELLS, text, _SCORE_HEADER, _score_cell, lambda each: each.cell.name)
+
+
+def load_batch_cells(text: str) -> tuple[BatchCell, ...] | Refused:
+    """Read ``batch_cells.tsv``, whose lines each name one cell once, in whichever batch."""
+    return _records(BATCH_CELLS, text, _BATCH_HEADER, _batch_cell, lambda each: each.cell.name)
 
 
 def load_reads(
@@ -121,15 +128,19 @@ def _score_cell(fields: Sequence[str]) -> ScoreCell:
     cell = PanelCell(_name(name), _whole(page), _box(box), seen)
     if cell.name.order[:12] != order:
         raise ValueError(f"the order is {order!r}, not {cell.name.order[:12]!r}")
-    reports = tuple(each.rpartition("=") for each in others.split("|") if each)
-    return ScoreCell(
-        Stratum(stratum),
-        Half(half),
-        edition,
-        cell,
-        Decimal(value),
-        tuple((report, Decimal(printed)) for report, _, printed in reports),
-    )
+    return ScoreCell(Stratum(stratum), Half(half), edition, cell, Decimal(value), _reports(others))
+
+
+def _batch_cell(fields: Sequence[str]) -> BatchCell:
+    batch, kind, *name, page, box, seen, before, others = fields
+    cell = PanelCell(_name(name), _whole(page), _box(box), seen)
+    return BatchCell(_whole(batch), BatchKind(kind), cell, before or None, _reports(others))
+
+
+def _reports(text: str) -> tuple[tuple[str, Decimal], ...]:
+    """Read the other editions of a cell, as ``qcmr:2008-06-30:none=128`` joined by ``|``."""
+    each = (one.rpartition("=") for one in text.split("|") if one)
+    return tuple((report, Decimal(printed)) for report, _, printed in each)
 
 
 def _call(fields: Sequence[str]) -> Call:

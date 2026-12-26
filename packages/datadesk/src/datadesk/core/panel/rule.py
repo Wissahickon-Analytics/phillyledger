@@ -17,6 +17,7 @@ from itertools import product
 from json import dumps
 from re import compile
 from types import MappingProxyType
+from typing import assert_never
 
 from checkedtables.cells import Amount, Reading
 from checkedtables.checks.dsl import CheckSet
@@ -24,7 +25,7 @@ from checkedtables.checks.engine import Outcome, Result, run_checks
 from checkedtables.columns import ColumnSpec
 from checkedtables.kinds import Grade, SourceKind
 from checkedtables.records import CellReading
-from checkedtables.refs import WordRef
+from checkedtables.refs import Sha256, WordRef
 from checkedtables.table import RowKey, Severity, Table
 from datadesk.core.checks.run import (
     CheckedEdition,
@@ -173,6 +174,7 @@ _FOUND = MappingProxyType(
         Outcome.MISSING_OPERAND: "misses an operand",
     }
 )
+_ID_TABLES = MappingProxyType({"qcmr_obligations": "o2", "qcmr_personal_services": "o3"})
 _COMMA_AS_POINT = compile(r"(?<=[0-9])\.(?=[0-9]{3}(?![0-9]))")
 _OPENS_AT = MappingProxyType({InkUse.BEST: VOTERS, InkUse.OPEN_3: 3, InkUse.OPEN_2: 2})
 
@@ -547,35 +549,80 @@ def decide_cells(
     return tuple(decided[cell] for cell in cells)
 
 
-def render_panel(decisions: Sequence[Decision], readings: Sequence[CellReading]) -> str:
-    """Write the ``[[panel]]`` record of each decided cell, as TOML.
+def render_panel(
+    decisions: Sequence[Decision], readings: Sequence[CellReading], stems: Mapping[Sha256, str]
+) -> str:
+    """Write the record of each cell of a batch, as TOML.
 
-    A record takes the id of the null reading in `readings` that leaves its cell blank, which it
-    replaces. A cell with no candidate gets no record, so its null reading stays.
+    A decided cell gets a ``[[panel]]`` record. It takes the id of the null reading in `readings`
+    that leaves the cell blank, which it replaces. A cell with no candidate keeps that null reading,
+    and gets one when it has none, so no cell of the batch is left with no record.
+
+    Parameters
+    ----------
+    stems : Mapping[Sha256, str]
+        The stem of each file's edition, as ``qcmr_2007_12_31``, which opens a new record's id.
+
+    Raises
+    ------
+    ValueError
+        When a record of `readings` already gives a cell its value, or two are of one cell.
     """
     blocks = []
     for own in decisions:
-        if not isinstance(own, Decided):
-            continue
-        cell = own.cell
-        (null,) = [each for each in readings if each.reading is None and record_reads(each, cell)]
-        value, *others = [str(each.candidate.value) for each in own.ranked]
+        name, cell = own.cell.name, own.cell
+        held = [each for each in readings if record_reads(each, cell)]
+        if len(held) > 1 or any(each.reading is not None for each in held):
+            named = ", ".join(each.id for each in held)
+            raise ValueError(f"a cell to decide has {named}, and not one null reading at most")
         box = (cell.box.x0, cell.box.top, cell.box.x1, cell.box.bottom)
         lines = [
-            "[[panel]]",
-            f"id = {dumps(null.id)}",
-            f"doc_sha256 = {dumps(null.doc_sha256)}",
-            f"table = {dumps(null.table)}",
+            f"id = {dumps(held[0].id if held else _new_id(name, stems[name.doc_sha256]))}",
+            f"doc_sha256 = {dumps(name.doc_sha256)}",
+            f"table = {dumps(name.table.partition('|')[0])}",
             f"page = {cell.page}",
             f"box = [{', '.join(f'{side:.2f}' for side in box)}]",
-            f"seen = {dumps(cell.seen)}",
-            f"reading = {dumps(value)}",
-            f"grade = {dumps(own.grade)}",
-            f"others = {dumps(others)}",
-            f"reason = {dumps(write_reason(own))}",
         ]
+        match own:
+            case Decided():
+                value, *others = [str(each.candidate.value) for each in own.ranked]
+                lines = [
+                    "[[panel]]",
+                    *lines,
+                    f"seen = {dumps(cell.seen)}",
+                    f"reading = {dumps(value)}",
+                    f"grade = {dumps(own.grade)}",
+                    f"others = {dumps(others)}",
+                    f"reason = {dumps(write_reason(own))}",
+                ]
+            case NoCandidate():
+                if held:
+                    continue
+                reason = f"The panel rule finds no value that a read allows. {_told_reads(own)}"
+                lines = [
+                    "[[reading]]",
+                    *lines,
+                    'source = "ocr"',
+                    f"seen = {dumps(cell.seen)}",
+                    f"reason = {dumps(reason)}",
+                ]
+            case _:
+                assert_never(own)
         blocks.append("\n".join(lines) + "\n")
     return "\n".join(blocks)
+
+
+def _new_id(name: CellName, stem: str) -> str:
+    """Name a record as the records files do, such as ``qcmr_2007_12_31_o2_art_museum_adopted``.
+
+    A cash table's name says its grid, so the id leaves that part of the row key out. The section
+    or department comes first, then the line and the metric, as the page prints them.
+    """
+    table = name.table.partition("|")[0]
+    parts = {part: value for part, value in RowKey.parse(name.row_key).parts if part != "grid"}
+    order = sorted(parts, key=lambda part: (part in {"line", "metric"}, part))
+    row = [parts[part].removeprefix("phl_dept_") for part in order]
+    return "_".join((stem, _ID_TABLES.get(table, table.removeprefix("qcmr_")), *row, name.column))
 
 
 def failing_blocks(decision: Decided) -> tuple[str, ...]:
@@ -593,6 +640,17 @@ def write_reason(decision: Decided) -> str:
     It names each read as the read files hold it, then each candidate with every result that reads
     the cell and every other report that prints it.
     """
+    return " ".join(
+        (
+            f"The panel rule reads {decision.value} and grades it {decision.grade}.",
+            _told_reads(decision),
+            *(_evidence_for(each) for each in decision.ranked),
+        )
+    )
+
+
+def _told_reads(decision: Decision) -> str:
+    """Return the sentence that names each read of a cell as the read files hold it."""
     reads = decision.reads
     texts = [
         [text for run, text in sorted(reads.models.items()) if run.reader is reader]
@@ -602,13 +660,7 @@ def write_reason(decision: Decided) -> str:
     ink = "no read of the classifier"
     if reads.votes is not None:
         ink = f"the classifier's votes {render_votes(reads.votes)}"
-    return " ".join(
-        (
-            f"The panel rule reads {decision.value} and grades it {decision.grade}.",
-            f"The reads are {listed((*by_model, f'OCR {decision.cell.seen}', ink))}.",
-            *(_evidence_for(each) for each in decision.ranked),
-        )
-    )
+    return f"The reads are {listed((*by_model, f'OCR {decision.cell.seen}', ink))}."
 
 
 def _evidence_for(each: Weighed) -> str:

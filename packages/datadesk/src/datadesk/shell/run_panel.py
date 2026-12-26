@@ -7,8 +7,9 @@ No function here calls a model. `batches_command` prints the line of each call, 
 session runs it, and `collect_command` takes what its log holds (docs/plans/panel-readings.md,
 shapes 3, 4 and 11). The pictures are drawn one page at a time. `score_command` and
 `decide_command` stop when a read is missing, so no page and no record rests on part of the reads.
-Each command reads the checkout as `before_the_panel` gives it, so it finds the same cells before
-and after the panel's records are written.
+Each command reads the cells of a batch from ``batch_cells.tsv`` and the checkout as
+`before_the_panel` gives it, so it draws and scores the same before and after the records of that
+batch, or of a later one, are written.
 """
 
 from collections import defaultdict
@@ -33,17 +34,22 @@ from checkedtables.refs import Box, Sha256
 from checkedtables.table import Finding, Severity
 from checkedtables.words import Word
 from datadesk.core.checks.run import CheckedEdition, check_all
-from datadesk.core.context import Refused, RepoSnapshot
+from datadesk.core.context import ParsedDocument, Refused, RepoSnapshot, Waiting
 from datadesk.core.domain import ArchiveIndex
 from datadesk.core.fetch import pdf_key
 from datadesk.core.ocr import OCR_DPI
 from datadesk.core.panel.cells import (
+    BatchCell,
     PageAt,
     PanelScans,
+    ScoreCell,
     before_the_panel,
+    calls_of,
+    cells_read,
+    column_of,
     examples,
     panel_scans,
-    rule_cells,
+    record_reads,
     scanned_pages,
 )
 from datadesk.core.panel.clauses import Rewritten, rewritten_clauses
@@ -62,12 +68,12 @@ from datadesk.core.panel.reads import (
     PanelRead,
     Reader,
     batch_folder,
+    batch_name,
     claude_answer,
     codex_answer,
-    codex_models,
+    codex_session,
     numbers,
     parse_answer,
-    plan_batches,
 )
 from datadesk.core.panel.rule import (
     THRESHOLDS,
@@ -82,12 +88,14 @@ from datadesk.core.records import RepoRecords, Turn
 from datadesk.core.release.plan import Approval, PanelNotes, ReleasePlanned, approval_problem
 from datadesk.shell.loaders.panel import (
     APPROVAL,
+    BATCH_CELLS,
     CALLS,
     INK_READS,
     READS,
     SCORE_CELLS,
     SCORES,
     load_approval,
+    load_batch_cells,
     load_calls,
     load_ink_reads,
     load_reads,
@@ -129,49 +137,84 @@ class Collected:
     refused: tuple[tuple[str, str], ...]
 
 
-def read_scans(deps: Deps, repo: RepoSnapshot, score: frozenset[CellName]) -> PanelScans:
-    """Parse every scan of the index, and no other file, and find what the panel needs in them."""
-    repo = before_the_panel(repo)
-    scans = tuple(v for v in repo.index.versions if scanned_pages(repo, v))
-    return panel_scans(run_parse(deps, replace(repo, index=ArchiveIndex(scans))), repo, score)
+def read_scans(
+    deps: Deps,
+    repo: RepoSnapshot,
+    score: Sequence[PanelCell],
+    cells: Sequence[BatchCell],
+    batch: int,
+) -> PanelScans:
+    """Parse every scan of the index, and no other file, as it stood before a batch.
 
-
-def _scans_and_cells(
-    deps: Deps, repo: RepoSnapshot, panel: Path
-) -> tuple[PanelScans, tuple[PanelCell, ...]]:
-    """Return the parsed scans, and the cells to read: each score cell, then the first batch."""
-    score = _loaded(load_score_cells((panel / SCORE_CELLS).read_text(encoding="utf-8")))
-    scans = read_scans(deps, repo, frozenset(each.cell.name for each in score))
-    return scans, (*(each.cell for each in score), *scans.first_batch)
-
-
-def batches_command(deps: Deps, repo: RepoSnapshot, root: Path, folder: Path) -> tuple[str, ...]:
-    """Draw the batches of each call that ``runs.tsv`` lacks, and return the line of each call.
-
-    The batch folders and the key from number to cell go in `folder`, which must be outside the
-    checkout `root`, so nothing of the repository is beside an image.
+    `score` holds the score cells and `cells` every line of ``batch_cells.tsv``.
 
     Raises
     ------
     PanelStopped
-        When `folder` is inside `root`, or a file of the panel cannot be read.
+        When a scan has no parse, since the archive lacks the envelope of a declared page. The
+        classifier would have no known digit of that report, and the page no example.
+    """
+    repo = before_the_panel(repo, cells, batch)
+    scans = tuple(v for v in repo.index.versions if scanned_pages(repo, v))
+    parsed = run_parse(deps, replace(repo, index=ArchiveIndex(scans)))
+    if lacking := _lacking(parsed):
+        raise PanelStopped(f"the archive has no OCR envelope of {', '.join(lacking)}")
+    own = {each.cell.name for each in cells if each.batch == batch}
+    return panel_scans(parsed, repo, frozenset(own.union(cell.name for cell in score)))
+
+
+def _lacking(parsed: Sequence[ParsedDocument]) -> list[str]:
+    """Name each page that a scan's table waits for, once, by its edition and its number."""
+    pages = {
+        (document.version.edition.id(), page.number)
+        for document in parsed
+        if isinstance(document.result, Waiting)
+        for page in document.result.pages
+    }
+    return [f"{edition} page {number}" for edition, number in sorted(pages)]
+
+
+def _cells(panel: Path) -> tuple[tuple[ScoreCell, ...], tuple[BatchCell, ...]]:
+    """Read the two lists of cells that the panel reads: the scored ones, and those of a batch."""
+    score = _loaded(load_score_cells((panel / SCORE_CELLS).read_text(encoding="utf-8")))
+    return score, _loaded(load_batch_cells((panel / BATCH_CELLS).read_text(encoding="utf-8")))
+
+
+def batches_command(deps: Deps, repo: RepoSnapshot, root: Path, folder: Path) -> tuple[str, ...]:
+    """Draw each call of the last batch that ``runs.tsv`` lacks, and return the line of each call.
+
+    The batch folders and the key from number to cell go in `folder`, which must be outside the
+    checkout `root`, so nothing of the repository is beside an image. It must also hold nothing, so
+    an image, a prompt or a log of an earlier draw is never taken for one of this draw.
+
+    Raises
+    ------
+    PanelStopped
+        When `folder` is inside `root` or holds a file, a file of the panel cannot be read, or the
+        archive lacks an envelope (`read_scans`).
     """
     if folder.resolve().is_relative_to(root.resolve()):
         raise PanelStopped(f"{folder} is inside the checkout, and a reader must not be")
+    if folder.exists() and any(folder.iterdir()):
+        raise PanelStopped(f"{folder} is not empty, and each draw goes in a folder of its own")
     panel = root / PANEL_PATH
     made = {(call.reader, call.run, call.batch) for call in _calls(panel)}
-    scans, cells = _scans_and_cells(deps, repo, panel)
+    scored, cells = _cells(panel)
+    score = [each.cell for each in scored]
+    last = max(each.batch for each in cells)
+    calls = [call for run in RUNS for call in calls_of(score, cells, last, run)]
     lacking = [
-        (reader, batch)
+        (reader, call)
         for reader in Reader
-        for run in RUNS
-        for batch in plan_batches(cells, run)
-        if (reader, batch.run, batch.number) not in made
+        for call in calls
+        if (reader, call.run, call.number) not in made
     ]
-    _write(folder / KEY, _key(batch for run in RUNS for batch in plan_batches(cells, run)))
-    wanted = tuple(dict.fromkeys(batch for _, batch in lacking))
-    write_batches(deps.store, deps.pdf, scans, wanted, (panel / PROMPT).read_bytes(), folder)
-    return tuple(call_line(reader, batch, folder.resolve()) for reader, batch in lacking)
+    scans = read_scans(deps, repo, score, cells, last)
+    prompt = (panel / PROMPT).read_bytes()
+    _write(folder / KEY, _key(calls))
+    wanted = tuple(dict.fromkeys(call for _, call in lacking))
+    write_batches(deps.store, deps.pdf, scans, wanted, prompt, folder)
+    return tuple(call_line(reader, call, prompt, folder.resolve()) for reader, call in lacking)
 
 
 def write_batches(
@@ -185,7 +228,7 @@ def write_batches(
     """Write one folder for each batch, with an image under each number and the prompt alone."""
     places: dict[PageAt, list[tuple[Path, str, PanelCell]]] = defaultdict(list)
     for batch in batches:
-        own = folder / batch.folder
+        own = folder / batch_folder(batch.run, batch.number, prompt)
         own.mkdir(parents=True, exist_ok=True)
         (own / PROMPT).write_bytes(prompt)
         for number, cell in zip(numbers(len(batch.cells)), batch.cells, strict=True):
@@ -203,32 +246,34 @@ def _key(batches: Iterable[Batch]) -> str:
     It sits beside the batch folders and in none of them.
     """
     return "".join(
-        "\t".join((batch.folder, number, *astuple(cell.name))) + "\n"
+        "\t".join((batch.name, number, *astuple(cell.name))) + "\n"
         for batch in batches
         for number, cell in zip(numbers(len(batch.cells)), batch.cells, strict=True)
     )
 
 
-def _cells_of(key: str) -> dict[str, tuple[CellName, ...]]:
-    """Return the cells of each batch of ``key.tsv``, by its folder, in the order of their numbers.
+def _cells_of(key: str) -> dict[tuple[int, int], tuple[CellName, ...]]:
+    """Return the cells of each batch of ``key.tsv``, by run and number, in the order of the key.
 
     Raises
     ------
     PanelStopped
         When the numbers of a batch are not the ones `numbers` gives it, each once.
     """
-    lines: dict[str, list[tuple[str, CellName]]] = defaultdict(list)
+    lines: dict[tuple[int, int], list[tuple[str, CellName]]] = defaultdict(list)
     for line in key.splitlines():
-        batch, number, sha, *name = line.split("\t")
-        lines[batch].append((number, CellName(Sha256(sha), *name)))
-    for batch, cells in lines.items():
+        named, number, sha, *name = line.split("\t")
+        run, _, batch = named.removeprefix("r").partition("_b")
+        lines[int(run), int(batch)].append((number, CellName(Sha256(sha), *name)))
+    for at, cells in lines.items():
         cells.sort()
         if tuple(number for number, _ in cells) != numbers(len(cells)):
-            raise PanelStopped(f"{KEY} does not number the {len(cells)} cells of {batch} from 001")
-    return {batch: tuple(name for _, name in cells) for batch, cells in lines.items()}
+            named = batch_name(*at)
+            raise PanelStopped(f"{KEY} does not number the {len(cells)} cells of {named} from 001")
+    return {at: tuple(name for _, name in cells) for at, cells in lines.items()}
 
 
-def call_line(reader: Reader, batch: Batch, folder: Path) -> str:
+def call_line(reader: Reader, batch: Batch, prompt: bytes, folder: Path) -> str:
     """Return the shell line that asks one reader for one batch and keeps its log.
 
     The line runs in the batch folder. The OpenAI readers get the images attached and Opus opens
@@ -252,7 +297,7 @@ def call_line(reader: Reader, batch: Batch, folder: Path) -> str:
         case _:
             assert_never(reader)
     log = folder / _log_name(reader, batch.run, batch.number)
-    place = quote(str(folder / batch.folder))
+    place = quote(str(folder / batch_folder(batch.run, batch.number, prompt)))
     return f"(cd {place} && {call} < {PROMPT} > {quote(str(log))})"
 
 
@@ -267,7 +312,7 @@ def collect_command(root: Path, folder: Path, sessions: Path) -> Collected:
     ------
     PanelStopped
         When a file of the panel cannot be read, or the key does not number the cells of a batch
-        from ``001``, each once.
+        from ``001``, each once. No file is written then.
     """
     panel = root / PANEL_PATH
     key = _cells_of((folder / KEY).read_text(encoding="utf-8"))
@@ -278,50 +323,68 @@ def collect_command(root: Path, folder: Path, sessions: Path) -> Collected:
     reads: dict[Reader, list[PanelRead]] = defaultdict(list)
     refused: list[tuple[str, str]] = []
     for reader in Reader:
-        for run in RUNS:
-            for number in range(1, len(key) + 1):
-                log = folder / _log_name(reader, run, number)
-                names = key.get(batch_folder(run, number), ())
-                if (reader, run, number) in made or not names or not log.exists():
-                    continue
-                place = folder / batch_folder(run, number)
-                if (place / PROMPT).read_bytes() != prompt:
-                    refused.append((log.name, "the batch holds another prompt"))
-                    continue
-                answer = _answered(reader, log, place.resolve(), numbers(len(names)), sessions)
-                if isinstance(answer, CallRefused):
-                    refused.append((log.name, answer.why))
-                    continue
-                day = date.fromtimestamp(log.stat().st_mtime)
-                sha = Sha256(sha256(prompt).hexdigest())
-                taken.append(Call(reader, run, MODELS[reader], number, day, sha))
-                reads[reader] += (
-                    PanelRead(name, run, text) for name, text in zip(names, answer, strict=True)
-                )
-    known = {name for names in key.values() for name in names}
-    for reader, new in reads.items():
-        path = panel / READS[reader]
-        held = ()
-        if path.exists():
-            held = _loaded(load_reads(reader, path.read_text(encoding="utf-8"), known))
-        _write(path, render_reads((*held, *new)))
+        for run, number in sorted(key):
+            log = folder / _log_name(reader, run, number)
+            if (reader, run, number) in made or not log.exists():
+                continue
+            names = key[run, number]
+            place = folder / batch_folder(run, number, prompt)
+            if not place.is_dir():
+                refused.append((log.name, "the draw has no folder of this prompt"))
+                continue
+            if (place / PROMPT).read_bytes() != prompt:
+                refused.append((log.name, "the batch holds another prompt"))
+                continue
+            answer = _answered(reader, log, place.resolve(), numbers(len(names)), sessions)
+            if isinstance(answer, CallRefused):
+                refused.append((log.name, answer.why))
+                continue
+            day = date.fromtimestamp(log.stat().st_mtime)
+            sha = Sha256(sha256(prompt).hexdigest())
+            taken.append(Call(reader, run, MODELS[reader], number, day, sha))
+            reads[reader] += (
+                PanelRead(name, run, text) for name, text in zip(names, answer, strict=True)
+            )
+    files = {panel / READS[reader]: _joined(panel, reader, new) for reader, new in reads.items()}
+    for path, text in files.items():
+        _write(path, text)
     if taken:
         _write(panel / CALLS, render_calls((*calls, *taken)))
     return Collected(tuple(taken), tuple(refused))
 
 
+def _joined(panel: Path, reader: Reader, new: Sequence[PanelRead]) -> str:
+    """Return a reader's file with its new reads, each in place of one held of its cell and run.
+
+    Such a held read is of a call that ``runs.tsv`` does not list, from a collect that stopped
+    before it wrote that file, and the call is now taken again.
+    """
+    text = _text_of(panel / READS[reader])
+    held = _loaded(load_reads(reader, text, None)) if text else ()
+    again = {(each.cell, each.run) for each in new}
+    return render_reads((*(each for each in held if (each.cell, each.run) not in again), *new))
+
+
 def ink_command(deps: Deps, repo: RepoSnapshot, root: Path) -> Path:
-    """Write the classifier's read of each score cell and each cell of the first batch.
+    """Write the classifier's read of each cell of each batch, the score cells among the first's.
+
+    Each batch is read from the scans as they stood before it, so the lines of a batch are the
+    same whatever a later batch decides.
 
     Raises
     ------
     PanelStopped
-        When ``score_cells.tsv`` cannot be read.
+        When a file of the panel cannot be read, or the archive lacks an envelope (`read_scans`).
     """
     panel = root / PANEL_PATH
-    scans, cells = _scans_and_cells(deps, repo, panel)
+    scored, cells = _cells(panel)
+    score = [each.cell for each in scored]
+    found: list[InkRead] = []
+    for batch in range(1, max(each.batch for each in cells) + 1):
+        scans = read_scans(deps, repo, score, cells, batch)
+        found += ink_reads(deps.store, deps.pdf, scans, cells_read(score, cells, batch))
     target = panel / INK_READS
-    _write(target, render_ink_reads(ink_reads(deps.store, deps.pdf, scans, cells)))
+    _write(target, render_ink_reads(found))
     return target
 
 
@@ -332,9 +395,10 @@ def panel_reads(panel: Path, cells: Sequence[PanelCell]) -> dict[PanelCell, Cell
     ------
     PanelStopped
         When a reader lacks one of its reads of a cell. It names each such reader. Also when a file
-        holds a line that is no read of one of `cells`.
+        holds a line of a cell that is no score cell and in no batch.
     """
-    return _reads_of(panel, cells, {cell.name for cell in cells})
+    score, batches = _cells(panel)
+    return _reads_of(panel, cells, {each.cell.name for each in (*score, *batches)})
 
 
 def _reads_of(
@@ -372,21 +436,16 @@ def decided_panel(
 ) -> tuple[tuple[ReadCell, ...], tuple[Decision, ...]]:
     """Return each scored cell with its reads, and the first batch as the rule decides it.
 
-    The first batch is each cell that the rule reads in an edition whose gate passes. `checked`
-    holds every edition, since any of them may print a figure of the batch.
+    `checked` holds every edition as it stood before the first batch, and `repo` that checkout,
+    since any edition may print a figure of the batch.
 
     Raises
     ------
     PanelStopped
         When a file of the panel cannot be read, or `panel_reads` finds a read missing.
     """
-    score = _loaded(load_score_cells((panel / SCORE_CELLS).read_text(encoding="utf-8")))
-    first = tuple(
-        cell
-        for edition in checked
-        if edition.gate.passed
-        for cell in rule_cells(edition, repo.catalog.dataset(edition.dataset))
-    )
+    score, cells = _cells(panel)
+    first = tuple(each.cell for each in cells if each.batch == 1)
     reads = panel_reads(panel, (*(each.cell for each in score), *first))
     notes = tuple(note for file in repo.records.files for note in file.notes)
     batch = decide_cells(checked, notes, {cell: reads[cell] for cell in first}, THRESHOLDS)
@@ -405,7 +464,7 @@ def score_command(deps: Deps, repo: RepoSnapshot, root: Path) -> str:
     panel = root / PANEL_PATH
     _refuse_a_missing_file(panel)
     clauses = panel_clauses(root)
-    repo = before_the_panel(repo)
+    repo = before_the_panel(repo, _cells(panel)[1], 1)
     cells, batch = decided_panel(panel, check_all(run_parse(deps, repo), repo), repo)
     _refuse_another_pick(cells)
     return score_page(cells, batch, repo.records, clauses)
@@ -476,6 +535,9 @@ def _refuse_another_pick(cells: Sequence[ReadCell]) -> None:
 def decide_command(deps: Deps, repo: RepoSnapshot, root: Path) -> str:
     """Return the record of each cell of the first batch that has a candidate, and write no file.
 
+    A cell that has taken its value from a record of the owner's since the batch was drawn gets
+    none (clause 9 of section 16.6).
+
     Raises
     ------
     PanelStopped
@@ -483,10 +545,20 @@ def decide_command(deps: Deps, repo: RepoSnapshot, root: Path) -> str:
     """
     panel = root / PANEL_PATH
     _refuse_a_missing_file(panel)
-    repo = before_the_panel(repo)
+    signed = [
+        reading
+        for file in repo.records.files
+        for reading in file.readings
+        if reading.reading is not None and not isinstance(reading, PanelReading)
+    ]
+    repo = before_the_panel(repo, _cells(panel)[1], 1)
     _, batch = decided_panel(panel, check_all(run_parse(deps, repo), repo), repo)
+    unsigned = [
+        each for each in batch if not any(record_reads(reading, each.cell) for reading in signed)
+    ]
     readings = [reading for file in repo.records.files for reading in file.readings]
-    return render_panel(batch, readings)
+    stems = {version.sha256: version.edition.stem() for version in repo.index.versions}
+    return render_panel(unsigned, readings, stems)
 
 
 def _refuse_a_missing_file(panel: Path) -> None:
@@ -523,7 +595,7 @@ def ink_reads(
         glyphs = tuple(
             count_votes(grid, known[cell.name.doc_sha256]) for grid in grids.get(cell.name, ())
         )
-        read = glyphs and ink_text(cell, glyphs, scans.columns[cell.name]) is not None
+        read = glyphs and ink_text(cell, glyphs, column_of(cell.name)) is not None
         reads.append(InkRead(cell.name, glyphs if read else None))
     return tuple(reads)
 
@@ -683,7 +755,11 @@ def _grid(crop: Image.Image, piece: _Piece) -> int:
 def _answered(
     reader: Reader, log: Path, folder: Path, named: Sequence[str], sessions: Path
 ) -> tuple[str, ...] | CallRefused:
-    """Return the read of each number of one call, or why the call is refused."""
+    """Return the read of each number of one call, or why the call is refused.
+
+    `folder` is the batch folder's real path, where the reader's own log must say that it ran. So a
+    log of another batch, run or prompt is refused.
+    """
     text = log.read_text(encoding="utf-8")
     match reader:
         case Reader.ASTRA | Reader.SOL:
@@ -692,11 +768,14 @@ def _answered(
                 files = sorted(sessions.rglob(f"*{answer.thread}.jsonl"))
                 if len(files) != 1:
                     return CallRefused("the call's thread has no one session file")
-                models = codex_models(files[0].read_text(encoding="utf-8"))
-                if isinstance(models, CallRefused):
-                    return models
-                if models != {MODELS[reader]}:
-                    return CallRefused(f"the session names the models {', '.join(sorted(models))}")
+                session = codex_session(files[0].read_text(encoding="utf-8"))
+                if isinstance(session, CallRefused):
+                    return session
+                if session.models != {MODELS[reader]}:
+                    named = ", ".join(sorted(session.models))
+                    return CallRefused(f"the session names the models {named}")
+                if session.folders != {str(folder)}:
+                    return CallRefused("the session is of a call in another folder")
         case Reader.OPUS:
             answer = claude_answer(text, str(folder), [f"{number}.png" for number in named])
         case _:
@@ -711,7 +790,7 @@ def _answered(
 
 
 def _log_name(reader: Reader, run: int, batch: int) -> str:
-    return f"{reader}_{batch_folder(run, batch)}.jsonl"
+    return f"{reader}_{batch_name(run, batch)}.jsonl"
 
 
 def _calls(panel: Path) -> tuple[Call, ...]:

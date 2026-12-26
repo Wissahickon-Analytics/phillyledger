@@ -6,13 +6,14 @@ loader, at the step that writes the first record of the kind (design section 2.2
 starts with `WordSourcePlan`, then `TablePages` joins with the turn of a scan's pages, and
 notes and readings join for the scans' cells, and corrections for FY2008 Q2's (decision 36).
 Untested readings join for the cash cells of FY2008 Q1 and Q2 (decision 51), and panel readings for
-the cells that the panel rule decides (decision 52). The acknowledgments of a dataset's gate are
-kept apart, one `AcksFile` for each file of ``data/acks``, since no parse reads them.
+the cells that the panel rule decides (decision 52). `reread_headers` joins for four headings of
+FY2008 Q2 that OCR misread. The acknowledgments of a dataset's gate are kept apart, one `AcksFile`
+for each file of ``data/acks``, since no parse reads them.
 """
 
 from collections import Counter
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import IntEnum, StrEnum
 from re import compile
 from typing import assert_never
@@ -21,8 +22,8 @@ from checkedtables.cells import Blank
 from checkedtables.checks.acks import Acknowledgment
 from checkedtables.kinds import Density, SourceKind
 from checkedtables.labels import Label
-from checkedtables.lines import PageLines
-from checkedtables.pages import PageRun
+from checkedtables.lines import Line, PageLines
+from checkedtables.pages import BodyRule, PageRun, slice_body
 from checkedtables.records import (
     CellReading,
     CorrectedReading,
@@ -30,7 +31,7 @@ from checkedtables.records import (
     ReviewedReading,
     UntestedReading,
 )
-from checkedtables.refs import Sha256
+from checkedtables.refs import Sha256, WordRef
 from checkedtables.table import Finding, RowKey, RowKind, Severity, Table
 from datadesk.core.domain import Period
 
@@ -64,6 +65,10 @@ class NoteKind(StrEnum):
         One printed line is debris to drop.
     HEADER_ILLEGIBLE
         A scanned header cannot be read, so the page binds its columns by lane order.
+    HEADER_MISREAD
+        OCR misread words of a scanned header. Its `printed` is a run of words of one header
+        line as OCR read them, and its `value` the same count of words as the page prints them,
+        which another page of the table's run must print in its header (`reread_headers`).
     BLANK_CELL
         A value cell prints no word, and a person saw on the page that it is blank. Its
         `printed` is the row's label as printed less its line number, its `value` the
@@ -76,6 +81,7 @@ class NoteKind(StrEnum):
     HEADER_MISPRINT = "header_misprint"
     DROP_LINE = "drop_line"
     HEADER_ILLEGIBLE = "header_illegible"
+    HEADER_MISREAD = "header_misread"
     BLANK_CELL = "blank_cell"
 
 
@@ -106,8 +112,9 @@ class EditionNote:
     Raises
     ------
     ValueError
-        When a note of another kind than BLANK_CELL names a row, or a CUTOFF note's value
-        is no month as ``YYYY-MM`` (F076).
+        When a note of another kind than BLANK_CELL names a row, a CUTOFF note's value is no
+        month as ``YYYY-MM`` (F076), or a HEADER_MISREAD note's value has another count of
+        words than its `printed`.
     """
 
     id: str
@@ -121,11 +128,16 @@ class EditionNote:
     row: RowKey | None = None
 
     def __post_init__(self) -> None:
-        """Refuse a row on a note of another kind than BLANK_CELL, and a cutoff with no month."""
+        """Refuse a row, a month or a count of words that the note's kind does not take."""
         if self.row is not None and self.kind is not NoteKind.BLANK_CELL:
             raise ValueError(f"the {self.kind} note {self.id} names a row")
         if self.kind is NoteKind.CUTOFF and not _names_a_month(self.value):
             raise ValueError(f"the cutoff note {self.id} names no month as YYYY-MM: {self.value!r}")
+        misread = self.kind is NoteKind.HEADER_MISREAD
+        if misread and self.printed.count(" ") != self.value.count(" "):
+            raise ValueError(
+                f"the header note {self.id} gives another count of words than it reads"
+            )
 
 
 class Turn(IntEnum):
@@ -468,6 +480,81 @@ def illegible_pages(
         and any(note.printed in text for text in texts[page])
     }
     return frozenset(pages.values()), frozenset(pages)
+
+
+def reread_headers(
+    notes: Sequence[EditionNote], sha: Sha256, run: Sequence[PageLines], body: BodyRule
+) -> tuple[tuple[PageLines, ...], tuple[Finding, ...], frozenset[str]]:
+    """Return a table's pages with each misread header word as the page prints it.
+
+    A HEADER_MISREAD note stands only on a scanned page of the run whose header holds its `printed`
+    on one line, once, and only when another page of the run holds its `value` in its header, word
+    for word, as OCR read that page. So the report itself proves each note, and no person reads a
+    heading. Any other note of the file, and a second note on the same words, changes no word and is
+    a BLOCK ``header_note_unproven`` finding. No word below a header changes, so no note changes a
+    value.
+
+    Parameters
+    ----------
+    notes : Sequence[EditionNote]
+        The notes, of this file or of others.
+    run : Sequence[PageLines]
+        The pages of the table's run, before they are cut.
+    body : BodyRule
+        The table's rule for its body, above which each page's lines are its header.
+
+    Returns
+    -------
+    tuple[tuple[PageLines, ...], tuple[Finding, ...], frozenset[str]]
+        The pages, each word with its own box and confidence, the findings, and the ids of the
+        notes read, whether or not they stand.
+    """
+    headers = {page.number: slice_body(page.lines, body)[0] for page in run}
+    scans = {page.number for page in run if page.source is SourceKind.OCR}
+    own = [n for n in notes if n.kind is NoteKind.HEADER_MISREAD and n.doc_sha256 == sha]
+    texts: dict[WordRef, str] = {}
+    findings: list[Finding] = []
+    for note in own:
+        misread = _printed_in(headers[note.page], note.printed) if note.page in scans else []
+        proven = any(
+            _printed_in(lines, note.value) for at, lines in headers.items() if at != note.page
+        )
+        if len(misread) == 1 and proven and texts.keys().isdisjoint(misread[0]):
+            texts |= zip(misread[0], note.value.split(" "), strict=True)
+            continue
+        message = (
+            f"no other page prints {note.value!r} in its header, or this is no scanned page whose"
+            f" header reads {note.printed!r} once, in words that no other note rereads"
+        )
+        subject = f"{sha[:8]}:{note.id}"
+        findings.append(
+            Finding(Severity.BLOCK, "header_note_unproven", subject, message, note.page, sha)
+        )
+    pages = tuple(
+        replace(
+            page,
+            lines=tuple(
+                replace(
+                    line,
+                    words=tuple(replace(w, text=texts.get(w.ref, w.text)) for w in line.words),
+                )
+                for line in page.lines
+            ),
+        )
+        for page in run
+    )
+    return pages, tuple(findings), frozenset(note.id for note in own)
+
+
+def _printed_in(lines: Sequence[Line], text: str) -> list[tuple[WordRef, ...]]:
+    """Return the refs of each run of words of one line that reads `text`, word for word."""
+    words = text.split(" ")
+    runs = [
+        line.words[start : start + len(words)]
+        for line in lines
+        for start in range(len(line.words) - len(words) + 1)
+    ]
+    return [tuple(w.ref for w in run) for run in runs if [w.text for w in run] == words]
 
 
 def blank_cells(

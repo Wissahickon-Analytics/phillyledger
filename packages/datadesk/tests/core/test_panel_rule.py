@@ -3,6 +3,7 @@ from dataclasses import replace
 from datetime import date
 from decimal import Decimal
 from re import compile
+from tomllib import loads
 
 import pytest
 from hypothesis import example, given
@@ -23,6 +24,7 @@ from checkedtables.checks.engine import (
 from checkedtables.columns import Binding
 from checkedtables.kinds import SourceKind, UnreadableReason, ValueKind
 from checkedtables.pipeline import CutPage, CutPages
+from checkedtables.records import ReviewedReading
 from checkedtables.refs import Box, Sha256, WordRef
 from checkedtables.table import Column, Finding, RowKey, RowKind, Severity, Table, TableId
 from checkedtables.words import Document, Page, Word, WordSource
@@ -53,6 +55,7 @@ from datadesk.core.panel.rule import (
     decide_cells,
     glyphs_of,
     other_reports,
+    render_panel,
     try_candidates,
     write_reason,
 )
@@ -687,6 +690,98 @@ def test_a_reason_names_its_reads_its_candidates_and_its_results() -> None:
     assert "qcmr:2008-06-30:none" in told["23.8"]
     assert "qcmr:2008-06-30:none" not in told["23.6"]
     assert "no sum" in told["20.6"]
+
+
+STEMS = {SHA: "qcmr_2007_12_31"}
+
+
+def of_cell(name: CellName, decision: Decision) -> Decision:
+    return replace(decision, cell=replace(decision.cell, name=name))
+
+
+def null(record: str, reading: str | None = None) -> ReviewedReading:
+    return ReviewedReading(
+        record, SHA, NAME.table, 71, Box(0, 0, 1, 1), SourceKind.OCR, "6", reading, "no digit"
+    )
+
+
+@pytest.mark.parametrize(
+    ("table", "row_key", "column", "record"),
+    [
+        (
+            "qcmr_obligations",
+            "dept=phl_finance_indemnities",
+            "ytd_variance",
+            "o2_phl_finance_indemnities_ytd_variance",
+        ),
+        (
+            "qcmr_obligations",
+            "dept=phl_dept_art_museum",
+            "prior_actual",
+            "o2_art_museum_prior_actual",
+        ),
+        (
+            "qcmr_personal_services",
+            "line=sanitation|metric=positions|section=phl_dept_streets",
+            "actual_fy1",
+            "o3_streets_sanitation_positions_actual_fy1",
+        ),
+        (
+            "qcmr_cash_revenue",
+            "grid=revenue|line=sales_tax",
+            "m09",
+            "cash_revenue_sales_tax_m09",
+        ),
+    ],
+)
+def test_a_cell_with_no_null_reading_takes_a_panel_record(
+    table: str, row_key: str, column: str, record: str
+) -> None:
+    decision = of_cell(CellName(SHA, table, row_key, column), decided("6", reads("6")))
+    (written,) = loads(render_panel([decision], [], STEMS))["panel"]
+    assert isinstance(decision, Decided)
+    assert written == {
+        "id": f"qcmr_2007_12_31_{record}",
+        "doc_sha256": SHA,
+        "table": table,
+        "page": 71,
+        "box": [0.0, 0.0, 1.0, 1.0],
+        "seen": "6",
+        "reading": "6",
+        "grade": "agreed",
+        "others": [],
+        "reason": write_reason(decision),
+    }
+
+
+def test_a_cell_with_no_candidate_takes_a_null_reading() -> None:
+    texts = ("blank", "don't know", "6 or 8", "????", "blank", "blank")
+    given = reads(*texts, votes="6:9")
+    blank = NoCandidate(cell("t"), given)
+    (written,) = loads(render_panel([blank], [], STEMS))["reading"]
+    reason = written.pop("reason")
+    assert written == {
+        "id": "qcmr_2007_12_31_cash_revenue_sales_tax_m09",
+        "doc_sha256": SHA,
+        "table": NAME.table,
+        "page": 71,
+        "box": [0.0, 0.0, 1.0, 1.0],
+        "source": "ocr",
+        "seen": "t",
+    }
+    for reader, pair in zip(Reader, zip(texts[::2], texts[1::2], strict=True), strict=True):
+        assert f"{reader} {pair[0]} and {pair[1]}" in reason
+    assert "OCR t" in reason
+    assert "6:9" in reason
+    assert render_panel([blank], [null("a_null")], STEMS) == ""
+
+
+def test_a_record_takes_the_id_of_the_null_reading_and_no_cell_with_a_value() -> None:
+    decision = decided("6", reads("6"))
+    (written,) = loads(render_panel([decision], [null("a_null")], STEMS))["panel"]
+    assert written["id"] == "a_null"
+    with pytest.raises(ValueError, match="signed"):
+        render_panel([decision], [null("signed", "6")], STEMS)
 
 
 Q1, Q2, Q3 = (
