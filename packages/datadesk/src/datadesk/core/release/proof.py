@@ -30,7 +30,9 @@ class Proof(StrEnum):
         An OCR value with no reviewed reading in at least one PASS. The totals tie, and a tie
         does not prove digits (change 4).
     ACKNOWLEDGED
-        A value in a covered failure and in no open failure. It wins over a PASS.
+        A value in a covered failure and in no open failure. It wins over a PASS. Under a record of
+        the kind `AckKind.UNCERTAIN_READING` another value of the sum may be misread, so it does
+        not say that the source is wrong (decision 57).
     UNCHECKED
         Any other value: in no instance, only in MISSING_OPERAND instances, or in an open
         failure and no PASS. An untested value too, whatever reads it, since each sum that

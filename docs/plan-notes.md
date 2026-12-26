@@ -676,8 +676,9 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
   2026, S8-J, decision 48. Updated December 21, 2026, decision 50). It needs a plan of its own.
   The owner agreed to start S8-J with these five gates held, and the hub recommended reading the
   two scans in a piece of their own afterward. The two cash gates pass with the readings he signed
-  (`docs/plans/fy2008-cash.md`), so three are held. What stops each, from the lead's `datadesk
-  check` at `ee11d47`:
+  (`docs/plans/fy2008-cash.md`), and the two gates of FY2008 Q2 pass with the panel's records
+  (`docs/plans/panel-fy2008.md`). So Table O-2 of FY2008 Q1 alone is held. What stopped each of the
+  three, from the lead's `datadesk check` at `ee11d47`:
   - `qcmr_obligations` of FY2008 Q1. Its three failures are acknowledged. 11 `missing_row`
     findings: Historical Commission, Human Services and its five lines, Managing Director (MDO),
     Office of Supportive Housing, Police and Public Property. 10 `unknown_row` findings on pages
@@ -696,6 +697,23 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
     `unpinned_value` findings, since its records hold no reading of Table O-3. 62 open failures of
     BLOCK checks: 13 `departments_add_up` on page 32, the TOTAL GENERAL FUND rows, 14
     `projection_vs_adopted`, 15 `projection_vs_target` and 20 `ytd_variance`.
+- **Two changes to the panel rule, for the plan of Table O-2 of FY2008 Q1** (December 24, 2026).
+  The owner asked whether to build a stronger classifier. The run's root proposed to leave Tables
+  O-2 and O-3 of FY2008 Q2 as they are, and to build it with Table O-2 of FY2008 Q1, beside the old
+  classifier and not in its place, with its test results in that plan for him to approve. He
+  answered "Ok good plan". So the plan proposes two changes to the rule, and each needs his approval
+  when the plan is ready.
+  - A second classifier beside the first. The counts here are the root's, from saved grids. Each is
+    the average of four random starts, over the 172 FY2008 cells of the scoring half and the 166
+    cells of FY2008 Q2 that a sum proves. Today's classifier reads 151 and 140 of them right. A
+    kernel ridge on blurred grids reads 159 and 149 when it learns from the digits of the same
+    report, 163 and 152 from both FY2008 reports, 152 and 145 from all 28 scanned reports, and 139
+    and 119 from the 26 later ones alone. So it learns from scans with the same damage. It is not
+    tested on the seven shaded rows, and no count here says how it reads FY2008 Q1's Table O-2. The
+    scripts are in the git-ignored `.cache/panel-fy2008/general/` on the owner's computer, with the
+    counts of each start in `out0.txt` and `out1_3.txt`.
+  - One read of each model in place of two. By the reviewers' reruns on FY2008 Q2, the first read of
+    each model settles about as many cells and loses one proven number of 166.
 - **A page of entities over time, a note for the step 13 plan** (December 20, 2026, S8-J, from
   "Notes this plan leaves" of `docs/plans/step-08.md`). On December 15, 2026 the owner asked
   whether a page that shows entities over time, their fiscal years and the gaps would help. It was

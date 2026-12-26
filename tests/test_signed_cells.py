@@ -19,6 +19,7 @@ from tests.test_qcmr_names import (
     fixture_checked,
     held_o3_checked,
     notes,
+    panel,
     repo,
 )
 from tests.test_qcmr_obligations import stem
@@ -27,9 +28,10 @@ from tests.test_registry_data import versions
 from checkedtables.cells import Amount, Reading
 from checkedtables.checks.dsl import CheckSet
 from checkedtables.checks.engine import Outcome, Result, run_checks
-from checkedtables.kinds import SourceKind
+from checkedtables.kinds import Grade, SourceKind
 from checkedtables.records import (
     CorrectedReading,
+    PanelReading,
     ReviewedReading,
     UntestedReading,
     correction_keeps_digits,
@@ -775,12 +777,17 @@ def test_the_rest_of_the_twelve_records_files_is_as_it_was() -> None:
     } == REST
 
 
-def test_the_two_unsigned_proposals_keep_their_null_readings() -> None:
-    records = signed_records()
+def test_the_two_unsigned_proposals_have_the_panel_s_reading_and_no_signature() -> None:
+    signed = signed_records()
+    panel = {
+        found.id: found
+        for file in repo().records.files
+        for found in file.readings
+        if isinstance(found, PanelReading)
+    }
     for sheet, record in UNSIGNED.items():
-        _, found = records[record]
-        assert isinstance(found, ReviewedReading), sheet
-        assert found.reading is None, sheet
+        assert record not in signed, sheet
+        assert (panel[record].reading, panel[record].grade) == ("0", Grade.PROVEN), sheet
 
 
 def with_null_readings(snapshot: RepoSnapshot, ids: frozenset[str]) -> RepoSnapshot:
@@ -856,7 +863,7 @@ def null() -> dict[tuple[str, str], CheckedEdition]:
 
 def released(checked: Iterable[CheckedEdition]) -> ReleasePlanned:
     datasets = tuple(spec for spec in repo().catalog.datasets if spec.id in TABLES)
-    return planned(plan_release(inputs(checked, datasets=datasets, notes=notes())))
+    return planned(plan_release(inputs(checked, datasets=datasets, notes=notes(), panel=panel())))
 
 
 @cache
@@ -1090,7 +1097,7 @@ def test_the_two_tables_keep_their_rows() -> None:
     o2 = tuple(each for each in fixture_checked() if each.dataset == OBLIGATIONS)
     release = released((*o2, *held_o3_checked()))
     rows = {dataset.id: dataset.rows for dataset in manifest_of(release).datasets}
-    assert rows == {OBLIGATIONS: 58164, PERSONAL_SERVICES: 153494}
+    assert rows == {OBLIGATIONS: 59082, PERSONAL_SERVICES: 155936}
 
 
 @pytest.mark.enable_socket

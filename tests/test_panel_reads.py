@@ -11,7 +11,7 @@ from pathlib import Path
 from tomllib import loads
 
 import pytest
-from packages.datadesk.tests.shell.test_panel_commands import NO_BUCKET
+from packages.datadesk.tests.shell.test_panel_commands import ASKED, NO_BUCKET
 from tests.test_qcmr_names import fixture_checked, fixture_documents, repo
 from tests.test_registry_data import REPO
 
@@ -28,6 +28,7 @@ from datadesk.core.checks.series import _fixed
 from datadesk.core.context import ParsedDocument, RepoSnapshot
 from datadesk.core.measures import measure_for, scope_for, subject_of
 from datadesk.core.panel.cells import (
+    CHECKED_BY,
     BatchCell,
     BatchKind,
     PanelScans,
@@ -42,7 +43,15 @@ from datadesk.core.panel.cells import (
     rule_cells,
     scanned_pages,
 )
-from datadesk.core.panel.reads import MODELS, RUNS, CellName, PanelCell, Reader, plan_batches
+from datadesk.core.panel.reads import (
+    MODELS,
+    RUNS,
+    Batch,
+    CellName,
+    PanelCell,
+    Reader,
+    plan_batches,
+)
 from datadesk.core.panel.rule import (
     CellReads,
     ModelRun,
@@ -51,7 +60,7 @@ from datadesk.core.panel.rule import (
     render_panel,
 )
 from datadesk.core.parse_plan import CONFIDENCE_FLOOR, ParseJob, parse_context, run_parse_job
-from datadesk.core.records import RepoRecords
+from datadesk.core.records import AcksFile, RepoRecords
 from datadesk.core.tables.catalog import entry
 from datadesk.shell.adapters.cache_dir import DirCache
 from datadesk.shell.adapters.pdf_pdfplumber import PdfPlumberReader
@@ -69,25 +78,29 @@ from datadesk.shell.loaders.panel import (
     load_score_cells,
 )
 from datadesk.shell.ports import Deps
-from datadesk.shell.run_panel import PANEL_PATH, PanelStopped, ink_command
+from datadesk.shell.run_panel import PANEL_PATH, PanelStopped, call_line, ink_command
 from datadesk.shell.run_parse import run_parse
 from datadesk.shell.settings import MissingSettings, load_settings
 
 PANEL = REPO / PANEL_PATH
 FY2008 = ("qcmr:2007-09-30:none", "qcmr:2007-12-31:none")
 PINNED = {
-    "approval.tsv": "7233330d6ba2317069eb65c50d47b4aa696b08d877d2ec09e1df02f47d32d9bd",
-    "batch_cells.tsv": "bb1329ef859802eaec9a160f1deb08a7d36ea422a06379431e492cb2dd8c00b6",
+    "approval.tsv": "a2238771374e6488052f6599ecc531c8d0414bdd65228e73d3f2850f76ea2677",
+    "batch_2.md": "17a1e69a03df95136155fdf45d581e5bea316f3ee6186fb44c3591652efbd741",
+    "batch_cells.tsv": "7c29425bff59de2ea4e11fe7f36dd2e212d78e2806495c588ddf83b8dcaa8bd0",
     "clauses_before.md": "c5aacab2314f1b0b5a3808e64b2cd15dff50d9153a0a858f450584d654058b09",
     "first_batch.tsv": "09056fe1aaad510ccd548888f8a84e6a01223228531aa63a8d6c1f83522b9129",
+    "other_figures.tsv": "74dbf6e602fddd5402c02fb38f15b24053858b9d08e4d7ff39837ab2b0fd2879",
     "prompt.md": "46f3b9a1208f214d168e2c5b3046f34b54a99057d0feba6a1ac76e16805a995d",
-    "reads/astra.tsv": "4eedcb4452b835bf20c1dbbf836df9ed0614f65c0fbf55e497b7d4382e0676bd",
-    "reads/ink.tsv": "9b1479d479ad5aa29de51e0d99fff9b153cf580361a94d8fd757cc76eb57d804",
-    "reads/opus.tsv": "fc815a63d51a420f2ad98113719f7aec40127d3738b12570cf4d1b5cf59ad65a",
-    "reads/sol.tsv": "c684939d7841256007ce3e5603cb2880c77fd519e0994f86453e4d53ab5a7acc",
-    "runs.tsv": "0ab9339613c3aa075ace29d6478a0362ea7949fc4aea0437899c392b2862c52e",
-    "scores.md": "cf2a730fc9fab68fed3eed5dad0b2954fef7340667ef6432b168ee639f33a821",
+    "reads/astra.tsv": "95aa10ad524abe5bfde0c225f117598b4bbec326324c67292bef866243e3dfe4",
+    "reads/ink.tsv": "5693020c9ebb3c9dcd78b80bc63e0b724303d55476925242eab4c4a26fca76a3",
+    "reads/opus.tsv": "869a3062c37816a1cab870259f5635b8cf1694e8248882c3b81c8933ed076c51",
+    "reads/sol.tsv": "5c39f10d1f8a12fd403165f461de5ee13a76814ecd33aaa341c680351a5e785f",
+    "runs.tsv": "2a70a11fd29252eee53a28e0f401e504204151a2e1aeaf0cebe382bf2e2318a0",
+    "scores.md": "140b39058850f5d70ee5a3b5fa5e2b31485d40d79c02f9b860b4f3f82cfba6f6",
     "score_cells.tsv": "8f014d7849a99053548fb8cb4417a46511e1bd1e74189246b9e0a5ab2930d46e",
+    "sum_check_prompt.md": "04d98cac1efd6768e6b10f2026bfacbade2fde955a9e00ddb89519f1fd096b32",
+    "sum_checks.tsv": "0f91f828c99930538be482885821ba6148f821164ff749c0859642894c31528d",
 }
 FIRST_READS = {
     "reads/astra.tsv": "66b54aebeb1e2601d1267447f3991893178f4b570c65254e87f9190c13921023",
@@ -152,6 +165,11 @@ def batch_cells() -> tuple[BatchCell, ...]:
     found = load_batch_cells((PANEL / BATCH_CELLS).read_text(encoding="utf-8"))
     assert isinstance(found, tuple), found
     return found
+
+
+def cells_of_the_first_batch() -> str:
+    header, *lines = (PANEL / BATCH_CELLS).read_text(encoding="utf-8").splitlines(keepends=True)
+    return "".join((header, *(line for line in lines if line.startswith("1\t"))))
 
 
 def batch(number: int) -> tuple[BatchCell, ...]:
@@ -321,6 +339,24 @@ def test_undoing_a_batch_gives_the_records_before_it() -> None:
     assert before_the_panel(decided, batch_cells(), 1) == unread_repo()
 
 
+STEM = "qcmr_2007_12_31"
+
+
+def test_undoing_a_batch_drops_the_acknowledgments_that_its_command_wrote() -> None:
+    file = next(each for each in repo().acks if (each.dataset, each.stem) == ("qcmr_cash", STEM))
+    (person, *_) = file.acknowledgments
+    assert person.expects[0].key.doc_sha256 in {each.cell.name.doc_sha256 for each in batch(2)}
+    written = replace(person, id="written", reviewed_by=CHECKED_BY)
+    both = replace(file, acknowledgments=(*file.acknowledgments, written))
+    alone = AcksFile("qcmr_made_up", STEM, (written,))
+    held = tuple(both if each == file else each for each in repo().acks)
+    planted = replace(repo(), acks=(*held, alone))
+    assert before_the_panel(planted, batch_cells(), 2).acks == unread_repo(2).acks
+    assert file in unread_repo(2).acks
+    of_the_first = [each for each in batch_cells() if each.batch == 1]
+    assert before_the_panel(planted, of_the_first, 1).acks == planted.acks
+
+
 def test_undoing_a_batch_removes_a_null_reading_that_the_batch_brought() -> None:
     brought = {
         f"brought_{at}": ReviewedReading(
@@ -341,7 +377,7 @@ def test_undoing_a_batch_removes_a_null_reading_that_the_batch_brought() -> None
     later = with_records(repo(), brought)
     assert len(readings_of(later)) == len(readings_of(repo())) + len(brought)
     assert before_the_panel(later, batch_cells(), 2) == unread_repo(2)
-    assert before_the_panel(later, batch_cells(), 3) == later
+    assert before_the_panel(later, batch_cells(), batch_cells()[-1].batch + 1) == later
 
 
 def test_each_failure_that_no_rule_cell_reads_has_its_operands_in_the_batch() -> None:
@@ -367,7 +403,7 @@ def test_the_second_batch_is_the_rule_s_cells_the_doubted_and_the_freed() -> Non
     assert len(batch(2)) == 813
     pinned = {each.cell.name: each.other_reports for each in batch_cells()}
     drawn = drawn_batch_cells(fixture_documents(), lambda _: pinned)
-    assert drawn.splitlines() == (PANEL / BATCH_CELLS).read_text(encoding="utf-8").splitlines()
+    assert drawn.splitlines() == lines_of_the_drawn_batches()
     contradicted = {
         (each.cell.name.row_key, each.cell.name.column)
         for each in batch(2)
@@ -400,17 +436,38 @@ def test_a_freed_cell_with_reads_is_in_no_call() -> None:
     assert asked.keys().isdisjoint(cell.name for call in first for cell in call.cells)
 
 
+def test_the_third_batch_asks_for_no_score_cell_that_it_frees() -> None:
+    score = [each.cell for each in score_cells()]
+    again = {each.name for each in score} & {each.cell.name for each in batch(3)}
+    assert {each.kind for each in batch(3) if each.cell.name in again} == {BatchKind.FREED}
+    assert Counter(name.table for name in again) == {
+        "qcmr_obligations": 3,
+        "qcmr_personal_services": 4,
+    }
+    without = [each for each in batch_cells() if each.cell.name not in again or each.batch < 3]
+    assert len(without) == len(batch_cells()) - len(again)
+    for run in RUNS:
+        calls = calls_of(score, batch_cells(), 3, run)
+        assert calls == calls_of(score, without, 3, run)
+        assert [call.number for call in calls] == [76, 77, 78]
+        asked = [cell.name for call in calls for cell in call.cells]
+        assert len(asked) == len(set(asked)) == 43
+        assert set(asked) == {each.cell.name for each in batch(3)} - again
+
+
 def test_each_cell_of_the_second_batch_has_a_record_s_id_of_its_own() -> None:
-    held = {reading.id for reading in readings_of(repo())}
+    held = {reading.id for reading in readings_of(unread_repo(2))}
     blank = CellReads({ModelRun(reader, run): "blank" for reader in Reader for run in RUNS}, None)
     stems = {version.sha256: version.edition.stem() for version in repo().index.versions}
     cells = [each.cell for each in batch(2)]
     nulls = [each for each in readings_of(unread_repo(2)) if each.reading is None]
-    written = loads(render_panel([NoCandidate(cell, blank) for cell in cells], nulls, stems))
+    written = loads(render_panel([NoCandidate(cell, blank) for cell in cells], nulls, stems, {}))
     records = [str(record["id"]) for record in written["reading"]]
     assert len(set(records)) == len(records) == len([each for each in batch(2) if not each.before])
     assert held.isdisjoint(records)
-    named = loads(render_panel([NoCandidate(cell, blank) for cell in cells], [], stems))["reading"]
+    named = loads(render_panel([NoCandidate(cell, blank) for cell in cells], [], stems, {}))[
+        "reading"
+    ]
     given = {str(record["id"]) for record in named}
     assert {each.before for each in batch(2) if each.before} <= given
 
@@ -498,20 +555,84 @@ def test_the_batches_of_a_run_follow_the_order_of_shape_3() -> None:
     assert places[0] != places[1]
 
 
-def test_the_prompt_names_no_cell_no_sum_and_no_report() -> None:
-    prompt = (PANEL / "prompt.md").read_text(encoding="utf-8").lower()
-    words = set(re.findall(r"[a-z_]+", prompt))
+def names_in(text: str) -> set[str]:
+    cells = (*(each.cell for each in score_cells()), *(each.cell for each in batch_cells()))
     names = {
         part
-        for each in score_cells()
-        for text in (each.cell.name.table, each.cell.name.row_key, each.cell.name.column)
-        for part in re.split(r"[|=]", text)
+        for name in (cell.name for cell in cells)
+        for own in (name.table, name.row_key, name.column)
+        for part in re.split(r"[|=]", own)
         if not part.isdigit()
     }
-    assert words & names == set()
-    assert TOLD.search(prompt) is None
+    return (names & set(re.findall(r"[a-z_]+", text.lower()))) | set(TOLD.findall(text.lower()))
+
+
+def test_the_prompt_names_no_cell_no_sum_and_no_report() -> None:
+    prompt = (PANEL / "prompt.md").read_text(encoding="utf-8")
+    assert names_in(prompt) == set()
     printed = {each.cell.seen for each in score_cells() if len(each.cell.seen) > 1}
     assert {each for each in printed if each in prompt} == set()
+
+
+type LineOf = Callable[[Reader, Batch, bytes, Path], str]
+
+DRAW = Path("/draw")
+
+
+def shapes_of_the_calls(line_of: LineOf) -> Counter[tuple[Reader, int, str]]:
+    prompt, score = (PANEL / "prompt.md").read_bytes(), [each.cell for each in score_cells()]
+    found: Counter[tuple[Reader, int, str]] = Counter()
+    for number in {each.batch for each in batch_cells()}:
+        for run in RUNS:
+            for call in calls_of(score, batch_cells(), number, run):
+                images = " ".join(f"{image:03d}.png" for image in range(1, len(call.cells) + 1))
+                name = f"r{run}_b{call.number:02d}"
+                for reader in Reader:
+                    line = line_of(reader, call, prompt, DRAW)
+                    folder, log = f"{DRAW}/{name}_46f3b9a1", f"{DRAW}/{reader}_{name}.jsonl"
+                    assert (line.count(folder), line.count(log)) == (1, 1)
+                    shape = line.replace(folder, "{folder}").replace(log, "{log}")
+                    found[reader, number, shape.replace(images, "{images}")] += 1
+    return found
+
+
+def test_each_call_of_the_batches_tells_its_reader_its_prompt_and_its_images_alone() -> None:
+    shapes = shapes_of_the_calls(call_line)
+    told = {
+        reader: f"(cd {{folder}} && {ASKED[reader]} < prompt.md > {{log}})" for reader in Reader
+    }
+    assert {(reader, shape) for reader, _, shape in shapes} == set(told.items())
+    assert {number: shapes[Reader.OPUS, number, told[Reader.OPUS]] for number in (1, 2)} == {
+        1: 64,
+        2: 86,
+    }
+    assert sum(count for (_, number, _), count in shapes.items() if number == 2) == 258
+    said = " ".join(told.values()).replace("--skip-git-repo-check", "")
+    assert names_in(said) == set()
+
+
+@pytest.mark.parametrize(
+    "leak",
+    [
+        pytest.param(lambda call: call.cells[0].seen, id="a_read"),
+        pytest.param(lambda call: call.cells[0].name.row_key, id="a_cell"),
+        pytest.param(lambda _: "departments_add_up is 200 off", id="a_sum"),
+    ],
+)
+@pytest.mark.parametrize("reader", Reader)
+def test_a_leak_in_the_calls_of_the_second_batch_alone_changes_their_shape(
+    reader: Reader, leak: Callable[[Batch], str]
+) -> None:
+    def leaking(asked: Reader, call: Batch, prompt: bytes, folder: Path) -> str:
+        line = call_line(asked, call, prompt, folder)
+        if asked is not reader or call.number < 33:
+            return line
+        return line.replace(" < prompt.md", f" '{leak(call)}' < prompt.md")
+
+    honest = {(own, number, shape) for own, number, shape in shapes_of_the_calls(call_line)}
+    moved = {each for each in shapes_of_the_calls(leaking) if each not in honest}
+    assert {own for own, _, _ in moved} == {reader}
+    assert {number for _, number, _ in moved} == {each.batch for each in batch_cells()} - {1}
 
 
 def test_no_example_word_is_of_a_score_cell_or_a_rule_cell() -> None:
@@ -550,7 +671,7 @@ def test_each_panel_file_has_its_pinned_sha256() -> None:
 
 def test_each_cell_has_two_reads_of_each_of_the_three_models() -> None:
     names = names_read()
-    assert len(names) == 603 + 812
+    assert len(names) == 603 + 812 + 43
     for reader, path in READS.items():
         reads = load_reads(reader, (PANEL / path).read_text(encoding="utf-8"), names)
         assert isinstance(reads, tuple), reads
@@ -828,6 +949,11 @@ def reports_of_the_archive(checked: Sequence[CheckedEdition]) -> Reports:
     return reports
 
 
+def lines_of_the_drawn_batches() -> list[str]:
+    header, *lines = (PANEL / BATCH_CELLS).read_text(encoding="utf-8").splitlines()
+    return [header, *(line for line in lines if int(line.partition("\t")[0]) in BATCHES)]
+
+
 def drawn_batch_cells(
     documents: Sequence[ParsedDocument],
     reports_of: Callable[[Sequence[CheckedEdition]], Reports],
@@ -886,8 +1012,12 @@ def test_the_score_cells_are_the_proven_cells_of_the_archive() -> None:
 
 @pytest.mark.enable_socket
 def test_the_batch_cells_are_the_archive_s() -> None:
-    drawn = drawn_batch_cells(run_parse(held_deps(), repo()), reports_of_the_archive)
-    assert drawn.splitlines() == (PANEL / BATCH_CELLS).read_text(encoding="utf-8").splitlines()
+    parsed = run_parse(held_deps(), repo())
+    drawn = drawn_batch_cells(parsed, reports_of_the_archive)
+    assert drawn.splitlines() == lines_of_the_drawn_batches()
+    printed = reports_of_the_archive(check_all(parsed, repo()))
+    third = {each.cell.name: each.other_reports for each in batch(3)}
+    assert third == {name: printed.get(name, ()) for name in third}
 
 
 @pytest.mark.enable_socket

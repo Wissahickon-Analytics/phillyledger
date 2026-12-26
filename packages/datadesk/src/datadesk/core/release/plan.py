@@ -18,14 +18,15 @@ from typing import assert_never
 
 from checkedtables.cells import Reading
 from checkedtables.checks.acks import match_acknowledgments
-from checkedtables.checks.engine import CheckReport
+from checkedtables.checks.engine import CheckReport, Outcome
 from checkedtables.checks.report import report_rows
 from checkedtables.pipeline import CutPages
 from checkedtables.table import Finding, RowKey, Severity, Table
 from datadesk.core.catalog import DatasetSpec
-from datadesk.core.checks.run import CheckedEdition
+from datadesk.core.checks.run import CheckedEdition, cells_read, uncertain_cells
 from datadesk.core.context import Failed, Parsed, ParsedDocument, Refused, Waiting
 from datadesk.core.measures import MeasureSet, Scope, measure_for, scope_for
+from datadesk.core.panel.rule import named
 from datadesk.core.panel.score import GradeCount, tell_share
 from datadesk.core.records import EditionNote
 from datadesk.core.release.diff import RowDiff, diff_rows, key_of
@@ -90,12 +91,16 @@ class PanelNotes:
     ----------
     others : Mapping[str, tuple[str, ...]]
         The other candidates of each panel record, by the record's id, as the page prints them.
-    uncertain : GradeCount
-        The uncertain cells of the score page, whose share the note gives.
+    scored : GradeCount
+        The uncertain cells of the scoring half in the two scans of FY2008.
+    proven : GradeCount
+        The uncertain cells among those that the panel's records grade `proven`, each decided again
+        with no sum.
     """
 
     others: Mapping[str, tuple[str, ...]]
-    uncertain: GradeCount
+    scored: GradeCount
+    proven: GradeCount
 
 
 @dataclass(frozen=True, slots=True)
@@ -456,7 +461,12 @@ def _release_rows(
         and row.edition_id not in fresh
         and (row.edition_id, row.row_key, row.column) not in withheld
     )
-    new = (row for each in released if each.dataset == spec.id for row in _rows(each, spec, notes))
+    new = (
+        row
+        for each in released
+        if each.dataset == spec.id
+        for row in edition_rows(each, spec, notes)
+    )
     return select_canonical(spec.vintage, (*new, *kept), repeats)
 
 
@@ -484,7 +494,7 @@ def _repeats(
     return found
 
 
-def _rows(
+def edition_rows(
     edition: CheckedEdition, spec: DatasetSpec, notes: Sequence[EditionNote]
 ) -> tuple[ReleaseRow, ...]:
     """Write the release rows of each table of an edition whose gate passed.
@@ -630,7 +640,7 @@ def _dataset_files(
         rows=len(rows),
         vintage=spec.vintage.value,
         checks=tuple(sorted({r.key.check_id for each in ran for r in each.report.results})),
-        notes=(*spec.notes, *_null_notes(rows), *_panel_notes(rows, panel)),
+        notes=(*spec.notes, *_null_notes(rows), *_panel_notes(rows, panel), *_sum_notes(ran)),
         files=tuple(
             FileEntry(path, _sha(data), len(data), role, FileFormat(path.rpartition(".")[2]))
             for path, data, role in files
@@ -680,7 +690,7 @@ _UNTESTED_NOTE = (
 def _panel_notes(rows: Sequence[ReleaseRow], panel: PanelNotes | None) -> tuple[str, ...]:
     """Return one note for each grade that the panel rule gave a row, with its count.
 
-    The note on uncertain rows also gives the share of the score page, says what it does not
+    The note on uncertain rows also gives the two counts of `PanelNotes`, says what they do not
     measure, and lists each row's other candidates, since no column of a row holds them. A dataset
     with no panel row gets no note.
     """
@@ -700,11 +710,46 @@ def _panel_notes(rows: Sequence[ReleaseRow], panel: PanelNotes | None) -> tuple[
     *before, last = notes
     return (
         *before,
-        f"{last} The rule was scored on other scanned cells, whose value an exact sum proves."
-        f" {tell_share(panel.uncertain)} No sum ranked those cells, and the sums rank these rows"
-        " first, so the score does not measure these rows. The other candidates of each row, as"
-        f" the page prints them and in its unit, by review_id: {listed}.",
+        f"{last} The rule was scored on other scanned cells, whose value an exact sum proves, and"
+        " these counts are of the ones in the two scanned reports of FY2008."
+        f" {tell_share(panel.scored)} The cells of the panel's own batches that a sum proves are"
+        " harder, and their proven value is the rule's own choice among the reads. Decided again"
+        f" with their sums withheld, {panel.proven.cells} of them are uncertain, and in"
+        f" {panel.proven.right} of those the value is the proven one. No sum ranked the cells of"
+        " either count, and the sums rank these rows first, so neither count measures these rows."
+        " The other candidates of each row, as the page prints them and in its unit, by review_id:"
+        f" {listed}.",
     )
+
+
+def _sum_notes(editions: Sequence[CheckedEdition]) -> tuple[str, ...]:
+    """Return one note that names each failing sum that reads an uncertain row, with its residual.
+
+    Such a sum does not hold its table back, so the release says which it is and how far off
+    (decision 57). One of severity ``WARN`` never did, and it is named too. `editions` holds those
+    whose rows this run releases, as the checks file does, so an edition kept from the previous
+    release is not named. A dataset with no such sum gets no note.
+    """
+    told = []
+    for each in editions:
+        uncertain = uncertain_cells(each)
+        sums = [
+            f"{named(result)}, residual {result.residual}"
+            for result in each.report.results
+            if result.outcome is Outcome.FAIL and uncertain & cells_read(result)
+        ]
+        if sums:
+            told.append(f" In {each.version.edition.id()}: {'; '.join(sums)}.")
+    return (f"{_SUMS_NOTE}{''.join(told)}",) if told else ()
+
+
+_SUMS_NOTE = (
+    "Sums that fail and that read a number whose reading is panel_uncertain. A misreading or the"
+    " report's own arithmetic may be the reason, and which one is not known. Each is named by its"
+    " check and by the row_key and the column of the number it checks. Its residual is that number"
+    " less what the other numbers of the sum give, in the page's unit. The checks file has a line"
+    " for each, with the id of the record that covers it, if any, in its acknowledgment column."
+)
 
 
 def _uncertain(rows: Iterable[ReleaseRow]) -> tuple[ReleaseRow, ...]:
@@ -717,12 +762,13 @@ _PANEL_NOTES = MappingProxyType(
             "Rows whose value the panel rule took from blind reads of the scan and one sum proves"
         ),
         Reading.PANEL_AGREED: (
-            "Rows whose value the panel rule took from blind reads of the scan, where the reads"
-            " agree or other reports print the value and no sum that reads the cell fails"
+            "Rows whose value the panel rule took from blind reads of the scan, where the models"
+            " and the digit classifier agree or other reports print the value, and no sum that"
+            " reads the cell fails"
         ),
         Reading.PANEL_UNCERTAIN: (
-            "Rows whose value the panel rule could not settle, so it is the candidate that ranks"
-            " first among those that blind reads of the scan give"
+            "Rows whose value the panel rule could not settle, so it is the candidate that the"
+            " rule takes among those that blind reads of the scan give"
         ),
     }
 )

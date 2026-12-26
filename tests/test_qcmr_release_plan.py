@@ -1,6 +1,7 @@
 from collections import Counter
 from collections.abc import Iterable
 from dataclasses import replace
+from decimal import Decimal
 from functools import cache
 from hashlib import sha256
 
@@ -8,7 +9,6 @@ import pytest
 from packages.datadesk.tests.core.test_release_plan import (
     blob,
     inputs,
-    parquet_rows,
     planned,
     previous_of,
 )
@@ -16,6 +16,7 @@ from tests.test_bib_history_checks import checked as bib_texts
 from tests.test_bib_history_release_plan import PINNED_DATA_FILES as BIB_DATA_FILES
 from tests.test_bib_history_release_plan import release as release_2026_12_15
 from tests.test_bib_history_scans import checked_scans as bib_scans
+from tests.test_panel_reads import PANEL, batch_cells, unread_checked
 from tests.test_positions_checks import checked_76
 from tests.test_positions_release_plan import (
     BLANK_NOTE,
@@ -27,6 +28,7 @@ from tests.test_positions_release_plan import (
 )
 from tests.test_qcmr_names import (
     BLOCKED,
+    FY2008_Q2,
     OBLIGATIONS,
     PERSONAL_SERVICES,
     fixture_checked,
@@ -38,24 +40,37 @@ from tests.test_qcmr_names import (
 )
 
 from checkedtables.cells import Reading
+from checkedtables.records import PanelReading
 from datadesk.core.checks.run import CheckedEdition, check_all
-from datadesk.core.release.diff import key_of
-from datadesk.core.release.encode import decode_csv
+from datadesk.core.panel.cells import record_reads
+from datadesk.core.panel.reads import CellName
+from datadesk.core.release.diff import diff_rows, key_of
+from datadesk.core.release.encode import decode_csv, decode_parquet
 from datadesk.core.release.plan import ReleasePlanned, plan_release
 from datadesk.core.release.rows import ReleaseRow
 from datadesk.shell.report import render_plan
 from phillyledger.manifest import BlockedEdition, ReleaseId
 
+PAGE = "batch_2.md"
 P1, BIB, CASH = "qcmr_positions", "bib_obligation_history", "qcmr_cash"
 PUBLISHED = (P1, BIB)
 NEW = (CASH, OBLIGATIONS, PERSONAL_SERVICES)
 DATASETS = tuple(sorted((*PUBLISHED, *NEW)))
-# Decision 50 leaves three of the five gates of decision 48 held, of 323. What stops each is
-# pinned by test_the_scans_of_table_o2_pass_with_their_acknowledgments_but_fy2008_q1_and_q2 in
-# tests/test_obligations_checks.py, and by O3_HELD_GATE in tests/test_held_reports.py.
+# One of the five gates that decision 48 held still stops, of 323. FY2008_GATES in
+# tests/test_obligations_checks.py pins what stops it.
 LATER = ReleaseId("2026.12.03")
 # S8-B acknowledges the City's own sums of Table O-2 in FY2018 Q3 (fact 15).
 BROKEN = (OBLIGATIONS, "qcmr:2018-03-31:none")
+
+rows_of_parquet, rows_of_csv = cache(decode_parquet), cache(decode_csv)
+
+
+def parquet_rows(release: ReleasePlanned, dataset: str) -> tuple[ReleaseRow, ...]:
+    return rows_of_parquet(blob(release, f"{dataset}.parquet"))
+
+
+def rows_files(release: ReleasePlanned, dataset: str) -> tuple[tuple[ReleaseRow, ...], ...]:
+    return parquet_rows(release, dataset), rows_of_csv(blob(release, f"{dataset}.csv"))
 
 
 def corpus(qcmr: Iterable[CheckedEdition]) -> tuple[CheckedEdition, ...]:
@@ -83,10 +98,6 @@ def gates(checked: Iterable[CheckedEdition]) -> dict[tuple[str, str], bool]:
     return {(each.dataset, each.version.edition.id()): each.gate.passed for each in checked}
 
 
-def rows_files(release: ReleasePlanned, dataset: str) -> tuple[tuple[ReleaseRow, ...], ...]:
-    return parquet_rows(release, dataset), decode_csv(blob(release, f"{dataset}.csv"))
-
-
 def assert_each_passing_gate_releases_and_the_others_are_left_out(
     checked: tuple[CheckedEdition, ...], release: ReleasePlanned, held: frozenset[tuple[str, str]]
 ) -> None:
@@ -110,6 +121,8 @@ def assert_each_passing_gate_releases_and_the_others_are_left_out(
         for gate in held & BLOCKED:
             if gate[0] == dataset.id:
                 assert [note for note in dataset.notes if gate[1] in note], gate
+        left_out = [note for note in dataset.notes if "is withheld, so this release" in note]
+        assert not [e for e in dataset.editions if any(e in note for note in left_out)], dataset.id
 
 
 def assert_the_published_datasets_keep_their_files_and_the_new_ones_are_added(
@@ -148,8 +161,8 @@ def test_every_edition_of_every_dataset_releases() -> None:
         P1: 76,
         BIB: 19,
         CASH: 76,
-        OBLIGATIONS: 74,
-        PERSONAL_SERVICES: 75,
+        OBLIGATIONS: 75,
+        PERSONAL_SERVICES: 76,
     }
     release = held_release()
     assert_each_passing_gate_releases_and_the_others_are_left_out(checked, release, BLOCKED)
@@ -212,19 +225,93 @@ def test_the_notes_of_every_dataset_count_its_rows_in_the_new_words() -> None:
     assert untested == [CASH]
 
 
-def test_every_edition_of_the_fixtures_releases_but_the_three_held_gates() -> None:
+def test_every_edition_of_the_fixtures_releases_but_the_one_held_gate() -> None:
     checked = corpus(fixture_checked())
     assert Counter(d for (d, _), passes in gates(checked).items() if passes) == {
         P1: 76,
         BIB: 19,
         CASH: 76,
-        OBLIGATIONS: 74,
-        PERSONAL_SERVICES: 13,
+        OBLIGATIONS: 75,
+        PERSONAL_SERVICES: 14,
     }
     assert_each_passing_gate_releases_and_the_others_are_left_out(
         checked, fixture_release(), BLOCKED
     )
     assert_the_published_datasets_keep_their_files_and_the_new_ones_are_added(fixture_release())
+
+
+def counts_of_the_page() -> dict[tuple[str, str], tuple[int, ...]]:
+    lines = (PANEL / PAGE).read_text(encoding="utf-8").splitlines()
+    table = [line.strip("| ").split(" | ") for line in lines if line.startswith("| `qcmr_")]
+    return {
+        (dataset.strip("`"), edition.strip("`")): tuple(
+            int(count.replace(",", "")) for count in counts
+        )
+        for dataset, edition, *counts in table
+    }
+
+
+def subject_of(row: ReleaseRow) -> tuple[object, ...]:
+    return (
+        *(row.table, row.table_instance, row.row_key, row.kind, row.version),
+        *(row.window, row.period_start, row.period_end),
+    )
+
+
+def test_the_second_batch_adds_the_rows_of_its_page_and_changes_no_other() -> None:
+    earlier = planned_on_2026_12_15(corpus(unread_checked(2)))
+    before, after = (
+        {key_of(row): row for dataset in DATASETS for row in parquet_rows(release, dataset)}
+        for release in (earlier, fixture_release())
+    )
+    diff = diff_rows(tuple(before.values()), tuple(after.values()))
+    assert (diff.removed, diff.value_changed, diff.entity_changed, diff.key_changed) == ((),) * 4
+    kept = {key: replace(after[key], is_canonical=row.is_canonical) for key, row in before.items()}
+    assert kept == before
+    added = [after[change.key] for change in diff.added]
+    superseded = [row for key, row in before.items() if after[key] != row]
+    assert superseded and all(row.is_canonical for row in superseded)
+    newest = {subject_of(row) for row in added if row.is_canonical}
+    assert {subject_of(row) for row in superseded} <= newest
+    counts = counts_of_the_page()
+    assert counts.keys() == {(OBLIGATIONS, FY2008_Q2), (PERSONAL_SERVICES, FY2008_Q2)}
+    rows = Counter((row.dataset, row.edition_id) for row in added)
+    assert rows == {edition: told[-1] for edition, told in counts.items()}
+    grades = Counter((row.dataset, row.reading) for row in added)
+    for (dataset, _), told in counts.items():
+        assert tuple(grades[dataset, reading] for reading in PANEL_NOTES) == told[:3], dataset
+
+
+def test_each_panel_row_has_the_grade_the_value_and_the_words_of_its_record() -> None:
+    for dataset, count in ((OBLIGATIONS, 250), (PERSONAL_SERVICES, 568)):
+        records = [
+            record
+            for file in repo().records.files
+            for record in file.readings
+            if isinstance(record, PanelReading) and record.table == dataset
+        ]
+        given = {}
+        for record in records:
+            (cell,) = (each.cell for each in batch_cells() if record_reads(record, each.cell))
+            given[cell.name] = (
+                record.id,
+                f"panel_{record.grade}",
+                Decimal(record.reading),
+                record.seen,
+                record.page,
+            )
+        assert (len(records), len(given)) == (count, count)
+        for rows in rows_files(fixture_release(), dataset):
+            told = [
+                (
+                    CellName(row.doc_sha256, row.table, row.row_key, row.column),
+                    (row.review_id, row.reading, row.value, row.printed, row.page),
+                )
+                for row in rows
+                if row.reading in PANEL_NOTES
+            ]
+            assert len(told) == count
+            assert dict(told) == given
 
 
 def test_an_edition_whose_acknowledgment_is_taken_away_is_left_out_and_the_others_release() -> None:

@@ -9,12 +9,15 @@ that the panel reads.
 
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
+from datetime import date
 from decimal import Decimal
 from enum import StrEnum
+from types import MappingProxyType
 
 from checkedtables.cells import Amount, Cell, Reading, Unreadable
+from checkedtables.checks.acks import Acknowledgment
 from checkedtables.columns import ColumnSpec
-from checkedtables.kinds import SourceKind
+from checkedtables.kinds import Grade, SourceKind, UnreadableReason
 from checkedtables.records import CellReading, ReviewedReading
 from checkedtables.refs import Box, Sha256
 from checkedtables.table import Column, Row, Table
@@ -24,12 +27,29 @@ from datadesk.core.checks.run import CheckedEdition, check_all, unpinned_cells
 from datadesk.core.context import ParsedDocument, RepoSnapshot
 from datadesk.core.domain import DocumentVersion
 from datadesk.core.ocr import OcrPage, ocr_pages
-from datadesk.core.panel.reads import Batch, CellName, PanelCell, plan_batches
+from datadesk.core.panel.reads import (
+    RUNS,
+    Batch,
+    Call,
+    CellName,
+    PanelCell,
+    Reader,
+    plan_batches,
+)
 from datadesk.core.records import RecordsFile, RepoRecords, Turn, records_for
+from datadesk.core.release.proof import CellAt
 from datadesk.core.tables.catalog import entry
 
 CLEAR = 99
 SHOWN_DIGITS = "035689"
+CHECKED_BY = "datadesk panel sums"
+PANEL_READINGS = MappingProxyType(
+    {
+        Grade.PROVEN: Reading.PANEL_PROVEN,
+        Grade.AGREED: Reading.PANEL_AGREED,
+        Grade.UNCERTAIN: Reading.PANEL_UNCERTAIN,
+    }
+)
 
 
 class Stratum(StrEnum):
@@ -82,6 +102,34 @@ class ScoreCell:
     other_reports: tuple[tuple[str, Decimal], ...]
 
 
+_READ_AGAIN = CellName(
+    Sha256("27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"),
+    "qcmr_obligations",
+    "dept=phl_dept_l_and_i_zoning_board_of_adjustment",
+    "ytd_actual",
+)
+_TOLD_OF = frozenset(
+    {
+        _READ_AGAIN,
+        replace(_READ_AGAIN, row_key="dept=phl_dept_district_attorney"),
+        replace(_READ_AGAIN, row_key="dept=phl_dept_records"),
+        CellName(
+            _READ_AGAIN.doc_sha256,
+            "qcmr_personal_services",
+            "metric=class_100|section=phl_dept_city_council",
+            "ytd_actual",
+        ),
+        CellName(
+            _READ_AGAIN.doc_sha256,
+            "qcmr_personal_services",
+            "metric=positions|section=phl_dept_l_and_i_zoning_board_of_adjustment",
+            "projection",
+        ),
+    }
+)
+_DECIDED_WITH = MappingProxyType({3: 2})
+
+
 class BatchKind(StrEnum):
     """Why a batch holds a cell.
 
@@ -93,6 +141,8 @@ class BatchKind(StrEnum):
         A sure number with no record that something else on paper contradicts: a ``BLOCK`` sum that
         fails with it and reads no rule cell, or another report, when one prints the figure in sure
         words and none prints it the same.
+        In the third batch it is a number that the check of the sums reads otherwise, or one that
+        `is_told_of` names.
     FREED
         A number under the floor whose one proof reads a doubted number, so it has none when that
         number is blank.
@@ -115,8 +165,8 @@ class BatchCell:
     batch : int
         The number of the batch, from 1.
     before : str or None
-        The id of the null reading that the cell had when the batch was drawn, or None when it had
-        no record.
+        The id of the record that the cell had when the batch was drawn, or None when it had none.
+        It is a null reading of each cell but the one of `is_read_again`.
     other_reports : tuple[tuple[str, Decimal], ...]
         Each other edition that prints the figure in sure words, with the number it prints.
     """
@@ -179,11 +229,43 @@ def panel_scans(
     return PanelScans(tuple(every), shown, turns)
 
 
+def is_read_again(cell: CellName) -> bool:
+    """Return whether the panel reads a cell though a record gives it a value, as one cell is.
+
+    A build recorded 167,440 in it as Textract read it, and the sums that read it fail. The owner
+    said yes to a second read of it by the panel (decision 57). Clause 1 of section 16.6 leaves out
+    every other cell with such a record.
+    """
+    return cell == _READ_AGAIN
+
+
+def is_told_of(cell: CellName) -> bool:
+    """Return whether the third batch holds a number whatever the check of the sums reads.
+
+    Five do. The owner was told that the sums point to five sure numbers as misread, and that the
+    panel would read each with no word of the sums (decision 57). The check then read all five as
+    held, with the held value beside each, so it alone would send none of them to the panel.
+    """
+    return cell in _TOLD_OF
+
+
+def opening_batch(batch: int) -> int:
+    """Return the first of the batches that are decided as one with a batch and stand before it.
+
+    The third holds numbers that the second kept as the scan gave them. The two are decided from the
+    checkout as it stood before the second, and the third is drawn from it, so deciding both again
+    moves no word that a reader of the third was shown.
+    """
+    return _DECIDED_WITH.get(batch, batch)
+
+
 def before_the_panel(repo: RepoSnapshot, cells: Sequence[BatchCell], batch: int) -> RepoSnapshot:
     """Return the checkout as it stood before a batch, from every line of ``batch_cells.tsv``.
 
-    Each cell of that batch or a later one has the null reading that its `before` names, and any
-    other record of the cell is gone, a null reading that the batch brought included.
+    Each cell of that batch or a later one has the record that its `before` names, and any other
+    record of the cell is gone, a null reading that the batch brought included. Gone too are the
+    acknowledgments that ``datadesk panel sums`` wrote for a file with such a cell, since it writes
+    them from the values of the batch.
 
     A cell that takes its value from a record is no rule cell, and its word is no clear word. So
     from the checkout as it stands, the records of a batch would change what the readers of that
@@ -195,11 +277,24 @@ def before_the_panel(repo: RepoSnapshot, cells: Sequence[BatchCell], batch: int)
         if each.batch >= batch:
             undone.setdefault((each.cell.name.doc_sha256, each.cell.page), []).append(each)
     files = tuple(_undo(file, undone) for file in repo.records.files)
-    return replace(repo, records=RepoRecords(files))
+    scans = frozenset(sha for sha, _ in undone)
+    acks = tuple(
+        replace(file, acknowledgments=kept)
+        for file in repo.acks
+        if (kept := tuple(ack for ack in file.acknowledgments if not _follows(ack, scans)))
+    )
+    return replace(repo, records=RepoRecords(files), acks=acks)
+
+
+def _follows(ack: Acknowledgment, scans: frozenset[Sha256]) -> bool:
+    """Return whether ``datadesk panel sums`` wrote an acknowledgment for one of some scans."""
+    return ack.reviewed_by == CHECKED_BY and any(
+        expected.key.doc_sha256 in scans for expected in ack.expects
+    )
 
 
 def _undo(file: RecordsFile, undone: Mapping[PageAt, Sequence[BatchCell]]) -> RecordsFile:
-    """Return a records file with the first record of each undone cell as its null reading."""
+    """Return a records file with the first record of each undone cell as it stood before."""
     kept: list[CellReading] = []
     stood: set[str] = set()
     for record in file.readings:
@@ -208,12 +303,13 @@ def _undo(file: RecordsFile, undone: Mapping[PageAt, Sequence[BatchCell]]) -> Re
         if cell is None:
             kept.append(record)
         elif cell.before is not None and cell.before not in stood:
-            kept.append(_unread(record, cell.before))
+            kept.append(_unread(record, cell.before, cell.cell.name))
             stood.add(cell.before)
     return replace(file, readings=tuple(kept))
 
 
-def _unread(record: CellReading, before: str) -> CellReading:
+def _unread(record: CellReading, before: str, cell: CellName) -> CellReading:
+    """Return a record as the null reading it was, or the build's record of `is_read_again`."""
     return ReviewedReading(
         before,
         record.doc_sha256,
@@ -222,7 +318,7 @@ def _unread(record: CellReading, before: str) -> CellReading:
         record.box,
         SourceKind.OCR,
         record.seen,
-        None,
+        record.seen if is_read_again(cell) else None,
         record.reason,
     )
 
@@ -254,6 +350,30 @@ def calls_of(
     return plan_batches(cells_read(score, cells, batch), run, first)
 
 
+def last_reads(
+    score: Sequence[PanelCell], cells: Sequence[BatchCell], calls: Sequence[Call]
+) -> dict[CellName, date]:
+    """Return the day of the last read of each cell that the panel has read, a score cell too.
+
+    `calls` holds the lines of ``runs.tsv``. The panel has read a cell when each reader has
+    answered for it in each run, so a batch that is drawn and not all read gives no cell.
+    """
+    taken = {(each.batch, each.run, each.reader): each.read_on for each in calls}
+    days: dict[CellName, list[date]] = {
+        each.name: [] for each in (*score, *(each.cell for each in cells))
+    }
+    for run in RUNS:
+        for number in sorted({each.batch for each in cells}):
+            for call in calls_of(score, cells, number, run):
+                read_on = [
+                    taken[key] for reader in Reader if (key := (call.number, run, reader)) in taken
+                ]
+                for cell in call.cells:
+                    days[cell.name] += read_on
+    whole = len(RUNS) * len(Reader)
+    return {name: max(found) for name, found in days.items() if len(found) == whole}
+
+
 def rule_cells(edition: CheckedEdition, spec: DatasetSpec) -> tuple[PanelCell, ...]:
     """Return the cells of one checked edition that the panel's rule must give a value.
 
@@ -264,19 +384,41 @@ def rule_cells(edition: CheckedEdition, spec: DatasetSpec) -> tuple[PanelCell, .
     """
     unpinned = unpinned_cells(edition.parsed, edition.report)
     withheld = spec.withheld_in(edition.version.edition)
-    found: list[PanelCell] = []
-    for document in edition.parsed:
-        for table, row, column, cell, words in _scanned(document):
-            needs = isinstance(cell, Unreadable) or (table.id, row.key, column.name) in unpinned
-            if not needs or (row.key, column.name) in withheld:
-                continue
-            seen = " ".join(word.text for word in words)
-            if len(seen) == 1 or any("0" <= glyph <= "9" for glyph in seen):
-                name = _name(table, row, column.name)
-                found.append(
-                    PanelCell(name, words[0].ref.page, Box.around(word.box for word in words), seen)
-                )
-    return tuple(found)
+    return tuple(
+        shown
+        for at, (cell, shown) in scanned_cells(edition).items()
+        if (isinstance(cell, Unreadable) or at in unpinned)
+        and at[1:] not in withheld
+        and (len(shown.seen) == 1 or any("0" <= glyph <= "9" for glyph in shown.seen))
+    )
+
+
+def scanned_cells(edition: CheckedEdition) -> dict[CellAt, tuple[Cell, PanelCell]]:
+    """Return each cell of an edition that prints words of a scanned page, as a reader is shown it.
+
+    The cells come in the order the tables print them.
+    """
+    return {
+        (table.id, row.key, column.name): (
+            cell,
+            PanelCell(
+                _name(table, row, column.name),
+                words[0].ref.page,
+                Box.around(word.box for word in words),
+                " ".join(word.text for word in words),
+            ),
+        )
+        for document in edition.parsed
+        for table, row, column, cell, words in _scanned(document)
+    }
+
+
+def blank_cell(cell: Cell, record: str) -> Cell:
+    """Return a cell as the parse gives it once a null reading of it stands."""
+    if not isinstance(cell, Amount | Unreadable):
+        raise ValueError(f"a {type(cell).__name__} takes no null reading")
+    why = cell.reason if isinstance(cell, Unreadable) else UnreadableReason.REVIEWED_NULL
+    return Unreadable(cell.text, cell.words, why, record)
 
 
 def clear_words(

@@ -1264,9 +1264,9 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
   `docs/plans/signed-scan-cells.md`). The owner signed P09, P42 and P44 later that day (decision
   50). The follow-up on P40, P41 and P48 of FY2008 Q1's Table O-3 is closed: he signed them on
   December 22, 2026 (decision 54), and the sums that read them pass.
-  - Two cells of FY2008 Q2's Table O-2 wait with that gate (decision 48) and are in batch 2: P07,
-    City Treasurer's projection against adopted (Textract `.`), and P08, Human Relations
-    Commission's projection against adopted (`+`). Each crop prints a 0.
+  - Closed by `panel-fy2008/d-records`: P07, City Treasurer's projection against adopted in Table
+    O-2 of FY2008 Q2 (Textract `.`), and P08, Human Relations Commission's (`+`). The panel reads
+    each as 0 and grades it `proven`.
   - 100-2 changes: section 16.4 no longer says a correction changes look-alike digits or drops
     a lead point "and nothing else" (decision 49). `correction_ok("63%", "53")` still holds,
     and `correction_ok("63%", "63")` does not.
@@ -1320,9 +1320,8 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
   - Two cells of FY2008 Q2's Table O-3 look misread. Sheriff's overtime actual of FY2007 is read as
     2,936,803, where FY2008 Q1 and ten later reports have 2,938,803, and that report's own citywide
     overtime sum in `actual_fy1` is off by 2,000. Civil Service Commission's overtime actual of
-    FY2005 is read as 716, where FY2008 Q1 and two later reports have 718. Nobody has looked at the
-    crops for this. That gate is held, so neither is published. Both are for piece 3 of
-    `docs/queue.md`.
+    FY2005 is read as 716, where FY2008 Q1 and two later reports have 718. Closed by
+    `panel-fy2008/d-records`: the panel gives 2,938,803 and 718, each `agreed`.
   - `run_parse` decodes the words of a file again for each table it parses, 551 jobs over 95 files.
   - `test_each_untested_cell_passes_its_row_and_its_column_at_both_values` keys results before it
     compares them, so a result given twice would not show.
@@ -1355,12 +1354,15 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     read of the fix.
 - **What the panel's grades leave** (December 23, 2026, decision 52, `docs/plans/panel-readings.md`).
   Codex's review of pull request 126 found the first four.
-  - The note on uncertain rows takes its share from the read files as they are, and the approval
-    names the page alone. When a read file changes after his yes, the note can give another share
-    than the page he approved, and only the tests catch it.
+  - The note on uncertain rows takes its two counts from the read files and the records as they are,
+    and the approval names the page alone, which gives neither count (decision 58). When a read file
+    changes after his yes, the note can give another count, and only the tests catch it.
   - A row that a held edition keeps from an earlier release takes the other candidates of its record
     as it is now, so after a changed reading it can list its own value. The fix comes before a
-    release that changes a panel reading, which piece 3 of `docs/queue.md` may make.
+    release that changes a panel reading. Piece 3 of `docs/queue.md` changes none that is published.
+  - An edition kept from an earlier release has no line in the checks file, so the note that names
+    each failing sum that reads an uncertain row leaves out its sums (decision 57). Such an edition
+    keeps its uncertain rows, and their `ack_ids` still name the records.
   - `approval_problem` counts any words in `approval.tsv` as a yes, even "No". The root writes the
     file only after the owner's yes.
   - A `panel_proven` cell with no record raises `KeyError` in `refused_panel_readings`, so the gate
@@ -1387,3 +1389,67 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     covers the one call alone.
   - `claude_answer` checks which model wrote the last message and takes the text of the `result`
     event, and it does not compare the two. No log of the 86 calls differs.
+- **What the records of the second and third batches leave** (December 24, 2026,
+  `docs/plans/panel-fy2008.md`).
+  - The raw logs of the panel's calls are in a git-ignored folder on the owner's computer and
+    nowhere else. Git holds the reads that `collect` took from them. Archive the logs.
+  - The check of the failing sums cost 277 Codex credits and read all five numbers that the sums
+    point to as held. A plan for another table should pick the cells of its second pass straight
+    from the sums. Nothing of FY2008 Q2 is read again.
+  - Answered on December 24, 2026: whether one run of each model does as well as two. By the
+    reviewers' reruns the first read of each model settles about as many cells of FY2008 Q2 and
+    loses one proven number of 166.
+  - A number whose every digit some reader read, and that no reader read whole, is no candidate.
+    22,978, the year-to-date actual of total positions in Table O-3 of FY2008 Q2, is one. Allowing
+    it would change hard rule 4, so it needs the owner. The last point of the entry below tells what
+    Table P-1 says of it.
+  - A second classifier, and one read of each model, wait for the plan of Table O-2 of FY2008 Q1
+    (`docs/plan-notes.md`, "Two changes to the panel rule").
+- **What the review of Tables O-2 and O-3 of FY2008 Q2 leaves** (December 26, 2026, pull request 131,
+  `docs/plans/panel-fy2008.md`). Codex's review of the second fix round found the first, after the
+  last round that the rules allow, so the run stopped and asked the owner. Codex's first review found
+  the next four, and the root ran each again. The final read of the whole diff found the last three.
+  - `test_each_panel_row_has_the_grade_the_value_and_the_words_of_its_record` finds a released row
+    by its document, table, row key and column, and leaves out `table_instance`. With one row given
+    a made-up instance, it and every other test of the release pass. The field is empty in all 3,360
+    rows that release `2026.12.27` adds, as it is for a table printed once. The fix compares it too.
+  - `is_read_again` knows the Zoning Board's cell of Table O-2 by its address alone, so a later
+    reading of that cell by the owner would be passed over. With one of 167,440 in the records in
+    memory, `datadesk panel decide` still printed a panel record of 157,440 for the cell. No
+    such reading exists. The fix comes before one does, since clause 9 of section 16.6 lets his
+    record win.
+  - `docs/evidence/panel/batch_2.md` leaves out one sum that failed before the second pass, the Free
+    Library's `projection_vs_adopted` in Table O-2. It was off by 20 with the records of batch 2 and
+    passes now. The page lists the other five of that table and all 17 of Table O-3.
+  - The note on failing sums reads `Outcome.FAIL` alone. So it leaves out a `WARN` sum that reads an
+    uncertain cell and has no printed total, as a run on a made-up edition showed. Neither table
+    has such a sum, by a count of their results.
+  - The comment on the Q4 form in `tests/test_held_reports.py` cites no dossier id. It is
+    `QOBL-Q28`.
+  - Clause 6 of section 16.6 counts the classifier's consent as part of the support of a value that
+    the reads give. The rule counts support first and asks for the consent after it, as the approved
+    page says and the paragraph on decision 58 now does. Read word for word, the clause would grade
+    0 of the 255 `uncertain` records of the two tables `agreed`. With both batches decided again
+    that way, no value changes and two cells trade `proven` and `agreed`. The score page quotes the
+    clause, so a new wording waits for the owner's next approval of a page.
+  - CI could run the tests in shards. In run 51718347417 the job on Python 3.12 was cancelled at its
+    30 minutes with no failure, and the job on 3.14 passed 3,098 tests in 1,375 seconds. The limit
+    is 60 now. The slowest files on 3.14 were `test_qcmr_release_plan.py` at 256 seconds,
+    `test_gates.py` at 217, `test_panel_release.py` at 149, `test_positions_release_plan.py` at 102
+    and `test_panel_sums.py` at 57.
+  - A record's reason tells how the sums stood when the rule decided its cell, and clause 7 of
+    section 16.6 does not say so. In 469 of the 807 records that no joint choice wrote, the reason
+    says that a sum fails or misses an operand with the record's value, and that sum passes in the
+    finished table. A line on that waits for the owner's next approval of a page, with the wording
+    of clause 6.
+  - `uncertain_reading` does not test that an uncertain cell explains its sum. Every failing sum
+    that reads a cell of the batches reads an uncertain one, since `_last_passes` takes the grade of
+    each settled cell in it. In 10 of the 13 failing `BLOCK` sums of Table O-3 no combination of the
+    listed candidates closes the residual. The guard is that something has read each sure number of
+    the sum again.
+  - Table P-1 of the same report tells more about two totals of positions in Table O-3. On page 40
+    it prints 29,346 and 27,592 for all funds. Each is its number for the other funds and the
+    General Fund's total without the Board of Ethics, 23,978 + 5,368 and 22,978 + 4,614. So the City
+    printed 23,978 as the adopted total, and the year-to-date actual is almost surely 22,978, where
+    the table holds 22,918, `uncertain`. No reader read 22,978 whole, so the rule cannot take it. The
+    owner could give the reading himself.

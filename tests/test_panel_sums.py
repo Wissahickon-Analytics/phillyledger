@@ -1,0 +1,372 @@
+from collections.abc import Iterable, Mapping
+from dataclasses import replace
+from datetime import date
+from decimal import Decimal
+from functools import cache
+from hashlib import sha256
+
+from tests.test_panel_batch import (
+    O2,
+    Q2,
+    cells_of,
+    edition_of,
+    made_up,
+    made_up_reads,
+    read_by_all,
+    with_the_records_of,
+)
+from tests.test_panel_reads import (
+    PANEL,
+    batch,
+    batch_cells,
+    panel_record,
+    readings_of,
+    score_cells,
+    unread_checked,
+    unread_repo,
+    with_records,
+)
+from tests.test_qcmr_names import document_of, fixture_checked, repo
+from tests.test_registry_data import REPO
+
+from checkedtables.cells import Amount, Reading
+from checkedtables.checks.acks import (
+    AckKind,
+    Acknowledgment,
+    ExpectedFailure,
+    match_acknowledgments,
+)
+from checkedtables.checks.engine import Outcome
+from checkedtables.records import PanelReading
+from checkedtables.refs import Sha256
+from datadesk.core.acks_migrate import render_acks
+from datadesk.core.checks.run import CheckedEdition, cells_read, uncertain_cells, with_cells
+from datadesk.core.context import RepoSnapshot
+from datadesk.core.panel.batch import decide_batch
+from datadesk.core.panel.cells import (
+    BatchCell,
+    BatchKind,
+    before_the_panel,
+    last_reads,
+    scanned_cells,
+)
+from datadesk.core.panel.reads import CellName, PanelCell
+from datadesk.core.panel.rule import DRAWN_BY, THRESHOLDS, Decided
+from datadesk.core.panel.sums import (
+    CitysOwn,
+    HeldOperand,
+    Holds,
+    OpenSum,
+    ReadsUncertain,
+    SumCheck,
+    open_sums,
+    third_batch,
+    unread_operands,
+)
+from datadesk.core.records import AcksFile
+from datadesk.shell.gather import ACKS_PATH
+from datadesk.shell.loaders.panel import (
+    BATCH_CELLS,
+    SUM_CHECKS,
+    load_sum_checks,
+    render_batch_cells,
+)
+from datadesk.shell.run_batch import SUMS_PROMPT, open_sums_of
+from datadesk.shell.run_panel import calls_taken, decided_panel
+
+type Checks = Mapping[CellName, SumCheck]
+
+DAY = date(2026, 12, 24)
+LEASE = "dept=phl_dept_fleet_vehicle_lease_purchase"
+RENTALS = "dept=phl_dept_public_property_space_rentals"
+ZONING = CellName(
+    Sha256("27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182"),
+    O2,
+    "dept=phl_dept_l_and_i_zoning_board_of_adjustment",
+    "ytd_actual",
+)
+ZONING_RECORD = "qcmr_2007_12_31_o2_l_and_i_zoning_board_of_adjustment_ytd_actual"
+O3 = "qcmr_personal_services"
+TOLD_OF = {
+    ZONING: 167_440,
+    replace(ZONING, row_key="dept=phl_dept_district_attorney"): 14_630_791,
+    replace(ZONING, row_key="dept=phl_dept_records"): 5_233_708,
+    replace(ZONING, table=O3, row_key="metric=class_100|section=phl_dept_city_council"): 5_298_500,
+    replace(
+        ZONING,
+        table=O3,
+        row_key="metric=positions|section=phl_dept_l_and_i_zoning_board_of_adjustment",
+        column="projection",
+    ): 6,
+}
+
+
+@cache
+def sum_checks() -> Checks:
+    path = PANEL / SUM_CHECKS
+    if not path.exists():
+        return {}
+    found = load_sum_checks(path.read_text(encoding="utf-8"))
+    assert isinstance(found, tuple), found
+    return {each.cell: each for each in found}
+
+
+def of_the_batches(editions: Iterable[CheckedEdition]) -> list[CheckedEdition]:
+    own = {
+        (each.cell.name.doc_sha256, each.cell.name.table)
+        for each in batch_cells()
+        if each.batch > 1
+    }
+    return [
+        edition
+        for edition in editions
+        for document in edition.parsed
+        for table in document.tables
+        if (table.doc_sha256, str(table.id)) in own
+    ]
+
+
+def made_up_checks(own: CheckedEdition, **otherwise: str) -> dict[CellName, SumCheck]:
+    prompt = Sha256("e" * 64)
+    return {
+        each.cell.name: SumCheck(
+            each.cell.name,
+            each.held,
+            each.sums,
+            otherwise.get(each.cell.name.column, f"{each.held:,}")
+            if each.cell.name.row_key == LEASE
+            else f"{each.held:,}",
+            1,
+            DAY,
+            prompt,
+        )
+        for each in unread_operands(own)
+    }
+
+
+def wrongly_acknowledged(
+    editions: Iterable[CheckedEdition], acks: Iterable[Acknowledgment], checks: Checks
+) -> list[str]:
+    kinds = {ack.id: ack.kind for ack in acks}
+    wrong = []
+    for edition in editions:
+        cells = cells_of(edition)
+        for failure, ack in edition.gate.covered:
+            if kinds[ack] is AckKind.UNCERTAIN_READING:
+                continue
+            for each in (failure.total, *failure.parts):
+                name = CellName(failure.key.doc_sha256, str(each.table), str(each.row), each.column)
+                _, cell = cells[name.row_key, name.column]
+                check = checks.get(name)
+                if (
+                    not isinstance(cell, Amount)
+                    or cell.reading is not Reading.DIRECT
+                    or check is None
+                    or not check.as_held
+                    or check.held != cell.printed
+                ):
+                    wrong.append(ack)
+                    break
+    return wrong
+
+
+def sums_of(own: CheckedEdition, snapshot: RepoSnapshot, checks: Checks) -> tuple[OpenSum, ...]:
+    read = last_reads([each.cell for each in score_cells()], batch_cells(), calls_taken(PANEL))
+    readings = [each for each in readings_of(snapshot) if isinstance(each, PanelReading)]
+    return open_sums(own, checks, read, {each.id: each.others for each in readings})
+
+
+def acknowledged(own: CheckedEdition, acks: list[Acknowledgment]) -> CheckedEdition:
+    gate = match_acknowledgments(own.report, acks, frozenset({own.version.sha256}))
+    return replace(own, gate=gate)
+
+
+def test_each_acknowledgment_of_the_batch_has_every_operand_read_as_held() -> None:
+    held = [ack for file in repo().acks for ack in file.acknowledgments]
+    assert wrongly_acknowledged(of_the_batches(fixture_checked()), held, sum_checks()) == []
+    own = made_up().checked
+    checks = made_up_checks(own)
+    sums = sums_of(own, made_up().after, checks)
+    acks = [each.acknowledgment for each in sums if isinstance(each, CitysOwn)]
+    assert {str(ack.expects[0].key.row) for ack in acks} == {LEASE, RENTALS}
+    after = acknowledged(own, acks)
+    assert len(after.gate.covered) == 2
+    assert not after.gate.unused
+    assert wrongly_acknowledged([after], acks, checks) == []
+    (lease,) = [ack for ack in acks if str(ack.expects[0].key.row) == LEASE]
+    otherwise = made_up_checks(own, ytd_actual="12,477,964")
+    assert wrongly_acknowledged([after], acks, otherwise) == [lease.id]
+    of_the_panel = next(each for each in sums if isinstance(each, ReadsUncertain))
+    pinned = ExpectedFailure.of(of_the_panel.failure)
+    forced = replace(lease, id="forced", expects=(pinned,))
+    assert wrongly_acknowledged([acknowledged(own, [forced])], [forced], checks) == ["forced"]
+    of_uncertain = [each.acknowledgment for each in sums if isinstance(each, ReadsUncertain)]
+    named = acknowledged(own, of_uncertain)
+    assert wrongly_acknowledged([named], of_uncertain, checks) == []
+    of_the_citys_kind = [replace(ack, kind=AckKind.SOURCE_ARITHMETIC) for ack in of_uncertain]
+    assert sorted(wrongly_acknowledged([named], of_the_citys_kind, checks)) == sorted(
+        ack.id for ack in of_uncertain
+    )
+
+
+def test_each_open_sum_of_a_made_up_batch_that_reads_an_uncertain_cell_takes_a_record() -> None:
+    own, after = made_up().checked, made_up().after
+    uncertain = uncertain_cells(own)
+    sums = sums_of(own, after, made_up_checks(own))
+    reads = {each.failure.key: bool(uncertain & cells_read(each.failure)) for each in sums}
+    assert {type(each) for each in sums} == {ReadsUncertain, CitysOwn, Holds}
+    assert all(isinstance(each, ReadsUncertain) is reads[each.failure.key] for each in sums)
+    acks = [each.acknowledgment for each in sums if not isinstance(each, Holds)]
+    assert len({each.id for each in acks}) == len(acks)
+    assert {each.kind for each in acks} == {AckKind.SOURCE_ARITHMETIC, AckKind.UNCERTAIN_READING}
+    file = AcksFile(O2, own.version.edition.stem(), tuple(acks))
+    covered = edition_of(document_of(O2, Q2), replace(after, acks=(file,)))
+    assert covered.gate.findings == ()
+    assert covered.gate.unused == covered.gate.mismatched == covered.gate.double_covered == ()
+    assert len(covered.gate.covered) == len(acks)
+    held = [each.failure.key for each in sums if isinstance(each, Holds)]
+    assert [each.key for each in covered.gate.blocking] == held
+
+
+def test_the_acknowledgments_files_of_the_batch_are_rebuilt_from_its_records_and_checks() -> None:
+    editions = [acknowledged(each, []) for each in of_the_batches(fixture_checked())]
+    held, built = {}, {}
+    for each, sums in zip(editions, open_sums_of(PANEL, repo(), editions), strict=True):
+        name = f"{each.dataset}/{each.version.edition.stem()}.toml"
+        if (path := REPO / ACKS_PATH / name).exists():
+            held[name] = path.read_text(encoding="utf-8")
+        if acks := [own.acknowledgment for own in sums if not isinstance(own, Holds)]:
+            built[name] = render_acks(acks)
+    assert held == built
+
+
+def test_the_prompt_of_the_check_is_the_one_its_file_names() -> None:
+    prompt = sha256((PANEL / SUMS_PROMPT).read_bytes()).hexdigest()
+    assert {each.prompt_sha256 for each in sum_checks().values()} <= {prompt}
+
+
+def thirds(editions: Iterable[CheckedEdition], checks: Checks) -> dict[PanelCell, BatchKind]:
+    drawn = frozenset(each.cell.name for each in batch_cells() if each.batch < 3)
+    score = frozenset(each.cell.name for each in score_cells())
+    return {
+        cell: kind
+        for edition in editions
+        for cell, kind in third_batch(
+            edition, repo().catalog.dataset(edition.dataset), checks, score, drawn
+        ).items()
+    }
+
+
+@cache
+def left_by_the_second_batch() -> tuple[CheckedEdition, ...]:
+    if not batch(3):
+        return tuple(acknowledged(each, []) for each in of_the_batches(fixture_checked()))
+    before = unread_repo(2)
+    return tuple(
+        edition_of(document_of(edition.dataset, Q2), with_the_records_of(decided, before))
+        for edition, decided in decided_panel(PANEL, unread_checked(2), 2, DRAWN_BY)
+    )
+
+
+def test_the_third_batch_of_the_checkout_is_what_its_sum_checks_give() -> None:
+    assert {each.batch for each in batch_cells()} <= {1, 2, 3}
+    found = thirds(left_by_the_second_batch(), sum_checks())
+    drawn = [BatchCell(3, kind, cell, None, ()) for cell, kind in found.items()]
+    held = [replace(each, before=None, other_reports=()) for each in batch(3)]
+    assert sorted(render_batch_cells(drawn).splitlines()) == sorted(
+        render_batch_cells(held).splitlines()
+    )
+    before = {each.cell.name: each.before for each in batch(3) if each.before}
+    assert before in ({}, {ZONING: ZONING_RECORD})
+
+
+def test_the_third_batch_of_the_checkout_holds_the_five_numbers_that_the_owner_was_told_of() -> (
+    None
+):
+    kinds = {each.cell.name: each.kind for each in batch(3)}
+    assert {name: kinds.get(name) for name in TOLD_OF} == dict.fromkeys(TOLD_OF, BatchKind.DOUBTED)
+    checks = sum_checks()
+    assert {name: checks[name].held for name in TOLD_OF} == TOLD_OF
+    assert all(checks[name].as_held for name in TOLD_OF)
+    doubted = {name for name, kind in kinds.items() if kind is BatchKind.DOUBTED}
+    assert {name for name in doubted if checks[name].as_held} == TOLD_OF.keys()
+
+
+def test_the_check_of_the_checkout_shows_one_cell_with_a_record() -> None:
+    shown = {
+        each.cell.name: each.held
+        for edition in left_by_the_second_batch()
+        for each in unread_operands(edition)
+    }
+    recorded = {
+        name: cell.review_id
+        for edition in left_by_the_second_batch()
+        for cell, own in scanned_cells(edition).values()
+        if (name := own.name) in shown
+        and isinstance(cell, Amount)
+        and cell.reading is not Reading.DIRECT
+    }
+    assert recorded == {ZONING: ZONING_RECORD}
+    assert shown[ZONING] == 167_440
+
+
+def test_the_batch_cells_are_written_as_the_file_holds_them() -> None:
+    held = (PANEL / BATCH_CELLS).read_text(encoding="utf-8")
+    assert render_batch_cells(batch_cells()) == held
+
+
+def mended(own: CheckedEdition) -> tuple[HeldOperand, Decimal]:
+    read = {each.cell.name for each in (*batch_cells(), *score_cells())}
+    held = {each.cell.name: each for each in unread_operands(own) if each.cell.name not in read}
+    for failure in own.gate.blocking:
+        for operand in (failure.total, *failure.parts):
+            name = CellName(own.version.sha256, O2, str(operand.row), operand.column)
+            if name not in held or failure.residual is None or len(failure.parts) > 2:
+                continue
+            at, cell = cells_of(own)[name.row_key, name.column]
+            assert isinstance(cell, Amount)
+            for value in (cell.printed - failure.residual, cell.printed + failure.residual):
+                results = with_cells(own, {at: replace(cell, printed=value)}).report.results
+                (tried,) = (each for each in results if each.key == failure.key)
+                if value > 0 and tried.outcome is Outcome.PASS:
+                    return held[name], value
+    raise AssertionError("no open sum of this edition has an operand that the panel has not read")
+
+
+def test_undoing_the_batch_of_the_cell_that_is_read_again_gives_the_build_s_record_back() -> None:
+    before = replace(unread_repo(3), acks=unread_repo(2).acks)
+    (build,) = (each for each in readings_of(before) if each.id == ZONING_RECORD)
+    (cell,) = (
+        each.cell
+        for edition in left_by_the_second_batch()
+        for each in unread_operands(edition)
+        if each.cell.name == ZONING
+    )
+    line = BatchCell(3, BatchKind.DOUBTED, cell, build.id, ())
+    read = with_records(before, {build.id: panel_record(line, build.id)})
+    assert read != before
+    assert before_the_panel(read, [line], 3) == before
+
+
+def test_a_number_that_the_check_reads_otherwise_is_decided_with_the_second_batch() -> None:
+    own = made_up()
+    operand, value = mended(own.checked)
+    checks = made_up_checks(own.checked)
+    name = operand.cell.name
+    checks[name] = replace(checks[name], read=f"{value:,}")
+    ((cell, kind),) = (
+        each for each in thirds([own.checked], checks).items() if each[0].name not in TOLD_OF
+    )
+    assert (cell, kind) == (operand.cell, BatchKind.DOUBTED)
+    second = made_up_reads(each for each in batch(2) if each.cell.name.table == O2)
+    third = {BatchCell(3, kind, cell, None, ()): read_by_all(cell, f"{value:,}")}
+    decided = decide_batch(own.before, second | third, THRESHOLDS)
+    (decision,) = (each for each in decided.decisions if each.cell.name == name)
+    assert isinstance(decision, Decided)
+    assert decision.value == value
+    assert decided.doubts.keys() - own.decided.doubts.keys() == {name}
+    after = edition_of(document_of(O2, Q2), with_the_records_of(decided, unread_repo(2)))
+    assert after.gate.findings == ()
+    failing = {each.key for each in after.gate.blocking}
+    assert {each.key for each in own.checked.gate.blocking} - failing
+    assert name not in {each.cell.name for each in unread_operands(after)}

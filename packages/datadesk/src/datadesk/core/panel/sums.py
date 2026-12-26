@@ -1,0 +1,321 @@
+"""The check of the sums that still fail once a batch has its records.
+
+One model is shown each operand that no record gives, with the value that the edition holds beside
+it, and says what the image prints (shape 6 of docs/plans/panel-fy2008.md). That is no blind read,
+so no value here comes from it. Its answers say which numbers the panel reads next, and which sums
+are the City's own. A sum that reads an uncertain cell may be either's fault, so its record says
+that nobody knows, and the release names the sum (decision 57).
+"""
+
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
+from datetime import date
+from decimal import Decimal
+
+from checkedtables.cells import Amount, Reading
+from checkedtables.checks.acks import AckKind, Acknowledgment, ExpectedFailure
+from checkedtables.checks.engine import Operand, Result
+from checkedtables.refs import Sha256
+from datadesk.core.catalog import DatasetSpec
+from datadesk.core.checks.run import CheckedEdition, with_cells
+from datadesk.core.panel.cells import (
+    CHECKED_BY,
+    PANEL_READINGS,
+    BatchKind,
+    blank_cell,
+    column_of,
+    is_read_again,
+    is_told_of,
+    rule_cells,
+    scanned_cells,
+)
+from datadesk.core.panel.reads import CellName, PanelCell, Reader, parse_read
+from datadesk.core.panel.rule import ModelRun, Read, Source, candidates, listed, named
+from datadesk.core.periods import fiscal_quarter
+
+
+@dataclass(frozen=True, slots=True)
+class HeldOperand:
+    """An operand that the check is shown, with the value that the edition holds.
+
+    `sums` names each open sum that reads the cell, as `named` does.
+    """
+
+    cell: PanelCell
+    held: Decimal
+    sums: tuple[str, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class SumCheck:
+    """One line of ``sum_checks.tsv``: what the check said that one operand prints.
+
+    Attributes
+    ----------
+    held : Decimal
+        The value that the image showed beside the number.
+    sums : tuple[str, ...]
+        The sums that were open when the image was drawn and that read the cell.
+    read : str
+        What the check wrote, verbatim, in the form of a panel read.
+    call : int
+        The number of the call that asked, from 1.
+    read_on : date
+        The day the call's log was written.
+    prompt_sha256 : Sha256
+        The sha of the prompt that the call's folder holds.
+    """
+
+    cell: CellName
+    held: Decimal
+    sums: tuple[str, ...]
+    read: str
+    call: int
+    read_on: date
+    prompt_sha256: Sha256
+
+    @property
+    def as_held(self) -> bool:
+        """Whether the check read the value that the edition holds, with no glyph left open."""
+        read: dict[Source, Read] = {ModelRun(Reader.ASTRA, 1): parse_read(self.read)}
+        found = candidates(read, column_of(self.cell))
+        return [each.value for each in found if each.given] == [self.held]
+
+
+@dataclass(frozen=True, slots=True)
+class CitysOwn:
+    """An open sum whose every operand reads as held, with the acknowledgment that it may take."""
+
+    failure: Result
+    acknowledgment: Acknowledgment
+
+
+@dataclass(frozen=True, slots=True)
+class ReadsUncertain:
+    """An open sum that reads an uncertain cell, with the acknowledgment that it may take.
+
+    A misreading or the City's own sum may be the reason it fails, so the acknowledgment has the
+    kind `AckKind.UNCERTAIN_READING`, and the release names the sum and its residual (decision 57).
+    """
+
+    failure: Result
+    acknowledgment: Acknowledgment
+
+
+@dataclass(frozen=True, slots=True)
+class Holds:
+    """An open sum that holds its edition, and why it takes no acknowledgment."""
+
+    failure: Result
+    why: str
+
+
+type OpenSum = CitysOwn | ReadsUncertain | Holds
+
+
+def unread_operands(edition: CheckedEdition) -> tuple[HeldOperand, ...]:
+    """Return each number with no record that an open ``BLOCK`` failure of an edition reads, once.
+
+    A failure is open when no acknowledgment covers it. A cell with a record of any kind is left
+    out, so a sum that reads one is never the City's own (`open_sums`). The cell of
+    `is_read_again` alone is shown with a record, until it has one of the panel.
+    """
+    scanned = scanned_cells(edition)
+    sums: dict[PanelCell, list[str]] = {}
+    values: dict[PanelCell, Decimal] = {}
+    for failure in edition.gate.blocking:
+        for operand in (failure.total, *failure.parts):
+            cell, shown = scanned.get((operand.table, operand.row, operand.column), (None, None))
+            if shown and isinstance(cell, Amount) and _is_asked(cell, shown.name):
+                values[shown] = cell.printed
+                sums.setdefault(shown, []).append(named(failure))
+    return tuple(HeldOperand(cell, held, tuple(sums[cell])) for cell, held in values.items())
+
+
+def _is_asked(cell: Amount, name: CellName) -> bool:
+    if is_read_again(name):
+        return cell.reading not in PANEL_READINGS.values()
+    return cell.reading is Reading.DIRECT
+
+
+def third_batch(
+    edition: CheckedEdition,
+    spec: DatasetSpec,
+    checks: Mapping[CellName, SumCheck],
+    score: frozenset[CellName],
+    drawn: frozenset[CellName],
+) -> dict[PanelCell, BatchKind]:
+    """Return the cells of an edition that the panel decides in its one second pass.
+
+    They are each operand that the check reads otherwise or that `is_told_of` names, and each number
+    under the floor that has no proof once those are blank.
+
+    Parameters
+    ----------
+    score : frozenset[CellName]
+        The score cells. The panel has read them and asks for none again, so an operand among them
+        is left out. A number that has lost its proof is not, since clause 1 of section 16.6 gives
+        it to the rule, which decides it on the reads that it has.
+    drawn : frozenset[CellName]
+        The cells of the earlier batches, which are left out.
+    """
+    doubted = {
+        each.cell: BatchKind.DOUBTED
+        for each in unread_operands(edition)
+        if (check := checks.get(each.cell.name))
+        and (not check.as_held or is_told_of(check.cell))
+        and check.cell not in score | drawn
+    }
+    if not doubted:
+        return {}
+    blank = {
+        at: blank_cell(cell, "doubted")
+        for at, (cell, shown) in scanned_cells(edition).items()
+        if shown in doubted
+    }
+    freed = {
+        cell: BatchKind.FREED
+        for cell in rule_cells(with_cells(edition, blank), spec)
+        if cell not in doubted and cell.name not in drawn
+    }
+    return doubted | freed
+
+
+def open_sums(
+    edition: CheckedEdition,
+    checks: Mapping[CellName, SumCheck],
+    read: Mapping[CellName, date],
+    others: Mapping[str, tuple[str, ...]],
+) -> tuple[OpenSum, ...]:
+    """Say of each open ``BLOCK`` failure of an edition whether a record may cover it.
+
+    A failure that reads an uncertain cell may take a record that names it, when something has read
+    each other operand again and it has a residual to name. Any other is the City's own when it
+    reads no cell with a panel record and the check read each operand as the value that the edition
+    now holds. The rest hold their edition.
+
+    Parameters
+    ----------
+    read : Mapping[CellName, date]
+        The day of the last read of each cell that the panel has read, as `last_reads` gives it.
+    others : Mapping[str, tuple[str, ...]]
+        The other candidates of each panel record, by its id.
+
+    Raises
+    ------
+    ValueError
+        When neither `checks` nor `read` names an operand of a sum that reads an uncertain cell, so
+        its record would have no day. A panel record rests on reads, so no checkout gives this.
+    """
+    amounts = {
+        shown.name: cell
+        for cell, shown in scanned_cells(edition).values()
+        if isinstance(cell, Amount)
+    }
+    found: list[OpenSum] = []
+    for failure in edition.gate.blocking:
+        operands = _operands(failure)
+        own = [checks[name] for name in operands if name in checks]
+        as_held = {
+            each.cell for each in own if each.as_held and each.held == operands[each.cell].value
+        }
+        decided = {
+            name: amounts[name]
+            for name in operands
+            if name in amounts and amounts[name].reading in PANEL_READINGS.values()
+        }
+        uncertain = {
+            name: cell for name, cell in decided.items() if cell.reading is Reading.PANEL_UNCERTAIN
+        }
+        unread = [
+            name
+            for name in operands
+            if name not in as_held
+            and name not in read
+            and (name not in amounts or amounts[name].review_id is None)
+        ]
+        if uncertain and failure.residual is None:
+            why = "it has no residual, since its total has no value"
+        elif uncertain and unread:
+            why = f"nothing has read {_places(unread)} again"
+        elif uncertain:
+            days = [*(each.read_on for each in own), *(read[n] for n in operands if n in read)]
+            reason = _why_uncertain(uncertain, others)
+            ack = _record(edition, failure, AckKind.UNCERTAIN_READING, reason, max(days))
+            found.append(ReadsUncertain(failure, ack))
+            continue
+        elif decided:
+            why = f"it reads {_counted(len(decided), 'cell')} with a panel record"
+        elif other := [name for name in operands if name not in as_held]:
+            why = f"the check does not read {_places(other)} as held"
+        else:
+            day = max(each.read_on for each in own)
+            reason = _why_the_citys(own)
+            ack = _record(edition, failure, AckKind.SOURCE_ARITHMETIC, reason, day)
+            found.append(CitysOwn(failure, ack))
+            continue
+        found.append(Holds(failure, why))
+    return tuple(found)
+
+
+def _operands(failure: Result) -> dict[CellName, Operand]:
+    sha = failure.key.doc_sha256
+    return {
+        CellName(sha, str(each.table), str(each.row), each.column): each
+        for each in (failure.total, *failure.parts)
+    }
+
+
+def _record(
+    edition: CheckedEdition, failure: Result, kind: AckKind, reason: str, day: date
+) -> Acknowledgment:
+    """Write the acknowledgment of one sum, whose id names its report, its check and its total."""
+    year, quarter = fiscal_quarter(edition.version.edition.period.end)
+    row = (value for _, value in failure.total.row.parts)
+    place = (failure.key.check_id, *row, failure.total.column)
+    return Acknowledgment(
+        "-".join((edition.dataset, f"fy{year}", f"q{quarter}", *place)).replace("_", "-"),
+        kind,
+        (ExpectedFailure.of(failure),),
+        f"On page {failure.total.page}, {named(failure)} leaves a residual of {failure.residual}."
+        f" {reason}",
+        CHECKED_BY,
+        day,
+    )
+
+
+def _why_the_citys(checks: Sequence[SumCheck]) -> str:
+    calls = sorted({each.call for each in checks})
+    return (
+        f"The check of failing sums read each of its {len(checks)} operands as held, in"
+        f" {'calls' if len(calls) > 1 else 'call'} {listed([str(call) for call in calls])} of"
+        " docs/evidence/panel/sum_checks.tsv, and none has a panel record."
+    )
+
+
+def _why_uncertain(
+    uncertain: Mapping[CellName, Amount], others: Mapping[str, tuple[str, ...]]
+) -> str:
+    """Name each uncertain cell of a sum with its value and its other candidates."""
+    cells = []
+    for name, cell in uncertain.items():
+        rest = others[str(cell.review_id)]
+        noun = "candidate" if len(rest) == 1 else "candidates"
+        beside = f"the other {noun} {listed(rest)}" if rest else "no other candidate"
+        cells.append(f"{_place(name)} is {cell.printed}, with {beside}")
+    return (
+        f"It reads {_counted(len(cells), 'cell')} that the panel rule graded uncertain:"
+        f" {'; '.join(cells)}. The run does not know whether a reading or the City's sum is wrong."
+    )
+
+
+def _places(names: Sequence[CellName]) -> str:
+    return listed([_place(name) for name in names])
+
+
+def _place(name: CellName) -> str:
+    return f"{name.column} of {name.row_key}"
+
+
+def _counted(count: int, noun: str) -> str:
+    return f"{count} {noun}" if count == 1 else f"{count} {noun}s"

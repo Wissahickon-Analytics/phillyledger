@@ -6,11 +6,13 @@ comes from a sum (hard rule 4). The same reads, results and reports give the sam
 whatever order they come.
 
 `THRESHOLDS` is the setting that the rule decides at, and a test holds it to the one that
-`choose_thresholds` picks from the setting half of the scored cells.
+`choose_thresholds` picks from the setting half of the scored cells. `DRAWN_BY` is the rule as it
+stood when the second and third batches were drawn, before decision 58. Those lists keep what was
+seen, so whatever draws one again uses it.
 """
 
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from decimal import Decimal
 from enum import StrEnum
 from itertools import product
@@ -38,7 +40,7 @@ from datadesk.core.checks.run import (
 )
 from datadesk.core.checks.series import fixed_cells
 from datadesk.core.measures import Subject
-from datadesk.core.panel.cells import column_of, record_reads
+from datadesk.core.panel.cells import column_of, is_read_again, record_reads
 from datadesk.core.panel.ink import VOTERS, GlyphVotes, is_digit_glyph, number_in, render_votes
 from datadesk.core.panel.reads import (
     MOST_OPEN,
@@ -105,20 +107,24 @@ class AgreedReads(StrEnum):
     """Which reads must each give a value, with no glyph open, for the reads to agree on it.
 
     Every read of each model must. `ALL` asks OCR and the classifier too, `MODELS_INK` the
-    classifier and `MODELS_OCR` OCR. The members stand from the strictest to the least strict,
-    the order that breaks a tie of two settings.
+    classifier and `MODELS_OCR` OCR. A value that they agree on then needs the classifier's consent,
+    which is its best digits and not that read (decision 58). `MODELS_ALONE` asks for no consent, as
+    the rule did before. No setting has it, and only `DRAWN_BY` does. The members stand from the
+    strictest to the least strict, the order that breaks the last tie of two settings.
     """
 
     ALL = "all"
     MODELS_INK = "models_ink"
     MODELS_OCR = "models_ocr"
     MODELS = "models"
+    MODELS_ALONE = "models_alone"
 
 
 class InkUse(StrEnum):
-    """What the digit classifier does besides ranking the candidates of an uncertain cell.
+    """What the digit classifier does besides ranking candidates and giving its consent.
 
-    The members stand from the strictest to the least strict, as those of `AgreedReads` do.
+    The members stand from the strictest to the least strict, as those of `AgreedReads` do. On a tie
+    of two settings the least strict comes first, since a sum can only choose what a read allows.
 
     Attributes
     ----------
@@ -148,7 +154,7 @@ class Thresholds:
     reports : int
         How many other reports must print a value for them to support it, 1 or 2.
     ink : InkUse
-        What the classifier does besides ranking.
+        What the classifier does besides ranking and giving its consent.
     """
 
     agreed_reads: AgreedReads
@@ -156,7 +162,8 @@ class Thresholds:
     ink: InkUse
 
 
-THRESHOLDS = Thresholds(AgreedReads.MODELS, 2, InkUse.OPEN_3)
+THRESHOLDS = Thresholds(AgreedReads.MODELS, 2, InkUse.OPEN_2)
+DRAWN_BY = Thresholds(AgreedReads.MODELS_ALONE, 2, InkUse.OPEN_3)
 
 _ASKED = MappingProxyType(
     {
@@ -164,6 +171,7 @@ _ASKED = MappingProxyType(
         AgreedReads.MODELS_INK: frozenset({Machine.INK}),
         AgreedReads.MODELS_OCR: frozenset({Machine.SCAN}),
         AgreedReads.MODELS: frozenset[Machine](),
+        AgreedReads.MODELS_ALONE: frozenset[Machine](),
     }
 )
 _FOUND = MappingProxyType(
@@ -297,6 +305,35 @@ def sums_of(edition: CheckedEdition) -> Sums:
     )
 
 
+def beside(sums: Sums, cells: frozenset[CellAt]) -> Sums:
+    """Return the checks with their tables cut to the rows and the columns of some cells.
+
+    Each result that reads no other cell is the same there. In Table O-3 it is found in a fraction
+    of the time.
+    """
+    tables = []
+    for table in sums.tables:
+        rows = {row for name, row, _ in cells if name == table.id}
+        columns = {column for name, _, column in cells if name == table.id}
+        kept = [place for place, column in enumerate(table.columns) if column.name in columns]
+        tables.append(
+            replace(
+                table,
+                columns=tuple(table.columns[place] for place in kept),
+                rows=tuple(
+                    replace(
+                        row,
+                        cells=tuple(row.cells[place] for place in kept),
+                        parent=row.parent if row.parent in rows else None,
+                    )
+                    for row in table.rows
+                    if row.key in rows
+                ),
+            )
+        )
+    return replace(sums, tables=tuple(tables))
+
+
 def try_candidates(
     sums: Sums, at: CellAt, found: Sequence[Candidate]
 ) -> dict[Candidate, tuple[Tried, ...]]:
@@ -400,7 +437,9 @@ class Decided:
         The first grade that holds, as clause 6 of section 16.6 states each. In `PROVEN` and
         `AGREED` no result that reads the cell fails with the value.
     ranked : tuple[Weighed, ...]
-        The cell's value, then the other candidates in the order that ranks an uncertain cell.
+        The cell's value, then the other candidates in the order that ranks an uncertain cell. The
+        value of an uncertain cell ranks first too, unless its reads agree on it and only the
+        classifier's consent is missing.
     """
 
     cell: PanelCell
@@ -413,6 +452,52 @@ class Decided:
         """The value the cell takes."""
         return self.ranked[0].candidate.value
 
+    @property
+    def others(self) -> tuple[Decimal, ...]:
+        """Every other candidate, in the order of `ranked`."""
+        return tuple(each.candidate.value for each in self.ranked[1:])
+
+
+@dataclass(frozen=True, slots=True)
+class JointChoice:
+    """The values that the open cells of one row took together (decision 57).
+
+    Attributes
+    ----------
+    row : RowKey
+        The row that prints the cells.
+    values : tuple[tuple[str, Decimal], ...]
+        The value of each open cell by its column, in print order. One that kept its value is here
+        too.
+    before, after : tuple[str, ...]
+        Each result that reads one of the cells and fails, as `named` names it: with the values that
+        stood, and with these.
+    """
+
+    row: RowKey
+    values: tuple[tuple[str, Decimal], ...]
+    before: tuple[str, ...]
+    after: tuple[str, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class Chosen:
+    """A cell whose value changed when the open cells of its row were chosen together.
+
+    `others` holds every other candidate, from the least up.
+    """
+
+    cell: PanelCell
+    reads: CellReads
+    value: Decimal
+    others: tuple[Decimal, ...]
+    choice: JointChoice
+
+    @property
+    def grade(self) -> Grade:
+        """The grade, which is `UNCERTAIN` whatever the reads agree on."""
+        return Grade.UNCERTAIN
+
 
 @dataclass(frozen=True, slots=True)
 class NoCandidate:
@@ -422,7 +507,7 @@ class NoCandidate:
     reads: CellReads
 
 
-type Decision = Decided | NoCandidate
+type Decision = Decided | Chosen | NoCandidate
 
 
 def decide(
@@ -431,7 +516,7 @@ def decide(
     results_by_candidate: Mapping[Candidate, Sequence[Tried]],
     other_reports: Sequence[tuple[str, Decimal]],
     thresholds: Thresholds,
-) -> Decision:
+) -> Decided | NoCandidate:
     """Give a cell its value and the first grade that holds.
 
     Parameters
@@ -464,10 +549,26 @@ def decide(
     if len(proven) == 1:
         grade, first = Grade.PROVEN, proven[0]
     elif len(backed) == 1 and not backed[0].fails:
-        grade, first = Grade.AGREED, backed[0]
+        first = backed[0]
+        sure = len(first.reports) >= thresholds.reports or _has_consent(
+            first.candidate.value, cell, reads, thresholds
+        )
+        grade = Grade.AGREED if sure else Grade.UNCERTAIN
     else:
         grade, first = Grade.UNCERTAIN, ranked[0]
     return Decided(cell, reads, grade, (first, *(each for each in ranked if each is not first)))
+
+
+def _has_consent(value: Decimal, cell: PanelCell, reads: CellReads, thresholds: Thresholds) -> bool:
+    """Return whether the classifier's best digits give a value that the reads agree on.
+
+    A classifier with no read gives no consent. The numbers are compared, so 23.60 has the consent
+    of 23.6.
+    """
+    if thresholds.agreed_reads is AgreedReads.MODELS_ALONE:
+        return True
+    best = _ink_glyphs(cell.seen, reads.votes, VOTERS)
+    return value in _values(best, column_of(cell.name))
 
 
 def _rank(each: Weighed) -> tuple[object, ...]:
@@ -504,75 +605,40 @@ def digits_of(value: Decimal) -> str:
     return "".join(glyph for glyph in f"{value:f}" if glyph.isdigit())
 
 
-def decide_cells(
-    checked: Sequence[CheckedEdition],
-    notes: Sequence[EditionNote],
-    cells: Mapping[PanelCell, CellReads],
-    thresholds: Thresholds,
-) -> tuple[Decision, ...]:
-    """Decide each cell with the sums and the other reports of the checked editions.
-
-    Parameters
-    ----------
-    checked : Sequence[CheckedEdition]
-        Every edition that `check_all` gives, those that print none of the cells included, since
-        they are the other reports.
-
-    Returns
-    -------
-    tuple[Decision, ...]
-        One for each cell, in the order of `cells`.
-
-    Raises
-    ------
-    KeyError
-        When no edition of `checked` prints a cell.
-    """
-    reports = other_reports(checked, notes, frozenset(cell.name for cell in cells))
-    decided: dict[PanelCell, Decision] = {}
-    for edition in checked:
-        tables = {
-            (table.doc_sha256, str(table.id)): table.id
-            for document in edition.parsed
-            for table in document.tables
-        }
-        own = [each for each in cells if (each.name.doc_sha256, each.name.table) in tables]
-        if not own:
-            continue
-        sums = sums_of(edition)
-        for cell in own:
-            name, reads = cell.name, cells[cell]
-            at = (tables[name.doc_sha256, name.table], RowKey.parse(name.row_key), name.column)
-            found = candidates(glyphs_of(cell, reads, thresholds.ink), column_of(name))
-            results = try_candidates(sums, at, found)
-            decided[cell] = decide(cell, reads, results, reports[name], thresholds)
-    return tuple(decided[cell] for cell in cells)
-
-
 def render_panel(
-    decisions: Sequence[Decision], readings: Sequence[CellReading], stems: Mapping[Sha256, str]
+    decisions: Sequence[Decision],
+    readings: Sequence[CellReading],
+    stems: Mapping[Sha256, str],
+    doubts: Mapping[CellName, str],
 ) -> str:
     """Write the record of each cell of a batch, as TOML.
 
     A decided cell gets a ``[[panel]]`` record. It takes the id of the null reading in `readings`
-    that leaves the cell blank, which it replaces. A cell with no candidate keeps that null reading,
-    and gets one when it has none, so no cell of the batch is left with no record.
+    that leaves the cell blank, or of the build's record of the cell of `is_read_again`, and
+    replaces it. A cell with no candidate keeps that null reading, and gets one when it has none, so
+    no cell of the batch is left with no record.
 
     Parameters
     ----------
     stems : Mapping[Sha256, str]
         The stem of each file's edition, as ``qcmr_2007_12_31``, which opens a new record's id.
+    doubts : Mapping[CellName, str]
+        Why a number that the scan read is in doubt, as `decide_batch` says it. It opens the reason
+        of that cell's record.
 
     Raises
     ------
     ValueError
-        When a record of `readings` already gives a cell its value, or two are of one cell.
+        When a record of `readings` already gives a cell its value and it is not the cell of
+        `is_read_again`, or when two records are of one cell.
     """
     blocks = []
     for own in decisions:
         name, cell = own.cell.name, own.cell
         held = [each for each in readings if record_reads(each, cell)]
-        if len(held) > 1 or any(each.reading is not None for each in held):
+        if len(held) > 1 or (
+            not is_read_again(name) and any(each.reading is not None for each in held)
+        ):
             named = ", ".join(each.id for each in held)
             raise ValueError(f"a cell to decide has {named}, and not one null reading at most")
         box = (cell.box.x0, cell.box.top, cell.box.x1, cell.box.bottom)
@@ -584,16 +650,17 @@ def render_panel(
             f"box = [{', '.join(f'{side:.2f}' for side in box)}]",
         ]
         match own:
-            case Decided():
-                value, *others = [str(each.candidate.value) for each in own.ranked]
+            case Decided() | Chosen():
+                others = [str(each) for each in own.others]
+                reason = f"{doubts.get(name, '')} {write_reason(own)}".lstrip()
                 lines = [
                     "[[panel]]",
                     *lines,
                     f"seen = {dumps(cell.seen)}",
-                    f"reading = {dumps(value)}",
+                    f"reading = {dumps(str(own.value))}",
                     f"grade = {dumps(own.grade)}",
                     f"others = {dumps(others)}",
-                    f"reason = {dumps(write_reason(own))}",
+                    f"reason = {dumps(reason)}",
                 ]
             case NoCandidate():
                 if held:
@@ -628,24 +695,46 @@ def _new_id(name: CellName, stem: str) -> str:
 def failing_blocks(decision: Decided) -> tuple[str, ...]:
     """Name each BLOCK result that fails with the cell's value, which holds the cell's edition."""
     return tuple(
-        _named(each.result)
+        named(each.result)
         for each in decision.ranked[0].tried
         if each.result.severity is Severity.BLOCK and each.fails
     )
 
 
-def write_reason(decision: Decided) -> str:
+def write_reason(decision: Decided | Chosen) -> str:
     """Say in words why a cell has its value and its grade, from the decision alone (clause 7).
 
-    It names each read as the read files hold it, then each candidate with every result that reads
-    the cell and every other report that prints it.
+    It names each read as the read files hold it. Of a cell that `decide` decided it then tells each
+    candidate with every result that reads the cell and every other report that prints it. Of one
+    that was chosen with its row it tells the combination.
     """
-    return " ".join(
-        (
-            f"The panel rule reads {decision.value} and grades it {decision.grade}.",
-            _told_reads(decision),
-            *(_evidence_for(each) for each in decision.ranked),
-        )
+    match decision:
+        case Decided():
+            why = [_evidence_for(each) for each in decision.ranked]
+        case Chosen():
+            why = _told_choice(decision)
+        case _:
+            assert_never(decision)
+    opening = f"The panel rule reads {decision.value} and grades it {decision.grade}."
+    return " ".join((opening, _told_reads(decision), *why))
+
+
+def _told_choice(decision: Chosen) -> list[str]:
+    """Return the sentences on the open cells that were chosen together, and the failing results."""
+    choice = decision.choice
+    values = listed([f"{value} in {column}" for column, value in choice.values])
+    return [
+        f"The open cells of {choice.row} were chosen together: {values}.",
+        "No other combination of values that the reads allow leaves as few failing results.",
+        f"With the values that stood, {_told_failing(choice.before)}.",
+        f"With these, {_told_failing(choice.after)}.",
+        f"The other candidates of this cell: {listed([str(each) for each in decision.others])}.",
+    ]
+
+
+def _told_failing(results: Sequence[str]) -> str:
+    return (
+        f"{listed(results)} {'fails' if len(results) == 1 else 'fail'}" if results else "none fails"
     )
 
 
@@ -674,10 +763,10 @@ def _told(tried: Tried) -> str:
     """Say which result this is and what it found, and whether an unsure cell sits beside."""
     result = tried.result
     beside = " beside an unsure cell" if tried.beside else ""
-    return f"{_named(result)} {_FOUND[result.outcome]}{beside}"
+    return f"{named(result)} {_FOUND[result.outcome]}{beside}"
 
 
-def _named(result: Result) -> str:
+def named(result: Result) -> str:
     """Name a result by its check and the cell of its total."""
     return f"{result.key.check_id} of {result.total.row} in {result.total.column}"
 

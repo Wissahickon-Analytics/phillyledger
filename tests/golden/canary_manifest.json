@@ -87,7 +87,7 @@
       "id": "qcmr_obligations",
       "notes": [
         "Every check of the release compares cells within one edition. Comparisons across editions run at WARN and decide nothing.",
-        "FY2008 Q1 and Q2, the editions qcmr:2007-09-30:none and qcmr:2007-12-31:none, are withheld, so this release holds no row of them. The words of the scan of FY2008 Q1 bind none of 11 rows of Table O-2, among them Police and Human Services. In the scan of FY2008 Q2 the words read the fiscal year of the headings on page 20 as 2003, and three of its sums fail that no acknowledgment covers. They wait for a review."
+        "FY2008 Q1, the edition qcmr:2007-09-30:none, is withheld, so this release holds no row of it. The words of its scan bind none of 11 rows of Table O-2, among them Police and Human Services. It waits for a review."
       ],
       "rows": 1365,
       "vintage": "all_vintages"
@@ -129,8 +129,7 @@
       ],
       "id": "qcmr_personal_services",
       "notes": [
-        "Every check of the release compares cells within one edition. Comparisons across editions run at WARN and decide nothing.",
-        "FY2008 Q2, the edition qcmr:2007-12-31:none, is withheld, so this release holds no row of it. On pages 26, 27 and 31 of its scan the words read FY 08 over the actual of fiscal year 2006, and 62 of its sums and differences fail at BLOCK, the level that stops an edition, with no acknowledgment for any of them. It waits for a review."
+        "Every check of the release compares cells within one edition. Comparisons across editions run at WARN and decide nothing."
       ],
       "rows": 3477,
       "vintage": "all_vintages"

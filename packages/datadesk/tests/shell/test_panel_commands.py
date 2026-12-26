@@ -21,7 +21,7 @@ from datadesk.core.context import RepoSnapshot
 from datadesk.core.domain import ArchiveIndex
 from datadesk.core.fetch import pdf_key
 from datadesk.core.panel.cells import PanelScans, examples
-from datadesk.core.panel.ink import GlyphVotes, InkRead, Vote
+from datadesk.core.panel.ink import GlyphVotes, InkRead, Vote, parse_votes
 from datadesk.core.panel.reads import (
     ANSWER_HEADER,
     MODELS,
@@ -248,7 +248,7 @@ def put_cells(
 ) -> None:
     halves = cycle(("set", "score"))
     scored = "".join(
-        f"number_later\t{half}\tqcmr:2009-06-30:none\t{printed(cell)}\tt\t4680\t\t"
+        f"number_later\t{half}\tqcmr:2009-06-30:none\t{printed(cell)}\t4,660\t4680\t\t"
         f"{cell.name.order[:12]}\n"
         for half, cell in zip(halves, score, strict=False)
     )
@@ -607,7 +607,7 @@ def test_a_collect_that_stops_writes_no_file(
         collect_command(root, folder, sessions)
     assert held_files(root) == before
     sol.unlink()
-    write = run_panel._write
+    write = run_panel.write_file
 
     def stops_at_runs(target: Path, text: str) -> None:
         if target.name == "runs.tsv":
@@ -615,7 +615,7 @@ def test_a_collect_that_stops_writes_no_file(
         write(target, text)
 
     with monkeypatch.context() as patched:
-        patched.setattr(run_panel, "_write", stops_at_runs)
+        patched.setattr(run_panel, "write_file", stops_at_runs)
         with pytest.raises(OSError, match="disk"):
             collect_command(root, folder, sessions)
     assert not (root / PANEL_PATH / "runs.tsv").exists()
@@ -681,7 +681,8 @@ def read_files(root: Path, text: str, readers: Sequence[Reader] = tuple(Reader))
     for reader in readers:
         reads = [PanelRead(cell.name, run, text) for cell in CELLS[:2] for run in (1, 2)]
         (panel / f"reads/{reader}.tsv").write_text(render_reads(reads), encoding="utf-8")
-    ink = render_ink_reads(InkRead(cell.name, None) for cell in CELLS[:2])
+    votes = parse_votes("4:9|6:9|8:9|0:9")
+    ink = render_ink_reads(InkRead(cell.name, votes) for cell in CELLS[:2])
     (panel / "reads/ink.tsv").write_text(ink, encoding="utf-8")
     return root
 
@@ -713,8 +714,8 @@ def test_no_read_of_a_cell_may_be_missing(name: str, tmp_path: Path) -> None:
 def test_score_prints_the_page_only_at_the_thresholds_that_the_rule_holds(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    ties = Thresholds(AgreedReads.ALL, 2, InkUse.RANK)
-    agrees = Thresholds(AgreedReads.MODELS, 2, InkUse.RANK)
+    ties = Thresholds(AgreedReads.MODELS_OCR, 2, InkUse.OPEN_2)
+    agrees = Thresholds(AgreedReads.MODELS, 2, InkUse.OPEN_2)
     roots = {
         ties: read_files(tmp_path / "ties", "blank"),
         agrees: read_files(tmp_path / "agrees", "4,680"),

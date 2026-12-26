@@ -97,12 +97,12 @@ ACKNOWLEDGED = {"A112", "A115", "A154"}
 # The sha256 of where each null reading of the 167 stood at 69ad904, and of each records file's
 # text at 12f0be8 less the 167 and the untested cells. The first file's holds the 45 records and
 # the six reasons of docs/plans/fy2008-q1-o3-cells.md too, and the three `[[panel]]` records of
-# docs/plans/panel-readings.md. The second's holds the four header notes of
-# docs/plans/panel-fy2008.md.
+# docs/plans/panel-readings.md. The second's holds the four header notes and the 818 `[[panel]]`
+# records of docs/plans/panel-fy2008.md.
 PLACES = "cb878532ae8b1c36876467e50edf90d025cbad569ba771bf411536bd61ff7dae"
 REST = {
     Q1: "b7ae54b988724e1b03102a06c39488185dd666584d033f3e97edbc71cb09e47e",
-    Q2: "40aa0bf43219d613fd41838ace714b10b31757edd673267ffb5410b3aff21641",
+    Q2: "c33e046c805f377b9763782a6cd3d2f3a446591257f242ec38c4fcd5506b1de6",
 }
 MILLIONS = Decimal(1_000_000)
 TOTAL_DISBURSEMENTS = RowKey.of(grid="expense", line="total_disbursements")
@@ -592,20 +592,10 @@ def test_a_signed_part_put_back_as_unread_stops_its_total() -> None:
         assert august.outcome is outcome
 
 
-def test_the_gate_of_table_o2_of_fy2008_q2_stops_as_before_less_one_finding() -> None:
+def test_the_gate_of_table_o2_of_fy2008_q2_passes_with_no_named_sum_and_no_finding() -> None:
     gate = checked()[(OBLIGATIONS, FY2008_Q2)].gate
-    assert not gate.passed
-    assert gate.findings == ()
-    blocking = {
-        (failure.key.check_id, str(failure.key.row), failure.key.column, failure.residual)
-        for failure in gate.blocking
-    }
-    assert blocking == {
-        ("projection_vs_target", "dept=phl_finance_indemnities", "projection_vs_target", 600_000),
-        ("ytd_variance", "dept=phl_dept_fleet_vehicle_lease_purchase", "ytd_variance", -60),
-        ("ytd_variance", "dept=phl_dept_public_property_space_rentals", "ytd_variance", 99_950),
-    }
-    assert gate.covered == ()
+    assert gate.passed
+    assert (gate.findings, gate.blocking, gate.covered) == ((), (), ())
 
 
 def with_open_cells_accepted(table: Table) -> Table:
@@ -682,7 +672,7 @@ def release() -> ReleasePlanned:
 
 def rows_files() -> tuple[tuple[ReleaseRow, ...], ...]:
     held = [dataset.id for dataset in manifest_of(release()).datasets if dataset.rows]
-    assert held == [QCMR_CASH, PERSONAL_SERVICES]
+    assert held == [QCMR_CASH, OBLIGATIONS, PERSONAL_SERVICES]
     return (
         tuple(row for dataset in held for row in parquet_rows(release(), dataset)),
         tuple(row for dataset in held for row in decode_csv(blob(release(), f"{dataset}.csv"))),
@@ -698,15 +688,11 @@ def rows_by_record(rows: Iterable[ReleaseRow]) -> dict[str, ReleaseRow]:
     return found
 
 
-def released_cells() -> dict[str, SignedCell]:
-    return {sheet: cell for sheet, cell in recorded().items() if sheet != "P09"}
-
-
 def test_the_rows_of_the_signed_cells_carry_their_value_and_their_record() -> None:
-    assert len(released_cells()) == 166
+    assert len(recorded()) == 167
     for rows in rows_files():
         found = rows_by_record(rows)
-        for sheet, cell in released_cells().items():
+        for sheet, cell in recorded().items():
             row = found[cell.record_id]
             scale = MILLIONS if cell.table in CASH else Decimal(1)
             reading = Reading.REVIEWED if cell.record == "reading" else Reading.CORRECTED
@@ -722,12 +708,12 @@ def test_the_rows_of_the_signed_cells_carry_their_value_and_their_record() -> No
 def test_the_rows_of_the_signed_cells_carry_their_proof() -> None:
     for rows in rows_files():
         found = rows_by_record(rows)
-        proofs = {sheet: found[cell.record_id].proof for sheet, cell in released_cells().items()}
+        proofs = {sheet: found[cell.record_id].proof for sheet, cell in recorded().items()}
         assert Proof.UNCHECKED not in proofs.values()
         assert {sheet for sheet, proof in proofs.items() if proof is Proof.ACKNOWLEDGED} == (
             ACKNOWLEDGED
         )
-        assert Counter(proofs.values())[Proof.ARITHMETIC] == 163
+        assert Counter(proofs.values())[Proof.ARITHMETIC] == 164
 
 
 def test_the_rows_of_the_untested_cells_carry_their_mark() -> None:
@@ -765,10 +751,12 @@ def test_the_three_cells_he_left_blank_publish_what_the_first_batch_lists() -> N
             assert (row.proof, row.ack_ids) == (Proof.UNCHECKED, ""), sheet
 
 
-def test_table_o2_of_fy2008_q2_releases_no_row() -> None:
+def test_table_o2_of_fy2008_q2_releases_each_of_its_918_cells() -> None:
     assert repo().catalog.dataset(OBLIGATIONS).tables == (OBLIGATIONS,)
     for rows in rows_files():
-        assert {row.table for row in rows} == {*CASH, PERSONAL_SERVICES}
+        assert {row.table for row in rows} == {*CASH, OBLIGATIONS, PERSONAL_SERVICES}
+        own = [row for row in rows if row.table == OBLIGATIONS]
+        assert ({row.edition_id for row in own}, len(own)) == ({FY2008_Q2}, 918)
 
 
 def test_the_notes_of_the_cash_tables_count_their_null_corrected_untested_and_panel_rows() -> None:
@@ -782,7 +770,7 @@ def test_the_notes_of_the_cash_tables_count_their_null_corrected_untested_and_pa
         assert {row.review_id for row in cash if row.reading is Reading.CORRECTED} == {
             cell.record_id for cell in corrections().values() if cell.table in CASH
         }
-        for dataset in (QCMR_CASH, PERSONAL_SERVICES):
+        for dataset in DATASETS:
             mine = [row for row in rows if row.dataset == dataset]
             nulls = sum(row.value is None and row.review_id is not None for row in mine)
             corrected = sum(row.reading is Reading.CORRECTED for row in mine)
