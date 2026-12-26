@@ -16,7 +16,7 @@ from tests.test_bib_history_checks import checked as bib_texts
 from tests.test_bib_history_release_plan import PINNED_DATA_FILES as BIB_DATA_FILES
 from tests.test_bib_history_release_plan import release as release_2026_12_15
 from tests.test_bib_history_scans import checked_scans as bib_scans
-from tests.test_panel_reads import PANEL, unread_checked
+from tests.test_panel_reads import PANEL, batch_cells, unread_checked
 from tests.test_positions_checks import checked_76
 from tests.test_positions_release_plan import (
     BLANK_NOTE,
@@ -42,6 +42,8 @@ from tests.test_qcmr_names import (
 from checkedtables.cells import Reading
 from checkedtables.records import PanelReading
 from datadesk.core.checks.run import CheckedEdition, check_all
+from datadesk.core.panel.cells import record_reads
+from datadesk.core.panel.reads import CellName
 from datadesk.core.release.diff import diff_rows, key_of
 from datadesk.core.release.encode import decode_csv, decode_parquet
 from datadesk.core.release.plan import ReleasePlanned, plan_release
@@ -282,16 +284,29 @@ def test_the_second_batch_adds_the_rows_of_its_page_and_changes_no_other() -> No
 
 def test_each_panel_row_has_the_grade_the_value_and_the_words_of_its_record() -> None:
     for dataset, count in ((OBLIGATIONS, 250), (PERSONAL_SERVICES, 568)):
-        given = {
-            record.id: (f"panel_{record.grade}", Decimal(record.reading), record.seen, record.page)
+        records = [
+            record
             for file in repo().records.files
             for record in file.readings
             if isinstance(record, PanelReading) and record.table == dataset
-        }
-        assert len(given) == count
+        ]
+        given = {}
+        for record in records:
+            (cell,) = (each.cell for each in batch_cells() if record_reads(record, each.cell))
+            given[cell.name] = (
+                record.id,
+                f"panel_{record.grade}",
+                Decimal(record.reading),
+                record.seen,
+                record.page,
+            )
+        assert (len(records), len(given)) == (count, count)
         for rows in rows_files(fixture_release(), dataset):
             told = [
-                (row.review_id, (row.reading, row.value, row.printed, row.page))
+                (
+                    CellName(row.doc_sha256, row.table, row.row_key, row.column),
+                    (row.review_id, row.reading, row.value, row.printed, row.page),
+                )
                 for row in rows
                 if row.reading in PANEL_NOTES
             ]
