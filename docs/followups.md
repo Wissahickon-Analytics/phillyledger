@@ -1404,3 +1404,29 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     it would change hard rule 4, so it needs the owner.
   - A second classifier, and one read of each model, wait for the plan of Table O-2 of FY2008 Q1
     (`docs/plan-notes.md`, "Two changes to the panel rule").
+- **What the review of Tables O-2 and O-3 of FY2008 Q2 leaves** (December 26, 2026, pull request 131,
+  `docs/plans/panel-fy2008.md`). Codex's review found the first four, and the root ran each again.
+  - `is_read_again` knows the Zoning Board's cell of Table O-2 by its address alone, so a later
+    reading of that cell by the owner would be passed over. With one of 167,440 in the records in
+    memory, `datadesk panel decide` still printed a panel record of 157,440 for the cell. No
+    such reading exists. The fix comes before one does, since clause 9 of section 16.6 lets his
+    record win.
+  - `docs/evidence/panel/batch_2.md` leaves out one sum that failed before the second pass, the Free
+    Library's `projection_vs_adopted` in Table O-2. It was off by 20 with the records of batch 2 and
+    passes now. The page lists the other five of that table and all 17 of Table O-3.
+  - The note on failing sums reads `Outcome.FAIL` alone. So it leaves out a `WARN` sum that reads an
+    uncertain cell and has no printed total, as a run on a made-up edition showed. Neither table
+    has such a sum, by a count of their results.
+  - The comment on the Q4 form in `tests/test_held_reports.py` cites no dossier id. It is
+    `QOBL-Q28`.
+  - Clause 6 of section 16.6 counts the classifier's consent as part of the support of a value that
+    the reads give. The rule counts support first and asks for the consent after it, as the approved
+    page says and the paragraph on decision 58 now does. Read word for word, the clause would grade
+    0 of the 255 `uncertain` records of the two tables `agreed`. With both batches decided again
+    that way, no value changes and two cells trade `proven` and `agreed`. The score page quotes the
+    clause, so a new wording waits for the owner's next approval of a page.
+  - CI could run the tests in shards. In run 51718347417 the job on Python 3.12 was cancelled at its
+    30 minutes with no failure, and the job on 3.14 passed 3,098 tests in 1,375 seconds. The limit
+    is 60 now. The slowest files on 3.14 were `test_qcmr_release_plan.py` at 256 seconds,
+    `test_gates.py` at 217, `test_panel_release.py` at 149, `test_positions_release_plan.py` at 102
+    and `test_panel_sums.py` at 57.
