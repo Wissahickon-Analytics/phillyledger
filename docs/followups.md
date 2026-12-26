@@ -1407,7 +1407,13 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     (`docs/plan-notes.md`, "Two changes to the panel rule").
 - **What the review of Tables O-2 and O-3 of FY2008 Q2 leaves** (December 26, 2026, pull request 131,
   `docs/plans/panel-fy2008.md`). Codex's review found the first four, and the root ran each again.
-  The final read of the whole diff found the last three.
+  The final read of the whole diff found the last three. Codex's review of the second fix round
+  found the one told first, after the last round that the rules allow, so the run stopped and asked
+  the owner.
+  - `test_each_panel_row_has_the_grade_the_value_and_the_words_of_its_record` finds a released row
+    by its document, table, row key and column, and leaves out `table_instance`. With one row given
+    a made-up instance, it and every other test of the release pass. The field is empty in all 3,360
+    rows that release `2026.12.27` adds, as it is for a table printed once. The fix compares it too.
   - `is_read_again` knows the Zoning Board's cell of Table O-2 by its address alone, so a later
     reading of that cell by the owner would be passed over. With one of 167,440 in the records in
     memory, `datadesk panel decide` still printed a panel record of 157,440 for the cell. No
