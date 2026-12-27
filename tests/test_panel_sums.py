@@ -1,4 +1,4 @@
-from collections.abc import Container, Iterable, Mapping
+from collections.abc import Iterable, Mapping
 from dataclasses import replace
 from datetime import date
 from decimal import Decimal
@@ -323,7 +323,7 @@ IN_DOUBT = {
 
 
 def rests_on_no_read(
-    edition: CheckedEdition, acks: Iterable[Acknowledgment], read: Container[CellName]
+    edition: CheckedEdition, acks: Iterable[Acknowledgment], read: frozenset[CellName]
 ) -> dict[str, list[CellName]]:
     of_people = {ack.id for ack in acks if ack.reviewed_by != CHECKED_BY}
     amounts = {
@@ -361,7 +361,7 @@ def test_an_acknowledgment_of_a_person_stands_only_while_it_fits() -> None:
     every = [ack for file in repo().acks for ack in file.acknowledgments]
     read = last_reads([each.cell for each in score_cells()], batch_cells(), calls_taken(PANEL))
     for edition in of_the_batches(fixture_checked()):
-        assert not any(rests_on_no_read(edition, every, read).values())
+        assert not any(rests_on_no_read(edition, every, frozenset(read)).values())
 
     own = o2_of_fy2008_q1(repo())
     held = [ack for ack in every if ack.id in OF_DECEMBER_18.values()]
@@ -369,12 +369,12 @@ def test_an_acknowledgment_of_a_person_stands_only_while_it_fits() -> None:
     scored = {each.cell.name for each in score_cells()}
     ruled = {cell.name for cell in rule_of(own)}
     doubted = {CellName(own.version.sha256, O2, *place) for place in IN_DOUBT}
-    of_the_batch = dict.fromkeys(scored | ruled | doubted, DAY)
+    of_the_batch = frozenset(scored | ruled | doubted)
     assert rests_on_no_read(own, every, of_the_batch) == {
         id_: [] for id_ in OF_DECEMBER_18.values()
     }
     for name in doubted:
-        found = rests_on_no_read(own, every, of_the_batch.keys() - {name})
+        found = rests_on_no_read(own, every, of_the_batch - {name})
         assert {ack: names for ack, names in found.items() if names} == {
             OF_DECEMBER_18[name.row_key]: [name]
         }
@@ -391,7 +391,7 @@ def test_an_acknowledgment_of_a_person_stands_only_while_it_fits() -> None:
     again = o2_of_fy2008_q1(with_acks(snapshot, two))
     assert unfit(again) == frozenset()
     assert {ack for _, ack in again.gate.covered} == {ack.id for ack in two}
-    sums = open_sums(again, {}, of_the_batch, {"made_up": ("2800000",)})
+    sums = open_sums(again, {}, dict.fromkeys(of_the_batch, DAY), {"made_up": ("2800000",)})
     (named,) = (each for each in sums if str(each.failure.key.row) == ART)
     assert isinstance(named, ReadsUncertain)
     taken = o2_of_fy2008_q1(with_acks(snapshot, [*two, named.acknowledgment]))

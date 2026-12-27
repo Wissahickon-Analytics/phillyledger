@@ -6,7 +6,7 @@ place of any digit.
 """
 
 from collections import Counter
-from collections.abc import Container, Iterable, Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from decimal import Decimal
 from typing import assert_never
@@ -114,7 +114,7 @@ def batch_page(
     return "\n\n".join(parts) + "\n"
 
 
-def _size(cells: Sequence[BatchCell], checks: Container[CellName]) -> str:
+def _size(cells: Sequence[BatchCell], checks: Mapping[CellName, SumCheck]) -> str:
     """Say how many cells the batch holds, and how many of them its second pass added."""
     first = min((each.batch for each in cells), default=0)
     added = [each.cell.name for each in cells if each.batch > first]
@@ -173,7 +173,7 @@ def _no_word(cell: Cell) -> bool:
     return isinstance(cell, Amount | Unreadable) and not cell.text
 
 
-def _of_the_batch(own: PageEdition, names: Container[CellName]) -> dict[CellName, Cell]:
+def _of_the_batch(own: PageEdition, names: frozenset[CellName]) -> dict[CellName, Cell]:
     return {
         shown.name: cell
         for cell, shown in scanned_cells(own.checked).values()
@@ -188,7 +188,7 @@ def _told_in_part(own: PageEdition, cells: Sequence[BatchCell]) -> list[str]:
     what the readers saw there.
     """
     reports = {each.cell.name: [value for _, value in each.other_reports] for each in cells}
-    found = _of_the_batch(own, reports)
+    found = _of_the_batch(own, frozenset(reports))
     in_part = _in_part(found)
     if not in_part:
         return []
@@ -238,7 +238,7 @@ def _sections(
     ]
     asked = {name: each for name, each in checks.items() if name in pages}
     sums = _sums(own, asked)
-    found = _of_the_batch(own, {each.cell.name for each in cells})
+    found = _of_the_batch(own, frozenset(each.cell.name for each in cells))
     blank = [(*_place(n), pages[n]) for n, cell in found.items() if isinstance(cell, Unreadable)]
     printed = [
         (

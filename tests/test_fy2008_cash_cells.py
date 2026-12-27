@@ -96,8 +96,9 @@ UNTESTED = {
 ACKNOWLEDGED = {"A112", "A115", "A154"}
 # The sha256 of where each null reading of the 167 stood at 69ad904, and of each records file's
 # text at 12f0be8 less the 167 and the untested cells. The first file's holds the 45 records and
-# the six reasons of docs/plans/fy2008-q1-o3-cells.md too, and the three `[[panel]]` records of
-# docs/plans/panel-readings.md. The second's holds the four header notes and the 818 `[[panel]]`
+# the six reasons of docs/plans/fy2008-q1-o3-cells.md too, the three `[[panel]]` records of
+# docs/plans/panel-readings.md, and the six label notes and 50 null readings of
+# docs/plans/fy2008-q1-o2.md. The second's holds the four header notes and the 818 `[[panel]]`
 # records of docs/plans/panel-fy2008.md.
 PLACES = "cb878532ae8b1c36876467e50edf90d025cbad569ba771bf411536bd61ff7dae"
 REST = {

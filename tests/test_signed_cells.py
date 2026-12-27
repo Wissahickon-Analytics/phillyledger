@@ -327,9 +327,10 @@ UNSIGNED = {
 # The sha256 of each records file's text less the blocks of the 43, at 6cfc661 less their null
 # readings. The first file's holds the 84 records of docs/plans/fy2008-cash.md, A056 of
 # docs/plans/untested-readings.md and the 45 of docs/plans/fy2008-q1-o3-cells.md too, and the
-# three `[[panel]]` records and A015's new reason of docs/plans/panel-readings.md.
+# three `[[panel]]` records and A015's new reason of docs/plans/panel-readings.md, and the six label
+# notes and 50 null readings of docs/plans/fy2008-q1-o2.md.
 REST = {
-    "qcmr_2007_09_30": "dc4192b4a7dfafac717b5d4b65a6ca80b61242c38c2566727ca2cd7eadae2e53",
+    "qcmr_2007_09_30": "4845b7c9e3687d6b4ee43a62d137fa410e9e0db0fe6b93e0b1037420835ce335",
     "qcmr_2008_12_31": "87bb91a37b8c64f9f8308a88324e45783d0e9945eb3622c38c4d3cf5dbee89ff",
     "qcmr_2009_06_30": "a2b670b952f5d359bdb429e5d2241005dd7473ebc387334447a4d8322d61fcab",
     "qcmr_2009_09_30": "91f6cc943f315f11f88cf10db648557e0e299d5bb45ba971be8f4dec15b0fb55",

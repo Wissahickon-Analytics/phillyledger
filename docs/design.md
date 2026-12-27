@@ -3124,10 +3124,11 @@ def load_records(texts: Sequence[tuple[str, str]], index: ArchiveIndex,
     # records_bad_value a row that RowKey.parse refuses and a row on a note of another kind than
     # BLANK_CELL and LABEL_UNREAD. The rows of FY2008 Q1 read a note's box, four numbers in points
     # as a reading's, and refuse as records_bad_value a box on a note of another kind than
-    # LABEL_UNREAD, and a LABEL_UNREAD note with no box, with no row or with a printed. Step 8 (S8-A) reads the table that a note and a reading of any kind must each
-    # name, as records_missing_field refuses, and adds records_unknown_table, with the record's
-    # id as its subject, for a table pages record, a note or a reading of any kind whose table
-    # is not in tables. S8-D adds records_two_cutoffs, with "<sha>:<table>", for two CUTOFF
+    # LABEL_UNREAD, and a LABEL_UNREAD note with no box, with no row or with a printed. Step 8
+    # (S8-A) reads the table that a note and a reading of any kind must each name, as
+    # records_missing_field refuses, and adds records_unknown_table, with the record's id as its
+    # subject, for a table pages record, a note or a reading of any kind whose table is not in
+    # tables. S8-D adds records_two_cutoffs, with "<sha>:<table>", for two CUTOFF
     # notes of one file and table, and records_bad_value for a CUTOFF note whose value is no
     # "YYYY-MM" (F076), and S8-G for one of year 0 or of December 9999. A HEADER_MISREAD note
     # whose value has another count of words than its printed is records_bad_value. Later
@@ -3416,9 +3417,10 @@ def parse_context(job: ParseJob, repo: RepoSnapshot) -> ParseContext: ...
 def run_parse_job(job: ParseJob, doc: Document, ctx: ParseContext) -> ParsedDocument: ...
     # ValueError unless the document, the job and the context are of one file (F064), then
     # unread_places, TABLES lookup and entry.parse on the document with the new words, which the
-    # ParsedDocument holds, and misplaced_labels on the tables. Their findings join the result's. The FY2007 piece (decision 43) adds compare_keys on the job,
-    # a compare document, compare_sources on each compared page with its findings joining the
-    # result, and readings that settle a disagreement counted as used
+    # ParsedDocument holds, and misplaced_labels on the tables. Their findings join the result's.
+    # The FY2007 piece (decision 43) adds compare_keys on the job, a compare document,
+    # compare_sources on each compared page with its findings joining the result, and readings
+    # that settle a disagreement counted as used
 
 
 # datadesk/core/ocr.py: built at step 7, S7-D (VAL-Q07)
@@ -4547,9 +4549,9 @@ envelope of a declared page. No image goes in git.
 the last batch, and of the second with the third: a `[[panel]]` under the id of the null reading it
 replaces, or under a new id for a cell with no record, and a null `[[reading]]` for a cell with no
 candidate and no record. A cell that has the owner's own record gets none, and the Zoning Board's
-cell of decision 57 gets none once its record is a person's (section 16.6). `decide` prints no record
-and exits 1 when the open cells of one row have more combinations than `MOST_TOGETHER`, a million,
-and names the row and the count. Neither command writes a file.
+cell of decision 57 gets none once its record is a person's (section 16.6). When the open cells of
+one row have more combinations than `MOST_TOGETHER`, a million, `decide` names the row and the
+count, prints no record and exits 1. Neither command writes a file.
 Both parse and check every edition first, since any may print a figure of the batch, so they read
 the bucket too. Each stops and names every reader whose reads are missing.
 
@@ -4558,10 +4560,10 @@ last piece, which is the last batch with the one that it is decided with. `datad
 sums <folder>` works on the open `BLOCK` failures of the editions of the piece. Its first lines are
 `unfit <dataset> <edition>: <id>`, one for each acknowledgment that `unfit` names (section 16.6). It
 leaves those out and checks the editions again before anything else.
-The piece of batch 2 has a check of its sums. Its first run draws each operand that has no record, and the one cell with a build's record that
-decision 57 lets through, as `batches` draws a cell, with the value that the edition holds beside
-the number, and prints the `codex exec` line of each call. Its prompt is
-`docs/evidence/panel/sum_check_prompt.md`. With every log in, the next run writes
+The piece of batch 2 has a check of its sums. Its first run draws each operand that has no record,
+and the one cell with a build's record that decision 57 lets through, as `batches` draws a cell,
+with the value that the edition holds beside the number, and prints the `codex exec` line of each
+call. Its prompt is `docs/evidence/panel/sum_check_prompt.md`. With every log in, the next run writes
 `docs/evidence/panel/sum_checks.tsv`: the cell, the value held, the sums that asked for it, what the
 check read, the call, its day and the sha256 of the prompt. It refuses a log as `collect` does, and
 it stops before it writes when one log is missing or refused, or when the draw's key names other
@@ -8408,7 +8410,7 @@ such a table, and the code around the rule does five things.
   first batch that is drawn with those of the file, batch 4, and `before_the_panel` leaves them out
   for each batch before it.
 - **The second pass of a later piece comes straight from its sums, with no check.** In the piece of
-  FY2008 Q2 the check read as held five numbers that the sums pointed to, and the blind reads gave
+  FY2008 Q2 the check read as held five numbers that the sums pointed to, and the panel then gave
   each another. `second_pass` gives each number that `unread_operands` names, less the score cells
   and the cells drawn, and each cell that those free. Batch 5 is decided as one with batch 4, as
   batch 3 is with batch 2.

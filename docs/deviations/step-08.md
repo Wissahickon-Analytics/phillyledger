@@ -2243,8 +2243,9 @@ thresholds and the numbered clauses of section 16.6 are as they were.
      rows, and OCR read no word in 50 of their 63 cells and none of six of their labels. With the six
      notes and 50 readings, the table has no `missing_row`, `unknown_row` or `blank_cell`. Its gate
      still stops, on 1 `check_all_missing`, 29 `unpinned_value`, 11 `unreadable_cell` and 4 failing
-     sums, all of Human Services, which `tests/test_obligations_checks.py` now pins. Sections 2.2,
-     3.2, 3.3 and 9.
+     sums, all of Human Services, which `tests/test_obligations_checks.py` now pins. Three tests pin
+     the text of the records file, and each pin moved after a run that gave the old sha256 from the
+     file less the 56 new blocks. Sections 2.2, 3.2, 3.3 and 9.
 
 217. **Each note's box is the place of the label, and not the line extent in the plan's table.** The
      plan lists where OCR's words of the line sit. The boxes were read on the pages drawn at 300 dpi
