@@ -2302,6 +2302,11 @@ thresholds and the numbered clauses of section 16.6 are as they were.
      strip of the row above in 43 cells, by 2.3 points at most, and of the row below in 10. The
      strips stay, since the number's own row fills the box. Section 16.6.
 
+226. **The piece is its first pull request alone.** `datadesk panel decide` stopped at a row past the
+     bound, and the owner left Table O-2 of FY2008 Q1 unpublished (decision 59). Clauses 9 to 12 of
+     the plan are not built, and no read of the table is on `main`. The note of `qcmr_obligations` on
+     the held edition says why, since the 11 rows that it named bind now. Section 16.6.
+
 ### The proposed corrections, and the null readings that name a number
 
 Pull requests 112 and 113 propose 51 values. Each of the 51 cells held a null reading at
