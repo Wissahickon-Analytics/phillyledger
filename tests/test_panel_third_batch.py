@@ -137,6 +137,25 @@ def test_a_third_batch_is_decided_as_one_with_the_second(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    assert_decided_as_one(2, sure, printed, scan, wages, before, tmp_path, monkeypatch)
+
+
+def test_the_fifth_batch_is_decided_as_one_with_the_fourth(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    assert_decided_as_one(4, "m06", "13.7", "16.7", "106.4", None, tmp_path, monkeypatch)
+
+
+def assert_decided_as_one(
+    first: int,
+    sure: str,
+    printed: str,
+    scan: str,
+    wages: str,
+    before: str | None,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     root = checkout(tmp_path)
     shown = shown_in(root, cash_scan())
     misread = wages.replace("0", "o")
@@ -157,12 +176,12 @@ def test_a_third_batch_is_decided_as_one_with_the_second(
     shown = shown_in(root, doc)
     assert {at: shown[at].seen for at in texts} == texts
     write_reads(root, MADE_UP)
-    second = [
-        BatchCell(2, BatchKind.RULE, shown[TAX, OPEN], None, ()),
-        BatchCell(2, BatchKind.RULE, shown[WAGES, sure], None, ()),
-        BatchCell(2, BatchKind.DOUBTED, shown[TAX, KEPT], None, ()),
+    opening = [
+        BatchCell(first, BatchKind.RULE, shown[TAX, OPEN], None, ()),
+        BatchCell(first, BatchKind.RULE, shown[WAGES, sure], None, ()),
+        BatchCell(first, BatchKind.DOUBTED, shown[TAX, KEPT], None, ()),
     ]
-    add_cells(root, *second)
+    add_cells(root, *opening)
     add_reads(
         root,
         {
@@ -178,12 +197,13 @@ def test_a_third_batch_is_decided_as_one_with_the_second(
     }
     put_in(root, alone)
 
-    add_cells(root, BatchCell(3, BatchKind.DOUBTED, shown[TAX, sure], before, ()))
+    add_cells(root, BatchCell(first + 1, BatchKind.DOUBTED, shown[TAX, sure], before, ()))
     add_reads(root, {shown[TAX, sure]: (scan, printed)})
     score = [each.cell for each in panel_cells(root / PANEL_PATH)[0]]
 
     def drawn() -> PanelScans:
-        return read_scans(NO_STORE, snapshot_of(root), score, panel_cells(root / PANEL_PATH)[1], 3)
+        cells = panel_cells(root / PANEL_PATH)[1]
+        return read_scans(NO_STORE, snapshot_of(root), score, cells, first + 1)
 
     draw = drawn()
     asked = [shown[at].box for at in (*texts, (TAX, KEPT))]

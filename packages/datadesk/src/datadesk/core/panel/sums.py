@@ -7,7 +7,7 @@ are the City's own. A sum that reads an uncertain cell may be either's fault, so
 that nobody knows, and the release names the sum (decision 57).
 """
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Container, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
@@ -281,13 +281,7 @@ def open_sums(
         uncertain = {
             name: cell for name, cell in decided.items() if cell.reading is Reading.PANEL_UNCERTAIN
         }
-        unread = [
-            name
-            for name in operands
-            if name not in as_held
-            and name not in read
-            and (name not in amounts or amounts[name].review_id is None)
-        ]
+        unread = unread_parts(failure, amounts, as_held | read.keys())
         if uncertain and failure.residual is None:
             why = "it has no residual, since its total has no value"
         elif uncertain and unread:
@@ -310,6 +304,21 @@ def open_sums(
             continue
         found.append(Holds(failure, why))
     return tuple(found)
+
+
+def unread_parts(
+    failure: Result, amounts: Mapping[CellName, Amount], read: Container[CellName]
+) -> list[CellName]:
+    """Return each operand of a failure that has no record and that is not in `read`.
+
+    No acknowledgment of a sum that the panel touched rests on such a number, a person's record
+    included. `amounts` holds each number of the edition, by its cell.
+    """
+    return [
+        name
+        for name in _operands(failure)
+        if name not in read and (name not in amounts or amounts[name].review_id is None)
+    ]
 
 
 def _operands(failure: Result) -> dict[CellName, Operand]:
