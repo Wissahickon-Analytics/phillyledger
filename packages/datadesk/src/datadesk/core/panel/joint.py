@@ -81,9 +81,6 @@ def choose_together(
         read = cells_read(result)
         if group := tuple(place for place, cell in enumerate(row) if cell.at in read):
             reading.setdefault(group, []).append(result)
-    before = failing(result for own in reading.values() for result in own)
-    if not before:
-        return None
     linked = _linked(len(row), reading)
     for places in linked:
         combined = 1
@@ -91,6 +88,9 @@ def choose_together(
             combined *= len(row[place].values)
         if combined > MOST_TOGETHER:
             return TooMany(row[0].at[1], combined)
+    before = failing(result for own in reading.values() for result in own)
+    if not before:
+        return None
     taken: dict[int, Decimal] = {}
     after: list[str] = []
     for places in linked:
