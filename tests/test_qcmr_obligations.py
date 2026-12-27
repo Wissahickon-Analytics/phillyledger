@@ -397,8 +397,6 @@ def test_every_o2_row_of_the_scans_binds() -> None:
 
 
 SEPTEMBER_2007 = edition_of("2007-09-30")
-# FY2008 Q1 shades the row of each department with a forecast deficit. OCR reads three words of the
-# label of a seventh, Information Services, Mayor's Office of, and an alias of the edition binds it.
 UNREAD_LABELS = {
     RowKey.of(dept="phl_dept_historical_commission"): (23, "Historical Commission"),
     RowKey.of(dept="phl_dept_human_services"): (23, "Human Services"),
@@ -407,6 +405,7 @@ UNREAD_LABELS = {
     RowKey.of(dept="phl_dept_police"): (24, "Police"),
     RowKey.of(dept="phl_dept_public_property"): (24, "Public Property"),
 }
+# OCR reads three words of the label of the seventh shaded row. An alias of the edition binds it.
 INFORMATION = RowKey.of(dept="phl_dept_office_of_innovation_and_technology")
 
 
@@ -479,11 +478,6 @@ def test_each_null_reading_of_a_shaded_cell_has_the_box_of_its_lane_and_line() -
 
 
 def out_of_lane(table: Table, cut: CutPages, doc: Document, names: Sequence[str]) -> list[str]:
-    """Return each caption and cell of a page that a column name does not have in its lane.
-
-    `names` are the names of the nine lanes from left to right. The page prints one heading over
-    the two differences from the projection.
-    """
     words = {word.ref: word for page in doc.pages for word in page.words}
     captions = {"prior_actual": "FY 07 ACTUAL"} | {
         name: caption.format(mark="") for name, caption in CAPTIONS.items()
@@ -761,7 +755,6 @@ def parsed_with(
 
 
 def without(doc: Document, refs: Sequence[WordRef]) -> tuple[Document, Box]:
-    """Return a scan as if OCR had not read some words, and the place of those words."""
     lost = [word for page in doc.pages for word in page.words if word.ref in refs]
     pages = tuple(
         replace(page, words=tuple(word for word in page.words if word not in lost))

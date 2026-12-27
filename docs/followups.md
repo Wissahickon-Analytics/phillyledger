@@ -1412,12 +1412,13 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
   - `test_each_panel_row_has_the_grade_the_value_and_the_words_of_its_record` finds a released row
     by its document, table, row key and column, and leaves out `table_instance`. With one row given
     a made-up instance, it and every other test of the release pass. The field is empty in all 3,360
-    rows that release `2026.12.27` adds, as it is for a table printed once. The fix compares it too.
+    rows that release `2026.12.27` adds, as it is for a table printed once. Done in
+    `fy2008-q1-o2/b-rows`: the test compares it too, and another test plants such a row.
   - `is_read_again` knows the Zoning Board's cell of Table O-2 by its address alone, so a later
     reading of that cell by the owner would be passed over. With one of 167,440 in the records in
     memory, `datadesk panel decide` still printed a panel record of 157,440 for the cell. No
     such reading exists. The fix comes before one does, since clause 9 of section 16.6 lets his
-    record win.
+    record win. Done in `fy2008-q1-o2/b-rows`: `is_read_again` asks for the cell's record too.
   - `docs/evidence/panel/batch_2.md` leaves out one sum that failed before the second pass, the Free
     Library's `projection_vs_adopted` in Table O-2. It was off by 20 with the records of batch 2 and
     passes now. The page lists the other five of that table and all 17 of Table O-3.

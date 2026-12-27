@@ -445,12 +445,12 @@ def test_the_second_pass_holds_every_unread_operand_of_an_open_failure() -> None
     assert {
         (dept(each.cell.name), each.cell.name.column) for each in unread_operands(own)
     } == operands
-    of_fire, of_police = ("fire", "ytd_actual"), ("police", "ytd_actual")
-    freed = {of_fire: BatchKind.FREED, of_police: BatchKind.FREED}
+    fire, police = ("fire", "ytd_actual"), ("police", "ytd_actual")
+    freed = {fire: BatchKind.FREED, police: BatchKind.FREED}
     whole = dict.fromkeys(operands, BatchKind.DOUBTED) | freed
     assert second(OFF_BY_ONE) == whole
     assert second(OFF_BY_ONE, score=["ytd_actual"]) == whole
-    del whole[of_police]
+    del whole[police]
     assert second(OFF_BY_ONE, drawn=["ytd_actual"]) == whole
     del whole["police", "ytd_target"]
     assert second(OFF_BY_ONE, score=["ytd_target"]) == whole
