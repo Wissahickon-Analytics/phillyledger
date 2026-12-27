@@ -5,6 +5,7 @@ from decimal import Decimal
 from functools import cache
 from hashlib import sha256
 
+from packages.datadesk.tests.core.test_panel_rule import decide_batch
 from tests.test_panel_batch import (
     O2,
     Q2,
@@ -42,7 +43,6 @@ from checkedtables.refs import Sha256
 from datadesk.core.acks_migrate import render_acks
 from datadesk.core.checks.run import CheckedEdition, cells_read, uncertain_cells, with_cells
 from datadesk.core.context import RepoSnapshot
-from datadesk.core.panel.batch import decide_batch
 from datadesk.core.panel.cells import (
     BatchCell,
     BatchKind,
@@ -264,7 +264,9 @@ def left_by_the_second_batch() -> tuple[CheckedEdition, ...]:
     before = unread_repo(2)
     return tuple(
         edition_of(document_of(edition.dataset, Q2), with_the_records_of(decided, before))
-        for edition, decided in decided_panel(PANEL, unread_checked(2), 2, DRAWN_BY)
+        for edition, decided in decided_panel(
+            PANEL, unread_checked(2), readings_of(before), 2, DRAWN_BY
+        )
     )
 
 

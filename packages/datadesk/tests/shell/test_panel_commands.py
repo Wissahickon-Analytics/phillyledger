@@ -228,6 +228,16 @@ def test_a_cell_whose_ink_holds_another_count_of_digits_has_no_ink_read() -> Non
     )
 
 
+def test_a_cell_with_no_digit_of_ocr_takes_no_ink_read() -> None:
+    sheet = PagePdf(page(PRINTED))
+    (whole,) = ink_reads(store(), sheet, SCANS, CELLS[:1])
+    assert whole.glyphs is not None
+    unread = [replace(CELLS[0], seen=seen) for seen in ("", "(", "-,")]
+    assert ink_reads(store(), sheet, SCANS, unread) == (InkRead(CELLS[0].name, None),) * 3
+    blank = PagePdf(page({box: text for box, text in PRINTED.items() if box != CELLS[0].box}))
+    assert ink_reads(store(), blank, SCANS, unread) == (InkRead(CELLS[0].name, None),) * 3
+
+
 SCORE_HEADER = (
     "stratum\thalf\tedition\tdoc_sha256\ttable\trow_key\tcolumn\tpage\tbox\tseen\tvalue\t"
     "other_reports\torder\n"

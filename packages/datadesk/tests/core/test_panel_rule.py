@@ -31,7 +31,8 @@ from checkedtables.words import Document, Page, Word, WordSource
 from datadesk.core.checks.run import CheckedEdition
 from datadesk.core.context import Parsed, ParsedDocument
 from datadesk.core.domain import DocumentVersion, EditionKey, Period
-from datadesk.core.panel.batch import decide_batch
+from datadesk.core.panel import batch
+from datadesk.core.panel.batch import DecidedBatch
 from datadesk.core.panel.cells import BatchCell, BatchKind, column_of
 from datadesk.core.panel.ink import parse_votes
 from datadesk.core.panel.reads import RUNS, CellName, PanelCell, Reader, parse_read
@@ -79,6 +80,14 @@ D = Decimal
 
 def cell(seen: str = "6") -> PanelCell:
     return PanelCell(NAME, 71, Box(0, 0, 1, 1), seen)
+
+
+def decide_batch(
+    own: CheckedEdition, cells: Mapping[BatchCell, CellReads], thresholds: Thresholds
+) -> DecidedBatch:
+    decided = batch.decide_batch(own, cells, thresholds)
+    assert isinstance(decided, DecidedBatch), decided
+    return decided
 
 
 def reads(*texts: str, votes: str = "none") -> CellReads:

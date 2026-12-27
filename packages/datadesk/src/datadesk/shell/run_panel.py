@@ -30,7 +30,7 @@ from typing import assert_never
 from PIL import Image
 
 from checkedtables.kinds import Grade
-from checkedtables.records import PanelReading
+from checkedtables.records import CellReading, PanelReading
 from checkedtables.refs import Box, Sha256
 from checkedtables.table import Finding, Severity
 from checkedtables.words import Word
@@ -58,6 +58,7 @@ from datadesk.core.panel.cells import (
 )
 from datadesk.core.panel.clauses import Rewritten, rewritten_clauses
 from datadesk.core.panel.ink import InkRead, KnownDigit, count_votes, ink_text, is_digit_glyph
+from datadesk.core.panel.joint import MOST_TOGETHER, TooMany
 from datadesk.core.panel.reads import (
     MODELS,
     PROMPT,
@@ -457,21 +458,37 @@ def scored_cells(panel: Path) -> tuple[ReadCell, ...]:
 
 
 def decided_panel(
-    panel: Path, checked: Sequence[CheckedEdition], batch: int, thresholds: Thresholds
+    panel: Path,
+    checked: Sequence[CheckedEdition],
+    readings: Iterable[CellReading],
+    batch: int,
+    thresholds: Thresholds,
 ) -> tuple[tuple[CheckedEdition, DecidedBatch], ...]:
     """Return each edition that prints a cell of a batch, with what the rule gives those cells.
 
     A batch is decided with each one from its `opening_batch` on. `checked` holds each such edition
-    as it stood before that one, as `before_the_panel` gives the checkout. The other reports of a
+    as it stood before that one, and `readings` the records of that checkout, as `before_the_panel`
+    gives it. A cell that a person's record still gives a value there is not the rule's, so it goes
+    to no decision and is never blank (clause 9 of section 16.6). The other reports of a
     cell come from its line of ``batch_cells.tsv``, so no other edition is asked for. The commands
     decide at `THRESHOLDS`. `DRAWN_BY` gives what batch 2 left when batch 3 was drawn.
 
     Raises
     ------
     PanelStopped
-        When a file of the panel cannot be read, or `panel_reads` finds a read missing.
+        When a file of the panel cannot be read, when `panel_reads` finds a read missing, or when
+        `decide_batch` finds a row with too many combinations.
     """
-    own = [each for each in panel_cells(panel)[1] if opening_batch(batch) <= each.batch <= batch]
+    given = [each for each in readings if each.reading is not None]
+    own = [
+        each
+        for each in panel_cells(panel)[1]
+        if opening_batch(batch) <= each.batch <= batch
+        and not any(
+            record_reads(record, each.cell) and not is_read_again(each.cell.name, record)
+            for record in given
+        )
+    ]
     reads = panel_reads(panel, [each.cell for each in own])
     found = []
     for edition in checked:
@@ -486,7 +503,13 @@ def decided_panel(
             if (each.cell.name.doc_sha256, each.cell.name.table) in tables
         }
         if printed:
-            found.append((edition, decide_batch(edition, printed, thresholds)))
+            decided = decide_batch(edition, printed, thresholds)
+            if isinstance(decided, TooMany):
+                raise PanelStopped(
+                    f"the open cells of {decided.row} have {decided.combinations} combinations, "
+                    f"and a decision tries {MOST_TOGETHER} at most"
+                )
+            found.append((edition, decided))
     return tuple(found)
 
 
@@ -506,7 +529,8 @@ def score_command(deps: Deps, repo: RepoSnapshot, root: Path) -> str:
     cells = scored_cells(panel)
     _refuse_another_pick(cells)
     repo = before_the_panel(repo, panel_cells(panel)[1], 1)
-    first = decided_panel(panel, check_all(run_parse(deps, repo), repo), 1, THRESHOLDS)
+    checked = check_all(run_parse(deps, repo), repo)
+    first = decided_panel(panel, checked, _readings(repo), 1, THRESHOLDS)
     batch = [decision for _, decided in first for decision in decided.decisions]
     return score_page(cells, batch, repo.records, clauses)
 
@@ -586,7 +610,8 @@ def decide_command(deps: Deps, repo: RepoSnapshot, root: Path) -> str:
 
     The batches that are decided with it come with it (`opening_batch`). A cell that has taken its
     value from a record of the owner's since the batch was drawn gets none (clause 9 of section
-    16.6). The one of `is_read_again` had a build's record then, and gets one.
+    16.6). The one of `is_read_again` had a build's record then, and gets one while it has no
+    record of a person.
 
     Raises
     ------
@@ -597,26 +622,31 @@ def decide_command(deps: Deps, repo: RepoSnapshot, root: Path) -> str:
     _refuse_a_missing_file(panel)
     signed = [
         reading
-        for file in repo.records.files
-        for reading in file.readings
+        for reading in _readings(repo)
         if reading.reading is not None and not isinstance(reading, PanelReading)
     ]
     cells = panel_cells(panel)[1]
     last = max(each.batch for each in cells)
     repo = before_the_panel(repo, cells, opening_batch(last))
     checked = check_all(run_parse(deps, repo), repo)
-    decided = [each for _, each in decided_panel(panel, checked, last, THRESHOLDS)]
+    readings = _readings(repo)
+    decided = [each for _, each in decided_panel(panel, checked, readings, last, THRESHOLDS)]
     unsigned = [
         each
         for batch in decided
         for each in batch.decisions
-        if is_read_again(each.cell.name)
-        or not any(record_reads(reading, each.cell) for reading in signed)
+        if not any(
+            record_reads(reading, each.cell) and not is_read_again(each.cell.name, reading)
+            for reading in signed
+        )
     ]
-    readings = [reading for file in repo.records.files for reading in file.readings]
     stems = {version.sha256: version.edition.stem() for version in repo.index.versions}
     doubts = {name: why for batch in decided for name, why in batch.doubts.items()}
     return render_panel(unsigned, readings, stems, doubts)
+
+
+def _readings(repo: RepoSnapshot) -> list[CellReading]:
+    return [reading for file in repo.records.files for reading in file.readings]
 
 
 def _refuse_a_missing_file(panel: Path) -> None:

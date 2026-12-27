@@ -5,6 +5,7 @@ from tomllib import loads
 
 import pytest
 from tests.test_panel_batch import votes_for
+from tests.test_panel_reads import readings_of
 from tests.test_panel_release import (
     CASH_FILE,
     MADE_UP,
@@ -151,6 +152,8 @@ def test_a_third_batch_is_decided_as_one_with_the_second(
         own = f'seen = "{printed}"\nreading = "{printed}"\nreason = "The crop shows {printed}, '
         assert text.count(own) == 1
         path.write_text(text.replace(own, own.replace(printed, scan)), encoding="utf-8")
+        (build,) = (each for each in readings_of(snapshot_of(root)) if each.id == before)
+        monkeypatch.setattr(cells, "_BUILDS_REASON", build.reason)
     shown = shown_in(root, doc)
     assert {at: shown[at].seen for at in texts} == texts
     write_reads(root, MADE_UP)

@@ -379,7 +379,8 @@ def _shown(
     BLANK_CELL note let through the gate, shows no number and no text, the box of its lane
     and its row's line on its page, and proof UNCHECKED. An `Unreadable` cell that a null
     reading accepted shows no number, the text OCR read, the reading's id and proof
-    UNCHECKED (shape 9 of docs/plans/step-07.md, answer 5).
+    UNCHECKED (shape 9 of docs/plans/step-07.md, answer 5). A cell that OCR read no word in
+    (`unread_places`) shows no text either, and the id of its record.
 
     Raises
     ------
@@ -395,7 +396,7 @@ def _shown(
             box = _written(Box.around(words[ref].box for ref in cell.words))
             return _Shown(
                 cell.printed,
-                cell.text,
+                cell.text or None,
                 cell.reading,
                 cell.review_id,
                 box,
@@ -419,7 +420,7 @@ def _shown(
         case Unreadable(accepted_by=str() as review):
             box = _written(Box.around(words[ref].box for ref in cell.words))
             source = _page(cut, row.page).source
-            return _Shown(None, cell.text, Reading.REVIEWED, review, box, source, _UNPROVEN)
+            return _Shown(None, cell.text or None, Reading.REVIEWED, review, box, source, _UNPROVEN)
         case Unreadable() | Dash() | NotApplicable() | Text():
             raise ValueError(f"{place} is a {type(cell).__name__}, which has no row yet")
         case _:

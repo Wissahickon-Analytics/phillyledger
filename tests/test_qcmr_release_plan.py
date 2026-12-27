@@ -1,9 +1,11 @@
+import csv
 from collections import Counter
 from collections.abc import Iterable
 from dataclasses import replace
 from decimal import Decimal
 from functools import cache
 from hashlib import sha256
+from io import StringIO
 
 import pytest
 from packages.datadesk.tests.core.test_release_plan import (
@@ -16,7 +18,16 @@ from tests.test_bib_history_checks import checked as bib_texts
 from tests.test_bib_history_release_plan import PINNED_DATA_FILES as BIB_DATA_FILES
 from tests.test_bib_history_release_plan import release as release_2026_12_15
 from tests.test_bib_history_scans import checked_scans as bib_scans
-from tests.test_panel_reads import PANEL, batch_cells, unread_checked
+from tests.test_panel_reads import (
+    PANEL,
+    batch_cells,
+    o2_of_fy2008_q1,
+    panel_record,
+    readings_of,
+    rule_of,
+    unread_checked,
+    with_records,
+)
 from tests.test_positions_checks import checked_76
 from tests.test_positions_release_plan import (
     BLANK_NOTE,
@@ -40,9 +51,10 @@ from tests.test_qcmr_names import (
 )
 
 from checkedtables.cells import Reading
+from checkedtables.checks.acks import Gate
 from checkedtables.records import PanelReading
 from datadesk.core.checks.run import CheckedEdition, check_all
-from datadesk.core.panel.cells import record_reads
+from datadesk.core.panel.cells import BatchCell, BatchKind, record_reads
 from datadesk.core.panel.reads import CellName
 from datadesk.core.release.diff import diff_rows, key_of
 from datadesk.core.release.encode import decode_csv, decode_parquet
@@ -169,6 +181,10 @@ def test_every_edition_of_every_dataset_releases() -> None:
     assert_the_published_datasets_keep_their_files_and_the_new_ones_are_added(release)
 
 
+NO_WORD_NOTE = (
+    "Rows of a cell where OCR read no word, so printed is null and review_id names the record "
+    "that reads the cell or leaves it with no value"
+)
 PANEL_NOTES = {
     Reading.PANEL_PROVEN: "Rows whose value the panel rule took from blind reads",
     Reading.PANEL_AGREED: "Rows whose value the panel rule took from blind reads",
@@ -188,15 +204,15 @@ def counted_panel_notes(rows: Iterable[ReleaseRow]) -> list[tuple[str, str]]:
 def counted_notes(rows: Iterable[ReleaseRow]) -> list[str]:
     counts: Counter[str] = Counter()
     for row in rows:
+        if row.review_id is not None and row.printed is None:
+            counts[NO_WORD_NOTE] += 1
+        elif row.value is None:
+            counts[BLANK_NOTE if row.review_id is None else NULL_NOTE] += 1
         if row.reading is Reading.CORRECTED:
             counts[CORRECTED_NOTE] += 1
         elif row.reading is Reading.UNTESTED:
             counts[UNTESTED_NOTE] += 1
-        elif row.reading in PANEL_NOTES:
-            continue
-        elif row.value is None:
-            counts[BLANK_NOTE if row.printed is None else NULL_NOTE] += 1
-    order = (BLANK_NOTE, NULL_NOTE, CORRECTED_NOTE, UNTESTED_NOTE)
+    order = (BLANK_NOTE, NULL_NOTE, NO_WORD_NOTE, CORRECTED_NOTE, UNTESTED_NOTE)
     return [f"{note}: {counts[note]}." for note in order if counts[note]]
 
 
@@ -282,6 +298,21 @@ def test_the_second_batch_adds_the_rows_of_its_page_and_changes_no_other() -> No
         assert tuple(grades[dataset, reading] for reading in PANEL_NOTES) == told[:3], dataset
 
 
+def told_of(rows: Iterable[ReleaseRow]) -> dict[CellName, tuple[object, ...]]:
+    told: dict[CellName, tuple[object, ...]] = {
+        CellName(
+            row.doc_sha256,
+            "|".join(filter(None, (row.table, row.table_instance))),
+            row.row_key,
+            row.column,
+        ): (row.review_id, row.reading, row.value, row.printed, row.page)
+        for row in rows
+        if row.reading in PANEL_NOTES
+    }
+    assert len(told) == sum(row.reading in PANEL_NOTES for row in rows)
+    return told
+
+
 def test_each_panel_row_has_the_grade_the_value_and_the_words_of_its_record() -> None:
     for dataset, count in ((OBLIGATIONS, 250), (PERSONAL_SERVICES, 568)):
         records = [
@@ -302,16 +333,68 @@ def test_each_panel_row_has_the_grade_the_value_and_the_words_of_its_record() ->
             )
         assert (len(records), len(given)) == (count, count)
         for rows in rows_files(fixture_release(), dataset):
-            told = [
-                (
-                    CellName(row.doc_sha256, row.table, row.row_key, row.column),
-                    (row.review_id, row.reading, row.value, row.printed, row.page),
-                )
-                for row in rows
-                if row.reading in PANEL_NOTES
-            ]
-            assert len(told) == count
-            assert dict(told) == given
+            assert told_of(rows) == given
+
+
+def test_a_panel_row_under_a_made_up_table_instance_matches_no_record() -> None:
+    rows = parquet_rows(fixture_release(), OBLIGATIONS)
+    names = {each.cell.name for each in batch_cells()}
+    assert told_of(rows).keys() <= names
+    (moved, *_) = (row for row in rows if row.reading in PANEL_NOTES)
+    planted = [replace(row, table_instance="fund=made_up") if row is moved else row for row in rows]
+    (stray,) = told_of(planted).keys() - names
+    assert (stray.row_key, stray.column) == (moved.row_key, moved.column)
+
+
+@cache
+def shaded_rows_read() -> tuple[ReleasePlanned, frozenset[str], str]:
+    readings = readings_of(repo())
+    records, no_word = {}, []
+    for at, cell in enumerate(rule_of(o2_of_fy2008_q1(repo()))):
+        before = next((each.id for each in readings if record_reads(each, cell)), None)
+        name = before or f"made_up_{at}"
+        records[name] = panel_record(BatchCell(4, BatchKind.RULE, cell, before, ()), name)
+        if not cell.seen:
+            no_word.append(name)
+    *read, left = no_word
+    del records[left]
+    edition = o2_of_fy2008_q1(with_records(repo(), records))
+    passing = replace(edition, gate=Gate((), (), (), (), (), (), ()))
+    held = panel()
+    assert held is not None
+    others = {**held.others, **dict.fromkeys(records, ())}
+    spec = repo().catalog.dataset(OBLIGATIONS)
+    built = inputs([passing], None, LATER, (spec,), notes(), replace(held, others=others))
+    return planned(plan_release(built)), frozenset(read), left
+
+
+def test_a_row_of_a_cell_that_ocr_read_no_word_in_names_its_record_and_prints_nothing() -> None:
+    release, read, left = shaded_rows_read()
+    nulls = {each.id: each for each in readings_of(repo())}
+    for rows in rows_files(release, OBLIGATIONS):
+        assert len(rows) == 909
+        nothing = {row.review_id or "": row for row in rows if row.printed is None}
+        assert nothing.keys() == {*read, left}
+        for name, row in nothing.items():
+            box = nulls[name].box
+            assert row.box == f"{box.x0:.2f},{box.top:.2f},{box.x1:.2f},{box.bottom:.2f}"
+            assert (row.value, row.reading) == (
+                (None, Reading.REVIEWED) if name == left else (1, Reading.PANEL_UNCERTAIN)
+            )
+    header, *lines = csv.reader(StringIO(blob(release, f"{OBLIGATIONS}.csv").decode("utf-8")))
+    at = header.index("review_id"), header.index("printed")
+    assert {line[at[1]] for line in lines if line[at[0]] in {*read, left}} == {""}
+
+
+def test_the_blank_note_counts_no_row_that_a_record_reads() -> None:
+    release, read, left = shaded_rows_read()
+    (dataset,) = manifest_of(release).datasets
+    assert (len(read), left in read) == (49, False)
+    told = {note.partition(":")[0] for note in dataset.notes}
+    assert told.isdisjoint({BLANK_NOTE, NULL_NOTE})
+    assert f"{NO_WORD_NOTE}: 50." in dataset.notes
+    counted = counted_notes(parquet_rows(release, OBLIGATIONS))
+    assert [note for note in dataset.notes if note in counted] == counted
 
 
 def test_an_edition_whose_acknowledgment_is_taken_away_is_left_out_and_the_others_release() -> None:

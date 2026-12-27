@@ -12,7 +12,7 @@ from packages.datadesk.tests.core.test_panel_batch import (
     split,
     with_record,
 )
-from packages.datadesk.tests.core.test_panel_rule import reads
+from packages.datadesk.tests.core.test_panel_rule import decide_batch, reads
 from packages.datadesk.tests.core.test_panel_sums import (
     DAY,
     O2,
@@ -23,7 +23,6 @@ from packages.datadesk.tests.core.test_panel_sums import (
 )
 
 from checkedtables.cells import Reading
-from datadesk.core.panel.batch import decide_batch
 from datadesk.core.panel.cells import BatchKind
 from datadesk.core.panel.page import OtherFigure, PageEdition, batch_page, other_figures
 from datadesk.core.panel.reads import CellName

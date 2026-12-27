@@ -25,35 +25,44 @@ from tests.test_panel_reads import (
     batch_cells,
     cells_of_the_first_batch,
     first_batch,
+    readings_of,
+    reparsed,
     score_cells,
     told,
     unread_checked,
     unread_repo,
+    with_records,
 )
+from tests.test_panel_sums import ZONING, ZONING_RECORD
 from tests.test_qcmr_cash import SCAN_BY_EDITION, context, job
 from tests.test_qcmr_cash import scan_document as cash_scan_document
-from tests.test_qcmr_names import CASH, FY2008_Q1, repo
+from tests.test_qcmr_names import CASH, FY2008_Q1, document_of, repo
 from tests.test_registry_data import REPO, versions
 
-from checkedtables.cells import Reading
-from checkedtables.kinds import Grade
-from checkedtables.records import PanelReading
+from checkedtables.cells import Amount, Reading
+from checkedtables.kinds import Grade, SourceKind
+from checkedtables.records import PanelReading, ReviewedReading
 from checkedtables.words import Document
 from datadesk.core.checks.run import CheckedEdition, check_all
 from datadesk.core.context import ParsedDocument, RepoSnapshot
+from datadesk.core.panel.batch import DecidedBatch, decide_batch
 from datadesk.core.panel.cells import (
+    BatchCell,
     ScoreCell,
     Stratum,
     column_of,
     opening_batch,
     record_reads,
     rule_cells,
+    scanned_cells,
 )
 from datadesk.core.panel.ink import InkRead
+from datadesk.core.panel.joint import TooMany
 from datadesk.core.panel.reads import RUNS, PanelCell, PanelRead, Reader
 from datadesk.core.panel.rule import (
     THRESHOLDS,
     AgreedReads,
+    CellReads,
     Decided,
     InkUse,
     Thresholds,
@@ -80,6 +89,7 @@ from datadesk.shell.loaders.panel import (
     SCORE_CELLS,
     SCORES,
     load_reads,
+    render_batch_cells,
     render_ink_reads,
     render_reads,
 )
@@ -658,6 +668,54 @@ def test_a_block_sum_that_fails_with_every_candidate_holds_the_edition_and_its_e
     assert cash_notes(held) == cash_notes(earlier)
 
 
+def test_the_owner_s_reading_of_the_cell_that_is_read_again_is_kept(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    shutil.copytree(PANEL, tmp_path / PANEL_PATH)
+    first_three = render_batch_cells(each for each in batch_cells() if each.batch <= 3)
+    (tmp_path / PANEL_PATH / BATCH_CELLS).write_text(first_three, encoding="utf-8")
+    handed = []
+
+    def spied(
+        own: CheckedEdition, cells: Mapping[BatchCell, CellReads], at: Thresholds
+    ) -> DecidedBatch | TooMany:
+        handed.append((own, cells))
+        return decide_batch(own, cells, at)
+
+    def parsed(_: Deps, snapshot: RepoSnapshot) -> tuple[ParsedDocument, ...]:
+        return reparsed([document_of(ZONING.table, FY2008[1])], repo(), snapshot)
+
+    monkeypatch.setattr(run_panel, "decide_batch", spied)
+    monkeypatch.setattr(run_panel, "run_parse", parsed)
+    printed = {
+        each["id"]: each for each in loads(decide_command(NO_STORE, repo(), tmp_path))["panel"]
+    }
+    assert (printed[ZONING_RECORD]["reading"], printed[ZONING_RECORD]["seen"]) == (
+        "157440",
+        "167,440",
+    )
+    (held,) = (each for each in readings_of(repo()) if each.id == ZONING_RECORD)
+    signed = ReviewedReading(
+        "his",
+        held.doc_sha256,
+        held.table,
+        held.page,
+        held.box,
+        SourceKind.OCR,
+        held.seen,
+        "167,440",
+        HIS_REASON,
+    )
+    after = loads(decide_command(NO_STORE, with_records(repo(), {ZONING_RECORD: signed}), tmp_path))
+    assert {each["id"] for each in after["panel"]} == printed.keys() - {ZONING_RECORD}
+    assert "reading" not in after
+    own, cells = handed[-1]
+    assert ZONING not in {each.cell.name for each in cells}
+    ((cell, _),) = (each for each in scanned_cells(own).values() if each[1].name == ZONING)
+    assert isinstance(cell, Amount)
+    assert (cell.printed, cell.reading, cell.review_id) == (167_440, Reading.REVIEWED, "his")
+
+
 type Record = dict[str, object]
 
 
@@ -701,7 +759,12 @@ def batches_decided() -> tuple[int, ...]:
 def rule_s_records(number: int) -> dict[str, list[Record]]:
     first = opening_batch(number)
     snapshot = unread_repo(first)
-    decided = [each for _, each in decided_panel(PANEL, unread_checked(first), number, THRESHOLDS)]
+    decided = [
+        each
+        for _, each in decided_panel(
+            PANEL, unread_checked(first), readings_of(snapshot), number, THRESHOLDS
+        )
+    ]
     readings = [
         replace(each, reason="The reason of a null reading.") if each.reading is None else each
         for file in snapshot.records.files
@@ -767,7 +830,7 @@ def assert_three_values_change_and_no_key(
 
 
 def test_the_first_batch_changes_three_values_and_no_key(tmp_path: Path) -> None:
-    decided_panel(PANEL, unread_checked(), 1, THRESHOLDS)
+    decided_panel(PANEL, unread_checked(), readings_of(unread_repo()), 1, THRESHOLDS)
     shutil.copytree(REPO / DATA, tmp_path / DATA)
     shutil.copytree(PANEL, tmp_path / PANEL_PATH)
     after = cash_rows(planned_from(tmp_path))

@@ -8,7 +8,7 @@ import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 from packages.checkedtables.tests.built import row
-from packages.datadesk.tests.core.test_panel_rule import reads
+from packages.datadesk.tests.core.test_panel_rule import decide_batch, reads
 
 from checkedtables.cells import Amount, Blank, Cell, Reading, Unreadable
 from checkedtables.checks.acks import match_acknowledgments
@@ -22,9 +22,10 @@ from checkedtables.words import Document, Page, Word, WordSource
 from datadesk.core.checks.run import CheckedEdition, declared_checks
 from datadesk.core.context import Parsed, ParsedDocument
 from datadesk.core.domain import DocumentVersion, EditionKey, Period
-from datadesk.core.panel import batch
-from datadesk.core.panel.batch import DecidedBatch, decide_batch
+from datadesk.core.panel import batch, joint
+from datadesk.core.panel.batch import DecidedBatch
 from datadesk.core.panel.cells import BatchCell, BatchKind, column_of
+from datadesk.core.panel.joint import OpenCell, TooMany, choose_together
 from datadesk.core.panel.reads import CellName, PanelCell
 from datadesk.core.panel.rule import (
     THRESHOLDS,
@@ -475,6 +476,34 @@ def test_a_combination_is_taken_only_when_it_has_fewer_failing_than_the_values_t
     own = edition({TOTAL: row_of("10", "9", "5"), "police": row_of("10", "t", "t")})
     decided = decide_batch(own, HELD_IN_PLACE, READS_ALONE)
     assert column_and_told(decided.decisions)["ytd_variance"] == ("uncertain", "5")
+
+
+def no_check(*_: object) -> None:
+    raise AssertionError("a check ran")
+
+
+def test_a_row_with_more_combinations_than_the_bound_stops_the_decision(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    own = edition({"police": row_of("10", "3", "5")})
+    table = TableId(O2)
+    linked = [
+        OpenCell((table, key("police"), column), tuple(map(Decimal, range(101))))
+        for column in IN_PRINT
+    ]
+    with monkeypatch.context() as patched:
+        patched.setattr(joint, "run_checks", no_check)
+        stopped = choose_together(sums_of(own), own.report.results, linked)
+    assert stopped == TooMany(key("police"), 1_030_301)
+    at_the_bound = [replace(each, values=each.values[:100]) for each in linked]
+    with monkeypatch.context() as patched:
+        patched.setattr(joint, "run_checks", no_check)
+        with pytest.raises(AssertionError, match="a check ran"):
+            choose_together(sums_of(own), own.report.results, at_the_bound)
+    unread = edition({"police": row_of("10", "t", "t")})
+    monkeypatch.setattr(joint, "MOST_TOGETHER", 3)
+    stopped = batch.decide_batch(unread, HELD_IN_PLACE, READS_ALONE)
+    assert stopped == TooMany(key("police"), 4)
 
 
 def test_a_cell_elsewhere_that_the_mended_sum_reads_gets_its_grade_back() -> None:

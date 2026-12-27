@@ -17,7 +17,7 @@ from packages.datadesk.tests.core.test_panel_batch import (
     split,
     with_record,
 )
-from packages.datadesk.tests.core.test_panel_rule import reads
+from packages.datadesk.tests.core.test_panel_rule import decide_batch, reads
 
 from checkedtables.cells import Amount, Reading
 from checkedtables.checks.acks import (
@@ -30,7 +30,6 @@ from checkedtables.checks.engine import Outcome
 from checkedtables.refs import Sha256
 from datadesk.core.catalog import DatasetSpec, VintagePolicy
 from datadesk.core.checks.run import CheckedEdition, with_cells
-from datadesk.core.panel.batch import decide_batch
 from datadesk.core.panel.cells import (
     BatchCell,
     BatchKind,
@@ -45,7 +44,9 @@ from datadesk.core.panel.sums import (
     ReadsUncertain,
     SumCheck,
     open_sums,
+    second_pass,
     third_batch,
+    unfit,
     unread_operands,
 )
 
@@ -415,6 +416,59 @@ def test_a_freed_cell_that_the_panel_has_read_is_in_no_call_and_is_decided_on_th
         "adopted": ("proven", "12"),
         "projection": ("uncertain", "8"),
     }
+
+
+OFF_BY_ONE = {
+    TOTAL: {"ytd_target": "16", "ytd_actual": "9", "ytd_variance": "6"},
+    "police": {"ytd_target": "10", "ytd_actual": "7?", "ytd_variance": "3"},
+    "fire": {"ytd_target": "5", "ytd_actual": "2?", "ytd_variance": "3"},
+}
+
+
+def second(
+    printed: Mapping[str, Printed], score: Sequence[str] = (), drawn: Sequence[str] = ()
+) -> dict[tuple[str, str], BatchKind]:
+    own = gated(edition(printed))
+    found = second_pass(own, SPEC, of_police(*score), of_police(*drawn))
+    return {(dept(cell.name), cell.name.column): kind for cell, kind in found.items()}
+
+
+def test_the_second_pass_holds_every_unread_operand_of_an_open_failure() -> None:
+    own = gated(edition(OFF_BY_ONE))
+    failing = {(each.key.check_id, each.key.column) for each in own.gate.blocking}
+    assert failing == {("ytd_variance", "ytd_variance"), ("departments_add_up", "ytd_target")}
+    operands = {
+        *((TOTAL, column) for column in OFF_BY_ONE[TOTAL]),
+        ("police", "ytd_target"),
+        ("fire", "ytd_target"),
+    }
+    assert {
+        (dept(each.cell.name), each.cell.name.column) for each in unread_operands(own)
+    } == operands
+    of_fire, of_police = ("fire", "ytd_actual"), ("police", "ytd_actual")
+    freed = {of_fire: BatchKind.FREED, of_police: BatchKind.FREED}
+    whole = dict.fromkeys(operands, BatchKind.DOUBTED) | freed
+    assert second(OFF_BY_ONE) == whole
+    assert second(OFF_BY_ONE, score=["ytd_actual"]) == whole
+    del whole[of_police]
+    assert second(OFF_BY_ONE, drawn=["ytd_actual"]) == whole
+    del whole["police", "ytd_target"]
+    assert second(OFF_BY_ONE, score=["ytd_target"]) == whole
+    assert second(OFF_BY_ONE, drawn=["ytd_target"]) == whole
+    mended = {**OFF_BY_ONE, TOTAL: {**OFF_BY_ONE[TOTAL], "ytd_target": "15"}}
+    assert second(mended) == {}
+
+
+def test_a_record_that_no_longer_fits_its_sum_is_unfit() -> None:
+    own = gated(edition(SHORT))
+    (sum_,) = open_sums(own, checks_of(own), {}, {})
+    assert isinstance(sum_, CitysOwn)
+    ack = sum_.acknowledgment
+    assert unfit(gated(own, [ack])) == frozenset()
+    moved = {**SHORT, "police": {"adopted": "9"}}
+    mended = {**SHORT, "police": {"adopted": "11"}}
+    for printed in (moved, mended):
+        assert unfit(gated(edition(printed), [ack])) == {ack.id}
 
 
 @pytest.mark.parametrize("sha", [OF_THE_ZONING_BOARD, SHA])

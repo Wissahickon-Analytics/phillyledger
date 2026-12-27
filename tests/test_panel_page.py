@@ -6,17 +6,23 @@ from pathlib import Path
 
 import pytest
 from tests.test_panel_batch import O2, made_up
-from tests.test_panel_reads import PANEL, batch_cells, unread_checked
+from tests.test_panel_reads import PANEL, batch_cells, checked_in, reparsed, unread_checked
 from tests.test_panel_release import batches_with_reads
 from tests.test_panel_sums import O3, made_up_checks, of_the_batches
-from tests.test_qcmr_names import fixture_checked, held_o3_checked, notes, repo
+from tests.test_qcmr_names import (
+    fixture_checked,
+    fixture_documents,
+    held_o3_checked,
+    notes,
+    repo,
+)
 
 from checkedtables.cells import Amount
 from checkedtables.kinds import Grade
 from checkedtables.table import Table
 from datadesk.core.checks.run import CheckedEdition
 from datadesk.core.context import Parsed
-from datadesk.core.panel.cells import scanned_cells
+from datadesk.core.panel.cells import before_the_panel, scanned_cells, without_unread_places
 from datadesk.core.panel.page import OtherFigure, other_figures
 from datadesk.core.panel.reads import MODELS, CellName, Reader
 from datadesk.core.panel.rule import Decided, other_reports
@@ -209,7 +215,9 @@ def test_the_batch_page_is_rebuilt_from_the_read_files() -> None:
 
 @pytest.mark.enable_socket
 def test_the_figures_of_fy2008_q2_are_the_ones_that_other_reports_print() -> None:
-    every = (*(each for each in fixture_checked() if each.dataset != O3), *held_o3_checked())
+    left = without_unread_places(before_the_panel(repo(), batch_cells(), 4), 4)
+    fixtures = checked_in(reparsed(fixture_documents(), repo(), left), left)
+    every = (*(each for each in fixtures if each.dataset != O3), *held_o3_checked())
     own = of_the_batches(every)
     names = frozenset(name for edition in own for name in numbers_of(edition))
     reports = other_reports(every, notes(), names)

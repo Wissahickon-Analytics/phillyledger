@@ -8,6 +8,7 @@ from pathlib import Path
 from tomllib import loads
 
 import pytest
+from packages.datadesk.tests.core.test_panel_rule import decide_batch
 from packages.datadesk.tests.shell.fakes import DictCache, DictStore, FakePdf
 from tests.test_panel_reads import (
     FIRST_BATCH,
@@ -16,6 +17,7 @@ from tests.test_panel_reads import (
     cells_of_the_first_batch,
     first_batch,
     panel_cells,
+    readings_of,
     score_cells,
     unread_checked,
     unread_documents,
@@ -25,7 +27,6 @@ from tests.test_qcmr_names import repo
 from tests.test_registry_data import REPO
 
 from checkedtables.checks.engine import Outcome
-from datadesk.core.panel.batch import decide_batch
 from datadesk.core.panel.cells import BatchCell, BatchKind, record_reads
 from datadesk.core.panel.clauses import rewritten_clauses
 from datadesk.core.panel.ink import InkRead
@@ -317,7 +318,9 @@ def test_the_thresholds_are_the_setting_half_s() -> None:
 
 
 def test_the_score_page_is_rebuilt_from_the_read_files() -> None:
-    ((_, first),) = decided_panel(PANEL, unread_checked(), 1, THRESHOLDS)
+    ((_, first),) = decided_panel(
+        PANEL, unread_checked(), readings_of(unread_repo()), 1, THRESHOLDS
+    )
     page = score_page(
         scored_cells(PANEL), first.decisions, unread_repo().records, panel_clauses(REPO)
     )

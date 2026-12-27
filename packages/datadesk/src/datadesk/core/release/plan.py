@@ -653,18 +653,22 @@ def _null_notes(rows: Sequence[ReleaseRow]) -> tuple[str, ...]:
     """Return one note for each kind of row whose value is not read from its words, with its count.
 
     A blank cell that a BLANK_CELL note names, and a cell that a null reading accepted, each
-    publish a row whose value is null (shape 9 of docs/plans/step-07.md). A corrected cell
-    publishes the value a named reader gave, beside the scan's words (decision 36), and so does
+    publish a row whose value is null (shape 9 of docs/plans/step-07.md). A cell where OCR read no
+    word has a note of its own, with a value or without one, and those two leave it out. A corrected
+    cell publishes the value a named reader gave, beside the scan's words (decision 36), and so does
     an untested cell, which no sum tells from what the scan read (decision 51). A dataset with
     none of them gets no note, so its manifest entry is as it was.
     """
-    blank = sum(row.value is None and row.printed is None for row in rows)
-    null = sum(row.value is None and row.review_id is not None for row in rows)
+    empty = [row for row in rows if row.value is None]
+    blank = sum(row.printed is None and row.review_id is None for row in empty)
+    null = sum(row.printed is not None and row.review_id is not None for row in empty)
+    no_word = sum(row.printed is None and row.review_id is not None for row in rows)
     corrected = sum(row.reading is Reading.CORRECTED for row in rows)
     untested = sum(row.reading is Reading.UNTESTED for row in rows)
     counted = (
         (blank, _BLANK_NOTE),
         (null, _NULL_NOTE),
+        (no_word, _NO_WORD_NOTE),
         (corrected, _CORRECTED_NOTE),
         (untested, _UNTESTED_NOTE),
     )
@@ -675,6 +679,10 @@ _BLANK_NOTE = "Rows with no value and no printed text, since the page prints the
 _NULL_NOTE = (
     "Rows with no value, since a reviewer could not read the cell on the page with confidence, "
     "so printed holds the words read and review_id names the reading"
+)
+_NO_WORD_NOTE = (
+    "Rows of a cell where OCR read no word, so printed is null and review_id names the record "
+    "that reads the cell or leaves it with no value"
 )
 _CORRECTED_NOTE = (
     "Rows whose value a named reader gave in place of the scan's words, so printed holds those "
