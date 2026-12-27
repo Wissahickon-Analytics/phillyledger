@@ -1454,3 +1454,9 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     printed 23,978 as the adopted total, and the year-to-date actual is almost surely 22,978, where
     the table holds 22,918, `uncertain`. No reader read 22,978 whole, so the rule cannot take it. The
     owner could give the reading himself.
+- **What the review of the rows of Table O-2 of FY2008 Q1 leaves** (December 26, 2026, pull request
+  132, `docs/plans/fy2008-q1-o2.md`).
+  - No record of a person can give a value to a cell where OCR read no word. `load_records` compares
+    the number of a `[[reading]]`, a `[[correction]]` and an `[[untested]]` with `seen`, and refuses
+    each one when `seen` is empty. Clause 9 of section 16.6 lets the owner's own record win, and for
+    such a cell no kind of record can hold it yet.
