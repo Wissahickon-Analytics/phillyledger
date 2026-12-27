@@ -433,11 +433,12 @@ def test_a_cell_of_a_row_in_part_unread_is_shown_at_its_lane() -> None:
             continue
         lane = lane_box(pages[row.page], row, shown.name.column)
         assert lane is not None
-        drawn_in = Box(lane.x0 + 1, lane.top, lane.x1 - 1, lane.bottom)
+        drawn_in = Box(lane.x0 + 1, lane.top, lane.x1, lane.bottom)
         assert shown.box == Box.around([own, drawn_in])
+        assert shown.box.x1 >= lane.x1, shown.name
         if shown.seen and shown.box != drawn_in:
             wider[shown.name.row_key, shown.name.column] = shown.seen
-    assert len(wider) == 9
+    assert len(wider) == 6
     assert wider["dept=phl_dept_police", "prior_actual"] == "¥1,403,612,984"
     shaded = [each for _, each in scanned_cells(edition).values() if each.name.row_key in SHADED]
     assert len(shaded) == 63
@@ -452,6 +453,12 @@ def test_a_cell_of_a_row_in_part_unread_is_shown_at_its_lane() -> None:
         f"made_up_{at}": panel_record(BatchCell(4, BatchKind.RULE, each, None, ()), f"made_up_{at}")
         for at, each in enumerate(shaded)
     }
+    every = [(cell, shown) for cell, shown in scanned_cells(edition).values()]
+    for record, own in zip(of_the_panel.values(), shaded, strict=True):
+        assert [each.name for _, each in every if record_reads(record, each)] == [own.name]
+        others = [cell for cell, each in every if each != own and each.page == own.page]
+        beside = [words[ref] for cell in others for ref in getattr(cell, "words", ())]
+        assert not [word for word in beside if record.box.contains(word.box, 1)], own.name
     after = o2_of_fy2008_q1(with_records(kept, of_the_panel))
     read = {
         shown.name: cell.reading
