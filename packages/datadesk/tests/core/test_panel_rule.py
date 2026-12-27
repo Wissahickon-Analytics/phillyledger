@@ -871,6 +871,14 @@ def test_a_cell_with_no_candidate_takes_a_null_reading() -> None:
     assert render_panel([blank], [null("a_null")], STEMS, {}) == ""
 
 
+def test_a_cell_that_ocr_read_no_word_in_takes_a_value_from_the_models_alone() -> None:
+    decision = decided("", reads("6"))
+    (written,) = loads(render_panel([decision], [], STEMS, {}))["panel"]
+    assert (written["seen"], written["reading"], written["others"]) == ("", "6", [])
+    assert "OCR no word and no read of the classifier." in written["reason"]
+    assert found_in("", reads("blank")) == ()
+
+
 def test_a_record_takes_the_id_of_the_null_reading_and_no_cell_with_a_value() -> None:
     decision = decided("6", reads("6"))
     (written,) = loads(render_panel([decision], [null("a_null")], STEMS, {}))["panel"]

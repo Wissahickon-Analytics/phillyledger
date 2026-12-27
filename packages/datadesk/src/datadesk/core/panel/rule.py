@@ -749,7 +749,7 @@ def _told_reads(decision: Decision) -> str:
     ink = "no read of the classifier"
     if reads.votes is not None:
         ink = f"the classifier's votes {render_votes(reads.votes)}"
-    return f"The reads are {listed((*by_model, f'OCR {decision.cell.seen}', ink))}."
+    return f"The reads are {listed((*by_model, f'OCR {decision.cell.seen or "no word"}', ink))}."
 
 
 def _evidence_for(each: Weighed) -> str:
