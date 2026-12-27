@@ -699,7 +699,8 @@ def _panel_notes(rows: Sequence[ReleaseRow], panel: PanelNotes | None) -> tuple[
     """Return one note for each grade that the panel rule gave a row, with its count.
 
     The note on uncertain rows also gives the two counts of `PanelNotes`, says what they do not
-    measure, and lists each row's other candidates, since no column of a row holds them. A dataset
+    measure, and lists each row's other candidates, since no column of a row holds them. It names
+    each printed row that OCR read in part, since no scored cell is one of such a row. A dataset
     with no panel row gets no note.
     """
     counts = Counter(row.reading for row in rows)
@@ -715,6 +716,11 @@ def _panel_notes(rows: Sequence[ReleaseRow], panel: PanelNotes | None) -> tuple[
     listed = "; ".join(
         f"{record} {', '.join(values) or 'none'}" for record, values in sorted(others.items())
     )
+    unread = sorted(
+        {(r.edition_id, r.row_key) for r in rows if r.printed is None and r.review_id is not None}
+        & {(row.edition_id, row.row_key) for row in uncertain}
+    )
+    in_part = "; ".join(f"{row} of {edition}" for edition, row in unread)
     *before, last = notes
     return (
         *before,
@@ -725,9 +731,16 @@ def _panel_notes(rows: Sequence[ReleaseRow], panel: PanelNotes | None) -> tuple[
         f" with their sums withheld, {panel.proven.cells} of them are uncertain, and in"
         f" {panel.proven.right} of those the value is the proven one. No sum ranked the cells of"
         " either count, and the sums rank these rows first, so neither count measures these rows."
+        f"{f'{_IN_PART_NOTE}: {in_part}.' if unread else ''}"
         " The other candidates of each row, as the page prints them and in its unit, by review_id:"
         f" {listed}.",
     )
+
+
+_IN_PART_NOTE = (
+    " OCR read no word in some cell of each of these rows, and no test measures a number that the"
+    " panel read in one"
+)
 
 
 def _sum_notes(editions: Sequence[CheckedEdition]) -> tuple[str, ...]:

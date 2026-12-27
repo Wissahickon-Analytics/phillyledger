@@ -6,7 +6,15 @@ from pathlib import Path
 
 import pytest
 from tests.test_panel_batch import O2, made_up
-from tests.test_panel_reads import PANEL, batch_cells, checked_in, reparsed, unread_checked
+from tests.test_panel_reads import (
+    PANEL,
+    batch_cells,
+    checked_in,
+    made_up_fourth_batch,
+    o2_of_fy2008_q1,
+    reparsed,
+    unread_checked,
+)
 from tests.test_panel_release import batches_with_reads
 from tests.test_panel_sums import O3, made_up_checks, of_the_batches
 from tests.test_qcmr_names import (
@@ -23,7 +31,7 @@ from checkedtables.table import Table
 from datadesk.core.checks.run import CheckedEdition
 from datadesk.core.context import Parsed
 from datadesk.core.panel.cells import before_the_panel, scanned_cells, without_unread_places
-from datadesk.core.panel.page import OtherFigure, other_figures
+from datadesk.core.panel.page import OtherFigure, PageEdition, batch_page, other_figures
 from datadesk.core.panel.reads import MODELS, CellName, Reader
 from datadesk.core.panel.rule import Decided, other_reports
 from datadesk.shell.loaders.panel import (
@@ -135,7 +143,7 @@ def made_up_page(panel: Path) -> str:
     first = own.decided.decisions[0].cell.name
     figure = OtherFigure(first, Decimal(1), (("qcmr:2008-03-31:none", Decimal(2)),))
     (panel / OTHER_FIGURES).write_text(render_other_figures([figure]), encoding="utf-8")
-    return piece_page(panel, own.after, [*fixture_checked()[:1], own.checked])
+    return piece_page(panel, own.after, [*fixture_checked()[:1], own.checked], 2)
 
 
 def test_the_page_of_a_made_up_batch_counts_its_decisions(tmp_path: Path) -> None:
@@ -205,12 +213,44 @@ def test_the_page_names_each_call_that_another_model_answered(tmp_path: Path) ->
     }
 
 
+def test_the_page_counts_the_rows_that_ocr_read_in_part_apart() -> None:
+    cells, snapshot = made_up_fourth_batch()
+    own = o2_of_fy2008_q1(snapshot)
+    scanned = {shown.name: cell for cell, shown in scanned_cells(own).values()}
+    no_word = [each.cell.name for each in cells if not each.cell.seen]
+    printed = dict(zip(no_word, map(Decimal, (1, 1, 5, 7)), strict=False))
+    cells = [
+        replace(each, other_reports=(("qcmr:2008-03-31:none", printed[each.cell.name]),))
+        if each.cell.name in printed
+        else each
+        for each in cells
+    ]
+    others: dict[str, tuple[str, ...]] = {
+        str(cell.review_id): () for cell in scanned.values() if isinstance(cell, Amount)
+    }
+    others[str(getattr(scanned[no_word[2]], "review_id", None))] = ("3", "5")
+    page = batch_page([PageEdition(own, 0, others, ())], cells, [], [], {}, [])
+    lines = page.splitlines()
+    assert lines[0] == "# Batch 4 of the panel"
+    edition = "| `qcmr_obligations` | `qcmr:2007-09-30:none`"
+    assert f"{edition} | 0 | 0 | 350 | 1 | 0 | 0 |" in lines
+    assert f"{edition}, its 7 rows that OCR read in part | 0 | 0 | 62 | 1 | 0 |  |" in lines
+    assert (
+        "Another report prints the figure of 4 cells of these rows. 3 of the 4 have it among their"
+        " candidates, and 2 take it."
+    ) in lines
+    left = no_word[-1]
+    assert f"| `{left.row_key}` | `{left.column}` | 24 |" in lines
+    assert "No model checked these sums" in page
+    assert " the check of the sums below" not in page
+
+
 def test_the_batch_page_is_rebuilt_from_the_read_files() -> None:
     held = {path.name: path.read_text(encoding="utf-8") for path in PANEL.glob("batch_*.md")}
     if max(batches_with_reads()) == 1:
         assert held == {}
     else:
-        assert held == {PAGE: piece_page(PANEL, repo(), fixture_checked())}
+        assert held == {PAGE: piece_page(PANEL, repo(), fixture_checked(), 2)}
 
 
 @pytest.mark.enable_socket

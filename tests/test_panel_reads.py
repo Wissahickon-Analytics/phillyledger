@@ -491,6 +491,25 @@ def panel_record(each: BatchCell, record: str) -> PanelReading:
     )
 
 
+@cache
+def made_up_fourth_batch() -> tuple[tuple[BatchCell, ...], RepoSnapshot]:
+    records = readings_of(repo())
+    cells = tuple(
+        BatchCell(
+            4,
+            BatchKind.RULE,
+            cell,
+            next((each.id for each in records if record_reads(each, cell)), None),
+            (),
+        )
+        for cell in rule_of(o2_of_fy2008_q1(repo()))
+    )
+    names = {each.before or f"made_up_{at}": each for at, each in enumerate(cells)}
+    *_, left = (name for name, each in names.items() if not each.cell.seen)
+    decided = {name: panel_record(each, name) for name, each in names.items() if name != left}
+    return cells, with_records(repo(), decided)
+
+
 def with_the_second_batch_decided() -> RepoSnapshot:
     names = {each: each.before or f"made_up_{at}" for at, each in enumerate(batch(2))}
     return with_records(repo(), {name: panel_record(each, name) for each, name in names.items()})
