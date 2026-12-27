@@ -108,7 +108,11 @@ AT_THE_THIRD_BATCH = {
 PINNED = {
     **AT_THE_THIRD_BATCH,
     "batch_cells.tsv": "a2f5fea6cb2f4a4303b2d6d60118cd8f32799f04cdd61f906f790b6888361b1a",
+    "reads/astra.tsv": "b8ca7b792b264a9dfb6ccc28758b55ede82728599b75e197a0e84cbbfd30aa48",
     "reads/ink.tsv": "dd743c630a0ce40281440bf9c035a157d874d4d23523da04c0e122b4f10b3b90",
+    "reads/opus.tsv": "01225b6432722024f19d358f99b95fa3006fb63e6283aadeca1ed193bf47debd",
+    "reads/sol.tsv": "34a0030d2078d318fcd82f8884d6dbddad0de2debd45e2ddf70f9dbf4fb265b9",
+    "runs.tsv": "16548420474c3cb47c7fda8ed032f784709de8e2337a49c171b89a242384113e",
 }
 FIRST_READS = {
     "reads/astra.tsv": "66b54aebeb1e2601d1267447f3991893178f4b570c65254e87f9190c13921023",

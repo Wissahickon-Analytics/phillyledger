@@ -14,6 +14,7 @@ from tests.test_panel_reads import (
     made_up_fourth_batch,
     o2_of_fy2008_q1,
     reparsed,
+    score_cells,
     unread_checked,
 )
 from tests.test_panel_release import batches_with_reads
@@ -31,7 +32,12 @@ from checkedtables.kinds import Grade
 from checkedtables.table import Table
 from datadesk.core.checks.run import CheckedEdition
 from datadesk.core.context import Parsed
-from datadesk.core.panel.cells import before_the_panel, scanned_cells, without_unread_places
+from datadesk.core.panel.cells import (
+    before_the_panel,
+    calls_of,
+    scanned_cells,
+    without_unread_places,
+)
 from datadesk.core.panel.page import OtherFigure, PageEdition, batch_page, other_figures
 from datadesk.core.panel.reads import MODELS, CellName, Reader
 from datadesk.core.panel.rule import Decided, other_reports
@@ -189,7 +195,8 @@ def test_the_page_of_a_made_up_batch_counts_its_decisions(tmp_path: Path) -> Non
 def test_the_page_names_each_call_that_another_model_answered(tmp_path: Path) -> None:
     calls = load_calls((PANEL / CALLS).read_text(encoding="utf-8"))
     assert isinstance(calls, tuple)
-    last = max(call.batch for call in calls)
+    score = [each.cell for each in score_cells()]
+    last = max(call.number for call in calls_of(score, batch_cells(), 3, 2))
     planted = [
         replace(call, model="gpt-6.1-sol")
         if (call.reader, call.run, call.batch) == (Reader.SOL, 2, last)
