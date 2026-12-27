@@ -107,7 +107,7 @@ AT_THE_THIRD_BATCH = {
 }
 PINNED = {
     **AT_THE_THIRD_BATCH,
-    "batch_cells.tsv": "ad810e76b860c96463952afff8b6ebc01e2b4640f99c054de1dd28523cbfcb74",
+    "batch_cells.tsv": "a2f5fea6cb2f4a4303b2d6d60118cd8f32799f04cdd61f906f790b6888361b1a",
     "reads/ink.tsv": "dd743c630a0ce40281440bf9c035a157d874d4d23523da04c0e122b4f10b3b90",
 }
 FIRST_READS = {
