@@ -58,7 +58,7 @@ from datadesk.core.panel.cells import (
 )
 from datadesk.core.panel.clauses import Rewritten, rewritten_clauses
 from datadesk.core.panel.ink import InkRead, KnownDigit, count_votes, ink_text, is_digit_glyph
-from datadesk.core.panel.joint import MOST_TOGETHER, TooMany
+from datadesk.core.panel.joint import TooMany
 from datadesk.core.panel.reads import (
     MODELS,
     PROMPT,
@@ -507,7 +507,7 @@ def decided_panel(
             if isinstance(decided, TooMany):
                 raise PanelStopped(
                     f"the open cells of {decided.row} have {decided.combinations} combinations, "
-                    f"and a decision tries {MOST_TOGETHER} at most"
+                    "more than a decision tries"
                 )
             found.append((edition, decided))
     return tuple(found)

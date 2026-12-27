@@ -45,6 +45,7 @@ from checkedtables.records import PanelReading, ReviewedReading
 from checkedtables.words import Document
 from datadesk.core.checks.run import CheckedEdition, check_all
 from datadesk.core.context import ParsedDocument, RepoSnapshot
+from datadesk.core.panel import joint
 from datadesk.core.panel.batch import DecidedBatch, decide_batch
 from datadesk.core.panel.cells import (
     BatchCell,
@@ -668,12 +669,39 @@ def test_a_block_sum_that_fails_with_every_candidate_holds_the_edition_and_its_e
     assert cash_notes(held) == cash_notes(earlier)
 
 
-def test_the_owner_s_reading_of_the_cell_that_is_read_again_is_kept(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
+@pytest.fixture
+def root_at_batch_3(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    def parsed(_: Deps, snapshot: RepoSnapshot) -> tuple[ParsedDocument, ...]:
+        return reparsed([document_of(ZONING.table, FY2008[1])], repo(), snapshot)
+
+    monkeypatch.setattr(run_panel, "run_parse", parsed)
+    shutil.copytree(REPO / DATA, tmp_path / DATA)
     shutil.copytree(PANEL, tmp_path / PANEL_PATH)
     first_three = render_batch_cells(each for each in batch_cells() if each.batch <= 3)
     (tmp_path / PANEL_PATH / BATCH_CELLS).write_text(first_three, encoding="utf-8")
+    return tmp_path
+
+
+def test_decide_prints_the_row_past_the_bound_and_writes_no_file(
+    root_at_batch_3: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    commanded(monkeypatch, root_at_batch_3, ())
+    monkeypatch.setattr(joint, "MOST_TOGETHER", 100)
+    held = {path: path.read_bytes() for path in root_at_batch_3.rglob("*") if path.is_file()}
+    assert main(["panel", "decide"]) == 1
+    out, err = capsys.readouterr()
+    assert (out, err) == (
+        "",
+        "datadesk: the open cells of dept=phl_dept_district_attorney have 252 combinations, more"
+        " than a decision tries\n",
+    )
+    after = {path: path.read_bytes() for path in root_at_batch_3.rglob("*") if path.is_file()}
+    assert after == held
+
+
+def test_the_owner_s_reading_of_the_cell_that_is_read_again_is_kept(
+    root_at_batch_3: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     handed = []
 
     def spied(
@@ -682,13 +710,10 @@ def test_the_owner_s_reading_of_the_cell_that_is_read_again_is_kept(
         handed.append((own, cells))
         return decide_batch(own, cells, at)
 
-    def parsed(_: Deps, snapshot: RepoSnapshot) -> tuple[ParsedDocument, ...]:
-        return reparsed([document_of(ZONING.table, FY2008[1])], repo(), snapshot)
-
     monkeypatch.setattr(run_panel, "decide_batch", spied)
-    monkeypatch.setattr(run_panel, "run_parse", parsed)
     printed = {
-        each["id"]: each for each in loads(decide_command(NO_STORE, repo(), tmp_path))["panel"]
+        each["id"]: each
+        for each in loads(decide_command(NO_STORE, repo(), root_at_batch_3))["panel"]
     }
     assert (printed[ZONING_RECORD]["reading"], printed[ZONING_RECORD]["seen"]) == (
         "157440",
@@ -706,7 +731,9 @@ def test_the_owner_s_reading_of_the_cell_that_is_read_again_is_kept(
         "167,440",
         HIS_REASON,
     )
-    after = loads(decide_command(NO_STORE, with_records(repo(), {ZONING_RECORD: signed}), tmp_path))
+    after = loads(
+        decide_command(NO_STORE, with_records(repo(), {ZONING_RECORD: signed}), root_at_batch_3)
+    )
     assert {each["id"] for each in after["panel"]} == printed.keys() - {ZONING_RECORD}
     assert "reading" not in after
     own, cells = handed[-1]
