@@ -424,6 +424,17 @@ def test_table_o2_of_fy2008_q1_binds_its_101_rows() -> None:
     assert {key: printed[key] for key in UNREAD_LABELS} == UNREAD_LABELS
 
 
+def test_the_ocr_spelling_of_prevention_is_a_label_of_fy2008_q1_and_of_no_other_edition() -> None:
+    qcmr = [name for name, version in versions().items() if version.edition.series == "qcmr"]
+    assert len(qcmr) == 76
+    spelling = "Community Based Provention Services"
+    assert [
+        name
+        for name in qcmr
+        if any(spelling in row.labels for row in context(name).schema(TABLE).rows)
+    ] == [SEPTEMBER_2007]
+
+
 def test_each_row_that_took_a_label_sits_where_the_later_reports_of_fy2008_print_it() -> None:
     noted = [
         note.row for note in context(SEPTEMBER_2007).notes if note.kind is NoteKind.LABEL_UNREAD

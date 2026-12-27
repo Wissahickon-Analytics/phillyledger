@@ -331,9 +331,13 @@ until = "2017-06-30"
 key = "dept=phl_dept_human_services|line=community_based_prevention_services"
 kind = "breakdown"
 parent = "dept=phl_dept_human_services"
-# The scan of FY2008 Q1 prints Prevention, which OCR reads as Provention.
-labels = ["Community Based Prevention Services", "Community Based Provention Services"]
+labels = ["Community Based Prevention Services"]
 until = "2013-06-30"
+
+# ENT-Q06: page 23 of the scan prints "Prevention", and Textract reads it "Provention".
+[[row.edition_labels]]
+label = "Community Based Provention Services"
+editions = ["7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"]  # 2007-09-30
 
 [[row]]
 entity = "phl_dept_l_and_i_board_of_building_standards"
