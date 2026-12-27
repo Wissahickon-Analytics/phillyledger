@@ -2304,6 +2304,11 @@ thresholds and the numbered clauses of section 16.6 are as they were.
      bottom may cut the tail of a comma or a parenthesis in 10, by 0.9 point at most. Both stay,
      since the digits of the number's own row lie inside the box. Section 16.6.
 
+226. **One call of batch 4 was made three times, and its third answer counts.** Call 97 of run 2 of
+     `gpt-6.3-astra` was started twice at once by a slip of the session, and both wrote to one log.
+     The session set that log aside unread and made the call once more. The rule asks each model for
+     two reads of a cell, and `runs.tsv` holds one line for each. Section 16.6.
+
 ### The proposed corrections, and the null readings that name a number
 
 Pull requests 112 and 113 propose 51 values. Each of the 51 cells held a null reading at
