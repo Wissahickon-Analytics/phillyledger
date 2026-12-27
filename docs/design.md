@@ -7121,7 +7121,7 @@ pull request of decision 52 was built, `records.py` holds 328, `core/checks/run.
 | `shell/run_ocr.py` | OCR executor, only behind `--spend` | 50 |
 | `shell/run_parse.py` | parse executor: `run_parse`, `parse_snapshot`, `extract_words`, `decode_ocr`, `merged_document` | 90 |
 | `shell/run_panel.py` | `datadesk panel`: `batches_command`, `collect_command`, `ink_command`, `panel_reads`, `score_command`, `decide_command`, `panel_clauses`, `panel_notes`, `panel_approval`, the drawing of the batches and the cut of a word into glyphs | 633 |
-| `shell/run_batch.py` | the two commands of a batch that has its records: `sums_command`, `page_command`, `open_sums_of` and `piece_page` | 288 |
+| `shell/run_batch.py` | the two commands of a batch that has its records: `sums_command`, `page_command`, `open_sums_of`, `piece_repo` and `piece_page` | 288 |
 | `shell/run_release.py` | release executor: `Released`, `StagingCorrupted`, `staged_key`, `release_key`, `run_release`, `load_previous_release` | 75 |
 | `shell/report.py` | printing findings, plans and gates: `render_gates`, `render_plan`, from step 8 `render_series`; from step 4, the crop file's `CropRow` and `read_crop_rows`, `row_line`, and the row bands and sheet that `datadesk crops` draws; from step 7, `reading_crop`, `reading_caption` and `reading_sheet` for `datadesk readings` | 140 |
 | `shell/cli.py` | `datadesk` commands on typer | 246 |
@@ -8411,7 +8411,7 @@ such a table, and the code around the rule does five things. The owner then left
 - **The earlier batches are drawn without the unread places.** With them, one vote in `ink.tsv` and
   the reports of four cells of batch 2 change. `_UNREAD_FROM` in `core/panel/cells.py` names the
   first batch that is drawn with those of the file, batch 4, and `before_the_panel` leaves them out
-  for each batch before it.
+  for each batch before it. `datadesk panel page` leaves them out too until that batch is drawn.
 - **The second pass of a later piece comes straight from its sums, with no check.** In the piece of
   FY2008 Q2 the check read as held five numbers that the sums pointed to, and the panel then gave
   each another. `second_pass` gives each number that `unread_operands` names, less the score cells

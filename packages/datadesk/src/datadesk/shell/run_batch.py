@@ -29,6 +29,7 @@ from datadesk.core.panel.cells import (
     panel_scans,
     record_reads,
     scanned_cells,
+    without_unread_places,
 )
 from datadesk.core.panel.page import PageEdition, batch_page, other_figures
 from datadesk.core.panel.reads import (
@@ -186,8 +187,8 @@ def sums_command(
 def page_command(deps: Deps, repo: RepoSnapshot, root: Path) -> str:
     """Write ``other_figures.tsv`` from a parse and check of every edition, and return the page.
 
-    Both are of the last piece. The lines of an earlier piece stay as that piece left them, since a
-    report that a later piece adds would change them.
+    Both are of the last piece, drawn from its `piece_repo`. The lines of an earlier piece stay as
+    that piece left them, since a report that a later piece adds would change them.
 
     Raises
     ------
@@ -197,6 +198,7 @@ def page_command(deps: Deps, repo: RepoSnapshot, root: Path) -> str:
     panel = root / PANEL_PATH
     cells = panel_cells(panel)[1]
     first = opening_batch(max(each.batch for each in cells))
+    repo = piece_repo(repo, cells)
     checked = check_all(run_parse(deps, repo), repo)
     editions = _of_the_piece(checked, cells, first)
     notes = [note for file in repo.records.files for note in file.notes]
@@ -209,6 +211,15 @@ def page_command(deps: Deps, repo: RepoSnapshot, root: Path) -> str:
     earlier = [each for each in held if (each.cell.doc_sha256, each.cell.table) not in tables]
     write_file(path, render_other_figures((*earlier, *figures)))
     return piece_page(panel, repo, checked, first)
+
+
+def piece_repo(repo: RepoSnapshot, cells: Sequence[BatchCell]) -> RepoSnapshot:
+    """Return the checkout that the page and the figures of the last piece of `cells` come from.
+
+    It leaves out the unread places of a file until a batch is drawn with them
+    (`without_unread_places`). The rows that they bind add a report of the piece's figures.
+    """
+    return without_unread_places(repo, max(each.batch for each in cells) + 1)
 
 
 def piece_page(
