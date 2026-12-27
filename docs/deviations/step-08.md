@@ -2312,7 +2312,7 @@ thresholds and the numbered clauses of section 16.6 are as they were.
      `p1_ten_columns` starts on January 1, 2007. Each table of the reports for September 30 and
      December 31, 2006 prints the captions of its FY2008 form, but for Table P-1, which prints the
      General Fund alone in the columns of Table O-3 (QPOS-Q39). It matches no era, so its gate stops
-     on `no_grid_page`. The cash title may print `GENERAL FUND 2007` (QCASH-Q50). Sections 5.1 and
+     on `no_grid_page`. The cash title may print `GENERAL FUND 2007` (QCASH-Q62). Sections 5.1 and
      6.1.
 
 228. **Civic Center and Tax Reform Commission are new departments**, with the ids of the old

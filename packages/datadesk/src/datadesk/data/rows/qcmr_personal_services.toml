@@ -63,7 +63,7 @@ periods = [["2008-07-01", "2023-06-30"], ["2025-07-01", ""]]
 [[row]]
 entity = "phl_dept_city_treasurer"
 
-# Civic Center, Tax Reform Commission and four sub-blocks print in FY2007 alone.
+# Civic Center, Tax Reform Commission and four sub-blocks print in FY2007 alone (QOBL-Q61).
 [[row]]
 entity = "phl_dept_civic_center"
 until = "2007-06-30"

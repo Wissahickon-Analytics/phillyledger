@@ -257,7 +257,6 @@ QCASH-Q44	checkedtables.checks.dsl.CheckSet	checks_for(era, period) declares the
 QCASH-Q45	checkedtables.checks.dsl.Tolerance	Strict per-operand bound on one-decimal millions.
 QCASH-Q46	DATA:Acknowledgment	11 records pinned by key and residual.
 QCASH-Q47	checkedtables.checks.acks.match_acknowledgments	Exact residual and key; a failure without a record blocks.
-QCASH-Q50	datadesk.core.tables.qcmr_cash.parse_revenue	_TITLE_YEAR reads the year after FY or after GENERAL FUND. A title of another year, or of none, is a BLOCK heading_mismatch.
 QCASH-Q51	DATA:MeasureSpec	MeasureSpec unit USD, scale 1,000,000, printed decimals 1.
 QCASH-Q52	checkedtables.lex.lex_cell	Dash lexes to Dash and a mark beside other text to Unreadable; a lane of marks alone holds no cell (cut_line), so its marks are a WARN stray. Never zero by default.
 QCASH-Q53	checkedtables.lex.lex_cell	Parentheses and minus both negative.
@@ -268,6 +267,7 @@ QCASH-Q57	DATA:RowSchema	Fund RowDefs carry periods and presence.
 QCASH-Q58	DATA:ReviewedReading	ReviewedReading readings or unreadable acceptance per cell.
 QCASH-Q60	DATA:ReviewedReading	Each corrected cell is a reading keyed by box and seen text; the count is whatever review finds.
 QCASH-Q61	datadesk.core.watch.plan_watch	Expected editions come from the catalog; differences are gaps.
+QCASH-Q62	datadesk.core.tables.qcmr_cash.parse_revenue	_TITLE_YEAR reads the year after FY or after GENERAL FUND. A title of another year, or of none, is a BLOCK heading_mismatch.
 QOBL-Q01	checkedtables.pages.find_runs	Header band predicate "TABLE O-2" or "TABLE O-3", exact code.
 QOBL-Q02	checkedtables.text.normalize_space	NBSP collapses before band matching.
 QOBL-Q03	checkedtables.pages.only_run	Every run is returned; the contents page is outside the header band, and two runs are a finding.

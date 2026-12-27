@@ -256,7 +256,8 @@ def holds(dated: Dated, year: int) -> bool:
     return (first is None or first <= year) and (last is None or year <= last)
 
 
-# Table O-3 prints them in the two reports of 2006, and no Table P-1 that we parse does.
+# Table O-3 prints them in the two reports of 2006 (QOBL-Q61), and no Table P-1 that we parse does
+# (QPOS-Q39).
 IN_FY2007_ALONE = {"phl_dept_civic_center", "phl_dept_tax_reform_commission"}
 
 

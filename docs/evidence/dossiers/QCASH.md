@@ -326,7 +326,6 @@ There is no printed-period quarantine for QCMR; that gate exists only for monthl
 | QCASH-Q47 | Some discrepancies are left open on purpose, so acknowledgments must be narrow | `qcmr-cash.yml:416-417, 446-447, 675-676, 693-694, 951-952` | inherent |
 | QCASH-Q48 | Acknowledgments bind to table index, row index, column index, hypothesis name and fingerprints; FY12 Q4 drifted | `qcmr-cash.yml:742-755`, `tests/test_qcmr_cash_source_acknowledgments.py:200-249`, `docs/investigations/release-readiness-policy/README.md:72`, `config/layouts.yml:5` | artifact (engine coordinates as identity). Total Current Revenue sits on rows 12 to 18 across editions, which is inherent |
 | QCASH-Q49 | Residuals stored as binary floats (40.400000000000006, -14.200000000000003) | `qcmr-cash.yml:860, 922` | artifact (float money) |
-| QCASH-Q50 | The first cash page of the four FY2007 reports is titled `GENERAL FUND 2007` where the later scans print `FY` and the year | page 70 of `qcmr-2006-09-30.pdf`, 86 of `qcmr-2006-12-31.pdf`, 71 of the two of 2007 | inherent |
 | QCASH-Q50 | Word source chosen per edition by reconciliation score; FY25 Q2 bound to raw Textract | `qcmr-cash.yml:491-492`, `tests/test_status.py:1037-1050` | artifact (score-based selection). The need for OCR on scans is inherent |
 | QCASH-Q51 | Unit is millions; multiplier 1,000,000; source scale declared as 4 | `config/semantics.yml:1777-1795`, `config/release_contracts.yml:33-53` | inherent unit; the scale of 4 is unsure (find why it is not 1) |
 | QCASH-Q52 | Dashes and nonnumeric marks are not zero | `release-notes/data/2026.08.02.yml:15-20` | inherent |
@@ -339,6 +338,7 @@ There is no printed-period quarantine for QCMR; that gate exists only for monthl
 | QCASH-Q59 | Exact Decimal values are enforced only for cash and monthly City | `config/release_contracts.yml:4-6` | artifact |
 | QCASH-Q60 | Release notes say seven FY07 Q4 cells were corrected; config holds three. A fixture names an FY07 Q4 August fixed-decimal cell not in config | `release-notes/data/2026.07.29.yml:108-110`, `docs/value-contract-vertical-slice-acceptance.md:25-29` | unsure. Diff the last release's value-evidence ledger for FY07 Q4 |
 | QCASH-Q61 | Catalog says 79 documents; FY07 Q3 to FY26 Q3 is 77 quarters | `docs/site/data/index.md:420` | unsure. List the cut files or the release manifest |
+| QCASH-Q62 | The first cash page of the four FY2007 reports is titled `GENERAL FUND 2007` where the later scans print `FY` and the year | page 70 of `qcmr-2006-09-30.pdf`, 86 of `qcmr-2006-12-31.pdf`, 71 of the two of 2007 | inherent |
 
 ## 10. Old code that serves this family
 
