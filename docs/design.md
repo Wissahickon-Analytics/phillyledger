@@ -6339,16 +6339,16 @@ panel rule gives where it is not the old release's (decision 52). The rules are 
 names its table, its editions, rows and columns as patterns. A rule's kind is one of thirteen. Five
 say where the cells are: `same_report` (the old edition is another archived report, so its keys move
 there), `subtotal_filed_below` (the old release files a printed subtotal under the row below it),
-`old_lacks`, `ours_lacks` (only where the index holds no edition, or a FY2007 edition whose gate
-stops) and `old_mark`. Three say when
-they are: `opening_dated_before`, `prior_year_filed_current` and `cutoff_moved`. Five say how the
-old text reads: `decimal_mark`, `zero_letter`, `backtick`, `old_glyph` and `old_no_number`. A rule
-still checks each cell it covers. A moved key must agree where it lands, a subtotal must be the sum
-of its printed parts within 0.1, and a region must hold no cell on the side it says lacks one. A
-line or a rule that claims no difference fails the test. In CI the test reads the word fixtures,
-which hold every edition of cash and O-2 from FY2008 on and 13 of O-3. No table of FY2007 is
-compared until its cells are read (`docs/plans/fy2007.md`). A held test reads Table O-3 of every edition
-from the City's files and the archived envelopes, and skips in CI (step 8, shape 2).
+`old_lacks`, `ours_lacks` (only where the index holds no edition, or holds a FY2007 edition whose
+gate stops) and `old_mark`. Three say when they are: `opening_dated_before`,
+`prior_year_filed_current` and `cutoff_moved`. Five say how the old text reads: `decimal_mark`,
+`zero_letter`, `backtick`, `old_glyph` and `old_no_number`. A rule still checks each cell it covers.
+A moved key must agree where it lands, a subtotal must be the sum of its printed parts within 0.1,
+and a region must hold no cell on the side it says lacks one. A line or a rule that claims no
+difference fails the test. No table of FY2007 is compared until the cells of its report are read
+(`docs/plans/fy2007.md`). From FY2008 on, the word fixtures that the test reads in CI hold every
+edition of cash and O-2 and 13 of O-3, and a held test, which skips in CI, reads Table O-3 of every
+edition from the City's files and the archived envelopes (step 8, shape 2).
 
 The blind reads of S8-I fill every cell line and each of the 96 rules with a crop. A cell line's
 read must bear out its kind: `old_misread` must hold ours and neither the old text nor its number,
