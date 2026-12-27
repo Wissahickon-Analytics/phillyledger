@@ -704,6 +704,7 @@ def test_decide_prints_the_row_past_the_bound_and_writes_no_file(
     [
         pytest.param({"id": "his"}, id="a_new_id_with_the_build_s_reason"),
         pytest.param({"reason": HIS_REASON}, id="the_build_s_id_with_a_new_reason"),
+        pytest.param({"reading": "167440"}, id="the_build_s_id_and_reason_with_a_new_reading"),
     ],
 )
 def test_the_owner_s_reading_of_the_cell_that_is_read_again_is_kept(

@@ -248,12 +248,11 @@ def is_read_again(cell: CellName, record: CellReading) -> bool:
     A build recorded 167,440 in it as Textract read it, and the sums that read it fail. The owner
     said yes to a second read of it by the panel (decision 57). Clause 1 of section 16.6 leaves out
     every other cell with such a record. It leaves out this one too once its record is neither the
-    build's nor the panel's, since a person gave it. A record with another id or another reason than
-    the build's is a person's.
+    build's nor the panel's, since a person gave it.
     """
     return cell == _READ_AGAIN and (
         isinstance(record, PanelReading)
-        or (record.id == _BUILDS_ID and record.reason == _BUILDS_REASON)
+        or (record.id, record.reading, record.reason) == (_BUILDS_ID, record.seen, _BUILDS_REASON)
     )
 
 
