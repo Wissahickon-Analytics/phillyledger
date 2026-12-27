@@ -71,6 +71,7 @@ from datadesk.shell.loaders.panel import (
     BATCH_CELLS,
     CALLS,
     INK_READS,
+    OTHER_FIGURES,
     READS,
     SCORE_CELLS,
     load_batch_cells,
@@ -86,7 +87,7 @@ from datadesk.shell.settings import MissingSettings, load_settings
 
 PANEL = REPO / PANEL_PATH
 FY2008 = ("qcmr:2007-09-30:none", "qcmr:2007-12-31:none")
-PINNED = {
+AT_THE_THIRD_BATCH = {
     "approval.tsv": "a2238771374e6488052f6599ecc531c8d0414bdd65228e73d3f2850f76ea2677",
     "batch_2.md": "17a1e69a03df95136155fdf45d581e5bea316f3ee6186fb44c3591652efbd741",
     "batch_cells.tsv": "7c29425bff59de2ea4e11fe7f36dd2e212d78e2806495c588ddf83b8dcaa8bd0",
@@ -104,6 +105,7 @@ PINNED = {
     "sum_check_prompt.md": "04d98cac1efd6768e6b10f2026bfacbade2fde955a9e00ddb89519f1fd096b32",
     "sum_checks.tsv": "0f91f828c99930538be482885821ba6148f821164ff749c0859642894c31528d",
 }
+PINNED = AT_THE_THIRD_BATCH
 FIRST_READS = {
     "reads/astra.tsv": "66b54aebeb1e2601d1267447f3991893178f4b570c65254e87f9190c13921023",
     "reads/ink.tsv": "5ac9ff17aa4f77828eb4f41f3eab039615f3b74e8702667bf024cb35a9df0955",
@@ -124,6 +126,7 @@ BEFORE = {
 BATCHES = {
     1: {("qcmr_cash", FY2008[0])},
     2: {("qcmr_obligations", FY2008[1]), ("qcmr_personal_services", FY2008[1])},
+    4: {("qcmr_obligations", FY2008[0])},
 }
 SECOND_BATCH = {
     ("qcmr_obligations", BatchKind.RULE): 239,
@@ -132,6 +135,25 @@ SECOND_BATCH = {
     ("qcmr_personal_services", BatchKind.DOUBTED): 7,
     ("qcmr_obligations", BatchKind.FREED): 3,
 }
+FOURTH_BATCH = {BatchKind.RULE: 351, BatchKind.DOUBTED: 7, BatchKind.FREED: 2}
+ART = "dept=phl_dept_art_museum"
+HEALTH = "dept=phl_dept_public_health|line=environmental_protection_services"
+SEPTA = "dept=phl_dept_public_property_septa_subsidy"
+IN_DOUBT = {
+    (ART, "projection"),
+    (HEALTH, "projection"),
+    (HEALTH, "target"),
+    (SEPTA, "ytd_target"),
+}
+CONTRADICTED = {
+    ("dept=phl_dept_finance_hero_scholarship_awards", "prior_actual"): ("28,000", {26_000}),
+    ("dept=phl_dept_procurement", "prior_actual"): ("4,932,821", {4_932_621}),
+    ("dept=phl_dept_human_services|line=administration_and_management", "adopted"): (
+        "14,225,133",
+        {14_225_138},
+    ),
+}
+FREED = {(ART, "projection_vs_adopted"), (HEALTH, "projection_vs_adopted")}
 TOLD = re.compile(
     r"\b(?:add|budget|cash|check|city|column|department|dept|fiscal|fund|obligation|philadelphia|"
     r"proven|qcmr|quarter|report|revenue|row|score|sum|table|total|year)s?\b"
@@ -594,8 +616,8 @@ def test_the_second_batch_is_the_rule_s_cells_the_doubted_and_the_freed() -> Non
     assert Counter((each.cell.name.table, each.kind) for each in batch(2)) == SECOND_BATCH
     assert len(batch(2)) == 813
     pinned = {each.cell.name: each.other_reports for each in batch_cells()}
-    drawn = drawn_batch_cells(fixture_documents(), lambda _: pinned)
-    assert drawn.splitlines() == lines_of_the_drawn_batches()
+    drawn = drawn_batch_cells(fixture_documents(), lambda _: pinned, (1, 2))
+    assert drawn.splitlines() == lines_of_the_batches((1, 2))
     contradicted = {
         (each.cell.name.row_key, each.cell.name.column)
         for each in batch(2)
@@ -609,21 +631,42 @@ def test_the_second_batch_is_the_rule_s_cells_the_doubted_and_the_freed() -> Non
     }
 
 
-def test_a_freed_cell_with_reads_is_in_no_call() -> None:
+def test_the_fourth_batch_is_the_rule_s_cells_the_doubted_and_the_freed() -> None:
+    drawn = drawn_batch_cells(fixture_documents(), printed_elsewhere, (4,))
+    assert drawn.splitlines() == lines_of_the_batches((4,))
+    assert Counter(each.kind for each in batch(4)) == FOURTH_BATCH
+    at = {(each.cell.name.row_key, each.cell.name.column): each for each in batch(4)}
+    kinds = {kind: {place for place in at if at[place].kind is kind} for kind in BatchKind}
+    assert kinds[BatchKind.DOUBTED] == IN_DOUBT | CONTRADICTED.keys()
+    assert kinds[BatchKind.FREED] == FREED
+    assert {
+        place: (at[place].cell.seen, {value for _, value in at[place].other_reports})
+        for place in CONTRADICTED
+    } == CONTRADICTED
+
+
+@pytest.mark.parametrize(
+    ("number", "row_key", "calls", "count"),
+    [
+        pytest.param(2, "dept=phl_finance_indemnities", range(33, 76), 812, id="second"),
+        pytest.param(4, HEALTH, range(79, 98), 359, id="fourth"),
+    ],
+)
+def test_a_freed_cell_with_reads_is_in_no_call(
+    number: int, row_key: str, calls: range, count: int
+) -> None:
     score = [each.cell for each in score_cells()]
-    (again,) = {each.name for each in score} & {each.cell.name for each in batch(2)}
-    assert (again.row_key, again.column) == (
-        "dept=phl_finance_indemnities",
-        "projection_vs_adopted",
-    )
-    first, second = (
-        [call for run in RUNS for call in calls_of(score, batch_cells(), n, run)] for n in (1, 2)
+    (again,) = {each.name for each in score} & {each.cell.name for each in batch(number)}
+    assert (again.row_key, again.column) == (row_key, "projection_vs_adopted")
+    first, own = (
+        [call for run in RUNS for call in calls_of(score, batch_cells(), n, run)]
+        for n in (1, number)
     )
     assert [call.number for call in first] == [*range(1, 33)] * 2
-    assert [call.number for call in second] == [*range(33, 76)] * 2
-    asked = Counter(cell.name for call in second for cell in call.cells)
-    assert set(asked) == {each.cell.name for each in batch(2)} - {again}
-    assert len(asked) == 812
+    assert [call.number for call in own] == [*calls] * 2
+    asked = Counter(cell.name for call in own for cell in call.cells)
+    assert set(asked) == {each.cell.name for each in batch(number)} - {again}
+    assert len(asked) == count
     assert set(asked.values()) == {len(RUNS)}
     assert asked.keys().isdisjoint(cell.name for call in first for cell in call.cells)
 
@@ -794,11 +837,13 @@ def test_each_call_of_the_batches_tells_its_reader_its_prompt_and_its_images_alo
         reader: f"(cd {{folder}} && {ASKED[reader]} < prompt.md > {{log}})" for reader in Reader
     }
     assert {(reader, shape) for reader, _, shape in shapes} == set(told.items())
-    assert {number: shapes[Reader.OPUS, number, told[Reader.OPUS]] for number in (1, 2)} == {
+    assert {number: shapes[Reader.OPUS, number, told[Reader.OPUS]] for number in (1, 2, 4)} == {
         1: 64,
         2: 86,
+        4: 38,
     }
     assert sum(count for (_, number, _), count in shapes.items() if number == 2) == 258
+    assert sum(count for (_, number, _), count in shapes.items() if number == 4) == 114
     said = " ".join(told.values()).replace("--skip-git-repo-check", "")
     assert names_in(said) == set()
 
@@ -861,9 +906,39 @@ def test_each_panel_file_has_its_pinned_sha256() -> None:
     assert held == PINNED
 
 
+def earlier_lines(path: str) -> str:
+    text = (PANEL / path).read_text(encoding="utf-8")
+    score = [each.cell for each in score_cells()]
+    first = {each.cell.name.doc_sha256 for each in batch(4)}
+    calls = {str(call.number) for n in (1, 2, 3) for call in calls_of(score, batch_cells(), n, 1)}
+    read = {
+        "\t".join(astuple(cell.name))
+        for number in (1, 2, 3)
+        for cell in cells_read(score, batch_cells(), number)
+    }
+
+    def is_earlier(line: str) -> bool:
+        fields = line.split("\t")
+        if path == BATCH_CELLS:
+            return fields[0] in {"1", "2", "3"}
+        if path == CALLS:
+            return fields[3] in calls
+        if path == OTHER_FIGURES:
+            return fields[0] not in first
+        return path not in {*READS.values(), INK_READS} or "\t".join(fields[:4]) in read
+
+    header, *lines = text.splitlines(keepends=True)
+    return "".join((header, *filter(is_earlier, lines)))
+
+
+def test_the_lines_of_the_earlier_batches_are_unchanged() -> None:
+    held = {path: sha256(earlier_lines(path).encode()).hexdigest() for path in AT_THE_THIRD_BATCH}
+    assert held == AT_THE_THIRD_BATCH
+
+
 def test_each_cell_has_two_reads_of_each_of_the_three_models() -> None:
     names = names_read()
-    assert len(names) == 603 + 812 + 43
+    assert len(names) == 603 + 812 + 43 + 359
     for reader, path in READS.items():
         reads = load_reads(reader, (PANEL / path).read_text(encoding="utf-8"), names)
         assert isinstance(reads, tuple), reads
@@ -1141,17 +1216,19 @@ def reports_of_the_archive(checked: Sequence[CheckedEdition]) -> Reports:
     return reports
 
 
-def lines_of_the_drawn_batches() -> list[str]:
+def lines_of_the_batches(numbers: Collection[int]) -> list[str]:
     header, *lines = (PANEL / BATCH_CELLS).read_text(encoding="utf-8").splitlines()
-    return [header, *(line for line in lines if int(line.partition("\t")[0]) in BATCHES)]
+    return [header, *(line for line in lines if int(line.partition("\t")[0]) in numbers)]
 
 
 def drawn_batch_cells(
     documents: Sequence[ParsedDocument],
     reports_of: Callable[[Sequence[CheckedEdition]], Reports],
+    numbers: Collection[int],
 ) -> str:
     lines = []
-    for number, gates in BATCHES.items():
+    for number in numbers:
+        gates = BATCHES[number]
         snapshot = unread_repo(number)
         parsed = reparsed(documents, repo(), snapshot)
         checked = check_all(parsed, snapshot)
@@ -1205,8 +1282,8 @@ def test_the_score_cells_are_the_proven_cells_of_the_archive() -> None:
 @pytest.mark.enable_socket
 def test_the_batch_cells_are_the_archive_s() -> None:
     parsed = run_parse(held_deps(), repo())
-    drawn = drawn_batch_cells(parsed, reports_of_the_archive)
-    assert drawn.splitlines() == lines_of_the_drawn_batches()
+    drawn = drawn_batch_cells(parsed, reports_of_the_archive, BATCHES)
+    assert drawn.splitlines() == lines_of_the_batches(BATCHES)
     snapshot = without_unread_places(repo(), 3)
     printed = reports_of_the_archive(check_all(reparsed(parsed, repo(), snapshot), snapshot))
     third = {each.cell.name: each.other_reports for each in batch(3)}

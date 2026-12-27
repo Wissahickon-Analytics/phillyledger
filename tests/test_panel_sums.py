@@ -18,7 +18,11 @@ from tests.test_panel_batch import (
     with_the_records_of,
 )
 from tests.test_panel_reads import (
+    ART,
+    HEALTH,
+    IN_DOUBT,
     PANEL,
+    SEPTA,
     batch,
     batch_cells,
     o2_of_fy2008_q1,
@@ -306,19 +310,10 @@ def test_the_acknowledgments_files_of_the_batch_are_rebuilt_from_its_records_and
     assert ids == {ack.id for ack in written_by_the_command()}
 
 
-ART = "dept=phl_dept_art_museum"
-HEALTH = "dept=phl_dept_public_health|line=environmental_protection_services"
-SEPTA = "dept=phl_dept_public_property_septa_subsidy"
 OF_DECEMBER_18 = {
     ART: "qcmr-obligations-fy2008-q1-art-museum-projection-vs-target",
     HEALTH: "qcmr-obligations-fy2008-q1-environmental-protection-services-projection-vs-target",
     SEPTA: "qcmr-obligations-fy2008-q1-public-property-septa-subsidy-ytd-variance",
-}
-IN_DOUBT = {
-    (ART, "projection"),
-    (HEALTH, "projection"),
-    (HEALTH, "target"),
-    (SEPTA, "ytd_target"),
 }
 
 
