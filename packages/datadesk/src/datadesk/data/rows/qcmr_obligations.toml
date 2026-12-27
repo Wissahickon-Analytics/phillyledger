@@ -331,7 +331,8 @@ until = "2017-06-30"
 key = "dept=phl_dept_human_services|line=community_based_prevention_services"
 kind = "breakdown"
 parent = "dept=phl_dept_human_services"
-labels = ["Community Based Prevention Services"]
+# The scan of FY2008 Q1 prints Prevention, which OCR reads as Provention.
+labels = ["Community Based Prevention Services", "Community Based Provention Services"]
 until = "2013-06-30"
 
 [[row]]

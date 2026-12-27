@@ -16,7 +16,7 @@ from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
 from enum import IntEnum, StrEnum
-from re import compile, finditer
+from re import compile
 from typing import assert_never
 
 from checkedtables.cells import Blank
@@ -658,18 +658,14 @@ def _label_words(note: EditionNote) -> tuple[tuple[str, Box], ...]:
     if note.box is None:
         return ()
     step = (note.box.x1 - note.box.x0) / max(1, len(note.value))
-    return tuple(
-        (
-            word.group(),
-            Box(
-                note.box.x0 + step * word.start(),
-                note.box.top,
-                note.box.x0 + step * word.end(),
-                note.box.bottom,
-            ),
-        )
-        for word in finditer(r"\S+", note.value)
-    )
+    placed = []
+    at = 0
+    for word in note.value.split(" "):
+        x0 = note.box.x0 + step * at
+        box = Box(x0, note.box.top, x0 + step * len(word), note.box.bottom)
+        placed.append((word, box))
+        at += len(word) + 1
+    return tuple(placed)
 
 
 def misplaced_labels(

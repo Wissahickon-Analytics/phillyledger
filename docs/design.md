@@ -1433,6 +1433,9 @@ class NoteKind(StrEnum):
     BLANK_CELL = "blank_cell"             # a value cell the page prints blank (QPOS-Q21); printed
                                           # is the row's label_printed, value the column's name,
                                           # row its key where the label prints on more than one row
+    LABEL_UNREAD = "label_unread"         # OCR read no word of a row's label on a scan (FY2008 Q1);
+                                          # value is the label as the page prints it, box its
+                                          # place, row the key of its row, and printed is empty
 
 
 @dataclass(frozen=True, slots=True)
@@ -1442,7 +1445,8 @@ class EditionNote:
     doc_sha256: Sha256
     table: str          # the table of the file it is about (step 8, S8-A)
     page: int | None
-    printed: str        # the exact printed text the note is about; must be found or the note fails
+    printed: str        # the exact printed text the note is about; must be found or the note fails.
+                        # Empty in a LABEL_UNREAD note, for which no page is searched
     value: str          # "2014-03-31", "2009-04", "Oct-Dec 2023"; a CUTOFF note's is "YYYY-MM"
                         # with a month 01 to 12, else ValueError (step 8, S8-D, F076), and
                         # neither year 0 nor December 9999, which scope_for cannot date (S8-G);
@@ -1451,7 +1455,10 @@ class EditionNote:
     reason: str
     row: RowKey | None = None  # BH-D: the one row a BLANK_CELL note is about, which it names
                                # where its page prints the label on more than one row of the
-                               # table; a note of another kind names none (ValueError)
+                               # table; a LABEL_UNREAD note always names its row, and a note of
+                               # another kind names none (ValueError)
+    box: Box | None = None     # the place of a LABEL_UNREAD note's label, which it always names;
+                               # a note of another kind names none (ValueError)
 
 
 class Turn(IntEnum):                 # the clockwise turn that sets a page with no glyph upright,
@@ -2104,7 +2111,9 @@ class ReleaseRow:
     how: How | None                # derived columns only
     derived_from: str | None       # derived columns: the operand columns joined by ",", "adopted_total,actual_total"
     value: Decimal | None          # printed x scale, exact in a context the function owns; None unless the cell is an Amount
-    printed: str | None            # verbatim cell text; None for a blank cell (step 7, S7-E)
+    printed: str | None            # verbatim cell text; None for a blank cell (step 7, S7-E) and
+                                   # for a cell that OCR read no word in, whose review_id names
+                                   # its record
     mark_meaning: str | None       # "zero", "no_value", "not_applicable"
     unit: str
     scale: Decimal
@@ -3113,7 +3122,9 @@ def load_records(texts: Sequence[tuple[str, str]], index: ArchiveIndex,
     # PanelReading refuses as records_bad_value (section 16.6). BH-D reads a note's row, which
     # a note names as the text of a RowKey and omits where it names none, and refuses as
     # records_bad_value a row that RowKey.parse refuses and a row on a note of another kind than
-    # BLANK_CELL. Step 8 (S8-A) reads the table that a note and a reading of any kind must each
+    # BLANK_CELL and LABEL_UNREAD. The rows of FY2008 Q1 read a note's box, four numbers in points
+    # as a reading's, and refuse as records_bad_value a box on a note of another kind than
+    # LABEL_UNREAD, and a LABEL_UNREAD note with no box, with no row or with a printed. Step 8 (S8-A) reads the table that a note and a reading of any kind must each
     # name, as records_missing_field refuses, and adds records_unknown_table, with the record's
     # id as its subject, for a table pages record, a note or a reading of any kind whose table
     # is not in tables. S8-D adds records_two_cutoffs, with "<sha>:<table>", for two CUTOFF
@@ -3176,6 +3187,26 @@ def reread_headers(
 def declared_run(records: Sequence[TablePages], table: str) -> tuple[PageRun | None, frozenset[str]]: ...
     # the run a TablePages record names for this table, and its id for the used set; raises
     # ValueError when two records name the table
+def unread_places(
+    doc: Document, table: str, notes: Sequence[EditionNote], readings: Sequence[CellReading]
+) -> tuple[Document, tuple[Finding, ...], frozenset[str]]: ...
+    # the file's words with a new one at each place of the table where OCR read none (Table O-2 of
+    # FY2008 Q1). Each word of a LABEL_UNREAD note's label goes in the note's box, and one word with
+    # no text in the box of each record whose seen is empty. A new word takes the next free index of
+    # its page and an OCR confidence of 0. A place stands only on a scanned page, and only when its
+    # box, grown by one point, holds the middle of no word that OCR read. Any other adds no word
+    # and is a BLOCK unread_place_unproven finding with the subject "<sha8>:<record id>". The ids
+    # are of every note read, so a refused one is no unused_record. The kit reads a word with no
+    # text as Unreadable, so the record of the same box is the cell's and gives it no value
+def misplaced_labels(
+    doc: Document, tables: Sequence[Table], notes: Sequence[EditionNote]
+) -> tuple[Finding, ...]: ...
+    # a BLOCK label_note_unproven finding for each LABEL_UNREAD note whose words in doc are not
+    # the whole label of the row that its row names
+def lane_box(page: CutPage, row: Row, column: str) -> Box | None: ...
+    # the column's lane across the row's line on the page, or None when the page binds no lane to
+    # the column. The release rows give it to a blank cell, and the panel to a cell of a row in
+    # part unread
 def blank_cells(
     table: Table, notes: Sequence[EditionNote]
 ) -> tuple[tuple[Finding, ...], frozenset[str]]: ...
@@ -3384,7 +3415,8 @@ def parse_context(job: ParseJob, repo: RepoSnapshot) -> ParseContext: ...
     # (step 8, S8-A)
 def run_parse_job(job: ParseJob, doc: Document, ctx: ParseContext) -> ParsedDocument: ...
     # ValueError unless the document, the job and the context are of one file (F064), then
-    # TABLES lookup and entry.parse. The FY2007 piece (decision 43) adds compare_keys on the job,
+    # unread_places, TABLES lookup and entry.parse on the document with the new words, which the
+    # ParsedDocument holds, and misplaced_labels on the tables. Their findings join the result's. The FY2007 piece (decision 43) adds compare_keys on the job,
     # a compare document, compare_sources on each compared page with its findings joining the
     # result, and readings that settle a disagreement counted as used
 
@@ -3941,7 +3973,12 @@ class DatasetEntry:
                                        # <n>." and "Rows whose value a named reader gave in place
                                        # of the scan's words, where each sum that reads the cell
                                        # holds with either, so printed holds those words, reading
-                                       # is untested and review_id names the record: <n>." Then the
+                                       # is untested and review_id names the record: <n>." A row of
+                                       # a cell where OCR read no word is in no count of the first
+                                       # two, which its review_id and its null printed tell. A note
+                                       # of its own counts it: "Rows of a cell where OCR read no
+                                       # word, so printed is null and review_id names the record
+                                       # that reads the cell or leaves it with no value: <n>." Then the
                                        # notes of the panel's rows (decision 52), and last one that
                                        # names each failing sum that reads an uncertain row, with
                                        # its residual (decision 57)
@@ -6463,6 +6500,8 @@ failed effect, a bug or the operator's stop, a `KeyboardInterrupt`.
 | A value cell of a printed column with no word | `Finding` (BLOCK) `blank_cell` | the Build agent looks at the page and writes a `BLANK_CELL` note when the page prints the cell blank (QPOS-Q21, 68-2) |
 | Stale or refused reading (the text in its box changed, or the reading breaks section 16.2) | `Finding` (BLOCK) `stale_reading` or `reading_refused`; a cell under the floor stays `Unreadable` | the Build agent reads the crop again |
 | A `HEADER_MISREAD` note that no other page of its run proves, or whose own page is no scan that reads its words once in its header (section 3.2) | `Finding` (BLOCK) `header_note_unproven` | the Build agent looks at the page and fixes or removes the note |
+| A `LABEL_UNREAD` note, or a record that saw no word, whose box is on no scanned page or holds a word that OCR read (section 3.2) | `Finding` (BLOCK) `unread_place_unproven` | the Build agent looks at the page and fixes or removes the record |
+| A `LABEL_UNREAD` note whose words are not the whole label of the row it names | `Finding` (BLOCK) `label_note_unproven` | the Build agent looks at the page and fixes the note's box or its row |
 | Two word sources disagree on a digit | `Finding` (BLOCK) `source_disagreement` | a `ReviewedReading` on the primary source |
 | A corrected cell that is the total of a failure, that a `MISSING_TOTAL` reads, or that a `WARN` failure reads as a part with no exact proof; or one that changes a digit, or keeps its digits in a column that declares no decimals, and that no passing check of its own proves (section 16.4) | `Finding` (BLOCK) `unproven_correction`, before any acknowledgment is matched (decisions 36, 42 and 49) | the owner reads the crop again |
 | An untested cell that no sum reads, that a failure, an acknowledged one too, or a result with no value reads, that an exact sum reads, that a sum tells from the value OCR read, or that shares one sum with two others (section 16.5) | `Finding` (BLOCK) `refused_untested_reading`, before any acknowledgment is matched (decision 51) | the owner reads the crop again: a sum that tells the two values apart asks for a correction |
