@@ -40,8 +40,8 @@ from tests.test_qcmr_names import CASH, FY2008_Q1, document_of, repo
 from tests.test_registry_data import REPO, versions
 
 from checkedtables.cells import Amount, Reading
-from checkedtables.kinds import Grade
-from checkedtables.records import PanelReading
+from checkedtables.kinds import Grade, SourceKind
+from checkedtables.records import PanelReading, ReviewedReading
 from checkedtables.refs import Box
 from checkedtables.words import Document
 from datadesk.core.checks.run import CheckedEdition, check_all
@@ -729,7 +729,18 @@ def test_the_owner_s_reading_of_the_cell_that_is_read_again_is_kept(
         "157440",
         "167,440",
     )
-    (build,) = (each for each in readings_of(unread_repo(3)) if each.id == ZONING_RECORD)
+    build = ReviewedReading(
+        ZONING_RECORD,
+        ZONING.doc_sha256,
+        "qcmr_obligations",
+        21,
+        Box(345.06, 473.81, 367.25, 479.94),
+        SourceKind.OCR,
+        "167,440",
+        "167,440",
+        "The crop prints 167,440, as Textract read.",
+    )
+    assert [each for each in readings_of(unread_repo(3)) if each.id == ZONING_RECORD] == [build]
     signed = replace(build, **his)
     after = loads(
         decide_command(NO_STORE, with_records(repo(), {ZONING_RECORD: signed}), root_at_batch_3)

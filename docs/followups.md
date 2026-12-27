@@ -1464,11 +1464,16 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     edition to June 30, 2017, and it belongs to one file. Page 20 of FY2008 Q2 prints `Welfare`, and
     OCR read `Wellare` there and on no other page of Table O-2. As an edition label of that file, as
     `Provention` is of FY2008 Q1, it could bind no row of another report.
-  - The reads of Table O-2 of FY2008 Q1 are not on `main`. The branch `fy2008-q1-o2/c-batch` holds
-    them at `b5f5255`: batch 4 drawn, 360 cells, and 2,154 reads of 359 of them in 114 calls, with no
-    record. The owner left the table unpublished (decision 59). Keep the branch, so that no one pays
-    for those reads again. Whoever takes the table up starts from three facts. Six rows pass the bound
-    of `choose_together`, and Public Property has 1,980,991,584 combinations. A count of the failing
-    sums by parts gave the answer of the code on batches 2 and 3 and on two of the six rows, and it is
-    a change for him to approve. And in 15 of the 21 row equations of the shaded rows no combination
-    of the reads adds up, so a new read needs a clearer image first.
+  - The reads of batch 4, Table O-2 of FY2008 Q1, are not on `main`. The branch
+    `fy2008-q1-o2/c-batch` holds them at `b5f5255`: batch 4 drawn, 360 cells, and 2,154 reads of 359
+    of them in 114 calls, with no record. The owner left the table unpublished (decision 59). Keep
+    the branch, so that no one pays for those reads again. The next scanned piece takes the same
+    numbers, batch 4 and calls from b79, since `main` ends at batch 3 and call b78. The branch's
+    calls are b79 to b97, so the two cannot be merged as they are. Whoever takes the table up starts
+    from three facts. Six rows pass the bound of `choose_together`, and Public Property has
+    1,980,991,584 combinations. A count of the failing sums by parts gave the answer of the code on
+    batches 2 and 3 and on two of the six rows, and it is a change for him to approve. And in 15 of
+    the 21 row equations of the shaded rows no combination of the reads adds up, so a new read needs
+    a clearer image first.
+  - The note in `docs/plan-notes.md` on a second classifier and one read of each model is answered.
+    "The two changes" of `docs/plans/fy2008-q1-o2.md` leaves out both.
