@@ -26,7 +26,7 @@ from checkedtables.words import Page, Word
 from datadesk.core.catalog import DatasetSpec
 from datadesk.core.checks.run import CheckedEdition, check_all, unpinned_cells
 from datadesk.core.context import Parsed, ParsedDocument, RepoSnapshot
-from datadesk.core.domain import DocumentVersion
+from datadesk.core.domain import ArchiveIndex, DocumentVersion
 from datadesk.core.ocr import OcrPage, ocr_pages
 from datadesk.core.panel.reads import (
     RUNS,
@@ -149,6 +149,12 @@ _TOLD_OF = frozenset(
 _DECIDED_WITH = MappingProxyType({3: 2, 5: 4})
 _UNREAD_FROM = MappingProxyType(
     {Sha256("7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"): 4}
+)
+_ARCHIVED_FROM = MappingProxyType(
+    {
+        Sha256("0982cbda9888f79abd22049590eef307fa39cba8606cfe710a9cfeee55e559ab"): 4,
+        Sha256("da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"): 4,
+    }
 )
 
 
@@ -289,8 +295,8 @@ def before_the_panel(repo: RepoSnapshot, cells: Sequence[BatchCell], batch: int)
     record of the cell is gone, a null reading that the batch brought included. A person's record of
     the cell of `is_read_again` stays, since the panel no longer reads it. Gone too are the
     acknowledgments that ``datadesk panel sums`` wrote for a file with such a cell, since it writes
-    them from the values of the batch, and the unread places that came after the batch
-    (`without_unread_places`).
+    them from the values of the batch, and what the checkout gained after the batch
+    (`without_later_additions`).
 
     A cell that takes its value from a record is no rule cell, and its word is no clear word. So
     from the checkout as it stands, the records of a batch would change what the readers of that
@@ -308,23 +314,29 @@ def before_the_panel(repo: RepoSnapshot, cells: Sequence[BatchCell], batch: int)
         for file in repo.acks
         if (kept := tuple(ack for ack in file.acknowledgments if not _follows(ack, scans)))
     )
-    return without_unread_places(replace(repo, records=RepoRecords(files), acks=acks), batch + 1)
+    return without_later_additions(replace(repo, records=RepoRecords(files), acks=acks), batch + 1)
 
 
-def without_unread_places(repo: RepoSnapshot, batch: int) -> RepoSnapshot:
-    """Return the checkout without the unread places of each file that a batch was drawn before.
+def without_later_additions(repo: RepoSnapshot, batch: int) -> RepoSnapshot:
+    """Return the checkout without the unread places and the files that a batch was drawn before.
 
     An unread place is a LABEL_UNREAD note, or a record that saw no word (`unread_places`). The rows
     that they bind in Table O-2 of FY2008 Q1 give the classifier other known digits of that report
     and the cells of FY2008 Q2 another report that prints their figure. So they are left out of
     `_UNREAD_FROM`'s files for each batch before the one it names, the first drawn with them.
 
+    The two reports of 2006 print actuals of FY2005 and FY2006 that FY2008 repeats, and their proven
+    cells would enter the score's sample. So the index leaves out each file of `_ARCHIVED_FROM` for
+    each batch before the one it names, the first drawn with the file in the archive.
+
     Parameters
     ----------
     batch : int
-        The number of the batch. The places of a file stay when its first batch with them is an
-        earlier one.
+        The number of the batch. The places of a file, or the file, stay when the first batch with
+        them is an earlier one.
     """
+    late = {sha for sha, first in _ARCHIVED_FROM.items() if first >= batch}
+    index = ArchiveIndex(tuple(each for each in repo.index.versions if each.sha256 not in late))
     gone = {sha for sha, first in _UNREAD_FROM.items() if first >= batch}
     files = tuple(
         replace(
@@ -342,7 +354,7 @@ def without_unread_places(repo: RepoSnapshot, batch: int) -> RepoSnapshot:
         )
         for file in repo.records.files
     )
-    return replace(repo, records=RepoRecords(files))
+    return replace(repo, index=index, records=RepoRecords(files))
 
 
 def _follows(ack: Acknowledgment, scans: frozenset[Sha256]) -> bool:

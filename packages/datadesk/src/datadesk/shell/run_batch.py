@@ -29,7 +29,7 @@ from datadesk.core.panel.cells import (
     panel_scans,
     record_reads,
     scanned_cells,
-    without_unread_places,
+    without_later_additions,
 )
 from datadesk.core.panel.page import PageEdition, batch_page, other_figures
 from datadesk.core.panel.reads import (
@@ -216,10 +216,10 @@ def page_command(deps: Deps, repo: RepoSnapshot, root: Path) -> str:
 def piece_repo(repo: RepoSnapshot, cells: Sequence[BatchCell]) -> RepoSnapshot:
     """Return the checkout that the page and the figures of the last piece of `cells` come from.
 
-    It leaves out the unread places of a file until a batch is drawn with them
-    (`without_unread_places`). The rows that they bind add a report of the piece's figures.
+    It leaves out the unread places of a file, and a file archived after the piece, until a batch is
+    drawn with them (`without_later_additions`). Each adds a report of the piece's figures.
     """
-    return without_unread_places(repo, max(each.batch for each in cells) + 1)
+    return without_later_additions(repo, max(each.batch for each in cells) + 1)
 
 
 def piece_page(
