@@ -1,6 +1,5 @@
 from dataclasses import replace
 from functools import cache
-from re import findall
 
 import pytest
 from packages.datadesk.tests.core.editions import repo
@@ -38,7 +37,31 @@ WORD_FIXTURES = {
     for pages in tables.values()
     for page in pages
 }
-TITLES = {O2: "TABLEO2", O3: "TABLEO3", P1: "TABLEP1"}
+TITLES = {
+    O2: (
+        "TABLE O-2",
+        "QUARTERLY CITY MANAGER'S REPORT",
+        "DEPARTMENTAL OBLIGATIONS SUMMARY",
+        "GENERAL FUND",
+    ),
+    O3: (
+        "TABLE O-3",
+        "QUARTERLY CITY MANAGERS REPORT",
+        "PERSONAL SERVICES SUMMARY",
+        "GENERAL FUND",
+    ),
+    P1: (
+        "TABLE P - 1",
+        "QUARTERLY CITY MANAGERS REPORT",
+        "DEPARTMENTAL FULL TIME POSITIONS SUMMARY",
+        "GENERAL FUND",
+    ),
+}
+OCR_READS_P1_AS = {
+    (SEPTEMBER, 40): "TABLE P-1",
+    (DECEMBER, 46): "TABLE P-1",
+    (DECEMBER, 47): "TABLE P 1",
+}
 ENDING = {SEPTEMBER: "SEPTEMBER 30, 2006", DECEMBER: "DECEMBER 31, 2006"}
 CUTOFFS = {SEPTEMBER: "Actuals through September 30", DECEMBER: "Actuals through December 31"}
 ERAS = {
@@ -114,17 +137,21 @@ def test_fy2007_records_declare_their_pages() -> None:
 
 def test_fy2007_pages_print_their_titles() -> None:
     for edition in PAGES:
-        for table, printed in TITLES.items():
+        for table, (name, *lines) in TITLES.items():
             for number in PAGES[edition][table]:
-                title, *lines = printed_lines(edition, number)[:5]
-                assert "".join(findall(r"\w", title)) == printed, (edition, number)
-                assert lines[-1] == f"FOR THE PERIOD ENDING {ENDING[edition]}", (edition, number)
+                assert printed_lines(edition, number)[:5] == [
+                    OCR_READS_P1_AS.get((edition, number), name),
+                    *lines,
+                    f"FOR THE PERIOD ENDING {ENDING[edition]}",
+                ], (edition, number)
         one, two = PAGES[edition][BALANCES]
-        assert printed_lines(edition, one)[1:3] == [
+        assert printed_lines(edition, one)[:3] == [
+            "CASH FLOW PROJECTIONS OFFICE OF THE DIRECTOR OF FINANCE",
             "EQUITY IN CON CASH GENERAL FUND 2007",
             CUTOFFS[edition],
         ]
-        assert printed_lines(edition, two)[1:3] == [
+        assert printed_lines(edition, two)[:3] == [
+            "OFFICE OF THE DIRECTOR OF FINANCE",
             "CASHFLOW PROJECTIONS",
             "Consolidated Cash-All Funds-FY2007",
         ]
@@ -140,7 +167,9 @@ def test_fy2007_eras_are_chosen_by_captions(edition: str) -> None:
     for table, captions, code, told in (
         (O2, ("TO", "DATE"), "era_out_of_range", "era year_end covers 2011-04-01 to now"),
         (O3, ("TO", "DATE"), "era_out_of_range", "era year_end covers 2011-04-01 to now"),
+        (REVENUE, ("(Over)",), "era_out_of_range", "era middle covers 2010-07-01 to 2016-06-30"),
         (EXPENSE, ("Mergers",), "era_not_found", "the header prints no era's whole signature"),
+        (LIFECYCLE, ("Mergers",), "lane_unclaimed", "no column's caption is over"),
     ):
         result = parse(table, without(document(edition, table), *captions))
         assert isinstance(result, Failed), table
