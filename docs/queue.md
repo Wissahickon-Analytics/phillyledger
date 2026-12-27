@@ -16,6 +16,9 @@ The plan of piece 5 cuts it in two by the print of the scans, so that the two cl
 2006 are released before the two worn reports of 2007 are read (`docs/plans/fy2007.md`, "The
 cut"). Piece 5b is the second half.
 
+The owner added piece 5a on December 27, 2026, right after the reports of 2006. His yes covers saving
+the report to the archive bucket, its private release and its merge once it passes.
+
 | # | Piece | Plan | State |
 |---|---|---|---|
 | 1 | Table O-3 of FY2008 Q1: the 45 blank cells he signed | `docs/plans/fy2008-q1-o3-cells.md` | landed, release `2026.12.25` |
@@ -23,7 +26,8 @@ cut"). Piece 5b is the second half.
 | 3 | Tables O-2 and O-3 of FY2008 Q2: the headings that OCR misread and every number that the panel reads | `docs/plans/panel-fy2008.md` | landed, release `2026.12.27`, pull requests 128, 129 and 131 |
 | 4 | Table O-2 of FY2008 Q1, the last gate that decision 48 holds: the six shaded rows that do not bind, the 50 shaded cells that OCR read no word in, eight of them in `Information Mayors Office`, and the 351 cells for the panel | `docs/plans/fy2008-q1-o2.md` | landed with no release, pull request 132. The table stays unpublished (decision 59) |
 | 5 | The FY2007 reports (decision 43): the four files, the forms, and the tables of the two reports of 2006 | `docs/plans/fy2007.md` | planned |
-| 5b | The tables of the two reports of 2007, and the comparison of two word sources that decision 43 moved here | `docs/plans/fy2007.md` | planned, after piece 5 |
+| 5a | The report for September 30, 2026 (FY2027 Q1), whose fonts carry no Unicode map (QPOS-Q38): a map of its glyphs, its four tables and the rows of Table O-2 that changed | `docs/plans/fy2027-q1.md`, not written | not started |
+| 5b | The tables of the two reports of 2007, and the comparison of two word sources that decision 43 moved here | `docs/plans/fy2007.md` | planned, after piece 5a |
 | 6 | Step 9, monthly City and School collections | `docs/plans/step-09.md`, not written | not started |
 | 7 | Step 10 | `docs/plans/step-10.md`, not written | not started |
 | 8 | Step 11 | `docs/plans/step-11.md`, not written | one of its four tables is released |
