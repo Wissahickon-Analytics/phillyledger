@@ -27,6 +27,7 @@ from tests.test_panel_reads import (
     o2_of_fy2008_q1,
     readings_of,
     unread_checked,
+    with_records,
 )
 from tests.test_positions_checks import checked_76
 from tests.test_positions_release_plan import (
@@ -52,6 +53,7 @@ from tests.test_qcmr_names import (
 
 from checkedtables.cells import Reading
 from checkedtables.checks.acks import Gate
+from checkedtables.kinds import Grade
 from checkedtables.records import PanelReading
 from datadesk.core.checks.run import CheckedEdition, check_all
 from datadesk.core.panel.cells import record_reads
@@ -347,8 +349,15 @@ def test_a_panel_row_under_a_made_up_table_instance_matches_no_record() -> None:
 
 
 @cache
-def shaded_rows_read() -> ReleasePlanned:
-    _, snapshot = made_up_fourth_batch()
+def shaded_rows_read(proven: str = "") -> ReleasePlanned:
+    cells, decided = made_up_fourth_batch()
+    of_the_row = [each.cell for each in cells if each.cell.name.row_key == proven]
+    regraded = {
+        each.id: replace(each, grade=Grade.PROVEN)
+        for each in readings_of(decided)
+        if isinstance(each, PanelReading) and any(record_reads(each, cell) for cell in of_the_row)
+    }
+    snapshot = with_records(decided, regraded)
     edition = o2_of_fy2008_q1(snapshot)
     passing = replace(edition, gate=Gate((), (), (), (), (), (), ()))
     held = panel()
@@ -400,12 +409,27 @@ UNDER_A_SHADE = (
 
 
 def test_the_uncertain_note_names_the_rows_read_under_a_shade() -> None:
-    (dataset,) = manifest_of(shaded_rows_read()).datasets
-    (note,) = (each for each in dataset.notes if "panel_uncertain and" in each)
+    settled = parquet_rows(shaded_rows_read(SHADED[0]), OBLIGATIONS)
+    readings = {row.reading for row in settled if row.row_key == SHADED[0]}
+    assert readings == {Reading.PANEL_PROVEN}
     rows = "; ".join(f"{row} of {FY2008[0]}" for row in SHADED)
-    assert f"{UNDER_A_SHADE}{rows}." in note
+    for proven in ("", SHADED[0]):
+        (dataset,) = manifest_of(shaded_rows_read(proven)).datasets
+        (note,) = (each for each in dataset.notes if "panel_uncertain and" in each)
+        assert f"{UNDER_A_SHADE}{rows}." in note, proven
     for each in manifest_of(fixture_release()).datasets:
         assert not any(UNDER_A_SHADE in note for note in each.notes)
+
+
+def test_a_grade_s_note_says_printed_is_null_only_when_a_row_of_it_prints_nothing() -> None:
+    words = "so printed holds the scan's words"
+    or_null = f"{words}, or is null where OCR read none"
+    for proven, told in ((SHADED[0], or_null), ("dept=phl_dept_sheriff", words)):
+        (dataset,) = manifest_of(shaded_rows_read(proven)).datasets
+        notes = [each for each in dataset.notes if " and review_id names the record: " in each]
+        (settled, uncertain) = (each for each in notes if "reading is panel_" in each)
+        assert f"{told}, reading is panel_proven" in settled
+        assert f"{or_null}, reading is panel_uncertain" in uncertain
 
 
 def test_an_edition_whose_acknowledgment_is_taken_away_is_left_out_and_the_others_release() -> None:

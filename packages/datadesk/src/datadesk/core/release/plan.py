@@ -704,9 +704,11 @@ def _panel_notes(rows: Sequence[ReleaseRow], panel: PanelNotes | None) -> tuple[
     with no panel row gets no note.
     """
     counts = Counter(row.reading for row in rows)
+    no_word = [row for row in rows if row.printed is None and row.review_id is not None]
+    nulls = {row.reading for row in no_word}
     notes = [
-        f"{text}, so printed holds the scan's words, reading is {reading} and review_id names the"
-        f" record: {counts[reading]}."
+        f"{text}, so printed holds the scan's words{_OR_NULL if reading in nulls else ''}, reading"
+        f" is {reading} and review_id names the record: {counts[reading]}."
         for reading, text in _PANEL_NOTES.items()
         if counts[reading]
     ]
@@ -716,10 +718,7 @@ def _panel_notes(rows: Sequence[ReleaseRow], panel: PanelNotes | None) -> tuple[
     listed = "; ".join(
         f"{record} {', '.join(values) or 'none'}" for record, values in sorted(others.items())
     )
-    unread = sorted(
-        {(r.edition_id, r.row_key) for r in rows if r.printed is None and r.review_id is not None}
-        & {(row.edition_id, row.row_key) for row in uncertain}
-    )
+    unread = sorted({(row.edition_id, row.row_key) for row in no_word})
     in_part = "; ".join(f"{row} of {edition}" for edition, row in unread)
     *before, last = notes
     return (
@@ -737,6 +736,7 @@ def _panel_notes(rows: Sequence[ReleaseRow], panel: PanelNotes | None) -> tuple[
     )
 
 
+_OR_NULL = ", or is null where OCR read none"
 _IN_PART_NOTE = (
     " OCR read no word in some cell of each of these rows, and no test measures a number that the"
     " panel read in one"
