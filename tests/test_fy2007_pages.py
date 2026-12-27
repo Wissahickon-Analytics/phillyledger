@@ -10,20 +10,24 @@ from tests.test_registry_data import versions
 from checkedtables.lines import page_lines
 from checkedtables.table import Severity
 from checkedtables.words import Document
-from datadesk.core.context import Failed, Parsed, ParseResult
-from datadesk.core.parse_plan import ParseJob, parse_context
+from datadesk.core.checks.run import CheckedEdition, check_all
+from datadesk.core.context import Failed, Parsed, ParsedDocument, ParseResult
+from datadesk.core.parse_plan import ParseJob, parse_context, run_parse_job
 from datadesk.core.records import Turn
 from datadesk.core.tables.catalog import entry
 from datadesk.core.tables.qcmr_cash import BALANCES, EXPENSE, LIFECYCLE, REVENUE
 from datadesk.core.tables.qcmr_obligations import TABLE as O2
 from datadesk.core.tables.qcmr_personal_services import TABLE as O3
 from datadesk.core.tables.qcmr_positions import TABLE as P1
+from phillyledger.manifest import BlockedEdition
 
 SEPTEMBER = "qcmr:2006-09-30:none"
 DECEMBER = "qcmr:2006-12-31:none"
 FY2007 = (SEPTEMBER, DECEMBER, "qcmr:2007-03-31:none", "qcmr:2007-06-30:none")
+FY2007_BLOCKED = tuple(BlockedEdition(P1, edition) for edition in FY2007)
 PAGE_ONE = (REVENUE, EXPENSE, LIFECYCLE)
 CASH = (*PAGE_ONE, BALANCES)
+TABLES = (O2, O3, P1, *CASH)
 PAGES = {
     SEPTEMBER: {O2: (21, 22), O3: tuple(range(23, 35)), P1: (39, 40), BALANCES: (70, 71)},
     DECEMBER: {O2: (25, 26), O3: tuple(range(27, 39)), P1: (46, 47), BALANCES: (86, 87)},
@@ -54,6 +58,19 @@ def parse(table: str, doc: Document) -> ParseResult:
 @cache
 def parsed(edition: str, table: str) -> ParseResult:
     return parse(table, document(edition, table))
+
+
+def read_as_the_run_does(edition: str, table: str) -> ParsedDocument:
+    job = ParseJob(versions()[edition].sha256, table, ())
+    doc = document(edition, table) if edition in PAGES else Document(job.doc_sha256, ())
+    return run_parse_job(job, doc, parse_context(job, repo()))
+
+
+@cache
+def checked_fy2007() -> tuple[CheckedEdition, ...]:
+    documents = [read_as_the_run_does(edition, table) for edition in FY2007 for table in TABLES]
+    every = check_all(documents, repo())
+    return tuple(each for each in every if each.version.edition.id() in FY2007)
 
 
 def without(doc: Document, *texts: str) -> Document:
@@ -162,3 +179,18 @@ def test_cash_title_year_reads_both_forms(
         assert [(f.severity, f.message) for f in found] == [
             (Severity.BLOCK, message) for message in told
         ], table
+
+
+def test_the_reports_of_2007_release_no_row() -> None:
+    stopped = {
+        (each.version.edition.id(), each.dataset): {f.code for f in each.gate.findings}
+        for each in checked_fy2007()
+        if each.version.edition.id() not in PAGES and not each.gate.passed
+    }
+    datasets = (O2, O3, P1, "qcmr_cash")
+    assert stopped == {
+        (edition, dataset): {"parse_failed", "table_not_found", "unused_record"}
+        for edition in FY2007
+        if edition not in PAGES
+        for dataset in datasets
+    }

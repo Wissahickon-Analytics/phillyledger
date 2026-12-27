@@ -437,7 +437,7 @@ def with_expense_captions_changed(page: Page, change: str) -> Page:
             return without(page, lambda word: word == vouchers)
 
 
-LEGACY_SPAN = "2007-07-01 to 2010-06-30"
+LEGACY_SPAN = "2006-07-01 to 2010-06-30"
 
 
 @pytest.mark.parametrize("change", ["prints_mergers", "no_vouchers"])
@@ -447,7 +447,7 @@ def test_the_expense_grid_follows_its_own_captions_alone(change: str) -> None:
         page, page_two = pages_of(BY_EDITION[edition])
         changed = with_expense_captions_changed(page, change)
         doc = Document(versions()[edition].sha256, (changed, page_two))
-        # The balance lines print under the expense captions, and their era of FY2008 to
+        # The balance lines print under the expense captions, and their era of FY2007 to
         # FY2010 is told by Mergers there too (shape 11).
         moved = (EXPENSE, LIFECYCLE) if change == "prints_mergers" else (EXPENSE,)
         for table in moved:
@@ -1103,7 +1103,7 @@ def test_each_scan_takes_its_cash_eras_from_its_captions() -> None:
     june, september = edition_of("2010-06-30"), edition_of("2010-09-30")
     for edition, donor, era, span in (
         (june, september, "middle", "2010-07-01 to 2016-06-30, not 2010-06-30"),
-        (september, june, "legacy", "2007-07-01 to 2010-06-30, not 2010-09-30"),
+        (september, june, "legacy", f"{LEGACY_SPAN}, not 2010-09-30"),
     ):
         doc = with_scan_revenue_captions_of(edition, donor)
         result = parse(REVENUE, doc, context(edition, REVENUE))

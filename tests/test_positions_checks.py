@@ -11,6 +11,8 @@ import pytest
 from packages.datadesk.tests.core.editions import checked_of
 from packages.datadesk.tests.fixtures.p1 import ALL_RUNS, OLDER_RUNS, RUNS, SCAN_RUNS, TEXT_RUNS
 from tests.test_archive_inventory import SCAN_PAGES, p1_pages
+from tests.test_fy2007_pages import FY2007, read_as_the_run_does
+from tests.test_fy2007_pages import PAGES as PAGES_OF_2006
 from tests.test_qcmr_positions import (
     BY_EDITION,
     context,
@@ -421,7 +423,7 @@ def test_every_record_of_the_scans_is_used_and_the_gates_of_all_26_scans_pass() 
 
 
 @cache
-def checked_76() -> dict[str, CheckedEdition]:
+def checked_80() -> dict[str, CheckedEdition]:
     checked = check_all([parsed_document(run.edition) for run in ALL_RUNS], repo())
     return {each.version.edition.id(): each for each in checked if each.dataset == "qcmr_positions"}
 
@@ -494,7 +496,7 @@ def parts_of(failure: Result) -> tuple[str, ...] | tuple[int, str]:
 
 
 def test_ten_known_residual_cells_reproduce_and_two_of_fy2008_q2_are_named_as_misreads() -> None:
-    checked = checked_76()
+    checked = checked_80()
     for (edition, column, page), expected in TEN.items():
         each = checked[edition]
         covered = dict(each.gate.covered)
@@ -918,7 +920,7 @@ def reads_of(edition: CheckedEdition, row: RowKey, column: str) -> list[Result]:
 
 
 def test_a_corrected_part_of_a_covered_fail_passes_its_gate() -> None:
-    edition = checked_76()[FY2008_Q2]
+    edition = checked_80()[FY2008_Q2]
     assert edition.gate.passed, render_text(edition.report, edition.gate)
     covered = dict(edition.gate.covered)
     table = table_in(edition.parsed[0])
@@ -1056,7 +1058,7 @@ PASSING = {
 def test_the_ten_corrections_of_fy2008_q2_are_each_read_by_a_passing_check_and_are_the_total_of_no_failure() -> (  # noqa: E501
     None
 ):
-    edition = checked_76()[FY2008_Q2]
+    edition = checked_80()[FY2008_Q2]
     table = table_in(edition.parsed[0])
     columns = [column.name for column in table.columns]
     corrected = {
@@ -1140,7 +1142,7 @@ def test_the_forty_cells_of_fy2008_q2_take_the_values_of_the_plan() -> None:
     (file,) = [file for file in repo().records.files if file.stem == Q2_STEM]
     p1 = [record for record in file.readings if record.table == TABLE]
     records = {record.id: record for record in p1}
-    table = table_in(checked_76()[FY2008_Q2].parsed[0])
+    table = table_in(checked_80()[FY2008_Q2].parsed[0])
     columns = [column.name for column in table.columns]
     lines = [(row, *cell) for row, cells in FORTY.items() for cell in cells]
     assert (len(lines), sum(line[-1] == "correction" for line in lines)) == (40, 7)
@@ -1212,7 +1214,7 @@ def cell_of(edition: CheckedEdition, row: RowKey, column: str) -> tuple[int, Cel
 
 
 def test_each_reason_of_the_forty_spells_a_passing_sum_or_the_three_other_reports() -> None:
-    checked = checked_76()
+    checked = checked_80()
     edition = checked[FY2008_Q2]
     (file,) = [file for file in repo().records.files if file.stem == Q2_STEM]
     reasons = {record.id: record.reason for record in file.readings}
@@ -1234,7 +1236,7 @@ def test_each_reason_of_the_forty_spells_a_passing_sum_or_the_three_other_report
 
 
 def test_the_four_reports_of_fy2008_agree_in_each_prior_year_and_adopted_cell_they_share() -> None:
-    checked = checked_76()
+    checked = checked_80()
     tables = [table_in(checked[edition].parsed[0]) for edition in FY2008]
     rows = set.intersection(*({row.key for row in table.rows} for table in tables))
     columns = [
@@ -1293,7 +1295,7 @@ def test_the_rest_of_the_records_file_of_fy2008_q2_is_as_it_was() -> None:
 
 
 def test_fy2008_q2_passes_its_gate_with_its_four_failures_acknowledged() -> None:
-    edition = checked_76()[FY2008_Q2]
+    edition = checked_80()[FY2008_Q2]
     assert edition.gate.passed, render_text(edition.report, edition.gate)
     held = {
         (str(result.key.row), result.key.check_id): (
@@ -1345,11 +1347,11 @@ def test_fy2008_q2_passes_its_gate_with_its_four_failures_acknowledged() -> None
     ] == []
 
 
-def test_the_gates_of_all_76_editions_pass() -> None:
-    checked = checked_76()
-    assert list(checked) == sorted(run.edition for run in ALL_RUNS)
-    assert len(checked) == 76
-    assert [edition for edition, each in checked.items() if not each.gate.passed] == []
+def test_the_gates_of_all_editions_but_the_four_of_fy2007_pass() -> None:
+    checked = checked_80()
+    assert list(checked) == [*FY2007, *sorted(run.edition for run in ALL_RUNS)]
+    assert len(checked) == 80
+    assert [e for e, each in checked.items() if not each.gate.passed] == list(FY2007)
 
 
 def test_an_acknowledgment_whose_residual_no_failure_has_stops_its_edition() -> None:
@@ -1504,6 +1506,7 @@ def test_while_the_cash_and_o2_pages_wait_p1_passes_in_the_26_and_each_wait_name
     snapshot = ParseSnapshot(repo().index, repo().records, frozenset(), "tool", archived)
     waiting = [each for each in plan_parse(snapshot).waiting if each.version.sha256 in p1]
     parsed = [parsed_document(run.edition) for run in SCAN_RUNS]
+    parsed += [read_as_the_run_does(edition, TABLE) for edition in PAGES_OF_2006]
     gates = {
         (each.dataset, each.version.edition.id()): each.gate
         for each in check_all([*parsed, *waiting], repo())
@@ -1511,12 +1514,17 @@ def test_while_the_cash_and_o2_pages_wait_p1_passes_in_the_26_and_each_wait_name
     datasets = ("qcmr_positions", "qcmr_obligations", "qcmr_cash", "qcmr_personal_services")
     for edition, scan in SCAN_PAGES.items():
         sha8 = versions()[edition].sha256[:8]
+        no_era = [
+            ("no_grid_page", f"{sha8}:{TABLE}"),
+            ("parse_failed", f"{sha8}:{TABLE}"),
+            ("unused_record", f"{sha8}:{versions()[edition].edition.stem()}_p1"),
+        ]
         found = {
             dataset: sorted((f.code, f.subject) for f in gates[dataset, edition].findings)
             for dataset in datasets
         }
         assert found == {
-            "qcmr_positions": [],
+            "qcmr_positions": no_era if edition in PAGES_OF_2006 else [],
             "qcmr_obligations": [
                 ("ocr_missing", f"{sha8}:p{scan.o3 - 2}"),
                 ("ocr_missing", f"{sha8}:p{scan.o3 - 1}"),
@@ -1529,7 +1537,7 @@ def test_while_the_cash_and_o2_pages_wait_p1_passes_in_the_26_and_each_wait_name
                 ("ocr_missing", f"{sha8}:p{number}") for number in range(scan.o3, scan.o3_last + 1)
             ],
         }, edition
-        assert gates["qcmr_positions", edition].passed, edition
+        assert gates["qcmr_positions", edition].passed is (edition not in PAGES_OF_2006), edition
 
 
 def test_a_parse_that_failed_gives_a_gate_that_does_not_pass() -> None:

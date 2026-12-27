@@ -70,6 +70,10 @@ first_period_end = 2021-09-30
 CAPTURE_URL = (
     "https://web.archive.org/web/20101001204248id_/http://www.phila.gov/pdfs/qcmr_081809.pdf"
 )
+CAPTURE_2006_URL = (
+    "https://web.archive.org/web/20101001204541id_/"
+    "http://www.phila.gov/finance/pdfs/Quarterly_City_Manag2.pdf"
+)
 CAPTURE = f"""
 [[source.capture]]
 period_end = 2009-06-30
@@ -813,7 +817,7 @@ def test_a_capture_the_catalog_names_is_fetched_from_the_saved_folder_and_indexe
     assert (root / INDEX_FILE).read_bytes() == index_after_first
 
 
-def test_the_saved_folder_gives_the_56_older_reports_once(tmp_path: Path) -> None:
+def test_the_saved_folder_gives_the_60_older_reports_once(tmp_path: Path) -> None:
     folder = os.environ.get(HELD_PDFS)
     if not folder:
         pytest.skip(f"set {HELD_PDFS} to the saved folder of the City's QCMR reports")
@@ -828,27 +832,29 @@ def test_the_saved_folder_gives_the_56_older_reports_once(tmp_path: Path) -> Non
     root = checkout(tmp_path / "checkout", render_index(ArchiveIndex(newer)), catalog)
     records = sorted((root / RECORDS_PATH / "qcmr").glob("*.toml"))
     scans = [path for path in records if "word_source" in tomllib.loads(path.read_text())]
-    assert len(scans) == 26
+    assert len(scans) == 30
     store = DictStore()
     deps = Deps(SavedHttp(Path(folder)), store, PdfPlumberReader(), DictCache(), None, None)
 
     first = fetch_command(deps, root, "qcmr", date(2026, 12, 5))
     added = first.plan.index_add
-    assert len(added) == 56
+    assert len(added) == 60
     assert sorted(v.edition.period.end for v in added) == [
         date(year, month, day)
-        for year in range(2007, 2022)
+        for year in range(2006, 2022)
         for month, day in ((3, 31), (6, 30), (9, 30), (12, 31))
-        if date(2007, 9, 30) <= date(year, month, day) <= date(2021, 6, 30)
+        if date(2006, 9, 30) <= date(year, month, day) <= date(2021, 6, 30)
     ]
     assert [committed.by_sha(v.sha256) for v in added] == list(added)
-    assert len(store.objects) == 56
+    assert len(store.objects) == 60
     unread = sorted(v.edition.stem() for v in added if v.printed_period is None)
     assert unread == [path.stem for path in scans]
-    (wayback,) = [v for v in added if v.via is Via.WAYBACK]
-    assert (wayback.edition.id(), wayback.urls) == ("qcmr:2009-06-30:none", (CAPTURE_URL,))
+    assert {v.edition.id(): v.urls for v in added if v.via is Via.WAYBACK} == {
+        "qcmr:2006-09-30:none": (CAPTURE_2006_URL,),
+        "qcmr:2009-06-30:none": (CAPTURE_URL,),
+    }
     index_after_first = (root / INDEX_FILE).read_bytes()
-    assert len(parse_index(index_after_first.decode()).versions) == 76
+    assert len(parse_index(index_after_first.decode()).versions) == 80
 
     puts = list(store.puts)
     second = fetch_command(deps, root, "qcmr", date(2026, 12, 5))

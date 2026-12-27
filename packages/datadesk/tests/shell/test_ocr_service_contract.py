@@ -83,7 +83,8 @@ def test_the_approved_run_reads_the_first_page_of_table_p1_whose_response_is_pai
     page = first_declared_page(repo)
     version = repo.index.by_sha(page.doc_sha256)
     assert version is not None
-    assert (version.edition.id(), page.number, page.turn) == ("qcmr:2007-09-30:none", 40, Turn.NONE)
+    assert version.edition.id() == "qcmr:2006-09-30:none"
+    assert (page.number, page.turn) == (39, Turn.QUARTER)
 
 
 def test_a_declared_page_is_asked_for_once_and_its_envelope_reads_back_upright(

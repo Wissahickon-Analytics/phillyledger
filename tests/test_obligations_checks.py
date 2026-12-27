@@ -191,7 +191,7 @@ def test_the_scans_of_table_o2_are_withheld_by_name_until_their_pages_are_read()
     assert (spec.tables, spec.withheld) == ((TABLE,), ())
     every = check_all([parsed_document(run.edition) for run in RUNS], repo())
     scans = [each for each in every if each.dataset == DATASET and not each.parsed]
-    assert len(scans) == 26
+    assert len(scans) == 30
     assert {each.version.edition.period.end.isoformat() for each in scans} == {
         version.edition.period.end.isoformat()
         for version in repo().index.versions

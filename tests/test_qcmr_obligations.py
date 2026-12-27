@@ -13,6 +13,8 @@ from packages.checkedtables.tests.ink import misplaced
 from packages.datadesk.tests.fixtures.o2 import RUNS, O2Run
 from packages.datadesk.tests.fixtures.scans import RUNS as SCANS
 from packages.datadesk.tests.fixtures.scans import ScanRun
+from tests.test_fy2007_pages import PAGES as PAGES_OF_2006
+from tests.test_fy2007_pages import parsed as parsed_of_2006
 from tests.test_p1_pages import fixture_page
 from tests.test_registry_data import versions
 from tests.test_table_catalog import declared_rows, scopes
@@ -251,7 +253,7 @@ def test_the_nine_columns_of_table_o2_have_nine_descriptions() -> None:
                 cells = [measure_for(measures, key, column) for column in columns]
                 assert len({description(spec.meaning) for spec in cells}) == len(columns), key
             seen[era.name] = seen.get(era.name, 0) + 1
-    assert seen == {"nine": 3 * 76, "year_end": 3 * 61}
+    assert seen == {"nine": 3 * 80, "year_end": 3 * 61}
 
 
 def test_the_captions_choose_the_form_of_table_o2() -> None:
@@ -426,7 +428,7 @@ def test_table_o2_of_fy2008_q1_binds_its_101_rows() -> None:
 
 def test_the_ocr_spelling_of_prevention_is_a_label_of_fy2008_q1_and_of_no_other_edition() -> None:
     qcmr = [name for name, version in versions().items() if version.edition.series == "qcmr"]
-    assert len(qcmr) == 76
+    assert len(qcmr) == 80
     spelling = "Community Based Provention Services"
     assert [
         name
@@ -711,6 +713,7 @@ def test_each_edition_alias_of_table_o2_holds_in_the_editions_that_print_it_alon
         "Board of L & Review": {"2011-03-31"},
         "Legal Services ici. Defender Association": {"2007-09-30", "2008-12-31"},
         "Off. of Behavioral Hith./Mental Retard. Svcs.": {
+            "2006-12-31",
             "2007-09-30",
             *(f"{year}-{end}" for year in (2008, 2009, 2010) for end in QUARTER_ENDS),
             "2011-03-31",
@@ -734,6 +737,11 @@ def test_each_edition_alias_of_table_o2_holds_in_the_editions_that_print_it_alon
     printed = {run.edition: table_of(run.edition).rows for run in RUNS} | {
         run.edition: scan_table(run).rows for run in SCANS
     }
+    for edition in PAGES_OF_2006:
+        result = parsed_of_2006(edition, TABLE)
+        assert isinstance(result, Parsed), edition
+        (table,) = result.tables
+        printed[edition] = table.rows
     for label, ends in held.items():
         years = {context(edition_of(end)).fiscal_year for end in ends}
         printing = {
