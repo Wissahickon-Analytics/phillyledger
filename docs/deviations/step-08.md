@@ -2291,6 +2291,16 @@ thresholds and the numbered clauses of section 16.6 are as they were.
      Board's cell stays through a decision. The plan lets the record be `None`. No caller has none, so
      the type does not allow it. Section 16.6.
 
+225. **The lane of entry 218 is drawn in at the left alone.** The first draw of batch 4 drew it in at
+     each side, and the numbers of a column end at the right side of its lane. Measured against the
+     same column in the rows beside it, 34 of the 63 cells lost part of the last digit, by 1.0 point
+     at most, and 10 more lost part of a closing parenthesis. A reader sees that part in gray, and
+     the prompt says not to read gray. No model had read that draw, and the batch was drawn again.
+     Two lanes still share no side, and a test holds that a record on each of the 63 boxes reads its
+     own cell and no other. The boxes of the null readings are as they were. A box still holds a
+     strip of the row above in 43 cells, by 2.3 points at most, and of the row below in 10. The
+     strips stay, since the number's own row fills the box. Section 16.6.
+
 ### The proposed corrections, and the null readings that name a number
 
 Pull requests 112 and 113 propose 51 values. Each of the 51 cells held a null reading at

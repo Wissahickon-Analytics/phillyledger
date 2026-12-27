@@ -8403,8 +8403,9 @@ such a table, and the code around the rule does five things.
   no value, so its value comes from the models alone. A cell that a `BLANK_CELL` note names holds no
   word and stays out.
 - **A reader sees the lane of each cell of such a row**, across the row's line and drawn in by one
-  point at each side, with any word of the cell in it. OCR read fragments of 13 of the 63 cells, and
-  the box of a fragment shows a part of the number.
+  point at the left, with any word of the cell in it. The right side stays whole, since the numbers
+  of a column end there. OCR read fragments of 13 of the 63 cells, and the box of a fragment shows a
+  part of the number.
 - **The earlier batches are drawn without the unread places.** With them, one vote in `ink.tsv` and
   the reports of four cells of batch 2 change. `_UNREAD_FROM` in `core/panel/cells.py` names the
   first batch that is drawn with those of the file, batch 4, and `before_the_panel` leaves them out

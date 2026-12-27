@@ -457,7 +457,7 @@ def scanned_cells(edition: CheckedEdition) -> dict[CellAt, tuple[Cell, PanelCell
     The cells come in the order the tables print them. A reader is shown the box round a cell's
     words. OCR read no more than a part of a row with a cell that it read no word in
     (`unread_places`), so each cell of such a row is shown at its lane across the row's line, drawn
-    in by one point at each side and widened to hold the cell's own words.
+    in by one point at the left and widened to hold the cell's own words.
     """
     return {
         (table.id, row.key, column.name): (
@@ -477,14 +477,14 @@ def scanned_cells(edition: CheckedEdition) -> dict[CellAt, tuple[Cell, PanelCell
 def _unread_lane(cut: CutPages, row: Row, column: str) -> tuple[Box, ...]:
     """Return the lane of a cell of a row in part unread, drawn in, and nothing for any other row.
 
-    The box becomes that of the cell's record. Two whole lanes share a side, and a record there
-    would hold the word of the next cell too.
+    The box becomes that of the cell's record. Two whole lanes share a side, so the left one is
+    drawn in. The right one stays, since the numbers of a column end there.
     """
     if all(getattr(cell, "text", None) != "" for cell in row.cells):
         return ()
     (page,) = (each for each in cut.pages if each.number == row.page)
     lane = lane_box(page, row, column)
-    return () if lane is None else (replace(lane, x0=lane.x0 + 1, x1=lane.x1 - 1),)
+    return () if lane is None else (replace(lane, x0=lane.x0 + 1),)
 
 
 def blank_cell(cell: Cell, record: str) -> Cell:
