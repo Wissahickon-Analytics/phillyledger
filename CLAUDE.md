@@ -220,8 +220,8 @@ Step 1 creates these. Keep this list true as tooling changes.
   so an edit of one makes a page that the owner has not approved.
 - `uv run --env-file .env datadesk panel decide` prints the record of each cell of the last batch as
   the rule decides it, with those of the second batch when the last is the third and of the fourth
-  when it is the fifth, and stops on missing reads as `score` does. It exits 1 when the open
-  cells of a row with a failing sum have more than a million combinations, and names the row. It
+  when it is the fifth, and stops on missing reads as `score` does. It exits 1 when one set
+  of linked open cells of a row has more than a million combinations, and names the row. It
   writes no file, caches the words in `.cache/words` and only reads the bucket.
 - `uv run --env-file .env datadesk panel sums <folder>` works on the sums that still fail in the
   editions of the panel's last piece, once its last batch has its records. It first prints

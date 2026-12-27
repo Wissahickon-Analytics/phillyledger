@@ -4549,9 +4549,9 @@ envelope of a declared page. No image goes in git.
 the last batch, and of the second with the third: a `[[panel]]` under the id of the null reading it
 replaces, or under a new id for a cell with no record, and a null `[[reading]]` for a cell with no
 candidate and no record. A cell that has the owner's own record gets none, and the Zoning Board's
-cell of decision 57 gets none once its record is a person's (section 16.6). When the open cells of a
-row with a failing sum have more combinations than `MOST_TOGETHER`, a million, `decide` names the row
-and the count, prints no record and exits 1. Neither command writes a file.
+cell of decision 57 gets none once its record is a person's (section 16.6). When one set of
+linked open cells of a row has more combinations than `MOST_TOGETHER`, a million, `decide` names the
+row and the count, prints no record and exits 1. Neither command writes a file.
 Both parse and check every edition first, since any may print a figure of the batch, so they read
 the bucket too. Each stops and names every reader whose reads are missing.
 
@@ -7125,7 +7125,7 @@ pull request of decision 52 was built, `records.py` holds 328, `core/checks/run.
 | `shell/run_release.py` | release executor: `Released`, `StagingCorrupted`, `staged_key`, `release_key`, `run_release`, `load_previous_release` | 75 |
 | `shell/report.py` | printing findings, plans and gates: `render_gates`, `render_plan`, from step 8 `render_series`; from step 4, the crop file's `CropRow` and `read_crop_rows`, `row_line`, and the row bands and sheet that `datadesk crops` draws; from step 7, `reading_crop`, `reading_caption` and `reading_sheet` for `datadesk readings` | 140 |
 | `shell/cli.py` | `datadesk` commands on typer | 246 |
-| **total** | 95 modules | **14,244** |
+| **total** | 95 modules | **14,269** |
 
 `datadesk/data/` holds data, not code: `catalog.toml`, `rows/*.toml` (one per table),
 `registry/`, `acks/` and `records/`. It is not in the line counts.
@@ -7157,10 +7157,10 @@ code for a cell that OCR read no word in.
 |---|---:|---:|
 | `checkedtables` | 24 | 3,785 |
 | `phillyledger` | 8 | 840 |
-| `datadesk` (core 10,700, shell 3,544) | 95 | 14,244 |
-| **Grand total** | **127** | **18,869** |
+| `datadesk` (core 10,710, shell 3,559) | 95 | 14,269 |
+| **Grand total** | **127** | **18,894** |
 | QSMR, added in build step 14 | 13 | 1,290 |
-| Grand total with the QSMR | 140 | 20,159 |
+| Grand total with the QSMR | 140 | 20,184 |
 
 QSMR modules, for the last build step:
 
