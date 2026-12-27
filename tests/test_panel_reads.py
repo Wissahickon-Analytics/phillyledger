@@ -105,7 +105,11 @@ AT_THE_THIRD_BATCH = {
     "sum_check_prompt.md": "04d98cac1efd6768e6b10f2026bfacbade2fde955a9e00ddb89519f1fd096b32",
     "sum_checks.tsv": "0f91f828c99930538be482885821ba6148f821164ff749c0859642894c31528d",
 }
-PINNED = AT_THE_THIRD_BATCH
+PINNED = {
+    **AT_THE_THIRD_BATCH,
+    "batch_cells.tsv": "ad810e76b860c96463952afff8b6ebc01e2b4640f99c054de1dd28523cbfcb74",
+    "reads/ink.tsv": "dd743c630a0ce40281440bf9c035a157d874d4d23523da04c0e122b4f10b3b90",
+}
 FIRST_READS = {
     "reads/astra.tsv": "66b54aebeb1e2601d1267447f3991893178f4b570c65254e87f9190c13921023",
     "reads/ink.tsv": "5ac9ff17aa4f77828eb4f41f3eab039615f3b74e8702667bf024cb35a9df0955",
