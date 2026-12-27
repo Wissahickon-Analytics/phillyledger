@@ -116,8 +116,17 @@ _READ_AGAIN = CellName(
     "dept=phl_dept_l_and_i_zoning_board_of_adjustment",
     "ytd_actual",
 )
-_BUILDS_ID = "qcmr_2007_12_31_o2_l_and_i_zoning_board_of_adjustment_ytd_actual"
-_BUILDS_REASON = "The crop prints 167,440, as Textract read."
+_BUILDS_RECORD = ReviewedReading(
+    "qcmr_2007_12_31_o2_l_and_i_zoning_board_of_adjustment_ytd_actual",
+    _READ_AGAIN.doc_sha256,
+    "qcmr_obligations",
+    21,
+    Box(345.06, 473.81, 367.25, 479.94),
+    SourceKind.OCR,
+    "167,440",
+    "167,440",
+    "The crop prints 167,440, as Textract read.",
+)
 _TOLD_OF = frozenset(
     {
         _READ_AGAIN,
@@ -248,12 +257,9 @@ def is_read_again(cell: CellName, record: CellReading) -> bool:
     A build recorded 167,440 in it as Textract read it, and the sums that read it fail. The owner
     said yes to a second read of it by the panel (decision 57). Clause 1 of section 16.6 leaves out
     every other cell with such a record. It leaves out this one too once its record is neither the
-    build's nor the panel's, since a person gave it.
+    panel's nor the build's in every field, since a person gave it.
     """
-    return cell == _READ_AGAIN and (
-        isinstance(record, PanelReading)
-        or (record.id, record.reading, record.reason) == (_BUILDS_ID, record.seen, _BUILDS_REASON)
-    )
+    return cell == _READ_AGAIN and (isinstance(record, PanelReading) or record == _BUILDS_RECORD)
 
 
 def is_told_of(cell: CellName) -> bool:
@@ -365,7 +371,8 @@ def _undo(file: RecordsFile, undone: Mapping[PageAt, Sequence[BatchCell]]) -> Re
 
 def _unread(record: CellReading, before: str, cell: CellName) -> CellReading:
     """Return a record as the null reading it was, or the build's record of `is_read_again`."""
-    again = is_read_again(cell, record)
+    if is_read_again(cell, record):
+        return _BUILDS_RECORD
     return ReviewedReading(
         before,
         record.doc_sha256,
@@ -374,8 +381,8 @@ def _unread(record: CellReading, before: str, cell: CellName) -> CellReading:
         record.box,
         SourceKind.OCR,
         record.seen,
-        record.seen if again else None,
-        _BUILDS_REASON if again else record.reason,
+        None,
+        record.reason,
     )
 
 

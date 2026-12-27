@@ -43,6 +43,7 @@ from tests.test_registry_data import REPO, versions
 from checkedtables.cells import Amount, Reading
 from checkedtables.kinds import Grade
 from checkedtables.records import PanelReading
+from checkedtables.refs import Box
 from checkedtables.words import Document
 from datadesk.core.checks.run import CheckedEdition, check_all
 from datadesk.core.context import ParsedDocument, RepoSnapshot
@@ -706,10 +707,11 @@ def test_decide_prints_the_row_past_the_bound_and_writes_no_file(
         pytest.param({"id": "his"}, id="a_new_id_with_the_build_s_reason"),
         pytest.param({"reason": HIS_REASON}, id="the_build_s_id_with_a_new_reason"),
         pytest.param({"reading": "167440"}, id="the_build_s_id_and_reason_with_a_new_reading"),
+        pytest.param({"box": Box(344.0, 473.0, 368.0, 481.0)}, id="the_build_s_words_in_a_new_box"),
     ],
 )
 def test_the_owner_s_reading_of_the_cell_that_is_read_again_is_kept(
-    his: Mapping[str, str], root_at_batch_3: Path, monkeypatch: pytest.MonkeyPatch
+    his: Mapping[str, str | Box], root_at_batch_3: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     handed = []
 

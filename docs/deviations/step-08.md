@@ -2288,8 +2288,9 @@ thresholds and the numbered clauses of section 16.6 are as they were.
      16.6.
 
 224. **`is_read_again` asks for the record of the cell**, so the owner's own reading of the Zoning
-     Board's cell stays through a decision. The plan lets the record be `None`. No caller has none, so
-     the type does not allow it. Section 16.6.
+     Board's cell stays through a decision. It compares every field with the build's record, so a
+     record that differs in its box alone stays too. The plan lets the record be `None`. No caller
+     has none, so the type does not allow it. Section 16.6.
 
 225. **The lane of entry 218 is drawn in at the left alone.** The first draw of batch 4 drew it in at
      each side, and the numbers of a column end at the right side of its lane. Measured against the
