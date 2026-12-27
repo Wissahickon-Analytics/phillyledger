@@ -22,6 +22,7 @@ entity = "phl_dept_auditing_city_controllers_office"
 
 [[row]]
 entity = "phl_dept_board_of_ethics"
+since = "2007-07-01"
 
 [[row]]
 entity = "phl_dept_board_of_revision_of_taxes"
@@ -61,6 +62,11 @@ periods = [["2008-07-01", "2023-06-30"], ["2025-07-01", ""]]
 
 [[row]]
 entity = "phl_dept_city_treasurer"
+
+# Civic Center, Tax Reform Commission and four sub-blocks print in FY2007 alone.
+[[row]]
+entity = "phl_dept_civic_center"
+until = "2007-06-30"
 
 [[row]]
 entity = "phl_dept_civil_service_commission"
@@ -169,6 +175,13 @@ kind = "breakdown"
 parent = "section=phl_dept_human_services"
 labels = ["Juvenile Justice Services"]
 until = "2017-06-30"
+
+[[row]]
+key = "line=riverview_home|section=phl_dept_human_services"
+kind = "breakdown"
+parent = "section=phl_dept_human_services"
+labels = ["Riverview Home"]
+until = "2007-06-30"
 
 [[row]]
 key = "line=children_and_youth_child_welfare|section=phl_dept_human_services"
@@ -380,6 +393,7 @@ until = "2017-06-30"
 [[row.edition_labels]]
 label = "Early Childhood, Youth & Women's Hith."
 editions = [
+  "0982cbda9888f79abd22049590eef307fa39cba8606cfe710a9cfeee55e559ab",  # 2006-09-30
   "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2",  # 2007-09-30
   "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182",  # 2007-12-31
   "92b13848098414bf4baf88d291373aedc6456ec88b5e1da8d516f8b6b6da82ff",  # 2008-03-31
@@ -419,6 +433,13 @@ kind = "breakdown"
 parent = "section=phl_dept_public_health"
 labels = ["Administration and Support Svcs."]
 until = "2017-06-30"
+
+[[row]]
+key = "line=behavioral_health_and_mental_retardation|section=phl_dept_public_health"
+kind = "breakdown"
+parent = "section=phl_dept_public_health"
+labels = ["Behavioral Health / Mental Retardation"]
+until = "2007-06-30"
 
 [[row]]
 key = "line=medical_examiners_office|section=phl_dept_public_health"
@@ -466,6 +487,20 @@ entity = "phl_dept_records"
 [[row]]
 entity = "phl_dept_recreation"
 until = "2010-06-30"
+
+[[row]]
+key = "line=stadium_complex|section=phl_dept_recreation"
+kind = "breakdown"
+parent = "section=phl_dept_recreation"
+labels = ["Stadium Complex"]
+until = "2007-06-30"
+
+[[row]]
+key = "line=all_but_stadium|section=phl_dept_recreation"
+kind = "breakdown"
+parent = "section=phl_dept_recreation"
+labels = ["All But Stadium"]
+until = "2007-06-30"
 
 [[row]]
 entity = "phl_dept_register_of_wills"
@@ -545,6 +580,10 @@ parent = "section=phl_group_streets_sanitation"
 labels = ["Transportation"]
 since = "2015-07-01"
 until = "2017-06-30"
+
+[[row]]
+entity = "phl_dept_tax_reform_commission"
+until = "2007-06-30"
 
 [[row]]
 entity = "phl_dept_youth_commission"

@@ -72,7 +72,7 @@ ERAS = (
         "p1_ten_columns",
         signature=(*(printed for _, printed in _GROUPS), _OVER),
         columns=COLUMNS,
-        expected=(date(2007, 7, 1), None),
+        expected=(date(2007, 1, 1), None),
     ),
 )
 

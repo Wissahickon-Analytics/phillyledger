@@ -131,6 +131,7 @@ labels = ["Total Current Revenue"]
 key = "grid=revenue|line=collection_of_prior_year_revenue"
 labels = [
   "Collection of prior year(s) revenue",
+  "Collection of 6-30-06/Govt.",
   "Collection of 6-30-07/Govt.",
   "Collection of 6-30-08/Govt.",
   "Collection of 6-30-09/Govt.",
