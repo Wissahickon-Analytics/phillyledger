@@ -482,28 +482,36 @@ def no_check(*_: object) -> None:
     raise AssertionError("a check ran")
 
 
+def linked(*counts: int) -> list[OpenCell]:
+    return [
+        OpenCell((TableId(O2), key("police"), column), tuple(map(Decimal, range(count))))
+        for column, count in zip(IN_PRINT, counts, strict=True)
+    ]
+
+
 def test_a_row_with_more_combinations_than_the_bound_stops_the_decision(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     own = edition({"police": row_of("10", "3", "5")})
-    table = TableId(O2)
-    linked = [
-        OpenCell((table, key("police"), column), tuple(map(Decimal, range(101))))
-        for column in IN_PRINT
-    ]
     with monkeypatch.context() as patched:
         patched.setattr(joint, "run_checks", no_check)
-        stopped = choose_together(sums_of(own), own.report.results, linked)
-    assert stopped == TooMany(key("police"), 1_030_301)
-    at_the_bound = [replace(each, values=each.values[:100]) for each in linked]
-    with monkeypatch.context() as patched:
-        patched.setattr(joint, "run_checks", no_check)
+        for counts, combinations in (((101, 101, 101), 1_030_301), ((101, 9_901, 1), 1_000_001)):
+            stopped = choose_together(sums_of(own), own.report.results, linked(*counts))
+            assert stopped == TooMany(key("police"), combinations)
         with pytest.raises(AssertionError, match="a check ran"):
-            choose_together(sums_of(own), own.report.results, at_the_bound)
+            choose_together(sums_of(own), own.report.results, linked(100, 100, 100))
     unread = edition({"police": row_of("10", "t", "t")})
     monkeypatch.setattr(joint, "MOST_TOGETHER", 3)
     stopped = batch.decide_batch(unread, HELD_IN_PLACE, READS_ALONE)
     assert stopped == TooMany(key("police"), 4)
+
+
+def test_a_row_whose_sum_holds_keeps_its_values_whatever_its_combinations(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    own = edition({"police": row_of("10", "3", "7")})
+    monkeypatch.setattr(joint, "run_checks", no_check)
+    assert choose_together(sums_of(own), own.report.results, linked(101, 101, 101)) is None
 
 
 def test_a_cell_elsewhere_that_the_mended_sum_reads_gets_its_grade_back() -> None:
