@@ -22,7 +22,7 @@ cut"). Piece 5b is the second half.
 | 2 | The panel reading of design section 16.6: the readers, the read files, the classifier as a `datadesk` command, the rule, the grades in the release and the scores | `docs/plans/panel-readings.md` | landed, release `2026.12.26` |
 | 3 | Tables O-2 and O-3 of FY2008 Q2: the headings that OCR misread and every number that the panel reads | `docs/plans/panel-fy2008.md` | landed, release `2026.12.27`, pull requests 128, 129 and 131 |
 | 4 | Table O-2 of FY2008 Q1, the last gate that decision 48 holds: the six shaded rows that do not bind, the 50 shaded cells that OCR read no word in, eight of them in `Information Mayors Office`, and the 351 cells for the panel | `docs/plans/fy2008-q1-o2.md` | landed with no release, pull request 132. The table stays unpublished (decision 59) |
-| 5 | The FY2007 reports (decision 43): the four files, the OCR of their 72 table pages, the forms, and the tables of the two reports of 2006 | `docs/plans/fy2007.md` | planned |
+| 5 | The FY2007 reports (decision 43): the four files, the forms, and the tables of the two reports of 2006 | `docs/plans/fy2007.md` | planned |
 | 5b | The tables of the two reports of 2007, and the comparison of two word sources that decision 43 moved here | `docs/plans/fy2007.md` | planned, after piece 5 |
 | 6 | Step 9, monthly City and School collections | `docs/plans/step-09.md`, not written | not started |
 | 7 | Step 10 | `docs/plans/step-10.md`, not written | not started |
