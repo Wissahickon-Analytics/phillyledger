@@ -1460,3 +1460,7 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     the number of a `[[reading]]`, a `[[correction]]` and an `[[untested]]` with `seen`, and refuses
     each one when `seen` is empty. Clause 9 of section 16.6 lets the owner's own record win, and for
     such a cell no kind of record can hold it yet.
+  - `Children & Youth (Child Wellare)` in `data/rows/qcmr_obligations.toml` is a label of every
+    edition to June 30, 2017, and it belongs to one file. Page 20 of FY2008 Q2 prints `Welfare`, and
+    OCR read `Wellare` there and on no other page of Table O-2. As an edition label of that file, as
+    `Provention` is of FY2008 Q1, it could bind no row of another report.
