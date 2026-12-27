@@ -116,6 +116,7 @@ _READ_AGAIN = CellName(
     "dept=phl_dept_l_and_i_zoning_board_of_adjustment",
     "ytd_actual",
 )
+_BUILDS_ID = "qcmr_2007_12_31_o2_l_and_i_zoning_board_of_adjustment_ytd_actual"
 _BUILDS_REASON = "The crop prints 167,440, as Textract read."
 _TOLD_OF = frozenset(
     {
@@ -247,10 +248,12 @@ def is_read_again(cell: CellName, record: CellReading) -> bool:
     A build recorded 167,440 in it as Textract read it, and the sums that read it fail. The owner
     said yes to a second read of it by the panel (decision 57). Clause 1 of section 16.6 leaves out
     every other cell with such a record. It leaves out this one too once its record is neither the
-    build's nor the panel's, since a person gave it.
+    build's nor the panel's, since a person gave it. A record with another id or another reason than
+    the build's is a person's.
     """
     return cell == _READ_AGAIN and (
-        isinstance(record, PanelReading) or record.reason == _BUILDS_REASON
+        isinstance(record, PanelReading)
+        or (record.id == _BUILDS_ID and record.reason == _BUILDS_REASON)
     )
 
 

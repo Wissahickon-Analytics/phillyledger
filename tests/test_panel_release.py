@@ -40,8 +40,8 @@ from tests.test_qcmr_names import CASH, FY2008_Q1, document_of, repo
 from tests.test_registry_data import REPO, versions
 
 from checkedtables.cells import Amount, Reading
-from checkedtables.kinds import Grade, SourceKind
-from checkedtables.records import PanelReading, ReviewedReading
+from checkedtables.kinds import Grade
+from checkedtables.records import PanelReading
 from checkedtables.words import Document
 from datadesk.core.checks.run import CheckedEdition, check_all
 from datadesk.core.context import ParsedDocument, RepoSnapshot
@@ -699,8 +699,15 @@ def test_decide_prints_the_row_past_the_bound_and_writes_no_file(
     assert after == held
 
 
+@pytest.mark.parametrize(
+    "his",
+    [
+        pytest.param({"id": "his"}, id="a_new_id_with_the_build_s_reason"),
+        pytest.param({"reason": HIS_REASON}, id="the_build_s_id_with_a_new_reason"),
+    ],
+)
 def test_the_owner_s_reading_of_the_cell_that_is_read_again_is_kept(
-    root_at_batch_3: Path, monkeypatch: pytest.MonkeyPatch
+    his: Mapping[str, str], root_at_batch_3: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     handed = []
 
@@ -719,18 +726,8 @@ def test_the_owner_s_reading_of_the_cell_that_is_read_again_is_kept(
         "157440",
         "167,440",
     )
-    (held,) = (each for each in readings_of(repo()) if each.id == ZONING_RECORD)
-    signed = ReviewedReading(
-        "his",
-        held.doc_sha256,
-        held.table,
-        held.page,
-        held.box,
-        SourceKind.OCR,
-        held.seen,
-        "167,440",
-        HIS_REASON,
-    )
+    (build,) = (each for each in readings_of(unread_repo(3)) if each.id == ZONING_RECORD)
+    signed = replace(build, **his)
     after = loads(
         decide_command(NO_STORE, with_records(repo(), {ZONING_RECORD: signed}), root_at_batch_3)
     )
@@ -740,7 +737,7 @@ def test_the_owner_s_reading_of_the_cell_that_is_read_again_is_kept(
     assert ZONING not in {each.cell.name for each in cells}
     ((cell, _),) = (each for each in scanned_cells(own).values() if each[1].name == ZONING)
     assert isinstance(cell, Amount)
-    assert (cell.printed, cell.reading, cell.review_id) == (167_440, Reading.REVIEWED, "his")
+    assert (cell.printed, cell.reading, cell.review_id) == (167_440, Reading.REVIEWED, signed.id)
 
 
 type Record = dict[str, object]

@@ -346,6 +346,7 @@ def test_the_third_batch_names_the_build_s_record_of_the_cell_that_is_read_again
 ) -> None:
     fire = desk.operands()[CellName(SCAN, O2, str(key("fire")), "adopted")].cell
     monkeypatch.setattr(cells, "_READ_AGAIN", fire.name)
+    monkeypatch.setattr(cells, "_BUILDS_ID", "a_build")
     monkeypatch.setattr(cells, "_BUILDS_REASON", "made up")
     monkeypatch.setattr(cells, "_TOLD_OF", {fire.name})
     box, seen = fire.box, fire.seen
