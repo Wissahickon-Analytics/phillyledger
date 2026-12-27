@@ -32,6 +32,12 @@ PAGES = {
     SEPTEMBER: {O2: (21, 22), O3: tuple(range(23, 35)), P1: (39, 40), BALANCES: (70, 71)},
     DECEMBER: {O2: (25, 26), O3: tuple(range(27, 39)), P1: (46, 47), BALANCES: (86, 87)},
 }
+WORD_FIXTURES = {
+    stem(edition, page)
+    for edition, tables in PAGES.items()
+    for pages in tables.values()
+    for page in pages
+}
 TITLES = {O2: "TABLEO2", O3: "TABLEO3", P1: "TABLEP1"}
 ENDING = {SEPTEMBER: "SEPTEMBER 30, 2006", DECEMBER: "DECEMBER 31, 2006"}
 CUTOFFS = {SEPTEMBER: "Actuals through September 30", DECEMBER: "Actuals through December 31"}

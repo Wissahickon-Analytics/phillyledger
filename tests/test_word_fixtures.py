@@ -19,6 +19,8 @@ from packages.datadesk.tests.fixtures.scans import RUNS as SCAN_TABLE_RUNS
 from packages.datadesk.tests.shell.fakes import DictCache, DictStore
 from tests.test_bib_history_rows import edition as bib_edition
 from tests.test_bib_history_scans import RUNS as BIB_SCAN_RUNS
+from tests.test_fy2007_pages import PAGES as PAGES_OF_2006
+from tests.test_fy2007_pages import WORD_FIXTURES
 
 from checkedtables.kinds import SourceKind
 from checkedtables.refs import Sha256
@@ -53,7 +55,7 @@ def held_fixtures(series: str) -> dict[str, bytes]:
 
 def held_text_fixtures() -> dict[str, bytes]:
     scans = {f"{stem(edition, page)}.py" for edition, page, _ in scan_pages()}
-    scans |= scan_table_fixtures() | o3_scan_fixtures()
+    scans |= scan_table_fixtures() | o3_scan_fixtures() | fixtures_of_2006()
     return {name: data for name, data in held_fixtures("qcmr").items() if name not in scans}
 
 
@@ -145,7 +147,7 @@ def test_each_word_fixture_regenerates_byte_identical(tmp_path: Path) -> None:
 def test_each_word_fixture_is_the_text_render_fixture_writes_of_its_page() -> None:
     held = {series: held_fixtures(series) for series in ("qcmr", "bib")}
     assert {series: len(names) for series, names in held.items()} == {
-        "qcmr": 168 + 103 + 92 + 7 + 100 + 104 + 65,
+        "qcmr": 168 + 103 + 92 + 7 + 100 + 104 + 65 + 36,
         "bib": 146,
     }
     assert sum(map(len, held.values())) == len(list(FIXTURES.glob("*.py")))
@@ -193,8 +195,12 @@ def o3_scan_fixtures() -> set[str]:
     return {f"{stem(run.edition, page)}.py" for run in runs for page in run.pages}
 
 
+def fixtures_of_2006() -> set[str]:
+    return {f"{name}.py" for name in WORD_FIXTURES}
+
+
 def table_fixtures() -> set[str]:
-    scans = scan_table_fixtures() | o3_scan_fixtures()
+    scans = scan_table_fixtures() | o3_scan_fixtures() | fixtures_of_2006()
     return o2_fixtures() | o3_fixtures() | cash_fixtures() | scans
 
 
@@ -255,6 +261,18 @@ def test_each_p1_page_of_the_26_scans_has_an_ocr_fixture_of_its_indexed_sha() ->
     assert_each_page_has_a_fixture_of_its_indexed_sha(pages)
     for edition, page, _ in pages:
         assert fixture(stem(edition, page)).PAGE.source.kind is SourceKind.OCR
+
+
+def test_each_table_page_of_the_two_reports_of_2006_has_an_ocr_fixture_of_its_indexed_sha() -> None:
+    assert len(fixtures_of_2006()) == 36
+    index = parse_index((REPO / INDEX_PATH).read_text(encoding="utf-8"))
+    for edition, tables in PAGES_OF_2006.items():
+        for page in {page for pages in tables.values() for page in pages}:
+            module = fixture(stem(edition, page))
+            version = index.by_sha(module.SHA)
+            assert version is not None and version.edition.id() == edition, edition
+            assert (module.PAGE.number, module.PAGE.rotation) == (page, 90), edition
+            assert module.PAGE.source.kind is SourceKind.OCR, (edition, page)
 
 
 def test_each_table_page_of_the_five_bib_scans_has_an_ocr_fixture_of_its_indexed_sha() -> None:
