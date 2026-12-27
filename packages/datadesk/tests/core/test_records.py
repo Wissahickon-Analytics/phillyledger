@@ -19,7 +19,8 @@ from checkedtables.records import (
 )
 from checkedtables.refs import Box, Sha256, WordRef
 from checkedtables.table import Column, Finding, Row, RowKey, RowKind, Severity, Table, TableId
-from checkedtables.testing import page_from_text
+from checkedtables.testing import doc_of, page_from_text
+from checkedtables.words import Document, Page, Word
 from datadesk.core.domain import Period
 from datadesk.core.records import (
     EditionNote,
@@ -37,6 +38,7 @@ from datadesk.core.records import (
     ocr_source,
     records_for,
     reread_headers,
+    unread_places,
     unused_records,
 )
 
@@ -220,6 +222,89 @@ def test_a_header_note_of_a_text_page_is_refused() -> None:
 def test_a_header_note_gives_a_word_for_each_word_it_names() -> None:
     with pytest.raises(ValueError, match="h1"):
         replace(MISREAD, value="FY 05 FY 06")
+
+
+GAP = "Fire 7\n\nPolice 12"
+IN_THE_GAP = Box(0.0, 14.0, 84.0, 22.0)
+LABEL = EditionNote(
+    "l1",
+    NoteKind.LABEL_UNREAD,
+    SHA,
+    "qcmr_obligations",
+    24,
+    "",
+    "Human Services",
+    "OCR read no word under the shade",
+    RowKey.of(dept="phl_dept_human_services"),
+    IN_THE_GAP,
+)
+NOTHING_SEEN = ReviewedReading(
+    "r1", SHA, "qcmr_obligations", 24, IN_THE_GAP, SourceKind.OCR, "", None, "a shaded cell"
+)
+UNREAD = pytest.mark.parametrize(
+    "record", [pytest.param(LABEL, id="note"), pytest.param(NOTHING_SEEN, id="record")]
+)
+type UnreadPlace = EditionNote | ReviewedReading
+
+
+def placed(
+    record: UnreadPlace, *pages: Page
+) -> tuple[Document, tuple[Finding, ...], frozenset[str]]:
+    notes, readings = ((record,), ()) if isinstance(record, EditionNote) else ((), (record,))
+    return unread_places(doc_of(*pages), "qcmr_obligations", notes, readings)
+
+
+def test_the_words_of_unread_places_are_new_words_of_their_page() -> None:
+    before = doc_of(*(page_from_text(f"#ocr\n{GAP}", SHA, n) for n in (23, 24)))
+    cell = replace(NOTHING_SEEN, box=Box(90.0, 14.0, 120.0, 22.0))
+    of_others = (
+        replace(LABEL, id="l2", doc_sha256=OTHER),
+        replace(LABEL, id="l3", table="qcmr_cash"),
+        replace(LABEL, id="l4", kind=NoteKind.DROP_LINE, row=None, box=None),
+    )
+    read = (replace(cell, id="r2", seen="12"), replace(cell, id="r3", table="qcmr_cash"))
+    doc, findings, used = unread_places(
+        before, "qcmr_obligations", (LABEL, *of_others), (cell, *read)
+    )
+    assert (findings, used) == ((), frozenset({"l1"}))
+    assert doc.pages[0] == before.pages[0]
+    assert doc.pages[1].words[:4] == before.pages[1].words
+    assert doc.pages[1].words[4:] == (
+        Word(WordRef(SHA, 24, 4), "Human", Box(0.0, 14.0, 30.0, 22.0), None, None, 0.0),
+        Word(WordRef(SHA, 24, 5), "Services", Box(36.0, 14.0, 84.0, 22.0), None, None, 0.0),
+        Word(WordRef(SHA, 24, 6), "", Box(90.0, 14.0, 120.0, 22.0), None, None, 0.0),
+    )
+    assert unread_places(before, "qcmr_obligations", of_others, read) == (before, (), frozenset())
+
+
+@UNREAD
+@pytest.mark.parametrize(
+    "box",
+    [
+        pytest.param(Box(0.0, 24.0, 84.0, 36.0), id="over_two_words"),
+        pytest.param(Box(19.0, 14.0, 84.0, 29.0), id="its_edge_near_the_middle_of_a_word"),
+    ],
+)
+def test_an_unread_place_that_holds_a_word_of_ocr_is_refused(record: UnreadPlace, box: Box) -> None:
+    page = page_from_text(f"#ocr\n{GAP}", SHA, 24)
+    doc, findings, _ = placed(replace(record, box=box), page)
+    assert doc == doc_of(page)
+    assert [(f.code, f.severity, f.subject, f.page, f.doc_sha256) for f in findings] == [
+        ("unread_place_unproven", Severity.BLOCK, f"aaaaaaaa:{record.id}", 24, SHA)
+    ]
+    assert placed(replace(record, box=IN_THE_GAP), page)[1] == ()
+
+
+@UNREAD
+def test_an_unread_place_of_a_text_page_is_refused(record: UnreadPlace) -> None:
+    text = page_from_text(GAP, SHA, 24)
+    doc, findings, _ = placed(record, text)
+    assert doc == doc_of(text)
+    assert [(f.code, f.subject) for f in findings] == [
+        ("unread_place_unproven", f"aaaaaaaa:{record.id}")
+    ]
+    lacking = page_from_text(f"#ocr\n{GAP}", SHA, 23)
+    assert [f.code for f in placed(record, lacking)[1]] == ["unread_place_unproven"]
 
 
 @pytest.mark.parametrize(

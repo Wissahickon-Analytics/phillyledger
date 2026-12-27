@@ -7,20 +7,28 @@ and `run_parse_job` runs the table's parser. `plan_parse` decides every job for 
 archive from a `ParseSnapshot`, and the declared pages of a scan that still lack an envelope.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from hashlib import sha256
 from json import dumps
 from re import compile
+from typing import assert_never
 
 from checkedtables.kinds import SourceKind
 from checkedtables.records import CellRecords
 from checkedtables.refs import Sha256
 from checkedtables.words import Document
 from datadesk.core.codec import FORMAT
-from datadesk.core.context import ParseContext, ParsedDocument, RepoSnapshot, Waiting
+from datadesk.core.context import (
+    Failed,
+    ParseContext,
+    Parsed,
+    ParsedDocument,
+    RepoSnapshot,
+    Waiting,
+)
 from datadesk.core.domain import ArchiveIndex
 from datadesk.core.ocr import OcrPage, ocr_pages
-from datadesk.core.records import RepoRecords, records_for
+from datadesk.core.records import RepoRecords, misplaced_labels, records_for, unread_places
 from datadesk.core.rowschemas import schema_for
 from datadesk.core.tables.catalog import TABLES, entry
 
@@ -281,6 +289,9 @@ def parse_context(job: ParseJob, repo: RepoSnapshot) -> ParseContext:
 def run_parse_job(job: ParseJob, doc: Document, ctx: ParseContext) -> ParsedDocument:
     """Run the parser of the job's table on the words of the job's file.
 
+    On a scan the parser also reads the words that `unread_places` puts where OCR read none. The
+    result holds the document with them, so each word that a cell names is found there.
+
     Raises
     ------
     ValueError
@@ -292,4 +303,15 @@ def run_parse_job(job: ParseJob, doc: Document, ctx: ParseContext) -> ParsedDocu
     if not doc.sha256 == job.doc_sha256 == ctx.version.sha256:
         shas = ", ".join(sha[:8] for sha in (doc.sha256, job.doc_sha256, ctx.version.sha256))
         raise ValueError(f"the document, the job and the context name the files {shas}")
-    return ParsedDocument(ctx.version, job.table, doc, entry(job.table).parse(doc, ctx))
+    doc, unproven, used = unread_places(doc, job.table, ctx.notes, ctx.cell_records.readings)
+    result = entry(job.table).parse(doc, ctx)
+    match result:
+        case Parsed():
+            labels = misplaced_labels(doc, result.tables, ctx.notes)
+            findings = tuple(sorted((*result.findings, *unproven, *labels)))
+            result = replace(result, findings=findings, used=result.used | used)
+        case Failed():
+            result = Failed(tuple(sorted((*result.findings, *unproven))))
+        case _:
+            assert_never(result)
+    return ParsedDocument(ctx.version, job.table, doc, result)

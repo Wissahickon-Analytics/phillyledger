@@ -91,7 +91,8 @@ _TABLE_PAGES = TypeAdapter(Annotated[TablePages, built_by(_TablePages.pages, _Ta
 class _Note(BaseModel):
     """One ``[[note]]``. TOML has no null, so a note on no one page omits its page.
 
-    A blank cell's note names its row as the text of a `RowKey`, and any other note omits it.
+    A blank cell's note and a label's name their row as the text of a `RowKey`, and a label's its
+    box as ``[x0, top, x1, bottom]`` in points. Any other note omits both.
     """
 
     model_config = ConfigDict(strict=True, extra="forbid")
@@ -105,6 +106,7 @@ class _Note(BaseModel):
     value: str
     reason: str
     row: Annotated[RowKey, built_by(RowKey.parse)] | None = None
+    box: Annotated[list[float], Field(min_length=4, max_length=4)] | None = None
 
     def note(self) -> EditionNote:
         """Return the note as the core holds it.
@@ -112,7 +114,8 @@ class _Note(BaseModel):
         Raises
         ------
         ValueError
-            When a note of another kind than BLANK_CELL names a row.
+            When the note's kind takes no row or no box that it names, or lacks one it needs, or
+            an inverted box.
         """
         return EditionNote(
             self.id,
@@ -124,6 +127,7 @@ class _Note(BaseModel):
             self.value,
             self.reason,
             self.row,
+            None if self.box is None else Box(*self.box),
         )
 
 
@@ -345,11 +349,12 @@ def load_records(
         records_unknown_field, records_missing_field, records_wrong_type or records_bad_value,
         such as a sha that is not one, a source that is no `SourceKind`, pages that
         `WordSourcePlan` or `TablePages` refuses, a turn that is not 0, 90, 180 or 270, a note
-        kind that is no `NoteKind`, a note's row that is no `RowKey` or that a note of another
-        kind than BLANK_CELL names, a CUTOFF note's value that is no ``YYYY-MM``, an inverted
-        box, a reading that fails clause 1 or clause 6 of design section 16.2, a correction that
-        fails `correction_ok`, an untested reading that fails `untested_ok`, or a panel reading
-        whose grade is no `Grade` or whose candidates are not each another number;
+        kind that is no `NoteKind`, a note's row that is no `RowKey`, a row, a box or printed
+        words that the note's kind does not take, a LABEL_UNREAD note with no row or no box, a
+        CUTOFF note's value that is no ``YYYY-MM``, an inverted box, a reading that fails
+        clause 1 or clause 6 of design section 16.2, a correction that fails `correction_ok`,
+        an untested reading that fails `untested_ok`, or a panel reading whose grade is no
+        `Grade` or whose candidates are not each another number;
         records_duplicate_id, with the id as subject, for two records of any kinds;
         records_two_word_sources, with the sha as subject, for two word sources of one file;
         records_two_table_pages, with ``"<sha>:<table>"``, for two `TablePages` of one file

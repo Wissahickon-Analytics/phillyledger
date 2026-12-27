@@ -44,7 +44,7 @@ from datadesk.core.measures import (
     period_of,
 )
 from datadesk.core.periods import fiscal_year_of
-from datadesk.core.records import label_printed
+from datadesk.core.records import label_printed, lane_box
 from datadesk.core.release.proof import CellAt, CellProof, Proof, ProofMap
 from datadesk.core.vocab import How, Kind, Quantity, Version, Window
 
@@ -404,12 +404,15 @@ def _shown(
             )
         case Blank():
             page = _page(cut, row.page)
+            lane = lane_box(page, row, at[2])
+            if lane is None:
+                raise ValueError(f"{place} is blank in a column that its page does not print")
             return _Shown(
                 None,
                 None,
                 Reading.DIRECT,
                 None,
-                _blank_box(page, row, at[2], place),
+                _written(lane),
                 page.source,
                 _UNPROVEN,
             )
@@ -427,31 +430,6 @@ def _page(cut: CutPages, number: int) -> CutPage:
     """Return the cut page of a row's page number."""
     (page,) = [page for page in cut.pages if page.number == number]
     return page
-
-
-def _blank_box(page: CutPage, row: Row, column: str, place: str) -> str:
-    """Return the box of a blank cell: its column's lane across its row's line on the page.
-
-    Raises
-    ------
-    ValueError
-        When the page binds no lane to the column.
-    """
-    lanes = {spec.name: lane for spec, lane in page.binding.columns}
-    lane = lanes[column]
-    if lane is None:
-        raise ValueError(f"{place} is blank in a column that its page does not print")
-    (raw,) = [
-        raw
-        for raw in page.raws
-        if tuple(word.ref for word in (*raw.prefix, *raw.label_words)) == row.label_words
-    ]
-    line = Box.around(
-        word.box
-        for word in (*raw.prefix, *raw.label_words, *raw.stray)
-        + tuple(word for _, cell in raw.cells for word in cell)
-    )
-    return _written(Box(lane.x0, line.top, lane.x1, line.bottom))
 
 
 def _bound_by(binding: Binding) -> BoundBy:

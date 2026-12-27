@@ -19,11 +19,12 @@ from tests.test_table_catalog import declared_rows, scopes
 from checkedtables.cells import Amount, Cell, Reading, Unreadable
 from checkedtables.checks.dsl import EXACT, PerOperand, RowDifference, Tolerance, declare
 from checkedtables.checks.engine import Outcome, run_checks
-from checkedtables.kinds import SourceKind
+from checkedtables.kinds import Grade, SourceKind
 from checkedtables.lines import group_lines
 from checkedtables.pipeline import CutPages
-from checkedtables.refs import Sha256, WordRef
-from checkedtables.table import Finding, RowKey, Severity, Table, TableId
+from checkedtables.records import CellReading, PanelReading, ReviewedReading
+from checkedtables.refs import Box, Sha256, WordRef
+from checkedtables.table import Finding, Row, RowKey, Severity, Table, TableId
 from checkedtables.text import normalize_label
 from checkedtables.words import Document, Page
 from datadesk.core.checks.run import CheckedEdition, check_all, unpinned_values
@@ -43,6 +44,7 @@ from datadesk.core.measures import (
     measure_for,
 )
 from datadesk.core.parse_plan import ParseJob, parse_context, run_parse_job
+from datadesk.core.records import EditionNote, NoteKind
 from datadesk.core.tables.catalog import entry
 from datadesk.core.tables.qcmr_obligations import ERAS, TABLE, parse
 from datadesk.core.vocab import How, Kind, Version, Window
@@ -619,6 +621,129 @@ def test_each_edition_alias_of_table_o2_holds_in_the_editions_that_print_it_alon
             and any(normalize_label(row.label.text) == normalize_label(label) for row in rows)
         }
         assert printing == ends, label
+
+
+POLICE = RowKey.of(dept="phl_dept_police")
+MARCH_2008 = edition_of("2008-03-31")
+
+
+def scan_words(edition: str) -> Document:
+    (run,) = [run for run in SCANS if run.edition == edition]
+    pages = tuple(fixture_page(stem(edition, number)) for number in run.o2_pages)
+    return Document(versions()[edition].sha256, pages)
+
+
+def parsed_with(
+    doc: Document, edition: str, *records: EditionNote | CellReading
+) -> tuple[ParsedDocument, Parsed]:
+    ctx = context(edition)
+    notes = tuple(each for each in records if isinstance(each, EditionNote))
+    readings = tuple(each for each in records if not isinstance(each, EditionNote))
+    ctx = replace(
+        ctx,
+        notes=(*ctx.notes, *notes),
+        cell_records=replace(ctx.cell_records, readings=(*ctx.cell_records.readings, *readings)),
+    )
+    document = run_parse_job(ParseJob(doc.sha256, TABLE, ()), doc, ctx)
+    assert isinstance(document.result, Parsed), document.result
+    return document, document.result
+
+
+def without(doc: Document, refs: Sequence[WordRef]) -> tuple[Document, Box]:
+    """Return a scan as if OCR had not read some words, and the place of those words."""
+    lost = [word for page in doc.pages for word in page.words if word.ref in refs]
+    pages = tuple(
+        replace(page, words=tuple(word for word in page.words if word not in lost))
+        for page in doc.pages
+    )
+    return replace(doc, pages=pages), Box.around(word.box for word in lost)
+
+
+def row_at(result: Parsed, key: RowKey) -> Row:
+    ((row,),) = [[row for row in table.rows if row.key == key] for table in result.tables]
+    return row
+
+
+def label_note(row: Row, box: Box) -> EditionNote:
+    return EditionNote(
+        "made_up",
+        NoteKind.LABEL_UNREAD,
+        row.label_words[0].doc_sha256,
+        TABLE,
+        row.page,
+        "",
+        row.label.printed,
+        "a made-up note",
+        row.key,
+        box,
+    )
+
+
+def test_a_label_note_gives_an_unread_row_its_label() -> None:
+    _, whole = parsed_with(scan_words(MARCH_2008), MARCH_2008)
+    services = RowKey.of(dept="phl_dept_human_services")
+    for key in (POLICE, services):
+        row = row_at(whole, key)
+        doc, box = without(scan_words(MARCH_2008), row.label_words)
+        _, unread = parsed_with(doc, MARCH_2008)
+        assert "missing_row" in {f.code for f in unread.findings}, key
+        document, read = parsed_with(doc, MARCH_2008, label_note(row, box))
+        assert read.findings == whole.findings, key
+        assert read.used == whole.used | {"made_up"}, key
+        assert [(r.key, r.label, r.cells) for r in read.tables[0].rows] == [
+            (r.key, r.label, r.cells) for r in whole.tables[0].rows
+        ], key
+        words = {word.ref: word.text for page in document.doc.pages for word in page.words}
+        assert " ".join(words[ref] for ref in row_at(read, key).label_words) == row.label.printed
+
+
+def test_a_label_note_that_binds_another_row_is_refused() -> None:
+    _, whole = parsed_with(scan_words(MARCH_2008), MARCH_2008)
+    row = row_at(whole, POLICE)
+    doc, box = without(scan_words(MARCH_2008), row.label_words)
+    note = label_note(row, box)
+    fire = RowKey.of(dept="phl_dept_fire")
+    for planted_note in (replace(note, row=fire), replace(note, value="Police Dept")):
+        _, read = parsed_with(doc, MARCH_2008, planted_note)
+        unproven = [f for f in read.findings if f.code == "label_note_unproven"]
+        assert [(f.severity, f.subject, f.page) for f in unproven] == [
+            (Severity.BLOCK, f"{doc.sha256[:8]}:made_up", row.page)
+        ], planted_note
+    _, unplaced = parsed_with(scan_words(MARCH_2008), MARCH_2008, note)
+    assert {"unread_place_unproven", "label_note_unproven"} <= {f.code for f in unplaced.findings}
+
+
+def test_a_record_that_saw_nothing_gives_its_cell_a_word_with_no_text() -> None:
+    _, whole = parsed_with(scan_words(MARCH_2008), MARCH_2008)
+    (table,) = whole.tables
+    at = [column.name for column in table.columns].index("adopted")
+    row = row_at(whole, POLICE)
+    cell = row.cells[at]
+    assert isinstance(cell, Amount)
+    doc, box = without(scan_words(MARCH_2008), cell.words)
+    sha = doc.sha256
+    _, unread = parsed_with(doc, MARCH_2008)
+    assert [f.code for f in unread.findings if f not in whole.findings] == ["blank_cell"]
+    null = ReviewedReading("made_up", sha, TABLE, row.page, box, SourceKind.OCR, "", None, "r")
+    given = PanelReading("made_up", sha, TABLE, row.page, box, "", "12", Grade.UNCERTAIN, (), "r")
+    for record in (null, given):
+        document, read = parsed_with(doc, MARCH_2008, record)
+        assert read.findings == whole.findings
+        assert read.used == whole.used | {"made_up"}
+        held = row_at(read, POLICE).cells
+        assert [*held[:at], *held[at + 1 :]] == [*row.cells[:at], *row.cells[at + 1 :]]
+        blank = held[at]
+        if record is null:
+            assert isinstance(blank, Unreadable)
+            assert (blank.text, blank.accepted_by) == ("", "made_up")
+        else:
+            assert isinstance(blank, Amount)
+            assert (blank.text, blank.printed, blank.review_id) == ("", Decimal(12), "made_up")
+        (word,) = [w for p in document.doc.pages for w in p.words if w.ref in blank.words]
+        assert (word.text, word.box, word.confidence) == ("", box, 0.0)
+        elsewhere = replace(record, box=Box(box.x0, box.top, box.x0 + 0.5, box.top + 0.5))
+        _, astray = parsed_with(scan_words(MARCH_2008), MARCH_2008, elsewhere)
+        assert "made_up" not in astray.used
 
 
 ART_MUSEUM = RowKey.of(dept="phl_dept_art_museum")
