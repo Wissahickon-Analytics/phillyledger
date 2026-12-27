@@ -8422,7 +8422,8 @@ such a table, and the code around the rule does five things.
 
 `choose_together` tries no set of linked cells with more than `MOST_TOGETHER` combinations, a million.
 It returns `TooMany` with the row and the count, and the decision stops with no record. The bound
-picks nothing, and no choice under it changes. The largest set of FY2008 Q2 had 2,772.
+picks nothing, and no choice under it changes. The largest set that `datadesk panel decide` meets in
+FY2008 Q2 has 4,080, in the Free Library's row of Table O-2.
 
 The clauses left four things open. The plan settles them so, and each goes on the page that he
 approves.
