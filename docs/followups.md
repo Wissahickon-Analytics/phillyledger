@@ -1477,3 +1477,8 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     a clearer image first.
   - The note in `docs/plan-notes.md` on a second classifier and one read of each model is answered.
     "The two changes" of `docs/plans/fy2008-q1-o2.md` leaves out both.
+  - `test_page_writes_and_returns_what_the_checkout_holds` compares the figures line by line, and the
+    page up to its last list, the four figures of Table O-3. So two mutants get past it: a figures
+    file with other line ends, and a page that loses that list. The fixtures lack some reports of
+    those four figures. The whole figures file is held by the held test of the figures, and the whole
+    page by `test_the_batch_page_is_rebuilt_from_the_read_files`, each past `page_command` itself.
