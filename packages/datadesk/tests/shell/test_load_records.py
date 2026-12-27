@@ -347,6 +347,19 @@ printed = "Actual thru November 2007"
 value = "2007-11"
 reason = "The page prints its last month of actual figures."
 """
+UNREAD = f"""
+[[note]]
+id = "qcmr_2007_12_31_police_label"
+kind = "label_unread"
+doc_sha256 = "{SHA}"
+table = "qcmr_positions"
+page = 39
+printed = ""
+value = "Police"
+reason = "OCR read no word of the label under the shade."
+row = "dept=phl_dept_police"
+box = [103.5, 237.3, 123, 245.9]
+"""
 READ = f"""
 [[reading]]
 id = "qcmr_2007_12_31_police_adopted"
@@ -477,6 +490,26 @@ def test_load_records_refuses_a_note_or_reading_it_cannot_use(
     text: str, expected: list[tuple[str, str]]
 ) -> None:
     assert codes(load_records([(PATH, text)], EMPTY, TABLES)) == expected
+
+
+def test_a_note_of_another_kind_names_no_box() -> None:
+    loaded = load_records([(PATH, UNREAD)], EMPTY, TABLES)
+    assert isinstance(loaded, RepoRecords), loaded
+    ((note,),) = [file.notes for file in loaded.files]
+    assert (note.kind, note.row, note.box) == (
+        NoteKind.LABEL_UNREAD,
+        RowKey.of(dept="phl_dept_police"),
+        Box(103.5, 237.3, 123.0, 245.9),
+    )
+    refused = [("records_bad_value", f"{PATH}:note 1")]
+    box = "box = [103.5, 237.3, 123, 245.9]\n"
+    for text in (
+        f"{BLANK}{box}",
+        UNREAD.replace(box, ""),
+        UNREAD.replace('row = "dept=phl_dept_police"\n', ""),
+        UNREAD.replace('printed = ""', 'printed = "Police"'),
+    ):
+        assert codes(load_records([(PATH, text)], EMPTY, TABLES)) == refused, text
 
 
 def test_two_cutoff_notes_of_one_file_for_two_tables_load() -> None:

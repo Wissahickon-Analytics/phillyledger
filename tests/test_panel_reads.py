@@ -21,11 +21,11 @@ from checkedtables.kinds import Grade, SourceKind
 from checkedtables.records import CellReading, PanelReading, ReviewedReading
 from checkedtables.refs import Box, Sha256
 from checkedtables.table import RowKey, Severity
-from checkedtables.words import Word
+from checkedtables.words import Document, Word
 from datadesk.core.catalog import DatasetSpec, Withheld
 from datadesk.core.checks.run import CheckedEdition, check_all
 from datadesk.core.checks.series import _fixed
-from datadesk.core.context import ParsedDocument, RepoSnapshot
+from datadesk.core.context import Parsed, ParsedDocument, RepoSnapshot
 from datadesk.core.measures import measure_for, scope_for, subject_of
 from datadesk.core.panel.cells import (
     CHECKED_BY,
@@ -41,7 +41,9 @@ from datadesk.core.panel.cells import (
     panel_scans,
     record_reads,
     rule_cells,
+    scanned_cells,
     scanned_pages,
+    without_unread_places,
 )
 from datadesk.core.panel.reads import (
     MODELS,
@@ -60,7 +62,7 @@ from datadesk.core.panel.rule import (
     render_panel,
 )
 from datadesk.core.parse_plan import CONFIDENCE_FLOOR, ParseJob, parse_context, run_parse_job
-from datadesk.core.records import AcksFile, RepoRecords
+from datadesk.core.records import AcksFile, EditionNote, NoteKind, RepoRecords, lane_box
 from datadesk.core.tables.catalog import entry
 from datadesk.shell.adapters.cache_dir import DirCache
 from datadesk.shell.adapters.pdf_pdfplumber import PdfPlumberReader
@@ -189,15 +191,47 @@ def readings_of(snapshot: RepoSnapshot) -> frozenset[CellReading]:
     return frozenset(reading for file in snapshot.records.files for reading in file.readings)
 
 
+def notes_of(snapshot: RepoSnapshot) -> frozenset[EditionNote]:
+    return frozenset(note for file in snapshot.records.files for note in file.notes)
+
+
+def with_only(
+    snapshot: RepoSnapshot, keep: Callable[[EditionNote | CellReading], bool]
+) -> RepoSnapshot:
+    files = tuple(
+        replace(
+            file,
+            notes=tuple(filter(keep, file.notes)),
+            readings=tuple(filter(keep, file.readings)),
+        )
+        for file in snapshot.records.files
+    )
+    return replace(snapshot, records=RepoRecords(files))
+
+
+def read_by_ocr(doc: Document) -> Document:
+    pages = (
+        replace(page, words=tuple(word for word in page.words if word.confidence != 0))
+        for page in doc.pages
+    )
+    return replace(doc, pages=tuple(pages))
+
+
 def reparsed(
     documents: Iterable[ParsedDocument], before: RepoSnapshot, after: RepoSnapshot
 ) -> tuple[ParsedDocument, ...]:
-    changed = {each.doc_sha256 for each in readings_of(before) ^ readings_of(after)}
+    changed = {
+        each.doc_sha256
+        for each in (
+            *(readings_of(before) ^ readings_of(after)),
+            *(notes_of(before) ^ notes_of(after)),
+        )
+    }
     found = []
     for document in documents:
         if document.version.sha256 in changed:
             job = ParseJob(document.version.sha256, document.table, ())
-            document = run_parse_job(job, document.doc, parse_context(job, after))
+            document = run_parse_job(job, read_by_ocr(document.doc), parse_context(job, after))
         found.append(document)
     return tuple(found)
 
@@ -211,11 +245,15 @@ def unread_documents(number: int = 1) -> tuple[ParsedDocument, ...]:
 def unread_checked(number: int = 1) -> tuple[CheckedEdition, ...]:
     if unread_repo(number) == repo():
         return fixture_checked()
+    return checked_in(unread_documents(number), unread_repo(number))
+
+
+def checked_in(
+    documents: Sequence[ParsedDocument], snapshot: RepoSnapshot
+) -> tuple[CheckedEdition, ...]:
     datasets = {edition.dataset for edition in fixture_checked()}
     return tuple(
-        each
-        for each in check_all(unread_documents(number), unread_repo(number))
-        if each.dataset in datasets and each.parsed
+        each for each in check_all(documents, snapshot) if each.dataset in datasets and each.parsed
     )
 
 
@@ -291,6 +329,148 @@ def test_the_first_batch_is_the_three_cash_cells() -> None:
     assert {cell.name for cell in first} == passing
 
 
+def test_undoing_a_batch_drawn_before_the_unread_places_drops_them() -> None:
+    (document,) = [
+        each
+        for each in fixture_documents()
+        if (each.table, each.version.edition.id()) == ("qcmr_obligations", FY2008[0])
+    ]
+    sha = document.version.sha256
+    cut_by_hand = with_only(
+        repo(),
+        lambda each: (
+            each.kind is not NoteKind.LABEL_UNREAD
+            if isinstance(each, EditionNote)
+            else each.seen != ""
+        ),
+    )
+    gone = (len(notes_of(repo()) - notes_of(cut_by_hand)), len(readings_of(repo())))
+    assert gone == (6, len(readings_of(cut_by_hand)) + 50)
+    (by_hand,) = reparsed([document], repo(), cut_by_hand)
+    for number in (1, 2, 3):
+        snapshot = unread_repo(number)
+        assert snapshot == before_the_panel(cut_by_hand, batch_cells(), number)
+        (undone,) = reparsed([document], repo(), snapshot)
+        assert undone == by_hand, number
+    assert (len(by_hand.tables[0].rows), by_hand.doc) == (90, read_by_ocr(document.doc))
+    last = before_the_panel(repo(), batch_cells(), 4)
+    assert last == repo()
+    (kept,) = reparsed([document], cut_by_hand, last)
+    assert kept == document
+    assert len(kept.tables[0].rows) == 101
+    assert without_unread_places(last, 4) == cut_by_hand
+    assert without_unread_places(last, 5) == last
+    assert {each.doc_sha256 for each in readings_of(last) if not each.seen} == {sha}
+
+
+def o2_of_fy2008_q1(snapshot: RepoSnapshot) -> CheckedEdition:
+    documents = [each for each in fixture_documents() if each.table == "qcmr_obligations"]
+    own = [each for each in documents if each.version.edition.id() == FY2008[0]]
+    (edition,) = checked_in(reparsed(own, repo(), snapshot), snapshot)
+    return edition
+
+
+def rule_of(edition: CheckedEdition) -> tuple[PanelCell, ...]:
+    return rule_cells(edition, repo().catalog.dataset(edition.dataset))
+
+
+SHADED = (
+    "dept=phl_dept_historical_commission",
+    "dept=phl_dept_human_services",
+    "dept=phl_dept_managing_directors_office",
+    "dept=phl_dept_office_of_homeless_services",
+    "dept=phl_dept_office_of_innovation_and_technology",
+    "dept=phl_dept_police",
+    "dept=phl_dept_public_property",
+)
+
+
+def test_a_cell_that_ocr_read_no_word_in_is_a_rule_cell() -> None:
+    rule = rule_of(o2_of_fy2008_q1(repo()))
+    assert Counter(cell.page for cell in rule) == {23: 184, 24: 167}
+    unread = [cell for cell in rule if not cell.seen]
+    assert len(unread) == 50
+    assert {cell.name.row_key for cell in unread} == set(SHADED)
+    gone = unread[0]
+    note = EditionNote(
+        "made_up",
+        NoteKind.BLANK_CELL,
+        gone.name.doc_sha256,
+        "qcmr_obligations",
+        gone.page,
+        "Historical Commission",
+        gone.name.column,
+        "a cell that the page prints blank",
+    )
+    kept = with_only(
+        repo(), lambda each: isinstance(each, EditionNote) or not record_reads(each, gone)
+    )
+    noted = tuple(
+        replace(file, notes=(*file.notes, note)) if file.stem == "qcmr_2007_09_30" else file
+        for file in kept.records.files
+    )
+    blank = o2_of_fy2008_q1(replace(kept, records=RepoRecords(noted)))
+    assert set(rule) - set(rule_of(blank)) == {gone}
+    assert len(rule_of(blank)) == 350
+    assert Counter(each.code for each in blank.gate.findings)["blank_cell"] == 0
+
+
+def test_a_cell_of_a_row_in_part_unread_is_shown_at_its_lane() -> None:
+    edition = o2_of_fy2008_q1(repo())
+    (document,) = edition.parsed
+    assert isinstance(document.result, Parsed)
+    ((table,), (cut,)) = document.result.tables, document.result.cuts
+    pages = {page.number: page for page in cut.pages}
+    rows = {str(row.key): row for row in table.rows}
+    words = {word.ref: word for page in document.doc.pages for word in page.words}
+    wider = {}
+    for cell, shown in scanned_cells(edition).values():
+        assert isinstance(cell, Amount | Unreadable)
+        row = rows[shown.name.row_key]
+        own = Box.around(words[ref].box for ref in cell.words)
+        if shown.name.row_key not in SHADED:
+            assert shown.box == own, shown.name
+            continue
+        lane = lane_box(pages[row.page], row, shown.name.column)
+        assert lane is not None
+        drawn_in = Box(lane.x0 + 1, lane.top, lane.x1, lane.bottom)
+        assert shown.box == Box.around([own, drawn_in])
+        assert shown.box.x1 >= lane.x1, shown.name
+        if shown.seen and shown.box != drawn_in:
+            wider[shown.name.row_key, shown.name.column] = shown.seen
+    assert len(wider) == 6
+    assert wider["dept=phl_dept_police", "prior_actual"] == "¥1,403,612,984"
+    shaded = [each for _, each in scanned_cells(edition).values() if each.name.row_key in SHADED]
+    assert len(shaded) == 63
+    assert Counter(bool(each.seen) for each in shaded) == {False: 50, True: 13}
+    kept = with_only(
+        repo(),
+        lambda each: (
+            isinstance(each, EditionNote) or not any(record_reads(each, cell) for cell in shaded)
+        ),
+    )
+    of_the_panel = {
+        f"made_up_{at}": panel_record(BatchCell(4, BatchKind.RULE, each, None, ()), f"made_up_{at}")
+        for at, each in enumerate(shaded)
+    }
+    every = [(cell, shown) for cell, shown in scanned_cells(edition).values()]
+    for record, own in zip(of_the_panel.values(), shaded, strict=True):
+        assert [each.name for _, each in every if record_reads(record, each)] == [own.name]
+        others = [cell for cell, each in every if each != own and each.page == own.page]
+        beside = [words[ref] for cell in others for ref in getattr(cell, "words", ())]
+        assert not [word for word in beside if record.box.contains(word.box, 1)], own.name
+    after = o2_of_fy2008_q1(with_records(kept, of_the_panel))
+    read = {
+        shown.name: cell.reading
+        for cell, shown in scanned_cells(after).values()
+        if isinstance(cell, Amount) and shown.name.row_key in SHADED
+    }
+    assert read == {each.name: Reading.PANEL_UNCERTAIN for each in shaded}
+    assert {each.code for each in after.gate.findings}.isdisjoint(
+        {"unused_record", "stale_reading", "reading_refused"}
+    )
+
+
 def with_records(snapshot: RepoSnapshot, records: Mapping[str, CellReading]) -> RepoSnapshot:
     files = []
     for file in snapshot.records.files:
@@ -316,6 +496,25 @@ def panel_record(each: BatchCell, record: str) -> PanelReading:
         (),
         null.reason if null else "made up",
     )
+
+
+@cache
+def made_up_fourth_batch() -> tuple[tuple[BatchCell, ...], RepoSnapshot]:
+    records = readings_of(repo())
+    cells = tuple(
+        BatchCell(
+            4,
+            BatchKind.RULE,
+            cell,
+            next((each.id for each in records if record_reads(each, cell)), None),
+            (),
+        )
+        for cell in rule_of(o2_of_fy2008_q1(repo()))
+    )
+    names = {each.before or f"made_up_{at}": each for at, each in enumerate(cells)}
+    *_, left = (name for name, each in names.items() if not each.cell.seen)
+    decided = {name: panel_record(each, name) for name, each in names.items() if name != left}
+    return cells, with_records(repo(), decided)
 
 
 def with_the_second_batch_decided() -> RepoSnapshot:
@@ -1015,7 +1214,8 @@ def test_the_batch_cells_are_the_archive_s() -> None:
     parsed = run_parse(held_deps(), repo())
     drawn = drawn_batch_cells(parsed, reports_of_the_archive)
     assert drawn.splitlines() == lines_of_the_drawn_batches()
-    printed = reports_of_the_archive(check_all(parsed, repo()))
+    snapshot = without_unread_places(repo(), 3)
+    printed = reports_of_the_archive(check_all(reparsed(parsed, repo(), snapshot), snapshot))
     third = {each.cell.name: each.other_reports for each in batch(3)}
     assert third == {name: printed.get(name, ()) for name in third}
 

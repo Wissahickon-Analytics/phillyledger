@@ -1,7 +1,8 @@
 """The page that tells what the panel rule gave a batch, and what became of its editions.
 
-`batch_page` writes ``batch_2.md`` (shape 7 of docs/plans/panel-fy2008.md), and code counts each
-number on it. The owner reads it once the batch has landed, in place of any digit.
+`batch_page` writes ``batch_2.md`` (shape 7 of docs/plans/panel-fy2008.md) and the page of each
+later piece, and code counts each number on it. The owner reads it once the batch has landed, in
+place of any digit.
 """
 
 from collections import Counter
@@ -10,7 +11,7 @@ from dataclasses import dataclass
 from decimal import Decimal
 from typing import assert_never
 
-from checkedtables.cells import Amount, Reading, Unreadable
+from checkedtables.cells import Amount, Cell, Reading, Unreadable
 from checkedtables.checks.engine import Operand, Outcome, Result
 from checkedtables.table import Severity
 from datadesk.core.checks.run import CheckedEdition, cells_read, uncertain_cells
@@ -20,8 +21,9 @@ from datadesk.core.panel.rule import named
 from datadesk.core.panel.score import markdown_table
 from datadesk.core.panel.sums import CitysOwn, Holds, OpenSum, ReadsUncertain, SumCheck
 
+_RESIDUAL = "The residual is the printed result of the sum less what its parts give now."
 _OF_THE_SUMS = (
-    "The residual is the printed result of the sum less what its parts give now. The check is one"
+    f"{_RESIDUAL} The check is one"
     " more read, by one model, of each number of these sums that had no record, and it changed no"
     " value. Held is what the edition gave for the number then. The panel has read each number that"
     " the check read otherwise, and the panel rule alone can change one."
@@ -95,33 +97,34 @@ def batch_page(
     names = frozenset(each.cell.name for each in cells)
     grades = ("Proven", "Agreed", "Uncertain", "No value", "As the scan gave it")
     header = ("Table", "Edition", *grades, "Rows the release adds")
+    first = min((each.batch for each in cells), default=0)
     parts = [
-        "# The second batch of the panel",
+        "# The second batch of the panel" if first == 2 else f"# Batch {first} of the panel",
         "3 models and a digit classifier each read an image of every cell of the batch, and the"
-        f" panel rule picked its value from those reads and graded it. {_size(cells)} `datadesk"
-        " panel page` counted every number here from the files of `docs/evidence/panel/`, the"
-        " records and the checks.",
+        f" panel rule picked its value from those reads and graded it. {_size(cells, checks)}"
+        " `datadesk panel page` counted every number here from the files of `docs/evidence/panel/`,"
+        " the records and the checks.",
         *_stand_ins(batches, calls),
-        markdown_table(header, [_counts(each, names) for each in editions]),
+        markdown_table(header, [line for each in editions for line in _counts(each, names)]),
         "A cell counted as the scan gave it is a number that a failing sum or another report put in"
         " question, or that such a number proved, and that the rule did not take.",
     ]
     for each in editions:
-        parts += _sections(each, checks, figures)
+        parts += _sections(each, cells, checks, figures)
     return "\n\n".join(parts) + "\n"
 
 
-def _size(cells: Sequence[BatchCell]) -> str:
+def _size(cells: Sequence[BatchCell], checks: Mapping[CellName, SumCheck]) -> str:
     """Say how many cells the batch holds, and how many of them its second pass added."""
     first = min((each.batch for each in cells), default=0)
-    added = sum(each.batch > first for each in cells)
+    added = [each.cell.name for each in cells if each.batch > first]
     told = f"It holds {len(cells)} cells."
     if not added:
         return told
-    return (
-        f"{told} {added} of them came in after the check of the sums below, and all were decided"
-        " together."
-    )
+    how = "are its second pass"
+    if any(name in checks for name in added):
+        how = "came in after the check of the sums below"
+    return f"{told} {len(added)} of them {how}, and all were decided together."
 
 
 def _stand_ins(batches: Sequence[Batch], calls: Sequence[Call]) -> list[str]:
@@ -135,18 +138,82 @@ def _stand_ins(batches: Sequence[Batch], calls: Sequence[Call]) -> list[str]:
     ]
 
 
-def _counts(own: PageEdition, names: frozenset[CellName]) -> tuple[object, ...]:
-    """Return an edition's line of the first table, from its cells of the batch as they stand."""
-    found = [cell for cell, shown in scanned_cells(own.checked).values() if shown.name in names]
+def _counts(own: PageEdition, names: frozenset[CellName]) -> list[tuple[object, ...]]:
+    """Return an edition's line of the first table, from its cells of the batch as they stand.
+
+    One with rows that OCR read in part gets a second line, of their cells alone.
+    """
+    found = _of_the_batch(own, names)
+    dataset, edition = _edition(own.checked)
+    lines: list[tuple[object, ...]] = [
+        (dataset, edition, *_graded(found.values()), f"{own.rows:,}")
+    ]
+    if in_part := _in_part(found):
+        which = f"{edition}, its {len(in_part)} rows that OCR read in part"
+        of_them = [cell for name, cell in found.items() if name.row_key in in_part]
+        lines.append((dataset, which, *_graded(of_them), ""))
+    return lines
+
+
+def _graded(cells: Iterable[Cell]) -> tuple[int, ...]:
+    """Count some cells by grade, then those with no value and those as the scan gave them."""
+    found = tuple(cells)
     how = Counter(cell.reading for cell in found if isinstance(cell, Amount))
     graded = [how[reading] for reading in PANEL_READINGS.values()]
-    return (
-        *_edition(own.checked),
-        *graded,
-        sum(isinstance(cell, Unreadable) for cell in found),
-        how.total() - sum(graded),
-        f"{own.rows:,}",
-    )
+    blank = sum(isinstance(cell, Unreadable) for cell in found)
+    return (*graded, blank, how.total() - sum(graded))
+
+
+def _in_part(cells: Mapping[CellName, Cell]) -> frozenset[str]:
+    """Return the key of each row with a cell that OCR read no word in, which is the rule's."""
+    return frozenset(name.row_key for name, cell in cells.items() if _no_word(cell))
+
+
+def _no_word(cell: Cell) -> bool:
+    return isinstance(cell, Amount | Unreadable) and not cell.text
+
+
+def _of_the_batch(own: PageEdition, names: frozenset[CellName]) -> dict[CellName, Cell]:
+    return {
+        shown.name: cell
+        for cell, shown in scanned_cells(own.checked).values()
+        if shown.name in names
+    }
+
+
+def _told_in_part(own: PageEdition, cells: Sequence[BatchCell]) -> list[str]:
+    """Return what the page says of the rows that OCR read in part, which is nothing for none.
+
+    No scored cell is one of theirs. The figures that other reports print are the one measure of
+    what the readers saw there.
+    """
+    reports = {each.cell.name: [value for _, value in each.other_reports] for each in cells}
+    found = _of_the_batch(own, frozenset(reports))
+    in_part = _in_part(found)
+    if not in_part:
+        return []
+    printed = [
+        (_candidates(cell, own.others), reports[name])
+        for name, cell in found.items()
+        if name.row_key in in_part and reports[name]
+    ]
+    among = sum(any(value in figures for value in values) for values, figures in printed)
+    taken = sum(any(value in figures for value in values[:1]) for values, figures in printed)
+    return [
+        "### The rows that OCR read in part",
+        f"OCR read no word in {sum(map(_no_word, found.values()))} cells of these {len(in_part)}"
+        " rows, and no test measures a number that the panel read in one:"
+        f" {_joined(f'`{_plain(row)}`' for row in sorted(in_part))}.",
+        f"Another report prints the figure of {len(printed)} cells of these rows. {among} of the"
+        f" {len(printed)} have it among their candidates, and {taken} take it.",
+    ]
+
+
+def _candidates(cell: Cell, others: Mapping[str, tuple[str, ...]]) -> tuple[Decimal, ...]:
+    """Return the value of a cell and then its other candidates, or nothing for no value."""
+    if not isinstance(cell, Amount):
+        return ()
+    return (cell.printed, *map(Decimal, others.get(cell.review_id or "", ())))
 
 
 def _edition(checked: CheckedEdition) -> tuple[str, str]:
@@ -154,9 +221,12 @@ def _edition(checked: CheckedEdition) -> tuple[str, str]:
 
 
 def _sections(
-    own: PageEdition, checks: Mapping[CellName, SumCheck], figures: Sequence[OtherFigure]
+    own: PageEdition,
+    cells: Sequence[BatchCell],
+    checks: Mapping[CellName, SumCheck],
+    figures: Sequence[OtherFigure],
 ) -> list[str]:
-    """Return what the page says of one edition: its gate, and then three lists."""
+    """Return what the page says of one edition: its gate, and then its lists."""
     scanned = scanned_cells(own.checked).values()
     pages = {shown.name: shown.page for _, shown in scanned}
     uncertain = [
@@ -166,7 +236,10 @@ def _sections(
         and cell.reading is Reading.PANEL_UNCERTAIN
         and cell.review_id is not None
     ]
-    sums = _sums(own, {name: each for name, each in checks.items() if name in pages})
+    asked = {name: each for name, each in checks.items() if name in pages}
+    sums = _sums(own, asked)
+    found = _of_the_batch(own, frozenset(each.cell.name for each in cells))
+    blank = [(*_place(n), pages[n]) for n, cell in found.items() if isinstance(cell, Unreadable)]
     printed = [
         (
             *_place(each.cell),
@@ -183,16 +256,20 @@ def _sections(
     elif findings := own.checked.gate.findings:
         gate += f" Its open findings: {_joined(sorted({f'`{each.code}`' for each in findings}))}."
     cell = ("Row", "Column", "Page", "Value")
-    asked = ("Check", "Row", "Column", "Page", "Residual", "What the check read", "What was done")
+    header = ("Check", "Row", "Column", "Page", "Residual", "What the check read", "What was done")
+    told = _OF_THE_SUMS if asked else f"{_RESIDUAL} No model checked these sums."
+    no_value = ["### The cells with no value", markdown_table(cell[:3], blank)] if blank else []
     return [
         f"## {' of '.join(_edition(own.checked))}",
         gate,
+        *_told_in_part(own, cells),
+        *no_value,
         "### The uncertain cells",
         markdown_table((*cell, "Other candidates, in the rule's order"), uncertain)
         if uncertain
         else "There is none.",
         "### The sums that failed once the batch had its records",
-        *([_OF_THE_SUMS, markdown_table(asked, sums)] if sums else ["There is none."]),
+        *([told, markdown_table(header, sums)] if sums else ["There is none."]),
         "### The figures that another report prints otherwise",
         markdown_table((*cell, "Other reports"), printed) if printed else "There is none.",
     ]

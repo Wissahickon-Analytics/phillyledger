@@ -897,7 +897,7 @@ def sums(
         Path, typer.Argument(help="a folder outside the checkout, for the images and then the logs")
     ],
 ) -> None:
-    """Draw each operand of a sum that still fails, then say from the logs what becomes of it."""
+    """Draw what the sums that still fail put in doubt, or say what becomes of each sum."""
 
     def command(deps: Deps, repo: RepoSnapshot, root: Path) -> str:
         lines = sums_command(deps, repo, root, folder, Path.home() / _CODEX_SESSIONS)
@@ -908,7 +908,7 @@ def sums(
 
 @panel.command()
 def page() -> None:
-    """Write other_figures.tsv, and print the page of what the rule gave the second batch."""
+    """Write other_figures.tsv, and print the page of what the rule gave the last batches."""
     _print_of_the_panel(page_command)
 
 

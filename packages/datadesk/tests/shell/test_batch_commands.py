@@ -1,6 +1,7 @@
 import json
 from collections.abc import Callable, Mapping
 from dataclasses import astuple, replace
+from datetime import date
 from decimal import Decimal
 from hashlib import sha256
 from pathlib import Path
@@ -27,10 +28,10 @@ from packages.datadesk.tests.shell.test_panel_commands import (
 from packages.datadesk.tests.shell.test_panel_commands import SHA as SCAN
 
 from checkedtables.cells import Amount, Reading
-from checkedtables.checks.acks import AckKind
+from checkedtables.checks.acks import AckKind, Acknowledgment, ExpectedFailure
 from checkedtables.kinds import Grade, SourceKind
 from checkedtables.records import CellReading, PanelReading, ReviewedReading
-from checkedtables.refs import Box
+from checkedtables.refs import Box, Sha256
 from checkedtables.words import Page, Word
 from datadesk.core.catalog import SourceCatalog
 from datadesk.core.checks.run import CheckedEdition, check_all, with_cells
@@ -41,7 +42,14 @@ from datadesk.core.panel.cells import BatchKind, examples, scanned_cells
 from datadesk.core.panel.page import OtherFigure
 from datadesk.core.panel.reads import ANSWER_HEADER, Batch, CellName, Reader, plan_batches
 from datadesk.core.panel.sums import HeldOperand, unread_operands
-from datadesk.core.records import RecordsFile, RepoRecords, TablePages, Turn, WordSourcePlan
+from datadesk.core.records import (
+    AcksFile,
+    RecordsFile,
+    RepoRecords,
+    TablePages,
+    Turn,
+    WordSourcePlan,
+)
 from datadesk.shell import run_batch
 from datadesk.shell.loaders.acks import load_acks
 from datadesk.shell.loaders.panel import (
@@ -53,6 +61,7 @@ from datadesk.shell.loaders.panel import (
     load_other_figures,
     load_sum_checks,
     render_batch_cells,
+    render_other_figures,
 )
 from datadesk.shell.ports import Deps
 from datadesk.shell.report import panel_image
@@ -108,17 +117,22 @@ class Desk:
         self.panel.mkdir(parents=True)
         (self.panel / SUMS_PROMPT).write_bytes(PROMPT)
         (self.panel / SCORE_CELLS).write_text(SCORE_HEADER, encoding="utf-8")
-        first = replace(batch_cell("courts", "adopted"), batch=2)
-        name = replace(first.cell.name, doc_sha256=SCAN)
-        first = replace(first, cell=replace(first.cell, name=name))
-        (self.panel / BATCH_CELLS).write_text(render_batch_cells([first]), encoding="utf-8")
+        self.acks: tuple[Acknowledgment, ...] = ()
+        self.open_at(2)
         ((sheet,),) = (document.doc.pages,)
         self.image = page({word.box: word.text for word in sheet.words})
         monkeypatch.setattr(run_batch, "run_parse", lambda *_: (self.document,))
 
+    def open_at(self, batch: int) -> None:
+        first = replace(batch_cell("courts", "adopted"), batch=batch)
+        name = replace(first.cell.name, doc_sha256=SCAN)
+        first = replace(first, cell=replace(first.cell, name=name))
+        (self.panel / BATCH_CELLS).write_text(render_batch_cells([first]), encoding="utf-8")
+
     def run(self) -> tuple[str, ...]:
         deps = Deps(None, store(), PagePdf(self.image), DictCache(), None, None)
-        repo = snapshot(self.document, self.readings)
+        file = AcksFile(O2, self.document.version.edition.stem(), self.acks)
+        repo = replace(snapshot(self.document, self.readings), acks=(file,) if self.acks else ())
         return sums_command(deps, repo, self.root, self.folder, self.sessions)
 
     def page(self) -> str:
@@ -332,8 +346,10 @@ def test_the_third_batch_names_the_build_s_record_of_the_cell_that_is_read_again
 ) -> None:
     fire = desk.operands()[CellName(SCAN, O2, str(key("fire")), "adopted")].cell
     monkeypatch.setattr(cells, "_READ_AGAIN", fire.name)
+    monkeypatch.setattr(cells, "_TOLD_OF", {fire.name})
     box, seen = fire.box, fire.seen
     record = ReviewedReading("a_build", SCAN, O2, 1, box, SourceKind.OCR, seen, seen, "made up")
+    monkeypatch.setattr(cells, "_BUILDS_RECORD", record)
     own = desk.checked()
     ((at, cell),) = (
         (at, cell) for at, (cell, shown) in scanned_cells(own).items() if shown.name == fire.name
@@ -350,6 +366,76 @@ def test_the_third_batch_names_the_build_s_record_of_the_cell_that_is_read_again
     assert [(each.cell, each.before) for each in held if each.batch == 3] == [(fire, "a_build")]
 
 
+def batch_kinds(desk: Desk, number: int) -> dict[CellName, BatchKind]:
+    held = load_batch_cells((desk.panel / BATCH_CELLS).read_text(encoding="utf-8"))
+    assert isinstance(held, tuple), held
+    return {each.cell.name: each.kind for each in held if each.batch == number}
+
+
+def test_the_second_pass_of_a_later_piece_is_drawn_once_with_no_check(desk: Desk) -> None:
+    desk.open_at(4)
+    courts = CellName(SCAN, O2, str(key("courts")), "adopted")
+    asked = desk.operands().keys() - {courts}
+    count = len(asked)
+    told = (
+        f"wrote batch 5 to batch_cells.tsv. Cells to decide: {count}. Cells to read first: {count}"
+    )
+    assert desk.run() == (told,)
+    assert batch_kinds(desk, 5) == dict.fromkeys(asked, BatchKind.DOUBTED)
+    assert not desk.folder.exists()
+    assert not (desk.panel / SUM_CHECKS).exists()
+    lines = desk.run()
+    assert [line.partition(" ")[0] for line in lines] == ["holds"] * len(WRONG)
+    assert batch_kinds(desk, 6) == {}
+
+
+def test_sums_prints_each_record_that_no_longer_fits_and_opens_its_sum(desk: Desk) -> None:
+    desk.open_at(4)
+    failing = {each.key.column: each for each in desk.checked().gate.blocking}
+    assert failing.keys() == {*WRONG}
+    fits, moved = (
+        Acknowledgment(
+            f"of_{column}",
+            AckKind.SOURCE_ARITHMETIC,
+            (replace(expected, residual=residual or expected.residual),),
+            "made up",
+            "a person",
+            date(2026, 12, 18),
+        )
+        for column, residual in (("adopted", None), ("ytd_target", Decimal(7)))
+        for expected in (ExpectedFailure.of(failing[column]),)
+    )
+    desk.acks = (fits, moved)
+    unfit, wrote = desk.run()
+    assert unfit == f"unfit {O2} qcmr:2007-12-31:none: of_ytd_target"
+    assert wrote.startswith("wrote batch 5 ")
+    columns = {name.column for name in batch_kinds(desk, 5)}
+    assert columns == {"ytd_target", "ytd_actual"}
+    unfit, *holds = desk.run()
+    assert unfit == f"unfit {O2} qcmr:2007-12-31:none: of_ytd_target"
+    assert len(holds) == 2
+
+
+def figures_of(desk: Desk) -> tuple[OtherFigure, ...]:
+    held = load_other_figures((desk.panel / OTHER_FIGURES).read_text(encoding="utf-8"))
+    assert isinstance(held, tuple), held
+    return held
+
+
+def test_page_keeps_the_figures_of_an_earlier_piece(
+    desk: Desk, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    own = CellName(SCAN, O2, str(key("fire")), "prior_actual")
+    earlier = replace(own, doc_sha256=Sha256("d" * 64))
+    others = (("qcmr:2008-03-31:none", Decimal(1306)),)
+    held = [OtherFigure(name, Decimal(7), others) for name in (earlier, own)]
+    (desk.panel / OTHER_FIGURES).write_text(render_other_figures(held), encoding="utf-8")
+    monkeypatch.setattr(run_batch, "other_reports", lambda *_: {own: others})
+    desk.open_at(4)
+    assert desk.page().startswith("# Batch 4 of the panel\n")
+    assert {each.cell: each.value for each in figures_of(desk)} == {earlier: 7, own: 1305}
+
+
 def test_page_writes_the_list_of_other_figures_and_prints_the_page(
     desk: Desk, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -357,7 +443,7 @@ def test_page_writes_the_list_of_other_figures_and_prints_the_page(
     printed = {name: (("qcmr:2008-03-31:none", Decimal(1306)),)}
     monkeypatch.setattr(run_batch, "other_reports", lambda *_: printed)
     page = desk.page()
-    figures = load_other_figures((desk.panel / OTHER_FIGURES).read_text(encoding="utf-8"))
-    assert figures == (OtherFigure(name, Decimal(1305), printed[name]),)
+    of_this = OtherFigure(name, Decimal(1305), printed[name])
+    assert figures_of(desk) == (of_this,)
     assert "| `dept=fire` | `prior_actual` | 1 | 1,305 | `qcmr:2008-03-31:none` 1,306 |" in page
     assert page.count("| holds the edition, since ") == len(WRONG)

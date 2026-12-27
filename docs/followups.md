@@ -1412,12 +1412,13 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
   - `test_each_panel_row_has_the_grade_the_value_and_the_words_of_its_record` finds a released row
     by its document, table, row key and column, and leaves out `table_instance`. With one row given
     a made-up instance, it and every other test of the release pass. The field is empty in all 3,360
-    rows that release `2026.12.27` adds, as it is for a table printed once. The fix compares it too.
+    rows that release `2026.12.27` adds, as it is for a table printed once. Done in
+    `fy2008-q1-o2/b-rows`: the test compares it too, and another test plants such a row.
   - `is_read_again` knows the Zoning Board's cell of Table O-2 by its address alone, so a later
     reading of that cell by the owner would be passed over. With one of 167,440 in the records in
     memory, `datadesk panel decide` still printed a panel record of 157,440 for the cell. No
     such reading exists. The fix comes before one does, since clause 9 of section 16.6 lets his
-    record win.
+    record win. Done in `fy2008-q1-o2/b-rows`: `is_read_again` asks for the cell's record too.
   - `docs/evidence/panel/batch_2.md` leaves out one sum that failed before the second pass, the Free
     Library's `projection_vs_adopted` in Table O-2. It was off by 20 with the records of batch 2 and
     passes now. The page lists the other five of that table and all 17 of Table O-3.
@@ -1453,3 +1454,31 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     printed 23,978 as the adopted total, and the year-to-date actual is almost surely 22,978, where
     the table holds 22,918, `uncertain`. No reader read 22,978 whole, so the rule cannot take it. The
     owner could give the reading himself.
+- **What the review of the rows of Table O-2 of FY2008 Q1 leaves** (December 26, 2026, pull request
+  132, `docs/plans/fy2008-q1-o2.md`).
+  - No record of a person can give a value to a cell where OCR read no word. `load_records` compares
+    the number of a `[[reading]]`, a `[[correction]]` and an `[[untested]]` with `seen`, and refuses
+    each one when `seen` is empty. Clause 9 of section 16.6 lets the owner's own record win, and for
+    such a cell no kind of record can hold it yet.
+  - `Children & Youth (Child Wellare)` in `data/rows/qcmr_obligations.toml` is a label of every
+    edition to June 30, 2017, and it belongs to one file. Page 20 of FY2008 Q2 prints `Welfare`, and
+    OCR read `Wellare` there and on no other page of Table O-2. As an edition label of that file, as
+    `Provention` is of FY2008 Q1, it could bind no row of another report.
+  - The reads of batch 4, Table O-2 of FY2008 Q1, are not on `main`. The branch
+    `fy2008-q1-o2/c-batch` holds them at `b5f5255`: batch 4 drawn, 360 cells, and 2,154 reads of 359
+    of them in 114 calls, with no record. The owner left the table unpublished (decision 59). Keep
+    the branch, so that no one pays for those reads again. The next scanned piece takes the same
+    numbers, batch 4 and calls from b79, since `main` ends at batch 3 and call b78. The branch's
+    calls are b79 to b97, so the two cannot be merged as they are. Whoever takes the table up starts
+    from three facts. Six rows pass the bound of `choose_together`, and Public Property has
+    1,980,991,584 combinations. A count of the failing sums by parts gave the answer of the code on
+    batches 2 and 3 and on two of the six rows, and it is a change for him to approve. And in 15 of
+    the 21 row equations of the shaded rows no combination of the reads adds up, so a new read needs
+    a clearer image first.
+  - The note in `docs/plan-notes.md` on a second classifier and one read of each model is answered.
+    "The two changes" of `docs/plans/fy2008-q1-o2.md` leaves out both.
+  - `test_page_writes_and_returns_what_the_checkout_holds` compares the figures line by line, and the
+    page up to its last list, the four figures of Table O-3. So two mutants get past it: a figures
+    file with other line ends, and a page that loses that list. The fixtures lack some reports of
+    those four figures. The whole figures file is held by the held test of the figures, and the whole
+    page by `test_the_batch_page_is_rebuilt_from_the_read_files`, each past `page_command` itself.

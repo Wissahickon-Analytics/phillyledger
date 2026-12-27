@@ -21,7 +21,7 @@ from datadesk.core.checks.run import (
     with_cells,
 )
 from datadesk.core.panel.cells import PANEL_READINGS, BatchCell, BatchKind, blank_cell, column_of
-from datadesk.core.panel.joint import OpenCell, choose_together, failing
+from datadesk.core.panel.joint import OpenCell, TooMany, choose_together, failing
 from datadesk.core.panel.reads import CellName
 from datadesk.core.panel.rule import (
     Candidate,
@@ -114,7 +114,7 @@ class _State:
 
 def decide_batch(
     edition: CheckedEdition, cells: Mapping[BatchCell, CellReads], thresholds: Thresholds
-) -> DecidedBatch:
+) -> DecidedBatch | TooMany:
     """Decide the cells of a batch that one edition prints, each on the records before it.
 
     First each doubted number that its reads put in question goes blank. It and each freed cell
@@ -136,6 +136,12 @@ def decide_batch(
     cells : Mapping[BatchCell, CellReads]
         The batch's cells in this edition with their reads. Each brings its own other reports.
 
+    Returns
+    -------
+    DecidedBatch or TooMany
+        `TooMany` when a row has more combinations than a joint choice tries, so no record of the
+        batch is decided.
+
     Raises
     ------
     ValueError
@@ -153,6 +159,8 @@ def decide_batch(
     state = _each_decided(_State(before, sums_of(before), {}, ()), own, doubts, thresholds)
     seen = [state.records]
     while (chosen := _chosen_together(state, own)) is not state:
+        if isinstance(chosen, TooMany):
+            return chosen
         state = _each_decided(chosen, own, doubts, thresholds)
         if state.records in seen:
             raise ValueError("the batch returned to the records of an earlier joint choice")
@@ -269,7 +277,7 @@ def _last_passes(state: _State, own: Sequence[_Own], thresholds: Thresholds) -> 
     return state
 
 
-def _chosen_together(state: _State, own: Sequence[_Own]) -> _State:
+def _chosen_together(state: _State, own: Sequence[_Own]) -> _State | TooMany:
     """Choose the open cells of each row together, until a whole pass over the rows takes nothing.
 
     A row stands where the first of its open cells does. Each combination taken leaves fewer results
@@ -281,6 +289,8 @@ def _chosen_together(state: _State, own: Sequence[_Own]) -> _State:
         for row in _open_rows(state, own):
             cells = [OpenCell(each.at, tuple(one.value for one in each.found)) for each in row]
             choice = choose_together(state.sums, state.edition.report.results, cells)
+            if isinstance(choice, TooMany):
+                return choice
             if choice is None:
                 continue
             after = _after(state, _changed(state, row, choice))

@@ -14,9 +14,13 @@ from checkedtables.cells import Amount
 from checkedtables.checks.engine import Outcome, Result, run_checks
 from checkedtables.kinds import SourceKind
 from checkedtables.refs import WordRef
+from checkedtables.table import RowKey
 from datadesk.core.checks.run import cells_read, with_cell
 from datadesk.core.panel.rule import JointChoice, Sums, beside, named
 from datadesk.core.release.proof import CellAt
+
+MOST_TOGETHER = 1_000_000
+"""The most combinations of one linked set of open cells that a decision tries."""
 
 _FAILS = frozenset({Outcome.FAIL, Outcome.MISSING_TOTAL})
 
@@ -29,6 +33,23 @@ class OpenCell:
     values: tuple[Decimal, ...]
 
 
+@dataclass(frozen=True, slots=True)
+class TooMany:
+    """A row whose open cells allow more combinations than `MOST_TOGETHER`, so none was tried.
+
+    A read with three open glyphs allows 1,000 values, and a set of a few such cells more
+    combinations than the machine holds. The bound chooses nothing: the decision stops.
+
+    Attributes
+    ----------
+    combinations : int
+        The count for the first set of linked cells of the row that is past the bound.
+    """
+
+    row: RowKey
+    combinations: int
+
+
 def failing(results: Iterable[Result]) -> tuple[Result, ...]:
     """Return the results that fail or have no printed total to compare, of any severity."""
     return tuple(result for result in results if result.outcome in _FAILS)
@@ -36,7 +57,7 @@ def failing(results: Iterable[Result]) -> tuple[Result, ...]:
 
 def choose_together(
     sums: Sums, results: Sequence[Result], row: Sequence[OpenCell]
-) -> JointChoice | None:
+) -> JointChoice | TooMany | None:
     """Return the combination that alone leaves the fewest results of a row's open cells failing.
 
     A result counts when it reads one of the cells and fails, of any severity, with every other cell
@@ -51,21 +72,28 @@ def choose_together(
 
     Returns
     -------
-    JointChoice or None
+    JointChoice, TooMany or None
         None when two combinations share the fewest, or when no combination leaves fewer failing
-        than the values that stand.
+        than the values that stand. `TooMany` before a combination of any cell is tried.
     """
     reading: dict[tuple[int, ...], list[Result]] = {}
     for result in results:
         read = cells_read(result)
         if group := tuple(place for place, cell in enumerate(row) if cell.at in read):
             reading.setdefault(group, []).append(result)
+    linked = _linked(len(row), reading)
+    for places in linked:
+        combined = 1
+        for place in places:
+            combined *= len(row[place].values)
+        if combined > MOST_TOGETHER:
+            return TooMany(row[0].at[1], combined)
     before = failing(result for own in reading.values() for result in own)
     if not before:
         return None
     taken: dict[int, Decimal] = {}
     after: list[str] = []
-    for places in _linked(len(row), reading):
+    for places in linked:
         groups = [group for group in reading if group[0] in places]
         tried = {
             group: _failing_with(sums, [row[place] for place in group], reading[group])

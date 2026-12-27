@@ -24,7 +24,6 @@ from datadesk.core.panel.cells import (
     BatchKind,
     blank_cell,
     column_of,
-    is_read_again,
     is_told_of,
     rule_cells,
     scanned_cells,
@@ -117,8 +116,9 @@ def unread_operands(edition: CheckedEdition) -> tuple[HeldOperand, ...]:
     """Return each number with no record that an open ``BLOCK`` failure of an edition reads, once.
 
     A failure is open when no acknowledgment covers it. A cell with a record of any kind is left
-    out, so a sum that reads one is never the City's own (`open_sums`). The cell of
-    `is_read_again` alone is shown with a record, until it has one of the panel.
+    out, so a sum that reads one is never the City's own (`open_sums`). Only a cell of `is_told_of`
+    is shown with a record, until it has one of the panel. The build's record of `is_read_again` is
+    the one there was.
     """
     scanned = scanned_cells(edition)
     sums: dict[PanelCell, list[str]] = {}
@@ -133,9 +133,9 @@ def unread_operands(edition: CheckedEdition) -> tuple[HeldOperand, ...]:
 
 
 def _is_asked(cell: Amount, name: CellName) -> bool:
-    if is_read_again(name):
-        return cell.reading not in PANEL_READINGS.values()
-    return cell.reading is Reading.DIRECT
+    return cell.reading is Reading.DIRECT or (
+        is_told_of(name) and cell.reading not in PANEL_READINGS.values()
+    )
 
 
 def third_batch(
@@ -166,6 +166,42 @@ def third_batch(
         and (not check.as_held or is_told_of(check.cell))
         and check.cell not in score | drawn
     }
+    return _with_the_freed(edition, spec, doubted, drawn)
+
+
+def second_pass(
+    edition: CheckedEdition,
+    spec: DatasetSpec,
+    score: frozenset[CellName],
+    drawn: frozenset[CellName],
+) -> dict[PanelCell, BatchKind]:
+    """Return the cells of an edition that the panel decides in a second pass with no check first.
+
+    They are each number that `unread_operands` gives, and each number under the floor that has no
+    proof once those are blank. The one check read five misread numbers as held, with the held value
+    beside each (`is_told_of`), so a later piece sends every such operand to the blind reads.
+
+    Parameters
+    ----------
+    score, drawn : frozenset[CellName]
+        The score cells and the cells of the earlier batches, left out as `third_batch` leaves them
+        out. A score cell that has lost its proof is kept, on the reads that it has.
+    """
+    doubted = {
+        each.cell: BatchKind.DOUBTED
+        for each in unread_operands(edition)
+        if each.cell.name not in score | drawn
+    }
+    return _with_the_freed(edition, spec, doubted, drawn)
+
+
+def _with_the_freed(
+    edition: CheckedEdition,
+    spec: DatasetSpec,
+    doubted: Mapping[PanelCell, BatchKind],
+    drawn: frozenset[CellName],
+) -> dict[PanelCell, BatchKind]:
+    """Return the doubted numbers with each cell that is the rule's once those are blank."""
     if not doubted:
         return {}
     blank = {
@@ -178,7 +214,25 @@ def third_batch(
         for cell in rule_cells(with_cells(edition, blank), spec)
         if cell not in doubted and cell.name not in drawn
     }
-    return doubted | freed
+    return {**doubted, **freed}
+
+
+def unfit(edition: CheckedEdition) -> frozenset[str]:
+    """Return the id of each acknowledgment of an edition that no longer fits its sum.
+
+    The gate lists it as unused or mismatched once an operand has another value. One whose operand
+    keeps its value and is now uncertain still covers its sum, and only the finding
+    ``refused_acknowledgment`` tells (`refused_acknowledgments`).
+    """
+    gate = edition.gate
+    refused = (each.subject for each in gate.findings if each.code == "refused_acknowledgment")
+    return frozenset(
+        (
+            *(subject.partition(":ack:")[2] for subject in refused),
+            *(own for own, _ in gate.unused),
+            *(own for own, *_ in gate.mismatched),
+        )
+    )
 
 
 def open_sums(
@@ -227,13 +281,7 @@ def open_sums(
         uncertain = {
             name: cell for name, cell in decided.items() if cell.reading is Reading.PANEL_UNCERTAIN
         }
-        unread = [
-            name
-            for name in operands
-            if name not in as_held
-            and name not in read
-            and (name not in amounts or amounts[name].review_id is None)
-        ]
+        unread = unread_parts(failure, amounts, frozenset(as_held | read.keys()))
         if uncertain and failure.residual is None:
             why = "it has no residual, since its total has no value"
         elif uncertain and unread:
@@ -256,6 +304,21 @@ def open_sums(
             continue
         found.append(Holds(failure, why))
     return tuple(found)
+
+
+def unread_parts(
+    failure: Result, amounts: Mapping[CellName, Amount], read: frozenset[CellName]
+) -> list[CellName]:
+    """Return each operand of a failure that has no record and that is not in `read`.
+
+    No acknowledgment of a sum that the panel touched rests on such a number, a person's record
+    included. `amounts` holds each number of the edition, by its cell.
+    """
+    return [
+        name
+        for name in _operands(failure)
+        if name not in read and (name not in amounts or amounts[name].review_id is None)
+    ]
 
 
 def _operands(failure: Result) -> dict[CellName, Operand]:

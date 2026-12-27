@@ -93,9 +93,10 @@ class PanelCell:
     page : int
         Its 1-based page in the whole report.
     box : Box
-        The box round the words OCR read in the cell, in points in the page's upright frame.
+        The part of the page that a reader is shown, in points in the page's upright frame. It is
+        the box round the words OCR read in the cell, or the cell's lane (`scanned_cells`).
     seen : str
-        What OCR read there, the words joined by one space.
+        What OCR read there, the words joined by one space, and empty where it read none.
     """
 
     name: CellName

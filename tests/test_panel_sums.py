@@ -4,7 +4,9 @@ from datetime import date
 from decimal import Decimal
 from functools import cache
 from hashlib import sha256
+from re import findall
 
+from packages.datadesk.tests.core.test_panel_rule import decide_batch
 from tests.test_panel_batch import (
     O2,
     Q2,
@@ -19,8 +21,10 @@ from tests.test_panel_reads import (
     PANEL,
     batch,
     batch_cells,
+    o2_of_fy2008_q1,
     panel_record,
     readings_of,
+    rule_of,
     score_cells,
     unread_checked,
     unread_repo,
@@ -42,8 +46,8 @@ from checkedtables.refs import Sha256
 from datadesk.core.acks_migrate import render_acks
 from datadesk.core.checks.run import CheckedEdition, cells_read, uncertain_cells, with_cells
 from datadesk.core.context import RepoSnapshot
-from datadesk.core.panel.batch import decide_batch
 from datadesk.core.panel.cells import (
+    CHECKED_BY,
     BatchCell,
     BatchKind,
     before_the_panel,
@@ -61,7 +65,9 @@ from datadesk.core.panel.sums import (
     SumCheck,
     open_sums,
     third_batch,
+    unfit,
     unread_operands,
+    unread_parts,
 )
 from datadesk.core.records import AcksFile
 from datadesk.shell.gather import ACKS_PATH
@@ -99,6 +105,25 @@ TOLD_OF = {
         column="projection",
     ): 6,
 }
+
+OF_FY2008_Q2 = frozenset(
+    f"qcmr-personal-services-fy2008-q2-{sum_}"
+    for sum_ in (
+        "departments-add-up-total-general-fund-class-100-actual-fy2",
+        "departments-add-up-total-general-fund-class-100-ytd-target",
+        "departments-add-up-total-general-fund-class-100-ytd-variance",
+        "departments-add-up-total-general-fund-overtime-ytd-variance",
+        "departments-add-up-total-general-fund-positions-adopted",
+        "departments-add-up-total-general-fund-positions-projection",
+        "departments-add-up-total-general-fund-positions-target",
+        "departments-add-up-total-general-fund-positions-ytd-actual",
+        "departments-add-up-total-general-fund-positions-ytd-target",
+        "departments-add-up-total-general-fund-positions-ytd-variance",
+        "projection-vs-target-general-support-overtime-phl-dept-streets-projection-vs-target",
+        "ytd-variance-total-general-fund-overtime-ytd-variance",
+        "ytd-variance-total-general-fund-positions-ytd-variance",
+    )
+)
 
 
 @cache
@@ -152,7 +177,7 @@ def wrongly_acknowledged(
     for edition in editions:
         cells = cells_of(edition)
         for failure, ack in edition.gate.covered:
-            if kinds[ack] is AckKind.UNCERTAIN_READING:
+            if ack not in kinds or kinds[ack] is AckKind.UNCERTAIN_READING:
                 continue
             for each in (failure.total, *failure.parts):
                 name = CellName(failure.key.doc_sha256, str(each.table), str(each.row), each.column)
@@ -181,8 +206,32 @@ def acknowledged(own: CheckedEdition, acks: list[Acknowledgment]) -> CheckedEdit
     return replace(own, gate=gate)
 
 
+def written_by_the_command() -> list[Acknowledgment]:
+    held = [
+        ack for file in repo().acks for ack in file.acknowledgments if ack.reviewed_by == CHECKED_BY
+    ]
+    assert len(OF_FY2008_Q2) == 13
+    assert {
+        ack.id for ack in held if ack.expects[0].key.doc_sha256 == ZONING.doc_sha256
+    } == OF_FY2008_Q2
+    return held
+
+
+def blocks_of_the_command(text: str) -> str:
+    opening = "[[acknowledgment]]\n"
+    first, *blocks = text.split(opening)
+    own = [f"{opening}{each}" for each in blocks if f'\nreviewed_by = "{CHECKED_BY}"\n' in each]
+    return "".join((first, *own))
+
+
 def test_each_acknowledgment_of_the_batch_has_every_operand_read_as_held() -> None:
-    held = [ack for file in repo().acks for ack in file.acknowledgments]
+    held = written_by_the_command()
+    assert {
+        ack
+        for own in of_the_batches(fixture_checked())
+        if own.version.sha256 == ZONING.doc_sha256
+        for _, ack in own.gate.covered
+    } == OF_FY2008_Q2
     assert wrongly_acknowledged(of_the_batches(fixture_checked()), held, sum_checks()) == []
     own = made_up().checked
     checks = made_up_checks(own)
@@ -229,15 +278,125 @@ def test_each_open_sum_of_a_made_up_batch_that_reads_an_uncertain_cell_takes_a_r
 
 
 def test_the_acknowledgments_files_of_the_batch_are_rebuilt_from_its_records_and_checks() -> None:
-    editions = [acknowledged(each, []) for each in of_the_batches(fixture_checked())]
+    of_people = [
+        ack for file in repo().acks for ack in file.acknowledgments if ack.reviewed_by != CHECKED_BY
+    ]
+    editions = [
+        acknowledged(
+            each,
+            [
+                ack
+                for ack in of_people
+                if any(own.key.doc_sha256 == each.version.sha256 for own in ack.expects)
+                and any(own.key.table.name == each.dataset for own in ack.expects)
+            ],
+        )
+        for each in of_the_batches(fixture_checked())
+    ]
     held, built = {}, {}
     for each, sums in zip(editions, open_sums_of(PANEL, repo(), editions), strict=True):
         name = f"{each.dataset}/{each.version.edition.stem()}.toml"
         if (path := REPO / ACKS_PATH / name).exists():
-            held[name] = path.read_text(encoding="utf-8")
+            held[name] = blocks_of_the_command(path.read_text(encoding="utf-8"))
         if acks := [own.acknowledgment for own in sums if not isinstance(own, Holds)]:
             built[name] = render_acks(acks)
-    assert held == built
+    assert {name: text for name, text in held.items() if text} == built
+    ids = {each for text in held.values() for each in findall(r'\nid = "(.*)"\n', f"\n{text}")}
+    assert ids >= OF_FY2008_Q2
+    assert ids == {ack.id for ack in written_by_the_command()}
+
+
+ART = "dept=phl_dept_art_museum"
+HEALTH = "dept=phl_dept_public_health|line=environmental_protection_services"
+SEPTA = "dept=phl_dept_public_property_septa_subsidy"
+OF_DECEMBER_18 = {
+    ART: "qcmr-obligations-fy2008-q1-art-museum-projection-vs-target",
+    HEALTH: "qcmr-obligations-fy2008-q1-environmental-protection-services-projection-vs-target",
+    SEPTA: "qcmr-obligations-fy2008-q1-public-property-septa-subsidy-ytd-variance",
+}
+IN_DOUBT = {
+    (ART, "projection"),
+    (HEALTH, "projection"),
+    (HEALTH, "target"),
+    (SEPTA, "ytd_target"),
+}
+
+
+def rests_on_no_read(
+    edition: CheckedEdition, acks: Iterable[Acknowledgment], read: frozenset[CellName]
+) -> dict[str, list[CellName]]:
+    of_people = {ack.id for ack in acks if ack.reviewed_by != CHECKED_BY}
+    amounts = {
+        shown.name: cell
+        for cell, shown in scanned_cells(edition).values()
+        if isinstance(cell, Amount)
+    }
+    return {
+        ack: unread_parts(failure, amounts, read)
+        for failure, ack in edition.gate.covered
+        if ack in of_people
+    }
+
+
+def with_the_projection_of_the_museum(value: str) -> RepoSnapshot:
+    ((shown, cell),) = (
+        (shown, cell)
+        for cell, shown in scanned_cells(o2_of_fy2008_q1(repo())).values()
+        if (shown.name.row_key, shown.name.column) == (ART, "projection")
+    )
+    assert isinstance(cell, Amount)
+    assert (cell.printed, cell.reading) == (2_500_000, Reading.DIRECT)
+    line = BatchCell(4, BatchKind.DOUBTED, shown, None, ())
+    record = replace(panel_record(line, "made_up"), reading=value, others=("2800000",))
+    return with_records(repo(), {"made_up": record})
+
+
+def with_acks(snapshot: RepoSnapshot, acks: Iterable[Acknowledgment]) -> RepoSnapshot:
+    stem = "qcmr_2007_09_30"
+    others = [file for file in snapshot.acks if (file.dataset, file.stem) != (O2, stem)]
+    return replace(snapshot, acks=(*others, AcksFile(O2, stem, tuple(acks))))
+
+
+def test_an_acknowledgment_of_a_person_stands_only_while_it_fits() -> None:
+    every = [ack for file in repo().acks for ack in file.acknowledgments]
+    read = last_reads([each.cell for each in score_cells()], batch_cells(), calls_taken(PANEL))
+    for edition in of_the_batches(fixture_checked()):
+        assert not any(rests_on_no_read(edition, every, frozenset(read)).values())
+
+    own = o2_of_fy2008_q1(repo())
+    held = [ack for ack in every if ack.id in OF_DECEMBER_18.values()]
+    assert unfit(own) == frozenset()
+    scored = {each.cell.name for each in score_cells()}
+    ruled = {cell.name for cell in rule_of(own)}
+    doubted = {CellName(own.version.sha256, O2, *place) for place in IN_DOUBT}
+    of_the_batch = frozenset(scored | ruled | doubted)
+    assert rests_on_no_read(own, every, of_the_batch) == {
+        id_: [] for id_ in OF_DECEMBER_18.values()
+    }
+    for name in doubted:
+        found = rests_on_no_read(own, every, of_the_batch - {name})
+        assert {ack: names for ack, names in found.items() if names} == {
+            OF_DECEMBER_18[name.row_key]: [name]
+        }
+
+    for value in ("2400000", "2600000"):
+        moved = o2_of_fy2008_q1(with_the_projection_of_the_museum(value))
+        assert unfit(moved) == {OF_DECEMBER_18[ART]}
+    snapshot = with_the_projection_of_the_museum("2500000")
+    uncertain = o2_of_fy2008_q1(snapshot)
+    assert {ack for _, ack in uncertain.gate.covered} == {*OF_DECEMBER_18.values()}
+    assert unfit(uncertain) == {OF_DECEMBER_18[ART]}
+
+    two = [ack for ack in held if ack.id != OF_DECEMBER_18[ART]]
+    again = o2_of_fy2008_q1(with_acks(snapshot, two))
+    assert unfit(again) == frozenset()
+    assert {ack for _, ack in again.gate.covered} == {ack.id for ack in two}
+    sums = open_sums(again, {}, dict.fromkeys(of_the_batch, DAY), {"made_up": ("2800000",)})
+    (named,) = (each for each in sums if str(each.failure.key.row) == ART)
+    assert isinstance(named, ReadsUncertain)
+    taken = o2_of_fy2008_q1(with_acks(snapshot, [*two, named.acknowledgment]))
+    assert unfit(taken) == frozenset()
+    assert len(taken.gate.covered) == 3
 
 
 def test_the_prompt_of_the_check_is_the_one_its_file_names() -> None:
@@ -264,7 +423,9 @@ def left_by_the_second_batch() -> tuple[CheckedEdition, ...]:
     before = unread_repo(2)
     return tuple(
         edition_of(document_of(edition.dataset, Q2), with_the_records_of(decided, before))
-        for edition, decided in decided_panel(PANEL, unread_checked(2), 2, DRAWN_BY)
+        for edition, decided in decided_panel(
+            PANEL, unread_checked(2), readings_of(before), 2, DRAWN_BY
+        )
     )
 
 

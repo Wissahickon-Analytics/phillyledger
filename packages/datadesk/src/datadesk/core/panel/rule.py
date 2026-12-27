@@ -629,15 +629,15 @@ def render_panel(
     Raises
     ------
     ValueError
-        When a record of `readings` already gives a cell its value and it is not the cell of
-        `is_read_again`, or when two records are of one cell.
+        When a record of `readings` already gives a cell its value and it is not one that
+        `is_read_again` names, or when two records are of one cell.
     """
     blocks = []
     for own in decisions:
         name, cell = own.cell.name, own.cell
         held = [each for each in readings if record_reads(each, cell)]
-        if len(held) > 1 or (
-            not is_read_again(name) and any(each.reading is not None for each in held)
+        if len(held) > 1 or any(
+            each.reading is not None and not is_read_again(name, each) for each in held
         ):
             named = ", ".join(each.id for each in held)
             raise ValueError(f"a cell to decide has {named}, and not one null reading at most")
@@ -749,7 +749,7 @@ def _told_reads(decision: Decision) -> str:
     ink = "no read of the classifier"
     if reads.votes is not None:
         ink = f"the classifier's votes {render_votes(reads.votes)}"
-    return f"The reads are {listed((*by_model, f'OCR {decision.cell.seen}', ink))}."
+    return f"The reads are {listed((*by_model, f'OCR {decision.cell.seen or "no word"}', ink))}."
 
 
 def _evidence_for(each: Weighed) -> str:

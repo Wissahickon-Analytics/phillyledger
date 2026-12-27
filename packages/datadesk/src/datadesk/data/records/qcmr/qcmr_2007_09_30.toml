@@ -6089,6 +6089,578 @@ seen = "218,534,089"
 reason = "On the Prisons line a blind reader who did not see Textract's text could not settle the value: the third glyph may be 0 or 8, and two more 5, 6 or 8, or 3 or 8. So the crop cannot confirm Textract's 218,534,089, and no passing exact check pins it."
 
 [[note]]
+id = "qcmr_2007_09_30_o2_historical_commission_label"
+kind = "label_unread"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+table = "qcmr_obligations"
+page = 23
+printed = ""
+value = "Historical Commission"
+row = "dept=phl_dept_historical_commission"
+box = [104.50, 456.40, 171.50, 462.60]
+reason = "Page 24 prints the legend of the gray shade, \"= Depts. with forecast deficits greater than 1% of the Target Budget or $1 million\". The scan draws the shade as a pattern of dots, and OCR read no word of this label under it. The build read the label on the page drawn at 300 dpi on December 26, 2026. The reports of December 31, 2007, March 31, 2008 and June 30, 2008 print the row between the same two rows (docs/plans/fy2008-q1-o2.md)."
+
+[[note]]
+id = "qcmr_2007_09_30_o2_human_services_label"
+kind = "label_unread"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+table = "qcmr_obligations"
+page = 23
+printed = ""
+value = "Human Services"
+row = "dept=phl_dept_human_services"
+box = [104.50, 479.40, 157.50, 487.00]
+reason = "Page 24 prints the legend of the gray shade, \"= Depts. with forecast deficits greater than 1% of the Target Budget or $1 million\". The scan draws the shade as a pattern of dots, and OCR read no word of this label under it. The build read the label on the page drawn at 300 dpi on December 26, 2026. The reports of December 31, 2007, March 31, 2008 and June 30, 2008 print the row between the same two rows (docs/plans/fy2008-q1-o2.md). OCR read no word of the whole line, so the box spans the gap between the lines above and below it."
+
+[[note]]
+id = "qcmr_2007_09_30_o2_managing_directors_office_label"
+kind = "label_unread"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+table = "qcmr_obligations"
+page = 24
+printed = ""
+value = "Managing Director (MDO)"
+row = "dept=phl_dept_managing_directors_office"
+box = [103.50, 175.50, 177.00, 183.20]
+reason = "Page 24 prints the legend of the gray shade, \"= Depts. with forecast deficits greater than 1% of the Target Budget or $1 million\". The scan draws the shade as a pattern of dots, and OCR read no word of this label under it. The build read the label on the page drawn at 300 dpi on December 26, 2026. The reports of December 31, 2007, March 31, 2008 and June 30, 2008 print the row between the same two rows (docs/plans/fy2008-q1-o2.md)."
+
+[[note]]
+id = "qcmr_2007_09_30_o2_office_of_homeless_services_label"
+kind = "label_unread"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+table = "qcmr_obligations"
+page = 24
+printed = ""
+value = "Office of Supportive Housing"
+row = "dept=phl_dept_office_of_homeless_services"
+box = [103.00, 221.20, 187.50, 227.60]
+reason = "Page 24 prints the legend of the gray shade, \"= Depts. with forecast deficits greater than 1% of the Target Budget or $1 million\". The scan draws the shade as a pattern of dots, and OCR read no word of this label under it. The build read the label on the page drawn at 300 dpi on December 26, 2026. The reports of December 31, 2007, March 31, 2008 and June 30, 2008 print the row between the same two rows (docs/plans/fy2008-q1-o2.md)."
+
+[[note]]
+id = "qcmr_2007_09_30_o2_police_label"
+kind = "label_unread"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+table = "qcmr_obligations"
+page = 24
+printed = ""
+value = "Police"
+row = "dept=phl_dept_police"
+box = [103.00, 236.50, 123.50, 242.80]
+reason = "Page 24 prints the legend of the gray shade, \"= Depts. with forecast deficits greater than 1% of the Target Budget or $1 million\". The scan draws the shade as a pattern of dots, and OCR read no word of this label under it. The build read the label on the page drawn at 300 dpi on December 26, 2026. The reports of December 31, 2007, March 31, 2008 and June 30, 2008 print the row between the same two rows (docs/plans/fy2008-q1-o2.md)."
+
+[[note]]
+id = "qcmr_2007_09_30_o2_public_property_label"
+kind = "label_unread"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+table = "qcmr_obligations"
+page = 24
+printed = ""
+value = "Public Property"
+row = "dept=phl_dept_public_property"
+box = [102.50, 321.20, 147.50, 328.40]
+reason = "Page 24 prints the legend of the gray shade, \"= Depts. with forecast deficits greater than 1% of the Target Budget or $1 million\". The scan draws the shade as a pattern of dots, and OCR read no word of this label under it. The build read the label on the page drawn at 300 dpi on December 26, 2026. The reports of December 31, 2007, March 31, 2008 and June 30, 2008 print the row between the same two rows (docs/plans/fy2008-q1-o2.md)."
+
+[[reading]]
+id = "qcmr_2007_09_30_o2_historical_commission_prior_actual"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+table = "qcmr_obligations"
+page = 23
+box = [251.31, 456.40, 285.29, 465.22]
+source = "ocr"
+seen = ""
+reason = "The page prints the row under a gray shade and OCR read no word in this cell, so the cell takes a null reading over its column's lane on the row's line until the panel reads it (docs/plans/fy2008-q1-o2.md)."
+
+[[reading]]
+id = "qcmr_2007_09_30_o2_historical_commission_ytd_target"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+table = "qcmr_obligations"
+page = 23
+box = [287.29, 456.40, 334.31, 465.22]
+source = "ocr"
+seen = ""
+reason = "The page prints the row under a gray shade and OCR read no word in this cell, so the cell takes a null reading over its column's lane on the row's line until the panel reads it (docs/plans/fy2008-q1-o2.md)."
+
+[[reading]]
+id = "qcmr_2007_09_30_o2_historical_commission_ytd_actual"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+table = "qcmr_obligations"
+page = 23
+box = [336.31, 456.40, 382.76, 465.22]
+source = "ocr"
+seen = ""
+reason = "The page prints the row under a gray shade and OCR read no word in this cell, so the cell takes a null reading over its column's lane on the row's line until the panel reads it (docs/plans/fy2008-q1-o2.md)."
+
+[[reading]]
+id = "qcmr_2007_09_30_o2_historical_commission_ytd_variance"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+table = "qcmr_obligations"
+page = 23
+box = [384.76, 456.40, 433.64, 465.22]
+source = "ocr"
+seen = ""
+reason = "The page prints the row under a gray shade and OCR read no word in this cell, so the cell takes a null reading over its column's lane on the row's line until the panel reads it (docs/plans/fy2008-q1-o2.md)."
+
+[[reading]]
+id = "qcmr_2007_09_30_o2_historical_commission_adopted"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+table = "qcmr_obligations"
+page = 23
+box = [435.64, 456.40, 480.06, 465.22]
+source = "ocr"
+seen = ""
+reason = "The page prints the row under a gray shade and OCR read no word in this cell, so the cell takes a null reading over its column's lane on the row's line until the panel reads it (docs/plans/fy2008-q1-o2.md)."
+
+[[reading]]
+id = "qcmr_2007_09_30_o2_historical_commission_target"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+table = "qcmr_obligations"
+page = 23
+box = [482.06, 456.40, 529.69, 465.22]
+source = "ocr"
+seen = ""
+reason = "The page prints the row under a gray shade and OCR read no word in this cell, so the cell takes a null reading over its column's lane on the row's line until the panel reads it (docs/plans/fy2008-q1-o2.md)."
+
+[[reading]]
+id = "qcmr_2007_09_30_o2_historical_commission_projection_vs_adopted"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+table = "qcmr_obligations"
+page = 23
+box = [580.56, 456.40, 637.44, 465.22]
+source = "ocr"
+seen = ""
+reason = "The page prints the row under a gray shade and OCR read no word in this cell, so the cell takes a null reading over its column's lane on the row's line until the panel reads it (docs/plans/fy2008-q1-o2.md)."
+
+[[reading]]
+id = "qcmr_2007_09_30_o2_human_services_prior_actual"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+table = "qcmr_obligations"
+page = 23
+box = [251.31, 479.40, 285.29, 487.00]
+source = "ocr"
+seen = ""
+reason = "The page prints the row under a gray shade and OCR read no word in this cell, so the cell takes a null reading over its column's lane on the row's line until the panel reads it (docs/plans/fy2008-q1-o2.md)."
+
+[[reading]]
+id = "qcmr_2007_09_30_o2_human_services_ytd_target"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+table = "qcmr_obligations"
+page = 23
+box = [287.29, 479.40, 334.31, 487.00]
+source = "ocr"
+seen = ""
+reason = "The page prints the row under a gray shade and OCR read no word in this cell, so the cell takes a null reading over its column's lane on the row's line until the panel reads it (docs/plans/fy2008-q1-o2.md)."
+
+[[reading]]
+id = "qcmr_2007_09_30_o2_human_services_ytd_actual"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+table = "qcmr_obligations"
+page = 23
+box = [336.31, 479.40, 382.76, 487.00]
+source = "ocr"
+seen = ""
+reason = "The page prints the row under a gray shade and OCR read no word in this cell, so the cell takes a null reading over its column's lane on the row's line until the panel reads it (docs/plans/fy2008-q1-o2.md)."
+
+[[reading]]
+id = "qcmr_2007_09_30_o2_human_services_ytd_variance"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+table = "qcmr_obligations"
+page = 23
+box = [384.76, 479.40, 433.64, 487.00]
+source = "ocr"
+seen = ""
+reason = "The page prints the row under a gray shade and OCR read no word in this cell, so the cell takes a null reading over its column's lane on the row's line until the panel reads it (docs/plans/fy2008-q1-o2.md)."
+
+[[reading]]
+id = "qcmr_2007_09_30_o2_human_services_adopted"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+table = "qcmr_obligations"
+page = 23
+box = [435.64, 479.40, 480.06, 487.00]
+source = "ocr"
+seen = ""
+reason = "The page prints the row under a gray shade and OCR read no word in this cell, so the cell takes a null reading over its column's lane on the row's line until the panel reads it (docs/plans/fy2008-q1-o2.md)."
+
+[[reading]]
+id = "qcmr_2007_09_30_o2_human_services_target"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+table = "qcmr_obligations"
+page = 23
+box = [482.06, 479.40, 529.69, 487.00]
+source = "ocr"
+seen = ""
+reason = "The page prints the row under a gray shade and OCR read no word in this cell, so the cell takes a null reading over its column's lane on the row's line until the panel reads it (docs/plans/fy2008-q1-o2.md)."
+
+[[reading]]
+id = "qcmr_2007_09_30_o2_human_services_projection"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+table = "qcmr_obligations"
+page = 23
+box = [531.69, 479.40, 578.56, 487.00]
+source = "ocr"
+seen = ""
+reason = "The page prints the row under a gray shade and OCR read no word in this cell, so the cell takes a null reading over its column's lane on the row's line until the panel reads it (docs/plans/fy2008-q1-o2.md)."
+
+[[reading]]
+id = "qcmr_2007_09_30_o2_human_services_projection_vs_adopted"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+table = "qcmr_obligations"
+page = 23
+box = [580.56, 479.40, 637.44, 487.00]
+source = "ocr"
+seen = ""
+reason = "The page prints the row under a gray shade and OCR read no word in this cell, so the cell takes a null reading over its column's lane on the row's line until the panel reads it (docs/plans/fy2008-q1-o2.md)."
+
+[[reading]]
+id = "qcmr_2007_09_30_o2_human_services_projection_vs_target"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+table = "qcmr_obligations"
+page = 23
+box = [639.44, 479.40, 684.52, 487.00]
+source = "ocr"
+seen = ""
+reason = "The page prints the row under a gray shade and OCR read no word in this cell, so the cell takes a null reading over its column's lane on the row's line until the panel reads it (docs/plans/fy2008-q1-o2.md)."
+
+[[reading]]
+id = "qcmr_2007_09_30_o2_office_of_innovation_and_technology_prior_actual"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+table = "qcmr_obligations"
+page = 24
+box = [244.34, 129.53, 283.61, 138.95]
+source = "ocr"
+seen = ""
+reason = "The page prints the row under a gray shade and OCR read no word in this cell, so the cell takes a null reading over its column's lane on the row's line until the panel reads it (docs/plans/fy2008-q1-o2.md)."
+
+[[reading]]
+id = "qcmr_2007_09_30_o2_office_of_innovation_and_technology_ytd_target"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+table = "qcmr_obligations"
+page = 24
+box = [285.61, 129.53, 331.98, 138.95]
+source = "ocr"
+seen = ""
+reason = "The page prints the row under a gray shade and OCR read no word in this cell, so the cell takes a null reading over its column's lane on the row's line until the panel reads it (docs/plans/fy2008-q1-o2.md)."
+
+[[reading]]
+id = "qcmr_2007_09_30_o2_office_of_innovation_and_technology_ytd_actual"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+table = "qcmr_obligations"
+page = 24
+box = [333.98, 129.53, 380.36, 138.95]
+source = "ocr"
+seen = ""
+reason = "The page prints the row under a gray shade and OCR read no word in this cell, so the cell takes a null reading over its column's lane on the row's line until the panel reads it (docs/plans/fy2008-q1-o2.md)."
+
+[[reading]]
+id = "qcmr_2007_09_30_o2_office_of_innovation_and_technology_ytd_variance"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+table = "qcmr_obligations"
+page = 24
+box = [382.36, 129.53, 431.73, 138.95]
+source = "ocr"
+seen = ""
+reason = "The page prints the row under a gray shade and OCR read no word in this cell, so the cell takes a null reading over its column's lane on the row's line until the panel reads it (docs/plans/fy2008-q1-o2.md)."
+
+[[reading]]
+id = "qcmr_2007_09_30_o2_office_of_innovation_and_technology_target"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+table = "qcmr_obligations"
+page = 24
+box = [480.62, 129.53, 527.71, 138.95]
+source = "ocr"
+seen = ""
+reason = "The page prints the row under a gray shade and OCR read no word in this cell, so the cell takes a null reading over its column's lane on the row's line until the panel reads it (docs/plans/fy2008-q1-o2.md)."
+
+[[reading]]
+id = "qcmr_2007_09_30_o2_office_of_innovation_and_technology_projection"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+table = "qcmr_obligations"
+page = 24
+box = [529.71, 129.53, 576.76, 138.95]
+source = "ocr"
+seen = ""
+reason = "The page prints the row under a gray shade and OCR read no word in this cell, so the cell takes a null reading over its column's lane on the row's line until the panel reads it (docs/plans/fy2008-q1-o2.md)."
+
+[[reading]]
+id = "qcmr_2007_09_30_o2_office_of_innovation_and_technology_projection_vs_adopted"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+table = "qcmr_obligations"
+page = 24
+box = [578.76, 129.53, 634.34, 138.95]
+source = "ocr"
+seen = ""
+reason = "The page prints the row under a gray shade and OCR read no word in this cell, so the cell takes a null reading over its column's lane on the row's line until the panel reads it (docs/plans/fy2008-q1-o2.md)."
+
+[[reading]]
+id = "qcmr_2007_09_30_o2_office_of_innovation_and_technology_projection_vs_target"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+table = "qcmr_obligations"
+page = 24
+box = [636.34, 129.53, 683.25, 138.95]
+source = "ocr"
+seen = ""
+reason = "The page prints the row under a gray shade and OCR read no word in this cell, so the cell takes a null reading over its column's lane on the row's line until the panel reads it (docs/plans/fy2008-q1-o2.md)."
+
+[[reading]]
+id = "qcmr_2007_09_30_o2_managing_directors_office_prior_actual"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+table = "qcmr_obligations"
+page = 24
+box = [244.34, 175.50, 283.61, 185.31]
+source = "ocr"
+seen = ""
+reason = "The page prints the row under a gray shade and OCR read no word in this cell, so the cell takes a null reading over its column's lane on the row's line until the panel reads it (docs/plans/fy2008-q1-o2.md)."
+
+[[reading]]
+id = "qcmr_2007_09_30_o2_managing_directors_office_ytd_target"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+table = "qcmr_obligations"
+page = 24
+box = [285.61, 175.50, 331.98, 185.31]
+source = "ocr"
+seen = ""
+reason = "The page prints the row under a gray shade and OCR read no word in this cell, so the cell takes a null reading over its column's lane on the row's line until the panel reads it (docs/plans/fy2008-q1-o2.md)."
+
+[[reading]]
+id = "qcmr_2007_09_30_o2_managing_directors_office_ytd_actual"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+table = "qcmr_obligations"
+page = 24
+box = [333.98, 175.50, 380.36, 185.31]
+source = "ocr"
+seen = ""
+reason = "The page prints the row under a gray shade and OCR read no word in this cell, so the cell takes a null reading over its column's lane on the row's line until the panel reads it (docs/plans/fy2008-q1-o2.md)."
+
+[[reading]]
+id = "qcmr_2007_09_30_o2_managing_directors_office_ytd_variance"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+table = "qcmr_obligations"
+page = 24
+box = [382.36, 175.50, 431.73, 185.31]
+source = "ocr"
+seen = ""
+reason = "The page prints the row under a gray shade and OCR read no word in this cell, so the cell takes a null reading over its column's lane on the row's line until the panel reads it (docs/plans/fy2008-q1-o2.md)."
+
+[[reading]]
+id = "qcmr_2007_09_30_o2_managing_directors_office_adopted"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+table = "qcmr_obligations"
+page = 24
+box = [433.73, 175.50, 478.62, 185.31]
+source = "ocr"
+seen = ""
+reason = "The page prints the row under a gray shade and OCR read no word in this cell, so the cell takes a null reading over its column's lane on the row's line until the panel reads it (docs/plans/fy2008-q1-o2.md)."
+
+[[reading]]
+id = "qcmr_2007_09_30_o2_managing_directors_office_projection_vs_adopted"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+table = "qcmr_obligations"
+page = 24
+box = [578.76, 175.50, 634.34, 185.31]
+source = "ocr"
+seen = ""
+reason = "The page prints the row under a gray shade and OCR read no word in this cell, so the cell takes a null reading over its column's lane on the row's line until the panel reads it (docs/plans/fy2008-q1-o2.md)."
+
+[[reading]]
+id = "qcmr_2007_09_30_o2_managing_directors_office_projection_vs_target"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+table = "qcmr_obligations"
+page = 24
+box = [636.34, 175.50, 683.25, 185.31]
+source = "ocr"
+seen = ""
+reason = "The page prints the row under a gray shade and OCR read no word in this cell, so the cell takes a null reading over its column's lane on the row's line until the panel reads it (docs/plans/fy2008-q1-o2.md)."
+
+[[reading]]
+id = "qcmr_2007_09_30_o2_office_of_homeless_services_prior_actual"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+table = "qcmr_obligations"
+page = 24
+box = [244.34, 221.20, 283.61, 229.71]
+source = "ocr"
+seen = ""
+reason = "The page prints the row under a gray shade and OCR read no word in this cell, so the cell takes a null reading over its column's lane on the row's line until the panel reads it (docs/plans/fy2008-q1-o2.md)."
+
+[[reading]]
+id = "qcmr_2007_09_30_o2_office_of_homeless_services_ytd_actual"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+table = "qcmr_obligations"
+page = 24
+box = [333.98, 221.20, 380.36, 229.71]
+source = "ocr"
+seen = ""
+reason = "The page prints the row under a gray shade and OCR read no word in this cell, so the cell takes a null reading over its column's lane on the row's line until the panel reads it (docs/plans/fy2008-q1-o2.md)."
+
+[[reading]]
+id = "qcmr_2007_09_30_o2_office_of_homeless_services_ytd_variance"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+table = "qcmr_obligations"
+page = 24
+box = [382.36, 221.20, 431.73, 229.71]
+source = "ocr"
+seen = ""
+reason = "The page prints the row under a gray shade and OCR read no word in this cell, so the cell takes a null reading over its column's lane on the row's line until the panel reads it (docs/plans/fy2008-q1-o2.md)."
+
+[[reading]]
+id = "qcmr_2007_09_30_o2_office_of_homeless_services_adopted"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+table = "qcmr_obligations"
+page = 24
+box = [433.73, 221.20, 478.62, 229.71]
+source = "ocr"
+seen = ""
+reason = "The page prints the row under a gray shade and OCR read no word in this cell, so the cell takes a null reading over its column's lane on the row's line until the panel reads it (docs/plans/fy2008-q1-o2.md)."
+
+[[reading]]
+id = "qcmr_2007_09_30_o2_office_of_homeless_services_target"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+table = "qcmr_obligations"
+page = 24
+box = [480.62, 221.20, 527.71, 229.71]
+source = "ocr"
+seen = ""
+reason = "The page prints the row under a gray shade and OCR read no word in this cell, so the cell takes a null reading over its column's lane on the row's line until the panel reads it (docs/plans/fy2008-q1-o2.md)."
+
+[[reading]]
+id = "qcmr_2007_09_30_o2_office_of_homeless_services_projection"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+table = "qcmr_obligations"
+page = 24
+box = [529.71, 221.20, 576.76, 229.71]
+source = "ocr"
+seen = ""
+reason = "The page prints the row under a gray shade and OCR read no word in this cell, so the cell takes a null reading over its column's lane on the row's line until the panel reads it (docs/plans/fy2008-q1-o2.md)."
+
+[[reading]]
+id = "qcmr_2007_09_30_o2_office_of_homeless_services_projection_vs_adopted"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+table = "qcmr_obligations"
+page = 24
+box = [578.76, 221.20, 634.34, 229.71]
+source = "ocr"
+seen = ""
+reason = "The page prints the row under a gray shade and OCR read no word in this cell, so the cell takes a null reading over its column's lane on the row's line until the panel reads it (docs/plans/fy2008-q1-o2.md)."
+
+[[reading]]
+id = "qcmr_2007_09_30_o2_office_of_homeless_services_projection_vs_target"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+table = "qcmr_obligations"
+page = 24
+box = [636.34, 221.20, 683.25, 229.71]
+source = "ocr"
+seen = ""
+reason = "The page prints the row under a gray shade and OCR read no word in this cell, so the cell takes a null reading over its column's lane on the row's line until the panel reads it (docs/plans/fy2008-q1-o2.md)."
+
+[[reading]]
+id = "qcmr_2007_09_30_o2_police_ytd_target"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+table = "qcmr_obligations"
+page = 24
+box = [285.61, 236.50, 331.98, 245.86]
+source = "ocr"
+seen = ""
+reason = "The page prints the row under a gray shade and OCR read no word in this cell, so the cell takes a null reading over its column's lane on the row's line until the panel reads it (docs/plans/fy2008-q1-o2.md)."
+
+[[reading]]
+id = "qcmr_2007_09_30_o2_police_ytd_actual"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+table = "qcmr_obligations"
+page = 24
+box = [333.98, 236.50, 380.36, 245.86]
+source = "ocr"
+seen = ""
+reason = "The page prints the row under a gray shade and OCR read no word in this cell, so the cell takes a null reading over its column's lane on the row's line until the panel reads it (docs/plans/fy2008-q1-o2.md)."
+
+[[reading]]
+id = "qcmr_2007_09_30_o2_police_ytd_variance"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+table = "qcmr_obligations"
+page = 24
+box = [382.36, 236.50, 431.73, 245.86]
+source = "ocr"
+seen = ""
+reason = "The page prints the row under a gray shade and OCR read no word in this cell, so the cell takes a null reading over its column's lane on the row's line until the panel reads it (docs/plans/fy2008-q1-o2.md)."
+
+[[reading]]
+id = "qcmr_2007_09_30_o2_police_adopted"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+table = "qcmr_obligations"
+page = 24
+box = [433.73, 236.50, 478.62, 245.86]
+source = "ocr"
+seen = ""
+reason = "The page prints the row under a gray shade and OCR read no word in this cell, so the cell takes a null reading over its column's lane on the row's line until the panel reads it (docs/plans/fy2008-q1-o2.md)."
+
+[[reading]]
+id = "qcmr_2007_09_30_o2_police_target"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+table = "qcmr_obligations"
+page = 24
+box = [480.62, 236.50, 527.71, 245.86]
+source = "ocr"
+seen = ""
+reason = "The page prints the row under a gray shade and OCR read no word in this cell, so the cell takes a null reading over its column's lane on the row's line until the panel reads it (docs/plans/fy2008-q1-o2.md)."
+
+[[reading]]
+id = "qcmr_2007_09_30_o2_police_projection_vs_adopted"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+table = "qcmr_obligations"
+page = 24
+box = [578.76, 236.50, 634.34, 245.86]
+source = "ocr"
+seen = ""
+reason = "The page prints the row under a gray shade and OCR read no word in this cell, so the cell takes a null reading over its column's lane on the row's line until the panel reads it (docs/plans/fy2008-q1-o2.md)."
+
+[[reading]]
+id = "qcmr_2007_09_30_o2_police_projection_vs_target"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+table = "qcmr_obligations"
+page = 24
+box = [636.34, 236.50, 683.25, 245.86]
+source = "ocr"
+seen = ""
+reason = "The page prints the row under a gray shade and OCR read no word in this cell, so the cell takes a null reading over its column's lane on the row's line until the panel reads it (docs/plans/fy2008-q1-o2.md)."
+
+[[reading]]
+id = "qcmr_2007_09_30_o2_public_property_ytd_actual"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+table = "qcmr_obligations"
+page = 24
+box = [333.98, 321.20, 380.36, 329.53]
+source = "ocr"
+seen = ""
+reason = "The page prints the row under a gray shade and OCR read no word in this cell, so the cell takes a null reading over its column's lane on the row's line until the panel reads it (docs/plans/fy2008-q1-o2.md)."
+
+[[reading]]
+id = "qcmr_2007_09_30_o2_public_property_ytd_variance"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+table = "qcmr_obligations"
+page = 24
+box = [382.36, 321.20, 431.73, 329.53]
+source = "ocr"
+seen = ""
+reason = "The page prints the row under a gray shade and OCR read no word in this cell, so the cell takes a null reading over its column's lane on the row's line until the panel reads it (docs/plans/fy2008-q1-o2.md)."
+
+[[reading]]
+id = "qcmr_2007_09_30_o2_public_property_adopted"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+table = "qcmr_obligations"
+page = 24
+box = [433.73, 321.20, 478.62, 329.53]
+source = "ocr"
+seen = ""
+reason = "The page prints the row under a gray shade and OCR read no word in this cell, so the cell takes a null reading over its column's lane on the row's line until the panel reads it (docs/plans/fy2008-q1-o2.md)."
+
+[[reading]]
+id = "qcmr_2007_09_30_o2_public_property_projection_vs_adopted"
+doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+table = "qcmr_obligations"
+page = 24
+box = [578.76, 321.20, 634.34, 329.53]
+source = "ocr"
+seen = ""
+reason = "The page prints the row under a gray shade and OCR read no word in this cell, so the cell takes a null reading over its column's lane on the row's line until the panel reads it (docs/plans/fy2008-q1-o2.md)."
+
+[[note]]
 id = "qcmr_2007_09_30_cash_revenue_other_fund_balance_adjustments_m02_blank"
 kind = "blank_cell"
 doc_sha256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"

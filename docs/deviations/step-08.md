@@ -2231,6 +2231,83 @@ clauses of section 16.6 are as they were. Each entry but 195 is a choice that th
 
     Sections 3.2, 4.2, 12 and 16.6.
 
+### 14. Calls of the rows of Table O-2 of FY2008 Q1
+
+The first pull request of `docs/plans/fy2008-q1-o2.md`, on December 26, 2026. It binds the table's
+101 rows, builds the code that its batches need, reads no cell and publishes nothing. The rule, its
+thresholds and the numbered clauses of section 16.6 are as they were.
+
+216. **A label, or a cell, where OCR read no word** has a place of its own. `LABEL_UNREAD` is a new
+     note kind, with the label and its box, and a null reading whose `seen` is empty is the record of
+     a cell. `unread_places` gives the parser a word at each. The pages print a gray shade over seven
+     rows, and OCR read no word in 50 of their 63 cells and none of six of their labels. With the six
+     notes and 50 readings, the table has no `missing_row`, `unknown_row` or `blank_cell`. Its gate
+     still stops, on 1 `check_all_missing`, 29 `unpinned_value`, 11 `unreadable_cell` and 4 failing
+     sums, all of Human Services, which `tests/test_obligations_checks.py` now pins. Three tests pin
+     the text of the records file, and each pin moved after a run that gave the old sha256 from the
+     file less the 56 new blocks. Sections 2.2, 3.2, 3.3 and 9.
+
+217. **Each note's box is the place of the label, and not the line extent in the plan's table.** The
+     plan lists where OCR's words of the line sit. The boxes were read on the pages drawn at 300 dpi
+     and lie up to three points higher. Section 3.2.
+
+218. **A cell of a row in part unread is shown at its lane, drawn in by one point at each side.** The
+     plan draws in the boxes of the null readings alone. Two whole lanes share a side, so a panel
+     record on one would also hold the word of the next cell. `scanned_cells` therefore gives a batch
+     cell the drawn-in lane too. Section 16.6.
+
+219. **`printed` is null in the row of a cell that OCR read no word in**, and `review_id` names its
+     record. Each null row is in one count: a page's blank cell in the blank note, a cell whose words
+     nobody could read in the null note, and one with no word in a new note. The plan left the null
+     note as it was, so a row with no word and no value would have been in two. No row of release
+     `2026.12.27` is of the new kind. Sections 2.2 and 3.3.
+
+220. **The note on uncertain rows and the page of the piece name the rows that OCR read in part**, by
+     the empty text of a cell and not by a list of rows. The note gives each printed row's `row_key`
+     and `edition_id` and says that no test measures a number that the panel read in one. The page
+     counts their cells apart, and says for how many another report's figure is among the candidates.
+     Sections 3.3 and 4.2.
+
+221. **A joint choice stops past a million combinations** of one set of linked cells, and picks
+     nothing there. `decide_batch` then returns `TooMany`, and `datadesk panel decide` prints the row
+     and the count and exits 1. Its message leaves out the bound. Sections 4.2 and 16.6.
+
+222. **The second pass of a later piece asks for no check of the sums**, and batch 5 is decided with
+     batch 4. The command draws it only while the piece has one batch, so a piece has two at most.
+     `panel sums` prints `unfit <dataset> <edition>: <id>` for each acknowledgment that no longer
+     fits, before anything else, and works without it. Sections 4.2 and 16.6.
+
+223. **The two tests of the check's acknowledgments hold the records that the command wrote.**
+     `test_each_acknowledgment_of_the_batch_has_every_operand_read_as_held` and the test that rebuilds
+     the files read every record of the panel's editions. The three of December 18, 2026 in Table O-2
+     of FY2008 Q1 are a person's, and the check of the sums read no operand of theirs. The two tests
+     now take the records whose `reviewed_by` is `CHECKED_BY`. All 13 that they held are the
+     command's, which an assertion holds by count and by id. A person's record has a test of its own,
+     `test_an_acknowledgment_of_a_person_stands_only_while_it_fits`. It asks that each operand be a
+     score cell, have a record or be a cell of the batch, which is what `open_sums` asks. Section
+     16.6.
+
+224. **`is_read_again` asks for the record of the cell**, so the owner's own reading of the Zoning
+     Board's cell stays through a decision. It compares every field with the build's record, so a
+     record that differs in its box alone stays too. The plan lets the record be `None`. No caller
+     has none, so the type does not allow it. Section 16.6.
+
+225. **The lane of entry 218 is drawn in at the left alone.** The first draw of batch 4 drew it in at
+     each side, and the numbers of a column end at the right side of its lane. Measured against the
+     same column in the rows beside it, 34 of the 63 cells lost part of the last digit, by 1.0 point
+     at most, and 10 more lost part of a closing parenthesis. A reader sees that part in gray, and
+     the prompt says not to read gray. No model had read that draw, and the batch was drawn again.
+     Two lanes still share no side, and a test holds that a record on each of the 63 boxes reads its
+     own cell and no other. The boxes of the null readings are as they were. A box still holds a
+     strip of the row above in 43 cells, by 2.3 points at most, and of the row below in 10. The
+     strips stay, since the number's own row fills the box. Section 16.6.
+
+226. **The piece is its first pull request alone.** `datadesk panel decide` stopped at a row past the
+     bound, and the owner left Table O-2 of FY2008 Q1 unpublished (decision 59). Clauses 9 to 12 of
+     the plan are not built, and the reads of batch 4 are not on `main`. The note of
+     `qcmr_obligations` on the held edition says why, since the 11 rows that it named bind now.
+     Section 16.6.
+
 ### The proposed corrections, and the null readings that name a number
 
 Pull requests 112 and 113 propose 51 values. Each of the 51 cells held a null reading at

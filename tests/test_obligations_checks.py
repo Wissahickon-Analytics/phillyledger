@@ -68,10 +68,11 @@ SCAN_ACKNOWLEDGED = {
     "2013-12-31": 2,
 }
 
-# The sha256 of what `render_text` gives of two gates. FY2008 Q1's stops, and it is as it was at
-# 12f0be8. FY2008 Q2's passes with the records of docs/plans/panel-fy2008.md.
+# The sha256 of what `render_text` gives of two gates. FY2008 Q1's stops, on 1 `check_all_missing`,
+# 29 `unpinned_value`, 11 `unreadable_cell` and 4 open sums. FY2008 Q2's passes with the records of
+# docs/plans/panel-fy2008.md.
 FY2008_GATES = {
-    "qcmr:2007-09-30:none": "e9ef6dbcad0e7d5ae9f97d096b43552a0d95607c87cf9e2cbeb14ac8e135eff4",
+    "qcmr:2007-09-30:none": "fab6b66ad397aef2b5b3ee4253787e6d50b2520e702a723aa390a37aaf9d92e8",
     "qcmr:2007-12-31:none": "c9618848cb5515da77905aaf1befe7ca42b5ca8c2f9fdf0f879b4937789f7768",
 }
 
@@ -227,11 +228,17 @@ def test_the_scans_of_table_o2_pass_with_their_acknowledgments_but_fy2008_q1() -
         assert (gate.unused, gate.mismatched, gate.double_covered) == ((), (), ()), end
         assert [f.subject for f in gate.findings if f.code == "unused_record"] == [], end
     blocking = {
-        (end, failure.key.check_id, failure.key.row)
+        (end, failure.key.check_id, str(failure.key.row))
         for end, result in each.items()
         for failure in result.gate.blocking
     }
-    assert blocking == set()
+    human = "dept=phl_dept_human_services|line="
+    assert blocking == {
+        ("2007-09-30", "projection_vs_adopted", f"{human}children_and_youth_child_welfare"),
+        ("2007-09-30", "projection_vs_target", f"{human}children_and_youth_child_welfare"),
+        ("2007-09-30", "projection_vs_target", f"{human}administration_and_management"),
+        ("2007-09-30", "ytd_variance", f"{human}community_based_prevention_services"),
+    }
     assert [end for end, result in each.items() if not result.gate.passed] == ["2007-09-30"]
     files = {file.stem for file in repo().acks if file.dataset == DATASET} - TEXT_STEMS
     assert files == {f"qcmr_{end.replace('-', '_')}" for end in SCAN_ACKNOWLEDGED}

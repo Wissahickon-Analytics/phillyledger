@@ -956,3 +956,12 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
     change to either prints every record of both again.
   - A run of `datadesk panel decide` or `datadesk panel sums` parses all 95 files and takes four to
     six minutes.
+- **The rows of Table O-2 of FY2008 Q1** (December 26, 2026, `fy2008-q1-o2/b-rows`,
+  `docs/plans/fy2008-q1-o2.md`). The table binds its 101 rows, with six `LABEL_UNREAD` notes and 50
+  null readings for the cells under the page's gray shade that OCR read no word in. Its gate still
+  stops, on 41 findings and four failing sums of Human Services, and the owner left the table
+  unpublished on December 27, 2026 (decision 59). `docs/followups.md` says where the panel's reads of
+  it are. In a later piece `datadesk panel sums` runs twice: to add the second pass straight from the sums, and
+  to print the unfit records and the acknowledgments. Counted as design section 12 counts,
+  `core/records.py` holds 401 lines (estimate 273, from 291), 110 of them the unread places and
+  their two findings, and `core/parse_plan.py` 137 (215, from 118).

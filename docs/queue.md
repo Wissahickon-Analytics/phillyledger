@@ -16,8 +16,8 @@ rest, across all three tables that were held. The plan of piece 3 cuts them by r
 |---|---|---|---|
 | 1 | Table O-3 of FY2008 Q1: the 45 blank cells he signed | `docs/plans/fy2008-q1-o3-cells.md` | landed, release `2026.12.25` |
 | 2 | The panel reading of design section 16.6: the readers, the read files, the classifier as a `datadesk` command, the rule, the grades in the release and the scores | `docs/plans/panel-readings.md` | landed, release `2026.12.26` |
-| 3 | Tables O-2 and O-3 of FY2008 Q2: the headings that OCR misread and every number that the panel reads | `docs/plans/panel-fy2008.md` | in review, pull requests 128, 129 and the third |
-| 4 | Table O-2 of FY2008 Q1, the last gate that decision 48 holds: the seven shaded rows that do not bind, its eight blank cells of `Information Mayors Office` and the 261 cells for the panel (`docs/plans/panel-fy2008.md`, "The cut", and `docs/plan-notes.md`) | not written | not planned |
+| 3 | Tables O-2 and O-3 of FY2008 Q2: the headings that OCR misread and every number that the panel reads | `docs/plans/panel-fy2008.md` | landed, release `2026.12.27`, pull requests 128, 129 and 131 |
+| 4 | Table O-2 of FY2008 Q1, the last gate that decision 48 holds: the six shaded rows that do not bind, the 50 shaded cells that OCR read no word in, eight of them in `Information Mayors Office`, and the 351 cells for the panel | `docs/plans/fy2008-q1-o2.md` | landed with no release, pull request 132. The table stays unpublished (decision 59) |
 | 5 | The FY2007 reports (decision 43) | not written | not planned |
 | 6 | Step 9, monthly City and School collections | `docs/plans/step-09.md`, not written | not started |
 | 7 | Step 10 | `docs/plans/step-10.md`, not written | not started |

@@ -87,7 +87,7 @@
       "id": "qcmr_obligations",
       "notes": [
         "Every check of the release compares cells within one edition. Comparisons across editions run at WARN and decide nothing.",
-        "FY2008 Q1, the edition qcmr:2007-09-30:none, is withheld, so this release holds no row of it. The words of its scan bind none of 11 rows of Table O-2, among them Police and Human Services. It waits for a review."
+        "FY2008 Q1, the edition qcmr:2007-09-30:none, is withheld, so this release holds no row of it. Its scan prints seven rows of Table O-2 under a gray shade, among them Police and Human Services, and their numbers cannot be read well enough to publish."
       ],
       "rows": 1365,
       "vintage": "all_vintages"

@@ -31,7 +31,8 @@ from checkedtables.words import Document, Page, Word, WordSource
 from datadesk.core.checks.run import CheckedEdition
 from datadesk.core.context import Parsed, ParsedDocument
 from datadesk.core.domain import DocumentVersion, EditionKey, Period
-from datadesk.core.panel.batch import decide_batch
+from datadesk.core.panel import batch
+from datadesk.core.panel.batch import DecidedBatch
 from datadesk.core.panel.cells import BatchCell, BatchKind, column_of
 from datadesk.core.panel.ink import parse_votes
 from datadesk.core.panel.reads import RUNS, CellName, PanelCell, Reader, parse_read
@@ -79,6 +80,14 @@ D = Decimal
 
 def cell(seen: str = "6") -> PanelCell:
     return PanelCell(NAME, 71, Box(0, 0, 1, 1), seen)
+
+
+def decide_batch(
+    own: CheckedEdition, cells: Mapping[BatchCell, CellReads], thresholds: Thresholds
+) -> DecidedBatch:
+    decided = batch.decide_batch(own, cells, thresholds)
+    assert isinstance(decided, DecidedBatch), decided
+    return decided
 
 
 def reads(*texts: str, votes: str = "none") -> CellReads:
@@ -860,6 +869,14 @@ def test_a_cell_with_no_candidate_takes_a_null_reading() -> None:
     assert "OCR t" in reason
     assert "6:9" in reason
     assert render_panel([blank], [null("a_null")], STEMS, {}) == ""
+
+
+def test_a_cell_that_ocr_read_no_word_in_takes_a_value_from_the_models_alone() -> None:
+    decision = decided("", reads("6"))
+    (written,) = loads(render_panel([decision], [], STEMS, {}))["panel"]
+    assert (written["seen"], written["reading"], written["others"]) == ("", "6", [])
+    assert "OCR no word and no read of the classifier." in written["reason"]
+    assert found_in("", reads("blank")) == ()
 
 
 def test_a_record_takes_the_id_of_the_null_reading_and_no_cell_with_a_value() -> None:

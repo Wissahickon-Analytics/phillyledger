@@ -3,6 +3,7 @@ from dataclasses import dataclass, replace
 from functools import cache
 from random import Random
 
+from packages.datadesk.tests.core.test_panel_rule import decide_batch
 from tests.test_panel_reads import (
     FY2008,
     batch,
@@ -18,7 +19,7 @@ from checkedtables.checks.engine import Outcome
 from checkedtables.kinds import Grade
 from datadesk.core.checks.run import CheckedEdition, cells_read, check_all, with_cells
 from datadesk.core.context import ParsedDocument, RepoSnapshot
-from datadesk.core.panel.batch import DecidedBatch, decide_batch
+from datadesk.core.panel.batch import DecidedBatch
 from datadesk.core.panel.cells import PANEL_READINGS, BatchCell, BatchKind, column_of
 from datadesk.core.panel.ink import GlyphVotes, is_digit_glyph, parse_votes
 from datadesk.core.panel.reads import RUNS, PanelCell, Reader

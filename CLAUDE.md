@@ -219,22 +219,26 @@ Step 1 creates these. Keep this list true as tooling changes.
   words in `.cache/words` and only reads the bucket. The page shows clauses of design section 16.6,
   so an edit of one makes a page that the owner has not approved.
 - `uv run --env-file .env datadesk panel decide` prints the record of each cell of the last batch as
-  the rule decides it, with those of the second batch when the last is the third, and stops on
-  missing reads as `score` does. It writes no
-  file, caches the words in `.cache/words` and only reads the bucket.
+  the rule decides it, with those of the second batch when the last is the third and of the fourth
+  when it is the fifth, and stops on missing reads as `score` does. It exits 1 when one set
+  of linked open cells of a row has more than a million combinations, and names the row. It
+  writes no file, caches the words in `.cache/words` and only reads the bucket.
 - `uv run --env-file .env datadesk panel sums <folder>` works on the sums that still fail in the
-  editions of the panel's second batch, once that batch has its records. Its first run draws each
-  operand with no record, and the one cell of decision 57, beside the value that the edition holds,
-  and prints the shell line of each call. Run again with every log in `<folder>`, it writes
+  editions of the panel's last piece, once its last batch has its records. It first prints
+  `unfit` and the id of each acknowledgment that no longer fits, and leaves those out. After batch 4
+  it adds the cells of batch 5 to `batch_cells.tsv` straight from the sums, with no check. In the
+  piece of the second batch its first run draws each operand with no record, and the one cell of
+  decision 57, beside the value that the edition holds, and prints the shell line of each call. Run again with every log in `<folder>`, it writes
   `docs/evidence/panel/sum_checks.tsv`. It then adds batch 3 to `batch_cells.tsv`, or, with no cell
   for one, prints each sum that holds its edition and the acknowledgments to put in
   `packages/datadesk/src/datadesk/data/acks/`.
   `<folder>` follows the rule of `batches`. It calls no model, caches the words in `.cache/words`
   and only reads the bucket. Keep its images out of git.
 - `uv run --env-file .env datadesk panel page` writes `docs/evidence/panel/other_figures.tsv` and
-  prints the page of the second batch, `docs/evidence/panel/batch_2.md`: the grades, the uncertain
-  cells, the sums and the figures that other reports print otherwise. It caches the words in
-  `.cache/words` and only reads the bucket.
+  prints the page of the last piece, `docs/evidence/panel/batch_2.md` or `batch_4.md`: the grades,
+  the uncertain cells, the sums and the figures that other reports print otherwise. It keeps the
+  figures of an earlier piece as they are. It caches the words in `.cache/words` and only reads the
+  bucket.
 - `uv run --env-file .env datadesk ocr` lists the archived OCR envelopes and prints each
   declared page of a scan that has none, with its turn and the key its envelope would take. It
   needs the four `DATADESK_R2_*` variables, only reads the bucket and calls no service. With

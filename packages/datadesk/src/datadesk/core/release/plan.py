@@ -653,18 +653,22 @@ def _null_notes(rows: Sequence[ReleaseRow]) -> tuple[str, ...]:
     """Return one note for each kind of row whose value is not read from its words, with its count.
 
     A blank cell that a BLANK_CELL note names, and a cell that a null reading accepted, each
-    publish a row whose value is null (shape 9 of docs/plans/step-07.md). A corrected cell
-    publishes the value a named reader gave, beside the scan's words (decision 36), and so does
+    publish a row whose value is null (shape 9 of docs/plans/step-07.md). A cell where OCR read no
+    word has a note of its own, with a value or without one, and those two leave it out. A corrected
+    cell publishes the value a named reader gave, beside the scan's words (decision 36), and so does
     an untested cell, which no sum tells from what the scan read (decision 51). A dataset with
     none of them gets no note, so its manifest entry is as it was.
     """
-    blank = sum(row.value is None and row.printed is None for row in rows)
-    null = sum(row.value is None and row.review_id is not None for row in rows)
+    empty = [row for row in rows if row.value is None]
+    blank = sum(row.printed is None and row.review_id is None for row in empty)
+    null = sum(row.printed is not None and row.review_id is not None for row in empty)
+    no_word = sum(row.printed is None and row.review_id is not None for row in rows)
     corrected = sum(row.reading is Reading.CORRECTED for row in rows)
     untested = sum(row.reading is Reading.UNTESTED for row in rows)
     counted = (
         (blank, _BLANK_NOTE),
         (null, _NULL_NOTE),
+        (no_word, _NO_WORD_NOTE),
         (corrected, _CORRECTED_NOTE),
         (untested, _UNTESTED_NOTE),
     )
@@ -675,6 +679,10 @@ _BLANK_NOTE = "Rows with no value and no printed text, since the page prints the
 _NULL_NOTE = (
     "Rows with no value, since a reviewer could not read the cell on the page with confidence, "
     "so printed holds the words read and review_id names the reading"
+)
+_NO_WORD_NOTE = (
+    "Rows of a cell where OCR read no word, so printed is null and review_id names the record "
+    "that reads the cell or leaves it with no value"
 )
 _CORRECTED_NOTE = (
     "Rows whose value a named reader gave in place of the scan's words, so printed holds those "
@@ -691,13 +699,16 @@ def _panel_notes(rows: Sequence[ReleaseRow], panel: PanelNotes | None) -> tuple[
     """Return one note for each grade that the panel rule gave a row, with its count.
 
     The note on uncertain rows also gives the two counts of `PanelNotes`, says what they do not
-    measure, and lists each row's other candidates, since no column of a row holds them. A dataset
+    measure, and lists each row's other candidates, since no column of a row holds them. It names
+    each printed row that OCR read in part, since no scored cell is one of such a row. A dataset
     with no panel row gets no note.
     """
     counts = Counter(row.reading for row in rows)
+    no_word = [row for row in rows if row.printed is None and row.review_id is not None]
+    nulls = {row.reading for row in no_word}
     notes = [
-        f"{text}, so printed holds the scan's words, reading is {reading} and review_id names the"
-        f" record: {counts[reading]}."
+        f"{text}, so printed holds the scan's words{_OR_NULL if reading in nulls else ''}, reading"
+        f" is {reading} and review_id names the record: {counts[reading]}."
         for reading, text in _PANEL_NOTES.items()
         if counts[reading]
     ]
@@ -707,6 +718,8 @@ def _panel_notes(rows: Sequence[ReleaseRow], panel: PanelNotes | None) -> tuple[
     listed = "; ".join(
         f"{record} {', '.join(values) or 'none'}" for record, values in sorted(others.items())
     )
+    unread = sorted({(row.edition_id, row.row_key) for row in no_word})
+    in_part = "; ".join(f"{row} of {edition}" for edition, row in unread)
     *before, last = notes
     return (
         *before,
@@ -717,9 +730,17 @@ def _panel_notes(rows: Sequence[ReleaseRow], panel: PanelNotes | None) -> tuple[
         f" with their sums withheld, {panel.proven.cells} of them are uncertain, and in"
         f" {panel.proven.right} of those the value is the proven one. No sum ranked the cells of"
         " either count, and the sums rank these rows first, so neither count measures these rows."
+        f"{f'{_IN_PART_NOTE}: {in_part}.' if unread else ''}"
         " The other candidates of each row, as the page prints them and in its unit, by review_id:"
         f" {listed}.",
     )
+
+
+_OR_NULL = ", or is null where OCR read none"
+_IN_PART_NOTE = (
+    " OCR read no word in some cell of each of these rows, and no test measures a number that the"
+    " panel read in one"
+)
 
 
 def _sum_notes(editions: Sequence[CheckedEdition]) -> tuple[str, ...]:

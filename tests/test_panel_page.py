@@ -1,3 +1,4 @@
+import shutil
 from collections import Counter
 from collections.abc import Mapping
 from dataclasses import replace
@@ -6,20 +7,36 @@ from pathlib import Path
 
 import pytest
 from tests.test_panel_batch import O2, made_up
-from tests.test_panel_reads import PANEL, batch_cells, unread_checked
-from tests.test_panel_release import batches_with_reads
+from tests.test_panel_reads import (
+    PANEL,
+    batch_cells,
+    checked_in,
+    made_up_fourth_batch,
+    o2_of_fy2008_q1,
+    reparsed,
+    unread_checked,
+)
+from tests.test_panel_release import NO_STORE, batches_with_reads
 from tests.test_panel_sums import O3, made_up_checks, of_the_batches
-from tests.test_qcmr_names import fixture_checked, held_o3_checked, notes, repo
+from tests.test_qcmr_names import (
+    O3_FIXTURES,
+    fixture_checked,
+    fixture_documents,
+    held_o3_checked,
+    notes,
+    repo,
+)
 
 from checkedtables.cells import Amount
 from checkedtables.kinds import Grade
 from checkedtables.table import Table
 from datadesk.core.checks.run import CheckedEdition
-from datadesk.core.context import Parsed
-from datadesk.core.panel.cells import scanned_cells
-from datadesk.core.panel.page import OtherFigure, other_figures
+from datadesk.core.context import Parsed, ParsedDocument, RepoSnapshot
+from datadesk.core.panel.cells import before_the_panel, scanned_cells
+from datadesk.core.panel.page import OtherFigure, PageEdition, batch_page, other_figures
 from datadesk.core.panel.reads import MODELS, CellName, Reader
 from datadesk.core.panel.rule import Decided, other_reports
+from datadesk.shell import run_batch
 from datadesk.shell.loaders.panel import (
     BATCH_CELLS,
     CALLS,
@@ -27,11 +44,14 @@ from datadesk.shell.loaders.panel import (
     SCORE_CELLS,
     SUM_CHECKS,
     load_calls,
+    load_other_figures,
     render_calls,
     render_other_figures,
     render_sum_checks,
 )
-from datadesk.shell.run_batch import piece_page
+from datadesk.shell.ports import Deps
+from datadesk.shell.run_batch import page_command, piece_page, piece_repo
+from datadesk.shell.run_panel import PANEL_PATH
 
 PAGE = "batch_2.md"
 PAIRS = {"qcmr_obligations": 55, "qcmr_personal_services": 135}
@@ -129,7 +149,7 @@ def made_up_page(panel: Path) -> str:
     first = own.decided.decisions[0].cell.name
     figure = OtherFigure(first, Decimal(1), (("qcmr:2008-03-31:none", Decimal(2)),))
     (panel / OTHER_FIGURES).write_text(render_other_figures([figure]), encoding="utf-8")
-    return piece_page(panel, own.after, [*fixture_checked()[:1], own.checked])
+    return piece_page(panel, own.after, [*fixture_checked()[:1], own.checked], 2)
 
 
 def test_the_page_of_a_made_up_batch_counts_its_decisions(tmp_path: Path) -> None:
@@ -199,17 +219,81 @@ def test_the_page_names_each_call_that_another_model_answered(tmp_path: Path) ->
     }
 
 
+def test_the_page_counts_the_rows_that_ocr_read_in_part_apart() -> None:
+    cells, snapshot = made_up_fourth_batch()
+    own = o2_of_fy2008_q1(snapshot)
+    scanned = {shown.name: cell for cell, shown in scanned_cells(own).values()}
+    no_word = [each.cell.name for each in cells if not each.cell.seen]
+    printed = dict(zip(no_word, map(Decimal, (1, 1, 5, 7)), strict=False))
+    cells = [
+        replace(each, other_reports=(("qcmr:2008-03-31:none", printed[each.cell.name]),))
+        if each.cell.name in printed
+        else each
+        for each in cells
+    ]
+    others: dict[str, tuple[str, ...]] = {
+        str(cell.review_id): () for cell in scanned.values() if isinstance(cell, Amount)
+    }
+    others[str(getattr(scanned[no_word[2]], "review_id", None))] = ("3", "5")
+    page = batch_page([PageEdition(own, 0, others, ())], cells, [], [], {}, [])
+    lines = page.splitlines()
+    assert lines[0] == "# Batch 4 of the panel"
+    edition = "| `qcmr_obligations` | `qcmr:2007-09-30:none`"
+    assert f"{edition} | 0 | 0 | 350 | 1 | 0 | 0 |" in lines
+    assert f"{edition}, its 7 rows that OCR read in part | 0 | 0 | 62 | 1 | 0 |  |" in lines
+    assert (
+        "Another report prints the figure of 4 cells of these rows. 3 of the 4 have it among their"
+        " candidates, and 2 take it."
+    ) in lines
+    left = no_word[-1]
+    assert f"| `{left.row_key}` | `{left.column}` | 24 |" in lines
+    assert "No model checked these sums" in page
+    assert " the check of the sums below" not in page
+
+
 def test_the_batch_page_is_rebuilt_from_the_read_files() -> None:
     held = {path.name: path.read_text(encoding="utf-8") for path in PANEL.glob("batch_*.md")}
     if max(batches_with_reads()) == 1:
         assert held == {}
     else:
-        assert held == {PAGE: piece_page(PANEL, repo(), fixture_checked())}
+        assert held == {PAGE: piece_page(PANEL, repo(), fixture_checked(), 2)}
+
+
+def test_page_writes_and_returns_what_the_checkout_holds(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def parsed(_: Deps, snapshot: RepoSnapshot) -> tuple[ParsedDocument, ...]:
+        return reparsed(fixture_documents(), repo(), snapshot)
+
+    monkeypatch.setattr(run_batch, "run_parse", parsed)
+    shutil.copytree(PANEL, tmp_path / PANEL_PATH)
+    page = page_command(NO_STORE, repo(), tmp_path)
+    held = load_other_figures((PANEL / OTHER_FIGURES).read_text(encoding="utf-8"))
+    assert isinstance(held, tuple), held
+    in_the_fixtures = [
+        replace(each, others=tuple(one for one in each.others if one[0] in O3_FIXTURES))
+        if each.cell.table == O3
+        else each
+        for each in held
+    ]
+    wrote = (tmp_path / PANEL_PATH / OTHER_FIGURES).read_text(encoding="utf-8")
+    assert wrote.splitlines() == render_other_figures(in_the_fixtures).splitlines()
+    figures_of_o3 = "### The figures that another report prints otherwise"
+    before, _, _ = page.rpartition(figures_of_o3)
+    assert before == (PANEL / PAGE).read_text(encoding="utf-8").rpartition(figures_of_o3)[0]
+
+
+def test_the_page_keeps_the_unread_places_once_a_batch_is_drawn_with_them() -> None:
+    fourth, _ = made_up_fourth_batch()
+    assert piece_repo(repo(), fourth) == repo()
 
 
 @pytest.mark.enable_socket
 def test_the_figures_of_fy2008_q2_are_the_ones_that_other_reports_print() -> None:
-    every = (*(each for each in fixture_checked() if each.dataset != O3), *held_o3_checked())
+    drawn = [each for each in batch_cells() if each.batch < 4]
+    left = piece_repo(before_the_panel(repo(), batch_cells(), 4), drawn)
+    fixtures = checked_in(reparsed(fixture_documents(), repo(), left), left)
+    every = (*(each for each in fixtures if each.dataset != O3), *held_o3_checked())
     own = of_the_batches(every)
     names = frozenset(name for edition in own for name in numbers_of(edition))
     reports = other_reports(every, notes(), names)

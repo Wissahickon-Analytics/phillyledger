@@ -7,7 +7,8 @@ starts with `WordSourcePlan`, then `TablePages` joins with the turn of a scan's 
 notes and readings join for the scans' cells, and corrections for FY2008 Q2's (decision 36).
 Untested readings join for the cash cells of FY2008 Q1 and Q2 (decision 51), and panel readings for
 the cells that the panel rule decides (decision 52). `reread_headers` joins for four headings of
-FY2008 Q2 that OCR misread. The acknowledgments of a dataset's gate are kept apart, one `AcksFile`
+FY2008 Q2 that OCR misread, and `unread_places` for the shaded rows of FY2008 Q1 that OCR read no
+word of. The acknowledgments of a dataset's gate are kept apart, one `AcksFile`
 for each file of ``data/acks``, since no parse reads them.
 """
 
@@ -24,6 +25,7 @@ from checkedtables.kinds import Density, SourceKind
 from checkedtables.labels import Label
 from checkedtables.lines import Line, PageLines
 from checkedtables.pages import BodyRule, PageRun, slice_body
+from checkedtables.pipeline import CutPage
 from checkedtables.records import (
     CellReading,
     CorrectedReading,
@@ -31,8 +33,9 @@ from checkedtables.records import (
     ReviewedReading,
     UntestedReading,
 )
-from checkedtables.refs import Sha256, WordRef
-from checkedtables.table import Finding, RowKey, RowKind, Severity, Table
+from checkedtables.refs import Box, Sha256, WordRef
+from checkedtables.table import Finding, Row, RowKey, RowKind, Severity, Table
+from checkedtables.words import Document, Page, Word
 from datadesk.core.domain import Period
 
 _CUTOFF_MONTH = compile(r"(\d{4})-(0[1-9]|1[0-2])")
@@ -74,6 +77,10 @@ class NoteKind(StrEnum):
         `printed` is the row's label as printed less its line number, its `value` the
         column's name, and its `row` the row's key where the page prints the label on more
         than one row of the table.
+    LABEL_UNREAD
+        OCR read no word of a row's label on a scanned page. Its `value` is the label as the
+        page prints it, its `box` the label's place, its `row` the key of the row that prints
+        it, and its `printed` is empty, since OCR read nothing there (`unread_places`).
     """
 
     PRINTED_PERIOD = "printed_period"
@@ -83,6 +90,7 @@ class NoteKind(StrEnum):
     HEADER_ILLEGIBLE = "header_illegible"
     HEADER_MISREAD = "header_misread"
     BLANK_CELL = "blank_cell"
+    LABEL_UNREAD = "label_unread"
 
 
 @dataclass(frozen=True, slots=True)
@@ -99,22 +107,28 @@ class EditionNote:
     page
         The 1-based page the note is about, or None for no one page.
     printed
-        The exact printed words the note is about, which the page must print.
+        The exact printed words the note is about, which the page must print. Empty in a
+        LABEL_UNREAD note, for which no page is searched.
     value
         What the note says the words mean. A PRINTED_PERIOD note gives the printed period's
         end in ISO form, such as "2014-03-31", and a CUTOFF note the last month of actual
         figures as ``YYYY-MM``, such as "2008-05" for `Actual thru May 2008`.
     row
         The key of the one row a BLANK_CELL note is about, which `blank_cells` needs when the
-        page prints the note's label on more than one row of the table, or None. A note of
-        another kind names no row.
+        page prints the note's label on more than one row of the table, or None. Of a
+        LABEL_UNREAD note, the key of the row that prints its label. A note of another kind
+        names no row.
+    box
+        The place on the page of a LABEL_UNREAD note's label, in points. A note of another kind
+        names no box.
 
     Raises
     ------
     ValueError
-        When a note of another kind than BLANK_CELL names a row, a CUTOFF note's value is no
-        month as ``YYYY-MM`` (F076), or a HEADER_MISREAD note's value has another count of
-        words than its `printed`.
+        When a note of another kind than BLANK_CELL and LABEL_UNREAD names a row, a note of
+        another kind than LABEL_UNREAD names a box, a LABEL_UNREAD note lacks its row or its box
+        or has a `printed`, a CUTOFF note's value is no month as ``YYYY-MM`` (F076), or a
+        HEADER_MISREAD note's value has another count of words than its `printed`.
     """
 
     id: str
@@ -126,11 +140,17 @@ class EditionNote:
     value: str
     reason: str
     row: RowKey | None = None
+    box: Box | None = None
 
     def __post_init__(self) -> None:
-        """Refuse a row, a month or a count of words that the note's kind does not take."""
-        if self.row is not None and self.kind is not NoteKind.BLANK_CELL:
+        """Refuse a row, a box, a month or a count of words that the note's kind does not take."""
+        unread = self.kind is NoteKind.LABEL_UNREAD
+        if self.row is not None and not unread and self.kind is not NoteKind.BLANK_CELL:
             raise ValueError(f"the {self.kind} note {self.id} names a row")
+        if self.box is not None and not unread:
+            raise ValueError(f"the {self.kind} note {self.id} names a box")
+        if unread and (self.printed or self.row is None or self.box is None):
+            raise ValueError(f"the label note {self.id} needs a row, a box and no printed words")
         if self.kind is NoteKind.CUTOFF and not _names_a_month(self.value):
             raise ValueError(f"the cutoff note {self.id} names no month as YYYY-MM: {self.value!r}")
         misread = self.kind is NoteKind.HEADER_MISREAD
@@ -555,6 +575,147 @@ def _printed_in(lines: Sequence[Line], text: str) -> list[tuple[WordRef, ...]]:
         for start in range(len(line.words) - len(words) + 1)
     ]
     return [tuple(w.ref for w in run) for run in runs if [w.text for w in run] == words]
+
+
+def unread_places(
+    doc: Document, table: str, notes: Sequence[EditionNote], readings: Sequence[CellReading]
+) -> tuple[Document, tuple[Finding, ...], frozenset[str]]:
+    """Return a file's words with a new one at each place of a table where OCR read none.
+
+    FY2008 Q1 shades seven rows of Table O-2 with a pattern of dots, and OCR read no word of six
+    labels and of 50 cells. Each word of a LABEL_UNREAD note's label goes in the note's box, left
+    to right. One word with no text goes in the box of each record of the table whose `seen` is
+    empty, so its cell names a word and the record is the cell's. Each new word has the next free
+    index of its page and an OCR confidence of 0.
+
+    A place stands only on a scanned page, and only when its box, grown by one point, holds the
+    middle of no word that OCR read. Any other place adds no word and is a BLOCK
+    ``unread_place_unproven`` finding.
+
+    Returns
+    -------
+    tuple[Document, tuple[Finding, ...], frozenset[str]]
+        The words, the findings, and the ids of the notes read, whether or not they stand. A record
+        of a cell is used when it changes the cell, so its id is not among them.
+    """
+    labels = [
+        note
+        for note in notes
+        if note.kind is NoteKind.LABEL_UNREAD
+        and (note.doc_sha256, note.table) == (doc.sha256, table)
+    ]
+    cells = [
+        reading
+        for reading in readings
+        if not reading.seen and (reading.doc_sha256, reading.table) == (doc.sha256, table)
+    ]
+    placed = [
+        *((note.id, note.page, note.box, _label_words(note)) for note in labels),
+        *((cell.id, cell.page, cell.box, (("", cell.box),)) for cell in cells),
+    ]
+    if not placed:
+        return doc, (), frozenset()
+    pages: list[Page] = []
+    stood: set[str] = set()
+    for page in doc.pages:
+        added: list[Word] = []
+        free = 1 + max((word.ref.index for word in page.words), default=-1)
+        for id, number, box, words in placed:
+            scanned = page.source.kind is SourceKind.OCR and number == page.number
+            if not scanned or box is None or _holds_a_word(box, page):
+                continue
+            stood.add(id)
+            for text, at in words:
+                ref = WordRef(doc.sha256, page.number, free + len(added))
+                added.append(Word(ref, text, at, None, None, 0.0))
+        pages.append(replace(page, words=(*page.words, *added)))
+    findings = tuple(
+        Finding(
+            Severity.BLOCK,
+            "unread_place_unproven",
+            f"{doc.sha256[:8]}:{id}",
+            "the record names no scanned page, or OCR read a word in its box",
+            number,
+            doc.sha256,
+        )
+        for id, number, _, _ in placed
+        if id not in stood
+    )
+    return replace(doc, pages=tuple(pages)), findings, frozenset(note.id for note in labels)
+
+
+def _holds_a_word(box: Box, page: Page) -> bool:
+    """Return whether a box, grown by one point, holds the middle of a word of a page."""
+    return any(
+        box.x0 - 1 <= (word.box.x0 + word.box.x1) / 2 <= box.x1 + 1
+        and box.top - 1 <= (word.box.top + word.box.bottom) / 2 <= box.bottom + 1
+        for word in page.words
+    )
+
+
+def _label_words(note: EditionNote) -> tuple[tuple[str, Box], ...]:
+    """Return each word of a label note's label with its part of the note's box, by its letters."""
+    if note.box is None:
+        return ()
+    step = (note.box.x1 - note.box.x0) / max(1, len(note.value))
+    placed = []
+    at = 0
+    for word in note.value.split(" "):
+        x0 = note.box.x0 + step * at
+        box = Box(x0, note.box.top, x0 + step * len(word), note.box.bottom)
+        placed.append((word, box))
+        at += len(word) + 1
+    return tuple(placed)
+
+
+def misplaced_labels(
+    doc: Document, tables: Sequence[Table], notes: Sequence[EditionNote]
+) -> tuple[Finding, ...]:
+    """Return a BLOCK label_note_unproven finding for each label note that another row's label took.
+
+    The words that `unread_places` put in `doc` for a LABEL_UNREAD note must be the whole label of
+    the row that its `row` names, so a label at a wrong place gives no other row a name.
+    """
+    words = {word.ref: (word.text, word.box) for page in doc.pages for word in page.words}
+    labels = {
+        (row.key, tuple(words[ref] for ref in row.label_words))
+        for table in tables
+        for row in table.rows
+    }
+    return tuple(
+        Finding(
+            Severity.BLOCK,
+            "label_note_unproven",
+            f"{doc.sha256[:8]}:{note.id}",
+            f"{note.value!r} is not the whole label of the row {note.row}",
+            note.page,
+            doc.sha256,
+        )
+        for note in notes
+        if note.kind is NoteKind.LABEL_UNREAD and (note.row, _label_words(note)) not in labels
+    )
+
+
+def lane_box(page: CutPage, row: Row, column: str) -> Box | None:
+    """Return the box of a cell from its column's lane across its row's line on the page.
+
+    It needs no word of the cell, so it is where a cell with no word prints. None when the page
+    binds no lane to the column.
+    """
+    lane = {spec.name: lane for spec, lane in page.binding.columns}[column]
+    if lane is None:
+        return None
+    (raw,) = [
+        raw
+        for raw in page.raws
+        if tuple(word.ref for word in (*raw.prefix, *raw.label_words)) == row.label_words
+    ]
+    line = Box.around(
+        word.box
+        for word in (*raw.prefix, *raw.label_words, *raw.stray)
+        + tuple(word for _, cell in raw.cells for word in cell)
+    )
+    return Box(lane.x0, line.top, lane.x1, line.bottom)
 
 
 def blank_cells(

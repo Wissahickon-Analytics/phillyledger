@@ -18,13 +18,14 @@ from checkedtables.cells import Amount, Cell, Reading, Unreadable
 from checkedtables.checks.acks import Acknowledgment
 from checkedtables.columns import ColumnSpec
 from checkedtables.kinds import Grade, SourceKind, UnreadableReason
-from checkedtables.records import CellReading, ReviewedReading
+from checkedtables.pipeline import CutPages
+from checkedtables.records import CellReading, PanelReading, ReviewedReading
 from checkedtables.refs import Box, Sha256
 from checkedtables.table import Column, Row, Table
 from checkedtables.words import Page, Word
 from datadesk.core.catalog import DatasetSpec
 from datadesk.core.checks.run import CheckedEdition, check_all, unpinned_cells
-from datadesk.core.context import ParsedDocument, RepoSnapshot
+from datadesk.core.context import Parsed, ParsedDocument, RepoSnapshot
 from datadesk.core.domain import DocumentVersion
 from datadesk.core.ocr import OcrPage, ocr_pages
 from datadesk.core.panel.reads import (
@@ -36,7 +37,14 @@ from datadesk.core.panel.reads import (
     Reader,
     plan_batches,
 )
-from datadesk.core.records import RecordsFile, RepoRecords, Turn, records_for
+from datadesk.core.records import (
+    NoteKind,
+    RecordsFile,
+    RepoRecords,
+    Turn,
+    lane_box,
+    records_for,
+)
 from datadesk.core.release.proof import CellAt
 from datadesk.core.tables.catalog import entry
 
@@ -108,6 +116,17 @@ _READ_AGAIN = CellName(
     "dept=phl_dept_l_and_i_zoning_board_of_adjustment",
     "ytd_actual",
 )
+_BUILDS_RECORD = ReviewedReading(
+    "qcmr_2007_12_31_o2_l_and_i_zoning_board_of_adjustment_ytd_actual",
+    _READ_AGAIN.doc_sha256,
+    "qcmr_obligations",
+    21,
+    Box(345.06, 473.81, 367.25, 479.94),
+    SourceKind.OCR,
+    "167,440",
+    "167,440",
+    "The crop prints 167,440, as Textract read.",
+)
 _TOLD_OF = frozenset(
     {
         _READ_AGAIN,
@@ -127,7 +146,10 @@ _TOLD_OF = frozenset(
         ),
     }
 )
-_DECIDED_WITH = MappingProxyType({3: 2})
+_DECIDED_WITH = MappingProxyType({3: 2, 5: 4})
+_UNREAD_FROM = MappingProxyType(
+    {Sha256("7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"): 4}
+)
 
 
 class BatchKind(StrEnum):
@@ -229,14 +251,15 @@ def panel_scans(
     return PanelScans(tuple(every), shown, turns)
 
 
-def is_read_again(cell: CellName) -> bool:
+def is_read_again(cell: CellName, record: CellReading) -> bool:
     """Return whether the panel reads a cell though a record gives it a value, as one cell is.
 
     A build recorded 167,440 in it as Textract read it, and the sums that read it fail. The owner
     said yes to a second read of it by the panel (decision 57). Clause 1 of section 16.6 leaves out
-    every other cell with such a record.
+    every other cell with such a record. It leaves out this one too once its record is neither the
+    panel's nor the build's in every field, since a person gave it.
     """
-    return cell == _READ_AGAIN
+    return cell == _READ_AGAIN and (isinstance(record, PanelReading) or record == _BUILDS_RECORD)
 
 
 def is_told_of(cell: CellName) -> bool:
@@ -254,7 +277,7 @@ def opening_batch(batch: int) -> int:
 
     The third holds numbers that the second kept as the scan gave them. The two are decided from the
     checkout as it stood before the second, and the third is drawn from it, so deciding both again
-    moves no word that a reader of the third was shown.
+    moves no word that a reader of the third was shown. The fifth goes with the fourth so.
     """
     return _DECIDED_WITH.get(batch, batch)
 
@@ -263,9 +286,11 @@ def before_the_panel(repo: RepoSnapshot, cells: Sequence[BatchCell], batch: int)
     """Return the checkout as it stood before a batch, from every line of ``batch_cells.tsv``.
 
     Each cell of that batch or a later one has the record that its `before` names, and any other
-    record of the cell is gone, a null reading that the batch brought included. Gone too are the
+    record of the cell is gone, a null reading that the batch brought included. A person's record of
+    the cell of `is_read_again` stays, since the panel no longer reads it. Gone too are the
     acknowledgments that ``datadesk panel sums`` wrote for a file with such a cell, since it writes
-    them from the values of the batch.
+    them from the values of the batch, and the unread places that came after the batch
+    (`without_unread_places`).
 
     A cell that takes its value from a record is no rule cell, and its word is no clear word. So
     from the checkout as it stands, the records of a batch would change what the readers of that
@@ -283,7 +308,41 @@ def before_the_panel(repo: RepoSnapshot, cells: Sequence[BatchCell], batch: int)
         for file in repo.acks
         if (kept := tuple(ack for ack in file.acknowledgments if not _follows(ack, scans)))
     )
-    return replace(repo, records=RepoRecords(files), acks=acks)
+    return without_unread_places(replace(repo, records=RepoRecords(files), acks=acks), batch + 1)
+
+
+def without_unread_places(repo: RepoSnapshot, batch: int) -> RepoSnapshot:
+    """Return the checkout without the unread places of each file that a batch was drawn before.
+
+    An unread place is a LABEL_UNREAD note, or a record that saw no word (`unread_places`). The rows
+    that they bind in Table O-2 of FY2008 Q1 give the classifier other known digits of that report
+    and the cells of FY2008 Q2 another report that prints their figure. So they are left out of
+    `_UNREAD_FROM`'s files for each batch before the one it names, the first drawn with them.
+
+    Parameters
+    ----------
+    batch : int
+        The number of the batch. The places of a file stay when its first batch with them is an
+        earlier one.
+    """
+    gone = {sha for sha, first in _UNREAD_FROM.items() if first >= batch}
+    files = tuple(
+        replace(
+            file,
+            notes=tuple(
+                note
+                for note in file.notes
+                if note.kind is not NoteKind.LABEL_UNREAD or note.doc_sha256 not in gone
+            ),
+            readings=tuple(
+                reading
+                for reading in file.readings
+                if reading.seen or reading.doc_sha256 not in gone
+            ),
+        )
+        for file in repo.records.files
+    )
+    return replace(repo, records=RepoRecords(files))
 
 
 def _follows(ack: Acknowledgment, scans: frozenset[Sha256]) -> bool:
@@ -300,7 +359,9 @@ def _undo(file: RecordsFile, undone: Mapping[PageAt, Sequence[BatchCell]]) -> Re
     for record in file.readings:
         own = undone.get((record.doc_sha256, record.page), ())
         cell = next((each for each in own if record_reads(record, each.cell)), None)
-        if cell is None:
+        if cell is None or (
+            cell.cell.name == _READ_AGAIN and not is_read_again(_READ_AGAIN, record)
+        ):
             kept.append(record)
         elif cell.before is not None and cell.before not in stood:
             kept.append(_unread(record, cell.before, cell.cell.name))
@@ -310,6 +371,8 @@ def _undo(file: RecordsFile, undone: Mapping[PageAt, Sequence[BatchCell]]) -> Re
 
 def _unread(record: CellReading, before: str, cell: CellName) -> CellReading:
     """Return a record as the null reading it was, or the build's record of `is_read_again`."""
+    if is_read_again(cell, record):
+        return _BUILDS_RECORD
     return ReviewedReading(
         before,
         record.doc_sha256,
@@ -318,7 +381,7 @@ def _unread(record: CellReading, before: str, cell: CellName) -> CellReading:
         record.box,
         SourceKind.OCR,
         record.seen,
-        record.seen if is_read_again(cell) else None,
+        None,
         record.reason,
     )
 
@@ -380,7 +443,9 @@ def rule_cells(edition: CheckedEdition, spec: DatasetSpec) -> tuple[PanelCell, .
     Such a cell sits on a scanned page and has no value, or it is a number under the floor that
     no exact sum pins, as `unpinned_cells` tells it. A cell with a value from a record is not
     one, so a cell that the owner signed never is. Neither is a cell that `spec` withholds, nor
-    one whose words are a label, which hold no digit and are more than one glyph.
+    one whose words are a label, which hold no digit and are more than one glyph. One that OCR
+    read no word in is (`unread_places`), and a cell that a BLANK_CELL note says the page prints
+    blank is not, since it holds no word.
     """
     unpinned = unpinned_cells(edition.parsed, edition.report)
     withheld = spec.withheld_in(edition.version.edition)
@@ -389,14 +454,17 @@ def rule_cells(edition: CheckedEdition, spec: DatasetSpec) -> tuple[PanelCell, .
         for at, (cell, shown) in scanned_cells(edition).items()
         if (isinstance(cell, Unreadable) or at in unpinned)
         and at[1:] not in withheld
-        and (len(shown.seen) == 1 or any("0" <= glyph <= "9" for glyph in shown.seen))
+        and (len(shown.seen) <= 1 or any("0" <= glyph <= "9" for glyph in shown.seen))
     )
 
 
 def scanned_cells(edition: CheckedEdition) -> dict[CellAt, tuple[Cell, PanelCell]]:
     """Return each cell of an edition that prints words of a scanned page, as a reader is shown it.
 
-    The cells come in the order the tables print them.
+    The cells come in the order the tables print them. A reader is shown the box round a cell's
+    words. OCR read no more than a part of a row with a cell that it read no word in
+    (`unread_places`), so each cell of such a row is shown at its lane across the row's line, drawn
+    in by one point at the left and widened to hold the cell's own words.
     """
     return {
         (table.id, row.key, column.name): (
@@ -404,13 +472,26 @@ def scanned_cells(edition: CheckedEdition) -> dict[CellAt, tuple[Cell, PanelCell
             PanelCell(
                 _name(table, row, column.name),
                 words[0].ref.page,
-                Box.around(word.box for word in words),
+                Box.around((*(word.box for word in words), *_unread_lane(cut, row, column.name))),
                 " ".join(word.text for word in words),
             ),
         )
         for document in edition.parsed
-        for table, row, column, cell, words in _scanned(document)
+        for table, cut, row, column, cell, words in _scanned(document)
     }
+
+
+def _unread_lane(cut: CutPages, row: Row, column: str) -> tuple[Box, ...]:
+    """Return the lane of a cell of a row in part unread, drawn in, and nothing for any other row.
+
+    The box becomes that of the cell's record. Two whole lanes share a side, so the left one is
+    drawn in. The right one stays, since the numbers of a column end there.
+    """
+    if all(getattr(cell, "text", None) != "" for cell in row.cells):
+        return ()
+    (page,) = (each for each in cut.pages if each.number == row.page)
+    lane = lane_box(page, row, column)
+    return () if lane is None else (replace(lane, x0=lane.x0 + 1),)
 
 
 def blank_cell(cell: Cell, record: str) -> Cell:
@@ -433,7 +514,7 @@ def clear_words(
     found = [
         words[0]
         for document in documents
-        for table, row, column, cell, words in _scanned(document)
+        for table, _, row, column, cell, words in _scanned(document)
         if isinstance(cell, Amount)
         and cell.reading is Reading.DIRECT
         and len(words) == 1
@@ -497,13 +578,14 @@ def _name(table: Table, row: Row, column: str) -> CellName:
 
 def _scanned(
     document: ParsedDocument,
-) -> list[tuple[Table, Row, Column, Cell, tuple[Word, ...]]]:
-    """Return each cell of a document's tables that prints words of a scanned page."""
+) -> list[tuple[Table, CutPages, Row, Column, Cell, tuple[Word, ...]]]:
+    """Return each cell of a document's tables that holds words of a scanned page, with its cut."""
     pages: list[Page] = [page for page in document.doc.pages if page.source.kind is SourceKind.OCR]
     words = {word.ref: word for page in pages for word in page.words}
+    cuts = document.result.cuts if isinstance(document.result, Parsed) else ()
     return [
-        (table, row, column, cell, own)
-        for table in document.tables
+        (table, cut, row, column, cell, own)
+        for table, cut in zip(document.tables, cuts, strict=True)
         for row in table.rows
         for column, cell in zip(table.columns, row.cells, strict=True)
         if (own := tuple(words[ref] for ref in getattr(cell, "words", ()) if ref in words))
