@@ -1639,7 +1639,7 @@ class Quantity(StrEnum):         # set on a column that counts something other t
     CASH = "cash"                                # cash received, before accruals (collections June close)
     BUDGET_BASIS = "budget_basis"                # as the budget counts it: revenue is cash plus accruals and any
                                                  # Not Accrued, obligations cash plus vouchers payable, encumbrances
-                                                 # and any Mergers (the scans of FY2008 to FY2010)
+                                                 # and any Mergers (the scans of FY2007 to FY2010)
     ACCRUALS = "accruals"                        # accrued to the year, not yet cash
     NOT_ACCRUED = "not_accrued"                  # QCMR cash, FY2017 on
     VOUCHERS_PAYABLE = "vouchers_payable"
@@ -4917,7 +4917,7 @@ COLUMNS: tuple[ColumnSpec, ...] = (     # each fund caption binds inside its gro
 _FUND_COLUMNS = tuple(c.name for c in COLUMNS if c.name != "over_under")
 _ALL_COLUMNS = tuple(c.name for c in COLUMNS)
 ERAS = (Era("p1_ten_columns", signature=(*(gcap for _, gcap in _GROUPS), _OVER),
-            columns=COLUMNS, expected=(date(2007, 7, 1), None)),)
+            columns=COLUMNS, expected=(date(2007, 1, 1), None)),)
 
 _LINE_NO = r"(?:\d{1,2}|I)"          # "23 Civilian", "I Uniform" (QPOS-Q08), "2 5 Records"
 _COUNT_WORD = compile(r"\(?\d[\d,]*\)?")
@@ -5097,7 +5097,7 @@ A row of the table's own labels may also hold `[[row.edition_labels]]`, each a `
 `[[alias]]` with `editions` does for an entity (section 7.2). It is how an OCR spelling of a
 table line binds, never as a label of every edition (ENT-Q06, QCASH-Q25, WAGE-Q43). An edition
 label that names no file is refused, and a row that names an entity holds none, since the
-registry spells it. Table O-3 binds `Early Childhood, Youth & Women's Hith.` this way in the 17
+registry spells it. Table O-3 binds `Early Childhood, Youth & Women's Hith.` this way in the 18
 scans whose words print it, where the page prints `Hlth.` (step 8, S8-H).
 
 The file holds the rows of the 76 editions, FY2008 Q1 to FY2026 Q4: the 26 scans and the 50
@@ -5856,13 +5856,13 @@ Column eras per table, as they will be declared:
 
 | Table | Eras (signature tokens) | Optional columns | Dossier |
 |---|---|---|---|
-| QCMR cash revenue grid | `legacy` ("Under" and "(Over)", FY2008 to FY2010), `middle` ("Accru" and "Revenues", excludes "Not Accrued" and "(Over)"; FY2014 Q3 to FY2016 Q4 among the text editions, which print the accrual's caption as "Accrued", "Net Accrual / Adjust." or "Accrued / Adjust."), `modern` ("Not Accrued", from FY2017 Q1) | none; an empty printed column binds Blank, and the accrual, estimate, voucher and encumbrance columns are `SPARSE` | QCASH-Q32, Q34, Q35 |
-| QCMR cash expense grid | `with_mergers` ("Mergers" or "mergere", FY2008 to FY2010), `no_mergers` ("Vouchers" and "Obligations", excludes "Mergers" or "mergere") | none | QCASH-Q26, Q33 |
+| QCMR cash revenue grid | `legacy` ("Under" and "(Over)", FY2007 to FY2010), `middle` ("Accru" and "Revenues", excludes "Not Accrued" and "(Over)"; FY2014 Q3 to FY2016 Q4 among the text editions, which print the accrual's caption as "Accrued", "Net Accrual / Adjust." or "Accrued / Adjust."), `modern` ("Not Accrued", from FY2017 Q1) | none; an empty printed column binds Blank, and the accrual, estimate, voucher and encumbrance columns are `SPARSE` | QCASH-Q32, Q34, Q35 |
+| QCMR cash expense grid | `with_mergers` ("Mergers" or "mergere", FY2007 to FY2010), `no_mergers` ("Vouchers" and "Obligations", excludes "Mergers" or "mergere") | none | QCASH-Q26, Q33 |
 | QCMR cash page 2 | `fund_balances` (twelve month captions) | none | QCASH-Q38 |
-| QCMR cash, the four lines under the expense grid | `monthly` ("July 31" and "June 30", excludes "Mergers" or "mergere"; twelve months), `with_year` ("July 31", "June 30" and "Mergers" or "mergere", FY2008 to FY2010; twelve months and Total), each read in the expense captions | none | QCASH-Q43 |
+| QCMR cash, the four lines under the expense grid | `monthly` ("July 31" and "June 30", excludes "Mergers" or "mergere"; twelve months), `with_year` ("July 31", "June 30" and "Mergers" or "mergere", FY2007 to FY2010; twelve months and Total), each read in the expense captions | none | QCASH-Q43 |
 | QCMR O-2 | `nine` ("YEAR TO DATE" and "CURRENT PROJECTION"), `year_end` ("CURRENT PROJECTION", excludes "YEAR TO DATE"; six columns, printed in every Q4 from FY2011, while Q4 of FY2008 to FY2010 prints nine); captions accept "Original" or "Adopted", and the captions choose the form, never the quarter (step 8, fact 14). A column's caption is the words printed over its own values, and the two differences of the projection add the heading `CURRENT PROJECTION (OVER) UNDER`, printed once over both, as their group. `YEAR TO DATE`, `FULL YEAR` and `FISCAL YEAR` print over groups of columns and join no caption | none | QOBL section 2, Codex review |
 | QCMR O-3 | `in_year` ("YEAR TO DATE" and "Departmental Projection"; eleven columns), `year_end` ("Departmental Projection", excludes "YEAR TO DATE"; eight columns, in every Q4 from FY2011); the captions choose the form, never the quarter (step 8, fact 19). Each form has a second era, `in_year_qualified` and `year_end_qualified`, whose signature adds "Original" or "Current" and whose target is `Original Target Budget` or `Current Target Budget`; the first two exclude those words (section 6.2). The three prior years share the caption `FY nn Year End Actual`, `FY nn Unaudited Actual` or `FY nn Actual`, bind left to right, and must print the three years before the edition's; the projection is `Year End Departmental Projection`. A column's caption is the words printed over its own values, and the projection's two differences add the heading `Departmental Projection (Over) Under`, printed once over both, as their group, as O-2's do. `YEAR TO DATE`, `FULL YEAR` and the fiscal year join no caption | none: all 50 text editions print the three prior years, so FY-3 and FY-2 wait for a scan that lacks one (S8-H) | QOBL-Q28, Q30, Q31 |
-| QCMR P-1 | `p1_ten_columns` | none | QPOS-Q01 |
+| QCMR P-1 | `p1_ten_columns`, from January 1, 2007. The two reports of 2006 print the General Fund alone, in the columns of Table O-3, and match no era | none | QPOS-Q01, Q39 |
 | Collections, City and School | `ordinary`, `june_close` ("NET ACCRUALS") | final, prior budget, current estimate, revised | MCITY-Q14 to Q16, MSCH-Q09 to Q13 |
 | Wage by industry | `nine` | none; the period kind comes from the title | WAGE-Q19, Q23 |
 | Wage residency | `first` (10 and 16 columns), `rolling` (17 and 18), `summary_only` (17, no detail page) | none | WAGE-Q52, Q54 |
@@ -5976,9 +5976,9 @@ stem is `bib_2027_06_30_adopted`. Its adopted and proposed books are two edition
 | BIRT same-coverage revision (BSALES-Q04) | A new sha for the same `EditionKey` is a new version; nothing is keyed by path | `plan_watch` |
 | Stale link must not overwrite a good file (MCITY-Q09) | Nothing is overwritten; versions are added only after `confirm_period` | `plan_fetch` |
 | No listing page (QSMR-Q01) | Catalog entries with shape `manual` hold the URLs; `Via.MANUAL` in the index | `parse_listing`, index |
-| Old editions once held only as cut sections or excerpts (QCMR before FY2022, BiB FY2006 to FY2008 and proposed) | The whole documents are indexed (section 16, decision 1). For the QCMR of FY2008 to FY2021 they are the City's current files and one Wayback capture, since none of the owner's 55 copies has the City's sha (`docs/plans/step-07.md`, fact 3). Where code cannot find a table's pages, a `TablePages` record names them. An edition with no full document is a `Gap` in the watch pull request, decided then | index, `declared_run` |
-| A report the listing lacks (QCMR FY2009 Q4) | A `Capture` in the catalog names the Wayback Machine's copy of the City's file, and the index line says `wayback` (decision 29) | `plan_watch`, `plan_fetch` |
-| A scan whose cover no reader can read (QCMR FY2008 Q1 to FY2014 Q2, Budget in Brief FY2011 to FY2015) | A `WordSourcePlan` that gives the file to OCR on every page, with no compared source, skips `confirm_period`, and the index line holds no printed period. Any other file still needs its cover | `plan_fetch` |
+| Old editions once held only as cut sections or excerpts (QCMR before FY2022, BiB FY2006 to FY2008 and proposed) | The whole documents are indexed (section 16, decision 1). For the QCMR of FY2007 to FY2021 they are the City's current files and two Wayback captures, since none of the owner's copies has the City's sha (`docs/plans/step-07.md`, fact 3, and `docs/plans/fy2007.md`). Where code cannot find a table's pages, a `TablePages` record names them. An edition with no full document is a `Gap` in the watch pull request, decided then | index, `declared_run` |
+| A report the listing lacks (QCMR FY2007 Q1 and FY2009 Q4) | A `Capture` in the catalog names the Wayback Machine's copy of the City's file, and the index line says `wayback` (decision 29) | `plan_watch`, `plan_fetch` |
+| A scan whose cover no reader can read (QCMR FY2007 Q1 to FY2014 Q2, Budget in Brief FY2011 to FY2015) | A `WordSourcePlan` that gives the file to OCR on every page, with no compared source, skips `confirm_period`, and the index line holds no printed period. Any other file still needs its cover | `plan_fetch` |
 | Missing editions (QCASH-Q08, SUPCAP-Q02, SUPOP-Q38) | The catalog declares expected editions and lag; the difference is a `Gap` in the watch pull request | `plan_watch` |
 
 ### 6.4 Restatements
@@ -6001,7 +6001,7 @@ same months stay two series. So a June count and the next year's prior-year coun
 subject in two windows, each canonical in its own. A derived row is never matched across
 editions (section 3.2), so every derived row is canonical: the four `over_under` cells that the
 FY2026 editions print for `TOTAL ALL FUNDS` are four observations, each dated at its own
-quarter end. One edition may print one subject twice in a row: the cash scans of FY2008 to FY2010
+quarter end. One edition may print one subject twice in a row: the cash scans of FY2007 to FY2010
 print the year's opening and closing balance under Total, which are July's opening and June's
 closing again. The annual cell's `MeasureSpec.repeats` names the monthly column, so both publish
 and the monthly cell is the canonical one (step 8, S8-G, shape 11). Any other two rows of one
@@ -6339,13 +6339,15 @@ panel rule gives where it is not the old release's (decision 52). The rules are 
 names its table, its editions, rows and columns as patterns. A rule's kind is one of thirteen. Five
 say where the cells are: `same_report` (the old edition is another archived report, so its keys move
 there), `subtotal_filed_below` (the old release files a printed subtotal under the row below it),
-`old_lacks`, `ours_lacks` (only where the index holds no edition) and `old_mark`. Three say when
+`old_lacks`, `ours_lacks` (only where the index holds no edition, or a FY2007 edition whose gate
+stops) and `old_mark`. Three say when
 they are: `opening_dated_before`, `prior_year_filed_current` and `cutoff_moved`. Five say how the
 old text reads: `decimal_mark`, `zero_letter`, `backtick`, `old_glyph` and `old_no_number`. A rule
 still checks each cell it covers. A moved key must agree where it lands, a subtotal must be the sum
 of its printed parts within 0.1, and a region must hold no cell on the side it says lacks one. A
 line or a rule that claims no difference fails the test. In CI the test reads the word fixtures,
-which hold every edition of cash and O-2 and 13 of O-3. A held test reads Table O-3 of every edition
+which hold every edition of cash and O-2 from FY2008 on and 13 of O-3. No table of FY2007 is
+compared until its cells are read (`docs/plans/fy2007.md`). A held test reads Table O-3 of every edition
 from the City's files and the archived envelopes, and skips in CI (step 8, shape 2).
 
 The blind reads of S8-I fill every cell line and each of the 96 rules with a crop. A cell line's
@@ -7058,7 +7060,7 @@ pull request of decision 52 was built, `records.py` holds 328, `core/checks/run.
 | `core/acks_migrate.py` | `LegacyAck`, `Rekeyed`, `Unmatched`, `Unchecked`, `propose_rekey` for the 215 old records, `render_acks`, `render_migration` | 140 |
 | `core/panel/reads.py` | what the panel asks and what comes back (section 16.6): `Reader`, `model_of`, `CellName`, `PanelCell`, `Batch`, `plan_batches`, `parse_read`, `PanelRead`, `Call`, `parse_answer`, `CodexSession`, and the readers of the two kinds of log | 210 |
 | `core/panel/ink.py` | the digit classifier: `KnownDigit`, `count_votes`, `GlyphVotes`, `InkRead`, `ink_text`, `number_in`, and the votes as text | 74 |
-| `core/panel/cells.py` | `scanned_cells`, `rule_cells`, `PANEL_READINGS`, `blank_cell`, `BatchKind`, `BatchCell`, `before_the_panel`, `without_unread_places`, `cells_read`, `calls_of`, `last_reads`, `is_read_again`, `is_told_of`, `opening_batch`, `ScoreCell`, `PanelScans`, `panel_scans`, `clear_words`, `examples`, `column_of`, `record_reads` | 322 |
+| `core/panel/cells.py` | `scanned_cells`, `rule_cells`, `PANEL_READINGS`, `blank_cell`, `BatchKind`, `BatchCell`, `before_the_panel`, `without_later_additions`, `cells_read`, `calls_of`, `last_reads`, `is_read_again`, `is_told_of`, `opening_batch`, `ScoreCell`, `PanelScans`, `panel_scans`, `clear_words`, `examples`, `column_of`, `record_reads` | 322 |
 | `core/panel/rule.py` | the panel rule: `CellReads`, `Thresholds`, `Candidate`, `candidates`, `try_candidates`, `beside`, `other_reports`, `Decision`, `decide`, `JointChoice`, `Chosen`, `write_reason`, `render_panel`, `THRESHOLDS`, `DRAWN_BY` | 435 |
 | `core/panel/joint.py` | `OpenCell`, `failing`, `MOST_TOGETHER`, `TooMany` and `choose_together`: the one combination of the open cells of a row that leaves the fewest results failing (decision 57), or the row with too many to try | 100 |
 | `core/panel/batch.py` | `decide_batch` and `DecidedBatch`: the order in which the rule decides a batch, which doubted numbers it takes, and where the joint choice runs | 285 |
@@ -8412,6 +8414,11 @@ such a table, and the code around the rule does five things. The owner then left
   the reports of four cells of batch 2 change. `_UNREAD_FROM` in `core/panel/cells.py` names the
   first batch that is drawn with those of the file, batch 4, and `before_the_panel` leaves them out
   for each batch before it. `datadesk panel page` leaves them out too until that batch is drawn.
+- **The earlier batches are drawn from the archive of their day.** The two reports of 2006 were
+  archived after batch 3, and their Table O-3 prints actuals that FY2008 repeats, so with them the
+  score cells, the reports that batches 2 and 3 name and `other_figures.tsv` would change
+  (`docs/plans/fy2007.md`, shape 6). `_ARCHIVED_FROM` names the two files with batch 4, and the
+  checkout that `before_the_panel` gives for a batch before it holds neither in its index.
 - **The second pass of a later piece comes straight from its sums, with no check.** In the piece of
   FY2008 Q2 the check read as held five numbers that the sums pointed to, and the panel then gave
   each another. `second_pass` gives each number that `unread_operands` names, less the score cells

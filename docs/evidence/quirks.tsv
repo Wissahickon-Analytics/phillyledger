@@ -333,6 +333,7 @@ QCASH-Q46	inherent	Publisher arithmetic errors in 10 editions, 11 records
 QCASH-Q47	inherent	Some discrepancies are left open on purpose, so acknowledgments must be narrow
 QCASH-Q48	artifact	Acknowledgments bind to table index, row index, column index, hypothesis name and fingerprints; FY12 Q4 drifted
 QCASH-Q49	artifact	Residuals stored as binary floats (40.400000000000006, -14.200000000000003)
+QCASH-Q50	inherent	FY2007: the first cash page is titled GENERAL FUND 2007, not FY2007
 QCASH-Q50	artifact	Word source chosen per edition by reconciliation score; FY25 Q2 bound to raw Textract
 QCASH-Q51	inherent	Unit is millions; multiplier 1,000,000; source scale declared as 4
 QCASH-Q52	inherent	Dashes and nonnumeric marks are not zero
@@ -405,6 +406,7 @@ QOBL-Q57	inherent	Value year is set by column role offsets.
 QOBL-Q58	inherent	No canonical edition rule; notebooks choose last edition or Q4.
 QOBL-Q59	unsure	FY14 Q2 container may hold Q3 content.
 QOBL-Q60	artifact	Neither dataset has an exact Decimal release contract.
+QOBL-Q61	inherent	FY2007 Q1 and Q2 print rows that no report from FY2008 on prints: Civic Center, Tax Reform Commission and four O-3 sub-blocks
 QPOS-Q01	inherent	Ten count columns: three fund triplets plus one variance
 QPOS-Q02	unsure	Columns mapped right to left by count; printed headers not verified (`verify_templates` empty)
 QPOS-Q03	inherent	Counts add exactly; no rounding allowance
@@ -443,6 +445,7 @@ QPOS-Q35	unsure	FY2025 Q4 sub-PDF is 3 pages and 5 times the size
 QPOS-Q36	inherent	Quarter-end count is a point-in-time value stored as `month_actual`
 QPOS-Q37	inherent	Parent labels print as "X Total" or "X - Total", both in one edition
 QPOS-Q38	inherent	Some FY2027 Q1 report pages, the cover among them, have no readable text; others do
+QPOS-Q39	inherent	FY2007 Q1 and Q2: Table P-1 prints the General Fund alone, in the eleven columns of Table O-3
 RTT-Q01	inherent	One listing page per calendar year; 2015 slug ends `-2`
 RTT-Q02	inherent	Listing pages carry unrelated PDFs
 RTT-Q03	unsure	Filename can name the wrong year or month; title is the better witness
