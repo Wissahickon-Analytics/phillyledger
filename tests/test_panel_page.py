@@ -6,6 +6,7 @@ from decimal import Decimal
 from pathlib import Path
 
 import pytest
+from tests.test_fy2007_pages import PAGES, checked_fy2007
 from tests.test_panel_batch import O2, Q2, made_up
 from tests.test_panel_reads import (
     PANEL,
@@ -20,7 +21,7 @@ from tests.test_panel_reads import (
     score_cells,
     unread_checked,
 )
-from tests.test_panel_release import NO_STORE, batches_with_reads
+from tests.test_panel_release import NO_STORE
 from tests.test_panel_sums import O3, made_up_checks, of_the_batches
 from tests.test_qcmr_names import (
     O3_FIXTURES,
@@ -262,10 +263,10 @@ def test_the_page_counts_the_rows_that_ocr_read_in_part_apart() -> None:
 
 def test_the_batch_page_is_rebuilt_from_the_read_files() -> None:
     held = {path.name: path.read_text(encoding="utf-8") for path in PANEL.glob("batch_*.md")}
-    if max(batches_with_reads()) == 1:
-        assert held == {}
-    else:
-        assert held == {PAGE: piece_page(PANEL, repo(), fixture_checked(), 2)}
+    every = (*fixture_checked(), *checked_fy2007())
+    assert held == {
+        f"batch_{first}.md": piece_page(PANEL, repo(), every, first) for first in (2, 4)
+    }
 
 
 def test_page_writes_and_returns_what_the_checkout_holds(
@@ -308,8 +309,29 @@ def test_the_figures_of_fy2008_q2_are_the_ones_that_other_reports_print() -> Non
     names = frozenset(name for edition in own for name in numbers_of(edition))
     reports = other_reports(every, notes(), names)
     figures = [figure for edition in own for figure in other_figures(edition, reports)]
-    held = (PANEL / OTHER_FIGURES).read_text(encoding="utf-8")
-    assert render_other_figures(figures) == held
+    assert render_other_figures(figures) == earlier_lines(OTHER_FIGURES)
     for edition in own:
         witnessed = {row for row, _ in agree(edition, reports)}
         assert {name.row_key for name in numbers_of(edition)} == witnessed, edition.dataset
+
+
+@pytest.mark.enable_socket
+def test_the_figures_of_2006_are_the_ones_that_other_reports_print() -> None:
+    every = (
+        *(e for e in fixture_checked() if e.dataset != O3),
+        *held_o3_checked(),
+        *checked_fy2007(),
+    )
+    own = [edition for edition in checked_fy2007() if edition.version.edition.id() in PAGES]
+    names = frozenset(name for edition in own for name in numbers_of(edition))
+    reports = other_reports(every, notes(), names)
+    figures = [figure for edition in own for figure in other_figures(edition, reports)]
+    held = load_other_figures((PANEL / OTHER_FIGURES).read_text(encoding="utf-8"))
+    assert isinstance(held, tuple), held
+    shas = {edition.version.sha256 for edition in own}
+    drawn = {(each.cell.name.doc_sha256, each.cell.name.table) for each in batch(4)}
+    of_2006 = [each for each in held if each.cell.doc_sha256 in shas]
+    assert len(of_2006) == 21
+    assert render_other_figures(of_2006) == render_other_figures(
+        [each for each in figures if (each.cell.doc_sha256, each.cell.table) in drawn]
+    )

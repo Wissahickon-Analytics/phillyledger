@@ -125,7 +125,9 @@ EARLIER_LINES = {
 }
 PINNED = {
     **EARLIER_LINES,
+    "batch_4.md": "f60183ea18e759e83c50b839d101c9e63ba6e05c51ae85c84ae7dbebc6b5c900",
     "batch_cells.tsv": "6d3f21f7ac3479974de0bb33d8627b7f59d0ef8bde9d6d470d7e0ef8d2b6fadc",
+    "other_figures.tsv": "97feb9dba9068b8b258b4bf0dba0328519ca5a7e8c45dbe258e6e5c45e1b5fe4",
     "reads/astra.tsv": "3407a93115dee63416ad05157996fecb4e3875777e4582ae205da52858b3e9f4",
     "reads/ink.tsv": "ad507b13956f59ccfcd902e29ecb7a0861a6276e5677f376dd224a5ba08dc70c",
     "reads/opus.tsv": "adb55e3b6ee95b2617223d49473648c896c4d185cad576dc9356d57e9b786abf",
