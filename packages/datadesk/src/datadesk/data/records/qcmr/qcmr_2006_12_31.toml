@@ -925,3 +925,3087 @@ printed = "TRANS"
 value = "m12"
 row = "grid=lifecycle|line=tran"
 reason = "The column of June prints no number on this row. Drawn at 200 dpi on December 27, 2026, the cell holds 0 dark pixels, and the least inked number of page 86 holds 42."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_balances_general_m03"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_balances"
+page = 87
+box = [305.87, 143.71, 323.50, 149.21]
+seen = "351.6"
+reading = "351.6"
+grade = "proven"
+others = ["251.6", "351.0", "251.0"]
+reason = "The panel rule reads 351.6 and grades it proven. The reads are astra 351.6 and 351.6, sol 351.6 and 351.6, opus 351.6 and 351.6, OCR 351.6 and the classifier's votes 3:7,2:2|5:9|1:9|6:7,0:2. With 351.6, closing_is_general of grid=lifecycle|line=closing_balance in m03 passes beside an unsure cell, funds_add_up of grid=balances|line=total_operating_funds in m03 passes and qcmr:2006-09-30:none prints it. With 251.6, closing_is_general of grid=lifecycle|line=closing_balance in m03 fails beside an unsure cell and funds_add_up of grid=balances|line=total_operating_funds in m03 fails. With 351.0, closing_is_general of grid=lifecycle|line=closing_balance in m03 fails beside an unsure cell and funds_add_up of grid=balances|line=total_operating_funds in m03 fails. With 251.0, closing_is_general of grid=lifecycle|line=closing_balance in m03 fails beside an unsure cell and funds_add_up of grid=balances|line=total_operating_funds in m03 fails."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_balances_general_m06"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_balances"
+page = 87
+box = [422.81, 143.96, 439.68, 149.46]
+seen = "285.1"
+reading = "285.1"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 285.1 and grades it agreed. The reads are astra 285.1 and 285.1, sol 285.1 and 285.1, opus 285.1 and 285.1, OCR 285.1 and the classifier's votes 2:9|8:9|5:9|1:9. With 285.1, closing_is_general of grid=lifecycle|line=closing_balance in m06 passes and funds_add_up of grid=balances|line=total_operating_funds in m06 passes."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_balances_grants_revenue_m11"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_balances"
+page = 87
+box = [621.69, 161.32, 635.69, 166.68]
+seen = "20.0"
+reading = "20.0"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 20.0 and grades it agreed. The reads are astra 20.0 and 20.0, sol 20.0 and 20.0, opus 20.0 and 20.0, OCR 20.0 and the classifier's votes 2:9|0:9|0:9. With 20.0, funds_add_up of grid=balances|line=total_operating_funds in m11 passes."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_balances_grants_revenue_m12"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_balances"
+page = 87
+box = [664.80, 160.99, 678.71, 166.44]
+seen = "20.0"
+reading = "20.0"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 20.0 and grades it agreed. The reads are astra 20.0 and 20.0, sol 20.0 and 20.0, opus 20.0 and 20.0, OCR 20.0 and the classifier's votes 2:9|0:9|0:9. With 20.0, funds_add_up of grid=balances|line=total_operating_funds in m12 passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_balances_vehicle_rental_tax_m12"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_balances"
+page = 87
+box = [668.56, 195.40, 678.38, 200.81]
+seen = "4.3"
+reading = "4.3"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 4.3 and grades it agreed. The reads are astra 4.3 and 4.3, sol 4.3 and 4.3, opus 4.3 and 4.3, OCR 4.3 and the classifier's votes 4:9|3:9. With 4.3, funds_add_up of grid=balances|line=total_operating_funds in m12 passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_balances_total_operating_funds_m05"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_balances"
+page = 87
+box = [384.22, 229.89, 401.87, 235.31]
+seen = "405.5"
+reading = "405.5"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 405.5 and grades it agreed. The reads are astra 405.5 and 405.5, sol 405.5 and 405.5, opus 405.5 and 405.5, OCR 405.5 and the classifier's votes 4:9|0:9|5:8,6:1|5:9. With 405.5, funds_add_up of grid=balances|line=total_fund_equity in m05 passes beside an unsure cell and funds_add_up of grid=balances|line=total_operating_funds in m05 passes."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_balances_capital_improvement_m05"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_balances"
+page = 87
+box = [384.63, 264.04, 401.66, 269.49]
+seen = "193.7"
+reading = "193.7"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 193.7 and grades it agreed. The reads are astra 193.7 and 193.7, sol 193.7 and 193.7, opus 193.7 and 193.7, OCR 193.7 and the classifier's votes 1:9|9:8,0:1|3:9|7:9. With 193.7, funds_add_up of grid=balances|line=total_capital_funds in m05 passes."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_balances_capital_improvement_m06"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_balances"
+page = 87
+box = [423.51, 264.04, 440.58, 269.45]
+seen = "187.3"
+reading = "187.3"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 187.3 and grades it agreed. The reads are astra 187.3 and 187.3, sol 187.3 and 187.3, opus 187.3 and 187.3, OCR 187.3 and the classifier's votes 1:9|8:9|7:9|3:9. With 187.3, funds_add_up of grid=balances|line=total_capital_funds in m06 passes."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_balances_capital_improvement_m08"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_balances"
+page = 87
+box = [501.41, 264.02, 519.04, 269.53]
+seen = "171.3"
+reading = "171.3"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 171.3 and grades it agreed. The reads are astra 171.3 and 171.3, sol 171.3 and 171.3, opus 171.3 and 171.3, OCR 171.3 and the classifier's votes 1:9|7:9|1:9|3:9. With 171.3, funds_add_up of grid=balances|line=total_capital_funds in m08 passes."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_balances_capital_improvement_m09"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_balances"
+page = 87
+box = [540.48, 264.10, 557.83, 269.44]
+seen = "163.3"
+reading = "163.3"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 163.3 and grades it agreed. The reads are astra 163.3 and 163.3, sol 163.3 and 163.3, opus 163.3 and 163.3, OCR 163.3 and the classifier's votes 1:9|6:9|3:9|3:9. With 163.3, funds_add_up of grid=balances|line=total_capital_funds in m09 passes."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_balances_capital_improvement_m10"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_balances"
+page = 87
+box = [579.72, 264.03, 597.02, 269.47]
+seen = "155.3"
+reading = "155.3"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 155.3 and grades it agreed. The reads are astra 155.3 and 155.3, sol 155.3 and 155.3, opus 155.3 and 155.3, OCR 155.3 and the classifier's votes 1:9|5:9|5:9|3:9. With 155.3, funds_add_up of grid=balances|line=total_capital_funds in m10 passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_balances_total_capital_funds_m10"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_balances"
+page = 87
+box = [579.93, 307.04, 596.96, 312.32]
+seen = "159.3"
+reading = "159.3"
+grade = "proven"
+others = ["150.3", "150.8", "159.8"]
+reason = "The panel rule reads 159.3 and grades it proven. The reads are astra 159.3 and 159.3, sol 159.3 and 159.3, opus 159.3 and 159.3, OCR 159.3 and the classifier's votes 1:9|5:9|0:7,9:2|3:7,8:2. With 159.3, funds_add_up of grid=balances|line=total_capital_funds in m10 passes beside an unsure cell and funds_add_up of grid=balances|line=total_fund_equity in m10 passes. With 150.3, funds_add_up of grid=balances|line=total_capital_funds in m10 fails beside an unsure cell and funds_add_up of grid=balances|line=total_fund_equity in m10 fails. With 150.8, funds_add_up of grid=balances|line=total_capital_funds in m10 fails beside an unsure cell and funds_add_up of grid=balances|line=total_fund_equity in m10 fails. With 159.8, funds_add_up of grid=balances|line=total_capital_funds in m10 fails beside an unsure cell and funds_add_up of grid=balances|line=total_fund_equity in m10 fails."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_balances_total_fund_equity_m04"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_balances"
+page = 87
+box = [345.36, 332.50, 363.05, 337.98]
+seen = "646.3"
+reading = "646.3"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 646.3 and grades it agreed. The reads are astra 646.3 and 646.3, sol 646.3 and 646.3, opus 646.3 and 646.3, OCR 646.3 and the classifier's votes 6:9|4:9|6:9|3:9. With 646.3, funds_add_up of grid=balances|line=total_fund_equity in m04 passes."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_balances_total_fund_equity_m05"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_balances"
+page = 87
+box = [384.16, 332.48, 400.96, 337.95]
+seen = "603.1"
+reading = "603.1"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 603.1 and grades it agreed. The reads are astra 603.1 and 603.1, sol 603.1 and 603.1, opus 603.1 and 603.1, OCR 603.1 and the classifier's votes 6:5,0:4|0:9|3:9|1:9. With 603.1, funds_add_up of grid=balances|line=total_fund_equity in m05 passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_balances_total_fund_equity_m09"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_balances"
+page = 87
+box = [539.88, 332.34, 557.66, 337.82]
+seen = "650.0"
+reading = "650.0"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 650.0 and grades it agreed. The reads are astra 650.0 and 650.0, sol 650.0 and 650.0, opus 650.0 and 650.0, OCR 650.0 and the classifier's votes 6:9|5:8,6:1|0:9|0:9. With 650.0, funds_add_up of grid=balances|line=total_fund_equity in m09 passes."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_expense_payroll_m05"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_expense"
+page = 86
+box = [320.26, 300.56, 333.81, 305.18]
+seen = "110.1"
+reading = "110.1"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 110.1 and grades it agreed. The reads are astra 110.1 and 110.1, sol 110.1 and 110.1, opus 110.1 and 110.1, OCR 110.1 and the classifier's votes 1:9|1:9|0:9|1:9. With 110.1, classes_add_up of grid=expense|line=current_year_appropriation in m05 misses an operand beside an unsure cell and months_add_to_total of grid=expense|line=payroll in total passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_expense_payroll_m06"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_expense"
+page = 86
+box = [351.90, 300.60, 365.90, 305.12]
+seen = "100.2"
+reading = "100.2"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 100.2 and grades it agreed. The reads are astra 100.2 and 100.2, sol 100.2 and 100.2, opus 100.2 and 100.2, OCR 100.2 and the classifier's votes 1:9|0:9|0:9|2:9. With 100.2, classes_add_up of grid=expense|line=current_year_appropriation in m06 misses an operand beside an unsure cell and months_add_to_total of grid=expense|line=payroll in total passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_expense_payroll_m11"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_expense"
+page = 86
+box = [509.84, 301.04, 524.61, 305.64]
+seen = "101.4"
+reading = "101.4"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 101.4 and grades it agreed. The reads are astra 101.4 and 101.4, sol 101.4 and 101.4, opus 101.4 and 101.4, OCR 101.4 and the classifier's votes 1:9|0:9|1:9|4:9. With 101.4, classes_add_up of grid=expense|line=current_year_appropriation in m11 misses an operand beside an unsure cell and months_add_to_total of grid=expense|line=payroll in total passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_expense_payroll_vouchers_payable"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_expense"
+page = 86
+box = [607.86, 301.09, 617.96, 305.47]
+seen = "52,1"
+reading = "52.1"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 52.1 and grades it uncertain. The reads are astra 52.1 and 52.1, sol 52.1 and 52.1, opus 52.1 and 52.1, OCR 52,1 and no read of the classifier. With 52.1, budget_adds_total_and_accruals of grid=expense|line=payroll in budget passes and classes_add_up of grid=expense|line=current_year_appropriation in vouchers_payable passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_expense_payroll_encumbrances"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_expense"
+page = 86
+box = [642.69, 300.89, 651.11, 305.45]
+seen = "2.9"
+reading = "2.9"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 2.9 and grades it agreed. The reads are astra 2.9 and 2.9, sol 2.9 and 2.9, opus 2.9 and 2.9, OCR 2.9 and the classifier's votes 2:9|9:9. With 2.9, budget_adds_total_and_accruals of grid=expense|line=payroll in budget misses an operand beside an unsure cell and classes_add_up of grid=expense|line=current_year_appropriation in encumbrances passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_expense_payroll_mergers"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_expense"
+page = 86
+box = [669.54, 300.62, 684.55, 306.24]
+seen = "(21.3)"
+reading = "-21.3"
+grade = "agreed"
+others = []
+reason = "The panel rule reads -21.3 and grades it agreed. The reads are astra (21.3) and (21.3), sol (21.3) and (21.3), opus (21.3) and (21.3), OCR (21.3) and the classifier's votes 2:9|1:9|3:9. With -21.3, budget_adds_total_and_accruals of grid=expense|line=payroll in budget misses an operand beside an unsure cell and classes_add_up of grid=expense|line=current_year_appropriation in mergers misses an operand beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_expense_employee_benefits_m01"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_expense"
+page = 86
+box = [196.53, 307.37, 207.64, 311.80]
+seen = "35.0"
+reading = "35.0"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 35.0 and grades it agreed. The reads are astra 35.0 and 35.0, sol 35.0 and 35.0, opus 35.0 and 35.0, OCR 35.0 and the classifier's votes 3:9|5:9|0:9. With 35.0, classes_add_up of grid=expense|line=current_year_appropriation in m01 passes, months_add_to_total of grid=expense|line=employee_benefits in total passes beside an unsure cell and qcmr:2006-09-30:none prints it."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_expense_employee_benefits_m07"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_expense"
+page = 86
+box = [386.16, 307.40, 397.46, 312.17]
+seen = "45.4"
+reading = "45.4"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 45.4 and grades it agreed. The reads are astra 45.4 and 45.4, sol 45.4 and 45.4, opus 45.4 and 45.4, OCR 45.4 and the classifier's votes 4:9|5:8,3:1|4:9. With 45.4, classes_add_up of grid=expense|line=current_year_appropriation in m07 misses an operand beside an unsure cell and months_add_to_total of grid=expense|line=employee_benefits in total passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_expense_employee_benefits_m08"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_expense"
+page = 86
+box = [418.19, 307.78, 429.15, 312.24]
+seen = "323"
+reading = "32.3"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 32.3 and grades it uncertain. The reads are astra 32.3 and 32.3, sol 323 and 323, opus 323 and 323, OCR 323 and the classifier's votes 3:9|2:9|3:9. With 32.3, classes_add_up of grid=expense|line=current_year_appropriation in m08 fails beside an unsure cell and months_add_to_total of grid=expense|line=employee_benefits in total passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_expense_employee_benefits_mergers"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_expense"
+page = 86
+box = [669.59, 307.48, 684.72, 313.31]
+seen = "(15.5)"
+reading = "-15.5"
+grade = "agreed"
+others = []
+reason = "The panel rule reads -15.5 and grades it agreed. The reads are astra (15.5) and (15.5), sol (15.5) and (15.5), opus (15.5) and (15.5), OCR (15.5) and the classifier's votes 1:9|5:8,8:1|5:9. With -15.5, budget_adds_total_and_accruals of grid=expense|line=employee_benefits in budget passes and classes_add_up of grid=expense|line=current_year_appropriation in mergers misses an operand beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_expense_pension_m01"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_expense"
+page = 86
+box = [193.30, 314.29, 207.72, 318.99]
+seen = "360.2"
+reading = "360.2"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 360.2 and grades it agreed. The reads are astra 360.2 and 360.2, sol 360.2 and 360.2, opus 360.2 and 360.2, OCR 360.2 and the classifier's votes 3:9|6:8,8:1|0:9|2:9. With 360.2, classes_add_up of grid=expense|line=current_year_appropriation in m01 passes beside an unsure cell and months_add_to_total of grid=expense|line=pension in total passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_expense_pension_m03"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_expense"
+page = 86
+box = [260.86, 314.34, 272.85, 320.05]
+seen = "(2.1)"
+reading = "-2.1"
+grade = "agreed"
+others = []
+reason = "The panel rule reads -2.1 and grades it agreed. The reads are astra (2.1) and (2.1), sol (2.1) and (2.1), opus (2.1) and (2.1), OCR (2.1) and the classifier's votes 2:9|1:9. With -2.1, classes_add_up of grid=expense|line=current_year_appropriation in m03 misses an operand beside an unsure cell, months_add_to_total of grid=expense|line=pension in total passes beside an unsure cell and qcmr:2006-09-30:none prints it."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_expense_pension_m04"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_expense"
+page = 86
+box = [292.15, 314.49, 302.56, 319.10]
+seen = "17.3"
+reading = "17.3"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 17.3 and grades it agreed. The reads are astra 17.3 and 17.3, sol 17.3 and 17.3, opus 17.3 and 17.3, OCR 17.3 and the classifier's votes 1:9|7:9|3:9. With 17.3, classes_add_up of grid=expense|line=current_year_appropriation in m04 misses an operand beside an unsure cell and months_add_to_total of grid=expense|line=pension in total passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_expense_pension_m10"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_expense"
+page = 86
+box = [481.30, 314.87, 492.67, 319.46]
+seen = "54.8"
+reading = "54.8"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 54.8 and grades it agreed. The reads are astra 54.8 and 54.8, sol 54.8 and 54.8, opus 54.8 and 54.8, OCR 54.8 and the classifier's votes 5:9|4:9|8:9. With 54.8, classes_add_up of grid=expense|line=current_year_appropriation in m10 misses an operand beside an unsure cell and months_add_to_total of grid=expense|line=pension in total passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_expense_pension_total"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_expense"
+page = 86
+box = [573.19, 314.95, 587.36, 319.53]
+seen = "419.1"
+reading = "419.1"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 419.1 and grades it agreed. The reads are astra 419.1 and 419.1, sol 419.1 and 419.1, opus 419.1 and 419.1, OCR 419.1 and the classifier's votes 4:9|1:9|9:9|1:9. With 419.1, classes_add_up of grid=expense|line=current_year_appropriation in total passes beside an unsure cell and months_add_to_total of grid=expense|line=pension in total passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_expense_pension_mergers"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_expense"
+page = 86
+box = [674.51, 314.68, 682.79, 319.15]
+seen = "0,0"
+reading = "0.0"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 0.0 and grades it uncertain. The reads are astra 0.0 and 0.0, sol 0.0 and 0.0, opus 0.0 and 0.0, OCR 0,0 and no read of the classifier. With 0.0, classes_add_up of grid=expense|line=current_year_appropriation in mergers passes."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_expense_purchase_of_services_m07"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_expense"
+page = 86
+box = [386.19, 321.58, 397.40, 326.17]
+seen = "98.8"
+reading = "98.8"
+grade = "uncertain"
+others = ["93.8"]
+reason = "The panel rule reads 98.8 and grades it uncertain. The reads are astra 98.8 and 98.8, sol 98.8 and 98.8, opus 98.8 and 98.8, OCR 98.8 and the classifier's votes 9:5,0:4|8:7,3:2|8:6,3:1,6:1,5:1. With 98.8, classes_add_up of grid=expense|line=current_year_appropriation in m07 misses an operand beside an unsure cell and months_add_to_total of grid=expense|line=purchase_of_services in total fails beside an unsure cell. With 93.8, classes_add_up of grid=expense|line=current_year_appropriation in m07 misses an operand beside an unsure cell and months_add_to_total of grid=expense|line=purchase_of_services in total fails beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_expense_purchase_of_services_m08"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_expense"
+page = 86
+box = [418.10, 321.56, 429.23, 326.22]
+seen = "948"
+reading = "94.8"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 94.8 and grades it agreed. The reads are astra 948 and 94.8, sol 948 and 948, opus 948 and 948, OCR 948 and the classifier's votes 9:9|4:9|8:8,6:1. With 94.8, classes_add_up of grid=expense|line=current_year_appropriation in m08 passes beside an unsure cell and months_add_to_total of grid=expense|line=purchase_of_services in total passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_expense_purchase_of_services_m09"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_expense"
+page = 86
+box = [446.76, 321.54, 460.74, 326.30]
+seen = "106.6"
+reading = "106.6"
+grade = "uncertain"
+others = ["106.8", "106.3", "100.6", "100.8", "100.3"]
+reason = "The panel rule reads 106.6 and grades it uncertain. The reads are astra 106.6 and 106.6, sol 106.6 and 106.6, opus 106.6 and 106.6, OCR 106.6 and the classifier's votes 1:9|0:9|6:5,0:3,8:1|6:3,8:3,3:2,5:1. With 106.6, classes_add_up of grid=expense|line=current_year_appropriation in m09 misses an operand beside an unsure cell and months_add_to_total of grid=expense|line=purchase_of_services in total fails beside an unsure cell. With 106.8, classes_add_up of grid=expense|line=current_year_appropriation in m09 misses an operand beside an unsure cell and months_add_to_total of grid=expense|line=purchase_of_services in total fails beside an unsure cell. With 106.3, classes_add_up of grid=expense|line=current_year_appropriation in m09 misses an operand beside an unsure cell and months_add_to_total of grid=expense|line=purchase_of_services in total fails beside an unsure cell. With 100.6, classes_add_up of grid=expense|line=current_year_appropriation in m09 misses an operand beside an unsure cell and months_add_to_total of grid=expense|line=purchase_of_services in total fails beside an unsure cell. With 100.8, classes_add_up of grid=expense|line=current_year_appropriation in m09 misses an operand beside an unsure cell and months_add_to_total of grid=expense|line=purchase_of_services in total fails beside an unsure cell. With 100.3, classes_add_up of grid=expense|line=current_year_appropriation in m09 misses an operand beside an unsure cell and months_add_to_total of grid=expense|line=purchase_of_services in total fails beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_expense_purchase_of_services_m10"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_expense"
+page = 86
+box = [478.41, 321.85, 492.52, 326.30]
+seen = "106.5"
+reading = "106.5"
+grade = "uncertain"
+others = ["105.5"]
+reason = "The panel rule reads 106.5 and grades it uncertain. The reads are astra 106.5 and 106.5, sol 106.5 and 106.5, opus 106.5 and 106.5, OCR 106.5 and the classifier's votes 1:9|0:9|6:6,5:2,8:1|5:9. With 106.5, classes_add_up of grid=expense|line=current_year_appropriation in m10 misses an operand beside an unsure cell and months_add_to_total of grid=expense|line=purchase_of_services in total fails beside an unsure cell. With 105.5, classes_add_up of grid=expense|line=current_year_appropriation in m10 misses an operand beside an unsure cell and months_add_to_total of grid=expense|line=purchase_of_services in total fails beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_expense_purchase_of_services_m11"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_expense"
+page = 86
+box = [509.69, 321.83, 524.23, 326.37]
+seen = "101.0"
+reading = "101.0"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 101.0 and grades it uncertain. The reads are astra 101.0 and 101.0, sol 101.0 and 101.0, opus 101.0 and 101.0, OCR 101.0 and the classifier's votes 1:9|0:9|1:9|0:9. With 101.0, classes_add_up of grid=expense|line=current_year_appropriation in m11 misses an operand beside an unsure cell and months_add_to_total of grid=expense|line=purchase_of_services in total fails beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_expense_purchase_of_services_m12"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_expense"
+page = 86
+box = [548.32, 321.71, 559.74, 326.37]
+seen = "56.8"
+reading = "56.8"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 56.8 and grades it uncertain. The reads are astra 56.8 and 56.8, sol 56.8 and 56.8, opus 56.8 and 56.8, OCR 56.8 and the classifier's votes 5:8,8:1|6:8,0:1|8:9. With 56.8, classes_add_up of grid=expense|line=current_year_appropriation in m12 misses an operand beside an unsure cell and months_add_to_total of grid=expense|line=purchase_of_services in total fails beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_expense_purchase_of_services_total"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_expense"
+page = 86
+box = [573.06, 321.81, 587.34, 326.36]
+seen = "994.1"
+reading = "994.1"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 994.1 and grades it uncertain. The reads are astra 994.1 and 994.1, sol 994.1 and 994.1, opus 994.1 and 994.1, OCR 994.1 and the classifier's votes 9:9|9:9|4:9|1:9. With 994.1, budget_adds_total_and_accruals of grid=expense|line=purchase_of_services in budget passes, classes_add_up of grid=expense|line=current_year_appropriation in total passes beside an unsure cell and months_add_to_total of grid=expense|line=purchase_of_services in total fails beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_expense_purchase_of_services_vouchers_payable"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_expense"
+page = 86
+box = [607.44, 321.64, 619.29, 326.47]
+seen = "31.8"
+reading = "31.8"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 31.8 and grades it agreed. The reads are astra 31.8 and 31.8, sol 31.8 and 31.8, opus 31.8 and 31.8, OCR 31.8 and the classifier's votes 3:8,0:1|1:9|8:9. With 31.8, budget_adds_total_and_accruals of grid=expense|line=purchase_of_services in budget passes beside an unsure cell and classes_add_up of grid=expense|line=current_year_appropriation in vouchers_payable misses an operand beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_expense_materials_equipment_m05"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_expense"
+page = 86
+box = [326.32, 328.39, 334.22, 332.92]
+seen = "5.5"
+reading = "5.5"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 5.5 and grades it agreed. The reads are astra 5.5 and 5.5, sol 5.5 and 5.5, opus 5.5 and 5.5, OCR 5.5 and the classifier's votes 5:9|5:9. With 5.5, classes_add_up of grid=expense|line=current_year_appropriation in m05 misses an operand beside an unsure cell and months_add_to_total of grid=expense|line=materials_equipment in total passes."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_expense_materials_equipment_budget"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_expense"
+page = 86
+box = [702.97, 328.21, 714.09, 332.83]
+seen = "82.8"
+reading = "82.8"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 82.8 and grades it agreed. The reads are astra 82.8 and 82.8, sol 82.8 and 82.8, opus 82.8 and 82.8, OCR 82.8 and the classifier's votes 8:9|2:9|8:9. With 82.8, budget_adds_total_and_accruals of grid=expense|line=materials_equipment in budget passes and classes_add_up of grid=expense|line=current_year_appropriation in budget passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_expense_contributions_indemnities_m04"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_expense"
+page = 86
+box = [294.91, 335.45, 302.58, 340.07]
+seen = "13"
+reading = "1.3"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 1.3 and grades it agreed. The reads are astra 13 and 13, sol 13 and 13, opus 13 and 13, OCR 13 and the classifier's votes 1:9|3:9. No read of 1.3 shows its point, so the rule puts it before the last digit (decision 61). With 1.3, classes_add_up of grid=expense|line=current_year_appropriation in m04 misses an operand and months_add_to_total of grid=expense|line=contributions_indemnities in total passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_expense_contributions_indemnities_m08"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_expense"
+page = 86
+box = [421.10, 335.43, 429.19, 340.01]
+seen = "27"
+reading = "2.7"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 2.7 and grades it uncertain. The reads are astra 2.7 and 2.7, sol 27 and 27, opus 27 and 27, OCR 27 and the classifier's votes 2:9|7:9. With 2.7, classes_add_up of grid=expense|line=current_year_appropriation in m08 fails beside an unsure cell and months_add_to_total of grid=expense|line=contributions_indemnities in total fails beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_expense_contributions_indemnities_m09"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_expense"
+page = 86
+box = [452.70, 335.44, 460.73, 340.04]
+seen = "7.8"
+reading = "7.8"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 7.8 and grades it uncertain. The reads are astra 7.8 and 7.8, sol 7.8 and 7.8, opus 7.8 and 7.8, OCR 7.8 and the classifier's votes 7:9|8:9. With 7.8, classes_add_up of grid=expense|line=current_year_appropriation in m09 misses an operand beside an unsure cell and months_add_to_total of grid=expense|line=contributions_indemnities in total fails beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_expense_contributions_indemnities_m11"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_expense"
+page = 86
+box = [513.02, 335.73, 524.28, 340.47]
+seen = "19.3"
+reading = "19.3"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 19.3 and grades it uncertain. The reads are astra 19.3 and 19.3, sol 19.3 and 19.3, opus 19.3 and 19.3, OCR 19.3 and the classifier's votes 1:9|9:9|3:9. With 19.3, classes_add_up of grid=expense|line=current_year_appropriation in m11 misses an operand beside an unsure cell and months_add_to_total of grid=expense|line=contributions_indemnities in total fails beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_expense_contributions_indemnities_m12"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_expense"
+page = 86
+box = [548.19, 335.75, 559.66, 340.35]
+seen = "22.7"
+reading = "22.7"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 22.7 and grades it uncertain. The reads are astra 22.7 and 22.7, sol 22.7 and 22.7, opus 22.7 and 22.7, OCR 22.7 and the classifier's votes 2:9|2:9|7:9. With 22.7, classes_add_up of grid=expense|line=current_year_appropriation in m12 misses an operand beside an unsure cell and months_add_to_total of grid=expense|line=contributions_indemnities in total fails beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_expense_contributions_indemnities_total"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_expense"
+page = 86
+box = [573.86, 335.63, 587.80, 340.26]
+seen = "108.8"
+reading = "108.8"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 108.8 and grades it uncertain. The reads are astra 108.8 and 108.8, sol 108.8 and 108.8, opus 108.8 and 108.8, OCR 108.8 and the classifier's votes 1:9|0:9|8:9|8:7,0:1,6:1. With 108.8, budget_adds_total_and_accruals of grid=expense|line=contributions_indemnities in budget passes, classes_add_up of grid=expense|line=current_year_appropriation in total passes beside an unsure cell and months_add_to_total of grid=expense|line=contributions_indemnities in total fails beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_expense_contributions_indemnities_vouchers_payable"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_expense"
+page = 86
+box = [610.77, 335.60, 619.02, 340.08]
+seen = "2.2"
+reading = "2.2"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 2.2 and grades it agreed. The reads are astra 22 and 22, sol 22 and 22, opus 2.2 and 2.2, OCR 2.2 and the classifier's votes 2:9|2:9. With 2.2, budget_adds_total_and_accruals of grid=expense|line=contributions_indemnities in budget passes beside an unsure cell and classes_add_up of grid=expense|line=current_year_appropriation in vouchers_payable misses an operand beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_expense_contributions_indemnities_budget"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_expense"
+page = 86
+box = [700.31, 335.21, 714.00, 339.77]
+seen = "110.8"
+reading = "110.8"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 110.8 and grades it agreed. The reads are astra 110.8 and 110.8, sol 110.8 and 110.8, opus 110.8 and 110.8, OCR 110.8 and the classifier's votes 1:9|1:9|0:9|8:9. With 110.8, budget_adds_total_and_accruals of grid=expense|line=contributions_indemnities in budget passes beside an unsure cell and classes_add_up of grid=expense|line=current_year_appropriation in budget passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_expense_debt_service_short_term_m03"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_expense"
+page = 86
+box = [262.91, 342.50, 270.84, 346.89]
+seen = "0.0"
+reading = "0.0"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 0.0 and grades it agreed. The reads are astra 0.0 and 0.0, sol 0.0 and 0.0, opus 0.0 and 0.0, OCR 0.0 and the classifier's votes 0:9|0:9. With 0.0, classes_add_up of grid=expense|line=current_year_appropriation in m03 misses an operand beside an unsure cell, months_add_to_total of grid=expense|line=debt_service_short_term in total misses an operand beside an unsure cell and qcmr:2006-09-30:none prints it."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_expense_debt_service_short_term_m04"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_expense"
+page = 86
+box = [294.74, 342.47, 302.62, 346.93]
+seen = "0,0"
+reading = "0.0"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 0.0 and grades it uncertain. The reads are astra 0.0 and 0.0, sol 0.0 and 0.0, opus 0.0 and 0.0, OCR 0,0 and no read of the classifier. With 0.0, classes_add_up of grid=expense|line=current_year_appropriation in m04 misses an operand and months_add_to_total of grid=expense|line=debt_service_short_term in total passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_expense_debt_service_short_term_m05"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_expense"
+page = 86
+box = [326.17, 342.44, 334.15, 346.88]
+seen = "0.0"
+reading = "0.0"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 0.0 and grades it agreed. The reads are astra 0.0 and 0.0, sol 0.0 and 0.0, opus 0.0 and 0.0, OCR 0.0 and the classifier's votes 0:9|0:9. With 0.0, classes_add_up of grid=expense|line=current_year_appropriation in m05 misses an operand beside an unsure cell and months_add_to_total of grid=expense|line=debt_service_short_term in total misses an operand beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_expense_debt_service_short_term_m06"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_expense"
+page = 86
+box = [357.69, 342.45, 365.80, 346.89]
+seen = "0.0"
+reading = "0.0"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 0.0 and grades it agreed. The reads are astra 0.0 and 0.0, sol 0.0 and 0.0, opus 0.0 and 0.0, OCR 0.0 and the classifier's votes 0:9|0:9. With 0.0, classes_add_up of grid=expense|line=current_year_appropriation in m06 misses an operand beside an unsure cell and months_add_to_total of grid=expense|line=debt_service_short_term in total misses an operand beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_expense_debt_service_short_term_m08"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_expense"
+page = 86
+box = [421.33, 342.56, 429.29, 346.90]
+seen = "0.0"
+reading = "0.0"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 0.0 and grades it agreed. The reads are astra 0.0 and 0.0, sol 0.0 and 0.0, opus 0.0 and 0.0, OCR 0.0 and the classifier's votes 0:9|0:9. With 0.0, classes_add_up of grid=expense|line=current_year_appropriation in m08 passes beside an unsure cell and months_add_to_total of grid=expense|line=debt_service_short_term in total passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_expense_debt_service_short_term_m09"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_expense"
+page = 86
+box = [452.56, 342.65, 460.83, 347.04]
+seen = "0.0"
+reading = "0.0"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 0.0 and grades it agreed. The reads are astra 0.0 and 0.0, sol 0.0 and 0.0, opus 0.0 and 0.0, OCR 0.0 and the classifier's votes 0:9|0:9. With 0.0, classes_add_up of grid=expense|line=current_year_appropriation in m09 misses an operand beside an unsure cell and months_add_to_total of grid=expense|line=debt_service_short_term in total misses an operand beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_expense_debt_service_short_term_m10"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_expense"
+page = 86
+box = [484.15, 342.63, 492.59, 347.14]
+seen = "0,0"
+reading = "0.0"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 0.0 and grades it uncertain. The reads are astra 0.0 and 0.0, sol 0.0 and 0.0, opus 0.0 and 0.0, OCR 0,0 and no read of the classifier. With 0.0, classes_add_up of grid=expense|line=current_year_appropriation in m10 misses an operand beside an unsure cell and months_add_to_total of grid=expense|line=debt_service_short_term in total misses an operand beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_expense_debt_service_short_term_total"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_expense"
+page = 86
+box = [576.87, 342.53, 587.03, 347.14]
+seen = "13.1"
+reading = "13.1"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 13.1 and grades it agreed. The reads are astra 13.1 and 13.1, sol 13.1 and 13.1, opus 13.1 and 13.1, OCR 13.1 and the classifier's votes 1:9|3:9|1:9. With 13.1, classes_add_up of grid=expense|line=current_year_appropriation in total passes beside an unsure cell and months_add_to_total of grid=expense|line=debt_service_short_term in total misses an operand beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_expense_debt_service_short_term_budget"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_expense"
+page = 86
+box = [703.59, 341.98, 714.05, 346.59]
+seen = "17.5"
+reading = "17.5"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 17.5 and grades it agreed. The reads are astra 17.5 and 17.5, sol 17.5 and 17.5, opus 17.5 and 17.5, OCR 17.5 and the classifier's votes 1:9|7:9|5:9. With 17.5, classes_add_up of grid=expense|line=current_year_appropriation in budget passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_expense_debt_service_long_term_m10"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_expense"
+page = 86
+box = [484.57, 349.51, 492.27, 354.05]
+seen = "1.4"
+reading = "1.4"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 1.4 and grades it agreed. The reads are astra 1.4 and 1.4, sol 1.4 and 1.4, opus 1.4 and 1.4, OCR 1.4 and the classifier's votes 1:9|4:9. With 1.4, classes_add_up of grid=expense|line=current_year_appropriation in m10 misses an operand beside an unsure cell and months_add_to_total of grid=expense|line=debt_service_long_term in total passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_expense_debt_service_long_term_m11"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_expense"
+page = 86
+box = [513.27, 349.60, 524.29, 354.18]
+seen = "12.9"
+reading = "12.9"
+grade = "agreed"
+others = ["12.3", "12.0"]
+reason = "The panel rule reads 12.9 and grades it agreed. The reads are astra 12.9 and 12.9, sol 12.9 and 12.9, opus 12.9 and 12.9, OCR 12.9 and the classifier's votes 1:9|2:9|9:5,0:2,3:2. With 12.9, classes_add_up of grid=expense|line=current_year_appropriation in m11 misses an operand beside an unsure cell and months_add_to_total of grid=expense|line=debt_service_long_term in total passes beside an unsure cell. With 12.3, classes_add_up of grid=expense|line=current_year_appropriation in m11 misses an operand beside an unsure cell and months_add_to_total of grid=expense|line=debt_service_long_term in total passes beside an unsure cell. With 12.0, classes_add_up of grid=expense|line=current_year_appropriation in m11 misses an operand beside an unsure cell and months_add_to_total of grid=expense|line=debt_service_long_term in total fails beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_expense_debt_service_long_term_total"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_expense"
+page = 86
+box = [576.22, 349.40, 587.70, 353.94]
+seen = "84.6"
+reading = "84.6"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 84.6 and grades it agreed. The reads are astra 84.6 and 84.6, sol 84.6 and 84.6, opus 84.6 and 84.6, OCR 84.6 and the classifier's votes 8:9|4:9|6:9. With 84.6, classes_add_up of grid=expense|line=current_year_appropriation in total passes beside an unsure cell and months_add_to_total of grid=expense|line=debt_service_long_term in total passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_expense_debt_service_long_term_budget"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_expense"
+page = 86
+box = [702.91, 348.82, 714.17, 353.51]
+seen = "87.7"
+reading = "87.7"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 87.7 and grades it agreed. The reads are astra 87.7 and 87.7, sol 87.7 and 87.7, opus 87.7 and 87.7, OCR 87.7 and the classifier's votes 8:9|7:9|7:9. With 87.7, classes_add_up of grid=expense|line=current_year_appropriation in budget passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_expense_interfund_charges_m10"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_expense"
+page = 86
+box = [484.22, 356.39, 492.45, 360.97]
+seen = "0.0"
+reading = "0.0"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 0.0 and grades it agreed. The reads are astra 0.0 and 0.0, sol 0.0 and 0.0, opus 0.0 and 0.0, OCR 0.0 and the classifier's votes 0:9|0:9. With 0.0, classes_add_up of grid=expense|line=current_year_appropriation in m10 misses an operand beside an unsure cell and months_add_to_total of grid=expense|line=interfund_charges in total passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_expense_interfund_charges_total"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_expense"
+page = 86
+box = [576.05, 356.35, 587.58, 360.92]
+seen = "61.6"
+reading = "61.6"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 61.6 and grades it agreed. The reads are astra 61.6 and 61.6, sol 61.6 and 61.6, opus 61.6 and 61.6, OCR 61.6 and the classifier's votes 6:8,8:1|1:9|6:9. With 61.6, budget_adds_total_and_accruals of grid=expense|line=interfund_charges in budget misses an operand beside an unsure cell, classes_add_up of grid=expense|line=current_year_appropriation in total passes beside an unsure cell and months_add_to_total of grid=expense|line=interfund_charges in total passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_expense_interfund_charges_vouchers_payable"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_expense"
+page = 86
+box = [610.97, 356.31, 619.02, 360.81]
+seen = "0,0"
+reading = "0.0"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 0.0 and grades it uncertain. The reads are astra 0.0 and 0.0, sol 0.0 and 0.0, opus 0.0 and 0.0, OCR 0,0 and no read of the classifier. With 0.0, budget_adds_total_and_accruals of grid=expense|line=interfund_charges in budget passes and classes_add_up of grid=expense|line=current_year_appropriation in vouchers_payable misses an operand."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_expense_interfund_charges_budget"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_expense"
+page = 86
+box = [702.73, 355.82, 714.29, 360.53]
+seen = "29.3"
+reading = "29.3"
+grade = "agreed"
+others = ["20.3"]
+reason = "The panel rule reads 29.3 and grades it agreed. The reads are astra 29.3 and 29.3, sol 29.3 and 29.3, opus 29.3 and 29.3, OCR 29.3 and the classifier's votes 2:9|9:7,0:2|3:9. With 29.3, budget_adds_total_and_accruals of grid=expense|line=interfund_charges in budget misses an operand beside an unsure cell and classes_add_up of grid=expense|line=current_year_appropriation in budget passes beside an unsure cell. With 20.3, budget_adds_total_and_accruals of grid=expense|line=interfund_charges in budget misses an operand beside an unsure cell and classes_add_up of grid=expense|line=current_year_appropriation in budget fails beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_expense_current_year_appropriation_m06"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_expense"
+page = 86
+box = [351.12, 370.23, 365.72, 374.87]
+seen = "232.2"
+reading = "232.2"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 232.2 and grades it agreed. The reads are astra 232.2 and 232.2, sol 232.2 and 232.2, opus 232.2 and 232.2, OCR 232.2 and the classifier's votes 2:9|3:9|2:9|2:9. With 232.2, classes_add_up of grid=expense|line=current_year_appropriation in m06 misses an operand beside an unsure cell, disbursements_add_up of grid=expense|line=total_disbursements in m06 passes beside an unsure cell and months_add_to_total of grid=expense|line=current_year_appropriation in total passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_expense_current_year_appropriation_m08"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_expense"
+page = 86
+box = [414.89, 370.24, 429.05, 374.81]
+seen = "235.6"
+reading = "235.6"
+grade = "uncertain"
+others = ["235.5"]
+reason = "The panel rule reads 235.6 and grades it uncertain. The reads are astra 235.6 and 235.6, sol 235.6 and 235.6, opus 235.6 and 235.6, OCR 235.6 and the classifier's votes 2:9|3:9|5:9|6:6,5:3. With 235.6, classes_add_up of grid=expense|line=current_year_appropriation in m08 fails beside an unsure cell, disbursements_add_up of grid=expense|line=total_disbursements in m08 passes and months_add_to_total of grid=expense|line=current_year_appropriation in total passes. With 235.5, classes_add_up of grid=expense|line=current_year_appropriation in m08 fails beside an unsure cell, disbursements_add_up of grid=expense|line=total_disbursements in m08 passes and months_add_to_total of grid=expense|line=current_year_appropriation in total passes."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_expense_current_year_appropriation_m10"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_expense"
+page = 86
+box = [477.78, 370.37, 492.44, 374.99]
+seen = "313.2"
+reading = "313.2"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 313.2 and grades it agreed. The reads are astra 313.2 and 313.2, sol 313.2 and 313.2, opus 313.2 and 313.2, OCR 313.2 and the classifier's votes 3:9|1:9|3:9|2:9. With 313.2, classes_add_up of grid=expense|line=current_year_appropriation in m10 misses an operand beside an unsure cell, disbursements_add_up of grid=expense|line=total_disbursements in m10 passes and months_add_to_total of grid=expense|line=current_year_appropriation in total passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_expense_current_year_appropriation_encumbrances"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_expense"
+page = 86
+box = [636.47, 370.01, 651.05, 374.67]
+seen = "160.5"
+reading = "160.5"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 160.5 and grades it agreed. The reads are astra 160.5 and 160.5, sol 160.5 and 160.5, opus 160.5 and 160.5, OCR 160.5 and the classifier's votes 1:9|6:9|0:9|5:9. With 160.5, budget_adds_total_and_accruals of grid=expense|line=current_year_appropriation in budget passes beside an unsure cell, carried_adds_appropriation_and_prior_year of grid=expense|memo=appropriation_and_prior_year_encumbrances in encumbrances passes beside an unsure cell and classes_add_up of grid=expense|line=current_year_appropriation in encumbrances passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_expense_current_year_appropriation_mergers"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_expense"
+page = 86
+box = [669.48, 369.68, 684.67, 375.65]
+seen = "(74.8)"
+reading = "-74.8"
+grade = "agreed"
+others = []
+reason = "The panel rule reads -74.8 and grades it agreed. The reads are astra (74.8) and (74.8), sol (74.8) and (74.8), opus (74.8) and (74.8), OCR (74.8) and the classifier's votes 7:9|4:9|8:8,3:1. With -74.8, budget_adds_total_and_accruals of grid=expense|line=current_year_appropriation in budget passes beside an unsure cell and classes_add_up of grid=expense|line=current_year_appropriation in mergers misses an operand beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_expense_current_year_appropriation_budget"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_expense"
+page = 86
+box = [694.98, 369.66, 713.44, 374.92]
+seen = "3,679.1"
+reading = "3679.1"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 3679.1 and grades it agreed. The reads are astra 3,679.1 and 3,679.1, sol 3,679.1 and 3,679.1, opus 3,679.1 and 3,679.1, OCR 3,679.1 and the classifier's votes 3:9|6:9|7:9|9:9|1:9. With 3679.1, budget_adds_total_and_accruals of grid=expense|line=current_year_appropriation in budget passes beside an unsure cell and classes_add_up of grid=expense|line=current_year_appropriation in budget passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_expense_prior_year_encumbrances_m06"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_expense"
+page = 86
+box = [357.40, 383.95, 366.01, 388.63]
+seen = "3.4"
+reading = "3.4"
+grade = "proven"
+others = ["3.1"]
+reason = "The panel rule reads 3.4 and grades it proven. The reads are astra 3.4 and 3.4, sol 3.4 and 3.4, opus 3.4 and 3.4, OCR 3.4 and the classifier's votes 3:9|1:6,4:3. With 3.4, disbursements_add_up of grid=expense|line=total_disbursements in m06 passes and months_add_to_total of grid=expense|line=prior_year_encumbrances in total passes. With 3.1, disbursements_add_up of grid=expense|line=total_disbursements in m06 fails and months_add_to_total of grid=expense|line=prior_year_encumbrances in total passes."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_expense_prior_year_encumbrances_m12"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_expense"
+page = 86
+box = [551.55, 384.05, 558.80, 388.69]
+seen = "1.1"
+reading = "1.1"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 1.1 and grades it agreed. The reads are astra 1.1 and 1.1, sol 1.1 and 1.1, opus 1.1 and 1.1, OCR 1.1 and the classifier's votes 1:9|1:9. With 1.1, disbursements_add_up of grid=expense|line=total_disbursements in m12 passes and months_add_to_total of grid=expense|line=prior_year_encumbrances in total passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_expense_appropriation_and_prior_year_encumbrances_encumbrances"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_expense"
+page = 86
+box = [636.21, 390.73, 651.13, 395.41]
+seen = "205.0"
+reading = "205.0"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 205.0 and grades it agreed. The reads are astra 205.0 and 205.0, sol 205.0 and 205.0, opus 205.0 and 205.0, OCR 205.0 and the classifier's votes 2:9|0:9|5:9|0:8,3:1. With 205.0, carried_adds_appropriation_and_prior_year of grid=expense|memo=appropriation_and_prior_year_encumbrances in encumbrances passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_expense_prior_year_vouchers_payable_m02"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_expense"
+page = 86
+box = [228.38, 398.10, 239.25, 402.69]
+seen = "11.4"
+reading = "11.4"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 11.4 and grades it agreed. The reads are astra 11.4 and 11.4, sol 11.4 and 11.4, opus 11.4 and 11.4, OCR 11.4 and the classifier's votes 1:9|1:9|4:9. With 11.4, disbursements_add_up of grid=expense|line=total_disbursements in m02 passes beside an unsure cell, months_add_to_total of grid=expense|line=prior_year_vouchers_payable in total misses an operand beside an unsure cell and qcmr:2006-09-30:none prints it."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_expense_prior_year_vouchers_payable_total"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_expense"
+page = 86
+box = [576.27, 397.98, 587.49, 402.59]
+seen = "84.9"
+reading = "84.9"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 84.9 and grades it agreed. The reads are astra 84.9 and 84.9, sol 84.9 and 84.9, opus 84.9 and 84.9, OCR 84.9 and the classifier's votes 8:9|4:9|9:8,0:1. With 84.9, disbursements_add_up of grid=expense|line=total_disbursements in total passes and months_add_to_total of grid=expense|line=prior_year_vouchers_payable in total misses an operand beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_expense_total_disbursements_m02"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_expense"
+page = 86
+box = [224.69, 404.90, 238.80, 409.53]
+seen = "287.7"
+reading = "287.7"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 287.7 and grades it agreed. The reads are astra 287.7 and 287.7, sol 287.7 and 287.7, opus 287.7 and 287.7, OCR 287.7 and the classifier's votes 2:9|8:7,5:1,3:1|7:9|7:9. With 287.7, disbursements_add_up of grid=expense|line=total_disbursements in m02 passes beside an unsure cell, months_add_to_total of grid=expense|line=total_disbursements in total passes beside an unsure cell and qcmr:2006-09-30:none prints it."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_expense_total_disbursements_m11"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_expense"
+page = 86
+box = [509.30, 404.93, 524.32, 409.66]
+seen = "274.4"
+reading = "274.4"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 274.4 and grades it agreed. The reads are astra 274.4 and 274.4, sol 274.4 and 274.4, opus 274.4 and 274.4, OCR 274.4 and the classifier's votes 2:9|7:9|4:9|4:9. With 274.4, disbursements_add_up of grid=expense|line=total_disbursements in m11 passes and months_add_to_total of grid=expense|line=total_disbursements in total passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_lifecycle_excess_of_receipts_over_disbursements_m03"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_lifecycle"
+page = 86
+box = [257.73, 425.56, 272.73, 431.17]
+seen = "(15 1)"
+reading = "-15.1"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads -15.1 and grades it uncertain. The reads are astra (15.1) and (15.1), sol (15.1) and (15.1), opus (15.1) and (15.1), OCR (15 1) and no read of the classifier. With -15.1, closing_balance_adds_up of grid=lifecycle|line=closing_balance in m03 passes, months_add_to_total of grid=lifecycle|line=excess_of_receipts_over_disbursements in total passes and qcmr:2006-09-30:none prints it."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_lifecycle_excess_of_receipts_over_disbursements_m05"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_lifecycle"
+page = 86
+box = [321.04, 425.58, 335.81, 431.16]
+seen = "(33.7)"
+reading = "-33.7"
+grade = "agreed"
+others = []
+reason = "The panel rule reads -33.7 and grades it agreed. The reads are astra (33.7) and (33.7), sol (33.7) and (33.7), opus (33.7) and (33.7), OCR (33.7) and the classifier's votes 3:7,8:1,2:1|3:9|7:9. With -33.7, closing_balance_adds_up of grid=lifecycle|line=closing_balance in m05 passes beside an unsure cell and months_add_to_total of grid=lifecycle|line=excess_of_receipts_over_disbursements in total misses an operand beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_lifecycle_excess_of_receipts_over_disbursements_m06"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_lifecycle"
+page = 86
+box = [352.53, 425.38, 367.65, 431.09]
+seen = "(46.3)"
+reading = "-46.3"
+grade = "agreed"
+others = []
+reason = "The panel rule reads -46.3 and grades it agreed. The reads are astra (46.3) and (46.3), sol (46.3) and (46.3), opus (46.3) and (46.3), OCR (46.3) and the classifier's votes 4:9|6:9|3:9. With -46.3, closing_balance_adds_up of grid=lifecycle|line=closing_balance in m06 passes and months_add_to_total of grid=lifecycle|line=excess_of_receipts_over_disbursements in total misses an operand beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_lifecycle_excess_of_receipts_over_disbursements_m08"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_lifecycle"
+page = 86
+box = [415.14, 425.53, 429.35, 430.11]
+seen = "144.9"
+reading = "144.9"
+grade = "agreed"
+others = ["144.0"]
+reason = "The panel rule reads 144.9 and grades it agreed. The reads are astra 144.9 and 144.9, sol 144.9 and 144.9, opus 144.9 and 144.9, OCR 144.9 and the classifier's votes 1:9|4:9|4:9|9:6,0:3. With 144.9, closing_balance_adds_up of grid=lifecycle|line=closing_balance in m08 passes beside an unsure cell and months_add_to_total of grid=lifecycle|line=excess_of_receipts_over_disbursements in total misses an operand beside an unsure cell. With 144.0, closing_balance_adds_up of grid=lifecycle|line=closing_balance in m08 fails beside an unsure cell and months_add_to_total of grid=lifecycle|line=excess_of_receipts_over_disbursements in total misses an operand beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_lifecycle_excess_of_receipts_over_disbursements_m09"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_lifecycle"
+page = 86
+box = [449.99, 425.55, 460.72, 430.02]
+seen = "11.2"
+reading = "11.2"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 11.2 and grades it agreed. The reads are astra 11.2 and 11.2, sol 11.2 and 11.2, opus 11.2 and 11.2, OCR 11.2 and the classifier's votes 1:9|1:9|2:9. With 11.2, closing_balance_adds_up of grid=lifecycle|line=closing_balance in m09 misses an operand and months_add_to_total of grid=lifecycle|line=excess_of_receipts_over_disbursements in total misses an operand beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_lifecycle_excess_of_receipts_over_disbursements_m11"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_lifecycle"
+page = 86
+box = [512.62, 425.58, 524.22, 430.11]
+seen = "71.5"
+reading = "71.5"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 71.5 and grades it agreed. The reads are astra 71.5 and 71.5, sol 71.5 and 71.5, opus 71.5 and 71.5, OCR 71.5 and the classifier's votes 7:9|1:9|5:9. With 71.5, closing_balance_adds_up of grid=lifecycle|line=closing_balance in m11 passes beside an unsure cell and months_add_to_total of grid=lifecycle|line=excess_of_receipts_over_disbursements in total misses an operand beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_lifecycle_opening_balance_m01"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_lifecycle"
+page = 86
+box = [193.25, 432.42, 207.41, 437.07]
+seen = "355.7"
+reading = "355.7"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 355.7 and grades it agreed. The reads are astra 355.7 and 355.7, sol 355.7 and 355.7, opus 355.7 and 355.7, OCR 355.7 and the classifier's votes 3:9|5:9|5:9|7:9. With 355.7, closing_balance_adds_up of grid=lifecycle|line=closing_balance in m01 passes beside an unsure cell, year_opens_in_july of grid=lifecycle|line=opening_balance in total passes beside an unsure cell and qcmr:2006-09-30:none prints it."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_lifecycle_opening_balance_m08"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_lifecycle"
+page = 86
+box = [414.61, 432.28, 428.79, 436.89]
+seen = "257.6"
+reading = "257.6"
+grade = "uncertain"
+others = ["257.5"]
+reason = "The panel rule reads 257.6 and grades it uncertain. The reads are astra 257.6 and 257.6, sol 257.6 and 257.6, opus 257.6 and 257.6, OCR 257.6 and the classifier's votes 2:9|5:9|7:9|5:5,6:3,8:1. With 257.6, closing_balance_adds_up of grid=lifecycle|line=closing_balance in m08 passes and opens_at_last_close of grid=lifecycle|line=opening_balance in m08 passes beside an unsure cell. With 257.5, closing_balance_adds_up of grid=lifecycle|line=closing_balance in m08 passes and opens_at_last_close of grid=lifecycle|line=opening_balance in m08 fails beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_lifecycle_opening_balance_m10"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_lifecycle"
+page = 86
+box = [477.95, 432.36, 492.10, 436.94]
+seen = "413.7"
+reading = "413.7"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 413.7 and grades it agreed. The reads are astra 413.7 and 413.7, sol 413.7 and 413.7, opus 413.7 and 413.7, OCR 413.7 and the classifier's votes 4:9|1:9|3:9|7:9. With 413.7, closing_balance_adds_up of grid=lifecycle|line=closing_balance in m10 passes and opens_at_last_close of grid=lifecycle|line=opening_balance in m10 misses an operand."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_lifecycle_opening_balance_m11"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_lifecycle"
+page = 86
+box = [509.27, 432.40, 524.13, 437.10]
+seen = "545.3"
+reading = "545.3"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 545.3 and grades it agreed. The reads are astra 545.3 and 545.3, sol 545.3 and 545.3, opus 545.3 and 545.3, OCR 545.3 and the classifier's votes 5:9|4:9|5:9|3:9. With 545.3, closing_balance_adds_up of grid=lifecycle|line=closing_balance in m11 passes beside an unsure cell and opens_at_last_close of grid=lifecycle|line=opening_balance in m11 passes."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_lifecycle_opening_balance_total"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_lifecycle"
+page = 86
+box = [572.81, 432.27, 587.43, 436.88]
+seen = "355.7"
+reading = "355.7"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 355.7 and grades it agreed. The reads are astra 355.7 and 355.7, sol 355.7 and 355.7, opus 355.7 and 355.7, OCR 355.7 and the classifier's votes 3:9|5:9|5:9|7:9. With 355.7, closing_balance_adds_up of grid=lifecycle|line=closing_balance in total passes, year_opens_in_july of grid=lifecycle|line=opening_balance in total passes beside an unsure cell and qcmr:2006-09-30:none prints it."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_lifecycle_closing_balance_m01"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_lifecycle"
+page = 86
+box = [193.19, 453.45, 207.55, 458.10]
+seen = "308.6"
+reading = "308.6"
+grade = "proven"
+others = ["308.5", "308.8"]
+reason = "The panel rule reads 308.6 and grades it proven. The reads are astra 308.6 and 308.6, sol 308.6 and 308.6, opus 308.6 and 308.6, OCR 308.6 and the classifier's votes 3:8,2:1|0:9|8:9|6:4,8:2,5:2,3:1. With 308.6, closing_balance_adds_up of grid=lifecycle|line=closing_balance in m01 passes beside an unsure cell, closing_is_general of grid=lifecycle|line=closing_balance in m01 passes, opens_at_last_close of grid=lifecycle|line=opening_balance in m02 passes and qcmr:2006-09-30:none prints it. With 308.5, closing_balance_adds_up of grid=lifecycle|line=closing_balance in m01 passes beside an unsure cell, closing_is_general of grid=lifecycle|line=closing_balance in m01 fails and opens_at_last_close of grid=lifecycle|line=opening_balance in m02 fails. With 308.8, closing_balance_adds_up of grid=lifecycle|line=closing_balance in m01 fails beside an unsure cell, closing_is_general of grid=lifecycle|line=closing_balance in m01 fails and opens_at_last_close of grid=lifecycle|line=opening_balance in m02 fails."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_lifecycle_closing_balance_m02"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_lifecycle"
+page = 86
+box = [224.62, 453.32, 238.92, 458.13]
+seen = "366 7"
+reading = "366.7"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 366.7 and grades it uncertain. The reads are astra 3667 and 3667, sol 3667 and 3667, opus 3667 and 3667, OCR 366 7 and no read of the classifier. No read of 366.7 shows its point, so the rule puts it before the last digit (decision 61). With 366.7, closing_balance_adds_up of grid=lifecycle|line=closing_balance in m02 passes, closing_is_general of grid=lifecycle|line=closing_balance in m02 passes, opens_at_last_close of grid=lifecycle|line=opening_balance in m03 passes and qcmr:2006-09-30:none prints it."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_lifecycle_closing_balance_m03"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_lifecycle"
+page = 86
+box = [256.42, 453.31, 270.78, 458.09]
+seen = "351.6"
+reading = "351.6"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 351.6 and grades it agreed. The reads are astra 351.6 and 351.6, sol 351.6 and 351.6, opus 351.6 and 351.6, OCR 351.6 and the classifier's votes 3:9|5:9|1:9|6:9. With 351.6, closing_balance_adds_up of grid=lifecycle|line=closing_balance in m03 misses an operand, closing_is_general of grid=lifecycle|line=closing_balance in m03 passes beside an unsure cell, opens_at_last_close of grid=lifecycle|line=opening_balance in m04 passes and qcmr:2006-09-30:none prints it."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_lifecycle_closing_balance_m05"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_lifecycle"
+page = 86
+box = [319.65, 453.39, 334.11, 457.98]
+seen = "331.4"
+reading = "331.4"
+grade = "proven"
+others = ["331.1", "381.4", "381.1"]
+reason = "The panel rule reads 331.4 and grades it proven. The reads are astra 331.4 and 331.4, sol 331.4 and 331.4, opus 331.4 and 331.4, OCR 331.4 and the classifier's votes 3:9|3:7,8:2|1:9|4:7,1:2. With 331.4, closing_balance_adds_up of grid=lifecycle|line=closing_balance in m05 passes beside an unsure cell, closing_is_general of grid=lifecycle|line=closing_balance in m05 passes and opens_at_last_close of grid=lifecycle|line=opening_balance in m06 passes. With 331.1, closing_balance_adds_up of grid=lifecycle|line=closing_balance in m05 fails beside an unsure cell, closing_is_general of grid=lifecycle|line=closing_balance in m05 fails and opens_at_last_close of grid=lifecycle|line=opening_balance in m06 fails. With 381.4, closing_balance_adds_up of grid=lifecycle|line=closing_balance in m05 fails beside an unsure cell, closing_is_general of grid=lifecycle|line=closing_balance in m05 fails and opens_at_last_close of grid=lifecycle|line=opening_balance in m06 fails. With 381.1, closing_balance_adds_up of grid=lifecycle|line=closing_balance in m05 fails beside an unsure cell, closing_is_general of grid=lifecycle|line=closing_balance in m05 fails and opens_at_last_close of grid=lifecycle|line=opening_balance in m06 fails."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_lifecycle_closing_balance_m07"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_lifecycle"
+page = 86
+box = [382.61, 453.25, 397.28, 458.01]
+seen = "257.6"
+reading = "257.6"
+grade = "proven"
+others = ["257.5"]
+reason = "The panel rule reads 257.6 and grades it proven. The reads are astra 257.6 and 257.6, sol 257.6 and 257.6, opus 257.6 and 257.6, OCR 257.6 and the classifier's votes 2:9|5:9|7:9|6:5,5:3,8:1. With 257.6, closing_balance_adds_up of grid=lifecycle|line=closing_balance in m07 passes, closing_is_general of grid=lifecycle|line=closing_balance in m07 passes and opens_at_last_close of grid=lifecycle|line=opening_balance in m08 passes beside an unsure cell. With 257.5, closing_balance_adds_up of grid=lifecycle|line=closing_balance in m07 passes, closing_is_general of grid=lifecycle|line=closing_balance in m07 fails and opens_at_last_close of grid=lifecycle|line=opening_balance in m08 fails beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_lifecycle_closing_balance_m09"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_lifecycle"
+page = 86
+box = [446.29, 453.38, 460.68, 457.87]
+seen = "413,7"
+reading = "413.7"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 413.7 and grades it uncertain. The reads are astra 413.7 and 413.7, sol 413.7 and 413.7, opus 413.7 and 413.7, OCR 413,7 and no read of the classifier. With 413.7, closing_balance_adds_up of grid=lifecycle|line=closing_balance in m09 passes, closing_is_general of grid=lifecycle|line=closing_balance in m09 passes and opens_at_last_close of grid=lifecycle|line=opening_balance in m10 passes."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_lifecycle_closing_balance_m11"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_lifecycle"
+page = 86
+box = [509.18, 453.21, 524.28, 458.03]
+seen = "306.8"
+reading = "306.8"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 306.8 and grades it agreed. The reads are astra 306.8 and 306.8, sol 306.8 and 306.8, opus 306.8 and 306.8, OCR 306.8 and the classifier's votes 3:9|0:9|6:9|8:7,6:1,5:1. With 306.8, closing_balance_adds_up of grid=lifecycle|line=closing_balance in m11 passes beside an unsure cell, closing_is_general of grid=lifecycle|line=closing_balance in m11 passes and opens_at_last_close of grid=lifecycle|line=opening_balance in m12 passes."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_revenue_real_estate_tax_m08"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_revenue"
+page = 86
+box = [415.46, 147.85, 429.28, 152.40]
+seen = "177.7"
+reading = "177.7"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 177.7 and grades it agreed. The reads are astra 177.7 and 177.7, sol 177.7 and 177.7, opus 177.7 and 177.7, OCR 177.7 and the classifier's votes 1:9|7:9|7:9|7:9. With 177.7, lines_add_up of grid=revenue|line=total_current_revenue in m08 passes beside an unsure cell and months_add_to_total of grid=revenue|line=real_estate_tax in total misses an operand beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_revenue_real_estate_tax_m10"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_revenue"
+page = 86
+box = [481.11, 148.28, 492.70, 152.81]
+seen = "23.3"
+reading = "23.3"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 23.3 and grades it agreed. The reads are astra 23.3 and 23.3, sol 23.3 and 23.3, opus 23.3 and 23.3, OCR 23.3 and the classifier's votes 2:9|3:9|3:9. With 23.3, lines_add_up of grid=revenue|line=total_current_revenue in m10 passes beside an unsure cell and months_add_to_total of grid=revenue|line=real_estate_tax in total misses an operand beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_revenue_real_estate_tax_m12"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_revenue"
+page = 86
+box = [551.55, 148.33, 559.80, 152.91]
+seen = "5,8"
+reading = "5.8"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 5.8 and grades it uncertain. The reads are astra 5.8 and 5.8, sol 5.8 and 5.8, opus 5.8 and 5.8, OCR 5,8 and no read of the classifier. With 5.8, lines_add_up of grid=revenue|line=total_current_revenue in m12 passes beside an unsure cell and months_add_to_total of grid=revenue|line=real_estate_tax in total passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_revenue_real_estate_tax_total"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_revenue"
+page = 86
+box = [573.30, 148.30, 587.93, 152.96]
+seen = "407,8"
+reading = "407.8"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 407.8 and grades it uncertain. The reads are astra 407.8 and 407.8, sol 407,8 and 407,8, opus 407.8 and 407.8, OCR 407,8 and no read of the classifier. With 407.8, lines_add_up of grid=revenue|line=total_current_revenue in total passes and months_add_to_total of grid=revenue|line=real_estate_tax in total misses an operand."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_revenue_real_estate_tax_under_over"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_revenue"
+page = 86
+box = [675.11, 148.21, 682.61, 152.81]
+seen = "1,8"
+reading = "1.8"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 1.8 and grades it uncertain. The reads are astra 1.8 and 1.8, sol 1.8 and 1.8, opus 1.8 and 1.8, OCR 1,8 and no read of the classifier. With 1.8, lines_add_up of grid=revenue|line=total_current_revenue in under_over passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_revenue_wage_earnings_net_profits_m06"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_revenue"
+page = 86
+box = [354.65, 154.80, 365.83, 159.40]
+seen = "85.8"
+reading = "85.8"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 85.8 and grades it agreed. The reads are astra 85.8 and 85.8, sol 85.8 and 85.8, opus 85.8 and 85.8, OCR 85.8 and the classifier's votes 8:8,3:1|5:9|8:9. With 85.8, lines_add_up of grid=revenue|line=total_current_revenue in m06 passes beside an unsure cell and months_add_to_total of grid=revenue|line=wage_earnings_net_profits in total passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_revenue_wage_earnings_net_profits_m09"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_revenue"
+page = 86
+box = [449.60, 155.13, 460.84, 159.62]
+seen = "83.6"
+reading = "83.6"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 83.6 and grades it agreed. The reads are astra 83.6 and 83.6, sol 83.6 and 83.6, opus 83.6 and 83.6, OCR 83.6 and the classifier's votes 8:9|3:9|6:9. With 83.6, lines_add_up of grid=revenue|line=total_current_revenue in m09 passes beside an unsure cell and months_add_to_total of grid=revenue|line=wage_earnings_net_profits in total passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_revenue_wage_earnings_net_profits_under_over"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_revenue"
+page = 86
+box = [669.74, 155.20, 684.90, 160.98]
+seen = "(22.2)"
+reading = "-22.2"
+grade = "agreed"
+others = []
+reason = "The panel rule reads -22.2 and grades it agreed. The reads are astra (22.2) and (22.2), sol (22.2) and (22.2), opus (22.2) and (22.2), OCR (22.2) and the classifier's votes 2:9|2:9|2:9. With -22.2, lines_add_up of grid=revenue|line=total_current_revenue in under_over misses an operand beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_revenue_realty_transfer_tax_m01"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_revenue"
+page = 86
+box = [196.55, 161.40, 207.67, 165.99]
+seen = "20.5"
+reading = "20.5"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 20.5 and grades it agreed. The reads are astra 20.5 and 20.5, sol 20.5 and 20.5, opus 20.5 and 20.5, OCR 20.5 and the classifier's votes 2:9|0:9|5:9. With 20.5, lines_add_up of grid=revenue|line=total_current_revenue in m01 passes beside an unsure cell, months_add_to_total of grid=revenue|line=realty_transfer_tax in total passes beside an unsure cell and qcmr:2006-09-30:none prints it."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_revenue_realty_transfer_tax_m03"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_revenue"
+page = 86
+box = [260.07, 161.64, 271.04, 166.27]
+seen = "17.3"
+reading = "17.3"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 17.3 and grades it agreed. The reads are astra 17.3 and 17.3, sol 17.3 and 17.3, opus 17.3 and 17.3, OCR 17.3 and the classifier's votes 1:9|7:9|3:8,8:1. With 17.3, lines_add_up of grid=revenue|line=total_current_revenue in m03 passes and months_add_to_total of grid=revenue|line=realty_transfer_tax in total passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_revenue_realty_transfer_tax_m06"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_revenue"
+page = 86
+box = [355.23, 161.86, 365.81, 166.40]
+seen = "19.3"
+reading = "19.3"
+grade = "agreed"
+others = ["10.3"]
+reason = "The panel rule reads 19.3 and grades it agreed. The reads are astra 19.3 and 19.3, sol 19.3 and 19.3, opus 19.3 and 19.3, OCR 19.3 and the classifier's votes 1:9|9:6,0:3|3:9. With 19.3, lines_add_up of grid=revenue|line=total_current_revenue in m06 passes beside an unsure cell and months_add_to_total of grid=revenue|line=realty_transfer_tax in total passes beside an unsure cell. With 10.3, lines_add_up of grid=revenue|line=total_current_revenue in m06 fails beside an unsure cell and months_add_to_total of grid=revenue|line=realty_transfer_tax in total fails beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_revenue_realty_transfer_tax_m08"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_revenue"
+page = 86
+box = [418.58, 161.99, 429.50, 166.53]
+seen = "11.5"
+reading = "11.5"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 11.5 and grades it agreed. The reads are astra 11.5 and 11.5, sol 11.5 and 11.5, opus 11.5 and 11.5, OCR 11.5 and the classifier's votes 1:9|1:9|5:9. With 11.5, lines_add_up of grid=revenue|line=total_current_revenue in m08 passes beside an unsure cell and months_add_to_total of grid=revenue|line=realty_transfer_tax in total passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_revenue_realty_transfer_tax_m09"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_revenue"
+page = 86
+box = [450.28, 162.13, 460.88, 166.71]
+seen = "15.3"
+reading = "15.3"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 15.3 and grades it agreed. The reads are astra 15.3 and 15.3, sol 15.3 and 15.3, opus 15.3 and 15.3, OCR 15.3 and the classifier's votes 1:9|5:9|3:9. With 15.3, lines_add_up of grid=revenue|line=total_current_revenue in m09 passes beside an unsure cell and months_add_to_total of grid=revenue|line=realty_transfer_tax in total passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_revenue_realty_transfer_tax_m10"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_revenue"
+page = 86
+box = [481.88, 162.26, 492.64, 166.79]
+seen = "17.4"
+reading = "17.4"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 17.4 and grades it agreed. The reads are astra 17.4 and 17.4, sol 17.4 and 17.4, opus 17.4 and 17.4, OCR 17.4 and the classifier's votes 1:9|7:9|4:9. With 17.4, lines_add_up of grid=revenue|line=total_current_revenue in m10 passes beside an unsure cell and months_add_to_total of grid=revenue|line=realty_transfer_tax in total passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_revenue_realty_transfer_tax_m12"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_revenue"
+page = 86
+box = [548.70, 162.40, 559.66, 166.95]
+seen = "13.7"
+reading = "13.7"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 13.7 and grades it agreed. The reads are astra 13.7 and 13.7, sol 13.7 and 13.7, opus 13.7 and 13.7, OCR 13.7 and the classifier's votes 1:9|3:9|7:9. With 13.7, lines_add_up of grid=revenue|line=total_current_revenue in m12 misses an operand beside an unsure cell and months_add_to_total of grid=revenue|line=realty_transfer_tax in total passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_revenue_realty_transfer_tax_total"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_revenue"
+page = 86
+box = [573.14, 162.51, 588.37, 167.09]
+seen = "210.0"
+reading = "210.0"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 210.0 and grades it agreed. The reads are astra 210.0 and 210.0, sol 210.0 and 210.0, opus 210.0 and 210.0, OCR 210.0 and the classifier's votes 2:9|1:9|0:9|0:9. With 210.0, lines_add_up of grid=revenue|line=total_current_revenue in total misses an operand and months_add_to_total of grid=revenue|line=realty_transfer_tax in total passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_revenue_realty_transfer_tax_under_over"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_revenue"
+page = 86
+box = [669.67, 162.36, 684.80, 168.11]
+seen = "(15.0)"
+reading = "-15.0"
+grade = "agreed"
+others = []
+reason = "The panel rule reads -15.0 and grades it agreed. The reads are astra (15.0) and (15.0), sol (15.0) and (15.0), opus (15.0) and (15.0), OCR (15.0) and the classifier's votes 1:9|5:9|0:9. With -15.0, lines_add_up of grid=revenue|line=total_current_revenue in under_over misses an operand beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_revenue_sales_tax_m06"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_revenue"
+page = 86
+box = [355.08, 168.86, 365.39, 173.34]
+seen = "10.1"
+reading = "10.1"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 10.1 and grades it agreed. The reads are astra 10.1 and 10.1, sol 10.1 and 10.1, opus 10.1 and 10.1, OCR 10.1 and the classifier's votes 1:9|0:9|1:9. With 10.1, lines_add_up of grid=revenue|line=total_current_revenue in m06 passes beside an unsure cell and months_add_to_total of grid=revenue|line=sales_tax in total passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_revenue_sales_tax_m09"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_revenue"
+page = 86
+box = [450.15, 169.23, 460.88, 173.74]
+seen = "10.3"
+reading = "10.3"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 10.3 and grades it agreed. The reads are astra 10.3 and 10.3, sol 10.3 and 10.3, opus 10.3 and 10.3, OCR 10.3 and the classifier's votes 1:9|0:8,8:1|3:9. With 10.3, lines_add_up of grid=revenue|line=total_current_revenue in m09 passes beside an unsure cell and months_add_to_total of grid=revenue|line=sales_tax in total passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_revenue_sales_tax_m10"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_revenue"
+page = 86
+box = [481.70, 169.45, 492.60, 173.93]
+seen = "10.8"
+reading = "10.8"
+grade = "uncertain"
+others = ["10.5", "10.6", "10.3"]
+reason = "The panel rule reads 10.8 and grades it uncertain. The reads are astra 10.8 and 10.8, sol 10.8 and 10.8, opus 10.8 and 10.8, OCR 10.8 and the classifier's votes 1:9|0:9|5:3,6:3,3:2,8:1. With 10.8, lines_add_up of grid=revenue|line=total_current_revenue in m10 passes beside an unsure cell and months_add_to_total of grid=revenue|line=sales_tax in total passes. With 10.5, lines_add_up of grid=revenue|line=total_current_revenue in m10 passes beside an unsure cell and months_add_to_total of grid=revenue|line=sales_tax in total passes. With 10.6, lines_add_up of grid=revenue|line=total_current_revenue in m10 passes beside an unsure cell and months_add_to_total of grid=revenue|line=sales_tax in total passes. With 10.3, lines_add_up of grid=revenue|line=total_current_revenue in m10 passes beside an unsure cell and months_add_to_total of grid=revenue|line=sales_tax in total passes."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_revenue_sales_tax_m11"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_revenue"
+page = 86
+box = [513.36, 169.45, 524.27, 173.94]
+seen = "10.5"
+reading = "10.5"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 10.5 and grades it agreed. The reads are astra 10.5 and 10.5, sol 10.5 and 10.5, opus 10.5 and 10.5, OCR 10.5 and the classifier's votes 1:9|0:9|5:9. With 10.5, lines_add_up of grid=revenue|line=total_current_revenue in m11 passes beside an unsure cell and months_add_to_total of grid=revenue|line=sales_tax in total passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_revenue_business_income_receipts_tax_m01"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_revenue"
+page = 86
+box = [199.74, 175.38, 207.63, 179.95]
+seen = "5.0"
+reading = "5.0"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 5.0 and grades it agreed. The reads are astra 5.0 and 5.0, sol 5.0 and 5.0, opus 5.0 and 5.0, OCR 5.0 and the classifier's votes 5:9|0:9. With 5.0, lines_add_up of grid=revenue|line=total_current_revenue in m01 passes beside an unsure cell and months_add_to_total of grid=revenue|line=business_income_receipts_tax in total passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_revenue_business_income_receipts_tax_m04"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_revenue"
+page = 86
+box = [291.55, 175.81, 302.80, 180.41]
+seen = "20.9"
+reading = "20.9"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 20.9 and grades it agreed. The reads are astra 20.9 and 20.9, sol 20.9 and 20.9, opus 20.9 and 20.9, OCR 20.9 and the classifier's votes 2:9|0:9|9:8,2:1. With 20.9, lines_add_up of grid=revenue|line=total_current_revenue in m04 passes beside an unsure cell and months_add_to_total of grid=revenue|line=business_income_receipts_tax in total passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_revenue_business_income_receipts_tax_m08"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_revenue"
+page = 86
+box = [418.67, 176.03, 429.49, 180.62]
+seen = "15.8"
+reading = "15.8"
+grade = "uncertain"
+others = ["15.6"]
+reason = "The panel rule reads 15.8 and grades it uncertain. The reads are astra 15.8 and 15.8, sol 15.8 and 15.8, opus 15.8 and 15.8, OCR 15.8 and the classifier's votes 1:9|5:9|6:7,8:2. With 15.8, lines_add_up of grid=revenue|line=total_current_revenue in m08 passes and months_add_to_total of grid=revenue|line=business_income_receipts_tax in total passes. With 15.6, lines_add_up of grid=revenue|line=total_current_revenue in m08 passes and months_add_to_total of grid=revenue|line=business_income_receipts_tax in total passes."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_revenue_business_income_receipts_tax_m12"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_revenue"
+page = 86
+box = [548.51, 176.45, 559.73, 181.07]
+seen = "81.3"
+reading = "81.3"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 81.3 and grades it agreed. The reads are astra 81.3 and 81.3, sol 81.3 and 81.3, opus 81.3 and 81.3, OCR 81.3 and the classifier's votes 8:8,6:1|1:9|3:9. With 81.3, lines_add_up of grid=revenue|line=total_current_revenue in m12 misses an operand beside an unsure cell and months_add_to_total of grid=revenue|line=business_income_receipts_tax in total passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_revenue_other_taxes_m02"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_revenue"
+page = 86
+box = [231.25, 182.48, 239.13, 187.06]
+seen = "7.6"
+reading = "7.6"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 7.6 and grades it agreed. The reads are astra 7.6 and 7.6, sol 7.6 and 7.6, opus 7.6 and 7.6, OCR 7.6 and the classifier's votes 7:9|6:9. With 7.6, lines_add_up of grid=revenue|line=total_current_revenue in m02 misses an operand beside an unsure cell and months_add_to_total of grid=revenue|line=other_taxes in total passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_revenue_other_taxes_m04"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_revenue"
+page = 86
+box = [294.74, 182.81, 302.75, 187.36]
+seen = "4.0"
+reading = "4.0"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 4.0 and grades it agreed. The reads are astra 4.0 and 4.0, sol 4.0 and 4.0, opus 4.0 and 4.0, OCR 4.0 and the classifier's votes 4:9|0:9. With 4.0, lines_add_up of grid=revenue|line=total_current_revenue in m04 passes beside an unsure cell and months_add_to_total of grid=revenue|line=other_taxes in total passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_revenue_other_taxes_m06"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_revenue"
+page = 86
+box = [357.73, 182.86, 365.97, 187.35]
+seen = "4.3"
+reading = "4.3"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 4.3 and grades it agreed. The reads are astra 4.3 and 4.3, sol 4.3 and 4.3, opus 4.3 and 4.3, OCR 4.3 and the classifier's votes 4:9|3:9. With 4.3, lines_add_up of grid=revenue|line=total_current_revenue in m06 passes beside an unsure cell and months_add_to_total of grid=revenue|line=other_taxes in total passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_revenue_other_taxes_m09"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_revenue"
+page = 86
+box = [452.95, 183.20, 460.80, 187.66]
+seen = "6.3"
+reading = "6.3"
+grade = "proven"
+others = ["5.3", "8.3"]
+reason = "The panel rule reads 6.3 and grades it proven. The reads are astra 6.3 and 6.3, sol 6.3 and 6.3, opus 6.3 and 6.3, OCR 6.3 and the classifier's votes 5:4,6:3,8:2|3:9. With 6.3, lines_add_up of grid=revenue|line=total_current_revenue in m09 passes and months_add_to_total of grid=revenue|line=other_taxes in total passes beside an unsure cell. With 5.3, lines_add_up of grid=revenue|line=total_current_revenue in m09 fails and months_add_to_total of grid=revenue|line=other_taxes in total fails beside an unsure cell. With 8.3, lines_add_up of grid=revenue|line=total_current_revenue in m09 fails and months_add_to_total of grid=revenue|line=other_taxes in total fails beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_revenue_other_taxes_m11"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_revenue"
+page = 86
+box = [516.37, 183.52, 524.31, 188.02]
+seen = "7.2"
+reading = "7.2"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 7.2 and grades it agreed. The reads are astra 7.2 and 7.2, sol 7.2 and 7.2, opus 7.2 and 7.2, OCR 7.2 and the classifier's votes 7:9|2:9. With 7.2, lines_add_up of grid=revenue|line=total_current_revenue in m11 passes beside an unsure cell and months_add_to_total of grid=revenue|line=other_taxes in total passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_revenue_other_taxes_m12"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_revenue"
+page = 86
+box = [551.49, 183.50, 559.85, 188.01]
+seen = "6.6"
+reading = "6.6"
+grade = "uncertain"
+others = ["6.0", "5.6", "5.0"]
+reason = "The panel rule reads 6.6 and grades it uncertain. The reads are astra 6.6 and 6.6, sol 6.6 and 6.6, opus [56].6 and 6.6, OCR 6.6 and the classifier's votes 5:5,6:4|6:7,0:2. With 6.6, lines_add_up of grid=revenue|line=total_current_revenue in m12 passes beside an unsure cell and months_add_to_total of grid=revenue|line=other_taxes in total passes beside an unsure cell. With 6.0, lines_add_up of grid=revenue|line=total_current_revenue in m12 fails beside an unsure cell and months_add_to_total of grid=revenue|line=other_taxes in total passes beside an unsure cell. With 5.6, lines_add_up of grid=revenue|line=total_current_revenue in m12 fails beside an unsure cell and months_add_to_total of grid=revenue|line=other_taxes in total fails beside an unsure cell. With 5.0, lines_add_up of grid=revenue|line=total_current_revenue in m12 fails beside an unsure cell and months_add_to_total of grid=revenue|line=other_taxes in total fails beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_revenue_other_taxes_under_over"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_revenue"
+page = 86
+box = [672.88, 183.32, 684.70, 188.96]
+seen = "(3.2)"
+reading = "-3.2"
+grade = "agreed"
+others = []
+reason = "The panel rule reads -3.2 and grades it agreed. The reads are astra (3.2) and (3.2), sol (3.2) and (3.2), opus (3.2) and (3.2), OCR (3.2) and the classifier's votes 3:9|2:9. With -3.2, lines_add_up of grid=revenue|line=total_current_revenue in under_over misses an operand beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_revenue_other_taxes_budget"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_revenue"
+page = 86
+box = [702.87, 183.28, 714.33, 187.85]
+seen = "67,3"
+reading = "67.3"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 67.3 and grades it uncertain. The reads are astra 67.3 and 67.3, sol 67.3 and 67.3, opus 67.3 and 67.3, OCR 67,3 and no read of the classifier. With 67.3, lines_add_up of grid=revenue|line=total_current_revenue in budget passes."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_revenue_other_governments_m02"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_revenue"
+page = 86
+box = [225.20, 196.53, 239.24, 201.13]
+seen = "116.0"
+reading = "116.0"
+grade = "proven"
+others = ["110.0"]
+reason = "The panel rule reads 116.0 and grades it proven. The reads are astra 116.0 and 116.0, sol 116.0 and 116.0, opus 116.0 and 116.0, OCR 116.0 and the classifier's votes 1:9|1:9|0:5,6:4|0:9. With 116.0, lines_add_up of grid=revenue|line=total_current_revenue in m02 misses an operand, months_add_to_total of grid=revenue|line=other_governments in total passes and qcmr:2006-09-30:none prints it. With 110.0, lines_add_up of grid=revenue|line=total_current_revenue in m02 misses an operand and months_add_to_total of grid=revenue|line=other_governments in total fails."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_revenue_other_governments_m05"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_revenue"
+page = 86
+box = [323.22, 196.79, 334.28, 201.38]
+seen = "22.5"
+reading = "22.5"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 22.5 and grades it agreed. The reads are astra 22.5 and 22.5, sol 22.5 and 22.5, opus 22.5 and 22.5, OCR 22.5 and the classifier's votes 2:9|2:9|5:9. With 22.5, lines_add_up of grid=revenue|line=total_current_revenue in m05 passes and months_add_to_total of grid=revenue|line=other_governments in total passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_revenue_other_governments_m09"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_revenue"
+page = 86
+box = [449.64, 197.17, 460.75, 201.76]
+seen = "47.6"
+reading = "47.6"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 47.6 and grades it agreed. The reads are astra 47.6 and 47.6, sol 47.6 and 47.6, opus 47.6 and 47.6, OCR 47.6 and the classifier's votes 4:9|7:9|6:9. With 47.6, lines_add_up of grid=revenue|line=total_current_revenue in m09 passes beside an unsure cell and months_add_to_total of grid=revenue|line=other_governments in total passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_revenue_other_governments_m10"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_revenue"
+page = 86
+box = [478.75, 197.31, 493.01, 201.92]
+seen = "134.8"
+reading = "134.8"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 134.8 and grades it agreed. The reads are astra 134.8 and 134.8, sol 134.8 and 134.8, opus 134.8 and 134.8, OCR 134.8 and the classifier's votes 1:9|3:9|4:9|8:6,5:1,6:1,3:1. With 134.8, lines_add_up of grid=revenue|line=total_current_revenue in m10 passes beside an unsure cell and months_add_to_total of grid=revenue|line=other_governments in total passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_revenue_other_governments_under_over"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_revenue"
+page = 86
+box = [671.41, 197.34, 683.02, 201.92]
+seen = "28,8"
+reading = "28.8"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 28.8 and grades it uncertain. The reads are astra 28.8 and 28.8, sol 28.8 and 28.8, opus 28.8 and 28.8, OCR 28,8 and no read of the classifier. With 28.8, budget_adds_total_and_accruals of grid=revenue|line=other_governments in budget passes and lines_add_up of grid=revenue|line=total_current_revenue in under_over misses an operand."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_revenue_other_governments_budget"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_revenue"
+page = 86
+box = [700.04, 197.24, 714.23, 201.90]
+seen = "789.6"
+reading = "789.6"
+grade = "agreed"
+others = ["769.6", "789.5", "769.5"]
+reason = "The panel rule reads 789.6 and grades it agreed. The reads are astra 789.6 and 789.6, sol 789.6 and 789.6, opus 789.6 and 789.6, OCR 789.6 and the classifier's votes 7:9|8:5,6:3,5:1|9:9|6:6,5:3. With 789.6, budget_adds_total_and_accruals of grid=revenue|line=other_governments in budget misses an operand and lines_add_up of grid=revenue|line=total_current_revenue in budget misses an operand beside an unsure cell. With 769.6, budget_adds_total_and_accruals of grid=revenue|line=other_governments in budget misses an operand and lines_add_up of grid=revenue|line=total_current_revenue in budget misses an operand beside an unsure cell. With 789.5, budget_adds_total_and_accruals of grid=revenue|line=other_governments in budget misses an operand and lines_add_up of grid=revenue|line=total_current_revenue in budget misses an operand beside an unsure cell. With 769.5, budget_adds_total_and_accruals of grid=revenue|line=other_governments in budget misses an operand and lines_add_up of grid=revenue|line=total_current_revenue in budget misses an operand beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_revenue_pica_other_governments_m02"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_revenue"
+page = 86
+box = [228.00, 203.50, 239.19, 208.11]
+seen = "27.8"
+reading = "27.8"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 27.8 and grades it agreed. The reads are astra 27.8 and 27.8, sol 27.8 and 27.8, opus 27.8 and 27.8, OCR 27.8 and the classifier's votes 2:9|7:9|8:8,3:1. With 27.8, lines_add_up of grid=revenue|line=total_current_revenue in m02 misses an operand beside an unsure cell, months_add_to_total of grid=revenue|line=pica_other_governments in total passes beside an unsure cell and qcmr:2006-09-30:none prints it."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_revenue_pica_other_governments_m07"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_revenue"
+page = 86
+box = [386.16, 203.86, 397.40, 208.52]
+seen = "24.6"
+reading = "24.6"
+grade = "agreed"
+others = ["24.5", "24.0"]
+reason = "The panel rule reads 24.6 and grades it agreed. The reads are astra 24.6 and 24.6, sol 24.6 and 24.6, opus 24.6 and 24.6, OCR 24.6 and the classifier's votes 2:9|4:9|6:4,0:3,5:2. With 24.6, lines_add_up of grid=revenue|line=total_current_revenue in m07 passes and months_add_to_total of grid=revenue|line=pica_other_governments in total passes beside an unsure cell. With 24.5, lines_add_up of grid=revenue|line=total_current_revenue in m07 passes and months_add_to_total of grid=revenue|line=pica_other_governments in total passes beside an unsure cell. With 24.0, lines_add_up of grid=revenue|line=total_current_revenue in m07 fails and months_add_to_total of grid=revenue|line=pica_other_governments in total fails beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_revenue_pica_other_governments_m08"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_revenue"
+page = 86
+box = [418.27, 204.02, 429.42, 208.60]
+seen = "22.8"
+reading = "22.8"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 22.8 and grades it agreed. The reads are astra 22.8 and 22.8, sol 22.8 and 22.8, opus 22.8 and 22.8, OCR 22.8 and the classifier's votes 2:9|2:9|8:9. With 22.8, lines_add_up of grid=revenue|line=total_current_revenue in m08 passes beside an unsure cell and months_add_to_total of grid=revenue|line=pica_other_governments in total passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_revenue_pica_other_governments_m10"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_revenue"
+page = 86
+box = [481.64, 204.35, 492.45, 208.87]
+seen = "15.9"
+reading = "15.9"
+grade = "uncertain"
+others = ["15.0"]
+reason = "The panel rule reads 15.9 and grades it uncertain. The reads are astra 15.9 and 15.9, sol 15.9 and 15.9, opus 15.9 and 15.9, OCR 15.9 and the classifier's votes 1:9|5:8,6:1|0:5,9:4. With 15.9, lines_add_up of grid=revenue|line=total_current_revenue in m10 passes beside an unsure cell and months_add_to_total of grid=revenue|line=pica_other_governments in total passes beside an unsure cell. With 15.0, lines_add_up of grid=revenue|line=total_current_revenue in m10 fails beside an unsure cell and months_add_to_total of grid=revenue|line=pica_other_governments in total fails beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_revenue_pica_other_governments_m11"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_revenue"
+page = 86
+box = [512.64, 204.46, 524.43, 209.08]
+seen = "29.6"
+reading = "29.6"
+grade = "uncertain"
+others = ["29.5", "20.5", "20.6"]
+reason = "The panel rule reads 29.6 and grades it uncertain. The reads are astra 29.6 and 29.6, sol 29.6 and 29.6, opus 29.6 and 29.6, OCR 29.6 and the classifier's votes 2:9|9:5,0:4|5:4,6:3,8:1,0:1. With 29.6, lines_add_up of grid=revenue|line=total_current_revenue in m11 passes and months_add_to_total of grid=revenue|line=pica_other_governments in total passes beside an unsure cell. With 29.5, lines_add_up of grid=revenue|line=total_current_revenue in m11 passes and months_add_to_total of grid=revenue|line=pica_other_governments in total passes beside an unsure cell. With 20.5, lines_add_up of grid=revenue|line=total_current_revenue in m11 fails and months_add_to_total of grid=revenue|line=pica_other_governments in total fails beside an unsure cell. With 20.6, lines_add_up of grid=revenue|line=total_current_revenue in m11 fails and months_add_to_total of grid=revenue|line=pica_other_governments in total fails beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_revenue_pica_other_governments_m12"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_revenue"
+page = 86
+box = [548.32, 204.50, 559.95, 209.14]
+seen = "23.6"
+reading = "23.6"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 23.6 and grades it agreed. The reads are astra 23.6 and 23.6, sol 23.6 and 23.6, opus 23.6 and 23.6, OCR 23.6 and the classifier's votes 2:9|3:9|6:9. With 23.6, lines_add_up of grid=revenue|line=total_current_revenue in m12 misses an operand beside an unsure cell and months_add_to_total of grid=revenue|line=pica_other_governments in total passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_revenue_interfund_transfers_m02"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_revenue"
+page = 86
+box = [231.21, 210.46, 239.16, 215.13]
+seen = "0,5"
+reading = "0.5"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 0.5 and grades it uncertain. The reads are astra 0.5 and 0.5, sol 0.5 and 0.5, opus 0.5 and 0.5, OCR 0,5 and no read of the classifier. With 0.5, lines_add_up of grid=revenue|line=total_current_revenue in m02 passes beside an unsure cell, months_add_to_total of grid=revenue|line=interfund_transfers in total passes and qcmr:2006-09-30:none prints it."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_revenue_interfund_transfers_budget"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_revenue"
+page = 86
+box = [703.02, 211.22, 714.09, 215.69]
+seen = "27.6"
+reading = "27.6"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 27.6 and grades it agreed. The reads are astra 27.6 and 27.6, sol 27.6 and 27.6, opus 27.6 and 27.6, OCR 27.6 and the classifier's votes 2:9|7:9|6:8,5:1. With 27.6, lines_add_up of grid=revenue|line=total_current_revenue in budget misses an operand beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_revenue_total_cash_receipts_m02"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_revenue"
+page = 86
+box = [224.76, 258.61, 239.31, 263.37]
+seen = "345.8"
+reading = "345.8"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 345.8 and grades it agreed. The reads are astra 345.8 and 345.8, sol 345.8 and 345.8, opus 345.8 and 345.8, OCR 345.8 and the classifier's votes 3:9|4:8,1:1|5:9|8:9. With 345.8, months_add_to_total of grid=revenue|line=total_cash_receipts in total passes beside an unsure cell, receipts_add_up of grid=revenue|line=total_cash_receipts in m02 passes and qcmr:2006-09-30:none prints it."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_revenue_total_cash_receipts_m03"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_revenue"
+page = 86
+box = [256.65, 258.81, 270.92, 263.45]
+seen = "260.8"
+reading = "260.8"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 260.8 and grades it agreed. The reads are astra 260.8 and 260.8, sol 260.8 and 260.8, opus 260.8 and 260.8, OCR 260.8 and the classifier's votes 2:9|6:7,0:1,3:1|0:9|8:9. With 260.8, months_add_to_total of grid=revenue|line=total_cash_receipts in total passes beside an unsure cell, receipts_add_up of grid=revenue|line=total_cash_receipts in m03 passes and qcmr:2006-09-30:none prints it."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_revenue_total_cash_receipts_m04"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_revenue"
+page = 86
+box = [288.47, 259.02, 302.66, 263.67]
+seen = "281.6"
+reading = "281.6"
+grade = "agreed"
+others = ["281.5"]
+reason = "The panel rule reads 281.6 and grades it agreed. The reads are astra 281.6 and 281.6, sol 281.6 and 281.6, opus 281.6 and 281.6, OCR 281.6 and the classifier's votes 2:9|8:8,6:1|1:9|6:6,5:3. With 281.6, months_add_to_total of grid=revenue|line=total_cash_receipts in total passes beside an unsure cell and receipts_add_up of grid=revenue|line=total_cash_receipts in m04 passes. With 281.5, months_add_to_total of grid=revenue|line=total_cash_receipts in total passes beside an unsure cell and receipts_add_up of grid=revenue|line=total_cash_receipts in m04 passes."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_revenue_total_cash_receipts_m06"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_revenue"
+page = 86
+box = [351.76, 259.03, 365.90, 263.68]
+seen = "189.3"
+reading = "189.3"
+grade = "proven"
+others = ["159.3"]
+reason = "The panel rule reads 189.3 and grades it proven. The reads are astra 189.3 and 189.3, sol 189.3 and 189.3, opus 189.3 and 189.3, OCR 189.3 and the classifier's votes 1:9|8:6,5:2,6:1|9:9|3:9. With 189.3, months_add_to_total of grid=revenue|line=total_cash_receipts in total passes beside an unsure cell and receipts_add_up of grid=revenue|line=total_cash_receipts in m06 passes. With 159.3, months_add_to_total of grid=revenue|line=total_cash_receipts in total fails beside an unsure cell and receipts_add_up of grid=revenue|line=total_cash_receipts in m06 fails."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_revenue_total_cash_receipts_m07"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_revenue"
+page = 86
+box = [382.89, 259.01, 397.65, 263.69]
+seen = "275.6"
+reading = "275.6"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 275.6 and grades it agreed. The reads are astra 275.6 and 275.6, sol 275.6 and 275.6, opus 275.6 and 275.6, OCR 275.6 and the classifier's votes 2:9|7:9|5:9|6:8,5:1. With 275.6, months_add_to_total of grid=revenue|line=total_cash_receipts in total passes beside an unsure cell and receipts_add_up of grid=revenue|line=total_cash_receipts in m07 passes."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_revenue_total_cash_receipts_m09"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_revenue"
+page = 86
+box = [446.26, 259.33, 460.39, 264.00]
+seen = "324.1"
+reading = "324.1"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 324.1 and grades it agreed. The reads are astra 324.1 and 324.1, sol 324.1 and 324.1, opus 324.1 and 324.1, OCR 324.1 and the classifier's votes 3:9|2:9|4:9|1:9. With 324.1, months_add_to_total of grid=revenue|line=total_cash_receipts in total passes beside an unsure cell and receipts_add_up of grid=revenue|line=total_cash_receipts in m09 passes."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_revenue_total_cash_receipts_m11"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_revenue"
+page = 86
+box = [509.33, 259.46, 524.37, 264.14]
+seen = "345.9"
+reading = "345.9"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 345.9 and grades it agreed. The reads are astra 345.9 and 345.9, sol 345.9 and 345.9, opus 345.9 and 345.9, OCR 345.9 and the classifier's votes 3:9|4:9|5:9|9:9. With 345.9, months_add_to_total of grid=revenue|line=total_cash_receipts in total passes beside an unsure cell and receipts_add_up of grid=revenue|line=total_cash_receipts in m11 passes."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_revenue_total_cash_receipts_m12"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_revenue"
+page = 86
+box = [544.98, 259.47, 559.91, 264.20]
+seen = "285.6"
+reading = "285.6"
+grade = "proven"
+others = ["285.0"]
+reason = "The panel rule reads 285.6 and grades it proven. The reads are astra 285.6 and 285.6, sol 285.6 and 285.6, opus 285.6 and 285.6, OCR 285.6 and the classifier's votes 2:9|8:7,6:1,0:1|5:9|6:4,0:4,8:1. With 285.6, months_add_to_total of grid=revenue|line=total_cash_receipts in total passes beside an unsure cell and receipts_add_up of grid=revenue|line=total_cash_receipts in m12 passes. With 285.0, months_add_to_total of grid=revenue|line=total_cash_receipts in total passes beside an unsure cell and receipts_add_up of grid=revenue|line=total_cash_receipts in m12 fails."
+
+[[panel]]
+id = "qcmr_2006_12_31_cash_revenue_total_cash_receipts_total"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_cash_revenue"
+page = 86
+box = [568.34, 259.56, 587.67, 264.61]
+seen = "3,641.0"
+reading = "3641.0"
+grade = "proven"
+others = ["2641.0", "3541.0", "2541.0"]
+reason = "The panel rule reads 3641.0 and grades it proven. The reads are astra 3,641.0 and 3,641.0, sol 3,641.0 and 3,641.0, opus 3,641.0 and 3,641.0, OCR 3,641.0 and the classifier's votes 3:6,2:3|6:7,5:2|4:9|1:9|0:9. With 3641.0, months_add_to_total of grid=revenue|line=total_cash_receipts in total passes beside an unsure cell and receipts_add_up of grid=revenue|line=total_cash_receipts in total passes. With 2641.0, months_add_to_total of grid=revenue|line=total_cash_receipts in total fails beside an unsure cell and receipts_add_up of grid=revenue|line=total_cash_receipts in total fails. With 3541.0, months_add_to_total of grid=revenue|line=total_cash_receipts in total fails beside an unsure cell and receipts_add_up of grid=revenue|line=total_cash_receipts in total fails. With 2541.0, months_add_to_total of grid=revenue|line=total_cash_receipts in total fails beside an unsure cell and receipts_add_up of grid=revenue|line=total_cash_receipts in total fails."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_atwater_kent_museum_positions_actual_fy3"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 27
+box = [215.69, 160.19, 219.43, 165.32]
+seen = "6"
+reading = "6"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 6 and grades it agreed. The reads are astra 6 and 6, sol 6 and 6, opus 6 and 6, OCR 6 and the classifier's votes 6:9. With 6, departments_add_up of line=total_general_fund|metric=positions in actual_fy3 passes beside an unsure cell and qcmr:2006-09-30:none prints it."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_atwater_kent_museum_positions_actual_fy1"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 27
+box = [319.92, 160.19, 323.42, 165.44]
+seen = "5"
+reading = "5"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 5 and grades it agreed. The reads are astra 5 and 5, sol 5 and 5, opus 5 and 5, OCR 5 and the classifier's votes 5:9. With 5, departments_add_up of line=total_general_fund|metric=positions in actual_fy1 passes beside an unsure cell, qcmr:2006-09-30:none prints it, qcmr:2007-09-30:none prints it, qcmr:2007-12-31:none prints it, qcmr:2008-03-31:none prints it, qcmr:2008-06-30:none prints it, qcmr:2008-09-30:none prints it, qcmr:2008-12-31:none prints it, qcmr:2009-03-31:none prints it and qcmr:2009-06-30:none prints it."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_auditing_city_controllers_office_overtime_ytd_variance"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 27
+box = [455.50, 240.87, 476.45, 247.46]
+seen = "(5,275);"
+reading = "-5275"
+grade = "proven"
+others = []
+reason = "The panel rule reads -5275 and grades it proven. The reads are astra (5,275) and (5,275), sol (5,275) and (5,275), opus (5,275) and (5,275), OCR (5,275); and no read of the classifier. With -5275, departments_add_up of line=total_general_fund|metric=overtime in ytd_variance passes and ytd_variance of metric=overtime|section=phl_dept_auditing_city_controllers_office in ytd_variance passes."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_l_and_i_board_of_building_standards_positions_actual_fy3"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 27
+box = [215.74, 276.27, 219.59, 281.46]
+seen = "2"
+reading = "2"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 2 and grades it agreed. The reads are astra 2 and 2, sol 2 and 2, opus 2 and 2, OCR 2 and the classifier's votes 2:9. With 2, departments_add_up of line=total_general_fund|metric=positions in actual_fy3 passes beside an unsure cell and qcmr:2006-09-30:none prints it."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_l_and_i_board_of_building_standards_positions_actual_fy2"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 27
+box = [267.75, 276.33, 271.41, 281.38]
+seen = "2"
+reading = "2"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 2 and grades it agreed. The reads are astra 2 and 2, sol 2 and 2, opus 2 and 2, OCR 2 and the classifier's votes 2:9. With 2, departments_add_up of line=total_general_fund|metric=positions in actual_fy2 passes beside an unsure cell, qcmr:2007-09-30:none prints it, qcmr:2007-12-31:none prints it, qcmr:2008-03-31:none prints it and qcmr:2008-06-30:none prints it."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_camp_william_penn_positions_actual_fy3"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 27
+box = [215.53, 452.36, 219.58, 457.76]
+seen = "4"
+reading = "4"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 4 and grades it agreed. The reads are astra 4 and 4, sol 4 and 4, opus 4 and 4, OCR 4 and the classifier's votes 4:9. With 4, departments_add_up of line=total_general_fund|metric=positions in actual_fy3 passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_camp_william_penn_overtime_actual_fy3"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 27
+box = [215.55, 475.98, 219.33, 481.11]
+seen = "0"
+reading = "0"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund|metric=overtime in actual_fy3 passes beside an unsure cell and qcmr:2006-09-30:none prints it."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_phl_group_city_representative_commerce_positions_actual_fy2"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 28
+box = [261.50, 336.79, 268.10, 342.26]
+seen = "17"
+reading = "17"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 17 and grades it agreed. The reads are astra 17 and 17, sol 17 and 17, opus 17 and 17, OCR 17 and the classifier's votes 1:9|7:9. With 17, departments_add_up of line=total_general_fund|metric=positions in actual_fy2 passes beside an unsure cell, qcmr:2006-09-30:none prints it, qcmr:2007-09-30:none prints it, qcmr:2007-12-31:none prints it and qcmr:2008-06-30:none prints it."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_phl_group_city_representative_commerce_positions_actual_fy1"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 28
+box = [313.51, 336.60, 320.45, 342.02]
+seen = "12"
+reading = "12"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 12 and grades it agreed. The reads are astra 12 and 12, sol 12 and 12, opus 12 and 12, OCR 12 and the classifier's votes 1:9|2:9. With 12, departments_add_up of line=total_general_fund|metric=positions in actual_fy1 passes beside an unsure cell, qcmr:2006-09-30:none prints it, qcmr:2007-09-30:none prints it, qcmr:2007-12-31:none prints it, qcmr:2008-03-31:none prints it and qcmr:2008-06-30:none prints it."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_city_treasurer_positions_actual_fy1"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 28
+box = [313.33, 394.59, 319.85, 400.22]
+seen = "11"
+reading = "11"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 11 and grades it agreed. The reads are astra 11 and 11, sol 11 and 11, opus 11 and 11, OCR 11 and the classifier's votes 1:9|1:9. With 11, departments_add_up of line=total_general_fund|metric=positions in actual_fy1 passes beside an unsure cell, qcmr:2007-09-30:none prints it, qcmr:2007-12-31:none prints it, qcmr:2008-03-31:none prints it, qcmr:2008-06-30:none prints it, qcmr:2008-09-30:none prints it, qcmr:2008-12-31:none prints it and qcmr:2009-06-30:none prints it."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_civic_center_positions_actual_fy2"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 28
+box = [264.49, 453.84, 268.12, 459.00]
+seen = "0"
+reading = "0"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund|metric=positions in actual_fy2 passes beside an unsure cell and qcmr:2006-09-30:none prints it."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_civic_center_overtime_actual_fy2"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 28
+box = [264.37, 477.21, 268.22, 482.32]
+seen = "0"
+reading = "0"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund|metric=overtime in actual_fy2 passes beside an unsure cell and qcmr:2006-09-30:none prints it."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_civil_service_commission_positions_actual_fy3"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 28
+box = [212.77, 512.77, 216.60, 518.11]
+seen = "2"
+reading = "2"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 2 and grades it agreed. The reads are astra 2 and 2, sol 2 and 2, opus 2 and 2, OCR 2 and the classifier's votes 2:9. With 2, departments_add_up of line=total_general_fund|metric=positions in actual_fy3 passes beside an unsure cell and qcmr:2006-09-30:none prints it."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_first_judicial_district_traffic_court_overtime_adopted"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 29
+box = [516.01, 533.74, 520.08, 538.81]
+seen = "o"
+reading = "0"
+grade = "proven"
+others = []
+reason = "The panel rule reads 0 and grades it proven. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR o and the classifier's votes 0:9. With 0, parent_is_sub_blocks of metric=overtime|section=phl_dept_first_judicial_district in adopted passes and projection_vs_adopted of line=traffic_court|metric=overtime|section=phl_dept_first_judicial_district in projection_vs_adopted misses an operand beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_first_judicial_district_traffic_court_overtime_target"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 29
+box = [568.00, 533.43, 571.96, 538.63]
+seen = "0"
+reading = "0"
+grade = "proven"
+others = []
+reason = "The panel rule reads 0 and grades it proven. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, parent_is_sub_blocks of metric=overtime|section=phl_dept_first_judicial_district in target passes and projection_vs_target of line=traffic_court|metric=overtime|section=phl_dept_first_judicial_district in projection_vs_target misses an operand."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_first_judicial_district_traffic_court_overtime_projection"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 29
+box = [619.66, 533.25, 623.65, 538.48]
+seen = "o"
+reading = "0"
+grade = "proven"
+others = []
+reason = "The panel rule reads 0 and grades it proven. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR o and the classifier's votes 0:9. With 0, parent_is_sub_blocks of metric=overtime|section=phl_dept_first_judicial_district in projection passes, projection_vs_adopted of line=traffic_court|metric=overtime|section=phl_dept_first_judicial_district in projection_vs_adopted misses an operand beside an unsure cell and projection_vs_target of line=traffic_court|metric=overtime|section=phl_dept_first_judicial_district in projection_vs_target passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_first_judicial_district_traffic_court_overtime_projection_vs_adopted"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 29
+box = [676.94, 532.75, 681.14, 537.94]
+seen = "0"
+reading = "0"
+grade = "proven"
+others = []
+reason = "The panel rule reads 0 and grades it proven. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, parent_is_sub_blocks of metric=overtime|section=phl_dept_first_judicial_district in projection_vs_adopted passes and projection_vs_adopted of line=traffic_court|metric=overtime|section=phl_dept_first_judicial_district in projection_vs_adopted misses an operand."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_first_judicial_district_common_pleas_court_positions_projection_vs_target"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 30
+box = [742.39, 220.61, 746.36, 225.47]
+seen = "o"
+reading = "0"
+grade = "proven"
+others = []
+reason = "The panel rule reads 0 and grades it proven. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR o and the classifier's votes 0:9. With 0, parent_is_sub_blocks of metric=positions|section=phl_dept_first_judicial_district in projection_vs_target passes and projection_vs_target of line=common_pleas_court|metric=positions|section=phl_dept_first_judicial_district in projection_vs_target passes."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_historical_commission_positions_actual_fy2"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 30
+box = [270.06, 455.74, 273.75, 461.12]
+seen = "6"
+reading = "6"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 6 and grades it agreed. The reads are astra 6 and 6, sol 6 and 6, opus 6 and 6, OCR 6 and the classifier's votes 6:9. With 6, departments_add_up of line=total_general_fund|metric=positions in actual_fy2 passes beside an unsure cell, qcmr:2006-09-30:none prints it, qcmr:2007-09-30:none prints it and qcmr:2008-03-31:none prints it."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_human_services_riverview_home_positions_actual_fy1"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 31
+box = [318.03, 395.68, 321.90, 400.68]
+seen = "0"
+reading = "0"
+grade = "proven"
+others = []
+reason = "The panel rule reads 0 and grades it proven. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, parent_is_sub_blocks of metric=positions|section=phl_dept_human_services in actual_fy1 passes."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_human_services_riverview_home_positions_ytd_target"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 31
+box = [369.92, 395.48, 373.85, 400.52]
+seen = "0"
+reading = "0"
+grade = "proven"
+others = []
+reason = "The panel rule reads 0 and grades it proven. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, parent_is_sub_blocks of metric=positions|section=phl_dept_human_services in ytd_target passes and ytd_variance of line=riverview_home|metric=positions|section=phl_dept_human_services in ytd_variance misses an operand."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_human_services_riverview_home_positions_ytd_variance"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 31
+box = [468.70, 395.22, 472.69, 400.29]
+seen = "o"
+reading = "0"
+grade = "proven"
+others = []
+reason = "The panel rule reads 0 and grades it proven. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR o and the classifier's votes 0:9. With 0, parent_is_sub_blocks of metric=positions|section=phl_dept_human_services in ytd_variance passes and ytd_variance of line=riverview_home|metric=positions|section=phl_dept_human_services in ytd_variance passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_human_services_riverview_home_class_100_actual_fy2"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 31
+box = [266.22, 407.59, 270.02, 412.51]
+seen = "0"
+reading = "0"
+grade = "proven"
+others = []
+reason = "The panel rule reads 0 and grades it proven. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, parent_is_sub_blocks of metric=class_100|section=phl_dept_human_services in actual_fy2 passes and qcmr:2006-09-30:none prints it."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_human_services_riverview_home_class_100_actual_fy1"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 31
+box = [318.08, 407.40, 321.86, 412.30]
+seen = "0"
+reading = "0"
+grade = "proven"
+others = []
+reason = "The panel rule reads 0 and grades it proven. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, parent_is_sub_blocks of metric=class_100|section=phl_dept_human_services in actual_fy1 passes."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_human_services_riverview_home_class_100_ytd_target"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 31
+box = [369.94, 407.17, 373.86, 412.29]
+seen = "0"
+reading = "0"
+grade = "proven"
+others = []
+reason = "The panel rule reads 0 and grades it proven. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, parent_is_sub_blocks of metric=class_100|section=phl_dept_human_services in ytd_target passes and ytd_variance of line=riverview_home|metric=class_100|section=phl_dept_human_services in ytd_variance passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_human_services_riverview_home_class_100_ytd_actual"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 31
+box = [422.04, 407.01, 425.95, 411.90]
+seen = "0"
+reading = "0"
+grade = "proven"
+others = []
+reason = "The panel rule reads 0 and grades it proven. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, parent_is_sub_blocks of metric=class_100|section=phl_dept_human_services in ytd_actual passes and ytd_variance of line=riverview_home|metric=class_100|section=phl_dept_human_services in ytd_variance passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_human_services_riverview_home_class_100_ytd_variance"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 31
+box = [468.73, 406.93, 472.57, 411.78]
+seen = "0"
+reading = "0"
+grade = "proven"
+others = []
+reason = "The panel rule reads 0 and grades it proven. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, parent_is_sub_blocks of metric=class_100|section=phl_dept_human_services in ytd_variance passes and ytd_variance of line=riverview_home|metric=class_100|section=phl_dept_human_services in ytd_variance passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_human_services_riverview_home_class_100_target"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 31
+box = [572.41, 406.63, 576.33, 411.46]
+seen = "0"
+reading = "0"
+grade = "proven"
+others = []
+reason = "The panel rule reads 0 and grades it proven. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, parent_is_sub_blocks of metric=class_100|section=phl_dept_human_services in target passes and projection_vs_target of line=riverview_home|metric=class_100|section=phl_dept_human_services in projection_vs_target passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_human_services_riverview_home_class_100_projection_vs_target"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 31
+box = [739.12, 405.52, 743.13, 410.50]
+seen = "0"
+reading = "0"
+grade = "proven"
+others = []
+reason = "The panel rule reads 0 and grades it proven. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, parent_is_sub_blocks of metric=class_100|section=phl_dept_human_services in projection_vs_target passes and projection_vs_target of line=riverview_home|metric=class_100|section=phl_dept_human_services in projection_vs_target passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_human_services_riverview_home_overtime_actual_fy2"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 31
+box = [266.13, 419.30, 270.09, 424.16]
+seen = "0"
+reading = "0"
+grade = "proven"
+others = []
+reason = "The panel rule reads 0 and grades it proven. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, parent_is_sub_blocks of metric=overtime|section=phl_dept_human_services in actual_fy2 passes."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_human_services_riverview_home_overtime_actual_fy1"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 31
+box = [318.03, 419.15, 321.94, 424.09]
+seen = "0"
+reading = "0"
+grade = "proven"
+others = []
+reason = "The panel rule reads 0 and grades it proven. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, parent_is_sub_blocks of metric=overtime|section=phl_dept_human_services in actual_fy1 passes."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_human_services_riverview_home_overtime_ytd_target"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 31
+box = [369.93, 419.08, 373.84, 423.97]
+seen = "0"
+reading = "0"
+grade = "proven"
+others = []
+reason = "The panel rule reads 0 and grades it proven. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, parent_is_sub_blocks of metric=overtime|section=phl_dept_human_services in ytd_target passes and ytd_variance of line=riverview_home|metric=overtime|section=phl_dept_human_services in ytd_variance passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_human_services_riverview_home_overtime_ytd_actual"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 31
+box = [421.96, 418.68, 425.97, 423.68]
+seen = "0"
+reading = "0"
+grade = "proven"
+others = []
+reason = "The panel rule reads 0 and grades it proven. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, parent_is_sub_blocks of metric=overtime|section=phl_dept_human_services in ytd_actual passes and ytd_variance of line=riverview_home|metric=overtime|section=phl_dept_human_services in ytd_variance passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_human_services_riverview_home_overtime_ytd_variance"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 31
+box = [468.75, 418.57, 472.63, 423.51]
+seen = "0"
+reading = "0"
+grade = "proven"
+others = []
+reason = "The panel rule reads 0 and grades it proven. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, parent_is_sub_blocks of metric=overtime|section=phl_dept_human_services in ytd_variance passes and ytd_variance of line=riverview_home|metric=overtime|section=phl_dept_human_services in ytd_variance passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_human_services_riverview_home_overtime_adopted"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 31
+box = [520.54, 418.48, 524.34, 423.43]
+seen = "0"
+reading = "0"
+grade = "proven"
+others = []
+reason = "The panel rule reads 0 and grades it proven. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, parent_is_sub_blocks of metric=overtime|section=phl_dept_human_services in adopted passes and projection_vs_adopted of line=riverview_home|metric=overtime|section=phl_dept_human_services in projection_vs_adopted passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_human_services_riverview_home_overtime_projection_vs_adopted"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 31
+box = [681.86, 417.70, 685.87, 422.56]
+seen = "0"
+reading = "0"
+grade = "proven"
+others = []
+reason = "The panel rule reads 0 and grades it proven. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, parent_is_sub_blocks of metric=overtime|section=phl_dept_human_services in projection_vs_adopted passes and projection_vs_adopted of line=riverview_home|metric=overtime|section=phl_dept_human_services in projection_vs_adopted passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_human_services_community_based_prevention_services_positions_actual_fy2"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 31
+box = [266.02, 512.77, 269.86, 517.90]
+seen = "0"
+reading = "0"
+grade = "proven"
+others = []
+reason = "The panel rule reads 0 and grades it proven. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, parent_is_sub_blocks of metric=positions|section=phl_dept_human_services in actual_fy2 passes and qcmr:2008-06-30:none prints it."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_mayors_office_of_community_empowerment_and_oppo_positions_actual_fy2"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 32
+box = [264.04, 512.35, 270.67, 517.69]
+seen = "17"
+reading = "17"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 17 and grades it agreed. The reads are astra 17 and 17, sol 17 and 17, opus 17 and 17, OCR 17 and the classifier's votes 1:9|7:9. With 17, departments_add_up of line=total_general_fund|metric=positions in actual_fy2 passes beside an unsure cell, qcmr:2007-09-30:none prints it, qcmr:2007-12-31:none prints it, qcmr:2008-03-31:none prints it and qcmr:2008-06-30:none prints it."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_mayors_office_of_community_empowerment_and_oppo_positions_actual_fy1"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 32
+box = [315.77, 511.93, 322.48, 517.29]
+seen = "21"
+reading = "21"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 21 and grades it agreed. The reads are astra 21 and 21, sol 21 and 21, opus 21 and 21, OCR 21 and the classifier's votes 2:9|1:9. With 21, departments_add_up of line=total_general_fund|metric=positions in actual_fy1 passes beside an unsure cell, qcmr:2007-09-30:none prints it, qcmr:2007-12-31:none prints it, qcmr:2008-03-31:none prints it, qcmr:2008-06-30:none prints it, qcmr:2008-09-30:none prints it and qcmr:2009-03-31:none prints it."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_mayors_office_of_community_empowerment_and_oppo_overtime_actual_fy2"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 32
+box = [267.11, 535.63, 270.84, 540.85]
+seen = "0"
+reading = "0"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund|metric=overtime in actual_fy2 passes beside an unsure cell, qcmr:2006-09-30:none prints it, qcmr:2008-03-31:none prints it and qcmr:2008-06-30:none prints it."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_mural_arts_program_positions_actual_fy2"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 33
+box = [264.40, 160.53, 271.18, 166.04]
+seen = "16"
+reading = "16"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 16 and grades it agreed. The reads are astra 16 and 16, sol 16 and 16, opus 16 and 16, OCR 16 and the classifier's votes 1:9|6:9. With 16, departments_add_up of line=total_general_fund|metric=positions in actual_fy2 passes beside an unsure cell, qcmr:2007-09-30:none prints it, qcmr:2007-12-31:none prints it and qcmr:2008-03-31:none prints it."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_office_of_housing_and_community_development_positions_actual_fy2"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 33
+box = [267.51, 348.10, 271.27, 353.32]
+seen = "5"
+reading = "5"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 5 and grades it agreed. The reads are astra 5 and 5, sol 5 and 5, opus 5 and 5, OCR 5 and the classifier's votes 5:9. With 5, departments_add_up of line=total_general_fund|metric=positions in actual_fy2 passes beside an unsure cell, qcmr:2006-09-30:none prints it, qcmr:2007-09-30:none prints it, qcmr:2007-12-31:none prints it, qcmr:2008-03-31:none prints it and qcmr:2008-06-30:none prints it."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_public_health_phila_nursing_home_positions_actual_fy3"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 34
+box = [215.76, 394.86, 218.82, 399.92]
+seen = "1"
+reading = "1"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 1 and grades it agreed. The reads are astra 1 and 1, sol 1 and 1, opus 1 and 1, OCR 1 and the classifier's votes 1:9. With 1, parent_is_sub_blocks of metric=positions|section=phl_dept_public_health in actual_fy3 passes beside an unsure cell and qcmr:2006-09-30:none prints it."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_public_health_phila_nursing_home_positions_actual_fy2"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 34
+box = [267.67, 394.82, 270.64, 399.76]
+seen = "1"
+reading = "1"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 1 and grades it agreed. The reads are astra 1 and 1, sol 1 and 1, opus 1 and 1, OCR 1 and the classifier's votes 1:9. With 1, parent_is_sub_blocks of metric=positions|section=phl_dept_public_health in actual_fy2 passes beside an unsure cell, qcmr:2007-09-30:none prints it, qcmr:2008-03-31:none prints it and qcmr:2008-06-30:none prints it."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_public_health_phila_nursing_home_overtime_actual_fy3"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 34
+box = [215.34, 418.51, 219.16, 423.42]
+seen = "0"
+reading = "0"
+grade = "proven"
+others = []
+reason = "The panel rule reads 0 and grades it proven. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, parent_is_sub_blocks of metric=overtime|section=phl_dept_public_health in actual_fy3 passes."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_public_health_phila_nursing_home_overtime_actual_fy2"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 34
+box = [267.31, 418.32, 270.97, 423.17]
+seen = "0"
+reading = "0"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, parent_is_sub_blocks of metric=overtime|section=phl_dept_public_health in actual_fy2 passes beside an unsure cell, qcmr:2006-09-30:none prints it and qcmr:2008-06-30:none prints it."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_public_health_phila_nursing_home_overtime_ytd_target"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 34
+box = [370.80, 417.88, 374.65, 422.71]
+seen = "0"
+reading = "0"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, parent_is_sub_blocks of metric=overtime|section=phl_dept_public_health in ytd_target passes beside an unsure cell and ytd_variance of line=phila_nursing_home|metric=overtime|section=phl_dept_public_health in ytd_variance passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_public_health_phila_nursing_home_overtime_ytd_actual"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 34
+box = [422.88, 417.68, 426.69, 422.46]
+seen = "0"
+reading = "0"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, parent_is_sub_blocks of metric=overtime|section=phl_dept_public_health in ytd_actual passes beside an unsure cell and ytd_variance of line=phila_nursing_home|metric=overtime|section=phl_dept_public_health in ytd_variance passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_public_health_phila_nursing_home_overtime_ytd_variance"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 34
+box = [469.63, 417.63, 473.35, 422.25]
+seen = "0"
+reading = "0"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, parent_is_sub_blocks of metric=overtime|section=phl_dept_public_health in ytd_variance misses an operand and ytd_variance of line=phila_nursing_home|metric=overtime|section=phl_dept_public_health in ytd_variance passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_public_health_behavioral_health_and_mental_retardation_positions_actual_fy2"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 35
+box = [264.80, 161.43, 268.84, 166.29]
+seen = "0"
+reading = "0"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, parent_is_sub_blocks of metric=positions|section=phl_dept_public_health in actual_fy2 passes beside an unsure cell and qcmr:2006-09-30:none prints it."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_public_health_behavioral_health_and_mental_retardation_positions_projection"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 35
+box = [623.05, 161.30, 626.82, 166.21]
+seen = "0"
+reading = "0"
+grade = "proven"
+others = []
+reason = "The panel rule reads 0 and grades it proven. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, parent_is_sub_blocks of metric=positions|section=phl_dept_public_health in projection passes, projection_vs_adopted of line=behavioral_health_and_mental_retardation|metric=positions|section=phl_dept_public_health in projection_vs_adopted passes beside an unsure cell and projection_vs_target of line=behavioral_health_and_mental_retardation|metric=positions|section=phl_dept_public_health in projection_vs_target misses an operand."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_public_health_behavioral_health_and_mental_retardation_positions_projection_vs_adopted"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 35
+box = [680.17, 161.24, 684.05, 166.06]
+seen = "0"
+reading = "0"
+grade = "proven"
+others = []
+reason = "The panel rule reads 0 and grades it proven. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, parent_is_sub_blocks of metric=positions|section=phl_dept_public_health in projection_vs_adopted passes and projection_vs_adopted of line=behavioral_health_and_mental_retardation|metric=positions|section=phl_dept_public_health in projection_vs_adopted passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_public_health_behavioral_health_and_mental_retardation_positions_projection_vs_target"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 35
+box = [737.66, 161.09, 741.34, 165.97]
+seen = "o"
+reading = "0"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR o and the classifier's votes 0:9. With 0, parent_is_sub_blocks of metric=positions|section=phl_dept_public_health in projection_vs_target passes beside an unsure cell and projection_vs_target of line=behavioral_health_and_mental_retardation|metric=positions|section=phl_dept_public_health in projection_vs_target passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_public_health_behavioral_health_and_mental_retardation_class_100_actual_fy2"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 35
+box = [264.81, 173.07, 268.77, 177.93]
+seen = "0"
+reading = "0"
+grade = "proven"
+others = []
+reason = "The panel rule reads 0 and grades it proven. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, parent_is_sub_blocks of metric=class_100|section=phl_dept_public_health in actual_fy2 passes."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_public_health_behavioral_health_and_mental_retardation_class_100_actual_fy1"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 35
+box = [316.98, 173.02, 320.86, 177.83]
+seen = "0"
+reading = "0"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, parent_is_sub_blocks of metric=class_100|section=phl_dept_public_health in actual_fy1 passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_public_health_behavioral_health_and_mental_retardation_class_100_ytd_actual"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 35
+box = [420.53, 173.02, 424.45, 177.82]
+seen = "0"
+reading = "0"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, parent_is_sub_blocks of metric=class_100|section=phl_dept_public_health in ytd_actual passes beside an unsure cell and ytd_variance of line=behavioral_health_and_mental_retardation|metric=class_100|section=phl_dept_public_health in ytd_variance passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_public_health_behavioral_health_and_mental_retardation_class_100_ytd_variance"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 35
+box = [467.13, 173.09, 470.89, 177.83]
+seen = "0"
+reading = "0"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, parent_is_sub_blocks of metric=class_100|section=phl_dept_public_health in ytd_variance passes beside an unsure cell and ytd_variance of line=behavioral_health_and_mental_retardation|metric=class_100|section=phl_dept_public_health in ytd_variance passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_public_health_behavioral_health_and_mental_retardation_class_100_target"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 35
+box = [571.35, 173.01, 575.00, 177.96]
+seen = "0"
+reading = "0"
+grade = "proven"
+others = []
+reason = "The panel rule reads 0 and grades it proven. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, parent_is_sub_blocks of metric=class_100|section=phl_dept_public_health in target passes and projection_vs_target of line=behavioral_health_and_mental_retardation|metric=class_100|section=phl_dept_public_health in projection_vs_target passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_public_health_behavioral_health_and_mental_retardation_class_100_projection_vs_target"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 35
+box = [737.70, 172.81, 741.36, 177.73]
+seen = "0"
+reading = "0"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, parent_is_sub_blocks of metric=class_100|section=phl_dept_public_health in projection_vs_target misses an operand and projection_vs_target of line=behavioral_health_and_mental_retardation|metric=class_100|section=phl_dept_public_health in projection_vs_target passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_public_health_behavioral_health_and_mental_retardation_overtime_actual_fy2"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 35
+box = [264.83, 184.68, 268.65, 189.51]
+seen = "0"
+reading = "0"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, parent_is_sub_blocks of metric=overtime|section=phl_dept_public_health in actual_fy2 passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_public_health_behavioral_health_and_mental_retardation_overtime_actual_fy1"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 35
+box = [316.74, 184.60, 320.81, 189.51]
+seen = "0"
+reading = "0"
+grade = "proven"
+others = []
+reason = "The panel rule reads 0 and grades it proven. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, parent_is_sub_blocks of metric=overtime|section=phl_dept_public_health in actual_fy1 passes."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_public_health_behavioral_health_and_mental_retardation_overtime_ytd_target"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 35
+box = [368.67, 184.57, 372.32, 189.44]
+seen = "0"
+reading = "0"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, parent_is_sub_blocks of metric=overtime|section=phl_dept_public_health in ytd_target passes beside an unsure cell and ytd_variance of line=behavioral_health_and_mental_retardation|metric=overtime|section=phl_dept_public_health in ytd_variance misses an operand beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_public_health_behavioral_health_and_mental_retardation_overtime_ytd_actual"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 35
+box = [420.50, 184.57, 424.37, 189.40]
+seen = "0"
+reading = "0"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, parent_is_sub_blocks of metric=overtime|section=phl_dept_public_health in ytd_actual passes beside an unsure cell and ytd_variance of line=behavioral_health_and_mental_retardation|metric=overtime|section=phl_dept_public_health in ytd_variance misses an operand beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_public_health_behavioral_health_and_mental_retardation_overtime_ytd_variance"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 35
+box = [467.02, 184.60, 470.81, 189.43]
+seen = "o"
+reading = "0"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR o and the classifier's votes 0:9. With 0, parent_is_sub_blocks of metric=overtime|section=phl_dept_public_health in ytd_variance passes beside an unsure cell and ytd_variance of line=behavioral_health_and_mental_retardation|metric=overtime|section=phl_dept_public_health in ytd_variance passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_public_health_aids_activities_coordinating_office_positions_actual_fy3"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 35
+box = [209.50, 278.12, 216.68, 283.31]
+seen = "25"
+reading = "25"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 25 and grades it agreed. The reads are astra 25 and 25, sol 25 and 25, opus 25 and 25, OCR 25 and the classifier's votes 2:9|5:9. With 25, parent_is_sub_blocks of metric=positions|section=phl_dept_public_health in actual_fy3 passes beside an unsure cell and qcmr:2006-09-30:none prints it."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_public_health_aids_activities_coordinating_office_positions_actual_fy1"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 35
+box = [316.73, 278.07, 320.93, 283.09]
+seen = "0"
+reading = "0"
+grade = "proven"
+others = []
+reason = "The panel rule reads 0 and grades it proven. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, parent_is_sub_blocks of metric=positions|section=phl_dept_public_health in actual_fy1 passes."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_public_health_aids_activities_coordinating_office_positions_target"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 35
+box = [571.23, 277.79, 575.04, 282.69]
+seen = "0"
+reading = "0"
+grade = "proven"
+others = []
+reason = "The panel rule reads 0 and grades it proven. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, parent_is_sub_blocks of metric=positions|section=phl_dept_public_health in target passes and projection_vs_target of line=aids_activities_coordinating_office|metric=positions|section=phl_dept_public_health in projection_vs_target passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_public_health_aids_activities_coordinating_office_positions_projection_vs_target"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 35
+box = [737.57, 277.03, 741.32, 282.05]
+seen = "0"
+reading = "0"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, parent_is_sub_blocks of metric=positions|section=phl_dept_public_health in projection_vs_target misses an operand and projection_vs_target of line=aids_activities_coordinating_office|metric=positions|section=phl_dept_public_health in projection_vs_target passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_public_health_aids_activities_coordinating_office_class_100_actual_fy1"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 35
+box = [316.97, 290.03, 320.77, 294.89]
+seen = "0"
+reading = "0"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, parent_is_sub_blocks of metric=class_100|section=phl_dept_public_health in actual_fy1 passes beside an unsure cell and qcmr:2006-09-30:none prints it."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_public_health_aids_activities_coordinating_office_class_100_ytd_target"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 35
+box = [368.65, 289.82, 372.49, 294.85]
+seen = "0"
+reading = "0"
+grade = "proven"
+others = []
+reason = "The panel rule reads 0 and grades it proven. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, parent_is_sub_blocks of metric=class_100|section=phl_dept_public_health in ytd_target passes and ytd_variance of line=aids_activities_coordinating_office|metric=class_100|section=phl_dept_public_health in ytd_variance passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_public_health_aids_activities_coordinating_office_class_100_ytd_actual"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 35
+box = [420.55, 289.81, 424.44, 294.60]
+seen = "0"
+reading = "0"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, parent_is_sub_blocks of metric=class_100|section=phl_dept_public_health in ytd_actual passes beside an unsure cell and ytd_variance of line=aids_activities_coordinating_office|metric=class_100|section=phl_dept_public_health in ytd_variance passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_public_health_aids_activities_coordinating_office_class_100_ytd_variance"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 35
+box = [467.10, 289.65, 470.94, 294.63]
+seen = "0"
+reading = "0"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, parent_is_sub_blocks of metric=class_100|section=phl_dept_public_health in ytd_variance passes beside an unsure cell and ytd_variance of line=aids_activities_coordinating_office|metric=class_100|section=phl_dept_public_health in ytd_variance passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_public_health_aids_activities_coordinating_office_overtime_adopted"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 35
+box = [519.06, 301.26, 522.85, 306.19]
+seen = "0"
+reading = "0"
+grade = "proven"
+others = []
+reason = "The panel rule reads 0 and grades it proven. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, parent_is_sub_blocks of metric=overtime|section=phl_dept_public_health in adopted passes, projection_vs_adopted of line=aids_activities_coordinating_office|metric=overtime|section=phl_dept_public_health in projection_vs_adopted passes beside an unsure cell and qcmr:2006-09-30:none prints it."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_public_health_aids_activities_coordinating_office_overtime_target"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 35
+box = [571.14, 301.14, 574.93, 306.11]
+seen = "0"
+reading = "0"
+grade = "proven"
+others = []
+reason = "The panel rule reads 0 and grades it proven. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, parent_is_sub_blocks of metric=overtime|section=phl_dept_public_health in target passes and projection_vs_target of line=aids_activities_coordinating_office|metric=overtime|section=phl_dept_public_health in projection_vs_target misses an operand beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_public_health_aids_activities_coordinating_office_overtime_projection"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 35
+box = [623.00, 300.92, 626.78, 305.81]
+seen = "0"
+reading = "0"
+grade = "proven"
+others = []
+reason = "The panel rule reads 0 and grades it proven. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, parent_is_sub_blocks of metric=overtime|section=phl_dept_public_health in projection passes, projection_vs_adopted of line=aids_activities_coordinating_office|metric=overtime|section=phl_dept_public_health in projection_vs_adopted passes beside an unsure cell and projection_vs_target of line=aids_activities_coordinating_office|metric=overtime|section=phl_dept_public_health in projection_vs_target misses an operand beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_public_health_aids_activities_coordinating_office_overtime_projection_vs_adopted"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 35
+box = [680.16, 300.63, 683.95, 305.47]
+seen = "0"
+reading = "0"
+grade = "proven"
+others = []
+reason = "The panel rule reads 0 and grades it proven. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, parent_is_sub_blocks of metric=overtime|section=phl_dept_public_health in projection_vs_adopted passes and projection_vs_adopted of line=aids_activities_coordinating_office|metric=overtime|section=phl_dept_public_health in projection_vs_adopted passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_public_health_aids_activities_coordinating_office_overtime_projection_vs_target"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 35
+box = [737.54, 300.38, 741.23, 305.48]
+seen = "o"
+reading = "0"
+grade = "proven"
+others = []
+reason = "The panel rule reads 0 and grades it proven. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR o and the classifier's votes 0:9. With 0, parent_is_sub_blocks of metric=overtime|section=phl_dept_public_health in projection_vs_target passes and projection_vs_target of line=aids_activities_coordinating_office|metric=overtime|section=phl_dept_public_health in projection_vs_target passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_public_health_infectious_disease_control_positions_actual_fy2"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 35
+box = [261.13, 337.00, 268.09, 342.30]
+seen = "31"
+reading = "31"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 31 and grades it agreed. The reads are astra 31 and 31, sol 31 and 31, opus 31 and 31, OCR 31 and the classifier's votes 3:9|1:9. With 31, parent_is_sub_blocks of metric=positions|section=phl_dept_public_health in actual_fy2 passes beside an unsure cell, qcmr:2006-09-30:none prints it, qcmr:2007-09-30:none prints it, qcmr:2007-12-31:none prints it and qcmr:2008-03-31:none prints it."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_public_health_infectious_disease_control_class_100_projection_vs_target"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 35
+box = [737.37, 347.10, 741.12, 351.99]
+seen = "o"
+reading = "0"
+grade = "proven"
+others = []
+reason = "The panel rule reads 0 and grades it proven. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR o and the classifier's votes 0:9. With 0, parent_is_sub_blocks of metric=class_100|section=phl_dept_public_health in projection_vs_target passes beside an unsure cell and projection_vs_target of line=infectious_disease_control|metric=class_100|section=phl_dept_public_health in projection_vs_target passes."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_recreation_stadium_complex_positions_actual_fy3"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 36
+box = [214.11, 159.57, 218.05, 164.44]
+seen = "0"
+reading = "0"
+grade = "proven"
+others = []
+reason = "The panel rule reads 0 and grades it proven. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, parent_is_sub_blocks of metric=positions|section=phl_dept_recreation in actual_fy3 passes and qcmr:2006-09-30:none prints it."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_recreation_stadium_complex_positions_actual_fy2"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 36
+box = [265.86, 159.57, 269.92, 164.61]
+seen = "0"
+reading = "0"
+grade = "proven"
+others = []
+reason = "The panel rule reads 0 and grades it proven. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, parent_is_sub_blocks of metric=positions|section=phl_dept_recreation in actual_fy2 passes and qcmr:2006-09-30:none prints it."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_recreation_stadium_complex_positions_actual_fy1"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 36
+box = [317.97, 159.46, 321.90, 164.41]
+seen = "0"
+reading = "0"
+grade = "proven"
+others = []
+reason = "The panel rule reads 0 and grades it proven. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, parent_is_sub_blocks of metric=positions|section=phl_dept_recreation in actual_fy1 passes."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_recreation_stadium_complex_positions_ytd_target"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 36
+box = [369.81, 159.67, 373.93, 164.59]
+seen = "0"
+reading = "0"
+grade = "proven"
+others = []
+reason = "The panel rule reads 0 and grades it proven. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, parent_is_sub_blocks of metric=positions|section=phl_dept_recreation in ytd_target passes and ytd_variance of line=stadium_complex|metric=positions|section=phl_dept_recreation in ytd_variance passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_recreation_stadium_complex_positions_ytd_variance"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 36
+box = [468.45, 159.69, 472.42, 164.63]
+seen = "0"
+reading = "0"
+grade = "proven"
+others = []
+reason = "The panel rule reads 0 and grades it proven. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, parent_is_sub_blocks of metric=positions|section=phl_dept_recreation in ytd_variance passes and ytd_variance of line=stadium_complex|metric=positions|section=phl_dept_recreation in ytd_variance passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_recreation_stadium_complex_class_100_actual_fy2"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 36
+box = [265.86, 171.23, 269.77, 176.17]
+seen = "0"
+reading = "0"
+grade = "proven"
+others = []
+reason = "The panel rule reads 0 and grades it proven. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, parent_is_sub_blocks of metric=class_100|section=phl_dept_recreation in actual_fy2 passes and qcmr:2006-09-30:none prints it."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_recreation_stadium_complex_class_100_actual_fy1"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 36
+box = [317.76, 171.25, 321.89, 176.17]
+seen = "0"
+reading = "0"
+grade = "proven"
+others = []
+reason = "The panel rule reads 0 and grades it proven. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, parent_is_sub_blocks of metric=class_100|section=phl_dept_recreation in actual_fy1 passes."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_recreation_stadium_complex_class_100_ytd_actual"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 36
+box = [421.96, 171.35, 425.93, 176.24]
+seen = "0"
+reading = "0"
+grade = "proven"
+others = []
+reason = "The panel rule reads 0 and grades it proven. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, parent_is_sub_blocks of metric=class_100|section=phl_dept_recreation in ytd_actual passes and ytd_variance of line=stadium_complex|metric=class_100|section=phl_dept_recreation in ytd_variance passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_recreation_stadium_complex_class_100_ytd_variance"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 36
+box = [468.39, 171.50, 472.41, 176.40]
+seen = "0"
+reading = "0"
+grade = "proven"
+others = []
+reason = "The panel rule reads 0 and grades it proven. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, parent_is_sub_blocks of metric=class_100|section=phl_dept_recreation in ytd_variance passes and ytd_variance of line=stadium_complex|metric=class_100|section=phl_dept_recreation in ytd_variance passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_recreation_stadium_complex_class_100_target"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 36
+box = [572.18, 171.22, 576.25, 176.19]
+seen = "0"
+reading = "0"
+grade = "proven"
+others = []
+reason = "The panel rule reads 0 and grades it proven. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, parent_is_sub_blocks of metric=class_100|section=phl_dept_recreation in target passes and projection_vs_target of line=stadium_complex|metric=class_100|section=phl_dept_recreation in projection_vs_target passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_recreation_stadium_complex_class_100_projection"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 36
+box = [624.27, 171.19, 628.30, 176.14]
+seen = "0"
+reading = "0"
+grade = "proven"
+others = []
+reason = "The panel rule reads 0 and grades it proven. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, parent_is_sub_blocks of metric=class_100|section=phl_dept_recreation in projection passes, projection_vs_adopted of line=stadium_complex|metric=class_100|section=phl_dept_recreation in projection_vs_adopted passes beside an unsure cell and projection_vs_target of line=stadium_complex|metric=class_100|section=phl_dept_recreation in projection_vs_target passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_recreation_stadium_complex_class_100_projection_vs_adopted"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 36
+box = [681.87, 171.10, 685.73, 175.79]
+seen = "0"
+reading = "0"
+grade = "proven"
+others = []
+reason = "The panel rule reads 0 and grades it proven. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, parent_is_sub_blocks of metric=class_100|section=phl_dept_recreation in projection_vs_adopted passes and projection_vs_adopted of line=stadium_complex|metric=class_100|section=phl_dept_recreation in projection_vs_adopted passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_recreation_stadium_complex_class_100_projection_vs_target"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 36
+box = [739.06, 170.79, 742.74, 175.83]
+seen = "0"
+reading = "0"
+grade = "proven"
+others = []
+reason = "The panel rule reads 0 and grades it proven. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, parent_is_sub_blocks of metric=class_100|section=phl_dept_recreation in projection_vs_target passes and projection_vs_target of line=stadium_complex|metric=class_100|section=phl_dept_recreation in projection_vs_target passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_recreation_stadium_complex_overtime_actual_fy2"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 36
+box = [265.87, 182.95, 269.75, 188.03]
+seen = "0"
+reading = "0"
+grade = "proven"
+others = []
+reason = "The panel rule reads 0 and grades it proven. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, parent_is_sub_blocks of metric=overtime|section=phl_dept_recreation in actual_fy2 passes and qcmr:2006-09-30:none prints it."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_recreation_stadium_complex_overtime_actual_fy1"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 36
+box = [318.02, 182.95, 321.83, 187.88]
+seen = "0"
+reading = "0"
+grade = "proven"
+others = []
+reason = "The panel rule reads 0 and grades it proven. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, parent_is_sub_blocks of metric=overtime|section=phl_dept_recreation in actual_fy1 passes."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_recreation_stadium_complex_overtime_ytd_target"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 36
+box = [369.80, 183.16, 373.85, 188.04]
+seen = "0"
+reading = "0"
+grade = "proven"
+others = []
+reason = "The panel rule reads 0 and grades it proven. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, parent_is_sub_blocks of metric=overtime|section=phl_dept_recreation in ytd_target passes and ytd_variance of line=stadium_complex|metric=overtime|section=phl_dept_recreation in ytd_variance passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_recreation_stadium_complex_overtime_ytd_actual"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 36
+box = [421.91, 183.14, 425.85, 188.03]
+seen = "0"
+reading = "0"
+grade = "proven"
+others = []
+reason = "The panel rule reads 0 and grades it proven. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, parent_is_sub_blocks of metric=overtime|section=phl_dept_recreation in ytd_actual passes and ytd_variance of line=stadium_complex|metric=overtime|section=phl_dept_recreation in ytd_variance passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_register_of_wills_overtime_actual_fy3"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 36
+box = [215.02, 300.06, 218.60, 305.18]
+seen = "0"
+reading = "0"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund|metric=overtime in actual_fy3 passes beside an unsure cell and qcmr:2006-09-30:none prints it."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_streets_street_lighting_positions_actual_fy3"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 37
+box = [211.50, 242.26, 218.77, 247.30]
+seen = "20"
+reading = "20"
+grade = "proven"
+others = []
+reason = "The panel rule reads 20 and grades it proven. The reads are astra 20 and 20, sol 20 and 20, opus 20 and 20, OCR 20 and the classifier's votes 2:9|0:9. With 20, parent_is_sub_blocks of metric=positions|section=phl_dept_streets in actual_fy3 passes and qcmr:2006-09-30:none prints it."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_streets_street_lighting_positions_ytd_actual"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 37
+box = [419.27, 242.01, 425.78, 247.17]
+seen = "21"
+reading = "21"
+grade = "proven"
+others = []
+reason = "The panel rule reads 21 and grades it proven. The reads are astra 21 and 21, sol 21 and 21, opus 21 and 21, OCR 21 and the classifier's votes 2:9|1:9. With 21, parent_is_sub_blocks of metric=positions|section=phl_dept_streets in ytd_actual passes and ytd_variance of line=street_lighting|metric=positions|section=phl_dept_streets in ytd_variance passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_streets_street_lighting_positions_ytd_variance"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 37
+box = [469.57, 242.07, 472.74, 247.04]
+seen = "1"
+reading = "1"
+grade = "proven"
+others = []
+reason = "The panel rule reads 1 and grades it proven. The reads are astra 1 and 1, sol 1 and 1, opus 1 and 1, OCR 1 and the classifier's votes 1:9. With 1, parent_is_sub_blocks of metric=positions|section=phl_dept_streets in ytd_variance passes and ytd_variance of line=street_lighting|metric=positions|section=phl_dept_streets in ytd_variance passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_streets_street_lighting_positions_adopted"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 37
+box = [517.74, 242.01, 524.40, 247.13]
+seen = "21"
+reading = "21"
+grade = "proven"
+others = []
+reason = "The panel rule reads 21 and grades it proven. The reads are astra 21 and 21, sol 21 and 21, opus 21 and 21, OCR 21 and the classifier's votes 2:9|1:9. With 21, parent_is_sub_blocks of metric=positions|section=phl_dept_streets in adopted passes and projection_vs_adopted of line=street_lighting|metric=positions|section=phl_dept_streets in projection_vs_adopted passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_streets_street_lighting_positions_projection_vs_adopted"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 37
+box = [682.38, 241.78, 686.02, 246.47]
+seen = "0"
+reading = "0"
+grade = "proven"
+others = []
+reason = "The panel rule reads 0 and grades it proven. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, parent_is_sub_blocks of metric=positions|section=phl_dept_streets in projection_vs_adopted passes and projection_vs_adopted of line=street_lighting|metric=positions|section=phl_dept_streets in projection_vs_adopted passes beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_streets_sanitation_positions_actual_fy1"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 37
+box = [307.31, 418.10, 323.10, 424.29]
+seen = "1,263"
+reading = "1263"
+grade = "agreed"
+others = ["1253"]
+reason = "The panel rule reads 1263 and grades it agreed. The reads are astra 1,2[56]3 and 1,263, sol 1,263 and 1,263, opus 1,263 and 1,263, OCR 1,263 and the classifier's votes 1:9|2:9|6:6,5:3|3:9. With 1263, departments_add_up of line=total_general_fund|metric=positions in actual_fy1 passes beside an unsure cell, qcmr:2007-09-30:none prints it, qcmr:2007-12-31:none prints it, qcmr:2008-03-31:none prints it, qcmr:2008-06-30:none prints it, qcmr:2008-09-30:none prints it, qcmr:2008-12-31:none prints it, qcmr:2009-03-31:none prints it and qcmr:2009-06-30:none prints it. With 1253, departments_add_up of line=total_general_fund|metric=positions in actual_fy1 fails beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2006_12_31_o3_tax_reform_commission_positions_actual_fy3"
+doc_sha256 = "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"
+table = "qcmr_personal_services"
+page = 37
+box = [215.67, 477.12, 218.82, 482.53]
+seen = "1"
+reading = "1"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 1 and grades it agreed. The reads are astra 1 and 1, sol 1 and 1, opus 1 and 1, OCR 1 and the classifier's votes 1:9. With 1, departments_add_up of line=total_general_fund|metric=positions in actual_fy3 passes beside an unsure cell."

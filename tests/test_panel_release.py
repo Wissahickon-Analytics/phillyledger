@@ -24,6 +24,8 @@ from tests.test_panel_reads import (
     PANEL,
     batch_cells,
     cells_of_the_first_batch,
+    checked_in,
+    documents_of_2006,
     first_batch,
     put_the_earlier_lines_in,
     readings_of,
@@ -482,7 +484,7 @@ def test_the_counts_of_the_note_are_the_checkout_s() -> None:
     assert notes.proven == GradeCount(len(left), sum(left.values()), len(left))
     fy2008 = [each for each in scored_cells(PANEL) if each.score.edition in FY2008]
     assert notes.scored == count_grade(fy2008, THRESHOLDS, Grade.UNCERTAIN)
-    assert (notes.scored, notes.proven) == (GradeCount(103, 88, 103), GradeCount(104, 84, 104))
+    assert (notes.scored, notes.proven) == (GradeCount(103, 88, 103), GradeCount(118, 98, 118))
 
 
 @pytest.mark.parametrize("fault", ["another_pick", "a_missing_file"])
@@ -796,11 +798,12 @@ def batches_decided() -> tuple[int, ...]:
 def rule_s_records(number: int) -> dict[str, list[Record]]:
     first = opening_batch(number)
     snapshot = unread_repo(first)
+    if first == 4:
+        checked = checked_in(reparsed(documents_of_2006(), repo(), snapshot), snapshot)
+    else:
+        checked = unread_checked(first)
     decided = [
-        each
-        for _, each in decided_panel(
-            PANEL, unread_checked(first), readings_of(snapshot), number, THRESHOLDS
-        )
+        each for _, each in decided_panel(PANEL, checked, readings_of(snapshot), number, THRESHOLDS)
     ]
     readings = [
         replace(each, reason="The reason of a null reading.") if each.reading is None else each

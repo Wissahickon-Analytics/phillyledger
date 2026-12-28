@@ -126,6 +126,11 @@ EARLIER_LINES = {
 PINNED = {
     **EARLIER_LINES,
     "batch_cells.tsv": "959eaedb954000fbab5bbcbf2c9bfe3ec7dc32b2e080ebb3c8f161ac0ba505ac",
+    "reads/astra.tsv": "8eb3494540c46e12eb7ed9cd8817accadc35512f8a162feb39384cf73d7b01db",
+    "reads/ink.tsv": "2e846ee8cff7456caf2e134d67ca99c6b83c47af385b938c74dbf031378f74ee",
+    "reads/opus.tsv": "ff860019e9e6b42988161f8a1430f80244cdfc04869165010f429e63def14195",
+    "reads/sol.tsv": "9ce96eb05e8c421a4203baed64267b9b02852220d0f6a96e04991adc43bac8ff",
+    "runs.tsv": "ba1e205887a8f340cc970ddcfecc6be6f8f63b70e4ee7e09317a3d942efa9bb1",
 }
 FIRST_READS = {
     "reads/astra.tsv": "66b54aebeb1e2601d1267447f3991893178f4b570c65254e87f9190c13921023",
@@ -376,8 +381,12 @@ def test_undoing_a_batch_drawn_before_the_unread_places_drops_them() -> None:
         if (each.table, each.version.edition.id()) == ("qcmr_obligations", FY2008[0])
     ]
     sha = document.version.sha256
-    cut_by_hand = with_only(
+    before_batch_4 = with_only(
         repo(),
+        lambda each: not isinstance(each, PanelReading) or each.doc_sha256 not in _ARCHIVED_FROM,
+    )
+    cut_by_hand = with_only(
+        before_batch_4,
         lambda each: (
             each.kind is not NoteKind.LABEL_UNREAD
             if isinstance(each, EditionNote)
@@ -386,7 +395,7 @@ def test_undoing_a_batch_drawn_before_the_unread_places_drops_them() -> None:
     )
     before = tuple(each for each in repo().index.versions if each.edition.id() not in PAGES)
     cut_by_hand = replace(cut_by_hand, index=ArchiveIndex(before))
-    gone = (len(notes_of(repo()) - notes_of(cut_by_hand)), len(readings_of(repo())))
+    gone = (len(notes_of(repo()) - notes_of(cut_by_hand)), len(readings_of(before_batch_4)))
     assert gone == (6, len(readings_of(cut_by_hand)) + 50)
     (by_hand,) = reparsed([document], repo(), cut_by_hand)
     for number in (1, 2, 3):
@@ -396,7 +405,7 @@ def test_undoing_a_batch_drawn_before_the_unread_places_drops_them() -> None:
         assert undone == by_hand, number
     assert (len(by_hand.tables[0].rows), by_hand.doc) == (90, read_by_ocr(document.doc))
     last = before_the_panel(repo(), batch_cells(), 4)
-    assert last == repo()
+    assert last == before_batch_4
     (kept,) = reparsed([document], cut_by_hand, last)
     assert kept == document
     assert len(kept.tables[0].rows) == 101
@@ -732,6 +741,32 @@ def test_the_fourth_batch_moves_no_record_of_fy2008_q1() -> None:
     assert undone == held
 
 
+def test_a_cell_with_no_record_keeps_the_scans_value() -> None:
+    records = [each for each in readings_of(repo()) if each.doc_sha256 in _ARCHIVED_FROM]
+    assert Counter(type(each) for each in records) == {PanelReading: 611}
+    own = [each for each in batch_cells() if edition_of(each.cell) in PAGES]
+    ruled = {each.cell.name for each in own if any(record_reads(one, each.cell) for one in records)}
+    assert ruled == {
+        each.cell.name for each in own if each.batch == 4 and each.kind is BatchKind.RULE
+    }
+    unread = unread_repo(4)
+    scanned, held = (
+        {
+            name: printed.cell
+            for edition in check_all(documents, snapshot)
+            if edition.parsed
+            for name, printed in printed_cells(edition).items()
+        }
+        for documents, snapshot in (
+            (reparsed(documents_of_2006(), repo(), unread), unread),
+            (documents_of_2006(), repo()),
+        )
+    )
+    assert scanned.keys() == held.keys()
+    assert {name for name in held if held[name] != scanned[name]} == ruled
+    assert all(isinstance(held[name], Amount) for name in ruled)
+
+
 def kinds_drawn_from(document: ParsedDocument) -> dict[tuple[str, str], BatchKind]:
     _, *lines = drawn_batch_cells([document], lambda _: {}, (4,)).splitlines()
     fields = (line.split("\t") for line in lines)
@@ -739,8 +774,9 @@ def kinds_drawn_from(document: ParsedDocument) -> dict[tuple[str, str], BatchKin
 
 
 def test_a_cash_number_with_no_point_is_drawn() -> None:
-    december = read_as_the_run_does(DECEMBER, EXPENSE)
-    (edition,) = (each for each in check_all([december], repo()) if each.parsed)
+    before = unread_repo(4)
+    (december,) = reparsed([read_as_the_run_does(DECEMBER, EXPENSE)], repo(), before)
+    (edition,) = (each for each in check_all([december], before) if each.parsed)
     numbers = {
         (name.row_key, name.column): each
         for name, each in printed_cells(edition).items()
@@ -763,7 +799,7 @@ def test_a_cash_number_with_no_point_is_drawn() -> None:
     )
     job = ParseJob(december.version.sha256, december.table, ())
     doc = replace(december.doc, pages=pages)
-    drawn = kinds_drawn_from(run_parse_job(job, doc, parse_context(job, repo())))
+    drawn = kinds_drawn_from(run_parse_job(job, doc, parse_context(job, before)))
     assert {at for at, kind in drawn.items() if kind is BatchKind.DOUBTED} == WITH_NO_POINT.keys()
 
 
