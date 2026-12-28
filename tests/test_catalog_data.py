@@ -27,6 +27,18 @@ WITHIN_ONE_EDITION = (
     "Every check of the release compares cells within one edition. Comparisons across "
     "editions run at WARN and decide nothing."
 )
+REPORTS_OF_2006 = (
+    "The reports for September 30 and December 31, 2006, the editions qcmr:2006-09-30:none and "
+    "qcmr:2006-12-31:none, are withheld, so this release holds no row of them. They print Table "
+    "P-1 for the General Fund alone, a form that this dataset does not hold. The dataset "
+    "qcmr_personal_services has the full-time positions of the General Fund that Table O-3 of the "
+    "same reports prints."
+)
+REPORTS_OF_2007 = (
+    "The reports for March 31 and June 30, 2007, the editions qcmr:2007-03-31:none and "
+    "qcmr:2007-06-30:none, are withheld, so this release holds no row of them. The City posts both "
+    "as scans, and their numbers have not been read yet."
+)
 FOOTNOTE = (
     'Each FY2024 edition prints the footnote "In FY23 and prior, positions for the Department '
     'of Aviation was reported under the Department of Commerce."'
@@ -133,7 +145,7 @@ def test_positions_withholds_the_prior_year_cells_of_decisions_23_and_32() -> No
         id="qcmr_positions",
         tables=("qcmr_positions",),
         vintage=VintagePolicy.ALL_VINTAGES,
-        notes=(WITHIN_ONE_EDITION,),
+        notes=(WITHIN_ONE_EDITION, REPORTS_OF_2006, REPORTS_OF_2007),
         withheld=(
             Withheld(
                 rows=(RowKey.of(dept="phl_dept_commerce"), RowKey.of(dept="phl_dept_aviation")),
@@ -215,7 +227,7 @@ def test_cash_withholds_the_under_over_column_of_fy2010_q4() -> None:
             "qcmr_cash_balances",
         ),
         vintage=VintagePolicy.ALL_VINTAGES,
-        notes=(WITHIN_ONE_EDITION,),
+        notes=(WITHIN_ONE_EDITION, REPORTS_OF_2007),
         withheld=(
             Withheld(
                 rows=UNDER_OVER_ROWS,
