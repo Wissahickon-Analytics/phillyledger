@@ -4578,9 +4578,9 @@ reason, and the acknowledgments file of the others: the City's own sums, and tho
 uncertain cell (section 16.6).
 A later piece has no check. While it has one batch, the command adds each cell of `second_pass` to
 `batch_cells.tsv` as the next batch, and it leaves `<folder>` as it is. With no such cell, or once
-the piece has two batches, it prints the sums and the files as above. A sum there is the City's own
-by both blind reads of `gpt-6.3-astra`, which stand for the check (section 16.6), and the reason of
-its acknowledgment names their calls of `runs.tsv`.
+the piece has two batches, it prints the sums and the files as above. The blind reads stand there for
+the check of the City's own sums (decision 62, section 16.6), and the reason of an acknowledgment
+names their calls of `runs.tsv`.
 `datadesk panel page` parses and checks every edition, writes
 `docs/evidence/panel/other_figures.tsv`, each figure of the last piece's editions that another report
 prints otherwise, and prints the page of the piece, which goes in `batch_2.md` or in
@@ -8451,12 +8451,14 @@ unpublished (decision 59), so no batch of the checkout holds a cell of it.
   each another. `second_pass` gives each number that `unread_operands` names, less the score cells
   and the cells drawn, and each cell that those free. Batch 5 is decided as one with batch 4, as
   batch 3 is with batch 2.
-- **In a piece with no check, both blind reads of `gpt-6.3-astra` stand for it** (`BlindReads` in
-  `core/panel/sums.py`). An operand counts as held when each of the two gives the value that the
-  edition holds, with no glyph left open. A sum that reads no cell with a panel record is then the
-  City's own when every operand counts. An operand that the model has not read twice, or read
-  otherwise once, leaves the sum with no acknowledgment, and the sum holds its edition. The check
-  still decides for the report of batches 2 and 3, whatever a blind read of its cells gives.
+- **In a piece with no check, the blind reads stand for it** (`BlindReads` in
+  `core/panel/sums.py`). An operand counts as held when both reads of `gpt-6.3-astra` give the value
+  that the edition holds. Where that model misreads one, it counts when both reads of each of the
+  other two models and what OCR read all give that value (decision 62). No read that counts leaves a
+  glyph open. A sum that reads no cell with a panel record is the City's own when every operand
+  counts, and holds its edition when one does not. The reason of its acknowledgment names each
+  operand that `gpt-6.3-astra` misread. The check still decides for the report of batches 2 and 3,
+  whatever a blind read of its cells gives.
 - **An acknowledgment that no longer fits is left out before a sum is judged.** `unfit` names each
   one that the gate lists as unused or mismatched, or that `refused_acknowledgment` stops. A person's
   record stands while its sum reads the numbers that it was written on and none of them is

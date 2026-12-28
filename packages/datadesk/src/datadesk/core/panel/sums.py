@@ -6,9 +6,8 @@ so no value here comes from it. Its answers say which numbers the panel reads ne
 are the City's own. A sum that reads an uncertain cell may be either's fault, so its record says
 that nobody knows, and the release names the sum (decision 57).
 
-A later piece has no such check. The panel reads each operand of its failing sums, and the same
-model's two blind reads of a number stand for the check (docs/plans/fy2007.md, "The sums that
-fail").
+A later piece has no such check. The panel reads each operand of its failing sums, and the blind
+reads of a number stand for the check (docs/plans/fy2007.md, "The sums that fail").
 """
 
 from collections.abc import Collection, Mapping, Sequence
@@ -40,12 +39,13 @@ from datadesk.core.panel.reads import (
     RUNS,
     Call,
     CellName,
+    Glyphs,
     PanelCell,
     PanelRead,
     Reader,
     parse_read,
 )
-from datadesk.core.panel.rule import ModelRun, Read, Source, candidates, listed, named
+from datadesk.core.panel.rule import ModelRun, Read, candidates, listed, named
 from datadesk.core.periods import fiscal_quarter
 
 
@@ -92,12 +92,12 @@ class SumCheck:
     @property
     def as_held(self) -> bool:
         """Whether the check read the value that the edition holds, with no glyph left open."""
-        return _gives(self.read, self.cell, self.held)
+        return _gives(parse_read(self.read), self.cell, self.held)
 
 
 @dataclass(frozen=True, slots=True)
 class BlindRead:
-    """One of Astra's blind reads of a cell, verbatim, and the call of ``runs.tsv`` that gave it."""
+    """One blind read of a cell, verbatim, and the call of ``runs.tsv`` that gave it."""
 
     call: Call
     text: str
@@ -105,15 +105,19 @@ class BlindRead:
 
 @dataclass(frozen=True, slots=True)
 class BlindReads:
-    """Astra's blind reads of a piece that has no check of its sums, which stand for one.
+    """The blind reads of a piece that has no check of its sums, which stand for one.
 
     Attributes
     ----------
-    reads : Mapping[CellName, tuple[BlindRead, BlindRead]]
-        Both reads of a cell, by run. A cell that it has not read twice is left out.
+    seen : Mapping[CellName, str]
+        What OCR read in each cell.
+    reads : Mapping[Reader, Mapping[CellName, tuple[BlindRead, BlindRead]]]
+        Both reads that a model gave of a cell, by run. A cell that it has not read twice is left
+        out.
     """
 
-    reads: Mapping[CellName, tuple[BlindRead, BlindRead]]
+    seen: Mapping[CellName, str]
+    reads: Mapping[Reader, Mapping[CellName, tuple[BlindRead, BlindRead]]]
 
 
 type Checks = Mapping[CellName, SumCheck] | BlindReads
@@ -121,7 +125,7 @@ type Checks = Mapping[CellName, SumCheck] | BlindReads
 
 @dataclass(frozen=True, slots=True)
 class _ReadAgain:
-    """What the check, or Astra's blind reads, say of the operands of one sum.
+    """What the check, or the blind reads, say of the operands of one sum.
 
     Attributes
     ----------
@@ -297,34 +301,42 @@ def blind_reads(
     score: Sequence[PanelCell],
     cells: Sequence[BatchCell],
     calls: Sequence[Call],
-    reads: Sequence[PanelRead],
+    reads: Mapping[Reader, Sequence[PanelRead]],
 ) -> BlindReads:
-    """Return both of Astra's blind reads of each cell that has them, a score cell too.
+    """Return both blind reads that each model gave of a cell, a score cell too, beside OCR's.
 
-    A read counts only with the call that gave it, so one that `collect` left in the read file and
+    A read counts only with the call that gave it, so one that `collect` left in a read file and
     ``runs.tsv`` does not list is no read.
 
     Parameters
     ----------
     calls : Sequence[Call]
         The lines of ``runs.tsv``, of every reader.
-    reads : Sequence[PanelRead]
-        The lines of Astra's read file.
+    reads : Mapping[Reader, Sequence[PanelRead]]
+        The lines of each model's read file.
     """
-    taken = {(call.run, call.batch): call for call in calls if call.reader is Reader.ASTRA}
-    texts = {(each.cell, each.run): each.text for each in reads}
+    batches = sorted({each.batch for each in cells})
+    asked = {
+        run: [call for batch in batches for call in calls_of(score, cells, batch, run)]
+        for run in RUNS
+    }
 
-    def of(run: int) -> dict[CellName, BlindRead]:
-        return {
-            cell.name: BlindRead(taken[run, asked.number], texts[cell.name, run])
-            for batch in sorted({each.batch for each in cells})
-            for asked in calls_of(score, cells, batch, run)
-            for cell in asked.cells
-            if (run, asked.number) in taken and (cell.name, run) in texts
-        }
+    def twice(reader: Reader) -> dict[CellName, tuple[BlindRead, BlindRead]]:
+        taken = {(call.run, call.batch): call for call in calls if call.reader is reader}
+        texts = {(each.cell, each.run): each.text for each in reads.get(reader, ())}
+        first, second = (
+            {
+                cell.name: BlindRead(taken[run, call.number], texts[cell.name, run])
+                for call in asked[run]
+                for cell in call.cells
+                if (run, call.number) in taken and (cell.name, run) in texts
+            }
+            for run in RUNS
+        )
+        return {name: (first[name], second[name]) for name in first if name in second}
 
-    first, second = map(of, RUNS)
-    return BlindReads({name: (first[name], second[name]) for name in first if name in second})
+    seen = {cell.name: cell.seen for cell in (*score, *(each.cell for each in cells))}
+    return BlindReads(seen, {reader: twice(reader) for reader in Reader})
 
 
 def open_sums(
@@ -344,7 +356,8 @@ def open_sums(
     ----------
     checks : Checks
         What the check of the edition's piece said of each operand. For a piece that has none it is
-        `BlindReads`, and an operand is as held when both of Astra's blind reads give its value.
+        `BlindReads`, and an operand is as held when both reads of Astra give its value, or when
+        both reads of each of the other two models and OCR do (decision 62).
     read : Mapping[CellName, date]
         The day of the last read of each cell that the panel has read, as `last_reads` gives it.
     others : Mapping[str, tuple[str, ...]]
@@ -440,8 +453,8 @@ def _record(
 
 def _read_again(operands: Mapping[CellName, Operand], checks: Checks) -> _ReadAgain:
     match checks:
-        case BlindReads(reads=reads):
-            return _by_astra(operands, reads)
+        case BlindReads():
+            return _by_the_blind_reads(operands, checks)
         case Mapping():
             return _by_the_check(operands, checks)
         case _:
@@ -466,39 +479,66 @@ def _by_the_check(
     return _ReadAgain(as_held, tuple(each.read_on for each in own), why)
 
 
-def _by_astra(
-    operands: Mapping[CellName, Operand], reads: Mapping[CellName, tuple[BlindRead, BlindRead]]
-) -> _ReadAgain:
-    own = {name: reads[name] for name in operands if name in reads}
-    calls = [each.call for pair in own.values() for each in pair]
-    as_held = frozenset(
+def _by_the_blind_reads(operands: Mapping[CellName, Operand], blind: BlindReads) -> _ReadAgain:
+    """Take an operand as held on both reads of Astra, or on five others where it misreads one.
+
+    Those five are both reads of each of the other two models, and OCR's (decision 62).
+    """
+    as_held = {
+        reader: {
+            name
+            for name, operand in operands.items()
+            if name in own
+            and all(_gives(parse_read(each.text), name, operand.value) for each in own[name])
+        }
+        for reader, own in blind.reads.items()
+    }
+    of_astra, by_astra = blind.reads[Reader.ASTRA], as_held[Reader.ASTRA]
+    others = [reader for reader in Reader if reader is not Reader.ASTRA]
+    misread = [
         name
-        for name, pair in own.items()
-        if all(_gives(each.text, name, operands[name].value) for each in pair)
+        for name, operand in operands.items()
+        if name in of_astra
+        and name not in by_astra
+        and all(name in as_held[reader] for reader in others)
+        and _gives(Glyphs(tuple(blind.seen[name])), name, operand.value)
+    ]
+    calls = [each.call for name in operands for each in of_astra.get(name, ())]
+    calls += [each.call for own in others for name in misread for each in blind.reads[own][name]]
+    asked = " and ".join(
+        f"{_calls({call.batch for call in calls if call.run == run})} of run {run}" for run in RUNS
     )
+    where = f"{asked} of docs/evidence/panel/runs.tsv"
     who = f"two blind reads of {MODELS[Reader.ASTRA]}"
-    if other := [name for name in operands if name not in as_held]:
-        why = f"the {who} do not both give {_places(other)} as held"
-    else:
-        asked = " and ".join(
-            f"{_calls({call.batch for call in calls if call.run == run})} of run {run}"
-            for run in RUNS
-        )
+    if other := [name for name in operands if name not in by_astra.union(misread)]:
         why = (
-            f"The {who} gave each of its {len(own)} operands as held, in {asked} of"
-            " docs/evidence/panel/runs.tsv, and none has a panel record."
+            f"neither the {who} nor those of the other two models and OCR give {_places(other)} as"
+            " held"
         )
-    return _ReadAgain(as_held, tuple(call.read_on for call in calls), why)
+    elif misread:
+        why = (
+            f"The {who} gave {len(by_astra)} of its {len(operands)} operands as held. They did not"
+            f" both give {_places(misread)}, which both blind reads of"
+            f" {', both of '.join(MODELS[reader] for reader in others)} and OCR gave as held. The"
+            f" reads are in {where}, and no operand has a panel record."
+        )
+    else:
+        why = (
+            f"The {who} gave each of its {len(operands)} operands as held, in {where}, and none has"
+            " a panel record."
+        )
+    return _ReadAgain(
+        frozenset(by_astra.union(misread)), tuple(call.read_on for call in calls), why
+    )
 
 
 def _calls(numbers: Collection[int]) -> str:
     return f"{'calls' if len(numbers) > 1 else 'call'} {listed([str(n) for n in sorted(numbers)])}"
 
 
-def _gives(text: str, name: CellName, value: Decimal | None) -> bool:
+def _gives(read: Read, name: CellName, value: Decimal | None) -> bool:
     """Return whether one read gives a value and no other, with no glyph left open."""
-    read: dict[Source, Read] = {ModelRun(Reader.ASTRA, 1): parse_read(text)}
-    found = candidates(read, column_of(name))
+    found = candidates({ModelRun(Reader.ASTRA, 1): read}, column_of(name))
     return [each.value for each in found if each.given] == [value]
 
 

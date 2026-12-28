@@ -260,7 +260,7 @@ def open_sums_of(
     """Return what `open_sums` says of each edition, from the files under `panel` and the records.
 
     The check of the sums decides for the reports of the piece that has one, whatever a blind read
-    of theirs gives. Astra's blind reads decide for any other.
+    of theirs gives. The blind reads decide for any other (`BlindReads`).
 
     Raises
     ------
@@ -269,9 +269,12 @@ def open_sums_of(
     """
     score, cells = panel_cells(panel)
     scored, calls = [each.cell for each in score], calls_taken(panel)
-    path = panel / READS[Reader.ASTRA]
-    held = load_reads(Reader.ASTRA, path.read_text(encoding="utf-8"), None) if path.exists() else ()
-    blind = blind_reads(scored, cells, calls, loaded(held))
+    held = {
+        reader: loaded(load_reads(reader, path.read_text(encoding="utf-8"), None))
+        for reader in Reader
+        if (path := panel / READS[reader]).exists()
+    }
+    blind = blind_reads(scored, cells, calls, held)
     checks, others = _sum_checks(panel), _others(repo)
     read, has_a_check = last_reads(scored, cells, calls), _reports(cells, _CHECKED_PIECE)
     return [

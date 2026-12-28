@@ -31,7 +31,8 @@ _OF_THE_SUMS = (
 _WITH_NO_CHECK = (
     f"{_RESIDUAL} No model checked these sums beside the values that they held. `datadesk panel"
     " sums` takes one as the City's own only when it reads no cell with a panel record and both"
-    f" blind reads of `{MODELS[Reader.ASTRA]}` gave each of its numbers as held."
+    f" blind reads of `{MODELS[Reader.ASTRA]}` gave each of its numbers as held, or both of each of"
+    " the other two models and OCR did."
 )
 
 
