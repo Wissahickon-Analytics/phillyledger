@@ -125,7 +125,7 @@ EARLIER_LINES = {
 }
 PINNED = {
     **EARLIER_LINES,
-    "batch_cells.tsv": "959eaedb954000fbab5bbcbf2c9bfe3ec7dc32b2e080ebb3c8f161ac0ba505ac",
+    "batch_cells.tsv": "6d3f21f7ac3479974de0bb33d8627b7f59d0ef8bde9d6d470d7e0ef8d2b6fadc",
     "reads/astra.tsv": "8eb3494540c46e12eb7ed9cd8817accadc35512f8a162feb39384cf73d7b01db",
     "reads/ink.tsv": "2e846ee8cff7456caf2e134d67ca99c6b83c47af385b938c74dbf031378f74ee",
     "reads/opus.tsv": "ff860019e9e6b42988161f8a1430f80244cdfc04869165010f429e63def14195",
@@ -1090,7 +1090,7 @@ def test_the_lines_of_the_earlier_batches_are_unchanged() -> None:
 
 def test_each_cell_has_two_reads_of_each_of_the_three_models() -> None:
     names = names_read()
-    assert len(names) == 603 + 812 + 43 + 862
+    assert len(names) == 603 + 812 + 43 + 862 + 3
     for reader, path in READS.items():
         reads = load_reads(reader, (PANEL / path).read_text(encoding="utf-8"), names)
         assert isinstance(reads, tuple), reads
@@ -1452,6 +1452,9 @@ def test_batch_4_is_the_draw_of_2006() -> None:
     parsed = run_parse(held_deps(), unread_repo(4))
     drawn = drawn_batch_cells(parsed, reports_of_the_archive, (4,))
     assert drawn.splitlines() == lines_of_the_batches((4,))
+    printed = reports_of_the_archive(check_all(reparsed(parsed, unread_repo(4), repo()), repo()))
+    fifth = {each.cell.name: each.other_reports for each in batch(5)}
+    assert fifth == {name: printed.get(name, ()) for name in fifth}
 
 
 @pytest.mark.enable_socket

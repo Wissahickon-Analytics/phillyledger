@@ -446,7 +446,7 @@ def left_by_the_second_batch() -> tuple[CheckedEdition, ...]:
 
 
 def test_the_third_batch_of_the_checkout_is_what_its_sum_checks_give() -> None:
-    assert {each.batch for each in batch_cells()} <= {1, 2, 3, 4}
+    assert {each.batch for each in batch_cells()} <= {1, 2, 3, 4, 5}
     found = thirds(left_by_the_second_batch(), sum_checks())
     drawn = [BatchCell(3, kind, cell, None, ()) for cell, kind in found.items()]
     held = [replace(each, before=None, other_reports=()) for each in batch(3)]

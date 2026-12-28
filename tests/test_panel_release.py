@@ -18,10 +18,12 @@ from packages.datadesk.tests.core.test_release_plan import (
 )
 from packages.datadesk.tests.shell.fakes import DictCache, DictStore, FakePdf
 from packages.datadesk.tests.shell.test_release_command import RELEASE
+from tests.test_fy2007_pages import PAGES, TABLES
 from tests.test_panel_reads import (
     FIRST_BATCH,
     FY2008,
     PANEL,
+    batch,
     batch_cells,
     cells_of_the_first_batch,
     checked_in,
@@ -77,7 +79,9 @@ from datadesk.core.panel.rule import (
     render_panel,
 )
 from datadesk.core.panel.score import GradeCount, count_grade, tell_share
+from datadesk.core.panel.sums import second_pass
 from datadesk.core.parse_plan import run_parse_job
+from datadesk.core.records import RepoRecords
 from datadesk.core.release.diff import diff_rows, key_of
 from datadesk.core.release.encode import decode_csv
 from datadesk.core.release.plan import ReleasePlanned, plan_release
@@ -94,9 +98,11 @@ from datadesk.shell.loaders.panel import (
     SCORE_CELLS,
     SCORES,
     load_reads,
+    render_batch_cells,
     render_ink_reads,
     render_reads,
 )
+from datadesk.shell.loaders.records import load_records
 from datadesk.shell.ports import Deps
 from datadesk.shell.run_panel import (
     DESIGN_PATH,
@@ -795,7 +801,7 @@ def batches_decided() -> tuple[int, ...]:
     return tuple({opening_batch(number): number for number in batches_with_reads()}.values())
 
 
-def rule_s_records(number: int) -> dict[str, list[Record]]:
+def rule_s_records(number: int) -> str:
     first = opening_batch(number)
     snapshot = unread_repo(first)
     if first == 4:
@@ -813,17 +819,50 @@ def rule_s_records(number: int) -> dict[str, list[Record]]:
     stems = {version.sha256: version.edition.stem() for version in snapshot.index.versions}
     doubts = {name: why for each in decided for name, why in each.doubts.items()}
     decisions = [decision for each in decided for decision in each.decisions]
-    return loads(render_panel(decisions, readings, stems, doubts))
+    return render_panel(decisions, readings, stems, doubts)
 
 
 def test_the_panel_records_are_the_rule_s_and_no_other() -> None:
-    ruled = [rule_s_records(number) for number in batches_decided()]
+    ruled = [loads(rule_s_records(number)) for number in batches_decided()]
     panel, blank = ([one for each in ruled for one in each.get(kind, [])] for kind in KINDS)
     assert records_that_differ(held_records(REPO), panel) == {}
     assert held_records(REPO)
     brought = {str(each["id"]) for each in blank}
     held = [each for each in held_records(REPO, "reading") if each["id"] in brought]
     assert records_that_differ(held, blank) == {}
+
+
+def test_batch_5_is_the_second_pass() -> None:
+    before = unread_repo(4)
+    blocks = rule_s_records(4).split("\n\n")
+    own = {versions()[each].edition.stem(): versions()[each].sha256 for each in PAGES}
+    texts = [
+        (f"{stem}.toml", "\n\n".join(block for block in blocks if sha in block))
+        for stem, sha in own.items()
+    ]
+    loaded = load_records(texts, before.index, frozenset(TABLES))
+    assert isinstance(loaded, RepoRecords), loaded
+    read = {file.stem: file.readings for file in loaded.files}
+    files = tuple(
+        replace(file, readings=(*file.readings, *read.get(file.stem, ())))
+        for file in before.records.files
+    )
+    after = replace(before, records=RepoRecords(files))
+    assert len(readings_of(after)) == len(readings_of(before)) + 611
+    score = frozenset(each.cell.name for each in score_cells())
+    drawn = frozenset(each.cell.name for each in batch_cells() if each.batch < 5)
+    found = [
+        BatchCell(5, kind, cell, None, ())
+        for edition in checked_in(reparsed(documents_of_2006(), repo(), after), after)
+        for cell, kind in second_pass(
+            edition, after.catalog.dataset(edition.dataset), score, drawn
+        ).items()
+    ]
+    held = [replace(each, before=None, other_reports=()) for each in batch(5)]
+    assert held
+    assert sorted(render_batch_cells(found).splitlines()) == sorted(
+        render_batch_cells(held).splitlines()
+    )
 
 
 def test_each_field_of_a_panel_record_is_told_from_the_rule_s(panel_root: Path) -> None:

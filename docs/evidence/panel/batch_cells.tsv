@@ -1727,3 +1727,6 @@ batch	kind	doc_sha256	table	row_key	column	page	box	seen	before	other_reports
 4	doubted	da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5	qcmr_personal_services	line=total_general_fund|metric=positions	adopted	38	505.47,230.97,524.86,237.07	23,768		qcmr:2006-09-30:none=23776
 4	doubted	da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5	qcmr_personal_services	line=total_general_fund|metric=class_100	ytd_target	38	339.72,242.52,374.41,248.63	628,157,002		
 4	doubted	da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5	qcmr_personal_services	line=total_general_fund|metric=class_100	ytd_variance	38	441.54,242.64,472.72,248.70	15,023,736		
+5	doubted	0982cbda9888f79abd22049590eef307fa39cba8606cfe710a9cfeee55e559ab	qcmr_obligations	dept=phl_finance_pgw_rental_reimbursement	ytd_target	21	328.63,369.03,332.13,373.68	0		
+5	doubted	0982cbda9888f79abd22049590eef307fa39cba8606cfe710a9cfeee55e559ab	qcmr_personal_services	metric=class_100|section=phl_dept_civic_center	ytd_variance	24	465.71,467.51,469.44,472.36	0		
+5	doubted	da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5	qcmr_personal_services	metric=class_100|section=phl_dept_tax_reform_commission	ytd_target	37	370.96,488.38,374.58,493.50	0		
