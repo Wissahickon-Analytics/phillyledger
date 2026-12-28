@@ -6349,13 +6349,15 @@ gate stops) and `old_mark`. Three say when they are: `opening_dated_before`,
 `zero_letter`, `backtick`, `old_glyph` and `old_no_number`. A rule still checks each cell it covers.
 A moved key must agree where it lands, a subtotal must be the sum of its printed parts within 0.1,
 and a region must hold no cell on the side it says lacks one. A line or a rule that claims no
-difference fails the test. No table of FY2007 is compared until the cells of its report are read
-(`docs/plans/fy2007.md`). From FY2008 on, the word fixtures that the test reads in CI hold every
-edition of cash and O-2 and 13 of O-3, and a held test, which skips in CI, reads Table O-3 of every
-edition from the City's files and the archived envelopes (step 8, shape 2).
+difference fails the test. No table of a report of 2007 is compared until the cells of its report
+are read (`docs/plans/fy2007.md`). For every other report the word fixtures that the test reads in
+CI hold each edition of cash and O-2, and of O-3 the two editions of 2006 and 13 of the later ones.
+A held test, which skips in CI, reads Table O-3 of each later edition from the City's files and the
+archived envelopes (step 8, shape 2).
 
-The blind reads of S8-I fill every cell line and each of the 96 rules with a crop. A cell line's
-read must bear out its kind: `old_misread` must hold ours and neither the old text nor its number,
+The blind reads of S8-I fill every cell line and each of the 96 rules with a crop. The reports of
+2006 add four cell lines, whose read is the panel's first blind read of `gpt-6.3-astra`, and four
+rules, whose titles an Opus agent of the build read on the drawn pages. A cell line's read must bear out its kind: `old_misread` must hold ours and neither the old text nor its number,
 `withheld` must print the old text, and `null_reading` claims only that ours publishes no value,
 that a reviewed reading with no value names the cell by its id, page and seen text, and that the
 line has a read. The seen text is Textract's, and the read need not hold it. `corrected` claims that

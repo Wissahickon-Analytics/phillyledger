@@ -2381,6 +2381,16 @@ thresholds and the numbered clauses of section 16.6 are as they were.
      page shows the new text of clause 4 and no other change. `approval.tsv` names the new page.
      Sections 2.1, 8.4, 13 and 16.6.
 
+236. **P1 compares the two reports of 2006 with the old release, and every cash number is the old
+     release's.** The four `ours_lacks` rules of the cash tables now name the two reports of 2007
+     alone. Each side holds 1,138 cash cells of 2006. In 1,134 the two hold one number under one key.
+     The other four are the legacy subtotal, which the old release files one row down and
+     `qcmr_cash_expense-subtotal-filed-below` holds. The two texts differ in the decimal mark alone in
+     44 cells, which three decimal-mark rules hold. In four cells of page 86 of the report for
+     December 31, 2006, OCR read no mark, as `13` for 1.3, so each takes a `same_value` line. Drawn at
+     600 dpi, the page shows a faint point in each of the four. Four `old_lacks` rules say that the
+     old release holds no Table O-2 or O-3 of the two reports. Section 8.3.
+
 ### The proposed corrections, and the null readings that name a number
 
 Pull requests 112 and 113 propose 51 values. Each of the 51 cells held a null reading at
