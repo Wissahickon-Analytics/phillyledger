@@ -421,7 +421,8 @@ What these make impossible:
 - an era with duplicate column names, or with no signature, which would make every page
   commentary;
 - mapping a column by its count from the right, because no type carries a right-to-left index;
-- a silent decimal repair, because no format says "insert a decimal point".
+- a silent decimal repair, because no format says "insert a decimal point". The panel rule puts one
+  in a cash number, and its record says so when no read shows it (decision 61, section 16.6).
 
 A column's `caption` regex must match on the first printed line of the caption it names, because
 `Binding.captions` reads the lane's words from the first header line that the regex matches down
@@ -6503,7 +6504,8 @@ bare report, since a label pattern is matched against the table's rows (S7-G).
 Old fingerprints and ordinals are not read, so the 102 inert records migrate like the rest
 (VAL-Q43). The 63 August 2026 dash records do not migrate: they become one `DashRule`
 (VAL-Q47). The 34 decimal repairs (33 FY07 Q3 cells and FY08 Q1 "69,2") become `ReviewedReading`
-records, since no format inserts a decimal point (QCASH-Q21).
+records, since no format inserts a decimal point (QCASH-Q21). The panel rule puts one in a cash
+number (decision 61, section 16.6).
 
 ## 9. Errors
 
@@ -7511,7 +7513,7 @@ Why each dossier's `artifact` quirks do not arise here:
 | RTT | The index keys by sha, with versions. Zones split by headings, with no consensus region or budget-detail clip. Each zone is one long table with the window as data. |
 | SUPCAP | The period is read from the page. Column eras are declared. The reporting-year exclusion is an `Except` selector declared in the check. |
 | SUPOP | Lanes bind by caption and rules, so no positional shift. No region bridging. Acks are semantic. |
-| VAL | No backend ranking, letter maps or arithmetic digit picks, but for the panel rule of a scanned cell, where a sum may choose among the values that readers read, or settle a glyph that a reader left open (decision 52, section 16.6). One lexer, which never inserts a decimal point. Dash meaning is declared. Every published row carries its evidence and proof kind. |
+| VAL | No backend ranking, letter maps or arithmetic digit picks, but for the panel rule of a scanned cell, where a sum may choose among the values that readers read, or settle a glyph that a reader left open (decision 52, section 16.6). One lexer, which never inserts a decimal point. The panel rule puts one in a cash number that a read shows without it (decision 61). Dash meaning is declared. Every published row carries its evidence and proof kind. |
 | WAGE | `watch` owns the URL reuse guard for every command. Subsets are typed by period kind. Per-edition notes replace copied profiles. Years are read from headers. |
 
 ## 14. What moves from the old code
@@ -8215,8 +8217,10 @@ to `claude-opus-5-5`, whose answer the panel takes. `runs.tsv` names that model 
 4. The candidates. A value is a candidate when a read gave it, or when it fits a read at every
    glyph but the ones that read left open. A sum adds no candidate and opens no glyph (hard rule
    4). So where no read leaves a glyph open, no sum changes it. In a column that prints no decimals
-   a point before three digits reads as a comma, since a scan can lose the tail of one. The second
-   open question below asks whether the classifier's score is a read that can leave one open.
+   a point before three digits reads as a comma, since a scan can lose the tail of one. In the cash
+   tables, whose numbers print one decimal, a read with no mark for the point has it before its last
+   digit (decision 61). The second open question below asks whether the classifier's score is a read
+   that can leave one open.
 5. The checks. Code evaluates every result that reads the cell, of any severity, with each
    candidate in its place, and looks for another report that prints the same figure. A figure is a
    table, a row key and the fixed subject of section 6.4, so a cell with no value is matched the
@@ -8406,6 +8410,16 @@ Decision 58 changes the rule in two more ways, and clauses 6, 8 and 10 now hold 
 - Batches 2 and 3 were drawn, and their sums checked, under the rule as it stood before. The lists
   keep every byte. `DRAWN_BY` in `core/panel/rule.py` names that rule, and the tests that draw a
   list again use it.
+
+Decision 61 gives clause 4 its sentence on the decimal point of a cash number.
+
+- The step is the cash tables' own. `_CASH_COLUMNS` in `core/panel/rule.py` holds their columns, so
+  a later table that declares no count of decimals does not take it.
+- It reads each model's text, OCR's and the classifier's. A read that shows a comma in the place of
+  the point stays as it is. So do a read of one digit, two words of OCR's such as `366 7`, and a
+  number whose commas group it whole, such as 1,234.
+- When no read of the value shows the point, the reason of the record says so.
+- He approved it after the reads of batch 4 had been seen. No number of the score page moved.
 
 Table O-2 of FY2008 Q1 prints seven rows under a shade. OCR read no word in 50 of their 63 cells, and
 none of the label of six of them (`docs/plans/fy2008-q1-o2.md`). The clauses stand as they are for

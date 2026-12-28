@@ -938,6 +938,9 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   same day covers the new page, whose counts he was told before it was written. `DRAWN_BY` in
   `core/panel/rule.py` is the rule as batches 2 and 3 were drawn by it, and a test that draws them
   again uses it.
+- **The decimal point of a cash number** (December 28, 2026, decision 61, in `fy2007/c-reads`). In the
+  cash tables the rule puts the point before the last digit of a read that shows no mark for it. No
+  number of `scores.md` moved, and the owner's yes covers the page with the new sentence.
 - **Tables O-2 and O-3 of FY2008 Q2** (December 24, 2026, `panel-fy2008/b-shape`,
   `panel-fy2008/c-reads` and `panel-fy2008/d-records`, `docs/plans/panel-fy2008.md`). Both gates
   pass, so 322 of the index's 323 pass and Table O-2 of FY2008 Q1 alone stops. Four notes give the

@@ -2368,6 +2368,19 @@ thresholds and the numbered clauses of section 16.6 are as they were.
      and after the change on the piece of batches 2 and 3, both commands gave the same bytes.
      Sections 4.2 and 16.6.
 
+235. **A cash number that a read shows with no decimal mark has its point before the last digit**
+     (decision 61). Clause 4 of section 16.6 gains one sentence. On page 86 of the report for
+     December 31, 2006 each model reads one closing balance as 3667, and the page's sums pass with
+     366.7. `candidates` places the point in the text of each read, OCR's and the classifier's too, in
+     the columns of the cash tables alone. Those columns declare their decimals as printed, since a
+     few cells print three, such as 861.974, so the code names the tables and not the format. A comma
+     in the place of the point, one digit, two words of OCR's and a number whose commas group it
+     whole, such as 1,234, stay as they were. The reason of a record says so when no read of its value
+     shows the point.
+     `datadesk panel score` printed `scores.md` again on December 28, 2026, and a diff of the whole
+     page shows the new text of clause 4 and no other change. `approval.tsv` names the new page.
+     Sections 2.1, 8.4, 13 and 16.6.
+
 ### The proposed corrections, and the null readings that name a number
 
 Pull requests 112 and 113 propose 51 values. Each of the 51 cells held a null reading at

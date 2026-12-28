@@ -231,8 +231,9 @@ section 16.6 says more than he saw.
 5. **The candidates.** `candidates(reads, column) -> tuple[Candidate, ...]`. A value is a
    candidate when a read gives it or it fits a read at each glyph but the open ones, and it
    lexes as one number of that column. In a column that prints no decimals a point before three
-   digits reads as a comma (a change of December 23, "The two changes to the rule"). The function
-   takes no check result.
+   digits reads as a comma (a change of December 23, "The two changes to the rule"). In a cash table
+   a read with no mark for the point has it before its last digit (decision 61). The function takes
+   no check result.
 6. **The thresholds.** `Thresholds(agreed_reads, reports, ink)`, a frozen value in
    `core/panel/rule.py`.
    - `agreed_reads`: `models`, `models_ocr`, `models_ink` or `all`. Which reads must each give

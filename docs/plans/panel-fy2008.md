@@ -135,10 +135,10 @@ mends. So this plan cuts by report.
    wrote for the file of such a cell. The clear words, the known digits and the classifier's votes
    of a batch are drawn from that checkout. They bar the rule's cells there, the score cells and the
    batch's own cells. So the 603 lines of `ink.tsv`, the draw of the score cells and
-   `docs/evidence/panel/scores.md` keep their bytes, whatever a batch holds. Decision 58 alone
-   changed the page, with a yes of its own. Batch 2 numbers its calls from 33, so no call of the
-   first 192 is drawn again. A cell that the panel has read keeps those reads, by its key, and is in
-   no new call.
+   `docs/evidence/panel/scores.md` keep their bytes, whatever a batch holds. Decisions 58 and 61
+   alone changed the page, each with a yes of its own. Batch 2 numbers its calls from 33, so no call
+   of the first 192 is drawn again. A cell that the panel has read keeps those reads, by its key,
+   and is in no new call.
 3. **The 16 sure numbers.** A number that the scan read at 95 or more and that has no record is
    `doubted` when a `BLOCK` sum fails with it and reads no cell of the rule, or when another report
    prints the figure in sure words and none prints it the same. The panel reads each one blind
@@ -401,9 +401,9 @@ One release on top of `2026.12.26`, with the next free id, after pull request 3 
   diff and the piece lands with no release.
 
 Decision 58 changed the thresholds and `scores.md`, so the approval of decision 55 no longer covers
-a release. His yes to decision 58 does. It is the one line of `approval.tsv`, which names the new
-page by its sha256. He reads `batch_2.md` after the landing, as decision 52 gives him one page for
-each batch.
+a release. His yes to decision 58 does. It was the one line of `approval.tsv`, which named the new
+page by its sha256, until his yes to decision 61 took its place. He reads `batch_2.md` after the
+landing, as decision 52 gives him one page for each batch.
 
 ## Beside the stops
 

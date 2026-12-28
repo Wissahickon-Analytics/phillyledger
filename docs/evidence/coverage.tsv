@@ -233,7 +233,7 @@ QCASH-Q14	datadesk.core.tables.qcmr_cash.split_grids	The words match as printed:
 QCASH-Q16	datadesk.core.tables.qcmr_cash	The Textract words of FY2008 Q4 print the margin page number "49" before Interfund Charges; the body rule strips it as a line prefix, and test_no_page_number_of_a_scan_joins_a_cash_row shows that no page number of a scan joins a cash row.
 QCASH-Q18	checkedtables.rows.stray_findings	A right-margin number outside every lane is a blocking stray.
 QCASH-Q20	checkedtables.checks.dsl.Tolerance	Tolerance.per_operand(0.1) gives the strict 0.05 x (n+1) bound.
-QCASH-Q21	DATA:ReviewedReading	No format inserts a decimal point. The 34 separator repairs become readings keyed by box and seen text; transliteration_ok keeps the digits.
+QCASH-Q21	DATA:ReviewedReading	No format inserts a decimal point. The 34 separator repairs become readings keyed by box and seen text; transliteration_ok keeps the digits. The panel rule puts the point in a cash number that a read shows without one (decision 61).
 QCASH-Q22	DATA:WordSourcePlan	FY07 Q4 page declared text layer with compare=ocr; labels resolve through edition-bound labels.
 QCASH-Q23	datadesk.core.words_audit.compare_sources	plan_parse schedules both sources for the page; run_parse_job reports each digit disagreement as a BLOCK until a reading on the text layer settles it.
 QCASH-Q24	DATA:RowSchema	Edition-bound OCR labels for FY07 Q4.
