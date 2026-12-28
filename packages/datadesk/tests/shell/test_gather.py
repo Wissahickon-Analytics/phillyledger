@@ -129,6 +129,7 @@ def test_gather_repo_loads_the_catalog_the_index_the_registry_the_rows_records_a
         ("qcmr_obligations", "qcmr_2013_12_31"),
         ("qcmr_obligations", "qcmr_2014_03_31"),
         ("qcmr_obligations", "qcmr_2018_03_31"),
+        ("qcmr_personal_services", "qcmr_2006_09_30"),
         ("qcmr_personal_services", "qcmr_2007_09_30"),
         ("qcmr_personal_services", "qcmr_2007_12_31"),
         ("qcmr_personal_services", "qcmr_2008_03_31"),
