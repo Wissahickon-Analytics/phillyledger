@@ -2391,6 +2391,16 @@ thresholds and the numbered clauses of section 16.6 are as they were.
      600 dpi, the page shows a faint point in each of the four. Four `old_lacks` rules say that the
      old release holds no Table O-2 or O-3 of the two reports. Section 8.3.
 
+237. **Table O-3 of September 30, 2006 passes with three acknowledgments of the City's own sums.**
+     Both blind reads of `gpt-6.3-astra` gave each operand as held. The build also read the pages at
+     200 dpi, each operand of the two short sums and the total of the long one. On page 28 the
+     Managing Director's year-to-date variance prints (34,797), and its target less its actual is
+     (34,796). The total on page 34 is 1 above the sum of its 51 parts. On page 33 the last column of
+     General Support's overtime under Streets prints 145,666, and its target less its projection is
+     (2,606). `panel sums` prints one more acknowledgment for Table O-2 of September and two for
+     Table O-3 of December. Three other sums hold those tables, so these stay out of `data/acks` until
+     those three are settled, and `test_acks_of_2006_are_what_sums_prints` names them. Section 16.6.
+
 ### The proposed corrections, and the null readings that name a number
 
 Pull requests 112 and 113 propose 51 values. Each of the 51 cells held a null reading at

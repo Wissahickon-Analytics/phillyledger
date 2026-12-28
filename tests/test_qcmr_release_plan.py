@@ -18,12 +18,13 @@ from tests.test_bib_history_checks import checked as bib_texts
 from tests.test_bib_history_release_plan import PINNED_DATA_FILES as BIB_DATA_FILES
 from tests.test_bib_history_release_plan import release as release_2026_12_15
 from tests.test_bib_history_scans import checked_scans as bib_scans
-from tests.test_fy2007_pages import DECEMBER, FY2007, checked_fy2007
+from tests.test_fy2007_pages import FY2007, PAGES, checked_fy2007
 from tests.test_panel_reads import (
     FY2008,
     PANEL,
     SHADED,
     batch_cells,
+    edition_of,
     made_up_fourth_batch,
     o2_of_fy2008_q1,
     readings_of,
@@ -41,7 +42,9 @@ from tests.test_positions_release_plan import (
 )
 from tests.test_qcmr_names import (
     BLOCKED,
+    DATASET_OF,
     FY2008_Q2,
+    HELD_OF_2006,
     OBLIGATIONS,
     PERSONAL_SERVICES,
     fixture_checked,
@@ -50,6 +53,7 @@ from tests.test_qcmr_names import (
     notes,
     panel,
     repo,
+    scale_of,
 )
 
 from checkedtables.cells import Reading
@@ -72,10 +76,13 @@ PUBLISHED = (P1, BIB)
 NEW = (CASH, OBLIGATIONS, PERSONAL_SERVICES)
 DATASETS = tuple(sorted((*PUBLISHED, *NEW)))
 # One of the five gates that decision 48 held still stops, and FY2008_GATES in
-# tests/test_obligations_checks.py pins what stops it. The gates of FY2007 stop too, but for Table
-# O-2 of December 31, 2006, which has no finding.
-OF_FY2007 = frozenset((dataset, edition) for dataset in (P1, *NEW) for edition in FY2007) - {
-    (OBLIGATIONS, DECEMBER)
+# tests/test_obligations_checks.py pins what stops it. Of FY2007 every gate of the reports of 2007
+# stops. Of 2006 both of Table P-1 stop, and failing sums hold O-2 of September and O-3 of December.
+OF_FY2007 = HELD_OF_2006 | {
+    (dataset, edition)
+    for dataset in (P1, *NEW)
+    for edition in FY2007
+    if dataset == P1 or edition not in PAGES
 }
 HELD = BLOCKED | OF_FY2007
 LATER = ReleaseId("2026.12.03")
@@ -182,9 +189,9 @@ def test_every_edition_of_every_dataset_releases() -> None:
     assert Counter(d for (d, _), passes in gates(checked).items() if passes) == {
         P1: 76,
         BIB: 19,
-        CASH: 76,
+        CASH: 78,
         OBLIGATIONS: 76,
-        PERSONAL_SERVICES: 76,
+        PERSONAL_SERVICES: 77,
     }
     release = held_release()
     assert_each_passing_gate_releases_and_the_others_are_left_out(checked, release, HELD)
@@ -256,9 +263,9 @@ def test_every_edition_of_the_fixtures_releases_but_the_held_gates() -> None:
     assert Counter(d for (d, _), passes in gates(checked).items() if passes) == {
         P1: 76,
         BIB: 19,
-        CASH: 76,
+        CASH: 78,
         OBLIGATIONS: 76,
-        PERSONAL_SERVICES: 14,
+        PERSONAL_SERVICES: 15,
     }
     assert_each_passing_gate_releases_and_the_others_are_left_out(checked, fixture_release(), HELD)
     assert_the_published_datasets_keep_their_files_and_the_new_ones_are_added(fixture_release())
@@ -321,25 +328,32 @@ def told_of(rows: Iterable[ReleaseRow]) -> dict[CellName, tuple[object, ...]]:
     return told
 
 
+# Of each dataset, the panel records of its released editions and those of its held ones.
+RECORDS_OF_THE_PANEL = ((CASH, 349, 0), (OBLIGATIONS, 250, 10), (PERSONAL_SERVICES, 719, 104))
+
+
 def test_each_panel_row_has_the_grade_the_value_and_the_words_of_its_record() -> None:
-    for dataset, count in ((OBLIGATIONS, 250), (PERSONAL_SERVICES, 568)):
+    for dataset, released, held in RECORDS_OF_THE_PANEL:
         records = [
             record
             for file in repo().records.files
             for record in file.readings
-            if isinstance(record, PanelReading) and record.table == dataset
+            if isinstance(record, PanelReading) and DATASET_OF[record.table] == dataset
         ]
-        given = {}
+        given, left_out = {}, []
         for record in records:
             (cell,) = (each.cell for each in batch_cells() if record_reads(record, each.cell))
+            if (dataset, edition_of(cell)) in HELD:
+                left_out.append(record.id)
+                continue
             given[cell.name] = (
                 record.id,
                 f"panel_{record.grade}",
-                Decimal(record.reading),
+                Decimal(record.reading) * scale_of(record.table),
                 record.seen,
                 record.page,
             )
-        assert (len(records), len(given)) == (count, count)
+        assert (len(records), len(given), len(left_out)) == (released + held, released, held)
         for rows in rows_files(fixture_release(), dataset):
             assert told_of(rows) == given
 

@@ -11,7 +11,7 @@ from shutil import copytree
 import pytest
 from packages.datadesk.tests.core.test_panel_rule import decide_batch
 from packages.datadesk.tests.shell.fakes import DictCache, DictStore, FakePdf
-from tests.test_fy2007_pages import DECEMBER
+from tests.test_fy2007_pages import DECEMBER, PAGES, SEPTEMBER, checked_fy2007
 from tests.test_panel_batch import (
     O2,
     Q2,
@@ -27,6 +27,7 @@ from tests.test_panel_reads import (
     batch,
     batch_cells,
     documents_of_2006,
+    held_deps,
     o2_of_fy2008_q1,
     panel_record,
     readings_of,
@@ -38,7 +39,7 @@ from tests.test_panel_reads import (
     with_records,
 )
 from tests.test_qcmr_names import document_of, fixture_checked, repo
-from tests.test_registry_data import REPO
+from tests.test_registry_data import REPO, versions
 
 from checkedtables.cells import Amount, Reading
 from checkedtables.checks.acks import (
@@ -65,9 +66,10 @@ from datadesk.core.panel.cells import (
     BatchKind,
     before_the_panel,
     last_reads,
+    record_reads,
     scanned_cells,
 )
-from datadesk.core.panel.reads import CellName, PanelCell
+from datadesk.core.panel.reads import RUNS, CellName, PanelCell, Reader
 from datadesk.core.panel.rule import DRAWN_BY, THRESHOLDS, Decided
 from datadesk.core.panel.sums import (
     CitysOwn,
@@ -87,8 +89,10 @@ from datadesk.shell import run_batch
 from datadesk.shell.gather import ACKS_PATH
 from datadesk.shell.loaders.panel import (
     BATCH_CELLS,
+    READS,
     SUM_CHECKS,
     load_batch_cells,
+    load_reads,
     load_sum_checks,
     render_batch_cells,
 )
@@ -140,6 +144,37 @@ OF_FY2008_Q2 = frozenset(
         "ytd-variance-total-general-fund-positions-ytd-variance",
     )
 )
+OF_SEPTEMBER = frozenset(
+    {
+        "qcmr-personal-services-fy2007-q1-departments-add-up-total-general-fund-class-100"
+        "-ytd-variance",
+        "qcmr-personal-services-fy2007-q1-projection-vs-target-general-support-overtime"
+        "-phl-dept-streets-projection-vs-target",
+        "qcmr-personal-services-fy2007-q1-ytd-variance-class-100-phl-dept-managing-directors-office"
+        "-ytd-variance",
+    }
+)
+# The sums that hold a table of 2006, and the acknowledgments that the command prints for such a
+# table, which stay out of data/acks until those sums are settled.
+HOLDS_OF_2006 = (
+    "holds qcmr_obligations qcmr:2006-09-30:none: departments_add_up of line=total_general_fund in"
+    " ytd_target: ",
+    "holds qcmr_obligations qcmr:2006-09-30:none: ytd_variance of dept=phl_finance_indemnities in"
+    " ytd_variance: ",
+    "holds qcmr_personal_services qcmr:2006-12-31:none: departments_add_up of"
+    " line=total_general_fund|metric=class_100 in ytd_variance: ",
+)
+WAIT_FOR_THEIR_TABLE = {
+    "qcmr_obligations/qcmr_2006_09_30.toml": (
+        "qcmr-obligations-fy2007-q1-ytd-variance-phl-dept-managing-directors-office-ytd-variance",
+    ),
+    "qcmr_personal_services/qcmr_2006_12_31.toml": (
+        "qcmr-personal-services-fy2007-q2-departments-add-up-total-general-fund-class-100"
+        "-ytd-target",
+        "qcmr-personal-services-fy2007-q2-projection-vs-target-general-support-overtime"
+        "-phl-dept-streets-projection-vs-target",
+    ),
+}
 
 
 @cache
@@ -227,9 +262,13 @@ def written_by_the_command() -> list[Acknowledgment]:
         ack for file in repo().acks for ack in file.acknowledgments if ack.reviewed_by == CHECKED_BY
     ]
     assert len(OF_FY2008_Q2) == 13
-    assert {
-        ack.id for ack in held if ack.expects[0].key.doc_sha256 == ZONING.doc_sha256
-    } == OF_FY2008_Q2
+    reports: dict[str, set[str]] = {}
+    for ack in held:
+        reports.setdefault(ack.expects[0].key.doc_sha256, set()).add(ack.id)
+    assert reports == {
+        ZONING.doc_sha256: OF_FY2008_Q2,
+        versions()[SEPTEMBER].sha256: OF_SEPTEMBER,
+    }
     return held
 
 
@@ -238,6 +277,10 @@ def blocks_of_the_command(text: str) -> str:
     first, *blocks = text.split(opening)
     own = [f"{opening}{each}" for each in blocks if f'\nreviewed_by = "{CHECKED_BY}"\n' in each]
     return "".join((first, *own))
+
+
+def ids_of(text: str) -> tuple[str, ...]:
+    return tuple(findall(r'\nid = "(.*)"\n', f"\n{text}"))
 
 
 def test_each_acknowledgment_of_the_batch_has_every_operand_read_as_held() -> None:
@@ -274,6 +317,35 @@ def test_each_acknowledgment_of_the_batch_has_every_operand_read_as_held() -> No
     )
 
 
+def number_read(text: str) -> Decimal:
+    number = Decimal(text.strip("()").replace(",", ""))
+    return -number if text.startswith("(") else number
+
+
+def test_each_acknowledgment_of_2006_has_every_operand_read_twice_as_held() -> None:
+    text = (PANEL / READS[Reader.ASTRA]).read_text(encoding="utf-8")
+    reads = load_reads(Reader.ASTRA, text, None)
+    assert isinstance(reads, tuple), reads
+    read = {(each.cell, each.run): each.text for each in reads}
+    records = [each for each in readings_of(repo()) if isinstance(each, PanelReading)]
+    ruled = {
+        each.cell.name
+        for each in (*batch(4), *batch(5))
+        if any(record_reads(record, each.cell) for record in records)
+    }
+    assert len(ruled) == 611
+    acks = [ack for ack in written_by_the_command() if ack.id in OF_SEPTEMBER]
+    assert len(acks) == 3
+    for ack in acks:
+        assert ack.kind is AckKind.SOURCE_ARITHMETIC
+        for expected in ack.expects:
+            for table, row, column, value in expected.operands:
+                name = CellName(expected.key.doc_sha256, table, row, column)
+                assert name not in ruled, name
+                twice = [number_read(read[name, run]) for run in RUNS]
+                assert twice == [Decimal(value)] * 2, name
+
+
 def test_each_open_sum_of_a_made_up_batch_that_reads_an_uncertain_cell_takes_a_record() -> None:
     own, after = made_up().checked, made_up().after
     uncertain = uncertain_cells(own)
@@ -307,17 +379,22 @@ def test_the_acknowledgments_files_of_the_batch_are_rebuilt_from_its_records_and
                 and any(own.key.table.name == each.dataset for own in ack.expects)
             ],
         )
-        for each in of_the_batches(fixture_checked())
+        for each in of_the_batches((*fixture_checked(), *checked_fy2007()))
     ]
-    held, built = {}, {}
+    held, built, holds = {}, {}, []
     for each, sums in zip(editions, open_sums_of(PANEL, repo(), editions), strict=True):
         name = f"{each.dataset}/{each.version.edition.stem()}.toml"
         if (path := REPO / ACKS_PATH / name).exists():
             held[name] = blocks_of_the_command(path.read_text(encoding="utf-8"))
         if acks := [own.acknowledgment for own in sums if not isinstance(own, Holds)]:
             built[name] = render_acks(acks)
+        if each.version.edition.id() in PAGES:
+            holds += [own.failure.key for own in sums if isinstance(own, Holds)]
+    assert len(holds) == len(HOLDS_OF_2006)
+    waiting = {name: built.pop(name) for name in WAIT_FOR_THEIR_TABLE}
+    assert {name: ids_of(text) for name, text in waiting.items()} == WAIT_FOR_THEIR_TABLE
     assert {name: text for name, text in held.items() if text} == built
-    ids = {each for text in held.values() for each in findall(r'\nid = "(.*)"\n', f"\n{text}")}
+    ids = {each for text in held.values() for each in ids_of(text)}
     assert ids >= OF_FY2008_Q2
     assert ids == {ack.id for ack in written_by_the_command()}
 
@@ -607,3 +684,29 @@ def test_sums_takes_an_edition_with_no_drawn_cell(
     assert len(operands) > 2
     assert {name for name, kind in added.items() if kind is BatchKind.DOUBTED} == operands
     assert {(name.doc_sha256, name.table) for name in added} == {(sha, O2)}
+
+
+@pytest.mark.enable_socket
+def test_acks_of_2006_are_what_sums_prints(tmp_path: Path) -> None:
+    stems = {versions()[edition].edition.stem() for edition in PAGES}
+    unacknowledged = replace(
+        repo(), acks=tuple(file for file in repo().acks if file.stem not in stems)
+    )
+    copytree(PANEL, tmp_path / PANEL_PATH)
+    lines = sums_command(held_deps(), unacknowledged, tmp_path, tmp_path / "logs", tmp_path)
+    holds = [line for line in lines if line.startswith("holds ")]
+    for line, held in zip(holds, HOLDS_OF_2006, strict=True):
+        assert line.startswith(held)
+    printed = dict(
+        line.removeprefix("# ").split("\n", 1) for line in lines if line.startswith("# ")
+    )
+    assert len(printed) + len(holds) == len(lines)
+    waiting = {name: ids_of(printed.pop(name)) for name in WAIT_FOR_THEIR_TABLE}
+    assert waiting == WAIT_FOR_THEIR_TABLE
+    assert printed == {
+        f"{file.dataset}/{file.stem}.toml": (
+            REPO / ACKS_PATH / file.dataset / f"{file.stem}.toml"
+        ).read_text(encoding="utf-8")
+        for file in repo().acks
+        if file.stem in stems
+    }

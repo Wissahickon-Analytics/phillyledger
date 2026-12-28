@@ -1496,9 +1496,7 @@ DATASETS = frozenset(DATASET_OF.values())
 FY2007_Q3 = "qcmr:2007-03-31:none"
 FY2008_Q1, FY2008_Q2 = "qcmr:2007-09-30:none", "qcmr:2007-12-31:none"
 BLOCKED = frozenset({(OBLIGATIONS, FY2008_Q1)})
-HELD_OF_2006 = frozenset(
-    {(OBLIGATIONS, SEPTEMBER), (PERSONAL_SERVICES, SEPTEMBER), (PERSONAL_SERVICES, DECEMBER)}
-)
+HELD_OF_2006 = frozenset({(OBLIGATIONS, SEPTEMBER), (PERSONAL_SERVICES, DECEMBER)})
 
 
 def in_fixtures(key: Key) -> bool:
