@@ -6,6 +6,7 @@ from decimal import Decimal
 from functools import cache
 from hashlib import sha256
 from io import StringIO
+from re import findall, split
 
 import pytest
 from packages.datadesk.tests.core.test_release_plan import (
@@ -53,14 +54,17 @@ from tests.test_qcmr_names import (
     repo,
     scale_of,
 )
+from tests.test_registry_data import REPO
 
 from checkedtables.cells import Reading
 from checkedtables.checks.acks import Gate
+from checkedtables.checks.engine import Outcome
 from checkedtables.kinds import Grade
 from checkedtables.records import PanelReading
 from datadesk.core.checks.run import CheckedEdition, check_all
 from datadesk.core.panel.cells import record_reads
 from datadesk.core.panel.reads import CellName
+from datadesk.core.panel.rule import named
 from datadesk.core.release.diff import diff_rows, key_of
 from datadesk.core.release.encode import decode_csv, decode_parquet
 from datadesk.core.release.plan import ReleasePlanned, plan_release
@@ -309,6 +313,64 @@ def test_the_second_batch_adds_the_rows_of_its_page_and_changes_no_other() -> No
     grades = Counter((row.dataset, row.reading) for row in added)
     for (dataset, _), told in counts.items():
         assert tuple(grades[dataset, reading] for reading in PANEL_NOTES) == told[:3], dataset
+
+
+def listed_as_added() -> dict[tuple[str, str], int]:
+    lines = (REPO / "docs/evidence/fy2007/release.md").read_text(encoding="utf-8").splitlines()
+    table = [line.strip("| ").split(" | ") for line in lines if line.startswith("| `")]
+    return {
+        (dataset.strip("`"), edition.strip("`")): int(count.replace(",", ""))
+        for dataset, edition, count in table
+    }
+
+
+def test_release_adds_the_listed_editions() -> None:
+    rows = [row for dataset in DATASETS for row in parquet_rows(fixture_release(), dataset)]
+    added = Counter((row.dataset, row.edition_id) for row in rows if row.edition_id in FY2007)
+    assert added == listed_as_added()
+    assert added.keys() == {(dataset, edition) for dataset in NEW for edition in PAGES}
+
+
+def test_notes_name_each_held_fy2007_edition() -> None:
+    held = "withheld, so this release holds no row of them. "
+    for dataset in manifest_of(fixture_release()).datasets:
+        reasons = {
+            edition: note.partition(held)[2]
+            for edition in FY2007
+            for note in dataset.notes
+            if edition in note and held in note
+        }
+        left_out = {edition for name, edition in OF_FY2007 if name == dataset.id}
+        assert reasons.keys() == left_out, dataset.id
+        assert all(reasons.values()), dataset.id
+
+
+def test_notes_name_each_sum_of_2006_that_fails() -> None:
+    notes_of = {each.id: each.notes for each in manifest_of(fixture_release()).datasets}
+    failing: dict[str, set[str]] = {}
+    for own in checked_fy2007():
+        sums = [each for each in own.report.results if each.outcome is Outcome.FAIL]
+        failing.setdefault(own.dataset, set()).update(
+            f"{own.version.edition.id()} {named(each)}, residual {each.residual}" for each in sums
+        )
+    assert {name: len(sums) for name, sums in failing.items()} == {
+        P1: 0,
+        CASH: 0,
+        OBLIGATIONS: 3,
+        PERSONAL_SERVICES: 8,
+    }
+    for name, sums in failing.items():
+        told = {
+            f"{edition} {each}"
+            for note in notes_of[name]
+            for edition, tail in zip(
+                findall(r"qcmr:2006-\d\d-\d\d:none", note),
+                split(r"qcmr:2006-\d\d-\d\d:none", note)[1:],
+                strict=True,
+            )
+            for each in findall(r"\w+ of \S+ in \w+, residual -?\d+", tail)
+        }
+        assert told == sums, name
 
 
 def told_of(rows: Iterable[ReleaseRow]) -> dict[CellName, tuple[object, ...]]:
