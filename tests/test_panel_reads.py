@@ -385,6 +385,9 @@ def test_undoing_a_batch_drawn_before_the_unread_places_drops_them() -> None:
         repo(),
         lambda each: not isinstance(each, PanelReading) or each.doc_sha256 not in _ARCHIVED_FROM,
     )
+    stems = {each.edition.stem() for each in repo().index.versions if each.edition.id() in PAGES}
+    acks = tuple(file for file in repo().acks if file.stem not in stems)
+    before_batch_4 = replace(before_batch_4, acks=acks)
     cut_by_hand = with_only(
         before_batch_4,
         lambda each: (
