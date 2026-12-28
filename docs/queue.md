@@ -16,6 +16,9 @@ The plan of piece 5 cuts it in two by the print of the scans, so that the two cl
 2006 are released before the two worn reports of 2007 are read (`docs/plans/fy2007.md`, "The
 cut"). Piece 5b is the second half.
 
+On December 28, 2026 the owner chose to go on with all four FY2007 reports. If a table of the reports of
+2007 cannot be read, its quarters of 2006 stay out of the public release (decision 60).
+
 The owner added piece 5a on December 27, 2026, right after the reports of 2006. His yes covers saving
 the report to the archive bucket, its private release and its merge once it passes.
 
