@@ -10,7 +10,7 @@ A later piece has no such check. The panel reads each operand of its failing sum
 reads of a number stand for the check (docs/plans/fy2007.md, "The sums that fail").
 """
 
-from collections.abc import Collection, Mapping, Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
@@ -532,7 +532,7 @@ def _by_the_blind_reads(operands: Mapping[CellName, Operand], blind: BlindReads)
     )
 
 
-def _calls(numbers: Collection[int]) -> str:
+def _calls(numbers: set[int]) -> str:
     return f"{'calls' if len(numbers) > 1 else 'call'} {listed([str(n) for n in sorted(numbers)])}"
 
 
