@@ -29,6 +29,7 @@ from tests.test_panel_reads import (
     checked_in,
     documents_of_2006,
     first_batch,
+    held_deps,
     put_the_earlier_lines_in,
     readings_of,
     reparsed,
@@ -830,6 +831,21 @@ def test_the_panel_records_are_the_rule_s_and_no_other() -> None:
     brought = {str(each["id"]) for each in blank}
     held = [each for each in held_records(REPO, "reading") if each["id"] in brought]
     assert records_that_differ(held, blank) == {}
+
+
+@pytest.mark.enable_socket
+def test_fy2007_records_are_what_decide_prints() -> None:
+    blocks = decide_command(held_deps(), repo(), REPO).removesuffix("\n").split("\n\n")
+    counts = {}
+    for edition in PAGES:
+        version = versions()[edition]
+        own = [block for block in blocks if f'doc_sha256 = "{version.sha256}"' in block]
+        path = REPO / RECORDS_PATH / "qcmr" / f"{version.edition.stem()}.toml"
+        text = path.read_text(encoding="utf-8")
+        assert text[text.index("[[panel]]") :] == "\n\n".join(own) + "\n"
+        assert loads(text).keys() == {"word_source", "table_pages", "note", "panel"}
+        counts[edition] = len(own)
+    assert sum(counts.values()) == len(blocks) == 611, counts
 
 
 def test_batch_5_is_the_second_pass() -> None:
