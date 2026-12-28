@@ -2358,6 +2358,16 @@ thresholds and the numbered clauses of section 16.6 are as they were.
      `test_a_cash_number_with_no_point_is_drawn` raises their confidence. The scan of page 86 of the
      December report shows no point in those four, nor in two more cells of the batch. Section 16.6.
 
+234. **Both blind reads of `gpt-6.3-astra` stand for the check of the sums in a later piece**
+     (`docs/plans/fy2007.md`, clause 12). `open_sums` takes them as `BlindReads`, which holds a cell
+     only when `runs.tsv` names the call of each of the two reads. The report of batches 2 and 3
+     keeps its check. The code was written without a look at any read of batch 4. `panel sums` also
+     takes every edition of the reports that the piece reads (clause 11), such as Table O-2 of
+     December 31, 2006, which has no drawn cell. `panel page` still prints a section only for an
+     edition with a drawn cell, and says how a sum of such a piece becomes the City's own. Run before
+     and after the change on the piece of batches 2 and 3, both commands gave the same bytes.
+     Sections 4.2 and 16.6.
+
 ### The proposed corrections, and the null readings that name a number
 
 Pull requests 112 and 113 propose 51 values. Each of the 51 cells held a null reading at

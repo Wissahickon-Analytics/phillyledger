@@ -50,6 +50,7 @@ from datadesk.core.panel.sums import (
     OpenSum,
     ReadsUncertain,
     SumCheck,
+    blind_reads,
     open_sums,
     second_pass,
     third_batch,
@@ -61,8 +62,10 @@ from datadesk.core.release.plan import edition_rows
 from datadesk.shell.loaders.panel import (
     BATCH_CELLS,
     OTHER_FIGURES,
+    READS,
     SUM_CHECKS,
     load_other_figures,
+    load_reads,
     load_sum_checks,
     render_batch_cells,
     render_other_figures,
@@ -94,8 +97,9 @@ def sums_command(
 ) -> tuple[str, ...]:
     """Draw the second pass of the last piece, or say what becomes of its sums, in lines to print.
 
-    Run it once the last batch has its records. The first lines name each acknowledgment that no
-    longer fits (`unfit`). Those are left out of all that follows, so their sums are open.
+    Run it once the last batch has its records. It takes every edition of the reports that the piece
+    reads, one with no drawn cell too. The first lines name each acknowledgment that no longer fits
+    (`unfit`). Those are left out of all that follows, so their sums are open.
 
     The piece of the second batch is checked first. The checkout has no ``sum_checks.tsv`` then. A
     `folder` that is empty or not there gets the image of each operand, and the lines are those of
@@ -121,13 +125,13 @@ def sums_command(
     first = opening_batch(last)
     parsed = run_parse(deps, repo)
     checked = check_all(parsed, repo)
-    editions = _of_the_piece(checked, cells, first)
+    editions = _of_its_reports(checked, cells, first)
     left_out = [(own, name) for own in editions for name in sorted(unfit(own))]
     told = [f"unfit {own.dataset} {own.version.edition.id()}: {name}" for own, name in left_out]
     if left_out:
         repo = replace(repo, acks=_without(repo.acks, {name for _, name in left_out}))
         checked = check_all(parsed, repo)
-        editions = _of_the_piece(checked, cells, first)
+        editions = _of_its_reports(checked, cells, first)
     path = panel / SUM_CHECKS
     operands = {each.cell.name: each for own in editions for each in unread_operands(own)}
     if first == _CHECKED_PIECE and operands and not path.exists():
@@ -255,15 +259,25 @@ def open_sums_of(
 ) -> list[tuple[OpenSum, ...]]:
     """Return what `open_sums` says of each edition, from the files under `panel` and the records.
 
+    The check of the sums decides for the reports of the piece that has one, whatever a blind read
+    of theirs gives. Astra's blind reads decide for any other.
+
     Raises
     ------
     PanelStopped
         When a file of the panel cannot be read.
     """
     score, cells = panel_cells(panel)
-    read = last_reads([each.cell for each in score], cells, calls_taken(panel))
+    scored, calls = [each.cell for each in score], calls_taken(panel)
+    path = panel / READS[Reader.ASTRA]
+    held = load_reads(Reader.ASTRA, path.read_text(encoding="utf-8"), None) if path.exists() else ()
+    blind = blind_reads(scored, cells, calls, loaded(held))
     checks, others = _sum_checks(panel), _others(repo)
-    return [open_sums(each, checks, read, others) for each in editions]
+    read, has_a_check = last_reads(scored, cells, calls), _reports(cells, _CHECKED_PIECE)
+    return [
+        open_sums(each, checks if each.version.sha256 in has_a_check else blind, read, others)
+        for each in editions
+    ]
 
 
 def _others(repo: RepoSnapshot) -> dict[str, tuple[str, ...]]:
@@ -300,6 +314,22 @@ def _of_the_piece(
         )
     ]
     return sorted(found, key=lambda each: (each.dataset, each.version.edition.id()))
+
+
+def _of_its_reports(
+    checked: Sequence[CheckedEdition], cells: Sequence[BatchCell], first: int
+) -> list[CheckedEdition]:
+    """Return each edition of a report with a cell of the piece whose first batch is `first`."""
+    own = _reports(cells, first)
+    found = [edition for edition in checked if edition.version.sha256 in own]
+    return sorted(found, key=lambda each: (each.dataset, each.version.edition.id()))
+
+
+def _reports(cells: Sequence[BatchCell], first: int) -> frozenset[Sha256]:
+    """Return the file of each report that the piece whose first batch is `first` reads."""
+    return frozenset(
+        each.cell.name.doc_sha256 for each in cells if opening_batch(each.batch) == first
+    )
 
 
 def _sum_checks(panel: Path) -> dict[CellName, SumCheck]:

@@ -4,9 +4,14 @@ from datetime import date
 from decimal import Decimal
 from functools import cache
 from hashlib import sha256
+from pathlib import Path
 from re import findall
+from shutil import copytree
 
+import pytest
 from packages.datadesk.tests.core.test_panel_rule import decide_batch
+from packages.datadesk.tests.shell.fakes import DictCache, DictStore, FakePdf
+from tests.test_fy2007_pages import DECEMBER
 from tests.test_panel_batch import (
     O2,
     Q2,
@@ -21,9 +26,11 @@ from tests.test_panel_reads import (
     PANEL,
     batch,
     batch_cells,
+    documents_of_2006,
     o2_of_fy2008_q1,
     panel_record,
     readings_of,
+    reparsed,
     rule_of,
     score_cells,
     unread_checked,
@@ -44,8 +51,14 @@ from checkedtables.checks.engine import Outcome
 from checkedtables.records import PanelReading
 from checkedtables.refs import Sha256
 from datadesk.core.acks_migrate import render_acks
-from datadesk.core.checks.run import CheckedEdition, cells_read, uncertain_cells, with_cells
-from datadesk.core.context import RepoSnapshot
+from datadesk.core.checks.run import (
+    CheckedEdition,
+    cells_read,
+    check_all,
+    uncertain_cells,
+    with_cells,
+)
+from datadesk.core.context import ParsedDocument, RepoSnapshot
 from datadesk.core.panel.cells import (
     CHECKED_BY,
     BatchCell,
@@ -70,15 +83,18 @@ from datadesk.core.panel.sums import (
     unread_parts,
 )
 from datadesk.core.records import AcksFile
+from datadesk.shell import run_batch
 from datadesk.shell.gather import ACKS_PATH
 from datadesk.shell.loaders.panel import (
     BATCH_CELLS,
     SUM_CHECKS,
+    load_batch_cells,
     load_sum_checks,
     render_batch_cells,
 )
-from datadesk.shell.run_batch import SUMS_PROMPT, open_sums_of
-from datadesk.shell.run_panel import calls_taken, decided_panel
+from datadesk.shell.ports import Deps
+from datadesk.shell.run_batch import SUMS_PROMPT, open_sums_of, sums_command
+from datadesk.shell.run_panel import PANEL_PATH, calls_taken, decided_panel
 
 type Checks = Mapping[CellName, SumCheck]
 
@@ -531,3 +547,63 @@ def test_a_number_that_the_check_reads_otherwise_is_decided_with_the_second_batc
     failing = {each.key for each in after.gate.blocking}
     assert {each.key for each in own.checked.gate.blocking} - failing
     assert name not in {each.cell.name for each in unread_operands(after)}
+
+
+NO_STORE = Deps(None, DictStore({}), FakePdf({}), DictCache(), None, None)
+
+
+def test_sums_takes_an_edition_with_no_drawn_cell(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    before = unread_repo(4)
+    documents = reparsed(documents_of_2006(), repo(), before)
+    (own,) = (
+        each
+        for each in check_all(documents, before)
+        if (each.dataset, each.version.edition.id()) == (O2, DECEMBER)
+    )
+    assert own.gate.passed
+    first, sha = [each for each in batch_cells() if each.batch <= 4], own.version.sha256
+    tables = {each.cell.name.table for each in first if each.cell.name.doc_sha256 == sha}
+    assert tables
+    assert O2 not in tables
+
+    def second_pass_of(name: str, given: Iterable[ParsedDocument]) -> dict[CellName, BatchKind]:
+        monkeypatch.setattr(run_batch, "run_parse", lambda *_: tuple(given))
+        root, folder = tmp_path / name, tmp_path / "logs"
+        copytree(PANEL, root / PANEL_PATH)
+        path = root / PANEL_PATH / BATCH_CELLS
+        path.write_text(render_batch_cells(first), encoding="utf-8")
+        (line,) = sums_command(NO_STORE, before, root, folder, folder)
+        assert line.startswith(f"wrote batch 5 to {BATCH_CELLS}.")
+        held = load_batch_cells(path.read_text(encoding="utf-8"))
+        assert isinstance(held, tuple), held
+        return {each.cell.name: each.kind for each in held if each.batch == 5}
+
+    as_printed = second_pass_of("as_printed", documents)
+    assert as_printed
+    assert not any((name.doc_sha256, name.table) == (sha, O2) for name in as_printed)
+
+    (total,) = (
+        each.total
+        for each in own.report.results
+        if (each.key.check_id, each.key.column) == ("departments_add_up", "adopted")
+    )
+    at, cell = cells_of(own)[str(total.row), total.column]
+    assert isinstance(cell, Amount)
+    misread = with_cells(own, {at: replace(cell, printed=cell.printed + 1)})
+    others = [each for each in documents if each not in own.parsed]
+    added = {
+        name: kind
+        for name, kind in second_pass_of("misread", [*others, *misread.parsed]).items()
+        if name not in as_printed
+    }
+    operands = {
+        CellName(sha, str(each.table), str(each.row), each.column)
+        for result in misread.report.results
+        if result.outcome is Outcome.FAIL
+        for each in (result.total, *result.parts)
+    }
+    assert len(operands) > 2
+    assert {name for name, kind in added.items() if kind is BatchKind.DOUBTED} == operands
+    assert {(name.doc_sha256, name.table) for name in added} == {(sha, O2)}

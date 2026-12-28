@@ -38,9 +38,19 @@ from datadesk.core.checks.run import CheckedEdition, check_all, with_cells
 from datadesk.core.context import ParsedDocument, RepoSnapshot
 from datadesk.core.domain import ArchiveIndex
 from datadesk.core.panel import cells
-from datadesk.core.panel.cells import BatchKind, examples, scanned_cells
+from datadesk.core.panel.cells import BatchKind, calls_of, examples, scanned_cells
 from datadesk.core.panel.page import OtherFigure
-from datadesk.core.panel.reads import ANSWER_HEADER, Batch, CellName, Reader, plan_batches
+from datadesk.core.panel.reads import (
+    ANSWER_HEADER,
+    MODELS,
+    RUNS,
+    Batch,
+    Call,
+    CellName,
+    PanelRead,
+    Reader,
+    plan_batches,
+)
 from datadesk.core.panel.sums import HeldOperand, unread_operands
 from datadesk.core.records import (
     AcksFile,
@@ -54,14 +64,18 @@ from datadesk.shell import run_batch
 from datadesk.shell.loaders.acks import load_acks
 from datadesk.shell.loaders.panel import (
     BATCH_CELLS,
+    CALLS,
     OTHER_FIGURES,
+    READS,
     SCORE_CELLS,
     SUM_CHECKS,
     load_batch_cells,
     load_other_figures,
     load_sum_checks,
     render_batch_cells,
+    render_calls,
     render_other_figures,
+    render_reads,
 )
 from datadesk.shell.ports import Deps
 from datadesk.shell.report import panel_image
@@ -160,6 +174,26 @@ class Desk:
             codex_log(self.folder, "astra", "\n".join(lines), f"t{call.number}", call.name)
             place = self.folder / f"{call.name}{ENDING}"
             session(self.sessions, f"t{call.number}", "gpt-6.3-astra", place)
+
+    def read_by_astra(self, **otherwise: tuple[str, str]) -> None:
+        drawn = load_batch_cells((self.panel / BATCH_CELLS).read_text(encoding="utf-8"))
+        assert isinstance(drawn, tuple), drawn
+        held = self.operands()
+        calls, reads = [], []
+        for number in sorted({each.batch for each in drawn}):
+            for run in RUNS:
+                for asked in calls_of([], drawn, number, run):
+                    sha = Sha256(sha256(PROMPT).hexdigest())
+                    day = date(2026, 12, 27 + run)
+                    model = MODELS[Reader.ASTRA]
+                    calls.append(Call(Reader.ASTRA, run, model, asked.number, day, sha))
+                    for cell in asked.cells:
+                        name = f"{cell.name.row_key.partition('=')[2]}_{cell.name.column}"
+                        texts = otherwise.get(name, (str(held[cell.name].held),) * len(RUNS))
+                        reads.append(PanelRead(cell.name, run, texts[run - 1]))
+        (self.panel / "reads").mkdir(exist_ok=True)
+        (self.panel / READS[Reader.ASTRA]).write_text(render_reads(reads), encoding="utf-8")
+        (self.panel / CALLS).write_text(render_calls(calls), encoding="utf-8")
 
 
 @pytest.fixture
@@ -387,6 +421,55 @@ def test_the_second_pass_of_a_later_piece_is_drawn_once_with_no_check(desk: Desk
     lines = desk.run()
     assert [line.partition(" ")[0] for line in lines] == ["holds"] * len(WRONG)
     assert batch_kinds(desk, 6) == {}
+
+
+def test_a_later_piece_takes_both_blind_reads_of_astra_for_the_check(desk: Desk) -> None:
+    desk.open_at(4)
+    desk.run()
+    desk.read_by_astra()
+    (file,) = desk.run()
+    assert file.startswith(f"# {O2}/qcmr_2007_12_31.toml\n[[acknowledgment]]\n")
+    assert file.count('kind = "source_arithmetic"') == len(WRONG)
+    assert file.count("of docs/evidence/panel/runs.tsv, and none has a panel record.") == len(WRONG)
+    assert "sum_checks.tsv" not in file
+    assert file.count("reviewed_on = 2026-12-29") == len(WRONG)
+    loaded = load_acks(
+        [(f"{O2}/qcmr_2007_12_31.toml", file)], ArchiveIndex((desk.document.version,))
+    )
+    assert isinstance(loaded, tuple), loaded
+    desk.acks = loaded[0].acknowledgments
+    assert desk.run() == ()
+
+    desk.acks = ()
+    desk.read_by_astra(police_ytd_target=("2", "5"), fire_adopted=("7", "7"))
+    adopted, target, file = desk.run()
+    lacks = "the two blind reads of gpt-6.3-astra do not both give"
+    key_of = f"holds {O2} qcmr:2007-12-31:none: departments_add_up of dept={TOTAL} in"
+    assert adopted == f"{key_of} adopted: {lacks} adopted of dept=fire as held"
+    assert target == f"{key_of} ytd_target: {lacks} ytd_target of dept=police as held"
+    assert file.count("[[acknowledgment]]") == 1
+
+
+def test_the_page_of_a_later_piece_says_what_makes_a_sum_the_city_s_own(
+    desk: Desk, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    desk.open_at(4)
+    desk.run()
+    desk.read_by_astra()
+    monkeypatch.setattr(run_batch, "other_reports", lambda *_: {})
+    page = desk.page()
+    assert page.count("| may take an acknowledgment |") == len(WRONG)
+    assert "both blind reads of `gpt-6.3-astra` gave each of its numbers as held" in page
+
+
+def test_no_blind_read_stands_for_the_check_of_a_piece_that_has_one(desk: Desk) -> None:
+    desk.run()
+    desk.answer(fire_adopted="7")
+    desk.run()
+    checked = desk.run()
+    assert checked[0].endswith("the check does not read adopted of dept=fire as held")
+    desk.read_by_astra()
+    assert desk.run() == checked
 
 
 def test_sums_prints_each_record_that_no_longer_fits_and_opens_its_sum(desk: Desk) -> None:
