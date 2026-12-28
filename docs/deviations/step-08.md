@@ -2355,13 +2355,14 @@ thresholds and the numbered clauses of section 16.6 are as they were.
      every other report contradicts. The plan names the numbers of a failing sum alone. The draw also
      takes those 15, as batch 2 did, and the owner may leave them out. None of the 862 is there only
      because OCR read no decimal point: the four cash numbers without one are all under the floor, so
-     `test_a_cash_number_with_no_point_is_drawn` raises their confidence. The scan of page 86 of the
-     December report shows no point in those four, nor in two more cells of the batch. Section 16.6.
+     `test_a_cash_number_with_no_point_is_drawn` raises their confidence. All four are on page 86 of
+     the December report, where OCR read two more cells of the batch as two words, `366 7` and
+     `(15 1)`. Section 16.6.
 
-234. **Both blind reads of `gpt-6.3-astra` stand for the check of the sums in a later piece**
-     (`docs/plans/fy2007.md`, clause 12). `open_sums` takes them as `BlindReads`, which holds a cell
-     only when `runs.tsv` names the call of each of the two reads. The report of batches 2 and 3
-     keeps its check. The code was written without a look at any read of batch 4. `panel sums` also
+234. **The blind reads stand for the check of the sums in a later piece** (`docs/plans/fy2007.md`,
+     clause 12). `open_sums` takes them as `BlindReads`, which holds a read only when `runs.tsv`
+     names its call. The report of batches 2 and 3 keeps its check. The code that takes both reads of
+     `gpt-6.3-astra` was written without a look at any read of batch 4. `panel sums` also
      takes every edition of the reports that the piece reads (clause 11), such as Table O-2 of
      December 31, 2006, which has no drawn cell. `panel page` still prints a section only for an
      edition with a drawn cell, and says how a sum of such a piece becomes the City's own. Run before
@@ -2388,8 +2389,10 @@ thresholds and the numbered clauses of section 16.6 are as they were.
      `qcmr_cash_expense-subtotal-filed-below` holds. The two texts differ in the decimal mark alone in
      44 cells, which three decimal-mark rules hold. In four cells of page 86 of the report for
      December 31, 2006, OCR read no mark, as `13` for 1.3, so each takes a `same_value` line. Drawn at
-     600 dpi, the page shows a faint point in each of the four. Four `old_lacks` rules say that the
-     old release holds no Table O-2 or O-3 of the two reports. Section 8.3.
+     600 dpi, the page shows a faint point in each of the four, 32.3, 94.8, 1.3 and 2.7, and in 366.7
+     of entry 235. The owner had been told on December 28, 2026, before decision 61, that these
+     numbers show no mark for the point, and the root then corrected that. Four `old_lacks` rules say
+     that the old release holds no Table O-2 or O-3 of the two reports. Section 8.3.
 
 237. **Table O-3 of September 30, 2006 passes with three acknowledgments of the City's own sums.**
      Both blind reads of `gpt-6.3-astra` gave each operand as held. The build also read the pages at
@@ -2397,9 +2400,31 @@ thresholds and the numbered clauses of section 16.6 are as they were.
      Managing Director's year-to-date variance prints (34,797), and its target less its actual is
      (34,796). The total on page 34 is 1 above the sum of its 51 parts. On page 33 the last column of
      General Support's overtime under Streets prints 145,666, and its target less its projection is
-     (2,606). `panel sums` prints one more acknowledgment for Table O-2 of September and two for
-     Table O-3 of December. Three other sums hold those tables, so these stay out of `data/acks` until
-     those three are settled, and `test_acks_of_2006_are_what_sums_prints` names them. Section 16.6.
+     (2,606). Section 16.6.
+
+238. **Two other models and OCR may give a number that Astra misreads** (decision 62). Six more sums
+     failed, three of Table O-2 of September 30, 2006 and three of Table O-3 of December 31, 2006.
+     Under clause 12 as it stood, both blind reads of `gpt-6.3-astra` had to give each operand as
+     held, and three of the six had one or more that Astra misread. The owner's word changed the
+     clause. An operand now also counts when both reads of each of the other two models give it and
+     OCR's text does too, with no glyph open. `test_the_citys_own_needs_both_reads_of_astra` pinned
+     the old clause, and the three tests that clause 12 names now stand in its place. The check of
+     batches 2 and 3 decides as before, and its acknowledgments keep every byte.
+     Astra misread six numbers: 160,621, 22,387,994, 15,329,160, 4,156,310 and 8,801,924 on page 22
+     of the September report, and 208,160 on page 28 of the December one. Drawn at 200 dpi, each
+     prints as the other five reads give it, and so do the totals of the three long sums and each
+     operand of the three short ones. On page 22 of September the General Fund's year-to-date target is
+     2 below its 70 parts, and the Managing Director's variance and that of Indemnities are 1 below
+     target less actual. On page 38 of December the target and the variance of class 100 are 1 below
+     their 51 parts. On page 37 General Support's overtime under Streets prints 145,666 again, where
+     target less projection is (2,536). Sections 4.2 and 16.6.
+
+239. **The notes of a release name each sum of the two reports of 2006 that fails.** A release names
+     by itself a failing sum that reads an `uncertain` number (decision 57). None of the eleven here
+     does, so `catalog.toml` names them, with their residuals, as the owner was told before decision
+     62. Nine are the acknowledged sums. The other two never stopped a gate: the overtime of Streets
+     in each report is not the sum of its five parts, of which one is the 145,666 of General Support.
+     Section 4.5.
 
 ### The proposed corrections, and the null readings that name a number
 

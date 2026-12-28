@@ -6357,12 +6357,13 @@ archived envelopes (step 8, shape 2).
 
 The blind reads of S8-I fill every cell line and each of the 96 rules with a crop. The reports of
 2006 add four cell lines, whose read is the panel's first blind read of `gpt-6.3-astra`, and four
-rules, whose titles an Opus agent of the build read on the drawn pages. A cell line's read must bear out its kind: `old_misread` must hold ours and neither the old text nor its number,
-`withheld` must print the old text, and `null_reading` claims only that ours publishes no value,
-that a reviewed reading with no value names the cell by its id, page and seen text, and that the
-line has a read. The seen text is Textract's, and the read need not hold it. `corrected` claims that
-the record its `review_id` names is of the cell, gives the line's value and holds the line's new
-text as its seen text. Its read is the blind reader's and need not hold the value. A rule's
+rules, whose titles an Opus agent of the build read on the drawn pages. A cell line's read must bear
+out its kind: `old_misread` must hold ours and neither the old text nor its number, `withheld` must
+print the old text, and `null_reading` claims only that ours publishes no value, that a reviewed
+reading with no value names the cell by its id, page and seen text, and that the line has a read.
+The seen text is Textract's, and the read need not hold it. `corrected` claims that the record its
+`review_id` names is of the cell, gives the line's value and holds the line's new text as its seen
+text. Its read is the blind reader's and need not hold the value. A rule's
 read must hold the words of its crop. Where Textract's word and the page differ, as `0-2` for
 `O-2`, the test names the word and what the page prints, rule by rule. The labeled files
 `labeled/qcmr_cash.tsv`, `labeled/qcmr_obligations.tsv` and `labeled/qcmr_personal_services.tsv`
@@ -7068,11 +7069,11 @@ pull request of decision 52 was built, `records.py` holds 328, `core/checks/run.
 | `core/panel/reads.py` | what the panel asks and what comes back (section 16.6): `Reader`, `model_of`, `CellName`, `PanelCell`, `Batch`, `plan_batches`, `parse_read`, `PanelRead`, `Call`, `parse_answer`, `CodexSession`, and the readers of the two kinds of log | 210 |
 | `core/panel/ink.py` | the digit classifier: `KnownDigit`, `count_votes`, `GlyphVotes`, `InkRead`, `ink_text`, `number_in`, and the votes as text | 74 |
 | `core/panel/cells.py` | `scanned_cells`, `rule_cells`, `PANEL_READINGS`, `blank_cell`, `BatchKind`, `BatchCell`, `before_the_panel`, `without_later_additions`, `cells_read`, `calls_of`, `last_reads`, `is_read_again`, `is_told_of`, `opening_batch`, `ScoreCell`, `PanelScans`, `panel_scans`, `clear_words`, `examples`, `column_of`, `record_reads` | 337 |
-| `core/panel/rule.py` | the panel rule: `CellReads`, `Thresholds`, `Candidate`, `candidates`, `try_candidates`, `beside`, `other_reports`, `Decision`, `decide`, `JointChoice`, `Chosen`, `write_reason`, `render_panel`, `THRESHOLDS`, `DRAWN_BY` | 435 |
+| `core/panel/rule.py` | the panel rule: `CellReads`, `Thresholds`, `Candidate`, `candidates`, `try_candidates`, `beside`, `other_reports`, `Decision`, `decide`, `JointChoice`, `Chosen`, `write_reason`, `render_panel`, `THRESHOLDS`, `DRAWN_BY` | 460 |
 | `core/panel/joint.py` | `OpenCell`, `failing`, `MOST_TOGETHER`, `TooMany` and `choose_together`: the one combination of the open cells of a row that leaves the fewest results failing (decision 57), or the row with too many to try | 100 |
 | `core/panel/batch.py` | `decide_batch` and `DecidedBatch`: the order in which the rule decides a batch, which doubted numbers it takes, and where the joint choice runs | 285 |
-| `core/panel/sums.py` | the check of the sums that still fail: `HeldOperand`, `unread_operands`, `SumCheck`, `third_batch`, `second_pass`, `unfit`, `unread_parts`, `BlindReads`, `blind_reads`, `open_sums` with `CitysOwn`, `ReadsUncertain` and `Holds` | 313 |
-| `core/panel/page.py` | `PageEdition`, `OtherFigure`, `other_figures` and `batch_page`, the page of a batch | 257 |
+| `core/panel/sums.py` | the check of the sums that still fail: `HeldOperand`, `unread_operands`, `SumCheck`, `third_batch`, `second_pass`, `unfit`, `unread_parts`, `BlindReads`, `blind_reads`, `open_sums` with `CitysOwn`, `ReadsUncertain` and `Holds` | 346 |
+| `core/panel/page.py` | `PageEdition`, `OtherFigure`, `other_figures` and `batch_page`, the page of a batch | 258 |
 | `core/panel/score.py` | `SETTINGS`, `ASKED_ONCE`, `ReadCell`, `of_fy2008`, `tally_settings`, `choose_thresholds`, `GradeCount`, `count_grade`, `count_without_sums`, `tell_share`, `markdown_table` and `score_page`, the page the owner approves | 667 |
 | `core/panel/clauses.py` | `Rewritten` and `rewritten_clauses`: the clauses of section 16.6 that changed, for that page | 34 |
 | `core/release/rows.py` | `ReleaseRow`, `BoundBy`, `EntityStatus`, `DERIVED`, `DERIVED_DEFINITION`, `to_release_rows` | 180 |
@@ -7130,11 +7131,11 @@ pull request of decision 52 was built, `records.py` holds 328, `core/checks/run.
 | `shell/run_ocr.py` | OCR executor, only behind `--spend` | 50 |
 | `shell/run_parse.py` | parse executor: `run_parse`, `parse_snapshot`, `extract_words`, `decode_ocr`, `merged_document` | 90 |
 | `shell/run_panel.py` | `datadesk panel`: `batches_command`, `collect_command`, `ink_command`, `panel_reads`, `score_command`, `decide_command`, `panel_clauses`, `panel_notes`, `panel_approval`, the drawing of the batches and the cut of a word into glyphs | 633 |
-| `shell/run_batch.py` | the two commands of a batch that has its records: `sums_command`, `page_command`, `open_sums_of`, `piece_repo` and `piece_page` | 312 |
+| `shell/run_batch.py` | the two commands of a batch that has its records: `sums_command`, `page_command`, `open_sums_of`, `piece_repo` and `piece_page` | 315 |
 | `shell/run_release.py` | release executor: `Released`, `StagingCorrupted`, `staged_key`, `release_key`, `run_release`, `load_previous_release` | 75 |
 | `shell/report.py` | printing findings, plans and gates: `render_gates`, `render_plan`, from step 8 `render_series`; from step 4, the crop file's `CropRow` and `read_crop_rows`, `row_line`, and the row bands and sheet that `datadesk crops` draws; from step 7, `reading_crop`, `reading_caption` and `reading_sheet` for `datadesk readings` | 140 |
 | `shell/cli.py` | `datadesk` commands on typer | 246 |
-| **total** | 95 modules | **14,396** |
+| **total** | 95 modules | **14,458** |
 
 `datadesk/data/` holds data, not code: `catalog.toml`, `rows/*.toml` (one per table),
 `registry/`, `acks/` and `records/`. It is not in the line counts.
@@ -7157,7 +7158,8 @@ totals. They held 2,124 once the batch became a pinned list. With `core/panel/ba
 sums and write its page, the twelve held 2,968. With `core/panel/joint.py`, which chooses the open
 cells of a row together, the thirteen held 3,221. They held 3,340 once a failing sum that reads an
 uncertain cell took a record, 3,394 with the third batch, 3,527 with decision 58, 3,728 with the
-code for a cell that OCR read no word in and 3,855 once Astra's blind reads stood for the check.
+code for a cell that OCR read no word in, 3,855 once Astra's blind reads stood for the check, 3,880
+with decision 61 and 3,917 with decision 62.
 `supp_common.py` keeps its 180, since its estimate never gave `link_departments` a share of its own.
 
 ### 12.4 Totals
@@ -7166,10 +7168,10 @@ code for a cell that OCR read no word in and 3,855 once Astra's blind reads stoo
 |---|---:|---:|
 | `checkedtables` | 24 | 3,785 |
 | `phillyledger` | 8 | 840 |
-| `datadesk` (core 10,813, shell 3,583) | 95 | 14,396 |
-| **Grand total** | **127** | **19,021** |
+| `datadesk` (core 10,872, shell 3,586) | 95 | 14,458 |
+| **Grand total** | **127** | **19,083** |
 | QSMR, added in build step 14 | 13 | 1,290 |
-| Grand total with the QSMR | 140 | 20,311 |
+| Grand total with the QSMR | 140 | 20,373 |
 
 QSMR modules, for the last build step:
 
