@@ -943,12 +943,11 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   number of `scores.md` moved, and the owner's yes covers the page with the new sentence.
 - **Tables O-2 and O-3 of FY2008 Q2** (December 24, 2026, `panel-fy2008/b-shape`,
   `panel-fy2008/c-reads` and `panel-fy2008/d-records`, `docs/plans/panel-fy2008.md`). Both gates
-  pass, so 322 of the index's 323 pass and Table O-2 of FY2008 Q1 alone stops. Four notes give the
-  words of the headings that OCR misread. The panel read 855 cells for this piece, and its records
-  hold 250 cells of Table O-2 and 568 of Table O-3: 190 `proven`, 373 `agreed` and 255 `uncertain`.
-  13 `BLOCK` sums still fail, all in Table O-3. Each reads an `uncertain` cell, so the release names
-  it with its residual (decision 57). `docs/evidence/panel/batch_2.md` is the page of the piece,
-  which the owner reads.
+  pass. Four notes give the words of the headings that OCR misread. The panel read 855 cells for
+  this piece, and its records hold 250 cells of Table O-2 and 568 of Table O-3: 190 `proven`, 373
+  `agreed` and 255 `uncertain`. 13 `BLOCK` sums still fail, all in Table O-3. Each reads an
+  `uncertain` cell, so the release names it with its residual (decision 57).
+  `docs/evidence/panel/batch_2.md` is the page of the piece, which the owner reads.
   What the next panel piece needs to know:
   - `datadesk panel sums` runs three times in a piece: to draw the operands, to take the logs and
     write the next batch, and to print the acknowledgments once the next batch has its records.
@@ -973,12 +972,12 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   envelopes of the two reports of 2006 are archived and paid for. Those of 2007 are not, and their
   records declare no page.
 - **The tables of the two reports of 2006** (December 28, 2026, `fy2007/c-reads`,
-  `docs/plans/fy2007.md`). The gates of the cash tables, Table O-2 and Table O-3 of both pass, so 328
-  of the 339 do. Those that stop are Table O-2 of FY2008 Q1, Table P-1 of both reports of 2006 and
-  the four datasets of both reports of 2007. The panel read 865 cells and has a record for 611: 403
-  `agreed`, 141 `proven` and 67 `uncertain`, all 67 of them cash. Nine `BLOCK` sums fail on the City's
-  own arithmetic, each with an acknowledgment. `docs/evidence/panel/batch_4.md` is the page of the piece
-  and `docs/evidence/fy2007/release.md` lists what a release adds.
+  `docs/plans/fy2007.md`). The gates of the cash tables, Table O-2 and Table O-3 of both pass, so
+  328 of the 339 do. Those that stop are Table O-2 of FY2008 Q1, Table P-1 of both reports of 2006
+  and the four datasets of both reports of 2007. The panel read 865 cells and has a record for 611:
+  403 `agreed`, 141 `proven` and 67 `uncertain`, all 67 of them cash. Nine `BLOCK` sums fail on the
+  City's own arithmetic, each with an acknowledgment. `docs/evidence/panel/batch_4.md` is the page
+  of the piece and `docs/evidence/fy2007/release.md` lists what a release adds.
   What piece 5b needs to know:
   - A failing sum of a piece that has no check is the City's own only when the blind reads hold each
     operand: both of `gpt-6.3-astra`, or both of each of the other two models and OCR's text
