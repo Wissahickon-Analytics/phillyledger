@@ -25,6 +25,7 @@ from tests.test_panel_reads import (
     batch_cells,
     cells_of_the_first_batch,
     first_batch,
+    put_the_earlier_lines_in,
     readings_of,
     reparsed,
     score_cells,
@@ -91,7 +92,6 @@ from datadesk.shell.loaders.panel import (
     SCORE_CELLS,
     SCORES,
     load_reads,
-    render_batch_cells,
     render_ink_reads,
     render_reads,
 )
@@ -678,8 +678,7 @@ def root_at_batch_3(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     monkeypatch.setattr(run_panel, "run_parse", parsed)
     shutil.copytree(REPO / DATA, tmp_path / DATA)
     shutil.copytree(PANEL, tmp_path / PANEL_PATH)
-    first_three = render_batch_cells(each for each in batch_cells() if each.batch <= 3)
-    (tmp_path / PANEL_PATH / BATCH_CELLS).write_text(first_three, encoding="utf-8")
+    put_the_earlier_lines_in(tmp_path)
     return tmp_path
 
 

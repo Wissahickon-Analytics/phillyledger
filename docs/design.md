@@ -8315,11 +8315,16 @@ its batch, why the batch holds it, the null reading that it had when the batch w
 other report that prints its figure. Batch 1 is the 3 cells of cash. Batch 2 is 813 cells of Tables
 O-2 and O-3 of FY2008 Q2: the 794 of clause 1, 16 sure numbers that a failing sum or every other
 report contradicts, and three numbers under the floor whose only proof reads one of the 16. Batch 3
-is 50 cells of the same two tables, which the check of the sums gives (below). For each cell of a
-batch or of a later one, `before_the_panel` puts back the null reading that the list names and drops
-any other record. It also drops each acknowledgment that `datadesk panel sums` wrote for the file of
-such a cell. So a record of batch 2 moves no word that batch 1 was read beside. A cell of a batch
-that is also a score cell keeps the reads it has.
+is 50 cells of the same two tables, which the check of the sums gives (below). Batch 4 is 862 cells
+of the reports for September 30 and December 31, 2006: the 611 of clause 1 and 251 sure numbers that
+a failing sum or every other report contradicts. From batch 4 on, a sure number of a cash table in
+whose word OCR read no decimal point is drawn as one of these too, since a cash table prints one
+decimal (QCASH-Q20) and OCR drops the point of some numbers (QCASH-Q21). No cell is in batch 4 for
+that alone: the four such numbers of 2006 are all under the floor. For each cell of a batch or of a
+later one, `before_the_panel` puts back the null reading that the list names and drops any other
+record. It also drops each acknowledgment that `datadesk panel sums` wrote for the file of such a
+cell. So a record of batch 2 moves no word that batch 1 was read beside. A cell of a batch that is
+also a score cell keeps the reads it has.
 
 The clauses leave open the order in which a batch is decided, and the plan of the second batch sets
 it. `decide_batch` in `core/panel/batch.py` calls `decide` for each decision. A sure number of the
@@ -8401,7 +8406,7 @@ Decision 58 changes the rule in two more ways, and clauses 6, 8 and 10 now hold 
 Table O-2 of FY2008 Q1 prints seven rows under a shade. OCR read no word in 50 of their 63 cells, and
 none of the label of six of them (`docs/plans/fy2008-q1-o2.md`). The clauses stand as they are for
 such a table, and the code around the rule does five things. The owner then left the table unpublished
-(decision 59), so the checkout holds no batch 4 and no batch 5.
+(decision 59), so no batch of the checkout holds a cell of it.
 
 - **A cell that OCR read no word in is the rule's.** `unread_places` (section 3.2) gives it a word
   with no text, and a null reading with an empty `seen` is its record. OCR and the classifier give it

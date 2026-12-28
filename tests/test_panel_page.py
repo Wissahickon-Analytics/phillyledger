@@ -1,19 +1,23 @@
 import shutil
 from collections import Counter
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from dataclasses import replace
 from decimal import Decimal
 from pathlib import Path
 
 import pytest
-from tests.test_panel_batch import O2, made_up
+from tests.test_panel_batch import O2, Q2, made_up
 from tests.test_panel_reads import (
     PANEL,
+    batch,
     batch_cells,
     checked_in,
+    earlier_lines,
     made_up_fourth_batch,
     o2_of_fy2008_q1,
+    put_the_earlier_lines_in,
     reparsed,
+    score_cells,
     unread_checked,
 )
 from tests.test_panel_release import NO_STORE, batches_with_reads
@@ -32,7 +36,7 @@ from checkedtables.kinds import Grade
 from checkedtables.table import Table
 from datadesk.core.checks.run import CheckedEdition
 from datadesk.core.context import Parsed, ParsedDocument, RepoSnapshot
-from datadesk.core.panel.cells import before_the_panel, scanned_cells
+from datadesk.core.panel.cells import before_the_panel, calls_of, scanned_cells
 from datadesk.core.panel.page import OtherFigure, PageEdition, batch_page, other_figures
 from datadesk.core.panel.reads import MODELS, CellName, Reader
 from datadesk.core.panel.rule import Decided, other_reports
@@ -72,6 +76,10 @@ def reports_in_the_fixtures(edition: CheckedEdition) -> Reports:
     return other_reports(unread_checked(2), notes, frozenset(numbers_of(edition)))
 
 
+def of_fy2008_q2(editions: Iterable[CheckedEdition]) -> list[CheckedEdition]:
+    return [each for each in of_the_batches(editions) if each.version.edition.id() == Q2]
+
+
 def with_table(edition: CheckedEdition, table: Table) -> CheckedEdition:
     (document,) = edition.parsed
     assert isinstance(document.result, Parsed)
@@ -95,7 +103,7 @@ def agree(edition: CheckedEdition, reports: Reports) -> dict[tuple[str, str], De
 
 @pytest.mark.parametrize(("name", "count"), PAIRS.items())
 def test_two_rows_with_their_names_swapped_fail_that_comparison(name: str, count: int) -> None:
-    (own,) = (each for each in of_the_batches(unread_checked(2)) if each.dataset == name)
+    (own,) = (each for each in of_fy2008_q2(unread_checked(2)) if each.dataset == name)
     ((table,),) = (document.tables for document in own.parsed)
     reports = reports_in_the_fixtures(own)
     witnessed = agree(own, reports)
@@ -120,7 +128,7 @@ def test_two_rows_with_their_names_swapped_fail_that_comparison(name: str, count
 
 @pytest.mark.parametrize("name", PAIRS)
 def test_two_columns_with_their_names_swapped_fail_that_comparison(name: str) -> None:
-    (own,) = (each for each in of_the_batches(unread_checked(2)) if each.dataset == name)
+    (own,) = (each for each in of_fy2008_q2(unread_checked(2)) if each.dataset == name)
     ((table,),) = (document.tables for document in own.parsed)
     reports = reports_in_the_fixtures(own)
     names = [column.name for column in table.columns]
@@ -158,7 +166,7 @@ def test_the_page_of_a_made_up_batch_counts_its_decisions(tmp_path: Path) -> Non
     decided = own.decided.decisions
     grades = Counter(each.grade if isinstance(each, Decided) else None for each in decided)
     counted = [grades[grade] for grade in (*Grade, None)]
-    held = [each for each in batch_cells() if each.batch > 1 and each.cell.name.table == O2]
+    held = [each for each in (*batch(2), *batch(3)) if each.cell.name.table == O2]
     kept = len(held) - len(decided)
     line = f"| `{O2}` | `qcmr:2007-12-31:none` | "
     assert line + " | ".join(map(str, (*counted, kept, 0))) + " |" in page.splitlines()
@@ -190,7 +198,8 @@ def test_the_page_of_a_made_up_batch_counts_its_decisions(tmp_path: Path) -> Non
 def test_the_page_names_each_call_that_another_model_answered(tmp_path: Path) -> None:
     calls = load_calls((PANEL / CALLS).read_text(encoding="utf-8"))
     assert isinstance(calls, tuple)
-    last = max(call.batch for call in calls)
+    score = [each.cell for each in score_cells()]
+    last = max(call.number for call in calls_of(score, batch_cells(), 3, 2))
     planted = [
         replace(call, model="gpt-6.1-sol")
         if (call.reader, call.run, call.batch) == (Reader.SOL, 2, last)
@@ -267,8 +276,9 @@ def test_page_writes_and_returns_what_the_checkout_holds(
 
     monkeypatch.setattr(run_batch, "run_parse", parsed)
     shutil.copytree(PANEL, tmp_path / PANEL_PATH)
+    put_the_earlier_lines_in(tmp_path)
     page = page_command(NO_STORE, repo(), tmp_path)
-    held = load_other_figures((PANEL / OTHER_FIGURES).read_text(encoding="utf-8"))
+    held = load_other_figures(earlier_lines(OTHER_FIGURES))
     assert isinstance(held, tuple), held
     in_the_fixtures = [
         replace(each, others=tuple(one for one in each.others if one[0] in O3_FIXTURES))
@@ -294,7 +304,7 @@ def test_the_figures_of_fy2008_q2_are_the_ones_that_other_reports_print() -> Non
     left = piece_repo(before_the_panel(repo(), batch_cells(), 4), drawn)
     fixtures = checked_in(reparsed(fixture_documents(), repo(), left), left)
     every = (*(each for each in fixtures if each.dataset != O3), *held_o3_checked())
-    own = of_the_batches(every)
+    own = of_fy2008_q2(every)
     names = frozenset(name for edition in own for name in numbers_of(edition))
     reports = other_reports(every, notes(), names)
     figures = [figure for edition in own for figure in other_figures(edition, reports)]

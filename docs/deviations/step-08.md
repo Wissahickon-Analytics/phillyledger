@@ -2349,6 +2349,15 @@ thresholds and the numbered clauses of section 16.6 are as they were.
 232. **The records of the two reports of 2007 declare no page**, so every dataset of theirs stops on
      `table_not_found`, and their word source is an `unused_record`. Piece 5b declares the pages.
 
+233. **Batch 4 is 862 cells, and the plan estimated 270 to 416.** 611 are the rule's. 236 are sure
+     numbers that nine failing sums read. Seven of the nine are off by 1 or 2, and four add up every
+     department, so one of those brings in a whole column. 15 more are sure numbers of Table O-3 that
+     every other report contradicts. The plan names the numbers of a failing sum alone. The draw also
+     takes those 15, as batch 2 did, and the owner may leave them out. None of the 862 is there only
+     because OCR read no decimal point: the four cash numbers without one are all under the floor, so
+     `test_a_cash_number_with_no_point_is_drawn` raises their confidence. The scan of page 86 of the
+     December report shows no point in those four, nor in two more cells of the batch. Section 16.6.
+
 ### The proposed corrections, and the null readings that name a number
 
 Pull requests 112 and 113 propose 51 values. Each of the 51 cells held a null reading at
