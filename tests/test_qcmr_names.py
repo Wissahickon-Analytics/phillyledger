@@ -25,9 +25,7 @@ from packages.datadesk.tests.fixtures.p1 import ALL_RUNS
 from packages.datadesk.tests.fixtures.scans import RUNS as SCANS
 from pyarrow import BufferReader
 from tests.test_fy2007_pages import (
-    DECEMBER,
     PAGES,
-    SEPTEMBER,
     checked_fy2007,
     read_as_the_run_does,
 )
@@ -1496,7 +1494,6 @@ DATASETS = frozenset(DATASET_OF.values())
 FY2007_Q3 = "qcmr:2007-03-31:none"
 FY2008_Q1, FY2008_Q2 = "qcmr:2007-09-30:none", "qcmr:2007-12-31:none"
 BLOCKED = frozenset({(OBLIGATIONS, FY2008_Q1)})
-HELD_OF_2006 = frozenset({(OBLIGATIONS, SEPTEMBER), (PERSONAL_SERVICES, DECEMBER)})
 
 
 def in_fixtures(key: Key) -> bool:
@@ -1766,7 +1763,7 @@ def test_every_cell_of_the_three_tables_matches_the_old_release() -> None:
         fixture_rules(),
         coverage(O3_COMPARED),
     )
-    assert sides.blocked == BLOCKED | HELD_OF_2006
+    assert sides.blocked == BLOCKED
 
 
 TEXT_EDITION = "qcmr:2016-09-30:none"
@@ -2494,7 +2491,7 @@ def test_every_held_edition_of_table_o3_matches_the_old_release() -> None:
         [rule for rule in rule_lines() if rule.table == PERSONAL_SERVICES],
         {PERSONAL_SERVICES: every},
     )
-    assert blocked == {gate for gate in BLOCKED | HELD_OF_2006 if gate[0] == PERSONAL_SERVICES}
+    assert blocked == {gate for gate in BLOCKED if gate[0] == PERSONAL_SERVICES}
     pages = pages_of(documents)
     named = {rule.id: rule for rule in rule_lines() if rule.table == PERSONAL_SERVICES}
     crops = [crop for crop in crop_lines(RULE_CROPS, RULE_CROP_HEADER) if crop["id"] in named]

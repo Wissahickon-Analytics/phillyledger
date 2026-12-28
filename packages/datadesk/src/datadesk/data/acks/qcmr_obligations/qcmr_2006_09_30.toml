@@ -1,0 +1,130 @@
+[[acknowledgment]]
+id = "qcmr-obligations-fy2007-q1-departments-add-up-total-general-fund-ytd-target"
+kind = "source_arithmetic"
+reason = "On page 22, departments_add_up of line=total_general_fund in ytd_target leaves a residual of -2. The two blind reads of gpt-6.3-astra gave 67 of its 71 operands as held. They did not both give ytd_target of dept=phl_dept_labor_mayors_office_of, ytd_target of dept=phl_dept_office_of_homeless_services, ytd_target of dept=phl_dept_public_property_space_rentals and ytd_target of dept=phl_dept_records, which both blind reads of gpt-6.2-sol, both of claude-opus-5-6 and OCR gave as held. The reads are in calls 79, 80, 81, 83, 84, 85, 86, 87, 88, 91, 92, 93, 95, 96, 97, 99, 100, 101, 102, 103, 104, 105, 107, 108, 109, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 124 and 125 of run 1 and calls 79, 80, 81, 82, 83, 84, 85, 86, 88, 90, 91, 92, 93, 95, 96, 98, 99, 100, 101, 102, 103, 104, 105, 107, 109, 110, 111, 112, 114, 115, 116, 117, 118, 119, 120, 121 and 125 of run 2 of docs/evidence/panel/runs.tsv, and no operand has a panel record."
+reviewed_by = "datadesk panel sums"
+reviewed_on = 2026-12-28
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "0982cbda9888f79abd22049590eef307fa39cba8606cfe710a9cfeee55e559ab"
+  check = "departments_add_up"
+  table = "qcmr_obligations"
+  row = "line=total_general_fund"
+  column = "ytd_target"
+  residual = "-2"
+  page = 22
+  operands = [
+    ["qcmr_obligations", "line=total_general_fund", "ytd_target", "1740029565"],
+    ["qcmr_obligations", "dept=phl_dept_art_museum", "ytd_target", "2250000"],
+    ["qcmr_obligations", "dept=phl_dept_atwater_kent_museum", "ytd_target", "72000"],
+    ["qcmr_obligations", "dept=phl_dept_auditing_city_controllers_office", "ytd_target", "2051064"],
+    ["qcmr_obligations", "dept=phl_dept_board_of_revision_of_taxes", "ytd_target", "1990930"],
+    ["qcmr_obligations", "dept=phl_dept_camp_william_penn", "ytd_target", "170155"],
+    ["qcmr_obligations", "dept=phl_dept_capital_program_office", "ytd_target", "925339"],
+    ["qcmr_obligations", "dept=phl_dept_city_commissioners_election_board", "ytd_target", "3601544"],
+    ["qcmr_obligations", "dept=phl_dept_city_council", "ytd_target", "3697562"],
+    ["qcmr_obligations", "dept=phl_dept_city_planning_commission", "ytd_target", "782282"],
+    ["qcmr_obligations", "dept=phl_dept_city_treasurer", "ytd_target", "155722"],
+    ["qcmr_obligations", "dept=phl_dept_civic_center", "ytd_target", "0"],
+    ["qcmr_obligations", "dept=phl_dept_civil_service_commission", "ytd_target", "54160"],
+    ["qcmr_obligations", "dept=phl_dept_clerk_of_quarter_sessions", "ytd_target", "1110570"],
+    ["qcmr_obligations", "dept=phl_dept_commerce_convention_center_subsidy", "ytd_target", "31199538"],
+    ["qcmr_obligations", "dept=phl_dept_commerce_economic_stimulus", "ytd_target", "6000000"],
+    ["qcmr_obligations", "dept=phl_dept_district_attorney", "ytd_target", "7363709"],
+    ["qcmr_obligations", "dept=phl_dept_fairmount_park", "ytd_target", "4290318"],
+    ["qcmr_obligations", "dept=phl_dept_finance", "ytd_target", "9108574"],
+    ["qcmr_obligations", "dept=phl_dept_finance_community_college_subsidy", "ytd_target", "11733962"],
+    ["qcmr_obligations", "dept=phl_dept_finance_employee_benefits", "ytd_target", "458912017"],
+    ["qcmr_obligations", "dept=phl_dept_finance_hero_scholarship_awards", "ytd_target", "24000"],
+    ["qcmr_obligations", "dept=phl_dept_finance_refunds", "ytd_target", "112500"],
+    ["qcmr_obligations", "dept=phl_dept_finance_school_district_contribution", "ytd_target", "0"],
+    ["qcmr_obligations", "dept=phl_dept_finance_witness_fees", "ytd_target", "42880"],
+    ["qcmr_obligations", "dept=phl_dept_fire", "ytd_target", "47746122"],
+    ["qcmr_obligations", "dept=phl_dept_first_judicial_district", "ytd_target", "26447355"],
+    ["qcmr_obligations", "dept=phl_dept_fleet_management", "ytd_target", "15392944"],
+    ["qcmr_obligations", "dept=phl_dept_fleet_vehicle_lease_purchase", "ytd_target", "7895829"],
+    ["qcmr_obligations", "dept=phl_dept_free_library", "ytd_target", "9340036"],
+    ["qcmr_obligations", "dept=phl_dept_historical_commission", "ytd_target", "69660"],
+    ["qcmr_obligations", "dept=phl_dept_human_relations_commission", "ytd_target", "500043"],
+    ["qcmr_obligations", "dept=phl_dept_human_services", "ytd_target", "442330424"],
+    ["qcmr_obligations", "dept=phl_dept_l_and_i_board_of_building_standards", "ytd_target", "21647"],
+    ["qcmr_obligations", "dept=phl_dept_l_and_i_board_of_l_and_i_review", "ytd_target", "46487"],
+    ["qcmr_obligations", "dept=phl_dept_l_and_i_zoning_board_of_adjustment", "ytd_target", "107873"],
+    ["qcmr_obligations", "dept=phl_dept_labor_mayors_office_of", "ytd_target", "160621"],
+    ["qcmr_obligations", "dept=phl_dept_law", "ytd_target", "5615748"],
+    ["qcmr_obligations", "dept=phl_dept_licenses_and_inspections", "ytd_target", "6710394"],
+    ["qcmr_obligations", "dept=phl_dept_licenses_and_inspections_demolition", "ytd_target", "2285000"],
+    ["qcmr_obligations", "dept=phl_dept_managing_director_legal_services", "ytd_target", "34271597"],
+    ["qcmr_obligations", "dept=phl_dept_managing_directors_office", "ytd_target", "5079746"],
+    ["qcmr_obligations", "dept=phl_dept_mayors_office", "ytd_target", "1153911"],
+    ["qcmr_obligations", "dept=phl_dept_mayors_office_of_community_empowerment_and_oppo", "ytd_target", "0"],
+    ["qcmr_obligations", "dept=phl_dept_mayors_office_scholarships", "ytd_target", "0"],
+    ["qcmr_obligations", "dept=phl_dept_mural_arts_program", "ytd_target", "387933"],
+    ["qcmr_obligations", "dept=phl_dept_office_of_behavioral_health_and_intellectual_dis", "ytd_target", "12436811"],
+    ["qcmr_obligations", "dept=phl_dept_office_of_homeless_services", "ytd_target", "22387994"],
+    ["qcmr_obligations", "dept=phl_dept_office_of_housing_and_community_development", "ytd_target", "1117256"],
+    ["qcmr_obligations", "dept=phl_dept_office_of_human_resources", "ytd_target", "1393030"],
+    ["qcmr_obligations", "dept=phl_dept_office_of_innovation_and_technology", "ytd_target", "4728440"],
+    ["qcmr_obligations", "dept=phl_dept_police", "ytd_target", "114242563"],
+    ["qcmr_obligations", "dept=phl_dept_prisons", "ytd_target", "102487214"],
+    ["qcmr_obligations", "dept=phl_dept_procurement", "ytd_target", "1260953"],
+    ["qcmr_obligations", "dept=phl_dept_public_health", "ytd_target", "70033260"],
+    ["qcmr_obligations", "dept=phl_dept_public_property", "ytd_target", "22330082"],
+    ["qcmr_obligations", "dept=phl_dept_public_property_septa_subsidy", "ytd_target", "15065750"],
+    ["qcmr_obligations", "dept=phl_dept_public_property_space_rentals", "ytd_target", "15329160"],
+    ["qcmr_obligations", "dept=phl_dept_public_property_telecommunications", "ytd_target", "12390723"],
+    ["qcmr_obligations", "dept=phl_dept_public_property_utilities", "ytd_target", "30620000"],
+    ["qcmr_obligations", "dept=phl_dept_records", "ytd_target", "4156310"],
+    ["qcmr_obligations", "dept=phl_dept_recreation", "ytd_target", "12756466"],
+    ["qcmr_obligations", "dept=phl_dept_register_of_wills", "ytd_target", "782576"],
+    ["qcmr_obligations", "dept=phl_dept_revenue", "ytd_target", "4819268"],
+    ["qcmr_obligations", "dept=phl_dept_sheriff", "ytd_target", "3017512"],
+    ["qcmr_obligations", "dept=phl_dept_sinking_fund_commission", "ytd_target", "55099815"],
+    ["qcmr_obligations", "dept=phl_dept_streets", "ytd_target", "14436181"],
+    ["qcmr_obligations", "dept=phl_dept_streets_sanitation", "ytd_target", "58448460"],
+    ["qcmr_obligations", "dept=phl_finance_indemnities", "ytd_target", "6027340"],
+    ["qcmr_obligations", "dept=phl_finance_pgw_rental_reimbursement", "ytd_target", "0"],
+    ["qcmr_obligations", "dept=phl_group_city_representative_commerce", "ytd_target", "3450207"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-obligations-fy2007-q1-ytd-variance-phl-dept-managing-directors-office-ytd-variance"
+kind = "source_arithmetic"
+reason = "On page 22, ytd_variance of dept=phl_dept_managing_directors_office in ytd_variance leaves a residual of -1. The two blind reads of gpt-6.3-astra gave each of its 3 operands as held, in calls 80 and 88 of run 1 and calls 79, 94 and 116 of run 2 of docs/evidence/panel/runs.tsv, and none has a panel record."
+reviewed_by = "datadesk panel sums"
+reviewed_on = 2026-12-28
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "0982cbda9888f79abd22049590eef307fa39cba8606cfe710a9cfeee55e559ab"
+  check = "ytd_variance"
+  table = "qcmr_obligations"
+  row = "dept=phl_dept_managing_directors_office"
+  column = "ytd_variance"
+  residual = "-1"
+  page = 22
+  operands = [
+    ["qcmr_obligations", "dept=phl_dept_managing_directors_office", "ytd_variance", "-673393"],
+    ["qcmr_obligations", "dept=phl_dept_managing_directors_office", "ytd_actual", "5753138"],
+    ["qcmr_obligations", "dept=phl_dept_managing_directors_office", "ytd_target", "5079746"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-obligations-fy2007-q1-ytd-variance-phl-finance-indemnities-ytd-variance"
+kind = "source_arithmetic"
+reason = "On page 22, ytd_variance of dept=phl_finance_indemnities in ytd_variance leaves a residual of -1. The two blind reads of gpt-6.3-astra gave 2 of its 3 operands as held. They did not both give ytd_actual of dept=phl_finance_indemnities, which both blind reads of gpt-6.2-sol, both of claude-opus-5-6 and OCR gave as held. The reads are in calls 119, 120 and 121 of run 1 and calls 80, 101 and 118 of run 2 of docs/evidence/panel/runs.tsv, and no operand has a panel record."
+reviewed_by = "datadesk panel sums"
+reviewed_on = 2026-12-28
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "0982cbda9888f79abd22049590eef307fa39cba8606cfe710a9cfeee55e559ab"
+  check = "ytd_variance"
+  table = "qcmr_obligations"
+  row = "dept=phl_finance_indemnities"
+  column = "ytd_variance"
+  residual = "-1"
+  page = 22
+  operands = [
+    ["qcmr_obligations", "dept=phl_finance_indemnities", "ytd_variance", "-2774585"],
+    ["qcmr_obligations", "dept=phl_finance_indemnities", "ytd_actual", "8801924"],
+    ["qcmr_obligations", "dept=phl_finance_indemnities", "ytd_target", "6027340"],
+  ]

@@ -144,36 +144,37 @@ OF_FY2008_Q2 = frozenset(
         "ytd-variance-total-general-fund-positions-ytd-variance",
     )
 )
-OF_SEPTEMBER = frozenset(
-    {
+OF_2006 = {
+    SEPTEMBER: {
+        "qcmr-obligations-fy2007-q1-departments-add-up-total-general-fund-ytd-target",
+        "qcmr-obligations-fy2007-q1-ytd-variance-phl-dept-managing-directors-office-ytd-variance",
+        "qcmr-obligations-fy2007-q1-ytd-variance-phl-finance-indemnities-ytd-variance",
         "qcmr-personal-services-fy2007-q1-departments-add-up-total-general-fund-class-100"
         "-ytd-variance",
         "qcmr-personal-services-fy2007-q1-projection-vs-target-general-support-overtime"
         "-phl-dept-streets-projection-vs-target",
         "qcmr-personal-services-fy2007-q1-ytd-variance-class-100-phl-dept-managing-directors-office"
         "-ytd-variance",
-    }
-)
-# The sums that hold a table of 2006, and the acknowledgments that the command prints for such a
-# table, which stay out of data/acks until those sums are settled.
-HOLDS_OF_2006 = (
-    "holds qcmr_obligations qcmr:2006-09-30:none: departments_add_up of line=total_general_fund in"
-    " ytd_target: ",
-    "holds qcmr_obligations qcmr:2006-09-30:none: ytd_variance of dept=phl_finance_indemnities in"
-    " ytd_variance: ",
-    "holds qcmr_personal_services qcmr:2006-12-31:none: departments_add_up of"
-    " line=total_general_fund|metric=class_100 in ytd_variance: ",
-)
-WAIT_FOR_THEIR_TABLE = {
-    "qcmr_obligations/qcmr_2006_09_30.toml": (
-        "qcmr-obligations-fy2007-q1-ytd-variance-phl-dept-managing-directors-office-ytd-variance",
-    ),
-    "qcmr_personal_services/qcmr_2006_12_31.toml": (
+    },
+    DECEMBER: {
         "qcmr-personal-services-fy2007-q2-departments-add-up-total-general-fund-class-100"
         "-ytd-target",
+        "qcmr-personal-services-fy2007-q2-departments-add-up-total-general-fund-class-100"
+        "-ytd-variance",
         "qcmr-personal-services-fy2007-q2-projection-vs-target-general-support-overtime"
         "-phl-dept-streets-projection-vs-target",
-    ),
+    },
+}
+MISREAD_BY_ASTRA = {
+    (SEPTEMBER, "ytd_target", "dept=phl_dept_labor_mayors_office_of"): "160621",
+    (SEPTEMBER, "ytd_target", "dept=phl_dept_office_of_homeless_services"): "22387994",
+    (SEPTEMBER, "ytd_target", "dept=phl_dept_public_property_space_rentals"): "15329160",
+    (SEPTEMBER, "ytd_target", "dept=phl_dept_records"): "4156310",
+    (SEPTEMBER, "ytd_actual", "dept=phl_finance_indemnities"): "8801924",
+    (
+        *(DECEMBER, "ytd_variance"),
+        "metric=class_100|section=phl_group_city_representative_commerce",
+    ): "208160",
 }
 
 
@@ -267,7 +268,7 @@ def written_by_the_command() -> list[Acknowledgment]:
         reports.setdefault(ack.expects[0].key.doc_sha256, set()).add(ack.id)
     assert reports == {
         ZONING.doc_sha256: OF_FY2008_Q2,
-        versions()[SEPTEMBER].sha256: OF_SEPTEMBER,
+        **{versions()[edition].sha256: ids for edition, ids in OF_2006.items()},
     }
     return held
 
@@ -322,28 +323,41 @@ def number_read(text: str) -> Decimal:
     return -number if text.startswith("(") else number
 
 
-def test_each_acknowledgment_of_2006_has_every_operand_read_twice_as_held() -> None:
-    text = (PANEL / READS[Reader.ASTRA]).read_text(encoding="utf-8")
-    reads = load_reads(Reader.ASTRA, text, None)
-    assert isinstance(reads, tuple), reads
-    read = {(each.cell, each.run): each.text for each in reads}
+def gives(texts: Iterable[str], value: str) -> bool:
+    return all("[" not in text and number_read(text) == Decimal(value) for text in texts)
+
+
+def test_each_acknowledgment_of_2006_has_every_operand_read_as_held() -> None:
+    read: dict[tuple[CellName, Reader], list[str]] = {}
+    for reader in Reader:
+        lines = load_reads(reader, (PANEL / READS[reader]).read_text(encoding="utf-8"), None)
+        assert isinstance(lines, tuple), lines
+        for each in lines:
+            read.setdefault((each.cell, reader), []).append(each.text)
+    drawn = {each.cell.name: each.cell for each in (*batch(4), *batch(5))}
     records = [each for each in readings_of(repo()) if isinstance(each, PanelReading)]
     ruled = {
-        each.cell.name
-        for each in (*batch(4), *batch(5))
-        if any(record_reads(record, each.cell) for record in records)
+        name for name, cell in drawn.items() if any(record_reads(each, cell) for each in records)
     }
     assert len(ruled) == 611
-    acks = [ack for ack in written_by_the_command() if ack.id in OF_SEPTEMBER]
-    assert len(acks) == 3
+    editions = {versions()[edition].sha256: edition for edition in OF_2006}
+    acks = [ack for ack in written_by_the_command() if ack.expects[0].key.doc_sha256 in editions]
+    assert len(acks) == 9
+    misread = {}
     for ack in acks:
         assert ack.kind is AckKind.SOURCE_ARITHMETIC
         for expected in ack.expects:
             for table, row, column, value in expected.operands:
                 name = CellName(expected.key.doc_sha256, table, row, column)
                 assert name not in ruled, name
-                twice = [number_read(read[name, run]) for run in RUNS]
-                assert twice == [Decimal(value)] * 2, name
+                twice = {reader: read[name, reader] for reader in Reader}
+                assert {len(texts) for texts in twice.values()} == {len(RUNS)}
+                if gives(twice.pop(Reader.ASTRA), value):
+                    continue
+                assert gives((*twice[Reader.SOL], *twice[Reader.OPUS], drawn[name].seen), value)
+                assert f"{column} of {row}" in ack.reason
+                misread[editions[name.doc_sha256], column, row] = value
+    assert misread == MISREAD_BY_ASTRA
 
 
 def test_each_open_sum_of_a_made_up_batch_that_reads_an_uncertain_cell_takes_a_record() -> None:
@@ -381,7 +395,7 @@ def test_the_acknowledgments_files_of_the_batch_are_rebuilt_from_its_records_and
         )
         for each in of_the_batches((*fixture_checked(), *checked_fy2007()))
     ]
-    held, built, holds = {}, {}, []
+    held, built = {}, {}
     for each, sums in zip(editions, open_sums_of(PANEL, repo(), editions), strict=True):
         name = f"{each.dataset}/{each.version.edition.stem()}.toml"
         if (path := REPO / ACKS_PATH / name).exists():
@@ -389,10 +403,7 @@ def test_the_acknowledgments_files_of_the_batch_are_rebuilt_from_its_records_and
         if acks := [own.acknowledgment for own in sums if not isinstance(own, Holds)]:
             built[name] = render_acks(acks)
         if each.version.edition.id() in PAGES:
-            holds += [own.failure.key for own in sums if isinstance(own, Holds)]
-    assert len(holds) == len(HOLDS_OF_2006)
-    waiting = {name: built.pop(name) for name in WAIT_FOR_THEIR_TABLE}
-    assert {name: ids_of(text) for name, text in waiting.items()} == WAIT_FOR_THEIR_TABLE
+            assert not [own for own in sums if isinstance(own, Holds)], name
     assert {name: text for name, text in held.items() if text} == built
     ids = {each for text in held.values() for each in ids_of(text)}
     assert ids >= OF_FY2008_Q2
@@ -694,15 +705,9 @@ def test_acks_of_2006_are_what_sums_prints(tmp_path: Path) -> None:
     )
     copytree(PANEL, tmp_path / PANEL_PATH)
     lines = sums_command(held_deps(), unacknowledged, tmp_path, tmp_path / "logs", tmp_path)
-    holds = [line for line in lines if line.startswith("holds ")]
-    for line, held in zip(holds, HOLDS_OF_2006, strict=True):
-        assert line.startswith(held)
-    printed = dict(
-        line.removeprefix("# ").split("\n", 1) for line in lines if line.startswith("# ")
-    )
-    assert len(printed) + len(holds) == len(lines)
-    waiting = {name: ids_of(printed.pop(name)) for name in WAIT_FOR_THEIR_TABLE}
-    assert waiting == WAIT_FOR_THEIR_TABLE
+    assert all(line.startswith("# ") for line in lines), lines
+    printed = dict(line.removeprefix("# ").split("\n", 1) for line in lines)
+    assert len(printed) == len(lines) == 3
     assert printed == {
         f"{file.dataset}/{file.stem}.toml": (
             REPO / ACKS_PATH / file.dataset / f"{file.stem}.toml"
