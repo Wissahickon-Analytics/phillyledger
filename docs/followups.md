@@ -1535,3 +1535,11 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     Table O-2 of FY2008 Q1. Since pull request 132 bound its rows, four checks under Human Services
     fail, the ones that `tests/test_obligations_checks.py` pins in CI. The table is unpublished
     (decision 59), so no value depends on it. The test needs a decision, and this piece left it.
+  - A font whose `ToUnicode` is the name `Identity-H` and not a map reads each code as the character
+    of that number. `datadesk glyphs` still lists its printed codes as unnamed, since the font has no
+    entries. A file built for the check showed it, and no published value depends on it.
+  - A composite glyph whose instructions end early still takes a name. `_parts` of `core/glyphs.py`
+    checks each part and stops before the instructions that the last part may declare. A wrong name
+    takes two files that are cut in the same place, and the report has no such glyph.
+  - `datadesk glyphs` does not list a printed code whose own map gives an empty text or `(cid:N)`. It
+    lists a code that the map lacks. The report has no such entry.
