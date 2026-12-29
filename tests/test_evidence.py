@@ -105,7 +105,17 @@ RETIRED_COMPARISON = (
     "source_disagreement",
     "words_audit",
     "compare: SourceKind",
+    "compare : SourceKind",
     "compare=",
+    ".compare",
+    "`compare`",
+    "compared source",
+    "compared to itself",
+    "where a record asks",
+    "source disagreement asks",
+    "other source's token",
+    "comparison word keys",
+    "source comparison (20)",
 )
 VAL_DOSSIER = REPO / "docs" / "evidence" / "dossiers" / "VAL.md"
 SECTION = "#### 3.2.1 Acceptance inputs for the new lexer"
