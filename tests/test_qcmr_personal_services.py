@@ -149,7 +149,8 @@ NOTES_FY2026_Q3 = {
 }
 FOOTER = "Note: The material in this report is preliminary"
 # The labels of the three metrics: the one every edition prints, then Textract's misreadings of
-# it on the scans of FY2007 Q4, FY2008 Q2 and FY2014 Q2 (ENT-Q06), which OCR_LINE_LABELS dates.
+# it on the scans of FY2007 Q3 and Q4, FY2008 Q2 and FY2014 Q2 (ENT-Q06), which OCR_LINE_LABELS
+# dates.
 METRIC_LABELS = (
     (
         "Full-Time Positions",
@@ -1095,7 +1096,11 @@ OCR_LINE_LABELS = {
     },
     RELARDATION: {"2007-06-30": [33]},
     "Fuß-Time Positions": {"2007-12-31": [22, 23, 26, 27, 28, 29, 30]},
-    "Full-Timo Positions": {"2007-12-31": [22, 23, 26]},
+    "Full-Timo Positions": {
+        "2007-03-31": [31, 32],
+        "2007-06-30": [26, 30, 31, 33, 35],
+        "2007-12-31": [22, 23, 26],
+    },
     "Ful-Time Positions": {"2007-12-31": [27]},
     "Fuß-Tlme Positions": {"2007-12-31": [32]},
     "Class 100 Total Obilg./Approp.": {"2007-12-31": [27]},

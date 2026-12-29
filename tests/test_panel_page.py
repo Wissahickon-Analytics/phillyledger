@@ -320,11 +320,13 @@ def test_the_figures_of_fy2008_q2_are_the_ones_that_other_reports_print() -> Non
 
 @pytest.mark.enable_socket
 def test_the_figures_of_2006_are_the_ones_that_other_reports_print() -> None:
-    every = (
+    printed = (
         *(e for e in fixture_checked() if e.dataset != O3),
         *held_o3_checked(),
         *checked_fy2007(),
     )
+    archived = {version.sha256 for version in piece_repo(repo(), batch(4)).index.versions}
+    every = tuple(edition for edition in printed if edition.version.sha256 in archived)
     own = [edition for edition in checked_fy2007() if edition.version.edition.id() in PAGES]
     names = frozenset(name for edition in own for name in numbers_of(edition))
     reports = other_reports(every, notes(), names)

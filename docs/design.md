@@ -6059,9 +6059,10 @@ or `Current` chooses and whose target needs it. The sideways page number, which 
 `-20-` or `I`, is a line prefix. Through FY2013 Sanitation prints as a department of its own and
 Streets as the sum of five divisions in italics, `BREAKDOWN` lines under Streets, and
 `(See footnote above)` under a division's Overtime row is a note. FY2008 Q4, FY2009 Q4 and
-FY2010 Q4 print the in-year form. Each scan's words bind its rows. Textract's misreadings of the metric labels
-on FY2007 Q4, FY2008 Q2 and FY2014 Q2, such as `Fuß-Time Positions` and `Overlime`, are labels of
-every block, and its `Hith.` for `Hlth.` in 20 scans is an edition label (section 5.1, ENT-Q06).
+FY2010 Q4 print the in-year form. Each scan's words bind its rows. Textract's misreadings of the
+metric labels on FY2007 Q3 and Q4, FY2008 Q2 and FY2014 Q2, such as `Fuß-Time Positions` and
+`Overlime`, are labels of every block, and its `Hith.` for `Hlth.` in 20 scans is an edition label
+(section 5.1, ENT-Q06).
 A title that OCR reads `SEPTEMBER 30. 2007`, with a point for the comma after the day, prints
 the period end (QOBL-Q04). On page 36 FY2013 Q1 prints the Non-Rep/Exempt Compensation Package
 above TOTAL GENERAL FUND, as a block of its heading and Class 100 Total alone. It is a section of

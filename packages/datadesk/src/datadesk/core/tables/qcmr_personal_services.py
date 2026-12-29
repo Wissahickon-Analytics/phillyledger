@@ -157,9 +157,9 @@ _MEANINGS: tuple[tuple[str, Meaning], ...] = (
     ("projection_vs_target", Derived(How.DIFFERENCE, of=("target", "projection"))),
 )
 # QOBL-Q12: the metric rows of a block, in print order, each with its key part and
-# its labels. ENT-Q06: Textract misreads them on the scans of FY2007 Q4, FY2008 Q2 and FY2014 Q2,
-# which print each one as the text editions do, and each misreading after the first label holds in
-# the words of those three files alone.
+# its labels. ENT-Q06: Textract misreads them on the scans of FY2007 Q3 and Q4, FY2008 Q2 and
+# FY2014 Q2, which print each one as the text editions do, and each misreading after the first label
+# holds in the words of those four files alone.
 _METRICS = (
     (
         "positions",

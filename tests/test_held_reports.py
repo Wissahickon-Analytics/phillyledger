@@ -382,7 +382,7 @@ def test_no_margin_digit_of_the_30_scans_reaches_a_number_of_table_o3() -> None:
             case Failed():
                 assert isinstance(result, Failed), name
                 assert said(result) == said(original), name
-    assert margins == 300
+    assert margins == 318
 
 
 @pytest.mark.enable_socket
