@@ -18,7 +18,7 @@ from packages.datadesk.tests.core.test_release_plan import (
 )
 from packages.datadesk.tests.shell.fakes import DictCache, DictStore, FakePdf
 from packages.datadesk.tests.shell.test_release_command import RELEASE
-from tests.test_fy2007_pages import DECEMBER, JUNE, MARCH, PAGES, SEPTEMBER, TABLES
+from tests.test_fy2007_pages import DECEMBER, JUNE, MARCH, SEPTEMBER, TABLES
 from tests.test_panel_reads import (
     FIRST_BATCH,
     FY2008,
@@ -26,7 +26,6 @@ from tests.test_panel_reads import (
     batch,
     batch_cells,
     cells_of_the_first_batch,
-    checked_in,
     documents_of_2006,
     documents_of_2007,
     first_batch,
@@ -862,10 +861,14 @@ def test_fy2007_records_are_what_decide_prints() -> None:
     assert_the_files_end_with(printed, {MARCH: 883, JUNE: 1_481})
 
 
-def test_batch_5_is_the_second_pass() -> None:
-    before = unread_repo(4)
-    blocks = rule_s_records(4).split("\n\n")
-    own = {versions()[each].edition.stem(): versions()[each].sha256 for each in PAGES}
+def assert_the_next_batch_is_the_second_pass(first: int, records: int) -> None:
+    before = unread_repo(first)
+    blocks = rule_s_records(first).split("\n\n")
+    own = {
+        version.edition.stem(): version.sha256
+        for version in versions().values()
+        if any(version.sha256 in block for block in blocks)
+    }
     texts = [
         (f"{stem}.toml", "\n\n".join(block for block in blocks if sha in block))
         for stem, sha in own.items()
@@ -878,21 +881,31 @@ def test_batch_5_is_the_second_pass() -> None:
         for file in before.records.files
     )
     after = replace(before, records=RepoRecords(files))
-    assert len(readings_of(after)) == len(readings_of(before)) + 611
+    assert len(readings_of(after)) == len(readings_of(before)) + records
     score = frozenset(each.cell.name for each in score_cells())
-    drawn = frozenset(each.cell.name for each in batch_cells() if each.batch < 5)
+    drawn = frozenset(each.cell.name for each in batch_cells() if each.batch <= first)
+    documents = reparsed(DOCUMENTS_OF[first](), repo(), after)
     found = [
-        BatchCell(5, kind, cell, None, ())
-        for edition in checked_in(reparsed(documents_of_2006(), repo(), after), after)
+        BatchCell(first + 1, kind, cell, None, ())
+        for edition in check_all(documents, after)
+        if edition.parsed
         for cell, kind in second_pass(
             edition, after.catalog.dataset(edition.dataset), score, drawn
         ).items()
     ]
-    held = [replace(each, before=None, other_reports=()) for each in batch(5)]
+    held = [replace(each, before=None, other_reports=()) for each in batch(first + 1)]
     assert held
     assert sorted(render_batch_cells(found).splitlines()) == sorted(
         render_batch_cells(held).splitlines()
     )
+
+
+def test_batch_5_is_the_second_pass() -> None:
+    assert_the_next_batch_is_the_second_pass(4, 611)
+
+
+def test_batch_7_is_the_second_pass() -> None:
+    assert_the_next_batch_is_the_second_pass(6, 2_364)
 
 
 def test_each_field_of_a_panel_record_is_told_from_the_rule_s(panel_root: Path) -> None:

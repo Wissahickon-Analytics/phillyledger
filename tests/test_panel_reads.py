@@ -146,7 +146,7 @@ AT_THE_FIFTH_BATCH = {
 }
 PINNED = {
     **AT_THE_FIFTH_BATCH,
-    "batch_cells.tsv": "9c38144acfd1000f26cb258f0e16966d9eb741a2cf67033ee2b38608c7483d44",
+    "batch_cells.tsv": "873287c267c7aca8c970a02e971d8a4a239fb122f05b37cdecb3e421494c38bd",
     "reads/astra.tsv": "0fb4a3b72d9cc2e20622573783c55883b71fcd90f63c79dfe216a361ddc5597f",
     "reads/ink.tsv": "0237659db6788587fded278856587064a0914cb74dd214f9745bb4e0e69e36d7",
     "reads/opus.tsv": "777029764e38abf8b75bf60390d17a8893e9f1e2a78e1b9c70dbf2deaf2f43b8",
@@ -210,6 +210,16 @@ SIXTH_BATCH = {
     (JUNE, PERSONAL_SERVICES, BatchKind.DOUBTED): 82,
     (JUNE, P1, BatchKind.RULE): 81,
     (JUNE, P1, BatchKind.DOUBTED): 13,
+}
+SEVENTH_BATCH = {
+    (MARCH, "qcmr_cash", BatchKind.DOUBTED): 5,
+    (MARCH, OBLIGATIONS, BatchKind.DOUBTED): 119,
+    (MARCH, OBLIGATIONS, BatchKind.FREED): 7,
+    (MARCH, PERSONAL_SERVICES, BatchKind.DOUBTED): 49,
+    (MARCH, PERSONAL_SERVICES, BatchKind.FREED): 11,
+    (JUNE, OBLIGATIONS, BatchKind.DOUBTED): 165,
+    (JUNE, OBLIGATIONS, BatchKind.FREED): 22,
+    (JUNE, PERSONAL_SERVICES, BatchKind.FREED): 1,
 }
 WITH_NO_POINT = {
     ("grid=expense|line=contributions_indemnities", "m04"): "13",
@@ -792,6 +802,13 @@ def test_the_sixth_batch_is_the_rule_s_cells_and_the_doubted_of_2007() -> None:
     pinned = {each.cell.name: each.other_reports for each in batch_cells()}
     drawn = drawn_batch_cells(documents_of_2007(), lambda _: pinned, (6,))
     assert drawn.splitlines() == lines_of_the_batches((6,))
+
+
+def test_the_seventh_batch_asks_for_no_cell_that_the_panel_has_read() -> None:
+    assert counts_of(7) == SEVENTH_BATCH
+    read = {each.cell.name for each in batch_cells() if each.batch < 7}
+    read |= {each.cell.name for each in score_cells()}
+    assert read.isdisjoint(each.cell.name for each in batch(7))
 
 
 def test_the_fourth_batch_moves_no_record_of_fy2008_q1() -> None:
