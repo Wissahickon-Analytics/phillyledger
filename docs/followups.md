@@ -1523,3 +1523,10 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
   - "The release" of the same plan says that piece 5b takes `is_canonical` from each row of 2006 that
     a report of 2007 prints again. It does so only where the edition of 2007 passes its gate and is
     released.
+- **What the report of September 30, 2026 leaves** (December 29, 2026, `docs/plans/fy2027-q1.md`).
+  - The withheld record of Table P-1 names one edition and no file. When the City posts the report
+    again, compare its 64 cells of `prior_other` and `prior_total` with June's report, and drop the
+    record when they agree. The report of December 31, 2026 should print the same block, so it needs
+    the same comparison before its release.
+  - `Unassigned` of Table O-2 has an open period from July 1, 2026. FY2026 printed the line in its
+    first two reports alone, so the first report of FY2027 that drops it ends the period.
