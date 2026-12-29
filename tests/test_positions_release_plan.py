@@ -23,11 +23,12 @@ from packages.datadesk.tests.core.test_release_plan import (
 )
 from packages.datadesk.tests.fixtures.p1 import ALL_RUNS, RUNS
 from pyarrow import BufferReader
+from tests.test_fy2007_pages import FY2007, FY2007_BLOCKED, read_as_the_run_does
 from tests.test_positions_checks import (
     ACK_ID,
     FORTY,
     LAST,
-    checked_76,
+    checked_80,
     checked_with,
     finance_133,
     parsed_document,
@@ -273,7 +274,7 @@ def test_a_blank_row_and_a_null_reading_row_pass_the_planner_and_read_back_from_
 
 @cache
 def seventy_six() -> ReleasePlanned:
-    return planned(plan_release(inputs(checked_76().values())))
+    return planned(plan_release(inputs(checked_80().values())))
 
 
 def released_editions() -> list[str]:
@@ -292,11 +293,13 @@ def by_key(rows: Iterable[ReleaseRow]) -> dict[ReleaseKey, ReleaseRow]:
     return {key_of(row): row for row in rows}
 
 
-def test_the_plan_releases_all_76_editions() -> None:
-    checked = checked_76()
-    assert sorted(checked) == sorted(run.edition for run in ALL_RUNS)
-    assert all(len(each.parsed) == 1 and table_in(each.parsed[0]) for each in checked.values())
-    assert [edition for edition, each in checked.items() if not each.gate.passed] == []
+def test_the_plan_releases_76_editions_and_names_the_four_of_fy2007() -> None:
+    checked = checked_80()
+    assert sorted(checked) == [*FY2007, *released_editions()]
+    for edition in released_editions():
+        (parsed,) = checked[edition].parsed
+        assert table_in(parsed)
+    assert [e for e, each in checked.items() if not each.gate.passed] == list(FY2007)
     release = seventy_six()
     manifest = manifest_of(release)
     (dataset,) = manifest.datasets
@@ -305,9 +308,10 @@ def test_the_plan_releases_all_76_editions() -> None:
     for rows in both_files(release):
         assert sorted({row.edition_id for row in rows}) == released_editions()
         assert len(rows) == dataset.rows == 46_396
-    assert manifest.withheld.editions == ()
+    assert manifest.withheld.editions == FY2007_BLOCKED
     assert release.plan.withheld == manifest.withheld
-    assert not [line for line in render_plan(release).splitlines() if line.startswith("blocked")]
+    blocked = [line for line in render_plan(release).splitlines() if line.startswith("blocked")]
+    assert blocked == [f"blocked {DATASET} {edition}" for edition in FY2007]
     checks = pq.read_table(BufferReader(blob(release, f"{DATASET}.checks.parquet")))
     shas = {versions()[edition].sha256 for edition in released_editions()}
     assert set(checks.column("doc_sha256").to_pylist()) == shas
@@ -425,7 +429,7 @@ def test_the_rows_of_fy2008_q2_are_600_with_a_value_and_10_corrected() -> None:
 
 
 def test_each_row_of_fy2008_q2_has_the_proof_its_checks_give() -> None:
-    edition = checked_76()[FY2008_Q2]
+    edition = checked_80()[FY2008_Q2]
     covered = dict(edition.gate.covered)
     reads: dict[tuple[str, str], list[Result]] = {}
     for result in edition.report.results:
@@ -479,12 +483,16 @@ def left_out(
 ) -> tuple[dict[str, CheckedEdition], ReleasePlanned, ReleasePlanned]:
     every = check_all(parsed, repo())
     checked = {each.version.edition.id(): each for each in every if each.dataset == DATASET}
-    assert sorted(checked) == sorted(run.edition for run in ALL_RUNS)
-    assert sorted(e for e, each in checked.items() if not each.gate.passed) == [edition]
+    assert sorted(checked) == [*FY2007, *released_editions()]
+    stopped = sorted(e for e, each in checked.items() if not each.gate.passed)
+    assert stopped == [*FY2007, edition]
     first = planned(plan_release(inputs(checked.values())))
     later = planned(plan_release(inputs(checked.values(), previous_of(seventy_six()), NEXT)))
     for release in (first, later):
-        assert release.plan.withheld.editions == (BlockedEdition(DATASET, edition),)
+        assert release.plan.withheld.editions == (
+            *FY2007_BLOCKED,
+            BlockedEdition(DATASET, edition),
+        )
         assert manifest_of(release).withheld == release.plan.withheld
     return checked, first, later
 
@@ -529,7 +537,7 @@ def test_an_edition_that_waits_for_ocr_is_left_out_and_the_others_release() -> N
         if version.edition.series == "qcmr"
     }
     archived = frozenset(page.key for each in pages.values() for page in each)
-    assert len(archived) == 52
+    assert len(archived) == 56
     scan = versions()[SCAN]
     lacking = pages[scan.sha256][1]
     plan = plan_parse(ParseSnapshot(index, records, frozenset(), "tool", archived - {lacking.key}))
@@ -538,7 +546,11 @@ def test_an_edition_that_waits_for_ocr_is_left_out_and_the_others_release() -> N
     ]
     assert [each.version for each in waiting] == [scan]
     editions = {version.sha256: edition for edition, version in versions().items()}
-    parsed = [parsed_document(editions[job.doc_sha256]) for job in plan.parse if job.table == TABLE]
+    jobs = [editions[job.doc_sha256] for job in plan.parse if job.table == TABLE]
+    parsed = [
+        read_as_the_run_does(edition, TABLE) if edition in FY2007 else parsed_document(edition)
+        for edition in jobs
+    ]
     checked, first, later = left_out(SCAN, [*parsed, *waiting])
     assert [(f.code, f.subject) for f in checked[SCAN].gate.findings] == [
         ("ocr_missing", f"{scan.sha256[:8]}:p{lacking.number}")

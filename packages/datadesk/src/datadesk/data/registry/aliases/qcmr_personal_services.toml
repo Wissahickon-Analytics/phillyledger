@@ -207,3 +207,12 @@ tables = ["qcmr_personal_services"]
 editions = [
   "74e24b10f79547bc246c22a7916f30fb8da4b6ef37c31fdb2476e12d7c3a140d",
 ]
+
+# The page prints City Rep. / Commerce.
+[[alias]]
+entity = "phl_group_city_representative_commerce"
+label = "City Rep. I Commerce"
+tables = ["qcmr_personal_services"]
+editions = [
+  "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5",
+]

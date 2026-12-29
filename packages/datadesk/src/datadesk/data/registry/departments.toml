@@ -67,6 +67,10 @@ id = "phl_dept_city_treasurer"
 names = [{ value = "City Treasurer" }]
 
 [[department]]
+id = "phl_dept_civic_center"
+names = [{ value = "Civic Center" }]
+
+[[department]]
 id = "phl_dept_civil_service_commission"
 names = [{ value = "Civil Service Commission" }]
 
@@ -357,6 +361,10 @@ names = [
   { value = "Streets - Transportation", first_fy = 2014, last_fy = 2017 },
   { value = "Streets", first_fy = 2026 },
 ]
+
+[[department]]
+id = "phl_dept_tax_reform_commission"
+names = [{ value = "Tax Reform Commission" }]
 
 [[department]]
 id = "phl_dept_water"

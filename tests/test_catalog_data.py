@@ -67,8 +67,16 @@ def test_the_catalog_loads_with_its_qcmr_and_bib_entries() -> None:
             shape=ListingShape.DOCUMENT_FINDER,
             listing_url="https://api.phila.gov/phila/document-finder/v1/151831",
             category="Quarterly City Managers Report",
-            first_period_end=date(2007, 9, 30),
+            first_period_end=date(2006, 9, 30),
             captures=(
+                Capture(
+                    period_end=date(2006, 9, 30),
+                    url="https://web.archive.org/web/20101001204541id_/"
+                    "http://www.phila.gov/finance/pdfs/Quarterly_City_Manag2.pdf",
+                    title="Quarterly City Managers Report - September 30, 2006",
+                    found_on="https://web.archive.org/web/20101223203003/"
+                    "http://www.phila.gov/finance/reports-Quarterly.html",
+                ),
                 Capture(
                     period_end=date(2009, 6, 30),
                     url="https://web.archive.org/web/20101001204248id_/"

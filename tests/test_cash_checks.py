@@ -233,7 +233,7 @@ def test_the_scans_of_the_cash_pages_stop_unparsed_until_their_pages_are_read() 
     assert (spec.tables, spec.withheld) == (TABLES, (UNDER_OVER_WITHHELD,))
     every = [each for each in checked_50_and_scans() if each.dataset == DATASET]
     scans = [each for each in every if not each.parsed]
-    assert len(scans) == 26
+    assert len(scans) == 30
     assert {each.version.edition.period.end.isoformat() for each in scans} == {
         version.edition.period.end.isoformat()
         for version in repo().index.versions

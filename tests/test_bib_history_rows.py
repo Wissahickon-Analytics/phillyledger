@@ -8,6 +8,8 @@ from functools import cache
 from importlib import import_module
 from re import compile
 
+from tests.test_fy2007_pages import O3, SEPTEMBER
+from tests.test_fy2007_pages import parsed as parsed_of_2006
 from tests.test_registry_data import DATA, REPO, registry, versions
 
 from checkedtables.cells import Amount, Blank
@@ -254,6 +256,11 @@ def holds(dated: Dated, year: int) -> bool:
     return (first is None or first <= year) and (last is None or year <= last)
 
 
+# Table O-3 prints them in the two reports of 2006 (QOBL-Q61), and no Table P-1 that we parse does
+# (QPOS-Q39).
+IN_FY2007_ALONE = {"phl_dept_civic_center", "phl_dept_tax_reform_commission"}
+
+
 def unlisted_departments(reg: Registry, p1: set[str], listed_ids: set[str]) -> list[str]:
     return sorted(
         entity.id
@@ -384,7 +391,11 @@ def test_two_headings_that_resolve_to_one_id_are_a_duplicate_row() -> None:
 
 def test_a_department_with_no_parent_is_one_of_table_p_1_or_is_listed() -> None:
     listed_ids = {row["entity"] for row in listed()}
-    assert unlisted_departments(registry(), table_p1_entities(), listed_ids) == []
+    unlisted = unlisted_departments(registry(), table_p1_entities(), listed_ids)
+    assert set(unlisted) == IN_FY2007_ALONE
+    of_2006 = parsed_of_2006(SEPTEMBER, O3)
+    assert isinstance(of_2006, Parsed)
+    assert {row.entity for table in of_2006.tables for row in table.rows} >= IN_FY2007_ALONE
     headings = {
         (year, row.page, row.label.norm): row.entity
         for year in sorted({int(row["book"]) for row in listed()})
@@ -415,7 +426,7 @@ def test_a_department_under_a_second_id_is_named() -> None:
     second = "phl_dept_board_of_ethics_office"
     alone = Entity(second, EntityKind.DEPARTMENT, (Dated("Board of Ethics", None, None),))
     plant = replace(registry(), entities=(*registry().entities, alone))
-    listed_ids = {row["entity"] for row in listed()}
+    listed_ids = {row["entity"] for row in listed()} | IN_FY2007_ALONE
     assert unlisted_departments(plant, table_p1_entities(), listed_ids) == [second]
     block = replace(alone, parents=(Dated("phl_dept_aviation", None, None),))
     plant = replace(registry(), entities=(*registry().entities, block))

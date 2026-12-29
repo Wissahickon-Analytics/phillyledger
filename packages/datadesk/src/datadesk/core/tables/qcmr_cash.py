@@ -114,8 +114,8 @@ _TOTAL = _column("total", r"Total")
 _ACCRUED = _column("accrued", r"Accru", Density.SPARSE)
 _NOT_ACCRUED = _column("not_accrued", r"Not\s+Accrued", Density.SPARSE)
 _EVERY_MONTH = (r"July\s+31", r"June\s+30")
-_SINCE_FY2008 = (date(2007, 7, 1), None)
-_LEGACY = (date(2007, 7, 1), date(2010, 6, 30))
+_SINCE_FY2007 = (date(2006, 7, 1), None)
+_LEGACY = (date(2006, 7, 1), date(2010, 6, 30))
 # The scans of FY2008 to FY2010 print the expense grid's adjustment as "Mergers", and the old
 # repository's OCR of one scan read it as "mergere" (QCASH-Q26).
 _MERGERS = r"[Mm]erger[se]"
@@ -192,10 +192,10 @@ EXPENSE_ERAS = (
 # which print Mergers, each line prints a thirteenth value under the page's Total: the year's
 # flow, or its opening or closing balance (shape 11 of docs/plans/step-08.md).
 LIFECYCLE_ERAS = (
-    Era("monthly", _EVERY_MONTH, _MONTHS, _SINCE_FY2008, excludes=(_MERGERS,)),
+    Era("monthly", _EVERY_MONTH, _MONTHS, _SINCE_FY2007, excludes=(_MERGERS,)),
     Era("with_year", (*_EVERY_MONTH, _MERGERS), (*_MONTHS, _TOTAL), _LEGACY),
 )
-BALANCE_ERAS = (Era("fund_balances", _EVERY_MONTH, _MONTHS, _SINCE_FY2008),)
+BALANCE_ERAS = (Era("fund_balances", _EVERY_MONTH, _MONTHS, _SINCE_FY2007),)
 _QUANTITIES: MappingProxyType[str, Quantity | None] = MappingProxyType(
     {
         "total": None,
@@ -480,7 +480,7 @@ def find_balance_page(
 # through", "Actuals through", "Actual through", "Actual thru" and "Actual as of" (fact 4).
 _CUTOFF_LEAD = compile(r"\b(?:Projections?|Actuals?)\s+(?:as\s+(?:of\s+)?|thru\s+|through\s+)")
 _CUTOFF_DATE = compile(r"([A-Za-z]+)(?:\s+(\d{1,2}),?)?(?:\s+(\d{4}))?\b")
-_TITLE_YEAR = compile(r"FY(\d{4})(?!\d)")
+_TITLE_YEAR = compile(r"(?:FY|GENERAL FUND )(\d{4})(?!\d)")
 
 
 @dataclass(frozen=True, slots=True)

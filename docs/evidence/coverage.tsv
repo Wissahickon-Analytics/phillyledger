@@ -267,6 +267,7 @@ QCASH-Q57	DATA:RowSchema	Fund RowDefs carry periods and presence.
 QCASH-Q58	DATA:ReviewedReading	ReviewedReading readings or unreadable acceptance per cell.
 QCASH-Q60	DATA:ReviewedReading	Each corrected cell is a reading keyed by box and seen text; the count is whatever review finds.
 QCASH-Q61	datadesk.core.watch.plan_watch	Expected editions come from the catalog; differences are gaps.
+QCASH-Q62	datadesk.core.tables.qcmr_cash.parse_revenue	_TITLE_YEAR reads the year after FY or after GENERAL FUND. A title of another year, or of none, is a BLOCK heading_mismatch.
 QOBL-Q01	checkedtables.pages.find_runs	Header band predicate "TABLE O-2" or "TABLE O-3", exact code.
 QOBL-Q02	checkedtables.text.normalize_space	NBSP collapses before band matching.
 QOBL-Q03	checkedtables.pages.only_run	Every run is returned; the contents page is outside the header band, and two runs are a finding.
@@ -315,6 +316,7 @@ QOBL-Q56	checkedtables.checks.dsl.CheckSet	RowDifference declares budget minus p
 QOBL-Q57	DATA:MeasureSpec	MeasureSpec value_year offsets per column.
 QOBL-Q58	datadesk.core.vintage.select_canonical	ALL_VINTAGES plus a LATEST_PER_VALUE_YEAR view flag.
 QOBL-Q59	datadesk.core.fetch.confirm_period	The printed period decides; a Q3 print on a Q2 listing needs a note.
+QOBL-Q61	DATA:RowSchema	Each row has until = 2007-06-30, so a later report that prints it stops on unknown_row.
 QPOS-Q01	DATA:Era	Ten COUNT columns declared in one era.
 QPOS-Q02	checkedtables.columns.bind_columns	Columns bind by caption; a wrong guess is a binding finding. On a scan with no drawn rule a shared caption binds by its groups' printed order, and a swap gives columns_out_of_order (step 7, S7-E).
 QPOS-Q03	checkedtables.checks.dsl.Tolerance	EXACT tolerance.
@@ -344,6 +346,7 @@ QPOS-Q35	checkedtables.pages.only_run	A three-page run is read as found; a split
 QPOS-Q36	DATA:MeasureSpec	MeasureSpec basis POINT for counts.
 QPOS-Q37	DATA:RowSchema	The subtotal RowDef declares the one form "{name} - Total", and the name comes from the registry. normalize_label drops the hyphen, so the form also matches "{name} Total".
 QPOS-Q38	datadesk.core.fetch.confirm_period	Page 1 gives no readable PERIOD ENDING phrase, so the reader returns period_unreadable and plan_fetch stores and indexes nothing. No word source record gives the file to OCR, so it does not skip its cover as a scan does (step 7, S7-A).
+QPOS-Q39	checkedtables.pipeline.cut_pages	No page prints the captions of p1_ten_columns, so the table stops on no_grid_page and releases no row.
 RTT-Q01	DATA:SourceCatalog	Listing URL pattern per year with the 2015 slug exception.
 RTT-Q02	datadesk.core.listings.parse_listing	Links kept only when title plus filename name the tax.
 RTT-Q03	datadesk.core.listings.parse_listing	Title is the witness; filename never decides.

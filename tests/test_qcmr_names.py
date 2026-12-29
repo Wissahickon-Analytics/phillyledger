@@ -24,6 +24,7 @@ from packages.datadesk.tests.fixtures.o3 import SCAN_RUNS as O3_SCAN_RUNS
 from packages.datadesk.tests.fixtures.p1 import ALL_RUNS
 from packages.datadesk.tests.fixtures.scans import RUNS as SCANS
 from pyarrow import BufferReader
+from tests.test_fy2007_pages import SEPTEMBER, checked_fy2007
 from tests.test_held_reports import EVERY as HELD_SPAN
 from tests.test_held_reports import held_o3_scans, held_reports
 from tests.test_obligations_checks import parsed_document as o2_document
@@ -38,6 +39,7 @@ from tests.test_qcmr_personal_services import parsed_document as o3_document
 from tests.test_registry_data import versions
 
 from checkedtables.cells import Amount, Blank, Cell, Dash, NotApplicable, Text, Unreadable
+from checkedtables.checks.acks import Gate
 from checkedtables.refs import Box
 from checkedtables.table import RowKey, RowKind, Table
 from checkedtables.words import Page
@@ -1411,6 +1413,12 @@ def places_of(cells: Iterable[Key]) -> dict[tuple[str, str], list[Key]]:
     return found
 
 
+def stopped_of_fy2007(table: str) -> frozenset[str]:
+    return frozenset(
+        edition for dataset, edition in blocked_of(checked_fy2007()) if dataset == DATASET_OF[table]
+    )
+
+
 def region_problems(
     rules: Sequence[RuleLine], old: Cells, ours: Cells, covered: Mapping[str, frozenset[str]]
 ) -> list[str]:
@@ -1431,8 +1439,9 @@ def region_problems(
             case RuleKind.OURS_LACKS:
                 if theirs or rule.editions is None or had != set(rule.editions):
                     problems.append(f"{rule.id}: ours holds {len(theirs)} cells there")
-                if rule.editions is None or rule.editions & indexed:
-                    problems.append(f"{rule.id}: the index holds the edition")
+                held_back = stopped_of_fy2007(rule.table)
+                if rule.editions is None or rule.editions & (indexed - held_back):
+                    problems.append(f"{rule.id}: the index holds the edition, and no gate stops it")
             case RuleKind.SAME_REPORT:
                 others = (rule.table, rule.other) in our_places
                 if had != wanted or rule.other == rule.edition or not others:
@@ -1899,7 +1908,23 @@ def test_p1_fails_on_an_ours_lacks_rule_naming_an_indexed_edition() -> None:
     rules = changed(rule.id, editions=rule.editions | {FY2008_Q1})
     held, indexed = region_of(rules)
     assert held.startswith(f"{rule.id}: ours holds ")
-    assert indexed == f"{rule.id}: the index holds the edition"
+    assert indexed == f"{rule.id}: the index holds the edition, and no gate stops it"
+
+
+def test_p1_fails_on_an_ours_lacks_rule_once_a_gate_of_fy2007_passes(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    assert region_of(fixture_rules()) == []
+    passing = [
+        replace(each, gate=Gate((), (), (), (), (), (), ()))
+        if (each.dataset, each.version.edition.id()) == ("qcmr_cash", SEPTEMBER)
+        else each
+        for each in checked_fy2007()
+    ]
+    monkeypatch.setattr("tests.test_qcmr_names.checked_fy2007", lambda: tuple(passing))
+    assert region_of(fixture_rules()) == [
+        f"{table}-fy2007: the index holds the edition, and no gate stops it" for table in CASH
+    ]
 
 
 FY2016_Q4, FY2017_Q4 = "qcmr:2016-06-30:none", "qcmr:2017-06-30:none"

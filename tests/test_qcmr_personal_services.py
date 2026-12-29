@@ -16,6 +16,8 @@ from packages.datadesk.tests.fixtures.o3 import (
     O3Run,
     O3ScanRun,
 )
+from tests.test_fy2007_pages import PAGES as PAGES_OF_2006
+from tests.test_fy2007_pages import document as document_of_2006
 from tests.test_p1_pages import fixture_page
 from tests.test_positions_release import rows_of
 from tests.test_qcmr_obligations import (
@@ -510,7 +512,7 @@ def test_the_columns_of_table_o3_have_one_description_each_on_every_row() -> Non
                 assert {(spec.unit, spec.basis, spec.scale) for spec in cells} == {(*unit, 1)}, key
             seen[era.name] += 1
     assert seen == {
-        "in_year": 3 * 76,
+        "in_year": 3 * 80,
         "year_end": 3 * 61,
         "in_year_qualified": 3 * 10,
         "year_end_qualified": 3 * 9,
@@ -720,9 +722,9 @@ def without_edition_labels(row: RowSource) -> RowSource:
             return row
 
 
-def test_hith_binds_its_heading_in_the_17_scans_whose_words_print_it_and_no_other() -> None:
+def test_hith_binds_its_heading_in_the_18_scans_whose_words_print_it_and_no_other() -> None:
     qcmr = [name for name, version in versions().items() if version.edition.series == "qcmr"]
-    assert len(qcmr) == 76
+    assert len(qcmr) == 80
     binding = {
         name.split(":")[1]
         for name in qcmr
@@ -1049,6 +1051,7 @@ PRINTED_ALIASES = {
     "Office of the Chief Admnistrative Officer": {"2016-09-30"},
 }
 OCR_ALIASES = {
+    "City Rep. I Commerce": {"2006-12-31"},
     "Office of Housing & Community Dov.": {"2007-09-30"},
     "Board of L & 1 Review": {"2012-03-31"},
     "Sherlff": {"2010-12-31"},
@@ -1058,6 +1061,7 @@ OCR_ALIASES = {
 # metrics' spellings are labels of every block (METRIC_LABELS).
 OCR_LINE_LABELS = {
     HITH: {
+        "2006-09-30": [30],
         "2007-09-30": [32],
         "2007-12-31": [29],
         "2008-03-31": [29],
@@ -1120,10 +1124,12 @@ def test_each_ocr_spelling_of_a_metric_is_dated_by_the_scans_that_print_it() -> 
 def test_each_edition_alias_of_table_o3_binds_in_the_editions_it_names_alone() -> None:
     assert edition_aliases() == PRINTED_ALIASES | OCR_ALIASES
     qcmr = [name for name, version in versions().items() if version.edition.series == "qcmr"]
-    assert len(qcmr) == 76
+    assert len(qcmr) == 80
     schemas = {name: context(name).schema(TABLE) for name in qcmr}
     runs = (*RUNS, *SCAN_RUNS)
-    printed = {run.edition: printed_lines(pages_of(run)) for run in runs}
+    printed = {run.edition: printed_lines(pages_of(run)) for run in runs} | {
+        name: printed_lines(document_of_2006(name, TABLE).pages) for name in PAGES_OF_2006
+    }
     for label, ends in (PRINTED_ALIASES | OCR_ALIASES).items():
         years = {context(edition_of(end)).fiscal_year for end in ends}
         binding = {

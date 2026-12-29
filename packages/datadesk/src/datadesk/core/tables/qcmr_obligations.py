@@ -75,7 +75,7 @@ ERAS = (
         "nine",
         signature=(_YEAR_TO_DATE, r"CURRENT\s+PROJECTION"),
         columns=(_PRIOR, *_YTD, *_FULL_YEAR),
-        expected=(date(2007, 7, 1), None),
+        expected=(date(2006, 7, 1), None),
     ),
     Era(
         "year_end",

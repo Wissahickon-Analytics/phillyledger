@@ -338,6 +338,7 @@ There is no printed-period quarantine for QCMR; that gate exists only for monthl
 | QCASH-Q59 | Exact Decimal values are enforced only for cash and monthly City | `config/release_contracts.yml:4-6` | artifact |
 | QCASH-Q60 | Release notes say seven FY07 Q4 cells were corrected; config holds three. A fixture names an FY07 Q4 August fixed-decimal cell not in config | `release-notes/data/2026.07.29.yml:108-110`, `docs/value-contract-vertical-slice-acceptance.md:25-29` | unsure. Diff the last release's value-evidence ledger for FY07 Q4 |
 | QCASH-Q61 | Catalog says 79 documents; FY07 Q3 to FY26 Q3 is 77 quarters | `docs/site/data/index.md:420` | unsure. List the cut files or the release manifest |
+| QCASH-Q62 | The first cash page of the four FY2007 reports is titled `GENERAL FUND 2007` where the later scans print `FY` and the year | page 70 of `qcmr-2006-09-30.pdf`, 86 of `qcmr-2006-12-31.pdf`, 71 of the two of 2007 | inherent |
 
 ## 10. Old code that serves this family
 

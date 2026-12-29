@@ -11,8 +11,19 @@ from pathlib import Path
 from tomllib import loads
 
 import pytest
+from packages.datadesk.tests.fixtures.scans import RUNS as SCANS
 from packages.datadesk.tests.shell.test_panel_commands import ASKED, NO_BUCKET
-from tests.test_qcmr_names import fixture_checked, fixture_documents, repo
+from tests.test_fy2007_pages import PAGES
+from tests.test_fy2007_pages import document as document_of_2006
+from tests.test_qcmr_names import (
+    O3_FIXTURES,
+    OBLIGATIONS,
+    PERSONAL_SERVICES,
+    fixture_checked,
+    fixture_documents,
+    notes,
+    repo,
+)
 from tests.test_registry_data import REPO
 
 from checkedtables.cells import Amount, Cell, Reading, Unreadable
@@ -26,8 +37,10 @@ from datadesk.core.catalog import DatasetSpec, Withheld
 from datadesk.core.checks.run import CheckedEdition, check_all
 from datadesk.core.checks.series import _fixed
 from datadesk.core.context import Parsed, ParsedDocument, RepoSnapshot
+from datadesk.core.domain import ArchiveIndex
 from datadesk.core.measures import measure_for, scope_for, subject_of
 from datadesk.core.panel.cells import (
+    _ARCHIVED_FROM,
     CHECKED_BY,
     BatchCell,
     BatchKind,
@@ -43,7 +56,7 @@ from datadesk.core.panel.cells import (
     rule_cells,
     scanned_cells,
     scanned_pages,
-    without_unread_places,
+    without_later_additions,
 )
 from datadesk.core.panel.reads import (
     MODELS,
@@ -344,6 +357,8 @@ def test_undoing_a_batch_drawn_before_the_unread_places_drops_them() -> None:
             else each.seen != ""
         ),
     )
+    before = tuple(each for each in repo().index.versions if each.edition.id() not in PAGES)
+    cut_by_hand = replace(cut_by_hand, index=ArchiveIndex(before))
     gone = (len(notes_of(repo()) - notes_of(cut_by_hand)), len(readings_of(repo())))
     assert gone == (6, len(readings_of(cut_by_hand)) + 50)
     (by_hand,) = reparsed([document], repo(), cut_by_hand)
@@ -358,9 +373,52 @@ def test_undoing_a_batch_drawn_before_the_unread_places_drops_them() -> None:
     (kept,) = reparsed([document], cut_by_hand, last)
     assert kept == document
     assert len(kept.tables[0].rows) == 101
-    assert without_unread_places(last, 4) == cut_by_hand
-    assert without_unread_places(last, 5) == last
+    assert without_later_additions(last, 4) == cut_by_hand
+    assert without_later_additions(last, 5) == last
     assert {each.doc_sha256 for each in readings_of(last) if not each.seen} == {sha}
+
+
+def test_two_reports_were_archived_after_the_third_batch() -> None:
+    held = {version.edition.id(): version.sha256 for version in repo().index.versions}
+    assert {held[edition]: 4 for edition in PAGES} == _ARCHIVED_FROM
+    assert _ARCHIVED_FROM.keys().isdisjoint(held[run.edition] for run in SCANS)
+    assert len(SCANS) == 26
+    for number in (1, 2, 3):
+        left = {version.edition.id() for version in unread_repo(number).index.versions}
+        assert held.keys() - left == set(PAGES), number
+    assert before_the_panel(repo(), batch_cells(), 4).index == repo().index
+
+
+def other_reports_of_the_second_batch(snapshot: RepoSnapshot) -> list[str]:
+    documents = reparsed(fixture_documents(), repo(), snapshot)
+    documents += tuple(
+        run_parse_job(job, doc, parse_context(job, snapshot))
+        for edition in PAGES
+        for table in (OBLIGATIONS, PERSONAL_SERVICES)
+        if snapshot.index.by_sha((doc := document_of_2006(edition, table)).sha256)
+        for job in (ParseJob(doc.sha256, table, ()),)
+    )
+    names = frozenset(each.cell.name for each in batch(2))
+    printed = other_reports(check_all(documents, snapshot), notes(), names)
+    return [reported(printed, each.cell.name) for each in batch(2)]
+
+
+def test_a_draw_that_keeps_the_two_reports_names_them(monkeypatch: pytest.MonkeyPatch) -> None:
+    committed = [
+        "|".join(
+            f"{edition}={value}"
+            for edition, value in each.other_reports
+            if each.cell.name.table == OBLIGATIONS or edition in O3_FIXTURES
+        )
+        for each in batch(2)
+    ]
+    assert other_reports_of_the_second_batch(unread_repo(2)) == committed
+    monkeypatch.setattr("datadesk.core.panel.cells._ARCHIVED_FROM", {})
+    kept = before_the_panel(repo(), batch_cells(), 2)
+    drawn = other_reports_of_the_second_batch(kept)
+    changed = [line for line, held in zip(drawn, committed, strict=True) if line != held]
+    assert len(changed) > 0
+    assert all("qcmr:2006-" in line for line in changed)
 
 
 def o2_of_fy2008_q1(snapshot: RepoSnapshot) -> CheckedEdition:
@@ -1211,10 +1269,10 @@ def test_the_score_cells_are_the_proven_cells_of_the_archive() -> None:
 
 @pytest.mark.enable_socket
 def test_the_batch_cells_are_the_archive_s() -> None:
-    parsed = run_parse(held_deps(), repo())
+    snapshot = without_later_additions(repo(), 3)
+    parsed = run_parse(held_deps(), snapshot)
     drawn = drawn_batch_cells(parsed, reports_of_the_archive)
     assert drawn.splitlines() == lines_of_the_drawn_batches()
-    snapshot = without_unread_places(repo(), 3)
     printed = reports_of_the_archive(check_all(reparsed(parsed, repo(), snapshot), snapshot))
     third = {each.cell.name: each.other_reports for each in batch(3)}
     assert third == {name: printed.get(name, ()) for name in third}

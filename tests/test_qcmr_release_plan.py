@@ -18,6 +18,7 @@ from tests.test_bib_history_checks import checked as bib_texts
 from tests.test_bib_history_release_plan import PINNED_DATA_FILES as BIB_DATA_FILES
 from tests.test_bib_history_release_plan import release as release_2026_12_15
 from tests.test_bib_history_scans import checked_scans as bib_scans
+from tests.test_fy2007_pages import DECEMBER, FY2007, checked_fy2007
 from tests.test_panel_reads import (
     FY2008,
     PANEL,
@@ -29,7 +30,7 @@ from tests.test_panel_reads import (
     unread_checked,
     with_records,
 )
-from tests.test_positions_checks import checked_76
+from tests.test_positions_checks import checked_80
 from tests.test_positions_release_plan import (
     BLANK_NOTE,
     CORRECTED_NOTE,
@@ -70,8 +71,13 @@ P1, BIB, CASH = "qcmr_positions", "bib_obligation_history", "qcmr_cash"
 PUBLISHED = (P1, BIB)
 NEW = (CASH, OBLIGATIONS, PERSONAL_SERVICES)
 DATASETS = tuple(sorted((*PUBLISHED, *NEW)))
-# One of the five gates that decision 48 held still stops, of 323. FY2008_GATES in
-# tests/test_obligations_checks.py pins what stops it.
+# One of the five gates that decision 48 held still stops, and FY2008_GATES in
+# tests/test_obligations_checks.py pins what stops it. The gates of FY2007 stop too, but for Table
+# O-2 of December 31, 2006, which has no finding.
+OF_FY2007 = frozenset((dataset, edition) for dataset in (P1, *NEW) for edition in FY2007) - {
+    (OBLIGATIONS, DECEMBER)
+}
+HELD = BLOCKED | OF_FY2007
 LATER = ReleaseId("2026.12.03")
 # S8-B acknowledges the City's own sums of Table O-2 in FY2018 Q3 (fact 15).
 BROKEN = (OBLIGATIONS, "qcmr:2018-03-31:none")
@@ -88,7 +94,9 @@ def rows_files(release: ReleasePlanned, dataset: str) -> tuple[tuple[ReleaseRow,
 
 
 def corpus(qcmr: Iterable[CheckedEdition]) -> tuple[CheckedEdition, ...]:
-    return (*checked_76().values(), *bib_texts().values(), *bib_scans().values(), *qcmr)
+    fy2007 = (each for each in checked_fy2007() if each.dataset != P1)
+    books = (*bib_texts().values(), *bib_scans().values())
+    return (*checked_80().values(), *books, *fy2007, *qcmr)
 
 
 def previous_rows() -> tuple[ReleaseRow, ...]:
@@ -169,17 +177,17 @@ def held_release() -> ReleasePlanned:
 def test_every_edition_of_every_dataset_releases() -> None:
     checked = held_corpus()
     every = {(each.dataset, each.version.edition.id()) for each in check_all([], repo())}
-    assert len(every) == 323
+    assert len(every) == 339
     assert sorted(gates(checked)) == sorted(every)
     assert Counter(d for (d, _), passes in gates(checked).items() if passes) == {
         P1: 76,
         BIB: 19,
         CASH: 76,
-        OBLIGATIONS: 75,
+        OBLIGATIONS: 76,
         PERSONAL_SERVICES: 76,
     }
     release = held_release()
-    assert_each_passing_gate_releases_and_the_others_are_left_out(checked, release, BLOCKED)
+    assert_each_passing_gate_releases_and_the_others_are_left_out(checked, release, HELD)
     assert_the_published_datasets_keep_their_files_and_the_new_ones_are_added(release)
 
 
@@ -243,18 +251,16 @@ def test_the_notes_of_every_dataset_count_its_rows_in_the_new_words() -> None:
     assert untested == [CASH]
 
 
-def test_every_edition_of_the_fixtures_releases_but_the_one_held_gate() -> None:
+def test_every_edition_of_the_fixtures_releases_but_the_held_gates() -> None:
     checked = corpus(fixture_checked())
     assert Counter(d for (d, _), passes in gates(checked).items() if passes) == {
         P1: 76,
         BIB: 19,
         CASH: 76,
-        OBLIGATIONS: 75,
+        OBLIGATIONS: 76,
         PERSONAL_SERVICES: 14,
     }
-    assert_each_passing_gate_releases_and_the_others_are_left_out(
-        checked, fixture_release(), BLOCKED
-    )
+    assert_each_passing_gate_releases_and_the_others_are_left_out(checked, fixture_release(), HELD)
     assert_the_published_datasets_keep_their_files_and_the_new_ones_are_added(fixture_release())
 
 
@@ -454,9 +460,7 @@ def test_an_edition_whose_acknowledgment_is_taken_away_is_left_out_and_the_other
     assert (rechecked.gate.covered, set(rechecked.gate.blocking)) == ((), acknowledged)
     checked = corpus(rechecked if each is before else each for each in fixture_checked())
     release = planned_on_2026_12_15(checked)
-    assert_each_passing_gate_releases_and_the_others_are_left_out(
-        checked, release, BLOCKED | {BROKEN}
-    )
+    assert_each_passing_gate_releases_and_the_others_are_left_out(checked, release, HELD | {BROKEN})
     whole = [row for d in DATASETS for row in parquet_rows(fixture_release(), d)]
     others = {
         key_of(row): replace(row, is_canonical=False)

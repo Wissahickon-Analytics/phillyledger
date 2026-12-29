@@ -9,6 +9,7 @@ from packages.datadesk.tests.fixtures.o3 import HELD_SCAN_RUN as O3_HELD_SCAN_RU
 from packages.datadesk.tests.fixtures.o3 import RUNS as O3_RUNS
 from packages.datadesk.tests.fixtures.o3 import SCAN_RUNS as O3_SCAN_RUNS
 from packages.datadesk.tests.fixtures.scans import RUNS as SCAN_RUNS
+from tests.test_fy2007_pages import WORD_FIXTURES
 from tests.test_p1_pages import fixture_page, stem
 
 from checkedtables.kinds import SourceKind
@@ -24,6 +25,7 @@ def fixture_names() -> list[str]:
     tables |= {
         stem(run.edition, page) for run in SCAN_RUNS for page in (*run.o2_pages, *run.cash_pages)
     }
+    tables |= WORD_FIXTURES
     held = {path.stem for path in Path(FIXTURE_FOLDER).glob("qcmr_*.py")}
     assert tables <= held
     return sorted(held - tables)

@@ -112,7 +112,7 @@ ERAS = (
         "in_year",
         signature=(_YEAR_TO_DATE, _PROJECTION),
         columns=(*_PRIORS, *_YTD, *_PLAIN),
-        expected=(date(2007, 7, 1), None),
+        expected=(date(2006, 7, 1), None),
         excludes=(_QUALIFIER,),
     ),
     Era(
@@ -267,11 +267,11 @@ def _of(section: RowKey, metric: str) -> RowKey:
 # On the scans OCR reads "O-3" as "0-3", "0.3" or "D-3", the title as "CITY.", the date as
 # "SEPTEMBER 30. 2007", "Target" as "Targot", "Category" as "Catogory", and the slash of
 # "Department / Category" in FY2012 Q4 as "I". On the other scans "Department / Category" is
-# one OCR word, spaced or not.
+# one OCR word, spaced or not, and so is "FY 05" on page 27 of FY2007 Q1.
 _HEADER_WORD = compile(
     r"TABLE|[O0D][-.]3|QUARTERLY|CITY\.?|MANAGERS|REPORT|PERSONAL|SERVICES|SUMMARY|GENERAL|FUND"
-    r"|FOR|THE|PERIOD|ENDING|FISCAL|YEAR|Year|FY|TO|DATE|FULL|End|Actual|Unaudited|Original"
-    r"|Current|Targ[eo]t|Budget|Budgt\.|Plan|\(Over\)|Under|Adopted|Departmental|Projection"
+    r"|FOR|THE|PERIOD|ENDING|FISCAL|YEAR|Year|FY(?: \d\d)?|TO|DATE|FULL|End|Actual|Unaudited"
+    r"|Original|Current|Targ[eo]t|Budget|Budgt\.|Plan|\(Over\)|Under|Adopted|Departmental|Projection"
     r"|Department|Cat[eo]gory|/|I|Department\s*/\s*(?:Cat[eo]gory)?"
     r"|(?i:MARCH|JUNE|SEPTEMBER|DECEMBER)|\d+[,.]?"
 )

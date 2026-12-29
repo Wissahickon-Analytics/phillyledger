@@ -4,11 +4,13 @@ from dataclasses import replace
 from decimal import Decimal
 from functools import cache
 from hashlib import sha256
+from itertools import chain
 from pathlib import Path
 
 import pytest
 from packages.datadesk.tests.fixtures.p1 import ALL_RUNS, P1Run
 from packages.datadesk.tests.shell.fakes import DictCache
+from tests.test_fy2007_pages import FY2007, PAGES
 from tests.test_personal_services_checks import (
     CITYWIDE_FAILURES,
     DIFFERENCE_FAILURES,
@@ -170,14 +172,17 @@ def test_each_held_report_passes_its_gate() -> None:
             doc = reader.words(path.read_bytes(), version.sha256, ())
         parsed.append(run_parse_job(job, doc, parse_context(job, repo)))
     checked = [each for each in check_all(parsed, repo) if each.dataset == "qcmr_positions"]
-    assert len(checked) == 76
-    assert [each.version.edition.id() for each in checked] == [name for name, _, _ in reports]
+    assert len(checked) == 80
+    assert [each.version.edition.id() for each in checked] == [
+        *FY2007,
+        *(name for name, _, _ in reports),
+    ]
     blocked = {
         each.version.edition.id(): render_text(each.report, each.gate)
         for each in checked
         if not each.gate.passed
     }
-    assert blocked == {}, blocked
+    assert list(blocked) == list(FY2007), blocked
 
 
 def o3_pages(version: DocumentVersion) -> tuple[OcrPage, ...]:
@@ -193,7 +198,7 @@ def o3_scans() -> dict[str, Document]:
         pages = o3_pages(version)
         if version.edition.series == "qcmr" and pages:
             found[name] = archived_scan(store, pages)
-    assert sorted(found) == sorted(SCAN_PARSES)
+    assert sorted(found) == sorted((*PAGES, *SCAN_PARSES))
     return found
 
 
@@ -315,7 +320,7 @@ def test_the_gate_of_table_o3_of_fy2008_q2_prints_what_it_printed() -> None:
 
 
 @pytest.mark.enable_socket
-def test_no_margin_digit_of_the_26_scans_reaches_a_number_of_table_o3() -> None:
+def test_no_margin_digit_of_the_28_scans_reaches_a_number_of_table_o3() -> None:
     margins = 0
     for name, doc in held_o3_scans().items():
         version = versions()[name]
@@ -341,7 +346,7 @@ def test_no_margin_digit_of_the_26_scans_reaches_a_number_of_table_o3() -> None:
             case Failed():
                 assert isinstance(result, Failed), name
                 assert said(result) == said(original), name
-    assert margins == 289
+    assert margins == 300
 
 
 @pytest.mark.enable_socket
@@ -361,8 +366,11 @@ def test_each_ocr_spelling_of_a_line_of_table_o3_names_the_scan_pages_that_print
     scans = held_o3_scans()
     reader = PdfPlumberReader()
     found: dict[str, dict[str, list[int]]] = {label: {} for label in OCR_LINE_LABELS}
-    for name, version, path in reports:
-        doc = scans.get(name) or reader.words(path.read_bytes(), version.sha256, ())
+    held = (
+        (name, scans.get(name) or reader.words(path.read_bytes(), version.sha256, ()))
+        for name, version, path in reports
+    )
+    for name, doc in chain(((name, scans[name]) for name in PAGES), held):
         for page in doc.pages:
             lines = printed_lines((page,))
             for label, pages in found.items():

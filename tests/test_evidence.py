@@ -90,6 +90,7 @@ from datadesk.core.vocab import How, Kind, Quantity, Version, Window
 
 REPO = Path(__file__).parents[1]
 PROBE_TESTS = REPO / "packages" / "checkedtables" / "tests" / "test_val_probe.py"
+QUIRKS = REPO / "docs" / "evidence" / "quirks.tsv"
 VAL_DOSSIER = REPO / "docs" / "evidence" / "dossiers" / "VAL.md"
 SECTION = "#### 3.2.1 Acceptance inputs for the new lexer"
 HEADER = "| # | Input | Old `parse_amount` | Old `parse_decimal` | Column | New result |"
@@ -142,6 +143,11 @@ def test_val_probe_table_is_the_dossier_table() -> None:
     expected = [table_row(number, probe) for number, probe in enumerate(probes(), 1)]
     assert len(expected) == 55
     assert dossier_rows() == expected
+
+
+def test_each_quirk_id_has_one_row() -> None:
+    ids = [line.split("\t")[0] for line in QUIRKS.read_text(encoding="utf-8").splitlines()]
+    assert [each for each, count in Counter(ids).items() if count > 1] == []
 
 
 def test_each_resolved_line_has_a_known_kind_and_the_fields_its_kind_needs() -> None:

@@ -30,6 +30,7 @@ entity = "phl_dept_auditing_city_controllers_office"
 
 [[row]]
 entity = "phl_dept_board_of_ethics"
+since = "2007-07-01"
 
 [[row]]
 entity = "phl_dept_board_of_revision_of_taxes"
@@ -71,6 +72,10 @@ periods = [
 
 [[row]]
 entity = "phl_dept_city_treasurer"
+
+[[row]]
+entity = "phl_dept_civic_center"
+until = "2007-06-30"
 
 [[row]]
 entity = "phl_dept_civil_service_commission"
@@ -376,6 +381,7 @@ entity = "phl_dept_mayors_office"
 [[row]]
 entity = "phl_dept_mayors_office_of_community_empowerment_and_oppo"
 periods = [
+  ["", "2007-06-30"],
   ["2008-04-01", "2013-06-30"],
   ["2014-07-01", ""],
 ]

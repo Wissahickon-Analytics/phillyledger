@@ -23,7 +23,8 @@ from tests.test_bib_history_scans import (
     SCANS,
     checked_scans,
 )
-from tests.test_positions_checks import checked_76
+from tests.test_fy2007_pages import FY2007_BLOCKED
+from tests.test_positions_checks import checked_80
 from tests.test_positions_names import as_number, unique
 from tests.test_positions_release_plan import (
     BLANK_NOTE,
@@ -69,7 +70,7 @@ RESTATED = {2026: 263, 2027: 290}
 @cache
 def release() -> ReleasePlanned:
     books = (*checked().values(), *checked_scans().values())
-    editions = (*checked_76().values(), *books)
+    editions = (*checked_80().values(), *books)
     datasets = repo().catalog.datasets
     return planned(plan_release(inputs(editions, previous_of(seventy_six()), NEXT, datasets)))
 
@@ -130,7 +131,7 @@ def test_the_plan_releases_the_19_books() -> None:
     for rows in rows_files(release()):
         assert len(rows) == bib.rows == ROWS
         assert sorted({row.edition_id for row in rows}) == list(bib.editions)
-    assert manifest.withheld.editions == ()
+    assert manifest.withheld.editions == FY2007_BLOCKED
     assert manifest.previous == manifest_of(seventy_six()).release_id
     diff = release().plan.diff
     assert (diff.removed, diff.value_changed, diff.entity_changed, diff.key_changed) == ((),) * 4

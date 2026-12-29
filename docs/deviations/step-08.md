@@ -2308,6 +2308,47 @@ thresholds and the numbered clauses of section 16.6 are as they were.
      `qcmr_obligations` on the held edition says why, since the 11 rows that it named bind now.
      Section 16.6.
 
+227. **The first eras of Tables O-2 and O-3 and of the cash tables start on July 1, 2006**, and
+     `p1_ten_columns` starts on January 1, 2007. Each table of the reports for September 30 and
+     December 31, 2006 prints the captions of its FY2008 form, but for Table P-1, which prints the
+     General Fund alone in the columns of Table O-3 (QPOS-Q39). It matches no era, so its gate stops
+     on `no_grid_page`. The cash title may print `GENERAL FUND 2007` (QCASH-Q62). Sections 5.1 and
+     6.1.
+
+228. **Civic Center and Tax Reform Commission are new departments**, with the ids of the old
+     registry. They and four sub-blocks of Table O-3 print in the two reports of 2006 and in no
+     report from FY2008 on (QOBL-Q61), so their rows end on June 30, 2007. The rows of the Board of
+     Ethics start on July 1, 2007, and `Mayor's Office of Community Services` binds the row of the
+     Mayor's Office of Community Empowerment and Opportunity in FY2007 too. No row of the two
+     reports is `missing_row` or `unknown_row`
+     (`test_the_words_of_the_fixtures_of_2006_bind_every_row`). Section 7.2.
+
+229. **An earlier batch of the panel is drawn from the archive of its day.**
+     `without_unread_places` is now `without_later_additions`, which also leaves out of the index
+     each file that `_ARCHIVED_FROM` names with a later batch. Without it the two reports of 2006
+     would enter the lists of batches 1 to 3, since their Table O-3 prints actuals that FY2008
+     repeats. The committed lists, `ink.tsv` and `scores.md` keep every byte, and the 102 held and
+     unit tests of the panel passed on December 27, 2026 with none skipped. No numbered clause of
+     the rule changes. Section 16.6.
+
+230. **152 `blank_cell` notes rest on the ink of the cell.** Drawn at 200 dpi with a pixel dark
+     below 128, 151 of the cells hold no dark pixel and one holds 4, where the least inked number of
+     its page holds 42. The least of any printed number of the cash pages and of Table O-3 is 16. The
+     measure leaves out the table's vertical rule, which crosses the lane of one cell. 74 of the
+     notes are of the cash page of September 30, 2006, 74 of that of December 31, and 4 of the
+     overtime row of the Office of Homeless Services on page 33 of the December report. Each note
+     gives its two counts.
+
+231. **P1's `ours_lacks` also holds for a FY2007 edition whose gate stops.** The rule could name only
+     an edition that the index lacks, and the index now holds the four reports. No cell of theirs was
+     compared before, and none is dropped. The gate is the one that `check_all` gives the words of the
+     fixtures, so the rule fails as soon as one of the four cash gates passes, or as soon as ours
+     holds a cell there. The pull request that reads the cash cells of 2006 then has to compare them.
+     Section 8.3.
+
+232. **The records of the two reports of 2007 declare no page**, so every dataset of theirs stops on
+     `table_not_found`, and their word source is an `unused_record`. Piece 5b declares the pages.
+
 ### The proposed corrections, and the null readings that name a number
 
 Pull requests 112 and 113 propose 51 values. Each of the 51 cells held a null reading at
