@@ -2563,6 +2563,16 @@ The plan is `docs/plans/fy2007.md`, piece 5b of `docs/queue.md`.
      the old release print it apart, and a cell has one line. The other 239 take `withheld` lines, from
      a read of the eight drawn pages on December 29, 2026. Section 8.3.
 
+259. **The comparison of two word sources is taken out** (decision 65). A clause of step 8's check
+     asked for exactly three source disagreements in the report of June 30, 2007. The text layer of
+     the City's file holds no word of its 18 table pages (`docs/evidence/fy2007/text_layer.tsv`), so
+     OCR is their one source. `compare` leaves `WordSourcePlan`, `WordJob` and `[[word_source]]`, and
+     the loader refuses a record that has it as an unknown field
+     (`test_a_word_source_with_a_compared_source_is_refused`). No record had it, and
+     `compare_sources` was never built. The 590 OCR page jobs keep their keys, line for line. In
+     `coverage.tsv` QCASH-Q22 and Q23 move to the panel's rule, whose `rule_cells` hold the three
+     cells. Sections 2.2, 3.2, 6.1, 6.3, 9, 11.3, 12.3, 12.4, 13, 15, 16.2, 17.1 and 18.
+
 ### The proposed corrections, and the null readings that name a number
 
 Pull requests 112 and 113 propose 51 values. Each of the 51 cells held a null reading at

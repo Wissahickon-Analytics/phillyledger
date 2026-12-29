@@ -234,8 +234,8 @@ QCASH-Q16	datadesk.core.tables.qcmr_cash	The Textract words of FY2008 Q4 print t
 QCASH-Q18	checkedtables.rows.stray_findings	A right-margin number outside every lane is a blocking stray.
 QCASH-Q20	checkedtables.checks.dsl.Tolerance	Tolerance.per_operand(0.1) gives the strict 0.05 x (n+1) bound.
 QCASH-Q21	DATA:ReviewedReading	No format inserts a decimal point. The 34 separator repairs become readings keyed by box and seen text; transliteration_ok keeps the digits. The panel rule puts the point in a cash number that a read shows without one (decision 61).
-QCASH-Q22	DATA:WordSourcePlan	FY07 Q4 page declared text layer with compare=ocr; labels resolve through edition-bound labels.
-QCASH-Q23	datadesk.core.words_audit.compare_sources	plan_parse schedules both sources for the page; run_parse_job reports each digit disagreement as a BLOCK until a reading on the text layer settles it.
+QCASH-Q22	datadesk.core.panel.rule.decide	The text layer of the City's scan of June 30, 2007 holds no word of its table pages. OCR reads the three cells under the confidence floor and no exact sum pins them, so rule_cells gives each to the panel. The rule tries each value that the panel's reads allow in the City's sums. Garbled labels are QCASH-Q24.
+QCASH-Q23	datadesk.core.panel.rule.decide	The page has one word source, so no score picks one. A sum may choose among the values that the panel's reads allow and supplies no other, and an uncertain cell lists the values not chosen (design section 16.6).
 QCASH-Q24	DATA:RowSchema	Edition-bound OCR labels for FY07 Q4.
 QCASH-Q25	DATA:RowSchema	OCR spellings are edition-bound labels.
 QCASH-Q26	datadesk.core.tables.qcmr_cash	The with_mergers and with_year eras take "[Mm]erger[se]", so "mergere" binds too.
@@ -457,7 +457,7 @@ SUPOP-Q40	datadesk.core.tables.supp_common.link_departments	Unknown agencies are
 SUPOP-Q44	datadesk.core.tables.supp_common.split_statements	No bridging; stacked pages are zoned by title.
 SUPOP-Q45	datadesk.core.measures.MeasureSpec	Percent of Obligations gets a declared measure or is withheld by DatasetSpec.
 SUPOP-Q46	NOT_HANDLED	Comparison with budget books is budget detail work and stays in gov-budget-data.
-VAL-Q02	DATA:WordSourcePlan	Declared source per page, with compare where a record asks; no arithmetic choice.
+VAL-Q02	DATA:WordSourcePlan	Declared source per page; no arithmetic choice of a source.
 VAL-Q03	DATA:WordSourcePlan	OCR source or reviewed unreadable cells for the two overprinted editions.
 VAL-Q05	datadesk.core.tables.qcmr_cash.split_grids	Caption regex tolerates the cid glyph.
 VAL-Q06	DATA:WordSourcePlan	Scan pages declared with OCR source. For the 26 QCMR scans, the word source sends the pages a TablePages record declares to OCR, and their text layer is never read (step 7, S7-D).
