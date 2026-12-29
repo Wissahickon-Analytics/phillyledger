@@ -2592,6 +2592,24 @@ The plan is `docs/plans/fy2007.md`, piece 5b of `docs/queue.md`.
      (`test_an_example_leaves_its_first_word_to_a_digit_that_has_no_other`). Where the old choice
      gave six words, the new one gives the same six. Section 16.6.
 
+262. **Three repairs of the panel's code, made before a record of batch 6.** None changes a clause.
+     `beside` cut a table to the columns that a result reads. A blank accrual is no operand, and a
+     check of a row gives no result once a column that it names is gone. So a cash row with a blank
+     accrual was never tried against `budget_adds_total_and_accruals`, though clause 5 asks for every
+     result that reads the cell. It now keeps every column
+     (`test_each_kind_of_result_is_found_again_in_tables_cut_to_the_cells_it_reads`).
+     `choose_together` stopped on a row past the bound with no failing result, which has nothing to
+     mend. It now looks for one first
+     (`test_a_row_with_no_failing_result_keeps_its_values_whatever_its_combinations`). `second_pass`
+     gave no cell when no open sum had an unread operand, so class 100 `ytd_variance` of Behavioral
+     Health in Table O-3 of June 30, 2007 would have had no reader. It now also gives each cell of
+     `rule_cells` that no batch holds
+     (`test_the_second_pass_holds_a_rule_cell_that_no_batch_holds_though_no_sum_is_open`), and batch 5
+     comes out as it was drawn. Decided again, the 1,432 released panel records keep their value,
+     their grade and their other candidates. The reasons of 28 cash records of the two reports of
+     2006 now name the budget check too, and their files still hold the old text. Sections 4.2 and
+     16.6.
+
 ### The proposed corrections, and the null readings that name a number
 
 Pull requests 112 and 113 propose 51 values. Each of the 51 cells held a null reading at

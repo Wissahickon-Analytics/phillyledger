@@ -178,7 +178,7 @@ class BatchKind(StrEnum):
         `is_told_of` names.
     FREED
         A number under the floor whose one proof reads a doubted number, so it has none when that
-        number is blank.
+        number is blank, and may have none once the panel decides that number.
     """
 
     RULE = "rule"

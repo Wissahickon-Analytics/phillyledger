@@ -241,7 +241,8 @@ def second_pass(
 
     They are each number that `unread_operands` gives, and each number under the floor that has no
     proof once those are blank. The one check read five misread numbers as held, with the held value
-    beside each (`is_told_of`), so a later piece sends every such operand to the blind reads.
+    beside each (`is_told_of`), so a later piece sends every such operand to the blind reads. A
+    number that lost its proof to a record of the first batch is among them, though no sum is open.
 
     Parameters
     ----------
@@ -264,8 +265,6 @@ def _with_the_freed(
     drawn: frozenset[CellName],
 ) -> dict[PanelCell, BatchKind]:
     """Return the doubted numbers with each cell that is the rule's once those are blank."""
-    if not doubted:
-        return {}
     blank = {
         at: blank_cell(cell, "doubted")
         for at, (cell, shown) in scanned_cells(edition).items()

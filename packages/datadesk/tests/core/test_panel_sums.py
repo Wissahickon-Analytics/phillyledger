@@ -643,6 +643,20 @@ def test_the_second_pass_holds_every_unread_operand_of_an_open_failure() -> None
     assert second(mended) == {}
 
 
+def test_the_second_pass_holds_a_rule_cell_that_no_batch_holds_though_no_sum_is_open() -> None:
+    printed = {"police": {"adopted": "10", "projection": "6?", "projection_vs_adopted": "4"}}
+    assert second(printed) == {}
+    own = with_records(printed, Reading.PANEL_UNCERTAIN, "police_adopted")
+    assert own.gate.blocking == ()
+    (adopted, projection) = (of_police(column) for column in ("adopted", "projection"))
+    for score in (frozenset[CellName](), projection):
+        found = second_pass(own, SPEC, score, adopted)
+        assert {cell.name: kind for cell, kind in found.items()} == dict.fromkeys(
+            projection, BatchKind.FREED
+        )
+    assert second_pass(own, SPEC, frozenset(), adopted | projection) == {}
+
+
 def test_a_record_that_no_longer_fits_its_sum_is_unfit() -> None:
     own = gated(edition(SHORT))
     (sum_,) = open_sums(own, checks_of(own), {}, {})

@@ -8567,8 +8567,10 @@ unpublished (decision 59), so no batch of the checkout holds a cell of it.
 - **The second pass of a later piece comes straight from its sums, with no check.** In the piece of
   FY2008 Q2 the check read as held five numbers that the sums pointed to, and the panel then gave
   each another. `second_pass` gives each number that `unread_operands` names, less the score cells
-  and the cells drawn, and each cell that those free. Batch 5 is decided as one with batch 4, as
-  batch 3 is with batch 2.
+  and the cells drawn, and each cell that those free. It also gives each cell of clause 1 that no
+  batch holds, though no sum is open. A number under the floor can become one when its only proof
+  reads a number that the panel then decides. Batch 5 is decided as one with batch 4, as batch 3 is
+  with batch 2.
 - **In a piece with no check, the blind reads stand for it** (`BlindReads` in
   `core/panel/sums.py`). An operand counts as held when both reads of `gpt-6.3-astra` give the value
   that the edition holds. Where that model misreads one, it counts when both reads of each of the
