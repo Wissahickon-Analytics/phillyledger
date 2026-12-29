@@ -2432,7 +2432,7 @@ thresholds and the numbered clauses of section 16.6 are as they were.
 
 The plan is `docs/plans/fy2027-q1.md`, piece 5a of `docs/queue.md`.
 
-240. **A font that does not say which characters it draws takes their names from a like file.** Eight
+240. **A font that does not say which characters it draws takes names from a like file.** Eight
      fonts of the report have no map (QPOS-Q38), and the design kept the file out for it. The plan
      adds the `[[glyph_names]]` record, `datadesk.core.glyphs` with the rule of four conditions, and
      the command that prints the records. `PdfReader` gains `fonts` and the `names` of `page1_text`

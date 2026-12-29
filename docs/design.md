@@ -4400,12 +4400,12 @@ adapter, 2 since the frame rule, and a pull request raises it when it changes wh
 gives for a page: the frame, the size, the style, the rules or the order. It stayed 2 when the
 names came, since a file with none reads as before. `render` gives the whole page as PNG bytes
 from `to_image`, saved with every color pdfium draws, with the page's width, height and rotation
-in the frame it was drawn in. pdfium draws the page by the `/Rotate` of the file's bytes, so `render` turns the image to the
-page's frame. One function of the adapter gives that frame. A page with glyphs takes it from
-them, as above, and is the frame `words` uses. A page with no glyph, such as a scan, takes its
-`/Rotate` turned on by the `turn` its `TablePages` record gives (section 2.2), which `datadesk
-ocr` passes, and a crop of a text page passes `Turn.NONE`. A turn on a page with glyphs would
-contradict them, so `render` refuses it as `EffectError`.
+in the frame it was drawn in. pdfium draws the page by the `/Rotate` of the file's bytes, so
+`render` turns the image to the page's frame. One function of the adapter gives that frame. A page
+with glyphs takes it from them, as above, and is the frame `words` uses. A page with no glyph, such
+as a scan, takes its `/Rotate` turned on by the `turn` its `TablePages` record gives (section 2.2),
+which `datadesk ocr` passes, and a crop of a text page passes `Turn.NONE`. A turn on a page with
+glyphs would contradict them, so `render` refuses it as `EffectError`.
 
 ### 4.1 `watch`
 
@@ -4754,8 +4754,8 @@ documents for `AnalyzeDocument` (step 7, S7-D).
 # datadesk/shell/run_parse.py
 def extract_words(store: ObjectStore, pdf: PdfReader, cache: LocalCache,
                   jobs: Sequence[WordJob]) -> None: ...
-    # for each job, pdf.words of store.get(pdf_key(job.doc_sha256)) through job.names, encoded
-    # and put under
+    # for each job, pdf.words of store.get(pdf_key(job.doc_sha256)), read through job.names,
+    # encoded and put under
     # job.cache_key, each read tried up to three times while it raises EffectError (S8-F,
     # 73-10); reads no cache entry; ValueError before any read when a job's source is
     # not TEXT_LAYER, since the reader reads the text layer alone; IntegrityError, before the
@@ -6672,8 +6672,8 @@ command.
 
 `fetch` catches every exception raised after the settings load, while it builds `Deps`, runs the
 fetch or prints the plan. `fixture` does the same while it builds its ports, writes the fixtures
-or prints their paths, `glyphs` while it builds its ports, reads the files or prints the records,
-`crops` while it reads the working directory, builds its ports, writes
+or prints their paths, `glyphs` while it builds its ports, reads the files or prints the
+records, `crops` while it reads the working directory, builds its ports, writes
 the images or prints their paths, and `readings` while it reads the working directory, builds
 its ports, writes the sheets or prints their paths. `check` and `release` do the same while
 they read the working directory, build `Deps`, parse, check, plan, publish or print, and `ocr`
@@ -6686,8 +6686,9 @@ codes for these reasons.
   - A refused input (a `MissingSettings`, a saved folder that `SavedHttp` refuses, a
     `FetchStopped`, a `FixtureStopped`, a `GlyphsStopped`, a `CropsStopped`, a
     `ReadingsStopped`, a `CheckStopped`, a `ReleaseStopped`, an `OcrStopped`, or a release id or
-    accepted sha that is not one), an `EffectError`, an `IntegrityError`, a `StagingCorrupted` or, from `fetch`, `ocr` and
-    `release`, a `PreconditionFailed`. The command writes a message on stderr.
+    accepted sha that is not one), an `EffectError`, an `IntegrityError`, a `StagingCorrupted`
+    or, from `fetch`, `ocr` and `release`, a `PreconditionFailed`. The command writes a message
+    on stderr.
   - From `check`, an edition whose gate does not pass, and from `release`, a blocked plan. The
     command prints the gates or the plan on stdout.
   - Any other exception that the command catches, a `KeyboardInterrupt` included. The command
@@ -7670,8 +7671,8 @@ pages and no OCR. None of those 20 files prints a `(cid:N)` font code on any pag
 that the Codex review found on the grid pages of FY2023 Q1 to FY2025 Q2 are in the old repo's cut
 copies, which have other shas. Sixteen of the 20 have a commentary page before the grid that also
 prints the `TABLE P-1` band (`docs/plans/step-04.md`, facts 1, 2 and 8). The report of September
-30, 2026 prints font codes on 86 of its 92 pages, and its `[[glyph_names]]` records name them
-(section 2.2, QPOS-Q38).
+30, 2026 prints them on 86 of its 92 pages, and its `[[glyph_names]]` records name all but 21
+glyphs, none of which is on a table page (section 2.2, QPOS-Q38).
 
 1. **Workspace.** Three packages, uv, `uv_build`, ruff, ty, import-linter, prek, pytest-socket,
    the purity test and the library shape test on empty modules.

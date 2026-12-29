@@ -311,8 +311,8 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
   out the same table of the two reports of 2006, so no series starts, stops and starts again. Private
   releases may hold the gap.
 - **The FY2027 Q1 report waited for a font map, and `docs/plans/fy2027-q1.md` answers it** (November
-  24, 2026, step 3, S3-E. Answered December 28, 2026). Eight fonts of the City's report for September
-  30, 2026 do not say which characters they draw, the two of its cover among them, so the fetch
+  24, 2026, step 3, S3-E. Answered December 28, 2026). Eight fonts of the City's report for
+  September 30, 2026 do not say which characters they draw, the two of its cover among them, so the fetch
   refused the file as `period_unreadable` (QPOS-Q38). It needs no OCR. Seven `[[glyph_names]]`
   records name the glyphs from the same glyphs of the City's reports of March 31 and June 30, 2026
   (design section 2.2). One offset for each page, the repair of the old repo, was not the rule.
