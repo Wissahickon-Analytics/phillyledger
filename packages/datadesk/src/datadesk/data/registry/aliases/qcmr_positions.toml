@@ -79,6 +79,8 @@ entity = "phl_dept_office_of_behavioral_health_and_intellectual_dis"
 label = "Off. of Behavioral Hith/Mental Retard. Svcs."
 tables = ["qcmr_positions"]
 editions = [
+  "b46ca89db76f9d2f75bd084556cc228dcc165fa666b1e4d0a9ee3450869534cb",
+  "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20",
   "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2",
   "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182",
   "92b13848098414bf4baf88d291373aedc6456ec88b5e1da8d516f8b6b6da82ff",
@@ -112,6 +114,24 @@ tables = ["qcmr_positions"]
 editions = [
   "7a58c8a8f62ac57e68fb84d2739082d44d66b4e4d565d20362b2d0104a72693d",
   "12624a3187feb3f64e5ab9eec2d3a23a6689fd32a73a3a4916d1ac4d56049d47",
+]
+
+# OCR damage on the scans (QPOS-Q09). The page prints City Rep. / Commerce.
+[[alias]]
+entity = "phl_group_city_representative_commerce"
+label = "City Rep. 1 Commerce"
+tables = ["qcmr_positions"]
+editions = [
+  "b46ca89db76f9d2f75bd084556cc228dcc165fa666b1e4d0a9ee3450869534cb",
+]
+
+# OCR damage on the scans (QPOS-Q09). The page prints Board of L & I Review.
+[[alias]]
+entity = "phl_dept_l_and_i_board_of_l_and_i_review"
+label = "Board of L & 1 Review"
+tables = ["qcmr_positions"]
+editions = [
+  "b46ca89db76f9d2f75bd084556cc228dcc165fa666b1e4d0a9ee3450869534cb",
 ]
 
 # The abbreviations of Table P-1, where Table O-2 prints the official name (F049).

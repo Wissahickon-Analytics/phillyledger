@@ -74,19 +74,20 @@ _PRIORS = (
     _column("actual_fy1", _PRIOR),
 )
 _OVER_UNDER = rf"{_PROJECTION}\s+\(Over\)\s+Under"
+# On the scans of FY2007 Q3 to FY2008 Q2 OCR reads some "Target" as "Targot". On page 25 of FY2007
+# Q3 it reads one "Budget" as "Budgot", and on page 34 of FY2007 Q4 one "Budgt." as "Budgl.".
+_TARGET = r"Targ[eo]t"
 # On the scan of FY2011 Q2 the "Target" of the year to date's difference runs a point into the
 # lane of the year to date's actual.
 _YTD = (
-    _column("ytd_target", r"Target\s+Budget\s+Plan"),
+    _column("ytd_target", rf"{_TARGET}\s+Budg[eo]t\s+Plan"),
     _column("ytd_actual", r"Actual(?:\s+Target)?"),
-    _column("ytd_variance", r"Actual\s+\(Over\)\s+Under\s+Target\s+Budg(?:et|t\.)"),
+    _column("ytd_variance", rf"Actual\s+\(Over\)\s+Under\s+{_TARGET}\s+Budg(?:et|[tl]\.)"),
 )
 # A scan draws no rule, so a column binds the lane whose caption matches it longest, and the
 # two differences take the shorter captions "Adopted" and "Target" under their group's caption,
-# as Table O-2's do. The scans of FY2008 Q1 and Q2 print "Target" so faintly that OCR reads it
-# "Targot". On the scan of FY2014 Q1 the "Budgt." of the year to date's difference runs into the
-# lane of the adopted budget.
-_TARGET = r"Targ[eo]t"
+# as Table O-2's do. On the scan of FY2014 Q1 the "Budgt." of the year to date's difference runs
+# into the lane of the adopted budget.
 
 
 def _full_year(target: str) -> tuple[ColumnSpec, ...]:
@@ -156,9 +157,9 @@ _MEANINGS: tuple[tuple[str, Meaning], ...] = (
     ("projection_vs_target", Derived(How.DIFFERENCE, of=("target", "projection"))),
 )
 # QOBL-Q12: the metric rows of a block, in print order, each with its key part and
-# its labels. ENT-Q06: Textract misreads them on the scans of FY2008 Q2 and FY2014 Q2, which
-# print each one as the text editions do, and each misreading after the first label holds in
-# the words of those two files alone.
+# its labels. ENT-Q06: Textract misreads them on the scans of FY2007 Q4, FY2008 Q2 and FY2014 Q2,
+# which print each one as the text editions do, and each misreading after the first label holds in
+# the words of those three files alone.
 _METRICS = (
     (
         "positions",
@@ -183,6 +184,7 @@ _METRICS = (
         (
             "Class 100 Overtime Oblig./Approp.",
             "Class 100 Overtimo Oblig./Approp.",
+            "Class 100 Overlime Oblig./Approp.",
             "Class 100 Overtime Oblig./Aporop.",
         ),
     ),
@@ -264,15 +266,16 @@ def _of(section: RowKey, metric: str) -> RowKey:
     return RowKey.of(**dict(section.parts), metric=metric)
 
 
-# On the scans OCR reads "O-3" as "0-3", "0.3" or "D-3", the title as "CITY.", the date as
-# "SEPTEMBER 30. 2007", "Target" as "Targot", "Category" as "Catogory", and the slash of
-# "Department / Category" in FY2012 Q4 as "I". On the other scans "Department / Category" is
-# one OCR word, spaced or not, and so is "FY 05" on page 27 of FY2007 Q1.
+# On the scans OCR reads "O-3" as "0-3", "0.3" or "D-3", and on page 26 of FY2007 Q4 as two
+# letters of the Arabic script. It reads the title as "CITY.", the date as "SEPTEMBER 30. 2007",
+# some "e" of the captions as "o" or "é", "Budgt." as "Budgl.", and the slash of "Department /
+# Category" in FY2012 Q4 as "I". On the other scans "Department / Category" is one OCR word,
+# spaced or not, and so is "FY 05" on page 27 of FY2007 Q1.
 _HEADER_WORD = compile(
-    r"TABLE|[O0D][-.]3|QUARTERLY|CITY\.?|MANAGERS|REPORT|PERSONAL|SERVICES|SUMMARY|GENERAL|FUND"
+    r"TABLE|[O0D][-.]3|\u062f\u0647|QUARTERLY|CITY\.?|MANAGERS|REPORT|PERSONAL|SERVICES|SUMMARY|GENERAL|FUND"
     r"|FOR|THE|PERIOD|ENDING|FISCAL|YEAR|Year|FY(?: \d\d)?|TO|DATE|FULL|End|Actual|Unaudited"
-    r"|Original|Current|Targ[eo]t|Budget|Budgt\.|Plan|\(Over\)|Under|Adopted|Departmental|Projection"
-    r"|Department|Cat[eo]gory|/|I|Department\s*/\s*(?:Cat[eo]gory)?"
+    r"|Original|Current|Targ[eo]t|Budg[eo]t|Budg[tl]\.|Plan|\(Over\)|Under|Adopted|Departmental|Projection"
+    r"|Department|Cat[eoé]gory|/|I|D[eo]partm[eo]nt\s*/\s*(?:Cat[eoé]gory)?"
     r"|(?i:MARCH|JUNE|SEPTEMBER|DECEMBER)|\d+[,.]?"
 )
 # Shape 5 of docs/plans/step-08.md: a digit of the sideways page number joins a heading or a

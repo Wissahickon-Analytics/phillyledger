@@ -14,8 +14,8 @@ from packages.checkedtables.tests.ink import misplaced
 from packages.datadesk.tests.fixtures.o2 import RUNS, RUNS_TO_FY2026, O2Run
 from packages.datadesk.tests.fixtures.scans import RUNS as SCANS
 from packages.datadesk.tests.fixtures.scans import ScanRun
-from tests.test_fy2007_pages import PAGES as PAGES_OF_2006
-from tests.test_fy2007_pages import parsed as parsed_of_2006
+from tests.test_fy2007_pages import FY2007
+from tests.test_fy2007_pages import parsed as parsed_of_fy2007
 from tests.test_p1_pages import fixture_page
 from tests.test_registry_data import versions
 from tests.test_table_catalog import declared_rows, scopes
@@ -771,16 +771,20 @@ def test_each_edition_alias_of_table_o2_holds_in_the_editions_that_print_it_alon
         "Finance-Grant Match": {"2024-09-30"},
         "Finance-Federal Uncertainty": {"2025-06-30"},
         "City Commerce": {"2007-09-30"},
+        "City Rep. Commarce": {"2007-03-31"},
         "Clark of Quarter Sessions": {"2007-12-31"},
         "Community Collage Subsidy": {"2007-12-31"},
         "Flast Management": {"2007-12-31"},
         "Fisst Management ・ Vehicle Purchases": {"2007-12-31"},
         "Fieet Management - Vehicle Purchases": {"2008-06-30"},
-        "Board of L & 1 Review": {"2007-12-31"},
+        "Board of L & 1 Review": {"2007-06-30", "2007-12-31"},
         "Board of L & Review": {"2011-03-31"},
+        "Legal Services Ict. Defender Association": {"2007-03-31"},
         "Legal Services ici. Defender Association": {"2007-09-30", "2008-12-31"},
         "Off. of Behavioral Hith./Mental Retard. Svcs.": {
             "2006-12-31",
+            "2007-03-31",
+            "2007-06-30",
             "2007-09-30",
             *(f"{year}-{end}" for year in (2008, 2009, 2010) for end in QUARTER_ENDS),
             "2011-03-31",
@@ -804,8 +808,8 @@ def test_each_edition_alias_of_table_o2_holds_in_the_editions_that_print_it_alon
     printed = {run.edition: table_of(run.edition).rows for run in RUNS} | {
         run.edition: scan_table(run).rows for run in SCANS
     }
-    for edition in PAGES_OF_2006:
-        result = parsed_of_2006(edition, TABLE)
+    for edition in FY2007:
+        result = parsed_of_fy2007(edition, TABLE)
         assert isinstance(result, Parsed), edition
         (table,) = result.tables
         printed[edition] = table.rows

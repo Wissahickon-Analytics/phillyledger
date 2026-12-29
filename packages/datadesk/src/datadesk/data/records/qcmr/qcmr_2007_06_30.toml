@@ -68,3 +68,747 @@ first = 71
 last = 72
 turn = 0
 reason = "The report is a scan, so no text shows the cash pages. Page 72, after cash page 1 on page 71, prints the Consolidated Cash of All Funds for fiscal year 2007, the month-end equity of each fund. The record names page 71 too, since its printed cutoff dates the months of page 72 and a scan's parse reads only the pages its table declares. The build drew each page with this turn on December 29, 2026 and read on the drawn page that it stands upright and prints its title (docs/plans/fy2007.md, shape 4)."
+
+[[note]]
+id = "qcmr_2007_06_30_cash_revenue_cutoff"
+kind = "cutoff"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_cash_revenue"
+page = 71
+printed = "Actuals through May 31"
+value = "2007-05"
+reason = "Cash page 1 prints its last month of actual figures under its title, a month other than the quarter's last, and the cutoff dates the months of the revenue grid, so June's flows are projected and June opens at May's actual close. The build read the line on the page drawn at 200 dpi on December 29, 2026 (docs/plans/fy2007.md, clause 15)."
+
+[[note]]
+id = "qcmr_2007_06_30_cash_expense_cutoff"
+kind = "cutoff"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_cash_expense"
+page = 71
+printed = "Actuals through May 31"
+value = "2007-05"
+reason = "Cash page 1 prints its last month of actual figures under its title, a month other than the quarter's last, and the cutoff dates the months of the expense grid, so June's flows are projected and June opens at May's actual close. The build read the line on the page drawn at 200 dpi on December 29, 2026 (docs/plans/fy2007.md, clause 15)."
+
+[[note]]
+id = "qcmr_2007_06_30_cash_lifecycle_cutoff"
+kind = "cutoff"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_cash_lifecycle"
+page = 71
+printed = "Actuals through May 31"
+value = "2007-05"
+reason = "Cash page 1 prints its last month of actual figures under its title, a month other than the quarter's last, and the cutoff dates the months of the balance lines under the expense grid, so June's flows are projected and June opens at May's actual close. The build read the line on the page drawn at 200 dpi on December 29, 2026 (docs/plans/fy2007.md, clause 15)."
+
+[[note]]
+id = "qcmr_2007_06_30_cash_balances_cutoff"
+kind = "cutoff"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_cash_balances"
+page = 71
+printed = "Actuals through May 31"
+value = "2007-05"
+reason = "Cash page 1 prints its last month of actual figures under its title, a month other than the quarter's last, and the cutoff dates the months of the fund balances of the page after it, so June's flows are projected and June opens at May's actual close. The build read the line on the page drawn at 200 dpi on December 29, 2026 (docs/plans/fy2007.md, clause 15)."
+
+[[note]]
+id = "qcmr_2007_06_30_cash_revenue_other_fund_balance_adjustments_m02_blank"
+kind = "blank_cell"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_cash_revenue"
+page = 71
+printed = "Other Fund Balance Adj."
+value = "m02"
+row = "grid=revenue|line=other_fund_balance_adjustments"
+reason = "The column of August prints no number on this row. Drawn at 200 dpi on December 29, 2026, the cell holds 0 dark pixels, and the least inked number of page 71 holds 95."
+
+[[note]]
+id = "qcmr_2007_06_30_cash_revenue_other_fund_balance_adjustments_m03_blank"
+kind = "blank_cell"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_cash_revenue"
+page = 71
+printed = "Other Fund Balance Adj."
+value = "m03"
+row = "grid=revenue|line=other_fund_balance_adjustments"
+reason = "The column of September prints no number on this row. Drawn at 200 dpi on December 29, 2026, the cell holds 0 dark pixels, and the least inked number of page 71 holds 95."
+
+[[note]]
+id = "qcmr_2007_06_30_cash_revenue_other_fund_balance_adjustments_m04_blank"
+kind = "blank_cell"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_cash_revenue"
+page = 71
+printed = "Other Fund Balance Adj."
+value = "m04"
+row = "grid=revenue|line=other_fund_balance_adjustments"
+reason = "The column of October prints no number on this row. Drawn at 200 dpi on December 29, 2026, the cell holds 0 dark pixels, and the least inked number of page 71 holds 95."
+
+[[note]]
+id = "qcmr_2007_06_30_cash_revenue_other_fund_balance_adjustments_m05_blank"
+kind = "blank_cell"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_cash_revenue"
+page = 71
+printed = "Other Fund Balance Adj."
+value = "m05"
+row = "grid=revenue|line=other_fund_balance_adjustments"
+reason = "The column of November prints no number on this row. Drawn at 200 dpi on December 29, 2026, the cell holds 0 dark pixels, and the least inked number of page 71 holds 95."
+
+[[note]]
+id = "qcmr_2007_06_30_cash_revenue_other_fund_balance_adjustments_m06_blank"
+kind = "blank_cell"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_cash_revenue"
+page = 71
+printed = "Other Fund Balance Adj."
+value = "m06"
+row = "grid=revenue|line=other_fund_balance_adjustments"
+reason = "The column of December prints no number on this row. Drawn at 200 dpi on December 29, 2026, the cell holds 0 dark pixels, and the least inked number of page 71 holds 95."
+
+[[note]]
+id = "qcmr_2007_06_30_cash_revenue_other_fund_balance_adjustments_m07_blank"
+kind = "blank_cell"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_cash_revenue"
+page = 71
+printed = "Other Fund Balance Adj."
+value = "m07"
+row = "grid=revenue|line=other_fund_balance_adjustments"
+reason = "The column of January prints no number on this row. Drawn at 200 dpi on December 29, 2026, the cell holds 0 dark pixels, and the least inked number of page 71 holds 95."
+
+[[note]]
+id = "qcmr_2007_06_30_cash_revenue_other_fund_balance_adjustments_m08_blank"
+kind = "blank_cell"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_cash_revenue"
+page = 71
+printed = "Other Fund Balance Adj."
+value = "m08"
+row = "grid=revenue|line=other_fund_balance_adjustments"
+reason = "The column of February prints no number on this row. Drawn at 200 dpi on December 29, 2026, the cell holds 0 dark pixels, and the least inked number of page 71 holds 95."
+
+[[note]]
+id = "qcmr_2007_06_30_cash_revenue_other_fund_balance_adjustments_m09_blank"
+kind = "blank_cell"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_cash_revenue"
+page = 71
+printed = "Other Fund Balance Adj."
+value = "m09"
+row = "grid=revenue|line=other_fund_balance_adjustments"
+reason = "The column of March prints no number on this row. Drawn at 200 dpi on December 29, 2026, the cell holds 0 dark pixels, and the least inked number of page 71 holds 95."
+
+[[note]]
+id = "qcmr_2007_06_30_cash_revenue_other_fund_balance_adjustments_m10_blank"
+kind = "blank_cell"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_cash_revenue"
+page = 71
+printed = "Other Fund Balance Adj."
+value = "m10"
+row = "grid=revenue|line=other_fund_balance_adjustments"
+reason = "The column of April prints no number on this row. Drawn at 200 dpi on December 29, 2026, the cell holds 0 dark pixels, and the least inked number of page 71 holds 95."
+
+[[note]]
+id = "qcmr_2007_06_30_cash_revenue_other_fund_balance_adjustments_m11_blank"
+kind = "blank_cell"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_cash_revenue"
+page = 71
+printed = "Other Fund Balance Adj."
+value = "m11"
+row = "grid=revenue|line=other_fund_balance_adjustments"
+reason = "The column of May prints no number on this row. Drawn at 200 dpi on December 29, 2026, the cell holds 0 dark pixels, and the least inked number of page 71 holds 95."
+
+[[note]]
+id = "qcmr_2007_06_30_cash_revenue_non_revenue_receipts_m01_blank"
+kind = "blank_cell"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_cash_revenue"
+page = 71
+printed = "Non-revenue receipts"
+value = "m01"
+row = "grid=revenue|line=non_revenue_receipts"
+reason = "The column of July prints no number on this row. Drawn at 200 dpi on December 29, 2026, the cell holds 0 dark pixels, and the least inked number of page 71 holds 95."
+
+[[note]]
+id = "qcmr_2007_06_30_cash_revenue_non_revenue_receipts_m02_blank"
+kind = "blank_cell"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_cash_revenue"
+page = 71
+printed = "Non-revenue receipts"
+value = "m02"
+row = "grid=revenue|line=non_revenue_receipts"
+reason = "The column of August prints no number on this row. Drawn at 200 dpi on December 29, 2026, the cell holds 0 dark pixels, and the least inked number of page 71 holds 95."
+
+[[note]]
+id = "qcmr_2007_06_30_cash_revenue_non_revenue_receipts_m03_blank"
+kind = "blank_cell"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_cash_revenue"
+page = 71
+printed = "Non-revenue receipts"
+value = "m03"
+row = "grid=revenue|line=non_revenue_receipts"
+reason = "The column of September prints no number on this row. Drawn at 200 dpi on December 29, 2026, the cell holds 0 dark pixels, and the least inked number of page 71 holds 95."
+
+[[note]]
+id = "qcmr_2007_06_30_cash_revenue_non_revenue_receipts_m04_blank"
+kind = "blank_cell"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_cash_revenue"
+page = 71
+printed = "Non-revenue receipts"
+value = "m04"
+row = "grid=revenue|line=non_revenue_receipts"
+reason = "The column of October prints no number on this row. Drawn at 200 dpi on December 29, 2026, the cell holds 0 dark pixels, and the least inked number of page 71 holds 95."
+
+[[note]]
+id = "qcmr_2007_06_30_cash_revenue_non_revenue_receipts_m05_blank"
+kind = "blank_cell"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_cash_revenue"
+page = 71
+printed = "Non-revenue receipts"
+value = "m05"
+row = "grid=revenue|line=non_revenue_receipts"
+reason = "The column of November prints no number on this row. Drawn at 200 dpi on December 29, 2026, the cell holds 0 dark pixels, and the least inked number of page 71 holds 95."
+
+[[note]]
+id = "qcmr_2007_06_30_cash_revenue_non_revenue_receipts_m06_blank"
+kind = "blank_cell"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_cash_revenue"
+page = 71
+printed = "Non-revenue receipts"
+value = "m06"
+row = "grid=revenue|line=non_revenue_receipts"
+reason = "The column of December prints no number on this row. Drawn at 200 dpi on December 29, 2026, the cell holds 0 dark pixels, and the least inked number of page 71 holds 95."
+
+[[note]]
+id = "qcmr_2007_06_30_cash_revenue_non_revenue_receipts_m07_blank"
+kind = "blank_cell"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_cash_revenue"
+page = 71
+printed = "Non-revenue receipts"
+value = "m07"
+row = "grid=revenue|line=non_revenue_receipts"
+reason = "The column of January prints no number on this row. Drawn at 200 dpi on December 29, 2026, the cell holds 0 dark pixels, and the least inked number of page 71 holds 95."
+
+[[note]]
+id = "qcmr_2007_06_30_cash_revenue_non_revenue_receipts_m08_blank"
+kind = "blank_cell"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_cash_revenue"
+page = 71
+printed = "Non-revenue receipts"
+value = "m08"
+row = "grid=revenue|line=non_revenue_receipts"
+reason = "The column of February prints no number on this row. Drawn at 200 dpi on December 29, 2026, the cell holds 0 dark pixels, and the least inked number of page 71 holds 95."
+
+[[note]]
+id = "qcmr_2007_06_30_cash_revenue_non_revenue_receipts_m09_blank"
+kind = "blank_cell"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_cash_revenue"
+page = 71
+printed = "Non-revenue receipts"
+value = "m09"
+row = "grid=revenue|line=non_revenue_receipts"
+reason = "The column of March prints no number on this row. Drawn at 200 dpi on December 29, 2026, the cell holds 0 dark pixels, and the least inked number of page 71 holds 95."
+
+[[note]]
+id = "qcmr_2007_06_30_cash_revenue_non_revenue_receipts_m10_blank"
+kind = "blank_cell"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_cash_revenue"
+page = 71
+printed = "Non-revenue receipts"
+value = "m10"
+row = "grid=revenue|line=non_revenue_receipts"
+reason = "The column of April prints no number on this row. Drawn at 200 dpi on December 29, 2026, the cell holds 0 dark pixels, and the least inked number of page 71 holds 95."
+
+[[note]]
+id = "qcmr_2007_06_30_cash_revenue_non_revenue_receipts_m11_blank"
+kind = "blank_cell"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_cash_revenue"
+page = 71
+printed = "Non-revenue receipts"
+value = "m11"
+row = "grid=revenue|line=non_revenue_receipts"
+reason = "The column of May prints no number on this row. Drawn at 200 dpi on December 29, 2026, the cell holds 0 dark pixels, and the least inked number of page 71 holds 95."
+
+[[note]]
+id = "qcmr_2007_06_30_cash_revenue_non_revenue_receipts_m12_blank"
+kind = "blank_cell"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_cash_revenue"
+page = 71
+printed = "Non-revenue receipts"
+value = "m12"
+row = "grid=revenue|line=non_revenue_receipts"
+reason = "The column of June prints no number on this row. Drawn at 200 dpi on December 29, 2026, the cell holds 0 dark pixels, and the least inked number of page 71 holds 95."
+
+[[note]]
+id = "qcmr_2007_06_30_cash_revenue_non_budget_items_m01_blank"
+kind = "blank_cell"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_cash_revenue"
+page = 71
+printed = "Non-budget Items"
+value = "m01"
+row = "grid=revenue|line=non_budget_items"
+reason = "The column of July prints no number on this row. Drawn at 200 dpi on December 29, 2026, the cell holds 0 dark pixels, with the rule printed under the row left out, and the least inked number of page 71 holds 95."
+
+[[note]]
+id = "qcmr_2007_06_30_cash_revenue_non_budget_items_m02_blank"
+kind = "blank_cell"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_cash_revenue"
+page = 71
+printed = "Non-budget Items"
+value = "m02"
+row = "grid=revenue|line=non_budget_items"
+reason = "The column of August prints no number on this row. Drawn at 200 dpi on December 29, 2026, the cell holds 0 dark pixels, with the rule printed under the row left out, and the least inked number of page 71 holds 95."
+
+[[note]]
+id = "qcmr_2007_06_30_cash_revenue_non_budget_items_m03_blank"
+kind = "blank_cell"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_cash_revenue"
+page = 71
+printed = "Non-budget Items"
+value = "m03"
+row = "grid=revenue|line=non_budget_items"
+reason = "The column of September prints no number on this row. Drawn at 200 dpi on December 29, 2026, the cell holds 0 dark pixels, with the rule printed under the row left out, and the least inked number of page 71 holds 95."
+
+[[note]]
+id = "qcmr_2007_06_30_cash_revenue_non_budget_items_m04_blank"
+kind = "blank_cell"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_cash_revenue"
+page = 71
+printed = "Non-budget Items"
+value = "m04"
+row = "grid=revenue|line=non_budget_items"
+reason = "The column of October prints no number on this row. Drawn at 200 dpi on December 29, 2026, the cell holds 0 dark pixels, with the rule printed under the row left out, and the least inked number of page 71 holds 95."
+
+[[note]]
+id = "qcmr_2007_06_30_cash_revenue_non_budget_items_m05_blank"
+kind = "blank_cell"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_cash_revenue"
+page = 71
+printed = "Non-budget Items"
+value = "m05"
+row = "grid=revenue|line=non_budget_items"
+reason = "The column of November prints no number on this row. Drawn at 200 dpi on December 29, 2026, the cell holds 0 dark pixels, with the rule printed under the row left out, and the least inked number of page 71 holds 95."
+
+[[note]]
+id = "qcmr_2007_06_30_cash_revenue_non_budget_items_m06_blank"
+kind = "blank_cell"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_cash_revenue"
+page = 71
+printed = "Non-budget Items"
+value = "m06"
+row = "grid=revenue|line=non_budget_items"
+reason = "The column of December prints no number on this row. Drawn at 200 dpi on December 29, 2026, the cell holds 0 dark pixels, with the rule printed under the row left out, and the least inked number of page 71 holds 95."
+
+[[note]]
+id = "qcmr_2007_06_30_cash_revenue_non_budget_items_m07_blank"
+kind = "blank_cell"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_cash_revenue"
+page = 71
+printed = "Non-budget Items"
+value = "m07"
+row = "grid=revenue|line=non_budget_items"
+reason = "The column of January prints no number on this row. Drawn at 200 dpi on December 29, 2026, the cell holds 0 dark pixels, with the rule printed under the row left out, and the least inked number of page 71 holds 95."
+
+[[note]]
+id = "qcmr_2007_06_30_cash_revenue_non_budget_items_m08_blank"
+kind = "blank_cell"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_cash_revenue"
+page = 71
+printed = "Non-budget Items"
+value = "m08"
+row = "grid=revenue|line=non_budget_items"
+reason = "The column of February prints no number on this row. Drawn at 200 dpi on December 29, 2026, the cell holds 0 dark pixels, with the rule printed under the row left out, and the least inked number of page 71 holds 95."
+
+[[note]]
+id = "qcmr_2007_06_30_cash_revenue_non_budget_items_m09_blank"
+kind = "blank_cell"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_cash_revenue"
+page = 71
+printed = "Non-budget Items"
+value = "m09"
+row = "grid=revenue|line=non_budget_items"
+reason = "The column of March prints no number on this row. Drawn at 200 dpi on December 29, 2026, the cell holds 0 dark pixels, with the rule printed under the row left out, and the least inked number of page 71 holds 95."
+
+[[note]]
+id = "qcmr_2007_06_30_cash_revenue_non_budget_items_m10_blank"
+kind = "blank_cell"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_cash_revenue"
+page = 71
+printed = "Non-budget Items"
+value = "m10"
+row = "grid=revenue|line=non_budget_items"
+reason = "The column of April prints no number on this row. Drawn at 200 dpi on December 29, 2026, the cell holds 0 dark pixels, with the rule printed under the row left out, and the least inked number of page 71 holds 95."
+
+[[note]]
+id = "qcmr_2007_06_30_cash_revenue_non_budget_items_m11_blank"
+kind = "blank_cell"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_cash_revenue"
+page = 71
+printed = "Non-budget Items"
+value = "m11"
+row = "grid=revenue|line=non_budget_items"
+reason = "The column of May prints no number on this row. Drawn at 200 dpi on December 29, 2026, the cell holds 0 dark pixels, with the rule printed under the row left out, and the least inked number of page 71 holds 95."
+
+[[note]]
+id = "qcmr_2007_06_30_cash_revenue_non_budget_items_m12_blank"
+kind = "blank_cell"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_cash_revenue"
+page = 71
+printed = "Non-budget Items"
+value = "m12"
+row = "grid=revenue|line=non_budget_items"
+reason = "The column of June prints no number on this row. Drawn at 200 dpi on December 29, 2026, the cell holds 0 dark pixels, with the rule printed under the row left out, and the least inked number of page 71 holds 95."
+
+[[note]]
+id = "qcmr_2007_06_30_cash_expense_appropriation_and_prior_year_encumbrances_m01_blank"
+kind = "blank_cell"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_cash_expense"
+page = 71
+printed = ""
+value = "m01"
+row = "grid=expense|memo=appropriation_and_prior_year_encumbrances"
+reason = "The column of July prints no number on this row. Drawn at 200 dpi on December 29, 2026, the cell holds 0 dark pixels, and the least inked number of page 71 holds 95."
+
+[[note]]
+id = "qcmr_2007_06_30_cash_expense_appropriation_and_prior_year_encumbrances_m02_blank"
+kind = "blank_cell"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_cash_expense"
+page = 71
+printed = ""
+value = "m02"
+row = "grid=expense|memo=appropriation_and_prior_year_encumbrances"
+reason = "The column of August prints no number on this row. Drawn at 200 dpi on December 29, 2026, the cell holds 0 dark pixels, and the least inked number of page 71 holds 95."
+
+[[note]]
+id = "qcmr_2007_06_30_cash_expense_appropriation_and_prior_year_encumbrances_m03_blank"
+kind = "blank_cell"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_cash_expense"
+page = 71
+printed = ""
+value = "m03"
+row = "grid=expense|memo=appropriation_and_prior_year_encumbrances"
+reason = "The column of September prints no number on this row. Drawn at 200 dpi on December 29, 2026, the cell holds 0 dark pixels, and the least inked number of page 71 holds 95."
+
+[[note]]
+id = "qcmr_2007_06_30_cash_expense_appropriation_and_prior_year_encumbrances_m04_blank"
+kind = "blank_cell"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_cash_expense"
+page = 71
+printed = ""
+value = "m04"
+row = "grid=expense|memo=appropriation_and_prior_year_encumbrances"
+reason = "The column of October prints no number on this row. Drawn at 200 dpi on December 29, 2026, the cell holds 0 dark pixels, and the least inked number of page 71 holds 95."
+
+[[note]]
+id = "qcmr_2007_06_30_cash_expense_appropriation_and_prior_year_encumbrances_m05_blank"
+kind = "blank_cell"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_cash_expense"
+page = 71
+printed = ""
+value = "m05"
+row = "grid=expense|memo=appropriation_and_prior_year_encumbrances"
+reason = "The column of November prints no number on this row. Drawn at 200 dpi on December 29, 2026, the cell holds 0 dark pixels, and the least inked number of page 71 holds 95."
+
+[[note]]
+id = "qcmr_2007_06_30_cash_expense_appropriation_and_prior_year_encumbrances_m06_blank"
+kind = "blank_cell"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_cash_expense"
+page = 71
+printed = ""
+value = "m06"
+row = "grid=expense|memo=appropriation_and_prior_year_encumbrances"
+reason = "The column of December prints no number on this row. Drawn at 200 dpi on December 29, 2026, the cell holds 0 dark pixels, and the least inked number of page 71 holds 95."
+
+[[note]]
+id = "qcmr_2007_06_30_cash_expense_appropriation_and_prior_year_encumbrances_m07_blank"
+kind = "blank_cell"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_cash_expense"
+page = 71
+printed = ""
+value = "m07"
+row = "grid=expense|memo=appropriation_and_prior_year_encumbrances"
+reason = "The column of January prints no number on this row. Drawn at 200 dpi on December 29, 2026, the cell holds 0 dark pixels, and the least inked number of page 71 holds 95."
+
+[[note]]
+id = "qcmr_2007_06_30_cash_expense_appropriation_and_prior_year_encumbrances_m08_blank"
+kind = "blank_cell"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_cash_expense"
+page = 71
+printed = ""
+value = "m08"
+row = "grid=expense|memo=appropriation_and_prior_year_encumbrances"
+reason = "The column of February prints no number on this row. Drawn at 200 dpi on December 29, 2026, the cell holds 0 dark pixels, and the least inked number of page 71 holds 95."
+
+[[note]]
+id = "qcmr_2007_06_30_cash_expense_appropriation_and_prior_year_encumbrances_m09_blank"
+kind = "blank_cell"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_cash_expense"
+page = 71
+printed = ""
+value = "m09"
+row = "grid=expense|memo=appropriation_and_prior_year_encumbrances"
+reason = "The column of March prints no number on this row. Drawn at 200 dpi on December 29, 2026, the cell holds 0 dark pixels, and the least inked number of page 71 holds 95."
+
+[[note]]
+id = "qcmr_2007_06_30_cash_expense_appropriation_and_prior_year_encumbrances_m10_blank"
+kind = "blank_cell"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_cash_expense"
+page = 71
+printed = ""
+value = "m10"
+row = "grid=expense|memo=appropriation_and_prior_year_encumbrances"
+reason = "The column of April prints no number on this row. Drawn at 200 dpi on December 29, 2026, the cell holds 0 dark pixels, and the least inked number of page 71 holds 95."
+
+[[note]]
+id = "qcmr_2007_06_30_cash_expense_appropriation_and_prior_year_encumbrances_m11_blank"
+kind = "blank_cell"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_cash_expense"
+page = 71
+printed = ""
+value = "m11"
+row = "grid=expense|memo=appropriation_and_prior_year_encumbrances"
+reason = "The column of May prints no number on this row. Drawn at 200 dpi on December 29, 2026, the cell holds 0 dark pixels, and the least inked number of page 71 holds 95."
+
+[[note]]
+id = "qcmr_2007_06_30_cash_expense_appropriation_and_prior_year_encumbrances_m12_blank"
+kind = "blank_cell"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_cash_expense"
+page = 71
+printed = ""
+value = "m12"
+row = "grid=expense|memo=appropriation_and_prior_year_encumbrances"
+reason = "The column of June prints no number on this row. Drawn at 200 dpi on December 29, 2026, the cell holds 0 dark pixels, and the least inked number of page 71 holds 95."
+
+[[note]]
+id = "qcmr_2007_06_30_cash_expense_appropriation_and_prior_year_encumbrances_total_blank"
+kind = "blank_cell"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_cash_expense"
+page = 71
+printed = ""
+value = "total"
+row = "grid=expense|memo=appropriation_and_prior_year_encumbrances"
+reason = "The column of the year's total prints no number on this row. Drawn at 200 dpi on December 29, 2026, the cell holds 0 dark pixels, and the least inked number of page 71 holds 95."
+
+[[note]]
+id = "qcmr_2007_06_30_cash_expense_prior_year_vouchers_payable_m06_blank"
+kind = "blank_cell"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_cash_expense"
+page = 71
+printed = "Prior Year Vouchers Payable"
+value = "m06"
+row = "grid=expense|line=prior_year_vouchers_payable"
+reason = "The column of December prints no number on this row. Drawn at 200 dpi on December 29, 2026, the cell holds 0 dark pixels, with the rule printed under the row left out, and the least inked number of page 71 holds 95."
+
+[[note]]
+id = "qcmr_2007_06_30_cash_expense_prior_year_vouchers_payable_m07_blank"
+kind = "blank_cell"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_cash_expense"
+page = 71
+printed = "Prior Year Vouchers Payable"
+value = "m07"
+row = "grid=expense|line=prior_year_vouchers_payable"
+reason = "The column of January prints no number on this row. Drawn at 200 dpi on December 29, 2026, the cell holds 0 dark pixels, with the rule printed under the row left out, and the least inked number of page 71 holds 95."
+
+[[note]]
+id = "qcmr_2007_06_30_cash_expense_prior_year_vouchers_payable_m08_blank"
+kind = "blank_cell"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_cash_expense"
+page = 71
+printed = "Prior Year Vouchers Payable"
+value = "m08"
+row = "grid=expense|line=prior_year_vouchers_payable"
+reason = "The column of February prints no number on this row. Drawn at 200 dpi on December 29, 2026, the cell holds 0 dark pixels, with the rule printed under the row left out, and the least inked number of page 71 holds 95."
+
+[[note]]
+id = "qcmr_2007_06_30_cash_expense_prior_year_vouchers_payable_m09_blank"
+kind = "blank_cell"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_cash_expense"
+page = 71
+printed = "Prior Year Vouchers Payable"
+value = "m09"
+row = "grid=expense|line=prior_year_vouchers_payable"
+reason = "The column of March prints no number on this row. Drawn at 200 dpi on December 29, 2026, the cell holds 0 dark pixels, with the rule printed under the row left out, and the least inked number of page 71 holds 95."
+
+[[note]]
+id = "qcmr_2007_06_30_cash_expense_prior_year_vouchers_payable_m10_blank"
+kind = "blank_cell"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_cash_expense"
+page = 71
+printed = "Prior Year Vouchers Payable"
+value = "m10"
+row = "grid=expense|line=prior_year_vouchers_payable"
+reason = "The column of April prints no number on this row. Drawn at 200 dpi on December 29, 2026, the cell holds 0 dark pixels, with the rule printed under the row left out, and the least inked number of page 71 holds 95."
+
+[[note]]
+id = "qcmr_2007_06_30_cash_expense_prior_year_vouchers_payable_m11_blank"
+kind = "blank_cell"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_cash_expense"
+page = 71
+printed = "Prior Year Vouchers Payable"
+value = "m11"
+row = "grid=expense|line=prior_year_vouchers_payable"
+reason = "The column of May prints no number on this row. Drawn at 200 dpi on December 29, 2026, the cell holds 0 dark pixels, with the rule printed under the row left out, and the least inked number of page 71 holds 95."
+
+[[note]]
+id = "qcmr_2007_06_30_cash_expense_prior_year_vouchers_payable_m12_blank"
+kind = "blank_cell"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_cash_expense"
+page = 71
+printed = "Prior Year Vouchers Payable"
+value = "m12"
+row = "grid=expense|line=prior_year_vouchers_payable"
+reason = "The column of June prints no number on this row. Drawn at 200 dpi on December 29, 2026, the cell holds 0 dark pixels, with the rule printed under the row left out, and the least inked number of page 71 holds 95."
+
+[[note]]
+id = "qcmr_2007_06_30_cash_lifecycle_tran_m02_blank"
+kind = "blank_cell"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_cash_lifecycle"
+page = 71
+printed = "TRANS"
+value = "m02"
+row = "grid=lifecycle|line=tran"
+reason = "The column of August prints no number on this row. Drawn at 200 dpi on December 29, 2026, the cell holds 0 dark pixels, and the least inked number of page 71 holds 95."
+
+[[note]]
+id = "qcmr_2007_06_30_cash_lifecycle_tran_m03_blank"
+kind = "blank_cell"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_cash_lifecycle"
+page = 71
+printed = "TRANS"
+value = "m03"
+row = "grid=lifecycle|line=tran"
+reason = "The column of September prints no number on this row. Drawn at 200 dpi on December 29, 2026, the cell holds 0 dark pixels, and the least inked number of page 71 holds 95."
+
+[[note]]
+id = "qcmr_2007_06_30_cash_lifecycle_tran_m04_blank"
+kind = "blank_cell"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_cash_lifecycle"
+page = 71
+printed = "TRANS"
+value = "m04"
+row = "grid=lifecycle|line=tran"
+reason = "The column of October prints no number on this row. Drawn at 200 dpi on December 29, 2026, the cell holds 0 dark pixels, and the least inked number of page 71 holds 95."
+
+[[note]]
+id = "qcmr_2007_06_30_cash_lifecycle_tran_m05_blank"
+kind = "blank_cell"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_cash_lifecycle"
+page = 71
+printed = "TRANS"
+value = "m05"
+row = "grid=lifecycle|line=tran"
+reason = "The column of November prints no number on this row. Drawn at 200 dpi on December 29, 2026, the cell holds 0 dark pixels, and the least inked number of page 71 holds 95."
+
+[[note]]
+id = "qcmr_2007_06_30_cash_lifecycle_tran_m06_blank"
+kind = "blank_cell"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_cash_lifecycle"
+page = 71
+printed = "TRANS"
+value = "m06"
+row = "grid=lifecycle|line=tran"
+reason = "The column of December prints no number on this row. Drawn at 200 dpi on December 29, 2026, the cell holds 0 dark pixels, and the least inked number of page 71 holds 95."
+
+[[note]]
+id = "qcmr_2007_06_30_cash_lifecycle_tran_m07_blank"
+kind = "blank_cell"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_cash_lifecycle"
+page = 71
+printed = "TRANS"
+value = "m07"
+row = "grid=lifecycle|line=tran"
+reason = "The column of January prints no number on this row. Drawn at 200 dpi on December 29, 2026, the cell holds 0 dark pixels, and the least inked number of page 71 holds 95."
+
+[[note]]
+id = "qcmr_2007_06_30_cash_lifecycle_tran_m08_blank"
+kind = "blank_cell"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_cash_lifecycle"
+page = 71
+printed = "TRANS"
+value = "m08"
+row = "grid=lifecycle|line=tran"
+reason = "The column of February prints no number on this row. Drawn at 200 dpi on December 29, 2026, the cell holds 0 dark pixels, and the least inked number of page 71 holds 95."
+
+[[note]]
+id = "qcmr_2007_06_30_cash_lifecycle_tran_m09_blank"
+kind = "blank_cell"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_cash_lifecycle"
+page = 71
+printed = "TRANS"
+value = "m09"
+row = "grid=lifecycle|line=tran"
+reason = "The column of March prints no number on this row. Drawn at 200 dpi on December 29, 2026, the cell holds 0 dark pixels, and the least inked number of page 71 holds 95."
+
+[[note]]
+id = "qcmr_2007_06_30_cash_lifecycle_tran_m10_blank"
+kind = "blank_cell"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_cash_lifecycle"
+page = 71
+printed = "TRANS"
+value = "m10"
+row = "grid=lifecycle|line=tran"
+reason = "The column of April prints no number on this row. Drawn at 200 dpi on December 29, 2026, the cell holds 0 dark pixels, and the least inked number of page 71 holds 95."
+
+[[note]]
+id = "qcmr_2007_06_30_cash_lifecycle_tran_m12_blank"
+kind = "blank_cell"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_cash_lifecycle"
+page = 71
+printed = "TRANS"
+value = "m12"
+row = "grid=lifecycle|line=tran"
+reason = "The column of June prints no number on this row. Drawn at 200 dpi on December 29, 2026, the cell holds 0 dark pixels, and the least inked number of page 71 holds 95."

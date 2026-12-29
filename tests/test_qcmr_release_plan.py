@@ -403,6 +403,8 @@ def test_notes_name_each_sum_of_2006_that_fails() -> None:
     notes_of = {each.id: each.notes for each in manifest_of(fixture_release()).datasets}
     failing: dict[str, set[str]] = {}
     for own in checked_fy2007():
+        if own.version.edition.id() not in PAGES:
+            continue
         sums = [each for each in own.report.results if each.outcome is Outcome.FAIL]
         failing.setdefault(own.dataset, set()).update(
             f"{own.version.edition.id()} {named(each)}, residual {each.residual}" for each in sums

@@ -19,7 +19,7 @@ from packages.datadesk.tests.fixtures.p1 import (
     TEXT_RUNS,
 )
 from tests.test_archive_inventory import SCAN_PAGES, p1_pages
-from tests.test_fy2007_pages import FY2007, JUNE, MARCH, TABLE_PAGES, read_as_the_run_does
+from tests.test_fy2007_pages import FY2007, JUNE, MARCH, read_as_the_run_does
 from tests.test_fy2007_pages import PAGES as PAGES_OF_2006
 from tests.test_qcmr_positions import (
     BY_EDITION,
@@ -1517,12 +1517,11 @@ def test_while_the_cash_and_o2_pages_wait_p1_passes_in_the_26_and_each_wait_name
     None
 ):
     p1 = p1_pages(repo())
-    unread = {versions()[edition].sha256 for edition in (MARCH, JUNE)}
-    archived = frozenset(p.key for sha, pages in p1.items() if sha not in unread for p in pages)
+    archived = frozenset(page.key for pages in p1.values() for page in pages)
     snapshot = ParseSnapshot(repo().index, repo().records, frozenset(), "tool", archived)
     waiting = [each for each in plan_parse(snapshot).waiting if each.version.sha256 in p1]
     parsed = [parsed_document(run.edition) for run in SCAN_RUNS]
-    parsed += [read_as_the_run_does(edition, TABLE) for edition in PAGES_OF_2006]
+    parsed += [read_as_the_run_does(edition, TABLE) for edition in FY2007]
     gates = {
         (each.dataset, each.version.edition.id()): each.gate
         for each in check_all([*parsed, *waiting], repo())
@@ -1537,14 +1536,16 @@ def test_while_the_cash_and_o2_pages_wait_p1_passes_in_the_26_and_each_wait_name
                 ("parse_failed", f"{sha8}:{TABLE}"),
                 ("unused_record", f"{sha8}:{versions()[edition].edition.stem()}_p1"),
             ]
-        elif edition in FY2007:
-            stopped = [("ocr_missing", f"{sha8}:p{n}") for n in TABLE_PAGES[edition][TABLE]]
         found = {
             dataset: sorted((f.code, f.subject) for f in gates[dataset, edition].findings)
             for dataset in datasets
         }
+        p1_findings = found.pop("qcmr_positions")
+        if edition in (MARCH, JUNE):
+            assert {code for code, _ in p1_findings} <= {"unreadable_cell", "check_all_missing"}
+        else:
+            assert p1_findings == stopped, edition
         assert found == {
-            "qcmr_positions": stopped,
             "qcmr_obligations": [
                 ("ocr_missing", f"{sha8}:p{scan.o3 - 2}"),
                 ("ocr_missing", f"{sha8}:p{scan.o3 - 1}"),

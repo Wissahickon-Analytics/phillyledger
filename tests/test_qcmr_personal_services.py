@@ -17,8 +17,8 @@ from packages.datadesk.tests.fixtures.o3 import (
     O3Run,
     O3ScanRun,
 )
-from tests.test_fy2007_pages import PAGES as PAGES_OF_2006
-from tests.test_fy2007_pages import document as document_of_2006
+from tests.test_fy2007_pages import FY2007
+from tests.test_fy2007_pages import document as document_of_fy2007
 from tests.test_p1_pages import fixture_page
 from tests.test_positions_release import rows_of
 from tests.test_qcmr_obligations import (
@@ -149,7 +149,7 @@ NOTES_FY2026_Q3 = {
 }
 FOOTER = "Note: The material in this report is preliminary"
 # The labels of the three metrics: the one every edition prints, then Textract's misreadings of
-# it on the scans of FY2008 Q2 and FY2014 Q2 (ENT-Q06), which OCR_LINE_LABELS dates.
+# it on the scans of FY2007 Q4, FY2008 Q2 and FY2014 Q2 (ENT-Q06), which OCR_LINE_LABELS dates.
 METRIC_LABELS = (
     (
         "Full-Time Positions",
@@ -166,6 +166,7 @@ METRIC_LABELS = (
     (
         "Class 100 Overtime Oblig./Approp.",
         "Class 100 Overtimo Oblig./Approp.",
+        "Class 100 Overlime Oblig./Approp.",
         "Class 100 Overtime Oblig./Aporop.",
     ),
 )
@@ -627,6 +628,7 @@ EARLY_CHILDHOOD = RowKey.of(
     line="early_childhood_youth_and_womens_health", section="phl_dept_public_health"
 )
 HITH = "Early Childhood, Youth & Women's Hith."
+RELARDATION = "Behavioral Health Montal Relardation"
 NON_REP_LINE = "non_rep_exempt_compensation_package"
 NON_REP = RowKey.of(line=NON_REP_LINE)
 
@@ -729,7 +731,7 @@ def without_edition_labels(row: RowSource) -> RowSource:
             return row
 
 
-def test_hith_binds_its_heading_in_the_18_scans_whose_words_print_it_and_no_other() -> None:
+def test_hith_binds_its_heading_in_the_20_scans_whose_words_print_it_and_no_other() -> None:
     qcmr = [name for name, version in versions().items() if version.edition.series == "qcmr"]
     assert len(qcmr) == 81
     binding = {
@@ -1059,16 +1061,20 @@ PRINTED_ALIASES = {
 }
 OCR_ALIASES = {
     "City Rep. I Commerce": {"2006-12-31"},
+    "City Rep. 1 Commerce": {"2007-06-30"},
+    "Office of Behavioral Health/Montal Retardation Services": {"2007-06-30"},
     "Office of Housing & Community Dov.": {"2007-09-30"},
     "Board of L & 1 Review": {"2012-03-31"},
     "Sherlff": {"2010-12-31"},
 }
 # ENT-Q06: the spellings of Table O-3's own lines that only Textract gives, each with the pages of
-# the scans whose words start a line with it. "Hith." is an edition label of the rows file; the
-# metrics' spellings are labels of every block (METRIC_LABELS).
+# the scans whose words start a line with it. The first two are edition labels of the rows file, and
+# the metrics' spellings are labels of every block (METRIC_LABELS).
 OCR_LINE_LABELS = {
     HITH: {
         "2006-09-30": [30],
+        "2007-03-31": [31],
+        "2007-06-30": [32],
         "2007-09-30": [32],
         "2007-12-31": [29],
         "2008-03-31": [29],
@@ -1087,13 +1093,15 @@ OCR_LINE_LABELS = {
         "2013-06-30": [36],
         "2013-12-31": [35],
     },
+    RELARDATION: {"2007-06-30": [33]},
     "Fuß-Time Positions": {"2007-12-31": [22, 23, 26, 27, 28, 29, 30]},
     "Full-Timo Positions": {"2007-12-31": [22, 23, 26]},
     "Ful-Time Positions": {"2007-12-31": [27]},
     "Fuß-Tlme Positions": {"2007-12-31": [32]},
     "Class 100 Total Obilg./Approp.": {"2007-12-31": [27]},
     "Class 100 Total Obtig./Approp.": {"2007-12-31": [25]},
-    "Class 100 Overtimo Oblig./Approp.": {"2007-12-31": [32]},
+    "Class 100 Overtimo Oblig./Approp.": {"2007-06-30": [31], "2007-12-31": [32]},
+    "Class 100 Overlime Oblig./Approp.": {"2007-06-30": [30]},
     "Class 100 Overtime Oblig./Aporop.": {"2013-12-31": [35]},
 }
 
@@ -1125,7 +1133,7 @@ def starts_a_line(lines: set[str], label: str) -> bool:
 
 def test_each_ocr_spelling_of_a_metric_is_dated_by_the_scans_that_print_it() -> None:
     spelled = {label for labels in METRIC_LABELS for label in labels[1:]}
-    assert spelled == set(OCR_LINE_LABELS) - {HITH}
+    assert spelled == set(OCR_LINE_LABELS) - {HITH, RELARDATION}
 
 
 def test_each_edition_alias_of_table_o3_binds_in_the_editions_it_names_alone() -> None:
@@ -1135,7 +1143,7 @@ def test_each_edition_alias_of_table_o3_binds_in_the_editions_it_names_alone() -
     schemas = {name: context(name).schema(TABLE) for name in qcmr}
     runs = (*RUNS, *SCAN_RUNS)
     printed = {run.edition: printed_lines(pages_of(run)) for run in runs} | {
-        name: printed_lines(document_of_2006(name, TABLE).pages) for name in PAGES_OF_2006
+        name: printed_lines(document_of_fy2007(name, TABLE).pages) for name in FY2007
     }
     for label, ends in (PRINTED_ALIASES | OCR_ALIASES).items():
         years = {context(edition_of(end)).fiscal_year for end in ends}

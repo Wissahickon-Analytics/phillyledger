@@ -54,8 +54,9 @@ def _column(name: str, caption: str, group: str | None = None) -> ColumnSpec:
 # the first two quarters of some years. FY2026 prints the mark "(11)" in the heading over the
 # projection's two differences (QOBL-Q48).
 _OVER_UNDER = r"CURRENT\s+PROJECTION\s+(?:\(\d+\)\s+)?\(OVER\)\s+UNDER"
-# The scan of FY2013 Q3 prints a speck after "FY 12", which OCR reads as a point.
-_PRIOR = _column("prior_actual", r"FY\s+\d+\.?\s+(?:UNAUDITED\s+)?ACTUAL")
+# The scan of FY2013 Q3 prints a speck after "FY 12", which OCR reads as a point. On the two pages
+# of FY2007 Q4 it reads the "06" of "FY 06" as the letters "os" and "as".
+_PRIOR = _column("prior_actual", r"FY\s+(?:\d+\.?|[ao]s)\s+(?:UNAUDITED\s+)?ACTUAL")
 _YTD = (
     _column("ytd_target", r"TARGET\s+BUDGET\s+PLAN"),
     _column("ytd_actual", r"ACTUAL"),

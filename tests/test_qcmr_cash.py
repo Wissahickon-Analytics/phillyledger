@@ -1,6 +1,6 @@
 from calendar import monthrange
 from collections import Counter
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import replace
 from datetime import UTC, date, datetime
 from decimal import Decimal
@@ -12,6 +12,9 @@ from packages.checkedtables.tests.ink import misplaced, row_refs
 from packages.datadesk.tests.fixtures.cash import RUNS, CashRun
 from packages.datadesk.tests.fixtures.scans import RUNS as SCANS
 from packages.datadesk.tests.fixtures.scans import ScanRun
+from tests.test_fy2007_pages import JUNE as JUNE_2007
+from tests.test_fy2007_pages import document as document_of_fy2007
+from tests.test_fy2007_pages import parsed as parsed_of_fy2007
 from tests.test_p1_pages import fixture_page
 from tests.test_positions_release import measures_of, rows_of
 from tests.test_qcmr_obligations import as_ocr, edition_of, repo, stem, swaps_of
@@ -1150,7 +1153,9 @@ def test_each_scan_takes_its_cash_eras_from_its_captions() -> None:
             assert parse(table, doc, context(edition, table)) == scan_parsed(edition, table)
 
 
-def scan_cells(edition: str) -> list[tuple[str, str, str, Kind, date]]:
+def dated_cells(
+    edition: str, parses: Mapping[str, Table]
+) -> list[tuple[str, str, str, Kind, date]]:
     """Return the kind and period end that each stated cell of a scan's four tables takes.
 
     The cells are dated as `to_release_rows` dates them, by the scope that the edition's CUTOFF
@@ -1158,8 +1163,7 @@ def scan_cells(edition: str) -> list[tuple[str, str, str, Kind, date]]:
     """
     notes = tuple(note for file in repo().records.files for note in file.notes)
     found = []
-    for table in TABLES:
-        built = scan_table(edition, table)
+    for table, built in parses.items():
         printed = frozenset(column.name for column in built.columns if column.printed)
         scope, _ = scope_for(versions()[edition], built.id, printed, notes)
         measures = measures_of(built, scope)
@@ -1170,6 +1174,10 @@ def scan_cells(edition: str) -> list[tuple[str, str, str, Kind, date]]:
                     end = period_of(meaning, scope).end
                     found.append((table, str(row.key), column.name, meaning.kind, end))
     return found
+
+
+def scan_cells(edition: str) -> list[tuple[str, str, str, Kind, date]]:
+    return dated_cells(edition, {table: scan_table(edition, table) for table in TABLES})
 
 
 def scan_kind_and_end(
@@ -1265,7 +1273,7 @@ def test_a_scan_cutoff_that_no_record_explains_stops_its_edition() -> None:
     }
     assert len(moved) == 8
     assert sorted((versions_by_sha()[n.doc_sha256], n.table) for n in notes) == sorted(
-        (edition, table) for edition in moved for table in TABLES
+        (edition, table) for edition in (*moved, JUNE_2007) for table in TABLES
     )
     snapshot = without_cutoffs()
     for run in SCANS:
@@ -1282,6 +1290,31 @@ def test_a_scan_cutoff_that_no_record_explains_stops_its_edition() -> None:
             ) == 0
         expected = [(Severity.BLOCK, run.cash_pages[0], True)] * 4 if run.edition in moved else []
         assert heading == expected, run.edition
+
+
+def test_june_2007_cash_is_actual_through_may() -> None:
+    built = {}
+    for table in TABLES:
+        result = parsed_of_fy2007(JUNE_2007, table)
+        assert isinstance(result, Parsed), (table, result)
+        assert "heading_mismatch" not in {f.code for f in result.findings}, table
+        (built[table],) = result.tables
+    cells = dated_cells(JUNE_2007, built)
+    assert {table for table, *_ in cells} == set(TABLES)
+    may = date(2007, 5, 31)
+    for table, key, column, kind, end in cells:
+        expected = scan_cell_kind_and_end(table, key, column, 2007, may)
+        assert (kind, end) == expected, (table, key, column)
+    june = [(table, key, kind, end) for table, key, column, kind, end in cells if column == "m12"]
+    actual = [(table, key, end) for table, key, kind, end in june if kind is Kind.ACTUAL]
+    assert actual == [(LIFECYCLE, str(OPENING), may)]
+    unexplained = without_cutoffs()
+    for table in TABLES:
+        doc = document_of_fy2007(JUNE_2007, table)
+        found = parse(table, doc, context(JUNE_2007, table, unexplained)).findings
+        assert [(f.severity, f.page, f.message) for f in found if f.code == "heading_mismatch"] == [
+            (Severity.BLOCK, 71, "page 1 prints the cutoff 2007-05-31, and the scope is 2007-06-30")
+        ], table
 
 
 def test_the_release_rows_of_the_scans_keep_the_printed_cutoff() -> None:

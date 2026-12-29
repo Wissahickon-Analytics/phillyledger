@@ -67,6 +67,10 @@ RUNS = (*RUNS_TO_FY2026, P1Run("qcmr:2026-09-30:none", 34, (35, 36), 63))
 TEXT_RUNS = (*OLDER_RUNS, *RUNS)
 
 
+FY2007_RUNS = (
+    P1Run("qcmr:2007-03-31:none", None, (42, 43), 60),
+    P1Run("qcmr:2007-06-30:none", None, (43, 44), 60),
+)
 SCAN_RUNS = (
     P1Run("qcmr:2007-09-30:none", None, (40, 41), 59),
     P1Run("qcmr:2007-12-31:none", None, (39, 40), 60),

@@ -12,7 +12,7 @@ import pytest
 from packages.datadesk.tests.fixtures.p1 import ALL_RUNS, P1Run
 from packages.datadesk.tests.shell.fakes import DictCache, DictStore
 from packages.datadesk.tests.shell.test_glyphs_command import ENVIRON
-from tests.test_fy2007_pages import FY2007, PAGES
+from tests.test_fy2007_pages import FY2007
 from tests.test_personal_services_checks import (
     CITYWIDE_FAILURES,
     DIFFERENCE_FAILURES,
@@ -234,7 +234,7 @@ def o3_scans() -> dict[str, Document]:
         pages = o3_pages(version)
         if version.edition.series == "qcmr" and pages:
             found[name] = archived_scan(store, pages)
-    assert sorted(found) == sorted((*PAGES, *SCAN_PARSES))
+    assert sorted(found) == sorted((*FY2007, *SCAN_PARSES))
     return found
 
 
@@ -356,7 +356,7 @@ def test_the_gate_of_table_o3_of_fy2008_q2_prints_what_it_printed() -> None:
 
 
 @pytest.mark.enable_socket
-def test_no_margin_digit_of_the_28_scans_reaches_a_number_of_table_o3() -> None:
+def test_no_margin_digit_of_the_30_scans_reaches_a_number_of_table_o3() -> None:
     margins = 0
     for name, doc in held_o3_scans().items():
         version = versions()[name]
@@ -406,7 +406,7 @@ def test_each_ocr_spelling_of_a_line_of_table_o3_names_the_scan_pages_that_print
         (name, scans.get(name) or text_words(reader, version, path))
         for name, version, path in reports
     )
-    for name, doc in chain(((name, scans[name]) for name in PAGES), held):
+    for name, doc in chain(((name, scans[name]) for name in FY2007), held):
         for page in doc.pages:
             lines = printed_lines((page,))
             for label, pages in found.items():

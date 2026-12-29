@@ -216,3 +216,21 @@ tables = ["qcmr_personal_services"]
 editions = [
   "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5",
 ]
+
+# The page prints City Rep. / Commerce.
+[[alias]]
+entity = "phl_group_city_representative_commerce"
+label = "City Rep. 1 Commerce"
+tables = ["qcmr_personal_services"]
+editions = [
+  "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20",
+]
+
+# The page prints Office of Behavioral Health/Mental Retardation Services, on two lines.
+[[alias]]
+entity = "phl_dept_office_of_behavioral_health_and_intellectual_dis"
+label = "Office of Behavioral Health/Montal Retardation Services"
+tables = ["qcmr_personal_services"]
+editions = [
+  "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20",
+]

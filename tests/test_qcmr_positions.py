@@ -9,6 +9,7 @@ from typing import Any
 from packages.checkedtables.tests.ink import cell_refs, misplaced
 from packages.datadesk.tests.fixtures.p1 import (
     ALL_RUNS,
+    FY2007_RUNS,
     OLDER_RUNS,
     RUNS,
     SCAN_RUNS,
@@ -41,7 +42,7 @@ from datadesk.core.tables.qcmr_positions import COLUMNS, TABLE, parse
 from datadesk.shell.gather import gather_repo
 
 ROOT = RowKey.of(line="total_all_funds")
-BY_EDITION = {run.edition: run for run in ALL_RUNS}
+BY_EDITION = {run.edition: run for run in (*FY2007_RUNS, *ALL_RUNS)}
 SCANS = {run.edition for run in SCAN_RUNS}
 OLDEST = "2014-03-31"
 FIRST = "2007-09-30"
@@ -307,16 +308,11 @@ def test_every_table_pages_record_is_used() -> None:
     }
     assert len(declared) == 30
     used: set[str] = set()
-    for run in ALL_RUNS:
+    for run in (*FY2007_RUNS, *ALL_RUNS):
         result = parsed(run.edition)
         assert isinstance(result, Parsed), run.edition
         used |= result.used
-    assert declared - used == {
-        "qcmr_2006_09_30_p1",
-        "qcmr_2006_12_31_p1",
-        "qcmr_2007_03_31_p1",
-        "qcmr_2007_06_30_p1",
-    }
+    assert declared - used == {"qcmr_2006_09_30_p1", "qcmr_2006_12_31_p1"}
 
 
 def test_an_unused_record_of_its_table_stops_its_edition_and_one_of_another_table_not() -> None:

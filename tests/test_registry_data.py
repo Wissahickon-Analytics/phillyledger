@@ -5,7 +5,7 @@ from functools import cache
 from pathlib import Path
 from typing import Any
 
-from packages.datadesk.tests.fixtures.p1 import ALL_RUNS, RUNS, SCAN_RUNS, TEXT_RUNS
+from packages.datadesk.tests.fixtures.p1 import ALL_RUNS, FY2007_RUNS, RUNS, SCAN_RUNS, TEXT_RUNS
 from tests.test_p1_pages import fixture_page, grid_of, stem
 
 from checkedtables.records import CellRecords
@@ -124,7 +124,7 @@ def versions() -> dict[str, DocumentVersion]:
 
 @cache
 def schemas() -> dict[str, RowSchema]:
-    names = [run.edition for run in ALL_RUNS]
+    names = [run.edition for run in (*FY2007_RUNS, *ALL_RUNS)]
     return {name: schema_for(source(), versions()[name], registry()) for name in names}
 
 
@@ -145,7 +145,8 @@ def printed_labels() -> dict[str, set[str]]:
         run.edition: {parse_label(raw.prefix, raw.label_words).text for raw in grid_of(run)[1].raws}
         for run in TEXT_RUNS
     }
-    return found | {run.edition: scan_labels(run.edition, run.grid) for run in SCAN_RUNS}
+    scanned = (*FY2007_RUNS, *SCAN_RUNS)
+    return found | {run.edition: scan_labels(run.edition, run.grid) for run in scanned}
 
 
 def parsed() -> dict[str, Any]:
@@ -353,7 +354,8 @@ def test_each_label_that_changes_is_a_label_of_the_editions_that_print_it() -> N
 
 
 def scans(first: str, last: str) -> set[str]:
-    return {run.edition for run in SCAN_RUNS if first <= run.edition.split(":")[1] <= last}
+    runs = (*FY2007_RUNS, *SCAN_RUNS)
+    return {run.edition for run in runs if first <= run.edition.split(":")[1] <= last}
 
 
 def test_each_edition_alias_holds_in_the_editions_that_print_it_alone() -> None:
@@ -370,7 +372,9 @@ def test_each_edition_alias_holds_in_the_editions_that_print_it_alone() -> None:
         "Bd. of Revision of Taxes": {edition("2010-09-30")},
         "Sherlff": {edition("2007-09-30")},
         "Atwater Kent Musoum": {edition("2007-12-31")},
-        "Off. of Behavioral Hith/Mental Retard. Svcs.": scans("2007-09-30", "2013-06-30")
+        "City Rep. 1 Commerce": {edition("2007-03-31")},
+        "Board of L & 1 Review": {edition("2007-03-31")},
+        "Off. of Behavioral Hith/Mental Retard. Svcs.": scans("2007-03-31", "2013-06-30")
         - {edition("2010-03-31")},
         "Office of Behavioral Hith/Intel. disAbility": scans("2013-09-30", "2013-12-31"),
     }
@@ -418,7 +422,7 @@ def test_every_spelling_the_positions_rows_take_from_the_files_is_printed_on_a_g
         if isinstance(row.labels, SchemaLabels)
         for text in row.labels.labels
     }
-    assert (len(printed), len({normalize_label(text) for text in printed})) == (115, 108)
+    assert (len(printed), len({normalize_label(text) for text in printed})) == (119, 112)
     assert {normalize_label(text) for text in spelled | aliases | labels} == {
         normalize_label(text) for text in printed
     }

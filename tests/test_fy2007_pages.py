@@ -1,3 +1,4 @@
+import re
 from collections.abc import Iterable
 from dataclasses import replace
 from functools import cache
@@ -7,11 +8,12 @@ from packages.datadesk.tests.core.editions import repo
 from tests.test_p1_pages import fixture_page, stem
 from tests.test_registry_data import versions
 
+from checkedtables.cells import Amount
 from checkedtables.lines import page_lines
-from checkedtables.table import Severity
+from checkedtables.table import RowKey, Severity
 from checkedtables.words import Document
 from datadesk.core.checks.run import CheckedEdition, check_all
-from datadesk.core.context import Failed, Parsed, ParsedDocument, ParseResult, Waiting
+from datadesk.core.context import Failed, Parsed, ParsedDocument, ParseResult
 from datadesk.core.ocr import ocr_pages
 from datadesk.core.parse_plan import ParseJob, parse_context, run_parse_job
 from datadesk.core.records import Turn, records_for
@@ -50,7 +52,7 @@ OTHER_TURNS = {
 }
 WORD_FIXTURES = {
     stem(edition, page)
-    for edition, tables in PAGES.items()
+    for edition, tables in TABLE_PAGES.items()
     for pages in tables.values()
     for page in pages
 }
@@ -68,19 +70,43 @@ TITLES = {
         "GENERAL FUND",
     ),
     P1: (
-        "TABLE P - 1",
+        "TABLE P-1",
         "QUARTERLY CITY MANAGERS REPORT",
         "DEPARTMENTAL FULL TIME POSITIONS SUMMARY",
-        "GENERAL FUND",
+        "ALL FUNDS",
     ),
 }
-OCR_READS_P1_AS = {
-    (SEPTEMBER, 40): "TABLE P-1",
-    (DECEMBER, 46): "TABLE P-1",
+P1_OF_2006 = (*TITLES[P1][:-1], "GENERAL FUND")
+OCR_READS_THE_BAND_AS = {
+    (SEPTEMBER, 39): "TABLE P - 1",
     (DECEMBER, 47): "TABLE P 1",
+    (MARCH, 23): "TABLE 0-2",
+    (MARCH, 24): "TABLE 0-3",
+    (MARCH, 27): "TABLE 0.3",
+    (MARCH, 28): "TABLE 0-3",
+    (MARCH, 31): "TABLE 0-3",
+    (MARCH, 33): "TABLE 0-3",
+    (JUNE, 23): "TABLE 0-2",
+    (JUNE, 24): "TABLE 0-2",
+    (JUNE, 26): "TABLE \u062f\u0647",
+    (JUNE, 29): "TABLE 0-3",
+    (JUNE, 31): "TABLE 0.3",
+    (JUNE, 32): "TABLE 0-3",
+    (JUNE, 36): "TABLE 0.3",
 }
-ENDING = {SEPTEMBER: "SEPTEMBER 30, 2006", DECEMBER: "DECEMBER 31, 2006"}
-CUTOFFS = {SEPTEMBER: "Actuals through September 30", DECEMBER: "Actuals through December 31"}
+ENDING = {
+    SEPTEMBER: "SEPTEMBER 30, 2006",
+    DECEMBER: "DECEMBER 31, 2006",
+    MARCH: "MARCH 31, 2007",
+    JUNE: "JUNE 30, 2007",
+}
+OCR_READS_THE_COMMA_AS_A_POINT = {(JUNE, 24), (JUNE, 32)}
+CUTOFFS = {
+    SEPTEMBER: "Actuals through September 30",
+    DECEMBER: "Actuals through December 31",
+    MARCH: "Actuals through March 31",
+    JUNE: "Actuals through May 31",
+}
 ERAS = {
     O2: "nine",
     O3: "in_year",
@@ -89,10 +115,11 @@ ERAS = {
     LIFECYCLE: "with_year",
     BALANCES: "fund_balances",
 }
+ERAS_OF_2007 = {**ERAS, P1: "p1_ten_columns"}
 
 
 def document(edition: str, table: str) -> Document:
-    numbers = PAGES[edition][BALANCES if table in CASH else table]
+    numbers = TABLE_PAGES[edition][BALANCES if table in CASH else table]
     pages = tuple(fixture_page(stem(edition, number)) for number in numbers)
     return Document(versions()[edition].sha256, pages)
 
@@ -107,12 +134,7 @@ def parsed(edition: str, table: str) -> ParseResult:
 
 
 def read_as_the_run_does(edition: str, table: str) -> ParsedDocument:
-    version = versions()[edition]
-    if edition not in PAGES:
-        records = records_for(repo().records, version.sha256, version.edition.period)
-        pages = ocr_pages(records.of_tables(frozenset({table})))
-        return ParsedDocument(version, table, Document(version.sha256, ()), Waiting(pages))
-    job = ParseJob(version.sha256, table, ())
+    job = ParseJob(versions()[edition].sha256, table, ())
     return run_parse_job(job, document(edition, table), parse_context(job, repo()))
 
 
@@ -171,15 +193,20 @@ def test_each_fy2007_page_has_one_ocr_job(edition: str) -> None:
 
 
 def test_fy2007_pages_print_their_titles() -> None:
-    for edition in PAGES:
-        for table, (name, *lines) in TITLES.items():
-            for number in PAGES[edition][table]:
+    for edition in FY2007:
+        titles = {**TITLES, P1: P1_OF_2006} if edition in PAGES else TITLES
+        for table, (band, *lines) in titles.items():
+            for number in TABLE_PAGES[edition][table]:
+                at = (edition, number)
+                ending = ENDING[edition]
+                if at in OCR_READS_THE_COMMA_AS_A_POINT:
+                    ending = ending.replace(",", ".")
                 assert printed_lines(edition, number)[:5] == [
-                    OCR_READS_P1_AS.get((edition, number), name),
+                    OCR_READS_THE_BAND_AS.get(at, band),
                     *lines,
-                    f"FOR THE PERIOD ENDING {ENDING[edition]}",
-                ], (edition, number)
-        one, two = PAGES[edition][BALANCES]
+                    f"FOR THE PERIOD ENDING {ending}",
+                ], at
+        one, two = TABLE_PAGES[edition][BALANCES]
         assert printed_lines(edition, one)[:3] == [
             "CASH FLOW PROJECTIONS OFFICE OF THE DIRECTOR OF FINANCE",
             "EQUITY IN CON CASH GENERAL FUND 2007",
@@ -192,9 +219,10 @@ def test_fy2007_pages_print_their_titles() -> None:
         ]
 
 
-@pytest.mark.parametrize("edition", PAGES)
+@pytest.mark.parametrize("edition", FY2007)
 def test_fy2007_eras_are_chosen_by_captions(edition: str) -> None:
-    for table, era in ERAS.items():
+    eras = ERAS if edition in PAGES else ERAS_OF_2007
+    for table, era in eras.items():
         result = parsed(edition, table)
         assert isinstance(result, Parsed), (table, result)
         assert [built.era for built in result.tables] == [era], table
@@ -205,7 +233,10 @@ def test_fy2007_eras_are_chosen_by_captions(edition: str) -> None:
         (REVENUE, ("(Over)",), "era_out_of_range", "era middle covers 2010-07-01 to 2016-06-30"),
         (EXPENSE, ("Mergers",), "era_not_found", "the header prints no era's whole signature"),
         (LIFECYCLE, ("Mergers",), "lane_unclaimed", "no column's caption is over"),
+        (P1, ("(OVER)",), "era_not_found", "the header prints no era's whole signature"),
     ):
+        if table not in eras:
+            continue
         result = parse(table, without(document(edition, table), *captions))
         assert isinstance(result, Failed), table
         assert {(f.severity, f.code) for f in result.findings} == {(Severity.BLOCK, code)}, table
@@ -251,16 +282,42 @@ def test_cash_title_year_reads_both_forms(
         ], table
 
 
+def prior_actuals(edition: str) -> dict[RowKey, Amount]:
+    (table,) = parsed(edition, O2).tables
+    at = [column.name for column in table.columns].index("prior_actual")
+    return {
+        row.key: cell for row in table.rows for cell in (row.cells[at],) if isinstance(cell, Amount)
+    }
+
+
+def test_june_2007_prints_the_o2_actuals_of_fy2006_under_a_year_that_ocr_reads_as_letters() -> None:
+    captions = [
+        re.findall(r"FY \S+", line)
+        for number in TABLE_PAGES[JUNE][O2]
+        for line in printed_lines(JUNE, number)
+        if line.startswith("DEPARTMENT ")
+    ]
+    assert captions == [["FY os"], ["FY as"]]
+    march, june = prior_actuals(MARCH), prior_actuals(JUNE)
+    both = march.keys() & june.keys()
+    assert (len(both), sum(march[key].printed == june[key].printed for key in both)) == (98, 89)
+
+
 def test_the_reports_of_2007_release_no_row() -> None:
-    stopped = {
+    codes = {
         (each.version.edition.id(), each.dataset): {f.code for f in each.gate.findings}
         for each in checked_fy2007()
         if each.version.edition.id() not in PAGES and not each.gate.passed
     }
-    datasets = (O2, O3, P1, "qcmr_cash")
-    assert stopped == {
-        (edition, dataset): {"ocr_missing"}
-        for edition in FY2007
-        if edition not in PAGES
-        for dataset in datasets
+    read = {"unreadable_cell", "unpinned_value"}
+    unsummed = {"unreadable_cell", "check_all_missing"}
+    assert codes == {
+        (MARCH, O2): read,
+        (JUNE, O2): read | unsummed,
+        (MARCH, O3): read,
+        (JUNE, O3): read,
+        (MARCH, P1): {"unreadable_cell"},
+        (JUNE, P1): unsummed,
+        (MARCH, "qcmr_cash"): read | unsummed,
+        (JUNE, "qcmr_cash"): read | unsummed,
     }
