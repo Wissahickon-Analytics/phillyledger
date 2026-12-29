@@ -1530,3 +1530,8 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     the same comparison before its release.
   - `Unassigned` of Table O-2 has an open period from July 1, 2026. FY2026 printed the line in its
     first two reports alone, so the first report of FY2027 that drops it ends the period.
+  - One held test fails, and it fails on `main` at `d6de0f7` too.
+    `test_the_gates_of_the_twelve_editions_pass_with_the_signed_cells` expects no failing check in
+    Table O-2 of FY2008 Q1. Since pull request 132 bound its rows, four checks under Human Services
+    fail, the ones that `tests/test_obligations_checks.py` pins in CI. The table is unpublished
+    (decision 59), so no value depends on it. The test needs a decision, and this piece left it.
