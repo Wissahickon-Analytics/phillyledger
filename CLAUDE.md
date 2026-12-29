@@ -132,6 +132,14 @@ step is finished when its check passes.
   below still hold. In a run under the standing go the root applies the same test to each
   piece. A light-track piece there keeps its one fix round, and a finding that blocks, or a
   clause of its check that no test proves, stops the run when it is still open after it.
+- **A list of design choices, in all work.** While it works, a session keeps a running list of the
+  taste and design decisions it runs into that were not in the owner's prompt. An entry gives the
+  choice, the other options considered and why this one. A choice that a plan or a brief makes
+  counts, and one that a rule or a decision of the owner settles does not. Each delegate reports
+  its own choices to the session that started it. The session gives the owner the whole list at
+  the end of the work, and in a run under the standing go with each piece's digest. It names no
+  option that nobody considered, and says so where there was none. The list is kept in
+  `.audit/design-choices.md` of the main checkout, which git ignores.
 - After steps 6, 13 and 14, Codex also reviews the whole design against the code, the way it
   reviewed the design on November 22, 2026 (`docs/reviews/`).
 - Start every session by reading `docs/progress.md`, then the part of `docs/design.md` the work
