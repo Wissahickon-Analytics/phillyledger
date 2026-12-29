@@ -2626,6 +2626,13 @@ The plan is `docs/plans/fy2007.md`, piece 5b of `docs/queue.md`.
      `test_decision_67_regrades_the_13_listed_rows_and_changes_no_other` holds a planned release to
      the list. Section 16.6.
 
+264. **A digit that no clear word holds shows no example.** The draw of batch 7 stopped on page 23 of
+     June 30, 2007, whose 81 cells it asks for. Only 17 clear words are left there, and none has an 8.
+     `examples` now shows the first clear word not yet taken in the place of such a digit, so an image
+     still holds six numbers of its own page, as the prompt says
+     (`test_a_digit_that_no_clear_word_holds_leaves_its_place_to_the_first_word_not_taken`). The
+     images of every other page keep their words. Section 16.6.
+
 ### The proposed corrections, and the null readings that name a number
 
 Pull requests 112 and 113 propose 51 values. Each of the 51 cells held a null reading at

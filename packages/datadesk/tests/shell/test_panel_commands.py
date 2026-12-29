@@ -204,7 +204,7 @@ def test_the_ink_round_a_cell_is_dimmed_and_the_cell_s_is_not() -> None:
 
 def test_an_example_is_the_first_clear_word_not_yet_taken() -> None:
     assert tuple(each.text for each in examples(SHOWN)) == CLEAR[:6]
-    with pytest.raises(ValueError, match="holds a 9"):
+    with pytest.raises(ValueError, match="shows 5 clear words"):
         examples(SHOWN[:5])
 
 
@@ -213,6 +213,13 @@ def test_an_example_leaves_its_first_word_to_a_digit_that_has_no_other() -> None
     clear = [word(index, text, 40, 20 + 30 * index) for index, text in enumerate(texts)]
     shown = tuple(each.text for each in examples(clear))
     assert shown == ("0.4", "23.2", "5.6", "92.6", "68.0", "92.4")
+
+
+def test_a_digit_that_no_clear_word_holds_leaves_its_place_to_the_first_word_not_taken() -> None:
+    texts = ("1.0", "11", "3.2", "5.7", "6.1", "9.4", "77")
+    clear = [word(index, text, 40, 20 + 30 * index) for index, text in enumerate(texts)]
+    shown = tuple(each.text for each in examples(clear))
+    assert shown == ("1.0", "3.2", "5.7", "6.1", "9.4", "11")
 
 
 def test_only_a_clear_word_of_the_report_is_a_known_digit() -> None:

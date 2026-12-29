@@ -544,25 +544,30 @@ def clear_words(
 
 
 def examples(clear: Sequence[Word]) -> tuple[Word, ...]:
-    """Return six clear words of one page, one that holds each digit of `SHOWN_DIGITS`.
+    """Return six clear words of one page, one that holds each digit of `SHOWN_DIGITS` it can show.
 
     No word is shown twice. Each digit takes the first word, in reading order, that leaves one for
-    each digit after it. That is one of its own first six, since the others take five at most.
+    each digit after it. That is one of its own first six, since the others take five at most. A
+    digit that no clear word is left for takes none, and the first words not yet taken stand for
+    it, so the image still shows six.
 
     Raises
     ------
     ValueError
-        When the page has no such word left for a digit.
+        When the page has fewer than six clear words.
     """
     taken: tuple[Word, ...] = ()
     holding: list[list[Word]] = []
     for digit in SHOWN_DIGITS:
-        holding.append([word for word in clear if digit in word.text][: len(SHOWN_DIGITS)])
-        found = next((each for each in product(*holding) if len(set(each)) == len(each)), None)
-        if found is None:
-            raise ValueError(f"no clear word is left that holds a {digit}")
-        taken = found
-    return taken
+        own = [word for word in clear if digit in word.text][: len(SHOWN_DIGITS)]
+        choices = product(*holding, own)
+        if found := next((each for each in choices if len(set(each)) == len(each)), None):
+            holding.append(own)
+            taken = found
+    shown = (*taken, *(word for word in clear if word not in taken))[: len(SHOWN_DIGITS)]
+    if len(shown) < len(SHOWN_DIGITS):
+        raise ValueError(f"a page shows {len(shown)} clear words and an image needs six")
+    return shown
 
 
 def column_of(name: CellName) -> ColumnSpec:
