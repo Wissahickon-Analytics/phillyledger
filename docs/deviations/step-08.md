@@ -2621,7 +2621,10 @@ The plan is `docs/plans/fy2007.md`, piece 5b of `docs/queue.md`.
      `test_every_step_is_decide_s_on_the_records_before_it`). No row of batch 6 is past the bound.
      `datadesk panel score` printed `scores.md` again on December 29, 2026, and a diff of the whole
      page shows the new text of clause 6 and no other change. `approval.tsv` names the new page.
-     Section 16.6.
+     On the released cash table of December 31, 2006, 13 cells go from `uncertain` to `agreed`, and
+     no value changes. `docs/evidence/fy2007/regraded.tsv` lists them, and
+     `test_decision_67_regrades_the_13_listed_rows_and_changes_no_other` holds a planned release to
+     the list. Section 16.6.
 
 ### The proposed corrections, and the null readings that name a number
 

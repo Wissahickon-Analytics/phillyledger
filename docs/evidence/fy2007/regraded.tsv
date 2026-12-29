@@ -1,0 +1,14 @@
+edition	row_key	column	page	value	before	after	review_id
+qcmr:2006-12-31:none	grid=expense|line=employee_benefits	m08	86	32.3	panel_uncertain	panel_agreed	qcmr_2006_12_31_cash_expense_employee_benefits_m08
+qcmr:2006-12-31:none	grid=expense|line=purchase_of_services	m07	86	98.8	panel_uncertain	panel_agreed	qcmr_2006_12_31_cash_expense_purchase_of_services_m07
+qcmr:2006-12-31:none	grid=expense|line=purchase_of_services	m09	86	106.6	panel_uncertain	panel_agreed	qcmr_2006_12_31_cash_expense_purchase_of_services_m09
+qcmr:2006-12-31:none	grid=expense|line=purchase_of_services	m10	86	106.5	panel_uncertain	panel_agreed	qcmr_2006_12_31_cash_expense_purchase_of_services_m10
+qcmr:2006-12-31:none	grid=expense|line=purchase_of_services	m11	86	101.0	panel_uncertain	panel_agreed	qcmr_2006_12_31_cash_expense_purchase_of_services_m11
+qcmr:2006-12-31:none	grid=expense|line=purchase_of_services	m12	86	56.8	panel_uncertain	panel_agreed	qcmr_2006_12_31_cash_expense_purchase_of_services_m12
+qcmr:2006-12-31:none	grid=expense|line=purchase_of_services	total	86	994.1	panel_uncertain	panel_agreed	qcmr_2006_12_31_cash_expense_purchase_of_services_total
+qcmr:2006-12-31:none	grid=expense|line=contributions_indemnities	m08	86	2.7	panel_uncertain	panel_agreed	qcmr_2006_12_31_cash_expense_contributions_indemnities_m08
+qcmr:2006-12-31:none	grid=expense|line=contributions_indemnities	m09	86	7.8	panel_uncertain	panel_agreed	qcmr_2006_12_31_cash_expense_contributions_indemnities_m09
+qcmr:2006-12-31:none	grid=expense|line=contributions_indemnities	m11	86	19.3	panel_uncertain	panel_agreed	qcmr_2006_12_31_cash_expense_contributions_indemnities_m11
+qcmr:2006-12-31:none	grid=expense|line=contributions_indemnities	m12	86	22.7	panel_uncertain	panel_agreed	qcmr_2006_12_31_cash_expense_contributions_indemnities_m12
+qcmr:2006-12-31:none	grid=expense|line=contributions_indemnities	total	86	108.8	panel_uncertain	panel_agreed	qcmr_2006_12_31_cash_expense_contributions_indemnities_total
+qcmr:2006-12-31:none	grid=expense|line=current_year_appropriation	m08	86	235.6	panel_uncertain	panel_agreed	qcmr_2006_12_31_cash_expense_current_year_appropriation_m08

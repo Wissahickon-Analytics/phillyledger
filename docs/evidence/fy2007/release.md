@@ -19,7 +19,8 @@ run of December 28, 2026.
   datasets keep their bytes.
 - **The panel graded 611 of the added rows**: 141 `panel_proven`, 403 `panel_agreed` and 67
   `panel_uncertain`, all 67 of them cash. The other 7,739 have the reading `direct`.
-  `docs/evidence/panel/batch_4.md` has the counts by edition.
+  Decision 67 later moved 13 of the 67 to `panel_agreed`: `regraded.tsv` beside this page lists them,
+  and `docs/evidence/panel/batch_4.md` has the counts by edition after it.
 - **The registry gains two entities**, `phl_dept_civic_center` and `phl_dept_tax_reform_commission`.
   Tables O-2 and O-3 of both reports print the first, and Table O-3 of both the second.
 - **The notes change.** Each of the four datasets names the FY2007 editions that it leaves out, with

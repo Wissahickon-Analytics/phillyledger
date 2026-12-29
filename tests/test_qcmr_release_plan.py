@@ -22,6 +22,7 @@ from tests.test_bib_history_scans import checked_scans as bib_scans
 from tests.test_fy2007_pages import FY2007, PAGES, checked_fy2007
 from tests.test_fy2013_counts import FY2013, before_decision_64, record_of_fy2013
 from tests.test_fy2013_counts import listed as listed_counts_of_fy2013
+from tests.test_panel_batch import cells_of
 from tests.test_panel_reads import (
     FY2008,
     PANEL,
@@ -72,12 +73,12 @@ from tests.test_september_2026 import (
     number,
 )
 
-from checkedtables.cells import Reading
+from checkedtables.cells import Amount, Reading
 from checkedtables.checks.acks import Gate
 from checkedtables.checks.engine import Outcome
 from checkedtables.kinds import Grade, SourceKind
 from checkedtables.records import PanelReading
-from datadesk.core.checks.run import CheckedEdition, check_all
+from datadesk.core.checks.run import CheckedEdition, check_all, with_cells
 from datadesk.core.panel.cells import record_reads
 from datadesk.core.panel.reads import CellName
 from datadesk.core.panel.rule import named
@@ -171,6 +172,25 @@ def rows_files(release: ReleasePlanned, dataset: str) -> tuple[tuple[ReleaseRow,
     return parquet_rows(release, dataset), rows_of_csv(blob(release, f"{dataset}.csv"))
 
 
+def listed_as_regraded() -> list[dict[str, str]]:
+    path = REPO / "docs/evidence/fy2007/regraded.tsv"
+    with path.open(encoding="utf-8", newline="") as file:
+        return list(csv.DictReader(file, delimiter="\t"))
+
+
+def before_decision_67(checked: Iterable[CheckedEdition]) -> tuple[CheckedEdition, ...]:
+    regraded = {line["review_id"] for line in listed_as_regraded()}
+    found = []
+    for edition in checked:
+        cells = {
+            at: replace(cell, reading=Reading.PANEL_UNCERTAIN)
+            for at, cell in cells_of(edition).values()
+            if isinstance(cell, Amount) and cell.review_id in regraded
+        }
+        found.append(with_cells(edition, cells) if cells else edition)
+    return tuple(found)
+
+
 def corpus(qcmr: Iterable[CheckedEdition]) -> tuple[CheckedEdition, ...]:
     fy2007 = (each for each in checked_fy2007() if each.dataset != P1)
     books = (*bib_texts().values(), *bib_scans().values())
@@ -183,10 +203,19 @@ def previous_rows() -> tuple[ReleaseRow, ...]:
     )
 
 
-def planned_on_2026_12_15(checked: Iterable[CheckedEdition]) -> ReleasePlanned:
+def planned_as_graded(checked: Iterable[CheckedEdition]) -> ReleasePlanned:
     previous = previous_of(release_2026_12_15(), previous_rows())
     datasets = before_decision_64(repo().catalog.datasets)
     return planned(plan_release(inputs(checked, previous, LATER, datasets, notes(), panel())))
+
+
+def planned_on_2026_12_15(checked: Iterable[CheckedEdition]) -> ReleasePlanned:
+    return planned_as_graded(before_decision_67(checked))
+
+
+@cache
+def regraded_release() -> ReleasePlanned:
+    return planned_as_graded(corpus(fixture_checked()))
 
 
 @cache
@@ -646,14 +675,51 @@ def test_the_release_loses_the_240_counts_of_fy2013_and_no_other_row() -> None:
     assert_it_holds_the_pinned_files(before, FILES_2026_12_29)
     ((_, with_june),) = o3_without_and_with()
     assert digest_of_o3_rows(before, with_june) == O3_ROWS_2026_12_29
-    assert_the_240_counts_leave_and_no_other_row_changes(corpus(fixture_checked()), before)
+    checked = before_decision_67(corpus(fixture_checked()))
+    assert_the_240_counts_leave_and_no_other_row_changes(checked, before)
 
 
 @pytest.mark.enable_socket
 def test_the_whole_release_loses_the_240_counts_of_fy2013_and_no_other_row() -> None:
     before = held_release()
     assert_it_holds_the_pinned_files(before, {**FILES_2026_12_29, **O3_FILES_2026_12_29})
-    assert_the_240_counts_leave_and_no_other_row_changes(held_corpus(), before)
+    checked = before_decision_67(held_corpus())
+    assert_the_240_counts_leave_and_no_other_row_changes(checked, before)
+
+
+def test_decision_67_regrades_the_13_listed_rows_and_changes_no_other() -> None:
+    before, after = fixture_release(), regraded_release()
+    lines = {line["review_id"]: line for line in listed_as_regraded()}
+    assert len(lines) == 13
+    regraded = set()
+    for older, newer in without_and_with(before, after):
+        for old, new in zip(older, newer, strict=True):
+            if old == new:
+                continue
+            line = lines[old.review_id or ""]
+            regraded.add(old.review_id)
+            assert replace(old, reading=new.reading, proof=new.proof) == new
+            assert (old.proof, new.proof) == (Proof.UNCHECKED, Proof.ARITHMETIC)
+            assert old.value == Decimal(line["value"]) * 1_000_000
+            assert line == {
+                "edition": old.edition_id,
+                "row_key": old.row_key,
+                "column": old.column,
+                "page": str(old.page),
+                "value": line["value"],
+                "before": old.reading,
+                "after": new.reading,
+                "review_id": old.review_id,
+            }
+            assert (old.reading, new.reading) == (Reading.PANEL_UNCERTAIN, Reading.PANEL_AGREED)
+    assert regraded == lines.keys()
+    old, new = ({file.path: file.sha256 for file in each.plan.files} for each in (before, after))
+    assert {path for path in old if old[path] != new[path]} == {
+        f"{CASH}.parquet",
+        f"{CASH}.csv",
+        "manifest.json",
+        "SHA256SUMS",
+    }
 
 
 def told_of(rows: Iterable[ReleaseRow]) -> dict[CellName, tuple[object, ...]]:
@@ -693,7 +759,7 @@ def test_each_panel_row_has_the_grade_the_value_and_the_words_of_its_record() ->
                 record.page,
             )
         assert (len(records), len(given)) == (count, count)
-        for rows in rows_files(fixture_release(), dataset):
+        for rows in rows_files(regraded_release(), dataset):
             assert told_of(rows) == given
 
 
@@ -834,7 +900,7 @@ def test_two_plans_of_the_corpus_give_identical_bytes() -> None:
         ),
     )
     built = inputs(
-        reversed(corpus(fixture_checked())),
+        reversed(before_decision_67(corpus(fixture_checked()))),
         previous,
         LATER,
         tuple(reversed(before_decision_64(repo().catalog.datasets))),

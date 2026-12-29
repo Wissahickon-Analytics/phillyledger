@@ -1152,7 +1152,7 @@ seen = "52,1"
 reading = "52.1"
 grade = "uncertain"
 others = []
-reason = "The panel rule reads 52.1 and grades it uncertain. The reads are astra 52.1 and 52.1, sol 52.1 and 52.1, opus 52.1 and 52.1, OCR 52,1 and no read of the classifier. With 52.1, budget_adds_total_and_accruals of grid=expense|line=payroll in budget passes and classes_add_up of grid=expense|line=current_year_appropriation in vouchers_payable passes beside an unsure cell."
+reason = "The panel rule reads 52.1 and grades it uncertain. The reads are astra 52.1 and 52.1, sol 52.1 and 52.1, opus 52.1 and 52.1, OCR 52,1 and no read of the classifier. With 52.1, budget_adds_total_and_accruals of grid=expense|line=payroll in budget passes and classes_add_up of grid=expense|line=current_year_appropriation in vouchers_payable misses an operand."
 
 [[panel]]
 id = "qcmr_2006_12_31_cash_expense_payroll_encumbrances"
@@ -1210,9 +1210,9 @@ page = 86
 box = [418.19, 307.78, 429.15, 312.24]
 seen = "323"
 reading = "32.3"
-grade = "uncertain"
+grade = "agreed"
 others = []
-reason = "The panel rule reads 32.3 and grades it uncertain. The reads are astra 32.3 and 32.3, sol 323 and 323, opus 323 and 323, OCR 323 and the classifier's votes 3:9|2:9|3:9. With 32.3, classes_add_up of grid=expense|line=current_year_appropriation in m08 fails beside an unsure cell and months_add_to_total of grid=expense|line=employee_benefits in total passes beside an unsure cell."
+reason = "The panel rule reads 32.3 and grades it agreed. The reads are astra 32.3 and 32.3, sol 323 and 323, opus 323 and 323, OCR 323 and the classifier's votes 3:9|2:9|3:9. With 32.3, classes_add_up of grid=expense|line=current_year_appropriation in m08 passes beside an unsure cell and months_add_to_total of grid=expense|line=employee_benefits in total passes beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2006_12_31_cash_expense_employee_benefits_mergers"
@@ -1284,7 +1284,7 @@ seen = "419.1"
 reading = "419.1"
 grade = "agreed"
 others = []
-reason = "The panel rule reads 419.1 and grades it agreed. The reads are astra 419.1 and 419.1, sol 419.1 and 419.1, opus 419.1 and 419.1, OCR 419.1 and the classifier's votes 4:9|1:9|9:9|1:9. With 419.1, classes_add_up of grid=expense|line=current_year_appropriation in total passes beside an unsure cell and months_add_to_total of grid=expense|line=pension in total passes beside an unsure cell."
+reason = "The panel rule reads 419.1 and grades it agreed. The reads are astra 419.1 and 419.1, sol 419.1 and 419.1, opus 419.1 and 419.1, OCR 419.1 and the classifier's votes 4:9|1:9|9:9|1:9. With 419.1, budget_adds_total_and_accruals of grid=expense|line=pension in budget misses an operand, classes_add_up of grid=expense|line=current_year_appropriation in total passes beside an unsure cell and months_add_to_total of grid=expense|line=pension in total passes beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2006_12_31_cash_expense_pension_mergers"
@@ -1296,7 +1296,7 @@ seen = "0,0"
 reading = "0.0"
 grade = "uncertain"
 others = []
-reason = "The panel rule reads 0.0 and grades it uncertain. The reads are astra 0.0 and 0.0, sol 0.0 and 0.0, opus 0.0 and 0.0, OCR 0,0 and no read of the classifier. With 0.0, classes_add_up of grid=expense|line=current_year_appropriation in mergers passes."
+reason = "The panel rule reads 0.0 and grades it uncertain. The reads are astra 0.0 and 0.0, sol 0.0 and 0.0, opus 0.0 and 0.0, OCR 0,0 and no read of the classifier. With 0.0, budget_adds_total_and_accruals of grid=expense|line=pension in budget passes and classes_add_up of grid=expense|line=current_year_appropriation in mergers passes."
 
 [[panel]]
 id = "qcmr_2006_12_31_cash_expense_purchase_of_services_m07"
@@ -1306,9 +1306,9 @@ page = 86
 box = [386.19, 321.58, 397.40, 326.17]
 seen = "98.8"
 reading = "98.8"
-grade = "uncertain"
+grade = "agreed"
 others = ["93.8"]
-reason = "The panel rule reads 98.8 and grades it uncertain. The reads are astra 98.8 and 98.8, sol 98.8 and 98.8, opus 98.8 and 98.8, OCR 98.8 and the classifier's votes 9:5,0:4|8:7,3:2|8:6,3:1,6:1,5:1. With 98.8, classes_add_up of grid=expense|line=current_year_appropriation in m07 misses an operand beside an unsure cell and months_add_to_total of grid=expense|line=purchase_of_services in total fails beside an unsure cell. With 93.8, classes_add_up of grid=expense|line=current_year_appropriation in m07 misses an operand beside an unsure cell and months_add_to_total of grid=expense|line=purchase_of_services in total fails beside an unsure cell."
+reason = "The panel rule reads 98.8 and grades it agreed. The reads are astra 98.8 and 98.8, sol 98.8 and 98.8, opus 98.8 and 98.8, OCR 98.8 and the classifier's votes 9:5,0:4|8:7,3:2|8:6,3:1,6:1,5:1. With 98.8, classes_add_up of grid=expense|line=current_year_appropriation in m07 misses an operand beside an unsure cell and months_add_to_total of grid=expense|line=purchase_of_services in total passes beside an unsure cell. With 93.8, classes_add_up of grid=expense|line=current_year_appropriation in m07 misses an operand beside an unsure cell and months_add_to_total of grid=expense|line=purchase_of_services in total fails beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2006_12_31_cash_expense_purchase_of_services_m08"
@@ -1330,9 +1330,9 @@ page = 86
 box = [446.76, 321.54, 460.74, 326.30]
 seen = "106.6"
 reading = "106.6"
-grade = "uncertain"
+grade = "agreed"
 others = ["106.8", "106.3", "100.6", "100.8", "100.3"]
-reason = "The panel rule reads 106.6 and grades it uncertain. The reads are astra 106.6 and 106.6, sol 106.6 and 106.6, opus 106.6 and 106.6, OCR 106.6 and the classifier's votes 1:9|0:9|6:5,0:3,8:1|6:3,8:3,3:2,5:1. With 106.6, classes_add_up of grid=expense|line=current_year_appropriation in m09 misses an operand beside an unsure cell and months_add_to_total of grid=expense|line=purchase_of_services in total fails beside an unsure cell. With 106.8, classes_add_up of grid=expense|line=current_year_appropriation in m09 misses an operand beside an unsure cell and months_add_to_total of grid=expense|line=purchase_of_services in total fails beside an unsure cell. With 106.3, classes_add_up of grid=expense|line=current_year_appropriation in m09 misses an operand beside an unsure cell and months_add_to_total of grid=expense|line=purchase_of_services in total fails beside an unsure cell. With 100.6, classes_add_up of grid=expense|line=current_year_appropriation in m09 misses an operand beside an unsure cell and months_add_to_total of grid=expense|line=purchase_of_services in total fails beside an unsure cell. With 100.8, classes_add_up of grid=expense|line=current_year_appropriation in m09 misses an operand beside an unsure cell and months_add_to_total of grid=expense|line=purchase_of_services in total fails beside an unsure cell. With 100.3, classes_add_up of grid=expense|line=current_year_appropriation in m09 misses an operand beside an unsure cell and months_add_to_total of grid=expense|line=purchase_of_services in total fails beside an unsure cell."
+reason = "The panel rule reads 106.6 and grades it agreed. The reads are astra 106.6 and 106.6, sol 106.6 and 106.6, opus 106.6 and 106.6, OCR 106.6 and the classifier's votes 1:9|0:9|6:5,0:3,8:1|6:3,8:3,3:2,5:1. With 106.6, classes_add_up of grid=expense|line=current_year_appropriation in m09 misses an operand beside an unsure cell and months_add_to_total of grid=expense|line=purchase_of_services in total passes beside an unsure cell. With 106.8, classes_add_up of grid=expense|line=current_year_appropriation in m09 misses an operand beside an unsure cell and months_add_to_total of grid=expense|line=purchase_of_services in total passes beside an unsure cell. With 106.3, classes_add_up of grid=expense|line=current_year_appropriation in m09 misses an operand beside an unsure cell and months_add_to_total of grid=expense|line=purchase_of_services in total passes beside an unsure cell. With 100.6, classes_add_up of grid=expense|line=current_year_appropriation in m09 misses an operand beside an unsure cell and months_add_to_total of grid=expense|line=purchase_of_services in total fails beside an unsure cell. With 100.8, classes_add_up of grid=expense|line=current_year_appropriation in m09 misses an operand beside an unsure cell and months_add_to_total of grid=expense|line=purchase_of_services in total fails beside an unsure cell. With 100.3, classes_add_up of grid=expense|line=current_year_appropriation in m09 misses an operand beside an unsure cell and months_add_to_total of grid=expense|line=purchase_of_services in total fails beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2006_12_31_cash_expense_purchase_of_services_m10"
@@ -1342,9 +1342,9 @@ page = 86
 box = [478.41, 321.85, 492.52, 326.30]
 seen = "106.5"
 reading = "106.5"
-grade = "uncertain"
+grade = "agreed"
 others = ["105.5"]
-reason = "The panel rule reads 106.5 and grades it uncertain. The reads are astra 106.5 and 106.5, sol 106.5 and 106.5, opus 106.5 and 106.5, OCR 106.5 and the classifier's votes 1:9|0:9|6:6,5:2,8:1|5:9. With 106.5, classes_add_up of grid=expense|line=current_year_appropriation in m10 misses an operand beside an unsure cell and months_add_to_total of grid=expense|line=purchase_of_services in total fails beside an unsure cell. With 105.5, classes_add_up of grid=expense|line=current_year_appropriation in m10 misses an operand beside an unsure cell and months_add_to_total of grid=expense|line=purchase_of_services in total fails beside an unsure cell."
+reason = "The panel rule reads 106.5 and grades it agreed. The reads are astra 106.5 and 106.5, sol 106.5 and 106.5, opus 106.5 and 106.5, OCR 106.5 and the classifier's votes 1:9|0:9|6:6,5:2,8:1|5:9. With 106.5, classes_add_up of grid=expense|line=current_year_appropriation in m10 misses an operand beside an unsure cell and months_add_to_total of grid=expense|line=purchase_of_services in total passes beside an unsure cell. With 105.5, classes_add_up of grid=expense|line=current_year_appropriation in m10 misses an operand beside an unsure cell and months_add_to_total of grid=expense|line=purchase_of_services in total fails beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2006_12_31_cash_expense_purchase_of_services_m11"
@@ -1354,9 +1354,9 @@ page = 86
 box = [509.69, 321.83, 524.23, 326.37]
 seen = "101.0"
 reading = "101.0"
-grade = "uncertain"
+grade = "agreed"
 others = []
-reason = "The panel rule reads 101.0 and grades it uncertain. The reads are astra 101.0 and 101.0, sol 101.0 and 101.0, opus 101.0 and 101.0, OCR 101.0 and the classifier's votes 1:9|0:9|1:9|0:9. With 101.0, classes_add_up of grid=expense|line=current_year_appropriation in m11 misses an operand beside an unsure cell and months_add_to_total of grid=expense|line=purchase_of_services in total fails beside an unsure cell."
+reason = "The panel rule reads 101.0 and grades it agreed. The reads are astra 101.0 and 101.0, sol 101.0 and 101.0, opus 101.0 and 101.0, OCR 101.0 and the classifier's votes 1:9|0:9|1:9|0:9. With 101.0, classes_add_up of grid=expense|line=current_year_appropriation in m11 misses an operand beside an unsure cell and months_add_to_total of grid=expense|line=purchase_of_services in total passes beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2006_12_31_cash_expense_purchase_of_services_m12"
@@ -1366,9 +1366,9 @@ page = 86
 box = [548.32, 321.71, 559.74, 326.37]
 seen = "56.8"
 reading = "56.8"
-grade = "uncertain"
+grade = "agreed"
 others = []
-reason = "The panel rule reads 56.8 and grades it uncertain. The reads are astra 56.8 and 56.8, sol 56.8 and 56.8, opus 56.8 and 56.8, OCR 56.8 and the classifier's votes 5:8,8:1|6:8,0:1|8:9. With 56.8, classes_add_up of grid=expense|line=current_year_appropriation in m12 misses an operand beside an unsure cell and months_add_to_total of grid=expense|line=purchase_of_services in total fails beside an unsure cell."
+reason = "The panel rule reads 56.8 and grades it agreed. The reads are astra 56.8 and 56.8, sol 56.8 and 56.8, opus 56.8 and 56.8, OCR 56.8 and the classifier's votes 5:8,8:1|6:8,0:1|8:9. With 56.8, classes_add_up of grid=expense|line=current_year_appropriation in m12 misses an operand beside an unsure cell and months_add_to_total of grid=expense|line=purchase_of_services in total passes beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2006_12_31_cash_expense_purchase_of_services_total"
@@ -1378,9 +1378,9 @@ page = 86
 box = [573.06, 321.81, 587.34, 326.36]
 seen = "994.1"
 reading = "994.1"
-grade = "uncertain"
+grade = "agreed"
 others = []
-reason = "The panel rule reads 994.1 and grades it uncertain. The reads are astra 994.1 and 994.1, sol 994.1 and 994.1, opus 994.1 and 994.1, OCR 994.1 and the classifier's votes 9:9|9:9|4:9|1:9. With 994.1, budget_adds_total_and_accruals of grid=expense|line=purchase_of_services in budget passes, classes_add_up of grid=expense|line=current_year_appropriation in total passes beside an unsure cell and months_add_to_total of grid=expense|line=purchase_of_services in total fails beside an unsure cell."
+reason = "The panel rule reads 994.1 and grades it agreed. The reads are astra 994.1 and 994.1, sol 994.1 and 994.1, opus 994.1 and 994.1, OCR 994.1 and the classifier's votes 9:9|9:9|4:9|1:9. With 994.1, budget_adds_total_and_accruals of grid=expense|line=purchase_of_services in budget passes, classes_add_up of grid=expense|line=current_year_appropriation in total passes beside an unsure cell and months_add_to_total of grid=expense|line=purchase_of_services in total passes beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2006_12_31_cash_expense_purchase_of_services_vouchers_payable"
@@ -1428,7 +1428,7 @@ seen = "13"
 reading = "1.3"
 grade = "agreed"
 others = []
-reason = "The panel rule reads 1.3 and grades it agreed. The reads are astra 13 and 13, sol 13 and 13, opus 13 and 13, OCR 13 and the classifier's votes 1:9|3:9. No read of 1.3 shows its point, so the rule puts it before the last digit (decision 61). With 1.3, classes_add_up of grid=expense|line=current_year_appropriation in m04 misses an operand and months_add_to_total of grid=expense|line=contributions_indemnities in total passes beside an unsure cell."
+reason = "The panel rule reads 1.3 and grades it agreed. The reads are astra 13 and 13, sol 13 and 13, opus 13 and 13, OCR 13 and the classifier's votes 1:9|3:9. No read of 1.3 shows its point, so the rule puts it before the last digit (decision 61). With 1.3, classes_add_up of grid=expense|line=current_year_appropriation in m04 misses an operand beside an unsure cell and months_add_to_total of grid=expense|line=contributions_indemnities in total passes beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2006_12_31_cash_expense_contributions_indemnities_m08"
@@ -1438,9 +1438,9 @@ page = 86
 box = [421.10, 335.43, 429.19, 340.01]
 seen = "27"
 reading = "2.7"
-grade = "uncertain"
+grade = "agreed"
 others = []
-reason = "The panel rule reads 2.7 and grades it uncertain. The reads are astra 2.7 and 2.7, sol 27 and 27, opus 27 and 27, OCR 27 and the classifier's votes 2:9|7:9. With 2.7, classes_add_up of grid=expense|line=current_year_appropriation in m08 fails beside an unsure cell and months_add_to_total of grid=expense|line=contributions_indemnities in total fails beside an unsure cell."
+reason = "The panel rule reads 2.7 and grades it agreed. The reads are astra 2.7 and 2.7, sol 27 and 27, opus 27 and 27, OCR 27 and the classifier's votes 2:9|7:9. With 2.7, classes_add_up of grid=expense|line=current_year_appropriation in m08 passes beside an unsure cell and months_add_to_total of grid=expense|line=contributions_indemnities in total passes beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2006_12_31_cash_expense_contributions_indemnities_m09"
@@ -1450,9 +1450,9 @@ page = 86
 box = [452.70, 335.44, 460.73, 340.04]
 seen = "7.8"
 reading = "7.8"
-grade = "uncertain"
+grade = "agreed"
 others = []
-reason = "The panel rule reads 7.8 and grades it uncertain. The reads are astra 7.8 and 7.8, sol 7.8 and 7.8, opus 7.8 and 7.8, OCR 7.8 and the classifier's votes 7:9|8:9. With 7.8, classes_add_up of grid=expense|line=current_year_appropriation in m09 misses an operand beside an unsure cell and months_add_to_total of grid=expense|line=contributions_indemnities in total fails beside an unsure cell."
+reason = "The panel rule reads 7.8 and grades it agreed. The reads are astra 7.8 and 7.8, sol 7.8 and 7.8, opus 7.8 and 7.8, OCR 7.8 and the classifier's votes 7:9|8:9. With 7.8, classes_add_up of grid=expense|line=current_year_appropriation in m09 misses an operand beside an unsure cell and months_add_to_total of grid=expense|line=contributions_indemnities in total passes beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2006_12_31_cash_expense_contributions_indemnities_m11"
@@ -1462,9 +1462,9 @@ page = 86
 box = [513.02, 335.73, 524.28, 340.47]
 seen = "19.3"
 reading = "19.3"
-grade = "uncertain"
+grade = "agreed"
 others = []
-reason = "The panel rule reads 19.3 and grades it uncertain. The reads are astra 19.3 and 19.3, sol 19.3 and 19.3, opus 19.3 and 19.3, OCR 19.3 and the classifier's votes 1:9|9:9|3:9. With 19.3, classes_add_up of grid=expense|line=current_year_appropriation in m11 misses an operand beside an unsure cell and months_add_to_total of grid=expense|line=contributions_indemnities in total fails beside an unsure cell."
+reason = "The panel rule reads 19.3 and grades it agreed. The reads are astra 19.3 and 19.3, sol 19.3 and 19.3, opus 19.3 and 19.3, OCR 19.3 and the classifier's votes 1:9|9:9|3:9. With 19.3, classes_add_up of grid=expense|line=current_year_appropriation in m11 misses an operand beside an unsure cell and months_add_to_total of grid=expense|line=contributions_indemnities in total passes beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2006_12_31_cash_expense_contributions_indemnities_m12"
@@ -1474,9 +1474,9 @@ page = 86
 box = [548.19, 335.75, 559.66, 340.35]
 seen = "22.7"
 reading = "22.7"
-grade = "uncertain"
+grade = "agreed"
 others = []
-reason = "The panel rule reads 22.7 and grades it uncertain. The reads are astra 22.7 and 22.7, sol 22.7 and 22.7, opus 22.7 and 22.7, OCR 22.7 and the classifier's votes 2:9|2:9|7:9. With 22.7, classes_add_up of grid=expense|line=current_year_appropriation in m12 misses an operand beside an unsure cell and months_add_to_total of grid=expense|line=contributions_indemnities in total fails beside an unsure cell."
+reason = "The panel rule reads 22.7 and grades it agreed. The reads are astra 22.7 and 22.7, sol 22.7 and 22.7, opus 22.7 and 22.7, OCR 22.7 and the classifier's votes 2:9|2:9|7:9. With 22.7, classes_add_up of grid=expense|line=current_year_appropriation in m12 misses an operand beside an unsure cell and months_add_to_total of grid=expense|line=contributions_indemnities in total passes beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2006_12_31_cash_expense_contributions_indemnities_total"
@@ -1486,9 +1486,9 @@ page = 86
 box = [573.86, 335.63, 587.80, 340.26]
 seen = "108.8"
 reading = "108.8"
-grade = "uncertain"
+grade = "agreed"
 others = []
-reason = "The panel rule reads 108.8 and grades it uncertain. The reads are astra 108.8 and 108.8, sol 108.8 and 108.8, opus 108.8 and 108.8, OCR 108.8 and the classifier's votes 1:9|0:9|8:9|8:7,0:1,6:1. With 108.8, budget_adds_total_and_accruals of grid=expense|line=contributions_indemnities in budget passes, classes_add_up of grid=expense|line=current_year_appropriation in total passes beside an unsure cell and months_add_to_total of grid=expense|line=contributions_indemnities in total fails beside an unsure cell."
+reason = "The panel rule reads 108.8 and grades it agreed. The reads are astra 108.8 and 108.8, sol 108.8 and 108.8, opus 108.8 and 108.8, OCR 108.8 and the classifier's votes 1:9|0:9|8:9|8:7,0:1,6:1. With 108.8, budget_adds_total_and_accruals of grid=expense|line=contributions_indemnities in budget passes, classes_add_up of grid=expense|line=current_year_appropriation in total passes beside an unsure cell and months_add_to_total of grid=expense|line=contributions_indemnities in total passes beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2006_12_31_cash_expense_contributions_indemnities_vouchers_payable"
@@ -1536,7 +1536,7 @@ seen = "0,0"
 reading = "0.0"
 grade = "uncertain"
 others = []
-reason = "The panel rule reads 0.0 and grades it uncertain. The reads are astra 0.0 and 0.0, sol 0.0 and 0.0, opus 0.0 and 0.0, OCR 0,0 and no read of the classifier. With 0.0, classes_add_up of grid=expense|line=current_year_appropriation in m04 misses an operand and months_add_to_total of grid=expense|line=debt_service_short_term in total passes beside an unsure cell."
+reason = "The panel rule reads 0.0 and grades it uncertain. The reads are astra 0.0 and 0.0, sol 0.0 and 0.0, opus 0.0 and 0.0, OCR 0,0 and no read of the classifier. With 0.0, classes_add_up of grid=expense|line=current_year_appropriation in m04 misses an operand beside an unsure cell and months_add_to_total of grid=expense|line=debt_service_short_term in total misses an operand beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2006_12_31_cash_expense_debt_service_short_term_m05"
@@ -1608,7 +1608,7 @@ seen = "13.1"
 reading = "13.1"
 grade = "agreed"
 others = []
-reason = "The panel rule reads 13.1 and grades it agreed. The reads are astra 13.1 and 13.1, sol 13.1 and 13.1, opus 13.1 and 13.1, OCR 13.1 and the classifier's votes 1:9|3:9|1:9. With 13.1, classes_add_up of grid=expense|line=current_year_appropriation in total passes beside an unsure cell and months_add_to_total of grid=expense|line=debt_service_short_term in total misses an operand beside an unsure cell."
+reason = "The panel rule reads 13.1 and grades it agreed. The reads are astra 13.1 and 13.1, sol 13.1 and 13.1, opus 13.1 and 13.1, OCR 13.1 and the classifier's votes 1:9|3:9|1:9. With 13.1, budget_adds_total_and_accruals of grid=expense|line=debt_service_short_term in budget passes beside an unsure cell, classes_add_up of grid=expense|line=current_year_appropriation in total passes beside an unsure cell and months_add_to_total of grid=expense|line=debt_service_short_term in total misses an operand beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2006_12_31_cash_expense_debt_service_short_term_budget"
@@ -1620,7 +1620,7 @@ seen = "17.5"
 reading = "17.5"
 grade = "agreed"
 others = []
-reason = "The panel rule reads 17.5 and grades it agreed. The reads are astra 17.5 and 17.5, sol 17.5 and 17.5, opus 17.5 and 17.5, OCR 17.5 and the classifier's votes 1:9|7:9|5:9. With 17.5, classes_add_up of grid=expense|line=current_year_appropriation in budget passes beside an unsure cell."
+reason = "The panel rule reads 17.5 and grades it agreed. The reads are astra 17.5 and 17.5, sol 17.5 and 17.5, opus 17.5 and 17.5, OCR 17.5 and the classifier's votes 1:9|7:9|5:9. With 17.5, budget_adds_total_and_accruals of grid=expense|line=debt_service_short_term in budget passes beside an unsure cell and classes_add_up of grid=expense|line=current_year_appropriation in budget passes beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2006_12_31_cash_expense_debt_service_long_term_m10"
@@ -1656,7 +1656,7 @@ seen = "84.6"
 reading = "84.6"
 grade = "agreed"
 others = []
-reason = "The panel rule reads 84.6 and grades it agreed. The reads are astra 84.6 and 84.6, sol 84.6 and 84.6, opus 84.6 and 84.6, OCR 84.6 and the classifier's votes 8:9|4:9|6:9. With 84.6, classes_add_up of grid=expense|line=current_year_appropriation in total passes beside an unsure cell and months_add_to_total of grid=expense|line=debt_service_long_term in total passes beside an unsure cell."
+reason = "The panel rule reads 84.6 and grades it agreed. The reads are astra 84.6 and 84.6, sol 84.6 and 84.6, opus 84.6 and 84.6, OCR 84.6 and the classifier's votes 8:9|4:9|6:9. With 84.6, budget_adds_total_and_accruals of grid=expense|line=debt_service_long_term in budget passes beside an unsure cell, classes_add_up of grid=expense|line=current_year_appropriation in total passes beside an unsure cell and months_add_to_total of grid=expense|line=debt_service_long_term in total passes beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2006_12_31_cash_expense_debt_service_long_term_budget"
@@ -1668,7 +1668,7 @@ seen = "87.7"
 reading = "87.7"
 grade = "agreed"
 others = []
-reason = "The panel rule reads 87.7 and grades it agreed. The reads are astra 87.7 and 87.7, sol 87.7 and 87.7, opus 87.7 and 87.7, OCR 87.7 and the classifier's votes 8:9|7:9|7:9. With 87.7, classes_add_up of grid=expense|line=current_year_appropriation in budget passes beside an unsure cell."
+reason = "The panel rule reads 87.7 and grades it agreed. The reads are astra 87.7 and 87.7, sol 87.7 and 87.7, opus 87.7 and 87.7, OCR 87.7 and the classifier's votes 8:9|7:9|7:9. With 87.7, budget_adds_total_and_accruals of grid=expense|line=debt_service_long_term in budget passes beside an unsure cell and classes_add_up of grid=expense|line=current_year_appropriation in budget passes beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2006_12_31_cash_expense_interfund_charges_m10"
@@ -1738,9 +1738,9 @@ page = 86
 box = [414.89, 370.24, 429.05, 374.81]
 seen = "235.6"
 reading = "235.6"
-grade = "uncertain"
+grade = "agreed"
 others = ["235.5"]
-reason = "The panel rule reads 235.6 and grades it uncertain. The reads are astra 235.6 and 235.6, sol 235.6 and 235.6, opus 235.6 and 235.6, OCR 235.6 and the classifier's votes 2:9|3:9|5:9|6:6,5:3. With 235.6, classes_add_up of grid=expense|line=current_year_appropriation in m08 fails beside an unsure cell, disbursements_add_up of grid=expense|line=total_disbursements in m08 passes and months_add_to_total of grid=expense|line=current_year_appropriation in total passes. With 235.5, classes_add_up of grid=expense|line=current_year_appropriation in m08 fails beside an unsure cell, disbursements_add_up of grid=expense|line=total_disbursements in m08 passes and months_add_to_total of grid=expense|line=current_year_appropriation in total passes."
+reason = "The panel rule reads 235.6 and grades it agreed. The reads are astra 235.6 and 235.6, sol 235.6 and 235.6, opus 235.6 and 235.6, OCR 235.6 and the classifier's votes 2:9|3:9|5:9|6:6,5:3. With 235.6, classes_add_up of grid=expense|line=current_year_appropriation in m08 passes beside an unsure cell, disbursements_add_up of grid=expense|line=total_disbursements in m08 passes and months_add_to_total of grid=expense|line=current_year_appropriation in total passes. With 235.5, classes_add_up of grid=expense|line=current_year_appropriation in m08 passes beside an unsure cell, disbursements_add_up of grid=expense|line=total_disbursements in m08 passes and months_add_to_total of grid=expense|line=current_year_appropriation in total passes."
 
 [[panel]]
 id = "qcmr_2006_12_31_cash_expense_current_year_appropriation_m10"
@@ -2124,7 +2124,7 @@ seen = "5,8"
 reading = "5.8"
 grade = "uncertain"
 others = []
-reason = "The panel rule reads 5.8 and grades it uncertain. The reads are astra 5.8 and 5.8, sol 5.8 and 5.8, opus 5.8 and 5.8, OCR 5,8 and no read of the classifier. With 5.8, lines_add_up of grid=revenue|line=total_current_revenue in m12 passes beside an unsure cell and months_add_to_total of grid=revenue|line=real_estate_tax in total passes beside an unsure cell."
+reason = "The panel rule reads 5.8 and grades it uncertain. The reads are astra 5.8 and 5.8, sol 5.8 and 5.8, opus 5.8 and 5.8, OCR 5,8 and no read of the classifier. With 5.8, lines_add_up of grid=revenue|line=total_current_revenue in m12 passes beside an unsure cell and months_add_to_total of grid=revenue|line=real_estate_tax in total misses an operand."
 
 [[panel]]
 id = "qcmr_2006_12_31_cash_revenue_real_estate_tax_total"
@@ -2136,7 +2136,7 @@ seen = "407,8"
 reading = "407.8"
 grade = "uncertain"
 others = []
-reason = "The panel rule reads 407.8 and grades it uncertain. The reads are astra 407.8 and 407.8, sol 407,8 and 407,8, opus 407.8 and 407.8, OCR 407,8 and no read of the classifier. With 407.8, lines_add_up of grid=revenue|line=total_current_revenue in total passes and months_add_to_total of grid=revenue|line=real_estate_tax in total misses an operand."
+reason = "The panel rule reads 407.8 and grades it uncertain. The reads are astra 407.8 and 407.8, sol 407,8 and 407,8, opus 407.8 and 407.8, OCR 407,8 and no read of the classifier. With 407.8, budget_adds_total_and_accruals of grid=revenue|line=real_estate_tax in budget passes beside an unsure cell, lines_add_up of grid=revenue|line=total_current_revenue in total passes and months_add_to_total of grid=revenue|line=real_estate_tax in total passes beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2006_12_31_cash_revenue_real_estate_tax_under_over"
@@ -2148,7 +2148,7 @@ seen = "1,8"
 reading = "1.8"
 grade = "uncertain"
 others = []
-reason = "The panel rule reads 1.8 and grades it uncertain. The reads are astra 1.8 and 1.8, sol 1.8 and 1.8, opus 1.8 and 1.8, OCR 1,8 and no read of the classifier. With 1.8, lines_add_up of grid=revenue|line=total_current_revenue in under_over passes beside an unsure cell."
+reason = "The panel rule reads 1.8 and grades it uncertain. The reads are astra 1.8 and 1.8, sol 1.8 and 1.8, opus 1.8 and 1.8, OCR 1,8 and no read of the classifier. With 1.8, budget_adds_total_and_accruals of grid=revenue|line=real_estate_tax in budget misses an operand and lines_add_up of grid=revenue|line=total_current_revenue in under_over misses an operand."
 
 [[panel]]
 id = "qcmr_2006_12_31_cash_revenue_wage_earnings_net_profits_m06"
@@ -2184,7 +2184,7 @@ seen = "(22.2)"
 reading = "-22.2"
 grade = "agreed"
 others = []
-reason = "The panel rule reads -22.2 and grades it agreed. The reads are astra (22.2) and (22.2), sol (22.2) and (22.2), opus (22.2) and (22.2), OCR (22.2) and the classifier's votes 2:9|2:9|2:9. With -22.2, lines_add_up of grid=revenue|line=total_current_revenue in under_over misses an operand beside an unsure cell."
+reason = "The panel rule reads -22.2 and grades it agreed. The reads are astra (22.2) and (22.2), sol (22.2) and (22.2), opus (22.2) and (22.2), OCR (22.2) and the classifier's votes 2:9|2:9|2:9. With -22.2, budget_adds_total_and_accruals of grid=revenue|line=wage_earnings_net_profits in budget passes and lines_add_up of grid=revenue|line=total_current_revenue in under_over misses an operand beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2006_12_31_cash_revenue_realty_transfer_tax_m01"
@@ -2280,7 +2280,7 @@ seen = "210.0"
 reading = "210.0"
 grade = "agreed"
 others = []
-reason = "The panel rule reads 210.0 and grades it agreed. The reads are astra 210.0 and 210.0, sol 210.0 and 210.0, opus 210.0 and 210.0, OCR 210.0 and the classifier's votes 2:9|1:9|0:9|0:9. With 210.0, lines_add_up of grid=revenue|line=total_current_revenue in total misses an operand and months_add_to_total of grid=revenue|line=realty_transfer_tax in total passes beside an unsure cell."
+reason = "The panel rule reads 210.0 and grades it agreed. The reads are astra 210.0 and 210.0, sol 210.0 and 210.0, opus 210.0 and 210.0, OCR 210.0 and the classifier's votes 2:9|1:9|0:9|0:9. With 210.0, budget_adds_total_and_accruals of grid=revenue|line=realty_transfer_tax in budget passes beside an unsure cell, lines_add_up of grid=revenue|line=total_current_revenue in total misses an operand and months_add_to_total of grid=revenue|line=realty_transfer_tax in total passes beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2006_12_31_cash_revenue_realty_transfer_tax_under_over"
@@ -2292,7 +2292,7 @@ seen = "(15.0)"
 reading = "-15.0"
 grade = "agreed"
 others = []
-reason = "The panel rule reads -15.0 and grades it agreed. The reads are astra (15.0) and (15.0), sol (15.0) and (15.0), opus (15.0) and (15.0), OCR (15.0) and the classifier's votes 1:9|5:9|0:9. With -15.0, lines_add_up of grid=revenue|line=total_current_revenue in under_over misses an operand beside an unsure cell."
+reason = "The panel rule reads -15.0 and grades it agreed. The reads are astra (15.0) and (15.0), sol (15.0) and (15.0), opus (15.0) and (15.0), OCR (15.0) and the classifier's votes 1:9|5:9|0:9. With -15.0, budget_adds_total_and_accruals of grid=revenue|line=realty_transfer_tax in budget passes beside an unsure cell and lines_add_up of grid=revenue|line=total_current_revenue in under_over misses an operand beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2006_12_31_cash_revenue_sales_tax_m06"
@@ -2472,7 +2472,7 @@ seen = "(3.2)"
 reading = "-3.2"
 grade = "agreed"
 others = []
-reason = "The panel rule reads -3.2 and grades it agreed. The reads are astra (3.2) and (3.2), sol (3.2) and (3.2), opus (3.2) and (3.2), OCR (3.2) and the classifier's votes 3:9|2:9. With -3.2, lines_add_up of grid=revenue|line=total_current_revenue in under_over misses an operand beside an unsure cell."
+reason = "The panel rule reads -3.2 and grades it agreed. The reads are astra (3.2) and (3.2), sol (3.2) and (3.2), opus (3.2) and (3.2), OCR (3.2) and the classifier's votes 3:9|2:9. With -3.2, budget_adds_total_and_accruals of grid=revenue|line=other_taxes in budget misses an operand and lines_add_up of grid=revenue|line=total_current_revenue in under_over misses an operand beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2006_12_31_cash_revenue_other_taxes_budget"
@@ -2484,7 +2484,7 @@ seen = "67,3"
 reading = "67.3"
 grade = "uncertain"
 others = []
-reason = "The panel rule reads 67.3 and grades it uncertain. The reads are astra 67.3 and 67.3, sol 67.3 and 67.3, opus 67.3 and 67.3, OCR 67,3 and no read of the classifier. With 67.3, lines_add_up of grid=revenue|line=total_current_revenue in budget passes."
+reason = "The panel rule reads 67.3 and grades it uncertain. The reads are astra 67.3 and 67.3, sol 67.3 and 67.3, opus 67.3 and 67.3, OCR 67,3 and no read of the classifier. With 67.3, budget_adds_total_and_accruals of grid=revenue|line=other_taxes in budget passes and lines_add_up of grid=revenue|line=total_current_revenue in budget passes."
 
 [[panel]]
 id = "qcmr_2006_12_31_cash_revenue_other_governments_m02"
@@ -2652,7 +2652,7 @@ seen = "27.6"
 reading = "27.6"
 grade = "agreed"
 others = []
-reason = "The panel rule reads 27.6 and grades it agreed. The reads are astra 27.6 and 27.6, sol 27.6 and 27.6, opus 27.6 and 27.6, OCR 27.6 and the classifier's votes 2:9|7:9|6:8,5:1. With 27.6, lines_add_up of grid=revenue|line=total_current_revenue in budget misses an operand beside an unsure cell."
+reason = "The panel rule reads 27.6 and grades it agreed. The reads are astra 27.6 and 27.6, sol 27.6 and 27.6, opus 27.6 and 27.6, OCR 27.6 and the classifier's votes 2:9|7:9|6:8,5:1. With 27.6, budget_adds_total_and_accruals of grid=revenue|line=interfund_transfers in budget passes and lines_add_up of grid=revenue|line=total_current_revenue in budget misses an operand beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2006_12_31_cash_revenue_total_cash_receipts_m02"

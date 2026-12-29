@@ -975,7 +975,7 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   `docs/plans/fy2007.md`). The gates of the cash tables, Table O-2 and Table O-3 of both pass, so
   328 of the 339 do. Those that stop are Table O-2 of FY2008 Q1, Table P-1 of both reports of 2006
   and the four datasets of both reports of 2007. The panel read 865 cells and has a record for 611:
-  403 `agreed`, 141 `proven` and 67 `uncertain`, all 67 of them cash. Nine `BLOCK` sums fail on the
+  416 `agreed`, 141 `proven` and 54 `uncertain`, all 54 of them cash. Nine `BLOCK` sums fail on the
   City's own arithmetic, each with an acknowledgment. `docs/evidence/panel/batch_4.md` is the page
   of the piece and `docs/evidence/fy2007/release.md` lists what a release adds.
   What piece 5b needs to know:

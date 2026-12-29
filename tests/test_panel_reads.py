@@ -135,7 +135,7 @@ EARLIER_LINES = {
 }
 AT_THE_FIFTH_BATCH = {
     **EARLIER_LINES,
-    "batch_4.md": "f60183ea18e759e83c50b839d101c9e63ba6e05c51ae85c84ae7dbebc6b5c900",
+    "batch_4.md": "9009cf62fba62a238dd5068d7942909a4c74dbc7e1260590a54807da4461bb81",
     "batch_cells.tsv": "6d3f21f7ac3479974de0bb33d8627b7f59d0ef8bde9d6d470d7e0ef8d2b6fadc",
     "other_figures.tsv": "97feb9dba9068b8b258b4bf0dba0328519ca5a7e8c45dbe258e6e5c45e1b5fe4",
     "reads/astra.tsv": "3407a93115dee63416ad05157996fecb4e3875777e4582ae205da52858b3e9f4",

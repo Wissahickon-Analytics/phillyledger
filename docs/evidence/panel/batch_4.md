@@ -5,7 +5,7 @@
 | Table | Edition | Proven | Agreed | Uncertain | No value | As the scan gave it | Rows the release adds |
 |---|---|---|---|---|---|---|---|
 | `qcmr_cash` | `qcmr:2006-09-30:none` | 10 | 149 | 34 | 0 | 0 | 683 |
-| `qcmr_cash` | `qcmr:2006-12-31:none` | 11 | 109 | 33 | 0 | 0 | 683 |
+| `qcmr_cash` | `qcmr:2006-12-31:none` | 11 | 122 | 20 | 0 | 0 | 683 |
 | `qcmr_obligations` | `qcmr:2006-09-30:none` | 2 | 8 | 0 | 0 | 75 | 918 |
 | `qcmr_personal_services` | `qcmr:2006-09-30:none` | 57 | 94 | 0 | 0 | 66 | 2,574 |
 | `qcmr_personal_services` | `qcmr:2006-12-31:none` | 61 | 43 | 0 | 0 | 113 | 2,574 |
@@ -72,23 +72,10 @@ Its gate passes, so the release adds its 683 rows.
 | Row | Column | Page | Value | Other candidates, in the rule's order |
 |---|---|---|---|---|
 | `grid=expense, line=payroll` | `vouchers_payable` | 86 | 52.1 | none |
-| `grid=expense, line=employee_benefits` | `m08` | 86 | 32.3 | none |
 | `grid=expense, line=pension` | `mergers` | 86 | 0.0 | none |
-| `grid=expense, line=purchase_of_services` | `m07` | 86 | 98.8 | 93.8 |
-| `grid=expense, line=purchase_of_services` | `m09` | 86 | 106.6 | 106.8, 106.3, 100.6, 100.8, 100.3 |
-| `grid=expense, line=purchase_of_services` | `m10` | 86 | 106.5 | 105.5 |
-| `grid=expense, line=purchase_of_services` | `m11` | 86 | 101.0 | none |
-| `grid=expense, line=purchase_of_services` | `m12` | 86 | 56.8 | none |
-| `grid=expense, line=purchase_of_services` | `total` | 86 | 994.1 | none |
-| `grid=expense, line=contributions_indemnities` | `m08` | 86 | 2.7 | none |
-| `grid=expense, line=contributions_indemnities` | `m09` | 86 | 7.8 | none |
-| `grid=expense, line=contributions_indemnities` | `m11` | 86 | 19.3 | none |
-| `grid=expense, line=contributions_indemnities` | `m12` | 86 | 22.7 | none |
-| `grid=expense, line=contributions_indemnities` | `total` | 86 | 108.8 | none |
 | `grid=expense, line=debt_service_short_term` | `m04` | 86 | 0.0 | none |
 | `grid=expense, line=debt_service_short_term` | `m10` | 86 | 0.0 | none |
 | `grid=expense, line=interfund_charges` | `vouchers_payable` | 86 | 0.0 | none |
-| `grid=expense, line=current_year_appropriation` | `m08` | 86 | 235.6 | 235.5 |
 | `grid=lifecycle, line=excess_of_receipts_over_disbursements` | `m03` | 86 | -15.1 | none |
 | `grid=lifecycle, line=opening_balance` | `m08` | 86 | 257.6 | 257.5 |
 | `grid=lifecycle, line=closing_balance` | `m02` | 86 | 366.7 | none |
