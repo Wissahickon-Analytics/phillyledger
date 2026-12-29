@@ -138,6 +138,7 @@ def test_changed_names_give_another_word_key() -> None:
         (NAMES,),
         (replace(NAMES, names=((19, "0"), (20, "7"))),),
         (replace(NAMES, names=((19, "0"),)),),
+        (replace(NAMES, names=((20, "0"), (21, "1"))),),
         (replace(NAMES, font=other.font),),
         (NAMES, other),
     ]
