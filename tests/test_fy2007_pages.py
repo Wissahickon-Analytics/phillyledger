@@ -8,7 +8,7 @@ from packages.datadesk.tests.core.editions import repo
 from tests.test_p1_pages import fixture_page, stem
 from tests.test_registry_data import versions
 
-from checkedtables.cells import Amount
+from checkedtables.cells import Amount, Reading
 from checkedtables.lines import page_lines
 from checkedtables.table import RowKey, Severity
 from checkedtables.words import Document
@@ -308,8 +308,11 @@ def test_june_2007_prints_the_o2_actuals_of_fy2006_under_a_year_that_ocr_reads_a
     ]
     assert captions == [["FY os"], ["FY as"]]
     march, june = prior_actuals(MARCH), prior_actuals(JUNE)
-    both = march.keys() & june.keys()
-    assert (len(both), sum(march[key].printed == june[key].printed for key in both)) == (98, 89)
+    assert (len(march), march.keys()) == (102, june.keys())
+    apart = {key for key in march if march[key].printed != june[key].printed}
+    assert {str(key): june[key].reading for key in apart} == {
+        "dept=phl_finance_indemnities": Reading.PANEL_UNCERTAIN
+    }
 
 
 def test_the_reports_of_2007_release_no_row() -> None:

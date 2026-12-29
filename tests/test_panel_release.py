@@ -18,7 +18,7 @@ from packages.datadesk.tests.core.test_release_plan import (
 )
 from packages.datadesk.tests.shell.fakes import DictCache, DictStore, FakePdf
 from packages.datadesk.tests.shell.test_release_command import RELEASE
-from tests.test_fy2007_pages import PAGES, TABLES
+from tests.test_fy2007_pages import DECEMBER, JUNE, MARCH, PAGES, SEPTEMBER, TABLES
 from tests.test_panel_reads import (
     FIRST_BATCH,
     FY2008,
@@ -28,6 +28,7 @@ from tests.test_panel_reads import (
     cells_of_the_first_batch,
     checked_in,
     documents_of_2006,
+    documents_of_2007,
     first_batch,
     held_deps,
     put_the_earlier_lines_in,
@@ -491,7 +492,7 @@ def test_the_counts_of_the_note_are_the_checkout_s() -> None:
     assert notes.proven == GradeCount(len(left), sum(left.values()), len(left))
     fy2008 = [each for each in scored_cells(PANEL) if each.score.edition in FY2008]
     assert notes.scored == count_grade(fy2008, THRESHOLDS, Grade.UNCERTAIN)
-    assert (notes.scored, notes.proven) == (GradeCount(103, 88, 103), GradeCount(118, 98, 118))
+    assert (notes.scored, notes.proven) == (GradeCount(103, 88, 103), GradeCount(311, 264, 311))
 
 
 @pytest.mark.parametrize("fault", ["another_pick", "a_missing_file"])
@@ -779,6 +780,7 @@ def records_that_differ(held: Iterable[Record], ruled: Iterable[Record]) -> dict
 
 
 KINDS = ("panel", "reading")
+DOCUMENTS_OF = {4: documents_of_2006, 6: documents_of_2007}
 
 
 def held_records(root: Path, kind: str = "panel") -> list[Record]:
@@ -802,11 +804,13 @@ def batches_decided() -> tuple[int, ...]:
     return tuple({opening_batch(number): number for number in batches_with_reads()}.values())
 
 
+@cache
 def rule_s_records(number: int) -> str:
     first = opening_batch(number)
     snapshot = unread_repo(first)
-    if first == 4:
-        checked = checked_in(reparsed(documents_of_2006(), repo(), snapshot), snapshot)
+    if first in DOCUMENTS_OF:
+        documents = reparsed(DOCUMENTS_OF[first](), repo(), snapshot)
+        checked = tuple(each for each in check_all(documents, snapshot) if each.parsed)
     else:
         checked = unread_checked(first)
     decided = [
@@ -833,19 +837,29 @@ def test_the_panel_records_are_the_rule_s_and_no_other() -> None:
     assert records_that_differ(held, blank) == {}
 
 
-@pytest.mark.enable_socket
-def test_fy2007_records_are_what_decide_prints() -> None:
-    blocks = decide_command(held_deps(), repo(), REPO).removesuffix("\n").split("\n\n")
-    counts = {}
-    for edition in PAGES:
+def assert_the_files_end_with(printed: str, counts: Mapping[str, int]) -> None:
+    blocks = printed.removesuffix("\n").split("\n\n")
+    found = {}
+    for edition in counts:
         version = versions()[edition]
         own = [block for block in blocks if f'doc_sha256 = "{version.sha256}"' in block]
         path = REPO / RECORDS_PATH / "qcmr" / f"{version.edition.stem()}.toml"
         text = path.read_text(encoding="utf-8")
         assert text[text.index("[[panel]]") :] == "\n\n".join(own) + "\n"
-        assert loads(text).keys() == {"word_source", "table_pages", "note", "panel"}
-        counts[edition] = len(own)
-    assert sum(counts.values()) == len(blocks) == 611, counts
+        assert loads(text).keys() - {"reading"} == {"word_source", "table_pages", "note", "panel"}
+        found[edition] = len(own)
+    assert found == counts
+    assert sum(found.values()) == len(blocks)
+
+
+def test_the_files_of_2006_end_with_the_records_of_the_rule() -> None:
+    assert_the_files_end_with(rule_s_records(5), {SEPTEMBER: 354, DECEMBER: 257})
+
+
+@pytest.mark.enable_socket
+def test_fy2007_records_are_what_decide_prints() -> None:
+    printed = decide_command(held_deps(), repo(), REPO)
+    assert_the_files_end_with(printed, {MARCH: 883, JUNE: 1_481})
 
 
 def test_batch_5_is_the_second_pass() -> None:

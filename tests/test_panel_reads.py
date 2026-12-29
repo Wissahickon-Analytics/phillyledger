@@ -423,7 +423,7 @@ def test_undoing_a_batch_drawn_before_the_unread_places_drops_them() -> None:
     sha = document.version.sha256
     before_batch_4 = with_only(
         repo(),
-        lambda each: not isinstance(each, PanelReading) or each.doc_sha256 not in _ARCHIVED_FROM,
+        lambda each: isinstance(each, EditionNote) or each.doc_sha256 not in _ARCHIVED_FROM,
     )
     stems = {each.edition.stem() for each in repo().index.versions if each.edition.id() in PAGES}
     acks = tuple(file for file in repo().acks if file.stem not in stems)
@@ -803,15 +803,29 @@ def test_the_fourth_batch_moves_no_record_of_fy2008_q1() -> None:
     assert undone == held
 
 
-def test_a_cell_with_no_record_keeps_the_scans_value() -> None:
-    records = [each for each in readings_of(repo()) if each.doc_sha256 in _ARCHIVED_FROM]
-    assert Counter(type(each) for each in records) == {PanelReading: 611}
-    own = [each for each in batch_cells() if edition_of(each.cell) in PAGES]
-    ruled = {each.cell.name for each in own if any(record_reads(one, each.cell) for one in records)}
-    assert ruled == {
-        each.cell.name for each in own if each.batch == 4 and each.kind is BatchKind.RULE
-    }
-    unread = unread_repo(4)
+@pytest.mark.parametrize(
+    ("number", "documents_of", "counts", "doubted"),
+    [
+        (4, documents_of_2006, {PanelReading: 611}, 0),
+        (6, documents_of_2007, {PanelReading: 2_363, ReviewedReading: 1}, 24),
+    ],
+)
+def test_a_cell_with_no_record_keeps_the_scans_value(
+    number: int,
+    documents_of: Callable[[], tuple[ParsedDocument, ...]],
+    counts: dict[type[CellReading], int],
+    doubted: int,
+) -> None:
+    shas = {sha for sha, first in _ARCHIVED_FROM.items() if first == number}
+    records = [each for each in readings_of(repo()) if each.doc_sha256 in shas]
+    assert Counter(type(each) for each in records) == counts
+    own = [each for each in batch_cells() if each.cell.name.doc_sha256 in shas]
+    ruled = {each.cell.name: one for each in own for one in records if record_reads(one, each.cell)}
+    kinds = {each.cell.name: each.kind for each in own if each.batch == number}
+    of_the_rule = {name for name, kind in kinds.items() if kind is BatchKind.RULE}
+    assert of_the_rule <= ruled.keys() <= kinds.keys()
+    assert len(ruled.keys() - of_the_rule) == doubted
+    unread = unread_repo(number)
     scanned, held = (
         {
             name: printed.cell
@@ -820,13 +834,15 @@ def test_a_cell_with_no_record_keeps_the_scans_value() -> None:
             for name, printed in printed_cells(edition).items()
         }
         for documents, snapshot in (
-            (reparsed(documents_of_2006(), repo(), unread), unread),
-            (documents_of_2006(), repo()),
+            (reparsed(documents_of(), repo(), unread), unread),
+            (documents_of(), repo()),
         )
     )
     assert scanned.keys() == held.keys()
-    assert {name for name in held if held[name] != scanned[name]} == ruled
-    assert all(isinstance(held[name], Amount) for name in ruled)
+    assert {name for name in held if held[name] != scanned[name]} == ruled.keys()
+    assert {name for name in ruled if not isinstance(held[name], Amount)} == {
+        name for name, one in ruled.items() if one.reading is None
+    }
 
 
 def kinds_drawn_from(document: ParsedDocument) -> dict[tuple[str, str], BatchKind]:
