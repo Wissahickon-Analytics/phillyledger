@@ -2486,6 +2486,17 @@ The plan is `docs/plans/fy2027-q1.md`, piece 5a of `docs/queue.md`.
      have 0. `p1_pages` in `tests/test_word_fixtures.py` names the edition, and the reader and the
      parser needed no change.
 
+### 16. Calls of the two reports of 2007
+
+The plan is `docs/plans/fy2007.md`, piece 5b of `docs/queue.md`.
+
+249. **A page may take a turn of its own.** `TablePages` had one turn for a run of pages, and three
+     tables of the two reports hold pages that lie two ways: Table O-3 of each, and the month-end
+     cash of March 31, 2007. A second record for the same table is refused
+     (`records_two_table_pages`), so a record names each page that differs in `other_turns`. The 590
+     OCR page jobs after the change hold the 554 before it, line for line with their keys, and the
+     36 new pages. Sections 2.2, 3.2 and 4.
+
 ### The proposed corrections, and the null readings that name a number
 
 Pull requests 112 and 113 propose 51 values. Each of the 51 cells held a null reading at

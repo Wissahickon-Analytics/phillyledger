@@ -10,11 +10,14 @@ from tests.test_fy2007_pages import (
     CASH,
     DECEMBER,
     FY2007,
+    JUNE,
+    MARCH,
     O2,
     O3,
     P1,
     PAGES,
     SEPTEMBER,
+    TABLE_PAGES,
     checked_fy2007,
 )
 from tests.test_held_reports import HELD_PDFS, archived_scan
@@ -32,7 +35,6 @@ from datadesk.shell.adapters.pdf_pdfplumber import PdfPlumberReader
 from datadesk.shell.gather import RECORDS_PATH
 from datadesk.shell.run_panel import score_command
 
-MARCH, JUNE = FY2007[2:]
 MEDIA = "https://www.phila.gov/media"
 FILES = {
     SEPTEMBER: (
@@ -63,10 +65,6 @@ FILES = {
 }
 TEXT_LAYER = REPO / "docs" / "evidence" / "fy2007" / "text_layer.tsv"
 NAMES = {O2: "O-2", O3: "O-3", P1: "P-1", BALANCES: "cash"}
-TABLE_PAGES = PAGES | {
-    MARCH: {O2: (22, 23), O3: tuple(range(24, 36)), P1: (42, 43), BALANCES: (71, 72)},
-    JUNE: {O2: (23, 24), O3: tuple(range(25, 37)), P1: (43, 44), BALANCES: (71, 72)},
-}
 # The sha256 of the names and the digests of the 37 records files at 5979db7, the commit that
 # docs/plans/fy2007.md is built on.
 OTHER_RECORDS = "6f53c49ee76d4ab439a464afb88be43fbcd8fb07231161158f6c5b78a9ae0cd1"
@@ -132,7 +130,7 @@ def test_no_declared_fy2007_page_lacks_an_envelope() -> None:
         for version in (versions()[edition],)
         for page in ocr_pages(records_for(repo().records, version.sha256, version.edition.period))
     ]
-    assert len(declared) == 36
+    assert len(declared) == 72
     for edition, page in declared:
         held = store.list(f"{OCR_PREFIX}{page.doc_sha256}/{page.number}/")
         assert held == (page.key,), (edition, page.number)

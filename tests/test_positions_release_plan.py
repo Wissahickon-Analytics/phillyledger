@@ -546,7 +546,7 @@ def test_an_edition_that_waits_for_ocr_is_left_out_and_the_others_release() -> N
         if version.edition.series == "qcmr"
     }
     archived = frozenset(page.key for each in pages.values() for page in each)
-    assert len(archived) == 56
+    assert len(archived) == 60
     scan = versions()[SCAN]
     lacking = pages[scan.sha256][1]
     plan = plan_parse(ParseSnapshot(index, records, frozenset(), "tool", archived - {lacking.key}))

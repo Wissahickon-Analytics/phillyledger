@@ -4,3 +4,68 @@ doc_sha256 = "b46ca89db76f9d2f75bd084556cc228dcc165fa666b1e4d0a9ee3450869534cb"
 pages = []
 source = "ocr"
 reason = "The report is a scan. No page of its four tables has a word in a text layer, so its words come from OCR (docs/evidence/fy2007/text_layer.tsv)."
+
+[[table_pages]]
+id = "qcmr_2007_03_31_p1"
+doc_sha256 = "b46ca89db76f9d2f75bd084556cc228dcc165fa666b1e4d0a9ee3450869534cb"
+table = "qcmr_positions"
+first = 42
+last = 43
+turn = 0
+reason = "The report is a scan, so no text shows the TABLE P-1 band. Pages 42 and 43 print the title of Table P-1, the Departmental Full Time Positions Summary of All Funds, for this period. The build drew each page with this turn on December 29, 2026 and read on the drawn page that it stands upright and prints that title (docs/plans/fy2007.md, shape 4)."
+
+[[table_pages]]
+id = "qcmr_2007_03_31_o2"
+doc_sha256 = "b46ca89db76f9d2f75bd084556cc228dcc165fa666b1e4d0a9ee3450869534cb"
+table = "qcmr_obligations"
+first = 22
+last = 23
+turn = 0
+reason = "The report is a scan, so no text shows Table O-2. Pages 22 and 23 print the title of Table O-2, the Departmental Obligations Summary of the General Fund, for this period. The build drew each page with this turn on December 29, 2026 and read on the drawn page that it stands upright and prints that title (docs/plans/fy2007.md, shape 4)."
+
+[[table_pages]]
+id = "qcmr_2007_03_31_o3"
+doc_sha256 = "b46ca89db76f9d2f75bd084556cc228dcc165fa666b1e4d0a9ee3450869534cb"
+table = "qcmr_personal_services"
+first = 24
+last = 35
+turn = 0
+other_turns = { 24 = 90, 31 = 90, 34 = 90 }
+reason = "The report is a scan, so no text shows Table O-3. Pages 24 to 35 print the title of Table O-3, the Personal Services Summary of the General Fund, for this period. The build drew each page with the turn that the record gives it on December 29, 2026 and read on the drawn page that it stands upright and prints that title (docs/plans/fy2007.md, shape 4)."
+
+[[table_pages]]
+id = "qcmr_2007_03_31_cash_revenue"
+doc_sha256 = "b46ca89db76f9d2f75bd084556cc228dcc165fa666b1e4d0a9ee3450869534cb"
+table = "qcmr_cash_revenue"
+first = 71
+last = 71
+turn = 180
+reason = "The report is a scan, so no text shows the cash pages. Page 71 prints the Cash Flow Projections of the General Fund for fiscal year 2007, with actuals through March 31, whose first grid holds the receipts of each month. The build drew the page with this turn on December 29, 2026 and read on the drawn page that it stands upright and prints that title (docs/plans/fy2007.md, shape 4)."
+
+[[table_pages]]
+id = "qcmr_2007_03_31_cash_expense"
+doc_sha256 = "b46ca89db76f9d2f75bd084556cc228dcc165fa666b1e4d0a9ee3450869534cb"
+table = "qcmr_cash_expense"
+first = 71
+last = 71
+turn = 180
+reason = "The report is a scan, so no text shows the cash pages. Page 71 prints the Cash Flow Projections of the General Fund for fiscal year 2007, with actuals through March 31, whose second grid holds the disbursements of each month. The build drew the page with this turn on December 29, 2026 and read on the drawn page that it stands upright and prints that title (docs/plans/fy2007.md, shape 4)."
+
+[[table_pages]]
+id = "qcmr_2007_03_31_cash_lifecycle"
+doc_sha256 = "b46ca89db76f9d2f75bd084556cc228dcc165fa666b1e4d0a9ee3450869534cb"
+table = "qcmr_cash_lifecycle"
+first = 71
+last = 71
+turn = 180
+reason = "The report is a scan, so no text shows the cash pages. Page 71 prints the Cash Flow Projections of the General Fund for fiscal year 2007, with actuals through March 31, whose last lines carry the balance from month to month. The build drew the page with this turn on December 29, 2026 and read on the drawn page that it stands upright and prints that title (docs/plans/fy2007.md, shape 4)."
+
+[[table_pages]]
+id = "qcmr_2007_03_31_cash_balances"
+doc_sha256 = "b46ca89db76f9d2f75bd084556cc228dcc165fa666b1e4d0a9ee3450869534cb"
+table = "qcmr_cash_balances"
+first = 71
+last = 72
+turn = 0
+other_turns = { 71 = 180 }
+reason = "The report is a scan, so no text shows the cash pages. Page 72, after cash page 1 on page 71, prints the Consolidated Cash of All Funds for fiscal year 2007, the month-end equity of each fund. The record names page 71 too, since its printed cutoff dates the months of page 72 and a scan's parse reads only the pages its table declares. The build drew each page with the turn that the record gives it on December 29, 2026 and read on the drawn page that it stands upright and prints its title (docs/plans/fy2007.md, shape 4)."

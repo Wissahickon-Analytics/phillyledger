@@ -305,13 +305,18 @@ def test_every_table_pages_record_is_used() -> None:
         for pages in file.table_pages
         if pages.table == TABLE
     }
-    assert len(declared) == 28
+    assert len(declared) == 30
     used: set[str] = set()
     for run in ALL_RUNS:
         result = parsed(run.edition)
         assert isinstance(result, Parsed), run.edition
         used |= result.used
-    assert declared - used == {"qcmr_2006_09_30_p1", "qcmr_2006_12_31_p1"}
+    assert declared - used == {
+        "qcmr_2006_09_30_p1",
+        "qcmr_2006_12_31_p1",
+        "qcmr_2007_03_31_p1",
+        "qcmr_2007_06_30_p1",
+    }
 
 
 def test_an_unused_record_of_its_table_stops_its_edition_and_one_of_another_table_not() -> None:

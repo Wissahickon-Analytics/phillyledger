@@ -1,3 +1,4 @@
+from collections.abc import Iterable
 from dataclasses import replace
 from functools import cache
 
@@ -10,9 +11,10 @@ from checkedtables.lines import page_lines
 from checkedtables.table import Severity
 from checkedtables.words import Document
 from datadesk.core.checks.run import CheckedEdition, check_all
-from datadesk.core.context import Failed, Parsed, ParsedDocument, ParseResult
+from datadesk.core.context import Failed, Parsed, ParsedDocument, ParseResult, Waiting
+from datadesk.core.ocr import ocr_pages
 from datadesk.core.parse_plan import ParseJob, parse_context, run_parse_job
-from datadesk.core.records import Turn
+from datadesk.core.records import Turn, records_for
 from datadesk.core.tables.catalog import entry
 from datadesk.core.tables.qcmr_cash import BALANCES, EXPENSE, LIFECYCLE, REVENUE
 from datadesk.core.tables.qcmr_obligations import TABLE as O2
@@ -22,7 +24,9 @@ from phillyledger.manifest import BlockedEdition
 
 SEPTEMBER = "qcmr:2006-09-30:none"
 DECEMBER = "qcmr:2006-12-31:none"
-FY2007 = (SEPTEMBER, DECEMBER, "qcmr:2007-03-31:none", "qcmr:2007-06-30:none")
+MARCH = "qcmr:2007-03-31:none"
+JUNE = "qcmr:2007-06-30:none"
+FY2007 = (SEPTEMBER, DECEMBER, MARCH, JUNE)
 FY2007_BLOCKED = tuple(BlockedEdition(P1, edition) for edition in FY2007)
 PAGE_ONE = (REVENUE, EXPENSE, LIFECYCLE)
 CASH = (*PAGE_ONE, BALANCES)
@@ -30,6 +34,19 @@ TABLES = (O2, O3, P1, *CASH)
 PAGES = {
     SEPTEMBER: {O2: (21, 22), O3: tuple(range(23, 35)), P1: (39, 40), BALANCES: (70, 71)},
     DECEMBER: {O2: (25, 26), O3: tuple(range(27, 39)), P1: (46, 47), BALANCES: (86, 87)},
+}
+TABLE_PAGES = PAGES | {
+    MARCH: {O2: (22, 23), O3: tuple(range(24, 36)), P1: (42, 43), BALANCES: (71, 72)},
+    JUNE: {O2: (23, 24), O3: tuple(range(25, 37)), P1: (43, 44), BALANCES: (71, 72)},
+}
+MOST = {SEPTEMBER: Turn.QUARTER, DECEMBER: Turn.QUARTER, MARCH: Turn.NONE, JUNE: Turn.NONE}
+OTHER_TURNS = {
+    (MARCH, 24): Turn.QUARTER,
+    (MARCH, 31): Turn.QUARTER,
+    (MARCH, 34): Turn.QUARTER,
+    (MARCH, 71): Turn.HALF,
+    (JUNE, 35): Turn.QUARTER,
+    (JUNE, 36): Turn.QUARTER,
 }
 WORD_FIXTURES = {
     stem(edition, page)
@@ -90,9 +107,13 @@ def parsed(edition: str, table: str) -> ParseResult:
 
 
 def read_as_the_run_does(edition: str, table: str) -> ParsedDocument:
-    job = ParseJob(versions()[edition].sha256, table, ())
-    doc = document(edition, table) if edition in PAGES else Document(job.doc_sha256, ())
-    return run_parse_job(job, doc, parse_context(job, repo()))
+    version = versions()[edition]
+    if edition not in PAGES:
+        records = records_for(repo().records, version.sha256, version.edition.period)
+        pages = ocr_pages(records.of_tables(frozenset({table})))
+        return ParsedDocument(version, table, Document(version.sha256, ()), Waiting(pages))
+    job = ParseJob(version.sha256, table, ())
+    return run_parse_job(job, document(edition, table), parse_context(job, repo()))
 
 
 @cache
@@ -114,25 +135,39 @@ def printed_lines(edition: str, number: int) -> list[str]:
     return [line.text for line in page_lines(fixture_page(stem(edition, number))).lines]
 
 
+def upright(edition: str, numbers: Iterable[int]) -> list[tuple[int, Turn]]:
+    return [(number, OTHER_TURNS.get((edition, number), MOST[edition])) for number in numbers]
+
+
 def test_fy2007_records_declare_their_pages() -> None:
     editions = {versions()[edition].sha256: edition for edition in FY2007}
     declared = {
-        (editions[record.doc_sha256], record.table): (record.first, record.last, record.turn)
+        (editions[record.doc_sha256], record.table): [
+            (number, record.turn_of(number)) for number in range(record.first, record.last + 1)
+        ]
         for file in repo().records.files
         for record in file.table_pages
         if record.doc_sha256 in editions
     }
     runs = {
         edition: tables | dict.fromkeys(PAGE_ONE, tables[BALANCES][:1])
-        for edition, tables in PAGES.items()
+        for edition, tables in TABLE_PAGES.items()
     }
     assert declared == {
-        (edition, table): (numbers[0], numbers[-1], Turn.QUARTER)
+        (edition, table): upright(edition, numbers)
         for edition, tables in runs.items()
         for table, numbers in tables.items()
     }
-    pages = {(ed, number) for ed, tables in PAGES.items() for t in tables.values() for number in t}
-    assert len(pages) == 36
+
+
+@pytest.mark.parametrize("edition", FY2007)
+def test_each_fy2007_page_has_one_ocr_job(edition: str) -> None:
+    version = versions()[edition]
+    pages = ocr_pages(records_for(repo().records, version.sha256, version.edition.period))
+    numbers = sorted(number for own in TABLE_PAGES[edition].values() for number in own)
+    assert len(numbers) == 18
+    assert [(page.number, page.turn) for page in pages] == upright(edition, numbers)
+    assert {page.doc_sha256 for page in pages} == {version.sha256}
 
 
 def test_fy2007_pages_print_their_titles() -> None:
@@ -224,7 +259,7 @@ def test_the_reports_of_2007_release_no_row() -> None:
     }
     datasets = (O2, O3, P1, "qcmr_cash")
     assert stopped == {
-        (edition, dataset): {"parse_failed", "table_not_found", "unused_record"}
+        (edition, dataset): {"ocr_missing"}
         for edition in FY2007
         if edition not in PAGES
         for dataset in datasets

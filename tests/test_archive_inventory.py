@@ -30,7 +30,6 @@ EDITIONS = {
     )
 }
 CAPTURES = ["qcmr:2006-09-30:none", "qcmr:2009-06-30:none"]
-NO_PAGE_DECLARED = ("qcmr:2007-03-31:none", "qcmr:2007-06-30:none")
 P1 = "qcmr_positions"
 O3 = "qcmr_personal_services"
 
@@ -43,12 +42,18 @@ class ScanPages:
     o2_turn: Turn
     cash_turn: Turn
     o3_turn: Turn
+    other_turns: tuple[tuple[int, Turn], ...] = ()
+
+    def at(self, number: int, turn: Turn) -> tuple[int, Turn]:
+        return number, dict(self.other_turns).get(number, turn)
 
 
-N, Q = Turn.NONE, Turn.QUARTER
+N, Q, H = Turn.NONE, Turn.QUARTER, Turn.HALF
 SCAN_PAGES = {
     "qcmr:2006-09-30:none": ScanPages(70, 23, 34, Q, Q, Q),
     "qcmr:2006-12-31:none": ScanPages(86, 27, 38, Q, Q, Q),
+    "qcmr:2007-03-31:none": ScanPages(71, 24, 35, N, N, N, ((24, Q), (31, Q), (34, Q), (71, H))),
+    "qcmr:2007-06-30:none": ScanPages(71, 25, 36, N, N, N, ((35, Q), (36, Q))),
     "qcmr:2007-09-30:none": ScanPages(71, 25, 35, N, N, N),
     "qcmr:2007-12-31:none": ScanPages(68, 22, 32, N, N, N),
     "qcmr:2008-03-31:none": ScanPages(68, 22, 32, Q, Q, Q),
@@ -96,13 +101,13 @@ def indexed() -> tuple[DocumentVersion, ...]:
 
 
 def new_pages(scan: ScanPages) -> dict[str, tuple[tuple[int, Turn], ...]]:
-    page_1 = ((scan.cash, scan.cash_turn),)
+    page_1 = (scan.at(scan.cash, scan.cash_turn),)
     return {
-        "qcmr_obligations": ((scan.o3 - 2, scan.o2_turn), (scan.o3 - 1, scan.o2_turn)),
+        "qcmr_obligations": tuple(scan.at(scan.o3 - n, scan.o2_turn) for n in (2, 1)),
         "qcmr_cash_revenue": page_1,
         "qcmr_cash_expense": page_1,
         "qcmr_cash_lifecycle": page_1,
-        "qcmr_cash_balances": (*page_1, (scan.cash + 1, scan.cash_turn)),
+        "qcmr_cash_balances": (*page_1, scan.at(scan.cash + 1, scan.cash_turn)),
     }
 
 
@@ -115,16 +120,14 @@ def expected_waits() -> dict[tuple[str, str], tuple[tuple[int, Turn], ...]]:
 
 
 def scan_editions() -> dict[Sha256, str]:
-    return {
-        Sha256(row["sha256"]): row["edition"]
-        for row in inventory()
-        if not row["page1_period"] and row["edition"] not in NO_PAGE_DECLARED
-    }
+    return {Sha256(row["sha256"]): row["edition"] for row in inventory() if not row["page1_period"]}
 
 
 def o3_waits() -> dict[tuple[str, str], tuple[tuple[int, Turn], ...]]:
     return {
-        (edition, O3): tuple((number, scan.o3_turn) for number in range(scan.o3, scan.o3_last + 1))
+        (edition, O3): tuple(
+            scan.at(number, scan.o3_turn) for number in range(scan.o3, scan.o3_last + 1)
+        )
         for edition, scan in SCAN_PAGES.items()
     }
 
@@ -181,7 +184,9 @@ def waits_of(
 
 
 def pages_of(record: TablePages) -> tuple[tuple[int, Turn], ...]:
-    return tuple((number, record.turn) for number in range(record.first, record.last + 1))
+    return tuple(
+        (number, record.turn_of(number)) for number in range(record.first, record.last + 1)
+    )
 
 
 def is_iso_date(text: str) -> bool:
@@ -269,23 +274,23 @@ def test_each_edition_whose_cover_prints_no_period_has_one_word_source_of_ocr_on
     assert [lines[sha].printed_period for sha in unread] == [None] * 30
 
 
-def test_with_no_envelope_the_28_scans_wait_on_their_56_pages_and_none_reads_its_text_layer() -> (
+def test_with_no_envelope_the_30_scans_wait_on_their_60_pages_and_none_reads_its_text_layer() -> (
     None
 ):
     repo = gather_repo(REPO)
     assert isinstance(repo, RepoSnapshot), repo
     scans = scan_editions().keys()
     plan = plan_parse(ParseSnapshot(repo.index, repo.records, frozenset(), "tool", frozenset()))
-    assert len(scans) == 28
+    assert len(scans) == 30
     edition = {v.sha256: v.edition.id() for v in indexed() if v.edition.series == "qcmr"}
     assert {each.version.sha256 for each in plan.waiting if each.version.sha256 in edition} == scans
     declared = {
-        (record.doc_sha256, number, record.turn)
+        (record.doc_sha256, number, turn)
         for file in repo.records.files
         if file.stem.startswith("qcmr_")
         for record in file.table_pages
         if record.table == P1
-        for number in range(record.first, record.last + 1)
+        for number, turn in pages_of(record)
     }
     p1 = [
         each.result for each in plan.waiting if each.version.sha256 in edition and each.table == P1
@@ -296,9 +301,13 @@ def test_with_no_envelope_the_28_scans_wait_on_their_56_pages_and_none_reads_its
         if isinstance(result, Waiting)
         for page in result.pages
     ]
-    assert len(p1) == 28
-    assert (len(missing), set(missing)) == (56, declared)
+    assert len(p1) == 30
+    assert (len(missing), set(missing)) == (60, declared)
     assert [(edition[sha], number) for sha, number, turn in missing if turn is Turn.NONE] == [
+        ("qcmr:2007-03-31:none", 42),
+        ("qcmr:2007-03-31:none", 43),
+        ("qcmr:2007-06-30:none", 43),
+        ("qcmr:2007-06-30:none", 44),
         ("qcmr:2007-09-30:none", 40),
         ("qcmr:2007-09-30:none", 41),
         ("qcmr:2007-12-31:none", 39),
@@ -309,7 +318,7 @@ def test_with_no_envelope_the_28_scans_wait_on_their_56_pages_and_none_reads_its
     assert [job.doc_sha256 for job in plan.parse if job.doc_sha256 in scans] == []
 
 
-def test_the_28_scans_declare_the_cash_and_o2_pages_of_the_plan_with_the_turns_read() -> None:
+def test_the_30_scans_declare_the_cash_and_o2_pages_of_the_plan_with_the_turns_read() -> None:
     repo = scan_repo()
     scans = scan_editions()
     assert sorted(scans.values()) == sorted(SCAN_PAGES)
@@ -325,24 +334,24 @@ def test_the_28_scans_declare_the_cash_and_o2_pages_of_the_plan_with_the_turns_r
         (stems[edition], f"{stems[edition]}_{SUFFIXES[table]}", edition, table, pages)
         for (edition, table), pages in expected_waits().items()
     )
-    assert len(declared) == 140
-    assert len(unpaid_pages(scans)) == 112
+    assert len(declared) == 150
+    assert len(unpaid_pages(scans)) == 120
 
 
-def test_with_no_envelope_the_cash_and_o2_tables_of_the_28_scans_wait_on_their_196_pages() -> None:
+def test_with_no_envelope_the_cash_and_o2_tables_of_the_30_scans_wait_on_their_210_pages() -> None:
     repo = scan_repo()
     scans = scan_editions()
     plan = plan_parse(ParseSnapshot(repo.index, repo.records, frozenset(), "tool", frozenset()))
     waits = waits_of(plan.waiting, scans)
     new = {key: pages for key, pages in waits.items() if key[1] in SUFFIXES}
     assert new == expected_waits()
-    assert sum(len(pages) for pages in new.values()) == 196
-    assert len([key for key in waits if key[1] == O3]) == 28
+    assert sum(len(pages) for pages in new.values()) == 210
+    assert len([key for key in waits if key[1] == O3]) == 30
     missing = {page for page in plan.ocr_missing if page.doc_sha256 in scans}
-    assert len(missing) == 56 + 112 + 347
+    assert len(missing) == 60 + 120 + 371
 
 
-def test_with_p1_and_the_bib_responses_archived_p1_parses_and_the_459_new_pages_are_missing() -> (
+def test_with_p1_and_the_bib_responses_archived_p1_parses_and_the_491_new_pages_are_missing() -> (
     None
 ):
     repo = scan_repo()
@@ -357,7 +366,7 @@ def test_with_p1_and_the_bib_responses_archived_p1_parses_and_the_459_new_pages_
     archived = frozenset(page.key for pages in p1.values() for page in pages) | {
         page.key for page in bib
     }
-    assert (sum(len(pages) for pages in p1.values()), len(bib), len(archived)) == (56, 39, 95)
+    assert (sum(len(pages) for pages in p1.values()), len(bib), len(archived)) == (60, 39, 99)
     plan = plan_parse(ParseSnapshot(repo.index, repo.records, frozenset(), "tool", archived))
     jobs = {
         (scans[job.doc_sha256], job.table): job.word_keys
@@ -370,7 +379,7 @@ def test_with_p1_and_the_bib_responses_archived_p1_parses_and_the_459_new_pages_
     assert all(len(keys) == 2 for keys in jobs.values())
     assert waits_of(plan.waiting, scans) == expected_waits() | o3_waits()
     missing = [(page.doc_sha256, page.number, page.turn) for page in plan.ocr_missing]
-    assert len(missing) == len(set(missing)) == 112 + 347
+    assert len(missing) == len(set(missing)) == 120 + 371
     assert set(missing) == unpaid_pages(scans) | o3_pages(scans)
     assert {page.key for page in plan.ocr_missing} & archived == set()
     assert [page for page in plan.decode if page.doc_sha256 in scans] == [
@@ -378,7 +387,7 @@ def test_with_p1_and_the_bib_responses_archived_p1_parses_and_the_459_new_pages_
     ]
 
 
-def test_the_28_scans_declare_the_o3_pages_of_the_plan_with_the_turns_read() -> None:
+def test_the_30_scans_declare_the_o3_pages_of_the_plan_with_the_turns_read() -> None:
     repo = scan_repo()
     scans = scan_editions()
     declared = [
@@ -393,20 +402,20 @@ def test_the_28_scans_declare_the_o3_pages_of_the_plan_with_the_turns_read() -> 
         (stems[edition], f"{stems[edition]}_o3", edition, pages)
         for (edition, _), pages in o3_waits().items()
     )
-    assert sum(len(pages) for *_, pages in declared) == 347
+    assert sum(len(pages) for *_, pages in declared) == 371
 
 
-def test_with_no_envelope_the_o3_table_of_each_scan_waits_on_its_own_347_pages() -> None:
+def test_with_no_envelope_the_o3_table_of_each_scan_waits_on_its_own_371_pages() -> None:
     repo = scan_repo()
     scans = scan_editions()
     plan = plan_parse(ParseSnapshot(repo.index, repo.records, frozenset(), "tool", frozenset()))
     waits = waits_of(plan.waiting, scans)
     o3 = {key: pages for key, pages in waits.items() if key[1] == O3}
     assert o3 == o3_waits()
-    assert sum(len(pages) for pages in o3.values()) == 347
+    assert sum(len(pages) for pages in o3.values()) == 371
 
 
-def test_with_the_207_paid_responses_archived_only_the_347_o3_pages_are_missing() -> None:
+def test_with_the_219_paid_responses_archived_only_the_371_o3_pages_are_missing() -> None:
     repo = scan_repo()
     scans = scan_editions()
     paid = {
@@ -426,10 +435,10 @@ def test_with_the_207_paid_responses_archived_only_the_347_o3_pages_are_missing(
         for page in ocr_pages(records_for(repo.records, version.sha256, version.edition.period))
     }
     archived = frozenset(page.key for page in paid | bib)
-    assert (len(paid), len(bib), len(archived)) == (56 + 112, 39, 207)
+    assert (len(paid), len(bib), len(archived)) == (60 + 120, 39, 219)
     plan = plan_parse(ParseSnapshot(repo.index, repo.records, frozenset(), "tool", archived))
     missing = [(page.doc_sha256, page.number, page.turn) for page in plan.ocr_missing]
-    assert len(missing) == len(set(missing)) == 347
+    assert len(missing) == len(set(missing)) == 371
     assert set(missing) == o3_pages(scans)
     assert {page.key for page in plan.ocr_missing} & archived == set()
     assert waits_of(plan.waiting, scans) == o3_waits()
