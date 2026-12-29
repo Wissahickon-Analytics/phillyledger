@@ -2,7 +2,7 @@ import importlib.util
 import re
 from collections import Counter
 from collections.abc import Mapping, Sequence
-from dataclasses import astuple, dataclass, replace
+from dataclasses import astuple, dataclass, fields, replace
 from decimal import Decimal
 from hashlib import sha256
 from itertools import product, takewhile
@@ -87,14 +87,26 @@ from datadesk.core.measures import (
     scope_for,
 )
 from datadesk.core.panel.reads import Reader
+from datadesk.core.parse_plan import WordJob
+from datadesk.core.records import WordSourcePlan
 from datadesk.core.tables.catalog import entry
 from datadesk.core.vocab import How, Kind, Quantity, Version, Window
 from datadesk.shell.loaders.panel import READS, load_reads
+from datadesk.shell.loaders.records import _WordSource
 from datadesk.shell.run_panel import PANEL_PATH
 
 REPO = Path(__file__).parents[1]
 PROBE_TESTS = REPO / "packages" / "checkedtables" / "tests" / "test_val_probe.py"
 QUIRKS = REPO / "docs" / "evidence" / "quirks.tsv"
+COVERAGE = REPO / "docs" / "evidence" / "coverage.tsv"
+DESIGN = REPO / "docs" / "design.md"
+RETIRED_COMPARISON = (
+    "compare_sources",
+    "source_disagreement",
+    "words_audit",
+    "compare: SourceKind",
+    "compare=",
+)
 VAL_DOSSIER = REPO / "docs" / "evidence" / "dossiers" / "VAL.md"
 SECTION = "#### 3.2.1 Acceptance inputs for the new lexer"
 HEADER = "| # | Input | Old `parse_amount` | Old `parse_decimal` | Column | New result |"
@@ -152,6 +164,20 @@ def test_val_probe_table_is_the_dossier_table() -> None:
 def test_each_quirk_id_has_one_row() -> None:
     ids = [line.split("\t")[0] for line in QUIRKS.read_text(encoding="utf-8").splitlines()]
     assert [each for each, count in Counter(ids).items() if count > 1] == []
+
+
+def test_no_code_design_section_or_coverage_row_names_a_compared_source() -> None:
+    named = {each.name for kind in (WordSourcePlan, WordJob) for each in fields(kind)}
+    assert "compare" not in named | _WordSource.model_fields.keys()
+    source = REPO.glob("packages/*/src/**/*")
+    texts = (*(each for each in source if each.suffix in {".py", ".toml"}), DESIGN, COVERAGE)
+    found = [
+        f"{path.relative_to(REPO)}: {name}"
+        for path in texts
+        for name in RETIRED_COMPARISON
+        if name in path.read_text(encoding="utf-8")
+    ]
+    assert found == []
 
 
 def test_each_resolved_line_has_a_known_kind_and_the_fields_its_kind_needs() -> None:
