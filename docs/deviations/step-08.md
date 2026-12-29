@@ -2474,8 +2474,8 @@ The plan is `docs/plans/fy2027-q1.md`, piece 5a of `docs/queue.md`.
 246. **The notes say how the edition was read, and no row carries a mark for it.** Each row is
      published as `text_layer` and `direct`, and each of the four QCMR datasets gains one note. It
      says that the characters were named by shape from the reports of March 31 and June 30, 2026.
-     The 17 table pages print 173 codes that a record names, and each of the two reports names all
-     173 by itself. It is a choice of the run. Section 4.5.
+     The 17 table pages print 237 codes that a record names, and each of the two reports names all
+     237 by itself. It is a choice of the run. Section 4.5.
 
 247. **Four rows of Table O-2 end, and `Unassigned` has two periods.** The three offices that left
      the Managing Director's Office and the scholarships row end on June 30, 2026. `Unassigned`

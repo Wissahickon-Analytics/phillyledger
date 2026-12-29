@@ -42,7 +42,6 @@ READ_AT_ROTATION_0 = ("2014-03-31", "2015-09-30"), ("2020-03-31", "2020-06-30")
 # The records of S7-D turn FY2008 Q1 and Q2 by 0, and the frame of FY2011 Q2 is its /Rotate 270
 # plus a quarter turn (docs/deviations/step-07.md, "A record's turn"). So these three draw in 0.
 SCANS_AT_ROTATION_0 = (("2007-09-30", "2007-12-31"), ("2010-12-31", "2010-12-31"))
-# Its commentary page is the first with a /Rotate of 90.
 SEPTEMBER_2026 = "qcmr:2026-09-30:none"
 TITLE = ["TABLE", "P-1", "QUARTERLY", "CITY", "MANAGERS", "REPORT"]
 

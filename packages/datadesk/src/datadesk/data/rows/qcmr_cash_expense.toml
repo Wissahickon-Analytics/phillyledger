@@ -1,5 +1,5 @@
-# The rows of the expense grid on page 1 of the QCMR's General Fund cash flow, FY2008 Q1 to
-# FY2026 Q4, in millions. The classes of spending add into Current Year Appropriation, which
+# The rows of the expense grid on page 1 of the QCMR's General Fund cash flow, in millions.
+# The classes of spending add into Current Year Appropriation, which
 # adds with the two prior-year lines into TOTAL DISBURSEMENTS. Every text edition prints the
 # label Current Year Appropriation (fact 7 of docs/plans/step-08.md).
 table = "qcmr_cash_expense"
