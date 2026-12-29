@@ -75,7 +75,7 @@ _PRIORS = (
 )
 _OVER_UNDER = rf"{_PROJECTION}\s+\(Over\)\s+Under"
 # On the scans of FY2007 Q3 to FY2008 Q2 OCR reads some "Target" as "Targot". On page 25 of FY2007
-# Q3 it reads one "Budget" as "Budgot", and on page 34 of FY2007 Q4 one "Budgt." as "Budgl.".
+# Q3 it reads one "Budget" as "Budgot", and on page 32 of FY2007 Q4 one "Budgt." as "Budgl.".
 _TARGET = r"Targ[eo]t"
 # On the scan of FY2011 Q2 the "Target" of the year to date's difference runs a point into the
 # lane of the year to date's actual.
