@@ -62,7 +62,7 @@ def sideways(page: PlumberPage) -> int:
 
 def test_no_page_of_an_indexed_qcmr_report_has_near_half_its_glyphs_run_one_way_sideways() -> None:
     reports = held_qcmr_reports()
-    assert len(reports) == 80
+    assert len(reports) == 81
     near = [
         (name, page.page_number, sideways(page), len(page.chars))
         for name, (_, data) in reports.items()

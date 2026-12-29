@@ -21,11 +21,12 @@ from packages.datadesk.tests.core.test_release_plan import (
     previous_of,
     spec,
 )
-from packages.datadesk.tests.fixtures.p1 import ALL_RUNS, RUNS
+from packages.datadesk.tests.fixtures.p1 import ALL_RUNS_TO_FY2026, RUNS_TO_FY2026
 from pyarrow import BufferReader
 from tests.test_fy2007_pages import FY2007, FY2007_BLOCKED, read_as_the_run_does
 from tests.test_positions_checks import (
     ACK_ID,
+    EDITIONS_TO_FY2026,
     FORTY,
     LAST,
     checked_80,
@@ -126,9 +127,13 @@ UNTESTED_NOTE = (
 )
 
 
+def checked_20() -> tuple[CheckedEdition, ...]:
+    return tuple(each for each in checked() if edition_id(each) in EDITIONS_TO_FY2026)
+
+
 @cache
 def twenty() -> ReleasePlanned:
-    return planned(plan_release(inputs(checked())))
+    return planned(plan_release(inputs(checked_20())))
 
 
 def cells_of(release: ReleasePlanned) -> set[tuple[str, str, str]]:
@@ -150,7 +155,7 @@ def test_the_plan_of_the_20_tables_holds_11704_rows_in_each_rows_file() -> None:
     assert len(read) == len(parquet_rows(twenty())) == 11_704
     (dataset,) = manifest.datasets
     assert (dataset.id, dataset.rows) == (DATASET, 11_704)
-    assert dataset.editions == tuple(run.edition for run in RUNS)
+    assert dataset.editions == tuple(run.edition for run in RUNS_TO_FY2026)
     assert vocabulary_problems(manifest, read) == ()
 
 
@@ -165,11 +170,11 @@ def test_no_file_of_the_plan_of_the_20_tables_holds_a_withheld_cell() -> None:
 
 
 def test_two_plans_of_the_20_tables_give_identical_bytes() -> None:
-    apart = checked_of([parsed_document(run.edition) for run in reversed(RUNS)], repo())
+    apart = checked_of([parsed_document(run.edition) for run in reversed(RUNS_TO_FY2026)], repo())
     first = planned(plan_release(inputs(reversed(apart))))
     assert dict(first.blobs) == dict(twenty().blobs)
     assert first.plan == twenty().plan
-    a = planned(plan_release(next_inputs(checked(), None)))
+    a = planned(plan_release(next_inputs(checked_20(), None)))
     built = next_inputs(apart, reversed(decode_csv(blob(twenty(), f"{DATASET}.csv"))))
     b = planned(plan_release(replace(built, checked=tuple(reversed(built.checked)))))
     assert dict(a.blobs) == dict(b.blobs)
@@ -278,7 +283,7 @@ def seventy_six() -> ReleasePlanned:
 
 
 def released_editions() -> list[str]:
-    return sorted(run.edition for run in ALL_RUNS)
+    return sorted(run.edition for run in ALL_RUNS_TO_FY2026)
 
 
 def manifest_of(release: ReleasePlanned) -> Manifest:
@@ -466,7 +471,7 @@ def test_each_row_of_fy2008_q2_has_the_proof_its_checks_give() -> None:
 
 
 def test_the_plan_of_the_76_tables_holds_the_rows_of_the_plan_of_the_20_tables() -> None:
-    editions = {run.edition for run in RUNS}
+    editions = {run.edition for run in RUNS_TO_FY2026}
     newer = [row for row in parquet_rows(seventy_six()) if row.edition_id in editions]
     assert newer == list(parquet_rows(twenty()))
 
@@ -482,7 +487,11 @@ def left_out(
     edition: str, parsed: list[ParsedDocument]
 ) -> tuple[dict[str, CheckedEdition], ReleasePlanned, ReleasePlanned]:
     every = check_all(parsed, repo())
-    checked = {each.version.edition.id(): each for each in every if each.dataset == DATASET}
+    checked = {
+        edition_id(each): each
+        for each in every
+        if each.dataset == DATASET and edition_id(each) in EDITIONS_TO_FY2026
+    }
     assert sorted(checked) == [*FY2007, *released_editions()]
     stopped = sorted(e for e, each in checked.items() if not each.gate.passed)
     assert stopped == [*FY2007, edition]
@@ -514,7 +523,7 @@ def assert_left_out_and_the_others_written(
 
 
 def test_an_indexed_edition_with_no_parse_is_left_out_by_name() -> None:
-    parsed = [parsed_document(run.edition) for run in ALL_RUNS if run.edition != DROPPED]
+    parsed = [parsed_document(run.edition) for run in ALL_RUNS_TO_FY2026 if run.edition != DROPPED]
     checked, first, later = left_out(DROPPED, parsed)
     sha8 = versions()[DROPPED].sha256[:8]
     assert checked[DROPPED].parsed == ()

@@ -5204,11 +5204,11 @@ label that names no file is refused, and a row that names an entity holds none, 
 registry spells it. Table O-3 binds `Early Childhood, Youth & Women's Hith.` this way in the 18
 scans whose words print it, where the page prints `Hlth.` (step 8, S8-H).
 
-The file holds the rows of the 76 editions, FY2008 Q1 to FY2026 Q4: the 26 scans and the 50
+The file holds the rows of the 77 editions, FY2008 Q1 to FY2027 Q1: the 26 scans and the 51
 text editions. A row that every one of them prints has no periods. Another row's period starts
 on the first day of the first quarter that prints it and ends on the last day of the last
-quarter that prints it. Its start stays open when FY2008 Q1 prints it, and its end when FY2026
-Q4 does. `Streets` is the department in FY2008 to FY2013, and `Streets - Transportation` is
+quarter that prints it. Its start stays open when FY2008 Q1 prints it, and its end when FY2027
+Q1 does. `Streets` is the department in FY2008 to FY2013, and `Streets - Transportation` is
 the same department in FY2014 to FY2017 (decision 33). `Streets - Sanitation` prints through
 FY2017 Q4, a department of its own, and `Streets` labels the group Streets with Sanitation from
 FY2018 Q1 (QPOS-Q12). The four FY2008 editions print `City Rep. / Commerce`, a group row that

@@ -1098,7 +1098,7 @@ def test_the_two_tables_keep_their_rows() -> None:
     o2 = tuple(each for each in fixture_checked() if each.dataset == OBLIGATIONS)
     release = released((*o2, *held_o3_checked()))
     rows = {dataset.id: dataset.rows for dataset in manifest_of(release).datasets}
-    assert rows == {OBLIGATIONS: 59082, PERSONAL_SERVICES: 155936}
+    assert rows == {OBLIGATIONS: 59874, PERSONAL_SERVICES: 157949}
 
 
 @pytest.mark.enable_socket

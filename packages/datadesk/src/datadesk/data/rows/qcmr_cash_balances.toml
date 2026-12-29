@@ -1,5 +1,5 @@
-# The rows of page 2 of the QCMR's cash flow, the month-end equity of each fund, FY2008 Q1 to
-# FY2026 Q4, in millions. The Hospital Assessment Fund and the Housing Trust Fund print from FY2010
+# The rows of page 2 of the QCMR's cash flow, the month-end equity of each fund, in millions.
+# The Hospital Assessment Fund and the Housing Trust Fund print from FY2010
 # Q1. The operating funds add into TOTAL OPERATING FUNDS, the capital funds
 # into TOTAL CAPITAL FUNDS, and the two into TOTAL FUND EQUITY.
 table = "qcmr_cash_balances"

@@ -95,6 +95,7 @@ FY2021 = tuple(
 )
 JUNE_2023, JUNE_2024, LAST = "qcmr:2023-06-30:none", FY2024[-1], FY2026[-1]
 JUNE_2019, SEPTEMBER_2021 = "qcmr:2019-06-30:none", "qcmr:2021-09-30:none"
+SEPTEMBER_2026 = "qcmr:2026-09-30:none"
 SCHOOLS = str(RowKey.of(dept="phl_dept_office_of_community_schools_and_pre_k"))
 EDUCATION = str(RowKey.of(dept="phl_dept_office_of_education"))
 FAMILIES = str(RowKey.of(dept="phl_dept_office_of_children_and_families"))
@@ -364,8 +365,8 @@ def test_every_release_row_carries_its_columns_description() -> None:
         assert described(release) == expected(spec, measures, key), release
         assert subject_key(release) == subject_of(spec, scope), release
         by_column.setdefault(release.column, set()).add(described(release))
-    assert len(measured) == 20
-    assert len(release_rows()) == 11_704
+    assert len(measured) == 21
+    assert len(release_rows()) == 12_270
     assert len(by_column) == 10
     assert all(len(descriptions) == 1 for descriptions in by_column.values()), by_column
     assert len({only for (only,) in by_column.values()}) == 10
@@ -393,7 +394,16 @@ def test_the_june_2024_count_and_the_fy2025_year_end_actual_are_one_subject() ->
     assert in_june("adopted_total") != in_june("actual_total")
 
 
-def test_the_20_tables_release_every_cell_but_the_36_withheld() -> None:
+def apart_from_june_2026() -> set[tuple[str, str, str]]:
+    return {
+        (SEPTEMBER_2026, str(row.key), prior)
+        for row in table_of(SEPTEMBER_2026).rows
+        for prior, actual in zip(PRIOR, QUARTER_END, strict=True)
+        if printed(SEPTEMBER_2026, str(row.key), (prior,)) != printed(LAST, str(row.key), (actual,))
+    }
+
+
+def test_the_21_tables_release_every_cell_but_the_100_withheld() -> None:
     parsed = {
         (run.edition, str(row.key), column.name)
         for run in RUNS
@@ -401,9 +411,10 @@ def test_the_20_tables_release_every_cell_but_the_36_withheld() -> None:
         for row in table.rows
         for column in table.columns
     }
-    assert len(parsed) == 11_740
-    assert len(release_rows()) == len(by_cell()) == 11_704
-    assert parsed - set(by_cell()) == WITHHELD
+    assert len(parsed) == 12_370
+    assert len(release_rows()) == len(by_cell()) == 12_270
+    assert (len(WITHHELD), len(apart_from_june_2026())) == (36, 64)
+    assert parsed - set(by_cell()) == WITHHELD | apart_from_june_2026()
     assert set(by_cell()) <= parsed
 
 
@@ -543,7 +554,7 @@ def test_a_label_drops_the_margin_digits_and_keeps_its_mark() -> None:
 
 def test_every_over_under_row_is_derived_and_canonical() -> None:
     variances = [row for row in release_rows() if row.column == "over_under"]
-    assert len(variances) == 1_174
+    assert len(variances) == 1_237
     assert {(row.kind, row.version, row.is_canonical) for row in variances} == {
         ("derived", Version.NONE, True)
     }
@@ -557,7 +568,7 @@ def test_every_over_under_row_is_derived_and_canonical() -> None:
     assert {(totals[edition].window, totals[edition].value_year) for edition in FY2026} == {
         (Window.QUARTER, 2026)
     }
-    assert len({(row.row_key, row.period_end) for row in variances}) == 1_174
+    assert len({(row.row_key, row.period_end) for row in variances}) == 1_237
 
 
 def dated(row: ReleaseRow) -> tuple[object, ...]:
@@ -566,7 +577,7 @@ def dated(row: ReleaseRow) -> tuple[object, ...]:
 
 def test_every_over_under_row_is_dated_as_its_actual_total_row() -> None:
     variances = [row for row in release_rows() if row.column == "over_under"]
-    assert len(variances) == 1_174
+    assert len(variances) == 1_237
     actual = {row: by_cell()[(row.edition_id, row.row_key, "actual_total")] for row in variances}
     undated = [row for row in variances if dated(row) != dated(actual[row])]
     assert not undated, f"{len(undated)} of {len(variances)} rows"
@@ -579,9 +590,9 @@ def test_a_month_end_row_ends_on_the_day_its_page_prints() -> None:
             lines = page_lines(fixture_page(stem(run.edition, number))).lines
             (day,) = [found[1] for line in lines if (found := PERIOD_ENDING.fullmatch(line.text))]
             printed[(run.edition, number)] = datetime.strptime(day, "%B %d, %Y").date()
-    assert len(printed) == 40
+    assert len(printed) == 42
     month_end = [row for row in release_rows() if row.column in MONTH_END]
-    assert len(month_end) == 4_696
+    assert len(month_end) == 4_948
     late = [row for row in month_end if row.period_end != printed[(row.edition_id, row.page)]]
     editions = {row.edition_id for row in late}
     assert not late, f"{len(late)} rows in {len(editions)} editions"
@@ -634,7 +645,7 @@ def test_every_release_row_publishes_the_fiscal_year_of_its_period_end() -> None
 
     assert all(row.value_year == fiscal_year(row.period_end) for row in release_rows())
     moved = [row for row in release_rows() if row.value_year != row.period_end.year]
-    assert len(moved) == 2_352
+    assert len(moved) == 2_604
     assert {row.column for row in moved} == set(MONTH_END)
     september = by_cell()[(FY2025[0], FINANCE, "actual_total")]
     assert (september.window, september.period_end, september.value_year) == (
@@ -1075,7 +1086,7 @@ def test_a_release_file_with_a_value_outside_the_vocabulary_fails_validation(
 
 def test_the_csv_and_the_parquet_file_read_back_as_the_approved_rows() -> None:
     approved = in_key_order(release_rows())
-    assert len(approved) == 11_704
+    assert len(approved) == 12_270
     lines = DictReader(StringIO(csv_bytes().decode(), newline=""))
     assert lines.fieldnames == [name for name, _, _ in ROW_SCHEMA]
     read = list(lines)
@@ -1102,7 +1113,7 @@ def test_the_checks_file_reads_back_as_the_report_rows_and_holds_no_value() -> N
     reports = [report_rows(edition.report, edition.gate) for edition in checked()]
     assert {report[0] for report in reports} == {CHECKS_HEADER}
     results = [result for report in reports for result in report[1:]]
-    assert len(results) == 5_476
+    assert len(results) == 5_767
     table = pq.read_table(BufferReader(encode_checks((CHECKS_HEADER, *results))))
     assert table.column_names == list(CHECKS_HEADER)
     assert [tuple(record.values()) for record in table.to_pylist()] == results

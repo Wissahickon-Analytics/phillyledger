@@ -106,6 +106,10 @@ MOVED: dict[str, tuple[tuple[int, str, str], ...]] = {
         (338, "(1)", "Human Services (1)"),
         (511, "(1)", "(1) Positions have been transferred"),
     ),
+    "qcmr_2026_09_30_p35": (
+        (338, "(1)", "Human Services (1)"),
+        (511, "(1)", "(1) Positions have been transferred"),
+    ),
 }
 
 
@@ -128,7 +132,7 @@ def grid_stems(first: str, last: str) -> list[str]:
 
 def all_stems() -> list[str]:
     commentary = [stem(run.edition, run.commentary) for run in RUNS if run.commentary is not None]
-    return commentary + grid_stems("2021-09-30", "2026-06-30")
+    return commentary + grid_stems("2021-09-30", "2026-09-30")
 
 
 def line_of(lines: Sequence[Line], word: Word) -> Line:
@@ -142,7 +146,7 @@ def refs_without(lines: Sequence[Sequence[Word]], moved: set[WordRef]) -> set[fr
 
 def test_every_raised_mark_joins_its_line_on_the_grid_pages() -> None:
     marks: dict[tuple[str, int], tuple[Line, int]] = {}
-    for name in grid_stems("2023-09-30", "2026-06-30"):
+    for name in grid_stems("2023-09-30", "2026-09-30"):
         page = fixture_page(name)
         for line in group_lines(page):
             for position, word in enumerate(line.words[:-1]):
@@ -155,8 +159,8 @@ def test_every_raised_mark_joins_its_line_on_the_grid_pages() -> None:
         if MARK.fullmatch(text)
     ]
     assert sorted(marks) == sorted(pinned)
-    assert len(marks) == 32
-    assert len({name.rsplit("_", 1)[0] for name, _ in marks}) == 12
+    assert len(marks) == 34
+    assert len({name.rsplit("_", 1)[0] for name, _ in marks}) == 13
     assert marks[("qcmr_2026_06_30_p33", 338)][0].text.startswith("Human Services (1) ")
     for (name, index), (line, position) in marks.items():
         after = [word.text for word in line.words[position + 1 :]]
@@ -166,7 +170,7 @@ def test_every_raised_mark_joins_its_line_on_the_grid_pages() -> None:
             assert not NUMBER.fullmatch(line.words[position - 1].text), f"{name} word {index}"
             assert len(after) == 10, f"{name} word {index} is not after its row's label"
             assert all(NUMBER.fullmatch(text) for text in after), f"{name} word {index}"
-    for name in grid_stems("2021-09-30", "2026-06-30"):
+    for name in grid_stems("2021-09-30", "2026-09-30"):
         lone = [line.text for line in group_lines(fixture_page(name)) if MARK.fullmatch(line.text)]
         assert lone == [], name
 
@@ -188,11 +192,11 @@ def test_both_margin_digits_join_one_row_on_the_grid_pages_through_2023_03_31() 
         assert all(NUMBER.fullmatch(text) for text in texts[-10:]), name
 
 
-def test_only_the_54_pinned_words_leave_the_lines_of_the_step_2_rule() -> None:
+def test_only_the_56_pinned_words_leave_the_lines_of_the_step_2_rule() -> None:
     names = all_stems()
-    assert len(names) == 56
+    assert len(names) == 59
     assert set(MOVED) <= set(names)
-    assert sum(len(pins) for pins in MOVED.values()) == 54
+    assert sum(len(pins) for pins in MOVED.values()) == 56
     for name in names:
         page = fixture_page(name)
         pins = MOVED.get(name, ())

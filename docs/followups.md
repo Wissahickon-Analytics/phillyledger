@@ -1523,3 +1523,31 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
   - "The release" of the same plan says that piece 5b takes `is_canonical` from each row of 2006 that
     a report of 2007 prints again. It does so only where the edition of 2007 passes its gate and is
     released.
+- **What the report of September 30, 2026 leaves** (December 29, 2026, `docs/plans/fy2027-q1.md`).
+  - The withheld record of Table P-1 names one edition and no file. When the City posts the report
+    again, compare its 64 cells of `prior_other` and `prior_total` with June's report, and drop the
+    record when they agree. The report of December 31, 2026 should print the same block, so it needs
+    the same comparison before its release.
+  - `Unassigned` of Table O-2 has an open period from July 1, 2026. FY2026 printed the line in its
+    first two reports alone, so the first report of FY2027 that drops it ends the period.
+  - One held test fails, and it fails on `main` at `d6de0f7` too.
+    `test_the_gates_of_the_twelve_editions_pass_with_the_signed_cells` expects no failing check in
+    Table O-2 of FY2008 Q1. Since pull request 132 bound its rows, four checks under Human Services
+    fail, the ones that `tests/test_obligations_checks.py` pins in CI. The table is unpublished
+    (decision 59), so no value depends on it. The test needs a decision, and this piece left it.
+  - A font whose `ToUnicode` is the name `Identity-H` and not a map reads each code as the character
+    of that number. `datadesk glyphs` still lists its printed codes as unnamed, since the font has no
+    entries. A file built for the check showed it, and no published value depends on it.
+  - A composite glyph whose instructions end early still takes a name. `_parts` of `core/glyphs.py`
+    checks each part and stops before the instructions that the last part may declare. A wrong name
+    takes two files that are cut in the same place, and the report has no such glyph.
+  - `datadesk glyphs` does not list a printed code whose own map gives an empty text or `(cid:N)`. It
+    lists a code that the map lacks. The report has no such entry.
+  - The four reports of FY2013 print a year-old count in Table P-1 too, and the release holds it. In
+    30 of the 62 rows, `prior_other` is the count of June 30, 2011 and not of June 30, 2012, and
+    `prior_total` adds it to the General Fund count of June 30, 2012. Page 40 of the report for
+    September 30, 2012 gives Human Services 48 and 852, and page 39 of the report for June 30, 2012
+    gives 830 and 1,634. That is 240 released cells of the editions `qcmr:2012-09-30:none` to
+    `qcmr:2013-06-30:none`, and 60 of them are canonical. Of the other released reports with an
+    earlier June report to compare, none has more than two rows that differ from it. To withhold the
+    240 removes released rows, so a plan must list them first.

@@ -2463,6 +2463,29 @@ The plan is `docs/plans/fy2027-q1.md`, piece 5a of `docs/queue.md`.
      fonts of the report have no map and no `cmap`, and the committed records and the words of its
      92 pages are the same before the change and after it. Sections 3.2 and 4.
 
+245. **64 counts of Table P-1 are withheld.** They are the cells of `prior_other` and `prior_total`
+     in 32 rows. In 30 of those rows the `Other` count that this report prints for the end of FY2026
+     is the one that June's report prints for June 30, 2025. Human Services and the total are 10
+     below it. The 63 `prior_general` counts agree with June's report and are published. It is a
+     choice of the run, as is the wording of the public reason.
+     `test_the_reason_of_the_withheld_cells_is_true_of_each_row` holds that reason to the two
+     reports, and `docs/evidence/fy2027-q1/differences.md` lists the 64. Section 4.5.
+
+246. **The notes say how the edition was read, and no row carries a mark for it.** Each row is
+     published as `text_layer` and `direct`, and each of the four QCMR datasets gains one note. It
+     says that the characters were named by shape from the reports of March 31 and June 30, 2026.
+     The 17 table pages print 237 codes that a record names, and each of the two reports names all
+     237 by itself. It is a choice of the run. Section 4.5.
+
+247. **Four rows of Table O-2 end, and `Unassigned` has two periods.** The three offices that left
+     the Managing Director's Office and the scholarships row end on June 30, 2026. `Unassigned`
+     holds from July 1 to December 31, 2025 and again from July 1, 2026. Its period stays open until
+     a report drops the line. It is a choice of the run that the two share one key. Section 6.1.
+
+248. **Page 34 is the first commentary page of Table P-1 with a `/Rotate` of 90.** The 16 before it
+     have 0. `p1_pages` in `tests/test_word_fixtures.py` names the edition, and the reader and the
+     parser needed no change.
+
 ### The proposed corrections, and the null readings that name a number
 
 Pull requests 112 and 113 propose 51 values. Each of the 51 cells held a null reading at

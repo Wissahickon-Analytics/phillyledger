@@ -1,5 +1,5 @@
-# The rows of the revenue grid on page 1 of the QCMR's General Fund cash flow, FY2008 Q1 to
-# FY2026 Q4, in millions. A tax line names the tax it reports, and the registry spells it
+# The rows of the revenue grid on page 1 of the QCMR's General Fund cash flow, in millions.
+# A tax line names the tax it reports, and the registry spells it
 # (design section 7.2). Every line adds into Total Current Revenue, which adds with the
 # prior year's collections into TOTAL CASH RECEIPTS. Fact numbers are those of
 # docs/plans/step-08.md.

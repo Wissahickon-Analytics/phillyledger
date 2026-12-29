@@ -3,6 +3,7 @@ import json
 from collections import Counter
 from collections.abc import Sequence
 from dataclasses import replace
+from datetime import date
 from decimal import Decimal
 from functools import cache
 from importlib import import_module
@@ -10,7 +11,7 @@ from itertools import combinations, pairwise
 from pathlib import Path
 
 from packages.checkedtables.tests.ink import misplaced
-from packages.datadesk.tests.fixtures.o2 import RUNS, O2Run
+from packages.datadesk.tests.fixtures.o2 import RUNS, RUNS_TO_FY2026, O2Run
 from packages.datadesk.tests.fixtures.scans import RUNS as SCANS
 from packages.datadesk.tests.fixtures.scans import ScanRun
 from tests.test_fy2007_pages import PAGES as PAGES_OF_2006
@@ -39,6 +40,7 @@ from datadesk.core.context import (
     RepoSnapshot,
     Waiting,
 )
+from datadesk.core.domain import Period
 from datadesk.core.measures import (
     Derived,
     Meaning,
@@ -82,8 +84,9 @@ CAPTIONS = {
 }
 # QOBL-Q48: the editions that print the mark "(11)" in the heading over the two differences.
 MARKED = ("2025-09-30", "2025-12-31", "2026-03-31")
-UNAUDITED = tuple(
-    f"{year}-{end}" for year in (2016, *range(2018, 2026)) for end in ("09-30", "12-31")
+UNAUDITED = (
+    *(f"{year}-{end}" for year in (2016, *range(2018, 2026)) for end in ("09-30", "12-31")),
+    "2026-09-30",
 )
 # The lines of the 103 pages of Table O-2, as `group_lines` gives them at the head of S8-B.
 O2_LINES_AT_S8B = "29b4bf3181bfeb18c88a30c33634a5b052d666a325958aa01583acb2dfeaf22a"
@@ -104,54 +107,55 @@ SEAMS = (
     ("2024-06-30", "2024-09-30"),
     ("2025-06-30", "2025-09-30"),
     ("2025-12-31", "2026-03-31"),
+    ("2026-06-30", "2026-09-30"),
 )
 # The labels each department prints, with the first and last edition of each, for the
 # departments of fact 17, of F049, of risk 5 and of the reserves that Finance administers.
 LABEL_RUNS: dict[str, list[tuple[str, str, str]]] = {
-    "dept=phl_dept_commerce": [("2014-03-31", "2026-06-30", "Commerce")],
+    "dept=phl_dept_commerce": [("2014-03-31", "2026-09-30", "Commerce")],
     "dept=phl_dept_streets": [("2014-03-31", "2016-06-30", "Streets-Transportation")],
     "dept=phl_dept_streets_sanitation": [
         ("2014-03-31", "2016-06-30", "Streets-Sanitation"),
-        ("2025-09-30", "2026-06-30", "Sanitation"),
+        ("2025-09-30", "2026-09-30", "Sanitation"),
     ],
     "dept=phl_group_streets_sanitation": [("2016-09-30", "2025-06-30", "Streets")],
     "dept=phl_dept_neighborhood_community_action_centers": [
-        ("2025-09-30", "2026-06-30", "Mayor's Office-Neighborhood Community Action Centers")
+        ("2025-09-30", "2026-09-30", "Mayor's Office-Neighborhood Community Action Centers")
     ],
     "dept=phl_dept_mayors_office_of_community_empowerment_and_oppo": [
-        ("2014-09-30", "2026-06-30", "Mayor's Office-Comm. Empowerment & Opp.")
+        ("2014-09-30", "2026-09-30", "Mayor's Office-Comm. Empowerment & Opp.")
     ],
     "dept=phl_dept_office_of_behavioral_health_and_intellectual_dis": [
         ("2014-03-31", "2016-06-30", "Off. of Behavioral Hlth & Intellectual disAbility"),
-        ("2016-09-30", "2026-06-30", "Office of Behavioral Hlth & Intellectual disAbility"),
+        ("2016-09-30", "2026-09-30", "Office of Behavioral Hlth & Intellectual disAbility"),
     ],
-    "dept=phl_dept_art_museum": [("2014-03-31", "2026-06-30", "Art Museum Subsidy")],
+    "dept=phl_dept_art_museum": [("2014-03-31", "2026-09-30", "Art Museum Subsidy")],
     "dept=phl_dept_labor_mayors_office_of": [
         ("2014-03-31", "2016-06-30", "Labor Relations"),
-        ("2016-09-30", "2026-06-30", "Labor"),
+        ("2016-09-30", "2026-09-30", "Labor"),
     ],
     "dept=phl_dept_office_of_the_chief_administrative_officer": [
-        ("2016-09-30", "2026-06-30", "Office of the Chief Administrative Officer")
+        ("2016-09-30", "2026-09-30", "Office of the Chief Administrative Officer")
     ],
     "dept=phl_managing_director_citizens_police_oversight_commission": [
         ("2022-09-30", "2025-06-30", "Managing Director-Citizens Police Oversight Commission"),
         ("2025-09-30", "2026-06-30", "Managing Director-Citizens Police Oversight Com."),
     ],
     "dept=phl_dept_citizens_police_oversight_commission": [
-        ("2025-09-30", "2026-06-30", "Citizens Police Oversight Commission")
+        ("2025-09-30", "2026-09-30", "Citizens Police Oversight Commission")
     ],
     "dept=phl_dept_fleet_management": [
         ("2014-03-31", "2021-09-30", "Fleet Management"),
-        ("2021-12-31", "2026-06-30", "Fleet Services"),
+        ("2021-12-31", "2026-09-30", "Fleet Services"),
     ],
     "dept=phl_dept_fleet_vehicle_lease_purchase": [
         ("2014-03-31", "2021-09-30", "Fleet Management - Vehicle Purchases"),
-        ("2021-12-31", "2026-06-30", "Fleet Services - Vehicle Purchases"),
+        ("2021-12-31", "2026-09-30", "Fleet Services - Vehicle Purchases"),
     ],
     "dept=phl_dept_office_of_arts_and_culture": [
         ("2014-03-31", "2021-06-30", "Office of Arts and Culture"),
         ("2024-09-30", "2024-12-31", "Office of Arts and Culture"),
-        ("2025-03-31", "2026-06-30", "Creative Philadelphia"),
+        ("2025-03-31", "2026-09-30", "Creative Philadelphia"),
     ],
     "dept=phl_finance_federal_grant_reserve": [
         ("2017-09-30", "2021-06-30", "Finance-Federal Grant Reserve")
@@ -164,7 +168,7 @@ LABEL_RUNS: dict[str, list[tuple[str, str, str]]] = {
         ("2024-09-30", "2024-09-30", "Finance-Grant Match"),
         ("2024-12-31", "2025-03-31", "Finance-Grant Match and Federal Reserve"),
         ("2025-06-30", "2025-06-30", "Finance-Federal Uncertainty"),
-        ("2025-09-30", "2026-06-30", "Finance-Federal Reserve"),
+        ("2025-09-30", "2026-09-30", "Finance-Federal Reserve"),
     ],
 }
 
@@ -253,7 +257,7 @@ def test_the_nine_columns_of_table_o2_have_nine_descriptions() -> None:
                 cells = [measure_for(measures, key, column) for column in columns]
                 assert len({description(spec.meaning) for spec in cells}) == len(columns), key
             seen[era.name] = seen.get(era.name, 0) + 1
-    assert seen == {"nine": 3 * 80, "year_end": 3 * 61}
+    assert seen == {"nine": 3 * 81, "year_end": 3 * 62}
 
 
 def test_the_captions_choose_the_form_of_table_o2() -> None:
@@ -428,7 +432,7 @@ def test_table_o2_of_fy2008_q1_binds_its_101_rows() -> None:
 
 def test_the_ocr_spelling_of_prevention_is_a_label_of_fy2008_q1_and_of_no_other_edition() -> None:
     qcmr = [name for name, version in versions().items() if version.edition.series == "qcmr"]
-    assert len(qcmr) == 80
+    assert len(qcmr) == 81
     spelling = "Community Based Provention Services"
     assert [
         name
@@ -576,8 +580,8 @@ def test_each_column_of_table_o2_publishes_the_words_printed_over_it() -> None:
 
 
 def test_each_text_edition_gives_its_rows_from_its_pages_with_no_finding() -> None:
-    assert len(RUNS) == 50
-    assert sum(len(run.pages) for run in RUNS) == 103
+    assert len(RUNS) == 51
+    assert sum(len(run.pages) for run in RUNS) == 106
     for run in RUNS:
         result = parsed(run.edition)
         assert isinstance(result, Parsed), f"{run.edition}: {result}"
@@ -588,10 +592,10 @@ def test_each_text_edition_gives_its_rows_from_its_pages_with_no_finding() -> No
         declared = declared_rows(TABLE, run.edition)
         assert declared is not None
         assert {(row.key, row.kind) for row in table.rows} == set(declared), run.edition
-    assert sum(run.rows for run in RUNS) == 4_432
+    assert sum(run.rows for run in RUNS) == 4_520
 
 
-def test_no_ink_is_lost_on_the_103_pages() -> None:
+def test_no_ink_is_lost_on_the_106_pages() -> None:
     words = 0
     for run in RUNS:
         result = parsed(run.edition)
@@ -599,7 +603,7 @@ def test_no_ink_is_lost_on_the_103_pages() -> None:
         pages = pages_of(run)
         assert misplaced(pages, cut_of(run.edition), table_of(run.edition), result.findings) == {}
         words += sum(len(page.words) for page in pages)
-    assert words == 58_305
+    assert words == 59_698
 
 
 def test_each_seam_of_a_row_is_held_by_the_fixtures_of_both_its_editions() -> None:
@@ -615,6 +619,64 @@ def test_each_seam_of_a_row_is_held_by_the_fixtures_of_both_its_editions() -> No
         for end in (before, after):
             run = BY_EDITION[edition_of(end)]
             assert {stem(run.edition, page) for page in run.pages} <= held, end
+
+
+SEPTEMBER_2026 = edition_of("2026-09-30")
+UNASSIGNED = RowKey.of(line="unassigned")
+# Rows of docs/plans/fy2027-q1.md, "The rows that changed".
+ENDED = {
+    RowKey.of(dept=dept)
+    for dept in (
+        "phl_dept_mayors_office_scholarships",
+        "phl_managing_director_citizens_police_oversight_commission",
+        "phl_managing_director_clean_and_green",
+        "phl_managing_director_public_safety",
+    )
+}
+
+
+def test_o2_of_september_2026_binds_88_rows() -> None:
+    result = parsed(SEPTEMBER_2026)
+    assert isinstance(result, Parsed), result
+    assert result.findings == ()
+    (table,) = result.tables
+    assert len(table.rows) == 88
+    june = {row.key for row in table_of(edition_of("2026-06-30")).rows}
+    september = {row.key for row in table.rows}
+    assert (june - september, september - june) == (ENDED, {UNASSIGNED})
+    (unassigned,) = (row for row in table.rows if row.key == UNASSIGNED)
+    printed = [cell.printed for cell in unassigned.cells if isinstance(cell, Amount)]
+    assert printed == [Decimal(16_710_133), *[Decimal(0)] * 8]
+
+
+def periods_of(key: RowKey) -> tuple[Period, ...]:
+    (schema,) = (each for each in repo().rows if each.table == TABLE)
+    (row,) = (row for row in schema.rows if row.key == key)
+    return row.periods
+
+
+def test_the_four_rows_end_on_june_30_2026() -> None:
+    assert {str(key): {span.end for span in periods_of(key)} for key in ENDED} == {
+        str(key): {date(2026, 6, 30)} for key in ENDED
+    }
+    for run in RUNS[-5:]:
+        printed = ENDED & {row.key for row in table_of(run.edition).rows}
+        assert printed == (set() if run.edition == SEPTEMBER_2026 else ENDED), run.edition
+
+
+def test_unassigned_has_two_periods_and_the_second_is_open() -> None:
+    assert periods_of(UNASSIGNED) == (
+        Period(date(2025, 7, 1), date(2025, 12, 31)),
+        Period(date(2026, 7, 1), date.max),
+    )
+    printing = [
+        run.edition for run in RUNS if UNASSIGNED in {row.key for row in table_of(run.edition).rows}
+    ]
+    assert printing == [
+        edition_of("2025-09-30"),
+        edition_of("2025-12-31"),
+        SEPTEMBER_2026,
+    ]
 
 
 def test_each_department_of_a_seam_prints_its_labels_in_its_editions() -> None:
@@ -657,9 +719,9 @@ def test_every_component_row_names_its_department_as_its_parent() -> None:
     }
 
 
-def test_the_word_fixtures_of_table_o2_are_the_103_pages_of_its_50_text_runs() -> None:
+def test_the_word_fixtures_of_table_o2_are_the_106_pages_of_its_51_text_runs() -> None:
     names = sorted(stem(run.edition, page) for run in RUNS for page in run.pages)
-    assert len(names) == 103
+    assert len(names) == 106
     for run in RUNS:
         for number, page in zip(run.pages, pages_of(run), strict=True):
             name = stem(run.edition, number)
@@ -669,6 +731,11 @@ def test_the_word_fixtures_of_table_o2_are_the_103_pages_of_its_50_text_runs() -
             assert page.source.kind is SourceKind.TEXT_LAYER, name
             band = " ".join(line.text for line in group_lines(page)[:2])
             assert "TABLE O-2" in band, name
+
+
+def test_the_lines_of_the_103_pages_of_the_50_text_runs_to_fy2026_are_what_they_were() -> None:
+    names = sorted(stem(run.edition, page) for run in RUNS_TO_FY2026 for page in run.pages)
+    assert (len(RUNS_TO_FY2026), len(names)) == (50, 103)
     lines = [
         [name, [[*(w.ref.index for w in line.words)] for line in group_lines(fixture_page(name))]]
         for name in names

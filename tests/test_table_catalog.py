@@ -405,7 +405,7 @@ def test_the_ten_positions_columns_have_ten_descriptions() -> None:
         assert [s.column for s in specs if isinstance(s.meaning, NotPublished)] == []
         assert len({description(spec.meaning) for spec in specs}) == len(POSITIONS)
         seen += 1
-    assert seen == 3 * 78
+    assert seen == 3 * 79
 
 
 def test_two_equal_descriptions_fail_the_catalog_rules() -> None:

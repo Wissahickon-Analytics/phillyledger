@@ -41,7 +41,7 @@ OLDER_RUNS = (
     P1Run("qcmr:2021-03-31:none", None, (36, 37), 58),
     P1Run("qcmr:2021-06-30:none", None, (33, 34), 58),
 )
-RUNS = (
+RUNS_TO_FY2026 = (
     P1Run("qcmr:2021-09-30:none", None, (35, 36), 58),
     P1Run("qcmr:2021-12-31:none", None, (34, 35), 58),
     P1Run("qcmr:2022-03-31:none", None, (35, 36), 56),
@@ -63,6 +63,7 @@ RUNS = (
     P1Run("qcmr:2026-03-31:none", 35, (36, 37), 63),
     P1Run("qcmr:2026-06-30:none", 32, (33, 34), 63),
 )
+RUNS = (*RUNS_TO_FY2026, P1Run("qcmr:2026-09-30:none", 34, (35, 36), 63))
 TEXT_RUNS = (*OLDER_RUNS, *RUNS)
 
 
@@ -95,3 +96,4 @@ SCAN_RUNS = (
     P1Run("qcmr:2013-12-31:none", None, (42, 43), 61),
 )
 ALL_RUNS = (*SCAN_RUNS, *TEXT_RUNS)
+ALL_RUNS_TO_FY2026 = (*SCAN_RUNS, *OLDER_RUNS, *RUNS_TO_FY2026)

@@ -13,7 +13,13 @@ from typing import Any
 import pyarrow.parquet as pq
 import pytest
 from packages.datadesk.tests.core.editions import checked_of
-from packages.datadesk.tests.fixtures.p1 import ALL_RUNS, OLDER_RUNS, RUNS, SCAN_RUNS, P1Run
+from packages.datadesk.tests.fixtures.p1 import (
+    ALL_RUNS_TO_FY2026,
+    OLDER_RUNS,
+    RUNS_TO_FY2026,
+    SCAN_RUNS,
+    P1Run,
+)
 from pyarrow import BufferReader
 from tests.test_positions_checks import parsed_document, repo
 from tests.test_positions_release import DATASET, release_rows, rows_of, vintage
@@ -217,7 +223,7 @@ def baseline_bytes(folder: Path) -> bytes:
         (artifact["path"], artifact["sha256"]) for artifact in loads(manifest)["artifacts"]
     )
     lines = ["\t".join(HEADER)]
-    for run in ALL_RUNS:
+    for run in ALL_RUNS_TO_FY2026:
         parser = "textract_geometric" if run in SCAN_RUNS else "geometric"
         path = f"resolved/{old_document(run.edition)}/{parser}.parquet"
         content = (data / path).read_bytes()
@@ -235,7 +241,7 @@ def baseline() -> dict[OldCell, str]:
     rows = unique(
         ((edition, entity, qualifier), values) for edition, entity, qualifier, _, *values in lines
     )
-    newer = {run.edition for run in RUNS}
+    newer = {run.edition for run in RUNS_TO_FY2026}
     assert Counter(edition in newer for edition, _, _ in rows) == {True: 1_174, False: 3_474}
     cells = {
         (*row, column): text
@@ -269,11 +275,13 @@ def test_the_baseline_is_the_pinned_old_release() -> None:
 
 
 def test_every_released_cell_matches_the_pinned_old_release() -> None:
+    editions = {run.edition for run in RUNS_TO_FY2026}
     released = unique(
         ((row.edition_id, *old_key(row.edition_id, row.row_key), row.column), row)
         for row in release_rows()
+        if row.edition_id in editions
     )
-    old = baseline_of(RUNS)
+    old = baseline_of(RUNS_TO_FY2026)
     assert len(WITHHELD) == 36
     assert len(released) == 11_704
     assert set(released) - set(old) == set()
@@ -297,8 +305,8 @@ def parsed_cells(runs: Iterable[P1Run]) -> dict[OldCell, tuple[int, Cell]]:
 
 
 def test_every_parsed_cell_matches_the_pinned_old_release() -> None:
-    parsed = parsed_cells(RUNS)
-    old = baseline_of(RUNS)
+    parsed = parsed_cells(RUNS_TO_FY2026)
+    old = baseline_of(RUNS_TO_FY2026)
     assert len(parsed) == 11_740
     assert set(parsed) == set(old)
     unequal = [

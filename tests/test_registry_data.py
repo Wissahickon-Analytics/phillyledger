@@ -42,7 +42,7 @@ PARENTS = {
     "phl_dept_police": "Police - Total",
 }
 EDITIONS = [run.edition for run in RUNS]
-FIRST, LAST = "2021-09-30", "2026-06-30"
+FIRST, LAST = "2021-09-30", "2026-09-30"
 
 
 def between(first: str, last: str) -> set[str]:
@@ -337,7 +337,7 @@ def test_each_edition_has_a_schema_row_for_each_row_its_grid_pages_print() -> No
 
 
 def test_each_label_that_changes_is_a_label_of_the_editions_that_print_it() -> None:
-    assert len(FACT_12["City Representative"]) == 11
+    assert len(FACT_12["City Representative"]) == 12
     assert len(FACT_12["Office of Arts and Culture"]) == 9
     for label, printed in FACT_12.items():
         holding = {
@@ -388,7 +388,7 @@ def test_streets_and_commerce_are_two_entities_across_their_seams() -> None:
             assert other not in [row.key for row in rows], (label, name)
 
 
-def test_every_cut_row_of_the_100_grid_pages_matches_one_schema_row() -> None:
+def test_every_cut_row_of_the_102_grid_pages_matches_one_schema_row() -> None:
     for run in TEXT_RUNS:
         _, cut = grid_of(run)
         matched = match_rows(cut.raws, schemas()[run.edition])

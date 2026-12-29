@@ -1,4 +1,4 @@
-# The sections of QCMR Table O-3, personal services by department, in FY2008 Q1 to FY2026 Q4.
+# The sections of QCMR Table O-3, personal services by department.
 # Each section is a block of the page: a heading, then Full-Time Positions, Class 100 Total and
 # Class 100 Overtime, which the parser's block_schema gives each section. A section that names
 # an entity carries no labels: the registry spells it (design section 7.2). A section that some

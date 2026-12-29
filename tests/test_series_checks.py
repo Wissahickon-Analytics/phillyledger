@@ -6,10 +6,10 @@ from functools import cache
 
 import pytest
 from packages.datadesk.tests.core.editions import parsed_document, repo
-from packages.datadesk.tests.fixtures.p1 import RUNS
-from tests.test_obligations_checks import checked_50 as obligations_50
-from tests.test_qcmr_cash import checked_50 as cash_50
-from tests.test_qcmr_personal_services import checked_fixtures as personal_services_9
+from packages.datadesk.tests.fixtures.p1 import RUNS_TO_FY2026
+from tests.test_obligations_checks import checked_51 as obligations_51
+from tests.test_qcmr_cash import checked_51 as cash_51
+from tests.test_qcmr_personal_services import checked_fixtures as personal_services_10
 
 from checkedtables.checks.dsl import CellsEqual, FileCellSel
 from checkedtables.checks.engine import Outcome
@@ -67,7 +67,7 @@ P1_BLOCKS = {
 # The comparisons of S8-E's report, by table: cells compared and cells that differ.
 WARN_COUNTS = {
     "qcmr_obligations": {"qcmr_obligations": (6_548, 228)},
-    "qcmr_personal_services": {"qcmr_personal_services": (2_592, 24)},
+    "qcmr_personal_services": {"qcmr_personal_services": (2_958, 24)},
     "qcmr_cash": {
         "qcmr_cash_balances": (2_889, 256),
         "qcmr_cash_expense": (3_150, 25),
@@ -83,7 +83,7 @@ def notes() -> tuple[EditionNote, ...]:
 
 @cache
 def every_indexed_edition() -> tuple[CheckedEdition, ...]:
-    return check_all([parsed_document(run.edition) for run in RUNS], repo())
+    return check_all([parsed_document(run.edition) for run in RUNS_TO_FY2026], repo())
 
 
 @cache
@@ -127,7 +127,9 @@ def test_the_cross_edition_check_reports_the_16_known_differences_of_table_p1() 
     assert datasets > {"qcmr_positions"}
     assert [each.dataset for each in series()] == sorted(datasets)
     report = p1_series()
-    assert {each.version.edition.id() for each in p1_20()} == {run.edition for run in RUNS}
+    assert {each.version.edition.id() for each in p1_20()} == {
+        run.edition for run in RUNS_TO_FY2026
+    }
     differences = [c for c in report.comparisons if c.result.outcome is Outcome.FAIL]
     assert {difference(c) for c in differences} == SIXTEEN
     assert len(differences) == 16
@@ -195,8 +197,8 @@ def test_the_cross_edition_checks_are_cells_equal_of_two_files_at_warn() -> None
 
 @pytest.mark.parametrize(
     "checked",
-    [obligations_50, personal_services_9, cash_50],
-    ids=["o2_50", "o3_9", "cash_50"],
+    [obligations_51, personal_services_10, cash_51],
+    ids=["o2_51", "o3_10", "cash_51"],
 )
 def test_the_cross_edition_results_of_o2_o3_and_cash_are_warn_and_stop_no_gate(
     checked: Callable[[], dict[str, CheckedEdition]],

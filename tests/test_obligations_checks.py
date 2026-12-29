@@ -100,7 +100,7 @@ def checked(
 
 
 @cache
-def checked_50() -> dict[str, CheckedEdition]:
+def checked_51() -> dict[str, CheckedEdition]:
     return checked(tuple(run.edition for run in RUNS))
 
 
@@ -135,15 +135,15 @@ def test_every_text_edition_misses_only_the_six_cells_of_fact_15() -> None:
             ("departments_add_up", TOTAL),
         )
     }
-    assert outcomes == {Outcome.PASS: 13_248, Outcome.FAIL: 6, Outcome.MISSING_OPERAND: 18}
+    assert outcomes == {Outcome.PASS: 13_530, Outcome.FAIL: 6, Outcome.MISSING_OPERAND: 18}
 
 
 def repo_period(edition: str) -> Period:
     return parse_context(job(edition), repo()).period
 
 
-def test_the_gates_of_the_50_text_editions_pass_with_the_six_acknowledgments() -> None:
-    each = checked_50()
+def test_the_gates_of_the_51_text_editions_pass_with_the_six_acknowledgments() -> None:
+    each = checked_51()
     assert list(each) == [run.edition for run in RUNS]
     for edition, result in each.items():
         assert result.gate.passed, render_text(result.report, result.gate)

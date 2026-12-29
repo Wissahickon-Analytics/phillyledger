@@ -8,6 +8,7 @@ from packages.datadesk.tests.fixtures.o3 import CANARY_RUN as O3_CANARY_RUN
 from packages.datadesk.tests.fixtures.o3 import HELD_SCAN_RUN as O3_HELD_SCAN_RUN
 from packages.datadesk.tests.fixtures.o3 import RUNS as O3_RUNS
 from packages.datadesk.tests.fixtures.o3 import SCAN_RUNS as O3_SCAN_RUNS
+from packages.datadesk.tests.fixtures.p1 import ALL_RUNS_TO_FY2026
 from packages.datadesk.tests.fixtures.scans import RUNS as SCAN_RUNS
 from tests.test_fy2007_pages import WORD_FIXTURES
 from tests.test_p1_pages import fixture_page, stem
@@ -32,7 +33,14 @@ def fixture_names() -> list[str]:
 
 
 def test_every_text_fixture_keeps_the_lines_it_had_at_fdc5604() -> None:
-    pages = [(name, fixture_page(name)) for name in fixture_names()]
+    kept = {
+        stem(run.edition, page)
+        for run in ALL_RUNS_TO_FY2026
+        for page in (run.commentary, *run.grid)
+        if page is not None
+    }
+    assert set(fixture_names()) - kept == {f"qcmr_2026_09_30_p{page}" for page in (34, 35, 36)}
+    pages = [(name, fixture_page(name)) for name in fixture_names() if name in kept]
     text = [
         [
             name,

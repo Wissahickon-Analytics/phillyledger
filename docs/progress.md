@@ -986,3 +986,14 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
     hold.
   - P1's four `ours_lacks` rules on the cash of FY2007 name the two reports of 2007 alone, and each
     fails as soon as its gate passes.
+- **The report of September 30, 2026** (December 29, 2026, `fy2027-q1/a-report` and
+  `fy2027-q1/b-tables`, `docs/plans/fy2027-q1.md`). The index holds 100 files, so `datadesk check`
+  prints 343 gates, of which 332 pass. `docs/evidence/fy2027-q1/release.md` counts the 4,035 rows
+  that a release adds and the 366 rows of June's Table O-3 that lose `is_canonical`, and
+  `differences.md` beside it lists each cell that differs from an earlier report. 64 of them, in
+  Table P-1, are withheld. What a later session needs to know:
+  - A test that reads a whole report passes the report's `glyph_names` to the reader, or its words
+    hold `(cid:N)`. `text_words` in `tests/test_held_reports.py` does it.
+  - The next edition goes in `RUNS` of each module of `tests/fixtures/`. `RUNS_TO_FY2026` there, and
+    `EDITIONS_TO_FY2026` in `tests/test_positions_checks.py`, are the editions that the pinned
+    release files and the comparisons with the old release hold, and they stay as they are.

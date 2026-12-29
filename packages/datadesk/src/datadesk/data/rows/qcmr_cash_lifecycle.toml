@@ -1,5 +1,5 @@
-# The four rows under the expense grid on page 1 of the QCMR's General Fund cash flow, FY2008 Q1
-# to FY2026 Q4, in millions. A month's CLOSING BALANCE is its Opening Balance, plus the excess of
+# The four rows under the expense grid on page 1 of the QCMR's General Fund cash flow, in
+# millions. A month's CLOSING BALANCE is its Opening Balance, plus the excess of
 # its receipts over its disbursements, plus TRAN where it prints (QCASH-Q43).
 table = "qcmr_cash_lifecycle"
 root = "grid=lifecycle|line=closing_balance"
