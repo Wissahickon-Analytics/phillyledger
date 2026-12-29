@@ -6068,10 +6068,10 @@ the period end (QOBL-Q04). On page 36 FY2013 Q1 prints the Non-Rep/Exempt Compen
 above TOTAL GENERAL FUND, as a block of its heading and Class 100 Total alone. It is a section of
 that quarter, and the total adds it. On pages 26, 27 and 31 FY2008 Q2 prints `FY 06` over the second
 prior year's actual and Textract reads `FY 08`, a wrong digit that a `HEADER_MISREAD` note mends, as
-one does on pages 26, 31 and 32 of FY2007 Q3 and on page 23 of its Table O-2. Both pages of Table
-O-2 of FY2007 Q4 print `FY 06` too, and Textract reads `FY os` and `FY as`. With no other page to
-prove a note, the caption's pattern takes both spellings, and `title_findings` has no digits of that
-prior year to hold.
+one does on pages 26, 31 and 32 of FY2007 Q3 and on page 23 of its Table O-2. On both pages of Table
+O-2 of FY2007 Q4 the last digit of the year is filled in, and Textract reads `FY os` and `FY as`. With
+no other page to prove a note, the caption's pattern takes both spellings, and `title_findings` has no
+digits of that prior year to hold.
 
 Unlabeled subtotal on QCMR cash (QCASH-Q27). The dossier read Current Year Appropriation as a
 line that prints amounts and no label. It prints its label on every page seen, scans included,

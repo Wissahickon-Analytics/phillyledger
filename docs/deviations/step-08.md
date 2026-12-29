@@ -2513,8 +2513,9 @@ The plan is `docs/plans/fy2007.md`, piece 5b of `docs/queue.md`.
      pages of Table O-2 of June 30, 2007, where OCR reads `FY 06` as `FY os` and `FY as`, because no
      other page of the run proves the value. The caption's pattern takes both spellings instead, so
      `title_findings` holds no prior year of that table. Its fiscal year and period end are still
-     held. Of the 98 prior actuals that OCR read in both reports 89 are those of March's table,
-     whose page 22 prints `FY 06`
+     held. On both scanned pages the last digit is filled in, and by eye it may be a 6 or an 8. The
+     year rests on the numbers: of the 98 prior actuals that OCR read in both reports 89 are those
+     of March's table, where OCR reads `FY 06` on page 22
      (`test_june_2007_prints_the_o2_actuals_of_fy2006_under_a_year_that_ocr_reads_as_letters`). It is
      a choice of the run. Sections 5.1 and 6.1.
 
