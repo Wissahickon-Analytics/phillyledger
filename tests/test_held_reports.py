@@ -66,7 +66,7 @@ from datadesk.shell.run_parse import decode_ocr, merged_document
 from datadesk.shell.settings import MissingSettings, load_settings
 
 HELD_PDFS = "DATADESK_HELD_PDFS"
-EVERY = ("2007-09-30", "2026-06-30")
+EVERY = ("2007-09-30", "2026-09-30")
 # S8-H: how Table O-3 of each scan parses from Textract's words and the records, as its rows and
 # the count of each finding. Every scan builds its table. A reading or a blank note clears the
 # finding of each cell it names. FY2009 Q4 and FY2010 Q4 print the in-year form.
@@ -158,6 +158,11 @@ def held_reports(
     return [(name, version, held[version.sha256]) for name, version in sorted(indexed.items())]
 
 
+def text_words(reader: PdfPlumberReader, version: DocumentVersion, path: Path) -> Document:
+    names = records_for(repo().records, version.sha256, version.edition.period).glyph_names
+    return reader.words(path.read_bytes(), version.sha256, (), names)
+
+
 def archived_scan(store: ObjectStore, pages: tuple[OcrPage, ...]) -> Document:
     cache = DictCache()
     decode_ocr(store, cache, pages)
@@ -176,10 +181,7 @@ def test_each_held_report_parses_whole() -> None:
         run = BY_EDITION[name]
         records = records_for(repo().records, version.sha256, version.edition.period)
         pages = ocr_pages(records.of_tables(frozenset({TABLE})))
-        if pages:
-            doc = archived_scan(store, pages)
-        else:
-            doc = reader.words(path.read_bytes(), version.sha256, ())
+        doc = archived_scan(store, pages) if pages else text_words(reader, version, path)
         result = parse(doc, context(name))
         checked_table(result, run)
         commentary = [
@@ -203,13 +205,10 @@ def test_each_held_report_passes_its_gate() -> None:
         records = records_for(repo.records, version.sha256, version.edition.period)
         pages = ocr_pages(records.of_tables(frozenset({TABLE})))
         job = ParseJob(version.sha256, TABLE, ())
-        if pages:
-            doc = archived_scan(store, pages)
-        else:
-            doc = reader.words(path.read_bytes(), version.sha256, ())
+        doc = archived_scan(store, pages) if pages else text_words(reader, version, path)
         parsed.append(run_parse_job(job, doc, parse_context(job, repo)))
     checked = [each for each in check_all(parsed, repo) if each.dataset == "qcmr_positions"]
-    assert len(checked) == 80
+    assert len(checked) == 81
     assert [each.version.edition.id() for each in checked] == [
         *FY2007,
         *(name for name, _, _ in reports),
@@ -266,7 +265,7 @@ def test_each_held_report_gives_table_o3() -> None:
     stops = set()
     for name, version, path in reports:
         job = ParseJob(version.sha256, qcmr_personal_services.TABLE, ())
-        doc = scans.get(name) or reader.words(path.read_bytes(), version.sha256, ())
+        doc = scans.get(name) or text_words(reader, version, path)
         ctx = parse_context(job, repo())
         document = run_parse_job(job, doc, ctx)
         assert isinstance(document.result, Parsed | Failed), (name, document.result)
@@ -316,15 +315,15 @@ def test_each_held_report_gives_table_o3() -> None:
     year_end = {name for name, form in forms.items() if FORMS[form] == YEAR_END}
     in_year_q4 = {"qcmr:2008-06-30:none", "qcmr:2009-06-30:none", "qcmr:2010-06-30:none"}
     assert year_end == quarter_4 - in_year_q4
-    assert len(forms) == 76
+    assert len(forms) == 77
     assert stops == set()
-    assert citywide == {Outcome.PASS: 2_297, Outcome.FAIL: 54, Outcome.MISSING_OPERAND: 13}
+    assert citywide == {Outcome.PASS: 2_330, Outcome.FAIL: 54, Outcome.MISSING_OPERAND: 13}
     assert outcomes(list(forms), results, "departments_add_up") == citywide_sums(forms)
     assert {(e, m, c, r) for e, _, m, c, r in failed["departments_add_up"]} == (
         CITYWIDE_FAILURES | SCAN_CITYWIDE_FAILURES
     )
     assert failed["differences"] == DIFFERENCE_FAILURES | SCAN_DIFFERENCE_FAILURES
-    assert parents == {Outcome.PASS: 6_504, Outcome.FAIL: 108, Outcome.MISSING_OPERAND: 15}
+    assert parents == {Outcome.PASS: 6_603, Outcome.FAIL: 108, Outcome.MISSING_OPERAND: 15}
     assert failed["parent_is_sub_blocks"] == PARENT_MISSES | SCAN_PARENT_FAILURES
     assert gaps == SCAN_GAPS
     checked = [
@@ -404,7 +403,7 @@ def test_each_ocr_spelling_of_a_line_of_table_o3_names_the_scan_pages_that_print
     reader = PdfPlumberReader()
     found: dict[str, dict[str, list[int]]] = {label: {} for label in OCR_LINE_LABELS}
     held = (
-        (name, scans.get(name) or reader.words(path.read_bytes(), version.sha256, ()))
+        (name, scans.get(name) or text_words(reader, version, path))
         for name, version, path in reports
     )
     for name, doc in chain(((name, scans[name]) for name in PAGES), held):

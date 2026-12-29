@@ -7,7 +7,7 @@ class CashRun:
     pages: tuple[int, int]
 
 
-RUNS = (
+RUNS_TO_FY2026 = (
     CashRun("qcmr:2014-03-31:none", (87, 88)),
     CashRun("qcmr:2014-06-30:none", (92, 93)),
     CashRun("qcmr:2014-09-30:none", (81, 82)),
@@ -59,3 +59,4 @@ RUNS = (
     CashRun("qcmr:2026-03-31:none", (88, 89)),
     CashRun("qcmr:2026-06-30:none", (86, 87)),
 )
+RUNS = (*RUNS_TO_FY2026, CashRun("qcmr:2026-09-30:none", (86, 87)))

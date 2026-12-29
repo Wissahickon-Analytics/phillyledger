@@ -7,7 +7,7 @@ from hashlib import sha256
 from re import fullmatch
 
 import pytest
-from packages.datadesk.tests.fixtures.cash import RUNS
+from packages.datadesk.tests.fixtures.cash import RUNS, RUNS_TO_FY2026
 from packages.datadesk.tests.fixtures.scans import RUNS as SCANS
 from tests.test_qcmr_cash import (
     BY_EDITION,
@@ -16,7 +16,7 @@ from tests.test_qcmr_cash import (
     SCAN_BY_EDITION,
     TABLES,
     UNDER_OVER_WITHHELD,
-    checked_50,
+    checked_51,
     checked_of,
     context,
     job,
@@ -184,11 +184,11 @@ def test_every_text_edition_misses_only_the_33_sums_of_fact_8() -> None:
                     case _:
                         assert result.outcome is Outcome.PASS, (key, result.outcome)
     assert failures == FAILURES
-    assert outcomes == {Outcome.PASS: 8_359, Outcome.FAIL: 33}
+    assert outcomes == {Outcome.PASS: 8_527, Outcome.FAIL: 33}
 
 
-def test_the_gates_of_the_50_text_editions_pass_with_the_33_acknowledgments() -> None:
-    each = checked_50()
+def test_the_gates_of_the_51_text_editions_pass_with_the_33_acknowledgments() -> None:
+    each = checked_51()
     assert list(each) == [run.edition for run in RUNS]
     for edition, result in each.items():
         assert result.gate.passed, render_text(result.report, result.gate)
@@ -231,7 +231,7 @@ def test_taking_away_one_acknowledgment_stops_its_edition_and_no_other() -> None
 def test_the_scans_of_the_cash_pages_stop_unparsed_until_their_pages_are_read() -> None:
     spec = repo().catalog.dataset(DATASET)
     assert (spec.tables, spec.withheld) == (TABLES, (UNDER_OVER_WITHHELD,))
-    every = [each for each in checked_50_and_scans() if each.dataset == DATASET]
+    every = [each for each in checked_51_and_scans() if each.dataset == DATASET]
     scans = [each for each in every if not each.parsed]
     assert len(scans) == 30
     assert {each.version.edition.period.end.isoformat() for each in scans} == {
@@ -284,7 +284,11 @@ def test_the_cash_scans_pass_with_their_acks() -> None:
 
 
 EDITIONS = (*BY_EDITION, *SCAN_BY_EDITION)
-PUBLISHED_74 = tuple(e for e in EDITIONS if e.split(":")[1] not in {"2007-09-30", "2007-12-31"})
+PUBLISHED_74 = tuple(
+    edition
+    for edition in (*(run.edition for run in RUNS_TO_FY2026), *SCAN_BY_EDITION)
+    if edition.split(":")[1] not in {"2007-09-30", "2007-12-31"}
+)
 OF_CHILDREN = {
     REVENUE: ChildrenSum("receipts_add_up", Kinds((RowKind.TOTAL,)), (*MONTH_COLUMNS, "total")),
     EXPENSE: ChildrenSum(
@@ -350,7 +354,7 @@ def rows_named(term: Term, built: Table) -> list[Row]:
 
 
 def test_the_parts_of_the_two_totals_are_the_table_s_own_children() -> None:
-    assert len(EDITIONS) == 76
+    assert len(EDITIONS) == 77
     for edition in EDITIONS:
         for table in OF_CHILDREN:
             built = cash_table(edition, table)
@@ -387,7 +391,7 @@ def test_a_total_waits_for_a_line_no_reader_could_read() -> None:
                 outcomes = {r.key.column: r.outcome for r in results}
                 assert outcomes == waits, (edition, line.key)
                 hidden[check.id] += 1
-    assert hidden == {"disbursements_add_up": 230, "receipts_add_up": 192}
+    assert hidden == {"disbursements_add_up": 233, "receipts_add_up": 194}
 
 
 def test_the_two_totals_run_where_a_line_prints_nothing() -> None:
@@ -444,7 +448,7 @@ def text_of(result: Result) -> str:
 
 def other_results() -> tuple[Counter[tuple[str, Outcome]], str]:
     totals = {check.id for check in OF_CHILDREN.values()}
-    checked = {**checked_50(), **checked_scans()}
+    checked = {**checked_51(), **checked_scans()}
     others = [
         result
         for edition in PUBLISHED_74
@@ -606,7 +610,7 @@ def test_a_cash_correction_that_moves_a_point_needs_a_pass(monkeypatch: pytest.M
     assert not gate.passed
 
 
-def checked_50_and_scans() -> tuple[CheckedEdition, ...]:
+def checked_51_and_scans() -> tuple[CheckedEdition, ...]:
     return check_all([parsed_document(run.edition, t) for run in RUNS for t in TABLES], repo())
 
 
@@ -654,20 +658,20 @@ def rows_add(
     return ColumnSum(check_id, total, (Plus(Kinds((kind,))),), columns, tolerance=PER_NUMBER)
 
 
-# Shape 16 of the step 8 plan: what suggest finds on each cash grid of the 50 text editions. The
+# Shape 16 of the step 8 plan: what suggest finds on each cash grid of the 51 text editions. The
 # twelve months add to the total, the estimate adds the total and the accruals, the revenue and
 # disbursement totals add their lines, the closing balance adds the lifecycle's lines, and page
 # 2's totals add their funds.
 SUGGESTED = {
     REVENUE: [
-        Suggestion(adds("total_adds_m01_to_m12", "total", MONTH_COLUMNS), 50, 0),
+        Suggestion(adds("total_adds_m01_to_m12", "total", MONTH_COLUMNS), 51, 0),
         Suggestion(
             adds(
                 "estimate_adds_total_to_not_accrued",
                 "estimate",
                 ("total", "accrued", "not_accrued"),
             ),
-            38,
+            39,
             2,
         ),
         Suggestion(
@@ -677,7 +681,7 @@ SUGGESTED = {
                 "total_current_revenue",
                 (*MONTHS_AND_TOTAL, "accrued", "estimate", "not_accrued"),
             ),
-            40,
+            41,
             10,
         ),
         Suggestion(
@@ -687,7 +691,7 @@ SUGGESTED = {
                 "total_cash_receipts",
                 MONTHS_AND_TOTAL,
             ),
-            50,
+            51,
             0,
         ),
         Suggestion(
@@ -698,19 +702,19 @@ SUGGESTED = {
                 "total_cash_receipts",
                 MONTHS_AND_TOTAL,
             ),
-            49,
+            50,
             1,
         ),
     ],
     EXPENSE: [
-        Suggestion(adds("total_adds_m01_to_m12", "total", MONTH_COLUMNS), 50, 0),
+        Suggestion(adds("total_adds_m01_to_m12", "total", MONTH_COLUMNS), 51, 0),
         Suggestion(
             adds(
                 "estimate_adds_total_to_encumbrances",
                 "estimate",
                 ("total", "vouchers_payable", "encumbrances"),
             ),
-            50,
+            51,
             0,
         ),
         Suggestion(
@@ -720,7 +724,7 @@ SUGGESTED = {
                 "current_year_appropriation",
                 (*MONTHS_AND_TOTAL, "vouchers_payable", "encumbrances", "estimate"),
             ),
-            50,
+            51,
             0,
         ),
         Suggestion(
@@ -730,7 +734,7 @@ SUGGESTED = {
                 "total_disbursements",
                 MONTHS_AND_TOTAL,
             ),
-            50,
+            51,
             0,
         ),
         Suggestion(
@@ -741,7 +745,7 @@ SUGGESTED = {
                 "total_disbursements",
                 MONTHS_AND_TOTAL,
             ),
-            50,
+            51,
             0,
         ),
     ],
@@ -753,7 +757,7 @@ SUGGESTED = {
                 "closing_balance",
                 MONTH_COLUMNS,
             ),
-            50,
+            51,
             0,
         ),
         Suggestion(
@@ -764,7 +768,7 @@ SUGGESTED = {
                 "closing_balance",
                 MONTH_COLUMNS,
             ),
-            50,
+            51,
             0,
         ),
     ],
@@ -776,7 +780,7 @@ SUGGESTED = {
                 "total_operating_funds",
                 MONTH_COLUMNS,
             ),
-            50,
+            51,
             0,
         ),
         Suggestion(
@@ -786,7 +790,7 @@ SUGGESTED = {
                 "total_fund_equity",
                 MONTH_COLUMNS,
             ),
-            50,
+            51,
             0,
         ),
         Suggestion(
@@ -796,7 +800,7 @@ SUGGESTED = {
                 "total_capital_funds",
                 MONTH_COLUMNS,
             ),
-            50,
+            51,
             0,
         ),
         Suggestion(
@@ -807,7 +811,7 @@ SUGGESTED = {
                 "total_fund_equity",
                 MONTH_COLUMNS,
             ),
-            50,
+            51,
             0,
         ),
         Suggestion(
@@ -818,7 +822,7 @@ SUGGESTED = {
                 "total_fund_equity",
                 MONTH_COLUMNS,
             ),
-            50,
+            51,
             0,
         ),
     ],
@@ -893,8 +897,8 @@ def test_suggest_adds_no_check_and_check_all_never_calls_it(
     assert ids == {check.id for table in TABLES for check in before[table]} | {CLOSING_IS_GENERAL}
 
 
-def test_page_one_closing_is_page_two_general_in_every_month_of_the_50_editions() -> None:
-    for edition, each in checked_50().items():
+def test_page_one_closing_is_page_two_general_in_every_month_of_the_51_editions() -> None:
+    for edition, each in checked_51().items():
         results = [r for r in each.report.results if r.key.check_id == CLOSING_IS_GENERAL]
         assert [(r.key.table.name, r.key.row, r.key.column) for r in results] == [
             (LIFECYCLE, CLOSING, month) for month in MONTH_COLUMNS

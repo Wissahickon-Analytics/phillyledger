@@ -119,6 +119,7 @@ ERAS = """
 2025-12-31 modern no_mergers
 2026-03-31 modern no_mergers
 2026-06-30 modern no_mergers
+2026-09-30 modern no_mergers
 """
 COLUMNS = {
     "middle": (*MONTHS, "total", "accrued", "estimate"),
@@ -180,6 +181,7 @@ CUTOFFS = {
     "2025-12-31": "December 31, 2025",
     "2026-03-31": "March 31, 2026",
     "2026-06-30": "June 30, 2026",
+    "2026-09-30": "September 30, 2026",
 }
 CALENDAR = (
     "January",
@@ -228,6 +230,7 @@ BACKTICKS = {
     "2025-12-31": ("1.9 `", Decimal("1.9")),
     "2026-03-31": ("2.8 `", Decimal("2.8")),
     "2026-06-30": ("(1.7)`", Decimal("-1.7")),
+    "2026-09-30": ("2.1 `", Decimal("2.1")),
 }
 CREATED = datetime(2026, 12, 16, 12, 0, tzinfo=UTC)
 
@@ -298,7 +301,7 @@ def checked_of(
 
 
 @cache
-def checked_50() -> dict[str, CheckedEdition]:
+def checked_51() -> dict[str, CheckedEdition]:
     return checked_of([parsed_document(run.edition, table) for run in RUNS for table in TABLES])
 
 
@@ -327,7 +330,7 @@ def words_of(lines: tuple[Line, ...]) -> frozenset[Word]:
 
 
 def test_each_text_edition_parses_its_four_cash_tables_with_no_finding() -> None:
-    assert len(RUNS) == 50
+    assert len(RUNS) == 51
     rows = dict.fromkeys(TABLES, 0)
     for run in RUNS:
         for table in TABLES:
@@ -344,7 +347,7 @@ def test_each_text_edition_parses_its_four_cash_tables_with_no_finding() -> None
             expected = {(key, kind) for key, kind in declared if key not in optional}
             assert {(row.key, row.kind) for row in built.rows} == expected, (run.edition, table)
             rows[table] += len(built.rows)
-    assert rows == {REVENUE: 701, EXPENSE: 700, LIFECYCLE: 200, BALANCES: 642}
+    assert rows == {REVENUE: 715, EXPENSE: 714, LIFECYCLE: 204, BALANCES: 656}
 
 
 def eras_read() -> list[tuple[str, ...]]:
@@ -605,7 +608,7 @@ def fiscal_year_of(edition: str) -> int:
 def test_every_cash_month_is_actual_only_up_to_the_printed_cutoff() -> None:
     assert list(CUTOFFS) == [end_of(run.edition) for run in RUNS]
     kinds: dict[str, set[Kind]] = {}
-    for edition, checked in checked_50().items():
+    for edition, checked in checked_51().items():
         assert checked.gate.passed, edition
         rows = rows_of(checked)
         cutoff = cutoff_of(CUTOFFS[end_of(edition)])
@@ -683,7 +686,7 @@ def cells_of(rows: tuple[ReleaseRow, ...]) -> Counter[tuple[str, str, str]]:
 
 def test_the_release_rows_keep_the_printed_cutoff() -> None:
     notes = tuple(note for file in repo().records.files for note in file.notes)
-    rows = released(planned(checked_50(), notes))
+    rows = released(planned(checked_51(), notes))
     by_edition: dict[str, list[ReleaseRow]] = {}
     for row in rows:
         by_edition.setdefault(row.edition_id, []).append(row)
@@ -779,7 +782,7 @@ def cell_refs(cell: Cell) -> tuple[WordRef, ...]:
 
 def test_each_column_of_the_cash_tables_publishes_the_words_printed_over_it() -> None:
     july = {"31": 0, "July 31": 0}
-    for edition, checked in checked_50().items():
+    for edition, checked in checked_51().items():
         run = BY_EDITION[edition]
         published = {(row.table, row.column, row.caption_printed) for row in rows_of(checked)}
         expected = set()
@@ -791,7 +794,7 @@ def test_each_column_of_the_cash_tables_publishes_the_words_printed_over_it() ->
                 if name == "m01":
                     july[caption] += 1
         assert published == expected, edition
-    assert july == {"31": 0, "July 31": 200}
+    assert july == {"31": 0, "July 31": 204}
 
 
 def caption_of(table: Table, name: str) -> str:
@@ -851,7 +854,7 @@ def test_the_fy2009_budget_publishes_the_revised_printed_over_it_and_no_other() 
     assert caption == "Budget Revenues"
 
 
-def test_no_ink_is_lost_on_the_100_pages() -> None:
+def test_no_ink_is_lost_on_the_102_pages() -> None:
     words = 0
     shared = 0
     for run in RUNS:
@@ -888,7 +891,7 @@ def test_no_ink_is_lost_on_the_100_pages() -> None:
         built, cut = table_of(run.edition, BALANCES), cut_of(run.edition, BALANCES)
         assert misplaced((page_two,), cut, built, result.findings) == {}, run.edition
         words += len(page.words) + len(page_two.words)
-    assert (words, shared) == (44_585, 1_759)
+    assert (words, shared) == (45_489, 1_793)
 
 
 def test_the_backtick_beside_sales_tax_is_a_mark_and_never_a_digit() -> None:
@@ -926,11 +929,11 @@ def test_the_backtick_beside_sales_tax_is_a_mark_and_never_a_digit() -> None:
         )
         assert isinstance(result, Parsed), end
         assert values(result.tables[0]) == values(built), end
-    assert len(BACKTICKS) + 1 == 12
+    assert len(BACKTICKS) + 1 == 13
 
 
 def test_a_cash_value_under_the_floor_that_only_rounded_and_warn_checks_read_is_unpinned() -> None:
-    edition = RUNS[-1].edition
+    edition = edition_of("2026-06-30")
     general = RowKey.of(grid="balances", line="general")
     faint = swaps_of(table_of(edition, BALANCES), {(general, "m01"): ("2,026.5", 80.0)})
     doc = Document(versions()[edition].sha256, as_ocr(pages_of(BY_EDITION[edition]), faint))

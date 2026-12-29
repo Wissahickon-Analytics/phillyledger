@@ -48,7 +48,7 @@ FIRST = "2007-09-30"
 FOOTNOTE = re.compile(r"\(\d\) ")
 NOTICE = "NOTE: The material in this report is preliminary"
 DIGIT = re.compile(r"\d")
-# Each department and group label that the 152 grid pages print, without its footnote mark or
+# Each department and group label that the 154 grid pages print, without its footnote mark or
 # the page number in its margin, with the entity of its row. A label that names its entity in
 # some editions only is in SCOPED with them: the two seams (QPOS-Q12, decision 21), and Fleet
 # Management and Office of Arts and Culture with the names that replace them. A scan's OCR
@@ -266,7 +266,7 @@ def placed_refs(table: Table) -> set[WordRef]:
 
 
 def test_each_edition_parses() -> None:
-    assert (len(SCAN_RUNS), len(OLDER_RUNS), len(RUNS)) == (26, 30, 20)
+    assert (len(SCAN_RUNS), len(OLDER_RUNS), len(RUNS)) == (26, 30, 21)
     names = [column.name for column in COLUMNS]
     for run in ALL_RUNS:
         result = parsed(run.edition)
@@ -274,7 +274,7 @@ def test_each_edition_parses() -> None:
         assert [column.name for column in table.columns] == names, run.edition
         for page in cut_of(result).pages:
             assert [name for name, _ in page.binding.captions] == names, (run.edition, page.number)
-    assert sum(len(table_of(run.edition).rows) for run in RUNS) == 1174
+    assert sum(len(table_of(run.edition).rows) for run in RUNS) == 1237
     assert sum(len(table_of(run.edition).rows) for run in OLDER_RUNS) == 1846
     assert sum(len(table_of(run.edition).rows) for run in SCAN_RUNS) == 1628
 
@@ -291,8 +291,8 @@ def test_no_ink_is_lost_on_any_grid_page() -> None:
             grid = document(run, run.grid).pages
             assert misplaced(grid, cut, table, result.findings) == {}, run.edition
             held += grid
-    assert (len(pages["scans"]), len(pages["older"]), len(pages["newer"])) == (52, 60, 40)
-    assert sum(len(page.words) for page in pages["newer"]) == 18541
+    assert (len(pages["scans"]), len(pages["older"]), len(pages["newer"])) == (52, 60, 42)
+    assert sum(len(page.words) for page in pages["newer"]) == 19517
     assert sum(len(page.words) for page in pages["older"]) == 29004
     assert sum(len(page.words) for page in pages["scans"]) == 24907
 
@@ -462,7 +462,7 @@ def test_each_department_label_is_a_registry_label() -> None:
         assert kinds <= {RowKind.BREAKDOWN, RowKind.TOTAL}, run.edition
     assert resolved == {
         "scans": 1628 - 26 - 6 * 26,
-        "newer": 1174 - 20 - 6 * 20,
+        "newer": 1237 - 21 - 6 * 21,
         "older": 1846 - 30 - 6 * 30,
     }
     assert printed == {*PRINTED_ENTITIES.items(), *((label, e) for label, e, _ in SCOPED)}
@@ -756,7 +756,7 @@ def test_a_commentary_page_is_reported_and_not_parsed() -> None:
         words = {word.ref for word in fixture_page(stem(run.edition, run.commentary)).words}
         assert not words & placed_refs(table), run.edition
         reported += 1
-    assert reported == 16
+    assert reported == 17
 
 
 def test_both_margin_digits_are_the_prefix_of_their_row_through_2023_03_31() -> None:
@@ -805,7 +805,7 @@ def test_every_cell_is_a_count_and_the_one_in_parentheses_of_2025_06_30_is_minus
         cells += [
             (name, cell) for row in table.rows for name, cell in zip(names, row.cells, strict=True)
         ]
-    assert len(cells) == 11740
+    assert len(cells) == 12370
     assert all(isinstance(cell, Amount) for _, cell in cells)
     negatives = [name for name, cell in cells if isinstance(cell, Amount) and cell.printed < 0]
     assert negatives == ["over_under"] * 47

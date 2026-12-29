@@ -31,7 +31,7 @@ from tests.test_panel_reads import (
     unread_checked,
     with_records,
 )
-from tests.test_positions_checks import checked_80
+from tests.test_positions_checks import checked_81
 from tests.test_positions_release_plan import (
     BLANK_NOTE,
     CORRECTED_NOTE,
@@ -53,6 +53,7 @@ from tests.test_qcmr_names import (
     panel,
     repo,
     scale_of,
+    to_fy2026,
 )
 from tests.test_registry_data import REPO
 
@@ -104,7 +105,7 @@ def rows_files(release: ReleasePlanned, dataset: str) -> tuple[tuple[ReleaseRow,
 def corpus(qcmr: Iterable[CheckedEdition]) -> tuple[CheckedEdition, ...]:
     fy2007 = (each for each in checked_fy2007() if each.dataset != P1)
     books = (*bib_texts().values(), *bib_scans().values())
-    return (*checked_80().values(), *books, *fy2007, *qcmr)
+    return (*checked_81().values(), *books, *fy2007, *qcmr)
 
 
 def previous_rows() -> tuple[ReleaseRow, ...]:
@@ -185,18 +186,20 @@ def held_release() -> ReleasePlanned:
 def test_every_edition_of_every_dataset_releases() -> None:
     checked = held_corpus()
     every = {(each.dataset, each.version.edition.id()) for each in check_all([], repo())}
-    assert len(every) == 339
+    assert len(every) == 343
     assert sorted(gates(checked)) == sorted(every)
     assert Counter(d for (d, _), passes in gates(checked).items() if passes) == {
-        P1: 76,
+        P1: 77,
         BIB: 19,
-        CASH: 78,
-        OBLIGATIONS: 77,
-        PERSONAL_SERVICES: 78,
+        CASH: 79,
+        OBLIGATIONS: 78,
+        PERSONAL_SERVICES: 79,
     }
     release = held_release()
     assert_each_passing_gate_releases_and_the_others_are_left_out(checked, release, HELD)
-    assert_the_published_datasets_keep_their_files_and_the_new_ones_are_added(release)
+    assert_the_published_datasets_keep_their_files_and_the_new_ones_are_added(
+        planned_on_2026_12_15(to_fy2026(checked))
+    )
 
 
 NO_WORD_NOTE = (
@@ -262,14 +265,16 @@ def test_the_notes_of_every_dataset_count_its_rows_in_the_new_words() -> None:
 def test_every_edition_of_the_fixtures_releases_but_the_held_gates() -> None:
     checked = corpus(fixture_checked())
     assert Counter(d for (d, _), passes in gates(checked).items() if passes) == {
-        P1: 76,
+        P1: 77,
         BIB: 19,
-        CASH: 78,
-        OBLIGATIONS: 77,
-        PERSONAL_SERVICES: 16,
+        CASH: 79,
+        OBLIGATIONS: 78,
+        PERSONAL_SERVICES: 17,
     }
     assert_each_passing_gate_releases_and_the_others_are_left_out(checked, fixture_release(), HELD)
-    assert_the_published_datasets_keep_their_files_and_the_new_ones_are_added(fixture_release())
+    assert_the_published_datasets_keep_their_files_and_the_new_ones_are_added(
+        planned_on_2026_12_15(to_fy2026(checked))
+    )
 
 
 def counts_of_the_page() -> dict[tuple[str, str], tuple[int, ...]]:

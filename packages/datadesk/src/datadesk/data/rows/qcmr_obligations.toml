@@ -1,5 +1,5 @@
-# The rows of QCMR Table O-2, General Fund obligations by department, in FY2008 Q1 to FY2026 Q4:
-# the 26 scans of FY2008 Q1 to FY2014 Q2, then the 50 text editions.
+# The rows of QCMR Table O-2, General Fund obligations by department, in FY2008 Q1 to FY2027 Q1:
+# the 26 scans of FY2008 Q1 to FY2014 Q2, then the 51 text editions.
 # A row that names an entity carries no labels: the registry spells it (design section 7.2).
 # A row that some editions do not print has periods for the editions that do. A period starts
 # on the first day of the first quarter that prints the row, and ends on the last day of the
@@ -393,6 +393,7 @@ until = "2017-09-30"
 
 [[row]]
 entity = "phl_dept_mayors_office_scholarships"
+until = "2026-06-30"
 
 [[row]]
 entity = "phl_dept_mural_arts_program"
@@ -696,14 +697,17 @@ until = "2025-06-30"
 [[row]]
 entity = "phl_managing_director_citizens_police_oversight_commission"
 since = "2022-07-01"
+until = "2026-06-30"
 
 [[row]]
 entity = "phl_managing_director_clean_and_green"
 since = "2024-07-01"
+until = "2026-06-30"
 
 [[row]]
 entity = "phl_managing_director_public_safety"
 since = "2024-07-01"
+until = "2026-06-30"
 
 # Provisions of the total that FY2013 Q1 to Q3 print below the departments, with no prior year
 # or year to date value (QOBL-Q52). The IAFF label runs on as "Award under appeal" over the four
@@ -730,8 +734,10 @@ until = "2013-03-31"
 [[row]]
 key = "line=unassigned"
 labels = ["Unassigned"]
-since = "2025-07-01"
-until = "2025-12-31"
+periods = [
+  ["2025-07-01", "2025-12-31"],
+  ["2026-07-01", ""],
+]
 
 [[row]]
 key = "line=total_general_fund"

@@ -12,6 +12,7 @@ from packages.datadesk.tests.fixtures.o3 import (
     CANARY_RUN,
     HELD_SCAN_RUN,
     RUNS,
+    RUNS_TO_FY2026,
     SCAN_RUNS,
     O3Run,
     O3ScanRun,
@@ -105,6 +106,7 @@ LAST_ACTUAL = {
     "2023-03-31": "FY 22 Actual",
     "2025-06-30": "FY 24 Year End Actual",
     "2026-03-31": "FY 25 Actual",
+    "2026-09-30": "FY 26 Unaudited Actual **",
 }
 BUDGT = ("2014-09-30", "2016-09-30")
 O3_LINES_AT_S8C = "7fa5d36673b7bf45705c20119d56a4134c3e89da0dab9c5fd4b83294d2d3bc6f"
@@ -223,8 +225,8 @@ def checked_fixtures() -> dict[str, CheckedEdition]:
 
 
 def test_each_fixture_edition_gives_its_blocks_from_its_pages_with_no_finding() -> None:
-    assert len(RUNS) == 9
-    assert sum(len(run.pages) for run in RUNS) == 92
+    assert len(RUNS) == 10
+    assert sum(len(run.pages) for run in RUNS) == 101
     for run in RUNS:
         result = parsed(run.edition)
         assert isinstance(result, Parsed), f"{run.edition}: {result}"
@@ -235,7 +237,7 @@ def test_each_fixture_edition_gives_its_blocks_from_its_pages_with_no_finding() 
         declared = declared_rows(TABLE, run.edition)
         assert declared is not None
         assert {(row.key, row.kind) for row in table.rows} == set(declared), run.edition
-    assert sum(run.rows for run in RUNS) == 2_252
+    assert sum(run.rows for run in RUNS) == 2_496
 
 
 def test_the_canary_s_fy2026_q4_gives_the_blocks_of_the_year_end_form_with_no_finding() -> None:
@@ -381,7 +383,7 @@ def test_each_column_of_table_o3_publishes_the_words_printed_over_it() -> None:
         assert published == {(name, printed[name]) for name in FORMS[run.era]}, run.edition
 
 
-def test_no_ink_is_lost_on_the_92_pages() -> None:
+def test_no_ink_is_lost_on_the_101_pages() -> None:
     words = 0
     for run in RUNS:
         result = parsed(run.edition)
@@ -389,7 +391,7 @@ def test_no_ink_is_lost_on_the_92_pages() -> None:
         pages = pages_of(run)
         assert misplaced(pages, cut_of(run.edition), table_of(run.edition), result.findings) == {}
         words += sum(len(page.words) for page in pages)
-    assert words == 33_456
+    assert words == 37_324
 
 
 def test_a_note_never_becomes_a_heading() -> None:
@@ -440,9 +442,9 @@ def test_a_block_whose_heading_is_taken_away_stops_its_edition() -> None:
     assert not checked.gate.passed
 
 
-def test_the_word_fixtures_of_table_o3_are_the_92_pages_of_its_nine_runs() -> None:
+def test_the_word_fixtures_of_table_o3_are_the_101_pages_of_its_ten_runs() -> None:
     names = sorted(stem(run.edition, page) for run in RUNS for page in run.pages)
-    assert len(names) == 92
+    assert len(names) == 101
     for run in RUNS:
         for number, page in zip(run.pages, pages_of(run), strict=True):
             name = stem(run.edition, number)
@@ -452,6 +454,11 @@ def test_the_word_fixtures_of_table_o3_are_the_92_pages_of_its_nine_runs() -> No
             assert page.source.kind is SourceKind.TEXT_LAYER, name
             band = " ".join(line.text for line in group_lines(page)[:2])
             assert "TABLE O-3" in band, name
+
+
+def test_the_lines_of_the_92_pages_of_the_nine_runs_to_fy2026_are_what_they_were() -> None:
+    names = sorted(stem(run.edition, page) for run in RUNS_TO_FY2026 for page in run.pages)
+    assert (len(RUNS_TO_FY2026), len(names)) == (9, 92)
     lines = [
         [name, [[*(w.ref.index for w in line.words)] for line in group_lines(fixture_page(name))]]
         for name in names
@@ -512,8 +519,8 @@ def test_the_columns_of_table_o3_have_one_description_each_on_every_row() -> Non
                 assert {(spec.unit, spec.basis, spec.scale) for spec in cells} == {(*unit, 1)}, key
             seen[era.name] += 1
     assert seen == {
-        "in_year": 3 * 80,
-        "year_end": 3 * 61,
+        "in_year": 3 * 81,
+        "year_end": 3 * 62,
         "in_year_qualified": 3 * 10,
         "year_end_qualified": 3 * 9,
     }
@@ -588,7 +595,7 @@ def test_the_warn_sum_of_a_departments_sub_blocks_pins_no_o3_value() -> None:
     assert unpinned(unpinned_values([document], report)) == []
 
 
-def test_the_pinned_rule_leaves_every_cell_of_the_nine_text_editions_as_it_was() -> None:
+def test_the_pinned_rule_leaves_every_cell_of_the_ten_text_editions_as_it_was() -> None:
     for run in RUNS:
         pages = pages_of(run)
         assert {word.confidence for page in pages for word in page.words} == {None}, run.edition
@@ -724,7 +731,7 @@ def without_edition_labels(row: RowSource) -> RowSource:
 
 def test_hith_binds_its_heading_in_the_18_scans_whose_words_print_it_and_no_other() -> None:
     qcmr = [name for name, version in versions().items() if version.edition.series == "qcmr"]
-    assert len(qcmr) == 80
+    assert len(qcmr) == 81
     binding = {
         name.split(":")[1]
         for name in qcmr
@@ -1124,7 +1131,7 @@ def test_each_ocr_spelling_of_a_metric_is_dated_by_the_scans_that_print_it() -> 
 def test_each_edition_alias_of_table_o3_binds_in_the_editions_it_names_alone() -> None:
     assert edition_aliases() == PRINTED_ALIASES | OCR_ALIASES
     qcmr = [name for name, version in versions().items() if version.edition.series == "qcmr"]
-    assert len(qcmr) == 80
+    assert len(qcmr) == 81
     schemas = {name: context(name).schema(TABLE) for name in qcmr}
     runs = (*RUNS, *SCAN_RUNS)
     printed = {run.edition: printed_lines(pages_of(run)) for run in runs} | {

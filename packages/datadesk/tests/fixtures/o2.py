@@ -9,7 +9,7 @@ class O2Run:
     era: str
 
 
-RUNS = (
+RUNS_TO_FY2026 = (
     O2Run("qcmr:2014-03-31:none", (26, 27), 95, "nine"),
     O2Run("qcmr:2014-06-30:none", (26, 27), 95, "year_end"),
     O2Run("qcmr:2014-09-30:none", (26, 27), 96, "nine"),
@@ -61,3 +61,4 @@ RUNS = (
     O2Run("qcmr:2026-03-31:none", (21, 22, 23), 91, "nine"),
     O2Run("qcmr:2026-06-30:none", (21, 22), 91, "year_end"),
 )
+RUNS = (*RUNS_TO_FY2026, O2Run("qcmr:2026-09-30:none", (20, 21, 22), 88, "nine"))

@@ -9,7 +9,15 @@ from hashlib import sha256
 
 import pytest
 from packages.datadesk.tests.core.editions import checked_of
-from packages.datadesk.tests.fixtures.p1 import ALL_RUNS, OLDER_RUNS, RUNS, SCAN_RUNS, TEXT_RUNS
+from packages.datadesk.tests.fixtures.p1 import (
+    ALL_RUNS,
+    ALL_RUNS_TO_FY2026,
+    OLDER_RUNS,
+    RUNS,
+    RUNS_TO_FY2026,
+    SCAN_RUNS,
+    TEXT_RUNS,
+)
 from tests.test_archive_inventory import SCAN_PAGES, p1_pages
 from tests.test_fy2007_pages import FY2007, read_as_the_run_does
 from tests.test_fy2007_pages import PAGES as PAGES_OF_2006
@@ -80,7 +88,7 @@ ROW_CHECKS = (
 )
 CellAt = tuple[TableId, RowKey, str]
 Instance = tuple[CellAt, tuple[CellAt, ...]]
-FIRST, LAST = RUNS[0].edition, RUNS[-1].edition
+FIRST, LAST = RUNS_TO_FY2026[0].edition, RUNS_TO_FY2026[-1].edition
 SEPTEMBER_2022, DECEMBER_2022 = "qcmr:2022-09-30:none", "qcmr:2022-12-31:none"
 FINANCE = RowKey.of(dept="phl_dept_finance")
 
@@ -168,7 +176,7 @@ def test_each_positions_check_evaluates_in_every_edition() -> None:
                 else:
                     assert result.outcome is Outcome.PASS, (run.edition, cell, result)
         evaluated["newer" if run in RUNS else "older"] += len(report.results)
-    assert evaluated == {"newer": 4 * 1_174 + 600 + 180, "older": 4 * 1_846 + 900 + 270}
+    assert evaluated == {"newer": 4 * 1_237 + 630 + 189, "older": 4 * 1_846 + 900 + 270}
 
 
 @cache
@@ -227,7 +235,7 @@ def blanked(table: Table, column: str) -> Table:
     return replace(table, rows=rows)
 
 
-def test_the_gate_passes_for_each_of_the_20_editions() -> None:
+def test_the_gate_passes_for_each_of_the_21_editions() -> None:
     checked = checked_of([parsed_document(run.edition) for run in RUNS], repo())
     assert [each.version.edition.id() for each in checked] == [run.edition for run in RUNS]
     for each in checked:
@@ -423,9 +431,16 @@ def test_every_record_of_the_scans_is_used_and_the_gates_of_all_26_scans_pass() 
 
 
 @cache
-def checked_80() -> dict[str, CheckedEdition]:
+def checked_81() -> dict[str, CheckedEdition]:
     checked = check_all([parsed_document(run.edition) for run in ALL_RUNS], repo())
     return {each.version.edition.id(): each for each in checked if each.dataset == "qcmr_positions"}
+
+
+EDITIONS_TO_FY2026 = (*FY2007, *(run.edition for run in ALL_RUNS_TO_FY2026))
+
+
+def checked_80() -> dict[str, CheckedEdition]:
+    return {edition: checked_81()[edition] for edition in EDITIONS_TO_FY2026}
 
 
 def printed(operand: Operand) -> str:
@@ -496,7 +511,7 @@ def parts_of(failure: Result) -> tuple[str, ...] | tuple[int, str]:
 
 
 def test_ten_known_residual_cells_reproduce_and_two_of_fy2008_q2_are_named_as_misreads() -> None:
-    checked = checked_80()
+    checked = checked_81()
     for (edition, column, page), expected in TEN.items():
         each = checked[edition]
         covered = dict(each.gate.covered)
@@ -920,7 +935,7 @@ def reads_of(edition: CheckedEdition, row: RowKey, column: str) -> list[Result]:
 
 
 def test_a_corrected_part_of_a_covered_fail_passes_its_gate() -> None:
-    edition = checked_80()[FY2008_Q2]
+    edition = checked_81()[FY2008_Q2]
     assert edition.gate.passed, render_text(edition.report, edition.gate)
     covered = dict(edition.gate.covered)
     table = table_in(edition.parsed[0])
@@ -1058,7 +1073,7 @@ PASSING = {
 def test_the_ten_corrections_of_fy2008_q2_are_each_read_by_a_passing_check_and_are_the_total_of_no_failure() -> (  # noqa: E501
     None
 ):
-    edition = checked_80()[FY2008_Q2]
+    edition = checked_81()[FY2008_Q2]
     table = table_in(edition.parsed[0])
     columns = [column.name for column in table.columns]
     corrected = {
@@ -1142,7 +1157,7 @@ def test_the_forty_cells_of_fy2008_q2_take_the_values_of_the_plan() -> None:
     (file,) = [file for file in repo().records.files if file.stem == Q2_STEM]
     p1 = [record for record in file.readings if record.table == TABLE]
     records = {record.id: record for record in p1}
-    table = table_in(checked_80()[FY2008_Q2].parsed[0])
+    table = table_in(checked_81()[FY2008_Q2].parsed[0])
     columns = [column.name for column in table.columns]
     lines = [(row, *cell) for row, cells in FORTY.items() for cell in cells]
     assert (len(lines), sum(line[-1] == "correction" for line in lines)) == (40, 7)
@@ -1214,7 +1229,7 @@ def cell_of(edition: CheckedEdition, row: RowKey, column: str) -> tuple[int, Cel
 
 
 def test_each_reason_of_the_forty_spells_a_passing_sum_or_the_three_other_reports() -> None:
-    checked = checked_80()
+    checked = checked_81()
     edition = checked[FY2008_Q2]
     (file,) = [file for file in repo().records.files if file.stem == Q2_STEM]
     reasons = {record.id: record.reason for record in file.readings}
@@ -1236,7 +1251,7 @@ def test_each_reason_of_the_forty_spells_a_passing_sum_or_the_three_other_report
 
 
 def test_the_four_reports_of_fy2008_agree_in_each_prior_year_and_adopted_cell_they_share() -> None:
-    checked = checked_80()
+    checked = checked_81()
     tables = [table_in(checked[edition].parsed[0]) for edition in FY2008]
     rows = set.intersection(*({row.key for row in table.rows} for table in tables))
     columns = [
@@ -1295,7 +1310,7 @@ def test_the_rest_of_the_records_file_of_fy2008_q2_is_as_it_was() -> None:
 
 
 def test_fy2008_q2_passes_its_gate_with_its_four_failures_acknowledged() -> None:
-    edition = checked_80()[FY2008_Q2]
+    edition = checked_81()[FY2008_Q2]
     assert edition.gate.passed, render_text(edition.report, edition.gate)
     held = {
         (str(result.key.row), result.key.check_id): (
@@ -1348,9 +1363,9 @@ def test_fy2008_q2_passes_its_gate_with_its_four_failures_acknowledged() -> None
 
 
 def test_the_gates_of_all_editions_but_the_four_of_fy2007_pass() -> None:
-    checked = checked_80()
+    checked = checked_81()
     assert list(checked) == [*FY2007, *sorted(run.edition for run in ALL_RUNS)]
-    assert len(checked) == 80
+    assert len(checked) == 81
     assert [e for e, each in checked.items() if not each.gate.passed] == list(FY2007)
 
 

@@ -30,9 +30,10 @@ from tests.test_fy2007_pages import (
     read_as_the_run_does,
 )
 from tests.test_held_reports import EVERY as HELD_SPAN
-from tests.test_held_reports import held_o3_scans, held_reports
+from tests.test_held_reports import held_o3_scans, held_reports, text_words
 from tests.test_obligations_checks import parsed_document as o2_document
 from tests.test_obligations_checks import scan_document as o2_scan_document
+from tests.test_positions_checks import EDITIONS_TO_FY2026
 from tests.test_positions_names import ARCHIVE, MANIFEST_SHA256, OLD_RELEASE, unique
 from tests.test_positions_release import measures_of
 from tests.test_qcmr_cash import SCAN_BY_EDITION, context, job
@@ -1489,7 +1490,7 @@ def subtotal_problems(
 
 
 O3_FIXTURES = frozenset(run.edition for run in (*O3_RUNS, *O3_SCAN_RUNS, O3_HELD_SCAN_RUN))
-O3_COMPARED = O3_FIXTURES | PAGES.keys()
+O3_COMPARED = (O3_FIXTURES | PAGES.keys()) & set(EDITIONS_TO_FY2026)
 DATASETS = frozenset(DATASET_OF.values())
 FY2007_Q3 = "qcmr:2007-03-31:none"
 FY2008_Q1, FY2008_Q2 = "qcmr:2007-09-30:none", "qcmr:2007-12-31:none"
@@ -1562,6 +1563,14 @@ def gated(documents: Sequence[ParsedDocument]) -> tuple[CheckedEdition, ...]:
 @cache
 def fixture_checked() -> tuple[CheckedEdition, ...]:
     return gated(fixture_documents())
+
+
+def to_fy2026(checked: Iterable[CheckedEdition]) -> tuple[CheckedEdition, ...]:
+    return tuple(
+        each
+        for each in checked
+        if each.version.edition.series != "qcmr" or each.version.edition.id() in EDITIONS_TO_FY2026
+    )
 
 
 def checked_of_2006(dataset: str) -> tuple[CheckedEdition, ...]:
@@ -1714,7 +1723,7 @@ def unclaimed_prior_years(
 
 
 def coverage(o3: frozenset[str]) -> dict[str, frozenset[str]]:
-    every = frozenset(version.edition.id() for version in versions().values())
+    every = frozenset(EDITIONS_TO_FY2026)
     return {table: o3 if table == PERSONAL_SERVICES else every for table in TABLES}
 
 
@@ -1731,8 +1740,8 @@ class Sides:
 @cache
 def fixture_sides() -> Sides:
     of_2006 = [each for dataset in sorted(DATASETS) for each in checked_of_2006(dataset)]
-    checked = (*fixture_checked(), *of_2006)
-    parsed = parsed_side((*fixture_documents(), *documents_of(of_2006)), notes())
+    checked = (*to_fy2026(fixture_checked()), *of_2006)
+    parsed = parsed_side(documents_of(checked), notes())
     released = released_side(released_rows(checked))
     return Sides(
         {key: cell for key, cell in old_side().items() if in_fixtures(key)},
@@ -2464,7 +2473,7 @@ def held_o3() -> tuple[ParsedDocument, ...]:
     documents = []
     for name, version, path in reports:
         job = ParseJob(version.sha256, PERSONAL_SERVICES, ())
-        doc = scans.get(name) or reader.words(path.read_bytes(), version.sha256, ())
+        doc = scans.get(name) or text_words(reader, version, path)
         documents.append(run_parse_job(job, doc, parse_context(job, repo())))
     return tuple(documents)
 
@@ -2477,10 +2486,10 @@ def held_o3_checked() -> tuple[CheckedEdition, ...]:
 @pytest.mark.enable_socket
 def test_every_held_edition_of_table_o3_matches_the_old_release() -> None:
     of_2006 = checked_of_2006(PERSONAL_SERVICES)
-    documents = (*held_o3(), *documents_of(of_2006))
-    checked = (*held_o3_checked(), *of_2006)
+    checked = (*to_fy2026(held_o3_checked()), *of_2006)
+    documents = documents_of(checked)
     blocked = blocked_of(checked)
-    every = frozenset(version.edition.id() for version in versions().values())
+    every = frozenset(EDITIONS_TO_FY2026)
     parsed = parsed_side(documents, notes())
     held_to_the_old_release(
         {key: cell for key, cell in old_side().items() if key[0] == PERSONAL_SERVICES},

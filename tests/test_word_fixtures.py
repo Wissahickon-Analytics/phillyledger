@@ -42,6 +42,8 @@ READ_AT_ROTATION_0 = ("2014-03-31", "2015-09-30"), ("2020-03-31", "2020-06-30")
 # The records of S7-D turn FY2008 Q1 and Q2 by 0, and the frame of FY2011 Q2 is its /Rotate 270
 # plus a quarter turn (docs/deviations/step-07.md, "A record's turn"). So these three draw in 0.
 SCANS_AT_ROTATION_0 = (("2007-09-30", "2007-12-31"), ("2010-12-31", "2010-12-31"))
+# Its commentary page is the first with a /Rotate of 90.
+SEPTEMBER_2026 = "qcmr:2026-09-30:none"
 TITLE = ["TABLE", "P-1", "QUARTERLY", "CITY", "MANAGERS", "REPORT"]
 
 
@@ -89,7 +91,11 @@ def within(edition: str, spans: tuple[tuple[str, str], ...]) -> bool:
 
 
 def p1_pages() -> list[tuple[str, int, int]]:
-    commentary = [(run.edition, run.commentary, 0) for run in RUNS if run.commentary is not None]
+    commentary = [
+        (run.edition, run.commentary, 90 if run.edition == SEPTEMBER_2026 else 0)
+        for run in RUNS
+        if run.commentary is not None
+    ]
     grid = [(run.edition, page, 90) for run in RUNS for page in run.grid]
     return commentary + grid
 
@@ -147,7 +153,7 @@ def test_each_word_fixture_regenerates_byte_identical(tmp_path: Path) -> None:
 def test_each_word_fixture_is_the_text_render_fixture_writes_of_its_page() -> None:
     held = {series: held_fixtures(series) for series in ("qcmr", "bib")}
     assert {series: len(names) for series, names in held.items()} == {
-        "qcmr": 168 + 103 + 92 + 7 + 100 + 104 + 65 + 36,
+        "qcmr": 171 + 106 + 101 + 7 + 102 + 104 + 65 + 36,
         "bib": 146,
     }
     assert sum(map(len, held.values())) == len(list(FIXTURES.glob("*.py")))
@@ -204,24 +210,24 @@ def table_fixtures() -> set[str]:
     return o2_fixtures() | o3_fixtures() | cash_fixtures() | scans
 
 
-def test_the_word_fixtures_are_the_p1_pages_of_the_50_text_runs_and_the_26_scans() -> None:
+def test_the_word_fixtures_are_the_p1_pages_of_the_51_text_runs_and_the_26_scans() -> None:
     pages = [*older_grid_pages(), *p1_pages(), *scan_pages()]
-    assert (len(TEXT_RUNS), len(SCAN_RUNS)) == (50, 26)
+    assert (len(TEXT_RUNS), len(SCAN_RUNS)) == (51, 26)
     p1 = sorted(f"{stem(edition, page)}.py" for edition, page, _ in pages)
     assert p1 == sorted(set(held_fixtures("qcmr")) - table_fixtures())
-    assert len(set(held_text_fixtures()) - table_fixtures()) == 116
+    assert len(set(held_text_fixtures()) - table_fixtures()) == 119
 
 
-def test_the_other_qcmr_word_fixtures_are_the_103_pages_of_table_o2() -> None:
-    assert len(o2_fixtures()) == 103
+def test_the_other_qcmr_word_fixtures_are_the_106_pages_of_table_o2() -> None:
+    assert len(o2_fixtures()) == 106
     assert o2_fixtures() <= set(held_text_fixtures())
     for name in o2_fixtures():
         module = fixture(name.removesuffix(".py"))
         assert module.PAGE.source.kind is SourceKind.TEXT_LAYER, name
 
 
-def test_the_qcmr_word_fixtures_of_table_o3_are_its_99_text_pages() -> None:
-    assert len(o3_fixtures()) == 92 + 7
+def test_the_qcmr_word_fixtures_of_table_o3_are_its_108_text_pages() -> None:
+    assert len(o3_fixtures()) == 101 + 7
     assert o3_fixtures() <= set(held_text_fixtures())
     assert not o3_fixtures() & o2_fixtures()
     for name in o3_fixtures():
@@ -229,8 +235,8 @@ def test_the_qcmr_word_fixtures_of_table_o3_are_its_99_text_pages() -> None:
         assert module.PAGE.source.kind is SourceKind.TEXT_LAYER, name
 
 
-def test_the_qcmr_word_fixtures_of_the_cash_pages_are_the_100_pages_of_its_50_text_runs() -> None:
-    assert (len(CASH_RUNS), len(cash_fixtures())) == (50, 100)
+def test_the_qcmr_word_fixtures_of_the_cash_pages_are_the_102_pages_of_its_51_text_runs() -> None:
+    assert (len(CASH_RUNS), len(cash_fixtures())) == (51, 102)
     assert cash_fixtures() <= set(held_text_fixtures())
     assert not cash_fixtures() & (o2_fixtures() | o3_fixtures())
     index = parse_index((REPO / INDEX_PATH).read_text(encoding="utf-8"))
@@ -243,9 +249,9 @@ def test_the_qcmr_word_fixtures_of_the_cash_pages_are_the_100_pages_of_its_50_te
             assert {"CASH", "FLOW", "PROJECTIONS"} <= {word.text for word in module.PAGE.words}
 
 
-def test_each_p1_page_of_the_20_runs_has_a_fixture_of_its_indexed_sha() -> None:
+def test_each_p1_page_of_the_21_runs_has_a_fixture_of_its_indexed_sha() -> None:
     pages = p1_pages()
-    assert (len(pages), sum(rotation == 90 for _, _, rotation in pages)) == (56, 40)
+    assert (len(pages), sum(rotation == 90 for _, _, rotation in pages)) == (59, 43)
     assert_each_page_has_a_fixture_of_its_indexed_sha(pages)
 
 
@@ -308,6 +314,27 @@ def test_no_word_of_the_p1_pages_holds_a_font_code() -> None:
     for edition, page, _ in [*older_grid_pages(), *p1_pages()]:
         words = fixture(stem(edition, page)).PAGE.words
         assert [word.text for word in words if "(cid:" in word.text] == [], stem(edition, page)
+
+
+def test_no_word_of_the_fixtures_of_september_2026_holds_a_font_code() -> None:
+    pages = {
+        page
+        for run in (*O2_RUNS, *O3_RUNS, *CASH_RUNS)
+        if run.edition == SEPTEMBER_2026
+        for page in run.pages
+    } | {page for edition, page, _ in p1_pages() if edition == SEPTEMBER_2026}
+    assert pages == {*range(20, 32), 34, 35, 36, 86, 87}
+    held = {name for name in held_text_fixtures() if name.startswith("qcmr_2026_09_30_")}
+    assert held == {f"{stem(SEPTEMBER_2026, page)}.py" for page in pages}
+    coded = {
+        page: [
+            word.text
+            for word in fixture(stem(SEPTEMBER_2026, page)).PAGE.words
+            if "(cid:" in word.text
+        ]
+        for page in pages
+    }
+    assert coded == {page: [] for page in pages}
 
 
 def test_the_qcmr_word_fixtures_of_the_26_scans_are_their_104_cash_and_o2_pages() -> None:

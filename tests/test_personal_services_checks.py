@@ -787,11 +787,11 @@ def fixture_results() -> dict[str, tuple[Result, ...]]:
 
 def test_the_citywide_rows_are_the_exact_sums_of_the_departments() -> None:
     forms = fixture_forms()
-    assert len(forms) == 13
+    assert len(forms) == 14
     found = outcomes(list(forms), fixture_results(), "departments_add_up")
     assert found == citywide_sums(forms)
     assert Counter(outcome for outcome, _ in found.values()) == {
-        Outcome.PASS: 383,
+        Outcome.PASS: 416,
         Outcome.FAIL: 17,
         Outcome.MISSING_OPERAND: 2,
     }
@@ -819,7 +819,7 @@ def test_each_printed_difference_holds_but_in_the_cells_of_fact_21() -> None:
     }
     assert failed == {each for each in DIFFERENCE_FAILURES if each[0] in editions}
     assert Counter(outcome for outcome, _ in found.values()) == {
-        Outcome.PASS: 4_674,
+        Outcome.PASS: 5_223,
         Outcome.FAIL: 18,
     }
 
@@ -908,7 +908,7 @@ def test_a_parent_that_misses_its_sub_blocks_warns_and_stops_nothing() -> None:
         gaps = gaps_of(table_of(edition), results[edition])
         assert gaps == SCAN_GAPS.get(edition, (0, 0, 0)), edition
     assert Counter(outcome for outcome, _ in found.values()) == {
-        Outcome.PASS: 1_180,
+        Outcome.PASS: 1_279,
         Outcome.FAIL: 20,
         Outcome.MISSING_OPERAND: 6,
     }

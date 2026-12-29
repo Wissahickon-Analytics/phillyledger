@@ -12,7 +12,7 @@ class O3Run:
 # Shape 2 of docs/plans/step-08.md: the six editions of fact 21, then FY2023 Q3 for the first
 # sub-blocks of the Managing Director, FY2025 Q4 for the modern year-end form and the names of
 # FY2025, and FY2026 Q3 for a note line with no mark and the sub-blocks of Public Safety.
-RUNS = (
+RUNS_TO_FY2026 = (
     O3Run("qcmr:2014-06-30:none", tuple(range(28, 43)), 280, "year_end"),
     O3Run("qcmr:2014-09-30:none", tuple(range(28, 40)), 280, "in_year"),
     O3Run("qcmr:2016-09-30:none", tuple(range(26, 38)), 284, "in_year"),
@@ -22,6 +22,10 @@ RUNS = (
     O3Run("qcmr:2023-03-31:none", tuple(range(23, 31)), 216, "in_year"),
     O3Run("qcmr:2025-06-30:none", tuple(range(22, 28)), 220, "year_end"),
     O3Run("qcmr:2026-03-31:none", tuple(range(24, 33)), 244, "in_year"),
+)
+RUNS = (
+    *RUNS_TO_FY2026,
+    O3Run("qcmr:2026-09-30:none", tuple(range(23, 32)), 244, "in_year"),
 )
 # S8-J: the canary's second edition, FY2026 Q4, so that it serves Table O-3 of both. Its pages
 # stay out of RUNS, whose counts the suites of S8-C pin.
