@@ -95,6 +95,7 @@ FY2021 = tuple(
 )
 JUNE_2023, JUNE_2024, LAST = "qcmr:2023-06-30:none", FY2024[-1], FY2026[-1]
 JUNE_2019, SEPTEMBER_2021 = "qcmr:2019-06-30:none", "qcmr:2021-09-30:none"
+SEPTEMBER_2026 = "qcmr:2026-09-30:none"
 SCHOOLS = str(RowKey.of(dept="phl_dept_office_of_community_schools_and_pre_k"))
 EDUCATION = str(RowKey.of(dept="phl_dept_office_of_education"))
 FAMILIES = str(RowKey.of(dept="phl_dept_office_of_children_and_families"))
@@ -365,7 +366,7 @@ def test_every_release_row_carries_its_columns_description() -> None:
         assert subject_key(release) == subject_of(spec, scope), release
         by_column.setdefault(release.column, set()).add(described(release))
     assert len(measured) == 21
-    assert len(release_rows()) == 12_334
+    assert len(release_rows()) == 12_270
     assert len(by_column) == 10
     assert all(len(descriptions) == 1 for descriptions in by_column.values()), by_column
     assert len({only for (only,) in by_column.values()}) == 10
@@ -393,7 +394,16 @@ def test_the_june_2024_count_and_the_fy2025_year_end_actual_are_one_subject() ->
     assert in_june("adopted_total") != in_june("actual_total")
 
 
-def test_the_21_tables_release_every_cell_but_the_36_withheld() -> None:
+def apart_from_june_2026() -> set[tuple[str, str, str]]:
+    return {
+        (SEPTEMBER_2026, str(row.key), prior)
+        for row in table_of(SEPTEMBER_2026).rows
+        for prior, actual in zip(PRIOR, QUARTER_END, strict=True)
+        if printed(SEPTEMBER_2026, str(row.key), (prior,)) != printed(LAST, str(row.key), (actual,))
+    }
+
+
+def test_the_21_tables_release_every_cell_but_the_100_withheld() -> None:
     parsed = {
         (run.edition, str(row.key), column.name)
         for run in RUNS
@@ -402,8 +412,9 @@ def test_the_21_tables_release_every_cell_but_the_36_withheld() -> None:
         for column in table.columns
     }
     assert len(parsed) == 12_370
-    assert len(release_rows()) == len(by_cell()) == 12_334
-    assert parsed - set(by_cell()) == WITHHELD
+    assert len(release_rows()) == len(by_cell()) == 12_270
+    assert (len(WITHHELD), len(apart_from_june_2026())) == (36, 64)
+    assert parsed - set(by_cell()) == WITHHELD | apart_from_june_2026()
     assert set(by_cell()) <= parsed
 
 
@@ -1075,7 +1086,7 @@ def test_a_release_file_with_a_value_outside_the_vocabulary_fails_validation(
 
 def test_the_csv_and_the_parquet_file_read_back_as_the_approved_rows() -> None:
     approved = in_key_order(release_rows())
-    assert len(approved) == 12_334
+    assert len(approved) == 12_270
     lines = DictReader(StringIO(csv_bytes().decode(), newline=""))
     assert lines.fieldnames == [name for name, _, _ in ROW_SCHEMA]
     read = list(lines)

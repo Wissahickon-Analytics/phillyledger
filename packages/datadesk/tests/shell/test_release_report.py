@@ -52,8 +52,8 @@ def test_a_first_release_s_report_prints_counts_and_no_added_row() -> None:
         f"dataset qcmr_positions: 1 editions, {dataset.rows} rows, 6 checks",
         *(f"note qcmr_positions: {note}" for note in repo().catalog.dataset(DATASET).notes),
         *(
-            f"withheld qcmr_positions {', '.join(c.rows)} in {', '.join(c.columns)} of 4 "
-            f"editions: {c.reason}"
+            f"withheld qcmr_positions {', '.join(c.rows)} in {', '.join(c.columns)} of "
+            f"{len(c.editions)} editions: {c.reason}"
             for c in plan.withheld.cells
         ),
         f"diff {plan.diff.sha}: added {dataset.rows}, removed 0, value changed 0, "

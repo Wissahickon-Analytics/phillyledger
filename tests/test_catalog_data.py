@@ -2,6 +2,7 @@ from datetime import date
 from importlib.resources import files
 from pathlib import Path
 
+from tests.test_positions_release import apart_from_june_2026
 from tests.test_qcmr_cash import UNDER_OVER_REASON, UNDER_OVER_ROWS
 
 from checkedtables.table import RowKey
@@ -63,6 +64,25 @@ PARKS = (
     "The three prior-year cells of Parks and Recreation equal the June 30, 2010 cells of "
     "Recreation in the 2010-06-30 edition, and no page prints a note."
 )
+
+OTHER_FUNDS_OF_2025 = (
+    "The report prints these counts under Fiscal Year 2026 Year End Actual, and each differs "
+    "from the count of June 30, 2026 that the 2026-06-30 edition prints. In 30 of these 32 "
+    "rows the Other count is the one that the 2026-06-30 edition prints for June 30, 2025, a "
+    "year too early. The Other counts of Human Services and of the total of all funds, 1,049 "
+    "and 6,446, are each 10 below the counts for that day, 1,059 and 6,456. Each Total adds "
+    "its row's Other count to the General Fund count of June 30, 2026. No page prints a note "
+    "about it. The counts of June 30, 2026 are in the 2026-06-30 edition, such as 740 in "
+    "Other for Streets, where this report prints 674."
+)
+
+
+def fonts_of_september_2026(tables: str) -> str:
+    return (
+        "The report of September 30, 2026 does not say which characters some of its fonts draw. "
+        f"Each character of {tables} in one of those fonts was named by the same shape in the "
+        "City's reports of March 31 and June 30, 2026."
+    )
 
 
 def catalog() -> SourceCatalog:
@@ -140,12 +160,17 @@ def test_each_dataset_of_the_tables_has_one_spec_that_names_its_tables() -> None
         assert spec.tables == tuple(table.name for table in TABLES if table.dataset == spec.id)
 
 
-def test_positions_withholds_the_prior_year_cells_of_decisions_23_and_32() -> None:
+def test_positions_withholds_the_prior_year_cells_of_six_records() -> None:
     assert catalog().dataset("qcmr_positions") == DatasetSpec(
         id="qcmr_positions",
         tables=("qcmr_positions",),
         vintage=VintagePolicy.ALL_VINTAGES,
-        notes=(WITHIN_ONE_EDITION, REPORTS_OF_2006, REPORTS_OF_2007),
+        notes=(
+            WITHIN_ONE_EDITION,
+            REPORTS_OF_2006,
+            REPORTS_OF_2007,
+            fonts_of_september_2026("this table"),
+        ),
         withheld=(
             Withheld(
                 rows=(RowKey.of(dept="phl_dept_commerce"), RowKey.of(dept="phl_dept_aviation")),
@@ -213,6 +238,15 @@ def test_positions_withholds_the_prior_year_cells_of_decisions_23_and_32() -> No
                 ),
                 reason=PARKS,
             ),
+            Withheld(
+                rows=tuple(
+                    RowKey.parse(row)
+                    for row in sorted({row for _, row, _ in apart_from_june_2026()})
+                ),
+                columns=("prior_other", "prior_total"),
+                editions=("qcmr:2026-09-30:none",),
+                reason=OTHER_FUNDS_OF_2025,
+            ),
         ),
     )
 
@@ -227,7 +261,7 @@ def test_cash_withholds_the_under_over_column_of_fy2010_q4() -> None:
             "qcmr_cash_balances",
         ),
         vintage=VintagePolicy.ALL_VINTAGES,
-        notes=(WITHIN_ONE_EDITION, REPORTS_OF_2007),
+        notes=(WITHIN_ONE_EDITION, REPORTS_OF_2007, fonts_of_september_2026("these tables")),
         withheld=(
             Withheld(
                 rows=UNDER_OVER_ROWS,
