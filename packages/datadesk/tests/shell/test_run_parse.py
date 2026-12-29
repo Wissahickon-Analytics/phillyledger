@@ -17,9 +17,10 @@ from datadesk.core.codec import decode_document
 from datadesk.core.context import Failed, RepoSnapshot
 from datadesk.core.domain import ArchiveIndex, DocumentVersion, EditionKey, Period
 from datadesk.core.fetch import pdf_key
+from datadesk.core.glyphs import CodedFont
 from datadesk.core.ocr import OCR_CONFIG, OcrPage, ocr_envelope, textract_to_document
 from datadesk.core.parse_plan import WordJob, WordKey, ocr_word_key, word_key
-from datadesk.core.records import RepoRecords, Turn
+from datadesk.core.records import GlyphNames, RepoRecords, Turn
 from datadesk.core.registry.model import Registry
 from datadesk.core.rowschemas import RowSchemaSource, RowSource, SchemaLabels
 from datadesk.shell.adapters.cache_dir import DirCache
@@ -52,13 +53,18 @@ class KeepingReader:
         self.inner = inner
         self.kept: list[Document] = []
 
-    def page1_text(self, pdf: bytes) -> str:
-        return self.inner.page1_text(pdf)
+    def page1_text(self, pdf: bytes, names: Sequence[GlyphNames] = ()) -> str:
+        return self.inner.page1_text(pdf, names)
 
-    def words(self, pdf: bytes, sha256: Sha256, pages: Sequence[int]) -> Document:
-        document = self.inner.words(pdf, sha256, pages)
+    def words(
+        self, pdf: bytes, sha256: Sha256, pages: Sequence[int], names: Sequence[GlyphNames] = ()
+    ) -> Document:
+        document = self.inner.words(pdf, sha256, pages, names)
         self.kept.append(document)
         return document
+
+    def fonts(self, pdf: bytes) -> tuple[CodedFont, ...]:
+        return self.inner.fonts(pdf)
 
     def render(self, pdf: bytes, page: int, dpi: int, turn: Turn) -> Rendered:
         return self.inner.render(pdf, page, dpi, turn)

@@ -1,16 +1,21 @@
-from dataclasses import astuple
+from dataclasses import astuple, replace
+from hashlib import sha256
 from importlib.metadata import version
 from io import BytesIO
 from math import ceil
 
 import pytest
 from packages.datadesk.tests.shell.pdfs import (
+    CODED,
+    MAPPED,
+    NAMES,
     NOT_RULES,
     RULES,
     SIDEWAYS,
     SIDEWAYS_DOWN,
     STYLED,
     UPRIGHT,
+    codes,
     drawn_pdf,
     image_pdf,
     mixed,
@@ -21,7 +26,8 @@ from PIL import Image
 from checkedtables.kinds import SourceKind
 from checkedtables.refs import Sha256, WordRef
 from checkedtables.words import WordSource
-from datadesk.core.records import Turn
+from datadesk.core.glyphs import CodedFont, named_tool
+from datadesk.core.records import GlyphNames, Turn
 from datadesk.shell.adapters import pdf_pdfplumber
 from datadesk.shell.adapters.pdf_pdfplumber import PdfPlumberReader
 from datadesk.shell.ports import EffectError
@@ -398,3 +404,146 @@ def test_render_refuses_a_turn_on_a_page_whose_glyphs_give_its_frame() -> None:
     assert READER.render(text_pdf("ONE"), 1, 72, Turn.NONE).rotation == 0
     with pytest.raises(EffectError, match="glyphs give its frame"):
         READER.render(text_pdf("ONE"), 1, 72, Turn.QUARTER)
+
+
+LIKE = Sha256("1" * 64)
+FONTS = {"/F3": CODED, "/F4": MAPPED}
+NUMBER = codes(1, 2, 0, 4, 3)
+
+
+def sha_of(pdf: bytes) -> Sha256:
+    return Sha256(sha256(pdf).hexdigest())
+
+
+def names_of(pdf: bytes, *lost: int, font: str = CODED.name) -> tuple[GlyphNames, ...]:
+    held = tuple((code, text) for code, text in NAMES.items() if code not in lost)
+    return (GlyphNames("names", sha_of(pdf), font, (LIKE,), held, "no map"),)
+
+
+def show(font: str, text: str, y: int = 720) -> str:
+    return f"BT {font} 12 Tf 72 {y} Td {text} Tj ET"
+
+
+def test_a_named_code_comes_back_as_its_name() -> None:
+    pdf = drawn_pdf(show("/F3", NUMBER), embedded=FONTS)
+    twin = drawn_pdf(show("/F4", NUMBER), embedded=FONTS)
+    names = names_of(pdf)
+    page = READER.words(pdf, sha_of(pdf), (), names).page(1)
+    assert [w.text for w in page.words] == ["12", "ffi-"]
+    assert page.source == WordSource(SourceKind.TEXT_LAYER, named_tool(READER.tool(), names))
+    mapped = READER.words(twin, sha_of(pdf), ()).page(1)
+    assert page.words == mapped.words
+    assert READER.page1_text(pdf, names) == READER.page1_text(twin) == "12 ffi-"
+
+
+def test_a_code_with_no_name_comes_back_as_pdfminer_writes_it() -> None:
+    pdf = drawn_pdf(show("/F3", codes(1, 2, 9)), embedded=FONTS)
+    assert [w.text for w in READER.words(pdf, sha_of(pdf), ()).page(1).words] == [
+        "(cid:1)(cid:2)(cid:9)"
+    ]
+    names = names_of(pdf, 2)
+    assert [w.text for w in READER.words(pdf, sha_of(pdf), (), names).page(1).words] == [
+        "1(cid:2)(cid:9)"
+    ]
+
+
+def test_a_glyph_that_needs_no_name_reads_as_before_beside_named_ones() -> None:
+    fonts = FONTS | {
+        "/F5": replace(CODED, name="BBBPJF+ArialMT"),
+        "/F6": replace(MAPPED, name=CODED.name, to_unicode={1: "7", 2: "8"}),
+        "/F7": replace(CODED, glyphs="/Other"),
+    }
+    others = (("/F1", r"(1\0012)"), *((name, codes(1, 2)) for name in ("/F4", "/F5", "/F6", "/F7")))
+    lines = [show(name, text, 700 - 20 * at) for at, (name, text) in enumerate(others)]
+    pdf = drawn_pdf(" ".join([show("/F3", NUMBER), *lines]), embedded=fonts)
+    before, after = (
+        [
+            (word.text, word.box, word.bold, word.size)
+            for word in READER.words(pdf, sha_of(pdf), (), names).page(1).words
+        ]
+        for names in ((), names_of(pdf))
+    )
+    assert [text for text, *_ in after] == [
+        "12",
+        "ffi-",
+        "1(cid:1)2",
+        "12",
+        "(cid:1)(cid:2)",
+        "78",
+        "(cid:1)(cid:2)",
+    ]
+    assert after[2:] == before[-5:]
+
+
+@pytest.mark.parametrize(
+    ("matrix", "rotate", "rotation"),
+    [
+        pytest.param("0 1 -1 0 300 72", 90, 90, id="turned_by_rotate"),
+        pytest.param("0 1 -1 0 300 72", 0, 90, id="built_again_up"),
+        pytest.param("0 -1 1 0 300 720", 0, 270, id="built_again_down"),
+        pytest.param("1 0 0 1 72 720", 270, 0, id="built_again_from_270"),
+    ],
+)
+def test_a_named_glyph_of_a_turned_page_reads_upright(
+    matrix: str, rotate: int, rotation: int
+) -> None:
+    pages = [f"BT {font} 12 Tf {matrix} Tm {NUMBER} Tj ET" for font in ("/F3", "/F4")]
+    pdf, twin = (
+        drawn_pdf(page, entries={1: f"/Rotate {rotate}"}, embedded=FONTS) for page in pages
+    )
+    page = READER.words(pdf, sha_of(pdf), (), names_of(pdf)).page(1)
+    assert ([w.text for w in page.words], page.rotation) == (["12", "ffi-"], rotation)
+    assert page.words == READER.words(twin, sha_of(pdf), ()).page(1).words
+
+
+def test_words_refuse_the_names_of_another_file() -> None:
+    pdf = drawn_pdf(show("/F3", NUMBER), embedded=FONTS)
+    other = tuple(replace(each, doc_sha256=LIKE) for each in names_of(pdf))
+    for names in (other, (*names_of(pdf), *other)):
+        with pytest.raises(ValueError, match=LIKE[:8]):
+            READER.words(pdf, sha_of(pdf), (), names)
+        with pytest.raises(ValueError, match=LIKE[:8]):
+            READER.page1_text(pdf, names)
+
+
+def test_fonts_lists_each_coded_font_with_its_program_its_map_and_the_codes_of_each_page() -> None:
+    fonts = FONTS | {
+        "/F5": replace(CODED, name="BBBPJF+Other", glyphs="/Other"),
+        "/F6": replace(CODED, name="BBBPJG+Unprinted"),
+    }
+    pdf = drawn_pdf(
+        f"{show('/F3', NUMBER)} {show('/F4', codes(2, 9), 700)} {show('/F2', '(1)', 680)}",
+        f"{show('/F1', '(ONE)')} BT /F6 12 Tf ET",
+        f"{show('/F3', codes(2))} {show('/F5', codes(8), 700)}",
+        embedded=fonts,
+    )
+    assert sorted(READER.fonts(pdf), key=lambda font: font.name) == [
+        CodedFont(MAPPED.name, MAPPED.program, tuple(NAMES.items()), ((2, (1,)), (9, (1,)))),
+        CodedFont(
+            CODED.name,
+            CODED.program,
+            None,
+            ((0, (1,)), (1, (1,)), (2, (1, 3)), (3, (1,)), (4, (1,))),
+        ),
+        CodedFont("BBBPJF+Other", b"", None, ((8, (3,)),)),
+        CodedFont("BBBPJG+Unprinted", CODED.program, None, ()),
+    ]
+
+
+def test_fonts_names_a_simple_font_that_prints_a_code_with_no_name() -> None:
+    assert READER.fonts(text_pdf("ONE", r"1\0012")) == (
+        CodedFont("Helvetica", b"", None, ((1, (2,)),)),
+    )
+    assert READER.fonts(text_pdf("ONE")) == ()
+
+
+@pytest.mark.parametrize(
+    "pdf",
+    [
+        pytest.param(b"<html>Request blocked</html>", id="bytes_that_are_not_a_pdf"),
+        pytest.param(text_pdf("ONE", entries={1: "/CropBox 42"}), id="a_broken_box"),
+    ],
+)
+def test_fonts_of_a_file_it_cannot_read_is_an_effect_error(pdf: bytes) -> None:
+    with pytest.raises(EffectError):
+        READER.fonts(pdf)

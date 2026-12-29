@@ -22,8 +22,9 @@ from checkedtables.words import Document
 from datadesk.core.context import RepoSnapshot
 from datadesk.core.domain import ArchiveIndex, DocumentVersion, EditionKey, Period
 from datadesk.core.fetch import INDEX_PATH, pdf_key
+from datadesk.core.glyphs import CodedFont
 from datadesk.core.index import parse_index, render_index
-from datadesk.core.records import Turn
+from datadesk.core.records import GlyphNames, Turn
 from datadesk.shell import cli
 from datadesk.shell.adapters.pdf_pdfplumber import PdfPlumberReader
 from datadesk.shell.cli import ReadingSheet, ReadingsStopped, main, readings_command
@@ -42,11 +43,16 @@ class DrawingReader:
         self.inner = PdfPlumberReader()
         self.calls: list[tuple[int, int, Turn]] = []
 
-    def page1_text(self, pdf: bytes) -> str:
-        return self.inner.page1_text(pdf)
+    def page1_text(self, pdf: bytes, names: Sequence[GlyphNames] = ()) -> str:
+        return self.inner.page1_text(pdf, names)
 
-    def words(self, pdf: bytes, sha256: Sha256, pages: Sequence[int]) -> Document:
-        return self.inner.words(pdf, sha256, pages)
+    def words(
+        self, pdf: bytes, sha256: Sha256, pages: Sequence[int], names: Sequence[GlyphNames] = ()
+    ) -> Document:
+        return self.inner.words(pdf, sha256, pages, names)
+
+    def fonts(self, pdf: bytes) -> tuple[CodedFont, ...]:
+        return self.inner.fonts(pdf)
 
     def render(self, pdf: bytes, page: int, dpi: int, turn: Turn) -> Rendered:
         self.calls.append((page, dpi, turn))
@@ -155,6 +161,9 @@ MARK = (255, 0, 0)
 
 
 class MarkingReader(DrawingReader):
+    def fonts(self, pdf: bytes) -> tuple[CodedFont, ...]:
+        return self.inner.fonts(pdf)
+
     def render(self, pdf: bytes, page: int, dpi: int, turn: Turn) -> Rendered:
         drawn = super().render(pdf, page, dpi, turn)
         if (pdf, page) != (SCAN_PDF, 39):

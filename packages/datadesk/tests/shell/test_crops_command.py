@@ -17,8 +17,9 @@ from checkedtables.testing import page_from_text
 from checkedtables.words import Document
 from datadesk.core.domain import ArchiveIndex, DocumentVersion, EditionKey, Period
 from datadesk.core.fetch import INDEX_PATH, pdf_key
+from datadesk.core.glyphs import CodedFont
 from datadesk.core.index import render_index
-from datadesk.core.records import Turn
+from datadesk.core.records import GlyphNames, Turn
 from datadesk.shell import cli
 from datadesk.shell.adapters.pdf_pdfplumber import PdfPlumberReader
 from datadesk.shell.cli import CropsStopped, crops_command, main
@@ -84,12 +85,17 @@ class KeepingReader:
         self.inner = PdfPlumberReader()
         self.calls: list[str] = []
 
-    def page1_text(self, pdf: bytes) -> str:
-        return self.inner.page1_text(pdf)
+    def page1_text(self, pdf: bytes, names: Sequence[GlyphNames] = ()) -> str:
+        return self.inner.page1_text(pdf, names)
 
-    def words(self, pdf: bytes, sha256: Sha256, pages: Sequence[int]) -> Document:
+    def words(
+        self, pdf: bytes, sha256: Sha256, pages: Sequence[int], names: Sequence[GlyphNames] = ()
+    ) -> Document:
         self.calls.append(f"words {list(pages)}")
-        return self.inner.words(pdf, sha256, pages)
+        return self.inner.words(pdf, sha256, pages, names)
+
+    def fonts(self, pdf: bytes) -> tuple[CodedFont, ...]:
+        return self.inner.fonts(pdf)
 
     def render(self, pdf: bytes, page: int, dpi: int, turn: Turn) -> Rendered:
         self.calls.append(f"render {page} at {dpi}")

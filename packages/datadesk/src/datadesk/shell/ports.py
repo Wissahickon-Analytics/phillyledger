@@ -6,8 +6,9 @@ from typing import Protocol
 
 from checkedtables.refs import Sha256
 from checkedtables.words import Document
+from datadesk.core.glyphs import CodedFont
 from datadesk.core.parse_plan import WordKey
-from datadesk.core.records import Turn
+from datadesk.core.records import GlyphNames, Turn
 
 
 @dataclass(frozen=True, slots=True)
@@ -164,26 +165,53 @@ class Rendered:
 class PdfReader(Protocol):
     """Read the text, words and drawn rules a PDF prints, and draw its pages."""
 
-    def page1_text(self, pdf: bytes) -> str:
-        """Return the text of the PDF's first page.
+    def page1_text(self, pdf: bytes, names: Sequence[GlyphNames] = ()) -> str:
+        """Return the text of the PDF's first page, read through `names` as `words` reads it.
 
         Raises
         ------
+        ValueError
+            When `names` holds the names of another file.
         EffectError
             When the reader cannot read the file.
         """
         ...
 
-    def words(self, pdf: bytes, sha256: Sha256, pages: Sequence[int]) -> Document:
+    def words(
+        self,
+        pdf: bytes,
+        sha256: Sha256,
+        pages: Sequence[int],
+        names: Sequence[GlyphNames] = (),
+    ) -> Document:
         """Return the words and rules of the 1-based `pages`, ascending, or of every page.
 
         Empty `pages` means every page. `sha256` is the sha of `pdf`, which each page and word
-        names. Each page's source is the text layer, with `tool` as its tool string.
+        names. `names` are the file's glyph names. A glyph of a coded font with no map whose code
+        they name reads as its name, and every other glyph as it does without them. Each page's
+        source is the text layer, with the tool string that `named_tool` gives for `tool` and
+        `names`, so a file with no names has `tool` itself.
+
+        Raises
+        ------
+        ValueError
+            When `names` holds the names of another file.
+        EffectError
+            When the file lacks a page in `pages`, or the reader cannot read one.
+        """
+        ...
+
+    def fonts(self, pdf: bytes) -> tuple[CodedFont, ...]:
+        """Return each coded font of the PDF, and each other font that prints a nameless code.
+
+        The codes that a font prints are those of every page. A font whose form is not
+        `CodedFont`'s has no program there, and it is listed only for the codes that the reader
+        cannot name.
 
         Raises
         ------
         EffectError
-            When the file lacks a page in `pages`, or the reader cannot read one.
+            When the reader cannot read the file.
         """
         ...
 
@@ -202,7 +230,7 @@ class PdfReader(Protocol):
         ...
 
     def tool(self) -> str:
-        """Return the tool string of the pages `words` reads, so a caller can key them first."""
+        """Return the tool string of the pages `words` reads with no names, to key them first."""
         ...
 
 
