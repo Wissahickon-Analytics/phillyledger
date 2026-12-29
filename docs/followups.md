@@ -1483,8 +1483,8 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     those four figures. The whole figures file is held by the held test of the figures, and the whole
     page by `test_the_batch_page_is_rebuilt_from_the_read_files`, each past `page_command` itself.
 - **What the review of the two reports of 2006 leaves** (December 28, 2026, pull requests 133 and
-  134, `docs/plans/fy2007.md`). Codex's review of pull request 134 found the first three, and the
-  builds found the others.
+  134, `docs/plans/fy2007.md`). Codex's review of pull request 134 found the first three, its read of
+  the fix round the last three, and the builds the others.
   - `blind_reads` in `core/panel/sums.py` finds the reads of a model by the reader that `runs.tsv`
     names, and never looks at the model on the same line. So an acknowledgment would credit
     `gpt-6.3-astra` with a read that the file gives to another model. The committed files agree, and
@@ -1513,3 +1513,13 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
   - The notes on the failing sums of 2006 are written by hand in `catalog.toml`, and
     `test_notes_name_each_sum_of_2006_that_fails` holds them to the checks. A release could write
     them itself, as it does for a sum that reads an `uncertain` number.
+  - Hard rule 4 of `CLAUDE.md` and clause 4 of section 16.6 say that a cash number read with no
+    decimal mark gets its point before the last digit. The code leaves two kinds of read alone, a
+    single digit and a whole number that commas group, such as 1,234 (section 16.6, below the
+    clauses). No published number turns on it. The words are the owner's (decision 63), so an
+    addition waits for his next yes to a change of that rule.
+  - "The draw" of `docs/plans/fy2007.md` says that a cash number with no point is `doubted`. The four
+    of 2006 were under the floor, so batch 4 holds them as cells of the rule.
+  - "The release" of the same plan says that piece 5b takes `is_canonical` from each row of 2006 that
+    a report of 2007 prints again. It does so only where the edition of 2007 passes its gate and is
+    released.
