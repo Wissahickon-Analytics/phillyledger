@@ -147,11 +147,11 @@ AT_THE_FIFTH_BATCH = {
 PINNED = {
     **AT_THE_FIFTH_BATCH,
     "batch_cells.tsv": "873287c267c7aca8c970a02e971d8a4a239fb122f05b37cdecb3e421494c38bd",
-    "reads/astra.tsv": "0fb4a3b72d9cc2e20622573783c55883b71fcd90f63c79dfe216a361ddc5597f",
-    "reads/ink.tsv": "0237659db6788587fded278856587064a0914cb74dd214f9745bb4e0e69e36d7",
-    "reads/opus.tsv": "777029764e38abf8b75bf60390d17a8893e9f1e2a78e1b9c70dbf2deaf2f43b8",
-    "reads/sol.tsv": "2079d66329db936c8fcc97d81593d06fd3940d9201dc0d50568aa5bf909dd1e0",
-    "runs.tsv": "7b6b423f07733e91b3d816d068fccbc6be0c5ac9927f35c81aad821259acfd77",
+    "reads/astra.tsv": "c08ca66ce83785f721c0ba5d582b977867f1705cbcd482f7dcf23a9eb4ea21ad",
+    "reads/ink.tsv": "8a90d7064027bc2ded0950aafe3ef39cb60226ecc694c3345a3537dc34dd468c",
+    "reads/opus.tsv": "7df430d23f3561c838ebb4a1b03c24130b6cd11e2d0f1ff9edefbcd93242c385",
+    "reads/sol.tsv": "adab43725cac63c8c946345994b7207db574e817283e1b00673504518636346a",
+    "runs.tsv": "49bf3555ff6269e13e1cf33a1292eb0367dc4d3106b9f0ef1ba38e637a43a1d9",
 }
 FIRST_READS = {
     "reads/astra.tsv": "66b54aebeb1e2601d1267447f3991893178f4b570c65254e87f9190c13921023",
