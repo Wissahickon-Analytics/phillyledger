@@ -144,7 +144,10 @@ AT_THE_FIFTH_BATCH = {
     "reads/sol.tsv": "58e433de17f368bc1ea709f242a8342df91f28e2781aaf7fc456d6b37f296792",
     "runs.tsv": "d5a9e1db50e710f7867830ef163e510f90321497023e630526839504e51002d4",
 }
-PINNED = AT_THE_FIFTH_BATCH
+PINNED = {
+    **AT_THE_FIFTH_BATCH,
+    "batch_cells.tsv": "9c38144acfd1000f26cb258f0e16966d9eb741a2cf67033ee2b38608c7483d44",
+}
 FIRST_READS = {
     "reads/astra.tsv": "66b54aebeb1e2601d1267447f3991893178f4b570c65254e87f9190c13921023",
     "reads/ink.tsv": "5ac9ff17aa4f77828eb4f41f3eab039615f3b74e8702667bf024cb35a9df0955",
@@ -1189,7 +1192,7 @@ def test_the_lines_of_the_earlier_batches_are_unchanged(last: int, lines: dict[s
 
 def test_each_cell_has_two_reads_of_each_of_the_three_models() -> None:
     names = names_read()
-    assert len(names) == 603 + 812 + 43 + 862 + 3
+    assert len(names) == 603 + 812 + 43 + 862 + 3 + 2507
     for reader, path in READS.items():
         reads = load_reads(reader, (PANEL / path).read_text(encoding="utf-8"), names)
         assert isinstance(reads, tuple), reads
