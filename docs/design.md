@@ -50,7 +50,7 @@ publisher listings --watch--> WatchPlan --exec--> pull request (index lines, gap
 | Package | Core types |
 |---|---|
 | `checkedtables` | `Box`, `Sha256`, `WordRef`, `Word`, `WordSource`, `Page`, `Document`, `Line`, `PageLines`, `PageRun`, `BodyRule`, `ColumnSpec`, `Era`, `Lane`, `Binding`, `Layout`, `CutPage`, `CutPages`, `Cell` (`Amount`, `Dash`, `NotApplicable`, `Blank`, `Unreadable`, `Text`), `Label`, `RawRow`, `RowKey`, `RowDef`, `RowSchema`, `RowRule`, `RowGrammar`, `KeyedRow`, `RowMatch`, `Table`, `Finding`, `ReviewedReading`, `DashRule`, `CellRecords`, the `Check` union, `CheckSet`, `Tolerance`, `RowSel`, `Result`, `CheckReport`, `FailureKey`, `ExpectedFailure`, `Acknowledgment`, `Gate` |
-| `datadesk.core` | `EditionKey`, `Period`, `DocumentVersion`, `ArchiveIndex`, `Listing`, `SkipReason`, `WatchPlan`, `FetchPlan`, `PeriodRefusal`, `WordSourcePlan`, `EditionNote`, `Kind`, `Version`, `Window`, `How`, `Dim`, `Quantity`, `Stated`, `Derived`, `NotPublished`, `MeasureSpec`, `RowMeasure`, `MeasureSet`, `Scope`, `Subject`, `ParseContext`, `Parsed`, `Failed`, `TableEntry`, `Registry`, `Entity`, `Alias`, `Resolution`, `VintagePolicy`, `ParsePlan`, `OcrPage`, `Waiting`, `ReleaseRow`, `ReleasePlan` |
+| `datadesk.core` | `EditionKey`, `Period`, `DocumentVersion`, `ArchiveIndex`, `Listing`, `SkipReason`, `WatchPlan`, `FetchPlan`, `PeriodRefusal`, `WordSourcePlan`, `EditionNote`, `GlyphNames`, `CodedFont`, `Kind`, `Version`, `Window`, `How`, `Dim`, `Quantity`, `Stated`, `Derived`, `NotPublished`, `MeasureSpec`, `RowMeasure`, `MeasureSet`, `Scope`, `Subject`, `ParseContext`, `Parsed`, `Failed`, `TableEntry`, `Registry`, `Entity`, `Alias`, `Resolution`, `VintagePolicy`, `ParsePlan`, `OcrPage`, `Waiting`, `ReleaseRow`, `ReleasePlan` |
 | `phillyledger` | `Manifest`, `DatasetEntry`, `FileEntry`, `LoadRequest`, `LoadPlan` |
 
 ### 1.4 Where every effect lives
@@ -1482,12 +1482,26 @@ class TablePages:
 
 
 @dataclass(frozen=True, slots=True)
+class GlyphNames:                    # what the codes of one font of one file draw, as datadesk
+                                     # glyphs prints it (QPOS-Q38)
+    id: str
+    doc_sha256: Sha256
+    font: str                        # the name as the file writes it, subset tag included
+    like: tuple[Sha256, ...]         # the files that the names come from
+    names: tuple[tuple[int, str], ...]  # code and text, strictly ascending by code
+    reason: str                      # the constructor refuses a blank id or reason, no like
+                                     # file, no name, a code below 0, and a text that is empty
+                                     # or holds "(cid:"
+
+
+@dataclass(frozen=True, slots=True)
 class RecordsFile:                   # one file data/records/<series>/<stem>.toml
     stem: str                        # names its edition, as EditionKey.stem writes it
     word_sources: tuple[WordSourcePlan, ...]
     table_pages: tuple[TablePages, ...] = ()
     notes: tuple[EditionNote, ...] = ()
     readings: tuple[CellReading, ...] = ()    # [[reading]], [[correction]] and [[untested]]
+    glyph_names: tuple[GlyphNames, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -1502,10 +1516,11 @@ class EditionRecords:
     dash_rules: tuple[DashRule, ...]
     notes: tuple[EditionNote, ...]
     table_pages: tuple[TablePages, ...]
+    glyph_names: tuple[GlyphNames, ...] = ()
 
     def of_tables(self, tables: frozenset[str]) -> "EditionRecords": ...
-        # the word sources, which hold for the whole file, and the table pages, notes and
-        # readings of these tables (step 8, S8-A)
+        # the word sources and the glyph names, which hold for the whole file, and the table
+        # pages, notes and readings of these tables (step 8, S8-A)
 
 
 @dataclass(frozen=True, slots=True)
@@ -1520,10 +1535,11 @@ S7-D, and `notes` and `readings` from S7-E, each after `word_sources` with the d
 Decision 36 adds `[[correction]]`, whose `CorrectedReading`s join the readings, and decision 51
 adds `[[untested]]`, whose `UntestedReading`s join them. Decision 52 adds `[[panel]]`, whose
 `PanelReading`s join them too.
-From step 8 (S8-A) one file may print several tables, so every record but a word source names
-its table: `[[table_pages]]`, `[[note]]`, `[[reading]]`, `[[correction]]`, `[[untested]]` and
-`[[panel]]` each hold `table`.
-A `[[word_source]]` names none, since the file is read once for all its tables.
+The report of September 30, 2026 adds `[[glyph_names]]`.
+From step 8 (S8-A) one file may print several tables, so `[[table_pages]]`, `[[note]]`,
+`[[reading]]`, `[[correction]]`, `[[untested]]` and `[[panel]]` each name their table in `table`.
+A `[[word_source]]` and a `[[glyph_names]]` name none, since the file is read once for all its
+tables.
 Each other kind of record joins them with its reader, at the pull request that writes the
 first record of the kind (`docs/plans/step-07.md`, shape 1). The acknowledgments are kept
 apart, in `data/acks/<dataset>/<stem>.toml` (section 8.4): no parse reads them, and a gate
@@ -1548,6 +1564,20 @@ and 35 hold `/Rotate 270` and lie on their side as drawn, so their turn is 90 an
 0, the page drawn with no rotation. A page with glyphs takes its frame from them (section 4), so a
 record's turn applies to a page with no glyph alone, and `render` refuses any turn but
 `Turn.NONE` on a page with glyphs, so a turn is never silently passed over.
+
+`GlyphNames` exists because eight fonts of the report of September 30, 2026 do not say which
+characters they draw (QPOS-Q38). Each is a Type0 font with the encoding `Identity-H`, an identity
+`CIDToGIDMap`, an embedded TrueType program and no `ToUnicode` map, so a code is the number of a
+glyph in that program and nothing in the file names the character. The City's reports of March 31
+and June 30, 2026 print the same glyphs from fonts that have a map. A code takes the text that such
+a like font gives it when the font has the same name less its subset tag, when the two programs
+hold the same glyph there, its `glyf` record, its advance width and the record of each of its parts,
+and when no such font gives the code another text (`propose_names`, section 3.2). Any other code
+keeps no name, and its cell is `Unreadable` with `font_code`. The rule reads no vocabulary, no sum
+and no offset, and no person types a name: `datadesk glyphs` prints the records and a held test runs
+the rule again (`docs/plans/fy2027-q1.md`, "The names"). So each name is one that the publisher gave
+the same drawing, and hard rule 4 holds. A repost of the file has another sha256, and no record
+names it.
 
 `ERA_OVERRIDE` from design C is gone. A date outside an era's expected range is fixed by widening
 the range in code, which is a reviewed change (R1, R3 regrowth finding).
@@ -3059,7 +3089,8 @@ def plan_fetch(fetched: Sequence[Fetched], index: ArchiveIndex,
     #    sha that a WordSourcePlan of the records file of the request's edition (its stem, as
     #    EditionKey.stem writes it) gives to OCR with no pages named: a scan, whose cover no
     #    reader reads, skips confirm_period and its printed_period is None (step 7, S7-A). Any
-    #    other file still needs its cover, so FY2027 Q1 stays out (QPOS-Q38). New bytes whose
+    #    other file still needs its cover. run_fetch reads the cover of a file whose fonts lack
+    #    a map through its [[glyph_names]] (section 4.2, QPOS-Q38). New bytes whose
     #    listed_at is earlier than the current version's are "listed_before_current". Otherwise
     #    the sha gets one StoreObject and a DocumentVersion with the confirmed printed_period and
     #    the request's via that supersedes the current version. An equal listed_at supersedes
@@ -3132,8 +3163,11 @@ def load_records(texts: Sequence[tuple[str, str]], index: ArchiveIndex,
     # tables. S8-D adds records_two_cutoffs, with "<sha>:<table>", for two CUTOFF
     # notes of one file and table, and records_bad_value for a CUTOFF note whose value is no
     # "YYYY-MM" (F076), and S8-G for one of year 0 or of December 9999. A HEADER_MISREAD note
-    # whose value has another count of words than its printed is records_bad_value. Later
-    # kinds add their own refusals
+    # whose value has another count of words than its printed is records_bad_value. The report of
+    # September 30, 2026 reads [[glyph_names]], whose names is a TOML table from a code, written as
+    # Python prints it, to its text. It refuses as records_bad_value a key that is no code and what
+    # GlyphNames refuses, and adds records_two_glyph_names, with "<sha>:<font>", for two records of
+    # one file and font. Later kinds add their own refusals
 
 
 # datadesk/shell/loaders/acks.py: in the shell (section 4), and listed here beside its values
@@ -3156,7 +3190,8 @@ def load_legacy_acks(text: str) -> tuple[LegacyAck, ...] | Refused: ...
 # datadesk/core/records.py
 def records_for(records: RepoRecords, sha: Sha256, period: Period) -> EditionRecords: ...
     # the records of the file, from every records file: word sources, table pages, notes,
-    # readings and corrections; period is for the records of a period, of which no kind is loaded yet
+    # readings, corrections and glyph names; period is for the records of a period, of which no
+    # kind is loaded yet
 def ocr_source(records: EditionRecords) -> WordSourcePlan | None: ...
     # the file's word source of source OCR with no pages and no compared source, when a
     # TablePages record declares some of its pages; the plan then reads those pages alone from
@@ -3164,7 +3199,8 @@ def ocr_source(records: EditionRecords) -> WordSourcePlan | None: ...
     # stays an unused_record (step 7, S7-D)
 def unused_records(records: EditionRecords, used: frozenset[str]) -> tuple[Finding, ...]: ...
     # a BLOCK unused_record finding, with the subject "<sha8>:<record id>", for each word
-    # source, table pages record, note, reading and correction whose id is not in used
+    # source, table pages record, note, reading, correction and glyph names whose id is not in
+    # used
 def drop_noted_lines(lines: Sequence[Line], notes: Sequence[EditionNote],
                      page: int) -> tuple[tuple[Line, ...], frozenset[str]]: ...
     # removes a line whose text equals a DROP_LINE note's printed text on that page
@@ -3367,8 +3403,13 @@ class WordJob:
     source: SourceKind
     compare: SourceKind | None           # change 3: also extract this source for these pages
     cache_key: WordKey
+    names: tuple[GlyphNames, ...] = ()   # the file's glyph names, which the reader reads through
     def __post_init__(self) -> None: ...  # ValueError: a page below 1, or pages that are not
                                           # strictly ascending, a repeat included
+def text_layer_job(doc_sha256: Sha256, pages: tuple[int, ...], names: Sequence[GlyphNames],
+                   tool: str) -> WordJob: ...
+    # the one way a text-layer job is built, for plan_parse, fixture and crops, under
+    # word_key(doc_sha256, pages, named_tool(tool, names))
 @dataclass(frozen=True, slots=True)
 class ParseJob:                          # no cache key: the parse cache is dropped (section 18.4)
     doc_sha256: Sha256
@@ -3383,6 +3424,7 @@ class ParseSnapshot:                     # what plan_parse reads; the shell buil
     records: RepoRecords                 # whose word sources and TablePages name a scan's pages
     cached: frozenset[WordKey]           # LocalCache.keys(), read once
     tool: str                            # PdfReader.tool(), which every text-layer key holds
+                                         # as named_tool gives it
     archived: frozenset[str]             # ObjectStore.list(OCR_PREFIX), read once
 @dataclass(frozen=True, slots=True)
 class ParsePlan:
@@ -3402,8 +3444,8 @@ def plan_parse(snapshot: ParseSnapshot) -> ParsePlan: ...
     # S8-A). When one of them has no envelope, the table gets a Waiting result in place of a
     # parse and the page joins ocr_missing, so the edition stops alone (section 4.5), and the
     # scan's other tables are parsed. A table of a scan that declares no page gets no job, so
-    # check_all gives it not_parsed. Every other version is read whole under
-    # word_key(sha, (), tool). Each version gets a ParseJob for each TABLES entry of its series.
+    # check_all gives it not_parsed. Every other version is read whole, by the text_layer_job of
+    # its glyph names. Each version gets a ParseJob for each TABLES entry of its series.
     # The design's OcrPlan and plan_ocr are not built: ocr_missing is the OCR plan, each
     # OcrPage names its config and its archive key, and the ocr command prints it (step 7, S7-D)
 CONFIDENCE_FLOOR = 95.0                  # decision 8: one OCR floor for every series
@@ -3413,8 +3455,8 @@ def parse_context(job: ParseJob, repo: RepoSnapshot) -> ParseContext: ...
     # records_for, with CellRecords(readings, (), CONFIDENCE_FLOOR, pinned_floor) of the file's
     # readings (step 7, S7-E), whose pinned_floor is the job's table's TABLES entry's, or None
     # for a table with no entry (step 8, S8-G, decision 46); the dash rules wait for step 9.
-    # Each record but a word source is the job's table's alone, by EditionRecords.of_tables
-    # (step 8, S8-A)
+    # Each record but a word source and a font's glyph names is the job's table's alone, by
+    # EditionRecords.of_tables (step 8, S8-A)
 def run_parse_job(job: ParseJob, doc: Document, ctx: ParseContext) -> ParsedDocument: ...
     # ValueError unless the document, the job and the context are of one file (F064), then
     # unread_places, TABLES lookup and entry.parse on the document with the new words, which the
@@ -3422,6 +3464,33 @@ def run_parse_job(job: ParseJob, doc: Document, ctx: ParseContext) -> ParsedDocu
     # The FY2007 piece (decision 43) adds compare_keys on the job, a compare document,
     # compare_sources on each compared page with its findings joining the result, and readings
     # that settle a disagreement counted as used
+
+
+# datadesk/core/glyphs.py: built for the report of September 30, 2026 (QPOS-Q38)
+@dataclass(frozen=True, slots=True)
+class CodedFont:                         # one Type0 font of the form that section 2.2 gives
+    name: str                            # with its subset tag
+    program: bytes                       # the TrueType program; b"" for a font of another form
+    names: tuple[tuple[int, str], ...] | None   # its ToUnicode map, or None when it has none
+    printed: tuple[tuple[int, tuple[int, ...]], ...]   # each code that a page prints, its pages
+class WhyUnnamed(StrEnum):
+    NO_LIKE_GLYPH = "no_like_glyph"      # no like font of the name names the same glyph
+    NAMED_APART = "named_apart"          # two such fonts give the code different texts
+@dataclass(frozen=True, slots=True)
+class Unnamed:                           # a code that a page prints and no record names
+    font: str
+    code: int
+    pages: tuple[int, ...]
+    why: WhyUnnamed
+def propose_names(doc_sha256: Sha256, fonts: Sequence[CodedFont],
+                  like: Mapping[Sha256, Sequence[CodedFont]]
+                  ) -> tuple[tuple[GlyphNames, ...], tuple[Unnamed, ...]]: ...
+    # the rule of section 2.2, over head, maxp, loca, glyf, hhea and hmtx of each program. A
+    # program that ends inside a table, a glyph that ends inside its record, a composite that is
+    # a part of itself, and a tagged name that two different fonts of the file share give no name
+def named_tool(tool: str, names: Sequence[GlyphNames]) -> str: ...
+    # tool itself for no names, so a file with none keeps its word keys; otherwise tool with
+    # ";glyph_names=<sha256>" of each font with its codes and texts, in any order of the records
 
 
 # datadesk/core/ocr.py: built at step 7, S7-D (VAL-Q07)
@@ -3607,7 +3676,11 @@ def check_all(parsed: Sequence[ParsedDocument], repo: RepoSnapshot) -> tuple[Che
     # file counts it, and it is used when a parse of any table of the file used it (step 8,
     # S8-A). The
     # ocr_source of a scan counts as used, since the plan read the scan's words through it, and a
-    # TablePages record is used when the parser's declared_run took its run (step 7, S7-D).
+    # TablePages record is used when the parser's declared_run took its run (step 7, S7-D). The
+    # glyph names of a file are used, all of them, when each page of its parses has the tool
+    # string that named_tool gives for all of them. A word names no font, and three of the seven
+    # named fonts of the report of September 30, 2026 print on no table page, so no parse can tell
+    # the use of one record from another's.
     # A Waiting result gives the BLOCK finding ocr_missing for each page with no envelope, with
     # the subject "<sha8>:p<page>" and the envelope's key in its message. Its edition's records
     # and the withheld cells that name it are not held to it, since no parser ran that could use
@@ -4133,12 +4206,14 @@ class Rendered:                            # one page drawn, with its size in th
 
 
 class PdfReader(Protocol):
-    def page1_text(self, pdf: bytes) -> str: ...                     # "" for a page with no text
-    def words(self, pdf: bytes, sha256: Sha256, pages: Sequence[int]) -> Document: ...
-                                                                     # empty pages: every page
+    def page1_text(self, pdf: bytes, names: Sequence[GlyphNames] = ()) -> str: ...
+                                                                     # "" for a page with no text
+    def words(self, pdf: bytes, sha256: Sha256, pages: Sequence[int],
+              names: Sequence[GlyphNames] = ()) -> Document: ...     # empty pages: every page
+    def fonts(self, pdf: bytes) -> tuple[CodedFont, ...]: ...        # for propose_names
     def render(self, pdf: bytes, page: int, dpi: int, turn: Turn) -> Rendered: ...
                                                                      # for OCR and review images
-    def tool(self) -> str: ...                                       # the tool string words gives
+    def tool(self) -> str: ...                # the tool string words gives with no names
 
 
 class LocalCache(Protocol):               # a failed effect raises EffectError
@@ -4311,12 +4386,21 @@ FY2019 Q3, print Table P-1 with its glyphs running up a page whose `/Rotate` is 
 read upright this way (step 7 plan, fact 7). No page of the 76 indexed QCMR reports has between a
 quarter and three quarters of its glyphs running one way sideways, which a test on the held
 reports checks (step 7 plan, risk 3).
+`page1_text` and `words` take the file's `GlyphNames` and raise `ValueError` for the names of
+another sha256. The adapter gives pdfplumber's document its own store of fonts, in which a coded
+font with no map holds the names as its map. pdfminer takes every font from that store, for a page
+built again in another frame and for a form that a page draws, so a named glyph has its text before
+pdfplumber forms a word. A code with no name reads as `(cid:N)`, and every other glyph as it does
+without names. `fonts` runs pdfminer over every page with a device that keeps the codes each font
+prints and draws nothing. It lists each coded font, and each other font that prints a code pdfminer
+cannot name, with no program. `render` takes no names, since the file's own fonts draw each glyph.
 The tool string is `pdfplumber==<version>;pdfminer.six==<version>;words=<n>` and then each option
-with its value in JSON. `<n>` is `WORDS` in the adapter, 2 since the frame rule, and a pull request
-raises it when it changes what the adapter gives for a page: the frame, the size, the style, the
-rules or the order. `render` gives the whole page as PNG bytes from `to_image`, saved with every
-color pdfium draws, with the page's width, height and rotation in the frame it was drawn in.
-pdfium draws the page by the `/Rotate` of the file's bytes, so `render` turns the image to the
+with its value in JSON, and `named_tool` adds the sha256 of a file's names. `<n>` is `WORDS` in the
+adapter, 2 since the frame rule, and a pull request raises it when it changes what the adapter
+gives for a page: the frame, the size, the style, the rules or the order. It stayed 2 when the
+names came, since a file with none reads as before. `render` gives the whole page as PNG bytes
+from `to_image`, saved with every color pdfium draws, with the page's width, height and rotation
+in the frame it was drawn in. pdfium draws the page by the `/Rotate` of the file's bytes, so `render` turns the image to the
 page's frame. One function of the adapter gives that frame. A page with glyphs takes it from
 them, as above, and is the frame `words` uses. A page with no glyph, such as a scan, takes its
 `/Rotate` turned on by the `turn` its `TablePages` record gives (section 2.2), which `datadesk
@@ -4373,7 +4457,8 @@ def run_fetch(deps: Deps, plan: WatchPlan, repo: RepoSnapshot) -> FetchPlan:
             continue
         sha = Sha256(sha256(r.body).hexdigest())
         held[sha] = r.body
-        fetched.append(Fetched(req, 200, sha, len(r.body), deps.pdf.page1_text(r.body)))
+        names = records_for(repo.records, sha, req.edition.period).glyph_names
+        fetched.append(Fetched(req, 200, sha, len(r.body), deps.pdf.page1_text(r.body, names)))
     result = plan_fetch(fetched, repo.index, (), repo.records)    # pure: every decision
     for obj in result.store:
         retried(partial(put_immutable, deps.store, obj.dest_key, held[obj.sha256], obj.sha256))
@@ -4521,6 +4606,17 @@ the ids it shows, so a test holds the sheets to the records one to one. It build
 four `DATADESK_R2_*` variables and the pdfplumber reader, prints `wrote <path>: <n> readings` for
 each sheet through `hide_keys`, and stops as `crops` does. No image goes in git.
 
+`datadesk glyphs <pdf> --like <sha256>`, with one `--like` for each like file, prints the
+`[[glyph_names]]` records of a saved file whose fonts lack a map (section 2.2). The file is on disk
+and not in the archive, since the fetch refuses it until the checkout holds its records.
+`glyphs_command(store, pdf, saved, like)` in `shell/run_glyphs.py` reads each like file from the
+archive, checks its sha256, lists the fonts of every file with `PdfReader.fonts` and returns what
+`propose_names` gives. It stops with `GlyphsStopped` for no like file, one that is not a sha256 or
+not in the archive, and a saved file it cannot read. `render_glyph_names` writes the records as
+TOML, each character outside ASCII as an escape, and then a comment line for each code left with no
+name, with its pages and the reason. So the output is the records file, and nobody types a name.
+The command writes nothing, and stops as `crops` does.
+
 `datadesk panel` holds the seven commands of the panel (section 16.6), and none of them calls a
 model. `docs/evidence/panel/batch_cells.tsv` lists the cells of each batch of the panel's work, and
 one call holds up to 19 of them. `datadesk panel batches <folder>` parses and checks every scan as
@@ -4658,7 +4754,8 @@ documents for `AnalyzeDocument` (step 7, S7-D).
 # datadesk/shell/run_parse.py
 def extract_words(store: ObjectStore, pdf: PdfReader, cache: LocalCache,
                   jobs: Sequence[WordJob]) -> None: ...
-    # for each job, pdf.words of store.get(pdf_key(job.doc_sha256)), encoded and put under
+    # for each job, pdf.words of store.get(pdf_key(job.doc_sha256)) through job.names, encoded
+    # and put under
     # job.cache_key, each read tried up to three times while it raises EffectError (S8-F,
     # 73-10); reads no cache entry; ValueError before any read when a job's source is
     # not TEXT_LAYER, since the reader reads the text layer alone; IntegrityError, before the
@@ -6575,7 +6672,8 @@ command.
 
 `fetch` catches every exception raised after the settings load, while it builds `Deps`, runs the
 fetch or prints the plan. `fixture` does the same while it builds its ports, writes the fixtures
-or prints their paths, `crops` while it reads the working directory, builds its ports, writes
+or prints their paths, `glyphs` while it builds its ports, reads the files or prints the records,
+`crops` while it reads the working directory, builds its ports, writes
 the images or prints their paths, and `readings` while it reads the working directory, builds
 its ports, writes the sheets or prints their paths. `check` and `release` do the same while
 they read the working directory, build `Deps`, parse, check, plan, publish or print, and `ocr`
@@ -6586,9 +6684,9 @@ codes for these reasons.
 - **2.** A usage error. typer and click write it on stderr.
 - **1.**
   - A refused input (a `MissingSettings`, a saved folder that `SavedHttp` refuses, a
-    `FetchStopped`, a `FixtureStopped`, a `CropsStopped`, a `ReadingsStopped`, a `CheckStopped`,
-    a `ReleaseStopped`, an `OcrStopped`, or a release id or accepted sha that is not one), an
-    `EffectError`, an `IntegrityError`, a `StagingCorrupted` or, from `fetch`, `ocr` and
+    `FetchStopped`, a `FixtureStopped`, a `GlyphsStopped`, a `CropsStopped`, a
+    `ReadingsStopped`, a `CheckStopped`, a `ReleaseStopped`, an `OcrStopped`, or a release id or
+    accepted sha that is not one), an `EffectError`, an `IntegrityError`, a `StagingCorrupted` or, from `fetch`, `ocr` and
     `release`, a `PreconditionFailed`. The command writes a message on stderr.
   - From `check`, an edition whose gate does not pass, and from `release`, a blocked plan. The
     command prints the gates or the plan on stdout.
@@ -6604,8 +6702,8 @@ codes for these reasons.
 `main` returns the integer code of a `SystemExit` that reaches it. It lets any other exception
 propagate.
 
-From the settings load on, everything `fetch`, `fixture`, `crops`, `check`, `ocr` and `release`
-print passes through `hide_keys`.
+From the settings load on, everything `fetch`, `fixture`, `glyphs`, `crops`, `check`, `ocr` and
+`release` print passes through `hide_keys`.
 Before it, no key is loaded.
 
 Help is `--help` alone. typer adds no `-h`, and click takes no abbreviation of an option, so `-h`
@@ -6618,7 +6716,7 @@ Words are cached because extraction is slow and OCR costs money. There is no sta
 
 | Cache | Key | Value | Where |
 |---|---|---|---|
-| Words, text layer | `sha256(codec format number, doc sha, page set, tool string)`, a `WordKey` | encoded `Document` | `LocalCache`; optional shared copy in the object store |
+| Words, text layer | `sha256(codec format number, doc sha, page set, tool string)`, a `WordKey`, whose tool string holds the sha256 of the file's glyph names when it has any | encoded `Document` | `LocalCache`; optional shared copy in the object store |
 | OCR responses | `ocr/<sha>/<page>/<sha256 of [config, turn]>.json` | the envelope of one raw Textract response (section 4) | private archive bucket, permanent (it costs money), written once |
 | Words, OCR | `ocr_word_key(page)`: `sha256(codec format number, doc sha, [page], tool string)`, whose tool string names the config, the turn and `OCR_WORDS` | encoded `Document` of one page, decoded from its envelope | `LocalCache`, beside the text layer's words |
 | PDFs | doc sha | bytes | the archive bucket, private at step 3, where the step that first needs a public read decides whether they get a public copy; git-ignored local copy |
@@ -6960,7 +7058,7 @@ One suite per port, run against the fake and the real adapter:
 |---|---|---|
 | `ObjectStore` | dict store | S3 API via MinIO. The real half reads its target from `DATADESK_CONTRACT_S3_ENDPOINT_URL`, `DATADESK_CONTRACT_S3_ACCESS_KEY_ID`, `DATADESK_CONTRACT_S3_SECRET_ACCESS_KEY` and `DATADESK_CONTRACT_S3_BUCKET`, and skips with a message naming them when one is unset, as in CI |
 | `Http` | replays recorded responses | `http_saved` on a folder the test writes, every commit; from step 13, one phila.gov listing, nightly |
-| `PdfReader` | none needed | `page1_text`, `words` and `render` on PDFs the test builds: a text page, an image page, pages with a box the libraries cannot read or a rotation that is not an integer, a text layer with bold words in two sizes, drawn lines with thin and thick rects, a page turned by `/Rotate 90`, pages whose glyphs run up the page on `/Rotate` 0 and 270 and down it on `/Rotate` 0, which read as the same page with `/Rotate` set to the frame and render like it outside the word boxes, pages with two, half or more than half of their glyphs turned, or with none, and a page with no glyph drawn with each turn, which draws as the page with `/Rotate` set to its frame, `/Rotate 270` with a quarter turn among them |
+| `PdfReader` | none needed | `page1_text`, `words` and `render` on PDFs the test builds: a text page, an image page, pages with a box the libraries cannot read or a rotation that is not an integer, a text layer with bold words in two sizes, drawn lines with thin and thick rects, a page turned by `/Rotate 90`, pages whose glyphs run up the page on `/Rotate` 0 and 270 and down it on `/Rotate` 0, which read as the same page with `/Rotate` set to the frame and render like it outside the word boxes, pages with two, half or more than half of their glyphs turned, or with none, a page with no glyph drawn with each turn, which draws as the page with `/Rotate` set to its frame, `/Rotate 270` with a quarter turn among them, and pages of a coded font with a map and with none, upright, turned and in a form, read with names and without |
 | `OcrService` | returns archived responses, keyed by the page's PNG | the first page that a `TablePages` record of Table P-1 declares, one of the 52 of step 7, through `run_ocr`, archived in the archive bucket. It skips with a message that names the four `DATADESK_R2_*` and three `DATADESK_TEXTRACT_*` variables when one is unset, as in CI, and with one that names `DATADESK_CONTRACT_TEXTRACT_SPEND` unless that variable is `1`. Only the run the owner approves sets it, on its command line: `DATADESK_CONTRACT_TEXTRACT_SPEND=1 uv run --env-file .env pytest packages/datadesk/tests/shell/test_ocr_service_contract.py`. It reads the archived envelope instead of calling Textract when the page's key holds one |
 | `GitHost` | records the plan | a sandbox repository, before release |
 | `LocalCache` | dict | temp directory |
@@ -7058,10 +7156,11 @@ pull request of decision 52 was built, `records.py` holds 328, `core/checks/run.
 | `core/registry/model.py` | entity, alias, relation and resolution types, `MatchedBy` | 120 |
 | `core/registry/resolve.py` | `resolve`, `resolve_fund`, `labels_for`, `normalize_printed_code` | 190 |
 | `core/registry/lint.py` | `lint_registry` | 170 |
+| `core/glyphs.py` | `CodedFont`, `WhyUnnamed`, `Unnamed`, `propose_names`, `named_tool` and the reader of a TrueType program's glyphs | 143 |
 | `core/ocr.py` | `OcrPage`, `ocr_pages`, `ocr_envelope`, `textract_to_document` and their constants | 90 |
 | `core/codec.py` | encode and decode `Document`; `render_fixture` | 220 |
 | `core/words_audit.py` | `compare_sources` | 90 |
-| `core/parse_plan.py` | `WordKey`, `word_key`, `ocr_word_key`, `WordJob`, `ParseJob`, `ParseSnapshot`, `ParsePlan`, `plan_parse`, `CONFIDENCE_FLOOR`, `parse_context`, `run_parse_job` | 215 |
+| `core/parse_plan.py` | `WordKey`, `word_key`, `ocr_word_key`, `WordJob`, `text_layer_job`, `ParseJob`, `ParseSnapshot`, `ParsePlan`, `plan_parse`, `CONFIDENCE_FLOOR`, `parse_context`, `run_parse_job` | 215 |
 | `core/vintage.py` | `VintagePolicy`, `subject_key`, `select_canonical` by `Subject` | 100 |
 | `core/checks/series.py` | `cross_edition_checks`, `same_subject_agrees`, `compare_editions`, `fixed_cells` | 200 |
 | `core/checks/run.py` | `CheckedEdition`, `checks_for_document`, `declared_checks`, `unsure_cells`, `Tried`, `tried_at`, `with_cells`, `proven_alone`, `refused_panel_readings`, `uncertain_cells`, `refused_acknowledgments`, `check_all`: checks, coverage, provenance, one gate per edition | 150 |
@@ -7128,6 +7227,7 @@ pull request of decision 52 was built, `records.py` holds 328, `core/checks/run.
 | `shell/adapters/github.py` | `GitHost` adapter | 110 |
 | `shell/run_watch.py` | watch executor | 85 |
 | `shell/run_fetch.py` | fetch executor | 60 |
+| `shell/run_glyphs.py` | `datadesk glyphs`: `glyphs_command`, `render_glyph_names` | 69 |
 | `shell/run_ocr.py` | OCR executor, only behind `--spend` | 50 |
 | `shell/run_parse.py` | parse executor: `run_parse`, `parse_snapshot`, `extract_words`, `decode_ocr`, `merged_document` | 90 |
 | `shell/run_panel.py` | `datadesk panel`: `batches_command`, `collect_command`, `ink_command`, `panel_reads`, `score_command`, `decide_command`, `panel_clauses`, `panel_notes`, `panel_approval`, the drawing of the batches and the cut of a word into glyphs | 633 |
@@ -7135,7 +7235,7 @@ pull request of decision 52 was built, `records.py` holds 328, `core/checks/run.
 | `shell/run_release.py` | release executor: `Released`, `StagingCorrupted`, `staged_key`, `release_key`, `run_release`, `load_previous_release` | 75 |
 | `shell/report.py` | printing findings, plans and gates: `render_gates`, `render_plan`, from step 8 `render_series`; from step 4, the crop file's `CropRow` and `read_crop_rows`, `row_line`, and the row bands and sheet that `datadesk crops` draws; from step 7, `reading_crop`, `reading_caption` and `reading_sheet` for `datadesk readings` | 140 |
 | `shell/cli.py` | `datadesk` commands on typer | 246 |
-| **total** | 95 modules | **14,458** |
+| **total** | 97 modules | **14,670** |
 
 `datadesk/data/` holds data, not code: `catalog.toml`, `rows/*.toml` (one per table),
 `registry/`, `acks/` and `records/`. It is not in the line counts.
@@ -7159,7 +7259,9 @@ sums and write its page, the twelve held 2,968. With `core/panel/joint.py`, whic
 cells of a row together, the thirteen held 3,221. They held 3,340 once a failing sum that reads an
 uncertain cell took a record, 3,394 with the third batch, 3,527 with decision 58, 3,728 with the
 code for a cell that OCR read no word in, 3,855 once Astra's blind reads stood for the check, 3,880
-with decision 61 and 3,917 with decision 62.
+with decision 61 and 3,917 with decision 62. `core/glyphs.py` and `shell/run_glyphs.py` were counted
+when they landed, with 143 and 69 lines, and added to the totals. The same pull request took
+`shell/adapters/pdf_pdfplumber.py` from 136 lines to 240, past the 210 estimated.
 `supp_common.py` keeps its 180, since its estimate never gave `link_departments` a share of its own.
 
 ### 12.4 Totals
@@ -7168,10 +7270,10 @@ with decision 61 and 3,917 with decision 62.
 |---|---:|---:|
 | `checkedtables` | 24 | 3,785 |
 | `phillyledger` | 8 | 840 |
-| `datadesk` (core 10,872, shell 3,586) | 95 | 14,458 |
-| **Grand total** | **127** | **19,083** |
+| `datadesk` (core 11,015, shell 3,655) | 97 | 14,670 |
+| **Grand total** | **129** | **19,295** |
 | QSMR, added in build step 14 | 13 | 1,290 |
-| Grand total with the QSMR | 140 | 20,373 |
+| Grand total with the QSMR | 142 | 20,585 |
 
 QSMR modules, for the last build step:
 
@@ -7382,11 +7484,11 @@ the 438 inherent quirks of `docs/evidence/coverage.tsv`, with the number each ca
 | `checkedtables.columns.bind_columns` | 13 | BIB 1, MCITY 3, MSCH 3, QCASH 3, QOBL 2, SUPOP 1 |
 | `datadesk.core.tables.supp_common.split_statements` | 13 | SUPCAP 5, SUPOP 8 |
 | `checkedtables.columns.choose_era` | 10 | BIB 1, BSALES 1, MCITY 1, MSCH 2, QCASH 2, QOBL 1, SUPCAP 1, WAGE 1 |
-| `datadesk.core.fetch.confirm_period` | 10 | MCITY 4, MSCH 2, QCASH 1, QOBL 1, QPOS 1, WAGE 1 |
 | `datadesk.core.watch.plan_watch` | 10 | MCITY 3, MSCH 1, QCASH 1, QPOS 1, RTT 2, WAGE 2 |
 | `DATA:Era` | 9 | BIB 2, QCASH 1, QOBL 1, QPOS 1, RTT 2, SUPCAP 1, VAL 1 |
 | `checkedtables.checks.dsl.Tolerance` | 9 | BSALES 1, MCITY 1, QCASH 2, QOBL 1, QPOS 1, RTT 2, VAL 1 |
 | `checkedtables.text.parse_label` | 9 | BIB 2, BSALES 1, ENT 1, QOBL 2, QPOS 1, RTT 1, WAGE 1 |
+| `datadesk.core.fetch.confirm_period` | 9 | MCITY 4, MSCH 2, QCASH 1, QOBL 1, WAGE 1 |
 | `checkedtables.pages.slice_body` | 8 | BIB 1, BSALES 1, QOBL 1, SUPCAP 1, SUPOP 2, VAL 1, WAGE 1 |
 | `DATA:MeasureSpec` | 7 | BIB 1, MSCH 1, QCASH 1, QOBL 1, QPOS 1, SUPOP 1, VAL 1 |
 | `DATA:WordSourcePlan` | 7 | BIB 1, MSCH 1, QCASH 1, SUPCAP 1, VAL 3 |
@@ -7423,6 +7525,7 @@ the 438 inherent quirks of `docs/evidence/coverage.tsv`, with the number each ca
 | `datadesk.core.tables.qcmr_obligations.parse` | 2 | QOBL 2 |
 | `datadesk.core.tables.rtt.parse` | 2 | RTT 2 |
 | `datadesk.core.tables.wage_residency.parse` | 2 | WAGE 2 |
+| `DATA:GlyphNames` | 1 | QPOS 1 |
 | `NOT_HANDLED` | 1 | SUPOP 1 |
 | `checkedtables.checks.coverage.check_coverage` | 1 | SUPOP 1 |
 | `checkedtables.checks.dsl.FirstPresent` | 1 | MSCH 1 |
@@ -7563,10 +7666,12 @@ before the first release (Codex review).
 
 The first release-quality table from the new code is QCMR positions for FY2022 Q1 to FY2026 Q4, at
 step 6. Those 20 editions are whole publisher PDFs with a text layer, so they need no declared
-pages and no OCR. None of the archived files prints a `(cid:N)` font code on any page. The codes
+pages and no OCR. None of those 20 files prints a `(cid:N)` font code on any page. The codes
 that the Codex review found on the grid pages of FY2023 Q1 to FY2025 Q2 are in the old repo's cut
 copies, which have other shas. Sixteen of the 20 have a commentary page before the grid that also
-prints the `TABLE P-1` band (`docs/plans/step-04.md`, facts 1, 2 and 8).
+prints the `TABLE P-1` band (`docs/plans/step-04.md`, facts 1, 2 and 8). The report of September
+30, 2026 prints font codes on 86 of its 92 pages, and its `[[glyph_names]]` records name them
+(section 2.2, QPOS-Q38).
 
 1. **Workspace.** Three packages, uv, `uv_build`, ruff, ty, import-linter, prek, pytest-socket,
    the purity test and the library shape test on empty modules.

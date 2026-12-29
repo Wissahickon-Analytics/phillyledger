@@ -2428,6 +2428,35 @@ thresholds and the numbered clauses of section 16.6 are as they were.
      in each report is not the sum of its five parts, of which one is the 145,666 of General Support.
      Section 4.5.
 
+### 15. Calls of the report of September 30, 2026
+
+The plan is `docs/plans/fy2027-q1.md`, piece 5a of `docs/queue.md`.
+
+240. **A font that does not say which characters it draws takes their names from a like file.** Eight
+     fonts of the report have no map (QPOS-Q38), and the design kept the file out for it. The plan
+     adds the `[[glyph_names]]` record, `datadesk.core.glyphs` with the rule of four conditions, and
+     the command that prints the records. `PdfReader` gains `fonts` and the `names` of `page1_text`
+     and `words`, `WordJob` gains `names`, and `named_tool` puts the sha256 of the names in the tool
+     string. A file with no names keeps its word key: `plan_parse` over the 99 indexed files gave
+     the same tool string and the same 1,199 jobs before the change and after it. Sections 1.3, 2.2,
+     3.2, 4, 4.2, 4.4, 9 to 13 and 15.
+
+241. **The reports of March 31 and June 30, 2026 name 448 codes**, and 21 glyphs of five codes on
+     pages 2, 3, 6, 12, 41, 89 and 90 keep `(cid:N)`. None is on the cover or a table page. The
+     plan's first run gave 446. It read the fonts that a page lists, and `PdfPlumberReader.fonts`
+     also reads those of a form that a page draws. June's page 32 and March's page 35 draw one,
+     whose two fonts name the bullet and `g` of `OpenSans`. Page 34, drawn, shows both.
+
+242. **Two records of one file and one font are refused** as `records_two_glyph_names`, with
+     `"<sha>:<font>"` as the subject. The plan did not name the case. The reader takes one map for a
+     font, so it could not choose between two. Section 3.2.
+
+243. **A font's name is the `BaseFont` of its Type0 dictionary**, subset tag included. Its
+     descendant font and its descriptor each hold a name too, and the plan did not say which one
+     binds. The three are equal in each of the report's eight fonts. In 76 of the 85 like fonts of
+     June and 75 of the 84 of March their tags differ, and the names less the tags are equal, so the
+     choice changes no name. Section 2.2.
+
 ### The proposed corrections, and the null readings that name a number
 
 Pull requests 112 and 113 propose 51 values. Each of the 51 cells held a null reading at
