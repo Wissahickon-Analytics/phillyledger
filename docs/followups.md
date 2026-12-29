@@ -1543,3 +1543,11 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     takes two files that are cut in the same place, and the report has no such glyph.
   - `datadesk glyphs` does not list a printed code whose own map gives an empty text or `(cid:N)`. It
     lists a code that the map lacks. The report has no such entry.
+  - The four reports of FY2013 print a year-old count in Table P-1 too, and the release holds it. In
+    30 of the 62 rows, `prior_other` is the count of June 30, 2011 and not of June 30, 2012, and
+    `prior_total` adds it to the General Fund count of June 30, 2012. Page 40 of the report for
+    September 30, 2012 gives Human Services 48 and 852, and page 39 of the report for June 30, 2012
+    gives 830 and 1,634. That is 240 released cells of the editions `qcmr:2012-09-30:none` to
+    `qcmr:2013-06-30:none`, and 60 of them are canonical. Of the other released reports with an
+    earlier June report to compare, none has more than two rows that differ from it. To withhold the
+    240 removes released rows, so a plan must list them first.
