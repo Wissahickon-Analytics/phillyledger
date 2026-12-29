@@ -25,7 +25,6 @@ from datadesk.core.release.plan import ReleasePlanned, plan_release
 
 EDITION, JUNE = "qcmr:2026-09-30:none", "qcmr:2026-06-30:none"
 REVENUE, EXPENSE, LIFECYCLE, BALANCES = CASH
-# Of the 180 results of cash, 12 hold page 1's closing balance to the General line of page 2.
 RESULTS = {
     "qcmr_cash": {(Severity.BLOCK, Outcome.PASS): 168, (Severity.WARN, Outcome.PASS): 12},
     O2: {(Severity.BLOCK, Outcome.PASS): 282},
