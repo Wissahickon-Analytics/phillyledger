@@ -14,7 +14,15 @@ from tomllib import loads
 import pytest
 from packages.datadesk.tests.fixtures.scans import RUNS as SCANS
 from packages.datadesk.tests.shell.test_panel_commands import ASKED, NO_BUCKET
-from tests.test_fy2007_pages import DECEMBER, PAGES, SEPTEMBER, read_as_the_run_does
+from tests.test_fy2007_pages import (
+    DECEMBER,
+    FY2007,
+    JUNE,
+    MARCH,
+    PAGES,
+    SEPTEMBER,
+    read_as_the_run_does,
+)
 from tests.test_fy2007_pages import document as document_of_2006
 from tests.test_qcmr_names import (
     CASH,
@@ -389,7 +397,8 @@ def test_undoing_a_batch_drawn_before_the_unread_places_drops_them() -> None:
     )
     stems = {each.edition.stem() for each in repo().index.versions if each.edition.id() in PAGES}
     acks = tuple(file for file in repo().acks if file.stem not in stems)
-    before_batch_4 = replace(before_batch_4, acks=acks)
+    archived = tuple(v for v in repo().index.versions if v.edition.id() not in {MARCH, JUNE})
+    before_batch_4 = replace(before_batch_4, acks=acks, index=ArchiveIndex(archived))
     cut_by_hand = with_only(
         before_batch_4,
         lambda each: (
@@ -398,7 +407,7 @@ def test_undoing_a_batch_drawn_before_the_unread_places_drops_them() -> None:
             else each.seen != ""
         ),
     )
-    before = tuple(each for each in repo().index.versions if each.edition.id() not in PAGES)
+    before = tuple(each for each in repo().index.versions if each.edition.id() not in FY2007)
     cut_by_hand = replace(cut_by_hand, index=ArchiveIndex(before))
     gone = (len(notes_of(repo()) - notes_of(cut_by_hand)), len(readings_of(before_batch_4)))
     assert gone == (6, len(readings_of(cut_by_hand)) + 50)
@@ -421,13 +430,16 @@ def test_undoing_a_batch_drawn_before_the_unread_places_drops_them() -> None:
 
 def test_two_reports_were_archived_after_the_third_batch() -> None:
     held = {version.edition.id(): version.sha256 for version in repo().index.versions}
-    assert {held[edition]: 4 for edition in PAGES} == _ARCHIVED_FROM
+    first_drawn = {**dict.fromkeys(PAGES, 4), MARCH: 6, JUNE: 6}
+    assert {held[edition]: number for edition, number in first_drawn.items()} == _ARCHIVED_FROM
     assert _ARCHIVED_FROM.keys().isdisjoint(held[run.edition] for run in SCANS)
     assert len(SCANS) == 26
     for number in (1, 2, 3):
         left = {version.edition.id() for version in unread_repo(number).index.versions}
-        assert held.keys() - left == set(PAGES), number
-    assert before_the_panel(repo(), batch_cells(), 4).index == repo().index
+        assert held.keys() - left == set(FY2007), number
+    fourth = {version.edition.id() for version in unread_repo(4).index.versions}
+    assert held.keys() - fourth == {MARCH, JUNE}
+    assert without_later_additions(repo(), 7) == repo()
 
 
 def other_reports_of_the_second_batch(snapshot: RepoSnapshot) -> list[str]:

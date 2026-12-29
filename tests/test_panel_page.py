@@ -6,7 +6,7 @@ from decimal import Decimal
 from pathlib import Path
 
 import pytest
-from tests.test_fy2007_pages import PAGES, checked_fy2007
+from tests.test_fy2007_pages import JUNE, MARCH, PAGES, checked_fy2007
 from tests.test_panel_batch import O2, Q2, made_up
 from tests.test_panel_reads import (
     PANEL,
@@ -296,7 +296,10 @@ def test_page_writes_and_returns_what_the_checkout_holds(
 
 def test_the_page_keeps_the_unread_places_once_a_batch_is_drawn_with_them() -> None:
     fourth, _ = made_up_fourth_batch()
-    assert piece_repo(repo(), fourth) == repo()
+    left = piece_repo(repo(), fourth)
+    archived = {version.edition.id() for version in repo().index.versions}
+    assert archived - {version.edition.id() for version in left.index.versions} == {MARCH, JUNE}
+    assert replace(left, index=repo().index) == repo()
 
 
 @pytest.mark.enable_socket
