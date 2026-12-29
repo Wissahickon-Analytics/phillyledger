@@ -77,6 +77,7 @@ from datadesk.shell.report import (
 )
 from datadesk.shell.run_batch import page_command, sums_command
 from datadesk.shell.run_fetch import retried, run_fetch
+from datadesk.shell.run_glyphs import GlyphsStopped, glyphs_command, render_glyph_names
 from datadesk.shell.run_ocr import run_ocr
 from datadesk.shell.run_panel import (
     PANEL_PATH,
@@ -697,6 +698,31 @@ def fixture(
         written = fixture_command(store, PdfPlumberReader(), cache, root, sha=sha, pages=pages)
         print(hide_keys("\n".join(f"wrote {path.relative_to(root)}" for path in written), settings))
     except (FixtureStopped, IntegrityError, EffectError) as error:
+        print(hide_keys(f"datadesk: {error}", settings), file=sys.stderr)
+        raise typer.Exit(1) from None
+    except BaseException:  # noqa: BLE001
+        print(hide_keys(format_exc(), settings), end="", file=sys.stderr)
+        raise typer.Exit(1) from None
+
+
+@app.command()
+def glyphs(
+    pdf: Annotated[Path, typer.Argument(help="a saved PDF, which the archive need not hold")],
+    like: Annotated[
+        list[str],
+        typer.Option(help="the sha256 of an archived file whose own maps name the same glyphs"),
+    ],
+) -> None:
+    """Print the records that name the glyphs of a saved PDF's coded fonts, from like files."""
+    try:
+        settings = load_settings(environ)
+    except MissingSettings as error:
+        print(f"datadesk: {error}", file=sys.stderr)
+        raise typer.Exit(1) from None
+    try:
+        records, unnamed = glyphs_command(s3_store(settings), PdfPlumberReader(), pdf, like)
+        print(hide_keys(render_glyph_names(records, unnamed), settings), end="")
+    except (GlyphsStopped, IntegrityError, EffectError) as error:
         print(hide_keys(f"datadesk: {error}", settings), file=sys.stderr)
         raise typer.Exit(1) from None
     except BaseException:  # noqa: BLE001
