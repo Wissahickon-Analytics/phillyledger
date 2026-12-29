@@ -2396,7 +2396,7 @@ def crop_lines(path: Path, header: tuple[str, ...]) -> list[dict[str, str]]:
 @cache
 def turns() -> dict[tuple[str, int], int]:
     return {
-        (record.doc_sha256, page): int(record.turn)
+        (record.doc_sha256, page): int(record.turn_of(page))
         for file in repo().records.files
         for record in file.table_pages
         for page in range(record.first, record.last + 1)

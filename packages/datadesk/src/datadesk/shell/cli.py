@@ -503,9 +503,9 @@ def readings_command(
 
 
 def _turn_of(repo: RepoSnapshot, version: DocumentVersion, page: int) -> Turn:
-    """Return the turn of the `TablePages` record that declares a page of a file, or NONE."""
+    """Return the turn that the `TablePages` record declaring a page of a file gives it, or NONE."""
     declared = records_for(repo.records, version.sha256, version.edition.period).table_pages
-    turns = [record.turn for record in declared if record.first <= page <= record.last]
+    turns = [record.turn_of(page) for record in declared if record.first <= page <= record.last]
     return turns[0] if turns else Turn.NONE
 
 

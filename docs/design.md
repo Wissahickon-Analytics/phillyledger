@@ -1479,6 +1479,11 @@ class TablePages:
     turn: Turn                       # read only for a page with no glyph; the constructor
                                      # refuses a value that is not a Turn (step 7, S7-D)
     reason: str                      # "scan; no text to find the TABLE P-1 band"
+    other_turns: tuple[tuple[int, Turn], ...] = ()  # each page of the run that lies another way
+                                     # than turn, strictly ascending; the constructor refuses a
+                                     # page outside the run and one that takes the run's turn
+
+    def turn_of(self, page: int) -> Turn: ...       # the page's own turn, or the run's
 
 
 @dataclass(frozen=True, slots=True)
@@ -1564,6 +1569,13 @@ and 35 hold `/Rotate 270` and lie on their side as drawn, so their turn is 90 an
 0, the page drawn with no rotation. A page with glyphs takes its frame from them (section 4), so a
 record's turn applies to a page with no glyph alone, and `render` refuses any turn but
 `Turn.NONE` on a page with glyphs, so a turn is never silently passed over.
+
+`other_turns` exists because one table may lie two ways. In the report of March 31, 2007, pages 24,
+31 and 34 of Table O-3 lie a quarter turn from the nine others, and cash page 71 lies upside down to
+page 72. In the report of June 30, 2007, pages 35 and 36 of Table O-3 lie a quarter turn from the
+ten others. A file and table have one record, so the record keeps the turn of its run and names each
+page that differs, as `other_turns = { 24 = 90, 31 = 90, 34 = 90 }`. A record whose pages all lie
+one way leaves the key out.
 
 `GlyphNames` exists because eight fonts of the report of September 30, 2026 do not say which
 characters they draw (QPOS-Q38). Each is a Type0 font with the encoding `Identity-H`, an identity
@@ -3167,7 +3179,10 @@ def load_records(texts: Sequence[tuple[str, str]], index: ArchiveIndex,
     # September 30, 2026 reads [[glyph_names]], whose names is a TOML table from a code, written as
     # Python prints it, to its text. It refuses as records_bad_value a key that is no code and what
     # GlyphNames refuses, and adds records_two_glyph_names, with "<sha>:<font>", for two records of
-    # one file and font. Later kinds add their own refusals
+    # one file and font. The reports of 2007 add other_turns to [[table_pages]], a TOML table from
+    # a page, written as a code of [[glyph_names]] is, to its turn. It refuses as records_bad_value
+    # a key that is no page, a turn that Turn does not hold and what TablePages refuses. Later kinds
+    # add their own refusals
 
 
 # datadesk/shell/loaders/acks.py: in the shell (section 4), and listed here beside its values
@@ -3505,7 +3520,7 @@ ENVELOPE = 1                             # numbers the envelope's layout
 class OcrPage:                           # one declared page of a scan, read by OCR
     doc_sha256: Sha256
     number: int
-    turn: Turn                           # from its TablePages record
+    turn: Turn                           # turn_of its TablePages record
     config: str                          # OCR_CONFIG
     @property
     def key(self) -> str: ...            # ocr/<sha>/<page>/<sha256 of [config, turn]>.json
@@ -4406,7 +4421,7 @@ from `to_image`, saved with every color pdfium draws, with the page's width, hei
 in the frame it was drawn in. pdfium draws the page by the `/Rotate` of the file's bytes, so
 `render` turns the image to the page's frame. One function of the adapter gives that frame. A page
 with glyphs takes it from them, as above, and is the frame `words` uses. A page with no glyph, such
-as a scan, takes its `/Rotate` turned on by the `turn` its `TablePages` record gives (section 2.2),
+as a scan, takes its `/Rotate` turned on by the turn its `TablePages` record gives it (section 2.2),
 which `datadesk ocr` passes, and a crop of a text page passes `Turn.NONE`. A turn on a page with
 glyphs would contradict them, so `render` refuses it as `EffectError`.
 

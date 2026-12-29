@@ -165,6 +165,14 @@ def test_the_ocr_pages_of_a_scan_are_the_pages_its_table_pages_records_declare()
     )
 
 
+def test_a_page_with_a_turn_of_its_own_is_one_ocr_page_at_that_turn() -> None:
+    turned = replace(P1, other_turns=((35, Turn.HALF),))
+    cash = replace(P1, id="tp2", table="qcmr_cash", first=35, last=35, turn=Turn.HALF)
+    upside_down = replace(NEXT, turn=Turn.HALF)
+    assert ocr_pages(EditionRecords((SCAN,), (turned,))) == (PAGE, upside_down)
+    assert ocr_pages(EditionRecords((SCAN,), (turned, cash))) == (PAGE, upside_down)
+
+
 @pytest.mark.parametrize(
     "records",
     [

@@ -349,6 +349,22 @@ def test_a_scan_is_read_from_its_archived_responses_alone(turn: Turn, degrees: i
     assert (again.extract, again.decode, again.parse) == ((), (), plan.parse)
 
 
+def test_a_table_is_parsed_from_the_envelope_of_each_page_at_the_page_s_own_turn() -> None:
+    turned = replace(SCAN_PAGES, other_turns=((35, Turn.HALF),))
+    records = RepoRecords((RecordsFile(SCAN_EDITION.stem(), (SCAN_SOURCE,), (turned,)),))
+    second = replace(SECOND, turn=Turn.HALF)
+    archived = frozenset({FIRST.key, SECOND.key})
+    lacking = plan_parse(ParseSnapshot(scan_index(), records, frozenset(), TOOL, archived))
+    assert lacking.ocr_missing == (second,)
+    plan = plan_parse(
+        ParseSnapshot(scan_index(), records, frozenset(), TOOL, archived | {second.key})
+    )
+    assert (plan.decode, plan.ocr_missing) == ((FIRST, second), ())
+    assert plan.parse[0] == ParseJob(
+        SCAN_SHA, "qcmr_positions", (ocr_word_key(FIRST), ocr_word_key(second))
+    )
+
+
 def test_a_scan_with_a_page_that_has_no_envelope_waits_and_every_other_file_is_parsed() -> None:
     index = scan_index()
     plan = plan_parse(ParseSnapshot(index, SCAN_RECORDS, frozenset(), TOOL, frozenset({FIRST.key})))

@@ -10,7 +10,7 @@ the core's value, so a value that breaks the rule of its dataclass is a finding 
 """
 
 from collections import Counter
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from datetime import date
 from pathlib import PurePosixPath
 from tomllib import TOMLDecodeError, loads
@@ -66,8 +66,28 @@ class _WordSource(BaseModel):
 _WORD_SOURCE = TypeAdapter(Annotated[WordSourcePlan, built_by(_WordSource.plan, _WordSource)])
 
 
+def _by_number[T](keyed: Mapping[str, T]) -> tuple[tuple[int, T], ...]:
+    """Return what a TOML table holds under each number, by number.
+
+    A TOML key is text, so a number is written as Python prints it, with no sign and no zero before
+    it, and the order of the keys means nothing.
+
+    Raises
+    ------
+    ValueError
+        When a key is no such number.
+    """
+    if bad := [key for key in keyed if not key.isdigit() or str(int(key)) != key]:
+        raise ValueError(f"the keys {bad} are no numbers as Python prints them")
+    return tuple(sorted((int(key), value) for key, value in keyed.items()))
+
+
 class _TablePages(BaseModel):
-    """One ``[[table_pages]]``, whose turn is an integer that `Turn` holds."""
+    """One ``[[table_pages]]``, whose turns are integers that `Turn` holds.
+
+    ``other_turns`` is a table from each page that lies another way than its run to its turn, such
+    as ``{ 24 = 90 }``. A record whose pages all lie one way omits it.
+    """
 
     model_config = ConfigDict(strict=True, extra="forbid")
 
@@ -77,12 +97,26 @@ class _TablePages(BaseModel):
     first: int
     last: int
     turn: Annotated[Turn, built_by(Turn, int)]
+    other_turns: dict[str, Annotated[Turn, built_by(Turn, int)]] = Field(default_factory=dict)
     reason: str
 
     def pages(self) -> TablePages:
-        """Return the record as the core holds it, which refuses pages that are not a run."""
+        """Return the record as the core holds it, which refuses pages that are not a run.
+
+        Raises
+        ------
+        ValueError
+            When `_by_number` refuses a page of ``other_turns``, or `TablePages` the record.
+        """
         return TablePages(
-            self.id, self.doc_sha256, self.table, self.first, self.last, self.turn, self.reason
+            self.id,
+            self.doc_sha256,
+            self.table,
+            self.first,
+            self.last,
+            self.turn,
+            self.reason,
+            _by_number(self.other_turns),
         )
 
 
@@ -315,11 +349,7 @@ _PANEL = TypeAdapter(Annotated[PanelReading, built_by(_Panel.panel, _Panel)])
 
 
 class _GlyphNames(BaseModel):
-    """One ``[[glyph_names]]``, whose ``names`` is a table from each code to its text.
-
-    A TOML key is text, so a code is written as Python prints it, with no sign and no zero before
-    it, and the order of the keys means nothing.
-    """
+    """One ``[[glyph_names]]``, whose ``names`` is a table from each code to its text."""
 
     model_config = ConfigDict(strict=True, extra="forbid")
 
@@ -336,14 +366,10 @@ class _GlyphNames(BaseModel):
         Raises
         ------
         ValueError
-            When a key is no code as Python prints it, or `GlyphNames` refuses the record.
+            When `_by_number` refuses a code, or `GlyphNames` the record.
         """
-        if bad := [code for code in self.names if not code.isdigit() or str(int(code)) != code]:
-            raise ValueError(f"{bad} are no codes")
-        names = sorted((int(code), text) for code, text in self.names.items())
-        return GlyphNames(
-            self.id, self.doc_sha256, self.font, tuple(self.like), tuple(names), self.reason
-        )
+        names = _by_number(self.names)
+        return GlyphNames(self.id, self.doc_sha256, self.font, tuple(self.like), names, self.reason)
 
 
 _GLYPH_NAMES = TypeAdapter(Annotated[GlyphNames, built_by(_GlyphNames.glyph_names, _GlyphNames)])
