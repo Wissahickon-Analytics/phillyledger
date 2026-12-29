@@ -42,19 +42,34 @@ class Embedded:
         return [*(each.encode() for each in dictionaries), stream(self.program), stream(cmap)]
 
 
-def stream(data: bytes | str) -> bytes:
+def stream(data: bytes | str, entries: str = "") -> bytes:
     content = data.encode() if isinstance(data, str) else data
-    return b"<< /Length %d >>\nstream\n%s\nendstream" % (len(content), content)
+    return b"<< %s/Length %d >>\nstream\n%s\nendstream" % (
+        entries.encode(),
+        len(content),
+        content,
+    )
 
 
 def drawn_pdf(
     *contents: str,
     entries: Mapping[int, str] | None = None,
     embedded: Mapping[str, Embedded] | None = None,
+    forms: Mapping[str, str] | None = None,
 ) -> bytes:
     coded = embedded or {}
     starts = {name: 4 + 2 * len(contents) + 5 * number for number, name in enumerate(coded)}
     named = FONTS | {name: f"{first} 0 R" for name, first in starts.items()}
+    after = 4 + 2 * len(contents) + 5 * len(coded)
+    drawn = {name: f"{after + number} 0 R" for number, name in enumerate(forms or {})}
+
+    def resources(text: str) -> str:
+        fonts, shown = (
+            " ".join(f"{name} {at}" for name, at in held.items() if f"{name} " in text)
+            for held in (named, drawn)
+        )
+        return f"/Font << {fonts} >>{f' /XObject << {shown} >>' if shown else ''}"
+
     kids = " ".join(f"{4 + 2 * number} 0 R" for number in range(len(contents)))
     objects = [
         b"<< /Type /Catalog /Pages 2 0 R >>",
@@ -63,17 +78,21 @@ def drawn_pdf(
     ]
     for number, text in enumerate(contents):
         entry = (entries or {}).get(number + 1)
-        fonts = " ".join(f"{name} {font}" for name, font in named.items() if f"{name} " in text)
         objects += [
             (
                 f"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] "
                 f"{'' if entry is None else f'{entry} '}"
-                f"/Resources << /Font << {fonts} >> >> /Contents {5 + 2 * number} 0 R >>"
+                f"/Resources << {resources(text)} >> /Contents {5 + 2 * number} 0 R >>"
             ).encode(),
             stream(text),
         ]
     for name, font in coded.items():
         objects += font.objects(starts[name])
+    for text in (forms or {}).values():
+        form = (
+            f"/Type /XObject /Subtype /Form /BBox [0 0 612 792] /Resources << {resources(text)} >> "
+        )
+        objects.append(stream(text, form))
     pdf = bytearray(b"%PDF-1.4\n")
     offsets = []
     for number, body in enumerate(objects, 1):

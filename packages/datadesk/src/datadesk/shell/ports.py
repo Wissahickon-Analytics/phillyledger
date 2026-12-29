@@ -219,7 +219,9 @@ class PdfReader(Protocol):
         """Draw the whole 1-based `page` at `dpi` in its upright frame, for OCR and review images.
 
         A page with glyphs takes its frame from them, as `words` does. A page with none takes
-        its ``/Rotate`` turned on by `turn`, which a `TablePages` record gives.
+        its ``/Rotate`` turned on by `turn`, which a `TablePages` record gives. It takes no glyph
+        names: the file's own fonts draw each glyph, and the way that it runs gives the frame,
+        whatever its text.
 
         Raises
         ------

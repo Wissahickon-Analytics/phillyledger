@@ -496,6 +496,44 @@ def test_a_named_glyph_of_a_turned_page_reads_upright(
     assert page.words == READER.words(twin, sha_of(pdf), ()).page(1).words
 
 
+@pytest.mark.parametrize(
+    "matrix",
+    [
+        pytest.param("1 0 0 1 72 720", id="upright"),
+        pytest.param("0 1 -1 0 300 72", id="built_again"),
+    ],
+)
+def test_a_named_glyph_that_a_form_draws_reads_as_its_name(matrix: str) -> None:
+    form, twin_form = (
+        f"q 1 0 0 1 9 5 cm BT {font} 12 Tf {matrix} Tm {NUMBER} Tj ET Q" for font in ("/F3", "/F4")
+    )
+    pdf, twin = (
+        drawn_pdf("q /Fm0 Do Q", embedded=FONTS, forms={"/Fm0": text}) for text in (form, twin_form)
+    )
+    page = READER.words(pdf, sha_of(pdf), (), names_of(pdf)).page(1)
+    assert [w.text for w in page.words] == ["12", "ffi-"]
+    assert page.words == READER.words(twin, sha_of(pdf), ()).page(1).words
+    listed = [(font.name, font.printed) for font in READER.fonts(pdf)]
+    assert listed == [(CODED.name, tuple((code, (1,)) for code in sorted(NAMES)))]
+
+
+@pytest.mark.parametrize(
+    ("matrix", "rotation"),
+    [
+        pytest.param("1 0 0 1 72 720", 0, id="upright"),
+        pytest.param("0 1 -1 0 300 72", 90, id="built_again"),
+    ],
+)
+def test_a_page_drawn_with_no_names_has_the_frame_of_its_named_words(
+    matrix: str, rotation: int
+) -> None:
+    pdf = drawn_pdf(f"BT /F3 12 Tf {matrix} Tm {NUMBER} Tj ET", embedded=FONTS)
+    drawn = READER.render(pdf, 1, 72, Turn.NONE)
+    page = READER.words(pdf, sha_of(pdf), (), names_of(pdf)).page(1)
+    assert (drawn.width, drawn.height, drawn.rotation) == (page.width, page.height, rotation)
+    assert page.rotation == rotation
+
+
 def test_words_refuse_the_names_of_another_file() -> None:
     pdf = drawn_pdf(show("/F3", NUMBER), embedded=FONTS)
     other = tuple(replace(each, doc_sha256=LIKE) for each in names_of(pdf))
