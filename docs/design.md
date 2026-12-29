@@ -6351,7 +6351,7 @@ A moved key must agree where it lands, a subtotal must be the sum of its printed
 and a region must hold no cell on the side it says lacks one. A line or a rule that claims no
 difference fails the test. No table of a report of 2007 is compared until the cells of its report
 are read (`docs/plans/fy2007.md`). For every other report the word fixtures that the test reads in
-CI hold each edition of cash and O-2, and of O-3 the two editions of 2006 and 13 of the later ones.
+CI hold each edition of cash and O-2, and of O-3 the two editions of 2006 and some later ones.
 A held test, which skips in CI, reads Table O-3 of each later edition from the City's files and the
 archived envelopes (step 8, shape 2).
 

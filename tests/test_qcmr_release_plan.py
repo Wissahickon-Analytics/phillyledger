@@ -78,8 +78,7 @@ PUBLISHED = (P1, BIB)
 NEW = (CASH, OBLIGATIONS, PERSONAL_SERVICES)
 DATASETS = tuple(sorted((*PUBLISHED, *NEW)))
 # One of the five gates that decision 48 held still stops, and FY2008_GATES in
-# tests/test_obligations_checks.py pins what stops it. Of FY2007 every gate of the reports of 2007
-# stops, and of 2006 those of Table P-1 alone.
+# tests/test_obligations_checks.py pins what stops it.
 OF_FY2007 = {
     (dataset, edition)
     for dataset in (P1, *NEW)

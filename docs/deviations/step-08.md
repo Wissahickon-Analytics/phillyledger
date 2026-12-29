@@ -2352,7 +2352,7 @@ thresholds and the numbered clauses of section 16.6 are as they were.
 233. **Batch 4 is 862 cells, and the plan estimated 270 to 416.** 611 are the rule's. 236 are sure
      numbers that nine failing sums read. Seven of the nine are off by 1 or 2, and four add up every
      department, so one of those brings in a whole column. 15 more are sure numbers of Table O-3 that
-     every other report contradicts. The plan names the numbers of a failing sum alone. The draw also
+     every other report contradicts. The plan named the numbers of a failing sum alone. The draw also
      takes those 15, as batch 2 did, and the owner may leave them out. None of the 862 is there only
      because OCR read no decimal point: the four cash numbers without one are all under the floor, so
      `test_a_cash_number_with_no_point_is_drawn` raises their confidence. All four are on page 86 of
