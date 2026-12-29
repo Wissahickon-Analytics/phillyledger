@@ -96,7 +96,7 @@ def test_the_withheld_counts_of_fy2013_are_the_ones_listed() -> None:
             "row_key": line["row_key"],
             "column": line["column"],
             "page": str(page),
-            "before": cell.text,
+            "before": f"{cell.printed:,}",
             "after": "",
             "june_30_2012": cells(JUNE_2012)[june][1].text,
             "june_30_2011": cells(JUNE_2011)[june][1].text,

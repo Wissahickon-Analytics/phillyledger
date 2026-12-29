@@ -34,6 +34,7 @@ from tests.test_panel_reads import (
     with_records,
 )
 from tests.test_positions_checks import checked_81
+from tests.test_positions_names import as_number
 from tests.test_positions_release_plan import (
     BLANK_NOTE,
     CORRECTED_NOTE,
@@ -564,7 +565,7 @@ def test_the_release_loses_the_240_counts_of_fy2013_and_no_other_row() -> None:
     assert len(leaving) == len(lines) == 240
     for row in leaving:
         line = lines[row.edition_id, row.row_key, row.column]
-        assert (row.printed, str(row.page)) == (line["before"], line["page"])
+        assert (row.value, str(row.page)) == (as_number(line["before"]), line["page"])
         assert str(row.is_canonical).lower() == line["is_canonical"]
     assert sum(row.is_canonical for row in leaving) == 60
     built = inputs(
