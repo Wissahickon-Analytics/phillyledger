@@ -462,14 +462,17 @@ def test_a_later_piece_takes_the_blind_reads_for_the_check(desk: Desk) -> None:
     assert file.count("[[acknowledgment]]") == 2
 
 
+@pytest.mark.parametrize("first", [4, 6])
 def test_the_page_of_a_later_piece_says_what_makes_a_sum_the_city_s_own(
-    desk: Desk, monkeypatch: pytest.MonkeyPatch
+    desk: Desk, first: int, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    desk.open_at(4)
+    desk.open_at(first)
     desk.run()
     desk.read_blind()
     monkeypatch.setattr(run_batch, "other_reports", lambda *_: {})
     page = desk.page()
+    assert page.startswith(f"# Batch {first} of the panel\n")
+    assert " of them are its second pass, and all were decided together." in page
     assert page.count("| may take an acknowledgment |") == len(WRONG)
     assert (
         " gave each of its numbers as held, or both of each of the other two models and OCR did"

@@ -146,7 +146,7 @@ _TOLD_OF = frozenset(
         ),
     }
 )
-_DECIDED_WITH = MappingProxyType({3: 2, 5: 4})
+_DECIDED_WITH = MappingProxyType({3: 2, 5: 4, 7: 6})
 _UNREAD_FROM = MappingProxyType(
     {Sha256("7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"): 4}
 )
@@ -287,7 +287,8 @@ def opening_batch(batch: int) -> int:
 
     The third holds numbers that the second kept as the scan gave them. The two are decided from the
     checkout as it stood before the second, and the third is drawn from it, so deciding both again
-    moves no word that a reader of the third was shown. The fifth goes with the fourth so.
+    moves no word that a reader of the third was shown. The fifth goes with the fourth so, and the
+    seventh with the sixth.
     """
     return _DECIDED_WITH.get(batch, batch)
 
