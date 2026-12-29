@@ -11,6 +11,7 @@ from pathlib import Path
 import pytest
 from packages.datadesk.tests.fixtures.p1 import ALL_RUNS, P1Run
 from packages.datadesk.tests.shell.fakes import DictCache, DictStore
+from packages.datadesk.tests.shell.test_glyphs_command import ENVIRON
 from tests.test_fy2007_pages import FY2007, PAGES
 from tests.test_personal_services_checks import (
     CITYWIDE_FAILURES,
@@ -55,11 +56,12 @@ from datadesk.core.parse_plan import ParseJob, ocr_word_key, parse_context, run_
 from datadesk.core.records import GlyphNames, records_for
 from datadesk.core.tables import qcmr_personal_services
 from datadesk.core.tables.qcmr_positions import TABLE, parse
+from datadesk.shell import cli
 from datadesk.shell.adapters.pdf_pdfplumber import PdfPlumberReader
 from datadesk.shell.adapters.s3 import s3_store
 from datadesk.shell.gather import RECORDS_PATH, gather_repo
 from datadesk.shell.ports import ObjectStore
-from datadesk.shell.run_glyphs import glyphs_command, render_glyph_names
+from datadesk.shell.run_glyphs import glyphs_command
 from datadesk.shell.run_parse import decode_ocr, merged_document
 from datadesk.shell.settings import MissingSettings, load_settings
 
@@ -439,7 +441,9 @@ def test_the_records_of_september_2026_hold_448_names_of_seven_fonts() -> None:
     assert {record.like for record in records} == {tuple(like_shas())}
 
 
-def test_the_glyph_names_of_september_2026_are_what_the_rule_gives() -> None:
+def test_the_glyph_names_of_september_2026_are_what_the_rule_gives(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
     saved = held_file("2026-09-30", SEPTEMBER_SHA)
     like = like_shas()
     files = zip(like, LIKE, strict=True)
@@ -448,7 +452,12 @@ def test_the_glyph_names_of_september_2026_are_what_the_rule_gives() -> None:
     assert records == september_names()
     assert {(each.font, each.code, each.pages, each.why.value) for each in unnamed} == UNNAMED
     committed = REPO / RECORDS_PATH / "qcmr" / f"{SEPTEMBER.stem()}.toml"
-    assert render_glyph_names(records, unnamed) == committed.read_text(encoding="utf-8")
+    monkeypatch.setattr(cli, "s3_store", lambda settings: store)
+    for name, value in ENVIRON.items():
+        monkeypatch.setenv(name, value)
+    march, june = like
+    assert cli.main(["glyphs", str(saved), "--like", march, "--like", june]) == 0
+    assert capsys.readouterr() == (committed.read_text(encoding="utf-8"), "")
 
 
 def test_each_digit_of_september_2026_is_named_by_both_like_files() -> None:

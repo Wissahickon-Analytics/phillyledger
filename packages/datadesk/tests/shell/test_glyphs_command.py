@@ -117,9 +117,11 @@ def test_main_prints_the_records_file_or_why_there_is_none(
     for name, value in ENVIRON.items():
         monkeypatch.setenv(name, value)
     path = saved(tmp_path)
-    assert main(["glyphs", str(path), "--like", LIKE]) == 0
-    printed = glyphs_command(store(), PdfPlumberReader(), path, [LIKE])
-    assert capsys.readouterr() == (render_glyph_names(*printed), "")
+    assert main(["glyphs", str(path), "--like", LIKE, "--like", OTHER]) == 0
+    printed = glyphs_command(store(), PdfPlumberReader(), path, [LIKE, OTHER])
+    out, err = capsys.readouterr()
+    assert (out, err) == (render_glyph_names(*printed), "")
+    assert f'\nlike = ["{LIKE}", "{OTHER}"]\n' in out
     assert main(["glyphs", str(path), "--like", "x"]) == 1
     assert capsys.readouterr() == (
         "",
