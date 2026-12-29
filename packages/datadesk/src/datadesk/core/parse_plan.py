@@ -102,8 +102,6 @@ class WordJob:
         The 1-based pages, strictly ascending. Empty means every page.
     source : SourceKind
         The source that reads the pages.
-    compare : SourceKind or None
-        A second source to read the same pages with, for `compare_sources`.
     cache_key : WordKey
         The key of the cache entry that holds the words.
     names : tuple[GlyphNames, ...]
@@ -120,7 +118,6 @@ class WordJob:
     doc_sha256: Sha256
     pages: tuple[int, ...]
     source: SourceKind
-    compare: SourceKind | None
     cache_key: WordKey
     names: tuple[GlyphNames, ...] = ()
 
@@ -142,7 +139,7 @@ def text_layer_job(
     another key.
     """
     key = word_key(doc_sha256, pages, named_tool(tool, names))
-    return WordJob(doc_sha256, pages, SourceKind.TEXT_LAYER, None, key, tuple(names))
+    return WordJob(doc_sha256, pages, SourceKind.TEXT_LAYER, key, tuple(names))
 
 
 @dataclass(frozen=True, slots=True)

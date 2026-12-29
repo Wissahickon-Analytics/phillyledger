@@ -74,7 +74,7 @@ class KeepingReader:
 
 
 def job(sha: Sha256, pages: tuple[int, ...], source: SourceKind = SourceKind.TEXT_LAYER) -> WordJob:
-    return WordJob(sha, pages, source, None, word_key(sha, pages, TOOL))
+    return WordJob(sha, pages, source, word_key(sha, pages, TOOL))
 
 
 def store() -> DictStore:
@@ -98,7 +98,7 @@ def test_a_cache_hit_returns_an_equal_document(caches: Caches, tmp_path: Path) -
     reader = KeepingReader(PdfPlumberReader())
     pages = (1, 2)
     wanted = WordJob(
-        STYLED_SHA, pages, SourceKind.TEXT_LAYER, None, word_key(STYLED_SHA, pages, reader.tool())
+        STYLED_SHA, pages, SourceKind.TEXT_LAYER, word_key(STYLED_SHA, pages, reader.tool())
     )
 
     def run(cache: LocalCache) -> Document:

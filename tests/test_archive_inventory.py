@@ -265,8 +265,8 @@ def test_each_edition_whose_cover_prints_no_period_has_one_word_source_of_ocr_on
     files = [file for file in repo.records.files if file.stem.startswith("qcmr_")]
     sources = [plan for file in files for plan in file.word_sources]
     assert len(unread) == len(sources) == 30
-    assert {plan.doc_sha256: (plan.source, plan.pages, plan.compare) for plan in sources} == (
-        dict.fromkeys(unread, (SourceKind.OCR, (), None))
+    assert {plan.doc_sha256: (plan.source, plan.pages) for plan in sources} == (
+        dict.fromkeys(unread, (SourceKind.OCR, ()))
     )
     filed = {plan.doc_sha256: file.stem for file in files for plan in file.word_sources}
     assert {sha: EDITIONS[edition].stem() for sha, edition in unread.items()} == filed
