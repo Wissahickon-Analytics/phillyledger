@@ -5,6 +5,7 @@ from io import BytesIO
 from math import ceil
 
 import pytest
+from packages.datadesk.tests.fixtures.truetype import outline, truetype
 from packages.datadesk.tests.shell.pdfs import (
     CODED,
     MAPPED,
@@ -15,6 +16,7 @@ from packages.datadesk.tests.shell.pdfs import (
     SIDEWAYS_DOWN,
     STYLED,
     UPRIGHT,
+    Embedded,
     codes,
     drawn_pdf,
     image_pdf,
@@ -445,6 +447,11 @@ def test_a_code_with_no_name_comes_back_as_pdfminer_writes_it() -> None:
     assert [w.text for w in READER.words(pdf, sha_of(pdf), (), names).page(1).words] == [
         "1(cid:2)(cid:9)"
     ]
+    subset = Embedded("ZZZZZZ+Arial-BoldMT", truetype([(b"", 250), (outline(b"seven"), 500)]))
+    lines = f"{show('/F3', codes(1))} {show('/F5', codes(1), 700)}"
+    two = drawn_pdf(lines, embedded=FONTS | {"/F5": subset})
+    page = READER.words(two, sha_of(two), (), names_of(two)).page(1)
+    assert [w.text for w in page.words] == ["1", "(cid:1)"]
 
 
 def test_a_glyph_that_needs_no_name_reads_as_before_beside_named_ones() -> None:
@@ -542,6 +549,9 @@ def test_words_refuse_the_names_of_another_file() -> None:
             READER.words(pdf, sha_of(pdf), (), names)
         with pytest.raises(ValueError, match=LIKE[:8]):
             READER.page1_text(pdf, names)
+    another = drawn_pdf(show("/F3", codes(2)), embedded=FONTS)
+    with pytest.raises(ValueError, match=f"{sha_of(pdf)}, not {sha_of(another)}"):
+        READER.words(another, sha_of(pdf), (), names_of(pdf))
 
 
 def test_fonts_lists_each_coded_font_with_its_program_its_map_and_the_codes_of_each_page() -> None:
