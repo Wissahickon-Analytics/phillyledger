@@ -8,6 +8,7 @@ from hashlib import sha256
 from checkedtables.refs import Sha256
 from datadesk.core.context import RepoSnapshot
 from datadesk.core.fetch import Fetched, FetchPlan, plan_fetch
+from datadesk.core.records import records_for
 from datadesk.core.watch import WatchPlan
 from datadesk.shell.ports import (
     CreateOnly,
@@ -55,7 +56,8 @@ def run_fetch(deps: Deps, plan: WatchPlan, repo: RepoSnapshot) -> FetchPlan:
     """Download each report the watch plan requests, then store each file the fetch plan names.
 
     Bytes stay in memory, keyed by their `Sha256`, until `plan_fetch` decides, with the
-    checkout's records, whose word sources tell a scan from a cover it cannot read. Each GET and
+    checkout's records, whose word sources tell a scan from a cover it cannot read. A cover is
+    read through the glyph names that the records hold of its own sha (QPOS-Q38). Each GET and
     each put is tried up to `TRIES` times while it raises EffectError. It writes no file in the
     checkout.
     """
@@ -69,7 +71,8 @@ def run_fetch(deps: Deps, plan: WatchPlan, repo: RepoSnapshot) -> FetchPlan:
             continue
         sha = Sha256(sha256(response.body).hexdigest())
         held[sha] = response.body
-        page1 = deps.pdf.page1_text(response.body)
+        names = records_for(repo.records, sha, request.edition.period).glyph_names
+        page1 = deps.pdf.page1_text(response.body, names)
         fetched.append(Fetched(request, 200, sha, len(response.body), page1))
     result = plan_fetch(fetched, repo.index, (), repo.records)
     for item in result.store:

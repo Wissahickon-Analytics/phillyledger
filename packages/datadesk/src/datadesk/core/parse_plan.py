@@ -7,6 +7,7 @@ and `run_parse_job` runs the table's parser. `plan_parse` decides every job for 
 archive from a `ParseSnapshot`, and the declared pages of a scan that still lack an envelope.
 """
 
+from collections.abc import Sequence
 from dataclasses import dataclass, replace
 from hashlib import sha256
 from json import dumps
@@ -27,8 +28,15 @@ from datadesk.core.context import (
     Waiting,
 )
 from datadesk.core.domain import ArchiveIndex
+from datadesk.core.glyphs import named_tool
 from datadesk.core.ocr import OcrPage, ocr_pages
-from datadesk.core.records import RepoRecords, misplaced_labels, records_for, unread_places
+from datadesk.core.records import (
+    GlyphNames,
+    RepoRecords,
+    misplaced_labels,
+    records_for,
+    unread_places,
+)
 from datadesk.core.rowschemas import schema_for
 from datadesk.core.tables.catalog import TABLES, entry
 
@@ -98,6 +106,9 @@ class WordJob:
         A second source to read the same pages with, for `compare_sources`.
     cache_key : WordKey
         The key of the cache entry that holds the words.
+    names : tuple[GlyphNames, ...]
+        The file's glyph names, which the PDF reader reads the pages through. The key holds them
+        (`text_layer_job`).
 
     Raises
     ------
@@ -111,6 +122,7 @@ class WordJob:
     source: SourceKind
     compare: SourceKind | None
     cache_key: WordKey
+    names: tuple[GlyphNames, ...] = ()
 
     def __post_init__(self) -> None:
         """Refuse a page below 1 and pages that are not strictly ascending."""
@@ -118,6 +130,19 @@ class WordJob:
             raise ValueError(f"a word job asks for a page below 1: {self.pages}")
         if list(self.pages) != sorted(set(self.pages)):
             raise ValueError(f"a word job's pages are not strictly ascending: {self.pages}")
+
+
+def text_layer_job(
+    doc_sha256: Sha256, pages: tuple[int, ...], names: Sequence[GlyphNames], tool: str
+) -> WordJob:
+    """Return the job that reads a file's text layer through the file's glyph names.
+
+    `tool` is the PDF reader's tool string with no names. The key holds it as `named_tool` gives
+    it, so a file with no names keeps the key that `tool` alone gives, and changed names give
+    another key.
+    """
+    key = word_key(doc_sha256, pages, named_tool(tool, names))
+    return WordJob(doc_sha256, pages, SourceKind.TEXT_LAYER, None, key, tuple(names))
 
 
 @dataclass(frozen=True, slots=True)
@@ -212,8 +237,8 @@ def plan_parse(snapshot: ParseSnapshot) -> ParsePlan:
     its own declared pages alone. When one of them has no envelope, the table gets a `Waiting`
     result in place of a parse and the page joins `ocr_missing`, and the scan's other tables
     are parsed. A table of a scan that declares no page gets no job, so `check_all` gives it
-    ``not_parsed``. Every other version is read whole, from its text layer, under one word
-    key. A word job is planned only when the cache lacks its key, so the
+    ``not_parsed``. Every other version is read whole, from its text layer and through its glyph
+    names, under one word key. A word job is planned only when the cache lacks its key, so the
     executor never reads the cache to decide again (design section 4.4).
     """
     current = (snapshot.index.current(version.edition) for version in snapshot.index.versions)
@@ -230,10 +255,10 @@ def plan_parse(snapshot: ParseSnapshot) -> ParsePlan:
             continue
         records = records_for(snapshot.records, sha, version.edition.period)
         if not ocr_pages(records):
-            key = word_key(sha, (), snapshot.tool)
-            if key not in snapshot.cached:
-                extract.append(WordJob(sha, (), SourceKind.TEXT_LAYER, None, key))
-            jobs += (ParseJob(sha, name, (key,)) for name in tables)
+            job = text_layer_job(sha, (), records.glyph_names, snapshot.tool)
+            if job.cache_key not in snapshot.cached:
+                extract.append(job)
+            jobs += (ParseJob(sha, name, (job.cache_key,)) for name in tables)
             continue
         for name in tables:
             pages = ocr_pages(records.of_tables(frozenset({name})))

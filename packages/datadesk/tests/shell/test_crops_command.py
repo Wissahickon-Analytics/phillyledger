@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 from packages.datadesk.tests.shell.fakes import DictCache, DictStore
-from packages.datadesk.tests.shell.pdfs import drawn_pdf
+from packages.datadesk.tests.shell.pdfs import CODED, codes, drawn_pdf, names_toml
 from PIL import Image, ImageChops
 
 from checkedtables.lines import Line
@@ -188,6 +188,24 @@ def test_the_pages_of_a_sha_are_read_once_through_the_word_cache(tmp_path: Path)
         "render 2 at 200",
     ]
     assert files(tmp_path / "one") == files(tmp_path / "two")
+
+
+def test_a_row_is_found_by_a_label_that_the_file_s_glyph_names_read(tmp_path: Path) -> None:
+    pdf = drawn_pdf(f"BT /F3 12 Tf 72 720 Td {codes(1, 2, 4)} Tj ET", embedded={"/F3": CODED})
+    sha = Sha256(sha256(pdf).hexdigest())
+    root = checkout(tmp_path / "checkout", sha)
+    tsv = tsv_file(tmp_path, row(1, "first", "12ffi", sha=sha))
+
+    def crops() -> tuple[Path, ...]:
+        store = DictStore({pdf_key(sha): pdf})
+        reader, folder = PdfPlumberReader(), tmp_path / "crops"
+        return crops_command(store, reader, DictCache(), root, tsv=tsv, folder=folder)
+
+    with pytest.raises(CropsStopped, match="no line"):
+        crops()
+    records = root / RECORDS_PATH / "qcmr" / "qcmr_2022_09_30.toml"
+    records.write_text(names_toml(sha), encoding="utf-8")
+    assert crops()[1].name == "qcmr_2022_09_30_p1_first.png"
 
 
 @pytest.mark.parametrize("page", [1, 2], ids=["upright", "turned"])

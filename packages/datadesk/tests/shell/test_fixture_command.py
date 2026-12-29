@@ -7,7 +7,7 @@ from typing import Any
 
 import pytest
 from packages.datadesk.tests.shell.fakes import DictCache, DictStore
-from packages.datadesk.tests.shell.pdfs import text_pdf
+from packages.datadesk.tests.shell.pdfs import CODED, codes, drawn_pdf, names_toml, text_pdf
 from packages.datadesk.tests.shell.test_run_ocr import EDITION as SCAN_EDITION
 from packages.datadesk.tests.shell.test_run_ocr import FIRST as SCAN_FIRST
 from packages.datadesk.tests.shell.test_run_ocr import SECOND as SCAN_SECOND
@@ -127,6 +127,27 @@ def test_each_fixture_runs_to_the_page_the_reader_read(tmp_path: Path) -> None:
         assert namespace["SHA"] == SHA
         assert namespace["PAGE"] == page
         assert [word.text for word in page.words] == ["PAGE", str(page.number)]
+
+
+def test_a_fixture_holds_the_words_as_the_file_s_glyph_names_read_them(tmp_path: Path) -> None:
+    pdf = drawn_pdf(f"BT /F3 12 Tf 72 720 Td {codes(1, 2, 4)} Tj ET", embedded={"/F3": CODED})
+    sha = Sha256(sha256(pdf).hexdigest())
+    root = checkout(tmp_path / "checkout", version(sha, "20221116102946"))
+    kept = KeepingReader(PdfPlumberReader())
+
+    def read() -> str:
+        store = DictStore({pdf_key(sha): pdf})
+        (path,) = fixture_command(store, kept, cache, root, sha=sha, pages="1")
+        namespace: dict[str, Any] = {}
+        exec(path.read_text(encoding="utf-8"), namespace)
+        return namespace["PAGE"].words[0].text
+
+    cache = DictCache()
+    assert read() == "(cid:1)(cid:2)(cid:4)"
+    records = root / RECORDS_PATH / "qcmr" / "qcmr_2022_09_30.toml"
+    records.write_text(names_toml(sha), encoding="utf-8")
+    assert read() == "12ffi"
+    assert len(kept.kept) == len(cache.keys()) == 2
 
 
 def test_pages_given_out_of_order_and_twice_write_each_page_once(tmp_path: Path) -> None:

@@ -130,6 +130,14 @@ def codes(*glyphs: int) -> str:
     return f"<{''.join(f'{code:04x}' for code in glyphs)}>"
 
 
+def names_toml(sha: str) -> str:
+    names = "".join(f'{code} = "{text}"\n' for code, text in NAMES.items())
+    return (
+        f'[[glyph_names]]\nid = "names"\ndoc_sha256 = "{sha}"\nfont = "{CODED.name}"\n'
+        f'like = ["{"1" * 64}"]\nreason = "no map"\n\n[glyph_names.names]\n{names}'
+    )
+
+
 def image_pdf() -> bytes:
     page = BytesIO()
     Image.new("RGB", (612, 792), "white").save(page, "PDF")

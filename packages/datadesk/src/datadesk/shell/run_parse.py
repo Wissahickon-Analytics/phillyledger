@@ -82,7 +82,7 @@ def extract_words(
     ------
     ValueError
         When a job's source is not the text layer, before any job is read, since the PDF reader
-        reads the text layer alone.
+        reads the text layer alone, or when a job holds the glyph names of another file.
     KeyError
         When the archive holds no PDF of a job's sha.
     IntegrityError
@@ -99,7 +99,8 @@ def extract_words(
         data = retried(partial(store.get, key))
         if (read := sha256(data).hexdigest()) != job.doc_sha256:
             raise IntegrityError(f"{key} holds bytes of sha256 {read}")
-        cache.put(job.cache_key, encode_document(pdf.words(data, job.doc_sha256, job.pages)))
+        document = pdf.words(data, job.doc_sha256, job.pages, job.names)
+        cache.put(job.cache_key, encode_document(document))
 
 
 def decode_ocr(store: ObjectStore, cache: LocalCache, pages: Sequence[OcrPage]) -> None:

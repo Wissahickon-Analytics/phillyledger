@@ -21,6 +21,7 @@ from datadesk.core.domain import (
     Period,
     sort_versions,
 )
+from datadesk.core.glyphs import named_tool
 from datadesk.core.ocr import OCR_CONFIG, OcrPage
 from datadesk.core.parse_plan import (
     CONFIDENCE_FLOOR,
@@ -33,10 +34,12 @@ from datadesk.core.parse_plan import (
     parse_context,
     plan_parse,
     run_parse_job,
+    text_layer_job,
     word_key,
 )
 from datadesk.core.records import (
     EditionNote,
+    GlyphNames,
     NoteKind,
     RecordsFile,
     RepoRecords,
@@ -116,6 +119,33 @@ def test_a_word_key_changes_with_each_input(
     doc_sha256: Sha256, pages: tuple[int, ...], tool: str
 ) -> None:
     assert word_key(doc_sha256, pages, tool) != KEY
+
+
+NAMES = GlyphNames("g", SHA, "BBBPJE+Arial-BoldMT", (OTHER_SHA,), ((19, "0"), (20, "1")), "r")
+
+
+def test_a_file_with_no_names_keeps_its_word_key() -> None:
+    job = text_layer_job(SHA, (35, 36), (), TOOL)
+    assert job == WordJob(SHA, (35, 36), SourceKind.TEXT_LAYER, None, KEY)
+    text = f'[1,"{SHA}",[35,36],"{TOOL}"]'
+    assert job.cache_key == sha256(text.encode()).hexdigest()
+
+
+def test_changed_names_give_another_word_key() -> None:
+    other = replace(NAMES, id="h", font="BBBPJF+ArialMT")
+    held = [
+        (),
+        (NAMES,),
+        (replace(NAMES, names=((19, "0"), (20, "7"))),),
+        (replace(NAMES, names=((19, "0"),)),),
+        (replace(NAMES, font=other.font),),
+        (NAMES, other),
+    ]
+    keys = [text_layer_job(SHA, (), names, TOOL).cache_key for names in held]
+    assert len(set(keys)) == len(held)
+    assert keys[1] == word_key(SHA, (), named_tool(TOOL, (NAMES,)))
+    again = (other, replace(NAMES, reason="another"))
+    assert text_layer_job(SHA, (), again, TOOL).cache_key == keys[-1]
 
 
 def test_a_word_key_changes_with_the_format_number(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -241,6 +271,43 @@ def test_plan_parse_gives_one_parse_job_for_each_current_version_and_table_of_it
     )
     assert [job.doc_sha256 for job in plan.extract] == [other, second]
     assert plan == ParsePlan(plan.extract, (), plan.parse, (), ())
+
+
+def test_each_word_job_holds_the_names_of_its_own_file() -> None:
+    first, second, plain = Sha256("1" * 64), Sha256("2" * 64), Sha256("3" * 64)
+    quarters = [(date(2025, 1, 1), date(2025, 3, 31)), (date(2025, 4, 1), date(2025, 6, 30))]
+    editions = [EditionKey("qcmr", Period(*quarter)) for quarter in quarters]
+    index = ArchiveIndex(
+        sort_versions(
+            (
+                version(editions[0], first),
+                version(editions[1], second),
+                version(EditionKey("qcmr", QUARTER), plain),
+            )
+        )
+    )
+    named = {sha: replace(NAMES, id=sha[:1], doc_sha256=sha) for sha in (first, second)}
+    records = RepoRecords(
+        tuple(
+            RecordsFile(edition.stem(), (), glyph_names=(named[sha],))
+            for edition, sha in zip(editions, (first, second), strict=True)
+        )
+    )
+    plan = plan_parse(ParseSnapshot(index, records, frozenset(), TOOL, frozenset()))
+    assert [(job.doc_sha256, job.names) for job in plan.extract] == [
+        (first, (named[first],)),
+        (second, (named[second],)),
+        (plain, ()),
+    ]
+    keys = {job.doc_sha256: job.cache_key for job in plan.extract}
+    assert keys[first] == word_key(first, (), named_tool(TOOL, (named[first],)))
+    assert keys[plain] == word_key(plain, (), TOOL)
+    assert {(job.doc_sha256, job.word_keys) for job in plan.parse} == {
+        (sha, (key,)) for sha, key in keys.items()
+    }
+    unnamed = plan_parse(ParseSnapshot(index, NONE, frozenset(), TOOL, frozenset()))
+    assert unnamed.extract[2] == plan.extract[2]
+    assert not {job.cache_key for job in unnamed.extract[:2]} & set(keys.values())
 
 
 def scan_index() -> ArchiveIndex:

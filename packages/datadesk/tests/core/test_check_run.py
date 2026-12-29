@@ -26,7 +26,8 @@ from checkedtables.pipeline import CutPage, CutPages
 from checkedtables.records import ReviewedReading
 from checkedtables.refs import Box, Sha256
 from checkedtables.table import Finding, Row, RowKey, RowKind, Severity, Table, TableId
-from checkedtables.words import Document
+from checkedtables.testing import page_from_text
+from checkedtables.words import Document, WordSource
 from datadesk.core.catalog import DatasetSpec, SourceCatalog, Withheld
 from datadesk.core.checks.run import (
     check_all,
@@ -42,10 +43,12 @@ from datadesk.core.domain import (
     Period,
     sort_versions,
 )
+from datadesk.core.glyphs import named_tool
 from datadesk.core.ocr import OCR_CONFIG, OcrPage
 from datadesk.core.records import (
     AcksFile,
     EditionNote,
+    GlyphNames,
     NoteKind,
     RecordsFile,
     RepoRecords,
@@ -235,6 +238,34 @@ def test_a_scan_s_word_source_counts_as_used_once_its_words_are_parsed() -> None
     (checked,) = check_all([failed(scan, JUNE)], repo)
     unused = [f.subject for f in checked.gate.findings if f.code == "unused_record"]
     assert unused == ["aaaaaaaa:tp"]
+
+
+def test_glyph_names_that_the_words_were_not_read_through_are_unused() -> None:
+    sha, like = Sha256("a" * 64), Sha256("b" * 64)
+    names = tuple(
+        GlyphNames(id, sha, font, (like,), ((20, "1"),), "no map")
+        for id, font in (("g1", "AAAAAA+Arial"), ("g2", "AAAAAB+Calibri"))
+    )
+    repo = replace(REPO, records=RepoRecords((RecordsFile("x", (), glyph_names=names),)))
+
+    def unused(*tools: str) -> list[str]:
+        pages = tuple(
+            replace(
+                page_from_text("1", sha, number), source=WordSource(SourceKind.TEXT_LAYER, tool)
+            )
+            for number, tool in enumerate(tools, 1)
+        )
+        document = replace(failed(sha, JUNE), doc=Document(sha, pages))
+        (checked,) = check_all([document], repo)
+        return [f.subject for f in checked.gate.findings if f.code == "unused_record"]
+
+    each = ["aaaaaaaa:g1", "aaaaaaaa:g2"]
+    read = named_tool("t", names)
+    assert unused(read, read) == []
+    assert unused("t", "t") == each
+    assert unused(read, "t") == each
+    assert unused(named_tool("t", names[:1])) == each
+    assert unused() == each
 
 
 def acknowledged(ack_id: str, sha: Sha256) -> Acknowledgment:
