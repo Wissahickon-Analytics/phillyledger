@@ -2573,6 +2573,14 @@ The plan is `docs/plans/fy2007.md`, piece 5b of `docs/queue.md`.
      `coverage.tsv` QCASH-Q22 and Q23 move to the panel's rule, whose `rule_cells` hold the three
      cells. Sections 2.2, 3.2, 6.1, 6.3, 9, 11.3, 12.3, 12.4, 13, 15, 16.2, 17.1 and 18.
 
+261. **An example word gives way to a digit that has no other.** Each image shows six clear words of
+     its page, one for each of 0, 3, 5, 6, 8 and 9. `examples` took the first word not yet taken for
+     each digit in turn, and stopped on cash page 71 of March 31, 2007. That page has one clear word
+     with an 8, `68.0`, and the 6 had taken it, though `92.6` was left. `examples` now takes the
+     first six in reading order that hold all six digits
+     (`test_an_example_leaves_its_first_word_to_a_digit_that_has_no_other`). Where the old choice
+     gave six words, the new one gives the same six. Section 16.6.
+
 ### The proposed corrections, and the null readings that name a number
 
 Pull requests 112 and 113 propose 51 values. Each of the 51 cells held a null reading at

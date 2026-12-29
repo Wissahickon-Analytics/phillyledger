@@ -12,6 +12,7 @@ from dataclasses import dataclass, replace
 from datetime import date
 from decimal import Decimal
 from enum import StrEnum
+from itertools import product
 from types import MappingProxyType
 
 from checkedtables.cells import Amount, Cell, Reading, Unreadable
@@ -545,20 +546,23 @@ def clear_words(
 def examples(clear: Sequence[Word]) -> tuple[Word, ...]:
     """Return six clear words of one page, one that holds each digit of `SHOWN_DIGITS`.
 
-    Each is the first word, in reading order, that holds its digit and is not yet taken.
+    No word is shown twice. Each digit takes the first word, in reading order, that leaves one for
+    each digit after it. That is one of its own first six, since the others take five at most.
 
     Raises
     ------
     ValueError
         When the page has no such word left for a digit.
     """
-    taken: list[Word] = []
+    taken: tuple[Word, ...] = ()
+    holding: list[list[Word]] = []
     for digit in SHOWN_DIGITS:
-        word = next((each for each in clear if digit in each.text and each not in taken), None)
-        if word is None:
+        holding.append([word for word in clear if digit in word.text][: len(SHOWN_DIGITS)])
+        found = next((each for each in product(*holding) if len(set(each)) == len(each)), None)
+        if found is None:
             raise ValueError(f"no clear word is left that holds a {digit}")
-        taken.append(word)
-    return tuple(taken)
+        taken = found
+    return taken
 
 
 def column_of(name: CellName) -> ColumnSpec:

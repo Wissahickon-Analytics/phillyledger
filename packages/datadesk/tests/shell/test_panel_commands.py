@@ -208,6 +208,13 @@ def test_an_example_is_the_first_clear_word_not_yet_taken() -> None:
         examples(SHOWN[:5])
 
 
+def test_an_example_leaves_its_first_word_to_a_digit_that_has_no_other() -> None:
+    texts = ("0.4", "23.2", "5.6", "68.0", "92.6", "92.4")
+    clear = [word(index, text, 40, 20 + 30 * index) for index, text in enumerate(texts)]
+    shown = tuple(each.text for each in examples(clear))
+    assert shown == ("0.4", "23.2", "5.6", "92.6", "68.0", "92.4")
+
+
 def test_only_a_clear_word_of_the_report_is_a_known_digit() -> None:
     clear = tuple(word(index, "1,234,567,890", 40, 300 + 20 * index) for index in range(10))
     sheet = page({each.box: each.text for each in clear} | {CELLS[0].box: "4,630"})
