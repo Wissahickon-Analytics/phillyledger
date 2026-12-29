@@ -1417,8 +1417,6 @@ class WordSourcePlan:
     doc_sha256: Sha256
     pages: tuple[int, ...]           # empty means every page; strictly ascending, each from 1
     source: SourceKind
-    compare: SourceKind | None       # also extract this source for these pages and compare digits;
-                                     # never the source itself
     reason: str                      # the constructor refuses a blank id or reason
 
 
@@ -3208,10 +3206,9 @@ def records_for(records: RepoRecords, sha: Sha256, period: Period) -> EditionRec
     # readings, corrections and glyph names; period is for the records of a period, of which no
     # kind is loaded yet
 def ocr_source(records: EditionRecords) -> WordSourcePlan | None: ...
-    # the file's word source of source OCR with no pages and no compared source, when a
-    # TablePages record declares some of its pages; the plan then reads those pages alone from
-    # their archived envelopes. A word source of another form changes no word job yet, so it
-    # stays an unused_record (step 7, S7-D)
+    # the file's word source of source OCR with no pages, when a TablePages record declares some
+    # of its pages; the plan then reads those pages alone from their archived envelopes. A word
+    # source of another form changes no word job, so it stays an unused_record (step 7, S7-D)
 def unused_records(records: EditionRecords, used: frozenset[str]) -> tuple[Finding, ...]: ...
     # a BLOCK unused_record finding, with the subject "<sha8>:<record id>", for each word
     # source, table pages record, note, reading, correction and glyph names whose id is not in
@@ -3393,14 +3390,6 @@ def subject_of(spec: MeasureSpec, scope: Scope) -> Subject | None: ...
 def description(meaning: Meaning) -> tuple[object, ...]: ...   # the comparable form the catalog test uses
 
 
-# datadesk/core/words_audit.py
-def compare_sources(primary: Page, other: Page, tolerance_pt: float) -> tuple[Finding, ...]: ...
-    # signed numeric tokens at overlapping boxes that differ in any character, including a sign
-    # or decimal point, and numeric tokens one source has and the other does not; each is a
-    # BLOCK finding `source_disagreement` naming the box and both texts. A ReviewedReading clears
-    # it, and may accept the other source's token at that box (Codex review)
-
-
 # datadesk/core/parse_plan.py
 class WordKey(str):                      # the key of a word cache entry; equals its text
     __slots__ = ()
@@ -3416,7 +3405,6 @@ class WordJob:
     doc_sha256: Sha256
     pages: tuple[int, ...]               # empty means every page
     source: SourceKind
-    compare: SourceKind | None           # change 3: also extract this source for these pages
     cache_key: WordKey
     names: tuple[GlyphNames, ...] = ()   # the file's glyph names, which the reader reads through
     def __post_init__(self) -> None: ...  # ValueError: a page below 1, or pages that are not
@@ -3476,9 +3464,6 @@ def run_parse_job(job: ParseJob, doc: Document, ctx: ParseContext) -> ParsedDocu
     # ValueError unless the document, the job and the context are of one file (F064), then
     # unread_places, TABLES lookup and entry.parse on the document with the new words, which the
     # ParsedDocument holds, and misplaced_labels on the tables. Their findings join the result's.
-    # The FY2007 piece (decision 43) adds compare_keys on the job, a compare document,
-    # compare_sources on each compared page with its findings joining the result, and readings
-    # that settle a disagreement counted as used
 
 
 # datadesk/core/glyphs.py: built for the report of September 30, 2026 (QPOS-Q38)
@@ -5944,7 +5929,7 @@ There are four kinds of era, and each lives in one place.
 | Column layout | `ERAS` tuple in the table module | printed captions: `signature` all present, `excludes` all absent | `expected` date range; a mismatch is a BLOCK finding, fixed by widening the range in code |
 | Row set and labels | `periods`, or `since` and `until` for one span, `absent_editions` and a line's `edition_labels` in `datadesk/data/rows/<table>.toml`; entity spellings in the registry | the edition's period and sha, in `schema_for` | `match_rows` fails on unknown, missing and duplicate rows |
 | Line repairs and style rules | a named `Period` or a (fiscal year, fund) constant in the table module | the edition's period | a repair outside its window does not run |
-| Word source | `WordSourcePlan` records | the document sha and page | `compare_sources` where a record asks for it |
+| Word source | `WordSourcePlan` records | the document sha and page | the City's sums, and the panel's reads of a scanned cell that needs a reading (section 16.6) |
 
 A one-edition exception is an `EditionNote`, never a copied profile (WAGE-Q32 and MCITY-Q36 are
 artifacts that cannot recur). An unused note is a blocking finding.
@@ -6103,7 +6088,7 @@ stem is `bib_2027_06_30_adopted`. Its adopted and proposed books are two edition
 | No listing page (QSMR-Q01) | Catalog entries with shape `manual` hold the URLs; `Via.MANUAL` in the index | `parse_listing`, index |
 | Old editions once held only as cut sections or excerpts (QCMR before FY2022, BiB FY2006 to FY2008 and proposed) | The whole documents are indexed (section 16, decision 1). For the QCMR of FY2007 to FY2021 they are the City's current files and two Wayback captures, since none of the owner's copies has the City's sha (`docs/plans/step-07.md`, fact 3, and `docs/plans/fy2007.md`). Where code cannot find a table's pages, a `TablePages` record names them. An edition with no full document is a `Gap` in the watch pull request, decided then | index, `declared_run` |
 | A report the listing lacks (QCMR FY2007 Q1 and FY2009 Q4) | A `Capture` in the catalog names the Wayback Machine's copy of the City's file, and the index line says `wayback` (decision 29) | `plan_watch`, `plan_fetch` |
-| A scan whose cover no reader can read (QCMR FY2007 Q1 to FY2014 Q2, Budget in Brief FY2011 to FY2015) | A `WordSourcePlan` that gives the file to OCR on every page, with no compared source, skips `confirm_period`, and the index line holds no printed period. Any other file still needs its cover | `plan_fetch` |
+| A scan whose cover no reader can read (QCMR FY2007 Q1 to FY2014 Q2, Budget in Brief FY2011 to FY2015) | A `WordSourcePlan` that gives the file to OCR on every page skips `confirm_period`, and the index line holds no printed period. Any other file still needs its cover | `plan_fetch` |
 | Missing editions (QCASH-Q08, SUPCAP-Q02, SUPOP-Q38) | The catalog declares expected editions and lag; the difference is a `Gap` in the watch pull request | `plan_watch` |
 
 ### 6.4 Restatements
@@ -6649,7 +6634,6 @@ failed effect, a bug or the operator's stop, a `KeyboardInterrupt`.
 | A `HEADER_MISREAD` note that no other page of its run proves, or whose own page is no scan that reads its words once in its header (section 3.2) | `Finding` (BLOCK) `header_note_unproven` | the Build agent looks at the page and fixes or removes the note |
 | A `LABEL_UNREAD` note, or a record that saw no word, whose box is on no scanned page or holds a word that OCR read (section 3.2) | `Finding` (BLOCK) `unread_place_unproven` | the Build agent looks at the page and fixes or removes the record |
 | A `LABEL_UNREAD` note whose words are not the whole label of the row it names | `Finding` (BLOCK) `label_note_unproven` | the Build agent looks at the page and fixes the note's box or its row |
-| Two word sources disagree on a digit | `Finding` (BLOCK) `source_disagreement` | a `ReviewedReading` on the primary source |
 | A corrected cell that is the total of a failure, that a `MISSING_TOTAL` reads, or that a `WARN` failure reads as a part with no exact proof; or one that changes a digit, or keeps its digits in a column that declares no decimals, and that no passing check of its own proves (section 16.4) | `Finding` (BLOCK) `unproven_correction`, before any acknowledgment is matched (decisions 36, 42 and 49) | the owner reads the crop again |
 | An untested cell that no sum reads, that a failure, an acknowledged one too, or a result with no value reads, that an exact sum reads, that a sum tells from the value OCR read, or that shares one sum with two others (section 16.5) | `Finding` (BLOCK) `refused_untested_reading`, before any acknowledgment is matched (decision 51) | the owner reads the crop again: a sum that tells the two values apart asks for a correction |
 | A cell that the panel graded `proven` whose value no sum that stands alone proves any more, against the record's other candidates (section 16.6, clause 6) | `Finding` (BLOCK) `refused_panel_reading`, before any acknowledgment is matched (decision 52) | a Build agent runs `datadesk panel decide` again and writes the record it prints |
@@ -6939,12 +6923,6 @@ def test_bold_rule_on_a_scan_blocks() -> None:                     # change 5, B
     assert "style_unavailable" in {f.code for f in matched.findings}
 
 
-def test_fy07_q4_text_layer_disagrees_with_textract() -> None:     # change 3, QCASH-Q23
-    parsed = run_parse_job(FY07_Q4_JOB, FY07_Q4_TEXT, FY07_Q4_OCR, context(FY07_Q4))
-    flagged = {f.message for f in parsed.result.findings if f.code == "source_disagreement"}
-    assert flagged == {"85.8 / 65.8", "109.7 / 108.7", "1,185.9 / 1,165.9"}
-
-
 def test_ack_on_an_occurrence_key_is_refused() -> None:            # change 6
     gate = match_acknowledgments(REPORT, [ack(row=RowKey.of(label="acme", occurrence="2"))], SCOPE)
     assert gate.refused and not gate.passed
@@ -7186,7 +7164,6 @@ pull request of decision 52 was built, `records.py` holds 328, `core/checks/run.
 | `core/glyphs.py` | `CodedFont`, `WhyUnnamed`, `Unnamed`, `propose_names`, `named_tool` and the reader of a TrueType program's glyphs | 151 |
 | `core/ocr.py` | `OcrPage`, `ocr_pages`, `ocr_envelope`, `textract_to_document` and their constants | 90 |
 | `core/codec.py` | encode and decode `Document`; `render_fixture` | 220 |
-| `core/words_audit.py` | `compare_sources` | 90 |
 | `core/parse_plan.py` | `WordKey`, `word_key`, `ocr_word_key`, `WordJob`, `text_layer_job`, `ParseJob`, `ParseSnapshot`, `ParsePlan`, `plan_parse`, `CONFIDENCE_FLOOR`, `parse_context`, `run_parse_job` | 215 |
 | `core/vintage.py` | `VintagePolicy`, `subject_key`, `select_canonical` by `Subject` | 100 |
 | `core/checks/series.py` | `cross_edition_checks`, `same_subject_agrees`, `compare_editions`, `fixed_cells` | 200 |
@@ -7262,7 +7239,7 @@ pull request of decision 52 was built, `records.py` holds 328, `core/checks/run.
 | `shell/run_release.py` | release executor: `Released`, `StagingCorrupted`, `staged_key`, `release_key`, `run_release`, `load_previous_release` | 75 |
 | `shell/report.py` | printing findings, plans and gates: `render_gates`, `render_plan`, from step 8 `render_series`; from step 4, the crop file's `CropRow` and `read_crop_rows`, `row_line`, and the row bands and sheet that `datadesk crops` draws; from step 7, `reading_crop`, `reading_caption` and `reading_sheet` for `datadesk readings` | 140 |
 | `shell/cli.py` | `datadesk` commands on typer | 246 |
-| **total** | 97 modules | **14,678** |
+| **total** | 96 modules | **14,588** |
 
 `datadesk/data/` holds data, not code: `catalog.toml`, `rows/*.toml` (one per table),
 `registry/`, `acks/` and `records/`. It is not in the line counts.
@@ -7297,10 +7274,10 @@ when they landed, with 151 and 69 lines, and added to the totals. The same pull 
 |---|---:|---:|
 | `checkedtables` | 24 | 3,785 |
 | `phillyledger` | 8 | 840 |
-| `datadesk` (core 11,023, shell 3,655) | 97 | 14,678 |
-| **Grand total** | **129** | **19,303** |
+| `datadesk` (core 10,933, shell 3,655) | 96 | 14,588 |
+| **Grand total** | **128** | **19,213** |
 | QSMR, added in build step 14 | 13 | 1,290 |
-| Grand total with the QSMR | 142 | 20,593 |
+| Grand total with the QSMR | 141 | 20,503 |
 
 QSMR modules, for the last build step:
 
@@ -7518,9 +7495,9 @@ the 438 inherent quirks of `docs/evidence/coverage.tsv`, with the number each ca
 | `datadesk.core.fetch.confirm_period` | 9 | MCITY 4, MSCH 2, QCASH 1, QOBL 1, WAGE 1 |
 | `checkedtables.pages.slice_body` | 8 | BIB 1, BSALES 1, QOBL 1, SUPCAP 1, SUPOP 2, VAL 1, WAGE 1 |
 | `DATA:MeasureSpec` | 7 | BIB 1, MSCH 1, QCASH 1, QOBL 1, QPOS 1, SUPOP 1, VAL 1 |
-| `DATA:WordSourcePlan` | 7 | BIB 1, MSCH 1, QCASH 1, SUPCAP 1, VAL 3 |
 | `checkedtables.table.Additivity` | 7 | BSALES 1, ENT 1, QCASH 1, QPOS 1, RTT 1, WAGE 2 |
 | `datadesk.core.vintage.select_canonical` | 7 | BSALES 2, QCASH 1, QOBL 1, RTT 1, WAGE 2 |
+| `DATA:WordSourcePlan` | 6 | BIB 1, MSCH 1, SUPCAP 1, VAL 3 |
 | `checkedtables.checks.engine.run_checks` | 6 | BIB 1, MCITY 1, MSCH 1, QOBL 1, SUPOP 1, VAL 1 |
 | `datadesk.core.tables.wage_industry.period_kind` | 6 | WAGE 6 |
 | `DATA:EditionNote` | 5 | MCITY 1, QCASH 1, RTT 1, VAL 1, WAGE 1 |
@@ -7547,6 +7524,7 @@ the 438 inherent quirks of `docs/evidence/coverage.tsv`, with the number each ca
 | `checkedtables.records.apply_reading` | 2 | VAL 2 |
 | `checkedtables.text.split_line_prefix` | 2 | ENT 1, QPOS 1 |
 | `datadesk.core.fetch.qcmr_period` | 2 | QOBL 1, QPOS 1 |
+| `datadesk.core.panel.rule.decide` | 2 | QCASH 2 |
 | `datadesk.core.tables.bib_revenue_schedule.grammar_for` | 2 | BIB 1, ENT 1 |
 | `datadesk.core.tables.collections_city.parse` | 2 | MCITY 2 |
 | `datadesk.core.tables.qcmr_obligations.parse` | 2 | QOBL 2 |
@@ -7579,7 +7557,6 @@ the 438 inherent quirks of `docs/evidence/coverage.tsv`, with the number each ca
 | `datadesk.core.tables.supp_common.lift_subtotal_labels` | 1 | SUPOP 1 |
 | `datadesk.core.tables.supp_revenues.GRAMMAR_WATER_FY2010` | 1 | SUPOP 1 |
 | `datadesk.core.tables.wage_industry.parse` | 1 | WAGE 1 |
-| `datadesk.core.words_audit.compare_sources` | 1 | QCASH 1 |
 
 `DATA:` record kinds:
 
@@ -7641,7 +7618,7 @@ Why each dossier's `artifact` quirks do not arise here:
 | ENT | Aliases are table-scoped and edition-scoped. Spellings have one home. Resolution happens during parsing with a duplicate-key check. The release diff keys rows semantically and flags entity and key changes. |
 | MCITY | Dash and N/A are cell types. Each record is matched one to one and must be used. Eras are chosen by captions; no glob picks a profile. The manifest says "period" where the old one said "fiscal_year". |
 | MSCH | Checks are declared per era in code and must evaluate, so no profile shadows another. Every value is `Decimal`. Acks cover failures, never cells. |
-| QCASH | No table-finder priors, no fixed lookback and no stitching. Page 2 is its own table, found by its rows. One word source is declared per page and compared where a record asks. Columns bind by caption. |
+| QCASH | No table-finder priors, no fixed lookback and no stitching. Page 2 is its own table, found by its rows. One word source is declared per page. Columns bind by caption. |
 | QOBL | No cut PDFs. One declared source per page. Headers are always verified and columns have names. Every check is declared and must evaluate, so none can be dropped on a retry. |
 | QPOS | One parser per table, with records kept apart from layout. No hypothesis search and no value repair. Count columns lex strictly. |
 | RTT | The index keys by sha, with versions. Zones split by headings, with no consensus region or budget-detail clip. Each zone is one long table with the window as data. |
@@ -7755,9 +7732,8 @@ glyphs, none of which is on a table page (section 2.2, QPOS-Q38).
    datasets that use them. `Withdrawal` waits for step 13, where section 18.3 rehearses a
    correction before the first public release, so until then `plan_release` keeps the previous
    rows of every edition it does not release, less the cells its dataset withholds. The `registry` dataset of section 7.2 waits for
-   step 13, with the reader. `ocr_missing`, `OcrNeeded`, `plan_ocr` and the compared source of a
-   word job wait for steps 7 and 8, which have the first page that needs OCR, so `ParsePlan`
-   holds `extract` and `parse` alone.
+   step 13, with the reader. `ocr_missing`, `OcrNeeded` and `plan_ocr` wait for step 7,
+   which has the first page that needs OCR, so `ParsePlan` holds `extract` and `parse` alone.
 7. **Older QCMR positions.** The whole reports from FY2008 to FY2021 indexed by sha;
    `TablePages` records for reports whose P-1 pages code cannot find, scans first;
    `WordSourcePlan` records for scans; `datadesk ocr --spend` for declared pages with no archived
@@ -7781,11 +7757,12 @@ glyphs, none of which is on a table page (section 2.2, QPOS-Q38).
    with a damaged caption. O-3 citywide sums are exact; `parent_is_sub_blocks` runs at WARN.
    O-2's nine columns have nine descriptions. A cash month is actual in the edition whose cutoff
    covers it and a projection in the editions before.
-   Decision 43 of December 15, 2026 moves two parts of this step to a later piece of work on the
-   FY2007 reports, which has its own plan and lands before step 13. They are the `compare_sources`
-   wiring in `plan_parse` and `run_parse_job`, and this clause of the check: FY07 Q4 reports exactly
-   three source disagreements, and three readings clear them. That plan takes the count from the
-   archived file, since the old cut gives 140 (`docs/plans/step-08.md`, fact 11).
+   Decision 43 of December 15, 2026 moved the FY2007 reports to a later piece of work, which has its
+   own plan and lands before step 13 (`docs/plans/fy2007.md`), and one clause of this check with
+   them: "FY07 Q4 reports exactly three source disagreements, and three readings clear them."
+   Decision 65 of December 29, 2026 retired the clause and took out the comparison of two word
+   sources that it needed. The text layer of the City's file for June 30, 2007 holds no word of its
+   18 table pages (`docs/evidence/fy2007/text_layer.tsv`), so they have no second source to compare.
    Decision 48 of December 20, 2026 holds five gates of the FY2008 Q1 and Q2 scans out of the
    whole corpus that passes before the release, cash and Table O-2 of both and Table O-3 of
    FY2008 Q2, so 318 of the 323 gates pass and the plan names the five as left out
@@ -8036,9 +8013,8 @@ them and the function does not.
    report as one word each.
 8. A confirmation. `apply_reading` accepts, without the function, a reading that reads as the
    very number an `Amount` cell already prints, with an equal `as_tuple()`, so that a printed
-   sign on a zero stays. It confirms what the lexer read, as a source disagreement asks
-   (section 9). The lexer's two join shapes would fail clauses 3 and 4 (`1 37,332,523` and
-   `67,215,504.0 0`, rows 36 and 37 of VAL section 3.2.1).
+   sign on a zero stays. It confirms what the lexer read. The lexer's two join shapes would fail
+   clauses 3 and 4 (`1 37,332,523` and `67,215,504.0 0`, rows 36 and 37 of VAL section 3.2.1).
 
 A null reading needs none of these. It accepts the cell as unreadable.
 
@@ -8686,7 +8662,7 @@ here with the section that answers it.
 | QCASH-Q38: page 2 with a damaged caption | R1 | 6.2 `find_balance_page` |
 | MCITY-Q18: welded copies and amounts in label spans | R1, R3 | 5.3 |
 | QOBL-Q19, Q20: O-3 stop rule and wrapped footnotes | R1 | 6.2 |
-| QCASH-Q22, Q23, VAL-Q02: `compare_sources` had no caller | R1, R2 | 3.2, 4.4, 11.3 |
+| QCASH-Q22, Q23, VAL-Q02: the comparison of two word sources had no caller | R1, R2 | 16, decision 65, which took it out |
 | MCITY-Q20: stacked labels on every edition | R2 | 5.3, 6.1 |
 | MCITY-Q21: `truncated_labels_ok` flag | R2 | 2.1 `Truncation` |
 | QPOS-Q08, ENT-Q08: prefix numbers could form a lane | R3 | 3.1 `split_line_prefix` |
@@ -8834,7 +8810,7 @@ citations at the old repo's head (two cash line numbers had drifted; the facts h
 | One edition needing OCR stopped every release | That edition is withheld and the rest release | 4.5 |
 | Withholding carried a known-wrong published value forward | A `Withdrawal` record removes named rows, stops the carry-forward and points to a correction | 4.5, 18.3 |
 | `watch` read listings only, so a replaced PDF behind an unchanged listing was invisible | Indexed URLs are re-downloaded and hashed on a catalog interval; a new sha goes into the pull request | 3.2 |
-| The source comparison saw only overlapping numbers whose digits differ | It also reports sign and decimal differences and numbers one source has and the other lacks; a reading may accept the other source's token | 3.2 |
+| The source comparison saw only overlapping numbers whose digits differ | The design gave it signs, decimal points and numbers that one source lacks. Decision 65 took it out before it was built | 16 |
 | The reader trusted its cache by key | It verifies the hash on every open | 4.6 |
 | The "Binance" alias named FY2009 Q2; the old continuity test pins FY2012 Q3 | Corrected | 5.1 |
 | FY2011 supplemental report is on the City's site | Inventory corrected: 9 of the 12 missing years exist | 16.1 |
@@ -8924,9 +8900,9 @@ each at the step that first needs it:
 - `acks_migrate.py` (140) at step 7, where the seven historical acknowledgments are.
 - `grammar.py` (260) was built ahead of step 8, for the Budget in Brief obligation history
   (`docs/plans/bib-obligation-history.md`, BH-A).
-- The parse-result cache is dropped for correctness, not time. Its key left out the table name
-  and the comparison word keys, and a parser run over cached words is quick. The word cache
-  stays. If builds become slow, the cache returns with those fields in its key.
+- The parse-result cache is dropped for correctness, not time. Its key left out the table name,
+  and a parser run over cached words is quick. The word cache stays. If builds become slow, the
+  cache returns with the table name in its key.
 
 The section 12 totals count all of these, including the parse cache's share of `codec` and the
 planner (about 100 to 180 lines), so they stay an upper bound.
@@ -8935,5 +8911,5 @@ planner (about 100 to 180 lines), so they stay an upper bound.
 
 The changes add about 405 lines: conditional writes and the pointer race (55), font repair (60, which step 4 does not build),
 watch re-hash (55), the new records and article figures (140), withdrawals and `bound_by` in the
-release (30), the acknowledgment fingerprint (20), the source comparison (20), per-edition OCR
-withholding (15) and the reader's cache check (10).
+release (30), the acknowledgment fingerprint (20), the source comparison (20, which
+decision 65 took out), per-edition OCR withholding (15) and the reader's cache check (10).
