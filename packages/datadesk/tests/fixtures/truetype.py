@@ -1,4 +1,5 @@
 from collections.abc import Mapping, Sequence
+from struct import pack
 
 MORE = 0x20
 
@@ -17,7 +18,11 @@ def composite(*parts: int, form: int = 0, sizes: int = 2) -> bytes:
 
 
 def truetype(
-    glyphs: Sequence[tuple[bytes, int]], *, offsets: int = 2, metrics: int | None = None
+    glyphs: Sequence[tuple[bytes, int]],
+    *,
+    offsets: int = 2,
+    metrics: int | None = None,
+    chars: Mapping[str, int] | None = None,
 ) -> bytes:
     starts = [0]
     for record, _ in glyphs:
@@ -35,7 +40,13 @@ def truetype(
             ),
             b"glyf": b"".join(record for record, _ in glyphs),
         }
+        | ({} if chars is None else {b"cmap": cmap(chars)})
     )
+
+
+def cmap(chars: Mapping[str, int]) -> bytes:
+    codes = bytes(chars.get(chr(code), 0) for code in range(256))
+    return pack(">HHHHIHHH", 0, 1, 3, 1, 12, 0, 6 + len(codes), 0) + codes
 
 
 def tables(held: Mapping[bytes, bytes]) -> bytes:

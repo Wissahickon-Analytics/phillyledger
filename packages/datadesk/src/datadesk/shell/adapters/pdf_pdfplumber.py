@@ -180,7 +180,11 @@ class _Fonts(PDFResourceManager):
         self._names = {each.font: dict(each.names) for each in names}
 
     def get_font(self, objid: object, spec: Mapping[str, object]) -> PDFFont:
-        """Return pdfminer's font, a coded one with no map holding its names."""
+        """Return pdfminer's font, a coded one with no map holding its names.
+
+        A code that pdfminer gives a text without them, from the ``cmap`` of the font's program,
+        keeps that text.
+        """
         font = super().get_font(objid, spec)
         if font in self.held and self.held[font] is spec:
             return font
@@ -188,7 +192,7 @@ class _Fonts(PDFResourceManager):
         names = self._names.get(_font_name(spec))
         if names and "ToUnicode" not in spec and _is_coded(spec) and isinstance(font, PDFCIDFont):
             named = UnicodeMap()
-            named.cid2unichr = {**(font.unicode_map or UnicodeMap()).cid2unichr, **names}
+            named.cid2unichr = {**names, **(font.unicode_map or UnicodeMap()).cid2unichr}
             font.unicode_map = named
         return font
 

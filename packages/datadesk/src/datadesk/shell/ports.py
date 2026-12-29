@@ -187,10 +187,11 @@ class PdfReader(Protocol):
         """Return the words and rules of the 1-based `pages`, ascending, or of every page.
 
         Empty `pages` means every page. `sha256` is the sha of `pdf`, which each page and word
-        names. `names` are the file's glyph names. A glyph of a coded font with no map whose code
-        they name reads as its name, and every other glyph as it does without them. Each page's
-        source is the text layer, with the tool string that `named_tool` gives for `tool` and
-        `names`, so a file with no names has `tool` itself.
+        names. `names` are the file's glyph names. A glyph of a coded font with no map reads as
+        its name when they name its code and the reader has no text for it without them, and every
+        other glyph reads as it does without them. Each page's source is the text layer, with the
+        tool string that `named_tool` gives for `tool` and `names`, so a file with no names has
+        `tool` itself.
 
         Raises
         ------

@@ -8,6 +8,7 @@ import pytest
 from packages.datadesk.tests.fixtures.truetype import outline, truetype
 from packages.datadesk.tests.shell.pdfs import (
     CODED,
+    GLYPHS,
     MAPPED,
     NAMES,
     NOT_RULES,
@@ -480,6 +481,14 @@ def test_a_glyph_that_needs_no_name_reads_as_before_beside_named_ones() -> None:
         "(cid:1)(cid:2)",
     ]
     assert after[2:] == before[-5:]
+
+
+def test_a_name_never_replaces_a_text_that_the_font_gives() -> None:
+    own = Embedded(CODED.name, truetype(GLYPHS, chars={"7": 1}))
+    pdf = drawn_pdf(show("/F3", codes(1, 2)), embedded={"/F3": own})
+    names = names_of(pdf)
+    assert (READER.page1_text(pdf), READER.page1_text(pdf, names)) == ("7(cid:2)", "72")
+    assert [w.text for w in READER.words(pdf, sha_of(pdf), (), names).page(1).words] == ["72"]
 
 
 @pytest.mark.parametrize(
