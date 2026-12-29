@@ -141,7 +141,8 @@ def _failing_with(
 ) -> Mapping[tuple[Decimal, ...], tuple[str, ...]]:
     """Return which of some results fail, for each combination of the open cells they all read.
 
-    `results` read these open cells of the row and no other. The checks run on what they read alone.
+    `results` read these open cells of the row and no other. The checks run on the rows that they
+    read alone.
     """
     read = frozenset(at for result in results for at in cells_read(result))
     keys = {result.key for result in results}

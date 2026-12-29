@@ -7,6 +7,7 @@ from packages.datadesk.tests.core.test_panel_rule import decide_batch
 from tests.test_panel_reads import (
     FY2008,
     batch,
+    documents_of_2007,
     readings_of,
     reparsed,
     unread_repo,
@@ -15,7 +16,7 @@ from tests.test_panel_reads import (
 from tests.test_qcmr_names import document_of, fixture_checked, repo
 
 from checkedtables.cells import Amount, Reading, Unreadable
-from checkedtables.checks.engine import Outcome
+from checkedtables.checks.engine import Outcome, Result, run_checks
 from checkedtables.kinds import Grade
 from datadesk.core.checks.run import CheckedEdition, cells_read, check_all, with_cells
 from datadesk.core.context import ParsedDocument, RepoSnapshot
@@ -28,15 +29,18 @@ from datadesk.core.panel.rule import (
     CellReads,
     Decided,
     ModelRun,
+    beside,
     candidates,
     glyphs_of,
     render_panel,
+    sums_of,
 )
 from datadesk.core.records import RepoRecords
 from datadesk.core.release.proof import CellAt
 from datadesk.shell.loaders.records import load_records
 
 O2, O3 = "qcmr_obligations", "qcmr_personal_services"
+CASH, P1 = "qcmr_cash", "qcmr_positions"
 Q2 = FY2008[1]
 STEM = "qcmr_2007_12_31"
 READS_OF_A_CELL = tuple(ModelRun(reader, run) for reader in Reader for run in RUNS)
@@ -188,3 +192,28 @@ def test_no_settled_cell_of_the_records_sits_in_a_failing_result() -> None:
     assert isinstance(cell, Amount)
     wrong = with_cells(moved, {at: replace(cell, printed=cell.printed + 1)})
     assert at in settled_in_a_failing_result([wrong])
+
+
+def one_of_each_kind(results: Iterable[Result]) -> Iterable[Result]:
+    return {
+        (each.key.check_id, each.outcome, frozenset(at[2] for at in cells_read(each))): each
+        for each in results
+    }.values()
+
+
+def test_each_kind_of_result_is_found_again_in_tables_cut_to_the_cells_it_reads() -> None:
+    snapshot = unread_repo(6)
+    documents = reparsed(documents_of_2007(), repo(), snapshot)
+    editions = [each for each in check_all(documents, snapshot) if each.parsed]
+    assert {each.dataset for each in editions} == {CASH, O2, O3, P1}
+    otherwise = []
+    for edition in editions:
+        sums = sums_of(edition)
+        for result in one_of_each_kind(edition.report.results):
+            cut = beside(sums, cells_read(result)).tables
+            found = [
+                each for each in run_checks(cut, sums.checks).results if each.key == result.key
+            ]
+            if found != [result]:
+                otherwise.append((edition.dataset, result.key.check_id, len(found)))
+    assert otherwise == []

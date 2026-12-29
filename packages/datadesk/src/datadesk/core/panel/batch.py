@@ -345,7 +345,7 @@ def _told(decision: Decision) -> tuple[Grade, Decimal] | None:
 def _decided(state: _State, own: _Own, thresholds: Thresholds) -> Decided | NoCandidate:
     """Return what `decide` gives a cell on the records of a state.
 
-    The checks run on the cells that its results read alone (`beside`).
+    The checks run on the rows that its results read alone (`beside`).
     """
     results = try_candidates(beside(state.sums, own.beside), own.at, own.found)
     return decide(own.cell.cell, own.reads, results, own.cell.other_reports, thresholds)

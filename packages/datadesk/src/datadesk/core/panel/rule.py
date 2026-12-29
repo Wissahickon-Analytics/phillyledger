@@ -326,31 +326,22 @@ def sums_of(edition: CheckedEdition) -> Sums:
 
 
 def beside(sums: Sums, cells: frozenset[CellAt]) -> Sums:
-    """Return the checks with their tables cut to the rows and the columns of some cells.
+    """Return the checks with their tables cut to the rows of some cells, each with every column.
 
     Each result that reads no other cell is the same there. In Table O-3 it is found in a fraction
-    of the time.
+    of the time. The other columns stay, since a check of a row runs only in a table that has every
+    column it names, and a cell that a sparse column leaves blank is no operand of its result. The
+    budget check of the cash tables reads such columns.
     """
     tables = []
     for table in sums.tables:
         rows = {row for name, row, _ in cells if name == table.id}
-        columns = {column for name, _, column in cells if name == table.id}
-        kept = [place for place, column in enumerate(table.columns) if column.name in columns]
-        tables.append(
-            replace(
-                table,
-                columns=tuple(table.columns[place] for place in kept),
-                rows=tuple(
-                    replace(
-                        row,
-                        cells=tuple(row.cells[place] for place in kept),
-                        parent=row.parent if row.parent in rows else None,
-                    )
-                    for row in table.rows
-                    if row.key in rows
-                ),
-            )
+        kept = tuple(
+            replace(row, parent=row.parent if row.parent in rows else None)
+            for row in table.rows
+            if row.key in rows
         )
+        tables.append(replace(table, rows=kept))
     return replace(sums, tables=tuple(tables))
 
 
