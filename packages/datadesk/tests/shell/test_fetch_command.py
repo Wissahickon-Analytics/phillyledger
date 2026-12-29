@@ -842,7 +842,7 @@ def test_the_saved_folder_gives_the_60_older_reports_once(tmp_path: Path) -> Non
     quarter = Period(date(2026, 7, 1), date(2026, 9, 30))
     (named,) = [v for v in first.plan.index_add if v.edition.period == quarter]
     assert (named.sha256, named.printed_period, named.supersedes) == (NAMED_SHA, quarter, None)
-    assert committed.by_sha(NAMED_SHA) == named
+    assert committed.by_sha(named.sha256) == named
     added = tuple(v for v in first.plan.index_add if v != named)
     assert len(added) == 60
     assert sorted(v.edition.period.end for v in added) == [
