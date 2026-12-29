@@ -124,7 +124,6 @@ UNNAMED = {
     ("BBCGNN+OpenSans-Bold", 9, (41,), "no_like_glyph"),
     ("BBCGNN+OpenSans-Bold", 605, (41,), "no_like_glyph"),
 }
-# The characters of a number that each font prints on the cover and the pages of the four tables.
 COVER_AND_TABLES = {1, *range(20, 32), 34, 35, 36, 86, 87}
 OF_A_NUMBER = set("0123456789,.()-$%")
 PRINTED = {
