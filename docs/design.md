@@ -6441,9 +6441,11 @@ reading's id, what the crop prints, a kind and a note. Its kinds are `null_readi
 reading gives no value (decision 31), `same_value`, equal values printed apart, `old_misread`, a
 crop that prints the new text where the old release read another, `withheld`, a cell the catalog
 withholds, whose note is the record's reason, and `corrected`, a cell whose text is the old one
-and whose value a named reader's correction gives (decision 36). Its last field, `read_by`, names
-who read each line's crop and when. In what a crop prints, a bracket stands for one glyph that
-could be any character it holds: `[56]` is a 5 or a 6, and `[.,]` a point or a comma. The crop file `crops/qcmr_positions_resolved.tsv` names the page and the boxes
+and whose value a named reader's correction gives (decision 36). A cell has one line, so the one
+withheld cell that the parse and the old release print apart keeps its `same_value` line. Its last
+field, `read_by`, names who read each line's crop and when. In what a crop prints, a bracket stands
+for one glyph that could be any character it holds: `[56]` is a 5 or a 6, and `[.,]` a point or a
+comma. The crop file `crops/qcmr_positions_resolved.tsv` names the page and the boxes
 of each crop, in points of the upright frame. The labeled file ties cells of eight pages to their
 row labels and captions. A scan's `label_printed` keeps Textract's words, so a label the page prints
 otherwise is a literal of the test, with its edition.

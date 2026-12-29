@@ -349,6 +349,7 @@ QPOS-Q37	DATA:RowSchema	The subtotal RowDef declares the one form "{name} - Tota
 QPOS-Q38	DATA:GlyphNames	datadesk glyphs names each code from the same glyph of the March and June 2026 reports (datadesk.core.glyphs.propose_names), and the reader reads the file through those records. A code with no name stays (cid:N), which lexes as Unreadable font_code.
 QPOS-Q39	checkedtables.pipeline.cut_pages	No page prints the captions of p1_ten_columns, so the table stops on no_grid_page and releases no row.
 QPOS-Q40	DATA:RowSchema	The two rows have until = 2007-06-30 and the Board of Ethics since = 2007-07-01, so a report that breaks either stops on unknown_row or missing_row.
+QPOS-Q41	datadesk.core.release.rows.to_release_rows	Two DatasetSpec.withheld records leave out the Other and Total cells that differ from June's report, 240 in the four reports of FY2013 (decision 64) and 64 in the report for September 30, 2026. The right counts are published from the June 30, 2012 and June 30, 2026 reports.
 RTT-Q01	DATA:SourceCatalog	Listing URL pattern per year with the 2015 slug exception.
 RTT-Q02	datadesk.core.listings.parse_listing	Links kept only when title plus filename name the tax.
 RTT-Q03	datadesk.core.listings.parse_listing	Title is the witness; filename never decides.

@@ -1009,3 +1009,8 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   - A pen circles cells of June's column on page 71 of March 31, 2007. OCR read `13,6` in
     Other Governments-PICA, which is an `unreadable_cell`, `214` in Interfund Transfers and `204.4`
     in Total Current Revenue.
+- **The 240 year-old counts of FY2013 leave Table P-1** (December 29, 2026,
+  `fy2007-q34/a2-counts`, decision 64). The next release drops them. The diff files each under
+  `key_changed`, so its dry run stops until `--accept-diff` names the sha. A test that rebuilds a
+  release up to `2026.12.29` takes the catalog through `before_decision_64` of
+  `tests/test_fy2013_counts.py`, and the pinned files stay as they are.

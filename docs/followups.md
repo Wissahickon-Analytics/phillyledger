@@ -965,7 +965,10 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     (88-12, pull request 88).
   - For S7-H: the four FY2013 editions print prior-year Other counts that differ from FY2012 Q4's
     actuals in 27 rows, such as Human Services 48 against 830. Their sums tie, so it reads as the
-    City's restatement (88-13, pull request 88).
+    City's restatement (88-13, pull request 88). Corrected on December 29, 2026: it is no
+    restatement, and the rows are 30. Each of the 30 counts is the one of June 30, 2011, a year
+    early, and every General Fund count is the one of June 30, 2012. A restatement would not give
+    the count of a year before in every row and leave the General Fund alone (QPOS-Q41).
   - C2's test holds no exact set of results for each named null cell (rule 2, found in the fix
     diff). It requires at least one result that reads the null cell and each such result
     `missing_operand`. With the District Attorney's `civilian_plus_uniform` result for `prior_total`
@@ -1550,7 +1553,9 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     gives 830 and 1,634. That is 240 released cells of the editions `qcmr:2012-09-30:none` to
     `qcmr:2013-06-30:none`, and 60 of them are canonical. Of the other released reports with an
     earlier June report to compare, none has more than two rows that differ from it. To withhold the
-    240 removes released rows, so a plan must list them first.
+    240 removes released rows, so a plan must list them first. Closed by decision 64 and
+    `fy2007-q34/a2-counts`: a withheld record names the 240, and
+    `docs/evidence/fy2013-counts/removed.tsv` lists them.
 - **What the review of the two reports of 2007 leaves** (December 29, 2026, pull request 139,
   `docs/plans/fy2007.md`).
   - Two tables of one file may name one page with two turns, and `load_records` accepts it.
