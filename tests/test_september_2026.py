@@ -1,4 +1,6 @@
 from collections import Counter
+from collections.abc import Iterable
+from dataclasses import dataclass
 from decimal import Decimal
 from functools import cache
 
@@ -6,16 +8,17 @@ from packages.datadesk.tests.core.editions import parsed_document
 from packages.datadesk.tests.core.test_release_plan import inputs, parquet_rows, planned
 from tests.test_catalog_data import fonts_of_september_2026
 from tests.test_fy2007_pages import O2, O3, P1, TABLES
-from tests.test_positions_checks import table_in
+from tests.test_positions_checks import checked_81, table_in
 from tests.test_positions_release import apart_from_june_2026
 from tests.test_positions_release_plan import manifest_of
 from tests.test_qcmr_names import CASH, document_of, notes, panel, repo
-from tests.test_registry_data import versions
+from tests.test_registry_data import REPO, versions
 
 from checkedtables.cells import Amount, Reading
 from checkedtables.checks.engine import Outcome
 from checkedtables.table import Severity
 from datadesk.core.checks.run import CheckedEdition, check_all
+from datadesk.core.checks.series import compare_editions
 from datadesk.core.context import Parsed, ParsedDocument
 from datadesk.core.records import records_for
 from datadesk.core.release.plan import ReleasePlanned, plan_release
@@ -30,6 +33,8 @@ RESULTS = {
     P1: {(Severity.BLOCK, Outcome.PASS): 291},
 }
 DATASETS = tuple(RESULTS)
+P1_LISTED = "Table P-1, 64 cells that this release withholds"
+O3_LISTED = "Table O-3, 11 cells that each report publishes as it prints them"
 ROWS = {O2: 88, O3: 244, P1: 63, REVENUE: 14, EXPENSE: 14, LIFECYCLE: 4, BALANCES: 14}
 
 
@@ -177,3 +182,79 @@ def test_the_release_holds_no_row_of_a_withheld_cell_of_september_2026() -> None
         for column in each.columns
     }
     assert listed == withheld()
+
+
+def listed(name: str, heading: str) -> list[tuple[str, ...]]:
+    text = (REPO / "docs/evidence/fy2027-q1" / name).read_text(encoding="utf-8")
+    _, found, after = text.partition(f"\n## {heading}\n")
+    assert found, heading
+    section, _, _ = after.partition("\n## ")
+    return [
+        tuple(cell.strip("`").replace("\\|", "|") for cell in line.strip("| ").split(" | "))
+        for line in section.splitlines()
+        if line.startswith("| `")
+    ]
+
+
+def number(text: str) -> Decimal:
+    return Decimal(text.replace(",", ""))
+
+
+@dataclass(frozen=True, slots=True)
+class Difference:
+    row: str
+    column: str
+    ours: Decimal | None
+    earlier: str
+    theirs: Decimal | None
+    residual: Decimal | None
+
+
+def compared_with_earlier(
+    checked: Iterable[CheckedEdition],
+) -> dict[str, tuple[int, set[Difference]]]:
+    found = {}
+    for report in compare_editions(tuple(checked), notes()):
+        results = [each for each in report.comparisons if each.later.edition.id() == EDITION]
+        assert {each.result.severity for each in results} <= {Severity.WARN}, report.dataset
+        apart = [each for each in results if each.result.outcome is not Outcome.PASS]
+        assert {each.result.outcome for each in apart} <= {Outcome.FAIL}, report.dataset
+        found[report.dataset] = (
+            len(results),
+            {
+                Difference(
+                    str(each.result.total.row),
+                    each.result.total.column,
+                    each.result.total.value,
+                    each.earlier.edition.id(),
+                    part.value,
+                    each.result.residual,
+                )
+                for each in apart
+                for part in each.result.parts
+            },
+        )
+    return found
+
+
+def listed_differences(heading: str) -> set[Difference]:
+    lines = listed("differences.md", heading)
+    found = {
+        Difference(row, column, number(ours), earlier, number(theirs), number(residual))
+        for row, column, ours, earlier, theirs, residual, *_ in lines
+    }
+    assert len(found) == len(lines)
+    return found
+
+
+def test_the_64_listed_differences_of_p1_are_its_series_results_that_fail() -> None:
+    compared = compared_with_earlier(checked_81().values())
+    assert compared.keys() == {P1}
+    count, apart = compared[P1]
+    assert (count, len(apart)) == (189, 64)
+    assert listed_differences(P1_LISTED) == apart
+    june = counts(JUNE)
+    a_year_early = {
+        (row, column): number(told) for row, column, *_, told in listed("differences.md", P1_LISTED)
+    }
+    assert a_year_early == {(each.row, each.column): june[each.row, each.column] for each in apart}

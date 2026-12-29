@@ -26,7 +26,7 @@ TOTAL = RowKey.of(line="total_general_fund")
 FJD = RowKey.of(dept="phl_dept_first_judicial_district")
 WILLS = RowKey.of(dept="phl_dept_register_of_wills")
 MARCH_2014, MARCH_2018 = "qcmr:2014-03-31:none", "qcmr:2018-03-31:none"
-# Fact 15 of docs/plans/step-08.md: the six cells of the 51 text editions that miss their check.
+# Fact 15 of docs/plans/step-08.md: the six cells of the 50 text editions that miss their check.
 FAILURES = {
     (MARCH_2014, "components_add_up", FJD, "ytd_target", Decimal(-1)),
     (MARCH_2014, "components_add_up", FJD, "ytd_variance", Decimal(-1)),

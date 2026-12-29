@@ -1,6 +1,6 @@
 import csv
 from collections import Counter
-from collections.abc import Iterable
+from collections.abc import Iterable, Iterator
 from dataclasses import replace
 from decimal import Decimal
 from functools import cache
@@ -46,8 +46,10 @@ from tests.test_qcmr_names import (
     FY2008_Q2,
     OBLIGATIONS,
     PERSONAL_SERVICES,
+    document_of,
     fixture_checked,
     fixture_documents,
+    gated,
     held_o3_checked,
     notes,
     panel,
@@ -56,11 +58,21 @@ from tests.test_qcmr_names import (
     to_fy2026,
 )
 from tests.test_registry_data import REPO
+from tests.test_september_2026 import EDITION as SEPTEMBER_2026
+from tests.test_september_2026 import JUNE as JUNE_2026
+from tests.test_september_2026 import (
+    O3_LISTED,
+    P1_LISTED,
+    compared_with_earlier,
+    listed,
+    listed_differences,
+    number,
+)
 
 from checkedtables.cells import Reading
 from checkedtables.checks.acks import Gate
 from checkedtables.checks.engine import Outcome
-from checkedtables.kinds import Grade
+from checkedtables.kinds import Grade, SourceKind
 from checkedtables.records import PanelReading
 from datadesk.core.checks.run import CheckedEdition, check_all
 from datadesk.core.panel.cells import record_reads
@@ -69,6 +81,7 @@ from datadesk.core.panel.rule import named
 from datadesk.core.release.diff import diff_rows, key_of
 from datadesk.core.release.encode import decode_csv, decode_parquet
 from datadesk.core.release.plan import ReleasePlanned, plan_release
+from datadesk.core.release.proof import Proof
 from datadesk.core.release.rows import ReleaseRow
 from datadesk.shell.report import render_plan
 from phillyledger.manifest import BlockedEdition, ReleaseId
@@ -123,6 +136,11 @@ def planned_on_2026_12_15(checked: Iterable[CheckedEdition]) -> ReleasePlanned:
 @cache
 def fixture_release() -> ReleasePlanned:
     return planned_on_2026_12_15(corpus(fixture_checked()))
+
+
+@cache
+def fixture_release_to_fy2026() -> ReleasePlanned:
+    return planned_on_2026_12_15(to_fy2026(corpus(fixture_checked())))
 
 
 def gates(checked: Iterable[CheckedEdition]) -> dict[tuple[str, str], bool]:
@@ -182,6 +200,11 @@ def held_release() -> ReleasePlanned:
     return planned_on_2026_12_15(held_corpus())
 
 
+@cache
+def held_release_to_fy2026() -> ReleasePlanned:
+    return planned_on_2026_12_15(to_fy2026(held_corpus()))
+
+
 @pytest.mark.enable_socket
 def test_every_edition_of_every_dataset_releases() -> None:
     checked = held_corpus()
@@ -198,7 +221,7 @@ def test_every_edition_of_every_dataset_releases() -> None:
     release = held_release()
     assert_each_passing_gate_releases_and_the_others_are_left_out(checked, release, HELD)
     assert_the_published_datasets_keep_their_files_and_the_new_ones_are_added(
-        planned_on_2026_12_15(to_fy2026(checked))
+        held_release_to_fy2026()
     )
 
 
@@ -273,7 +296,7 @@ def test_every_edition_of_the_fixtures_releases_but_the_held_gates() -> None:
     }
     assert_each_passing_gate_releases_and_the_others_are_left_out(checked, fixture_release(), HELD)
     assert_the_published_datasets_keep_their_files_and_the_new_ones_are_added(
-        planned_on_2026_12_15(to_fy2026(checked))
+        fixture_release_to_fy2026()
     )
 
 
@@ -375,6 +398,112 @@ def test_notes_name_each_sum_of_2006_that_fails() -> None:
             for each in findall(r"\w+ of \S+ in \w+, residual -?\d+", tail)
         }
         assert told == sums, name
+
+
+Rows = tuple[ReleaseRow, ...]
+
+
+def without_and_with(
+    before: ReleasePlanned, after: ReleasePlanned, datasets: Iterable[str] = DATASETS
+) -> Iterator[tuple[Rows, Rows]]:
+    for dataset in datasets:
+        path = f"{dataset}.parquet"
+        yield decode_parquet(blob(before, path)), decode_parquet(blob(after, path))
+
+
+def test_release_adds_the_listed_rows_of_september_2026() -> None:
+    added: list[ReleaseRow] = []
+    for before, after in without_and_with(fixture_release_to_fy2026(), fixture_release()):
+        diff = diff_rows(before, after)
+        moved = (diff.removed, diff.value_changed, diff.entity_changed, diff.key_changed)
+        assert moved == ((),) * 4
+        rows = {key_of(row): row for row in after}
+        added += [rows[change.key] for change in diff.added]
+    assert {row.edition_id for row in added} == {SEPTEMBER_2026}
+    assert {(row.word_source, row.reading) for row in added} == {
+        (SourceKind.TEXT_LAYER, Reading.DIRECT)
+    }
+    by_dataset = Counter((row.dataset, row.edition_id) for row in added)
+    assert by_dataset == {
+        (dataset, edition): int(number(count))
+        for dataset, edition, count in listed("release.md", "The rows it adds")
+    }
+    assert Counter((row.dataset, row.table, row.column) for row in added) == {
+        (dataset, table, column): int(number(count))
+        for dataset, table, column, count in listed("release.md", "The rows of each column")
+    }
+    unchecked = [row for row in added if row.proof is not Proof.ARITHMETIC]
+    assert (len(added), len(unchecked)) == (4_035, 43)
+    assert {(row.dataset, row.proof, row.value, row.printed) for row in unchecked} == {
+        (CASH, Proof.UNCHECKED, None, None)
+    }
+
+
+def assert_september_2026_moves_the_listed_marks_alone(pairs: Iterable[tuple[Rows, Rows]]) -> None:
+    lost: Counter[tuple[str, str, str]] = Counter()
+    for older, newer in pairs:
+        rows = {key_of(row): row for row in newer}
+        for row in older:
+            new = rows.pop(key_of(row))
+            if new != row:
+                assert (row.is_canonical, new.is_canonical) == (True, False), key_of(row)
+                assert replace(new, is_canonical=True) == row, key_of(row)
+                lost[row.dataset, row.edition_id, row.column] += 1
+        assert {(row.edition_id, row.is_canonical) for row in rows.values()} <= {
+            (SEPTEMBER_2026, True)
+        }
+    assert lost == {
+        (dataset, edition, column): int(number(count))
+        for dataset, edition, column, count in listed("release.md", "The rows that lose the mark")
+    }
+    assert lost == {
+        (PERSONAL_SERVICES, JUNE_2026, "actual_fy1"): 183,
+        (PERSONAL_SERVICES, JUNE_2026, "actual_fy2"): 183,
+    }
+
+
+def o3_without_and_with() -> Iterator[tuple[Rows, Rows]]:
+    fixtures = [each for each in fixture_checked() if each.dataset == PERSONAL_SERVICES]
+    after = (*fixtures, *gated([document_of(PERSONAL_SERVICES, JUNE_2026)]))
+    spec = (repo().catalog.dataset(PERSONAL_SERVICES),)
+    releases = (
+        planned(plan_release(inputs(checked, None, LATER, spec, notes(), panel())))
+        for checked in (to_fy2026(after), after)
+    )
+    yield from without_and_with(*releases, (PERSONAL_SERVICES,))
+
+
+def test_september_2026_takes_the_mark_from_366_rows_of_june_2026() -> None:
+    others = [dataset for dataset in DATASETS if dataset != PERSONAL_SERVICES]
+    pairs = without_and_with(fixture_release_to_fy2026(), fixture_release(), others)
+    assert_september_2026_moves_the_listed_marks_alone((*pairs, *o3_without_and_with()))
+
+
+@pytest.mark.enable_socket
+def test_no_other_field_of_an_earlier_row_changes() -> None:
+    assert_september_2026_moves_the_listed_marks_alone(
+        without_and_with(held_release_to_fy2026(), held_release())
+    )
+
+
+@pytest.mark.enable_socket
+def test_the_listed_differences_are_the_series_results_that_fail() -> None:
+    compared = compared_with_earlier(each for each in held_corpus() if each.dataset != BIB)
+    assert {dataset: count for dataset, (count, _) in compared.items()} == {
+        CASH: 0,
+        OBLIGATIONS: 0,
+        PERSONAL_SERVICES: 366,
+        P1: 189,
+    }
+    apart = {dataset: found for dataset, (_, found) in compared.items() if found}
+    assert apart == {
+        PERSONAL_SERVICES: listed_differences(O3_LISTED),
+        P1: listed_differences(P1_LISTED),
+    }
+    assert {dataset: len(found) for dataset, found in apart.items()} == {
+        PERSONAL_SERVICES: 11,
+        P1: 64,
+    }
 
 
 def told_of(rows: Iterable[ReleaseRow]) -> dict[CellName, tuple[object, ...]]:
