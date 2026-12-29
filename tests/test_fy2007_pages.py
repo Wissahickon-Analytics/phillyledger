@@ -227,16 +227,18 @@ def test_fy2007_eras_are_chosen_by_captions(edition: str) -> None:
         assert isinstance(result, Parsed), (table, result)
         assert [built.era for built in result.tables] == [era], table
     # A page without its captions takes the era of what it still prints, or none, whatever its date.
-    for table, captions, code, told in (
-        (O2, ("TO", "DATE"), "era_out_of_range", "era year_end covers 2011-04-01 to now"),
-        (O3, ("TO", "DATE"), "era_out_of_range", "era year_end covers 2011-04-01 to now"),
-        (REVENUE, ("(Over)",), "era_out_of_range", "era middle covers 2010-07-01 to 2016-06-30"),
-        (EXPENSE, ("Mergers",), "era_not_found", "the header prints no era's whole signature"),
-        (LIFECYCLE, ("Mergers",), "lane_unclaimed", "no column's caption is over"),
-        (P1, ("(OVER)",), "era_not_found", "the header prints no era's whole signature"),
-    ):
-        if table not in eras:
-            continue
+    # "July" is the one word of the balances' signature that finding their page does not need.
+    damaged = {
+        O2: (("TO", "DATE"), "era_out_of_range", "era year_end covers 2011-04-01 to now"),
+        O3: (("TO", "DATE"), "era_out_of_range", "era year_end covers 2011-04-01 to now"),
+        REVENUE: (("(Over)",), "era_out_of_range", "era middle covers 2010-07-01 to 2016-06-30"),
+        EXPENSE: (("Mergers",), "era_not_found", "the header prints no era's whole signature"),
+        LIFECYCLE: (("Mergers",), "lane_unclaimed", "no column's caption is over"),
+        BALANCES: (("July",), "era_not_found", "the header prints no era's whole signature"),
+        P1: (("(OVER)",), "era_not_found", "the header prints no era's whole signature"),
+    }
+    for table in eras:
+        captions, code, told = damaged[table]
         result = parse(table, without(document(edition, table), *captions))
         assert isinstance(result, Failed), table
         assert {(f.severity, f.code) for f in result.findings} == {(Severity.BLOCK, code)}, table
