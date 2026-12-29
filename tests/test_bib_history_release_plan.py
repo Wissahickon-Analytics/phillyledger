@@ -24,6 +24,7 @@ from tests.test_bib_history_scans import (
     checked_scans,
 )
 from tests.test_fy2007_pages import FY2007_BLOCKED
+from tests.test_fy2013_counts import before_decision_64
 from tests.test_positions_checks import checked_80
 from tests.test_positions_names import as_number, unique
 from tests.test_positions_release_plan import (
@@ -71,7 +72,7 @@ RESTATED = {2026: 263, 2027: 290}
 def release() -> ReleasePlanned:
     books = (*checked().values(), *checked_scans().values())
     editions = (*checked_80().values(), *books)
-    datasets = repo().catalog.datasets
+    datasets = before_decision_64(repo().catalog.datasets)
     return planned(plan_release(inputs(editions, previous_of(seventy_six()), NEXT, datasets)))
 
 
@@ -176,7 +177,7 @@ def test_no_rows_file_holds_a_withheld_cell_and_the_manifest_lists_each_record()
             record.editions,
             record.reason,
         )
-        for spec in repo().catalog.datasets
+        for spec in before_decision_64(repo().catalog.datasets)
         for record in spec.withheld
     }
     cells = manifest_of(release()).withheld.cells

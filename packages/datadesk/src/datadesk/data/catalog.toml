@@ -142,6 +142,48 @@ columns = ["prior_other", "prior_total"]
 editions = ["qcmr:2026-09-30:none"]
 reason = "The report prints these counts under Fiscal Year 2026 Year End Actual, and each differs from the count of June 30, 2026 that the 2026-06-30 edition prints. In 30 of these 32 rows the Other count is the one that the 2026-06-30 edition prints for June 30, 2025, a year too early. The Other counts of Human Services and of the total of all funds, 1,049 and 6,446, are each 10 below the counts for that day, 1,059 and 6,456. Each Total adds its row's Other count to the General Fund count of June 30, 2026. No page prints a note about it. The counts of June 30, 2026 are in the 2026-06-30 edition, such as 740 in Other for Streets, where this report prints 674."
 
+[[dataset.withheld]]
+rows = [
+  "breakdown=civilian|dept=phl_dept_district_attorney",
+  "breakdown=civilian|dept=phl_dept_fire",
+  "breakdown=uniform|dept=phl_dept_district_attorney",
+  "breakdown=uniform|dept=phl_dept_fire",
+  "breakdown=uniform|dept=phl_dept_police",
+  "dept=phl_dept_board_of_pensions",
+  "dept=phl_dept_city_planning_commission",
+  "dept=phl_dept_district_attorney",
+  "dept=phl_dept_finance",
+  "dept=phl_dept_fire",
+  "dept=phl_dept_first_judicial_district",
+  "dept=phl_dept_fleet_management",
+  "dept=phl_dept_free_library",
+  "dept=phl_dept_human_services",
+  "dept=phl_dept_licenses_and_inspections",
+  "dept=phl_dept_managing_directors_office",
+  "dept=phl_dept_mayors_office",
+  "dept=phl_dept_mayors_office_of_community_empowerment_and_oppo",
+  "dept=phl_dept_mayors_office_of_transportation_and_utilities",
+  "dept=phl_dept_office_of_behavioral_health_and_intellectual_dis",
+  "dept=phl_dept_office_of_homeless_services",
+  "dept=phl_dept_office_of_housing_and_community_development",
+  "dept=phl_dept_office_of_innovation_and_technology",
+  "dept=phl_dept_parks_and_recreation",
+  "dept=phl_dept_police",
+  "dept=phl_dept_procurement",
+  "dept=phl_dept_public_health",
+  "dept=phl_dept_water",
+  "group=commerce_with_aviation",
+  "line=total_all_funds",
+]
+columns = ["prior_other", "prior_total"]
+editions = [
+  "qcmr:2012-09-30:none",
+  "qcmr:2012-12-31:none",
+  "qcmr:2013-03-31:none",
+  "qcmr:2013-06-30:none",
+]
+reason = "These four reports print these counts under Fiscal Year 2012 Year End Actual, and each differs from the count of June 30, 2012 that the 2012-06-30 edition prints. The Other column is a year old. In all 62 rows of the table it holds the count that the 2011-06-30 edition prints for June 30, 2011, and in the 30 rows withheld here that count is not the one of June 30, 2012. Each Total adds its row's Other count to the General Fund count of June 30, 2012. No page of the table prints a note about it. The counts of June 30, 2012 are in the 2012-06-30 edition, such as 830 in Other and 1,634 in Total for Human Services, where these reports print 48 and 852."
+
 [[dataset]]
 id = "qcmr_obligations"
 tables = ["qcmr_obligations"]

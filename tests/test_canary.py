@@ -179,7 +179,7 @@ def test_a_withheld_record_of_an_edition_the_index_lacks_blocks_every_gate_of_it
     assert [(each.dataset, each.version.edition.id()) for each in checked] == [
         (dataset, edition) for dataset in DATASETS for edition in EDITIONS
     ]
-    unused = {P1: 25, CASH: 1}
+    unused = {P1: 29, CASH: 1}
     for each in checked:
         assert each.gate.passed is (each.dataset not in unused), each.dataset
         assert [finding.code for finding in each.gate.findings] == ["unused_record"] * unused.get(

@@ -24,6 +24,7 @@ from packages.datadesk.tests.core.test_release_plan import (
 from packages.datadesk.tests.fixtures.p1 import ALL_RUNS_TO_FY2026, RUNS_TO_FY2026
 from pyarrow import BufferReader
 from tests.test_fy2007_pages import FY2007, FY2007_BLOCKED, read_as_the_run_does
+from tests.test_fy2013_counts import before_decision_64
 from tests.test_positions_checks import (
     ACK_ID,
     EDITIONS_TO_FY2026,
@@ -279,7 +280,9 @@ def test_a_blank_row_and_a_null_reading_row_pass_the_planner_and_read_back_from_
 
 @cache
 def seventy_six() -> ReleasePlanned:
-    return planned(plan_release(inputs(checked_80().values())))
+    return planned(
+        plan_release(inputs(checked_80().values(), datasets=before_decision_64((spec(),))))
+    )
 
 
 def released_editions() -> list[str]:
@@ -495,8 +498,11 @@ def left_out(
     assert sorted(checked) == [*FY2007, *released_editions()]
     stopped = sorted(e for e, each in checked.items() if not each.gate.passed)
     assert stopped == [*FY2007, edition]
-    first = planned(plan_release(inputs(checked.values())))
-    later = planned(plan_release(inputs(checked.values(), previous_of(seventy_six()), NEXT)))
+    datasets = before_decision_64((spec(),))
+    first = planned(plan_release(inputs(checked.values(), datasets=datasets)))
+    later = planned(
+        plan_release(inputs(checked.values(), previous_of(seventy_six()), NEXT, datasets))
+    )
     for release in (first, later):
         assert release.plan.withheld.editions == (
             *FY2007_BLOCKED,

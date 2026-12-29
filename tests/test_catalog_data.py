@@ -2,6 +2,7 @@ from datetime import date
 from importlib.resources import files
 from pathlib import Path
 
+from tests.test_fy2013_counts import listed
 from tests.test_positions_release import apart_from_june_2026
 from tests.test_qcmr_cash import UNDER_OVER_REASON, UNDER_OVER_ROWS
 
@@ -74,6 +75,16 @@ OTHER_FUNDS_OF_2025 = (
     "its row's Other count to the General Fund count of June 30, 2026. No page prints a note "
     "about it. The counts of June 30, 2026 are in the 2026-06-30 edition, such as 740 in "
     "Other for Streets, where this report prints 674."
+)
+OTHER_FUNDS_OF_2011 = (
+    "These four reports print these counts under Fiscal Year 2012 Year End Actual, and each "
+    "differs from the count of June 30, 2012 that the 2012-06-30 edition prints. The Other "
+    "column is a year old. In all 62 rows of the table it holds the count that the 2011-06-30 "
+    "edition prints for June 30, 2011, and in the 30 rows withheld here that count is not the "
+    "one of June 30, 2012. Each Total adds its row's Other count to the General Fund count of "
+    "June 30, 2012. No page of the table prints a note about it. The counts of June 30, 2012 are "
+    "in the 2012-06-30 edition, such as 830 in Other and 1,634 in Total for Human Services, where "
+    "these reports print 48 and 852."
 )
 
 
@@ -160,7 +171,7 @@ def test_each_dataset_of_the_tables_has_one_spec_that_names_its_tables() -> None
         assert spec.tables == tuple(table.name for table in TABLES if table.dataset == spec.id)
 
 
-def test_positions_withholds_the_prior_year_cells_of_six_records() -> None:
+def test_positions_withholds_the_prior_year_cells_of_eight_records() -> None:
     assert catalog().dataset("qcmr_positions") == DatasetSpec(
         id="qcmr_positions",
         tables=("qcmr_positions",),
@@ -246,6 +257,19 @@ def test_positions_withholds_the_prior_year_cells_of_six_records() -> None:
                 columns=("prior_other", "prior_total"),
                 editions=("qcmr:2026-09-30:none",),
                 reason=OTHER_FUNDS_OF_2025,
+            ),
+            Withheld(
+                rows=tuple(
+                    RowKey.parse(row) for row in sorted({line["row_key"] for line in listed()})
+                ),
+                columns=("prior_other", "prior_total"),
+                editions=(
+                    "qcmr:2012-09-30:none",
+                    "qcmr:2012-12-31:none",
+                    "qcmr:2013-03-31:none",
+                    "qcmr:2013-06-30:none",
+                ),
+                reason=OTHER_FUNDS_OF_2011,
             ),
         ),
     )

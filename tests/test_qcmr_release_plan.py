@@ -20,6 +20,8 @@ from tests.test_bib_history_release_plan import PINNED_DATA_FILES as BIB_DATA_FI
 from tests.test_bib_history_release_plan import release as release_2026_12_15
 from tests.test_bib_history_scans import checked_scans as bib_scans
 from tests.test_fy2007_pages import FY2007, PAGES, checked_fy2007
+from tests.test_fy2013_counts import before_decision_64, record_of_fy2013
+from tests.test_fy2013_counts import listed as listed_counts_of_fy2013
 from tests.test_panel_reads import (
     FY2008,
     PANEL,
@@ -80,7 +82,7 @@ from datadesk.core.panel.reads import CellName
 from datadesk.core.panel.rule import named
 from datadesk.core.release.diff import diff_rows, key_of
 from datadesk.core.release.encode import decode_csv, decode_parquet, encode_csv
-from datadesk.core.release.plan import ReleasePlanned, plan_release
+from datadesk.core.release.plan import ReleaseBlocked, ReleasePlanned, plan_release
 from datadesk.core.release.proof import Proof
 from datadesk.core.release.rows import ReleaseRow
 from datadesk.shell.report import render_plan
@@ -153,7 +155,7 @@ def previous_rows() -> tuple[ReleaseRow, ...]:
 
 def planned_on_2026_12_15(checked: Iterable[CheckedEdition]) -> ReleasePlanned:
     previous = previous_of(release_2026_12_15(), previous_rows())
-    datasets = repo().catalog.datasets
+    datasets = before_decision_64(repo().catalog.datasets)
     return planned(plan_release(inputs(checked, previous, LATER, datasets, notes(), panel())))
 
 
@@ -547,6 +549,55 @@ def test_the_listed_differences_are_the_series_results_that_fail() -> None:
     }
 
 
+def test_the_release_loses_the_240_counts_of_fy2013_and_no_other_row() -> None:
+    before = fixture_release()
+    rows = {dataset: parquet_rows(before, dataset) for dataset in DATASETS}
+    lines = {
+        (line["edition"], line["row_key"], line["column"]): line
+        for line in listed_counts_of_fy2013()
+    }
+
+    def in_the_list(row: ReleaseRow) -> bool:
+        return row.dataset == P1 and (row.edition_id, row.row_key, row.column) in lines
+
+    leaving = [row for each in rows.values() for row in each if in_the_list(row)]
+    assert len(leaving) == len(lines) == 240
+    for row in leaving:
+        line = lines[row.edition_id, row.row_key, row.column]
+        assert (row.printed, str(row.page)) == (line["before"], line["page"])
+        assert str(row.is_canonical).lower() == line["is_canonical"]
+    assert sum(row.is_canonical for row in leaving) == 60
+    built = inputs(
+        corpus(fixture_checked()),
+        previous_of(before, [row for each in rows.values() for row in each]),
+        ReleaseId("2026.12.04"),
+        repo().catalog.datasets,
+        notes(),
+        panel(),
+    )
+    stopped = plan_release(built)
+    assert isinstance(stopped, ReleaseBlocked)
+    assert [finding.code for finding in stopped.findings] == ["diff_not_accepted"]
+    diff = stopped.diff
+    assert (diff.added, diff.removed, diff.value_changed, diff.entity_changed) == ((),) * 4
+    assert [change.key for change in diff.key_changed] == sorted(key_of(row) for row in leaving)
+    assert {change.after for change in diff.key_changed} == {None}
+    after = planned(plan_release(replace(built, accepted_diff=diff.sha)))
+    for dataset, held in rows.items():
+        kept = tuple(row for row in held if not in_the_list(row))
+        for written in rows_files(after, dataset):
+            assert written == kept, dataset
+    old, new = ({file.path: file.sha256 for file in each.plan.files} for each in (before, after))
+    assert {path for path in old if old[path] != new[path]} == {
+        f"{P1}.parquet",
+        f"{P1}.csv",
+        "manifest.json",
+        "SHA256SUMS",
+    }
+    (added,) = set(manifest_of(after).withheld.cells) - set(manifest_of(before).withheld.cells)
+    assert (added.dataset, added.reason) == (P1, record_of_fy2013().reason)
+
+
 def told_of(rows: Iterable[ReleaseRow]) -> dict[CellName, tuple[object, ...]]:
     told: dict[CellName, tuple[object, ...]] = {
         CellName(
@@ -728,7 +779,7 @@ def test_two_plans_of_the_corpus_give_identical_bytes() -> None:
         reversed(corpus(fixture_checked())),
         previous,
         LATER,
-        tuple(reversed(repo().catalog.datasets)),
+        tuple(reversed(before_decision_64(repo().catalog.datasets))),
         tuple(reversed(notes())),
         panel(),
     )
