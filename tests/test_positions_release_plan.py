@@ -134,7 +134,7 @@ def checked_20() -> tuple[CheckedEdition, ...]:
 
 @cache
 def twenty() -> ReleasePlanned:
-    return planned(plan_release(inputs(checked_20())))
+    return planned(plan_release(inputs(checked_20(), datasets=before_decision_64((spec(),)))))
 
 
 def cells_of(release: ReleasePlanned) -> set[tuple[str, str, str]]:
@@ -146,7 +146,7 @@ def next_inputs(
     editions: Iterable[CheckedEdition], rows: Iterable[ReleaseRow] | None
 ) -> ReleaseInputs:
     kept = (blocked(each) if edition_id(each) == BLOCKED else each for each in editions)
-    return inputs(kept, previous_of(twenty(), rows), NEXT)
+    return inputs(kept, previous_of(twenty(), rows), NEXT, before_decision_64((spec(),)))
 
 
 def test_the_plan_of_the_20_tables_holds_11704_rows_in_each_rows_file() -> None:
@@ -172,7 +172,8 @@ def test_no_file_of_the_plan_of_the_20_tables_holds_a_withheld_cell() -> None:
 
 def test_two_plans_of_the_20_tables_give_identical_bytes() -> None:
     apart = checked_of([parsed_document(run.edition) for run in reversed(RUNS_TO_FY2026)], repo())
-    first = planned(plan_release(inputs(reversed(apart))))
+    datasets = before_decision_64((spec(),))
+    first = planned(plan_release(inputs(reversed(apart), datasets=datasets)))
     assert dict(first.blobs) == dict(twenty().blobs)
     assert first.plan == twenty().plan
     a = planned(plan_release(next_inputs(checked_20(), None)))
