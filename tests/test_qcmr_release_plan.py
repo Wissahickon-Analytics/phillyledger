@@ -20,7 +20,7 @@ from tests.test_bib_history_release_plan import PINNED_DATA_FILES as BIB_DATA_FI
 from tests.test_bib_history_release_plan import release as release_2026_12_15
 from tests.test_bib_history_scans import checked_scans as bib_scans
 from tests.test_fy2007_pages import FY2007, PAGES, checked_fy2007
-from tests.test_fy2013_counts import before_decision_64, record_of_fy2013
+from tests.test_fy2013_counts import FY2013, before_decision_64, record_of_fy2013
 from tests.test_fy2013_counts import listed as listed_counts_of_fy2013
 from tests.test_panel_reads import (
     FY2008,
@@ -87,7 +87,7 @@ from datadesk.core.release.plan import ReleaseBlocked, ReleasePlanned, plan_rele
 from datadesk.core.release.proof import Proof
 from datadesk.core.release.rows import ReleaseRow
 from datadesk.shell.report import render_plan
-from phillyledger.manifest import BlockedEdition, ReleaseId
+from phillyledger.manifest import BlockedEdition, ReleaseId, WithheldCells
 
 PAGE = "batch_2.md"
 P1, BIB, CASH = "qcmr_positions", "bib_obligation_history", "qcmr_cash"
@@ -596,7 +596,15 @@ def test_the_release_loses_the_240_counts_of_fy2013_and_no_other_row() -> None:
         "SHA256SUMS",
     }
     (added,) = set(manifest_of(after).withheld.cells) - set(manifest_of(before).withheld.cells)
-    assert (added.dataset, added.reason) == (P1, record_of_fy2013().reason)
+    record = record_of_fy2013()
+    assert added == WithheldCells(
+        P1,
+        tuple(str(row) for row in record.rows),
+        ("prior_other", "prior_total"),
+        FY2013,
+        record.reason,
+    )
+    assert len(added.rows) == 30
 
 
 def told_of(rows: Iterable[ReleaseRow]) -> dict[CellName, tuple[object, ...]]:
