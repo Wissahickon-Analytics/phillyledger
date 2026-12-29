@@ -1558,6 +1558,14 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     `docs/evidence/fy2013-counts/removed.tsv` lists them.
 - **What the review of the two reports of 2007 leaves** (December 29, 2026, pull request 139,
   `docs/plans/fy2007.md`).
+  - `test_no_code_design_section_or_coverage_row_names_a_compared_source` holds phrases of the retired
+    comparison, and one deleted sentence of `core/fetch.py`, "A record that compares OCR with another
+    source says the file has a second source of its words", passes it when it comes back alone (pull
+    request 143, rule 2, clause 17). The code and the documents name no compared source. On December
+    29, 2026 the owner put it on this list.
+  - No test of `tests/test_positions_release_plan.py` fails when the 20-edition release is rebuilt from
+    today's catalog and not from the one of its day (pull request 140, rule 2). The rebuilds take the
+    earlier catalog, as `docs/progress.md` says.
   - Two tables of one file may name one page with two turns, and `load_records` accepts it.
     `ocr_pages` then lists the page once for each turn, so `datadesk ocr --spend` would pay for it
     twice. Without the `other_turns` of `qcmr_cash_balances` in the records of March 31, 2007, the
