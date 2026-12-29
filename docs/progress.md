@@ -1002,7 +1002,8 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   What the pull request that reads the cells needs to know:
   - Batch 6 is the first batch whose checkout holds the two reports (`_ARCHIVED_FROM` in
     `core/panel/cells.py`). Drawn as batch 4 was, it holds 2,340 cells of the rule, 877 of March 31
-    and 1,463 of June 30, and 167 sure numbers that a failing sum or every other report contradicts.
+    and 1,463 of June 30, and 167 sure numbers in doubt (entry 260 of
+    `docs/deviations/step-08.md`).
   - Of the 459 numbers of cash page 71 of March 31, 2007, 68 show no decimal point in OCR's text,
     and 46 of the 68 read as amounts, such as `1519`, `650` and `4454`. Page 72 has 1 of 120. In the
     report of June 30, 2007 it is 23 of 454 and 2 of 120.

@@ -2573,6 +2573,17 @@ The plan is `docs/plans/fy2007.md`, piece 5b of `docs/queue.md`.
      `coverage.tsv` QCASH-Q22 and Q23 move to the panel's rule, whose `rule_cells` hold the three
      cells. Sections 2.2, 3.2, 6.1, 6.3, 9, 11.3, 12.3, 12.4, 13, 15, 16.2, 17.1 and 18.
 
+260. **Batch 6 is 2,507 cells, and the plan estimated 2,000 to 2,500.** 2,340 are the rule's. Of the
+     167 sure numbers in doubt, a failing sum reads 34, every other report contradicts 127, and four
+     have both. The last two are there only because OCR read no decimal point: `80` in Other Taxes
+     and `47` in Locally Generated Non-Tax, on cash page 71 of March 31. Of the 127, 115 are
+     year-to-date actuals of June 30 in Tables O-2 and O-3, for which later reports print another
+     actual of the whole year. The plan expected the annual wage tax of June 30, 2007 as a doubted
+     cell. OCR read its 1,165.9, and the `m06` and `m11` of the same row, under the floor, so all
+     three are the rule's (`test_batch_6_holds_the_annual_wage_tax`). `doubted_in` of
+     `tests/test_panel_reads.py` found a table's dataset in a list without Table P-1, and now asks
+     for the four cash tables. Section 16.6.
+
 261. **An example word gives way to a digit that has no other.** Each image shows six clear words of
      its page, one for each of 0, 3, 5, 6, 8 and 9. `examples` took the first word not yet taken for
      each digit in turn, and stopped on cash page 71 of March 31, 2007. That page has one clear word

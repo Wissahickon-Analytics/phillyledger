@@ -8443,10 +8443,14 @@ of the reports for September 30 and December 31, 2006: the 611 of clause 1 and 2
 a failing sum or every other report contradicts. From batch 4 on, a sure number of a cash table in
 whose word OCR read no decimal point is drawn as one of these too, since OCR drops the point of some
 numbers (QCASH-Q21). No cell is in batch 4 for that alone: the four such numbers of 2006 are all
-under the floor. For each cell of a batch or of a later one, `before_the_panel` puts back the null
-reading that the list names and drops any other record. It also drops each acknowledgment that
-`datadesk panel sums` wrote for the file of such a cell. So a record of batch 2 moves no word that
-batch 1 was read beside. A cell of a batch that is also a score cell keeps the reads it has.
+under the floor. Batch 6 is 2,507 cells of the reports for March 31 and June 30, 2007, and the first
+with cells of Table P-1: the 2,340 of clause 1, 165 sure numbers that a failing sum or every other
+report contradicts, and two that are there only because OCR read no decimal point in them. Its second
+pass, if its sums ask for one, is batch 7, as batch 5 is of batch 4. For each cell of a batch or of
+a later one, `before_the_panel` puts back the null reading that the list names and drops any other
+record. It also drops each acknowledgment that `datadesk panel sums` wrote for the file of such a
+cell. So a record of batch 2 moves no word that batch 1 was read beside. A cell of a batch that is
+also a score cell keeps the reads it has.
 
 The clauses leave open the order in which a batch is decided, and the plan of the second batch sets
 it. `decide_batch` in `core/panel/batch.py` calls `decide` for each decision. A sure number of the
