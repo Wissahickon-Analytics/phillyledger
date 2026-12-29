@@ -183,7 +183,9 @@ _FOUND = MappingProxyType(
         Outcome.MISSING_OPERAND: "misses an operand",
     }
 )
-_ID_TABLES = MappingProxyType({"qcmr_obligations": "o2", "qcmr_personal_services": "o3"})
+_ID_TABLES = MappingProxyType(
+    {"qcmr_obligations": "o2", "qcmr_personal_services": "o3", "qcmr_positions": "p1"}
+)
 _COMMA_AS_POINT = compile(r"(?<=[0-9])\.(?=[0-9]{3}(?![0-9]))")
 _CASH_COLUMNS = frozenset(
     column
@@ -701,11 +703,12 @@ def _new_id(name: CellName, stem: str) -> str:
     """Name a record as the records files do, such as ``qcmr_2007_12_31_o2_art_museum_adopted``.
 
     A cash table's name says its grid, so the id leaves that part of the row key out. The section
-    or department comes first, then the line and the metric, as the page prints them.
+    or department comes first, then the line and the metric, or the breakdown of a Table P-1 row,
+    as the page prints them.
     """
     table = name.table.partition("|")[0]
     parts = {part: value for part, value in RowKey.parse(name.row_key).parts if part != "grid"}
-    order = sorted(parts, key=lambda part: (part in {"line", "metric"}, part))
+    order = sorted(parts, key=lambda part: (part in {"breakdown", "line", "metric"}, part))
     row = [parts[part].removeprefix("phl_dept_") for part in order]
     return "_".join((stem, _ID_TABLES.get(table, table.removeprefix("qcmr_")), *row, name.column))
 
