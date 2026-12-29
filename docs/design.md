@@ -4649,9 +4649,10 @@ envelope of a declared page. No image goes in git.
 the last batch, and of the second with the third: a `[[panel]]` under the id of the null reading it
 replaces, or under a new id for a cell with no record, and a null `[[reading]]` for a cell with no
 candidate and no record. A cell that has the owner's own record gets none, and the Zoning Board's
-cell of decision 57 gets none once its record is a person's (section 16.6). When one set of
-linked open cells of a row has more combinations than `MOST_TOGETHER`, a million, `decide` names the
-row and the count, prints no record and exits 1. Neither command writes a file.
+cell of decision 57 gets none once its record is a person's (section 16.6). When a row with a
+failing result has one set of linked open cells with more combinations than `MOST_TOGETHER`, a
+million, `decide` names the row and the count, prints no record and exits 1. Neither command writes
+a file.
 Both parse and check every edition first, since any may print a figure of the batch, so they read
 the bucket too. Each stops and names every reader whose reads are missing.
 
@@ -8581,10 +8582,12 @@ unpublished (decision 59), so no batch of the checkout holds a cell of it.
   record stands while its sum reads the numbers that it was written on and none of them is
   `uncertain`.
 
-`choose_together` tries no set of linked cells with more than `MOST_TOGETHER` combinations, a million.
-It returns `TooMany` with the row and the count, and the decision stops with no record. The bound
-picks nothing, and no choice under it changes. The largest set that `datadesk panel decide` meets in
-FY2008 Q2 has 4,080, in the Free Library's row of Table O-2.
+`choose_together` tries no combination for a row with no failing result, however many its cells
+allow, since none could leave fewer. In any other row it tries no set of linked cells with more than
+`MOST_TOGETHER` combinations, a million. It returns `TooMany` with the row and the count, and the
+decision stops with no record. The bound picks nothing, and no choice under it changes. The largest
+set that `datadesk panel decide` meets in FY2008 Q2 has 4,080, in the Free Library's row of Table
+O-2.
 
 The clauses left four things open. The plan settles them so, and each goes on the page that he
 approves.
