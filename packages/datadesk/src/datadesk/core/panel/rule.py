@@ -11,7 +11,7 @@ stood when the second and third batches were drawn, before decision 58. Those li
 seen, so whatever draws one again uses it.
 """
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from decimal import Decimal
 from enum import StrEnum
@@ -55,6 +55,7 @@ from datadesk.core.panel.reads import (
 from datadesk.core.parse_plan import CONFIDENCE_FLOOR
 from datadesk.core.records import EditionNote
 from datadesk.core.release.proof import CellAt
+from datadesk.core.tables.catalog import TABLES
 
 
 class Machine(StrEnum):
@@ -184,6 +185,14 @@ _FOUND = MappingProxyType(
 )
 _ID_TABLES = MappingProxyType({"qcmr_obligations": "o2", "qcmr_personal_services": "o3"})
 _COMMA_AS_POINT = compile(r"(?<=[0-9])\.(?=[0-9]{3}(?![0-9]))")
+_CASH_COLUMNS = frozenset(
+    column
+    for table in TABLES
+    if table.dataset == "qcmr_cash"
+    for era in table.eras
+    for column in era.columns
+)
+_NO_POINT = compile(r"^([^0-9.,]*(?:[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+))([0-9])([^0-9.,]*)$")
 _OPENS_AT = MappingProxyType({InkUse.BEST: VOTERS, InkUse.OPEN_3: 3, InkUse.OPEN_2: 2})
 
 
@@ -245,7 +254,11 @@ def candidates(reads: Mapping[Source, Read], column: ColumnSpec) -> tuple[Candid
     A value is a candidate when a read gives it, or when it fits a read at every glyph but the
     ones that read leaves open, and it reads as one number of the column. In a column that prints
     no decimals a point before three digits reads as the comma, since a scan can lose the tail of
-    one. The function is given no check result, so no sum can add a candidate or open a glyph.
+    one. In a column of the cash tables a read with no mark for the point has it before its last
+    digit (decision 61), so 3667 reads as 366.7. A read that shows a comma there, a read of one
+    digit and two words of OCR's stay as they are, and so does one whose commas group its whole
+    number, as 1,234. The function is given no check result, so no sum can add a candidate or open
+    a glyph.
     """
     allowed = {source: _values(read, column) for source, read in reads.items()}
     closed = {
@@ -268,13 +281,18 @@ def candidates(reads: Mapping[Source, Read], column: ColumnSpec) -> tuple[Candid
 
 def _values(read: Read, column: ColumnSpec) -> frozenset[Decimal]:
     """Return each number of the column that one read gives or fits."""
-    if not isinstance(read, Glyphs):
-        return frozenset()
-    texts = ("".join(glyphs) for glyphs in product(*read.options))
+    texts = _texts(read)
     if column.fmt.decimals == 0:
         texts = (_COMMA_AS_POINT.sub(",", text) for text in texts)
+    if column in _CASH_COLUMNS:
+        texts = (_NO_POINT.sub(r"\1.\2\3", text) for text in texts)
     numbers = (number_in(text, column) for text in texts)
     return frozenset(number for number in numbers if number is not None)
+
+
+def _texts(read: Read) -> Iterable[str]:
+    """Return each text that one read allows, one for each choice of its open glyphs."""
+    return map("".join, product(*read.options)) if isinstance(read, Glyphs) else ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -704,9 +722,10 @@ def failing_blocks(decision: Decided) -> tuple[str, ...]:
 def write_reason(decision: Decided | Chosen) -> str:
     """Say in words why a cell has its value and its grade, from the decision alone (clause 7).
 
-    It names each read as the read files hold it. Of a cell that `decide` decided it then tells each
-    candidate with every result that reads the cell and every other report that prints it. Of one
-    that was chosen with its row it tells the combination.
+    It names each read as the read files hold it, and says so when no read of the value shows its
+    decimal point. Of a cell that `decide` decided it then tells each candidate with every result
+    that reads the cell and every other report that prints it. Of one that was chosen with its row
+    it tells the combination.
     """
     match decision:
         case Decided():
@@ -716,7 +735,28 @@ def write_reason(decision: Decided | Chosen) -> str:
         case _:
             assert_never(decision)
     opening = f"The panel rule reads {decision.value} and grades it {decision.grade}."
-    return " ".join((opening, _told_reads(decision), *why))
+    reads = [_told_reads(decision)]
+    if _lacks_its_point(decision):
+        reads.append(
+            f"No read of {decision.value} shows its point, so the rule puts it before the last"
+            " digit (decision 61)."
+        )
+    return " ".join((opening, *reads, *why))
+
+
+def _lacks_its_point(decision: Decided | Chosen) -> bool:
+    """Return whether a value has a decimal point that no read of the value shows.
+
+    The classifier's read shows the point that OCR read. It is taken at `THRESHOLDS`, the setting
+    that every record is written at.
+    """
+    column = column_of(decision.cell.name)
+    every = glyphs_of(decision.cell, decision.reads, THRESHOLDS.ink).values()
+    return "." in str(decision.value) and not any(
+        "." in text and number_in(text, column) == decision.value
+        for read in every
+        for text in _texts(read)
+    )
 
 
 def _told_choice(decision: Chosen) -> list[str]:

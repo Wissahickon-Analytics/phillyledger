@@ -64,7 +64,7 @@ from datadesk.core.panel.rule import (
     write_reason,
 )
 from datadesk.core.panel.score import SETTINGS
-from datadesk.core.tables.catalog import entry
+from datadesk.core.tables.catalog import TABLES, entry
 
 SHA = Sha256("a" * 64)
 NAME = CellName(SHA, "qcmr_cash_revenue", "grid=revenue|line=sales_tax", "m09")
@@ -161,7 +161,7 @@ def test_the_classifier_s_best_digits_are_a_read_only_where_the_setting_says_so(
     assert {str(each.value) for each in closed if Machine.INK in each.given} == {"23.8"}
     assert {str(each.value) for each in opened if Machine.INK in each.given} == set()
     four = reads("1111", votes="|".join(["1:5,7:4"] * 4))
-    assert [str(each.value) for each in found_in("1111", four, InkUse.OPEN_3)] == ["1111"]
+    assert [str(each.value) for each in found_in("1111", four, InkUse.OPEN_3)] == ["111.1"]
 
 
 PRINTED = compile(r"(0|[1-9]\d{0,2}(,\d{3})+|[1-9]\d*)(\.\d+)?")
@@ -183,12 +183,16 @@ def spelled(glyphs: Sequence[str]) -> set[Decimal]:
     numbers = set()
     for text in texts:
         inside = text[1:-1] if text[0] == "(" and text[-1] == ")" else text.removeprefix("-")
-        if PRINTED.fullmatch(inside):
-            numbers.add(D(("" if inside == text else "-") + inside.replace(",", "")))
+        pointed = f"{inside[:-1]}.{inside[-1:]}"
+        for printed in (pointed, inside):
+            if PRINTED.fullmatch(printed):
+                numbers.add(D(("" if inside == text else "-") + printed.replace(",", "")))
+                break
     return numbers
 
 
 @given(st.lists(WRITTEN, min_size=1, max_size=4))
+@example([["1", ",", "1", "6", "5", "89"], ["1", ",", "2", "3", "4"], ["(", "1", "35", ")"]])
 @example([["1", "1", ".", "68"]])
 @example([["1", "1", ".", "68"], ["1", "1", ".", "8"], ["0123456789", "1"]])
 def test_the_candidates_are_every_value_that_fits_a_read_and_no_other(
@@ -250,6 +254,53 @@ def test_a_point_stays_a_point_in_a_column_that_may_print_decimals() -> None:
     three = replace(WHOLE, fmt=replace(WHOLE.fmt, decimals=3))
     found = candidates({RUNS_OF_ALL[0]: parse_read("24.101")}, three)
     assert [str(each.value) for each in found] == ["24.101"]
+
+
+@pytest.mark.parametrize(
+    ("text", "values"),
+    [
+        ("13", {"1.3"}),
+        ("3667", {"366.7"}),
+        ("(151)", {"-15.1"}),
+        ("-13", {"-1.3"}),
+        ("1,1659", {"1165.9"}),
+        ("1[38]", {"1.3", "1.8"}),
+        ("3[.6]7", {"3.7", "36.7"}),
+        ("384,0", set()),
+        ("1,165,9", set()),
+        ("1,234", {"1234"}),
+        ("0", {"0"}),
+        ("(5)", {"-5"}),
+        ("36.7", {"36.7"}),
+        ("861.974", {"861.974"}),
+    ],
+)
+def test_a_cash_read_with_no_mark_for_the_point_has_it_before_its_last_digit(
+    text: str, values: set[str]
+) -> None:
+    found = candidates({RUNS_OF_ALL[0]: parse_read(text)}, MONTH)
+    assert {str(each.value) for each in found} == values
+
+
+@pytest.mark.parametrize(
+    ("seen", "values"),
+    [("13", ["1.3"]), ("168 `", ["16.8"]), ("(151)`", ["-15.1"]), ("366 7", []), ("69,2", [])],
+)
+def test_ocr_s_text_is_a_read_that_may_lack_the_point_too(seen: str, values: list[str]) -> None:
+    assert [str(each.value) for each in found_in(seen, reads("blank"))] == values
+
+
+def test_the_point_is_placed_in_each_column_of_the_cash_tables_and_in_no_other() -> None:
+    given: dict[Source, Read] = {RUNS_OF_ALL[0]: parse_read("13")}
+    found: dict[str, set[str]] = {}
+    for own in TABLES:
+        for column in (column for era in own.eras for column in era.columns):
+            values = {str(each.value) for each in candidates(given, column)} or {"no number"}
+            found.setdefault(own.dataset, set()).update(values)
+    assert found.pop("qcmr_cash") == {"1.3"}
+    assert set.union(*found.values()) <= {"13", "no number"}
+    as_printed = replace(WHOLE, fmt=replace(WHOLE.fmt, decimals=None))
+    assert [str(each.value) for each in candidates(given, as_printed)] == ["13"]
 
 
 def test_one_number_at_two_counts_of_decimals_is_one_candidate() -> None:
@@ -785,6 +836,40 @@ def test_a_reason_names_its_reads_its_candidates_and_its_results() -> None:
     assert "qcmr:2008-06-30:none" in told["23.8"]
     assert "qcmr:2008-06-30:none" not in told["23.6"]
     assert "no sum" in told["20.6"]
+
+
+POINT_PLACED = "shows its point, so the rule puts it before the last digit (decision 61)."
+
+
+@pytest.mark.parametrize(
+    ("seen", "given", "value", "told"),
+    [
+        pytest.param("366 7", reads("3667"), "366.7", True, id="no_read_shows_it"),
+        pytest.param("366.7", reads("3667"), "366.7", False, id="ocr_shows_it"),
+        pytest.param("13", reads(*["13"] * 5, "1.3"), "1.3", False, id="one_model_shows_it"),
+        pytest.param("13", reads(*["13"] * 5, "1.8"), "1.3", True, id="a_read_of_another_does"),
+        pytest.param(
+            "3.6",
+            reads("38", votes="3:9|8:5,6:4"),
+            "3.8",
+            False,
+            id="the_classifier_s_read_keeps_the_scan_s_point",
+        ),
+        pytest.param("t", reads("3[.6]7", *["367"] * 5), "36.7", True, id="an_open_glyph_may"),
+        pytest.param("1,234", reads("1,234"), "1234", False, id="the_value_has_none"),
+        pytest.param("5", reads("5"), "5", False, id="one_digit"),
+    ],
+)
+def test_a_reason_says_when_no_read_of_the_value_shows_its_point(
+    seen: str, given: CellReads, value: str, told: bool
+) -> None:
+    decision = decided(seen, given)
+    assert str(decision.value) == value
+    choice = JointChoice(RowKey.of(line="root"), (("m09", D(value)),), ("one",), ())
+    together = Chosen(cell(seen), given, D(value), (), choice)
+    for own in (decision, together):
+        assert (f"No read of {value} {POINT_PLACED}" in write_reason(own)) is told
+        assert ("decision 61" in write_reason(own)) is told
 
 
 STEMS = {SHA: "qcmr_2007_12_31"}

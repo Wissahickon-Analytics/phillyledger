@@ -6,6 +6,7 @@ from decimal import Decimal
 from functools import cache
 from hashlib import sha256
 from io import StringIO
+from re import findall, split
 
 import pytest
 from packages.datadesk.tests.core.test_release_plan import (
@@ -18,7 +19,7 @@ from tests.test_bib_history_checks import checked as bib_texts
 from tests.test_bib_history_release_plan import PINNED_DATA_FILES as BIB_DATA_FILES
 from tests.test_bib_history_release_plan import release as release_2026_12_15
 from tests.test_bib_history_scans import checked_scans as bib_scans
-from tests.test_fy2007_pages import DECEMBER, FY2007, checked_fy2007
+from tests.test_fy2007_pages import FY2007, PAGES, checked_fy2007
 from tests.test_panel_reads import (
     FY2008,
     PANEL,
@@ -41,6 +42,7 @@ from tests.test_positions_release_plan import (
 )
 from tests.test_qcmr_names import (
     BLOCKED,
+    DATASET_OF,
     FY2008_Q2,
     OBLIGATIONS,
     PERSONAL_SERVICES,
@@ -50,15 +52,19 @@ from tests.test_qcmr_names import (
     notes,
     panel,
     repo,
+    scale_of,
 )
+from tests.test_registry_data import REPO
 
 from checkedtables.cells import Reading
 from checkedtables.checks.acks import Gate
+from checkedtables.checks.engine import Outcome
 from checkedtables.kinds import Grade
 from checkedtables.records import PanelReading
 from datadesk.core.checks.run import CheckedEdition, check_all
 from datadesk.core.panel.cells import record_reads
 from datadesk.core.panel.reads import CellName
+from datadesk.core.panel.rule import named
 from datadesk.core.release.diff import diff_rows, key_of
 from datadesk.core.release.encode import decode_csv, decode_parquet
 from datadesk.core.release.plan import ReleasePlanned, plan_release
@@ -72,10 +78,12 @@ PUBLISHED = (P1, BIB)
 NEW = (CASH, OBLIGATIONS, PERSONAL_SERVICES)
 DATASETS = tuple(sorted((*PUBLISHED, *NEW)))
 # One of the five gates that decision 48 held still stops, and FY2008_GATES in
-# tests/test_obligations_checks.py pins what stops it. The gates of FY2007 stop too, but for Table
-# O-2 of December 31, 2006, which has no finding.
-OF_FY2007 = frozenset((dataset, edition) for dataset in (P1, *NEW) for edition in FY2007) - {
-    (OBLIGATIONS, DECEMBER)
+# tests/test_obligations_checks.py pins what stops it.
+OF_FY2007 = {
+    (dataset, edition)
+    for dataset in (P1, *NEW)
+    for edition in FY2007
+    if dataset == P1 or edition not in PAGES
 }
 HELD = BLOCKED | OF_FY2007
 LATER = ReleaseId("2026.12.03")
@@ -143,7 +151,7 @@ def assert_each_passing_gate_releases_and_the_others_are_left_out(
         for gate in held & BLOCKED:
             if gate[0] == dataset.id:
                 assert [note for note in dataset.notes if gate[1] in note], gate
-        left_out = [note for note in dataset.notes if "is withheld, so this release" in note]
+        left_out = [note for note in dataset.notes if "withheld, so this release" in note]
         assert not [e for e in dataset.editions if any(e in note for note in left_out)], dataset.id
 
 
@@ -182,9 +190,9 @@ def test_every_edition_of_every_dataset_releases() -> None:
     assert Counter(d for (d, _), passes in gates(checked).items() if passes) == {
         P1: 76,
         BIB: 19,
-        CASH: 76,
-        OBLIGATIONS: 76,
-        PERSONAL_SERVICES: 76,
+        CASH: 78,
+        OBLIGATIONS: 77,
+        PERSONAL_SERVICES: 78,
     }
     release = held_release()
     assert_each_passing_gate_releases_and_the_others_are_left_out(checked, release, HELD)
@@ -256,9 +264,9 @@ def test_every_edition_of_the_fixtures_releases_but_the_held_gates() -> None:
     assert Counter(d for (d, _), passes in gates(checked).items() if passes) == {
         P1: 76,
         BIB: 19,
-        CASH: 76,
-        OBLIGATIONS: 76,
-        PERSONAL_SERVICES: 14,
+        CASH: 78,
+        OBLIGATIONS: 77,
+        PERSONAL_SERVICES: 16,
     }
     assert_each_passing_gate_releases_and_the_others_are_left_out(checked, fixture_release(), HELD)
     assert_the_published_datasets_keep_their_files_and_the_new_ones_are_added(fixture_release())
@@ -306,6 +314,64 @@ def test_the_second_batch_adds_the_rows_of_its_page_and_changes_no_other() -> No
         assert tuple(grades[dataset, reading] for reading in PANEL_NOTES) == told[:3], dataset
 
 
+def listed_as_added() -> dict[tuple[str, str], int]:
+    lines = (REPO / "docs/evidence/fy2007/release.md").read_text(encoding="utf-8").splitlines()
+    table = [line.strip("| ").split(" | ") for line in lines if line.startswith("| `")]
+    return {
+        (dataset.strip("`"), edition.strip("`")): int(count.replace(",", ""))
+        for dataset, edition, count in table
+    }
+
+
+def test_release_adds_the_listed_editions() -> None:
+    rows = [row for dataset in DATASETS for row in parquet_rows(fixture_release(), dataset)]
+    added = Counter((row.dataset, row.edition_id) for row in rows if row.edition_id in FY2007)
+    assert added == listed_as_added()
+    assert added.keys() == {(dataset, edition) for dataset in NEW for edition in PAGES}
+
+
+def test_notes_name_each_held_fy2007_edition() -> None:
+    held = "withheld, so this release holds no row of them. "
+    for dataset in manifest_of(fixture_release()).datasets:
+        reasons = {
+            edition: note.partition(held)[2]
+            for edition in FY2007
+            for note in dataset.notes
+            if edition in note and held in note
+        }
+        left_out = {edition for name, edition in OF_FY2007 if name == dataset.id}
+        assert reasons.keys() == left_out, dataset.id
+        assert all(reasons.values()), dataset.id
+
+
+def test_notes_name_each_sum_of_2006_that_fails() -> None:
+    notes_of = {each.id: each.notes for each in manifest_of(fixture_release()).datasets}
+    failing: dict[str, set[str]] = {}
+    for own in checked_fy2007():
+        sums = [each for each in own.report.results if each.outcome is Outcome.FAIL]
+        failing.setdefault(own.dataset, set()).update(
+            f"{own.version.edition.id()} {named(each)}, residual {each.residual}" for each in sums
+        )
+    assert {name: len(sums) for name, sums in failing.items()} == {
+        P1: 0,
+        CASH: 0,
+        OBLIGATIONS: 3,
+        PERSONAL_SERVICES: 8,
+    }
+    for name, sums in failing.items():
+        told = {
+            f"{edition} {each}"
+            for note in notes_of[name]
+            for edition, tail in zip(
+                findall(r"qcmr:2006-\d\d-\d\d:none", note),
+                split(r"qcmr:2006-\d\d-\d\d:none", note)[1:],
+                strict=True,
+            )
+            for each in findall(r"\w+ of \S+ in \w+, residual -?\d+", tail)
+        }
+        assert told == sums, name
+
+
 def told_of(rows: Iterable[ReleaseRow]) -> dict[CellName, tuple[object, ...]]:
     told: dict[CellName, tuple[object, ...]] = {
         CellName(
@@ -321,13 +387,16 @@ def told_of(rows: Iterable[ReleaseRow]) -> dict[CellName, tuple[object, ...]]:
     return told
 
 
+RECORDS_OF_THE_PANEL = ((CASH, 349), (OBLIGATIONS, 260), (PERSONAL_SERVICES, 823))
+
+
 def test_each_panel_row_has_the_grade_the_value_and_the_words_of_its_record() -> None:
-    for dataset, count in ((OBLIGATIONS, 250), (PERSONAL_SERVICES, 568)):
+    for dataset, count in RECORDS_OF_THE_PANEL:
         records = [
             record
             for file in repo().records.files
             for record in file.readings
-            if isinstance(record, PanelReading) and record.table == dataset
+            if isinstance(record, PanelReading) and DATASET_OF[record.table] == dataset
         ]
         given = {}
         for record in records:
@@ -335,7 +404,7 @@ def test_each_panel_row_has_the_grade_the_value_and_the_words_of_its_record() ->
             given[cell.name] = (
                 record.id,
                 f"panel_{record.grade}",
-                Decimal(record.reading),
+                Decimal(record.reading) * scale_of(record.table),
                 record.seen,
                 record.page,
             )

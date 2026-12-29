@@ -4,9 +4,14 @@ from datetime import date
 from decimal import Decimal
 from functools import cache
 from hashlib import sha256
+from pathlib import Path
 from re import findall
+from shutil import copytree
 
+import pytest
 from packages.datadesk.tests.core.test_panel_rule import decide_batch
+from packages.datadesk.tests.shell.fakes import DictCache, DictStore, FakePdf
+from tests.test_fy2007_pages import DECEMBER, PAGES, SEPTEMBER, checked_fy2007
 from tests.test_panel_batch import (
     O2,
     Q2,
@@ -21,9 +26,12 @@ from tests.test_panel_reads import (
     PANEL,
     batch,
     batch_cells,
+    documents_of_2006,
+    held_deps,
     o2_of_fy2008_q1,
     panel_record,
     readings_of,
+    reparsed,
     rule_of,
     score_cells,
     unread_checked,
@@ -31,7 +39,7 @@ from tests.test_panel_reads import (
     with_records,
 )
 from tests.test_qcmr_names import document_of, fixture_checked, repo
-from tests.test_registry_data import REPO
+from tests.test_registry_data import REPO, versions
 
 from checkedtables.cells import Amount, Reading
 from checkedtables.checks.acks import (
@@ -44,17 +52,24 @@ from checkedtables.checks.engine import Outcome
 from checkedtables.records import PanelReading
 from checkedtables.refs import Sha256
 from datadesk.core.acks_migrate import render_acks
-from datadesk.core.checks.run import CheckedEdition, cells_read, uncertain_cells, with_cells
-from datadesk.core.context import RepoSnapshot
+from datadesk.core.checks.run import (
+    CheckedEdition,
+    cells_read,
+    check_all,
+    uncertain_cells,
+    with_cells,
+)
+from datadesk.core.context import ParsedDocument, RepoSnapshot
 from datadesk.core.panel.cells import (
     CHECKED_BY,
     BatchCell,
     BatchKind,
     before_the_panel,
     last_reads,
+    record_reads,
     scanned_cells,
 )
-from datadesk.core.panel.reads import CellName, PanelCell
+from datadesk.core.panel.reads import RUNS, CellName, PanelCell, Reader
 from datadesk.core.panel.rule import DRAWN_BY, THRESHOLDS, Decided
 from datadesk.core.panel.sums import (
     CitysOwn,
@@ -70,15 +85,20 @@ from datadesk.core.panel.sums import (
     unread_parts,
 )
 from datadesk.core.records import AcksFile
+from datadesk.shell import run_batch
 from datadesk.shell.gather import ACKS_PATH
 from datadesk.shell.loaders.panel import (
     BATCH_CELLS,
+    READS,
     SUM_CHECKS,
+    load_batch_cells,
+    load_reads,
     load_sum_checks,
     render_batch_cells,
 )
-from datadesk.shell.run_batch import SUMS_PROMPT, open_sums_of
-from datadesk.shell.run_panel import calls_taken, decided_panel
+from datadesk.shell.ports import Deps
+from datadesk.shell.run_batch import SUMS_PROMPT, open_sums_of, sums_command
+from datadesk.shell.run_panel import PANEL_PATH, calls_taken, decided_panel
 
 type Checks = Mapping[CellName, SumCheck]
 
@@ -124,6 +144,38 @@ OF_FY2008_Q2 = frozenset(
         "ytd-variance-total-general-fund-positions-ytd-variance",
     )
 )
+OF_2006 = {
+    SEPTEMBER: {
+        "qcmr-obligations-fy2007-q1-departments-add-up-total-general-fund-ytd-target",
+        "qcmr-obligations-fy2007-q1-ytd-variance-phl-dept-managing-directors-office-ytd-variance",
+        "qcmr-obligations-fy2007-q1-ytd-variance-phl-finance-indemnities-ytd-variance",
+        "qcmr-personal-services-fy2007-q1-departments-add-up-total-general-fund-class-100"
+        "-ytd-variance",
+        "qcmr-personal-services-fy2007-q1-projection-vs-target-general-support-overtime"
+        "-phl-dept-streets-projection-vs-target",
+        "qcmr-personal-services-fy2007-q1-ytd-variance-class-100-phl-dept-managing-directors-office"
+        "-ytd-variance",
+    },
+    DECEMBER: {
+        "qcmr-personal-services-fy2007-q2-departments-add-up-total-general-fund-class-100"
+        "-ytd-target",
+        "qcmr-personal-services-fy2007-q2-departments-add-up-total-general-fund-class-100"
+        "-ytd-variance",
+        "qcmr-personal-services-fy2007-q2-projection-vs-target-general-support-overtime"
+        "-phl-dept-streets-projection-vs-target",
+    },
+}
+MISREAD_BY_ASTRA = {
+    (SEPTEMBER, "ytd_target", "dept=phl_dept_labor_mayors_office_of"): "160621",
+    (SEPTEMBER, "ytd_target", "dept=phl_dept_office_of_homeless_services"): "22387994",
+    (SEPTEMBER, "ytd_target", "dept=phl_dept_public_property_space_rentals"): "15329160",
+    (SEPTEMBER, "ytd_target", "dept=phl_dept_records"): "4156310",
+    (SEPTEMBER, "ytd_actual", "dept=phl_finance_indemnities"): "8801924",
+    (
+        *(DECEMBER, "ytd_variance"),
+        "metric=class_100|section=phl_group_city_representative_commerce",
+    ): "208160",
+}
 
 
 @cache
@@ -211,9 +263,13 @@ def written_by_the_command() -> list[Acknowledgment]:
         ack for file in repo().acks for ack in file.acknowledgments if ack.reviewed_by == CHECKED_BY
     ]
     assert len(OF_FY2008_Q2) == 13
-    assert {
-        ack.id for ack in held if ack.expects[0].key.doc_sha256 == ZONING.doc_sha256
-    } == OF_FY2008_Q2
+    reports: dict[str, set[str]] = {}
+    for ack in held:
+        reports.setdefault(ack.expects[0].key.doc_sha256, set()).add(ack.id)
+    assert reports == {
+        ZONING.doc_sha256: OF_FY2008_Q2,
+        **{versions()[edition].sha256: ids for edition, ids in OF_2006.items()},
+    }
     return held
 
 
@@ -222,6 +278,10 @@ def blocks_of_the_command(text: str) -> str:
     first, *blocks = text.split(opening)
     own = [f"{opening}{each}" for each in blocks if f'\nreviewed_by = "{CHECKED_BY}"\n' in each]
     return "".join((first, *own))
+
+
+def ids_of(text: str) -> tuple[str, ...]:
+    return tuple(findall(r'\nid = "(.*)"\n', f"\n{text}"))
 
 
 def test_each_acknowledgment_of_the_batch_has_every_operand_read_as_held() -> None:
@@ -258,6 +318,48 @@ def test_each_acknowledgment_of_the_batch_has_every_operand_read_as_held() -> No
     )
 
 
+def number_read(text: str) -> Decimal:
+    number = Decimal(text.strip("()").replace(",", ""))
+    return -number if text.startswith("(") else number
+
+
+def gives(texts: Iterable[str], value: str) -> bool:
+    return all("[" not in text and number_read(text) == Decimal(value) for text in texts)
+
+
+def test_each_acknowledgment_of_2006_has_every_operand_read_as_held() -> None:
+    read: dict[tuple[CellName, Reader], list[str]] = {}
+    for reader in Reader:
+        lines = load_reads(reader, (PANEL / READS[reader]).read_text(encoding="utf-8"), None)
+        assert isinstance(lines, tuple), lines
+        for each in lines:
+            read.setdefault((each.cell, reader), []).append(each.text)
+    drawn = {each.cell.name: each.cell for each in (*batch(4), *batch(5))}
+    records = [each for each in readings_of(repo()) if isinstance(each, PanelReading)]
+    ruled = {
+        name for name, cell in drawn.items() if any(record_reads(each, cell) for each in records)
+    }
+    assert len(ruled) == 611
+    editions = {versions()[edition].sha256: edition for edition in OF_2006}
+    acks = [ack for ack in written_by_the_command() if ack.expects[0].key.doc_sha256 in editions]
+    assert len(acks) == 9
+    misread = {}
+    for ack in acks:
+        assert ack.kind is AckKind.SOURCE_ARITHMETIC
+        for expected in ack.expects:
+            for table, row, column, value in expected.operands:
+                name = CellName(expected.key.doc_sha256, table, row, column)
+                assert name not in ruled, name
+                twice = {reader: read[name, reader] for reader in Reader}
+                assert {len(texts) for texts in twice.values()} == {len(RUNS)}
+                if gives(twice.pop(Reader.ASTRA), value):
+                    continue
+                assert gives((*twice[Reader.SOL], *twice[Reader.OPUS], drawn[name].seen), value)
+                assert f"{column} of {row}" in ack.reason
+                misread[editions[name.doc_sha256], column, row] = value
+    assert misread == MISREAD_BY_ASTRA
+
+
 def test_each_open_sum_of_a_made_up_batch_that_reads_an_uncertain_cell_takes_a_record() -> None:
     own, after = made_up().checked, made_up().after
     uncertain = uncertain_cells(own)
@@ -291,7 +393,7 @@ def test_the_acknowledgments_files_of_the_batch_are_rebuilt_from_its_records_and
                 and any(own.key.table.name == each.dataset for own in ack.expects)
             ],
         )
-        for each in of_the_batches(fixture_checked())
+        for each in of_the_batches((*fixture_checked(), *checked_fy2007()))
     ]
     held, built = {}, {}
     for each, sums in zip(editions, open_sums_of(PANEL, repo(), editions), strict=True):
@@ -300,8 +402,10 @@ def test_the_acknowledgments_files_of_the_batch_are_rebuilt_from_its_records_and
             held[name] = blocks_of_the_command(path.read_text(encoding="utf-8"))
         if acks := [own.acknowledgment for own in sums if not isinstance(own, Holds)]:
             built[name] = render_acks(acks)
+        if each.version.edition.id() in PAGES:
+            assert not [own for own in sums if isinstance(own, Holds)], name
     assert {name: text for name, text in held.items() if text} == built
-    ids = {each for text in held.values() for each in findall(r'\nid = "(.*)"\n', f"\n{text}")}
+    ids = {each for text in held.values() for each in ids_of(text)}
     assert ids >= OF_FY2008_Q2
     assert ids == {ack.id for ack in written_by_the_command()}
 
@@ -430,7 +534,7 @@ def left_by_the_second_batch() -> tuple[CheckedEdition, ...]:
 
 
 def test_the_third_batch_of_the_checkout_is_what_its_sum_checks_give() -> None:
-    assert {each.batch for each in batch_cells()} <= {1, 2, 3}
+    assert {each.batch for each in batch_cells()} <= {1, 2, 3, 4, 5}
     found = thirds(left_by_the_second_batch(), sum_checks())
     drawn = [BatchCell(3, kind, cell, None, ()) for cell, kind in found.items()]
     held = [replace(each, before=None, other_reports=()) for each in batch(3)]
@@ -531,3 +635,83 @@ def test_a_number_that_the_check_reads_otherwise_is_decided_with_the_second_batc
     failing = {each.key for each in after.gate.blocking}
     assert {each.key for each in own.checked.gate.blocking} - failing
     assert name not in {each.cell.name for each in unread_operands(after)}
+
+
+NO_STORE = Deps(None, DictStore({}), FakePdf({}), DictCache(), None, None)
+
+
+def test_sums_takes_an_edition_with_no_drawn_cell(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    before = unread_repo(4)
+    documents = reparsed(documents_of_2006(), repo(), before)
+    (own,) = (
+        each
+        for each in check_all(documents, before)
+        if (each.dataset, each.version.edition.id()) == (O2, DECEMBER)
+    )
+    assert own.gate.passed
+    first, sha = [each for each in batch_cells() if each.batch <= 4], own.version.sha256
+    tables = {each.cell.name.table for each in first if each.cell.name.doc_sha256 == sha}
+    assert tables
+    assert O2 not in tables
+
+    def second_pass_of(name: str, given: Iterable[ParsedDocument]) -> dict[CellName, BatchKind]:
+        monkeypatch.setattr(run_batch, "run_parse", lambda *_: tuple(given))
+        root, folder = tmp_path / name, tmp_path / "logs"
+        copytree(PANEL, root / PANEL_PATH)
+        path = root / PANEL_PATH / BATCH_CELLS
+        path.write_text(render_batch_cells(first), encoding="utf-8")
+        (line,) = sums_command(NO_STORE, before, root, folder, folder)
+        assert line.startswith(f"wrote batch 5 to {BATCH_CELLS}.")
+        held = load_batch_cells(path.read_text(encoding="utf-8"))
+        assert isinstance(held, tuple), held
+        return {each.cell.name: each.kind for each in held if each.batch == 5}
+
+    as_printed = second_pass_of("as_printed", documents)
+    assert as_printed
+    assert not any((name.doc_sha256, name.table) == (sha, O2) for name in as_printed)
+
+    (total,) = (
+        each.total
+        for each in own.report.results
+        if (each.key.check_id, each.key.column) == ("departments_add_up", "adopted")
+    )
+    at, cell = cells_of(own)[str(total.row), total.column]
+    assert isinstance(cell, Amount)
+    misread = with_cells(own, {at: replace(cell, printed=cell.printed + 1)})
+    others = [each for each in documents if each not in own.parsed]
+    added = {
+        name: kind
+        for name, kind in second_pass_of("misread", [*others, *misread.parsed]).items()
+        if name not in as_printed
+    }
+    operands = {
+        CellName(sha, str(each.table), str(each.row), each.column)
+        for result in misread.report.results
+        if result.outcome is Outcome.FAIL
+        for each in (result.total, *result.parts)
+    }
+    assert len(operands) > 2
+    assert {name for name, kind in added.items() if kind is BatchKind.DOUBTED} == operands
+    assert {(name.doc_sha256, name.table) for name in added} == {(sha, O2)}
+
+
+@pytest.mark.enable_socket
+def test_acks_of_2006_are_what_sums_prints(tmp_path: Path) -> None:
+    stems = {versions()[edition].edition.stem() for edition in PAGES}
+    unacknowledged = replace(
+        repo(), acks=tuple(file for file in repo().acks if file.stem not in stems)
+    )
+    copytree(PANEL, tmp_path / PANEL_PATH)
+    lines = sums_command(held_deps(), unacknowledged, tmp_path, tmp_path / "logs", tmp_path)
+    assert all(line.startswith("# ") for line in lines), lines
+    printed = dict(line.removeprefix("# ").split("\n", 1) for line in lines)
+    assert len(printed) == len(lines) == 3
+    assert printed == {
+        f"{file.dataset}/{file.stem}.toml": (
+            REPO / ACKS_PATH / file.dataset / f"{file.stem}.toml"
+        ).read_text(encoding="utf-8")
+        for file in repo().acks
+        if file.stem in stems
+    }

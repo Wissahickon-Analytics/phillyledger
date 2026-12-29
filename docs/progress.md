@@ -938,14 +938,17 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   same day covers the new page, whose counts he was told before it was written. `DRAWN_BY` in
   `core/panel/rule.py` is the rule as batches 2 and 3 were drawn by it, and a test that draws them
   again uses it.
+- **The decimal point of a cash number** (December 28, 2026, decisions 61 and 63, in
+  `fy2007/c-reads`). In the cash tables the rule puts the point before the last digit of a read that
+  shows no mark for it. No number of `scores.md` moved, and the owner's yes to decision 63 covers the
+  page with the sentence as it stands.
 - **Tables O-2 and O-3 of FY2008 Q2** (December 24, 2026, `panel-fy2008/b-shape`,
   `panel-fy2008/c-reads` and `panel-fy2008/d-records`, `docs/plans/panel-fy2008.md`). Both gates
-  pass, so 322 of the index's 323 pass and Table O-2 of FY2008 Q1 alone stops. Four notes give the
-  words of the headings that OCR misread. The panel read 855 cells for this piece, and its records
-  hold 250 cells of Table O-2 and 568 of Table O-3: 190 `proven`, 373 `agreed` and 255 `uncertain`.
-  13 `BLOCK` sums still fail, all in Table O-3. Each reads an `uncertain` cell, so the release names
-  it with its residual (decision 57). `docs/evidence/panel/batch_2.md` is the page of the piece,
-  which the owner reads.
+  pass. Four notes give the words of the headings that OCR misread. The panel read 855 cells for
+  this piece, and its records hold 250 cells of Table O-2 and 568 of Table O-3: 190 `proven`, 373
+  `agreed` and 255 `uncertain`. 13 `BLOCK` sums still fail, all in Table O-3. Each reads an
+  `uncertain` cell, so the release names it with its residual (decision 57).
+  `docs/evidence/panel/batch_2.md` is the page of the piece, which the owner reads.
   What the next panel piece needs to know:
   - `datadesk panel sums` runs three times in a piece: to draw the operands, to take the logs and
     write the next batch, and to print the acknowledgments once the next batch has its records.
@@ -966,16 +969,20 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   `core/records.py` holds 401 lines (estimate 273, from 291), 110 of them the unread places and
   their two findings, and `core/parse_plan.py` 137 (215, from 118).
 - **The files and the forms of the FY2007 reports** (December 27, 2026, `fy2007/b-pages`,
-  `docs/plans/fy2007.md`). The index holds 99 files, so `datadesk check` prints 339 gates, 16 more
-  than before. 323 pass: the 322 of before and Table O-2 of December 31, 2006, which no person and
-  no model read. The other 15 of FY2007 stop. A release at this head would add the rows that
-  `docs/evidence/fy2007/release.md` lists.
-  What the pull request that reads the cells needs to know:
-  - The 36 envelopes of the two reports of 2006 are archived and paid for. Those of 2007 are not,
-    and their records declare no page.
-  - Batch 4 is the first batch whose checkout holds the two reports (`_ARCHIVED_FROM` in
-    `core/panel/cells.py`).
-  - P1 does not yet compare a table of 2006 with the old release. Its four `ours_lacks` rules on the
-    cash of FY2007 fail as soon as a cash gate passes, and each edition of 2006 then joins the word
-    fixtures of `tests/test_qcmr_names.py`. The old release holds no Table O-2 and no Table O-3 of
-    FY2007, so those take `old_lacks` rules, as FY2008 Q1 does.
+  `docs/plans/fy2007.md`). The index holds 99 files, so `datadesk check` prints 339 gates. The 36
+  envelopes of the two reports of 2006 are archived and paid for. Those of 2007 are not, and their
+  records declare no page.
+- **The tables of the two reports of 2006** (December 28, 2026, `fy2007/c-reads`,
+  `docs/plans/fy2007.md`). The gates of the cash tables, Table O-2 and Table O-3 of both pass, so
+  328 of the 339 do. Those that stop are Table O-2 of FY2008 Q1, Table P-1 of both reports of 2006
+  and the four datasets of both reports of 2007. The panel read 865 cells and has a record for 611:
+  403 `agreed`, 141 `proven` and 67 `uncertain`, all 67 of them cash. Nine `BLOCK` sums fail on the
+  City's own arithmetic, each with an acknowledgment. `docs/evidence/panel/batch_4.md` is the page
+  of the piece and `docs/evidence/fy2007/release.md` lists what a release adds.
+  What piece 5b needs to know:
+  - A failing sum of a piece that has no check is the City's own only when the blind reads hold each
+    operand: both of `gpt-6.3-astra`, or both of each of the other two models and OCR's text
+    (decision 62). `datadesk panel sums` prints the acknowledgments, or the operand that no such reads
+    hold.
+  - P1's four `ours_lacks` rules on the cash of FY2007 name the two reports of 2007 alone, and each
+    fails as soon as its gate passes.

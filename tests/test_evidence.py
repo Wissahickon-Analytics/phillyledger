@@ -2,7 +2,7 @@ import importlib.util
 import re
 from collections import Counter
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass, replace
+from dataclasses import astuple, dataclass, replace
 from decimal import Decimal
 from hashlib import sha256
 from itertools import product, takewhile
@@ -12,6 +12,7 @@ from typing import assert_never
 import pytest
 from packages.checkedtables.tests.ink import cell_refs
 from packages.datadesk.tests.fixtures.o3 import CANARY_RUN as O3_CANARY_RUN
+from tests.test_fy2007_pages import PAGES
 from tests.test_fy2008_cash_cells import OPEN, UNTESTED, recorded, signed_cells
 from tests.test_p1_pages import fixture_page, stem
 from tests.test_positions_checks import repo
@@ -31,7 +32,7 @@ from tests.test_qcmr_names import (
     CELL_CROP_HEADER,
     CELL_CROPS,
     GLYPH,
-    O3_FIXTURES,
+    O3_COMPARED,
     OBLIGATIONS,
     PERSONAL_SERVICES,
     REMAP_RULES,
@@ -85,8 +86,11 @@ from datadesk.core.measures import (
     measure_for,
     scope_for,
 )
+from datadesk.core.panel.reads import Reader
 from datadesk.core.tables.catalog import entry
 from datadesk.core.vocab import How, Kind, Quantity, Version, Window
+from datadesk.shell.loaders.panel import READS, load_reads
+from datadesk.shell.run_panel import PANEL_PATH
 
 REPO = Path(__file__).parents[1]
 PROBE_TESTS = REPO / "packages" / "checkedtables" / "tests" / "test_val_probe.py"
@@ -294,13 +298,14 @@ LINE_KINDS = {
     "null_reading": 2,
     "corrected": 23,
     "old_misread": 90,
-    "same_value": 8,
+    "same_value": 12,
     "withheld": 11,
 }
 LINE_READERS = {
     "agent haiku 2026-12-20": 117,
     "agent opus 2026-12-20": 16,
     "agent astra 2026-12-22": 1,
+    "agent astra 2026-12-28": 4,
 }
 OPUS_EDITIONS = frozenset({"qcmr:2007-09-30:none", "qcmr:2007-12-31:none"})
 # The sha256 of the key, old text, new text, read and reader of 23 of the 25 lines of the signed
@@ -513,6 +518,19 @@ def test_the_lines_of_the_signed_cells_keep_their_blind_reads() -> None:
     assert sha256(text.encode()).hexdigest() == BLIND_READS
 
 
+def test_the_lines_of_2006_hold_the_panel_s_first_read_of_astra() -> None:
+    text = (REPO / PANEL_PATH / READS[Reader.ASTRA]).read_text(encoding="utf-8")
+    reads = load_reads(Reader.ASTRA, text, None)
+    assert isinstance(reads, tuple), reads
+    first = {astuple(each.cell): each.text for each in reads if each.run == 1}
+    lines = [line for line in cell_lines().values() if line.key[1] in PAGES]
+    assert len(lines) == 4
+    for line in lines:
+        table, edition, row, column = line.key
+        assert line.prints == first[versions()[edition].sha256, table, row, column], line
+        assert line.read_by == "agent astra 2026-12-28", line
+
+
 def test_each_qcmr_line_names_one_crop_of_its_cell_in_the_city_s_file() -> None:
     crops = crop_lines(CELL_CROPS, CELL_CROP_HEADER)
     drawn = unique(
@@ -553,7 +571,14 @@ SECOND_READ_RULES = frozenset(
         "qcmr_cash_lifecycle-decimal-mark",
     }
 )
-SECOND_READER = "agent opus 2026-12-20"
+TITLES_OF_2006 = frozenset(
+    f"{table}-{edition}-table"
+    for table in (OBLIGATIONS, PERSONAL_SERVICES)
+    for edition in ("2006-09-30", "2006-12-31")
+)
+RULE_READERS = dict.fromkeys(SECOND_READ_RULES, "agent opus 2026-12-20") | dict.fromkeys(
+    TITLES_OF_2006, "agent opus 2026-12-28"
+)
 TEXT_HYPHEN = "\u2010"
 
 
@@ -585,13 +610,13 @@ def test_each_qcmr_rule_names_one_crop_of_its_page_in_the_city_s_file() -> None:
             continue
         crop = crops[rule.id]
         assert (crop["edition"], int(crop["page"])) == (rule.edition, rule.page), rule
-        assert rule.read_by == (SECOND_READER if rule.id in SECOND_READ_RULES else RULE_READER)
+        assert rule.read_by == RULE_READERS.get(rule.id, RULE_READER)
         assert_rule_prints_its_words(rule, crop)
     assert set(crops) <= {rule.id for rule in rules}
     for name, printed in PRINTED_WORDS.items():
         assert set(printed) <= set(crops[name]["words"].split(" ")), name
     held = {name for name, crop in crops.items() if not fixture_held(crop)}
-    with_words = O3_FIXTURES | {O3_CANARY_RUN.edition}
+    with_words = O3_COMPARED | {O3_CANARY_RUN.edition}
     assert held == {
         rule.id
         for rule in rules

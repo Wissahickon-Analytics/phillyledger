@@ -18,13 +18,19 @@ from packages.datadesk.tests.core.test_release_plan import (
 )
 from packages.datadesk.tests.shell.fakes import DictCache, DictStore, FakePdf
 from packages.datadesk.tests.shell.test_release_command import RELEASE
+from tests.test_fy2007_pages import PAGES, TABLES
 from tests.test_panel_reads import (
     FIRST_BATCH,
     FY2008,
     PANEL,
+    batch,
     batch_cells,
     cells_of_the_first_batch,
+    checked_in,
+    documents_of_2006,
     first_batch,
+    held_deps,
+    put_the_earlier_lines_in,
     readings_of,
     reparsed,
     score_cells,
@@ -74,7 +80,9 @@ from datadesk.core.panel.rule import (
     render_panel,
 )
 from datadesk.core.panel.score import GradeCount, count_grade, tell_share
+from datadesk.core.panel.sums import second_pass
 from datadesk.core.parse_plan import run_parse_job
+from datadesk.core.records import RepoRecords
 from datadesk.core.release.diff import diff_rows, key_of
 from datadesk.core.release.encode import decode_csv
 from datadesk.core.release.plan import ReleasePlanned, plan_release
@@ -95,6 +103,7 @@ from datadesk.shell.loaders.panel import (
     render_ink_reads,
     render_reads,
 )
+from datadesk.shell.loaders.records import load_records
 from datadesk.shell.ports import Deps
 from datadesk.shell.run_panel import (
     DESIGN_PATH,
@@ -482,7 +491,7 @@ def test_the_counts_of_the_note_are_the_checkout_s() -> None:
     assert notes.proven == GradeCount(len(left), sum(left.values()), len(left))
     fy2008 = [each for each in scored_cells(PANEL) if each.score.edition in FY2008]
     assert notes.scored == count_grade(fy2008, THRESHOLDS, Grade.UNCERTAIN)
-    assert (notes.scored, notes.proven) == (GradeCount(103, 88, 103), GradeCount(104, 84, 104))
+    assert (notes.scored, notes.proven) == (GradeCount(103, 88, 103), GradeCount(118, 98, 118))
 
 
 @pytest.mark.parametrize("fault", ["another_pick", "a_missing_file"])
@@ -678,8 +687,7 @@ def root_at_batch_3(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     monkeypatch.setattr(run_panel, "run_parse", parsed)
     shutil.copytree(REPO / DATA, tmp_path / DATA)
     shutil.copytree(PANEL, tmp_path / PANEL_PATH)
-    first_three = render_batch_cells(each for each in batch_cells() if each.batch <= 3)
-    (tmp_path / PANEL_PATH / BATCH_CELLS).write_text(first_three, encoding="utf-8")
+    put_the_earlier_lines_in(tmp_path)
     return tmp_path
 
 
@@ -794,14 +802,15 @@ def batches_decided() -> tuple[int, ...]:
     return tuple({opening_batch(number): number for number in batches_with_reads()}.values())
 
 
-def rule_s_records(number: int) -> dict[str, list[Record]]:
+def rule_s_records(number: int) -> str:
     first = opening_batch(number)
     snapshot = unread_repo(first)
+    if first == 4:
+        checked = checked_in(reparsed(documents_of_2006(), repo(), snapshot), snapshot)
+    else:
+        checked = unread_checked(first)
     decided = [
-        each
-        for _, each in decided_panel(
-            PANEL, unread_checked(first), readings_of(snapshot), number, THRESHOLDS
-        )
+        each for _, each in decided_panel(PANEL, checked, readings_of(snapshot), number, THRESHOLDS)
     ]
     readings = [
         replace(each, reason="The reason of a null reading.") if each.reading is None else each
@@ -811,17 +820,65 @@ def rule_s_records(number: int) -> dict[str, list[Record]]:
     stems = {version.sha256: version.edition.stem() for version in snapshot.index.versions}
     doubts = {name: why for each in decided for name, why in each.doubts.items()}
     decisions = [decision for each in decided for decision in each.decisions]
-    return loads(render_panel(decisions, readings, stems, doubts))
+    return render_panel(decisions, readings, stems, doubts)
 
 
 def test_the_panel_records_are_the_rule_s_and_no_other() -> None:
-    ruled = [rule_s_records(number) for number in batches_decided()]
+    ruled = [loads(rule_s_records(number)) for number in batches_decided()]
     panel, blank = ([one for each in ruled for one in each.get(kind, [])] for kind in KINDS)
     assert records_that_differ(held_records(REPO), panel) == {}
     assert held_records(REPO)
     brought = {str(each["id"]) for each in blank}
     held = [each for each in held_records(REPO, "reading") if each["id"] in brought]
     assert records_that_differ(held, blank) == {}
+
+
+@pytest.mark.enable_socket
+def test_fy2007_records_are_what_decide_prints() -> None:
+    blocks = decide_command(held_deps(), repo(), REPO).removesuffix("\n").split("\n\n")
+    counts = {}
+    for edition in PAGES:
+        version = versions()[edition]
+        own = [block for block in blocks if f'doc_sha256 = "{version.sha256}"' in block]
+        path = REPO / RECORDS_PATH / "qcmr" / f"{version.edition.stem()}.toml"
+        text = path.read_text(encoding="utf-8")
+        assert text[text.index("[[panel]]") :] == "\n\n".join(own) + "\n"
+        assert loads(text).keys() == {"word_source", "table_pages", "note", "panel"}
+        counts[edition] = len(own)
+    assert sum(counts.values()) == len(blocks) == 611, counts
+
+
+def test_batch_5_is_the_second_pass() -> None:
+    before = unread_repo(4)
+    blocks = rule_s_records(4).split("\n\n")
+    own = {versions()[each].edition.stem(): versions()[each].sha256 for each in PAGES}
+    texts = [
+        (f"{stem}.toml", "\n\n".join(block for block in blocks if sha in block))
+        for stem, sha in own.items()
+    ]
+    loaded = load_records(texts, before.index, frozenset(TABLES))
+    assert isinstance(loaded, RepoRecords), loaded
+    read = {file.stem: file.readings for file in loaded.files}
+    files = tuple(
+        replace(file, readings=(*file.readings, *read.get(file.stem, ())))
+        for file in before.records.files
+    )
+    after = replace(before, records=RepoRecords(files))
+    assert len(readings_of(after)) == len(readings_of(before)) + 611
+    score = frozenset(each.cell.name for each in score_cells())
+    drawn = frozenset(each.cell.name for each in batch_cells() if each.batch < 5)
+    found = [
+        BatchCell(5, kind, cell, None, ())
+        for edition in checked_in(reparsed(documents_of_2006(), repo(), after), after)
+        for cell, kind in second_pass(
+            edition, after.catalog.dataset(edition.dataset), score, drawn
+        ).items()
+    ]
+    held = [replace(each, before=None, other_reports=()) for each in batch(5)]
+    assert held
+    assert sorted(render_batch_cells(found).splitlines()) == sorted(
+        render_batch_cells(held).splitlines()
+    )
 
 
 def test_each_field_of_a_panel_record_is_told_from_the_rule_s(panel_root: Path) -> None:

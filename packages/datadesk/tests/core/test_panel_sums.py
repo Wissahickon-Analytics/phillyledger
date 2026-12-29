@@ -2,10 +2,12 @@ from collections.abc import Mapping, Sequence
 from dataclasses import replace
 from datetime import date
 from decimal import Decimal
+from typing import Any
 
 import pytest
 from packages.datadesk.tests.core.test_panel_batch import (
     O2,
+    O3,
     READS_ALONE,
     SHA,
     TOTAL,
@@ -28,6 +30,7 @@ from checkedtables.checks.acks import (
 )
 from checkedtables.checks.engine import Outcome
 from checkedtables.refs import Sha256
+from checkedtables.table import Severity
 from datadesk.core.catalog import DatasetSpec, VintagePolicy
 from datadesk.core.checks.run import CheckedEdition, with_cells
 from datadesk.core.panel.cells import (
@@ -37,12 +40,15 @@ from datadesk.core.panel.cells import (
     last_reads,
     scanned_cells,
 )
-from datadesk.core.panel.reads import RUNS, Call, CellName, Reader
+from datadesk.core.panel.reads import MODELS, RUNS, Call, CellName, PanelRead, Reader
 from datadesk.core.panel.sums import (
+    BlindRead,
+    BlindReads,
     CitysOwn,
     Holds,
     ReadsUncertain,
     SumCheck,
+    blind_reads,
     open_sums,
     second_pass,
     third_batch,
@@ -208,6 +214,184 @@ def test_a_sum_with_an_operand_that_is_not_read_as_held_holds_its_edition() -> N
         (why,) = fates(own, checks).values()
         assert why is not None
         assert str(police.row_key) in why
+
+
+CALLS_OF = {TOTAL: (79, 101), "fire": (80, 101), "police": (80, 102)}
+AS_HELD = ("10", "10")
+MISREAD = (("10", "18"), ("18", "10"), ("18", "18"), ("10", "1[08]"), ("blank", "10"))
+OTHER_MODELS = (Reader.SOL, Reader.OPUS)
+
+
+def by(reader: Reader, run: int, number: int) -> Call:
+    return Call(reader, run, MODELS[reader], number, date(2026, 12, 27 + run), PROMPT)
+
+
+def read_twice(
+    own: CheckedEdition, seen: str = "10", **otherwise: tuple[str, str] | None
+) -> BlindReads:
+    shown = {each.cell.name: f"{each.held:,}" for each in unread_operands(own)}
+    reads: dict[Reader, dict[CellName, tuple[BlindRead, BlindRead]]] = {}
+    for reader in Reader:
+        reads[reader] = {}
+        for name, held in shown.items():
+            told = otherwise.get(reader, AS_HELD) if dept(name) == "police" else (held, held)
+            if told is not None:
+                first, second = CALLS_OF[dept(name)]
+                one, two = told
+                reads[reader][name] = (
+                    BlindRead(by(reader, 1, first), one),
+                    BlindRead(by(reader, 2, second), two),
+                )
+    return BlindReads({**shown, adopted("police"): seen}, reads)
+
+
+def test_a_sum_is_the_citys_own_when_both_reads_of_astra_give_each_operand() -> None:
+    own = gated(edition(SHORT))
+    (sum_,) = open_sums(own, read_twice(own), {}, {})
+    assert isinstance(sum_, CitysOwn)
+    ack = sum_.acknowledgment
+    assert ack.kind is AckKind.SOURCE_ARITHMETIC
+    assert (
+        "The two blind reads of gpt-6.3-astra gave each of its 3 operands as held, in calls 79 and"
+        " 80 of run 1 and calls 101 and 102 of run 2 of docs/evidence/panel/runs.tsv, and none has"
+        " a panel record."
+    ) in ack.reason
+    assert (ack.reviewed_by, ack.reviewed_on) == ("datadesk panel sums", date(2026, 12, 29))
+    assert gated(own, [ack]).gate.blocking == ()
+
+    for astra_alone in (
+        read_twice(own, "t0", sol=("18", "18"), opus=("blank", "1[08]")),
+        read_twice(own, sol=None, opus=None),
+    ):
+        assert open_sums(own, astra_alone, {}, {}) == (sum_,)
+
+
+@pytest.mark.parametrize("astra", MISREAD)
+def test_a_number_that_astra_misreads_is_held_by_the_other_two_models_and_ocr(
+    astra: tuple[str, str],
+) -> None:
+    own = gated(edition(SHORT))
+    (sum_,) = open_sums(own, read_twice(own, astra=astra), {}, {})
+    assert isinstance(sum_, CitysOwn)
+    ack = sum_.acknowledgment
+    assert ack.kind is AckKind.SOURCE_ARITHMETIC
+    assert ack.reason.endswith(
+        " The two blind reads of gpt-6.3-astra gave 2 of its 3 operands as held. They did not both"
+        " give adopted of dept=police, which both blind reads of gpt-6.2-sol, both of"
+        " claude-opus-5-6 and OCR gave as held. The reads are in calls 79 and 80 of run 1 and calls"
+        " 101 and 102 of run 2 of docs/evidence/panel/runs.tsv, and no operand has a panel record."
+    )
+    assert (ack.reviewed_by, ack.reviewed_on) == ("datadesk panel sums", date(2026, 12, 29))
+    assert gated(own, [ack]).gate.blocking == ()
+
+
+NOT_ALL_FIVE: dict[str, dict[str, Any]] = {
+    **{
+        f"{reader} {told}": {reader.value: told}
+        for reader in OTHER_MODELS
+        for told in (*MISREAD, None)
+    },
+    **{f"ocr {seen}": {"seen": seen} for seen in ("18", "l0", "1 0", "")},
+}
+
+
+@pytest.mark.parametrize("otherwise", NOT_ALL_FIVE.values(), ids=NOT_ALL_FIVE)
+def test_a_number_that_astra_misreads_holds_its_sum_unless_all_five_other_reads_give_it(
+    otherwise: dict[str, Any],
+) -> None:
+    own = gated(edition(SHORT))
+    (sum_,) = open_sums(own, read_twice(own, astra=("10", "18"), **otherwise), {}, {})
+    assert isinstance(sum_, Holds)
+    assert sum_.why == (
+        "neither the two blind reads of gpt-6.3-astra nor those of the other two models and OCR"
+        " give adopted of dept=police as held"
+    )
+
+
+def test_a_number_that_astra_has_not_read_twice_holds_its_sum() -> None:
+    own = gated(edition(SHORT))
+    (sum_,) = open_sums(own, read_twice(own, astra=None), {}, {})
+    assert isinstance(sum_, Holds)
+    assert "adopted of dept=police" in sum_.why
+
+
+@pytest.mark.parametrize("astra", [AS_HELD, MISREAD[0]])
+@pytest.mark.parametrize("reading", [Reading.PANEL_PROVEN, Reading.PANEL_AGREED])
+def test_the_blind_reads_free_no_sum_that_reads_a_settled_cell(
+    reading: Reading, astra: tuple[str, str]
+) -> None:
+    as_held = read_twice(gated(edition(SHORT)), astra=astra)
+    own = with_records(SHORT, reading, "police_adopted")
+    (sum_,) = open_sums(own, as_held, {adopted("police"): DAY}, {"police_adopted": ()})
+    assert isinstance(sum_, Holds)
+    assert "reads 1 cell with a panel record" in sum_.why
+
+
+@pytest.mark.parametrize("astra", [AS_HELD, MISREAD[0]])
+def test_the_blind_reads_free_no_sum_whose_value_has_moved(astra: tuple[str, str]) -> None:
+    as_held = read_twice(gated(edition(SHORT)), astra=astra)
+    moved = gated(edition(SHORT | {"police": {"adopted": "9"}}))
+    (sum_,) = open_sums(moved, as_held, {}, {})
+    assert isinstance(sum_, Holds)
+    assert "adopted of dept=police" in sum_.why
+
+
+def test_a_sum_that_only_warns_takes_no_record() -> None:
+    parents = {"courts/clerk": "courts", "courts/judges": "courts"}
+    rows = {"courts": "9", "courts/clerk": "3", "courts/judges": "5"}
+    printed = {name: {"adopted": value} for name, value in rows.items()}
+    own = gated(edition(printed, parents, O3))
+    (failing,) = (each for each in own.report.results if each.outcome is Outcome.FAIL)
+    assert failing.severity is Severity.WARN
+    seen = {shown.name: shown.seen for _, shown in scanned_cells(own).values()}
+    assert len(seen) == 3
+    reads = {
+        reader: {
+            name: (BlindRead(by(reader, 1, 79), text), BlindRead(by(reader, 2, 101), text))
+            for name, text in seen.items()
+        }
+        for reader in Reader
+    }
+    assert open_sums(own, BlindReads(seen, reads), {}, {}) == ()
+
+
+@pytest.mark.parametrize("reader", Reader)
+def test_a_cell_has_both_blind_reads_of_a_model_once_runs_tsv_names_the_call_of_each(
+    reader: Reader,
+) -> None:
+    scored = batch_cell("zoo", "adopted").cell
+    fourth = replace(batch_cell("fire", "adopted"), batch=4)
+    fifth = replace(batch_cell("police", "adopted"), batch=5)
+    cells = [replace(batch_cell("law", "adopted"), batch=1), fourth, fifth]
+    texts = [
+        PanelRead(cell.name, run, f"{run}")
+        for cell in (scored, *(each.cell for each in cells))
+        for run in RUNS
+    ]
+    reads = dict.fromkeys(Reader, texts)
+    calls = calls_on(DAY, 1, 2, 3)
+    every = blind_reads([scored], cells, calls, reads)
+    assert every.seen == {each.name: each.seen for each in (scored, *(own.cell for own in cells))}
+    assert {
+        dept(name): [(each.call.reader, each.call.run, each.call.batch, each.text) for each in own]
+        for name, own in every.reads[reader].items()
+    } == {
+        name: [(reader, 1, call, "1"), (reader, 2, call, "2")]
+        for name, call in (("zoo", 1), ("law", 1), ("fire", 2), ("police", 3))
+    }
+    others = {each: every.reads[each] for each in Reader if each is not reader}
+
+    def left(calls: Sequence[Call], reads: Mapping[Reader, Sequence[PanelRead]]) -> set[str]:
+        found = blind_reads([scored], cells, calls, reads).reads
+        assert {each: found[each] for each in others} == others
+        return {dept(name) for name in found[reader]}
+
+    for left_out in ((reader, 1, 3), (reader, 2, 3)):
+        some = [call for call in calls if (call.reader, call.run, call.batch) != left_out]
+        assert left(some, reads) == {"zoo", "law", "fire"}
+    assert left([call for call in calls if call.reader is not reader], reads) == set()
+    assert left(calls, {**reads, reader: texts[:-1]}) == {"zoo", "law", "fire"}
+    assert left(calls, dict.fromkeys(others, texts)) == set()
 
 
 @pytest.mark.parametrize("reading", [Reading.PANEL_PROVEN, Reading.PANEL_AGREED])

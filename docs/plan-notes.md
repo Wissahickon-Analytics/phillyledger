@@ -306,6 +306,10 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
   no session has checked. At step 3 the City's files came through a real browser and the saved
   folder, and no `datadesk` command sent the City a request. The live `Http` adapter waits for
   step 13.
+- **FY2007 is published whole or not at all, a note for the step 13 plan** (December 28, 2026, decision
+  60). If a table of the report for March 31 or June 30, 2007 is not released, the public release leaves
+  out the same table of the two reports of 2006, so no series starts, stops and starts again. Private
+  releases may hold the gap.
 - **The FY2027 Q1 report waits for a font map, a note no step's plan takes yet** (November 24,
   2026, step 3, S3-E. Updated December 11, 2026, S7-I). The City's report for September 30,
   2026 is saved as `qcmr-2026-09-30.pdf` in `/Users/nhand/DataProjects/phillyledger-held/qcmr-city`,

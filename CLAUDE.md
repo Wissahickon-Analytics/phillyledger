@@ -62,7 +62,9 @@ step is finished when its check passes.
     takes the recommended choice that a later release can replace, lists it under "Calls the
     owner may overturn" and records it in `docs/deviations/` as a choice of the run. That
     covers what a printed number means, what gets published, and an acknowledgment of a printed
-    total that does not add, which `gpt-6.3-astra` first checks against the page.
+    total that does not add, once each number in it is confirmed against the page, by both reads of
+    `gpt-6.3-astra` or, where it misreads one, by both reads of each of the other two models and the
+    scan text (decision 62).
   - **The root publishes and lands, and no delegate does.** In a run a piece is one pull
     request or one stack, even where a layer builds on nothing of the one below, so the top
     head holds the whole piece. The root does both at that head, and only when all of these
@@ -293,7 +295,9 @@ Step 1 creates these. Keep this list true as tooling changes.
    that readers read from the page, or settle a glyph that a reader left open, and it supplies no
    other value. A cell that the rule does not settle takes the reading it ranks first, marked
    uncertain, with the other readings listed. A cell that no reader read stays blank, and no value
-   that the rule did not settle is published without the mark.
+   that the rule did not settle is published without the mark. One exception stands, by decision
+   61: in the cash tables alone, a number read with no decimal mark gets its point before the last
+   digit.
 5. Public functions in `checkedtables` take no `bool` parameters, and its types have no flag
    fields. The shape test enforces this.
 6. Closed lists stay closed. Adding a member to a pinned list (check relations, note kinds, the
@@ -386,8 +390,9 @@ section. The pull request holds the history of its rounds.
 ## Data this repo does not hold
 
 PDFs never go in git. From step 3 they live in the archive bucket on Cloudflare R2, keyed by
-sha256. The City's feed and 76 of its QCMR reports, as a browser saved them on November 23 and
-December 5, 2026, and the Wayback Machine's copy of the report for June 30, 2009 are in
+sha256. The City's feed and 79 of its QCMR reports, as a browser saved them on November 23,
+December 5 and December 27, 2026, and the Wayback Machine's copies of the reports for September 30,
+2006 and June 30, 2009 are in
 `/Users/nhand/DataProjects/phillyledger-held/qcmr-city`, which `datadesk fetch qcmr --saved` reads.
 The archive run of the Budget in Brief saves the feed's body, the 19 adopted books and
 `responses.tsv` in `/Users/nhand/DataProjects/phillyledger-held/bib-city`, which `datadesk fetch

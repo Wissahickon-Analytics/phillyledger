@@ -421,7 +421,8 @@ What these make impossible:
 - an era with duplicate column names, or with no signature, which would make every page
   commentary;
 - mapping a column by its count from the right, because no type carries a right-to-left index;
-- a silent decimal repair, because no format says "insert a decimal point".
+- a silent decimal repair, because no format says "insert a decimal point". The panel rule puts one
+  in a cash number, and its record says so when no read shows it (decision 61, section 16.6).
 
 A column's `caption` regex must match on the first printed line of the caption it names, because
 `Binding.captions` reads the lane's words from the first header line that the regex matches down
@@ -4557,9 +4558,10 @@ the bucket too. Each stops and names every reader whose reads are missing.
 
 The last two commands follow a batch that has its records (`shell/run_batch.py`), and work on the
 last piece, which is the last batch with the one that it is decided with. `datadesk panel
-sums <folder>` works on the open `BLOCK` failures of the editions of the piece. Its first lines are
-`unfit <dataset> <edition>: <id>`, one for each acknowledgment that `unfit` names (section 16.6). It
-leaves those out and checks the editions again before anything else.
+sums <folder>` works on the open `BLOCK` failures of every edition of the reports that the piece
+reads, one with no drawn cell too. Its first lines are `unfit <dataset> <edition>: <id>`, one for
+each acknowledgment that `unfit` names (section 16.6). It leaves those out and checks the editions
+again before anything else.
 The piece of batch 2 has a check of its sums. Its first run draws each operand that has no record,
 and the one cell with a build's record that decision 57 lets through, as `batches` draws a cell,
 with the value that the edition holds beside the number, and prints the `codex exec` line of each
@@ -4576,7 +4578,9 @@ reason, and the acknowledgments file of the others: the City's own sums, and tho
 uncertain cell (section 16.6).
 A later piece has no check. While it has one batch, the command adds each cell of `second_pass` to
 `batch_cells.tsv` as the next batch, and it leaves `<folder>` as it is. With no such cell, or once
-the piece has two batches, it prints the sums and the files as above.
+the piece has two batches, it prints the sums and the files as above. The blind reads stand there for
+the check of the City's own sums (decision 62, section 16.6), and the reason of an acknowledgment
+names their calls of `runs.tsv`.
 `datadesk panel page` parses and checks every edition, writes
 `docs/evidence/panel/other_figures.tsv`, each figure of the last piece's editions that another report
 prints otherwise, and prints the page of the piece, which goes in `batch_2.md` or in
@@ -6345,18 +6349,21 @@ gate stops) and `old_mark`. Three say when they are: `opening_dated_before`,
 `zero_letter`, `backtick`, `old_glyph` and `old_no_number`. A rule still checks each cell it covers.
 A moved key must agree where it lands, a subtotal must be the sum of its printed parts within 0.1,
 and a region must hold no cell on the side it says lacks one. A line or a rule that claims no
-difference fails the test. No table of FY2007 is compared until the cells of its report are read
-(`docs/plans/fy2007.md`). From FY2008 on, the word fixtures that the test reads in CI hold every
-edition of cash and O-2 and 13 of O-3, and a held test, which skips in CI, reads Table O-3 of every
-edition from the City's files and the archived envelopes (step 8, shape 2).
+difference fails the test. No table of a report of 2007 is compared until the cells of its report
+are read (`docs/plans/fy2007.md`). For every other report the word fixtures that the test reads in
+CI hold each edition of cash and O-2, and of O-3 the two editions of 2006 and some later ones.
+A held test, which skips in CI, reads Table O-3 of each later edition from the City's files and the
+archived envelopes (step 8, shape 2).
 
-The blind reads of S8-I fill every cell line and each of the 96 rules with a crop. A cell line's
-read must bear out its kind: `old_misread` must hold ours and neither the old text nor its number,
-`withheld` must print the old text, and `null_reading` claims only that ours publishes no value,
-that a reviewed reading with no value names the cell by its id, page and seen text, and that the
-line has a read. The seen text is Textract's, and the read need not hold it. `corrected` claims that
-the record its `review_id` names is of the cell, gives the line's value and holds the line's new
-text as its seen text. Its read is the blind reader's and need not hold the value. A rule's
+The blind reads of S8-I fill every cell line and each of the 96 rules with a crop. The reports of
+2006 add four cell lines, whose read is the panel's first blind read of `gpt-6.3-astra`, and four
+rules, whose titles an Opus agent of the build read on the drawn pages. A cell line's read must bear
+out its kind: `old_misread` must hold ours and neither the old text nor its number, `withheld` must
+print the old text, and `null_reading` claims only that ours publishes no value, that a reviewed
+reading with no value names the cell by its id, page and seen text, and that the line has a read.
+The seen text is Textract's, and the read need not hold it. `corrected` claims that the record its
+`review_id` names is of the cell, gives the line's value and holds the line's new text as its seen
+text. Its read is the blind reader's and need not hold the value. A rule's
 read must hold the words of its crop. Where Textract's word and the page differ, as `0-2` for
 `O-2`, the test names the word and what the page prints, rule by rule. The labeled files
 `labeled/qcmr_cash.tsv`, `labeled/qcmr_obligations.tsv` and `labeled/qcmr_personal_services.tsv`
@@ -6500,7 +6507,8 @@ bare report, since a label pattern is matched against the table's rows (S7-G).
 Old fingerprints and ordinals are not read, so the 102 inert records migrate like the rest
 (VAL-Q43). The 63 August 2026 dash records do not migrate: they become one `DashRule`
 (VAL-Q47). The 34 decimal repairs (33 FY07 Q3 cells and FY08 Q1 "69,2") become `ReviewedReading`
-records, since no format inserts a decimal point (QCASH-Q21).
+records, since no format inserts a decimal point (QCASH-Q21). The panel rule puts one in a cash
+number (decision 61, section 16.6).
 
 ## 9. Errors
 
@@ -7060,12 +7068,12 @@ pull request of decision 52 was built, `records.py` holds 328, `core/checks/run.
 | `core/acks_migrate.py` | `LegacyAck`, `Rekeyed`, `Unmatched`, `Unchecked`, `propose_rekey` for the 215 old records, `render_acks`, `render_migration` | 140 |
 | `core/panel/reads.py` | what the panel asks and what comes back (section 16.6): `Reader`, `model_of`, `CellName`, `PanelCell`, `Batch`, `plan_batches`, `parse_read`, `PanelRead`, `Call`, `parse_answer`, `CodexSession`, and the readers of the two kinds of log | 210 |
 | `core/panel/ink.py` | the digit classifier: `KnownDigit`, `count_votes`, `GlyphVotes`, `InkRead`, `ink_text`, `number_in`, and the votes as text | 74 |
-| `core/panel/cells.py` | `scanned_cells`, `rule_cells`, `PANEL_READINGS`, `blank_cell`, `BatchKind`, `BatchCell`, `before_the_panel`, `without_later_additions`, `cells_read`, `calls_of`, `last_reads`, `is_read_again`, `is_told_of`, `opening_batch`, `ScoreCell`, `PanelScans`, `panel_scans`, `clear_words`, `examples`, `column_of`, `record_reads` | 322 |
-| `core/panel/rule.py` | the panel rule: `CellReads`, `Thresholds`, `Candidate`, `candidates`, `try_candidates`, `beside`, `other_reports`, `Decision`, `decide`, `JointChoice`, `Chosen`, `write_reason`, `render_panel`, `THRESHOLDS`, `DRAWN_BY` | 435 |
+| `core/panel/cells.py` | `scanned_cells`, `rule_cells`, `PANEL_READINGS`, `blank_cell`, `BatchKind`, `BatchCell`, `before_the_panel`, `without_later_additions`, `cells_read`, `calls_of`, `last_reads`, `is_read_again`, `is_told_of`, `opening_batch`, `ScoreCell`, `PanelScans`, `panel_scans`, `clear_words`, `examples`, `column_of`, `record_reads` | 337 |
+| `core/panel/rule.py` | the panel rule: `CellReads`, `Thresholds`, `Candidate`, `candidates`, `try_candidates`, `beside`, `other_reports`, `Decision`, `decide`, `JointChoice`, `Chosen`, `write_reason`, `render_panel`, `THRESHOLDS`, `DRAWN_BY` | 460 |
 | `core/panel/joint.py` | `OpenCell`, `failing`, `MOST_TOGETHER`, `TooMany` and `choose_together`: the one combination of the open cells of a row that leaves the fewest results failing (decision 57), or the row with too many to try | 100 |
 | `core/panel/batch.py` | `decide_batch` and `DecidedBatch`: the order in which the rule decides a batch, which doubted numbers it takes, and where the joint choice runs | 285 |
-| `core/panel/sums.py` | the check of the sums that still fail: `HeldOperand`, `unread_operands`, `SumCheck`, `third_batch`, `second_pass`, `unfit`, `unread_parts`, `open_sums` with `CitysOwn`, `ReadsUncertain` and `Holds` | 230 |
-| `core/panel/page.py` | `PageEdition`, `OtherFigure`, `other_figures` and `batch_page`, the page of a batch | 252 |
+| `core/panel/sums.py` | the check of the sums that still fail: `HeldOperand`, `unread_operands`, `SumCheck`, `third_batch`, `second_pass`, `unfit`, `unread_parts`, `BlindReads`, `blind_reads`, `open_sums` with `CitysOwn`, `ReadsUncertain` and `Holds` | 346 |
+| `core/panel/page.py` | `PageEdition`, `OtherFigure`, `other_figures` and `batch_page`, the page of a batch | 258 |
 | `core/panel/score.py` | `SETTINGS`, `ASKED_ONCE`, `ReadCell`, `of_fy2008`, `tally_settings`, `choose_thresholds`, `GradeCount`, `count_grade`, `count_without_sums`, `tell_share`, `markdown_table` and `score_page`, the page the owner approves | 667 |
 | `core/panel/clauses.py` | `Rewritten` and `rewritten_clauses`: the clauses of section 16.6 that changed, for that page | 34 |
 | `core/release/rows.py` | `ReleaseRow`, `BoundBy`, `EntityStatus`, `DERIVED`, `DERIVED_DEFINITION`, `to_release_rows` | 180 |
@@ -7123,11 +7131,11 @@ pull request of decision 52 was built, `records.py` holds 328, `core/checks/run.
 | `shell/run_ocr.py` | OCR executor, only behind `--spend` | 50 |
 | `shell/run_parse.py` | parse executor: `run_parse`, `parse_snapshot`, `extract_words`, `decode_ocr`, `merged_document` | 90 |
 | `shell/run_panel.py` | `datadesk panel`: `batches_command`, `collect_command`, `ink_command`, `panel_reads`, `score_command`, `decide_command`, `panel_clauses`, `panel_notes`, `panel_approval`, the drawing of the batches and the cut of a word into glyphs | 633 |
-| `shell/run_batch.py` | the two commands of a batch that has its records: `sums_command`, `page_command`, `open_sums_of`, `piece_repo` and `piece_page` | 288 |
+| `shell/run_batch.py` | the two commands of a batch that has its records: `sums_command`, `page_command`, `open_sums_of`, `piece_repo` and `piece_page` | 315 |
 | `shell/run_release.py` | release executor: `Released`, `StagingCorrupted`, `staged_key`, `release_key`, `run_release`, `load_previous_release` | 75 |
 | `shell/report.py` | printing findings, plans and gates: `render_gates`, `render_plan`, from step 8 `render_series`; from step 4, the crop file's `CropRow` and `read_crop_rows`, `row_line`, and the row bands and sheet that `datadesk crops` draws; from step 7, `reading_crop`, `reading_caption` and `reading_sheet` for `datadesk readings` | 140 |
 | `shell/cli.py` | `datadesk` commands on typer | 246 |
-| **total** | 95 modules | **14,269** |
+| **total** | 95 modules | **14,458** |
 
 `datadesk/data/` holds data, not code: `catalog.toml`, `rows/*.toml` (one per table),
 `registry/`, `acks/` and `records/`. It is not in the line counts.
@@ -7149,8 +7157,9 @@ totals. They held 2,124 once the batch became a pinned list. With `core/panel/ba
 `core/panel/sums.py`, `core/panel/page.py` and `shell/run_batch.py`, which decide a batch, check its
 sums and write its page, the twelve held 2,968. With `core/panel/joint.py`, which chooses the open
 cells of a row together, the thirteen held 3,221. They held 3,340 once a failing sum that reads an
-uncertain cell took a record, 3,394 with the third batch, 3,527 with decision 58 and 3,728 with the
-code for a cell that OCR read no word in.
+uncertain cell took a record, 3,394 with the third batch, 3,527 with decision 58, 3,728 with the
+code for a cell that OCR read no word in, 3,855 once Astra's blind reads stood for the check, 3,880
+with decision 61 and 3,917 with decision 62.
 `supp_common.py` keeps its 180, since its estimate never gave `link_departments` a share of its own.
 
 ### 12.4 Totals
@@ -7159,10 +7168,10 @@ code for a cell that OCR read no word in.
 |---|---:|---:|
 | `checkedtables` | 24 | 3,785 |
 | `phillyledger` | 8 | 840 |
-| `datadesk` (core 10,710, shell 3,559) | 95 | 14,269 |
-| **Grand total** | **127** | **18,894** |
+| `datadesk` (core 10,872, shell 3,586) | 95 | 14,458 |
+| **Grand total** | **127** | **19,083** |
 | QSMR, added in build step 14 | 13 | 1,290 |
-| Grand total with the QSMR | 140 | 20,184 |
+| Grand total with the QSMR | 140 | 20,373 |
 
 QSMR modules, for the last build step:
 
@@ -7508,7 +7517,7 @@ Why each dossier's `artifact` quirks do not arise here:
 | RTT | The index keys by sha, with versions. Zones split by headings, with no consensus region or budget-detail clip. Each zone is one long table with the window as data. |
 | SUPCAP | The period is read from the page. Column eras are declared. The reporting-year exclusion is an `Except` selector declared in the check. |
 | SUPOP | Lanes bind by caption and rules, so no positional shift. No region bridging. Acks are semantic. |
-| VAL | No backend ranking, letter maps or arithmetic digit picks, but for the panel rule of a scanned cell, where a sum may choose among the values that readers read, or settle a glyph that a reader left open (decision 52, section 16.6). One lexer, which never inserts a decimal point. Dash meaning is declared. Every published row carries its evidence and proof kind. |
+| VAL | No backend ranking, letter maps or arithmetic digit picks, but for the panel rule of a scanned cell, where a sum may choose among the values that readers read, or settle a glyph that a reader left open (decision 52, section 16.6). One lexer, which never inserts a decimal point. The panel rule puts one in a cash number that a read shows without it (decision 61). Dash meaning is declared. Every published row carries its evidence and proof kind. |
 | WAGE | `watch` owns the URL reuse guard for every command. Subsets are typed by period kind. Per-edition notes replace copied profiles. Years are read from headers. |
 
 ## 14. What moves from the old code
@@ -7804,6 +7813,10 @@ and what he was shown. His answer asks for a write-up of both rules. Sections 16
 | 57 | "Should I make both changes to the panel rule, so the two FY2008 Q2 tables can be published with their uncertain cells marked and their failing sums named?" | "Make both changes and you permission to use more credits". He answered on December 24, 2026, in the session of the run. The message above the question gave the two changes in these words: "**Choose cells together:** the rule may change several cells at once, only to values the readers read, and only when a single combination leaves the fewest sums failing. Those cells stay marked uncertain." and "**Publish with a note:** after the re-read, a failing sum that uses an uncertain cell no longer holds back its table. The release names the sum and how far off it is." It also said "The second change loosens a check, so a few wrong numbers could be published, though marked uncertain. Releases are still private, and a later one can replace them." On the sure numbers it said "Misread 'sure' numbers: the sums point to five, but the scan is too blurred for me to confirm them by eye. One is a number you signed: Zoning Board of Adjustment, 167,440, which the sums put at 157,440. The panel would re-read all five without being told the sums." The words "a number you signed" were wrong. A build recorded that reading (pull request 112), and the session told him so. Worked out after he answered, and not his words: the sentences quoted here do not say three things. A sure number of the batch that keeps the scan's may change with the uncertain cells of its row. When a combination mends a sum, the cells that it did not change are decided again, so a grade can rise. The rule was written after the reads of batch 2 were seen, and entry 207 of `docs/deviations/step-08.md` counts what it changed. Nor do they say three things of the second change. The sure numbers of a sum that is named keep their place beside its uncertain ones, with the proof `acknowledged` and not `unchecked`. The rule holds for every later edition too, and not for these two tables alone. A sum with no printed total still holds its table, since there is no number to say how far off it is. The check of the sums then read all five numbers as the tables held them, and the panel read them anyway, as batch 3, since he had been told that it would (entry 210). |
 | 58 | "Should I widen the classifier setting, require the classifier's agreement for "agreed", and correct the release note, with your yes also approving the updated score page?", and then "Should I have the rule skip the settings that check the classifier twice, so it keeps the setting you approved, with your yes also covering the score page that explains this?" | "Yes, make both changes and correct the release note", and then "Yes". He gave both answers on December 24, 2026, in the session of the run. He had asked whether the panel of models and the classifier is the best way to read these digits, and two reviewers had read the rule and its results. The message above the first question told him: "**The classifier's second choices are cut off too tightly (both reviewers).** A wider setting scores the same on the test cells. In these tables it corrects the Free Library number to 41,531,065, which two later reports also print. It also leaves O-2 with no failing sums."; "**"Agreed" ignores the classifier when it disagrees (both).** On FY2008 cells with known answers, when all six AI reads matched and the classifier agreed, they were wrong 1 time in 152. When it disagreed, they were wrong 4 times in 10."; and "**The release note is too rosy (both).** It says 85 of 99 uncertain numbers were right on the test cells. On harder numbers from these tables, it was 77 of 100." A table gave now and after: proven 166 and 190, agreed 349 and 373, uncertain 303 and 255, and failing sums 15 and 13. Then: "**What changes:** only the Free Library value. One other number drops from proven to uncertain, and the three cash numbers already published stay the same."; "**Test cells:** the same 284 of 299 are right, and the one wrong "agreed" becomes uncertain."; and "**The catch:** we chose these changes after seeing the results, so those test cells are no longer an untouched check. The score page will say so." It also told him that one read of each model instead of two, a stronger classifier and numbers built digit by digit are not part of this. The build then found that the consent makes another setting win. The message above the second question told him: "If several settings make no "agreed" mistakes there, it takes the one that marks the most numbers "agreed". Now that "agreed" also needs the classifier, a different setting wins by two numbers, 182 to 180. That setting does worse overall". A table set the setting he had approved against the one that the rule would pick: test cells right, 284 and 281 of 299; wrong "agreed" on the scoring half, 0 and 0; proven, agreed and uncertain, 190 / 373 / 255 and 165 / 342 / 311; failing sums, 13 and 15; and the Free Library, 41,531,065 "(two later reports print this)" and 41,531,085 "(unchanged)". It said "The setting that wins belongs to a group that already required the classifier's agreement in its own way. Your change now requires that everywhere, so the group checks the classifier twice." and "**The catch:** I'd be changing how the rule picks after seeing the results. The score page would say so and show both counts, 182 and 180." Worked out after he answered, and not his words: a cell that loses only the consent keeps the value that its reads agree on, since ranking its candidates afresh gives 281 of the 299 test cells their proven value against 284. He was not shown that choice or those two numbers for it, so it is a call he may overturn (entry 215 of `docs/deviations/step-08.md`). |
 | 59 | "Should I leave Table O-2 for September 2007 unpublished, merge the first pull request without a release, and move on to the fiscal 2007 reports?" | "Leave it unpublished". He answered on December 27, 2026, in the session of the run, and said nothing else. The panel had read 359 numbers of the table, and `datadesk panel decide` had stopped at the bound of section 16.6, with no record written. The message above the question said: "Table O-2 for September 2007 can't be published well from this scan, and I recommend leaving it unpublished." It told him that a test in memory had run the rule to its end by another way of counting, and a table gave 6 numbers proven by a sum, 28 agreed and 326 uncertain. Then: "all 63 numbers in the seven shaded rows are uncertain. In 15 of those rows' 21 sums, no combination of the readings adds up. So either a number was misread every time or the printed sum itself is off."; "263 of the other 297 numbers are uncertain too. Even if I ignore the failing sums, only 71 of those 263 would settle."; and "60 sums fail, including the department total in all nine columns." It gave the other choice as the table published with the marks, after his OK to the other way of counting and about 96 more model calls. On this choice it said: "I'd merge the first pull request, which has the code for this table's rows, once it passes its final read. It changes no published number. The readings stay saved on their branch, so they won't need to be run again." |
+| 60 | "Should I keep going with all four fiscal 2007 reports, and leave a table's 2006 quarters out of the public release if its 2007 quarters can't be read?" | "Yes keep gping". He answered on December 28, 2026, in the session of the run, and said nothing else. He had written: "There's some value in continuous coverage of reports. I'm wondering if the work for the FY 2007 reports isn't worth it if the coverage will have gaps". The session answered: "I'd keep going, but treat fiscal 2007 as all four reports or none." A table gave where each table starts without the four reports and with them: staffing costs (O-3) and cash flow on September 2007 and on September 2006, positions (P-1) on September 2007 and on March 2007, each with no gaps, and spending (O-2) on December 2007 with no gaps and on September 2006 with "one gap: September 2007". On whether the reports of 2007 can be read it said "Probably", from one spending page of each. It said that the full-year actuals by department are already in the fiscal 2008 reports, that the panel would read 611 numbers of the reports of 2006 and about 2,000 to 2,500 of those of 2007, and: "If a 2007 table turns out to be unreadable, I'd leave that table's 2006 quarters out of the public release too." |
+| 61 | "Should I add this decimal point step to the panel rule for the cash tables, with your yes also covering the updated accuracy page?" | "Yes, add it and update the accuracy page". He answered on December 28, 2026, in the session of the run. The message above the question gave the addition in these words: "in the cash tables only, a number read with no decimal mark gets its point before the last digit." It said that on one page of the December 2006 cash tables two numbers "would come out ten times too big: 13 instead of 1.3, and 3667 instead of 366.7", and that of the 47,288 cash numbers that can be read in every report held only four show no mark there, all on that page. Under "The catch" it said: "the panel would be adding a mark no reader saw, which the rule doesn't allow today." It told him that the two numbers come out right, that the page's own sums support both, that four numbers move from uncertain to agreed, one of them the 1.3, and that no other value or grade changes among the 611 unclear numbers of the reports of 2006. Of the page he approved it said: "The accuracy page you approved lists the rule's wording, so it would gain this sentence. Its scores stay the same, and no new model calls are needed." The other choice it gave was to leave the cash tables of December 2006 unpublished. |
+| 62 | "Should I let the other two models and the scan text confirm a number when Astra misreads it, so these two tables can be published?" | "Yes". He answered on December 28, 2026, in the session of the run, and said nothing else. The message above the question said that the 2006 tables of spending by department for September and of staffing and payroll for December were blocked, and that the other four were ready. It said: "three of the City's printed totals are off by $1 or $2. We publish a total like that only after confirming we read every number in it correctly. Today that takes two matching reads from one particular model, Astra, and it misread six of the numbers." It said that for all six "the other two models read the same value as our table both times, and so did the original scan text", that the session had looked at the images and all six are easy to read, and that none of Astra's readings would make the totals add up. It gave the change in these words: "a number would also count as confirmed when both reads from each of the other two models match the scan text. No published number or grade changes. The notes would still list each total that doesn't add up." The other choice it gave was to keep the check, with both tables out of the release. |
+| 63 | "Should I cut those words from the panel rule and accuracy page, and make the two rule changes and the count fix in `CLAUDE.md`, worded as above?" | "Yes". He answered on December 28, 2026, in the session of the run, and said nothing else. The message above the question said that the new decimal point sentence "says cash numbers always print one decimal. That's wrong, because four of them print three, such as 861.974." It gave the sentence without the words "whose numbers print one decimal": "In the cash tables a read with no mark for the point has it before its last digit (decision 61)." It said: "This doesn't change how the rule works, or any score, value or grade." For `CLAUDE.md` it gave the sentence that hard rule 4 gains at its end, the words that take the place of "which `gpt-6.3-astra` first checks against the page" in the standing go, and the count of saved reports, 79 from the City and two from the Wayback Machine. `CLAUDE.md` holds the two in the words that he was shown. |
 
 ### 16.1 Supplemental reports the City posts
 
@@ -8210,7 +8223,8 @@ to `claude-opus-5-5`, whose answer the panel takes. `runs.tsv` names that model 
 4. The candidates. A value is a candidate when a read gave it, or when it fits a read at every
    glyph but the ones that read left open. A sum adds no candidate and opens no glyph (hard rule
    4). So where no read leaves a glyph open, no sum changes it. In a column that prints no decimals
-   a point before three digits reads as a comma, since a scan can lose the tail of one. The second
+   a point before three digits reads as a comma, since a scan can lose the tail of one. In the cash
+   tables a read with no mark for the point has it before its last digit (decision 61). The second
    open question below asks whether the classifier's score is a read that can leave one open.
 5. The checks. Code evaluates every result that reads the cell, of any severity, with each
    candidate in its place, and looks for another report that prints the same figure. A figure is a
@@ -8314,11 +8328,15 @@ its batch, why the batch holds it, the null reading that it had when the batch w
 other report that prints its figure. Batch 1 is the 3 cells of cash. Batch 2 is 813 cells of Tables
 O-2 and O-3 of FY2008 Q2: the 794 of clause 1, 16 sure numbers that a failing sum or every other
 report contradicts, and three numbers under the floor whose only proof reads one of the 16. Batch 3
-is 50 cells of the same two tables, which the check of the sums gives (below). For each cell of a
-batch or of a later one, `before_the_panel` puts back the null reading that the list names and drops
-any other record. It also drops each acknowledgment that `datadesk panel sums` wrote for the file of
-such a cell. So a record of batch 2 moves no word that batch 1 was read beside. A cell of a batch
-that is also a score cell keeps the reads it has.
+is 50 cells of the same two tables, which the check of the sums gives (below). Batch 4 is 862 cells
+of the reports for September 30 and December 31, 2006: the 611 of clause 1 and 251 sure numbers that
+a failing sum or every other report contradicts. From batch 4 on, a sure number of a cash table in
+whose word OCR read no decimal point is drawn as one of these too, since OCR drops the point of some
+numbers (QCASH-Q21). No cell is in batch 4 for that alone: the four such numbers of 2006 are all
+under the floor. For each cell of a batch or of a later one, `before_the_panel` puts back the null
+reading that the list names and drops any other record. It also drops each acknowledgment that
+`datadesk panel sums` wrote for the file of such a cell. So a record of batch 2 moves no word that
+batch 1 was read beside. A cell of a batch that is also a score cell keeps the reads it has.
 
 The clauses leave open the order in which a batch is decided, and the plan of the second batch sets
 it. `decide_batch` in `core/panel/batch.py` calls `decide` for each decision. A sure number of the
@@ -8397,10 +8415,20 @@ Decision 58 changes the rule in two more ways, and clauses 6, 8 and 10 now hold 
   keep every byte. `DRAWN_BY` in `core/panel/rule.py` names that rule, and the tests that draw a
   list again use it.
 
+Decision 61 gives clause 4 its sentence on the decimal point of a cash number.
+
+- The step is the cash tables' own. `_CASH_COLUMNS` in `core/panel/rule.py` holds their columns, so
+  a later table that declares no count of decimals does not take it.
+- It reads each model's text, OCR's and the classifier's. A read that shows a comma in the place of
+  the point stays as it is. So do a read of one digit, two words of OCR's such as `366 7`, and a
+  number whose commas group it whole, such as 1,234.
+- When no read of the value shows the point, the reason of the record says so.
+- He approved it after the reads of batch 4 had been seen. No number of the score page moved.
+
 Table O-2 of FY2008 Q1 prints seven rows under a shade. OCR read no word in 50 of their 63 cells, and
 none of the label of six of them (`docs/plans/fy2008-q1-o2.md`). The clauses stand as they are for
-such a table, and the code around the rule does five things. The owner then left the table unpublished
-(decision 59), so the checkout holds no batch 4 and no batch 5.
+such a table, and the code around the rule does what follows. The owner then left the table
+unpublished (decision 59), so no batch of the checkout holds a cell of it.
 
 - **A cell that OCR read no word in is the rule's.** `unread_places` (section 3.2) gives it a word
   with no text, and a null reading with an empty `seen` is its record. OCR and the classifier give it
@@ -8424,6 +8452,14 @@ such a table, and the code around the rule does five things. The owner then left
   each another. `second_pass` gives each number that `unread_operands` names, less the score cells
   and the cells drawn, and each cell that those free. Batch 5 is decided as one with batch 4, as
   batch 3 is with batch 2.
+- **In a piece with no check, the blind reads stand for it** (`BlindReads` in
+  `core/panel/sums.py`). An operand counts as held when both reads of `gpt-6.3-astra` give the value
+  that the edition holds. Where that model misreads one, it counts when both reads of each of the
+  other two models and what OCR read all give that value (decision 62). No read that counts leaves a
+  glyph open. A sum that reads no cell with a panel record is the City's own when every operand
+  counts, and holds its edition when one does not. The reason of its acknowledgment names each
+  operand that `gpt-6.3-astra` misread. The check still decides for the report of batches 2 and 3,
+  whatever a blind read of its cells gives.
 - **An acknowledgment that no longer fits is left out before a sum is judged.** `unfit` names each
   one that the gate lists as unused or mismatched, or that `refused_acknowledgment` stops. A person's
   record stands while its sum reads the numbers that it was written on and none of them is

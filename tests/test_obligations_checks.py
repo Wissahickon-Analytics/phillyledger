@@ -241,7 +241,8 @@ def test_the_scans_of_table_o2_pass_with_their_acknowledgments_but_fy2008_q1() -
     }
     assert [end for end, result in each.items() if not result.gate.passed] == ["2007-09-30"]
     files = {file.stem for file in repo().acks if file.dataset == DATASET} - TEXT_STEMS
-    assert files == {f"qcmr_{end.replace('-', '_')}" for end in SCAN_ACKNOWLEDGED}
+    of_2006 = "qcmr_2006_09_30"  # tests/test_panel_sums.py holds it.
+    assert files == {f"qcmr_{end.replace('-', '_')}" for end in SCAN_ACKNOWLEDGED} | {of_2006}
 
 
 def test_the_two_gates_of_table_o2_of_fy2008_print_what_they_printed() -> None:

@@ -24,7 +24,11 @@ from packages.datadesk.tests.fixtures.o3 import SCAN_RUNS as O3_SCAN_RUNS
 from packages.datadesk.tests.fixtures.p1 import ALL_RUNS
 from packages.datadesk.tests.fixtures.scans import RUNS as SCANS
 from pyarrow import BufferReader
-from tests.test_fy2007_pages import SEPTEMBER, checked_fy2007
+from tests.test_fy2007_pages import (
+    PAGES,
+    checked_fy2007,
+    read_as_the_run_does,
+)
 from tests.test_held_reports import EVERY as HELD_SPAN
 from tests.test_held_reports import held_o3_scans, held_reports
 from tests.test_obligations_checks import parsed_document as o2_document
@@ -1485,20 +1489,22 @@ def subtotal_problems(
 
 
 O3_FIXTURES = frozenset(run.edition for run in (*O3_RUNS, *O3_SCAN_RUNS, O3_HELD_SCAN_RUN))
+O3_COMPARED = O3_FIXTURES | PAGES.keys()
 DATASETS = frozenset(DATASET_OF.values())
+FY2007_Q3 = "qcmr:2007-03-31:none"
 FY2008_Q1, FY2008_Q2 = "qcmr:2007-09-30:none", "qcmr:2007-12-31:none"
 BLOCKED = frozenset({(OBLIGATIONS, FY2008_Q1)})
 
 
 def in_fixtures(key: Key) -> bool:
-    return key[0] != PERSONAL_SERVICES or key[1] in O3_FIXTURES
+    return key[0] != PERSONAL_SERVICES or key[1] in O3_COMPARED
 
 
 def touches_fixtures(rule: RuleLine) -> bool:
     return (
         rule.table != PERSONAL_SERVICES
         or rule.editions is None
-        or bool(rule.editions & O3_FIXTURES)
+        or bool(rule.editions & O3_COMPARED)
     )
 
 
@@ -1522,6 +1528,8 @@ SCAN_EDITIONS = frozenset(run.edition for run in SCANS)
 
 
 def document_of(table: str, edition: str) -> ParsedDocument:
+    if edition in PAGES:
+        return read_as_the_run_does(edition, table)
     if table in CASH:
         scan = edition in SCAN_EDITIONS
         return cash_scan(edition, table) if scan else cash_document(edition, table)
@@ -1554,6 +1562,18 @@ def gated(documents: Sequence[ParsedDocument]) -> tuple[CheckedEdition, ...]:
 @cache
 def fixture_checked() -> tuple[CheckedEdition, ...]:
     return gated(fixture_documents())
+
+
+def checked_of_2006(dataset: str) -> tuple[CheckedEdition, ...]:
+    return tuple(
+        each
+        for each in checked_fy2007()
+        if each.dataset == dataset and each.version.edition.id() in PAGES
+    )
+
+
+def documents_of(checked: Iterable[CheckedEdition]) -> tuple[ParsedDocument, ...]:
+    return tuple(document for each in checked for document in each.parsed)
 
 
 def edition_rows(
@@ -1710,9 +1730,9 @@ class Sides:
 
 @cache
 def fixture_sides() -> Sides:
-    documents = fixture_documents()
-    checked = fixture_checked()
-    parsed = parsed_side(documents, notes())
+    of_2006 = [each for dataset in sorted(DATASETS) for each in checked_of_2006(dataset)]
+    checked = (*fixture_checked(), *of_2006)
+    parsed = parsed_side((*fixture_documents(), *documents_of(of_2006)), notes())
     released = released_side(released_rows(checked))
     return Sides(
         {key: cell for key, cell in old_side().items() if in_fixtures(key)},
@@ -1741,7 +1761,7 @@ def test_every_cell_of_the_three_tables_matches_the_old_release() -> None:
         sides.blocked,
         fixture_lines(),
         fixture_rules(),
-        coverage(O3_FIXTURES),
+        coverage(O3_COMPARED),
     )
     assert sides.blocked == BLOCKED
 
@@ -1758,7 +1778,7 @@ def problems_of(parsed: Cells, rules: Sequence[RuleLine] | None = None) -> tuple
 
 def region_of(rules: Sequence[RuleLine]) -> list[str]:
     sides = fixture_sides()
-    return region_problems(rules, sides.old, sides.parsed, coverage(O3_FIXTURES))
+    return region_problems(rules, sides.old, sides.parsed, coverage(O3_COMPARED))
 
 
 def changed(rule_id: str, **fields: Any) -> list[RuleLine]:
@@ -1893,7 +1913,7 @@ def test_p1_fails_on_a_legacy_subtotal_that_is_not_its_sum() -> None:
     moved = replace(sides.parsed[key], number=Decimal("51.5"), text="51.5")
     parsed = sides.parsed | {key: moved}
     rules = fixture_rules()
-    assert region_problems(rules, sides.old, parsed, coverage(O3_FIXTURES)) == [
+    assert region_problems(rules, sides.old, parsed, coverage(O3_COMPARED)) == [
         "qcmr_cash_expense-subtotal-filed-below: qcmr:2008-03-31:none vouchers_payable is not "
         "the sum of [Decimal('51.6'), Decimal('0.3')]"
     ]
@@ -1917,7 +1937,7 @@ def test_p1_fails_on_an_ours_lacks_rule_once_a_gate_of_fy2007_passes(
     assert region_of(fixture_rules()) == []
     passing = [
         replace(each, gate=Gate((), (), (), (), (), (), ()))
-        if (each.dataset, each.version.edition.id()) == ("qcmr_cash", SEPTEMBER)
+        if (each.dataset, each.version.edition.id()) == ("qcmr_cash", FY2007_Q3)
         else each
         for each in checked_fy2007()
     ]
@@ -1975,7 +1995,7 @@ def test_p1_fails_on_a_prior_year_actual_dated_as_the_old_release_dates_it() -> 
     filed = {**sides.parsed, police: replace(sides.parsed[police], period="FY2017")}
     compared = compare(sides.old, filed, read, fixture_rules())
     assert compared.problems == ()
-    covered = coverage(O3_FIXTURES)
+    covered = coverage(O3_COMPARED)
     assert unclaimed_prior_years(sides.old, filed, compared, fixture_rules(), covered) == {police}
 
 
@@ -2456,8 +2476,9 @@ def held_o3_checked() -> tuple[CheckedEdition, ...]:
 
 @pytest.mark.enable_socket
 def test_every_held_edition_of_table_o3_matches_the_old_release() -> None:
-    documents = held_o3()
-    checked = held_o3_checked()
+    of_2006 = checked_of_2006(PERSONAL_SERVICES)
+    documents = (*held_o3(), *documents_of(of_2006))
+    checked = (*held_o3_checked(), *of_2006)
     blocked = blocked_of(checked)
     every = frozenset(version.edition.id() for version in versions().values())
     parsed = parsed_side(documents, notes())

@@ -16,7 +16,7 @@ from checkedtables.checks.engine import Operand, Outcome, Result
 from checkedtables.table import Severity
 from datadesk.core.checks.run import CheckedEdition, cells_read, uncertain_cells
 from datadesk.core.panel.cells import PANEL_READINGS, BatchCell, scanned_cells
-from datadesk.core.panel.reads import MODELS, Batch, Call, CellName
+from datadesk.core.panel.reads import MODELS, Batch, Call, CellName, Reader
 from datadesk.core.panel.rule import named
 from datadesk.core.panel.score import markdown_table
 from datadesk.core.panel.sums import CitysOwn, Holds, OpenSum, ReadsUncertain, SumCheck
@@ -27,6 +27,12 @@ _OF_THE_SUMS = (
     " more read, by one model, of each number of these sums that had no record, and it changed no"
     " value. Held is what the edition gave for the number then. The panel has read each number that"
     " the check read otherwise, and the panel rule alone can change one."
+)
+_WITH_NO_CHECK = (
+    f"{_RESIDUAL} No model checked these sums beside the values that they held. `datadesk panel"
+    " sums` takes one as the City's own only when it reads no cell with a panel record and both"
+    f" blind reads of `{MODELS[Reader.ASTRA]}` gave each of its numbers as held, or both of each of"
+    " the other two models and OCR did."
 )
 
 
@@ -257,7 +263,7 @@ def _sections(
         gate += f" Its open findings: {_joined(sorted({f'`{each.code}`' for each in findings}))}."
     cell = ("Row", "Column", "Page", "Value")
     header = ("Check", "Row", "Column", "Page", "Residual", "What the check read", "What was done")
-    told = _OF_THE_SUMS if asked else f"{_RESIDUAL} No model checked these sums."
+    told = _OF_THE_SUMS if asked else _WITH_NO_CHECK
     no_value = ["### The cells with no value", markdown_table(cell[:3], blank)] if blank else []
     return [
         f"## {' of '.join(_edition(own.checked))}",

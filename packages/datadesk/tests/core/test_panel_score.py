@@ -236,13 +236,13 @@ MADE_UP = [
     one(Half.SCORE, "23.6", ["23.8"], seen="23.6", votes="2:9|3:9|8:5,6:4", place=12),
     one(
         Half.SCORE,
-        "56",
-        ("56", "58", "5[68]", "56", "blank", "55"),
-        seen="56",
+        "5.6",
+        ("5.6", "5.8", "5.[68]", "5.6", "blank", "5.5"),
+        seen="5.6",
         votes="5:9|6:9",
         place=13,
     ),
-    one(Half.SCORE, "56", ("50", "50", "50", "[03]6", "50", "50"), seen="5B", place=14),
+    one(Half.SCORE, "5.6", ("5.0", "5.0", "5.0", "[03].6", "5.0", "5.0"), seen="5.B", place=14),
     one(Half.SCORE, "7", NOTHING, seen="1", votes="1:6,7:3", place=15),
     one(Half.SCORE, "7", NOTHING, place=16),
 ]
@@ -425,7 +425,7 @@ def test_the_page_lists_a_wrong_value_that_every_model_gave_with_the_votes() -> 
     told = {place: [each.strip() for each in line.split("|")] for place, line in listed.items()}
     assert {place: cells[-6:-1] for place, cells in told.items()} == {
         "l12": ["23.6", "23.8", "6 of 6", "2:9 3:9 8:5,6:4", "23.6"],
-        "l14": ["56", "50", "5 of 6", "none", "5B"],
+        "l14": ["5.6", "5.0", "5 of 6", "none", "5.B"],
     }
 
 
@@ -462,9 +462,9 @@ def test_the_page_lists_each_signed_cell_that_the_rule_reads_otherwise() -> None
     box = Box(11, 0, 12, 1)
     others = (
         ReviewedReading("asked", SHA, CASH, 71, box, source, "23.8", "23.6", asked),
-        ReviewedReading("built", SHA, CASH, 71, Box(13, 0, 14, 1), source, "56", "56", "a build"),
+        ReviewedReading("built", SHA, CASH, 71, Box(13, 0, 14, 1), source, "5.6", "5.6", "a build"),
     )
-    readings = (signed(12, "23.6"), signed(13, "56", page=72), *others)
+    readings = (signed(12, "23.6"), signed(13, "5.6", page=72), *others)
     page = page_of(records=RepoRecords((RecordsFile("f", (), (), (), readings),)))
     lines = lines_of(page, "What the design left open")
     assert "The owner signed 3 cells" in " ".join(lines)
@@ -543,21 +543,21 @@ def test_the_page_counts_the_uncertain_cells_that_turn_on_the_digits_of_the_firs
     batch = [
         score_decision(between(texts[0], *texts), setting)
         for texts in [
-            *(("3.8", "3.6"), ("26.1", "28.1"), ("5", "6"), ("6", "8", "5"), ("66", "88")),
-            *(("6", "68"), ("3.6", "396"), ("7",)),
+            *(("3.8", "3.6"), ("26.1", "28.1"), ("5", "6"), ("6", "8", "5"), ("6.6", "8.8")),
+            *(("6", "6.8"), ("3.6", "39.6"), ("7",)),
         ]
     ]
     page = page_of(
         batch,
         extra=[
             between("6", "6", "8"),
-            between("66", "68", "66"),
-            between("68", "68", "66"),
+            between("6.6", "6.8", "6.6"),
+            between("6.8", "6.8", "6.6"),
             between("5", "5", "6"),
             between("6", "6", "8", "5"),
-            between("66", "66", "88"),
-            between("6", "6", "68"),
-            between("3.6", "3.6", "396"),
+            between("6.6", "6.6", "8.8"),
+            between("6", "6", "6.8"),
+            between("3.6", "3.6", "39.6"),
             between("6", "6", "8", half=Half.SET),
         ],
     )
