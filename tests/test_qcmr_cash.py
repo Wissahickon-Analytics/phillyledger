@@ -1308,6 +1308,21 @@ def test_june_2007_cash_is_actual_through_may() -> None:
     june = [(table, key, kind, end) for table, key, column, kind, end in cells if column == "m12"]
     actual = [(table, key, end) for table, key, kind, end in june if kind is Kind.ACTUAL]
     assert actual == [(LIFECYCLE, str(OPENING), may)]
+    # Page 71 prints 16 lines of receipts, 15 of disbursements and 4 of the balance, and page 72
+    # prints 10 of equity.
+    year_end = date(2007, 6, 30)
+    assert Counter((table, kind, end) for table, _, kind, end in june) == {
+        (REVENUE, Kind.PROJECTION, year_end): 16,
+        (EXPENSE, Kind.PROJECTION, year_end): 15,
+        (LIFECYCLE, Kind.ACTUAL, may): 1,
+        (LIFECYCLE, Kind.PROJECTION, year_end): 3,
+        (BALANCES, Kind.PROJECTION, year_end): 10,
+    }
+    stated = {
+        month: {(table, key) for table, key, column, *_ in cells if column == month}
+        for month in MONTHS
+    }
+    assert all(rows == stated["m12"] for rows in stated.values())
     unexplained = without_cutoffs()
     for table in TABLES:
         doc = document_of_fy2007(JUNE_2007, table)
