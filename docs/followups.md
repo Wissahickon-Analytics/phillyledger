@@ -1482,3 +1482,34 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     file with other line ends, and a page that loses that list. The fixtures lack some reports of
     those four figures. The whole figures file is held by the held test of the figures, and the whole
     page by `test_the_batch_page_is_rebuilt_from_the_read_files`, each past `page_command` itself.
+- **What the review of the two reports of 2006 leaves** (December 28, 2026, pull requests 133 and
+  134, `docs/plans/fy2007.md`). Codex's review of pull request 134 found the first three, and the
+  builds found the others.
+  - `blind_reads` in `core/panel/sums.py` finds the reads of a model by the reader that `runs.tsv`
+    names, and never looks at the model on the same line. So an acknowledgment would credit
+    `gpt-6.3-astra` with a read that the file gives to another model. The committed files agree, and
+    `test_runs_names_the_model_and_the_prompt_of_each_read` pins the model of each call.
+  - When a call of Astra is missing, `datadesk panel sums` rightly holds the sum, but its line says
+    that neither Astra's two reads nor those of the other two models and OCR give the number as
+    held. In a run without one call the other five reads did give it. The line should name the
+    missing call.
+  - `docs/evidence/panel/batch_4.md` says that the rule picked a value for every cell of the batch
+    and graded it. It graded 611 of the 865, and the other 254 keep what the scan gave, as the
+    page's own table shows. `batch_2.md`, which the owner reads, has the same sentence, and there 45
+    of the 863 cells keep the scan's number. The sentence is in `core/panel/page.py`, so a fix
+    prints both pages again.
+  - The two reports of 2006 print some adopted positions of Table O-3 differently. The whole General
+    Fund has 23,776 in September and 23,768 in December, and the five departments that differ add up
+    to the 8. `docs/evidence/panel/other_figures.tsv` lists each figure. No released row changes.
+  - Four actuals of FY2006 stand alone in the report for September 30, 2006, all of them positions
+    in Table O-3. The Mayor's Office of Community Empowerment and Opportunity has 0 where the other
+    reports print 21, Streets' Sanitation 1,272 for 1,263, the Capital Program Office 13 for 14 and
+    the whole General Fund 22,819 for 22,832. The three differences by department add up to the 13
+    of the total, so they are likely the City's own later correction and no misreading. No released
+    row changes.
+  - `test_fy2007_changes_no_other_records_file` pins every records file but those of the four FY2007
+    reports, as they were at `5979db7`. It has to go once piece 5b lands, or the next change of
+    another records file fails it.
+  - The notes on the failing sums of 2006 are written by hand in `catalog.toml`, and
+    `test_notes_name_each_sum_of_2006_that_fails` holds them to the checks. A release could write
+    them itself, as it does for a sum that reads an `uncertain` number.
