@@ -2380,6 +2380,8 @@ thresholds and the numbered clauses of section 16.6 are as they were.
      shows the point.
      `datadesk panel score` printed `scores.md` again on December 28, 2026, and a diff of the whole
      page shows the new text of clause 4 and no other change. `approval.tsv` names the new page.
+     Decision 63 then cut "whose numbers print one decimal" from the sentence, since those few cells
+     print three. The command printed the page once more that day, with that change alone.
      Sections 2.1, 8.4, 13 and 16.6.
 
 236. **P1 compares the two reports of 2006 with the old release, and every cash number is the old

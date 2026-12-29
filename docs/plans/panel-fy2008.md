@@ -135,10 +135,10 @@ mends. So this plan cuts by report.
    wrote for the file of such a cell. The clear words, the known digits and the classifier's votes
    of a batch are drawn from that checkout. They bar the rule's cells there, the score cells and the
    batch's own cells. So the 603 lines of `ink.tsv`, the draw of the score cells and
-   `docs/evidence/panel/scores.md` keep their bytes, whatever a batch holds. Decisions 58 and 61
-   alone changed the page, each with a yes of its own. Batch 2 numbers its calls from 33, so no call
-   of the first 192 is drawn again. A cell that the panel has read keeps those reads, by its key,
-   and is in no new call.
+   `docs/evidence/panel/scores.md` keep their bytes, whatever a batch holds. Decisions 58, 61 and
+   63 alone changed the page, each with a yes of its own. Batch 2 numbers its calls from 33, so no
+   call of the first 192 is drawn again. A cell that the panel has read keeps those reads, by its
+   key, and is in no new call.
 3. **The 16 sure numbers.** A number that the scan read at 95 or more and that has no record is
    `doubted` when a `BLOCK` sum fails with it and reads no cell of the rule, or when another report
    prints the figure in sure words and none prints it the same. The panel reads each one blind

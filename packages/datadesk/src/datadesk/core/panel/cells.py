@@ -169,8 +169,8 @@ class BatchKind(StrEnum):
         A sure number with no record that something else on paper contradicts: a ``BLOCK`` sum that
         fails with it and reads no rule cell, or another report, when one prints the figure in sure
         words and none prints it the same. From the fourth batch on, a sure number of a cash table
-        in whose word OCR read no decimal point is one too. A cash table prints one decimal
-        (QCASH-Q20), and OCR drops the point of some numbers (QCASH-Q21).
+        in whose word OCR read no decimal point is one too, since OCR drops the point of some
+        numbers (QCASH-Q21).
         In the third batch it is a number that the check of the sums reads otherwise, or one that
         `is_told_of` names.
     FREED

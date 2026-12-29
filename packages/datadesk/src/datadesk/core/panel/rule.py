@@ -254,11 +254,11 @@ def candidates(reads: Mapping[Source, Read], column: ColumnSpec) -> tuple[Candid
     A value is a candidate when a read gives it, or when it fits a read at every glyph but the
     ones that read leaves open, and it reads as one number of the column. In a column that prints
     no decimals a point before three digits reads as the comma, since a scan can lose the tail of
-    one. In a column of the cash tables, which print one decimal (QCASH-Q20), a read with no mark
-    for the point has it before its last digit (decision 61), so 3667 reads as 366.7. A read that
-    shows a comma there, a read of one digit and two words of OCR's stay as they are, and so does
-    one whose commas group its whole number, as 1,234. The function is given no check result, so no
-    sum can add a candidate or open a glyph.
+    one. In a column of the cash tables a read with no mark for the point has it before its last
+    digit (decision 61), so 3667 reads as 366.7. A read that shows a comma there, a read of one
+    digit and two words of OCR's stay as they are, and so does one whose commas group its whole
+    number, as 1,234. The function is given no check result, so no sum can add a candidate or open
+    a glyph.
     """
     allowed = {source: _values(read, column) for source, read in reads.items()}
     closed = {

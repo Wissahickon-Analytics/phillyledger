@@ -318,9 +318,8 @@ As it stands:
 >    glyph but the ones that read left open. A sum adds no candidate and opens no glyph (hard rule
 >    4). So where no read leaves a glyph open, no sum changes it. In a column that prints no decimals
 >    a point before three digits reads as a comma, since a scan can lose the tail of one. In the cash
->    tables, whose numbers print one decimal, a read with no mark for the point has it before its last
->    digit (decision 61). The second open question below asks whether the classifier's score is a read
->    that can leave one open.
+>    tables a read with no mark for the point has it before its last digit (decision 61). The second
+>    open question below asks whether the classifier's score is a read that can leave one open.
 
 ### Clause 5
 

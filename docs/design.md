@@ -8224,9 +8224,8 @@ to `claude-opus-5-5`, whose answer the panel takes. `runs.tsv` names that model 
    glyph but the ones that read left open. A sum adds no candidate and opens no glyph (hard rule
    4). So where no read leaves a glyph open, no sum changes it. In a column that prints no decimals
    a point before three digits reads as a comma, since a scan can lose the tail of one. In the cash
-   tables, whose numbers print one decimal, a read with no mark for the point has it before its last
-   digit (decision 61). The second open question below asks whether the classifier's score is a read
-   that can leave one open.
+   tables a read with no mark for the point has it before its last digit (decision 61). The second
+   open question below asks whether the classifier's score is a read that can leave one open.
 5. The checks. Code evaluates every result that reads the cell, of any severity, with each
    candidate in its place, and looks for another report that prints the same figure. A figure is a
    table, a row key and the fixed subject of section 6.4, so a cell with no value is matched the
@@ -8332,13 +8331,12 @@ report contradicts, and three numbers under the floor whose only proof reads one
 is 50 cells of the same two tables, which the check of the sums gives (below). Batch 4 is 862 cells
 of the reports for September 30 and December 31, 2006: the 611 of clause 1 and 251 sure numbers that
 a failing sum or every other report contradicts. From batch 4 on, a sure number of a cash table in
-whose word OCR read no decimal point is drawn as one of these too, since a cash table prints one
-decimal (QCASH-Q20) and OCR drops the point of some numbers (QCASH-Q21). No cell is in batch 4 for
-that alone: the four such numbers of 2006 are all under the floor. For each cell of a batch or of a
-later one, `before_the_panel` puts back the null reading that the list names and drops any other
-record. It also drops each acknowledgment that `datadesk panel sums` wrote for the file of such a
-cell. So a record of batch 2 moves no word that batch 1 was read beside. A cell of a batch that is
-also a score cell keeps the reads it has.
+whose word OCR read no decimal point is drawn as one of these too, since OCR drops the point of some
+numbers (QCASH-Q21). No cell is in batch 4 for that alone: the four such numbers of 2006 are all
+under the floor. For each cell of a batch or of a later one, `before_the_panel` puts back the null
+reading that the list names and drops any other record. It also drops each acknowledgment that
+`datadesk panel sums` wrote for the file of such a cell. So a record of batch 2 moves no word that
+batch 1 was read beside. A cell of a batch that is also a score cell keeps the reads it has.
 
 The clauses leave open the order in which a batch is decided, and the plan of the second batch sets
 it. `decide_batch` in `core/panel/batch.py` calls `decide` for each decision. A sure number of the
