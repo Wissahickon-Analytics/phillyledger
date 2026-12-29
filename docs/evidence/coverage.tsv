@@ -268,6 +268,7 @@ QCASH-Q58	DATA:ReviewedReading	ReviewedReading readings or unreadable acceptance
 QCASH-Q60	DATA:ReviewedReading	Each corrected cell is a reading keyed by box and seen text; the count is whatever review finds.
 QCASH-Q61	datadesk.core.watch.plan_watch	Expected editions come from the catalog; differences are gaps.
 QCASH-Q62	datadesk.core.tables.qcmr_cash.parse_revenue	_TITLE_YEAR reads the year after FY or after GENERAL FUND. A title of another year, or of none, is a BLOCK heading_mismatch.
+QCASH-Q63	DATA:EditionNote	A CUTOFF note of each cash table moves actual_through to May, so June's flows are projected.
 QOBL-Q01	checkedtables.pages.find_runs	Header band predicate "TABLE O-2" or "TABLE O-3", exact code.
 QOBL-Q02	checkedtables.text.normalize_space	NBSP collapses before band matching.
 QOBL-Q03	checkedtables.pages.only_run	Every run is returned; the contents page is outside the header band, and two runs are a finding.
@@ -347,6 +348,7 @@ QPOS-Q36	DATA:MeasureSpec	MeasureSpec basis POINT for counts.
 QPOS-Q37	DATA:RowSchema	The subtotal RowDef declares the one form "{name} - Total", and the name comes from the registry. normalize_label drops the hyphen, so the form also matches "{name} Total".
 QPOS-Q38	DATA:GlyphNames	datadesk glyphs names each code from the same glyph of the March and June 2026 reports (datadesk.core.glyphs.propose_names), and the reader reads the file through those records. A code with no name stays (cid:N), which lexes as Unreadable font_code.
 QPOS-Q39	checkedtables.pipeline.cut_pages	No page prints the captions of p1_ten_columns, so the table stops on no_grid_page and releases no row.
+QPOS-Q40	DATA:RowSchema	The two rows have until = 2007-06-30 and the Board of Ethics since = 2007-07-01, so a report that breaks either stops on unknown_row or missing_row.
 RTT-Q01	DATA:SourceCatalog	Listing URL pattern per year with the 2015 slug exception.
 RTT-Q02	datadesk.core.listings.parse_listing	Links kept only when title plus filename name the tax.
 RTT-Q03	datadesk.core.listings.parse_listing	Title is the witness; filename never decides.

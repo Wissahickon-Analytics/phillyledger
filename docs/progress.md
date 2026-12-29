@@ -970,8 +970,7 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   their two findings, and `core/parse_plan.py` 137 (215, from 118).
 - **The files and the forms of the FY2007 reports** (December 27, 2026, `fy2007/b-pages`,
   `docs/plans/fy2007.md`). The index holds 99 files, so `datadesk check` prints 339 gates. The 36
-  envelopes of the two reports of 2006 are archived and paid for. Those of 2007 are not, and their
-  records declare no page.
+  envelopes of the two reports of 2006 are archived and paid for.
 - **The tables of the two reports of 2006** (December 28, 2026, `fy2007/c-reads`,
   `docs/plans/fy2007.md`). The gates of the cash tables, Table O-2 and Table O-3 of both pass, so
   328 of the 339 do. Those that stop are Table O-2 of FY2008 Q1, Table P-1 of both reports of 2006
@@ -997,3 +996,16 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   - The next edition goes in `RUNS` of each module of `tests/fixtures/`. `RUNS_TO_FY2026` there, and
     `EDITIONS_TO_FY2026` in `tests/test_positions_checks.py`, are the editions that the pinned
     release files and the comparisons with the old release hold, and they stay as they are.
+- **The pages and the forms of the two reports of 2007** (December 29, 2026, `fy2007-q34/a-pages`,
+  `docs/plans/fy2007.md`). Their 36 envelopes are archived and paid for, so `datadesk ocr` lists no
+  page. Each of the eight dataset editions parses and none passes, so 332 of the 343 gates still do.
+  What the pull request that reads the cells needs to know:
+  - Batch 6 is the first batch whose checkout holds the two reports (`_ARCHIVED_FROM` in
+    `core/panel/cells.py`). Drawn as batch 4 was, it holds 2,340 cells of the rule, 877 of March 31
+    and 1,463 of June 30, and 167 sure numbers that a failing sum or every other report contradicts.
+  - Of the 459 numbers of cash page 71 of March 31, 2007, 68 show no decimal point in OCR's text,
+    and 46 of the 68 read as amounts, such as `1519`, `650` and `4454`. Page 72 has 1 of 120. In the
+    report of June 30, 2007 it is 23 of 454 and 2 of 120.
+  - A pen circles cells of June's column on page 71 of March 31, 2007. OCR read `13,6` in
+    Other Governments-PICA, which is an `unreadable_cell`, `214` in Interfund Transfers and `204.4`
+    in Total Current Revenue.
