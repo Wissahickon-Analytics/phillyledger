@@ -116,7 +116,7 @@ from datadesk.shell.settings import MissingSettings, load_settings
 PANEL = REPO / PANEL_PATH
 FY2008 = ("qcmr:2007-09-30:none", "qcmr:2007-12-31:none")
 EARLIER_LINES = {
-    "approval.tsv": "f7cbb4779a5ddfaef3f35676e420cbe6a861e9b4d334de75260db1f54d1dba39",
+    "approval.tsv": "30aa6a3edc9c8e7274a9f7c9dcd4acb25c70f338a83e4afdd6b84023b5ef96ef",
     "batch_2.md": "17a1e69a03df95136155fdf45d581e5bea316f3ee6186fb44c3591652efbd741",
     "batch_cells.tsv": "7c29425bff59de2ea4e11fe7f36dd2e212d78e2806495c588ddf83b8dcaa8bd0",
     "clauses_before.md": "c5aacab2314f1b0b5a3808e64b2cd15dff50d9153a0a858f450584d654058b09",
@@ -128,7 +128,7 @@ EARLIER_LINES = {
     "reads/opus.tsv": "869a3062c37816a1cab870259f5635b8cf1694e8248882c3b81c8933ed076c51",
     "reads/sol.tsv": "5c39f10d1f8a12fd403165f461de5ee13a76814ecd33aaa341c680351a5e785f",
     "runs.tsv": "2a70a11fd29252eee53a28e0f401e504204151a2e1aeaf0cebe382bf2e2318a0",
-    "scores.md": "6a9e3000a3c16cd728c5dfa0bb816bbe3629ca27db652ad8c087f06218d808ff",
+    "scores.md": "c245e082d8249b290b5031c56f7bfc082fd77873360ac71dbb44beca4931be93",
     "score_cells.tsv": "8f014d7849a99053548fb8cb4417a46511e1bd1e74189246b9e0a5ab2930d46e",
     "sum_check_prompt.md": "04d98cac1efd6768e6b10f2026bfacbade2fde955a9e00ddb89519f1fd096b32",
     "sum_checks.tsv": "0f91f828c99930538be482885821ba6148f821164ff749c0859642894c31528d",

@@ -450,7 +450,7 @@ class Decided:
     ranked : tuple[Weighed, ...]
         The cell's value, then the other candidates in the order that ranks an uncertain cell. The
         value of an uncertain cell ranks first too, unless its reads agree on it and only the
-        classifier's consent is missing.
+        classifier's consent is missing, or the cell starts from it (`start_from_reads`).
     """
 
     cell: PanelCell
@@ -568,6 +568,26 @@ def decide(
     else:
         grade, first = Grade.UNCERTAIN, ranked[0]
     return Decided(cell, reads, grade, (first, *(each for each in ranked if each is not first)))
+
+
+def start_from_reads(decision: Decided) -> Decided | None:
+    """Return the decision as `UNCERTAIN` at the value that every model read of the cell gives.
+
+    A cell that the rounds of a batch leave unsettled starts there, before the classifier's votes
+    rank its candidates (clause 6 of section 16.6, decision 67). The candidates and their evidence
+    stay, and the others keep their order.
+
+    Returns
+    -------
+    Decided or None
+        None when the reads give more than one value, or when one gives none or leaves a glyph open.
+    """
+    every = frozenset(decision.reads.models)
+    for each in decision.ranked:
+        if every <= each.candidate.given:
+            others = (other for other in decision.ranked if other is not each)
+            return replace(decision, grade=Grade.UNCERTAIN, ranked=(each, *others))
+    return None
 
 
 def _has_consent(value: Decimal, cell: PanelCell, reads: CellReads, thresholds: Thresholds) -> bool:

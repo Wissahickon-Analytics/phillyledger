@@ -2610,6 +2610,19 @@ The plan is `docs/plans/fy2007.md`, piece 5b of `docs/queue.md`.
      2006 now name the budget check too, and their files still hold the old text. Sections 4.2 and
      16.6.
 
+263. **A cell that the rounds leave starts from the value that its six model reads give** (decision
+     67). Clause 6 of section 16.6 gains one sentence. Before it, the cells left were decided one at a
+     time, and one whose value failed a sum beside a number that was still wrong went to the
+     classifier's votes, though all six reads agreed on it. In the cash table of March 31, 2007 a row
+     with 1,742,832 combinations then still failed, past the bound, so the table got no record.
+     `_starts` in `core/panel/batch.py` now gives each such cell the value of its reads as
+     `uncertain`, all at once, and the rounds run again
+     (`test_a_cell_left_by_the_rounds_starts_from_the_value_of_all_six_reads_before_any_guess`,
+     `test_every_step_is_decide_s_on_the_records_before_it`). No row of batch 6 is past the bound.
+     `datadesk panel score` printed `scores.md` again on December 29, 2026, and a diff of the whole
+     page shows the new text of clause 6 and no other change. `approval.tsv` names the new page.
+     Section 16.6.
+
 ### The proposed corrections, and the null readings that name a number
 
 Pull requests 112 and 113 propose 51 values. Each of the 51 cells held a null reading at

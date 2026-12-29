@@ -8356,12 +8356,14 @@ to `claude-opus-5-5`, whose answer the panel takes. `runs.tsv` names that model 
      print it for the same figure, or every read that they ask gave it with no glyph left open and
      the classifier's best digits give the same value.
    - `uncertain`: any other cell. Where the reads agree on a value and only the classifier's does
-     not, the cell keeps the value that the reads agree on. The value of any other is the candidate
-     that the rule ranks first: by the count of results that pass with it, then of other reports
-     that print it, then of the classifier's votes for its digits, then of model reads that give it
-     or fit it at every glyph but the open ones. A tie on all four goes to the value that OCR read,
-     and then to the lesser number, so the same read files always give the same value. The release
-     lists the other candidates beside it.
+     not, the cell keeps the value that the reads agree on. A cell that is still unsettled starts
+     from the value that all six model reads give, when they agree, before the classifier's votes
+     rank its candidates (decision 67). The value of any other is the candidate that the rule ranks
+     first: by the count of results that pass with it, then of other reports that print it, then of
+     the classifier's votes for its digits, then of model reads that give it or fit it at every glyph
+     but the open ones. A tie on all four goes to the value that OCR read, and then to the lesser
+     number, so the same read files always give the same value. The release lists the other
+     candidates beside it.
 
    A sum with a tolerance passes with each value near the printed one. So it proves a value against
    the other candidates alone, and it can pass with a neighbour that no read allows. A result that
@@ -8460,9 +8462,12 @@ it. `decide_batch` in `core/panel/batch.py` calls `decide` for each decision. A 
 batch first goes blank when a read allows a value that mends what contradicts it, or when no model
 reads the scan's number. Any other keeps the scan's reading and takes no record. Rounds then decide
 every cell that has no record, and each `proven` or `agreed` cell takes its record, until a round
-settles none. The cells left are decided one at a time, each on the records before it. Last, each
-cell that a failing result reads and each `proven` cell whose proof no longer stands is decided
-again, until a pass changes nothing. So at the end of a batch no settled cell sits in a failing result.
+settles none. Each cell left whose six model reads give one value, with no glyph open, then takes
+that value as `uncertain`, all of them at once, and the rounds run again (decision 67). The cells
+still left are decided one at a time, each on the records before it. Last, each cell that a failing
+result reads and each `proven` cell whose proof no longer stands is decided again, until a pass
+changes nothing. So a sum may still give a cell that started this way another value, and at the end
+of a batch no settled cell sits in a failing result.
 
 A `BLOCK` sum that still fails is checked once (`core/panel/sums.py`). `gpt-6.3-astra` sees each
 operand that has no record, with the value that the edition holds beside it. That is no blind read,
