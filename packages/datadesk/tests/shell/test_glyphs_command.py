@@ -1,3 +1,4 @@
+from dataclasses import replace
 from hashlib import sha256
 from pathlib import Path
 
@@ -17,7 +18,7 @@ from packages.datadesk.tests.shell.pdfs import (
 from checkedtables.refs import Sha256
 from datadesk.core.domain import ArchiveIndex
 from datadesk.core.fetch import pdf_key
-from datadesk.core.glyphs import Unnamed, WhyUnnamed
+from datadesk.core.glyphs import CodedFont, Unnamed, WhyUnnamed, propose_names
 from datadesk.core.records import GlyphNames, RecordsFile, RepoRecords
 from datadesk.shell import cli
 from datadesk.shell.adapters.pdf_pdfplumber import PdfPlumberReader
@@ -32,6 +33,9 @@ ENVIRON = {
     "DATADESK_R2_SECRET_ACCESS_KEY": "secret-key-PLANTED",
     "DATADESK_R2_ARCHIVE_BUCKET": "archive",
 }
+
+STEM = "qcmr_2026_09_30"
+RECORDS = f"packages/datadesk/src/datadesk/data/records/qcmr/{STEM}.toml"
 
 
 def printing(font: Embedded, *glyphs: int) -> tuple[Sha256, bytes]:
@@ -86,10 +90,22 @@ def test_what_glyphs_prints_is_a_records_file_that_loads_as_its_records() -> Non
     assert text.isascii()
     assert text.splitlines()[-1] == '# "AAAAAA+A\\nB" code 26 on p2, p3: named_apart'
     assert '\n2 = "\\u00a0"\n' in text
-    stem = "qcmr_2026_09_30"
-    path = f"packages/datadesk/src/datadesk/data/records/qcmr/{stem}.toml"
-    loaded = load_records([(path, text)], ArchiveIndex(()), frozenset())
-    assert loaded == RepoRecords((RecordsFile(stem, (), glyph_names=names),))
+    loaded = load_records([(RECORDS, text)], ArchiveIndex(()), frozenset())
+    assert loaded == RepoRecords((RecordsFile(STEM, (), glyph_names=names),))
+
+
+def test_fonts_whose_names_differ_in_punctuation_alone_give_records_that_load() -> None:
+    like = CodedFont("AAAAAB+A-B", truetype(GLYPHS), tuple(NAMES.items()), ())
+    fonts = [
+        CodedFont(name, like.program, None, ())
+        for name in ("CCCCCC+A-B", "CCCCCC+A-B-2", "CCCCCC+A_B")
+    ]
+    lent = [like, replace(like, name="A-B-2"), replace(like, name="A_B")]
+    records, unnamed = propose_names(SHA, fonts, {LIKE: lent})
+    assert [record.font for record in records] == [font.name for font in fonts]
+    text = render_glyph_names(records, unnamed)
+    loaded = load_records([(RECORDS, text)], ArchiveIndex(()), frozenset())
+    assert loaded == RepoRecords((RecordsFile(STEM, (), glyph_names=records),))
 
 
 def test_glyphs_stops_for_a_file_that_it_does_not_have_or_cannot_read(tmp_path: Path) -> None:

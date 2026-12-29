@@ -154,8 +154,17 @@ def test_a_font_of_another_name_or_with_no_map_names_nothing(like: list[CodedFon
     )
 
 
-def test_a_font_with_a_map_takes_no_record() -> None:
-    assert propose_names(SHA, [replace(CODED, names=((ONE, "7"),))], {JUNE: [LIKE]}) == ((), ())
+def test_a_font_with_a_map_takes_no_record_and_lists_each_printed_code_that_it_lacks() -> None:
+    partial = replace(CODED, names=((ONE, "7"), (BAR, "|")))
+    assert propose_names(SHA, [partial], {JUNE: [LIKE]}) == (
+        (),
+        tuple(
+            Unnamed("BBBPJE+Arial-BoldMT", code, pages, WhyUnnamed.NO_LIKE_GLYPH)
+            for code, pages in PRINTED
+            if code not in (ONE, BAR)
+        ),
+    )
+    assert propose_names(SHA, [replace(CODED, names=NAMES)], {JUNE: [LIKE]}) == ((), ())
 
 
 def test_two_fonts_of_one_tagged_name_with_other_programs_take_no_name() -> None:
@@ -186,6 +195,12 @@ def test_a_program_that_is_cut_short_names_nothing() -> None:
         pytest.param((composite(9), outline(b"a"), b"\xff\xff"), {1}, id="a_part_past_the_last"),
         pytest.param((b"\xff\xff" + bytes(9), b"\x00", b""), {2}, id="a_record_that_stops"),
         pytest.param((composite(2), composite(2, 2)[:-6], b""), {0, 2}, id="no_last_part"),
+        pytest.param((composite(2)[:-2], composite(2), b""), {1, 2}, id="a_part_with_no_offset"),
+        pytest.param(
+            (composite(2, form=0x08, sizes=4)[:-2], composite(2), b""),
+            {1, 2},
+            id="a_part_with_no_scale",
+        ),
     ],
 )
 def test_a_composite_that_names_itself_or_stops_short_takes_no_name(

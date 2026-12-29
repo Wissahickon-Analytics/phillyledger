@@ -63,8 +63,9 @@ class WhyUnnamed(StrEnum):
     ----------
     NO_LIKE_GLYPH
         No font of a like file has the font's name and names the same glyph under the code. So it
-        is for a font with no readable program, and for one whose tagged name another font of the
-        file has too, with another program or map.
+        is for a font with no readable program, for one whose tagged name another font of the file
+        has too, with another program or map, and for a code that the font's own map lacks, since
+        a font with a map takes no name.
     NAMED_APART
         Two such fonts give the code different texts.
     """
@@ -75,7 +76,7 @@ class WhyUnnamed(StrEnum):
 
 @dataclass(frozen=True, slots=True)
 class Unnamed:
-    """A code that the pages of a file print and that `propose_names` gives no name."""
+    """A printed code that has no name, neither in its font's map nor from `propose_names`."""
 
     font: str
     code: int
@@ -122,9 +123,10 @@ def propose_names(
     Returns
     -------
     tuple[tuple[GlyphNames, ...], tuple[Unnamed, ...]]
-        One record for each font that takes a name, by the font's name, and each code that a page
-        prints and no record names, by font and code. A record also names a code that no page
-        prints, when the rule gives it a name.
+        One record for each font that takes a name, by the font's name, each with an id of its own,
+        and each code that a page prints and that neither its font's map nor a record names, by
+        font and code. A record also names a code that no page prints, when the rule gives it a
+        name.
     """
     lenders = [
         (_base(font.name), _program(font.program), font.names or ())
@@ -133,10 +135,10 @@ def propose_names(
     ]
     records: list[GlyphNames] = []
     unnamed: list[Unnamed] = []
-    for name in sorted({font.name for font in fonts if font.names is None}):
+    for name in sorted({font.name for font in fonts}):
         same = [font for font in fonts if font.name == name]
         texts: dict[int, set[str]] = {}
-        if len({(font.program, font.names) for font in same}) == 1:
+        if same[0].names is None and len({(font.program, font.names) for font in same}) == 1:
             program = _program(same[0].program)
             for base, lender, names in lenders:
                 for code, text in names if base == _base(name) else ():
@@ -147,8 +149,15 @@ def propose_names(
         )
         if given:
             id = f"glyphs_{doc_sha256[:8]}_{_NOT_A_WORD.sub('_', name).lower()}"
+            while id in {record.id for record in records}:
+                id += "_2"
             records.append(GlyphNames(id, doc_sha256, name, tuple(like), given, _REASON))
-        printed = {(code, on) for font in same if font.names is None for code, on in font.printed}
+        printed = {
+            (code, on)
+            for font in same
+            for code, on in font.printed
+            if code not in dict(font.names or ())
+        }
         for code in sorted({code for code, _ in printed} - {code for code, _ in given}):
             pages = {page for each, on in printed if each == code for page in on}
             why = WhyUnnamed.NAMED_APART if code in texts else WhyUnnamed.NO_LIKE_GLYPH
@@ -230,9 +239,10 @@ def _parts(record: bytes) -> tuple[int, ...]:
     at, more = 10, True
     while more:
         flags = _number(record, at, 2)
-        found.append(_number(record, at + 2, 2))
         scale = 2 if flags & 0x08 else 4 if flags & 0x40 else 8 if flags & 0x80 else 0
-        at += 4 + (4 if flags & 0x01 else 2) + scale
+        part = _bytes(record, at, 4 + (4 if flags & 0x01 else 2) + scale)
+        found.append(_number(part, 2, 2))
+        at += len(part)
         more = bool(flags & 0x20)
     return tuple(found)
 
