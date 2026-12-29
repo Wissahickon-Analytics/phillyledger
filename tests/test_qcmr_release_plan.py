@@ -79,7 +79,7 @@ from datadesk.core.panel.cells import record_reads
 from datadesk.core.panel.reads import CellName
 from datadesk.core.panel.rule import named
 from datadesk.core.release.diff import diff_rows, key_of
-from datadesk.core.release.encode import decode_csv, decode_parquet
+from datadesk.core.release.encode import decode_csv, decode_parquet, encode_csv
 from datadesk.core.release.plan import ReleasePlanned, plan_release
 from datadesk.core.release.proof import Proof
 from datadesk.core.release.rows import ReleaseRow
@@ -103,6 +103,30 @@ HELD = BLOCKED | OF_FY2007
 LATER = ReleaseId("2026.12.03")
 # S8-B acknowledges the City's own sums of Table O-2 in FY2018 Q3 (fact 15).
 BROKEN = (OBLIGATIONS, "qcmr:2018-03-31:none")
+FILES_2026_12_28 = {
+    "qcmr_cash.parquet": "197a0bd825ffd10d12df93a50053d66a65f4fb1e8526726e07ed253a38564ddd",
+    "qcmr_cash.csv": "0b74ad7fd09088e1e232261024f24f64f2e1138585123f3299310ee6da8f3ee1",
+    "qcmr_cash.checks.parquet": "d79d0148c73015eb77059fd5f43887f0fba110fd7738a2d9e9b43a07df3bbe6b",
+    "qcmr_obligations.parquet": "b5ea32791920ebc471997236cc2b14d192d1964abf3c3b37a3775b567c113cab",
+    "qcmr_obligations.csv": "55b44a5e20e821a94cf17c2ecd38c86ec272591be368db60b50d2b91f84f7aee",
+    "qcmr_obligations.checks.parquet": (
+        "4366874e1d1f0a00070aa70f15cb5f72e9c89909ec5960114b24ed5870151158"
+    ),
+}
+O3_FILES_2026_12_28 = {
+    "qcmr_personal_services.parquet": (
+        "98268a7421c6194cb835865270bce04ba7f16a7c167d8ec11a93fb29eb87812d"
+    ),
+    "qcmr_personal_services.csv": (
+        "998cc1baab40434382b3c6f16745bbf891eb3fc94c2b43867cc8edc94be17248"
+    ),
+    "qcmr_personal_services.checks.parquet": (
+        "f093e5cc4856e7a4ddfd59f4e354f3a951be3c645684c973ffd29b3d47072f24"
+    ),
+}
+# The release's own rows of the 17 older editions of Table O-3 that CI reads, as `encode_csv` writes
+# them with is_canonical false, since a plan of fewer editions marks other rows.
+O3_ROWS_2026_12_28 = "baf658ec65294e372316c6f151a282cd93be39bfdec4e8b86240e39a28bdcf0b"
 
 rows_of_parquet, rows_of_csv = cache(decode_parquet), cache(decode_csv)
 
@@ -174,13 +198,16 @@ def assert_each_passing_gate_releases_and_the_others_are_left_out(
         assert not [e for e in dataset.editions if any(e in note for note in left_out)], dataset.id
 
 
+def assert_it_holds_the_pinned_files(release: ReleasePlanned, pinned: dict[str, str]) -> None:
+    files = {file.path: str(file.sha256) for file in release.plan.files}
+    assert {path: files[path] for path in pinned} == pinned
+    assert {path: sha256(blob(release, path)).hexdigest() for path in pinned} == pinned
+
+
 def assert_the_published_datasets_keep_their_files_and_the_new_ones_are_added(
     release: ReleasePlanned,
 ) -> None:
-    files = {file.path: str(file.sha256) for file in release.plan.files}
-    pinned = {**PINNED_76_DATA_FILES, **BIB_DATA_FILES}
-    assert {path: files[path] for path in pinned} == pinned
-    assert {path: sha256(blob(release, path)).hexdigest() for path in pinned} == pinned
+    assert_it_holds_the_pinned_files(release, {**PINNED_76_DATA_FILES, **BIB_DATA_FILES})
     for dataset in PUBLISHED:
         assert parquet_rows(release, dataset) == parquet_rows(release_2026_12_15(), dataset)
     diff = release.plan.diff
@@ -220,9 +247,9 @@ def test_every_edition_of_every_dataset_releases() -> None:
     }
     release = held_release()
     assert_each_passing_gate_releases_and_the_others_are_left_out(checked, release, HELD)
-    assert_the_published_datasets_keep_their_files_and_the_new_ones_are_added(
-        held_release_to_fy2026()
-    )
+    before = held_release_to_fy2026()
+    assert_the_published_datasets_keep_their_files_and_the_new_ones_are_added(before)
+    assert_it_holds_the_pinned_files(before, {**FILES_2026_12_28, **O3_FILES_2026_12_28})
 
 
 NO_WORD_NOTE = (
@@ -471,6 +498,18 @@ def o3_without_and_with() -> Iterator[tuple[Rows, Rows]]:
         for checked in (to_fy2026(after), after)
     )
     yield from without_and_with(*releases, (PERSONAL_SERVICES,))
+
+
+def test_without_september_2026_the_rows_are_those_of_release_2026_12_28() -> None:
+    release = fixture_release_to_fy2026()
+    assert_it_holds_the_pinned_files(release, FILES_2026_12_28)
+    ((with_june, _),) = o3_without_and_with()
+    june = [row for row in with_june if row.edition_id == JUNE_2026]
+    rows = [
+        replace(row, is_canonical=False)
+        for row in (*parquet_rows(release, PERSONAL_SERVICES), *june)
+    ]
+    assert sha256(encode_csv(rows)).hexdigest() == O3_ROWS_2026_12_28
 
 
 def test_september_2026_takes_the_mark_from_366_rows_of_june_2026() -> None:
