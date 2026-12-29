@@ -2457,6 +2457,12 @@ The plan is `docs/plans/fy2027-q1.md`, piece 5a of `docs/queue.md`.
      June and 75 of the 84 of March their tags differ, and the names less the tags are equal, so the
      choice changes no name. Section 2.2.
 
+244. **A name never replaces a text that the font gives**, and a font with a map that lacks a
+     printed code takes no record. The reader keeps what pdfminer reads from the `cmap` of the
+     font's program, and `datadesk glyphs` lists each printed code that the map lacks. The eight
+     fonts of the report have no map and no `cmap`, and the committed records and the words of its
+     92 pages are the same before the change and after it. Sections 3.2 and 4.
+
 ### The proposed corrections, and the null readings that name a number
 
 Pull requests 112 and 113 propose 51 values. Each of the 51 cells held a null reading at

@@ -3474,10 +3474,12 @@ class CodedFont:                         # one Type0 font of the form that secti
     names: tuple[tuple[int, str], ...] | None   # its ToUnicode map, or None when it has none
     printed: tuple[tuple[int, tuple[int, ...]], ...]   # each code that a page prints, its pages
 class WhyUnnamed(StrEnum):
-    NO_LIKE_GLYPH = "no_like_glyph"      # no like font of the name names the same glyph
+    NO_LIKE_GLYPH = "no_like_glyph"      # no like font of the name names the same glyph, or the
+                                         # font has a map, which lacks the code
     NAMED_APART = "named_apart"          # two such fonts give the code different texts
 @dataclass(frozen=True, slots=True)
-class Unnamed:                           # a code that a page prints and no record names
+class Unnamed:                           # a code that a page prints and that neither its font's
+                                         # map nor a record names
     font: str
     code: int
     pages: tuple[int, ...]
@@ -4388,12 +4390,13 @@ quarter and three quarters of its glyphs running one way sideways, which a test 
 reports checks (step 7 plan, risk 3).
 `page1_text` and `words` take the file's `GlyphNames` and raise `ValueError` for the names of
 another sha256. The adapter gives pdfplumber's document its own store of fonts, in which a coded
-font with no map holds the names as its map. pdfminer takes every font from that store, for a page
-built again in another frame and for a form that a page draws, so a named glyph has its text before
-pdfplumber forms a word. A code with no name reads as `(cid:N)`, and every other glyph as it does
-without names. `fonts` runs pdfminer over every page with a device that keeps the codes each font
-prints and draws nothing. It lists each coded font, and each other font that prints a code pdfminer
-cannot name, with no program. `render` takes no names, since the file's own fonts draw each glyph.
+font with no map holds the names of the codes that pdfminer gives no text. pdfminer takes every font
+from that store, for a page built again in another frame and for a form that a page draws, so a
+named glyph has its text before pdfplumber forms a word. A code with no name reads as `(cid:N)`, and
+every other glyph as it does without names. `fonts` runs pdfminer over every page with a device that
+keeps the codes each font prints and draws nothing. It lists each coded font, and each other font
+that prints a code pdfminer cannot name, with no program. `render` takes no names, since the file's
+own fonts draw each glyph.
 The tool string is `pdfplumber==<version>;pdfminer.six==<version>;words=<n>` and then each option
 with its value in JSON, and `named_tool` adds the sha256 of a file's names. `<n>` is `WORDS` in the
 adapter, 2 since the frame rule, and a pull request raises it when it changes what the adapter
@@ -7157,7 +7160,7 @@ pull request of decision 52 was built, `records.py` holds 328, `core/checks/run.
 | `core/registry/model.py` | entity, alias, relation and resolution types, `MatchedBy` | 120 |
 | `core/registry/resolve.py` | `resolve`, `resolve_fund`, `labels_for`, `normalize_printed_code` | 190 |
 | `core/registry/lint.py` | `lint_registry` | 170 |
-| `core/glyphs.py` | `CodedFont`, `WhyUnnamed`, `Unnamed`, `propose_names`, `named_tool` and the reader of a TrueType program's glyphs | 143 |
+| `core/glyphs.py` | `CodedFont`, `WhyUnnamed`, `Unnamed`, `propose_names`, `named_tool` and the reader of a TrueType program's glyphs | 151 |
 | `core/ocr.py` | `OcrPage`, `ocr_pages`, `ocr_envelope`, `textract_to_document` and their constants | 90 |
 | `core/codec.py` | encode and decode `Document`; `render_fixture` | 220 |
 | `core/words_audit.py` | `compare_sources` | 90 |
@@ -7236,7 +7239,7 @@ pull request of decision 52 was built, `records.py` holds 328, `core/checks/run.
 | `shell/run_release.py` | release executor: `Released`, `StagingCorrupted`, `staged_key`, `release_key`, `run_release`, `load_previous_release` | 75 |
 | `shell/report.py` | printing findings, plans and gates: `render_gates`, `render_plan`, from step 8 `render_series`; from step 4, the crop file's `CropRow` and `read_crop_rows`, `row_line`, and the row bands and sheet that `datadesk crops` draws; from step 7, `reading_crop`, `reading_caption` and `reading_sheet` for `datadesk readings` | 140 |
 | `shell/cli.py` | `datadesk` commands on typer | 246 |
-| **total** | 97 modules | **14,670** |
+| **total** | 97 modules | **14,678** |
 
 `datadesk/data/` holds data, not code: `catalog.toml`, `rows/*.toml` (one per table),
 `registry/`, `acks/` and `records/`. It is not in the line counts.
@@ -7261,7 +7264,7 @@ cells of a row together, the thirteen held 3,221. They held 3,340 once a failing
 uncertain cell took a record, 3,394 with the third batch, 3,527 with decision 58, 3,728 with the
 code for a cell that OCR read no word in, 3,855 once Astra's blind reads stood for the check, 3,880
 with decision 61 and 3,917 with decision 62. `core/glyphs.py` and `shell/run_glyphs.py` were counted
-when they landed, with 143 and 69 lines, and added to the totals. The same pull request took
+when they landed, with 151 and 69 lines, and added to the totals. The same pull request took
 `shell/adapters/pdf_pdfplumber.py` from 136 lines to 240, past the 210 estimated.
 `supp_common.py` keeps its 180, since its estimate never gave `link_departments` a share of its own.
 
@@ -7271,10 +7274,10 @@ when they landed, with 143 and 69 lines, and added to the totals. The same pull 
 |---|---:|---:|
 | `checkedtables` | 24 | 3,785 |
 | `phillyledger` | 8 | 840 |
-| `datadesk` (core 11,015, shell 3,655) | 97 | 14,670 |
-| **Grand total** | **129** | **19,295** |
+| `datadesk` (core 11,023, shell 3,655) | 97 | 14,678 |
+| **Grand total** | **129** | **19,303** |
 | QSMR, added in build step 14 | 13 | 1,290 |
-| Grand total with the QSMR | 142 | 20,585 |
+| Grand total with the QSMR | 142 | 20,593 |
 
 QSMR modules, for the last build step:
 
