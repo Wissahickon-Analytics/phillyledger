@@ -283,7 +283,9 @@ def test_cash_title_year_reads_both_forms(
 
 
 def prior_actuals(edition: str) -> dict[RowKey, Amount]:
-    (table,) = parsed(edition, O2).tables
+    result = parsed(edition, O2)
+    assert isinstance(result, Parsed), result
+    (table,) = result.tables
     at = [column.name for column in table.columns].index("prior_actual")
     return {
         row.key: cell for row in table.rows for cell in (row.cells[at],) if isinstance(cell, Amount)

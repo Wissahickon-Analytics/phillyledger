@@ -428,7 +428,7 @@ def test_undoing_a_batch_drawn_before_the_unread_places_drops_them() -> None:
     assert {each.doc_sha256 for each in readings_of(last) if not each.seen} == {sha}
 
 
-def test_two_reports_were_archived_after_the_third_batch() -> None:
+def test_each_fy2007_report_was_archived_after_the_batches_that_leave_it_out() -> None:
     held = {version.edition.id(): version.sha256 for version in repo().index.versions}
     first_drawn = {**dict.fromkeys(PAGES, 4), MARCH: 6, JUNE: 6}
     assert {held[edition]: number for edition, number in first_drawn.items()} == _ARCHIVED_FROM
