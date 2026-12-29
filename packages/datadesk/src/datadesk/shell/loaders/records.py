@@ -3,10 +3,10 @@
 A records file is ``data/records/<series>/<stem>.toml``, and its stem names one edition as
 `EditionKey.stem` writes it, such as ``qcmr_2007_12_31``, since an edition id holds colons. It
 holds an array of tables for each kind of record. ``[[word_source]]``, ``[[table_pages]]``,
-``[[note]]``, ``[[reading]]``, ``[[correction]]``, ``[[untested]]`` and ``[[panel]]`` have readers,
-and each other kind joins with its reader (design section 2.2), so an array of another name is an
-unknown field. Each record is read on its own, and its reader builds the core's value, so a value
-that breaks the rule of its dataclass is a finding of the record.
+``[[note]]``, ``[[reading]]``, ``[[correction]]``, ``[[untested]]``, ``[[panel]]`` and
+``[[glyph_names]]`` have readers, and each other kind joins with its reader (design section 2.2), so
+an array of another name is an unknown field. Each record is read on its own, and its reader builds
+the core's value, so a value that breaks the rule of its dataclass is a finding of the record.
 """
 
 from collections import Counter
@@ -33,6 +33,7 @@ from datadesk.core.context import Refused
 from datadesk.core.domain import ArchiveIndex
 from datadesk.core.records import (
     EditionNote,
+    GlyphNames,
     NoteKind,
     RecordsFile,
     RepoRecords,
@@ -311,7 +312,51 @@ class _Panel(BaseModel):
 
 
 _PANEL = TypeAdapter(Annotated[PanelReading, built_by(_Panel.panel, _Panel)])
-_KINDS = ("word_source", "table_pages", "note", "reading", "correction", "untested", "panel")
+
+
+class _GlyphNames(BaseModel):
+    """One ``[[glyph_names]]``, whose ``names`` is a table from each code to its text.
+
+    A TOML key is text, so a code is written as Python prints it, with no sign and no zero before
+    it, and the order of the keys means nothing.
+    """
+
+    model_config = ConfigDict(strict=True, extra="forbid")
+
+    id: str
+    doc_sha256: Annotated[Sha256, built_by(Sha256)]
+    font: str
+    like: list[Annotated[Sha256, built_by(Sha256)]]
+    names: dict[str, str]
+    reason: str
+
+    def glyph_names(self) -> GlyphNames:
+        """Return the record as the core holds it, which refuses a name of no character.
+
+        Raises
+        ------
+        ValueError
+            When a key is no code as Python prints it, or `GlyphNames` refuses the record.
+        """
+        if bad := [code for code in self.names if not code.isdigit() or str(int(code)) != code]:
+            raise ValueError(f"{bad} are no codes")
+        names = sorted((int(code), text) for code, text in self.names.items())
+        return GlyphNames(
+            self.id, self.doc_sha256, self.font, tuple(self.like), tuple(names), self.reason
+        )
+
+
+_GLYPH_NAMES = TypeAdapter(Annotated[GlyphNames, built_by(_GlyphNames.glyph_names, _GlyphNames)])
+_KINDS = (
+    "word_source",
+    "table_pages",
+    "note",
+    "reading",
+    "correction",
+    "untested",
+    "panel",
+    "glyph_names",
+)
 
 
 def load_records(
@@ -334,8 +379,8 @@ def load_records(
     tables : frozenset[str]
         The names of the `TABLES` entries, each the table of a catalog dataset. A
         ``[[table_pages]]``, ``[[note]]``, ``[[reading]]``, ``[[correction]]``, ``[[untested]]``
-        or ``[[panel]]`` names one of them, and a ``[[word_source]]`` names none, since it holds
-        for the whole file.
+        or ``[[panel]]`` names one of them, and a ``[[word_source]]`` and a ``[[glyph_names]]``
+        name none, since each holds for the whole file.
 
     Returns
     -------
@@ -353,14 +398,16 @@ def load_records(
         words that the note's kind does not take, a LABEL_UNREAD note with no row or no box, a
         CUTOFF note's value that is no ``YYYY-MM``, an inverted box, a reading that fails
         clause 1 or clause 6 of design section 16.2, a correction that fails `correction_ok`,
-        an untested reading that fails `untested_ok`, or a panel reading whose grade is no
-        `Grade` or whose candidates are not each another number;
+        an untested reading that fails `untested_ok`, a panel reading whose grade is no
+        `Grade` or whose candidates are not each another number, or glyph names whose code is no
+        number or that `GlyphNames` refuses;
         records_duplicate_id, with the id as subject, for two records of any kinds;
         records_two_word_sources, with the sha as subject, for two word sources of one file;
         records_two_table_pages, with ``"<sha>:<table>"``, for two `TablePages` of one file
         and table, which `declared_run` cannot choose between (F074); records_two_cutoffs,
         with ``"<sha>:<table>"``, for two CUTOFF notes of one file and table, which
-        `scope_for` cannot choose between (F076); and
+        `scope_for` cannot choose between (F076); records_two_glyph_names, with
+        ``"<sha>:<font>"``, for two records of the names of one font of one file; and
         records_wrong_edition, with the record's id as subject, for a record whose file is no
         version of the edition its records file names; and records_unknown_table, with the
         record's id as subject, for a record of a table that no dataset has.
@@ -380,6 +427,7 @@ def load_records(
         pages: list[TablePages] = []
         notes: list[EditionNote] = []
         readings: list[CellReading] = []
+        names: list[GlyphNames] = []
         for name, records in arrays.items():
             if name not in _KINDS:
                 message = f"no reader reads the array {name}"
@@ -406,12 +454,18 @@ def load_records(
                             readings.append(_CORRECTION.validate_python(record))
                         case "untested":
                             readings.append(_UNTESTED.validate_python(record))
-                        case _:
+                        case "panel":
                             readings.append(_PANEL.validate_python(record))
+                        case _:
+                            names.append(_GLYPH_NAMES.validate_python(record))
                 except ValidationError as error:
                     findings.append(finding("records", f"{path}:{name} {number}", error))
         stem = PurePosixPath(path).stem
-        files.append(RecordsFile(stem, tuple(plans), tuple(pages), tuple(notes), tuple(readings)))
+        files.append(
+            RecordsFile(
+                stem, tuple(plans), tuple(pages), tuple(notes), tuple(readings), tuple(names)
+            )
+        )
     findings += _repeated(files)
     findings += _misfiled(files, index)
     findings += _unknown_tables(files, tables)
@@ -423,12 +477,13 @@ def load_records(
 def _repeated(files: Sequence[RecordsFile]) -> list[Finding]:
     """Return a finding for each shared id, and each record that another of its kind repeats.
 
-    A word source repeats one of its file, and a table pages record or a CUTOFF note one of its
-    file and table.
+    A word source repeats one of its file, a table pages record or a CUTOFF note one of its file
+    and table, and a glyph names record one of its file and font.
     """
     plans = [plan for file in files for plan in file.word_sources]
     pages = [record for file in files for record in file.table_pages]
     cutoffs = [n for file in files for n in file.notes if n.kind is NoteKind.CUTOFF]
+    fonts = Counter((n.doc_sha256, n.font) for file in files for n in file.glyph_names)
     ids = Counter(id for file in files for id, _ in _named(file))
     return [
         *(
@@ -466,6 +521,16 @@ def _repeated(files: Sequence[RecordsFile]) -> list[Finding]:
                 f"{count} cutoff notes name the last actual month of {table} in the file {sha}",
             )
             for (sha, table), count in Counter((n.doc_sha256, n.table) for n in cutoffs).items()
+            if count > 1
+        ),
+        *(
+            Finding(
+                Severity.BLOCK,
+                "records_two_glyph_names",
+                f"{sha}:{font}",
+                f"{count} records name the glyphs of the font {font} in the file {sha}",
+            )
+            for (sha, font), count in fonts.items()
             if count > 1
         ),
     ]
@@ -514,4 +579,5 @@ def _named(file: RecordsFile) -> tuple[tuple[str, Sha256], ...]:
         *((record.id, record.doc_sha256) for record in file.table_pages),
         *((note.id, note.doc_sha256) for note in file.notes),
         *((reading.id, reading.doc_sha256) for reading in file.readings),
+        *((names.id, names.doc_sha256) for names in file.glyph_names),
     )

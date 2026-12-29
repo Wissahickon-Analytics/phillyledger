@@ -1,6 +1,7 @@
 import os
 from collections import Counter
 from dataclasses import replace
+from datetime import date
 from decimal import Decimal
 from functools import cache
 from hashlib import sha256
@@ -9,7 +10,8 @@ from pathlib import Path
 
 import pytest
 from packages.datadesk.tests.fixtures.p1 import ALL_RUNS, P1Run
-from packages.datadesk.tests.shell.fakes import DictCache
+from packages.datadesk.tests.shell.fakes import DictCache, DictStore
+from packages.datadesk.tests.shell.test_glyphs_command import ENVIRON
 from tests.test_fy2007_pages import FY2007, PAGES
 from tests.test_personal_services_checks import (
     CITYWIDE_FAILURES,
@@ -41,21 +43,25 @@ from tests.test_registry_data import REPO, versions
 from checkedtables.checks.engine import Outcome, Result, run_checks
 from checkedtables.checks.report import render_text
 from checkedtables.refs import Sha256
-from checkedtables.table import Severity
+from checkedtables.table import Finding, Severity
 from checkedtables.text import normalize_label
 from checkedtables.words import Document
 from datadesk.core.checks.run import check_all
 from datadesk.core.context import Failed, Parsed, RepoSnapshot
-from datadesk.core.domain import DocumentVersion
+from datadesk.core.domain import DocumentVersion, EditionKey, Period
+from datadesk.core.fetch import confirm_period, pdf_key
+from datadesk.core.glyphs import CodedFont, propose_names
 from datadesk.core.ocr import OcrPage, ocr_pages
 from datadesk.core.parse_plan import ParseJob, ocr_word_key, parse_context, run_parse_job
-from datadesk.core.records import records_for
+from datadesk.core.records import GlyphNames, records_for
 from datadesk.core.tables import qcmr_personal_services
 from datadesk.core.tables.qcmr_positions import TABLE, parse
+from datadesk.shell import cli
 from datadesk.shell.adapters.pdf_pdfplumber import PdfPlumberReader
 from datadesk.shell.adapters.s3 import s3_store
-from datadesk.shell.gather import gather_repo
+from datadesk.shell.gather import RECORDS_PATH, gather_repo
 from datadesk.shell.ports import ObjectStore
+from datadesk.shell.run_glyphs import glyphs_command
 from datadesk.shell.run_parse import decode_ocr, merged_document
 from datadesk.shell.settings import MissingSettings, load_settings
 
@@ -97,6 +103,37 @@ SCAN_PARSES: dict[str, tuple[int | None, dict[str, int]]] = {
 # its gate with the records of docs/plans/panel-fy2008.md.
 O3_OF_THE_PANEL = "qcmr:2007-12-31:none"
 O3_GATE = "7e4b938f988acb304756a3ec89160c99f629f1444c69cb117fb06b071a9d0600"
+
+# QPOS-Q38: the report whose fonts do not say which characters they draw, and the two like files.
+SEPTEMBER = EditionKey("qcmr", Period(date(2026, 7, 1), date(2026, 9, 30)))
+SEPTEMBER_SHA = Sha256("640068cb7a8a5d6c621f0ac6a0b2e16df6c290fc1036ea95f2260057be58f365")
+LIKE = ("2026-03-31", "2026-06-30")
+NAMED = {
+    "BBBNCF+TimesNewRomanPS-BoldMT": 59,
+    "BBBNDG+TimesNewRomanPSMT": 72,
+    "BBBPJE+Arial-BoldMT": 77,
+    "BBBPJF+ArialMT": 76,
+    "BBCEOA+OpenSans": 65,
+    "BBCGNN+OpenSans-Bold": 32,
+    "BBDHJC+Calibri": 67,
+}
+UNNAMED = {
+    ("BBBNCF+TimesNewRomanPS-BoldMT", 26, (2, 3), "no_like_glyph"),
+    ("BBBOHP+SymbolMT", 120, (6, 89, 90), "named_apart"),
+    ("BBBPJF+ArialMT", 14, (12,), "no_like_glyph"),
+    ("BBCGNN+OpenSans-Bold", 9, (41,), "no_like_glyph"),
+    ("BBCGNN+OpenSans-Bold", 605, (41,), "no_like_glyph"),
+}
+COVER_AND_TABLES = {1, *range(20, 32), 34, 35, 36, 86, 87}
+OF_A_NUMBER = set("0123456789,.()-$%")
+PRINTED = {
+    "BBBNCF+TimesNewRomanPS-BoldMT": set("0236,"),
+    "BBBNDG+TimesNewRomanPSMT": {"."},
+    "BBBPJE+Arial-BoldMT": OF_A_NUMBER - {"$", "%"},
+    "BBBPJF+ArialMT": set("01.-"),
+    "BBCEOA+OpenSans": OF_A_NUMBER,
+    "BBDHJC+Calibri": OF_A_NUMBER - {"$", "%"},
+}
 
 
 def held_reports(
@@ -377,3 +414,79 @@ def test_each_ocr_spelling_of_a_line_of_table_o3_names_the_scan_pages_that_print
                 if starts_a_line(lines, label):
                     pages.setdefault(name.split(":")[1], []).append(page.number)
     assert found == OCR_LINE_LABELS
+
+
+def september_names() -> tuple[GlyphNames, ...]:
+    return records_for(repo().records, SEPTEMBER_SHA, SEPTEMBER.period).glyph_names
+
+
+def like_shas() -> list[Sha256]:
+    return [versions()[f"qcmr:{end}:none"].sha256 for end in LIKE]
+
+
+def held_file(end: str, sha: Sha256) -> Path:
+    folder = os.environ.get(HELD_PDFS)
+    if not folder:
+        pytest.skip(f"set {HELD_PDFS} to a folder that holds the archived QCMR reports")
+    path = Path(folder) / f"qcmr-{end}.pdf"
+    assert sha256(path.read_bytes()).hexdigest() == sha
+    return path
+
+
+def test_the_records_of_september_2026_hold_448_names_of_seven_fonts() -> None:
+    records = september_names()
+    assert {record.font: len(record.names) for record in records} == NAMED
+    assert sum(len(record.names) for record in records) == 448
+    assert {record.like for record in records} == {tuple(like_shas())}
+
+
+def test_the_glyph_names_of_september_2026_are_what_the_rule_gives(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    saved = held_file("2026-09-30", SEPTEMBER_SHA)
+    like = like_shas()
+    files = zip(like, LIKE, strict=True)
+    store = DictStore({pdf_key(sha): held_file(end, sha).read_bytes() for sha, end in files})
+    records, unnamed = glyphs_command(store, PdfPlumberReader(), saved, like)
+    assert records == september_names()
+    assert {(each.font, each.code, each.pages, each.why.value) for each in unnamed} == UNNAMED
+    committed = REPO / RECORDS_PATH / "qcmr" / f"{SEPTEMBER.stem()}.toml"
+    monkeypatch.setattr(cli, "s3_store", lambda settings: store)
+    for name, value in ENVIRON.items():
+        monkeypatch.setenv(name, value)
+    march, june = like
+    assert cli.main(["glyphs", str(saved), "--like", march, "--like", june]) == 0
+    assert capsys.readouterr() == (committed.read_text(encoding="utf-8"), "")
+
+
+def test_each_digit_of_september_2026_is_named_by_both_like_files() -> None:
+    reader = PdfPlumberReader()
+
+    def fonts(end: str, sha: Sha256) -> tuple[CodedFont, ...]:
+        return reader.fonts(held_file(end, sha).read_bytes())
+
+    own = fonts("2026-09-30", SEPTEMBER_SHA)
+    names = {(each.font, code): text for each in september_names() for code, text in each.names}
+    printed = {
+        (font.name, code): names[font.name, code]
+        for font in own
+        for code, pages in font.printed
+        if COVER_AND_TABLES & set(pages)
+    }
+    numbers = {at: text for at, text in printed.items() if text in OF_A_NUMBER}
+    shown = {font: {text for (of, _), text in numbers.items() if of == font} for font, _ in numbers}
+    assert shown == PRINTED
+    for sha, end in zip(like_shas(), LIKE, strict=True):
+        records, _ = propose_names(SEPTEMBER_SHA, own, {sha: fonts(end, sha)})
+        alone = {(each.font, code): text for each in records for code, text in each.names}
+        assert {at: alone.get(at) for at in numbers} == numbers, end
+
+
+def test_the_cover_of_september_2026_prints_its_period() -> None:
+    pdf = held_file("2026-09-30", SEPTEMBER_SHA).read_bytes()
+    reader = PdfPlumberReader()
+    read = confirm_period("qcmr", reader.page1_text(pdf, september_names()), SEPTEMBER, ())
+    assert read == Period(date(2026, 7, 1), date(2026, 9, 30))
+    unread = confirm_period("qcmr", reader.page1_text(pdf), SEPTEMBER, ())
+    assert isinstance(unread, Finding)
+    assert unread.code == "period_unreadable"

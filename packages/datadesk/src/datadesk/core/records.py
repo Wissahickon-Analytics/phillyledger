@@ -8,8 +8,9 @@ notes and readings join for the scans' cells, and corrections for FY2008 Q2's (d
 Untested readings join for the cash cells of FY2008 Q1 and Q2 (decision 51), and panel readings for
 the cells that the panel rule decides (decision 52). `reread_headers` joins for four headings of
 FY2008 Q2 that OCR misread, and `unread_places` for the shaded rows of FY2008 Q1 that OCR read no
-word of. The acknowledgments of a dataset's gate are kept apart, one `AcksFile`
-for each file of ``data/acks``, since no parse reads them.
+word of. `GlyphNames` joins for the fonts of FY2027 Q1 that do not say which characters they draw.
+The acknowledgments of a dataset's gate are kept apart, one `AcksFile` for each file of
+``data/acks``, since no parse reads them.
 """
 
 from collections import Counter
@@ -266,6 +267,56 @@ class WordSourcePlan:
 
 
 @dataclass(frozen=True, slots=True)
+class GlyphNames:
+    """The characters that the codes of one font of one file draw, as ``datadesk glyphs`` prints it.
+
+    Code writes the record from like files and no person types a name (`propose_names`).
+
+    Attributes
+    ----------
+    doc_sha256 : Sha256
+        The file whose words are read through the names, and no other file's are.
+    font : str
+        The font's name as the file writes it, subset tag included.
+    like : tuple[Sha256, ...]
+        The like files that the names come from.
+    names : tuple[tuple[int, str], ...]
+        Each code with its text, strictly ascending by code. A ligature's text has more than one
+        character.
+    reason : str
+        Why the font needs names, and where they come from.
+
+    Raises
+    ------
+    ValueError
+        When `id` or `reason` is blank, there is no like file or no name, a code is below 0, the
+        codes are not strictly ascending, as when one is given twice, or a text is empty or holds
+        ``(cid:``, which is how a reader writes a code with no name.
+    """
+
+    id: str
+    doc_sha256: Sha256
+    font: str
+    like: tuple[Sha256, ...]
+    names: tuple[tuple[int, str], ...]
+    reason: str
+
+    def __post_init__(self) -> None:
+        """Refuse a blank id or reason, no like file, and names that name no character."""
+        if not self.id.strip():
+            raise ValueError("a glyph names record needs an id")
+        if not self.reason.strip():
+            raise ValueError(f"{self.id}: a glyph names record needs a reason")
+        if not self.like:
+            raise ValueError(f"{self.id}: a glyph names record needs a like file")
+        codes = [code for code, _ in self.names]
+        if not codes or codes[0] < 0 or codes != sorted(set(codes)):
+            raise ValueError(f"{self.id}: the codes are not strictly ascending from 0: {codes}")
+        if bad := [code for code, text in self.names if not text or "(cid:" in text]:
+            raise ValueError(f"{self.id}: the texts of the codes {bad} name no character")
+
+
+@dataclass(frozen=True, slots=True)
 class RecordsFile:
     """The records of one file ``data/records/<series>/<stem>.toml``, which names one edition.
 
@@ -283,6 +334,8 @@ class RecordsFile:
     readings : tuple[CellReading, ...]
         Its ``[[reading]]``, ``[[correction]]``, ``[[untested]]`` and ``[[panel]]`` tables, in file
         order.
+    glyph_names : tuple[GlyphNames, ...]
+        Its ``[[glyph_names]]`` tables, in file order.
     """
 
     stem: str
@@ -290,6 +343,7 @@ class RecordsFile:
     table_pages: tuple[TablePages, ...] = ()
     notes: tuple[EditionNote, ...] = ()
     readings: tuple[CellReading, ...] = ()
+    glyph_names: tuple[GlyphNames, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -330,17 +384,20 @@ class EditionRecords:
     table_pages: tuple[TablePages, ...] = ()
     notes: tuple[EditionNote, ...] = ()
     readings: tuple[CellReading, ...] = ()
+    glyph_names: tuple[GlyphNames, ...] = ()
 
     def of_tables(self, tables: frozenset[str]) -> "EditionRecords":
         """Keep the `TablePages`, notes and readings of every kind of these tables alone.
 
-        The word sources stay, since one holds for the whole file and every table reads it.
+        The word sources and the glyph names stay, since each holds for the whole file, which is
+        read once for all its tables.
         """
         return EditionRecords(
             self.word_sources,
             tuple(pages for pages in self.table_pages if pages.table in tables),
             tuple(note for note in self.notes if note.table in tables),
             tuple(reading for reading in self.readings if reading.table in tables),
+            self.glyph_names,
         )
 
 
@@ -363,6 +420,9 @@ def records_for(records: RepoRecords, sha: Sha256, period: Period) -> EditionRec
             for file in records.files
             for reading in file.readings
             if reading.doc_sha256 == sha
+        ),
+        tuple(
+            names for file in records.files for names in file.glyph_names if names.doc_sha256 == sha
         ),
     )
 
@@ -401,6 +461,7 @@ def unused_records(records: EditionRecords, used: frozenset[str]) -> tuple[Findi
         *((pages.doc_sha256, pages.id, "table pages") for pages in records.table_pages),
         *((note.doc_sha256, note.id, "note") for note in records.notes),
         *((reading.doc_sha256, reading.id, _kind(reading)) for reading in records.readings),
+        *((names.doc_sha256, names.id, "glyph names") for names in records.glyph_names),
     )
     return tuple(
         Finding(

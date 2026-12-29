@@ -345,7 +345,7 @@ QPOS-Q34	datadesk.core.fetch.qcmr_period	Quarter mapping from period end.
 QPOS-Q35	checkedtables.pages.only_run	A three-page run is read as found; a split run is a finding.
 QPOS-Q36	DATA:MeasureSpec	MeasureSpec basis POINT for counts.
 QPOS-Q37	DATA:RowSchema	The subtotal RowDef declares the one form "{name} - Total", and the name comes from the registry. normalize_label drops the hyphen, so the form also matches "{name} Total".
-QPOS-Q38	datadesk.core.fetch.confirm_period	Page 1 gives no readable PERIOD ENDING phrase, so the reader returns period_unreadable and plan_fetch stores and indexes nothing. No word source record gives the file to OCR, so it does not skip its cover as a scan does (step 7, S7-A).
+QPOS-Q38	DATA:GlyphNames	datadesk glyphs names each code from the same glyph of the March and June 2026 reports (datadesk.core.glyphs.propose_names), and the reader reads the file through those records. A code with no name stays (cid:N), which lexes as Unreadable font_code.
 QPOS-Q39	checkedtables.pipeline.cut_pages	No page prints the captions of p1_ten_columns, so the table stops on no_grid_page and releases no row.
 RTT-Q01	DATA:SourceCatalog	Listing URL pattern per year with the 2015 slug exception.
 RTT-Q02	datadesk.core.listings.parse_listing	Links kept only when title plus filename name the tax.

@@ -7,9 +7,10 @@ The tool string names `WORDS` and each option, so a change to either gives every
 keys.
 """
 
-from collections import Counter
-from collections.abc import Callable, Iterator, Sequence
+from collections import Counter, defaultdict
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from functools import partial
+from hashlib import sha256 as digest_of
 from io import BytesIO
 from itertools import count
 from json import dumps
@@ -20,13 +21,20 @@ from typing import Any
 
 import pdfminer
 import pdfplumber
+from pdfminer.cmapdb import UnicodeMap
+from pdfminer.pdfdevice import PDFTextDevice
+from pdfminer.pdffont import PDFCIDFont, PDFFont, PDFUnicodeNotDefined
+from pdfminer.pdfinterp import PDFPageInterpreter, PDFResourceManager
 from pdfminer.pdfpage import PDFPage
+from pdfminer.pdftypes import dict_value, list_value, resolve1, stream_value
+from pdfminer.psparser import literal_name
 from pdfplumber.page import Page as PlumberPage
 
 from checkedtables.kinds import SourceKind
 from checkedtables.refs import Box, Sha256, WordRef
 from checkedtables.words import Document, Page, Rule, Word, WordSource
-from datadesk.core.records import Turn
+from datadesk.core.glyphs import CodedFont, named_tool
+from datadesk.core.records import GlyphNames, Turn
 from datadesk.shell.ports import EffectError, Rendered
 
 WORDS = 2
@@ -49,20 +57,29 @@ class PdfPlumberReader:
     file when it cannot be opened.
     """
 
-    def page1_text(self, pdf: bytes) -> str:
-        """Return the text that pdfplumber extracts from page 1.
+    def page1_text(self, pdf: bytes, names: Sequence[GlyphNames] = ()) -> str:
+        """Return the text that pdfplumber extracts from page 1, read through `names`.
 
         Raises
         ------
+        ValueError
+            When `names` holds the names of another file than `pdf`.
         EffectError
             For any error the libraries raise, and for a file with no page.
         """
-        return _guarded("page 1", _page_at(pdf, 1).extract_text)
+        return _guarded("page 1", _page_at(pdf, 1, _own(pdf, names)).extract_text)
 
-    def words(self, pdf: bytes, sha256: Sha256, pages: Sequence[int]) -> Document:
+    def words(
+        self,
+        pdf: bytes,
+        sha256: Sha256,
+        pages: Sequence[int],
+        names: Sequence[GlyphNames] = (),
+    ) -> Document:
         """Return the words and rules of `pages`, or of every page when `pages` is empty.
 
-        A word's text is what pdfplumber returns, a font code such as ``(cid:1)`` included. Its
+        A word's text is what pdfplumber returns, a font code such as ``(cid:1)`` included, and
+        `names` give a coded font's glyphs their text before pdfplumber forms a word. Its
         index counts the words of its page from 0 in pdfplumber's order. It is bold when its
         font's name holds bold, semibold, demibold, demi, black or heavy in any case, the old
         classifier's rule. Its size is the median size of its glyphs. The pages come back
@@ -72,6 +89,8 @@ class PdfPlumberReader:
 
         Raises
         ------
+        ValueError
+            When `names` holds the names of another file than `pdf`.
         EffectError
             When the file lacks a page in `pages`, and for any error the libraries raise on a
             page at or before the last page in `pages`. pdfminer builds the pages in turn, so a
@@ -79,14 +98,41 @@ class PdfPlumberReader:
             read of every later page (step 4 plan, fact 10).
         """
         wanted = frozenset(pages)
-        source = WordSource(SourceKind.TEXT_LAYER, self.tool())
+        source = WordSource(SourceKind.TEXT_LAYER, named_tool(self.tool(), names))
         read = tuple(
             _guarded(f"page {page.page_number}", partial(_page, page, sha256, source))
-            for page in _pages(pdf, wanted)
+            for page in _pages(pdf, wanted, _own(pdf, names))
         )
         if missing := wanted - {page.number for page in read}:
             raise EffectError(f"the file has no page {min(missing)}")
         return Document(sha256, read)
+
+    def fonts(self, pdf: bytes) -> tuple[CodedFont, ...]:
+        """Return each coded font of the file, and each other font that prints a nameless code.
+
+        pdfminer reads every page, the forms that a page draws among them, and this keeps the
+        codes each font prints and forms no word. A coded font is a Type0 font with the encoding
+        ``Identity-H``, an identity ``CIDToGIDMap`` and an embedded TrueType program (`_is_coded`).
+        Any other font comes with no program, and only when a page prints a code of it that
+        pdfminer cannot name.
+
+        Raises
+        ------
+        EffectError
+            For any error the libraries raise, on any page.
+        """
+        document = _guarded("the file", partial(pdfplumber.open, BytesIO(pdf)))
+        fonts = _Fonts(())
+        codes = _Codes(fonts)
+        pages = PDFPage.create_pages(document.doc)
+        for number in count(1):
+            page = _guarded(f"page {number}", partial(next, pages, None))
+            if page is None:
+                break
+            codes.page = number
+            interpreter = PDFPageInterpreter(fonts, codes)
+            _guarded(f"page {number}", partial(interpreter.process_page, page))
+        return _guarded("the fonts", partial(_coded_fonts, fonts, codes))
 
     def render(self, pdf: bytes, page: int, dpi: int, turn: Turn) -> Rendered:
         """Draw the whole page as a PNG at `dpi` with pdfplumber's `to_image`, in its frame.
@@ -105,7 +151,7 @@ class PdfPlumberReader:
         return _guarded(f"page {page}", partial(_drawn, _page_at(pdf, page), dpi, turn))
 
     def tool(self) -> str:
-        """Return the tool string of every page that `words` reads.
+        """Return the tool string of every page that `words` reads with no names.
 
         It names the versions of pdfplumber and pdfminer.six, `WORDS`, and each of `OPTIONS`
         with its value in JSON. It leaves out ``return_chars``, which adds each word's glyphs
@@ -121,14 +167,130 @@ class PdfPlumberReader:
         )
 
 
-def _pages(pdf: bytes, wanted: frozenset[int]) -> Iterator[PlumberPage]:
+class _Fonts(PDFResourceManager):
+    """pdfminer's store of a file's fonts, which keeps each one's dictionary and names its codes.
+
+    pdfminer takes every font of a page from its store, whatever frame the page is built in and
+    whatever form draws the text, so a name given here reaches each glyph.
+    """
+
+    def __init__(self, names: Sequence[GlyphNames]) -> None:
+        super().__init__()
+        self.held: dict[PDFFont, Mapping[Any, Any]] = {}
+        self._names = {each.font: dict(each.names) for each in names}
+
+    def get_font(self, objid: object, spec: Mapping[str, object]) -> PDFFont:
+        """Return pdfminer's font, a coded one with no map holding its names.
+
+        A code that pdfminer gives a text without them, from the ``cmap`` of the font's program,
+        keeps that text.
+        """
+        font = super().get_font(objid, spec)
+        if font in self.held and self.held[font] is spec:
+            return font
+        self.held[font] = spec
+        names = self._names.get(_font_name(spec))
+        if names and "ToUnicode" not in spec and _is_coded(spec) and isinstance(font, PDFCIDFont):
+            named = UnicodeMap()
+            named.cid2unichr = {**names, **(font.unicode_map or UnicodeMap()).cid2unichr}
+            font.unicode_map = named
+        return font
+
+
+class _Codes(PDFTextDevice):
+    """A pdfminer device that draws nothing and keeps the pages on which each font prints a code."""
+
+    def __init__(self, fonts: _Fonts) -> None:
+        super().__init__(fonts)
+        self.page = 0
+        self.printed: dict[PDFFont, dict[int, set[int]]] = defaultdict(lambda: defaultdict(set))
+
+    def render_char(
+        self,
+        matrix: Any,
+        font: PDFFont,
+        fontsize: float,
+        scaling: float,
+        rise: float,
+        cid: int,
+        ncs: Any,
+        graphicstate: Any,
+    ) -> float:
+        """Keep the code, and return no advance, since no glyph's place is read."""
+        self.printed[font][cid].add(self.page)
+        return 0.0
+
+
+def _coded_fonts(fonts: _Fonts, codes: _Codes) -> tuple[CodedFont, ...]:
+    """Return what `PdfPlumberReader.fonts` lists, once the device has read every page."""
+    found: list[CodedFont] = []
+    for font, spec in fonts.held.items():
+        printed = tuple(
+            (code, tuple(sorted(on))) for code, on in sorted(codes.printed[font].items())
+        )
+        if _is_coded(spec) and isinstance(font, PDFCIDFont):
+            program = stream_value(_descriptor(spec)["FontFile2"]).get_data()
+            held = font.unicode_map if "ToUnicode" in spec else None
+            names = None if held is None else tuple(sorted(held.cid2unichr.items()))
+            found.append(CodedFont(_font_name(spec), program, names, printed))
+        elif nameless := tuple((code, on) for code, on in printed if _is_nameless(font, code)):
+            found.append(CodedFont(_font_name(spec), b"", None, nameless))
+    return tuple(found)
+
+
+def _descendant(spec: Mapping[Any, Any]) -> Mapping[Any, Any]:
+    """Return the one font that a Type0 font draws its glyphs from."""
+    return dict_value(list_value(spec["DescendantFonts"])[0])
+
+
+def _descriptor(spec: Mapping[Any, Any]) -> Mapping[Any, Any]:
+    return dict_value(_descendant(spec).get("FontDescriptor", {}))
+
+
+def _is_coded(spec: Mapping[Any, Any]) -> bool:
+    """Return whether a font's codes are the glyph numbers of an embedded TrueType program."""
+    if literal_name(spec.get("Subtype")) != "Type0":
+        return False
+    if literal_name(resolve1(spec.get("Encoding"))) != "Identity-H":
+        return False
+    glyphs = literal_name(resolve1(_descendant(spec).get("CIDToGIDMap")))
+    return glyphs == "Identity" and "FontFile2" in _descriptor(spec)
+
+
+def _is_nameless(font: PDFFont, code: int) -> bool:
+    try:
+        font.to_unichr(code)
+    except PDFUnicodeNotDefined:
+        return True
+    return False
+
+
+def _font_name(spec: Mapping[Any, Any]) -> str:
+    return literal_name(resolve1(spec.get("BaseFont")))
+
+
+def _own(pdf: bytes, names: Sequence[GlyphNames]) -> Sequence[GlyphNames]:
+    """Return `names`, or raise ValueError when one of them names another file than `pdf`."""
+    if names:
+        sha = digest_of(pdf).hexdigest()
+        if other := [each for each in names if each.doc_sha256 != sha]:
+            raise ValueError(f"{other[0].id} names the glyphs of {other[0].doc_sha256}, not {sha}")
+    return names
+
+
+def _pages(
+    pdf: bytes, wanted: frozenset[int], names: Sequence[GlyphNames] = ()
+) -> Iterator[PlumberPage]:
     """Yield pdfplumber's page for each page in `wanted`, or for every page when it is empty.
 
     It stops after the last page in `wanted` and passes over a page the file lacks, which the
     caller reports. It builds pdfplumber's page only for a page in `wanted`, so a box that
-    pdfplumber alone reads, such as an art box, can stop the walk only on such a page.
+    pdfplumber alone reads, such as an art box, can stop the walk only on such a page. The page
+    keeps the file's store of fonts, so its glyphs take their `names` in each frame it is built in.
     """
     document = _guarded("the file", partial(pdfplumber.open, BytesIO(pdf)))
+    if names:
+        document.rsrcmgr = _Fonts(names)
     objects = PDFPage.create_pages(document.doc)
     last = max(wanted, default=0)
     for number in count(1):
@@ -143,8 +305,8 @@ def _pages(pdf: bytes, wanted: frozenset[int]) -> Iterator[PlumberPage]:
             return
 
 
-def _page_at(pdf: bytes, number: int) -> PlumberPage:
-    page = next(_pages(pdf, frozenset((number,))), None)
+def _page_at(pdf: bytes, number: int, names: Sequence[GlyphNames] = ()) -> PlumberPage:
+    page = next(_pages(pdf, frozenset((number,)), names), None)
     if page is None:
         raise EffectError(f"the file has no page {number}")
     return page

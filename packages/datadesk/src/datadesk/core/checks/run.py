@@ -39,8 +39,9 @@ from checkedtables.table import Finding, Row, Severity, Table, TableId
 from datadesk.core.catalog import DatasetSpec
 from datadesk.core.context import Failed, Parsed, ParsedDocument, RepoSnapshot, Waiting
 from datadesk.core.domain import ArchiveIndex, DocumentVersion, EditionKey, Period
+from datadesk.core.glyphs import named_tool
 from datadesk.core.parse_plan import CONFIDENCE_FLOOR
-from datadesk.core.records import ocr_source, records_for, unused_records
+from datadesk.core.records import GlyphNames, ocr_source, records_for, unused_records
 from datadesk.core.release.proof import CellAt
 from datadesk.core.release.provenance import verify_cell_provenance
 from datadesk.core.tables.catalog import TableEntry, entry
@@ -166,7 +167,9 @@ def check_all(parsed: Sequence[ParsedDocument], repo: RepoSnapshot) -> tuple[Che
     finding on that edition's gate alone, so a record of another table of the file never stops
     this dataset. A word source holds for the whole file, so each dataset's gate counts it, and
     it is used when a parse of any table of the file used it. The `ocr_source` of a scan counts
-    as used, since the plan read the scan's words through it.
+    as used, since the plan read the scan's words through it. The `[[glyph_names]]` of a file count
+    as used when every page of the edition's parses has the tool string that `named_tool` gives for
+    all of them, and otherwise each is an ``unused_record``.
 
     Each corrected `Amount` of the edition's tables that `unproven_corrections` finds unproven is a
     BLOCK ``unproven_correction`` finding on its row's page (decisions 36, 42 and 49, design section
@@ -283,6 +286,8 @@ def _checked(
     used |= {source.id for source in records.word_sources if source.id in read}
     if (source := ocr_source(records)) is not None:
         used |= {source.id}
+    if _read_through(documents, records.glyph_names):
+        used |= {names.id for names in records.glyph_names}
     ran = bool(documents) and not any(isinstance(d.result, Waiting) for d in documents)
     spec = repo.catalog.dataset(dataset)
     lacked, unindexed = _unused(spec, version, tables, repo.index)
@@ -309,6 +314,17 @@ def _checked(
     gate = match_acknowledgments(report, acks, frozenset({version.sha256}))
     ordered = tuple(sorted(documents, key=lambda document: document.table))
     return CheckedEdition(dataset, version, ordered, report, gate)
+
+
+def _read_through(documents: Sequence[ParsedDocument], names: Sequence[GlyphNames]) -> bool:
+    """Return whether every page of the parses was read through all of a file's glyph names.
+
+    A page's tool string holds one sha256 of all the names, so they are used together or not at
+    all. A word names no font, and a font may print on no page of a table, so no parse can tell
+    the use of one record from another's.
+    """
+    pages = [page for document in documents for page in document.doc.pages]
+    return bool(pages) and all(page.source.tool.endswith(named_tool("", names)) for page in pages)
 
 
 def _unmatched(

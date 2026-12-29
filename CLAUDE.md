@@ -190,6 +190,10 @@ Step 1 creates these. Keep this list true as tooling changes.
   `packages/datadesk/tests/fixtures/words/<series>_<YYYY_MM_DD>_p<n>.py`, with the stage before
   `_p` when it is not `none`. The words of a scan's declared page come from its archived OCR
   envelope. It caches the words in `.cache/words` and only reads the bucket.
+- `uv run --env-file .env datadesk glyphs <pdf> --like <sha256>`, with one `--like` for each like
+  file, prints the `[[glyph_names]]` records of a saved PDF whose fonts do not say which characters
+  they draw, from archived files that name the same glyphs, as the text of its records file. It
+  writes no file and only reads the bucket.
 - `uv run --env-file .env datadesk crops <tsv> <folder>` reads the archived PDFs of the rows of
   a crop file, such as `docs/evidence/crops/qcmr_positions.tsv`, and writes each page they name
   at 200 dpi to `<folder>/pages/`, the band of each row with a `page_label` to `<folder>/rows/`,

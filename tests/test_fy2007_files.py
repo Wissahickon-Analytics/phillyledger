@@ -176,10 +176,12 @@ def test_score_page_keeps_its_bytes() -> None:
 def test_fy2007_changes_no_other_records_file() -> None:
     folder = REPO / RECORDS_PATH
     own = {f"qcmr/{versions()[edition].edition.stem()}.toml" for edition in FY2007}
+    later = "qcmr/qcmr_2026_09_30.toml"
     held = {
         path.relative_to(folder).as_posix(): sha256(path.read_bytes()).hexdigest()
         for path in sorted(folder.rglob("*.toml"))
     }
     assert own <= held.keys()
-    others = "".join(f"{name} {digest}\n" for name, digest in held.items() if name not in own)
+    assert len(kept := held.keys() - own - {later}) == 37
+    others = "".join(f"{name} {digest}\n" for name, digest in held.items() if name in kept)
     assert sha256(others.encode()).hexdigest() == OTHER_RECORDS

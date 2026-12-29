@@ -8,9 +8,10 @@ from botocore.awsrequest import AWSPreparedRequest, AWSResponse
 
 from checkedtables.refs import Sha256
 from checkedtables.words import Document, Page
+from datadesk.core.glyphs import CodedFont, named_tool
 from datadesk.core.ocr import OCR_CONFIG
 from datadesk.core.parse_plan import WordKey
-from datadesk.core.records import Turn
+from datadesk.core.records import GlyphNames, Turn
 from datadesk.shell.adapters.s3 import S3Store
 from datadesk.shell.ports import (
     Condition,
@@ -88,10 +89,15 @@ class FakePdf:
     def __init__(self, texts: Mapping[bytes, str]) -> None:
         self.texts = dict(texts)
 
-    def page1_text(self, pdf: bytes) -> str:
+    def page1_text(self, pdf: bytes, names: Sequence[GlyphNames] = ()) -> str:
         return self.texts[pdf]
 
-    def words(self, pdf: bytes, sha256: Sha256, pages: Sequence[int]) -> Document:
+    def words(
+        self, pdf: bytes, sha256: Sha256, pages: Sequence[int], names: Sequence[GlyphNames] = ()
+    ) -> Document:
+        raise NotImplementedError
+
+    def fonts(self, pdf: bytes) -> tuple[CodedFont, ...]:
         raise NotImplementedError
 
     def render(self, pdf: bytes, page: int, dpi: int, turn: Turn) -> Rendered:
@@ -157,13 +163,18 @@ class FixtureReader:
         self.pages = dict(pages)
         self.read: list[Sha256] = []
 
-    def page1_text(self, pdf: bytes) -> str:
+    def page1_text(self, pdf: bytes, names: Sequence[GlyphNames] = ()) -> str:
         return self.covers[pdf]
 
-    def words(self, pdf: bytes, sha256: Sha256, pages: Sequence[int]) -> Document:
+    def words(
+        self, pdf: bytes, sha256: Sha256, pages: Sequence[int], names: Sequence[GlyphNames] = ()
+    ) -> Document:
         self.read.append(sha256)
         held = (page for page in self.pages[pdf] if not pages or page.number in pages)
-        return Document(sha256, tuple(under(page, sha256) for page in held))
+        return Document(sha256, tuple(under(page, sha256, names) for page in held))
+
+    def fonts(self, pdf: bytes) -> tuple[CodedFont, ...]:
+        raise NotImplementedError
 
     def render(self, pdf: bytes, page: int, dpi: int, turn: Turn) -> Rendered:
         raise NotImplementedError
@@ -183,9 +194,10 @@ class ArchivedOcr:
         return self.responses[page_png]
 
 
-def under(page: Page, sha: Sha256) -> Page:
+def under(page: Page, sha: Sha256, names: Sequence[GlyphNames] = ()) -> Page:
     words = tuple(replace(word, ref=replace(word.ref, doc_sha256=sha)) for word in page.words)
-    return replace(page, doc_sha256=sha, words=words)
+    source = replace(page.source, tool=named_tool(page.source.tool, names))
+    return replace(page, doc_sha256=sha, words=words, source=source)
 
 
 class Body(BytesIO):

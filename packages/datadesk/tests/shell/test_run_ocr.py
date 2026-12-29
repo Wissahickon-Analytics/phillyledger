@@ -21,9 +21,10 @@ from checkedtables.refs import Sha256
 from checkedtables.words import Document
 from datadesk.core.domain import DocumentVersion, EditionKey, Period
 from datadesk.core.fetch import pdf_key
+from datadesk.core.glyphs import CodedFont
 from datadesk.core.index import parse_index, render_index
 from datadesk.core.ocr import OCR_CONFIG, OCR_DPI, OcrPage, ocr_envelope, textract_to_document
-from datadesk.core.records import Turn
+from datadesk.core.records import GlyphNames, Turn
 from datadesk.shell import cli
 from datadesk.shell.adapters.pdf_pdfplumber import PdfPlumberReader
 from datadesk.shell.cli import check_command, main
@@ -89,12 +90,17 @@ class ScanReader:
         self.inner = inner
         self.drawn: list[tuple[int, int, Turn]] = []
 
-    def page1_text(self, pdf: bytes) -> str:
-        return self.inner.page1_text(pdf)
+    def page1_text(self, pdf: bytes, names: Sequence[GlyphNames] = ()) -> str:
+        return self.inner.page1_text(pdf, names)
 
-    def words(self, pdf: bytes, sha256: Sha256, pages: Sequence[int]) -> Document:
+    def words(
+        self, pdf: bytes, sha256: Sha256, pages: Sequence[int], names: Sequence[GlyphNames] = ()
+    ) -> Document:
         assert sha256 != SHA, "a scan's text layer is never read"
-        return self.inner.words(pdf, sha256, pages)
+        return self.inner.words(pdf, sha256, pages, names)
+
+    def fonts(self, pdf: bytes) -> tuple[CodedFont, ...]:
+        return self.inner.fonts(pdf)
 
     def render(self, pdf: bytes, page: int, dpi: int, turn: Turn) -> Rendered:
         self.drawn.append((page, dpi, turn))

@@ -310,32 +310,12 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
   60). If a table of the report for March 31 or June 30, 2007 is not released, the public release leaves
   out the same table of the two reports of 2006, so no series starts, stops and starts again. Private
   releases may hold the gap.
-- **The FY2027 Q1 report waits for a font map, a note no step's plan takes yet** (November 24,
-  2026, step 3, S3-E. Updated December 11, 2026, S7-I). The City's report for September 30,
-  2026 is saved as `qcmr-2026-09-30.pdf` in `/Users/nhand/DataProjects/phillyledger-held/qcmr-city`,
-  with sha
-  `640068cb7a8a5d6c621f0ac6a0b2e16df6c290fc1036ea95f2260057be58f365`, 1,072,165 bytes and 92 pages.
-  Its cover has no text a program can read (QPOS-Q38), so `confirm_period` returns
-  `period_unreadable`, and `plan_fetch` rejects it and neither stores nor indexes it (step 3 plan,
-  fact 14). Other pages differ. Under `pdftotext -layout`, page 2 prints only shifted glyph codes,
-  and page 10 prints its title lines and amounts that way and its row labels as text. Page 6 prints
-  "For the Period Ending September 30, 2026", and page 50 prints a table of performance measures.
-  The step 3 planning session read pages 1, 2 and 10 with pdfplumber, and the step 3 cleanup read
-  pages 1, 2, 6, 10 and 50 with `pdftotext`. No run has sorted the other 87 pages, so no run says
-  which pages need OCR. The owner chose to let it wait until a later step can read its cover
-  (answer D). Step 7 adds `datadesk ocr --spend` (design section 15), and Textract calls need the
-  owner's go-ahead (hard rule 8 of `CLAUDE.md`). Step 4 ports no font repair, because none of the
-  20 archived files prints a font code (`docs/plans/step-04.md`, facts 1 and 2, answer 1). This
-  file does: pdfplumber 0.11.10 gives a `(cid:N)` code on 86 of its 92 pages. The old repo's
-  `repair_cid_words`, run page by page on November 25, 2026, picks offset 29 on 56 of them and
-  leaves no code, the P-1 grid pages 35 and 36 among them. It refuses the other 30, the cover
-  among them, which has 5 words and one vocabulary hit where the rule wants three. With 29 added
-  to every code the cover reads "FOR THE PERIOD ENDING SEPTEMBER 30, 2026". Page 86, set in
-  Calibri, gives no words at that offset (fact 7). So the cover may need a font map and no OCR,
-  and one offset for each page is not the rule. The plan of the step that takes this report
-  designs the repair, and hard rule 4 applies to it. Step 7 indexed the reports of FY2008 Q1 to
-  FY2026 Q4 and left this one out, and no step of design section 15 takes it yet
-  (`docs/plans/step-07.md`, shape 14).
+- **The FY2027 Q1 report waited for a font map, and `docs/plans/fy2027-q1.md` answers it** (November
+  24, 2026, step 3, S3-E. Answered December 28, 2026). Eight fonts of the City's report for
+  September 30, 2026 do not say which characters they draw, the two of its cover among them, so the fetch
+  refused the file as `period_unreadable` (QPOS-Q38). It needs no OCR. Seven `[[glyph_names]]`
+  records name the glyphs from the same glyphs of the City's reports of March 31 and June 30, 2026
+  (design section 2.2). One offset for each page, the repair of the old repo, was not the rule.
 - **A loader builds each sha with `Sha256`, a note for the plan of the step that builds the TOML
   loaders** (November 25, 2026, standards sweep B). Standards sweep B gave a file's sha the type
   `Sha256`, whose constructor raises `ValueError` for anything but 64 lowercase hex characters,

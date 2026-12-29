@@ -55,6 +55,7 @@ TODAY = date(2026, 11, 24)
 FY2026_Q4_URL = (
     "https://admin.phila.gov/media/20260817162758/Quarterly-City-Managers-Report-June-30-2026.pdf"
 )
+NAMED_SHA = "640068cb7a8a5d6c621f0ac6a0b2e16df6c290fc1036ea95f2260057be58f365"
 FY2027_Q1_URL = "https://admin.phila.gov/media/20261117093015/Quarterly-City-Managers-Report-September-30-2026.pdf"
 HELD_PDFS = "DATADESK_HELD_PDFS"
 HELD_BIB_PDFS = "DATADESK_HELD_BIB_PDFS"
@@ -837,7 +838,10 @@ def test_the_saved_folder_gives_the_60_older_reports_once(tmp_path: Path) -> Non
     deps = Deps(SavedHttp(Path(folder)), store, PdfPlumberReader(), DictCache(), None, None)
 
     first = fetch_command(deps, root, "qcmr", date(2026, 12, 5))
-    added = first.plan.index_add
+    quarter = Period(date(2026, 7, 1), date(2026, 9, 30))
+    (named,) = [v for v in first.plan.index_add if v.edition.period == quarter]
+    assert (named.sha256, named.printed_period, named.supersedes) == (NAMED_SHA, quarter, None)
+    added = tuple(v for v in first.plan.index_add if v != named)
     assert len(added) == 60
     assert sorted(v.edition.period.end for v in added) == [
         date(year, month, day)
@@ -846,7 +850,7 @@ def test_the_saved_folder_gives_the_60_older_reports_once(tmp_path: Path) -> Non
         if date(2006, 9, 30) <= date(year, month, day) <= date(2021, 6, 30)
     ]
     assert [committed.by_sha(v.sha256) for v in added] == list(added)
-    assert len(store.objects) == 60
+    assert len(store.objects) == len(store.puts) == 61
     unread = sorted(v.edition.stem() for v in added if v.printed_period is None)
     assert unread == [path.stem for path in scans]
     assert {v.edition.id(): v.urls for v in added if v.via is Via.WAYBACK} == {
@@ -854,7 +858,7 @@ def test_the_saved_folder_gives_the_60_older_reports_once(tmp_path: Path) -> Non
         "qcmr:2009-06-30:none": (CAPTURE_URL,),
     }
     index_after_first = (root / INDEX_FILE).read_bytes()
-    assert len(parse_index(index_after_first.decode()).versions) == 80
+    assert len(parse_index(index_after_first.decode()).versions) == 81
 
     puts = list(store.puts)
     second = fetch_command(deps, root, "qcmr", date(2026, 12, 5))

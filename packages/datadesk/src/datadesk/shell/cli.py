@@ -13,7 +13,6 @@ from typing import Annotated, assert_never
 
 import typer
 
-from checkedtables.kinds import SourceKind
 from checkedtables.lines import Line
 from checkedtables.records import CellReading
 from checkedtables.refs import Sha256
@@ -34,8 +33,8 @@ from datadesk.core.domain import DocumentVersion
 from datadesk.core.fetch import FetchPlan, pdf_key
 from datadesk.core.listings import Listing, parse_listing
 from datadesk.core.ocr import ocr_pages
-from datadesk.core.parse_plan import ParsePlan, WordJob, ocr_word_key, plan_parse, word_key
-from datadesk.core.records import Turn, records_for
+from datadesk.core.parse_plan import ParsePlan, ocr_word_key, plan_parse, text_layer_job
+from datadesk.core.records import GlyphNames, Turn, records_for
 from datadesk.core.release.plan import (
     ReleaseBlocked,
     ReleaseInputs,
@@ -78,6 +77,7 @@ from datadesk.shell.report import (
 )
 from datadesk.shell.run_batch import page_command, sums_command
 from datadesk.shell.run_fetch import retried, run_fetch
+from datadesk.shell.run_glyphs import GlyphsStopped, glyphs_command, render_glyph_names
 from datadesk.shell.run_ocr import run_ocr
 from datadesk.shell.run_panel import (
     PANEL_PATH,
@@ -304,10 +304,8 @@ def fixture_command(
         if target.exists() and (held := _fixture_sha(target)) != doc_sha256:
             named = "no sha" if held is None else f"the sha {held}"
             raise FixtureStopped(f"{target} names {named}, not {doc_sha256}, and stays as it was")
-    scan = {
-        page.number: page
-        for page in ocr_pages(records_for(repo.records, doc_sha256, version.edition.period))
-    }
+    records = records_for(repo.records, doc_sha256, version.edition.period)
+    scan = {page.number: page for page in ocr_pages(records)}
     if scan and (undeclared := [number for number in numbers if number not in scan]):
         raise FixtureStopped(
             f"no table pages record of the scan {doc_sha256} declares {undeclared}"
@@ -317,9 +315,9 @@ def fixture_command(
         keys = [ocr_word_key(scan[number]) for number in numbers]
         decode_ocr(store, cache, [scan[n] for n in numbers if ocr_word_key(scan[n]) not in cached])
     else:
-        keys = [word_key(doc_sha256, numbers, pdf.tool())]
-        if keys[0] not in cached:
-            job = WordJob(doc_sha256, numbers, SourceKind.TEXT_LAYER, None, keys[0])
+        job = text_layer_job(doc_sha256, numbers, records.glyph_names, pdf.tool())
+        keys = [job.cache_key]
+        if job.cache_key not in cached:
             extract_words(store, pdf, cache, [job])
     document = merged_document(cache, keys)
     folder.mkdir(parents=True, exist_ok=True)
@@ -378,6 +376,7 @@ def crops_command(
         case _:
             assert_never(repo)
     stems: dict[Sha256, str] = {}
+    names: dict[Sha256, tuple[GlyphNames, ...]] = {}
     for row in rows:
         version = repo.index.by_sha(row.sha256)
         if version is None:
@@ -385,18 +384,18 @@ def crops_command(
         if (indexed := version.edition.id()) != row.edition:
             raise CropsStopped(f"the index names sha256 {row.sha256} {indexed}, not {row.edition}")
         stems[row.sha256] = version.edition.stem()
+        records = records_for(repo.records, row.sha256, version.edition.period)
+        names[row.sha256] = records.glyph_names
     pages: dict[tuple[Sha256, int], Page] = {}
     images: dict[tuple[Sha256, int], bytes] = {}
     cached = cache.keys()
     for sha in stems:
         numbers = tuple(sorted({row.page for row in rows if row.sha256 == sha}))
-        key = word_key(sha, numbers, pdf.tool())
-        if key not in cached:
-            extract_words(
-                store, pdf, cache, [WordJob(sha, numbers, SourceKind.TEXT_LAYER, None, key)]
-            )
+        job = text_layer_job(sha, numbers, names[sha], pdf.tool())
+        if job.cache_key not in cached:
+            extract_words(store, pdf, cache, [job])
         data = store.get(pdf_key(sha))
-        for page in merged_document(cache, [key]).pages:
+        for page in merged_document(cache, [job.cache_key]).pages:
             pages[sha, page.number] = page
             images[sha, page.number] = pdf.render(data, page.number, CROP_DPI, Turn.NONE).png
     written = [
@@ -699,6 +698,31 @@ def fixture(
         written = fixture_command(store, PdfPlumberReader(), cache, root, sha=sha, pages=pages)
         print(hide_keys("\n".join(f"wrote {path.relative_to(root)}" for path in written), settings))
     except (FixtureStopped, IntegrityError, EffectError) as error:
+        print(hide_keys(f"datadesk: {error}", settings), file=sys.stderr)
+        raise typer.Exit(1) from None
+    except BaseException:  # noqa: BLE001
+        print(hide_keys(format_exc(), settings), end="", file=sys.stderr)
+        raise typer.Exit(1) from None
+
+
+@app.command()
+def glyphs(
+    pdf: Annotated[Path, typer.Argument(help="a saved PDF, which the archive need not hold")],
+    like: Annotated[
+        list[str],
+        typer.Option(help="the sha256 of an archived file whose own maps name the same glyphs"),
+    ],
+) -> None:
+    """Print the records that name the glyphs of a saved PDF's coded fonts, from like files."""
+    try:
+        settings = load_settings(environ)
+    except MissingSettings as error:
+        print(f"datadesk: {error}", file=sys.stderr)
+        raise typer.Exit(1) from None
+    try:
+        records, unnamed = glyphs_command(s3_store(settings), PdfPlumberReader(), pdf, like)
+        print(hide_keys(render_glyph_names(records, unnamed), settings), end="")
+    except (GlyphsStopped, IntegrityError, EffectError) as error:
         print(hide_keys(f"datadesk: {error}", settings), file=sys.stderr)
         raise typer.Exit(1) from None
     except BaseException:  # noqa: BLE001
