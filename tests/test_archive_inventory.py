@@ -19,7 +19,7 @@ INVENTORY = REPO / "docs" / "evidence" / "inventory" / "qcmr.tsv"
 INDEX = REPO / INDEX_PATH
 
 QUARTER_ENDS = ((3, 31), (6, 30), (9, 30), (12, 31))
-FIRST, LAST = date(2006, 9, 30), date(2026, 6, 30)
+FIRST, LAST = date(2006, 9, 30), date(2026, 9, 30)
 EDITIONS = {
     edition.id(): edition
     for edition in (
@@ -200,17 +200,31 @@ def test_each_expected_edition_has_a_row_and_an_indexed_version() -> None:
 def test_each_inventory_pair_is_indexed_once() -> None:
     pairs = [(EDITIONS[row["edition"]], Sha256(row["sha256"])) for row in inventory()]
     lines = Counter((version.edition, version.sha256) for version in indexed())
-    assert len(pairs) == len(EDITIONS) == 80
+    assert len(pairs) == len(EDITIONS) == 81
     assert {pair: lines[pair] for pair in pairs} == dict.fromkeys(pairs, 1)
 
 
 def test_each_edition_is_indexed_under_its_inventory_sha() -> None:
     rows = inventory()
     filed = {version.sha256: version.edition for version in indexed()}
-    assert len(rows) == len(EDITIONS) == 80
+    assert len(rows) == len(EDITIONS) == 81
     assert [(row["sha256"], filed.get(row["sha256"])) for row in rows] == [
         (row["sha256"], EDITIONS[row["edition"]]) for row in rows
     ]
+
+
+def test_index_holds_the_report_of_september_2026() -> None:
+    (row,) = [row for row in inventory() if row["edition"] == "qcmr:2026-09-30:none"]
+    (version,) = [v for v in indexed() if v.edition == EDITIONS[row["edition"]]]
+    quarter = Period(date(2026, 7, 1), date(2026, 9, 30))
+    assert (version.edition.period, version.printed_period) == (quarter, quarter)
+    assert row["page1_period"] == "PERIOD ENDING SEPTEMBER 30, 2026"
+    sha = "640068cb7a8a5d6c621f0ac6a0b2e16df6c290fc1036ea95f2260057be58f365"
+    assert version.sha256 == row["sha256"] == sha
+    (url,) = version.urls
+    folder = "https://www.phila.gov/media/20261116163840"
+    assert url == row["url"] == f"{folder}/Quarterly-City-Managers-Report-Sept-30-2026.pdf"
+    assert (version.via, version.supersedes) == (Via.PUBLISHER, None)
 
 
 def test_every_inventory_row_is_checked() -> None:
