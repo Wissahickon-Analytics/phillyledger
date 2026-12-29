@@ -25,6 +25,7 @@ from datadesk.core.domain import Period
 from datadesk.core.records import (
     EditionNote,
     EditionRecords,
+    GlyphNames,
     NoteKind,
     RecordsFile,
     RepoRecords,
@@ -370,6 +371,59 @@ def test_records_for_gives_the_table_pages_of_one_file_beside_its_word_sources()
     )
     assert records_for(records, SHA, DECEMBER) == EditionRecords((SCAN,), (PAGES,))
     assert records_for(records, OTHER, DECEMBER) == EditionRecords((), (other,))
+
+
+ARIAL = GlyphNames(
+    "g1", SHA, "BBBPJE+Arial-BoldMT", (OTHER,), ((3, " "), (20, "1"), (564, "fi")), "no map"
+)
+
+
+def test_the_glyph_names_of_a_file_stay_with_each_of_its_tables() -> None:
+    other = replace(ARIAL, id="g2", doc_sha256=OTHER)
+    records = RepoRecords(
+        (
+            RecordsFile("qcmr_2026_09_30", (), glyph_names=(ARIAL,)),
+            RecordsFile("qcmr_2026_12_31", (), glyph_names=(other,)),
+        )
+    )
+    own = records_for(records, SHA, DECEMBER)
+    assert own == EditionRecords((), glyph_names=(ARIAL,))
+    assert own.of_tables(frozenset({"qcmr_positions"})) == own
+    assert records_for(records, OTHER, DECEMBER).glyph_names == (other,)
+
+
+def test_an_unused_glyph_names_record_is_a_block_finding_on_its_file() -> None:
+    records = EditionRecords((), glyph_names=(ARIAL,))
+    (unused,) = unused_records(records, frozenset())
+    assert (unused.severity, unused.code, unused.subject, unused.message, unused.doc_sha256) == (
+        Severity.BLOCK,
+        "unused_record",
+        "aaaaaaaa:g1",
+        "no parse used the glyph names record g1",
+        SHA,
+    )
+    assert unused_records(records, frozenset({"g1"})) == ()
+
+
+@pytest.mark.parametrize(
+    ("change", "message"),
+    [
+        pytest.param({"id": " "}, "an id", id="a_blank_id"),
+        pytest.param({"reason": ""}, "a reason", id="a_blank_reason"),
+        pytest.param({"like": ()}, "a like file", id="no_like_file"),
+        pytest.param({"names": ()}, "strictly ascending", id="no_name"),
+        pytest.param({"names": ((-1, "a"),)}, "strictly ascending", id="a_code_below_0"),
+        pytest.param({"names": ((3, "a"), (3, "b"))}, "strictly ascending", id="a_code_twice"),
+        pytest.param({"names": ((4, "a"), (3, "b"))}, "strictly ascending", id="out_of_order"),
+        pytest.param({"names": ((3, "a"), (4, ""))}, r"codes \[4\]", id="an_empty_text"),
+        pytest.param({"names": ((3, "(cid:3)"),)}, r"codes \[3\]", id="a_font_code"),
+    ],
+)
+def test_a_glyph_names_record_refuses_what_names_no_character(
+    change: dict[str, object], message: str
+) -> None:
+    with pytest.raises(ValueError, match=message):
+        replace(ARIAL, **change)
 
 
 def test_an_unused_table_pages_record_is_a_block_finding_on_its_file() -> None:

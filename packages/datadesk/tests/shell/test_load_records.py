@@ -21,6 +21,7 @@ from datadesk.core.domain import ArchiveIndex, DocumentVersion, EditionKey, Peri
 from datadesk.core.parse_plan import ParseJob, parse_context
 from datadesk.core.records import (
     EditionNote,
+    GlyphNames,
     NoteKind,
     RecordsFile,
     RepoRecords,
@@ -817,3 +818,75 @@ def test_a_blank_cell_note_names_its_row_where_the_label_repeats() -> None:
     assert (finding.severity, finding.code, finding.page) == (Severity.BLOCK, "blank_cell", 73)
     assert finding.subject.endswith(f":{atwater}")
     assert "3 rows" in finding.message
+
+
+NAMED = f"""
+[[glyph_names]]
+id = "qcmr_2007_12_31_arial"
+doc_sha256 = "{SHA}"
+font = "BBBPJE+Arial-BoldMT"
+like = ["{OTHER}"]
+reason = "The file gives this font no map."
+
+[glyph_names.names]
+20 = "1"
+3 = "\\u00a0"
+564 = "fi"
+"""
+GLYPH_NAMES = f"{PATH}:glyph_names 1"
+
+
+def test_load_records_reads_the_names_of_a_font_by_code() -> None:
+    loaded = load_records([(PATH, NAMED)], EMPTY, TABLES)
+    names = GlyphNames(
+        "qcmr_2007_12_31_arial",
+        SHA,
+        "BBBPJE+Arial-BoldMT",
+        (OTHER,),
+        ((3, "\xa0"), (20, "1"), (564, "fi")),
+        "The file gives this font no map.",
+    )
+    assert loaded == RepoRecords((RecordsFile("qcmr_2007_12_31", (), glyph_names=(names,)),))
+
+
+@pytest.mark.parametrize(
+    ("before", "after", "expected"),
+    [
+        pytest.param('20 = "1"', "20 = 1", [("records_wrong_type", GLYPH_NAMES)], id="a_number"),
+        pytest.param('20 = "1"', '020 = "1"', [("records_bad_value", GLYPH_NAMES)], id="a_zero"),
+        pytest.param('20 = "1"', 'A = "1"', [("records_bad_value", GLYPH_NAMES)], id="a_letter"),
+        pytest.param('20 = "1"', '"٣" = "1"', [("records_bad_value", GLYPH_NAMES)], id="a_digit"),
+        pytest.param('20 = "1"', '-1 = "1"', [("records_bad_value", GLYPH_NAMES)], id="below_0"),
+        pytest.param('20 = "1"', '20 = ""', [("records_bad_value", GLYPH_NAMES)], id="no_text"),
+        pytest.param(f'["{OTHER}"]', "[]", [("records_bad_value", GLYPH_NAMES)], id="no_like"),
+        pytest.param(
+            'reason = "The file gives this font no map."',
+            'reason = "The file gives this font no map."\ntable = "qcmr_positions"',
+            [("records_unknown_field", GLYPH_NAMES)],
+            id="a_table",
+        ),
+    ],
+)
+def test_load_records_refuses_glyph_names_it_cannot_use(
+    before: str, after: str, expected: list[tuple[str, str]]
+) -> None:
+    assert NAMED.count(before) == 1
+    assert codes(load_records([(PATH, NAMED.replace(before, after))], EMPTY, TABLES)) == expected
+
+
+def test_two_records_of_the_names_of_one_font_are_refused() -> None:
+    again = NAMED.replace("_arial", "_again")
+    assert codes(load_records([(PATH, NAMED + again)], EMPTY, TABLES)) == [
+        ("records_two_glyph_names", f"{SHA}:BBBPJE+Arial-BoldMT")
+    ]
+    other = again.replace("Arial-BoldMT", "ArialMT")
+    assert isinstance(load_records([(PATH, NAMED + other)], EMPTY, TABLES), RepoRecords)
+
+
+def test_glyph_names_under_another_edition_are_misfiled() -> None:
+    refused = [("records_wrong_edition", "qcmr_2007_12_31_arial")]
+    for sha, edition in ((SHA, SEPTEMBER), (OTHER, DECEMBER)):
+        index = ArchiveIndex((version(sha, edition),))
+        assert codes(load_records([(PATH, NAMED)], index, TABLES)) == refused
+    for index in (EMPTY, ArchiveIndex((version(SHA, DECEMBER),))):
+        assert isinstance(load_records([(PATH, NAMED)], index, TABLES), RepoRecords)
