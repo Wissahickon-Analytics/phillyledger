@@ -228,6 +228,7 @@ def test_fy2007_eras_are_chosen_by_captions(edition: str) -> None:
         assert [built.era for built in result.tables] == [era], table
     # A page without its captions takes the era of what it still prints, or none, whatever its date.
     # "July" is the one word of the balances' signature that finding their page does not need.
+    # It leaves the second cash page, which prints the balances, and the first page stays whole.
     damaged = {
         O2: (("TO", "DATE"), "era_out_of_range", "era year_end covers 2011-04-01 to now"),
         O3: (("TO", "DATE"), "era_out_of_range", "era year_end covers 2011-04-01 to now"),
@@ -239,7 +240,11 @@ def test_fy2007_eras_are_chosen_by_captions(edition: str) -> None:
     }
     for table in eras:
         captions, code, told = damaged[table]
-        result = parse(table, without(document(edition, table), *captions))
+        whole = document(edition, table)
+        doc = without(whole, *captions)
+        if table == BALANCES:
+            doc = replace(doc, pages=(whole.pages[0], doc.pages[1]))
+        result = parse(table, doc)
         assert isinstance(result, Failed), table
         assert {(f.severity, f.code) for f in result.findings} == {(Severity.BLOCK, code)}, table
         assert all(f.message.startswith(told) for f in result.findings), table
