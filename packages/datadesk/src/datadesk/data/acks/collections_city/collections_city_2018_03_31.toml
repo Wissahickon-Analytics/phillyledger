@@ -1,0 +1,98 @@
+[[acknowledgment]]
+id = "collections-city-2018-03-total-philadelphia-beverage-tax"
+kind = "source_arithmetic"
+reason = "Publisher arithmetic defect in the increase column. The two printed beverage-tax rows have FYTD prior-year values of 12,112,109 and 72,241, totaling 12,184,350, but the source leaves that total cell blank and prints the full current-year total 57,591,695 as the increase. The printed increase should be 45,407,345, which the detail rows also prove."
+reviewed_by = "S9-D"
+reviewed_on = 2026-12-30
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "25b1077a9313ba82ebe17096561f6352c9a27ede152f9521dd60a0a5cefae2e7"
+  check = "parts_add_to_totals"
+  table = "collections_city"
+  row = "block=other_taxes|line=total|tax=beverage"
+  column = "increase"
+  residual = "12184350"
+  page = 2
+  operands = [
+    ["collections_city", "block=other_taxes|line=total|tax=beverage", "increase", "57591695"],
+    ["collections_city", "block=other_taxes|cohort=current|tax=beverage", "increase", "45334892"],
+    ["collections_city", "block=other_taxes|cohort=prior|tax=beverage", "increase", "72453"],
+  ]
+
+[[acknowledgment]]
+id = "collections-city-2018-03-other-sums"
+kind = "source_typo"
+reason = "On page 2, TOTAL PHILADELPHIA BEVERAGE TAX prints 6,180,869 for March 2017, where its two lines are blank, and prints nothing for last year's year to date, where they print 12,112,109 and 72,241. TOTAL TAX REVENUE counts those two, so its 2,170,311,979 is 12,184,350 over the sum of the totals and lines printed for it. The beverage total prints an increase of 57,591,695, its whole year to date (the record collections-city-2018-03-total-philadelphia-beverage-tax), so the 236,296,813 of TOTAL TAX REVENUE is 12,184,350 under the increases printed for it. gpt-6.3-astra read these numbers from the page images alone and found each as this record holds it. It judged that the total of March 2017 has no line to add, and that TOTAL TAX REVENUE also counts the two beverage lines. It judged that the other two sums do not add up."
+reviewed_by = "S9-D"
+reviewed_on = 2026-12-30
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "25b1077a9313ba82ebe17096561f6352c9a27ede152f9521dd60a0a5cefae2e7"
+  check = "parts_add_to_totals"
+  table = "collections_city"
+  row = "block=other_taxes|line=total|tax=beverage"
+  column = "fytd_prior"
+  page = 2
+  operands = [
+    ["collections_city", "block=other_taxes|line=total|tax=beverage", "fytd_prior", "blank"],
+    ["collections_city", "block=other_taxes|cohort=current|tax=beverage", "fytd_prior", "12112109"],
+    ["collections_city", "block=other_taxes|cohort=prior|tax=beverage", "fytd_prior", "72241"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "25b1077a9313ba82ebe17096561f6352c9a27ede152f9521dd60a0a5cefae2e7"
+  check = "parts_add_to_totals"
+  table = "collections_city"
+  row = "block=other_taxes|line=total|tax=beverage"
+  column = "month_prior"
+  residual = "6180869"
+  page = 2
+  operands = [
+    ["collections_city", "block=other_taxes|line=total|tax=beverage", "month_prior", "6180869"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "25b1077a9313ba82ebe17096561f6352c9a27ede152f9521dd60a0a5cefae2e7"
+  check = "parts_add_to_totals"
+  table = "collections_city"
+  row = "line=total_tax_revenue"
+  column = "fytd_prior"
+  residual = "12184350"
+  page = 2
+  operands = [
+    ["collections_city", "line=total_tax_revenue", "fytd_prior", "2170311979"],
+    ["collections_city", "block=other_taxes|tax=amusement", "fytd_prior", "15414042"],
+    ["collections_city", "block=other_taxes|tax=outdoor_advertising", "fytd_prior", "2070287"],
+    ["collections_city", "block=other_taxes|tax=parking_lot", "fytd_prior", "70009584"],
+    ["collections_city", "block=other_taxes|tax=realty_transfer", "fytd_prior", "176579355"],
+    ["collections_city", "block=other_taxes|tax=sales", "fytd_prior", "139325710"],
+    ["collections_city", "block=other_taxes|tax=tobacco", "fytd_prior", "843892"],
+    ["collections_city", "block=other_taxes|tax=valet_parking", "fytd_prior", "1044925"],
+    ["collections_city", "line=total|scope=city|tax=wage_earnings_net_profits", "fytd_prior", "1086916125"],
+    ["collections_city", "line=total|tax=business_income_receipts", "fytd_prior", "122930508"],
+    ["collections_city", "line=total|tax=real_estate", "fytd_prior", "542993201"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "25b1077a9313ba82ebe17096561f6352c9a27ede152f9521dd60a0a5cefae2e7"
+  check = "parts_add_to_totals"
+  table = "collections_city"
+  row = "line=total_tax_revenue"
+  column = "increase"
+  residual = "-12184350"
+  page = 2
+  operands = [
+    ["collections_city", "line=total_tax_revenue", "increase", "236296813"],
+    ["collections_city", "block=other_taxes|line=all_other", "increase", "92333"],
+    ["collections_city", "block=other_taxes|line=total|tax=beverage", "increase", "57591695"],
+    ["collections_city", "block=other_taxes|tax=amusement", "increase", "1540717"],
+    ["collections_city", "block=other_taxes|tax=outdoor_advertising", "increase", "90181"],
+    ["collections_city", "block=other_taxes|tax=parking_lot", "increase", "-250897"],
+    ["collections_city", "block=other_taxes|tax=realty_transfer", "increase", "70545304"],
+    ["collections_city", "block=other_taxes|tax=sales", "increase", "10052293"],
+    ["collections_city", "block=other_taxes|tax=tobacco", "increase", "134111"],
+    ["collections_city", "block=other_taxes|tax=valet_parking", "increase", "1117249"],
+    ["collections_city", "line=total|scope=city|tax=wage_earnings_net_profits", "increase", "58087770"],
+    ["collections_city", "line=total|tax=business_income_receipts", "increase", "-3143449"],
+    ["collections_city", "line=total|tax=real_estate", "increase", "52623856"],
+  ]

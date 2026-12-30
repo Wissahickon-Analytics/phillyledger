@@ -1,0 +1,144 @@
+[[acknowledgment]]
+id = "collections-city-2018-10-total-general-fund-and-pica"
+kind = "source_arithmetic"
+reason = "Publisher spreadsheet formula defect. The source prints 1,773,510,498 for TOTAL GENERAL FUND AND PICA, while the adjacent TOTAL GENERAL FUND and LESS PICA rows print 1,272,138,255 and 154,629,428. Their sum is 1,426,767,683, leaving the printed parent high by 346,742,815."
+reviewed_by = "S9-D"
+reviewed_on = 2026-12-30
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "8e583b964f1faae144e4e45fe83a77b1ac728a31f226320bd66cdd4f6bab02e3"
+  check = "lines_add_to_general_fund_and_pica"
+  table = "collections_city"
+  row = "line=total_general_fund_and_pica"
+  column = "fytd_prior"
+  residual = "346742815"
+  page = 4
+  operands = [
+    ["collections_city", "line=total_general_fund_and_pica", "fytd_prior", "1773510498"],
+    ["collections_city", "block=governmental|line=commonwealth", "fytd_prior", "183652644"],
+    ["collections_city", "block=governmental|line=other_units", "fytd_prior", "130173"],
+    ["collections_city", "block=governmental|line=parking_authority", "fytd_prior", "16526319"],
+    ["collections_city", "block=governmental|line=pica_transfer", "fytd_prior", "109815675"],
+    ["collections_city", "block=governmental|line=us_government", "fytd_prior", "12735275"],
+    ["collections_city", "block=local_non_tax|line=all_other", "fytd_prior", "46669208"],
+    ["collections_city", "block=local_non_tax|line=cable_television", "fytd_prior", "5974910"],
+    ["collections_city", "block=local_non_tax|line=court_related_costs", "fytd_prior", "16688626"],
+    ["collections_city", "block=local_non_tax|line=emergency_medical_services", "fytd_prior", "13596057"],
+    ["collections_city", "block=local_non_tax|line=interest", "fytd_prior", "844563"],
+    ["collections_city", "block=local_non_tax|line=license_and_inspection_fees", "fytd_prior", "19143341"],
+    ["collections_city", "block=local_non_tax|line=non_profit_contribution", "fytd_prior", "579664"],
+    ["collections_city", "block=local_non_tax|line=sale_of_assets", "fytd_prior", "483240"],
+    ["collections_city", "block=local_non_tax|line=traffic_fines", "fytd_prior", "1613452"],
+    ["collections_city", "block=other_taxes|cohort=current|tax=beverage", "fytd_prior", "27725265"],
+    ["collections_city", "block=other_taxes|line=all_other", "fytd_prior", "67428"],
+    ["collections_city", "block=other_taxes|tax=amusement", "fytd_prior", "8889439"],
+    ["collections_city", "block=other_taxes|tax=outdoor_advertising", "fytd_prior", "1023322"],
+    ["collections_city", "block=other_taxes|tax=parking_lot", "fytd_prior", "30967802"],
+    ["collections_city", "block=other_taxes|tax=realty_transfer", "fytd_prior", "115655033"],
+    ["collections_city", "block=other_taxes|tax=sales", "fytd_prior", "81401889"],
+    ["collections_city", "block=other_taxes|tax=tobacco", "fytd_prior", "28278"],
+    ["collections_city", "block=other_taxes|tax=valet_parking", "fytd_prior", "1175168"],
+    ["collections_city", "cohort=current|scope=city|tax=earnings", "fytd_prior", "1145973"],
+    ["collections_city", "cohort=current|scope=city|tax=net_profits", "fytd_prior", "724034"],
+    ["collections_city", "cohort=current|scope=city|tax=wage", "fytd_prior", "493357892"],
+    ["collections_city", "cohort=current|scope=pica|tax=earnings", "fytd_prior", "582550"],
+    ["collections_city", "cohort=current|scope=pica|tax=net_profits", "fytd_prior", "674281"],
+    ["collections_city", "cohort=current|scope=pica|tax=wage", "fytd_prior", "149951490"],
+    ["collections_city", "cohort=current|tax=business_income_receipts", "fytd_prior", "36134755"],
+    ["collections_city", "cohort=current|tax=real_estate", "fytd_prior", "16681904"],
+    ["collections_city", "cohort=prior|scope=city|tax=earnings", "fytd_prior", "1703344"],
+    ["collections_city", "cohort=prior|scope=city|tax=net_profits", "fytd_prior", "1922809"],
+    ["collections_city", "cohort=prior|scope=city|tax=wage", "fytd_prior", "2518191"],
+    ["collections_city", "cohort=prior|scope=pica|tax=earnings", "fytd_prior", "867017"],
+    ["collections_city", "cohort=prior|scope=pica|tax=net_profits", "fytd_prior", "1788479"],
+    ["collections_city", "cohort=prior|scope=pica|tax=wage", "fytd_prior", "765611"],
+    ["collections_city", "cohort=prior|tax=business_income_receipts", "fytd_prior", "9080141"],
+    ["collections_city", "cohort=prior|tax=real_estate", "fytd_prior", "13482441"],
+  ]
+
+[[acknowledgment]]
+id = "collections-city-2018-10-other-sums"
+kind = "source_arithmetic"
+reason = "On page 4, TOTAL GENERAL FUND AND PICA prints 1,773,510,498 for last year's year to date, 346,742,815 over the sum of its lines (the record collections-city-2018-10-total-general-fund-and-pica). TOTAL GENERAL FUND prints 1,272,138,255, which agrees with the lines less the PICA row, so it is 346,742,815 under the printed total less that row. Each of the two rows takes its increase from its own two years to date. So the grand total's (291,324,089) is 346,742,815 under the increases of its lines, and TOTAL GENERAL FUND's 45,083,888 is 346,742,815 over the grand total's less the PICA row's. gpt-6.3-astra read these numbers from the page images alone and found each as this record holds it. It judged that the page does not add up."
+reviewed_by = "S9-D"
+reviewed_on = 2026-12-30
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "8e583b964f1faae144e4e45fe83a77b1ac728a31f226320bd66cdd4f6bab02e3"
+  check = "general_fund_is_gfp_less_pica"
+  table = "collections_city"
+  row = "line=total_general_fund"
+  column = "fytd_prior"
+  residual = "-346742815"
+  page = 4
+  operands = [
+    ["collections_city", "line=total_general_fund", "fytd_prior", "1272138255"],
+    ["collections_city", "line=less_pica", "fytd_prior", "154629428"],
+    ["collections_city", "line=total_general_fund_and_pica", "fytd_prior", "1773510498"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "8e583b964f1faae144e4e45fe83a77b1ac728a31f226320bd66cdd4f6bab02e3"
+  check = "general_fund_is_gfp_less_pica"
+  table = "collections_city"
+  row = "line=total_general_fund"
+  column = "increase"
+  residual = "346742815"
+  page = 4
+  operands = [
+    ["collections_city", "line=total_general_fund", "increase", "45083888"],
+    ["collections_city", "line=less_pica", "increase", "10334838"],
+    ["collections_city", "line=total_general_fund_and_pica", "increase", "-291324089"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "8e583b964f1faae144e4e45fe83a77b1ac728a31f226320bd66cdd4f6bab02e3"
+  check = "lines_add_to_general_fund_and_pica"
+  table = "collections_city"
+  row = "line=total_general_fund_and_pica"
+  column = "increase"
+  residual = "-346742815"
+  page = 4
+  operands = [
+    ["collections_city", "line=total_general_fund_and_pica", "increase", "-291324089"],
+    ["collections_city", "block=governmental|line=commonwealth", "increase", "-5550520"],
+    ["collections_city", "block=governmental|line=other_units", "increase", "-130173"],
+    ["collections_city", "block=governmental|line=parking_authority", "increase", "-3204291"],
+    ["collections_city", "block=governmental|line=pica_transfer", "increase", "28015744"],
+    ["collections_city", "block=governmental|line=us_government", "increase", "-3262019"],
+    ["collections_city", "block=local_non_tax|line=all_other", "increase", "3797918"],
+    ["collections_city", "block=local_non_tax|line=cable_television", "increase", "-5974910"],
+    ["collections_city", "block=local_non_tax|line=court_related_costs", "increase", "401527"],
+    ["collections_city", "block=local_non_tax|line=emergency_medical_services", "increase", "-827122"],
+    ["collections_city", "block=local_non_tax|line=interest", "increase", "3091905"],
+    ["collections_city", "block=local_non_tax|line=license_and_inspection_fees", "increase", "629517"],
+    ["collections_city", "block=local_non_tax|line=non_profit_contribution", "increase", "-607419"],
+    ["collections_city", "block=local_non_tax|line=sale_of_assets", "increase", "-483240"],
+    ["collections_city", "block=local_non_tax|line=traffic_fines", "increase", "-131068"],
+    ["collections_city", "block=other_taxes|cohort=current|tax=beverage", "increase", "-1045617"],
+    ["collections_city", "block=other_taxes|cohort=prior|tax=beverage", "increase", "27565"],
+    ["collections_city", "block=other_taxes|line=all_other", "increase", "-67315"],
+    ["collections_city", "block=other_taxes|tax=amusement", "increase", "3182551"],
+    ["collections_city", "block=other_taxes|tax=outdoor_advertising", "increase", "35131"],
+    ["collections_city", "block=other_taxes|tax=parking_lot", "increase", "570012"],
+    ["collections_city", "block=other_taxes|tax=realty_transfer", "increase", "2188889"],
+    ["collections_city", "block=other_taxes|tax=sales", "increase", "394311"],
+    ["collections_city", "block=other_taxes|tax=tobacco", "increase", "-13344"],
+    ["collections_city", "block=other_taxes|tax=valet_parking", "increase", "-567541"],
+    ["collections_city", "cohort=current|scope=city|tax=earnings", "increase", "-55368"],
+    ["collections_city", "cohort=current|scope=city|tax=net_profits", "increase", "10073"],
+    ["collections_city", "cohort=current|scope=city|tax=wage", "increase", "31890378"],
+    ["collections_city", "cohort=current|scope=pica|tax=earnings", "increase", "-7710"],
+    ["collections_city", "cohort=current|scope=pica|tax=net_profits", "increase", "15426"],
+    ["collections_city", "cohort=current|scope=pica|tax=wage", "increase", "10546679"],
+    ["collections_city", "cohort=current|tax=business_income_receipts", "increase", "-7561283"],
+    ["collections_city", "cohort=current|tax=real_estate", "increase", "1047667"],
+    ["collections_city", "cohort=prior|scope=city|tax=earnings", "increase", "148860"],
+    ["collections_city", "cohort=prior|scope=city|tax=net_profits", "increase", "1191203"],
+    ["collections_city", "cohort=prior|scope=city|tax=wage", "increase", "-4842380"],
+    ["collections_city", "cohort=prior|scope=pica|tax=earnings", "increase", "114057"],
+    ["collections_city", "cohort=prior|scope=pica|tax=net_profits", "increase", "1142820"],
+    ["collections_city", "cohort=prior|scope=pica|tax=wage", "increase", "-1476434"],
+    ["collections_city", "cohort=prior|tax=business_income_receipts", "increase", "2696405"],
+    ["collections_city", "cohort=prior|tax=real_estate", "increase", "87842"],
+  ]

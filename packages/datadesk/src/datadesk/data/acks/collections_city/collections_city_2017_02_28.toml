@@ -1,0 +1,75 @@
+[[acknowledgment]]
+id = "collections-city-2017-02-total-general-fund-and-pica"
+kind = "source_arithmetic"
+reason = "Publisher spreadsheet formula defect. The source prints 707,058,641 for TOTAL GENERAL FUND AND PICA, while the two adjacent printed rows are 584,933,823 for TOTAL GENERAL FUND and 37,393,342 for LESS PICA. Those rows sum to 622,327,165, so the printed parent is high by 84,731,476."
+reviewed_by = "S9-D"
+reviewed_on = 2026-12-30
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "1aeae89869e5673985f4ce01dcd9aee7777358edf43064bf8313affcbe7e98e6"
+  check = "lines_add_to_general_fund_and_pica"
+  table = "collections_city"
+  row = "line=total_general_fund_and_pica"
+  column = "month_prior"
+  residual = "84731476"
+  page = 4
+  operands = [
+    ["collections_city", "line=total_general_fund_and_pica", "month_prior", "707058641"],
+    ["collections_city", "block=governmental|line=commonwealth", "month_prior", "14382506"],
+    ["collections_city", "block=governmental|line=other_units", "month_prior", "60994"],
+    ["collections_city", "block=governmental|line=parking_authority", "month_prior", "1400000"],
+    ["collections_city", "block=governmental|line=pica_transfer", "month_prior", "50064117"],
+    ["collections_city", "block=governmental|line=us_government", "month_prior", "2208615"],
+    ["collections_city", "block=local_non_tax|line=all_other", "month_prior", "4447572"],
+    ["collections_city", "block=local_non_tax|line=court_related_costs", "month_prior", "3283133"],
+    ["collections_city", "block=local_non_tax|line=emergency_medical_services", "month_prior", "3376809"],
+    ["collections_city", "block=local_non_tax|line=interest", "month_prior", "42500"],
+    ["collections_city", "block=local_non_tax|line=license_and_inspection_fees", "month_prior", "6489287"],
+    ["collections_city", "block=local_non_tax|line=non_profit_contribution", "month_prior", "30000"],
+    ["collections_city", "block=local_non_tax|line=traffic_fines", "month_prior", "542274"],
+    ["collections_city", "block=other_taxes|line=all_other", "month_prior", "-1079"],
+    ["collections_city", "block=other_taxes|tax=amusement", "month_prior", "1289824"],
+    ["collections_city", "block=other_taxes|tax=outdoor_advertising", "month_prior", "284037"],
+    ["collections_city", "block=other_taxes|tax=parking_lot", "month_prior", "7274736"],
+    ["collections_city", "block=other_taxes|tax=realty_transfer", "month_prior", "18078276"],
+    ["collections_city", "block=other_taxes|tax=sales", "month_prior", "13742796"],
+    ["collections_city", "block=other_taxes|tax=tobacco", "month_prior", "450247"],
+    ["collections_city", "block=other_taxes|tax=valet_parking", "month_prior", "93694"],
+    ["collections_city", "cohort=current|scope=city|tax=earnings", "month_prior", "619401"],
+    ["collections_city", "cohort=current|scope=city|tax=net_profits", "month_prior", "288473"],
+    ["collections_city", "cohort=current|scope=city|tax=wage", "month_prior", "118831812"],
+    ["collections_city", "cohort=current|scope=pica|tax=earnings", "month_prior", "311611"],
+    ["collections_city", "cohort=current|scope=pica|tax=net_profits", "month_prior", "273962"],
+    ["collections_city", "cohort=current|scope=pica|tax=wage", "month_prior", "35937495"],
+    ["collections_city", "cohort=current|tax=business_income_receipts", "month_prior", "10106936"],
+    ["collections_city", "cohort=current|tax=real_estate", "month_prior", "317016866"],
+    ["collections_city", "cohort=prior|scope=city|tax=earnings", "month_prior", "254144"],
+    ["collections_city", "cohort=prior|scope=city|tax=net_profits", "month_prior", "151340"],
+    ["collections_city", "cohort=prior|scope=city|tax=wage", "month_prior", "1979648"],
+    ["collections_city", "cohort=prior|scope=pica|tax=earnings", "month_prior", "127856"],
+    ["collections_city", "cohort=prior|scope=pica|tax=net_profits", "month_prior", "143727"],
+    ["collections_city", "cohort=prior|scope=pica|tax=wage", "month_prior", "598691"],
+    ["collections_city", "cohort=prior|tax=business_income_receipts", "month_prior", "3495252"],
+    ["collections_city", "cohort=prior|tax=real_estate", "month_prior", "4649613"],
+  ]
+
+[[acknowledgment]]
+id = "collections-city-2017-02-other-sums"
+kind = "source_arithmetic"
+reason = "On page 4, TOTAL GENERAL FUND AND PICA prints 707,058,641 for the month a year before, 84,731,476 over the sum of its lines (the record collections-city-2017-02-total-general-fund-and-pica). TOTAL GENERAL FUND prints 584,933,823, which agrees with the lines less the PICA row, so it is 84,731,476 under the printed total less that row. gpt-6.3-astra read these numbers from the page images alone and found each as this record holds it. It judged that the page does not add up."
+reviewed_by = "S9-D"
+reviewed_on = 2026-12-30
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "1aeae89869e5673985f4ce01dcd9aee7777358edf43064bf8313affcbe7e98e6"
+  check = "general_fund_is_gfp_less_pica"
+  table = "collections_city"
+  row = "line=total_general_fund"
+  column = "month_prior"
+  residual = "-84731476"
+  page = 4
+  operands = [
+    ["collections_city", "line=total_general_fund", "month_prior", "584933823"],
+    ["collections_city", "line=less_pica", "month_prior", "37393342"],
+    ["collections_city", "line=total_general_fund_and_pica", "month_prior", "707058641"],
+  ]

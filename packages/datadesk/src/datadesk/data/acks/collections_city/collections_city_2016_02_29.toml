@@ -1,0 +1,87 @@
+[[acknowledgment]]
+id = "collections-city-2016-02-total-tax-revenue"
+kind = "source_arithmetic"
+reason = "The fixed budget total retains a 5,700,000 Data Warehouse Project amount that this edition no longer itemizes. The immediately preceding July edition prints that line explicitly; every visible February contributor is extracted verbatim and is exactly 5,700,000 below the printed total."
+reviewed_by = "S9-D"
+reviewed_on = 2026-12-30
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "3e2fa4a1f44d86524126a15e85a641b0454dae217c3ca6101aa384e82fc15c6d"
+  check = "parts_add_to_totals"
+  table = "collections_city"
+  row = "line=total_tax_revenue"
+  column = "budget"
+  residual = "5700000"
+  page = 3
+  operands = [
+    ["collections_city", "line=total_tax_revenue", "budget", "2912279000"],
+    ["collections_city", "block=other_taxes|line=all_other", "budget", "50000"],
+    ["collections_city", "block=other_taxes|tax=amusement", "budget", "19174000"],
+    ["collections_city", "block=other_taxes|tax=outdoor_advertising", "budget", "2811000"],
+    ["collections_city", "block=other_taxes|tax=parking_lot", "budget", "87036000"],
+    ["collections_city", "block=other_taxes|tax=realty_transfer", "budget", "221850000"],
+    ["collections_city", "block=other_taxes|tax=sales", "budget", "149371000"],
+    ["collections_city", "block=other_taxes|tax=tobacco", "budget", "640000"],
+    ["collections_city", "block=other_taxes|tax=valet_parking", "budget", "1600000"],
+    ["collections_city", "line=total|scope=city|tax=wage_earnings_net_profits", "budget", "1389056000"],
+    ["collections_city", "line=total|tax=business_income_receipts", "budget", "453874000"],
+    ["collections_city", "line=total|tax=real_estate", "budget", "581117000"],
+  ]
+
+[[acknowledgment]]
+id = "collections-city-2016-02-total-general-fund-and-pic"
+kind = "source_arithmetic"
+reason = "The same unitemized 5,700,000 fixed-budget amount carried by TOTAL TAX REVENUE propagates into the printed General Fund and PICA total. All visible contributors reconcile in every other column; the absent source line prevents a strict vertical reconstruction of this budget column."
+reviewed_by = "S9-D"
+reviewed_on = 2026-12-30
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "3e2fa4a1f44d86524126a15e85a641b0454dae217c3ca6101aa384e82fc15c6d"
+  check = "lines_add_to_general_fund_and_pica"
+  table = "collections_city"
+  row = "line=total_general_fund_and_pica"
+  column = "budget"
+  residual = "5700000"
+  page = 4
+  operands = [
+    ["collections_city", "line=total_general_fund_and_pica", "budget", "4324157000"],
+    ["collections_city", "block=governmental|line=commonwealth", "budget", "211667000"],
+    ["collections_city", "block=governmental|line=other_authorized_adjustment", "budget", "2000000"],
+    ["collections_city", "block=governmental|line=other_units", "budget", "19532000"],
+    ["collections_city", "block=governmental|line=parking_authority", "budget", "35700000"],
+    ["collections_city", "block=governmental|line=pica_transfer", "budget", "353499000"],
+    ["collections_city", "block=governmental|line=us_government", "budget", "29417000"],
+    ["collections_city", "block=local_non_tax|line=all_other", "budget", "106135000"],
+    ["collections_city", "block=local_non_tax|line=cable_television", "budget", "21442000"],
+    ["collections_city", "block=local_non_tax|line=court_related_costs", "budget", "41200000"],
+    ["collections_city", "block=local_non_tax|line=emergency_medical_services", "budget", "37400000"],
+    ["collections_city", "block=local_non_tax|line=interest", "budget", "1969000"],
+    ["collections_city", "block=local_non_tax|line=license_and_inspection_fees", "budget", "53011000"],
+    ["collections_city", "block=local_non_tax|line=non_profit_contribution", "budget", "2400000"],
+    ["collections_city", "block=local_non_tax|line=sale_of_assets", "budget", "5250000"],
+    ["collections_city", "block=local_non_tax|line=traffic_fines", "budget", "7000000"],
+    ["collections_city", "block=other_taxes|line=all_other", "budget", "50000"],
+    ["collections_city", "block=other_taxes|tax=amusement", "budget", "19174000"],
+    ["collections_city", "block=other_taxes|tax=outdoor_advertising", "budget", "2811000"],
+    ["collections_city", "block=other_taxes|tax=parking_lot", "budget", "87036000"],
+    ["collections_city", "block=other_taxes|tax=realty_transfer", "budget", "221850000"],
+    ["collections_city", "block=other_taxes|tax=sales", "budget", "149371000"],
+    ["collections_city", "block=other_taxes|tax=tobacco", "budget", "640000"],
+    ["collections_city", "block=other_taxes|tax=valet_parking", "budget", "1600000"],
+    ["collections_city", "cohort=current|scope=city|tax=earnings", "budget", "10000000"],
+    ["collections_city", "cohort=current|scope=city|tax=net_profits", "budget", "15493000"],
+    ["collections_city", "cohort=current|scope=city|tax=wage", "budget", "1354063000"],
+    ["collections_city", "cohort=current|scope=pica|tax=earnings", "budget", "1500000"],
+    ["collections_city", "cohort=current|scope=pica|tax=net_profits", "budget", "12723000"],
+    ["collections_city", "cohort=current|scope=pica|tax=wage", "budget", "398293000"],
+    ["collections_city", "cohort=current|tax=real_estate", "budget", "535416000"],
+    ["collections_city", "cohort=prior|scope=city|tax=earnings", "budget", "1000000"],
+    ["collections_city", "cohort=prior|scope=city|tax=net_profits", "budget", "3000000"],
+    ["collections_city", "cohort=prior|scope=city|tax=wage", "budget", "5500000"],
+    ["collections_city", "cohort=prior|scope=pica|tax=earnings", "budget", "3500000"],
+    ["collections_city", "cohort=prior|scope=pica|tax=net_profits", "budget", "500000"],
+    ["collections_city", "cohort=prior|scope=pica|tax=wage", "budget", "2500000"],
+    ["collections_city", "cohort=prior|tax=real_estate", "budget", "45701000"],
+    ["collections_city", "line=other_funds", "budget", "65240000"],
+    ["collections_city", "line=total|tax=business_income_receipts", "budget", "453874000"],
+  ]
