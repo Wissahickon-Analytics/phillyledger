@@ -152,6 +152,7 @@ def test_gather_repo_loads_the_catalog_the_index_the_registry_the_rows_records_a
         ("collections_city", "collections_city_2024_07_31"),
         ("collections_city", "collections_city_2025_03_31"),
         ("collections_city", "collections_city_2025_09_30"),
+        ("collections_school", "collections_school_2018_05_31"),
         ("qcmr_cash", "qcmr_2007_12_31"),
         ("qcmr_cash", "qcmr_2008_03_31"),
         ("qcmr_cash", "qcmr_2008_12_31"),

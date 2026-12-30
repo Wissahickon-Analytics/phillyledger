@@ -1,0 +1,62 @@
+[[acknowledgment]]
+id = "collections-school-2018-05-remaining"
+kind = "source_arithmetic"
+reason = "The page has a budget and a current estimate, and NECESSARY TO MEET CURRENT ESTIMATE is the current estimate less the year to date on every other line that prints both. These four lines take it from the budget: LIQUOR SALES TAX: CURRENT prints 1,979,504, which is 65,300,000 less 63,320,496, and the current estimate is 69,800,000. The prior line, TOTAL LIQUOR SALES TAX and TOTAL REVENUE do the same with 8,500,000, 73,800,000 and 1,058,954,000. The percent of each line reads the current estimate."
+reviewed_by = "S9-E"
+reviewed_on = 2026-12-30
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "21931b16df82568224ce53b83bd558d9c3db66028465dd7a155b9cb860481137"
+  check = "remaining_budget"
+  table = "collections_school"
+  row = "cohort=current|tax=liquor_sales"
+  column = "remaining"
+  residual = "-4500000"
+  page = 1
+  operands = [
+    ["collections_school", "cohort=current|tax=liquor_sales", "remaining", "1979504"],
+    ["collections_school", "cohort=current|tax=liquor_sales", "current_estimate", "69800000"],
+    ["collections_school", "cohort=current|tax=liquor_sales", "fytd", "63320496"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "21931b16df82568224ce53b83bd558d9c3db66028465dd7a155b9cb860481137"
+  check = "remaining_budget"
+  table = "collections_school"
+  row = "cohort=prior|tax=liquor_sales"
+  column = "remaining"
+  residual = "400000"
+  page = 1
+  operands = [
+    ["collections_school", "cohort=prior|tax=liquor_sales", "remaining", "1537004"],
+    ["collections_school", "cohort=prior|tax=liquor_sales", "current_estimate", "8100000"],
+    ["collections_school", "cohort=prior|tax=liquor_sales", "fytd", "6962996"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "21931b16df82568224ce53b83bd558d9c3db66028465dd7a155b9cb860481137"
+  check = "remaining_budget"
+  table = "collections_school"
+  row = "line=total_revenue"
+  column = "remaining"
+  residual = "-31079000"
+  page = 1
+  operands = [
+    ["collections_school", "line=total_revenue", "remaining", "-9894905"],
+    ["collections_school", "line=total_revenue", "current_estimate", "1090033000"],
+    ["collections_school", "line=total_revenue", "fytd", "1068848905"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "21931b16df82568224ce53b83bd558d9c3db66028465dd7a155b9cb860481137"
+  check = "remaining_budget"
+  table = "collections_school"
+  row = "line=total|tax=liquor_sales"
+  column = "remaining"
+  residual = "-4100000"
+  page = 1
+  operands = [
+    ["collections_school", "line=total|tax=liquor_sales", "remaining", "3516508"],
+    ["collections_school", "line=total|tax=liquor_sales", "current_estimate", "77900000"],
+    ["collections_school", "line=total|tax=liquor_sales", "fytd", "70283492"],
+  ]

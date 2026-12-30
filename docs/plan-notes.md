@@ -441,8 +441,7 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
     October 2026 print FY2027 ADAPTED BUDGET.
   - `core/release/plan.py::_null_notes` writes no manifest note for a dash or an N/A row.
 - **What S9-E still needs** (December 30, 2026). All 145 School reports parse, each from its text
-  layer, and every gate passes but that of May 2018.
-  - The acknowledgment of the four lines of May 2018 (MSCH-Q50).
+  layer, and every gate passes.
   - `test_every_edition_of_every_dataset_releases` counts the City's 147 reports too, so it needs the
     rebase on S9-D.
   - `test_two_columns_of_one_table_never_share_a_description` fails here until the rebase on S9-D
