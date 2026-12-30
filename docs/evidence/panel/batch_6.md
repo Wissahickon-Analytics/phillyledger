@@ -4,7 +4,7 @@
 
 | Table | Edition | Proven | Agreed | Uncertain | No value | As the scan gave it | Rows the release adds |
 |---|---|---|---|---|---|---|---|
-| `qcmr_cash` | `qcmr:2007-03-31:none` | 28 | 95 | 123 | 0 | 15 | 683 |
+| `qcmr_cash` | `qcmr:2007-03-31:none` | 28 | 95 | 122 | 0 | 15 | 683 |
 | `qcmr_cash` | `qcmr:2007-06-30:none` | 22 | 52 | 46 | 0 | 3 | 683 |
 | `qcmr_obligations` | `qcmr:2007-03-31:none` | 48 | 58 | 57 | 0 | 115 | 918 |
 | `qcmr_obligations` | `qcmr:2007-06-30:none` | 38 | 213 | 374 | 0 | 195 | 918 |
@@ -15,6 +15,8 @@
 
 A cell counted as the scan gave it is a number that a failing sum or another report put in question, or that such a number proved, and that the rule did not take.
 
+A person corrected `m10` of `grid=balances, line=other_funds` in `qcmr_cash` of `qcmr:2007-03-31:none`, so it has no grade and is in no count here. OCR read -11.0, and the page prints 11.0.
+
 ## `qcmr_cash` of `qcmr:2007-03-31:none`
 
 Its gate passes, so the release adds its 683 rows.
@@ -23,7 +25,6 @@ Its gate passes, so the release adds its 683 rows.
 
 | Row | Column | Page | Value | Other candidates, in the rule's order |
 |---|---|---|---|---|
-| `grid=balances, line=other_funds` | `m10` | 72 | -11.0 | none |
 | `grid=expense, line=payroll` | `m05` | 71 | 110.1 | none |
 | `grid=expense, line=payroll` | `m06` | 71 | 100.2 | 100.7, 100.3, 109.7, 109.2, 109.3 |
 | `grid=expense, line=payroll` | `m07` | 71 | 151.9 | 151.0 |
@@ -149,11 +150,7 @@ Its gate passes, so the release adds its 683 rows.
 
 ### The sums that failed once the batch had its records
 
-The residual is the printed result of the sum less what its parts give now. No model checked these sums beside the values that they held. `datadesk panel sums` takes one as the City's own only when it reads no cell with a panel record and both blind reads of `gpt-6.3-astra` gave each of its numbers as held, or both of each of the other two models and OCR did.
-
-| Check | Row | Column | Page | Residual | What the check read | What was done |
-|---|---|---|---|---|---|---|
-| `funds_add_up` | `grid=balances, line=total_operating_funds` | `m10` | 72 | 22.0 | none of its 6 numbers | named in the release as `qcmr-cash-fy2007-q3-funds-add-up-balances-total-operating-funds-m10`, since it reads an uncertain cell |
+There is none.
 
 ### The figures that another report prints otherwise
 

@@ -2697,7 +2697,7 @@ The plan is `docs/plans/fy2007.md`, piece 5b of `docs/queue.md`.
      reading still keeps the sign. The old repository kept -11.0 and held the City's total to be
      wrong. The reports for December 31, 2006 and June 30, 2007 print 11.0. Clause 10 of
      `docs/plans/fy2007.md` said that the files of 2007 hold no reading by a person, and now names
-     this one. Section 16.4.
+     this one. `batch_page` names a corrected cell of a batch and counts it in no grade. Section 16.4.
 
 ### The proposed corrections, and the null readings that name a number
 

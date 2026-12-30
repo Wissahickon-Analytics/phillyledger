@@ -268,6 +268,8 @@ def test_the_batch_page_is_rebuilt_from_the_read_files() -> None:
     assert held == {
         f"batch_{first}.md": piece_page(PANEL, repo(), every, first) for first in (2, 4, 6)
     }
+    told = "A person corrected `m10` of `grid=balances, line=other_funds` in `qcmr_cash`"
+    assert [page.count("A person corrected") for page in held.values() if told in page] == [1]
 
 
 def test_page_writes_and_returns_what_the_checkout_holds(

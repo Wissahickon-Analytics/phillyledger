@@ -114,6 +114,7 @@ def batch_page(
         markdown_table(header, [line for each in editions for line in _counts(each, names)]),
         "A cell counted as the scan gave it is a number that a failing sum or another report put in"
         " question, or that such a number proved, and that the rule did not take.",
+        *(line for each in editions for line in _corrected(each, names)),
     ]
     for each in editions:
         parts += _sections(each, cells, checks, figures)
@@ -161,13 +162,28 @@ def _counts(own: PageEdition, names: frozenset[CellName]) -> list[tuple[object, 
     return lines
 
 
+def _corrected(own: PageEdition, names: frozenset[CellName]) -> list[str]:
+    """Name each cell of the batch that a person has corrected, which no column counts."""
+    dataset, edition = _edition(own.checked)
+    return [
+        f"A person corrected `{name.column}` of `{_plain(name.row_key)}` in {dataset} of {edition},"
+        f" so it has no grade and is in no count here. OCR read {cell.text}, and the page prints"
+        f" {cell.printed}."
+        for name, cell in _of_the_batch(own, names).items()
+        if isinstance(cell, Amount) and cell.reading is Reading.CORRECTED
+    ]
+
+
 def _graded(cells: Iterable[Cell]) -> tuple[int, ...]:
-    """Count some cells by grade, then those with no value and those as the scan gave them."""
+    """Count some cells by grade, then those with no value and those as the scan gave them.
+
+    A cell that a person corrected is in no count, and `_corrected` names it.
+    """
     found = tuple(cells)
     how = Counter(cell.reading for cell in found if isinstance(cell, Amount))
     graded = [how[reading] for reading in PANEL_READINGS.values()]
     blank = sum(isinstance(cell, Unreadable) for cell in found)
-    return (*graded, blank, how.total() - sum(graded))
+    return (*graded, blank, how.total() - sum(graded) - how[Reading.CORRECTED])
 
 
 def _in_part(cells: Mapping[CellName, Cell]) -> frozenset[str]:
