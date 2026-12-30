@@ -28,7 +28,7 @@ from datadesk.core.records import GlyphNames, Turn
 from datadesk.shell import cli
 from datadesk.shell.adapters.pdf_pdfplumber import PdfPlumberReader
 from datadesk.shell.cli import check_command, main
-from datadesk.shell.gather import RECORDS_PATH
+from datadesk.shell.gather import ACKS_PATH, RECORDS_PATH
 from datadesk.shell.ports import Deps, EffectError, IntegrityError, Rendered
 from datadesk.shell.run_ocr import run_ocr
 
@@ -123,6 +123,13 @@ def envelope(page: OcrPage) -> bytes:
     return ocr_envelope(page, image.width, image.height, image.rotation, response(TITLE))
 
 
+def write_scan_records(root: Path, turn: Turn) -> None:
+    for acks in (root / ACKS_PATH).glob(f"*/{EDITION.stem()}.toml"):
+        acks.unlink()
+    records = root / RECORDS_PATH / "qcmr" / f"{EDITION.stem()}.toml"
+    records.write_text(scan_records(turn), encoding="utf-8")
+
+
 def with_scan(root: Path, turn: Turn = Turn.QUARTER) -> Deps:
     served = listed()
     deps = fetched(root, served, fixture_reader(served), canary_catalog())
@@ -131,8 +138,7 @@ def with_scan(root: Path, turn: Turn = Turn.QUARTER) -> Deps:
     (root / INDEX_FILE).write_text(
         render_index(replace(index, versions=(scan, *index.versions))), encoding="utf-8"
     )
-    records = root / RECORDS_PATH / "qcmr" / f"{EDITION.stem()}.toml"
-    records.write_text(scan_records(turn), encoding="utf-8")
+    write_scan_records(root, turn)
     assert isinstance(deps.store, DictStore)
     deps.store.objects[pdf_key(SHA)] = SCAN
     assert isinstance(deps.pdf, FixtureReader)

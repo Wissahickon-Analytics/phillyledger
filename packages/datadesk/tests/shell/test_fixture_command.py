@@ -13,7 +13,7 @@ from packages.datadesk.tests.shell.test_run_ocr import FIRST as SCAN_FIRST
 from packages.datadesk.tests.shell.test_run_ocr import SECOND as SCAN_SECOND
 from packages.datadesk.tests.shell.test_run_ocr import SHA as SCAN_SHA
 from packages.datadesk.tests.shell.test_run_ocr import envelope as scan_envelope
-from packages.datadesk.tests.shell.test_run_ocr import scan_records
+from packages.datadesk.tests.shell.test_run_ocr import write_scan_records
 
 from checkedtables.refs import Sha256
 from checkedtables.words import Document
@@ -315,9 +315,7 @@ def test_main_prints_one_line_and_no_traceback_when_a_pdf_key_holds_other_bytes(
 def scan_checkout(root: Path) -> Path:
     scan = DocumentVersion(SCAN_SHA, SCAN_EDITION, "20101001204248", (), "a scan", None, None)
     checkout(root, scan)
-    (root / RECORDS_PATH / "qcmr" / f"{SCAN_EDITION.stem()}.toml").write_text(
-        scan_records(Turn.QUARTER), encoding="utf-8"
-    )
+    write_scan_records(root, Turn.QUARTER)
     return root
 
 
