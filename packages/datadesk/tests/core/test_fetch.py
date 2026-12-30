@@ -3,6 +3,8 @@ from datetime import date
 
 import pytest
 from packages.datadesk.tests.core.fixtures.bib_covers import COVERS
+from packages.datadesk.tests.core.fixtures.collections_captions import CAPTIONS
+from packages.datadesk.tests.core.test_titles import month
 
 from checkedtables.kinds import SourceKind
 from checkedtables.refs import Sha256
@@ -19,6 +21,7 @@ from datadesk.core.fetch import (
     StoreKey,
     StoreObject,
     bib_period,
+    collections_period,
     confirm_period,
     plan_fetch,
     qcmr_period,
@@ -323,9 +326,39 @@ def test_confirm_period_puts_the_refusal_in_the_finding_code_as_plain_text(
 
 
 def test_a_series_with_no_period_reader_is_unsupported() -> None:
-    collections = EditionKey("collections_city", Period(date(2021, 9, 1), date(2021, 9, 30)))
-    result = confirm_period("collections_city", "MONTH OF SEPTEMBER\nFY 2022", collections, ())
-    assert finding_code(result, collections) == "period_unsupported"
+    wage = month("wage_industry", 2021, 9)
+    result = confirm_period("wage_industry", "MONTH OF SEPTEMBER\nFY 2022", wage, ())
+    assert finding_code(result, wage) == "period_unsupported"
+
+
+@pytest.mark.parametrize(("series", "year", "number"), CAPTIONS)
+def test_confirm_period_returns_the_month_that_a_collections_page_prints(
+    series: str, year: int, number: int
+) -> None:
+    edition = month(series, year, number)
+    page1 = CAPTIONS[series, year, number]
+    assert confirm_period(series, page1, edition, ()) == edition.period
+    later = month(series, year + 1, number)
+    assert finding_code(confirm_period(series, page1, later, ()), later) == "period_mismatch"
+
+
+@pytest.mark.parametrize(
+    ("page1", "code"),
+    [
+        pytest.param("", "period_unreadable", id="an_empty_page"),
+        pytest.param("FY2015 BUDGET ESTIMATE", "period_unreadable", id="no_month_caption"),
+        pytest.param("FY2015 MONTH OF SMARCH", "period_unreadable", id="a_word_that_is_no_month"),
+        pytest.param("MONTH OF MARCH\nJUNE, 2015", "period_unreadable", id="no_year_of_the_month"),
+        pytest.param("FY2015 FY2016 MONTH OF MARCH", "period_ambiguous", id="two_fiscal_years"),
+        pytest.param(
+            "MONTH OF MARCH\nMarch 2015 March 2016", "period_ambiguous", id="two_years_of_the_month"
+        ),
+    ],
+)
+def test_collections_period_refuses_a_page_whose_month_it_cannot_read(
+    page1: str, code: str
+) -> None:
+    assert collections_period(page1) is PeriodRefusal(code)
 
 
 def ok(request: FetchRequest, sha: Sha256, page1: str | None = Q1_COVER) -> Fetched:
@@ -580,8 +613,8 @@ def test_the_line_of_a_capture_says_it_came_from_the_wayback() -> None:
     assert listed.via is Via.PUBLISHER
 
 
-COLLECTIONS = EditionKey("collections_city", Period(date(2021, 9, 1), date(2021, 9, 30)))
-COLLECTIONS_REQUEST = FetchRequest(COLLECTIONS, Q1_URL, "Collections", "20211116102946", "new")
+WAGE = month("wage_industry", 2021, 9)
+WAGE_REQUEST = FetchRequest(WAGE, Q1_URL, "Wage tax", "20211116102946", "new")
 
 
 REASONS = [
@@ -600,7 +633,7 @@ REASONS = [
         "listed_before_current",
     ),
     ([ok(Q1_REQUEST, Q1_SHA, Q2_COVER)], EMPTY, Refusal.PERIOD_MISMATCH, "period_mismatch"),
-    ([ok(COLLECTIONS_REQUEST, Q1_SHA)], EMPTY, Refusal.PERIOD_UNSUPPORTED, "period_unsupported"),
+    ([ok(WAGE_REQUEST, Q1_SHA)], EMPTY, Refusal.PERIOD_UNSUPPORTED, "period_unsupported"),
     ([ok(Q1_REQUEST, Q1_SHA, "")], EMPTY, PeriodRefusal.UNREADABLE, "period_unreadable"),
 ]
 
