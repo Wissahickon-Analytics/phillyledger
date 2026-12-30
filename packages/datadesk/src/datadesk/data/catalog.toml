@@ -422,5 +422,5 @@ tables = ["collections_school"]
 vintage = "all_vintages"
 notes = [
   "Every check of the release compares cells within one edition. Comparisons across editions run at WARN and decide nothing.",
-  "Footnotes in 28 reports from August 2020 to April 2024 say that some amounts belong to another month, year or line, and each amount is published where its page prints it. They are the fiscal year 2021 to date, part of which was accrued back to the year before; October 28 and 29, 2021, counted in November; the current lines of the school income and liquor taxes in reports of July 2022 to February 2023, which hold prior years' collections too; real estate's current and prior years from October 2022 to January 2023; and payments of March 31, 2024, counted in April.",
+  "Some amounts are printed under another month, year or line than their own, and each is published where it prints. Footnotes say so in 28 reports: 19 of August 2020 to May 2022, seven of July 2022 to February 2023, and those of March and April 2024.",
 ]
