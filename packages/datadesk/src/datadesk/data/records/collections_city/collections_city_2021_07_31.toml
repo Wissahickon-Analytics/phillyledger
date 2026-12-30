@@ -1,0 +1,29 @@
+[[reading]]
+id = "collections_city_2021_07_31_birt_current_year_remaining"
+doc_sha256 = "1c17efe570b26a83613cce92fe113c3c351880c023f8b2df35b234b83c39213b"
+table = "collections_city"
+page = 2
+box = [604.0, 225.2, 647.5, 232.1]
+source = "text_layer"
+seen = "-807681548.00%"
+reason = "The cell of CURRENT YEAR of BUSINESS INCOME & RECEIPTS TAX prints a percent in a column of dollars, and the lexer reads no amount from it. Read as hundredths it is the 8,076,815 of the year to date with its sign turned, since the row prints no budget. A reading may not move a decimal point, so the cell is accepted with no value (MCITY-Q64)."
+
+[[reading]]
+id = "collections_city_2021_07_31_birt_prior_years_remaining"
+doc_sha256 = "1c17efe570b26a83613cce92fe113c3c351880c023f8b2df35b234b83c39213b"
+table = "collections_city"
+page = 2
+box = [604.0, 245.0, 647.5, 251.9]
+source = "text_layer"
+seen = "-165385662.00%"
+reason = "The cell of PRIOR YEARS of BUSINESS INCOME & RECEIPTS TAX prints a percent in a column of dollars, and the lexer reads no amount from it. Read as hundredths it is the 1,653,857 of the year to date with its sign turned, since the row prints no budget. A reading may not move a decimal point, so the cell is accepted with no value (MCITY-Q64)."
+
+[[reading]]
+id = "collections_city_2021_07_31_beverage_current_year_remaining"
+doc_sha256 = "1c17efe570b26a83613cce92fe113c3c351880c023f8b2df35b234b83c39213b"
+table = "collections_city"
+page = 2
+box = [604.0, 426.6, 647.5, 433.5]
+source = "text_layer"
+seen = "-704688492.00%"
+reason = "The cell of CURRENT YEAR of PHILADELPHIA BEVERAGE TAX prints a percent in a column of dollars, and the lexer reads no amount from it. Read as hundredths it is the 7,046,885 of the year to date with its sign turned, since the row prints no budget. A reading may not move a decimal point, so the cell is accepted with no value (MCITY-Q64)."

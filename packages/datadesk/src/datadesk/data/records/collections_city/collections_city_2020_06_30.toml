@@ -1,0 +1,8 @@
+[[dash_rule]]
+id = "collections_city_2020_06_30_sale_of_assets_month"
+doc_sha256 = "2d8579c2d2055ccb779ce671b466dfd6673f6a93f44974b50cc4c4cc7bc5b740"
+table = "collections_city"
+columns = ["month"]
+rows = ["block=local_non_tax|line=sale_of_assets"]
+meaning = "zero"
+evidence = "The line prints 1,265,714 for the year to date in May 2020 (page 3) and again in June 2020 before accruals (page 2), so nothing came in in June (docs/plans/step-09.md, fact 6 and call 9)."

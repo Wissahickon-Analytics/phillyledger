@@ -61,6 +61,7 @@ def test_gather_repo_loads_the_catalog_the_index_the_registry_the_rows_records_a
     assert repo.index == parse_index(text(INDEX_PATH))
     assert repo.registry == load_registry(texts(REGISTRY_PATH))
     assert repo.rows == (
+        load_row_schema("collections_city", text(f"{ROWS_PATH}/collections_city.toml")),
         *(
             load_row_schema(f"qcmr_cash_{grid}", text(f"{ROWS_PATH}/qcmr_cash_{grid}.toml"))
             for grid in CASH_TABLES
@@ -76,12 +77,14 @@ def test_gather_repo_loads_the_catalog_the_index_the_registry_the_rows_records_a
             "qcmr_personal_services",
             *(f"qcmr_cash_{grid}" for grid in CASH_TABLES),
             "bib_history",
+            "collections_city",
         }
     )
     assert repo.records == load_records(texts(RECORDS_PATH), repo.index, tables)
     assert Counter(file.stem.split("_", 1)[0] for file in repo.records.files) == {
         "qcmr": 34,
         "bib": 8,
+        "collections": 5,
     }
     assert (ACKS_FILE, text(ACKS_FILE)) in texts(ACKS_PATH)
     assert repo.acks == load_acks(texts(ACKS_PATH), repo.index)

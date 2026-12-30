@@ -10,8 +10,8 @@ import pytest
 from tests.test_p1_pages import fixture_page
 
 from checkedtables.cells import Text, Unreadable
-from checkedtables.columns import ColumnSpec, Era, NumberFormat, lanes_from_extents
-from checkedtables.kinds import PercentSign, Presence, SourceKind, Uncaptioned, ValueKind
+from checkedtables.columns import Era, lanes_from_extents
+from checkedtables.kinds import SourceKind, Uncaptioned
 from checkedtables.lex import lex_cell
 from checkedtables.lines import Line, PageLines, group_lines
 from checkedtables.pages import BodyRule
@@ -24,6 +24,7 @@ from checkedtables.words import Page, Word, WordSource
 from datadesk.core.domain import EditionKey, Period
 from datadesk.core.measures import Basis, Derived, Scope, Stated
 from datadesk.core.records import EditionNote, NoteKind
+from datadesk.core.tables.collections_city import ERAS, STACKED_LABELS
 from datadesk.core.tables.collections_common import (
     attach_stacked_labels,
     caption_year_findings,
@@ -39,61 +40,11 @@ from datadesk.core.vocab import Quantity, Window
 REPO = Path(__file__).parents[1]
 LABELED = REPO / "docs/evidence/labeled/collections_cells.tsv"
 CITY, SCHOOL = "collections_city", "collections_school"
-STACKED_LABELS = Period(date(2014, 7, 1), date(2015, 11, 30))
 NOVEMBER_2015, JUNE_2014 = date(2015, 11, 30), date(2014, 6, 30)
-YEAR = r"20\d\d|2,0\d\d"
-INCREASE = r"INCREASE( \(DECREASE\))?(?!.*20\d\d)"
 STARTS = compile(
     r"GENERAL FUND|PICA |CITY |BUSINESS INCOME|TAXES, GROSS|TOTAL |LOCAL NON-TAX|VALET|STREETS"
     r"|REVENUE FROM|GRANTS|COMMONWEALTH|LESS PICA|REAL ESTATE|LIQUOR"
 )
-
-
-def money(name: str, caption: str, presence: Presence = Presence.REQUIRED) -> ColumnSpec:
-    return ColumnSpec(
-        name, caption, ValueKind.MONEY, NumberFormat(decimals=None), presence=presence
-    )
-
-
-LEAD = (
-    money(
-        "prior_year_final",
-        r"20\d\d (TO )?(JUNE, ?)?20\d\d|TO (JUNE, ?)?20\d\d",
-        Presence.OPTIONAL,
-    ),
-    money(
-        "budget",
-        r"FY ?20\d\d (Original |Adopted )?([\d/]+ )?Budget"
-        r"|FY ?20\d\d ([\d/]+ )?(ORIGINAL |ADOPTED )?([\d/]+ )?(2015|2016)?BUDGET",
-        Presence.OPTIONAL,
-    ),
-    money("current_estimate", r"CURRENT\s+ESTIMATES", Presence.OPTIONAL),
-    money("revised_budget", r"Revised Budget|REVISED BUDGET", Presence.OPTIONAL),
-    money("month", YEAR),
-    money("month_prior", YEAR),
-)
-CLOSE = (
-    money("fytd_pre_accrual", YEAR),
-    money("fytd_prior_pre_accrual", YEAR),
-    money("net_accrual", r"NET ACCRUALS"),
-    money("net_accrual_prior", r"ACCRUALS"),
-)
-TAIL = (
-    money("fytd", YEAR),
-    money("fytd_prior", YEAR),
-    money("increase", INCREASE),
-    money("remaining", r"TO MEET( \(DECREASE\))? (BUDGET|CURRENT) ESTIMATES?"),
-    ColumnSpec(
-        "pct",
-        r"ESTIM COLL\.?",
-        ValueKind.PERCENT,
-        NumberFormat(decimals=None, percent=PercentSign.OPTIONAL),
-    ),
-)
-ORDINARY = {
-    CITY: (*LEAD, *TAIL),
-    SCHOOL: (*LEAD, money("month_increase", INCREASE), *TAIL),
-}
 
 
 def starts(line: Line) -> bool:
@@ -101,17 +52,14 @@ def starts(line: Line) -> bool:
 
 
 def eras(series: str) -> tuple[Era, Era]:
-    ordinary = Era(
-        "ordinary",
-        ("NECESSARY",),
-        ORDINARY[series],
-        (date(2014, 7, 31), None),
-        ("NET ACCRUALS",),
-    )
-    close = Era(
-        "close", ("NECESSARY", "NET ACCRUALS"), (*LEAD, *CLOSE, *TAIL), (date(2020, 6, 30), None)
-    )
-    return ordinary, close
+    ordinary, close = ERAS
+    if series == CITY:
+        return ordinary, close
+    at = [column.name for column in ordinary.columns].index("fytd")
+    (increase,) = [column for column in ordinary.columns if column.name == "increase"]
+    columns = ordinary.columns
+    by_month = replace(increase, name="month_increase")
+    return replace(ordinary, columns=(*columns[:at], by_month, *columns[at:])), close
 
 
 def layout(series: str) -> Layout:
@@ -516,6 +464,7 @@ def test_a_june_close_prints_the_year_to_date_in_cash_then_the_accruals_then_bot
 
 def test_a_column_that_neither_table_prints_has_no_measure() -> None:
     ordinary, _ = eras(CITY)
-    unknown = replace(ordinary, columns=(*ordinary.columns, money("prior_year_budget", "BUDGET")))
+    unnamed = replace(ordinary.columns[0], name="prior_year_budget")
+    unknown = replace(ordinary, columns=(*ordinary.columns, unnamed))
     with pytest.raises(KeyError, match="prior_year_budget"):
         money_measures(unknown, scope(date(2024, 5, 31), "budget"))

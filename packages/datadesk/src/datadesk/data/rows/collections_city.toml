@@ -1,0 +1,590 @@
+# The rows of the City's statement of monthly collections, in print order (MCITY.md, section 2).
+# Each line keeps one key where its amounts show that it is one line under two labels, and takes
+# another key where they show that a label came to hold more.
+table = "collections_city"
+# Pages of 2016 cut labels at the column's width (MCITY-Q21).
+truncation = "unique_prefix"
+# A line of dashes alone, the footnotes, and the note under the allocations.
+drop = ['^-( -)*$', '^\*', '^the current and prior allocations']
+
+[[row]]
+key = "block=general_fund|line=heading"
+kind = "heading"
+labels = ["GENERAL FUND"]
+
+# To November 2015 the tax is a heading and its lines are CURRENT YEAR and PRIOR YEARS. From December
+# 2015 each line names the tax (MCITY-Q20).
+[[row]]
+key = "line=heading|tax=real_estate"
+kind = "heading"
+labels = ["REAL ESTATE TAX"]
+within = "block=general_fund|line=heading"
+until = "2015-11-30"
+[[row]]
+key = "cohort=current|tax=real_estate"
+labels = ["CURRENT YEAR", "REAL ESTATE TAX-CURRENT"]
+parent = "line=total|tax=real_estate"
+within = "block=general_fund|line=heading"
+[[row]]
+key = "cohort=prior|tax=real_estate"
+labels = ["PRIOR YEARS", "REAL ESTATE TAX-PRIOR"]
+parent = "line=total|tax=real_estate"
+within = "block=general_fund|line=heading"
+[[row]]
+key = "line=total|tax=real_estate"
+kind = "subtotal"
+entity = "phl_tax_real_estate"
+forms = ["TOTAL {name}"]
+parent = "line=total_tax_revenue"
+
+# The City and PICA each take a part of the three taxes. The two parts make each tax's total, and the
+# three totals make the gross line.
+[[row]]
+key = "line=heading|tax=wage_earnings_net_profits"
+kind = "heading"
+labels = ["WAGE, EARNINGS AND NET PROFITS TAX"]
+[[row]]
+key = "line=heading|scope=city|tax=wage"
+kind = "heading"
+labels = ["CITY WAGE"]
+[[row]]
+key = "cohort=current|scope=city|tax=wage"
+labels = ["CURRENT YEAR", "CURRENT"]
+parent = "line=total|scope=city|tax=wage"
+within = "line=heading|scope=city|tax=wage"
+[[row]]
+key = "cohort=prior|scope=city|tax=wage"
+labels = ["PRIOR YEARS"]
+parent = "line=total|scope=city|tax=wage"
+within = "line=heading|scope=city|tax=wage"
+[[row]]
+key = "line=total|scope=city|tax=wage"
+kind = "subtotal"
+labels = ["TOTAL CITY WAGE TAX"]
+parent = "line=total|scope=city_and_pica|tax=wage"
+[[row]]
+key = "line=heading|scope=pica|tax=wage"
+kind = "heading"
+labels = ["PICA WAGE TAX"]
+[[row]]
+key = "cohort=current|scope=pica|tax=wage"
+labels = ["CURRENT YEAR"]
+parent = "line=total|scope=pica|tax=wage"
+within = "line=heading|scope=pica|tax=wage"
+[[row]]
+key = "cohort=prior|scope=pica|tax=wage"
+labels = ["PRIOR YEARS"]
+parent = "line=total|scope=pica|tax=wage"
+within = "line=heading|scope=pica|tax=wage"
+[[row]]
+key = "line=total|scope=pica|tax=wage"
+kind = "subtotal"
+labels = ["TOTAL PICA WAGE TAX"]
+parent = "line=total|scope=city_and_pica|tax=wage"
+[[row]]
+key = "line=total|scope=city_and_pica|tax=wage"
+kind = "subtotal"
+labels = ["TOTAL PICA AND CITY WAGE TAX"]
+parent = "line=total|scope=city_and_pica|tax=wage_earnings_net_profits"
+[[row]]
+key = "line=heading|scope=city|tax=earnings"
+kind = "heading"
+labels = ["CITY EARNINGS TAX"]
+[[row]]
+key = "cohort=current|scope=city|tax=earnings"
+labels = ["CURRENT YEAR"]
+parent = "line=total|scope=city|tax=earnings"
+within = "line=heading|scope=city|tax=earnings"
+[[row]]
+key = "cohort=prior|scope=city|tax=earnings"
+labels = ["PRIOR YEARS"]
+parent = "line=total|scope=city|tax=earnings"
+within = "line=heading|scope=city|tax=earnings"
+[[row]]
+key = "line=total|scope=city|tax=earnings"
+kind = "subtotal"
+labels = ["TOTAL CITY EARNINGS TAX"]
+parent = "line=total|scope=city_and_pica|tax=earnings"
+[[row]]
+key = "line=heading|scope=pica|tax=earnings"
+kind = "heading"
+labels = ["PICA EARNINGS TAX"]
+[[row]]
+key = "cohort=current|scope=pica|tax=earnings"
+labels = ["CURRENT YEAR"]
+parent = "line=total|scope=pica|tax=earnings"
+within = "line=heading|scope=pica|tax=earnings"
+[[row]]
+key = "cohort=prior|scope=pica|tax=earnings"
+labels = ["PRIOR YEARS"]
+parent = "line=total|scope=pica|tax=earnings"
+within = "line=heading|scope=pica|tax=earnings"
+[[row]]
+key = "line=total|scope=pica|tax=earnings"
+kind = "subtotal"
+labels = ["TOTAL PICA EARNINGS TAX"]
+parent = "line=total|scope=city_and_pica|tax=earnings"
+[[row]]
+key = "line=total|scope=city_and_pica|tax=earnings"
+kind = "subtotal"
+labels = ["TOTAL PICA AND CITY EARNINGS TAX"]
+parent = "line=total|scope=city_and_pica|tax=wage_earnings_net_profits"
+[[row]]
+key = "line=heading|scope=city|tax=net_profits"
+kind = "heading"
+labels = ["CITY NET PROFIT TAX"]
+[[row]]
+key = "cohort=current|scope=city|tax=net_profits"
+labels = ["CURRENT YEAR"]
+parent = "line=total|scope=city|tax=net_profits"
+within = "line=heading|scope=city|tax=net_profits"
+[[row]]
+key = "cohort=prior|scope=city|tax=net_profits"
+labels = ["PRIOR YEARS"]
+parent = "line=total|scope=city|tax=net_profits"
+within = "line=heading|scope=city|tax=net_profits"
+[[row]]
+key = "line=total|scope=city|tax=net_profits"
+kind = "subtotal"
+labels = ["TOTAL CITY NET PROFITS TAX"]
+parent = "line=total|scope=city_and_pica|tax=net_profits"
+[[row]]
+key = "line=heading|scope=pica|tax=net_profits"
+kind = "heading"
+labels = ["PICA NET PROFITS TAX"]
+[[row]]
+key = "cohort=current|scope=pica|tax=net_profits"
+labels = ["CURRENT YEAR"]
+parent = "line=total|scope=pica|tax=net_profits"
+within = "line=heading|scope=pica|tax=net_profits"
+[[row]]
+key = "cohort=prior|scope=pica|tax=net_profits"
+labels = ["PRIOR YEAR"]
+parent = "line=total|scope=pica|tax=net_profits"
+within = "line=heading|scope=pica|tax=net_profits"
+[[row]]
+key = "line=total|scope=pica|tax=net_profits"
+kind = "subtotal"
+labels = ["TOTAL PICA NET PROFITS TAX"]
+parent = "line=total|scope=city_and_pica|tax=net_profits"
+[[row]]
+key = "line=total|scope=city_and_pica|tax=net_profits"
+kind = "subtotal"
+labels = ["TOTAL PICA AND CITY NET PROFITS TAX"]
+parent = "line=total|scope=city_and_pica|tax=wage_earnings_net_profits"
+[[row]]
+key = "line=total|scope=city_and_pica|tax=wage_earnings_net_profits"
+kind = "subtotal"
+labels = [
+  "TOTAL CITY AND PICA WAGE, EARNINGS AND NET PROFITS TAX",
+  "TOTAL WAGE,EARNINGS,AND NET PROFIT TAXES, GROSS",
+]
+
+# PICA's part of the three taxes prints here and again above TOTAL GENERAL FUND, so the block tells
+# the two lines apart.
+[[row]]
+key = "line=less_pica|tax=wage_earnings_net_profits"
+kind = "subtotal"
+labels = ["LESS: TOTAL PICA WAGE, EARNINGS AND NET PROFITS TAX"]
+[[row]]
+key = "line=total|scope=city|tax=wage_earnings_net_profits"
+kind = "subtotal"
+entity = "phl_tax_wage_earnings_net_profits"
+forms = ["TOTAL CITY {name}"]
+parent = "line=total_tax_revenue"
+[[row]]
+key = "line=heading|tax=business_income_receipts"
+kind = "heading"
+labels = ["BUSINESS INCOME & RECEIPTS TAX"]
+[[row]]
+key = "cohort=current|tax=business_income_receipts"
+labels = ["CURRENT YEAR"]
+parent = "line=total|tax=business_income_receipts"
+within = "line=heading|tax=business_income_receipts"
+[[row]]
+key = "cohort=prior|tax=business_income_receipts"
+labels = ["PRIOR YEARS"]
+parent = "line=total|tax=business_income_receipts"
+within = "line=heading|tax=business_income_receipts"
+[[row]]
+key = "line=total|tax=business_income_receipts"
+kind = "subtotal"
+entity = "phl_tax_business_income_receipts"
+forms = ["TOTAL {name}"]
+parent = "line=total_tax_revenue"
+
+# The parking taxes print here and among the dedicated funds, so each line needs its block open.
+[[row]]
+key = "block=other_taxes|line=heading"
+kind = "heading"
+labels = ["OTHER TAXES"]
+[[row]]
+key = "block=other_taxes|tax=sales"
+entity = "phl_tax_sales"
+parent = "line=total_tax_revenue"
+within = "block=other_taxes|line=heading"
+[[row]]
+key = "block=other_taxes|tax=amusement"
+labels = ["AMUSEMENT TAX"]
+parent = "line=total_tax_revenue"
+within = "block=other_taxes|line=heading"
+[[row]]
+key = "block=other_taxes|tax=tobacco"
+labels = ["SMOKELESS TOBACCO", "TOBACCO AND TOBACCO RELATED PRODUCTS TAX"]
+parent = "line=total_tax_revenue"
+within = "block=other_taxes|line=heading"
+
+# The General Fund takes no parking tax from July 2023. Its two lines print N/A for a year and then
+# no longer print (MCITY-Q27).
+[[row]]
+key = "block=other_taxes|tax=parking_lot"
+labels = ["PARKING LOT TAX"]
+parent = "line=total_tax_revenue"
+within = "block=other_taxes|line=heading"
+until = "2024-06-30"
+[[row]]
+key = "block=other_taxes|tax=valet_parking"
+labels = ["VALET PARKING TAX"]
+parent = "line=total_tax_revenue"
+within = "block=other_taxes|line=heading"
+until = "2024-06-30"
+[[row]]
+key = "block=other_taxes|tax=realty_transfer"
+entity = "phl_tax_realty_transfer"
+parent = "line=total_tax_revenue"
+within = "block=other_taxes|line=heading"
+[[row]]
+key = "block=other_taxes|tax=outdoor_advertising"
+labels = ["OUTDOOR ADVERTISING TAX"]
+parent = "line=total_tax_revenue"
+within = "block=other_taxes|line=heading"
+
+# One line to December 2017, named SWEETENED BEVERAGE TAX in 2016, and from January 2018 a heading
+# with two lines and a total.
+[[row]]
+key = "block=other_taxes|tax=beverage"
+entity = "phl_tax_beverage"
+parent = "line=total_tax_revenue"
+within = "block=other_taxes|line=heading"
+since = "2016-07-01"
+until = "2017-12-31"
+[[row]]
+key = "block=other_taxes|line=heading|tax=beverage"
+kind = "heading"
+entity = "phl_tax_beverage"
+within = "block=other_taxes|line=heading"
+since = "2018-01-01"
+[[row]]
+key = "block=other_taxes|cohort=current|tax=beverage"
+labels = ["CURRENT YEAR"]
+parent = "block=other_taxes|line=total|tax=beverage"
+within = "block=other_taxes|line=heading|tax=beverage"
+since = "2018-01-01"
+[[row]]
+key = "block=other_taxes|cohort=prior|tax=beverage"
+labels = ["PRIOR YEAR"]
+parent = "block=other_taxes|line=total|tax=beverage"
+within = "block=other_taxes|line=heading|tax=beverage"
+since = "2018-01-01"
+[[row]]
+key = "block=other_taxes|line=total|tax=beverage"
+kind = "subtotal"
+entity = "phl_tax_beverage"
+forms = ["TOTAL {name}"]
+parent = "line=total_tax_revenue"
+within = "block=other_taxes|line=heading"
+since = "2018-01-01"
+[[row]]
+key = "block=other_taxes|tax=construction_impact"
+labels = ["CONSTRUCTION IMPACT"]
+parent = "line=total_tax_revenue"
+within = "block=other_taxes|line=heading"
+since = "2021-11-01"
+[[row]]
+key = "block=other_taxes|line=all_other"
+labels = ["ALL OTHER TAXES"]
+parent = "line=total_tax_revenue"
+within = "block=other_taxes|line=heading"
+
+[[row]]
+key = "block=other_taxes|line=data_warehouse"
+labels = ["DATA WAREHOUSE PROJECT"]
+parent = "line=total_tax_revenue"
+within = "block=other_taxes|line=heading"
+periods = [["2015-07-01", "2016-01-31"], ["2016-03-01", "2016-06-30"]]
+
+[[row]]
+key = "line=total_tax_revenue"
+kind = "total"
+labels = ["TOTAL TAX REVENUE"]
+
+[[row]]
+key = "block=local_non_tax|line=heading"
+kind = "heading"
+labels = ["LOCAL NON-TAX REVENUES"]
+
+# The detail changes in February 2020. A line keeps its key where both forms print one amount for
+# FY2019, as ASSET SALES and SALE OF ASSETS print 1,299,660. The licenses and court lines print other
+# amounts under near labels, so each has a key of its own.
+[[row]]
+key = "block=local_non_tax|line=heading_primary"
+kind = "heading"
+labels = ["PRIMARY LOCAL NON-TAX CATEGORIES"]
+since = "2020-02-01"
+[[row]]
+key = "block=local_non_tax|line=license_and_inspection_fees"
+labels = ["LICENSES AND INSPECTION FEES"]
+parent = "block=local_non_tax|line=total"
+until = "2020-01-31"
+[[row]]
+key = "block=local_non_tax|line=private_sources"
+labels = ["REVENUE FROM PRIVATE SOURCES"]
+parent = "block=local_non_tax|line=total"
+since = "2022-03-01"
+[[row]]
+key = "block=local_non_tax|line=traffic_fines"
+labels = ["TRAFFIC FINES"]
+parent = "block=local_non_tax|line=total"
+[[row]]
+key = "block=local_non_tax|line=other_fines"
+labels = ["OTHER FINES"]
+parent = "block=local_non_tax|line=total"
+since = "2020-02-01"
+[[row]]
+key = "block=local_non_tax|line=reimbursements"
+labels = ["REIMBURSEMENTS"]
+parent = "block=local_non_tax|line=total"
+since = "2020-02-01"
+[[row]]
+key = "block=local_non_tax|line=non_profit_contribution"
+labels = ["NON-PROFIT CONTRIBUTION"]
+parent = "block=local_non_tax|line=total"
+until = "2020-01-31"
+[[row]]
+key = "block=local_non_tax|line=sale_of_assets"
+labels = ["ASSET SALES", "SALE OF ASSETS"]
+parent = "block=local_non_tax|line=total"
+[[row]]
+key = "block=local_non_tax|line=payments_in_lieu_of_taxes"
+labels = ["PAYMENTS IN LIEU OF TAXES"]
+parent = "block=local_non_tax|line=total"
+since = "2020-02-01"
+[[row]]
+key = "block=local_non_tax|line=cable_television"
+labels = ["CABLE TELEVISION"]
+parent = "block=local_non_tax|line=total"
+[[row]]
+key = "block=local_non_tax|line=emergency_medical_services"
+labels = ["EMERGENCY MEDICAL SERVICES"]
+parent = "block=local_non_tax|line=total"
+[[row]]
+key = "block=local_non_tax|line=commercial_trash_fee"
+labels = ["COMMERCIAL TRASH FEE"]
+parent = "block=local_non_tax|line=total"
+since = "2020-02-01"
+[[row]]
+key = "block=local_non_tax|line=court_related_costs"
+labels = ["COURT RELATED COSTS"]
+parent = "block=local_non_tax|line=total"
+until = "2020-01-31"
+[[row]]
+key = "block=local_non_tax|line=interest"
+labels = ["INTEREST EARNINGS", "INTEREST INCOME"]
+parent = "block=local_non_tax|line=total"
+[[row]]
+key = "block=local_non_tax|line=all_other"
+labels = ["ALL OTHER LOCAL NON-TAXES", "ALL OTHER LOCAL NON TAXES"]
+parent = "block=local_non_tax|line=total"
+until = "2020-01-31"
+[[row]]
+key = "block=local_non_tax|line=heading_by_department"
+kind = "heading"
+labels = ["BY DEPARTMENT (EXCLUDING ABOVE CATEGORIES)"]
+since = "2020-02-01"
+[[row]]
+key = "block=local_non_tax|line=licenses_and_inspections"
+labels = ["LICENSES & INSPECTIONS"]
+parent = "block=local_non_tax|line=total"
+since = "2020-02-01"
+[[row]]
+key = "block=local_non_tax|line=streets"
+labels = ["STREETS"]
+parent = "block=local_non_tax|line=total"
+since = "2020-02-01"
+[[row]]
+key = "block=local_non_tax|line=health"
+labels = ["HEALTH"]
+parent = "block=local_non_tax|line=total"
+since = "2020-02-01"
+[[row]]
+key = "block=local_non_tax|line=sheriff"
+labels = ["SHERIFF"]
+parent = "block=local_non_tax|line=total"
+since = "2020-02-01"
+[[row]]
+key = "block=local_non_tax|line=records"
+labels = ["RECORDS"]
+parent = "block=local_non_tax|line=total"
+since = "2020-02-01"
+[[row]]
+key = "block=local_non_tax|line=court_related"
+labels = ["COURT RELATED"]
+parent = "block=local_non_tax|line=total"
+since = "2020-02-01"
+[[row]]
+key = "block=local_non_tax|line=miscellaneous"
+labels = ["MISCELLANEOUS"]
+parent = "block=local_non_tax|line=total"
+since = "2020-02-01"
+[[row]]
+key = "block=local_non_tax|line=total"
+kind = "subtotal"
+labels = ["TOTAL LOCAL NON-TAX REVENUE"]
+[[row]]
+key = "line=other_funds"
+labels = ["REVENUE FROM OTHER FUNDS"]
+[[row]]
+key = "block=governmental|line=heading"
+kind = "heading"
+labels = ["REVENUE FROM GOVERNMENTAL UNITS"]
+[[row]]
+key = "block=governmental|line=us_government"
+labels = ["U.S. GOVERNMENT"]
+parent = "block=governmental|line=total"
+[[row]]
+key = "block=governmental|line=commonwealth"
+labels = ["COMMONWEALTH OF PA"]
+parent = "block=governmental|line=total"
+
+# From February 2020 OTHER GOVERNMENTAL UNITS holds the Parking Authority's receipts too. It prints
+# 53,820,326 for FY2019, where January 2020 prints 18,075,737 and 35,744,589.
+[[row]]
+key = "block=governmental|line=other_units"
+labels = ["OTHER GOVERNMENTAL UNITS"]
+parent = "block=governmental|line=total"
+until = "2020-01-31"
+[[row]]
+key = "block=governmental|line=other_units_and_parking_authority"
+labels = ["OTHER GOVERNMENTAL UNITS"]
+parent = "block=governmental|line=total"
+since = "2020-02-01"
+[[row]]
+key = "block=governmental|line=pica_transfer"
+labels = ["PICA TRANSFER"]
+parent = "block=governmental|line=total"
+[[row]]
+key = "block=governmental|line=parking_authority"
+labels = ["PARKING RECEIPTS-PPA"]
+parent = "block=governmental|line=total"
+until = "2020-01-31"
+[[row]]
+key = "block=governmental|line=other_authorized_adjustment"
+labels = ["OTHER AUTHORIZED ADJUSTMENT"]
+parent = "block=governmental|line=total"
+until = "2020-01-31"
+[[row]]
+key = "block=governmental|line=total"
+kind = "subtotal"
+labels = ["TOTAL REVENUE FROM GOVERNMENTAL UNITS"]
+
+# Its parts print under other totals, so a sum of the lines checks it and no row names it as parent.
+[[row]]
+key = "line=total_general_fund_and_pica"
+kind = "total"
+labels = ["TOTAL GENERAL FUND AND PICA"]
+[[row]]
+key = "line=less_pica"
+kind = "subtotal"
+labels = ["LESS PICA WAGE, EARNINGS AND NET PROFITS TAXES"]
+[[row]]
+key = "line=total_general_fund"
+kind = "total"
+labels = ["TOTAL GENERAL FUND"]
+[[row]]
+key = "block=dedicated_funds|line=grants"
+labels = ["GRANTS REVENUE"]
+within = "line=total_general_fund"
+[[row]]
+key = "block=dedicated_funds|line=community_development"
+labels = ["COMMUNITY DEVELOPMENT FUND"]
+within = "line=total_general_fund"
+[[row]]
+key = "block=dedicated_funds|tax=vehicle_rental"
+labels = ["VEHICLE RENTAL TAX", "VEHICLE RENTAL TAX FUND"]
+within = "line=total_general_fund"
+[[row]]
+key = "block=dedicated_funds|line=acute_care_hospital_assessment"
+labels = ["ACUTE CARE HOSP ASSESSMENT FD", "ACUTE CARE HOSP ASSESSMENT FUND"]
+within = "line=total_general_fund"
+[[row]]
+key = "block=dedicated_funds|tax=parking_lot"
+labels = ["PARKING LOT TAX"]
+within = "line=total_general_fund"
+since = "2023-07-01"
+[[row]]
+key = "block=dedicated_funds|tax=valet_parking"
+labels = ["VALET PARKING TAX"]
+within = "line=total_general_fund"
+since = "2023-07-01"
+[[row]]
+key = "block=dedicated_funds|line=capital_improvement"
+labels = ["CAPITAL IMPROVEMENT FUND"]
+within = "line=total_general_fund"
+since = "2017-10-01"
+[[row]]
+key = "block=dedicated_funds|line=pica_capital_projects"
+labels = ["PICA CAPITAL PROJECTS FUND"]
+within = "line=total_general_fund"
+since = "2017-10-01"
+
+# HOTEL TAX is one of three taxes to January 2020. From February 2020 to September 2024 it is the one
+# line of the whole fund: it prints 72,362,405 for FY2019, the TOTAL TAX of January 2020, and
+# 29,040,832 for October 2023, the TOTAL HOTEL FUND that October 2024 prints for that month. June 2025
+# prints HOTEL TAX for TOTAL HOTEL FUND (MCITY-Q28).
+[[row]]
+key = "block=dedicated_funds|tax=hotel"
+labels = ["HOTEL TAX"]
+parent = "block=dedicated_funds|line=total_hotel_fund"
+within = "line=total_general_fund"
+until = "2020-01-31"
+[[row]]
+key = "block=dedicated_funds|tax=hospitality"
+labels = ["HOSPITALITY TAX"]
+parent = "block=dedicated_funds|line=total_hotel_fund"
+within = "line=total_general_fund"
+until = "2020-01-31"
+[[row]]
+key = "block=dedicated_funds|tax=tourism_and_marketing"
+labels = ["TOURISM & MARKETING TAX"]
+parent = "block=dedicated_funds|line=total_hotel_fund"
+within = "line=total_general_fund"
+until = "2020-01-31"
+[[row]]
+key = "block=dedicated_funds|line=hotel_fund"
+labels = ["HOTEL TAX"]
+within = "line=total_general_fund"
+since = "2020-02-01"
+until = "2024-09-30"
+[[row]]
+key = "block=dedicated_funds|line=hotel_taxes"
+labels = ["HOTEL TAXES"]
+parent = "block=dedicated_funds|line=total_hotel_fund"
+within = "line=total_general_fund"
+since = "2024-10-01"
+[[row]]
+key = "block=dedicated_funds|line=hotel_interest"
+labels = ["INTEREST"]
+parent = "block=dedicated_funds|line=total_hotel_fund"
+within = "line=total_general_fund"
+since = "2024-10-01"
+
+[[row]]
+key = "block=dedicated_funds|line=total_hotel_fund"
+kind = "subtotal"
+labels = ["TOTAL TAX", "TOTAL HOTEL FUND"]
+within = "line=total_general_fund"
+periods = [["", "2020-01-31"], ["2024-10-01", ""]]
+
+[[row.edition_labels]]
+label = "HOTEL TAX"
+editions = ["2966970224b0849f97b9b7b358faa7fa54d86af260a3dbf0b5c122d914ee92e2"]

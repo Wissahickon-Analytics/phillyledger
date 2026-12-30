@@ -1,0 +1,9 @@
+[[note]]
+id = "collections_city_2016_03_31_less_pica_ref_error"
+kind = "drop_line"
+doc_sha256 = "2db919bba1c08ff3951b6aa00cae4e1e5271dec0cccbb4e9efc9b72487c86aa3"
+table = "collections_city"
+page = 2
+printed = "NET PROFITS TAX #REF!"
+value = ""
+reason = "The line ends the label LESS: TOTAL PICA WAGE, EARNINGS AND, whose own line prints 408,491,218 for the prior year and a number in every other column. #REF! is a spreadsheet error and no cell of a row (MCITY-Q59)."

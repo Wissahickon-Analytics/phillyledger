@@ -6,18 +6,20 @@ number columns, or a cell off the line of its row. Each helper here takes one fa
 the rows are matched. It drops, cuts, moves or spaces a printed word, and changes no glyph.
 """
 
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import replace
 from datetime import date
 from decimal import Decimal
+from itertools import takewhile
 from re import compile
 
 from checkedtables.columns import Binding, Era
 from checkedtables.lex import split_numeric_runs
 from checkedtables.lines import Line, group_lines, has_values
 from checkedtables.refs import Sha256
-from checkedtables.rows import RawRow, join_rows
+from checkedtables.rows import RawRow, RowSchema, join_rows
 from checkedtables.table import Finding, Severity
+from checkedtables.text import normalize_label, parse_label
 from checkedtables.words import Page, Word
 from datadesk.core.domain import Period
 from datadesk.core.measures import (
@@ -87,6 +89,22 @@ def split_welds(page: Page) -> Page:
     return replace(
         page, words=tuple(part for word in page.words for part in split_numeric_runs(word))
     )
+
+
+def opens_known_row(schema: RowSchema) -> Callable[[Line], bool]:
+    """Return a test for the first body line of a page: one that prints a row's label.
+
+    The label is the words left of the line's first value, whole or as the start of one, since
+    page 2 of the City's April 2016 opens with TOTAL WAGE,EARNINGS,AND NET PRO (MCITY-Q21).
+    """
+    labels = {normalize_label(text) for row in schema.rows for text in row.labels}
+
+    def opens(line: Line) -> bool:
+        words = tuple(takewhile(lambda word: not _is_value(line.page, word), line.words))
+        printed = parse_label((), words).norm
+        return printed != "" and any(label.startswith(printed) for label in labels)
+
+    return opens
 
 
 def lift_label_words(raws: Sequence[RawRow]) -> tuple[RawRow, ...]:

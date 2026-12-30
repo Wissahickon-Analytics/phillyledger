@@ -16,6 +16,7 @@ from datadesk.core.domain import Period
 from datadesk.core.measures import MeasureSet, Scope
 from datadesk.core.tables import (
     bib_history,
+    collections_city,
     qcmr_cash,
     qcmr_obligations,
     qcmr_personal_services,
@@ -151,6 +152,15 @@ TABLES: tuple[TableEntry, ...] = (
         bib_history.checks_for,
         bib_history.ERAS,
         bib_history.measures,
+    ),
+    TableEntry(
+        collections_city.TABLE,
+        "collections_city",
+        "collections_city",
+        collections_city.parse,
+        collections_city.checks_for,
+        collections_city.ERAS,
+        collections_city.measures,
     ),
 )
 
