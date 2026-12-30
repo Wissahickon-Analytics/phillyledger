@@ -6449,24 +6449,24 @@ is a cell whose value a named reader's record gives: a correction, a signed read
 shape 6 of `docs/plans/fy2008-cash.md`) or an untested reading (decision 51), or whose value the
 panel rule gives where it is not the old release's (decision 52). The rules are in
 `resolved/qcmr_rules.tsv`, one line for each cause that would run to hundreds of cell lines. Each
-names its table, its editions, rows and columns as patterns. A rule's kind is one of thirteen. Five
+names its table, its editions, rows and columns as patterns. A rule's kind is one of thirteen. Four
 say where the cells are: `same_report` (the old edition is another archived report, so its keys move
 there), `subtotal_filed_below` (the old release files a printed subtotal under the row below it),
-`old_lacks`, `ours_lacks` (only where the index holds no edition, or holds a FY2007 edition whose
-gate stops) and `old_mark`. Three say when they are: `opening_dated_before`,
-`prior_year_filed_current` and `cutoff_moved`. Five say how the old text reads: `decimal_mark`,
-`zero_letter`, `backtick`, `old_glyph` and `old_no_number`. A rule still checks each cell it covers.
-A moved key must agree where it lands, a subtotal must be the sum of its printed parts within 0.1,
-and a region must hold no cell on the side it says lacks one. A line or a rule that claims no
-difference fails the test. No table of a report of 2007 is compared until the cells of its report
-are read (`docs/plans/fy2007.md`). For every other report the word fixtures that the test reads in
-CI hold each edition of cash and O-2, and of O-3 the two editions of 2006 and some later ones.
-A held test, which skips in CI, reads Table O-3 of each later edition from the City's files and the
-archived envelopes (step 8, shape 2).
+`old_lacks` and `old_mark`. No rule says that ours lacks a cell of the old release. Four say when
+the cells are: `opening_dated_before`, `prior_year_filed_current`, `cutoff_moved` (the old release
+dates an actual month a projection) and `projection_dated_actual` (it dates a projected month
+actual). Five say how the old text reads: `decimal_mark`, `zero_letter`, `backtick`, `old_glyph` and
+`old_no_number`. A rule still checks each cell it covers. A moved key must agree where it lands, a
+subtotal must be the sum of its printed parts within 0.1, and a region must hold no cell on the side
+it says lacks one. A line or a rule that claims no difference fails the test. The word fixtures that
+the test reads in CI hold each edition of cash and O-2, and of O-3 the four editions of FY2007 and
+some later ones. A held test, which skips in CI, reads Table O-3 of each later edition from the
+City's files and the archived envelopes (step 8, shape 2).
 
-The blind reads of S8-I fill every cell line and each of the 96 rules with a crop. The reports of
-2006 add four cell lines, whose read is the panel's first blind read of `gpt-6.3-astra`, and four
-rules, whose titles an Opus agent of the build read on the drawn pages. A cell line's read must bear
+The blind reads of S8-I fill every cell line and each of the 96 rules with a crop. The four reports
+of FY2007 add 73 cell lines and twelve rules. The read of 71 of the lines is the panel's first blind
+read of `gpt-6.3-astra`. An Opus agent of the build read the two other cells, which the panel does
+not read, and the words of the twelve rules, on the drawn pages. A cell line's read must bear
 out its kind: `old_misread` must hold ours and neither the old text nor its number, `withheld` must
 print the old text, and `null_reading` claims only that ours publishes no value, that a reviewed
 reading with no value names the cell by its id, page and seen text, and that the line has a read.
@@ -8451,11 +8451,11 @@ numbers (QCASH-Q21). No cell is in batch 4 for that alone: the four such numbers
 under the floor. Batch 6 is 2,507 cells of the reports for March 31 and June 30, 2007, and the first
 with cells of Table P-1: the 2,340 of clause 1, 165 sure numbers that a failing sum or every other
 report contradicts, and two that are there only because OCR read no decimal point in them. Its second
-pass, if its sums ask for one, is batch 7, as batch 5 is of batch 4. For each cell of a batch or of
-a later one, `before_the_panel` puts back the null reading that the list names and drops any other
-record. It also drops each acknowledgment that `datadesk panel sums` wrote for the file of such a
-cell. So a record of batch 2 moves no word that batch 1 was read beside. A cell of a batch that is
-also a score cell keeps the reads it has.
+pass is the 379 cells of batch 7, as batch 5 is of batch 4. For each cell of a batch or of a later
+one, `before_the_panel` puts back the null reading that the list names and drops any other record. It
+also drops each acknowledgment that `datadesk panel sums` wrote for the file of such a cell. So a
+record of batch 2 moves no word that batch 1 was read beside. A cell of a batch that is also a score
+cell keeps the reads it has.
 
 The clauses leave open the order in which a batch is decided, and the plan of the second batch sets
 it. `decide_batch` in `core/panel/batch.py` calls `decide` for each decision. A sure number of the

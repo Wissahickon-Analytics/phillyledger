@@ -12,7 +12,8 @@ from typing import assert_never
 import pytest
 from packages.checkedtables.tests.ink import cell_refs
 from packages.datadesk.tests.fixtures.o3 import CANARY_RUN as O3_CANARY_RUN
-from tests.test_fy2007_pages import PAGES
+from tests.test_fy2007_pages import FY2007, JUNE, MARCH
+from tests.test_fy2007_pages import PAGES as PAGES_OF_2006
 from tests.test_fy2008_cash_cells import OPEN, UNTESTED, recorded, signed_cells
 from tests.test_p1_pages import fixture_page, stem
 from tests.test_positions_checks import repo
@@ -332,9 +333,9 @@ def test_a_crop_that_misses_its_cell_is_refused() -> None:
 # P1's lines and rules of the three QCMR tables (shape 18 of docs/plans/step-08.md).
 LINE_KINDS = {
     "null_reading": 2,
-    "corrected": 23,
-    "old_misread": 90,
-    "same_value": 12,
+    "corrected": 48,
+    "old_misread": 94,
+    "same_value": 52,
     "withheld": 11,
 }
 LINE_READERS = {
@@ -342,6 +343,8 @@ LINE_READERS = {
     "agent opus 2026-12-20": 16,
     "agent astra 2026-12-22": 1,
     "agent astra 2026-12-28": 4,
+    "agent astra 2026-12-29": 67,
+    "agent opus 2026-12-29": 2,
 }
 OPUS_EDITIONS = frozenset({"qcmr:2007-09-30:none", "qcmr:2007-12-31:none"})
 # The sha256 of the key, old text, new text, read and reader of 23 of the 25 lines of the signed
@@ -350,13 +353,13 @@ OPUS_EDITIONS = frozenset({"qcmr:2007-09-30:none", "qcmr:2007-12-31:none"})
 BLIND_READS = "b1ae9ea8bc439d74753dd56bfbe2cfdab64ec37138f83a6f3a3e29c270767fde"
 RULE_KINDS = {
     "old_lacks",
-    "ours_lacks",
     "same_report",
     "subtotal_filed_below",
     "old_mark",
     "opening_dated_before",
     "prior_year_filed_current",
     "cutoff_moved",
+    "projection_dated_actual",
     "decimal_mark",
     "zero_letter",
     "backtick",
@@ -462,7 +465,7 @@ def test_each_qcmr_line_prints_what_its_kind_claims() -> None:
         assert_line_claims(line, {**readings, **named_values()}, numbers.get(key))
     assert Counter(line.kind for line in lines.values()) == LINE_KINDS
     assert Counter(line.read_by for line in lines.values()) == LINE_READERS
-    assert {key for key, line in lines.items() if line.read_by.startswith("agent opus")} <= {
+    assert {key for key, line in lines.items() if line.read_by == "agent opus 2026-12-20"} <= {
         key
         for key, line in lines.items()
         if line.review and key[0] in CASH and key[1] in OPUS_EDITIONS
@@ -554,17 +557,47 @@ def test_the_lines_of_the_signed_cells_keep_their_blind_reads() -> None:
     assert sha256(text.encode()).hexdigest() == BLIND_READS
 
 
-def test_the_lines_of_2006_hold_the_panel_s_first_read_of_astra() -> None:
+# The lines of FY2007 whose cell the panel does not read, since OCR reads it as printed.
+NO_PANEL_READ = frozenset(
+    {
+        (
+            "qcmr_cash_revenue",
+            MARCH,
+            "grid=revenue|line=collection_of_prior_year_revenue",
+            "total",
+        ),
+        (
+            "qcmr_cash_revenue",
+            JUNE,
+            "grid=revenue|line=total_current_revenue",
+            "m12",
+        ),
+    }
+)
+
+
+def test_the_lines_of_fy2007_hold_the_panel_s_first_read_of_astra() -> None:
     text = (REPO / PANEL_PATH / READS[Reader.ASTRA]).read_text(encoding="utf-8")
     reads = load_reads(Reader.ASTRA, text, None)
     assert isinstance(reads, tuple), reads
     first = {astuple(each.cell): each.text for each in reads if each.run == 1}
-    lines = [line for line in cell_lines().values() if line.key[1] in PAGES]
-    assert len(lines) == 4
-    for line in lines:
-        table, edition, row, column = line.key
-        assert line.prints == first[versions()[edition].sha256, table, row, column], line
-        assert line.read_by == "agent astra 2026-12-28", line
+    lines = {key: line for key, line in cell_lines().items() if key[1] in FY2007}
+    assert Counter(edition for _, edition, _, _ in lines) == {
+        "qcmr:2006-12-31:none": 4,
+        "qcmr:2007-03-31:none": 47,
+        "qcmr:2007-06-30:none": 22,
+    }
+    unread = set()
+    for (table, edition, row, column), line in lines.items():
+        read = first.get((versions()[edition].sha256, table, row, column))
+        if read is None:
+            unread.add(line.key)
+            assert line.read_by == "agent opus 2026-12-29", line
+            continue
+        assert line.prints == read, line
+        day = 28 if edition in PAGES_OF_2006 else 29
+        assert line.read_by == f"agent astra 2026-12-{day}", line
+    assert unread == NO_PANEL_READ
 
 
 def test_each_qcmr_line_names_one_crop_of_its_cell_in_the_city_s_file() -> None:
@@ -587,6 +620,8 @@ def fixture_held(crop: dict[str, str]) -> bool:
 
 PRINTED_WORDS = {
     "qcmr_obligations-2007-09-30-table": {"0-2": "O-2"},
+    "qcmr_obligations-2007-06-30-table": {"0-2": "O-2"},
+    "qcmr_personal_services-2007-03-31-table": {"0-3": "O-3"},
     "qcmr_personal_services-2007-09-30-table": {"30.": "30,"},
     "qcmr_cash_revenue-fy2014q2-report": {"FY2014": "- FY2014"},
     "qcmr_cash_expense-fy2014q2-report": {"FY2014": "- FY2014"},
@@ -612,8 +647,20 @@ TITLES_OF_2006 = frozenset(
     for table in (OBLIGATIONS, PERSONAL_SERVICES)
     for edition in ("2006-09-30", "2006-12-31")
 )
-RULE_READERS = dict.fromkeys(SECOND_READ_RULES, "agent opus 2026-12-20") | dict.fromkeys(
-    TITLES_OF_2006, "agent opus 2026-12-28"
+RULES_OF_2007 = frozenset(
+    {
+        *(
+            f"{table}-{edition}-table"
+            for table in (OBLIGATIONS, PERSONAL_SERVICES)
+            for edition in ("2007-03-31", "2007-06-30")
+        ),
+        *(f"{table}-fy2007q4-cutoff" for table in CASH),
+    }
+)
+RULE_READERS = (
+    dict.fromkeys(SECOND_READ_RULES, "agent opus 2026-12-20")
+    | dict.fromkeys(TITLES_OF_2006, "agent opus 2026-12-28")
+    | dict.fromkeys(RULES_OF_2007, "agent opus 2026-12-29")
 )
 TEXT_HYPHEN = "\u2010"
 
@@ -640,10 +687,6 @@ def test_each_qcmr_rule_names_one_crop_of_its_page_in_the_city_s_file() -> None:
     crops = unique((crop["id"], crop) for crop in crop_lines(RULE_CROPS, RULE_CROP_HEADER))
     for rule in rules:
         assert rule.note, rule
-        if rule.rule is RuleKind.OURS_LACKS:
-            assert (rule.id in crops, rule.edition, rule.page) == (False, "", 0), rule
-            assert not rule.prints and not rule.read_by, rule
-            continue
         crop = crops[rule.id]
         assert (crop["edition"], int(crop["page"])) == (rule.edition, rule.page), rule
         assert rule.read_by == RULE_READERS.get(rule.id, RULE_READER)
