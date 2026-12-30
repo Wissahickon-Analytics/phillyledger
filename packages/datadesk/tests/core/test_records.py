@@ -668,6 +668,13 @@ def test_a_blank_cell_of_a_sparse_column_needs_no_note_and_one_of_a_dense_column
     assert used == frozenset()
 
 
+def test_a_cell_that_no_page_prints_gives_no_blank_cell_and_its_neighbor_still_does() -> None:
+    table = staffing(Blank(), Blank())
+    found, used = blank_cells(table, (), frozenset({(RowKey.of(dept="hr"), "over_under")}))
+    assert [f.message.split()[0] for f in found] == ["adopted_total"]
+    assert used == frozenset()
+
+
 def test_a_heading_row_gives_no_blank_cell() -> None:
     table = staffing(Blank(), Blank())
     heading = replace(table, rows=(replace(table.rows[0], kind=RowKind.HEADING),))

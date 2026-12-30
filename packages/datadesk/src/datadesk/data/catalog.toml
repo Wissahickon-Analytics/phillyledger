@@ -527,3 +527,23 @@ notes = [
   "Every check of the release compares cells within one edition. Comparisons across editions run at WARN and decide nothing.",
   "Some amounts are printed under another month, year or line than their own, and each is published where it prints. Footnotes say so in 28 reports: 19 of August 2020 to May 2022, seven of July 2022 to February 2023, and those of March and April 2024.",
 ]
+
+[[dataset]]
+id = "birt_sector"
+tables = ["birt_sector"]
+vintage = "newest_covering"
+notes = [
+  "Every check of the release compares cells within one edition. Comparisons across editions run at WARN and decide nothing.",
+  "The reports overlap, and each prints its years as they stood when it was made. The canonical rows of a tax year are those of the report that the City uploaded last among the reports that print the year. The report of tax years 2018 to 2022 marks 2022 as preliminary, and the report of 2018 to 2023 prints 2022 again without the mark.",
+]
+
+[[dataset]]
+id = "sales_sector"
+tables = ["sales_sector"]
+vintage = "current_column"
+notes = [
+  "Every check of the release compares cells within one edition. Comparisons across editions run at WARN and decide nothing.",
+  "The canonical rows of a fiscal year are those of its own report. No report of FY2019 is held, so its canonical rows are the FY 19 Tax column of the report of FY2020. The reports of FY2017, FY2018 and FY2020 print earlier years again, some with other amounts, and those rows are published and not canonical. The tax of Delivery/couriers and Online retailers in FY2017 and FY2018 is printed in the report of FY2020 alone, so no canonical row holds it.",
+  "The total per FAMIS, the City's accounting system, is on the accrual basis, and the lines above it come from the State. Its label names FY2017 in the reports of FY2018 and FY2020 too. The line under it, FAMIS as a percent of the total, is not published.",
+  "Growth rates are published as printed, and no check reads them. On Total Retail and its 11 store types the report of FY2018 prints the four rates of FY2017's report again, 48 cells. On those lines 12 rates of the report of FY2017, seven for FY2017 and five over three years, do not follow from the tax it prints.",
+]

@@ -291,6 +291,17 @@ def test_each_dataset_of_the_tables_has_one_spec_that_names_its_tables() -> None
         assert spec.tables == tuple(table.name for table in TABLES if table.dataset == spec.id)
 
 
+def test_each_tax_dataset_names_its_policy() -> None:
+    assert {
+        spec.id: spec.vintage
+        for spec in catalog().datasets
+        if spec.vintage is not VintagePolicy.ALL_VINTAGES
+    } == {
+        "birt_sector": VintagePolicy.NEWEST_COVERING,
+        "sales_sector": VintagePolicy.CURRENT_COLUMN,
+    }
+
+
 def test_positions_withholds_the_prior_year_cells_of_eight_records() -> None:
     assert catalog().dataset("qcmr_positions") == DatasetSpec(
         id="qcmr_positions",

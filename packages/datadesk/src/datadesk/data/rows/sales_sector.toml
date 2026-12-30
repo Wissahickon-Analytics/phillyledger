@@ -1,0 +1,190 @@
+# The rows of a page of the sales tax by sector (BSALES.md, section 4), in the print order of FY2016.
+# From FY2017 Total Retail prints after All Other Sectors (BSALES-Q28, Q29). The kit reads the
+# footnote marks "**1" to "**3" as marks of a label.
+table = "sales_sector"
+root = "line=total"
+
+[[row]]
+key = "sector=construction"
+labels = ["Construction"]
+parent = "line=subtotal"
+
+[[row]]
+key = "sector=manufacturing"
+labels = ["Manufacturing"]
+parent = "line=subtotal"
+
+[[row]]
+key = "sector=public_utilities"
+labels = ["Public Utilities"]
+parent = "line=subtotal"
+
+[[row]]
+key = "sector=telecommunications"
+labels = ["Telecommunications"]
+parent = "line=subtotal"
+
+[[row]]
+key = "sector=wholesale"
+labels = ["Wholesale"]
+parent = "line=subtotal"
+
+# BSALES-Q30: FY2020 adds this row and Online retailers.
+[[row]]
+key = "sector=delivery_couriers"
+labels = ["Delivery/couriers"]
+parent = "line=subtotal"
+since = "2019-07-01"
+
+[[row]]
+key = "sector=retail"
+kind = "subtotal"
+labels = ["Total Retail"]
+parent = "line=subtotal"
+
+[[row]]
+key = "sector=retail|store_type=furniture_stores"
+kind = "breakdown"
+labels = ["Furniture stores retail"]
+parent = "sector=retail"
+
+[[row]]
+key = "sector=retail|store_type=appliance_and_electronics"
+kind = "breakdown"
+labels = ["Appliance, other electronics, retail"]
+parent = "sector=retail"
+
+[[row]]
+key = "sector=retail|store_type=computer_and_software_stores"
+kind = "breakdown"
+labels = ["Computer and software stores, retail"]
+parent = "sector=retail"
+
+[[row]]
+key = "sector=retail|store_type=home_centers"
+kind = "breakdown"
+labels = ["Home centers, retail"]
+parent = "sector=retail"
+
+[[row]]
+key = "sector=retail|store_type=supermarkets"
+kind = "breakdown"
+labels = ["Supermarkets, retail"]
+parent = "sector=retail"
+
+[[row]]
+key = "sector=retail|store_type=convenience_stores"
+kind = "breakdown"
+labels = ["Convenience stores, retail"]
+parent = "sector=retail"
+
+[[row]]
+key = "sector=retail|store_type=liquor_and_beer_stores"
+kind = "breakdown"
+labels = ["Liquor and beer stores, retail"]
+parent = "sector=retail"
+
+[[row]]
+key = "sector=retail|store_type=pharmacies"
+kind = "breakdown"
+labels = ["Pharmacies, retail"]
+parent = "sector=retail"
+
+[[row]]
+key = "sector=retail|store_type=department_stores"
+kind = "breakdown"
+labels = ["Department stores, retail"]
+parent = "sector=retail"
+
+[[row]]
+key = "sector=retail|store_type=office_supplies_stores"
+kind = "breakdown"
+labels = ["Office supplies stores, retail"]
+parent = "sector=retail"
+
+[[row]]
+key = "sector=retail|store_type=online_retailers"
+kind = "breakdown"
+labels = ["Online retailers"]
+parent = "sector=retail"
+since = "2019-07-01"
+
+[[row]]
+key = "sector=retail|store_type=other_retail"
+kind = "breakdown"
+labels = ["Other retail"]
+parent = "sector=retail"
+
+[[row]]
+key = "sector=car_and_truck_rental"
+labels = ["Car and truck rental"]
+parent = "line=subtotal"
+
+[[row]]
+key = "sector=other_rentals"
+labels = ["Rentals except car and truck rentals"]
+parent = "line=subtotal"
+
+[[row]]
+key = "sector=repair_services"
+labels = ["Repair services"]
+parent = "line=subtotal"
+
+[[row]]
+key = "sector=other_services"
+labels = ["Services other than repair services"]
+parent = "line=subtotal"
+
+[[row]]
+key = "sector=hotels"
+labels = ["Hotels"]
+parent = "line=subtotal"
+
+[[row]]
+key = "sector=restaurants_bars_and_caterers"
+labels = ["Restaurants, bars, concessionaires and caterers"]
+parent = "line=subtotal"
+
+[[row]]
+key = "sector=all_other_sectors"
+labels = ["All Other Sectors"]
+parent = "line=subtotal"
+
+[[row]]
+key = "sector=unclassified"
+labels = ["Unclassified"]
+parent = "line=subtotal"
+
+[[row]]
+key = "line=subtotal"
+kind = "subtotal"
+labels = ["Subtotal"]
+
+[[row]]
+key = "line=motor_vehicle_sales_tax"
+labels = ["Motor Vehicle Sales Tax"]
+
+[[row]]
+key = "line=total"
+kind = "total"
+labels = ["Total Philadelphia Sales Tax"]
+
+# BSALES-Q31: the label names the fiscal year. FY2020 prints FY17.
+[[row]]
+key = "line=famis"
+kind = "memo"
+labels = [
+  "Total FY06 Sales Tax per FAMIS (Accrual Basis)",
+  "Total FY07 Sales Tax per FAMIS (Accrual Basis)",
+  "Total FY08 Sales Tax per FAMIS (Accrual Basis)",
+  "Total FY09 Sales Tax per FAMIS (Accrual Basis)",
+  "Total FY10 Sales Tax per FAMIS (Accrual Basis)",
+  "Total FY11 Sales Tax per FAMIS (Accrual Basis)",
+  "Total FY12 Sales Tax per FAMIS (Accrual Basis)",
+  "Total FY13 Sales Tax per FAMIS (Accrual Basis)",
+  "Total FY14 Sales Tax per FAMIS (Accrual Basis)",
+  "Total FY15 Sales Tax per FAMIS (Accrual Basis)",
+  "Total FY16 Sales Tax per FAMIS (Accrual Basis)",
+  "Total FY17 Sales Tax per FAMIS (Accrual Basis)",
+  "Total FY18 Sales Tax per FAMIS (Accrual Basis)",
+]

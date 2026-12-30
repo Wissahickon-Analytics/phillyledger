@@ -37,6 +37,8 @@ HELD_PDFS = {
     "bib": "DATADESK_HELD_BIB_PDFS",
     "collections_city": "DATADESK_HELD_CITY_PDFS",
     "collections_school": "DATADESK_HELD_SCHOOL_PDFS",
+    "birt_sector": "DATADESK_HELD_BIRT_PDFS",
+    "sales_sector": "DATADESK_HELD_SALES_PDFS",
 }
 # Fact 7 of docs/plans/step-07.md: the P-1 pages of these 20 editions draw their glyphs a quarter
 # turn round, and the reader reads them upright.
@@ -156,13 +158,14 @@ def test_each_word_fixture_regenerates_byte_identical(
 
 
 def test_each_word_fixture_is_the_text_render_fixture_writes_of_its_page() -> None:
-    collections = "collections_city", "collections_school"
-    held = {series: held_fixtures(series) for series in ("qcmr", "bib", *collections)}
+    held = {series: held_fixtures(series) for series in HELD_PDFS}
     assert {series: len(names) for series, names in held.items()} == {
         "qcmr": 171 + 106 + 101 + 7 + 102 + 104 + 65 + 72,
         "bib": 146,
         "collections_city": 39,
         "collections_school": 17,
+        "birt_sector": 2,
+        "sales_sector": 3,
     }
     assert sum(map(len, held.values())) == len(list(FIXTURES.glob("*.py")))
     for names in held.values():

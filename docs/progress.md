@@ -1047,3 +1047,9 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
 - **The School table against its estimate** (December 30, 2026, S9-E). `collections_school.py` holds
   142 lines (estimate 120). `read_statement` came out of `collections_city.py`, which holds 214
   (from 276), and into `collections_common.py`, which holds 363 (from 298).
+- **BIRT and sales against their estimates** (December 30, 2026, S10-C). `core/tables/birt.py`
+  holds 88 lines (estimate 110), `sales.py` 158 (100), most of them the eleven columns and their
+  measures, and `common.py` 151 (59) with `read_annual`.
+- **Seven sums of BIRT wait for an acknowledgment** (December 30, 2026, S10-C). They are the two
+  vertical and five across of fact 14 of `docs/plans/step-10.md`, and the four editions that print
+  them stay held until then. Every sum of the sales reports passes.

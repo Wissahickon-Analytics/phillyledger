@@ -62,3 +62,28 @@ why, the run that shows it, and the design section updated. Fact numbers refer t
   `packages/datadesk/tests/core/test_check_run.py` and
   `test_tables_of_one_series_are_compared_though_each_edition_names_its_own` in
   `test_series_checks.py`. Design sections 2.2 and 3.2.
+- **BIRT and sales are read by one function** (December 30, 2026, S10-C). Both print one table on
+  each page and must print each year of their title once, so `read_annual` of
+  `core/tables/common.py` cuts, matches and assembles a page and holds the years, and each table's
+  module gives it an `AnnualTable`. `tests/test_sector_taxes.py`. Design sections 5.2 and 12.
+- **The right half of a BIRT page of one year reads the left half in its row sum** (December 30,
+  2026, S10-C). `taxes_add_to_total_prior` finds no column on the last page of three files, and a
+  declared sum that reads nothing stops the gate. An era for each kind of page would give one file
+  two check sets of one table name, which `run_checks` refuses. So each operand is a
+  `FirstPresent` of the right column and the left one, and on such a page the sum repeats
+  `taxes_add_to_total`. `test_each_fixture_page_passes_its_sums_with_no_finding`.
+- **A table may name the cells that no page prints** (December 30, 2026, S10-C, BSALES-Q38). No
+  sales page prints a count of entities on the total or the FAMIS line, or a share on the FAMIS
+  line, and 10 of 14 leave the count of the Motor Vehicle Sales Tax empty. `blank_cells` stopped
+  each one. A `BLANK_CELL` note for each would be 52 records, and a sparse column would hide a
+  count that the words miss, which no sum reads. `test_a_page_that_loses_a_count_blocks`. Design
+  section 3.2.
+- **The FAMIS percent line is below the body** (December 30, 2026, S10-C, BSALES-Q32). The plan
+  withholds its row. Its percents stand in the columns of dollars, where the lexer refuses them,
+  so to read a row that nothing publishes would open those columns to a percent. No check reads
+  the line, and the old release held none of it.
+- **The growth rates of 24 sales lines do not follow from the tax beside them** (December 30, 2026,
+  S10-C, a choice of the build). On Total Retail and its 11 store types the report of FY2018
+  prints the 48 rates of FY2017's report again, and 12 rates of FY2017's own report miss its tax
+  columns. The kit has no relation for a growth (section 17), so no check says so. They are
+  published as printed, with a note of the dataset. The other choice is to withhold the 60 cells.

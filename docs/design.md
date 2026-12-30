@@ -3438,13 +3438,15 @@ def lane_box(page: CutPage, row: Row, column: str) -> Box | None: ...
     # the column. The release rows give it to a blank cell, and the panel to a cell of a row in
     # part unread
 def blank_cells(
-    table: Table, notes: Sequence[EditionNote]
+    table: Table, notes: Sequence[EditionNote],
+    unprinted: frozenset[tuple[RowKey, str]] = frozenset(),
 ) -> tuple[tuple[Finding, ...], frozenset[str]]: ...
     # step 7 (S7-E, 68-2): a BLOCK blank_cell finding, on the row's page with the subject
     # "<sha8>:<table>:<row key>", for each cell of a printed column that holds no word, unless
     # a BLANK_CELL note on the table's file names its page, label_printed(row.label) and its
     # column; the ids of the notes that named a blank cell, for the used set. A cell of a SPARSE
-    # column gives none (step 8, S8-A). A check that
+    # column gives none (step 8, S8-A), and nor does a row and column that `unprinted` names, a
+    # cell that no page of the table prints (step 10, S10-C, BSALES-Q38). A check that
     # lacks an operand does not fail, so without it a number the words miss passed the gate.
     # A HEADING row gives none, since it holds no value. Over the 14 text books of the
     # obligation history the gate then sees the 8 blank cells of the pages, where heading
@@ -5694,6 +5696,19 @@ def link_departments(rows: Sequence[KeyedRow], ctx: ParseContext, slot: str,
     # key and parent, and the id as entity, so a respelled heading keeps its keys (section 7.1).
     # A value that resolves to an id an earlier value took is BLOCK duplicate_row, and its rows
     # are dropped, as read_grammar drops a repeated key
+class AnnualTable:                 # step 10, S10-C: BIRT and sales
+    name: str
+    part: str                      # the instance part of a page's year, "tax_year" or "fiscal_year"
+    eras: tuple[Era, ...]
+    stop: Callable[[Line], bool]
+    years_on: Callable[[PageLines], tuple[int, ...]]     # the years a page names, later first
+    fits: Callable[[CutPages, tuple[int, ...]], bool]    # whether the columns are of those years
+    unprinted: frozenset[tuple[RowKey, str]] = frozenset()        # as blank_cells takes them
+    lanes: Callable[[Sequence[Line]], tuple[Lane, ...]] = lanes_from_values
+def read_annual(annual: AnnualTable, doc: Document, ctx: ParseContext) -> ParseResult: ...
+    # one table from each page, its instance the first year the page names. The pages must name
+    # each year of the title once: a page of no year, and a missing, repeated or other year, is
+    # Failed with a BLOCK page_years. Columns of other years are a BLOCK heading_mismatch
 ```
 
 What the module shows:
@@ -7486,7 +7501,7 @@ pull request of decision 52 was built, `records.py` holds 328, `core/checks/run.
 | `core/release/plan.py` | `PreviousRelease`, `ReleaseInputs`, `PointerAbsent`, `PointerAt`, `PointerMove`, `ReleaseFile`, `ReleasePlan`, `ReleasePlanned`, `ReleaseBlocked`, `plan_release`, `PanelNotes`, `Approval`, `approval_problem`, per-edition withholding | 210 |
 | `core/articles.py` | `ArticleFigure` records and `recompute_figures` against a pinned release (section 18) | 80 |
 | `core/tables/catalog.py` | `TableEntry`, `TABLES`, `entry`, `series_of` | 90 |
-| `core/tables/common.py` | what tables of several families share: `link_departments` | 59 |
+| `core/tables/common.py` | what tables of several families share: `link_departments`, `AnnualTable`, `read_annual` | 59 |
 | `core/tables/qcmr_common.py` | QCMR band test and quarter helpers | 60 |
 | `core/tables/qcmr_cash.py` | cash page 1 grids, `split_grids`, `month_kind`, `find_balance_page`, page 2 | 225 |
 | `core/tables/qcmr_obligations.py` | O-2 | 120 |

@@ -16,12 +16,14 @@ from datadesk.core.domain import Period
 from datadesk.core.measures import MeasureSet, Scope
 from datadesk.core.tables import (
     bib_history,
+    birt,
     collections_city,
     collections_school,
     qcmr_cash,
     qcmr_obligations,
     qcmr_personal_services,
     qcmr_positions,
+    sales,
 )
 
 
@@ -75,6 +77,11 @@ class TableEntry:
     pinned_floor: float | None = None
     printed_on: Callable[[Document], frozenset[int]] | None = None
     series_id: Callable[[TableId], TableId] | None = None
+
+
+def _across_years(table: TableId) -> TableId:
+    """Name the lines of a table whose instance is the year of its page (`read_annual`)."""
+    return TableId(table.name)
 
 
 # The numbers that Tables O-2 and O-3 and the cash tables keep under the floor of 95 need no
@@ -181,6 +188,26 @@ TABLES: tuple[TableEntry, ...] = (
         collections_school.checks_for,
         collections_school.ERAS,
         collections_school.measures,
+    ),
+    TableEntry(
+        birt.TABLE,
+        "birt_sector",
+        "birt_sector",
+        birt.parse,
+        birt.checks_for,
+        birt.ERAS,
+        birt.measures,
+        series_id=_across_years,
+    ),
+    TableEntry(
+        sales.TABLE,
+        "sales_sector",
+        "sales_sector",
+        sales.parse,
+        sales.checks_for,
+        sales.ERAS,
+        sales.measures,
+        series_id=_across_years,
     ),
 )
 
