@@ -112,7 +112,7 @@ def scan(printed: Mapping[str, Mapping[str, str]] = PRINTED) -> ParsedDocument:
 
 
 def snapshot(document: ParsedDocument, readings: tuple[CellReading, ...] = ()) -> RepoSnapshot:
-    source = WordSourcePlan("ocr", SCAN, (), SourceKind.OCR, None, "a scan")
+    source = WordSourcePlan("ocr", SCAN, (), SourceKind.OCR, "a scan")
     pages = TablePages("pages", SCAN, O2, 1, 1, Turn.NONE, "a scan")
     return replace(
         REPO,

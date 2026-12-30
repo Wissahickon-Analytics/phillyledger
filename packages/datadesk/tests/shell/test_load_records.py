@@ -52,7 +52,7 @@ pages = []
 source = "ocr"
 reason = "{REASON}"
 """
-PLAN = WordSourcePlan("qcmr_2007_12_31_ocr", SHA, (), SourceKind.OCR, None, REASON)
+PLAN = WordSourcePlan("qcmr_2007_12_31_ocr", SHA, (), SourceKind.OCR, REASON)
 P1 = f"""
 [[table_pages]]
 id = "qcmr_2007_12_31_p1"
@@ -82,19 +82,16 @@ def codes(loaded: RepoRecords | Refused) -> list[tuple[str, str]]:
 
 
 def test_load_records_reads_each_word_source_under_the_stem_of_its_file() -> None:
-    compared = f"""
+    named = f"""
 [[word_source]]
 id = "qcmr_2007_09_30_ocr"
 doc_sha256 = "{OTHER}"
 pages = [40, 41]
 source = "ocr"
-compare = "text_layer"
 reason = "{REASON}"
 """
-    loaded = load_records([(PATH, SCAN), (OTHER_PATH, compared)], EMPTY, TABLES)
-    other = WordSourcePlan(
-        "qcmr_2007_09_30_ocr", OTHER, (40, 41), SourceKind.OCR, SourceKind.TEXT_LAYER, REASON
-    )
+    loaded = load_records([(PATH, SCAN), (OTHER_PATH, named)], EMPTY, TABLES)
+    other = WordSourcePlan("qcmr_2007_09_30_ocr", OTHER, (40, 41), SourceKind.OCR, REASON)
     assert loaded == RepoRecords(
         (RecordsFile("qcmr_2007_12_31", (PLAN,)), RecordsFile("qcmr_2007_09_30", (other,)))
     )
@@ -168,11 +165,6 @@ def test_no_records_file_is_no_record() -> None:
             id="pages_out_of_order",
         ),
         pytest.param(
-            SCAN.replace("pages = []", 'pages = []\ncompare = "ocr"'),
-            [("records_bad_value", f"{PATH}:word_source 1")],
-            id="compared_with_itself",
-        ),
-        pytest.param(
             SCAN.replace('id = "qcmr_2007_12_31_ocr"', 'id = ""'),
             [("records_bad_value", f"{PATH}:word_source 1")],
             id="a_blank_id",
@@ -193,6 +185,14 @@ def test_load_records_refuses_a_word_source_it_cannot_use(
     text: str, expected: list[tuple[str, str]]
 ) -> None:
     assert codes(load_records([(PATH, text)], EMPTY, TABLES)) == expected
+
+
+def test_a_word_source_with_a_compared_source_is_refused() -> None:
+    compared = SCAN.replace("pages = []", 'pages = []\ncompare = "text_layer"')
+    loaded = load_records([(PATH, compared)], EMPTY, TABLES)
+    assert codes(loaded) == [("records_unknown_field", f"{PATH}:word_source 1")]
+    assert isinstance(loaded, Refused)
+    assert loaded.findings[0].message.startswith("compare: ")
 
 
 def test_load_records_gives_every_problem_of_every_file_at_once() -> None:

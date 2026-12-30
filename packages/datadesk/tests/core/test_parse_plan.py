@@ -86,7 +86,7 @@ JOB = ParseJob(SHA, "qcmr_positions", ())
 NONE = RepoRecords(())
 SCAN_SHA = Sha256("dd05f1236aeb94dd0abd5eec080efee193daf95b175103213da8c1b73ca51d7b")
 SCAN_EDITION = EditionKey("qcmr", Period(date(2009, 4, 1), date(2009, 6, 30)))
-SCAN_SOURCE = WordSourcePlan("ws", SCAN_SHA, (), SourceKind.OCR, None, "a scan")
+SCAN_SOURCE = WordSourcePlan("ws", SCAN_SHA, (), SourceKind.OCR, "a scan")
 SCAN_PAGES = TablePages("tp", SCAN_SHA, "qcmr_positions", 34, 35, Turn.QUARTER, "a scan")
 SCAN_RECORDS = RepoRecords((RecordsFile(SCAN_EDITION.stem(), (SCAN_SOURCE,), (SCAN_PAGES,)),))
 FIRST = OcrPage(SCAN_SHA, 34, Turn.QUARTER, OCR_CONFIG)
@@ -126,7 +126,7 @@ NAMES = GlyphNames("g", SHA, "BBBPJE+Arial-BoldMT", (OTHER_SHA,), ((19, "0"), (2
 
 def test_a_file_with_no_names_keeps_its_word_key() -> None:
     job = text_layer_job(SHA, (35, 36), (), TOOL)
-    assert job == WordJob(SHA, (35, 36), SourceKind.TEXT_LAYER, None, KEY)
+    assert job == WordJob(SHA, (35, 36), SourceKind.TEXT_LAYER, KEY)
     text = f'[1,"{SHA}",[35,36],"{TOOL}"]'
     assert job.cache_key == sha256(text.encode()).hexdigest()
 
@@ -178,8 +178,8 @@ def test_a_word_key_refuses_what_is_not_64_lowercase_hex_characters(text: Any) -
 
 
 def test_a_word_job_takes_ascending_pages_and_an_empty_tuple_for_every_page() -> None:
-    assert WordJob(SHA, (1, 35, 36), SourceKind.TEXT_LAYER, None, KEY).pages == (1, 35, 36)
-    assert WordJob(SHA, (), SourceKind.OCR, SourceKind.TEXT_LAYER, KEY).pages == ()
+    assert WordJob(SHA, (1, 35, 36), SourceKind.TEXT_LAYER, KEY).pages == (1, 35, 36)
+    assert WordJob(SHA, (), SourceKind.OCR, KEY).pages == ()
 
 
 @pytest.mark.parametrize(
@@ -195,7 +195,7 @@ def test_a_word_job_refuses_pages_that_are_not_strictly_ascending_from_1(
     pages: tuple[int, ...],
 ) -> None:
     with pytest.raises(ValueError, match=escape(str(pages))):
-        WordJob(SHA, pages, SourceKind.TEXT_LAYER, None, KEY)
+        WordJob(SHA, pages, SourceKind.TEXT_LAYER, KEY)
 
 
 def test_a_parse_context_narrows_the_job_s_schema_to_its_file_and_gives_no_record() -> None:
@@ -241,9 +241,7 @@ def test_plan_parse_gives_a_word_job_only_for_a_version_whose_key_the_cache_lack
     index = ArchiveIndex((version(older, held), version(EditionKey("qcmr", QUARTER), lacked)))
     snapshot = ParseSnapshot(index, NONE, frozenset({word_key(held, (), TOOL)}), TOOL, frozenset())
     lacked_key = word_key(lacked, (), TOOL)
-    assert plan_parse(snapshot).extract == (
-        WordJob(lacked, (), SourceKind.TEXT_LAYER, None, lacked_key),
-    )
+    assert plan_parse(snapshot).extract == (WordJob(lacked, (), SourceKind.TEXT_LAYER, lacked_key),)
     keys = frozenset({word_key(held, (), TOOL), lacked_key})
     every = ParseSnapshot(index, NONE, keys, TOOL, frozenset())
     assert plan_parse(every).extract == ()
@@ -332,7 +330,7 @@ def test_a_scan_is_read_from_its_archived_responses_alone(turn: Turn, degrees: i
     archived = frozenset({first.key, second.key})
     plan = plan_parse(ParseSnapshot(index, records, frozenset(), TOOL, archived))
     text_key = word_key(SHA, (), TOOL)
-    assert plan.extract == (WordJob(SHA, (), SourceKind.TEXT_LAYER, None, text_key),)
+    assert plan.extract == (WordJob(SHA, (), SourceKind.TEXT_LAYER, text_key),)
     assert plan.decode == (first, second)
     assert plan.parse == (
         ParseJob(SCAN_SHA, "qcmr_positions", (ocr_word_key(first), ocr_word_key(second))),

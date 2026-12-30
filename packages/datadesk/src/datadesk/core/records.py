@@ -253,27 +253,24 @@ class WordSourcePlan:
         The 1-based pages the source reads, strictly ascending. Empty means every page.
     source : SourceKind
         The source that reads the pages.
-    compare : SourceKind or None
-        A second source that also reads these pages, whose digits are compared with the first.
     reason : str
         Why the file's words come from this source, such as "The report is a scan".
 
     Raises
     ------
     ValueError
-        When `id` or `reason` is blank, a page is below 1, the pages are not strictly ascending,
-        or `compare` is `source`.
+        When `id` or `reason` is blank, a page is below 1, or the pages are not strictly
+        ascending.
     """
 
     id: str
     doc_sha256: Sha256
     pages: tuple[int, ...]
     source: SourceKind
-    compare: SourceKind | None
     reason: str
 
     def __post_init__(self) -> None:
-        """Refuse a blank id or reason, pages no word job reads, and a source compared to itself."""
+        """Refuse a blank id or reason and pages no word job reads."""
         if not self.id.strip():
             raise ValueError("a word source record needs an id")
         if not self.reason.strip():
@@ -282,8 +279,6 @@ class WordSourcePlan:
             raise ValueError(f"{self.id}: a page below 1 in {self.pages}")
         if list(self.pages) != sorted(set(self.pages)):
             raise ValueError(f"{self.id}: pages {self.pages} are not strictly ascending")
-        if self.compare is self.source:
-            raise ValueError(f"{self.id}: compare names the source it compares, {self.source}")
 
 
 @dataclass(frozen=True, slots=True)
@@ -450,20 +445,16 @@ def records_for(records: RepoRecords, sha: Sha256, period: Period) -> EditionRec
 def ocr_source(records: EditionRecords) -> WordSourcePlan | None:
     """Return the word source that sends a scan's declared pages to OCR, or None.
 
-    It is the file's word source of source OCR with no pages named and no compared source,
-    when a `TablePages` record declares some of the file's pages. The plan then reads those
-    pages alone, each from its archived OCR envelope (shape 7 of docs/plans/step-07.md). A word
-    source of another form, or one with no declared page, changes no word job, so no parse uses
-    it and it stays an ``unused_record``.
+    It is the file's word source of source OCR with no pages named, when a `TablePages` record
+    declares some of the file's pages. The plan then reads those pages alone, each from its
+    archived OCR envelope (shape 7 of docs/plans/step-07.md). A word source of another form, or
+    one with no declared page, changes no word job, so no parse uses it and it stays an
+    ``unused_record``.
     """
     if not records.table_pages:
         return None
     return next(
-        (
-            plan
-            for plan in records.word_sources
-            if plan.source is SourceKind.OCR and not plan.pages and plan.compare is None
-        ),
+        (plan for plan in records.word_sources if plan.source is SourceKind.OCR and not plan.pages),
         None,
     )
 

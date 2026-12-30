@@ -267,10 +267,10 @@ def plan_fetch(
        later listed_at.
     6. A new sha must pass `confirm_period`, with the notes on that sha, unless the records
        file of the request's edition holds a word source that gives the sha to OCR on every
-       page, with no compared source. Such a scan has no cover a reader can read, so its line
-       holds no printed period (docs/plans/step-07.md, fact 4). New bytes listed before the
-       current version are refused as listed_before_current. Otherwise the sha gets one object
-       to store and a line that supersedes the current version, with the request's `via`.
+       page. Such a scan has no cover a reader can read, so its line holds no printed period
+       (docs/plans/step-07.md, fact 4). New bytes listed before the current version are refused
+       as listed_before_current. Otherwise the sha gets one object to store and a line that
+       supersedes the current version, with the request's `via`.
 
     A finding from `add_versions` refuses the fetch with its code.
     """
@@ -338,17 +338,12 @@ def _decide(
 
 
 def _scanned(sha: Sha256, edition: EditionKey, records: RepoRecords) -> bool:
-    """Whether the records file of the edition gives the file to OCR on every page, and alone.
+    """Whether the records file of the edition gives the file to OCR on every page.
 
-    A scan is a record with no compared source (``docs/plans/step-07.md``, shape 7). A record
-    that compares OCR with another source says the file has a second source of its words, so
-    the file still needs its cover.
+    Such a file is a scan (``docs/plans/step-07.md``, shape 7), and any other needs its cover.
     """
     return any(
-        plan.doc_sha256 == sha
-        and plan.source is SourceKind.OCR
-        and not plan.pages
-        and plan.compare is None
+        plan.doc_sha256 == sha and plan.source is SourceKind.OCR and not plan.pages
         for file in records.files
         if file.stem == edition.stem()
         for plan in file.word_sources

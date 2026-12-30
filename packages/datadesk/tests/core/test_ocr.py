@@ -25,7 +25,7 @@ OTHER = Sha256("b" * 64)
 PAGE = OcrPage(SHA, 34, Turn.QUARTER, OCR_CONFIG)
 NEXT = replace(PAGE, number=35)
 RESPONSE = response(TITLE)
-SCAN = WordSourcePlan("ws", SHA, (), SourceKind.OCR, None, "a scan")
+SCAN = WordSourcePlan("ws", SHA, (), SourceKind.OCR, "a scan")
 P1 = TablePages("tp", SHA, "qcmr_positions", 34, 35, Turn.QUARTER, "a scan")
 
 
@@ -179,9 +179,6 @@ def test_a_page_with_a_turn_of_its_own_is_one_ocr_page_at_that_turn() -> None:
         pytest.param(EditionRecords((), (P1,)), id="no_word_source"),
         pytest.param(EditionRecords((SCAN,), ()), id="no_table_pages"),
         pytest.param(EditionRecords((replace(SCAN, pages=(34,)),), (P1,)), id="named_pages"),
-        pytest.param(
-            EditionRecords((replace(SCAN, compare=SourceKind.TEXT_LAYER),), (P1,)), id="compared"
-        ),
         pytest.param(
             EditionRecords((replace(SCAN, source=SourceKind.TEXT_LAYER),), (P1,)), id="text_layer"
         ),

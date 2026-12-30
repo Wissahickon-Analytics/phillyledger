@@ -73,10 +73,9 @@ def extract_words(
     """Read each job's pages from its archived PDF, and cache them under the job's key.
 
     Each job is read and put, in place of any entry its key has, whether or not the cache
-    holds the key. A job's `compare` source is for the planner to schedule as a job of its own.
-    Each read of the archive is tried up to three times while it raises EffectError, by
-    `retried` (design section 9, 73-10). The bytes are hashed before they are read, so a page
-    never names a file it is not of.
+    holds the key. Each read of the archive is tried up to three times while it raises
+    EffectError, by `retried` (design section 9, 73-10). The bytes are hashed before they are
+    read, so a page never names a file it is not of.
 
     Raises
     ------

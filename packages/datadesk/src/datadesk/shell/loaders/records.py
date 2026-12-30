@@ -45,7 +45,7 @@ from datadesk.shell.loaders.findings import built_by, finding
 
 
 class _WordSource(BaseModel):
-    """One ``[[word_source]]``. TOML has no null, so a record with no compared source omits it."""
+    """One ``[[word_source]]``, whose ``pages`` is empty when the source reads every page."""
 
     model_config = ConfigDict(strict=True, extra="forbid")
 
@@ -53,14 +53,11 @@ class _WordSource(BaseModel):
     doc_sha256: Annotated[Sha256, built_by(Sha256)]
     pages: list[int]
     source: Annotated[SourceKind, built_by(SourceKind)]
-    compare: Annotated[SourceKind, built_by(SourceKind)] | None = None
     reason: str
 
     def plan(self) -> WordSourcePlan:
         """Return the record as the core holds it, which refuses pages no word job reads."""
-        return WordSourcePlan(
-            self.id, self.doc_sha256, tuple(self.pages), self.source, self.compare, self.reason
-        )
+        return WordSourcePlan(self.id, self.doc_sha256, tuple(self.pages), self.source, self.reason)
 
 
 _WORD_SOURCE = TypeAdapter(Annotated[WordSourcePlan, built_by(_WordSource.plan, _WordSource)])

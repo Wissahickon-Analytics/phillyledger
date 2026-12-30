@@ -45,7 +45,7 @@ from datadesk.core.records import (
 
 SHA = Sha256("a" * 64)
 OTHER = Sha256("b" * 64)
-SCAN = WordSourcePlan("ws1", SHA, (), SourceKind.OCR, None, "a scan: no page has a text layer")
+SCAN = WordSourcePlan("ws1", SHA, (), SourceKind.OCR, "a scan: no page has a text layer")
 DECEMBER = Period(date(2007, 10, 1), date(2007, 12, 31))
 PAGES = TablePages(
     "tp1", SHA, "qcmr_positions", 35, 36, Turn.QUARTER, "scan; no text to find the band"
@@ -316,7 +316,6 @@ def test_an_unread_place_of_a_text_page_is_refused(record: UnreadPlace) -> None:
         pytest.param({"pages": (0, 1)}, "page below 1", id="a_page_below_1"),
         pytest.param({"pages": (35, 34)}, "strictly ascending", id="pages_out_of_order"),
         pytest.param({"pages": (34, 34)}, "strictly ascending", id="a_page_twice"),
-        pytest.param({"compare": SourceKind.OCR}, "compare", id="compared_with_itself"),
     ],
 )
 def test_a_word_source_plan_refuses_what_no_word_job_could_read(
@@ -326,9 +325,8 @@ def test_a_word_source_plan_refuses_what_no_word_job_could_read(
         replace(SCAN, **change)
 
 
-def test_a_word_source_plan_keeps_named_pages_and_a_compared_source() -> None:
-    plan = replace(SCAN, pages=(34, 35), compare=SourceKind.TEXT_LAYER)
-    assert (plan.pages, plan.compare) == ((34, 35), SourceKind.TEXT_LAYER)
+def test_a_word_source_plan_keeps_named_pages() -> None:
+    assert replace(SCAN, pages=(34, 35)).pages == (34, 35)
 
 
 def test_records_for_gives_the_word_sources_of_one_file_from_every_records_file() -> None:

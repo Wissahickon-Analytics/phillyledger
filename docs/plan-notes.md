@@ -641,21 +641,16 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
     call on the manifest, the owner answered "Go on all three" on December 3, 2026 (decision
     28). That this dates a change at its later period
     and a percent of budget by its actual is the planning hub's reading and not his words.
-- **The FY2007 reports, and the comparison of two word sources, a piece of work before step 13**
-  (December 15, 2026, the step 8 plan, decision 43). It needs a plan of its own. It archives the
-  FY2007 reports and reads Table P-1, O-2, O-3 and the cash pages from them, and wires
-  `compare_sources` in `plan_parse` and `run_parse_job` (design section 3.2).
-  - The City's feed lists `quarterly-cm-report-200612.pdf`, `-200703.pdf` and `-200706.pdf`, and its
-    2010 page a fourth. The saved folder holds none of them.
-  - It takes the clause "FY07 Q4 reports exactly three source disagreements, and three readings clear
-    them" from step 8, with the count of the archived file. The old cut
-    (`qcmr/cash/FY07_Q4.pdf`) and its old Textract response give 140 under the rule of any differing
-    character, 129 on page 1 and 11 on page 2. The archived report may have no text layer at all.
-  - Textract's 65.8 and 108.7 there print as 85.8 and 109.7, and each fails a row sum and a column
-    sum. The annual wage tax reads 1,165.9 to the planner, and the twelve months, the column and the
-    budget line agree. The old release has 1,185.9 (QCASH-Q22, Q23). A person reads that cell again
-    on the archived page.
-  - Clause 7 of the reading rule, and clause 8 on a text layer, wait for it (design section 16.2).
+- **The FY2007 reports, a piece of work before step 13** (December 15, 2026, the step 8 plan,
+  decision 43). Cut December 29, 2026. Its plan is `docs/plans/fy2007.md`. The clause on three source
+  disagreements and the comparison of two word sources, which came with it, are retired (decision
+  65). Two notes are left.
+  - On the archived page 71 of June 30, 2007 OCR reads 85.8, 109.7 and 1,165.9 in the three cells of
+    QCASH-Q22. The first two are what the quirk says the page prints. The third reads 1,165.9 to the
+    planner too, and OCR's digits of the twelve months, the column and the budget line agree with it.
+    The old release has 1,185.9 (QCASH-Q23). All three are under the confidence floor and no exact
+    sum pins them, so `rule_cells` gives them to the panel.
+  - Clause 7 of the reading rule, and clause 8 on a text layer, are not built (design section 16.2).
 - **The five gates of the FY2008 Q1 and Q2 scans, a piece of work of its own** (December 20,
   2026, S8-J, decision 48. Updated December 21, 2026, decision 50). It needs a plan of its own.
   The owner agreed to start S8-J with these five gates held, and the hub recommended reading the

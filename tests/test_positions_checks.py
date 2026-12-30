@@ -1478,7 +1478,7 @@ def test_a_coverage_finding_blocks_its_own_edition_and_no_other() -> None:
 def test_an_unused_record_stops_its_own_edition_alone() -> None:
     first, last = parsed_document(FIRST), parsed_document(LAST)
     sha = first.version.sha256
-    plan = WordSourcePlan("planted", sha, (), SourceKind.OCR, None, "planted for the test")
+    plan = WordSourcePlan("planted", sha, (), SourceKind.OCR, "planted for the test")
     records = RepoRecords((RecordsFile(first.version.edition.stem(), (plan,)),))
     planted = replace(repo(), records=records)
     assert [each.gate.passed for each in checked_of([first, last], repo())] == [True, True]

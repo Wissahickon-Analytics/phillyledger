@@ -59,7 +59,7 @@ FY2008_Q2 = EditionKey("qcmr", Period(date(2007, 10, 1), date(2007, 12, 31)))
 SCAN_URL = f"{MEDIA}/20210305120000/qcmr-200712.pdf"
 SCAN_TITLE = "Quarterly City Managers Report – December 31, 2007"
 SCAN_REQUEST = FetchRequest(FY2008_Q2, SCAN_URL, SCAN_TITLE, "20210305120000", "new")
-SCAN_PLAN = WordSourcePlan("qcmr_2007_12_31_ocr", SCAN_SHA, (), SourceKind.OCR, None, "a scan")
+SCAN_PLAN = WordSourcePlan("qcmr_2007_12_31_ocr", SCAN_SHA, (), SourceKind.OCR, "a scan")
 SCANS = RepoRecords((RecordsFile("qcmr_2007_12_31", (SCAN_PLAN,)),))
 Q1_COVER = "QUARTERLY CITY MANAGERS REPORT\nFOR THE PERIOD ENDING SEPTEMBER 30, 2021\n"
 Q2_COVER = "QUARTERLY CITY MANAGERS REPORT\nFOR THE PERIOD ENDING DECEMBER 31, 2021\n"
@@ -551,16 +551,6 @@ def test_the_same_scan_with_no_word_source_is_refused_as_period_unreadable() -> 
                 )
             ),
             id="a_word_source_of_the_text_layer",
-        ),
-        pytest.param(
-            RepoRecords(
-                (
-                    RecordsFile(
-                        "qcmr_2007_12_31", (replace(SCAN_PLAN, compare=SourceKind.TEXT_LAYER),)
-                    ),
-                )
-            ),
-            id="a_word_source_with_a_compared_source",
         ),
         pytest.param(
             RepoRecords((RecordsFile("qcmr_2007_09_30", (SCAN_PLAN,)),)),
