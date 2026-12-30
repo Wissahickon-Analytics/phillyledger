@@ -158,7 +158,7 @@ MCITY-Q14	checkedtables.columns.bind_columns	Current estimate and prior-year bud
 MCITY-Q15	checkedtables.columns.bind_columns	Revised budget is an optional ColumnSpec.
 MCITY-Q16	checkedtables.columns.choose_era	CLOSE era chosen by "NET ACCRUALS" caption.
 MCITY-Q17	checkedtables.checks.dsl.CheckSet	Declared July check: month equals FYTD; equal neighbours are never deduplicated by value.
-MCITY-Q18	datadesk.core.tables.collections_common.dedupe_overprint	Removes overlapping same-text and comma-less twins, the pieces of a number printed whole over them, and labels painted without the spaces of the words they cover. A label that alone prints a hyphen stays and takes their spaces. Never creates a word.
+MCITY-Q18	datadesk.core.tables.common.dedupe_overprint	Removes overlapping same-text and comma-less twins, the pieces of a number printed whole over them, and labels painted without the spaces of the words they cover. A label that alone prints a hyphen stays and takes their spaces. Never creates a word.
 MCITY-Q19	checkedtables.rows.stray_findings	A twin in a neighbouring lane either lexes Unreadable or leaves a numeric stray, both blocking.
 MCITY-Q20	datadesk.core.tables.collections_common.attach_stacked_labels	Runs only inside STACKED_LABELS, 2014-07 to 2015-11. Outside the window an amount-only line under a heading is an orphan finding.
 MCITY-Q21	checkedtables.rows.Truncation	RowSchema.truncation=UNIQUE_PREFIX: a printed prefix of exactly one label matches, after exact and squashed stages fail, with a WARN finding naming the full label. opens_known_row opens a page at such a label.
@@ -216,8 +216,8 @@ MSCH-Q21	checkedtables.rows.Truncation	Clipped totals match by unique prefix or 
 MSCH-Q22	datadesk.core.tables.collections_school.checks_for	match_rows joins the two lines of the label. settlements_add_to_use_and_occupancy holds the second total to the first and the settlements, and the row adds into nothing.
 MSCH-Q23	datadesk.core.rowschemas.schema_for	The PILOT RowDef carries the June 2020 label bound to that sha, and the misc RowDef lists that sha in absent_editions, so it is neither required nor ambiguous. That the row holds both lines is not in its key.
 MSCH-Q24	datadesk.core.tables.collections_school.checks_for	PlusIfPrinted leaves a line that prints a dash out of the sum of TOTAL REVENUE. The dash gives no value, but in August 2026, where a DashRule makes the month zero.
-MSCH-Q25	datadesk.core.tables.collections_common.dedupe_overprint	The second print is dropped, and a label's second print that lacks its colon too.
-MSCH-Q26	datadesk.core.tables.collections_common.dedupe_overprint	As MSCH-Q25. The budget reads 7,500,000.
+MSCH-Q25	datadesk.core.tables.common.dedupe_overprint	The second print is dropped, and a label's second print that lacks its colon too.
+MSCH-Q26	datadesk.core.tables.common.dedupe_overprint	As MSCH-Q25. The budget reads 7,500,000.
 MSCH-Q29	checkedtables.lex.lex_cell	As MSCH-Q49.
 MSCH-Q30	datadesk.core.tables.collections_common.attach_stacked_labels	Same join as City, inside the one STACKED_LABELS window. The 17 reports to November 2015 stack their labels and no later one does.
 MSCH-Q32	checkedtables.checks.dsl.FirstPresent	FirstPresent(budget_columns(end)) picks the revised budget when the column is printed, even if the cell is unusable; that gives MISSING_OPERAND.

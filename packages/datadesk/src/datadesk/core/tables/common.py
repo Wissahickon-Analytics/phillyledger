@@ -1,8 +1,9 @@
 """What the table modules of several families share.
 
-`link_departments` links a section to its department, `read_annual` reads a file that prints one
-table on each page, for the year or two years the page names, and `lanes_from_labels` gives a
-page's first column room for its caption.
+`dedupe_overprint` drops the words that a page prints twice over themselves, `link_departments`
+links a section to its department, `read_annual` reads a file that prints one table on each page,
+for the year or two years the page names, and `lanes_from_labels` gives a page's first column room
+for its caption.
 """
 
 from collections import Counter
@@ -13,17 +14,105 @@ from typing import assert_never
 
 from checkedtables.assemble import assemble
 from checkedtables.columns import Era, Lane, lanes_from_values
-from checkedtables.lines import Line, PageLines, page_lines
+from checkedtables.lines import Line, PageLines, group_lines, page_lines
 from checkedtables.pages import BodyRule
 from checkedtables.pipeline import CutPages, Layout, cut_pages
 from checkedtables.rows import KeyedRow, match_rows, starts_known_row, stray_findings
 from checkedtables.table import Finding, RowKey, Severity, Table, TableId
-from checkedtables.words import Document
+from checkedtables.words import Document, Page, Word
 from datadesk.core.context import Failed, ParseContext, Parsed, ParseResult
 from datadesk.core.domain import DocumentVersion
 from datadesk.core.records import blank_cells
 from datadesk.core.registry.model import Ambiguous, EntityKind, LookupScope, Resolved, Unknown
 from datadesk.core.registry.resolve import resolve
+
+
+def dedupe_overprint(page: Page) -> Page:
+    """Drop each word that a page prints a second time over itself (MCITY-Q18).
+
+    Three shapes are dropped, each only where one word covers nine tenths of the other's box. Of
+    two words that differ in commas, points and colons alone, as ``134.09%`` over ``13409%`` or
+    ``TAX:`` over ``TAX`` (MSCH-Q25), the longer stays, and of two equal words the first. A piece
+    with no letter is dropped, as the ``(`` and the ``,`` over ``(595,089)``. A label painted
+    without its spaces is dropped, as PICAWAGETAX over PICA, WAGE and TAX. One that alone prints a
+    hyphen or another mark stays in place of the words under it, and takes their spaces
+    (`_spaced`).
+    """
+    kept = {word.ref: word for line in group_lines(page) for word in _printed_once(line.words)}
+    return replace(page, words=tuple(kept[word.ref] for word in page.words if word.ref in kept))
+
+
+def _printed_once(words: Sequence[Word]) -> list[Word]:
+    """Return the words of a line without its second copies, its pieces and its joined labels."""
+    once = [word for word in words if not any(_is_copy(word, other) for other in words)]
+    kept: list[Word] = []
+    under: list[Word] = []
+    for word in once:
+        copy = _split_copy(word, once)
+        if copy and (spaced := _spaced(word, copy)):
+            kept.append(spaced)
+            under.extend(copy)
+        elif not copy and not _is_piece(word, once):
+            kept.append(word)
+    return [word for word in kept if word not in under]
+
+
+def _covers(over: Word, under: Word) -> bool:
+    """Return whether a word's box holds nine tenths of another's."""
+    a, b = over.box, under.box
+    width = min(a.x1, b.x1) - max(a.x0, b.x0)
+    height = min(a.bottom, b.bottom) - max(a.top, b.top)
+    return width > 0 and height > 0 and width * height >= 0.9 * (b.x1 - b.x0) * (b.bottom - b.top)
+
+
+def _is_copy(word: Word, other: Word) -> bool:
+    """Return whether a word is the one to drop of two that print the same glyphs in one place."""
+
+    def glyphs(of: Word) -> str:
+        return of.text.replace(",", "").replace(".", "").replace(":", "")
+
+    return (
+        glyphs(word) == glyphs(other)
+        and (-len(other.text), other.ref) < (-len(word.text), word.ref)
+        and _covers(other, word)
+    )
+
+
+def _is_piece(word: Word, words: Sequence[Word]) -> bool:
+    """Return whether a word is a part, with no letter, of a word that is printed whole over it."""
+    return not any(glyph.isalpha() for glyph in word.text) and any(
+        word.text in other.text and word.ref != other.ref and _covers(other, word)
+        for other in words
+    )
+
+
+def _split_copy(word: Word, words: Sequence[Word]) -> list[Word]:
+    """Return the words under a joined label that print it with its spaces, or none.
+
+    Only letters count, since a joined label may print a mark that its copy lacks (`_spaced`). So a
+    number has no such copy.
+    """
+
+    def letters(of: Sequence[Word]) -> str:
+        return "".join(glyph for each in of for glyph in each.text if glyph.isalpha())
+
+    under = [other for other in words if other.ref != word.ref and _covers(word, other)]
+    return under if len(under) > 1 and letters([word]) == letters(under) != "" else []
+
+
+def _spaced(label: Word, copy: Sequence[Word]) -> Word | None:
+    """Return a joined label with its copy's spaces, or None when it prints no mark of its own.
+
+    January 2017 paints ALLOTHERLOCALNON-TAXES over ALL OTHER LOCAL NON TAXES, so the joined label
+    alone prints the hyphen, where its copy prints a space (MCITY-Q18).
+    """
+    text, rest = "", label.text
+    for word in copy:
+        mark, _, rest = rest.partition(word.text)
+        text += (mark or " ") + word.text
+    text = (text + rest).strip()
+    has_marks = text.replace(" ", "") == label.text != "".join(word.text for word in copy)
+    return replace(label, text=text) if has_marks else None
 
 
 def link_departments(

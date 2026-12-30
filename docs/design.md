@@ -3930,7 +3930,6 @@ def checks_for(era: str, period: Period) -> CheckSet: ...
 STACKED_LABELS: Period    # July 2014 to November 2015 (MCITY-Q20, MSCH-Q30)
 def read_statement(table: str, eras: tuple[Era, ...], doc: Document,
                    ctx: ParseContext) -> ParseResult: ...    # step 9 (S9-E): parse of both (5.3)
-def dedupe_overprint(page: Page) -> Page: ...           # removes words, never creates them (5.3)
 def split_welds(page: Page) -> Page: ...                # step 9 (S9-C), as the next one: the parts
                                                         # split_numeric_runs gives of each word
 def opens_known_row(schema: RowSchema) -> Callable[[Line], bool]: ...    # step 9 (S9-D): a line
@@ -5704,6 +5703,7 @@ def join_wrapped_labels(raws: Sequence[RawRow], is_banner: Callable[[str], bool]
 
 
 # datadesk/core/tables/common.py (BH-C: the first table to use it is no supplemental one)
+def dedupe_overprint(page: Page) -> Page: ...           # removes words, never creates them (5.3)
 def link_departments(rows: Sequence[KeyedRow], ctx: ParseContext, slot: str,
                      table: str) -> tuple[tuple[KeyedRow, ...], tuple[Finding, ...]]: ...
     # resolves each distinct slot value once, as the label of the row that opened it, as a
@@ -7526,13 +7526,13 @@ pull request of decision 52 was built, `records.py` holds 328, `core/checks/run.
 | `core/release/plan.py` | `PreviousRelease`, `ReleaseInputs`, `PointerAbsent`, `PointerAt`, `PointerMove`, `ReleaseFile`, `ReleasePlan`, `ReleasePlanned`, `ReleaseBlocked`, `plan_release`, `PanelNotes`, `Approval`, `approval_problem`, per-edition withholding | 210 |
 | `core/articles.py` | `ArticleFigure` records and `recompute_figures` against a pinned release (section 18) | 80 |
 | `core/tables/catalog.py` | `TableEntry`, `TABLES`, `entry`, `series_of` | 90 |
-| `core/tables/common.py` | what tables of several families share: `link_departments`, `AnnualTable`, `lanes_from_labels`, `read_annual` | 59 |
+| `core/tables/common.py` | what tables of several families share: `dedupe_overprint`, `link_departments`, `AnnualTable`, `lanes_from_labels`, `read_annual` | 59 |
 | `core/tables/qcmr_common.py` | QCMR band test and quarter helpers | 60 |
 | `core/tables/qcmr_cash.py` | cash page 1 grids, `split_grids`, `month_kind`, `find_balance_page`, page 2 | 225 |
 | `core/tables/qcmr_obligations.py` | O-2 | 120 |
 | `core/tables/qcmr_personal_services.py` | O-3, `block_schema` and the typed reader of notes | 170 |
 | `core/tables/qcmr_positions.py` | P-1 (section 5.1) | 90 |
-| `core/tables/collections_common.py` | `read_statement`, `dedupe_overprint`, `split_welds`, `lift_label_words`, `attach_stacked_labels`, `join_displaced_cells`, `orphan_findings`, `whole_captions`, `caption_year_findings`, `money_measures` | 170 |
+| `core/tables/collections_common.py` | `read_statement`, `split_welds`, `lift_label_words`, `attach_stacked_labels`, `join_displaced_cells`, `orphan_findings`, `whole_captions`, `caption_year_findings`, `money_measures` | 170 |
 | `core/tables/collections_city.py` | City (section 5.3) | 130 |
 | `core/tables/collections_school.py` | School | 120 |
 | `core/tables/wage_industry.py` | wage by industry, `period_kind` | 130 |
@@ -7886,7 +7886,7 @@ the 438 inherent quirks of `docs/evidence/coverage.tsv`, with the number each ca
 | `datadesk.core.release.rows.to_release_rows` | 1 | BSALES 1 |
 | `datadesk.core.rowschemas.schema_for` | 1 | MSCH 1 |
 | `datadesk.core.tables.collections_city.checks_for` | 1 | MCITY 1 |
-| `datadesk.core.tables.collections_common.dedupe_overprint` | 1 | MCITY 1 |
+| `datadesk.core.tables.common.dedupe_overprint` | 1 | MCITY 1 |
 | `datadesk.core.tables.collections_school.parse` | 1 | MSCH 1 |
 | `datadesk.core.tables.qcmr_cash.find_balance_page` | 1 | QCASH 1 |
 | `datadesk.core.measures.scope_for` | 1 | QCASH 1 |
