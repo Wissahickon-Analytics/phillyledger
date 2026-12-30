@@ -298,7 +298,9 @@ MSCH-Q42	inherent	January 2020 prints its month columns under 2019 and 2018
 MSCH-Q43	inherent	A line prints nothing in some columns
 MSCH-Q44	inherent	What TOTAL REVENUE has left takes off a line that prints N/A for its own
 MSCH-Q45	inherent	August 2020 prints a budget of 4,619 for one line and of 4,500,000 for the next
-MSCH-Q46	inherent	Footnotes say that some amounts are not on their line
+MSCH-Q46	inherent	Footnotes in 28 reports say that some amounts belong to another month, year or line
+MSCH-Q47	inherent	The reports of FY2027 print ADAPTED BUDGET for ADOPTED
+MSCH-Q48	inherent	December 2022 prints PCT over the words of the column before it
 QCASH-Q01	inherent	Cash pages are found by "CASH FLOW PROJECTIONS" in the top two lines; title uses non-breaking spaces
 QCASH-Q02	inherent	Contents page repeats the title; true run is the longest contiguous one
 QCASH-Q03	inherent	Infographics share the listing category; revised attachments are appended later

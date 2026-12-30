@@ -53,15 +53,17 @@ def _money(name: str, caption: str, presence: Presence = Presence.REQUIRED) -> C
 _PRIOR_YEAR_FINAL = _money(
     "prior_year_final", r"TO (JUNE, ?)?20\d\d|20\d\d 20\d\d FINAL", Presence.OPTIONAL
 )
-_BUDGET = r"FY20\d\d (ORIGINAL |ADOPTED )?([\d/]+ ?)?BUDGET"
+# MSCH-Q47: the reports of FY2027 print ADAPTED for ADOPTED.
+_BUDGET = r"FY20\d\d (ORIGINAL |AD[AO]PTED )?([\d/]+ ?)?BUDGET"
 _REVISED = "REVISED BUDGET"
 _MONTHS = (_money("month", _YEAR), _money("month_prior", _YEAR))
 _TAIL = (
     _money("increase", r"INCREASE \(DECREASE\)"),
     _money("remaining", r"TO MEET (\(DECREASE\) )?CURRENT ESTIMATE"),
+    # MSCH-Q48: December 2022 prints PCT over TO MEET CURRENT ESTIMATE.
     ColumnSpec(
         "pct",
-        r"ESTIM COLL\.",
+        r"ESTIM COLL\.|PCT TO MEET CURRENT ESTIMATE",
         ValueKind.PERCENT,
         NumberFormat(decimals=None, percent=PercentSign.OPTIONAL),
     ),

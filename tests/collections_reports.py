@@ -16,7 +16,7 @@ from checkedtables.table import Finding, Severity, Table
 from checkedtables.words import Document
 from datadesk.core.checks.run import CheckedEdition
 from datadesk.core.checks.series import cross_edition_checks
-from datadesk.core.context import ParsedDocument, RepoSnapshot
+from datadesk.core.context import ParseContext, ParsedDocument, RepoSnapshot
 from datadesk.core.domain import ArchiveIndex, DocumentVersion, EditionKey, sort_versions
 from datadesk.core.parse_plan import ParseJob, parse_context, run_parse_job
 from datadesk.core.periods import month_ending
@@ -41,12 +41,23 @@ def snapshot() -> RepoSnapshot:
     return replace(repo(), index=ArchiveIndex(sort_versions((*others, *held))))
 
 
-def parsed_with(series: str, end: date, repo: RepoSnapshot) -> ParsedDocument:
+def document(series: str, end: date) -> Document:
     numbers = fixture_pages()[series, end]
     pages = tuple(fixture_page(f"{series}_{end:%Y_%m_%d}_p{number}") for number in numbers)
-    doc = Document(version(series, end).sha256, pages)
-    job = ParseJob(doc.sha256, series, ())
-    return run_parse_job(job, doc, parse_context(job, repo))
+    return Document(version(series, end).sha256, pages)
+
+
+def job(series: str, end: date) -> ParseJob:
+    return ParseJob(version(series, end).sha256, series, ())
+
+
+def context(series: str, end: date) -> ParseContext:
+    return parse_context(job(series, end), snapshot())
+
+
+def parsed_with(series: str, end: date, repo: RepoSnapshot) -> ParsedDocument:
+    each = job(series, end)
+    return run_parse_job(each, document(series, end), parse_context(each, repo))
 
 
 @cache

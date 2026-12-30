@@ -7,13 +7,16 @@ from tests import collections_reports as reports
 from tests.collections_reports import blocking, pages_of
 from tests.test_positions_release import rows_of
 
+from checkedtables.cells import Dash
 from checkedtables.checks.engine import Outcome
+from checkedtables.kinds import DashMeaning
 from checkedtables.table import Severity
 from datadesk.core.checks.series import compare_editions
 from datadesk.core.context import Failed, Parsed
 from datadesk.core.domain import EditionKey
 from datadesk.core.periods import month_ending
-from datadesk.core.tables.collections_school import TABLE
+from datadesk.core.records import TablePages, Turn
+from datadesk.core.tables.collections_school import TABLE, parse
 from datadesk.core.vocab import Window
 
 PAGES = pages_of(TABLE)
@@ -24,6 +27,7 @@ table = partial(reports.table, TABLE)
 amount = partial(reports.amount, TABLE)
 deltas = partial(reports.deltas, TABLE)
 JULY_2014, NOVEMBER_2015 = date(2014, 7, 31), date(2015, 11, 30)
+AUGUST_2026 = date(2026, 8, 31)
 JUNE_2019, JUNE_2020, JULY_2020 = date(2019, 6, 30), date(2020, 6, 30), date(2020, 7, 31)
 MARCH_2020, JUNE_2025, MAY_2026 = date(2020, 3, 31), date(2025, 6, 30), date(2026, 5, 31)
 PILOT = "line=payment_in_lieu_of_taxes"
@@ -106,6 +110,25 @@ def test_the_sums_hold_every_dollar_the_page_makes_from_its_lines(end: date) -> 
     assert held(end, "years_add_to_tax_total") == {(row, c) for row in totals for c in dollars}
     revenue = held(end, "lines_add_to_total_revenue")
     assert revenue == {("line=total_revenue", column) for column in dollars - {"remaining"}}
+
+
+def test_the_dash_of_august_2026_is_zero_by_its_one_rule() -> None:
+    (rule,) = reports.context(TABLE, AUGUST_2026).cell_records.dash_rules
+    dash = reports.cell(TABLE, AUGUST_2026, BOTH, "month")
+    assert isinstance(dash, Dash)
+    assert (dash.meaning, dash.rule_id) == (DashMeaning.ZERO, rule.id)
+    assert (BOTH, "month_increase") in held(AUGUST_2026, "month_increase")
+    (month,) = [
+        row for row in rows_of(checked(AUGUST_2026)) if (row.row_key, row.column) == (BOTH, "month")
+    ]
+    assert month.value == 0
+
+
+def test_the_record_that_names_the_page_ocr_reads_is_used() -> None:
+    context = reports.context(TABLE, MAY_2026)
+    record = TablePages("page_1", version(MAY_2026).sha256, TABLE, 1, 1, Turn.NONE, "for OCR")
+    result = parse(reports.document(TABLE, MAY_2026), replace(context, table_pages=(record,)))
+    assert isinstance(result, Parsed) and record.id in result.used
 
 
 def test_the_use_and_occupancy_tax_prints_again_with_the_settlements() -> None:

@@ -272,6 +272,8 @@ def settles(line: dict[str, str], difference: Difference) -> bool:
             return difference.old == "" and difference.prints == "-"
         case "old_lacks_number":
             return difference.old == "" and difference.prints[-1].isdigit()
+        case "file_replaced":
+            return "" not in (difference.prints, difference.old)
         case "percent_for_dollars" | "dash_is_zero":
             return difference.old == difference.prints == line["prints"]
         case _:
@@ -292,8 +294,9 @@ def test_the_baseline_is_the_pinned_old_release(series: str) -> None:
         (CITY, 16, {"marks": 74, "prior_year_birt_current": 1, "prior_year_birt_prior": 1}),
         (
             SCHOOL,
-            11,
+            12,
             {
+                "december_2022_replaced": 16,
                 "july_2014_prior_year": 10,
                 "may_2026_revised_budget": 14,
                 "marks": 9,

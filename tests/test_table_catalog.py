@@ -464,6 +464,8 @@ def test_two_columns_of_one_table_never_share_a_description() -> None:
         ("bib_history", "seven"),
         ("collections_city", "ordinary"),
         ("collections_city", "june_close"),
+        ("collections_school", "ordinary"),
+        ("collections_school", "june_close"),
     }
 
 

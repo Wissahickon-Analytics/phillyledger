@@ -1,0 +1,8 @@
+[[dash_rule]]
+id = "collections_school_2026_08_31_month"
+doc_sha256 = "8c053f17eba06aa0fdf3cc98d7554c5b87b78d8d58c5130a276855621aae21ad"
+table = "collections_school"
+columns = ["month"]
+rows = ["line=pilot_and_miscellaneous_non_tax"]
+meaning = "zero"
+evidence = "Page 1 prints a dash for the month of MISCELLANEOUS NON TAX REVENUES, (68,436) for the month a year before and an increase of 68,436, so the month is 0. The four tax totals of the month, 16,704,218, 844,798, 18,278,600 and 8,818,697, add up to the printed TOTAL REVENUE, 44,646,313, with nothing for this line."
