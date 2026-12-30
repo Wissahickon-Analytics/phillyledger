@@ -38,6 +38,10 @@ why, the run that shows it, and the design section updated. Fact numbers refer t
   files, and City October 2018 prints a date on a line of its own. The 292 files still confirm the
   month in the index. `test_a_sentence_above_the_caption_does_not_name_the_month` in
   `core/test_fetch.py`. Design section 3.2.
+- **The core parses HTML** (December 30, 2026, S9-B). `core/listings/phila_documents.py` reads a
+  listing page with `HTMLParser` of the standard library, which parses text and opens nothing, so
+  `html.parser` joins the closed list of modules that `datadesk.core` imports from. Design section
+  11.1.
 - **The inventories hold the months that the check counts, in the columns of the QCMR's** (December
   30, 2026, S9-B). The plan asked for the later months too, for the old copy's sha256 and size beside
   the City's, and for a mark on each month whose bytes differ. The seven later files are in the index

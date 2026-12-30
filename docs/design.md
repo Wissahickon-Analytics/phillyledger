@@ -6867,7 +6867,7 @@ outside the list changes the list and the pin together.
 | Package | Outside modules it imports from |
 |---|---|
 | `checkedtables` | `collections.abc`, `dataclasses`, `datetime`, `decimal`, `enum`, `re`, `statistics`, `typing` |
-| `datadesk.core` | `collections`, `collections.abc`, `csv`, `dataclasses`, `datetime`, `decimal`, `enum`, `hashlib`, `io`, `itertools`, `json`, `phillyledger.manifest`, `pyarrow`, `pyarrow.parquet`, `re`, `types`, `typing` |
+| `datadesk.core` | `collections`, `collections.abc`, `csv`, `dataclasses`, `datetime`, `decimal`, `enum`, `hashlib`, `html.parser`, `io`, `itertools`, `json`, `phillyledger.manifest`, `pyarrow`, `pyarrow.parquet`, `re`, `types`, `typing` |
 | `phillyledger.manifest` | `collections.abc`, `dataclasses`, `datetime`, `enum`, `json`, `re`, `types`, `typing` |
 
 libarrow, the C++ library under `pyarrow`, reads settings of its own from the environment, such
@@ -7041,7 +7041,7 @@ def test_closed_lists_are_pinned() -> None:
                                           "layout_exception", "uncertain_reading"]
     assert [k.value for k in NoteKind] == ["printed_period", "cutoff", "header_misprint",
                                            "drop_line", "header_illegible", "header_misread",
-                                           "blank_cell"]
+                                           "blank_cell", "label_unread"]
     assert [k.value for k in PeriodRefusal] == ["period_unreadable", "period_ambiguous",
                                                 "period_not_a_quarter_end"]
     assert [k.value for k in Refusal] == ["content_alias", "superseded_sha_relisted",
