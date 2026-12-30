@@ -47,6 +47,108 @@ url = "https://www.phila.gov/media/20151216101254/School-District-Monthly-Revenu
 period_end = 2014-12-31
 reason = "The City's pages of FY2015 and FY2016 both list this file as December 2015 School District revenue collections, and its page 1 prints MONTH OF DECEMBER under FY2015, which is December 2014. Neither page lists a report of December 2015."
 
+[[source]]
+id = "wage_industry"
+series = "wage_industry"
+shape = "phila_documents"
+listing_url = "https://www.phila.gov/documents/2014-wage-tax-by-industry/"
+other_listing_urls = [
+  "https://www.phila.gov/documents/2015-wage-tax-by-industry/",
+  "https://www.phila.gov/documents/wage-tax-by-industry/",
+  "https://www.phila.gov/documents/2017-wage-tax-by-industry/",
+  "https://www.phila.gov/documents/2018-wage-tax-by-industry/",
+  "https://www.phila.gov/documents/2019-wage-tax-by-industry/",
+  "https://www.phila.gov/documents/2020-wage-tax-by-industry/",
+  "https://www.phila.gov/documents/2021-wage-tax-by-industry/",
+  "https://www.phila.gov/documents/2022-wage-tax-by-industry/",
+  "https://www.phila.gov/documents/2023-wage-tax-by-industry/",
+  "https://www.phila.gov/documents/2024-wage-tax-by-industry/",
+  "https://www.phila.gov/documents/2025-wage-tax-by-industry/",
+  "https://www.phila.gov/documents/2026-wage-tax-by-industry/",
+]
+category = ""
+first_period_end = 2014-01-31
+
+[[source.mistitled]]
+url = "https://www.phila.gov/media/20230616104707/Wage-Tax-industry-report-July-to-December.pdf"
+period_end = 2023-12-31
+reason = "The City's page of 2023 lists this address as July to December FY2023 and its page of 2024 as July to December FY2024. The file it now serves is a scan whose page 1 prints Wage Tax by Industry - July - December under FYTD 2024, which is December 2023 (WAGE-Q10, WAGE-Q15). A capture holds the report of December 2022."
+
+[[source.mistitled]]
+url = "https://www.phila.gov/media/20241022122308/Wage-Tax-industry-report-July-to-March.pdf"
+period_end = 2026-03-31
+reason = "The City's page of 2024 lists this address as July to March FY2024 and its page of 2026 as July to March FY2026. Page 1 of the file it now serves prints Wage Tax by Industry - July - March under FYTD 2026, which is March 2026 (WAGE-Q10). A capture holds the report of March 2024."
+
+[[source.mistitled]]
+url = "https://www.phila.gov/media/20250211140116/Wage-Tax-industry-report-July-to-June.pdf"
+period_end = 2026-06-30
+reason = "The City's page of 2024 lists this address as July to June FY2024 and its page of 2026 as July to June FY2026. Page 1 of the file it now serves prints Wage Tax by Industry - July - June under FYTD 2026, which is June 2026 (WAGE-Q10). A held copy is the report of June 2024."
+
+[[source.capture]]
+period_end = 2022-12-31
+url = "https://web.archive.org/web/20240718150228id_/https://www.phila.gov/media/20230616104707/Wage-Tax-industry-report-July-to-December.pdf"
+title = "July to December FY2023 Wage Taxes"
+found_on = "https://www.phila.gov/documents/2023-wage-tax-by-industry/"
+
+[[source.capture]]
+period_end = 2024-03-31
+url = "https://web.archive.org/web/20250323105439id_/https://www.phila.gov/media/20241022122308/Wage-Tax-industry-report-July-to-March.pdf"
+title = "July to March FY2024 Wage Taxes"
+found_on = "https://www.phila.gov/documents/2024-wage-tax-by-industry/"
+
+[[source.held]]
+period_end = 2024-06-30
+sha256 = "0caf83faa00d9db3b6a41a20d9afac7a92d9ac4b31f317d14c463a0ef8f6c3a8"
+title = "July to June FY2024 Wage Taxes"
+listed_at = "20250211140116"
+reason = "The City's page of 2024 lists this report at an address that now serves the report of June 2026 (WAGE-Q10). The copy is the old repo's, and no record says where it came from. Its page 1 prints Wage Tax by Industry - July - June under FYTD 2024, which is June 2024, and the file says that it was made on February 10, 2025. The City gives the report the date February 11, 2025, which is the day of the address's upload stamp."
+
+[[source]]
+id = "rtt"
+series = "rtt"
+shape = "phila_documents"
+listing_url = "https://www.phila.gov/documents/2013-realty-transfer-tax-collection/"
+other_listing_urls = [
+  "https://www.phila.gov/documents/2014-realty-transfer-tax-collection/",
+  "https://www.phila.gov/documents/2015-realty-transfer-tax-collection-2/",
+  "https://www.phila.gov/documents/2016-realty-transfer-tax-collection/",
+  "https://www.phila.gov/documents/2017-realty-transfer-tax-collection/",
+  "https://www.phila.gov/documents/2018-realty-transfer-tax-collection/",
+  "https://www.phila.gov/documents/2019-realty-transfer-tax-collection/",
+  "https://www.phila.gov/documents/2020-realty-transfer-tax-collection/",
+  "https://www.phila.gov/documents/2021-realty-transfer-tax-collection/",
+  "https://www.phila.gov/documents/2022-realty-transfer-tax-collection/",
+  "https://www.phila.gov/documents/2023-realty-transfer-tax-collection/",
+  "https://www.phila.gov/documents/2024-realty-transfer-tax-collection/",
+  "https://www.phila.gov/documents/2025-realty-transfer-tax-collection/",
+]
+category = ""
+first_period_end = 2013-03-31
+
+[[source]]
+id = "wage_residency"
+series = "wage_residency"
+shape = "phila_documents"
+listing_url = "https://www.phila.gov/documents/wage-tax-collections-by-resident-and-non-resident/"
+category = ""
+first_period_end = 2020-12-31
+
+[[source]]
+id = "birt_sector"
+series = "birt_sector"
+shape = "phila_documents"
+listing_url = "https://www.phila.gov/documents/business-income-and-receipts-tax-by-sector/"
+category = ""
+first_period_end = 2017-12-31
+
+[[source]]
+id = "sales_sector"
+series = "sales_sector"
+shape = "phila_documents"
+listing_url = "https://www.phila.gov/documents/annual-sales-tax-collections-reports/"
+category = ""
+first_period_end = 2009-06-30
+
 [[dataset]]
 id = "qcmr_positions"
 tables = ["qcmr_positions"]
