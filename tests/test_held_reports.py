@@ -12,7 +12,7 @@ import pytest
 from packages.datadesk.tests.fixtures.p1 import ALL_RUNS, P1Run
 from packages.datadesk.tests.shell.fakes import DictCache, DictStore
 from packages.datadesk.tests.shell.test_glyphs_command import ENVIRON
-from tests.test_fy2007_pages import FY2007
+from tests.test_fy2007_pages import FY2007, PAGES
 from tests.test_personal_services_checks import (
     CITYWIDE_FAILURES,
     DIFFERENCE_FAILURES,
@@ -218,7 +218,7 @@ def test_each_held_report_passes_its_gate() -> None:
         for each in checked
         if not each.gate.passed
     }
-    assert list(blocked) == list(FY2007), blocked
+    assert list(blocked) == list(PAGES), blocked
 
 
 def o3_pages(version: DocumentVersion) -> tuple[OcrPage, ...]:

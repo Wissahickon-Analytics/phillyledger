@@ -29,7 +29,6 @@ DECEMBER = "qcmr:2006-12-31:none"
 MARCH = "qcmr:2007-03-31:none"
 JUNE = "qcmr:2007-06-30:none"
 FY2007 = (SEPTEMBER, DECEMBER, MARCH, JUNE)
-FY2007_BLOCKED = tuple(BlockedEdition(P1, edition) for edition in FY2007)
 PAGE_ONE = (REVENUE, EXPENSE, LIFECYCLE)
 CASH = (*PAGE_ONE, BALANCES)
 TABLES = (O2, O3, P1, *CASH)
@@ -37,6 +36,7 @@ PAGES = {
     SEPTEMBER: {O2: (21, 22), O3: tuple(range(23, 35)), P1: (39, 40), BALANCES: (70, 71)},
     DECEMBER: {O2: (25, 26), O3: tuple(range(27, 39)), P1: (46, 47), BALANCES: (86, 87)},
 }
+FY2007_BLOCKED = tuple(BlockedEdition(P1, edition) for edition in PAGES)
 TABLE_PAGES = PAGES | {
     MARCH: {O2: (22, 23), O3: tuple(range(24, 36)), P1: (42, 43), BALANCES: (71, 72)},
     JUNE: {O2: (23, 24), O3: tuple(range(25, 37)), P1: (43, 44), BALANCES: (71, 72)},
@@ -315,21 +315,9 @@ def test_june_2007_prints_the_o2_actuals_of_fy2006_under_a_year_that_ocr_reads_a
     }
 
 
-def test_the_reports_of_2007_release_no_row() -> None:
-    codes = {
-        (each.version.edition.id(), each.dataset): {f.code for f in each.gate.findings}
-        for each in checked_fy2007()
-        if each.version.edition.id() not in PAGES and not each.gate.passed
-    }
-    read = {"unreadable_cell", "unpinned_value"}
-    unsummed = {"unreadable_cell", "check_all_missing"}
-    assert codes == {
-        (MARCH, O2): read,
-        (JUNE, O2): read | unsummed,
-        (MARCH, O3): read,
-        (JUNE, O3): read,
-        (MARCH, P1): {"unreadable_cell"},
-        (JUNE, P1): unsummed,
-        (MARCH, "qcmr_cash"): read | unsummed,
-        (JUNE, "qcmr_cash"): read | unsummed,
-    }
+def test_every_gate_of_fy2007_passes_but_the_two_of_table_p1_of_2006() -> None:
+    gates = {(each.dataset, each.version.edition.id()): each.gate for each in checked_fy2007()}
+    assert len(gates) == 16
+    held = [BlockedEdition(*at) for at, gate in gates.items() if not gate.passed]
+    assert tuple(held) == FY2007_BLOCKED
+    assert [f for gate in gates.values() if gate.passed for f in gate.findings] == []

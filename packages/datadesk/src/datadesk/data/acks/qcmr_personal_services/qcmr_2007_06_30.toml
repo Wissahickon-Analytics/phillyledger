@@ -1,0 +1,20 @@
+[[acknowledgment]]
+id = "qcmr-personal-services-fy2007-q4-projection-vs-target-general-support-overtime-phl-dept-streets-projection-vs-target"
+kind = "source_arithmetic"
+reason = "On page 35, projection_vs_target of line=general_support|metric=overtime|section=phl_dept_streets in projection_vs_target leaves a residual of 210826. The two blind reads of gpt-6.3-astra gave each of its 3 operands as held, in calls 146, 180 and 228 of run 1 and calls 130, 156 and 224 of run 2 of docs/evidence/panel/runs.tsv, and none has a panel record."
+reviewed_by = "datadesk panel sums"
+reviewed_on = 2026-12-29
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+  check = "projection_vs_target"
+  table = "qcmr_personal_services"
+  row = "line=general_support|metric=overtime|section=phl_dept_streets"
+  column = "projection_vs_target"
+  residual = "210826"
+  page = 35
+  operands = [
+    ["qcmr_personal_services", "line=general_support|metric=overtime|section=phl_dept_streets", "projection_vs_target", "145666"],
+    ["qcmr_personal_services", "line=general_support|metric=overtime|section=phl_dept_streets", "projection", "120160"],
+    ["qcmr_personal_services", "line=general_support|metric=overtime|section=phl_dept_streets", "target", "55000"],
+  ]

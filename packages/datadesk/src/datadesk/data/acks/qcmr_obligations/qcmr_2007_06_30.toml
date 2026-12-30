@@ -1,0 +1,814 @@
+[[acknowledgment]]
+id = "qcmr-obligations-fy2007-q4-components-add-up-phl-dept-human-services-ytd-target"
+kind = "uncertain_reading"
+reason = "On page 23, components_add_up of dept=phl_dept_human_services in ytd_target leaves a residual of 20020. It reads 6 cells that the panel rule graded uncertain: ytd_target of dept=phl_dept_human_services is 592480187, with the other candidates 692480187, 592450187, 592480167, 892480187, 692480167, 592450167, 692450187, 892450187, 892480167, 692460187, 692480107, 692450167, 892450167, 692460167, 692460107 and 692400107; ytd_target of dept=phl_dept_human_services|line=administration_and_management is 13469475, with the other candidates 13489475, 13489478, 13489476, 13469478 and 13469476; ytd_target of dept=phl_dept_human_services|line=contract_admin_and_program_evaluation is 2781688, with the other candidates 2781868, 2781888, 2781668 and 2781889; ytd_target of dept=phl_dept_human_services|line=juvenile_justice_services is 114102403, with the other candidate 114109403; ytd_target of dept=phl_dept_human_services|line=children_and_youth_child_welfare is 338937774, with the other candidates 336937774 and 330937774; ytd_target of dept=phl_dept_human_services|line=community_based_prevention_services is 123168827, with the other candidates 123160827, 123150827, 123166827, 123180827, 123156827 and 123186827. The run does not know whether a reading or the City's sum is wrong."
+reviewed_by = "datadesk panel sums"
+reviewed_on = 2026-12-29
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+  check = "components_add_up"
+  table = "qcmr_obligations"
+  row = "dept=phl_dept_human_services"
+  column = "ytd_target"
+  residual = "20020"
+  page = 23
+  operands = [
+    ["qcmr_obligations", "dept=phl_dept_human_services", "ytd_target", "592480187"],
+    ["qcmr_obligations", "dept=phl_dept_human_services|line=administration_and_management", "ytd_target", "13469475"],
+    ["qcmr_obligations", "dept=phl_dept_human_services|line=children_and_youth_child_welfare", "ytd_target", "338937774"],
+    ["qcmr_obligations", "dept=phl_dept_human_services|line=community_based_prevention_services", "ytd_target", "123168827"],
+    ["qcmr_obligations", "dept=phl_dept_human_services|line=contract_admin_and_program_evaluation", "ytd_target", "2781688"],
+    ["qcmr_obligations", "dept=phl_dept_human_services|line=juvenile_justice_services", "ytd_target", "114102403"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-obligations-fy2007-q4-departments-add-up-total-general-fund-adopted"
+kind = "uncertain_reading"
+reason = "On page 24, departments_add_up of line=total_general_fund in adopted leaves a residual of -9939794. It reads 47 cells that the panel rule graded uncertain: adopted of dept=phl_dept_art_museum is 2250000, with the other candidate 2260000; adopted of dept=phl_dept_auditing_city_controllers_office is 8150345, with the other candidates 8160345, 8150346, 8160348, 8160346 and 9160346; adopted of dept=phl_dept_l_and_i_board_of_building_standards is 109552, with the other candidates 108552, 108582, 108562, 108652, 108882 and 108862; adopted of dept=phl_dept_board_of_revision_of_taxes is 9594239, with the other candidate 9694239; adopted of dept=phl_dept_camp_william_penn is 283040, with the other candidates 263040 and 283640; adopted of dept=phl_dept_city_council is 14790246, with the other candidates 14780246, 14700246, 14790248 and 14700248; adopted of dept=phl_dept_commerce_economic_stimulus is 6000000, with the other candidate 8000000; adopted of dept=phl_dept_city_treasurer is 816651, with the other candidates 816851, 818851, 818651, 616851 and 616651; adopted of dept=phl_dept_civic_center is 0, with no other candidate; adopted of dept=phl_dept_clerk_of_quarter_sessions is 4805293, with the other candidates 4808293, 4806293, 4005293 and 4006293; adopted of dept=phl_dept_finance_community_college_subsidy is 23407924, with the other candidate 23467924; adopted of dept=phl_dept_commerce_convention_center_subsidy is 31199538, with the other candidates 31169538, 31199838, 31199638, 31189538, 31109538, 31199530, 31199539, 31169838, 31189638, 31199630, 31189530, 31199639, 31189630 and 31189639; adopted of dept=phl_dept_district_attorney is 30646035, with the other candidates 30649035, 30640035, 30648035 and 30848035; adopted of dept=phl_dept_fairmount_park is 12882232, with the other candidates 12082232, 12682232, 12802232, 12002232, 12092232 and 12602232; adopted of dept=phl_dept_finance is 19634220, with the other candidates 19834220 and 19034220; adopted of dept=phl_dept_finance_employee_benefits is 864479338, with the other candidates 884479338, 684479338 and 664479338; adopted of dept=phl_dept_fire is 180461146, with the other candidates 180461148, 180461145, 160461148, 180481148, 160461146, 160461145 and 189481148; adopted of dept=phl_dept_first_judicial_district is 111142641, with the other candidate 111142841; adopted of dept=phl_dept_free_library is 39448568, with the other candidates 39448588, 39448558, 39446568, 39448563, 39445568, 39446588, 39448583, 39445588, 39448580, 39446563, 39445563, 39446583, 39445583 and 39446586; adopted of dept=phl_dept_historical_commission is 321743, with no other candidate; adopted of dept=phl_dept_human_relations_commission is 2156625, with the other candidates 2156825, 2158825, 2158625, 2168825, 2166825, 2166625, 2168826 and 2166826; adopted of dept=phl_dept_human_services is 609479164, with the other candidates 600479164, 606479164, 608479164, 600479184, 606479184, 609479184, 609479154, 609478164, 608479154, 608478164, 808479164, 609478154 and 608478154; adopted of dept=phl_finance_indemnities is 25113915, with the other candidates 25113918, 25113916 and 26113918; adopted of dept=phl_dept_office_of_innovation_and_technology is 13076658, with the other candidates 13076058, 13076858, 13078658, 13076656, 13078058, 13076856, 13078868 and 13078866; adopted of dept=phl_dept_labor_mayors_office_of is 586265, with the other candidates 586285, 566265, 568265, 588265, 588285 and 686285; adopted of dept=phl_dept_law is 15155824, with the other candidates 15158824, 16158824, 16155824, 15188824, 15185824, 16188824, 15168824, 16185824, 15165824, 16168824, 16165824 and 16158924; adopted of dept=phl_dept_managing_director_legal_services is 34268833, with the other candidates 34288833, 34286833, 34288633, 34266833, 34268633, 34206833, 34286633, 34286033, 34266633 and 34206033; adopted of dept=phl_dept_licenses_and_inspections is 20787801, with the other candidates 20787601, 20767801, 20767601 and 20707001; adopted of dept=phl_dept_licenses_and_inspections_demolition is 8000000, with the other candidates 6000000, 8000003, 8003000 and 8003003; adopted of dept=phl_dept_managing_directors_office is 13003638, with the other candidates 13003030, 13003038, 13003630, 13003830 and 13003838; adopted of dept=phl_dept_mayors_office_of_community_empowerment_and_oppo is 0, with no other candidate; adopted of dept=phl_dept_mural_arts_program is 856746, with the other candidates 858746, 855746, 856748, 866746, 956746, 955746 and 866748; adopted of dept=phl_dept_police is 493497141, with the other candidates 483497141, 483407141 and 493407141; adopted of dept=phl_dept_prisons is 194237652, with the other candidates 194237852, 194237052, 194237952 and 194237862; adopted of dept=phl_dept_procurement is 5341827, with the other candidates 6341827, 5341627, 5341527, 6341627 and 6341527; adopted of dept=phl_dept_public_health is 114339379, with the other candidates 114339370, 114339378 and 114330378; adopted of dept=phl_dept_public_property is 62585080, with the other candidates 52585080, 62585085, 52585085, 82585080, 82585085, 62588080, 52588080, 62588085, 52588085, 82588080, 82588085, 52555088, 62688088, 62686088, 62888088, 62886088, 62808080, 62688068, 62686068, 62888068, 62886068, 62608000, 62606000, 62808000 and 62806000; adopted of dept=phl_dept_public_property_septa_subsidy is 60263000, with the other candidates 80253000, 60253000 and 69263000; adopted of dept=phl_dept_public_property_space_rentals is 15484000, with the other candidates 15404000, 15464000, 18404000, 16404000, 18484000 and 16484000; adopted of dept=phl_dept_records is 8136215, with the other candidates 8138215, 8135215, 8138216, 6138215, 6135215 and 6138216; adopted of dept=phl_dept_recreation is 36318738, with the other candidates 38318738, 38310738, 38316738 and 36316738; adopted of dept=phl_dept_finance_refunds is 500000, with the other candidate 600000; adopted of dept=phl_dept_register_of_wills is 3456663, with the other candidates 3486663, 3466663, 3486863, 3466863, 3468663, 3458663 and 3468683; adopted of dept=phl_dept_sinking_fund_commission is 199321367, with the other candidates 199321387, 198321387, 199321357, 198321357 and 198321367; adopted of dept=phl_dept_streets is 32614132, with the other candidates 32814132 and 32014132; adopted of dept=phl_dept_streets_sanitation is 95727908, with the other candidates 95727906, 98727908, 96727908, 93727908 and 96727906; adopted of dept=phl_dept_finance_witness_fees is 173250, with the other candidates 173280 and 173260. The run does not know whether a reading or the City's sum is wrong."
+reviewed_by = "datadesk panel sums"
+reviewed_on = 2026-12-29
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+  check = "departments_add_up"
+  table = "qcmr_obligations"
+  row = "line=total_general_fund"
+  column = "adopted"
+  residual = "-9939794"
+  page = 24
+  operands = [
+    ["qcmr_obligations", "line=total_general_fund", "adopted", "3679019000"],
+    ["qcmr_obligations", "dept=phl_dept_art_museum", "adopted", "2250000"],
+    ["qcmr_obligations", "dept=phl_dept_atwater_kent_museum", "adopted", "270000"],
+    ["qcmr_obligations", "dept=phl_dept_auditing_city_controllers_office", "adopted", "8150345"],
+    ["qcmr_obligations", "dept=phl_dept_board_of_revision_of_taxes", "adopted", "9594239"],
+    ["qcmr_obligations", "dept=phl_dept_camp_william_penn", "adopted", "283040"],
+    ["qcmr_obligations", "dept=phl_dept_capital_program_office", "adopted", "1917797"],
+    ["qcmr_obligations", "dept=phl_dept_city_commissioners_election_board", "adopted", "8126115"],
+    ["qcmr_obligations", "dept=phl_dept_city_council", "adopted", "14790246"],
+    ["qcmr_obligations", "dept=phl_dept_city_planning_commission", "adopted", "3353708"],
+    ["qcmr_obligations", "dept=phl_dept_city_treasurer", "adopted", "816651"],
+    ["qcmr_obligations", "dept=phl_dept_civic_center", "adopted", "0"],
+    ["qcmr_obligations", "dept=phl_dept_civil_service_commission", "adopted", "163723"],
+    ["qcmr_obligations", "dept=phl_dept_clerk_of_quarter_sessions", "adopted", "4805293"],
+    ["qcmr_obligations", "dept=phl_dept_commerce_convention_center_subsidy", "adopted", "31199538"],
+    ["qcmr_obligations", "dept=phl_dept_commerce_economic_stimulus", "adopted", "6000000"],
+    ["qcmr_obligations", "dept=phl_dept_district_attorney", "adopted", "30646035"],
+    ["qcmr_obligations", "dept=phl_dept_fairmount_park", "adopted", "12882232"],
+    ["qcmr_obligations", "dept=phl_dept_finance", "adopted", "19634220"],
+    ["qcmr_obligations", "dept=phl_dept_finance_community_college_subsidy", "adopted", "23407924"],
+    ["qcmr_obligations", "dept=phl_dept_finance_employee_benefits", "adopted", "864479338"],
+    ["qcmr_obligations", "dept=phl_dept_finance_hero_scholarship_awards", "adopted", "25000"],
+    ["qcmr_obligations", "dept=phl_dept_finance_refunds", "adopted", "500000"],
+    ["qcmr_obligations", "dept=phl_dept_finance_school_district_contribution", "adopted", "35000000"],
+    ["qcmr_obligations", "dept=phl_dept_finance_witness_fees", "adopted", "173250"],
+    ["qcmr_obligations", "dept=phl_dept_fire", "adopted", "180461146"],
+    ["qcmr_obligations", "dept=phl_dept_first_judicial_district", "adopted", "111142641"],
+    ["qcmr_obligations", "dept=phl_dept_fleet_management", "adopted", "42573836"],
+    ["qcmr_obligations", "dept=phl_dept_fleet_vehicle_lease_purchase", "adopted", "12600000"],
+    ["qcmr_obligations", "dept=phl_dept_free_library", "adopted", "39448568"],
+    ["qcmr_obligations", "dept=phl_dept_historical_commission", "adopted", "321743"],
+    ["qcmr_obligations", "dept=phl_dept_human_relations_commission", "adopted", "2156625"],
+    ["qcmr_obligations", "dept=phl_dept_human_services", "adopted", "609479164"],
+    ["qcmr_obligations", "dept=phl_dept_l_and_i_board_of_building_standards", "adopted", "109552"],
+    ["qcmr_obligations", "dept=phl_dept_l_and_i_board_of_l_and_i_review", "adopted", "219278"],
+    ["qcmr_obligations", "dept=phl_dept_l_and_i_zoning_board_of_adjustment", "adopted", "449252"],
+    ["qcmr_obligations", "dept=phl_dept_labor_mayors_office_of", "adopted", "586265"],
+    ["qcmr_obligations", "dept=phl_dept_law", "adopted", "15155824"],
+    ["qcmr_obligations", "dept=phl_dept_licenses_and_inspections", "adopted", "20787801"],
+    ["qcmr_obligations", "dept=phl_dept_licenses_and_inspections_demolition", "adopted", "8000000"],
+    ["qcmr_obligations", "dept=phl_dept_managing_director_legal_services", "adopted", "34268833"],
+    ["qcmr_obligations", "dept=phl_dept_managing_directors_office", "adopted", "13003638"],
+    ["qcmr_obligations", "dept=phl_dept_mayors_office", "adopted", "4929104"],
+    ["qcmr_obligations", "dept=phl_dept_mayors_office_of_community_empowerment_and_oppo", "adopted", "0"],
+    ["qcmr_obligations", "dept=phl_dept_mayors_office_scholarships", "adopted", "200000"],
+    ["qcmr_obligations", "dept=phl_dept_mural_arts_program", "adopted", "856746"],
+    ["qcmr_obligations", "dept=phl_dept_office_of_behavioral_health_and_intellectual_dis", "adopted", "14474736"],
+    ["qcmr_obligations", "dept=phl_dept_office_of_homeless_services", "adopted", "29481005"],
+    ["qcmr_obligations", "dept=phl_dept_office_of_housing_and_community_development", "adopted", "1387256"],
+    ["qcmr_obligations", "dept=phl_dept_office_of_human_resources", "adopted", "5010141"],
+    ["qcmr_obligations", "dept=phl_dept_office_of_innovation_and_technology", "adopted", "13076658"],
+    ["qcmr_obligations", "dept=phl_dept_police", "adopted", "493497141"],
+    ["qcmr_obligations", "dept=phl_dept_prisons", "adopted", "194237652"],
+    ["qcmr_obligations", "dept=phl_dept_procurement", "adopted", "5341827"],
+    ["qcmr_obligations", "dept=phl_dept_public_health", "adopted", "114339379"],
+    ["qcmr_obligations", "dept=phl_dept_public_property", "adopted", "62585080"],
+    ["qcmr_obligations", "dept=phl_dept_public_property_septa_subsidy", "adopted", "60263000"],
+    ["qcmr_obligations", "dept=phl_dept_public_property_space_rentals", "adopted", "15484000"],
+    ["qcmr_obligations", "dept=phl_dept_public_property_telecommunications", "adopted", "13700000"],
+    ["qcmr_obligations", "dept=phl_dept_public_property_utilities", "adopted", "30620000"],
+    ["qcmr_obligations", "dept=phl_dept_records", "adopted", "8136215"],
+    ["qcmr_obligations", "dept=phl_dept_recreation", "adopted", "36318738"],
+    ["qcmr_obligations", "dept=phl_dept_register_of_wills", "adopted", "3456663"],
+    ["qcmr_obligations", "dept=phl_dept_revenue", "adopted", "17702237"],
+    ["qcmr_obligations", "dept=phl_dept_sheriff", "adopted", "13732810"],
+    ["qcmr_obligations", "dept=phl_dept_sinking_fund_commission", "adopted", "199321367"],
+    ["qcmr_obligations", "dept=phl_dept_streets", "adopted", "32614132"],
+    ["qcmr_obligations", "dept=phl_dept_streets_sanitation", "adopted", "95727908"],
+    ["qcmr_obligations", "dept=phl_finance_indemnities", "adopted", "25113915"],
+    ["qcmr_obligations", "dept=phl_finance_pgw_rental_reimbursement", "adopted", "18000000"],
+    ["qcmr_obligations", "dept=phl_group_city_representative_commerce", "adopted", "10118224"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-obligations-fy2007-q4-departments-add-up-total-general-fund-prior-actual"
+kind = "uncertain_reading"
+reason = "On page 24, departments_add_up of line=total_general_fund in prior_actual leaves a residual of -30000. It reads 46 cells that the panel rule graded uncertain: prior_actual of line=total_general_fund is 3426046949, with the other candidates 1418046149, 1418046649, 1418046849, 1418046949, 1118046149, 1118046649, 1118046849, 1118046949, 1428046149, 1428046649, 1428046849, 1428046949, 1128046149, 1128046649, 1128046849, 1128046949 and 3428046949; prior_actual of dept=phl_dept_l_and_i_board_of_building_standards is 100892, with the other candidates 100692 and 100982; prior_actual of dept=phl_dept_l_and_i_board_of_l_and_i_review is 178288, with the other candidate 178268; prior_actual of dept=phl_dept_board_of_revision_of_taxes is 8132879, with the other candidates 6132879, 8132679 and 6132679; prior_actual of dept=phl_dept_capital_program_office is 1708135, with the other candidates 1708138 and 1709135; prior_actual of dept=phl_dept_city_commissioners_election_board is 8254405, with the other candidate 8264405; prior_actual of dept=phl_dept_city_council is 12454575, with the other candidate 12454576; prior_actual of dept=phl_dept_city_planning_commission is 3137488, with the other candidates 3137486, 3137468, 3137408 and 3137466; prior_actual of dept=phl_dept_civic_center is 0, with no other candidate; prior_actual of dept=phl_dept_clerk_of_quarter_sessions is 4297228, with the other candidate 4297223; prior_actual of dept=phl_dept_finance_community_college_subsidy is 22467924, with the other candidate 22487924; prior_actual of dept=phl_dept_commerce_convention_center_subsidy is 38604007, with the other candidates 38804007, 35604007, 30604007 and 30804007; prior_actual of dept=phl_dept_district_attorney is 28648458, with the other candidates 28848458, 28648450, 20648458, 28645458, 20648450, 28645450, 20645458, 20848450, 20645450, 20646450 and 20848490; prior_actual of dept=phl_dept_fairmount_park is 12621712, with the other candidate 12821712; prior_actual of dept=phl_dept_finance_employee_benefits is 760221000, with the other candidate 780221000; prior_actual of dept=phl_finance_pgw_rental_reimbursement is 18000000, with the other candidates 16000000, 10000000, 15000000, 18030000 and 18080000; prior_actual of dept=phl_dept_fire is 171785276, with the other candidates 171785278, 171765276, 171705276 and 171765278; prior_actual of dept=phl_dept_first_judicial_district is 114117658, with the other candidate 114117858; prior_actual of dept=phl_dept_free_library is 37283098, with the other candidate 37283099; prior_actual of dept=phl_dept_human_services is 556565273, with the other candidates 556585273, 558585273, 558565273, 559565273, 566565273 and 568565273; prior_actual of dept=phl_finance_indemnities is 22984601, with the other candidates 22904601, 22984801, 22904801, 22984001, 22954801, 22964801, 22954001, 22964001 and 22054001; prior_actual of dept=phl_dept_labor_mayors_office_of is 585316, with the other candidates 565316, 586316, 585318, 566316, 586318 and 566318; prior_actual of dept=phl_dept_law is 14648857, with the other candidates 14848857, 14849857, 14649857, 14848657, 14648957, 14649867 and 14649957; prior_actual of dept=phl_dept_licenses_and_inspections is 20242250, with no other candidate; prior_actual of dept=phl_dept_licenses_and_inspections_demolition is 8250000, with no other candidate; prior_actual of dept=phl_dept_managing_directors_office is 13503609, with the other candidates 13603609, 13603809 and 13503809; prior_actual of dept=phl_dept_mayors_office_scholarships is 199375, with the other candidates 199378, 199376 and 109376; prior_actual of dept=phl_dept_mural_arts_program is 831504, with no other candidate; prior_actual of dept=phl_dept_office_of_behavioral_health_and_intellectual_dis is 14445163, with the other candidates 14445183 and 14446183; prior_actual of dept=phl_dept_office_of_homeless_services is 35563004, with the other candidates 35583004, 36583004, 36563004 and 36683004; prior_actual of dept=phl_dept_prisons is 194345897, with the other candidates 194346897, 194345097 and 194348897; prior_actual of dept=phl_dept_procurement is 4598560, with the other candidates 4598580, 4698580, 4593580, 4698560, 4593560, 4698680, 4893580, 4693580 and 4693560; prior_actual of dept=phl_dept_public_health is 105051406, with the other candidates 105051408, 105051405, 106051406, 108051405, 108051406 and 108051408; prior_actual of dept=phl_dept_public_property is 54516781, with the other candidates 64516781, 64616781 and 64618781; prior_actual of dept=phl_dept_public_property_septa_subsidy is 56650700, with the other candidates 50650700, 56850700, 58650700, 50850700, 58850700, 66650700, 68650700 and 68650709; prior_actual of dept=phl_dept_public_property_space_rentals is 14402336, with the other candidates 14402338, 14402339 and 14602338; prior_actual of dept=phl_dept_public_property_telecommunications is 9945876, with the other candidates 9845876, 9945576, 9845576 and 9845676; prior_actual of dept=phl_dept_public_property_utilities is 33299186, with the other candidates 33299188, 33289188, 33290188, 33289186, 33209186, 33290186, 33200188, 33280186 and 33200186; prior_actual of dept=phl_dept_records is 8740305, with the other candidate 6740305; prior_actual of dept=phl_dept_recreation is 33546390, with the other candidates 33548390, 33546380, 33548380 and 33548389; prior_actual of dept=phl_dept_finance_refunds is 19711, with the other candidate 18711; prior_actual of dept=phl_dept_register_of_wills is 3172384, with the other candidates 3172354, 3172304 and 3172364; prior_actual of dept=phl_dept_revenue is 16600251, with the other candidates 10000251, 16000251, 16800251, 10800251, 10000281, 16000281, 10800281, 16800281, 16800261, 16600261 and 16890261; prior_actual of dept=phl_dept_sinking_fund_commission is 159922326, with the other candidates 159922328, 159322328 and 159822328; prior_actual of dept=phl_dept_streets is 29666317, with the other candidates 29688317, 29088317, 29668317, 29068317, 29888317, 29686317, 29868317, 29886317 and 29866317; prior_actual of dept=phl_dept_l_and_i_zoning_board_of_adjustment is 413687, with the other candidates 413667, 413867, 413067, 413657, 413607, 413887, 413057, 413087, 413857, 413007 and 413807. The run does not know whether a reading or the City's sum is wrong."
+reviewed_by = "datadesk panel sums"
+reviewed_on = 2026-12-29
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+  check = "departments_add_up"
+  table = "qcmr_obligations"
+  row = "line=total_general_fund"
+  column = "prior_actual"
+  residual = "-30000"
+  page = 24
+  operands = [
+    ["qcmr_obligations", "line=total_general_fund", "prior_actual", "3426046949"],
+    ["qcmr_obligations", "dept=phl_dept_art_museum", "prior_actual", "2000000"],
+    ["qcmr_obligations", "dept=phl_dept_atwater_kent_museum", "prior_actual", "267020"],
+    ["qcmr_obligations", "dept=phl_dept_auditing_city_controllers_office", "prior_actual", "7330366"],
+    ["qcmr_obligations", "dept=phl_dept_board_of_revision_of_taxes", "prior_actual", "8132879"],
+    ["qcmr_obligations", "dept=phl_dept_camp_william_penn", "prior_actual", "289415"],
+    ["qcmr_obligations", "dept=phl_dept_capital_program_office", "prior_actual", "1708135"],
+    ["qcmr_obligations", "dept=phl_dept_city_commissioners_election_board", "prior_actual", "8254405"],
+    ["qcmr_obligations", "dept=phl_dept_city_council", "prior_actual", "12454575"],
+    ["qcmr_obligations", "dept=phl_dept_city_planning_commission", "prior_actual", "3137488"],
+    ["qcmr_obligations", "dept=phl_dept_city_treasurer", "prior_actual", "677329"],
+    ["qcmr_obligations", "dept=phl_dept_civic_center", "prior_actual", "0"],
+    ["qcmr_obligations", "dept=phl_dept_civil_service_commission", "prior_actual", "155241"],
+    ["qcmr_obligations", "dept=phl_dept_clerk_of_quarter_sessions", "prior_actual", "4297228"],
+    ["qcmr_obligations", "dept=phl_dept_commerce_convention_center_subsidy", "prior_actual", "38604007"],
+    ["qcmr_obligations", "dept=phl_dept_commerce_economic_stimulus", "prior_actual", "4000000"],
+    ["qcmr_obligations", "dept=phl_dept_district_attorney", "prior_actual", "28648458"],
+    ["qcmr_obligations", "dept=phl_dept_fairmount_park", "prior_actual", "12621712"],
+    ["qcmr_obligations", "dept=phl_dept_finance", "prior_actual", "23169077"],
+    ["qcmr_obligations", "dept=phl_dept_finance_community_college_subsidy", "prior_actual", "22467924"],
+    ["qcmr_obligations", "dept=phl_dept_finance_employee_benefits", "prior_actual", "760221000"],
+    ["qcmr_obligations", "dept=phl_dept_finance_hero_scholarship_awards", "prior_actual", "19000"],
+    ["qcmr_obligations", "dept=phl_dept_finance_refunds", "prior_actual", "19711"],
+    ["qcmr_obligations", "dept=phl_dept_finance_school_district_contribution", "prior_actual", "35000000"],
+    ["qcmr_obligations", "dept=phl_dept_finance_witness_fees", "prior_actual", "104248"],
+    ["qcmr_obligations", "dept=phl_dept_fire", "prior_actual", "171785276"],
+    ["qcmr_obligations", "dept=phl_dept_first_judicial_district", "prior_actual", "114117658"],
+    ["qcmr_obligations", "dept=phl_dept_fleet_management", "prior_actual", "43653270"],
+    ["qcmr_obligations", "dept=phl_dept_fleet_vehicle_lease_purchase", "prior_actual", "13297234"],
+    ["qcmr_obligations", "dept=phl_dept_free_library", "prior_actual", "37283098"],
+    ["qcmr_obligations", "dept=phl_dept_historical_commission", "prior_actual", "272157"],
+    ["qcmr_obligations", "dept=phl_dept_human_relations_commission", "prior_actual", "2035011"],
+    ["qcmr_obligations", "dept=phl_dept_human_services", "prior_actual", "556565273"],
+    ["qcmr_obligations", "dept=phl_dept_l_and_i_board_of_building_standards", "prior_actual", "100892"],
+    ["qcmr_obligations", "dept=phl_dept_l_and_i_board_of_l_and_i_review", "prior_actual", "178288"],
+    ["qcmr_obligations", "dept=phl_dept_l_and_i_zoning_board_of_adjustment", "prior_actual", "413687"],
+    ["qcmr_obligations", "dept=phl_dept_labor_mayors_office_of", "prior_actual", "585316"],
+    ["qcmr_obligations", "dept=phl_dept_law", "prior_actual", "14648857"],
+    ["qcmr_obligations", "dept=phl_dept_licenses_and_inspections", "prior_actual", "20242250"],
+    ["qcmr_obligations", "dept=phl_dept_licenses_and_inspections_demolition", "prior_actual", "8250000"],
+    ["qcmr_obligations", "dept=phl_dept_managing_director_legal_services", "prior_actual", "33609195"],
+    ["qcmr_obligations", "dept=phl_dept_managing_directors_office", "prior_actual", "13503609"],
+    ["qcmr_obligations", "dept=phl_dept_mayors_office", "prior_actual", "4392560"],
+    ["qcmr_obligations", "dept=phl_dept_mayors_office_of_community_empowerment_and_oppo", "prior_actual", "7353"],
+    ["qcmr_obligations", "dept=phl_dept_mayors_office_scholarships", "prior_actual", "199375"],
+    ["qcmr_obligations", "dept=phl_dept_mural_arts_program", "prior_actual", "831504"],
+    ["qcmr_obligations", "dept=phl_dept_office_of_behavioral_health_and_intellectual_dis", "prior_actual", "14445163"],
+    ["qcmr_obligations", "dept=phl_dept_office_of_homeless_services", "prior_actual", "35563004"],
+    ["qcmr_obligations", "dept=phl_dept_office_of_housing_and_community_development", "prior_actual", "1541165"],
+    ["qcmr_obligations", "dept=phl_dept_office_of_human_resources", "prior_actual", "4393134"],
+    ["qcmr_obligations", "dept=phl_dept_office_of_innovation_and_technology", "prior_actual", "11717182"],
+    ["qcmr_obligations", "dept=phl_dept_police", "prior_actual", "473130708"],
+    ["qcmr_obligations", "dept=phl_dept_prisons", "prior_actual", "194345897"],
+    ["qcmr_obligations", "dept=phl_dept_procurement", "prior_actual", "4598560"],
+    ["qcmr_obligations", "dept=phl_dept_public_health", "prior_actual", "105051406"],
+    ["qcmr_obligations", "dept=phl_dept_public_property", "prior_actual", "54516781"],
+    ["qcmr_obligations", "dept=phl_dept_public_property_septa_subsidy", "prior_actual", "56650700"],
+    ["qcmr_obligations", "dept=phl_dept_public_property_space_rentals", "prior_actual", "14402336"],
+    ["qcmr_obligations", "dept=phl_dept_public_property_telecommunications", "prior_actual", "9945876"],
+    ["qcmr_obligations", "dept=phl_dept_public_property_utilities", "prior_actual", "33299186"],
+    ["qcmr_obligations", "dept=phl_dept_records", "prior_actual", "8740305"],
+    ["qcmr_obligations", "dept=phl_dept_recreation", "prior_actual", "33546390"],
+    ["qcmr_obligations", "dept=phl_dept_register_of_wills", "prior_actual", "3172384"],
+    ["qcmr_obligations", "dept=phl_dept_revenue", "prior_actual", "16600251"],
+    ["qcmr_obligations", "dept=phl_dept_sheriff", "prior_actual", "13684675"],
+    ["qcmr_obligations", "dept=phl_dept_sinking_fund_commission", "prior_actual", "159922326"],
+    ["qcmr_obligations", "dept=phl_dept_streets", "prior_actual", "29666317"],
+    ["qcmr_obligations", "dept=phl_dept_streets_sanitation", "prior_actual", "92012212"],
+    ["qcmr_obligations", "dept=phl_finance_indemnities", "prior_actual", "22984601"],
+    ["qcmr_obligations", "dept=phl_finance_pgw_rental_reimbursement", "prior_actual", "18000000"],
+    ["qcmr_obligations", "dept=phl_group_city_representative_commerce", "prior_actual", "4595309"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-obligations-fy2007-q4-departments-add-up-total-general-fund-projection"
+kind = "uncertain_reading"
+reason = "On page 24, departments_add_up of line=total_general_fund in projection leaves a residual of 58200. It reads 46 cells that the panel rule graded uncertain: projection of dept=phl_dept_art_museum is 2250000, with no other candidate; projection of dept=phl_dept_auditing_city_controllers_office is 8150345, with the other candidates 8180345 and 8160345; projection of dept=phl_dept_l_and_i_board_of_building_standards is 108456, with the other candidates 108455, 106456, 108496, 106455, 108495, 106496 and 106495; projection of dept=phl_dept_l_and_i_board_of_l_and_i_review is 217085, with the other candidates 217095, 217086 and 217096; projection of dept=phl_dept_camp_william_penn is 316097, with the other candidate 318097; projection of dept=phl_dept_capital_program_office is 1898619, with the other candidates 1898610, 1898618, 1598610, 1698610, 1893610, 1895610, 1698619, 1898818, 1698618, 1598618, 1893618, 1895618, 1593610, 1693610, 1595610, 1695610, 1693618, 1593618, 1595618 and 1695618; projection of dept=phl_dept_city_commissioners_election_board is 8748098, with the other candidates 8746098, 8748093, 8748095, 8746093, 8746095, 8748089 and 8748083; projection of dept=phl_dept_city_council is 14690246, with the other candidates 14690240, 14600246, 14600240 and 14680246; projection of dept=phl_dept_commerce_economic_stimulus is 6000000, with no other candidate; projection of dept=phl_dept_civic_center is 0, with no other candidate; projection of dept=phl_dept_civil_service_commission is 163723, with the other candidate 183723; projection of dept=phl_dept_clerk_of_quarter_sessions is 4805293, with the other candidates 4605293, 4805283 and 4605283; projection of dept=phl_dept_finance_community_college_subsidy is 23407924, with the other candidates 23467924 and 23407824; projection of dept=phl_dept_commerce_convention_center_subsidy is 31199538, with the other candidates 31199539, 31189538, 31199530 and 31189539; projection of dept=phl_dept_district_attorney is 30579437, with the other candidate 30578437; projection of dept=phl_dept_fairmount_park is 13901166, with the other candidates 13901168 and 13961168; projection of dept=phl_dept_finance_school_district_contribution is 35000000, with the other candidate 36000000; projection of dept=phl_dept_finance_employee_benefits is 879979338, with the other candidates 870979338, 878979338, 878979339, 678979338, 878978338, 678979339 and 678978338; projection of dept=phl_dept_fire is 188690342, with the other candidates 189690342, 189680342, 169690342 and 169680342; projection of dept=phl_dept_first_judicial_district is 112954881, with the other candidates 112984881, 112984861, 112984681, 112984001, 112954861, 112984661, 112954681 and 112954661; projection of dept=phl_dept_fleet_management is 46073836, with the other candidates 48073836, 46073636, 48073636 and 48073838; projection of dept=phl_dept_free_library is 39383559, with the other candidates 39383659, 39363559, 39363659, 39383669, 38383659 and 38383669; projection of dept=phl_dept_human_relations_commission is 2156625, with the other candidates 2156628, 2156828, 2156825, 2166628, 2166828, 2156626, 2156826, 2166625, 2166825, 2166826, 2166626, 2155626, 2155826, 2165826 and 2165626; projection of dept=phl_dept_human_services is 592460167, with the other candidates 592460187, 592480187, 692460187, 592480167, 692480187, 692460167 and 692480167; projection of dept=phl_finance_indemnities is 26109358, with the other candidates 28109358, 28109356, 26109356, 28109368, 26109368, 28109366, 26109366, 28100368 and 28100363; projection of dept=phl_dept_office_of_innovation_and_technology is 14115328, with the other candidates 14115320, 14116328 and 14116326; projection of dept=phl_dept_law is 15021011, with the other candidate 16021011; projection of dept=phl_dept_licenses_and_inspections_demolition is 8000000, with the other candidates 5000000 and 6000000; projection of dept=phl_dept_mayors_office_of_community_empowerment_and_oppo is 0, with no other candidate; projection of dept=phl_dept_mural_arts_program is 856746, with the other candidates 856740, 856748, 656740, 855740, 656748, 866740, 855748, 656746, 866748, 855746, 655740, 866746, 666740, 655748, 865740, 666748, 655746 and 666746; projection of dept=phl_dept_office_of_behavioral_health_and_intellectual_dis is 14229661, with the other candidates 14229881, 14229681 and 14229861; projection of dept=phl_dept_office_of_housing_and_community_development is 5702471, with the other candidate 6702471; projection of dept=phl_dept_office_of_human_resources is 4960040, with the other candidate 4980040; projection of dept=phl_dept_police is 495894428, with the other candidates 498894428, 496894428, 495694428, 496694428, 486694428, 496694426 and 486694426; projection of dept=phl_dept_prisons is 206733820, with the other candidates 200733820, 208733820, 206733620, 208733620 and 208733020; projection of dept=phl_dept_procurement is 5288409, with the other candidates 5280409, 6288409, 5208409, 6280409, 5200409, 6208409 and 6200409; projection of dept=phl_dept_public_property_septa_subsidy is 60263000, with the other candidates 60283000 and 80283000; projection of dept=phl_dept_public_property_space_rentals is 15329160, with the other candidates 15329180, 16329180, 16329160 and 16328180; projection of dept=phl_dept_records is 8054853, with the other candidates 8054883, 8054863, 8054083 and 8054063; projection of dept=phl_dept_recreation is 37390255, with the other candidates 37390258, 37390256, 37390268, 37390265, 37390285, 37390266, 37390286 and 37399268; projection of dept=phl_dept_register_of_wills is 3456663, with the other candidates 3455683, 3456883, 3456863, 3456683, 3456083, 3455883, 3458883, 3455863 and 3455663; projection of dept=phl_dept_revenue is 17525215, with the other candidates 17525216, 17535216, 17526215, 17526216 and 17535215; projection of dept=phl_dept_sheriff is 14715071, with the other candidates 14718071 and 14716071; projection of dept=phl_dept_sinking_fund_commission is 191808367, with the other candidates 191808387, 191805367, 191805387 and 191809367; projection of dept=phl_dept_finance_witness_fees is 171518, with the other candidate 171516; projection of dept=phl_dept_l_and_i_zoning_board_of_adjustment is 444759, with the other candidates 444789 and 444769. The run does not know whether a reading or the City's sum is wrong."
+reviewed_by = "datadesk panel sums"
+reviewed_on = 2026-12-29
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+  check = "departments_add_up"
+  table = "qcmr_obligations"
+  row = "line=total_general_fund"
+  column = "projection"
+  residual = "58200"
+  page = 24
+  operands = [
+    ["qcmr_obligations", "line=total_general_fund", "projection", "3723912853"],
+    ["qcmr_obligations", "dept=phl_dept_art_museum", "projection", "2250000"],
+    ["qcmr_obligations", "dept=phl_dept_atwater_kent_museum", "projection", "270000"],
+    ["qcmr_obligations", "dept=phl_dept_auditing_city_controllers_office", "projection", "8150345"],
+    ["qcmr_obligations", "dept=phl_dept_board_of_revision_of_taxes", "projection", "9594239"],
+    ["qcmr_obligations", "dept=phl_dept_camp_william_penn", "projection", "316097"],
+    ["qcmr_obligations", "dept=phl_dept_capital_program_office", "projection", "1898619"],
+    ["qcmr_obligations", "dept=phl_dept_city_commissioners_election_board", "projection", "8748098"],
+    ["qcmr_obligations", "dept=phl_dept_city_council", "projection", "14690246"],
+    ["qcmr_obligations", "dept=phl_dept_city_planning_commission", "projection", "3320171"],
+    ["qcmr_obligations", "dept=phl_dept_city_treasurer", "projection", "760551"],
+    ["qcmr_obligations", "dept=phl_dept_civic_center", "projection", "0"],
+    ["qcmr_obligations", "dept=phl_dept_civil_service_commission", "projection", "163723"],
+    ["qcmr_obligations", "dept=phl_dept_clerk_of_quarter_sessions", "projection", "4805293"],
+    ["qcmr_obligations", "dept=phl_dept_commerce_convention_center_subsidy", "projection", "31199538"],
+    ["qcmr_obligations", "dept=phl_dept_commerce_economic_stimulus", "projection", "6000000"],
+    ["qcmr_obligations", "dept=phl_dept_district_attorney", "projection", "30579437"],
+    ["qcmr_obligations", "dept=phl_dept_fairmount_park", "projection", "13901166"],
+    ["qcmr_obligations", "dept=phl_dept_finance", "projection", "19637737"],
+    ["qcmr_obligations", "dept=phl_dept_finance_community_college_subsidy", "projection", "23407924"],
+    ["qcmr_obligations", "dept=phl_dept_finance_employee_benefits", "projection", "879979338"],
+    ["qcmr_obligations", "dept=phl_dept_finance_hero_scholarship_awards", "projection", "25000"],
+    ["qcmr_obligations", "dept=phl_dept_finance_refunds", "projection", "450000"],
+    ["qcmr_obligations", "dept=phl_dept_finance_school_district_contribution", "projection", "35000000"],
+    ["qcmr_obligations", "dept=phl_dept_finance_witness_fees", "projection", "171518"],
+    ["qcmr_obligations", "dept=phl_dept_fire", "projection", "188690342"],
+    ["qcmr_obligations", "dept=phl_dept_first_judicial_district", "projection", "112954881"],
+    ["qcmr_obligations", "dept=phl_dept_fleet_management", "projection", "46073836"],
+    ["qcmr_obligations", "dept=phl_dept_fleet_vehicle_lease_purchase", "projection", "12600000"],
+    ["qcmr_obligations", "dept=phl_dept_free_library", "projection", "39383559"],
+    ["qcmr_obligations", "dept=phl_dept_historical_commission", "projection", "321743"],
+    ["qcmr_obligations", "dept=phl_dept_human_relations_commission", "projection", "2156625"],
+    ["qcmr_obligations", "dept=phl_dept_human_services", "projection", "592460167"],
+    ["qcmr_obligations", "dept=phl_dept_l_and_i_board_of_building_standards", "projection", "108456"],
+    ["qcmr_obligations", "dept=phl_dept_l_and_i_board_of_l_and_i_review", "projection", "217085"],
+    ["qcmr_obligations", "dept=phl_dept_l_and_i_zoning_board_of_adjustment", "projection", "444759"],
+    ["qcmr_obligations", "dept=phl_dept_labor_mayors_office_of", "projection", "586265"],
+    ["qcmr_obligations", "dept=phl_dept_law", "projection", "15021011"],
+    ["qcmr_obligations", "dept=phl_dept_licenses_and_inspections", "projection", "20604923"],
+    ["qcmr_obligations", "dept=phl_dept_licenses_and_inspections_demolition", "projection", "8000000"],
+    ["qcmr_obligations", "dept=phl_dept_managing_director_legal_services", "projection", "35401003"],
+    ["qcmr_obligations", "dept=phl_dept_managing_directors_office", "projection", "13873602"],
+    ["qcmr_obligations", "dept=phl_dept_mayors_office", "projection", "5229813"],
+    ["qcmr_obligations", "dept=phl_dept_mayors_office_of_community_empowerment_and_oppo", "projection", "0"],
+    ["qcmr_obligations", "dept=phl_dept_mayors_office_scholarships", "projection", "200000"],
+    ["qcmr_obligations", "dept=phl_dept_mural_arts_program", "projection", "856746"],
+    ["qcmr_obligations", "dept=phl_dept_office_of_behavioral_health_and_intellectual_dis", "projection", "14229661"],
+    ["qcmr_obligations", "dept=phl_dept_office_of_homeless_services", "projection", "33763135"],
+    ["qcmr_obligations", "dept=phl_dept_office_of_housing_and_community_development", "projection", "5702471"],
+    ["qcmr_obligations", "dept=phl_dept_office_of_human_resources", "projection", "4960040"],
+    ["qcmr_obligations", "dept=phl_dept_office_of_innovation_and_technology", "projection", "14115328"],
+    ["qcmr_obligations", "dept=phl_dept_police", "projection", "495894428"],
+    ["qcmr_obligations", "dept=phl_dept_prisons", "projection", "206733820"],
+    ["qcmr_obligations", "dept=phl_dept_procurement", "projection", "5288409"],
+    ["qcmr_obligations", "dept=phl_dept_public_health", "projection", "114352744"],
+    ["qcmr_obligations", "dept=phl_dept_public_property", "projection", "60124993"],
+    ["qcmr_obligations", "dept=phl_dept_public_property_septa_subsidy", "projection", "60263000"],
+    ["qcmr_obligations", "dept=phl_dept_public_property_space_rentals", "projection", "15329160"],
+    ["qcmr_obligations", "dept=phl_dept_public_property_telecommunications", "projection", "13563000"],
+    ["qcmr_obligations", "dept=phl_dept_public_property_utilities", "projection", "32633904"],
+    ["qcmr_obligations", "dept=phl_dept_records", "projection", "8054853"],
+    ["qcmr_obligations", "dept=phl_dept_recreation", "projection", "37390255"],
+    ["qcmr_obligations", "dept=phl_dept_register_of_wills", "projection", "3456663"],
+    ["qcmr_obligations", "dept=phl_dept_revenue", "projection", "17525215"],
+    ["qcmr_obligations", "dept=phl_dept_sheriff", "projection", "14715071"],
+    ["qcmr_obligations", "dept=phl_dept_sinking_fund_commission", "projection", "191808367"],
+    ["qcmr_obligations", "dept=phl_dept_streets", "projection", "34424770"],
+    ["qcmr_obligations", "dept=phl_dept_streets_sanitation", "projection", "94823110"],
+    ["qcmr_obligations", "dept=phl_finance_indemnities", "projection", "26109358"],
+    ["qcmr_obligations", "dept=phl_finance_pgw_rental_reimbursement", "projection", "18000000"],
+    ["qcmr_obligations", "dept=phl_group_city_representative_commerce", "projection", "10089042"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-obligations-fy2007-q4-departments-add-up-total-general-fund-projection-vs-adopted"
+kind = "uncertain_reading"
+reason = "On page 24, departments_add_up of line=total_general_fund in projection_vs_adopted leaves a residual of -300070. It reads 49 cells that the panel rule graded uncertain: projection_vs_adopted of dept=phl_dept_art_museum is 0, with no other candidate; projection_vs_adopted of dept=phl_dept_atwater_kent_museum is 0, with no other candidate; projection_vs_adopted of dept=phl_dept_auditing_city_controllers_office is 0, with no other candidate; projection_vs_adopted of dept=phl_dept_l_and_i_board_of_building_standards is 1096, with the other candidates 1098 and 1095; projection_vs_adopted of dept=phl_dept_l_and_i_board_of_l_and_i_review is 2193, with no other candidate; projection_vs_adopted of dept=phl_dept_board_of_revision_of_taxes is 0, with no other candidate; projection_vs_adopted of dept=phl_dept_city_commissioners_election_board is -621983, with the other candidate -621963; projection_vs_adopted of dept=phl_dept_city_planning_commission is 35537, with the other candidate 35637; projection_vs_adopted of dept=phl_dept_commerce_economic_stimulus is 0, with no other candidate; projection_vs_adopted of dept=phl_dept_city_treasurer is 56100, with the other candidates 66100, 55100 and 65100; projection_vs_adopted of dept=phl_dept_civic_center is 0, with no other candidate; projection_vs_adopted of dept=phl_dept_civil_service_commission is 0, with no other candidate; projection_vs_adopted of dept=phl_dept_clerk_of_quarter_sessions is 0, with no other candidate; projection_vs_adopted of dept=phl_dept_finance_community_college_subsidy is 0, with no other candidate; projection_vs_adopted of dept=phl_dept_commerce_convention_center_subsidy is 0, with no other candidate; projection_vs_adopted of dept=phl_dept_district_attorney is 66598, with the other candidates 68598, 68698, 68590, 68596 and 66590; projection_vs_adopted of dept=phl_dept_fairmount_park is -1018934, with the other candidate -1016934; projection_vs_adopted of dept=phl_dept_finance is -3517, with the other candidate -3617; projection_vs_adopted of dept=phl_dept_finance_school_district_contribution is 0, with no other candidate; projection_vs_adopted of dept=phl_dept_fire is -8229196, with the other candidates -8229198, -8229188, -8229108, -6229198, -8229186, -8229106, -6229196, -6229188, -6229108, -6229186 and -6229106; projection_vs_adopted of dept=phl_dept_first_judicial_district is -1812240, with the other candidate -1612240; projection_vs_adopted of dept=phl_dept_fleet_vehicle_lease_purchase is 0, with no other candidate; projection_vs_adopted of dept=phl_dept_free_library is 65009, with the other candidates 85009 and 85008; projection_vs_adopted of dept=phl_dept_historical_commission is 0, with no other candidate; projection_vs_adopted of dept=phl_dept_human_relations_commission is 0, with no other candidate; projection_vs_adopted of dept=phl_dept_human_services is 17018997, with the other candidates 17018907, 17018007, 17018097, 17018987, 17016997, 17016987 and 17016897; projection_vs_adopted of dept=phl_finance_indemnities is -995443, with the other candidate -996443; projection_vs_adopted of dept=phl_dept_office_of_innovation_and_technology is -1038670, with the other candidates -1039670 and -1038870; projection_vs_adopted of dept=phl_dept_labor_mayors_office_of is 0, with no other candidate; projection_vs_adopted of dept=phl_dept_licenses_and_inspections is 182878, with the other candidates 182978, 102878, 102978, 182873, 182876, 182879, 182973 and 182979; projection_vs_adopted of dept=phl_dept_licenses_and_inspections_demolition is 0, with no other candidate; projection_vs_adopted of dept=phl_dept_managing_directors_office is -869964, with the other candidates -809984, -809964, -869984 and -609984; projection_vs_adopted of dept=phl_dept_mayors_office_of_community_empowerment_and_oppo is 0, with no other candidate; projection_vs_adopted of dept=phl_dept_mayors_office_scholarships is 0, with no other candidate; projection_vs_adopted of dept=phl_dept_mural_arts_program is 0, with no other candidate; projection_vs_adopted of dept=phl_dept_office_of_behavioral_health_and_intellectual_dis is 245075, with the other candidates 248075, 246075, 245076 and 246076; projection_vs_adopted of dept=phl_dept_office_of_housing_and_community_development is -4315215, with the other candidates -4315218, -4315216, -4316215, -4316218 and -4316216; projection_vs_adopted of dept=phl_dept_office_of_human_resources is 50101, with the other candidate 60101; projection_vs_adopted of dept=phl_dept_police is -2397287, with the other candidates -2397267, -2387287 and -2387267; projection_vs_adopted of dept=phl_dept_prisons is -12498100, with the other candidates -12490100, -12498160, -12498108, -12490160, -12490108, -12498168, -12490168, -12498169, -12400100, -12488168, -12488188, -12488166, -12488186, -12486168, -12486188, -12486166 and -12486186; projection_vs_adopted of dept=phl_dept_procurement is 53418, with the other candidates 83418 and 63418; projection_vs_adopted of dept=phl_dept_public_property is -7539905, with the other candidate -7639905; projection_vs_adopted of dept=phl_dept_public_property_space_rentals is 154840, with the other candidates 164840, 184840, 154640, 164040, 164640 and 164940; projection_vs_adopted of dept=phl_dept_records is 81362, with the other candidates 81382, 81352, 61362 and 61382; projection_vs_adopted of dept=phl_dept_finance_refunds is 50000, with the other candidates 60000 and 80000; projection_vs_adopted of dept=phl_dept_revenue is 177022, with no other candidate; projection_vs_adopted of dept=phl_dept_sheriff is -982261, with the other candidates -982281, -982201, -992281 and -992261; projection_vs_adopted of dept=phl_dept_sinking_fund_commission is 7815000, with the other candidates 7515000, 7915000, 7816000, 7818000, 7516000, 7518000, 7616000 and 7916000; projection_vs_adopted of dept=phl_dept_streets is -1810638, with the other candidates -1810038, -1810838, -1810630, -1810030, -1810636 and -1810836. The run does not know whether a reading or the City's sum is wrong."
+reviewed_by = "datadesk panel sums"
+reviewed_on = 2026-12-29
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+  check = "departments_add_up"
+  table = "qcmr_obligations"
+  row = "line=total_general_fund"
+  column = "projection_vs_adopted"
+  residual = "-300070"
+  page = 24
+  operands = [
+    ["qcmr_obligations", "line=total_general_fund", "projection_vs_adopted", "-44893853"],
+    ["qcmr_obligations", "dept=phl_dept_art_museum", "projection_vs_adopted", "0"],
+    ["qcmr_obligations", "dept=phl_dept_atwater_kent_museum", "projection_vs_adopted", "0"],
+    ["qcmr_obligations", "dept=phl_dept_auditing_city_controllers_office", "projection_vs_adopted", "0"],
+    ["qcmr_obligations", "dept=phl_dept_board_of_revision_of_taxes", "projection_vs_adopted", "0"],
+    ["qcmr_obligations", "dept=phl_dept_camp_william_penn", "projection_vs_adopted", "-33057"],
+    ["qcmr_obligations", "dept=phl_dept_capital_program_office", "projection_vs_adopted", "19178"],
+    ["qcmr_obligations", "dept=phl_dept_city_commissioners_election_board", "projection_vs_adopted", "-621983"],
+    ["qcmr_obligations", "dept=phl_dept_city_council", "projection_vs_adopted", "100000"],
+    ["qcmr_obligations", "dept=phl_dept_city_planning_commission", "projection_vs_adopted", "35537"],
+    ["qcmr_obligations", "dept=phl_dept_city_treasurer", "projection_vs_adopted", "56100"],
+    ["qcmr_obligations", "dept=phl_dept_civic_center", "projection_vs_adopted", "0"],
+    ["qcmr_obligations", "dept=phl_dept_civil_service_commission", "projection_vs_adopted", "0"],
+    ["qcmr_obligations", "dept=phl_dept_clerk_of_quarter_sessions", "projection_vs_adopted", "0"],
+    ["qcmr_obligations", "dept=phl_dept_commerce_convention_center_subsidy", "projection_vs_adopted", "0"],
+    ["qcmr_obligations", "dept=phl_dept_commerce_economic_stimulus", "projection_vs_adopted", "0"],
+    ["qcmr_obligations", "dept=phl_dept_district_attorney", "projection_vs_adopted", "66598"],
+    ["qcmr_obligations", "dept=phl_dept_fairmount_park", "projection_vs_adopted", "-1018934"],
+    ["qcmr_obligations", "dept=phl_dept_finance", "projection_vs_adopted", "-3517"],
+    ["qcmr_obligations", "dept=phl_dept_finance_community_college_subsidy", "projection_vs_adopted", "0"],
+    ["qcmr_obligations", "dept=phl_dept_finance_employee_benefits", "projection_vs_adopted", "-15500000"],
+    ["qcmr_obligations", "dept=phl_dept_finance_hero_scholarship_awards", "projection_vs_adopted", "0"],
+    ["qcmr_obligations", "dept=phl_dept_finance_refunds", "projection_vs_adopted", "50000"],
+    ["qcmr_obligations", "dept=phl_dept_finance_school_district_contribution", "projection_vs_adopted", "0"],
+    ["qcmr_obligations", "dept=phl_dept_finance_witness_fees", "projection_vs_adopted", "1732"],
+    ["qcmr_obligations", "dept=phl_dept_fire", "projection_vs_adopted", "-8229196"],
+    ["qcmr_obligations", "dept=phl_dept_first_judicial_district", "projection_vs_adopted", "-1812240"],
+    ["qcmr_obligations", "dept=phl_dept_fleet_management", "projection_vs_adopted", "-3500000"],
+    ["qcmr_obligations", "dept=phl_dept_fleet_vehicle_lease_purchase", "projection_vs_adopted", "0"],
+    ["qcmr_obligations", "dept=phl_dept_free_library", "projection_vs_adopted", "65009"],
+    ["qcmr_obligations", "dept=phl_dept_historical_commission", "projection_vs_adopted", "0"],
+    ["qcmr_obligations", "dept=phl_dept_human_relations_commission", "projection_vs_adopted", "0"],
+    ["qcmr_obligations", "dept=phl_dept_human_services", "projection_vs_adopted", "17018997"],
+    ["qcmr_obligations", "dept=phl_dept_l_and_i_board_of_building_standards", "projection_vs_adopted", "1096"],
+    ["qcmr_obligations", "dept=phl_dept_l_and_i_board_of_l_and_i_review", "projection_vs_adopted", "2193"],
+    ["qcmr_obligations", "dept=phl_dept_l_and_i_zoning_board_of_adjustment", "projection_vs_adopted", "4493"],
+    ["qcmr_obligations", "dept=phl_dept_labor_mayors_office_of", "projection_vs_adopted", "0"],
+    ["qcmr_obligations", "dept=phl_dept_law", "projection_vs_adopted", "134813"],
+    ["qcmr_obligations", "dept=phl_dept_licenses_and_inspections", "projection_vs_adopted", "182878"],
+    ["qcmr_obligations", "dept=phl_dept_licenses_and_inspections_demolition", "projection_vs_adopted", "0"],
+    ["qcmr_obligations", "dept=phl_dept_managing_director_legal_services", "projection_vs_adopted", "-1132170"],
+    ["qcmr_obligations", "dept=phl_dept_managing_directors_office", "projection_vs_adopted", "-869964"],
+    ["qcmr_obligations", "dept=phl_dept_mayors_office", "projection_vs_adopted", "-300709"],
+    ["qcmr_obligations", "dept=phl_dept_mayors_office_of_community_empowerment_and_oppo", "projection_vs_adopted", "0"],
+    ["qcmr_obligations", "dept=phl_dept_mayors_office_scholarships", "projection_vs_adopted", "0"],
+    ["qcmr_obligations", "dept=phl_dept_mural_arts_program", "projection_vs_adopted", "0"],
+    ["qcmr_obligations", "dept=phl_dept_office_of_behavioral_health_and_intellectual_dis", "projection_vs_adopted", "245075"],
+    ["qcmr_obligations", "dept=phl_dept_office_of_homeless_services", "projection_vs_adopted", "-4282130"],
+    ["qcmr_obligations", "dept=phl_dept_office_of_housing_and_community_development", "projection_vs_adopted", "-4315215"],
+    ["qcmr_obligations", "dept=phl_dept_office_of_human_resources", "projection_vs_adopted", "50101"],
+    ["qcmr_obligations", "dept=phl_dept_office_of_innovation_and_technology", "projection_vs_adopted", "-1038670"],
+    ["qcmr_obligations", "dept=phl_dept_police", "projection_vs_adopted", "-2397287"],
+    ["qcmr_obligations", "dept=phl_dept_prisons", "projection_vs_adopted", "-12498100"],
+    ["qcmr_obligations", "dept=phl_dept_procurement", "projection_vs_adopted", "53418"],
+    ["qcmr_obligations", "dept=phl_dept_public_health", "projection_vs_adopted", "-13365"],
+    ["qcmr_obligations", "dept=phl_dept_public_property", "projection_vs_adopted", "-7539905"],
+    ["qcmr_obligations", "dept=phl_dept_public_property_septa_subsidy", "projection_vs_adopted", "0"],
+    ["qcmr_obligations", "dept=phl_dept_public_property_space_rentals", "projection_vs_adopted", "154840"],
+    ["qcmr_obligations", "dept=phl_dept_public_property_telecommunications", "projection_vs_adopted", "137000"],
+    ["qcmr_obligations", "dept=phl_dept_public_property_utilities", "projection_vs_adopted", "-2013904"],
+    ["qcmr_obligations", "dept=phl_dept_records", "projection_vs_adopted", "81362"],
+    ["qcmr_obligations", "dept=phl_dept_recreation", "projection_vs_adopted", "-1071517"],
+    ["qcmr_obligations", "dept=phl_dept_register_of_wills", "projection_vs_adopted", "0"],
+    ["qcmr_obligations", "dept=phl_dept_revenue", "projection_vs_adopted", "177022"],
+    ["qcmr_obligations", "dept=phl_dept_sheriff", "projection_vs_adopted", "-982261"],
+    ["qcmr_obligations", "dept=phl_dept_sinking_fund_commission", "projection_vs_adopted", "7815000"],
+    ["qcmr_obligations", "dept=phl_dept_streets", "projection_vs_adopted", "-1810638"],
+    ["qcmr_obligations", "dept=phl_dept_streets_sanitation", "projection_vs_adopted", "904798"],
+    ["qcmr_obligations", "dept=phl_finance_indemnities", "projection_vs_adopted", "-995443"],
+    ["qcmr_obligations", "dept=phl_finance_pgw_rental_reimbursement", "projection_vs_adopted", "0"],
+    ["qcmr_obligations", "dept=phl_group_city_representative_commerce", "projection_vs_adopted", "29182"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-obligations-fy2007-q4-departments-add-up-total-general-fund-target"
+kind = "uncertain_reading"
+reason = "On page 24, departments_add_up of line=total_general_fund in target leaves a residual of -914820. It reads 49 cells that the panel rule graded uncertain: target of line=total_general_fund is 3723912853, with the other candidates 3723912053, 3723912863 and 3723912063; target of dept=phl_dept_art_museum is 2250000, with the other candidates 2250008, 2250080, 2250088 and 2260000; target of dept=phl_dept_l_and_i_board_of_building_standards is 108456, with the other candidates 108458, 100456, 106456 and 100458; target of dept=phl_dept_board_of_revision_of_taxes is 9594239, with the other candidates 9894239 and 9694239; target of dept=phl_dept_capital_program_office is 1898619, with the other candidates 1898819, 1698619, 1893619, 1698819, 1893819, 1896819, 1693619, 1696819, 1690819 and 1693819; target of dept=phl_dept_city_commissioners_election_board is 8748098, with the other candidates 8748090, 8748096, 8748099, 8746098, 8748088, 8746096, 8748089 and 8740088; target of dept=phl_dept_city_council is 14690246, with the other candidates 14890246 and 14890248; target of dept=phl_group_city_representative_commerce is 10089042, with the other candidate 10088042; target of dept=phl_dept_civic_center is 0, with no other candidate; target of dept=phl_dept_civil_service_commission is 163723, with no other candidate; target of dept=phl_dept_clerk_of_quarter_sessions is 4805293, with the other candidates 4806293, 4505293, 4605293, 4506293 and 4606293; target of dept=phl_dept_commerce_convention_center_subsidy is 31199538, with the other candidates 31199530, 31199638 and 31199630; target of dept=phl_dept_district_attorney is 30579437, with the other candidates 30578437, 30576437, 30679437, 30678437 and 30878437; target of dept=phl_dept_fairmount_park is 13901166, with the other candidates 13901168, 13901188, 13901160, 13801188, 13801166 and 13801160; target of dept=phl_dept_finance is 19637737, with the other candidates 19837737, 19037737 and 18037737; target of dept=phl_dept_finance_school_district_contribution is 35000000, with the other candidate 36000000; target of dept=phl_dept_finance_employee_benefits is 879979338, with the other candidates 879979336, 679979338, 579979338 and 679979336; target of dept=phl_finance_pgw_rental_reimbursement is 18000000, with the other candidates 10000000 and 16000000; target of dept=phl_dept_fire is 188690342, with the other candidates 188890342 and 188680342; target of dept=phl_dept_first_judicial_district is 112954881, with the other candidates 112954661, 112954061, 112954681, 112954861, 112984661, 112984681, 112984861, 112984881, 112864001, 112884001 and 112964001; target of dept=phl_dept_fleet_management is 46073836, with the other candidates 46073036, 45073036, 46073636, 45073836, 46073038, 46073838, 48073836, 46073835, 45073038, 45073838, 48073636, 48073838, 46073635, 48073835 and 48073635; target of dept=phl_dept_fleet_vehicle_lease_purchase is 12600000, with the other candidates 12000000 and 12000003; target of dept=phl_dept_free_library is 39383559, with the other candidates 39363559, 39383659, 39383569, 39383589, 39363659, 39363569, 39363589, 39383689, 39383669, 39363669, 39363689, 39303669, 39303689 and 39303889; target of dept=phl_dept_human_relations_commission is 2156625, with the other candidates 2150825, 2158825, 2159825, 2156825, 2150625, 2158625, 2159625, 2158826, 2158626, 2158026, 2168826, 2168026 and 2168626; target of dept=phl_dept_human_services is 592460167, with the other candidates 582460167, 882460167, 892460167, 582460187, 592460187, 882460187, 892460187 and 592480187; target of dept=phl_finance_indemnities is 26109358, with the other candidates 20109358, 28109358, 20109388, 26109388, 26109368, 28109368, 26109356, 28109356, 26109366 and 28109366; target of dept=phl_dept_labor_mayors_office_of is 586265, with the other candidates 585265, 556265, 586285, 566265, 555265, 585285, 556285, 566285, 555285, 538285 and 638285; target of dept=phl_dept_law is 15021011, with the other candidate 16021011; target of dept=phl_dept_managing_director_legal_services is 35401003, with the other candidates 38401003 and 36401003; target of dept=phl_dept_licenses_and_inspections_demolition is 8000000, with the other candidate 6000000; target of dept=phl_dept_managing_directors_office is 13873602, with the other candidates 13073602, 13673602 and 13873802; target of dept=phl_dept_mayors_office is 5229813, with the other candidates 5229013, 5229613, 6229813, 6229013 and 6229613; target of dept=phl_dept_mayors_office_of_community_empowerment_and_oppo is 0, with no other candidate; target of dept=phl_dept_mural_arts_program is 856746, with the other candidates 858746, 858748, 856748, 868746 and 866746; target of dept=phl_dept_office_of_homeless_services is 33763135, with the other candidate 33783135; target of dept=phl_dept_office_of_human_resources is 4960040, with the other candidates 4980040 and 4880040; target of dept=phl_dept_police is 495894428, with the other candidates 495894425, 495894420, 495884428, 495894426, 495994428, 485894428, 495884425, 485894420, 495994420, 495994426, 485094428, 485394428, 485994428, 486894428, 485994420, 485394420, 486094428, 488394428, 488994428, 488394420 and 488994420; target of dept=phl_dept_prisons is 206733820, with the other candidates 205733820, 208733820, 208733920, 208733620, 206733020 and 206733620; target of dept=phl_dept_procurement is 6268409, with the other candidates 6288409, 6266409 and 6286409; target of dept=phl_dept_public_property is 60124993, with the other candidate 80124993; target of dept=phl_dept_public_property_septa_subsidy is 60263000, with the other candidates 80263000 and 60283000; target of dept=phl_dept_public_property_space_rentals is 15329160, with the other candidates 15329180, 18329160, 16329160, 18329180, 16329180, 16329169 and 16329189; target of dept=phl_dept_public_property_telecommunications is 13563000, with the other candidates 13583000, 13663000 and 13683000; target of dept=phl_dept_records is 8054853, with the other candidates 8054863, 5054853, 5054863, 8064863, 5054653, 5054663, 8054653, 8054663 and 8084863; target of dept=phl_dept_register_of_wills is 3455683, with the other candidates 3458683, 3456683, 3455693, 3456693, 3458693 and 3468683; target of dept=phl_dept_revenue is 17525215, with the other candidates 17626216, 17625215, 17625216, 17626215, 17525216, 17526215 and 17526216; target of dept=phl_dept_sinking_fund_commission is 191808367, with the other candidates 191808387, 191805387, 191800387, 191806387, 181808387, 191605387, 191608387, 191805367, 191806367, 191606387, 191806307, 181808307, 181806307, 191605367, 191608367, 191606367, 191906307 and 181906307; target of dept=phl_dept_finance_witness_fees is 171518, with the other candidates 171618, 171516 and 171616; target of dept=phl_dept_l_and_i_zoning_board_of_adjustment is 444759, with the other candidates 444789, 444709, 444769, 444700, 444780 and 444750. The run does not know whether a reading or the City's sum is wrong."
+reviewed_by = "datadesk panel sums"
+reviewed_on = 2026-12-29
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+  check = "departments_add_up"
+  table = "qcmr_obligations"
+  row = "line=total_general_fund"
+  column = "target"
+  residual = "-914820"
+  page = 24
+  operands = [
+    ["qcmr_obligations", "line=total_general_fund", "target", "3723912853"],
+    ["qcmr_obligations", "dept=phl_dept_art_museum", "target", "2250000"],
+    ["qcmr_obligations", "dept=phl_dept_atwater_kent_museum", "target", "270000"],
+    ["qcmr_obligations", "dept=phl_dept_auditing_city_controllers_office", "target", "8150345"],
+    ["qcmr_obligations", "dept=phl_dept_board_of_revision_of_taxes", "target", "9594239"],
+    ["qcmr_obligations", "dept=phl_dept_camp_william_penn", "target", "310097"],
+    ["qcmr_obligations", "dept=phl_dept_capital_program_office", "target", "1898619"],
+    ["qcmr_obligations", "dept=phl_dept_city_commissioners_election_board", "target", "8748098"],
+    ["qcmr_obligations", "dept=phl_dept_city_council", "target", "14690246"],
+    ["qcmr_obligations", "dept=phl_dept_city_planning_commission", "target", "3320171"],
+    ["qcmr_obligations", "dept=phl_dept_city_treasurer", "target", "760551"],
+    ["qcmr_obligations", "dept=phl_dept_civic_center", "target", "0"],
+    ["qcmr_obligations", "dept=phl_dept_civil_service_commission", "target", "163723"],
+    ["qcmr_obligations", "dept=phl_dept_clerk_of_quarter_sessions", "target", "4805293"],
+    ["qcmr_obligations", "dept=phl_dept_commerce_convention_center_subsidy", "target", "31199538"],
+    ["qcmr_obligations", "dept=phl_dept_commerce_economic_stimulus", "target", "6000000"],
+    ["qcmr_obligations", "dept=phl_dept_district_attorney", "target", "30579437"],
+    ["qcmr_obligations", "dept=phl_dept_fairmount_park", "target", "13901166"],
+    ["qcmr_obligations", "dept=phl_dept_finance", "target", "19637737"],
+    ["qcmr_obligations", "dept=phl_dept_finance_community_college_subsidy", "target", "23407924"],
+    ["qcmr_obligations", "dept=phl_dept_finance_employee_benefits", "target", "879979338"],
+    ["qcmr_obligations", "dept=phl_dept_finance_hero_scholarship_awards", "target", "25000"],
+    ["qcmr_obligations", "dept=phl_dept_finance_refunds", "target", "450000"],
+    ["qcmr_obligations", "dept=phl_dept_finance_school_district_contribution", "target", "35000000"],
+    ["qcmr_obligations", "dept=phl_dept_finance_witness_fees", "target", "171518"],
+    ["qcmr_obligations", "dept=phl_dept_fire", "target", "188690342"],
+    ["qcmr_obligations", "dept=phl_dept_first_judicial_district", "target", "112954881"],
+    ["qcmr_obligations", "dept=phl_dept_fleet_management", "target", "46073836"],
+    ["qcmr_obligations", "dept=phl_dept_fleet_vehicle_lease_purchase", "target", "12600000"],
+    ["qcmr_obligations", "dept=phl_dept_free_library", "target", "39383559"],
+    ["qcmr_obligations", "dept=phl_dept_historical_commission", "target", "321743"],
+    ["qcmr_obligations", "dept=phl_dept_human_relations_commission", "target", "2156625"],
+    ["qcmr_obligations", "dept=phl_dept_human_services", "target", "592460167"],
+    ["qcmr_obligations", "dept=phl_dept_l_and_i_board_of_building_standards", "target", "108456"],
+    ["qcmr_obligations", "dept=phl_dept_l_and_i_board_of_l_and_i_review", "target", "217085"],
+    ["qcmr_obligations", "dept=phl_dept_l_and_i_zoning_board_of_adjustment", "target", "444759"],
+    ["qcmr_obligations", "dept=phl_dept_labor_mayors_office_of", "target", "586265"],
+    ["qcmr_obligations", "dept=phl_dept_law", "target", "15021011"],
+    ["qcmr_obligations", "dept=phl_dept_licenses_and_inspections", "target", "20604923"],
+    ["qcmr_obligations", "dept=phl_dept_licenses_and_inspections_demolition", "target", "8000000"],
+    ["qcmr_obligations", "dept=phl_dept_managing_director_legal_services", "target", "35401003"],
+    ["qcmr_obligations", "dept=phl_dept_managing_directors_office", "target", "13873602"],
+    ["qcmr_obligations", "dept=phl_dept_mayors_office", "target", "5229813"],
+    ["qcmr_obligations", "dept=phl_dept_mayors_office_of_community_empowerment_and_oppo", "target", "0"],
+    ["qcmr_obligations", "dept=phl_dept_mayors_office_scholarships", "target", "200000"],
+    ["qcmr_obligations", "dept=phl_dept_mural_arts_program", "target", "856746"],
+    ["qcmr_obligations", "dept=phl_dept_office_of_behavioral_health_and_intellectual_dis", "target", "14229661"],
+    ["qcmr_obligations", "dept=phl_dept_office_of_homeless_services", "target", "33763135"],
+    ["qcmr_obligations", "dept=phl_dept_office_of_housing_and_community_development", "target", "5702471"],
+    ["qcmr_obligations", "dept=phl_dept_office_of_human_resources", "target", "4960040"],
+    ["qcmr_obligations", "dept=phl_dept_office_of_innovation_and_technology", "target", "14115328"],
+    ["qcmr_obligations", "dept=phl_dept_police", "target", "495894428"],
+    ["qcmr_obligations", "dept=phl_dept_prisons", "target", "206733820"],
+    ["qcmr_obligations", "dept=phl_dept_procurement", "target", "6268409"],
+    ["qcmr_obligations", "dept=phl_dept_public_health", "target", "114352744"],
+    ["qcmr_obligations", "dept=phl_dept_public_property", "target", "60124993"],
+    ["qcmr_obligations", "dept=phl_dept_public_property_septa_subsidy", "target", "60263000"],
+    ["qcmr_obligations", "dept=phl_dept_public_property_space_rentals", "target", "15329160"],
+    ["qcmr_obligations", "dept=phl_dept_public_property_telecommunications", "target", "13563000"],
+    ["qcmr_obligations", "dept=phl_dept_public_property_utilities", "target", "32633904"],
+    ["qcmr_obligations", "dept=phl_dept_records", "target", "8054853"],
+    ["qcmr_obligations", "dept=phl_dept_recreation", "target", "37390255"],
+    ["qcmr_obligations", "dept=phl_dept_register_of_wills", "target", "3455683"],
+    ["qcmr_obligations", "dept=phl_dept_revenue", "target", "17525215"],
+    ["qcmr_obligations", "dept=phl_dept_sheriff", "target", "14715071"],
+    ["qcmr_obligations", "dept=phl_dept_sinking_fund_commission", "target", "191808367"],
+    ["qcmr_obligations", "dept=phl_dept_streets", "target", "34424770"],
+    ["qcmr_obligations", "dept=phl_dept_streets_sanitation", "target", "94823110"],
+    ["qcmr_obligations", "dept=phl_finance_indemnities", "target", "26109358"],
+    ["qcmr_obligations", "dept=phl_finance_pgw_rental_reimbursement", "target", "18000000"],
+    ["qcmr_obligations", "dept=phl_group_city_representative_commerce", "target", "10089042"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-obligations-fy2007-q4-departments-add-up-total-general-fund-ytd-actual"
+kind = "uncertain_reading"
+reason = "On page 24, departments_add_up of line=total_general_fund in ytd_actual leaves a residual of 2849986. It reads 55 cells that the panel rule graded uncertain: ytd_actual of line=total_general_fund is 3723912853, with the other candidates 3723912653, 3723912863, 3723912063, 3723912663 and 3723012063; ytd_actual of dept=phl_dept_art_museum is 2250000, with the other candidates 2260000 and 2280000; ytd_actual of dept=phl_dept_atwater_kent_museum is 270000, with no other candidate; ytd_actual of dept=phl_dept_auditing_city_controllers_office is 8150345, with the other candidates 8150346, 8160345 and 8160346; ytd_actual of dept=phl_dept_l_and_i_board_of_building_standards is 108456, with the other candidates 108458, 108488, 108486, 108468, 106458, 106456 and 106466; ytd_actual of dept=phl_dept_l_and_i_board_of_l_and_i_review is 217085, with the other candidates 217035 and 217086; ytd_actual of dept=phl_dept_city_commissioners_election_board is 8748098, with the other candidates 8748090, 8748008, 8748000, 8748088, 8748099, 6748098, 6748090, 8740098, 8746098, 8740090, 8748089, 6748088, 6748099, 8746088, 8740080, 6740098, 6746098, 6740090, 6748089, 6746088 and 6740080; ytd_actual of dept=phl_dept_city_council is 14690248, with the other candidates 14690240, 14090248, 14090240 and 14090249; ytd_actual of dept=phl_group_city_representative_commerce is 10089042, with the other candidates 10069042, 10088042 and 10068042; ytd_actual of dept=phl_dept_city_treasurer is 760551, with the other candidates 700551, 780551, 790551 and 780581; ytd_actual of dept=phl_dept_civic_center is 0, with no other candidate; ytd_actual of dept=phl_dept_clerk_of_quarter_sessions is 4605293, with the other candidate 4805293; ytd_actual of dept=phl_dept_finance_community_college_subsidy is 23467924, with the other candidates 23487924, 23497924, 23407924, 23487024 and 23467024; ytd_actual of dept=phl_dept_commerce_convention_center_subsidy is 31199538, with the other candidates 31199638, 31198538, 31199535, 31198638 and 31199635; ytd_actual of dept=phl_dept_district_attorney is 30679437, with the other candidates 30579437 and 30670437; ytd_actual of dept=phl_dept_fairmount_park is 13901166, with the other candidates 13901106, 13901186, 13001106, 13801106, 13001166, 13801166, 13801186, 13801108 and 13891106; ytd_actual of dept=phl_dept_finance_employee_benefits is 879979338, with the other candidates 879979330, 879979336, 679979338 and 679979336; ytd_actual of dept=phl_dept_fire is 188690342, with the other candidates 185690342, 180690342, 186690342, 188680342, 108690342, 168690342, 180680342, 186680342, 100690342, 166690342, 108680342, 168680342, 100680342 and 166680342; ytd_actual of dept=phl_dept_first_judicial_district is 112954881, with the other candidates 112954581, 112954681, 112954861, 112954801, 112964881, 112954661, 112964681, 112964861, 112964081 and 112964661; ytd_actual of dept=phl_dept_fleet_management is 46073836, with the other candidates 46073838, 46073835, 46073538, 46073536, 46073535 and 46073036; ytd_actual of dept=phl_dept_fleet_vehicle_lease_purchase is 12600000, with the other candidate 12800000; ytd_actual of dept=phl_dept_free_library is 39383559, with the other candidates 39383659, 39383569, 39383650 and 39383669; ytd_actual of dept=phl_dept_finance_hero_scholarship_awards is 25000, with the other candidates 26000 and 28000; ytd_actual of dept=phl_dept_human_relations_commission is 2156825, with the other candidates 2158825, 2156625, 2158525, 2158625 and 2158925; ytd_actual of dept=phl_dept_human_services is 592460167, with the other candidates 892450107, 892460107, 592450107, 592460107, 892450187, 892460187, 592460187, 592450187, 592450167, 992460187, 992450187, 992450167 and 992460167; ytd_actual of dept=phl_finance_indemnities is 26109368, with the other candidates 26109358, 26109388, 26109356, 26109366, 28109388, 28109368, 26100366 and 28100368; ytd_actual of dept=phl_dept_office_of_innovation_and_technology is 14115328, with the other candidates 14118328, 14116328, 14115326 and 14116326; ytd_actual of dept=phl_dept_labor_mayors_office_of is 586265, with the other candidates 556265, 586268, 586285, 588265, 556268, 556285, 558265, 588285, 558285, 658285, 668285, 658286 and 668286; ytd_actual of dept=phl_dept_law is 15021011, with the other candidate 16021011; ytd_actual of dept=phl_dept_managing_director_legal_services is 35401003, with no other candidate; ytd_actual of dept=phl_dept_licenses_and_inspections is 20604923, with the other candidate 20804923; ytd_actual of dept=phl_dept_licenses_and_inspections_demolition is 8000000, with the other candidates 5000000 and 6000000; ytd_actual of dept=phl_dept_mayors_office is 5229813, with the other candidates 5229013, 5229513, 5229613, 6229813, 6229513 and 6229613; ytd_actual of dept=phl_dept_mayors_office_of_community_empowerment_and_oppo is 0, with no other candidate; ytd_actual of dept=phl_dept_mural_arts_program is 856748, with the other candidates 858748, 868748, 869748, 868746, 668748 and 668746; ytd_actual of dept=phl_dept_office_of_behavioral_health_and_intellectual_dis is 14229861, with the other candidates 14229661, 14229681, 14220661 and 14220681; ytd_actual of dept=phl_dept_office_of_homeless_services is 33763135, with the other candidate 33783135; ytd_actual of dept=phl_dept_office_of_human_resources is 4980040, with the other candidates 4930040 and 4989040; ytd_actual of dept=phl_dept_police is 495894428, with the other candidates 495894420, 495094428 and 495694428; ytd_actual of dept=phl_dept_prisons is 205733620, with the other candidates 208733820, 208733620 and 205733820; ytd_actual of dept=phl_dept_procurement is 5288409, with the other candidates 8288409, 6288409, 5268409, 5286409, 6208409, 6286409, 5266409 and 6206409; ytd_actual of dept=phl_dept_public_health is 114352744, with the other candidate 114362744; ytd_actual of dept=phl_dept_public_property is 60124993, with the other candidates 60124893, 80124893 and 86124893; ytd_actual of dept=phl_dept_public_property_septa_subsidy is 60263000, with the other candidates 60253000, 60203000, 60283000, 80253000, 80283000 and 80263000; ytd_actual of dept=phl_dept_public_property_space_rentals is 15329160, with the other candidates 15329180, 18329160, 16329160, 18329180, 16329180, 16329100, 16328160 and 16328180; ytd_actual of dept=phl_dept_public_property_telecommunications is 13663000, with the other candidates 13583000, 13563000, 13683000, 13583009, 13683003 and 13883003; ytd_actual of dept=phl_dept_records is 6054853, with the other candidates 8054853, 8054653, 6054653, 6064653 and 6064663; ytd_actual of dept=phl_dept_recreation is 37390255, with the other candidate 37380255; ytd_actual of dept=phl_dept_finance_refunds is 480000, with the other candidates 450000 and 460000; ytd_actual of dept=phl_dept_register_of_wills is 3456663, with the other candidates 3486663, 3466663, 3486683, 3488663, 3456683, 3458663, 3466683, 3468663, 3488683, 3458683, 3468683, 3460683, 3466883, 3468883 and 3460883; ytd_actual of dept=phl_dept_revenue is 17625215, with the other candidates 17835215, 17635215, 17825215, 17838215, 17638215, 17525215, 17828215, 17628215, 17626215, 17625216, 17526215, 17525216, 17626216 and 17526216; ytd_actual of dept=phl_dept_sheriff is 14715071, with the other candidates 14718071 and 14716071; ytd_actual of dept=phl_dept_sinking_fund_commission is 191806367, with the other candidates 191800387, 191806387, 191800367, 191808387, 191808367, 191500387, 191506387, 191500367, 191506367, 191006387, 191606367, 191608367 and 181808387; ytd_actual of dept=phl_dept_finance_witness_fees is 171518, with the other candidates 171818, 171618, 171515, 171516, 171615 and 171616; ytd_actual of dept=phl_dept_l_and_i_zoning_board_of_adjustment is 444759, with the other candidates 444789 and 444769. The run does not know whether a reading or the City's sum is wrong."
+reviewed_by = "datadesk panel sums"
+reviewed_on = 2026-12-29
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+  check = "departments_add_up"
+  table = "qcmr_obligations"
+  row = "line=total_general_fund"
+  column = "ytd_actual"
+  residual = "2849986"
+  page = 24
+  operands = [
+    ["qcmr_obligations", "line=total_general_fund", "ytd_actual", "3723912853"],
+    ["qcmr_obligations", "dept=phl_dept_art_museum", "ytd_actual", "2250000"],
+    ["qcmr_obligations", "dept=phl_dept_atwater_kent_museum", "ytd_actual", "270000"],
+    ["qcmr_obligations", "dept=phl_dept_auditing_city_controllers_office", "ytd_actual", "8150345"],
+    ["qcmr_obligations", "dept=phl_dept_board_of_revision_of_taxes", "ytd_actual", "9594239"],
+    ["qcmr_obligations", "dept=phl_dept_camp_william_penn", "ytd_actual", "316097"],
+    ["qcmr_obligations", "dept=phl_dept_capital_program_office", "ytd_actual", "1898619"],
+    ["qcmr_obligations", "dept=phl_dept_city_commissioners_election_board", "ytd_actual", "8748098"],
+    ["qcmr_obligations", "dept=phl_dept_city_council", "ytd_actual", "14690248"],
+    ["qcmr_obligations", "dept=phl_dept_city_planning_commission", "ytd_actual", "3320171"],
+    ["qcmr_obligations", "dept=phl_dept_city_treasurer", "ytd_actual", "760551"],
+    ["qcmr_obligations", "dept=phl_dept_civic_center", "ytd_actual", "0"],
+    ["qcmr_obligations", "dept=phl_dept_civil_service_commission", "ytd_actual", "163723"],
+    ["qcmr_obligations", "dept=phl_dept_clerk_of_quarter_sessions", "ytd_actual", "4605293"],
+    ["qcmr_obligations", "dept=phl_dept_commerce_convention_center_subsidy", "ytd_actual", "31199538"],
+    ["qcmr_obligations", "dept=phl_dept_commerce_economic_stimulus", "ytd_actual", "6000000"],
+    ["qcmr_obligations", "dept=phl_dept_district_attorney", "ytd_actual", "30679437"],
+    ["qcmr_obligations", "dept=phl_dept_fairmount_park", "ytd_actual", "13901166"],
+    ["qcmr_obligations", "dept=phl_dept_finance", "ytd_actual", "19637737"],
+    ["qcmr_obligations", "dept=phl_dept_finance_community_college_subsidy", "ytd_actual", "23467924"],
+    ["qcmr_obligations", "dept=phl_dept_finance_employee_benefits", "ytd_actual", "879979338"],
+    ["qcmr_obligations", "dept=phl_dept_finance_hero_scholarship_awards", "ytd_actual", "25000"],
+    ["qcmr_obligations", "dept=phl_dept_finance_refunds", "ytd_actual", "480000"],
+    ["qcmr_obligations", "dept=phl_dept_finance_school_district_contribution", "ytd_actual", "35000000"],
+    ["qcmr_obligations", "dept=phl_dept_finance_witness_fees", "ytd_actual", "171518"],
+    ["qcmr_obligations", "dept=phl_dept_fire", "ytd_actual", "188690342"],
+    ["qcmr_obligations", "dept=phl_dept_first_judicial_district", "ytd_actual", "112954881"],
+    ["qcmr_obligations", "dept=phl_dept_fleet_management", "ytd_actual", "46073836"],
+    ["qcmr_obligations", "dept=phl_dept_fleet_vehicle_lease_purchase", "ytd_actual", "12600000"],
+    ["qcmr_obligations", "dept=phl_dept_free_library", "ytd_actual", "39383559"],
+    ["qcmr_obligations", "dept=phl_dept_historical_commission", "ytd_actual", "321743"],
+    ["qcmr_obligations", "dept=phl_dept_human_relations_commission", "ytd_actual", "2156825"],
+    ["qcmr_obligations", "dept=phl_dept_human_services", "ytd_actual", "592460167"],
+    ["qcmr_obligations", "dept=phl_dept_l_and_i_board_of_building_standards", "ytd_actual", "108456"],
+    ["qcmr_obligations", "dept=phl_dept_l_and_i_board_of_l_and_i_review", "ytd_actual", "217085"],
+    ["qcmr_obligations", "dept=phl_dept_l_and_i_zoning_board_of_adjustment", "ytd_actual", "444759"],
+    ["qcmr_obligations", "dept=phl_dept_labor_mayors_office_of", "ytd_actual", "586265"],
+    ["qcmr_obligations", "dept=phl_dept_law", "ytd_actual", "15021011"],
+    ["qcmr_obligations", "dept=phl_dept_licenses_and_inspections", "ytd_actual", "20604923"],
+    ["qcmr_obligations", "dept=phl_dept_licenses_and_inspections_demolition", "ytd_actual", "8000000"],
+    ["qcmr_obligations", "dept=phl_dept_managing_director_legal_services", "ytd_actual", "35401003"],
+    ["qcmr_obligations", "dept=phl_dept_managing_directors_office", "ytd_actual", "13873602"],
+    ["qcmr_obligations", "dept=phl_dept_mayors_office", "ytd_actual", "5229813"],
+    ["qcmr_obligations", "dept=phl_dept_mayors_office_of_community_empowerment_and_oppo", "ytd_actual", "0"],
+    ["qcmr_obligations", "dept=phl_dept_mayors_office_scholarships", "ytd_actual", "200000"],
+    ["qcmr_obligations", "dept=phl_dept_mural_arts_program", "ytd_actual", "856748"],
+    ["qcmr_obligations", "dept=phl_dept_office_of_behavioral_health_and_intellectual_dis", "ytd_actual", "14229861"],
+    ["qcmr_obligations", "dept=phl_dept_office_of_homeless_services", "ytd_actual", "33763135"],
+    ["qcmr_obligations", "dept=phl_dept_office_of_housing_and_community_development", "ytd_actual", "5702471"],
+    ["qcmr_obligations", "dept=phl_dept_office_of_human_resources", "ytd_actual", "4980040"],
+    ["qcmr_obligations", "dept=phl_dept_office_of_innovation_and_technology", "ytd_actual", "14115328"],
+    ["qcmr_obligations", "dept=phl_dept_police", "ytd_actual", "495894428"],
+    ["qcmr_obligations", "dept=phl_dept_prisons", "ytd_actual", "205733620"],
+    ["qcmr_obligations", "dept=phl_dept_procurement", "ytd_actual", "5288409"],
+    ["qcmr_obligations", "dept=phl_dept_public_health", "ytd_actual", "114352744"],
+    ["qcmr_obligations", "dept=phl_dept_public_property", "ytd_actual", "60124993"],
+    ["qcmr_obligations", "dept=phl_dept_public_property_septa_subsidy", "ytd_actual", "60263000"],
+    ["qcmr_obligations", "dept=phl_dept_public_property_space_rentals", "ytd_actual", "15329160"],
+    ["qcmr_obligations", "dept=phl_dept_public_property_telecommunications", "ytd_actual", "13663000"],
+    ["qcmr_obligations", "dept=phl_dept_public_property_utilities", "ytd_actual", "32633904"],
+    ["qcmr_obligations", "dept=phl_dept_records", "ytd_actual", "6054853"],
+    ["qcmr_obligations", "dept=phl_dept_recreation", "ytd_actual", "37390255"],
+    ["qcmr_obligations", "dept=phl_dept_register_of_wills", "ytd_actual", "3456663"],
+    ["qcmr_obligations", "dept=phl_dept_revenue", "ytd_actual", "17625215"],
+    ["qcmr_obligations", "dept=phl_dept_sheriff", "ytd_actual", "14715071"],
+    ["qcmr_obligations", "dept=phl_dept_sinking_fund_commission", "ytd_actual", "191806367"],
+    ["qcmr_obligations", "dept=phl_dept_streets", "ytd_actual", "34424770"],
+    ["qcmr_obligations", "dept=phl_dept_streets_sanitation", "ytd_actual", "94823110"],
+    ["qcmr_obligations", "dept=phl_finance_indemnities", "ytd_actual", "26109368"],
+    ["qcmr_obligations", "dept=phl_finance_pgw_rental_reimbursement", "ytd_actual", "18000000"],
+    ["qcmr_obligations", "dept=phl_group_city_representative_commerce", "ytd_actual", "10089042"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-obligations-fy2007-q4-departments-add-up-total-general-fund-ytd-target"
+kind = "uncertain_reading"
+reason = "On page 24, departments_add_up of line=total_general_fund in ytd_target leaves a residual of 2829966. It reads 51 cells that the panel rule graded uncertain: ytd_target of dept=phl_dept_art_museum is 2250000, with the other candidates 2280000 and 2260000; ytd_target of dept=phl_dept_auditing_city_controllers_office is 8150345, with the other candidates 8160345, 8180345, 8150346, 8150348, 8160346 and 8160348; ytd_target of dept=phl_dept_l_and_i_board_of_building_standards is 108456, with the other candidates 100456, 100458, 108458, 105456, 100466, 108466 and 105466; ytd_target of dept=phl_dept_board_of_revision_of_taxes is 9594239, with the other candidate 9694239; ytd_target of dept=phl_dept_capital_program_office is 1898619, with the other candidates 1898819, 1898019, 1898818, 1698819, 1896819, 1898810 and 1696819; ytd_target of dept=phl_dept_city_commissioners_election_board is 8748098, with the other candidates 8746098, 8748096 and 8746096; ytd_target of dept=phl_dept_city_council is 14690248, with the other candidates 14690246, 14680248 and 14680246; ytd_target of dept=phl_group_city_representative_commerce is 10089042, with the other candidates 10088042, 10009042, 10008042 and 10000042; ytd_target of dept=phl_dept_civic_center is 0, with no other candidate; ytd_target of dept=phl_dept_civil_service_commission is 163723, with the other candidates 183723 and 153723; ytd_target of dept=phl_dept_clerk_of_quarter_sessions is 4605293, with the other candidates 4805293, 4808293 and 4608293; ytd_target of dept=phl_dept_commerce_convention_center_subsidy is 31199538, with the other candidate 31199638; ytd_target of dept=phl_dept_district_attorney is 30679437, with the other candidates 30579437 and 30879437; ytd_target of dept=phl_dept_fairmount_park is 13901166, with the other candidates 13901169, 13901168, 13901180 and 13901188; ytd_target of dept=phl_dept_finance is 19637737, with the other candidates 19037737 and 19837737; ytd_target of dept=phl_dept_finance_school_district_contribution is 35000000, with no other candidate; ytd_target of dept=phl_dept_finance_employee_benefits is 879979338, with the other candidates 879979336, 679979338, 679979336 and 879978336; ytd_target of dept=phl_finance_pgw_rental_reimbursement is 18000000, with the other candidates 10000000, 16000000 and 15000000; ytd_target of dept=phl_dept_fire is 188690342, with the other candidates 188890342, 186690342, 168690342, 180890342 and 166690342; ytd_target of dept=phl_dept_first_judicial_district is 112954881, with the other candidates 112954681, 112954831, 112954851, 112954631, 112954651, 112964081 and 112964681; ytd_target of dept=phl_dept_fleet_vehicle_lease_purchase is 12600000, with the other candidate 12800000; ytd_target of dept=phl_dept_free_library is 39383559, with the other candidates 39353559, 39353569, 39353659, 39383569, 39383659, 39303659, 39353669 and 39383669; ytd_target of dept=phl_dept_human_relations_commission is 2156825, with the other candidates 2156625, 2166825, 2156025, 2158825, 2166625, 2158625, 2166025, 2168825, 2158025, 2168625, 2168025 and 2168826; ytd_target of dept=phl_dept_human_services is 592480187, with the other candidates 692480187, 592450187, 592480167, 892480187, 692480167, 592450167, 692450187, 892450187, 892480167, 692460187, 692480107, 692450167, 892450167, 692460167, 692460107 and 692400107; ytd_target of dept=phl_finance_indemnities is 26109368, with the other candidates 28109358, 28109388, 26109358, 28109368, 26109388, 26109386 and 26109366; ytd_target of dept=phl_dept_office_of_innovation_and_technology is 14115328, with the other candidate 14118328; ytd_target of dept=phl_dept_labor_mayors_office_of is 586265, with the other candidates 588265, 586268, 588268, 586285, 588285, 566265, 568265, 588288, 586288, 588286, 566268, 568268, 508288 and 508286; ytd_target of dept=phl_dept_law is 15021011, with the other candidates 18021011 and 16021011; ytd_target of dept=phl_dept_managing_director_legal_services is 35401003, with no other candidate; ytd_target of dept=phl_dept_managing_directors_office is 13873602, with the other candidates 13873002, 13873802, 13673602 and 13673802; ytd_target of dept=phl_dept_mayors_office is 5229813, with the other candidates 5229013, 5229613 and 6229013; ytd_target of dept=phl_dept_mayors_office_of_community_empowerment_and_oppo is 0, with no other candidate; ytd_target of dept=phl_dept_mural_arts_program is 856748, with the other candidates 856746, 858746, 859746, 855746, 858748, 656746, 859748, 658746, 659746, 656748, 868746, 655746, 658748, 659748, 868748, 668746 and 668748; ytd_target of dept=phl_dept_office_of_behavioral_health_and_intellectual_dis is 14229861, with the other candidates 14229881, 14229661 and 14229681; ytd_target of dept=phl_dept_office_of_homeless_services is 33763135, with the other candidates 33783135, 33763138, 33783138 and 33783136; ytd_target of dept=phl_dept_office_of_human_resources is 4980040, with the other candidates 4960040, 4950040 and 4969040; ytd_target of dept=phl_dept_police is 495894428, with the other candidates 405894428, 405894425, 495894425, 495894426, 405894426, 495694428 and 495694426; ytd_target of dept=phl_dept_prisons is 205733620, with the other candidates 208733820, 206733820, 205733820, 208733620 and 206733620; ytd_target of dept=phl_dept_procurement is 5288409, with the other candidates 8288409, 6288409, 5268409, 5283409, 6283409, 6268409, 6289409, 6280409, 5263409 and 6263409; ytd_target of dept=phl_dept_public_health is 114352744, with the other candidates 114382744 and 114362744; ytd_target of dept=phl_dept_public_property_space_rentals is 15329160, with the other candidates 15329180, 18329180, 18329160, 16329180, 15329100, 16329160 and 16329100; ytd_target of dept=phl_dept_public_property_telecommunications is 13663000, with the other candidates 13563000, 13583000, 13863000, 13883000, 13683000 and 13653000; ytd_target of dept=phl_dept_records is 6054853, with the other candidates 8054853, 8054883, 8054863, 8054653, 8054063, 6054863, 8054663, 6054653, 6054063, 6054663, 8064063 and 6084063; ytd_target of dept=phl_dept_recreation is 37390255, with the other candidates 37390256, 37390285 and 37390286; ytd_target of dept=phl_dept_finance_refunds is 480000, with the other candidates 450000 and 490000; ytd_target of dept=phl_dept_register_of_wills is 3456663, with the other candidates 3450663, 3456683, 3458663, 3450683, 3458683, 3486663, 3466663, 3486683, 3466683, 3488663, 3468663, 3488683, 3468683 and 3468883; ytd_target of dept=phl_dept_revenue is 17625215, with the other candidates 17528215, 17525215, 17526215, 17528216, 17828215, 17525216, 17628215, 17825215, 17526216, 17826215, 17626215, 17828216, 17628216, 17825216, 17625216, 17826216, 17626216 and 17628316; ytd_target of dept=phl_dept_sheriff is 14715071, with the other candidates 14718071 and 14716071; ytd_target of dept=phl_dept_sinking_fund_commission is 191806367, with the other candidates 191808307, 191808367, 191806307, 191608367, 191805367, 191608387 and 191605367; ytd_target of dept=phl_dept_finance_witness_fees is 171518, with the other candidates 171516, 171618, 171818, 171616 and 171816; ytd_target of dept=phl_dept_l_and_i_zoning_board_of_adjustment is 444759, with the other candidates 444789, 414759, 444769 and 414789. The run does not know whether a reading or the City's sum is wrong."
+reviewed_by = "datadesk panel sums"
+reviewed_on = 2026-12-29
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+  check = "departments_add_up"
+  table = "qcmr_obligations"
+  row = "line=total_general_fund"
+  column = "ytd_target"
+  residual = "2829966"
+  page = 24
+  operands = [
+    ["qcmr_obligations", "line=total_general_fund", "ytd_target", "3723912853"],
+    ["qcmr_obligations", "dept=phl_dept_art_museum", "ytd_target", "2250000"],
+    ["qcmr_obligations", "dept=phl_dept_atwater_kent_museum", "ytd_target", "270000"],
+    ["qcmr_obligations", "dept=phl_dept_auditing_city_controllers_office", "ytd_target", "8150345"],
+    ["qcmr_obligations", "dept=phl_dept_board_of_revision_of_taxes", "ytd_target", "9594239"],
+    ["qcmr_obligations", "dept=phl_dept_camp_william_penn", "ytd_target", "316097"],
+    ["qcmr_obligations", "dept=phl_dept_capital_program_office", "ytd_target", "1898619"],
+    ["qcmr_obligations", "dept=phl_dept_city_commissioners_election_board", "ytd_target", "8748098"],
+    ["qcmr_obligations", "dept=phl_dept_city_council", "ytd_target", "14690248"],
+    ["qcmr_obligations", "dept=phl_dept_city_planning_commission", "ytd_target", "3320171"],
+    ["qcmr_obligations", "dept=phl_dept_city_treasurer", "ytd_target", "760551"],
+    ["qcmr_obligations", "dept=phl_dept_civic_center", "ytd_target", "0"],
+    ["qcmr_obligations", "dept=phl_dept_civil_service_commission", "ytd_target", "163723"],
+    ["qcmr_obligations", "dept=phl_dept_clerk_of_quarter_sessions", "ytd_target", "4605293"],
+    ["qcmr_obligations", "dept=phl_dept_commerce_convention_center_subsidy", "ytd_target", "31199538"],
+    ["qcmr_obligations", "dept=phl_dept_commerce_economic_stimulus", "ytd_target", "6000000"],
+    ["qcmr_obligations", "dept=phl_dept_district_attorney", "ytd_target", "30679437"],
+    ["qcmr_obligations", "dept=phl_dept_fairmount_park", "ytd_target", "13901166"],
+    ["qcmr_obligations", "dept=phl_dept_finance", "ytd_target", "19637737"],
+    ["qcmr_obligations", "dept=phl_dept_finance_community_college_subsidy", "ytd_target", "23467924"],
+    ["qcmr_obligations", "dept=phl_dept_finance_employee_benefits", "ytd_target", "879979338"],
+    ["qcmr_obligations", "dept=phl_dept_finance_hero_scholarship_awards", "ytd_target", "25000"],
+    ["qcmr_obligations", "dept=phl_dept_finance_refunds", "ytd_target", "480000"],
+    ["qcmr_obligations", "dept=phl_dept_finance_school_district_contribution", "ytd_target", "35000000"],
+    ["qcmr_obligations", "dept=phl_dept_finance_witness_fees", "ytd_target", "171518"],
+    ["qcmr_obligations", "dept=phl_dept_fire", "ytd_target", "188690342"],
+    ["qcmr_obligations", "dept=phl_dept_first_judicial_district", "ytd_target", "112954881"],
+    ["qcmr_obligations", "dept=phl_dept_fleet_management", "ytd_target", "46073836"],
+    ["qcmr_obligations", "dept=phl_dept_fleet_vehicle_lease_purchase", "ytd_target", "12600000"],
+    ["qcmr_obligations", "dept=phl_dept_free_library", "ytd_target", "39383559"],
+    ["qcmr_obligations", "dept=phl_dept_historical_commission", "ytd_target", "321743"],
+    ["qcmr_obligations", "dept=phl_dept_human_relations_commission", "ytd_target", "2156825"],
+    ["qcmr_obligations", "dept=phl_dept_human_services", "ytd_target", "592480187"],
+    ["qcmr_obligations", "dept=phl_dept_l_and_i_board_of_building_standards", "ytd_target", "108456"],
+    ["qcmr_obligations", "dept=phl_dept_l_and_i_board_of_l_and_i_review", "ytd_target", "217085"],
+    ["qcmr_obligations", "dept=phl_dept_l_and_i_zoning_board_of_adjustment", "ytd_target", "444759"],
+    ["qcmr_obligations", "dept=phl_dept_labor_mayors_office_of", "ytd_target", "586265"],
+    ["qcmr_obligations", "dept=phl_dept_law", "ytd_target", "15021011"],
+    ["qcmr_obligations", "dept=phl_dept_licenses_and_inspections", "ytd_target", "20604923"],
+    ["qcmr_obligations", "dept=phl_dept_licenses_and_inspections_demolition", "ytd_target", "8000000"],
+    ["qcmr_obligations", "dept=phl_dept_managing_director_legal_services", "ytd_target", "35401003"],
+    ["qcmr_obligations", "dept=phl_dept_managing_directors_office", "ytd_target", "13873602"],
+    ["qcmr_obligations", "dept=phl_dept_mayors_office", "ytd_target", "5229813"],
+    ["qcmr_obligations", "dept=phl_dept_mayors_office_of_community_empowerment_and_oppo", "ytd_target", "0"],
+    ["qcmr_obligations", "dept=phl_dept_mayors_office_scholarships", "ytd_target", "200000"],
+    ["qcmr_obligations", "dept=phl_dept_mural_arts_program", "ytd_target", "856748"],
+    ["qcmr_obligations", "dept=phl_dept_office_of_behavioral_health_and_intellectual_dis", "ytd_target", "14229861"],
+    ["qcmr_obligations", "dept=phl_dept_office_of_homeless_services", "ytd_target", "33763135"],
+    ["qcmr_obligations", "dept=phl_dept_office_of_housing_and_community_development", "ytd_target", "5702471"],
+    ["qcmr_obligations", "dept=phl_dept_office_of_human_resources", "ytd_target", "4980040"],
+    ["qcmr_obligations", "dept=phl_dept_office_of_innovation_and_technology", "ytd_target", "14115328"],
+    ["qcmr_obligations", "dept=phl_dept_police", "ytd_target", "495894428"],
+    ["qcmr_obligations", "dept=phl_dept_prisons", "ytd_target", "205733620"],
+    ["qcmr_obligations", "dept=phl_dept_procurement", "ytd_target", "5288409"],
+    ["qcmr_obligations", "dept=phl_dept_public_health", "ytd_target", "114352744"],
+    ["qcmr_obligations", "dept=phl_dept_public_property", "ytd_target", "60124993"],
+    ["qcmr_obligations", "dept=phl_dept_public_property_septa_subsidy", "ytd_target", "60263000"],
+    ["qcmr_obligations", "dept=phl_dept_public_property_space_rentals", "ytd_target", "15329160"],
+    ["qcmr_obligations", "dept=phl_dept_public_property_telecommunications", "ytd_target", "13663000"],
+    ["qcmr_obligations", "dept=phl_dept_public_property_utilities", "ytd_target", "32633904"],
+    ["qcmr_obligations", "dept=phl_dept_records", "ytd_target", "6054853"],
+    ["qcmr_obligations", "dept=phl_dept_recreation", "ytd_target", "37390255"],
+    ["qcmr_obligations", "dept=phl_dept_register_of_wills", "ytd_target", "3456663"],
+    ["qcmr_obligations", "dept=phl_dept_revenue", "ytd_target", "17625215"],
+    ["qcmr_obligations", "dept=phl_dept_sheriff", "ytd_target", "14715071"],
+    ["qcmr_obligations", "dept=phl_dept_sinking_fund_commission", "ytd_target", "191806367"],
+    ["qcmr_obligations", "dept=phl_dept_streets", "ytd_target", "34424770"],
+    ["qcmr_obligations", "dept=phl_dept_streets_sanitation", "ytd_target", "94823110"],
+    ["qcmr_obligations", "dept=phl_finance_indemnities", "ytd_target", "26109368"],
+    ["qcmr_obligations", "dept=phl_finance_pgw_rental_reimbursement", "ytd_target", "18000000"],
+    ["qcmr_obligations", "dept=phl_group_city_representative_commerce", "ytd_target", "10089042"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-obligations-fy2007-q4-projection-vs-adopted-phl-dept-city-planning-commission-projection-vs-adopted"
+kind = "uncertain_reading"
+reason = "On page 23, projection_vs_adopted of dept=phl_dept_city_planning_commission in projection_vs_adopted leaves a residual of 2000. It reads 1 cell that the panel rule graded uncertain: projection_vs_adopted of dept=phl_dept_city_planning_commission is 35537, with the other candidate 35637. The run does not know whether a reading or the City's sum is wrong."
+reviewed_by = "datadesk panel sums"
+reviewed_on = 2026-12-29
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+  check = "projection_vs_adopted"
+  table = "qcmr_obligations"
+  row = "dept=phl_dept_city_planning_commission"
+  column = "projection_vs_adopted"
+  residual = "2000"
+  page = 23
+  operands = [
+    ["qcmr_obligations", "dept=phl_dept_city_planning_commission", "projection_vs_adopted", "35537"],
+    ["qcmr_obligations", "dept=phl_dept_city_planning_commission", "adopted", "3353708"],
+    ["qcmr_obligations", "dept=phl_dept_city_planning_commission", "projection", "3320171"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-obligations-fy2007-q4-projection-vs-adopted-phl-dept-prisons-projection-vs-adopted"
+kind = "uncertain_reading"
+reason = "On page 24, projection_vs_adopted of dept=phl_dept_prisons in projection_vs_adopted leaves a residual of -1932. It reads 3 cells that the panel rule graded uncertain: projection_vs_adopted of dept=phl_dept_prisons is -12498100, with the other candidates -12490100, -12498160, -12498108, -12490160, -12490108, -12498168, -12490168, -12498169, -12400100, -12488168, -12488188, -12488166, -12488186, -12486168, -12486188, -12486166 and -12486186; adopted of dept=phl_dept_prisons is 194237652, with the other candidates 194237852, 194237052, 194237952 and 194237862; projection of dept=phl_dept_prisons is 206733820, with the other candidates 200733820, 208733820, 206733620, 208733620 and 208733020. The run does not know whether a reading or the City's sum is wrong."
+reviewed_by = "datadesk panel sums"
+reviewed_on = 2026-12-29
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+  check = "projection_vs_adopted"
+  table = "qcmr_obligations"
+  row = "dept=phl_dept_prisons"
+  column = "projection_vs_adopted"
+  residual = "-1932"
+  page = 24
+  operands = [
+    ["qcmr_obligations", "dept=phl_dept_prisons", "projection_vs_adopted", "-12498100"],
+    ["qcmr_obligations", "dept=phl_dept_prisons", "adopted", "194237652"],
+    ["qcmr_obligations", "dept=phl_dept_prisons", "projection", "206733820"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-obligations-fy2007-q4-projection-vs-adopted-phl-dept-public-property-projection-vs-adopted"
+kind = "uncertain_reading"
+reason = "On page 24, projection_vs_adopted of dept=phl_dept_public_property in projection_vs_adopted leaves a residual of -9999992. It reads 2 cells that the panel rule graded uncertain: projection_vs_adopted of dept=phl_dept_public_property is -7539905, with the other candidate -7639905; adopted of dept=phl_dept_public_property is 62585080, with the other candidates 52585080, 62585085, 52585085, 82585080, 82585085, 62588080, 52588080, 62588085, 52588085, 82588080, 82588085, 52555088, 62688088, 62686088, 62888088, 62886088, 62808080, 62688068, 62686068, 62888068, 62886068, 62608000, 62606000, 62808000 and 62806000. The run does not know whether a reading or the City's sum is wrong."
+reviewed_by = "datadesk panel sums"
+reviewed_on = 2026-12-29
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+  check = "projection_vs_adopted"
+  table = "qcmr_obligations"
+  row = "dept=phl_dept_public_property"
+  column = "projection_vs_adopted"
+  residual = "-9999992"
+  page = 24
+  operands = [
+    ["qcmr_obligations", "dept=phl_dept_public_property", "projection_vs_adopted", "-7539905"],
+    ["qcmr_obligations", "dept=phl_dept_public_property", "adopted", "62585080"],
+    ["qcmr_obligations", "dept=phl_dept_public_property", "projection", "60124993"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-obligations-fy2007-q4-projection-vs-adopted-phl-dept-sinking-fund-commission-projection-vs-adopted"
+kind = "uncertain_reading"
+reason = "On page 24, projection_vs_adopted of dept=phl_dept_sinking_fund_commission in projection_vs_adopted leaves a residual of 302000. It reads 3 cells that the panel rule graded uncertain: projection_vs_adopted of dept=phl_dept_sinking_fund_commission is 7815000, with the other candidates 7515000, 7915000, 7816000, 7818000, 7516000, 7518000, 7616000 and 7916000; adopted of dept=phl_dept_sinking_fund_commission is 199321367, with the other candidates 199321387, 198321387, 199321357, 198321357 and 198321367; projection of dept=phl_dept_sinking_fund_commission is 191808367, with the other candidates 191808387, 191805367, 191805387 and 191809367. The run does not know whether a reading or the City's sum is wrong."
+reviewed_by = "datadesk panel sums"
+reviewed_on = 2026-12-29
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+  check = "projection_vs_adopted"
+  table = "qcmr_obligations"
+  row = "dept=phl_dept_sinking_fund_commission"
+  column = "projection_vs_adopted"
+  residual = "302000"
+  page = 24
+  operands = [
+    ["qcmr_obligations", "dept=phl_dept_sinking_fund_commission", "projection_vs_adopted", "7815000"],
+    ["qcmr_obligations", "dept=phl_dept_sinking_fund_commission", "adopted", "199321367"],
+    ["qcmr_obligations", "dept=phl_dept_sinking_fund_commission", "projection", "191808367"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-obligations-fy2007-q4-projection-vs-target-phl-dept-camp-william-penn-projection-vs-target"
+kind = "uncertain_reading"
+reason = "On page 23, projection_vs_target of dept=phl_dept_camp_william_penn in projection_vs_target leaves a residual of 6000. It reads 2 cells that the panel rule graded uncertain: projection_vs_target of dept=phl_dept_camp_william_penn is 0, with no other candidate; projection of dept=phl_dept_camp_william_penn is 316097, with the other candidate 318097. The run does not know whether a reading or the City's sum is wrong."
+reviewed_by = "datadesk panel sums"
+reviewed_on = 2026-12-29
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+  check = "projection_vs_target"
+  table = "qcmr_obligations"
+  row = "dept=phl_dept_camp_william_penn"
+  column = "projection_vs_target"
+  residual = "6000"
+  page = 23
+  operands = [
+    ["qcmr_obligations", "dept=phl_dept_camp_william_penn", "projection_vs_target", "0"],
+    ["qcmr_obligations", "dept=phl_dept_camp_william_penn", "projection", "316097"],
+    ["qcmr_obligations", "dept=phl_dept_camp_william_penn", "target", "310097"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-obligations-fy2007-q4-projection-vs-target-phl-dept-procurement-projection-vs-target"
+kind = "uncertain_reading"
+reason = "On page 24, projection_vs_target of dept=phl_dept_procurement in projection_vs_target leaves a residual of -980000. It reads 3 cells that the panel rule graded uncertain: projection_vs_target of dept=phl_dept_procurement is 0, with no other candidate; target of dept=phl_dept_procurement is 6268409, with the other candidates 6288409, 6266409 and 6286409; projection of dept=phl_dept_procurement is 5288409, with the other candidates 5280409, 6288409, 5208409, 6280409, 5200409, 6208409 and 6200409. The run does not know whether a reading or the City's sum is wrong."
+reviewed_by = "datadesk panel sums"
+reviewed_on = 2026-12-29
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+  check = "projection_vs_target"
+  table = "qcmr_obligations"
+  row = "dept=phl_dept_procurement"
+  column = "projection_vs_target"
+  residual = "-980000"
+  page = 24
+  operands = [
+    ["qcmr_obligations", "dept=phl_dept_procurement", "projection_vs_target", "0"],
+    ["qcmr_obligations", "dept=phl_dept_procurement", "projection", "5288409"],
+    ["qcmr_obligations", "dept=phl_dept_procurement", "target", "6268409"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-obligations-fy2007-q4-projection-vs-target-phl-dept-register-of-wills-projection-vs-target"
+kind = "uncertain_reading"
+reason = "On page 24, projection_vs_target of dept=phl_dept_register_of_wills in projection_vs_target leaves a residual of 980. It reads 3 cells that the panel rule graded uncertain: projection_vs_target of dept=phl_dept_register_of_wills is 0, with no other candidate; target of dept=phl_dept_register_of_wills is 3455683, with the other candidates 3458683, 3456683, 3455693, 3456693, 3458693 and 3468683; projection of dept=phl_dept_register_of_wills is 3456663, with the other candidates 3455683, 3456883, 3456863, 3456683, 3456083, 3455883, 3458883, 3455863 and 3455663. The run does not know whether a reading or the City's sum is wrong."
+reviewed_by = "datadesk panel sums"
+reviewed_on = 2026-12-29
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+  check = "projection_vs_target"
+  table = "qcmr_obligations"
+  row = "dept=phl_dept_register_of_wills"
+  column = "projection_vs_target"
+  residual = "980"
+  page = 24
+  operands = [
+    ["qcmr_obligations", "dept=phl_dept_register_of_wills", "projection_vs_target", "0"],
+    ["qcmr_obligations", "dept=phl_dept_register_of_wills", "projection", "3456663"],
+    ["qcmr_obligations", "dept=phl_dept_register_of_wills", "target", "3455683"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-obligations-fy2007-q4-ytd-variance-phl-dept-human-services-ytd-variance"
+kind = "uncertain_reading"
+reason = "On page 23, ytd_variance of dept=phl_dept_human_services in ytd_variance leaves a residual of -20020. It reads 3 cells that the panel rule graded uncertain: ytd_variance of dept=phl_dept_human_services is 0, with no other candidate; ytd_target of dept=phl_dept_human_services is 592480187, with the other candidates 692480187, 592450187, 592480167, 892480187, 692480167, 592450167, 692450187, 892450187, 892480167, 692460187, 692480107, 692450167, 892450167, 692460167, 692460107 and 692400107; ytd_actual of dept=phl_dept_human_services is 592460167, with the other candidates 892450107, 892460107, 592450107, 592460107, 892450187, 892460187, 592460187, 592450187, 592450167, 992460187, 992450187, 992450167 and 992460167. The run does not know whether a reading or the City's sum is wrong."
+reviewed_by = "datadesk panel sums"
+reviewed_on = 2026-12-29
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+  check = "ytd_variance"
+  table = "qcmr_obligations"
+  row = "dept=phl_dept_human_services"
+  column = "ytd_variance"
+  residual = "-20020"
+  page = 23
+  operands = [
+    ["qcmr_obligations", "dept=phl_dept_human_services", "ytd_variance", "0"],
+    ["qcmr_obligations", "dept=phl_dept_human_services", "ytd_actual", "592460167"],
+    ["qcmr_obligations", "dept=phl_dept_human_services", "ytd_target", "592480187"],
+  ]

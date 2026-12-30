@@ -25,7 +25,7 @@ from tests.test_bib_history_scans import (
 )
 from tests.test_fy2007_pages import FY2007_BLOCKED
 from tests.test_fy2013_counts import before_decision_64
-from tests.test_positions_checks import checked_80
+from tests.test_positions_checks import checked_78
 from tests.test_positions_names import as_number, unique
 from tests.test_positions_release_plan import (
     BLANK_NOTE,
@@ -71,7 +71,7 @@ RESTATED = {2026: 263, 2027: 290}
 @cache
 def release() -> ReleasePlanned:
     books = (*checked().values(), *checked_scans().values())
-    editions = (*checked_80().values(), *books)
+    editions = (*checked_78().values(), *books)
     datasets = before_decision_64(repo().catalog.datasets)
     return planned(plan_release(inputs(editions, previous_of(seventy_six()), NEXT, datasets)))
 

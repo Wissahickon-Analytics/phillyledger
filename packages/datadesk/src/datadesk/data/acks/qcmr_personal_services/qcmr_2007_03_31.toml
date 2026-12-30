@@ -1,0 +1,153 @@
+[[acknowledgment]]
+id = "qcmr-personal-services-fy2007-q3-departments-add-up-total-general-fund-overtime-ytd-variance"
+kind = "uncertain_reading"
+reason = "On page 35, departments_add_up of line=total_general_fund|metric=overtime in ytd_variance leaves a residual of -149. It reads 8 cells that the panel rule graded uncertain: ytd_variance of metric=overtime|section=phl_dept_camp_william_penn is -90, with the other candidate -80; ytd_variance of metric=overtime|section=phl_dept_civic_center is 0, with no other candidate; ytd_variance of metric=overtime|section=phl_dept_human_services is -1087502, with the other candidate -1067502; ytd_variance of metric=overtime|section=phl_dept_public_health is -605748, with the other candidates -805748, -605749 and -805749; ytd_variance of metric=overtime|section=phl_dept_recreation is -17266, with the other candidates -17268, -17286 and -17288; ytd_variance of metric=overtime|section=phl_dept_register_of_wills is 0, with no other candidate; ytd_variance of metric=overtime|section=phl_dept_revenue is -137877, with the other candidate -137677; ytd_variance of metric=overtime|section=phl_dept_tax_reform_commission is 0, with no other candidate. The run does not know whether a reading or the City's sum is wrong."
+reviewed_by = "datadesk panel sums"
+reviewed_on = 2026-12-29
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "b46ca89db76f9d2f75bd084556cc228dcc165fa666b1e4d0a9ee3450869534cb"
+  check = "departments_add_up"
+  table = "qcmr_personal_services"
+  row = "line=total_general_fund|metric=overtime"
+  column = "ytd_variance"
+  residual = "-149"
+  page = 35
+  operands = [
+    ["qcmr_personal_services", "line=total_general_fund|metric=overtime", "ytd_variance", "-26096960"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_atwater_kent_museum", "ytd_variance", "7010"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_auditing_city_controllers_office", "ytd_variance", "-7388"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_board_of_revision_of_taxes", "ytd_variance", "-9809"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_camp_william_penn", "ytd_variance", "-90"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_capital_program_office", "ytd_variance", "14950"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_city_commissioners_election_board", "ytd_variance", "-144215"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_city_council", "ytd_variance", "18000"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_city_planning_commission", "ytd_variance", "64"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_city_treasurer", "ytd_variance", "-22"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_civic_center", "ytd_variance", "0"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_civil_service_commission", "ytd_variance", "655"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_clerk_of_quarter_sessions", "ytd_variance", "-84025"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_district_attorney", "ytd_variance", "103039"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_fairmount_park", "ytd_variance", "-183099"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_finance", "ytd_variance", "-3203"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_fire", "ytd_variance", "-3209154"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_first_judicial_district", "ytd_variance", "-89322"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_fleet_management", "ytd_variance", "-571328"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_free_library", "ytd_variance", "-80590"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_historical_commission", "ytd_variance", "-853"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_human_relations_commission", "ytd_variance", "9"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_human_services", "ytd_variance", "-1087502"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_l_and_i_board_of_building_standards", "ytd_variance", "-223"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_l_and_i_board_of_l_and_i_review", "ytd_variance", "-1407"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_l_and_i_zoning_board_of_adjustment", "ytd_variance", "-84"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_labor_mayors_office_of", "ytd_variance", "-4989"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_law", "ytd_variance", "-2245"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_licenses_and_inspections", "ytd_variance", "27252"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_managing_directors_office", "ytd_variance", "-22301"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_mayors_office", "ytd_variance", "-3705"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_mayors_office_of_community_empowerment_and_oppo", "ytd_variance", "0"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_mural_arts_program", "ytd_variance", "513"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_office_of_behavioral_health_and_intellectual_dis", "ytd_variance", "-12671"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_office_of_homeless_services", "ytd_variance", "-24112"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_office_of_housing_and_community_development", "ytd_variance", "0"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_office_of_human_resources", "ytd_variance", "-36643"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_office_of_innovation_and_technology", "ytd_variance", "12125"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_police", "ytd_variance", "-10924027"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_prisons", "ytd_variance", "-6993263"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_procurement", "ytd_variance", "5932"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_public_health", "ytd_variance", "-605748"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_public_property", "ytd_variance", "-372861"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_records", "ytd_variance", "79027"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_recreation", "ytd_variance", "-17266"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_register_of_wills", "ytd_variance", "0"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_revenue", "ytd_variance", "-137877"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_sheriff", "ytd_variance", "-81056"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_streets", "ytd_variance", "-1154513"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_streets_sanitation", "ytd_variance", "-491917"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_tax_reform_commission", "ytd_variance", "0"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_group_city_representative_commerce", "ytd_variance", "-7879"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-personal-services-fy2007-q3-projection-vs-target-general-support-overtime-phl-dept-streets-projection-vs-target"
+kind = "uncertain_reading"
+reason = "On page 34, projection_vs_target of line=general_support|metric=overtime|section=phl_dept_streets in projection_vs_target leaves a residual of 207252. It reads 1 cell that the panel rule graded uncertain: target of line=general_support|metric=overtime|section=phl_dept_streets is 55000, with the other candidate 55090. The run does not know whether a reading or the City's sum is wrong."
+reviewed_by = "datadesk panel sums"
+reviewed_on = 2026-12-29
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "b46ca89db76f9d2f75bd084556cc228dcc165fa666b1e4d0a9ee3450869534cb"
+  check = "projection_vs_target"
+  table = "qcmr_personal_services"
+  row = "line=general_support|metric=overtime|section=phl_dept_streets"
+  column = "projection_vs_target"
+  residual = "207252"
+  page = 34
+  operands = [
+    ["qcmr_personal_services", "line=general_support|metric=overtime|section=phl_dept_streets", "projection_vs_target", "145666"],
+    ["qcmr_personal_services", "line=general_support|metric=overtime|section=phl_dept_streets", "projection", "116586"],
+    ["qcmr_personal_services", "line=general_support|metric=overtime|section=phl_dept_streets", "target", "55000"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-personal-services-fy2007-q3-ytd-variance-total-general-fund-class-100-ytd-variance"
+kind = "source_arithmetic"
+reason = "On page 35, ytd_variance of line=total_general_fund|metric=class_100 in ytd_variance leaves a residual of -1. The two blind reads of gpt-6.3-astra gave each of its 3 operands as held, in calls 147, 176 and 233 of run 1 and calls 191, 221 and 240 of run 2 of docs/evidence/panel/runs.tsv, and none has a panel record."
+reviewed_by = "datadesk panel sums"
+reviewed_on = 2026-12-29
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "b46ca89db76f9d2f75bd084556cc228dcc165fa666b1e4d0a9ee3450869534cb"
+  check = "ytd_variance"
+  table = "qcmr_personal_services"
+  row = "line=total_general_fund|metric=class_100"
+  column = "ytd_variance"
+  residual = "-1"
+  page = 35
+  operands = [
+    ["qcmr_personal_services", "line=total_general_fund|metric=class_100", "ytd_variance", "-13211957"],
+    ["qcmr_personal_services", "line=total_general_fund|metric=class_100", "ytd_actual", "965450977"],
+    ["qcmr_personal_services", "line=total_general_fund|metric=class_100", "ytd_target", "952239021"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-personal-services-fy2007-q3-ytd-variance-class-100-phl-dept-managing-directors-office-ytd-variance"
+kind = "uncertain_reading"
+reason = "On page 29, ytd_variance of metric=class_100|section=phl_dept_managing_directors_office in ytd_variance leaves a residual of -1. It reads 1 cell that the panel rule graded uncertain: ytd_target of metric=class_100|section=phl_dept_managing_directors_office is 5946167, with the other candidate 5948167. The run does not know whether a reading or the City's sum is wrong."
+reviewed_by = "datadesk panel sums"
+reviewed_on = 2026-12-29
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "b46ca89db76f9d2f75bd084556cc228dcc165fa666b1e4d0a9ee3450869534cb"
+  check = "ytd_variance"
+  table = "qcmr_personal_services"
+  row = "metric=class_100|section=phl_dept_managing_directors_office"
+  column = "ytd_variance"
+  residual = "-1"
+  page = 29
+  operands = [
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_managing_directors_office", "ytd_variance", "-563385"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_managing_directors_office", "ytd_actual", "6509551"],
+    ["qcmr_personal_services", "metric=class_100|section=phl_dept_managing_directors_office", "ytd_target", "5946167"],
+  ]
+
+[[acknowledgment]]
+id = "qcmr-personal-services-fy2007-q3-ytd-variance-overtime-phl-dept-city-planning-commission-ytd-variance"
+kind = "uncertain_reading"
+reason = "On page 25, ytd_variance of metric=overtime|section=phl_dept_city_planning_commission in ytd_variance leaves a residual of 149. It reads 1 cell that the panel rule graded uncertain: ytd_target of metric=overtime|section=phl_dept_city_planning_commission is 0, with no other candidate. The run does not know whether a reading or the City's sum is wrong."
+reviewed_by = "datadesk panel sums"
+reviewed_on = 2026-12-29
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "b46ca89db76f9d2f75bd084556cc228dcc165fa666b1e4d0a9ee3450869534cb"
+  check = "ytd_variance"
+  table = "qcmr_personal_services"
+  row = "metric=overtime|section=phl_dept_city_planning_commission"
+  column = "ytd_variance"
+  residual = "149"
+  page = 25
+  operands = [
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_city_planning_commission", "ytd_variance", "64"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_city_planning_commission", "ytd_actual", "85"],
+    ["qcmr_personal_services", "metric=overtime|section=phl_dept_city_planning_commission", "ytd_target", "0"],
+  ]
