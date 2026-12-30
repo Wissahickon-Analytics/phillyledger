@@ -3,7 +3,7 @@ from datetime import date
 from functools import partial
 
 import pytest
-from packages.datadesk.tests.core.editions import checked_of
+from packages.datadesk.tests.core.editions import checked_of, repo
 from tests import collections_reports as reports
 from tests.collections_reports import blocking, pages_of, snapshot
 from tests.test_collections_common import cleaned
@@ -44,6 +44,8 @@ BUDGET_AT_TOTAL_ALONE = {
 }
 HEADING_NOT_HELD = date(2020, 1, 31)
 DEDICATED = "block=dedicated_funds|"
+HOTEL_FUND = f"{DEDICATED}line=total_hotel_fund"
+BEVERAGE_TAX = "block=other_taxes|line=total|tax=beverage"
 TAXES = "tax=wage_earnings_net_profits"
 
 
@@ -131,7 +133,7 @@ def test_the_blocking_failures_of_a_whole_report(
 @pytest.mark.parametrize(
     ("end", "row", "column", "printed"),
     [
-        (date(2020, 6, 30), f"{DEDICATED}line=hotel_fund", "month", 404248),
+        (date(2020, 6, 30), f"{DEDICATED}line=total_hotel_fund", "month", 404248),
         (date(2025, 6, 30), f"{DEDICATED}line=hotel_taxes", "month", 8667945),
         (date(2025, 6, 30), f"{DEDICATED}line=hotel_interest", "month", 41829),
         (date(2025, 6, 30), f"{DEDICATED}line=total_hotel_fund", "month", 8709774),
@@ -142,6 +144,28 @@ def test_the_blocking_failures_of_a_whole_report(
 )
 def test_a_line_keeps_the_key_of_its_era(end: date, row: str, column: str, printed: int) -> None:
     assert amount(end, row, column) == printed
+
+
+@pytest.mark.parametrize(
+    ("label", "first", "last", "key"),
+    [
+        ("TOTAL TAX", date(2014, 7, 31), date(2020, 1, 31), HOTEL_FUND),
+        ("HOTEL TAX", date(2020, 2, 29), date(2024, 9, 30), HOTEL_FUND),
+        ("TOTAL HOTEL FUND", date(2024, 10, 31), date(2026, 10, 31), HOTEL_FUND),
+        ("Philadelphia Beverage Tax", date(2016, 7, 31), date(2017, 12, 31), BEVERAGE_TAX),
+        ("TOTAL Philadelphia Beverage Tax", date(2018, 1, 31), date(2026, 10, 31), BEVERAGE_TAX),
+    ],
+)
+def test_a_line_has_one_key_in_every_report_that_prints_it(
+    label: str, first: date, last: date, key: str
+) -> None:
+    schemas = [
+        parse_context(ParseJob(each.sha256, TABLE, ()), repo()).schema(TABLE)
+        for each in repo().index.versions
+        if each.edition.series == TABLE and first <= each.edition.period.end <= last
+    ]
+    found = [[str(row.key) for row in schema.rows if label in row.labels] for schema in schemas]
+    assert found and found == [[key]] * len(schemas)
 
 
 def test_a_page_opens_at_a_label_cut_at_the_width_of_its_column() -> None:
