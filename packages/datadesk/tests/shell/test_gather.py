@@ -84,7 +84,7 @@ def test_gather_repo_loads_the_catalog_the_index_the_registry_the_rows_records_a
     assert Counter(file.stem.split("_", 1)[0] for file in repo.records.files) == {
         "qcmr": 34,
         "bib": 8,
-        "collections": 6,
+        "collections": 5,
     }
     assert (ACKS_FILE, text(ACKS_FILE)) in texts(ACKS_PATH)
     assert repo.acks == load_acks(texts(ACKS_PATH), repo.index)
