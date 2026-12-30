@@ -55,13 +55,14 @@ why, the run that shows it, and the design section updated. Fact numbers refer t
   column is a report's own, and the sales file of FY2010 to FY2014 binds five reports in one
   edition, so the edition's period cannot say. A table's own columns are those of the latest year
   it prints in the window. `select_canonical` takes `listed_at` and `series_of` as parameters with
-  defaults, so no existing test changed. `test_tax_vintages.py`. Design sections 2.2, 3.2 and 6.4.
+  defaults, so no existing test changed. `tests/test_tax_vintages.py`. Design sections 2.2, 3.2
+  and 6.4.
 - **A table may be missing from a file, and may change its id between editions** (December 30, 2026,
   S10-C). `TableEntry.printed_on` and `TableEntry.series_id`, both None for every released table.
   `test_a_page_whose_title_names_a_table_that_no_parsed_table_holds_blocks` in
   `packages/datadesk/tests/core/test_check_run.py` and
   `test_tables_of_one_series_are_compared_though_each_edition_names_its_own` in
-  `test_series_checks.py`. Design sections 2.2 and 3.2.
+  `tests/test_series_checks.py`. Design sections 2.2 and 3.2.
 - **BIRT and sales are read by one function** (December 30, 2026, S10-C). Both print one table on
   each page and must print each year of their title once, so `read_annual` of
   `core/tables/common.py` cuts, matches and assembles a page and holds the years, and each table's
@@ -71,13 +72,14 @@ why, the run that shows it, and the design section updated. Fact numbers refer t
   declared sum that reads nothing stops the gate. An era for each kind of page would give one file
   two check sets of one table name, which `run_checks` refuses. So each operand is a
   `FirstPresent` of the right column and the left one, and on such a page the sum repeats
-  `taxes_add_to_total`. `test_each_fixture_page_passes_its_sums_with_no_finding`.
+  `taxes_add_to_total`. `test_each_fixture_page_passes_its_sums_with_no_finding` in
+  `tests/test_sector_taxes.py`.
 - **A table may name the cells that no page prints** (December 30, 2026, S10-C, BSALES-Q38). No
   sales page prints a count of entities on the total or the FAMIS line, or a share on the FAMIS
   line, and 10 of 14 leave the count of the Motor Vehicle Sales Tax empty. `blank_cells` stopped
   each one. A `BLANK_CELL` note for each would be 52 records, and a sparse column would hide a
-  count that the words miss, which no sum reads. `test_a_page_that_loses_a_count_blocks`. Design
-  section 3.2.
+  count that the words miss, which no sum reads. `test_a_page_that_loses_a_count_blocks` in
+  `tests/test_sector_taxes.py`. Design section 3.2.
 - **The FAMIS percent line is below the body** (December 30, 2026, S10-C, BSALES-Q32). The plan
   withholds its row. Its percents stand in the columns of dollars, where the lexer refuses them,
   so to read a row that nothing publishes would open those columns to a percent. No check reads
